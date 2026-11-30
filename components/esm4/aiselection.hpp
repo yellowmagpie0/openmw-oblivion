@@ -44,6 +44,7 @@ namespace ESM4
         std::optional<PackageCandidate> mScriptPackage;
         ConditionEvaluationContext mConditionContext;
         std::uint64_t mEvaluationGeneration = 0;
+        std::optional<ConditionEvaluationContext> mScriptConditionContext;
     };
 
     struct PackageSelection

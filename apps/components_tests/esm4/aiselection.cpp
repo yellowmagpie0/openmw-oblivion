@@ -60,6 +60,34 @@ TEST(ESM4AISelection, ScriptPackageWinsOnlyWhenValid)
     EXPECT_EQ(ESM4::selectPackage(request).mPackage, key(2));
 }
 
+TEST(ESM4AISelection, ScriptPackageEvaluatesItsOwnTargetWithoutChangingBaseFallback)
+{
+    ESM4::PackageSelectionRequest request;
+    ESM4::PackageCondition condition;
+    condition.mOperator = ESM4::ConditionOperator::Equal;
+    condition.mComparisonValue = 1.0f;
+    condition.mRunOnTarget = true;
+
+    request.mBasePackages = { package(2, 0) };
+    request.mBasePackages.front().mConditions.push_back(condition);
+    request.mScriptPackage = package(3, 0);
+    request.mScriptPackage->mConditions.push_back(condition);
+
+    request.mConditionContext.mHasTarget = false;
+    request.mConditionContext.mResolve = [](const ESM4::PackageCondition&, ESM4::ConditionSubject) {
+        return ESM4::ConditionValue::value(1.0);
+    };
+    request.mScriptConditionContext = request.mConditionContext;
+    request.mScriptConditionContext->mHasTarget = true;
+    EXPECT_EQ(ESM4::selectPackage(request).mPackage, key(3));
+
+    request.mConditionContext.mHasTarget = true;
+    request.mScriptConditionContext->mResolve = [](const ESM4::PackageCondition&, ESM4::ConditionSubject) {
+        return ESM4::ConditionValue::value(0.0);
+    };
+    EXPECT_EQ(ESM4::selectPackage(request).mPackage, key(2));
+}
+
 TEST(ESM4AISelection, CompletedDailyPackageYieldsToNextPriorityAndReturnsNextDay)
 {
     ESM4::PackageSelectionRequest request;

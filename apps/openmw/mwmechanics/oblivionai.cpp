@@ -193,7 +193,7 @@ namespace MWMechanics
         {
             // An NPC Find with no authored distance (for example a guard
             // relieving their partner) must finish before the bodies collide.
-            if (package.mTargetData.mDistance == 0 && !target.isEmpty() && target.getType() == ESM::REC_NPC_4)
+            if (package.mTargetData.mDistance == 0 && !target.isEmpty() && target.getClass().isNpc())
                 return 128.f;
             return std::max(1.f, static_cast<float>(package.mTargetData.mDistance));
         }
@@ -1466,7 +1466,8 @@ namespace MWMechanics
         return result;
     }
 
-    ESM4::ConditionEvaluationContext OblivionAiService::unloadedConditionContext(const LiveActor& live) const
+    ESM4::ConditionEvaluationContext OblivionAiService::unloadedConditionContext(
+        const LiveActor& live, const ESM::FormKey& boundTarget) const
     {
         struct StableLocation
         {
@@ -1477,7 +1478,9 @@ namespace MWMechanics
             ESM::RecNameInts mType = ESM::REC_REFR4;
         };
 
-        const ESM4::RuntimeActorAiState snapshot = live.mState;
+        ESM4::RuntimeActorAiState snapshot = live.mState;
+        if (!boundTarget.isNull())
+            snapshot.mTarget = ESM4::runtimeReferenceKey(boundTarget);
         const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
         const auto cellForParent = [this](const ESM::RefId& parent, const ESM::FormKey& fallback) {
             if (const ESM4::Cell* cell = mWorld.mStore.get<ESM4::Cell>().search(parent))
@@ -3233,9 +3236,14 @@ namespace MWMechanics
         ESM4::PackageSelectionRequest request;
         request.mNow = now();
         request.mBasePackages = basePackages(live.mState.mBase);
-        if (live.mScriptPackage)
-            request.mScriptPackage = live.mScriptPackage;
         request.mConditionContext = unloadedConditionContext(live);
+        if (live.mScriptPackage)
+        {
+            request.mScriptPackage = live.mScriptPackage;
+            if (const auto* record = package(live.mScriptPackage->mKey);
+                record && record->mTargetData.hasReference() && !live.mScriptPackage->mConditions.empty())
+                request.mScriptConditionContext = unloadedConditionContext(live, record->mTargetData.mReferenceKey);
+        }
         request.mEvaluationGeneration = mNextEvaluationGeneration++;
         if (mNextEvaluationGeneration == 0)
             mNextEvaluationGeneration = 1;
@@ -3813,9 +3821,19 @@ namespace MWMechanics
         ESM4::PackageSelectionRequest request;
         request.mNow = now();
         request.mBasePackages = basePackages(actor);
-        if (live.mScriptPackage)
-            request.mScriptPackage = live.mScriptPackage;
         request.mConditionContext = conditionContext(actor, live);
+        if (live.mScriptPackage)
+        {
+            request.mScriptPackage = live.mScriptPackage;
+            const auto* record = package(live.mScriptPackage->mKey);
+            // The current package can own a different target. Bind the
+            // script candidate's explicit reference before testing its conditions.
+            if (record && record->mTargetData.hasReference() && !live.mScriptPackage->mConditions.empty())
+            {
+                const MWWorld::Ptr target = ptrFor(record->mTargetData.mReferenceKey);
+                request.mScriptConditionContext = conditionContext(actor, live, nullptr, &target);
+            }
+        }
         request.mEvaluationGeneration = mNextEvaluationGeneration++;
         if (mNextEvaluationGeneration == 0)
             mNextEvaluationGeneration = 1;
@@ -7290,12 +7308,15 @@ namespace MWMechanics
         const bool ready = live.mState.mPhase == ESM4::PackagePhase::ReadyForDialogue;
         // The player has finished the force-greeting. Its result may have
         // enabled the next package, including an escort by this same actor.
-        if (ready && live.mState.mPackageType == ESM4::AIPackageType::Ambush
+        const bool find = live.mState.mPackageType == ESM4::AIPackageType::Find;
+        if (ready && (live.mState.mPackageType == ESM4::AIPackageType::Ambush || find)
             && ESM4::runtimeReferenceKey(live.mState.mTarget) == playerKey)
         {
+            if (find && live.mSelectionCheckTimer > 0.f)
+                return true;
             const auto previous = live.mState.mPackage;
             select(actor, live, false);
-            if (live.mState.mPackage != previous)
+            if (live.mState.mPackage != previous || find)
                 return true;
         }
         const bool eligiblePackage = live.mState.mPackageType == ESM4::AIPackageType::Unknown
@@ -7784,7 +7805,8 @@ namespace MWMechanics
                 const float range = findTargetRange(*current, target);
                 const bool usableActivator = canActivatePlacedObject(mWorld, actor, target);
                 if (!target.isEmpty() && target != actor
-                    && (usableActivator || (target.getType() == ESM::REC_NPC_4 && getLOS(actor, target)))
+                    && (usableActivator || ((target == mWorld.getPlayerPtr() || target.getType() == ESM::REC_NPC_4)
+                        && getLOS(actor, target)))
                     && cellKey(actor) == cellKey(target)
                     && ((usableActivator && target.getType() == ESM::REC_DOOR4)
                         || distanceSquared(actor.getRefData().getPosition().asVec3(),
@@ -7887,8 +7909,8 @@ namespace MWMechanics
                 && current->mTargetData.hasReference())
             {
                 const auto target = loadedPtrFor(live.mState.mTarget);
-                if (packageActivationTarget(target))
-                    return false; // Commit the script after actor iteration, including after restore.
+                if ((!target.isEmpty() && target == mWorld.getPlayerPtr()) || packageActivationTarget(target))
+                    return false; // Commit after actor iteration, including after restore.
                 if (!target.isEmpty() && target.getType() == ESM::REC_NPC_4)
                 {
                     const float range = findTargetRange(*current, target);
@@ -8310,9 +8332,10 @@ namespace MWMechanics
             const auto target = loadedPtrFor(expected.mTarget);
             const auto* current = package(expected.mPackage);
             if (!current || !current->mTargetData.hasReference()
-                || current->mTargetData.mReferenceKey != expected.mTarget
+                || ESM4::runtimeReferenceKey(current->mTargetData.mReferenceKey) != expected.mTarget
                 || actor.isEmpty() || target.isEmpty() || actor == target
-                || actor.getType() != ESM::REC_NPC_4 || target.getType() != ESM::REC_NPC_4
+                || actor.getType() != ESM::REC_NPC_4
+                || (target != mWorld.getPlayerPtr() && target.getType() != ESM::REC_NPC_4)
                 || !target.getRefData().isEnabled() || target.getCellRef().getCount() <= 0
                 || actor.getClass().getCreatureStats(actor).isDead()
                 || target.getClass().getCreatureStats(target).isDead()) continue;
@@ -8324,6 +8347,25 @@ namespace MWMechanics
                 || mWorld.hasOblivionCombatController(expected.mActor).value_or(false)
                 || mWorld.hasOblivionCombatController(expected.mTarget).value_or(false)
                 || !getLOS(actor, target)) continue;
+            if (target == mWorld.getPlayerPtr())
+            {
+                auto* windows = static_cast<MWBase::WindowManager*>(MWBase::Environment::get().getWindowManager());
+                const auto& stats = actor.getClass().getCreatureStats(actor);
+                if (!windows || windows->isGuiMode() || stats.getKnockedDown() || stats.isParalyzed()) continue;
+                const auto fight = oblivionPlayerFightScore(mWorld, actor);
+                if (!fight || *fight > 0) continue;
+                auto& live = found->second;
+                stopMovement(actor);
+                clearCombatRoute(actor);
+                const auto delta = target.getRefData().getPosition().asVec3()
+                    - actor.getRefData().getPosition().asVec3();
+                if (!zTurn(actor, std::atan2(delta.x(), delta.y()), osg::DegreesToRadians(5.f))) continue;
+                setPhase(live, ESM4::PackagePhase::ReadyForDialogue);
+                live.mState.mBoundary = ESM4::PhaseBoundary::ReadyForDialogue;
+                logEvent("dialogue-ready", live, "nonhostile-find");
+                windows->pushGuiMode(MWGui::GM_Dialogue, actor);
+                continue;
+            }
             updateNpcGreeting(actor, found->second, 0.f);
         }
         // Dispatch placed-object actions outside the actor-map iteration.

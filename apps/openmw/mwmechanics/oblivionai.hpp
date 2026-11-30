@@ -366,7 +366,8 @@ namespace MWMechanics
         void seedActors();
         void seedActors(std::map<ESM::FormKey, LiveActor>& actors);
         std::vector<ESM4::PackageCandidate> basePackages(const ESM::FormKey& base) const;
-        ESM4::ConditionEvaluationContext unloadedConditionContext(const LiveActor& live) const;
+        ESM4::ConditionEvaluationContext unloadedConditionContext(
+            const LiveActor& live, const ESM::FormKey& boundTarget = {}) const;
         ESM4::PackageSelection selectUnloaded(LiveActor& live, bool restart = true);
         void retryInterruptedSleepArea(LiveActor& live) const;
         std::optional<osg::Vec3f> resolveUnloadedDestination(const ESM4::AIPackage& package,

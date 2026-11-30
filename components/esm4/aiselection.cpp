@@ -16,7 +16,8 @@ namespace ESM4
     namespace
     {
         bool eligible(const PackageCandidate& package, const PackageSelectionRequest& request,
-            ConditionResult& conditionResult, std::optional<ScheduleWindow>& window)
+            const ConditionEvaluationContext& context, ConditionResult& conditionResult,
+            std::optional<ScheduleWindow>& window)
         {
             if (const auto completed = request.mDailyPackageCompletions.find(package.mKey);
                 completed != request.mDailyPackageCompletions.end()
@@ -27,7 +28,7 @@ namespace ESM4
             window = package.mSchedule.activeWindow(request.mNow);
             if (!window)
                 return false;
-            conditionResult = evaluateConditions(package.mConditions, request.mConditionContext);
+            conditionResult = evaluateConditions(package.mConditions, context);
             return conditionResult == ConditionResult::True;
         }
 
@@ -48,7 +49,9 @@ namespace ESM4
         {
             ConditionResult result = ConditionResult::False;
             std::optional<ScheduleWindow> window;
-            if (eligible(*request.mScriptPackage, request, result, window))
+            const auto& context = request.mScriptConditionContext
+                ? *request.mScriptConditionContext : request.mConditionContext;
+            if (eligible(*request.mScriptPackage, request, context, result, window))
                 return makeSelection(*request.mScriptPackage, PackageSource::Script, request, result,
                     std::move(window));
         }
@@ -57,7 +60,7 @@ namespace ESM4
         {
             ConditionResult result = ConditionResult::False;
             std::optional<ScheduleWindow> window;
-            if (eligible(package, request, result, window))
+            if (eligible(package, request, request.mConditionContext, result, window))
                 return makeSelection(package, PackageSource::Base, request, result, std::move(window));
         }
 
