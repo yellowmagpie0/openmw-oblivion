@@ -6348,7 +6348,7 @@ namespace MWMechanics
                     const ESM4::PathgridGraph* graph = service.graph(node.mPathgrid);
                     if (graph == nullptr || !graph->contains(node.mNode))
                     {
-                        valid = false;
+                        previous.reset();
                         break;
                     }
                     const ESM4::PathgridPoint point = graph->worldPoint(node.mNode);
@@ -6362,7 +6362,15 @@ namespace MWMechanics
                     previous = position;
                 }
                 if (!valid && previous)
-                    valid = distanceSquared(abstractPosition, *previous) <= validationDistance;
+                {
+                    // The low-process mover continues from the final graph node
+                    // to the authored destination after consuming the graph route.
+                    const bool onFinalLeg = live.mRouteCursor == live.mRoute.size()
+                        && live.mState.mHasDestination && live.mState.mDestinationCell == live.mState.mCell;
+                    valid = onFinalLeg ? distanceToSegmentSquared(abstractPosition, *previous,
+                        live.mState.mDestinationPosition.asVec3()) <= validationDistance
+                        : distanceSquared(abstractPosition, *previous) <= validationDistance;
+                }
             }
             else if (live.mState.mHasDestination && live.mState.mDestinationCell == live.mState.mCell)
             {

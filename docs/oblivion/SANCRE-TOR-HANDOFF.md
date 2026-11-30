@@ -58,3 +58,19 @@ The armor replay used executable SHA-256
 `3a9dd5d5b95e00ce782a27f32396be2f6a64bd24d458852c78fbed023357e9ff`.
 All 2,371 engine tests passed in
 `build/bruma-integration/sancre-armor-checks-01/verification.json`.
+
+## Revisiting Casnar's original cell
+
+Casnar reaches his Tomb marker just over 133 units from the nearest pathgrid
+node. Revisiting the Hall of Judgement used to reject this arrival and restore
+his old physical position. He then had to travel to the Tomb again. Promotion
+now validates the final stretch from the consumed pathgrid route to the
+package destination.
+
+Both comparison runs loaded PrisonEntrance, stayed in the Prison until Casnar
+signalled his arrival, then walked through the hub and reentered the Hall.
+In `sancre-casnar-revisit-baseline-02` the CasnarAfterHallRevisit save placed
+him back in the Hall. In `sancre-casnar-revisit-candidate-02` the same save
+placed him at marker 036655 in the Tomb. The runs and their AI traces are in
+`build/bruma-integration/replay/`. The full engine run passed 2,371 tests in
+`build/bruma-integration/sancre-final-leg-checks-01/verification.json`.
