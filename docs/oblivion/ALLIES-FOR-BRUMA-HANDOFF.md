@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Chorrol has pledged two soldiers, Chancellor Ocato has given his answer, and Count Janus Hassildor has asked the player to close the Skingrad gate. The player crossed the upper Skingrad span and released both tower locks. Resume from [the left tower](#both-tower-locks). The route to the sigil stone and the return audience remain open.
+Chorrol has pledged two soldiers, Chancellor Ocato has given his answer, and Count Janus Hassildor has asked the player to close the Skingrad gate. The player released both tower locks, took the sigil stone and returned to Tamriel. Resume from [the closed gate](#skingrads-gate-closure) to report to Hassildor.
 
 ## Chorrol's request
 
@@ -154,3 +154,16 @@ python3 scripts/verify_skingrad_tower_locks.py "$o/$s/SkingradKeepDoor96.omwsave
 ```
 
 The integration run passed 3,342 component tests and 2,374 engine tests. The source fingerprint and inventories are in `build/bruma-integration/skingrad-bridge-checks-28/verification.json`.
+
+## Skingrad's gate closure
+
+After releasing the second lock, the player crossed the lower bridge into the main citadel and climbed to the sigil stone. Activating it awarded one stone from the stock leveled list (`04207D` in this run). The gate collapsed, the player returned to its Tamriel marker, and the journal recorded stage 41 asking the player to report to Count Hassildor. Fame increased by two. Two gates are now closed and Chorrol is still the only city to have pledged troops. A fresh process loaded the landing save and saved again at the collapsed gate.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+q="$r/skingrad-span-fixed-28"
+c="$r/skingrad-aid-return-28"
+python3 scripts/verify_skingrad_gate_closure.py "$q/$s/SkingradKeepDoor401.omwsave" "$q/gate-closure.log" \
+    "$q/$s/SkingradGateClosed.omwsave" "$c/$s/SkingradClosureReloaded.omwsave"
+```
