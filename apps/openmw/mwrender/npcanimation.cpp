@@ -65,6 +65,7 @@
 
 namespace
 {
+    constexpr char sInventorySlotKey[] = "openmwInventorySlot";
 
     VFS::Path::Normalized getVampireHead(ESM::RefId race, bool female)
     {
@@ -471,6 +472,12 @@ namespace MWRender
 
     int NpcAnimation::getSlot(const osg::NodePath& path) const
     {
+        for (auto node = path.rbegin(); node != path.rend(); ++node)
+        {
+            int slot;
+            if ((*node)->getUserValue(sInventorySlotKey, slot))
+                return slot;
+        }
         for (int i = 0; i < ESM::PRT_Count; ++i)
         {
             const PartHolder* const part = mObjectParts[i].get();
@@ -730,7 +737,10 @@ namespace MWRender
             for (auto iterator = inventory.begin(); iterator != inventory.end(); ++iterator)
             {
                 const MWWorld::Ptr item = *iterator;
-                if (!inventory.isEquipped(item))
+                int equippedSlot = 0;
+                while (equippedSlot < MWWorld::InventoryStore::Slots && inventory.getSlot(equippedSlot) != iterator)
+                    ++equippedSlot;
+                if (equippedSlot == MWWorld::InventoryStore::Slots)
                     continue;
                 const ESM::RefId refId = item.getCellRef().getRefId();
                 const ESM::FormId* id = refId.getIf<ESM::FormId>();
@@ -746,6 +756,8 @@ namespace MWRender
                         const auto bone = (slots & ESM4::Armor::TES4_Shield) ? std::string_view{}
                             : (slots & (ESM4::Armor::TES4_Head | ESM4::Armor::TES4_Hair)) ? "Bip01 Head" : "Bip01";
                         const auto node = attachPart(oblivionEquipmentModel(*armor, female), bone);
+                        if (node)
+                            node->setUserValue(sInventorySlotKey, equippedSlot);
                         if (node && (slots & ESM4::Armor::TES4_Shield))
                             Log(Debug::Info) << "M15 carried shield attached: ref=" << mPtr.getCellRef().getRefId()
                                              << " view=" << (mViewMode == VM_FirstPerson ? "first" : "third");
@@ -757,8 +769,10 @@ namespace MWRender
                     const std::uint32_t slots = clothing->mClothingFlags & 0xffffu;
                     if (visibleInView(slots) && (slots == 0 || (slots & ~covered) != 0))
                     {
-                        attachPart(oblivionEquipmentModel(*clothing, female),
+                        const auto node = attachPart(oblivionEquipmentModel(*clothing, female),
                             slots & (ESM4::Armor::TES4_Head | ESM4::Armor::TES4_Hair) ? "Bip01 Head" : "Bip01");
+                        if (node)
+                            node->setUserValue(sInventorySlotKey, equippedSlot);
                         covered |= slots;
                     }
                 }
