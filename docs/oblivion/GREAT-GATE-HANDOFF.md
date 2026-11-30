@@ -41,3 +41,21 @@ python3 scripts/verify_great_stone_delivery.py "$p/$s/BattleOfBrumaWon.omwsave" 
 The Keeper's key and the Vaults route are saved in `great-gate-course-04`.
 The first left-tower run expired outside World Breaker. The successful course
 crossed the raised gate along the center of the bridge before turning north.
+
+## Siege survivors on return
+
+The original siege templates disable living attackers in OnLoad after Great
+Gate stage 45. The first victory left those Daedra chasing the player from
+Bruma. Replaying the stone pickup with the corrected object script lifecycle
+disabled all 11 survivors and preserved the 14 casualties. The same actor script
+keeps its locals when it leaves the active cells and runs OnLoad on reentry.
+The engine suite passed all 2,373 tests in
+`build/bruma-integration/paradise-load-checks-01/verification.json`.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+p="$r/paradise-cleanup-course-01"
+python3 scripts/verify_bruma_return_daedra.py "$r/great-gate-course-05/$s/BeforeGreatSigilStone.omwsave" \
+  "$p/$s/BattlefieldCleared.omwsave" "$r/paradise-cleanup-cold-01/$s/Reloaded.omwsave" "$p/console.log"
+```

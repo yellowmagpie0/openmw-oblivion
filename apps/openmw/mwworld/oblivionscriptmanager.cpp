@@ -889,6 +889,7 @@ namespace MWWorld
         decltype(OblivionScriptManager::mTrace) mTrace{};
         decltype(OblivionScriptManager::mSequence) mSequence{};
         decltype(OblivionScriptManager::mDepth) mDepth{};
+        std::uint64_t mObjectUpdate = 0;
         decltype(OblivionScriptManager::mElapsed) mElapsed{};
         decltype(OblivionScriptManager::mSuppressedActivations) mSuppressedActivations{};
         decltype(OblivionScriptManager::mEffectVisualOwners) mEffectVisualOwners{};
@@ -929,6 +930,7 @@ namespace MWWorld
             swap(mTrace, owner.mTrace);
             swap(mSequence, owner.mSequence);
             swap(mDepth, owner.mDepth);
+            swap(mObjectUpdate, owner.mObjectUpdate);
             swap(mElapsed, owner.mElapsed);
             swap(mSuppressedActivations, owner.mSuppressedActivations);
             swap(mEffectVisualOwners, owner.mEffectVisualOwners);
@@ -1423,7 +1425,11 @@ namespace MWWorld
                         [](const auto& entry) { return Misc::StringUtils::ciEqual(entry.mEvent, "onload"); }))
                     return false;
                 Instance& instance = instanceFor(*program, self);
-                if (instance.mOnLoadFired)
+                // OnLoad belongs to each stay in the active scene. The save retains
+                // locals and dispatch history, while a fresh scene starts a new stay.
+                const auto previous = instance.mLastLoadedUpdate;
+                instance.mLastLoadedUpdate = mObjectUpdate;
+                if (previous && mObjectUpdate - *previous <= 1)
                     return false;
                 instance.mOnLoadFired = true;
             }
@@ -1696,6 +1702,7 @@ namespace MWWorld
             MWBase::Environment::get().getSoundManager()->say(speaker, VFS::Path::Normalized(file));
             ++speech;
         }
+        ++mObjectUpdate;
         updateConversations();
         runScheduledEvents();
 

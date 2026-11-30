@@ -48,7 +48,8 @@ standalone scripts and embedded results by stable identity, then provides:
 | Effect | target plus effect-script unit | `ScriptEffectStart`, `ScriptEffectUpdate`, `ScriptEffectFinish` |
 
 Quest scripts and active scripted references run in stable `FormKey` order.
-`OnLoad` is stored per instance and fires once. Re-entrant dispatch has a hard
+`OnLoad` fires once per uninterrupted stay in the active script set. Script locals
+survive unloading, and a fresh process starts a new stay. Re-entrant dispatch has a hard
 depth limit of 64 with a structured failure instead of recursive corruption.
 Door and activator paths dispatch `OnActivate` before default behavior and use
 a suppression guard when the script explicitly calls `Activate`, so the
