@@ -107,3 +107,19 @@ python3 scripts/verify_bruma_template_packages.py "$r/defense-template-wave-01/$
 
 The engine regression run is in
 `build/bruma-integration/defense-template-package-checks-01/verification.json`.
+
+## Inside the Great Gate
+
+The player entered the battlefield portal, sighted the siege engine and reached
+the first guard tower. The 15-minute timer resumed from its saved value in a
+fresh process. The player rode the Corpse Masher, climbed the spiral ramp and
+crossed the high bridge into the second tower. The lower north exit led to the
+Smoke and Scorch. These saves use the normal player, world and quest scripts.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+p="$r/great-gate-course-01"
+python3 scripts/verify_great_gate_entry.py "$p/$s/InsideGreatGate.omwsave" \
+  "$r/great-gate-entry-cold-01/$s/Reloaded.omwsave" "$p/$s/GreatGateGuardTower.omwsave" "$p/console.log"
+```
