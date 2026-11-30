@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Chorrol has pledged two soldiers, Skingrad has pledged one, and Chancellor Ocato has given his answer. Both city gates are closed. The Countess of Anvil has asked the player to close the gate outside her city. The player has entered the Anvil gate. Resume from [the lower Nether Tunnels](#the-lower-nether-tunnels-door). The sigil stone and return audience remain open.
+Chorrol has pledged two soldiers, Skingrad has pledged one, and Chancellor Ocato has given his answer. Both city gates are closed. The Countess of Anvil has asked the player to close the gate outside her city. The player crossed all three Nether Tunnels sections in the Anvil gate. Resume from [the upper exit](#the-upper-nether-tunnels-exit) and climb toward the sigil tower. The sigil stone and return audience remain open.
 
 ## Chorrol's request
 
@@ -233,4 +233,17 @@ c="$r/anvil-cave-reload-proof-28"
 python3 scripts/verify_anvil_nether_tunnels.py "$o/$s/AnvilFirstCaveActivated.omwsave" "$o/stalled-cave.log" \
     "$q/$s/AnvilLowerCave.omwsave" "$q/$s/AnvilCaveReturned.omwsave" "$q/$s/AnvilCaveReentered.omwsave" \
     "$q/cave-roundtrip.log" "$c/$s/AnvilCaveReloaded.omwsave"
+```
+
+## The upper Nether Tunnels exit
+
+Starting from the reloaded lower entrance, the player fought through Start04, descended its ledges and entered MiddleA05. The far door in MiddleA05 opened into End05. The player climbed its ramps and emerged in the upper Wastes, nine units from marker `09BF0E`. The exterior save records all four dungeon door pairs on the Anvil gate. MQ11's journal still ends at stage 20. The driver used collision queries to locate walkable drops in the first two caves, then moved the player through them under ordinary movement and gravity.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+c="$r/anvil-cave-cold-28"
+python3 scripts/verify_anvil_upper_tunnels.py "$r/anvil-cave-reload-proof-28/$s/AnvilCaveReloaded.omwsave" \
+    "$c/$s/AnvilMiddleCave.omwsave" "$c/$s/AnvilOblivionRDCavesEnd05.omwsave" \
+    "$c/$s/AnvilUpperCaveExit.omwsave" "$c/upper-cave.log"
 ```
