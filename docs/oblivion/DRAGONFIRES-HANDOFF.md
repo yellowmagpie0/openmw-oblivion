@@ -58,5 +58,8 @@ p="$r/paradise-rejoined-palace-12/$s"
 q="$r/dragonfire-armor-18"
 python3 scripts/verify_imperial_dragon_armor.py "$p/ImperialDragonArmorCommission.omwsave" \
     "$p/ImperialDragonArmorReady.omwsave" "$q/$s/ImperialDragonArmorCollected.omwsave" \
-    "$r/dragonfire-armor-cold-18/$s/ArmorReloaded.omwsave" "$q/console.log"
+    "$r/dragonfire-armor-cold-18/$s/ArmorReloaded.omwsave" "$q/console.log" \
+    --worn "$r/dragon-armor-labels-20/$s/WornArmorReloaded.omwsave"
 ```
+
+The player equipped all five pieces through the inventory. A cold restart retained each equipped slot and the displayed armor rating of 21. The cuirass tooltip now shows Armor Rating 8, Condition 775/775, Weight 40 (Heavy) and Value 420. Compare `dragon-armor-fitting-20/equipment-labels.jpg` with `dragon-armor-labels-20/CuirassTooltip.jpg`. All 2,374 engine tests passed in `build/bruma-integration/dragon-armor-labels-engine-20`.

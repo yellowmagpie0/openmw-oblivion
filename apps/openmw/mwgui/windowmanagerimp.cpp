@@ -1463,7 +1463,21 @@ namespace MWGui
             if (setting && setting->mValue.getType() == ESM::VT_String)
                 result = setting->mValue.getString();
             else
+            {
+                // Inventory tooltips share TES3 setting tags. Oblivion doesn't
+                // define these labels, so resolve them in the interface locale.
+                constexpr std::string_view itemLabels[] = {
+                    "sArmorRating", "sCondition", "sLight", "sMedium", "sHeavy", "sWeight", "sValue"
+                };
+                const auto* world = MWBase::Environment::get().getWorldOrNull();
+                if (world && world->getGameProfile() == ESM::GameProfile::Oblivion
+                    && std::ranges::find(itemLabels, tagView) != std::end(itemLabels))
+                {
+                    result = l10nManager.getMessage("Interface", tagView.substr(1));
+                    return;
+                }
                 result.assign(tagView.data(), tagView.size());
+            }
         }
     }
 
