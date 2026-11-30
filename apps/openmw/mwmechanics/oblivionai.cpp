@@ -1417,6 +1417,19 @@ namespace MWMechanics
         return result;
     }
 
+    std::optional<ESM::FormKey> OblivionAiService::spawnPackageTemplate(const LiveActor& live) const
+    {
+        const auto& key = live.mState.mActor;
+        if (!key.isDynamic() || key.mNamespace != "native-reference") return std::nullopt;
+        if (const auto* saved = savedReferenceState(key))
+        {
+            const auto entry = saved->mCustomState.find("native.spawn.template");
+            if (entry != saved->mCustomState.end())
+                return ESM::FormKey::deserialize(std::get<std::string>(entry->second));
+        }
+        return std::nullopt;
+    }
+
     std::vector<ESM4::PackageCandidate> OblivionAiService::basePackages(const MWWorld::ConstPtr& actor) const
     {
         std::vector<ESM4::PackageCandidate> result;
@@ -3235,7 +3248,7 @@ namespace MWMechanics
         live.mCheckPackageAfterStage = false;
         ESM4::PackageSelectionRequest request;
         request.mNow = now();
-        request.mBasePackages = basePackages(live.mState.mBase);
+        request.mBasePackages = basePackages(spawnPackageTemplate(live).value_or(live.mState.mBase));
         request.mConditionContext = unloadedConditionContext(live);
         if (live.mScriptPackage)
         {
@@ -3841,7 +3854,8 @@ namespace MWMechanics
         live.mCheckPackageAfterStage = false;
         ESM4::PackageSelectionRequest request;
         request.mNow = now();
-        request.mBasePackages = basePackages(actor);
+        const auto actorTemplate = spawnPackageTemplate(live);
+        request.mBasePackages = actorTemplate ? basePackages(*actorTemplate) : basePackages(actor);
         request.mConditionContext = conditionContext(actor, live);
         if (live.mScriptPackage)
         {

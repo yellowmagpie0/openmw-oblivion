@@ -89,3 +89,21 @@ selected Churl's aggression, confidence and responsibility. The fork selected
 the leaf package at this checkpoint. Compare
 `original-bruma-gate-template-01/observations.txt` with
 `defense-first-wave-01-ai.jsonl` in the replay directory.
+
+Spawned actors now select packages from the leveled actor template. A scamp
+selected a first-gate advance package on the battlefield. The boss entered combat
+before choosing a travel package there. In a separate pre-battle spawn the
+Dremora Churl selected the same advance package, 03ABB6, as in the original game.
+Both observed package assignments survived a fresh load. The comparison uses
+the original game's probe, the ordinary wave and a separate fork spawn probe.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+python3 scripts/verify_bruma_template_packages.py "$r/defense-template-wave-01/$s/TemplateWave.omwsave" \
+  "$r/bruma-template-wave-cold-01/$s/Reloaded.omwsave" "$r/bruma-boss-package-probe-01/$s/Reloaded.omwsave" \
+  "$r/bruma-boss-package-cold-01/$s/Reloaded.omwsave"
+```
+
+The engine regression run is in
+`build/bruma-integration/defense-template-package-checks-01/verification.json`.

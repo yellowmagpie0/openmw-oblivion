@@ -346,6 +346,7 @@ namespace MWMechanics
         void dispatchPendingPackageDone();
         void synchronizeIdentity(LiveActor& live, const MWWorld::ConstPtr& actor);
         const ESM4::AIPackage* package(const ESM::FormKey& key) const;
+        std::optional<ESM::FormKey> spawnPackageTemplate(const LiveActor& live) const;
         std::vector<ESM4::PackageCandidate> basePackages(const MWWorld::ConstPtr& actor) const;
         std::optional<ESM4::PackageCandidate> packageCandidate(const ESM::FormKey& key) const;
         ESM4::CalendarInstant now() const;
