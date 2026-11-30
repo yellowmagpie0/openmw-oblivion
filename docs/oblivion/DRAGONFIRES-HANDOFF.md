@@ -45,4 +45,18 @@ python3 scripts/verify_dragonfires_survivors.py "$r/dragonfire-aftermath-17/$s/C
 
 All 3,340 component tests and 2,374 engine tests passed. The inventories and reports are in `build/bruma-integration/dragonfire-aftermath-components-17` and `build/bruma-integration/dragonfire-aftermath-engine-17`.
 
-The player also traveled to Imperial City Prison from the Temple District, opened the iron gate and found the armory locked at level 90 before the two-week deadline. The screenshot is `dragonfire-aftermath-cold-17/ArmoryBeforeCommission.jpg`. The remaining reward check is to collect the suit after the deadline.
+## Imperial Dragon Armor
+
+The player traveled to Imperial City Prison from the Temple District, opened the iron gate and found the armory locked at level 90 before the two-week deadline. The screenshot is `dragonfire-aftermath-cold-17/ArmoryBeforeCommission.jpg`. On the route from Ocato's commission, the player used the Wait menu until day 28. The quest unlocked the armory and enabled the five heavy pieces. The player's Heavy Armor skill was 53 and Light Armor was 5. This branch shares the earlier Temple District replay. The fresh process used for collection also ran the repaired Cheydinhal setup.
+
+The player fast-traveled to Imperial City Prison, opened the iron gate, entered the unlocked armory and took the cuirass, helmet, gauntlets, greaves and boots off the table. Taking the cuirass completed the quest. A cold restart retained one of each heavy piece and the completed journal. The table before pickup is pictured in `dragonfire-armor-18/ArmorOnTheTable.jpg`.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+p="$r/paradise-rejoined-palace-12/$s"
+q="$r/dragonfire-armor-18"
+python3 scripts/verify_imperial_dragon_armor.py "$p/ImperialDragonArmorCommission.omwsave" \
+    "$p/ImperialDragonArmorReady.omwsave" "$q/$s/ImperialDragonArmorCollected.omwsave" \
+    "$r/dragonfire-armor-cold-18/$s/ArmorReloaded.omwsave" "$q/console.log"
+```
