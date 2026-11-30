@@ -764,11 +764,7 @@ namespace MWWorld
             conversation.mTurns.push_back(turn);
             trace("conversation-response info=" + next->serialize() + " ref=" + keyFor(speaker).serialize()
                 + " target=" + keyFor(listener).serialize());
-            if (info->mInfoFlags & ESM4::INFO_RunImmediately)
-            {
-                if (mWorld.getScriptsEnabled()) dispatchDialogueResult(*next, 0, speaker);
-                if (ESM4::dialogueResultMarksSpoken(info->mInfoFlags)) markSpokenDialogueInfo(*next);
-            }
+            dispatchImmediateDialogueResult(*next, speaker);
             if (playNativeVoiceFiles(speaker, menuVoiceFiles(*next, speaker), listener) > 0)
             {
                 // Audio is transient. Persist the current turn so reloading can
@@ -800,8 +796,20 @@ namespace MWWorld
         }
     }
 
+    void OblivionScriptManager::dispatchImmediateDialogueResult(const ESM::FormKey& info, const Ptr& speaker)
+    {
+        const auto* record = mStore.search<ESM4::DialogInfo>(info);
+        if (!record || !(record->mInfoFlags & ESM4::INFO_RunImmediately))
+            return;
+        if (mWorld.getScriptsEnabled())
+            dispatchDialogueResult(info, 0, speaker);
+        if (ESM4::dialogueResultMarksSpoken(record->mInfoFlags))
+            markSpokenDialogueInfo(info);
+    }
+
     double OblivionScriptManager::playPackageDialogue(const ESM::FormKey& info, const Ptr& speaker, const Ptr& listener)
     {
+        dispatchImmediateDialogueResult(info, speaker);
         const auto files = menuVoiceFiles(info, speaker);
         const double seconds = playNativeVoiceFiles(speaker, files, listener);
         trace("package-conversation info=" + info.serialize() + " ref=" + keyFor(speaker).serialize()

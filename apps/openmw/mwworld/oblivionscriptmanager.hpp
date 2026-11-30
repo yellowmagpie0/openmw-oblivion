@@ -246,6 +246,7 @@ namespace MWWorld
         std::int64_t advanceConversation(const ESM::FormKey& owner, Conversation conversation,
             std::optional<ESM::FormKey> first);
         void updateConversations();
+        void dispatchImmediateDialogueResult(const ESM::FormKey& info, const Ptr& speaker);
         mutable std::set<std::pair<ESM::FormKey, ESM::FormKey>> mDiagnosedVoiceTopics;
         std::map<ESM::FormKey, std::vector<std::shared_ptr<const ObScript::Program>>> mQuestResults;
         std::map<ESM::FormKey, ESM::FormKey> mQuestScripts;

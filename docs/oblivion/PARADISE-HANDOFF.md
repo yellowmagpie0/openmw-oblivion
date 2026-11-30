@@ -28,6 +28,12 @@ A continuous replay started with the bands unequipped in the player’s inventor
 
 The five prisoners run the same script. Their cell uses water type `039D98` with the Causes Damage flag and a water level of −512. In an isolated original-game probe the prisoner at Z −517 returned 1 for IsInDangerousWater and the prisoner at Z 53.53 returned 0. The paired console readings are in `original-grotto-water-01/prisoners.jpg` under the replay directory. In the fork, the three prisoners below the lava surface played the authored OnFire animation and received the fire shader. The two dry prisoners kept their inLava flag clear. The saved flags and shaders can be checked with `python3 scripts/verify_paradise_prisoners.py "$r/paradise-prisoners-idle-cold-09/$s/Reloaded.omwsave" "$r/paradise-prisoners-idle-cold-09/console.log"` after setting the variables below.
 
+## Orthe’s inspection
+
+Orthe previously spoke his opening line and Eldamil replied, but their package skipped the Run Immediately result scripts. Paradise stayed at stage 56. In the original game, after placing the player near the escort marker and enabling the scene via the entrance portal’s enable parent, the inspection advanced to stage 57 with conversation counter 6, then stage 58 with counter 7. The captures are `original-grotto-water-01/inspection-mid.jpg` and `inspection-late.jpg`.
+
+The repaired fork played all eight turns, recorded their dialogue history and advanced the journal. The player walked into the cage at stage 60. Eldamil operated the lever and the cage descended, but the player fell through the floor on the return trip. Resume from `paradise-inspection-10/user/saves/Bendu_Olo/CageEntry.omwsave` to verify the ride. The baseline reached stage 67 with the player still in the lava below the raised cage.
+
 ## Verification
 
 ```sh
@@ -58,4 +64,12 @@ The door repair passed all 2,373 engine tests in `build/bruma-integration/paradi
 p="$r/paradise-bands-live-07"
 python3 scripts/verify_paradise_grotto_door.py "$r/paradise-bridge-course-05/$s/BandsOfTheChosen.omwsave" \
   "$p/$s/BandsAdmittedWithoutReload.omwsave" "$p"
+```
+
+
+The inspection replay used the stage 56 EldamilsOffer save and the difficulty used throughout Paradise.
+
+```sh
+p="$r/paradise-inspection-10"
+python3 scripts/verify_paradise_inspection.py "$p/$s/OverseersInspection.omwsave" "$p/console.log"
 ```
