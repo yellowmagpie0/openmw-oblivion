@@ -1051,7 +1051,7 @@ namespace MWWorld
         // successful commit advances by the entire group, including exhaustion.
         std::unique_ptr<PreparedOblivionDynamicReferenceKey> prepareOblivionDynamicReferenceKeys(std::size_t count);
         void validateOblivionSpawn(const ESM4::RuntimeReferenceState& reference) const;
-        ESM::FormKey placeOblivionActorAt(const Ptr& anchor, const ESM::FormKey& base);
+        ESM::FormKey placeOblivionActorAt(const Ptr& anchor, const ESM::FormKey& base, bool copyInventory = false);
 
         // Retain current physical projections before scene ownership is released.
         // Validation failure leaves native authority and physical owners intact.

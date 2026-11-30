@@ -112,7 +112,7 @@ namespace MWWorld
         if (!reference.mKey.isDynamic() || reference.mKey.mNamespace != "native-reference")
             throw std::invalid_argument("Native spawn must own a dynamic reference identity");
         const auto source = key("native.spawn.source");
-        if (!source.isContent() && !(source.isDynamic() && source.mNamespace == "native-reference"))
+        if (!source.isContent() && source != ESM::FormKey::dynamic("player", 1) && !(source.isDynamic() && source.mNamespace == "native-reference"))
             throw std::invalid_argument("Invalid native spawn anchor identity");
         const auto requested = key("native.spawn.requested_base");
         const auto levelIt = custom.find("native.spawn.player_level");
@@ -148,7 +148,7 @@ namespace MWWorld
             throw std::invalid_argument("Unexpected native actor template snapshot");
     }
 
-    ESM::FormKey World::placeOblivionActorAt(const Ptr& anchor, const ESM::FormKey& base)
+    ESM::FormKey World::placeOblivionActorAt(const Ptr& anchor, const ESM::FormKey& base, bool copyInventory)
     {
         if (mGameProfile != ESM::GameProfile::Oblivion || mPendingOblivionRuntimeState
             || anchor.isEmpty() || !anchor.isInCell() || anchor.mRef->isDeleted()
@@ -211,10 +211,21 @@ namespace MWWorld
         saved.mBase = placed.mBaseKey;
         saved.mCell = placed.mParentKey;
         saved.mPosition = placed.mPos;
-        saved.mCustomState["native.spawn.source"] = anchor.getCellRef().getFormKey().serialize();
+        const auto source = anchor == getPlayerPtr() ? ESM::FormKey::dynamic("player", 1) : anchor.getCellRef().getFormKey();
+        saved.mCustomState["native.spawn.source"] = source.serialize();
         saved.mCustomState["native.spawn.requested_base"] = base.serialize();
         saved.mCustomState["native.spawn.player_level"] = std::int64_t(level);
         saved.mCustomState["native.spawn.inventory_pending"] = true;
+        if (copyInventory)
+        {
+            saved.mInventory = captureOblivionInventory(anchor);
+            for (auto& item : saved.mInventory)
+            {
+                item.mHotkey = -1;
+                item.mScriptOwner = {};
+                item.mBoundSource.reset();
+            }
+        }
         if (actorTemplate)
         {
             saved.mCustomState["native.spawn.template"] = actorTemplate->mKey.serialize();

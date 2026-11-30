@@ -790,8 +790,8 @@ namespace MWWorld
         {
             if (actorBase.isNull())
                 throw std::invalid_argument("null actor base");
-            if (actorBase == ESM::FormKey::content("Oblivion.esm", 7))
-                throw std::invalid_argument("player base requires the native player-stat path");
+            // A placed copy of the player uses the authored NPC base. Player
+            // instance ownership is checked by resolveOblivionInitialNonPlayerValues.
             if (const auto* npc = store.search<ESM4::Npc>(actorBase))
                 return npcStats(store, *npc, playerLevel, levelOverride);
             const auto* creature = store.search<ESM4::Creature>(actorBase);

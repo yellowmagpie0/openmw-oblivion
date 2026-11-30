@@ -2,6 +2,8 @@
 #include "../mwworld/oblivionlevelled.hpp"
 #include <components/esm4/projectilerules.hpp>
 #include "oblivioncombat.hpp"
+#include "../mwworld/oblivioncombatmagic.hpp"
+#include <components/esm4/loadspel.hpp>
 
 #include <components/esm4/loadlvsp.hpp>
 
@@ -391,8 +393,25 @@ namespace MWMechanics
             return true;
         }
 
+        void advanceFireWeakness(ESM4::RuntimeActorValues& values, float seconds)
+        {
+            for (auto it = values.mFireWeakness.begin(); it != values.mFireWeakness.end(); )
+            {
+                it->mRemaining -= seconds;
+                if (it->mRemaining > 0.f)
+                    ++it;
+                else
+                {
+                    values.mValues[61] = ESM4::changeActorValueModifier(values.mValues[61], values.mOwner, 61,
+                        ESM4::ActorValueModifier::Maximum, it->mMagnitude);
+                    it = values.mFireWeakness.erase(it);
+                }
+            }
+        }
+
         void prepareResurrectionReset(ESM4::RuntimeActorValues& values, ESM4::RuntimeActorLife& life)
         {
+            values.mFireWeakness.clear();
             for (std::uint8_t av = 0; av < values.mValues.size(); ++av)
                 values.mValues[av] = ESM4::resetResurrectionModifiers(values.mValues[av], values.mOwner, av);
             values.mProcess = values.mOwner == ESM4::ActorValueOwner::Player
@@ -5822,7 +5841,10 @@ namespace MWMechanics
                 // Preserve each native call's float store and sparse modifier
                 // semantics; summing durations is not generally equivalent.
                 for (const auto& step : update.mUpdates)
+                {
+                    advanceFireWeakness(values, step.mDuration);
                     restoreResources(values, step, settings, base);
+                }
             }
             values.validate();
             if (completedManagerTime)
@@ -6037,6 +6059,7 @@ namespace MWMechanics
             auto candidate = before;
             const float poisonDamage = prepareWeaponPoison(candidate, elapsed, deadOrEssential, processEffects);
             const auto applications = prepareMeleeParalysis(candidate, elapsed, deadOrEssential, processEffects);
+            if (processEffects) advanceFireWeakness(candidate, deadOrEssential ? std::numeric_limits<float>::max() : elapsed);
             if (!deadOrEssential)
                 updateFrameResources(candidate,
                     {elapsed, movement.mEncumbrance, movement.mRunning, movement.mCanSpend},
@@ -7830,6 +7853,8 @@ namespace MWMechanics
         actors.reserve(mActorValues.size());
         for (const auto& [key, actor] : mActorValues)
         {
+            if (state.mVersion < 113 && !actor.mFireWeakness.empty())
+                throw std::invalid_argument("native fire weakness requires an Oblivion v113+ save");
             if (state.mVersion < 105 && !actor.mWeaponPoisonEffects.empty())
                 throw std::invalid_argument("native timed poison requires an Oblivion v105+ save");
             if (state.mVersion < 94 && !actor.mPotionAttributeEffects.empty())
@@ -8044,7 +8069,16 @@ namespace MWMechanics
         }
         for (const auto& actor : state.mNativeActorValues)
             if (actor.mOwner == ESM4::ActorValueOwner::NonPlayer)
+            {
                 nonPlayerContentIsCreature(actor, store);
+                for (const auto& effect : actor.mFireWeakness)
+                {
+                    const auto* spell = store.search<ESM4::Spell>(effect.mSpell);
+                    if (!spell || !MWWorld::resolveOblivionSelfFireWeakness(store, *spell)
+                        || effect.mRemaining > spell->mEffects.front().mDuration)
+                        throw std::invalid_argument("Saved fire weakness differs from its winning spell");
+                }
+            }
         for (const auto& base : state.mNativeActorBases)
         {
             const bool creature = base.mBase == ESM::FormKey::dynamic("player-base", 1)

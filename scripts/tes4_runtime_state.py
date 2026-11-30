@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 112
+CURRENT_VERSION = 113
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -1187,6 +1187,21 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             elapsed = native_float(effect["elapsed"])
             if not 0 <= elapsed < duration:
                 raise RuntimeStateError("Invalid TES4 ingredient restoration time")
+
+        weakness = check_collection(actor.get("fire_weakness", []), "fire weakness list")
+        if weakness and (version < 113 or owner != 1):
+            raise RuntimeStateError("Fire weakness requires a nonplayer actor and version 113")
+        weakness_sources = set()
+        for effect in weakness:
+            if not isinstance(effect, dict) or set(effect) != {"spell", "magnitude", "remaining"}:
+                raise RuntimeStateError("Invalid fire weakness effect")
+            spell = effect["spell"]
+            if not isinstance(spell, str) or not spell.startswith("content:") or spell in weakness_sources:
+                raise RuntimeStateError("Invalid fire weakness source")
+            native_key(spell)
+            weakness_sources.add(spell)
+            if native_float(effect["magnitude"]) <= 0 or native_float(effect["remaining"]) <= 0:
+                raise RuntimeStateError("Invalid fire weakness magnitude or remaining time")
 
         chameleon = check_collection(actor.get("scroll_chameleon", []), "scroll Chameleon list")
         if chameleon and (version < 93 or owner != 0):
@@ -3313,6 +3328,11 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
                     food.append(effect)
                 if food:
                     actor["ingredient_restoration"] = food
+            if version >= 113:
+                weakness = [{"spell": reader.string(), "magnitude": reader.unpack("<f"), "remaining": reader.unpack("<f")}
+                            for _ in range(reader.count())]
+                if weakness:
+                    actor["fire_weakness"] = weakness
             if version >= 93:
                 chameleon = [{"scroll": reader.string(), "enchantment": reader.string(),
                               "magnitude": reader.unpack("<f"), "elapsed": reader.unpack("<f")}
@@ -4273,6 +4293,13 @@ def encode_payload(state: dict[str, Any]) -> bytes:
                         writer.pack("<f", effect.get("duration", 1))
                     if version >= 100:
                         writer.pack("<B", effect.get("actor_value", 10))
+            if version >= 113:
+                weakness = actor.get("fire_weakness", [])
+                writer.pack("<I", len(weakness))
+                for effect in weakness:
+                    writer.string(effect["spell"])
+                    writer.pack("<f", effect["magnitude"])
+                    writer.pack("<f", effect["remaining"])
             if version >= 93:
                 chameleon = actor.get("scroll_chameleon", [])
                 writer.pack("<I", len(chameleon))

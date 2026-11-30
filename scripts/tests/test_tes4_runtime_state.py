@@ -549,6 +549,25 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         state["schema_version"] = 96
         with self.assertRaises(state_io.RuntimeStateError): state_io.encode_payload(state)
 
+    def test_fire_weakness_preserves_source_and_remaining_time(self):
+        state = self.combat_controller_state()
+        state["schema_version"] = 113
+        actor = state["native_actor_values"][1]
+        effect = {"spell": "content:oblivion.esm:088b62", "magnitude": 1.0, "remaining": 7.25}
+        actor["fire_weakness"] = [effect]
+        loaded = state_io.decode_payload(state_io.encode_payload(state))
+        self.assertEqual(next(a["fire_weakness"] for a in loaded["native_actor_values"]
+                              if a["actor"] == actor["actor"]), [effect])
+        actor["fire_weakness"].append(effect)
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+        actor["fire_weakness"].pop()
+        state["schema_version"] = 112
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+        del actor["fire_weakness"]
+        self.assertNotIn("fire_weakness", state_io.decode_payload(state_io.encode_payload(state))["native_actor_values"][1])
+
     def test_ingredient92_preserves_remaining_time_and_rejects_invalid_owners(self):
         state = self.combat_controller_state()
         state["schema_version"] = 92

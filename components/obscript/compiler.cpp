@@ -81,7 +81,7 @@ namespace ObScript
                 std::unordered_set<std::string> result{
                     "getav", "getlos", "getqr", "getfatigue", "getwalk", "getweatherpct",
                     "getweather", "getar", "getpbs", "getgs", "getbaseav", "getpcms",
-                    "getactionreference", "getdefaultopen"
+                    "getactionreference", "getdefaultopen", "createfullactorcopy"
                 };
                 constexpr std::array<std::string_view, 7> prefixes{
                     "get", "is", "has", "can", "which", "exists", "menumode"

@@ -22,6 +22,7 @@ namespace ESM4
         std::optional<ESM::FormKey> mAssociatedForm;
         // The Light effect's authored LIGH appearance, independent of radius.
         std::optional<ESM::FormKey> mLight;
+        std::optional<ESM::FormKey> mCastSound = std::nullopt;
     };
 
     // TES4 authored inputs, distinct from the original compiled/loaded rules.

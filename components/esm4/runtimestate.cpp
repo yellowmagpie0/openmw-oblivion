@@ -1178,6 +1178,14 @@ namespace ESM4
         if (mScrollChameleon.size() > sMaximumCollectionSize
             || (!mScrollChameleon.empty() && mOwner != ActorValueOwner::Player))
             throw std::runtime_error("Invalid TES4 scroll Chameleon ownership");
+        if (mFireWeakness.size() > sMaximumCollectionSize || (!mFireWeakness.empty() && mOwner != ActorValueOwner::NonPlayer))
+            throw std::runtime_error("Invalid TES4 fire weakness ownership");
+        std::set<ESM::FormKey> weaknessSources;
+        for (const auto& effect : mFireWeakness)
+            if (!effect.mSpell.isContent() || !weaknessSources.insert(effect.mSpell).second
+                || !std::isfinite(effect.mMagnitude) || effect.mMagnitude <= 0
+                || !std::isfinite(effect.mRemaining) || effect.mRemaining <= 0)
+                throw std::runtime_error("Invalid TES4 fire weakness effect");
         std::set<ESM::FormKey> chameleonSources;
         for (const auto& effect : mScrollChameleon)
         {
@@ -2190,6 +2198,8 @@ namespace ESM4
         for (const auto& actor : mNativeActorValues)
         {
             actor.validate();
+            if (mVersion < 113 && !actor.mFireWeakness.empty())
+                throw std::runtime_error("Timed fire weakness requires schema113");
             if (mVersion < 105 && !actor.mWeaponPoisonEffects.empty())
                 throw std::runtime_error("Timed weapon poison requires schema105");
             if (mVersion < 99 && !actor.mPotionLightEffects.empty())
@@ -3688,6 +3698,16 @@ namespace ESM4
                         if (mVersion >= 100) writer.integer(effect.mActorValue);
                     }
                 }
+                if (mVersion >= 113)
+                {
+                    writer.integer<std::uint32_t>(static_cast<std::uint32_t>(actor.mFireWeakness.size()));
+                    for (const auto& effect : actor.mFireWeakness)
+                    {
+                        writeKey(writer, effect.mSpell);
+                        writer.floating(effect.mMagnitude);
+                        writer.floating(effect.mRemaining);
+                    }
+                }
                 if (mVersion >= 93)
                 {
                     writer.integer<std::uint32_t>(static_cast<std::uint32_t>(actor.mScrollChameleon.size()));
@@ -5041,6 +5061,12 @@ namespace ESM4
                         if (result.mVersion >= 100) effect.mActorValue = reader.integer<std::uint8_t>();
                         actor.mIngredientRestoration.push_back(effect);
                     }
+                }
+                if (result.mVersion >= 113)
+                {
+                    const auto count = reader.count();
+                    for (std::uint32_t j = 0; j < count; ++j)
+                        actor.mFireWeakness.push_back({nativeKey(), reader.float32(), reader.float32()});
                 }
                 if (result.mVersion >= 93)
                 {
@@ -6595,6 +6621,20 @@ namespace ESM4
                         if (mVersion >= 100 && effect.mActorValue != 10)
                             stream << ",\"actor_value\":" << unsigned(effect.mActorValue);
                         stream << '}';
+                    }
+                    stream << ']';
+                }
+                if (!actor.mFireWeakness.empty())
+                {
+                    stream << ",\"fire_weakness\":[";
+                    bool first = true;
+                    for (const auto& effect : actor.mFireWeakness)
+                    {
+                        if (!first) stream << ',';
+                        first = false;
+                        stream << "{\"spell\":\"" << escapeJson(effect.mSpell.serialize())
+                            << "\",\"magnitude\":" << std::setprecision(17) << effect.mMagnitude
+                            << ",\"remaining\":" << effect.mRemaining << '}';
                     }
                     stream << ']';
                 }

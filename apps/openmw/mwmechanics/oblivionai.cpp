@@ -84,6 +84,7 @@
 #include "../mwworld/datetimemanager.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/oblivionactorstats.hpp"
+#include "../mwworld/oblivioncombatmagic.hpp"
 #include "../mwworld/globalvariablename.hpp"
 #include "../mwworld/action.hpp"
 #include "../mwworld/actionteleport.hpp"
@@ -203,6 +204,17 @@ namespace MWMechanics
         {
             return package.mPackageType == ESM4::AIPackageType::UseItemAt
                 && package.mTargetData.isObjectType() && package.mTargetData.mObjectType == 0;
+        }
+
+        const ESM4::Spell* packageSelfWeakness(const MWWorld::ESMStore& store, const ESM4::AIPackage& package)
+        {
+            if (package.mPackageType != ESM4::AIPackageType::UseItemAt
+                || package.mTargetData.mKind != ESM4::PackageTargetKind::ObjectId)
+                return nullptr;
+            const auto* spell = store.get<ESM4::Spell>().search(package.mTargetData.mReferenceKey);
+            if (!spell || !MWWorld::resolveOblivionSelfFireWeakness(store, *spell))
+                return nullptr;
+            return spell;
         }
 
         bool packageCanUseItem(const MWWorld::ESMStore& store, const ESM4::AIPackage& pack,
@@ -5472,7 +5484,8 @@ namespace MWMechanics
         }
         if (live.mState.mPhase == ESM4::PackagePhase::Act)
         {
-            if (useIdleAtLocation(*current)) return; // Evaluate the idle once the actor is visible.
+            // The cast gesture and its release need the resident caster.
+            if (useIdleAtLocation(*current) || packageSelfWeakness(mWorld.mStore, *current)) return;
             // Scripted Find actions need a resident actor and target. Preserve
             // the pending action while unloaded, just as for NPC conversations.
             if (live.mState.mPackageType == ESM4::AIPackageType::Find
@@ -6243,6 +6256,16 @@ namespace MWMechanics
 
         const ESM::FormKey requested = record.mTargetData.hasReference() ? record.mTargetData.mReferenceKey
                                                                            : ESM::FormKey{};
+        if (const auto* spell = packageSelfWeakness(mWorld.mStore, record))
+        {
+            if (live.mState.mTier != ESM4::ProcessTier::High) return false;
+            live.mState.mActionItem = requested;
+            const auto mechanics = MWBase::Environment::get().getMechanicsManager();
+            const bool played = mechanics->playAnimationGroup(actor, "castself", 1, 1, true);
+            MWWorld::playOblivionSelfCastEffect(mWorld, actor, *MWWorld::resolveOblivionSelfFireWeakness(mWorld.mStore, *spell));
+            logEvent("action-reserve", live, "spell=" + requested.serialize() + " castself=" + (played ? "true" : "false"));
+            return true;
+        }
         // UseItemAt may name a placed activator rather than a consumable.
         // Its script runs after actor iteration, at the action commit boundary.
         if (canReadPlacedBook(live, record))
@@ -6298,6 +6321,35 @@ namespace MWMechanics
         if (live.mState.mActionItem.isNull())
             return true; // Sleep has no inventory side effect.
         const ESM::FormKey itemKey = live.mState.mActionItem;
+        if (const auto* current = package(live.mState.mPackage); current && current->mTargetData.mReferenceKey == itemKey)
+        {
+            if (const auto* spell = packageSelfWeakness(mWorld.mStore, *current))
+            {
+                auto* combat = mWorld.getOblivionCombatService();
+                const auto* values = combat ? combat->findActorValues(live.mState.mActor) : nullptr;
+                if (!values || values->mProcess != ESM4::ActorValueProcess::Active) return false;
+                auto candidate = *values;
+                const auto& effect = spell->mEffects.front();
+                const float magnitude = effect.mMagnitude
+                    * ESM4::nativeEffectResistanceMultiplier(combat->getNonPlayerValue(actor, 64), 0.f);
+                if (magnitude > 0.f)
+                {
+                    auto& active = candidate.mFireWeakness;
+                    auto existing = std::find_if(active.begin(), active.end(),
+                        [&](const auto& entry) { return entry.mSpell == itemKey; });
+                    const float previous = existing == active.end() ? 0.f : existing->mMagnitude;
+                    const ESM4::RuntimeFireWeakness applied{itemKey, magnitude, static_cast<float>(effect.mDuration)};
+                    if (existing == active.end()) active.push_back(applied);
+                    else *existing = applied;
+                    candidate.mValues[61] = ESM4::changeActorValueModifier(candidate.mValues[61], candidate.mOwner,
+                        61, ESM4::ActorValueModifier::Maximum, previous - magnitude);
+                    combat->publishNonPlayerValues(actor, std::move(candidate));
+                }
+                live.mState.mActionItem = {};
+                logEvent("action-commit", live, "spell=" + itemKey.serialize());
+                return true;
+            }
+        }
         if (const auto* current = package(live.mState.mPackage);
             current && current->mTargetData.mReferenceKey == itemKey && canReadPlacedBook(live, *current))
         {
@@ -7748,6 +7800,7 @@ namespace MWMechanics
             && interruptedPackage && interruptedPackage->mPackageType == ESM4::AIPackageType::UseItemAt
             && ((interruptedPackage->mTargetData.hasReference()
                     && canActivatePlacedObject(mWorld, actor, loadedPtrFor(interruptedPackage->mTargetData.mReferenceKey)))
+                || (highProcess && packageSelfWeakness(mWorld.mStore, *interruptedPackage))
                 || canReadPlacedBook(live, *interruptedPackage)
                 || (interruptedPackage->mTargetData.isObjectType() && reserveAction(actor, live, *interruptedPackage)));
         if (followContextChanged || (live.mSelectionCheckTimer <= 0.f

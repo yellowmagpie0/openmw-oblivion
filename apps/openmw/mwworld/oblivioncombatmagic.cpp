@@ -1,6 +1,11 @@
 #include "oblivioncombatmagic.hpp"
 
 #include "esmstore.hpp"
+#include "../mwrender/animation.hpp"
+#include "../mwbase/soundmanager.hpp"
+#include <components/resource/resourcesystem.hpp>
+#include <components/misc/resourcehelpers.hpp>
+#include <components/esm4/loadsoun.hpp>
 #include "worldimp.hpp"
 #include "timestamp.hpp"
 #include "class.hpp"
@@ -75,6 +80,44 @@ namespace MWWorld
             }
             return result;
         }
+    }
+
+    VFS::Path::Normalized oblivionMagicEffectModel(const ESM4::EffectSetting& effect)
+    {
+        const auto model = std::ranges::find(effect.mSubRecords, ESM::fourCC("MODL"), &ESM4::RawSubRecord::mType);
+        if (model == effect.mSubRecords.end() || model->mData.empty() || model->mData.front() == 0)
+            return {};
+        const auto end = std::ranges::find(model->mData, std::uint8_t{0});
+        return Misc::ResourceHelpers::correctMeshPath(VFS::Path::Normalized(
+            std::string(model->mData.begin(), end)));
+    }
+
+    const ESM4::EffectSetting* resolveOblivionSelfFireWeakness(const ESMStore& store, const ESM4::Spell& spell)
+    {
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 0
+            || spell.mData->mCost != 0 || !(spell.mData->mFlags & 1) || spell.mEffects.size() != 1)
+            return nullptr;
+        const auto& effect = spell.mEffects.front();
+        if (effect.mId != ESM::fourCC("WKFI") || effect.mActorValue != 61 || effect.mArea || effect.mRange
+            || !effect.mMagnitude || !effect.mDuration || effect.mScriptEffect)
+            return nullptr;
+        const auto* definition = ingredientEffectDefinition(store, effect.mId);
+        if (!definition || !definition->mData || definition->mData->mAssociatedData != 61
+            || definition->mData->mResistanceActorValue != 64)
+            return nullptr;
+        return definition;
+    }
+
+    void playOblivionSelfCastEffect(World& world, const Ptr& caster, const ESM4::EffectSetting& effect)
+    {
+        const auto path = oblivionMagicEffectModel(effect);
+        auto* animation = world.getAnimation(caster);
+        if (animation && animation->getNode("Bip01 R Hand") && !path.empty()
+            && MWBase::Environment::get().getResourceSystem()->getVFS()->exists(path))
+            animation->addEffect(path.value(), "", false, "Bip01 R Hand", {}, false, false);
+        if (effect.mData && effect.mData->mCastSound)
+            if (const auto* sound = world.getStore().search<ESM4::Sound>(*effect.mData->mCastSound))
+                MWBase::Environment::get().getSoundManager()->playSound3D(caster, ESM::RefId(sound->mId), 1.f, 1.f);
     }
 
     std::optional<ESM4::IngredientFatigueProfile> resolveOblivionIngredientFatigue(

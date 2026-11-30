@@ -23,6 +23,7 @@
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadskil.hpp>
 #include <components/misc/resourcehelpers.hpp>
+#include "oblivioncombatmagic.hpp"
 
 #include <algorithm>
 #include <array>
@@ -2182,16 +2183,6 @@ namespace MWWorld
         constexpr std::string_view ModelEffectDuration = "obscript.effect-model.duration.";
         constexpr std::string_view ModelEffectId = "tes4-script-model:";
 
-        VFS::Path::Normalized magicEffectModel(const ESM4::EffectSetting& effect)
-        {
-            const auto model = std::ranges::find(effect.mSubRecords, ESM::fourCC("MODL"), &ESM4::RawSubRecord::mType);
-            if (model == effect.mSubRecords.end() || model->mData.empty() || model->mData.front() == 0)
-                return {};
-            const auto end = std::ranges::find(model->mData, std::uint8_t{0});
-            return Misc::ResourceHelpers::correctMeshPath(VFS::Path::Normalized(
-                std::string(model->mData.begin(), end)));
-        }
-
         bool hasEffectVisual(const std::string& name)
         {
             return name.starts_with(ShaderAge) || name.starts_with(ModelEffectDuration);
@@ -2230,7 +2221,7 @@ namespace MWWorld
                     const auto key = ESM::FormKey::deserialize(suffix);
                     const auto* record = store.search<ESM4::EffectSetting>(key);
                     const auto* remaining = std::get_if<double>(&value);
-                    if (key.serialize() != suffix || !record || magicEffectModel(*record).empty()
+                    if (key.serialize() != suffix || !record || oblivionMagicEffectModel(*record).empty()
                         || !remaining || !std::isfinite(*remaining) || (*remaining < 0 && *remaining != -1))
                         throw std::invalid_argument("Invalid saved TES4 magic effect model state: " + name);
                     continue;
@@ -2284,7 +2275,7 @@ namespace MWWorld
                 {
                     const auto suffix = std::string_view(entry->first).substr(ModelEffectDuration.size());
                     const auto& record = *mStore.search<ESM4::EffectSetting>(ESM::FormKey::deserialize(suffix));
-                    const auto path = magicEffectModel(record);
+                    const auto path = oblivionMagicEffectModel(record);
                     const auto id = std::string(ModelEffectId) + path.value();
                     double& remaining = std::get<double>(entry->second);
                     if (remaining >= 0)
@@ -2535,6 +2526,10 @@ namespace MWWorld
         requireMutableRuntime();
         const std::string name = lower(command);
         ++mCommandCounts[name];
+        // An uninitialized explicit reference must never redirect a command to
+        // the script owner (for example, the quest giver configuring a statue).
+        if (target && !keyFromValue(*target))
+            return std::int64_t(0);
         const auto argument = [&](std::size_t index) -> ObScript::Value {
             return index < arguments.size() ? arguments[index] : ObScript::Value(std::monostate{});
         };
@@ -2618,7 +2613,7 @@ namespace MWWorld
             }
             if (!effect)
                 throw std::runtime_error("Native magic effect visual requires a winning MGEF");
-            const auto path = magicEffectModel(*effect);
+            const auto path = oblivionMagicEffectModel(*effect);
             // Some magic effects have no hit model.
             if (path.empty())
                 return std::int64_t(0);
@@ -2636,7 +2631,7 @@ namespace MWWorld
                     return false;
                 const auto suffix = std::string_view(entry.first).substr(ModelEffectDuration.size());
                 const auto* saved = mStore.search<ESM4::EffectSetting>(ESM::FormKey::deserialize(suffix));
-                return saved && magicEffectModel(*saved) == path;
+                return saved && oblivionMagicEffectModel(*saved) == path;
             });
             const Ptr ptr = objectPtr();
             if (!ptr.isEmpty() && mWorld.mRendering)
@@ -3234,6 +3229,14 @@ namespace MWWorld
             return std::int64_t(changed);
         }
 
+        if (name == "createfullactorcopy")
+        {
+            const auto base = mWorld.getOblivionReferenceBaseKey(objectKey());
+            const auto source = objectPtr();
+            if (!base || source.isEmpty() || !source.getClass().isActor())
+                return std::int64_t(0);
+            return ObScript::ReferenceValue{mWorld.placeOblivionActorAt(source, *base, true), {}};
+        }
         if (name == "placeatme")
         {
             const auto base = keyFromValue(argument(0));
@@ -3937,7 +3940,13 @@ namespace MWWorld
         if (name == "ispcamurderer")
             return std::int64_t(playerIsMurderer());
         if (name == "isspelltarget")
-            return std::int64_t(0);
+        {
+            const auto spell = keyFromValue(argument(0));
+            const auto* combat = mWorld.getOblivionCombatService();
+            const auto* values = combat ? combat->findActorValues(ESM4::runtimeReferenceKey(objectKey())) : nullptr;
+            return std::int64_t(values && spell && std::any_of(values->mFireWeakness.begin(), values->mFireWeakness.end(),
+                [&](const auto& effect) { return effect.mSpell == *spell; }));
+        }
         if (name == "issneaking")
         {
             const Ptr actor = objectPtr();

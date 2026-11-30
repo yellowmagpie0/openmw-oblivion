@@ -1019,6 +1019,26 @@ namespace
         EXPECT_NE(migrated.canonicalJson().find("\"player_form_values\":null"), std::string::npos);
     }
 
+    TEST(ESM4RuntimeState, nonPlayerSelfWeaknessSurvivesReloadWithoutChangingLegacySaves)
+    {
+        auto state = makeState();
+        ESM4::RuntimeActorValues actor;
+        actor.mActor = state.mReferences.front().mKey;
+        actor.mBase = state.mReferences.front().mBase;
+        state.mNativeActorValues.push_back(actor);
+        state.mVersion = 112;
+        EXPECT_TRUE(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()).mNativeActorValues.front().mFireWeakness.empty());
+
+        auto& effects = state.mNativeActorValues.front().mFireWeakness;
+        effects.push_back({ ESM::FormKey::content("oblivion.esm", 0x88b62), 1.f, 7.5f });
+        EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+        state.mVersion = 113;
+        const auto restored = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
+        EXPECT_EQ(restored.mNativeActorValues.front().mFireWeakness, effects);
+        effects.push_back(effects.front());
+        EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+    }
+
     TEST(ESM4RuntimeState, leveledContactSpells79PreserveKnownNoneSelectionAndLegacyUnknown)
     {
         auto state = makeState(); state.mVersion = 78;

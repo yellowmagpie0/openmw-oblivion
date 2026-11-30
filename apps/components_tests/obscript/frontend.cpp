@@ -514,6 +514,22 @@ end
         EXPECT_EQ(host.mArguments[3], (std::vector<ObScript::Value>{std::string("getunusualnpc")}));
     }
 
+    TEST(ObScriptVm, actorCopyExpressionInvokesTheReferenceReturningCommand)
+    {
+        const auto compiled = ObScript::CompilationCache{}.compile(makeUnit(9,
+            "ref statue\nbegin onload\nset statue to player.CreateFullActorCopy\nend\n"));
+        ASSERT_TRUE(compiled.mProgram);
+        auto locals = ObScript::VirtualMachine::makeLocals(*compiled.mProgram);
+        TestRuntimeHost host;
+        ObScript::RuntimeContext context;
+        context.mUnit = compiled.mProgram->mUnit;
+        context.mEvent = "onload";
+        const auto result = ObScript::VirtualMachine{}.execute(*compiled.mProgram,
+            compiled.mProgram->mEntryPoints.front(), locals, host, context);
+        EXPECT_TRUE(result.mCompleted);
+        EXPECT_EQ(host.mCalls, (std::vector<std::string>{"createfullactorcopy"}));
+    }
+
     TEST(ObScriptVm, queryPrefixesInReferenceAndVariableNamesDoNotInvokeCommands)
     {
         const auto compiled = ObScript::CompilationCache{}.compile(makeUnit(9,

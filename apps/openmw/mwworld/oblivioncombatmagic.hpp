@@ -7,9 +7,10 @@
 #include <string>
 #include <vector>
 #include <components/esm/formkey.hpp>
+#include <components/vfs/pathutil.hpp>
 #include <components/esm4/potionattributes.hpp>
 #include <components/esm4/ingredientuse.hpp>
-namespace ESM4 { struct Potion; struct Ingredient; struct RuntimeState; struct Book; struct SpellCastState; struct Spell; struct Weapon; struct RuntimeReferenceState; }
+namespace ESM4 { struct EffectSetting; struct Potion; struct Ingredient; struct RuntimeState; struct Book; struct SpellCastState; struct Spell; struct Weapon; struct RuntimeReferenceState; }
 namespace MWBase { class World; }
 
 namespace MWWorld
@@ -18,6 +19,10 @@ namespace MWWorld
     class Ptr;
     class ConstPtr;
     class World;
+
+    VFS::Path::Normalized oblivionMagicEffectModel(const ESM4::EffectSetting& effect);
+    const ESM4::EffectSetting* resolveOblivionSelfFireWeakness(const ESMStore& store, const ESM4::Spell& spell);
+    void playOblivionSelfCastEffect(World& world, const Ptr& caster, const ESM4::EffectSetting& effect);
 
     // Native INGR data/presentation and first-effect Player ingestion only.
     std::optional<ESM4::IngredientFatigueProfile> resolveOblivionIngredientFatigue(

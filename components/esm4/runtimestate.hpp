@@ -79,7 +79,7 @@ namespace ESM4
     // v94 retains each consumed potion's resolved timed attribute contributions.
     // v95 retains Player greater-power daily-use history, without inventing
     // uses for older snapshots.
-    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 112;
+    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 113;
 
     // v106: one Player-owned forward chair lifecycle. Clip clocks are independent
     // of actor locomotion; cold loading never replays entry or marker selection.
@@ -417,6 +417,15 @@ namespace ESM4
         friend bool operator==(const RuntimeIngredientRestoration&, const RuntimeIngredientRestoration&) = default;
     };
 
+    struct RuntimeFireWeakness
+    {
+        ESM::FormKey mSpell;
+        float mMagnitude = 0;
+        float mRemaining = 0;
+
+        friend bool operator==(const RuntimeFireWeakness&, const RuntimeFireWeakness&) = default;
+    };
+
     struct RuntimePotionLight
     {
         ESM::FormKey mPotion;
@@ -472,6 +481,7 @@ namespace ESM4
         // v93: explicit recoverable Maximum AV46 contributions. Legacy values
         // never imply a scroll source or a remaining duration.
         std::vector<ScrollChameleonState> mScrollChameleon;
+        std::vector<RuntimeFireWeakness> mFireWeakness;
 
         // v94: applications own their contributions independently of inventory.
         // A legacy attribute modifier never implies a potion or an expiry time.

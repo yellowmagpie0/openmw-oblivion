@@ -1,0 +1,29 @@
+# Paradise
+
+The player turned in the Great Sigil Stone on the Bruma battlefield, entered Bruma through the city gate and fast travelled to Cloud Ruler Temple. After waiting for Martin in the Great Hall, the player asked him to open the portal. The original dialogue advanced Paradise to stage 15 and assigned his ritual package. The course uses difficulty −50. The battlefield hand-in and its cold reload are in the [Great Gate handoff](GREAT-GATE-HANDOFF.md).
+
+## Martin’s ritual
+
+The winning package `0872D6` sends Martin to `0872D3` to cast Open Portal (`088B62`) on himself. The spell has one point of Weakness to Fire for ten seconds. Martin’s package completion activates the floor drawing. Its script activates the portal door `0653D7`, removes the two stones from the altar and turns on the ritual light.
+
+In an isolated copy of the original game, Martin raised one hand once and a red effect appeared. The floor lit up and the portal opened. During the effect, the console reported fire resistance −1, an active Open Portal spell, and a finished ritual package. The observation and screenshots are in `build/bruma-integration/replay/original-paradise-ritual-01`. The executable SHA-256 starts with `a8f313845c1545e9` and the master with `a26e21ea8c3041f8`. The original-game probe placed Martin at the marker to isolate the cast.
+
+Before the repair, the fork looked for the spell in Martin’s inventory and interrupted the package at the marker. Reloading also exposed a separate error in Martin’s OnLoad script. The script creates a copy of the player for the statue at Bruma. The compiler treated CreateFullActorCopy as a variable read, and commands on the resulting empty reference moved Martin to the statue site, made him unconscious and gave him the statue’s AI package.
+
+The repaired fork resumed the interrupted ritual from the original stage 15 save. Martin cast once, the original scripts animated the door and drawing, both stones disappeared, and the player used the portal. Paradise stage 20 and the closed entrance survived a fresh process. The mid-cast save retained one point of weakness with 9.79 seconds left. Another save and restart preserved the partially elapsed effect, which expired in the hall and restored Martin’s resistance. The statue remained in Bruma with the player’s gear, minus the torch removed by the original script. The recorded character uses the authored male Imperial appearance. Customized player appearance and other actor-copy uses have not been verified.
+
+The player walked from the arrival point to Kathutet’s bridge. A deer killed Kathutet before the first conversation. The next replay starts on the hill, before that fight, at `paradise-portal-course-04/user/saves/Bendu_Olo/SavageGardenHill.omwsave` under the replay directory. The Bands of the Chosen, the Forbidden Grotto, Mankar Camoran and the return to Martin remain ahead.
+
+## Verification
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+p="$r/paradise-portal-course-04"
+python3 scripts/verify_paradise_portal.py "$r/paradise-course-01/$s/PortalSpellInterrupted.omwsave" \
+  "$p/$s/MartinCastsOpenPortal.omwsave" "$r/paradise-expiry-cold-04/$s/Reloaded.omwsave" \
+  "$p/$s/PortalOpen.omwsave" "$p/$s/SavageGarden.omwsave" \
+  "$r/paradise-portal-cold-04/$s/Reloaded.omwsave" "$p/console.log"
+```
+
+The runtime build and 2,373 engine and 3,340 component tests passed. The independent Python gate passed 628 tests. Build fingerprints, test inventories and logs are in `build/bruma-integration/paradise-portal-checks-02/verification.json` and `build/bruma-integration/paradise-portal-python-03/verification.json`.

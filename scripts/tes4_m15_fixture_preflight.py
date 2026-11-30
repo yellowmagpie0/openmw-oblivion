@@ -156,6 +156,7 @@ def creature_gamepad_setup_only(manifest):
 def is_current_fixture_schema(target, current, minimum):
     """Admit reviewed current schemas without duplicating version lists.
 
+    Version 113 adds an empty-by-default NPC fire weakness list.
     Version 112 preserves pending AI package changes and starts. Earlier
     pending callbacks retain their completion kind.
     Versions 107–111 retain quest journal entries, actor base overrides, signed
@@ -203,7 +204,7 @@ def is_current_fixture_schema(target, current, minimum):
     Each fixture retains its own minimum schema and complete state assertions.
     """
     return (type(target) is int and type(current) is int and type(minimum) is int
-            and target == current and minimum <= target <= 112)
+            and target == current and minimum <= target <= 113)
 
 
 def creature_passive_course_state(state, actor, abilities, *, stage):

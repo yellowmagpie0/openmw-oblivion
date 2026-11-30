@@ -52,6 +52,8 @@ namespace ESM4
                     data.mAssociatedForm = reader.resolveRawFormId(ESM::FormId::fromUint32(data.mAssociatedData));
                 if (bytes.size() >= 28)
                     lightId = integer(bytes, 24);
+                if (bytes.size() >= 44 && integer(bytes, 40))
+                    data.mCastSound = reader.resolveRawFormId(ESM::FormId::fromUint32(integer(bytes, 40)));
                 mData = std::move(data);
             }
         }

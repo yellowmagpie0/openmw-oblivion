@@ -3,7 +3,7 @@
 The player retrieved the Great Sigil Stone before the siege engine reached
 Bruma and returned alive. All four battlefield gates collapsed. Martin received the stone on the
 battlefield, Great Gate completed and Paradise began. The player gained two
-Fame. The next action is to meet Martin at Cloud Ruler Temple. Resume from
+Fame. The [Paradise handoff](PARADISE-HANDOFF.md) continues at Cloud Ruler Temple. The post-battlefield save is
 `build/bruma-integration/replay/great-gate-course-05/user/saves/Bendu_Olo/ParadiseAssigned.omwsave`.
 The successful run used difficulty −50.
 The [Defense of Bruma handoff](DEFENSE-OF-BRUMA-HANDOFF.md) covers the defense,
