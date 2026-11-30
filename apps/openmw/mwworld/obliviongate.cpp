@@ -57,8 +57,8 @@ namespace MWWorld
             {
                 const auto* inside = store.search<ESM4::Door>(door.mBaseKey);
                 const auto* outside = store.search<ESM4::Door>(other->mBaseKey);
+                // The Great Gate has an ordinary return door on the Oblivion side.
                 if (inPlane(store, *from) && other->mDoor.destDoor == door.mId && inside && outside
-                    && (inside->mDoorFlags & ESM4::Door::Flag_OblivionGate)
                     && (outside->mDoorFlags & ESM4::Door::Flag_OblivionGate))
                     gates[space(*from)].push_back(&door);
             }

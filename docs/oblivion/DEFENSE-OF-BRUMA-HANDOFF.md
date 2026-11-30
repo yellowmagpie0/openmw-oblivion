@@ -2,7 +2,8 @@
 
 All three lesser gates opened, followed by the Great Gate. Martin survived the
 siege, and the player entered the Great Gate on retry. The first attempt died
-outside it. The timed Great Sigil Stone retrieval remains open.
+outside it. The [Great Gate handoff](GREAT-GATE-HANDOFF.md) records the timed
+retrieval and return to Bruma.
 The [Miscarcand handoff](MISCARCAND-HANDOFF.md) covers the stone,
 the Countess, the council and deployment.
 

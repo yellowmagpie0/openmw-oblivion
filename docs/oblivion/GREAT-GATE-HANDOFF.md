@@ -1,0 +1,41 @@
+# Great Gate
+
+The player retrieved the Great Sigil Stone before the siege engine reached
+Bruma and returned alive. All four battlefield gates collapsed, Martin survived,
+and the stage-50 journal asked the player to give him the stone. A fresh process
+retained the stone and all four collapses. The next action at this checkpoint
+is to speak to Martin on the battlefield. Resume from
+`build/bruma-integration/replay/great-gate-course-05/user/saves/Bendu_Olo/BattleOfBrumaWon.omwsave`.
+The [Defense of Bruma handoff](DEFENSE-OF-BRUMA-HANDOFF.md) covers the defense,
+the first towers, the cave and the independent siege-defeat check.
+
+## Playthrough
+
+The player opened the left rampart using its guard tower switch and crossed
+the bridge to World Breaker. The ground-floor Sigil Keeper died to the player's
+axe. The player took his key from the body, climbed the Vaults of End Times,
+and used the key on the upper balcony. Activating the stone in Sigillum Sanguis
+stopped the timer and added one Great Sigil Stone. The chamber sequence returned
+the player to Bruma and the original victory script closed the three lesser gates.
+
+The original data pairs the flagged Bruma portal `02756E` with an ordinary
+teleport door `045FF6` inside the Oblivion world. Requiring the gate flag on
+both doors prevented the return. The repair checks the flag on the Tamriel
+side and keeps the reciprocal-link and unique-exit checks. The isolated return
+command before and after the repair is recorded in
+`great-return-baseline-01` and `great-return-candidate-01` under the replay directory.
+The full engine regression run passed 2,373 tests in
+`build/bruma-integration/great-return-checks-01/verification.json`.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+p="$r/great-gate-course-05"
+python3 scripts/verify_great_gate_victory.py "$p/$s/BeforeGreatSigilStone.omwsave" \
+  "$p/$s/GreatSigilStoneTaken.omwsave" "$p/$s/BattleOfBrumaWon.omwsave" \
+  "$r/great-victory-cold-05/$s/Reloaded.omwsave" "$p/console.log"
+```
+
+The Keeper's key and the Vaults route are saved in `great-gate-course-04`.
+The first left-tower run expired outside World Breaker. The successful course
+crossed the raised gate along the center of the bridge before turning north.

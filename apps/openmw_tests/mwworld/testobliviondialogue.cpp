@@ -2042,18 +2042,23 @@ TEST(OblivionGate, FindsOnlyAnUnambiguousReciprocalExitFromTheConnectedPlane)
     gate.mId = id(0xe20);
     gate.mDoorFlags = ESM4::Door::Flag_OblivionGate;
     store.getWritable<ESM4::Door>().insertStatic(gate, key(0xe20));
-    const auto door = [&](uint32_t n, uint32_t owner, uint32_t dest) {
+    ESM4::Door ordinary{};
+    ordinary.mId = id(0xe21);
+    store.getWritable<ESM4::Door>().insertStatic(ordinary, key(0xe21));
+    const auto door = [&](uint32_t n, uint32_t owner, uint32_t dest, uint32_t base = 0xe20) {
         ESM4::Reference ref{};
         ref.mId = id(n);
         ref.mFormKey = key(n);
-        ref.mBaseKey = key(0xe20);
+        ref.mBaseKey = key(base);
         ref.mParentKey = key(owner);
         ref.mDoor.destDoor = id(dest);
         store.getWritable<ESM4::Reference>().insertStatic(ref, key(n));
     };
     door(0xe30, 0xe10, 0xe31);
     door(0xe31, 0xe11, 0xe30);
-    door(0xe32, 0xe12, 0xe33);
+    door(0xe36, 0xe12, 0xe37);
+    door(0xe37, 0xe13, 0xe36, 0xe21);
+    door(0xe32, 0xe12, 0xe33, 0xe21);
     EXPECT_EQ(MWWorld::findOblivionGateExit(store, tower), nullptr);
     door(0xe33, 0xe13, 0xe32);
     const auto* exit = MWWorld::findOblivionGateExit(store, tower);
