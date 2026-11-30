@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Chorrol has pledged two soldiers, Skingrad has pledged one, and Chancellor Ocato has given his answer. Both city gates are closed. The Countess of Anvil has asked the player to close the gate outside her city. The player has entered the Anvil gate. Resume from [the Wastes of Oblivion](#entering-anvils-gate). The sigil stone and return audience remain open.
+Chorrol has pledged two soldiers, Skingrad has pledged one, and Chancellor Ocato has given his answer. Both city gates are closed. The Countess of Anvil has asked the player to close the gate outside her city. The player has entered the Anvil gate. Resume from [the lower Nether Tunnels](#the-lower-nether-tunnels-door). The sigil stone and return audience remain open.
 
 ## Chorrol's request
 
@@ -218,4 +218,19 @@ s=user/saves/Bendu_Olo
 q="$r/anvil-wander-fixed-28"
 python3 scripts/verify_anvil_gate_entry.py "$q/$s/AnvilGateRequested.omwsave" "$q/$s/AnvilGateApproach.omwsave" \
     "$q/gate-entry.log" "$q/$s/InsideAnvilGate.omwsave"
+```
+
+## The lower Nether Tunnels door
+
+In the fork, activating `09BDDF` at the lower entrance animated the door and left the player in the Wastes. The placement uses a return marker and its door base lists possible destination cells. On the repaired build, the player entered `OblivionRDCavesStart04`, returned to the exterior marker through the cave entrance, and reentered the same room. A fresh process loaded that save, retained both the cave pairing and the Anvil city gate pairing, and continued from the interior marker. The city gate owns the dungeon links for its visit. Closed gates release their claims on those rooms.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+o="$r/anvil-wander-fixed-28"
+q="$r/anvil-cave-fixed-28"
+c="$r/anvil-cave-cold-28"
+python3 scripts/verify_anvil_nether_tunnels.py "$o/$s/AnvilFirstCaveActivated.omwsave" "$o/stalled-cave.log" \
+    "$q/$s/AnvilLowerCave.omwsave" "$q/$s/AnvilCaveReturned.omwsave" "$q/$s/AnvilCaveReentered.omwsave" \
+    "$q/cave-roundtrip.log" "$c/$s/AnvilCaveReloaded.omwsave"
 ```

@@ -2078,8 +2078,17 @@ TEST(OblivionGate, FindsOnlyAnUnambiguousReciprocalExitFromTheConnectedPlane)
     const auto* city = MWWorld::pairedOblivionGate(store, &saved, *paired);
     ASSERT_NE(city, nullptr);
     EXPECT_EQ(city->mFormKey, key(0xe42));
+    const auto cave = cell(0xe14, 0);
+    door(0xe43, 0xe12, 0, 0xe21);
+    door(0xe44, 0xe14, 0, 0xe21);
+    EXPECT_EQ(MWWorld::findOblivionGateExit(store, cave, &saved), nullptr);
+    saved.mReferences.back().mCustomState["native.oblivion_gate.door." + key(0xe43).serialize()]
+        = key(0xe44).serialize();
+    EXPECT_EQ(MWWorld::findOblivionGateExit(store, cave, &saved), paired);
     saved.mReferences.back().mCustomState["obscript.destroyed"] = true;
     EXPECT_EQ(MWWorld::findOblivionGateExit(store, tower, &saved), nullptr);
+
+    EXPECT_EQ(MWWorld::findOblivionGateExit(store, cave, &saved), nullptr);
 
     door(0xe33, 0xe13, 0xe32);
     const auto* exit = MWWorld::findOblivionGateExit(store, tower);

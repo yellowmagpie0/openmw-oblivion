@@ -33,6 +33,39 @@ namespace MWWorld
 
         constexpr char partnerKey[] = "native.oblivion_gate.partner";
 
+        constexpr std::string_view dungeonDoorPrefix = "native.oblivion_gate.door.";
+
+        struct DungeonDoors
+        {
+            std::map<ESM::FormKey, const ESM4::Reference*> partners;
+            std::map<ESM::FormKey, ESM::FormKey> cellOwners;
+        };
+
+        DungeonDoors savedDungeonDoors(const ESMStore& store, const ESM4::RuntimeState* runtime)
+        {
+            DungeonDoors result;
+            if (!runtime) return result;
+            for (const auto& state : runtime->mReferences)
+            {
+                if (!state.mCustomState.contains(partnerKey) || isDestroyedOblivionGate(state)) continue;
+                for (const auto& [field, value] : state.mCustomState)
+                {
+                    if (!field.starts_with(dungeonDoorPrefix)) continue;
+                    const auto* partner = std::get_if<std::string>(&value);
+                    if (!partner) continue;
+                    const auto* first = store.search<ESM4::Reference>(
+                        ESM::FormKey::deserialize(field.substr(dungeonDoorPrefix.size())));
+                    const auto* second = store.search<ESM4::Reference>(ESM::FormKey::deserialize(*partner));
+                    if (!first || !second) continue;
+                    result.partners.emplace(first->mFormKey, second);
+                    result.partners.emplace(second->mFormKey, first);
+                    result.cellOwners.emplace(first->mParentKey, state.mKey);
+                    result.cellOwners.emplace(second->mParentKey, state.mKey);
+                }
+            }
+            return result;
+        }
+
         using GateLinks = std::map<ESM::FormKey, const ESM4::Reference*>;
 
         GateLinks savedGateLinks(const ESMStore& store, const ESM4::RuntimeState* runtime)
@@ -55,7 +88,7 @@ namespace MWWorld
             return links;
         }
 
-        bool leadsToWorld(const ESM4::Door& gate, const ESM::RefId& world)
+        bool leadsToSpace(const ESM4::Door& gate, const ESM::RefId& world)
         {
             return std::ranges::any_of(gate.mRandomTeleportDestinations,
                 [&](const auto& destination) { return ESM::RefId(destination) == world; });
@@ -77,14 +110,35 @@ namespace MWWorld
         const auto& references = mStore.get<ESM4::Reference>();
         const auto* origin = mStore.search<ESM4::Cell>(entrance.mParentKey);
         const auto* base = mStore.search<ESM4::Door>(entrance.mBaseKey);
-        if (!origin || !base || !origin->isExterior() || !(base->mDoorFlags & ESM4::Door::Flag_OblivionGate)
-            || base->mRandomTeleportDestinations.empty() || !references.search(entrance.mTeleportMarker))
-            return nullptr;
+        if (!origin || !base || base->mRandomTeleportDestinations.empty()
+            || !references.search(entrance.mTeleportMarker)) return nullptr;
 
-        const auto links = savedGateLinks(mStore, mWorld.mOblivionRuntimeState.get());
-        if (const auto it = links.find(entrance.mFormKey); it != links.end())
+        const auto* runtime = mWorld.mOblivionRuntimeState.get();
+        const bool gate = base->mDoorFlags & ESM4::Door::Flag_OblivionGate;
+        const auto links = savedGateLinks(mStore, runtime);
+        const auto dungeon = gate ? DungeonDoors{} : savedDungeonDoors(mStore, runtime);
+        const auto& partners = gate ? links : dungeon.partners;
+        if (const auto it = partners.find(entrance.mFormKey); it != partners.end())
             return references.search(it->second->mTeleportMarker);
-        if (inPlane(mStore, *origin)) return nullptr;
+
+        ESM::FormKey ownerKey = entrance.mFormKey;
+        ESM::RefId plane;
+        if (gate)
+        {
+            if (!origin->isExterior() || inPlane(mStore, *origin)) return nullptr;
+        }
+        else
+        {
+            // The active city gate owns the cave and citadel choices for this visit.
+            // An exit from the upper cave must return to the plane the player entered.
+            const auto* exit = findOblivionGateExit(mStore, *origin, runtime);
+            if (!exit) return nullptr;
+            const auto city = links.find(exit->mFormKey);
+            const auto* exterior = mStore.search<ESM4::Cell>(exit->mParentKey);
+            if (city == links.end() || !exterior) return nullptr;
+            ownerKey = city->second->mFormKey;
+            plane = exterior->mParent;
+        }
 
         std::vector<const ESM4::Reference*> candidates;
         for (const auto& other : references)
@@ -92,21 +146,25 @@ namespace MWWorld
             if (other.mTeleportMarker.isZeroOrUnset() || !other.mDoor.destDoor.isZeroOrUnset()
                 || (other.mFlags & ESM4::Rec_Deleted)) continue;
             const auto* cell = mStore.search<ESM4::Cell>(other.mParentKey);
-            if (!cell || !inPlane(mStore, *cell)
-                || !leadsToWorld(*base, cell->mParent)) continue;
+            if (!cell || !leadsToSpace(*base, space(*cell))) continue;
+            if (gate && !inPlane(mStore, *cell)) continue;
+            if (!gate && cell->isExterior() && cell->mParent != plane) continue;
+            const auto claimed = dungeon.cellOwners.find(cell->mFormKey);
+            if (claimed != dungeon.cellOwners.end() && claimed->second != ownerKey) continue;
             const auto* door = mStore.search<ESM4::Door>(other.mBaseKey);
-            if (!door || !(door->mDoorFlags & ESM4::Door::Flag_OblivionGate)
-                || !leadsToWorld(*door, origin->mParent)
-                || links.contains(other.mFormKey) || !references.search(other.mTeleportMarker)
+            if (!door || bool(door->mDoorFlags & ESM4::Door::Flag_OblivionGate) != gate
+                || !leadsToSpace(*door, space(*origin)) || other.mFormKey == entrance.mFormKey
+                || partners.contains(other.mFormKey) || !references.search(other.mTeleportMarker)
                 || !mWorld.getOblivionReferenceEnabled(other.mFormKey).value_or(false)) continue;
             candidates.push_back(&other);
         }
         if (candidates.empty()) return nullptr;
         const auto* partner = candidates.size() == 1 ? candidates.front()
             : candidates[Misc::Rng::rollDice(candidates.size(), mWorld.getPrng())];
-        auto* owner = referenceState(entrance.mFormKey);
+        auto* owner = referenceState(ownerKey);
         if (!owner || isDestroyedOblivionGate(*owner)) return nullptr;
-        owner->mCustomState[partnerKey] = partner->mFormKey.serialize();
+        const std::string field = gate ? partnerKey : std::string(dungeonDoorPrefix) + entrance.mFormKey.serialize();
+        owner->mCustomState[field] = partner->mFormKey.serialize();
         return references.search(partner->mTeleportMarker);
     }
 
@@ -144,6 +202,13 @@ namespace MWWorld
             const auto* from = store.search<ESM4::Cell>(door->mParentKey);
             if (from && inPlane(store, *from))
                 gates[space(*from)].push_back(door);
+        }
+        for (const auto& [key, other] : savedDungeonDoors(store, runtime).partners)
+        {
+            const auto* door = store.search<ESM4::Reference>(key);
+            const auto* from = store.search<ESM4::Cell>(door->mParentKey);
+            const auto* to = store.search<ESM4::Cell>(other->mParentKey);
+            if (from && to) links[space(*from)].push_back(space(*to));
         }
         for (const auto& door : store.get<ESM4::Reference>())
         {

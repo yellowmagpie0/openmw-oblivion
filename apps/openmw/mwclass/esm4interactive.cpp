@@ -650,7 +650,7 @@ namespace MWClass
             return action;
         }
 
-        if ((door->mDoorFlags & ESM4::Door::Flag_OblivionGate) && !door->mRandomTeleportDestinations.empty())
+        if (!door->mRandomTeleportDestinations.empty())
         {
             const auto* source = world->getStore().search<ESM4::Reference>(ptr.getCellRef().getFormKey());
             auto* scripts = world->getOblivionScriptManager();
