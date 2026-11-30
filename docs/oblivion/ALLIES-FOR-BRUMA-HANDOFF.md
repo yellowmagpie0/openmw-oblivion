@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Chorrol has pledged two soldiers, Skingrad one, and Anvil two. All three city gates are closed, and Chancellor Ocato has given his answer. Count Regulus has requested aid with Bravil’s gate. The player has operated the gate control in [Spindle Shrine](#spindle-shrine). The route through the exterior war gate, the sigil stone and the return audience remain open. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
+Chorrol has pledged two soldiers, Skingrad one, and Anvil two. All three city gates are closed, and Chancellor Ocato has given his answer. Count Regulus has requested aid with Bravil’s gate. The player has reached the Gore Steeple through [the eastern war gate](#through-the-eastern-war-gate). The sigil stone and the return audience remain open. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
 
 ## Chorrol's request
 
@@ -341,4 +341,15 @@ s=user/saves/Bendu_Olo
 python3 scripts/verify_bravil_eastern_tower.py "$n/$s/BravilNorthernRidge.omwsave" "$n/$s/BravilEasternTower.omwsave" \
     "$q/$s/BravilEasternTowerReloaded.omwsave" "$q/$s/BravilEasternLiftLanding.omwsave" "$q/$s/BravilEastGateControl.omwsave" \
     "$q/$s/BravilEastSwitchOpened.omwsave" "$n/console.log" "$q/console.log"
+```
+
+## Through the eastern war gate
+
+The player rode the Corpse Masher down and returned through Spindle Shrine’s lower door. Its exterior trigger activated the southern war gate. That gate opened the eastern gate, which in turn opened the western gate. The player skirted a rock outcrop on the shore and crossed the eastern arch on foot. The saves on either side have all three gates open. The player climbed the inner slope and entered the Gore Steeple. Its door is paired with return door `04CD9D`. MQ11 still has three pledges, three closed Oblivion gates and Bravil’s outstanding request.
+
+```sh
+q=build/bruma-integration/replay/bravil-east-tower-cold-29
+s="$q/user/saves/Bendu_Olo"
+python3 scripts/verify_bravil_war_gate.py "$s/BravilEastWarGate.omwsave" "$s/BravilInnerWastes.omwsave" \
+    "$s/BravilSigilCitadel.omwsave" "$q/console.log"
 ```
