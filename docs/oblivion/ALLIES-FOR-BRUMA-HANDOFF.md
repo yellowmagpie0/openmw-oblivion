@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Chorrol has pledged two soldiers, Skingrad has pledged one, and Chancellor Ocato has given his answer. All three city gates are closed. Resume at [the collapsed Anvil gate](#anvils-gate-closure) and return to Countess Umbranox to request troops.
+Chorrol has pledged two soldiers, Skingrad one, and Anvil two. All three city gates are closed, and Chancellor Ocato has given his answer. Resume the city audiences from [Umbranox's pledge](#umbranoxs-pledge). The current repair is the [missing fire damage from Skingrad’s tower mines](#the-right-tower-mines).
 
 ## Chorrol's request
 
@@ -270,4 +270,17 @@ c="$r/anvil-cave-cold-28"
 q="$r/anvil-return-28"
 python3 scripts/verify_anvil_gate_closure.py "$c/$s/AnvilSigilStone.omwsave" "$c/tower-and-closure.log" \
     "$c/$s/AnvilGateClosed.omwsave" "$q/$s/AnvilClosureReloaded.omwsave"
+```
+
+## Umbranox's pledge
+
+The player returned from the collapsed gate on foot, crossed Anvil Bay and entered the Great Hall before dawn. After the player waited until morning, the Countess came through the private quarters. Choosing **Aid for Bruma** brought her promise of two soldiers and journal stage 21. Fame increased by one. MQ11 now counts three allies and three closed gates. A fresh process loaded the pledge save with Anvil’s marker and both soldiers enabled alongside Chorrol’s and Skingrad’s troops. The audience screenshot is `anvil-return-28/AnvilTroopsPromised.jpg`.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+q="$r/anvil-return-28"
+c="$r/anvil-pledge-cold-28"
+python3 scripts/verify_anvil_soldiers.py "$q/$s/AnvilClosureReloaded.omwsave" "$q/audience-pledge.log" \
+    "$q/$s/AnvilTroopsPledged.omwsave" "$c/$s/AnvilPledgeReloaded.omwsave"
 ```

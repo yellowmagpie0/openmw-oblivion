@@ -16,20 +16,25 @@ def verify(before, log, pledged, reloaded):
             and all(not refs[key]["enabled"] for key in allies), f"{before}: expected Skingrad's open report")
     verify_events(log, [f"setstage quest={QUEST} stage=23",
                         f"actor={form(0x2EC35)} info={form(0x270EF)} choices="])
+    check_pledged_saves(source, pending, pledged, reloaded, stage=23, expected_counters=[2, 0, 0, 2],
+                        troops=(*ALLIES, *allies), gate=form(0x270F8), hall=form(0x27D59))
+
+
+def check_pledged_saves(source, pending, pledged, reloaded, *, stage, expected_counters, troops, gate, hall):
     for path in (pledged, reloaded):
         state = load_save(path)
         quest = next(q for q in state["quests"] if q["quest"] == QUEST)
         refs = {r["key"]: r for r in state["references"]}
         require(quest["running"] and quest["stage"] == 50
-                and quest["completed_stages"] == sorted([*pending["completed_stages"], 23])
-                and quest["journal"] == [*pending["journal"], {"stage": 23, "entries": [0], "unresolved": False}],
-                f"{path}: incorrect journal after Skingrad's pledge")
-        require(counters(state) == [2, 0, 0, 2] and fame(state) == fame(source) + 1,
+                and quest["completed_stages"] == sorted([*pending["completed_stages"], stage])
+                and quest["journal"] == [*pending["journal"], {"stage": stage, "entries": [0], "unresolved": False}],
+                f"{path}: incorrect journal after the pledge")
+        require(counters(state) == expected_counters and fame(state) == fame(source) + 1,
                 f"{path}: incorrect ally count or pledge reward")
-        require(all(refs[key]["enabled"] and not refs[key]["deleted"] for key in (*ALLIES, *allies))
-                and refs[form(0x270F8)]["custom_state"].get("obscript.destroyed"),
-                f"{path}: incorrect troop or Skingrad gate state")
-        require(state["player"]["cell"] == form(0x27D59), f"{path}: expected the audience in County Hall")
+        require(all(refs[key]["enabled"] and not refs[key]["deleted"] for key in troops)
+                and refs[gate]["custom_state"].get("obscript.destroyed"),
+                f"{path}: incorrect troop or gate state")
+        require(state["player"]["cell"] == hall, f"{path}: unexpected audience cell")
 
 
 if __name__ == "__main__":
