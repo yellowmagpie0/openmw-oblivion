@@ -1,9 +1,9 @@
 # Miscarcand
 
-Resume from `miscarcand-guardians-course-01/user/saves/Bendu_Olo/StoneAtCloudRulerTemple.omwsave`
-under `build/bruma-integration/replay/`. The player returned to the Great Hall
-with the stone by traveling to Cloud Ruler Temple on the world map. Speak to
-Martin to deliver it.
+Miscarcand is complete on the playable Sancre Tor course. Resume **Defense of
+Bruma** from `miscarcand-guardians-course-01/user/saves/Bendu_Olo/DefenseOfBrumaAssigned.omwsave`
+under `build/bruma-integration/replay/`. Martin asks the player to bring the
+Countess of Bruma to the Chapel of Talos for a council of war.
 
 The course starts with [Martin's assignment in the West Wing](SANCRE-TOR-HANDOFF.md).
 The player used the West Wing exterior door, traveled to Kvatch by world map
@@ -83,3 +83,20 @@ The King attempted hand-to-hand attacks with missing animations. His Greater
 Staff of Fatigue (0912DA) carries an on-target Damage Fatigue enchantment
 (0912BC, magnitude 50, 15-foot radius). The staff projectile path currently
 accepts only instant, single-target fire and shock damage.
+
+## Delivery to Martin
+
+The player traveled from Miscarcand to Cloud Ruler Temple using the world map,
+entered the Great Hall and spoke to Martin after his conversation with Jauffre.
+Giving him the stone completed Miscarcand and awarded two fame. Following his
+dialogue about the Great Sigil Stone started Defense of Bruma at stage 10.
+A cold resave retained the completed quest, both new journal entries, the fame
+increase and removal of the stone and its inventory script.
+
+```sh
+r=build/bruma-integration/replay
+p="$r/miscarcand-guardians-course-01"
+s=user/saves/Bendu_Olo
+python3 scripts/verify_miscarcand_delivery.py "$p/$s/StoneAtCloudRulerTemple.omwsave" \
+  "$p/$s/DefenseOfBrumaAssigned.omwsave" "$r/miscarcand-delivery-cold-01/$s/Reloaded.omwsave" "$p/console.log"
+```
