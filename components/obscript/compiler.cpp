@@ -1,8 +1,11 @@
 #include "compiler.hpp"
 
+#include <components/esm4/aiconditions.hpp>
+
 #include <algorithm>
 #include <array>
 #include <stdexcept>
+#include <unordered_set>
 
 namespace ObScript
 {
@@ -72,11 +75,27 @@ namespace ObScript
 
         bool looksLikeFunction(std::string_view value)
         {
-            const std::string name = lowerCase(value);
-            constexpr std::array<std::string_view, 7> prefixes{ "get", "is", "has", "can", "which", "exists",
-                "menumode" };
-            return std::any_of(prefixes.begin(), prefixes.end(),
-                [&](std::string_view prefix) { return name.starts_with(prefix); });
+            // Bare queries omit parentheses in TES4. A shared prefix alone does
+            // not distinguish a command from a form or quest variable.
+            static const auto names = [] {
+                std::unordered_set<std::string> result{
+                    "getav", "getlos", "getqr", "getfatigue", "getwalk", "getweatherpct",
+                    "getweather", "getar", "getpbs", "getgs", "getbaseav", "getpcms",
+                    "getactionreference", "getdefaultopen"
+                };
+                constexpr std::array<std::string_view, 7> prefixes{
+                    "get", "is", "has", "can", "which", "exists", "menumode"
+                };
+                for (int index = 0; const auto command = ESM4::nativeConditionFunction(index); ++index)
+                {
+                    auto name = lowerCase(command->mName);
+                    if (std::any_of(prefixes.begin(), prefixes.end(),
+                            [&](std::string_view prefix) { return name.starts_with(prefix); }))
+                        result.insert(std::move(name));
+                }
+                return result;
+            }();
+            return names.contains(lowerCase(value));
         }
 
         std::string referenceFingerprint(const std::vector<ESM::FormKey>& references)

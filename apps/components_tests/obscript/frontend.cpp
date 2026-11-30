@@ -514,6 +514,23 @@ end
         EXPECT_EQ(host.mArguments[3], (std::vector<ObScript::Value>{std::string("getunusualnpc")}));
     }
 
+    TEST(ObScriptVm, queryPrefixesInReferenceAndVariableNamesDoNotInvokeCommands)
+    {
+        const auto compiled = ObScript::CompilationCache{}.compile(makeUnit(9,
+            "short result\nbegin gamemode\nIstirusBrolusRef.MoveTo Marker\n"
+            "IstirusBrolusRef.EVP\nset result to MyQuest.isReady\nset result to GetSecondsPassed\nend\n"));
+        ASSERT_TRUE(compiled.mProgram);
+        auto locals = ObScript::VirtualMachine::makeLocals(*compiled.mProgram);
+        TestRuntimeHost host;
+        ObScript::RuntimeContext context;
+        context.mUnit = compiled.mProgram->mUnit;
+        context.mEvent = "gamemode";
+        const auto result = ObScript::VirtualMachine{}.execute(*compiled.mProgram,
+            compiled.mProgram->mEntryPoints.front(), locals, host, context);
+        EXPECT_TRUE(result.mCompleted);
+        EXPECT_EQ(host.mCalls, (std::vector<std::string>{"moveto", "evp", "getsecondspassed"}));
+    }
+
     TEST(ObScriptVm, actorValueParametersDoNotResolveCollidingRecords)
     {
         const std::vector<std::string> commands{"GetAV", "GetActorValue", "GetBaseAV", "GetBaseActorValue",

@@ -133,3 +133,14 @@ python3 scripts/verify_bruma_council.py "$p/$s/CountessAcceptsCouncil.omwsave" \
   "$p/$s/CouncilAssembled.omwsave" "$r/defense-council-cold-01/$s/Reloaded.omwsave" \
   "$p/$s/DefenseOfBrumaDeployment.omwsave" "$p/console.log"
 ```
+
+The first stage-30 replay exposed a deployment loop. MQ13's GameMode script
+issued Martin's helmet, then the compiler treated `IstirusBrolusRef` as a
+command because its name begins with “Is”. The baseline logged 880 helmet
+grants before the game was paused. The compiler now recognizes bare queries
+from the original command table and its query aliases. From the same
+`CouncilAssembled` save, `defense-deployment-01` moved all nine named citizens.
+A separate failure during their package evaluation still repeated the helmet
+grant before setup finished. Use the pre-order chapel save for a clean replay.
+The compiler check passed all 3,337 component tests in
+`build/bruma-integration/defense-compiler-checks-01/verification.json`.
