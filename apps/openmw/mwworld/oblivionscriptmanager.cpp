@@ -4101,6 +4101,24 @@ namespace MWWorld
                 + " rank=" + std::to_string(mWorld.getOblivionFactionRank(objectKey(), *faction)));
             return std::int64_t(0);
         }
+        if (name == "closeobliviongate")
+        {
+            const auto key = objectKey();
+            const auto* reference = mStore.search<ESM4::Reference>(key);
+            const auto* door = reference ? mStore.search<ESM4::Door>(reference->mBaseKey) : nullptr;
+            if (!door || !(door->mDoorFlags & ESM4::Door::Flag_OblivionGate))
+                return std::int64_t(0);
+            // The battlefield gates have no linked plane to reset. The saved destroyed
+            // flag stops their spawners and drives the ordinary gate collapse on load.
+            if (!reference->mDoor.destDoor.isZeroOrUnset())
+                throw ObScript::RuntimeError("OBSV115", "Closing a linked gate by reference requires its plane state", name);
+            if (auto* state = referenceState(key))
+            {
+                state->mCustomState["obscript.destroyed"] = true;
+                trace("closed-oblivion-gate ref=" + key.serialize());
+            }
+            return std::int64_t(0);
+        }
         if (name == "closecurrentobliviongate")
         {
             const Ptr player = mWorld.getPlayerPtr();

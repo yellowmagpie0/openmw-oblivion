@@ -123,3 +123,28 @@ p="$r/great-gate-course-01"
 python3 scripts/verify_great_gate_entry.py "$p/$s/InsideGreatGate.omwsave" \
   "$r/great-gate-entry-cold-01/$s/Reloaded.omwsave" "$p/$s/GreatGateGuardTower.omwsave" "$p/console.log"
 ```
+
+The north guard tower switch opened the left rampart. The retry used the opening
+in the entry floor of the Smoke and Scorch to reach the lower passage.
+`great-gate-course-02/user/saves/Bendu_Olo/GreatGateRampartOpen.omwsave`
+captures the switch. A later attempt on this branch ran out of time outside
+World Breaker and exposed an unsupported EssentialDeathReload.
+
+An independent stage-50 command probe reproduced the unsupported
+CloseOblivionGate in `great-lesser-close-baseline-02/console.log`. All three
+lesser battlefield gates are flagged doors with no teleport destinations.
+The original command at 00515EF0 calls 004B7DB0, which checks the gate flag
+and marks the reference destroyed. The repaired command collapsed the addressed
+gate once, stopped its spawner, and preserved the neighboring gates. A cold
+load retained the collapsed state. Linked-plane reset remains outside this
+case. The full engine gate passed 2,373 tests in
+`build/bruma-integration/great-lesser-gate-checks-01/verification.json`.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+p="$r/great-lesser-close-candidate-01"
+q="$r/great-lesser-close-cold-01"
+python3 scripts/verify_bruma_lesser_gate_closure.py "$r/defense-first-wave-01/$s/GreatGateOpen.omwsave" \
+  "$p/$s/Reloaded.omwsave" "$q/$s/Reloaded.omwsave" "$p/console.log" "$q/console.log"
+```
