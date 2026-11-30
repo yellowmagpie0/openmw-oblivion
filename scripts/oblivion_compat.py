@@ -1367,8 +1367,17 @@ def _start_xvfb(output: Path, width: int, height: int) -> tuple[subprocess.Popen
             )
         os.close(write_fd)
         write_fd = -1
-        ready, _, _ = select.select([read_fd], [], [], 10)
-        display = os.read(read_fd, 64) if ready else b""
+        # Xvfb can write the display number and newline separately.
+        deadline = time.monotonic() + 10
+        display = b""
+        while b"\n" not in display and len(display) < 64:
+            ready, _, _ = select.select([read_fd], [], [], max(0, deadline - time.monotonic()))
+            if not ready:
+                break
+            chunk = os.read(read_fd, 64 - len(display))
+            if not chunk:
+                break
+            display += chunk
         if not re.fullmatch(rb"[0-9]+\n", display) or process.poll() is not None:
             raise RuntimeError(f"Xvfb did not report a ready display; inspect {output / 'xvfb.log'}")
         return process, ":" + display.decode("ascii").strip()

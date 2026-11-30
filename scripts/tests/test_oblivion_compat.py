@@ -110,6 +110,17 @@ class OblivionCompatTests(unittest.TestCase):
             self.assertEqual(MODULE._start_xvfb(Path(directory), 1280, 720), (process, ":143"))
         process.terminate.assert_not_called()
 
+    def test_xvfb_reads_a_fragmented_readiness_report(self):
+        process = mock.Mock()
+        process.poll.return_value = None
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(MODULE.shutil, "which", return_value="Xvfb"), \
+                mock.patch.object(MODULE.subprocess, "Popen", return_value=process), \
+                mock.patch.object(MODULE.select, "select", return_value=([0], [], [])), \
+                mock.patch.object(MODULE.os, "read", side_effect=(b"14", b"3\n")):
+            self.assertEqual(MODULE._start_xvfb(Path(directory), 1280, 720), (process, ":143"))
+        process.terminate.assert_not_called()
+
     def test_xvfb_invalid_or_missing_readiness_reaps_its_child(self):
         for payload in (b"", b"not-a-display\n", b"91\n92\n"):
             process = mock.Mock()
