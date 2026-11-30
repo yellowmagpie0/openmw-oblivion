@@ -1459,6 +1459,23 @@ namespace MWWorld
         return dispatchInventoryEvent(actor, item, "onequip", actor);
     }
 
+    bool OblivionScriptManager::hasActorPackageEvent(
+        const ESM::FormKey& actor, const ESM::FormKey& base, std::string_view event) const
+    {
+        const auto handles = [&](const std::shared_ptr<const ObScript::Program>& program) {
+            return program && std::any_of(program->mEntryPoints.begin(), program->mEntryPoints.end(),
+                [&](const auto& entry) { return Misc::StringUtils::ciEqual(entry.mEvent, event); });
+        };
+        if (handles(levelledPlacementScript(actor))) return true;
+        if (const auto override = mWorld.getOblivionReferenceScriptOverride(actor))
+        {
+            const auto found = mScripts.find(*override);
+            return found != mScripts.end() && handles(found->second);
+        }
+        const auto found = mBaseScripts.find(base);
+        return found != mBaseScripts.end() && handles(found->second);
+    }
+
     bool OblivionScriptManager::hasInventoryAddEvent(const ESM::FormKey& base) const
     {
         const auto found = mBaseScripts.find(base);

@@ -70,6 +70,7 @@ namespace MWWorld
         bool dispatchActivation(const Ptr& self, const Ptr& actionReference);
         Ptr dispatchLootedItem(const Ptr& source, const Ptr& item);
         bool dispatchInventoryEquip(const Ptr& actor, const Ptr& item);
+        bool hasActorPackageEvent(const ESM::FormKey& actor, const ESM::FormKey& base, std::string_view event) const;
         bool hasInventoryAddEvent(const ESM::FormKey& base) const;
         bool hasStatelessInventoryEvents(const ESM::FormKey& base) const;
         bool dispatchInventoryAdd(const Ptr& actor, const Ptr& item);

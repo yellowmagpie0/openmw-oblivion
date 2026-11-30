@@ -79,7 +79,7 @@ namespace ESM4
     // v94 retains each consumed potion's resolved timed attribute contributions.
     // v95 retains Player greater-power daily-use history, without inventing
     // uses for older snapshots.
-    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 111;
+    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 112;
 
     // v106: one Player-owned forward chair lifecycle. Clip clocks are independent
     // of actor locomotion; cold loading never replays entry or marker selection.
@@ -344,10 +344,14 @@ namespace ESM4
         friend bool operator==(const RuntimeDetectionVector&, const RuntimeDetectionVector&) = default;
     };
 
+    // v112 records the callback kind alongside its actor and package. Earlier saves held only completions.
+    enum class PackageEventKind : std::uint8_t { Done, Change, Start };
+
     struct RuntimePackageDoneEvent
     {
         ESM::FormKey mActor;
         ESM::FormKey mPackage;
+        PackageEventKind mKind = PackageEventKind::Done;
 
         friend bool operator==(const RuntimePackageDoneEvent&, const RuntimePackageDoneEvent&) = default;
     };

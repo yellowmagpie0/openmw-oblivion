@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 111
+CURRENT_VERSION = 112
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -778,6 +778,9 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             not isinstance(event.get(key), str) or event[key] in ("", "null") for key in ("actor", "package")
         ):
             raise RuntimeStateError("Invalid TES4 pending package completion identity")
+        kind = event.get("kind", 0)
+        if type(kind) is not int or kind not in (0, 1, 2) or (version < 112 and kind):
+            raise RuntimeStateError("Invalid TES4 package event kind")
 
     content = check_collection(state.get("content", []), "content list")
     plugins: set[str] = set()
@@ -3185,9 +3188,14 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
                 "line_of_sight": bool(line_of_sight),
             })
     if version >= 6:
-        result["pending_package_done"] = [
-            {"actor": reader.string(), "package": reader.string()} for _ in range(reader.count())
-        ]
+        result["pending_package_done"] = []
+        for _ in range(reader.count()):
+            event = {"actor": reader.string(), "package": reader.string()}
+            if version >= 112:
+                kind = reader.unpack("<B")
+                if kind:
+                    event["kind"] = kind
+            result["pending_package_done"].append(event)
     if version >= 8:
         result["physical_actions"] = {
             "next": reader.unpack("<Q"),
@@ -4157,6 +4165,8 @@ def encode_payload(state: dict[str, Any]) -> bytes:
         for event in pending:
             writer.string(event["actor"])
             writer.string(event["package"])
+            if version >= 112:
+                writer.pack("<B", event.get("kind", 0))
     if version >= 8:
         actions = state.get("physical_actions", {"next": 1, "pending": []})
         writer.pack("<Q", actions["next"])

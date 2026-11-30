@@ -3268,6 +3268,7 @@ namespace MWMechanics
         live.mState.mConditionResult = result.mConditionResult;
         live.mState.mScheduleWindow = result.mWindow;
         live.mState.mSource = result.mSource;
+        recordPackageChange(live, result.mPackage);
         live.mState.mPackage = result.mPackage;
         live.mState.mScriptPackage = live.mScriptPackage ? live.mScriptPackage->mKey : ESM::FormKey{};
         if (live.mState.mPackageType == ESM4::AIPackageType::Sleep && result.hasPackage()
@@ -3881,6 +3882,7 @@ namespace MWMechanics
         live.mState.mConditionResult = result.mConditionResult;
         live.mState.mScheduleWindow = result.mWindow;
         live.mState.mSource = result.mSource;
+        recordPackageChange(live, result.mPackage);
         live.mState.mPackage = result.mPackage;
         live.mState.mScriptPackage = live.mScriptPackage ? live.mScriptPackage->mKey : ESM::FormKey{};
         if (live.mState.mPackageType == ESM4::AIPackageType::Sleep && result.hasPackage()
@@ -8465,6 +8467,17 @@ namespace MWMechanics
         dispatchPendingPackageDone();
     }
 
+    void OblivionAiService::recordPackageChange(const LiveActor& live, const ESM::FormKey& next)
+    {
+        const auto& state = live.mState;
+        const auto* scripts = mWorld.getOblivionScriptManager();
+        if (!scripts || next == state.mPackage) return;
+        if (!state.mPackage.isNull() && scripts->hasActorPackageEvent(state.mActor, state.mBase, "onpackagechange"))
+            mPendingPackageDone.mPending.push_back({ state.mActor, state.mPackage, ESM4::PackageEventKind::Change });
+        if (!next.isNull() && scripts->hasActorPackageEvent(state.mActor, state.mBase, "onpackagestart"))
+            mPendingPackageDone.mPending.push_back({ state.mActor, next, ESM4::PackageEventKind::Start });
+    }
+
     void OblivionAiService::dispatchPendingPackageDone()
     {
         requireMutableRuntime();
@@ -8478,9 +8491,12 @@ namespace MWMechanics
         mPendingPackageDone.dispatch([&](const ESM4::RuntimePackageDoneEvent& event) {
             try
             {
-                const bool handled = scripts->dispatchObjectEvent(event.mActor, "onpackagedone", event.mPackage);
+                const auto name = event.mKind == ESM4::PackageEventKind::Done ? "onpackagedone"
+                    : event.mKind == ESM4::PackageEventKind::Change ? "onpackagechange" : "onpackagestart";
+                const bool handled = scripts->dispatchObjectEvent(event.mActor, name, event.mPackage);
                 if (handled)
-                    Log(Debug::Info) << "Native AI package done: actor=" << event.mActor.serialize()
+                    Log(Debug::Info) << "Native AI " << (event.mKind == ESM4::PackageEventKind::Done ? "package done" : name)
+                        << ": actor=" << event.mActor.serialize()
                         << " package=" << event.mPackage.serialize();
             }
             catch (const std::exception& error)

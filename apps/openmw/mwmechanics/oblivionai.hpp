@@ -342,6 +342,7 @@ namespace MWMechanics
         LiveActor& ensure(const MWWorld::ConstPtr& actor);
         static void setPhase(LiveActor& live, ESM4::PackagePhase phase);
         static void clearPackageRoute(LiveActor& live);
+        void recordPackageChange(const LiveActor& live, const ESM::FormKey& next);
         void dispatchPendingPackageDone();
         void synchronizeIdentity(LiveActor& live, const MWWorld::ConstPtr& actor);
         const ESM4::AIPackage* package(const ESM::FormKey& key) const;

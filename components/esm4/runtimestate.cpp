@@ -2820,7 +2820,8 @@ namespace ESM4
         if (mVersion < 6 && !mPendingPackageDone.empty())
             throw std::runtime_error("TES4 runtime-state versions before 6 cannot contain pending package events");
         for (const RuntimePackageDoneEvent& event : mPendingPackageDone)
-            if (event.mActor.isNull() || event.mPackage.isNull())
+            if (event.mActor.isNull() || event.mPackage.isNull() || event.mKind > PackageEventKind::Start
+                || (mVersion < 112 && event.mKind != PackageEventKind::Done))
                 throw std::runtime_error("Invalid TES4 pending package completion identity");
         if (mVersion < 2 && (mScriptEventSequence != 0 || !mScriptInstances.empty() || !mQuests.empty()))
             throw std::runtime_error("TES4 runtime-state version 1 cannot contain ObScript state");
@@ -3535,6 +3536,7 @@ namespace ESM4
             {
                 writeKey(writer, event.mActor);
                 writeKey(writer, event.mPackage);
+                if (mVersion >= 112) writer.integer(static_cast<std::uint8_t>(event.mKind));
             }
         }
         if (mVersion >= 8)
@@ -4835,7 +4837,11 @@ namespace ESM4
             const std::uint32_t count = reader.count();
             result.mPendingPackageDone.reserve(count);
             for (std::uint32_t i = 0; i < count; ++i)
-                result.mPendingPackageDone.push_back({ readKey(reader), readKey(reader) });
+            {
+                RuntimePackageDoneEvent event{ readKey(reader), readKey(reader) };
+                if (result.mVersion >= 112) event.mKind = static_cast<PackageEventKind>(reader.integer<std::uint8_t>());
+                result.mPendingPackageDone.push_back(std::move(event));
+            }
         }
         if (result.mVersion >= 8)
         {
@@ -6484,7 +6490,10 @@ namespace ESM4
                     stream << ',';
                 const RuntimePackageDoneEvent& event = mPendingPackageDone[i];
                 stream << "{\"actor\":\"" << escapeJson(event.mActor.serialize())
-                       << "\",\"package\":\"" << escapeJson(event.mPackage.serialize()) << "\"}";
+                       << "\",\"package\":\"" << escapeJson(event.mPackage.serialize()) << "\"";
+                if (event.mKind != PackageEventKind::Done)
+                    stream << ",\"kind\":" << static_cast<unsigned>(event.mKind);
+                stream << "}";
             }
             stream << "]";
         }

@@ -326,6 +326,19 @@ namespace
         EXPECT_THROW(state.serializeBinary(), std::runtime_error);
     }
 
+    TEST(ESM4RuntimeState, preservesPackageChangeAndStartAfterCompletion)
+    {
+        auto state = makeState();
+        const auto actor = state.mPlayer.mReference;
+        const auto oldPackage = ESM::FormKey::content("oblivion.esm", 0x3d068);
+        const auto newPackage = ESM::FormKey::content("oblivion.esm", 0x3d064);
+        state.mPendingPackageDone = { { actor, oldPackage }, { actor, oldPackage, ESM4::PackageEventKind::Change },
+            { actor, newPackage, ESM4::PackageEventKind::Start } };
+        EXPECT_EQ(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()), state);
+        state.mVersion = 111;
+        EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+    }
+
     TEST(ESM4RuntimeState, versionSixRejectsInvalidOrTruncatedPackageCompletion)
     {
         auto state = makeState();
