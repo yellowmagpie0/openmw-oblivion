@@ -3155,24 +3155,20 @@ namespace MWWorld
             const auto item = keyFromValue(argument(0));
             if (!item)
                 return std::int64_t(0);
-            const ESM::FormKey owner = objectKey();
-            if (owner != ESM::FormKey::dynamic("player", 1))
-            {
-                const Ptr actor = ptrFor(owner);
-                if (!actor.isEmpty() && (actor.getType() == ESM::REC_NPC_4 || actor.getType() == ESM::REC_CREA4))
-                    return std::int64_t(mWorld.oblivionActorItemEquipped(actor, *item));
-            }
-            if (!mWorld.mOblivionRuntimeState)
-                return std::int64_t(0);
-            const std::vector<ESM4::RuntimeInventoryItem>* inventory = nullptr;
-            if (owner == ESM::FormKey::dynamic("player", 1))
-                inventory = &mWorld.mOblivionRuntimeState->mPlayer.mInventory;
-            else if (const ESM4::RuntimeReferenceState* state = referenceState(owner))
-                inventory = &state->mInventory;
-            return std::int64_t(inventory != nullptr
-                && std::ranges::any_of(*inventory, [&](const ESM4::RuntimeInventoryItem& entry) {
-                       return entry.mBase == *item && entry.mCount > 0 && entry.mEquippedSlots != 0;
-                   }));
+            const auto owner = ESM4::runtimeReferenceKey(objectKey());
+            const Ptr actor = ptrFor(owner);
+            bool equipped = false;
+            if (!actor.isEmpty() && (actor == mWorld.getPlayerPtr()
+                || actor.getType() == ESM::REC_NPC_4 || actor.getType() == ESM::REC_CREA4))
+                equipped = mWorld.oblivionActorItemEquipped(actor, *item);
+            else if (const auto* state = referenceState(owner))
+                equipped = std::ranges::any_of(state->mInventory, [&](const auto& entry) {
+                    return entry.mBase == *item && entry.mCount > 0 && entry.mEquippedSlots != 0;
+                });
+            if (context.mEvent == "onactivate")
+                trace("getequipped owner=" + owner.serialize() + " item=" + item->serialize()
+                    + " equipped=" + (equipped ? "true" : "false"));
+            return std::int64_t(equipped);
         }
 
         if (name == "equipitem" || name == "unequipitem")

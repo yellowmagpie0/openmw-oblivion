@@ -18,7 +18,13 @@ The player followed the road to Kathutet’s bridge. In the first run a deer kil
 
 In the original game the same doe base stayed out of combat with Kathutet at the bridge. He retained all 84 health. Raising the deer’s confidence to 100 made it engage and reduced his health to 80.56. The paired captures are `active-passive.jpg` and `active-confident.jpg` in `build/bruma-integration/replay/original-paradise-deer-01`. Kathutet was enabled and restrained throughout both observations. The candidate excludes actors with zero confidence from voluntary melee acquisition.
 
-On replay from SavageGardenHill, Kathutet greeted the player. The player asked about Mankar, chose battle, defeated Kathutet, took the Bands of the Chosen from his body and equipped them. The original item script advanced Paradise to stage 45 and showed the wrist-lock message. A cold reload preserved the equipped bands and their script identity. The player has entered the Flooded Grotto. Resume from `paradise-bridge-course-05/user/saves/Bendu_Olo/FloodedGrotto.omwsave` under the replay directory. The next door leads to the Forbidden Grotto. Eldamil, Mankar and the return to Martin remain ahead.
+On replay from SavageGardenHill, Kathutet greeted the player. The player asked about Mankar, chose battle, defeated Kathutet, took the Bands of the Chosen from his body and equipped them. The original item script advanced Paradise to stage 45 and showed the wrist-lock message. A cold reload preserved the equipped bands and their script identity. The player crossed the bridge and entered the Flooded Grotto.
+
+## The Forbidden Grotto
+
+At door `0391B6` the player received the smooth-and-featureless-door message despite wearing the bands. The old build admitted the same character immediately after reloading the save taken at the denied door. The script had been reading the player’s saved equipment snapshot. It now checks the live equipped slots.
+
+A continuous replay started with the bands unequipped in the player’s inventory. The player equipped them, crossed the bridge, traversed the Flooded Grotto and activated the same door. The bands glowed, the door opened, and the player received the stage 50 journal entry inside the Forbidden Grotto. In the onward run Eldamil explained his plan and the player agreed to pose as a prisoner. Resume from `paradise-forbidden-course-06/user/saves/Bendu_Olo/EldamilsOffer.omwsave` under the replay directory for the overseer’s inspection. Mankar and the return to Martin remain ahead.
 
 ## Verification
 
@@ -41,4 +47,13 @@ p="$r/paradise-bridge-course-05"
 python3 scripts/verify_paradise_bands.py "$r/paradise-portal-course-04/$s/SavageGardenHill.omwsave" \
   "$p/$s/KathutetDefeated.omwsave" "$p/$s/BandsOfTheChosen.omwsave" "$p/$s/BandsEquipped.omwsave" \
   "$r/paradise-bands-cold-05b/$s/Reloaded.omwsave" "$p/console.log"
+```
+
+
+The door repair passed all 2,373 engine tests in `build/bruma-integration/paradise-bands-door-checks-01/verification.json`. Verify the continuous replay with:
+
+```sh
+p="$r/paradise-bands-live-07"
+python3 scripts/verify_paradise_grotto_door.py "$r/paradise-bridge-course-05/$s/BandsOfTheChosen.omwsave" \
+  "$p/$s/BandsAdmittedWithoutReload.omwsave" "$p"
 ```

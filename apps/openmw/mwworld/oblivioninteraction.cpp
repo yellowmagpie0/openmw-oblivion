@@ -466,7 +466,8 @@ namespace MWWorld
 
     bool World::oblivionActorItemEquipped(const Ptr& actor, const ESM::FormKey& key) const
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !nativeEquipmentActor(actor) || key.isNull())
+        if (mGameProfile != ESM::GameProfile::Oblivion || actor.isEmpty() || key.isNull()
+            || (actor != getPlayerConstPtr() && !nativeEquipmentActor(actor)))
             return false;
         const auto id = ESM::FormKeyResolver(mContentFiles).toFormId(key);
         if (!id)
