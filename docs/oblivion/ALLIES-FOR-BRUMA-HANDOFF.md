@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Chorrol has pledged two soldiers, Skingrad one, and Anvil two. All three city gates are closed, and Chancellor Ocato has given his answer. Count Regulus has requested aid with Bravil’s gate. Resume inside [Bravil’s Wastes](#bravils-request-and-gate-crossing) and continue toward the sigil stone. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
+Chorrol has pledged two soldiers, Skingrad one, and Anvil two. All three city gates are closed, and Chancellor Ocato has given his answer. Count Regulus has requested aid with Bravil’s gate. The player crossed [the caverns](#bravils-western-caverns) into the northern Wastes and is heading for the eastern tower. The gate and the return audience are still open. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
 
 ## Chorrol's request
 
@@ -310,4 +310,19 @@ q=build/bruma-integration/replay/bravil-castle-road-29
 s="$q/user/saves/Bendu_Olo"
 python3 scripts/verify_bravil_aid_request.py "$s/BravilAudienceArrival.omwsave" "$s/BravilGateRequested.omwsave" \
     "$s/BravilGateApproach.omwsave" "$s/InsideBravilGate.omwsave" "$q/console.log"
+```
+
+## Bravil's western caverns
+
+The player climbed the western ridge to the upper cave entrance. On the first visit, a stunted scamp killed the player. Reloading the interior save preserved the scamp. The player defeated it with the equipped axe and survived with 63.86 Health. The onward run loaded the earlier exterior save. The same leveled placement rolled empty on that visit. The player followed the cavern to its middle door (`03E876`), emerging in the northern Wastes at (58440, 72794, 748). The gate still leads to the same plane and stage 26 remains open.
+
+```sh
+r=build/bruma-integration/replay
+q="$r/bravil-castle-road-29"
+n="$r/bravil-west-caverns-fresh-29"
+f="$r/bravil-cave-scamp-29"
+s=user/saves/Bendu_Olo
+python3 scripts/verify_bravil_caverns.py "$q/$s/BravilWesternCaveDoor.omwsave" "$n/$s/BravilMiddleCaveDoor.omwsave" \
+    "$n/$s/BravilNorthernWastes.omwsave" "$f/$s/BravilCaveScampDefeated.omwsave" \
+    "$q/console.log" "$n/console.log" "$f/console.log"
 ```
