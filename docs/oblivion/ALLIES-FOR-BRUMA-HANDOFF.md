@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Chorrol has pledged two soldiers, Skingrad one, and Anvil two. All three city gates are closed, and Chancellor Ocato has given his answer. Count Regulus has requested aid with Bravil’s gate. The player has reached the Gore Steeple through [the eastern war gate](#through-the-eastern-war-gate). The sigil stone and the return audience remain open. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
+Chorrol has pledged two soldiers, Skingrad one, and Anvil two. Chancellor Ocato has given his answer. The player has [closed Bravil’s Oblivion gate](#the-gore-steeple-sigil-stone), the fourth city gate on this branch. Stage 43 sends the player back to Count Regulus to request troops. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
 
 ## Chorrol's request
 
@@ -352,4 +352,18 @@ q=build/bruma-integration/replay/bravil-east-tower-cold-29
 s="$q/user/saves/Bendu_Olo"
 python3 scripts/verify_bravil_war_gate.py "$s/BravilEastWarGate.omwsave" "$s/BravilInnerWastes.omwsave" \
     "$s/BravilSigilCitadel.omwsave" "$q/console.log"
+```
+
+## The Gore Steeple sigil stone
+
+The player climbed the Gore Steeple and reached the door to Sigillum Sanguis. Two stunted scamps and a Dremora killed the player on the first ascent inside. On the successful attempt, the player rested at the upper landing, defeated both scamps and passed the Dremora to reach the stone. Activating it awarded one leveled sigil stone (`04205F`) and returned the player alive to the road outside Bravil. The gate collapsed and the journal gained stage 43. The return save and its cold resave retain the stone, two additional Fame points, four closed gates and three pledged cities. Bravil’s ally marker is still disabled.
+
+```sh
+r=build/bruma-integration/replay
+a="$r/bravil-east-tower-cold-29"
+q="$r/bravil-sigillum-fresh-31"
+n="$r/bravil-report-cold-31"
+s=user/saves/Bendu_Olo
+python3 scripts/verify_bravil_gate_closure.py "$q/$s/BravilSigilStone.omwsave" "$a/console.log" "$q/console.log" \
+    "$q/$s/BravilGateClosed.omwsave" "$n/$s/BravilClosureReloaded.omwsave"
 ```
