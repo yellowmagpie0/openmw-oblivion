@@ -201,3 +201,9 @@ c="$r/anvil-final-28"
 python3 scripts/verify_anvil_aid_request.py "$r/skingrad-aid-return-28/$s/AnvilMorning.omwsave" \
     "$c/morning-route.jsonl" "$c/$s/AnvilCountessMorningRoute.omwsave" "$q/$s/AnvilGateRequested.omwsave" "$q/audience.log"
 ```
+
+## Anvil's Nether Tunnels in the original game
+
+An isolated original-game probe opened the inherited gate parent and entered the Anvil gate. Inside the plane, the probe disabled combat AI, placed the player at the lower cave entrance and activated its doors through the console. The lower door (`09BDDF`) led to `OblivionRDCavesStart05` in this run. Returning through `09BF0F` landed the player 42.76 units from the lower exterior marker. Reentering selected the same cave and landed 9.33 units from its interior marker. Taking the far door in that cave led to `OblivionRDCavesEnd03`, 13.99 units from its entrance marker. The far door there returned to the original plane, 5.16 units from the upper cave marker (`09BF0E`). The master lists seven possible start caves and seven possible end caves. These observations establish one linked route.
+
+The captures are under `original-anvil-cave-28` in `CaveReturn.jpg`, `CaveReentry.jpg` and `UpperCaveExit.jpg`. The original executable, master and pristine quicksave matched the previously recorded hashes before and after the probe.
