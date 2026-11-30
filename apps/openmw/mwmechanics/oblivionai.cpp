@@ -18,6 +18,7 @@
 #include "oblivionmelee.hpp"
 #include "oblivionplayerhostility.hpp"
 
+#include <components/esm4/loadacti.hpp>
 #include <components/esm4/loadbsgn.hpp>
 
 #include <algorithm>
@@ -3255,7 +3256,7 @@ namespace MWMechanics
             && oblivionPackageSelectionMatches(live.mState, live.mSelectedWindow, result, request.mNow);
         if (sameSelection)
         {
-            retryInterruptedSleepArea(live);
+            retryInterruptedLocation(live);
             live.mSelectionCheckTimer = 1.0f;
             live.mNeedsSelection = false;
             return result;
@@ -3317,14 +3318,34 @@ namespace MWMechanics
         return result;
     }
 
-    void OblivionAiService::retryInterruptedSleepArea(LiveActor& live) const
+    bool OblivionAiService::approachesDisabledActivator(const ESM4::AIPackage& record) const
+    {
+        if (record.mPackageType != ESM4::AIPackageType::UseItemAt
+            || record.mLocationData.mKind != ESM4::PackageLocationKind::NearReference
+            || record.mTargetData.mKind != ESM4::PackageTargetKind::SpecificReference
+            || record.mLocationData.mReferenceKey != record.mTargetData.mReferenceKey)
+            return false;
+        const auto& key = record.mTargetData.mReferenceKey;
+        const auto* ref = mWorld.mStore.search<ESM4::Reference>(key);
+        if (!ref || (ref->mFlags & (ESM4::Rec_Disabled | ESM4::Rec_Deleted)) != ESM4::Rec_Disabled)
+            return false;
+        const auto* activator = mWorld.mStore.search<ESM4::Activator>(ref->mBaseKey);
+        if (!activator || (activator->mFlags & ESM4::Rec_Deleted) || !activator->mScriptId.isZeroOrUnset())
+            return false;
+        if (const auto* saved = savedReferenceState(key); saved && saved->mDeleted)
+            return false;
+        return mWorld.getOblivionReferenceEnabled(key, mLowProcessReferenceIndex) == false;
+    }
+
+    void OblivionAiService::retryInterruptedLocation(LiveActor& live) const
     {
         if (live.mState.mPhase != ESM4::PackagePhase::Interrupted
-            || live.mState.mPackageType != ESM4::AIPackageType::Sleep
             || live.mState.mInterruptionReason != "target-unresolved")
             return;
         const auto* current = package(live.mState.mPackage);
         if (!current || current->mLocationData.mKind != ESM4::PackageLocationKind::NearReference)
+            return;
+        if (live.mState.mPackageType != ESM4::AIPackageType::Sleep && !approachesDisabledActivator(*current))
             return;
         const auto centre = mUnloadedLocationByReference.find(current->mLocationData.mReferenceKey);
         if (centre == mUnloadedLocationByReference.end() || mUnloadedLocations[centre->second].mType == ESM::REC_FURN4)
@@ -3848,7 +3869,7 @@ namespace MWMechanics
             // Selection is a bounded reevaluation, not a phase restart.  A
             // package that is still the winner keeps its route, reservation,
             // and action boundary intact.
-            retryInterruptedSleepArea(live);
+            retryInterruptedLocation(live);
             live.mSelectionCheckTimer = 1.0f;
             live.mNeedsSelection = false;
             return result;
@@ -3964,6 +3985,9 @@ namespace MWMechanics
         const ESM4::AIPackage& record, LiveActor& live, ESM::FormKey& targetKey) const
     {
         targetKey = {};
+        // A package completion script may reveal its target after the actor approaches it.
+        if (approachesDisabledActivator(record))
+            return resolveUnloadedDestination(record, live);
         const osg::Vec3f actorPosition = live.mAbstractPositionDirty
             ? live.mState.mLastValidPosition.asVec3() : actor.getRefData().getPosition().asVec3();
         const bool followLike = record.mPackageType == ESM4::AIPackageType::Follow
@@ -4863,6 +4887,8 @@ namespace MWMechanics
         if (current && current->mLocationData.mKind == ESM4::PackageLocationKind::NearReference
             && current->mLocationData.mRadius == 0)
         {
+            if (approachesDisabledActivator(*current))
+                return 128.f;
             // A chair origin can be above the floor and inside its collision mesh.
             // Let the chair's entry animation take over from within activation range.
             const auto* ref = mWorld.mStore.search<ESM4::Reference>(current->mLocationData.mReferenceKey);
@@ -5443,7 +5469,7 @@ namespace MWMechanics
             }
             const bool timed = live.mState.mPackageType == ESM4::AIPackageType::Eat
                 || live.mState.mPackageType == ESM4::AIPackageType::Sleep
-                || live.mState.mPackageType == ESM4::AIPackageType::UseItemAt;
+                || (live.mState.mPackageType == ESM4::AIPackageType::UseItemAt && !approachesDisabledActivator(*current));
             if (timed && live.mState.mActionTimer == 0.f)
             {
                 if (live.mState.mPackageType == ESM4::AIPackageType::Eat
@@ -7949,7 +7975,7 @@ namespace MWMechanics
             }
             const bool timed = live.mState.mPackageType == ESM4::AIPackageType::Eat
                 || live.mState.mPackageType == ESM4::AIPackageType::Sleep
-                || live.mState.mPackageType == ESM4::AIPackageType::UseItemAt;
+                || (live.mState.mPackageType == ESM4::AIPackageType::UseItemAt && !approachesDisabledActivator(*current));
             if (timed)
             {
                 if (!reserveAction(actor, live, *current))

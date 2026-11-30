@@ -1,10 +1,9 @@
 # Miscarcand
 
 Miscarcand is complete on the playable Sancre Tor course. The player has
-ordered deployment at the Chapel of Talos and reached the battlefield (stage 39). Martin still has his stone-placement
-package from the delivery, interrupted with an unresolved target. Replay from
-`DefenseOfBrumaAssigned.omwsave` in `miscarcand-guardians-course-01/user/saves/Bendu_Olo/`
-under `build/bruma-integration/replay/` to investigate his departure.
+ordered deployment at the Chapel of Talos and reached the battlefield (stage 39).
+At the original stage-39 checkpoint Martin was still in the chapel. Replaying the saved Great Hall handoff now lets him place the
+stone on the ritual table and select the route to Bruma Chapel.
 
 The course starts with [Martin's assignment in the West Wing](SANCRE-TOR-HANDOFF.md).
 The player used the West Wing exterior door, traveled to Kvatch by world map
@@ -159,4 +158,30 @@ s=user/saves/Bendu_Olo
 python3 scripts/verify_bruma_deployment.py "$r/miscarcand-guardians-course-01/$s/CouncilAssembled.omwsave" \
   "$r/defense-citizens-02/$s/DeploymentSettled.omwsave" \
   "$r/defense-citizens-cold-02/$s/Reloaded.omwsave" "$r/defense-citizens-02/console.log"
+```
+
+## Martin's ritual stone
+
+An isolated original-game probe in Cloud Ruler Temple confirmed that Martin
+walks toward the disabled ritual stone before his package finishes. His distance
+fell from 664 to 164 units while the package remained active. The next observation
+found the stone placed and Martin walking away. The original screenshots and
+executable, master and source save hashes are in
+`build/bruma-integration/replay/original-ritual-stone-01/observations.txt`.
+
+In the fork, loading the playable Great Hall save resumed the previously
+interrupted package. Martin walked to the table, his completion script enabled
+the stone and set MQ12.placeStone, and he selected his chapel package.
+A fresh reload retained the visible stone and the quest flag without a duplicate
+callback. From the later battlefield checkpoint, Martin also left the chapel,
+returned to the temple, placed the stone offscreen and selected his battlefield
+package. The fix passed all 2,372 engine tests in
+`build/bruma-integration/ritual-engine-02/verification.json`.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+python3 scripts/verify_ritual_stone.py "$r/miscarcand-guardians-course-01/$s/DefenseOfBrumaAssigned.omwsave" \
+  "$r/ritual-candidate-01/$s/Reloaded.omwsave" "$r/ritual-placement-cold-01/$s/Reloaded.omwsave" \
+  "$r/ritual-candidate-01/console.log" "$r/ritual-placement-cold-01/console.log"
 ```

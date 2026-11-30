@@ -369,7 +369,8 @@ namespace MWMechanics
         ESM4::ConditionEvaluationContext unloadedConditionContext(
             const LiveActor& live, const ESM::FormKey& boundTarget = {}) const;
         ESM4::PackageSelection selectUnloaded(LiveActor& live, bool restart = true);
-        void retryInterruptedSleepArea(LiveActor& live) const;
+        bool approachesDisabledActivator(const ESM4::AIPackage& record) const;
+        void retryInterruptedLocation(LiveActor& live) const;
         std::optional<osg::Vec3f> resolveUnloadedDestination(const ESM4::AIPackage& package,
             LiveActor& live) const;
         bool prepareUnloadedRoute(LiveActor& live);
