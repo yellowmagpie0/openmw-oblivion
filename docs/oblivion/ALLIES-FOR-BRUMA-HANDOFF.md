@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Chorrol has pledged two soldiers, Skingrad has pledged one, and Chancellor Ocato has given his answer. Both city gates are closed. The Countess of Anvil has asked the player to close the gate outside her city. Resume from [Anvil’s morning audience](#anvils-morning-audience). The Anvil gate and return audience remain open.
+Chorrol has pledged two soldiers, Skingrad has pledged one, and Chancellor Ocato has given his answer. Both city gates are closed. The Countess of Anvil has asked the player to close the gate outside her city. The player has entered the Anvil gate. Resume from [the Wastes of Oblivion](#entering-anvils-gate). The sigil stone and return audience remain open.
 
 ## Chorrol's request
 
@@ -207,3 +207,15 @@ python3 scripts/verify_anvil_aid_request.py "$r/skingrad-aid-return-28/$s/AnvilM
 An isolated original-game probe opened the inherited gate parent and entered the Anvil gate. Inside the plane, the probe disabled combat AI, placed the player at the lower cave entrance and activated its doors through the console. The lower door (`09BDDF`) led to `OblivionRDCavesStart05` in this run. Returning through `09BF0F` landed the player 42.76 units from the lower exterior marker. Reentering selected the same cave and landed 9.33 units from its interior marker. Taking the far door in that cave led to `OblivionRDCavesEnd03`, 13.99 units from its entrance marker. The far door there returned to the original plane, 5.16 units from the upper cave marker (`09BF0E`). The master lists seven possible start caves and seven possible end caves. These observations establish one linked route.
 
 The captures are under `original-anvil-cave-28` in `CaveReturn.jpg`, `CaveReentry.jpg` and `UpperCaveExit.jpg`. The original executable, master and pristine quicksave matched the previously recorded hashes before and after the probe.
+
+## Entering Anvil's gate
+
+The player left the Great Hall and courtyard, crossed Anvil Bay, passed the docks and followed the coast and hills to the gate. Two defenders died on the final approach. The gate delivered the player to its return marker in `OblivionRD007` while stage 20 remained open. The entrance save records the pairing between the Anvil gate (`026EBF`) and the return gate (`09BDE9`).
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+q="$r/anvil-wander-fixed-28"
+python3 scripts/verify_anvil_gate_entry.py "$q/$s/AnvilGateRequested.omwsave" "$q/$s/AnvilGateApproach.omwsave" \
+    "$q/gate-entry.log" "$q/$s/InsideAnvilGate.omwsave"
+```
