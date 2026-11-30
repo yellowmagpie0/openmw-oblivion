@@ -21,3 +21,19 @@ In an isolated original-game prefix, the probe enabled the parent, placed the pl
 Chorrol gate `0270F7` and the gate in the plane each have an XRTM marker and a DOOR base with a TNAM worldspace destination. Neither has a fixed XTEL door link. The remaining course is to enter the plane in the fork, close the gate by taking its sigil stone and return to the Countess for Chorrol's two soldiers.
 
 An isolated copy of the approach save received only the missing parent Enable command. The fork enabled gate `0270F7` through its parent and played its idle animation. The player approached and activated it. Its original OnActivate script reached default activation, but the engine selected an animated door and left the player in Tamriel. Resume from `bruma-allies-gate-fixture-23b/user/saves/Bendu_Olo/ChorrolGateEnabled.omwsave`. The baseline activation and the gate screenshot are in that same replay directory.
+
+## Crossing the gate and reaching the central tower
+
+The fork now reads the XRTM landing marker and all TNAM destinations. Activating the enabled Chorrol gate took the player into the Wastes at (67383, 65061, 353), one unit above the authored marker. After saving there and restarting the engine, the player activated the return gate and arrived outside Chorrol at (-62944, 83993, 14582). Both saves retain the same gate pairing and MQ11 stages 10 and 24. The two screenshots are `chorrol-plane-entry-24/WastesArrival.jpg` and `chorrol-plane-return-24/ChorrolReturn.jpg`.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+python3 scripts/verify_chorrol_gate_crossing.py \
+    "$r/bruma-allies-gate-fixture-23b/$s/ChorrolGateEnabled.omwsave" \
+    "$r/chorrol-plane-entry-24/$s/InsideChorrolGate.omwsave" \
+    "$r/chorrol-plane-return-24/$s/BackAtChorrolGate.omwsave" \
+    "$r/chorrol-plane-entry-24/console.log" "$r/chorrol-plane-return-24/console.log"
+```
+
+A separate run continued from inside the gate, entered the Tsunami tower, rode the Corpse Masher lift and climbed to the gate switch. Activating it displayed **You have opened the Tsunami Gate**. The player crossed the high bridge and entered the Portals of Natural Disaster. Resume inside the central tower from `chorrol-tsunami-tower-24/user/saves/Bendu_Olo/ChorrolSigilKeep.omwsave`. The remaining acceptance checks are collecting the sigil stone, returning through the closing gate and obtaining both soldiers from Countess Valga.

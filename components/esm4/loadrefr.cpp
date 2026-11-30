@@ -44,6 +44,7 @@ void ESM4::Reference::load(ESM4::Reader& reader)
     mOwner = {};
     mGlobal = {};
     mFactionRank.reset();
+    mTeleportMarker = {};
     mOpenByDefault = false;
     bool seenOpenByDefault = false;
     bool seenOwner = false;
@@ -213,23 +214,9 @@ void ESM4::Reference::load(ESM4::Reader& reader)
                 reader.skipSubRecordData();
                 break;
             }
-            case ESM::fourCC("XRTM"): // formId
-            {
-                // seems like another ref, e.g. 00064583 has base object 00000034 which is "XMarkerHeading"
-                // e.g. some are doors (prob. quest related)
-                //    MS94OblivionGateRef XRTM : 00097C88
-                //    MQ11SkingradGate    XRTM : 00064583
-                //    MQ11ChorrolGate     XRTM : 00188770
-                //    MQ11LeyawiinGate    XRTM : 0018AD7C
-                //    MQ11AnvilGate       XRTM : 0018D452
-                //    MQ11BravilGate      XRTM : 0018AE1B
-                // e.g. some are XMarkerHeading
-                //    XRTM : 000A4DD7 in OblivionRDCavesMiddleA05 (maybe spawn points?)
-                ESM::FormId marker;
-                reader.getFormId(marker);
-                // std::cout << "REFR " << mEditorId << " XRTM : " << formIdToString(marker) << std::endl;// FIXME
+            case ESM::fourCC("XRTM"):
+                reader.getFormId(mTeleportMarker);
                 break;
-            }
             case ESM::fourCC("TNAM"): // reader.get(mMapMarker); break;
             {
                 if (subHdr.dataSize != sizeof(mMapMarker))

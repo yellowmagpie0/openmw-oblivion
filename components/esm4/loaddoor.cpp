@@ -35,6 +35,7 @@ void ESM4::Door::load(ESM4::Reader& reader)
 {
     mId = reader.getFormIdFromHeader();
     mFlags = reader.hdr().record.flags;
+    mRandomTeleportDestinations.clear();
 
     while (reader.getSubRecordHeader())
     {
@@ -66,8 +67,12 @@ void ESM4::Door::load(ESM4::Reader& reader)
                 reader.get(mDoorFlags);
                 break;
             case ESM::fourCC("TNAM"):
-                reader.getFormId(mRandomTeleport);
+            {
+                ESM::FormId destination;
+                if (reader.getFormId(destination))
+                    mRandomTeleportDestinations.push_back(destination);
                 break;
+            }
             case ESM::fourCC("MODB"):
                 reader.get(mBoundRadius);
                 break;

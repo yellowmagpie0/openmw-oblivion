@@ -29,6 +29,7 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 #include <components/esm/defs.hpp>
 #include <components/esm/formid.hpp>
@@ -63,7 +64,7 @@ namespace ESM4
         ESM::FormId mOpenSound; // SNDR for TES5, SOUN for others
         ESM::FormId mCloseSound; // SNDR for TES5, SOUN for others
         ESM::FormId mLoopSound;
-        ESM::FormId mRandomTeleport;
+        std::vector<ESM::FormId> mRandomTeleportDestinations;
 
         void load(ESM4::Reader& reader);
         // void save(ESM4::Writer& writer) const;

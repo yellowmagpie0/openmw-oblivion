@@ -2060,6 +2060,27 @@ TEST(OblivionGate, FindsOnlyAnUnambiguousReciprocalExitFromTheConnectedPlane)
     door(0xe37, 0xe13, 0xe36, 0xe21);
     door(0xe32, 0xe12, 0xe33, 0xe21);
     EXPECT_EQ(MWWorld::findOblivionGateExit(store, tower), nullptr);
+    // Two city gates offer the same plane. Only the city that was paired on entry owns this exit.
+    door(0xe40, 0xe12, 0);
+    door(0xe41, 0xe13, 0);
+    door(0xe42, 0xe13, 0);
+    ESM4::RuntimeState saved;
+    for (const auto city : {0xe41, 0xe42})
+    {
+        auto& state = saved.mReferences.emplace_back();
+        state.mKey = key(city);
+        state.mCustomState["native.oblivion_gate.partner"] = key(0xe40).serialize();
+        state.mCustomState["obscript.destroyed"] = city == 0xe41;
+    }
+    const auto* paired = MWWorld::findOblivionGateExit(store, tower, &saved);
+    ASSERT_NE(paired, nullptr);
+    EXPECT_EQ(paired->mFormKey, key(0xe40));
+    const auto* city = MWWorld::pairedOblivionGate(store, &saved, *paired);
+    ASSERT_NE(city, nullptr);
+    EXPECT_EQ(city->mFormKey, key(0xe42));
+    saved.mReferences.back().mCustomState["obscript.destroyed"] = true;
+    EXPECT_EQ(MWWorld::findOblivionGateExit(store, tower, &saved), nullptr);
+
     door(0xe33, 0xe13, 0xe32);
     const auto* exit = MWWorld::findOblivionGateExit(store, tower);
     ASSERT_NE(exit, nullptr);

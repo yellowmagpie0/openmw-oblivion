@@ -115,6 +115,7 @@ namespace ESM4
         RadioStationData mRadio;
 
         TeleportDest mDoor;
+        ESM::FormId mTeleportMarker; // XRTM landing for a paired random teleport door
         bool mOpenByDefault = false; // TES4 ONAM, independent of the lock
         bool mIsLocked = false;
         std::int8_t mLockLevel = 0;

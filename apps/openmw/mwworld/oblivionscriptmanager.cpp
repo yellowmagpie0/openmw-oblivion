@@ -4227,13 +4227,24 @@ namespace MWWorld
             const Ptr player = mWorld.getPlayerPtr();
             if (!player.isInCell()) return std::int64_t(0);
             const auto* cell = mStore.get<ESM4::Cell>().search(player.getCell()->getCell()->getId());
-            const auto* exit = cell ? findOblivionGateExit(mStore, *cell) : nullptr;
+            const auto* exit = cell ? findOblivionGateExit(mStore, *cell, mWorld.mOblivionRuntimeState.get()) : nullptr;
             if (!exit) return std::int64_t(0);
-            const auto gate = mResolver.toFormKey(exit->mDoor.destDoor);
-            const Ptr door = ptrFor(exit->mFormKey);
-            if (door.isEmpty() || !door.getCellRef().getTeleport()) return std::int64_t(0);
-
-            teleportOblivionParty(mWorld, door.getCellRef().getDestCell(), door.getCellRef().getDoorDest());
+            ESM::FormKey gate;
+            if (exit->mDoor.destDoor.isZeroOrUnset())
+            {
+                const auto* outside = pairedOblivionGate(mStore, mWorld.mOblivionRuntimeState.get(), *exit);
+                const auto* marker = outside ? mStore.get<ESM4::Reference>().search(outside->mTeleportMarker) : nullptr;
+                if (!marker) return std::int64_t(0);
+                gate = outside->mFormKey;
+                teleportOblivionParty(mWorld, oblivionGateLandingCell(mWorld, *marker), marker->mPos);
+            }
+            else
+            {
+                const Ptr door = ptrFor(exit->mFormKey);
+                if (door.isEmpty() || !door.getCellRef().getTeleport()) return std::int64_t(0);
+                gate = mResolver.toFormKey(exit->mDoor.destDoor);
+                teleportOblivionParty(mWorld, door.getCellRef().getDestCell(), door.getCellRef().getDoorDest());
+            }
             if (auto* state = referenceState(gate))
                 state->mCustomState["obscript.destroyed"] = true;
             trace("closed-oblivion-gate ref=" + gate.serialize() + " exit=" + exit->mFormKey.serialize());

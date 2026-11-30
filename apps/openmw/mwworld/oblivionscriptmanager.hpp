@@ -20,7 +20,7 @@
 #include "ptr.hpp"
 #include "oblivionmaptravel.hpp"
 
-namespace ESM4 { class IdleTree; }
+namespace ESM4 { class IdleTree; struct Reference; }
 
 namespace MWWorld
 {
@@ -106,6 +106,7 @@ namespace MWWorld
         bool playerIsMurderer() const;
         static constexpr char NoRumorsKey[] = "obscript.no_rumors";
         bool hasNoRumors(const ESM::FormKey& actor) const;
+        const ESM4::Reference* resolveRandomOblivionGate(const ESM4::Reference& entrance);
         bool isUnconscious(const ESM::FormKey& actor) const;
         bool isScriptActivating(const ESM::FormKey& key) const { return mSuppressedActivations.contains(key); }
         std::int64_t playerInfamy() const;

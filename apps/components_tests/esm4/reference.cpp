@@ -1,6 +1,7 @@
 #include <components/esm/fourcc.hpp>
 #include <components/esm4/common.hpp>
 #include <components/esm4/loadrefr.hpp>
+#include <components/esm4/loaddoor.hpp>
 #include <components/esm4/reader.hpp>
 #include <components/esm4/readerutils.hpp>
 #include <components/files/istreamptr.hpp>
@@ -142,6 +143,39 @@ namespace
         appendSubRecord(payload, ESM::fourCC("XGLB"), { 0x43, 0, 0, 0 });
         return payload;
     }
+}
+
+TEST(ESM4Reference, LoadsGateLandingsAndAllDestinationWorlds)
+{
+    std::vector<char> payload;
+    appendSubRecord(payload, ESM::fourCC("XRTM"), { 0x41, 0x0a, 0, 0 });
+    auto entrance = loadOwnership(payload);
+    EXPECT_EQ(entrance.mTeleportMarker, ESM::FormId::fromUint32(0xa41));
+    loadOwnership({}, false, 1.f, &entrance);
+    EXPECT_TRUE(entrance.mTeleportMarker.isZeroOrUnset());
+
+    auto plugin = makeMapMarkerPlugin();
+    std::vector<char> destinations;
+    appendSubRecord(destinations, ESM::fourCC("TNAM"), { 0x21, 0, 0, 0 });
+    appendSubRecord(destinations, ESM::fourCC("TNAM"), { 0x32, 0, 0, 0 });
+    appendRecord(plugin, ESM4::REC_DOOR, 0, 0x4567, destinations);
+    appendRecord(plugin, ESM4::REC_DOOR, 0, 0x4568, {});
+    auto stream = std::make_unique<std::istringstream>(std::string(plugin.begin(), plugin.end()));
+    const ToUTF8::StatelessUtf8Encoder encoder(ToUTF8::WINDOWS_1252);
+    ESM4::Reader reader(std::move(stream), "gates.esm", nullptr, &encoder, true);
+    ESM4::Door door{};
+    std::vector<std::vector<ESM::FormId>> loaded;
+    ESM4::ReaderUtils::readAll(reader, [&](ESM4::Reader& value) {
+        if (value.hdr().record.typeId != ESM4::REC_DOOR)
+            return false;
+        value.getRecordData();
+        door.load(value);
+        loaded.push_back(door.mRandomTeleportDestinations);
+        return true;
+    }, [](ESM4::Reader&) {});
+    ASSERT_EQ(loaded.size(), 2u);
+    EXPECT_EQ(loaded[0], (std::vector{ESM::FormId::fromUint32(0x21), ESM::FormId::fromUint32(0x32)}));
+    EXPECT_TRUE(loaded[1].empty());
 }
 
 TEST(ESM4ReferenceOwnership, PreservesAbsentAndEverySignedRankBoundary)

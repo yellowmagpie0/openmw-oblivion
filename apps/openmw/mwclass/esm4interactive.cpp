@@ -41,6 +41,7 @@
 #include "../mwworld/manualref.hpp"
 #include "../mwworld/oblivionactorstats.hpp"
 #include "../mwworld/oblivioninteraction.hpp"
+#include "../mwworld/obliviongate.hpp"
 #include "../mwworld/oblivionlevelled.hpp"
 #include "../mwworld/oblivionprofileservices.hpp"
 #include "../mwworld/oblivionscriptmanager.hpp"
@@ -647,6 +648,22 @@ namespace MWClass
                 ptr.getCellRef().getDestCell(), ptr.getCellRef().getDoorDest(), actor == world->getPlayerPtr());
             setActionSound(*action, door->mOpenSound);
             return action;
+        }
+
+        if ((door->mDoorFlags & ESM4::Door::Flag_OblivionGate) && !door->mRandomTeleportDestinations.empty())
+        {
+            const auto* source = world->getStore().search<ESM4::Reference>(ptr.getCellRef().getFormKey());
+            auto* scripts = world->getOblivionScriptManager();
+            if (const auto* marker = source && scripts ? scripts->resolveRandomOblivionGate(*source) : nullptr)
+            {
+                auto cell = MWWorld::oblivionGateLandingCell(*world, *marker);
+                Log(Debug::Info) << "Oblivion gate travel: ref=" << source->mFormKey.serialize()
+                                 << " marker=" << marker->mFormKey.serialize();
+                auto action = std::make_unique<MWWorld::ActionTeleport>(cell, marker->mPos, actor == world->getPlayerPtr());
+                setActionSound(*action, door->mOpenSound);
+                return action;
+            }
+            return std::make_unique<MWWorld::FailedAction>();
         }
 
         auto action = std::make_unique<MWWorld::ActionDoor>(ptr);
