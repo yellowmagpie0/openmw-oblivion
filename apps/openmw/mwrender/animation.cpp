@@ -718,7 +718,14 @@ namespace MWRender
             kfname.changeExtension(kf);
 
         if (mResourceSystem->getVFS()->exists(kfname))
+        {
+            // TES4 scene objects can store their scripted groups in the model even
+            // when a companion KF exists (the Temple of the One uses both).
+            if (sourceName.extension() == nif && ESM::isESM4Rec(static_cast<ESM::RecNameInts>(mPtr.getType()))
+                && !mPtr.getClass().isActor())
+                addSingleAnimSource(sourceName, baseModel);
             addSingleAnimSource(kfname, baseModel);
+        }
         else if (sourceName.extension() == nif)
             addSingleAnimSource(sourceName, baseModel);
 
