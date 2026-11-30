@@ -1,7 +1,7 @@
 # Miscarcand
 
 Miscarcand is complete on the playable Sancre Tor course. The player has
-ordered deployment at the Chapel of Talos. Martin still has his stone-placement
+ordered deployment at the Chapel of Talos and reached the battlefield (stage 39). Martin still has his stone-placement
 package from the delivery, interrupted with an unresolved target. Replay from
 `DefenseOfBrumaAssigned.omwsave` in `miscarcand-guardians-course-01/user/saves/Bendu_Olo/`
 under `build/bruma-integration/replay/` to investigate his departure.
@@ -140,7 +140,23 @@ command because its name begins with “Is”. The baseline logged 880 helmet
 grants before the game was paused. The compiler now recognizes bare queries
 from the original command table and its query aliases. From the same
 `CouncilAssembled` save, `defense-deployment-01` moved all nine named citizens.
-A separate failure during their package evaluation still repeated the helmet
-grant before setup finished. Use the pre-order chapel save for a clean replay.
+A separate failure during package evaluation repeated the helmet grant.
+Scripted evaluation now uses low process for citizens outside active process.
+A clean dialogue replay from the pre-order chapel save moved all nine citizens
+to their assigned markers, cleared the deployment flag and issued one helmet.
+The player then walked through the east gate to the battlefield. Martin
+remained in the chapel. The siege is pending.
 The compiler check passed all 3,337 component tests in
 `build/bruma-integration/defense-compiler-checks-01/verification.json`.
+
+The deployment fix passed all 2,372 engine tests in
+`build/bruma-integration/defense-citizens-checks-02/verification.json`.
+The playable deployment and fresh reload can be checked with:
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+python3 scripts/verify_bruma_deployment.py "$r/miscarcand-guardians-course-01/$s/CouncilAssembled.omwsave" \
+  "$r/defense-citizens-02/$s/DeploymentSettled.omwsave" \
+  "$r/defense-citizens-cold-02/$s/Reloaded.omwsave" "$r/defense-citizens-02/console.log"
+```

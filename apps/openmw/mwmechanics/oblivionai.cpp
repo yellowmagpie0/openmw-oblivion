@@ -8644,7 +8644,14 @@ namespace MWMechanics
         LiveActor& live = ensure(actor);
         static_cast<void>(select(actor, live, false));
         if (live.mState.mPhase == ESM4::PackagePhase::Select)
-            static_cast<void>(executeFixedStep(actor, live, 0.f, true));
+        {
+            // MoveTo followed by EVP can address a citizen outside the active
+            // scene. Such an actor can select a package without a physical process.
+            const auto* combat = mWorld.getOblivionCombatService();
+            const auto* values = combat ? combat->findActorValues(live.mState.mActor) : nullptr;
+            const bool highProcess = values && values->mProcess == ESM4::ActorValueProcess::Active;
+            static_cast<void>(executeFixedStep(actor, live, 0.f, highProcess));
+        }
         return !live.mState.mPackage.isNull();
     }
 
