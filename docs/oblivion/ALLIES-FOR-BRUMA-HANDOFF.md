@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Chorrol has pledged two soldiers, Skingrad has pledged one, and Chancellor Ocato has given his answer. Both city gates are closed. [Hassildor’s pledge](#hassildors-pledge) is the last verified checkpoint. The next city on this course is Anvil.
+Chorrol has pledged two soldiers, Skingrad has pledged one, and Chancellor Ocato has given his answer. Both city gates are closed. The Countess of Anvil has asked the player to close the gate outside her city. Resume from [Anvil’s morning audience](#anvils-morning-audience). The Anvil gate and return audience remain open.
 
 ## Chorrol's request
 
@@ -181,4 +181,23 @@ q="$r/skingrad-aid-return-28"
 c="$r/skingrad-pledge-cold-28"
 python3 scripts/verify_skingrad_soldier.py "$q/$s/SkingradClosureReloaded.omwsave" "$q/pledge.log" \
     "$q/$s/SkingradPledge.omwsave" "$c/$s/SkingradPledgeReloaded.omwsave"
+```
+
+## Anvil's morning audience
+
+On the first visit to Castle Anvil, Countess Millona Umbranox failed to reach her throne. While the player waited in Skingrad, her wander package had chosen a point in a secret passage within 1,500 units of its reference in the royal quarters. The passage has a separate entrance and its six pathgrid nodes have no walking connection to the other 71 in the cell. Her morning throne package subsequently reported `door-route-no-connected-exit`. The stalled checkpoint is `skingrad-aid-return-28/user/saves/Bendu_Olo/AnvilMorning.omwsave`.
+
+In the original executable, the probe set the hour to 10 and placed the player in Anvil's Great Hall. The Countess selected the throne package (`00C126`) in her private quarters. After the player waited one hour in the hall, she was in the Great Hall on the same package. See `original-anvil-audience-28/MorningPackage.jpg` and `AfterWaiting.jpg`. The executable, master and isolated quicksave matched the hashes recorded for the Skingrad probes.
+
+The fork now chooses interior wander points reachable on foot from the package reference. Replaying the overnight wait from `SkingradReportCountyHall.omwsave` kept the Countess on the connected side of the royal quarters. Her throne package then used the two ordinary doors through the private quarters to the Great Hall. This repair was replayed from before she entered the passage.
+
+In the gameplay replay, the player traveled to Castle Anvil, waited until morning and spoke to Umbranox in the Great Hall. Choosing **Aid for Bruma** recorded stage 20. Chorrol and Skingrad still account for the two allied cities and two closed gates. The screenshot is `anvil-wander-fixed-28/AnvilRequestsGate.jpg`. A separate process on the final build repeated the overnight wait from the Skingrad checkpoint and saved the Countess’s morning route. The integration run passed 3,342 component tests and 2,374 engine tests. Its source fingerprint and inventories are in `build/bruma-integration/anvil-countess-checks-28/verification.json`.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+q="$r/anvil-wander-fixed-28"
+c="$r/anvil-final-28"
+python3 scripts/verify_anvil_aid_request.py "$r/skingrad-aid-return-28/$s/AnvilMorning.omwsave" \
+    "$c/morning-route.jsonl" "$c/$s/AnvilCountessMorningRoute.omwsave" "$q/$s/AnvilGateRequested.omwsave" "$q/audience.log"
 ```

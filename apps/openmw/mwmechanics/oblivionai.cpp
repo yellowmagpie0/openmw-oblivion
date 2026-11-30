@@ -233,6 +233,25 @@ namespace MWMechanics
                 && package.mLocationData.mReferenceKey.isNull();
         }
 
+        void restrictWanderToReferenceRoom(const MWWorld::ESMStore& store, const ESM4::PackageLocation& location,
+            const ESM4::PathgridGraph& graph, const osg::Vec3f& origin, std::vector<std::uint32_t>& candidates)
+        {
+            if (location.mKind != ESM4::PackageLocationKind::NearReference || candidates.empty())
+                return;
+            const auto* cell = store.get<ESM4::Cell>().search(graph.cellKey());
+            if (!cell || cell->isExterior())
+                return;
+            const auto start = graph.nearestEnabledNode({origin.x(), origin.y(), origin.z()});
+            if (!start)
+                return;
+
+            // A radius can overlap a walled-off passage with its own entrance.
+            // Wander locally from the package reference within the interior.
+            const auto& service = store.getOblivionPathgridService();
+            const auto reachable = service.reachableComponent({graph.pathgridKey(), *start});
+            std::erase_if(candidates, [&](auto node) { return !reachable.contains({graph.pathgridKey(), node}); });
+        }
+
         bool returnsToEditorLocation(const ESM4::AIPackage& package)
         {
             return package.mPackageType == ESM4::AIPackageType::Travel
@@ -3751,6 +3770,7 @@ namespace MWMechanics
                 if (radius <= 0.f || distanceSquared(origin, { point.mX, point.mY, point.mZ }) <= radius * radius)
                     candidates.push_back(node);
             }
+            restrictWanderToReferenceRoom(mWorld.mStore, record.mLocationData, *graph, origin, candidates);
             if (candidates.empty())
             {
                 // Some stock EditorLocation Wander packages use a small
@@ -9362,6 +9382,7 @@ namespace MWMechanics
             if (radius <= 0.f || distanceSquared(origin, position) <= radius * radius)
                 candidates.push_back(node);
         }
+        restrictWanderToReferenceRoom(mWorld.mStore, location, *graph, origin, candidates);
         if (candidates.empty())
             return std::nullopt;
         const std::size_t index = stableChoice(actorKey(actor), live.mState.mSelectionGeneration)
