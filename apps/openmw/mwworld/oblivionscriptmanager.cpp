@@ -3251,9 +3251,14 @@ namespace MWWorld
         }
         if (name == "getincell")
         {
-            const Ptr left = objectPtr();
             const auto cellKey = keyFromValue(argument(0));
-            if (left.isEmpty() || !left.isInCell() || !cellKey)
+            if (!cellKey)
+                return std::int64_t(0);
+            const auto key = objectKey();
+            if (const auto* ai = oblivionAi(); ai && ai->state(key))
+                return std::int64_t(ai->referenceInCell(key, *cellKey));
+            const Ptr left = objectPtr();
+            if (left.isEmpty() || !left.isInCell())
                 return std::int64_t(0);
             const ESM::FormId* cellId = left.getCell()->getCell()->getId().getIf<ESM::FormId>();
             return std::int64_t(cellId != nullptr

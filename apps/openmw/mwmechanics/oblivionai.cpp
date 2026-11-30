@@ -6390,7 +6390,16 @@ namespace MWMechanics
                     valid = false;
             }
             else
-                valid = false;
+            {
+                // Completing a package can retire its route and destination
+                // before the scene projects the final low-process position.
+                const bool retiredArrival = live.mState.mPackage.isNull()
+                    && live.mState.mPhase == ESM4::PackagePhase::Wait && live.mState.mSelectionGeneration != 0;
+                const auto* graph = mWorld.mWorldScene && retiredArrival
+                    ? service.graphForCell(live.mState.mLastValidCell) : nullptr;
+                valid = graph && graph->nearestEnabledNode(
+                    { abstractPosition.x(), abstractPosition.y(), abstractPosition.z() }, validationTolerance).has_value();
+            }
         }
 
         if (!valid)
