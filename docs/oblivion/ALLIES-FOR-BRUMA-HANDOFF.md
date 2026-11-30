@@ -52,3 +52,18 @@ python3 scripts/verify_chorrol_gate_closure.py "$q/$s/ChorrolAtSigilStone.omwsav
     "$q/console.log" "$q/$s/ChorrolGateClosed.omwsave" \
     "$r/chorrol-aid-return-25/$s/ChorrolClosureReloaded.omwsave"
 ```
+
+## Chorrol sends soldiers
+
+The player walked back past North Country Stables, entered Chorrol through the south gate and returned to the castle. It was evening and Countess Arriana Valga had retired to her private quarters. After waiting in the Great Hall until morning, the player met her on her return and chose **Aid for Bruma**. Her two-part reply promised soldiers and recorded stage 25. The journal shows the closure at stage 42 followed by the pledge at stage 25. The quest's highest stage remains 42.
+
+The pledge enabled the Chorrol ally marker and both soldiers, increased the number of allied cities from zero to one and awarded one more point of Fame. The screenshot is `chorrol-aid-return-25/ChorrolPledge.jpg`. Continue the other requests from `chorrol-soldiers-cold-25/user/saves/Bendu_Olo/ChorrolSoldiersReloaded.omwsave`. The Elder Council audience in the Imperial City is still outstanding.
+
+```sh
+r=build/bruma-integration/replay
+q="$r/chorrol-aid-return-25"
+s=user/saves/Bendu_Olo
+python3 scripts/verify_chorrol_soldiers.py "$q/$s/ChorrolClosureReloaded.omwsave" \
+    "$q/console.log" "$q/$s/ChorrolSoldiersPledged.omwsave" \
+    "$r/chorrol-soldiers-cold-25/$s/ChorrolSoldiersReloaded.omwsave"
+```
