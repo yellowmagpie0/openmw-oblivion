@@ -10,6 +10,7 @@
 #include "worldmodel.hpp"
 #include "../mwbase/environment.hpp"
 #include "../mwbase/luamanager.hpp"
+#include "../mwbase/mechanicsmanager.hpp"
 #include "projectilemanager.hpp"
 #include "oblivionprofileservices.hpp"
 #include "oblivionscriptmanager.hpp"
@@ -862,14 +863,16 @@ namespace MWWorld
     }
 
     static std::optional<OblivionTargetDamage> resolveTargetDamage(
-        const ESMStore& store, const std::vector<ESM4::SpellEffect>& effects)
+        const ESMStore& store, const std::vector<ESM4::SpellEffect>& effects, bool staff = false)
     {
         if (effects.size() != 1) return {};
         const auto& effect = effects.front();
-        const int resistance = effect.mId == ESM::fourCC("SHDG") ? 68
+        const bool fatigue = staff && effect.mId == ESM::fourCC("DGFA");
+        const unsigned actorValue = fatigue ? 10 : 8;
+        const int resistance = fatigue ? 64 : effect.mId == ESM::fourCC("SHDG") ? 68
             : effect.mId == ESM::fourCC("FIDG") ? 61 : -1;
-        if (resistance < 0 || effect.mRange != 2 || effect.mDuration || effect.mArea
-            || effect.mActorValue != 8 || effect.mScriptEffect) return {};
+        if (resistance < 0 || effect.mRange != 2 || effect.mDuration || (!fatigue && effect.mArea)
+            || effect.mActorValue != actorValue || effect.mScriptEffect) return {};
         const ESM4::EffectSetting* definition = nullptr;
         std::set<ESM::FormId> seen;
         for (const auto& row : store.get<ESM4::EffectSetting>())
@@ -882,7 +885,7 @@ namespace MWWorld
         }
         if (!definition || !definition->mData) return {};
         const auto& data = *definition->mData;
-        if (data.mAssociatedData != 8 || data.mSchool != 2 || data.mResistanceActorValue != resistance
+        if (data.mAssociatedData != actorValue || data.mSchool != 2 || data.mResistanceActorValue != resistance
             || (data.mFlags & 0x41) != 0x41 || (data.mFlags & 0x100)) return {};
         std::optional<float> speed;
         std::optional<std::string> model;
@@ -1222,7 +1225,7 @@ namespace MWWorld
         const auto* enchantment = store.get<ESM4::Enchantment>().search(weapon.mEnchantment);
         if (!enchantment || (enchantment->mFlags & ESM4::Rec_Deleted) || !enchantment->mData
             || enchantment->mData->mType != 1) return {};
-        const auto damage = resolveTargetDamage(store, enchantment->mEffects);
+        const auto damage = resolveTargetDamage(store, enchantment->mEffects, true);
         if (!damage) return {};
         return OblivionStaffCastInputs{enchantment->mFormKey,
             static_cast<float>(enchantment->mData->mCost), static_cast<float>(weapon.mEnchantmentPoints), *damage};
@@ -1519,7 +1522,45 @@ namespace MWWorld
                 bool trainDestruction = false;
                 std::optional<std::pair<ESM::FormKey, float>> appliedCharm;
                 const auto& target = hit.mHitObject;
-                if (!target.isEmpty() && target.getClass().isActor()
+                if (projectile.mEffectCode == ESM::fourCC("DGFA"))
+                {
+                    const auto* enchantment = mStore.get<ESM4::Enchantment>().search(projectile.mSource);
+                    if (!enchantment || enchantment->mEffects.size() != 1)
+                        throw std::logic_error("native fatigue projectile lost its staff enchantment");
+                    const auto area = enchantment->mEffects.front().mArea;
+                    std::vector<Ptr> recipients;
+                    if (area)
+                        MWBase::Environment::get().getMechanicsManager()->getActorsInRange(
+                            hit.mHitPos, feetToGameUnits(static_cast<float>(area)), recipients);
+                    if (!target.isEmpty() && target.getClass().isActor()
+                        && std::find(recipients.begin(), recipients.end(), target) == recipients.end())
+                        recipients.push_back(target);
+                    const auto* cell = mStore.get<ESM4::Cell>().search(projectile.mCell);
+                    const auto playerSettings = resolveOblivionPlayerDynamicBaseSettings(mStore);
+                    for (const auto& recipient : recipients)
+                    {
+                        if (recipient == caster || !recipient.isInCell() || !recipient.getRefData().isEnabled()
+                            || recipient.getClass().getCreatureStats(recipient).isDead()) continue;
+                        const auto& location = *recipient.getCell()->getCell();
+                        if (!location.isEsm4() || (location.getEsm4().mFormKey != projectile.mCell
+                            && !(cell && cell->isExterior() && location.isExterior()
+                                && location.getEsm4().mParentKey == cell->mParentKey))) continue;
+                        const bool isPlayer = recipient == player;
+                        if (isPlayer && getGodModeState()) continue;
+                        const float resistance = isPlayer ? mOblivionCombat->getPlayerValue(64)
+                            : mOblivionCombat->getNonPlayerValue(recipient, 64);
+                        const float amount = projectile.mMagnitude * std::max(0.f, 1.f - resistance / 100.f);
+                        if (amount <= 0) continue;
+                        if (isPlayer)
+                            mOblivionCombat->changePlayerValue(*mPlayer, 10, ESM4::ActorValueModifier::Damage,
+                                -amount, playerSettings);
+                        else
+                            mOblivionCombat->changeNonPlayerValue(recipient, 10, ESM4::ActorValueModifier::Damage, -amount);
+                        Log(Debug::Info) << "TES4 staff fatigue impact: id=" << serial
+                            << " player=" << isPlayer << " amount=" << amount;
+                    }
+                }
+                else if (!target.isEmpty() && target.getClass().isActor()
                     && !target.getClass().getCreatureStats(target).isDead())
                 {
                     const bool targetPlayer = target == player;
@@ -1676,7 +1717,7 @@ namespace MWWorld
             else if (const auto* enchantment = mStore.get<ESM4::Enchantment>().search(projectile.mSource);
                 enchantment && !(enchantment->mFlags & ESM4::Rec_Deleted)
                 && enchantment->mData && enchantment->mData->mType == 1)
-                damage = resolveTargetDamage(mStore, enchantment->mEffects);
+                damage = resolveTargetDamage(mStore, enchantment->mEffects, true);
             if (projectile.mEffectCode == ESM::fourCC("CHRM"))
             {
                 const auto playerKey = ESM::FormKey::dynamic("player", 1);

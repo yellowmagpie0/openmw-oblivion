@@ -80,10 +80,23 @@ python3 scripts/verify_miscarcand_escape.py "$p/$s/KingsPassage.omwsave" \
   "$r/miscarcand-escape-cold-01/$s/Reloaded.omwsave" "$p/console.log"
 ```
 
-The King attempted hand-to-hand attacks with missing animations. His Greater
-Staff of Fatigue (0912DA) carries an on-target Damage Fatigue enchantment
-(0912BC, magnitude 50, 15-foot radius). The staff projectile path currently
-accepts only instant, single-target fire and shock damage.
+The original course exposed a separate combat fault. The King attempted
+hand-to-hand attacks with missing animations despite carrying the Greater Staff
+of Fatigue (0912DA). The corrected engine resolves the staff's Damage Fatigue
+enchantment (0912BC), applies magic resistance to each recipient in the
+15-foot radius and debits the equipped staff on release. Replaying
+`KingsPassage` in `miscarcand-staff-01` produced a 50-point hit on the
+player and a 35-point hit on a nearby actor from the same projectile. Charge
+fell from 2800 to 2023. The first cold resave retained the equipped staff at
+1912 charge with projectile 47 in flight. A second cold load delivered that
+projectile once. The two reload profiles are `miscarcand-staff-cold-01` and
+`miscarcand-staff-flight-cold-01`.
+
+All 2,372 engine and 3,336 component tests passed in
+`build/bruma-integration/miscarcand-staff-checks-01/verification.json`.
+All 627 Python tests passed after updating the save inspector to accept the
+new projectile effect. Spell reflection and absorption remain outside the
+verified encounter.
 
 ## Delivery to Martin
 

@@ -275,6 +275,32 @@ TEST(OblivionCombatMagicStore, StaffTargetDamageUsesWinningEnchantmentAndAsset)
     EXPECT_FALSE(resolveStaff(fixture));
 }
 
+TEST(OblivionCombatMagicStore, StaffRecognizesAreaDamageFatigue)
+{
+    const auto code = ESM::fourCC("DGFA");
+    const auto effect = record(ESM4::REC_MGEF, 0x1880,
+        sub(ESM::fourCC("EDID"), bytes(code) + '\0')
+        + sub(ESM::fourCC("DATA"), bytes(0x01001c75u) + bytes(4.4f) + bytes(10u) + bytes(2u)
+            + bytes(64) + std::string(8, '\0') + bytes(1.f) + std::string(32, '\0'))
+        + sub(ESM::fourCC("MODL"), std::string("MagicEffects\\destruction.NIF") + '\0'));
+    const auto enchantment = [&](unsigned actorValue) {
+        return record(ESM4::REC_ENCH, 0x66c42,
+            sub(ESM::fourCC("ENIT"), bytes(1u) + bytes(111u) + bytes(111u) + bytes(1u))
+            + sub(ESM::fourCC("EFID"), bytes(code))
+            + sub(ESM::fourCC("EFIT"), bytes(code) + bytes(50u) + bytes(15u) + bytes(0u) + bytes(2u) + bytes(actorValue)));
+    };
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, {effect, enchantment(10), staff()});
+    const auto inputs = resolveStaff(fixture);
+    ASSERT_TRUE(inputs);
+    EXPECT_EQ(inputs->mDamage.mEffectCode, code);
+    EXPECT_EQ(inputs->mDamage.mResistanceActorValue, 64);
+    EXPECT_FLOAT_EQ(inputs->mDamage.mMagnitude, 50);
+    EXPECT_FLOAT_EQ(inputs->mAuthoredChargeCost, 111);
+    fixture.load("patch.esp", {"oblivion.esm"}, {enchantment(8)});
+    EXPECT_FALSE(resolveStaff(fixture));
+}
+
 TEST(OblivionCombatMagicStore, StaffTargetDamageRejectsTimedAmbiguousAndInvalidProjectiles)
 {
     Fixture fixture;
