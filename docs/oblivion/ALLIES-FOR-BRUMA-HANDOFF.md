@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Chorrol has pledged two soldiers, Skingrad one, and Anvil two. All three city gates are closed, and Chancellor Ocato has given his answer. Resume the city audiences from [Umbranox's pledge](#umbranoxs-pledge). The next city audience is Bravil. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
+Chorrol has pledged two soldiers, Skingrad one, and Anvil two. All three city gates are closed, and Chancellor Ocato has given his answer. Count Regulus has requested aid with Bravil’s gate. Resume inside [Bravil’s Wastes](#bravils-request-and-gate-crossing) and continue toward the sigil stone. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
 
 ## Chorrol's request
 
@@ -132,7 +132,7 @@ python3 scripts/verify_skingrad_mine_release.py "$q/console.log" "$q/$s/Skingrad
 
 A later isolated original-game probe placed the player 229 units from the first mine. Health fell from 80 to 52.10 at the intermediate observation and settled at 44. A bystander 103 units away had her AI processing disabled and her Health stayed at 130 during that observation. After processing resumed, she was 53 units from the player at the second blast. Her Health ultimately fell to 58 and the player's to eight. The second blast triggered the original low-Health tutorial, which paused the simulation until dismissed. These observations establish bystander exposure and a continuing burn. The exact radius cutoff and the bystander’s loss per blast remain unmeasured. The captures and input hashes are in `original-skingrad-burn-29`.
 
-The fork replay starts before either mine fires. The old build logged a deferred cast and the first mine disabled itself without changing the player's 106.22 Health. At normal difficulty, the repaired build launched the mine's projectile. Its impact removed 26 Health immediately, followed by two Health per second for five seconds. Separate fresh processes loaded saves taken during flight and during the burn. Both finished at the same 70.22 Health. The player approached under normal movement. The original probes used console placement.
+The fork replay starts before either mine fires. The old build logged a deferred cast and the first mine disabled itself without changing the player's 106.22 Health. At normal difficulty, the repaired build launched the mine's projectile. Its impact removed 26 Health immediately, followed by two Health per second for five seconds. Separate fresh processes loaded saves taken during flight and during the burn. Both finished at the same 70.22 Health. The player approached under normal movement. The original probes used console placement. Commit `2f3c0ccaf7` passed all 3,342 component tests and 2,375 engine tests. The matching inventories and source fingerprints are in `build/bruma-integration/skingrad-fire-checks-29/verification.json`.
 
 ```sh
 r=build/bruma-integration/replay
@@ -299,4 +299,15 @@ q="$r/anvil-return-28"
 c="$r/anvil-pledge-cold-28"
 python3 scripts/verify_anvil_soldiers.py "$q/$s/AnvilClosureReloaded.omwsave" "$q/audience-pledge.log" \
     "$q/$s/AnvilTroopsPledged.omwsave" "$c/$s/AnvilPledgeReloaded.omwsave"
+```
+
+## Bravil's request and gate crossing
+
+From Umbranox’s pledge, the player left Castle Anvil and used the world map to travel to Castle Bravil. Count Regulus Terentius received the player in the Great Hall. Choosing **Aid for Bruma** recorded stage 26. The player left by the north city gate, walked to the Oblivion gate and activated it while under attack. Gate `026EBE` sent the player to landing marker `091CA3` in the Wastes (`OblivionRD001`). The save retains three prior pledges and three closed gates. Bravil’s gate is open and its ally marker is disabled. The audience and arrival captures are `BravilRequestsGate.jpg` and `BravilWastesArrival.jpg`.
+
+```sh
+q=build/bruma-integration/replay/bravil-castle-road-29
+s="$q/user/saves/Bendu_Olo"
+python3 scripts/verify_bravil_aid_request.py "$s/BravilAudienceArrival.omwsave" "$s/BravilGateRequested.omwsave" \
+    "$s/BravilGateApproach.omwsave" "$s/InsideBravilGate.omwsave" "$q/console.log"
 ```
