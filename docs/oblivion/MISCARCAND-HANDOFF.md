@@ -1,10 +1,9 @@
 # Miscarcand
 
-Resume from `miscarcand-guardians-course-01/user/saves/Bendu_Olo/KingsPassage.omwsave`
-under `build/bruma-integration/replay/`. The player carries the Great Welkynd
-Stone at stage 30. Both zombie guardians died fighting the player. The King
-carries the key to the locked passage. Return the stone to Martin after
-escaping Morimath.
+Resume from `miscarcand-guardians-course-01/user/saves/Bendu_Olo/StoneAtCloudRulerTemple.omwsave`
+under `build/bruma-integration/replay/`. The player returned to the Great Hall
+with the stone by traveling to Cloud Ruler Temple on the world map. Speak to
+Martin to deliver it.
 
 The course starts with [Martin's assignment in the West Wing](SANCRE-TOR-HANDOFF.md).
 The player used the West Wing exterior door, traveled to Kvatch by world map
@@ -63,3 +62,24 @@ All 2,371 engine tests passed in
 `build/bruma-integration/miscarcand-guardians-checks-02/verification.json`.
 The playable and tested runtime binaries shared SHA-256
 `0d842736c2e6bbbf0da43582104c3e601735b685b5c6d7e8aa67ba0f67643623`.
+
+## The King's passage and escape
+
+Five Flare hits killed the King. The player looted his key, opened gate 0C58BA,
+fought through the lower passage, and followed the stairs to the secret exit.
+A pressure plate in the first level opened both hidden walls. A fresh process
+loaded and resaved the exterior checkpoint with the key and stone still held.
+
+```sh
+r=build/bruma-integration/replay
+p="$r/miscarcand-guardians-course-01"
+s=user/saves/Bendu_Olo
+python3 scripts/verify_miscarcand_escape.py "$p/$s/KingsPassage.omwsave" \
+  "$p/$s/MiscarcandKingKey.omwsave" "$p/$s/EscapedMiscarcand.omwsave" \
+  "$r/miscarcand-escape-cold-01/$s/Reloaded.omwsave" "$p/console.log"
+```
+
+The King attempted hand-to-hand attacks with missing animations. His Greater
+Staff of Fatigue (0912DA) carries an on-target Damage Fatigue enchantment
+(0912BC, magnitude 50, 15-foot radius). The staff projectile path currently
+accepts only instant, single-target fire and shock damage.
