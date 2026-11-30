@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Chorrol has pledged two soldiers, Skingrad has pledged one, and Chancellor Ocato has given his answer. Both city gates are closed. The Countess of Anvil has asked the player to close the gate outside her city. The player crossed all three Nether Tunnels sections in the Anvil gate. Resume from [the upper exit](#the-upper-nether-tunnels-exit) and climb toward the sigil tower. The sigil stone and return audience remain open.
+Chorrol has pledged two soldiers, Skingrad has pledged one, and Chancellor Ocato has given his answer. Both city gates are closed. The Countess of Anvil has asked the player to close the gate outside her city. The player crossed the Nether Tunnels and reached [the sigil citadel](#anvils-mountain-passage). Resume inside the tower. The sigil stone and return audience remain open.
 
 ## Chorrol's request
 
@@ -246,4 +246,15 @@ c="$r/anvil-cave-cold-28"
 python3 scripts/verify_anvil_upper_tunnels.py "$r/anvil-cave-reload-proof-28/$s/AnvilCaveReloaded.omwsave" \
     "$c/$s/AnvilMiddleCave.omwsave" "$c/$s/AnvilOblivionRDCavesEnd05.omwsave" \
     "$c/$s/AnvilUpperCaveExit.omwsave" "$c/upper-cave.log"
+```
+
+## Anvil's mountain passage
+
+From the upper tunnel exit, the player followed the hillside to the cave door (`09BDE0`). A short climb around a rock face required jumping. Inside `OblivionRD007Cave01`, the player fought through the passage and climbed its ramps. The far door (`09BEFD`) returned the player to the high Wastes. The player followed the mountain path to the summit and opened `09BDDC`. On this visit it led into `OblivionRDCitadel03` at marker `053200`. The entrance save retains Anvil's tower pairing and its open request. It is the checkpoint for the ascent to the sigil stone.
+
+```sh
+c=build/bruma-integration/replay/anvil-cave-cold-28
+s="$c/user/saves/Bendu_Olo"
+python3 scripts/verify_anvil_mountain_pass.py "$s/AnvilUpperCaveExit.omwsave" "$s/AnvilMountainPass.omwsave" \
+    "$s/AnvilHighWastes.omwsave" "$s/AnvilSigilCitadel.omwsave" "$c/mountain-passage-final.log"
 ```
