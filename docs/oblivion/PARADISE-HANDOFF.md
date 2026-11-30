@@ -113,3 +113,5 @@ p="$r/paradise-cage-11"
 python3 scripts/verify_paradise_cage.py "$p/$s/AfterCageRide.omwsave" "$p/console.log" \
   --reloaded "$r/paradise-cage-raised-cold-11/$s/Reloaded.omwsave"
 ```
+
+The [Light the Dragonfires handoff](DRAGONFIRES-HANDOFF.md) continues the route with Martin at the Elder Council.

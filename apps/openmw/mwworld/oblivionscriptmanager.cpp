@@ -3,6 +3,7 @@
 #include "../mwmechanics/oblivionmelee.hpp"
 #include "oblivionquestguidance.hpp"
 
+#include <components/settings/values.hpp>
 #include <components/esm4/cellcondition.hpp>
 #include "oblivionactorstats.hpp"
 #include "oblivioninteraction.hpp"
@@ -110,6 +111,7 @@
 #include "esmstore.hpp"
 #include "globalvariablename.hpp"
 #include "oblivionprofileservices.hpp"
+#include "scene.hpp"
 #include "worldimp.hpp"
 #include "weather.hpp"
 
@@ -687,11 +689,27 @@ namespace MWWorld
         return played;
     }
 
-    double OblivionScriptManager::playNativeVoiceFiles(const Ptr& speaker, const std::vector<std::string>& files, const Ptr& listener)
+    void OblivionScriptManager::showSpeechSubtitle(const ESM::FormKey& info, std::size_t response, const Ptr& speaker)
+    {
+        if (!mShowDialogSubtitles || !Settings::gui().mSubtitles || speaker.isEmpty()
+            || !speaker.isInCell() || !mWorld.getWorldScene().isCellActive(*speaker.getCell()))
+            return;
+        const auto* record = mStore.search<ESM4::DialogInfo>(info);
+        if (record && response < record->mResponses.size() && !record->mResponses[response].mText.empty())
+        {
+            MWBase::Environment::get().getWindowManager()->messageBox(
+                record->mResponses[response].mText, MWGui::ShowInDialogueMode_Never);
+            trace("dialog-subtitle info=" + info.serialize() + " response=" + std::to_string(response));
+        }
+    }
+
+    double OblivionScriptManager::playNativeVoiceFiles(const Ptr& speaker, const ESM::FormKey& info,
+        const std::vector<std::string>& files, const Ptr& listener)
     {
         if (files.empty()) return 0;
         auto manager = MWBase::Environment::get().getSoundManager();
         NativeSpeech speech;
+        speech.mInfo = info;
         if (!listener.isEmpty()) speech.mListener = keyFor(listener);
         double duration = 0;
         for (const auto& file : files)
@@ -708,6 +726,7 @@ namespace MWWorld
             manager->say(speaker, path);
         else
             manager->say(path);
+        showSpeechSubtitle(info, 0, speaker);
         mNativeSpeech.insert_or_assign(keyFor(speaker), std::move(speech));
         return duration;
     }
@@ -766,7 +785,7 @@ namespace MWWorld
             trace("conversation-response info=" + next->serialize() + " ref=" + keyFor(speaker).serialize()
                 + " target=" + keyFor(listener).serialize());
             dispatchImmediateDialogueResult(*next, speaker);
-            if (playNativeVoiceFiles(speaker, menuVoiceFiles(*next, speaker), listener) > 0)
+            if (playNativeVoiceFiles(speaker, *next, menuVoiceFiles(*next, speaker), listener) > 0)
             {
                 // Audio is transient. Persist the current turn so reloading can
                 // finish its result and select the next link without repeating it.
@@ -812,7 +831,7 @@ namespace MWWorld
     {
         dispatchImmediateDialogueResult(info, speaker);
         const auto files = menuVoiceFiles(info, speaker);
-        const double seconds = playNativeVoiceFiles(speaker, files, listener);
+        const double seconds = playNativeVoiceFiles(speaker, info, files, listener);
         trace("package-conversation info=" + info.serialize() + " ref=" + keyFor(speaker).serialize()
             + " voice=" + (files.empty() ? std::string("missing") : files.front()) + " duration=" + std::to_string(seconds));
         dispatchDialogueResponseResult(info, speaker);
@@ -838,6 +857,7 @@ namespace MWWorld
         if (!voice.mFiles.empty())
         {
             const VFS::Path::Normalized path(voice.mFiles.front());
+            showSpeechSubtitle(*selected, 0, actor);
             if (actorVoice) manager->say(actor, path);
             else manager->say(path);
         }
@@ -904,6 +924,7 @@ namespace MWWorld
         decltype(OblivionScriptManager::mSuppressedActivations) mSuppressedActivations{};
         decltype(OblivionScriptManager::mEffectVisualOwners) mEffectVisualOwners{};
         bool mEffectVisualSceneReset = false;
+        bool mShowDialogSubtitles = false;
         bool mDetached = false;
         bool mRetainedSelected = false;
         std::uint64_t mExpectedSequence;
@@ -929,6 +950,7 @@ namespace MWWorld
         {
             owner.mItemTransferIdentity.reset();
             using std::swap;
+            swap(mShowDialogSubtitles, owner.mShowDialogSubtitles);
             swap(mNativeSpeech, owner.mNativeSpeech);
             swap(mConversations, owner.mConversations);
             swap(mMessageBoxOwner, owner.mMessageBoxOwner);
@@ -1042,6 +1064,7 @@ namespace MWWorld
     {
         requireMutableRuntime();
         mItemTransferIdentity.reset();
+        mShowDialogSubtitles = false;
         mNativeSpeech.clear();
         mConversations.clear();
         mEffectVisualOwners.clear();
@@ -1710,6 +1733,7 @@ namespace MWWorld
             const auto& [file, duration] = current.mResponses[current.mIndex];
             current.mRemaining = duration;
             MWBase::Environment::get().getSoundManager()->say(speaker, VFS::Path::Normalized(file));
+            showSpeechSubtitle(current.mInfo, current.mIndex, speaker);
             ++speech;
         }
         ++mObjectUpdate;
@@ -4571,6 +4595,13 @@ namespace MWWorld
             return advanceConversation(owner, {keyFor(listener), {}}, selectNativeDialogueInfo(*root, speaker, listener));
         }
 
+        if (name == "showdialogsubtitles")
+        {
+            mShowDialogSubtitles = ObScript::asBoolean(argument(0));
+            trace("showdialogsubtitles enabled=" + std::to_string(mShowDialogSubtitles));
+            return std::int64_t(0);
+        }
+
         if (name == "say" || name == "sayto")
         {
             const Ptr speaker = objectPtr();
@@ -4626,7 +4657,7 @@ namespace MWWorld
                     + " responses=0 voice=missing duration=0");
                 return double(0);
             }
-            const double duration = playNativeVoiceFiles(speaker, voice.mFiles, targetKey ? listener : Ptr{});
+            const double duration = playNativeVoiceFiles(speaker, *selectedInfo, voice.mFiles, targetKey ? listener : Ptr{});
             trace(name + " topic=" + topic->serialize() + " info=" + voice.mInfo.serialize()
                 + " responses=" + std::to_string(voice.mFiles.size()) + " voice=" + voice.mFiles.front()
                 + " duration=" + std::to_string(duration));

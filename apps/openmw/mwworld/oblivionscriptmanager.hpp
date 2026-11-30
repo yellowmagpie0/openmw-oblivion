@@ -225,13 +225,17 @@ namespace MWWorld
         };
         struct NativeSpeech
         {
+            ESM::FormKey mInfo;
             std::vector<std::pair<std::string, double>> mResponses;
             std::size_t mIndex = 0;
             double mRemaining = 0;
             ESM::FormKey mListener;
         };
         std::unique_ptr<ESM4::IdleTree> mIdleTree;
-        double playNativeVoiceFiles(const Ptr& speaker, const std::vector<std::string>& files, const Ptr& listener);
+        bool mShowDialogSubtitles = false;
+        void showSpeechSubtitle(const ESM::FormKey& info, std::size_t response, const Ptr& speaker);
+        double playNativeVoiceFiles(const Ptr& speaker, const ESM::FormKey& info, const std::vector<std::string>& files,
+            const Ptr& listener);
         // Playback only: result scripts execute when Say starts, never from
         // this queue. Loading cancels audio without repeating quest effects.
         std::map<ESM::FormKey, NativeSpeech> mNativeSpeech;
