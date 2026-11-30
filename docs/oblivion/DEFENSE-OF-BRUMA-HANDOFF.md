@@ -1,8 +1,9 @@
 # Defense of Bruma
 
-The playable route reached stage 44. Martin and the player are together at the
-first gate, and Martin has delivered his full speech. The gate script now needs
-to spawn its first wave. The [Miscarcand handoff](MISCARCAND-HANDOFF.md) covers the stone,
+All three lesser gates opened, followed by the Great Gate. Martin survived the
+siege, and the player entered the Great Gate on retry. The first attempt died
+outside it. The timed Great Sigil Stone retrieval remains open.
+The [Miscarcand handoff](MISCARCAND-HANDOFF.md) covers the stone,
 the Countess, the council and deployment.
 
 The player walked out of Bruma's east gate and reached the battlefield before
@@ -50,3 +51,41 @@ The first gate script reports unsupported SetNoAvoidance before it can decrement
 its spawn timer. Resume at `SpeechFinished.omwsave` for the first wave.
 The Countess also issued ShowDialogSubtitles when she left her chapel package.
 Her subtitle override is a separate outstanding command.
+
+## Defending the battlefield
+
+The scene reissues three navigation commands each frame before decrementing
+the first gate's timer. On the original executable, each writes a separate
+boolean and all three reset with scene complexity at the next frame boundary.
+See `build/bruma-integration/replay/gate-navigation-native-evidence.txt`.
+The fork now uses the flags for actor visibility, pursuit routes and obstacle
+avoidance. This approximates the navigation choices for this battle.
+
+The first wave's leveled Dremora list also uses an NPC template. A direct
+diagnostic against the speech build reported “Unsupported native PlaceAtMe
+actor template”. The normal stage-44 replay now creates one leveled Dremora and
+two scamps at the authored markers. Their identities, selected bases and scripts
+survived a fresh reload. The defenders fought, replacement waves spawned, and
+the Great Gate objective appeared with both Martin and the player alive.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+p="$r/defense-first-wave-01"
+python3 scripts/verify_bruma_first_wave.py "$r/defense-speech-01/$s/SpeechFinished.omwsave" \
+  "$p/$s/DefendingMartin.omwsave" "$r/bruma-wave-cold-01/$s/Reloaded.omwsave"
+python3 scripts/verify_bruma_gates.py "$p/$s/DefendingMartin.omwsave" \
+  "$p/$s/SecondGateOpen.omwsave" "$p/$s/ThirdGateOpen.omwsave" "$p/$s/GreatGateOpen.omwsave" "$p/console.log"
+```
+
+The engine regression results are in
+`build/bruma-integration/defense-first-wave-checks-01/verification.json`.
+The physical gate entry and start of the siege engine timer are saved in
+`great-gate-course-01/user/saves/Bendu_Olo/InsideGreatGate.omwsave`.
+
+A separate original-game probe selected a Dremora Churl from the same list.
+It used the template's faction, package and death counter, and retained the
+selected Churl's aggression, confidence and responsibility. The fork selected
+the leaf package at this checkpoint. Compare
+`original-bruma-gate-template-01/observations.txt` with
+`defense-first-wave-01-ai.jsonl` in the replay directory.

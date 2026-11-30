@@ -448,6 +448,9 @@ namespace MWMechanics
         // Process-frame flag B333B8: consumed by the next frame clock, then
         // cleared before global scripts and actor updates. Never saved.
         bool mSceneIsComplex = false;
+        bool mAllReachable = false;
+        bool mAllVisible = false;
+        bool mNoAvoidance = false;
         // Native global B3BB18 is a one-shot arrest-dialogue signal. It
         // survives actor frames, is not saved, and is consumed by its query.
         // The later arrest dialogue producer must explicitly arm it.
@@ -639,6 +642,12 @@ namespace MWMechanics
         // actors survive; stale input or invalid later updates leave all unchanged.
         bool syncActorRagdolls(const PhysicalPoseUpdates& updates);
         std::uint32_t combatRandomState() const noexcept { return mCombatRngState; }
+        bool allReachable() const noexcept { return mAllReachable; }
+        bool allVisible() const noexcept { return mAllVisible; }
+        bool noAvoidance() const noexcept { return mNoAvoidance; }
+        void setAllReachable(bool value) noexcept { mAllReachable = value; }
+        void setAllVisible(bool value) noexcept { mAllVisible = value; }
+        void setNoAvoidance(bool value) noexcept { mNoAvoidance = value; }
         bool sceneIsComplex() const noexcept { return mSceneIsComplex; }
         void setSceneIsComplex(bool value) noexcept { mSceneIsComplex = value; }
         void requestTurnArrest() noexcept { mTurnArrest = true; }
@@ -648,7 +657,11 @@ namespace MWMechanics
             mTurnArrest = false;
             return result;
         }
-        void beginScriptActorFrame() noexcept { mSceneIsComplex = false; mScriptDispositionPair.reset(); }
+        void beginScriptActorFrame() noexcept
+        {
+            mSceneIsComplex = mAllReachable = mAllVisible = mNoAvoidance = false;
+            mScriptDispositionPair.reset();
+        }
         std::optional<std::int32_t> cachedScriptDisposition(
             const ESM::FormKey& actor, const ESM::FormKey& target) const
         {

@@ -26,6 +26,23 @@ namespace MWWorld
 {
     namespace
     {
+        struct SpawnTemplate
+        {
+            ESM::FormKey mKey;
+            ESM::FormId mScriptId;
+            bool mNpc;
+        };
+
+        std::optional<SpawnTemplate> spawnTemplate(const ESMStore& store, ESM::FormId id)
+        {
+            if (const auto* npc = store.get<ESM4::Npc>().search(id); npc && !(npc->mFlags & ESM4::Rec_Deleted))
+                return SpawnTemplate{ npc->mFormKey, npc->mScriptId, true };
+            if (const auto* creature = store.get<ESM4::Creature>().search(id);
+                creature && !(creature->mFlags & ESM4::Rec_Deleted))
+                return SpawnTemplate{ creature->mFormKey, creature->mScriptId, false };
+            return std::nullopt;
+        }
+
         const ESM4::Creature* placedActorTemplate(const ESMStore& store, const ESM::FormKey& actor)
         {
             const auto* placement = actor.isContent() ? store.get<ESM4::Reference>().search(actor) : nullptr;
@@ -110,11 +127,11 @@ namespace MWWorld
         const auto factions = oblivionSpawnFactions(reference);
         if (list && !list->mTemplate.isZeroOrUnset())
         {
-            const auto* actorTemplate = mStore.get<ESM4::Creature>().search(list->mTemplate);
+            const auto actorTemplate = spawnTemplate(mStore, list->mTemplate);
             const ESM::FormKeyResolver resolver(mContentFiles);
-            if (!actorTemplate || (actorTemplate->mFlags & ESM4::Rec_Deleted)
-                || !mStore.get<ESM4::Creature>().search(reference.mBase)
-                || key("native.spawn.template") != actorTemplate->mFormKey
+            if (!actorTemplate || (actorTemplate->mNpc ? !mStore.get<ESM4::Npc>().search(reference.mBase)
+                                                       : !mStore.get<ESM4::Creature>().search(reference.mBase))
+                || key("native.spawn.template") != actorTemplate->mKey
                 || !script || *script != resolver.toFormKey(actorTemplate->mScriptId) || !factions
                 || !supportsOblivionLevelledActor(mStore, requested, int(*level), true, true))
                 throw std::invalid_argument("Invalid saved native actor template");
@@ -145,16 +162,16 @@ namespace MWWorld
         auto random = getPrng();
         auto selected = requested;
         const auto* list = mStore.get<ESM4::LevelledCreature>().search(*requested);
-        const ESM4::Creature* actorTemplate = nullptr;
+        std::optional<SpawnTemplate> actorTemplate;
         if (list)
         {
             if (!list->mTemplate.isZeroOrUnset())
             {
-                actorTemplate = mStore.get<ESM4::Creature>().search(list->mTemplate);
-                if (!actorTemplate || (actorTemplate->mFlags & ESM4::Rec_Deleted))
+                actorTemplate = spawnTemplate(mStore, list->mTemplate);
+                if (!actorTemplate)
                     throw std::invalid_argument("Unsupported native PlaceAtMe actor template");
             }
-            if (!supportsOblivionLevelledActor(mStore, base, level, actorTemplate != nullptr, true))
+            if (!supportsOblivionLevelledActor(mStore, base, level, actorTemplate.has_value(), true))
                 throw std::invalid_argument("Unsupported native PlaceAtMe leveled actor list");
             selected = selectOblivionLevelledActor(mStore, base, level, random);
         }
@@ -168,6 +185,8 @@ namespace MWWorld
         if ((!npc && !creature) || (npc && (npc->mFlags & ESM4::Rec_Deleted))
             || (creature && (creature->mFlags & ESM4::Rec_Deleted)))
             throw std::invalid_argument("Native PlaceAtMe currently requires a winning NPC or creature");
+        if (actorTemplate && actorTemplate->mNpc != (npc != nullptr))
+            throw std::invalid_argument("Native spawn template and selected actor have different types");
         const auto* cellId = anchor.getCell()->getCell()->getId().getIf<ESM::FormId>();
         if (!cellId)
             throw std::invalid_argument("Native PlaceAtMe marker has no original cell identity");
@@ -198,12 +217,10 @@ namespace MWWorld
         saved.mCustomState["native.spawn.inventory_pending"] = true;
         if (actorTemplate)
         {
-            if (!creature)
-                throw std::invalid_argument("Native creature template requires a creature leaf");
-            saved.mCustomState["native.spawn.template"] = actorTemplate->mFormKey.serialize();
+            saved.mCustomState["native.spawn.template"] = actorTemplate->mKey.serialize();
             saved.mCustomState["native.spawn.script"] = resolver.toFormKey(actorTemplate->mScriptId).serialize();
             std::vector<ESM4::RuntimeActorFaction> factions;
-            for (const auto& faction : getOblivionActorFactions(actorTemplate->mFormKey))
+            for (const auto& faction : getOblivionActorFactions(actorTemplate->mKey))
                 factions.push_back({resolver.toFormKey(ESM::FormId::fromUint32(faction.faction)), faction.rank});
             setOblivionSpawnFactions(saved, factions);
         }

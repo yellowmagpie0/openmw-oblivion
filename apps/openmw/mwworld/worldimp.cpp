@@ -11125,6 +11125,9 @@ namespace MWWorld
         if (!targetActor.getRefData().getBaseNode() || !actor.getRefData().getBaseNode())
             return false; // not in active cell
 
+        if (mOblivionCombat && mOblivionCombat->allVisible()
+            && actor.getClass().isActor() && targetActor.getClass().isActor())
+            return true;
         return mPhysics->getLineOfSight(actor, targetActor);
     }
 

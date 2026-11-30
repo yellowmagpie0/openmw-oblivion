@@ -127,3 +127,20 @@ TEST(NativeFrameClock, SceneComplexityIsConsumedBeforeScriptResetAndLimitsOnlyTh
     EXPECT_EQ(std::bit_cast<std::uint32_t>(third.mFrameSeconds), 1028470184u);
     EXPECT_FALSE(combat.sceneIsComplex());
 }
+
+TEST(NativeFrameClock, BattlefieldNavigationHintsResetAtTheNextScriptFrame)
+{
+    MWMechanics::OblivionCombatService combat;
+    combat.setAllReachable(true);
+    combat.setAllVisible(true);
+    combat.setNoAvoidance(true);
+    combat.setAllVisible(false);
+    EXPECT_TRUE(combat.allReachable());
+    EXPECT_FALSE(combat.allVisible());
+    EXPECT_TRUE(combat.noAvoidance());
+    combat.setAllVisible(true);
+    combat.beginScriptActorFrame();
+    EXPECT_FALSE(combat.allReachable());
+    EXPECT_FALSE(combat.allVisible());
+    EXPECT_FALSE(combat.noAvoidance());
+}

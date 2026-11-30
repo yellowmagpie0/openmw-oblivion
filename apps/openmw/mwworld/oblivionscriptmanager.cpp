@@ -4130,6 +4130,17 @@ namespace MWWorld
             }
             return std::int64_t(0);
         }
+        if (name == "setnoavoidance" || name == "setallreachable" || name == "setallvisible")
+        {
+            auto* combat = mWorld.getOblivionCombatService();
+            if (!combat || arguments.size() != 1)
+                throw ObScript::RuntimeError("OBSV115", "Pathing command requires native frame authority and an integer", name);
+            const bool enabled = boundedCount(argument(0)) != 0;
+            if (name == "setnoavoidance") combat->setNoAvoidance(enabled);
+            else if (name == "setallreachable") combat->setAllReachable(enabled);
+            else combat->setAllVisible(enabled);
+            return std::int64_t(0);
+        }
         if (name == "setsceneiscomplex")
         {
             auto* combat = mWorld.getOblivionCombatService();

@@ -735,9 +735,8 @@ namespace MWMechanics
         mGetUpLoadIdentity.mValue.reset();
         mActions = {};
         mCombatRngState = 1;
-        mSceneIsComplex = false;
+        beginScriptActorFrame();
         mTurnArrest = false;
-        mScriptDispositionPair.reset();
         mCrimeContracts = {};
         mActionOwners.clear();
         mMeleeStates.clear();

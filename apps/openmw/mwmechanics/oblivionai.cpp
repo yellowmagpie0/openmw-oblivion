@@ -6991,6 +6991,8 @@ namespace MWMechanics
         const bool greeting = !escort && live.mState.mPackageType == ESM4::AIPackageType::Ambush
             && live.mState.mPhase == ESM4::PackagePhase::ReadyForM15Combat
             && !mWorld.hasOblivionCombatController(live.mState.mActor).value_or(false);
+        const auto* combat = mWorld.getOblivionCombatService();
+        const bool assumeReachable = !greeting && !escort && combat && combat->allReachable();
         auto& navigation = greeting ? live.mGreetingRoute : (escort ? live.mEscortRoute : live.mCombatRoute);
         const bool sameCell = actor.getCell() == target.getCell();
         if (!sameCell && (!actor.getCell()->isExterior()
@@ -7041,7 +7043,11 @@ namespace MWMechanics
                 if (status != DetourNavigator::Status::Success && status != DetourNavigator::Status::PartialPath)
                     route.clear();
             }
-            if (sameCell && !escort && (!greeting || route.empty()))
+            // The battle script suppresses reachability probes. Keep useful navmesh
+            // paths, and let an actor approach directly when the mesh has no path.
+            if (assumeReachable && route.empty())
+                route.push_back(destination);
+            if (!assumeReachable && sameCell && !escort && (!greeting || route.empty()))
                 if (auto authored = shorterOblivionPathgridApproach(
                         mWorld.mStore.getOblivionPathgridService(), cellKey(actor),
                         position, destination, route))
@@ -7106,6 +7112,11 @@ namespace MWMechanics
                             logEvent("combat-door", live, "door=" + actorKey(door).serialize());
                         }
                     }
+                }
+                if (combat && combat->noAvoidance())
+                {
+                    navigation.mObstacle.clear();
+                    return;
                 }
                 navigation.mObstacle.update(actor, *next, duration, MWWorld::MovementDirectionFlag_Forward
                     | MWWorld::MovementDirectionFlag_Right | MWWorld::MovementDirectionFlag_Left
