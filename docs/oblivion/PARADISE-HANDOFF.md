@@ -20,6 +20,17 @@ In the original game the same doe base stayed out of combat with Kathutet at the
 
 On replay from SavageGardenHill, Kathutet greeted the player. The player asked about Mankar, chose battle, defeated Kathutet, took the Bands of the Chosen from his body and equipped them. The original item script advanced Paradise to stage 45 and showed the wrist-lock message. A cold reload preserved the equipped bands and their script identity. The player crossed the bridge and entered the Flooded Grotto.
 
+On a separate replay from SavageGardenHill, the player chose service. Kathutet sent the player to the Lair of Anaxes. The player removed both logs holding back the boulder. It moved, the path opened, and Anaxes walked out alive. At the bridge Kathutet honored the bargain and gave the player one pair of Bands. The handover advanced stages 40 and 45. Both participants remained alive. The screenshot is `paradise-anaxes-service-19/AnaxesIsFree.jpg`.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+q="$r/paradise-anaxes-service-19"
+python3 scripts/verify_paradise_service.py "$q/$s/KathutetsService.omwsave" "$q/$s/AnaxesFreed.omwsave" \
+    "$q/$s/KathutetsPromisedBands.omwsave" "$r/paradise-anaxes-cold-19/$s/ServiceRewardReloaded.omwsave" "$q/console.log"
+```
+
+
 ## The Forbidden Grotto
 
 At door `0391B6` the player received the smooth-and-featureless-door message despite wearing the bands. The old build admitted the same character immediately after reloading the save taken at the denied door. The script had been reading the player’s saved equipment snapshot. It now checks the live equipped slots.
