@@ -1,0 +1,23 @@
+# Allies for Bruma
+
+## Chorrol's request
+
+The starting checkpoint is Jauffre's briefing after the Bruma gate report. MQ11 is running at stage 10. The player left Cloud Ruler Temple, traveled to Castle Chorrol through the world map and entered the Great Hall. Countess Arriana Valga came from her private quarters and took her seat. Choosing **Aid for Bruma** played her two-part response and recorded stage 24. She needs the gate outside Chorrol closed before she can send troops. The screenshot is `bruma-allies-23/CountessRequestsGate.jpg`.
+
+The player left the castle, passed through the south city gate and walked past North Country Stables to the gate site. The marker and both Chorrol soldiers are still disabled. The unaltered approach save also has the gate itself disabled. This inherited branch lacks the Dagon Shrine hand-in. In the original master, MQ06 stage 100 enables `MQ11OblivionGatePARENT` (`18AE1B`), which enables the Chorrol gate through its parent marker. The [Xarxes handoff](MARTINS-XARXES-HANDOFF.md) records the separate playthrough of that prerequisite.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+q="$r/bruma-allies-23"
+python3 scripts/verify_chorrol_aid_request.py "$r/bruma-report-stock-01/$s/Reloaded.omwsave" \
+    "$q/$s/ChorrolRequestsGate.omwsave" "$q/$s/ChorrolGateApproach.omwsave" "$q/console.log"
+```
+
+## Where the Chorrol gate leads
+
+In an isolated original-game prefix, the probe enabled the parent, placed the player at the gate's marker and entered by pressing Activate. The player arrived in OblivionRD002, 2.21 units from marker `048A41` and 413.31 units from its gate `091CA1`. Activating that return gate through the console brought the player back to Tamriel, 15.05 units from Chorrol marker `188770`. The original executable SHA-256 is `a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6`. Both distances are captured in `original-chorrol-gate-23/ChorrolPlanePosition.jpg` and `ChorrolReturnPosition.jpg`. The isolated quicksave matched its starting hash after shutdown.
+
+Chorrol gate `0270F7` and the gate in the plane each have an XRTM marker and a DOOR base with a TNAM worldspace destination. Neither has a fixed XTEL door link. The remaining course is to enter the plane in the fork, close the gate by taking its sigil stone and return to the Countess for Chorrol's two soldiers.
+
+An isolated copy of the approach save received only the missing parent Enable command. The fork enabled gate `0270F7` through its parent and played its idle animation. The player approached and activated it. Its original OnActivate script reached default activation, but the engine selected an animated door and left the player in Tamriel. Resume from `bruma-allies-gate-fixture-23b/user/saves/Bendu_Olo/ChorrolGateEnabled.omwsave`. The baseline activation and the gate screenshot are in that same replay directory.
