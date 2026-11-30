@@ -3296,6 +3296,8 @@ namespace MWWorld
                 && ESM4::cellConditionMatches(mStore.get<ESM4::Cell>().search(ESM::RefId(*cellId)),
                     mStore.get<ESM4::Cell>().search(*cellKey)));
         }
+        if (name == "isindangerouswater")
+            return std::int64_t(oblivionActorInDangerousWater(mWorld, objectPtr()));
         if (name == "getinsamecell")
         {
             const Ptr left = objectPtr();

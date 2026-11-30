@@ -35,6 +35,7 @@
 #include <components/esm4/loadmisc.hpp>
 #include <components/esm4/loadsgst.hpp>
 #include <components/esm4/loadslgm.hpp>
+#include <components/esm4/loadwatr.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <components/esm4/runtimestate.hpp>
 #include <components/misc/rng.hpp>
@@ -462,6 +463,17 @@ namespace MWWorld
         ESM4::equipInventoryItem(mOblivionRuntimeState->mPlayer.mInventory, *definition, preferred);
         if (!wasEquipped) notifyOblivionItemEquipped(getPlayerPtr(), equipped);
         return true;
+    }
+
+    bool oblivionActorInDangerousWater(const World& world, const Ptr& actor)
+    {
+        if (actor.isEmpty() || !actor.getClass().isActor() || !actor.isInCell())
+            return false;
+        const CellStore* cell = actor.getCell();
+        if (!world.isUnderwater(cell, actor.getRefData().getPosition().asVec3()))
+            return false;
+        const auto* water = world.getStore().get<ESM4::Water>().search(cell->getCell()->getWaterType());
+        return water && (water->mWaterFlags & ESM4::Water::Flag_CausesDamage);
     }
 
     bool World::oblivionActorItemEquipped(const Ptr& actor, const ESM::FormKey& key) const

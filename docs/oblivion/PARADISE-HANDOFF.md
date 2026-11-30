@@ -26,6 +26,8 @@ At door `0391B6` the player received the smooth-and-featureless-door message des
 
 A continuous replay started with the bands unequipped in the player’s inventory. The player equipped them, crossed the bridge, traversed the Flooded Grotto and activated the same door. The bands glowed, the door opened, and the player received the stage 50 journal entry inside the Forbidden Grotto. In the onward run Eldamil explained his plan and the player agreed to pose as a prisoner. Resume from `paradise-forbidden-course-06/user/saves/Bendu_Olo/EldamilsOffer.omwsave` under the replay directory for the overseer’s inspection. Mankar and the return to Martin remain ahead.
 
+The five prisoners run the same script. Their cell uses water type `039D98` with the Causes Damage flag and a water level of −512. In an isolated original-game probe the prisoner at Z −517 returned 1 for IsInDangerousWater and the prisoner at Z 53.53 returned 0. The paired console readings are in `original-grotto-water-01/prisoners.jpg` under the replay directory. In the fork, the three prisoners below the lava surface played the authored OnFire animation and received the fire shader. The two dry prisoners kept their inLava flag clear. The saved flags and shaders can be checked with `python3 scripts/verify_paradise_prisoners.py "$r/paradise-prisoners-idle-cold-09/$s/Reloaded.omwsave" "$r/paradise-prisoners-idle-cold-09/console.log"` after setting the variables below.
+
 ## Verification
 
 ```sh

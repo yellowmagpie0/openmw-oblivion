@@ -493,6 +493,7 @@ namespace ESM4
             case 312: return "GetPCMiscStat";
             case 327: return "IsRidingHorse";
             case 329: return "IsTurnArrest";
+            case 332: return "IsInDangerousWater";
             case 338: return "GetIgnoreFriendlyHits";
             case 339: return "IsPlayersLastRiddenHorse";
             case 353: return "IsActor";

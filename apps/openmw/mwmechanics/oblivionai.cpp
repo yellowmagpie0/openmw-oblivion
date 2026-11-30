@@ -2846,6 +2846,8 @@ namespace MWMechanics
                 }
                 catch (const std::invalid_argument&) { return ESM4::ConditionValue::unsupported(); }
             }
+            if (function == "IsInDangerousWater")
+                return value(MWWorld::oblivionActorInDangerousWater(mWorld, subjectPtr));
             if (function == "IsSwimming")
                 return mWorld.mPhysics ? value(mWorld.isSwimming(subjectPtr)) : ESM4::ConditionValue::missing();
             if (function == "GetDead")

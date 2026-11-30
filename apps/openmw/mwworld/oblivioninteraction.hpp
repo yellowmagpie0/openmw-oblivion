@@ -7,6 +7,9 @@
 
 namespace MWWorld
 {
+    class World;
+    bool oblivionActorInDangerousWater(const World& world, const Ptr& actor);
+
     class ContainerStore;
     void notifyOblivionInventoryChange(const ContainerStore& store, const ConstPtr& item, int delta);
 
