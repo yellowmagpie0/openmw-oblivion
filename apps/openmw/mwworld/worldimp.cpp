@@ -8990,7 +8990,11 @@ namespace MWWorld
 
             if (mWorldScene && mWorldScene->getActiveCells().find(reference.getCell()) != mWorldScene->getActiveCells().end()
                 && reference.getCellRef().getCount())
+            {
+                if (mOblivionAi && reference.getClass().isActor())
+                    mOblivionAi->onExternalPlacement(reference);
                 mWorldScene->addObjectToScene(reference);
+            }
 
             if (mRendering && mWorldScene && reference.getCellRef().getRefNum().hasContentFile())
             {

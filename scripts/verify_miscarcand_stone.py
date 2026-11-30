@@ -28,7 +28,8 @@ def verify_save(path):
     require(owner and owner.startswith("dynamic:inventory-script:") and len(instances) == 1
             and instances[0]["context"] == owner and instances[0]["locals"] == [{"type": "number", "value": 1}],
             f"{path}: the inventory stone should own its initialized script")
-    require(all(refs[form(ref)]["enabled"] for ref in (0x018138, 0x0C5B42, 0x0C5B43))
+    require(all(refs[form(ref)]["enabled"] and refs[form(ref)]["cell"] == player["cell"]
+                for ref in (0x018138, 0x0C5B42, 0x0C5B43))
             and not refs[form(0x00C09D)]["enabled"], f"{path}: wrong guardians or lights")
     require(all(refs[form(ref)]["lock_level"] == 90 and refs[form(ref)]["custom_state"]["locked"]
                 for ref in (0x022906, 0x024E76)), f"{path}: both pit gates should be locked")

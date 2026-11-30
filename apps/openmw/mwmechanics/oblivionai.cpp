@@ -1358,7 +1358,7 @@ namespace MWMechanics
         live.mRouteDoor.reset();
     }
 
-    void OblivionAiService::onScriptedMove(const MWWorld::Ptr& actor)
+    void OblivionAiService::onExternalPlacement(const MWWorld::Ptr& actor)
     {
         requireMutableRuntime();
         if (!nativeActor(actor))
@@ -1368,9 +1368,8 @@ namespace MWMechanics
             return;
 
         auto& live = found->second;
-        // A script can move a newly resident actor before AI has ever
-        // observed its physical position. Retire the previous abstract
-        // position before synchronizing or promotion can undo the move.
+        // A script can move or enable an actor before AI has observed its
+        // physical placement. Promotion must use that placement.
         live.mAbstractPositionDirty = false;
         live.mPendingRealization = false;
         synchronizeIdentity(live, actor);

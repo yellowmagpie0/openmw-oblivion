@@ -83,7 +83,7 @@ namespace MWMechanics
 
         bool handles(const MWWorld::ConstPtr& actor) const;
         void update(const MWWorld::Ptr& actor, float duration, bool highProcess);
-        void onScriptedMove(const MWWorld::Ptr& actor);
+        void onExternalPlacement(const MWWorld::Ptr& actor);
         // Advance actors whose CellStore is not resident.  This is a state-
         // only low-process pass; promotion to high process resumes the same
         // stable package/route intent through update().

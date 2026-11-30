@@ -15492,7 +15492,7 @@ TEST(OblivionWorldTest, NativeScriptedMoveSupersedesUnobservedLowProcessTravel)
     auto landing = fixture.mActor.getRefData().getPosition();
     landing.pos[0] = 32.f;
     fixture.mActor.getRefData().setPosition(landing);
-    ai.onScriptedMove(fixture.mActor);
+    ai.onExternalPlacement(fixture.mActor);
     ai.commitPendingTransitions();
 
     ESM4::RuntimeState captured;
