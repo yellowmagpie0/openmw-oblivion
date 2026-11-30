@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Chorrol has pledged two soldiers, Skingrad one, and Anvil two. All three city gates are closed, and Chancellor Ocato has given his answer. Count Regulus has requested aid with Bravil’s gate. The player crossed [the caverns](#bravils-western-caverns) into the northern Wastes and is heading for the eastern tower. The gate and the return audience are still open. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
+Chorrol has pledged two soldiers, Skingrad one, and Anvil two. All three city gates are closed, and Chancellor Ocato has given his answer. Count Regulus has requested aid with Bravil’s gate. The player has operated the gate control in [Spindle Shrine](#spindle-shrine). The route through the exterior war gate, the sigil stone and the return audience remain open. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
 
 ## Chorrol's request
 
@@ -325,4 +325,20 @@ s=user/saves/Bendu_Olo
 python3 scripts/verify_bravil_caverns.py "$q/$s/BravilWesternCaveDoor.omwsave" "$n/$s/BravilMiddleCaveDoor.omwsave" \
     "$n/$s/BravilNorthernWastes.omwsave" "$f/$s/BravilCaveScampDefeated.omwsave" \
     "$q/console.log" "$n/console.log" "$f/console.log"
+```
+
+## Spindle Shrine
+
+The player fought around the northern rim of the Wastes to reach Spindle Shrine. Enemies that had followed the player gathered on the eastern shore and killed the player on two attempts. Starting again from the cavern exit, the player fought the pursuers along the way. Twelve enemies fell before the player reached the tower's lower door (`03E710`).
+
+A fresh process loaded the tower entrance save. The player rode the Corpse Masher from the lower floor, stepped onto the landing, climbed the spiral ramp and defeated the scamp near the summit. The gate control (`03F7EC`) activated its latch and displayed **You have opened a gate.** The control's saved `opened` and `GatesOpen` locals both changed from zero to one. Bravil’s Oblivion gate still leads to the same plane, and MQ11’s latest journal entry is stage 26.
+
+```sh
+r=build/bruma-integration/replay
+n="$r/bravil-north-combat-30"
+q="$r/bravil-east-tower-cold-29"
+s=user/saves/Bendu_Olo
+python3 scripts/verify_bravil_eastern_tower.py "$n/$s/BravilNorthernRidge.omwsave" "$n/$s/BravilEasternTower.omwsave" \
+    "$q/$s/BravilEasternTowerReloaded.omwsave" "$q/$s/BravilEasternLiftLanding.omwsave" "$q/$s/BravilEastGateControl.omwsave" \
+    "$q/$s/BravilEastSwitchOpened.omwsave" "$n/console.log" "$q/console.log"
 ```
