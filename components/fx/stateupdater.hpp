@@ -1,6 +1,8 @@
 #ifndef OPENMW_COMPONENTS_FX_STATEUPDATER_H
 #define OPENMW_COMPONENTS_FX_STATEUPDATER_H
 
+#include <algorithm>
+
 #include <osg/BufferTemplate>
 
 #include <components/sceneutil/lightmanager.hpp>
@@ -45,6 +47,14 @@ namespace Fx
         }
 
         const osg::Vec4f& getOblivionExposure() const { return mData.get<OblivionExposure>(); }
+
+        void triggerOblivionHitShader(float strength)
+        {
+            const float now = mData.get<SimulationTime>();
+            auto& pulse = mData.get<OblivionHitPulse>();
+            const float end = std::max(pulse.x(), now + 0.5f * strength);
+            pulse.set(end, 1.f + 0.1f * (strength - 1.f));
+        }
 
         void setSunColor(const osg::Vec4f& color) { mData.get<SunColor>() = color; }
 
@@ -299,11 +309,16 @@ namespace Fx
             static constexpr std::string_view sName = "oblivionExposure";
         };
 
+        struct OblivionHitPulse : Std140::Vec2
+        {
+            static constexpr std::string_view sName = "oblivionHitPulse";
+        };
+
         using UniformData = Std140::UBO<ProjectionMatrix, InvProjectionMatrix, ViewMatrix, PrevViewMatrix,
             InvViewMatrix, EyePos, EyeVec, FogColor, AmbientColor, SkyColor, SunColor, SunPos, SunVec, Resolution,
             RcpResolution, FogNear, FogFar, Near, Far, Fov, GameHour, SunVis, WaterHeight, IsWaterEnabled,
             SimulationTime, DeltaSimulationTime, FrameNumber, WindSpeed, WeatherTransition, WeatherID, NextWeatherID,
-            IsUnderwater, IsInterior, OblivionBloom, OblivionExposure>;
+            IsUnderwater, IsInterior, OblivionBloom, OblivionExposure, OblivionHitPulse>;
 
         UniformData mData;
         bool mUseUBO;

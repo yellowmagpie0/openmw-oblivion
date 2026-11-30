@@ -45,7 +45,25 @@ The player left through the grotto exit, climbed the Terrace of the Dawn, heard 
 
 An isolated original-game probe also reached an empty palace after setting Dagon Shrine to 100 and Paradise to 72. Mankar remained at shrine elevation −492.77. Moving him to the shrine portal's palace exit and reevaluating his package brought him within 510 units of the player and triggered the speech at stage 78. The captures are `original-grotto-water-01/palace-arrival.jpg` and `palace-reconciled.jpg`. The [separately played shrine ceremony](DAGON-SHRINE-CEREMONY.md) verified his arrival in palace cell `01FB1E` through his owned portal.
 
-The onward replay starts from an isolated copy of the stage 72 Terrace save. Two setup commands moved Mankar to the portal exit `01FB1F` and reevaluated his package. The saved actor and AI state both place him in Carac Agaialor with throne package `08ADC1`. This reconstructs one missing prerequisite. The source save and its quest history are preserved. The restart checkpoint is `paradise-shrine-fixture-12/user/saves/Bendu_Olo/ReconciledShrineExit.omwsave`. The palace confrontation and return of the Amulet to Martin are the next acceptance checks.
+The onward replay starts from an isolated copy of the stage 72 Terrace save. Two setup commands moved Mankar to the portal exit `01FB1F` and reevaluated his package. The saved actor and AI state both place him in Carac Agaialor with throne package `08ADC1`. This reconstructs one missing prerequisite. The source save and its quest history are preserved. The restart checkpoint is `paradise-shrine-fixture-12/user/saves/Bendu_Olo/ReconciledShrineExit.omwsave`.
+
+
+## The Amulet returns to Martin
+
+Mankar sat on his throne, rose as the player approached, and delivered eleven voiced responses. His last line advanced Paradise to stage 79 and the journal then reached 80. The player defeated him in melee. The first collapse stopped after one falling brick because its activation script could not execute TriggerHitShader. The reception at Cloud Ruler Temple also skipped the Blades' remaining directions when PickIdle encountered an actor without a loaded animation.
+
+In the original executable, TriggerHitShader at `0x506450` defaults its argument to one and passes the strength to the screen effect at `0x7EB080`. The isolated strength-four probe shows radial scene blur with the journal overlay sharp in `original-grotto-water-01/palace-hit-immediate.jpg`. The fork approximates this effect through the Oblivion post-processing shader. Each falling brick can now activate the next. At the temple the Blades finish turning toward the player, including after an unavailable idle.
+
+The inherited player also had an Amulet before the duel. The isolated `paradise-amulet-fixture-13` preparation removed that copy and saved at stage 80. From a fresh process the player defeated Mankar again, saw the palace collapse and returned without looting him. Stage 90 granted exactly one Amulet. The player handed it to Martin through his dialogue. He wore it, completed Paradise and assigned the escort to the Elder Council. Another fresh process preserved the hand-in. The collapse screenshot is `paradise-collapse-13/falling-bricks.jpg`. All 3,340 component tests and 2,373 engine tests passed in `build/bruma-integration/paradise-collapse-checks-13`.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+q="$r/paradise-collapse-13"
+python3 scripts/verify_paradise_return.py "$r/paradise-amulet-fixture-13/$s/PalaceWithoutAmulet.omwsave" \
+  "$q/$s/AmuletRecovered.omwsave" "$q/$s/DragonfiresAssigned.omwsave" \
+  "$r/paradise-assigned-cold-13/$s/Reloaded.omwsave" "$q/console.log"
+```
 
 ## Verification
 

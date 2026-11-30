@@ -161,6 +161,14 @@ fragment compose(rt1=RT_Vertical, rt2=RT_Contact) {
     void main()
     {
         vec3 scene = radiance(omw_GetLastShader(omw_TexCoord).rgb);
+        float remaining = omw.oblivionHitPulse.x - omw.simulationTime;
+        if (remaining > 0.0)
+        {
+            vec2 offset = (0.5 - omw_TexCoord) * 0.012 * omw.oblivionHitPulse.y * min(remaining, 1.0);
+            for (int i = 1; i <= 6; ++i)
+                scene += radiance(omw_GetLastShader(omw_TexCoord + float(i) * offset).rgb);
+            scene /= 7.0;
+        }
         if (uContactShadows > 0.0)
         {
             vec2 contactSample = omw_Texture2D(RT_Contact, omw_TexCoord).rg;

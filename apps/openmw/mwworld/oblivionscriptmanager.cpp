@@ -100,6 +100,7 @@
 #include "../mwmechanics/npcstats.hpp"
 #include "../mwphysics/physicssystem.hpp"
 #include "../mwrender/esm4npcanimation.hpp"
+#include "../mwrender/postprocessor.hpp"
 #include "../mwrender/renderingmanager.hpp"
 #include "../mwrender/oblivioneffectshader.hpp"
 #include "../mwsound/sound.hpp"
@@ -2942,14 +2943,16 @@ namespace MWWorld
                 + " played=" + (played ? "true" : "false"));
             return std::int64_t(played);
         }
-        if (name == "pickidle")
+        if (name == "triggerhitshader")
         {
-            const auto actor = objectPtr();
-            if (actor.isEmpty() || !actor.getClass().isActor() || !oblivionAi() || !mWorld.mRendering
-                || !mWorld.mRendering->getAnimation(actor))
-                throw ObScript::RuntimeError("OBSV110", "PickIdle requires a loaded native actor", name);
-            return std::int64_t(playSelectedIdle(actor, std::nullopt));
+            const float strength = arguments.empty() ? 1.f : static_cast<float>(ObScript::asNumber(argument(0)));
+            if (mWorld.mRendering && strength > 0.f)
+                mWorld.mRendering->getPostProcessor()->getStateUpdater()->triggerOblivionHitShader(strength);
+            trace("triggerhitshader strength=" + std::to_string(strength));
+            return std::int64_t(0);
         }
+        if (name == "pickidle")
+            return std::int64_t(playSelectedIdle(objectPtr(), std::nullopt));
         if (name == "isanimplaying")
         {
             const Ptr ptr = objectPtr();
