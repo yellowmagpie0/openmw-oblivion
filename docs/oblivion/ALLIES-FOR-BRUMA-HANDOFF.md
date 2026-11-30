@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Chorrol has pledged two soldiers, Skingrad one, and Anvil two. All three city gates are closed, and Chancellor Ocato has given his answer. Resume the city audiences from [Umbranox's pledge](#umbranoxs-pledge). The current repair is the [missing fire damage from Skingrad’s tower mines](#the-right-tower-mines).
+Chorrol has pledged two soldiers, Skingrad one, and Anvil two. All three city gates are closed, and Chancellor Ocato has given his answer. Resume the city audiences from [Umbranox's pledge](#umbranoxs-pledge). The next city audience is Bravil. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
 
 ## Chorrol's request
 
@@ -117,9 +117,9 @@ python3 scripts/verify_skingrad_gate_entry.py "$q/$s/SkingradGateRequested.omwsa
 
 ## The right tower mines
 
-Two stock mines in the first hall threw repeated frame errors when they detonated. A debugger replay from `SkingradTowerDoor21.omwsave` identified the sensor named `DetonationSphere` in `obminetrap01.nif`. The rigid-body loader tried to register that sensor as a physical fragment. After the fix each mine released eight fragment bodies while the sensor kept its own collision registration. A fresh process loaded a save taken with the first mine’s fragments in flight. The second mine then released and both mine scripts disabled their references. The integration run passed 3,342 component tests and 2,374 engine tests. Its source fingerprint and inventories are in `build/bruma-integration/skingrad-mine-checks-28/verification.json`. The mine script's fire spell still logs a deferred `cast` command in the fork.
+Two stock mines in the first hall threw repeated frame errors when they detonated. A debugger replay from `SkingradTowerDoor21.omwsave` identified the sensor named `DetonationSphere` in `obminetrap01.nif`. The rigid-body loader tried to register that sensor as a physical fragment. After the fix each mine released eight fragment bodies while the sensor kept its own collision registration. A fresh process loaded a save taken with the first mine’s fragments in flight. The second mine then released and both mine scripts disabled their references. The integration run passed 3,342 component tests and 2,374 engine tests. Its source fingerprint and inventories are in `build/bruma-integration/skingrad-mine-checks-28/verification.json`. That build still deferred the mine script’s fire spell.
 
-In a separate original-game probe, the level-one player began with 80 Health and combat AI was toggled off to isolate the traps. Placing the player directly on mine `185760` detonated it and left Health at 80. The player then stood about 212 units from mine `18575E` until it detonated. Health fell to 44. The 36-point loss matches the rank-one spell’s 26 instant damage and two damage per second for five seconds. The probe measured total damage. Timing and other recipients remain unverified. The captures are `original-skingrad-mine-28/BeforeMine.jpg`, `MineImpact.jpg`, `MineSettled.jpg` and `SecondMine.jpg`. The original executable, master and isolated quicksave matched the audience probe hashes before and after the run.
+In a separate original-game probe, the level-one player began with 80 Health and combat AI was toggled off to isolate the traps. Placing the player directly on mine `185760` detonated it and left Health at 80. The player then stood about 212 units from mine `18575E` until it detonated. Health fell to 44. The 36-point loss matches the rank-one spell’s 26 instant damage and two damage per second for five seconds. That first probe measured total player damage. The captures are `original-skingrad-mine-28/BeforeMine.jpg`, `MineImpact.jpg`, `MineSettled.jpg` and `SecondMine.jpg`. The original executable, master and isolated quicksave matched the audience probe hashes before and after the run.
 
 ```sh
 r=build/bruma-integration/replay
@@ -128,6 +128,22 @@ q="$r/skingrad-trap-fixed-28"
 c="$r/skingrad-mine-cold-28"
 python3 scripts/verify_skingrad_mine_release.py "$q/console.log" "$q/$s/SkingradMineAftermath.omwsave" \
     "$r/skingrad-midrelease-28/$s/SkingradMineInFlight.omwsave" "$c/console.log" "$c/$s/SkingradMineReloadedAftermath.omwsave"
+```
+
+A later isolated original-game probe placed the player 229 units from the first mine. Health fell from 80 to 52.10 at the intermediate observation and settled at 44. A bystander 103 units away had her AI processing disabled and her Health stayed at 130 during that observation. After processing resumed, she was 53 units from the player at the second blast. Her Health ultimately fell to 58 and the player's to eight. The second blast triggered the original low-Health tutorial, which paused the simulation until dismissed. These observations establish bystander exposure and a continuing burn. The exact radius cutoff and the bystander’s loss per blast remain unmeasured. The captures and input hashes are in `original-skingrad-burn-29`.
+
+The fork replay starts before either mine fires. The old build logged a deferred cast and the first mine disabled itself without changing the player's 106.22 Health. At normal difficulty, the repaired build launched the mine's projectile. Its impact removed 26 Health immediately, followed by two Health per second for five seconds. Separate fresh processes loaded saves taken during flight and during the burn. Both finished at the same 70.22 Health. The player approached under normal movement. The original probes used console placement.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+b="$r/skingrad-fire-exposure-29"
+q="$r/skingrad-fire-final-29"
+c="$r/skingrad-fire-reload-29"
+f="$r/skingrad-fire-flight-cold-29"
+python3 scripts/verify_skingrad_mine_fire.py "$b/$s/SkingradFireBefore.omwsave" "$b/$s/SkingradFireSettled.omwsave" \
+    "$b/console.log" "$q/$s/SkingradFireFlight.omwsave" "$q/$s/SkingradFireBurning.omwsave" "$q/$s/SkingradFireSettled.omwsave" \
+    "$q/console.log" "$c/$s/SkingradFireReloaded.omwsave" "$c/console.log" "$f/$s/SkingradFireReloaded.omwsave" "$f/console.log"
 ```
 
 ## The first bridge lock

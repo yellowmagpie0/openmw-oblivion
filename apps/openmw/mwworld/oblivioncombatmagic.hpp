@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <map>
 #include <string>
 #include <vector>
 #include <components/esm/formkey.hpp>
@@ -62,14 +63,21 @@ namespace MWWorld
     std::optional<std::array<float, 3>> resolveOblivionSpellRestoration(
         const ESMStore& store, const ESM4::Spell& spell);
 
-    // Source-reference-owned fire on Player, independent of actor casting,
-    // projectiles and the original trigger script's reactivation timer.
+    // Touch traps affect Player. An area impact records each exposed actor and
+    // its damage multiplier, so moving away or reloading does not cancel the burn.
     struct OblivionEnvironmentalFire
     {
         ESM::FormKey mSpell;
         float mMagnitude = 0;
         float mDuration = 0;
         float mElapsed = 0;
+        struct Target
+        {
+            float mScale;
+            float mElapsed = 0;
+            friend bool operator==(const Target&, const Target&) = default;
+        };
+        std::map<ESM::FormKey, Target> mTargets{};
         friend bool operator==(const OblivionEnvironmentalFire&, const OblivionEnvironmentalFire&) = default;
     };
     std::optional<OblivionEnvironmentalFire> resolveOblivionEnvironmentalFire(

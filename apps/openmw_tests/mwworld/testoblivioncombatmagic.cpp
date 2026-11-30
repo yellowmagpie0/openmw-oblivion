@@ -413,6 +413,31 @@ TEST(OblivionCombatMagicStore, EnvironmentalFireOwnershipRoundTripsAndRejectsMal
     EXPECT_EQ(std::get<std::int64_t>(reference.mCustomState.at("unrelated")), 7);
 }
 
+TEST(OblivionCombatMagicStore, AreaFireRetainsEachRecipientsStrengthAndRemainingTime)
+{
+    ESM4::RuntimeReferenceState reference;
+    const auto player = ESM::FormKey::dynamic("player", 1);
+    const auto other = ESM::FormKey::content("oblivion.esm", 0xbe4a);
+    MWWorld::OblivionEnvironmentalFire fire{ESM::FormKey::content("oblivion.esm", 0x55b6), 2, 5, 0,
+        {{player, {1.f, 1.5f}}, {other, {.75f, 0.f}}}};
+    MWWorld::writeOblivionEnvironmentalFire(reference, fire);
+    EXPECT_EQ(MWWorld::readOblivionEnvironmentalFire(reference), fire);
+
+    auto incomplete = reference;
+    incomplete.mCustomState.erase("native.fire.age." + player.serialize());
+    EXPECT_THROW(MWWorld::readOblivionEnvironmentalFire(incomplete), std::invalid_argument);
+    incomplete = reference;
+    incomplete.mCustomState.erase("native.fire.target." + other.serialize());
+    EXPECT_THROW(MWWorld::readOblivionEnvironmentalFire(incomplete), std::invalid_argument);
+
+    fire.mTargets.erase(player);
+    fire.mTargets.at(other).mElapsed = 4.f;
+    MWWorld::writeOblivionEnvironmentalFire(reference, fire);
+    EXPECT_EQ(MWWorld::readOblivionEnvironmentalFire(reference), fire);
+    fire.mTargets.at(other).mElapsed = 5.f;
+    EXPECT_THROW(MWWorld::writeOblivionEnvironmentalFire(reference, fire), std::invalid_argument);
+}
+
 TEST(OblivionMagicContent, IngredientUseAdmitsOnlyFirstRestoreFatigueAndRechecksWinningContent)
 {
     Fixture fixture;
