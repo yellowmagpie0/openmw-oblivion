@@ -36,6 +36,7 @@ namespace
         EXPECT_EQ(ObScript::builtinReferenceKey("PlAyEr", self, actor), player);
         EXPECT_NE(ObScript::builtinReferenceKey("player", self, actor), ESM::FormKey::content("Oblivion.esm", 7));
         EXPECT_EQ(ObScript::builtinReferenceKey("SELF", self, actor), self);
+        EXPECT_EQ(ObScript::builtinReferenceKey("ThIs", self, actor), self);
         EXPECT_EQ(ObScript::builtinReferenceKey("ActionRef", self, actor), actor);
         EXPECT_EQ(ObScript::builtinReferenceKey("actionreference", self, actor), actor);
         EXPECT_FALSE(ObScript::builtinReferenceKey("PlayerOther", self, actor));

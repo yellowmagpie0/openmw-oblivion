@@ -16,7 +16,7 @@ namespace ObScript
     {
         if (Misc::StringUtils::ciEqual(name, "player"))
             return ESM::FormKey::dynamic("player", 1);
-        if (Misc::StringUtils::ciEqual(name, "self"))
+        if (Misc::StringUtils::ciEqual(name, "self") || Misc::StringUtils::ciEqual(name, "this"))
             return self;
         if (Misc::StringUtils::ciEqual(name, "actionref") || Misc::StringUtils::ciEqual(name, "actionreference"))
             return actionReference;

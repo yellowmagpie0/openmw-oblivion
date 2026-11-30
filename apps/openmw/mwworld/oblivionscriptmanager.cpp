@@ -20,7 +20,9 @@
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadefsh.hpp>
 #include <components/esm4/loadgmst.hpp>
+#include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadskil.hpp>
+#include <components/misc/resourcehelpers.hpp>
 
 #include <algorithm>
 #include <array>
@@ -889,8 +891,8 @@ namespace MWWorld
         decltype(OblivionScriptManager::mDepth) mDepth{};
         decltype(OblivionScriptManager::mElapsed) mElapsed{};
         decltype(OblivionScriptManager::mSuppressedActivations) mSuppressedActivations{};
-        decltype(OblivionScriptManager::mShaderOwners) mShaderOwners{};
-        bool mShaderSceneReset = false;
+        decltype(OblivionScriptManager::mEffectVisualOwners) mEffectVisualOwners{};
+        bool mEffectVisualSceneReset = false;
         bool mDetached = false;
         bool mRetainedSelected = false;
         std::uint64_t mExpectedSequence;
@@ -929,8 +931,8 @@ namespace MWWorld
             swap(mDepth, owner.mDepth);
             swap(mElapsed, owner.mElapsed);
             swap(mSuppressedActivations, owner.mSuppressedActivations);
-            swap(mShaderOwners, owner.mShaderOwners);
-            swap(mShaderSceneReset, owner.mShaderSceneReset);
+            swap(mEffectVisualOwners, owner.mEffectVisualOwners);
+            swap(mEffectVisualSceneReset, owner.mEffectVisualSceneReset);
         }
     };
     OblivionScriptManager::~OblivionScriptManager()
@@ -1030,8 +1032,8 @@ namespace MWWorld
         mItemTransferIdentity.reset();
         mNativeSpeech.clear();
         mConversations.clear();
-        mShaderOwners.clear();
-        mShaderSceneReset = true;
+        mEffectVisualOwners.clear();
+        mEffectVisualSceneReset = true;
         mMessageBoxOwner = {};
         mDiagnosedVoiceTopics.clear();
         mInstances.clear();
@@ -1649,7 +1651,7 @@ namespace MWWorld
         // borrowed view before use, just like the low-process AI batch.
         const MWMechanics::OblivionSavedReferenceIndex references(mWorld.mOblivionRuntimeState->mReferences);
         const ScopedReferenceQueries queries(*this, references);
-        updateEffectShaders(std::max(0.0, secondsPassed));
+        updateEffectVisuals(std::max(0.0, secondsPassed));
         mWorld.mLastOblivionScriptSeconds = secondsPassed;
         if (secondsPassed > 0 && (mElapsed == 0 || std::floor(mElapsed * 4) != std::floor((mElapsed + secondsPassed) * 4)))
             discoverMapMarkers();
@@ -2150,7 +2152,37 @@ namespace MWWorld
         constexpr std::string_view ShaderAge = "obscript.shader.age.";
         constexpr std::string_view ShaderDuration = "obscript.shader.duration.";
 
-        Ptr liveShaderOwner(World& world, const ESM::FormKeyResolver& resolver, const ESM::FormKey& key)
+        constexpr std::string_view ModelEffectDuration = "obscript.effect-model.duration.";
+        constexpr std::string_view ModelEffectId = "tes4-script-model:";
+
+        VFS::Path::Normalized magicEffectModel(const ESM4::EffectSetting& effect)
+        {
+            const auto model = std::ranges::find(effect.mSubRecords, ESM::fourCC("MODL"), &ESM4::RawSubRecord::mType);
+            if (model == effect.mSubRecords.end() || model->mData.empty() || model->mData.front() == 0)
+                return {};
+            const auto end = std::ranges::find(model->mData, std::uint8_t{0});
+            return Misc::ResourceHelpers::correctMeshPath(VFS::Path::Normalized(
+                std::string(model->mData.begin(), end)));
+        }
+
+        bool hasEffectVisual(const std::string& name)
+        {
+            return name.starts_with(ShaderAge) || name.starts_with(ModelEffectDuration);
+        }
+
+        void clearEffectVisuals(MWRender::Animation& animation)
+        {
+            if (auto* model = animation.getObjectRoot())
+                MWRender::clearOblivionParticleShaders(*model);
+            std::vector<std::string> toRemove;
+            for (const auto effect : animation.getLoopingEffects())
+                if (effect.starts_with(ModelEffectId))
+                    toRemove.emplace_back(effect);
+            for (const auto& effect : toRemove)
+                animation.removeEffect(effect);
+        }
+
+        Ptr liveEffectVisualOwner(World& world, const ESM::FormKeyResolver& resolver, const ESM::FormKey& key)
         {
             if (key == ESM::FormKey::dynamic("player", 1)) return world.getPlayerPtr();
             if (key.isDynamic()) return world.getWorldModel().getDynamicNativePtr(key);
@@ -2159,13 +2191,23 @@ namespace MWWorld
             return id ? world.getWorldModel().getPtr(*id) : Ptr{};
         }
 
-        // Validate before publishing a save replacement. Both fields are
-        // required: neither an orphan timer nor a malformed shader can make a
-        // restored runtime fail later during its first scene update.
-        void validateShaderState(const ESM4::RuntimeReferenceState& state, const ESMStore& store)
+        // Validate visual timers and their winning effect records before
+        // publishing a save replacement.
+        void validateEffectVisualState(const ESM4::RuntimeReferenceState& state, const ESMStore& store)
         {
             for (const auto& [name, value] : state.mCustomState)
             {
+                if (name.starts_with(ModelEffectDuration))
+                {
+                    const auto suffix = std::string_view(name).substr(ModelEffectDuration.size());
+                    const auto key = ESM::FormKey::deserialize(suffix);
+                    const auto* record = store.search<ESM4::EffectSetting>(key);
+                    const auto* remaining = std::get_if<double>(&value);
+                    if (key.serialize() != suffix || !record || magicEffectModel(*record).empty()
+                        || !remaining || !std::isfinite(*remaining) || (*remaining < 0 && *remaining != -1))
+                        throw std::invalid_argument("Invalid saved TES4 magic effect model state: " + name);
+                    continue;
+                }
                 const bool age = name.starts_with(ShaderAge);
                 if (!age && !name.starts_with(ShaderDuration)) continue;
                 const auto suffix = std::string_view(name).substr(age ? ShaderAge.size() : ShaderDuration.size());
@@ -2182,9 +2224,9 @@ namespace MWWorld
         }
     }
 
-    void OblivionScriptManager::updateEffectShaders(double seconds)
+    void OblivionScriptManager::updateEffectVisuals(double seconds)
     {
-        if (mShaderSceneReset && mWorld.mRendering && mWorld.mWorldScene)
+        if (mEffectVisualSceneReset && mWorld.mRendering && mWorld.mWorldScene)
         {
             // A direct/in-process restore may reuse an existing model. Clear
             // discarded visual instances once, outside the no-throw restore
@@ -2192,27 +2234,52 @@ namespace MWWorld
             for (CellStore* cell : mWorld.mWorldScene->getActiveCells())
                 cell->forEach([&](const Ptr& ptr) {
                     if (auto* animation = mWorld.mRendering->getAnimation(ptr))
-                        if (auto* model = animation->getObjectRoot())
-                            MWRender::clearOblivionParticleShaders(*model);
+                        clearEffectVisuals(*animation);
                     return true;
                 });
             if (const Ptr player = mWorld.getPlayerPtr(); !player.isEmpty())
                 if (auto* animation = mWorld.mRendering->getAnimation(player))
-                    if (auto* model = animation->getObjectRoot())
-                        MWRender::clearOblivionParticleShaders(*model);
-            mShaderSceneReset = false;
+                    clearEffectVisuals(*animation);
+            mEffectVisualSceneReset = false;
         }
-        for (auto owner = mShaderOwners.begin(); owner != mShaderOwners.end();)
+        for (auto owner = mEffectVisualOwners.begin(); owner != mEffectVisualOwners.end();)
         {
             auto* state = referenceState(*owner);
-            if (!state) { owner = mShaderOwners.erase(owner); continue; }
-            const Ptr ptr = liveShaderOwner(mWorld, mResolver, *owner);
+            if (!state) { owner = mEffectVisualOwners.erase(owner); continue; }
+            const Ptr ptr = liveEffectVisualOwner(mWorld, mResolver, *owner);
             auto* animation = ptr.isEmpty() || !mWorld.mRendering
                 ? nullptr : mWorld.mRendering->getAnimation(ptr);
             auto* model = animation ? animation->getObjectRoot() : nullptr;
             bool active = false;
             for (auto entry = state->mCustomState.begin(); entry != state->mCustomState.end();)
             {
+                if (entry->first.starts_with(ModelEffectDuration))
+                {
+                    const auto suffix = std::string_view(entry->first).substr(ModelEffectDuration.size());
+                    const auto& record = *mStore.search<ESM4::EffectSetting>(ESM::FormKey::deserialize(suffix));
+                    const auto path = magicEffectModel(record);
+                    const auto id = std::string(ModelEffectId) + path.value();
+                    double& remaining = std::get<double>(entry->second);
+                    if (remaining >= 0)
+                        remaining = std::max(0.0, remaining - seconds);
+                    if (remaining == 0 || state->mDeleted)
+                    {
+                        if (animation)
+                            animation->removeEffect(id);
+                        entry = state->mCustomState.erase(entry);
+                        continue;
+                    }
+                    if (animation)
+                    {
+                        if (!ptr.getRefData().isEnabled())
+                            animation->removeEffect(id);
+                        else if (mWorld.mRendering->getResourceSystem()->getVFS()->exists(path))
+                            animation->addEffect(path.value(), id, true, {}, {}, false, false);
+                    }
+                    active = true;
+                    ++entry;
+                    continue;
+                }
                 if (!entry->first.starts_with(ShaderAge)) { ++entry; continue; }
                 const auto suffix = entry->first.substr(ShaderAge.size());
                 auto duration = state->mCustomState.find(std::string(ShaderDuration) + suffix);
@@ -2236,7 +2303,7 @@ namespace MWWorld
                 ++entry;
             }
             if (active) ++owner;
-            else owner = mShaderOwners.erase(owner);
+            else owner = mEffectVisualOwners.erase(owner);
         }
         if (!mShaderReportPath.empty())
         {
@@ -2498,6 +2565,66 @@ namespace MWWorld
             return played;
         };
 
+        if (name == "pme" || name == "playmagiceffectvisuals"
+            || name == "sme" || name == "stopmagiceffectvisuals")
+        {
+            const auto effectArgument = argument(0);
+            const auto key = keyFromValue(effectArgument);
+            const ESM4::EffectSetting* effect = key ? mStore.search<ESM4::EffectSetting>(*key) : nullptr;
+            if (!effect)
+            {
+                // The native command takes a four-character magic effect code.
+                const auto* code = std::get_if<std::int64_t>(&effectArgument);
+                if (code && *code >= 0 && *code <= std::numeric_limits<std::uint32_t>::max())
+                {
+                    const auto& effects = mStore.get<ESM4::EffectSetting>();
+                    for (const auto& candidate : effects)
+                    {
+                        const auto* winner = effects.search(candidate.mId);
+                        if (winner && winner->mEffectCode == static_cast<std::uint32_t>(*code))
+                        {
+                            effect = winner;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (!effect)
+                throw std::runtime_error("Native magic effect visual requires a winning MGEF");
+            const auto path = magicEffectModel(*effect);
+            // Some magic effects have no hit model.
+            if (path.empty())
+                return std::int64_t(0);
+            const bool stop = name == "sme" || name == "stopmagiceffectvisuals";
+            const double duration = stop || arguments.size() < 2 ? -1 : ObScript::asNumber(argument(1));
+            if (!std::isfinite(duration))
+                throw std::runtime_error("Native magic effect visual requires a finite duration");
+            auto* state = referenceState(objectKey());
+            if (!state)
+                throw std::runtime_error("Native magic effect model requires a persistent reference");
+            // The original stop command matches the model on this reference,
+            // including distinct effects that use the same model.
+            std::erase_if(state->mCustomState, [&](const auto& entry) {
+                if (!entry.first.starts_with(ModelEffectDuration))
+                    return false;
+                const auto suffix = std::string_view(entry.first).substr(ModelEffectDuration.size());
+                const auto* saved = mStore.search<ESM4::EffectSetting>(ESM::FormKey::deserialize(suffix));
+                return saved && magicEffectModel(*saved) == path;
+            });
+            const Ptr ptr = objectPtr();
+            if (!ptr.isEmpty() && mWorld.mRendering)
+                if (auto* animation = mWorld.mRendering->getAnimation(ptr))
+                    animation->removeEffect(std::string(ModelEffectId) + path.value());
+            if (!stop && duration != 0)
+            {
+                state->mCustomState[std::string(ModelEffectDuration) + effect->mFormKey.serialize()]
+                    = duration < 0 ? -1. : duration;
+                mEffectVisualOwners.insert(ESM4::runtimeReferenceKey(objectKey()));
+            }
+            trace(name + " reference=" + objectKey().serialize() + " effect=" + effect->mFormKey.serialize()
+                + " model=" + path.value());
+            return std::int64_t(0);
+        }
         if (name == "pms" || name == "playmagicshadervisuals"
             || name == "sms" || name == "stopmagicshadervisuals")
         {
@@ -2525,7 +2652,7 @@ namespace MWWorld
                     throw std::runtime_error("Native magic shader requires duration -1 or nonnegative seconds");
                 state->mCustomState[std::string(ShaderAge) + suffix] = 0.0;
                 state->mCustomState[std::string(ShaderDuration) + suffix] = duration;
-                mShaderOwners.insert(ESM4::runtimeReferenceKey(objectKey()));
+                mEffectVisualOwners.insert(ESM4::runtimeReferenceKey(objectKey()));
             }
             // Reissuing PMS restarts this shader without accumulating emitters.
             const Ptr ptr = objectPtr();
@@ -4644,7 +4771,7 @@ namespace MWWorld
         std::map<InstanceKey, Instance> mInstances;
         std::map<ESM::FormKey, ESM4::RuntimeQuestState> mQuests;
         std::set<ESM::FormKey> mSpokenDialogueInfos;
-        std::set<ESM::FormKey> mShaderOwners;
+        std::set<ESM::FormKey> mEffectVisualOwners;
         std::vector<std::string> mTrace;
         std::string mMessage;
         std::uint64_t mSequence;
@@ -4668,8 +4795,8 @@ namespace MWWorld
         target.mInstances.swap(mImpl->mInstances);
         target.mQuests.swap(mImpl->mQuests);
         target.mSpokenDialogueInfos.swap(mImpl->mSpokenDialogueInfos);
-        target.mShaderOwners.swap(mImpl->mShaderOwners);
-        target.mShaderSceneReset = true;
+        target.mEffectVisualOwners.swap(mImpl->mEffectVisualOwners);
+        target.mEffectVisualSceneReset = true;
         target.mTrace.swap(mImpl->mTrace);
         target.mSequence = mImpl->mSequence;
         target.mNativeSpeech.clear();
@@ -4690,12 +4817,12 @@ namespace MWWorld
         plan->mSequence = state.mScriptEventSequence;
         for (const auto& reference : state.mReferences)
         {
-            validateShaderState(reference, mStore);
+            validateEffectVisualState(reference, mStore);
             if (auto it = reference.mCustomState.find("obscript.conversation"); it != reference.mCustomState.end())
                 plan->mConversations.emplace(reference.mKey, Conversation::decode(std::get<std::string>(it->second)));
             if (std::any_of(reference.mCustomState.begin(), reference.mCustomState.end(),
-                    [](const auto& entry) { return entry.first.starts_with(ShaderAge); }))
-                plan->mShaderOwners.insert(reference.mKey);
+                    [](const auto& entry) { return hasEffectVisual(entry.first); }))
+                plan->mEffectVisualOwners.insert(reference.mKey);
         }
         if (state.mVersion < 64 && !state.mSpokenDialogueInfos.empty())
             throw std::invalid_argument("Spoken dialogue history requires runtime schema64");
@@ -4896,11 +5023,11 @@ namespace MWWorld
     void OblivionScriptManager::writeEffectShaderReport(std::ostream& report) const
     {
         std::size_t index = 0;
-        for (const auto& owner : mShaderOwners)
+        for (const auto& owner : mEffectVisualOwners)
         {
             const auto* state = referenceState(owner);
             if (!state) continue;
-            const Ptr ptr = liveShaderOwner(mWorld, mResolver, owner);
+            const Ptr ptr = liveEffectVisualOwner(mWorld, mResolver, owner);
             const auto* animation = ptr.isEmpty() || !mWorld.mRendering ? nullptr : mWorld.mRendering->getAnimation(ptr);
             const auto* model = animation ? animation->getObjectRoot() : nullptr;
             for (const auto& [name, value] : state->mCustomState)
