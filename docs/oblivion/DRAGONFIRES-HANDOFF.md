@@ -63,3 +63,5 @@ python3 scripts/verify_imperial_dragon_armor.py "$p/ImperialDragonArmorCommissio
 ```
 
 The player equipped all five pieces through the inventory. A cold restart retained each equipped slot and the displayed armor rating of 21. The cuirass tooltip now shows Armor Rating 8, Condition 775/775, Weight 40 (Heavy) and Value 420. Compare `dragon-armor-fitting-20/equipment-labels.jpg` with `dragon-armor-labels-20/CuirassTooltip.jpg`. All 2,374 engine tests passed in `build/bruma-integration/dragon-armor-labels-engine-20`.
+
+Removing the cuirass also revealed a stale inventory portrait. Its armor rating fell to 13 while it continued to show the gold breastplate. The portrait now refreshes its Oblivion meshes from the equipped inventory. In a fresh process the player opened the inventory, removed the cuirass and put it back. The portrait showed the breastplate, the bare torso and the breastplate again as the rating went from 21 to 13 to 21. The three in-game captures are shown together in `dragon-armor-preview-21/PortraitComparison.jpg`. All 2,374 engine tests passed in `build/bruma-integration/dragon-armor-preview-engine-21`.

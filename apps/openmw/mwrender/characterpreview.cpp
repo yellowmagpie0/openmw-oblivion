@@ -398,6 +398,7 @@ namespace MWRender
         bool showCarriedLeft = true;
         if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
         {
+            mAnimation->refreshOblivionPlayerParts();
             groupname = "idle";
             if (iter != inv.end())
             {

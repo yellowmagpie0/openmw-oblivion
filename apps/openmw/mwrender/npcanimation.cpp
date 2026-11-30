@@ -1541,13 +1541,18 @@ namespace MWRender
             if (!mPassivePlayback)
                 static_cast<MWWorld::World*>(static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()))
                     ->oblivionPlayerEquipmentChanged();
-            mOblivionParts.clear();
-            mNodeMap.clear();
-            mNodeMapCreated = false;
-            mOblivionFaceMorphs.clear();
-            updateOblivionPlayerParts();
-            refreshAnimationBindings();
+            refreshOblivionPlayerParts();
         }
+    }
+
+    void NpcAnimation::refreshOblivionPlayerParts()
+    {
+        mOblivionParts.clear();
+        mNodeMap.clear();
+        mNodeMapCreated = false;
+        mOblivionFaceMorphs.clear();
+        updateOblivionPlayerParts();
+        refreshAnimationBindings();
     }
 
     void NpcAnimation::itemAdded(const MWWorld::ConstPtr& item, int count)
