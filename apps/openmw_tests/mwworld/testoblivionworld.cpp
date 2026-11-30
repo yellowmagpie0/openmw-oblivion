@@ -37602,6 +37602,7 @@ TEST(OblivionWorldTest, AutonomousPlayerCombatRequiresHostilityResidenceAndDetec
         fixture.mPhysics->addActor(actor, VFS::Path::toNormalized("meshes/factory-weapon.nif"));
         fixture.mPhysics->addActor(player, VFS::Path::toNormalized("meshes/factory-weapon.nif"));
         const auto acquire = [&] { return MWMechanics::acquireOblivionPlayerCombat(world, actor); };
+        combat.setNonPlayerBaseValue(actor, 34, 50, residents);
         EXPECT_FALSE(acquire()); // Zero aggression never starts a fight.
         combat.setNonPlayerBaseValue(actor, 33, 5, residents);
         EXPECT_FALSE(acquire()); // The scared tutorial rat's nonpositive score.
@@ -37744,6 +37745,10 @@ TEST(OblivionWorldTest, AutonomousCombatAcquiresNearestDetectedHostileNpcWithout
     // Candidate order must not turn a closer friend or an earlier farther foe
     // into the selected target. Rejected candidates never construct controllers.
     const std::array candidates{farther, friendly, nearer};
+    combat.setNonPlayerBaseValue(actor, 34, 0, residents);
+    EXPECT_FALSE(MWMechanics::acquireOblivionCombat(world, actor, candidates));
+    EXPECT_EQ(combat.combatRandomState(), random);
+    combat.setNonPlayerBaseValue(actor, 34, 50, residents);
     ASSERT_TRUE(MWMechanics::acquireOblivionCombat(world, actor, candidates));
     EXPECT_EQ(world.getOblivionCombatTarget(key), nearer.getCellRef().getFormKey());
     const auto before = world.captureOblivionRuntimeState();

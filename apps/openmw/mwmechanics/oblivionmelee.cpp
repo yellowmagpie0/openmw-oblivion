@@ -503,6 +503,10 @@ namespace MWMechanics
             || ai->isRestrained(actor) || ai->isRidingHorse(actor)
             || oblivionParalyzed(world, actor) || oblivionKnockedState(world, actor) != 0)
             return false;
+        // Aggressive wildlife can detect an enemy without choosing to attack.
+        // A zero-confidence actor keeps its package and cannot initiate melee.
+        if (combat->getNonPlayerIntegerValue(actor, 34) <= 0)
+            return false;
         if (const auto* state = ai->state(actor); state && state->mPackageType == ESM4::AIPackageType::Sleep
             && (state->mPhase == ESM4::PackagePhase::Act || state->mPhase == ESM4::PackagePhase::Wait))
             return false;

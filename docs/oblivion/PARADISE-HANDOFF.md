@@ -12,7 +12,13 @@ Before the repair, the fork looked for the spell in Martin’s inventory and int
 
 The repaired fork resumed the interrupted ritual from the original stage 15 save. Martin cast once, the original scripts animated the door and drawing, both stones disappeared, and the player used the portal. Paradise stage 20 and the closed entrance survived a fresh process. The mid-cast save retained one point of weakness with 9.79 seconds left. Another save and restart preserved the partially elapsed effect, which expired in the hall and restored Martin’s resistance. The statue remained in Bruma with the player’s gear, minus the torch removed by the original script. The recorded character uses the authored male Imperial appearance. Customized player appearance and other actor-copy uses have not been verified.
 
-The player walked from the arrival point to Kathutet’s bridge. A deer killed Kathutet before the first conversation. The next replay starts on the hill, before that fight, at `paradise-portal-course-04/user/saves/Bendu_Olo/SavageGardenHill.omwsave` under the replay directory. The Bands of the Chosen, the Forbidden Grotto, Mankar Camoran and the return to Martin remain ahead.
+## The Savage Garden
+
+The player followed the road to Kathutet’s bridge. In the first run a deer killed Kathutet before his greeting. Its authored aggression is 100 and its confidence is zero. The fork checked confidence when an actor retaliated, but ignored it when an actor initiated melee.
+
+In the original game the same doe base stayed out of combat with Kathutet at the bridge. He retained all 84 health. Raising the deer’s confidence to 100 made it engage and reduced his health to 80.56. The paired captures are `active-passive.jpg` and `active-confident.jpg` in `build/bruma-integration/replay/original-paradise-deer-01`. Kathutet was enabled and restrained throughout both observations. The candidate excludes actors with zero confidence from voluntary melee acquisition.
+
+On replay from SavageGardenHill, Kathutet greeted the player. The player asked about Mankar, chose battle, defeated Kathutet, took the Bands of the Chosen from his body and equipped them. The original item script advanced Paradise to stage 45 and showed the wrist-lock message. A cold reload preserved the equipped bands and their script identity. The player has entered the Flooded Grotto. Resume from `paradise-bridge-course-05/user/saves/Bendu_Olo/FloodedGrotto.omwsave` under the replay directory. The next door leads to the Forbidden Grotto. Eldamil, Mankar and the return to Martin remain ahead.
 
 ## Verification
 
@@ -27,3 +33,12 @@ python3 scripts/verify_paradise_portal.py "$r/paradise-course-01/$s/PortalSpellI
 ```
 
 The runtime build and 2,373 engine and 3,340 component tests passed. The independent Python gate passed 628 tests. Build fingerprints, test inventories and logs are in `build/bruma-integration/paradise-portal-checks-02/verification.json` and `build/bruma-integration/paradise-portal-python-03/verification.json`.
+
+The wildlife change passed all 2,373 engine tests. The inventory and results are in `build/bruma-integration/paradise-deer-checks-01/verification.json`. Replay the save checks with the same `r` and `s` variables as above.
+
+```sh
+p="$r/paradise-bridge-course-05"
+python3 scripts/verify_paradise_bands.py "$r/paradise-portal-course-04/$s/SavageGardenHill.omwsave" \
+  "$p/$s/KathutetDefeated.omwsave" "$p/$s/BandsOfTheChosen.omwsave" "$p/$s/BandsEquipped.omwsave" \
+  "$r/paradise-bands-cold-05b/$s/Reloaded.omwsave" "$p/console.log"
+```
