@@ -1,9 +1,27 @@
 # Blood of the Divines
 
-Resume from `ArmorRecovered.omwsave` in
-`build/bruma-integration/replay/sancre-armor-course-01/user/saves/Bendu_Olo/`.
-Return to Cloud Ruler Temple and give Martin the armor. Blood of the Divines
-is at stage 80.
+Martin accepted the cuirass in Cloud Ruler Temple's West Wing, completing
+Blood of the Divines. He asked the player to recover the Great Welkynd Stone
+and revealed Miscarcand on the map. Resume from `MiscarcandAssigned.omwsave`
+in `build/bruma-integration/replay/sancre-armor-course-01/user/saves/Bendu_Olo/`.
+Miscarcand is at stage 10.
+
+The player walked out of Sancre Tor with the armor. A pursuing skeleton
+archer prevented fast travel until it died. The player then traveled to
+Wildeye Stables, walked to Cloud Ruler Temple and spoke with Martin.
+
+The fresh process in `miscarcand-course-01` saved MiscarcandAssignmentReloaded.
+The following check reads all three binary saves and the original dialogue log.
+It covers the inventory script owner, both quest stages, spoken responses
+and the revealed map marker.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+a="$r/sancre-armor-course-01"
+python3 scripts/verify_sancre_delivery.py "$a/$s/BeforeGivingMartinArmor.omwsave" \
+  "$a/$s/MiscarcandAssigned.omwsave" "$r/miscarcand-course-01/$s/MiscarcandAssignmentReloaded.omwsave" "$a/console.log"
+```
 
 ## Prison checkpoints
 
