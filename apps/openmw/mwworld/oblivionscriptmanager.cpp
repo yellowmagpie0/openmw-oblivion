@@ -2966,6 +2966,11 @@ namespace MWWorld
             return std::int64_t(MWBase::Environment::get().getMechanicsManager()->checkAnimationPlaying(
                 ptr, Misc::StringUtils::lowerCase(group)));
         }
+        if (name == "essentialdeathreload")
+        {
+            MWBase::Environment::get().getStateManager()->requestDefeatReload(ObScript::valueString(argument(0)));
+            return std::int64_t(0);
+        }
         if (name == "message" || name == "messagebox")
         {
             NativeMessageFormatter formatter(arguments);

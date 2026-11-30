@@ -38,7 +38,8 @@ namespace MWState
     private:
         RetainedRuntime::Data* mRetainedRuntime = nullptr;
         bool mQuitRequest;
-        bool mAskLoadRecent;
+        enum class LoadPrompt { None, Recent, Defeat };
+        LoadPrompt mLoadPrompt = LoadPrompt::None;
         bool mNewGameRequest = false;
         bool mAutosaveRequested = false;
         std::optional<std::pair<const Character*, std::filesystem::path>> mLoadRequest;
@@ -68,6 +69,7 @@ namespace MWState
         bool hasQuitRequest() const override;
 
         void askLoadRecent() override;
+        void requestDefeatReload(std::string_view message) override;
 
         void requestNewGame() override { mNewGameRequest = true; }
         void requestLoad(const Character* character, const std::filesystem::path& filepath) override

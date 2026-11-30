@@ -56,6 +56,7 @@ namespace MWGui
         bool onControllerButtonEvent(const SDL_ControllerButtonEvent& arg) override;
 
         void setVisible(bool visible) override;
+        void showSaveGameDialog(bool load);
 
         void onFrame(float) override;
 

@@ -49,6 +49,8 @@
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
 
+#include "../mwgui/mainmenu.hpp"
+
 #include "../mwworld/cellstore.hpp"
 #include "../mwworld/preparedsaverecords.hpp"
 #include "../mwworld/containerstore.hpp"
@@ -76,7 +78,7 @@ struct MWState::StateManager::RetainedRuntime::Data
     Character* mCharacter = nullptr;
     double mTimePlayed = 0;
     std::filesystem::path mLastSavegame;
-    bool mAskLoadRecent = false;
+    LoadPrompt mLoadPrompt = LoadPrompt::None;
     bool mAutosaveRequested = false;
     bool mDetached = false;
     bool mOriginalSelected = false;
@@ -87,7 +89,7 @@ struct MWState::StateManager::RetainedRuntime::Data
         swap(mOwner->mState, mState);
         swap(mOwner->mTimePlayed, mTimePlayed);
         swap(mOwner->mLastSavegame, mLastSavegame);
-        swap(mOwner->mAskLoadRecent, mAskLoadRecent);
+        swap(mOwner->mLoadPrompt, mLoadPrompt);
         swap(mOwner->mAutosaveRequested, mAutosaveRequested);
         auto* current = mOwner->mCharacterManager.getCurrentCharacter();
         mOwner->mCharacterManager.setCurrentCharacter(mCharacter);
@@ -162,6 +164,7 @@ void MWState::StateManager::cleanup(bool force)
         mCharacterManager.setCurrentCharacter(nullptr);
         mTimePlayed = 0;
         mLastSavegame.clear();
+        mLoadPrompt = LoadPrompt::None;
 
         mState = State_NoGame;
         MWBase::Environment::get().getLuaManager()->noGame();
@@ -196,7 +199,6 @@ std::map<int, int> MWState::StateManager::buildContentFileIndexMap(const ESM::ES
 
 MWState::StateManager::StateManager(const std::filesystem::path& saves, const std::vector<std::string>& contentFiles)
     : mQuitRequest(false)
-    , mAskLoadRecent(false)
     , mState(State_NoGame)
     , mCharacterManager(saves, contentFiles)
     , mTimePlayed(0)
@@ -213,12 +215,20 @@ bool MWState::StateManager::hasQuitRequest() const
     return mQuitRequest;
 }
 
+void MWState::StateManager::requestDefeatReload(std::string_view message)
+{
+    if (mLoadPrompt != LoadPrompt::None || mState != State_Running)
+        return;
+    MWBase::Environment::get().getWindowManager()->interactiveMessageBox(message, { "#{Interface:OK}" });
+    mLoadPrompt = LoadPrompt::Defeat;
+}
+
 void MWState::StateManager::askLoadRecent()
 {
     if (MWBase::Environment::get().getWindowManager()->getMode() == MWGui::GM_MainMenu)
         return;
 
-    if (!mAskLoadRecent)
+    if (mLoadPrompt == LoadPrompt::None)
     {
         if (mLastSavegame.empty()) // no saves
         {
@@ -247,7 +257,7 @@ void MWState::StateManager::askLoadRecent()
             auto l10n = MWBase::Environment::get().getL10nManager()->getContext("OMWEngine");
             std::string message = l10n->formatMessage("AskLoadLastSave", { "save" }, { L10n::toUnicode(saveName) });
             MWBase::Environment::get().getWindowManager()->interactiveMessageBox(message, buttons);
-            mAskLoadRecent = true;
+            mLoadPrompt = LoadPrompt::Recent;
         }
     }
 }
@@ -1106,13 +1116,24 @@ void MWState::StateManager::update(float duration)
     mTimePlayed += duration;
 
     // Note: It would be nicer to trigger this from InputManager, i.e. the very beginning of the frame update.
-    if (mAskLoadRecent)
+    if (mLoadPrompt != LoadPrompt::None)
     {
         int iButton = MWBase::Environment::get().getWindowManager()->readPressedButton();
         MWState::Character* curCharacter = getCurrentCharacter();
-        if (iButton == 0 && curCharacter)
+        if (iButton >= 0 && mLoadPrompt == LoadPrompt::Defeat)
         {
-            mAskLoadRecent = false;
+            mLoadPrompt = LoadPrompt::None;
+            endGame();
+            const auto windows = MWBase::Environment::get().getWindowManager();
+            windows->pushGuiMode(MWGui::GM_MainMenu);
+            if (characterBegin() != characterEnd())
+                for (auto* window : windows->getGuiModeWindows(MWGui::GM_MainMenu))
+                    if (auto* menu = dynamic_cast<MWGui::MainMenu*>(window))
+                        menu->showSaveGameDialog(true);
+        }
+        else if (iButton == 0 && curCharacter)
+        {
+            mLoadPrompt = LoadPrompt::None;
             // Load last saved game for current character
             // loadGame resets the game state along with mLastSavegame so we want to preserve it
             const std::filesystem::path filePath = std::move(mLastSavegame);
@@ -1120,7 +1141,7 @@ void MWState::StateManager::update(float duration)
         }
         else if (iButton == 1)
         {
-            mAskLoadRecent = false;
+            mLoadPrompt = LoadPrompt::None;
             MWBase::Environment::get().getWindowManager()->pushGuiMode(MWGui::GM_MainMenu);
         }
     }

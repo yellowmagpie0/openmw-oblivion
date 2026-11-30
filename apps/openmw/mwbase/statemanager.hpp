@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <list>
 #include <string>
+#include <string_view>
 
 namespace MWState
 {
@@ -43,6 +44,7 @@ namespace MWBase
         virtual bool hasQuitRequest() const = 0;
 
         virtual void askLoadRecent() = 0;
+        virtual void requestDefeatReload(std::string_view message) = 0;
 
         virtual void requestNewGame() = 0;
         virtual void requestLoad(const MWState::Character* character, const std::filesystem::path& filepath) = 0;

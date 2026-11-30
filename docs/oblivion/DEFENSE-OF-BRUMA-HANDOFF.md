@@ -148,3 +148,17 @@ q="$r/great-lesser-close-cold-01"
 python3 scripts/verify_bruma_lesser_gate_closure.py "$r/defense-first-wave-01/$s/GreatGateOpen.omwsave" \
   "$p/$s/Reloaded.omwsave" "$q/$s/Reloaded.omwsave" "$p/console.log" "$q/console.log"
 ```
+
+Letting the timer expire advanced Great Gate to stage 40. Five seconds later,
+the original script called EssentialDeathReload with Martin's defeat text.
+On the baseline the quest kept issuing the unsupported command. The repair
+showed the authored text once with an OK button, then opened the load menu.
+Choosing the earlier guard tower slot restored the active quest and its timer.
+The original executable command at 005071D0 opens a single-button dialog.
+Its saved-game callback at 0065DC00 enters 005AEA60 and opens
+`Data/Menus/Options/load_menu.xml`.
+
+The exercised UI, both load events and the subsequent normal save are in
+`build/bruma-integration/replay/great-defeat-ui-01/`. See `defeat.jpg`,
+`load-choice.jpg`, `events.jsonl` and `verification.txt`. The full engine gate
+is recorded in `build/bruma-integration/great-defeat-checks-01/verification.json`.

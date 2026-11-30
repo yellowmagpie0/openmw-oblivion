@@ -207,17 +207,20 @@ namespace MWGui
             }
         }
         else if (name == "loadgame" || name == "savegame")
-        {
-            if (!mSaveGameDialog)
-                mSaveGameDialog = std::make_unique<SaveGameDialog>();
-            mSaveGameDialog->setLoadOrSave(name == "loadgame");
-            mSaveGameDialog->setVisible(true);
-        }
+            showSaveGameDialog(name == "loadgame");
 
         if (winMgr->isSettingsWindowVisible() || name == "options")
         {
             winMgr->toggleSettingsWindow();
         }
+    }
+
+    void MainMenu::showSaveGameDialog(bool load)
+    {
+        if (!mSaveGameDialog)
+            mSaveGameDialog = std::make_unique<SaveGameDialog>();
+        mSaveGameDialog->setLoadOrSave(load);
+        mSaveGameDialog->setVisible(true);
     }
 
     bool MainMenu::onControllerButtonEvent(const SDL_ControllerButtonEvent& arg)
