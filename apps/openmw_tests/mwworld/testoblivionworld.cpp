@@ -1807,6 +1807,29 @@ namespace
         EXPECT_EQ(world.getOblivionCombatService()->findActorLife(context.mSelf), nullptr);
     }
 
+    TEST(OblivionWorldTest, NoRumorsOverrideBelongsToTheActorReference)
+    {
+        NativeWorldFixture fixture;
+        auto& world = fixture.mWorld;
+        MWClass::Npc::registerSelf();
+        world.setupPlayer();
+        const auto actor = addNativeNpc(fixture, 0x900);
+        const auto other = addNativeNpc(fixture, 0x901);
+        world.getWorldModel().registerPtr(actor);
+        world.getWorldModel().registerPtr(other);
+        acceptNativeSnapshot(fixture, captureNativeActorState(fixture, actor));
+        MWWorld::OblivionScriptManager host(world, world.getStore(), {"headless.esm"});
+        ObScript::RuntimeContext context;
+        context.mSelf = actor.getCellRef().getFormKey();
+        const bool inherited = host.hasNoRumors(other.getCellRef().getFormKey());
+        for (const bool value : {!inherited, inherited})
+        {
+            host.call("SetNoRumors", {}, {std::int64_t(value)}, context, {});
+            EXPECT_EQ(ObScript::asInteger(host.call("GetNoRumors", {}, {}, context, {})), value);
+            EXPECT_EQ(host.hasNoRumors(other.getCellRef().getFormKey()), inherited);
+        }
+    }
+
     TEST(OblivionWorldTest, ScriptUnconsciousnessCanBeClearedWithoutChangingHealthOrThePlayer)
     {
         NativeWorldFixture fixture;

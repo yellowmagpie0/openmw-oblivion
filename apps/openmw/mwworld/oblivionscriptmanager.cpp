@@ -2394,6 +2394,29 @@ namespace MWWorld
         if (inserted) mSuppressedActivations.erase(key);
     }
 
+    bool OblivionScriptManager::hasNoRumors(const ESM::FormKey& actor) const
+    {
+        const auto key = ESM4::runtimeReferenceKey(actor);
+        const auto base = mWorld.getOblivionReferenceBaseKey(key);
+        if (!base) return false;
+        const auto* npc = mStore.search<ESM4::Npc>(*base);
+        if (!npc) return mStore.search<ESM4::Creature>(*base) != nullptr;
+        if (key == ESM::FormKey::dynamic("player", 1))
+        {
+            if (mWorld.mOblivionRuntimeState)
+            {
+                const auto& values = mWorld.mOblivionRuntimeState->mPlayer.mActorValues;
+                if (auto it = values.find(NoRumorsKey); it != values.end()) return it->second != 0;
+            }
+        }
+        else if (const auto* state = referenceState(key))
+        {
+            if (auto it = state->mCustomState.find(NoRumorsKey); it != state->mCustomState.end())
+                return it->second == ESM4::RuntimeValue(true);
+        }
+        return (npc->mBaseConfig.tes4.flags & ESM4::Npc::TES4_NoRumors) != 0;
+    }
+
     bool OblivionScriptManager::isUnconscious(const ESM::FormKey& actor) const
     {
         if (!mWorld.mOblivionRuntimeState) return false;
@@ -3793,6 +3816,32 @@ namespace MWWorld
             trace(name + " actor=" + objectKey().serialize() + " threat=" + threat->serialize()
                 + " applied=" + (applied ? "true" : "false"));
             return std::int64_t(applied);
+        }
+        if (name == "getnorumors")
+            return std::int64_t(hasNoRumors(objectKey()));
+        if (name == "setnorumors")
+        {
+            const auto key = ESM4::runtimeReferenceKey(objectKey());
+            const auto base = mWorld.getOblivionReferenceBaseKey(key);
+            const auto* npc = base ? mStore.search<ESM4::Npc>(*base) : nullptr;
+            if (!npc) return std::int64_t(0);
+            const bool value = ObScript::asInteger(argument(0)) != 0;
+            const bool inherited = (npc->mBaseConfig.tes4.flags & ESM4::Npc::TES4_NoRumors) != 0;
+            if (key == ESM::FormKey::dynamic("player", 1))
+            {
+                if (!mWorld.mOblivionRuntimeState)
+                    mWorld.mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+                auto& values = mWorld.mOblivionRuntimeState->mPlayer.mActorValues;
+                if (value == inherited) values.erase(NoRumorsKey);
+                else values[NoRumorsKey] = value;
+            }
+            else if (auto* state = referenceState(key))
+            {
+                if (value == inherited) state->mCustomState.erase(NoRumorsKey);
+                else state->mCustomState[NoRumorsKey] = value;
+            }
+            trace(name + " actor=" + key.serialize() + " value=" + (value ? "1" : "0"));
+            return std::int64_t(0);
         }
         if (name == "getunconscious")
             return std::int64_t(isUnconscious(objectKey()));

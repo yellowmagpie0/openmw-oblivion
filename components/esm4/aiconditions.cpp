@@ -491,6 +491,7 @@ namespace ESM4
             case 306: return "IsActorUsingATorch";
             case 310: return "GetInWorldspace";
             case 312: return "GetPCMiscStat";
+            case 320: return "GetNoRumors";
             case 327: return "IsRidingHorse";
             case 329: return "IsTurnArrest";
             case 332: return "IsInDangerousWater";

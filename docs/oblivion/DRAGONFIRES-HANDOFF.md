@@ -30,4 +30,19 @@ q=build/bruma-integration/replay/dragonfire-finale-16
 python3 scripts/verify_dragonfires_finale.py "$q/user/saves/Bendu_Olo/DragonfiresRelit.omwsave" "$q/console.log"
 ```
 
-After the ending, the Cheydinhal survivors' setup script repeats every frame when it encounters SetNoRumors. The armor reward also remains to be collected at the Imperial Legion armory after two weeks.
+## The Cheydinhal survivors
+
+Finishing the main quest starts MS13Alt. Its first update used to move Farwil and Bremman every frame because SetNoRumors interrupted the script before it could retire three siege guards and set PostMQSetup. Both NPC bases have the No Rumors flag. The original executable's setter at `0x50D7B0` compares the requested value with the base flag and stores a difference on the reference. Its getter at `0x5E1E30` checks the reference before the NPC base. The original Oblivion.exe SHA-256 is `a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6`.
+
+Loading the completed DragonfiresRelit save now finishes the interrupted setup. Farwil and Bremman can give rumors, and the three siege guards are disabled. A second process loaded that save and preserved both reference overrides and the completed script local.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+python3 scripts/verify_dragonfires_survivors.py "$r/dragonfire-aftermath-17/$s/CheydinhalSurvivors.omwsave" \
+    "$r/dragonfire-aftermath-cold-17/$s/SurvivorsReloaded.omwsave" "$r/dragonfire-aftermath-17/console.log"
+```
+
+All 3,340 component tests and 2,374 engine tests passed. The inventories and reports are in `build/bruma-integration/dragonfire-aftermath-components-17` and `build/bruma-integration/dragonfire-aftermath-engine-17`.
+
+The player also traveled to Imperial City Prison from the Temple District, opened the iron gate and found the armory locked at level 90 before the two-week deadline. The screenshot is `dragonfire-aftermath-cold-17/ArmoryBeforeCommission.jpg`. The remaining reward check is to collect the suit after the deadline.

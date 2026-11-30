@@ -2097,6 +2097,8 @@ namespace MWMechanics
                 }
                 catch (const std::invalid_argument&) { return ESM4::ConditionValue::unsupported(); }
             }
+            if (function == "GetNoRumors")
+                return value(mWorld.getOblivionScriptManager() && mWorld.getOblivionScriptManager()->hasNoRumors(subjectKey));
             if (function == "GetIsAlerted")
                 return value(mWorld.getOblivionAlerted(subjectKey) ? 1.0 : 0.0);
             if (function == "GetDead" || function == "GetAttacked")
@@ -2998,6 +3000,8 @@ namespace MWMechanics
                 });
                 return value(count);
             }
+            if (function == "GetNoRumors")
+                return value(mWorld.getOblivionScriptManager() && mWorld.getOblivionScriptManager()->hasNoRumors(actorKey(subjectPtr)));
             if (function == "GetIsAlerted")
                 return value(mWorld.getOblivionAlerted(actorKey(subjectPtr)) ? 1.0 : 0.0);
             if (function == "GetUnconscious")

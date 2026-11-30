@@ -104,6 +104,8 @@ namespace MWWorld
         void markTalkedToPlayer(const ESM::FormKey& actor);
         std::uint32_t playerMiscStat(std::int64_t index) const;
         bool playerIsMurderer() const;
+        static constexpr char NoRumorsKey[] = "obscript.no_rumors";
+        bool hasNoRumors(const ESM::FormKey& actor) const;
         bool isUnconscious(const ESM::FormKey& actor) const;
         bool isScriptActivating(const ESM::FormKey& key) const { return mSuppressedActivations.contains(key); }
         std::int64_t playerInfamy() const;

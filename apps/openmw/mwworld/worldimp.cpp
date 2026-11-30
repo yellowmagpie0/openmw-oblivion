@@ -2510,6 +2510,7 @@ namespace MWWorld
                         || reference.mCustomState.contains("native.fire.spell")
                         || reference.mCustomState.contains("native.charm.spell")
                         || reference.mCustomState.contains("native.package.lock_projection_pending")
+                        || reference.mCustomState.contains(OblivionScriptManager::NoRumorsKey)
                         || reference.mCustomState.contains("obscript.unconscious")
                         || reference.mCustomState.contains("native.levelled_actor.level"))
                     && !captured.contains(reference.mKey))
