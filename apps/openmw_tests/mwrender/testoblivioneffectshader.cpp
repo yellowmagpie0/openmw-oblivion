@@ -6,7 +6,10 @@
 #include <components/resource/resourcesystem.hpp>
 #include <components/resource/scenemanager.hpp>
 #include <components/sceneutil/lightmanager.hpp>
+#include <components/sceneutil/morphgeometry.hpp>
+#include <components/sceneutil/riggeometry.hpp>
 #include <components/sceneutil/shadow.hpp>
+#include <components/sceneutil/skeleton.hpp>
 #include <components/shader/shadermanager.hpp>
 #include <components/vfs/filesystemarchive.hpp>
 #include <components/vfs/manager.hpp>
@@ -143,6 +146,42 @@ namespace
             EXPECT_LE(position.y(),1980); EXPECT_GE(position.y(),1880);
             EXPECT_LE((position.x()-1010) + (1980-position.y()),100.001);
             EXPECT_GT(system->getParticle(i)->getCurrentAlpha(),0); // Raw byte3 is zero.
+        }
+    }
+
+    TEST(OblivionEffectShader, EmitsFromModelsWithRiggedOrMorphedGeometry)
+    {
+        for (const bool rigged : {true, false})
+        {
+            SCOPED_TRACE(rigged ? "rigged" : "morphed");
+            Fixture f;
+            auto* local = f.mRoot->getChild(0)->asGroup();
+            osg::ref_ptr<osg::Geometry> geometry = local->getChild(0)->asGeometry();
+            if (rigged)
+            {
+                auto* skeleton = new SceneUtil::Skeleton;
+                auto* bone = new osg::MatrixTransform;
+                bone->setName("Emitter bone");
+                skeleton->addChild(bone);
+                skeleton->addChild(local);
+                f.mRoot->setChild(0, skeleton);
+                auto* drawable = new SceneUtil::RigGeometry;
+                drawable->setSourceGeometry(geometry);
+                drawable->setBoneInfo({{"Emitter bone", osg::BoundingSpheref(osg::Vec3f{}, 100), osg::Matrixf{}}});
+                drawable->setInfluences({{{0, 1.f}}, {{0, 1.f}}, {{0, 1.f}}});
+                local->setChild(0, drawable);
+            }
+            else
+            {
+                auto* drawable = new SceneUtil::MorphGeometry;
+                drawable->setSourceGeometry(geometry);
+                local->setChild(0, drawable);
+            }
+            f.advance(.3, .3);
+            const auto stats = MWRender::inspectOblivionParticleShader(*f.mRoot, "fire");
+            EXPECT_EQ(stats.mInstances, 1);
+            EXPECT_EQ(stats.mSurfaceTriangles, 1);
+            EXPECT_GT(stats.mParticles, 0);
         }
     }
 

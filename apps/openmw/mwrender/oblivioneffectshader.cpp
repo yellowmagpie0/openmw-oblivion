@@ -97,16 +97,25 @@ namespace MWRender
             }
             void apply(osg::Drawable& drawable) override
             {
-                if (dynamic_cast<SceneUtil::RigGeometry*>(&drawable)
-                    || dynamic_cast<SceneUtil::MorphGeometry*>(&drawable))
-                    throw std::invalid_argument("TES4 particle surface currently requires rigid geometry");
-                if (!drawable.asGeometry()) return;
+                if (const auto* rig = dynamic_cast<const SceneUtil::RigGeometry*>(&drawable))
+                {
+                    if (!rig->getSourceGeometry())
+                        return;
+                }
+                else if (const auto* morph = dynamic_cast<const SceneUtil::MorphGeometry*>(&drawable))
+                {
+                    if (!morph->getSourceGeometry())
+                        return;
+                }
+                else if (!drawable.asGeometry())
+                    return;
                 osg::TriangleFunctor<CollectTriangles> collect;
                 collect.mTriangles = &mTriangles;
                 // The instance root's own transform is already in the later
                 // update path. Collect only its descendants in model space.
                 const auto& path = getNodePath();
                 collect.mTransform = osg::computeLocalToWorld(osg::NodePath(path.begin() + 1, path.end()));
+                // Rig and morph drawables expose their current vertex buffers through PrimitiveFunctor.
                 drawable.accept(collect);
             }
         };
