@@ -1347,6 +1347,58 @@ namespace MWMechanics
             live.mLastRiddenHorse = persistedLastRiddenHorse;
     }
 
+    void OblivionAiService::clearPackageRoute(LiveActor& live)
+    {
+        live.mRoute.clear();
+        live.mContinuousRoute.clear();
+        live.mRouteCursor = 0;
+        live.mContinuousRouteCursor = 0;
+        live.mContinuousRouteEndCursor.reset();
+        live.mForeignRouteTarget.reset();
+        live.mRouteDoor.reset();
+    }
+
+    void OblivionAiService::onScriptedMove(const MWWorld::Ptr& actor)
+    {
+        requireMutableRuntime();
+        if (!nativeActor(actor))
+            return;
+        const auto found = mActors.find(actorKey(actor));
+        if (found == mActors.end())
+            return;
+
+        auto& live = found->second;
+        // A script can move a newly resident actor before AI has ever
+        // observed its physical position. Retire the previous abstract
+        // position before synchronizing or promotion can undo the move.
+        live.mAbstractPositionDirty = false;
+        live.mPendingRealization = false;
+        synchronizeIdentity(live, actor);
+
+        clearPackageRoute(live);
+        live.mCombatRoute = {};
+        live.mGreetingRoute = {};
+        live.mEscortRoute = {};
+        live.mFollowObstacle.clear();
+        releasePhysicalDoorCollision(actor, live);
+        live.mPendingDoor = false;
+        live.mPhysicalDoorOpened = false;
+        if (live.mState.mPhase == ESM4::PackagePhase::Path || live.mState.mPhase == ESM4::PackagePhase::Door
+            || live.mState.mPhase == ESM4::PackagePhase::Stalled)
+        {
+            live.mState.mDoor = {};
+            live.mState.mPathgrid = {};
+            live.mState.mPathNode = 0;
+            live.mState.mRouteGeneration = 0;
+            live.mState.mNoProgressSeconds = 0.f;
+            live.mState.mRepathAttempts = 0;
+            live.mState.mInterruptionReason.clear();
+            setPhase(live, ESM4::PackagePhase::Resolve);
+        }
+        if (actor.getRefData().getCustomData())
+            stopMovement(actor);
+    }
+
     const ESM4::AIPackage* OblivionAiService::package(const ESM::FormKey& key) const
     {
         return key.isNull() ? nullptr : mWorld.mStore.search<ESM4::AIPackage>(key);
@@ -6405,15 +6457,7 @@ namespace MWMechanics
             // Logical routes do not contain a resident Recast corridor. The
             // next update must build one from the newly realized position.
             if (live.mState.mPhase == ESM4::PackagePhase::Path)
-            {
-                live.mRoute.clear();
-                live.mContinuousRoute.clear();
-                live.mRouteCursor = 0;
-                live.mContinuousRouteCursor = 0;
-                live.mContinuousRouteEndCursor.reset();
-                live.mForeignRouteTarget.reset();
-                live.mRouteDoor.reset();
-            }
+                clearPackageRoute(live);
             logEvent("low-process-reconcile", live,
                 "bounded-route-position from=" + currentCell.serialize() + " to=" + live.mState.mCell.serialize());
             return true;

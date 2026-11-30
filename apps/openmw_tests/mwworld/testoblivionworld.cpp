@@ -15408,6 +15408,45 @@ namespace
     }
 }
 
+TEST(OblivionWorldTest, NativeScriptedMoveSupersedesUnobservedLowProcessTravel)
+{
+    PopulatedMigrationFixture fixture;
+    auto& ai = *fixture.mWorld.getOblivionAiService();
+    auto saved = populatedAiRestore(fixture);
+    auto& travel = saved.mActorAi.front();
+    travel.mLastValidPosition.pos[0] = 1024.f;
+    travel.mPackage = saved.mPendingPackageDone.front().mPackage;
+    travel.mSource = ESM4::PackageSource::Base;
+    travel.mPackageType = ESM4::AIPackageType::Travel;
+    travel.mProcedure = ESM4::PackageProcedure::Travel;
+    travel.mPhase = ESM4::PackagePhase::Path;
+    travel.mPathgrid = ESM::FormKey::content("headless.esm", 0xa40);
+    travel.mPathNode = 1;
+    travel.mRouteGeneration = 4;
+    saved.mPendingPackageDone.clear();
+    ai.restore(saved);
+
+    auto landing = fixture.mActor.getRefData().getPosition();
+    landing.pos[0] = 32.f;
+    fixture.mActor.getRefData().setPosition(landing);
+    ai.onScriptedMove(fixture.mActor);
+    ai.commitPendingTransitions();
+
+    ESM4::RuntimeState captured;
+    ai.capture(captured);
+    ASSERT_EQ(captured.mActorAi.size(), 1u);
+    const auto& moved = captured.mActorAi.front();
+    EXPECT_EQ(moved.mCell, travel.mCell);
+    EXPECT_EQ(moved.mLastValidCell, travel.mCell);
+    EXPECT_EQ(moved.mLastValidPosition, landing);
+    EXPECT_EQ(moved.mPackage, travel.mPackage);
+    EXPECT_EQ(moved.mSelectionGeneration, travel.mSelectionGeneration);
+    EXPECT_EQ(moved.mPhase, ESM4::PackagePhase::Resolve);
+    EXPECT_TRUE(moved.mPathgrid.isNull());
+    EXPECT_EQ(moved.mPathNode, 0u);
+    EXPECT_EQ(moved.mRouteGeneration, 0u);
+}
+
 TEST(OblivionWorldTest, NativeAiRestorePreparationDiscardsAndCommitsActorsEventsAndOverlaysOnce)
 {
     PopulatedMigrationFixture fixture;

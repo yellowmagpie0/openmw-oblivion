@@ -3097,6 +3097,8 @@ namespace MWWorld
                 const ESM::Position& position = marker.getRefData().getPosition();
                 const Ptr moved = mWorld.moveObject(ptr, marker.getCell(), position.asVec3(), true, true);
                 mWorld.rotateObject(moved, osg::Vec3f(position.rot[0], position.rot[1], position.rot[2]));
+                if (auto* ai = oblivionAi())
+                    ai->onScriptedMove(moved);
                 trace("moveto ref=" + objectKey().serialize() + " marker=" + markerKey->serialize());
             }
             return std::int64_t(0);

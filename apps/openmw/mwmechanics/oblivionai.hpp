@@ -83,6 +83,7 @@ namespace MWMechanics
 
         bool handles(const MWWorld::ConstPtr& actor) const;
         void update(const MWWorld::Ptr& actor, float duration, bool highProcess);
+        void onScriptedMove(const MWWorld::Ptr& actor);
         // Advance actors whose CellStore is not resident.  This is a state-
         // only low-process pass; promotion to high process resumes the same
         // stable package/route intent through update().
@@ -340,6 +341,7 @@ namespace MWMechanics
 
         LiveActor& ensure(const MWWorld::ConstPtr& actor);
         static void setPhase(LiveActor& live, ESM4::PackagePhase phase);
+        static void clearPackageRoute(LiveActor& live);
         void dispatchPendingPackageDone();
         void synchronizeIdentity(LiveActor& live, const MWWorld::ConstPtr& actor);
         const ESM4::AIPackage* package(const ESM::FormKey& key) const;
