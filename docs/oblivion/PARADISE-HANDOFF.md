@@ -36,7 +36,16 @@ The repaired fork played all eight turns, recorded their dialogue history and ad
 
 ## The cage ride
 
-The physics solver now carries a grounded actor upward when the animated collision shape beneath their feet rises vertically. Replaying from CageEntry, the player rode down to Z −507.59 and returned to Z 73.26. The save and a fresh-process resave both identify the cage floor as the player's support. The player walked out through the opposite gate and entered the next grotto. The stage 68 script resurrected Eldamil after Orthe killed him. Eldamil then removed the bands, and the player accepted his offer to help defeat Mankar. The stage 72 checkpoint is `paradise-cage-11/user/saves/Bendu_Olo/EldamilRemovesBands.omwsave`. The Terrace of the Dawn and the return to Martin are ahead.
+The physics solver now carries a grounded actor upward when the animated collision shape beneath their feet rises vertically. Replaying from CageEntry, the player rode down to Z −507.59 and returned to Z 73.26. The save and a fresh-process resave both identify the cage floor as the player's support. The player walked out through the opposite gate and entered the next grotto. The stage 68 script resurrected Eldamil after Orthe killed him. Eldamil then removed the bands, and the player accepted his offer to help defeat Mankar. The stage 72 checkpoint is `paradise-cage-11/user/saves/Bendu_Olo/EldamilRemovesBands.omwsave`.
+
+
+## Terrace of the Dawn and Carac Agaialor
+
+The player left through the grotto exit, climbed the Terrace of the Dawn, heard Ruma's invitation at stage 75, entered Carac Agaialor and walked to the throne. It was empty. In the inherited Bruma checkpoint, Dagon Shrine has completed stages 10 and 100. Mankar was still preaching in Lake Arrius. The unmodified arrival is preserved in `paradise-cage-11/user/saves/Bendu_Olo/AtTheThrone.omwsave`.
+
+An isolated original-game probe also reached an empty palace after setting Dagon Shrine to 100 and Paradise to 72. Mankar remained at shrine elevation −492.77. Moving him to the shrine portal's palace exit and reevaluating his package brought him within 510 units of the player and triggered the speech at stage 78. The captures are `original-grotto-water-01/palace-arrival.jpg` and `palace-reconciled.jpg`. The [separately played shrine ceremony](DAGON-SHRINE-CEREMONY.md) verified his arrival in palace cell `01FB1E` through his owned portal.
+
+The onward replay starts from an isolated copy of the stage 72 Terrace save. Two setup commands moved Mankar to the portal exit `01FB1F` and reevaluated his package. The saved actor and AI state both place him in Carac Agaialor with throne package `08ADC1`. This reconstructs one missing prerequisite. The source save and its quest history are preserved. The restart checkpoint is `paradise-shrine-fixture-12/user/saves/Bendu_Olo/ReconciledShrineExit.omwsave`. The palace confrontation and return of the Amulet to Martin are the next acceptance checks.
 
 ## Verification
 
