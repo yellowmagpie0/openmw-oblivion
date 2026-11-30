@@ -156,6 +156,9 @@ def creature_gamepad_setup_only(manifest):
 def is_current_fixture_schema(target, current, minimum):
     """Admit reviewed current schemas without duplicating version lists.
 
+    Versions 107–111 retain quest journal entries, actor base overrides, signed
+    inventory counts, quest book flags and player bound-ability durations.
+    Older seeds receive empty quest book flags and no optional overrides.
     Version106 adds optional Player furniture ownership. Older fixture seeds have
     no seat; current-schema copies preserve the owner and its independent clock.
     Version105 retains generated coating identities and recipient-owned poison
@@ -198,7 +201,7 @@ def is_current_fixture_schema(target, current, minimum):
     Each fixture retains its own minimum schema and complete state assertions.
     """
     return (type(target) is int and type(current) is int and type(minimum) is int
-            and target == current and minimum <= target <= 106)
+            and target == current and minimum <= target <= 111)
 
 
 def creature_passive_course_state(state, actor, abilities, *, stage):

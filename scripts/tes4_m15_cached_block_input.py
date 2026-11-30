@@ -48,6 +48,7 @@ def stage(source: Path, output: Path, recipe: dict) -> dict:
     output.parent.mkdir(parents=True, exist_ok=True)
     runtime.write_save(source, output, state)
     expected = copy.deepcopy(state)
+    runtime._upgrade_quest_books(expected)
     expected['schema_version'] = recipe['target_schema']
     expected.setdefault('native_player_furniture', None)
     expected.setdefault('native_loose_weapons', [])
