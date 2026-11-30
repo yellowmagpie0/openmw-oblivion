@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Chorrol has pledged two soldiers, Chancellor Ocato has given his answer, and Count Janus Hassildor has asked the player to close the Skingrad gate. Continue from the [Skingrad audience](#skingrads-steward-and-the-count) at MQ11 stage 22 in the journal. The next objective is to close the gate and return to the Count for Skingrad’s pledge.
+Chorrol has pledged two soldiers, Chancellor Ocato has given his answer, and Count Janus Hassildor has asked the player to close the Skingrad gate. Continue from [inside the Skingrad gate](#inside-the-skingrad-gate). Both tower locks, the sigil stone and the return audience remain to be verified.
 
 ## Chorrol's request
 
@@ -102,3 +102,14 @@ python3 scripts/verify_skingrad_audience.py "$q/$s/SkingradCountyHall.omwsave" \
 ```
 
 The integration run executed 3,341 component tests and 2,374 engine tests. The inventories, build logs and source fingerprint are in `build/bruma-integration/skingrad-package-checks-27/verification.json`.
+
+## Inside the Skingrad gate
+
+From Hassildor’s audience, the player descended the County Hall stairs, left the castle through the courtyard, walked east across the hills and fought a gate defender. Activating the gate took the player to the Wastes of Oblivion (`OblivionRD004Entrance`). The entrance save retains the Skingrad gate’s pairing with the return gate, Chorrol’s pledge and Skingrad’s journal request. The remaining route goes through the two side towers to release their bridge locks, then to the main tower for the sigil stone.
+
+```sh
+q=build/bruma-integration/replay/skingrad-count-fixed-27
+s=user/saves/Bendu_Olo
+python3 scripts/verify_skingrad_gate_entry.py "$q/$s/SkingradGateRequested.omwsave" \
+    "$q/$s/SkingradGateApproach.omwsave" "$q/console.log" "$q/$s/InsideSkingradGate.omwsave"
+```
