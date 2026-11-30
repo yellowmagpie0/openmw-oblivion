@@ -1,9 +1,10 @@
 # Miscarcand
 
-Miscarcand is complete on the playable Sancre Tor course. Resume **Defense of
-Bruma** from `miscarcand-guardians-course-01/user/saves/Bendu_Olo/DefenseOfBrumaAssigned.omwsave`
-under `build/bruma-integration/replay/`. Martin asks the player to bring the
-Countess of Bruma to the Chapel of Talos for a council of war.
+Miscarcand is complete on the playable Sancre Tor course. The player has
+ordered deployment at the Chapel of Talos. Martin still has his stone-placement
+package from the delivery, interrupted with an unresolved target. Replay from
+`DefenseOfBrumaAssigned.omwsave` in `miscarcand-guardians-course-01/user/saves/Bendu_Olo/`
+under `build/bruma-integration/replay/` to investigate his departure.
 
 The course starts with [Martin's assignment in the West Wing](SANCRE-TOR-HANDOFF.md).
 The player used the West Wing exterior door, traveled to Kvatch by world map
@@ -99,4 +100,23 @@ p="$r/miscarcand-guardians-course-01"
 s=user/saves/Bendu_Olo
 python3 scripts/verify_miscarcand_delivery.py "$p/$s/StoneAtCloudRulerTemple.omwsave" \
   "$p/$s/DefenseOfBrumaAssigned.omwsave" "$r/miscarcand-delivery-cold-01/$s/Reloaded.omwsave" "$p/console.log"
+```
+
+## Defense of Bruma council
+
+The player traveled to Castle Bruma by map and waited overnight for the
+Countess's daytime audience. She accepted Martin's proposal and walked from
+the castle to the Chapel of Talos. Martin, Jauffre and Baurus reached their
+authored chapel markers. The player met the Countess there, selected “Let the
+battle begin” and reached stage 30. Deployment and the siege still need a
+playable check. Martin's `MQ12MartinPlaceWelkyndStone` targets the disabled
+ritual stone 067A33. Its completion callback should enable the stone.
+
+```sh
+r=build/bruma-integration/replay
+p="$r/miscarcand-guardians-course-01"
+s=user/saves/Bendu_Olo
+python3 scripts/verify_bruma_council.py "$p/$s/CountessAcceptsCouncil.omwsave" \
+  "$p/$s/CouncilAssembled.omwsave" "$r/defense-council-cold-01/$s/Reloaded.omwsave" \
+  "$p/$s/DefenseOfBrumaDeployment.omwsave" "$p/console.log"
 ```
