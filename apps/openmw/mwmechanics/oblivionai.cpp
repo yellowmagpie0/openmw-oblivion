@@ -6586,15 +6586,21 @@ namespace MWMechanics
             faceAndMove(actor, point, run, sneak);
             const bool escort = live.mState.mPackageType == ESM4::AIPackageType::Escort;
             const bool approachingBed = live.mState.mPackageType == ESM4::AIPackageType::Sleep;
-            const bool outdoorFollow = mesh && live.mState.mPackageType == ESM4::AIPackageType::Follow
-                && actor.getCell()->isExterior() && live.mIgnoredPhysicalDoor.isNull();
-            if ((!escort && !outdoorFollow && !approachingBed)
+            const bool followingMesh = mesh && (live.mState.mPackageType == ESM4::AIPackageType::Follow
+                || live.mState.mPackageType == ESM4::AIPackageType::Accompany)
+                && live.mIgnoredPhysicalDoor.isNull();
+            if ((!escort && !followingMesh && !approachingBed)
                 || (!live.mState.mDoor.isNull() && (!escort || live.mRouteDoor != live.mState.mDoor)))
                 return;
             // An escort can meet a crowd at a landing or the swung-open leaf
             // in its corridor. Keep steering around obstructions after opening a door.
             const bool wasEvading = live.mFollowObstacle.isEvading();
-            live.mFollowObstacle.update(actor, point, duration, MWWorld::MovementDirectionFlag_Forward);
+            auto directions = MWWorld::MovementDirectionFlags(MWWorld::MovementDirectionFlag_Forward);
+            if (followingMesh && !actor.getCell()->isExterior())
+                directions |= MWWorld::MovementDirectionFlag_Right | MWWorld::MovementDirectionFlag_Left;
+            live.mFollowObstacle.update(actor, point, duration, directions);
+            if (!wasEvading && live.mFollowObstacle.isEvading() && followingMesh)
+                logEvent("follow-obstacle-evade", live, "blocked-mesh-steering");
             if (live.mFollowObstacle.isEvading())
                 live.mFollowObstacle.takeEvasiveAction(actor.getClass().getMovementSettings(actor));
             else if (wasEvading)
