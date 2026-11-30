@@ -17,21 +17,46 @@
 #include <components/esm4/runtimestate.hpp>
 #include <components/esm4/trapdamage.hpp>
 #include <components/misc/convert.hpp>
+#include <components/misc/strings/lower.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <components/nif/physics.hpp>
 #include <components/nifbullet/actorragdoll.hpp>
 #include <components/nifbullet/actorragdollphysics.hpp>
 #include <components/resource/niffilemanager.hpp>
+#include <components/resource/keyframemanager.hpp>
+#include <components/vfs/manager.hpp>
 #include <components/resource/bulletshapemanager.hpp>
 #include <components/resource/bulletshape.hpp>
 #include <components/resource/resourcesystem.hpp>
 #include <components/detournavigator/navigator.hpp>
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <stdexcept>
 
 namespace MWWorld
 {
+    std::optional<ESM::AnimationState::ScriptedAnimation> pendingOblivionActivatorAnimation(
+        const ConstPtr& ptr, Resource::ResourceSystem* resources, std::string_view group)
+    {
+        if (!resources || ptr.getType() != ESM::REC_ACTI4 || group.empty())
+            return std::nullopt;
+        const auto model = ptr.getClass().getCorrectedModel(ptr);
+        if (model.empty() || !resources->getVFS()->exists(model))
+            return std::nullopt;
+        const auto frames = resources->getKeyframeManager()->get(model);
+        const auto groupName = Misc::StringUtils::lowerCase(group);
+        if (!frames || !frames->mTextKeys.hasGroupStart(groupName))
+            return std::nullopt;
+        ESM::AnimationState::ScriptedAnimation pending;
+        pending.mGroup = groupName;
+        const auto sequence = std::ranges::find(frames->mControllerSequences, groupName,
+            &SceneUtil::ControllerSequenceMetadata::mGroup);
+        if (sequence != frames->mControllerSequences.end() && sequence->mCycleType == 0)
+            pending.mLoopCount = std::numeric_limits<uint32_t>::max();
+        return pending;
+    }
+
     bool isOblivionAnimatedReferenceAsset(Nif::FileView file)
     {
         unsigned bodies = 0;

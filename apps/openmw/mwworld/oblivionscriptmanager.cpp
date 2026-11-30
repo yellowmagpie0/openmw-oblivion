@@ -106,6 +106,7 @@
 #include "../mwrender/oblivioneffectshader.hpp"
 #include "../mwsound/sound.hpp"
 #include "action.hpp"
+#include "oblivionanimatedreference.hpp"
 #include "class.hpp"
 #include "containerstore.hpp"
 #include "esmstore.hpp"
@@ -2636,7 +2637,18 @@ namespace MWWorld
         const auto oblivionAi = [&]() { return mWorld.getOblivionAiService(); };
         const auto playAnimation = [&](const Ptr& ptr, const std::string& group, int mode, bool scripted = true) {
             bool played = false;
-            if (!ptr.isEmpty())
+            if (!ptr.isEmpty() && scripted && ptr.getType() == ESM::REC_ACTI4 && ptr.isInCell()
+                && mWorld.mWorldScene && !mWorld.getWorldScene().isCellActive(*ptr.getCell()))
+            {
+                // A linked switch can animate scenery in another cell. The object's
+                // controller picks up its saved animation when that cell becomes active.
+                if (auto pending = pendingOblivionActivatorAnimation(ptr, mWorld.mResourceSystem, group))
+                {
+                    ptr.getRefData().getAnimationState().mScriptedAnims = { std::move(*pending) };
+                    played = true;
+                }
+            }
+            else if (!ptr.isEmpty())
                 played = MWBase::Environment::get().getMechanicsManager()->playAnimationGroup(
                     ptr, Misc::StringUtils::lowerCase(group), mode, 1, scripted);
             persistAnimationState(objectKey(), group, mode, played, scripted);

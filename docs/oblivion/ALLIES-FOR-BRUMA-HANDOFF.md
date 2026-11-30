@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Chorrol has pledged two soldiers, Chancellor Ocato has given his answer, and Count Janus Hassildor has asked the player to close the Skingrad gate. The player released the first Skingrad tower lock. Resume at the [tower span](#the-first-bridge-lock). The crossing, second lock, sigil stone and return audience remain open.
+Chorrol has pledged two soldiers, Chancellor Ocato has given his answer, and Count Janus Hassildor has asked the player to close the Skingrad gate. The player crossed the upper Skingrad span and released both tower locks. Resume from [the left tower](#both-tower-locks). The route to the sigil stone and the return audience remain open.
 
 ## Chorrol's request
 
@@ -133,3 +133,24 @@ python3 scripts/verify_skingrad_mine_release.py "$q/console.log" "$q/$s/Skingrad
 In the fork, the player reached the Geared Batten at the top of the right tower and released the first lock. Its linked gears activated the exterior tower span. The span's forward animation returned `played=false` while the player was indoors. On leaving through the high door the player walked out onto the span and fell through the gap to the valley floor. Use `skingrad-count-fixed-27/user/saves/Bendu_Olo/SkingradRightBridgeLock.omwsave` to replay the gear activation. `SkingradKeepDoor125.omwsave` is immediately before the exterior door and `SkingradSpanFall.omwsave` is after the fall.
 
 In an isolated original-game probe with the same executable, master and pristine quicksave hashes as the audience probe, the player was placed above the center of the span at (66879, 66188, 5420) with god mode enabled to survive the fall. Before operating the switch the player settled at Z 145.45. Activating the right Geared Batten from inside its tower set the exterior span’s `open` variable to 1. Repeating the same drop after returning outside left the player standing at Z 5239.89. The captures are `original-skingrad-span-28/BeforeSwitchFloor.jpg`, `SpanAfterRightSwitch.jpg` and `AfterSwitchFloor.jpg`.
+
+## Both tower locks
+
+When the player pulled the right tower switch on the repaired build, its linked gears requested the exterior span’s forward animation. The exterior cell picked up the request when the player left the tower. The player walked across the center at deck height, entered the left tower through its high door and operated the second Geared Batten. The game displayed **Lock two of two has been released** and **Bridges have been extended.** Both switch scripts retained their released state. The checkpoint is `skingrad-span-fixed-28/user/saves/Bendu_Olo/SkingradBothBridgeLocks.omwsave`.
+
+A separate process loaded the pre-fix save made at the exterior door. The save contained the failed forward request without a playback position. The repaired build recognized the model’s authored group and the player crossed into the left tower with the right lock already released. Both runs used normal movement and door activation.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+o="$r/skingrad-count-fixed-27"
+a="$r/skingrad-span-fixed-28"
+b="$r/skingrad-legacy-span-28"
+python3 scripts/verify_skingrad_tower_span.py "$o/$s/SkingradKeepDoor96.omwsave" "$a/upper-span.log" \
+    "$a/$s/SkingradUpperSpanCrossed.omwsave" "$o/$s/SkingradKeepDoor125.omwsave" \
+    "$b/upper-span.log" "$b/$s/SkingradLegacySpanCrossed.omwsave"
+python3 scripts/verify_skingrad_tower_locks.py "$o/$s/SkingradKeepDoor96.omwsave" \
+    "$a/$s/SkingradRightBridgeLock.omwsave" "$a/$s/SkingradBothBridgeLocks.omwsave" "$a/both-locks.log"
+```
+
+The integration run passed 3,342 component tests and 2,374 engine tests. The source fingerprint and inventories are in `build/bruma-integration/skingrad-bridge-checks-28/verification.json`.
