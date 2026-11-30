@@ -77,14 +77,24 @@ TEST(ESM4AISelection, ScriptPackageEvaluatesItsOwnTargetWithoutChangingBaseFallb
     request.mConditionContext.mResolve = [](const ESM4::PackageCondition&, ESM4::ConditionSubject) {
         return ESM4::ConditionValue::value(1.0);
     };
-    request.mScriptConditionContext = request.mConditionContext;
-    request.mScriptConditionContext->mHasTarget = true;
+    request.mScriptPackage->mConditionTarget = key(4);
+    ESM::FormKey presentTarget = key(4);
+    request.mBindConditionTarget = [&](const ESM::FormKey& target) {
+        auto context = request.mConditionContext;
+        context.mHasTarget = target == presentTarget;
+        return context;
+    };
     EXPECT_EQ(ESM4::selectPackage(request).mPackage, key(3));
 
+    // A base package with its own target can win while the actor has no current target.
+    presentTarget = key(5);
+    request.mBasePackages.front().mConditionTarget = presentTarget;
+    EXPECT_EQ(ESM4::selectPackage(request).mPackage, key(2));
+
+    // A candidate with no authored target still uses the actor's current context.
+    request.mBasePackages.front().mConditionTarget = {};
+    EXPECT_FALSE(ESM4::selectPackage(request).hasPackage());
     request.mConditionContext.mHasTarget = true;
-    request.mScriptConditionContext->mResolve = [](const ESM4::PackageCondition&, ESM4::ConditionSubject) {
-        return ESM4::ConditionValue::value(0.0);
-    };
     EXPECT_EQ(ESM4::selectPackage(request).mPackage, key(2));
 }
 

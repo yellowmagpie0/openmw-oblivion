@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-The player secured Chorrol’s two soldiers and heard Chancellor Ocato’s answer in the Imperial City. Continue from the [Elder Council checkpoint](#the-elder-council). The next audience is with Skingrad’s steward and Count Janus Hassildor.
+Chorrol has pledged two soldiers, Chancellor Ocato has given his answer, and Count Janus Hassildor has asked the player to close the Skingrad gate. Continue from the [Skingrad audience](#skingrads-steward-and-the-count) at MQ11 stage 22 in the journal. The next objective is to close the gate and return to the Count for Skingrad’s pledge.
 
 ## Chorrol's request
 
@@ -82,3 +82,23 @@ python3 scripts/verify_elder_council_aid.py "$r/chorrol-soldiers-cold-25/$s/Impe
     "$q/console.log" "$q/$s/ElderCouncilAnswer.omwsave" \
     "$r/elder-council-cold-26/$s/ElderCouncilReloaded.omwsave"
 ```
+
+## Skingrad's steward and the Count
+
+The player traveled from the Imperial City to Castle Skingrad and entered the County Hall. At 9 a.m., Mercator Hosidus arrived from the South Hall. Choosing **Aid for Bruma** set `MQ11.visitSkingrad` to 1, asked Janus Hassildor to reevaluate his packages and assigned the steward his find-the-Count package. In the pre-fix fork, Hassildor kept his default wander package in the Lord's Manor. The two saves are `elder-council-cold-26/user/saves/Bendu_Olo/SkingradCountSummoned.omwsave` and `SkingradStillWaiting.omwsave`.
+
+Hassildor's audience package `056E6D` has two conditions. The summons variable must equal 1, and the package's explicit target, the player, must be in the County Hall. In an isolated original-game process, the probe loaded the pristine quicksave, set MQ11 to stage 10 and the game hour to 10, and placed the player in the County Hall. With the summons variable at zero, selecting Hassildor and running `evp` selected Wander and `GetIsCurrentPackage 00056E6D` returned 0. Changing only the summons variable to 1 and repeating those commands selected Ambush and returned 1. The screenshots are `original-skingrad-audience-27/BeforeSummons.jpg` and `AfterSummons.jpg`. The original executable and quicksave matched the hashes used for the Chorrol probe, and the original master SHA-256 was `a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70`.
+
+After the fix, the fork reloaded the pending summons. Hassildor chose the audience package, walked through the door from the Lord’s Manor into the County Hall and opened dialogue when the player met him on the stairs. Choosing **Aid for Bruma** added stage 22 to the journal and cleared the summons. The earlier stage 50 and Chorrol’s pledge persisted. The screenshot is `skingrad-final-runtime-27/HassildorRequestsGate.jpg`. The player used normal movement and dialogue on the inherited branch described under [Chorrol's request](#chorrols-request).
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+q="$r/elder-council-cold-26"
+a="$r/skingrad-final-runtime-27"
+python3 scripts/verify_skingrad_audience.py "$q/$s/SkingradCountyHall.omwsave" \
+    "$q/console.log" "$q/$s/SkingradCountSummoned.omwsave" \
+    "$a/console.log" "$a/$s/SkingradGateRequested.omwsave"
+```
+
+The integration run executed 3,341 component tests and 2,374 engine tests. The inventories, build logs and source fingerprint are in `build/bruma-integration/skingrad-package-checks-27/verification.json`.

@@ -1416,7 +1416,8 @@ namespace MWMechanics
         return key.isNull() ? nullptr : mWorld.mStore.search<ESM4::AIPackage>(key);
     }
 
-    std::optional<ESM4::PackageCandidate> OblivionAiService::packageCandidate(const ESM::FormKey& key) const
+    std::optional<ESM4::PackageCandidate> OblivionAiService::packageCandidate(
+        const ESM::FormKey& key, ESM4::PackageSource source) const
     {
         const ESM4::AIPackage* record = package(key);
         if (record == nullptr || record->mPackageType == ESM4::AIPackageType::Unknown)
@@ -1426,6 +1427,9 @@ namespace MWMechanics
         result.mType = record->mPackageType;
         result.mSchedule = record->mScheduleData;
         result.mConditions = record->mCanonicalConditions;
+        if (record->mTargetData.mKind == ESM4::PackageTargetKind::SpecificReference
+            || (source == ESM4::PackageSource::Script && record->mTargetData.hasReference()))
+            result.mConditionTarget = record->mTargetData.mReferenceKey;
         return result;
     }
 
@@ -3268,13 +3272,10 @@ namespace MWMechanics
         request.mNow = now();
         request.mBasePackages = basePackages(spawnPackageTemplate(live).value_or(live.mState.mBase));
         request.mConditionContext = unloadedConditionContext(live);
-        if (live.mScriptPackage)
-        {
-            request.mScriptPackage = live.mScriptPackage;
-            if (const auto* record = package(live.mScriptPackage->mKey);
-                record && record->mTargetData.hasReference() && !live.mScriptPackage->mConditions.empty())
-                request.mScriptConditionContext = unloadedConditionContext(live, record->mTargetData.mReferenceKey);
-        }
+        request.mScriptPackage = live.mScriptPackage;
+        request.mBindConditionTarget = [this, &live](const ESM::FormKey& key) {
+            return unloadedConditionContext(live, key);
+        };
         request.mEvaluationGeneration = mNextEvaluationGeneration++;
         if (mNextEvaluationGeneration == 0)
             mNextEvaluationGeneration = 1;
@@ -3875,18 +3876,11 @@ namespace MWMechanics
         const auto actorTemplate = spawnPackageTemplate(live);
         request.mBasePackages = actorTemplate ? basePackages(*actorTemplate) : basePackages(actor);
         request.mConditionContext = conditionContext(actor, live);
-        if (live.mScriptPackage)
-        {
-            request.mScriptPackage = live.mScriptPackage;
-            const auto* record = package(live.mScriptPackage->mKey);
-            // The current package can own a different target. Bind the
-            // script candidate's explicit reference before testing its conditions.
-            if (record && record->mTargetData.hasReference() && !live.mScriptPackage->mConditions.empty())
-            {
-                const MWWorld::Ptr target = ptrFor(record->mTargetData.mReferenceKey);
-                request.mScriptConditionContext = conditionContext(actor, live, nullptr, &target);
-            }
-        }
+        request.mScriptPackage = live.mScriptPackage;
+        request.mBindConditionTarget = [this, &actor, &live](const ESM::FormKey& key) {
+            const MWWorld::Ptr target = ptrFor(ESM4::runtimeReferenceKey(key));
+            return conditionContext(actor, live, nullptr, &target);
+        };
         request.mEvaluationGeneration = mNextEvaluationGeneration++;
         if (mNextEvaluationGeneration == 0)
             mNextEvaluationGeneration = 1;
@@ -8786,7 +8780,7 @@ namespace MWMechanics
         requireMutableRuntime();
         if (!handles(actor))
             return false;
-        const auto candidate = packageCandidate(packageKey);
+        const auto candidate = packageCandidate(packageKey, ESM4::PackageSource::Script);
         if (!candidate)
             throw std::runtime_error("AddScriptPackage target is not a valid native PACK: " + packageKey.serialize());
         LiveActor& live = ensure(actor);
@@ -9662,7 +9656,7 @@ namespace MWMechanics
                     live.mNeedsSelection = true;
             }
             if (!saved.mScriptPackage.isNull())
-                live.mScriptPackage = packageCandidate(saved.mScriptPackage);
+                live.mScriptPackage = packageCandidate(saved.mScriptPackage, ESM4::PackageSource::Script);
             live.mSelectedWindow = saved.mScheduleWindow;
             if (!saved.mPackage.isNull())
                 if (const ESM4::AIPackage* selected = package(saved.mPackage))

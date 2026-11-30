@@ -16,7 +16,7 @@ namespace ESM4
     namespace
     {
         bool eligible(const PackageCandidate& package, const PackageSelectionRequest& request,
-            const ConditionEvaluationContext& context, ConditionResult& conditionResult,
+            ConditionResult& conditionResult,
             std::optional<ScheduleWindow>& window)
         {
             if (const auto completed = request.mDailyPackageCompletions.find(package.mKey);
@@ -28,7 +28,12 @@ namespace ESM4
             window = package.mSchedule.activeWindow(request.mNow);
             if (!window)
                 return false;
-            conditionResult = evaluateConditions(package.mConditions, context);
+            // The package under consideration can target a different reference from the active package.
+            if (!package.mConditions.empty() && !package.mConditionTarget.isNull() && request.mBindConditionTarget)
+                conditionResult = evaluateConditions(
+                    package.mConditions, request.mBindConditionTarget(package.mConditionTarget));
+            else
+                conditionResult = evaluateConditions(package.mConditions, request.mConditionContext);
             return conditionResult == ConditionResult::True;
         }
 
@@ -49,9 +54,7 @@ namespace ESM4
         {
             ConditionResult result = ConditionResult::False;
             std::optional<ScheduleWindow> window;
-            const auto& context = request.mScriptConditionContext
-                ? *request.mScriptConditionContext : request.mConditionContext;
-            if (eligible(*request.mScriptPackage, request, context, result, window))
+            if (eligible(*request.mScriptPackage, request, result, window))
                 return makeSelection(*request.mScriptPackage, PackageSource::Script, request, result,
                     std::move(window));
         }
@@ -60,7 +63,7 @@ namespace ESM4
         {
             ConditionResult result = ConditionResult::False;
             std::optional<ScheduleWindow> window;
-            if (eligible(package, request, request.mConditionContext, result, window))
+            if (eligible(package, request, result, window))
                 return makeSelection(package, PackageSource::Base, request, result, std::move(window));
         }
 

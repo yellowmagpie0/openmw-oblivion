@@ -12,6 +12,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <map>
 #include <vector>
@@ -34,6 +35,7 @@ namespace ESM4
         PackageSchedule mSchedule;
         std::vector<PackageCondition> mConditions;
         std::size_t mListIndex = 0;
+        ESM::FormKey mConditionTarget;
     };
 
     struct PackageSelectionRequest
@@ -44,7 +46,7 @@ namespace ESM4
         std::optional<PackageCandidate> mScriptPackage;
         ConditionEvaluationContext mConditionContext;
         std::uint64_t mEvaluationGeneration = 0;
-        std::optional<ConditionEvaluationContext> mScriptConditionContext;
+        std::function<ConditionEvaluationContext(const ESM::FormKey&)> mBindConditionTarget;
     };
 
     struct PackageSelection

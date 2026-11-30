@@ -348,7 +348,8 @@ namespace MWMechanics
         const ESM4::AIPackage* package(const ESM::FormKey& key) const;
         std::optional<ESM::FormKey> spawnPackageTemplate(const LiveActor& live) const;
         std::vector<ESM4::PackageCandidate> basePackages(const MWWorld::ConstPtr& actor) const;
-        std::optional<ESM4::PackageCandidate> packageCandidate(const ESM::FormKey& key) const;
+        std::optional<ESM4::PackageCandidate> packageCandidate(
+            const ESM::FormKey& key, ESM4::PackageSource source = ESM4::PackageSource::Base) const;
         ESM4::CalendarInstant now() const;
         bool reevaluateWaitingPackage(const LiveActor& live, const ESM4::AIPackage* package) const;
         ESM4::ConditionValue playerRealmCondition() const;
