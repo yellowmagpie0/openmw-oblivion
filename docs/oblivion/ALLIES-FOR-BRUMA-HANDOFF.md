@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Chorrol has pledged two soldiers, Chancellor Ocato has given his answer, and Count Janus Hassildor has asked the player to close the Skingrad gate. The player released both tower locks, took the sigil stone and returned to Tamriel. Resume from [the closed gate](#skingrads-gate-closure) to report to Hassildor.
+Chorrol has pledged two soldiers, Skingrad has pledged one, and Chancellor Ocato has given his answer. Both city gates are closed. [Hassildor’s pledge](#hassildors-pledge) is the last verified checkpoint. The next city on this course is Anvil.
 
 ## Chorrol's request
 
@@ -168,4 +168,17 @@ q="$r/skingrad-span-fixed-28"
 c="$r/skingrad-aid-return-28"
 python3 scripts/verify_skingrad_gate_closure.py "$q/$s/SkingradKeepDoor401.omwsave" "$q/gate-closure.log" \
     "$q/$s/SkingradGateClosed.omwsave" "$c/$s/SkingradClosureReloaded.omwsave"
+```
+
+## Hassildor's pledge
+
+The player fast-traveled from the collapsed gate to Castle Skingrad, entered County Hall through the courtyard, and waited overnight. Hassildor was on the stairs. Choosing **Aid for Bruma** brought his promise to send aid, recorded journal stage 23, and awarded one Fame. The quest now counts two allies and two closed gates. Skingrad’s marker and soldier are enabled alongside Chorrol’s marker and both soldiers. These states survived a fresh process loading the pledge save. The screenshot is `skingrad-aid-return-28/HassildorSendsAid.jpg`.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+q="$r/skingrad-aid-return-28"
+c="$r/skingrad-pledge-cold-28"
+python3 scripts/verify_skingrad_soldier.py "$q/$s/SkingradClosureReloaded.omwsave" "$q/pledge.log" \
+    "$q/$s/SkingradPledge.omwsave" "$c/$s/SkingradPledgeReloaded.omwsave"
 ```
