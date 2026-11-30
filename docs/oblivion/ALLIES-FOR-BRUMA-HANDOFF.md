@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Chorrol has pledged two soldiers, Skingrad one, and Anvil two. Chancellor Ocato has given his answer. The player has [closed Bravil’s Oblivion gate](#the-gore-steeple-sigil-stone), the fourth city gate on this branch. Stage 43 sends the player back to Count Regulus to request troops. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
+Four cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, and Bravil [sent Captain Viera Lerus](#captain-viera-lerus). The player closed all four city gates and received Chancellor Ocato’s answer. The next audience is Count Marius Caro in Leyawiin. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
 
 ## Chorrol's request
 
@@ -366,4 +366,17 @@ n="$r/bravil-report-cold-31"
 s=user/saves/Bendu_Olo
 python3 scripts/verify_bravil_gate_closure.py "$q/$s/BravilSigilStone.omwsave" "$a/console.log" "$q/console.log" \
     "$q/$s/BravilGateClosed.omwsave" "$n/$s/BravilClosureReloaded.omwsave"
+```
+
+## Captain Viera Lerus
+
+The player returned through Bravil’s north gate, walked to the castle and chose **Aid for Bruma** with Count Regulus. His answer (`026E96`) recorded stage 27, enabled Bravil’s ally marker and gave Captain Viera Lerus rank 1 in the Bruma battle allies faction. The pledge added one Fame point. The castle save and a fresh process’s resave retain Viera’s faction assignment, the four pledges, the four closed gates and the earlier cities’ enabled troops. The screenshot is `bravil-report-cold-31/BravilCaptainPromised.jpg`.
+
+```sh
+r=build/bruma-integration/replay
+q="$r/bravil-report-cold-31"
+n="$r/bravil-captain-cold-31"
+s=user/saves/Bendu_Olo
+python3 scripts/verify_bravil_captain.py "$q/$s/BravilReportArrival.omwsave" "$q/console.log" \
+    "$q/$s/BravilCaptainPledged.omwsave" "$n/$s/BravilCaptainReloaded.omwsave"
 ```
