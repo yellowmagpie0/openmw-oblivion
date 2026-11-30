@@ -1,5 +1,7 @@
 # Allies for Bruma
 
+The player secured Chorrol’s two soldiers and heard Chancellor Ocato’s answer in the Imperial City. Continue from the [Elder Council checkpoint](#the-elder-council). The next audience is with Skingrad’s steward and Count Janus Hassildor.
+
 ## Chorrol's request
 
 The starting checkpoint is Jauffre's briefing after the Bruma gate report. MQ11 is running at stage 10. The player left Cloud Ruler Temple, traveled to Castle Chorrol through the world map and entered the Great Hall. Countess Arriana Valga came from her private quarters and took her seat. Choosing **Aid for Bruma** played her two-part response and recorded stage 24. She needs the gate outside Chorrol closed before she can send troops. The screenshot is `bruma-allies-23/CountessRequestsGate.jpg`.
@@ -18,9 +20,9 @@ python3 scripts/verify_chorrol_aid_request.py "$r/bruma-report-stock-01/$s/Reloa
 
 In an isolated original-game prefix, the probe enabled the parent, placed the player at the gate's marker and entered by pressing Activate. The player arrived in OblivionRD002, 2.21 units from marker `048A41` and 413.31 units from its gate `091CA1`. Activating that return gate through the console brought the player back to Tamriel, 15.05 units from Chorrol marker `188770`. The original executable SHA-256 is `a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6`. Both distances are captured in `original-chorrol-gate-23/ChorrolPlanePosition.jpg` and `ChorrolReturnPosition.jpg`. The isolated quicksave matched its starting hash after shutdown.
 
-Chorrol gate `0270F7` and the gate in the plane each have an XRTM marker and a DOOR base with a TNAM worldspace destination. Neither has a fixed XTEL door link. The remaining course is to enter the plane in the fork, close the gate by taking its sigil stone and return to the Countess for Chorrol's two soldiers.
+Chorrol gate `0270F7` and the gate in the plane each have an XRTM marker and a DOOR base with a TNAM worldspace destination. Neither has a fixed XTEL door link.
 
-An isolated copy of the approach save received only the missing parent Enable command. The fork enabled gate `0270F7` through its parent and played its idle animation. The player approached and activated it. Its original OnActivate script reached default activation, but the engine selected an animated door and left the player in Tamriel. Resume from `bruma-allies-gate-fixture-23b/user/saves/Bendu_Olo/ChorrolGateEnabled.omwsave`. The baseline activation and the gate screenshot are in that same replay directory.
+An isolated copy of the approach save received only the missing parent Enable command. The fork enabled gate `0270F7` through its parent and played its idle animation. The player approached and activated it. Its original OnActivate script reached default activation, but the engine selected an animated door and left the player in Tamriel. The pre-repair save is `bruma-allies-gate-fixture-23b/user/saves/Bendu_Olo/ChorrolGateEnabled.omwsave`. The baseline activation and the gate screenshot are in that same replay directory.
 
 ## Crossing the gate and reaching the central tower
 
@@ -36,7 +38,7 @@ python3 scripts/verify_chorrol_gate_crossing.py \
     "$r/chorrol-plane-entry-24/console.log" "$r/chorrol-plane-return-24/console.log"
 ```
 
-A separate run continued from inside the gate, entered the Tsunami tower, rode the Corpse Masher lift and climbed to the gate switch. Activating it displayed **You have opened the Tsunami Gate**. The player crossed the high bridge and entered the Portals of Natural Disaster. Resume inside the central tower from `chorrol-tsunami-tower-24/user/saves/Bendu_Olo/ChorrolSigilKeep.omwsave`. The remaining acceptance checks are collecting the sigil stone, returning through the closing gate and obtaining both soldiers from Countess Valga.
+A separate run continued from inside the gate, entered the Tsunami tower, rode the Corpse Masher lift and climbed to the gate switch. Activating it displayed **You have opened the Tsunami Gate**. The player crossed the high bridge and entered the Portals of Natural Disaster. The central tower entrance save is `chorrol-tsunami-tower-24/user/saves/Bendu_Olo/ChorrolSigilKeep.omwsave`.
 
 ## Closing the Chorrol gate
 
@@ -57,7 +59,7 @@ python3 scripts/verify_chorrol_gate_closure.py "$q/$s/ChorrolAtSigilStone.omwsav
 
 The player walked back past North Country Stables, entered Chorrol through the south gate and returned to the castle. It was evening and Countess Arriana Valga had retired to her private quarters. After waiting in the Great Hall until morning, the player met her on her return and chose **Aid for Bruma**. Her two-part reply promised soldiers and recorded stage 25. The journal shows the closure at stage 42 followed by the pledge at stage 25. The quest's highest stage remains 42.
 
-The pledge enabled the Chorrol ally marker and both soldiers, increased the number of allied cities from zero to one and awarded one more point of Fame. The screenshot is `chorrol-aid-return-25/ChorrolPledge.jpg`. Continue the other requests from `chorrol-soldiers-cold-25/user/saves/Bendu_Olo/ChorrolSoldiersReloaded.omwsave`. The Elder Council audience in the Imperial City is still outstanding.
+The pledge enabled the Chorrol ally marker and both soldiers, increased the number of allied cities from zero to one and awarded one more point of Fame. The screenshot is `chorrol-aid-return-25/ChorrolPledge.jpg`.
 
 ```sh
 r=build/bruma-integration/replay
@@ -66,4 +68,17 @@ s=user/saves/Bendu_Olo
 python3 scripts/verify_chorrol_soldiers.py "$q/$s/ChorrolClosureReloaded.omwsave" \
     "$q/console.log" "$q/$s/ChorrolSoldiersPledged.omwsave" \
     "$r/chorrol-soldiers-cold-25/$s/ChorrolSoldiersReloaded.omwsave"
+```
+
+## The Elder Council
+
+From Chorrol, the player traveled by world map to the Imperial City Palace. High Chancellor Ocato had left the Elder Council Chambers and was walking in the palace district. From the palace arrival save, the player met him outside and chose **Aid for Bruma**. His five-part response explained that the legions were committed elsewhere. The journal recorded stage 50. Chorrol remained the one allied city, both soldiers remained enabled, and Fame stayed at 5. The screenshot is `ocato-garden-audience-26/OcatoExplainsLegions.jpg`.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+q="$r/ocato-garden-audience-26"
+python3 scripts/verify_elder_council_aid.py "$r/chorrol-soldiers-cold-25/$s/ImperialPalaceArrival.omwsave" \
+    "$q/console.log" "$q/$s/ElderCouncilAnswer.omwsave" \
+    "$r/elder-council-cold-26/$s/ElderCouncilReloaded.omwsave"
 ```
