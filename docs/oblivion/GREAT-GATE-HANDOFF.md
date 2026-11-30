@@ -1,11 +1,11 @@
 # Great Gate
 
 The player retrieved the Great Sigil Stone before the siege engine reached
-Bruma and returned alive. All four battlefield gates collapsed, Martin survived,
-and the stage-50 journal asked the player to give him the stone. A fresh process
-retained the stone and all four collapses. The next action at this checkpoint
-is to speak to Martin on the battlefield. Resume from
-`build/bruma-integration/replay/great-gate-course-05/user/saves/Bendu_Olo/BattleOfBrumaWon.omwsave`.
+Bruma and returned alive. All four battlefield gates collapsed. Martin received the stone on the
+battlefield, Great Gate completed and Paradise began. The player gained two
+Fame. The next action is to meet Martin at Cloud Ruler Temple. Resume from
+`build/bruma-integration/replay/great-gate-course-05/user/saves/Bendu_Olo/ParadiseAssigned.omwsave`.
+The successful run used difficulty −50.
 The [Defense of Bruma handoff](DEFENSE-OF-BRUMA-HANDOFF.md) covers the defense,
 the first towers, the cave and the independent siege-defeat check.
 
@@ -34,6 +34,8 @@ p="$r/great-gate-course-05"
 python3 scripts/verify_great_gate_victory.py "$p/$s/BeforeGreatSigilStone.omwsave" \
   "$p/$s/GreatSigilStoneTaken.omwsave" "$p/$s/BattleOfBrumaWon.omwsave" \
   "$r/great-victory-cold-05/$s/Reloaded.omwsave" "$p/console.log"
+python3 scripts/verify_great_stone_delivery.py "$p/$s/BattleOfBrumaWon.omwsave" \
+  "$p/$s/ParadiseAssigned.omwsave" "$r/paradise-assigned-cold-01/$s/Reloaded.omwsave" "$p/console.log"
 ```
 
 The Keeper's key and the Vaults route are saved in `great-gate-course-04`.
