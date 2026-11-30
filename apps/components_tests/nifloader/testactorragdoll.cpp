@@ -264,6 +264,26 @@ namespace
         EXPECT_TRUE(root.mCollision.empty());
     }
 
+    TEST_F(ActorRagdollTest, SceneryKeepsFragmentBodiesWhenFirstChildIsATrigger)
+    {
+        auto& root = static_cast<Nif::NiNode&>(*mFile.mRecords[0]);
+        auto& sensor = node("DetonationSphere", {});
+        sensor.mChildren.swap(root.mChildren);
+        root.mChildren.emplace_back(&sensor);
+        auto& phantom = add<Nif::bhkSimpleShapePhantom>();
+        auto& collision = add<Nif::bhkCollisionObject>();
+        collision.mTarget = Nif::NiAVObjectPtr(&sensor);
+        collision.mBody = Nif::bhkWorldObjectPtr(&phantom);
+        sensor.mCollision = Nif::NiCollisionObjectPtr(&collision);
+
+        const auto graph = NifBullet::loadReferenceRagdollDefinition(mFile);
+        ASSERT_EQ(graph.mBodies.size(), 2u);
+        EXPECT_EQ(graph.mBodies[0].mNodeRecord, sensor.mChildren[0]->mRecordIndex);
+        EXPECT_EQ(graph.mBodies[1].mNodeRecord, sensor.mChildren[1]->mRecordIndex);
+        EXPECT_FALSE(graph.mReferenceCollisionSource);
+        EXPECT_THROW(NifBullet::loadActorRagdollDefinition(mFile), std::runtime_error);
+    }
+
     TEST_F(ActorRagdollTest, ReferenceRelocationDoesNotSkipNullFirstSlotOrSearchDescendants)
     {
         auto& root = static_cast<Nif::NiNode&>(*mFile.mRecords[0]);

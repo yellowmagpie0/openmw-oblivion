@@ -170,9 +170,12 @@ namespace
         // Restore effect particles
         world.applyLoopingParticles(ptr);
 
-        const bool animatedReference = !looseWeapon && world.restoreOblivionAnimatedReferenceScene(ptr);
-        if (!model.empty() && !looseWeapon && !animatedReference)
+        if (!model.empty() && !looseWeapon)
+        {
             ptr.getClass().insertObject(ptr, model, rotation, physics);
+            // Restored animated bodies replace the solid object and retain its separate trigger.
+            world.restoreOblivionAnimatedReferenceScene(ptr);
+        }
 
         MWBase::Environment::get().getLuaManager()->objectAddedToScene(ptr);
     }

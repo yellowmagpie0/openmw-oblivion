@@ -704,8 +704,13 @@ namespace NifBullet
                 require(collision && !collision->mTarget.empty() && collision->mTarget.getPtr() == node
                     && !collision->mBody.empty(), "invalid collision target");
                 member(collision->mBody.getPtr());
-                const auto* body = dynamic_cast<const Nif::bhkRigidBody*>(collision->mBody.getPtr());
-                require(body && targets.emplace(body, node).second, "invalid or duplicate collision body");
+                const auto* object = collision->mBody.getPtr();
+                if (const auto* body = dynamic_cast<const Nif::bhkRigidBody*>(object))
+                    require(targets.emplace(body, node).second, "duplicate collision body");
+                else
+                    // Animated scenery can also have a separately registered trigger volume.
+                    require(referencePlacement && !weapon && dynamic_cast<const Nif::bhkSimpleShapePhantom*>(object),
+                        "invalid collision body");
             }
             if (const auto* branch = dynamic_cast<const Nif::NiNode*>(node))
                 for (const auto& child : branch->mChildren)
@@ -909,9 +914,9 @@ namespace NifBullet
             if ((result.mReferenceAssetRoot || selected != root) && !selected->mCollision.empty())
             {
                 const auto* collision = static_cast<const Nif::bhkCollisionObject*>(selected->mCollision.getPtr());
-                const auto* body = static_cast<const Nif::bhkRigidBody*>(collision->mBody.getPtr());
+                const auto* body = dynamic_cast<const Nif::bhkRigidBody*>(collision->mBody.getPtr());
                 // Original88C740 leaves fixed/keyframed wrappers on the child.
-                if (body->mInfo.mMotionType != Nif::HkMotionType::Motion_Keyframed
+                if (body && body->mInfo.mMotionType != Nif::HkMotionType::Motion_Keyframed
                     && body->mInfo.mMotionType != Nif::HkMotionType::Motion_Fixed)
                 {
                     auto& value = result.mBodies[bodies.at(body)];

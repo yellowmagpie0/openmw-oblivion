@@ -691,8 +691,10 @@ namespace MWPhysics
 
     void PhysicsSystem::updatePtr(const MWWorld::Ptr& old, const MWWorld::Ptr& updated)
     {
-        if ((mTaskScheduler->hasLooseObject(old) || mTaskScheduler->hasAnimatedReferenceBodies(old)) &&
-            (mObjects.contains(updated.mRef) || mActors.contains(updated.mRef) || mTriggers.contains(updated.mRef)))
+        const bool animatedReference = mTaskScheduler->hasAnimatedReferenceBodies(old);
+        if ((mTaskScheduler->hasLooseObject(old) || animatedReference) &&
+            (mObjects.contains(updated.mRef) || mActors.contains(updated.mRef)
+                || (mTriggers.contains(updated.mRef) && !(animatedReference && old.mRef == updated.mRef))))
             throw std::invalid_argument("updated loose physics reference has static or actor collision");
         const bool hasActor = mActors.contains(old.mRef);
         if (hasActor && updated.isEmpty())
@@ -704,6 +706,9 @@ namespace MWPhysics
                 || !mActors.try_emplace(updated.mRef).second)
                 throw std::invalid_argument("duplicate updated movement actor owner");
         }
+        const bool moveTrigger = animatedReference && old.mRef != updated.mRef && mTriggers.contains(old.mRef);
+        if (moveTrigger)
+            mTriggers.try_emplace(updated.mRef);
         try
         {
             // Allocate the capsule destination before moving physical ownership.
@@ -716,6 +721,8 @@ namespace MWPhysics
         {
             if (moveActor)
                 mActors.erase(updated.mRef);
+            if (moveTrigger)
+                mTriggers.erase(updated.mRef);
             throw;
         }
         if (moveActor)
@@ -725,7 +732,13 @@ namespace MWPhysics
             mActors.at(updated.mRef) = std::move(actor);
             mActors.at(updated.mRef)->updatePtr(updated);
         }
-        if (auto trigger = mTriggers.find(old.mRef); trigger != mTriggers.end())
+        if (moveTrigger)
+        {
+            mTriggers.at(updated.mRef) = std::move(mTriggers.at(old.mRef));
+            mTriggers.erase(old.mRef);
+            mTriggers.at(updated.mRef)->updatePtr(updated);
+        }
+        else if (auto trigger = mTriggers.find(old.mRef); trigger != mTriggers.end())
             trigger->second->updatePtr(updated);
         if (auto foundObject = mObjects.find(old.mRef); foundObject != mObjects.end())
             foundObject->second->updatePtr(updated);
@@ -1126,8 +1139,8 @@ namespace MWPhysics
         std::span<const NifBullet::RagdollNativeMotionRequest> motions,
         const ESM4::RuntimeActorRagdoll* saved, const ESM::FormKey& base, std::string_view model)
     {
-        if (mActors.contains(ptr.mRef) || mTriggers.contains(ptr.mRef))
-            throw std::invalid_argument("animated reference has actor or trigger collision");
+        if (mActors.contains(ptr.mRef))
+            throw std::invalid_argument("animated reference has actor collision");
         const auto found = mObjects.find(ptr.mRef);
         auto* previous = found == mObjects.end() ? nullptr : found->second->getCollisionObject();
         mTaskScheduler->addAnimatedReferenceBodies(ptr, definition, lengthScale, poses,

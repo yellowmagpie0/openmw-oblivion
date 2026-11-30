@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Chorrol has pledged two soldiers, Chancellor Ocato has given his answer, and Count Janus Hassildor has asked the player to close the Skingrad gate. Continue from [inside the Skingrad gate](#inside-the-skingrad-gate). Both tower locks, the sigil stone and the return audience remain to be verified.
+Chorrol has pledged two soldiers, Chancellor Ocato has given his answer, and Count Janus Hassildor has asked the player to close the Skingrad gate. The player released the first Skingrad tower lock. Resume at the [tower span](#the-first-bridge-lock). The crossing, second lock, sigil stone and return audience remain open.
 
 ## Chorrol's request
 
@@ -110,6 +110,26 @@ From Hassildor’s audience, the player descended the County Hall stairs, left t
 ```sh
 q=build/bruma-integration/replay/skingrad-count-fixed-27
 s=user/saves/Bendu_Olo
+sed -n '1,/Bruma save requested InsideSkingradGate/p' "$q/console.log" > "$q/gate-entry.log"
 python3 scripts/verify_skingrad_gate_entry.py "$q/$s/SkingradGateRequested.omwsave" \
-    "$q/$s/SkingradGateApproach.omwsave" "$q/console.log" "$q/$s/InsideSkingradGate.omwsave"
+    "$q/$s/SkingradGateApproach.omwsave" "$q/gate-entry.log" "$q/$s/InsideSkingradGate.omwsave"
 ```
+
+## The right tower mines
+
+Two stock mines in the first hall threw repeated frame errors when they detonated. A debugger replay from `SkingradTowerDoor21.omwsave` identified the sensor named `DetonationSphere` in `obminetrap01.nif`. The rigid-body loader tried to register that sensor as a physical fragment. After the fix each mine released eight fragment bodies while the sensor kept its own collision registration. A fresh process loaded a save taken with the first mine’s fragments in flight. The second mine then released and both mine scripts disabled their references. The integration run passed 3,342 component tests and 2,374 engine tests. Its source fingerprint and inventories are in `build/bruma-integration/skingrad-mine-checks-28/verification.json`. The mine script's fire spell still logs a deferred `cast` command. Spell damage remains unverified.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+q="$r/skingrad-trap-fixed-28"
+c="$r/skingrad-mine-cold-28"
+python3 scripts/verify_skingrad_mine_release.py "$q/console.log" "$q/$s/SkingradMineAftermath.omwsave" \
+    "$r/skingrad-midrelease-28/$s/SkingradMineInFlight.omwsave" "$c/console.log" "$c/$s/SkingradMineReloadedAftermath.omwsave"
+```
+
+## The first bridge lock
+
+In the fork, the player reached the Geared Batten at the top of the right tower and released the first lock. Its linked gears activated the exterior tower span. The span's forward animation returned `played=false` while the player was indoors. On leaving through the high door the player walked out onto the span and fell through the gap to the valley floor. Use `skingrad-count-fixed-27/user/saves/Bendu_Olo/SkingradRightBridgeLock.omwsave` to replay the gear activation. `SkingradKeepDoor125.omwsave` is immediately before the exterior door and `SkingradSpanFall.omwsave` is after the fall.
+
+In an isolated original-game probe with the same executable, master and pristine quicksave hashes as the audience probe, the player was placed above the center of the span at (66879, 66188, 5420) with god mode enabled to survive the fall. Before operating the switch the player settled at Z 145.45. Activating the right Geared Batten from inside its tower set the exterior span’s `open` variable to 1. Repeating the same drop after returning outside left the player standing at Z 5239.89. The captures are `original-skingrad-span-28/BeforeSwitchFloor.jpg`, `SpanAfterRightSwitch.jpg` and `AfterSwitchFloor.jpg`.
