@@ -1,12 +1,22 @@
 # Miscarcand
 
-The playable course starts with Martin's assignment in the West Wing. See
-[SANCRE-TOR-HANDOFF.md](SANCRE-TOR-HANDOFF.md) for the save and its verification.
-From that save the player left through the West Wing exterior door, used the
-world map to travel to Kvatch and followed the exterior pathgrid toward the ruin.
-MiscarcandRoad140 in `miscarcand-course-01` is on this route. The remaining
-course includes the descent through Sel Vanua and Morimath and returning the
-Great Welkynd Stone to Martin.
+Resume from `miscarcand-depths-01/user/saves/Bendu_Olo/MiscarcandEntrance.omwsave`
+under `build/bruma-integration/replay/`. The player entered Miscarcand through
+its exterior stone door, and the quest journal advanced to stage 20. Continue
+through Sel Vanua and Morimath and return the Great Welkynd Stone to Martin.
+
+The course starts with [Martin's assignment in the West Wing](SANCRE-TOR-HANDOFF.md).
+The player used the West Wing exterior door, traveled to Kvatch by world map
+and followed the exterior pathgrid to the ruin. The following check reads the
+exterior and interior saves from this journey, the cold resave and the travel log.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+p="$r/miscarcand-course-01"
+python3 scripts/verify_miscarcand_entry.py "$p/$s/MiscarcandApproach.omwsave" \
+  "$p/$s/MiscarcandEntrance.omwsave" "$r/miscarcand-depths-01/$s/MiscarcandEntrance.omwsave" "$p/console.log"
+```
 
 ## Great Welkynd Stone pickup
 
