@@ -1,9 +1,8 @@
 # Miscarcand
 
-Miscarcand is complete on the playable Sancre Tor course. The player has
-ordered deployment at the Chapel of Talos and reached the battlefield (stage 39).
-At the original stage-39 checkpoint Martin was still in the chapel. Replaying the saved Great Hall handoff now lets him place the
-stone on the ritual table and select the route to Bruma Chapel.
+Miscarcand is complete on the playable Sancre Tor course. Martin and the player
+have reached the battlefield together. Continue from the
+[Defense of Bruma handoff](DEFENSE-OF-BRUMA-HANDOFF.md).
 
 The course starts with [Martin's assignment in the West Wing](SANCRE-TOR-HANDOFF.md).
 The player used the West Wing exterior door, traveled to Kvatch by world map
