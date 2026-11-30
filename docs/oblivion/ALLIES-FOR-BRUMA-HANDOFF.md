@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Chorrol has pledged two soldiers, Skingrad has pledged one, and Chancellor Ocato has given his answer. Both city gates are closed. The Countess of Anvil has asked the player to close the gate outside her city. The player crossed the Nether Tunnels and reached [the sigil citadel](#anvils-mountain-passage). Resume inside the tower. The sigil stone and return audience remain open.
+Chorrol has pledged two soldiers, Skingrad has pledged one, and Chancellor Ocato has given his answer. All three city gates are closed. Resume at [the collapsed Anvil gate](#anvils-gate-closure) and return to Countess Umbranox to request troops.
 
 ## Chorrol's request
 
@@ -257,4 +257,17 @@ c=build/bruma-integration/replay/anvil-cave-cold-28
 s="$c/user/saves/Bendu_Olo"
 python3 scripts/verify_anvil_mountain_pass.py "$s/AnvilUpperCaveExit.omwsave" "$s/AnvilMountainPass.omwsave" \
     "$s/AnvilHighWastes.omwsave" "$s/AnvilSigilCitadel.omwsave" "$c/mountain-passage-final.log"
+```
+
+## Anvil's gate closure
+
+The player fought through all three citadel halls, climbed to the Sigillum Sanguis and took its stone. The tower awarded one stone from the stock leveled list (`041FC9` in this run). The player returned to the Anvil gate in Tamriel, the gate collapsed, and MQ11 recorded journal stage 40 asking the player to report to Countess Umbranox. Fame rose from eight to ten. The gate count rose from two to three. Anvil's troops were still disabled. A fresh game process loaded the exterior save and saved again at the gate.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+c="$r/anvil-cave-cold-28"
+q="$r/anvil-return-28"
+python3 scripts/verify_anvil_gate_closure.py "$c/$s/AnvilSigilStone.omwsave" "$c/tower-and-closure.log" \
+    "$c/$s/AnvilGateClosed.omwsave" "$q/$s/AnvilClosureReloaded.omwsave"
 ```
