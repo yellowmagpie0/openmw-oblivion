@@ -51,6 +51,21 @@ namespace MWClass
 {
     namespace
     {
+        bool canUseScriptedPortal(MWWorld::World& world, const MWWorld::Ptr& door, const MWWorld::Ptr& actor)
+        {
+            const auto& ref = door.getCellRef();
+            const auto* scripts = world.getOblivionScriptManager();
+            if (!ref.getTeleport() || !scripts || !scripts->isScriptActivating(ref.getFormKey())
+                || actor.isEmpty() || actor == world.getPlayerPtr() || ref.getOwner().empty())
+                return false;
+            if (ref.getOwner() == actor.getCellRef().getRefId())
+                return true;
+
+            const auto faction = world.getStore().get<ESM4::Faction>().findFormKey(ref.getOwner());
+            return faction && world.getOblivionFactionRank(actor.getCellRef().getFormKey(), *faction)
+                >= std::max(0, ref.getFactionRank());
+        }
+
         void fillCreatureInventory(ESM4CreatureCustomData& data, const std::vector<ESM4::InventoryItem>& items,
             const MWWorld::ESMStore& store)
         {
@@ -610,12 +625,8 @@ namespace MWClass
                 if (actor == world->getPlayerPtr())
                     MWBase::Environment::get().getWindowManager()->messageBox("Key used");
             }
-            // Scripts can send a named NPC through their own locked portal.
-            // Keep the lock for subsequent activators.
-            else if (const auto* scripts = world->getOblivionScriptManager();
-                !(ptr.getCellRef().getTeleport() && scripts && scripts->isScriptActivating(ptr.getCellRef().getFormKey())
-                    && !actor.isEmpty() && actor != world->getPlayerPtr() && !ptr.getCellRef().getOwner().empty()
-                    && ptr.getCellRef().getOwner() == actor.getCellRef().getRefId())
+            // An authorized scripted passage leaves the lock intact for subsequent activators.
+            else if (!canUseScriptedPortal(*world, ptr, actor)
                 && !MWWorld::oblivionPlayerHasDoorExitPermission(*world, ptr, actor))
             {
                 Log(Debug::Info) << "M5 door activation: result=locked ref="
