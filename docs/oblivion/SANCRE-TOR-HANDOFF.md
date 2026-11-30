@@ -1,10 +1,9 @@
 # Blood of the Divines
 
-Resume the corrected playthrough from `ValdemarGhostDoor.omwsave` in
-`build/bruma-integration/replay/sancre-faction-door-course-01/user/saves/Bendu_Olo/`.
-Return to the hub, take the Hall of Judgement entrance to the Catacombs and
-free Alain. All four ghosts must reach the Tomb before the final barrier
-falls. Retrieving the armor and delivering it to Martin remain open.
+Resume from `ArmorRecovered.omwsave` in
+`build/bruma-integration/replay/sancre-armor-course-01/user/saves/Bendu_Olo/`.
+Return to Cloud Ruler Temple and give Martin the armor. Blood of the Divines
+is at stage 80.
 
 ## Prison checkpoints
 
@@ -30,3 +29,32 @@ The installed Oblivion.esm SHA-256 was
   `52a352876e33dfd8b7471fa254bc5f7f51083732c64c2871c98b44b7e81042ed`.
   All 2,371 engine tests passed in
   `build/bruma-integration/sancre-faction-door-checks-01/verification.json`.
+
+## Catacombs and Tomb
+
+From the Prison, the player returned to the hub and reached the Catacombs
+through the Hall of Judgement. Killing its Undead Blade freed Alain at stage
+53. The fourth barrier stayed up until all four ghosts reached their
+individual markers. The Tomb then advanced through stages 55, 56 and 70.
+
+Picking up the cuirass originally left the quest at stage 70. Its placed
+script had a GameMode block and an OnAdd player block. The pickup now carries
+the script instance into the inventory and fires OnAdd after the item is
+committed. The replay advanced to stage 80. A separate process loaded and
+resaved the single cuirass with its inventory script owner.
+
+Run this check from the repository root:
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+d="$r/sancre-faction-door-course-01"
+a="$r/sancre-armor-course-01"
+python3 scripts/verify_sancre_shrine.py "$d/$s/AlainFreed.omwsave" "$d/$s/ShrineDispelled.omwsave" \
+  "$a/$s/ArmorRecovered.omwsave" "$r/sancre-armor-cold-01/$s/Reloaded.omwsave" "$d/console.log" "$a/console.log"
+```
+
+The armor replay used executable SHA-256
+`3a9dd5d5b95e00ce782a27f32396be2f6a64bd24d458852c78fbed023357e9ff`.
+All 2,371 engine tests passed in
+`build/bruma-integration/sancre-armor-checks-01/verification.json`.

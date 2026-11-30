@@ -1612,18 +1612,21 @@ namespace MWWorld
             throw std::invalid_argument("item script transfer requires a loaded OnAdd program");
         auto data = std::make_unique<PreparedItemScriptTransfer::Data>();
         data->mOwner = this;
-        data->mFresh = initializeStateless;
         data->mSource = {program->second->mUnit.serialize(), from};
         data->mTarget = {program->second->mUnit.serialize(), to};
         const auto source = mInstances.find(data->mSource);
-        if (!initializeStateless && source == mInstances.end())
+        // A placed item may be picked up before its first world script tick.
+        // Carry its existing locals when present, or prepare its initial layout.
+        data->mFresh = source == mInstances.end();
+        if (data->mFresh && !initializeStateless && !from.isContent())
             throw std::invalid_argument("item script transfer source instance is missing");
         for (const auto& [key, instance] : mInstances)
             if (key.mContext == to || (key.mContext == from && key.mUnit != data->mSource.mUnit))
                 throw std::invalid_argument("item script transfer has another owner/unit");
-        // Explicit fresh creation is restricted to programs with no local state
-        // and no world events. It does not replay pickup/equip callbacks.
-        if (!initializeStateless) data->mExpected = source->second;
+        if (data->mFresh)
+            data->mExpected.mLocals = ObScript::VirtualMachine::makeLocals(*program->second);
+        else
+            data->mExpected = source->second;
         data->mPrepared.emplace(data->mTarget, data->mExpected);
         if (!mItemTransferIdentity) mItemTransferIdentity = std::make_shared<const char>();
         data->mIdentity = mItemTransferIdentity;

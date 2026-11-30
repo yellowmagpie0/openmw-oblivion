@@ -1054,9 +1054,11 @@ namespace MWWorld
         const bool initializeInventoryScript = key.isContent()
             && (ptr.getType() == ESM::REC_APPA4 || (ptr.getType() == ESM::REC_BOOK4 && item.mCount == 1))
             && mOblivionScriptManager && mOblivionScriptManager->hasStatelessInventoryEvents(item.mBase);
+        const bool placedArmor = key.isContent() && ptr.getType() == ESM::REC_ARMO4 && item.mCount == 1
+            && mOblivionScriptManager && mOblivionScriptManager->hasInventoryAddEvent(item.mBase);
         std::unique_ptr<OblivionScriptManager::PreparedItemScriptTransfer> scriptTransfer;
         const auto scriptSerial = mNextOblivionDynamicSerial;
-        if (transferredNirnroot || transferredItem || initializeInventoryScript)
+        if (transferredNirnroot || transferredItem || initializeInventoryScript || placedArmor)
         {
             if (item.mCount != 1 || !scriptSerial || scriptSerial == std::numeric_limits<std::uint64_t>::max())
                 throw std::invalid_argument("scripted native pickup requires a singleton identity");
