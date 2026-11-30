@@ -24,7 +24,7 @@ On replay from SavageGardenHill, Kathutet greeted the player. The player asked a
 
 At door `0391B6` the player received the smooth-and-featureless-door message despite wearing the bands. The old build admitted the same character immediately after reloading the save taken at the denied door. The script had been reading the player’s saved equipment snapshot. It now checks the live equipped slots.
 
-A continuous replay started with the bands unequipped in the player’s inventory. The player equipped them, crossed the bridge, traversed the Flooded Grotto and activated the same door. The bands glowed, the door opened, and the player received the stage 50 journal entry inside the Forbidden Grotto. In the onward run Eldamil explained his plan and the player agreed to pose as a prisoner. Resume from `paradise-forbidden-course-06/user/saves/Bendu_Olo/EldamilsOffer.omwsave` under the replay directory for the overseer’s inspection. Mankar and the return to Martin remain ahead.
+A continuous replay started with the bands unequipped in the player’s inventory. The player equipped them, crossed the bridge, traversed the Flooded Grotto and activated the same door. The bands glowed, the door opened, and the player received the stage 50 journal entry inside the Forbidden Grotto. In the onward run Eldamil explained his plan and the player agreed to pose as a prisoner. The stage 56 checkpoint is `paradise-forbidden-course-06/user/saves/Bendu_Olo/EldamilsOffer.omwsave` under the replay directory.
 
 The five prisoners run the same script. Their cell uses water type `039D98` with the Causes Damage flag and a water level of −512. In an isolated original-game probe the prisoner at Z −517 returned 1 for IsInDangerousWater and the prisoner at Z 53.53 returned 0. The paired console readings are in `original-grotto-water-01/prisoners.jpg` under the replay directory. In the fork, the three prisoners below the lava surface played the authored OnFire animation and received the fire shader. The two dry prisoners kept their inLava flag clear. The saved flags and shaders can be checked with `python3 scripts/verify_paradise_prisoners.py "$r/paradise-prisoners-idle-cold-09/$s/Reloaded.omwsave" "$r/paradise-prisoners-idle-cold-09/console.log"` after setting the variables below.
 
@@ -32,7 +32,11 @@ The five prisoners run the same script. Their cell uses water type `039D98` with
 
 Orthe previously spoke his opening line and Eldamil replied, but their package skipped the Run Immediately result scripts. Paradise stayed at stage 56. In the original game, after placing the player near the escort marker and enabling the scene via the entrance portal’s enable parent, the inspection advanced to stage 57 with conversation counter 6, then stage 58 with counter 7. The captures are `original-grotto-water-01/inspection-mid.jpg` and `inspection-late.jpg`.
 
-The repaired fork played all eight turns, recorded their dialogue history and advanced the journal. The player walked into the cage at stage 60. Eldamil operated the lever and the cage descended, but the player fell through the floor on the return trip. Resume from `paradise-inspection-10/user/saves/Bendu_Olo/CageEntry.omwsave` to verify the ride. The baseline reached stage 67 with the player still in the lava below the raised cage.
+The repaired fork played all eight turns, recorded their dialogue history and advanced the journal. The player walked into the cage at stage 60. Eldamil operated the lever and the cage descended, but the player fell through the floor on the return trip. The pre-descent save is `paradise-inspection-10/user/saves/Bendu_Olo/CageEntry.omwsave`. The baseline reached stage 67 with the player still in the lava below the raised cage.
+
+## The cage ride
+
+The physics solver now carries a grounded actor upward when the animated collision shape beneath their feet rises vertically. Replaying from CageEntry, the player rode down to Z −507.59 and returned to Z 73.26. The save and a fresh-process resave both identify the cage floor as the player's support. The player walked out through the opposite gate and entered the next grotto. The stage 68 script resurrected Eldamil after Orthe killed him. Eldamil then removed the bands, and the player accepted his offer to help defeat Mankar. The stage 72 checkpoint is `paradise-cage-11/user/saves/Bendu_Olo/EldamilRemovesBands.omwsave`. The Terrace of the Dawn and the return to Martin are ahead.
 
 ## Verification
 
@@ -72,4 +76,13 @@ The inspection replay used the stage 56 EldamilsOffer save and the difficulty us
 ```sh
 p="$r/paradise-inspection-10"
 python3 scripts/verify_paradise_inspection.py "$p/$s/OverseersInspection.omwsave" "$p/console.log"
+```
+
+
+The cage repair passed all 2,373 engine tests. The test inventory and results are in `build/bruma-integration/paradise-cage-engine-11/verification.json`. Check the ride and the player's support after restarting the game with the same shell variables.
+
+```sh
+p="$r/paradise-cage-11"
+python3 scripts/verify_paradise_cage.py "$p/$s/AfterCageRide.omwsave" "$p/console.log" \
+  --reloaded "$r/paradise-cage-raised-cold-11/$s/Reloaded.omwsave"
 ```

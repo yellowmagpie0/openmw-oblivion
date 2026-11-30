@@ -18,6 +18,7 @@
 #include <BulletCollision/CollisionDispatch/btCollisionObject.h>
 #include <BulletCollision/CollisionDispatch/btCollisionWorld.h>
 #include <BulletCollision/CollisionDispatch/btDefaultCollisionConfiguration.h>
+#include <BulletCollision/CollisionShapes/btCompoundShape.h>
 #include <BulletCollision/CollisionShapes/btConeShape.h>
 #include <BulletCollision/CollisionShapes/btSphereShape.h>
 #include <BulletCollision/CollisionShapes/btStaticPlaneShape.h>
@@ -73,6 +74,64 @@
 
 namespace
 {
+    bool animateCollisionWithRiders(MWPhysics::Object& object, const MWPhysics::ActorMap& actors)
+    {
+        const auto platform = object.getPtr();
+        if (platform.getType() != ESM::REC_ACTI4 || !object.isAnimated())
+            return object.animateCollisionShapes();
+        auto* collision = object.getCollisionObject();
+        if (!collision->getCollisionShape()->isCompound())
+            return object.animateCollisionShapes();
+        const auto* compound = static_cast<const btCompoundShape*>(collision->getCollisionShape());
+        const auto& world = collision->getWorldTransform();
+        struct Rider
+        {
+            MWPhysics::Actor* mActor;
+            int mChild;
+            btVector3 mLocalContact;
+            btVector3 mOldContact;
+        };
+        std::vector<Rider> riders;
+        for (const auto& [_, actor] : actors)
+        {
+            if (!actor->getOnGround() || actor->isMovementSuspended() || actor->getStandingOnPtr() != platform)
+                continue;
+            // The frame, gates and floor can all belong to the same reference.
+            // Follow only the child supporting the actor before this pose change.
+            const auto foot = Misc::Convert::toBullet(osg::Vec3f(actor->getPosition()));
+            const btVector3 probe(0, 0, 8);
+            const btTransform from(btQuaternion::getIdentity(), foot + probe);
+            const btTransform to(btQuaternion::getIdentity(), foot - probe);
+            btCollisionWorld::ClosestRayResultCallback hit(from.getOrigin(), to.getOrigin());
+            int support = -1;
+            for (int i = 0; i < compound->getNumChildShapes(); ++i)
+            {
+                const auto previous = hit.m_closestHitFraction;
+                btCollisionWorld::rayTestSingle(from, to, collision, compound->getChildShape(i),
+                    world * compound->getChildTransform(i), hit);
+                if (hit.m_closestHitFraction < previous)
+                    support = i;
+            }
+            if (support >= 0 && hit.m_hitNormalWorld.z() > 0.7f)
+            {
+                const auto before = world * compound->getChildTransform(support);
+                riders.push_back({actor.get(), support, before.invXform(hit.m_hitPointWorld), hit.m_hitPointWorld});
+            }
+        }
+        if (!object.animateCollisionShapes())
+            return false;
+        for (const auto& rider : riders)
+        {
+            const auto after = world * compound->getChildTransform(rider.mChild);
+            const auto delta = after * rider.mLocalContact - rider.mOldContact;
+            // Ground tracing already follows descending surfaces. Lift the capsule
+            // before the next ground probe so a rising floor cannot pass through it.
+            if (delta.z() > 0.001f && delta.x() * delta.x() + delta.y() * delta.y() < 0.01f)
+                rider.mActor->adjustPosition(osg::Vec3f(0, 0, delta.z()));
+        }
+        return true;
+    }
+
     void handleJump(const MWWorld::Ptr& ptr, bool groundedTakeoff)
     {
         if (!ptr.getClass().isActor())
@@ -1607,7 +1666,7 @@ namespace MWPhysics
                 mTaskScheduler->updateSingleAabb(trigger);
         for (auto& [animatedObject, changed] : mAnimatedObjects)
         {
-            if (animatedObject->animateCollisionShapes())
+            if (animateCollisionWithRiders(*animatedObject, mActors))
             {
                 auto obj = mObjects.find(animatedObject->getPtr().mRef);
                 assert(obj != mObjects.end());
@@ -1692,7 +1751,7 @@ namespace MWPhysics
     {
         ObjectMap::iterator found = mObjects.find(object.mRef);
         if (found != mObjects.end())
-            if (found->second->animateCollisionShapes())
+            if (animateCollisionWithRiders(*found->second, mActors))
                 mTaskScheduler->updateSingleAabb(found->second);
     }
 
