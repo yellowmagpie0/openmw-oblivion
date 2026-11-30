@@ -37,3 +37,18 @@ python3 scripts/verify_chorrol_gate_crossing.py \
 ```
 
 A separate run continued from inside the gate, entered the Tsunami tower, rode the Corpse Masher lift and climbed to the gate switch. Activating it displayed **You have opened the Tsunami Gate**. The player crossed the high bridge and entered the Portals of Natural Disaster. Resume inside the central tower from `chorrol-tsunami-tower-24/user/saves/Bendu_Olo/ChorrolSigilKeep.omwsave`. The remaining acceptance checks are collecting the sigil stone, returning through the closing gate and obtaining both soldiers from Countess Valga.
+
+## Closing the Chorrol gate
+
+The player descended to the lowest floor of the central tower and entered the southern door to the lower halls. After defeating the Daedra, the player opened the west passage, crossed three blade traps, climbed through the upper halls and entered the Sigillum Sanguis. The pre-stone save is `chorrol-lower-halls-25/user/saves/Bendu_Olo/ChorrolAtSigilStone.omwsave`.
+
+Taking the stone awarded one sigil stone and triggered the tower collapse. The player landed at the original Chorrol gate, which collapsed and advanced Allies for Bruma to stage 42. Fame rose from 2 to 4. After a cold restart the player still had the reward, the gate stayed closed, and the two soldiers were still waiting for the Countess's order.
+
+```sh
+r=build/bruma-integration/replay
+q="$r/chorrol-lower-halls-25"
+s=user/saves/Bendu_Olo
+python3 scripts/verify_chorrol_gate_closure.py "$q/$s/ChorrolAtSigilStone.omwsave" \
+    "$q/console.log" "$q/$s/ChorrolGateClosed.omwsave" \
+    "$r/chorrol-aid-return-25/$s/ChorrolClosureReloaded.omwsave"
+```
