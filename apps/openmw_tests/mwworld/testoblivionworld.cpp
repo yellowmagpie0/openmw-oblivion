@@ -7157,6 +7157,69 @@ namespace
         EXPECT_FALSE(MWWorld::resolveOblivionCreaturePassiveAbilityInputs(store, base.mFormKey));
     }
 
+    TEST(OblivionWorldTest, CreatureShaderAbilityDoesNotSuppressPassiveResistanceOrCombat)
+    {
+        const auto bytes = [](const auto& value) {
+            return std::string(reinterpret_cast<const char*>(&value), sizeof(value));
+        };
+        const auto sub = [&](std::string_view tag, const std::string& data) {
+            return std::string(tag) + bytes(static_cast<std::uint16_t>(data.size())) + data;
+        };
+        const auto record = [&](std::string_view tag, std::uint32_t id, const std::string& data) {
+            return std::string(tag) + bytes(static_cast<std::uint32_t>(data.size()))
+                + bytes(0u) + bytes(id) + bytes(0u) + data;
+        };
+        const auto records = record("EFSH", 0x980,
+                                 sub("EDID", std::string("TestFrostShader\0", 16)) + sub("DATA", std::string(96, '\0')))
+            + record("SCPT", 0x981, sub("EDID", std::string("TestShaderEffect\0", 17))
+                + sub("SCTX", "ScriptName TestShaderEffect\n"
+                    "Begin ScriptEffectStart\nPlayMagicShaderVisuals TestFrostShader\nEnd\n"
+                    "Begin ScriptEffectFinish\nStopMagicShaderVisuals TestFrostShader\nEnd\n"));
+        NativeWorldFixture fixture(false, false, false, {}, {}, records, 2);
+        auto& world = fixture.mWorld;
+        auto& store = world.getStore();
+        const auto actor = addEquipmentCreature(fixture);
+        const auto shaderScript = ESM::FormKey::content("headless.esm", 0x981);
+
+        ESM4::Spell shader{};
+        shader.mId = {0x982, 0};
+        shader.mFormKey = ESM::FormKey::content("headless.esm", 0x982);
+        shader.mData = ESM4::SpellData{4, 0, 0, 0, {}};
+        ESM4::SpellScriptEffect scriptEffect{};
+        scriptEffect.mScript = shaderScript;
+        shader.mEffects = {{ESM::fourCC("SEFF"), 0, 0, 0, 0, 8, scriptEffect}};
+        store.getWritable<ESM4::Spell>().insertStatic(shader, shader.mFormKey);
+
+        ESM4::EffectSetting frost{};
+        frost.mId = {0x983, 0};
+        frost.mEffectCode = ESM::fourCC("RSFR");
+        frost.mData = ESM4::EffectSettingData{};
+        frost.preparePassiveValueModifierDefinition();
+        store.getWritable<ESM4::EffectSetting>().insertStatic(frost, ESM::FormKey::content("headless.esm", 0x983));
+        ESM4::Spell resistance{};
+        resistance.mId = {0x984, 0};
+        resistance.mFormKey = ESM::FormKey::content("headless.esm", 0x984);
+        resistance.mData = ESM4::SpellData{4, 0, 0, 0, {}};
+        resistance.mEffects = {{ESM::fourCC("RSFR"), 70, 0, 0, 0, 62, {}}};
+        store.getWritable<ESM4::Spell>().insertStatic(resistance, resistance.mFormKey);
+
+        auto base = *actor.get<ESM4::Creature>()->mBase;
+        base.mSpell = {shader.mId, resistance.mId};
+        store.getWritable<ESM4::Creature>().insertStatic(base, base.mFormKey);
+        ASSERT_TRUE(world.activateOblivionActor(actor));
+        EXPECT_EQ(world.getOblivionCombatService()->getNonPlayerValue(actor, 62), 70);
+        const auto contact = MWWorld::resolveOblivionCreatureContactSpellSources(store, base.mFormKey);
+        ASSERT_TRUE(contact);
+        EXPECT_TRUE(contact->empty());
+
+        auto changedScript = *store.search<ESM4::Script>(shaderScript);
+        changedScript.mScript.scriptSource = "scn TestShaderEffect\n"
+            "Begin ScriptEffectStart\nPlayMagicShaderVisuals TestFrostShader\nSetAlert 1\nEnd\n"
+            "Begin ScriptEffectFinish\nStopMagicShaderVisuals TestFrostShader\nEnd\n";
+        store.getWritable<ESM4::Script>().insertStatic(changedScript, shaderScript);
+        EXPECT_FALSE(MWWorld::resolveOblivionCreatureContactSpellSources(store, base.mFormKey));
+    }
+
     TEST(OblivionWorldTest, CreatureNaturalContactUsesNativeWordAndIndependentFatigueDamage)
     {
         NativeWorldFixture fixture;

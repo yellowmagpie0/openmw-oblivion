@@ -15,8 +15,11 @@
 #include <components/esm/records.hpp>
 #include <components/esm4/combatsettings.hpp>
 #include <components/esm4/loadbsgn.hpp>
+#include <components/esm4/loadefsh.hpp>
 #include <components/esm4/runtimereferences.hpp>
 #include <components/esm4/loadlvsp.hpp>
+#include <components/misc/strings/algorithm.hpp>
+#include <components/obscript/parser.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -599,6 +602,61 @@ namespace MWWorld
         return result;
     }
 
+    namespace
+    {
+        std::optional<ESM::FormKey> shaderOnlyAbility(const ESMStore& store, const ESM4::Spell& spell)
+        {
+            if (spell.mEffects.size() != 1)
+                return std::nullopt;
+            const auto& effect = spell.mEffects.front();
+            if (effect.mId != ESM::fourCC("SEFF") || effect.mMagnitude || effect.mArea || effect.mDuration
+                || effect.mRange || !effect.mScriptEffect || effect.mScriptEffect->mFlags.value_or(0) != 0)
+                return std::nullopt;
+            const auto* definition = store.search<ESM4::Script>(effect.mScriptEffect->mScript);
+            if (!definition)
+                return std::nullopt;
+
+            ObScript::Script script;
+            try
+            {
+                script = ObScript::Parser{}.parse(definition->mScript.scriptSource);
+            }
+            catch (const ObScript::FrontendError&)
+            {
+                return std::nullopt;
+            }
+            if (!script.mVariables.empty() || !script.mStray.empty() || script.mBlocks.size() != 2)
+                return std::nullopt;
+
+            std::optional<ESM::FormKey> start, finish;
+            for (const auto& block : script.mBlocks)
+            {
+                const auto event = Misc::StringUtils::lowerCase(block.mEvent);
+                const bool starting = event == "scripteffectstart";
+                if ((!starting && event != "scripteffectfinish") || !block.mArguments.empty() || block.mBody.size() != 1)
+                    return std::nullopt;
+                const auto& statement = block.mBody.front();
+                if (statement.mKind != ObScript::StatementKind::Expression || !statement.mValue
+                    || statement.mValue->mKind != ObScript::ExpressionKind::Call
+                    || statement.mValue->mChildren.size() != 2)
+                    return std::nullopt;
+                const auto& children = statement.mValue->mChildren;
+                const auto command = Misc::StringUtils::lowerCase(children.front().mValue);
+                if (children.front().mKind != ObScript::ExpressionKind::Name
+                    || (starting ? (command != "pms" && command != "playmagicshadervisuals")
+                                 : (command != "sms" && command != "stopmagicshadervisuals"))
+                    || (children[1].mKind != ObScript::ExpressionKind::Name
+                        && children[1].mKind != ObScript::ExpressionKind::String))
+                    return std::nullopt;
+                const auto shader = store.findEsm4FormKey(children[1].mValue);
+                if (!shader || !store.search<ESM4::EffectShader>(*shader))
+                    return std::nullopt;
+                (starting ? start : finish) = shader;
+            }
+            return start && start == finish ? start : std::nullopt;
+        }
+    }
+
     std::optional<std::vector<ESM4::PassiveAbilityInput>> resolveOblivionCreaturePassiveAbilityInputs(
         const ESMStore& store, const ESM::FormKey& base)
     {
@@ -622,6 +680,10 @@ namespace MWWorld
             if (const auto* winner = store.getFormKeyIndex().winner(*key);
                 winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_SPEL))
                 return std::nullopt;
+            // A script that only starts and stops the same effect shader
+            // has no actor-value modifier to install or validate for combat.
+            if (shaderOnlyAbility(store, *spell))
+                continue;
             abilities.push_back(*key);
         }
         try
