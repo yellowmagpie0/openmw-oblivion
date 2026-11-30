@@ -377,6 +377,8 @@ namespace MWMechanics
         float travelArrivalRadius(const LiveActor& live) const;
         osg::Vec3f clearDiningPosition(const MWWorld::Ptr& actor, const LiveActor& live,
             const osg::Vec3f& position) const;
+        osg::Vec3f clearFollowerPosition(const MWWorld::Ptr& actor, const LiveActor& live,
+            const osg::Vec3f& position) const;
         bool refreshMovingTargetRoute(LiveActor& live, const ESM4::AIPackage& current,
             const MWWorld::Ptr& residentActor = {});
         bool shouldRunPackage(const LiveActor& live, const ESM4::AIPackage* current,

@@ -9,8 +9,23 @@ from verify_bruma_rending_halls import HALLS, PARTY, TOWER, check_party, form, r
 
 
 HALL_ENEMIES = tuple(map(form, (0x5626F, 0x56271, 0x56272, 0x56274)))
+# The winning master gives these two placements a 50% chance to be empty (LVLD).
+OPTIONAL_ENEMIES = {form(0x56271): form(0x34099), form(0x56272): form(0x3ECF3)}
 BLADE = form(0x56251)
 TRIGGER = form(0x165C0A)
+
+
+def check_encounters(state, path):
+    lives = {a["actor"]: a["phase"] for a in state["native_actor_life"]}
+    refs = {r["key"]: r for r in state["references"]}
+    for key in HALL_ENEMIES:
+        if lives.get(key) == 1:
+            continue
+        ref = refs.get(key)
+        empty_roll = (key in OPTIONAL_ENEMIES and key not in lives and ref is not None
+                      and ref["base"] == OPTIONAL_ENEMIES[key]
+                      and ref["custom_state"].get("native.levelled_actor.empty") is True)
+        require(empty_roll, f"{path}: hall encounter incomplete at {key}")
 
 
 def check_landing(path, cell, landing):
@@ -19,8 +34,7 @@ def check_landing(path, cell, landing):
     positions.extend(r["position"] for r in state["references"] if r["key"] in PARTY)
     require(all(math.dist(p[:3], landing) < 800 for p in positions),
             f"{path}: party did not reach the landing")
-    lives = {a["actor"]: a["phase"] for a in state["native_actor_life"]}
-    require(all(lives.get(key) == 1 for key in HALL_ENEMIES), f"{path}: hall encounter incomplete")
+    check_encounters(state, path)
 
 
 def verify(source, approach_log, before_blade, crossing_log, swinging_blade, upper_exit, balcony, reload_save):

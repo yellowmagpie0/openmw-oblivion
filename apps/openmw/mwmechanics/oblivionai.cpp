@@ -4836,6 +4836,28 @@ namespace MWMechanics
         return *clear;
     }
 
+    osg::Vec3f OblivionAiService::clearFollowerPosition(const MWWorld::Ptr& actor, const LiveActor& live,
+        const osg::Vec3f& position) const
+    {
+        if (live.mState.mPackageType != ESM4::AIPackageType::Follow
+            && live.mState.mPackageType != ESM4::AIPackageType::Accompany)
+            return position;
+        if (!actor.isInCell() || !actor.getClass().isNpc() || !mWorld.mPhysics
+            || !mWorld.mWorldScene->isCellActive(*actor.getCell()))
+            return position;
+
+        // Waiting can bring several followers to the same pathgrid node.
+        auto clear = mWorld.findClearDoorArrival(actor, position);
+        if (clear && actor.getCell()->isExterior())
+        {
+            const auto* cell = actor.getCell()->getCell();
+            const auto grid = ESM::positionToExteriorCellLocation(clear->x(), clear->y(), cell->getWorldSpace());
+            if (grid.mX != cell->getGridX() || grid.mY != cell->getGridY())
+                clear.reset();
+        }
+        return clear.value_or(actor.getRefData().getPosition().asVec3());
+    }
+
     float OblivionAiService::unloadedMovementSpeed(const LiveActor& live) const
     {
         const ESM4::Npc* npc = mWorld.mStore.search<ESM4::Npc>(live.mState.mBase);
@@ -6357,7 +6379,11 @@ namespace MWMechanics
                         "door=" + live.mState.mLastTransitionDoor.serialize());
             }
             if (!doorLanding && mWorld.mWorldScene && mWorld.mWorldScene->isCellActive(destinationCell))
+            {
+                if (currentCell == live.mState.mCell)
+                    position = clearFollowerPosition(actor, live, position);
                 position = clearDiningPosition(actor, live, position);
+            }
             const MWWorld::Ptr moved = mWorld.moveObject(actor, &destinationCell, position, true, false);
             if (moved.isEmpty())
                 throw std::runtime_error("moveObject returned an empty actor pointer");
@@ -8473,6 +8499,19 @@ namespace MWMechanics
             {
                 static_cast<void>(reconcileAbstractPosition(actor, live));
                 references.reset();
+            }
+            else if (!actor.isEmpty() && !live.mAbstractPositionDirty
+                && live.mState.mPhase != ESM4::PackagePhase::Door && !actor.getClass().getCreatureStats(actor).isDead())
+            {
+                // Also recover saves where the followers are already stationary on the same node.
+                const auto feet = actor.getRefData().getPosition().asVec3();
+                const auto clear = clearFollowerPosition(actor, live, feet);
+                if (clear != feet)
+                {
+                    synchronizeIdentity(live, mWorld.moveObject(actor, clear));
+                    logEvent("follow-arrival-clearance", live, "resting-follower");
+                    references.reset();
+                }
             }
             mSimulationNow.reset();
         }
