@@ -2,7 +2,7 @@
 
 Build a general TES4 quest tracker as a bounded M18 delivery for the existing OpenMW interface. It reads winning quest records, live quest state and world connections to put a current objective, bearing and pin on the existing HUD and map. Use the sewer-to-Weynon-to-Kvatch route as the first end-to-end acceptance course. The first checkpoint ends at the working entrance to the first Oblivion Gate. The follow-through reaches the Chapel of Akatosh once the gate course works with ordinary input. [Compatibility roadmap](../OBLIVION-COMPATIBILITY-ROADMAP.md) · [Kvatch gameplay handoff](KVATCH-HANDOFF.md)
 
-The joined main-quest run has reached Spies stage 80 with Jearl’s orders in the player’s inventory. Continue from the [cold basement checkpoint](#joined-bruma-investigation) and report to Jauffre at Cloud Ruler Temple. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
+The joined main-quest run has reached Spies stage 90 after reporting Jearl’s orders to Jauffre. Continue from the [cold East Wing checkpoint](#joined-report-to-jauffre) to Martin’s briefing and the lead to a Daedric artifact. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
 
 ## Joined Amulet delivery
 
@@ -308,3 +308,9 @@ The player walked from the runestone through Bruma’s north gate, Castle Bruma 
 The player left the castle, walked to Jearl’s house and opened the trapdoor `01E6EA` with the basement key. Reading the placed scroll `06719D` advanced Spies to 80. The player scrolled through the orders and took them from the reader. `scripts/verify_brumas_spy_orders.py` passed with one carried copy, zero bounty, the opened trapdoor, the removed world scroll and the journal lead to Jauffre. The audit is `joined-spies-jearls-orders-audit-39.json` under `build/bruma-integration/replay`.
 
 Resume from `joined-spies-jearls-orders-cold-39/user/saves/Bendu_Olo/JoinedSpiesJearlsOrdersReloaded.omwsave` under the same replay root. Its SHA-256 is `66b7925dcc378fb07889f2cfa313c1dda22482c5896915188df8daae7b3d68b1`. [Earlier Bruma investigation](SPIES-JEARLS-ORDERS.md) · [Report to Jauffre](SPIES-REPORT-TO-JAUFFRE.md)
+
+## Joined report to Jauffre
+
+The player left the basement through the overhead hatch, crossed Bruma and took the northern road back to Cloud Ruler Temple. Jauffre had already walked into the East Wing for his midnight meal. The player entered through the Great Hall and showed him Jearl’s orders. His original three-line response `020085` set Spies to stage 90, recorded the warning to Bruma and directed the player to Martin. The scroll stayed in the inventory and became an ordinary item.
+
+`scripts/verify_jauffres_spy_report.py` passed on the return journey, the dialogue, both journal entries and the independent resave. Steffan and Jena were about 127 and 128 units from Jauffre in both saves. Continue from `joined-spies-jauffre-report-cold-39/user/saves/Bendu_Olo/JoinedSpiesOrdersReportedReloaded.omwsave` under `build/bruma-integration/replay`. The save SHA-256 is `29377b2c3fc089a3ddb001a09211aacbee4fd01ddf307f90608a436a8e0ace1a` and the audit is `joined-spies-jauffre-report-audit-39.json`. [Earlier report to Jauffre](SPIES-REPORT-TO-JAUFFRE.md) · [Martin’s next briefing](BLOOD-OF-THE-DAEDRA-BRIEFING.md)
