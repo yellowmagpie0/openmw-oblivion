@@ -8796,7 +8796,15 @@ namespace MWMechanics
             if (actorIncapacitated(mWorld.getOblivionCombatService(), live.mState.mActor, actor))
                 continue;
             if (!actor.isEmpty())
+            {
                 synchronizeIdentity(live, actor);
+                // Compare the next rest hour against this physical placement. A
+                // previous hour may have realized a new position while ordinary
+                // frame updates were paused.
+                live.mLastObservedPosition = actor.getRefData().getPosition().asVec3();
+                live.mLastObservedCell = cellKey(actor);
+                live.mHasObservedPosition = true;
+            }
 
             // Rest/fast-forward advances native package time from the instant
             // before the jump to the current world clock.  The simulation
