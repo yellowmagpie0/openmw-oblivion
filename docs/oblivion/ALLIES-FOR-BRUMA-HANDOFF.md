@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Five cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, Bravil [sent Captain Viera Lerus](#captain-viera-lerus), and [Leyawiin pledged one soldier](#count-caros-pledge). The player closed all five gates and received Chancellor Ocato’s answer. Count Andel Indarys [asked the player to close Cheydinhal’s gate](#cheydinhals-west-road). The player [found Farwil and Bremman](#finding-the-knights-of-the-thorn). Both knights [survived the first citadel hall on replay](#keeping-bremman-alive-in-the-citadel). The remaining Cheydinhal objectives are to take the sigil stone, bring the knights home and report to the Count. A second Leyawiin replay [verified the repair to Gore Steeple](#when-a-second-gate-reuses-gore-steeple), where the first run closed prematurely.
+Five cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, Bravil [sent Captain Viera Lerus](#captain-viera-lerus), and [Leyawiin pledged one soldier](#count-caros-pledge). The player closed all five gates and received Chancellor Ocato’s answer. Count Andel Indarys [asked the player to close Cheydinhal’s gate](#cheydinhals-west-road). The player [found Farwil and Bremman](#finding-the-knights-of-the-thorn). The [Cheydinhal gate is closed](#closing-cheydinhals-gate) and both knights are home. Farwil gave the player the Knights of the Thorn medallion. The player still needs to report to Count Indarys. A second Leyawiin replay [verified the repair to Gore Steeple](#when-a-second-gate-reuses-gore-steeple), where the first run closed prematurely.
 
 ## Chorrol's request
 
@@ -536,4 +536,20 @@ s=user/saves/Bendu_Olo
 python3 scripts/verify_cheydinhal_hall_rescue.py "$n/$s/CheydinhalCitadelDoor7.omwsave" \
     "$n/$s/CheydinhalBremmanFallen.omwsave" "$q/$s/CheydinhalHallRest.omwsave" \
     "$q/$s/CheydinhalCitadelDoor20.omwsave" "$n/console.log" "$q/console.log"
+```
+
+## Closing Cheydinhal's gate
+
+The player opened all three ordinary doors in the second hall. Its two middle-level exits lead to the same isolated balcony. Crossing the balcony and re-entering the hall through `02AFD6` gave access to its upper passage. Door `02B249` opened onto the higher balcony. The ramp there led to `02AFDA`, the entrance to the Sigillum Sanguis. The highest hall save has both knights physically beside the player. They were still in that hall in the pre-stone save. Their arrival in Tamriel came from the stone's stock script, which moved each to the patrol marker.
+
+The player took one leveled sigil stone (`041FFF`) and returned to the fixed Cheydinhal gate. Fame rose from 17 to 18. Allies for Bruma recorded stage 45 and six closed city gates. The Wayward Knight recorded stage 80 with the journal entry directing the player to speak with Farwil. After restarting, the player met both living knights by the ruined gate. Farwil awarded honorary knighthood at stage 90. Asking about the Knights of the Thorn gave one medallion (`06B676`). The screenshots are `KnightsReturn.jpg` and `ThornMedallion.jpg` in the cold replay.
+
+```sh
+r=build/bruma-integration/replay
+q="$r/cheydinhal-knights-retry-32"
+c="$r/cheydinhal-closed-cold-31"
+s=user/saves/Bendu_Olo
+python3 scripts/verify_cheydinhal_gate_closure.py "$q/$s/CheydinhalSigilStone.omwsave" "$q/console.log" \
+    "$q/$s/CheydinhalGateClosed.omwsave" "$c/$s/CheydinhalClosureReloaded.omwsave" "$c/console.log" \
+    "$c/$s/CheydinhalKnightReward.omwsave"
 ```

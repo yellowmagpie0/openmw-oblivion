@@ -23,7 +23,7 @@ def verify(before, log, returned, reloaded):
 
 
 def verify_closure(source, log, returned, reloaded, *, gate, partner, sigil, report_counters, troops,
-                   return_cell, position):
+                   return_cell, position, fame_gain=2):
     quest = next(q for q in source["quests"] if q["quest"] == QUEST)
     report_stage = report_counters[1]
     events = log.read_text(encoding="utf-8", errors="replace")
@@ -47,7 +47,7 @@ def verify_closure(source, log, returned, reloaded, *, gate, partner, sigil, rep
                 f"{path}: incorrect gate or soldiers after collapse")
         require(player["cell"] == form(return_cell) and math.dist(player["position"][:3], position) < 160
                 and player["actor_values"]["health.current"] > 0, f"{path}: incorrect Tamriel landing")
-        require(count(player, item_id) == count(source["player"], item_id) + 1 and fame(state) == fame(source) + 2,
+        require(count(player, item_id) == count(source["player"], item_id) + 1 and fame(state) == fame(source) + fame_gain,
                 f"{path}: wrong sigil stone or Fame reward")
 
 
