@@ -2991,6 +2991,35 @@ namespace MWWorld
         // legacy script call. In particular it must not replay contact damage.
         if (name == "trapupdate")
             return std::int64_t(0);
+        if (name == "reset3dstate")
+        {
+            // The sigil fire and beam activators request a fresh model and pose.
+            const auto key = objectKey();
+            const auto* ref = mStore.search<ESM4::Reference>(key);
+            if (ref && mStore.search<ESM4::Activator>(ref->mBaseKey))
+            {
+                const Ptr ptr = objectPtr();
+                const bool attached = !ptr.isEmpty() && ptr.getRefData().getBaseNode();
+                if (attached)
+                    mWorld.mWorldScene->removeObjectFromScene(ptr);
+                if (!ptr.isEmpty())
+                    ptr.getRefData().getAnimationState().mScriptedAnims.clear();
+                if (auto* state = referenceState(key))
+                    std::erase_if(state->mCustomState,
+                        [](const auto& entry) { return entry.first.starts_with("obscript.animation_"); });
+                auto& poses = mWorld.mOblivionAnimatedReferenceStates;
+                if (poses && poses->contains(key))
+                {
+                    auto updated = std::make_shared<World::NativeAnimatedReferenceStates>(*poses);
+                    updated->erase(key);
+                    poses = std::move(updated);
+                }
+                if (attached)
+                    mWorld.mWorldScene->addObjectToScene(ptr);
+                trace("reset3dstate ref=" + key.serialize());
+                return std::int64_t(0);
+            }
+        }
         if (name == "playgroup")
         {
             const Ptr ptr = objectPtr();

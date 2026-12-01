@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Five cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, Bravil [sent Captain Viera Lerus](#captain-viera-lerus), and [Leyawiin pledged one soldier](#count-caros-pledge). The player closed all five gates and received Chancellor Ocato’s answer. The next audience is Count Andel Indarys in Cheydinhal. A separate replay is checking the [reused Gore Steeple](#the-blood-well-war-gate), where the first Leyawiin run closed prematurely.
+Five cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, Bravil [sent Captain Viera Lerus](#captain-viera-lerus), and [Leyawiin pledged one soldier](#count-caros-pledge). The player closed all five gates and received Chancellor Ocato’s answer. The next audience is Count Andel Indarys in Cheydinhal. A second Leyawiin replay [verified the repair to Gore Steeple](#when-a-second-gate-reuses-gore-steeple), where the first run closed prematurely.
 
 ## Chorrol's request
 
@@ -438,3 +438,22 @@ python3 scripts/verify_leyawiin_gate_closure.py "$q/$s/LeyawiinSigilStone.omwsav
 python3 scripts/verify_leyawiin_soldier.py "$n/$s/LeyawiinClosureReloaded.omwsave" "$n/console.log" \
     "$n/$s/LeyawiinSoldierPledged.omwsave" "$r/leyawiin-pledge-cold-31/$s/LeyawiinPledgeReloaded.omwsave"
 ```
+
+## When a second gate reuses Gore Steeple
+
+Bravil’s earlier visit left stone `0C47A2` destroyed with `gotSigil = 1`. Leyawiin’s first visit to the same Sigillum Sanguis closed the gate on entry, without awarding a stone. When a new gate claims a previously used interior, the engine now follows its fixed doors to find the connected rooms, clears spent poses and dispatches the placed objects’ authored `OnReset` blocks. An open gate retains its dungeon choices across exits and loads. The reset takes effect at dungeon assignment. The pre-assignment save for this reproduction is `LeyawiinCitadelApproach.omwsave`.
+
+The two stock effects in the final chamber call `Reset3DState` before clearing their timers. Original executable command entry `00B0FBB0` points to handler `0050E320`, which updates the reference’s 3D and removes an extra-data entry. The fork handles the placed activators’ saved and live model poses. In the repaired run both effects reset on entry, played their forward groups after activation, and the ring closed Leyawiin’s gate. The player received exactly one new leveled sigil stone and two Fame points. Bravil’s gate stayed closed. The original failure, active gate, stock stone, chamber and landing were the same in both runs.
+
+```sh
+r=build/bruma-integration/replay
+q="$r/leyawiin-gore-reuse-31-final-1"
+s=user/saves/Bendu_Olo
+python3 scripts/verify_leyawiin_reused_citadel.py \
+    "$r/leyawiin-tower-door-cold-31/$s/LeyawiinCitadelApproach.omwsave" \
+    "$q/$s/LeyawiinSigilCitadel.omwsave" "$q/$s/LeyawiinSigilStone.omwsave" "$q/console.log"
+python3 scripts/verify_leyawiin_gate_closure.py "$q/$s/LeyawiinSigilStone.omwsave" "$q/console.log" \
+    "$q/$s/LeyawiinGateClosed.omwsave" "$r/leyawiin-gore-closure-cold-31/$s/LeyawiinClosureReloaded.omwsave"
+```
+
+The full component and engine inventories passed with 3,342 and 2,375 tests respectively and zero skips. Build configuration, executable hashes and source fingerprint are in `leyawiin-reset3d-checks-31/verification.json`.

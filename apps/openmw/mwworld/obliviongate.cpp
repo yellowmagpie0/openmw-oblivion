@@ -10,6 +10,7 @@
 #include <components/esm4/loadwrld.hpp>
 #include <components/esm4/runtimestate.hpp>
 #include <components/misc/rng.hpp>
+#include <components/misc/strings/algorithm.hpp>
 
 #include <algorithm>
 #include <map>
@@ -64,6 +65,45 @@ namespace MWWorld
                 }
             }
             return result;
+        }
+
+        // Random entrances can lead into a suite of rooms linked by fixed doors.
+        std::set<ESM::FormKey> interiorSuite(const ESMStore& store, const ESM::FormKey& start)
+        {
+            std::set<ESM::FormKey> rooms;
+            std::vector<ESM::FormKey> pending{ start };
+            const auto& references = store.get<ESM4::Reference>();
+            while (!pending.empty())
+            {
+                const auto key = pending.back();
+                pending.pop_back();
+                const auto* cell = store.search<ESM4::Cell>(key);
+                if (!cell || cell->isExterior() || !rooms.insert(key).second)
+                    continue;
+                for (const auto* ref : references.getByCell(cell->mId))
+                    if (!ref->mDoor.destDoor.isZeroOrUnset())
+                        if (const auto* other = references.search(ref->mDoor.destDoor))
+                            pending.push_back(other->mParentKey);
+            }
+            return rooms;
+        }
+
+        bool usedSuite(const ESMStore& store, const ESM4::RuntimeReferenceState& gate,
+            const std::set<ESM::FormKey>& rooms)
+        {
+            for (const auto& [field, value] : gate.mCustomState)
+            {
+                if (!field.starts_with(dungeonDoorPrefix))
+                    continue;
+                const auto* partner = std::get_if<std::string>(&value);
+                if (!partner)
+                    continue;
+                for (const auto& id : { field.substr(dungeonDoorPrefix.size()), *partner })
+                    if (const auto* door = store.search<ESM4::Reference>(ESM::FormKey::deserialize(id)))
+                        if (rooms.contains(door->mParentKey))
+                            return true;
+            }
+            return false;
         }
 
         using GateLinks = std::map<ESM::FormKey, const ESM4::Reference*>;
@@ -156,6 +196,12 @@ namespace MWWorld
                 || !leadsToSpace(*door, space(*origin)) || other.mFormKey == entrance.mFormKey
                 || partners.contains(other.mFormKey) || !references.search(other.mTeleportMarker)
                 || !mWorld.getOblivionReferenceEnabled(other.mFormKey).value_or(false)) continue;
+            if (!gate && !cell->isExterior() && !dungeon.cellOwners.empty()
+                && std::ranges::any_of(interiorSuite(mStore, cell->mFormKey), [&](const auto& room) {
+                    const auto claim = dungeon.cellOwners.find(room);
+                    return claim != dungeon.cellOwners.end() && claim->second != ownerKey;
+                }))
+                continue;
             candidates.push_back(&other);
         }
         if (candidates.empty()) return nullptr;
@@ -164,7 +210,36 @@ namespace MWWorld
         auto* owner = referenceState(ownerKey);
         if (!owner || isDestroyedOblivionGate(*owner)) return nullptr;
         const std::string field = gate ? partnerKey : std::string(dungeonDoorPrefix) + entrance.mFormKey.serialize();
+        const auto rooms = gate ? std::set<ESM::FormKey>{} : interiorSuite(mStore, partner->mParentKey);
+        const bool reused = !rooms.empty() && !usedSuite(mStore, *owner, rooms)
+            && std::ranges::any_of(runtime->mReferences, [&](const auto& previous) {
+                return isDestroyedOblivionGate(previous) && usedSuite(mStore, previous, rooms);
+            });
         owner->mCustomState[field] = partner->mFormKey.serialize();
+        if (reused)
+        {
+            // Reset before the first trigger or GameMode in this visit. Only previously
+            // instantiated objects with authored OnReset handlers participate.
+            std::set<ESM::FormKey> objects;
+            for (const auto& [instance, locals] : mInstances)
+                if (const auto* ref = mStore.search<ESM4::Reference>(instance.mContext))
+                    if (rooms.contains(ref->mParentKey))
+                        objects.insert(instance.mContext);
+            for (const auto& key : objects)
+            {
+                const auto program = scriptFor(key);
+                if (!program || !std::ranges::any_of(program->mEntryPoints,
+                        [](const auto& entry) { return Misc::StringUtils::ciEqual(entry.mEvent, "onreset"); }))
+                    continue;
+                if (auto* state = referenceState(key))
+                    std::erase_if(state->mCustomState, [](const auto& entry) {
+                        return entry.first == "obscript.destroyed" || entry.first.starts_with("obscript.animation_");
+                    });
+                if (const Ptr ptr = ptrFor(key); !ptr.isEmpty())
+                    ptr.getRefData().getAnimationState().mScriptedAnims.clear();
+                dispatchObjectEvent(key, "onreset");
+            }
+        }
         return references.search(partner->mTeleportMarker);
     }
 
