@@ -3440,8 +3440,16 @@ namespace MWWorld
         const auto next = cached ? cached : getOblivionDispositionWithModifier(source, destination, modifier);
         if (!next) return std::nullopt;
         const auto result = *next;
+        if (prior)
+        {
+            // Prepare the cache before publishing the nonthrowing scalar update.
+            auto& entry = mOblivionRuntimeState->mDispositionModifiers.at({source, destination});
+            if (scriptResult && !cached) mOblivionCombat->cacheScriptDisposition(source, destination, result);
+            entry = modifier;
+            return result;
+        }
         // RuntimeState's wire format bounds every collection at one million.
-        if (!prior && mOblivionRuntimeState && mOblivionRuntimeState->mDispositionModifiers.size() >= 1'000'000)
+        if (mOblivionRuntimeState && mOblivionRuntimeState->mDispositionModifiers.size() >= 1'000'000)
             throw std::length_error("native disposition modifier map exceeds the runtime collection limit");
         auto prepared = std::make_unique<ESM4::RuntimeState>(
             mOblivionRuntimeState ? *mOblivionRuntimeState : captureOblivionRuntimeState());
