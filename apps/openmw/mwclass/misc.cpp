@@ -20,6 +20,7 @@
 #include "../mwworld/oblivionmiscconsumables.hpp"
 #include "../mwworld/worldmodel.hpp"
 #include "../mwworld/worldimp.hpp"
+#include "../mwworld/oblivioninteraction.hpp"
 
 #include "../mwgui/tooltips.hpp"
 
@@ -159,7 +160,7 @@ namespace MWClass
 
         auto* world = MWBase::Environment::get().getWorldOrNull();
         const bool nativeStone = world && MWWorld::isOblivionWelkyndItem(*world, ptr);
-        text += MWGui::ToolTips::getWeightString(ref->mBase->mData.mWeight,
+        text += MWGui::ToolTips::getWeightString(getWeight(ptr),
             nativeStone ? "#{Interface:Weight}" : "#{sWeight}");
         if (!gold && !(ref->mBase->mData.mFlags & ESM::Miscellaneous::Key))
             text += MWGui::ToolTips::getValueString(getValue(ptr), nativeStone ? "#{Interface:Value}" : "#{sValue}");
@@ -255,9 +256,13 @@ namespace MWClass
     float Miscellaneous::getWeight(const MWWorld::ConstPtr& ptr) const
     {
         const MWWorld::LiveCellRef<ESM::Miscellaneous>* ref = ptr.get<ESM::Miscellaneous>();
-        if ((ref->mBase->mData.mFlags & ESM::Miscellaneous::Key) && ref->mBase->mId.getIf<ESM::FormId>())
+        if (ref->mBase->mId.getIf<ESM::FormId>())
             if (const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull()))
-                return world->oblivionKeyWeight(*ref->mBase);
+            {
+                if (ref->mBase->mData.mFlags & ESM::Miscellaneous::Key)
+                    return world->oblivionKeyWeight(*ref->mBase);
+                return MWWorld::oblivionQuestItemWeight(*world, ref->mBase->mId, ref->mBase->mData.mWeight);
+            }
         return ref->mBase->mData.mWeight;
     }
 

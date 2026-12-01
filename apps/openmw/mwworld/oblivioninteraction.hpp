@@ -5,9 +5,19 @@
 
 #include <cstdint>
 
+namespace ESM
+{
+    struct FormKey;
+}
+
 namespace MWWorld
 {
     class World;
+    class ESMStore;
+    bool hasOblivionQuestItemBase(const ESMStore& store, const ESM::FormKey& base);
+    template <class Record>
+    bool isOblivionQuestInventoryItem(const World& world, const Record& record);
+    float oblivionQuestItemWeight(const World& world, const ESM::RefId& id, float projectedWeight);
     bool oblivionActorInDangerousWater(const World& world, const Ptr& actor);
 
     class ContainerStore;

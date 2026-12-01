@@ -17,7 +17,9 @@
 #include "../mwworld/cellstore.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/inventorystore.hpp"
+#include "../mwworld/oblivioninteraction.hpp"
 #include "../mwworld/ptr.hpp"
+#include "../mwworld/worldimp.hpp"
 
 #include "../mwmechanics/weapontype.hpp"
 
@@ -236,7 +238,7 @@ namespace MWClass
             text += MWGui::ToolTips::getPercentString(ref->mBase->mData.mSpeed, label("sAttributeSpeed", "Speed"));
         }
 
-        text += MWGui::ToolTips::getWeightString(ref->mBase->mData.mWeight, label("sWeight", "Weight"));
+        text += MWGui::ToolTips::getWeightString(getWeight(ptr), label("sWeight", "Weight"));
         text += MWGui::ToolTips::getValueString(ref->mBase->mData.mValue, label("sValue", "Value"));
 
         info.enchant = ref->mBase->mEnchant;
@@ -349,6 +351,9 @@ namespace MWClass
     float Weapon::getWeight(const MWWorld::ConstPtr& ptr) const
     {
         const MWWorld::LiveCellRef<ESM::Weapon>* ref = ptr.get<ESM::Weapon>();
+        if (ref->mBase->mId.getIf<ESM::FormId>())
+            if (const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull()))
+                return MWWorld::oblivionQuestItemWeight(*world, ref->mBase->mId, ref->mBase->mData.mWeight);
         return ref->mBase->mData.mWeight;
     }
 }

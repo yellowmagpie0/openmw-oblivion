@@ -1,5 +1,6 @@
 #include "oblivionprofileservices.hpp"
 #include "worldimp.hpp"
+#include "oblivioninteraction.hpp"
 #include <components/esm4/weaponpoison.hpp>
 #include <components/esm4/loadweap.hpp>
 
@@ -1060,7 +1061,7 @@ namespace MWWorld
             result.mType = ESM4::InventoryItemType::Miscellaneous;
             result.mValue = clampInteger<std::int32_t>(miscellaneous->mData.value);
             result.mWeight = miscellaneous->mData.weight;
-            result.mQuestItem = (miscellaneous->mFlags & ESM4::Rec_Persistent) != 0;
+            result.mQuestItem = world ? isOblivionQuestInventoryItem(*world, *miscellaneous) : (miscellaneous->mFlags & ESM4::Rec_Persistent) != 0;
         }
         else if (const ESM4::Potion* potion = store.get<ESM4::Potion>().search(id))
         {
@@ -1092,7 +1093,7 @@ namespace MWWorld
             result.mType = ESM4::InventoryItemType::Weapon;
             result.mValue = clampInteger<std::int32_t>(weapon->mData.value);
             result.mWeight = weapon->mData.weight;
-            result.mQuestItem = (weapon->mFlags & ESM4::Rec_Persistent) != 0;
+            result.mQuestItem = world ? isOblivionQuestInventoryItem(*world, *weapon) : (weapon->mFlags & ESM4::Rec_Persistent) != 0;
             result.mMaxCondition
                 = weapon->mData.health == 0 ? -1 : clampInteger<std::int32_t>(weapon->mData.health);
             const std::uint16_t capacity = enchantmentCapacity(weapon->mEnchantment, weapon->mEnchantmentPoints);

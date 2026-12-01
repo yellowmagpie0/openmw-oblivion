@@ -3,11 +3,15 @@
 #include <sstream>
 #include "apps/openmw/mwmechanics/oblivionai.hpp"
 #include <components/esm4/loadpack.hpp>
+#include <components/esm4/loadmisc.hpp>
+#include <components/esm4/loadweap.hpp>
 #include <components/esm4/aiphase.hpp>
 #include <gtest/gtest.h>
 
 #include "oblivionworldfixture.hpp"
 #include "apps/openmw/mwworld/obliviontrespass.hpp"
+#include "apps/openmw/mwworld/oblivionprofileservices.hpp"
+#include "apps/openmw/mwworld/oblivioninteraction.hpp"
 #include <components/esm4/loadachr.hpp>
 #include "apps/openmw/mwclass/npc.hpp"
 #include "apps/openmw/mwclass/esm4npc.hpp"
@@ -622,4 +626,36 @@ TEST(OblivionItemScriptTransfer, RestoreClearAndMissingSourceRejectStalePublicat
     host.clear();
     EXPECT_FALSE(beforeClear->isValid());
     EXPECT_FALSE(beforeClear->commit());
+}
+
+TEST(OblivionQuestItems, ReleasingWeaponAndMiscellaneousObjectRestoresWeightAndPersistsBothFlags)
+{
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, ownershipRecords(), 4);
+    auto& world = fixture.mWorld;
+    setupPlayer(world);
+    auto& store = world.getStore();
+    ESM::FormKeyResolver resolver(world.getContentFiles());
+    const auto check = [&]<class Record>(Record item, unsigned localId, float weight) {
+        const auto base = key(localId);
+        item.mId = *resolver.toFormId(base);
+        item.mFlags = ESM4::Rec_Persistent;
+        item.mData.weight = weight;
+        store.getWritable<Record>().insertStatic(item, base);
+        const ESM::RefId id(item.mId);
+        auto definition = MWWorld::OblivionProfileServices::itemDefinition(store, id, &world);
+        ASSERT_TRUE(definition);
+        EXPECT_TRUE(definition->mQuestItem);
+        EXPECT_FLOAT_EQ(definition->mWeight, 0.f);
+        world.getOblivionScriptManager()->call("SetQuestObject", {}, {ref(localId), std::int64_t(0)}, {}, {});
+        definition = MWWorld::OblivionProfileServices::itemDefinition(store, id, &world);
+        ASSERT_TRUE(definition);
+        EXPECT_FALSE(definition->mQuestItem);
+        EXPECT_FLOAT_EQ(definition->mWeight, weight);
+        EXPECT_FLOAT_EQ(MWWorld::oblivionQuestItemWeight(world, id, 0.f), weight);
+    };
+    check(ESM4::Weapon{}, 0xb10, 5.f);
+    check(ESM4::MiscItem{}, 0xb11, 2.f);
+    const auto restored = ESM4::RuntimeState::deserializeBinary(world.captureOblivionRuntimeState().serializeBinary());
+    EXPECT_FALSE(restored.mQuestBookFlags.at(key(0xb10)));
+    EXPECT_FALSE(restored.mQuestBookFlags.at(key(0xb11)));
 }

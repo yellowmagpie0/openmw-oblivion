@@ -11,6 +11,7 @@
 #include <components/misc/strings/conversion.hpp>
 #include <components/misc/strings/format.hpp>
 #include "worldimp.hpp"
+#include "oblivioninteraction.hpp"
 #include <components/esm4/weaponpoison.hpp>
 #include "oblivionnativeidle.hpp"
 #include <components/esm4/loadidle.hpp>
@@ -8333,12 +8334,8 @@ namespace MWWorld
         validateOblivionIngredientRestoration(mStore, state);
         validateOblivionAwardedSkillBooks(mStore, state);
         for (const auto& [base, flag] : state.mQuestBookFlags)
-        {
-            const auto* book = mStore.search<ESM4::Book>(base);
-            const auto* key = mStore.search<ESM4::Key>(base);
-            if ((!book || (book->mFlags & ESM4::Rec_Deleted)) && (!key || (key->mFlags & ESM4::Rec_Deleted)))
-                throw std::runtime_error("Quest item override has no winning book or key: " + base.serialize());
-        }
+            if (!hasOblivionQuestItemBase(mStore, base))
+                throw std::runtime_error("Quest item override has no supported winning item: " + base.serialize());
         validateOblivionScrollChameleon(mStore, state);
         validateOblivionPotionAttributes(mStore, state);
         validateOblivionPotionLight(mStore, state);
