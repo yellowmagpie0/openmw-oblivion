@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Five cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, Bravil [sent Captain Viera Lerus](#captain-viera-lerus), and [Leyawiin pledged one soldier](#count-caros-pledge). The player closed all five gates and received Chancellor Ocato’s answer. Count Andel Indarys [asked the player to close Cheydinhal’s gate](#cheydinhals-west-road). The player has crossed it and [reached the middle trail](#the-first-cheydinhal-cave). The next objective is to reach Farwil and Bremman through the second cave. A second Leyawiin replay [verified the repair to Gore Steeple](#when-a-second-gate-reuses-gore-steeple), where the first run closed prematurely.
+Five cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, Bravil [sent Captain Viera Lerus](#captain-viera-lerus), and [Leyawiin pledged one soldier](#count-caros-pledge). The player closed all five gates and received Chancellor Ocato’s answer. Count Andel Indarys [asked the player to close Cheydinhal’s gate](#cheydinhals-west-road). The player has crossed it and [reached the lower passages of the second cave](#the-middle-trail-and-the-bowels). The next objective is to find the exit and reach Farwil and Bremman. A second Leyawiin replay [verified the repair to Gore Steeple](#when-a-second-gate-reuses-gore-steeple), where the first run closed prematurely.
 
 ## Chorrol's request
 
@@ -496,4 +496,15 @@ n="$r/cheydinhal-cave-retry-31"
 python3 scripts/verify_cheydinhal_first_cave.py "$q/$s/CheydinhalFirstCave.omwsave" \
     "$q/console.log" "$n/$s/CheydinhalHarradaPassage25.omwsave" \
     "$n/$s/CheydinhalMiddleTrail.omwsave" "$n/console.log"
+```
+
+## The middle trail and the Bowels
+
+Reloading the middle-trail checkpoint, the player defeated the stunted scamp that killed them on the previous attempt and two more enemies before entering the Bowels through door `03AB05`. Two further fights led to the shelf near (-613, -1055, 1265). The rusty iron war axe had worn down to 5/56 condition, so the player equipped the club from their inventory. The screenshot is `cheydinhal-middle-trail-31/ClubEquipped.jpg`. All five kills are credited to the player in the ledge save. The Wayward Knight is still at stage 45 and all five prior pledges persist.
+
+```sh
+n=build/bruma-integration/replay/cheydinhal-middle-trail-31
+s="$n/user/saves/Bendu_Olo"
+python3 scripts/verify_cheydinhal_middle_trail.py "$s/CheydinhalSecondCave.omwsave" \
+    "$s/CheydinhalSecondCaveLedge.omwsave" "$n/console.log"
 ```
