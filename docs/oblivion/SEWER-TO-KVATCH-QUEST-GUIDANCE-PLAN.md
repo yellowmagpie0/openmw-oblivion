@@ -74,7 +74,15 @@ Saving during the civilian evacuation failed both in the live course and after r
 
 The rebuilt game loaded the earned recruitment save, saved during the active evacuation and resaved in a second fresh process. Both saves preserve Tierra's destination and Oleta and Martin's follow targets. All 2,376 engine tests passed with an exact inventory match. The build receipt is `build/bruma-integration/weynon-escort-save-checks-39/verification.json`. The runtime audit is `weynon-escort-save-audit-39.json` in the replay root, using game SHA-256 `6898ca51e4e9d12dc9c097f4aad6ae383cc1e4fe89b172605f8837c43d715697`.
 
-Resume from `weynon-escort-save-cold-39/user/saves/Bendu_Olo/JoinedKvatchEvacuationSavedReloaded.omwsave`. The next acceptance point is Tierra reaching camp at siege stage 95 so Martin can follow the player to Weynon Priory.
+The evacuation replay starts from `weynon-escort-save-cold-39/user/saves/Bendu_Olo/JoinedKvatchEvacuationSavedReloaded.omwsave`.
+
+## Joined return to Weynon Priory
+
+The civilians crossed the chapel and city doors. Martin switched to the player follow package `01E8D8` and joined the player on the walk down to camp. Tierra's escort package finished during a one-hour wait at camp and its completion script advanced the siege to stage 95. The player used the world map to travel with Martin to Weynon Priory. The attack began at stage 7. `joined-weynon-travel-audit-39.json` records the camp and arrival saves, Martin's follow state and the elapsed journey.
+
+The player fought the two exterior attackers who blocked the route and entered the chapel through `01DE21`. The player defeated both chapel attackers while Martin and Jauffre survived. Find the Heir reached 100. The save audit caught an initial input-helper activation of Jauffre across cells after he had moved to Weynon House. The accepted replay loaded `JoinedWeynonChapelDefended`, walked to Weynon House and used the activation key on Jauffre upstairs. The crosshair activation trace and his greeting and reply `01EE25` and `01EE2B` confirm the in-person handoff to Weynon Priory stage 20. Resume from `weynon-reunion-local-39/user/saves/Bendu_Olo/JoinedWeynonHouseReunion.omwsave`. [Weynon House gameplay handoff](WEYNON-HOUSE-HANDOFF.md)
+
+The player walked through the cabinet opening and activated the empty chest, advancing Weynon Priory to 25. Back upstairs, the player spoke to Jauffre in person and took the Cloud Ruler Temple lead at 30. The temple marker was revealed and Martin began following with package `064C4B`. In both `JoinedWeynonCloudRulerLead.omwsave` in `weynon-reunion-local-39` and the resave `JoinedWeynonCloudRulerLeadReloaded.omwsave` in `weynon-house-local-cold-39`, Jauffre still retained the completed `JauffreWeynonPrioryUnlockChest` Find override `05D2CE` from the Amulet delivery. The next acceptance point is switching Jauffre to follow Martin before leaving for the temple.
 
 ## Current implementation
 
