@@ -2862,8 +2862,15 @@ def _validate_bound_abilities(state):
     owners = state.get("native_bound_abilities", [])
     if not isinstance(owners, list) or len(owners) > MAX_COLLECTION or (version < 83 and owners):
         raise RuntimeStateError("Invalid or unsupported bound ability ownership")
-    inventory = {state.get("player", {}).get("reference"): state.get("player", {}).get("inventory", [])}
-    inventory.update({r["key"]: r.get("inventory", []) for r in state.get("references", [])})
+    player = state.get("player", {})
+    player_key = player.get("reference")
+    inventory = {player_key: player.get("inventory", [])}
+    for reference in state.get("references", []):
+        items = reference.get("inventory", [])
+        if reference["key"] != player_key:
+            inventory[reference["key"]] = items
+        elif any(item.get("bound_source") is not None for item in items):
+            raise RuntimeStateError("Bound player items must be in the player inventory")
     by_actor = {}
     for owner in owners:
         if not isinstance(owner, dict): raise RuntimeStateError("Invalid bound ability owner")

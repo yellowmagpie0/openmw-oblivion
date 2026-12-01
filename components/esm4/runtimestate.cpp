@@ -2981,10 +2981,18 @@ namespace ESM4
                 for (const auto& ability : owner->second)
                     if (std::none_of(sources.begin(), sources.end(), [&](const auto& source) {
                         return source.mSpell == ability.mSpell;
-                    })) throw std::runtime_error("Bound ability has no owned inventory instance");
+                    })) throw std::runtime_error("Bound ability has no owned inventory instance for "
+                        + actor.serialize() + " from " + ability.mSpell.serialize());
         };
         validateBoundInstances(mPlayer.mReference, mPlayer.mInventory);
-        for (const auto& reference : mReferences) validateBoundInstances(reference.mKey, reference.mInventory);
+        for (const auto& reference : mReferences)
+        {
+            if (reference.mKey != mPlayer.mReference)
+                validateBoundInstances(reference.mKey, reference.mInventory);
+            // The auxiliary player reference holds world metadata such as drop relations.
+            else if (std::ranges::any_of(reference.mInventory, [](const auto& item) { return item.mBoundSource.has_value(); }))
+                throw std::runtime_error("Bound player items must be in the player inventory");
+        }
         for (const auto& [actor, abilities] : mNativeBoundAbilities)
             if (actor != mPlayer.mReference && std::none_of(mReferences.begin(), mReferences.end(),
                 [&](const auto& ref) { return ref.mKey == actor; }))

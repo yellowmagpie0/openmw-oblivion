@@ -6515,7 +6515,17 @@ TEST(ESM4RuntimeState, PlayerBoundSpell111PreservesTheRemainingDuration)
     item.mBoundSource = ESM4::BoundItemSource{ spell, 0 };
     state.mPlayer.mInventory.push_back(item);
     state.mNativeBoundAbilities[state.mPlayer.mReference] = {{ spell, {}, 121.75 }};
+    auto& playerReference = state.mReferences.emplace_back();
+    playerReference.mKey = state.mPlayer.mReference;
+    playerReference.mBase = ESM::FormKey::dynamic("player-base", 1);
+    playerReference.mCell = state.mPlayer.mCell;
     EXPECT_EQ(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()), state);
+    playerReference.mInventory.push_back(item);
+    EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+    state.mPlayer.mInventory.pop_back();
+    EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+    state.mPlayer.mInventory.push_back(item);
+    playerReference.mInventory.clear();
     state.mVersion = 110;
     EXPECT_THROW(state.serializeBinary(), std::runtime_error);
     state.mNativeBoundAbilities.at(state.mPlayer.mReference).front().mRemainingSeconds = 0;

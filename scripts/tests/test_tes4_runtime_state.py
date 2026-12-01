@@ -5090,6 +5090,28 @@ class BoundEquipment83Tests(unittest.TestCase):
             {"spell": spell, "displaced_inventory": [displaced]}]}]
         return state
 
+    def test_player_bound_inventory_with_auxiliary_reference(self):
+        state = self.state()
+        player = state["player"]
+        reference = state["references"][0]
+        reference["key"] = state["native_bound_abilities"][0]["actor"] = player["reference"]
+        reference["base"] = "dynamic:player-base:0000000000000001"
+        item = reference["inventory"].pop()
+        player["inventory"].append(item)
+
+        wire = state_io.encode_payload(state)
+        restored = state_io.decode_payload(wire)
+        self.assertEqual(restored["player"]["inventory"][-1]["bound_source"], item["bound_source"])
+        self.assertEqual(restored["references"][0]["inventory"], [])
+        self.assertEqual(state_io.encode_payload(restored), wire)
+
+        reference["inventory"].append(item)
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+        player["inventory"].pop()
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+
     def test_owned_bound_instance_and_displaced_metadata_round_trip(self):
         state = self.state(); wire = state_io.encode_payload(state)
         restored = state_io.decode_payload(wire)
