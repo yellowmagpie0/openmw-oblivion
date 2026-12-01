@@ -219,6 +219,7 @@ namespace MWMechanics
 
     float oblivionArmorRating(MWBase::World& world, const MWWorld::Ptr& actor);
     float oblivionInventoryWeight(MWBase::World& world, const MWWorld::Ptr& actor);
+    float oblivionNpcEncumbrance(MWBase::World& world, const MWWorld::Ptr& actor);
 
 }
 #endif

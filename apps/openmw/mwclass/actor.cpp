@@ -55,7 +55,8 @@ namespace MWClass
         float weight = getContainerStore(ptr).getWeight();
         auto& world = *MWBase::Environment::get().getWorld();
         if (world.getGameProfile() == ESM::GameProfile::Oblivion && ptr.getType() == ESM::REC_NPC_4)
-            weight = MWMechanics::oblivionInventoryWeight(world, ptr);
+            weight = ptr == world.getPlayerPtr() ? MWMechanics::oblivionInventoryWeight(world, ptr)
+                                                  : MWMechanics::oblivionNpcEncumbrance(world, ptr);
         const MWMechanics::MagicEffects& effects = getCreatureStats(ptr).getMagicEffects();
         weight -= effects.getOrDefault(MWMechanics::EffectKey(ESM::MagicEffect::Feather)).getMagnitude();
         if (ptr != MWMechanics::getPlayer() || !MWBase::Environment::get().getWorld()->getGodModeState())

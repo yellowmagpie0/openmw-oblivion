@@ -8,9 +8,9 @@ from verify_lake_arrius_passage import HARROW, SHRINE, form, load_save, require,
 
 
 ROBE = form(0x24DE2)
-# Volume III and the Sigil Keep Key are quest items. The five tutorial
-# Blades armor records have the TES4 non-playable biped flag.
-PROTECTED = set(map(form, (0x22B06, 0x93EF5, 0x22F20, 0x22F65, 0x22F6F, 0x22F70, 0x22F71)))
+# Use the master defaults for the legacy starts without SetQuestObject overrides.
+QUEST_ITEMS = set(map(form, (0x22B06, 0x93EF5)))
+NON_PLAYABLE = set(map(form, (0x22F20, 0x22F65, 0x22F6F, 0x22F70, 0x22F71)))
 
 
 def counts(items):
@@ -30,12 +30,18 @@ def verify_save(before, path, at_shrine):
     old_harrow = next(r["inventory"] for r in before["references"] if r["key"] == HARROW)
     player = state["player"]["inventory"]
     harrow = refs[HARROW]["inventory"]
-    kept = [i for i in original if i["base"] in PROTECTED]
+    quest_flags = before["quest_book_flags"]
+
+    def stays_with_player(item):
+        base = item["base"]
+        return base in NON_PLAYABLE or quest_flags.get(base, base in QUEST_ITEMS) or item.get("bound_source") is not None
+
+    kept = [i for i in original if stays_with_player(i)]
     require(counts(player) == counts(kept) + Counter({ROBE: 1}), "Unexpected player inventory")
     require(any(i["base"] == ROBE and i["equipped_slots"] == 0x3C for i in player), "Initiate robe is not worn")
     require(counts(harrow) == counts(old_harrow) + (counts(original) - counts(kept)), "Lost or duplicated gear")
     for item in original:
-        if not item.get("script_owner") or item["base"] in PROTECTED:
+        if not item.get("script_owner") or stays_with_player(item):
             continue
         carried = next(i for i in harrow if i.get("script_owner") == item["script_owner"])
         for field in ("base", "condition", "charge", "weapon_poison"):

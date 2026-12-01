@@ -2755,7 +2755,9 @@ namespace MWWorld
         // entry. Preserve the separate base and disabled-reference dispatch.
         // The native weight query also applies worn-armor mastery reductions.
         if (value == 11 && !base && !disabled && !resident.isEmpty())
-            return MWMechanics::oblivionInventoryWeight(*this, resident);
+            return resident != getPlayerPtr() && resident.getType() == ESM::REC_NPC_4
+                ? MWMechanics::oblivionNpcEncumbrance(*this, resident)
+                : MWMechanics::oblivionInventoryWeight(*this, resident);
         return mOblivionCombat->getScriptActorValue(key, value, base, disabled, mStore);
     }
 

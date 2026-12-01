@@ -24,8 +24,11 @@
 #include <components/esm4/loadachr.hpp>
 #include <components/esm4/loadpack.hpp>
 #include "apps/openmw/mwmechanics/oblivionai.hpp"
+#include "apps/openmw/mwmechanics/oblivioncombat.hpp"
 #include <components/esm4/runtimestate.hpp>
 #include <components/esm4/loadpgrd.hpp>
+#include <components/esm4/loadmgef.hpp>
+#include <components/esm4/loadspel.hpp>
 
 #include <components/esm4/aipackagedata.hpp>
 #include <components/esm4/aiphase.hpp>
@@ -1115,6 +1118,75 @@ TEST(OblivionAiTest, TargetUsesCompleteAuthoredPassageOverContinuousDetour)
         service,key(1),osg::Vec3f(3000,0,0),destination,detour));
     EXPECT_TRUE(MWMechanics::shorterOblivionPathgridApproach(
         service,key(1),start,destination,{}));
+}
+
+TEST(OblivionActorCarryAbilityTest, AppliesAuthoredStrengthOnceWhenAnExistingNpcBecomesActive)
+{
+    TestingOpenMW::NativeWorldFixture fixture;
+    auto& world = fixture.mWorld;
+    auto& store = world.getStore();
+    auto& combat = *world.getOblivionCombatService();
+    MWClass::Npc::registerSelf();
+    MWClass::ESM4Npc::registerSelf();
+    world.setupPlayer();
+
+    const auto stable = [](unsigned id) { return ESM::FormKey::content("headless.esm", id); };
+    for (const auto& [id, code] : {std::pair{0x910u, ESM::fourCC("FTHR")}, std::pair{0x911u, ESM::fourCC("FOAT")}})
+    {
+        ESM4::EffectSetting effect{};
+        effect.mId = {id, 0};
+        effect.mEffectCode = code;
+        effect.mData.emplace();
+        effect.preparePassiveValueModifierDefinition();
+        store.getWritable<ESM4::EffectSetting>().insertStatic(effect, stable(id));
+    }
+    ESM4::Spell carry{};
+    carry.mId = {0x912, 0};
+    carry.mFormKey = stable(0x912);
+    carry.mData = ESM4::SpellData{4, 0, 0, 0, {}};
+    carry.mEffects = {{ESM::fourCC("FTHR"), 100, 0, 0, 0, 11, {}},
+        {ESM::fourCC("FOAT"), 200, 0, 0, 0, 0, {}}};
+    store.getWritable<ESM4::Spell>().insertStatic(carry, carry.mFormKey);
+
+    ESM4::Race race{};
+    race.mId = {0x915, 0};
+    race.mAttribMale = race.mAttribFemale = {40, 40, 40, 40, 40, 40, 40, 40};
+    store.getWritable<ESM4::Race>().insertStatic(race, stable(0x915));
+    auto npc = *store.search<ESM4::Npc>(stable(0x800));
+    npc.mId = {0x913, 0};
+    npc.mFormKey = stable(0x913);
+    npc.mRace = race.mId;
+    npc.mData.attribs.strength = 45;
+    npc.mInventory.clear();
+    npc.mSpell = {carry.mId};
+    store.getWritable<ESM4::Npc>().insertStatic(npc, npc.mFormKey);
+    ESM4::ActorCharacter reference{};
+    reference.mId = {0x914, 0};
+    reference.mFormKey = stable(0x914);
+    reference.mBaseObj = npc.mId;
+    reference.mBaseKey = npc.mFormKey;
+    store.getWritable<ESM4::ActorCharacter>().insertStatic(reference, reference.mFormKey);
+    MWWorld::LiveCellRef<ESM4::Npc> live(reference, store.search<ESM4::Npc>(npc.mFormKey));
+    const MWWorld::Ptr actor(&live);
+    combat.initializeNonPlayerActor(actor, store, {}, ESM4::ActorValueProcess::Low, {});
+    EXPECT_EQ(actor.getClass().getCapacity(actor), 225.f);
+    ASSERT_FALSE(combat.findActorValues(reference.mFormKey)->mPassiveAbilities);
+
+    const auto activate = [&] {
+        combat.initializeNonPlayerActor(actor, store, {}, ESM4::ActorValueProcess::Active, {}, true);
+    };
+    activate();
+    EXPECT_EQ(combat.getNonPlayerBaseValue(reference.mFormKey, 0, store), 45);
+    EXPECT_EQ(combat.getNonPlayerValue(actor, 0), 245.f);
+    EXPECT_EQ(actor.getClass().getCapacity(actor), 1225.f);
+    const auto applied = *combat.findActorValues(reference.mFormKey);
+    ASSERT_TRUE(applied.mPassiveAbilities);
+    ASSERT_EQ(applied.mPassiveAbilities->size(), 1u);
+    EXPECT_EQ(applied.mPassiveAbilities->front().mSpell, carry.mFormKey);
+    ASSERT_EQ(applied.mPassiveAbilities->front().mEffects.size(), 2u);
+    EXPECT_EQ(applied.mPassiveAbilities->front().mEffects.front().mStoredMagnitude, 0.f);
+    activate();
+    EXPECT_EQ(*combat.findActorValues(reference.mFormKey), applied);
 }
 
 TEST(OblivionAiTest, CompletedScriptFindReleasesTheActorToItsAuthoredPackage)

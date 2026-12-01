@@ -323,11 +323,20 @@ namespace MWMechanics
 
         bool canReevaluateAfterStage(const ESM4::RuntimeActorAiState& state, const ESM4::AIPackage* package)
         {
-            return package && !package->mPackageFlags.has(ESM4::PackageFlag::MustComplete)
-                && (waitingForPackageAction(state)
-                    || ((state.mPackageType == ESM4::AIPackageType::Travel
-                            || state.mPackageType == ESM4::AIPackageType::FleeNotCombat)
-                        && !package->mPackageFlags.has(ESM4::PackageFlag::MustReachLocation)));
+            if (!package)
+                return false;
+            if (package->mPackageFlags.has(ESM4::PackageFlag::MustComplete))
+            {
+                // Older frames could retire the greeting while its menu was
+                // still open, clearing the runtime target before the result.
+                return state.mPackageType == ESM4::AIPackageType::Ambush && state.mPhase == ESM4::PackagePhase::Wait
+                    && state.mTarget.isNull() && ESM4::runtimeReferenceKey(package->mTargetData.mReferenceKey)
+                        == ESM::FormKey::dynamic("player", 1);
+            }
+            return waitingForPackageAction(state)
+                || ((state.mPackageType == ESM4::AIPackageType::Travel
+                        || state.mPackageType == ESM4::AIPackageType::FleeNotCombat)
+                    && !package->mPackageFlags.has(ESM4::PackageFlag::MustReachLocation));
         }
 
         void retireCompletedScriptFind(
@@ -7474,6 +7483,14 @@ namespace MWMechanics
         if (ready && (live.mState.mPackageType == ESM4::AIPackageType::Ambush || find)
             && ESM4::runtimeReferenceKey(live.mState.mTarget) == playerKey)
         {
+            // Further fixed steps in the frame that opened dialogue can run
+            // before the world pauses. Keep the package until the menu closes.
+            const auto* windows = static_cast<MWBase::WindowManager*>(MWBase::Environment::get().getWindowManager());
+            if (windows && windows->containsMode(MWGui::GM_Dialogue))
+            {
+                stopMovement(actor);
+                return true;
+            }
             if (find && live.mSelectionCheckTimer > 0.f)
                 return true;
             const auto previous = live.mState.mPackage;

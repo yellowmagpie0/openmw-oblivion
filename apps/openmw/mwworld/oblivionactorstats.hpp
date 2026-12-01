@@ -101,6 +101,10 @@ namespace MWWorld
     std::optional<std::vector<ESM4::PassiveAbilityInput>> resolveOblivionCreaturePassiveAbilityInputs(
         const ESMStore& store, const ESM::FormKey& base);
 
+    // Direct NPC Ability4 carrying effects supported by the passive-value owner.
+    std::optional<std::vector<ESM4::PassiveAbilityInput>> resolveOblivionNpcCarryAbilityInputs(
+        const ESMStore& store, const ESM::FormKey& base);
+
     struct OblivionCreatureContactSpellSource
     {
         const ESM4::LevelledSpell* mList;

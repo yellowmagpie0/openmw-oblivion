@@ -9,6 +9,7 @@
 
 #include <components/esm4/masteryrules.hpp>
 #include "oblivionranged.hpp"
+#include "oblivionmelee.hpp"
 #include "../mwbase/world.hpp"
 #include "../mwworld/worldimp.hpp"
 #include "../mwworld/oblivionprofileservices.hpp"
@@ -4413,44 +4414,52 @@ namespace MWMechanics
             life.mPhase = dead ? ESM4::ActorLifePhase::Dead : ESM4::ActorLifePhase::Alive;
         }
         life.validate();
-        if (actor.getType() == ESM::REC_CREA4)
+        const bool creature = actor.getType() == ESM::REC_CREA4;
+        // Older creature saves can have unknown passive ownership. NPC saves
+        // from before direct carry ability support never installed these grants.
+        if (creature && !oldValues)
+            values.mPassiveAbilities.emplace();
+        if ((!oldValues || activate) && (!creature || values.mPassiveAbilities)
+            && values.mProcess == ESM4::ActorValueProcess::Active && life.mPhase == ESM4::ActorLifePhase::Alive)
         {
-            // A fresh reference has never received a native passive grant, even
-            // when its current effects are unsupported. Retain that known empty
-            // ownership so later support can grant them on activation. Existing
-            // null ownership remains unknown and must not be reconstructed.
-            if (!oldValues) values.mPassiveAbilities.emplace();
-            const auto abilities = MWWorld::resolveOblivionCreaturePassiveAbilityInputs(store, baseKey);
+            const auto abilities = creature ? MWWorld::resolveOblivionCreaturePassiveAbilityInputs(store, baseKey)
+                                            : MWWorld::resolveOblivionNpcCarryAbilityInputs(store, baseKey);
             if (abilities && !abilities->empty())
             {
-                if ((!oldValues || activate) && values.mPassiveAbilities
-                    && values.mProcess == ESM4::ActorValueProcess::Active
-                    && life.mPhase == ESM4::ActorLifePhase::Alive)
+                if (!values.mPassiveAbilities)
+                    values.mPassiveAbilities.emplace();
+                for (const auto& ability : *abilities)
                 {
-                    for (const auto& ability : *abilities)
+                    if (std::any_of(values.mPassiveAbilities->begin(), values.mPassiveAbilities->end(),
+                            [&](const auto& owned) { return owned.mSpell == ability.mSpell; }))
+                        continue;
+                    ESM4::RuntimePassiveAbility owned{ability.mSpell, {}};
+                    for (const auto& effect : ability.mEffects)
                     {
-                        if (std::any_of(values.mPassiveAbilities->begin(), values.mPassiveAbilities->end(),
-                                [&](const auto& owned) { return owned.mSpell == ability.mSpell; }))
-                            continue;
-                        ESM4::RuntimePassiveAbility owned{ability.mSpell, {}};
-                        for (const auto& effect : ability.mEffects)
+                        const auto av = static_cast<std::uint8_t>(effect.mValues.mActorValue);
+                        float magnitude = effect.mFlags & 4 ? -effect.mValues.mMagnitude : effect.mValues.mMagnitude;
+                        std::optional<float> current;
+                        if (ESM4::valueModifierRequiresCurrent(av, effect.mCode, magnitude))
                         {
-                            const auto av = static_cast<std::uint8_t>(effect.mValues.mActorValue);
-                            float magnitude = effect.mFlags & 4 ? -effect.mValues.mMagnitude : effect.mValues.mMagnitude;
-                            std::optional<float> current;
-                            if (ESM4::valueModifierRequiresCurrent(av, effect.mCode, magnitude))
-                                current = ESM4::composeActorValue(values.mValues[av], values.mOwner, values.mProcess);
-                            magnitude = ESM4::clampValueModifierDelta(av, effect.mCode, magnitude, current);
-                            // Original VMOD6A84D0 routes nonplayer Ability4 to
-                            // virtual294 (Maximum), not the Player base writer.
-                            values.mValues[av] = ESM4::changeActorValueModifier(values.mValues[av], values.mOwner,
-                                av, ESM4::ActorValueModifier::Maximum, magnitude);
-                            owned.mEffects.push_back({effect.mEffectIndex, effect.mCode, av, magnitude,
-                                effect.mValues.mMagnitude});
+                            current = ESM4::composeActorValue(values.mValues[av], values.mOwner, values.mProcess);
+                            if (effect.mCode == ESM::fourCC("FTHR"))
+                            {
+                                // Feather samples carried weight when applied. Later
+                                // inventory changes retain the clamped magnitude.
+                                const auto weight = oblivionInventoryWeight(*MWBase::Environment::get().getWorld(), actor);
+                                current = std::max(0.f, weight + *current);
+                            }
                         }
-                        owned.validate();
-                        values.mPassiveAbilities->push_back(std::move(owned));
+                        magnitude = ESM4::clampValueModifierDelta(av, effect.mCode, magnitude, current);
+                        // Original VMOD6A84D0 routes nonplayer Ability4 to
+                        // virtual294 (Maximum), not the Player base writer.
+                        values.mValues[av] = ESM4::changeActorValueModifier(values.mValues[av], values.mOwner,
+                            av, ESM4::ActorValueModifier::Maximum, magnitude);
+                        owned.mEffects.push_back({effect.mEffectIndex, effect.mCode, av, magnitude,
+                            effect.mValues.mMagnitude});
                     }
+                    owned.validate();
+                    values.mPassiveAbilities->push_back(std::move(owned));
                 }
                 values.validate();
             }

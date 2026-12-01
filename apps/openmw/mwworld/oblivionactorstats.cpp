@@ -557,8 +557,8 @@ namespace MWWorld
         return result;
     }
 
-    std::vector<ESM4::PassiveAbilityInput> resolveOblivionPassiveAbilityInputs(
-        const ESMStore& store, std::span<const ESM::FormKey> spells)
+    static std::vector<ESM4::PassiveAbilityInput> resolveOblivionPassiveAbilityInputs(
+        const ESMStore& store, std::span<const ESM::FormKey> spells, bool allowFeather)
     {
         std::vector<ESM4::PassiveAbilityInput> result;
         std::set<ESM::FormKey> seen;
@@ -579,6 +579,7 @@ namespace MWWorld
             {
                 const auto& effect = spell->mEffects[index];
                 if (effect.mRange != 0 || effect.mArea != 0 || effect.mScriptEffect
+                    || (!allowFeather && effect.mId == ESM::fourCC("FTHR"))
                     || !ESM4::compiledPassiveValueModifierDefinition(effect.mId))
                     throw std::invalid_argument("unsupported native passive effect class, range or area");
                 const ESM4::EffectSetting* definition = nullptr;
@@ -600,6 +601,51 @@ namespace MWWorld
             result.push_back(std::move(ability));
         }
         return result;
+    }
+
+    std::vector<ESM4::PassiveAbilityInput> resolveOblivionPassiveAbilityInputs(
+        const ESMStore& store, std::span<const ESM::FormKey> spells)
+    {
+        return resolveOblivionPassiveAbilityInputs(store, spells, false);
+    }
+
+    std::optional<std::vector<ESM4::PassiveAbilityInput>> resolveOblivionNpcCarryAbilityInputs(
+        const ESMStore& store, const ESM::FormKey& base)
+    {
+        const auto* npc = store.search<ESM4::Npc>(base);
+        if (!npc)
+            return std::nullopt;
+        const auto& spells = store.get<ESM4::Spell>();
+        std::vector<ESM::FormKey> abilities;
+        for (const auto id : npc->mSpell)
+        {
+            const auto* spell = spells.search(id);
+            if (!spell || !spell->mData || spell->mData->mType != 4 || (spell->mFlags & ESM4::Rec_Deleted)
+                || spell->mEffects.empty())
+                continue;
+            if (!std::all_of(spell->mEffects.begin(), spell->mEffects.end(), [](const ESM4::SpellEffect& effect) {
+                    return effect.mId == ESM::fourCC("FTHR")
+                        || (effect.mId == ESM::fourCC("FOAT") && effect.mActorValue == 0);
+                }))
+                continue;
+            const auto key = spells.findFormKey(ESM::RefId(id));
+            if (!key)
+                return std::nullopt;
+            if (const auto* winner = store.getFormKeyIndex().winner(*key);
+                winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_SPEL))
+                return std::nullopt;
+            abilities.push_back(*key);
+        }
+        if (abilities.empty())
+            return std::vector<ESM4::PassiveAbilityInput>{};
+        try
+        {
+            return resolveOblivionPassiveAbilityInputs(store, abilities, true);
+        }
+        catch (const std::invalid_argument&)
+        {
+            return std::nullopt;
+        }
     }
 
     namespace

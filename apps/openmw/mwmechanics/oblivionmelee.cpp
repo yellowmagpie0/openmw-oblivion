@@ -2485,6 +2485,20 @@ namespace MWMechanics
         return std::max(0.f, static_cast<float>(result));
     }
 
+    float oblivionNpcEncumbrance(MWBase::World& world, const MWWorld::Ptr& actor)
+    {
+        float weight = oblivionInventoryWeight(world, actor);
+        const auto* nativeWorld = dynamic_cast<const MWWorld::World*>(&world);
+        const auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        const auto* values = service ? service->findActorValues(actor.getCellRef().getFormKey()) : nullptr;
+        if (values && values->mPassiveAbilities)
+            for (const auto& ability : *values->mPassiveAbilities)
+                for (const auto& effect : ability.mEffects)
+                    if (effect.mCode == ESM::fourCC("FTHR"))
+                        weight += effect.mStoredMagnitude;
+        return std::max(0.f, weight);
+    }
+
     float oblivionArmorRating(MWBase::World& world, const MWWorld::Ptr& actor)
     {
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
