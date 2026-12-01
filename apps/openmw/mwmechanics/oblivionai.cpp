@@ -7403,12 +7403,11 @@ namespace MWMechanics
                 return false;
             const auto fight = oblivionFightScore(mWorld, actor, target);
             if (!fight || *fight > 0) return false;
-            const auto delta = target.getRefData().getPosition().asVec3() - actor.getRefData().getPosition().asVec3();
+            const auto targetPosition = target.getRefData().getPosition().asVec3();
             // The ambush location bounds the area in which the target is approached.
-            if (live.mDestination && current->mLocationData.mRadius > 0
-                && (target.getRefData().getPosition().asVec3() - *live.mDestination).length()
-                    > current->mLocationData.mRadius)
+            if (!oblivionAmbushGreetingInRange(targetPosition, live.mDestination, current->mLocationData.mRadius))
                 return false;
+            const auto delta = targetPosition - actor.getRefData().getPosition().asVec3();
             if (phase == ESM4::PackagePhase::Path)
             {
                 setPhase(live, ESM4::PackagePhase::ReadyForM15Combat);
@@ -7742,8 +7741,14 @@ namespace MWMechanics
                 && !stats.isDead() && !stats.getKnockedDown() && !stats.isParalyzed()
                 && !player.getClass().getCreatureStats(player).isDead())
             {
-                const auto delta = player.getRefData().getPosition().asVec3()
-                    - actor.getRefData().getPosition().asVec3();
+                const auto playerPosition = player.getRefData().getPosition().asVec3();
+                if (!oblivionAmbushGreetingInRange(playerPosition, live.mDestination, current->mLocationData.mRadius))
+                {
+                    stopMovement(actor);
+                    live.mGreetingRoute = {};
+                    return true;
+                }
+                const auto delta = playerPosition - actor.getRefData().getPosition().asVec3();
                 const float range = std::max(1.f, static_cast<float>(current->mTargetData.mDistance));
                 if (delta.length2() > range * range || !getLOS(actor, player))
                 {

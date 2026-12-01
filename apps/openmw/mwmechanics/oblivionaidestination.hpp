@@ -16,6 +16,13 @@
 namespace MWMechanics
 {
     inline constexpr float sOblivionFurnitureUseDistance = 128.f;
+
+    inline bool oblivionAmbushGreetingInRange(
+        const osg::Vec3f& target, const std::optional<osg::Vec3f>& location, std::int32_t radius)
+    {
+        return !location || radius <= 0 || (target - *location).length() <= radius;
+    }
+
     inline bool oblivionResidentTargetNeedsRepath(const ESM::FormKey& previousTarget,
         const ESM::FormKey& target, const ESM::FormKey& previousCell, const ESM::FormKey& cell,
         const osg::Vec3f& previousDestination, const osg::Vec3f& destination, float repathSeconds,

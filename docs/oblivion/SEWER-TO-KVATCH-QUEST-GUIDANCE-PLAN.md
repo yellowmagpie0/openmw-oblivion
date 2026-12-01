@@ -2,6 +2,8 @@
 
 Build a general TES4 quest tracker as a bounded M18 delivery for the existing OpenMW interface. It reads winning quest records, live quest state and world connections to put a current objective, bearing and pin on the existing HUD and map. Use the sewer-to-Weynon-to-Kvatch route as the first end-to-end acceptance course. The first checkpoint ends at the working entrance to the first Oblivion Gate. The follow-through reaches the Chapel of Akatosh once the gate course works with ordinary input. [Compatibility roadmap](../OBLIVION-COMPATIBILITY-ROADMAP.md) · [Kvatch gameplay handoff](KVATCH-HANDOFF.md)
 
+The joined main-quest run has reached Harrow's invitation at Dagon Shrine stage 30. Continue with the possessions handover and escort into the shrine. The current save, original-game comparison and test receipts are in the [Lake Arrius checkpoint](#joined-lake-arrius-password-and-harrow-greeting). The later shrine and main-quest beats still need joined verification. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
+
 ## Joined Amulet delivery
 
 The player walked from the [earned post-sewer save](QUEST-ITEM-AMULET-HANDOFF.md) to Weynon Priory along the authored pathgrid. A highwayman stopped the player near the Great Forest. The player answered him in dialogue and ran on. Arrival recorded Deliver the Amulet stage 40. The player entered Weynon House through door `02461D`, saved there and restarted.
@@ -147,6 +149,14 @@ A fresh process kept the three journal entries, all four Commentaries, the key a
 The player left the lobby, travelled by map to the Imperial City Palace and found the illuminated tomb. After the animation faded, activating the stone left The Path of Dawn at stage 93. The player waited 23 hours through the normal menu, saw the red map return and activated the tomb inside the noon window. The Path of Dawn completed at stage 100, Fame increased from four to five and Dagon Shrine began at stage 10.
 
 A fresh process preserved the four Commentaries, Volume IV's released quest-item flag, the Sunken Sewers key and the visible, unvisited Lake Arrius marker. It also retained the doorkeeper's key and Baurus's rearmed inventory. The local audit is `build/bruma-integration/replay/joined-noon-inscription-audit-39.json`. Continue from `joined-noon-cold-39/user/saves/Bendu_Olo/JoinedNoonLakeArriusLeadReloaded.omwsave` under the replay directory. [Noon inscription](GREEN-EMPEROR-WAY.md) · [Lake Arrius Caverns](LAKE-ARRIUS-CAVERNS.md)
+
+### Joined Lake Arrius password and Harrow greeting
+
+The player travelled by map to Cheydinhal, used the west gate and followed the overland route to Lake Arrius. The cavern discovery incremented Places Found from two to three. The player entered the cave, gave the doorkeeper the password and received Mythic Dawn rank zero at Dagon Shrine stage 30. The doorkeeper delivered all three responses and used the gate's original script to unlock and open it.
+
+Early replays forced Harrow's greeting while the player was still outside the gate. In the isolated original game, Harrow waited at his post with the gate open and began moving after the player entered his authored 800-unit watch area. The engine now applies the authored area to nonhostile Ambush greetings targeting the player. The rebuilt run held Harrow at the same position across two saves with 18 seconds of gameplay between them. The player then crossed the gate, saved, restarted and walked into the watch area to hear all five voiced lines and see both choices.
+
+Continue from `joined-arrius-cold-39/user/saves/Bendu_Olo/JoinedArriusHarrowPassageReloaded.omwsave` under `build/bruma-integration/replay`. The local save and process audit is `joined-arrius-gate-audit-39.json`, and the isolated original-game captures and master audit are in `original-arrius-greeting-39` there. The replay build SHA-256 is `588475daf8eee02e9b16f69b97bb82f3bb32064491c8cec47feffa0788134876`. All 2,378 engine tests and 628 Python tests passed. The receipts are `build/bruma-integration/joined-arrius-ambush-area-checks-39/verification.json` and `build/bruma-integration/joined-arrius-discovery-checks-39/verification.json`. [Lake Arrius Caverns](LAKE-ARRIUS-CAVERNS.md) · [Harrow's escort](HARROWS-ESCORT.md)
 
 ## Current implementation
 

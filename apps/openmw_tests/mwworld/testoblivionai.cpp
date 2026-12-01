@@ -42,6 +42,18 @@ namespace
 {
     using namespace ESM4;
 
+    TEST(OblivionAiTest, AmbushGreetingWaitsForTargetInsideAuthoredLocation)
+    {
+        // Harrow's watch area inside Lake Arrius Caverns, package 01f16b.
+        const osg::Vec3f location(2052.4993f, 544.7276f, -1.05f);
+        const osg::Vec3f beforeGate(1178.f, 1026.f, -34.f);
+        const osg::Vec3f beyondGate(1436.24f, 1023.91f, -34.f);
+        EXPECT_FALSE(MWMechanics::oblivionAmbushGreetingInRange(beforeGate, location, 800));
+        EXPECT_TRUE(MWMechanics::oblivionAmbushGreetingInRange(beyondGate, location, 800));
+        EXPECT_TRUE(MWMechanics::oblivionAmbushGreetingInRange(beforeGate, std::nullopt, 800));
+        EXPECT_TRUE(MWMechanics::oblivionAmbushGreetingInRange(beforeGate, location, 0));
+    }
+
     TEST(OblivionAiTest, AllowFallsPursuesBelowAnIsolatedPlatformWithoutNavigationPoints)
     {
         // Actual sanitized sewer standoff: assassin01774a on a disconnected

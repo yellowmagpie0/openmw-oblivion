@@ -7,9 +7,20 @@ from verify_noon_inscription import CAVE, QUEST, SHRINE, book_counts, count, for
 
 
 GUARD, HARROW, GATE, CAVERN = map(form, (0x1F10A, 0x3391B, 0x22865, 0x1E8CD))
+PLACES_FOUND = "pc_misc_stat.7"
 
 
-def verify_save(path, admitted):
+def discovery_start(path):
+    state = load_save(path)
+    shrine = next(q for q in state["quests"] if q["quest"] == SHRINE)
+    marker = next(r for r in state["references"] if r["key"] == CAVE)
+    require(shrine["running"] and shrine["stage"] == 10
+            and marker["custom_state"].get("native.map_marker.reveal") == 1,
+            "Expected the Lake Arrius lead before discovering the cavern")
+    return state["player"]["actor_values"].get(PLACES_FOUND, 0)
+
+
+def verify_save(path, admitted, expected_places_found=1):
     state = load_save(path)
     player = state["player"]
     quests = {q["quest"]: q for q in state["quests"]}
@@ -21,7 +32,8 @@ def verify_save(path, admitted):
     require(player["cell"] == CAVERN and book_counts(player) == (1, 1, 1, 1)
             and count(player, 0x9588D) == 1, "Unexpected player location or belongings")
     require(refs[CAVE]["custom_state"].get("native.map_marker.reveal") == 3
-            and player["actor_values"].get("pc_misc_stat.7") == 1, "Lake discovery was lost or counted twice")
+            and player["actor_values"].get(PLACES_FOUND) == expected_places_found,
+            "Lake discovery was lost or counted twice")
     outfit = {i["base"]: i["equipped_slots"] for i in refs[GUARD]["inventory"]}
     require(outfit.get(form(0x24DE2)) == 0x3C and outfit.get(form(0x8D755)) == 2
             and count(refs[GUARD], 0x1F14C) == 1, "Incorrect doorkeeper outfit or missing key")
@@ -50,17 +62,20 @@ def verify_gate(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("save", type=Path)
+    parser.add_argument("--before-discovery", type=Path,
+                        help="Save immediately before reaching the undiscovered Lake Arrius marker")
     parser.add_argument("--approach-save", type=Path)
     parser.add_argument("--restart-save", type=Path)
     parser.add_argument("--journey-log", type=Path)
     parser.add_argument("--gate-log", type=Path)
     parser.add_argument("--harrow-log", type=Path)
     args = parser.parse_args()
-    verify_save(args.save, True)
+    places_found = discovery_start(args.before_discovery) + 1 if args.before_discovery else 1
+    verify_save(args.save, True, places_found)
     if args.approach_save:
-        verify_save(args.approach_save, False)
+        verify_save(args.approach_save, False, places_found)
     if args.restart_save:
-        verify_save(args.restart_save, True)
+        verify_save(args.restart_save, True, places_found)
     if args.journey_log:
         verify_events(args.journey_log, ["Fast travelled to Cheydinhal", f"result=teleport ref={form(0x7A6A)}",
                                         f"discovered ref={CAVE}", f"result=teleport ref={form(0x1E902)}",
