@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Four cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, and Bravil [sent Captain Viera Lerus](#captain-viera-lerus). The player closed all four city gates and received Chancellor Ocato’s answer. In [Leyawiin’s County Hall](#the-leyawiin-county-hall-door), Count Marius Caro asked the player to close his city’s gate. MQ11’s latest journal entry is stage 28. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
+Four cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, and Bravil [sent Captain Viera Lerus](#captain-viera-lerus). The player closed all four city gates and received Chancellor Ocato’s answer. In [Leyawiin’s County Hall](#the-leyawiin-county-hall-door), Count Marius Caro asked the player to close his city’s gate. The player crossed [the Hate Tunnels and the Mire of Ash](#leyawiins-hate-tunnels-and-mire-of-ash) and reached Spindle Shrine. Leyawiin’s sigil stone and return audience remain open. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
 
 ## Chorrol's request
 
@@ -396,4 +396,18 @@ n="$r/leyawiin-clear-cold-31"
 s=user/saves/Bendu_Olo
 python3 scripts/verify_leyawiin_hall_arrival.py "$q/$s/LeyawiinClearArrival.omwsave" \
     "$n/$s/LeyawiinColdForwardWalk.omwsave" "$q/$s/LeyawiinGateRequested.omwsave" "$q/console.log" "$n/console.log"
+```
+
+## Leyawiin’s Hate Tunnels and Mire of Ash
+
+From County Hall the player returned through Leyawiin’s east gate and followed the road to its Oblivion gate. The gate paired with `053201` in the Wastes. The lower cave door led into the Hate Tunnels, whose far door led directly to the Mire of Ash. Its exit brought the player to the upper Wastes near marker `0531F5`. That save retains all three cave door pairs, the original gate pair and the outstanding stage 28 request.
+
+The player then approached Spindle Shrine. Creatures killed the player outside on the first attempt. A fresh process loaded the tower-door save, and the player entered, climbed the spiral ramp and emerged onto the high bridge. The approach save is `LeyawiinRightTowerDoor.omwsave`. The fresh run is `leyawiin-tower-door-cold-31`.
+
+```sh
+r=build/bruma-integration/replay
+q="$r/leyawiin-repaired-game-31"
+s="$q/user/saves/Bendu_Olo"
+python3 scripts/verify_leyawiin_tunnels.py "$s/InsideLeyawiinGate.omwsave" "$s/LeyawiinBloodCavern.omwsave" \
+    "$s/LeyawiinCaveLanding1.omwsave" "$s/LeyawiinUpperWastes.omwsave" "$q/console.log"
 ```
