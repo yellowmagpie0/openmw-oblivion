@@ -250,6 +250,8 @@ namespace MWWorld
             static Conversation decode(const std::string& data);
         };
         std::map<ESM::FormKey, Conversation> mConversations;
+        ESM::FormKey mPendingPlayerGreeting;
+        bool openPlayerGreeting(const Ptr& speaker);
         std::int64_t advanceConversation(const ESM::FormKey& owner, Conversation conversation,
             std::optional<ESM::FormKey> first);
         void updateConversations();

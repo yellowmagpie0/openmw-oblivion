@@ -37,6 +37,7 @@
 #include <fstream>
 #include <iomanip>
 #include <limits>
+#include <utility>
 #include <sstream>
 #include <set>
 #include <type_traits>
@@ -1068,6 +1069,7 @@ namespace MWWorld
         mShowDialogSubtitles = false;
         mNativeSpeech.clear();
         mConversations.clear();
+        mPendingPlayerGreeting = {};
         mEffectVisualOwners.clear();
         mEffectVisualSceneReset = true;
         mMessageBoxOwner = {};
@@ -1417,7 +1419,26 @@ namespace MWWorld
                 retireConsumedInventoryOwner(owner);
             mDiscardedItemScripts.clear();
         }
+        if (!mDepth && !mPendingPlayerGreeting.isNull())
+        {
+            const auto speaker = std::exchange(mPendingPlayerGreeting, ESM::FormKey{});
+            openPlayerGreeting(ptrFor(speaker));
+        }
         return handled;
+    }
+
+    bool OblivionScriptManager::openPlayerGreeting(const Ptr& speaker)
+    {
+        const auto player = mWorld.getPlayerPtr();
+        const auto windows = MWBase::Environment::get().getWindowManager();
+        if (speaker.isEmpty() || speaker.getType() != ESM::REC_NPC_4
+            || !speaker.getRefData().isEnabled() || speaker.getCellRef().getCount() <= 0
+            || speaker.getClass().getCreatureStats(speaker).isDead() || player.isEmpty()
+            || player.getClass().getCreatureStats(player).isDead() || windows->containsMode(MWGui::GM_Dialogue))
+            return false;
+        windows->pushGuiMode(MWGui::GM_Dialogue, speaker);
+        trace("conversation-player ref=" + keyFor(speaker).serialize());
+        return true;
     }
 
     std::shared_ptr<const ObScript::Program> OblivionScriptManager::levelledPlacementScript(const ESM::FormKey& key) const
@@ -4684,8 +4705,12 @@ namespace MWWorld
                 // A GameMode script may repeat StartConversation while its seated
                 // trigger is true. Preserve the active INFO, voice and choices.
                 if (windows->containsMode(MWGui::GM_Dialogue)) return std::int64_t(0);
-                windows->pushGuiMode(MWGui::GM_Dialogue, speaker);
-                trace("conversation-player ref=" + keyFor(speaker).serialize());
+                if (mDepth == 0)
+                    return std::int64_t(openPlayerGreeting(speaker));
+                // The script can still assign the quest local read by the
+                // greeting after it requests the conversation.
+                if (!mPendingPlayerGreeting.isNull()) return std::int64_t(0);
+                mPendingPlayerGreeting = keyFor(speaker);
                 return std::int64_t(1);
             }
             if (!available(listener))
@@ -5018,6 +5043,7 @@ namespace MWWorld
         target.mSequence = mImpl->mSequence;
         target.mNativeSpeech.clear();
         target.mConversations.swap(mImpl->mConversations);
+        target.mPendingPlayerGreeting = {};
         target.mMessageBoxOwner = {};
         target.mDiagnosedVoiceTopics.clear();
         mImpl->mTarget = nullptr;

@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Six cities have pledged aid. Chorrol, Skingrad, Anvil, Bravil, Leyawiin and Cheydinhal have all sent support. The player closed their six gates and received Chancellor Ocato’s answer. [Both Cheydinhal knights returned alive](#closing-cheydinhals-gate). Farwil gave the player his order’s medallion, and [Count Indarys awarded Thornblade and pledged aid](#count-indaryss-pledge). Savlian [asked the player to retake Kvatch](#savlians-request-and-the-kvatch-gate). The player [closed Kvatch’s gate](#closing-the-kvatch-gate) and [cleared the southern plaza](#the-southern-plaza-and-castle-briefing). The player [raised the castle gates](#the-guardhouse-and-castle-gates) and entered the courtyard. The [Kvatch handoff](KVATCH-HANDOFF.md) records a separate playthrough of the siege.
+Seven cities pledged aid. Chorrol, Skingrad, Anvil, Bravil, Leyawiin and Cheydinhal sent support after the player closed their six gates. Chancellor Ocato declined military reinforcements. Both Cheydinhal knights survived. Kvatch sent the seventh pledge after the player retook its castle and returned Count Goldwine's signet ring. Allies for Bruma is complete at stage 100. See [Kvatch’s victory and pledge](#kvatchs-victory-and-pledge).
 
 ## Chorrol's request
 
@@ -662,7 +662,7 @@ The guardhouse trapdoor led to the castle passage at stage 50 and the quest rele
 
 The original exterior save `KvatchGateRaised.omwsave` failed to load because the courtyard creature `031E77` had movement state and lost its enable-parent on reload. The script had enabled an unresolved leveled placement. The live session retained that flag, but the save discarded it. The engine now retains unresolved placements across save/load and resolves them when their cells activate. When an older save has a missing leveled root and an enabled child with matching saved movement, the engine recovers the root before normalizing the child. The original failing save loaded on the rebuilt binary, restored its existing courtyard actors, selected the two missing placements, and saved again at the working lever.
 
-All 2,375 engine tests passed with an exact inventory match and zero skips. Build evidence is in `build/bruma-integration/kvatch-levelled-gate-checks-36/verification.json`. The original failure log is `kvatch-raised-cold-36/console.log` under the replay root. The next gameplay checkpoint is the courtyard fight. Castle Kvatch and its Bruma pledge are still open.
+All 2,375 engine tests passed with an exact inventory match and zero skips. Build evidence is in `build/bruma-integration/kvatch-levelled-gate-checks-36/verification.json`. The original failure log is `kvatch-raised-cold-36/console.log` under the replay root. The courtyard fight continued on the repaired build.
 
 ```sh
 r=build/bruma-integration/replay
@@ -672,4 +672,28 @@ c="$r/kvatch-raised-fixed-36"
 python3 scripts/verify_kvatch_castle_gate.py "$q/$s/KvatchBesideBerich.omwsave" \
     "$q/$s/KvatchGuardHouseKeyLooted.omwsave" "$q/$s/KvatchCastlePassage.omwsave" \
     "$q/$s/KvatchGateRaised.omwsave" "$c/$s/KvatchGateRaisedReloaded.omwsave" "$q/console.log" "$c/console.log"
+```
+
+
+## Kvatch’s victory and pledge
+
+The player and the defenders defeated all nine courtyard attackers. The last death requested a conversation with Savlian. In the baseline the dialogue checked `courtyardkilled` before the script changed it from 9 to −1. Savlian repeated the charge order. After closing that greeting, the player walked to Savlian and asked again. The correct reply advanced The Battle for Castle Kvatch to stage 70.
+
+The default scripted greeting now selects its response after the outer script finishes. The original executable’s `StartConversation` entry at `00B0D630` uses handler `0050AE10`. Its Character dispatch reaches the player-target branch at `0060EFB7`, which constructs a conversation package and passes it to `005F1590` before returning. The fork preserves the script-to-greeting order. The executable hash and inspected instructions are under `original-startconversation-37.pe.json` and `original-conversation-*-37.asm` in the replay directory. The isolated regression `kvatch-greeting-probe-corrected-37` used the earned courtyard save and six scripted deaths to isolate the timing. Savlian’s first greeting selected `032D9F` and recorded stage 70. The full engine run passed 2,375 tests with zero skips and an exact inventory match. Its receipt is `build/bruma-integration/kvatch-greeting-checks-detached-37/verification.json`.
+
+The player entered the Great Hall, reached the Count’s quarters and defeated the Daedra there. Activating the Count’s body recorded stage 90. The player took the ring with a second activation. Daedra killed the player twice on the way back. The successful return used the saved checkpoints in the Count’s quarters and the north passage and fought through the remaining blockers. Savlian recovered from a combat knockout, accepted the ring and awarded one leveled Kvatch cuirass (`0C49BF`). The castle quest stopped at stage 100. Choosing **Aid for Bruma** added stage 33, enabled Kvatch’s soldier and marker, brought the count to seven, and finished Allies for Bruma at stage 100. The castle victory and Kvatch’s pledge each added one Fame.
+
+A fresh process preserved the reward, ring ownership, living captain, two completed quests and seven pledges. The route inherits the prerequisite setup documented above. The player left the castle and selected Bruma North Gate for the return to Jauffre. Blood of the Divines remains active at stage 5 on this branch. The [Sancre Tor handoff](SANCRE-TOR-HANDOFF.md) follows the earlier separate run of that quest.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+q="$r/kvatch-raised-fixed-36"
+n="$r/kvatch-ring-retry-37"
+w="$r/kvatch-ring-west-return-37"
+c="$r/kvatch-seven-cold-37"
+python3 scripts/verify_kvatch_pledge.py "$q/$s/KvatchFoundGoldwine.omwsave" \
+    "$q/$s/KvatchGoldwineRingTaken.omwsave" "$w/$s/KvatchCastleWon.omwsave" \
+    "$w/$s/SevenAlliesPledged.omwsave" "$c/$s/SevenAlliesReloaded.omwsave" \
+    "$q/console.log" "$n/console.log" "$w/console.log" "$c/console.log"
 ```
