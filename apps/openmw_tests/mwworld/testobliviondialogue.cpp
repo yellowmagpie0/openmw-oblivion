@@ -4344,6 +4344,45 @@ TEST(OblivionTutorialDoor, ForeignCellTeleportUsesFloorApproachAndFinishesOnlyAt
     }
 }
 
+TEST(OblivionTutorialDoor, SourcePathgridOpeningRetriesStalledCrossCellTravel)
+{
+    MWClass::ESM4Door::registerSelf();
+    for (const bool reloadAfterOpening : {false, true})
+    {
+        SCOPED_TRACE(reloadAfterOpening);
+        SwitchFixture f(false, false, sameCellTeleportRecords(true, true), 8);
+        auto& world = f.mFixture.mWorld;
+        auto& paths = world.getStore().getOblivionPathgridService();
+        auto source = *world.getStore().search<ESM4::Pathgrid>(key(0xd04));
+        source.mData = 3;
+        source.mNodes.push_back({64, 0, 0, 2, 0, 0});
+        source.mLinks = {{0, 2}, {2, 0}, {2, 1}, {1, 2}};
+        paths.registerPathgrid(source, key(0xb04));
+
+        auto& ai = *world.getOblivionAiService();
+        const auto actor = f.mActor.getCellRef().getFormKey();
+        ASSERT_TRUE(ai.setPathPoint(key(0xd04), 2, false));
+        ASSERT_TRUE(ai.addScriptPackage(f.mActor, key(0xd05)));
+        world.getWorldModel().deregisterLiveCellRef(*f.mActor.mRef);
+        for (int i = 0; i < 16; ++i)
+            ai.updateUnloaded(.25f);
+        ASSERT_EQ(ai.state(actor)->mPhase, ESM4::PackagePhase::Stalled);
+        ASSERT_EQ(ai.state(actor)->mDestinationCell, key(0xd06));
+        ASSERT_TRUE(ai.state(actor)->mPathgrid.isNull());
+        EXPECT_EQ(ai.state(actor)->mTransitionGeneration, 0u);
+
+        ASSERT_TRUE(ai.setPathPoint(key(0xd04), 2, true));
+        if (reloadAfterOpening)
+            ai.restore(ESM4::RuntimeState::deserializeBinary(f.capture().serializeBinary()));
+        for (int i = 0; i < 80 && f.capture().mPendingPackageDone.empty(); ++i)
+            ai.updateUnloaded(.25f);
+        EXPECT_EQ(ai.state(actor)->mCell, key(0xd06));
+        EXPECT_EQ(ai.state(actor)->mLastTransitionDoor, key(0xd01));
+        EXPECT_EQ(ai.state(actor)->mTransitionGeneration, 1u);
+        EXPECT_EQ(f.capture().mPendingPackageDone.size(), 1u);
+    }
+}
+
 TEST(OblivionTutorialDoor, DisconnectedOnwardExitDoesNotCreateAnAbstractDoorLoop)
 {
     MWClass::ESM4Door::registerSelf();

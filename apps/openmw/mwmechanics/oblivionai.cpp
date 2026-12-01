@@ -3340,6 +3340,7 @@ namespace MWMechanics
             return result;
         }
 
+        live.mStalledRouteRetryPending = false;
         if (live.mState.mPhase != ESM4::PackagePhase::Complete)
             applyPackageDoorPolicy(live, DoorPolicyEvent::End);
         live.mState.mSelectionGeneration = result.mEvaluationGeneration;
@@ -3950,6 +3951,7 @@ namespace MWMechanics
             return result;
         }
 
+        live.mStalledRouteRetryPending = false;
         if (live.mState.mPhase != ESM4::PackagePhase::Complete)
             applyPackageDoorPolicy(live, DoorPolicyEvent::End);
         live.mState.mSelectionGeneration = result.mEvaluationGeneration;
@@ -5337,11 +5339,11 @@ namespace MWMechanics
 
         const auto* waitingPackage = package(live.mState.mPackage);
         const bool waitingAmbush = reevaluateWaitingAmbush(live.mState, waitingPackage);
-        const bool routeChanged = (live.mState.mPhase == ESM4::PackagePhase::Interrupted
+        const bool routeChanged = live.mStalledRouteRetryPending || ((live.mState.mPhase == ESM4::PackagePhase::Interrupted
                                       || live.mState.mPhase == ESM4::PackagePhase::Stalled)
             && !live.mState.mPathgrid.isNull()
             && live.mState.mRouteGeneration
-                != mWorld.mStore.getOblivionPathgridService().generation(live.mState.mPathgrid);
+                != mWorld.mStore.getOblivionPathgridService().generation(live.mState.mPathgrid));
         const bool doorRestored = live.mSelectionCheckTimer <= 0.f && doorInterruptionResolved(live);
         if (doorRestored)
             logEvent("door-access-restored", live, "door=" + live.mState.mDoor.serialize());
@@ -7837,11 +7839,11 @@ namespace MWMechanics
             }
         }
 
-        const bool stalledRouteChanged = (live.mState.mPhase == ESM4::PackagePhase::Stalled
+        const bool stalledRouteChanged = live.mStalledRouteRetryPending || ((live.mState.mPhase == ESM4::PackagePhase::Stalled
                                              || live.mState.mPhase == ESM4::PackagePhase::Interrupted)
             && !live.mState.mPathgrid.isNull()
             && live.mState.mRouteGeneration
-                != mWorld.mStore.getOblivionPathgridService().generation(live.mState.mPathgrid);
+                != mWorld.mStore.getOblivionPathgridService().generation(live.mState.mPathgrid));
         const bool doorRestored = live.mSelectionCheckTimer <= 0.f && doorInterruptionResolved(live, &actor);
         if (doorRestored)
             logEvent("door-access-restored", live, "door=" + live.mState.mDoor.serialize());
@@ -9093,11 +9095,24 @@ namespace MWMechanics
         return true;
     }
 
+    bool OblivionAiService::stalledBeforeCrossCellRoute(const ESM4::RuntimeActorAiState& state)
+    {
+        return state.mPhase == ESM4::PackagePhase::Stalled && state.mPathgrid.isNull()
+            && state.mHasDestination && !state.mDestinationCell.isNull() && state.mDestinationCell != state.mCell;
+    }
+
     void OblivionAiService::invalidateOverlayRoutes(const std::set<ESM::FormKey>& changedPathgrids)
     {
         mDoorRegionIndexValid = false;
+        const auto& paths = mWorld.mStore.getOblivionPathgridService();
         for (auto& [_, live] : mActors)
         {
+            // A failed cross-cell search never assigned a route cursor. Use
+            // the source cell to find the graph whose gate may have opened.
+            if (stalledBeforeCrossCellRoute(live.mState))
+                if (const auto* graph = paths.graphForCell(live.mState.mCell);
+                    graph && changedPathgrids.contains(graph->pathgridKey()))
+                    live.mStalledRouteRetryPending = true;
             if (!oblivionRouteAffectedByOverlay(
                     live.mState.mPhase, live.mState.mPathgrid, live.mRoute, changedPathgrids))
                 continue;
@@ -9720,6 +9735,9 @@ namespace MWMechanics
             live.mNeedsSelection = saved.mSelectionGeneration == 0
                 && saved.mSource == ESM4::PackageSource::None
                 && saved.mPackage.isNull() && saved.mScriptPackage.isNull();
+            // Retry once against restored gate state when there is no
+            // saved route cursor to compare with the restored topology.
+            live.mStalledRouteRetryPending = stalledBeforeCrossCellRoute(saved);
             if (const auto* current = package(saved.mPackage); current && wandersAtEditorLocation(*current)
                 && saved.mPhase == ESM4::PackagePhase::Wait && saved.mDestinationCell == saved.mCell)
             {

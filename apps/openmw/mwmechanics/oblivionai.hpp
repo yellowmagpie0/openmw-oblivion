@@ -259,6 +259,7 @@ namespace MWMechanics
             bool mPhysicalDoorOpened = false;
             bool mPendingRealization = false;
             bool mNeedsSelection = false;
+            bool mStalledRouteRetryPending = false;
             // A restored assignment may predate the quest's current stage.
             bool mCheckPackageAfterStage = true;
             // Low-process movement advances the persisted last-valid position
@@ -267,6 +268,8 @@ namespace MWMechanics
             // actor is promoted or an external move invalidates it.
             bool mAbstractPositionDirty = false;
         };
+
+        static bool stalledBeforeCrossCellRoute(const ESM4::RuntimeActorAiState& state);
 
         struct UnloadedLocation
         {

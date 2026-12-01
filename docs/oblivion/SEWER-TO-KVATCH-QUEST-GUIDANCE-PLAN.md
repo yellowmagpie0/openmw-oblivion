@@ -2,7 +2,7 @@
 
 Build a general TES4 quest tracker as a bounded M18 delivery for the existing OpenMW interface. It reads winning quest records, live quest state and world connections to put a current objective, bearing and pin on the existing HUD and map. Use the sewer-to-Weynon-to-Kvatch route as the first end-to-end acceptance course. The first checkpoint ends at the working entrance to the first Oblivion Gate. The follow-through reaches the Chapel of Akatosh once the gate course works with ordinary input. [Compatibility roadmap](../OBLIVION-COMPATIBILITY-ROADMAP.md) · [Kvatch gameplay handoff](KVATCH-HANDOFF.md)
 
-The joined main-quest run has freed Jeelius at Dagon Shrine stage 51. Continue by taking the Mysterium Xarxes and protecting Jeelius during the escape. The [shrine ceremony checkpoint](#joined-shrine-ceremony-and-jeelius-release) links the playable save and test evidence. The escape and later main-quest beats still need joined verification. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
+The joined main-quest run has taken the Mysterium Xarxes and brought Jeelius into the shrine living quarters alive at Dagon Shrine stage 60. Continue from the [living quarters checkpoint](#joined-xarxes-pickup-and-upper-gate) through the rear caverns and verify Jeelius reaches daylight. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
 
 ## Joined Amulet delivery
 
@@ -252,3 +252,14 @@ Implementation entry points are the TES4 quest loader, the native condition eval
 | Visual and input | Capture the shore with the map and bearing, the priory exterior and interior, the handoff to Kvatch, and the camp, barricade and gate. Review with mouse/keyboard and gamepad, including a small supported resolution and another UI scale. Have a player follow the route using the build’s cues alone. Record where they miss a crossing or take the wrong path and refine only the cues implicated by that run. |
 
 Use focused parser/world suites while developing. At the first-gate delivery and the later chapel checkpoint, record the implementation revision, exact test inventories, applicable sanitizer results, original-content run provenance, screenshots, and save/reload results. Report record parsing, executable behavior, visual checks and route completion as distinct evidence. Track remaining gaps by unsupported condition, command, transition type or UI capability so subsequent quests extend the common implementation. Full journal history UI, compass parity and exterior rendering remain separate work. [Build and test workflow](../../.codex/skills/openmw-build-test/SKILL.md)
+
+
+## Joined Xarxes pickup and upper gate
+
+The player continued from the [earned stage 51 release](#joined-shrine-ceremony-and-jeelius-release), opened the Mysterium Xarxes at the lectern and took it using the reading window. The illustrated pages rendered, Dagon Shrine advanced to stage 60, and the shrine key lost its quest flag. The original portcullis script opened the upper gate after a delay. Jeelius had already exhausted his travel retries while the gate was closed. Because the search had failed before finding a route, there was no saved cursor whose generation could signal the change.
+
+The AI now queues a bounded retry when the stalled actor's source pathgrid changes. A fresh process also retries a restored cross-cell stall with no cursor against the saved gate state. The focused engine regression exercises both paths. The full inventory passed with 2,380 engine tests and no skips in `build/bruma-integration/joined-xarxes-gate-regression-39/verification.json`.
+
+A replay before the upper gate opened reproduced the failed route search and recorded a successful retry after the original script enabled the gate's linked points. The acolytes killed Jeelius in that combat attempt. In the separate recovery of the earlier stalled save, he moved more than 480 game units in roughly three seconds. The player used the upper door, healed at the entrance to the living quarters and waited. Jeelius crossed the same door independently in low process, materialized alive and took the route toward the rear caverns. Both attempts used difficulty −50.
+
+Resume from `joined-xarxes-quarters-recovery-39/user/saves/Bendu_Olo/JoinedXarxesQuartersWaited.omwsave` under `build/bruma-integration/replay`. The audit is `joined-xarxes-gate-audit-39.json`. The rebuilt executable SHA-256 is `da986966ea1cf2bb2d7872cd10967bb49d188e7a547a9621c99959993d9148f3`. [Earlier shrine escape playthrough](DAGON-SHRINE-ESCAPE.md)
