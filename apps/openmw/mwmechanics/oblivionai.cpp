@@ -4591,7 +4591,8 @@ namespace MWMechanics
         // resident-cell segment, including approaches to doors and seamless
         // PGRI boundaries. Native PGRD remains the stable intent graph.
         const auto prepareContinuousRoute = [&](const osg::Vec3f& target,
-                                                std::span<const osg::Vec3f> checkpoints) {
+                                                std::span<const osg::Vec3f> checkpoints,
+                                                bool allowPartial = false) {
             bool success = false;
             DetourNavigator::Status status = DetourNavigator::Status::NavMeshNotFound;
             if (DetourNavigator::Navigator* navigator = mWorld.getNavigator())
@@ -4632,6 +4633,13 @@ namespace MWMechanics
                         actor.getRefData().getPosition().asVec3(), target, flags, costs, tolerance,
                         checkpoints, std::back_inserter(live.mContinuousRoute));
                     success = status == DetourNavigator::Status::Success && !live.mContinuousRoute.empty();
+                    if (allowPartial && status == DetourNavigator::Status::PartialPath && !live.mContinuousRoute.empty())
+                    {
+                        const auto position = actor.getRefData().getPosition().asVec3();
+                        const auto& endpoint = live.mContinuousRoute.back();
+                        success = distanceSquared(position, endpoint) > sDoorLookAheadDistance * sDoorLookAheadDistance
+                            && distanceSquared(endpoint, target) < distanceSquared(position, target);
+                    }
                     if (!success)
                         live.mContinuousRoute.clear();
                 }
@@ -4709,7 +4717,7 @@ namespace MWMechanics
             const bool localExterior = !exit.isEmpty() && exit.isInCell() && exit.getCell()->isExterior()
                 && exit.getCell()->getCell()->getWorldSpace() == actor.getCell()->getCell()->getWorldSpace();
             hasContinuousRoute = localExterior && prepareContinuousRoute(live.mRouteDoorPosition, {});
-            std::size_t endCursor = live.mRoute.size();
+            std::optional<std::size_t> endCursor = live.mRoute.size();
             if (!hasContinuousRoute)
             {
                 std::vector<osg::Vec3f> checkpoints;
@@ -4729,6 +4737,24 @@ namespace MWMechanics
                     checkpoints.emplace_back(point.mX, point.mY, point.mZ);
                 }
                 hasContinuousRoute = prepareContinuousRoute(segmentEnd, checkpoints);
+            }
+            if (!hasContinuousRoute && !actor.getCell()->isExterior())
+            {
+                // An XTEL landing can be well outside the first authored
+                // node, with bends or a change in elevation on the way in.
+                // Join the pathgrid by mesh when the full door route fails.
+                const auto point = graph->worldPoint(start->mNode);
+                const osg::Vec3f entry(point.mX, point.mY, point.mZ);
+                if (distanceSquared(actor.getRefData().getPosition().asVec3(), entry)
+                    > sDoorLookAheadDistance * sDoorLookAheadDistance)
+                {
+                    hasContinuousRoute = prepareContinuousRoute(entry, {}, true);
+                    if (hasContinuousRoute
+                        && distanceSquared(live.mContinuousRoute.back(), entry) <= sArrivalTolerance * sArrivalTolerance)
+                        endCursor = live.mRouteCursor;
+                    else
+                        endCursor.reset();
+                }
             }
             if (hasContinuousRoute)
                 live.mContinuousRouteEndCursor = endCursor;
@@ -6877,6 +6903,15 @@ namespace MWMechanics
             }
 
             const bool continuesNativeRoute = live.mContinuousRouteEndCursor.has_value();
+            if (!continuesNativeRoute && live.mRouteDoor)
+            {
+                // A partial approach reached a useful point short of the
+                // pathgrid. Rebuild from there before following its edges.
+                live.mRoute.clear();
+                live.mContinuousRoute.clear();
+                live.mRouteCursor = live.mContinuousRouteCursor = 0;
+                return true;
+            }
             if (continuesNativeRoute)
             {
                 live.mRouteCursor = std::max(live.mRouteCursor, *live.mContinuousRouteEndCursor);
@@ -7536,9 +7571,16 @@ namespace MWMechanics
         const bool inRange = distance <= helloDistance;
         const bool visible = inRange && !playerStats.isDead() && !actorStats.isDead() && !actorStats.isParalyzed()
             && !mWorld.isSwimming(actor) && getLOS(player, actor);
+        // A greeting interrupts an editor-location journey without
+        // completing it. This also recovers saves left in Wait by a greeting
+        // that already ended while the actor was away from their editor cell.
+        const auto* current = (ready || live.mState.mPhase == ESM4::PackagePhase::Wait) && live.mDestination
+                && !live.mDestinationCell.isNull() && live.mDestinationCell != live.mState.mCell
+            ? package(live.mState.mPackage) : nullptr;
+        const bool resumeJourney = current && wandersAtEditorLocation(*current);
         if (ready && (!visible || distance >= resetDistance))
         {
-            setPhase(live, ESM4::PackagePhase::Wait);
+            setPhase(live, resumeJourney ? ESM4::PackagePhase::Path : ESM4::PackagePhase::Wait);
             live.mState.mBoundary = ESM4::PhaseBoundary::None;
             if (live.mState.mTarget == playerKey)
                 live.mState.mTarget = {};
@@ -7546,7 +7588,14 @@ namespace MWMechanics
             return false;
         }
         if (!visible)
+        {
+            if (resumeJourney && live.mState.mPhase == ESM4::PackagePhase::Wait)
+            {
+                setPhase(live, ESM4::PackagePhase::Path);
+                logEvent("dialogue-resume", live, "editor-location-journey");
+            }
             return ready;
+        }
 
         if (!ready)
         {

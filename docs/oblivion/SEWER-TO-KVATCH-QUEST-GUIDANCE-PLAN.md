@@ -2,7 +2,7 @@
 
 Build a general TES4 quest tracker as a bounded M18 delivery for the existing OpenMW interface. It reads winning quest records, live quest state and world connections to put a current objective, bearing and pin on the existing HUD and map. Use the sewer-to-Weynon-to-Kvatch route as the first end-to-end acceptance course. The first checkpoint ends at the working entrance to the first Oblivion Gate. The follow-through reaches the Chapel of Akatosh once the gate course works with ordinary input. [Compatibility roadmap](../OBLIVION-COMPATIBILITY-ROADMAP.md) · [Kvatch gameplay handoff](KVATCH-HANDOFF.md)
 
-The joined main-quest run has taken the Mysterium Xarxes and brought Jeelius into the shrine living quarters alive at Dagon Shrine stage 60. Continue from the [living quarters checkpoint](#joined-xarxes-pickup-and-upper-gate) through the rear caverns and verify Jeelius reaches daylight. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
+The joined main-quest run has escaped to Lake Arrius with the Mysterium Xarxes and Jeelius alive at Dagon Shrine stage 70. Continue from the [verified Lake Arrius checkpoint](#joined-escape-to-lake-arrius) and give Martin the book at Cloud Ruler Temple. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
 
 ## Joined Amulet delivery
 
@@ -263,3 +263,14 @@ The AI now queues a bounded retry when the stalled actor's source pathgrid chang
 A replay before the upper gate opened reproduced the failed route search and recorded a successful retry after the original script enabled the gate's linked points. The acolytes killed Jeelius in that combat attempt. In the separate recovery of the earlier stalled save, he moved more than 480 game units in roughly three seconds. The player used the upper door, healed at the entrance to the living quarters and waited. Jeelius crossed the same door independently in low process, materialized alive and took the route toward the rear caverns. Both attempts used difficulty −50.
 
 Resume from `joined-xarxes-quarters-recovery-39/user/saves/Bendu_Olo/JoinedXarxesQuartersWaited.omwsave` under `build/bruma-integration/replay`. The audit is `joined-xarxes-gate-audit-39.json`. The rebuilt executable SHA-256 is `da986966ea1cf2bb2d7872cd10967bb49d188e7a547a9621c99959993d9148f3`. [Earlier shrine escape playthrough](DAGON-SHRINE-ESCAPE.md)
+
+
+## Joined escape to Lake Arrius
+
+Cultists killed Jeelius during two efforts to escort him through the living quarters. The player replayed from the [altar choice](#joined-shrine-ceremony-and-jeelius-release), took the silver dagger and book, defeated the cultists along the route and opened the rock wall with the original handle `007EA0`. After fighting the pursuers and returning to the altar, the player freed Jeelius through the original release prompt. These attempts used difficulty −50 and switched to −100 after a player death. Jeelius crossed the sanctuary and rear doors independently.
+
+The cavern landing was about 1,600 units from the first pathgrid node. The full navigation mesh query returned a partial path, and steering straight at the next node left Jeelius against rock. The planner now uses a reachable navigation mesh approach to join a distant interior pathgrid and replans from the end of a partial approach. A fresh replay started at the rear cavern landing. Jeelius followed the reachable approach and crossed the exterior door `01E900` in high process while the player stayed inside. That replay used executable SHA-256 `f0991bc831df0d10211a8d8ad90696d4138b833024427a884b56ac98ef6a1633`.
+
+The joined escape reached stage 70 through ordinary door activation, with Jeelius alive outside. On a cold reload, his nearby greeting interrupted the journey to the Temple of the One. Walking away ended the greeting and left him waiting. An editor-location Wander now resumes its cross-cell journey after the greeting ends and recovers older saves left waiting away from the editor cell. Separate fresh processes verified resumed movement for both the open greeting and the old waiting state.
+
+Resume from `joined-xarxes-lake-cold-39/user/saves/Bendu_Olo/JoinedXarxesEscapedWithJeeliusReloaded.omwsave` under `build/bruma-integration/replay`. The saved-state verifier and `joined-shrine-exit-audit-39.json` check the ordered quest events, independent door crossings and cold movement. All 2,380 engine tests passed with no skips in `build/bruma-integration/joined-xarxes-greeting-resume-checks-39/verification.json`. The final cold replay executable SHA-256 was `029337e57b5987ff0f0b9221f3db7512174deaadba8d726214ff2dd9f2b0b6f4`. [Earlier shrine escape playthrough](DAGON-SHRINE-ESCAPE.md)
