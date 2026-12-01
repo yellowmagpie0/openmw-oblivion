@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Six cities have pledged aid. Chorrol, Skingrad, Anvil, Bravil, Leyawiin and Cheydinhal have all sent support. The player closed their six gates and received Chancellor Ocato’s answer. [Both Cheydinhal knights returned alive](#closing-cheydinhals-gate). Farwil gave the player his order’s medallion, and [Count Indarys awarded Thornblade and pledged aid](#count-indaryss-pledge). Kvatch remains. On this branch the player has already spoken to the prisoner in the Kvatch gate and still needs the Sigil Keeper’s key. The [Kvatch handoff](KVATCH-HANDOFF.md) records a separate playthrough of the siege.
+Six cities have pledged aid. Chorrol, Skingrad, Anvil, Bravil, Leyawiin and Cheydinhal have all sent support. The player closed their six gates and received Chancellor Ocato’s answer. [Both Cheydinhal knights returned alive](#closing-cheydinhals-gate). Farwil gave the player his order’s medallion, and [Count Indarys awarded Thornblade and pledged aid](#count-indaryss-pledge). Savlian [asked the player to retake Kvatch](#savlians-request-and-the-kvatch-gate). The player has re-entered the gate to retrieve the Sigil Keeper’s key. The [Kvatch handoff](KVATCH-HANDOFF.md) records a separate playthrough of the siege.
 
 ## Chorrol's request
 
@@ -578,4 +578,23 @@ f="$r/cheydinhal-pledge-cold-32"
 python3 scripts/verify_cheydinhal_pledge.py "$b/$s/CheydinhalCountBesidePlayer.omwsave" \
     "$b/console.log" "$b/$s/CheydinhalThornblade.omwsave" "$b/$s/CheydinhalPledge.omwsave" \
     "$f/console.log" "$f/$s/CheydinhalPledgeReloaded.omwsave"
+```
+
+## Savlian’s request and the Kvatch gate
+
+From the six-city save, the player traveled to the Kvatch encampment and followed the road to the barricade. Savlian and the guards were fighting the gate’s creatures. Asking about aid recorded MQ11 stage 32. He needs the castle retaken before he can spare anyone. The siege remains at MS48 stage 30. Ilend killed the Sigil Keeper earlier on this branch. His body in Reapers Sprawl still holds the key.
+
+Crossing gate `01E8A3` froze movement on the first replay. Every frame attempted to restore a corpse pose saved with the base game’s male skeleton onto the Shivering Isles replacement. Both archives supply `meshes/characters/_male/skeleton.nif` with 18 bodies. Their native file hashes are `68fa1720885ee9505caee976cda99556` and `d0ccd5ba0ae25617e5f03db2f93763d3` respectively. The failing run is `cheydinhal-pledge-cold-32`. Its gate-entry save reproduced the failure in a fresh process at `kvatch-physics-diagnostic-32`.
+
+The engine now keeps the saved physics data for a dead actor whose skeleton file has changed and uses its ordinary death presentation. The original pose remains available when the matching file is installed. A replay from the barricade repeated Savlian’s request and the gate crossing. After a fresh load, the player moved over 600 units from the entrance. Both original corpse snapshots and their death states survived. Beyond the entrance a scamp killed Ilend on the first run. On the replay the player killed the scamp at the bridge, and Ilend survived. The full engine inventory passed 2,375 tests, including 344 selected physics tests. The test results are `kvatch-full-engine-32.xml` and `kvatch-corpse-tests-32.xml` under the replay directory.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+f="$r/cheydinhal-pledge-cold-32"
+a="$r/kvatch-audience-repair-32"
+c="$r/kvatch-movement-cold-32"
+python3 scripts/verify_kvatch_aid_request.py "$f/$s/SixAlliesAtSavlian.omwsave" "$a/console.log" \
+    "$a/$s/KvatchRequestsSiege.omwsave" "$a/$s/SixAlliesInsideKvatchGate.omwsave" \
+    "$c/console.log" "$c/$s/KvatchGateMovementReloaded.omwsave"
 ```

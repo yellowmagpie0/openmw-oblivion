@@ -8,6 +8,7 @@
 #include <components/esm4/factionrules.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadlvsp.hpp>
+#include <components/misc/strings/conversion.hpp>
 #include <components/misc/strings/format.hpp>
 #include "worldimp.hpp"
 #include <components/esm4/weaponpoison.hpp>
@@ -3995,6 +3996,12 @@ namespace MWWorld
                 model = Misc::ResourceHelpers::correctActorModelPath(
                     Misc::ResourceHelpers::correctMeshPath(actor.get<ESM::NPC>()->mBase->mModel.getNormalized()),
                     mResourceSystem->getVFS());
+            // A save can outlive the archive that supplied a corpse's skeleton. Keep its
+            // last physical pose for that asset and use the ordinary death presentation
+            // while a different NIF wins. Compare before constructing a bound ragdoll.
+            if (dead && previous && previous->mBase == values->mBase
+                && previous->mAssetHash != Misc::StringUtils::toHex(mResourceSystem->getNifFileManager()->get(model)->mHash))
+                return false;
             const auto source = animation.captureNativePhysicalSource(model);
             if (dead && !source) return false; // Retain legacy death handling for models without physical bodies.
             if (!source || source->definition()->mBodies.empty())

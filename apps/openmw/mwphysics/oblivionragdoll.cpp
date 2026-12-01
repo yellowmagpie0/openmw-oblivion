@@ -147,7 +147,11 @@ namespace MWPhysics
         validateGraph(definition);
         if (snapshot.mBase != base || snapshot.mModel != model || snapshot.mAssetHash != assetHash(definition)
             || snapshot.mBodies.size() != definition.mBodies.size())
-            throw std::invalid_argument("native physical snapshot does not match the winning actor asset");
+            throw std::invalid_argument("native physical snapshot does not match the winning actor asset: saved "
+                + snapshot.mBase.serialize() + " " + snapshot.mModel + " " + snapshot.mAssetHash + " ("
+                + std::to_string(snapshot.mBodies.size()) + " bodies), current " + base.serialize() + " "
+                + std::string(model) + " " + assetHash(definition) + " (" + std::to_string(definition.mBodies.size())
+                + " bodies)");
         std::unordered_map<std::uint32_t, const ESM4::RuntimeRagdollBody*> bodies;
         for (const auto& body : snapshot.mBodies)
             bodies.emplace(body.mRecord, &body);
