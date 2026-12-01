@@ -5567,6 +5567,20 @@ class ActorBaseNameAndLevelTests(unittest.TestCase):
                     state_io.encode_payload(state)
 
 
+class PlayerScriptedAbilityTests(unittest.TestCase):
+    def test_scripted_ability_ownership(self):
+        state = make_state()
+        spell = "content:oblivion.esm:0c5988"
+        state.update(schema_version=114, ai_rng_state=1, player_scripted_abilities=[spell])
+        payload = state_io.encode_payload(state)
+        self.assertEqual(state_io.decode_payload(payload)["player_scripted_abilities"], [spell])
+        for invalid in ([spell, spell], ["null"], ["dynamic:player:0000000000000001"]):
+            with self.subTest(invalid=invalid), self.assertRaises(state_io.RuntimeStateError):
+                state_io.encode_payload(dict(state, player_scripted_abilities=invalid))
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(dict(state, schema_version=113))
+
+
 class QuestBookStateTests(unittest.TestCase):
     def test_base_flags_round_trip_and_legacy_admission(self):
         state = make_state()

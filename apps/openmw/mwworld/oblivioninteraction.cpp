@@ -1067,7 +1067,9 @@ namespace MWWorld
         const bool initializeInventoryScript = key.isContent()
             && (ptr.getType() == ESM::REC_APPA4 || (ptr.getType() == ESM::REC_BOOK4 && item.mCount == 1))
             && mOblivionScriptManager && mOblivionScriptManager->hasStatelessInventoryEvents(item.mBase);
-        const bool transferPlacedScript = key.isContent() && item.mCount == 1
+        const bool droppedMiscScript = key.isDynamic() && ptr.getType() == ESM::REC_MISC4
+            && sourceRelations.mDropper && !sourceRelations.mDropper->isNull();
+        const bool transferPlacedScript = (key.isContent() || droppedMiscScript) && item.mCount == 1
             && (ptr.getType() == ESM::REC_ARMO4 || ptr.getType() == ESM::REC_MISC4)
             && mOblivionScriptManager && mOblivionScriptManager->hasInventoryAddEvent(item.mBase);
         std::unique_ptr<OblivionScriptManager::PreparedItemScriptTransfer> scriptTransfer;

@@ -20,7 +20,7 @@
 #include "ptr.hpp"
 #include "oblivionmaptravel.hpp"
 
-namespace ESM4 { class IdleTree; struct Reference; }
+namespace ESM4 { class IdleTree; struct Reference; struct Spell; }
 
 namespace MWWorld
 {
@@ -71,6 +71,8 @@ namespace MWWorld
         Ptr dispatchLootedItem(const Ptr& source, const Ptr& item);
         bool dispatchInventoryEquip(const Ptr& actor, const Ptr& item);
         bool hasActorPackageEvent(const ESM::FormKey& actor, const ESM::FormKey& base, std::string_view event) const;
+        const std::set<ESM::FormKey>& playerScriptedAbilities() const;
+        bool supportsScriptedAbility(const ESM4::Spell& spell) const;
         bool hasInventoryAddEvent(const ESM::FormKey& base) const;
         bool hasStatelessInventoryEvents(const ESM::FormKey& base) const;
         bool dispatchInventoryAdd(const Ptr& actor, const Ptr& item);

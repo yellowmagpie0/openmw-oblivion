@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 113
+CURRENT_VERSION = 114
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -683,6 +683,12 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
     of relying on a successful struct.pack as validation.
     """
 
+    abilities = state.get("player_scripted_abilities", [])
+    if (not isinstance(abilities, list) or len(abilities) > MAX_COLLECTION
+            or (abilities and state["schema_version"] < 114)
+            or any(not _canonical_content_key(spell) for spell in abilities)
+            or abilities != sorted(set(abilities), key=_global_identity)):
+        raise RuntimeStateError("Invalid player scripted abilities")
     quest_books = state.get("quest_book_flags", {})
     if (not isinstance(quest_books, dict) or len(quest_books) > MAX_COLLECTION
             or (quest_books and state["schema_version"] < 110)
@@ -3998,6 +4004,8 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
             books[base] = bool(flag)
             previous = order
         result["quest_book_flags"] = books
+    if version >= 114:
+        result["player_scripted_abilities"] = [reader.string() for _ in range(reader.count())]
     _validate_basic_state(result)
     if reader.offset != len(payload):
         raise RuntimeStateError("TES4 runtime-state payload has trailing data")
@@ -4970,6 +4978,11 @@ def encode_payload(state: dict[str, Any]) -> bytes:
         for base in sorted(books, key=_global_identity):
             writer.string(base)
             writer.pack("<B", books[base])
+    if version >= 114:
+        abilities = state.get("player_scripted_abilities", [])
+        writer.pack("<I", len(abilities))
+        for spell in abilities:
+            writer.string(spell)
     return writer.finish()
 
 
@@ -5380,6 +5393,12 @@ def _upgrade_combat_controllers(state: dict[str, Any]) -> None:
     state.setdefault("combat_controllers", {})
 
 
+def _upgrade_player_scripted_abilities(state: dict[str, Any]) -> None:
+    if state["schema_version"] < 114 and state.get("player_scripted_abilities"):
+        raise RuntimeStateError("Legacy runtime schema cannot contain player scripted abilities")
+    state.setdefault("player_scripted_abilities", [])
+
+
 def _upgrade_quest_books(state: dict[str, Any]) -> None:
     if state["schema_version"] < 110 and state.get("quest_book_flags"):
         raise RuntimeStateError("Legacy runtime schema cannot contain quest book overrides")
@@ -5390,6 +5409,7 @@ def write_save(source: Path, destination: Path, state: dict[str, Any]) -> None:
     data = source.read_bytes()
     start, end, _, _ = _find_runtime_record(data)
     state = copy.deepcopy(state)
+    _upgrade_player_scripted_abilities(state)
     _upgrade_quest_books(state)
     _upgrade_counter_melee(state)
     _upgrade_melee_phases(state)
@@ -5487,6 +5507,7 @@ def mutate_for_acceptance(state: dict[str, Any], label: str) -> dict[str, Any]:
     """Apply deterministic changes spanning every M4 state family."""
 
     result = copy.deepcopy(state)
+    _upgrade_player_scripted_abilities(result)
     _upgrade_quest_books(result)
     _upgrade_melee_phases(result)
     _upgrade_power_melee_phases(result)

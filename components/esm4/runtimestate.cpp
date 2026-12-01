@@ -2122,6 +2122,12 @@ namespace ESM4
         for (const auto& info : mSpokenDialogueInfos)
             if (info.isNull() || ESM::FormKey::deserialize(info.serialize()) != info)
                 throw std::runtime_error("Invalid spoken dialogue INFO identity");
+        checkSize(mPlayerScriptedAbilities.size(), "player scripted abilities");
+        if (mVersion < 114 && !mPlayerScriptedAbilities.empty())
+            throw std::runtime_error("Player scripted abilities require runtime schema 114");
+        for (const auto& spell : mPlayerScriptedAbilities)
+            if (!spell.isContent() || ESM::FormKey::deserialize(spell.serialize()) != spell)
+                throw std::runtime_error("Invalid player scripted ability identity");
         checkSize(mQuestBookFlags.size(), "quest book overrides");
         if (mVersion < 110 && !mQuestBookFlags.empty())
             throw std::runtime_error("Quest book overrides require runtime schema 110");
@@ -4497,6 +4503,12 @@ namespace ESM4
                 writer.integer<std::uint8_t>(flag);
             }
         }
+        if (mVersion >= 114)
+        {
+            writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mPlayerScriptedAbilities.size()));
+            for (const auto& spell : mPlayerScriptedAbilities)
+                writeKey(writer, spell);
+        }
         std::vector<std::uint8_t> result = writer.take();
         if (result.size() > sMaximumPayloadSize)
             throw std::runtime_error("TES4 runtime-state payload exceeds the size limit");
@@ -6103,6 +6115,17 @@ namespace ESM4
                 if (flag > 1 || (i && !(result.mQuestBookFlags.rbegin()->first < base)))
                     throw std::runtime_error("Noncanonical quest book override");
                 result.mQuestBookFlags.emplace_hint(result.mQuestBookFlags.end(), std::move(base), flag != 0);
+            }
+        }
+        if (result.mVersion >= 114)
+        {
+            const auto count = reader.count();
+            for (std::uint32_t i = 0; i < count; ++i)
+            {
+                auto spell = readKey(reader);
+                if (i && !(*result.mPlayerScriptedAbilities.rbegin() < spell))
+                    throw std::runtime_error("Noncanonical player scripted ability order");
+                result.mPlayerScriptedAbilities.emplace_hint(result.mPlayerScriptedAbilities.end(), std::move(spell));
             }
         }
         if (!reader.eof())
@@ -7988,6 +8011,13 @@ namespace ESM4
                 stream << (it == mQuestBookFlags.begin() ? "\"" : ",\"") << escapeJson(it->first.serialize())
                        << "\":" << (it->second ? "true" : "false");
             stream << '}';
+        }
+        if (mVersion >= 114)
+        {
+            stream << ",\"player_scripted_abilities\":[";
+            for (auto it = mPlayerScriptedAbilities.begin(); it != mPlayerScriptedAbilities.end(); ++it)
+                stream << (it == mPlayerScriptedAbilities.begin() ? "\"" : ",\"") << escapeJson(it->serialize()) << '"';
+            stream << ']';
         }
         stream << "}";
         return stream.str();

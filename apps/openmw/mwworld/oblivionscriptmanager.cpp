@@ -1544,6 +1544,24 @@ namespace MWWorld
         return found != mBaseScripts.end() && handles(found->second);
     }
 
+    const std::set<ESM::FormKey>& OblivionScriptManager::playerScriptedAbilities() const
+    {
+        static const std::set<ESM::FormKey> empty;
+        return mWorld.mOblivionRuntimeState ? mWorld.mOblivionRuntimeState->mPlayerScriptedAbilities : empty;
+    }
+
+    bool OblivionScriptManager::supportsScriptedAbility(const ESM4::Spell& spell) const
+    {
+        return !(spell.mFlags & ESM4::Rec_Deleted) && spell.mData && spell.mData->mType == 4
+            && !spell.mEffects.empty() && std::ranges::all_of(spell.mEffects, [&](const ESM4::SpellEffect& effect) {
+                if (effect.mRange != 0 || effect.mId != ESM::fourCC("SEFF") || !effect.mScriptEffect)
+                    return false;
+                const auto program = mScripts.find(effect.mScriptEffect->mScript);
+                return program != mScripts.end() && program->second->mUnit.mContext == ObScript::ExecutionContext::Effect
+                    && program->second->mEntryPoints.empty();
+            });
+    }
+
     bool OblivionScriptManager::hasInventoryAddEvent(const ESM::FormKey& base) const
     {
         const auto found = mBaseScripts.find(base);
@@ -2900,6 +2918,19 @@ namespace MWWorld
             const auto* spell = key ? mStore.search<ESM4::Spell>(*key) : nullptr;
             auto* combat = mWorld.getOblivionCombatService();
             const auto* current = combat ? combat->findActorValues(objectKey()) : nullptr;
+            if (!actor.isEmpty() && actor == mWorld.getPlayerPtr() && spell && supportsScriptedAbility(*spell))
+            {
+                if (!mWorld.mOblivionRuntimeState)
+                    mWorld.mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+                mWorld.mOblivionRuntimeState->mVersion = ESM4::CurrentRuntimeStateVersion;
+                auto& owned = mWorld.mOblivionRuntimeState->mPlayerScriptedAbilities;
+                if (name == "addspell")
+                    owned.insert(*key);
+                else
+                    owned.erase(*key);
+                trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
+                return std::int64_t(0);
+            }
             if (!actor.isEmpty() && current && current->mOwner == ESM4::ActorValueOwner::NonPlayer
                 && spell && spell->mData && spell->mData->mType == 4 && spell->mEffects.size() == 1
                 && spell->mEffects.front().mId == ESM::fourCC("CHML"))
@@ -3246,10 +3277,12 @@ namespace MWWorld
                         return std::int64_t(0);
                     }
                 }
-                const int changed = mWorld.oblivionChangePlayerInventory(*item, name == "additem" ? count : -count);
+                const bool instanceEvent = name == "additem" && count == 1 && hasInventoryAddEvent(*item);
+                const int changed = mWorld.oblivionChangePlayerInventory(*item,
+                    name == "additem" ? count : -count, {}, instanceEvent);
                 trace(name + " owner=" + owner.serialize() + " item=" + item->serialize()
                     + " count=" + std::to_string(changed));
-                if (name == "additem" && changed > 0)
+                if (name == "additem" && changed > 0 && !instanceEvent)
                 {
                     dispatchBaseEvent(*item, "onadd", owner);
                 }
@@ -4172,6 +4205,9 @@ namespace MWWorld
             const auto spell = keyFromValue(argument(0));
             const auto* combat = mWorld.getOblivionCombatService();
             const auto* values = combat ? combat->findActorValues(ESM4::runtimeReferenceKey(objectKey())) : nullptr;
+            if (spell && objectPtr() == mWorld.getPlayerPtr() && mWorld.mOblivionRuntimeState
+                && mWorld.mOblivionRuntimeState->mPlayerScriptedAbilities.contains(*spell))
+                return std::int64_t(1);
             return std::int64_t(values && spell && std::any_of(values->mFireWeakness.begin(), values->mFireWeakness.end(),
                 [&](const auto& effect) { return effect.mSpell == *spell; }));
         }
@@ -5141,6 +5177,12 @@ namespace MWWorld
         auto plan = std::make_unique<PreparedRestore::Impl>();
         plan->mTarget = this;
         plan->mSequence = state.mScriptEventSequence;
+        for (const auto& key : state.mPlayerScriptedAbilities)
+        {
+            const auto* spell = mStore.search<ESM4::Spell>(key);
+            if (!spell || !supportsScriptedAbility(*spell))
+                throw std::invalid_argument("Missing or incompatible scripted ability: " + key.serialize());
+        }
         for (const auto& reference : state.mReferences)
         {
             validateEffectVisualState(reference, mStore);

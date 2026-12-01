@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Bendu earned the Accidents Happen bonus and accepted Scheduled for Execution. Resume from `build/bruma-integration/replay/dark-execution-11/user/saves/Bendu_Olo/DarkAccidentsReloaded.omwsave`. The next acceptance check is reaching Valen Dreth via the prison sewers and reporting back without killing any guards.
+**Current checkpoint** — Bendu completed Scheduled for Execution with the guard bonus and accepted The Assassinated Man. Resume from `build/bruma-integration/replay/dark-chorrol-15/user/saves/Bendu_Olo/DarkAssassinatedReloaded.omwsave`. Motierre’s quest script encounters an unsupported GetSleeping query. The next acceptance check is meeting him in Chorrol, staging his death with the Languorwine Blade and escorting him after revival.
 
 ## Recruitment in Bruma
 
@@ -74,3 +74,7 @@ Bendu left by the front door and returned to Vicente. Greeting 023F7C awarded le
 Accepting Vicente’s contract caused a sustained slowdown before Bendu left the sanctuary. The original Dark04Execution quest script repeatedly calls ModDisposition on guard 0950D1. Debugger samples in `dark-execution-11/script-hot-*.log` show the engine copying or destroying the whole runtime state inside that command. Updating an existing disposition entry now prepares the script cache and writes just the existing integer.
 
 Two processes loaded the same `DarkExecutionAccepted` save. Among the recorded frames numbered 150–299, median script time fell from 179.93 ms to 10.43 ms and median frame rate rose from 3.84 to 17.84 FPS. Both independent resaves retained the guard’s −100 modifier and stage 10. The raw measurements are in `dark-execution-11/frames.stats` and `dark-execution-12/frames.stats`. Twelve focused disposition tests passed in `prison-disposition-components-12`.
+
+Bendu used Vicente’s sewer key, fought the sewer creatures after they killed him on the first attempt and picked the gate. He gathered the prison keys, opened Valen Dreth’s cell, answered his greeting, killed him in melee and left via the Bastion. The pre-report save is in `dark-sewer-13`. Vicente’s bonus greeting 0251B9 advanced the journal through 10/20/40/100, awarded 50 gold and raised infamy from 3 to 4. The original run deferred AddSpell on the Scales and stored their local flag on the item base.
+
+In `dark-scales-14`, replaying the report granted the Scales of Pitiless Justice and the original active-effect tooltip. Bendu’s Strength, Intelligence and Agility rose by 2 and Personality fell by 2. Dropping the Scales reversed all four changes and cleared the ability. Picking them up reapplied it once. Vicente gave Bendu the Languorwine Blade and Antidote. The independent `dark-chorrol-15` process loaded and resaved this handoff. `scripts/verify_dark_execution.py` checks all five campaign saves, including player kill credit, zero guard deaths, inventory and world script ownership, gold and all four modifiers. All 209 runtime-state tests in `scales-components-14b` and 637 Python tests passed.

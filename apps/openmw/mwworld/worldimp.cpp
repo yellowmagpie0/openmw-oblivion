@@ -2323,6 +2323,7 @@ namespace MWWorld
         ESM4::RuntimeState state;
         if (mOblivionRuntimeState)
         {
+            state.mPlayerScriptedAbilities = mOblivionRuntimeState->mPlayerScriptedAbilities;
             state.mQuestBookFlags = mOblivionRuntimeState->mQuestBookFlags;
             state.mIgnoreFriendlyHits = mOblivionRuntimeState->mIgnoreFriendlyHits;
             state.mPlayer.mAwardedSkillBooks = mOblivionRuntimeState->mPlayer.mAwardedSkillBooks;

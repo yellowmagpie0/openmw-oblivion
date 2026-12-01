@@ -759,8 +759,11 @@ namespace MWWorld
             // Other records retain singleton admission; equipment, scripts and
             // associated bound/enchantment effects retain their own policies.
             const auto base = mStore.get<Record>().findFormKey(sourceId);
-            const bool transferScript = (isArmor || isWeapon || isBook) && !script().isZeroOrUnset() && base
-                && mOblivionScriptManager && mOblivionScriptManager->hasStatelessInventoryEvents(*base);
+            const bool transferMiscScript = std::is_same_v<Record, ESM4::MiscItem> && base
+                && !item.getCellRef().getNativeScriptOwner().isNull() && mOblivionScriptManager
+                && mOblivionScriptManager->hasInventoryAddEvent(*base);
+            const bool transferScript = transferMiscScript || ((isArmor || isWeapon || isBook) && !script().isZeroOrUnset() && base
+                && mOblivionScriptManager && mOblivionScriptManager->hasStatelessInventoryEvents(*base));
             const auto questItem = [&] {
                 if constexpr (isBook) return isOblivionQuestBook(*baseDefinition);
                 else if constexpr (isKey) return isOblivionQuestKey(*baseDefinition);
@@ -1009,6 +1012,9 @@ namespace MWWorld
             if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull()) windows->inventoryUpdated(actor);
             if (identity.expired() || getPlayerPtr() != actor) return dropped;
             if (mOblivionRuntimeState) mOblivionRuntimeState->mPlayer.mInventory = captureOblivionInventory(actor);
+            if (transferMiscScript)
+                mOblivionScriptManager->dispatchObjectEvent(dropped, "ondrop", actor);
+            if (identity.expired() || getPlayerPtr() != actor) return dropped;
             MWBase::Environment::get().getLuaManager()->objectPlaced(dropped, actor, position.asVec3(), rotation);
             return dropped;
         };

@@ -15,6 +15,10 @@
 #include "../mwbase/windowmanager.hpp"
 
 #include "../mwworld/class.hpp"
+#include "../mwworld/worldimp.hpp"
+#include "../mwworld/oblivionscriptmanager.hpp"
+#include "../mwworld/oblivioncombatmagic.hpp"
+#include <components/esm4/loadspel.hpp>
 #include "../mwworld/esmstore.hpp"
 
 #include "../mwmechanics/actorutil.hpp"
@@ -149,6 +153,28 @@ namespace MWGui
                 desc += printEffectMagnitude(source.mMagnitude, effect.getMagnitudeDisplayType());
                 if (source.mTimeLeft > -1 && Settings::game().mShowEffectDuration)
                     desc += MWGui::ToolTips::getDurationString(source.mTimeLeft, " #{sDuration}");
+            }
+        }
+
+        auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
+        if (const auto* scripts = world ? world->getOblivionScriptManager() : nullptr)
+        {
+            for (const auto& key : scripts->playerScriptedAbilities())
+            {
+                const auto* spell = store.search<ESM4::Spell>(key);
+                if (!spell) continue;
+                const ESM::RefId id(spell->mId);
+                if (!mWidgetMap.contains(id))
+                {
+                    const auto display = MWWorld::describeOblivionPlayerSpell(*world, *spell);
+                    mWidgetMap[id] = createIcon(*parent, display.mDescription, display.mIcon, size);
+                }
+                auto* widget = mWidgetMap.at(id);
+                widget->getUserData<ToolTipInfo>()->text = spell->mFullName;
+                widget->setPosition(horizontalOffset, verticalOffset);
+                widget->setVisible(true);
+                horizontalOffset += size;
+                activeEffects.insert(id);
             }
         }
 

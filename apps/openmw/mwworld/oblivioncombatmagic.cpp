@@ -369,8 +369,22 @@ namespace MWWorld
                 if (definition) throw std::invalid_argument("ambiguous native spell effect definition");
                 definition = winner;
             }
-            if (!definition || !definition->mData || effect.mScriptEffect || effect.mRange > 2)
+            if (!definition || !definition->mData || effect.mRange > 2)
             {
+                knownCost = false;
+                continue;
+            }
+            if (result.mIcon.empty())
+                for (const auto& sub : definition->mSubRecords)
+                    if (sub.mType == ESM::fourCC("ICON") && !sub.mData.empty())
+                    {
+                        result.mIcon.assign(reinterpret_cast<const char*>(sub.mData.data()), sub.mData.size());
+                        if (const auto end = result.mIcon.find('\0'); end != std::string::npos) result.mIcon.resize(end);
+                    }
+            if (effect.mScriptEffect)
+            {
+                if (description.tellp() > 0) description << '\n';
+                description << effect.mScriptEffect->mName.value_or(definition->mFullName);
                 knownCost = false;
                 continue;
             }
@@ -382,13 +396,6 @@ namespace MWWorld
             if (!(data.mFlags & 0x200) && effect.mRange && effect.mArea)
                 description << " in " << effect.mArea << " ft";
             description << (effect.mRange == 0 ? " on Self" : effect.mRange == 1 ? " on Touch" : " on Target");
-            if (result.mIcon.empty())
-                for (const auto& sub : definition->mSubRecords)
-                    if (sub.mType == ESM::fourCC("ICON") && !sub.mData.empty())
-                    {
-                        result.mIcon.assign(reinterpret_cast<const char*>(sub.mData.data()), sub.mData.size());
-                        if (const auto end = result.mIcon.find('\0'); end != std::string::npos) result.mIcon.resize(end);
-                    }
             if (data.mSchool >= schoolSkills.size()) { knownCost = false; continue; }
             if (spell.mData->mFlags & 1)
             {

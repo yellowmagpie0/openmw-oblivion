@@ -32,6 +32,7 @@ namespace
         if (version >= 96) tail.insert(tail.end(), unusedProjectiles.begin(), unusedProjectiles.end());
         if (version >= 106) tail.push_back(0); // No furniture.
         if (version >= 110) tail.insert(tail.end(), 4, 0); // Quest book overrides.
+        if (version >= 114) tail.insert(tail.end(), 4, 0); // Owned scripted abilities.
         return tail;
     }
 
@@ -1017,6 +1018,21 @@ namespace
         const auto migrated = ESM4::RuntimeState::deserializeBinary(restored.serializeBinary());
         EXPECT_EQ(migrated.mNativeActorValues, restored.mNativeActorValues);
         EXPECT_NE(migrated.canonicalJson().find("\"player_form_values\":null"), std::string::npos);
+    }
+
+    TEST(ESM4RuntimeState, playerScriptedAbilitiesPersistIndependentlyOfActorValueModifiers)
+    {
+        auto state = makeState();
+        state.mVersion = 113;
+        EXPECT_TRUE(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()).mPlayerScriptedAbilities.empty());
+        state.mPlayerScriptedAbilities.insert(ESM::FormKey::content("oblivion.esm", 0xc5988));
+        EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+        state.mVersion = 114;
+        const auto restored = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
+        EXPECT_EQ(restored.mPlayerScriptedAbilities, state.mPlayerScriptedAbilities);
+        EXPECT_EQ(restored.mNativeActorValues, state.mNativeActorValues);
+        state.mPlayerScriptedAbilities.insert(ESM::FormKey::dynamic("player", 1));
+        EXPECT_THROW(state.serializeBinary(), std::runtime_error);
     }
 
     TEST(ESM4RuntimeState, nonPlayerSelfWeaknessSurvivesReloadWithoutChangingLegacySaves)
