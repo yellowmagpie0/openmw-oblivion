@@ -2,7 +2,7 @@
 
 Build a general TES4 quest tracker as a bounded M18 delivery for the existing OpenMW interface. It reads winning quest records, live quest state and world connections to put a current objective, bearing and pin on the existing HUD and map. Use the sewer-to-Weynon-to-Kvatch route as the first end-to-end acceptance course. The first checkpoint ends at the working entrance to the first Oblivion Gate. The follow-through reaches the Chapel of Akatosh once the gate course works with ordinary input. [Compatibility roadmap](../OBLIVION-COMPATIBILITY-ROADMAP.md) · [Kvatch gameplay handoff](KVATCH-HANDOFF.md)
 
-The joined main-quest run has reached Spies stage 25. Jauffre’s orders and Captain Steffan’s runestone lead are verified. Continue from the [cold briefing checkpoint](#joined-spies-briefings), descend to the Hestra Runestone and follow the dusk lead. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
+The joined main-quest run has reached Spies stage 45. Both lookouts are dead and the player has Jearl’s keys. Continue from the [cold runestone checkpoint](#joined-hestra-runestone) to Captain Burd and Jearl’s basement. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
 
 ## Joined Amulet delivery
 
@@ -290,3 +290,11 @@ Resume from `joined-martin-xarxes-cold-39/user/saves/Bendu_Olo/JoinedXarxesDeliv
 The player left Martin in the east wing and found Jauffre in the Great Hall. Asking about Spies and accepting the assignment advanced the quest to stage 20 and enabled Jearl. Captain Steffan left the west wing through door `000B77` under his morning package and entered the courtyard. The player walked outside, found him there and asked about Spies. His voiced response `020077` advanced the quest to stage 25 and directed the player to the Hestra Runestone at dusk.
 
 The official briefing verifier checked all three stages, both conversations, Jearl’s availability and the restart. Resume from `joined-spies-briefing-cold-39/user/saves/Bendu_Olo/JoinedSpiesRunestoneLeadReloaded.omwsave` under `build/bruma-integration/replay`. The save SHA-256 is `703495d3dcbbb407957b1e28518825c50a7b219e5c3985b4474b0518e0c15055` and the process evidence is in `joined-spies-briefing-audit-39.json`. [Earlier briefings](SPIES-BRIEFING.md) · [Runestone encounter](SPIES-RUNESTONE-ENCOUNTER.md)
+
+## Joined Hestra Runestone
+
+The player walked the mountain switchbacks from Cloud Ruler Temple and waited at the stone until shortly after 18:00. The stone’s native script granted the bound dagger and gauntlets. Saving first failed when the runtime validated the boon against the empty inventory on the auxiliary player reference. Commit `3e0b1861eb` uses the player inventory for that ownership check and applies the same rule in the save inspector. All 3,342 component, 2,380 engine and 629 Python tests passed. The receipt is `build/bruma-integration/joined-spies-bound-owner-verified-39/verification.json`.
+
+In the rebuilt course, Saveri reached the lookout from Bruma and attacked. The player defeated her with Flare, moved to the southern approach and fought Jearl after she attacked there. The player stepped close to Jearl’s body, opened the loot window and recovered both keys. Difficulty was −100. The boon expired before looting and the displaced dagger and robe returned to their slots. The stage-45 save and cold resave both retain zero bounty, both keys and exactly two spy deaths.
+
+Resume from `joined-spies-runestone-stage45-cold-39/user/saves/Bendu_Olo/JoinedSpiesRunestoneEncounterReloaded.omwsave` under `build/bruma-integration/replay`. Its SHA-256 is `25ce6dda2f52c1e80cf735e00be34acf7a8126780230a1cfdd1489816d8fec3d`. The combat, normal activation and process evidence is in `joined-spies-stage45-audit-39.json`. A second dusk run checks that the boon remains active through looting and a fresh load. [Earlier runestone course](SPIES-RUNESTONE-ENCOUNTER.md) · [Bruma investigation](SPIES-JEARLS-ORDERS.md)
