@@ -553,3 +553,15 @@ python3 scripts/verify_cheydinhal_gate_closure.py "$q/$s/CheydinhalSigilStone.om
     "$q/$s/CheydinhalGateClosed.omwsave" "$c/$s/CheydinhalClosureReloaded.omwsave" "$c/console.log" \
     "$c/$s/CheydinhalKnightReward.omwsave"
 ```
+
+### Taking both knights to the stone
+
+A second run from the highest hall waited for the knights to finish their fight before opening the balcony door. Bremman killed their remaining opponent. Both followed the player across the balcony and into the Sigillum, where Farwil and Bremman each defeated an enemy. In the pre-stone save both were alive and within 130 units of the player. Taking the stone returned all three to Tamriel and recorded the same stage 80 rescue entry.
+
+```sh
+n=build/bruma-integration/replay/cheydinhal-balcony-escort-32
+s="$n/user/saves/Bendu_Olo"
+python3 scripts/verify_cheydinhal_upper_escort.py "$s/UpperBalconyParty30.omwsave" \
+    "$s/TogetherInsideSigillum.omwsave" "$s/PartyAtCheydinhalStone.omwsave" \
+    "$s/CheydinhalPartyReturned.omwsave" "$n/console.log"
+```
