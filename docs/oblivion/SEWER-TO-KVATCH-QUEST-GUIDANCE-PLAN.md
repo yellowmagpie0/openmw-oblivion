@@ -2,7 +2,7 @@
 
 Build a general TES4 quest tracker as a bounded M18 delivery for the existing OpenMW interface. It reads winning quest records, live quest state and world connections to put a current objective, bearing and pin on the existing HUD and map. Use the sewer-to-Weynon-to-Kvatch route as the first end-to-end acceptance course. The first checkpoint ends at the working entrance to the first Oblivion Gate. The follow-through reaches the Chapel of Akatosh once the gate course works with ordinary input. [Compatibility roadmap](../OBLIVION-COMPATIBILITY-ROADMAP.md) · [Kvatch gameplay handoff](KVATCH-HANDOFF.md)
 
-The joined main-quest run has reached Spies stage 45. Both lookouts are dead and the player has Jearl’s keys. Continue from the [cold runestone checkpoint](#joined-hestra-runestone) to Captain Burd and Jearl’s basement. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
+The joined main-quest run has reached Spies stage 80 with Jearl’s orders in the player’s inventory. Continue from the [cold basement checkpoint](#joined-bruma-investigation) and report to Jauffre at Cloud Ruler Temple. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
 
 ## Joined Amulet delivery
 
@@ -300,3 +300,11 @@ In the rebuilt course, Saveri reached the lookout from Bruma and attacked. The p
 Resume from `joined-spies-runestone-stage45-cold-39/user/saves/Bendu_Olo/JoinedSpiesRunestoneEncounterReloaded.omwsave` under `build/bruma-integration/replay`. Its SHA-256 is `25ce6dda2f52c1e80cf735e00be34acf7a8126780230a1cfdd1489816d8fec3d`. The combat, normal activation and process evidence is in `joined-spies-stage45-audit-39.json`. [Earlier runestone course](SPIES-RUNESTONE-ENCOUNTER.md) · [Bruma investigation](SPIES-JEARLS-ORDERS.md)
 
 A second dusk replay activated the runestone later and recovered both keys with 140.6 seconds left on the boon. An independent process with stock player controls resaved it with 140.4 seconds remaining. Four hours of ordinary Wait cleared the bound items and restored the displaced gear. `scripts/verify_runestone_encounter.py` passed on all four saves, and `joined-spies-runestone-boon-audit-39.json` records their hashes, process IDs and durations.
+
+## Joined Bruma investigation
+
+The player walked from the runestone through Bruma’s north gate, Castle Bruma and the barracks. A guard took the first activation when the group was crowded. Stepping to the side reached Burd. The original Spies response `02008D` set stage 50, and telling him about Jearl ran response `038BC6` and granted permission to search her house at stage 70.
+
+The player left the castle, walked to Jearl’s house and opened the trapdoor `01E6EA` with the basement key. Reading the placed scroll `06719D` advanced Spies to 80. The player scrolled through the orders and took them from the reader. `scripts/verify_brumas_spy_orders.py` passed with one carried copy, zero bounty, the opened trapdoor, the removed world scroll and the journal lead to Jauffre. The audit is `joined-spies-jearls-orders-audit-39.json` under `build/bruma-integration/replay`.
+
+Resume from `joined-spies-jearls-orders-cold-39/user/saves/Bendu_Olo/JoinedSpiesJearlsOrdersReloaded.omwsave` under the same replay root. Its SHA-256 is `66b7925dcc378fb07889f2cfa313c1dda22482c5896915188df8daae7b3d68b1`. [Earlier Bruma investigation](SPIES-JEARLS-ORDERS.md) · [Report to Jauffre](SPIES-REPORT-TO-JAUFFRE.md)
