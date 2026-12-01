@@ -15733,6 +15733,61 @@ TEST(OblivionWorldTest, NativeAiRestorePreservesLeaderGroupAndNonActorTargetBase
     }
 }
 
+TEST(OblivionWorldTest, NativeEscortAndFollowingCivilianRoundTrip)
+{
+    PopulatedMigrationFixture fixture;
+    auto& world = fixture.mWorld;
+    auto saved = populatedAiRestore(fixture);
+    saved.mPendingPackageDone.clear();
+
+    const auto civilian = addNativeNpc(fixture, 0x910);
+    auto reference = captureNativeActorState(fixture, civilian).mReferences.front();
+    reference.mCell = saved.mPlayer.mCell;
+    saved.mReferences.push_back(reference);
+    auto leader = saved.mActorAi.front();
+    auto follower = leader;
+    follower.mActor = civilian.getCellRef().getFormKey();
+    follower.mBase = civilian.get<ESM4::Npc>()->mBase->mFormKey;
+
+    const auto assignPackage = [&](ESM4::RuntimeActorAiState& actor, const ESM4::RuntimeActorAiState& target,
+                                   std::uint32_t id, ESM4::AIPackageType type) {
+        ESM4::AIPackage package{};
+        package.mId = {id, 0};
+        package.mFormKey = ESM::FormKey::content("headless.esm", id);
+        package.mPackageType = type;
+        world.getStore().getWritable<ESM4::AIPackage>().insertStatic(package, package.mFormKey);
+        actor.mSource = ESM4::PackageSource::Base;
+        actor.mPackage = package.mFormKey;
+        actor.mPackageType = type;
+        actor.mProcedure = ESM4::packageProcedure(type);
+        actor.mTarget = target.mActor;
+        actor.mTargetBase = target.mBase;
+        actor.mCompanionGroup = target.mActor;
+        actor.mFormationIndex = 0;
+    };
+    assignPackage(leader, follower, 0xa31, ESM4::AIPackageType::Escort);
+    assignPackage(follower, leader, 0xa32, ESM4::AIPackageType::Follow);
+    leader.mHasDestination = true;
+    leader.mDestinationCell = leader.mCell;
+    leader.mDestinationPosition.pos[0] = 512.f;
+    saved.mActorAi = {leader, follower};
+
+    auto& ai = *world.getOblivionAiService();
+    ASSERT_NO_THROW(ai.restore(saved));
+    ESM4::RuntimeState captured = saved;
+    ai.capture(captured);
+    const std::vector<ESM4::RuntimeCompanionRelation> expected{{leader.mActor, follower.mActor, leader.mActor, {}, 0}};
+    EXPECT_EQ(captured.mCompanions, expected);
+    ASSERT_NO_THROW(captured.validate());
+    ASSERT_NO_THROW(ai.restore(ESM4::RuntimeState::deserializeBinary(captured.serializeBinary())));
+
+    ESM4::RuntimeState restored;
+    ai.capture(restored);
+    EXPECT_EQ(restored.mActorAi, captured.mActorAi);
+    EXPECT_EQ(restored.mCompanions, expected);
+    EXPECT_NE(std::ranges::find(restored.mActorAi, leader), restored.mActorAi.end());
+}
+
 TEST(OblivionWorldTest, NativeAiRestoreMigratesPopulatedQueuesOverlaysAndDetectionFromEverySupportedVersion)
 {
     for (std::uint32_t version = 5; version <= ESM4::CurrentRuntimeStateVersion; ++version)

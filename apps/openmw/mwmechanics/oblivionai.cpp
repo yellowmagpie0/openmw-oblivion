@@ -9445,9 +9445,10 @@ namespace MWMechanics
         for (const auto& [actorKeyValue, live] : mActors)
         {
             const auto type = live.mState.mPackageType;
+            // Escort targets name the escorted actor. The escort's own destination and target
+            // are stored in its actor state. The escorted actor can follow the escort in return.
             if (!live.mState.mTarget.isNull()
-                && (type == ESM4::AIPackageType::Follow || type == ESM4::AIPackageType::Escort
-                    || type == ESM4::AIPackageType::Accompany)
+                && (type == ESM4::AIPackageType::Follow || type == ESM4::AIPackageType::Accompany)
                 && companionPairs.emplace(live.mState.mTarget, actorKeyValue).second)
             {
                 const ESM::FormKey group = live.mState.mCompanionGroup.isNull()

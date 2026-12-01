@@ -60,6 +60,22 @@ From the reloaded key save, the player crossed back from Reapers Sprawl, opened 
 
 The approach and return saves are `JoinedKvatchAtSigilStone.omwsave` and `JoinedKvatchGateClosed.omwsave` under `weynon-keeper-key-cold-39/user/saves/Bendu_Olo` in the replay root. A fresh process preserved stage 50, the destroyed gate, the Sigil Stone and the one-point Fame increase without re-running the reward. Resume from `weynon-gate-closed-cold-39/user/saves/Bendu_Olo/JoinedKvatchGateClosedReloaded.omwsave`. The audit is `joined-kvatch-closure-audit-39.json` in the replay root. Report to Savlian, join the counterattack and reach Martin in the chapel. [Earlier gate closure course](KVATCH-HANDOFF.md)
 
+## Joined counterattack
+
+Savlian acknowledged the gate closure and the player accepted his counterattack. His march finished at stage 65. The player entered the city through `0147DB` and Savlian's greeting `028003` started the six-attacker plaza fight at stage 70.
+
+The guards defeated three attackers and the player defeated three. The final Dremora Churl `07200E` stayed on the upper floor through reload and city re-entry. A Flare cast from street level hit the building. The player followed the ramp between nodes 60 and 59 of the authored pathgrid `071FEB`, reached the upper floor and defeated the Dremora with Flare. This advanced the siege to stage 80. The plaza saves and trace are in `weynon-gate-closed-cold-39`. `JoinedKvatchFifthAttacker` reproduces the upper-floor encounter and `JoinedKvatchPlazaCleared` records the victory.
+
+## Joined Martin recruitment
+
+Savlian declared the chapel safe at stage 90. The player entered through `07214E` and explained Martin's parentage. Reply `01E8D7` recruited Martin, advanced Find the Heir through 50 to 60 and opened Weynon Priory at stage 5. The earned checkpoint is `weynon-gate-closed-cold-39/user/saves/Bendu_Olo/JoinedKvatchMartinRecruited.omwsave` under the replay root. The six plaza deaths and their attribution are in `joined-kvatch-plaza-audit-39.json`.
+
+Saving during the civilian evacuation failed both in the live course and after restart. The debugger in `weynon-martin-recruited-cold-39/companion-cycle-gdb.log` identified Tierra `0091A2` and Oleta `090AB4`. Tierra's escort package `024AF6` targets Oleta and Oleta's follow package `024AC1` targets Tierra. The authored escort owns the destination to camp. Capturing both package targets as follower edges created a cycle. The fixed capture stores the escort target and destination in Tierra's actor state and records Oleta's follow edge in the companion graph.
+
+The rebuilt game loaded the earned recruitment save, saved during the active evacuation and resaved in a second fresh process. Both saves preserve Tierra's destination and Oleta and Martin's follow targets. All 2,376 engine tests passed with an exact inventory match. The build receipt is `build/bruma-integration/weynon-escort-save-checks-39/verification.json`. The runtime audit is `weynon-escort-save-audit-39.json` in the replay root, using game SHA-256 `6898ca51e4e9d12dc9c097f4aad6ae383cc1e4fe89b172605f8837c43d715697`.
+
+Resume from `weynon-escort-save-cold-39/user/saves/Bendu_Olo/JoinedKvatchEvacuationSavedReloaded.omwsave`. The next acceptance point is Tierra reaching camp at siege stage 95 so Martin can follow the player to Weynon Priory.
+
 ## Current implementation
 
 Quest routes now include locked teleport doors when the player carries their authored key. The reported siege stage 40 save held the Sigil Keep Key, and the installed master assigns it to the doors to Sigillum Sanguis. The regression checks that acquiring and removing a key changes the marker without opening the door. Nineteen focused Windows tests passed in `build-windows/checks-5179c8913a3a400d9faf860276cb06c0`. The route to the stone still needs a gameplay check.
