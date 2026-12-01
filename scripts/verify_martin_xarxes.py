@@ -21,7 +21,10 @@ def verify_save(path, delivered):
     require(count(player, 0x5599) == (0 if delivered else 1), "Incorrect carried Xarxes count")
     require(refs[DESK_BOOK]["cell"] == form(0x313AE) and refs[DESK_BOOK]["enabled"] == delivered
             and not refs[DESK_BOOK]["deleted"], "The Great Hall's copy has the wrong state")
-    require(quests[SHRINE]["stage"] == (100 if delivered else 70) and quests[SHRINE]["running"] != delivered
+    shrine = quests[SHRINE]
+    # Jauffre's return greeting can advance Dagon Shrine before Martin takes the book.
+    valid_stage = shrine["stage"] == 100 if delivered else shrine["stage"] in (70, 80)
+    require(valid_stage and 70 in shrine["completed_stages"] and shrine["running"] != delivered
             and quests[SPIES]["stage"] == (10 if delivered else 0) and quests[SPIES]["running"] == delivered,
             "Unexpected Dagon Shrine or Spies state")
     jeelius = form(0x24E3B)

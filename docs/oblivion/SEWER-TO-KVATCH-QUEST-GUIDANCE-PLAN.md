@@ -2,7 +2,7 @@
 
 Build a general TES4 quest tracker as a bounded M18 delivery for the existing OpenMW interface. It reads winning quest records, live quest state and world connections to put a current objective, bearing and pin on the existing HUD and map. Use the sewer-to-Weynon-to-Kvatch route as the first end-to-end acceptance course. The first checkpoint ends at the working entrance to the first Oblivion Gate. The follow-through reaches the Chapel of Akatosh once the gate course works with ordinary input. [Compatibility roadmap](../OBLIVION-COMPATIBILITY-ROADMAP.md) · [Kvatch gameplay handoff](KVATCH-HANDOFF.md)
 
-The joined main-quest run has escaped to Lake Arrius with the Mysterium Xarxes and Jeelius alive at Dagon Shrine stage 70. Continue from the [verified Lake Arrius checkpoint](#joined-escape-to-lake-arrius) and give Martin the book at Cloud Ruler Temple. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
+The joined main-quest run has delivered the Mysterium Xarxes to Martin. Dagon Shrine is complete and Spies is active at stage 10. Continue from the [verified handoff checkpoint](#joined-xarxes-handoff-to-martin) and speak with Jauffre and Captain Steffan. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
 
 ## Joined Amulet delivery
 
@@ -274,3 +274,12 @@ The cavern landing was about 1,600 units from the first pathgrid node. The full 
 The joined escape reached stage 70 through ordinary door activation, with Jeelius alive outside. On a cold reload, his nearby greeting interrupted the journey to the Temple of the One. Walking away ended the greeting and left him waiting. An editor-location Wander now resumes its cross-cell journey after the greeting ends and recovers older saves left waiting away from the editor cell. Separate fresh processes verified resumed movement for both the open greeting and the old waiting state.
 
 Resume from `joined-xarxes-lake-cold-39/user/saves/Bendu_Olo/JoinedXarxesEscapedWithJeeliusReloaded.omwsave` under `build/bruma-integration/replay`. The saved-state verifier and `joined-shrine-exit-audit-39.json` check the ordered quest events, independent door crossings and cold movement. All 2,380 engine tests passed with no skips in `build/bruma-integration/joined-xarxes-greeting-resume-checks-39/verification.json`. The final cold replay executable SHA-256 was `029337e57b5987ff0f0b9221f3db7512174deaadba8d726214ff2dd9f2b0b6f4`. [Earlier shrine escape playthrough](DAGON-SHRINE-ESCAPE.md)
+
+
+## Joined Xarxes handoff to Martin
+
+The player fast travelled from Lake Arrius to Cloud Ruler Temple using the world map. Jauffre intercepted the player on the stairs. His original greeting `020073` advanced Dagon Shrine to stage 80, and the two follow-up answers directed the player to Martin. The player opened the Great Hall and east wing doors and spoke to Martin in person. The verifier accepts both the direct stage-70 handoff and the authored stage-80 route through Jauffre.
+
+Martin's first response removed the carried Xarxes and retired its inventory script instance. The follow-up about Camoran completed Dagon Shrine at 100 and started Spies at 10. The Great Hall study copy appeared, Fame increased once and Jeelius received one copy of each clothing item. The cold resave preserved those changes and Jeelius remained alive.
+
+Resume from `joined-martin-xarxes-cold-39/user/saves/Bendu_Olo/JoinedXarxesDeliveredReloaded.omwsave` under `build/bruma-integration/replay`. Its SHA-256 is `5227c765dddc14458bf43797b68bacacc4c530f8a7cd0fd1c4bef42b3d4a1a17`. The official verifier and `joined-martin-xarxes-audit-39.json` passed, along with all 628 Python tests in `build/bruma-integration/joined-martin-xarxes-verifier-checks-39/verification.json`. [Earlier Martin handoff](MARTINS-XARXES-HANDOFF.md) · [Spies briefings](SPIES-BRIEFING.md)
