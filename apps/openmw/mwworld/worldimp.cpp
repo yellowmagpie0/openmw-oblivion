@@ -154,6 +154,7 @@
 #include "../mwmechanics/combat.hpp"
 #include "../mwmechanics/creaturestats.hpp"
 #include "../mwmechanics/oblivionmelee.hpp"
+#include "../mwmechanics/oblivionplayerhostility.hpp"
 #include "../mwmechanics/oblivionmagiccaster.hpp"
 #include "oblivioncombatmagic.hpp"
 #include "oblivionactorstats.hpp"
@@ -8063,6 +8064,28 @@ namespace MWWorld
             mPhysics->commitActorRagdollSnapshots(*preparedPhysics);
     }
 
+    bool World::isOblivionPlayerMurder(const ESM4::RuntimeActorDeathEvent& event)
+    {
+        const auto player = ESM::FormKey::dynamic("player", 1);
+        if (event.mKiller != player || event.mActor == player
+            || isOblivionCombatTarget(event.mActor, player).value_or(false))
+            return false;
+        const auto base = getOblivionReferenceBaseKey(event.mActor);
+        if (!base || !mStore.search<ESM4::Npc>(*base))
+            return false;
+        const auto factions = getOblivionReferenceFactions(event.mActor);
+        if (!factions.empty() && std::ranges::all_of(factions, [&](const auto& entry) {
+                const auto* faction = mStore.get<ESM4::Faction>().search(ESM::FormId::fromUint32(entry.faction));
+                return faction && faction->has(ESM4::FactionFlag::Evil);
+            }))
+            return false;
+        const auto victim = oblivionActorQuerySubject(event.mActor);
+        if (!victim || victim->isEmpty())
+            return false;
+        const auto score = MWMechanics::oblivionPlayerFightScore(*this, *victim);
+        return score && *score <= 0;
+    }
+
     void World::runOblivionScripts(double secondsPassed)
     {
         if (mGameProfile != ESM::GameProfile::Oblivion || !mOblivionScriptManager)
@@ -8083,6 +8106,8 @@ namespace MWWorld
                 // Consumption precedes callback execution. Callback-created
                 // deaths append behind existing work; callback saves cannot
                 // replay this event after a restart.
+                if (isOblivionPlayerMurder(*event))
+                    mOblivionScriptManager->notifyPlayerMurder();
                 const bool handled = mOblivionScriptManager->dispatchObjectEvent(
                     event->mActor, "ondeath", event->mKiller);
                 Log(Debug::Info) << "M15 native death callback: id=" << event->mId

@@ -71,6 +71,7 @@ namespace ESM4
     enum class MeleeReactionKind : std::uint8_t;
     struct RuntimeInventoryItem;
     struct RuntimeReferenceState;
+    struct RuntimeActorDeathEvent;
     struct RuntimeLooseWeapon;
     struct RuntimePlayerFurniture;
     struct RuntimeState;
@@ -1277,6 +1278,7 @@ namespace MWWorld
 
         void setActorActive(const MWWorld::Ptr& ptr, bool value) override;
     private:
+        bool isOblivionPlayerMurder(const ESM4::RuntimeActorDeathEvent& event);
         // Engaged empty Ptr means a known actor without a resident scene.
         std::optional<Ptr> oblivionActorQuerySubject(const ESM::FormKey& actor) const;
         std::optional<double> oblivionScriptSpineUp(const ESM::FormKey& actor, bool facing) const;
