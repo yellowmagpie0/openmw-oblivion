@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Five cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, Bravil [sent Captain Viera Lerus](#captain-viera-lerus), and [Leyawiin pledged one soldier](#count-caros-pledge). The player closed all five gates and received Chancellor Ocato’s answer. Count Andel Indarys [asked the player to close Cheydinhal’s gate](#cheydinhals-west-road). The player [found Farwil and Bremman](#finding-the-knights-of-the-thorn). The [Cheydinhal gate is closed](#closing-cheydinhals-gate) and both knights are home. Farwil gave the player the Knights of the Thorn medallion. The player still needs to report to Count Indarys. A second Leyawiin replay [verified the repair to Gore Steeple](#when-a-second-gate-reuses-gore-steeple), where the first run closed prematurely.
+Six cities have pledged aid. Chorrol, Skingrad, Anvil, Bravil, Leyawiin and Cheydinhal have all sent support. The player closed their six gates and received Chancellor Ocato’s answer. [Both Cheydinhal knights returned alive](#closing-cheydinhals-gate). Farwil gave the player his order’s medallion, and [Count Indarys awarded Thornblade and pledged aid](#count-indaryss-pledge). Kvatch remains. On this branch the player has already spoken to the prisoner in the Kvatch gate and still needs the Sigil Keeper’s key. The [Kvatch handoff](KVATCH-HANDOFF.md) records a separate playthrough of the siege.
 
 ## Chorrol's request
 
@@ -564,4 +564,18 @@ s="$n/user/saves/Bendu_Olo"
 python3 scripts/verify_cheydinhal_upper_escort.py "$s/UpperBalconyParty30.omwsave" \
     "$s/TogetherInsideSigillum.omwsave" "$s/PartyAtCheydinhalStone.omwsave" \
     "$s/CheydinhalPartyReturned.omwsave" "$n/console.log"
+```
+
+## Count Indarys’s pledge
+
+The player waited seven hours for the Count’s daytime schedule and walked to his throne in County Hall. The public audience save puts them 106 units apart. An earlier driver attempt opened dialogue while the Count was in his private quarters. This replay starts before that interaction. The Count thanked the player for rescuing his son and offered a choice of two family heirlooms. Choosing Thornblade awarded the sword and two Fame and completed The Wayward Knight. Asking for aid in a second conversation recorded MQ11 stage 31, added one Fame, enabled Cheydinhal’s soldier and marker and assigned Ulrich Leland his battle rank. The six pledges, the medallion and the sword survived a fresh engine launch. The profile inherits the gate-parent and MS13 prerequisite repairs documented above.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+b="$r/cheydinhal-public-count-32"
+f="$r/cheydinhal-pledge-cold-32"
+python3 scripts/verify_cheydinhal_pledge.py "$b/$s/CheydinhalCountBesidePlayer.omwsave" \
+    "$b/console.log" "$b/$s/CheydinhalThornblade.omwsave" "$b/$s/CheydinhalPledge.omwsave" \
+    "$f/console.log" "$f/$s/CheydinhalPledgeReloaded.omwsave"
 ```
