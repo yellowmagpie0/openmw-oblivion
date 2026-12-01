@@ -1356,7 +1356,7 @@ namespace MWWorld
 
     bool OblivionScriptManager::execute(const std::shared_ptr<const ObScript::Program>& program,
         const ESM::FormKey& instanceKey, const ESM::FormKey& self, std::string_view event,
-        const ESM::FormKey& actionReference)
+        const ESM::FormKey& actionReference, const ESM::FormKey& filter)
     {
         requireMutableRuntime();
         if (!program)
@@ -1392,7 +1392,7 @@ namespace MWWorld
                 auto expected = ObScript::builtinReferenceKey(entry.mRuntimeArguments.front(), self, actionReference);
                 if (!expected)
                     expected = mStore.findEsm4FormKey(entry.mRuntimeArguments.front());
-                matches = expected && !expected->isNull() && *expected == actionReference;
+                matches = expected && !expected->isNull() && *expected == (filter.isNull() ? actionReference : filter);
             }
             if (!matches)
                 continue;
@@ -1470,7 +1470,7 @@ namespace MWWorld
     }
 
     bool OblivionScriptManager::dispatchObjectEvent(
-        const ESM::FormKey& self, std::string_view event, const ESM::FormKey& actionReference)
+        const ESM::FormKey& self, std::string_view event, const ESM::FormKey& actionReference, const ESM::FormKey& filter)
     {
         requireMutableRuntime();
         const auto dispatch = [&](const std::shared_ptr<const ObScript::Program>& program) {
@@ -1495,10 +1495,19 @@ namespace MWWorld
                     return false;
                 instance.mOnLoadFired = true;
             }
-            return execute(program, self, self, event, actionReference);
+            return execute(program, self, self, event, actionReference, filter);
         };
         const bool listHandled = dispatch(levelledPlacementScript(self));
         return dispatch(scriptFor(self)) || listHandled;
+    }
+
+    void OblivionScriptManager::dispatchMeleeHit(const Ptr& victim, const Ptr& attacker, const ESM::FormKey& weapon)
+    {
+        const auto target = keyFor(victim);
+        const auto source = keyFor(attacker);
+        dispatchObjectEvent(target, "onhit", source);
+        if (!weapon.isNull())
+            dispatchObjectEvent(target, "onhitwith", source, weapon);
     }
 
     bool OblivionScriptManager::dispatchBaseEvent(

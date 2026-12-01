@@ -66,7 +66,8 @@ namespace MWWorld
         void update(double secondsPassed);
         bool dispatchObjectEvent(const Ptr& self, std::string_view event, const Ptr& actionReference = {});
         bool dispatchObjectEvent(const ESM::FormKey& self, std::string_view event,
-            const ESM::FormKey& actionReference = {});
+            const ESM::FormKey& actionReference = {}, const ESM::FormKey& filter = {});
+        void dispatchMeleeHit(const Ptr& victim, const Ptr& attacker, const ESM::FormKey& weapon);
         bool dispatchActivation(const Ptr& self, const Ptr& actionReference);
         Ptr dispatchLootedItem(const Ptr& source, const Ptr& item);
         bool dispatchInventoryEquip(const Ptr& actor, const Ptr& item);
@@ -302,7 +303,8 @@ namespace MWWorld
         void runScheduledEvents();
         void executeScheduledEvent(const ScheduledEvent& event);
         bool execute(const std::shared_ptr<const ObScript::Program>& program, const ESM::FormKey& instance,
-            const ESM::FormKey& self, std::string_view event, const ESM::FormKey& actionReference = {});
+            const ESM::FormKey& self, std::string_view event, const ESM::FormKey& actionReference = {},
+            const ESM::FormKey& filter = {});
         Instance& instanceFor(const ObScript::Program& program, const ESM::FormKey& context);
         std::shared_ptr<const ObScript::Program> scriptFor(const Ptr& ptr) const;
         std::shared_ptr<const ObScript::Program> levelledPlacementScript(const ESM::FormKey& key) const;

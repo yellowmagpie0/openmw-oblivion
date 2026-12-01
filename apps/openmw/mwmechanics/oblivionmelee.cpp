@@ -1030,7 +1030,7 @@ namespace MWMechanics
     namespace
     {
         void dispatchCommittedMeleeHit(MWWorld::World& world, const MWWorld::Ptr& attacker,
-            const MWWorld::Ptr& victim)
+            const MWWorld::Ptr& victim, const ESM::FormKey& weapon)
         {
             if (victim.isEmpty()) return;
             bool provokedIdleCreature = false;
@@ -1057,7 +1057,7 @@ namespace MWMechanics
                 }
             }
             if (auto* scripts = world.getOblivionScriptManager())
-                scripts->dispatchObjectEvent(victim, "onhit", attacker);
+                scripts->dispatchMeleeHit(victim, attacker, weapon);
             if (provokedIdleCreature) return; // Keep the script's resulting controller state.
 
             // A committed attack on the controller's intended opponent is a
@@ -1108,7 +1108,9 @@ namespace MWMechanics
             : attacker.getCellRef().getFormKey();
         if (!service->isMeleeContactPending(actionId, actor))
             return std::nullopt;
-        const auto kind = service->findMeleeState(actor)->mStrike->mKind;
+        const auto& strike = *service->findMeleeState(actor)->mStrike;
+        const auto kind = strike.mKind;
+        const auto strikeWeapon = strike.mWeaponBase;
         const bool creature = attacker.getType() == ESM::REC_CREA4;
         if (kind == ESM4::MeleeStrikeKind::Counter)
         {
@@ -1145,7 +1147,7 @@ namespace MWMechanics
             auto prepared = nativeWorld->prepareOblivionPhysicalContact(actionId, attacker, *contact, *deltas);
             if (!prepared || !prepared->commit()) return std::nullopt;
             result.mRandomDraws = prepared->randomDraws();
-            dispatchCommittedMeleeHit(*nativeWorld, attacker, *contact);
+            dispatchCommittedMeleeHit(*nativeWorld, attacker, *contact, {});
             return result;
         }
         // Directional mastery contacts use the owned Player/NPC phase path.
@@ -1431,7 +1433,7 @@ namespace MWMechanics
             // All contact continuations have published before a script can
             // Kill, change a quest, or save. The consumed strike owns once-only
             // dispatch, including after restore; misses have no struck script.
-            dispatchCommittedMeleeHit(*nativeWorld, attacker, *contact);
+            dispatchCommittedMeleeHit(*nativeWorld, attacker, *contact, strikeWeapon);
             return result;
         }
         auto prepared = nativeWorld->prepareOblivionPhysicalContact(
@@ -1440,7 +1442,7 @@ namespace MWMechanics
             return std::nullopt;
         result.mRandomDraws = prepared->randomDraws();
         finishCommittedContact();
-        dispatchCommittedMeleeHit(*nativeWorld, attacker, *contact);
+        dispatchCommittedMeleeHit(*nativeWorld, attacker, *contact, strikeWeapon);
         return result;
     }
 

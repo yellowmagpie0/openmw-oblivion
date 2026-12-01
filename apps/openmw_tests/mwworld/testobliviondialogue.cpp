@@ -175,7 +175,8 @@ namespace
                 + bytes(label) + bytes(kind) + bytes(0u) + data;
         };
         const std::array<float, 6> position{0,-60,0,0,0,0};
-        return children(0, record(ESM4::REC_CELL, 0xb20,
+        return record(ESM4::REC_WEAP, 0xb21, sub(ESM::fourCC("EDID"), std::string("TestBlade\0", 10)))
+            + children(0, record(ESM4::REC_CELL, 0xb20,
             sub(ESM::fourCC("EDID"), std::string("HitTestRoom\0", 12))
             + sub(ESM::fourCC("DATA"), bytes(std::uint16_t{ESM4::CELL_Interior}))), ESM4::REC_CELL)
             + children(6, children(9, record(ESM4::REC_ACHR, 0xa01,
@@ -208,7 +209,7 @@ namespace
         explicit MenuFixture(unsigned char flags = ESM4::INFO_SayOnce, bool shifted = false,
             const std::string& hitScript = {})
             : mFixture(shifted, false, !hitScript.empty(), hitScript, {}, menuRecords(flags)
-                + (hitScript.empty() ? std::string{} : hitSourceRecords()), hitScript.empty() ? 8 : 10)
+                + (hitScript.empty() ? std::string{} : hitSourceRecords()), hitScript.empty() ? 8 : 11)
         {
             auto& world = mFixture.mWorld;
             MWClass::Npc::registerSelf();
@@ -3656,6 +3657,23 @@ TEST(OblivionBoundItems, SourceRemovalRestoresOrdinaryItemAndGenericRemovalRejec
     EXPECT_EQ(after[0].mBase, key(0xe10));
     EXPECT_EQ(after[0].mEquippedSlots, 0x3cu);
     EXPECT_TRUE(world.captureOblivionRuntimeState().mNativeBoundAbilities.empty());
+}
+
+TEST(OblivionMeleeScripts, OnHitWithFiltersTheWeaponAndKeepsTheAttackingReference)
+{
+    MenuFixture f(ESM4::INFO_SayOnce, false,
+        "scn ActivationReceiver\nshort calls\nBegin OnHitWith TestBlade\n"
+        "if IsActionRef player\nset calls to calls + 1\nendif\nEnd\n");
+    auto& world = f.mFixture.mWorld;
+    auto& scripts = *world.getOblivionScriptManager();
+    ASSERT_EQ(world.getStore().findEsm4FormKey("TestBlade"), key(0xb21));
+    const auto victim = f.mActor.getCellRef().getFormKey();
+    scripts.dispatchMeleeHit(f.mActor, world.getPlayerPtr(), {});
+    scripts.dispatchMeleeHit(f.mActor, world.getPlayerPtr(), key(0xb22));
+    scripts.dispatchMeleeHit(f.mActor, f.mActor, key(0xb21));
+    EXPECT_EQ(scripts.scriptVariable(victim, 1), 0);
+    scripts.dispatchMeleeHit(f.mActor, world.getPlayerPtr(), key(0xb21));
+    EXPECT_EQ(scripts.scriptVariable(victim, 1), 1);
 }
 
 TEST(OblivionMeleeScripts, AcquiredHitPublishesDamageBeforeFilteredCallbackAndCannotReplayAfterRestore)
