@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — The Purification is complete. Lucien awarded Shadowmere and revealed Hero Hill. Bendu is walking to the first dead drop in `dark-hero-hill-54`. Bad Medicine’s unseen route and Shadowhunt’s ranged enchantment remain open. The later contracts through the first Whispers of Death still require playthrough evidence.
+**Current checkpoint** — The first dead drop is complete. Affairs of a Wizard is at stage 10. Bendu has read the orders and is walking from Hero Hill to Leafrot Cave in `dark-leafrot-road-55`. Next, find Celedaen’s journal and test the Sands of Resolve route. Bad Medicine’s unseen route and Shadowhunt’s ranged enchantment remain open. The later contracts through the first Whispers of Death still require playthrough evidence.
 
 ## Recruitment in Bruma
 
@@ -181,3 +181,9 @@ Bendu repeated the course from the pre-fight sanctuary save in `dark-purificatio
 Bendu used the silver dagger against Ocheeva, Vicente, Teinaava, M’raaj-Dar, Gogron, Telaendril and Antoinetta. The seven binary saves in `purification-seven-saves-53.log` retain each death and credit Bendu. The quest counter rose from one to six, then its original script recorded eight and advanced the journal to 20 after the seventh death. Bendu left by the well and fast-travelled back to Fort Farragut.
 
 Lucien’s greeting (02FDB3) and Bendu’s response (032BF0) closed The Purification at 100, enabled Shadowmere (032BF5) and opened the Hero Hill assignment (030203) at 10. Infamy rose from 9 to 10. In a fresh process, `dark-hero-hill-54` restored the reward save, resaved it in Lucien’s chamber and exited through the hollow tree. The ten binary saves passed `scripts/verify_dark_purification.py` in `purification-reward-saves-54.log`. The horse’s enable state persisted. Mounting Shadowmere was outside this check.
+
+## The Dead Drop
+
+Hero Hill appeared on the map after Lucien’s briefing. Fast travel correctly required discovery, so Bendu travelled to Fort Farragut’s known marker and walked overland. The original rock script placed one copy of Dead Drop Orders #1 (02FB3E) inside the hollowed-out rock (031B43). Bendu opened it by facing the rock and pressing the activation key. Taking the note closed The Dead Drop at stage 100 and started Affairs of a Wizard at stage 10. The note displayed both the Leafrot Cave instructions and the location of the following drop beneath Chorrol’s Great Oak.
+
+A fresh process loaded the orders at Hero Hill and continued the journey. The before, after and cold-resaved binary checks in `hero-first-dead-drop-55.log` verify the transfer, both journals, Lucien’s disappearance from the fort, Celedaen’s enable state and the Leafrot Cave map reveal.
