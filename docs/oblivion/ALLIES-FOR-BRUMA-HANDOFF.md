@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Four cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, and Bravil [sent Captain Viera Lerus](#captain-viera-lerus). The player closed all four city gates and received Chancellor Ocato’s answer. In [Leyawiin’s County Hall](#the-leyawiin-county-hall-door), Count Marius Caro asked the player to close his city’s gate. The player crossed [the Hate Tunnels and the Mire of Ash](#leyawiins-hate-tunnels-and-mire-of-ash) and reached Spindle Shrine. Leyawiin’s sigil stone and return audience remain open. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
+Four cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, and Bravil [sent Captain Viera Lerus](#captain-viera-lerus). The player closed all four city gates and received Chancellor Ocato’s answer. In [Leyawiin’s County Hall](#the-leyawiin-county-hall-door), Count Marius Caro asked the player to close his city’s gate. The player crossed [the Hate Tunnels and the Mire of Ash](#leyawiins-hate-tunnels-and-mire-of-ash) and crossed the [Blood Well war gate](#the-blood-well-war-gate) into Gore Steeple. On entering the final chamber, the gate closed before the player took its stone. The sigil reward and return audience remain open. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
 
 ## Chorrol's request
 
@@ -410,4 +410,15 @@ q="$r/leyawiin-repaired-game-31"
 s="$q/user/saves/Bendu_Olo"
 python3 scripts/verify_leyawiin_tunnels.py "$s/InsideLeyawiinGate.omwsave" "$s/LeyawiinBloodCavern.omwsave" \
     "$s/LeyawiinCaveLanding1.omwsave" "$s/LeyawiinUpperWastes.omwsave" "$q/console.log"
+```
+
+## The Blood Well war gate
+
+The player climbed Spindle Shrine, crossed the high bridge, and operated switch `04F672` in the Blood Well. Back outside, trigger `00CCE8` opened the two linked gate halves. The player crossed the bridge at elevation 3621 and entered Gore Steeple. Leyawiin selected the same citadel Bravil had used. The final chamber still had Bravil’s `gotSigil = 1`. Stepping inside triggered stage 44 before activation and without a second sigil reward. The failed return is saved as `LeyawiinPrematureClosure.omwsave`. Resume from `LeyawiinCitadelApproach.omwsave` to replay the dungeon assignment.
+
+```sh
+q=build/bruma-integration/replay/leyawiin-tower-door-cold-31
+s="$q/user/saves/Bendu_Olo"
+python3 scripts/verify_leyawiin_war_gate.py "$s/LeyawiinRightWarGate.omwsave" \
+    "$s/LeyawiinThroughWarGate.omwsave" "$q/console.log"
 ```
