@@ -13,3 +13,11 @@ The replay in `dark-recruitment-03` recorded the original “forces unknown” m
 The death callback uses the fork's combat target and fight score to distinguish a peaceful NPC. This is an approximation for resident actors. The original executable's player-owned counter mutation is documented in the Hackdirt player conditions evidence. Its caller at 00600949 also consults the victim's process and evil status.
 
 Continue from `dark-recruitment-cold-03/user/saves/Bendu_Olo/DarkRecruitmentReloaded.omwsave`. Use the guild bed, meet Lucien and receive the Rufio contract. All subsequent quests await runtime verification.
+
+## Lucien's first visit
+
+At `305719bca1`, Bendu went to bed in the Bruma Mages Guild basement and slept a full hour. Lucien never arrived. The quest's MenuMode block needed a frame during sleep to detect the player, move Lucien and interrupt rest. The failure and pre-sleep checkpoint are in `dark-first-visit-01`.
+
+In `dark-first-visit-02` the same bed triggered the chill message, interrupted sleep and opened Lucien's three-choice greeting. Bendu accepted the contract. The journal reached stage 10, the player received one Blade of Woe (022BA8) and the inn marker (01779A) appeared. The `dark-contract-road-01` process loaded and resaved all three outcomes. Continue from its `DarkRufioContractReloaded.omwsave`.
+
+Lucien's departure script separately reported an unsupported AddSpell for his fade. Reproduce from the pre-sleep save to check the fade when implementing spell addition. The trip to the Inn of Ill Omen and the rest of the quest line are open.

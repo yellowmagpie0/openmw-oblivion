@@ -1404,7 +1404,7 @@ namespace MWWorld
             context.mSecondsPassed = mWorld.mScriptsEnabled ? mWorld.mLastOblivionScriptSeconds : 0;
             context.mSequence = ++mSequence;
             context.mDepth = mDepth;
-            if (requested != "gamemode")
+            if (requested != "gamemode" && requested != "menumode")
                 trace("dispatch sequence=" + std::to_string(context.mSequence) + " depth="
                     + std::to_string(context.mDepth) + " event=" + requested
                     + " unit=" + program->mUnit.serialize() + " instance=" + instanceKey.serialize());
@@ -1762,12 +1762,15 @@ namespace MWWorld
         updateConversations();
         runScheduledEvents();
 
+        const auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
+        const bool resting = windows && windows->containsMode(MWGui::GM_Rest);
+        const auto frameEvent = resting ? "menumode" : "gamemode";
         for (const auto& [questKey, scriptKey] : mQuestScripts)
         {
             const auto quest = mQuests.find(questKey);
             const auto program = mScripts.find(scriptKey);
             if (quest != mQuests.end() && quest->second.mRunning && program != mScripts.end())
-                execute(program->second, questKey, questKey, "gamemode");
+                execute(program->second, questKey, questKey, frameEvent);
         }
 
         std::vector<Ptr> objects;
@@ -1802,7 +1805,7 @@ namespace MWWorld
             dispatchObjectEvent(ptr, "onload");
             if (!ptr.getRefData().isEnabled() || ptr.mRef->isDeleted())
                 continue;
-            dispatchObjectEvent(ptr, "gamemode");
+            dispatchObjectEvent(ptr, frameEvent);
             if (!ptr.getRefData().isEnabled() || ptr.mRef->isDeleted())
                 continue;
             const auto program = scriptFor(ptr);
@@ -2800,6 +2803,18 @@ namespace MWWorld
         {
             const auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
             return std::int64_t(windows && windows->isGuiMode());
+        }
+        if (name == "ispcsleeping")
+        {
+            auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
+            return std::int64_t(windows && windows->getPlayerSleeping());
+        }
+        if (name == "wakeuppc")
+        {
+            auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
+            if (windows && windows->getPlayerSleeping())
+                windows->wakeUpPlayer();
+            return std::int64_t(0);
         }
         if (name == "isxbox")
             return std::int64_t(0);
