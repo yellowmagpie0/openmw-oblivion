@@ -2,7 +2,7 @@
 
 Build a general TES4 quest tracker as a bounded M18 delivery for the existing OpenMW interface. It reads winning quest records, live quest state and world connections to put a current objective, bearing and pin on the existing HUD and map. Use the sewer-to-Weynon-to-Kvatch route as the first end-to-end acceptance course. The first checkpoint ends at the working entrance to the first Oblivion Gate. The follow-through reaches the Chapel of Akatosh once the gate course works with ordinary input. [Compatibility roadmap](../OBLIVION-COMPATIBILITY-ROADMAP.md) · [Kvatch gameplay handoff](KVATCH-HANDOFF.md)
 
-The joined main-quest run has completed Azura’s audience. Continue from the [cold offering checkpoint](#joined-azuras-offering), follow the mountain road to Gutted Mine and release the five Afflicted Brethren. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
+The joined main-quest run has cleared Gutted Mine. Continue from the [cold mine checkpoint](#joined-gutted-mine), return to Azura’s Shrine on foot and collect the Star. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
 
 ## Joined Amulet delivery
 
@@ -346,3 +346,11 @@ The player fast travelled from Bruma to Azura’s Shrine and approached the alta
 `scripts/verify_azura_offering.py --joined` passed on the guild source, the dusk approach, the accepted offering and the independent resave. The reloaded player retained level two, seven unused major-skill increases and the selected level-up gains. All 636 Python tests passed. The test receipt is `build/bruma-integration/joined-azura-offering-checks-39/verification.json`.
 
 Resume from `joined-azura-offering-cold-39/user/saves/Bendu_Olo/JoinedAzuraOfferingAcceptedReloaded.omwsave` under `build/bruma-integration/replay`. The save SHA-256 is `b79a9c00a5ad72f5d585924705af354190e31ebd0f81c4f81ac059aef01689cb` and the process and voice evidence is in `joined-azura-offering-audit-39.json`. [Earlier offering](AZURAS-OFFERING.md) · [Gutted Mine](GUTTED-MINE.md)
+
+## Joined Gutted Mine
+
+The player walked the mountain road, opened the unlocked mine door and passed the swinging mace after triggering the tripwire. Bendu defeated the first Brethren with Flare, looted her equipped iron shortsword and used it in the next fight. He pulled the rope to open the rock wall and beat the third Brethren at the opening. In the lower workings he used Flare on the fourth and found the **Push Loose Planks** prompt on the route to the last. Three pushes ran the original `forward`, `backward` and `unequip` groups. The player walked through the released planks and defeated the last Brethren with the shortsword. Difficulty was −100.
+
+Azura reached stage 30, enabled the five memorial lamps and their light, and added the return objective. The player walked back to the mine exit and waited one hour, restoring health from about 109 to 123. `scripts/verify_gutted_mine.py` passed on the offering source, cleared mine and independent resave. It checked one death per Brethren, the quest’s count of five, unchanged crime, the return journal and the enabled memorial lights.
+
+Resume from `joined-gutted-mine-cold-39/user/saves/Bendu_Olo/JoinedAzuraGuttedMineClearedReloaded.omwsave` under `build/bruma-integration/replay`. The save SHA-256 is `daa011254676400ba053dab9144280bf2bd27b00711bba3748981b3bc25aba4d` and the process, activation and combat evidence is in `joined-gutted-mine-audit-39.json`. [Earlier Gutted Mine course](GUTTED-MINE.md) · [Azura’s Star](AZURAS-STAR.md)
