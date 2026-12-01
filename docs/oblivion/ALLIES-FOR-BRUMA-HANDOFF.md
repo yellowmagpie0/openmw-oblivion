@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Five cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, Bravil [sent Captain Viera Lerus](#captain-viera-lerus), and [Leyawiin pledged one soldier](#count-caros-pledge). The player closed all five gates and received Chancellor Ocato’s answer. The next audience is Count Andel Indarys in Cheydinhal. A second Leyawiin replay [verified the repair to Gore Steeple](#when-a-second-gate-reuses-gore-steeple), where the first run closed prematurely.
+Five cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, Bravil [sent Captain Viera Lerus](#captain-viera-lerus), and [Leyawiin pledged one soldier](#count-caros-pledge). The player closed all five gates and received Chancellor Ocato’s answer. Count Andel Indarys [asked the player to close Cheydinhal’s gate](#cheydinhals-west-road). The player has crossed it. The next objective is to find Farwil and Bremman in the plane. A second Leyawiin replay [verified the repair to Gore Steeple](#when-a-second-gate-reuses-gore-steeple), where the first run closed prematurely.
 
 ## Chorrol's request
 
@@ -457,3 +457,18 @@ python3 scripts/verify_leyawiin_gate_closure.py "$q/$s/LeyawiinSigilStone.omwsav
 ```
 
 The full component and engine inventories passed with 3,342 and 2,375 tests respectively and zero skips. Build configuration, executable hashes and source fingerprint are in `leyawiin-reset3d-checks-31/verification.json`.
+
+
+## Cheydinhal's west road
+
+The player traveled from Leyawiin to Castle Cheydinhal, spoke to Count Andel Indarys in County Hall, and received his **Aid for Bruma** request at stage 30. Leaving through the city’s west gate led past Black Waterside Stables to gate `026F12`. Its fixed door leads into the dedicated *Wayward Knight* world at (-5240, -2410, 6923). The five earlier pledges remain recorded.
+
+```sh
+q=build/bruma-integration/replay/leyawiin-pledge-cold-31
+s="$q/user/saves/Bendu_Olo"
+python3 scripts/verify_cheydinhal_aid_request.py "$s/LeyawiinPledgeReloaded.omwsave" \
+    "$s/CheydinhalGateRequested.omwsave" "$s/CheydinhalGateApproach.omwsave" \
+    "$s/InsideCheydinhalGate.omwsave" "$q/console.log"
+```
+
+The inherited five-city save has MQ06 and MS13 both stopped at stage zero. In the original master, MQ06 starts MS13 as part of the [Xarxes handoff](MARTINS-XARXES-HANDOFF.md). The first crossing therefore tested MQ11 and the fixed gate only. `CheydinhalWestRoad.omwsave` preserves the baseline. The companion replay in `cheydinhal-wayward-road-31` starts from a separate copy and applies the missing `StartQuest MS13` command. The player must still find the guards, knights and stone through gameplay.
