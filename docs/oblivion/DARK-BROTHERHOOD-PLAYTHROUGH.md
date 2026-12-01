@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Of Secret and Shadow is complete. Lucien gave Bendu the Purification orders at Fort Farragut. Continue the seven sanctuary targets from the `dark-purification-return-52` campaign. Bad Medicine’s unseen route and Shadowhunt’s ranged enchantment remain open. The later contracts through the first Whispers of Death still require playthrough evidence.
+**Current checkpoint** — The seven Purification targets are dead. Bendu is returning to Lucien from `dark-purification-witness-53`. The reward and first dead drop are next. Bad Medicine’s unseen route and Shadowhunt’s ranged enchantment remain open. The later contracts through the first Whispers of Death still require playthrough evidence.
 
 ## Recruitment in Bruma
 
@@ -171,3 +171,11 @@ Bendu walked from Cheydinhal’s East Gate and entered Fort Farragut by the main
 Lucien’s response (032BEC) completed Of Secret and Shadow and opened The Purification at stage 10. Bendu received one poisoned apple and one Summon Rufio scroll. The stock dialogue assigns Brotherhood rank 5 at this meeting. The original stage-100 script stops Permanent Retirement, so the handoff quest itself retains its running flag at 100. The campaign preserves that behavior.
 
 In `dark-purification-return-52`, a fresh process loaded the accepted orders. The three binary saves passed `scripts/verify_dark_purification_orders.py` in `farragut-meeting-restart-52.log`. They cover both gate activations, the journals, gifts, rank, the seven new faction memberships and the removal of essential status from Ocheeva, Vicente and Teinaava. Bendu then climbed the rope ladder to the hollow tree outside.
+
+## The Purification
+
+The first run reached journal stage 20, but the sanctuary witnesses were wrong. After the fight with Gogron, his saved script marked all seven assassins as witnesses. Ocheeva and Vicente had died in the main sanctuary, and M’raaj-Dar had died in the training room. The living quarters occupy a separate interior with overlapping coordinates. The remote Guardian’s attempted disposition change also raised a script error. The detector had calculated hearing from local coordinates across rooms.
+
+Bendu repeated the course from the pre-fight sanctuary save in `dark-purification-witness-53`. Detection now checks that the observer can perceive events and that the actors share an interior or exterior worldspace. Gogron’s script marked Antoinetta, Telaendril and Gogron himself in the quarters. The three dead witnesses in the other rooms and the Guardian had clear witness flags. The disposition errors disappeared. The two binary Gogron saves are compared in `purification-witness-paired-53.log`. All 14 focused detection, disposition and combat tests passed in `purification-detection-engine-53`.
+
+Bendu used the silver dagger against Ocheeva, Vicente, Teinaava, M’raaj-Dar, Gogron, Telaendril and Antoinetta. The seven binary saves in `purification-seven-saves-53.log` retain each death and credit Bendu. The quest counter rose from one to six, then its original script recorded eight and advanced the journal to 20 after the seventh death. Bendu left by the well and fast-travelled back to Fort Farragut.

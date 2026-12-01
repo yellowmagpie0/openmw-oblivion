@@ -9356,7 +9356,14 @@ namespace MWMechanics
         const MWWorld::ConstPtr& observer, const MWWorld::ConstPtr& target) const
     {
         requireMutableRuntime();
-        if (observer.isEmpty() || target.isEmpty())
+        if (observer.isEmpty() || target.isEmpty() || !observer.isInCell() || !target.isInCell()
+            || !observer.getRefData().isEnabled() || !target.getRefData().isEnabled())
+            return { 0.0, false, false };
+        // Interior cells have independent coordinates. Hearing a target through
+        // a wall still requires both actors to inhabit the same world space.
+        if (observer.getCell() != target.getCell()
+            && (!observer.getCell()->isExterior() || !target.getCell()->isExterior()
+                || observer.getCell()->getCell()->getWorldSpace() != target.getCell()->getCell()->getWorldSpace()))
             return { 0.0, false, false };
         const osg::Vec3f observerPosition = observer.getRefData().getPosition().asVec3();
         const osg::Vec3f targetPosition = target.getRefData().getPosition().asVec3();
@@ -9370,7 +9377,8 @@ namespace MWMechanics
             const_cast<MWWorld::LiveCellRefBase*>(target.mRef), const_cast<MWWorld::CellStore*>(target.mCell));
         const ESM::FormKey observerKey = actorKey(observer);
         const ESM::FormKey targetKey = actorKey(target);
-        if (!observer.getClass().isActor() || !target.getClass().isActor())
+        if (!observer.getClass().isActor() || !target.getClass().isActor()
+            || actorIncapacitated(mWorld.getOblivionCombatService(), observerKey, mutableObserver))
             return {0.0, false, false};
         std::vector<const ESM4::GameSetting*> settings;
         std::set<ESM::FormId> seen;

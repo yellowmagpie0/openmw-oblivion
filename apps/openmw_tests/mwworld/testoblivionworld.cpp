@@ -37718,6 +37718,16 @@ TEST(OblivionWorldTest, AutonomousPlayerCombatRequiresHostilityResidenceAndDetec
         const auto standing = ai.detection(actor, player);
         EXPECT_TRUE(standing.mDetected);
         EXPECT_GT(standing.mLevel, sneaking.mLevel);
+        ESM4::Cell quarters{};
+        quarters.mId = ESM::RefId(ESM::FormId{0xf002, 0});
+        quarters.mCellFlags = ESM4::CELL_Interior;
+        ESM::ReadersCache readers;
+        MWWorld::CellStore otherRoom(MWWorld::Cell(quarters), world.getStore(), readers);
+        const MWWorld::Ptr witnessInOtherRoom(actor.mRef, &otherRoom);
+        const auto acrossDoor = ai.detection(witnessInOtherRoom, player);
+        EXPECT_FALSE(acrossDoor.mValid);
+        EXPECT_EQ(acrossDoor.mLevel, 0);
+        EXPECT_FALSE(ESM4::nativeGetDetected(acrossDoor));
         // A positive awareness query remains GetDetected even behind the
         // observer. Visual combat acquisition retains its independent cone.
         auto observerPosition = actor.getRefData().getPosition();
