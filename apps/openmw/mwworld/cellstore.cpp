@@ -1234,6 +1234,15 @@ namespace MWWorld
         const MWWorld::ESMStore& store = mStore;
 
         ESM::RecNameInts foundType = static_cast<ESM::RecNameInts>(store.find(ref.mBaseObj));
+        // Inventory projections share their native base's ID. A placed REFR
+        // needs the original record type when the shared index names a projection.
+        if (!ESM::isESM4Rec(foundType) && !ref.mBaseKey.isNull())
+        {
+            const auto* base = store.getFormKeyIndex().winner(ref.mBaseKey);
+            if (base && !base->mDeleted)
+                foundType = static_cast<ESM::RecNameInts>(
+                    ESM::esm4Recname(static_cast<ESM4::RecordTypes>(base->mRecordType)));
+        }
 
         Misc::tupleForEach(this->mCellStoreImp->mRefLists, [&ref, &store, foundType](auto& x) {
             recNameSwitcher(x, foundType, [&ref, &store](auto& storeIn) { storeIn.load(ref, store); });

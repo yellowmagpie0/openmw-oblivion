@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — A Knife in the Dark, stage 30. Rufio is dead and Lucien has given Bendu the Black Door password. Continue from `build/bruma-integration/replay/dark-sanctuary-road-03/user/saves/Bendu_Olo/DarkSanctuaryPasswordReloaded.omwsave`. The next acceptance check is entering the Cheydinhal sanctuary and meeting Ocheeva.
+**Current checkpoint** — A Knife in the Dark, stage 30. Rufio is dead and Lucien has given Bendu the Black Door password. Bendu reached the abandoned house and obtained three lockpicks at Three Brothers Trade Goods. Resume from `build/bruma-integration/replay/dark-black-door-04/user/saves/Bendu_Olo/DarkMarketLockpicksReloaded.omwsave`. The next acceptance check is entering the Cheydinhal sanctuary and meeting Ocheeva.
 
 ## Recruitment in Bruma
 
@@ -14,15 +14,15 @@ The replay in `dark-recruitment-03` recorded the original “forces unknown” m
 
 The death callback uses the fork's combat target and fight score to distinguish a peaceful NPC. This is an approximation for resident actors. The original executable's player-owned counter mutation is documented in the Hackdirt player conditions evidence. Its caller at 00600949 also consults the victim's process and evil status.
 
-Continue from `dark-recruitment-cold-03/user/saves/Bendu_Olo/DarkRecruitmentReloaded.omwsave`. Use the guild bed, meet Lucien and receive the Rufio contract. All subsequent quests await runtime verification.
+The pre-sleep checkpoint is `dark-recruitment-cold-03/user/saves/Bendu_Olo/DarkRecruitmentReloaded.omwsave`.
 
 ## Lucien's first visit
 
 At `305719bca1`, Bendu went to bed in the Bruma Mages Guild basement and slept a full hour. Lucien never arrived. The quest's MenuMode block needed a frame during sleep to detect the player, move Lucien and interrupt rest. The failure and pre-sleep checkpoint are in `dark-first-visit-01`.
 
-In `dark-first-visit-02` the same bed triggered the chill message, interrupted sleep and opened Lucien's three-choice greeting. Bendu accepted the contract. The journal reached stage 10, the player received one Blade of Woe (022BA8) and the inn marker (01779A) appeared. The `dark-contract-road-01` process loaded and resaved all three outcomes. Continue from its `DarkRufioContractReloaded.omwsave`.
+In `dark-first-visit-02` the same bed triggered the chill message, interrupted sleep and opened Lucien's three-choice greeting. Bendu accepted the contract. The journal reached stage 10, the player received one Blade of Woe (022BA8) and the inn marker (01779A) appeared. The `dark-contract-road-01` process loaded and resaved all three outcomes. Its checkpoint is `DarkRufioContractReloaded.omwsave`.
 
-Lucien's departure script separately reported an unsupported AddSpell for his fade. Reproduce from the pre-sleep save to check the fade when implementing spell addition. The trip to the Inn of Ill Omen and the rest of the quest line are open.
+Lucien's departure script separately reported an unsupported AddSpell for his fade.
 
 Lucien's fade was replayed from the pre-sleep checkpoint in `dark-first-visit-03`. His original script granted ability 066C40 after dialogue and his Chameleon actor value rose to 50. The original executable initializes CHML with fixed actor value 46 and flags 0100007A at 00417B27. The authored spell is a self ability with magnitude 50. The independently loaded and resaved `dark-fade-cold-03` checkpoint retained a single owned effect and magnitude 50. The sleep, greeting and contract also passed on this replay. All 636 Python tests passed in `build/oblivion-compat/dark-brotherhood/fade-python-01`. The ongoing Green Road run uses the earlier stage-10 checkpoint.
 
@@ -32,3 +32,11 @@ Lucien's fade was replayed from the pre-sleep checkpoint in `dark-first-visit-03
 Bendu travelled to Bay Roan Stables and followed 104 pathgrid points to the Inn of Ill Omen. He entered the trapdoor and Rufio's room. At `b876eb67fe`, killing Rufio advanced the journal to 20. Lucien interrupted sleep again but resumed his old Fort Farragut travel package (066C41) and left through two doors without giving the password. The failure is in `dark-rufio-01`.
 
 After correcting cross-cell scripted movement, `dark-rufio-final-03` replayed the fight, one death callback, bed activation and greeting in a single process. Lucien selected the greeting package (0CD3FC), spoke response 022504 and gave the password in response 022BA9. The journal reached stage 30. The independent `dark-sanctuary-road-03` load and resave retained Rufio's death credit, stages 10/20/30 and the password.
+
+Seven focused engine tests passed at `9f24704168` with matching source fingerprints. The exact inventory and XML are in `build/oblivion-compat/dark-brotherhood/recruitment-engine-01`.
+
+## Lockpicks for the abandoned house
+
+The level-20 front door correctly stopped Bendu without picks. He travelled to the Imperial City. At `9f24704168` the three loose lockpicks authored on the Three Brothers Trade Goods counter were missing. The screenshot, scene inventory and pre-pickup save are in `dark-sanctuary-road-03`.
+
+After native placed references resolved the original base type, `dark-lockpicks-04` loaded the same save. All three picks appeared at their authored positions. Keyboard activation recorded three successful pickups (031478, 03145F and 03145E). The saved inventory and the independent `dark-black-door-04` resave both contained three picks and recorded each world reference as consumed.
