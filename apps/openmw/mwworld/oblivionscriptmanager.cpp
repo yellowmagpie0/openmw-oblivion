@@ -4136,6 +4136,30 @@ namespace MWWorld
                 return std::int64_t(static_cast<std::uint16_t>(oblivionAi()->currentProcedure(actor)));
             return std::int64_t(0);
         }
+        if (name == "isactordetected")
+        {
+            const Ptr subject = objectPtr();
+            auto* ai = oblivionAi();
+            if (!ai || subject.isEmpty() || !subject.isInCell() || !subject.getClass().isActor())
+                return std::int64_t(0);
+
+            // The native command asks whether any nearby NPC has seen the subject.
+            // GetDetected separately tests the signed awareness score.
+            std::vector<Ptr> observers;
+            MWBase::Environment::get().getMechanicsManager()->getActorsInRange(subject.getRefData().getPosition().asVec3(),
+                static_cast<float>(Settings::game().mActorsProcessingRange), observers);
+            return std::int64_t(std::ranges::any_of(observers, [&](const Ptr& observer) {
+                if (observer == subject || observer.getType() != ESM::REC_NPC_4 || !observer.isInCell()
+                    || !observer.getRefData().isEnabled() || observer.getClass().getCreatureStats(observer).isDead()
+                    || isUnconscious(keyFor(observer)))
+                    return false;
+                if (observer.getCell() != subject.getCell()
+                    && (!observer.getCell()->isExterior() || !subject.getCell()->isExterior()
+                        || observer.getCell()->getCell()->getWorldSpace() != subject.getCell()->getCell()->getWorldSpace()))
+                    return false;
+                return ai->detection(observer, subject).mDetected;
+            }));
+        }
         if (name == "getlos" || name == "getlineofsight" || name == "getdetected"
             || name == "getdetectionlevel")
         {

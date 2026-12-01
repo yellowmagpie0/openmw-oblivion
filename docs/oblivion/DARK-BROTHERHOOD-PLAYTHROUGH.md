@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — The Lonely Wanderer is complete with the private-kill bonus. Ocheeva’s next contract, Bad Medicine, is at stage 10. A new process restored the poison, journal, rewards and infamy in `build/bruma-integration/replay/dark-bad-medicine-26/user/saves/Bendu_Olo/DarkBadMedicineReloaded.omwsave`. Bendu took the well exit and travelled to the Horse Whisperer Stables outside Anvil. Continue on foot to Fort Sutch, replace Roderick’s medicine unseen and report the result.
+**Current checkpoint** — The Lonely Wanderer is complete with its bonus. Bad Medicine reached Fort Sutch. The entrance save is `build/bruma-integration/replay/dark-bad-medicine-26/user/saves/Bendu_Olo/DarkFortSutchEntrance.omwsave`. An independent main-gate replay verified the detected branch. Continue the campaign from the entrance, obtain lockpicks for the alternate entry, replace Roderick’s medicine unseen and report to Ocheeva.
 
 ## Recruitment in Bruma
 
@@ -109,3 +109,11 @@ The campaign continued from the first replay. The Languorwine Blade killed Faeli
 Ocheeva’s greeting (02FF08) awarded Shadowhunt, 50 gold and one point of infamy. Her Contract response (03005D) finished Enter the Eliminator and started Bad Medicine with one bottle of Roderick’s Poison. `scripts/verify_dark_wanderer.py` passed on seven campaign saves, from the Bravil purchase to the independent `DarkBadMedicineReloaded` resave. It checked journal stages 10/18/19/20/25/40/100, the private meeting during Faelian’s shift, death credit, both rewards, infamy and the next contract.
 
 During the return, several Brotherhood members stood close together near Ocheeva at night. Waiting until morning cleared the passage and Bendu spoke to her. The trace also recorded that her morning training-room package could not route from her location in the Sanctuary. The report and next contract were both reachable. Revisit that route if a later Sanctuary objective depends on it.
+
+## Bad Medicine
+
+Bendu followed the road from the Horse Whisperer Stables, survived a highwayman and entered Fort Sutch through its courtyard. At `3c2a9173af`, the quest reached stage 15, then its GameMode script repeatedly raised OBSV100 for `player.IsActorDetected`. The original entrance and failure are in `dark-bad-medicine-26`.
+
+The original 1.2.0416 command handler at 005053D0 dispatches to 006760D0, which checks processed NPC observers for a detection state of 3 (seen). The PE identity is in `build/oblivion-compat/dark-brotherhood/sutch-original-exe.json`. The fork uses its existing visual acquisition result for living, conscious NPCs. This approximates the original detection history and combat-search exception.
+
+In `dark-sutch-detection-27` the same entrance save restored the player’s equipment, poison and quest. The journal held at 15 while the approach was out of sight. Turning into the corridor exposed Bendu to Gerard (0314DA). His visual detection became true, and the journal advanced to 35 with Roderick alive and the poison still in hand. Three saves were checked in `sutch-witness-saves.log`. All 64 selected AI and world tests passed in `sutch-detection-engine-27`. The witnessed branch is separate from the campaign’s attempt to deliver the poison.
