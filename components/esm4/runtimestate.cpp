@@ -3038,7 +3038,7 @@ namespace ESM4
                 if (name.empty())
                     throw std::runtime_error("TES4 runtime-state custom-state key is empty");
                 validateValue(value);
-                if (name == "obscript.look_target")
+                if (name == "obscript.look_target" || name == "obscript.last_activator")
                 {
                     const auto* saved = std::get_if<std::string>(&value);
                     try
@@ -3049,7 +3049,7 @@ namespace ESM4
                     }
                     catch (const std::invalid_argument&)
                     {
-                        throw std::runtime_error("Invalid TES4 scripted Look target");
+                        throw std::runtime_error("Invalid TES4 scripted reference in " + name);
                     }
                 }
             }

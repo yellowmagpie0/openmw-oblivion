@@ -1476,6 +1476,11 @@ namespace MWWorld
         const auto dispatch = [&](const std::shared_ptr<const ObScript::Program>& program) {
             if (!program)
                 return false;
+            if (Misc::StringUtils::ciEqual(event, "onactivate") && !actionReference.isNull())
+            {
+                if (auto* state = referenceState(self))
+                    state->mCustomState["obscript.last_activator"] = actionReference.serialize();
+            }
             if (Misc::StringUtils::ciEqual(event, "onload"))
             {
                 if (std::none_of(program->mEntryPoints.begin(), program->mEntryPoints.end(),
@@ -3044,8 +3049,18 @@ namespace MWWorld
             const ESM::FormKey key = target ? keyFromValue(*target).value_or(ESM::FormKey{}) : context.mSelf;
             const Ptr ptr = ptrFor(key);
             auto activator = keyFromValue(argument(0)).value_or(ESM::FormKey{});
-            if (activator.isNull())
+            if (activator.isNull() && key == context.mSelf)
                 activator = context.mActionReference;
+            if (activator.isNull())
+            {
+                if (const auto* state = std::as_const(*this).referenceState(key))
+                {
+                    const auto last = state->mCustomState.find("obscript.last_activator");
+                    if (last != state->mCustomState.end())
+                        if (const auto* saved = std::get_if<std::string>(&last->second))
+                            activator = ESM::FormKey::deserialize(*saved);
+                }
+            }
             const Ptr actor = ptrFor(activator);
             if (ptr.isEmpty() || actor.isEmpty() || !actor.getRefData().isEnabled())
                 return std::int64_t(0);
@@ -3066,6 +3081,11 @@ namespace MWWorld
         // legacy script call. In particular it must not replay contact damage.
         if (name == "trapupdate")
             return std::int64_t(0);
+        if (name == "pcb" || name == "purgecellbuffers")
+        {
+            mWorld.getWorldScene().purgeCellBuffers();
+            return std::int64_t(0);
+        }
         if (name == "reset3dstate")
         {
             // The sigil fire and beam activators request a fresh model and pose.

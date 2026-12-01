@@ -617,6 +617,11 @@ namespace MWWorld
         mCurrentCell = nullptr;
         mLowestPoint = std::numeric_limits<float>::max();
 
+        purgeCellBuffers();
+    }
+
+    void Scene::purgeCellBuffers()
+    {
         mPreloader->clear();
     }
 

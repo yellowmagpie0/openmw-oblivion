@@ -877,7 +877,7 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             if not str(name):
                 raise RuntimeStateError("TES4 runtime-state custom-state key is empty")
             _write_value(_Writer(), value)
-            if name == "obscript.look_target":
+            if name in ("obscript.look_target", "obscript.last_activator"):
                 parts = value.split(":") if isinstance(value, str) else []
                 valid = len(parts) == 3 and parts[0] in ("content", "dynamic") and bool(parts[1])
                 if valid:
@@ -888,7 +888,7 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
                     if kind == "content":
                         valid = valid and "/" not in namespace and not any("A" <= c <= "Z" for c in namespace)
                 if not valid:
-                    raise RuntimeStateError("Invalid TES4 scripted Look target")
+                    raise RuntimeStateError(f"Invalid TES4 scripted reference in {name}")
 
     native_actors = check_collection(state.get("native_actor_values", []), "native actor-value list")
     if version < 9 and native_actors:

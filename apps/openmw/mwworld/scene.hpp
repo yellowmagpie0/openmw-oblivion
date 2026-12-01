@@ -188,6 +188,7 @@ namespace MWWorld
         /// @param changeEvent Set cellChanged flag?
 
         void clear();
+        void purgeCellBuffers();
         ///< Change into a void
 
         void markCellAsUnchanged();

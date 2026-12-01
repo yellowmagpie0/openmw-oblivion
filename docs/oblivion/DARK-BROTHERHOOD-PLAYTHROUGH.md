@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — A Knife in the Dark, stage 30. Rufio is dead and Lucien has given Bendu the Black Door password. Bendu reached the abandoned house and obtained three lockpicks at Three Brothers Trade Goods. Resume from `build/bruma-integration/replay/dark-black-door-04/user/saves/Bendu_Olo/DarkMarketLockpicksReloaded.omwsave`. The next acceptance check is entering the Cheydinhal sanctuary and meeting Ocheeva.
+**Current checkpoint** — A Knife in the Dark and Welcome to the Family are complete. Bendu has both pieces of the Shrouded outfit and accepted A Watery Grave. The corrected route resumes from `build/bruma-integration/replay/dark-watery-cold-05/user/saves/Bendu_Olo/DarkWateryAcceptedReloaded.omwsave`. Verify Vicente’s Black Band reward before moving on to the Baenlin contract.
 
 ## Recruitment in Bruma
 
@@ -24,7 +24,7 @@ In `dark-first-visit-02` the same bed triggered the chill message, interrupted s
 
 Lucien's departure script separately reported an unsupported AddSpell for his fade.
 
-Lucien's fade was replayed from the pre-sleep checkpoint in `dark-first-visit-03`. His original script granted ability 066C40 after dialogue and his Chameleon actor value rose to 50. The original executable initializes CHML with fixed actor value 46 and flags 0100007A at 00417B27. The authored spell is a self ability with magnitude 50. The independently loaded and resaved `dark-fade-cold-03` checkpoint retained a single owned effect and magnitude 50. The sleep, greeting and contract also passed on this replay. All 636 Python tests passed in `build/oblivion-compat/dark-brotherhood/fade-python-01`. The ongoing Green Road run uses the earlier stage-10 checkpoint.
+Lucien's fade was replayed from the pre-sleep checkpoint in `dark-first-visit-03`. His original script granted ability 066C40 after dialogue and his Chameleon actor value rose to 50. The original executable initializes CHML with fixed actor value 46 and flags 0100007A at 00417B27. The authored spell is a self ability with magnitude 50. The independently loaded and resaved `dark-fade-cold-03` checkpoint retained a single owned effect and magnitude 50. The sleep, greeting and contract also passed on this replay. Six focused activation tests passed in `black-door-engine-05b`, including the delayed activation regression. All 636 Python tests passed in `build/oblivion-compat/dark-brotherhood/fade-python-01`. The ongoing Green Road run uses the earlier stage-10 checkpoint.
 
 
 ## Rufio and the second visit
@@ -40,3 +40,11 @@ Seven focused engine tests passed at `9f24704168` with matching source fingerpri
 The level-20 front door correctly stopped Bendu without picks. He travelled to the Imperial City. At `9f24704168` the three loose lockpicks authored on the Three Brothers Trade Goods counter were missing. The screenshot, scene inventory and pre-pickup save are in `dark-sanctuary-road-03`.
 
 After native placed references resolved the original base type, `dark-lockpicks-04` loaded the same save. All three picks appeared at their authored positions. Keyboard activation recorded three successful pickups (031478, 03145F and 03145E). The saved inventory and the independent `dark-black-door-04` resave both contained three picks and recorded each world reference as consumed.
+
+## The Black Door and joining the Sanctuary
+
+Bendu broke one pick at the level-20 front door, opened it on his second attempt and reached the Black Door via the basement. At `63433f71f2`, answering “Sanguine, my Brother” unlocked the door but left Bendu outside. A second activation entered the Sanctuary. The original script calls Activate from GameMode after it reads the password answer. The original executable (SHA-256 `a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6`) resolves an omitted activator on the target reference at 005076BD through 004D8360. The accessor reads extra-data type 13 hex, offset 10 hex, at 0041F860. The original door also requests a cell buffer purge on load.
+
+After retaining the activating reference and clearing the scene’s cell preload cache on PCB, `dark-sanctuary-final-05` replayed the pre-answer save. One activation and one answer transferred Bendu to the sanctuary and advanced the journal to 40. Ocheeva greeted Bendu, awarded a Shrouded Hood and Shrouded Armor and completed A Knife in the Dark. Vicente’s Contract topic and acceptance completed Welcome to the Family and opened A Watery Grave at stage 10. `scripts/verify_dark_sanctuary.py` checks both outfits, both quest transitions, the door state and the independent `dark-watery-cold-05` resave. There were no unsupported PCB diagnostics on the corrected run. Six focused activation tests passed in `black-door-engine-05b`, including the delayed activation regression. All 636 Python tests passed in `build/oblivion-compat/dark-brotherhood/black-door-python-05`; the previous placed-item fix also passed its five focused engine checks.
+
+The earlier `dark-black-door-04` branch scouted the Marie Elena following the second activation. Bendu hid in the crate, crossed the lower and middle decks, killed Gaston Tussaud and returned to Vicente. The journal completed, but the inventory delta from the captain’s death to the report was empty. The original 019132 dialogue script grants one Dark02RewardRing from list 02FBC3. Resolve the missing reward on the corrected campaign branch.

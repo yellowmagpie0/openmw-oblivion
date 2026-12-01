@@ -1993,6 +1993,11 @@ TEST(OblivionTutorialAction, DefaultPlayerActivationInsideOnActivateDoesNotReent
         scripts.call("Activate", {}, {player, std::int64_t(0)}, context, {});
         EXPECT_EQ(f.calls(), 1);
         EXPECT_EQ(defaultActions, 2);
+        // The Black Door calls Activate from GameMode after its password prompt.
+        // By then the OnActivate callback and its action reference are gone.
+        scripts.call("Activate", {}, {}, context, {});
+        EXPECT_EQ(f.calls(), 1);
+        EXPECT_EQ(defaultActions, 3);
     }
 }
 
