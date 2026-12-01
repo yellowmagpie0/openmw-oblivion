@@ -2,7 +2,7 @@
 
 Build a general TES4 quest tracker as a bounded M18 delivery for the existing OpenMW interface. It reads winning quest records, live quest state and world connections to put a current objective, bearing and pin on the existing HUD and map. Use the sewer-to-Weynon-to-Kvatch route as the first end-to-end acceptance course. The first checkpoint ends at the working entrance to the first Oblivion Gate. The follow-through reaches the Chapel of Akatosh once the gate course works with ordinary input. [Compatibility roadmap](../OBLIVION-COMPATIBILITY-ROADMAP.md) · [Kvatch gameplay handoff](KVATCH-HANDOFF.md)
 
-The joined main-quest run has delivered the Mysterium Xarxes to Martin. Dagon Shrine is complete and Spies is active at stage 10. Continue from the [verified handoff checkpoint](#joined-xarxes-handoff-to-martin) and speak with Jauffre and Captain Steffan. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
+The joined main-quest run has reached Spies stage 25. Jauffre’s orders and Captain Steffan’s runestone lead are verified. Continue from the [cold briefing checkpoint](#joined-spies-briefings), descend to the Hestra Runestone and follow the dusk lead. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
 
 ## Joined Amulet delivery
 
@@ -283,3 +283,10 @@ The player fast travelled from Lake Arrius to Cloud Ruler Temple using the world
 Martin's first response removed the carried Xarxes and retired its inventory script instance. The follow-up about Camoran completed Dagon Shrine at 100 and started Spies at 10. The Great Hall study copy appeared, Fame increased once and Jeelius received one copy of each clothing item. The cold resave preserved those changes and Jeelius remained alive.
 
 Resume from `joined-martin-xarxes-cold-39/user/saves/Bendu_Olo/JoinedXarxesDeliveredReloaded.omwsave` under `build/bruma-integration/replay`. Its SHA-256 is `5227c765dddc14458bf43797b68bacacc4c530f8a7cd0fd1c4bef42b3d4a1a17`. The official verifier and `joined-martin-xarxes-audit-39.json` passed, along with all 628 Python tests in `build/bruma-integration/joined-martin-xarxes-verifier-checks-39/verification.json`. [Earlier Martin handoff](MARTINS-XARXES-HANDOFF.md) · [Spies briefings](SPIES-BRIEFING.md)
+
+
+## Joined Spies briefings
+
+The player left Martin in the east wing and found Jauffre in the Great Hall. Asking about Spies and accepting the assignment advanced the quest to stage 20 and enabled Jearl. Captain Steffan left the west wing through door `000B77` under his morning package and entered the courtyard. The player walked outside, found him there and asked about Spies. His voiced response `020077` advanced the quest to stage 25 and directed the player to the Hestra Runestone at dusk.
+
+The official briefing verifier checked all three stages, both conversations, Jearl’s availability and the restart. Resume from `joined-spies-briefing-cold-39/user/saves/Bendu_Olo/JoinedSpiesRunestoneLeadReloaded.omwsave` under `build/bruma-integration/replay`. The save SHA-256 is `703495d3dcbbb407957b1e28518825c50a7b219e5c3985b4474b0518e0c15055` and the process evidence is in `joined-spies-briefing-audit-39.json`. [Earlier briefings](SPIES-BRIEFING.md) · [Runestone encounter](SPIES-RUNESTONE-ENCOUNTER.md)
