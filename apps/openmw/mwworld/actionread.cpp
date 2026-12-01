@@ -52,7 +52,12 @@ namespace MWWorld
 
         if (oblivion)
         {
-            if (actor == player) world->readOblivionSkillBook(getTarget());
+            if (actor == player)
+            {
+                world->readOblivionSkillBook(getTarget());
+                if (getTarget().getContainerStore() == &player.getClass().getContainerStore(player))
+                    world->notifyOblivionItemEquipped(player, getTarget());
+            }
             return; // Native history/skill authority, independently of legacy used IDs.
         }
 

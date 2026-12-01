@@ -9,6 +9,7 @@
 #include "../mwbase/environment.hpp"
 #include "../mwbase/inputmanager.hpp"
 #include "../mwbase/windowmanager.hpp"
+#include "../mwbase/world.hpp"
 
 #include "../mwmechanics/actorutil.hpp"
 
@@ -64,10 +65,11 @@ namespace MWGui
             text = &scroll.get<ESM::Book>()->mBase->mText;
         else
             text = &scroll.get<ESM4::Book>()->mBase->mText;
-        bool shrinkTextAtLastTag = scroll.getType() == ESM::REC_BOOK;
+        const bool oblivion = scroll.getType() == ESM::REC_BOOK4
+            || MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion;
 
-        Formatting::BookFormatter formatter(scroll.getType() == ESM::REC_BOOK4);
-        formatter.markupToWidget(mTextView, *text, 390, mTextView->getHeight(), shrinkTextAtLastTag);
+        Formatting::BookFormatter formatter(oblivion);
+        formatter.markupToWidget(mTextView, *text, 390, mTextView->getHeight(), !oblivion);
         MyGUI::IntSize size = mTextView->getChildAt(0)->getSize();
 
         // Canvas size must be expressed with VScroll disabled, otherwise MyGUI would expand the scroll area when the

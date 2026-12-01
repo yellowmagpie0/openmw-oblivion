@@ -1532,7 +1532,8 @@ namespace MWWorld
     {
         requireMutableRuntime();
         if (actor.isEmpty() || actor != mWorld.getPlayerPtr() || item.isEmpty()
-            || !actor.getClass().getInventoryStore(actor).isEquipped(item)) return false;
+            || (item.getType() != ESM::REC_BOOK && !actor.getClass().getInventoryStore(actor).isEquipped(item)))
+            return false;
         return dispatchInventoryEvent(actor, item, "onequip", actor);
     }
 
