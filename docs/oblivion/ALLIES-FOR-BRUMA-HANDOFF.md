@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Five cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, Bravil [sent Captain Viera Lerus](#captain-viera-lerus), and [Leyawiin pledged one soldier](#count-caros-pledge). The player closed all five gates and received Chancellor Ocato’s answer. Count Andel Indarys [asked the player to close Cheydinhal’s gate](#cheydinhals-west-road). The player has crossed it. The next objective is to find Farwil and Bremman in the plane. A second Leyawiin replay [verified the repair to Gore Steeple](#when-a-second-gate-reuses-gore-steeple), where the first run closed prematurely.
+Five cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, Bravil [sent Captain Viera Lerus](#captain-viera-lerus), and [Leyawiin pledged one soldier](#count-caros-pledge). The player closed all five gates and received Chancellor Ocato’s answer. Count Andel Indarys [asked the player to close Cheydinhal’s gate](#cheydinhals-west-road). The player has crossed it and [reached the middle trail](#the-first-cheydinhal-cave). The next objective is to reach Farwil and Bremman through the second cave. A second Leyawiin replay [verified the repair to Gore Steeple](#when-a-second-gate-reuses-gore-steeple), where the first run closed prematurely.
 
 ## Chorrol's request
 
@@ -480,4 +480,20 @@ s=user/saves/Bendu_Olo
 python3 scripts/verify_cheydinhal_guard.py "$r/leyawiin-pledge-cold-31/$s/CheydinhalWestRoad.omwsave" \
     "$q/$s/CheydinhalWaywardStarted.omwsave" "$q/$s/CheydinhalGuardBriefing.omwsave" \
     "$q/$s/InsideCheydinhalGate.omwsave" "$q/console.log"
+```
+
+## The first Cheydinhal cave
+
+The direct approach to ceiling Harrada `03B5DE` repeatedly knocked the player back and ended in death. In an isolated original-game probe, the player started at (472, -826, 1328) facing 309 degrees. With combat AI off, holding forward for three seconds reduced Health from 80 to 75. Five more seconds brought the player to (-208, -555, 1319) with 70 Health. The plant can hit on this approach in the original. The fork's repeated knockback on the direct line remains a possible discrepancy. The three screenshots and the executable, master and quicksave hash checks are in `original-cheydinhal-harrada-31`.
+
+Reloading the fork's cave entrance save and following the south wall avoided the plant. The player descended the shafts, took door `03B5FA` and emerged on the middle trail with both quest journals intact. This uses the same isolated MS13 prerequisite described above. A hostile creature killed the player farther down the trail after this checkpoint.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+q="$r/cheydinhal-wayward-road-31"
+n="$r/cheydinhal-cave-retry-31"
+python3 scripts/verify_cheydinhal_first_cave.py "$q/$s/CheydinhalFirstCave.omwsave" \
+    "$q/console.log" "$n/$s/CheydinhalHarradaPassage25.omwsave" \
+    "$n/$s/CheydinhalMiddleTrail.omwsave" "$n/console.log"
 ```
