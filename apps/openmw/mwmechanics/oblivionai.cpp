@@ -115,6 +115,15 @@ namespace MWMechanics
 {
     namespace
     {
+        bool actorIncapacitated(const OblivionCombatService* combat, const ESM::FormKey& key,
+            const MWWorld::Ptr& actor)
+        {
+            if (const auto* life = combat ? combat->findActorLife(key) : nullptr)
+                return life->mPhase != ESM4::ActorLifePhase::Alive;
+            return !actor.isEmpty() && actor.getRefData().getCustomData()
+                && actor.getClass().getCreatureStats(actor).isDead();
+        }
+
         constexpr float sFixedStep = 1.f / 30.f;
         constexpr float sArrivalTolerance = 64.f;
         constexpr float sDoorLookAheadDistance = 2.f * sArrivalTolerance;
@@ -5775,6 +5784,8 @@ namespace MWMechanics
         {
             const auto loaded = live.mPlacedActorId.isZeroOrUnset() ? loadedPtrFor(live.mState.mActor)
                 : mWorld.mWorldModel.getPtr(live.mPlacedActorId);
+            if (actorIncapacitated(mWorld.getOblivionCombatService(), live.mState.mActor, loaded))
+                continue;
             if (!loaded.isEmpty())
             {
                 // A CellStore can remain registered after an NPC exits the
@@ -5782,14 +5793,7 @@ namespace MWMechanics
                 // noncombat package continuation to the abstract executor.
                 if (!mWorld.mWorldScene || !loaded.isInCell()
                     || mWorld.mWorldScene->isCellActive(*loaded.getCell())) continue;
-                const auto* combat = mWorld.getOblivionCombatService();
-                const auto* life = combat ? combat->findActorLife(live.mState.mActor) : nullptr;
-                // A script can enable and move an NPC into an inactive cell
-                // before combat has ever created a life record for that actor.
-                const bool incapacitated = life ? life->mPhase != ESM4::ActorLifePhase::Alive
-                    : loaded.getRefData().getCustomData() && loaded.getClass().getCreatureStats(loaded).isDead();
-                if (incapacitated
-                    || mWorld.hasOblivionCombatController(live.mState.mActor).value_or(false)) continue;
+                if (mWorld.hasOblivionCombatController(live.mState.mActor).value_or(false)) continue;
                 synchronizeIdentity(live, loaded);
                 live.mLastObservedPosition = loaded.getRefData().getPosition().asVec3();
                 live.mLastObservedCell = cellKey(loaded);
@@ -8324,6 +8328,8 @@ namespace MWMechanics
             return;
         }
         LiveActor& live = ensure(actor);
+        if (actorIncapacitated(mWorld.getOblivionCombatService(), live.mState.mActor, actor))
+            return;
         const float elapsed = std::clamp(duration, 0.f, 5.f);
 
         if (highProcess && live.mPendingArmorEquip && actor.getType() == ESM::REC_NPC_4)
@@ -8768,6 +8774,8 @@ namespace MWMechanics
         for (auto& [_, live] : mActors)
         {
             const MWWorld::Ptr actor = loadedPtrFor(live.mState.mActor);
+            if (actorIncapacitated(mWorld.getOblivionCombatService(), live.mState.mActor, actor))
+                continue;
             if (!actor.isEmpty())
                 synchronizeIdentity(live, actor);
 
@@ -8913,6 +8921,8 @@ namespace MWMechanics
         if (!handles(actor))
             return false;
         LiveActor& live = ensure(actor);
+        if (actorIncapacitated(mWorld.getOblivionCombatService(), live.mState.mActor, actor))
+            return true;
         static_cast<void>(select(actor, live, false));
         if (live.mState.mPhase == ESM4::PackagePhase::Select)
         {
@@ -9726,12 +9736,16 @@ namespace MWMechanics
         plan->mEvents.assign(state.mPendingPackageDone.begin(), state.mPendingPackageDone.end());
         const ESM4::CalendarInstant restoredNow{
             state.mClock.mYear, state.mClock.mMonth, state.mClock.mDay, state.mClock.mHour};
-        std::map<ESM::FormKey, ESM::FormKey> referenceBases;
+        std::map<ESM::FormKey, const ESM4::RuntimeReferenceState*> references;
+        std::set<ESM::FormKey> deadActors;
+        for (const auto& life : state.mNativeActorLife)
+            if (life.mPhase == ESM4::ActorLifePhase::Dead)
+                deadActors.insert(life.mActor);
         std::map<ESM::FormKey, LiveActor::Conversation> conversations;
         std::set<ESM::FormKey> dressing;
         for (const auto& reference : state.mReferences)
         {
-            referenceBases.emplace(reference.mKey, reference.mBase);
+            references.emplace(reference.mKey, &reference);
             const auto& custom = reference.mCustomState;
             if (auto entry = custom.find("native.package.pending_armor_equip"); entry != custom.end() && std::get<bool>(entry->second))
                 dressing.insert(reference.mKey);
@@ -9748,8 +9762,8 @@ namespace MWMechanics
         const auto restoredBase = [&](const ESM::FormKey& key) {
             if (key == state.mPlayer.mReference)
                 return ESM::FormKey::dynamic("player-base", 1);
-            if (const auto found = referenceBases.find(key); found != referenceBases.end())
-                return found->second;
+            if (const auto found = references.find(key); found != references.end())
+                return found->second->mBase;
             if (const auto* reference = mWorld.mStore.search<ESM4::ActorCharacter>(key))
                 return reference->mBaseKey;
             if (const auto* reference = mWorld.mStore.search<ESM4::ActorCreature>(key))
@@ -9856,6 +9870,18 @@ namespace MWMechanics
             live.mAbstractPositionDirty = saved.mTier == ESM4::ProcessTier::Low
                 && !saved.mLastValidCell.isNull() && !saved.mCell.isNull()
                 && saved.mLastValidCell == saved.mCell;
+            // Older saves could advance a dead actor's abstract route during rest.
+            // The placed body retains its actual location and owns any later moves.
+            if (deadActors.contains(saved.mActor))
+            {
+                if (const auto ref = references.find(saved.mActor); ref != references.end())
+                {
+                    live.mState.mCell = ref->second->mCell;
+                    live.mState.mLastValidCell = ref->second->mCell;
+                    live.mState.mLastValidPosition = ref->second->mPosition;
+                    live.mAbstractPositionDirty = false;
+                }
+            }
             if (!live.mScriptPackage && saved.mScriptPackage.isDynamic()
                 && saved.mScriptPackage.mNamespace == "force-flee")
             {

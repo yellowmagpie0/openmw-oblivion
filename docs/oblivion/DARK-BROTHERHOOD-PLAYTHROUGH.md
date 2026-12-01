@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — In Whodunit?, Matilde reached the basement alone after accepting Bendu’s suggestion. Continue from `dark-basement-alliance-36/user/saves/Bendu_Olo/DarkMatildeAlone.omwsave`. The remaining checks are the five guests, the locked-door release and Ocheeva’s handoff. Bad Medicine’s unseen branch remains unverified.
+**Current checkpoint** — Whodunit? reached stage 30. Bendu left Summitmist Manor, fast-travelled to Cheydinhal and returned to the Sanctuary. Continue from `dark-basement-alliance-36/user/saves/Bendu_Olo/DarkManorAtSanctuary.omwsave` for Ocheeva’s reward and the next assignment. Bad Medicine’s unseen branch remains unverified.
 
 ## Recruitment in Bruma
 
@@ -135,3 +135,7 @@ In a separate branch in `dark-matilde-replies-33`, Matilde faced Bendu as he str
 Bendu asked Matilde to search the basement (02798F). In `dark-manor-private-34`, she remained upstairs after Bendu descended. An ambient greeting had interrupted her newly selected Wander package (0292C8) before it resolved the basement destination. When the greeting ended, she waited indefinitely.
 
 In `dark-basement-alliance-36` Bendu repeated the same conversation from before the alliance. Matilde resolved the route, resumed it when Bendu walked away and entered the basement through door 02D271. In a separate process, `dark-matilde-recovery-35` restored the original stuck `DarkWaitingForMatilde` save. She entered the basement there as well. Both arrival saves place the other four living guests on the main floor. All 50 AI tests passed in `matilde-basement-engine-35`.
+
+Bendu found Matilde in the basement, Dovesi in the living quarters, Neville in another bedroom after a four-hour wait, Primo on the main floor and Nels in the basement. Each pre-strike save places the guest alone with Bendu among the living. The fifth death advanced the journal to 30. Bendu opened the front door and left with the Summitmist Manor Key.
+
+The four-hour wait revealed a discrepancy between Matilde’s physical body and her AI position. Her body stayed in the basement, but the AI continued her Follow package and saved her on the main floor. The corrected engine checks actor life before advancing packages. In `dark-dead-rest-37`, Bendu repeated the wait from the save after Dovesi’s death. In `dark-manor-restored-38`, a separate process loaded the save with the existing discrepancy and resaved it. The three-save check in `manor-corpse-saves-38.log` confirms Matilde and Dovesi retain their death credit and both AI positions match their bodies after the replay and the restore. All 50 AI checks passed in `manor-dead-engine-37`.
