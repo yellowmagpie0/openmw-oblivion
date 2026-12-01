@@ -1262,7 +1262,9 @@ namespace MWWorld
         if (!form) return false;
         const auto* potion = mStore.get<ESM4::Potion>().search(nativeId);
         const auto* misc = mStore.get<ESM4::MiscItem>().search(nativeId);
-        if ((!potion && !misc) || (potion && !potion->mScriptId.isZeroOrUnset())
+        const auto* ingredient = mStore.get<ESM4::Ingredient>().search(nativeId);
+        if ((!potion && !misc && !ingredient) || (ingredient && !ingredient->mScriptId.isZeroOrUnset())
+            || (potion && !potion->mScriptId.isZeroOrUnset())
             || (misc && !misc->mScriptId.isZeroOrUnset())) return false;
         // This sale profile creates ordinary stock; explicitly scaled
         // instances need a separate admitted transfer profile.
@@ -1270,8 +1272,8 @@ namespace MWWorld
         const ESM::FormKeyResolver resolver(mContentFiles);
         const auto key = resolver.toFormKey(*form);
         const auto definition = OblivionProfileServices::itemDefinition(mStore, nativeId);
-        if (!definition || definition->mMaxCondition >= 0 || definition->mMaxCharge >= 0
-            || definition->mMaxUsageTime >= 0 || !item.getClass().getScript(item).empty()
+        if (!definition || (!buying && definition->mQuestItem) || definition->mMaxCondition >= 0
+            || definition->mMaxCharge >= 0 || definition->mMaxUsageTime >= 0 || !item.getClass().getScript(item).empty()
             || !item.getCellRef().getNativeScriptOwner().isNull()
             || item.getCellRef().getNativeBoundSource()
             || !item.getCellRef().getNativeWeaponPoison().isNull()) return false;
@@ -1302,7 +1304,7 @@ namespace MWWorld
         else
         {
             // Plain goods only: do not turn script/bound/instance state into
-            // anonymous stock. Ownership of legally sold goods passes to Sam.
+            // anonymous stock. Ownership of legally sold goods passes to the merchant.
             ESM4::RuntimeInventoryItem sold;
             sold.mBase = key;
             sold.mCount = 1;

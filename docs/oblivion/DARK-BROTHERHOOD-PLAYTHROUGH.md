@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Bendu completed A Watery Grave, received the Black Band and accepted Accidents Happen. Resume from `build/bruma-integration/replay/dark-accidents-06/user/saves/Bendu_Olo/DarkAccidentsAccepted.omwsave`. The next acceptance check is dropping the mounted head on Baenlin while leaving Gromm alive.
+**Current checkpoint** — Bendu completed A Watery Grave, accepted Accidents Happen and returned to Baenlin’s cellar hatch with four lockpicks. Resume from `build/bruma-integration/replay/dark-baenlin-09/user/saves/Bendu_Olo/DarkSupplierReloaded.omwsave`. The next acceptance check is dropping the mounted head on Baenlin while leaving Gromm alive.
 
 ## Recruitment in Bruma
 
@@ -56,3 +56,9 @@ From the independently reloaded contract, Bendu crossed Cheydinhal, travelled to
 The winning reward list 02FBC3 contains seven eight-byte LVLO entries. Its level-one item is 02FDDB. The Oblivion.esm audit counted 93 compact item entries across 13 lists. The original executable’s LVLO reader at 004B024A initializes the count to one at 004B0264 before reading up to twelve bytes. The fork discarded each compact entry before registering its item.
 
 The rebuilt `dark-black-band-06` run loaded the pre-report save. Vicente’s ordinary greeting 019132 selected one 02FDDB and completed the journal. The independent `dark-accidents-06` process retained the ring, captain death credit and completed stages 10/25/26/30/100. `scripts/verify_dark_watery_grave.py` checks all three saves. The new compact/full-entry regression and six existing levelled spell tests passed in `build/oblivion-compat/dark-brotherhood/black-band-components-06`.
+
+## Resupplying for Accidents Happen
+
+Bendu broke his remaining picks on Baenlin’s level-20 cellar hatch. In the sanctuary quarters, M’raaj-Dar refused his unowned Glow Dust. The original merchant’s AIDT services include ingredients. The engine excluded that category from both the offer selection and the transaction.
+
+Replaying `dark-accidents-06`’s `DarkBeforeSupplier` save in `dark-supplier-08`, M’raaj-Dar bought one Glow Dust for 19 gold and sold four lockpicks for five gold each. Bendu returned to the hatch with two gold. The independently loaded and resaved `DarkSupplierReloaded` in `dark-baenlin-09` retained the purse, four picks, 26 picks in the merchant chest and the merchant’s ownership of the Glow Dust. `scripts/verify_dark_supplier.py` checks the three campaign saves. Eighteen component checks passed in `supplier-components-08`.
