@@ -44,6 +44,16 @@ python3 scripts/verify_joined_kvatch_entry.py "$road/$s/WeynonDepartedForKvatch.
     "$road/console.log" "$b/console.log" "$fixed/console.log"
 ```
 
+## Joined Kvatch tower approach
+
+The player accepted Ilend's help at the first bridge and reached Breaking the Siege stage 25. Ilend survived three fights in the replay. The last save with him alive is `weynon-ilend-rescue-39/user/saves/Bendu_Olo/JoinedKvatchThirdScamp.omwsave`. In the continuation from that save, a player swing killed Ilend during the next fight. The player defeated the scamp and continued. A later replay from the Wastes trail used difficulty −50 after a combat death. The player entered the Blood Feast and retried the Rending Halls from the entrance after a scamp killed the player. Opening the inner door, fighting that scamp and crossing the room in that order cleared the route. The same character continued through the upper hall and defeated the Dremora before crossing to Reapers Sprawl.
+
+Automatic guidance inside the plane displayed Haskill while Breaking the Siege was active. Selecting **Track quest** on Breaking the Siege in the journal displayed the Reapers Sprawl destination. `weynon-gate-cold-38/JoinedSiegeTracked.jpg` records the journal selection. The automatic selection still needs investigation. [Earlier tower and follower evidence](KVATCH-HANDOFF.md)
+
+The Dremora Sigil Keeper gave his forced greeting in Reapers Sprawl and the player defeated him. Activating Menien in his cage ran greeting `089938` and advanced the siege to stage 30. Taking the key from the Keeper ran inventory script `1896B8` and advanced the siege to stage 40. The restart preserved the key, its script owner and both stage 40 journal entries. The transfer and stage advance each occurred once. [Earlier key ownership contract](KVATCH-SIGIL-KEY-ONADD-CONTRACT.json)
+
+The joined saves are under `build/bruma-integration/replay`. `weynon-wastes-retry-39/user/saves/Bendu_Olo` holds `JoinedKvatchKeeperBeforeLoot.omwsave` and `JoinedKvatchKeeperKey.omwsave`. Resume the ascent from `weynon-keeper-key-cold-39/user/saves/Bendu_Olo/JoinedKvatchKeeperKeyReloaded.omwsave`. The audit is `joined-kvatch-key-audit-39.json` in the same replay root. Find the Heir remains at stage 40. The next acceptance point is the keyed ascent, stone activation and return to Savlian.
+
 ## Current implementation
 
 Quest routes now include locked teleport doors when the player carries their authored key. The reported siege stage 40 save held the Sigil Keep Key, and the installed master assigns it to the doors to Sigillum Sanguis. The regression checks that acquiring and removing a key changes the marker without opening the door. Nineteen focused Windows tests passed in `build-windows/checks-5179c8913a3a400d9faf860276cb06c0`. The route to the stone still needs a gameplay check.
