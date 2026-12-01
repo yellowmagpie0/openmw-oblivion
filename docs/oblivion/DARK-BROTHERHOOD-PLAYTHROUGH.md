@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Whodunit? is complete with the Night Mother’s Blessing. Permanent Retirement is at stage 10. The independent `dark-retirement-campaign-41/user/saves/Bendu_Olo/DarkRetirementRestored.omwsave` starts in the Sanctuary with the Rose of Sithis and Shadowhunt. The next check is Phillida’s afternoon swim in Leyawiin. Bad Medicine’s unseen branch remains unverified.
+**Current checkpoint** — Permanent Retirement is at stage 10. Bendu has the Rose of Sithis and Shadowhunt in Leyawiin. Phillida now wakes and sets out for his swim, but is still wearing his Imperial Watch armor. Continue from `dark-phillida-swim-43/user/saves/Bendu_Olo/DarkPondAfternoon.omwsave`. Bad Medicine’s unseen branch remains unverified.
 
 ## Recruitment in Bruma
 
@@ -143,3 +143,9 @@ The four-hour wait revealed a discrepancy between Matilde’s physical body and 
 Ocheeva’s greeting (0275C1) closed Whodunit?, awarded 50 gold and raised infamy from 7 to 8. The first reward replay printed all five permanent skill increases but deferred AddSpell. The saved skills stayed unchanged. The original ability (0CBD13) has five self Fortify Skill effects of magnitude 2. The original 1.2.0416 initializer at 00417EBB–00417ED6 supplies Fortify Skill flags 00080072 and associated data zero. Each effect specifies its own skill.
 
 Bendu repeated the report in `dark-blessing-40`. Blade rose from 37 to 39, Acrobatics from 23 to 25, Sneak from 6 to 8, Security from 10 to 12 and Marksman from 5 to 7. His next conversation (032BE9) accepted Permanent Retirement and supplied one Rose of Sithis. The independent `dark-retirement-campaign-41` load and resave retained all five increases and the next contract. The eleven-save check in `scripts/verify_dark_whodunit.py` passed, as did 23 focused ability and actor-value tests in `night-mother-engine-40`. The open-attack behavior documented above is preserved.
+
+## Permanent Retirement
+
+Bendu fast-travelled to Leyawiin’s North East Gate, walked to the pond and waited until the afternoon. In `dark-retirement-39`, Phillida (015EB0) was still asleep in the barracks at 16:27. His sleep package (1778F4) had a zero timer and a reserved action. The offscreen executor passed the completion signal in the effect-action field, so the sleep reservation never cleared.
+
+In `dark-phillida-awake-42`, loading the already-stuck afternoon save completed sleep and Phillida walked out of the barracks. In the campaign replay `dark-phillida-swim-43`, he woke, visited the Coast Guard Station, then selected the swim package (1778E6) and left the station for the pond. The saved five skill bonuses and Rose carried through the journey. All 50 AI tests passed in `phillida-sleep-engine-42`. The afternoon inventory still showed six pieces of equipped Imperial Watch armor during the swim package.

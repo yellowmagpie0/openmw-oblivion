@@ -5730,8 +5730,7 @@ namespace MWMechanics
             const bool actionCompleted = live.mState.mActionReserved
                 && live.mState.mPackageType == ESM4::AIPackageType::Sleep
                 && live.mState.mActionTimer <= duration;
-            transitionUnloaded(live, { duration, true, true, true, false, true, false, false, false,
-                actionCompleted, false, true });
+            transitionUnloaded(live, { .mElapsedSeconds = duration, .mActionCompleted = actionCompleted });
         }
     }
 
