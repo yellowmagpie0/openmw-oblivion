@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Six cities have pledged aid. Chorrol, Skingrad, Anvil, Bravil, Leyawiin and Cheydinhal have all sent support. The player closed their six gates and received Chancellor Ocato’s answer. [Both Cheydinhal knights returned alive](#closing-cheydinhals-gate). Farwil gave the player his order’s medallion, and [Count Indarys awarded Thornblade and pledged aid](#count-indaryss-pledge). Savlian [asked the player to retake Kvatch](#savlians-request-and-the-kvatch-gate). The player [closed Kvatch’s gate](#closing-the-kvatch-gate) and [cleared the southern plaza](#the-southern-plaza-and-castle-briefing). The assault on Castle Kvatch is underway. The [Kvatch handoff](KVATCH-HANDOFF.md) records a separate playthrough of the siege.
+Six cities have pledged aid. Chorrol, Skingrad, Anvil, Bravil, Leyawiin and Cheydinhal have all sent support. The player closed their six gates and received Chancellor Ocato’s answer. [Both Cheydinhal knights returned alive](#closing-cheydinhals-gate). Farwil gave the player his order’s medallion, and [Count Indarys awarded Thornblade and pledged aid](#count-indaryss-pledge). Savlian [asked the player to retake Kvatch](#savlians-request-and-the-kvatch-gate). The player [closed Kvatch’s gate](#closing-the-kvatch-gate) and [cleared the southern plaza](#the-southern-plaza-and-castle-briefing). The player [raised the castle gates](#the-guardhouse-and-castle-gates) and entered the courtyard. The [Kvatch handoff](KVATCH-HANDOFF.md) records a separate playthrough of the siege.
 
 ## Chorrol's request
 
@@ -651,4 +651,25 @@ c="$r/kvatch-plaza-cold-35"
 python3 scripts/verify_kvatch_plaza_clearance.py "$r/kvatch-movement-cold-32/$s/KvatchEnteredSouthernPlaza.omwsave" \
     "$q/console.log" "$q/$s/KvatchPlazaClearedForAllies.omwsave" "$c/$s/KvatchPlazaReloaded.omwsave" \
     "$c/console.log" "$q/$s/KvatchSurvivorsSafe.omwsave" "$q/$s/KvatchCastleBriefing.omwsave"
+```
+
+
+## The guardhouse and castle gates
+
+Savlian sent the player back to the chapel to recruit Berich. Three Imperial Legion soldiers joined there. Berich led the group through the undercroft and crossed into the burned east district. A Daedra killed Berich and his death script recorded stage 45. One Legion soldier died after an accidental player strike during the fight. The player returned to Berich’s body and took the Guard House Key from his inventory.
+
+The guardhouse trapdoor led to the castle passage at stage 50 and the quest released the key’s quest-item flag. The player climbed the far ladder and reached the lever from inside the gatehouse. The lever animated both halves of the gate, opened the linked path points and recorded stage 60. The player and Savlian then entered the courtyard.
+
+The original exterior save `KvatchGateRaised.omwsave` failed to load because the courtyard creature `031E77` had movement state and lost its enable-parent on reload. The script had enabled an unresolved leveled placement. The live session retained that flag, but the save discarded it. The engine now retains unresolved placements across save/load and resolves them when their cells activate. When an older save has a missing leveled root and an enabled child with matching saved movement, the engine recovers the root before normalizing the child. The original failing save loaded on the rebuilt binary, restored its existing courtyard actors, selected the two missing placements, and saved again at the working lever.
+
+All 2,375 engine tests passed with an exact inventory match and zero skips. Build evidence is in `build/bruma-integration/kvatch-levelled-gate-checks-36/verification.json`. The original failure log is `kvatch-raised-cold-36/console.log` under the replay root. The next gameplay checkpoint is the courtyard fight. Castle Kvatch and its Bruma pledge are still open.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+q="$r/kvatch-plaza-replay-34"
+c="$r/kvatch-raised-fixed-36"
+python3 scripts/verify_kvatch_castle_gate.py "$q/$s/KvatchBesideBerich.omwsave" \
+    "$q/$s/KvatchGuardHouseKeyLooted.omwsave" "$q/$s/KvatchCastlePassage.omwsave" \
+    "$q/$s/KvatchGateRaised.omwsave" "$c/$s/KvatchGateRaisedReloaded.omwsave" "$q/console.log" "$c/console.log"
 ```

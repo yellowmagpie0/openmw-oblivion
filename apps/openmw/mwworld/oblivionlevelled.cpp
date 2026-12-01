@@ -213,6 +213,14 @@ namespace MWWorld
         return contains(*root);
     }
 
+    bool isUnresolvedOblivionLevelledPlacement(const ESMStore& store, const ESM4::RuntimeReferenceState& reference)
+    {
+        const auto* placed = store.get<ESM4::Reference>().search(reference.mKey);
+        return placed && placed->mBaseKey == reference.mBase
+            && store.get<ESM4::LevelledCreature>().search(placed->mBaseObj)
+            && !reference.mCustomState.contains("native.levelled_actor.level");
+    }
+
     bool validateOblivionLevelledActor(const ESMStore& store, const ESM4::RuntimeReferenceState& reference)
     {
         if (reference.mCustomState.contains("native.levelled_actor.inventory_pending"))

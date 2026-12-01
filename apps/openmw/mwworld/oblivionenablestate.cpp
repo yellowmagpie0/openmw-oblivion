@@ -5,6 +5,7 @@
 #include <span>
 #include <components/esm4/referenceflags.hpp>
 #include <components/esm4/loadachr.hpp>
+#include <components/esm4/loadlvlc.hpp>
 #include <components/esm4/runtimestate.hpp>
 #include <components/esm4/runtimereferences.hpp>
 
@@ -117,6 +118,41 @@ namespace MWWorld
     void World::normalizeOblivionEnableParents(ESM4::RuntimeState& state) const
     {
         const ESM::FormKeyResolver resolver(mContentFiles);
+        if (state.mNativeMovement)
+        {
+            // Older saves omitted unresolved leveled placements. An enabled
+            // physical child proves that its missing, non-inverted parent was
+            // enabled when the movement snapshot was captured.
+            const MWMechanics::OblivionSavedReferenceIndex saved(state.mReferences);
+            std::map<ESM::FormKey, const ESM4::Reference*> missingParents;
+            for (const auto& [key, movement] : state.mNativeMovement->mActors)
+            {
+                const auto* child = saved.find(key);
+                if (!child || !child->mEnabled || child->mBase != movement.mBase)
+                    continue;
+                const auto node = authoredEnableReference(mStore, resolver, key);
+                if (!node || node->mParent.isNull() || node->mInverted || saved.find(node->mParent))
+                    continue;
+                const auto* parent = mStore.get<ESM4::Reference>().search(node->mParent);
+                if (parent && (parent->mFlags & ESM4::Rec_Disabled) && !(parent->mFlags & ESM4::Rec_Deleted)
+                    && parent->mEsp.parent.isZeroOrUnset()
+                    && mStore.get<ESM4::LevelledCreature>().search(parent->mBaseObj))
+                    missingParents.emplace(node->mParent, parent);
+            }
+            for (const auto& [key, parent] : missingParents)
+            {
+                ESM4::RuntimeReferenceState restored;
+                restored.mKey = key;
+                restored.mBase = parent->mBaseKey;
+                restored.mCell = parent->mParentKey;
+                restored.mPosition = parent->mPos;
+                state.mReferences.push_back(std::move(restored));
+            }
+            if (!missingParents.empty())
+                std::sort(state.mReferences.begin(), state.mReferences.end(), [](const auto& left, const auto& right) {
+                    return left.mKey < right.mKey;
+                });
+        }
         const MWMechanics::OblivionSavedReferenceIndex references(state.mReferences);
         std::vector<std::pair<ESM4::RuntimeReferenceState*, bool>> changes;
         for (auto& reference : state.mReferences)

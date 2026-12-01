@@ -2153,9 +2153,10 @@ namespace MWWorld
             state.mCell = *metadata->mParent;
             const auto* placed = mStore.search<ESM4::Reference>(key);
             const bool marker = placed && placed->mIsMapMarker;
-            if (marker)
+            if (marker || (placed && mStore.get<ESM4::LevelledCreature>().search(placed->mBaseObj)))
             {
-                // Showing a distant marker must not load its worldspace or move it to the cell origin.
+                // These placements may have no live reference while a script
+                // changes their state from another cell.
                 state.mPosition = placed->mPos;
                 state.mEnabled = !(placed->mFlags & ESM4::Rec_Disabled);
                 state.mDeleted = (placed->mFlags & ESM4::Rec_Deleted) != 0;

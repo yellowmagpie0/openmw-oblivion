@@ -2514,7 +2514,8 @@ namespace MWWorld
                         || reference.mCustomState.contains("native.package.lock_projection_pending")
                         || reference.mCustomState.contains(OblivionScriptManager::NoRumorsKey)
                         || reference.mCustomState.contains("obscript.unconscious")
-                        || reference.mCustomState.contains("native.levelled_actor.level"))
+                        || reference.mCustomState.contains("native.levelled_actor.level")
+                        || isUnresolvedOblivionLevelledPlacement(mStore, reference))
                     && !captured.contains(reference.mKey))
                     state.mReferences.push_back(reference);
         }
@@ -7485,6 +7486,7 @@ namespace MWWorld
             if (reference.mKey == state.mPlayer.mReference) continue;
             const bool levelled = validateOblivionLevelledActor(mStore, reference);
             if (levelled && std::get<bool>(reference.mCustomState.at("native.levelled_actor.empty"))) continue;
+            if (isUnresolvedOblivionLevelledPlacement(mStore, reference)) continue;
             auto found = references.find(reference.mKey);
             if (found == references.end() && (levelled || (reference.mKey.isDynamic()
                 && reference.mKey.mNamespace == "native-reference")))
@@ -9968,8 +9970,6 @@ namespace MWWorld
         const int level = getPlayerPtr().getClass().getCreatureStats(getPlayerPtr()).getLevel();
         std::optional<MWMechanics::OblivionSavedReferenceIndex> enableStates;
         const auto placementEnabled = [&](const ESM4::Reference& placed) {
-            if (placed.mEsp.parent.isZeroOrUnset())
-                return (placed.mFlags & ESM4::Rec_Disabled) == 0;
             // Unresolved leveled markers often have no save row. Share the
             // lookup across their enable-parent chains for this update.
             if (mOblivionRuntimeState && (!enableStates || !enableStates->matches(mOblivionRuntimeState->mReferences)))
@@ -9998,7 +9998,8 @@ namespace MWWorld
                     const auto found = std::lower_bound(mOblivionRuntimeState->mReferences.begin(),
                         mOblivionRuntimeState->mReferences.end(), original->mFormKey,
                         [](const auto& ref, const auto& key) { return ref.mKey < key; });
-                    if (found != mOblivionRuntimeState->mReferences.end() && found->mKey == original->mFormKey)
+                    if (found != mOblivionRuntimeState->mReferences.end() && found->mKey == original->mFormKey
+                        && found->mCustomState.contains("native.levelled_actor.level"))
                     {
                         if (found->mCustomState.contains("native.levelled_actor.inventory_pending"))
                         {
@@ -10049,8 +10050,14 @@ namespace MWWorld
                     registry.commit();
                 }
                 auto& references = mOblivionRuntimeState->mReferences;
-                const auto inserted = references.insert(std::lower_bound(references.begin(), references.end(),
-                    saved.mKey, [](const auto& ref, const auto& key) { return ref.mKey < key; }), std::move(saved));
+                auto inserted = std::lower_bound(references.begin(), references.end(), saved.mKey,
+                    [](const auto& ref, const auto& key) { return ref.mKey < key; });
+                // Enable and Disable can leave a placement state before the
+                // list is drawn. Replace that state with the selection.
+                if (inserted == references.end() || inserted->mKey != saved.mKey)
+                    inserted = references.insert(inserted, std::move(saved));
+                else
+                    *inserted = std::move(saved);
                 getPrng() = random;
                 if (prepared)
                 {

@@ -20,6 +20,7 @@ namespace MWWorld
         const ESM::FormKey& base, std::optional<int> level = std::nullopt);
     bool oblivionLevelledActorContains(const ESMStore& store, const ESM::FormKey& reference,
         const ESM::FormKey& base, std::optional<int> level = std::nullopt);
+    bool isUnresolvedOblivionLevelledPlacement(const ESMStore& store, const ESM4::RuntimeReferenceState& reference);
     // Returns true only for a validated saved selection, including a saved empty draw.
     bool validateOblivionLevelledActor(const ESMStore& store, const ESM4::RuntimeReferenceState& reference);
 }
