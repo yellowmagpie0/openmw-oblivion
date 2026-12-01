@@ -97,6 +97,7 @@ namespace ESM4
             std::pair{ESM::fourCC("WKMA"), LoadedEffectSetting{0x100007f, 64}},
             std::pair{ESM::fourCC("STMA"), LoadedEffectSetting{0x1000112, 57}},
             std::pair{ESM::fourCC("SABS"), LoadedEffectSetting{0x1000072, 52}},
+            std::pair{ESM::fourCC("FOSK"), LoadedEffectSetting{0x80072, 0}},
             std::pair{ESM::fourCC("FOAT"), LoadedEffectSetting{0x100072, 0}},
             std::pair{ESM::fourCC("FTHR"), LoadedEffectSetting{0x1000076, 11}},
             std::pair{ESM::fourCC("DRAT"), LoadedEffectSetting{0x100077, 0}},

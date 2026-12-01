@@ -2942,6 +2942,35 @@ namespace MWWorld
                 trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
                 return std::int64_t(0);
             }
+            if (!actor.isEmpty() && actor == mWorld.getPlayerPtr() && current && spell && spell->mData
+                && spell->mData->mType == 4 && !spell->mEffects.empty()
+                && std::ranges::all_of(spell->mEffects, [](const auto& effect) {
+                    return effect.mId == ESM::fourCC("FOSK") && effect.mRange == 0 && effect.mArea == 0
+                        && effect.mDuration == 0 && !effect.mScriptEffect
+                        && effect.mActorValue >= 12 && effect.mActorValue <= 32;
+                }))
+            {
+                const auto settings = resolveOblivionPlayerDynamicBaseSettings(mStore);
+                if (name == "addspell")
+                {
+                    const std::array requested{*key};
+                    const auto abilities = resolveOblivionPassiveAbilityInputs(mStore, requested);
+                    combat->grantPlayerPassiveAbilities(mWorld.getPlayer(), abilities, settings);
+                }
+                else if (current->mPassiveAbilities)
+                {
+                    const auto found = std::ranges::find(*current->mPassiveAbilities, *key, &ESM4::RuntimePassiveAbility::mSpell);
+                    if (found != current->mPassiveAbilities->end())
+                    {
+                        const std::array owned{*found};
+                        const auto order = resolveOblivionPlayerPassiveRemovalOrder(mStore, owned);
+                        for (const auto& effect : order)
+                            combat->removePlayerPassiveEffect(mWorld.getPlayer(), *key, effect.mEffectIndex, settings);
+                    }
+                }
+                trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
+                return std::int64_t(0);
+            }
             if (!actor.isEmpty() && current && current->mOwner == ESM4::ActorValueOwner::NonPlayer
                 && spell && spell->mData && spell->mData->mType == 4 && spell->mEffects.size() == 1
                 && spell->mEffects.front().mId == ESM::fourCC("CHML"))
@@ -4242,6 +4271,10 @@ namespace MWWorld
             const auto* values = combat ? combat->findActorValues(ESM4::runtimeReferenceKey(objectKey())) : nullptr;
             if (spell && objectPtr() == mWorld.getPlayerPtr() && mWorld.mOblivionRuntimeState
                 && mWorld.mOblivionRuntimeState->mPlayerScriptedAbilities.contains(*spell))
+                return std::int64_t(1);
+            if (values && spell && values->mPassiveAbilities
+                && std::ranges::find(*values->mPassiveAbilities, *spell, &ESM4::RuntimePassiveAbility::mSpell)
+                    != values->mPassiveAbilities->end())
                 return std::int64_t(1);
             return std::int64_t(values && spell && std::any_of(values->mFireWeakness.begin(), values->mFireWeakness.end(),
                 [&](const auto& effect) { return effect.mSpell == *spell; }));

@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Whodunit? reached stage 30. Bendu left Summitmist Manor, fast-travelled to Cheydinhal and returned to the Sanctuary. Continue from `dark-basement-alliance-36/user/saves/Bendu_Olo/DarkManorAtSanctuary.omwsave` for Ocheeva’s reward and the next assignment. Bad Medicine’s unseen branch remains unverified.
+**Current checkpoint** — Whodunit? is complete with the Night Mother’s Blessing. Permanent Retirement is at stage 10. The independent `dark-retirement-campaign-41/user/saves/Bendu_Olo/DarkRetirementRestored.omwsave` starts in the Sanctuary with the Rose of Sithis and Shadowhunt. The next check is Phillida’s afternoon swim in Leyawiin. Bad Medicine’s unseen branch remains unverified.
 
 ## Recruitment in Bruma
 
@@ -139,3 +139,7 @@ In `dark-basement-alliance-36` Bendu repeated the same conversation from before 
 Bendu found Matilde in the basement, Dovesi in the living quarters, Neville in another bedroom after a four-hour wait, Primo on the main floor and Nels in the basement. Each pre-strike save places the guest alone with Bendu among the living. The fifth death advanced the journal to 30. Bendu opened the front door and left with the Summitmist Manor Key.
 
 The four-hour wait revealed a discrepancy between Matilde’s physical body and her AI position. Her body stayed in the basement, but the AI continued her Follow package and saved her on the main floor. The corrected engine checks actor life before advancing packages. In `dark-dead-rest-37`, Bendu repeated the wait from the save after Dovesi’s death. In `dark-manor-restored-38`, a separate process loaded the save with the existing discrepancy and resaved it. The three-save check in `manor-corpse-saves-38.log` confirms Matilde and Dovesi retain their death credit and both AI positions match their bodies after the replay and the restore. All 50 AI checks passed in `manor-dead-engine-37`.
+
+Ocheeva’s greeting (0275C1) closed Whodunit?, awarded 50 gold and raised infamy from 7 to 8. The first reward replay printed all five permanent skill increases but deferred AddSpell. The saved skills stayed unchanged. The original ability (0CBD13) has five self Fortify Skill effects of magnitude 2. The original 1.2.0416 initializer at 00417EBB–00417ED6 supplies Fortify Skill flags 00080072 and associated data zero. Each effect specifies its own skill.
+
+Bendu repeated the report in `dark-blessing-40`. Blade rose from 37 to 39, Acrobatics from 23 to 25, Sneak from 6 to 8, Security from 10 to 12 and Marksman from 5 to 7. His next conversation (032BE9) accepted Permanent Retirement and supplied one Rose of Sithis. The independent `dark-retirement-campaign-41` load and resave retained all five increases and the next contract. The eleven-save check in `scripts/verify_dark_whodunit.py` passed, as did 23 focused ability and actor-value tests in `night-mother-engine-40`. The open-attack behavior documented above is preserved.
