@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Six cities have pledged aid. Chorrol, Skingrad, Anvil, Bravil, Leyawiin and Cheydinhal have all sent support. The player closed their six gates and received Chancellor Ocato’s answer. [Both Cheydinhal knights returned alive](#closing-cheydinhals-gate). Farwil gave the player his order’s medallion, and [Count Indarys awarded Thornblade and pledged aid](#count-indaryss-pledge). Savlian [asked the player to retake Kvatch](#savlians-request-and-the-kvatch-gate). The player has re-entered the gate to retrieve the Sigil Keeper’s key. The [Kvatch handoff](KVATCH-HANDOFF.md) records a separate playthrough of the siege.
+Six cities have pledged aid. Chorrol, Skingrad, Anvil, Bravil, Leyawiin and Cheydinhal have all sent support. The player closed their six gates and received Chancellor Ocato’s answer. [Both Cheydinhal knights returned alive](#closing-cheydinhals-gate). Farwil gave the player his order’s medallion, and [Count Indarys awarded Thornblade and pledged aid](#count-indaryss-pledge). Savlian [asked the player to retake Kvatch](#savlians-request-and-the-kvatch-gate). The player [recovered the Sigil Keep Key](#the-sigil-keep-key) and is climbing toward the stone. The [Kvatch handoff](KVATCH-HANDOFF.md) records a separate playthrough of the siege.
 
 ## Chorrol's request
 
@@ -597,4 +597,19 @@ c="$r/kvatch-movement-cold-32"
 python3 scripts/verify_kvatch_aid_request.py "$f/$s/SixAlliesAtSavlian.omwsave" "$a/console.log" \
     "$a/$s/KvatchRequestsSiege.omwsave" "$a/$s/SixAlliesInsideKvatchGate.omwsave" \
     "$c/console.log" "$c/$s/KvatchGateMovementReloaded.omwsave"
+```
+
+## The Sigil Keep Key
+
+The player crossed the Wastes, entered the Blood Feast through door `0220A0`, and climbed through the Rending Halls and the Corridors of Dark Salvation. The bridge from the corridors led to Reapers Sprawl. The Dremora Sigil Keeper still held the single key after Ilend killed him earlier. Using **Take All** on the body transferred the key and dispatched its stock OnAdd script once. Siege stage 40 recorded both journal entries. A fresh game loaded that save in Reapers Sprawl with the same inventory script owner and the key still in the player’s possession.
+
+Ilend’s location differed across replays. On the six-city key run he remained alive outside, with a living summoned creature as his combat target. On a separate run he followed through the gate and died fighting a scamp inside. The gate crossing and combat evidence distinguish those outcomes. Both runs used difficulty −50.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+c="$r/kvatch-movement-cold-32"
+k="$r/kvatch-key-cold-33"
+python3 scripts/verify_kvatch_keeper_key.py "$c/$s/KvatchReturnedToKeeper.omwsave" "$c/console.log" \
+    "$c/$s/KvatchKeeperKey.omwsave" "$k/console.log" "$k/$s/KvatchKeeperKeyReloaded.omwsave"
 ```
