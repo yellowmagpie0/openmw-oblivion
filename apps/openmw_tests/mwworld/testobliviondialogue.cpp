@@ -1516,7 +1516,13 @@ TEST(OblivionDialogueMenu, ScriptedPlayerConversationUsesGreetingResultsAndActor
         EXPECT_EQ(f.stage(), 20);
         EXPECT_EQ(ObScript::asInteger(scripts.call("GetTalkedToPC", {}, {}, context, {})), 1);
         EXPECT_FALSE(world.getPlayerPtr().getClass().getCreatureStats(world.getPlayerPtr()).hasTalkedToPlayer());
-        // An explicit topic uses its own condition/result, not GREETING.
+        context.mEvent = "gamemode";
+        EXPECT_EQ(ObScript::asInteger(scripts.call("StartConversation", {},
+            {player, ObScript::ReferenceValue{key(0x903), {}}}, context, {})), 0);
+        EXPECT_EQ(windows.mCalls, 1u);
+        EXPECT_EQ(f.stage(), 20);
+        // A result script can hand off to another explicit topic.
+        context.mEvent = "__result";
         EXPECT_EQ(ObScript::asInteger(scripts.call("StartConversation", {},
             {player, ObScript::ReferenceValue{key(0x903), {}}}, context, {})), 1);
         EXPECT_EQ(windows.mCalls, 2u);

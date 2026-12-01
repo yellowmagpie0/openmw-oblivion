@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Whodunit? reached stage 15. Fafnir gave Bendu the key outside Summitmist Manor. Use `dark-summitmist-fafnir-32/user/saves/Bendu_Olo/DarkFafnirGaveKey.omwsave` for the entrance. Matilde’s three introduction choices disappear before the player can answer. Bad Medicine’s unseen branch remains unverified.
+**Current checkpoint** — Whodunit? reached stage 20 with all five guests alive. Use `dark-matilde-replies-33/user/saves/Bendu_Olo/DarkSummitmistIntroduced.omwsave` inside the manor. The next check is how the guests respond to a witnessed death. Bad Medicine’s unseen branch remains unverified.
 
 ## Recruitment in Bruma
 
@@ -125,3 +125,7 @@ Bendu returned through the abbey trapdoor, fast-travelled to Cheydinhal and used
 ## Whodunit?
 
 Fafnir’s Dark08FafnirStand package (085D65) specifies a Wander radius of zero at FafnirStandRef (085D64), beside the manor door. The original `dark-whodunit-31` replay selected a pathgrid destination over 3,000 units from the marker. By the time Bendu looked for him, Fafnir was over 5,000 units away. The corrected `dark-summitmist-fafnir-32` process loaded the same accepted contract, recomputed the saved destination and reached the marker. Fafnir greeted Bendu on his approach, gave him the Summitmist Manor Key (0837D1) and set stage 15. Three saves are checked in `fafnir-stand-saves-accepted.log`. All 50 AI checks passed in `fafnir-stand-engine-32`.
+
+At the manor entrance in `dark-summitmist-fafnir-32`, Matilde’s introduction (0275CC) showed three replies. The original quest repeats StartConversation every half second until a reply advances stage 15. The fork opened her dialogue 144 times during the failed attempt, replacing the choices with generic greetings and leaving controls disabled.
+
+The corrected `dark-matilde-replies-33` process loaded the same key save and crossed the door again. Matilde opened the introduction once. All three replies were still available after seven seconds. Bendu’s first reply (0275C6) advanced stage 20 and restored his controls. The front door displayed the original message barring exit while the guests live. All 37 dialogue menu and conversation checks passed in `matilde-greeting-engine-33`, including the regression for repeated GameMode calls and explicit topic changes from dialogue results.

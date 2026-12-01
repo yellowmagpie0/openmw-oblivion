@@ -4845,6 +4845,12 @@ namespace MWWorld
                 if (listener.isEmpty()
                     || listener.getClass().getCreatureStats(listener).isDead())
                     return std::int64_t(0);
+                auto windows = MWBase::Environment::get().getWindowManager();
+                // A repeating GameMode trigger must leave the current INFO and its
+                // choices intact. Dialogue result scripts can explicitly chain topics.
+                if ((arguments.size() <= 1 || context.mEvent == "gamemode")
+                    && windows->containsMode(MWGui::GM_Dialogue))
+                    return std::int64_t(0);
                 if (arguments.size() > 1)
                 {
                     const auto topic = keyFromValue(argument(1));
@@ -4855,10 +4861,6 @@ namespace MWWorld
                         + " topic=" + topic->serialize());
                     return std::int64_t(1);
                 }
-                auto windows = MWBase::Environment::get().getWindowManager();
-                // A GameMode script may repeat StartConversation while its seated
-                // trigger is true. Preserve the active INFO, voice and choices.
-                if (windows->containsMode(MWGui::GM_Dialogue)) return std::int64_t(0);
                 if (mDepth == 0)
                     return std::int64_t(openPlayerGreeting(speaker));
                 // The script can still assign the quest local read by the
