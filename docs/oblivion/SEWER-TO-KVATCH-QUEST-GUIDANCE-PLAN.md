@@ -2,7 +2,7 @@
 
 Build a general TES4 quest tracker as a bounded M18 delivery for the existing OpenMW interface. It reads winning quest records, live quest state and world connections to put a current objective, bearing and pin on the existing HUD and map. Use the sewer-to-Weynon-to-Kvatch route as the first end-to-end acceptance course. The first checkpoint ends at the working entrance to the first Oblivion Gate. The follow-through reaches the Chapel of Akatosh once the gate course works with ordinary input. [Compatibility roadmap](../OBLIVION-COMPATIBILITY-ROADMAP.md) · [Kvatch gameplay handoff](KVATCH-HANDOFF.md)
 
-The joined main-quest run has reached Azura’s Shrine in Blood of the Daedra. Mels explained the offering and the altar confirmed the level requirement. Continue from the [cold shrine checkpoint](#joined-azuras-shrine) to Bruma for glow dust and bed rest. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
+The joined main-quest run has the glow dust and level two required for Azura’s offering. Continue from the [cold Bruma checkpoint](#joined-glow-dust-and-level-two), return to the shrine and approach the altar at dawn or dusk. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
 
 ## Joined Amulet delivery
 
@@ -330,3 +330,11 @@ The player left Cloud Ruler Temple, fast travelled to Lake Arrius Caverns and wa
 On the walking approach the Ayleid well ran its one-frame backward group during `OnLoad`, then queued another backward group with the looping idle. The verifier accepts that authored startup while requiring a single idle. The first cold resave caught the short restart animation. A resave after 12 seconds of ordinary play showed the idle running again. The official shrine verifier and all 636 Python tests passed. The test receipt is `build/bruma-integration/joined-azura-well-log-checks-39/verification.json`.
 
 Resume from `joined-azura-shrine-cold-39/user/saves/Bendu_Olo/JoinedAzuraAtShrineIdleReloaded.omwsave` under `build/bruma-integration/replay`. The save SHA-256 is `b666ebaff185a21d992697d7a02a038f560ceaded1200eb8d05b8c78d8bb95aa` and the audit is `joined-azura-shrine-audit-39.json`. [Earlier shrine journey](AZURAS-SHRINE-ARRIVAL.md) · [Bruma glow dust route](AZURA-GLOW-DUST.md)
+
+## Joined glow dust and level two
+
+The player fast travelled to Castle Bruma, waited until morning and joined the Mages Guild through Jeanne Frasoric. The guild granted rank zero, a key and a charter. The player opened the basement ingredient room and took one placed sample of glow dust without incurring a bounty. One hour of sleep in the guild bed triggered the level-up. The player chose Willpower +5, Speed +5 and Endurance +4. The level-up consumed ten of the seventeen earned major-skill increases. Azura’s quest remained at stage zero and Blood of the Daedra at 15.
+
+`scripts/verify_azura_glow_dust.py --level-up` passed on the shrine source, the guild hall save and the independent resave. All 636 Python tests passed. The test receipt is `build/bruma-integration/joined-azura-guild-level-checks-39/verification.json`.
+
+Resume from `joined-azura-guild-level-two-cold-39/user/saves/Bendu_Olo/JoinedAzuraGuildGlowDustLevelTwoReloaded.omwsave` under `build/bruma-integration/replay`. The save SHA-256 is `f85c7721e42c87d9cd5ecb82069a2e09d0b1dc65b8772ed9acf88fa514380cf0` and the process and level progression evidence is in `joined-azura-guild-level-audit-39.json`. [Earlier Bruma visit](AZURA-GLOW-DUST.md) · [Azura’s offering](AZURAS-OFFERING.md)
