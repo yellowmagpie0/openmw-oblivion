@@ -22,6 +22,28 @@ python3 scripts/verify_weynon_amulet_handoff.py "$orig" \
     "$a/events.jsonl" "$b/events.jsonl" "$c/events.jsonl" "$a/console.log" "$b/console.log"
 ```
 
+## Joined first Oblivion Gate
+
+The same character left Weynon with Jauffre's supplies and walked to Kvatch. Hirtel described the attack below the camp. Several attempts ended in combat deaths during the journey. On the successful approach, the player resumed from `WeynonToKvatch385`, passed through the encampment and reached Savlian's barricade alive. The earlier attempt that spoke to Tavia reached Find the Heir stage 30. The successful route went directly from the camp to Savlian.
+
+At the barricade, Savlian's Ambush package opened greeting `024853` with two choices. The player's queued activation reached the same dialogue while it was open and replaced those choices with greeting `17C45E`. Both call stacks were captured from the earned `WeynonCourseAtKvatchBarricade` save in `weynon-savlian-baseline-38/talk-backtrace.log`. The [original UI observation](KVATCH-TOPIC-LEARNING-ORACLE.json) shows both choices and the dialogue that teaches **Help**. The native talk action now preserves the already open conversation.
+
+The rebuilt game replayed the same approach from the barricade save. The player chose **What will you do now?**, asked about Martin, offered help and agreed to enter the gate. Find the Heir reached stage 40 and Breaking the Siege of Kvatch reached stage 10. The player walked to the original gate `01E8A3`, activated it and arrived in Oblivion. Resume inside the gate from `weynon-gate-cold-38/user/saves/Bendu_Olo/JoinedKvatchGateReloaded.omwsave`. The game executable SHA-256 was `1fd573c7e957c60d480eedb58ecf7502ef7126189811f4bd2621d1ab4a2ad49c`. All 2,375 engine tests passed with an exact inventory match. The receipt is `build/bruma-integration/weynon-dialogue-checks-retry-38/verification.json`.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+road="$r/weynon-amulet-cold-38"
+b="$r/weynon-savlian-baseline-38"
+fixed="$r/weynon-savlian-fixed-38"
+cold="$r/weynon-gate-cold-38"
+python3 scripts/verify_joined_kvatch_entry.py "$road/$s/WeynonDepartedForKvatch.omwsave" \
+    "$road/$s/WeynonCourseAtKvatchBarricade.omwsave" "$fixed/$s/JoinedKvatchGateApproach.omwsave" \
+    "$fixed/$s/JoinedKvatchGateEntered.omwsave" "$cold/$s/JoinedKvatchGateReloaded.omwsave" \
+    "$road/events.jsonl" "$fixed/events.jsonl" "$cold/events.jsonl" \
+    "$road/console.log" "$b/console.log" "$fixed/console.log"
+```
+
 ## Current implementation
 
 Quest routes now include locked teleport doors when the player carries their authored key. The reported siege stage 40 save held the Sigil Keep Key, and the installed master assigns it to the doors to Sigillum Sanguis. The regression checks that acquiring and removing a key changes the marker without opening the door. Nineteen focused Windows tests passed in `build-windows/checks-5179c8913a3a400d9faf860276cb06c0`. The route to the stone still needs a gameplay check.
@@ -61,7 +83,7 @@ A read-only audit of the installed English `Oblivion.esm` matched SHA-256 `a26e2
 | Savlian’s instructions earned and the gate is open | MQ03 40 refers to Savlian’s instructions. MS48 10 describes entering the gate and can target a reference inside the realm. Physical gate `01e8a3` differs from gate map marker `00cef7`. | The siege's interior target projects through the gate if the world exposes that transition as usable. Otherwise its authored entry supplies the instruction. On crossing, any exterior bearing clears and an eligible local target can take over. |
 | Gate closes and the chapel route changes | MS48 50 targets Savlian. Later siege stages move the action into the city. MQ03 can target Martin or Savlian around stage 45. MQ03 60 targets Weynon Priory. | Eligible targets and connections change with the earned state. Verify the path back to Savlian and through the usable city and chapel entrances. End the acceptance run when Martin agrees to leave and check that the tracker continues to honor the native return objective. |
 
-The sewer evidence establishes physical exit and legitimate MQ01 88 → 90 → 100 on outdoor continuation. Earlier Kvatch replays use an earned-Amulet source and a declared placement at the gate map marker. The joined run has reached Jauffre. Its continuation to Kvatch is still pending. [Sewer outdoor continuation](SEWER-JOINED-EXTERIOR-VERIFICATION.json) · [Savlian dialogue evidence](KVATCH-TOPIC-LEARNING-VERIFICATION.json) · [Kvatch handoff](KVATCH-HANDOFF.md)
+The sewer evidence establishes physical exit and legitimate MQ01 88 → 90 → 100 on outdoor continuation. Earlier Kvatch replays use an earned-Amulet source and a declared placement at the gate map marker. The joined run now reaches the [first gate](#joined-first-oblivion-gate) from the earned sewer exit through Jauffre's handoff. [Sewer outdoor continuation](SEWER-JOINED-EXTERIOR-VERIFICATION.json) · [Savlian dialogue evidence](KVATCH-TOPIC-LEARNING-VERIFICATION.json) · [Kvatch handoff](KVATCH-HANDOFF.md)
 
 ## Implementation sequence
 
