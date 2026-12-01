@@ -1737,6 +1737,75 @@ namespace MWWorld
             OblivionProfileServices::prepareActorInventory(mStore, resolver, inventory));
     }
 
+    std::optional<ESM4::RuntimeInventoryItem> OblivionInventory::captureStack(const ESMStore& store,
+        const ESM::FormKeyResolver& resolver, const Ptr& itemPtr, InventoryStore* equipment)
+    {
+        if (itemPtr.isEmpty())
+            return std::nullopt;
+        const ESM::RefId nativeId
+            = OblivionProfileServices::nativeItemId(store, itemPtr.getCellRef().getRefId());
+        const ESM::FormId* formId = nativeId.getIf<ESM::FormId>();
+        const auto generatedKey = OblivionInventory::sharedKey(nativeId);
+        if ((!formId && !generatedKey) || itemPtr.getCellRef().getCount() <= 0)
+            return std::nullopt;
+        ESM4::RuntimeInventoryItem item;
+        item.mBase = generatedKey ? *generatedKey : resolver.toFormKey(*formId);
+        item.mCount = itemPtr.getCellRef().getCount();
+        item.mNegativeCount = itemPtr.getCellRef().getCount(false) < 0;
+        if (const auto definition = OblivionProfileServices::itemDefinition(store, nativeId))
+        {
+            item.mCondition = definition->mMaxCondition < 0 ? -1
+                : itemPtr.getCellRef().getItemCondition(static_cast<float>(definition->mMaxCondition));
+            item.mCharge = definition->mMaxCharge < 0.f ? -1.f
+                : itemPtr.getCellRef().getEnchantmentCharge() < 0.f ? definition->mMaxCharge
+                                                                   : itemPtr.getCellRef().getEnchantmentCharge();
+            try
+            {
+                item.mRemainingUsageTime = definition->mMaxUsageTime < 0.f ? -1.f
+                    : itemPtr.getClass().getRemainingUsageTime(itemPtr);
+            }
+            catch (const std::exception& error)
+            {
+                throw std::runtime_error("remaining usage time for item " + item.mBase.serialize()
+                    + ": " + std::string(error.what()));
+            }
+            if (equipment && equipment->isEquipped(itemPtr))
+                item.mEquippedSlots = getNativeEquippedSlots(*equipment, itemPtr, *definition);
+        }
+        if (generatedKey)
+        {
+            const auto& itemClass = itemPtr.getClass();
+            ContainerStore::getType(itemPtr);
+            item.mCondition = itemClass.hasItemHealth(itemPtr)
+                ? itemPtr.getCellRef().getItemCondition(static_cast<float>(itemClass.getItemMaxHealth(itemPtr)))
+                : -1.f;
+            item.mCharge = itemPtr.getCellRef().getEnchantmentCharge();
+            item.mRemainingUsageTime = itemClass.getRemainingUsageTime(itemPtr);
+            if (equipment && equipment->isEquipped(itemPtr))
+                for (int slot = 0; slot != InventoryStore::Slots; ++slot)
+                {
+                    const auto equipped = equipment->getSlot(slot);
+                    if (equipped != equipment->end() && *equipped == itemPtr)
+                    {
+                        item.mEquippedSlots = OblivionInventory::slotMask(
+                            slot, itemPtr.getType() == ESM::REC_LIGH);
+                        break;
+                    }
+                }
+        }
+        const ESM::RefId itemOwner = itemPtr.getCellRef().getOwner();
+        if (const ESM::FormId* ownerId = itemOwner.getIf<ESM::FormId>())
+            item.mOwner = resolver.toFormKey(*ownerId);
+        item.mExtraScale = itemPtr.getCellRef().getNativeItemScale();
+        item.mBoundSource = itemPtr.getCellRef().getNativeBoundSource();
+        item.mScriptOwner = itemPtr.getCellRef().getNativeScriptOwner();
+        item.mWeaponPoison = itemPtr.getCellRef().getNativeWeaponPoison();
+        item.mOwnershipRank = itemPtr.getCellRef().getNativeOwnershipRank();
+        item.mOwnershipGlobal = OblivionProfileServices::captureOwnershipGlobal(
+            store, resolver, itemPtr.getCellRef());
+        return item;
+    }
+
     std::vector<ESM4::RuntimeInventoryItem> World::captureOblivionInventory(const Ptr& owner) const
     {
         std::vector<ESM4::RuntimeInventoryItem> result;
@@ -1766,69 +1835,10 @@ namespace MWWorld
             for (ContainerStoreIterator iterator = inventory.begin(); iterator != inventory.end(); ++iterator)
             {
                 const Ptr itemPtr = *iterator;
-                if (itemPtr.isEmpty())
+                auto stack = OblivionInventory::captureStack(mStore, inventoryResolver, itemPtr, equipment);
+                if (!stack)
                     continue;
-                const ESM::RefId nativeId
-                    = OblivionProfileServices::nativeItemId(mStore, itemPtr.getCellRef().getRefId());
-                const ESM::FormId* formId = nativeId.getIf<ESM::FormId>();
-                const auto generatedKey = OblivionInventory::sharedKey(nativeId);
-                if ((!formId && !generatedKey) || itemPtr.getCellRef().getCount() <= 0)
-                    continue;
-                ESM4::RuntimeInventoryItem item;
-                item.mBase = generatedKey ? *generatedKey : inventoryResolver.toFormKey(*formId);
-                item.mCount = itemPtr.getCellRef().getCount();
-                item.mNegativeCount = itemPtr.getCellRef().getCount(false) < 0;
-                if (const auto definition = OblivionProfileServices::itemDefinition(mStore, nativeId))
-                {
-                    item.mCondition = definition->mMaxCondition < 0 ? -1
-                        : itemPtr.getCellRef().getItemCondition(static_cast<float>(definition->mMaxCondition));
-                    item.mCharge = definition->mMaxCharge < 0.f ? -1.f
-                        : itemPtr.getCellRef().getEnchantmentCharge() < 0.f ? definition->mMaxCharge
-                                                                           : itemPtr.getCellRef().getEnchantmentCharge();
-                    try
-                    {
-                        item.mRemainingUsageTime = definition->mMaxUsageTime < 0.f ? -1.f
-                            : itemPtr.getClass().getRemainingUsageTime(itemPtr);
-                    }
-                    catch (const std::exception& error)
-                    {
-                        throw std::runtime_error("remaining usage time for item " + item.mBase.serialize()
-                            + ": " + std::string(error.what()));
-                    }
-                    if (equipment && equipment->isEquipped(itemPtr))
-                        item.mEquippedSlots = getNativeEquippedSlots(*equipment, itemPtr, *definition);
-                }
-                if (generatedKey)
-                {
-                    const auto& itemClass = itemPtr.getClass();
-                    ContainerStore::getType(itemPtr);
-                    item.mCondition = itemClass.hasItemHealth(itemPtr)
-                        ? itemPtr.getCellRef().getItemCondition(static_cast<float>(itemClass.getItemMaxHealth(itemPtr)))
-                        : -1.f;
-                    item.mCharge = itemPtr.getCellRef().getEnchantmentCharge();
-                    item.mRemainingUsageTime = itemClass.getRemainingUsageTime(itemPtr);
-                    if (equipment && equipment->isEquipped(itemPtr))
-                        for (int slot = 0; slot != InventoryStore::Slots; ++slot)
-                        {
-                            const auto equipped = equipment->getSlot(slot);
-                            if (equipped != inventory.end() && *equipped == itemPtr)
-                            {
-                                item.mEquippedSlots = OblivionInventory::slotMask(
-                                    slot, itemPtr.getType() == ESM::REC_LIGH);
-                                break;
-                            }
-                        }
-                }
-                const ESM::RefId itemOwner = itemPtr.getCellRef().getOwner();
-                if (const ESM::FormId* ownerId = itemOwner.getIf<ESM::FormId>())
-                    item.mOwner = inventoryResolver.toFormKey(*ownerId);
-                item.mExtraScale = itemPtr.getCellRef().getNativeItemScale();
-                item.mBoundSource = itemPtr.getCellRef().getNativeBoundSource();
-                item.mScriptOwner = itemPtr.getCellRef().getNativeScriptOwner();
-                item.mWeaponPoison = itemPtr.getCellRef().getNativeWeaponPoison();
-                item.mOwnershipRank = itemPtr.getCellRef().getNativeOwnershipRank();
-                item.mOwnershipGlobal = OblivionProfileServices::captureOwnershipGlobal(
-                    mStore, inventoryResolver, itemPtr.getCellRef());
+                auto& item = *stack;
                 if (const auto previous = previousHotkeys.find(item.mBase); previous != previousHotkeys.end())
                 {
                     item.mHotkey = previous->second;

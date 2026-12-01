@@ -50,6 +50,7 @@
 
 #include "actionopen.hpp"
 #include "class.hpp"
+#include "tradevalue.hpp"
 #include "datetimemanager.hpp"
 #include "inventorystore.hpp"
 #include "manualref.hpp"
@@ -1283,22 +1284,25 @@ namespace MWWorld
         const auto* potion = mStore.get<ESM4::Potion>().search(nativeId);
         const auto* misc = mStore.get<ESM4::MiscItem>().search(nativeId);
         const auto* ingredient = mStore.get<ESM4::Ingredient>().search(nativeId);
-        if ((!potion && !misc && !ingredient) || (ingredient && !ingredient->mScriptId.isZeroOrUnset())
-            || (potion && !potion->mScriptId.isZeroOrUnset())
+        const auto* weapon = mStore.get<ESM4::Weapon>().search(nativeId);
+        if ((!potion && !misc && !ingredient && !weapon) || (ingredient && !ingredient->mScriptId.isZeroOrUnset())
+            || (potion && !potion->mScriptId.isZeroOrUnset()) || (weapon && !weapon->mScriptId.isZeroOrUnset())
             || (misc && !misc->mScriptId.isZeroOrUnset())) return false;
-        // This sale profile creates ordinary stock; explicitly scaled
-        // instances need a separate admitted transfer profile.
-        if (!buying && item.getCellRef().getNativeItemScale()) return false;
         const ESM::FormKeyResolver resolver(mContentFiles);
         const auto key = resolver.toFormKey(*form);
+        auto stack = OblivionInventory::captureStack(mStore, resolver, item);
         const auto definition = OblivionProfileServices::itemDefinition(mStore, nativeId);
-        if (!definition || (!buying && definition->mQuestItem) || definition->mMaxCondition >= 0
-            || definition->mMaxCharge >= 0 || definition->mMaxUsageTime >= 0 || !item.getClass().getScript(item).empty()
-            || !item.getCellRef().getNativeScriptOwner().isNull()
-            || item.getCellRef().getNativeBoundSource()
-            || !item.getCellRef().getNativeWeaponPoison().isNull()) return false;
+        if (!stack || !definition || stack->mNegativeCount || (!buying && stack->mExtraScale)
+            || !item.getClass().getScript(item).empty() || !stack->mScriptOwner.isNull()
+            || stack->mBoundSource || !stack->mWeaponPoison.isNull()) return false;
+        if (!buying)
+        {
+            const bool questItem = weapon ? isOblivionQuestInventoryItem(*this, *weapon)
+                : misc ? isOblivionQuestInventoryItem(*this, *misc) : definition->mQuestItem;
+            if (questItem) return false;
+        }
         const int expectedPrice = MWBase::Environment::get().getMechanicsManager()->getBarterOffer(
-            merchant, item.getClass().getValue(item), buying);
+            merchant, getEffectiveTradeValue(item, 1), buying);
         if (price != expectedPrice) return false;
         if (!buying && price > merchant.get<ESM4::Npc>()->mBase->mBaseConfig.tes4.barterGold) return false;
         auto debit = buying ? inventory.prepareItemRemoval(ContainerStore::sGoldId, price)
@@ -1310,10 +1314,12 @@ namespace MWWorld
         ESM4::RuntimeInventoryItem received;
         if (buying)
         {
-            auto selected = std::find_if(after.begin(), after.end(), [&](const auto& value) { return value.mBase == key; });
-            if (selected == after.end() || selected->mCount != item.getCellRef().getCount(false)
-                || std::count_if(after.begin(), after.end(), [&](const auto& value) { return value.mBase == key; }) != 1)
-                return false;
+            const auto selected = std::find_if(after.begin(), after.end(), [&](const auto& stock) {
+                auto unit = stock;
+                unit.mCount = stack->mCount;
+                return unit == *stack;
+            });
+            if (selected == after.end()) return false;
             received = *selected;
             received.mCount = 1;
             received.mOwner = {};
@@ -1323,13 +1329,9 @@ namespace MWWorld
         }
         else
         {
-            // Plain goods only: do not turn script/bound/instance state into
-            // anonymous stock. Ownership of legally sold goods passes to the merchant.
-            ESM4::RuntimeInventoryItem sold;
-            sold.mBase = key;
-            sold.mCount = 1;
-            sold.mOwner = merchant.get<ESM4::Npc>()->mBase->mFormKey;
-            if (!ESM4::addInventoryItem(after, sold)) return false;
+            stack->mCount = 1;
+            stack->mOwner = merchant.get<ESM4::Npc>()->mBase->mFormKey;
+            if (!ESM4::addInventoryItem(after, *stack)) return false;
             const auto goldKey = mStore.findEsm4FormKey("Gold001");
             if (!goldKey) return false;
             received.mBase = *goldKey;

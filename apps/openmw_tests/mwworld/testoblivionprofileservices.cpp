@@ -14,6 +14,8 @@
 
 #include "apps/openmw/mwworld/esmstore.hpp"
 #include "apps/openmw/mwworld/oblivionprofileservices.hpp"
+#include "apps/openmw/mwworld/oblivioninventoryidentity.hpp"
+#include "apps/openmw/mwworld/tradevalue.hpp"
 
 namespace
 {
@@ -113,6 +115,7 @@ namespace
         MWClass::Clothing::registerSelf();
         ESM4::Weapon weapon{};
         weapon.mId = {0x100, 0};
+        weapon.mData.health = 80;
         const auto weaponKey = ESM::FormKey::content("items.esm", 0x100);
         store.getWritable<ESM4::Weapon>().insertStatic(weapon, weaponKey);
         ESM::Weapon sharedWeapon;
@@ -120,6 +123,8 @@ namespace
         sharedWeapon.mId = ESM::RefId(weapon.mId);
         sharedWeapon.mData.mType = ESM::Weapon::LongBladeOneHand;
         sharedWeapon.mData.mWeight = 4;
+        sharedWeapon.mData.mHealth = 80;
+        sharedWeapon.mData.mValue = 120;
         store.insertStatic(sharedWeapon);
         ESM4::Clothing ring{};
         ring.mId = {0x101, 0};
@@ -151,7 +156,7 @@ namespace
         ESM4::RuntimeInventoryItem savedWeapon;
         savedWeapon.mBase = weaponKey;
         savedWeapon.mCount = 2;
-        savedWeapon.mCondition = 31;
+        savedWeapon.mCondition = 30.75f;
         savedWeapon.mCharge = 7.5f;
         savedWeapon.mOwner = ESM::FormKey::content("owners.esm", 0x200);
         savedWeapon.mEquippedSlots = ESM4::InventorySlotWeapon;
@@ -180,6 +185,14 @@ namespace
             const auto ptr = prepared[0].mReference.getPtr();
             EXPECT_EQ(ptr.getCellRef().getCount(), 2);
             EXPECT_EQ(ptr.getCellRef().getCharge(), 31);
+            const auto stack = MWWorld::OblivionInventory::captureStack(store, resolver, ptr);
+            ASSERT_TRUE(stack);
+            EXPECT_EQ(stack->mCondition, savedWeapon.mCondition);
+            EXPECT_EQ(stack->mOwner, savedWeapon.mOwner);
+            EXPECT_EQ(stack->mOwnershipRank, savedWeapon.mOwnershipRank);
+            EXPECT_EQ(stack->mOwnershipGlobal, savedWeapon.mOwnershipGlobal);
+            EXPECT_EQ(stack->mEquippedSlots, 0u);
+            EXPECT_EQ(MWWorld::getEffectiveTradeValue(ptr, 1), 46);
             EXPECT_EQ(ptr.getCellRef().getEnchantmentCharge(), 7.5f);
             EXPECT_EQ(ptr.getCellRef().getOwner(), ESM::RefId(ESM::FormId{0x200, 1}));
             EXPECT_EQ(ptr.getCellRef().getNativeOwnershipRank(), -1);

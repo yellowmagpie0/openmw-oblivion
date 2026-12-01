@@ -14,6 +14,9 @@
 
 namespace MWWorld::OblivionInventory
 {
+    std::optional<ESM4::RuntimeInventoryItem> captureStack(const ESMStore& store,
+        const ESM::FormKeyResolver& resolver, const Ptr& item, InventoryStore* equipment = nullptr);
+
     // GeneratedRefId includes zero; FormKey dynamic serials start at one.
     // This is a shared record identity, never a native reference allocation.
     inline std::optional<ESM::FormKey> sharedKey(const ESM::RefId& id)

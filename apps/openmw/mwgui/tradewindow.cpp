@@ -20,6 +20,7 @@
 #include "../mwworld/class.hpp"
 #include "../mwworld/containerstore.hpp"
 #include "../mwworld/esmstore.hpp"
+#include "../mwworld/tradevalue.hpp"
 #include "../mwworld/worldimp.hpp"
 #include <components/esm4/loadnpc.hpp>
 
@@ -36,16 +37,6 @@
 
 namespace
 {
-
-    int getEffectiveValue(MWWorld::Ptr item, int count)
-    {
-        float price = static_cast<float>(item.getClass().getValue(item));
-        if (item.getClass().hasItemHealth(item))
-        {
-            price *= item.getClass().getItemNormalizedHealth(item);
-        }
-        return static_cast<int>(price * count);
-    }
 
     bool haggle(const MWWorld::Ptr& player, const MWWorld::Ptr& merchant, int playerOffer, int merchantOffer)
     {
@@ -677,7 +668,7 @@ namespace MWGui
         const std::vector<ItemStack>& playerBorrowed = playerTradeModel->getItemsBorrowedToUs();
         for (const ItemStack& itemStack : playerBorrowed)
         {
-            const int basePrice = getEffectiveValue(itemStack.mBase, static_cast<int>(itemStack.mCount));
+            const int basePrice = MWWorld::getEffectiveTradeValue(itemStack.mBase, static_cast<int>(itemStack.mCount));
             const int cap
                 = static_cast<int>(std::max(1.f, 0.75f * basePrice)); // Minimum buying price -- 75% of the base
             const int buyingPrice
@@ -688,7 +679,7 @@ namespace MWGui
         const std::vector<ItemStack>& merchantBorrowed = mTradeModel->getItemsBorrowedToUs();
         for (const ItemStack& itemStack : merchantBorrowed)
         {
-            const int basePrice = getEffectiveValue(itemStack.mBase, static_cast<int>(itemStack.mCount));
+            const int basePrice = MWWorld::getEffectiveTradeValue(itemStack.mBase, static_cast<int>(itemStack.mCount));
             const int cap
                 = static_cast<int>(std::max(1.f, 0.75f * basePrice)); // Maximum selling price -- 75% of the base
             const int sellingPrice
