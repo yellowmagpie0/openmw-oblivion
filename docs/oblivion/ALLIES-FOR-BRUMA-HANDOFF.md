@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Five cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, Bravil [sent Captain Viera Lerus](#captain-viera-lerus), and [Leyawiin pledged one soldier](#count-caros-pledge). The player closed all five gates and received Chancellor Ocato’s answer. Count Andel Indarys [asked the player to close Cheydinhal’s gate](#cheydinhals-west-road). The player [found Farwil and Bremman](#finding-the-knights-of-the-thorn). Both knights are following the player toward the citadel. The remaining Cheydinhal objectives are to take the sigil stone, bring the knights home and report to the Count. A second Leyawiin replay [verified the repair to Gore Steeple](#when-a-second-gate-reuses-gore-steeple), where the first run closed prematurely.
+Five cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, Bravil [sent Captain Viera Lerus](#captain-viera-lerus), and [Leyawiin pledged one soldier](#count-caros-pledge). The player closed all five gates and received Chancellor Ocato’s answer. Count Andel Indarys [asked the player to close Cheydinhal’s gate](#cheydinhals-west-road). The player [found Farwil and Bremman](#finding-the-knights-of-the-thorn). Both knights [survived the first citadel hall on replay](#keeping-bremman-alive-in-the-citadel). The remaining Cheydinhal objectives are to take the sigil stone, bring the knights home and report to the Count. A second Leyawiin replay [verified the repair to Gore Steeple](#when-a-second-gate-reuses-gore-steeple), where the first run closed prematurely.
 
 ## Chorrol's request
 
@@ -520,4 +520,20 @@ n=build/bruma-integration/replay/cheydinhal-middle-trail-31
 s="$n/user/saves/Bendu_Olo"
 python3 scripts/verify_cheydinhal_knights.py "$s/CheydinhalKnightsJoined.omwsave" \
     "$s/CheydinhalKnightsOnRoad.omwsave" "$n/console.log"
+```
+
+## Keeping Bremman alive in the citadel
+
+Farwil caught up inside the citadel after Bremman had crossed the entrance with the player. Bremman killed a stunted scamp there, but three of its hits left him at 5.3 of 29 Health. In the next hall two more enemies hit him, and the second killed him. The first run preserves that outcome in `CheydinhalBremmanFallen.omwsave`.
+
+The replay loaded the save after the scamp fight. The player used the ordinary Wait menu for one hour with both knights nearby before opening door `02AFD8`. Both recovered to 29 Health. They followed through the first hall, where the player fought alongside them, and were alive at its upper door `02B055` after a second wait. The knight rescue stayed at stage 60. Both runs used difficulty −50.
+
+```sh
+r=build/bruma-integration/replay
+n="$r/cheydinhal-middle-trail-31"
+q="$r/cheydinhal-knights-retry-32"
+s=user/saves/Bendu_Olo
+python3 scripts/verify_cheydinhal_hall_rescue.py "$n/$s/CheydinhalCitadelDoor7.omwsave" \
+    "$n/$s/CheydinhalBremmanFallen.omwsave" "$q/$s/CheydinhalHallRest.omwsave" \
+    "$q/$s/CheydinhalCitadelDoor20.omwsave" "$n/console.log" "$q/console.log"
 ```
