@@ -1428,6 +1428,9 @@ namespace MWMechanics
         releasePhysicalDoorCollision(actor, live);
         live.mPendingDoor = false;
         live.mPhysicalDoorOpened = false;
+        // A scripted placement can put the actor back on the approach side of
+        // its previous door. The previous crossing no longer limits this route.
+        live.mState.mDoorCooldown = 0.f;
         if (live.mState.mPhase == ESM4::PackagePhase::Path || live.mState.mPhase == ESM4::PackagePhase::Door
             || live.mState.mPhase == ESM4::PackagePhase::Stalled)
         {

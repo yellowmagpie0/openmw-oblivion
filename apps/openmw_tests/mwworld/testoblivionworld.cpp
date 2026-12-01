@@ -15509,6 +15509,8 @@ TEST(OblivionWorldTest, NativeScriptedMoveSupersedesUnobservedLowProcessTravel)
     travel.mPathgrid = ESM::FormKey::content("headless.esm", 0xa40);
     travel.mPathNode = 1;
     travel.mRouteGeneration = 4;
+    travel.mLastTransitionDoor = ESM::FormKey::content("headless.esm", 0xa50);
+    travel.mDoorCooldown = 2.f;
     saved.mPendingPackageDone.clear();
     ai.restore(saved);
 
@@ -15531,6 +15533,8 @@ TEST(OblivionWorldTest, NativeScriptedMoveSupersedesUnobservedLowProcessTravel)
     EXPECT_TRUE(moved.mPathgrid.isNull());
     EXPECT_EQ(moved.mPathNode, 0u);
     EXPECT_EQ(moved.mRouteGeneration, 0u);
+    EXPECT_EQ(moved.mLastTransitionDoor, travel.mLastTransitionDoor);
+    EXPECT_EQ(moved.mDoorCooldown, 0.f);
 }
 
 TEST(OblivionWorldTest, NativeAiRestorePreparationDiscardsAndCommitsActorsEventsAndOverlaysOnce)
