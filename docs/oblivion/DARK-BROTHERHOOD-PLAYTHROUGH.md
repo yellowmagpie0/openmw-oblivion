@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — The first dead drop is complete. Affairs of a Wizard is at stage 10. Bendu has read the orders and is walking from Hero Hill to Leafrot Cave in `dark-leafrot-road-55`. Next, find Celedaen’s journal and test the Sands of Resolve route. Bad Medicine’s unseen route and Shadowhunt’s ranged enchantment remain open. The later contracts through the first Whispers of Death still require playthrough evidence.
+**Current checkpoint** — The first dead drop is complete. Affairs of a Wizard is at stage 10. Bendu crossed the mountains south of Hero Hill and saved in the valley on the way to Leafrot Cave. The continuing process is `dark-valley-cave-57`. Crouched pickpocketing now works in a separate Fort Farragut replay. The journal and Sands of Resolve still need to be exercised in the campaign. Bad Medicine’s unseen route and Shadowhunt’s ranged enchantment remain open. The later contracts through the first Whispers of Death still require playthrough evidence.
 
 ## Recruitment in Bruma
 
@@ -187,3 +187,9 @@ Lucien’s greeting (02FDB3) and Bendu’s response (032BF0) closed The Purifica
 Hero Hill appeared on the map after Lucien’s briefing. Fast travel correctly required discovery, so Bendu travelled to Fort Farragut’s known marker and walked overland. The original rock script placed one copy of Dead Drop Orders #1 (02FB3E) inside the hollowed-out rock (031B43). Bendu opened it by facing the rock and pressing the activation key. Taking the note closed The Dead Drop at stage 100 and started Affairs of a Wizard at stage 10. The note displayed both the Leafrot Cave instructions and the location of the following drop beneath Chorrol’s Great Oak.
 
 A fresh process loaded the orders at Hero Hill and continued the journey. The before, after and cold-resaved binary checks in `hero-first-dead-drop-55.log` verify the transfer, both journals, Lucien’s disappearance from the fort, Celedaen’s enable state and the Leafrot Cave map reveal.
+
+## Affairs of a Wizard
+
+Dead Drop Orders #1 describes stealing Celedaen’s hourglass. Before the fix, a crouched activation on a living NPC opened dialogue. An isolated replay from the Purification reward save reproduced Lucien’s greeting in Fort Farragut (`dark-pockets-before-55`). With the fix, the same interaction opened his pockets. A caught attempt closed the menu, displayed the message and left his belongings untouched. A successful attempt transferred his three gold pieces, increasing Bendu’s purse from 666 to 669. The campaign kept its own inventory.
+
+`scripts/verify_dark_pickpocket.py` checked both actors’ inventories in the original, caught, successful and independently reloaded saves. The results are in `build/oblivion-compat/dark-brotherhood/pickpocket-saves-56.log`. The live before/after evidence is in `dark-pockets-before-55` and `dark-pockets-fixed-56`. The fresh load in `dark-pockets-cold-56b` used game binary SHA-256 `ce6f758d8b50fab5f9607585cb6c97446c355668c0db28024357bf1cf514f246`. All ten selected pickpocket and crime-report component tests passed in `pickpocket-components-56`. The caught-case replay exercised Lucien alone. Nearby witnesses and guard pursuit remain unverified.

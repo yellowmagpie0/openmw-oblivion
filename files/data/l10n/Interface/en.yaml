@@ -122,3 +122,5 @@ Value: "Value"
 FindMapPlace: "Find a place"
 ProvinceOverview: "Province overview"
 BrowseMapPlaces: "Choose a place, or browse with Page Up and Page Down."
+
+PickpocketCaught: "You were caught pickpocketing."

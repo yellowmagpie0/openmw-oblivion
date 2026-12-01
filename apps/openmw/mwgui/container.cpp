@@ -88,7 +88,8 @@ namespace MWGui
         MWWorld::Ptr object = item.mBase;
         size_t count = item.mCount;
         bool shift = MyGUI::InputManager::getInstance().isShiftPressed();
-        const bool native = mPtr.getType() == ESM::REC_CONT4;
+        const bool native = mPtr.getType() == ESM::REC_CONT4
+            || (mPtr.getType() == ESM::REC_NPC_4 && !mTakeButton->getVisible());
         const bool nativeGold = native && object.getCellRef().getRefId() == MWWorld::ContainerStore::sGoldId;
         const bool transfer = native || Settings::gui().mControllerMenus
             || MyGUI::InputManager::getInstance().isAltPressed();
@@ -186,6 +187,10 @@ namespace MWGui
             model = std::make_unique<ContainerItemModel>(container);
         }
 
+        const bool nativePockets = mPtr.getType() == ESM::REC_NPC_4 && !loot && !lootAnyway
+            && MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion;
+        mTakeButton->setVisible(!nativePockets);
+        mControllerButtons.mX = nativePockets ? "" : "#{Interface:TakeAll}";
         mDisposeCorpseButton->setVisible(loot);
         mModel = model.get();
         auto sortModel = std::make_unique<SortFilterItemModel>(std::move(model));
@@ -235,7 +240,7 @@ namespace MWGui
 
     void ContainerWindow::onTakeAllButtonClicked(MyGUI::Widget* /*sender*/)
     {
-        if (!mModel)
+        if (!mModel || !mTakeButton->getVisible())
             return;
         if (mDragAndDrop != nullptr && mDragAndDrop->mIsOnDragAndDrop)
             return;

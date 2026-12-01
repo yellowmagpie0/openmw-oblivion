@@ -3,6 +3,8 @@
 
 #include "itemmodel.hpp"
 
+#include <components/esm4/stealthrules.hpp>
+
 namespace MWGui
 {
 
@@ -27,6 +29,9 @@ namespace MWGui
         bool stealItem(const MWWorld::Ptr& item, int count);
 
     private:
+        bool nativeCheck(ESM4::PickpocketOperation operation, float amount);
+        bool mNative = false;
+        bool mUntouched = true;
         std::vector<ItemStack> mHiddenItems;
         std::vector<ItemStack> mItems;
     };

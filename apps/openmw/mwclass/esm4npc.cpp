@@ -433,7 +433,7 @@ namespace MWClass
     }
 
     std::unique_ptr<MWWorld::Action> ESM4Npc::activate(
-        const MWWorld::Ptr& ptr, const MWWorld::Ptr&) const
+        const MWWorld::Ptr& ptr, const MWWorld::Ptr& actor) const
     {
         auto* nativeWorld = dynamic_cast<MWWorld::World*>(
             static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
@@ -442,6 +442,11 @@ namespace MWClass
             return std::make_unique<MWWorld::OblivionInteractionAction>(ptr, MWWorld::OblivionInteractionKind::Actor);
         const MWMechanics::CreatureStats& stats = getCreatureStats(ptr);
         if (stats.isDead())
+            return std::make_unique<MWWorld::ActionOpen>(ptr);
+        if (nativeWorld && nativeWorld->getGameProfile() == ESM::GameProfile::Oblivion
+            && actor == nativeWorld->getPlayerPtr()
+            && actor.getClass().getCreatureStats(actor).getStance(MWMechanics::CreatureStats::Stance_Sneak)
+            && !nativeWorld->isSwimming(actor) && !nativeWorld->isOblivionInCombatWith(ptr, actor).value_or(false))
             return std::make_unique<MWWorld::ActionOpen>(ptr);
         if (!stats.getKnockedDown())
             return std::make_unique<MWWorld::ActionTalk>(ptr);
