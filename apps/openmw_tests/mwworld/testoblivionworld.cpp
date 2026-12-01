@@ -3642,9 +3642,10 @@ namespace
         const auto capture = [&] {
             auto state = captureNativeActorState(fixture, target);
             state.mReferences.push_back(captureNativeActorState(fixture, activator).mReferences.front());
-            return state.serializeBinary();
+            return state;
         };
-        const auto baseline = capture();
+        acceptNativeSnapshot(fixture, capture());
+        const auto baseline = capture().serializeBinary();
         const auto execute = [&] {
             auto action = target.getClass().activate(target, activator);
             ASSERT_NE(dynamic_cast<MWWorld::OblivionInteractionAction*>(action.get()), nullptr);
@@ -3659,7 +3660,7 @@ namespace
         EXPECT_EQ(instance.mContext, target.getCellRef().getFormKey());
         ASSERT_EQ(instance.mLocals.size(), 1u);
         EXPECT_EQ(std::get<std::int64_t>(instance.mLocals.front()), 2);
-        EXPECT_EQ(capture(), baseline);
+        EXPECT_EQ(capture().serializeBinary(), baseline);
         EXPECT_FALSE(world.isOblivionDefaultActivation());
         host->restore(state);
         execute();
@@ -3667,7 +3668,7 @@ namespace
         host->capture(after);
         ASSERT_EQ(after.mScriptInstances.size(), 1u);
         EXPECT_EQ(std::get<std::int64_t>(after.mScriptInstances.front().mLocals.front()), 3);
-        EXPECT_EQ(capture(), baseline);
+        EXPECT_EQ(capture().serializeBinary(), baseline);
     }
 
     TEST(OblivionWorldTest, actualReaderLegacyMarkerAdoptionIsTransactional)
