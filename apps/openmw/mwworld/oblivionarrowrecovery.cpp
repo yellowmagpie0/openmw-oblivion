@@ -111,7 +111,7 @@ namespace MWWorld
         const auto* surface = store.get<ESM4::Reference>().search(state.mSurface);
         const auto* stone = surface ? store.get<ESM4::Static>().search(ESM::RefId(surface->mBaseObj)) : nullptr;
         if (!reference.mKey.isDynamic() || reference.mKey.mNamespace != "native-reference"
-            || !ammo || (ammo->mFlags & ESM4::Rec_Deleted) || ammo->mData.mFlags != 0
+            || !ammo || (ammo->mFlags & ESM4::Rec_Deleted) || (ammo->mData.mFlags & ~1u) != 0
             || !ammo->mEnchantment.isZeroOrUnset() || !ammo->mAmmoEffects.empty() || ammo->mModel.empty()
             || !bow || (bow->mFlags & ESM4::Rec_Deleted) || bow->mData.type != 5
             || !bow->mEnchantment.isZeroOrUnset() || !surface || (surface->mFlags & ESM4::Rec_Deleted)

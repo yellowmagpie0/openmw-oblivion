@@ -8,6 +8,7 @@
 #include <components/esm4/combatsettings.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include "oblivioncombatdata.hpp"
+#include "oblivionscriptmanager.hpp"
 #include "player.hpp"
 #include "projectilemanager.hpp"
 #include "scene.hpp"
@@ -41,7 +42,7 @@ namespace MWWorld
 {
     namespace
     {
-        bool ordinaryArrow(const ESMStore& store, const ESM::FormKey& bowKey, const ESM::FormKey& ammoKey)
+        bool supportedArrow(const ESMStore& store, const ESM::FormKey& bowKey, const ESM::FormKey& ammoKey)
         {
             const auto* bowWinner = store.getFormKeyIndex().winner(bowKey);
             const auto* ammoWinner = store.getFormKeyIndex().winner(ammoKey);
@@ -50,7 +51,7 @@ namespace MWWorld
             const auto* bow = store.get<ESM4::Weapon>().search(bowKey);
             const auto* ammo = store.get<ESM4::Ammunition>().search(ammoKey);
             return bow && ammo && !(bow->mFlags & ESM4::Rec_Deleted) && !(ammo->mFlags & ESM4::Rec_Deleted)
-                && bow->mData.type == 5 && !(bow->mData.flags & 1u) && ammo->mData.mFlags == 0
+                && bow->mData.type == 5 && (ammo->mData.mFlags & ~1u) == 0
                 && bow->mEnchantment.isZeroOrUnset() && ammo->mEnchantment.isZeroOrUnset()
                 && ammo->mAmmoEffects.empty() && !ammo->mModel.empty();
         }
@@ -66,7 +67,7 @@ namespace MWWorld
         const auto caster = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
         const auto* state = mOblivionCombat->findBowState(caster);
         if (!state || state->mActionId != draw || state->mReleaseCommitted
-            || !ordinaryArrow(mStore, state->mBowBase, state->mAmmoBase))
+            || !supportedArrow(mStore, state->mBowBase, state->mAmmoBase))
         {
             Log(Debug::Info) << "M15 Player arrow release rejected: source/owner";
             return false;
@@ -216,6 +217,7 @@ namespace MWWorld
         {
             Ptr mVictim;
             Ptr mCaster;
+            ESM::FormKey mAmmunition;
             std::unique_ptr<MWMechanics::OblivionCombatService::PreparedPhysicalContact> mContact;
             std::vector<MWMechanics::OblivionPhysicalConditionChange> mEquipment;
             bool mTrainMarksman;
@@ -263,8 +265,11 @@ namespace MWWorld
                     if (!caster.isEmpty() && life && life->mPhase == ESM4::ActorLifePhase::Alive && casterLife
                         && casterLife->mPhase == ESM4::ActorLifePhase::Alive)
                     {
+                        const auto* bow = mStore.get<ESM4::Weapon>().search(it->second.mBow);
+                        const auto* ammo = mStore.get<ESM4::Ammunition>().search(it->second.mAmmunition);
+                        const bool ignoresResistance = (bow->mData.flags & 1u) || (ammo->mData.mFlags & 1u);
                         const auto resolved = MWMechanics::resolveOblivionArrowContact(*this, caster, target,
-                            it->second.mDamage, MWMechanics::oblivionNormalizedDifficulty(Settings::game().mDifficulty));
+                            it->second.mDamage, ignoresResistance, MWMechanics::oblivionNormalizedDifficulty(Settings::game().mDifficulty));
                         if (!resolved) throw std::runtime_error("native arrow mitigation is unsupported");
                         MWMechanics::OblivionPhysicalContactDeltas deltas;
                         deltas.mVictimHealth = -resolved->mHealth;
@@ -278,7 +283,7 @@ namespace MWWorld
                                 mPlayer.get(), target.getClass().isEssential(target), resolveOblivionEssentialRecoverySettings(mStore),
                                 resolveOblivionPlayerDynamicBaseSettings(mStore), getGodModeState());
                             if (!prepared || !prepared->commit()) throw std::runtime_error("stale native arrow contact");
-                            notifications.push_back({target, caster, std::move(prepared),
+                            notifications.push_back({target, caster, it->second.mAmmunition, std::move(prepared),
                                 std::move(deltas.mConditionChanges), caster == player && resolved->mHealth > 0.f});
                         }
                         catch (...)
@@ -358,6 +363,8 @@ namespace MWWorld
             for (const auto& item : notification.mEquipment)
                 notification.mContact->notifyEquipmentChange(item.mItem);
             const auto& target = notification.mVictim;
+            if (mOblivionScriptManager)
+                mOblivionScriptManager->dispatchWeaponHit(target, notification.mCaster, notification.mAmmunition);
             if (target == player)
             {
                 MWBase::Environment::get().getWindowManager()->setEnemy(notification.mCaster);
@@ -393,7 +400,7 @@ namespace MWWorld
             }
         for (const auto& [id, arrow] : state.mNativeArrowProjectiles)
         {
-            if (!ordinaryArrow(mStore, arrow.mBow, arrow.mAmmunition)
+            if (!supportedArrow(mStore, arrow.mBow, arrow.mAmmunition)
                 || !mStore.get<ESM4::Cell>().search(arrow.mCell))
                 throw std::invalid_argument("saved native arrow source no longer resolves");
             if (arrow.mCaster != ESM::FormKey::dynamic("player", 1))

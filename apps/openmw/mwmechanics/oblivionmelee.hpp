@@ -204,7 +204,7 @@ namespace MWMechanics
     // native mitigation/defender wear without sampling the current bow again.
     std::optional<OblivionWeaponContactDamage> resolveOblivionArrowContact(
         MWBase::World& world, const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim,
-        float launchDamage, float normalizedDifficulty);
+        float launchDamage, bool ignoresResistance, float normalizedDifficulty);
     // Read-only ordinary weapon contact preparation. Armor selection, equipped
     // blocking, broken-item reactions and enchantment hooks gate admission.
     std::optional<OblivionWeaponContactDamage> resolveOblivionOrdinaryWeaponContact(

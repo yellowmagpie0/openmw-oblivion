@@ -1057,7 +1057,7 @@ namespace MWMechanics
                 }
             }
             if (auto* scripts = world.getOblivionScriptManager())
-                scripts->dispatchMeleeHit(victim, attacker, weapon);
+                scripts->dispatchWeaponHit(victim, attacker, weapon);
             if (provokedIdleCreature) return; // Keep the script's resulting controller state.
 
             // A committed attack on the controller's intended opponent is a
@@ -2330,7 +2330,7 @@ namespace MWMechanics
 
     std::optional<OblivionWeaponContactDamage> resolveOblivionArrowContact(
         MWBase::World& world, const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim,
-        float launchDamage, float normalizedDifficulty)
+        float launchDamage, bool ignoresResistance, float normalizedDifficulty)
     {
         auto* native = dynamic_cast<MWWorld::World*>(&world);
         auto* service = native ? native->getOblivionCombatService() : nullptr;
@@ -2338,7 +2338,7 @@ namespace MWMechanics
             throw std::invalid_argument("native arrow contact requires finite launch damage and authority");
         const auto player = world.getPlayerPtr();
         const auto resistance = victim == player ? service->getPlayerValue(65) : service->getNonPlayerValue(victim, 65);
-        const auto resisted = ESM4::resistNormalWeapon(launchDamage, resistance, false);
+        const auto resisted = ESM4::resistNormalWeapon(launchDamage, resistance, ignoresResistance);
         OblivionWeaponContactDamage result{};
         if (resisted.mImmune) { result.mImmune = true; return result; }
         std::vector<const ESM4::GameSetting*> settings;

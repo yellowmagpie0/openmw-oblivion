@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Permanent Retirement is at stage 10. Bendu has the Rose of Sithis and Shadowhunt in Leyawiin. Phillida now removes his armor on his swim schedule. Continue from `dark-phillida-armor-44/user/saves/Bendu_Olo/DarkRoseAimed.omwsave` at the pond. The equipped Shadowhunt and Rose have yet to fire. Bad Medicine’s unseen branch remains unverified.
+**Current checkpoint** — Permanent Retirement is at stage 20. Bendu shot unarmored Phillida with the Rose and collected his finger. The loot window did not advance the journal. Replay the transfer from `dark-rose-contact-46/user/saves/Bendu_Olo/DarkRoseHitPhillida.omwsave`. The optional desk delivery, the report to Ocheeva, later contracts and Bad Medicine’s unseen branch remain open.
 
 ## Recruitment in Bruma
 
@@ -151,3 +151,7 @@ Bendu fast-travelled to Leyawiin’s North East Gate, walked to the pond and wai
 In `dark-phillida-awake-42`, loading the already-stuck afternoon save completed sleep and Phillida walked out of the barracks. In the campaign replay `dark-phillida-swim-43`, he woke, visited the Coast Guard Station, then selected the swim package (1778E6) and left the station for the pond. The saved five skill bonuses and Rose carried through the journey. All 50 AI tests passed in `phillida-sleep-engine-42`. The afternoon inventory still showed six pieces of equipped Imperial Watch armor during the swim package.
 
 The four-save inventory comparison in `phillida-armor-saves-45.log` tracks each of the six pieces. Before the fix Phillida wore all six during his swim package. Afterward he carried all six unequipped at the pond. A separate process restored that save, confirmed the same inventory, and advanced to his evening meal (1778E8), when he wore all six again. All 51 focused AI and apparel tests passed in `phillida-armor-focused-44.log`.
+
+Shadowhunt and the Rose could be equipped together, but the ranged controller refused the enchanted bow and also excluded the Rose’s ammunition flag. Shadowhunt’s enchantment remains open. Bendu picked up an iron bow in the Leyawiin barracks and equipped it with the Rose. For the next afternoon’s shot, the overnight wait had left Phillida near the pond with no armor equipped, still travelling to an expired sleep assignment. His scheduled swim was observed separately in the prior afternoon.
+
+In `dark-rose-contact-46` two shots missed. Bendu restored the pre-shot save and tracked Phillida on the road. The Rose struck 015EB0 for 9.69 physical damage. The projectile dispatched OnHitWith using ammunition 03266D and the original script (035E0A) checked armor, killed Phillida and advanced the journal to 20. Three binary saves checked in `rose-contact-saves-46.log` retain the arrow before the shot, consume it on impact and persist the script’s Arrow local. The 39 focused bow, arrow and hit-script tests passed in `rose-contact-tests-46/engine.log`. The verification wrapper recorded a source change from concurrent work on the overnight schedule, so its revision check remains open.

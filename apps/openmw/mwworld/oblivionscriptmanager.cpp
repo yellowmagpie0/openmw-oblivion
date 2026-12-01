@@ -1501,7 +1501,7 @@ namespace MWWorld
         return dispatch(scriptFor(self)) || listHandled;
     }
 
-    void OblivionScriptManager::dispatchMeleeHit(const Ptr& victim, const Ptr& attacker, const ESM::FormKey& weapon)
+    void OblivionScriptManager::dispatchWeaponHit(const Ptr& victim, const Ptr& attacker, const ESM::FormKey& weapon)
     {
         const auto target = keyFor(victim);
         const auto source = keyFor(attacker);
@@ -3905,6 +3905,13 @@ namespace MWWorld
         if (name == "gettalkedtopc")
         {
             return std::int64_t(isDispositionActor(objectKey()) && hasTalkedToPlayer(objectKey()));
+        }
+        if (name == "getarmorrating")
+        {
+            const Ptr actor = objectPtr();
+            if (!actor.isEmpty() && actor.getClass().isActor())
+                return double(actor.getClass().getArmorRating(actor, false));
+            throw ObScript::RuntimeError("OBSV115", "GetArmorRating requires a resident actor", name);
         }
         if (name == "getdead")
         {

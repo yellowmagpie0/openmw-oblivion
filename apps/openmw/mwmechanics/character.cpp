@@ -2842,9 +2842,9 @@ namespace MWMechanics
                     return true;
                 }
                 const auto* ammunition = world->getStore().get<ESM4::Ammunition>().search(*ammoKey);
-                if (!definition->mEnchantment.isZeroOrUnset() || (definition->mData.flags & 1u)
+                if (!definition->mEnchantment.isZeroOrUnset()
                     || !ammunition || !ammunition->mEnchantment.isZeroOrUnset()
-                    || ammunition->mData.mFlags != 0 || !ammunition->mAmmoEffects.empty())
+                    || (ammunition->mData.mFlags & ~1u) != 0 || !ammunition->mAmmoEffects.empty())
                 {
                     if (player) MWBase::Environment::get().getWindowManager()->messageBox("Use an ordinary bow and arrows.");
                     return true;

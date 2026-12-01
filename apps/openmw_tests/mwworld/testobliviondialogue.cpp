@@ -3674,11 +3674,11 @@ TEST(OblivionMeleeScripts, OnHitWithFiltersTheWeaponAndKeepsTheAttackingReferenc
     auto& scripts = *world.getOblivionScriptManager();
     ASSERT_EQ(world.getStore().findEsm4FormKey("TestBlade"), key(0xb21));
     const auto victim = f.mActor.getCellRef().getFormKey();
-    scripts.dispatchMeleeHit(f.mActor, world.getPlayerPtr(), {});
-    scripts.dispatchMeleeHit(f.mActor, world.getPlayerPtr(), key(0xb22));
-    scripts.dispatchMeleeHit(f.mActor, f.mActor, key(0xb21));
+    scripts.dispatchWeaponHit(f.mActor, world.getPlayerPtr(), {});
+    scripts.dispatchWeaponHit(f.mActor, world.getPlayerPtr(), key(0xb22));
+    scripts.dispatchWeaponHit(f.mActor, f.mActor, key(0xb21));
     EXPECT_EQ(scripts.scriptVariable(victim, 1), 0);
-    scripts.dispatchMeleeHit(f.mActor, world.getPlayerPtr(), key(0xb21));
+    scripts.dispatchWeaponHit(f.mActor, world.getPlayerPtr(), key(0xb21));
     EXPECT_EQ(scripts.scriptVariable(victim, 1), 1);
 }
 
