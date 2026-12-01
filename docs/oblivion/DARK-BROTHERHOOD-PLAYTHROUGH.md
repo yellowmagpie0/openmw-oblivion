@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Bendu read Celedaen’s journal, advanced Affairs of a Wizard to stage 20 and entered Leafrot Hollow. The campaign save is `DarkLeafrotHollow` in `dark-leafrot-journal-59`. The next check is stealing the Sands of Resolve and collecting the Chorrol dead drop. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and the later contracts through the first Whispers of Death still require playthrough evidence.
+**Current checkpoint** — Bendu completed Affairs of a Wizard by direct combat, collected the Chorrol dead drop and reached Applewatch at Next of Kin stage 10. The campaign save is `DarkApplewatchFarm` in `dark-applewatch-road-62`. The next check is Perennia’s conversation and delivery list. The optional Sands of Resolve route, Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and later contracts through the first Whispers of Death remain open.
 
 ## Recruitment in Bruma
 
@@ -203,3 +203,11 @@ Bendu defeated a rat and reached the study at stage 10. The journal, *The Path o
 After the script update, the journal enabled itself on loading the same failure save. Bendu faced the journal and opened it with the activation key. Closing the book advanced Affairs of a Wizard to stage 20. The book’s Enabled local was 1 and the quest’s Journal local was 2. Bendu carried the first orders, his inventory contained no hourglass, and the Chorrol drop remained disabled. Bendu then used the lower passage door (033D6F) to enter Leafrot Hollow. Five tests covering enable parents and item-script state passed in `journal-engine-59`.
 
 A separate process loaded and resaved the stage-20 checkpoint. The before, after and reloaded saves passed `scripts/verify_dark_wizard_journal.py` in `journal-saves-59.log`, including the journal’s activation by the player and persistent script locals.
+
+Celedaen spotted Bendu in Leafrot Hollow. On the direct route, three silver dagger hits killed him, the original death script advanced the quest to 30 and the Chorrol sack (031B44) became available. The combat save retains player kill credit and no hourglass in Bendu’s possession. Bendu returned through both cave doors, travelled to Chorrol South Gate and walked to the Great Oak. Taking the sack’s contents yielded 500 gold and Dead Drop Orders #2. Bendu read the note, Affairs of a Wizard closed at 100, and Next of Kin opened at 10. The reward and a fresh-process resave passed `scripts/verify_dark_chorrol_drop.py` against the before-drop save in `great-oak-saves-62.log`.
+
+The stock stage-100 script uses ModAV Infamy. On an isolated original character, removing the note from the staged sack let its GameMode script complete the quest. GetPCInfamy stayed at 0 and player.GetAV Infamy rose from 0 to 1 (`original-leafrot-journal-58/sack-script-settled.jpg`). The fork likewise kept Bendu’s raw Infamy at 10 and raised the script modifier from 1 to 2. The comparison requires the sack script to run in gameplay. Calling SetStage directly from the original console gave different results.
+
+## Next of Kin
+
+After reloading the Chorrol checkpoint, Bendu travelled to Cloud Ruler Temple and descended to Applewatch on foot. He found Perennia (0034B6) outdoors on the farm. His orders had revealed Applewatch and given her one delivery list and 100 gold.
