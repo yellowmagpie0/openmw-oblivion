@@ -7587,6 +7587,11 @@ namespace MWMechanics
             return false;
         }
 
+        // A newly selected wander package needs its destination before a greeting
+        // can interrupt it. Otherwise releasing the greeting leaves no route to resume.
+        if (live.mState.mPackageType == ESM4::AIPackageType::Wander && !live.mDestination)
+            return false;
+
         const CreatureStats& actorStats = actor.getClass().getCreatureStats(actor);
         const CreatureStats& playerStats = player.getClass().getCreatureStats(player);
         const auto& settings = mWorld.mStore.get<ESM::GameSetting>();
@@ -9812,6 +9817,15 @@ namespace MWMechanics
             // Retry once against restored gate state when there is no
             // saved route cursor to compare with the restored topology.
             live.mStalledRouteRetryPending = stalledBeforeCrossCellRoute(saved);
+            if (saved.mPackageType == ESM4::AIPackageType::Wander && !saved.mHasDestination
+                && (saved.mPhase == ESM4::PackagePhase::ReadyForDialogue || saved.mPhase == ESM4::PackagePhase::Wait))
+            {
+                // Recover a greeting that interrupted selection before location resolution.
+                live.mState.mPhase = ESM4::PackagePhase::Resolve;
+                live.mState.mBoundary = ESM4::PhaseBoundary::None;
+                if (saved.mPhase == ESM4::PackagePhase::ReadyForDialogue)
+                    live.mState.mTarget = {};
+            }
             // Older greetings could leave an actor waiting outside the destination cell.
             if (saved.mPackageType == ESM4::AIPackageType::Wander && saved.mPhase == ESM4::PackagePhase::Wait
                 && saved.mHasDestination && !saved.mDestinationCell.isNull() && saved.mDestinationCell != saved.mCell)

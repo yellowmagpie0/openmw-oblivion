@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Whodunit? reached stage 20 with all five guests alive. Use `dark-matilde-replies-33/user/saves/Bendu_Olo/DarkSummitmistIntroduced.omwsave` inside the manor. The next check is how the guests respond to a witnessed death. Bad Medicine’s unseen branch remains unverified.
+**Current checkpoint** — In Whodunit?, Matilde reached the basement alone after accepting Bendu’s suggestion. Continue from `dark-basement-alliance-36/user/saves/Bendu_Olo/DarkMatildeAlone.omwsave`. The remaining checks are the five guests, the locked-door release and Ocheeva’s handoff. Bad Medicine’s unseen branch remains unverified.
 
 ## Recruitment in Bruma
 
@@ -129,3 +129,9 @@ Fafnir’s Dark08FafnirStand package (085D65) specifies a Wander radius of zero 
 At the manor entrance in `dark-summitmist-fafnir-32`, Matilde’s introduction (0275CC) showed three replies. The original quest repeats StartConversation every half second until a reply advances stage 15. The fork opened her dialogue 144 times during the failed attempt, replacing the choices with generic greetings and leaving controls disabled.
 
 The corrected `dark-matilde-replies-33` process loaded the same key save and crossed the door again. Matilde opened the introduction once. All three replies were still available after seven seconds. Bendu’s first reply (0275C6) advanced stage 20 and restored his controls. The front door displayed the original message barring exit while the guests live. All 37 dialogue menu and conversation checks passed in `matilde-greeting-engine-33`, including the regression for repeated GameMode calls and explicit topic changes from dialogue results.
+
+In a separate branch in `dark-matilde-replies-33`, Matilde faced Bendu as he struck Nels in the main room. Nels died and the journal stayed at stage 20. The [Unofficial Oblivion Patch history](https://www.afkmods.com/Unofficial%20Oblivion%20Patch%20Version%20History.html) records the original guests overlooking open attacks. The campaign restored the save from before that strike.
+
+Bendu asked Matilde to search the basement (02798F). In `dark-manor-private-34`, she remained upstairs after Bendu descended. An ambient greeting had interrupted her newly selected Wander package (0292C8) before it resolved the basement destination. When the greeting ended, she waited indefinitely.
+
+In `dark-basement-alliance-36` Bendu repeated the same conversation from before the alliance. Matilde resolved the route, resumed it when Bendu walked away and entered the basement through door 02D271. In a separate process, `dark-matilde-recovery-35` restored the original stuck `DarkWaitingForMatilde` save. She entered the basement there as well. Both arrival saves place the other four living guests on the main floor. All 50 AI tests passed in `matilde-basement-engine-35`.
