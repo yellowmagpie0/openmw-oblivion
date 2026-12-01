@@ -1105,6 +1105,100 @@ TEST(OblivionAiTest, TargetUsesCompleteAuthoredPassageOverContinuousDetour)
         service,key(1),start,destination,{}));
 }
 
+TEST(OblivionAiTest, CompletedScriptFindReleasesTheActorToItsAuthoredPackage)
+{
+    TestingOpenMW::NativeWorldFixture fixture;
+    auto& world = fixture.mWorld;
+    auto& store = world.getStore();
+    MWMechanics::MechanicsManager mechanics;
+    fixture.mEnvironment.setMechanicsManager(mechanics);
+    world.initializePhysics(new osg::Group);
+    MWClass::Npc::registerSelf();
+    MWClass::ESM4Npc::registerSelf();
+    world.setupPlayer();
+
+    const auto stable = [](unsigned id) { return ESM::FormKey::content("headless.esm", id); };
+    ESM4::Cell cell{};
+    cell.mId = ESM::RefId(ESM::FormId{1, 0});
+    cell.mFormKey = stable(1);
+    cell.mCellFlags = ESM4::CELL_Interior;
+    store.getWritable<ESM4::Cell>().insertStatic(cell, cell.mFormKey);
+    auto& resident = world.getWorldModel().getCell(cell.mId);
+    ESM4::Race race{};
+    race.mId = {0x810, 0};
+    race.mAttribMale = race.mAttribFemale = {40,40,40,40,40,40,40,40};
+    store.getWritable<ESM4::Race>().insertStatic(race, stable(0x810));
+
+    ESM4::AIPackage authored{};
+    authored.mId = {0xa00, 0};
+    authored.mFormKey = stable(0xa00);
+    authored.mPackageType = ESM4::AIPackageType::Travel;
+    authored.mLocationData.mKind = ESM4::PackageLocationKind::CurrentLocation;
+    store.getWritable<ESM4::AIPackage>().insertStatic(authored, authored.mFormKey);
+    ESM4::AIPackage scripted{};
+    scripted.mId = {0xa01, 0};
+    scripted.mFormKey = stable(0xa01);
+    scripted.mPackageType = ESM4::AIPackageType::Find;
+    store.getWritable<ESM4::AIPackage>().insertStatic(scripted, scripted.mFormKey);
+
+    auto npc = *store.search<ESM4::Npc>(stable(0x800));
+    npc.mId = {0x900, 0};
+    npc.mFormKey = stable(0x900);
+    npc.mRace = race.mId;
+    npc.mAIPackageKeys = {authored.mFormKey};
+    store.getWritable<ESM4::Npc>().insertStatic(npc, npc.mFormKey);
+    ESM4::ActorCharacter reference{};
+    reference.mId = {0x901, 0};
+    reference.mFormKey = stable(0x901);
+    reference.mBaseObj = npc.mId;
+    reference.mBaseKey = npc.mFormKey;
+    store.getWritable<ESM4::ActorCharacter>().insertStatic(reference, reference.mFormKey);
+    MWWorld::LiveCellRef<ESM4::Npc> live(reference, store.search<ESM4::Npc>(npc.mFormKey));
+    MWWorld::Ptr actor(resident.insert(&live), &resident);
+    world.getWorldModel().registerPtr(actor);
+    ASSERT_TRUE(world.initializeOblivionNonPlayerActor(actor, ESM4::ActorValueProcess::Active));
+
+    ESM4::RuntimeState saved;
+    saved.mPlayer.mReference = ESM::FormKey::dynamic("player", 1);
+    saved.mPlayer.mCell = cell.mFormKey;
+    saved.mPlayer.mRace = stable(0x810);
+    saved.mPlayer.mClass = ESM::FormKey::dynamic("fixture-class", 1);
+    ESM4::RuntimeReferenceState savedRef;
+    savedRef.mKey = reference.mFormKey;
+    savedRef.mBase = npc.mFormKey;
+    savedRef.mCell = cell.mFormKey;
+    saved.mReferences.push_back(savedRef);
+    ESM4::RuntimeActorAiState completed;
+    completed.mActor = reference.mFormKey;
+    completed.mBase = npc.mFormKey;
+    completed.mCell = completed.mLastValidCell = cell.mFormKey;
+    completed.mPackage = completed.mScriptPackage = scripted.mFormKey;
+    completed.mPackageType = scripted.mPackageType;
+    completed.mProcedure = ESM4::packageProcedure(completed.mPackageType);
+    completed.mSource = ESM4::PackageSource::Script;
+    completed.mPhase = ESM4::PackagePhase::Complete;
+
+    auto& ai = *world.getOblivionAiService();
+    for (const bool highProcess : {true, false})
+    {
+        SCOPED_TRACE(highProcess);
+        completed.mTier = highProcess ? ESM4::ProcessTier::High : ESM4::ProcessTier::Low;
+        saved.mActorAi = {completed};
+        ASSERT_NO_THROW(ai.restore(ESM4::RuntimeState::deserializeBinary(saved.serializeBinary())));
+        for (int frame = 0; frame < 5; ++frame)
+            ai.update(actor, 0.25f, highProcess);
+        const auto* current = ai.state(actor);
+        ASSERT_NE(current, nullptr);
+        EXPECT_EQ(current->mPackage, authored.mFormKey);
+        EXPECT_EQ(current->mSource, ESM4::PackageSource::Base);
+        EXPECT_TRUE(current->mScriptPackage.isNull());
+        ESM4::RuntimeState captured;
+        ai.capture(captured);
+        for (const auto& event : captured.mPendingPackageDone)
+            EXPECT_NE(event.mPackage, scripted.mFormKey);
+    }
+}
+
 // A CurrentLocation Travel package is a holding intent while an Escort
 // supplies the recipient's actual movement. Losing that overlay must not send
 // the recipient back to the location saved before the encounter.
