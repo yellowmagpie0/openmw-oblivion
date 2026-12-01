@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Five cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, Bravil [sent Captain Viera Lerus](#captain-viera-lerus), and [Leyawiin pledged one soldier](#count-caros-pledge). The player closed all five gates and received Chancellor Ocato’s answer. Count Andel Indarys [asked the player to close Cheydinhal’s gate](#cheydinhals-west-road). The player has crossed it and [reached the lower passages of the second cave](#the-middle-trail-and-the-bowels). The next objective is to find the exit and reach Farwil and Bremman. A second Leyawiin replay [verified the repair to Gore Steeple](#when-a-second-gate-reuses-gore-steeple), where the first run closed prematurely.
+Five cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, Bravil [sent Captain Viera Lerus](#captain-viera-lerus), and [Leyawiin pledged one soldier](#count-caros-pledge). The player closed all five gates and received Chancellor Ocato’s answer. Count Andel Indarys [asked the player to close Cheydinhal’s gate](#cheydinhals-west-road). The player [found Farwil and Bremman](#finding-the-knights-of-the-thorn). Both knights are following the player toward the citadel. The remaining Cheydinhal objectives are to take the sigil stone, bring the knights home and report to the Count. A second Leyawiin replay [verified the repair to Gore Steeple](#when-a-second-gate-reuses-gore-steeple), where the first run closed prematurely.
 
 ## Chorrol's request
 
@@ -507,4 +507,17 @@ n=build/bruma-integration/replay/cheydinhal-middle-trail-31
 s="$n/user/saves/Bendu_Olo"
 python3 scripts/verify_cheydinhal_middle_trail.py "$s/CheydinhalSecondCave.omwsave" \
     "$s/CheydinhalSecondCaveLedge.omwsave" "$n/console.log"
+```
+
+## Finding the Knights of the Thorn
+
+The player descended from the shelf, defeated the scamp obstructing the lower tunnel, and left the Bowels through door `026C41`. Approaching Farwil and Bremman on the lower trail recorded stage 50. Farwil initiated the conversation. Asking about the **Oblivion Gate** and choosing **Let's get you out of here** recorded stage 60. Farwil insisted on recovering the sigil stone before returning home. The screenshots are `FarwilFirstGreeting.jpg`, `FarwilExplainsGate.jpg` and `FarwilJoins.jpg` in the replay below.
+
+Both knights joined the player's group. On the citadel road, Farwil was 369 units from the player and Bremman 419. Each had moved more than 1,800 units since the conversation, was alive and had the player as the target of his follow package. The gate was still open.
+
+```sh
+n=build/bruma-integration/replay/cheydinhal-middle-trail-31
+s="$n/user/saves/Bendu_Olo"
+python3 scripts/verify_cheydinhal_knights.py "$s/CheydinhalKnightsJoined.omwsave" \
+    "$s/CheydinhalKnightsOnRoad.omwsave" "$n/console.log"
 ```
