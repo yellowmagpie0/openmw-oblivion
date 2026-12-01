@@ -118,6 +118,12 @@ The player travelled to the Market District, walked to First Edition and asked P
 
 The clean replay from Tar-Meena's checkpoint verified Gwinas's route through the shop door, all three voiced lines at the counter and a single package completion that transferred Volume 3 from the chest to him. The player received the book and the Sponsor's note peacefully. A fresh load kept the stage-72 journal, three volumes, one note and Baurus's placement in the Elven Gardens District. The local audit is `build/bruma-integration/replay/joined-first-edition-audit-39.json`. The runtime executable SHA-256 was `354768106ced498f73c77ef4cf455348c6575a12d6bc6bc041e5edefcb0e7535`. Continue from `joined-first-edition-cold-39/user/saves/Bendu_Olo/JoinedFirstEditionSponsorNoteReloaded.omwsave`. [First Edition handoff](FIRST-EDITION-HANDOFF.md)
 
+### Joined Baurus escort into the Elven Garden Sewers
+
+The player used First Edition's permitted exit, walked through the Market District gate and told Baurus about the Sponsor's meeting. His voiced briefing advanced The Path of Dawn to stage 75. The player returned within escort range after getting ahead of Baurus in the street. Baurus led the rest of the way and crossed grate `022cea`. Two saves taken while the player was still outside show him waiting in place on the far side as game time advanced. The player used the same grate and followed him down the stairs.
+
+A fresh process retained the stage-75 journal, all three Commentaries, the Sponsor's note and the active escort. Both actors continued down the passage after the player moved. The local audit is `build/bruma-integration/replay/joined-baurus-sewer-entry-audit-39.json`. Continue to the wheel from `joined-baurus-sewer-entry-cold-39/user/saves/Bendu_Olo/JoinedBaurusSewerEscortResumed.omwsave` under the replay directory. [Elven Garden sewer escort](ELVEN-GARDEN-SEWER-ESCORT.md) · [Lower Hall route](BAURUS-LOWER-HALL.md)
+
 ## Current implementation
 
 Quest routes now include locked teleport doors when the player carries their authored key. The reported siege stage 40 save held the Sigil Keep Key, and the installed master assigns it to the doors to Sigillum Sanguis. The regression checks that acquiring and removing a key changes the marker without opening the door. Nineteen focused Windows tests passed in `build-windows/checks-5179c8913a3a400d9faf860276cb06c0`. The route to the stone still needs a gameplay check.
