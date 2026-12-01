@@ -191,6 +191,12 @@ namespace MWMechanics
             }
         }
 
+        bool targetsPlayerBase(const MWWorld::World& world, const ESM4::PackageTarget& target)
+        {
+            return target.mKind == ESM4::PackageTargetKind::ObjectId && !target.mReferenceKey.isNull()
+                && world.getOblivionReferenceBaseKey(ESM::FormKey::dynamic("player", 1)) == target.mReferenceKey;
+        }
+
         float findTargetRange(const ESM4::AIPackage& package, const MWWorld::Ptr& target)
         {
             // An NPC Find with no authored distance (for example a guard
@@ -3415,7 +3421,17 @@ namespace MWMechanics
             || live.mState.mInterruptionReason != "target-unresolved")
             return;
         const auto* current = package(live.mState.mPackage);
-        if (!current || current->mLocationData.mKind != ESM4::PackageLocationKind::NearReference)
+        if (!current)
+            return;
+        // Resume saved packages interrupted before object-ID targets could select the player.
+        if (current->mPackageType == ESM4::AIPackageType::Follow && live.mState.mTarget.isNull()
+            && targetsPlayerBase(mWorld, current->mTargetData))
+        {
+            live.mState.mInterruptionReason.clear();
+            setPhase(live, ESM4::PackagePhase::Resolve);
+            return;
+        }
+        if (current->mLocationData.mKind != ESM4::PackageLocationKind::NearReference)
             return;
         if (live.mState.mPackageType != ESM4::AIPackageType::Sleep && !approachesDisabledActivator(*current))
             return;
@@ -3541,6 +3557,8 @@ namespace MWMechanics
                 case ESM4::PackageTargetKind::LinkedReference:
                     return locationFor(target.mReferenceKey);
                 case ESM4::PackageTargetKind::ObjectId:
+                    if (targetsPlayerBase(mWorld, target))
+                        return locationFor(ESM::FormKey::dynamic("player", 1));
                     return findObject(target.mReferenceKey, std::nullopt);
                 case ESM4::PackageTargetKind::ObjectType:
                     return findObject({}, target.mObjectType);
@@ -4014,7 +4032,10 @@ namespace MWMechanics
                     target = ptrFor(data.mReferenceKey);
                 break;
             case ESM4::PackageTargetKind::ObjectId:
-                target = findReference(actor, data.mReferenceKey, std::nullopt);
+                if (targetsPlayerBase(mWorld, data))
+                    target = mWorld.getPlayerPtr();
+                else
+                    target = findReference(actor, data.mReferenceKey, std::nullopt);
                 break;
             case ESM4::PackageTargetKind::ObjectType:
                 target = findReference(actor, {}, data.mObjectType);
