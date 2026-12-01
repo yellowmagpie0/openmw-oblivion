@@ -2338,9 +2338,12 @@ namespace MWMechanics
         const bool waiting = state.mPhase == ESM4::PackagePhase::Wait;
         if (waiting && state.mPackageType == ESM4::AIPackageType::Wander)
             return true;
-        // A rest or a restored save can cross the end of a meal or sleep shift
-        // while the actor is still walking to the furniture, using it, or waiting.
-        return (waiting || state.mPackageType == ESM4::AIPackageType::Eat
+        // A rest, fast travel or restored save can end a shift while the
+        // actor is still walking to it. An ordinary wander may change course
+        // before arrival unless the package requires reaching its location.
+        const bool interruptibleWander = state.mPackageType == ESM4::AIPackageType::Wander
+            && !package->mPackageFlags.has(ESM4::PackageFlag::MustReachLocation);
+        return (waiting || interruptibleWander || state.mPackageType == ESM4::AIPackageType::Eat
                    || state.mPackageType == ESM4::AIPackageType::Sleep)
             && state.mScheduleWindow && ESM4::calendarHoursUntil(now(), state.mScheduleWindow->mEnd) <= 0;
     }
