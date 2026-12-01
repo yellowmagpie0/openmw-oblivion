@@ -1797,8 +1797,7 @@ namespace MWWorld
         runScheduledEvents();
 
         const auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
-        const bool resting = windows && windows->containsMode(MWGui::GM_Rest);
-        const auto frameEvent = resting ? "menumode" : "gamemode";
+        const auto frameEvent = windows && windows->isGuiMode() ? "menumode" : "gamemode";
         for (const auto& [questKey, scriptKey] : mQuestScripts)
         {
             const auto quest = mQuests.find(questKey);
