@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Six cities have pledged aid. Chorrol, Skingrad, Anvil, Bravil, Leyawiin and Cheydinhal have all sent support. The player closed their six gates and received Chancellor Ocato’s answer. [Both Cheydinhal knights returned alive](#closing-cheydinhals-gate). Farwil gave the player his order’s medallion, and [Count Indarys awarded Thornblade and pledged aid](#count-indaryss-pledge). Savlian [asked the player to retake Kvatch](#savlians-request-and-the-kvatch-gate). The player [recovered the Sigil Keep Key](#the-sigil-keep-key) and is climbing toward the stone. The [Kvatch handoff](KVATCH-HANDOFF.md) records a separate playthrough of the siege.
+Six cities have pledged aid. Chorrol, Skingrad, Anvil, Bravil, Leyawiin and Cheydinhal have all sent support. The player closed their six gates and received Chancellor Ocato’s answer. [Both Cheydinhal knights returned alive](#closing-cheydinhals-gate). Farwil gave the player his order’s medallion, and [Count Indarys awarded Thornblade and pledged aid](#count-indaryss-pledge). Savlian [asked the player to retake Kvatch](#savlians-request-and-the-kvatch-gate). The player [closed Kvatch’s gate](#closing-the-kvatch-gate) and joined Savlian in the southern plaza. The [Kvatch handoff](KVATCH-HANDOFF.md) records a separate playthrough of the siege.
 
 ## Chorrol's request
 
@@ -613,3 +613,25 @@ k="$r/kvatch-key-cold-33"
 python3 scripts/verify_kvatch_keeper_key.py "$c/$s/KvatchReturnedToKeeper.omwsave" "$c/console.log" \
     "$c/$s/KvatchKeeperKey.omwsave" "$k/console.log" "$k/$s/KvatchKeeperKeyReloaded.omwsave"
 ```
+
+
+## Closing the Kvatch gate
+
+The player used the Sigil Keep Key to pass through the far branch of the Corridors of Dark Salvation. Its exit returned to the upper middle balcony of the Blood Feast. The player climbed on foot to the lower Runed Portal, activated it and climbed to the locked entrance of Sigillum Sanguis. In the final chamber the player defeated the defenders and activated the stone. The stock script awarded one leveled sigil stone (`041FBD`) and one point of Fame. The original gate pair returned the player to the road outside Kvatch, where the gate collapsed. Ilend was alive outside the gate when the stone script moved him to the gate marker.
+
+Stage 50 of Breaking the Siege of Kvatch added the journal entry directing the player to Savlian and cleared the Sigil Keep Key’s quest-item flag. The collapse, reward, landing and journal survived a cold restart. Allies for Bruma still has six pledges. Kvatch’s pledge requires clearing the plaza and retaking the castle. The replay inherits the prerequisite setup described above and uses the input harness for movement and combat.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+q="$r/kvatch-movement-cold-32"
+c="$r/kvatch-closure-cold-34"
+python3 scripts/verify_kvatch_gate_closure.py "$q/$s/KvatchAtSigilStone.omwsave" \
+    "$q/console.log" "$q/$s/KvatchGateClosedForAllies.omwsave" \
+    "$c/$s/KvatchGateClosureReloaded.omwsave" "$c/console.log"
+```
+
+
+Savlian’s greeting at the barricade confirmed the collapse. The player chose to join the counterattack, walked back up the road and entered Kvatch through door `0147DB`. Savlian reached the plaza first and recorded stage 65. Speaking to him inside recorded stage 70. The checkpoint `KvatchEnteredSouthernPlaza.omwsave` is at the city entrance just before that conversation. The current objective is to defeat the plaza attackers, then help Savlian retake Castle Kvatch.
+
+The stone script issued Disable during the collapse sequence. Both exterior saves carry the stone’s completed script state but serialize its reference as enabled. The closure check uses the destroyed exterior gate, the completed stone script and the absence of a replayed reward after restart.
