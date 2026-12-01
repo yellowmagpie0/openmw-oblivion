@@ -136,6 +136,12 @@ The player chose to cover Baurus, climbed to the gallery and waited there crouch
 
 A fresh process preserved stage 90, all four books, the key and the defeat of the three cultists. The objective showed Tar-Meena and the player used door `022b85` to leave. The verifier accepts the current chair trace while still reading the earlier log format. All 628 Python tests passed in `build/bruma-integration/joined-sponsor-route-checks-39/verification.json`. The local audit is `build/bruma-integration/replay/joined-sponsor-meeting-audit-39.json`. Continue from `joined-sponsor-cold-39/user/saves/Bendu_Olo/JoinedSponsorFourthCommentaryReloaded.omwsave` under the replay directory. [Sponsor meeting](SPONSOR-MEETING.md) · [Tar-Meena's cipher](TAR-MEENAS-CIPHER.md)
 
+### Joined return to Tar-Meena and the noon clue
+
+The player left the sewers through Fathis Ules' basement and house, travelled to the Arcane University by map and asked Tar-Meena about the Mythic Dawn. The first conversation advanced The Path of Dawn to stage 91 and stored her two study copies with their signed stock counts. Two separate 24-hour waits through the normal menu led to stage 92 the next morning and stage 93 the morning after. Tar-Meena decoded the clue after the player confirmed having the last two volumes.
+
+A fresh process kept the three journal entries, all four Commentaries, the key and Tar-Meena's two study copies. The lobby exit shows the Tomb of Prince Camarril as the next objective. The local audit is `build/bruma-integration/replay/joined-cipher-audit-39.json`. Continue at the lobby exit from `joined-cipher-cold-39/user/saves/Bendu_Olo/JoinedCipherGreenEmperorWayReloaded.omwsave` under the replay directory. [Tar-Meena's cipher](TAR-MEENAS-CIPHER.md) · [Noon inscription](GREEN-EMPEROR-WAY.md)
+
 ## Current implementation
 
 Quest routes now include locked teleport doors when the player carries their authored key. The reported siege stage 40 save held the Sigil Keep Key, and the installed master assigns it to the doors to Sigillum Sanguis. The regression checks that acquiring and removing a key changes the marker without opening the door. Nineteen focused Windows tests passed in `build-windows/checks-5179c8913a3a400d9faf860276cb06c0`. The route to the stone still needs a gameplay check.
