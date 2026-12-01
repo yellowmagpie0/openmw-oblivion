@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — A Knife in the Dark and Welcome to the Family are complete. Bendu has both pieces of the Shrouded outfit and accepted A Watery Grave. The corrected route resumes from `build/bruma-integration/replay/dark-watery-cold-05/user/saves/Bendu_Olo/DarkWateryAcceptedReloaded.omwsave`. Verify Vicente’s Black Band reward before moving on to the Baenlin contract.
+**Current checkpoint** — Bendu completed A Watery Grave, received the Black Band and accepted Accidents Happen. Resume from `build/bruma-integration/replay/dark-accidents-06/user/saves/Bendu_Olo/DarkAccidentsAccepted.omwsave`. The next acceptance check is dropping the mounted head on Baenlin while leaving Gromm alive.
 
 ## Recruitment in Bruma
 
@@ -47,4 +47,12 @@ Bendu broke one pick at the level-20 front door, opened it on his second attempt
 
 After retaining the activating reference and clearing the scene’s cell preload cache on PCB, `dark-sanctuary-final-05` replayed the pre-answer save. One activation and one answer transferred Bendu to the sanctuary and advanced the journal to 40. Ocheeva greeted Bendu, awarded a Shrouded Hood and Shrouded Armor and completed A Knife in the Dark. Vicente’s Contract topic and acceptance completed Welcome to the Family and opened A Watery Grave at stage 10. `scripts/verify_dark_sanctuary.py` checks both outfits, both quest transitions, the door state and the independent `dark-watery-cold-05` resave. There were no unsupported PCB diagnostics on the corrected run. Six focused activation tests passed in `black-door-engine-05b`, including the delayed activation regression. All 636 Python tests passed in `build/oblivion-compat/dark-brotherhood/black-door-python-05`; the previous placed-item fix also passed its five focused engine checks.
 
-The earlier `dark-black-door-04` branch scouted the Marie Elena following the second activation. Bendu hid in the crate, crossed the lower and middle decks, killed Gaston Tussaud and returned to Vicente. The journal completed, but the inventory delta from the captain’s death to the report was empty. The original 019132 dialogue script grants one Dark02RewardRing from list 02FBC3. Resolve the missing reward on the corrected campaign branch.
+The earlier `dark-black-door-04` branch scouted the Marie Elena following the second activation. Bendu hid in the crate, crossed the lower and middle decks, killed Gaston Tussaud and returned to Vicente. The journal completed, but the inventory delta from the captain’s death to the report was empty. The original 019132 dialogue script grants one Dark02RewardRing from list 02FBC3. The corrected campaign replay below exercises the same report.
+
+## A Watery Grave
+
+From the independently reloaded contract, Bendu crossed Cheydinhal, travelled to the Imperial City Waterfront and hid in the packing crate. He entered the lower deck at stage 25, reached the captain’s cabin at stage 26, killed Gaston Tussaud at stage 30 and escaped through the deck door. He found Vicente in the sanctuary living quarters. At `f3c63c23ed` the pre-report and post-report saves in `dark-watery-cold-05` showed the journal advancing to 100 with no ring.
+
+The winning reward list 02FBC3 contains seven eight-byte LVLO entries. Its level-one item is 02FDDB. The Oblivion.esm audit counted 93 compact item entries across 13 lists. The original executable’s LVLO reader at 004B024A initializes the count to one at 004B0264 before reading up to twelve bytes. The fork discarded each compact entry before registering its item.
+
+The rebuilt `dark-black-band-06` run loaded the pre-report save. Vicente’s ordinary greeting 019132 selected one 02FDDB and completed the journal. The independent `dark-accidents-06` process retained the ring, captain death credit and completed stages 10/25/26/30/100. `scripts/verify_dark_watery_grave.py` checks all three saves. The new compact/full-entry regression and six existing levelled spell tests passed in `build/oblivion-compat/dark-brotherhood/black-band-components-06`.

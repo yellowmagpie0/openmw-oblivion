@@ -56,21 +56,24 @@ void ESM4::LevelledItem::load(ESM4::Reader& reader)
                 break;
             case ESM::fourCC("LVLO"):
             {
-                LVLO lvlo;
-                if (subHdr.dataSize != 12)
+                LVLO lvlo{};
+                if (subHdr.dataSize == sizeof(LVLO))
+                    reader.get(lvlo);
+                else if (subHdr.dataSize == 8)
                 {
-                    if (subHdr.dataSize == 8)
+                    if (reader.hasFormVersion())
                     {
-                        reader.get(lvlo.level);
-                        reader.get(lvlo.item);
-                        reader.get(lvlo.count);
+                        reader.skipSubRecordData();
                         break;
                     }
-                    else
-                        throw std::runtime_error("ESM4::LVLI::load - " + mEditorId + " LVLO size error");
+                    // Early TES4 entries end after the FormID. The absent count defaults to one.
+                    reader.get(lvlo.level);
+                    reader.get(lvlo.unknown);
+                    reader.get(lvlo.item);
+                    lvlo.count = 1;
                 }
                 else
-                    reader.get(lvlo);
+                    throw std::runtime_error("ESM4::LVLI::load - " + mEditorId + " LVLO size error");
 
                 reader.adjustFormId(lvlo.item);
                 mLvlObject.push_back(lvlo);

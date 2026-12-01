@@ -1,4 +1,5 @@
 #include <components/esm4/loadlvsp.hpp>
+#include <components/esm4/loadlvli.hpp>
 #include <components/esm4/common.hpp>
 #include <components/esm4/reader.hpp>
 #include <components/toutf8/toutf8.hpp>
@@ -42,7 +43,8 @@ namespace
         append(data, std::uint32_t{});
         data.insert(data.end(), payload.begin(), payload.end());
     }
-    ESM4::LevelledSpell load(std::vector<std::uint8_t> payload, bool compressed = false,
+    template <class List = ESM4::LevelledSpell>
+    List load(std::vector<std::uint8_t> payload, bool compressed = false,
         std::uint32_t flags = 0, float version = 1.f)
     {
         std::vector<std::uint8_t> header, hedr, data;
@@ -62,7 +64,7 @@ namespace
             payload = std::move(packed);
             flags |= ESM4::Rec_Compressed;
         }
-        record(data, "LVSP", flags, 0x800, payload);
+        record(data, ESM::getRecNameString(List::sRecordId).mData, flags, 0x800, payload);
         auto stream = std::make_unique<std::stringstream>(std::string(data.begin(), data.end()),
             std::ios::in | std::ios::binary);
         const ToUTF8::StatelessUtf8Encoder encoder(ToUTF8::WINDOWS_1252);
@@ -70,7 +72,7 @@ namespace
         if (!reader.getRecordHeader())
             throw std::runtime_error("test record missing");
         reader.getRecordData();
-        ESM4::LevelledSpell result;
+        List result;
         result.load(reader);
         return result;
     }
@@ -220,4 +222,25 @@ TEST(ESM4LevelledSpell, SelectionRejectsUnreviewedShapesAndIncompleteRandomInput
     EXPECT_THROW(ESM4::selectSingleLevelledSpell(unsupported, 2, skills, words), std::invalid_argument);
     unsupported = source; unsupported.mEntries[0].mSpellKey = {};
     EXPECT_THROW(ESM4::selectSingleLevelledSpell(unsupported, 2, skills, words), std::invalid_argument);
+}
+
+TEST(ESM4LevelledItem, ReadsCompactAndFullRewardEntriesInOrder)
+{
+    std::vector<std::uint8_t> payload;
+    auto compact = entry(0x2fddb);
+    compact.resize(8);
+    sub(payload, "LVLO", compact);
+    auto full = entry(0x2fddc);
+    full[0] = 5;
+    full[8] = 3;
+    sub(payload, "LVLO", full);
+
+    const auto list = load<ESM4::LevelledItem>(payload);
+    ASSERT_EQ(list.mLvlObject.size(), 2);
+    EXPECT_EQ(list.mLvlObject[0].level, 1);
+    EXPECT_EQ(list.mLvlObject[0].item, 0x2fddbu);
+    EXPECT_EQ(list.mLvlObject[0].count, 1);
+    EXPECT_EQ(list.mLvlObject[1].level, 5);
+    EXPECT_EQ(list.mLvlObject[1].item, 0x2fddcu);
+    EXPECT_EQ(list.mLvlObject[1].count, 3);
 }
