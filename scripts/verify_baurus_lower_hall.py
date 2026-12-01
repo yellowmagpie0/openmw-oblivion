@@ -3,6 +3,7 @@
 import argparse
 from math import dist
 from pathlib import Path
+import re
 
 from tes4_runtime_state import load_save
 from verify_baurus_sewer_escort import BAURUS, SEWER
@@ -47,7 +48,8 @@ def verify_events(paths, events):
             for line in log:
                 require("Error in frame:" not in line and "Failed to load saved game:" not in line,
                         f"Game reported an error in {path}")
-                if expected and expected in line:
+                matched = expected.search(line) if isinstance(expected, re.Pattern) else expected and expected in line
+                if matched:
                     expected = next(events, None)
     require(expected is None, f"Missing or out-of-order event {expected}")
 

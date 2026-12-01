@@ -130,6 +130,12 @@ Baurus operated the sewer wheel and raised its linked gate. An early attempt end
 
 A fresh process preserved the wheel and gate in their final poses, both living actors at the rendezvous, the three Commentaries and the Sponsor's note. Activating Baurus reopened the three replies. The local audit is `build/bruma-integration/replay/joined-baurus-lower-hall-audit-39.json`. Continue with the Sponsor meeting from `joined-baurus-lower-hall-cold-39/user/saves/Bendu_Olo/JoinedBaurusLowerHallReloaded.omwsave` under the replay directory. [Lower Hall route](BAURUS-LOWER-HALL.md) · [Sponsor meeting](SPONSOR-MEETING.md)
 
+### Joined Sponsor meeting and fourth Commentary
+
+The player chose to cover Baurus, climbed to the gallery and waited there crouched. Baurus sat in the authored chair and Raven delivered six voiced lines before recognizing him. The ambush save captured Raven's temporary armor, helmet and sword. Baurus stood up, defeated all three cultists and delivered his post-fight line. The player descended to the floor, searched Raven and took the fourth Commentary and Sunken Sewers key. The book advanced The Path of Dawn to stage 90, and Baurus started his return to Cloud Ruler Temple.
+
+A fresh process preserved stage 90, all four books, the key and the defeat of the three cultists. The objective showed Tar-Meena and the player used door `022b85` to leave. The verifier accepts the current chair trace while still reading the earlier log format. All 628 Python tests passed in `build/bruma-integration/joined-sponsor-route-checks-39/verification.json`. The local audit is `build/bruma-integration/replay/joined-sponsor-meeting-audit-39.json`. Continue from `joined-sponsor-cold-39/user/saves/Bendu_Olo/JoinedSponsorFourthCommentaryReloaded.omwsave` under the replay directory. [Sponsor meeting](SPONSOR-MEETING.md) · [Tar-Meena's cipher](TAR-MEENAS-CIPHER.md)
+
 ## Current implementation
 
 Quest routes now include locked teleport doors when the player carries their authored key. The reported siege stage 40 save held the Sigil Keep Key, and the installed master assigns it to the doors to Sigillum Sanguis. The regression checks that acquiring and removing a key changes the marker without opening the door. Nineteen focused Windows tests passed in `build-windows/checks-5179c8913a3a400d9faf860276cb06c0`. The route to the stone still needs a gameplay check.

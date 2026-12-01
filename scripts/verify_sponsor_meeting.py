@@ -2,6 +2,7 @@
 
 import argparse
 from pathlib import Path
+import re
 
 from tes4_runtime_state import load_save
 from verify_baurus_lower_hall import BAURUS, verify_events
@@ -70,7 +71,8 @@ if __name__ == "__main__":
             "setstage quest=" + QUEST + " stage=78",
             "M5 door activation: result=teleport ref=" + form(0x22B88),
             "Loading cell ImperialSewersElvenGardens02",
-            "Native NPC furniture: actor=" + BAURUS + " phase=3",
+            re.compile(r"Native NPC furniture: actor=" + re.escape(BAURUS)
+                       + r"(?: ref=" + re.escape(form(0x22DA5)) + r")? phase=3\b"),
             "setstage quest=" + QUEST + " stage=79",
             "setstage quest=" + QUEST + " stage=80",
             "sayto topic=" + form(0x22CC6) + " info=" + form(0x22CF6),
