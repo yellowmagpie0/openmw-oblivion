@@ -8331,15 +8331,35 @@ namespace MWMechanics
             return;
         const float elapsed = std::clamp(duration, 0.f, 5.f);
 
-        if (highProcess && live.mPendingArmorEquip && actor.getType() == ESM::REC_NPC_4)
+        if (highProcess && actor.getType() == ESM::REC_NPC_4
+            && (live.mPendingArmorEquip || live.mLastApparelPackage != live.mState.mPackage))
         {
             const auto* selected = package(live.mState.mPackage);
-            if (selected && selected->mPackageType != ESM4::AIPackageType::Sleep
-                && !selected->mPackageFlags.has(ESM4::PackageFlag::ArmourUnequipped))
+            if (selected && selected->mPackageFlags.has(ESM4::PackageFlag::ArmourUnequipped))
             {
-                live.mPendingArmorEquip = false;
-                MWWorld::OblivionProfileServices::equipNativeApparel(actor.getClass().getInventoryStore(actor), mWorld.mStore, true);
+                if (live.mLastApparelPackage != live.mState.mPackage)
+                {
+                    auto& inventory = actor.getClass().getInventoryStore(actor);
+                    for (int slot = 0; slot < MWWorld::InventoryStore::Slots; ++slot)
+                    {
+                        const auto worn = inventory.getSlot(slot);
+                        if (worn == inventory.end())
+                            continue;
+                        const auto id = MWWorld::OblivionProfileServices::nativeItemId(mWorld.mStore, worn->getCellRef().getRefId());
+                        if (mWorld.mStore.get<ESM4::Armor>().search(id))
+                        {
+                            inventory.unequipSlot(slot);
+                            live.mPendingArmorEquip = true;
+                        }
+                    }
+                }
             }
+            else if (live.mPendingArmorEquip && selected && selected->mPackageType != ESM4::AIPackageType::Sleep)
+            {
+                MWWorld::OblivionProfileServices::equipNativeApparel(actor.getClass().getInventoryStore(actor), mWorld.mStore, true);
+                live.mPendingArmorEquip = false;
+            }
+            live.mLastApparelPackage = live.mState.mPackage;
         }
         if (!highProcess)
         {

@@ -255,6 +255,7 @@ namespace MWMechanics
             float mSelectionCheckTimer = 0.0f;
             bool mPendingDoor = false;
             bool mPendingArmorEquip = false;
+            ESM::FormKey mLastApparelPackage; // Recheck the restored inventory on first resident update.
             ESM::FormKey mIgnoredPhysicalDoor;
             bool mPhysicalDoorOpened = false;
             bool mPendingRealization = false;
