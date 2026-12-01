@@ -685,7 +685,7 @@ The player entered the Great Hall, reached the Count’s quarters and defeated t
 
 A fresh process preserved the reward, ring ownership, living captain, two completed quests and seven pledges. The player traveled to Bruma North Gate, opened the city gate and walked to the Great Hall. `kvatch-seven-cold-37/user/saves/Bendu_Olo/SevenAlliesAtCloudRulerTemple.omwsave` resumes there. Blood of the Divines is at stage 5. The inherited setup left Weynon Priory (MQ04) at stage zero, Martin at the Kvatch camp and Jauffre in Weynon House. The [Sancre Tor handoff](SANCRE-TOR-HANDOFF.md) records the separate run.
 
-The next continuous run starts with the [earned post-sewer Amulet save](QUEST-ITEM-AMULET-HANDOFF.md#earned-amulet--quest-item-inventory-protection), cold-loaded with the current executable in `main-quest-shore-walk-38`. Follow the Weynon road, deliver the Amulet, and play the Kvatch rescue and Weynon escort on that character. The [quest guidance plan](SEWER-TO-KVATCH-QUEST-GUIDANCE-PLAN.md) lists the earned stage and reload checks for this connection.
+The continuous run has delivered the Amulet and started Find the Heir. Resume from the [verified Weynon checkpoint](SEWER-TO-KVATCH-QUEST-GUIDANCE-PLAN.md#joined-amulet-delivery) for the Kvatch rescue and Weynon escort.
 
 ```sh
 r=build/bruma-integration/replay

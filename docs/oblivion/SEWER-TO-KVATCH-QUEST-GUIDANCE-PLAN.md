@@ -2,6 +2,26 @@
 
 Build a general TES4 quest tracker as a bounded M18 delivery for the existing OpenMW interface. It reads winning quest records, live quest state and world connections to put a current objective, bearing and pin on the existing HUD and map. Use the sewer-to-Weynon-to-Kvatch route as the first end-to-end acceptance course. The first checkpoint ends at the working entrance to the first Oblivion Gate. The follow-through reaches the Chapel of Akatosh once the gate course works with ordinary input. [Compatibility roadmap](../OBLIVION-COMPATIBILITY-ROADMAP.md) · [Kvatch gameplay handoff](KVATCH-HANDOFF.md)
 
+## Joined Amulet delivery
+
+The player walked from the [earned post-sewer save](QUEST-ITEM-AMULET-HANDOFF.md) to Weynon Priory along the authored pathgrid. A highwayman stopped the player near the Great Forest. The player answered him in dialogue and ran on. Arrival recorded Deliver the Amulet stage 40. The player entered Weynon House through door `02461D`, saved there and restarted.
+
+Prior Maborel directed the player upstairs. Jauffre took the Amulet and identified Martin in the Chapel of Akatosh. Deliver the Amulet finished at stage 100 and Find the Heir began at stage 10. The completion script requested stage 25 during its result. The save retains that completed stage and the final stage-100 journal. A fresh process preserved both quests and the Amulet's removal. Its checkpoint is `AmuletDeliveryReloaded.omwsave` in `weynon-amulet-cold-38/user/saves/Bendu_Olo`. Continue toward the Kvatch camp from that character. The runtime executable SHA-256 was `ced49eb97bbcb3267c67f293f262b79270aa3134b85a7c7ee995a88f4c2e9c90`.
+
+Run the verifier from the repository root. It checks the saved quest and inventory states, original dialogue and the three process transitions by file hash.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+a="$r/main-quest-shore-walk-38"
+b="$r/weynon-house-cold-38"
+c="$r/weynon-amulet-cold-38"
+orig=build/oblivion-compat/quest-items/normal-earned-amulet-owned-cold-drop-01/userdata/saves/Bendu_Olo/Quicksave.omwsave
+python3 scripts/verify_weynon_amulet_handoff.py "$orig" \
+    "$a/$s/WeynonHouseBeforeAmulet.omwsave" "$b/$s/AmuletDelivered.omwsave" "$c/$s/AmuletDeliveryReloaded.omwsave" \
+    "$a/events.jsonl" "$b/events.jsonl" "$c/events.jsonl" "$a/console.log" "$b/console.log"
+```
+
 ## Current implementation
 
 Quest routes now include locked teleport doors when the player carries their authored key. The reported siege stage 40 save held the Sigil Keep Key, and the installed master assigns it to the doors to Sigillum Sanguis. The regression checks that acquiring and removing a key changes the marker without opening the door. Nineteen focused Windows tests passed in `build-windows/checks-5179c8913a3a400d9faf860276cb06c0`. The route to the stone still needs a gameplay check.
@@ -14,7 +34,7 @@ The first travel-marker slice reads TES4 targets and journal entries, resolves t
 
 The Windows evidence at `build-windows/checks-c588cc239cbc49c395ca86c9f80f8e30` verified 3,317 component tests and 2,321 engine tests at source fingerprint `57151052fec5cb564fbe26f86777943e67b0594263834e0852a777301955cd4f`. Four particle texture tests were excluded after the full run reproduced a missing PPM reader in the Windows dependency bundle. The focused Windows Python command passed 209 tests. `esmtool` loaded all 390 original quest records.
 
-The rendered diagnostic started a fresh process from a private copy of an earned post-sewer save. The HUD showed Jauffre's objective, and **Show objective** centered the pin and exposed the original Weynon Priory journal text. A separate diagnostic staged the player outside the priory and used the original door's activation to enter Weynon House, where the HUD bearing and local map showed the objective. The existing world-map background rendered white in this setup, including on the older local comparison build. The full walking route, dialogue handoff and Kvatch progression remain open.
+The earlier rendered diagnostic started a fresh process from a private copy of an earned post-sewer save. The HUD showed Jauffre's objective, and **Show objective** centered the pin and exposed the original Weynon Priory journal text. A separate diagnostic staged the player outside the priory and used the original door's activation to enter Weynon House, where the HUD bearing and local map showed the objective. The existing world-map background rendered white in that setup, including on the older local comparison build.
 
 ## Player experience
 
@@ -41,7 +61,7 @@ A read-only audit of the installed English `Oblivion.esm` matched SHA-256 `a26e2
 | Savlian’s instructions earned and the gate is open | MQ03 40 refers to Savlian’s instructions. MS48 10 describes entering the gate and can target a reference inside the realm. Physical gate `01e8a3` differs from gate map marker `00cef7`. | The siege's interior target projects through the gate if the world exposes that transition as usable. Otherwise its authored entry supplies the instruction. On crossing, any exterior bearing clears and an eligible local target can take over. |
 | Gate closes and the chapel route changes | MS48 50 targets Savlian. Later siege stages move the action into the city. MQ03 can target Martin or Savlian around stage 45. MQ03 60 targets Weynon Priory. | Eligible targets and connections change with the earned state. Verify the path back to Savlian and through the usable city and chapel entrances. End the acceptance run when Martin agrees to leave and check that the tracker continues to honor the native return objective. |
 
-The existing sewer evidence establishes physical exit and legitimate MQ01 88 → 90 → 100 on outdoor continuation. The current Kvatch handoff uses an earned-Amulet source and a declared placement at the gate map marker for staged testing. The full route from that shore through the Jauffre handoff and up to Kvatch still needs a joined normal-input run. [Sewer outdoor continuation](SEWER-JOINED-EXTERIOR-VERIFICATION.json) · [Savlian dialogue evidence](KVATCH-TOPIC-LEARNING-VERIFICATION.json) · [Kvatch handoff](KVATCH-HANDOFF.md)
+The sewer evidence establishes physical exit and legitimate MQ01 88 → 90 → 100 on outdoor continuation. Earlier Kvatch replays use an earned-Amulet source and a declared placement at the gate map marker. The joined run has reached Jauffre. Its continuation to Kvatch is still pending. [Sewer outdoor continuation](SEWER-JOINED-EXTERIOR-VERIFICATION.json) · [Savlian dialogue evidence](KVATCH-TOPIC-LEARNING-VERIFICATION.json) · [Kvatch handoff](KVATCH-HANDOFF.md)
 
 ## Implementation sequence
 
