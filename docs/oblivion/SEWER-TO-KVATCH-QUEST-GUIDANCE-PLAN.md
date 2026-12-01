@@ -2,7 +2,7 @@
 
 Build a general TES4 quest tracker as a bounded M18 delivery for the existing OpenMW interface. It reads winning quest records, live quest state and world connections to put a current objective, bearing and pin on the existing HUD and map. Use the sewer-to-Weynon-to-Kvatch route as the first end-to-end acceptance course. The first checkpoint ends at the working entrance to the first Oblivion Gate. The follow-through reaches the Chapel of Akatosh once the gate course works with ordinary input. [Compatibility roadmap](../OBLIVION-COMPATIBILITY-ROADMAP.md) · [Kvatch gameplay handoff](KVATCH-HANDOFF.md)
 
-The joined main-quest run has reached Spies stage 90 after reporting Jearl’s orders to Jauffre. Continue from the [cold East Wing checkpoint](#joined-report-to-jauffre) to Martin’s briefing and the lead to a Daedric artifact. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
+The joined main-quest run has completed Spies and reached Blood of the Daedra stage 15. Azura’s Shrine is marked on the map. Continue from the [cold Great Hall checkpoint](#joined-daedric-artifact-briefing) to Lake Arrius Caverns and the mountain road to the shrine. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
 
 ## Joined Amulet delivery
 
@@ -314,3 +314,11 @@ Resume from `joined-spies-jearls-orders-cold-39/user/saves/Bendu_Olo/JoinedSpies
 The player left the basement through the overhead hatch, crossed Bruma and took the northern road back to Cloud Ruler Temple. Jauffre had already walked into the East Wing for his midnight meal. The player entered through the Great Hall and showed him Jearl’s orders. His original three-line response `020085` set Spies to stage 90, recorded the warning to Bruma and directed the player to Martin. The scroll stayed in the inventory and became an ordinary item.
 
 `scripts/verify_jauffres_spy_report.py` passed on the return journey, the dialogue, both journal entries and the independent resave. Steffan and Jena were about 127 and 128 units from Jauffre in both saves. Continue from `joined-spies-jauffre-report-cold-39/user/saves/Bendu_Olo/JoinedSpiesOrdersReportedReloaded.omwsave` under `build/bruma-integration/replay`. The save SHA-256 is `29377b2c3fc089a3ddb001a09211aacbee4fd01ddf307f90608a436a8e0ace1a` and the audit is `joined-spies-jauffre-report-audit-39.json`. [Earlier report to Jauffre](SPIES-REPORT-TO-JAUFFRE.md) · [Martin’s next briefing](BLOOD-OF-THE-DAEDRA-BRIEFING.md)
+
+## Joined Daedric artifact briefing
+
+The player returned from the East Wing and found Martin seated at his desk. His ritual briefing completed Spies at 100 and started Blood of the Daedra at 10. Asking about a Daedric artifact advanced it to 15. From the side of the desk the player opened the exposed spine of *Modern Heretics*, turned to the shrine directions and closed the reader, leaving the book in place. The quest recorded journal entries 10, 15 and 9, and Azura’s Shrine became visible on the map.
+
+The resumed study package logged Martin seated as soon as the Great Hall loaded. The verifier now accepts that single chair event and the earlier two-event sit animation. It checks Martin’s desk chair in both cases, between entry and the briefing. The official runtime verifier and 633 Python tests passed. The test receipt is `build/bruma-integration/joined-daedra-study-log-checks-39/verification.json`.
+
+Resume from `joined-daedra-azura-lead-cold-39/user/saves/Bendu_Olo/JoinedDaedraAzurasShrineLeadReloaded.omwsave` under `build/bruma-integration/replay`. The save SHA-256 is `83f6c342ebb378222ac019111d9707dfcf45748c73c7d72e366eddab342cb338` and the audit is `joined-daedra-azura-lead-audit-39.json`. The player is level one. [Earlier briefing](BLOOD-OF-THE-DAEDRA-BRIEFING.md) · [Azura’s Shrine journey](AZURAS-SHRINE-ARRIVAL.md)

@@ -1,6 +1,7 @@
 """Verify Martin's first ritual ingredient, the temple book and the shrine lead after reloading."""
 
 import argparse
+import re
 from pathlib import Path
 
 from verify_jauffres_spy_report import verify_report
@@ -9,6 +10,25 @@ from verify_lake_arrius_passage import form, load_save, require, verify_events
 
 MARTIN, SPIES, DAEDRA = map(form, (0x1E745, 0x1E729, 0x1E72A))
 HERETICS, XARXES, SHRINE = map(form, (0x181CF0, 0x8B607, 0x3B363))
+DESK_SEAT = form(0x376AA)
+HALL_ENTRY = f"result=teleport ref={form(0xAFD)}"
+RITUAL_START = f"setstage quest={DAEDRA} stage=10"
+
+
+def verify_study_seat(path):
+    log = path.read_text(encoding="utf-8", errors="replace")
+    _, entered, after_entry = log.partition(HALL_ENTRY)
+    before_briefing, briefed, _ = after_entry.partition(RITUAL_START)
+    require(entered and briefed, "Missing Great Hall entry or Martin's ritual briefing")
+    furniture = re.escape(f"Native NPC furniture: actor={MARTIN}")
+    seat = None
+    for proof in re.finditer(rf"{furniture}(?: ref=(\S+))? phase=(\d+)\b", before_briefing):
+        assigned, phase = proof.groups()
+        if assigned is not None or phase == "0":
+            seat = assigned
+        if seat == DESK_SEAT and phase == "3":
+            return
+    require(False, "Martin did not use his desk chair before the ritual briefing")
 
 
 def verify_checkpoint(path, read):
@@ -42,12 +62,10 @@ if __name__ == "__main__":
     verify_report(args.reported)
     for checkpoint, read in ((args.briefed, False), (args.read, True), (args.reloaded, True)):
         verify_checkpoint(checkpoint, read)
+    verify_study_seat(args.log)
     voice = "M10 voice playback: sound/voice/oblivion.esm/imperial/m/"
     verify_events(args.log, [
-        f"result=teleport ref={form(0xAFD)}",
-        f"Native NPC furniture: actor={MARTIN} ref={form(0x376AA)}",
-        f"Native NPC furniture: actor={MARTIN} phase=3",
-        f"setstage quest={DAEDRA} stage=10",
+        HALL_ENTRY, RITUAL_START,
         *(voice + f"mq07_greeting_0002006e_{line}.mp3" for line in (6, 4, 5, 7)),
         f"setstage quest={DAEDRA} stage=15",
         *(voice + f"mq08_mq08artifacttopic_00026efa_{line}.mp3" for line in (1, 3, 2)),
