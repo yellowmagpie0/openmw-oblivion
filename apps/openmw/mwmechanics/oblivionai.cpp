@@ -6810,7 +6810,8 @@ namespace MWMechanics
                 || live.mState.mPackageType == ESM4::AIPackageType::Accompany)
                 && live.mIgnoredPhysicalDoor.isNull();
             const bool travellingMesh = mesh && live.mState.mPackageType == ESM4::AIPackageType::Travel;
-            if ((!escort && !followingMesh && !approachingBed && !travellingMesh)
+            const bool fleeingOnPathgrid = !mesh && live.mState.mPackageType == ESM4::AIPackageType::FleeNotCombat;
+            if ((!escort && !followingMesh && !approachingBed && !travellingMesh && !fleeingOnPathgrid)
                 || (!live.mState.mDoor.isNull() && (!escort || live.mRouteDoor != live.mState.mDoor)))
                 return;
             // An escort can meet a crowd at a landing or the swung-open leaf
@@ -6818,12 +6819,17 @@ namespace MWMechanics
             // at a navmesh waypoint, even when the route is open.
             const bool wasEvading = live.mFollowObstacle.isEvading();
             auto directions = MWWorld::MovementDirectionFlags(MWWorld::MovementDirectionFlag_Forward);
-            if (travellingMesh || (followingMesh && !actor.getCell()->isExterior()))
+            if (travellingMesh || fleeingOnPathgrid || (followingMesh && !actor.getCell()->isExterior()))
                 directions |= MWWorld::MovementDirectionFlag_Right | MWWorld::MovementDirectionFlag_Left;
             live.mFollowObstacle.update(actor, point, duration, directions);
-            if (!wasEvading && live.mFollowObstacle.isEvading() && (followingMesh || travellingMesh))
-                logEvent(travellingMesh ? "travel-obstacle-evade" : "follow-obstacle-evade",
-                    live, "blocked-mesh-steering");
+            if (!wasEvading && live.mFollowObstacle.isEvading())
+            {
+                if (fleeingOnPathgrid)
+                    logEvent("flee-obstacle-evade", live, "blocked-pathgrid-steering");
+                else if (followingMesh || travellingMesh)
+                    logEvent(travellingMesh ? "travel-obstacle-evade" : "follow-obstacle-evade",
+                        live, "blocked-mesh-steering");
+            }
             if (live.mFollowObstacle.isEvading())
                 live.mFollowObstacle.takeEvasiveAction(actor.getClass().getMovementSettings(actor));
             else if (wasEvading)
