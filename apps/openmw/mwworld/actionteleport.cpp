@@ -21,11 +21,13 @@
 
 namespace MWWorld
 {
-    ActionTeleport::ActionTeleport(ESM::RefId cellId, const ESM::Position& position, bool teleportFollowers)
+    ActionTeleport::ActionTeleport(ESM::RefId cellId, const ESM::Position& position, bool teleportFollowers,
+        ESM::FormId destinationDoor)
         : Action(true)
         , mCellId(cellId)
         , mPosition(position)
         , mTeleportFollowers(teleportFollowers)
+        , mDestinationDoor(destinationDoor)
     {
     }
 
@@ -69,7 +71,7 @@ namespace MWWorld
             {
                 auto& nativeWorld = static_cast<World&>(*world);
                 const auto feet = teleported.getRefData().getPosition().asVec3();
-                const auto clear = nativeWorld.findClearDoorArrival(teleported, feet);
+                const auto clear = nativeWorld.findClearDoorArrival(teleported, feet, mDestinationDoor);
                 if (clear && *clear != feet)
                 {
                     teleported = world->moveObject(teleported, *clear);

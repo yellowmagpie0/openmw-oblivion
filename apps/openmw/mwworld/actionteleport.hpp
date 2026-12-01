@@ -16,6 +16,7 @@ namespace MWWorld
         ESM::RefId mCellId;
         ESM::Position mPosition;
         bool mTeleportFollowers;
+        ESM::FormId mDestinationDoor;
 
         /// Teleports this actor and also teleports anyone following that actor.
         void executeImp(const Ptr& actor) override;
@@ -26,7 +27,8 @@ namespace MWWorld
     public:
         /// If cellName is empty, an exterior cell is assumed.
         /// @param teleportFollowers Whether to teleport any following actors of the target actor as well.
-        ActionTeleport(ESM::RefId cellId, const ESM::Position& position, bool teleportFollowers);
+        ActionTeleport(ESM::RefId cellId, const ESM::Position& position, bool teleportFollowers,
+            ESM::FormId destinationDoor = {});
 
         /// @param includeHostiles If true, include hostile followers (which won't actually be teleported) in the
         /// output,

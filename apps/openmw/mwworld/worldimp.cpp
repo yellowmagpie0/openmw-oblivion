@@ -9169,10 +9169,37 @@ namespace MWWorld
         return doorArrivalBound(doorArrivalBounds(*this, *mPhysics, actor));
     }
 
-    std::optional<osg::Vec3f> World::findClearDoorArrival(const Ptr& actor, const osg::Vec3f& authored)
+    std::optional<osg::Vec3f> World::findClearDoorArrival(const Ptr& actor, osg::Vec3f authored, ESM::FormId destinationDoor)
     {
         const auto bounds = doorArrivalBounds(*this, *mPhysics, actor);
         auto& physics = *mPhysics;
+        const int staticMask = MWPhysics::CollisionType_World | MWPhysics::CollisionType_Door
+            | MWPhysics::CollisionType_HeightMap;
+        if (!destinationDoor.isZeroOrUnset())
+        {
+            // Some XTEL markers intersect the return door. Sweep back from the room side to find
+            // its actual face before movement can push the player behind the doorway.
+            const float radius = std::max(bounds.x(), bounds.y());
+            const float yaw = actor.getRefData().getPosition().rot[2];
+            const osg::Vec3f forward(std::sin(yaw), std::cos(yaw), 0.f);
+            const osg::Vec3f center = authored + osg::Vec3f(0, 0, bounds.z());
+            const auto face = physics.castSphere(center + forward * (3.f * radius), center, radius, staticMask);
+            if (!face.mHitObject.isEmpty() && face.mHitObject.getCellRef().getRefNum() == destinationDoor
+                && face.mHitNormal * forward > 0.5f
+                && std::abs((center - face.mHitPos) * face.mHitNormal) < radius)
+            {
+                osg::Vec3f candidate = face.mHitPos + face.mHitNormal * (radius + 1.f);
+                candidate.z() = authored.z();
+                const auto floor = physics.castRay(candidate + osg::Vec3f(0, 0, 16),
+                    candidate - osg::Vec3f(0, 0, 32), staticMask);
+                if (floor.mHit && MWPhysics::isWalkableSlope(floor.mHitNormal))
+                {
+                    candidate.z() = floor.mHitPos.z() + 1.f;
+                    if (physics.isActorPlacementClear(actor, candidate, candidate, bounds))
+                        authored = candidate;
+                }
+            }
+        }
         // A cell transition can register actors before Bullet publishes their
         // new transforms. Include resident positions when a party arrives together.
         std::vector<Ptr> residents;
@@ -9200,8 +9227,6 @@ namespace MWWorld
             {-1, 0, 0}, {1, 0, 0}, {0, 1, 0}, {0, -1, 0},
             {-diagonal, diagonal, 0}, {diagonal, diagonal, 0},
             {-diagonal, -diagonal, 0}, {diagonal, -diagonal, 0}}};
-        const int staticMask = MWPhysics::CollisionType_World | MWPhysics::CollisionType_Door
-            | MWPhysics::CollisionType_HeightMap;
         const float bound = doorArrivalBound(bounds);
         for (float ring : {1.f, 1.5f, 2.f})
             for (const auto& direction : directions)

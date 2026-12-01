@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Four cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, and Bravil [sent Captain Viera Lerus](#captain-viera-lerus). The player closed all four city gates and received Chancellor Ocato’s answer. The next audience is Count Marius Caro in Leyawiin. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
+Four cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, and Bravil [sent Captain Viera Lerus](#captain-viera-lerus). The player closed all four city gates and received Chancellor Ocato’s answer. In [Leyawiin’s County Hall](#the-leyawiin-county-hall-door), Count Marius Caro asked the player to close his city’s gate. MQ11’s latest journal entry is stage 28. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
 
 ## Chorrol's request
 
@@ -379,4 +379,21 @@ n="$r/bravil-captain-cold-31"
 s=user/saves/Bendu_Olo
 python3 scripts/verify_bravil_captain.py "$q/$s/BravilReportArrival.omwsave" "$q/console.log" \
     "$q/$s/BravilCaptainPledged.omwsave" "$n/$s/BravilCaptainReloaded.omwsave"
+```
+
+## The Leyawiin County Hall door
+
+From Bravil the player fast-traveled to **Leyawiin - Castle**, walked to the castle and activated door `033E21`. Its authored XTEL point has X 1225.46. In the fork, the room-facing surface of the return door (`024F74`) is at X 1222.55. The arrival capsule overlapped the door. Forward input pushed the player deeper into it, and trying to walk away sent the player behind the doorway and below the hall. Downward collision probes found the entrance floor (`0247DB`) beneath the marker and the carpet along the route into the hall.
+
+In an isolated copy of the original game, the probe positioned the player at the exterior door and activated it. The player settled at (1197.73, -657.29, -513.32). Two seconds of forward input brought the player to (971.73, -666.66, -554.88). The screenshots are `original-leyawiin-door-31/CountyHallArrivalPosition.jpg` and `CountyHallWalkPosition.jpg`. The original executable SHA-256 is `a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6`. The probe’s initial quicksave hash matched after shutdown.
+
+The fork now checks the paired destination door when placing the player after a fixed TES4 door transition. If its face intersects the player’s radius, placement checks for a free capsule and walkable floor on the room side. Reentering from the same exterior door placed the player at (1192.27, -658.63, -510.10). A fresh process loaded that arrival and ordinary forward input carried the player onto the carpet at (906.39, -677.23, -570.53). On the quest branch the player crossed the hall and selected **Aid for Bruma**. Caro’s answer (`026EA5`) recorded stage 28 with four pledged cities and four closed gates.
+
+```sh
+r=build/bruma-integration/replay
+q="$r/leyawiin-repaired-game-31"
+n="$r/leyawiin-clear-cold-31"
+s=user/saves/Bendu_Olo
+python3 scripts/verify_leyawiin_hall_arrival.py "$q/$s/LeyawiinClearArrival.omwsave" \
+    "$n/$s/LeyawiinColdForwardWalk.omwsave" "$q/$s/LeyawiinGateRequested.omwsave" "$q/console.log" "$n/console.log"
 ```

@@ -644,8 +644,9 @@ namespace MWClass
             Log(Debug::Info) << "M5 door activation: result=teleport ref="
                              << ptr.getCellRef().getFormKey().serialize() << " destination="
                              << ptr.getCellRef().getDestCell();
-            auto action = std::make_unique<MWWorld::ActionTeleport>(
-                ptr.getCellRef().getDestCell(), ptr.getCellRef().getDoorDest(), actor == world->getPlayerPtr());
+            const auto* source = world->getStore().search<ESM4::Reference>(ptr.getCellRef().getFormKey());
+            auto action = std::make_unique<MWWorld::ActionTeleport>(ptr.getCellRef().getDestCell(),
+                ptr.getCellRef().getDoorDest(), actor == world->getPlayerPtr(), source ? source->mDoor.destDoor : ESM::FormId{});
             setActionSound(*action, door->mOpenSound);
             return action;
         }

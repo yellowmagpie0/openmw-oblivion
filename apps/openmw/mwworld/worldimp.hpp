@@ -872,7 +872,8 @@ namespace MWWorld
         ///< @param changeEvent If false, do not trigger cell change flag or detect worldspace changes
 
         float getDoorArrivalSearchRadius(const Ptr& actor);
-        std::optional<osg::Vec3f> findClearDoorArrival(const Ptr& actor, const osg::Vec3f& authored);
+        std::optional<osg::Vec3f> findClearDoorArrival(const Ptr& actor, osg::Vec3f authored,
+            ESM::FormId destinationDoor = {});
 
         void changeToCell(const ESM::RefId& cellId, const ESM::Position& position, bool adjustPlayerPos,
             bool changeEvent = true) override;
