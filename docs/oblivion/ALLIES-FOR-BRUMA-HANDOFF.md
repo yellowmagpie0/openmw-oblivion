@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Six cities have pledged aid. Chorrol, Skingrad, Anvil, Bravil, Leyawiin and Cheydinhal have all sent support. The player closed their six gates and received Chancellor Ocato’s answer. [Both Cheydinhal knights returned alive](#closing-cheydinhals-gate). Farwil gave the player his order’s medallion, and [Count Indarys awarded Thornblade and pledged aid](#count-indaryss-pledge). Savlian [asked the player to retake Kvatch](#savlians-request-and-the-kvatch-gate). The player [closed Kvatch’s gate](#closing-the-kvatch-gate) and joined Savlian in the southern plaza. The [Kvatch handoff](KVATCH-HANDOFF.md) records a separate playthrough of the siege.
+Six cities have pledged aid. Chorrol, Skingrad, Anvil, Bravil, Leyawiin and Cheydinhal have all sent support. The player closed their six gates and received Chancellor Ocato’s answer. [Both Cheydinhal knights returned alive](#closing-cheydinhals-gate). Farwil gave the player his order’s medallion, and [Count Indarys awarded Thornblade and pledged aid](#count-indaryss-pledge). Savlian [asked the player to retake Kvatch](#savlians-request-and-the-kvatch-gate). The player [closed Kvatch’s gate](#closing-the-kvatch-gate) and [cleared the southern plaza](#the-southern-plaza-and-castle-briefing). The assault on Castle Kvatch is underway. The [Kvatch handoff](KVATCH-HANDOFF.md) records a separate playthrough of the siege.
 
 ## Chorrol's request
 
@@ -632,6 +632,23 @@ python3 scripts/verify_kvatch_gate_closure.py "$q/$s/KvatchAtSigilStone.omwsave"
 ```
 
 
-Savlian’s greeting at the barricade confirmed the collapse. The player chose to join the counterattack, walked back up the road and entered Kvatch through door `0147DB`. Savlian reached the plaza first and recorded stage 65. Speaking to him inside recorded stage 70. The checkpoint `KvatchEnteredSouthernPlaza.omwsave` is at the city entrance just before that conversation. The current objective is to defeat the plaza attackers, then help Savlian retake Castle Kvatch.
+Savlian’s greeting at the barricade confirmed the collapse. The player chose to join the counterattack, walked back up the road and entered Kvatch through door `0147DB`. Savlian reached the plaza first and recorded stage 65. Speaking to him inside recorded stage 70. The checkpoint `KvatchEnteredSouthernPlaza.omwsave` is at the city entrance just before that conversation. That checkpoint starts the plaza battle replay below.
 
 The stone script issued Disable during the collapse sequence. Both exterior saves carry the stone’s completed script state but serialize its reference as enabled. The closure check uses the destroyed exterior gate, the completed stone script and the absence of a replayed reward after restart.
+
+
+## The southern plaza and castle briefing
+
+After reloading at the city entrance, the player spoke to Savlian to begin the plaza fight. The player defeated the two attackers on the east and northwest sides. Savlian and Merandil defeated the other four. Ilend fell during the fight. Savlian and the player survived. The last defeat advanced the siege to stage 80, and a cold restart preserved the six defeated attackers and the journal.
+
+Savlian's report added stage 90 and one point of Fame. The player entered the Chapel of Akatosh, where Savlian finished Breaking the Siege of Kvatch and started The Battle for Castle Kvatch at stage 10. The player accepted the assault at stage 20 and followed Savlian through the chapel's plaza door. Save `KvatchBeforeCastleMarch.omwsave` starts at that landing. The castle and Kvatch's aid pledge remain open.
+
+```sh
+r=build/bruma-integration/replay
+s=user/saves/Bendu_Olo
+q="$r/kvatch-plaza-replay-34"
+c="$r/kvatch-plaza-cold-35"
+python3 scripts/verify_kvatch_plaza_clearance.py "$r/kvatch-movement-cold-32/$s/KvatchEnteredSouthernPlaza.omwsave" \
+    "$q/console.log" "$q/$s/KvatchPlazaClearedForAllies.omwsave" "$c/$s/KvatchPlazaReloaded.omwsave" \
+    "$c/console.log" "$q/$s/KvatchSurvivorsSafe.omwsave" "$q/$s/KvatchCastleBriefing.omwsave"
+```
