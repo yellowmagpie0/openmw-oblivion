@@ -124,6 +124,12 @@ The player used First Edition's permitted exit, walked through the Market Distri
 
 A fresh process retained the stage-75 journal, all three Commentaries, the Sponsor's note and the active escort. Both actors continued down the passage after the player moved. The local audit is `build/bruma-integration/replay/joined-baurus-sewer-entry-audit-39.json`. Continue to the wheel from `joined-baurus-sewer-entry-cold-39/user/saves/Bendu_Olo/JoinedBaurusSewerEscortResumed.omwsave` under the replay directory. [Elven Garden sewer escort](ELVEN-GARDEN-SEWER-ESCORT.md) · [Lower Hall route](BAURUS-LOWER-HALL.md)
 
+### Joined Lower Hall briefing
+
+Baurus operated the sewer wheel and raised its linked gate. An early attempt ended when two enemies reached the player beyond the next gate. On the replay the player stayed within escort range, used Heal Minor Wounds and defeated a goblin blocking a Waterworks walkway. The player used load doors `06af16` and `06af26` with the normal activation key, and Baurus reached the Lower Hall rendezvous alive. The Path of Dawn reached stage 76 and his voiced briefing offered all three replies. The player chose **I'm not ready yet** to keep both meeting roles available at the checkpoint.
+
+A fresh process preserved the wheel and gate in their final poses, both living actors at the rendezvous, the three Commentaries and the Sponsor's note. Activating Baurus reopened the three replies. The local audit is `build/bruma-integration/replay/joined-baurus-lower-hall-audit-39.json`. Continue with the Sponsor meeting from `joined-baurus-lower-hall-cold-39/user/saves/Bendu_Olo/JoinedBaurusLowerHallReloaded.omwsave` under the replay directory. [Lower Hall route](BAURUS-LOWER-HALL.md) · [Sponsor meeting](SPONSOR-MEETING.md)
+
 ## Current implementation
 
 Quest routes now include locked teleport doors when the player carries their authored key. The reported siege stage 40 save held the Sigil Keep Key, and the installed master assigns it to the doors to Sigillum Sanguis. The regression checks that acquiring and removing a key changes the marker without opening the door. Nineteen focused Windows tests passed in `build-windows/checks-5179c8913a3a400d9faf860276cb06c0`. The route to the stone still needs a gameplay check.
