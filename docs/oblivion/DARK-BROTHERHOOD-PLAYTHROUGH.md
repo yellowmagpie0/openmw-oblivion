@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — The first dead drop is complete. Affairs of a Wizard is at stage 10. Bendu reached Leafrot Cave through the exterior entrance. His checkpoint is `DarkLeafrotEntrance` in `dark-leafrot-river-58`. Crouched pickpocketing now works in a separate Fort Farragut replay. The journal and Sands of Resolve still need to be exercised in the campaign. Bad Medicine’s unseen route and Shadowhunt’s ranged enchantment remain open. The later contracts through the first Whispers of Death still require playthrough evidence.
+**Current checkpoint** — Bendu read Celedaen’s journal, advanced Affairs of a Wizard to stage 20 and entered Leafrot Hollow. The campaign save is `DarkLeafrotHollow` in `dark-leafrot-journal-59`. The next check is stealing the Sands of Resolve and collecting the Chorrol dead drop. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and the later contracts through the first Whispers of Death still require playthrough evidence.
 
 ## Recruitment in Bruma
 
@@ -197,3 +197,9 @@ Dead Drop Orders #1 describes stealing Celedaen’s hourglass. Before the fix, a
 The original NPC activation regression initially failed before its first assertion because its headless world had no player to own the activation snapshot. With the player and both NPC references restored through the existing fixture, the scripted receiver test and the shared loot contact test passed in `pockets-engine-56c`.
 
 On the approach, the first river crossing ended in drowning while Bendu followed the riverbed. Replaying from the near bank with upward swim input kept him at the surface for the crossing. He reached the far bank at 92.996 health and entered Leafrot Cave through its exterior door (031B41) at the same health. The interior save is `DarkLeafrotEntrance`.
+
+Bendu defeated a rat and reached the study at stage 10. The journal, *The Path of Transcendence* (03647F), was absent from the table in `DarkLeafrotJournalMissing`. Its stock reference starts disabled and persistent. In an isolated original Oblivion 1.2.0416 run, the journal returned GetDisabled 1 at quest stage zero. After staging that test character at stage 10 and entering Leafrot Cave, the same reference returned GetDisabled 0 and its own Enabled local was 1. The screenshots, executable and master hashes are in `build/oblivion-compat/dark-brotherhood/original-leafrot-journal-58`. A separate original-game command granted Celedaen his scripted death ability (0C48A0). GetDead changed from 0 to 1 and the contract advanced to 30. The original probe did not exercise the hourglass transfer.
+
+After the script update, the journal enabled itself on loading the same failure save. Bendu faced the journal and opened it with the activation key. Closing the book advanced Affairs of a Wizard to stage 20. The book’s Enabled local was 1 and the quest’s Journal local was 2. Bendu carried the first orders, his inventory contained no hourglass, and the Chorrol drop remained disabled. Bendu then used the lower passage door (033D6F) to enter Leafrot Hollow. Five tests covering enable parents and item-script state passed in `journal-engine-59`.
+
+A separate process loaded and resaved the stage-20 checkpoint. The before, after and reloaded saves passed `scripts/verify_dark_wizard_journal.py` in `journal-saves-59.log`, including the journal’s activation by the player and persistent script locals.

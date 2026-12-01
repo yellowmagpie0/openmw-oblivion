@@ -1798,7 +1798,8 @@ namespace MWWorld
         runScheduledEvents();
 
         const auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
-        const auto frameEvent = windows && windows->isGuiMode() ? "menumode" : "gamemode";
+        const bool gameMode = !windows || !windows->isGuiMode();
+        const auto frameEvent = gameMode ? "gamemode" : "menumode";
         for (const auto& [questKey, scriptKey] : mQuestScripts)
         {
             const auto quest = mQuests.find(questKey);
@@ -1807,10 +1808,16 @@ namespace MWWorld
                 execute(program->second, questKey, questKey, frameEvent);
         }
 
+        const auto persistentObject = [](const Ptr& ptr) {
+            const auto* placed = ptr.getCellRef().getNativeReference();
+            return placed && (placed->mFlags & ESM4::Rec_Persistent) && !(placed->mFlags & ESM4::Rec_Deleted);
+        };
         std::vector<Ptr> objects;
         for (CellStore* cell : mWorld.mWorldScene->getActiveCells())
             cell->forEach([&](const Ptr& ptr) {
-                if (!ptr.isEmpty() && ptr.getRefData().isEnabled()
+                if (ptr.isEmpty() || ptr.mRef->isDeleted())
+                    return true;
+                if ((ptr.getRefData().isEnabled() || (gameMode && persistentObject(ptr)))
                     && (scriptFor(ptr) || (ptr.getClass().isActor() && levelledPlacementScript(keyFor(ptr)))))
                     objects.push_back(ptr);
                 return true;
@@ -1820,8 +1827,15 @@ namespace MWWorld
         });
         for (const Ptr& ptr : objects)
         {
-            if (!ptr.getRefData().isEnabled() || ptr.mRef->isDeleted())
+            if (ptr.mRef->isDeleted())
                 continue;
+            if (!ptr.getRefData().isEnabled())
+            {
+                // Persistent objects can enable themselves from GameMode before joining the scene.
+                if (gameMode && persistentObject(ptr))
+                    dispatchObjectEvent(ptr, frameEvent);
+                continue;
+            }
             if (ptr.getType() == ESM::REC_DOOR4
                 && (ptr.get<ESM4::Door>()->mBase->mDoorFlags & ESM4::Door::Flag_OblivionGate))
             {
