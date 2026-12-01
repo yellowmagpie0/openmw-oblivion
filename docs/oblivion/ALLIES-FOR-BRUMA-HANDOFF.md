@@ -471,4 +471,13 @@ python3 scripts/verify_cheydinhal_aid_request.py "$s/LeyawiinPledgeReloaded.omws
     "$s/InsideCheydinhalGate.omwsave" "$q/console.log"
 ```
 
-The inherited five-city save has MQ06 and MS13 both stopped at stage zero. In the original master, MQ06 starts MS13 as part of the [Xarxes handoff](MARTINS-XARXES-HANDOFF.md). The first crossing therefore tested MQ11 and the fixed gate only. `CheydinhalWestRoad.omwsave` preserves the baseline. The companion replay in `cheydinhal-wayward-road-31` starts from a separate copy and applies the missing `StartQuest MS13` command. The player must still find the guards, knights and stone through gameplay.
+The inherited five-city save has MQ06 and MS13 both stopped at stage zero. In the original master, MQ06 starts MS13 as part of the [Xarxes handoff](MARTINS-XARXES-HANDOFF.md). The first crossing therefore tested MQ11 and the fixed gate only. `CheydinhalWestRoad.omwsave` preserves the baseline. The companion replay in `cheydinhal-wayward-road-31` starts from a separate copy and applies the missing `StartQuest MS13` command. The player encountered Amminus Gregori on patrol and asked about the gate, Farwil, and the Knights of the Thorn. Those dialogue choices recorded MS13 stages 20, 30, and 40 after the approach triggered stage 13. Crossing the gate then recorded stage 45. Farwil, Bremman, and the sigil stone remain ahead.
+
+```sh
+r=build/bruma-integration/replay
+q="$r/cheydinhal-wayward-road-31"
+s=user/saves/Bendu_Olo
+python3 scripts/verify_cheydinhal_guard.py "$r/leyawiin-pledge-cold-31/$s/CheydinhalWestRoad.omwsave" \
+    "$q/$s/CheydinhalWaywardStarted.omwsave" "$q/$s/CheydinhalGuardBriefing.omwsave" \
+    "$q/$s/InsideCheydinhalGate.omwsave" "$q/console.log"
+```
