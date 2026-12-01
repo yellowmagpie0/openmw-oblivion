@@ -9,6 +9,20 @@ from verify_martins_daedric_artifact_lead import DAEDRA, SHRINE, verify_checkpoi
 
 
 MELS, ALTAR, AZURA = map(form, (0x97864, 0x98206, 0x146A2))
+WELL, WELL_SCRIPT = map(form, (0x6B140, 0x6A8E1))
+
+
+def verify_well_start(path):
+    load = f"event=onload unit={WELL_SCRIPT}@oblivion.esm/object/unit=0 instance={WELL}"
+    animation = f"playgroup ref={WELL} group="
+    tokens = ((load, "load"), (animation + "backward played=true", "backward"),
+              (animation + "specialidle played=true", "specialidle"))
+    events = [event for line in path.read_text(encoding="utf-8", errors="replace").splitlines()
+              for token, event in tokens if token in line]
+    # OnLoad can play the one-frame backward group before GameMode starts the idle.
+    require(events in (["backward", "specialidle"], ["load", "backward", "specialidle"],
+                       ["load", "backward", "backward", "specialidle"]),
+            f"Unexpected shrine well startup sequence: {events}")
 
 
 def verify_shrine(path, briefed):
@@ -30,7 +44,7 @@ def verify_shrine(path, briefed):
             and quests[AZURA]["stage"] == 0 and not quests[AZURA]["completed_stages"],
             f"{path}: artifact or shrine quest advanced unexpectedly")
     if briefed:
-        well = refs[form(0x6B140)]["custom_state"]
+        well = refs[WELL]["custom_state"]
         require(well.get("obscript.animation_group") == "specialidle" and well.get("obscript.animation_playing")
                 and well.get("obscript.animation_loop_count", 0) > 1,
                 f"{path}: the nearby Ayleid well lost its looping idle")
@@ -58,8 +72,5 @@ if __name__ == "__main__":
         f"event=onactivate unit={form(0x1EBE7)}@oblivion.esm/object/unit=0 instance={ALTAR}",
         "messagebox text=Azura demands a more powerful champion to begin this quest.",
     ])
-    replay = args.shrine_log.read_text(encoding="utf-8", errors="replace")
-    for group in ("backward", "specialidle"):
-        require(replay.count(f"playgroup ref={form(0x6B140)} group={group} played=true") == 1,
-                f"The shrine well did not run its {group} group exactly once during this visit")
+    verify_well_start(args.shrine_log)
     print("Verified shrine discovery, Mels's disposition branches, the level-one altar response and stock reload.")

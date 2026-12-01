@@ -2,7 +2,7 @@
 
 Build a general TES4 quest tracker as a bounded M18 delivery for the existing OpenMW interface. It reads winning quest records, live quest state and world connections to put a current objective, bearing and pin on the existing HUD and map. Use the sewer-to-Weynon-to-Kvatch route as the first end-to-end acceptance course. The first checkpoint ends at the working entrance to the first Oblivion Gate. The follow-through reaches the Chapel of Akatosh once the gate course works with ordinary input. [Compatibility roadmap](../OBLIVION-COMPATIBILITY-ROADMAP.md) · [Kvatch gameplay handoff](KVATCH-HANDOFF.md)
 
-The joined main-quest run has completed Spies and reached Blood of the Daedra stage 15. Azura’s Shrine is marked on the map. Continue from the [cold Great Hall checkpoint](#joined-daedric-artifact-briefing) to Lake Arrius Caverns and the mountain road to the shrine. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
+The joined main-quest run has reached Azura’s Shrine in Blood of the Daedra. Mels explained the offering and the altar confirmed the level requirement. Continue from the [cold shrine checkpoint](#joined-azuras-shrine) to Bruma for glow dust and bed rest. The [automatic tracking issue](#joined-kvatch-tower-approach) remains open.
 
 ## Joined Amulet delivery
 
@@ -322,3 +322,11 @@ The player returned from the East Wing and found Martin seated at his desk. His 
 The resumed study package logged Martin seated as soon as the Great Hall loaded. The verifier now accepts that single chair event and the earlier two-event sit animation. It checks Martin’s desk chair in both cases, between entry and the briefing. The official runtime verifier and 633 Python tests passed. The test receipt is `build/bruma-integration/joined-daedra-study-log-checks-39/verification.json`.
 
 Resume from `joined-daedra-azura-lead-cold-39/user/saves/Bendu_Olo/JoinedDaedraAzurasShrineLeadReloaded.omwsave` under `build/bruma-integration/replay`. The save SHA-256 is `83f6c342ebb378222ac019111d9707dfcf45748c73c7d72e366eddab342cb338` and the audit is `joined-daedra-azura-lead-audit-39.json`. The player is level one. [Earlier briefing](BLOOD-OF-THE-DAEDRA-BRIEFING.md) · [Azura’s Shrine journey](AZURAS-SHRINE-ARRIVAL.md)
+
+## Joined Azura’s Shrine
+
+The player left Cloud Ruler Temple, fast travelled to Lake Arrius Caverns and walked the mountain trail. Discovery registered once. Mels Maryon initially asked to be persuaded. Voice of the Emperor raised his disposition and the player asked how to summon Azura. Both lines of Mels’s offering advice played. At midday the altar gave the authored level-one response. Blood of the Daedra remains at stage 15 and Azura’s quest is at stage zero. Bendu has 17 major-skill increases recorded toward the next level.
+
+On the walking approach the Ayleid well ran its one-frame backward group during `OnLoad`, then queued another backward group with the looping idle. The verifier accepts that authored startup while requiring a single idle. The first cold resave caught the short restart animation. A resave after 12 seconds of ordinary play showed the idle running again. The official shrine verifier and all 636 Python tests passed. The test receipt is `build/bruma-integration/joined-azura-well-log-checks-39/verification.json`.
+
+Resume from `joined-azura-shrine-cold-39/user/saves/Bendu_Olo/JoinedAzuraAtShrineIdleReloaded.omwsave` under `build/bruma-integration/replay`. The save SHA-256 is `b666ebaff185a21d992697d7a02a038f560ceaded1200eb8d05b8c78d8bb95aa` and the audit is `joined-azura-shrine-audit-39.json`. [Earlier shrine journey](AZURAS-SHRINE-ARRIVAL.md) · [Bruma glow dust route](AZURA-GLOW-DUST.md)
