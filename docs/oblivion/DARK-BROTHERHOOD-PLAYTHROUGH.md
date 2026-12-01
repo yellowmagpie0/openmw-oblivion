@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — The seven Purification targets are dead. Bendu is returning to Lucien from `dark-purification-witness-53`. The reward and first dead drop are next. Bad Medicine’s unseen route and Shadowhunt’s ranged enchantment remain open. The later contracts through the first Whispers of Death still require playthrough evidence.
+**Current checkpoint** — The Purification is complete. Lucien awarded Shadowmere and revealed Hero Hill. Bendu is walking to the first dead drop in `dark-hero-hill-54`. Bad Medicine’s unseen route and Shadowhunt’s ranged enchantment remain open. The later contracts through the first Whispers of Death still require playthrough evidence.
 
 ## Recruitment in Bruma
 
@@ -179,3 +179,5 @@ The first run reached journal stage 20, but the sanctuary witnesses were wrong. 
 Bendu repeated the course from the pre-fight sanctuary save in `dark-purification-witness-53`. Detection now checks that the observer can perceive events and that the actors share an interior or exterior worldspace. Gogron’s script marked Antoinetta, Telaendril and Gogron himself in the quarters. The three dead witnesses in the other rooms and the Guardian had clear witness flags. The disposition errors disappeared. The two binary Gogron saves are compared in `purification-witness-paired-53.log`. All 14 focused detection, disposition and combat tests passed in `purification-detection-engine-53`.
 
 Bendu used the silver dagger against Ocheeva, Vicente, Teinaava, M’raaj-Dar, Gogron, Telaendril and Antoinetta. The seven binary saves in `purification-seven-saves-53.log` retain each death and credit Bendu. The quest counter rose from one to six, then its original script recorded eight and advanced the journal to 20 after the seventh death. Bendu left by the well and fast-travelled back to Fort Farragut.
+
+Lucien’s greeting (02FDB3) and Bendu’s response (032BF0) closed The Purification at 100, enabled Shadowmere (032BF5) and opened the Hero Hill assignment (030203) at 10. Infamy rose from 9 to 10. In a fresh process, `dark-hero-hill-54` restored the reward save, resaved it in Lucien’s chamber and exited through the hollow tree. The ten binary saves passed `scripts/verify_dark_purification.py` in `purification-reward-saves-54.log`. The horse’s enable state persisted. Mounting Shadowmere was outside this check.
