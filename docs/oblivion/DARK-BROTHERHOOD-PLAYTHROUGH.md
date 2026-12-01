@@ -208,6 +208,8 @@ Celedaen spotted Bendu in Leafrot Hollow. On the direct route, three silver dagg
 
 The stock stage-100 script uses ModAV Infamy. On an isolated original character, removing the note from the staged sack let its GameMode script complete the quest. GetPCInfamy stayed at 0 and player.GetAV Infamy rose from 0 to 1 (`original-leafrot-journal-58/sack-script-settled.jpg`). The fork likewise kept Bendu’s raw Infamy at 10 and raised the script modifier from 1 to 2. The comparison requires the sack script to run in gameplay. Calling SetStage directly from the original console gave different results.
 
+Before the hostile-activation fix, activating Celedaen while he was attacking Bendu opened an ordinary greeting in `dark-leafrot-alcove-65`. In the original executable, Celedaen reported the player as his combat target and Activate Player left combat running (`original-leafrot-journal-58/enemy-activation.jpg`). After the fix, `dark-leafrot-hostile-66` restored Bendu’s combat save and recorded keyboard activation on Celedaen. Combat continued without a greeting. The before and after saves retained stage 20 and exactly one hourglass on Celedaen (`hostile-saves-66.log`). Both focused engine tests passed in `hostile-engine-66`. Sneaking into range without alerting him remains an independent gameplay check.
+
 ## Next of Kin
 
 After reloading the Chorrol checkpoint, Bendu travelled to Cloud Ruler Temple and descended to Applewatch on foot. He found Perennia (0034B6) outdoors on the farm. His orders had revealed Applewatch and given her one delivery list and 100 gold.

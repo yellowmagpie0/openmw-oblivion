@@ -444,10 +444,14 @@ namespace MWClass
         if (stats.isDead())
             return std::make_unique<MWWorld::ActionOpen>(ptr);
         if (nativeWorld && nativeWorld->getGameProfile() == ESM::GameProfile::Oblivion
-            && actor == nativeWorld->getPlayerPtr()
-            && actor.getClass().getCreatureStats(actor).getStance(MWMechanics::CreatureStats::Stance_Sneak)
-            && !nativeWorld->isSwimming(actor) && !nativeWorld->isOblivionInCombatWith(ptr, actor).value_or(false))
-            return std::make_unique<MWWorld::ActionOpen>(ptr);
+            && actor == nativeWorld->getPlayerPtr())
+        {
+            if (nativeWorld->isOblivionInCombatWith(ptr, actor).value_or(false))
+                return std::make_unique<MWWorld::FailedAction>();
+            if (actor.getClass().getCreatureStats(actor).getStance(MWMechanics::CreatureStats::Stance_Sneak)
+                && !nativeWorld->isSwimming(actor))
+                return std::make_unique<MWWorld::ActionOpen>(ptr);
+        }
         if (!stats.getKnockedDown())
             return std::make_unique<MWWorld::ActionTalk>(ptr);
         return std::make_unique<MWWorld::FailedAction>();
