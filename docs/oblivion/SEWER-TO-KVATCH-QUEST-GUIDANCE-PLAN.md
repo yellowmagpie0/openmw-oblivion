@@ -96,6 +96,10 @@ Cyrus and Jauffre exchanged their voiced greetings, then the player walked throu
 
 The stage-45 checkpoint and a fresh resave retain both companions in the courtyard. Continue with Martin's greeting from `joined-cloud-ruler-reception-cold-39/user/saves/Bendu_Olo/JoinedCloudRulerReceptionReloaded.omwsave`. All 2,377 engine tests passed. The local receipt is `build/bruma-integration/joined-cloud-ruler-steering-checks-39/verification.json` and the replay audit is `build/bruma-integration/replay/joined-cloud-ruler-reception-audit-39.json`. The runtime executable SHA-256 was `3db8dc7eaebb038bbe7d07a3941a2f0eca8a1e2a1bc3a83346f8afd2d7c7943e`. [Cloud Ruler Temple reception handoff](CLOUD-RULER-RECEPTION-HANDOFF.md)
 
+### Joined Path of Dawn briefing
+
+Martin's conversation completed Weynon Priory and started The Path of Dawn. The player walked across the courtyard and activated Jauffre with the keyboard. The player declined immediate Blades membership and asked him about the Amulet of Kings. His three voiced responses advanced The Path of Dawn to 20 and directed the player to Baurus at Luther Broad's Boarding House. The original result placed Baurus by his meeting marker and enabled Astav. A fresh process preserved the journal entry, Martin's Emperor faction rank, Baurus's AI placement and the actor state changes without replaying the quest result. The local audit is `build/bruma-integration/replay/joined-path-of-dawn-briefing-audit-39.json`. Continue to the Imperial City from `joined-path-of-dawn-briefing-cold-39/user/saves/Bendu_Olo/JoinedPathOfDawnBriefingReloaded.omwsave`. [Path of Dawn briefing handoff](PATH-OF-DAWN-BRIEFING-HANDOFF.md)
+
 ## Current implementation
 
 Quest routes now include locked teleport doors when the player carries their authored key. The reported siege stage 40 save held the Sigil Keep Key, and the installed master assigns it to the doors to Sigillum Sanguis. The regression checks that acquiring and removing a key changes the marker without opening the door. Nineteen focused Windows tests passed in `build-windows/checks-5179c8913a3a400d9faf860276cb06c0`. The route to the stone still needs a gameplay check.
