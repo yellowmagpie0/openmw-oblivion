@@ -6,6 +6,8 @@
 #include <components/settings/values.hpp>
 #include <components/esm4/cellcondition.hpp>
 #include "oblivionactorstats.hpp"
+
+#include <components/esm4/loadspel.hpp>
 #include "oblivioninteraction.hpp"
 #include "oblivionlevelled.hpp"
 #include "obliviongate.hpp"
@@ -2885,6 +2887,42 @@ namespace MWWorld
             if (key == ESM::FormKey::dynamic("player", 1))
                 return std::int64_t(mWorld.getOblivionPlayerSitting());
             return std::int64_t(mWorld.getOblivionSitting(key, objectPtr()));
+        }
+        if ((name == "addspell" || name == "removespell") && !arguments.empty())
+        {
+            const auto actor = objectPtr();
+            const auto key = keyFromValue(argument(0));
+            const auto* spell = key ? mStore.search<ESM4::Spell>(*key) : nullptr;
+            auto* combat = mWorld.getOblivionCombatService();
+            const auto* current = combat ? combat->findActorValues(objectKey()) : nullptr;
+            if (!actor.isEmpty() && current && current->mOwner == ESM4::ActorValueOwner::NonPlayer
+                && spell && spell->mData && spell->mData->mType == 4 && spell->mEffects.size() == 1
+                && spell->mEffects.front().mId == ESM::fourCC("CHML"))
+            {
+                const std::array requested{*key};
+                const auto ability = resolveOblivionPassiveAbilityInputs(mStore, requested).front();
+                const auto& effect = ability.mEffects.front();
+                auto values = *current;
+                if (!values.mPassiveAbilities)
+                    values.mPassiveAbilities.emplace();
+                auto& owned = *values.mPassiveAbilities;
+                const auto found = std::ranges::find(owned, *key, &ESM4::RuntimePassiveAbility::mSpell);
+                const bool adding = name == "addspell";
+                if (adding == (found == owned.end()))
+                {
+                    const auto av = static_cast<std::uint8_t>(effect.mValues.mActorValue);
+                    const float magnitude = adding ? effect.mValues.mMagnitude : -found->mEffects.front().mStoredMagnitude;
+                    values.mValues[av] = ESM4::changeActorValueModifier(values.mValues[av], values.mOwner,
+                        av, ESM4::ActorValueModifier::Maximum, magnitude);
+                    if (adding)
+                        owned.push_back({*key, {{effect.mEffectIndex, effect.mCode, av, magnitude, magnitude}}});
+                    else
+                        owned.erase(found);
+                    combat->publishNonPlayerValues(actor, std::move(values));
+                    trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
+                }
+                return std::int64_t(0);
+            }
         }
         if (name == "setactorfullname" || name == "setlevel")
         {

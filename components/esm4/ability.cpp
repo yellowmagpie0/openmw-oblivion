@@ -89,6 +89,7 @@ namespace ESM4
         // Reviewed initializer arguments; editable facts/provenance are in
         // docs/oblivion/M15-PASSIVE-ABILITY-DEFAULTS.json.
         static constexpr std::array definitions{
+            std::pair{ESM::fourCC("CHML"), LoadedEffectSetting{0x100007a, 46}},
             std::pair{ESM::fourCC("WABR"), LoadedEffectSetting{0x1000172, 55}},
             std::pair{ESM::fourCC("WKFI"), LoadedEffectSetting{0x100007f, 61}},
             std::pair{ESM::fourCC("WKFR"), LoadedEffectSetting{0x100007f, 62}},
