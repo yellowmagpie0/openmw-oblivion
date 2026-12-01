@@ -1,6 +1,6 @@
 # Allies for Bruma
 
-Four cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, and Bravil [sent Captain Viera Lerus](#captain-viera-lerus). The player closed all four city gates and received Chancellor Ocato’s answer. In [Leyawiin’s County Hall](#the-leyawiin-county-hall-door), Count Marius Caro asked the player to close his city’s gate. The player crossed [the Hate Tunnels and the Mire of Ash](#leyawiins-hate-tunnels-and-mire-of-ash) and crossed the [Blood Well war gate](#the-blood-well-war-gate) into Gore Steeple. On entering the final chamber, the gate closed before the player took its stone. The sigil reward and return audience remain open. The [Skingrad mine replay](#the-right-tower-mines) covers the fire damage found on the earlier route.
+Five cities have pledged aid. Chorrol pledged two soldiers, Skingrad one, Anvil two, Bravil [sent Captain Viera Lerus](#captain-viera-lerus), and [Leyawiin pledged one soldier](#count-caros-pledge). The player closed all five gates and received Chancellor Ocato’s answer. The next audience is Count Andel Indarys in Cheydinhal. A separate replay is checking the [reused Gore Steeple](#the-blood-well-war-gate), where the first Leyawiin run closed prematurely.
 
 ## Chorrol's request
 
@@ -421,4 +421,20 @@ q=build/bruma-integration/replay/leyawiin-tower-door-cold-31
 s="$q/user/saves/Bendu_Olo"
 python3 scripts/verify_leyawiin_war_gate.py "$s/LeyawiinRightWarGate.omwsave" \
     "$s/LeyawiinThroughWarGate.omwsave" "$q/console.log"
+```
+
+
+## Count Caro's pledge
+
+Starting from the approach to the inner citadel, a second dungeon assignment led to Citadel 02. The player took its stone, received leveled item `041FD5` and two Fame points, and returned outside Leyawiin. Reloading preserved the reward and report objective at stage 44. The player returned to County Hall before sunrise and waited six hours. Count Caro answered **Aid for Bruma** with INFO `026EA3`. Stage 29 enables Leyawiin’s ally marker and soldier `03E472`. The pledge screenshot is `leyawiin-reset-report-31/LeyawiinSoldierPromised.jpg`.
+
+```sh
+r=build/bruma-integration/replay
+q="$r/leyawiin-reset-replay-31"
+n="$r/leyawiin-reset-report-31"
+s=user/saves/Bendu_Olo
+python3 scripts/verify_leyawiin_gate_closure.py "$q/$s/LeyawiinSigilStone.omwsave" "$q/console.log" \
+    "$q/$s/LeyawiinGateClosed.omwsave" "$n/$s/LeyawiinClosureReloaded.omwsave"
+python3 scripts/verify_leyawiin_soldier.py "$n/$s/LeyawiinClosureReloaded.omwsave" "$n/console.log" \
+    "$n/$s/LeyawiinSoldierPledged.omwsave" "$r/leyawiin-pledge-cold-31/$s/LeyawiinPledgeReloaded.omwsave"
 ```
