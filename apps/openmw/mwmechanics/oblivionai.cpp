@@ -239,6 +239,13 @@ namespace MWMechanics
                 && package.mLocationData.mReferenceKey.isNull();
         }
 
+        bool wandersAtReference(const ESM4::AIPackage& package)
+        {
+            return package.mPackageType == ESM4::AIPackageType::Wander
+                && package.mLocationData.mKind == ESM4::PackageLocationKind::NearReference
+                && package.mLocationData.mRadius == 0;
+        }
+
         void restrictWanderToReferenceRoom(const MWWorld::ESMStore& store, const ESM4::PackageLocation& location,
             const ESM4::PathgridGraph& graph, const osg::Vec3f& origin, std::vector<std::uint32_t>& candidates)
         {
@@ -3787,6 +3794,11 @@ namespace MWMechanics
                     return std::nullopt;
                 centreCell = reference->mCell;
                 origin = reference->mPosition;
+                if (wandersAtReference(record))
+                {
+                    live.mDestinationCell = centreCell;
+                    return origin;
+                }
             }
             const ESM4::PathgridGraph* graph = mWorld.mStore.getOblivionPathgridService().graphForCell(centreCell);
             if (graph == nullptr)
@@ -4281,7 +4293,7 @@ namespace MWMechanics
 
         if (record.mPackageType == ESM4::AIPackageType::Wander)
         {
-            if (wandersAtEditorLocation(record))
+            if (wandersAtEditorLocation(record) || wandersAtReference(record))
                 return resolveUnloadedDestination(record, live);
             if (const auto node = chooseWanderNode(actor, record, live))
             {
@@ -4924,7 +4936,8 @@ namespace MWMechanics
         const bool travelToReference = type == ESM4::AIPackageType::Travel
             && current.mLocationData.mKind == ESM4::PackageLocationKind::NearReference;
         if (type != ESM4::AIPackageType::Follow && type != ESM4::AIPackageType::Accompany
-            && type != ESM4::AIPackageType::Pursue && type != ESM4::AIPackageType::Escort && !travelToReference)
+            && type != ESM4::AIPackageType::Pursue && type != ESM4::AIPackageType::Escort && !travelToReference
+            && !wandersAtReference(current))
             return false;
         // Finish an already-entered boundary before considering another
         // target route. A moving leader must not make us oscillate on an edge.
@@ -5658,7 +5671,7 @@ namespace MWMechanics
             const bool movingTarget = live.mState.mPackageType == ESM4::AIPackageType::Follow
                 || live.mState.mPackageType == ESM4::AIPackageType::Accompany
                 || live.mState.mPackageType == ESM4::AIPackageType::Escort
-                || live.mState.mPackageType == ESM4::AIPackageType::Pursue;
+                || live.mState.mPackageType == ESM4::AIPackageType::Pursue || wandersAtReference(*current);
             if (movingTarget && live.mState.mDurationRemaining > std::max(0.f, duration) / 3600.f)
             {
                 const std::optional<osg::Vec3f> destination = resolveUnloadedDestination(*current, live);
@@ -8228,7 +8241,7 @@ namespace MWMechanics
             const bool movingTarget = live.mState.mPackageType == ESM4::AIPackageType::Follow
                 || live.mState.mPackageType == ESM4::AIPackageType::Accompany
                 || live.mState.mPackageType == ESM4::AIPackageType::Escort
-                || live.mState.mPackageType == ESM4::AIPackageType::Pursue;
+                || live.mState.mPackageType == ESM4::AIPackageType::Pursue || wandersAtReference(*current);
             if (movingTarget && live.mState.mDurationRemaining > std::max(0.f, duration) / 3600.f)
             {
                 ESM::FormKey refreshedTarget;

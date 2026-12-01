@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Bendu completed the detected route through Bad Medicine and accepted Whodunit? from Ocheeva. Continue from `dark-whodunit-31/user/saves/Bendu_Olo/DarkWhodunitRestored.omwsave`. The next objective is Fafnir outside Summitmist Manor in Skingrad. The unseen medicine exchange remains unverified.
+**Current checkpoint** — Whodunit? reached stage 15. Fafnir gave Bendu the key outside Summitmist Manor. Use `dark-summitmist-fafnir-32/user/saves/Bendu_Olo/DarkFafnirGaveKey.omwsave` for the entrance. Matilde’s three introduction choices disappear before the player can answer. Bad Medicine’s unseen branch remains unverified.
 
 ## Recruitment in Bruma
 
@@ -121,3 +121,7 @@ In `dark-sutch-detection-27` the same entrance save restored the player’s equi
 Teinaava’s Contract response (00C083) gave Bendu the abbey clue at stage 12. He bought 14 lockpicks from M’raaj-Dar, picked the level-40 abbey trapdoor on the eighth attempt and entered at stage 15. In the independent `dark-abbey-tunnels-30` run, Laenafil spotted him in the flooded passage. He fought through the guard post and reached Roderick in the upstairs bedroom. His blade killed Roderick and the journal advanced to 40. The original medicine stayed in the cabinet.
 
 Bendu returned through the abbey trapdoor, fast-travelled to Cheydinhal and used the Sanctuary well. Ocheeva was in the training room. Her original greeting (034896) awarded 50 gold, raised infamy from 6 to 7 and closed Bad Medicine. Her next Contract response (0275CA) started Whodunit? at stage 10. The six-save check in `scripts/verify_dark_medicine.py` passed through the independent `dark-whodunit-31` restart. It checked the journal, player death credit, medicine, poison, regular reward, absence of bonus finery, infamy and the next contract.
+
+## Whodunit?
+
+Fafnir’s Dark08FafnirStand package (085D65) specifies a Wander radius of zero at FafnirStandRef (085D64), beside the manor door. The original `dark-whodunit-31` replay selected a pathgrid destination over 3,000 units from the marker. By the time Bendu looked for him, Fafnir was over 5,000 units away. The corrected `dark-summitmist-fafnir-32` process loaded the same accepted contract, recomputed the saved destination and reached the marker. Fafnir greeted Bendu on his approach, gave him the Summitmist Manor Key (0837D1) and set stage 15. Three saves are checked in `fafnir-stand-saves-accepted.log`. All 50 AI checks passed in `fafnir-stand-engine-32`.
