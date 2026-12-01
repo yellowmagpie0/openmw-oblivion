@@ -7587,13 +7587,9 @@ namespace MWMechanics
         const bool inRange = distance <= helloDistance;
         const bool visible = inRange && !playerStats.isDead() && !actorStats.isDead() && !actorStats.isParalyzed()
             && !mWorld.isSwimming(actor) && getLOS(player, actor);
-        // A greeting interrupts an editor-location journey without
-        // completing it. This also recovers saves left in Wait by a greeting
-        // that already ended while the actor was away from their editor cell.
-        const auto* current = (ready || live.mState.mPhase == ESM4::PackagePhase::Wait) && live.mDestination
-                && !live.mDestinationCell.isNull() && live.mDestinationCell != live.mState.mCell
-            ? package(live.mState.mPackage) : nullptr;
-        const bool resumeJourney = current && wandersAtEditorLocation(*current);
+        // A greeting can interrupt the walk to a wander location in another cell.
+        const bool resumeJourney = live.mState.mPackageType == ESM4::AIPackageType::Wander
+            && live.mDestination && !live.mDestinationCell.isNull() && live.mDestinationCell != live.mState.mCell;
         if (ready && (!visible || distance >= resetDistance))
         {
             setPhase(live, resumeJourney ? ESM4::PackagePhase::Path : ESM4::PackagePhase::Wait);
@@ -7608,7 +7604,7 @@ namespace MWMechanics
             if (resumeJourney && live.mState.mPhase == ESM4::PackagePhase::Wait)
             {
                 setPhase(live, ESM4::PackagePhase::Path);
-                logEvent("dialogue-resume", live, "editor-location-journey");
+                logEvent("dialogue-resume", live, "cross-cell-wander");
             }
             return ready;
         }
@@ -9803,6 +9799,10 @@ namespace MWMechanics
             // Retry once against restored gate state when there is no
             // saved route cursor to compare with the restored topology.
             live.mStalledRouteRetryPending = stalledBeforeCrossCellRoute(saved);
+            // Older greetings could leave an actor waiting outside the destination cell.
+            if (saved.mPackageType == ESM4::AIPackageType::Wander && saved.mPhase == ESM4::PackagePhase::Wait
+                && saved.mHasDestination && !saved.mDestinationCell.isNull() && saved.mDestinationCell != saved.mCell)
+                live.mState.mPhase = ESM4::PackagePhase::Path;
             if (const auto* current = package(saved.mPackage); current && wandersAtEditorLocation(*current)
                 && saved.mPhase == ESM4::PackagePhase::Wait && saved.mDestinationCell == saved.mCell)
             {

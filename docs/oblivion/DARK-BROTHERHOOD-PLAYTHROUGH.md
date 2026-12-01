@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — The Lonely Wanderer reached stage 25. Bendu bought skooma from Nordinor, traded it for Faelian’s key and entered Lorkmir’s house. The campaign save is `build/bruma-integration/replay/dark-faelian-shift-24/user/saves/Bendu_Olo/DarkInsideLorkmirsHouse.omwsave`. Faelian stopped walking after the conversation and is still outside. Verify that he resumes his trip, then check the private kill, Ocheeva’s reward and the next contract.
+**Current checkpoint** — The Lonely Wanderer reached stage 40. Bendu killed Faelian inside Lorkmir’s house and returned to the Sanctuary through the well. The campaign save is `build/bruma-integration/replay/dark-faelian-greeting-25/user/saves/Bendu_Olo/DarkBeforeOcheevaWandererReport.omwsave`. Collect Ocheeva’s bonus, accept the next contract and verify both across a restart.
 
 ## Recruitment in Bruma
 
@@ -101,3 +101,7 @@ Nordinor offered five bottles of skooma at midnight. One cost 121 gold and Bendu
 Bendu sold an unowned guild potion to Nordinor for 29 gold, then bought one skooma for 121. The purchase left 22 gold and four bottles in merchant stock. In `dark-bravil-funds-23`, Faelian was still travelling toward his expired Waterfront shift at noon. After five hours of waiting he was in the Temple District, past the 5 p.m. end of his visit to Lorkmir’s house. The checkpoints are `DarkWaitingAtLorkmirs` and `DarkFaelianMissedAppointment`.
 
 The repaired runtime loaded the same noon checkpoint in `dark-faelian-shift-24`. Faelian selected the house package (02F882) immediately. After the same initial three-hour wait he entered the Elven Gardens at 15.07. Bendu met him on foot, traded the skooma for Lorkmir’s House Key (017833) and opened the house with it. The AI trace is `dark-faelian-shift-24-ai.jsonl`. All 50 OblivionAiTest cases passed in `faelian-shift-engine-24`. After the conversation the trace recorded a separate visibility-loss transition into Wait outside the house.
+
+At `843c556e78`, the greeting ended with Faelian in Wait outside the house despite a saved destination inside. In `dark-faelian-greeting-25`, the repaired runtime restored the key exchange, resumed his walk when Bendu moved away and crossed the house door at 15.51. The separate `dark-faelian-restore-25` process started from the older, already-stuck Wait save. Faelian also entered the house in that replay (`DarkRecoveredFaelianJourney`). All 50 AI engine tests passed in `faelian-greeting-engine-25`.
+
+The campaign continued from the first replay. The Languorwine Blade killed Faelian inside the house. The death callback credited Bendu and the journal advanced to 40. The before/after saves are `DarkFaelianInPrivate` and `DarkFaelianKilledInPrivate`. Bendu fast-travelled to Cheydinhal and used the Sanctuary Well Key from Vicente’s previous contract to enter through the well (01E550).
