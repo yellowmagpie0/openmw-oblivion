@@ -553,6 +553,7 @@ namespace MWWorld
         std::size_t updateOblivionPendingGetUpLoads(SceneUtil::WorkQueue& queue);
         bool advanceOblivionGetUpPlayback(MWRender::Animation& animation, const Ptr& actor, float duration);
         unsigned getOblivionPlayerSitting() const;
+        unsigned getOblivionSleeping(const ESM::FormKey& actor, const Ptr& resident) const;
         unsigned getOblivionSitting(const ESM::FormKey& actor, const Ptr& resident) const;
         bool updateOblivionNpcFurniture(MWRender::Animation& animation, const Ptr& actor, float duration, bool interrupted);
         bool rotateOblivionFurnitureView(float yaw, bool absolute = false);

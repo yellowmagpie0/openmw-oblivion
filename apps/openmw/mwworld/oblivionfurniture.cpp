@@ -1,4 +1,6 @@
 #include "worldimp.hpp"
+#include "../mwbase/environment.hpp"
+#include "../mwbase/windowmanager.hpp"
 #include "cellstore.hpp"
 #include "class.hpp"
 #include "esmstore.hpp"
@@ -384,6 +386,27 @@ namespace MWWorld
         if (!resources.bind(animation, index, frame, true))
             throw std::runtime_error("Furniture pose could not be published");
         return true;
+    }
+
+    unsigned World::getOblivionSleeping(const ESM::FormKey& actor, const Ptr& resident) const
+    {
+        if (actor == ESM::FormKey::dynamic("player", 1))
+        {
+            auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
+            return windows && windows->getPlayerSleeping() ? 3 : 0;
+        }
+        const auto* view = resident.isEmpty() ? nullptr
+            : dynamic_cast<const MWRender::ESM4NpcAnimation*>(getAnimation(ConstPtr(resident)));
+        if (view && view->mPackageSeat)
+        {
+            const auto* base = mStore.search<ESM4::Furniture>(view->mPackageSeat->mResources->mIdentity.mBase);
+            return base && (base->mActiveMarkerFlags & 0x80000000u) ? view->mPackageSeat->mPhase : 0;
+        }
+        const auto* ai = mOblivionAi ? mOblivionAi->state(actor) : nullptr;
+        if (ai && ai->mPackageType == ESM4::AIPackageType::Sleep
+            && (ai->mPhase == ESM4::PackagePhase::Act || ai->mPhase == ESM4::PackagePhase::Wait))
+            return 3;
+        return 0;
     }
 
     unsigned World::getOblivionSitting(const ESM::FormKey& actor, const Ptr& resident) const

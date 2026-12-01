@@ -2184,12 +2184,9 @@ namespace MWMechanics
                     return value(mWorld.getOblivionScriptManager() && mWorld.getOblivionScriptManager()->isUnconscious(subjectKey));
                 if (function == "GetSitting")
                     return value(mWorld.getOblivionSitting(subjectKey, loadedPtrFor(subjectKey)));
-                const bool sleeping = ai != nullptr && ai->mPackageType == ESM4::AIPackageType::Sleep
-                    && (ai->mPhase == ESM4::PackagePhase::Act || ai->mPhase == ESM4::PackagePhase::Wait);
-                return value(function == "IsRidingHorse" ? ai != nullptr && !ai->mMount.isNull()
-                                                           : sleeping
-                    ? 1.0
-                    : 0.0);
+                if (function == "GetSleeping")
+                    return value(mWorld.getOblivionSleeping(subjectKey, loadedPtrFor(subjectKey)));
+                return value(ai != nullptr && !ai->mMount.isNull());
             }
             if (function == "GetFactionRank")
                 return value(mWorld.getOblivionFactionRank(subjectKey, parameterKey));
@@ -2841,11 +2838,6 @@ namespace MWMechanics
             const ESM4::RuntimeActorAiState& currentAi = actorKey(subjectPtr) == live.mState.mActor
                 ? live.mState
                 : subjectAi != nullptr ? *subjectAi : emptyAi;
-            const auto sleeping = [&]() {
-                return currentAi.mPackageType == ESM4::AIPackageType::Sleep
-                    && (currentAi.mPhase == ESM4::PackagePhase::Act
-                        || currentAi.mPhase == ESM4::PackagePhase::Wait);
-            };
             if (function == "GetCurrentTime")
                 return value(now().mHour);
             if (function == "GetLocked")
@@ -3004,7 +2996,7 @@ namespace MWMechanics
                 return value(ESM4::nativeGetDetected(detection(subjectPtr, comparison)) ? 1.0 : 0.0);
             }
             if (function == "GetSleeping")
-                return value(sleeping() ? 1.0 : 0.0);
+                return value(mWorld.getOblivionSleeping(actorKey(subjectPtr), subjectPtr));
             if (function == "GetAttacked")
                 return value(nativeStats().getAttacked() ? 1.0 : 0.0);
             if (function == "GetFactionRank")

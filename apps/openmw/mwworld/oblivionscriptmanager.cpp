@@ -2904,6 +2904,8 @@ namespace MWWorld
             trace("setinchargen enabled=" + std::string(enabled ? "true" : "false"));
             return std::int64_t(0);
         }
+        if (name == "getsleeping")
+            return std::int64_t(mWorld.getOblivionSleeping(ESM4::runtimeReferenceKey(objectKey()), objectPtr()));
         if (name == "getsitting")
         {
             const auto key = ESM4::runtimeReferenceKey(objectKey());
