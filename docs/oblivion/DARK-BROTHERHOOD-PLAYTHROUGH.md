@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Permanent Retirement is complete with the desk bonus. Bendu has read Lucien’s orders and left the sanctuary for Fort Farragut. Continue the meeting from the `dark-farragut-road-51` campaign. Bad Medicine’s unseen route and Shadowhunt’s ranged enchantment remain open. The later contracts through the first Whispers of Death still require playthrough evidence.
+**Current checkpoint** — Of Secret and Shadow is complete. Lucien gave Bendu the Purification orders at Fort Farragut. Continue the seven sanctuary targets from the `dark-purification-return-52` campaign. Bad Medicine’s unseen route and Shadowhunt’s ranged enchantment remain open. The later contracts through the first Whispers of Death still require playthrough evidence.
 
 ## Recruitment in Bruma
 
@@ -163,3 +163,11 @@ Bendu took the finger from Phillida’s corpse. Initially the finger entered his
 In the campaign replay `dark-rose-swim-47`, Bendu shot Phillida on his afternoon swim route. The Rose struck him for 10.87 physical damage, his OnHitWith script killed him and his OnDeath advanced the journal. Bendu did not see him enter the water. In `dark-watch-office-49` Bendu took the finger and Imperial Watch Office Key, travelled to the Prison District and used the key on the level-90 inner door. He opened the level-30 desk with one ordinary lockpick attempt. Placing the finger inside advanced the journal to 40. Ocheeva’s greeting (035E00) paid the contract and the 500-gold bonus, bringing gold from 116 to 666. Infamy rose from 8 to 9, the faction rank became Assassin (3), and her next greeting (035E02) supplied Lucien’s sealed orders.
 
 The inventory initially rejected the unenchanted letter (035E03) as an unsupported spell scroll. After the book-use change its OnEquip ran, but the reader showed an empty sheet. The inventory projection had selected TES3 formatting, which truncated the untagged text. `dark-lachance-orders-text-50b` reopened the unread save and displayed the instructions through Lucien’s signature. Closing it revealed Fort Farragut and enabled Lucien (02FD77). `dark-farragut-road-51` loaded and resaved the result before Bendu left through the sanctuary well. The seven binary saves passed `scripts/verify_dark_retirement.py`, including the scripted item’s persistent read flag, the Assassin promotion, the desk contents and the map reveal. Nine focused book, scroll and script tests passed in `lachance-orders-text-engine-50b`.
+
+## Of Secret and Shadow
+
+Bendu walked from Cheydinhal’s East Gate and entered Fort Farragut by the main door (0174F5). The entrance lever (06BDDD) raised the first portcullis. After falling into the pit he climbed the lower passage and reached the final lever (017C7A). One Dark Guardian had already killed another. When the lever set its SkeletonKill flag, the remaining five died and the portcullis (002405) opened. Bendu walked into Lucien’s chamber and the Speaker initiated the conversation.
+
+Lucien’s response (032BEC) completed Of Secret and Shadow and opened The Purification at stage 10. Bendu received one poisoned apple and one Summon Rufio scroll. The stock dialogue assigns Brotherhood rank 5 at this meeting. The original stage-100 script stops Permanent Retirement, so the handoff quest itself retains its running flag at 100. The campaign preserves that behavior.
+
+In `dark-purification-return-52`, a fresh process loaded the accepted orders. The three binary saves passed `scripts/verify_dark_purification_orders.py` in `farragut-meeting-restart-52.log`. They cover both gate activations, the journals, gifts, rank, the seven new faction memberships and the removal of essential status from Ocheeva, Vicente and Teinaava. Bendu then climbed the rope ladder to the hollow tree outside.
