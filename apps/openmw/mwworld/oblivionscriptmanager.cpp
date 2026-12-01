@@ -3426,11 +3426,21 @@ namespace MWWorld
             const Ptr marker = markerKey ? ptrFor(*markerKey) : Ptr{};
             if (!ptr.isEmpty() && !marker.isEmpty())
             {
-                const ESM::Position& position = marker.getRefData().getPosition();
-                const Ptr moved = mWorld.moveObject(ptr, marker.getCell(), position.asVec3(), true, true);
+                const auto position = marker.getRefData().getPosition();
+                auto destination = position.asVec3();
+                for (std::size_t axis = 0; axis < 3 && axis + 1 < arguments.size(); ++axis)
+                    destination[axis] += static_cast<float>(ObScript::asNumber(argument(axis + 1)));
+                const bool changedCell = ptr.getCell() != marker.getCell();
+                const Ptr moved = mWorld.moveObject(ptr, marker.getCell(), destination, true, true);
                 mWorld.rotateObject(moved, osg::Vec3f(position.rot[0], position.rot[1], position.rot[2]));
                 if (auto* ai = oblivionAi())
+                {
                     ai->onExternalPlacement(moved);
+                    // A cross-cell arrival can select a greeting before the
+                    // actor resumes a travel package from the previous cell.
+                    if (changedCell && moved != mWorld.getPlayerPtr() && ai->handles(moved))
+                        ai->evaluatePackage(moved);
+                }
                 trace("moveto ref=" + objectKey().serialize() + " marker=" + markerKey->serialize());
             }
             return std::int64_t(0);

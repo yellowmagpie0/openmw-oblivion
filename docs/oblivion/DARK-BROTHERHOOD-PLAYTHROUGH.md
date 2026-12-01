@@ -2,6 +2,8 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
+**Current checkpoint** — A Knife in the Dark, stage 30. Rufio is dead and Lucien has given Bendu the Black Door password. Continue from `build/bruma-integration/replay/dark-sanctuary-road-03/user/saves/Bendu_Olo/DarkSanctuaryPasswordReloaded.omwsave`. The next acceptance check is entering the Cheydinhal sanctuary and meeting Ocheeva.
+
 ## Recruitment in Bruma
 
 The starting save is `build/bruma-integration/replay/joined-azura-shrine-cold-39/user/saves/Bendu_Olo/JoinedAzuraGuildGlowDustBeforeBed.omwsave`. Bendu has access to a guild bed. Dark00General is running, Dark01Knife is stopped at stage zero and the murder count is zero.
@@ -23,3 +25,10 @@ In `dark-first-visit-02` the same bed triggered the chill message, interrupted s
 Lucien's departure script separately reported an unsupported AddSpell for his fade. Reproduce from the pre-sleep save to check the fade when implementing spell addition. The trip to the Inn of Ill Omen and the rest of the quest line are open.
 
 Lucien's fade was replayed from the pre-sleep checkpoint in `dark-first-visit-03`. His original script granted ability 066C40 after dialogue and his Chameleon actor value rose to 50. The original executable initializes CHML with fixed actor value 46 and flags 0100007A at 00417B27. The authored spell is a self ability with magnitude 50. The independently loaded and resaved `dark-fade-cold-03` checkpoint retained a single owned effect and magnitude 50. The sleep, greeting and contract also passed on this replay. All 636 Python tests passed in `build/oblivion-compat/dark-brotherhood/fade-python-01`. The ongoing Green Road run uses the earlier stage-10 checkpoint.
+
+
+## Rufio and the second visit
+
+Bendu travelled to Bay Roan Stables and followed 104 pathgrid points to the Inn of Ill Omen. He entered the trapdoor and Rufio's room. At `b876eb67fe`, killing Rufio advanced the journal to 20. Lucien interrupted sleep again but resumed his old Fort Farragut travel package (066C41) and left through two doors without giving the password. The failure is in `dark-rufio-01`.
+
+After correcting cross-cell scripted movement, `dark-rufio-final-03` replayed the fight, one death callback, bed activation and greeting in a single process. Lucien selected the greeting package (0CD3FC), spoke response 022504 and gave the password in response 022BA9. The journal reached stage 30. The independent `dark-sanctuary-road-03` load and resave retained Rufio's death credit, stages 10/20/30 and the password.
