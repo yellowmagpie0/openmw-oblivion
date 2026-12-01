@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Bendu completed A Watery Grave, accepted Accidents Happen and returned to Baenlin’s cellar hatch with four lockpicks. Resume from `build/bruma-integration/replay/dark-baenlin-09/user/saves/Bendu_Olo/DarkSupplierReloaded.omwsave`. The next acceptance check is dropping the mounted head on Baenlin while leaving Gromm alive.
+**Current checkpoint** — Bendu earned the Accidents Happen bonus and accepted Scheduled for Execution. Resume from `build/bruma-integration/replay/dark-execution-11/user/saves/Bendu_Olo/DarkAccidentsReloaded.omwsave`. The next acceptance check is reaching Valen Dreth via the prison sewers and reporting back without killing any guards.
 
 ## Recruitment in Bruma
 
@@ -62,3 +62,9 @@ The rebuilt `dark-black-band-06` run loaded the pre-report save. Vicente’s ord
 Bendu broke his remaining picks on Baenlin’s level-20 cellar hatch. In the sanctuary quarters, M’raaj-Dar refused his unowned Glow Dust. The original merchant’s AIDT services include ingredients. The engine excluded that category from both the offer selection and the transaction.
 
 Replaying `dark-accidents-06`’s `DarkBeforeSupplier` save in `dark-supplier-08`, M’raaj-Dar bought one Glow Dust for 19 gold and sold four lockpicks for five gold each. Bendu returned to the hatch with two gold. The independently loaded and resaved `DarkSupplierReloaded` in `dark-baenlin-09` retained the purse, four picks, 26 picks in the merchant chest and the merchant’s ownership of the Glow Dust. `scripts/verify_dark_supplier.py` checks the three campaign saves. Eighteen component checks passed in `supplier-components-08`.
+
+## Accidents Happen
+
+Bendu waited until evening, picked the cellar hatch and entered Baenlin’s basement. His last two picks broke at the upstairs door on the first attempt. After reloading the basement save, he searched a food barrel, opened the upstairs door and reached the crawlspace. Baenlin’s native chair package seated him at 02D0A1. Bendu removed the fastenings while Gromm was alive. Both object animations played, control returned to the player and Baenlin died without player kill credit. The journal advanced to 20.
+
+Bendu left by the front door and returned to Vicente. Greeting 023F7C awarded level-one Sufferthorn (0347EB), 50 gold, the Slayer rank and one infamy. Vicente then gave Bendu the Imperial City Sewers Key. The pre-report and rewarded saves are in `dark-baenlin-10`. An independent process loaded the accepted prison contract and resaved it in `dark-execution-11`. `scripts/verify_dark_accidents.py` checks the full 10/15/20/100 bonus journal, Gromm’s survival, Baenlin’s scripted death, the broadsheet, dagger, gold, faction rank and next contract/key across restart.
