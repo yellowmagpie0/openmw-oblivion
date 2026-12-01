@@ -142,6 +142,12 @@ The player left the sewers through Fathis Ules' basement and house, travelled to
 
 A fresh process kept the three journal entries, all four Commentaries, the key and Tar-Meena's two study copies. The lobby exit shows the Tomb of Prince Camarril as the next objective. The local audit is `build/bruma-integration/replay/joined-cipher-audit-39.json`. Continue at the lobby exit from `joined-cipher-cold-39/user/saves/Bendu_Olo/JoinedCipherGreenEmperorWayReloaded.omwsave` under the replay directory. [Tar-Meena's cipher](TAR-MEENAS-CIPHER.md) · [Noon inscription](GREEN-EMPEROR-WAY.md)
 
+### Joined noon inscription and Lake Arrius lead
+
+The player left the lobby, travelled by map to the Imperial City Palace and found the illuminated tomb. After the animation faded, activating the stone left The Path of Dawn at stage 93. The player waited 23 hours through the normal menu, saw the red map return and activated the tomb inside the noon window. The Path of Dawn completed at stage 100, Fame increased from four to five and Dagon Shrine began at stage 10.
+
+A fresh process preserved the four Commentaries, Volume IV's released quest-item flag, the Sunken Sewers key and the visible, unvisited Lake Arrius marker. It also retained the doorkeeper's key and Baurus's rearmed inventory. The local audit is `build/bruma-integration/replay/joined-noon-inscription-audit-39.json`. Continue from `joined-noon-cold-39/user/saves/Bendu_Olo/JoinedNoonLakeArriusLeadReloaded.omwsave` under the replay directory. [Noon inscription](GREEN-EMPEROR-WAY.md) · [Lake Arrius Caverns](LAKE-ARRIUS-CAVERNS.md)
+
 ## Current implementation
 
 Quest routes now include locked teleport doors when the player carries their authored key. The reported siege stage 40 save held the Sigil Keep Key, and the installed master assigns it to the doors to Sigillum Sanguis. The regression checks that acquiring and removing a key changes the marker without opening the door. Nineteen focused Windows tests passed in `build-windows/checks-5179c8913a3a400d9faf860276cb06c0`. The route to the stone still needs a gameplay check.
