@@ -52,7 +52,7 @@ namespace MWWorld
             const auto* ammo = store.get<ESM4::Ammunition>().search(ammoKey);
             return bow && ammo && !(bow->mFlags & ESM4::Rec_Deleted) && !(ammo->mFlags & ESM4::Rec_Deleted)
                 && bow->mData.type == 5 && (ammo->mData.mFlags & ~1u) == 0
-                && bow->mEnchantment.isZeroOrUnset() && ammo->mEnchantment.isZeroOrUnset()
+                && oblivionInstantBowEffects(store, *bow) && ammo->mEnchantment.isZeroOrUnset()
                 && ammo->mAmmoEffects.empty() && !ammo->mModel.empty();
         }
     }
@@ -119,6 +119,7 @@ namespace MWWorld
         arrow.mAmmunition = launch.mAmmunition;
         arrow.mCell = actor.getCell()->getCell()->getEsm4().mFormKey;
         arrow.mDamage = launch.mDamage;
+        arrow.mEnchanted = launch.mEnchanted;
         arrow.mGravityFactor = launch.mGravityFactor;
         const auto* ammunition = mStore.get<ESM4::Ammunition>().search(launch.mAmmunition);
         arrow.mModel = Misc::ResourceHelpers::correctMeshPath(ammunition->mModel.getNormalized()).value();
@@ -269,10 +270,12 @@ namespace MWWorld
                         const auto* ammo = mStore.get<ESM4::Ammunition>().search(it->second.mAmmunition);
                         const bool ignoresResistance = (bow->mData.flags & 1u) || (ammo->mData.mFlags & 1u);
                         const auto resolved = MWMechanics::resolveOblivionArrowContact(*this, caster, target,
-                            it->second.mDamage, ignoresResistance, MWMechanics::oblivionNormalizedDifficulty(Settings::game().mDifficulty));
+                            it->second.mDamage, ignoresResistance, MWMechanics::oblivionNormalizedDifficulty(Settings::game().mDifficulty),
+                            it->second.mEnchanted ? bow : nullptr);
                         if (!resolved) throw std::runtime_error("native arrow mitigation is unsupported");
                         MWMechanics::OblivionPhysicalContactDeltas deltas;
-                        deltas.mVictimHealth = -resolved->mHealth;
+                        deltas.mVictimHealth = -(resolved->mHealth + resolved->mEnchantmentHealth);
+                        deltas.mVictimMagicka = -resolved->mEnchantmentMagicka;
                         deltas.mVictimBlockFatigue = -resolved->mBlockFatigueDebit;
                         deltas.mConditionChanges = resolved->mVictimConditionChanges;
                         deltas.mRandomTransition = resolved->mRandomTransition;
@@ -291,7 +294,7 @@ namespace MWWorld
                             mOblivionCombat->consumeAction(contact, it->second.mCaster);
                             throw;
                         }
-                        damage = resolved->mHealth;
+                        damage = -deltas.mVictimHealth;
                     }
                 }
                 if (it->second.mCaster == ESM::FormKey::dynamic("player", 1)
@@ -401,6 +404,7 @@ namespace MWWorld
         for (const auto& [id, arrow] : state.mNativeArrowProjectiles)
         {
             if (!supportedArrow(mStore, arrow.mBow, arrow.mAmmunition)
+                || (arrow.mEnchanted && mStore.get<ESM4::Weapon>().search(arrow.mBow)->mEnchantment.isZeroOrUnset())
                 || !mStore.get<ESM4::Cell>().search(arrow.mCell))
                 throw std::invalid_argument("saved native arrow source no longer resolves");
             if (arrow.mCaster != ESM::FormKey::dynamic("player", 1))

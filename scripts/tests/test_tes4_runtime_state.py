@@ -817,6 +817,15 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         self.assertEqual(loaded["native_arrow_projectiles"], [arrow])
         self.assertEqual(state_io.encode_payload(loaded), wire)
         self.assertEqual(math.copysign(1., loaded["native_arrow_projectiles"][0]["position"][1]), -1.)
+        current = copy.deepcopy(state)
+        current["schema_version"] = 115
+        for charged in (True, False):
+            current["native_arrow_projectiles"][0]["enchanted"] = charged
+            decoded = state_io.decode_payload(state_io.encode_payload(current))
+            self.assertIs(decoded["native_arrow_projectiles"][0]["enchanted"], charged)
+        current["schema_version"] = 114
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(current)
         for mutation in ({"caster": "content:oblivion.esm:001234"}, {"id": 2},
                          {"gravity_factor": -1.}, {"damage": math.nan}, {"model": ""}):
             bad = copy.deepcopy(state)

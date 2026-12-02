@@ -5,6 +5,13 @@
 #include <components/esm/gameprofile.hpp>
 #include <components/esm4/combatsettings.hpp>
 
+namespace ESM4
+{
+    struct Enchantment;
+    struct EffectSetting;
+    struct Weapon;
+}
+
 namespace MWWorld
 {
     class ESMStore;
@@ -17,6 +24,17 @@ namespace MWWorld
         ESM4::CombatStyleStandard mStandard;
         ESM4::CombatStyleAdvanced mAdvanced;
     };
+
+    const ESM4::EffectSetting* oblivionWeaponEffect(const ESMStore& store, std::uint32_t code);
+    std::optional<float> oblivionWeaponEnchantmentCost(const ESMStore& store, const ESM4::Enchantment& enchantment,
+        std::span<const ESM4::GameSetting* const> settings);
+
+    struct OblivionInstantBowEffects
+    {
+        float mHealthDamage = 0;
+        float mMagickaDamage = 0;
+    };
+    std::optional<OblivionInstantBowEffects> oblivionInstantBowEffects(const ESMStore& store, const ESM4::Weapon& bow);
 
     struct OblivionArrowLaunchInput
     {
@@ -42,6 +60,7 @@ namespace MWWorld
         float mSpeed;
         float mGravityFactor;
         float mShotFatigueDebit;
+        bool mEnchanted = false;
     };
 
     // Read-only launch snapshot from winning TES4 records and caller-resolved

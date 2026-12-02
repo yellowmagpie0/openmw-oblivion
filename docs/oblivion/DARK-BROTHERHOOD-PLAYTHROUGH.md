@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Bendu finished the continuous course from recruitment through the first Whispers of Death payment. The weekly assignment became available again on day 63. Alval Uvani’s mead route also reached the contract kill after a cold restart. The remaining checks cover Bad Medicine’s unseen route and Shadowhunt’s ranged enchantment.
+**Current checkpoint** — Bendu finished the continuous course from recruitment through the first Whispers of Death payment. The weekly assignment became available again on day 63. Alval Uvani’s mead route also reached the contract kill after a cold restart. Bendu also fired the earned Shadowhunt with the Rose of Sithis and completed the Phillida kill. Bad Medicine’s unseen route is the remaining gameplay check.
 
 ## Recruitment in Bruma
 
@@ -156,7 +156,7 @@ In `dark-phillida-awake-42`, loading the already-stuck afternoon save completed 
 
 The four-save inventory comparison in `phillida-armor-saves-45.log` tracks each of the six pieces. Before the fix Phillida wore all six during his swim package. Afterward he carried all six unequipped at the pond. A separate process restored that save, confirmed the same inventory, and advanced to his evening meal (1778E8), when he wore all six again. All 51 focused AI and apparel tests passed in `phillida-armor-focused-44.log`.
 
-Shadowhunt and the Rose could be equipped together, but the ranged controller refused the enchanted bow and also excluded the Rose’s ammunition flag. Shadowhunt’s enchantment remains open. Bendu picked up an iron bow in the Leyawiin barracks and equipped it with the Rose. For the next afternoon’s shot, the overnight wait had left Phillida near the pond with no armor equipped, still travelling to an expired sleep assignment. His scheduled swim was observed separately in the prior afternoon.
+Shadowhunt and the Rose could be equipped together, but the ranged controller refused the enchanted bow and also excluded the Rose’s ammunition flag. The later Shadowhunt replay below used the earned bow. Bendu picked up an iron bow in the Leyawiin barracks and equipped it with the Rose. For the next afternoon’s shot, the overnight wait had left Phillida near the pond with no armor equipped, still travelling to an expired sleep assignment. His scheduled swim was observed separately in the prior afternoon.
 
 In `dark-rose-contact-46` two shots missed. Bendu restored the pre-shot save and tracked Phillida on the road. The Rose struck 015EB0 for 9.69 physical damage. The projectile dispatched OnHitWith using ammunition 03266D and the original script (035E0A) checked armor, killed Phillida and advanced the journal to 20. Three binary saves checked in `rose-contact-saves-46.log` retain the arrow before the shot, consume it on impact and persist the script’s Arrow local. The 39 focused bow, arrow and hit-script tests passed in `rose-contact-tests-46/engine.log`. The first verification wrapper detected a source change during the build. The subsequent combined gate, `phillida-integration-48`, passed all 89 tests with matching source fingerprints.
 
@@ -378,3 +378,12 @@ In `dark-alval-sunday-93`, the nine-hour wait ended with Alval back in Bruma. He
 In `dark-alval-meal-94`, the same wait brought Alval home. He walked downstairs, took the mead at 18.09 and drank it. His script restrained him five seconds later. In the fresh `dark-alval-reaction-cold-94` process, the cupboard was empty, Alval was still restrained and the allergy had run once. Bendu killed him beside the cupboard with his Silver Dagger. A Matter of Honor reached 20 with player death credit. The original campaign separately verified the Market District handoff from stage 20.
 
 Eight binary saves passed `scripts/verify_dark_alval_mead.py`, covering the purchase, cupboard transfer, earlier failed dinner, corrected approach, allergy, restart and contract kill. The report, package trace and script events are in `alval-meal-94`. The 54 AI, item-transfer and script-global engine checks are in `alval-meal-engine-94b`.
+
+
+## Shadowhunt and the Rose of Sithis
+
+In original Oblivion 1.2.0416, a level-one Shadowhunt spent 12 charge when an arrow hit a wall. At four charge it could still fire a physical arrow. Against Alval, a charged hit lowered both health and magicka. An ordinary bow with the same base damage lowered health alone. Screenshots and executable identity are in `original-shadowhunt-93`. Shadowhunt’s four authored effects have zero duration. Their magnitudes contribute to the charge cost. The fork applies immediate health and magicka damage and gives the released arrow its own charged state, including in flight across saves.
+
+Bendu resumed at `DarkRoseSwimInSight` with Shadowhunt and the Rose already earned. He equipped Shadowhunt and shot Phillida. The Rose hit event advanced Permanent Retirement to stage 20. The bow fell from 100 charge to 88, one arrow was spent and Phillida’s magicka fell from 122 to 117. A missed shot from the same checkpoint left Phillida alive at full magicka and cost the same charge. The independent `dark-shadowhunt-cold-98` process retained the hit, charge and quest result. The four binary saves passed `scripts/verify_dark_shadowhunt.py`. The result is in `shadowhunt-98/campaign-saves.log` under the Dark Brotherhood evidence directory.
+
+The 26 bow, launch and charge checks in `shadowhunt-engine-98` and 25 contact and projectile checks in `shadowhunt-contact-98` passed. The integration run in `db-integration-98b` passed all 1,146 selected TES4 component tests in both the normal and ASan/UBSan builds, plus all 637 Python tests.

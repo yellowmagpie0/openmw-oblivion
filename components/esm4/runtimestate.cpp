@@ -2782,6 +2782,8 @@ namespace ESM4
         for (const auto& [id, projectile] : mNativeArrowProjectiles)
         {
             projectile.validate();
+            if (projectile.mEnchanted && mVersion < 115)
+                throw std::runtime_error("Charged arrow flight requires runtime-state version 115");
             if (!id || id >= mNextArrowProjectile || !nativeActors.contains(projectile.mCaster))
                 throw std::runtime_error("Dangling native arrow caster or serial");
         }
@@ -4478,6 +4480,7 @@ namespace ESM4
                 writer.floating(arrow.mDamage); writer.floating(arrow.mGravityFactor);
                 writer.floating(arrow.mDistance); writer.floating(arrow.mMaximumDistance);
                 writer.string(arrow.mModel);
+                if (mVersion >= 115) writer.integer<std::uint8_t>(arrow.mEnchanted);
             }
         }
         if (mVersion >= 106)
@@ -6087,6 +6090,12 @@ namespace ESM4
                 arrow.mDamage = reader.float32(); arrow.mGravityFactor = reader.float32();
                 arrow.mDistance = reader.float32(); arrow.mMaximumDistance = reader.float32();
                 arrow.mModel = reader.string();
+                if (result.mVersion >= 115)
+                {
+                    const auto charged = reader.integer<std::uint8_t>();
+                    if (charged > 1) throw std::runtime_error("Invalid charged arrow flag");
+                    arrow.mEnchanted = charged != 0;
+                }
                 result.mNativeArrowProjectiles.emplace(id, std::move(arrow));
             }
         }
@@ -7952,7 +7961,9 @@ namespace ESM4
                 stream << ",\"gravity_factor\":"; number(arrow.mGravityFactor);
                 stream << ",\"distance\":"; number(arrow.mDistance);
                 stream << ",\"maximum_distance\":"; number(arrow.mMaximumDistance);
-                stream << ",\"model\":\"" << escapeJson(arrow.mModel) << "\"}";
+                stream << ",\"model\":\"" << escapeJson(arrow.mModel) << '\"';
+                if (mVersion >= 115) stream << ",\"enchanted\":" << (arrow.mEnchanted ? "true" : "false");
+                stream << '}';
             }
             stream << ']';
         }

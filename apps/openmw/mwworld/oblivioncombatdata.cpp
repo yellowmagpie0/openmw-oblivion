@@ -3,6 +3,7 @@
 #include "esmstore.hpp"
 #include <components/esm/records.hpp>
 #include <components/esm4/combatstylepolicy.hpp>
+#include <components/esm4/weaponenchantment.hpp>
 
 #include <cmath>
 #include <limits>
@@ -12,6 +13,75 @@
 
 namespace MWWorld
 {
+    const ESM4::EffectSetting* oblivionWeaponEffect(const ESMStore& store, std::uint32_t code)
+    {
+        const ESM4::EffectSetting* result = nullptr;
+        std::set<ESM::FormId> seen;
+        for (const auto& entry : store.get<ESM4::EffectSetting>())
+            if (seen.insert(entry.mId).second)
+                if (const auto* effect = store.get<ESM4::EffectSetting>().search(entry.mId);
+                    effect && effect->mEffectCode == code)
+                {
+                    if (result) return nullptr;
+                    result = effect;
+                }
+        return result;
+    }
+
+    std::optional<float> oblivionWeaponEnchantmentCost(const ESMStore& store, const ESM4::Enchantment& enchantment,
+        std::span<const ESM4::GameSetting* const> settings)
+    {
+        if (!enchantment.mData || enchantment.mData->mType != 2 || (enchantment.mData->mFlags & ~1u))
+            return {};
+        const bool manual = enchantment.mData->mFlags & 1;
+        std::vector<ESM4::WeaponEnchantmentCostEffect> costs;
+        if (!manual)
+            for (const auto& effect : enchantment.mEffects)
+            {
+                const auto* setting = oblivionWeaponEffect(store, effect.mId);
+                if (!setting || !setting->mData || effect.mScriptEffect) return {};
+                const auto flags = setting->mData->mFlags;
+                costs.push_back({setting->mData->mBaseCost, effect.mMagnitude, effect.mArea, effect.mDuration,
+                    effect.mRange, bool(flags & 0x100), bool(flags & 0x200), bool(flags & 0x80), bool(flags & 0x400000)});
+            }
+        return ESM4::weaponEnchantmentCost(manual ? std::optional(enchantment.mData->mCost) : std::nullopt,
+            costs, ESM4::buildWeaponEnchantmentCostSettings(settings));
+    }
+
+    std::optional<OblivionInstantBowEffects> oblivionInstantBowEffects(const ESMStore& store, const ESM4::Weapon& bow)
+    {
+        OblivionInstantBowEffects result;
+        if (bow.mEnchantment.isZeroOrUnset()) return result;
+        const auto* enchantment = store.get<ESM4::Enchantment>().search(bow.mEnchantment);
+        if (!enchantment || !enchantment->mData || enchantment->mData->mType != 2
+            || (enchantment->mData->mFlags & ~1u) || enchantment->mEffects.empty()) return {};
+        for (const auto& effect : enchantment->mEffects)
+        {
+            if (effect.mScriptEffect || effect.mRange != 1 || effect.mArea || effect.mDuration) return {};
+            const auto* setting = oblivionWeaponEffect(store, effect.mId);
+            if (!setting || !setting->mData || setting->mData->mResistanceActorValue != 64) return {};
+            switch (effect.mId)
+            {
+                case ESM::fourCC("DGHE"):
+                    if (effect.mActorValue != 8 || setting->mData->mAssociatedData != 8) return {};
+                    result.mHealthDamage += effect.mMagnitude;
+                    break;
+                case ESM::fourCC("DGSP"):
+                    if (effect.mActorValue != 9 || setting->mData->mAssociatedData != 9) return {};
+                    result.mMagickaDamage += effect.mMagnitude;
+                    break;
+                // Shadowhunt's zero-duration Turn Undead and Weakness to Poison
+                // contribute to charge cost but leave no lasting modifier.
+                case ESM::fourCC("TURN"):
+                case ESM::fourCC("WKPO"):
+                    break;
+                default:
+                    return {};
+            }
+        }
+        return result;
+    }
+
     OblivionArrowLaunch resolveOblivionArrowLaunch(const ESMStore& store,
         ESM::GameProfile profile, const OblivionArrowLaunchInput& input)
     {

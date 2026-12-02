@@ -2842,7 +2842,7 @@ namespace MWMechanics
                     return true;
                 }
                 const auto* ammunition = world->getStore().get<ESM4::Ammunition>().search(*ammoKey);
-                if (!definition->mEnchantment.isZeroOrUnset()
+                if (!MWWorld::oblivionInstantBowEffects(world->getStore(), *definition)
                     || !ammunition || !ammunition->mEnchantment.isZeroOrUnset()
                     || (ammunition->mData.mFlags & ~1u) != 0 || !ammunition->mAmmoEffects.empty())
                 {

@@ -53,6 +53,7 @@
 #include "npcstats.hpp"
 #include "../mwworld/oblivionactorstats.hpp"
 #include "../mwworld/oblivioncombatdata.hpp"
+#include <components/esm4/weaponenchantment.hpp>
 
 namespace MWMechanics
 {
@@ -1047,6 +1048,7 @@ namespace MWMechanics
         int mExpectedCharge = -1;
         float mExpectedRemainder = 0;
         std::uint32_t mExpectedEnchantmentCharge = 0;
+        std::optional<float> mEnchantmentChargeAfter;
         ESM::RefId mExpectedOwner, mExpectedFaction;
         std::string mExpectedGlobal;
         int mExpectedFactionRank = 0;
@@ -1141,13 +1143,28 @@ namespace MWMechanics
         prepared->mExpectedNativeOwnershipRank = reference.getNativeOwnershipRank();
         prepared->mExpectedNativeOwnershipGlobal = reference.getNativeOwnershipGlobal();
         prepared->mDebitAmmunition = player && !godMode;
-        if (!godMode)
+        std::vector<const ESM4::GameSetting*> settings;
+        if (!godMode || !definition->mEnchantment.isZeroOrUnset())
         {
-            std::vector<const ESM4::GameSetting*> settings;
             std::set<ESM::FormId> seen;
             for (const auto& setting : store.get<ESM4::GameSetting>())
                 if (seen.insert(setting.mId).second)
                     settings.push_back(store.get<ESM4::GameSetting>().search(setting.mId));
+        }
+        if (!definition->mEnchantment.isZeroOrUnset())
+        {
+            const auto* enchantment = store.get<ESM4::Enchantment>().search(definition->mEnchantment);
+            if (!enchantment || !MWWorld::oblivionInstantBowEffects(store, *definition))
+                throw std::invalid_argument("unsupported native bow enchantment");
+            const auto cost = MWWorld::oblivionWeaponEnchantmentCost(store, *enchantment, settings);
+            if (!cost) throw std::invalid_argument("unsupported native bow enchantment cost");
+            const auto charge = ESM4::weaponEnchantmentCharge(reference.getEnchantmentCharge(),
+                definition->mEnchantmentPoints, *cost);
+            prepared->mLaunch.mEnchanted = charge.mAvailable;
+            if (!godMode) prepared->mEnchantmentChargeAfter = charge.mAfter;
+        }
+        if (!godMode)
+        {
             const auto wear = ESM4::weaponWear(definition->mData.damage, ESM4::buildDurabilitySettings(settings));
             if (const auto after = ESM4::nativeConditionAfterWear(condition, wear))
             {
@@ -1249,6 +1266,8 @@ namespace MWMechanics
         // All exact slot/count/lifetime checks precede the first resource
         // write. Ammunition debit and condition swap preserve the bow count
         // and its slot, so this already-validated commit cannot become stale.
+        if (prepared.mEnchantmentChargeAfter)
+            prepared.mBow.getCellRef().setEnchantmentCharge(*prepared.mEnchantmentChargeAfter);
         if (prepared.mBreakUnequip)
             (void)inventory.commitPreparedUnequip(*prepared.mBreakUnequip);
         const auto& key = prepared.mExpectedValues.mActor;
@@ -2950,7 +2969,7 @@ namespace MWMechanics
             return nullptr;
         // This is a capability carried by the committed contact, not a general
         // permission to publish more effects for an arbitrary consumed ID.
-        if (deltas.mAttackerFatigue != 0 || deltas.mVictimHealth != 0 || deltas.mVictimFatigue != 0
+        if (deltas.mAttackerFatigue != 0 || deltas.mVictimHealth != 0 || deltas.mVictimMagicka != 0 || deltas.mVictimFatigue != 0
             || deltas.mVictimBlockFatigue != 0 || !deltas.mConditionChanges.empty()
             || deltas.mVictimDisease
             || deltas.mPoisonUse || !deltas.mEnchantmentChargeChanges.empty()
@@ -3082,7 +3101,8 @@ namespace MWMechanics
         {
             if (!isMeleeContactPending(id, attackerKey) || getProcessAction(attackerKey) != 2
                 || deltas.mAttackerFatigue != 0
-                || deltas.mVictimHealth != 0 || deltas.mVictimFatigue != 0 || deltas.mVictimBlockFatigue != 0
+                || deltas.mVictimHealth != 0 || deltas.mVictimMagicka != 0
+                || deltas.mVictimFatigue != 0 || deltas.mVictimBlockFatigue != 0
                 || !deltas.mConditionChanges.empty() || deltas.mPoisonUse || !deltas.mEnchantmentChargeChanges.empty()
                 || deltas.mKnockback || deltas.mAttackerReaction
                 || deltas.mVictimCounterRequested || deltas.mVictimCounter
@@ -3101,7 +3121,7 @@ namespace MWMechanics
         if (findActorLife(attackerKey)->mPhase != ESM4::ActorLifePhase::Alive && !continuation)
             return nullptr;
         for (const float delta : {deltas.mAttackerFatigue, deltas.mVictimHealth,
-                 deltas.mVictimFatigue, deltas.mVictimBlockFatigue})
+                 deltas.mVictimFatigue, deltas.mVictimMagicka, deltas.mVictimBlockFatigue})
             if (!std::isfinite(delta))
                 throw std::invalid_argument("native physical contact requires finite resource deltas");
         if (deltas.mVictimDefaultParalysisPower
@@ -3155,7 +3175,8 @@ namespace MWMechanics
                 || !deltas.mAttackerHeldSources.empty() || !deltas.mVictimHeldSources.empty()
                 || deltas.mAttackerHeldEquipment || deltas.mVictimHeldEquipment)
                 throw std::invalid_argument("native missed swing cannot start contact reactions");
-            if (deltas.mVictimHealth != 0 || deltas.mVictimFatigue != 0 || deltas.mVictimBlockFatigue != 0)
+            if (deltas.mVictimHealth != 0 || deltas.mVictimMagicka != 0
+                || deltas.mVictimFatigue != 0 || deltas.mVictimBlockFatigue != 0)
                 throw std::invalid_argument("native missed swing cannot change victim resources");
         }
         else
@@ -3181,6 +3202,7 @@ namespace MWMechanics
             }
             spendFatigue(*receiving, victim, deltas.mVictimBlockFatigue);
             change(*receiving, victim, 8, deltas.mVictimHealth);
+            change(*receiving, victim, 9, deltas.mVictimMagicka);
             change(*receiving, victim, 10, deltas.mVictimFatigue);
             if (receiving->mOwner == ESM4::ActorValueOwner::Player)
                 preparePlayerValues(*receiving, playerBase);

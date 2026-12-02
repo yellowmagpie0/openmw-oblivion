@@ -1,4 +1,5 @@
 #include "oblivionarrowrecovery.hpp"
+#include "oblivioncombatdata.hpp"
 
 #include "worldimp.hpp"
 #include "esmstore.hpp"
@@ -114,7 +115,7 @@ namespace MWWorld
             || !ammo || (ammo->mFlags & ESM4::Rec_Deleted) || (ammo->mData.mFlags & ~1u) != 0
             || !ammo->mEnchantment.isZeroOrUnset() || !ammo->mAmmoEffects.empty() || ammo->mModel.empty()
             || !bow || (bow->mFlags & ESM4::Rec_Deleted) || bow->mData.type != 5
-            || !bow->mEnchantment.isZeroOrUnset() || !surface || (surface->mFlags & ESM4::Rec_Deleted)
+            || !oblivionInstantBowEffects(store, *bow) || !surface || (surface->mFlags & ESM4::Rec_Deleted)
             || !stone || (stone->mFlags & ESM4::Rec_Deleted)
             || (!surface->mParentKey.isNull() && surface->mParentKey != reference.mCell))
             throw std::invalid_argument("recovered arrow source no longer resolves");

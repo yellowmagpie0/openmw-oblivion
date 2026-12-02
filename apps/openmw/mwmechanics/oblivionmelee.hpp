@@ -7,7 +7,7 @@
 #include "../mwworld/ptr.hpp"
 #include "oblivioncombat.hpp"
 
-namespace ESM4 { struct GameSetting; struct CombatStyleStandard; }
+namespace ESM4 { struct GameSetting; struct CombatStyleStandard; struct Weapon; }
 namespace MWBase { class World; }
 namespace MWPhysics { class Actor; }
 namespace MWRender { class Animation; }
@@ -194,6 +194,7 @@ namespace MWMechanics
         OblivionOrdinaryHitArguments mHitArguments{};
         // Instant narrow weapon effect, owned by the same contact publication.
         float mEnchantmentHealth = 0;
+        float mEnchantmentMagicka = 0;
         float mPoisonHealth = 0;
         std::optional<OblivionPhysicalPoisonUse> mPoisonUse{};
         std::optional<OblivionPhysicalEnchantmentChargeChange> mEnchantmentChargeChange{};
@@ -204,7 +205,7 @@ namespace MWMechanics
     // native mitigation/defender wear without sampling the current bow again.
     std::optional<OblivionWeaponContactDamage> resolveOblivionArrowContact(
         MWBase::World& world, const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim,
-        float launchDamage, bool ignoresResistance, float normalizedDifficulty);
+        float launchDamage, bool ignoresResistance, float normalizedDifficulty, const ESM4::Weapon* chargedBow = nullptr);
     // Read-only ordinary weapon contact preparation. Armor selection, equipped
     // blocking, broken-item reactions and enchantment hooks gate admission.
     std::optional<OblivionWeaponContactDamage> resolveOblivionOrdinaryWeaponContact(

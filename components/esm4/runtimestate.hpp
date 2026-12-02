@@ -79,7 +79,8 @@ namespace ESM4
     // v94 retains each consumed potion's resolved timed attribute contributions.
     // v95 retains Player greater-power daily-use history, without inventing
     // uses for older snapshots.
-    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 114;
+    // v115 records whether an arrow carried a charged bow enchantment at release.
+    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 115;
 
     // v106: one Player-owned forward chair lifecycle. Clip clocks are independent
     // of actor locomotion; cold loading never replays entry or marker selection.

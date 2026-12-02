@@ -2182,42 +2182,15 @@ namespace MWMechanics
             if (weapon.mEnchantment.isZeroOrUnset()) return PreparedWeaponEnchantment{};
             const auto& store = world.getStore();
             const auto* enchantment = store.get<ESM4::Enchantment>().search(weapon.mEnchantment);
-            if (!enchantment || !enchantment->mData || enchantment->mData->mType != 2
-                || (enchantment->mData->mFlags & ~1u)) return std::nullopt;
-            const auto definition = [&](std::uint32_t code) -> const ESM4::EffectSetting* {
-                const ESM4::EffectSetting* result = nullptr;
-                std::set<ESM::FormId> seen;
-                for (const auto& entry : store.get<ESM4::EffectSetting>())
-                    if (seen.insert(entry.mId).second)
-                        if (const auto* effect = store.get<ESM4::EffectSetting>().search(entry.mId);
-                            effect && effect->mEffectCode == code)
-                        {
-                            if (result) return nullptr;
-                            result = effect;
-                        }
-                return result;
-            };
-            std::vector<ESM4::WeaponEnchantmentCostEffect> costs;
-            const bool manual = enchantment->mData->mFlags & 1;
-            if (!manual)
-                for (const auto& effect : enchantment->mEffects)
-                {
-                    const auto* setting = definition(effect.mId);
-                    if (!setting || !setting->mData || effect.mScriptEffect) return std::nullopt;
-                    const auto flags = setting->mData->mFlags;
-                    costs.push_back({setting->mData->mBaseCost, effect.mMagnitude, effect.mArea,
-                        effect.mDuration, effect.mRange, bool(flags & 0x100), bool(flags & 0x200),
-                        bool(flags & 0x80), bool(flags & 0x400000)});
-                }
-            const auto cost = ESM4::weaponEnchantmentCost(manual
-                    ? std::optional(enchantment->mData->mCost) : std::nullopt,
-                costs, ESM4::buildWeaponEnchantmentCostSettings(settings));
+            if (!enchantment) return std::nullopt;
+            const auto cost = MWWorld::oblivionWeaponEnchantmentCost(store, *enchantment, settings);
+            if (!cost) return std::nullopt;
             const auto charge = ESM4::weaponEnchantmentCharge(item.getCellRef().getEnchantmentCharge(),
-                weapon.mEnchantmentPoints, cost);
+                weapon.mEnchantmentPoints, *cost);
             if (!charge.mAvailable) return PreparedWeaponEnchantment{};
             if (enchantment->mEffects.size() != 1) return std::nullopt;
             const auto& effect = enchantment->mEffects.front();
-            const auto* setting = definition(effect.mId);
+            const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
             int resistance;
             switch (effect.mId)
             {
@@ -2368,7 +2341,7 @@ namespace MWMechanics
 
     std::optional<OblivionWeaponContactDamage> resolveOblivionArrowContact(
         MWBase::World& world, const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim,
-        float launchDamage, bool ignoresResistance, float normalizedDifficulty)
+        float launchDamage, bool ignoresResistance, float normalizedDifficulty, const ESM4::Weapon* chargedBow)
     {
         auto* native = dynamic_cast<MWWorld::World*>(&world);
         auto* service = native ? native->getOblivionCombatService() : nullptr;
@@ -2376,7 +2349,7 @@ namespace MWMechanics
             throw std::invalid_argument("native arrow contact requires finite launch damage and authority");
         const auto player = world.getPlayerPtr();
         const auto resistance = victim == player ? service->getPlayerValue(65) : service->getNonPlayerValue(victim, 65);
-        const auto resisted = ESM4::resistNormalWeapon(launchDamage, resistance, ignoresResistance);
+        const auto resisted = ESM4::resistNormalWeapon(launchDamage, resistance, ignoresResistance || chargedBow);
         OblivionWeaponContactDamage result{};
         if (resisted.mImmune) { result.mImmune = true; return result; }
         std::vector<const ESM4::GameSetting*> settings;
@@ -2391,6 +2364,16 @@ namespace MWMechanics
         if (!block) return {};
         const auto role = victim == player ? ESM4::PlayerDamageRole::Victim
             : attacker == player ? ESM4::PlayerDamageRole::Attacker : ESM4::PlayerDamageRole::Unaffected;
+        if (chargedBow)
+        {
+            const auto effects = MWWorld::oblivionInstantBowEffects(world.getStore(), *chargedBow);
+            if (!effects) return {};
+            const float resistMagic = victim == player ? service->getPlayerValue(64) : service->getNonPlayerValue(victim, 64);
+            const float factor = ESM4::nativeEffectResistanceMultiplier(resistMagic, 0);
+            result.mEnchantmentHealth = ESM4::difficultyDamage(effects->mHealthDamage * factor, normalizedDifficulty,
+                ESM4::buildDifficultyDamageMultiplier(settings), role);
+            result.mEnchantmentMagicka = effects->mMagickaDamage * factor;
+        }
         const auto damage = ESM4::physicalContactDamage({incoming, 0}, block->mRemaining,
             normalizedDifficulty, ESM4::buildDifficultyDamageMultiplier(settings), role);
         auto wear = prepareOrdinaryArmorWear(world, *service, attacker, victim, incoming, armor.mAbsorbedFraction,

@@ -413,6 +413,7 @@ namespace MWMechanics
         // A selected carrier's Disease1 grant joins the same once-only contact.
         // This is constructor input; the receiving actor saves applied ownership.
         std::shared_ptr<const ESM4::PassiveAbilityInput> mVictimDisease{};
+        float mVictimMagicka = 0;
     };
 
     struct OblivionPassiveEffectIdentity

@@ -11615,6 +11615,64 @@ TEST(OblivionWorldTest, PreparedBowReleasePublishesResourcesAndActionBeforeLastA
     inventory.setInvListener(nullptr); inventory.setContListener(nullptr);
 }
 
+TEST(OblivionWorldTest, ShadowhuntCommitsAvailableChargeOnceAtReleaseAndFiresWhenDepleted)
+{
+    for (const float initial : {-1.f, 4.f})
+    {
+        NativeWorldFixture fixture;
+        const auto actors = installPreparedBowRelease(fixture, true);
+        auto& world = fixture.mWorld;
+        auto& store = world.getStore();
+        const auto key = [](std::uint32_t id) { return ESM::FormKey::content("headless.esm", id); };
+        auto bow = *store.search<ESM4::Weapon>(key(0x940));
+        bow.mEnchantment = {0x950, 0};
+        bow.mEnchantmentPoints = 100;
+        store.getWritable<ESM4::Weapon>().insertStatic(bow, key(0x940));
+        ESM4::Enchantment enchantment{};
+        enchantment.mId = bow.mEnchantment;
+        enchantment.mData = ESM4::EnchantmentData{2, 10, 10, 0};
+        const auto addEffect = [&](unsigned id, std::uint32_t code, unsigned magnitude, unsigned av,
+                                   unsigned associated, float cost, unsigned flags) {
+            ESM4::EffectSetting setting{};
+            setting.mId = {id, 0};
+            setting.mEffectCode = code;
+            setting.mData = ESM4::EffectSettingData{flags, cost, associated, 2, 64};
+            store.getWritable<ESM4::EffectSetting>().insertStatic(setting, key(id));
+            enchantment.mEffects.push_back({code, magnitude, 0, 0, 1, av, {}});
+        };
+        addEffect(0x951, ESM::fourCC("TURN"), 15, 8, 0, .083f, 7267);
+        addEffect(0x952, ESM::fourCC("DGHE"), 5, 8, 8, 12.f, 553655413);
+        addEffect(0x953, ESM::fourCC("DGSP"), 5, 9, 9, 2.45f, 16782453);
+        addEffect(0x954, ESM::fourCC("WKPO"), 5, 67, 67, .1f, 16784511);
+        store.getWritable<ESM4::Enchantment>().insertStatic(enchantment, key(0x950));
+        ESM4::GameSetting exponent{};
+        exponent.mId = {0x955, 0};
+        exponent.mEditorId = "fMagicCostScale";
+        exponent.mData = 1.28f;
+        store.getWritable<ESM4::GameSetting>().insertStatic(exponent, key(0x955));
+
+        auto& inventory = actors.actor.getClass().getInventoryStore(actors.actor);
+        const auto equipped = *inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
+        const auto ammo = *inventory.getSlot(MWWorld::InventoryStore::Slot_Ammunition);
+        equipped.getCellRef().setEnchantmentCharge(initial);
+        auto& service = *world.getOblivionCombatService();
+        const auto id = admitPreparedBowRelease(fixture, actors.actor);
+        auto release = service.prepareBowRelease(world, actors.actor, id);
+        EXPECT_EQ(release->launch().mEnchanted, initial == -1.f);
+        EXPECT_EQ(equipped.getCellRef().getEnchantmentCharge(), initial);
+        ASSERT_TRUE(service.commitBowRelease(*release, inventory));
+        EXPECT_FALSE(service.commitBowRelease(*release, inventory));
+        EXPECT_EQ(ammo.getCellRef().getCount(), 1);
+        EXPECT_EQ(equipped.getCellRef().getEnchantmentCharge(), initial == -1.f ? 88.f : 4.f);
+
+        const auto impact = MWMechanics::resolveOblivionArrowContact(world, actors.actor, actors.npc,
+            release->launch().mDamage, true, 0, release->launch().mEnchanted ? &bow : nullptr);
+        ASSERT_TRUE(impact);
+        EXPECT_FLOAT_EQ(impact->mEnchantmentHealth, initial == -1.f ? 5.f : 0.f);
+        EXPECT_FLOAT_EQ(impact->mEnchantmentMagicka, initial == -1.f ? 5.f : 0.f);
+    }
+}
+
 TEST(OblivionWorldTest, PreparedBowReleasePreservesNpcAmmoAndPlayerGodModeResources)
 {
     for (bool player : {false,true})

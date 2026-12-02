@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 114
+CURRENT_VERSION = 115
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -2009,9 +2009,12 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
         raise RuntimeStateError("Native arrow flight requires runtime-state version96")
     previous_arrow = 0
     for arrow in arrows:
-        if not isinstance(arrow, dict) or set(arrow) != {
+        fields = {
                 "id", "caster", "bow", "ammunition", "cell", "position", "velocity",
-                "damage", "gravity_factor", "distance", "maximum_distance", "model"}:
+                "damage", "gravity_factor", "distance", "maximum_distance", "model"}
+        if version >= 115:
+            fields.add("enchanted")
+        if not isinstance(arrow, dict) or set(arrow) != fields or type(arrow.get("enchanted", False)) is not bool:
             raise RuntimeStateError("Invalid native arrow shape")
         ident = arrow["id"]
         if type(ident) is not int or not previous_arrow < ident < next_arrow:
@@ -3978,6 +3981,11 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
             for key in ("damage", "gravity_factor", "distance", "maximum_distance"):
                 arrow[key] = reader.unpack("<f")
             arrow["model"] = reader.string()
+            if version >= 115:
+                charged = reader.unpack("<B")
+                if charged > 1:
+                    raise RuntimeStateError("Invalid charged arrow flag")
+                arrow["enchanted"] = bool(charged)
             result["native_arrow_projectiles"].append(arrow)
     if version >= 106:
         present = reader.unpack("<B")
@@ -4960,6 +4968,8 @@ def encode_payload(state: dict[str, Any]) -> bytes:
             for key in ("damage", "gravity_factor", "distance", "maximum_distance"):
                 writer.pack("<f", arrow[key])
             writer.string(arrow["model"])
+            if version >= 115:
+                writer.pack("<B", arrow["enchanted"])
     if version >= 106:
         seat = state.get("native_player_furniture")
         writer.pack("<B", seat is not None)
@@ -5141,7 +5151,12 @@ def _upgrade_actor_knockback(state: dict[str, Any]) -> None:
     if state.get("schema_version", 1) < 96 and (state.get("native_arrow_projectiles")
             or state.get("next_arrow_projectile", 1) != 1):
         raise RuntimeStateError("Cannot infer native arrow flight from an older schema")
-    state.setdefault("native_arrow_projectiles", [])
+    arrows = state.setdefault("native_arrow_projectiles", [])
+    if state.get("schema_version", 1) < 115:
+        for arrow in arrows:
+            if arrow.get("enchanted", False):
+                raise RuntimeStateError("Legacy arrows cannot carry bow enchantments")
+            arrow["enchanted"] = False
     state.setdefault("next_arrow_projectile", 1)
 
 

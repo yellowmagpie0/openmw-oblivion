@@ -21,6 +21,7 @@ namespace ESM4
         float mDamage = 0, mGravityFactor = 0;
         float mDistance = 0, mMaximumDistance = 12000;
         std::string mModel;
+        bool mEnchanted = false;
         void validate() const;
         friend bool operator==(const ArrowProjectileState&, const ArrowProjectileState&) = default;
     };

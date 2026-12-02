@@ -156,6 +156,8 @@ def creature_gamepad_setup_only(manifest):
 def is_current_fixture_schema(target, current, minimum):
     """Admit reviewed current schemas without duplicating version lists.
 
+    Version 115 preserves whether an arrow spent bow enchantment charge at
+    release. Arrows in older seeds carry only physical damage.
     Version 114 preserves player scripted ability ownership. Older seeds have none.
     Version 113 adds an empty-by-default NPC fire weakness list.
     Version 112 preserves pending AI package changes and starts. Earlier
@@ -205,7 +207,7 @@ def is_current_fixture_schema(target, current, minimum):
     Each fixture retains its own minimum schema and complete state assertions.
     """
     return (type(target) is int and type(current) is int and type(minimum) is int
-            and target == current and minimum <= target <= 114)
+            and target == current and minimum <= target <= 115)
 
 
 def creature_passive_course_state(state, actor, abilities, *, stage):
