@@ -2034,7 +2034,8 @@ namespace MWWorld
         const ESM::FormKey& item, int count)
     {
         if (source.isEmpty() || destination.isEmpty() || source == destination || count <= 0
-            || !source.getClass().isActor() || destination.getType() != ESM::REC_CONT4
+            || !((source.getClass().isActor() && destination.getType() == ESM::REC_CONT4)
+                || (source.getType() == ESM::REC_CONT4 && destination.getClass().isActor()))
             || !referenceState(keyFor(source)) || !referenceState(keyFor(destination)))
             return false;
         // Materialize the authored container contents before capturing a previously unopened recipient.
@@ -2047,7 +2048,8 @@ namespace MWWorld
         if (ESM4::transferInventoryItem(kept, received, item, count) != count)
             return false;
         publishInventoryTransfer(source, destination, kept, received);
-        source.getClass().getInventoryStore(source).notifyPreparedEquipmentChange();
+        const auto actor = source.getClass().isActor() ? source : destination;
+        actor.getClass().getInventoryStore(actor).notifyPreparedEquipmentChange();
         trace("package-delivery source=" + keyFor(source).serialize() + " destination=" + keyFor(destination).serialize()
             + " item=" + item.serialize() + " count=" + std::to_string(count));
         return true;

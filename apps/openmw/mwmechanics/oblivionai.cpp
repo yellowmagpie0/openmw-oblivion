@@ -328,6 +328,26 @@ namespace MWMechanics
                 actor.getRefData().setPosition(pose);
         }
 
+        ESM::FormKey mealItem(const MWWorld::World& world, const MWWorld::Ptr& holder, const ESM::FormKey& requested)
+        {
+            const ESM::FormKeyResolver resolver(world.getContentFiles());
+            ESM::FormKey selected;
+            for (const auto item : holder.getClass().getContainerStore(holder))
+            {
+                const auto id = MWWorld::OblivionProfileServices::nativeItemId(world.getStore(), item.getCellRef().getRefId());
+                const auto* form = id.getIf<ESM::FormId>();
+                if (!form || item.getCellRef().getCount() <= 0)
+                    continue;
+                const auto key = resolver.toFormKey(*form);
+                if ((!requested.isNull() && key != requested) || (!selected.isNull() && !(key < selected)))
+                    continue;
+                const auto definition = MWWorld::OblivionProfileServices::itemDefinition(world.getStore(), id);
+                if (definition && (definition->mFood || definition->mType == ESM4::InventoryItemType::Ingredient))
+                    selected = key;
+            }
+            return selected;
+        }
+
         bool canActivatePlacedObject(const MWWorld::World& world,
             const MWWorld::Ptr& actor, const MWWorld::Ptr& target)
         {
@@ -4124,6 +4144,17 @@ namespace MWMechanics
             return resolveUnloadedDestination(record, live);
         const osg::Vec3f actorPosition = live.mAbstractPositionDirty
             ? live.mState.mLastValidPosition.asVec3() : actor.getRefData().getPosition().asVec3();
+        if (const auto source = findMealContainer(actor, live, record); !source.isEmpty())
+        {
+            // Walk the normal package route to a floor node within reach of the cupboard.
+            const auto position = source.getRefData().getPosition().asVec3();
+            const auto* graph = mWorld.mStore.getOblivionPathgridService().graphForCell(live.mState.mCell);
+            const auto node = graph->nearestEnabledNode({position.x(), position.y(), position.z()}, mWorld.getMaxActivationDistance());
+            const auto point = graph->worldPoint(*node);
+            targetKey = source.getCellRef().getFormKey();
+            live.mDestinationCell = live.mState.mCell;
+            return osg::Vec3f(point.mX, point.mY, point.mZ);
+        }
         const bool followLike = record.mPackageType == ESM4::AIPackageType::Follow
             || record.mPackageType == ESM4::AIPackageType::Accompany
             || record.mPackageType == ESM4::AIPackageType::Pursue;
@@ -6398,6 +6429,70 @@ namespace MWMechanics
             && mWorld.getOblivionReferenceEnabled(key, mLowProcessReferenceIndex).value_or(false);
     }
 
+    MWWorld::Ptr OblivionAiService::findMealContainer(const MWWorld::Ptr& actor, const LiveActor& live,
+        const ESM4::AIPackage& record) const
+    {
+        using Location = ESM4::PackageLocationKind;
+        const auto& location = record.mLocationData;
+        if (record.mPackageType != ESM4::AIPackageType::Eat || actor.isEmpty() || !actor.isInCell()
+            || actor.getCell()->isExterior() || cellKey(actor) != live.mState.mCell
+            || (location.mKind != Location::CurrentLocation
+                && !(location.mKind == Location::InCell && location.mReferenceKey == live.mState.mCell)))
+            return {};
+        const auto& requested = record.mTargetData.mReferenceKey;
+        if (!mealItem(mWorld, actor, requested).isNull())
+            return {};
+        const auto* cell = mWorld.mStore.search<ESM4::Cell>(live.mState.mCell);
+        if (!cell)
+            return {};
+        const bool sharedCell = cell->mOwner.isZeroOrUnset() || hasCellOwnershipPermission(live, live.mState.mCell, &actor);
+        const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
+        const auto origin = actor.getRefData().getPosition().asVec3();
+        const auto& paths = mWorld.mStore.getOblivionPathgridService();
+        const auto* graph = paths.graphForCell(live.mState.mCell);
+        if (!graph)
+            return {};
+        const auto start = paths.nearestEnabledNode(graph->pathgridKey(), {origin.x(), origin.y(), origin.z()}, 2048.f);
+        if (!start)
+            return {};
+        const auto reachable = paths.reachableComponent(*start);
+        MWWorld::Ptr best;
+        float nearest = std::numeric_limits<float>::max();
+        actor.getCell()->forEachType<ESM4::Container>([&](const MWWorld::Ptr& container) {
+            const auto& ref = container.getCellRef();
+            const auto position = container.getRefData().getPosition().asVec3();
+            const auto distance = (position - origin).length2();
+            if (!container.getRefData().isEnabled() || ref.isLocked() || distance > nearest
+                || (live.mState.mPhase == ESM4::PackagePhase::Act && !live.mState.mTarget.isNull()
+                    && live.mState.mTarget != ref.getFormKey())
+                || (location.mKind == Location::CurrentLocation && location.mRadius > 0
+                    && distance > static_cast<float>(location.mRadius) * location.mRadius))
+                return true;
+            const auto owner = ref.getOwner();
+            const auto* form = owner.getIf<ESM::FormId>();
+            if (owner.empty() ? !sharedCell : !form || !hasDoorOwnershipPermission(live, resolver.toFormKey(*form), &actor))
+                return true;
+            const auto node = paths.nearestEnabledNode(graph->pathgridKey(), {position.x(), position.y(), position.z()},
+                mWorld.getMaxActivationDistance());
+            if (!node || !reachable.contains(*node) || mealItem(mWorld, container, requested).isNull())
+                return true;
+            if (distance < nearest || best.isEmpty() || ref.getFormKey() < best.getCellRef().getFormKey())
+            {
+                best = container;
+                nearest = distance;
+            }
+            return true;
+        });
+        return best;
+    }
+
+    bool OblivionAiService::hasMealEvent(const LiveActor& live) const
+    {
+        const auto* scripts = mWorld.getOblivionScriptManager();
+        return live.mState.mPackageType == ESM4::AIPackageType::Eat && scripts && mWorld.mScriptsEnabled
+            && scripts->hasActorPackageEvent(live.mState.mActor, live.mState.mBase, "onactorequip");
+    }
+
     bool OblivionAiService::reserveAction(
         const MWWorld::Ptr& actor, LiveActor& live, const ESM4::AIPackage& record)
     {
@@ -6413,6 +6508,26 @@ namespace MWMechanics
 
         const ESM::FormKey requested = record.mTargetData.hasReference() ? record.mTargetData.mReferenceKey
                                                                            : ESM::FormKey{};
+        if (eat)
+        {
+            auto item = mealItem(mWorld, actor, requested);
+            if (item.isNull())
+            {
+                const auto source = findMealContainer(actor, live, record);
+                if (source.isEmpty() || live.mState.mTarget != source.getCellRef().getFormKey()
+                    || (actor.getRefData().getPosition().asVec3() - source.getRefData().getPosition().asVec3()).length()
+                        > mWorld.getMaxActivationDistance())
+                    return false;
+                item = mealItem(mWorld, source, requested);
+                auto* scripts = mWorld.getOblivionScriptManager();
+                if (item.isNull() || !scripts || !scripts->deliverPackageItem(source, actor, item, 1))
+                    return false;
+                logEvent("meal-acquired", live, "container=" + live.mState.mTarget.serialize() + " item=" + item.serialize());
+            }
+            live.mState.mActionItem = item;
+            logEvent("action-reserve", live, "item=" + item.serialize());
+            return true;
+        }
         if (const auto* spell = packageSelfWeakness(mWorld.mStore, record))
         {
             if (live.mState.mTier != ESM4::ProcessTier::High) return false;
@@ -6455,9 +6570,7 @@ namespace MWMechanics
             const auto definition = MWWorld::OblivionProfileServices::itemDefinition(mWorld.mStore, nativeId);
             if (!definition)
                 continue;
-            if (eat && definition->mType != ESM4::InventoryItemType::Ingredient && !definition->mFood)
-                continue;
-            if (use && !packageCanUseItem(mWorld.mStore, record, nativeId, *definition))
+            if (!packageCanUseItem(mWorld.mStore, record, nativeId, *definition))
                 continue;
             if (item.getCellRef().getCount() <= 0)
                 continue;
@@ -6653,7 +6766,12 @@ namespace MWMechanics
                 // before the scene projects the final low-process position.
                 const bool retiredArrival = live.mState.mPackage.isNull()
                     && live.mState.mPhase == ESM4::PackagePhase::Wait && live.mState.mSelectionGeneration != 0;
-                const auto* graph = mWorld.mWorldScene && retiredArrival
+                // Selecting a new package also retires the old route. At this boundary
+                // its new destination has not been resolved, but the last reached
+                // position can still be checked against an enabled node in its cell.
+                const bool selecting = !live.mState.mPackage.isNull() && live.mState.mSelectionGeneration > 1
+                    && (live.mState.mPhase == ESM4::PackagePhase::Select || live.mState.mPhase == ESM4::PackagePhase::Resolve);
+                const auto* graph = mWorld.mWorldScene && (retiredArrival || selecting)
                     ? service.graphForCell(live.mState.mLastValidCell) : nullptr;
                 valid = graph && graph->nearestEnabledNode(
                     { abstractPosition.x(), abstractPosition.y(), abstractPosition.z() }, validationTolerance).has_value();
@@ -7995,7 +8113,7 @@ namespace MWMechanics
         const bool followContextChanged = reevaluateFollowContext(waitingPackage)
             && (observedCellChanged || sourceCellChanged);
         const auto* interruptedPackage = package(live.mState.mPackage);
-        const bool actionRestored = live.mSelectionCheckTimer <= 0.f
+        const bool useActionRestored = live.mSelectionCheckTimer <= 0.f
             && live.mState.mPhase == ESM4::PackagePhase::Interrupted
             // Older phase transitions replaced the specific action failure
             // with "interrupted". Retry only a now-usable placed target.
@@ -8007,6 +8125,12 @@ namespace MWMechanics
                 || (highProcess && packageSelfWeakness(mWorld.mStore, *interruptedPackage))
                 || canReadPlacedBook(live, *interruptedPackage)
                 || (interruptedPackage->mTargetData.isObjectType() && reserveAction(actor, live, *interruptedPackage)));
+        const bool mealRestored = highProcess && live.mSelectionCheckTimer <= 0.f
+            && live.mState.mPhase == ESM4::PackagePhase::Interrupted && interruptedPackage
+            && interruptedPackage->mPackageType == ESM4::AIPackageType::Eat
+            && (live.mState.mInterruptionReason == "action-target-unresolved" || live.mState.mInterruptionReason == "interrupted")
+            && (!mealItem(mWorld, actor, interruptedPackage->mTargetData.mReferenceKey).isNull()
+                || !findMealContainer(actor, live, *interruptedPackage).isEmpty());
         if (followContextChanged || (live.mSelectionCheckTimer <= 0.f
             && (live.mState.mPhase == ESM4::PackagePhase::Interrupted || live.mState.mPhase == ESM4::PackagePhase::Complete
                 || (live.mCheckPackageAfterStage && canReevaluateAfterStage(live.mState, waitingPackage))
@@ -8020,7 +8144,7 @@ namespace MWMechanics
             // schedule and condition reevaluation can still choose a new
             // package without restarting the old one.
             const bool idleWait = live.mState.mPhase == ESM4::PackagePhase::Wait && live.mState.mPackage.isNull();
-            const bool restart = !idleWait && (stalledRouteChanged || doorRestored || actionRestored);
+            const bool restart = !idleWait && (stalledRouteChanged || doorRestored || useActionRestored || mealRestored);
             select(actor, live, restart);
         }
         if ((staleSource || stalledLeaderMoved) && live.mState.mPhase == ESM4::PackagePhase::Stalled)
@@ -8351,8 +8475,9 @@ namespace MWMechanics
                     && !loadedActivatorFor(live.mState.mActionItem).isEmpty();
                 // Activation callbacks can replace the actor/package graph.
                 // Retain the reservation for commitPendingTransitions.
-                actionCompleted = !activation && completeAction(actor, live);
-                if (!activation && !actionCompleted)
+                const bool deferred = activation || hasMealEvent(live);
+                actionCompleted = !deferred && completeAction(actor, live);
+                if (!deferred && !actionCompleted)
                 {
                     live.mState.mInterruptionReason = "action-failed";
                     transitionPackage(actor, live,
@@ -8723,9 +8848,10 @@ namespace MWMechanics
         std::vector<ESM4::RuntimeActorAiState> activations;
         for (const auto& [_, live] : mActors)
         {
-            if (live.mState.mPackageType == ESM4::AIPackageType::UseItemAt
-                && live.mState.mPhase == ESM4::PackagePhase::Wait && live.mState.mActionReserved
-                && live.mState.mActionTimer <= 0.f && !loadedActivatorFor(live.mState.mActionItem).isEmpty())
+            if (live.mState.mPhase == ESM4::PackagePhase::Wait && live.mState.mActionReserved
+                && live.mState.mActionTimer <= 0.f && !live.mState.mActionItem.isNull()
+                && (hasMealEvent(live) || (live.mState.mPackageType == ESM4::AIPackageType::UseItemAt
+                    && !loadedActivatorFor(live.mState.mActionItem).isEmpty())))
                 activations.push_back(live.mState);
             else if (live.mState.mPackageType == ESM4::AIPackageType::Find
                 && live.mState.mPhase == ESM4::PackagePhase::Act
@@ -8739,6 +8865,16 @@ namespace MWMechanics
             if (found == mActors.end() || found->second.mState != expected) continue;
             auto& live = found->second;
             const auto actor = loadedPtrFor(expected.mActor);
+            if (expected.mPackageType == ESM4::AIPackageType::Eat)
+            {
+                if (actor.isEmpty())
+                    continue;
+                const bool consumed = completeAction(actor, live);
+                transitionPackage(actor, live, {.mElapsedSeconds = 0.f, .mActionCompleted = consumed, .mInterrupted = !consumed});
+                if (consumed)
+                    mWorld.getOblivionScriptManager()->dispatchObjectEvent(expected.mActor, "onactorequip", {}, expected.mActionItem);
+                continue;
+            }
             const auto actionTarget = expected.mPackageType == ESM4::AIPackageType::Find
                 ? expected.mTarget : expected.mActionItem;
             const auto target = loadedPtrFor(actionTarget);
@@ -8915,7 +9051,7 @@ namespace MWMechanics
                 // normal M13 InventoryStore authority even though movement was
                 // simulated through the state-only executor.
                 if (!actor.isEmpty() && live.mState.mActionReserved && live.mState.mActionTimer <= 0.f
-                    && !live.mState.mActionItem.isNull())
+                    && !live.mState.mActionItem.isNull() && !hasMealEvent(live))
                 {
                     if (completeAction(actor, live))
                         live.mState.mActionReserved = false;

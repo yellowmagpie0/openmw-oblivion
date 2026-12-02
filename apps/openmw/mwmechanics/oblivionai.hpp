@@ -428,6 +428,9 @@ namespace MWMechanics
             const MWWorld::Ptr* actor = nullptr, DoorStateCache* cache = nullptr) const;
         bool canUseUnloadedDoor(const LiveActor& live, const UnloadedLocation& door, bool& locked,
             const MWWorld::Ptr* actor = nullptr, DoorStateCache* cache = nullptr) const;
+        MWWorld::Ptr findMealContainer(const MWWorld::Ptr& actor, const LiveActor& live,
+            const ESM4::AIPackage& package) const;
+        bool hasMealEvent(const LiveActor& live) const;
         bool reserveAction(const MWWorld::Ptr& actor, LiveActor& live, const ESM4::AIPackage& package);
         bool canReadPlacedBook(const LiveActor& live, const ESM4::AIPackage& package) const;
         bool completeAction(const MWWorld::Ptr& actor, LiveActor& live);

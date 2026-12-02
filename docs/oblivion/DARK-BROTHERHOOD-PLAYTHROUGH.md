@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Bendu finished the continuous course from recruitment through the first Whispers of Death payment. The weekly assignment became available again on day 63. The remaining checks cover Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and Alval Uvani’s mead route.
+**Current checkpoint** — Bendu finished the continuous course from recruitment through the first Whispers of Death payment. The weekly assignment became available again on day 63. Alval Uvani’s mead route also reached the contract kill after a cold restart. The remaining checks cover Bad Medicine’s unseen route and Shadowhunt’s ranged enchantment.
 
 ## Recruitment in Bruma
 
@@ -364,3 +364,13 @@ The original encounter comparison is in `original-crypt-ghost-89`. The new repla
 The Night Mother's spectral appearance comes from her innate Ghostly Powers ability (04D7D8). Its self effect sets actor alpha to 0.01 and starts GhostEffect (0B9923). The original shader package's SLS2075 and SM3035 pixel programs combine the scrolling fill texture with fill color and weight the rim with the material normal. The decoded constants, instructions and package hash are in `dark-membrane-native-92.txt`. Original torchlit and dark-room captures are in `original-crypt-torch-87` and `original-crypt-ghost-89`.
 
 The fork now draws the translucent actor and the authored membrane over her animated body and clothing, with the effect's frost-cloud particles. In a fresh process, Bendu loaded `DarkSpectralPortrait` and faced her in the crypt. The masonry showed through her clothing, her head, sleeves and hem had visible cyan edges, and the other actors retained their ordinary appearance. The close-up is `dark-ghost-appearance-92/MembranePortrait.jpg`. Particle placement and density are approximate. All eight effect-rendering tests and four EFSH component tests passed in `ghost-appearance-92`, which also records the runtime and shader hashes.
+
+## Alval Uvani’s mead allergy
+
+Bendu bought a bottle of mead from Olav for three gold, carried it from Bruma to Leyawiin and put it in Alval’s drinks cupboard (08325E) after removing the wine. In the original Oblivion 1.2.0416 comparison, the player stocked the same cupboard and removed competing food. During his Sunday meal Alval took the bottle. With the player concealed, he drank it, became restrained and set the quest's Paralyze flag to one. The purchase, cupboard and schedule in the fork used ordinary gameplay. The original comparison used console staging. Its captures and hashes are in `original-alval-loose-mead-91`.
+
+In `dark-alval-sunday-93`, the nine-hour wait ended with Alval back in Bruma. He had gone through his front door, but the switch from sleep to dinner discarded his route before the engine placed him in the loaded room. The fork now validates the retained floor position when selecting the next package. A resident diner can walk to a reachable cupboard he has permission to use, take a single food item and dispatch its equip event when he finishes eating.
+
+In `dark-alval-meal-94`, the same wait brought Alval home. He walked downstairs, took the mead at 18.09 and drank it. His script restrained him five seconds later. In the fresh `dark-alval-reaction-cold-94` process, the cupboard was empty, Alval was still restrained and the allergy had run once. Bendu killed him beside the cupboard with his Silver Dagger. A Matter of Honor reached 20 with player death credit. The original campaign separately verified the Market District handoff from stage 20.
+
+Eight binary saves passed `scripts/verify_dark_alval_mead.py`, covering the purchase, cupboard transfer, earlier failed dinner, corrected approach, allergy, restart and contract kill. The report, package trace and script events are in `alval-meal-94`. The 54 AI, item-transfer and script-global engine checks are in `alval-meal-engine-94b`.
