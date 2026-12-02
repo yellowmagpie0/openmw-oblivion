@@ -7785,12 +7785,15 @@ namespace MWMechanics
         const float distance = delta.length();
         const bool inRange = distance <= helloDistance;
         const bool visible = inRange && !playerStats.isDead() && !actorStats.isDead() && !actorStats.isParalyzed()
-            && !mWorld.isSwimming(actor) && getLOS(player, actor);
-        // A greeting can interrupt the walk to a wander location in another cell.
-        const bool resumeJourney = live.mState.mPackageType == ESM4::AIPackageType::Wander
-            && live.mDestination && !live.mDestinationCell.isNull() && live.mDestinationCell != live.mState.mCell;
+            && !mWorld.isSwimming(actor) && (playerStats.getStance(CreatureStats::Stance_Sneak)
+                ? detection(actor, player).mDetected : getLOS(actor, player));
+        const bool hasWanderDestination = live.mState.mPackageType == ESM4::AIPackageType::Wander
+            && live.mDestination && !live.mDestinationCell.isNull();
         if (ready && (!visible || distance >= resetDistance))
         {
+            // A greeting can interrupt a guard on the way to a post in the same room.
+            const bool resumeJourney = hasWanderDestination && !oblivionDestinationReached(live.mState.mCell,
+                actor.getRefData().getPosition().asVec3(), live.mDestinationCell, *live.mDestination, sArrivalTolerance);
             setPhase(live, resumeJourney ? ESM4::PackagePhase::Path : ESM4::PackagePhase::Wait);
             live.mState.mBoundary = ESM4::PhaseBoundary::None;
             if (live.mState.mTarget == playerKey)
@@ -7800,7 +7803,8 @@ namespace MWMechanics
         }
         if (!visible)
         {
-            if (resumeJourney && live.mState.mPhase == ESM4::PackagePhase::Wait)
+            if (hasWanderDestination && live.mDestinationCell != live.mState.mCell
+                && live.mState.mPhase == ESM4::PackagePhase::Wait)
             {
                 setPhase(live, ESM4::PackagePhase::Path);
                 logEvent("dialogue-resume", live, "cross-cell-wander");
