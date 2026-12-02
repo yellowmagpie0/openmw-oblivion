@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Broken Vows is complete and Final Justice is at stage 10. Bendu’s campaign checkpoint is `DarkOldBridgeOrdersReloaded` in `dark-final-justice-74`. The next encounter is Shaleez in the Flooded Mine. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and later contracts through the first Whispers of Death remain open.
+**Current checkpoint** — Final Justice is complete and A Matter of Honor is at stage 10. Bendu’s campaign checkpoint is `DarkFortRedmanOrdersReloaded` in `dark-matter-of-honor-75`. The next encounter is Alval Uvani on his travelling schedule. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and later contracts through the first Whispers of Death remain open.
 
 ## Recruitment in Bruma
 
@@ -243,3 +243,13 @@ In isolated original Oblivion 1.2.0416, the box contained both items before enab
 The fix initializes authored container stock when a script first creates saved reference state. An existing saved inventory still determines whether a container has been emptied. The campaign replay in `dark-old-bridge-fixed-73` started before J’Ghasta’s defeat because the failure save had already advanced past the reward. After the fight, the save recorded both items while Bendu was still in Bruma. He travelled to the Waterfront, crossed to the Old Bridge and opened the box at stage 20. Taking its contents advanced Broken Vows to 100, increased gold from 1,766 to 2,266 and Infamy from 11 to 12, and started Final Justice at 10. Bendu opened Orders #4 and read the assignment to the Flooded Mine.
 
 `scripts/verify_dark_broken_vows.py` checked six saves, including the original failure and the independent resave in `dark-final-justice-74`. The resave retained J’Ghasta’s defeat, the removed guard exemption, the reward, the emptied box and the revealed, unlocked Flooded Mine. Results are in `old-bridge-saves-74.log`. Four focused world and enable-parent tests passed in `old-bridge-engine-73`. The game binary hash is in `old-bridge-openmw-73.sha256`.
+
+## Final Justice
+
+Bendu travelled to Bay Roan Stables and walked to the Flooded Mine. The exterior door opened at stage 10. Bendu swam through the first submerged tunnel with 101 health, found Shaleez patrolling the west wing and took the deeper second passage. He surfaced with about 68 health and cast Heal Minor Wounds before fighting her. One player-credited death callback advanced the journal to 20 and revealed Fort Redman.
+
+Bendu swam back to the entrance through the west passage, healed and left by the same door. An animal blocked fast travel outside. After defeating it, he travelled to Blankenmarch and headed overland for Fort Redman. The entrance and defeat saves confirm the journal transition and unchanged gold and Infamy.
+
+The coffin (01922A) received its three scripted items as Bendu approached from Fisherman’s Rock. He went around the fort wall to the western opening and followed the ground-level passage to the leaning coffin. Taking 500 gold, Dead Drop Orders #5 and Alval Uvani’s Schedule advanced Final Justice to 100 and A Matter of Honor to 10. Gold rose to 2,766 and Infamy to 13. Bendu opened and read both documents in the inventory.
+
+Five saves passed `scripts/verify_dark_final_justice.py` in `final-justice-saves-75.log`. The independent resave retained the credited defeat, the reveal, the collected contents and the coffin’s script flags. It also retained A Matter of Honor at stage 10 with Alval Uvani enabled.
