@@ -102,7 +102,8 @@ namespace ObScript
             if (op == ">=")
                 return std::int64_t(orderedOperand(left, right) >= orderedOperand(right, left));
 
-            if (type == ValueType::Float)
+            // Quest members, globals and command results can first reveal their numeric type at runtime.
+            if (type == ValueType::Float || std::holds_alternative<double>(left) || std::holds_alternative<double>(right))
             {
                 const double l = asNumber(left);
                 const double r = asNumber(right);
@@ -320,8 +321,10 @@ namespace ObScript
                     case OpCode::Negate:
                     {
                         Value value = pop(stack);
-                        stack.push_back(item.mType == ValueType::Float ? Value(-asNumber(value))
-                                                                      : Value(wrappedNegate(asInteger(value))));
+                        if (item.mType == ValueType::Float || std::holds_alternative<double>(value))
+                            stack.emplace_back(-asNumber(value));
+                        else
+                            stack.emplace_back(wrappedNegate(asInteger(value)));
                         break;
                     }
                     case OpCode::Binary:

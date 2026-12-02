@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Following a Lead is at stage 30. Bendu holds the traitor’s diary in `DarkTraitorDiary` in `dark-lighthouse-lead-84`. His next destination is Applewatch. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment, Alval Uvani’s mead route and the later quests through the first Whispers of Death remain open.
+**Current checkpoint** — Following a Lead is complete. Bendu is a Speaker in Bravil, and the Black Hand has arrived beside the Lucky Old Lady in `DarkRitualHandoff` in `dark-bravil-ritual-fixed-85`. His next objective is to follow Arquen into the crypt. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment, Alval Uvani’s mead route and the remainder of Honor Thy Mother through the first Whispers of Death remain open.
 
 ## Recruitment in Bruma
 
@@ -307,3 +307,17 @@ After correcting the destination, the original stalled save resumed in `dark-eni
 The courier now approaches the container, transfers the quantity named by the package and dispatches OnPackageDone. In `dark-enilroth-delivery-84`, loading the save beside the barrel transferred one note. The barrel had no gold and Enilroth retained all 502 gold and his other possessions. The quest’s Move variable advanced to 2. After an independent restart in `dark-lighthouse-lead-84`, Bendu asked Enilroth about the lighthouse and received the stage-20 journal entry. The dialogue enabled the diary. The lighthouse map marker already has its visible and fast-travel flags in Oblivion.esm. Five binary saves passed `scripts/verify_dark_enilroth_delivery.py` in `enilroth-delivery-saves-84b.log`, and 53 focused AI and inventory checks passed in `enilroth-delivery-engine-84`.
 
 The final build passed 18 inventory component checks and 53 AI and world checks in `enilroth-stock-84`, including partial and repeated deliveries, unopened container stock, bound items and signed restocking counts.
+
+Bendu found Ulfgar Fog-Eye in the lighthouse and invoked the Brotherhood’s name to obtain the cellar key. It opened the exterior hatch. The locked wooden door inside required a lockpick. Bendu opened it on his fourth attempt, read the traitor’s diary and took it. The stage-30 journal sent him to Applewatch, where Arquen promoted him to Speaker and gave him the Black Hand hood and robe. She told him to return between midnight and three. After waiting until midnight he agreed to travel, completing Following a Lead and starting Honor Thy Mother. Gold stayed at 3,766 and Infamy rose from 16 to 17.
+
+## Honor Thy Mother
+
+In `dark-lighthouse-lead-84`, the ritual moved Bendu to Bravil and disabled his controls. Two minutes later all four members of the Black Hand were still inside Applewatch. The arrival and stalled saves both had RitualPosition 2 and zero elapsed time on both quest timers. The interpreter truncated the fractional result of GetSecondsPassed while adding it to a float belonging to a different quest.
+
+Loading `DarkRitualStalled` into the corrected build brought Arquen, Mathieu, Banus and Belisarius to their separate places beside the statue. The party save recorded 2.041 seconds on the teleport timer. Arquen then greeted Bendu and explained the incantation, advancing Honor Thy Mother to 20.
+
+In an isolated original Oblivion 1.2.0416 session, staging the ritual from a disposable quicksave moved all four members to Bravil. RitualPosition reached 3, TeleportTimer reached 2.023 seconds and ArquenTalkTimer reached 5.008 seconds. The four distance queries placed them 149 to 778 units from the player. This probe checked party movement. The staged quest order gave Arquen her earlier Applewatch greeting. The observations and executable, master and starting save hashes are in `build/oblivion-compat/dark-brotherhood/original-bravil-ritual-85`.
+
+Eight campaign saves passed `scripts/verify_dark_following_a_lead.py` in `following-a-lead-saves-85.log`, including the original stalled save and the independent `DarkRitualReloaded` resave. After reload Arquen gave the Bravil greeting, recited the prayer and advanced the journal to 30. All four members entered the crypt and the quest restored Bendu’s controls. The statue animation played, but the script reported that the pedestal’s animation failed. This is the next check at the entrance.
+
+The interpreter change passed 29 ObScript component checks in `bravil-ritual-vm-85`. The preceding Anvil checkpoint at `76f7c6f7b8` passed 1,146 TES4 component checks and 637 Python tests in `anvil-integration-85`.

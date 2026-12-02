@@ -123,6 +123,8 @@ namespace
         {
             mCalls.push_back(std::string(name));
             mArguments.push_back(arguments);
+            if (name == "getsecondspassed")
+                return context.mSecondsPassed;
             if (name == "nested" && mOnNested)
             {
                 mOnNested(context);
@@ -528,6 +530,28 @@ end
             compiled.mProgram->mEntryPoints.front(), locals, host, context);
         EXPECT_TRUE(result.mCompleted);
         EXPECT_EQ(host.mCalls, (std::vector<std::string>{"createfullactorcopy"}));
+    }
+
+    TEST(ObScriptVm, questMemberTimerAccumulatesFractionalCommandResults)
+    {
+        const auto compiled = ObScript::CompilationCache{}.compile(makeUnit(0,
+            "float remaining\nlong ticks\nbegin gamemode\n"
+            "set MyQuest.timer to ( MyQuest.timer + GetSecondsPassed )\n"
+            "set remaining to -MyQuest.timer * 2\n"
+            "set ticks to MyQuest.timer * 3\nend\n"));
+        ASSERT_TRUE(compiled.mProgram);
+        const auto& program = *compiled.mProgram;
+        auto locals = ObScript::VirtualMachine::makeLocals(program);
+        TestRuntimeHost host;
+        ObScript::RuntimeContext context;
+        context.mSecondsPassed = 0.25;
+        for (int tick = 0; tick < 3; ++tick)
+            ASSERT_TRUE(ObScript::VirtualMachine{}.execute(program, program.mEntryPoints.front(), locals, host, context)
+                            .mCompleted);
+        ASSERT_EQ(host.mMembers.size(), 1u);
+        EXPECT_DOUBLE_EQ(std::get<double>(host.mMembers.begin()->second), 0.75);
+        EXPECT_DOUBLE_EQ(std::get<double>(locals[0]), -1.5);
+        EXPECT_EQ(std::get<std::int64_t>(locals[1]), 2);
     }
 
     TEST(ObScriptVm, queryPrefixesInReferenceAndVariableNamesDoNotInvokeCommands)
