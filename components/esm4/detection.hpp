@@ -11,6 +11,7 @@
 #define OPENMW_COMPONENTS_ESM4_DETECTION_H
 
 #include <cstdint>
+#include <optional>
 #include "physicalcombat.hpp"
 
 namespace ESM4
@@ -108,6 +109,7 @@ namespace ESM4
         double mLevel = 0.0; // [0, 100], suitable for GetDetectionLevel
         bool mDetected = false; // Visual/threshold result; native conditions use nativeGetDetected.
         bool mValid = true;
+        std::optional<std::int32_t> mSignedAwareness = {}; // Native actor-pair evaluation before score normalization.
 
         friend bool operator==(const DetectionResult&, const DetectionResult&) = default;
     };

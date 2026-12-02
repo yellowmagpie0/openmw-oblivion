@@ -9472,7 +9472,7 @@ namespace MWMechanics
         // native signed history and hearing-only detection need a schema/API
         // migration; visible combat acquisition uses positive awareness now.
         const ESM4::DetectionResult result{std::clamp(50.0 + awareness, 0.0, 100.0),
-            awareness > 0 && input.mLineOfSight && std::abs(angle) <= osg::PI_2, true};
+            awareness > 0 && input.mLineOfSight && std::abs(angle) <= osg::PI_2, true, awareness};
         const std::uint64_t evaluationGeneration = mNextEvaluationGeneration++;
         if (mNextEvaluationGeneration == 0)
             mNextEvaluationGeneration = 1;

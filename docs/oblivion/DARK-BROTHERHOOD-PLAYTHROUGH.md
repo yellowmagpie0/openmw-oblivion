@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Final Justice is complete and A Matter of Honor is at stage 10. Bendu’s campaign checkpoint is `DarkFortRedmanOrdersReloaded` in `dark-matter-of-honor-75`. The next encounter is Alval Uvani on his travelling schedule. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and later contracts through the first Whispers of Death remain open.
+**Current checkpoint** — A Matter of Honor is complete and The Coldest Sleep is at stage 10. Bendu’s campaign checkpoint is `DarkHonorStumpOrdersReloaded` in `dark-coldest-sleep-77`. The next encounter is Havilstein Hoar-Blood on Gnoll Mountain. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment, Alval Uvani’s mead route and the later contracts through the first Whispers of Death remain open.
 
 ## Recruitment in Bruma
 
@@ -253,3 +253,19 @@ Bendu swam back to the entrance through the west passage, healed and left by the
 The coffin (01922A) received its three scripted items as Bendu approached from Fisherman’s Rock. He went around the fort wall to the western opening and followed the ground-level passage to the leaning coffin. Taking 500 gold, Dead Drop Orders #5 and Alval Uvani’s Schedule advanced Final Justice to 100 and A Matter of Honor to 10. Gold rose to 2,766 and Infamy to 13. Bendu opened and read both documents in the inventory.
 
 Five saves passed `scripts/verify_dark_final_justice.py` in `final-justice-saves-75.log`. The independent resave retained the credited defeat, the reveal, the collected contents and the coffin’s script flags. It also retained A Matter of Honor at stage 10 with Alval Uvani enabled.
+
+## A Matter of Honor
+
+Bendu tracked the contract in the journal. Alval’s saved AI state reached the West Weald Inn in Skingrad before Bendu travelled to Bruma. Bendu entered Olav’s Tap and Tack on Turdas evening and waited eleven hours. The original Fredas travel package brought Alval to the inn. Bendu took two attempts to open the level-seven door to the back room. `DarkAlvalFriday` records his arrival before the fight.
+
+Crouched attacks in `dark-matter-of-honor-75` began their animations without damaging Alval. Standing at the same position restored contact. Three recorded hits killed him, his OnDeath set the original quest flag, and the quest script reached stage 20. The campaign continued from the standing result. The pre-defeat save `DarkAlvalSneakSwing` records the failed crouched branch.
+
+Original Oblivion 1.2.0416 confirmed physical contact while crouched and detected. In a disposable setup with Alval facing the player, one ordinary Silver Dagger strike reduced his health from 85 to 83.5. The original executable, master and starting save hashes and the before and after observations are in `build/oblivion-compat/dark-brotherhood/original-sneak-swing-76`.
+
+The fork now resolves crouched melee with the victim’s signed awareness and the existing Sneak mastery rules. Replaying the saved encounter from the same position reduced Alval’s health from 85 to 5.7 with the dagger and advanced the quest to 20 on the next crouched attack. An independent resave retained one credited death. On a separate replay Bendu dropped the dagger and struck while crouched, reducing Alval’s health to 66.4 and spending fatigue. The binary hash is in `sneak-swing-openmw-76.sha256`.
+
+Bendu left Bruma and fast-travelled to the Imperial City Market District. The hollowed-out stump (01C5CF) held 500 gold and Dead Drop Orders #6. Taking both completed A Matter of Honor, raised gold to 3,266 and Infamy to 14, and started The Coldest Sleep at 10. Bendu read the orders. Ten saves passed `scripts/verify_dark_matter_of_honor.py` in `honor-saves-77b.log`, covering the failed and corrected attacks, both credited deaths on their respective branches, the stump and the two independent resaves.
+
+Three focused detection and stealth component tests passed in `sneak-swing-tests-76`. The first engine run found an outdated expectation that crouching should reject unarmed contact. After updating the fixture, three focused weapon and unarmed engine tests passed in `sneak-swing-engine-76b`. The reloaded campaign save also retained the Gnoll Mountain marker and enabled Havilstein and Redmaw.
+
+In a separate original-game probe at stage 10, Alval consumed one supplied mead during his Eat package. His script advanced Drink to 3 and the quest’s Paralyze flag to 1. The observations and hashes are in `original-alval-mead-77c`. The player route for arranging the drink remains open.

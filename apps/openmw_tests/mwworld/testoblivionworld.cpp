@@ -8459,7 +8459,10 @@ namespace
         store.getWritable<ESM4::Weapon>().insertStatic(native, weaponBase);
         const auto in = MWMechanics::resolveOblivionOrdinaryWeaponContact(world, npc, player, source, 1, false);
         ASSERT_TRUE(in); EXPECT_EQ(std::bit_cast<std::uint32_t>(in->mHealth), 1120370688u); EXPECT_EQ(in->mConditionAfterWear, 994.f);
-        EXPECT_FALSE(MWMechanics::resolveOblivionOrdinaryWeaponContact(world, npc, victim, source, 0, true));
+        const auto crouched = MWMechanics::resolveOblivionOrdinaryWeaponContact(world, npc, victim, source, 0, true);
+        ASSERT_TRUE(crouched);
+        EXPECT_EQ(crouched->mHealth, prepared->mHealth); // No actor-pair awareness in this detached fixture.
+        EXPECT_EQ(crouched->mConditionAfterWear, prepared->mConditionAfterWear);
         source.getCellRef().setNativeItemCondition(6);
         const auto undrawnBreak = MWMechanics::resolveOblivionOrdinaryWeaponContact(world, npc, victim, source, 0, false);
         ASSERT_TRUE(undrawnBreak); EXPECT_EQ(undrawnBreak->mConditionAfterWear, 0.f);
@@ -8850,7 +8853,8 @@ namespace
             EXPECT_EQ(snapshot(), before);
         }
         const auto before = snapshot();
-        EXPECT_FALSE(MWMechanics::resolveOblivionOrdinaryUnarmedContact(world, source, target, 0, true));
+        const auto crouchedDamage = MWMechanics::resolveOblivionOrdinaryUnarmedContact(world, source, target, 0, true);
+        ASSERT_TRUE(crouchedDamage);
         EXPECT_FALSE(MWMechanics::resolveOblivionOrdinaryUnarmedContact(world, {}, target, 0, false));
         EXPECT_FALSE(MWMechanics::resolveOblivionOrdinaryUnarmedContact(world, source, {}, 0, false));
         EXPECT_THROW(MWMechanics::resolveOblivionOrdinaryUnarmedContact(world, source, target, 1.01f, false),
@@ -8866,6 +8870,8 @@ namespace
         service.setProcessAction(key, -1);
         const auto standingDamage = MWMechanics::resolveOblivionOrdinaryUnarmedContact(world, source, target, 0, false);
         ASSERT_TRUE(standingDamage);
+        EXPECT_EQ(crouchedDamage->mHealth, standingDamage->mHealth);
+        EXPECT_EQ(crouchedDamage->mFatigue, standingDamage->mFatigue);
         service.setProcessKnockedState(key, 1);
         const auto knocked = snapshot();
         const auto knockedDamage = MWMechanics::resolveOblivionOrdinaryUnarmedContact(world, source, target, 0, false);

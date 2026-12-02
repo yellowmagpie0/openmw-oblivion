@@ -35,6 +35,7 @@
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/loadlvsp.hpp>
 #include <components/esm4/runtimereferences.hpp>
+#include <components/esm4/stealthrules.hpp>
 #include <components/esm4/weaponenchantment.hpp>
 #include <components/esm4/weaponpoison.hpp>
 #include "../mwworld/worldimp.hpp"
@@ -1722,6 +1723,32 @@ namespace MWMechanics
             std::vector<OblivionPhysicalConditionChange> mConditions{};
         };
 
+        ESM4::SneakAttackResult contactSneakAttack(MWWorld::World& world,
+            const OblivionCombatService& service, const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim,
+            bool sneaking, std::int32_t weaponType, std::span<const ESM4::GameSetting* const> settings)
+        {
+            const bool player = attacker == world.getPlayerPtr();
+            if (!sneaking || (!player && attacker.getType() != ESM::REC_NPC_4))
+                return {};
+
+            const auto* ai = world.getOblivionAiService();
+            if (!ai || !world.getRayCasting())
+                return {};
+            const auto detection = ai->detection(victim, attacker);
+            if (!detection.mSignedAwareness)
+                return {};
+
+            constexpr std::uint8_t sneakSkill = 31;
+            const auto playerKey = ESM::FormKey::dynamic("player", 1);
+            const auto attackerKey = player ? playerKey : attacker.getCellRef().getFormKey();
+            const auto victimKey = victim == world.getPlayerPtr() ? playerKey : victim.getCellRef().getFormKey();
+            const auto skill = player ? service.getPlayerBaseValue(sneakSkill)
+                : service.getNonPlayerBaseValue(attackerKey, sneakSkill, world.getStore());
+            return ESM4::sneakAttack({skill, weaponType, *detection.mSignedAwareness, true, true,
+                world.isSwimming(attacker), world.isOblivionCombatTarget(victimKey, attackerKey).value_or(false)},
+                ESM4::buildSneakAttackSettings(settings), ESM4::buildCombatMasterySettings(settings));
+        }
+
         OblivionWeaponBreakDisposition weaponBreakDisposition(MWBase::World& world,
             const OblivionCombatService& service, const MWWorld::Ptr& actor, const ESM4::Weapon& weapon)
         {
@@ -1755,10 +1782,10 @@ namespace MWMechanics
         std::optional<PreparedBlock> prepareOrdinaryBlock(MWBase::World& world,
             OblivionCombatService& service, const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim,
             float remaining, std::int32_t attackerWeaponType, std::span<const ESM4::GameSetting* const> settings,
-            bool enchantedSound = false)
+            bool enchantedSound = false, bool bypassBlock = false)
         {
             PreparedBlock result{remaining};
-            if (!oblivionBlockingPosture(world, victim) || oblivionParalyzed(world, victim))
+            if (bypassBlock || !oblivionBlockingPosture(world, victim) || oblivionParalyzed(world, victim))
                 return result;
             // Original5FF7E6/5FF81D cache these before the facing gate.
             // Read presence first: definitions and supported mitigation policy
@@ -1927,8 +1954,6 @@ namespace MWMechanics
                 : service->getNonPlayerIntegerValue(ptr, av);
         };
         const auto resistance = integer(victim, 65);
-        if (sneaking)
-            return std::nullopt;
         if (kind > ESM4::MeleeStrikeKind::StandingPower
             && kind != ESM4::MeleeStrikeKind::LeftPower && kind != ESM4::MeleeStrikeKind::RightPower
             && kind != ESM4::MeleeStrikeKind::ForwardPower && kind != ESM4::MeleeStrikeKind::BackwardPower)
@@ -1969,11 +1994,13 @@ namespace MWMechanics
             : contactPowerMultiplier(world, *service, attacker, 17, kind, settings);
         // Native5FF46C stores Health and Fatigue separately after the complete
         // hand calculation, including knocked-state Fatigue suppression.
-        incoming.mHealth = static_cast<float>(double(incoming.mHealth) * multiplier);
+        const auto sneak = contactSneakAttack(*nativeWorld, *service, attacker, victim, sneaking, -1, settings);
+        incoming.mHealth = static_cast<float>(double(incoming.mHealth) * multiplier * sneak.mMultiplier);
         incoming.mFatigue = static_cast<float>(double(incoming.mFatigue) * multiplier);
         const auto armor = ESM4::mitigateArmor(incoming.mHealth, oblivionArmorRating(world, victim),
-            ESM4::buildArmorRatingSettings(settings).mSkillMaximum, false);
-        const auto block = prepareOrdinaryBlock(world, *service, attacker, victim, armor.mHealthDamage, -1, settings);
+            ESM4::buildArmorRatingSettings(settings).mSkillMaximum, sneak.mBypassArmor);
+        const auto block = prepareOrdinaryBlock(world, *service, attacker, victim, armor.mHealthDamage,
+            -1, settings, false, sneak.mBypassBlock);
         if (!block)
             return std::nullopt;
         const auto role = victim == player ? ESM4::PlayerDamageRole::Victim
@@ -2231,7 +2258,7 @@ namespace MWMechanics
         const bool creatureVictim = !victim.isEmpty() && victim.getType() == ESM::REC_CREA4;
         const bool creatureAttacker = !attacker.isEmpty() && attacker.getType() == ESM::REC_CREA4;
         if (!service || (!eligible(attacker) && !creatureAttacker) || (!eligible(victim) && !creatureVictim)
-            || attacker == victim || sneaking)
+            || attacker == victim)
             return std::nullopt;
         // Validate authority before class queries can initialize shared caches.
         if (victim == player) (void)service->getPlayerValue(8);
@@ -2269,7 +2296,9 @@ namespace MWMechanics
             immune.mImmune = true;
             return immune;
         }
-        const float incoming = resisted.mHealthDamage;
+        const auto weaponType = static_cast<std::int32_t>(weapon->mData.type);
+        const auto sneak = contactSneakAttack(*nativeWorld, *service, attacker, victim, sneaking, weaponType, settings);
+        const float incoming = resisted.mHealthDamage * sneak.mMultiplier;
         const auto durability = ESM4::buildDurabilitySettings(settings);
         std::optional<float> condition;
         auto breakDisposition = OblivionWeaponBreakDisposition::None;
@@ -2284,9 +2313,9 @@ namespace MWMechanics
                 breakDisposition = weaponBreakDisposition(world, *service, attacker, *weapon);
         }
         const auto armor = ESM4::mitigateArmor(incoming, oblivionArmorRating(world, victim),
-            ESM4::buildArmorRatingSettings(settings).mSkillMaximum, false);
+            ESM4::buildArmorRatingSettings(settings).mSkillMaximum, sneak.mBypassArmor);
         const auto block = prepareOrdinaryBlock(world, *service, attacker, victim,
-            armor.mHealthDamage, static_cast<std::int32_t>(weapon->mData.type), settings, enchantment->mActive);
+            armor.mHealthDamage, weaponType, settings, enchantment->mActive, sneak.mBypassBlock);
         if (!block)
             return std::nullopt;
         const auto role = victim == player ? ESM4::PlayerDamageRole::Victim
