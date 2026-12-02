@@ -2531,16 +2531,26 @@ namespace MWWorld
 
     bool OblivionScriptManager::isUnconscious(const ESM::FormKey& actor) const
     {
+        return actorFlag(actor, "obscript.unconscious");
+    }
+
+    bool OblivionScriptManager::isGhost(const ESM::FormKey& actor) const
+    {
+        return actorFlag(actor, "obscript.ghost");
+    }
+
+    bool OblivionScriptManager::actorFlag(const ESM::FormKey& actor, const char* flag) const
+    {
         if (!mWorld.mOblivionRuntimeState) return false;
         if (actor == ESM::FormKey::dynamic("player", 1))
         {
             const auto& values = mWorld.mOblivionRuntimeState->mPlayer.mActorValues;
-            const auto found = values.find("obscript.unconscious");
+            const auto found = values.find(flag);
             return found != values.end() && found->second != 0;
         }
         const auto* state = referenceState(actor);
         if (!state) return false;
-        const auto found = state->mCustomState.find("obscript.unconscious");
+        const auto found = state->mCustomState.find(flag);
         return found != state->mCustomState.end() && found->second == ESM4::RuntimeValue(true);
     }
 
@@ -4146,21 +4156,24 @@ namespace MWWorld
         }
         if (name == "getunconscious")
             return std::int64_t(isUnconscious(objectKey()));
-        if (name == "setunconscious")
+        if (name == "getisghost")
+            return std::int64_t(isGhost(objectKey()));
+        if (name == "setunconscious" || name == "setghost")
         {
+            const char* flag = name == "setghost" ? "obscript.ghost" : "obscript.unconscious";
             const auto key = objectKey();
             const bool value = ObScript::asInteger(argument(0)) != 0;
             if (key == ESM::FormKey::dynamic("player", 1))
             {
                 if (!mWorld.mOblivionRuntimeState)
                     mWorld.mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
-                mWorld.mOblivionRuntimeState->mPlayer.mActorValues["obscript.unconscious"] = value;
+                mWorld.mOblivionRuntimeState->mPlayer.mActorValues[flag] = value;
             }
             else if (const auto base = mWorld.getOblivionReferenceBaseKey(key);
                 base && (mStore.search<ESM4::Npc>(*base) || mStore.search<ESM4::Creature>(*base)))
             {
                 if (auto* state = referenceState(key))
-                    state->mCustomState["obscript.unconscious"] = value;
+                    state->mCustomState[flag] = value;
             }
             trace(name + " actor=" + key.serialize() + " value=" + (value ? "true" : "false"));
             return std::int64_t(0);
@@ -4842,10 +4855,10 @@ namespace MWWorld
             }
             return std::int64_t(0);
         }
-        if (name == "setdestroyed" || name == "setghost")
+        if (name == "setdestroyed")
         {
             if (ESM4::RuntimeReferenceState* state = referenceState(objectKey()))
-                state->mCustomState[name == "setdestroyed" ? "obscript.destroyed" : "obscript.ghost"]
+                state->mCustomState["obscript.destroyed"]
                     = ObScript::asInteger(argument(0)) != 0;
             return std::int64_t(0);
         }

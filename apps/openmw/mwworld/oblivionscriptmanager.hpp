@@ -112,6 +112,7 @@ namespace MWWorld
         bool hasNoRumors(const ESM::FormKey& actor) const;
         const ESM4::Reference* resolveRandomOblivionGate(const ESM4::Reference& entrance);
         bool isUnconscious(const ESM::FormKey& actor) const;
+        bool isGhost(const ESM::FormKey& actor) const;
         bool isScriptActivating(const ESM::FormKey& key) const { return mSuppressedActivations.contains(key); }
         std::int64_t playerInfamy() const;
         // Admission/classification belongs to the caller, as at Original600949.
@@ -321,6 +322,7 @@ namespace MWWorld
         ESM::FormKey keyArgument(const std::optional<ObScript::Value>& target,
             const std::vector<ObScript::Value>& arguments, std::size_t argument,
             const ObScript::RuntimeContext& context) const;
+        bool actorFlag(const ESM::FormKey& actor, const char* flag) const;
         ESM4::RuntimeReferenceState* referenceState(const ESM::FormKey& key);
         const ESM4::RuntimeReferenceState* referenceState(const ESM::FormKey& key) const;
         ESM4::RuntimeQuestState& questState(const ESM::FormKey& key);

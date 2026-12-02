@@ -384,11 +384,15 @@ namespace MWMechanics
                 attacker.getRefData().getPosition().asVec3(), std::numeric_limits<float>::max(), actors);
         std::vector<ESM4::MeleeContactCandidate> candidates;
         candidates.reserve(actors.size());
+        const auto* scripts = actionId ? nativeWorld->getOblivionScriptManager() : nullptr;
         for (const auto& target : actors)
         {
             ESM4::MeleeContactCandidate candidate{std::numeric_limits<float>::max(), 0, false, false};
+            // A forced combat target can be a ghost. Keep the target for AI reach
+            // queries, but exclude its collision body when the strike lands.
             const auto* body = nativeActor(target) && target != attacker && target.isInCell()
-                && target.getRefData().isEnabled() ? physics->getActor(target) : nullptr;
+                && target.getRefData().isEnabled() && !(scripts && scripts->isGhost(actorKey(target)))
+                ? physics->getActor(target) : nullptr;
             if (body && target.getCell()->getCell()->getWorldSpace()
                 == attacker.getCell()->getCell()->getWorldSpace())
             {

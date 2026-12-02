@@ -2196,6 +2196,8 @@ namespace MWMechanics
                 }
                 return value(0.0);
             }
+            if (function == "GetIsGhost")
+                return value(mWorld.getOblivionScriptManager() && mWorld.getOblivionScriptManager()->isGhost(subjectKey));
             if (function == "GetCurrentAIPackage" || function == "GetCurrentAIProcedure"
                 || function == "GetIsCurrentPackage" || function == "GetRestrained" || function == "GetUnconscious" || function == "IsRidingHorse"
                 || function == "GetSleeping" || function == "GetSitting")
@@ -3083,6 +3085,8 @@ namespace MWMechanics
                 return value(mWorld.getOblivionScriptManager() && mWorld.getOblivionScriptManager()->hasNoRumors(actorKey(subjectPtr)));
             if (function == "GetIsAlerted")
                 return value(mWorld.getOblivionAlerted(actorKey(subjectPtr)) ? 1.0 : 0.0);
+            if (function == "GetIsGhost")
+                return value(mWorld.getOblivionScriptManager() && mWorld.getOblivionScriptManager()->isGhost(actorKey(subjectPtr)));
             if (function == "GetUnconscious")
                 return value(mWorld.getOblivionScriptManager() && mWorld.getOblivionScriptManager()->isUnconscious(actorKey(subjectPtr)));
             if (function == "GetRestrained")

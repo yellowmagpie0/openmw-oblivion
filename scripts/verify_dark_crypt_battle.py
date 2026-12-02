@@ -11,7 +11,7 @@ VICTIMS = tuple(map(form, (0x3988, 0x3989)))
 DAGGER, TORCH = map(form, (0x3DB7D, 0x2CF9F))
 
 
-def inspect(path, *, traitor, attacked=False, defeated=False, named=False):
+def inspect(path, *, traitor, attacked=False, defeated=False, named=False, protected=False):
     state = load_save(path)
     actors = {a["actor"]: a for a in state["native_actor_life"]}
     refs = {r["key"]: r for r in state["references"]}
@@ -41,6 +41,10 @@ def inspect(path, *, traitor, attacked=False, defeated=False, named=False):
     dagger = next(s for s in refs[MATHIEU]["inventory"] if s["base"] == DAGGER)
     require(0 <= dagger["charge"] < 300 if attacked else dagger["charge"] == 300,
             f"Unexpected Dagger of Numbing charge in {path.name}")
+    if protected:
+        values = next(a["values"] for a in state["native_actor_values"] if a["actor"] == NIGHT_MOTHER)
+        require(refs[NIGHT_MOTHER]["custom_state"].get("obscript.ghost") is True
+                and values[8] == [345, None, None, None], f"Protected Night Mother lost health in {path.name}")
     print(f"Verified {path.name}", flush=True)
 
 
@@ -48,9 +52,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("script_failure", "frost_failure", "attack", "defeat", "reloaded"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--protected", action="store_true", help="Also check the Night Mother’s ghost protection")
     args = parser.parse_args()
     inspect(args.script_failure, traitor=3)
-    inspect(args.frost_failure, traitor=4)
-    inspect(args.attack, traitor=4, attacked=True)
-    inspect(args.defeat, traitor=4, attacked=True, defeated=True)
-    inspect(args.reloaded, traitor=4, attacked=True, defeated=True, named=True)
+    inspect(args.frost_failure, traitor=4, protected=args.protected)
+    inspect(args.attack, traitor=4, attacked=True, protected=args.protected)
+    inspect(args.defeat, traitor=4, attacked=True, defeated=True, protected=args.protected)
+    inspect(args.reloaded, traitor=4, attacked=True, defeated=True, named=True, protected=args.protected)
