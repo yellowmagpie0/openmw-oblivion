@@ -26,6 +26,7 @@
 #include "../mwworld/oblivionprofileservices.hpp"
 #include "../mwworld/oblivionscriptmanager.hpp"
 #include <components/esm3/loadarmo.hpp>
+#include <components/esm4/ability.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadweap.hpp>
@@ -2210,28 +2211,32 @@ namespace MWMechanics
             const auto charge = ESM4::weaponEnchantmentCharge(item.getCellRef().getEnchantmentCharge(),
                 weapon.mEnchantmentPoints, cost);
             if (!charge.mAvailable) return PreparedWeaponEnchantment{};
-            // Narrow S4 contact effect. Do not silently treat a script, timed,
-            // area or different effect as executed. General magic stays open.
             if (enchantment->mEffects.size() != 1) return std::nullopt;
             const auto& effect = enchantment->mEffects.front();
             const auto* setting = definition(effect.mId);
-            if (effect.mId != ESM::fourCC("FIDG") || effect.mScriptEffect || effect.mRange != 1
+            int resistance;
+            switch (effect.mId)
+            {
+                case ESM::fourCC("FIDG"): resistance = 61; break;
+                case ESM::fourCC("FRDG"): resistance = 62; break;
+                case ESM::fourCC("SHDG"): resistance = 68; break;
+                default: return std::nullopt;
+            }
+            if (effect.mScriptEffect || effect.mRange != 1
                 || effect.mArea != 0 || effect.mDuration != 0 || effect.mActorValue != 8
                 || !setting || !setting->mData || setting->mData->mAssociatedData != 8
-                || setting->mData->mResistanceActorValue != 61) return std::nullopt;
+                || setting->mData->mResistanceActorValue != resistance) return std::nullopt;
             const auto player = world.getPlayerPtr();
             const auto value = [&](std::uint8_t av) {
-                return victim == player ? service.getPlayerIntegerValue(av)
-                    : service.getNonPlayerIntegerValue(victim, av);
+                return victim == player ? service.getPlayerValue(av) : service.getNonPlayerValue(victim, av);
             };
-            // These branches need their real effect/caster decisions; admitting
-            // the unresisted profile must not erase absorption or reflection.
-            if (value(61) != 0 || value(64) != 0 || value(52) != 0 || value(53) != 0)
+            if (value(52) != 0 || value(53) != 0)
                 return std::nullopt;
             const auto role = victim == player ? ESM4::PlayerDamageRole::Victim
                 : attacker == player ? ESM4::PlayerDamageRole::Attacker : ESM4::PlayerDamageRole::Unaffected;
             PreparedWeaponEnchantment result;
-            result.mHealth = ESM4::difficultyDamage(static_cast<float>(effect.mMagnitude), difficulty,
+            const float magnitude = effect.mMagnitude * ESM4::nativeEffectResistanceMultiplier(value(64), value(resistance));
+            result.mHealth = ESM4::difficultyDamage(magnitude, difficulty,
                 ESM4::buildDifficultyDamageMultiplier(settings), role);
             result.mCharge = captureOblivionPhysicalEnchantmentChargeChange(attacker, item, *charge.mAfter);
             result.mActive = true;

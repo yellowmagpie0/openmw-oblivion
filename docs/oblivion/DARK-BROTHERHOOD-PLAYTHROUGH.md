@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Following a Lead is complete. In Honor Thy Mother, Bendu reached the confrontation in the Bravil crypt. Arquen’s torch now lights the tomb and the quest resumes Mathieu’s attack from the saved script failure. Continue from `dark-crypt-battle-87/DarkCryptCombatResumed` to verify his enchanted dagger, the remaining confrontation and the first Whispers of Death assignment. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and Alval Uvani’s mead route also remain open.
+**Current checkpoint** — Bendu defeated Mathieu, became Listener, received the enchanted Blade of Woe and returned to Cheydinhal. Arquen completed Honor Thy Mother and started Whispers of Death. Continue from `dark-crypt-frost-88/DarkWhispersAccepted` to collect the first weekly assignment and payment. The Night Mother's ghost protection and appearance, Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and Alval Uvani’s mead route remain open.
 
 ## Recruitment in Bruma
 
@@ -335,3 +335,13 @@ Bendu heard the five exchanges between Arquen and the Night Mother and Mathieu's
 In the same failed campaign save, the quest kept resetting the victims' health and trying to start combat. The source of Dark18MotherScript includes a reference after each StopCombat. Its four compiled StopCombat commands at SCDA offsets 1759, 1919, 2125 and 2238 have empty payloads. All five StartCombat commands carry one reference argument. The original command signatures are recorded in the [native combat provenance](M15-NATIVE-RULE-PROVENANCE.md). The fork now compiles StopCombat with its receiver alone.
 
 The independent `dark-crypt-battle-87` process loaded `DarkCryptConfrontation`. The tomb became visible and the script advanced from Traitor 3 to 4. Both binary saves retained the confession, the five exchanges and Arquen's equipped torch. The two checks are in `crypt-confrontation-87/campaign-saves.log`, alongside 30 passing ObScript and 14 engine checks. Mathieu began swinging his Dagger of Numbing. His attacks still failed to damage the restrained victims.
+
+## Mathieu's Dagger of Numbing
+
+The two restrained Speakers each had one health. In `DarkDaggerOfNumbingStalled`, Mathieu repeatedly swung his Dagger of Numbing (03DB7D), with no damage, wear or charge spent. Its enchantment (00BF3F) delivers five frost damage on touch. The fork only admitted immediate fire damage in this path. The melee contact now uses the matching elemental resistance from the winning effect definition, alongside Resist Magic and the existing charge transaction.
+
+In `dark-crypt-frost-88`, the first two hits spent five charges each and killed Banus and Belisarius. Each included five frost damage alongside the physical damage. Arquen called for help and the script restored player controls. Bendu's Silver Dagger killed Mathieu and advanced Honor Thy Mother to 40. The independent `dark-listener-cold-89` process loaded that defeat, received the Night Mother’s greeting and resaved at 50. Five binary saves passed `scripts/verify_dark_crypt_battle.py`. The two save reports, 24 component checks and four engine checks are in `crypt-frost-88`.
+
+Bendu heard the Night Mother name him Listener, chose to depart, exchanged the original Blade of Woe (022BA8) for the enchanted level-one blade (0918FF) and returned to the Sanctuary with Arquen. Her guidance (009C7C) completed the quest and started Whispers of Death at 10. The return and handoff saves are `DarkSanctuaryListener` and `DarkWhispersAccepted`.
+
+The fight also exposed a separate ghost discrepancy. The fork's saved SetGhost flag was true, yet Mathieu damaged the Night Mother and she hit him back. In the staged original encounter, his forced target remained the Night Mother. With SetGhost on, her health stayed at 345 and she acquired no combat target. With SetGhost off, it fell to 321.86 and she targeted Mathieu. She retained her spectral appearance in both cases. Screenshots and source identities are in `original-crypt-ghost-89`. Her visual effect comes from AbGhostNPC and GhostEffectScript.
