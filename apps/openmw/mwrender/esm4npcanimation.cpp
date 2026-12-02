@@ -23,6 +23,7 @@
 #include <components/esm4/loadeyes.hpp>
 #include <components/esm4/loadhair.hpp>
 #include <components/esm4/loadhdpt.hpp>
+#include <components/esm4/loadligh.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadrace.hpp>
 #include <components/esm4/facegen.hpp>
@@ -39,6 +40,8 @@
 #include <components/resource/niffilemanager.hpp>
 #include <components/nifbullet/actorragdoll.hpp>
 #include <components/sceneutil/attach.hpp>
+#include <components/sceneutil/lightcommon.hpp>
+#include <components/sceneutil/lightmanager.hpp>
 #include <components/sceneutil/positionattitudetransform.hpp>
 #include <components/sceneutil/riggeometry.hpp>
 #include <components/sceneutil/skeleton.hpp>
@@ -137,6 +140,7 @@ namespace MWRender
 
     void ESM4NpcAnimation::refreshEquipment()
     {
+        mExtraLightSource = nullptr;
         mShieldBindingIdentity.reset();
         mCarriedShieldStorageIdentity.reset();
         mCarriedShield = {};
@@ -1378,6 +1382,21 @@ namespace MWRender
                     equipment.push_back({ chooseTes4EquipmentModel(armor, isFemale), slots, armor });
                 else if (const ESM4::Clothing* clothing = store.get<ESM4::Clothing>().search(id))
                     equipment.push_back({ chooseTes4EquipmentModel(clothing, isFemale), slots });
+                else if (const ESM4::Light* light = store.get<ESM4::Light>().search(id); light && !light->mModel.empty())
+                {
+                    const auto path = Misc::ResourceHelpers::correctMeshPath(light->mModel.getNormalized());
+                    try
+                    {
+                        auto node = attachOblivionRigidPart(*mResourceSystem, path, *mObjectRoot);
+                        mParts.emplace_back(std::make_unique<PartHolder>(node));
+                        if (auto* group = node->asGroup())
+                            addExtraLight(group, SceneUtil::LightCommon(*light));
+                    }
+                    catch (const std::exception& e)
+                    {
+                        Log(Debug::Warning) << "Unable to attach ESM4 carried light " << path << ": " << e.what();
+                    }
+                }
             }
         }
         else

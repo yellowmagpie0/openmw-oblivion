@@ -298,6 +298,34 @@ namespace
         EXPECT_EQ(ObScript::collectStaticCalls(*compiled.mProgram), calls);
     }
 
+    TEST(ObScriptStaticCalls, compilesTheCryptCombatCommandsWithTheirNativeOperands)
+    {
+        const auto compiled = ObScript::CompilationCache{}.compile(makeUnit(0,
+            "begin gamemode\nNightMotherRef.StopCombat MathieuRef\nMathieuRef.StartCombat VictimRef\nend\n"));
+        ASSERT_TRUE(compiled.mDiagnostics.empty());
+        ASSERT_TRUE(compiled.mProgram);
+        const auto calls = ObScript::collectStaticCalls(*compiled.mProgram);
+        ASSERT_EQ(calls.size(), 2u);
+        EXPECT_TRUE(calls[0].mMemberCall);
+        EXPECT_EQ(calls[0].mArgumentCount, 0u);
+        EXPECT_TRUE(calls[1].mMemberCall);
+        EXPECT_EQ(calls[1].mArgumentCount, 1u);
+
+        auto locals = ObScript::VirtualMachine::makeLocals(*compiled.mProgram);
+        TestRuntimeHost host;
+        ObScript::RuntimeContext context;
+        context.mUnit = compiled.mProgram->mUnit;
+        context.mEvent = "gamemode";
+        const auto report = ObScript::VirtualMachine{}.execute(*compiled.mProgram,
+            compiled.mProgram->mEntryPoints.front(), locals, host, context);
+        EXPECT_TRUE(report.mCompleted);
+        EXPECT_TRUE(report.mDiagnostics.empty());
+        EXPECT_EQ(host.mCalls, (std::vector<std::string>{ "stopcombat", "startcombat" }));
+        ASSERT_EQ(host.mArguments.size(), 2u);
+        EXPECT_TRUE(host.mArguments[0].empty());
+        ASSERT_EQ(host.mArguments[1].size(), 1u);
+    }
+
     TEST(ObScriptStaticCalls, doesNotTreatCommentsStringsOrQuestMembersAsCommands)
     {
         const auto compiled = ObScript::CompilationCache{}.compile(makeUnit(0,

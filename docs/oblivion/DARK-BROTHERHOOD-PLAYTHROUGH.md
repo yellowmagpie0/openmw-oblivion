@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Following a Lead is complete. Bendu is a Speaker inside the Bravil crypt at stage 30 of Honor Thy Mother. The five exchanges between the Night Mother and Arquen ran in `dark-statue-opening-86`. Continue from `DarkNightMotherCrypt` to check the confrontation and Arquen’s torch. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment, Alval Uvani’s mead route and the remainder of Honor Thy Mother through the first Whispers of Death remain open.
+**Current checkpoint** — Following a Lead is complete. In Honor Thy Mother, Bendu reached the confrontation in the Bravil crypt. Arquen’s torch now lights the tomb and the quest resumes Mathieu’s attack from the saved script failure. Continue from `dark-crypt-battle-87/DarkCryptCombatResumed` to verify his enchanted dagger, the remaining confrontation and the first Whispers of Death assignment. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and Alval Uvani’s mead route also remain open.
 
 ## Recruitment in Bruma
 
@@ -327,3 +327,11 @@ In the original-game probe, disabling the separate statue activator isolated the
 The fork now gives animated TES4 static models their own controller and keeps them out of the active scenery batches. In `dark-statue-opening-86`, both opening animations reached 12% together and finished before Bendu entered the crypt. The player saw the hatch, walked closer, received its tooltip and activated it with the keyboard. The four members were waiting inside. In the independent `dark-statue-recovery-86` run, loading the old save with the failed pedestal request restored its animation and reached its open pose.
 
 Six saves passed `scripts/verify_dark_crypt_entrance.py` in `dark-crypt-entrance-saves-86.log`, including the earlier failure, its recovery, both moving objects and Bendu’s entry. The build passed 12 model-loader and sequence checks and 74 engine checks in `bravil-pedestal-86`. On entry, the crypt was nearly black despite Arquen having her torch equipped. The next check is the confrontation under the intended lighting.
+
+## The Night Mother's accusation
+
+Bendu heard the five exchanges between Arquen and the Night Mother and Mathieu's confession. Just before the attack, the campaign save in `dark-statue-opening-86` showed Arquen carrying an equipped Torch02 (02CF9F). The room was dark. In an isolated original Oblivion 1.2.0416 session, removing Arquen's torch left the Night Mother visible against a black room. Equipping the same torch illuminated the stone walls and tomb. The screenshots, selected actor and hashes are in `original-crypt-torch-87` under the Dark Brotherhood evidence directory. The winning torch model has a Torch parent and an AttachLight node. The NPC renderer now attaches that model and the light from its native record while equipped.
+
+In the same failed campaign save, the quest kept resetting the victims' health and trying to start combat. The source of Dark18MotherScript includes a reference after each StopCombat. Its four compiled StopCombat commands at SCDA offsets 1759, 1919, 2125 and 2238 have empty payloads. All five StartCombat commands carry one reference argument. The original command signatures are recorded in the [native combat provenance](M15-NATIVE-RULE-PROVENANCE.md). The fork now compiles StopCombat with its receiver alone.
+
+The independent `dark-crypt-battle-87` process loaded `DarkCryptConfrontation`. The tomb became visible and the script advanced from Traitor 3 to 4. Both binary saves retained the confession, the five exchanges and Arquen's equipped torch. The two checks are in `crypt-confrontation-87/campaign-saves.log`, alongside 30 passing ObScript and 14 engine checks. Mathieu began swinging his Dagger of Numbing. His attacks still failed to damage the restrained victims.

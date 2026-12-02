@@ -276,10 +276,14 @@ namespace ObScript
                     compileExpression(callee, entry, program, role);
                     name = "__expression";
                 }
-                for (std::size_t i = 1; i < value.mChildren.size(); ++i)
+                const std::string command = lowerCase(name);
+                // The shipped Dark18MotherScript spells a target after StopCombat.
+                // Its compiled command has only the receiver and consumes no operands.
+                const std::size_t argumentCount = command == "stopcombat" ? 0 : value.mChildren.size() - 1;
+                for (std::size_t i = 1; i <= argumentCount; ++i)
                 {
                     const auto& argument = value.mChildren[i];
-                    if (i == 1 && actorValueCommand(lowerCase(name)) && argument.mKind == ExpressionKind::Name)
+                    if (i == 1 && actorValueCommand(command) && argument.mKind == ExpressionKind::Name)
                     {
                         // ActorValue is an enum parameter, not an object or
                         // global lookup. Confidence also names an original DIAL.
@@ -287,7 +291,7 @@ namespace ObScript
                         literal.mText = lowerCase(argument.mValue);
                         entry.mCode.push_back(std::move(literal));
                     }
-                    else if (i == 1 && lowerCase(name) == "getisid" && argument.mKind == ExpressionKind::Name
+                    else if (i == 1 && command == "getisid" && argument.mKind == ExpressionKind::Name
                         && !findLocal(argument.mValue, program))
                     {
                         // ObjectID names resolve records, including the Player
@@ -301,8 +305,8 @@ namespace ObScript
                         compileExpression(argument, entry, program, role);
                 }
                 Instruction item = instruction(OpCode::Call, ValueType::Unknown, value.mLocation);
-                item.mText = lowerCase(name);
-                item.mArgumentCount = static_cast<std::uint32_t>(value.mChildren.size() - 1);
+                item.mText = command;
+                item.mArgumentCount = static_cast<std::uint32_t>(argumentCount);
                 item.mMemberCall = member;
                 entry.mCode.push_back(std::move(item));
                 if (name != "__expression")
