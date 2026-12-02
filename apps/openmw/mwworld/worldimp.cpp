@@ -12035,8 +12035,9 @@ namespace MWWorld
         const auto playerPosition = player.getRefData().getPosition().asVec3();
         const float range = Settings::game().mActorsProcessingRange;
         std::map<ESM::FormKey, Ptr> residents;
-        for (const auto& [refNum, ptr] : mWorldModel.getPtrRegistryView())
-            if (!ptr.isEmpty() && ptr != player && mOblivionCombat->findActorValues(ptr.getCellRef().getFormKey()))
+        // Disabled actors may still reside in a loaded cell after leaving the public registry.
+        for (const auto& ptr : mWorldModel.getResidentPtrs())
+            if (ptr != player && mOblivionCombat->findActorValues(ptr.getCellRef().getFormKey()))
                 residents.emplace(ptr.getCellRef().getFormKey(), ptr);
         std::map<ESM::FormKey, const ESM4::RuntimeReferenceState*> savedReferences;
         if (mOblivionRuntimeState)
