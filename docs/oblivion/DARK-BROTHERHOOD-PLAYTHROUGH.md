@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Next of Kin is complete. Broken Vows is at stage 10. Bendu’s campaign checkpoint is `DarkSkingradOrdersReloaded` in `dark-broken-vows-72`. The next encounter is J’Ghasta in Bruma. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and later contracts through the first Whispers of Death remain open.
+**Current checkpoint** — Broken Vows is complete and Final Justice is at stage 10. Bendu’s campaign checkpoint is `DarkOldBridgeOrdersReloaded` in `dark-final-justice-74`. The next encounter is Shaleez in the Flooded Mine. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and later contracts through the first Whispers of Death remain open.
 
 ## Recruitment in Bruma
 
@@ -231,3 +231,15 @@ Caelia was away from the county hall. Her saved location was a room at the Three
 In Castle Skingrad Courtyard the well (031001) stocked 500 gold and Dead Drop Orders #3. Bendu opened it from beside the grate, took both items and read the orders. Next of Kin closed at 100, raw Infamy rose from 10 to 11, and Broken Vows opened at 10. Its stage result unlocked the training room, enabled J’Ghasta and moved him to the original training marker. It also set Bendu’s temporary guard faction rank to zero. A fresh process was started from that checkpoint.
 
 All nine saves passed `scripts/verify_dark_next_of_kin.py` in `kin-complete-saves-72.log`. The independent resave retained the five credited deaths, reward, consumed contents of the well, new quest and its three scripted changes.
+
+## Broken Vows
+
+Bendu followed the hidden stairs in J’Ghasta’s Bruma house. J’Ghasta initiated the conversation, Bendu replied that Sithis had invited him, and the original result started combat. His credited defeat advanced Broken Vows to 20, removed the temporary guard faction rank and enabled the Rotten Box (0191F4) beneath the Old Bridge.
+
+In `dark-broken-vows-72`, the box held an empty inventory immediately after the defeat. Its script advanced Broken Vows to 100 and Final Justice to 10 while Bendu was still swimming to the bridge. Opening the box confirmed that Bendu could collect neither the note nor the gold. The winning container (030147) supplies one Dead Drop Orders #4 (030146) and 500 gold. The script had created saved reference state on enabling the box from another cell, before the loaded container could supply its authored stock.
+
+In isolated original Oblivion 1.2.0416, the box contained both items before enabling, after the stage-20 result enabled it remotely, and after the player arrived. Broken Vows remained at 20 and Final Justice at zero. This probe used a disposable save and console commands to stage the encounter. The executable, master and starting save hashes and the three observations are in `build/oblivion-compat/dark-brotherhood/original-old-bridge-73`.
+
+The fix initializes authored container stock when a script first creates saved reference state. An existing saved inventory still determines whether a container has been emptied. The campaign replay in `dark-old-bridge-fixed-73` started before J’Ghasta’s defeat because the failure save had already advanced past the reward. After the fight, the save recorded both items while Bendu was still in Bruma. He travelled to the Waterfront, crossed to the Old Bridge and opened the box at stage 20. Taking its contents advanced Broken Vows to 100, increased gold from 1,766 to 2,266 and Infamy from 11 to 12, and started Final Justice at 10. Bendu opened Orders #4 and read the assignment to the Flooded Mine.
+
+`scripts/verify_dark_broken_vows.py` checked six saves, including the original failure and the independent resave in `dark-final-justice-74`. The resave retained J’Ghasta’s defeat, the removed guard exemption, the reward, the emptied box and the revealed, unlocked Flooded Mine. Results are in `old-bridge-saves-74.log`. Four focused world and enable-parent tests passed in `old-bridge-engine-73`. The game binary hash is in `old-bridge-openmw-73.sha256`.

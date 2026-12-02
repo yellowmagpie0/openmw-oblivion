@@ -4,12 +4,18 @@
 #include <cstddef>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 
 #include <components/esm/refid.hpp>
 #include <components/esm4/inventorymechanics.hpp>
 
 #include "manualref.hpp"
+
+namespace ESM4
+{
+    struct InventoryItem;
+}
 
 namespace MWWorld
 {
@@ -56,6 +62,9 @@ namespace MWWorld
             const ESM::FormKeyResolver& resolver, const ESM::FormKey& key);
         static ESM::FormKey captureOwnershipGlobal(const ESMStore& store,
             const ESM::FormKeyResolver& resolver, const CellRef& reference);
+
+        static std::vector<ESM4::RuntimeInventoryItem> authoredInventory(const ESMStore& store,
+            const ESM::FormKeyResolver& resolver, std::span<const ESM4::InventoryItem> inventory, bool equip);
 
         // Resolve and construct the entire replacement before a caller clears
         // a live inventory. These references are detached and unregistered.

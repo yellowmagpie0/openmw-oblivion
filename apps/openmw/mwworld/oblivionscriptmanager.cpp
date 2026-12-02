@@ -2223,6 +2223,11 @@ namespace MWWorld
             state.mKey = key;
             state.mBase = base->second;
             state.mCell = *metadata->mParent;
+            // An off-cell script can publish reference state before the first
+            // live container capture. Seed stock before that state can own it.
+            if (const auto* container = mStore.search<ESM4::Container>(state.mBase))
+                state.mInventory = OblivionProfileServices::authoredInventory(
+                    mStore, mResolver, container->mInventory, false);
             const auto* placed = mStore.search<ESM4::Reference>(key);
             const bool marker = placed && placed->mIsMapMarker;
             if (marker || (placed && mStore.get<ESM4::LevelledCreature>().search(placed->mBaseObj)))
@@ -2242,6 +2247,8 @@ namespace MWWorld
                 // be mistaken for an authoritative saved empty inventory by
                 // lazy class construction. Existing saved empties stay intact.
                 if (ptr.getType() == ESM::REC_NPC_4 || ptr.getType() == ESM::REC_CREA4)
+                    state.mInventory = mWorld.captureOblivionInventory(ptr);
+                else if (ptr.getType() == ESM::REC_CONT4 && ptr.getRefData().getCustomData())
                     state.mInventory = mWorld.captureOblivionInventory(ptr);
                 try
                 {

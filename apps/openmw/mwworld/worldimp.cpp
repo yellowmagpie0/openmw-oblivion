@@ -2236,48 +2236,19 @@ namespace MWWorld
         }
         else
         {
-            const auto addInventory
-                = [&](const std::vector<ESM4::InventoryItem>& inventory, bool equip) {
-                for (const ESM4::InventoryItem& item : inventory)
-                {
-                    const ESM::FormKey itemKey
-                        = resolver.toFormKey(ESM::FormId::fromUint32(item.item));
-                    const std::int32_t count = ESM4::inventoryItemCount(item);
-                    if (!itemKey.isNull() && count != 0)
-                    {
-                        ESM4::RuntimeInventoryItem runtimeItem;
-                        runtimeItem.mBase = itemKey;
-                        runtimeItem.mCount = count;
-                        if (const auto definition = OblivionProfileServices::itemDefinition(
-                                mStore, ESM::RefId(ESM::FormId::fromUint32(item.item))))
-                        {
-                            runtimeItem.mCondition = definition->mMaxCondition;
-                            runtimeItem.mCharge = definition->mMaxCharge;
-                        }
-                        reference.mInventory.push_back(std::move(runtimeItem));
-                        if (equip)
-                        {
-                            auto definition = OblivionProfileServices::itemDefinition(
-                                mStore, ESM::RefId(ESM::FormId::fromUint32(item.item)));
-                            if (definition && definition->mSlots != 0)
-                            {
-                                definition->mBase = itemKey;
-                                ESM4::equipInventoryItem(reference.mInventory, *definition);
-                            }
-                        }
-                    }
-                }
-            };
-            switch (ptr.getClass().getType())
+            switch (type)
             {
                 case ESM::REC_CONT4:
-                    addInventory(ptr.get<ESM4::Container>()->mBase->mInventory, false);
+                    reference.mInventory = OblivionProfileServices::authoredInventory(
+                        mStore, resolver, ptr.get<ESM4::Container>()->mBase->mInventory, false);
                     break;
                 case ESM::REC_CREA4:
-                    addInventory(ptr.get<ESM4::Creature>()->mBase->mInventory, true);
+                    reference.mInventory = OblivionProfileServices::authoredInventory(
+                        mStore, resolver, ptr.get<ESM4::Creature>()->mBase->mInventory, true);
                     break;
                 case ESM::REC_NPC_4:
-                    addInventory(ptr.get<ESM4::Npc>()->mBase->mInventory, true);
+                    reference.mInventory = OblivionProfileServices::authoredInventory(
+                        mStore, resolver, ptr.get<ESM4::Npc>()->mBase->mInventory, true);
                     break;
                 default:
                     break;

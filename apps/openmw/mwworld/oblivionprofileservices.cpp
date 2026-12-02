@@ -18,6 +18,7 @@
 #include <components/esm/records.hpp>
 #include <components/esm3/variant.hpp>
 #include <components/esm3/inventorystate.hpp>
+#include <components/esm4/inventory.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadclot.hpp>
 #include <components/esm4/playermechanics.hpp>
@@ -794,6 +795,37 @@ namespace MWWorld
                 && !isCraftedWeaponPoison(store, poison, incoming))
             || (winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_ALCH)))
             throw std::invalid_argument("native coating requires a supported winning weapon and poison");
+    }
+
+    std::vector<ESM4::RuntimeInventoryItem> OblivionProfileServices::authoredInventory(const ESMStore& store,
+        const ESM::FormKeyResolver& resolver, std::span<const ESM4::InventoryItem> inventory, bool equip)
+    {
+        std::vector<ESM4::RuntimeInventoryItem> result;
+        result.reserve(inventory.size());
+        for (const ESM4::InventoryItem& item : inventory)
+        {
+            const auto id = ESM::FormId::fromUint32(item.item);
+            const auto key = resolver.toFormKey(id);
+            const auto count = ESM4::inventoryItemCount(item);
+            if (key.isNull() || count == 0)
+                continue;
+            ESM4::RuntimeInventoryItem entry;
+            entry.mBase = key;
+            entry.mCount = count;
+            auto definition = itemDefinition(store, ESM::RefId(id));
+            if (definition)
+            {
+                entry.mCondition = definition->mMaxCondition;
+                entry.mCharge = definition->mMaxCharge;
+            }
+            result.push_back(std::move(entry));
+            if (equip && definition && definition->mSlots != 0)
+            {
+                definition->mBase = key;
+                ESM4::equipInventoryItem(result, *definition);
+            }
+        }
+        return result;
     }
 
     std::vector<PreparedOblivionInventoryItem> OblivionProfileServices::prepareActorInventory(
