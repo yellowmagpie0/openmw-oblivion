@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Bendu defeated Mathieu, became Listener, received the enchanted Blade of Woe and returned to Cheydinhal. Arquen completed Honor Thy Mother and started Whispers of Death. Continue from `dark-crypt-frost-88/DarkWhispersAccepted` to collect the first weekly assignment and payment. The Night Mother's ghost protection and appearance, Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and Alval Uvani’s mead route remain open.
+**Current checkpoint** — Bendu finished the continuous course from recruitment through the first Whispers of Death payment. The weekly assignment became available again on day 63. The remaining checks cover the Night Mother's protection and appearance, Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and Alval Uvani’s mead route.
 
 ## Recruitment in Bruma
 
@@ -345,3 +345,12 @@ In `dark-crypt-frost-88`, the first two hits spent five charges each and killed 
 Bendu heard the Night Mother name him Listener, chose to depart, exchanged the original Blade of Woe (022BA8) for the enchanted level-one blade (0918FF) and returned to the Sanctuary with Arquen. Her guidance (009C7C) completed the quest and started Whispers of Death at 10. The return and handoff saves are `DarkSanctuaryListener` and `DarkWhispersAccepted`.
 
 The fight also exposed a separate ghost discrepancy. The fork's saved SetGhost flag was true, yet Mathieu damaged the Night Mother and she hit him back. In the staged original encounter, his forced target remained the Night Mother. With SetGhost on, her health stayed at 345 and she acquired no combat target. With SetGhost off, it fell to 321.86 and she targeted Mathieu. She retained her spectral appearance in both cases. Screenshots and source identities are in `original-crypt-ghost-89`. Her visual effect comes from AbGhostNPC and GhostEffectScript.
+
+
+## Whispers of Death
+
+Bendu returned to the replacement Lucky Old Lady statue (06BD12) in Bravil. He heard all four voiced messages. The Night Mother named Dahlima, a Khajiit in Blackrose, Black Marsh. The statue refused to repeat the list before delivery. The three new Sanctuary recruits appeared after Bendu left Cheydinhal.
+
+After the return trip, Arquen’s greeting 00A09F paid 200 gold on day 56, bringing Bendu’s purse from 3,766 to 3,966. Her next greeting (00A0A0) refused a second payment. The independent process `dark-whispers-cold-90` loaded that save. After six 24-hour waits the assignment remained paid. On day 63 the seventh wait restored the statue’s marker and reset Speak to zero. The quest remained active at 10 with the same gold.
+
+Ten binary saves passed `scripts/verify_dark_listener.py`, from the Night Mother naming Bendu Listener to `DarkWhispersRearmed`. The report is `whispers-90/campaign-saves.log`. The continuous campaign included the detected Bad Medicine outcome and a physical bow shot for Permanent Retirement. The open variants above have their own checkpoints.
