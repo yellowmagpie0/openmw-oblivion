@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Following a Lead is complete. Bendu is a Speaker in Bravil, and the Black Hand has arrived beside the Lucky Old Lady in `DarkRitualHandoff` in `dark-bravil-ritual-fixed-85`. His next objective is to follow Arquen into the crypt. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment, Alval Uvani’s mead route and the remainder of Honor Thy Mother through the first Whispers of Death remain open.
+**Current checkpoint** — Following a Lead is complete. Bendu is a Speaker inside the Bravil crypt at stage 30 of Honor Thy Mother. The five exchanges between the Night Mother and Arquen ran in `dark-statue-opening-86`. Continue from `DarkNightMotherCrypt` to check the confrontation and Arquen’s torch. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment, Alval Uvani’s mead route and the remainder of Honor Thy Mother through the first Whispers of Death remain open.
 
 ## Recruitment in Bruma
 
@@ -321,3 +321,9 @@ In an isolated original Oblivion 1.2.0416 session, staging the ritual from a dis
 Eight campaign saves passed `scripts/verify_dark_following_a_lead.py` in `following-a-lead-saves-85.log`, including the original stalled save and the independent `DarkRitualReloaded` resave. After reload Arquen gave the Bravil greeting, recited the prayer and advanced the journal to 30. All four members entered the crypt and the quest restored Bendu’s controls. The statue animation played, but the script reported that the pedestal’s animation failed. This is the next check at the entrance.
 
 The interpreter change passed 29 ObScript component checks in `bravil-ritual-vm-85`. The preceding Anvil checkpoint at `76f7c6f7b8` passed 1,146 TES4 component checks and 637 Python tests in `anvil-integration-85`.
+
+In the original-game probe, disabling the separate statue activator isolated the pedestal (0148EC). On the selected pedestal, IsAnimPlaying Equip returned zero before PlayGroup, one immediately afterward and one after resuming the game. The screenshots are `NativeBasePlayback` and `NativeBasePlaybackFrame` in `original-bravil-ritual-85`. The pedestal and statue each contain an embedded Equip sequence in the stock meshes archive.
+
+The fork now gives animated TES4 static models their own controller and keeps them out of the active scenery batches. In `dark-statue-opening-86`, both opening animations reached 12% together and finished before Bendu entered the crypt. The player saw the hatch, walked closer, received its tooltip and activated it with the keyboard. The four members were waiting inside. In the independent `dark-statue-recovery-86` run, loading the old save with the failed pedestal request restored its animation and reached its open pose.
+
+Six saves passed `scripts/verify_dark_crypt_entrance.py` in `dark-crypt-entrance-saves-86.log`, including the earlier failure, its recovery, both moving objects and Bendu’s entry. The build passed 12 model-loader and sequence checks and 74 engine checks in `bravil-pedestal-86`. On entry, the crypt was nearly black despite Arquen having her torch equipped. The next check is the confrontation under the intended lighting.

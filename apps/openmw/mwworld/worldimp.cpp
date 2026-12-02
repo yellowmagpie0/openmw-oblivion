@@ -7649,16 +7649,16 @@ namespace MWWorld
                 if (const auto* value = std::get_if<bool>(&playing->second); value != nullptr && *value)
                     progress = 1.0;
             }
-            // Older saves recorded failed offscreen PlayGroup requests without a playback position.
-            // Restore only groups actually authored on this activator.
+            // Earlier builds missed offscreen activators and animated statics.
+            // Recover a failed request only if the model contains the requested group.
             const auto recordedPlaying = reference.mCustomState.find("obscript.animation_playing");
             if (!progress && recordedPlaying != reference.mCustomState.end()
                 && std::get_if<bool>(&recordedPlaying->second) && !std::get<bool>(recordedPlaying->second)
                 && scriptedAnimation && animationGroup != reference.mCustomState.end()
-                && itemClass.getType() == ESM::REC_ACTI4)
+                && (itemClass.getType() == ESM::REC_ACTI4 || itemClass.getType() == ESM::REC_STAT4))
             {
                 if (const auto* group = std::get_if<std::string>(&animationGroup->second))
-                    if (auto pending = pendingOblivionActivatorAnimation(found->second, mResourceSystem, *group))
+                    if (auto pending = pendingOblivionSceneryAnimation(found->second, mResourceSystem, *group))
                         animationState.emplace().mScriptedAnims.push_back(std::move(*pending));
             }
             if (animationGroup != reference.mCustomState.end() && progress && scriptedAnimation)

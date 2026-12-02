@@ -23,6 +23,7 @@
 #include <components/resource/resourcesystem.hpp>
 #include <components/resource/scenemanager.hpp>
 #include <components/sceneutil/positionattitudetransform.hpp>
+#include <components/nifosg/nifloader.hpp>
 #include <components/settings/values.hpp>
 #include <components/terrain/terraingrid.hpp>
 #include <components/vfs/pathutil.hpp>
@@ -34,6 +35,7 @@
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
 
+#include "../mwrender/animation.hpp"
 #include "../mwrender/landmanager.hpp"
 #include "../mwrender/postprocessor.hpp"
 #include "../mwrender/renderingmanager.hpp"
@@ -161,7 +163,9 @@ namespace
             setNodeRotation(ptr, rendering, rotation);
         }
 
-        if (ptr.getClass().useAnim())
+        const auto* staticAnimation = ptr.getType() == ESM::REC_STAT4 ? rendering.getAnimation(ptr) : nullptr;
+        if (ptr.getClass().useAnim()
+            || (staticAnimation && NifOsg::hasEmbeddedControllerSequences(staticAnimation->getObjectRoot())))
             MWBase::Environment::get().getMechanicsManager()->add(ptr);
 
         if (ptr.getClass().isActor())

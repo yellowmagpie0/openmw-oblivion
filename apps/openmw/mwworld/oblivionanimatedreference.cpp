@@ -36,10 +36,10 @@
 
 namespace MWWorld
 {
-    std::optional<ESM::AnimationState::ScriptedAnimation> pendingOblivionActivatorAnimation(
+    std::optional<ESM::AnimationState::ScriptedAnimation> pendingOblivionSceneryAnimation(
         const ConstPtr& ptr, Resource::ResourceSystem* resources, std::string_view group)
     {
-        if (!resources || ptr.getType() != ESM::REC_ACTI4 || group.empty())
+        if (!resources || (ptr.getType() != ESM::REC_ACTI4 && ptr.getType() != ESM::REC_STAT4) || group.empty())
             return std::nullopt;
         const auto model = ptr.getClass().getCorrectedModel(ptr);
         if (model.empty() || !resources->getVFS()->exists(model))

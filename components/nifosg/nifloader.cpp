@@ -280,6 +280,17 @@ namespace
 
 namespace NifOsg
 {
+    namespace
+    {
+        constexpr char EmbeddedSequences[] = "nifEmbeddedControllerSequences";
+    }
+
+    bool hasEmbeddedControllerSequences(const osg::Node* model)
+    {
+        bool present = false;
+        return model && model->getUserValue(EmbeddedSequences, present) && present;
+    }
+
     bool Loader::sShowMarkers = false;
 
     void Loader::setShowMarkers(bool show)
@@ -715,6 +726,8 @@ namespace NifOsg
             if (!textkeys->mTextKeys.empty())
                 created->getOrCreateUserDataContainer()->addUserObject(textkeys);
 
+            if (!mEmbeddedSequences.empty())
+                created->setUserValue(EmbeddedSequences, true);
             created->setUserValue(Misc::OsgUserValues::sFileHash, nif.getHash());
 
             return created;

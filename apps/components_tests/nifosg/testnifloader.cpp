@@ -1377,6 +1377,29 @@ namespace
         }
     }
 
+    TEST_F(NifOsgLoaderTest, EmbeddedSequencesRemainDiscoverableOnInstancedScenery)
+    {
+        Nif::NiNode root{};
+        init(root);
+        root.mRecordType = Nif::RC_NiNode;
+        Nif::NIFFile file(testNif);
+        file.mVersion = Nif::NIFFile::VER_OB;
+        file.mRoots.push_back(&root);
+        auto plain = Loader::load(file, &mImageManager, &mMaterialManager);
+        EXPECT_FALSE(hasEmbeddedControllerSequences(plain));
+
+        auto sequence = std::make_unique<Nif::NiControllerSequence>();
+        sequence->mRecordType = Nif::RC_NiControllerSequence;
+        sequence->mName = "Equip";
+        sequence->mStartTime = 0;
+        sequence->mStopTime = 1;
+        file.mRecords.push_back(std::move(sequence));
+        auto model = Loader::load(file, &mImageManager, &mMaterialManager);
+        EXPECT_TRUE(hasEmbeddedControllerSequences(model));
+        osg::ref_ptr<osg::Node> instance = osg::clone(model.get(), osg::CopyOp::DEEP_COPY_ALL);
+        EXPECT_TRUE(hasEmbeddedControllerSequences(instance));
+    }
+
     TEST_F(NifOsgLoaderTest, NonphysicalOblivionRootKeepsOptimizationWithoutNativePhysicsMetadata)
     {
         Nif::NiNode root{}; init(root); root.mRecordType = Nif::RC_NiNode; root.mRecordIndex = 0;

@@ -6,6 +6,7 @@
 #include <components/nif/nativetransform.hpp>
 #include <components/nif/node.hpp>
 #include <components/misc/osguservalues.hpp>
+#include <components/nifosg/nifloader.hpp>
 
 #include <exception>
 
@@ -4622,7 +4623,7 @@ namespace MWRender
         if (!model.empty())
         {
             setObjectRoot(model, false, false, false);
-            if (animated)
+            if (animated || (ptr.getType() == ESM::REC_STAT4 && NifOsg::hasEmbeddedControllerSequences(mObjectRoot)))
                 addAnimSource(model, model);
 
             if (!ptr.getClass().getEnchantment(ptr).empty())

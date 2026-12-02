@@ -2748,12 +2748,13 @@ namespace MWWorld
         const auto oblivionAi = [&]() { return mWorld.getOblivionAiService(); };
         const auto playAnimation = [&](const Ptr& ptr, const std::string& group, int mode, bool scripted = true) {
             bool played = false;
-            if (!ptr.isEmpty() && scripted && ptr.getType() == ESM::REC_ACTI4 && ptr.isInCell()
+            if (!ptr.isEmpty() && scripted && (ptr.getType() == ESM::REC_ACTI4 || ptr.getType() == ESM::REC_STAT4)
+                && ptr.isInCell()
                 && mWorld.mWorldScene && !mWorld.getWorldScene().isCellActive(*ptr.getCell()))
             {
                 // A linked switch can animate scenery in another cell. The object's
                 // controller picks up its saved animation when that cell becomes active.
-                if (auto pending = pendingOblivionActivatorAnimation(ptr, mWorld.mResourceSystem, group))
+                if (auto pending = pendingOblivionSceneryAnimation(ptr, mWorld.mResourceSystem, group))
                 {
                     ptr.getRefData().getAnimationState().mScriptedAnims = { std::move(*pending) };
                     played = true;

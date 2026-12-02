@@ -11,7 +11,7 @@ namespace Resource { class ResourceSystem; }
 namespace MWWorld
 {
     class ConstPtr;
-    std::optional<ESM::AnimationState::ScriptedAnimation> pendingOblivionActivatorAnimation(
+    std::optional<ESM::AnimationState::ScriptedAnimation> pendingOblivionSceneryAnimation(
         const ConstPtr& ptr, Resource::ResourceSystem* resources, std::string_view group);
 
     // Scenery with multiple positive-mass keyframed bodies, optionally anchored

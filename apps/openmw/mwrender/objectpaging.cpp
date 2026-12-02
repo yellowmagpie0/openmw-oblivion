@@ -33,6 +33,7 @@
 #include <components/misc/resourcehelpers.hpp>
 #include <components/misc/rng.hpp>
 #include <components/nifosg/autotransform.hpp>
+#include <components/nifosg/nifloader.hpp>
 #include <components/resource/scenemanager.hpp>
 #include <components/sceneutil/lightmanager.hpp>
 #include <components/sceneutil/morphgeometry.hpp>
@@ -761,6 +762,7 @@ namespace MWRender
             if (activeGrid)
             {
                 if (cnode->getNumChildrenRequiringUpdateTraversal() > 0
+                    || (type == ESM::REC_STAT4 && NifOsg::hasEmbeddedControllerSequences(cnode))
                     || SceneUtil::hasUserDescription(cnode, Constants::NightDayLabel)
                     || SceneUtil::hasUserDescription(cnode, Constants::HerbalismLabel)
                     || (cnode->getName() == "Collada visual scene group"
