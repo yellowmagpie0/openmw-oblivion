@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Next of Kin is at stage 15 with Perennia and Matthias credited. The accepted encounter save is `DarkMatthiasDefeated` in `dark-applewatch-road-62`. The resumed campaign crossed into the Elven Gardens District in `dark-family-talos-69`. Sibylla in Muck Valley is next. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and later contracts through the first Whispers of Death remain open.
+**Current checkpoint** — Next of Kin is at stage 15 with Perennia, Matthias and Sibylla credited. The latest accepted encounter save is `DarkSibyllaDefeated` in `dark-family-talos-69`. Andreas at the Drunken Dragon Inn and Caelia in Leyawiin remain before the Skingrad handoff. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and later contracts through the first Whispers of Death remain open.
 
 ## Recruitment in Bruma
 
@@ -221,3 +221,5 @@ After reloading the Chorrol checkpoint, Bendu travelled to Cloud Ruler Temple an
 Perennia went inside before Bendu could speak to her outdoors. He followed through the farmhouse entrance and asked about her children. The original conversation paid 100 gold, gave one Draconis Gift List (002DAB), revealed Muck Valley Cavern and the Drunken Dragon Inn, and advanced the quest to 15. Bendu defeated her in the farmhouse and left through the main door.
 
 After travelling to Talos Plaza, Bendu first checked Matthias’s day patrol, then followed him home. A normal lockpick attempt opened the private quarters (037DD5). Bendu defeated Matthias upstairs and left the house. The three saves through `DarkMatthiasDefeated` passed the checks in `kin-first-two-saves-69.log`. The journal remained at 15 and the family counter rose from zero to two. The first exit attempt ended in a crowd of hostile NPCs. The resumed run left by the north door to Elven Gardens (02C390).
+
+Bendu left Elven Gardens by fast travel to Black Waterside Stables and walked southwest to Muck Valley Cavern. The first fight with Sibylla and the rats stalled near a bedroll outside dagger range. After loading the pre-encounter save, Bendu moved to the other side of the chamber and switched to Flare. The recorded projectile hit Sibylla (031002) for 32.184 damage at the campaign difficulty. Her death callback credited Bendu and the quest counter reached three. The binary check in `kin-sibylla-save-69.log` passed for `DarkSibyllaDefeated`.
