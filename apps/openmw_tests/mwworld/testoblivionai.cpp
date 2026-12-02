@@ -197,6 +197,18 @@ namespace
             key(1), chair + osg::Vec3f(0, 0, 80), key(1), chair, 64.f, use, 64.f));
     }
 
+    TEST(OblivionAiTest, CourierCanDeliverFromBesideTheBarrelOnTheSameFloor)
+    {
+        const auto escort = ESM4::AIPackageType::Escort;
+        const osg::Vec3f barrel(-185839.92f, -27627.81f, 295.42f);
+        const osg::Vec3f feet(-185883.13f, -27664.47f, 256.17f);
+        EXPECT_TRUE(MWMechanics::oblivionDestinationReached(key(1), feet, key(1), barrel, 64.f, escort, 64.f));
+        EXPECT_FALSE(MWMechanics::oblivionDestinationReached(key(1), feet, key(1), barrel, 64.f, escort));
+        EXPECT_FALSE(MWMechanics::oblivionDestinationReached(key(2), feet, key(1), barrel, 64.f, escort, 64.f));
+        EXPECT_FALSE(MWMechanics::oblivionDestinationReached(
+            key(1), barrel + osg::Vec3f(0, 0, 65), key(1), barrel, 64.f, escort, 64.f));
+    }
+
     TEST(OblivionAiTest, SleeperCanUseTheBedFromItsEdgeOnTheSameFloor)
     {
         const auto sleep = ESM4::AIPackageType::Sleep;

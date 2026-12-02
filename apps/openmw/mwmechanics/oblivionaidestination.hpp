@@ -66,7 +66,8 @@ namespace MWMechanics
         // Keep the vertical allowance for authored markers below the settled
         // actor's feet, without allowing an actor to occupy a neighbour's slot.
         if (type == ESM4::AIPackageType::Travel || (travelRadius > 0.f
-                && (type == ESM4::AIPackageType::UseItemAt || type == ESM4::AIPackageType::Eat)))
+                && (type == ESM4::AIPackageType::UseItemAt || type == ESM4::AIPackageType::Eat
+                    || type == ESM4::AIPackageType::Escort)))
         {
             const osg::Vec3f delta = position - destination;
             const float horizontal = travelRadius > 0.f ? travelRadius : std::min(16.f, tolerance);

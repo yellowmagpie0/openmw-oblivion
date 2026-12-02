@@ -151,12 +151,13 @@ namespace ESM4
         std::int32_t remaining = count;
         for (RuntimeInventoryItem& item : source)
         {
-            if (item.mBase != base || remaining == 0)
+            if (item.mBase != base || item.mBoundSource || remaining == 0)
                 continue;
             const std::int32_t take = std::min(item.mCount, remaining);
             RuntimeInventoryItem copy = item;
             copy.mCount = take;
-            // Equipment and hotkeys describe the source actor, not the item.
+            // Equipment, hotkeys and restocking belong to the source inventory.
+            copy.mNegativeCount = false;
             copy.mEquippedSlots = 0;
             copy.mHotkey = -1;
             moved.push_back(std::move(copy));

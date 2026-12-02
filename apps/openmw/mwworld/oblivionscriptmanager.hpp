@@ -71,6 +71,7 @@ namespace MWWorld
         bool dispatchActivation(const Ptr& self, const Ptr& actionReference);
         Ptr dispatchLootedItem(const Ptr& source, const Ptr& item);
         bool dispatchInventoryEquip(const Ptr& actor, const Ptr& item);
+        bool deliverPackageItem(const Ptr& source, const Ptr& destination, const ESM::FormKey& item, int count);
         bool hasActorPackageEvent(const ESM::FormKey& actor, const ESM::FormKey& base, std::string_view event) const;
         const std::set<ESM::FormKey>& playerScriptedAbilities() const;
         bool supportsScriptedAbility(const ESM4::Spell& spell) const;
@@ -295,6 +296,8 @@ namespace MWWorld
         void compileCorpus();
         void discoverMapMarkers();
         void removeAllItems(const Ptr& source, const Ptr& destination, bool retainOwnership);
+        void publishInventoryTransfer(const Ptr& source, const Ptr& destination,
+            std::vector<ESM4::RuntimeInventoryItem>& kept, std::vector<ESM4::RuntimeInventoryItem>& received);
         std::vector<ESM::FormKey> mDiscardedItemScripts;
         void indexNativeVoices();
         NativeVoice findNativeVoice(const ESM::FormKey& info, const Ptr& actor, const ESM::FormKey& voiceType,

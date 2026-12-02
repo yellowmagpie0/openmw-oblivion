@@ -1884,6 +1884,63 @@ namespace
         EXPECT_EQ(world.captureOblivionInventory(actor), (std::vector{item}));
     }
 
+    TEST(OblivionWorldTest, EscortDeliveryMovesOnlyTheRequestedCountIntoAnUnopenedContainer)
+    {
+        NativeWorldFixture fixture;
+        auto& world = fixture.mWorld;
+        const auto actor = addNativeNpc(fixture, 0x900);
+        world.getWorldModel().registerPtr(actor);
+        MWClass::ESM4Container::registerSelf();
+        ESM4::Container base{};
+        base.mId = {0x982, 0};
+        const auto baseKey = ESM::FormKey::content("headless.esm", 0x982);
+        world.getStore().getWritable<ESM4::Container>().insertStatic(base, baseKey);
+        ESM4::Reference placed{};
+        placed.mId = {0x981, 0};
+        placed.mFormKey = ESM::FormKey::content("headless.esm", 0x981);
+        placed.mBaseObj = base.mId;
+        placed.mBaseKey = baseKey;
+        world.getStore().getWritable<ESM4::Reference>().insertStatic(placed, placed.mFormKey);
+        MWWorld::LiveCellRef<ESM4::Container> live(placed, world.getStore().search<ESM4::Container>(baseKey));
+        auto& cell = *actor.getCell();
+        const MWWorld::Ptr barrel(cell.insert(&live), &cell);
+        world.getWorldModel().registerPtr(barrel);
+
+        ESM4::RuntimeInventoryItem cargo;
+        cargo.mBase = addEquipmentWeapon(fixture);
+        cargo.mCount = 3;
+        cargo.mCondition = 59.f;
+        ESM4::RuntimeInventoryItem existing;
+        existing.mBase = addEquipmentWeapon(fixture, 0x941);
+        existing.mCount = 4;
+        existing.mCondition = 82.f;
+        auto state = captureNativeActorState(fixture, actor);
+        state.mReferences.front().mInventory = {cargo};
+        ESM4::RuntimeReferenceState recipient;
+        recipient.mKey = placed.mFormKey;
+        recipient.mBase = baseKey;
+        recipient.mCell = state.mPlayer.mCell;
+        recipient.mInventory = {existing};
+        state.mReferences.push_back(recipient);
+        acceptNativeSnapshot(fixture, state);
+        installEquipmentInventory(fixture, actor, {cargo});
+
+        MWWorld::OblivionScriptManager host(world, world.getStore(), {"headless.esm"});
+        ASSERT_FALSE(barrel.getRefData().getCustomData());
+        EXPECT_FALSE(host.deliverPackageItem(actor, barrel, cargo.mBase, 4));
+        EXPECT_EQ(world.captureOblivionInventory(actor), (std::vector{cargo}));
+        EXPECT_EQ(world.captureOblivionInventory(barrel), (std::vector{existing}));
+        ASSERT_TRUE(host.deliverPackageItem(actor, barrel, cargo.mBase, 2));
+        EXPECT_FALSE(host.deliverPackageItem(actor, barrel, cargo.mBase, 2));
+        cargo.mCount = 1;
+        EXPECT_EQ(world.captureOblivionInventory(actor), (std::vector{cargo}));
+        cargo.mCount = 2;
+        const auto received = world.captureOblivionInventory(barrel);
+        ASSERT_EQ(received.size(), 2u);
+        EXPECT_NE(std::ranges::find(received, cargo), received.end());
+        EXPECT_NE(std::ranges::find(received, existing), received.end());
+    }
+
     TEST(OblivionWorldTest, NativeScriptRemoveItemNonpositiveCountPreservesPhysicalAndSavedInventory)
     {
         NativeWorldFixture fixture;

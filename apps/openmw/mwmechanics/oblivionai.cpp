@@ -58,6 +58,7 @@
 #include <components/esm4/loadcell.hpp>
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadclot.hpp>
+#include <components/esm4/loadcont.hpp>
 #include <components/esm4/loadglob.hpp>
 #include <components/esm4/loadfurn.hpp>
 #include <components/esm4/crimerules.hpp>
@@ -292,6 +293,18 @@ namespace MWMechanics
             if (base && Misc::StringUtils::ciEqual(base->mEditorId, "XMarkerHeading"))
                 return marker->mPos.rot[2];
             return {};
+        }
+
+        bool deliversToContainer(const MWWorld::ESMStore& store, const ESM4::AIPackage& package)
+        {
+            const auto& target = package.mTargetData;
+            if (package.mPackageType != ESM4::AIPackageType::Escort
+                || target.mKind != ESM4::PackageTargetKind::ObjectId || target.mDistance <= 0
+                || package.mLocationData.mKind != ESM4::PackageLocationKind::NearReference)
+                return false;
+            const auto* placed = store.search<ESM4::Reference>(package.mLocationData.mReferenceKey);
+            return placed && store.get<ESM4::Container>().search(placed->mBaseObj)
+                && MWWorld::OblivionProfileServices::itemDefinition(store, ESM::RefId(target.mReference)).has_value();
         }
 
         ESM4::ConditionValue residentItemCount(const MWWorld::World& world, const MWWorld::Ptr& owner,
@@ -3442,9 +3455,10 @@ namespace MWMechanics
         const auto* current = package(live.mState.mPackage);
         if (!current)
             return;
-        // Resume saved packages interrupted before object-ID targets could select the player.
-        if (current->mPackageType == ESM4::AIPackageType::Follow && live.mState.mTarget.isNull()
-            && targetsPlayerBase(mWorld, current->mTargetData))
+        // Older saves could interrupt while resolving either the player or carried cargo as a placed target.
+        if ((current->mPackageType == ESM4::AIPackageType::Follow && live.mState.mTarget.isNull()
+                && targetsPlayerBase(mWorld, current->mTargetData))
+            || deliversToContainer(mWorld.mStore, *current))
         {
             live.mState.mInterruptionReason.clear();
             setPhase(live, ESM4::PackagePhase::Resolve);
@@ -3645,7 +3659,8 @@ namespace MWMechanics
         const bool followLike = record.mPackageType == ESM4::AIPackageType::Follow
             || record.mPackageType == ESM4::AIPackageType::Accompany
             || record.mPackageType == ESM4::AIPackageType::Pursue;
-        const bool escort = record.mPackageType == ESM4::AIPackageType::Escort;
+        const bool escort = record.mPackageType == ESM4::AIPackageType::Escort
+            && !deliversToContainer(mWorld.mStore, record);
         // A target names a threat to flee from. Location-only flee packages
         // instead name a place of safety and use the normal location route.
         const bool flee = record.mPackageType == ESM4::AIPackageType::FleeNotCombat
@@ -3655,7 +3670,7 @@ namespace MWMechanics
         std::optional<StableLocation> target;
         if (followLike || escort || flee || targetFallback)
             target = targetFor(record.mTargetData);
-        if (!target && !live.mState.mTarget.isNull())
+        if (!target && !live.mState.mTarget.isNull() && !deliversToContainer(mWorld.mStore, record))
             target = locationFor(live.mState.mTarget);
         if (target)
         {
@@ -4108,7 +4123,8 @@ namespace MWMechanics
         const bool followLike = record.mPackageType == ESM4::AIPackageType::Follow
             || record.mPackageType == ESM4::AIPackageType::Accompany
             || record.mPackageType == ESM4::AIPackageType::Pursue;
-        const bool escort = record.mPackageType == ESM4::AIPackageType::Escort;
+        const bool escort = record.mPackageType == ESM4::AIPackageType::Escort
+            && !deliversToContainer(mWorld.mStore, record);
         const bool flee = record.mPackageType == ESM4::AIPackageType::FleeNotCombat
             && record.mTargetData.mKind != ESM4::PackageTargetKind::None;
         const bool targetFallback = record.mPackageType == ESM4::AIPackageType::Find
@@ -5014,6 +5030,12 @@ namespace MWMechanics
 
     float OblivionAiService::travelArrivalRadius(const LiveActor& live) const
     {
+        if (live.mState.mPackageType == ESM4::AIPackageType::Escort)
+        {
+            // The container origin may be inside its collision mesh and above the courier's feet.
+            const auto* current = package(live.mState.mPackage);
+            return current && deliversToContainer(mWorld.mStore, *current) ? sArrivalTolerance : 0.f;
+        }
         if (live.mState.mPackageType == ESM4::AIPackageType::Eat)
         {
             const auto* current = package(live.mState.mPackage);
@@ -5336,6 +5358,27 @@ namespace MWMechanics
         reached = oblivionDestinationReached(live.mState.mCell, live.mState.mLastValidPosition.asVec3(),
             live.mDestinationCell, *live.mDestination, sArrivalTolerance, live.mState.mPackageType, radius);
         return true;
+    }
+
+    bool OblivionAiService::prepareEscortCompletion(LiveActor& live, const ESM4::AIPackage& package, bool arrived)
+    {
+        if (!deliversToContainer(mWorld.mStore, package))
+            return true;
+        if (!arrived)
+        {
+            setPhase(live, ESM4::PackagePhase::Resolve);
+            return false;
+        }
+        // For an escorted inventory object PTDT supplies a count. Publish the transfer
+        // before OnPackageDone can inspect the container or choose a new package.
+        auto* scripts = mWorld.getOblivionScriptManager();
+        const auto& target = package.mTargetData;
+        if (scripts && scripts->deliverPackageItem(ptrFor(live.mState.mActor),
+                ptrFor(package.mLocationData.mReferenceKey), target.mReferenceKey, target.mDistance))
+            return true;
+        live.mState.mInterruptionReason = "delivery-item-unavailable";
+        setPhase(live, ESM4::PackagePhase::Interrupted);
+        return false;
     }
 
     bool OblivionAiService::transitionUnloaded(LiveActor& live, const ESM4::PackagePhaseInput& input)
@@ -5671,6 +5714,8 @@ namespace MWMechanics
                     live.mState.mLastValidPosition.asVec3(),
                     live.mDestinationCell, *live.mDestination, sArrivalTolerance,
                     live.mState.mPackageType, travelArrivalRadius(live));
+            if (!prepareEscortCompletion(live, *current, escortArrived))
+                return;
             if (escortArrived || followDestinationReached({}, *current, live, false))
             {
                 transitionUnloaded(live,
@@ -7764,7 +7809,8 @@ namespace MWMechanics
             {
                 const auto recipient = loadedPtrFor(live.mState.mTarget);
                 const float range = std::max(64.f, float(current->mTargetData.mDistance));
-                if (!recipient.isEmpty() && !recipient.getClass().getCreatureStats(recipient).isDead()
+                if (!recipient.isEmpty() && recipient.getClass().isActor()
+                    && !recipient.getClass().getCreatureStats(recipient).isDead()
                     && (recipient == mWorld.getPlayerPtr()
                         ? waitsForEscortedPlayer(live.mState, *current, observedPosition)
                         : cellKey(recipient) == cellKey(actor)
@@ -8240,6 +8286,8 @@ namespace MWMechanics
                     highProcess ? actor.getRefData().getPosition().asVec3() : live.mState.mLastValidPosition.asVec3(),
                     live.mDestinationCell, *live.mDestination, sArrivalTolerance,
                     live.mState.mPackageType, travelArrivalRadius(live));
+            if (!prepareEscortCompletion(live, *current, escortArrived))
+                return true;
             if (escortArrived || followDestinationReached(actor, *current, live, highProcess))
             {
                 transitionPackage(actor, live,

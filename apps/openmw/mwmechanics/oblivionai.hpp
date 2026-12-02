@@ -377,6 +377,7 @@ namespace MWMechanics
             const LiveActor& live, const ESM::FormKey& boundTarget = {}) const;
         ESM4::PackageSelection selectUnloaded(LiveActor& live, bool restart = true);
         bool approachesDisabledActivator(const ESM4::AIPackage& record) const;
+        bool prepareEscortCompletion(LiveActor& live, const ESM4::AIPackage& package, bool arrived);
         void retryInterruptedLocation(LiveActor& live) const;
         std::optional<osg::Vec3f> resolveUnloadedDestination(const ESM4::AIPackage& package,
             LiveActor& live) const;

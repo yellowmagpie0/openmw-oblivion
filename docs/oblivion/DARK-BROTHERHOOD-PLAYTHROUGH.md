@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — A Kiss Before Dying is complete and Following a Lead is at stage 10. Bendu’s campaign save is `DarkLucienAnvilOrdersReloaded` in `dark-following-a-lead-82`. The next encounter is Enilroth at the Anvil pond. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment, Alval Uvani’s mead route and the later quests through the first Whispers of Death remain open.
+**Current checkpoint** — Following a Lead is at stage 30. Bendu holds the traitor’s diary in `DarkTraitorDiary` in `dark-lighthouse-lead-84`. His next destination is Applewatch. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment, Alval Uvani’s mead route and the later quests through the first Whispers of Death remain open.
 
 ## Recruitment in Bruma
 
@@ -295,3 +295,15 @@ In a disposable original Oblivion 1.2.0416 session, the rats put the player in c
 The fork now counts enabled combat opponents in the player’s current cell or active scene for the player combat query. Loading the stalled save in `dark-ungolim-recovered-81` let the original quest move Lucien to Bendu and start the three-choice greeting. Bendu heard how the orders were switched and agreed to watch the Anvil barrel. The quest restored controls, advanced A Kiss Before Dying to 100 and started Following a Lead at 10. Gold held at 3,766, the bounty stayed at zero and Infamy rose from 15 to 16. Four targeted engine tests passed in `ungolim-combat-engine-81`.
 
 Five binary saves passed `scripts/verify_dark_kiss_before_dying.py` in `kiss-before-dying-saves-82.log`, including the stalled save and the independent Bravil resave. The resave retained the credited death, all three Lucien dialogue responses, both journal outcomes and the lack of a bounty.
+
+## Following a Lead
+
+In Anvil, Bendu approached the pond and waited behind the statue. The quest gave Enilroth one Dead Drop Orders #8 and 500 gold, moved him to the city marker, then evaluated his package. At `055588418c` the courier remained more than 5,000 units from the empty barrel with 502 gold and the orders. The campaign save `DarkAnvilPond` in `dark-following-a-lead-82` retained his interrupted Escort package (00396C) and its `target-unresolved` reason.
+
+In an isolated original Oblivion 1.2.0416 session, the player was placed near the Anvil pond and Following a Lead was started at stage 10. Enilroth walked from the city marker to within 51 horizontal units of the barrel. He deposited the single note and kept his full 503 gold. The barrel contained zero gold and the package completion changed the quest’s Move variable to 2. The before, approach and result screenshots and executable, master and starting save hashes are in `build/oblivion-compat/dark-brotherhood/original-enilroth-82`.
+
+After correcting the destination, the original stalled save resumed in `dark-enilroth-delivery-83`. Enilroth crossed the city on foot and reached the correct barrel. He circled it for over 40 seconds with the note still in his inventory. In `DarkEnilrothAtBarrel` he stood 56 horizontal units from the barrel center and 39 units below it. The three-dimensional distance exceeded the 64-unit arrival tolerance while the container’s collision kept him outside its center.
+
+The courier now approaches the container, transfers the quantity named by the package and dispatches OnPackageDone. In `dark-enilroth-delivery-84`, loading the save beside the barrel transferred one note. The barrel had no gold and Enilroth retained all 502 gold and his other possessions. The quest’s Move variable advanced to 2. After an independent restart in `dark-lighthouse-lead-84`, Bendu asked Enilroth about the lighthouse and received the stage-20 journal entry. The dialogue enabled the diary. The lighthouse map marker already has its visible and fast-travel flags in Oblivion.esm. Five binary saves passed `scripts/verify_dark_enilroth_delivery.py` in `enilroth-delivery-saves-84b.log`, and 53 focused AI and inventory checks passed in `enilroth-delivery-engine-84`.
+
+The final build passed 18 inventory component checks and 53 AI and world checks in `enilroth-stock-84`, including partial and repeated deliveries, unopened container stock, bound items and signed restocking counts.

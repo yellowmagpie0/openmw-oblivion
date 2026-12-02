@@ -206,6 +206,21 @@ namespace
         EXPECT_EQ(ESM4::transferInventoryItem(source, destination, key(3), 1), 0);
     }
 
+    TEST(ESM4InventoryMechanics, transferPreservesBoundItemsAndKeepsRestockingOnTheSource)
+    {
+        ESM4::RuntimeInventoryItem bound{ key(1), 1 };
+        bound.mBoundSource.emplace();
+        ESM4::RuntimeInventoryItem stock{ key(1), 3 };
+        stock.mNegativeCount = true;
+        std::vector<ESM4::RuntimeInventoryItem> source{bound, stock}, destination;
+        EXPECT_EQ(ESM4::transferInventoryItem(source, destination, key(1), 2), 2);
+        stock.mCount = 1;
+        EXPECT_EQ(source, (std::vector{bound, stock}));
+        stock.mCount = 2;
+        stock.mNegativeCount = false;
+        EXPECT_EQ(destination, (std::vector{stock}));
+    }
+
     TEST(ESM4InventoryMechanics, equipmentSplitsStacksAndResolvesSlotConflicts)
     {
         constexpr std::uint32_t upper = 1u << 2;

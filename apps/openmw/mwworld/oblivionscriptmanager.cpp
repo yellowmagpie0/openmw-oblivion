@@ -1912,7 +1912,6 @@ namespace MWWorld
             return;
         const auto sourceKey = keyFor(source);
         const auto destinationKey = keyFor(destination);
-        auto& from = source.getClass().getContainerStore(source);
         auto* to = destination.isEmpty() ? nullptr : &destination.getClass().getContainerStore(destination);
         if (!mWorld.mOblivionRuntimeState)
             mWorld.mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
@@ -1976,6 +1975,27 @@ namespace MWWorld
             if (auto* mechanics = MWBase::Environment::get().getMechanicsManagerOrNull())
                 mechanics->cancelOblivionCombatInput(source);
 
+        mDiscardedItemScripts.reserve(mDiscardedItemScripts.size() + discarded.size());
+        publishInventoryTransfer(source, destination, kept, received);
+        for (auto& key : discarded)
+        {
+            if (mDepth) mDiscardedItemScripts.push_back(std::move(key));
+            else retireConsumedInventoryOwner(key);
+        }
+        if (source.getClass().isActor())
+            source.getClass().getInventoryStore(source).notifyPreparedEquipmentChange();
+        if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
+            windows->inventoryUpdated(player);
+        trace("removeallitems source=" + sourceKey.serialize() + " destination="
+            + (to ? destinationKey.serialize() : "none"));
+    }
+
+    void OblivionScriptManager::publishInventoryTransfer(const Ptr& source, const Ptr& destination,
+        std::vector<ESM4::RuntimeInventoryItem>& kept, std::vector<ESM4::RuntimeInventoryItem>& received)
+    {
+        const auto player = mWorld.getPlayerPtr();
+        auto& from = source.getClass().getContainerStore(source);
+        auto* to = destination.isEmpty() ? nullptr : &destination.getClass().getContainerStore(destination);
         // Build both stores and register their replacement items as a single change.
         // Script identities and their locals travel with each exact stack.
         std::vector<Ptr> removed, inserted;
@@ -1994,8 +2014,7 @@ namespace MWWorld
         auto sourceAfter = stage(from, kept);
         auto targetAfter = to ? stage(*to, received) : nullptr;
         auto registry = mWorld.getWorldModel().preparePtrReplacement(removed, inserted);
-        if (!registry.isValid()) throw std::logic_error("Stale RemoveAllItems inventory");
-        mDiscardedItemScripts.reserve(mDiscardedItemScripts.size() + discarded.size());
+        if (!registry.isValid()) throw std::logic_error("Stale native inventory transfer");
         const auto publish = [](const Ptr& actor, ContainerStore& target, InventoryStore& staged) {
             if (actor.getClass().isActor()) actor.getClass().getInventoryStore(actor).swapPreparedContents(staged);
             else target.swapPreparedContents(staged);
@@ -2009,17 +2028,29 @@ namespace MWWorld
         };
         save(source, kept);
         if (to) save(destination, received);
-        for (auto& key : discarded)
-        {
-            if (mDepth) mDiscardedItemScripts.push_back(std::move(key));
-            else retireConsumedInventoryOwner(key);
-        }
-        if (source.getClass().isActor())
-            source.getClass().getInventoryStore(source).notifyPreparedEquipmentChange();
-        if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
-            windows->inventoryUpdated(player);
-        trace("removeallitems source=" + sourceKey.serialize() + " destination="
-            + (to ? destinationKey.serialize() : "none"));
+    }
+
+    bool OblivionScriptManager::deliverPackageItem(const Ptr& source, const Ptr& destination,
+        const ESM::FormKey& item, int count)
+    {
+        if (source.isEmpty() || destination.isEmpty() || source == destination || count <= 0
+            || !source.getClass().isActor() || destination.getType() != ESM::REC_CONT4
+            || !referenceState(keyFor(source)) || !referenceState(keyFor(destination)))
+            return false;
+        // Materialize the authored container contents before capturing a previously unopened recipient.
+        destination.getClass().getContainerStore(destination);
+        auto kept = mWorld.captureOblivionInventory(source);
+        auto received = mWorld.captureOblivionInventory(destination);
+        if (ESM4::inventoryCount(kept, item) < count
+            || ESM4::inventoryCount(received, item) > std::numeric_limits<int>::max() - count)
+            return false;
+        if (ESM4::transferInventoryItem(kept, received, item, count) != count)
+            return false;
+        publishInventoryTransfer(source, destination, kept, received);
+        source.getClass().getInventoryStore(source).notifyPreparedEquipmentChange();
+        trace("package-delivery source=" + keyFor(source).serialize() + " destination=" + keyFor(destination).serialize()
+            + " item=" + item.serialize() + " count=" + std::to_string(count));
+        return true;
     }
 
     void OblivionScriptManager::discoverMapMarkers()
