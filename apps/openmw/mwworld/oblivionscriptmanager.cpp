@@ -3013,6 +3013,28 @@ namespace MWWorld
                 }
                 return std::int64_t(0);
             }
+            if (name == "addspell" && !actor.isEmpty() && current && current->mOwner == ESM4::ActorValueOwner::NonPlayer
+                && spell && !(spell->mFlags & ESM4::Rec_Deleted) && spell->mData
+                && spell->mData->mType == 4 && spell->mEffects.size() == 1)
+            {
+                const auto& effect = spell->mEffects.front();
+                const auto* life = combat->findActorLife(objectKey());
+                if (life && effect.mId == ESM::fourCC("DGHE") && effect.mActorValue == 8 && effect.mRange == 0
+                    && effect.mArea == 0 && effect.mDuration == 0 && effect.mMagnitude > 0 && !effect.mScriptEffect)
+                {
+                    // A zero-duration self effect applies damage through the actor's own lifecycle.
+                    if (life->mPhase == ESM4::ActorLifePhase::Alive)
+                    {
+                        const bool essential = actor.getClass().isEssential(actor);
+                        const auto recovery = essential ? resolveOblivionEssentialRecoverySettings(mStore)
+                                                        : ESM4::EssentialRecoverySettings{};
+                        combat->changeNonPlayerHealth(actor, -static_cast<float>(effect.mMagnitude), objectKey(),
+                            essential, recovery);
+                        trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
+                    }
+                    return std::int64_t(0);
+                }
+            }
         }
         if (name == "setactorfullname" || name == "setlevel")
         {

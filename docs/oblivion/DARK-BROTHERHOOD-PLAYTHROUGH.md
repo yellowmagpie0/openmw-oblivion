@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Bendu completed Affairs of a Wizard by direct combat, collected the Chorrol dead drop and reached Applewatch at Next of Kin stage 10. The campaign save is `DarkApplewatchFarm` in `dark-applewatch-road-62`. The next check is Perennia’s conversation and delivery list. The optional Sands of Resolve route, Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and later contracts through the first Whispers of Death remain open.
+**Current checkpoint** — Next of Kin is at stage 15 with Perennia and Matthias credited. The accepted encounter save is `DarkMatthiasDefeated` in `dark-applewatch-road-62`. The resumed campaign crossed into the Elven Gardens District in `dark-family-talos-69`. Sibylla in Muck Valley is next. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and later contracts through the first Whispers of Death remain open.
 
 ## Recruitment in Bruma
 
@@ -210,6 +210,14 @@ The stock stage-100 script uses ModAV Infamy. On an isolated original character,
 
 Before the hostile-activation fix, activating Celedaen while he was attacking Bendu opened an ordinary greeting in `dark-leafrot-alcove-65`. In the original executable, Celedaen reported the player as his combat target and Activate Player left combat running (`original-leafrot-journal-58/enemy-activation.jpg`). After the fix, `dark-leafrot-hostile-66` restored Bendu’s combat save and recorded keyboard activation on Celedaen. Combat continued without a greeting. The before and after saves retained stage 20 and exactly one hourglass on Celedaen (`hostile-saves-66.log`). Both focused engine tests passed in `hostile-engine-66`. Sneaking into range without alerting him remains an independent gameplay check.
 
+Bendu reached Celedaen’s pockets by following the patrol north through the final passage. In `dark-leafrot-northbound-68`, taking the Sands of Resolve (02FB3F) transferred the item and ran OnAdd. The original quest tried to grant the death ability (0C48A0). The fork deferred AddSpell, leaving Celedaen alive and the journal at 20. The binary failure save is `DarkSandsBeforeAbilityFix`.
+
+In `dark-sands-approach-71`, Bendu repeated the theft from the earned cave checkpoint. The engine applied the ability’s zero-duration self damage through Celedaen’s health state. One death callback ran with Celedaen as the damage source, the journal reached 30, and the Chorrol sack enabled. The campaign continues from the separately verified direct-combat route. Four focused engine tests passed in `sands-engine-69`. The failure, successful theft and independent resave passed `scripts/verify_dark_sands_of_resolve.py` in `sands-saves-71.log`. The restored save kept one hourglass in Bendu’s inventory and recorded one non-player-attributed death with no pending callback.
+
 ## Next of Kin
 
 After reloading the Chorrol checkpoint, Bendu travelled to Cloud Ruler Temple and descended to Applewatch on foot. He found Perennia (0034B6) outdoors on the farm. His orders had revealed Applewatch and given her one delivery list and 100 gold.
+
+Perennia went inside before Bendu could speak to her outdoors. He followed through the farmhouse entrance and asked about her children. The original conversation paid 100 gold, gave one Draconis Gift List (002DAB), revealed Muck Valley Cavern and the Drunken Dragon Inn, and advanced the quest to 15. Bendu defeated her in the farmhouse and left through the main door.
+
+After travelling to Talos Plaza, Bendu first checked Matthias’s day patrol, then followed him home. A normal lockpick attempt opened the private quarters (037DD5). Bendu defeated Matthias upstairs and left the house. The three saves through `DarkMatthiasDefeated` passed the checks in `kin-first-two-saves-69.log`. The journal remained at 15 and the family counter rose from zero to two. The first exit attempt ended in a crowd of hostile NPCs. The resumed run left by the north door to Elven Gardens (02C390).
