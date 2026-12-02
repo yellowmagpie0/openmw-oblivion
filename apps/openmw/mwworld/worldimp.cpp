@@ -7130,11 +7130,25 @@ namespace MWWorld
     {
         if (!mOblivionCombat) return std::nullopt;
         const auto key = ESM4::runtimeReferenceKey(actor);
-        // Player's script query uses its incoming combat list. Nonplayer
-        // current baseC ownership is directed and does not follow symmetric
-        // engagement membership. Native raw0D still needs its own projection.
-        if (key == ESM::FormKey::dynamic("player", 1)) return mOblivionCombat->isInCombat(key);
-        return hasOblivionCombatController(key).value_or(false);
+        if (key != ESM::FormKey::dynamic("player", 1))
+            return hasOblivionCombatController(key).value_or(false);
+
+        // A pursuer left in an unloaded dungeon no longer counts on the player's
+        // active combat list. Resolve registered opponents without loading their cells.
+        const auto opponents = mOblivionCombat->combatOpponents(key);
+        if (opponents.empty() || !getPlayerConstPtr().isInCell())
+            return false;
+        const ESM::FormKeyResolver resolver(mContentFiles);
+        return std::ranges::any_of(opponents, [&](const ESM::FormKey& opponent) {
+            Ptr actorPtr;
+            if (opponent.isDynamic())
+                actorPtr = mWorldModel.getDynamicNativePtr(opponent);
+            else if (const auto id = resolver.toFormId(opponent))
+                actorPtr = mWorldModel.getPtr(*id);
+            return actorPtr.isInCell() && actorPtr.getRefData().isEnabled() && actorPtr.getCellRef().getCount() != 0
+                && (actorPtr.getCell() == getPlayerConstPtr().getCell()
+                    || (mWorldScene && mWorldScene->isCellActive(*actorPtr.getCell())));
+        });
     }
 
     std::optional<bool> World::isOblivionInCombatWith(const Ptr& actor, const Ptr& opponent) const

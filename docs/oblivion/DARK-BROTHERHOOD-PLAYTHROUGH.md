@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — The Coldest Sleep is complete and A Kiss Before Dying is at stage 10. Bendu’s campaign checkpoint is `DarkNornalOrdersReloaded` in `dark-kiss-before-dying-81`. The next encounter is Ungolim at the Lucky Old Lady in Bravil. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment, Alval Uvani’s mead route and the later contracts through the first Whispers of Death remain open.
+**Current checkpoint** — A Kiss Before Dying is complete and Following a Lead is at stage 10. Bendu’s campaign save is `DarkLucienAnvilOrdersReloaded` in `dark-following-a-lead-82`. The next encounter is Enilroth at the Anvil pond. Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment, Alval Uvani’s mead route and the later quests through the first Whispers of Death remain open.
 
 ## Recruitment in Bruma
 
@@ -283,3 +283,15 @@ In `dark-gnoll-campaign-79`, Bendu crossed the valley near Two Decker Camp, clim
 Bendu fast-travelled to Muck Valley Cavern, continued south to Nornal and entered through its stone door. The chest remained stocked at stage 20. Bendu opened the level-30 submerged gate, then ran out of air while checking the chest. After loading the waterline save, he returned to the surface, opened the gate, took both items from the chest and swam back to air. The journal completed The Coldest Sleep and opened A Kiss Before Dying. Gold rose from 3,266 to 3,766 and Infamy from 14 to 15.
 
 Five binary saves passed `scripts/verify_dark_coldest_sleep.py`. The checks in `coldest-sleep-saves-81.log` cover Havilstein’s single credited death, the Nornal reveal and chest stock before and after arrival, the reward, and the independent `dark-kiss-before-dying-81` resave. The checkpoint also passed 1,145 TES4 component checks and 637 Python tests in `coldest-sleep-components-79` and `coldest-sleep-python-79`.
+
+## A Kiss Before Dying
+
+Bendu walked back out of Nornal and fast-travelled to Bravil. At 00:52 Ungolim was already at the Lucky Old Lady. He attacked as Bendu approached. Four Silver Dagger hits killed him, the journal reached stage 20 and the guards left Bendu alone. His bounty stayed at zero.
+
+Lucien enabled in Anvil but never came to Bravil. In `dark-kiss-before-dying-81`, both `DarkUngolimDefeated` and `DarkUngolimGreetingStalled` retained eight opponents from the All-Saints Inn, Leafrot Cave and Muck Valley Cavern. After another 2 hours and 49 minutes in game, the quest was still waiting for the player to leave combat.
+
+In a disposable original Oblivion 1.2.0416 session, the rats put the player in combat after `coc MuckValleyCavern`. Seven seconds after `cow BravilWorld 15 -9`, `player.IsInCombat` returned false. Staging the contract and Ungolim’s death there produced Lucien’s betrayal greeting. The inputs, screenshots and executable, master and fixture hashes are in `build/oblivion-compat/dark-brotherhood/original-ungolim-combat-81`.
+
+The fork now counts enabled combat opponents in the player’s current cell or active scene for the player combat query. Loading the stalled save in `dark-ungolim-recovered-81` let the original quest move Lucien to Bendu and start the three-choice greeting. Bendu heard how the orders were switched and agreed to watch the Anvil barrel. The quest restored controls, advanced A Kiss Before Dying to 100 and started Following a Lead at 10. Gold held at 3,766, the bounty stayed at zero and Infamy rose from 15 to 16. Four targeted engine tests passed in `ungolim-combat-engine-81`.
+
+Five binary saves passed `scripts/verify_dark_kiss_before_dying.py` in `kiss-before-dying-saves-82.log`, including the stalled save and the independent Bravil resave. The resave retained the credited death, all three Lucien dialogue responses, both journal outcomes and the lack of a bounty.

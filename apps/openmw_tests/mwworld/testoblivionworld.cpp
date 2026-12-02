@@ -5793,6 +5793,11 @@ namespace
         ASSERT_TRUE(service.isInCombatWith(npcKey, values.mActor));
         EXPECT_EQ(ObScript::asInteger(host.call("IsInCombat", ref(alias), {}, {}, {})), 1);
         EXPECT_EQ(ObScript::asInteger(host.call("IsInCombat", ref(values.mActor), {}, {}, {})), 1);
+        auto* fightCell = actor.getCell();
+        world.getPlayer().setCell(&world.getWorldModel().getDraftCell());
+        EXPECT_EQ(ObScript::asInteger(host.call("IsInCombat", ref(alias), {}, {}, {})), 0);
+        EXPECT_TRUE(world.hasOblivionCombatController(npcKey).value());
+        world.getPlayer().setCell(fightCell);
         const auto action = service.allocateAction(values.mActor);
         const auto before = captureNativeActorState(fixture, actor).serializeBinary();
         host.call("StopCombat", ref(alias), {}, {}, {});
