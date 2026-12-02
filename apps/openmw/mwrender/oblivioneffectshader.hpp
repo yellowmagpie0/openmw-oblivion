@@ -3,8 +3,9 @@
 
 #include <string_view>
 #include <cstddef>
+#include <memory>
 
-namespace osg { class Group; }
+namespace osg { class Group; class Node; }
 namespace ESM4 { struct EffectShader; }
 namespace Resource { class ResourceSystem; }
 
@@ -22,6 +23,18 @@ namespace MWRender
         double elapsed, double seconds);
     void removeOblivionParticleShader(osg::Group& model, std::string_view identity);
     void clearOblivionParticleShaders(osg::Group& model);
+
+    class OblivionActorShader
+    {
+    public:
+        virtual ~OblivionActorShader() = default;
+        virtual void attach(osg::Node& part) = 0;
+        virtual void advance(osg::Group& model, double seconds) = 0;
+        virtual void refreshSurface(osg::Group& model) = 0;
+    };
+
+    std::shared_ptr<OblivionActorShader> createOblivionActorShader(
+        const ESM4::EffectShader& shader, float actorAlpha, Resource::ResourceSystem& resources);
 
     struct OblivionParticleShaderStats
     {

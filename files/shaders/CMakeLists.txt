@@ -45,6 +45,8 @@ set(SHADER_FILES
     compatibility/water.vert
     compatibility/water.frag
     compatibility/objects.vert
+    compatibility/oblivionmembrane.vert
+    compatibility/oblivionmembrane.frag
     compatibility/objects.frag
     compatibility/terrain.vert
     compatibility/terrain.frag

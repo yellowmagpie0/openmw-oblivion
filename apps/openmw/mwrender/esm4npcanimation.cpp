@@ -3,6 +3,8 @@
 #include "../mwmechanics/character.hpp"
 #include "tes4hair.hpp"
 #include "oblivionattachment.hpp"
+#include "oblivioneffectshader.hpp"
+#include "../mwworld/oblivionvisualability.hpp"
 
 #include <algorithm>
 #include <array>
@@ -105,6 +107,10 @@ namespace MWRender
         // update callbacks would overwrite that pose during scene traversal.
         if (mPtr.getCellRef().getRagdollPose() == nullptr)
             addAnimDirectory(VFS::Path::Normalized(skeleton).parent());
+        const auto& npc = *mPtr.get<ESM4::Npc>()->mBase;
+        if (npc.mIsTES4)
+            if (const auto visual = MWWorld::resolveOblivionVisualAbility(*MWBase::Environment::get().getESMStore(), npc))
+                mVisualAbility = createOblivionActorShader(*visual->mShader, visual->mActorAlpha, *mResourceSystem);
         updateParts();
         refreshAnimationBindings();
         const std::size_t ragdollBones = applyRagdollPose();
@@ -124,7 +130,15 @@ namespace MWRender
         if (traits == nullptr)
             return;
         if (traits->mIsTES4)
+        {
             updatePartsTES4(*traits);
+            if (mVisualAbility)
+            {
+                mVisualAbility->refreshSurface(*mObjectRoot);
+                for (const auto& part : mParts)
+                    mVisualAbility->attach(*part->getNode());
+            }
+        }
         else if (traits->mIsFONV)
         {
             // Not implemented yet
@@ -1254,6 +1268,8 @@ namespace MWRender
     osg::Vec3f ESM4NpcAnimation::runAnimation(float timepassed)
     {
         const osg::Vec3f movement = Animation::runAnimation(timepassed);
+        if (mVisualAbility)
+            mVisualAbility->advance(*mObjectRoot, timepassed);
         updateFace(timepassed);
         applyRagdollPose();
         return movement;

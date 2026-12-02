@@ -211,6 +211,34 @@ namespace
         EXPECT_LT((point * matrices[0] - point).length(),1e-3);
     }
 
+    TEST(OblivionEffectShader, PersistentActorMembraneKeepsOneCloudAcrossUpdatesAndEquipmentRefresh)
+    {
+        Fixture f;
+        auto& shader = f.mShader;
+        shader.mFormKey = ESM::FormKey::content("headless.esm", 0x920);
+        shader.mFillTexture = shader.mParticleTexture;
+        auto& data = *shader.mData;
+        data.mFlags = 0;
+        data.mSourceBlend = 5;
+        data.mDestinationBlend = 2;
+        data.mBlendOperation = 1;
+        data.mZTest = 3;
+        const auto visual = MWRender::createOblivionActorShader(shader, .01f, f.mResources);
+        ASSERT_TRUE(visual);
+        auto* part = f.mRoot->getChild(0);
+        visual->attach(*part);
+        EXPECT_NE(part->getCullCallback(), nullptr);
+        visual->advance(*f.mRoot, .2);
+        f.update();
+        ASSERT_NE(f.system(), nullptr);
+        visual->advance(*f.mRoot, .2);
+        EXPECT_EQ(f.mRoot->getNumChildren(), 2u);
+        visual->refreshSurface(*f.mRoot);
+        EXPECT_EQ(f.system(), nullptr);
+        visual->advance(*f.mRoot, .2);
+        EXPECT_EQ(f.mRoot->getNumChildren(), 2u);
+    }
+
     TEST(OblivionEffectShader, RejectsUnsupportedVisualsAndInvalidNumericalDataBeforeAttachment)
     {
         auto shader = fire(); EXPECT_NO_THROW(MWRender::validateOblivionParticleShader(shader));

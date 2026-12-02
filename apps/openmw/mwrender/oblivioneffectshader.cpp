@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include <osg/BlendColor>
 #include <osg/BlendEquation>
 #include <osg/BlendFunc>
 #include <osg/Depth>
@@ -17,7 +18,12 @@
 #include <osg/NodeCallback>
 #include <osg/Texture2D>
 #include <osg/TriangleFunctor>
+#include <osgUtil/CullVisitor>
 
+#include <components/sceneutil/depth.hpp>
+#include <components/shader/shadermanager.hpp>
+
+#include <components/debug/debuglog.hpp>
 #include <components/esm4/loadefsh.hpp>
 #include <components/nifosg/particle.hpp>
 #include <components/resource/imagemanager.hpp>
@@ -249,12 +255,11 @@ namespace MWRender
         };
     }
 
-    void validateOblivionParticleShader(const ESM4::EffectShader& shader)
+    static void validateParticleData(const ESM4::EffectShader& shader)
     {
-        if (!shader.mData || !(shader.mData->mFlags & ESM4::EffectShaderData::NoMembrane)
-            || (shader.mData->mFlags & (ESM4::EffectShaderData::NoParticles | ESM4::EffectShaderData::SkinOnly))
+        if (!shader.mData || (shader.mData->mFlags & (ESM4::EffectShaderData::NoParticles | ESM4::EffectShaderData::SkinOnly))
             || !shader.mData->mParticles || shader.mParticleTexture.empty())
-            throw std::invalid_argument("TES4 visual currently requires a particle-only EFSH");
+            throw std::invalid_argument("TES4 effect has unsupported particle data");
         const auto& p = *shader.mData->mParticles;
         blend(p.mSourceBlend); blend(p.mDestinationBlend); equation(p.mBlendOperation); comparison(p.mZTest);
         const auto finite = [](auto&& values) {
@@ -272,8 +277,15 @@ namespace MWRender
             throw std::invalid_argument("Invalid TES4 particle shader envelope");
     }
 
-    void advanceOblivionParticleShader(osg::Group& model, std::string_view identity,
-        const ESM4::EffectShader& shader, Resource::ResourceSystem& resources, double elapsed, double seconds)
+    void validateOblivionParticleShader(const ESM4::EffectShader& shader)
+    {
+        if (!shader.mData || !(shader.mData->mFlags & ESM4::EffectShaderData::NoMembrane))
+            throw std::invalid_argument("TES4 particle-only visual requires the membrane to be disabled");
+        validateParticleData(shader);
+    }
+
+    static void advanceParticles(osg::Group& model, std::string_view identity, const ESM4::EffectShader& shader,
+        Resource::ResourceSystem& resources, double elapsed, double seconds, bool hasMembrane)
     {
         const std::string name = std::string(Prefix) + std::string(identity);
         for (unsigned int i = 0; i < model.getNumChildren(); ++i)
@@ -284,7 +296,8 @@ namespace MWRender
                 particles->mPending += std::max(0.0, seconds);
                 return;
             }
-        validateOblivionParticleShader(shader);
+        if (!hasMembrane)
+            validateOblivionParticleShader(shader);
         Surface surface;
         model.accept(surface);
         if (surface.mTriangles.empty()) return;
@@ -309,7 +322,7 @@ namespace MWRender
         state->setTextureAttributeAndModes(0, texture, osg::StateAttribute::ON);
         state->setAttributeAndModes(new osg::BlendFunc(blend(p.mSourceBlend), blend(p.mDestinationBlend)));
         state->setAttributeAndModes(new osg::BlendEquation(equation(p.mBlendOperation)));
-        state->setAttributeAndModes(new osg::Depth(comparison(p.mZTest), 0, 1, false));
+        state->setAttributeAndModes(new SceneUtil::AutoDepth(comparison(p.mZTest), 0, 1, false));
         // EFSH fire is self-lit. The ordinary object shader ignores
         // GL_LIGHTING and would also lose the particle's alpha without a
         // vertex-color material. Reuse the existing unlit texture pipeline.
@@ -322,6 +335,145 @@ namespace MWRender
         state->setRenderingHint(osg::StateSet::TRANSPARENT_BIN);
         resources.getSceneManager()->recreateShaders(effect, "bs/nolighting");
         model.addChild(effect);
+    }
+
+    void advanceOblivionParticleShader(osg::Group& model, std::string_view identity,
+        const ESM4::EffectShader& shader, Resource::ResourceSystem& resources, double elapsed, double seconds)
+    {
+        advanceParticles(model, identity, shader, resources, elapsed, seconds, false);
+    }
+
+    namespace
+    {
+        class MembranePass final : public osg::NodeCallback
+        {
+        public:
+            MembranePass(osg::StateSet* base, osg::StateSet* membrane)
+                : mBase(base), mMembrane(membrane)
+            {
+            }
+
+            void operator()(osg::Node* node, osg::NodeVisitor* visitor) override
+            {
+                auto* cull = visitor->asCullVisitor();
+                if (!cull)
+                {
+                    traverse(node, visitor);
+                    return;
+                }
+                cull->pushStateSet(mBase);
+                traverse(node, visitor);
+                cull->popStateSet();
+                cull->pushStateSet(mMembrane);
+                traverse(node, visitor);
+                cull->popStateSet();
+            }
+
+        private:
+            osg::ref_ptr<osg::StateSet> mBase, mMembrane;
+        };
+
+        osg::Vec4 membraneColor(const ESM4::EffectShaderEnvelope& envelope, float fullAlpha, double time)
+        {
+            const double fadeOutStart = envelope.mFadeIn + envelope.mFullTime;
+            float alpha = envelope.mPersistentRatio;
+            if (time < envelope.mFadeIn)
+                alpha = interpolate(time, 0, envelope.mFadeIn, 0, fullAlpha);
+            else if (time < fadeOutStart)
+                alpha = fullAlpha;
+            else if (time < fadeOutStart + envelope.mFadeOut)
+                alpha = interpolate(time, fadeOutStart, fadeOutStart + envelope.mFadeOut, fullAlpha, alpha);
+            alpha += envelope.mPulseAmplitude * std::sin(time * 6.283185307179586 * envelope.mPulseFrequency);
+            return {envelope.mColor[0] / 255.f, envelope.mColor[1] / 255.f, envelope.mColor[2] / 255.f,
+                std::clamp(alpha, 0.f, 1.f)};
+        }
+
+        class ActorShader final : public OblivionActorShader
+        {
+        public:
+            ActorShader(const ESM4::EffectShader& shader, float alpha, Resource::ResourceSystem& resources)
+                : mShader(shader), mResources(resources), mIdentity("ability-" + shader.mFormKey.serialize())
+            {
+                const auto& data = *shader.mData;
+                constexpr auto mode = osg::StateAttribute::ON | osg::StateAttribute::OVERRIDE;
+                // Draw the original animated surface at the scripted alpha and retain its
+                // depth. The membrane uses the authored depth comparison against this pass.
+                mBase->setAttributeAndModes(new osg::BlendColor(osg::Vec4(0, 0, 0, alpha)), mode);
+                mBase->setAttributeAndModes(new osg::BlendFunc(GL_CONSTANT_ALPHA, GL_ONE_MINUS_CONSTANT_ALPHA), mode);
+                mBase->setAttributeAndModes(new SceneUtil::AutoDepth(osg::Depth::LEQUAL, 0, 1, true), mode);
+                mBase->setRenderBinDetails(10, "DepthSortedBin", osg::StateSet::OVERRIDE_RENDERBIN_DETAILS);
+                mMembrane->setAttributeAndModes(new osg::BlendFunc(blend(data.mSourceBlend), blend(data.mDestinationBlend)), mode);
+                mMembrane->setAttributeAndModes(new osg::BlendEquation(equation(data.mBlendOperation)), mode);
+                mMembrane->setAttributeAndModes(new SceneUtil::AutoDepth(comparison(data.mZTest), 0, 1, false), mode);
+                mMembrane->setRenderBinDetails(11, "DepthSortedBin", osg::StateSet::OVERRIDE_RENDERBIN_DETAILS);
+                const VFS::Path::Normalized texturePath("textures/" + shader.mFillTexture);
+                osg::ref_ptr<osg::Texture2D> texture = new osg::Texture2D(resources.getImageManager()->getImage(texturePath));
+                texture->setWrap(osg::Texture::WRAP_S, osg::Texture::REPEAT);
+                texture->setWrap(osg::Texture::WRAP_T, osg::Texture::REPEAT);
+                mMembrane->setTextureAttributeAndModes(0, texture, mode);
+                mMembrane->setAttributeAndModes(resources.getSceneManager()->getShaderManager().getProgram("oblivionmembrane"), mode);
+                mMembrane->addUniform(new osg::Uniform("membraneTexture", 0));
+                mMembrane->addUniform(new osg::Uniform("edgeFalloff", data.mEdgeFalloff));
+                mFill = mMembrane->getOrCreateUniform("fillColor", osg::Uniform::FLOAT_VEC4);
+                mEdge = mMembrane->getOrCreateUniform("edgeColor", osg::Uniform::FLOAT_VEC4);
+                mOffset = mMembrane->getOrCreateUniform("textureOffset", osg::Uniform::FLOAT_VEC2);
+                updateColors();
+            }
+
+            void attach(osg::Node& part) override { part.addCullCallback(new MembranePass(mBase, mMembrane)); }
+
+            void advance(osg::Group& model, double seconds) override
+            {
+                seconds = std::max(0.0, seconds);
+                mElapsed += seconds;
+                updateColors();
+                if (!(mShader.mData->mFlags & ESM4::EffectShaderData::NoParticles))
+                    advanceParticles(model, mIdentity, mShader, mResources, mElapsed, seconds, true);
+            }
+
+            void refreshSurface(osg::Group& model) override { removeOblivionParticleShader(model, mIdentity); }
+
+        private:
+            void updateColors()
+            {
+                const auto& data = *mShader.mData;
+                mFill->set(membraneColor(data.mFill, data.mFillFullAlpha, mElapsed));
+                mEdge->set(membraneColor(data.mEdge, data.mEdgeFullAlpha, mElapsed));
+                mOffset->set(osg::Vec2(std::fmod(mElapsed * data.mTextureSpeed[0], 1.0),
+                    std::fmod(mElapsed * data.mTextureSpeed[1], 1.0)));
+            }
+
+            const ESM4::EffectShader& mShader;
+            Resource::ResourceSystem& mResources;
+            const std::string mIdentity;
+            double mElapsed = 0;
+            osg::ref_ptr<osg::StateSet> mBase = new osg::StateSet;
+            osg::ref_ptr<osg::StateSet> mMembrane = new osg::StateSet;
+            osg::ref_ptr<osg::Uniform> mFill, mEdge, mOffset;
+        };
+    }
+
+    std::shared_ptr<OblivionActorShader> createOblivionActorShader(
+        const ESM4::EffectShader& shader, float actorAlpha, Resource::ResourceSystem& resources)
+    {
+        if (!shader.mData || (shader.mData->mFlags & ~ESM4::EffectShaderData::NoParticles)
+            || shader.mFillTexture.empty() || shader.mData->mEdgeFalloff < 0)
+            return {};
+        const bool particles = !(shader.mData->mFlags & ESM4::EffectShaderData::NoParticles);
+        if (!resources.getVFS()->exists(VFS::Path::Normalized("textures/" + shader.mFillTexture))
+            || (particles && !resources.getVFS()->exists(VFS::Path::Normalized("textures/" + shader.mParticleTexture))))
+            return {};
+        try
+        {
+            if (particles)
+                validateParticleData(shader);
+            return std::make_shared<ActorShader>(shader, actorAlpha, resources);
+        }
+        catch (const std::invalid_argument& error)
+        {
+            Log(Debug::Warning) << "Unsupported TES4 actor visual " << shader.mEditorId << ": " << error.what();
+            return {};
+        }
     }
 
     void removeOblivionParticleShader(osg::Group& model, std::string_view identity)

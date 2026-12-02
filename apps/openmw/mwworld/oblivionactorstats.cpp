@@ -1,4 +1,5 @@
 #include "oblivionactorstats.hpp"
+#include "oblivionvisualability.hpp"
 #include "oblivionactorupdatesettings.hpp"
 
 #include "../mwmechanics/oblivioncombat.hpp"
@@ -650,7 +651,7 @@ namespace MWWorld
 
     namespace
     {
-        std::optional<ESM::FormKey> shaderOnlyAbility(const ESMStore& store, const ESM4::Spell& spell)
+        std::optional<ObScript::Script> visualAbilityScript(const ESMStore& store, const ESM4::Spell& spell)
         {
             if (spell.mEffects.size() != 1)
                 return std::nullopt;
@@ -671,11 +672,19 @@ namespace MWWorld
             {
                 return std::nullopt;
             }
-            if (!script.mVariables.empty() || !script.mStray.empty() || script.mBlocks.size() != 2)
+            if (!script.mVariables.empty() || !script.mStray.empty())
+                return std::nullopt;
+            return script;
+        }
+
+        std::optional<ESM::FormKey> shaderOnlyAbility(const ESMStore& store, const ESM4::Spell& spell)
+        {
+            const auto script = visualAbilityScript(store, spell);
+            if (!script || script->mBlocks.size() != 2)
                 return std::nullopt;
 
             std::optional<ESM::FormKey> start, finish;
-            for (const auto& block : script.mBlocks)
+            for (const auto& block : script->mBlocks)
             {
                 const auto event = Misc::StringUtils::lowerCase(block.mEvent);
                 const bool starting = event == "scripteffectstart";
@@ -701,6 +710,64 @@ namespace MWWorld
             }
             return start && start == finish ? start : std::nullopt;
         }
+    }
+
+    std::optional<OblivionVisualAbility> resolveOblivionVisualAbility(const ESMStore& store, const ESM4::Npc& npc)
+    {
+        for (const auto id : npc.mSpell)
+        {
+            const auto* spell = store.get<ESM4::Spell>().search(id);
+            if (!spell || (spell->mFlags & ESM4::Rec_Deleted) || !spell->mData || spell->mData->mType != 4)
+                continue;
+            const auto script = visualAbilityScript(store, *spell);
+            if (!script)
+                continue;
+            // Project innate self abilities whose entire script sets actor alpha and
+            // starts a persistent visual. Other scripted effects require their VM lifecycle.
+            const ESM4::EffectShader* shader = nullptr;
+            std::optional<float> alpha;
+            bool valid = true;
+            for (const auto& block : script->mBlocks)
+            {
+                const auto event = Misc::StringUtils::lowerCase(block.mEvent);
+                if (!block.mArguments.empty())
+                    valid = false;
+                if (event != "scripteffectstart")
+                {
+                    valid = valid && block.mBody.empty() && (event == "scripteffectupdate" || event == "scripteffectfinish");
+                    continue;
+                }
+                for (const auto& statement : block.mBody)
+                {
+                    if (statement.mKind != ObScript::StatementKind::Expression || !statement.mValue
+                        || statement.mValue->mKind != ObScript::ExpressionKind::Call || statement.mValue->mChildren.size() != 2)
+                    {
+                        valid = false;
+                        break;
+                    }
+                    const auto& callee = statement.mValue->mChildren[0];
+                    const auto& arg = statement.mValue->mChildren[1];
+                    const auto command = Misc::StringUtils::lowerCase(callee.mValue);
+                    if (callee.mKind != ObScript::ExpressionKind::Name)
+                        valid = false;
+                    else if (!alpha && (command == "saa" || command == "setactoralpha")
+                        && (arg.mKind == ObScript::ExpressionKind::Float || arg.mKind == ObScript::ExpressionKind::Integer))
+                        alpha = static_cast<float>(arg.mKind == ObScript::ExpressionKind::Float ? arg.mFloat : arg.mInteger);
+                    else if (!shader && (command == "pms" || command == "playmagicshadervisuals")
+                        && (arg.mKind == ObScript::ExpressionKind::Name || arg.mKind == ObScript::ExpressionKind::String))
+                    {
+                        const auto key = store.findEsm4FormKey(arg.mValue);
+                        shader = key ? store.search<ESM4::EffectShader>(*key) : nullptr;
+                        valid = valid && shader && !(shader->mFlags & ESM4::Rec_Deleted);
+                    }
+                    else
+                        valid = false;
+                }
+            }
+            if (valid && shader && alpha && *alpha >= 0.f && *alpha <= 1.f)
+                return OblivionVisualAbility{shader, *alpha};
+        }
+        return std::nullopt;
     }
 
     std::optional<std::vector<ESM4::PassiveAbilityInput>> resolveOblivionCreaturePassiveAbilityInputs(

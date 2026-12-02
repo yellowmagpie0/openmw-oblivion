@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Bendu finished the continuous course from recruitment through the first Whispers of Death payment. The weekly assignment became available again on day 63. The remaining checks cover the Night Mother's appearance, Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and Alval Uvani’s mead route.
+**Current checkpoint** — Bendu finished the continuous course from recruitment through the first Whispers of Death payment. The weekly assignment became available again on day 63. The remaining checks cover Bad Medicine’s unseen route, Shadowhunt’s ranged enchantment and Alval Uvani’s mead route.
 
 ## Recruitment in Bruma
 
@@ -360,3 +360,7 @@ Ten binary saves passed `scripts/verify_dark_listener.py`, from the Night Mother
 The corrected melee contact ignores the collision body of a protected actor when a strike lands. Mathieu can still select the Night Mother as his forced target. In `dark-crypt-ghost-90`, he killed Banus and Belisarius, then missed the Night Mother eight times. She stayed at 345 health and made no attacks. Bendu killed Mathieu, advanced the quest to 40 and heard the Listener greeting after a fresh launch in `dark-ghost-cold-91`.
 
 The original encounter comparison is in `original-crypt-ghost-89`. The new replay and its cold resave passed all five checks in `scripts/verify_dark_crypt_battle.py --protected`. The save report and the results of 254 component and 55 engine tests are in `crypt-ghost-90`. The Night Mother still wore opaque clothes in this build.
+
+The Night Mother's spectral appearance comes from her innate Ghostly Powers ability (04D7D8). Its self effect sets actor alpha to 0.01 and starts GhostEffect (0B9923). The original shader package's SLS2075 and SM3035 pixel programs combine the scrolling fill texture with fill color and weight the rim with the material normal. The decoded constants, instructions and package hash are in `dark-membrane-native-92.txt`. Original torchlit and dark-room captures are in `original-crypt-torch-87` and `original-crypt-ghost-89`.
+
+The fork now draws the translucent actor and the authored membrane over her animated body and clothing, with the effect's frost-cloud particles. In a fresh process, Bendu loaded `DarkSpectralPortrait` and faced her in the crypt. The masonry showed through her clothing, her head, sleeves and hem had visible cyan edges, and the other actors retained their ordinary appearance. The close-up is `dark-ghost-appearance-92/MembranePortrait.jpg`. Particle placement and density are approximate. All eight effect-rendering tests and four EFSH component tests passed in `ghost-appearance-92`, which also records the runtime and shader hashes.

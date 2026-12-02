@@ -116,6 +116,8 @@ namespace MWRender
         bool mShowWeapon = false;
     };
 
+    class OblivionActorShader;
+
     class ESM4NpcAnimation : public ESM4EquipmentAnimation
     {
     public:
@@ -139,6 +141,7 @@ namespace MWRender
         void updatePartsTES4(const ESM4::Npc& traits);
         void updatePartsTES5(const ESM4::Npc& traits);
         std::vector<Tes4FaceMorph> mFaceMorphs;
+        std::shared_ptr<OblivionActorShader> mVisualAbility;
         bool mDialogueIdle = false;
         osg::ref_ptr<osg::Uniform> mDialogueAmbient;
         bool mRestoreDialogueWeapon = false;
