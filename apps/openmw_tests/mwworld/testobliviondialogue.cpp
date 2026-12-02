@@ -1898,6 +1898,30 @@ namespace
     };
 }
 
+TEST(OblivionTutorialAction, GetDistanceOnlyTriggersInsideTheMarkersCoordinateSpace)
+{
+    const auto otherRoom = cellGroup(0, ESM4::REC_CELL, record(ESM4::REC_CELL, 0xe40,
+        sub(ESM::fourCC("DATA"), bytes(std::uint16_t{ESM4::CELL_Interior}))));
+    SwitchFixture f(false, false, otherRoom, 1, false, {},
+        "scn TestSwitchScript\nshort calls\nbegin onActivate\n"
+        "if GetDistance player <= 700\nset calls to calls + 1\nendif\nend\n");
+    auto& world = f.mFixture.mWorld;
+    auto& scripts = *world.getOblivionScriptManager();
+    const auto player = world.getPlayerPtr();
+    player.getRefData().setPosition(f.mSwitch.getRefData().getPosition());
+    ASSERT_TRUE(scripts.dispatchObjectEvent(f.mSwitch, "onactivate", player));
+    ASSERT_EQ(f.calls(), 1);
+
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    auto& other = world.getWorldModel().getCell(ESM::RefId(*resolver.toFormId(key(0xe40))));
+    world.getPlayer().setCell(&other);
+    ASSERT_TRUE(scripts.dispatchObjectEvent(f.mSwitch, "onactivate", world.getPlayerPtr()));
+    EXPECT_EQ(f.calls(), 1);
+    world.getPlayer().setCell(f.mSwitch.getCell());
+    ASSERT_TRUE(scripts.dispatchObjectEvent(f.mSwitch, "onactivate", world.getPlayerPtr()));
+    EXPECT_EQ(f.calls(), 2);
+}
+
 TEST(OblivionTutorialAction, FreshOffscreenActorsSpreadWorkAndRestoreTheirDeadlines)
 {
     std::string actors;
@@ -2327,6 +2351,8 @@ TEST(OblivionTutorialAction, WaitingWanderReevaluatesHigherPriorityConditionalPa
         SwitchFixture f(shifted, false, pack(0xd60, 0, sub(ESM::fourCC("CTDA"), bytes(condition)))
             + pack(0xd61, 5, {}), 2);
         auto& world = f.mFixture.mWorld;
+        MWMechanics::MechanicsManager mechanics;
+        f.mFixture.mEnvironment.setMechanicsManager(mechanics);
         world.initializePhysics(new osg::Group);
         auto npc = *world.getStore().search<ESM4::Npc>(key(0x800));
         npc.mAIPackageKeys = {key(0xd60), key(0xd61)};

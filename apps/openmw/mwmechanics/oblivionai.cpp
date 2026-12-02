@@ -328,6 +328,16 @@ namespace MWMechanics
                 actor.getRefData().setPosition(pose);
         }
 
+        bool sameCoordinateSpace(const MWWorld::ESMStore& store, const ESM::FormKey& left, const ESM::FormKey& right)
+        {
+            if (left == right)
+                return !left.isNull();
+            const auto* a = store.search<ESM4::Cell>(left);
+            const auto* b = store.search<ESM4::Cell>(right);
+            return a && b && a->isExterior() && b->isExterior()
+                && !a->mParentKey.isNull() && a->mParentKey == b->mParentKey;
+        }
+
         ESM::FormKey mealItem(const MWWorld::World& world, const MWWorld::Ptr& holder, const ESM::FormKey& requested)
         {
             const ESM::FormKeyResolver resolver(world.getContentFiles());
@@ -1925,8 +1935,11 @@ namespace MWMechanics
             if (function == "GetDistance")
             {
                 const auto comparison = comparisonLocation();
-                return comparison ? value((subjectLocation->mPosition - comparison->mPosition).length())
-                                   : ESM4::ConditionValue::missing();
+                if (!comparison)
+                    return ESM4::ConditionValue::missing();
+                if (!sameCoordinateSpace(mWorld.mStore, subjectLocation->mCell, comparison->mCell))
+                    return value(std::numeric_limits<float>::max());
+                return value((subjectLocation->mPosition - comparison->mPosition).length());
             }
             if (function == "GetLineOfSight")
             {
@@ -2907,10 +2920,13 @@ namespace MWMechanics
             if (function == "GetDistance")
             {
                 const MWWorld::Ptr comparison = comparisonPtr();
-                return comparison.isEmpty() ? ESM4::ConditionValue::missing()
-                                             : value((subjectPtr.getRefData().getPosition().asVec3()
-                                                         - comparison.getRefData().getPosition().asVec3())
-                                                         .length());
+                if (comparison.isEmpty())
+                    return ESM4::ConditionValue::missing();
+                if (!subjectPtr.isInCell() || !comparison.isInCell()
+                    || subjectPtr.getCell()->getCell()->getWorldSpace() != comparison.getCell()->getCell()->getWorldSpace())
+                    return value(std::numeric_limits<float>::max());
+                return value((subjectPtr.getRefData().getPosition().asVec3()
+                                 - comparison.getRefData().getPosition().asVec3()).length());
             }
             if (function == "GetLineOfSight")
             {
@@ -5206,12 +5222,7 @@ namespace MWMechanics
             return false;
         const auto playerCell = cellKey(player);
         const auto sameSpace = [&](const ESM::FormKey& left, const ESM::FormKey& right) {
-            if (left == right)
-                return true;
-            const auto* a = mWorld.mStore.search<ESM4::Cell>(left);
-            const auto* b = mWorld.mStore.search<ESM4::Cell>(right);
-            return a && b && a->isExterior() && b->isExterior()
-                && !a->mParentKey.isNull() && a->mParentKey == b->mParentKey;
+            return sameCoordinateSpace(mWorld.mStore, left, right);
         };
         if (sameSpace(state.mCell, playerCell))
         {
