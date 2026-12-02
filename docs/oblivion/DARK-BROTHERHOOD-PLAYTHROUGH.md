@@ -269,3 +269,9 @@ Bendu left Bruma and fast-travelled to the Imperial City Market District. The ho
 Three focused detection and stealth component tests passed in `sneak-swing-tests-76`. The first engine run found an outdated expectation that crouching should reject unarmed contact. After updating the fixture, three focused weapon and unarmed engine tests passed in `sneak-swing-engine-76b`. The reloaded campaign save also retained the Gnoll Mountain marker and enabled Havilstein and Redmaw.
 
 In a separate original-game probe at stage 10, Alval consumed one supplied mead during his Eat package. His script advanced Drink to 3 and the quest’s Paralyze flag to 1. The observations and hashes are in `original-alval-mead-77c`. The player route for arranging the drink remains open.
+
+## The Coldest Sleep
+
+While the character stood idle in the Market District in `dark-gnoll-mountain-78`, two hostile NPCs defeated him. Confirming the death prompt closed it and left him at less than one health. The log contained only the startup read of the external save, which held 110 health. The confirmation required a registered character even when startup had successfully loaded a save by path.
+
+The confirmation now invokes the loader for the last save path with or without a local character slot. In the isolated `dark-external-defeat-probe-79` run, a Lua health write staged defeat with an external save and an empty local save directory. A mouse click selected Yes on the normal prompt. The same file was read a second time and Bendu returned at 110 health. The binary resave also retained his location, inventory and quest state. The probe and two focused save-record tests are recorded in `external-defeat-probe-79.log` and `external-defeat-engine-79`. The campaign continued from the healthy Market District checkpoint and travelled to Wildeye Stables.

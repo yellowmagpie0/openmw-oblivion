@@ -1131,10 +1131,10 @@ void MWState::StateManager::update(float duration)
                     if (auto* menu = dynamic_cast<MWGui::MainMenu*>(window))
                         menu->showSaveGameDialog(true);
         }
-        else if (iButton == 0 && curCharacter)
+        else if (iButton == 0)
         {
             mLoadPrompt = LoadPrompt::None;
-            // Load last saved game for current character
+            // A save opened by path may not have a registered character.
             // loadGame resets the game state along with mLastSavegame so we want to preserve it
             const std::filesystem::path filePath = std::move(mLastSavegame);
             loadGame(curCharacter, filePath);
