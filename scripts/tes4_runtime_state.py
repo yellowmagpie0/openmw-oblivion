@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 115
+CURRENT_VERSION = 116
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -694,6 +694,11 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             or (quest_books and state["schema_version"] < 110)
             or any(not _canonical_content_key(key) or type(value) is not bool for key, value in quest_books.items())):
         raise RuntimeStateError("Invalid quest book overrides")
+    public_cells = state.get("cell_public_flags", {})
+    if (not isinstance(public_cells, dict) or len(public_cells) > MAX_COLLECTION
+            or (public_cells and state["schema_version"] < 116)
+            or any(not _canonical_content_key(key) or type(flag) is not bool for key, flag in public_cells.items())):
+        raise RuntimeStateError("Invalid cell public overrides")
     _validate_daily_packages(state)
     entries = state.get("package_waiting", [])
     if not isinstance(entries, list) or len(entries) > MAX_COLLECTION:
@@ -4014,6 +4019,18 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
         result["quest_book_flags"] = books
     if version >= 114:
         result["player_scripted_abilities"] = [reader.string() for _ in range(reader.count())]
+    if version >= 116:
+        public_cells = {}
+        previous = None
+        for _ in range(reader.count()):
+            cell = reader.string()
+            flag = reader.unpack("<B")
+            order = _global_identity(cell)
+            if flag > 1 or (previous is not None and order <= previous):
+                raise RuntimeStateError("Noncanonical cell public override")
+            public_cells[cell] = bool(flag)
+            previous = order
+        result["cell_public_flags"] = public_cells
     _validate_basic_state(result)
     if reader.offset != len(payload):
         raise RuntimeStateError("TES4 runtime-state payload has trailing data")
@@ -4993,6 +5010,12 @@ def encode_payload(state: dict[str, Any]) -> bytes:
         writer.pack("<I", len(abilities))
         for spell in abilities:
             writer.string(spell)
+    if version >= 116:
+        public_cells = state.get("cell_public_flags", {})
+        writer.pack("<I", len(public_cells))
+        for cell in sorted(public_cells, key=_global_identity):
+            writer.string(cell)
+            writer.pack("<B", public_cells[cell])
     return writer.finish()
 
 
@@ -5467,6 +5490,7 @@ def write_save(source: Path, destination: Path, state: dict[str, Any]) -> None:
     player.setdefault("female", False)
     player.setdefault("character_generation_flags", 0)
     state.setdefault("native_player_furniture", None)
+    state.setdefault("cell_public_flags", {})
     state["schema_version"] = CURRENT_VERSION
     state.setdefault("native_crime", crime_io.empty_state())
     state.setdefault("script_event_sequence", 0)
@@ -5554,6 +5578,7 @@ def mutate_for_acceptance(state: dict[str, Any], label: str) -> dict[str, Any]:
     _upgrade_melee_paralysis(result)
     _upgrade_melee_input_release(result)
     result.setdefault("native_player_furniture", None)
+    result.setdefault("cell_public_flags", {})
     result["schema_version"] = CURRENT_VERSION
     result.setdefault("native_crime", crime_io.empty_state())
     result.setdefault("script_event_sequence", 0)

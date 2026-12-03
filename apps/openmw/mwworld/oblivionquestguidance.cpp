@@ -211,8 +211,9 @@ namespace MWMechanics
                 return true;
             // Evaluate exit rights in the room the route would enter. An NPC's
             // locked front door can still be used to leave their house.
+            const auto destinationFlags = mWorld.getOblivionCellFlags(destination);
             if (source.isExterior() || source.mOwner.isZeroOrUnset()
-                || (!destination.isExterior() && !(destination.mCellFlags & ESM4::CELL_Public)))
+                || (!destination.isExterior() && !(destinationFlags & ESM4::CELL_Public)))
                 return false;
             const auto* placed = store.search<ESM4::Reference>(door.mReference);
             if (!placed)
@@ -224,7 +225,7 @@ namespace MWMechanics
                 level = saved->mLockLevel;
             const auto trespass = MWWorld::oblivionActorTrespassing(mWorld, player, {}, source.mFormKey);
             return ESM4::playerHasTrespassExitExemption({ trespass.value_or(false), true, true,
-                static_cast<std::uint8_t>(level), true, static_cast<std::uint8_t>(destination.mCellFlags) });
+                static_cast<std::uint8_t>(level), true, static_cast<std::uint8_t>(destinationFlags) });
         };
         // A single interior may contain several disconnected sewer passages. Track
         // which side of each teleport we can walk to, including its XTEL landing.

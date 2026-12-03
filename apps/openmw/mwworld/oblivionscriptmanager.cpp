@@ -3661,6 +3661,15 @@ namespace MWWorld
                 && ESM4::cellConditionMatches(mStore.get<ESM4::Cell>().search(ESM::RefId(*cellId)),
                     mStore.get<ESM4::Cell>().search(*cellKey)));
         }
+        if (name == "setcellpublicflag")
+        {
+            const auto cell = keyFromValue(argument(0));
+            const bool flag = boundedCount(argument(1)) > 0;
+            if (!cell || !mWorld.setOblivionCellPublicFlag(*cell, flag))
+                throw ObScript::RuntimeError("OBSV117", "SetCellPublicFlag requires a resolved cell", name);
+            trace("setcellpublicflag cell=" + cell->serialize() + " public=" + std::to_string(flag));
+            return std::int64_t(0);
+        }
         if (name == "isindangerouswater")
             return std::int64_t(oblivionActorInDangerousWater(mWorld, objectPtr()));
         if (name == "getinsamecell")

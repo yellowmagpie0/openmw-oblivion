@@ -12,12 +12,39 @@
 #include <components/esm4/loadfact.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadcrea.hpp>
+#include <components/esm4/runtimestate.hpp>
 #include <components/misc/strings/algorithm.hpp>
 #include <set>
 #include <stdexcept>
 
 namespace MWWorld
 {
+    std::uint16_t World::getOblivionCellFlags(const ESM4::Cell& cell) const
+    {
+        if (mOblivionRuntimeState)
+        {
+            const auto& overrides = mOblivionRuntimeState->mCellPublicFlags;
+            const auto found = overrides.find(cell.mFormKey);
+            if (found != overrides.end())
+                return found->second ? cell.mCellFlags | ESM4::CELL_Public : cell.mCellFlags & ~ESM4::CELL_Public;
+        }
+        return cell.mCellFlags;
+    }
+
+    bool World::setOblivionCellPublicFlag(const ESM::FormKey& key, bool flag)
+    {
+        const auto* cell = mStore.search<ESM4::Cell>(key);
+        if (mGameProfile != ESM::GameProfile::Oblivion || !cell || (cell->mFlags & ESM4::Rec_Deleted))
+            return false;
+        if (!mOblivionRuntimeState)
+            mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        auto& overrides = mOblivionRuntimeState->mCellPublicFlags;
+        if (overrides.size() >= 1'000'000 && !overrides.contains(key))
+            throw std::length_error("Native cell public override map exceeds the collection limit");
+        overrides.insert_or_assign(key, flag);
+        return true;
+    }
+
     namespace
     {
         const ESM4::Npc& nativePlayerBase(const ESMStore& store)
@@ -171,7 +198,7 @@ namespace MWWorld
         const auto* cls = classForm ? store.search<ESM4::Class>(
             ESM::FormKeyResolver(world.getContentFiles()).toFormKey(*classForm)) : nullptr;
         input.mActorIsGuard = cls && (cls->mData.mFlags & 2u);
-        input.mCellFlags = static_cast<std::uint8_t>(cell->mCellFlags);
+        input.mCellFlags = static_cast<std::uint8_t>(world.getOblivionCellFlags(*cell));
         input.mRequiredRank = cell->mOwnershipRank.value_or(-1);
         input.mActorFactionRank = -1;
         input.mHasPermissionGlobal = !cell->mGlobal.isZeroOrUnset();
@@ -238,7 +265,7 @@ namespace MWWorld
         // isLocked means the native lock extra exists, including a script-added lock.
         return ESM4::playerHasTrespassExitExemption({*trespass, true, true,
             static_cast<std::uint8_t>(door.getCellRef().getLockLevel()), true,
-            static_cast<std::uint8_t>(cell->mCellFlags)});
+            static_cast<std::uint8_t>(world.getOblivionCellFlags(*cell))});
     }
 
 }

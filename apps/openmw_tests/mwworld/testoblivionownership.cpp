@@ -18,6 +18,7 @@
 #include "apps/openmw/mwclass/esm4interactive.hpp"
 #include "apps/openmw/mwworld/cellstore.hpp"
 #include "apps/openmw/mwworld/oblivionscriptmanager.hpp"
+#include "apps/openmw/mwworld/obliviontrespass.hpp"
 #include "apps/openmw/mwworld/esmstore.hpp"
 #include "apps/openmw/mwworld/player.hpp"
 #include "apps/openmw/mwworld/worldmodel.hpp"
@@ -358,6 +359,31 @@ namespace
         world.getWorldModel().registerPtr(result);
         return result;
     }
+}
+
+TEST(OblivionOwnership, ScriptedPublicCellChangesTrespassAndPersistsBothFlagValues)
+{
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, packageDoorRecords(0xb03), 11);
+    auto& world = fixture.mWorld;
+    setupPlayer(world);
+    const auto house = key(0xb00);
+    const auto otherHouse = key(0xb10);
+    const auto* otherCell = world.getStore().search<ESM4::Cell>(otherHouse);
+    ASSERT_NE(otherCell, nullptr);
+    const auto trespassing = [&](const ESM::FormKey& cell)
+    { return MWWorld::oblivionActorTrespassing(world, world.getPlayerPtr(), {}, cell); };
+    EXPECT_EQ(trespassing(house), true);
+    auto& host = *world.getOblivionScriptManager();
+    host.call("SetCellPublicFlag", {}, {ref(0xb00), std::int64_t(1)}, {}, {});
+    EXPECT_EQ(trespassing(house), false);
+    EXPECT_EQ(world.getOblivionCellFlags(*otherCell), ESM4::CELL_Interior);
+    host.call("SetCellPublicFlag", {}, {ref(0xb10), std::int64_t(1)}, {}, {});
+    host.call("SetCellPublicFlag", {}, {ref(0xb00), std::int64_t(-1)}, {}, {});
+    EXPECT_EQ(trespassing(house), true);
+    const auto state = world.captureOblivionRuntimeState();
+    const auto decoded = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
+    EXPECT_FALSE(decoded.mCellPublicFlags.at(house));
+    EXPECT_TRUE(decoded.mCellPublicFlags.at(otherHouse));
 }
 
 TEST(OblivionOwnership, PackageArrivalUsesAiCellAndChangesOnlyOwnedBoundaryLocks)

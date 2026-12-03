@@ -2134,6 +2134,12 @@ namespace ESM4
         for (const auto& [base, flag] : mQuestBookFlags)
             if (!base.isContent() || ESM::FormKey::deserialize(base.serialize()) != base)
                 throw std::runtime_error("Invalid quest book identity");
+        checkSize(mCellPublicFlags.size(), "cell public overrides");
+        if (mVersion < 116 && !mCellPublicFlags.empty())
+            throw std::runtime_error("Cell public overrides require runtime schema 116");
+        for (const auto& [cell, flag] : mCellPublicFlags)
+            if (!cell.isContent() || ESM::FormKey::deserialize(cell.serialize()) != cell)
+                throw std::runtime_error("Invalid cell public override identity");
         checkSize(mPackageWaiting.size(), "package waiting overrides");
         if (mVersion < 91 && !mPackageWaiting.empty())
             throw std::runtime_error("Package waiting overrides require runtime schema91");
@@ -4512,6 +4518,15 @@ namespace ESM4
             for (const auto& spell : mPlayerScriptedAbilities)
                 writeKey(writer, spell);
         }
+        if (mVersion >= 116)
+        {
+            writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mCellPublicFlags.size()));
+            for (const auto& [cell, flag] : mCellPublicFlags)
+            {
+                writeKey(writer, cell);
+                writer.integer<std::uint8_t>(flag);
+            }
+        }
         std::vector<std::uint8_t> result = writer.take();
         if (result.size() > sMaximumPayloadSize)
             throw std::runtime_error("TES4 runtime-state payload exceeds the size limit");
@@ -6135,6 +6150,18 @@ namespace ESM4
                 if (i && !(*result.mPlayerScriptedAbilities.rbegin() < spell))
                     throw std::runtime_error("Noncanonical player scripted ability order");
                 result.mPlayerScriptedAbilities.emplace_hint(result.mPlayerScriptedAbilities.end(), std::move(spell));
+            }
+        }
+        if (result.mVersion >= 116)
+        {
+            const auto count = reader.count();
+            for (std::uint32_t i = 0; i < count; ++i)
+            {
+                auto cell = readKey(reader);
+                const auto flag = reader.integer<std::uint8_t>();
+                if (flag > 1 || (i && !(result.mCellPublicFlags.rbegin()->first < cell)))
+                    throw std::runtime_error("Noncanonical cell public override");
+                result.mCellPublicFlags.emplace_hint(result.mCellPublicFlags.end(), std::move(cell), flag != 0);
             }
         }
         if (!reader.eof())
@@ -8029,6 +8056,14 @@ namespace ESM4
             for (auto it = mPlayerScriptedAbilities.begin(); it != mPlayerScriptedAbilities.end(); ++it)
                 stream << (it == mPlayerScriptedAbilities.begin() ? "\"" : ",\"") << escapeJson(it->serialize()) << '"';
             stream << ']';
+        }
+        if (mVersion >= 116)
+        {
+            stream << ",\"cell_public_flags\":{";
+            for (auto it = mCellPublicFlags.begin(); it != mCellPublicFlags.end(); ++it)
+                stream << (it == mCellPublicFlags.begin() ? "\"" : ",\"") << escapeJson(it->first.serialize())
+                       << "\":" << (it->second ? "true" : "false");
+            stream << '}';
         }
         stream << "}";
         return stream.str();

@@ -2307,6 +2307,7 @@ namespace MWWorld
         {
             state.mPlayerScriptedAbilities = mOblivionRuntimeState->mPlayerScriptedAbilities;
             state.mQuestBookFlags = mOblivionRuntimeState->mQuestBookFlags;
+            state.mCellPublicFlags = mOblivionRuntimeState->mCellPublicFlags;
             state.mIgnoreFriendlyHits = mOblivionRuntimeState->mIgnoreFriendlyHits;
             state.mPlayer.mAwardedSkillBooks = mOblivionRuntimeState->mPlayer.mAwardedSkillBooks;
             state.mDispositionModifiers = mOblivionRuntimeState->mDispositionModifiers;
@@ -8336,6 +8337,12 @@ namespace MWWorld
         for (const auto& [base, flag] : state.mQuestBookFlags)
             if (!hasOblivionQuestItemBase(mStore, base))
                 throw std::runtime_error("Quest item override has no supported winning item: " + base.serialize());
+        for (const auto& [key, flag] : state.mCellPublicFlags)
+        {
+            const auto* cell = mStore.search<ESM4::Cell>(key);
+            if (!cell || (cell->mFlags & ESM4::Rec_Deleted))
+                throw std::runtime_error("Public flag override has no winning cell: " + key.serialize());
+        }
         validateOblivionScrollChameleon(mStore, state);
         validateOblivionPotionAttributes(mStore, state);
         validateOblivionPotionLight(mStore, state);

@@ -58,6 +58,7 @@ class PassiveSlot3FixtureTests(unittest.TestCase):
                 next(v for v in after['native_actor_values'] if v['actor'] == recipe['actor'])['process_action'] = -1
                 for actor in before['native_actor_values']: actor.setdefault('process_alerted', None)
                 before['quest_book_flags'] = {}
+                before['cell_public_flags'] = {}
                 before['player_scripted_abilities'] = []
                 before.setdefault('native_player_furniture', None)
                 runtime._upgrade_bound_ownership(before)

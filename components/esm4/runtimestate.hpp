@@ -80,7 +80,7 @@ namespace ESM4
     // v95 retains Player greater-power daily-use history, without inventing
     // uses for older snapshots.
     // v115 records whether an arrow carried a charged bow enchantment at release.
-    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 115;
+    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 116;
 
     // v106: one Player-owned forward chair lifecycle. Clip clocks are independent
     // of actor locomotion; cold loading never replays entry or marker selection.
@@ -1024,6 +1024,8 @@ namespace ESM4
         std::set<ESM::FormKey> mSpokenDialogueInfos;
         // v110: SetQuestObject applies to every copy of a book, including unloaded inventories.
         std::map<ESM::FormKey, bool> mQuestBookFlags;
+        // Explicit changes to the public bit of a winning CELL record.
+        std::map<ESM::FormKey, bool> mCellPublicFlags;
         // Player abilities whose self-targeted script effects have no executable blocks.
         std::set<ESM::FormKey> mPlayerScriptedAbilities;
         // v65: explicit per-reference flag overrides, including false. Absence

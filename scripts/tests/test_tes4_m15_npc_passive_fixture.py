@@ -55,6 +55,7 @@ class NpcPassiveFixtureTests(unittest.TestCase):
                 after['content'] = before['content']
                 for actor in before['native_actor_values']: actor.setdefault('process_alerted', None)
                 before['quest_book_flags'] = {}
+                before['cell_public_flags'] = {}
                 before['player_scripted_abilities'] = []
                 before.setdefault('native_player_furniture', None)
                 runtime._upgrade_bound_ownership(before)
