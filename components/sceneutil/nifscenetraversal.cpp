@@ -4,6 +4,7 @@
 #include "riggeometry.hpp"
 
 #include <components/nifosg/matrixtransform.hpp>
+#include <components/nifosg/particle.hpp>
 
 #include <osg/FrameStamp>
 #include <osg/Geode>
@@ -39,6 +40,17 @@ namespace SceneUtil
             return node.getUserValue(name, attachment) && attachment;
         }
 
+        bool isWorldSpaceParticleTransform(const osg::Node& node)
+        {
+            if (typeid(node) != typeid(osg::MatrixTransform)
+                || !dynamic_cast<const NifOsg::InverseWorldMatrix*>(node.getUpdateCallback()))
+                return false;
+            const auto& transform = static_cast<const osg::MatrixTransform&>(node);
+            return transform.getReferenceFrame() == osg::Transform::RELATIVE_RF
+                && transform.getNumChildren() == 1
+                && dynamic_cast<const osgParticle::ParticleSystem*>(transform.getChild(0));
+        }
+
         osg::Matrixd inverse(const osg::Matrixd& matrix)
         {
             for (unsigned i = 0; i < 16; ++i)
@@ -67,6 +79,7 @@ namespace SceneUtil
         {
             osg::observer_ptr<osg::Group> mGroup;
             std::vector<osg::observer_ptr<osg::Node>> mChildren;
+            bool mWorldSpaceParticleTransform;
         };
         struct Visitor;
         struct Placement
@@ -132,7 +145,10 @@ namespace SceneUtil
                     require(node.asDrawable() && !node.getUpdateCallback(), "shared NIF update hierarchy");
                     return;
                 }
-                if (node.asTransform())
+                // The particle callback cancels the animated parent's world
+                // transform after projection. It owns this wrapper's matrix.
+                const bool particleTransform = isWorldSpaceParticleTransform(node);
+                if (node.asTransform() && !particleTransform)
                 {
                     // Billboard/absolute/switch/LOD semantics require their own
                     // native policies; do not silently use ordinary-node rules.
@@ -158,10 +174,10 @@ namespace SceneUtil
                 {
                     require(group == &root || group->getNumParents() == 1, "shared NIF scene group");
                     require(typeid(node) == typeid(NifOsg::MatrixTransform)
-                            || typeid(node) == typeid(osg::Group) || typeid(node) == typeid(osg::Geode)
+                            || typeid(node) == typeid(osg::Group) || typeid(node) == typeid(osg::Geode) || particleTransform
                             || (container && &node == &root && typeid(node) == typeid(Skeleton)),
                         "unsupported NIF scene group policy");
-                    Group saved{group, {}};
+                    Group saved{group, {}, particleTransform};
                     for (unsigned i = 0; i < group->getNumChildren(); ++i)
                         if (!isActorAttachment(*group->getChild(i)))
                             saved.mChildren.emplace_back(group->getChild(i));
@@ -245,6 +261,7 @@ namespace SceneUtil
             {
                 if (!entry.mGroup.valid()) return false;
                 if (entry.mGroup.get() != mRoot.get() && entry.mGroup->getNumParents() != 1) return false;
+                if (entry.mWorldSpaceParticleTransform && !isWorldSpaceParticleTransform(*entry.mGroup)) return false;
                 // Equipment is an independent renderer subtree. Looting and
                 // equipment refresh may replace it without changing the rig's
                 // native hierarchy, cached worlds or retained animation locals.

@@ -3,6 +3,7 @@
 #include <components/sceneutil/skeleton.hpp>
 #include <components/nifosg/controller.hpp>
 #include <components/nifosg/matrixtransform.hpp>
+#include <components/nifosg/particle.hpp>
 
 #include <gtest/gtest.h>
 
@@ -1926,5 +1927,32 @@ TEST_F(NifSceneTraversalTest, ActorAttachmentKeepsOrdinaryCallbacksOutsideThePhy
     mLeaf->setUserValue("openmwNativeActorAttachment", false);
     EXPECT_TRUE(binding->isValid());
     mChild->removeChild(mLeaf);
+    EXPECT_FALSE(binding->isValid());
+}
+
+TEST_F(NifSceneTraversalTest, WorldSpaceParticleWrapperUpdatesWithoutBecomingARagdollNode)
+{
+    osg::ref_ptr<osg::MatrixTransform> wrapper = new osg::MatrixTransform;
+    wrapper->addChild(new osgParticle::ParticleSystem);
+    mChild->addChild(wrapper);
+    EXPECT_THROW(Binding::prepareObjectLocal(*mRoot, Nif::NiTransform::getIdentity()), std::invalid_argument);
+
+    wrapper->setUpdateCallback(new NifOsg::InverseWorldMatrix);
+    auto binding = Binding::prepareObjectLocal(*mRoot, Nif::NiTransform::getIdentity());
+    ASSERT_TRUE(binding);
+    ASSERT_TRUE(binding->commitPrepared());
+    unsigned projected = 0;
+    Binding::Callbacks callbacks;
+    callbacks.mProjected = [&](Node&, const auto&, auto) { ++projected; };
+    binding->updateObjectLocal(mStamp, 1, Nif::NiTransform::getIdentity(), callbacks);
+    EXPECT_EQ(wrapper->getMatrix().getTrans(), osg::Vec3d(-15, 0, 0));
+
+    mChild->setTranslation({8, 0, 0});
+    binding->updateObjectLocal(mStamp, 2, Nif::NiTransform::getIdentity(), callbacks);
+    EXPECT_EQ(wrapper->getMatrix().getTrans(), osg::Vec3d(-18, 0, 0));
+    EXPECT_EQ(projected, 6u);
+    EXPECT_TRUE(binding->isValid());
+
+    wrapper->setUpdateCallback(nullptr);
     EXPECT_FALSE(binding->isValid());
 }
