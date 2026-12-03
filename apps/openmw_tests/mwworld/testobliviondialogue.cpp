@@ -71,6 +71,7 @@
 #include "apps/openmw/mwworld/player.hpp"
 #include <components/esm4/loadfact.hpp>
 #include <components/esm4/loadachr.hpp>
+#include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadinfo.hpp>
 #include <components/esm4/loaddial.hpp>
 #include <components/esm4/loadnpc.hpp>
@@ -4327,6 +4328,79 @@ TEST(OblivionConversation, ExpiredBaseVisitCompletesOffscreenAcrossRestore)
         row->mScriptPackage = key(0xd60);
         step();
         EXPECT_EQ(ai.state(actor)->mPhase, ESM4::PackagePhase::Act);
+    }
+}
+
+TEST(OblivionCreatureFind, RestoredHuntSelectsAnotherLivingCreatureAfterTheFirstDies)
+{
+    const auto find = record(ESM4::REC_PACK, 0xd60,
+        sub(ESM::fourCC("EDID"), std::string("FindCreatureGroup\0", 18))
+        + sub(ESM::fourCC("PKDT"), bytes(0u) + std::string{ char(0), char(0xff), char(0), char(20) })
+        + sub(ESM::fourCC("PSDT"), std::string{ char(0xff), char(0xff), char(0), char(0xff) } + bytes(0u))
+        + sub(ESM::fourCC("PTDT"), bytes(1u) + bytes(0xd61u) + bytes(2u)));
+    SwitchFixture f(false, false, find, 1, false);
+    auto& world = f.mFixture.mWorld;
+    auto& store = world.getStore();
+    const auto actor = f.mActor.getCellRef().getFormKey();
+    auto hunter = *store.search<ESM4::Npc>(key(0x800));
+    hunter.mAIPackageKeys = { key(0xd60) };
+    store.getWritable<ESM4::Npc>().insertStatic(hunter, key(0x800));
+
+    MWClass::ESM4Creature::registerSelf();
+    ESM4::Creature creature{};
+    creature.mId = { 0xd61, hunter.mId.mContentFile };
+    creature.mFormKey = key(0xd61);
+    creature.mAttackReach = 64;
+    creature.mData.health = 20;
+    creature.mBaseConfig.tes4.levelOrOffset = 1;
+    store.getWritable<ESM4::Creature>().insertStatic(creature, creature.mFormKey);
+    auto& cell = *f.mActor.getCell();
+    MWWorld::Ptr first;
+    for (const unsigned id : { 0xd62u, 0xd63u })
+    {
+        ESM4::ActorCreature placed{};
+        placed.mId = { id, hunter.mId.mContentFile };
+        placed.mFormKey = key(id);
+        placed.mBaseObj = creature.mId;
+        placed.mBaseKey = creature.mFormKey;
+        placed.mParent = store.search<ESM4::Cell>(key(0xb04))->mId;
+        placed.mPos.pos[1] = id == 0xd62 ? 150.f : 300.f;
+        store.getWritable<ESM4::ActorCreature>().insertStatic(placed, placed.mFormKey);
+        MWWorld::LiveCellRef<ESM4::Creature> reference(placed, store.search<ESM4::Creature>(creature.mFormKey));
+        const MWWorld::Ptr target(cell.insert(&reference), &cell);
+        world.getWorldModel().registerPtr(target);
+        ASSERT_TRUE(world.activateOblivionActor(target));
+        if (id == 0xd62)
+            first = target;
+    }
+
+    MWMechanics::OblivionAiService ai(world);
+    for (int i = 0; i < 3; ++i)
+    {
+        ai.update(f.mActor, .04f, true);
+        if (const auto* selected = ai.state(actor); selected && !selected->mTarget.isNull())
+            break;
+    }
+    auto saved = f.capture();
+    ai.capture(saved);
+    const auto row = std::ranges::find(saved.mActorAi, actor, &ESM4::RuntimeActorAiState::mActor);
+    ASSERT_NE(row, saved.mActorAi.end());
+    ASSERT_EQ(row->mPackage, key(0xd60));
+    ASSERT_EQ(row->mTarget, key(0xd62));
+    world.getOblivionCombatService()->publishNonPlayerLife(
+        first, { key(0xd62), creature.mFormKey, ESM4::ActorLifePhase::Dead, 0.f, {} });
+    for (const bool highProcess : { true, false })
+    {
+        SCOPED_TRACE(highProcess);
+        row->mPhase = ESM4::PackagePhase::Complete;
+        row->mTier = highProcess ? ESM4::ProcessTier::High : ESM4::ProcessTier::Low;
+        ai.restore(ESM4::RuntimeState::deserializeBinary(saved.serializeBinary()));
+        ai.update(f.mActor, highProcess ? .04f : .25f, highProcess);
+        const auto* updated = ai.state(actor);
+        ASSERT_NE(updated, nullptr);
+        EXPECT_EQ(updated->mPackage, key(0xd60));
+        EXPECT_EQ(updated->mTarget, key(0xd63));
+        EXPECT_NE(updated->mPhase, ESM4::PackagePhase::Complete);
     }
 }
 

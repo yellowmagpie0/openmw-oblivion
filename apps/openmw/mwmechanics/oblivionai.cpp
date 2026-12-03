@@ -221,6 +221,16 @@ namespace MWMechanics
             return std::max(1.f, static_cast<float>(package.mTargetData.mDistance));
         }
 
+        bool searchesForCreatureGroup(const MWWorld::ESMStore& store, const ESM4::AIPackage& package)
+        {
+            if (package.mPackageType != ESM4::AIPackageType::Find
+                || package.mTargetData.mKind != ESM4::PackageTargetKind::ObjectId
+                || package.mTargetData.mDistance <= 1)
+                return false;
+            const auto* creature = store.search<ESM4::Creature>(package.mTargetData.mReferenceKey);
+            return creature && !(creature->mFlags & ESM4::Rec_Deleted);
+        }
+
         bool useIdleAtLocation(const ESM4::AIPackage& package)
         {
             return package.mPackageType == ESM4::AIPackageType::UseItemAt
@@ -3587,12 +3597,15 @@ namespace MWMechanics
                 return mUnloadedLocations[found->second];
             return std::nullopt;
         };
+        const bool searchForLivingCreatures = searchesForCreatureGroup(mWorld.mStore, record);
         const auto findObject = [&](const ESM::FormKey& base, std::optional<std::uint32_t> objectType)
             -> std::optional<StableLocation> {
             const auto matches = [&](const StableLocation& candidate) {
                 return candidate.mEnabled && (base.isNull() || candidate.mBase == base)
                     && (!objectType || ESM4::packageObjectTypeMatches(
-                           *objectType, candidate.mType));
+                           *objectType, candidate.mType))
+                    && (!searchForLivingCreatures || !actorIncapacitated(mWorld.getOblivionCombatService(),
+                           candidate.mReference, loadedPtrFor(candidate.mReference)));
             };
             const osg::Vec3f origin = live.mState.mLastValidPosition.asVec3();
             std::optional<StableLocation> best;
@@ -3656,6 +3669,20 @@ namespace MWMechanics
             }
             return best;
         };
+        if (searchForLivingCreatures)
+        {
+            const auto& base = record.mTargetData.mReferenceKey;
+            auto target = locationFor(live.mState.mTarget);
+            if (!target || !target->mEnabled || target->mBase != base
+                || actorIncapacitated(mWorld.getOblivionCombatService(), target->mReference, loadedPtrFor(target->mReference)))
+                target = findObject(base, std::nullopt);
+            live.mState.mTarget = target ? target->mReference : ESM::FormKey{};
+            live.mState.mTargetBase = target ? target->mBase : ESM::FormKey{};
+            if (!target)
+                return std::nullopt;
+            live.mDestinationCell = target->mCell;
+            return target->mPosition;
+        }
         const auto targetFor = [&](const ESM4::PackageTarget& target) -> std::optional<StableLocation> {
             switch (target.mKind)
             {
@@ -4191,6 +4218,12 @@ namespace MWMechanics
         // A package completion script may reveal its target after the actor approaches it.
         if (approachesDisabledActivator(record))
             return resolveUnloadedDestination(record, live);
+        if (searchesForCreatureGroup(mWorld.mStore, record))
+        {
+            const auto destination = resolveUnloadedDestination(record, live);
+            targetKey = live.mState.mTarget;
+            return destination;
+        }
         const osg::Vec3f actorPosition = live.mAbstractPositionDirty
             ? live.mState.mLastValidPosition.asVec3() : actor.getRefData().getPosition().asVec3();
         if (const auto source = findMealContainer(actor, live, record); !source.isEmpty())
@@ -5091,7 +5124,7 @@ namespace MWMechanics
             && current.mLocationData.mKind == ESM4::PackageLocationKind::NearReference;
         if (type != ESM4::AIPackageType::Follow && type != ESM4::AIPackageType::Accompany
             && type != ESM4::AIPackageType::Pursue && type != ESM4::AIPackageType::Escort && !travelToReference
-            && !wandersAtReference(current))
+            && !wandersAtReference(current) && !searchesForCreatureGroup(mWorld.mStore, current))
             return false;
         // Finish an already-entered boundary before considering another
         // target route. A moving leader must not make us oscillate on an edge.
@@ -5544,6 +5577,31 @@ namespace MWMechanics
         return transition.mFrom != transition.mTo;
     }
 
+    void OblivionAiService::refreshCreatureGroupTarget(LiveActor& live, const ESM4::AIPackage& record)
+    {
+        auto& state = live.mState;
+        if (state.mTarget.isNull() || state.mPhase == ESM4::PackagePhase::Door
+            || !searchesForCreatureGroup(mWorld.mStore, record))
+            return;
+        const bool defeated = actorIncapacitated(
+            mWorld.getOblivionCombatService(), state.mTarget, loadedPtrFor(state.mTarget));
+        // Earlier saves can already mark this hunt complete after a single target.
+        if (!defeated && state.mPhase != ESM4::PackagePhase::Complete)
+            return;
+        if (defeated)
+            state.mTarget = {};
+        state.mDoor = {};
+        state.mHasDestination = false;
+        state.mBoundary = ESM4::PhaseBoundary::None;
+        state.mInterruptionReason.clear();
+        state.mNoProgressSeconds = 0.f;
+        state.mRepathAttempts = 0;
+        live.mDestinationCell = {};
+        live.mForeignRouteTarget.reset();
+        setPhase(live, ESM4::PackagePhase::Resolve);
+        logEvent("target-route-refresh", live, "creature-group-find");
+    }
+
     void OblivionAiService::executeUnloadedFixedStep(LiveActor& live, float duration)
     {
         if (live.mState.mPhase == ESM4::PackagePhase::Stalled
@@ -5617,6 +5675,8 @@ namespace MWMechanics
             live.mState.mInterruptionReason.clear();
             setPhase(live, ESM4::PackagePhase::Resolve);
         }
+
+        refreshCreatureGroupTarget(live, *current);
 
         if (live.mState.mPhase == ESM4::PackagePhase::Select)
         {
@@ -5769,6 +5829,12 @@ namespace MWMechanics
         }
         if (live.mState.mPhase == ESM4::PackagePhase::Act)
         {
+            if (searchesForCreatureGroup(mWorld.mStore, *current))
+            {
+                if (refreshMovingTargetRoute(live, *current))
+                    setPhase(live, ESM4::PackagePhase::Path);
+                return;
+            }
             // The cast gesture and its release need the resident caster.
             if (useIdleAtLocation(*current) || packageSelfWeakness(mWorld.mStore, *current)) return;
             // Keep resident activation and conversation actions pending. An ordinary
@@ -8305,6 +8371,8 @@ namespace MWMechanics
             setPhase(live, ESM4::PackagePhase::Resolve);
         }
 
+        refreshCreatureGroupTarget(live, *current);
+
         if (live.mState.mPhase == ESM4::PackagePhase::Select)
         {
             if (current->mPackageType == ESM4::AIPackageType::Ambush)
@@ -8448,6 +8516,12 @@ namespace MWMechanics
         }
         if (live.mState.mPhase == ESM4::PackagePhase::Act)
         {
+            if (searchesForCreatureGroup(mWorld.mStore, *current))
+            {
+                if (refreshMovingTargetRoute(live, *current, highProcess ? actor : MWWorld::Ptr{}))
+                    setPhase(live, ESM4::PackagePhase::Path);
+                return false;
+            }
             if (useIdleAtLocation(*current))
             {
                 if (!highProcess) return false;

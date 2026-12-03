@@ -402,6 +402,7 @@ namespace MWMechanics
             std::optional<float> movementSpeed = std::nullopt);
         bool transitionUnloaded(LiveActor& live, const ESM4::PackagePhaseInput& input);
         void executeUnloadedFixedStep(LiveActor& live, float duration);
+        void refreshCreatureGroupTarget(LiveActor& live, const ESM4::AIPackage& package);
         std::optional<MWWorld::Ptr> findReference(const MWWorld::ConstPtr& actor,
             const ESM::FormKey& key, std::optional<std::uint32_t> objectType) const;
         std::optional<osg::Vec3f> resolveTarget(const MWWorld::Ptr& actor, const ESM4::AIPackage& package,
