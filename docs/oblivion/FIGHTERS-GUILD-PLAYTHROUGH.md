@@ -2,7 +2,7 @@
 
 Carry Bendu Olo's earned saves from enrollment to Guildmaster using the original contracts, dialogue and world interactions. The campaign uses difficulty −100 and the installed Oblivion master. The local input driver supplies movement and observation. Save checks inspect the binary runtime record.
 
-**Current checkpoint** — Bendu completed A Rat Problem at stage 100 in `FightersGuildRatProblemComplete`. The Unfortunate Shopkeeper is running at stage 0. Continue with Azzan’s Contract dialogue. The later Anvil and Cheydinhal contracts, Modryn’s assignments, the Blackwood Company and Guildmaster duties remain open. The alternate Rat Problem ending, Newheim’s Flagon, and expulsion and reinstatement remain to be checked separately.
+**Current checkpoint** — Bendu is an Apprentice and has completed the first two Anvil contracts. Continue from `FightersGuildShopkeeperCompleteAtBowl` with Burz gro-Khash in Cheydinhal for The Desolate Mine. The later Anvil and Cheydinhal contracts, Modryn’s assignments, the Blackwood Company and Guildmaster duties remain open. The alternate Rat Problem ending, Newheim’s Flagon, and expulsion and reinstatement remain to be checked separately.
 
 ## Enrollment in Anvil
 
@@ -57,3 +57,9 @@ Bendu reopened `FightersGuildQuillMeatApproach` and moved into view as Quill-Wea
 Bendu confronted Quill-Weave and heard her confession through Mountain Lions (036623), reaching stage 90. He reported her to Arvena (03663E) and reached stage 100. The completed save records 100 gold, one point of Fame and one base Speechcraft increase against the starting balances. Both public-cell overrides closed, the journal contains all 12 stages on this route, and The Unfortunate Shopkeeper (035714) started at stage 0. The before-and-after save results are in `anvil-rats-reward-15.log`.
 
 The completed Rats changes passed all 2,390 engine tests and 637 Python tests at `818552f332`. The test inventory, source fingerprint and results are in `rats-integration-15/verification.json`.
+
+## The Unfortunate Shopkeeper
+
+Azzan’s Advancement dialogue promoted Bendu to Apprentice. Contract and Norbert Lelles (0356BC) opened the shop to Bendu and started stage 10. Norbert’s Break-ins response (03573F) started stage 20 and enabled the three burglars. Bendu waited inside. The burglars crossed the front door (0308DE) under package 03573B and turned hostile after 11 p.m. Bendu defeated Storn and Dranas, and Norbert defeated Aenvir. All three original death scripts ran and advanced stage 30. Norbert’s report response (0356B5) finished stage 100. The four-save check records 100 gold, one point of Fame, no bounty and the shop’s restored access flag in `shopkeeper-completion-saves-15.log`.
+
+When Bendu stayed nearby after the briefing, Norbert remained in the shop past midnight despite announcing that he would wait at the Flowing Bowl. The isolated original reproduced this behavior when the player remained at the same spot and waited 11 hours. In the fork’s cold replay Bendu walked away after the briefing. Norbert resumed his route, used the back door (04D53F), and reached the Flowing Bowl. Bendu defeated all three burglars and collected the same reward at the tavern. The continuation save is in `build/bruma-integration/replay/fighters-shop-cold-15/user/saves/Bendu_Olo`. The comparisons and save checks are in `shopkeeper-native-observation-15.txt`, `shopkeeper-greet-replay-15.log`, and `shopkeeper-cold-save-15.log`.
