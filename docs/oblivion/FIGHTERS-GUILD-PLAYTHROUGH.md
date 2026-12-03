@@ -2,7 +2,7 @@
 
 Carry Bendu Olo's earned saves from enrollment to Guildmaster using the original contracts, dialogue and world interactions. The campaign uses difficulty −100 and the installed Oblivion master. The local input driver supplies movement and observation. Save checks inspect the binary runtime record.
 
-**Current checkpoint** — Bendu reached stage 70 of A Rat Problem through the hunt, the second basement lion and Arvena’s Quill-Weave lead. The visit expires offscreen and Bendu has opened a route out of Chorrol Castle. Continue from `FightersGuildQuillAnvilReturn` to witness the meat drop and verify the handoff to The Unfortunate Shopkeeper. The later Anvil and Cheydinhal contracts, Modryn's assignments, the Blackwood Company and Guildmaster duties remain open. Newheim's Flagon and expulsion and reinstatement remain to be checked separately.
+**Current checkpoint** — Bendu witnessed Quill-Weave leaving meat at stage 80 of A Rat Problem. Continue from `FightersGuildQuillWitnessed` to confront her, collect the reward and verify the handoff to The Unfortunate Shopkeeper. The later Anvil and Cheydinhal contracts, Modryn's assignments, the Blackwood Company and Guildmaster duties remain open. Newheim's Flagon and expulsion and reinstatement remain to be checked separately.
 
 ## Enrollment in Anvil
 
@@ -43,3 +43,11 @@ Quill-Weave crossed Chorrol’s gate and the Anvil Main Gate after Bendu opened 
 The fork now interprets an Escort with a scriptless ingredient and an authored marker as a carried delivery. The ingredient drop publishes a persistent world reference and removes the authored count from the courier’s stack before the package completion script runs. The existing ingredient admission also handles the player’s inventory drops. All 41 focused engine tests passed in `quill-cargo-engine-12`.
 
 The cold replay from `FightersGuildQuillOutOfSight` produced five one-portion drops for five completed attempts. The repeat occurred while Bendu stood out of range, so the journal stayed at 70. The separate reload retained the same five world references and an empty venison stack. The four-save check in `scripts/verify_fighters_guild_quill_drop.py` verifies the original empty drop, the positional and quantity evidence, and the cold result. Continue the witness route from `FightersGuildQuillMeatApproach`, before her first drop.
+
+### Witnessing the drop
+
+The stock quest requires Quill-Weave to miss the player with her own sight check and the player to see her when her delivery ends. In the isolated original, turning Quill-Weave at the same marker changed her sight result while the player still saw her. A separate stock probe reached stage 80 and reduced her venison from five to four. The disassembly, paired observations and staged witness are recorded in `original-quill-observation-13.txt`.
+
+The fork’s scripted sight query now uses the NPC’s horizontal view and occlusion, or a camera visibility check for the player. The focused test compares both directions with resident actor collision bodies. All 33 engine checks passed in `quill-witness-engine-14`.
+
+Bendu reopened `FightersGuildQuillMeatApproach` and moved into view as Quill-Weave looked away. Her original completion script advanced stage 80. The saved checkpoint `FightersGuildQuillWitnessed` contains four carried portions and one dropped portion. The save check is `scripts/verify_fighters_guild_quill_witness.py` and the result is `quill-witness-save-14.log`.

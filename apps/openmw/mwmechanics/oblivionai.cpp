@@ -17,6 +17,7 @@
 #include "oblivionaigait.hpp"
 #include "oblivionmelee.hpp"
 #include "oblivionplayerhostility.hpp"
+#include "oblivionscriptlos.hpp"
 
 #include <components/esm4/loadacti.hpp>
 #include <components/esm4/loadbsgn.hpp>
@@ -38,6 +39,7 @@
 #include <stdexcept>
 #include <string_view>
 #include <tuple>
+#include <utility>
 
 #include <components/debug/debuglog.hpp>
 #include <components/detournavigator/navigatorutils.hpp>
@@ -80,6 +82,8 @@
 #include "../mwphysics/physicssystem.hpp"
 #include "../mwphysics/object.hpp"
 #include "../mwphysics/movementsolver.hpp"
+#include "../mwrender/camera.hpp"
+#include "../mwrender/renderingmanager.hpp"
 #include "../mwworld/cellstore.hpp"
 #include "../mwworld/scene.hpp"
 #include "../mwworld/containerstore.hpp"
@@ -1971,7 +1975,7 @@ namespace MWMechanics
                 const MWWorld::Ptr subjectPtr = loadedPtrFor(subjectKey);
                 const MWWorld::Ptr target = loadedPtrFor(comparison->mReference);
                 if (!subjectPtr.isEmpty() && !target.isEmpty())
-                    return value(mWorld.getLOS(subjectPtr, target) ? 1.0 : 0.0);
+                    return value(oblivionScriptLineOfSight(mWorld, subjectPtr, target) ? 1.0 : 0.0);
                 const auto found = mDetectionVectors.find({ subjectKey, comparison->mReference });
                 return value(found != mDetectionVectors.end() && found->second.mLineOfSight ? 1.0 : 0.0);
             }
@@ -2961,7 +2965,7 @@ namespace MWMechanics
             {
                 const MWWorld::Ptr comparison = comparisonPtr();
                 return comparison.isEmpty() ? ESM4::ConditionValue::missing()
-                                             : value(mWorld.getLOS(subjectPtr, comparison) ? 1.0 : 0.0);
+                    : value(oblivionScriptLineOfSight(mWorld, subjectPtr, comparison) ? 1.0 : 0.0);
             }
             if (function == "GetIgnoreFriendlyHits")
             {
@@ -9644,6 +9648,44 @@ namespace MWMechanics
     bool OblivionAiService::getLOS(const MWWorld::ConstPtr& observer, const MWWorld::ConstPtr& target) const
     {
         return !observer.isEmpty() && !target.isEmpty() && mWorld.getLOS(observer, target);
+    }
+
+    bool oblivionScriptLineOfSight(MWWorld::World& world, const MWWorld::ConstPtr& observer,
+        const MWWorld::ConstPtr& target)
+    {
+        if (observer.isEmpty() || target.isEmpty() || !observer.getClass().isActor()
+            || !observer.getRefData().isEnabled() || !target.getRefData().isEnabled()
+            || !observer.getRefData().getBaseNode() || !target.getRefData().getBaseNode())
+            return false;
+        if (observer == target)
+            return true;
+
+        const auto targetPosition = target.getRefData().getPosition().asVec3();
+        if (observer == world.getPlayerConstPtr())
+        {
+            // The original Player GetLOS branch tests from the camera. The
+            // visible actor bound also accounts for third-person framing.
+            auto* rendering = world.getRenderingManager();
+            const auto* animation = rendering ? std::as_const(world).getAnimation(target) : nullptr;
+            if (!animation)
+                return world.getLOS(observer, target);
+            if (!rendering->nativeReactionIntersectsFrustum(*animation))
+                return false;
+            const auto endpoint = targetPosition + osg::Vec3f(0, 0, 1.8f * world.getHalfExtents(target).z());
+            return !rendering->castRay(rendering->getCamera()->getPosition(), endpoint, true, true).mHit;
+        }
+
+        // The stock NPC result comes from its directed visibility calculation.
+        // Use the original 95-degree horizontal half-angle before testing occlusion.
+        const auto& pose = observer.getRefData().getPosition();
+        const auto offset = targetPosition - pose.asVec3();
+        if (offset.x() != 0.f || offset.y() != 0.f)
+        {
+            const float yaw = std::atan2(offset.x(), offset.y());
+            if (std::abs(wrapAngle(yaw - pose.rot[2])) > osg::DegreesToRadians(95.f))
+                return false;
+        }
+        return world.getLOS(observer, target);
     }
 
     ESM4::DetectionResult OblivionAiService::detection(

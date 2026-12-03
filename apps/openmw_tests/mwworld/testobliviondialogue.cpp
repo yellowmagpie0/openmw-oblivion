@@ -22,6 +22,7 @@
 #include "apps/openmw/mwworld/manualref.hpp"
 #include "apps/openmw/mwdialogue/dialoguemanagerimp.hpp"
 #include "apps/openmw/mwmechanics/oblivionai.hpp"
+#include "apps/openmw/mwmechanics/oblivionscriptlos.hpp"
 #include "apps/openmw/mwmechanics/mechanicsmanagerimp.hpp"
 #include "apps/openmw/mwmechanics/movement.hpp"
 #include "apps/openmw/mwmechanics/disease.hpp"
@@ -4379,6 +4380,18 @@ TEST(OblivionConversation, FindStopsWithinAuthoredRangeBeforeWalkingIntoMovingPa
         }
 
         ASSERT_TRUE(world.getLOS(f.mActor,listener));
+        const auto facingPartner = f.mActor.getRefData().getPosition();
+        EXPECT_TRUE(MWMechanics::oblivionScriptLineOfSight(world, f.mActor, listener));
+        auto facingAway = facingPartner;
+        facingAway.rot[2] = osg::PI;
+        f.mActor.getRefData().setPosition(facingAway);
+        position.rot[2] = osg::PI;
+        listener.getRefData().setPosition(position);
+        EXPECT_FALSE(MWMechanics::oblivionScriptLineOfSight(world, f.mActor, listener));
+        EXPECT_TRUE(MWMechanics::oblivionScriptLineOfSight(world, listener, f.mActor));
+        f.mActor.getRefData().setPosition(facingPartner);
+        position.rot[2] = 0;
+        listener.getRefData().setPosition(position);
         auto& ai = *world.getOblivionAiService();
         ASSERT_TRUE(ai.addScriptPackage(f.mActor,key(0xd60)));
         auto saved = f.capture();

@@ -98,6 +98,7 @@
 #include "../mwbase/statemanager.hpp"
 #include "../mwbase/windowmanager.hpp"
 #include "../mwmechanics/oblivionai.hpp"
+#include "../mwmechanics/oblivionscriptlos.hpp"
 #include "../mwmechanics/oblivioncombat.hpp"
 #include "../mwmechanics/oblivionidle.hpp"
 #include "../mwgui/mode.hpp"
@@ -4316,7 +4317,7 @@ namespace MWWorld
             if (oblivionAi() != nullptr && oblivionAi()->handles(observer))
             {
                 if (name == "getlos" || name == "getlineofsight")
-                    return std::int64_t(oblivionAi()->getLOS(observer, detected));
+                    return std::int64_t(MWMechanics::oblivionScriptLineOfSight(mWorld, observer, detected));
                 const ESM4::DetectionResult result = oblivionAi()->detection(observer, detected);
                 return name == "getdetectionlevel" ? ObScript::Value(result.mLevel)
                                                       : ObScript::Value(std::int64_t(ESM4::nativeGetDetected(result)));
