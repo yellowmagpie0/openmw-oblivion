@@ -2,7 +2,7 @@
 
 Carry Bendu Olo's earned saves from enrollment to Guildmaster using the original contracts, dialogue and world interactions. The campaign uses difficulty −100 and the installed Oblivion master. The local input driver supplies movement and observation. Save checks inspect the binary runtime record.
 
-**Current checkpoint** — Bendu witnessed Quill-Weave leaving meat at stage 80 of A Rat Problem. Continue from `FightersGuildQuillWitnessed` to confront her, collect the reward and verify the handoff to The Unfortunate Shopkeeper. The later Anvil and Cheydinhal contracts, Modryn's assignments, the Blackwood Company and Guildmaster duties remain open. Newheim's Flagon and expulsion and reinstatement remain to be checked separately.
+**Current checkpoint** — Bendu completed A Rat Problem at stage 100 in `FightersGuildRatProblemComplete`. The Unfortunate Shopkeeper is running at stage 0. Continue with Azzan’s Contract dialogue. The later Anvil and Cheydinhal contracts, Modryn’s assignments, the Blackwood Company and Guildmaster duties remain open. The alternate Rat Problem ending, Newheim’s Flagon, and expulsion and reinstatement remain to be checked separately.
 
 ## Enrollment in Anvil
 
@@ -51,3 +51,9 @@ The stock quest requires Quill-Weave to miss the player with her own sight check
 The fork’s scripted sight query now uses the NPC’s horizontal view and occlusion, or a camera visibility check for the player. The focused test compares both directions with resident actor collision bodies. All 33 engine checks passed in `quill-witness-engine-14`.
 
 Bendu reopened `FightersGuildQuillMeatApproach` and moved into view as Quill-Weave looked away. Her original completion script advanced stage 80. The saved checkpoint `FightersGuildQuillWitnessed` contains four carried portions and one dropped portion. The save check is `scripts/verify_fighters_guild_quill_witness.py` and the result is `quill-witness-save-14.log`.
+
+### Reporting to Arvena
+
+Bendu confronted Quill-Weave and heard her confession through Mountain Lions (036623), reaching stage 90. He reported her to Arvena (03663E) and reached stage 100. The completed save records 100 gold, one point of Fame and one base Speechcraft increase against the starting balances. Both public-cell overrides closed, the journal contains all 12 stages on this route, and The Unfortunate Shopkeeper (035714) started at stage 0. The before-and-after save results are in `anvil-rats-reward-15.log`.
+
+The completed Rats changes passed all 2,390 engine tests and 637 Python tests at `818552f332`. The test inventory, source fingerprint and results are in `rats-integration-15/verification.json`.
