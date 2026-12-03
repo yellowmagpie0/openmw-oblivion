@@ -865,11 +865,10 @@ namespace MWWorld
             if (const auto* winner = store.getFormKeyIndex().winner(list->mFormKey);
                 winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_LVSP))
                 return std::nullopt;
-            // Castable spells do not apply on a melee contact. In particular,
-            // the tutorial witch's use-all list contains Flare and Protect,
-            // not diseases or passive abilities. Selection/casting ownership
-            // is separate; no contact selection or RNG draw is needed here.
-            const bool castableOnly = !list->mEntries.empty()
+            // Castable spells belong to spell selection. Original 5E905B and
+            // 634313 skip Ability4 when transferring leveled selections, so
+            // a list such as FGTrollSpells grants no passive contact effects.
+            const bool noContactEffects = !list->mEntries.empty()
                 && std::all_of(list->mEntries.begin(), list->mEntries.end(), [&](const auto& entry) {
                     if (entry.mSpellKey.isNull() || entry.mCount == 0) return false;
                     const auto* child = spells.searchStatic(entry.mSpellKey);
@@ -877,9 +876,9 @@ namespace MWWorld
                     if (const auto* winner = store.getFormKeyIndex().winner(entry.mSpellKey);
                         winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_SPEL)) return false;
                     const auto type = child->mData->mType;
-                    return type == 0 || type == 2 || type == 3;
+                    return type == 0 || type == 2 || type == 3 || type == 4;
                 });
-            if (castableOnly) continue;
+            if (noContactEffects) continue;
             if ((*list->mListFlags & ~3u) || list->mEntries.empty())
                 return std::nullopt;
             std::vector<ESM::FormKey> requested;

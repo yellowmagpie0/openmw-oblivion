@@ -8545,7 +8545,7 @@ TEST_F(OblivionActorStatsTest, compiledParalysisContinuationOwnsReplacementResis
         }
     }
 
-TEST(OblivionCreatureSpells, CastableLeveledListsDoNotBecomeMeleeContactEffects)
+TEST(OblivionCreatureSpells, CastableAndAbilityLeveledListsDoNotBecomeMeleeContactEffects)
 {
     MWWorld::ESMStore store;
     const auto key = [](unsigned id) { return ESM::FormKey::content("witch.esm", id); };
@@ -8573,9 +8573,18 @@ TEST(OblivionCreatureSpells, CastableLeveledListsDoNotBecomeMeleeContactEffects)
     ASSERT_TRUE(sources); EXPECT_TRUE(sources->empty());
     const auto abilities = MWWorld::resolveOblivionCreaturePassiveAbilityInputs(store, creature.mFormKey);
     ASSERT_TRUE(abilities); EXPECT_TRUE(abilities->empty());
-    // A learned timed Shield spell is not an already-applied passive Shield.
-    // Mixed passive/disease lists still require their own effect ownership.
-    for (unsigned type : {1u, 4u, 5u})
+    // A leveled Ability4 is filtered out, unlike a directly granted ability.
+    protect.mData->mType = 4;
+    store.getWritable<ESM4::Spell>().insertStatic(protect, protect.mFormKey);
+    list.mEntries.back().mLevel = 7;
+    publishList();
+    sources = resolve(); ASSERT_TRUE(sources); EXPECT_TRUE(sources->empty());
+    flare.mData->mType = 4;
+    store.getWritable<ESM4::Spell>().insertStatic(flare, flare.mFormKey);
+    sources = resolve(); ASSERT_TRUE(sources); EXPECT_TRUE(sources->empty());
+
+    // Unhandled contacts still require their own effect ownership.
+    for (unsigned type : {1u, 5u})
     {
         protect.mData->mType = type;
         store.getWritable<ESM4::Spell>().insertStatic(protect, protect.mFormKey);
