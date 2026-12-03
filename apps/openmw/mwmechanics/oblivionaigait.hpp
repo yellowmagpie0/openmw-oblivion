@@ -41,10 +41,12 @@ namespace MWMechanics
         const bool waitingFollower = state.mPhase == ESM4::PackagePhase::Wait
             && (state.mPackageType == ESM4::AIPackageType::Follow
                 || state.mPackageType == ESM4::AIPackageType::Accompany);
-        // Follow waits within its target spacing without completing the
-        // package. A stationary follower must still leave room for passing
-        // actors; actual movement and combat are checked by the coordinator.
-        return escortRecipient || waitingFollower || state.mPhase == ESM4::PackagePhase::Complete
+        // Actors awaiting the player can occupy a chokepoint after arrival,
+        // like the mine party. Let moving actors pass while the Find remains active.
+        const bool awaitingPlayer = state.mPhase == ESM4::PackagePhase::Act
+            && state.mPackageType == ESM4::AIPackageType::Find
+            && state.mTarget == ESM::FormKey::dynamic("player", 1);
+        return escortRecipient || waitingFollower || awaitingPlayer || state.mPhase == ESM4::PackagePhase::Complete
             || (state.mPhase == ESM4::PackagePhase::Wait && state.mPackage.isNull());
     }
 

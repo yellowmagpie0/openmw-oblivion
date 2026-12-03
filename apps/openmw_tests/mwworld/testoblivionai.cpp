@@ -686,6 +686,28 @@ namespace
             osg::Vec3f(1.f, 2.f, 3.f), osg::Vec3f(1.f, 2.f, 4.f), std::nullopt, std::nullopt));
     }
 
+    TEST(OblivionAiTest, StationaryFindActorsCanYieldWhileAwaitingThePlayer)
+    {
+        RuntimeActorAiState state;
+        state.mPackage = key(1);
+        state.mPackageType = AIPackageType::Find;
+        state.mPhase = PackagePhase::Act;
+        state.mTarget = ESM::FormKey::dynamic("player", 1);
+        EXPECT_TRUE(MWMechanics::oblivionActorCanProactivelyYield(state));
+
+        state.mActionReserved = true;
+        EXPECT_FALSE(MWMechanics::oblivionActorCanProactivelyYield(state));
+        state.mActionReserved = false;
+        state.mRestrained = true;
+        EXPECT_FALSE(MWMechanics::oblivionActorCanProactivelyYield(state));
+        state.mRestrained = false;
+        state.mPhase = PackagePhase::Path;
+        EXPECT_FALSE(MWMechanics::oblivionActorCanProactivelyYield(state));
+        state.mPhase = PackagePhase::Act;
+        state.mTarget = key(2);
+        EXPECT_FALSE(MWMechanics::oblivionActorCanProactivelyYield(state));
+    }
+
     TEST(OblivionAiTest, UnflaggedTravelLeaderWalksWhileSeparatedCompanionRuns)
     {
         // Released MS92RoxyAricTelepe and MS92AlonzoFollowRoxyAric flags.
