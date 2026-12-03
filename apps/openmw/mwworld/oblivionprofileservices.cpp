@@ -1461,6 +1461,17 @@ namespace MWWorld
             paralyze.mName = "Paralyze";
             store.insertStatic(paralyze);
         }
+        if (store.get<ESM::MagicEffect>().search(ESM::MagicEffect::Invisibility) == nullptr)
+        {
+            ESM::MagicEffect invisibility;
+            invisibility.blank();
+            invisibility.mId = ESM::MagicEffect::Invisibility;
+            invisibility.mName = "Invisibility";
+            invisibility.mData.mSchool = ESM::Skill::Illusion;
+            invisibility.mData.mFlags = ESM::MagicEffect::CastSelf | ESM::MagicEffect::NoMagnitude;
+            invisibility.mIcon.set(std::string_view("Magic/illusion_icons/invisibility_illusion.dds"));
+            store.insertStatic(invisibility);
+        }
 
         static const std::array nativeSkillIds{ ESM::Skill::Armorer, ESM::Skill::Athletics,
             ESM::Skill::LongBlade, ESM::Skill::Block, ESM::Skill::BluntWeapon, ESM::Skill::HandToHand,

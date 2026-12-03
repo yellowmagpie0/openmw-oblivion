@@ -557,6 +557,22 @@ namespace MWWorld
 
     namespace
     {
+        std::optional<std::uint32_t> resolvePotionInvisibility(const ESMStore& store, const ESM4::Potion& potion)
+        {
+            if ((potion.mFlags & ESM4::Rec_Deleted) || !potion.mScriptId.isZeroOrUnset()
+                || potion.mEffects.size() != 1)
+                return {};
+            const auto& effect = potion.mEffects.front();
+            if (effect.mId != ESM::fourCC("INVI") || effect.mMagnitude || !effect.mDuration
+                || effect.mArea || effect.mRange || effect.mActorValue != 47 || effect.mScriptEffect)
+                return {};
+            const auto* definition = ingredientEffectDefinition(store, effect.mId);
+            if (!definition || !definition->mData || definition->mData->mAssociatedData != 47
+                || !store.get<ESM::MagicEffect>().search(ESM::MagicEffect::Invisibility))
+                return {};
+            return effect.mDuration;
+        }
+
         std::optional<ESM4::RuntimePotionLight> resolvePotionLight(const ESMStore& store, const ESM4::Potion& potion)
         {
             if ((potion.mFlags & ESM4::Rec_Deleted) || !potion.mScriptId.isZeroOrUnset()
@@ -630,6 +646,44 @@ namespace MWWorld
             }
     }
 
+    bool consumeOblivionPotionInvisibility(World& world, const Ptr& item, const Ptr& actor, const ESM4::Potion& potion)
+    {
+        if (actor != world.getPlayerPtr())
+            return false;
+        auto& stats = actor.getClass().getCreatureStats(actor);
+        const auto duration = resolvePotionInvisibility(world.getStore(), potion);
+        if (!duration || stats.isDead())
+            return false;
+
+        auto debit = actor.getClass().getInventoryStore(actor).prepareItemRemoval(item, 1);
+        if (debit->getCount() != 1 || !debit->isValid())
+            return false;
+        auto& model = *MWBase::Environment::get().getWorldModel();
+        model.registerPtr(actor);
+        model.registerPtr(item);
+        MWMechanics::ActiveSpells::ActiveSpellParams spell(
+            actor, item.getCellRef().getRefId(), potion.mFullName, {});
+        spell.setFlag(ESM::ActiveSpells::Flag_Temporary);
+        spell.setFlag(ESM::ActiveSpells::Flag_Stackable);
+        // The shared effect owns the duration. Skip the TES3 cast presentation for a TES4 potion.
+        spell.setFlag(ESM::ActiveSpells::Flag_Lua);
+        ESM::ActiveEffect effect{};
+        effect.mEffectId = ESM::MagicEffect::Invisibility;
+        effect.mMinMagnitude = effect.mMaxMagnitude = 1.f;
+        effect.mDuration = effect.mTimeLeft = static_cast<float>(*duration);
+        effect.mFlags = ESM::ActiveEffect::Flag_Ignore_Resistances | ESM::ActiveEffect::Flag_Ignore_Reflect
+            | ESM::ActiveEffect::Flag_Ignore_SpellAbsorption;
+        spell.getEffects().push_back(effect);
+        stats.getActiveSpells().addSpell(spell);
+        if (!debit->commit())
+            throw std::logic_error("native potion Invisibility debit changed during publication");
+        Log(Debug::Info) << "M16 potion Invisibility applied: potion=" << item.getCellRef().getRefId().toDebugString()
+                         << " duration=" << *duration << " count=1";
+        MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
+        debit->notify();
+        return true;
+    }
+
     std::string describeOblivionPotion(MWBase::World& world, const ConstPtr& item)
     {
         if (item.getCellRef().getRefId().is<ESM::GeneratedRefId>())
@@ -646,6 +700,8 @@ namespace MWWorld
         }
         const auto* potion = world.getStore().get<ESM4::Potion>().search(item.getCellRef().getRefId());
         if (!potion) return {};
+        if (const auto duration = resolvePotionInvisibility(world.getStore(), *potion))
+            return "Invisibility for " + std::to_string(*duration) + "s on Self";
         if (resolvePotionLight(world.getStore(), *potion))
         {
             const auto& light = potion->mEffects.front();

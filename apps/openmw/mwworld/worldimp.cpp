@@ -2742,6 +2742,10 @@ namespace MWWorld
             return resident != getPlayerPtr() && resident.getType() == ESM::REC_NPC_4
                 ? MWMechanics::oblivionNpcEncumbrance(*this, resident)
                 : MWMechanics::oblivionInventoryWeight(*this, resident);
+        if (value == 47 && !base && !disabled && !resident.isEmpty()
+            && resident.getClass().getCreatureStats(resident).getMagicEffects()
+                .getOrDefault(ESM::MagicEffect::Invisibility).getMagnitude() > 0.f)
+            return 1.0;
         return mOblivionCombat->getScriptActorValue(key, value, base, disabled, mStore);
     }
 
@@ -6908,6 +6912,7 @@ namespace MWWorld
         }
         if (consumeOblivionPotionAttributes(*this, item, actor)) return true;
         if (consumeOblivionPotionLight(*this, item, actor, *potion)) return true;
+        if (consumeOblivionPotionInvisibility(*this, item, actor, *potion)) return true;
         const auto amounts = resolveOblivionPotionRestoration(mStore, *potion);
         if (!amounts) return false;
         const bool player = actor == getPlayerPtr();

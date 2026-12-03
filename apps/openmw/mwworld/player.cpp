@@ -238,6 +238,9 @@ namespace MWWorld
             return;
         }
 
+        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
+            && playerStats.getMagicEffects().getOrDefault(ESM::MagicEffect::Invisibility).getMagnitude() > 0.f)
+            MWBase::Environment::get().getWorld()->breakInvisibility(player);
         MWBase::Environment::get().getLuaManager()->objectActivated(toActivate, player);
     }
 
