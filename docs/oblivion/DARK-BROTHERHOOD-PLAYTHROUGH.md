@@ -2,7 +2,7 @@
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
 
-**Current checkpoint** — Bendu finished the continuous course from recruitment through the first Whispers of Death payment. The weekly assignment became available again on day 63. Alval Uvani’s mead route also reached the contract kill after a cold restart. Bendu also fired the earned Shadowhunt with the Rose of Sithis and completed the Phillida kill. Bad Medicine’s unseen route is the remaining gameplay check.
+**Current checkpoint** — Bendu finished the continuous course from recruitment through the first Whispers of Death payment. The weekly assignment became available again on day 63. Separate replays verified Alval Uvani’s mead allergy and the earned Shadowhunt with the Rose of Sithis. In Bad Medicine, Bendu exchanged the bottles unseen. The remaining check is a clean escape, Ocheeva’s bonus and the Whodunit? handoff.
 
 ## Recruitment in Bruma
 
@@ -137,6 +137,8 @@ In the isolated Oblivion 1.2.0416 comparison, the player crouched at the same ap
 An ambient greeting now checks whether the NPC detects a sneaking player. When a greeting ends partway to a wander destination, the NPC resumes the walk, including within the same room. In `dark-sutch-hidden-101` Bendu waited for the conversation and walked through the passage unseen. A separate process loaded the blocked save and both guards resumed their posts. The two saves are checked by `scripts/verify_dark_sutch_greeting.py`. The 736 AI and world tests in `unseen-greeting-engine-101` and all 2,387 engine tests in `campaign-engine-101` passed.
 
 On the abbey road, Bendu chose the highwayman’s 100-gold payment and kept all 112 gold. The stock result (0A31C8) passes a negative count to RemoveItem. The original Oblivion 1.2.0416 also kept the player’s purse unchanged when run with that count. The original probe is `TollNegativeCount.jpg` in `original-sutch-greeting-101`.
+
+The medicine cabinet accepted Roderick’s Poison and transferred the real medicine to the player through its inventory. The exchange advanced the journal from 15 to 30 with Roderick alive. The stock record includes stage 20, but the winning script audit found no writer for that stage. Bendu’s subsequent attempt to slip past Gerard advanced to 35 just before he pulled the courtyard gate lever. On another replay, M’raaj-Dar sold Bendu a Weak Potion of Invisibility for 85 gold. The earlier engine kept the bottle in the player’s inventory after the use attempt. In the isolated original game the same bottle was consumed, Invisibility rose from zero to one and the courtyard lever cancelled it. The saves are in `dark-sutch-invisible-107`. The original captures are in `original-sutch-invisibility-108`.
 
 ## Whodunit?
 
