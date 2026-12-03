@@ -33,6 +33,7 @@ namespace
         if (version >= 106) tail.push_back(0); // No furniture.
         if (version >= 110) tail.insert(tail.end(), 4, 0); // Quest book overrides.
         if (version >= 114) tail.insert(tail.end(), 4, 0); // Owned scripted abilities.
+        if (version >= 116) tail.insert(tail.end(), 4, 0); // Cell public overrides.
         return tail;
     }
 
@@ -1033,6 +1034,28 @@ namespace
         EXPECT_EQ(restored.mNativeActorValues, state.mNativeActorValues);
         state.mPlayerScriptedAbilities.insert(ESM::FormKey::dynamic("player", 1));
         EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+    }
+
+    TEST(ESM4RuntimeState, cellPublicOverridesPreserveExplicitFlagsAndRejectInvalidWireData)
+    {
+        auto state = makeState();
+        state.mVersion = 116;
+        const auto shop = ESM::FormKey::content("oblivion.esm", 0x308d0);
+        const auto basement = ESM::FormKey::content("oblivion.esm", 0x4ce5c);
+        state.mCellPublicFlags = { { shop, true }, { basement, false } };
+
+        auto wire = state.serializeBinary();
+        const auto restored = ESM4::RuntimeState::deserializeBinary(wire);
+        EXPECT_EQ(restored.mCellPublicFlags, state.mCellPublicFlags);
+        EXPECT_EQ(restored.serializeBinary(), wire);
+        ASSERT_EQ(wire.back(), 0);
+        wire.back() = 2;
+        EXPECT_THROW(ESM4::RuntimeState::deserializeBinary(wire), std::runtime_error);
+
+        state.mVersion = 115;
+        EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+        state.mCellPublicFlags.clear();
+        EXPECT_TRUE(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()).mCellPublicFlags.empty());
     }
 
     TEST(ESM4RuntimeState, nonPlayerSelfWeaknessSurvivesReloadWithoutChangingLegacySaves)
