@@ -35255,6 +35255,77 @@ TEST(OblivionWorldTest, ImmuneMeleeContactConsumesOncePreservesDefenderAndPublis
     }
 }
 
+TEST(OblivionWorldTest, PlayerMeleeHonorsIgnoreFriendlyHitsDuringAnotherFight)
+{
+    for (const bool ignored : {false, true})
+    {
+        SCOPED_TRACE(ignored);
+        NativeWeaponFactoryFixture fixture(false, 1, false, false, true, false);
+        auto& world = fixture.mWorld;
+        auto& service = *world.getOblivionCombatService();
+        MWClass::Npc::registerSelf();
+        world.setupPlayer();
+        ESM4::Npc native{};
+        native.mId = {7, 1};
+        native.mIsTES4 = true;
+        native.mFormKey = ESM::FormKey::content("Oblivion.esm", 7);
+        native.mData.attribs = {50, 50, 50, 50, 50, 50, 50, 50};
+        world.getStore().getWritable<ESM4::Npc>().insertStatic(native, native.mFormKey);
+        ASSERT_TRUE(world.initializeOblivionPlayerActor());
+        const auto ally = fixture.mActor;
+        ASSERT_TRUE(world.activateOblivionActor(ally));
+        prepareNativeSnapshotPlayer(fixture, captureNativeActorState(fixture, ally));
+        const auto player = world.getPlayerPtr();
+        const auto playerKey = ESM::FormKey::dynamic("player", 1);
+        const auto allyKey = ally.getCellRef().getFormKey();
+        const auto draft = addNativeNpc(fixture, 0x990, 100, 0x802);
+        const auto opponent = draft.getCell()->moveTo(draft, ally.getCell());
+        ASSERT_TRUE(world.activateOblivionActor(opponent));
+        const auto opponentKey = opponent.getCellRef().getFormKey();
+        service.initializeConstructedActorProcess(playerKey);
+        service.initializeConstructedActorProcess(allyKey);
+        ASSERT_TRUE(world.executeOblivionActorValueCommand(ally, 34, ESM4::ActorValueCommand::Set,
+            ESM4::ActorValueCommandSource::Script, 75));
+        ASSERT_TRUE(world.setOblivionIgnoreFriendlyHits(allyKey, ignored));
+        ASSERT_TRUE(world.executeOblivionStartCombat(ally, opponent));
+        ASSERT_TRUE(world.isOblivionCombatTarget(allyKey, opponentKey).value_or(false));
+        ASSERT_FALSE(world.isOblivionCombatTarget(allyKey, playerKey).value_or(false));
+
+        ESM4::Skill handToHand{};
+        handToHand.mId = {0x1005, 0};
+        handToHand.mIndex = 17;
+        handToHand.mData = ESM4::SkillData{17, 0, 0, {1, 2}};
+        world.getStore().getWritable<ESM4::Skill>().insertStatic(
+            handToHand, ESM::FormKey::content("headless.esm", 0x1005));
+        configureReactionOnlyWeaponRules(fixture, ally, fixture.mItem.getCellRef().getRefId());
+        installEquipmentInventory(fixture, player, {});
+        for (const auto actor : {player, ally})
+        {
+            actor.getClass().getCreatureStats(actor).setDrawState(MWMechanics::DrawState::Weapon);
+            auto position = actor.getRefData().getPosition();
+            position.pos[0] = 100;
+            position.pos[1] = actor == player ? 20 : 60;
+            position.pos[2] = 30;
+            position.rot[2] = actor == player ? 0 : osg::PI;
+            actor.getRefData().setPosition(position);
+            osg::ref_ptr<SceneUtil::PositionAttitudeTransform> node = new SceneUtil::PositionAttitudeTransform;
+            node->setPosition(position.asVec3());
+            actor.getRefData().setBaseNode(node);
+            fixture.mPhysics->addActor(actor, VFS::Path::toNormalized("meshes/factory-weapon.nif"));
+        }
+        const auto id = service.beginMeleeStrike(playerKey, ESM4::MeleeStrikeKind::Left, "handtohandattackleft");
+        ASSERT_TRUE(service.bindMeleePlayback(id, playerKey));
+        ASSERT_TRUE(service.advanceOrdinaryMeleePhase(id, playerKey, 0, .3f, {0, .2f, .6f, 1}));
+        const float health = service.getNonPlayerValue(ally, 8);
+        const auto hit = MWMechanics::commitOblivionMeleeContact(world, id, player, ally, 64, 0, 0, false);
+        ASSERT_TRUE(hit);
+        EXPECT_EQ(hit->mVictim, ally);
+        EXPECT_LT(service.getNonPlayerValue(ally, 8), health);
+        EXPECT_TRUE(world.isOblivionCombatTarget(allyKey, opponentKey).value_or(false));
+        EXPECT_EQ(world.isOblivionCombatTarget(allyKey, playerKey).value_or(false), !ignored);
+    }
+}
+
 TEST(OblivionWorldTest, UnarmedWeaponBlockKeepsFullDamageAndSeparatesGeneralHitAdmission)
 {
     struct Row { int hand, modifier; };

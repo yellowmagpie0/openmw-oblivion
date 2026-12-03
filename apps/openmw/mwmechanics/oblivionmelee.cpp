@@ -1085,11 +1085,16 @@ namespace MWMechanics
             const auto target = ESM4::runtimeReferenceKey(victim.getCellRef().getFormKey());
             const auto* sourceLife = combat->findActorLife(source);
             const auto* targetLife = combat->findActorLife(target);
+            // Original 5FE6F7 skips the friendly-hit escalation threshold for
+            // a scripted IgnoreFriendlyHits receiver with a current controller.
+            const bool playerIntervened = attacker == world.getPlayerPtr()
+                && world.hasOblivionCombatController(target).value_or(false)
+                && (victim.getType() != ESM::REC_NPC_4
+                    || !world.getOblivionIgnoreFriendlyHits(target).value_or(false));
             if (!sourceLife || !targetLife || sourceLife->mPhase != ESM4::ActorLifePhase::Alive
                 || targetLife->mPhase != ESM4::ActorLifePhase::Alive
                 || !(world.isOblivionCombatTarget(source, target).value_or(false)
-                    || (attacker == world.getPlayerPtr()
-                        && world.hasOblivionCombatController(target).value_or(false)))
+                    || playerIntervened)
                 || world.isOblivionCombatTarget(target, source).value_or(false)
                 || combat->getNonPlayerIntegerValue(victim, 34) <= 0) // Confidence: do not force a coward to fight.
                 return;
