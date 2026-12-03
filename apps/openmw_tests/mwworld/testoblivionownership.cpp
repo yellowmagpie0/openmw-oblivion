@@ -276,13 +276,14 @@ TEST(OblivionScriptGlobals, CalendarReadsLiveOwnerWithoutRequiringSaveReload)
 
 namespace
 {
-    std::string packageDoorRecords(unsigned owner)
+    std::string packageDoorRecords(unsigned owner, bool exteriorBoundary = false)
     {
         const std::array<float, 6> position{};
-        const auto cell = [&](unsigned id, const char* name, unsigned owningNpc) {
+        const auto cell = [&](unsigned id, const char* name, unsigned owningNpc, bool exterior = false) {
+            const auto flags = exterior ? std::uint16_t{0} : std::uint16_t{ESM4::CELL_Interior};
             return group(0, ESM4::REC_CELL, record(ESM4::REC_CELL, id,
                 sub(ESM::fourCC("EDID"), std::string(name) + '\0')
-                + sub(ESM::fourCC("DATA"), bytes(std::uint16_t{ESM4::CELL_Interior}))
+                + sub(ESM::fourCC("DATA"), bytes(flags))
                 + sub(ESM::fourCC("XOWN"), bytes(owningNpc))));
         };
         const auto door = [&](unsigned id, unsigned destination, unsigned level) {
@@ -301,10 +302,10 @@ namespace
             + record(ESM4::REC_DOOR, 0xb01, sub(ESM::fourCC("EDID"), std::string("BoundaryDoor") + '\0'))
             + cell(0xb00, "OwnershipRoom", owner)
             + group(6, 0xb00, group(9, 0xb00,
-                door(0xb02, 0xb12, 0) + door(0xb33, 0, 90)))
-            + cell(0xb10, "OldResidentRoom", 0x800)
+                door(0xb02, 0xb12, exteriorBoundary ? 90 : 0) + door(0xb33, 0, 90)))
+            + cell(0xb10, "OldResidentRoom", 0x800, exteriorBoundary)
             + group(6, 0xb10, group(9, 0xb10,
-                door(0xb12, 0xb02, 30) + door(0xb35, 0xb36, 60) + door(0xb36, 0xb35, 0)))
+                door(0xb12, 0xb02, exteriorBoundary ? 0 : 30) + door(0xb35, 0xb36, 60) + door(0xb36, 0xb35, 0)))
             + cell(0xb21, "OldActorProjection", 0x800)
             + group(6, 0xb21, group(9, 0xb21, record(ESM4::REC_ACHR, 0xb20,
                     sub(ESM::fourCC("NAME"), bytes(0x800u))
@@ -330,13 +331,13 @@ namespace
         return state;
     }
 
-    void installDoorPackage(MWWorld::World& world)
+    void installDoorPackage(MWWorld::World& world, std::uint32_t flags = 0x110)
     {
         ESM4::AIPackage package{};
         package.mId = *ESM::FormKeyResolver(world.getContentFiles()).toFormId(key(0xb40));
         package.mFormKey = key(0xb40);
         package.mPackageType = ESM4::AIPackageType::Wander;
-        package.mPackageFlags = ESM4::decodePackageFlags(0x110); // Jiv: unlock at location, lock at end.
+        package.mPackageFlags = ESM4::decodePackageFlags(flags);
         package.mScheduleData.mStartHour = -1;
         world.getStore().getWritable<ESM4::AIPackage>().insertStatic(package, package.mFormKey);
         auto native = *world.getStore().search<ESM4::Npc>(key(0x800));
@@ -346,7 +347,7 @@ namespace
         world.getStore().getWritable<ESM4::Npc>().insertStatic(native, native.mFormKey);
     }
 
-    MWWorld::Ptr boundaryDoor(MWWorld::World& world)
+    MWWorld::Ptr boundaryDoor(MWWorld::World& world, bool registerDoor = true)
     {
         auto& cell = world.getWorldModel().getCell(ESM::RefId(
             *ESM::FormKeyResolver(world.getContentFiles()).toFormId(key(0xb10))));
@@ -356,7 +357,7 @@ namespace
             return true;
         });
         if (result.isEmpty()) throw std::runtime_error("missing package boundary door");
-        world.getWorldModel().registerPtr(result);
+        if (registerDoor) world.getWorldModel().registerPtr(result);
         return result;
     }
 }
@@ -479,6 +480,33 @@ TEST(OblivionOwnership, PackageDoorEndRelocksOnceAndRestoredWaitDoesNotReplayArr
     EXPECT_FALSE(door.getCellRef().isLocked());
 }
 
+TEST(OblivionOwnership, PackageLockProjectsInteriorDifficultyToReciprocalExteriorDoor)
+{
+    TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, packageDoorRecords(0x800, true), 11);
+    auto& world = fixture.mWorld;
+    setupPlayer(world);
+    installDoorPackage(world, 0xa0); // Lock at location, unlock at end.
+    auto& ai = *world.getOblivionAiService();
+    ai.restore(packageArrivalState(world));
+    ai.updateUnloaded(.25f);
+
+    const auto checkExterior = [&](const ESM4::RuntimeState& state, bool locked) {
+        const auto exterior = std::ranges::find(state.mReferences, key(0xb12), &ESM4::RuntimeReferenceState::mKey);
+        ASSERT_NE(exterior, state.mReferences.end());
+        EXPECT_EQ(exterior->mLockLevel, locked ? 90 : -90);
+        EXPECT_EQ(std::get<bool>(exterior->mCustomState.at("locked")), locked);
+        EXPECT_TRUE(std::get<bool>(exterior->mCustomState.at("native.package.lock_projection_pending")));
+    };
+    auto state = ESM4::RuntimeState::deserializeBinary(world.captureOblivionRuntimeState().serializeBinary());
+    checkExterior(state, true);
+    const auto actor = std::ranges::find(state.mActorAi, key(0xb20), &ESM4::RuntimeActorAiState::mActor);
+    ASSERT_NE(actor, state.mActorAi.end());
+    actor->mDurationRemaining = 0;
+    ai.restore(state);
+    ai.updateUnloaded(.25f);
+    checkExterior(world.captureOblivionRuntimeState(), false);
+}
+
 TEST(OblivionOwnership, DeferredPackageLockSurvivesWorldRestoreAndRejectsMalformedProjectionBeforeCommit)
 {
     TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, packageDoorRecords(0x800), 11);
@@ -488,11 +516,15 @@ TEST(OblivionOwnership, DeferredPackageLockSurvivesWorldRestoreAndRejectsMalform
     auto& ai = *world.getOblivionAiService();
     ai.restore(packageArrivalState(world));
     ai.updateUnloaded(.25f);
+    const auto unregisteredDoor = boundaryDoor(world, false);
+    EXPECT_TRUE(unregisteredDoor.getCellRef().isLocked());
     const auto saved = world.captureOblivionRuntimeState();
     const auto savedDoor = std::find_if(saved.mReferences.begin(), saved.mReferences.end(),
         [&](const auto& reference) { return reference.mKey == key(0xb12); });
     ASSERT_NE(savedDoor, saved.mReferences.end());
     ASSERT_TRUE(savedDoor->mCustomState.contains("native.package.lock_projection_pending"));
+    EXPECT_FALSE(std::get<bool>(savedDoor->mCustomState.at("locked")));
+    EXPECT_EQ(savedDoor->mLockLevel, -30);
     for (const bool badFlag : {false, true})
     {
         auto invalid = saved;

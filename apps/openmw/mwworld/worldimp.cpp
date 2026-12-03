@@ -2286,7 +2286,14 @@ namespace MWWorld
                 savedNativeLightUsageTime(mStore, reference);
             }
         }
-        if (!actorReference)
+        const auto pendingDoorLock = reference.mCustomState.find("native.package.lock_projection_pending");
+        if (type == ESM::REC_DOOR4 && previous && pendingDoorLock != reference.mCustomState.end()
+            && std::get<bool>(pendingDoorLock->second))
+        {
+            // Save capture can visit a CellStore before its door is registered and receives the pending lock.
+            reference.mLockLevel = previous->mLockLevel;
+        }
+        else if (!actorReference)
         {
             try
             {

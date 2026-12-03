@@ -6347,8 +6347,10 @@ namespace MWMechanics
         {
             const auto& door = mUnloadedLocations[index];
             const auto opposite = mUnloadedLocationByReference.find(door.mTeleportDoor);
-            if (door.mTeleportDoor.isNull() || opposite == mUnloadedLocationByReference.end()
-                || mUnloadedLocations[opposite->second].mType != ESM::REC_DOOR4)
+            if (door.mTeleportDoor.isNull() || opposite == mUnloadedLocationByReference.end())
+                continue;
+            const auto& pairedDoor = mUnloadedLocations[opposite->second];
+            if (pairedDoor.mType != ESM::REC_DOOR4)
                 continue;
             const auto* record = mWorld.mStore.search<ESM4::Reference>(door.mReference);
             if (!record)
@@ -6358,13 +6360,24 @@ namespace MWMechanics
                 continue;
             const auto* saved = savedReferenceState(door.mReference);
             auto ptr = loadedPtrFor(door.mReference);
-            const int level = !ptr.isEmpty() ? ptr.getCellRef().getLockLevel()
+            int level = !ptr.isEmpty() ? ptr.getCellRef().getLockLevel()
                 : saved ? saved->mLockLevel : static_cast<int>(record->mLockLevel);
-            // This support changes existing locks, not unkeyed connections or
-            // physical doors within the room (for example a prison cell).
             if (!record->mIsLocked && record->mLockLevel == 0 && record->mKey.isZeroOrUnset()
                 && level == 0 && !state.mLocked)
-                continue;
+            {
+                // A building's inside door can supply the scheduled lock for its exterior half.
+                const auto* doorCell = mWorld.mStore.search<ESM4::Cell>(door.mCell);
+                if (!lock || !doorCell || (doorCell->mCellFlags & ESM4::CELL_Interior)
+                    || pairedDoor.mCell != cellKey || pairedDoor.mTeleportDoor != door.mReference)
+                    continue;
+                const auto* inside = mWorld.mStore.search<ESM4::Reference>(pairedDoor.mReference);
+                if (!inside || !inside->mIsLocked)
+                    continue;
+                const auto insidePtr = loadedPtrFor(pairedDoor.mReference);
+                const auto* insideSaved = savedReferenceState(pairedDoor.mReference);
+                level = !insidePtr.isEmpty() ? insidePtr.getCellRef().getLockLevel()
+                    : insideSaved ? insideSaved->mLockLevel : static_cast<int>(inside->mLockLevel);
+            }
             const int magnitude = static_cast<int>(std::min<std::int64_t>(
                 level < 0 ? -std::int64_t(level) : level, std::numeric_limits<int>::max()));
             if (!mWorld.mOblivionRuntimeState)
