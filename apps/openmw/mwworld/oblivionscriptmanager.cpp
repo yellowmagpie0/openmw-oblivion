@@ -236,6 +236,12 @@ namespace MWWorld
             return Misc::StringUtils::lowerCase(value);
         }
 
+        std::string_view oblivionEventName(std::string_view event)
+        {
+            // The TES4 event table registers OnPackageEnd as an alias for OnPackageDone.
+            return Misc::StringUtils::ciEqual(event, "onpackageend") ? "onpackagedone" : event;
+        }
+
         std::string jsonEscape(std::string_view value)
         {
             std::ostringstream out;
@@ -1361,7 +1367,7 @@ namespace MWWorld
         requireMutableRuntime();
         if (!program)
             return false;
-        const std::string requested = lower(event);
+        const std::string requested = lower(oblivionEventName(event));
         if (mDepth >= 64)
         {
             ObScript::RuntimeDiagnostic diagnostic;
@@ -1373,10 +1379,11 @@ namespace MWWorld
             recordDiagnostic(diagnostic);
             return false;
         }
-        const bool hasEntry = std::any_of(program->mEntryPoints.begin(), program->mEntryPoints.end(),
-            [&](const ObScript::EntryPoint& entry) {
-                return lower(entry.mEvent) == requested || (entry.mEvent == "__stray" && requested == "__result");
-            });
+        const auto matchesEvent = [&](const ObScript::EntryPoint& entry) {
+            return Misc::StringUtils::ciEqual(oblivionEventName(entry.mEvent), requested)
+                || (entry.mEvent == "__stray" && requested == "__result");
+        };
+        const bool hasEntry = std::any_of(program->mEntryPoints.begin(), program->mEntryPoints.end(), matchesEvent);
         if (!hasEntry)
             return false;
         Instance& instance = instanceFor(*program, instanceKey);
@@ -1384,7 +1391,7 @@ namespace MWWorld
         ++mDepth;
         for (const ObScript::EntryPoint& entry : program->mEntryPoints)
         {
-            if (lower(entry.mEvent) != requested && !(entry.mEvent == "__stray" && requested == "__result"))
+            if (!matchesEvent(entry))
                 continue;
             bool matches = true;
             if (!entry.mRuntimeArguments.empty())
@@ -1542,7 +1549,9 @@ namespace MWWorld
     {
         const auto handles = [&](const std::shared_ptr<const ObScript::Program>& program) {
             return program && std::any_of(program->mEntryPoints.begin(), program->mEntryPoints.end(),
-                [&](const auto& entry) { return Misc::StringUtils::ciEqual(entry.mEvent, event); });
+                [&](const auto& entry) {
+                    return Misc::StringUtils::ciEqual(oblivionEventName(entry.mEvent), oblivionEventName(event));
+                });
         };
         if (handles(levelledPlacementScript(actor))) return true;
         if (const auto override = mWorld.getOblivionReferenceScriptOverride(actor))

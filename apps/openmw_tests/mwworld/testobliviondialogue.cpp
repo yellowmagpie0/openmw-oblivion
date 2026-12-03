@@ -4784,6 +4784,19 @@ TEST(OblivionTutorialAction, PackageDoneActorValueNameDoesNotResolveDialogueTopi
     }
 }
 
+TEST(OblivionTutorialAction, PackageEndAliasUsesTheCompletedPackageAsItsFilter)
+{
+    SwitchFixture f(true, false, {}, 0, false,
+        "scn ActivationReceiver\nshort calls\n"
+        "begin OnPackageEnd UseSwitch\nset calls to calls + 1\nend\n");
+    auto& scripts = *f.mFixture.mWorld.getOblivionScriptManager();
+    const auto actor = f.mActor.getCellRef().getFormKey();
+    EXPECT_FALSE(scripts.dispatchObjectEvent(actor, "onpackagechange", key(0xb03)));
+    EXPECT_FALSE(scripts.dispatchObjectEvent(actor, "onpackagedone", key(0xb02)));
+    ASSERT_TRUE(scripts.dispatchObjectEvent(actor, "onpackagedone", key(0xb03)));
+    EXPECT_EQ(scripts.scriptVariable(actor, 1), 1);
+}
+
 TEST(OblivionBoundItems, BoundDaggerRequiresWeaponAssociation)
 {
     BoundDefinitionFixture f(false, ESM4::EFI_BWDA);
