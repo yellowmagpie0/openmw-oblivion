@@ -4696,7 +4696,7 @@ namespace MWMechanics
         // PGRI boundaries. Native PGRD remains the stable intent graph.
         const auto prepareContinuousRoute = [&](const osg::Vec3f& target,
                                                 std::span<const osg::Vec3f> checkpoints,
-                                                bool allowPartial = false) {
+                                                std::optional<float> minimumPartialProgress = std::nullopt) {
             bool success = false;
             DetourNavigator::Status status = DetourNavigator::Status::NavMeshNotFound;
             if (DetourNavigator::Navigator* navigator = mWorld.getNavigator())
@@ -4737,11 +4737,13 @@ namespace MWMechanics
                         actor.getRefData().getPosition().asVec3(), target, flags, costs, tolerance,
                         checkpoints, std::back_inserter(live.mContinuousRoute));
                     success = status == DetourNavigator::Status::Success && !live.mContinuousRoute.empty();
-                    if (allowPartial && status == DetourNavigator::Status::PartialPath && !live.mContinuousRoute.empty())
+                    if (minimumPartialProgress && status == DetourNavigator::Status::PartialPath
+                        && !live.mContinuousRoute.empty())
                     {
                         const auto position = actor.getRefData().getPosition().asVec3();
                         const auto& endpoint = live.mContinuousRoute.back();
-                        success = distanceSquared(position, endpoint) > sDoorLookAheadDistance * sDoorLookAheadDistance
+                        success = distanceSquared(position, endpoint)
+                                > *minimumPartialProgress * *minimumPartialProgress
                             && distanceSquared(endpoint, target) < distanceSquared(position, target);
                     }
                     if (!success)
@@ -4852,7 +4854,7 @@ namespace MWMechanics
                 if (distanceSquared(actor.getRefData().getPosition().asVec3(), entry)
                     > sDoorLookAheadDistance * sDoorLookAheadDistance)
                 {
-                    hasContinuousRoute = prepareContinuousRoute(entry, {}, true);
+                    hasContinuousRoute = prepareContinuousRoute(entry, {}, sDoorLookAheadDistance);
                     if (hasContinuousRoute
                         && distanceSquared(live.mContinuousRoute.back(), entry) <= sArrivalTolerance * sArrivalTolerance)
                         endCursor = live.mRouteCursor;
@@ -4889,6 +4891,49 @@ namespace MWMechanics
         live.mState.mPathgrid = live.mRoute.front().mPathgrid;
         live.mState.mPathNode = live.mRoute.front().mNode;
         live.mState.mRouteGeneration = route.mRoute->mGeneration;
+        if (sameCell && !hasContinuousRoute && !actor.getCell()->isExterior()
+            && live.mState.mPackageType == ESM4::AIPackageType::Wander)
+        {
+            // A gate can divide the navmesh even when part of the authored
+            // route is walkable. Use the reachable corridor around bends.
+            const auto waypoint = [&](std::size_t index) {
+                const auto point = graph->worldPoint(live.mRoute[index].mNode);
+                return osg::Vec3f(point.mX, point.mY, point.mZ);
+            };
+            const auto* wander = package(live.mState.mPackage);
+            const bool hasWanderArea = wander && wander->mLocationData.mRadius > 0;
+            const std::array progressLimits{ std::optional<float>{}, std::optional<float>{sArrivalTolerance} };
+            for (const auto minimumProgress : progressLimits)
+            {
+                if (minimumProgress && !hasWanderArea)
+                    break;
+                for (std::size_t index = live.mRoute.size() / 2; index > 0; index /= 2)
+                {
+                    if (live.mRoute[index].mPathgrid != graph->pathgridKey())
+                        continue;
+                    const auto anchor = waypoint(index);
+                    if (!prepareContinuousRoute(anchor, {}, minimumProgress))
+                        continue;
+                    hasContinuousRoute = true;
+                    const auto end = live.mContinuousRoute.back();
+                    std::size_t resume = index + 1;
+                    if (distanceSquared(end, anchor) > sArrivalTolerance * sArrivalTolerance)
+                    {
+                        // A partial corridor may reach only the foot of a ramp.
+                        // Resume near its endpoint without skipping the next authored waypoint.
+                        resume = 0;
+                        for (std::size_t candidate = 1; candidate < index; ++candidate)
+                            if (live.mRoute[candidate].mPathgrid == graph->pathgridKey()
+                                && distanceSquared(end, waypoint(candidate)) < distanceSquared(end, waypoint(resume)))
+                                resume = candidate;
+                    }
+                    live.mContinuousRouteEndCursor = resume;
+                    break;
+                }
+                if (hasContinuousRoute)
+                    break;
+            }
+        }
         if (!sameCell)
         {
             const auto foreign = std::find_if(live.mRoute.begin() + live.mRouteCursor, live.mRoute.end(),
@@ -7048,8 +7093,11 @@ namespace MWMechanics
                 || live.mState.mPackageType == ESM4::AIPackageType::Accompany)
                 && live.mIgnoredPhysicalDoor.isNull();
             const bool travellingMesh = mesh && live.mState.mPackageType == ESM4::AIPackageType::Travel;
-            const bool fleeingOnPathgrid = !mesh && live.mState.mPackageType == ESM4::AIPackageType::FleeNotCombat;
-            if ((!escort && !followingMesh && !approachingBed && !travellingMesh && !fleeingOnPathgrid)
+            const bool wanderingPathgrid = !mesh && live.mState.mPackageType == ESM4::AIPackageType::Wander
+                && !actor.getCell()->isExterior() && live.mRouteCursor < live.mRoute.size();
+            const bool evadesOnPathgrid = wanderingPathgrid
+                || (!mesh && live.mState.mPackageType == ESM4::AIPackageType::FleeNotCombat);
+            if ((!escort && !followingMesh && !approachingBed && !travellingMesh && !evadesOnPathgrid)
                 || (!live.mState.mDoor.isNull() && (!escort || live.mRouteDoor != live.mState.mDoor)))
                 return;
             // An escort can meet a crowd at a landing or the swung-open leaf
@@ -7057,13 +7105,16 @@ namespace MWMechanics
             // at a navmesh waypoint, even when the route is open.
             const bool wasEvading = live.mFollowObstacle.isEvading();
             auto directions = MWWorld::MovementDirectionFlags(MWWorld::MovementDirectionFlag_Forward);
-            if (travellingMesh || fleeingOnPathgrid || (followingMesh && !actor.getCell()->isExterior()))
+            if (travellingMesh || evadesOnPathgrid || (followingMesh && !actor.getCell()->isExterior()))
                 directions |= MWWorld::MovementDirectionFlag_Right | MWWorld::MovementDirectionFlag_Left;
+            if (wanderingPathgrid)
+                directions |= MWWorld::MovementDirectionFlag_Back;
             live.mFollowObstacle.update(actor, point, duration, directions);
             if (!wasEvading && live.mFollowObstacle.isEvading())
             {
-                if (fleeingOnPathgrid)
-                    logEvent("flee-obstacle-evade", live, "blocked-pathgrid-steering");
+                if (evadesOnPathgrid)
+                    logEvent(wanderingPathgrid ? "wander-obstacle-evade" : "flee-obstacle-evade",
+                        live, "blocked-pathgrid-steering");
                 else if (followingMesh || travellingMesh)
                     logEvent(travellingMesh ? "travel-obstacle-evade" : "follow-obstacle-evade",
                         live, "blocked-mesh-steering");
