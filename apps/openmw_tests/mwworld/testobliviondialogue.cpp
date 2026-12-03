@@ -18,6 +18,7 @@
 #include "apps/openmw/mwclass/armor.hpp"
 #include "apps/openmw/mwclass/weapon.hpp"
 #include "apps/openmw/mwworld/containerstore.hpp"
+#include "apps/openmw/mwworld/datetimemanager.hpp"
 #include "apps/openmw/mwworld/manualref.hpp"
 #include "apps/openmw/mwdialogue/dialoguemanagerimp.hpp"
 #include "apps/openmw/mwmechanics/oblivionai.hpp"
@@ -4272,6 +4273,59 @@ TEST(OblivionConversation, FindNpcActionWaitsForResidentLineOfSightAcrossRestore
         ASSERT_NE(actor,after.mActorAi.end());
         EXPECT_EQ(actor->mPhase,ESM4::PackagePhase::Act);
         EXPECT_TRUE(after.mPendingPackageDone.empty());
+    }
+}
+
+TEST(OblivionConversation, ExpiredBaseVisitCompletesOffscreenAcrossRestore)
+{
+    const auto find = record(ESM4::REC_PACK, 0xd60,
+        sub(ESM::fourCC("EDID"), std::string("FindConversationPartner\0", 24))
+        + sub(ESM::fourCC("PKDT"), bytes(4u) + std::string{ char(0), char(0xff), char(0), char(20) })
+        + sub(ESM::fourCC("PSDT"), std::string{ char(0xff), char(0xff), char(7), char(6) } + bytes(0u))
+        + sub(ESM::fourCC("PTDT"), bytes(0u) + bytes(0xa02u) + bytes(200u)));
+    for (const bool unloaded : { false, true })
+    {
+        SCOPED_TRACE(unloaded);
+        SwitchFixture f(unloaded, false, conversationRecords() + find, 10, false);
+        const auto listener = conversationPartner(f);
+        auto& world = f.mFixture.mWorld;
+        auto& ai = *world.getOblivionAiService();
+        const auto actor = f.mActor.getCellRef().getFormKey();
+        const auto clock = world.getTimeManager()->getEpochTimeStamp();
+        const ESM4::CalendarInstant now{ clock.mYear, clock.mMonth, clock.mDay, clock.mGameHour };
+        auto saved = f.capture();
+        const auto row = std::ranges::find(saved.mActorAi, actor, &ESM4::RuntimeActorAiState::mActor);
+        ASSERT_NE(row, saved.mActorAi.end());
+        row->mPackage = key(0xd60);
+        row->mSource = ESM4::PackageSource::Base;
+        row->mPackageType = ESM4::AIPackageType::Find;
+        row->mProcedure = ESM4::packageProcedure(row->mPackageType);
+        row->mPhase = ESM4::PackagePhase::Act;
+        row->mTarget = listener.getCellRef().getFormKey();
+        row->mTier = ESM4::ProcessTier::Low;
+        row->mScheduleWindow = ESM4::ScheduleWindow{
+            ESM4::calendarAddHours(now, -23), ESM4::calendarAddHours(now, 1), 24 };
+        if (unloaded)
+            world.getWorldModel().deregisterLiveCellRef(*f.mActor.mRef);
+        const auto step = [&] {
+            ai.restore(ESM4::RuntimeState::deserializeBinary(saved.serializeBinary()));
+            if (unloaded)
+                ai.updateUnloaded(.25f);
+            else
+                ai.update(f.mActor, .05f, false);
+        };
+        step();
+        ASSERT_EQ(ai.state(actor)->mPhase, ESM4::PackagePhase::Act);
+        row->mScheduleWindow = ESM4::ScheduleWindow{
+            ESM4::calendarAddHours(now, -25), ESM4::calendarAddHours(now, -1), 24 };
+        step();
+        EXPECT_EQ(ai.state(actor)->mPhase, ESM4::PackagePhase::Complete);
+        EXPECT_FALSE(world.getOblivionScriptManager()->hasSpokenDialogueInfo(key(0xd21)));
+
+        row->mSource = ESM4::PackageSource::Script;
+        row->mScriptPackage = key(0xd60);
+        step();
+        EXPECT_EQ(ai.state(actor)->mPhase, ESM4::PackagePhase::Act);
     }
 }
 

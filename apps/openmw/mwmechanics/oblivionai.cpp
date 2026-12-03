@@ -2412,6 +2412,13 @@ namespace MWMechanics
             && state.mScheduleWindow && ESM4::calendarHoursUntil(now(), state.mScheduleWindow->mEnd) <= 0;
     }
 
+    bool OblivionAiService::hasExpiredOffscreenVisit(const LiveActor& live, const ESM4::AIPackage& package) const
+    {
+        const auto& state = live.mState;
+        return !live.mConversation && state.mSource == ESM4::PackageSource::Base && package.mCanonicalConditions.empty()
+            && state.mScheduleWindow && ESM4::calendarHoursUntil(now(), state.mScheduleWindow->mEnd) <= 0;
+    }
+
     MWWorld::Ptr OblivionAiService::ptrFor(const ESM::FormKey& key) const
     {
         if (key.isNull())
@@ -5734,14 +5741,15 @@ namespace MWMechanics
         {
             // The cast gesture and its release need the resident caster.
             if (useIdleAtLocation(*current) || packageSelfWeakness(mWorld.mStore, *current)) return;
-            // Scripted Find actions need a resident actor and target. Preserve
-            // the pending action while unloaded, just as for NPC conversations.
+            // Keep resident activation and conversation actions pending. An ordinary
+            // scheduled NPC visit can end offscreen once its window has elapsed.
             if (live.mState.mPackageType == ESM4::AIPackageType::Find
                 && current->mTargetData.hasReference())
             {
                 const auto* reference = mWorld.mStore.get<ESM4::Reference>().search(live.mState.mTarget);
-                if (mWorld.mStore.get<ESM4::ActorCharacter>().search(live.mState.mTarget)
-                    || (reference && mWorld.mStore.search<ESM4::Activator>(reference->mBaseKey)))
+                if ((reference && mWorld.mStore.search<ESM4::Activator>(reference->mBaseKey))
+                    || (mWorld.mStore.get<ESM4::ActorCharacter>().search(live.mState.mTarget)
+                        && !hasExpiredOffscreenVisit(live, *current)))
                     return;
             }
             const bool timed = live.mState.mPackageType == ESM4::AIPackageType::Eat
@@ -8427,7 +8435,13 @@ namespace MWMechanics
                 const auto target = loadedPtrFor(live.mState.mTarget);
                 if ((!target.isEmpty() && target == mWorld.getPlayerPtr()) || packageActivationTarget(target))
                     return false; // Commit after actor iteration, including after restore.
-                if (!target.isEmpty() && target.getType() == ESM::REC_NPC_4)
+                const bool npcTarget = mWorld.mStore.search<ESM4::ActorCharacter>(live.mState.mTarget) != nullptr;
+                if (!highProcess && npcTarget)
+                {
+                    if (!hasExpiredOffscreenVisit(live, *current))
+                        return false;
+                }
+                else if (!target.isEmpty() && target.getType() == ESM::REC_NPC_4)
                 {
                     const float range = findTargetRange(*current, target);
                     if (highProcess)

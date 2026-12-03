@@ -356,6 +356,7 @@ namespace MWMechanics
             const ESM::FormKey& key, ESM4::PackageSource source = ESM4::PackageSource::Base) const;
         ESM4::CalendarInstant now() const;
         bool reevaluateWaitingPackage(const LiveActor& live, const ESM4::AIPackage* package) const;
+        bool hasExpiredOffscreenVisit(const LiveActor& live, const ESM4::AIPackage& package) const;
         ESM4::ConditionValue playerRealmCondition() const;
         ESM4::ConditionEvaluationContext conditionContext(
             const MWWorld::Ptr& actor, const LiveActor& live, const DialogueConditionInputs* dialogue = nullptr,
