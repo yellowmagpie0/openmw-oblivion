@@ -1,8 +1,10 @@
 # Dark Brotherhood playthrough
 
-Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart.
+Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart. The playthrough used difficulty −100.
 
-**Current checkpoint** — Bendu finished the continuous course from recruitment through the first Whispers of Death payment. The weekly assignment became available again on day 63. Separate replays verified Alval Uvani’s mead allergy and the earned Shadowhunt with the Rose of Sithis. In Bad Medicine, Bendu exchanged the bottles unseen. The remaining check is a clean escape, Ocheeva’s bonus and the Whodunit? handoff.
+**Completed course** — Bendu finished the continuous course from recruitment through the first Whispers of Death payment. The weekly assignment became available again on day 63. Separate replays verified the undetected Bad Medicine bonus and handoff, Alval Uvani’s mead allergy, and a successful shot with the earned Shadowhunt and the Rose of Sithis.
+
+The closing checks passed 2,387 engine tests in `sutch-final-engine-112` and 637 Python tests in `campaign-python-final-112`. The Shadowhunt integration checkpoint passed 1,146 TES4 component tests in both the normal and sanitizer builds in `db-integration-98b`.
 
 ## Recruitment in Bruma
 
@@ -143,6 +145,8 @@ On the abbey road, Bendu chose the highwayman’s 100-gold payment and kept all 
 The medicine cabinet accepted Roderick’s Poison and transferred the real medicine to the player through its inventory. The exchange advanced the journal from 15 to 30 with Roderick alive. The stock record includes stage 20, but the winning script audit found no writer for that stage. Bendu’s subsequent attempt to slip past Gerard advanced to 35 just before he pulled the courtyard gate lever. On another replay, M’raaj-Dar sold Bendu a Weak Potion of Invisibility for 85 gold. The earlier engine kept the bottle in the player’s inventory after the use attempt. In the isolated original game the same bottle was consumed, Invisibility rose from zero to one and the courtyard lever cancelled it. The saves are in `dark-sutch-invisible-107`. The original captures are in `original-sutch-invisibility-108`.
 
 Drinking the potion now spends one bottle and installs a timed effect that the existing detection check reads. The shared active-effect save retains the timer across a reload. The first active save in `dark-sutch-potion-consume-111` recorded 13.575 seconds remaining. A fresh process restored it, then activating the same lever cancelled it. The warm session also recorded ordinary expiration. Five saves passed `scripts/verify_dark_sutch_invisibility.py` in `sutch-unseen-100/invisibility-saves.log`.
+
+In `dark-sutch-tunnel-111`, Bendu drank the potion, ran past the mercenary at the ramp, and left through the abbey hatch (04B761). The journal held at 30 through the escape and the return trip to Cheydinhal. Ocheeva’s original greeting (034895) closed Bad Medicine, awarded The Deceiver’s Finery and 50 gold, and raised infamy from 6 to 7. Choosing the next Contract response (0275CA) started Whodunit? at stage 10. The fresh `dark-sutch-whodunit-cold-112` process loaded that handoff and saved again. Six saves passed `scripts/verify_dark_medicine_unseen.py` in `sutch-unseen-100/campaign-saves.log`, with the associated runtime events and file identities in `handoff-runtime.log` and `handoff-runtime.sha256`.
 
 ## Whodunit?
 
@@ -375,7 +379,7 @@ Bendu returned to the replacement Lucky Old Lady statue (06BD12) in Bravil. He h
 
 After the return trip, Arquen’s greeting 00A09F paid 200 gold on day 56, bringing Bendu’s purse from 3,766 to 3,966. Her next greeting (00A0A0) refused a second payment. The independent process `dark-whispers-cold-90` loaded that save. After six 24-hour waits the assignment remained paid. On day 63 the seventh wait restored the statue’s marker and reset Speak to zero. The quest remained active at 10 with the same gold.
 
-Ten binary saves passed `scripts/verify_dark_listener.py`, from the Night Mother naming Bendu Listener to `DarkWhispersRearmed`. The report is `whispers-90/campaign-saves.log`. The continuous campaign included the detected Bad Medicine outcome and a physical bow shot for Permanent Retirement. The open variants above have their own checkpoints.
+Ten binary saves passed `scripts/verify_dark_listener.py`, from the Night Mother naming Bendu Listener to `DarkWhispersRearmed`. The report is `whispers-90/campaign-saves.log`. The continuous campaign included the detected Bad Medicine outcome and a bow shot for Permanent Retirement. The undetected Bad Medicine and Shadowhunt replays have their own checkpoints.
 
 ## Ghost protection in the crypt
 
