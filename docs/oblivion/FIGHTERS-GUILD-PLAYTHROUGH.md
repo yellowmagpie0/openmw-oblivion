@@ -2,7 +2,7 @@
 
 Carry Bendu Olo's earned saves from enrollment to Guildmaster using the original contracts, dialogue and world interactions. The campaign uses difficulty −100 and the installed Oblivion master. The local input driver supplies movement and observation. Save checks inspect the binary runtime record.
 
-**Current checkpoint** — Bendu is a Journeyman and has completed Drunk and Disorderly. Continue from `FightersGuildDrunkAndDisorderlyComplete` with Azzan in Anvil for Den of Thieves, then take Amelion’s Debt in Cheydinhal. The later contracts, Modryn’s remaining assignments, the Blackwood Company and Guildmaster duties remain open. The alternate Rat Problem ending, Newheim’s Flagon, and expulsion and reinstatement remain to be checked separately. Preserve and document behaviors reproduced in original Oblivion.
+**Current checkpoint** — Bendu is a Swordsman and has completed Amelion’s Debt. Continue from `FightersGuildAmelionsDebtComplete` with Burz’s Advancement and Contract topics, then report to Modryn in Chorrol for The Master’s Son. The later contracts, Modryn’s remaining assignments, the Blackwood Company and Guildmaster duties remain open. The alternate Rat Problem ending, Biene’s direct payment option, and expulsion and reinstatement remain open. Preserve and document behaviors reproduced in original Oblivion.
 
 ## Enrollment in Anvil
 
@@ -122,3 +122,13 @@ Azzan's Thieves response (035741) in the company offices paid 100 gold and one F
 A cold reload and fresh save preserved both completed quests, the rewards, zero bounty, the eight deaths and Maglir's recovery. The continuation save is `FightersGuildDenOfThievesColdVerified` in `build/bruma-integration/replay/fighters-den-complete-cold-29/user/saves/Bendu_Olo`. See `den-of-thieves-cold-reward-save-29.log`.
 
 The focused checks passed all 18 component and 5 engine tests in `hrota-follow-getup-focused-29`. The full inventories passed all 3,351 component and 2,394 engine tests in `hrota-follow-getup-broad-29`.
+
+## Amelion’s Debt
+
+Burz gro-Khash assigned the contract (009218) in Cheydinhal. Bendu walked from Leyawiin to Water’s Edge and met Biene in her house. Her Debt and Sword and Armor dialogue advanced the journal through stages 10, 20 and 25 and revealed the Amelion Tomb marker. Bendu took the heirloom route with 703 gold in hand. See `amelions-debt-briefing-save-29.log`.
+
+Bendu approached the tomb from Leyawiin’s North Gate and entered through 015238. He defeated five undead in the outer tomb, used the Pull Rope (016E48) to open the Rock Wall (016E46), and opened the Wood Door (032A2D) on the way to the eastern Sarcophagus Chamber door (016E41). All four live skeletons encountered in the chamber fell to the silver dagger, including two archers. Bendu picked up Brusef Amelion’s sword (016C3B) and cuirass (016C3C) from the altar. The earned save confirms stage 30, both relics in inventory and both altar placements removed. See `amelions-debt-pull-rope-29.log`, `amelions-debt-tomb-gameplay-29.log` and `amelions-debt-heirlooms-recovered-save-29.log`.
+
+Bendu returned through the eastern chamber door and the tomb’s front exit. The Rock Wall and Wood Door stayed open on the return walk. He travelled to Water’s Edge and chose “Here are the sword and armor” (009213). Biene took both items and the contract reached stage 50. See `amelions-debt-tomb-return-29.log` and `amelions-debt-heirlooms-returned-save-29.log`.
+
+Burz’s Biene Amelion response (0091CF) paid 100 gold and awarded one Fame point. `FightersGuildAmelionsDebtComplete` in `build/bruma-integration/replay/fighters-den-complete-cold-29/user/saves/Bendu_Olo` contains stages 10, 20, 25, 30, 50 and 100 with the quest stopped. Bendu has 803 gold, 14 Fame, zero bounty and neither relic. See `amelions-debt-complete-save-29.log`.
