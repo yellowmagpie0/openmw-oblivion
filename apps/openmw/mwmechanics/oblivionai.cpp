@@ -2739,7 +2739,22 @@ namespace MWMechanics
                                         || waitsForEscortedPlayer(*current, *record,
                                             actor.getRefData().getPosition().asVec3())));
                             }
-                            selected = ESM4::nativeAuthoredPackageQueryView(record->mData.type, record->mData.flags);
+                            const bool hasFollowReference = record->mPackageType == ESM4::AIPackageType::Follow
+                                && record->mTargetData.hasReference() && !current->mTarget.isNull()
+                                && ESM4::runtimeReferenceKey(record->mTargetData.mReferenceKey)
+                                    == ESM4::runtimeReferenceKey(current->mTarget);
+                            auto flags = record->mData.flags;
+                            if (hasFollowReference)
+                            {
+                                // Wait and StopWaiting mutate the selected PACK's bit at runtime.
+                                constexpr auto waiting = static_cast<std::uint32_t>(ESM4::PackageFlag::Waiting);
+                                if (isPackageWaiting(current->mPackage))
+                                    flags |= waiting;
+                                else
+                                    flags &= ~waiting;
+                            }
+                            selected = ESM4::nativeAuthoredPackageQueryView(
+                                record->mData.type, flags, hasFollowReference);
                             if (controller)
                             {
                                 // IsWaiting needs no winner when both possible

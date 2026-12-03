@@ -314,11 +314,14 @@ namespace ESM4
         return ConditionValue::value(result);
     }
 
-    NativePackageQueryView nativeAuthoredPackageQueryView(std::uint8_t type, std::uint32_t flags)
+    NativePackageQueryView nativeAuthoredPackageQueryView(
+        std::uint8_t type, std::uint32_t flags, bool hasFollowReference)
     {
         NativePackageQueryView result{type, flags, std::nullopt, std::nullopt};
-        if (type == 6) // Original5672A0 type6 ->5672DB, no location/target reads.
+        if (type == static_cast<std::uint8_t>(AIPackageType::Travel)) // Original 5672DB.
             result.mProcedureArrayIndex = 0;
+        else if (type == static_cast<std::uint8_t>(AIPackageType::Follow) && hasFollowReference)
+            result.mProcedureArrayIndex = 7; // Original 567424 with a non-null reference target.
         return result;
     }
 

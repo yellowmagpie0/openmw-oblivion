@@ -5119,6 +5119,25 @@ TEST(OblivionTutorialAction, PackageWaitPersistsAndStopWaitingResumesWithoutRepl
             EXPECT_EQ(ai.state(f.mActor)->mDestinationPosition.asVec3(), playerPosition.asVec3());
             EXPECT_EQ(ai.state(f.mActor)->mPackage, key(0xd60));
             EXPECT_EQ(ai.state(f.mActor)->mSelectionGeneration, generation);
+
+            // The stock EscortWaitingWave idle asks if the actor is waiting
+            // before testing the package type. This follower can reach both
+            // comparisons without a native procedure cursor.
+            std::array<ESM4::PackageCondition, 2> wave;
+            wave[0].mFunction = 111;
+            wave[0].mOperator = ESM4::ConditionOperator::Equal;
+            wave[0].mComparisonValue = 1;
+            wave[1].mFunction = 110;
+            wave[1].mOperator = ESM4::ConditionOperator::Equal;
+            wave[1].mComparisonValue = 2;
+            const auto waiting = std::span(wave).first(1);
+            EXPECT_EQ(ai.evaluateNativeIdleConditions(f.mActor, waiting, {}), ESM4::ConditionResult::False);
+            EXPECT_EQ(ai.evaluateNativeIdleConditions(f.mActor, wave, {}), ESM4::ConditionResult::False);
+            ASSERT_EQ(command("Wait", 0xd60), 1);
+            EXPECT_EQ(ai.evaluateNativeIdleConditions(f.mActor, waiting, {}), ESM4::ConditionResult::True);
+            EXPECT_EQ(ai.evaluateNativeIdleConditions(f.mActor, wave, {}), ESM4::ConditionResult::False);
+            ASSERT_EQ(command("StopWaiting", 0xd60), 1);
+
             saved = f.capture(); saved.mPackageWaiting[key(0xd62)] = true;
             EXPECT_THROW(ai.prepareRestore(saved), std::invalid_argument);
             EXPECT_FALSE(ai.isPackageWaiting(key(0xd60)));

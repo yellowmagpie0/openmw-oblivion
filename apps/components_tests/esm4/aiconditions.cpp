@@ -339,6 +339,23 @@ TEST(ESM4AIConditions, SelectedTravelPackageProvesWaitingWithoutInventingProcedu
     EXPECT_EQ(ESM4::nativePackageIsWaiting(unproved).mStatus, ESM4::ConditionValueStatus::Unsupported);
 }
 
+TEST(ESM4AIConditions, SelectedReferenceFollowProvesWaitingFromThePackFlag)
+{
+    for (const std::uint32_t flags : {0u, 0x10000u})
+    {
+        const auto follow = ESM4::nativeAuthoredPackageQueryView(1, flags, true);
+        EXPECT_EQ(follow.mProcedureArrayIndex, 7);
+        EXPECT_FALSE(follow.mProcedureCursor);
+        EXPECT_EQ(ESM4::nativeCurrentAiPackage(follow).mValue, 1);
+        const auto waiting = ESM4::nativePackageIsWaiting(follow);
+        EXPECT_EQ(waiting.mStatus, ESM4::ConditionValueStatus::Value);
+        EXPECT_EQ(waiting.mValue, bool(flags & 0x10000));
+        EXPECT_EQ(ESM4::nativeCurrentAiProcedure(follow).mStatus, ESM4::ConditionValueStatus::Unsupported);
+    }
+    const auto unresolved = ESM4::nativeAuthoredPackageQueryView(1, 0);
+    EXPECT_EQ(ESM4::nativePackageIsWaiting(unresolved).mStatus, ESM4::ConditionValueStatus::Unsupported);
+}
+
 TEST(ESM4AIConditions, GetInCellUsesAsciiCaseInsensitiveEditorIdPrefix)
 {
     ESM4::Cell actual, parameter;
