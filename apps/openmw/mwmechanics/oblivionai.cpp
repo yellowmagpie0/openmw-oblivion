@@ -5619,6 +5619,24 @@ namespace MWMechanics
 
     void OblivionAiService::executeUnloadedFixedStep(LiveActor& live, float duration)
     {
+        if (live.mState.mPhase == ESM4::PackagePhase::ReadyForDialogue
+            && live.mState.mPackageType == ESM4::AIPackageType::Wander
+            && live.mState.mTarget == ESM::FormKey::dynamic("player", 1))
+        {
+            // An ordinary greeting no longer holds a wanderer after the
+            // actor leaves the active scene. The resident LOS check cannot
+            // release it once abstract simulation owns the actor.
+            live.mState.mTarget = {};
+            live.mState.mBoundary = ESM4::PhaseBoundary::None;
+            if (!live.mDestination || live.mDestinationCell.isNull())
+                setPhase(live, ESM4::PackagePhase::Resolve);
+            else if (oblivionDestinationReached(live.mState.mCell, live.mState.mLastValidPosition.asVec3(),
+                         live.mDestinationCell, *live.mDestination, sArrivalTolerance))
+                setPhase(live, ESM4::PackagePhase::Wait);
+            else
+                setPhase(live, ESM4::PackagePhase::Path);
+            logEvent("dialogue-resume", live, "actor-left-active-scene");
+        }
         if (live.mState.mPhase == ESM4::PackagePhase::Stalled
             && live.mState.mInterruptionReason == "bounded-repath-exhausted"
             && live.mState.mNoProgressSeconds > 0.f)

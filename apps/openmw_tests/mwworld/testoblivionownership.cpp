@@ -446,6 +446,49 @@ TEST(OblivionOwnership, PackageArrivalUsesAiCellAndChangesOnlyOwnedBoundaryLocks
     }
 }
 
+TEST(OblivionOwnership, UnloadedWanderResumesItsRouteAfterGreetingThePlayer)
+{
+    TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, packageDoorRecords(0x800), 11);
+    auto& world = fixture.mWorld;
+    setupPlayer(world);
+    installDoorPackage(world, 0);
+    boundaryDoor(world).getCellRef().unlock();
+
+    ESM4::Pathgrid source{};
+    source.mFormKey = key(0xb41);
+    source.mData = 1;
+    source.mNodes = {{0, 0, 0, 0, 0, 0}};
+    ESM4::Pathgrid destination{};
+    destination.mFormKey = key(0xb42);
+    destination.mData = 2;
+    destination.mNodes = {{0, 0, 0, 1, 0, 0}, {512, 0, 0, 1, 0, 0}};
+    destination.mLinks = {{0, 1}, {1, 0}};
+    auto& paths = world.getStore().getOblivionPathgridService();
+    paths.registerPathgrid(source, key(0xb10));
+    paths.registerPathgrid(destination, key(0xb00));
+
+    auto state = packageArrivalState(world);
+    auto& actor = state.mActorAi.front();
+    actor.mCell = actor.mLastValidCell = key(0xb10);
+    actor.mDestinationPosition.pos[0] = 512;
+    actor.mPhase = ESM4::PackagePhase::ReadyForDialogue;
+    actor.mBoundary = ESM4::PhaseBoundary::ReadyForDialogue;
+    actor.mTarget = state.mPlayer.mReference;
+    auto& ai = *world.getOblivionAiService();
+    ai.restore(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()));
+    ASSERT_NE(ai.state(actor.mActor), nullptr);
+
+    for (int i = 0; i < 16 && ai.state(actor.mActor)->mCell != actor.mDestinationCell; ++i)
+        ai.updateUnloaded(.25f);
+    const auto* resumed = ai.state(actor.mActor);
+    ASSERT_NE(resumed, nullptr);
+    EXPECT_EQ(resumed->mCell, actor.mDestinationCell);
+    EXPECT_EQ(resumed->mLastTransitionDoor, key(0xb12));
+    EXPECT_EQ(resumed->mPackage, actor.mPackage);
+    EXPECT_EQ(resumed->mBoundary, ESM4::PhaseBoundary::None);
+    EXPECT_TRUE(resumed->mTarget.isNull());
+}
+
 TEST(OblivionOwnership, PackageDoorEndRelocksOnceAndRestoredWaitDoesNotReplayArrival)
 {
     TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, packageDoorRecords(0x800), 11);

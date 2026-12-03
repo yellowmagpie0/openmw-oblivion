@@ -187,4 +187,12 @@ Modryn accepted the ring (02C5B5) at stage 100. The completed quest awarded one 
 
 Bendu left Loria through the upper side of Haelia Anga. The actor trigger (0C4287) opened Dagon’s west gate (0060F4) on the way out. Bendu crossed the first-floor blade corridor again and used Atatar’s regular exterior door. See `azani-dagon-upper-return-36.log` and `azani-atatar-exterior-save-36.log`.
 
-All 2,397 engine tests passed, including the single-item transfer regression through the inventory model. See `azani-corpse-equipment-engine-36e/verification.json`. At the exterior checkpoint, Modryn was still in Loria with a greeting directed at the Player. The same state persisted after a nine-hour wait. His return to Chorrol is being checked separately. See `azani-modryn-return-night-save-36.log`.
+All 2,397 engine tests passed, including the single-item transfer regression through the inventory model. See `azani-corpse-equipment-engine-36e/verification.json`.
+
+### Modryn’s return route
+
+At the exterior checkpoint, Modryn was still in Loria with a greeting directed at the Player. The same position and greeting persisted through a nine-hour wait. His Wander package (01DC54) had already resolved a destination in the Chorrol Fighters Guild. See `azani-modryn-return-night-save-36.log`.
+
+After the same ring turn-in and an ordinary nine-hour wait in the isolated original, Modryn had left Loria for upper Haelia Dagon. He stayed at that landing through a second wait while Dagon was offscreen and its west gate was closed. When the Player reentered Dagon, Modryn walked through the west trigger, opened the gate, and returned to the first floor. See `azani-oreyn-original-return-37.txt`.
+
+The fork now releases ordinary Wander greetings aimed at the Player when abstract simulation takes over. Modryn kept his destination and resumed his route on a cold replay of the exterior checkpoint. He passed through (0372B3) into Haelia Anga and, after the same nine-hour wait, had passed through Atatar’s exterior door (017138) and travelled west. The completed quest and ring custody survived. All three focused checks and all 2,398 engine tests passed. See `azani-oreyn-greeting-recovery-save-37.log`, `azani-oreyn-fixed-quest-and-equipment-37.log`, `azani-oreyn-greeting-focused-37` and `azani-oreyn-greeting-engine-37`.
