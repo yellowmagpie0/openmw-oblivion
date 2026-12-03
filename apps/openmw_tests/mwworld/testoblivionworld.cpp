@@ -28,6 +28,7 @@
 #include <components/esm3/loadscpt.hpp>
 #include "inventorywindowmanager.hpp"
 #include "apps/openmw/mwgui/mode.hpp"
+#include "apps/openmw/mwgui/inventoryitemmodel.hpp"
 #include "apps/openmw/mwworld/oblivionnativeidle.hpp"
 #include <components/esm4/loadidle.hpp>
 #include <components/esm4/reader.hpp>
@@ -3543,6 +3544,93 @@ namespace
         EXPECT_EQ(inventory.count(ESM::RefId(ESM::FormId{0x940, 0})), 2);
         EXPECT_FALSE(world.oblivionEquipActorItem(actor, ring, false));
         EXPECT_EQ(world.getOblivionCombatService()->findActorValues(actor.getCellRef().getFormKey()), nullptr);
+    }
+
+    TEST(OblivionWorldTest, LootingAnEquippedRingKeepsRemainingNativeCorpseEquipment)
+    {
+        TestingOpenMW::InventoryWindowManager windows;
+        NativeWorldFixture fixture;
+        fixture.mEnvironment.setWindowManager(windows);
+        auto& world = fixture.mWorld;
+        auto& store = world.getStore();
+        MWClass::Npc::registerSelf();
+        MWClass::Armor::registerSelf();
+        MWClass::Clothing::registerSelf();
+        world.setupPlayer();
+        const auto corpse = addNativeNpc(fixture, 0x900);
+
+        ESM4::Armor cuirass{};
+        cuirass.mId = {0x940, 0};
+        cuirass.mArmorFlags = ESM4::Armor::TES4_UpperBody;
+        cuirass.mGeneralFlags = ESM4::Armor::TYPE_TES4;
+        cuirass.mData.health = 100;
+        cuirass.mData.armor = 10;
+        const auto armorKey = ESM::FormKey::content("headless.esm", 0x940);
+        store.getWritable<ESM4::Armor>().insertStatic(cuirass, armorKey);
+        ESM::Armor armorView;
+        armorView.blank();
+        armorView.mId = ESM::RefId(cuirass.mId);
+        armorView.mData.mType = ESM::Armor::Cuirass;
+        armorView.mData.mHealth = 100;
+        armorView.mData.mArmor = 10;
+        store.insertStatic(armorView);
+
+        const auto addClothing = [&](std::uint32_t id, int type, std::uint32_t slot) {
+            ESM4::Clothing native{};
+            native.mId = {id, 0};
+            native.mClothingFlags = slot;
+            const auto key = ESM::FormKey::content("headless.esm", id);
+            store.getWritable<ESM4::Clothing>().insertStatic(native, key);
+            ESM::Clothing projected;
+            projected.blank();
+            projected.mId = ESM::RefId(native.mId);
+            projected.mData.mType = type;
+            store.insertStatic(projected);
+            return key;
+        };
+        const auto shirt = addClothing(0x941, ESM::Clothing::Shirt, ESM4::Armor::TES4_UpperBody);
+        const auto ring = addClothing(0x942, ESM::Clothing::Ring, ESM4::Armor::TES4_RightRing);
+        ESM4::RuntimeInventoryItem armorItem;
+        armorItem.mBase = armorKey;
+        armorItem.mCount = 1;
+        armorItem.mCondition = 73.f;
+        armorItem.mEquippedSlots = ESM4::Armor::TES4_UpperBody;
+        ESM4::RuntimeInventoryItem shirtItem;
+        shirtItem.mBase = shirt;
+        shirtItem.mCount = 1;
+        ESM4::RuntimeInventoryItem ringItem;
+        ringItem.mBase = ring;
+        ringItem.mCount = 1;
+        ringItem.mEquippedSlots = ESM4::Armor::TES4_RightRing;
+        installEquipmentInventory(fixture, corpse, { armorItem, shirtItem, ringItem });
+        ASSERT_TRUE(world.activateOblivionActor(corpse));
+        ASSERT_TRUE(world.killOblivionActor(corpse, {}));
+        ASSERT_TRUE(corpse.getClass().getCreatureStats(corpse).isDead());
+
+        MWGui::InventoryItemModel loot(corpse);
+        MWGui::InventoryItemModel playerInventory(world.getPlayerPtr());
+        auto& inventory = corpse.getClass().getInventoryStore(corpse);
+        const auto ringId = ESM::RefId(ESM::FormId{ 0x942, 0 });
+        const auto wornRing = std::find_if(inventory.begin(), inventory.end(),
+            [&](const MWWorld::Ptr& item) { return item.getCellRef().getRefId() == ringId; });
+        ASSERT_NE(wornRing, inventory.end());
+        ASSERT_TRUE(inventory.isEquipped(*wornRing));
+        MWGui::ItemStack selected;
+        selected.mBase = *wornRing;
+        selected.mCount = 1;
+        selected.mCreator = &loot;
+        selected.mType = MWGui::ItemStack::Type_Equipped;
+        const auto transferred = loot.moveItem(selected, 1, &playerInventory, true);
+        ASSERT_FALSE(transferred.isEmpty());
+        EXPECT_EQ(transferred.getCellRef().getRefId(), ringId);
+
+        auto saved = captureNativeActorState(fixture, corpse);
+        saved.mReferences.front().mInventory = world.captureOblivionInventory(corpse);
+        const auto& remaining = saved.mReferences.front().mInventory;
+        ASSERT_EQ(remaining.size(), 2u);
+        EXPECT_EQ(remaining[0], armorItem);
+        EXPECT_EQ(remaining[1], shirtItem);
+        EXPECT_NO_THROW(saved.serializeBinary());
     }
 
     TEST(OblivionWorldTest, NativeCreatureEquipmentDoesNotCreateResourceAuthority)

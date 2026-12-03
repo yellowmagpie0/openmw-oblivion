@@ -604,6 +604,13 @@ void MWWorld::InventoryStore::autoEquipArmor(TSlots& slots, PreparedInitialInven
 
 void MWWorld::InventoryStore::autoEquip()
 {
+    const Ptr& actor = getPtr();
+    // Looting a TES4 corpse removes the selected item without choosing a
+    // replacement outfit for the dead actor.
+    if (!actor.isEmpty() && actor.getType() == ESM::REC_NPC_4
+        && actor.getClass().getCreatureStats(actor).isDead())
+        return;
+
     auto prepared = takePreparedInitialAutoEquip();
     TSlots slots = makeEmptySlots();
 
