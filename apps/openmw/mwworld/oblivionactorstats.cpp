@@ -558,8 +558,16 @@ namespace MWWorld
         return result;
     }
 
+    enum class PassiveAbilitySource { ActorValues, NpcCarry, Creature };
+
+    static bool isInnateWaterWalking(const ESM4::SpellEffect& effect)
+    {
+        return effect.mId == ESM::fourCC("WAWA") && effect.mRange == 0 && effect.mArea == 0
+            && effect.mDuration == 0 && effect.mMagnitude == 0 && !effect.mScriptEffect;
+    }
+
     static std::vector<ESM4::PassiveAbilityInput> resolveOblivionPassiveAbilityInputs(
-        const ESMStore& store, std::span<const ESM::FormKey> spells, bool allowFeather)
+        const ESMStore& store, std::span<const ESM::FormKey> spells, PassiveAbilitySource source)
     {
         std::vector<ESM4::PassiveAbilityInput> result;
         std::set<ESM::FormKey> seen;
@@ -579,8 +587,10 @@ namespace MWWorld
             for (std::size_t index = 0; index < spell->mEffects.size(); ++index)
             {
                 const auto& effect = spell->mEffects[index];
+                if (source == PassiveAbilitySource::Creature && isInnateWaterWalking(effect))
+                    continue; // The physics movement query owns this innate effect.
                 if (effect.mRange != 0 || effect.mArea != 0 || effect.mScriptEffect
-                    || (!allowFeather && effect.mId == ESM::fourCC("FTHR"))
+                    || (source != PassiveAbilitySource::NpcCarry && effect.mId == ESM::fourCC("FTHR"))
                     || !ESM4::compiledPassiveValueModifierDefinition(effect.mId))
                     throw std::invalid_argument("unsupported native passive effect class, range or area");
                 const ESM4::EffectSetting* definition = nullptr;
@@ -599,7 +609,8 @@ namespace MWWorld
                     throw std::invalid_argument("unsupported native passive actor value or lifecycle");
                 ability.mEffects.push_back({static_cast<std::uint32_t>(index), effect.mId, loaded.mFlags, inputs});
             }
-            result.push_back(std::move(ability));
+            if (!ability.mEffects.empty())
+                result.push_back(std::move(ability));
         }
         return result;
     }
@@ -607,7 +618,7 @@ namespace MWWorld
     std::vector<ESM4::PassiveAbilityInput> resolveOblivionPassiveAbilityInputs(
         const ESMStore& store, std::span<const ESM::FormKey> spells)
     {
-        return resolveOblivionPassiveAbilityInputs(store, spells, false);
+        return resolveOblivionPassiveAbilityInputs(store, spells, PassiveAbilitySource::ActorValues);
     }
 
     std::optional<std::vector<ESM4::PassiveAbilityInput>> resolveOblivionNpcCarryAbilityInputs(
@@ -641,7 +652,7 @@ namespace MWWorld
             return std::vector<ESM4::PassiveAbilityInput>{};
         try
         {
-            return resolveOblivionPassiveAbilityInputs(store, abilities, true);
+            return resolveOblivionPassiveAbilityInputs(store, abilities, PassiveAbilitySource::NpcCarry);
         }
         catch (const std::invalid_argument&)
         {
@@ -801,7 +812,7 @@ namespace MWWorld
         }
         try
         {
-            auto inputs = resolveOblivionPassiveAbilityInputs(store, abilities);
+            auto inputs = resolveOblivionPassiveAbilityInputs(store, abilities, PassiveAbilitySource::Creature);
             for (const auto& ability : inputs)
                 for (const auto& effect : ability.mEffects)
                     // VMOD's negative Endurance path can also kill/unconscious
@@ -810,6 +821,16 @@ namespace MWWorld
             return inputs;
         }
         catch (const std::invalid_argument&) { return std::nullopt; }
+    }
+
+    bool oblivionCreatureHasWaterWalking(const ESMStore& store, const ESM4::Creature& creature)
+    {
+        const auto& spells = store.get<ESM4::Spell>();
+        return std::any_of(creature.mSpell.begin(), creature.mSpell.end(), [&](ESM::FormId id) {
+            const auto* spell = spells.search(id);
+            return spell && spell->mData && spell->mData->mType == 4 && !(spell->mFlags & ESM4::Rec_Deleted)
+                && std::any_of(spell->mEffects.begin(), spell->mEffects.end(), isInnateWaterWalking);
+        });
     }
 
     std::optional<std::vector<OblivionCreatureContactSpellSource>> resolveOblivionCreatureContactSpellSources(

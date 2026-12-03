@@ -933,8 +933,7 @@ namespace MWPhysics
             return;
 
         // check if Actor should spawn above water
-        const MWMechanics::MagicEffects& effects = ptr.getClass().getCreatureStats(ptr).getMagicEffects();
-        const bool canWaterWalk = effects.getOrDefault(ESM::MagicEffect::WaterWalking).getMagnitude() > 0;
+        const bool canWaterWalk = MWMechanics::hasWaterWalking(ptr);
 
         auto actor = std::make_shared<Actor>(
             ptr, shape, mTaskScheduler.get(), canWaterWalk, Settings::game().mActorCollisionShapeType,
@@ -1623,7 +1622,8 @@ namespace MWPhysics
             {
                 waterlevel = cell.getWaterLevel();
                 if (physicActor->getCollisionMode())
-                    waterCollision = effects.getOrDefault(ESM::MagicEffect::WaterWalking).getMagnitude();
+                    waterCollision = effects.getOrDefault(ESM::MagicEffect::WaterWalking).getMagnitude() != 0
+                        || (ptr.getType() == ESM::REC_CREA4 && MWMechanics::hasWaterWalking(ptr));
             }
 
             physicActor->setCanWaterWalk(waterCollision);

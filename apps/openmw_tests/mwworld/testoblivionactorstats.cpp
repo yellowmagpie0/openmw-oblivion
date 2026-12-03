@@ -8594,3 +8594,48 @@ TEST(OblivionCreatureSpells, CastableLeveledListsDoNotBecomeMeleeContactEffects)
     list.mEntries.back().mCount = 1; publishList();
     sources = resolve(); ASSERT_TRUE(sources); EXPECT_TRUE(sources->empty());
 }
+
+TEST(OblivionCreatureSpells, InnateWaterWalkingPreservesAuthoredResistanceIndices)
+{
+    MWWorld::ESMStore store;
+    const auto key = [](unsigned id) { return ESM::FormKey::content("ghost.esm", id); };
+    ESM4::Creature creature;
+    creature.mId = {0x55ac, 2};
+    creature.mFormKey = key(0x55ac);
+    creature.mSpell = {{0x2b552, 2}};
+    store.getWritable<ESM4::Creature>().insertStatic(creature, creature.mFormKey);
+
+    ESM4::EffectSetting resistance;
+    resistance.mId = {0x1893, 2};
+    resistance.mEffectCode = ESM::fourCC("RSNW");
+    resistance.mData = ESM4::EffectSettingData{};
+    resistance.mPassiveValueModifierDefinition = ESM4::compiledPassiveValueModifierDefinition(*resistance.mEffectCode);
+    store.getWritable<ESM4::EffectSetting>().insertStatic(resistance, key(0x1893));
+
+    ESM4::Spell ability;
+    ability.mId = creature.mSpell.front();
+    ability.mFormKey = key(0x2b552);
+    ability.mData = ESM4::SpellData{4, 0, 1, 1, {}};
+    ability.mEffects = {{ESM::fourCC("WAWA"), 0, 0, 0, 0, 56, {}},
+        {*resistance.mEffectCode, 100, 0, 0, 0, 65, {}}};
+    const auto publishAbility = [&] { store.getWritable<ESM4::Spell>().insertStatic(ability, ability.mFormKey); };
+    publishAbility();
+
+    EXPECT_TRUE(MWWorld::oblivionCreatureHasWaterWalking(store, creature));
+    const auto passives = MWWorld::resolveOblivionCreaturePassiveAbilityInputs(store, creature.mFormKey);
+    ASSERT_TRUE(passives);
+    ASSERT_EQ(passives->size(), 1);
+    ASSERT_EQ(passives->front().mEffects.size(), 1);
+    const auto& effect = passives->front().mEffects.front();
+    EXPECT_EQ(effect.mEffectIndex, 1u);
+    EXPECT_EQ(effect.mValues.mActorValue, 65u);
+    EXPECT_EQ(effect.mValues.mMagnitude, 100.f);
+    const auto contactSources = MWWorld::resolveOblivionCreatureContactSpellSources(store, creature.mFormKey);
+    ASSERT_TRUE(contactSources);
+    EXPECT_TRUE(contactSources->empty());
+
+    ability.mEffects.front().mRange = 2;
+    publishAbility();
+    EXPECT_FALSE(MWWorld::oblivionCreatureHasWaterWalking(store, creature));
+    EXPECT_FALSE(MWWorld::resolveOblivionCreaturePassiveAbilityInputs(store, creature.mFormKey));
+}

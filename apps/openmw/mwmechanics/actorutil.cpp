@@ -4,12 +4,15 @@
 #include "../mwbase/world.hpp"
 
 #include "../mwworld/class.hpp"
+#include "../mwworld/livecellref.hpp"
+#include "../mwworld/oblivionactorstats.hpp"
 #include "../mwworld/player.hpp"
 
 #include "../mwmechanics/creaturestats.hpp"
 #include "../mwmechanics/magiceffects.hpp"
 
 #include <components/esm3/loadmgef.hpp>
+#include <components/esm4/loadcrea.hpp>
 
 namespace MWMechanics
 {
@@ -32,7 +35,9 @@ namespace MWMechanics
     bool hasWaterWalking(const MWWorld::Ptr& actor)
     {
         const MWMechanics::MagicEffects& effects = actor.getClass().getCreatureStats(actor).getMagicEffects();
-        return effects.getOrDefault(ESM::MagicEffect::WaterWalking).getMagnitude() > 0;
+        return effects.getOrDefault(ESM::MagicEffect::WaterWalking).getMagnitude() > 0
+            || (actor.getType() == ESM::REC_CREA4 && MWWorld::oblivionCreatureHasWaterWalking(
+                *MWBase::Environment::get().getESMStore(), *actor.get<ESM4::Creature>()->mBase));
     }
 
     bool isTargetMagicallyHidden(const MWWorld::Ptr& actor)

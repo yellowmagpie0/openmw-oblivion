@@ -4,7 +4,7 @@
   "initializer": "00417420",
   "creator_boundary": "00417220",
   "source_report_sha256": "74e29aba76f4901ada4cdd2e2957eea6c2e44b23f71be53eb1400df16088aae7",
-  "scope": "Compiled flag/data/resistance facts for14 original-master racial/birthsign passive codes and stock Dog Witbane DRAT and Undead Bone Resistances RSPA. Registry/factory and apply/remove instruction checks are scoped separately; this manifest is not gameplay acceptance.",
+  "scope": "Compiled flag, data and resistance facts for original racial and birthsign passives, Dog Witbane, Undead Bone Resistances and the Spectral Sailor's Resist Normal Weapons. Registry, factory and effect lifecycle evidence is recorded separately.",
   "records": [
     {
       "code": "WABR",
@@ -85,6 +85,12 @@
       "resistance": 4294967295
     },
     {
+      "code": "RSNW",
+      "flags": 16777338,
+      "data": 65,
+      "resistance": 4294967295
+    },
+    {
       "code": "RSPO",
       "flags": 16777338,
       "data": 67,
@@ -103,6 +109,12 @@
       "resistance": 4294967295
     }
   ],
+  "rsnw_evidence": {
+    "initializer_call": "0041818A",
+    "winning_mgef": "001893",
+    "passive_spell": "02B552",
+    "local_evidence": "build/oblivion-compat/fighters-guild/drunk-and-disorderly-sailor-original-25.txt"
+  },
   "drat_evidence": [
     {
       "path": "build/oblivion-compat/m15/S4/creature-disease-work-01/stock-dog-disease-audit.json",

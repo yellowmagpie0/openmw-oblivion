@@ -33,6 +33,7 @@ namespace ESM4
     struct RuntimeActorLevel;
     struct RuntimePassiveAbility;
     struct LevelledSpell;
+    struct Creature;
 }
 
 namespace MWWorld
@@ -100,6 +101,8 @@ namespace MWWorld
     // Null means unresolved content; an empty vector means no direct ability.
     std::optional<std::vector<ESM4::PassiveAbilityInput>> resolveOblivionCreaturePassiveAbilityInputs(
         const ESMStore& store, const ESM::FormKey& base);
+
+    bool oblivionCreatureHasWaterWalking(const ESMStore& store, const ESM4::Creature& creature);
 
     // Direct NPC Ability4 carrying effects supported by the passive-value owner.
     std::optional<std::vector<ESM4::PassiveAbilityInput>> resolveOblivionNpcCarryAbilityInputs(

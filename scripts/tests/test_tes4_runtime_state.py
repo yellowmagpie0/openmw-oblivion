@@ -2174,7 +2174,7 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         state.update(schema_version=78, ai_rng_state=1)
         # Original SPEL02b532; WABR's compiled NoMagnitude resolves to one.
         authored = [("RSDI", 63, 100), ("RSPO", 67, 100), ("RSFR", 62, 70),
-                    ("WABR", 55, 1), ("RSPA", 66, 100)]
+                    ("WABR", 55, 1), ("RSPA", 66, 100), ("RSNW", 65, 100)]
         effects = [[i, int.from_bytes(code.encode("ascii"), "little"), av, value, value]
                    for i, (code, av, value) in enumerate(authored)]
         ability = {"spell": "content:oblivion.esm:02b532", "spell_type": 4, "effects": effects}
