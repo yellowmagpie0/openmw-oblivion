@@ -61,6 +61,7 @@
 #include <components/esm4/loadcont.hpp>
 #include <components/esm4/loadglob.hpp>
 #include <components/esm4/loadfurn.hpp>
+#include <components/esm4/loadingr.hpp>
 #include <components/esm4/crimerules.hpp>
 #include <components/esm4/loadmisc.hpp>
 #include <components/esm4/loadnpc.hpp>
@@ -295,16 +296,37 @@ namespace MWMechanics
             return {};
         }
 
-        bool deliversToContainer(const MWWorld::ESMStore& store, const ESM4::AIPackage& package)
+        const ESM4::Reference* escortDeliveryLocation(const MWWorld::ESMStore& store, const ESM4::AIPackage& package)
         {
             const auto& target = package.mTargetData;
             if (package.mPackageType != ESM4::AIPackageType::Escort
                 || target.mKind != ESM4::PackageTargetKind::ObjectId || target.mDistance <= 0
                 || package.mLocationData.mKind != ESM4::PackageLocationKind::NearReference)
-                return false;
-            const auto* placed = store.search<ESM4::Reference>(package.mLocationData.mReferenceKey);
+                return nullptr;
+            return store.search<ESM4::Reference>(package.mLocationData.mReferenceKey);
+        }
+
+        bool deliversToContainer(const MWWorld::ESMStore& store, const ESM4::AIPackage& package)
+        {
+            const auto* placed = escortDeliveryLocation(store, package);
             return placed && store.get<ESM4::Container>().search(placed->mBaseObj)
-                && MWWorld::OblivionProfileServices::itemDefinition(store, ESM::RefId(target.mReference)).has_value();
+                && MWWorld::OblivionProfileServices::itemDefinition(
+                    store, ESM::RefId(package.mTargetData.mReference)).has_value();
+        }
+
+        bool dropsIngredientAtMarker(const MWWorld::ESMStore& store, const ESM4::AIPackage& package)
+        {
+            const auto* placed = escortDeliveryLocation(store, package);
+            const auto* marker = placed ? store.get<ESM4::Static>().search(placed->mBaseObj) : nullptr;
+            const auto* ingredient = store.search<ESM4::Ingredient>(package.mTargetData.mReferenceKey);
+            return marker && ingredient && ingredient->mScriptId.isZeroOrUnset()
+                && (Misc::StringUtils::ciEqual(marker->mEditorId, "XMarker")
+                    || Misc::StringUtils::ciEqual(marker->mEditorId, "XMarkerHeading"));
+        }
+
+        bool carriesEscortDelivery(const MWWorld::ESMStore& store, const ESM4::AIPackage& package)
+        {
+            return deliversToContainer(store, package) || dropsIngredientAtMarker(store, package);
         }
 
         ESM4::ConditionValue residentItemCount(const MWWorld::World& world, const MWWorld::Ptr& owner,
@@ -3505,7 +3527,7 @@ namespace MWMechanics
         // Older saves could interrupt while resolving either the player or carried cargo as a placed target.
         if ((current->mPackageType == ESM4::AIPackageType::Follow && live.mState.mTarget.isNull()
                 && targetsPlayerBase(mWorld, current->mTargetData))
-            || deliversToContainer(mWorld.mStore, *current))
+            || carriesEscortDelivery(mWorld.mStore, *current))
         {
             live.mState.mInterruptionReason.clear();
             setPhase(live, ESM4::PackagePhase::Resolve);
@@ -3707,7 +3729,7 @@ namespace MWMechanics
             || record.mPackageType == ESM4::AIPackageType::Accompany
             || record.mPackageType == ESM4::AIPackageType::Pursue;
         const bool escort = record.mPackageType == ESM4::AIPackageType::Escort
-            && !deliversToContainer(mWorld.mStore, record);
+            && !carriesEscortDelivery(mWorld.mStore, record);
         // A target names a threat to flee from. Location-only flee packages
         // instead name a place of safety and use the normal location route.
         const bool flee = record.mPackageType == ESM4::AIPackageType::FleeNotCombat
@@ -3717,7 +3739,7 @@ namespace MWMechanics
         std::optional<StableLocation> target;
         if (followLike || escort || flee || targetFallback)
             target = targetFor(record.mTargetData);
-        if (!target && !live.mState.mTarget.isNull() && !deliversToContainer(mWorld.mStore, record))
+        if (!target && !live.mState.mTarget.isNull() && !carriesEscortDelivery(mWorld.mStore, record))
             target = locationFor(live.mState.mTarget);
         if (target)
         {
@@ -4182,7 +4204,7 @@ namespace MWMechanics
             || record.mPackageType == ESM4::AIPackageType::Accompany
             || record.mPackageType == ESM4::AIPackageType::Pursue;
         const bool escort = record.mPackageType == ESM4::AIPackageType::Escort
-            && !deliversToContainer(mWorld.mStore, record);
+            && !carriesEscortDelivery(mWorld.mStore, record);
         const bool flee = record.mPackageType == ESM4::AIPackageType::FleeNotCombat
             && record.mTargetData.mKind != ESM4::PackageTargetKind::None;
         const bool targetFallback = record.mPackageType == ESM4::AIPackageType::Find
@@ -5135,9 +5157,9 @@ namespace MWMechanics
     {
         if (live.mState.mPackageType == ESM4::AIPackageType::Escort)
         {
-            // The container origin may be inside its collision mesh and above the courier's feet.
+            // A delivery's authored point can be offset from the courier's feet.
             const auto* current = package(live.mState.mPackage);
-            return current && deliversToContainer(mWorld.mStore, *current) ? sArrivalTolerance : 0.f;
+            return current && carriesEscortDelivery(mWorld.mStore, *current) ? sArrivalTolerance : 0.f;
         }
         if (live.mState.mPackageType == ESM4::AIPackageType::Eat)
         {
@@ -5460,19 +5482,23 @@ namespace MWMechanics
 
     bool OblivionAiService::prepareEscortCompletion(LiveActor& live, const ESM4::AIPackage& package, bool arrived)
     {
-        if (!deliversToContainer(mWorld.mStore, package))
+        const bool groundDelivery = dropsIngredientAtMarker(mWorld.mStore, package);
+        if (!groundDelivery && !deliversToContainer(mWorld.mStore, package))
             return true;
         if (!arrived)
         {
             setPhase(live, ESM4::PackagePhase::Resolve);
             return false;
         }
-        // For an escorted inventory object PTDT supplies a count. Publish the transfer
-        // before OnPackageDone can inspect the container or choose a new package.
+        // For carried cargo PTDT supplies a count. Publish the transfer before
+        // OnPackageDone inspects the result or chooses a new package.
         auto* scripts = mWorld.getOblivionScriptManager();
         const auto& target = package.mTargetData;
-        if (scripts && scripts->deliverPackageItem(ptrFor(live.mState.mActor),
-                ptrFor(package.mLocationData.mReferenceKey), target.mReferenceKey, target.mDistance))
+        const auto actor = ptrFor(live.mState.mActor);
+        const auto destination = ptrFor(package.mLocationData.mReferenceKey);
+        if (groundDelivery
+                ? mWorld.dropOblivionPackageIngredient(actor, target.mReferenceKey, target.mDistance, destination)
+                : scripts && scripts->deliverPackageItem(actor, destination, target.mReferenceKey, target.mDistance))
             return true;
         live.mState.mInterruptionReason = "delivery-item-unavailable";
         setPhase(live, ESM4::PackagePhase::Interrupted);

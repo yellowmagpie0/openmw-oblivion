@@ -2,6 +2,7 @@
 #define GAME_MWWORLD_WORLDIMP_H
 
 #include <osg/Timer>
+#include <osg/Vec2f>
 #include <osg/ref_ptr>
 
 #include <array>
@@ -379,6 +380,8 @@ namespace MWWorld
             const ESM::FormKey& target, float delta, bool scriptResult);
 
         void captureOblivionPhysicalState(ESM4::RuntimeState& state, const Ptr& player) const;
+        std::optional<Ptr> placeOblivionInventoryIngredient(const Ptr& actor, const Ptr& item, int count,
+            CellStore& destination, ESM::Position position, std::optional<osg::Vec2f> cursor = std::nullopt);
         void captureOblivionLooseWeaponState(ESM4::RuntimeState& state) const;
         void validateOblivionLooseWeaponState(const ESM4::RuntimeState& state) const;
 
@@ -690,6 +693,8 @@ namespace MWWorld
             const ESM::FormKey& key, int delta, const ESM::FormKey& owner = {}, bool dispatchAddEvent = false);
         std::optional<Ptr> dropOblivionInventoryIngredient(
             const Ptr& actor, const Ptr& item, size_t count, float cursorX, float cursorY);
+        bool dropOblivionPackageIngredient(
+            const Ptr& actor, const ESM::FormKey& ingredient, int count, const Ptr& marker);
         std::optional<Ptr> dropOblivionInventoryLooseItem(
             const Ptr& actor, const Ptr& item, size_t count, float cursorX, float cursorY);
         int oblivionAddPlayerInventoryItem(ESM4::RuntimeInventoryItem item, bool dispatchAddEvent = false);

@@ -2,6 +2,7 @@
 #include "class.hpp"
 #include "inventorystore.hpp"
 #include "oblivionscriptmanager.hpp"
+#include "scene.hpp"
 #include "../mwbase/environment.hpp"
 #include "../mwbase/luamanager.hpp"
 #include "../mwbase/windowmanager.hpp"
@@ -20,24 +21,24 @@
 
 namespace MWWorld
 {
-    std::optional<Ptr> World::dropOblivionInventoryIngredient(
-        const Ptr& actor, const Ptr& item, size_t count, float cursorX, float cursorY)
+    // A package supplies an authored placement instead of a camera hit. Both
+    // entry points publish the reference and debit the named stack together.
+    std::optional<Ptr> World::placeOblivionInventoryIngredient(
+        const Ptr& actor, const Ptr& item, int count, CellStore& destination, ESM::Position position,
+        std::optional<osg::Vec2f> cursor)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || item.isEmpty()) return std::nullopt;
         const ESM::RefId sourceId = item.getCellRef().getRefId();
-        const auto* id = sourceId.getIf<ESM::FormId>();
-        const auto* definition = id ? mStore.get<ESM4::Ingredient>().search(ESM::RefId(*id)) : nullptr;
+        const auto* definition = mStore.get<ESM4::Ingredient>().search(sourceId);
         if (!definition) return std::nullopt;
-        const auto base = mStore.get<ESM4::Ingredient>().findFormKey(ESM::RefId(*id));
+        const auto base = mStore.get<ESM4::Ingredient>().findFormKey(sourceId);
         if (!base || !base->isContent() || (definition->mFlags & ESM4::Rec_Deleted))
             throw std::invalid_argument("native ingredient drop has no winning base identity");
-        // Scriptless ingredients need persistent world identity too: the legacy
-        // dropped reference can survive one load but disappear after re-saving.
-        // The separately verified Nirnroot course still owns its OnAdd locals.
+        const bool playerSource = actor == getPlayerPtr();
         const bool scripted = !definition->mScriptId.isZeroOrUnset();
-        if (scripted && *base != ESM::FormKey::content("oblivion.esm", 0x4e940)) return std::nullopt;
-        if (actor != getPlayerPtr() || !actor.isInCell() || count != 1
-            || item.getCellRef().getCount() != 1
+        if (scripted && (!playerSource || *base != ESM::FormKey::content("oblivion.esm", 0x4e940)))
+            return std::nullopt;
+        if (!actor.isInCell() || count <= 0 || item.getCellRef().getCount() < count
+            || (playerSource && (count != 1 || item.getCellRef().getCount() != 1))
             || (scripted && (!mOblivionScriptManager || item.getCellRef().getNativeScriptOwner().isNull()))
             || (!scripted && !item.getCellRef().getNativeScriptOwner().isNull())
             || item.getCellRef().getNativeBoundSource()
@@ -47,89 +48,128 @@ namespace MWWorld
             || item.getCellRef().getNativeOwnershipRank()
             || !item.getCellRef().getNativeOwnershipGlobal().empty()
             || item.getContainerStore() != &actor.getClass().getContainerStore(actor))
-            throw std::invalid_argument("native ingredient drop requires its current supported singleton");
+            throw std::invalid_argument("native ingredient drop requires a supported source stack");
         const auto scriptOwner = item.getCellRef().getNativeScriptOwner();
         const auto extraScale = item.getCellRef().getNativeItemScale();
-        auto* cell = actor.getCell();
-        const auto* cellDefinition = mStore.get<ESM4::Cell>().search(cell->getCell()->getId());
-        const auto cellKey = mStore.get<ESM4::Cell>().findFormKey(cell->getCell()->getId());
-        if (!definition || !cellDefinition || !cellKey || !mNextOblivionDynamicSerial
-            || mNextOblivionDynamicSerial == std::numeric_limits<std::uint64_t>::max())
-            throw std::invalid_argument("native ingredient drop has no winning content or identity");
-        const auto serial = mNextOblivionDynamicSerial;
-        const auto key = ESM::FormKey::dynamic("native-reference", serial);
-        auto position = actor.getRefData().getPosition();
-        const auto hit = mRendering->castCameraToViewportRay(cursorX, cursorY, 200.f, true, true, false);
-        if (!hit.mHit)
-            throw std::invalid_argument("native ingredient drop requires a visible placement surface");
-        for (unsigned axis = 0; axis < 3; ++axis) position.pos[axis] = hit.mHitPointWorld[axis];
+        const auto* sourceCell = actor.getCell();
+        const auto* cellDefinition = mStore.get<ESM4::Cell>().search(destination.getCell()->getId());
+        const auto cellKey = mStore.get<ESM4::Cell>().findFormKey(destination.getCell()->getId());
+        if (!cellDefinition || !cellKey)
+            throw std::invalid_argument("native ingredient drop has no winning destination cell");
+        auto serial = prepareOblivionDynamicReferenceKey();
+        const auto key = serial->key();
+        if (cursor)
+        {
+            const auto hit = mRendering->castCameraToViewportRay(cursor->x(), cursor->y(), 200.f, true, true, false);
+            if (!hit.mHit)
+                throw std::invalid_argument("native ingredient drop requires a visible placement surface");
+            for (unsigned axis = 0; axis < 3; ++axis) position.pos[axis] = hit.mHitPointWorld[axis];
+        }
         position.rot[0] = position.rot[1] = 0;
         ESM4::Reference reference{};
-        reference.mFormKey = key; reference.mBaseKey = *base; reference.mBaseObj = definition->mId;
-        reference.mParentKey = *cellKey; reference.mParent = cellDefinition->mId;
-        reference.mPos = position; reference.mScale = item.getCellRef().getNativeItemScale().value_or(1.f);
-        auto insertion = cell->prepareInsertion(LiveCellRef<ESM4::Ingredient>(reference, definition));
-        const Ptr dropped(insertion->get(), cell);
+        reference.mFormKey = key;
+        reference.mBaseKey = *base;
+        reference.mBaseObj = definition->mId;
+        reference.mParentKey = *cellKey;
+        reference.mParent = cellDefinition->mId;
+        reference.mPos = position;
+        reference.mScale = item.getCellRef().getNativeItemScale().value_or(1.f);
+        auto insertion = destination.prepareInsertion(LiveCellRef<ESM4::Ingredient>(reference, definition));
+        const Ptr dropped(insertion->get(), &destination);
+        dropped.getCellRef().setCount(count);
         const std::array inserted{dropped};
         auto registration = mWorldModel.preparePtrReplacement({}, inserted);
         auto& inventory = actor.getClass().getInventoryStore(actor);
-        auto removal = inventory.prepareItemRemoval(item, 1);
+        auto removal = inventory.prepareItemRemoval(item, count);
+        if (removal->getCount() != count || removal->depletesEquipment()) return std::nullopt;
         std::unique_ptr<OblivionScriptManager::PreparedItemScriptTransfer> transfer;
         if (scripted) transfer = mOblivionScriptManager->prepareItemScriptTransfer(*base, scriptOwner, key);
-        if (!mOblivionDynamicReferenceIdentity)
-            mOblivionDynamicReferenceIdentity = std::make_shared<const char>();
         const std::weak_ptr<const char> identity = mOblivionDynamicReferenceIdentity;
-        auto lua = MWBase::Environment::get().getLuaManager()->prepareSceneAdditions(inserted);
+        auto& luaManager = *MWBase::Environment::get().getLuaManager();
+        const bool visible = playerSource || (mWorldScene && mWorldScene->isCellActive(destination));
+        auto lua = visible ? luaManager.prepareSceneAdditions(inserted) : nullptr;
         const auto valid = [&] {
-            return !identity.expired() && getPlayerPtr() == actor && actor.getCell() == cell
-                && mNextOblivionDynamicSerial == serial && cell->validatePreparedInsertion(*insertion)
-                // Inventory replacement can retire the borrowed item while the
-                // World and Player remain current. Check its owner first.
+            return !identity.expired() && (!playerSource || getPlayerPtr() == actor) && actor.getCell() == sourceCell
+                && serial->isValid() && destination.validatePreparedInsertion(*insertion)
                 && removal->isValid()
                 && item.getCellRef().getNativeScriptOwner() == scriptOwner
                 && item.getCellRef().hasNativeItemScale(extraScale)
-                && registration.isValid() && (!transfer || transfer->isValid()) && lua->isValid();
+                && registration.isValid() && (!transfer || transfer->isValid()) && (!lua || lua->isValid());
         };
-        auto& objects = mRendering->getObjects();
-        const auto model = dropped.getClass().getCorrectedModel(dropped);
         const auto rotation = Misc::Convert::makeOsgQuat(position);
-        auto view = objects.prepareModel(dropped, model, rotation, MWRender::Mask_Object, nullptr, valid);
-        bool physics = false;
-        try
+        if (visible)
         {
-            if (!valid() || !objects.commitModel(*view))
-                throw std::invalid_argument("native ingredient model admission became stale");
-            physics = true;
-            mPhysics->addObject(dropped, VFS::Path::Normalized(model), rotation);
-            if (!valid() || !objects.validatePublishedModel(*view))
-                throw std::invalid_argument("native ingredient drop became stale");
-        }
-        catch (...)
-        {
-            if (!identity.expired())
+            auto& objects = mRendering->getObjects();
+            const auto model = dropped.getClass().getCorrectedModel(dropped);
+            auto view = objects.prepareModel(dropped, model, rotation, MWRender::Mask_Object, nullptr, valid);
+            bool physics = false;
+            try
             {
-                if (physics) mPhysics->remove(dropped);
-                objects.rollbackModelAdmission(*view);
+                if (!valid() || !objects.commitModel(*view))
+                    throw std::invalid_argument("native ingredient model admission became stale");
+                physics = true;
+                mPhysics->addObject(dropped, VFS::Path::Normalized(model), rotation);
+                if (!valid() || !objects.validatePublishedModel(*view))
+                    throw std::invalid_argument("native ingredient drop became stale");
             }
-            throw;
+            catch (...)
+            {
+                if (!identity.expired())
+                {
+                    if (physics) mPhysics->remove(dropped);
+                    objects.rollbackModelAdmission(*view);
+                }
+                throw;
+            }
         }
-        // All identities, nodes and script locals are allocated before debit.
-        // No callbacks occur between the validated state publications.
-        if ((transfer && !transfer->commit()) || !removal->commit())
+        else if (!valid())
+            return std::nullopt;
+        // A serial handle also validates the reference registry. Advance it
+        // before publishing the prepared registration.
+        if (!serial->commit() || (transfer && !transfer->commit()) || !removal->commit() || (lua && !lua->commit()))
             throw std::logic_error("validated native ingredient transfer rejected");
-        if (!lua->commit())
-            throw std::logic_error("validated native ingredient Lua admission rejected");
-        cell->commitPreparedInsertion(*insertion);
+        destination.commitPreparedInsertion(*insertion);
         registration.commit();
-        ++mNextOblivionDynamicSerial;
         removal->notify();
-        if (identity.expired() || getPlayerPtr() != actor) return dropped;
+        if (identity.expired() || (playerSource && getPlayerPtr() != actor)) return dropped;
         if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
             windows->inventoryUpdated(actor);
-        if (identity.expired() || getPlayerPtr() != actor) return dropped;
+        if (identity.expired() || (playerSource && getPlayerPtr() != actor)) return dropped;
         if (mOblivionRuntimeState)
-            mOblivionRuntimeState->mPlayer.mInventory = captureOblivionInventory(actor);
-        MWBase::Environment::get().getLuaManager()->objectPlaced(dropped, actor, position.asVec3(), rotation);
+        {
+            if (playerSource)
+                mOblivionRuntimeState->mPlayer.mInventory = captureOblivionInventory(actor);
+            else if (auto* saved = findOblivionSavedReference(actor.getCellRef().getFormKey()))
+                saved->mInventory = captureOblivionInventory(actor);
+        }
+        if (visible) luaManager.objectPlaced(dropped, actor, position.asVec3(), rotation);
         return dropped;
+    }
+
+    std::optional<Ptr> World::dropOblivionInventoryIngredient(
+        const Ptr& actor, const Ptr& item, size_t count, float cursorX, float cursorY)
+    {
+        if (mGameProfile != ESM::GameProfile::Oblivion || item.isEmpty()
+            || !mStore.get<ESM4::Ingredient>().search(item.getCellRef().getRefId()))
+            return std::nullopt;
+        if (actor != getPlayerPtr() || !actor.isInCell() || count != 1 || item.getCellRef().getCount() != 1)
+            throw std::invalid_argument("native player ingredient drop requires a singleton");
+        return placeOblivionInventoryIngredient(actor, item, 1, *actor.getCell(),
+            actor.getRefData().getPosition(), osg::Vec2f(cursorX, cursorY));
+    }
+
+    bool World::dropOblivionPackageIngredient(
+        const Ptr& actor, const ESM::FormKey& ingredient, int count, const Ptr& marker)
+    {
+        const auto* definition = mStore.get<ESM4::Ingredient>().search(ingredient);
+        if (!definition || count <= 0 || actor.isEmpty() || !actor.isInCell() || !actor.getClass().isNpc()
+            || actor == getPlayerPtr() || marker.isEmpty() || !marker.isInCell())
+            return false;
+        auto& inventory = actor.getClass().getInventoryStore(actor);
+        const auto item = inventory.search(ESM::RefId(definition->mId));
+        if (item.isEmpty() || item.getCellRef().getCount() < count)
+            return false;
+        return placeOblivionInventoryIngredient(actor, item, count, *marker.getCell(),
+                   marker.getRefData().getPosition()).has_value();
     }
 }
