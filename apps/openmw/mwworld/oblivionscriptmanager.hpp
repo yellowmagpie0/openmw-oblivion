@@ -17,6 +17,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "../mwmechanics/obliviondoorstate.hpp"
 #include "ptr.hpp"
 #include "oblivionmaptravel.hpp"
 
@@ -33,6 +34,22 @@ namespace MWWorld
     {
     public:
         OblivionScriptManager(World& world, ESMStore& store, const std::vector<std::string>& contentFiles);
+
+        // Share a saved-reference index across one simulation pass. Structural
+        // edits discard the borrowed view, so subsequent queries see new rows.
+        class ScopedReferenceQueries
+        {
+            friend class OblivionScriptManager;
+            OblivionScriptManager& mOwner;
+            ScopedReferenceQueries* mPrevious;
+            std::optional<MWMechanics::OblivionSavedReferenceIndex> mIndex;
+
+        public:
+            explicit ScopedReferenceQueries(OblivionScriptManager& owner);
+            ~ScopedReferenceQueries();
+            ScopedReferenceQueries(const ScopedReferenceQueries&) = delete;
+            ScopedReferenceQueries& operator=(const ScopedReferenceQueries&) = delete;
+        };
 
         // Keep actual locals, quest nodes, speech queues and diagnostic state.
         // Prepare while dispatch is idle; mutation is blocked until detach.
@@ -216,6 +233,7 @@ namespace MWWorld
 
         World& mWorld;
         ESMStore& mStore;
+        ScopedReferenceQueries* mReferenceQueries = nullptr;
         ESM::FormKeyResolver mResolver;
         ObScript::CoverageRegistry mCoverage;
         ObScript::CompilationCache mCache;
@@ -323,6 +341,7 @@ namespace MWWorld
             const std::vector<ObScript::Value>& arguments, std::size_t argument,
             const ObScript::RuntimeContext& context) const;
         bool actorFlag(const ESM::FormKey& actor, const char* flag) const;
+        const MWMechanics::OblivionSavedReferenceIndex* referenceQueryIndex() const;
         ESM4::RuntimeReferenceState* referenceState(const ESM::FormKey& key);
         const ESM4::RuntimeReferenceState* referenceState(const ESM::FormKey& key) const;
         ESM4::RuntimeQuestState& questState(const ESM::FormKey& key);

@@ -124,24 +124,6 @@ namespace MWWorld
 {
     namespace
     {
-        struct ReferenceQueries
-        {
-            const OblivionScriptManager* mOwner = nullptr;
-            const MWMechanics::OblivionSavedReferenceIndex* mIndex = nullptr;
-        };
-        thread_local ReferenceQueries sReferenceQueries;
-
-        struct ScopedReferenceQueries
-        {
-            ReferenceQueries mPrevious = sReferenceQueries;
-            ScopedReferenceQueries(const OblivionScriptManager& owner,
-                const MWMechanics::OblivionSavedReferenceIndex& index)
-            {
-                sReferenceQueries = {&owner, &index};
-            }
-            ~ScopedReferenceQueries() { sReferenceQueries = mPrevious; }
-        };
-
         // Formatting arguments precede the literal button labels. Consume the
         // placeholders before handing the remaining labels to the existing UI.
         class NativeMessageFormatter : public Misc::MessageFormatParser
@@ -1756,6 +1738,20 @@ namespace MWWorld
         return std::unique_ptr<PreparedItemScriptTransfer>(new PreparedItemScriptTransfer(std::move(data)));
     }
 
+    OblivionScriptManager::ScopedReferenceQueries::ScopedReferenceQueries(OblivionScriptManager& owner)
+        : mOwner(owner)
+        , mPrevious(owner.mReferenceQueries)
+    {
+        if (owner.mWorld.mOblivionRuntimeState)
+            mIndex.emplace(owner.mWorld.mOblivionRuntimeState->mReferences);
+        owner.mReferenceQueries = this;
+    }
+
+    OblivionScriptManager::ScopedReferenceQueries::~ScopedReferenceQueries()
+    {
+        mOwner.mReferenceQueries = mPrevious;
+    }
+
     void OblivionScriptManager::update(double secondsPassed)
     {
         requireMutableRuntime();
@@ -1775,8 +1771,7 @@ namespace MWWorld
         // Script commands keep reference identities immutable; insertion and
         // save/restore can replace their vector. Every consumer validates the
         // borrowed view before use, just like the low-process AI batch.
-        const MWMechanics::OblivionSavedReferenceIndex references(mWorld.mOblivionRuntimeState->mReferences);
-        const ScopedReferenceQueries queries(*this, references);
+        ScopedReferenceQueries queries(*this);
         updateEffectVisuals(std::max(0.0, secondsPassed));
         mWorld.mLastOblivionScriptSeconds = secondsPassed;
         if (secondsPassed > 0 && (mElapsed == 0 || std::floor(mElapsed * 4) != std::floor((mElapsed + secondsPassed) * 4)))
@@ -2089,7 +2084,7 @@ namespace MWWorld
                     && ((std::get<std::int64_t>(it->second) | marker->mMapMarkerFlags) & 3) == 3))
                     continue;
             }
-            if (!mWorld.getOblivionReferenceEnabled(key, sReferenceQueries.mIndex).value_or(false))
+            if (!mWorld.getOblivionReferenceEnabled(key, referenceQueryIndex()).value_or(false))
                 continue;
             auto* saved = referenceState(key);
             if (!saved)
@@ -2232,10 +2227,9 @@ namespace MWWorld
             mWorld.mOblivionRuntimeState
                 = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
         auto& references = mWorld.mOblivionRuntimeState->mReferences;
-        if (sReferenceQueries.mOwner == this && sReferenceQueries.mIndex
-            && sReferenceQueries.mIndex->matches(references))
+        if (const auto* index = referenceQueryIndex())
         {
-            if (const auto* found = sReferenceQueries.mIndex->find(key))
+            if (const auto* found = index->find(key))
                 return const_cast<ESM4::RuntimeReferenceState*>(found);
         }
         else if (auto* found = mWorld.findOblivionSavedReference(key)) return found;
@@ -2494,11 +2488,21 @@ namespace MWWorld
         }
     }
 
+    const MWMechanics::OblivionSavedReferenceIndex* OblivionScriptManager::referenceQueryIndex() const
+    {
+        if (!mReferenceQueries || !mReferenceQueries->mIndex)
+            return nullptr;
+        if (mWorld.mOblivionRuntimeState
+            && mReferenceQueries->mIndex->matches(mWorld.mOblivionRuntimeState->mReferences))
+            return &*mReferenceQueries->mIndex;
+        mReferenceQueries->mIndex.reset();
+        return nullptr;
+    }
+
     const ESM4::RuntimeReferenceState* OblivionScriptManager::referenceState(const ESM::FormKey& key) const
     {
-        if (mWorld.mOblivionRuntimeState && sReferenceQueries.mOwner == this && sReferenceQueries.mIndex
-            && sReferenceQueries.mIndex->matches(mWorld.mOblivionRuntimeState->mReferences))
-            return sReferenceQueries.mIndex->find(key);
+        if (const auto* index = referenceQueryIndex())
+            return index->find(key);
         return mWorld.findOblivionSavedReference(key);
     }
 
@@ -3208,8 +3212,7 @@ namespace MWWorld
             return std::int64_t(0);
         }
         if (name == "getdisabled")
-            return std::int64_t(!mWorld.getOblivionReferenceEnabled(objectKey(),
-                sReferenceQueries.mOwner == this ? sReferenceQueries.mIndex : nullptr).value_or(true));
+            return std::int64_t(!mWorld.getOblivionReferenceEnabled(objectKey(), referenceQueryIndex()).value_or(true));
         if (name == "activate")
         {
             // An explicitly null parent ends a trap chain; it must not fall

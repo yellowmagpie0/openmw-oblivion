@@ -1750,6 +1750,11 @@ namespace MWMechanics
                 if (MWMechanics::OblivionAiService* oblivionAi = nativeWorld->getOblivionAiService())
                     oblivionAi->updateUnloaded(duration);
 
+            std::optional<MWWorld::OblivionScriptManager::ScopedReferenceQueries> referenceQueries;
+            if (nativeWorld)
+                if (auto* scripts = nativeWorld->getOblivionScriptManager())
+                    referenceQueries.emplace(*scripts);
+
             std::vector<MWWorld::Ptr> nativeCombatCandidates;
             if (aiActive && nativeWorld && nativeWorld->getOblivionAiService())
             {

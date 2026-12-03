@@ -5152,6 +5152,41 @@ TEST(OblivionTutorialAction, EnableQueryDiscardsBorrowedIndexAfterBackingStorage
     }
 }
 
+TEST(OblivionTutorialAction, ScopedScriptReferenceQueriesSeeFlagWritesAndNewReferences)
+{
+    const auto extra = cellGroup(0, ESM4::REC_CELL, record(ESM4::REC_CELL, 0xe40,
+        sub(ESM::fourCC("DATA"), bytes(std::uint16_t{ESM4::CELL_Interior}))))
+        + cellGroup(6, 0xe40, cellGroup(9, 0xe40, record(ESM4::REC_ACHR, 0xe41,
+            sub(ESM::fourCC("NAME"), bytes(0x800u))
+            + sub(ESM::fourCC("DATA"), bytes(std::array<float, 6>{})))));
+    SwitchFixture f(false, false, extra, 2, false);
+    auto& world = f.mFixture.mWorld;
+    auto& scripts = *world.getOblivionScriptManager();
+    const auto setUnconscious = [&](const ESM::FormKey& actor, bool value) {
+        ObScript::RuntimeContext context;
+        context.mSelf = actor;
+        scripts.call("SetUnconscious", {}, {std::int64_t(value)}, context, {});
+    };
+    const auto resident = f.mActor.getCellRef().getFormKey();
+    const auto offscreen = key(0xe41);
+    setUnconscious(resident, true);
+    const auto before = world.captureOblivionRuntimeState();
+    ASSERT_TRUE(std::ranges::none_of(before.mReferences,
+        [&](const auto& reference) { return reference.mKey == offscreen; }));
+    {
+        MWWorld::OblivionScriptManager::ScopedReferenceQueries queries(scripts);
+        EXPECT_TRUE(scripts.isUnconscious(resident));
+        setUnconscious(resident, false);
+        EXPECT_FALSE(scripts.isUnconscious(resident));
+
+        EXPECT_FALSE(scripts.isUnconscious(offscreen));
+        setUnconscious(offscreen, true);
+        EXPECT_TRUE(scripts.isUnconscious(offscreen));
+        EXPECT_FALSE(scripts.isUnconscious(resident));
+    }
+    EXPECT_TRUE(scripts.isUnconscious(offscreen));
+}
+
 TEST(OblivionEnableParent, ParentlessQueriesReadCurrentResidentFlagsAcrossLoadOrders)
 {
     for (const bool shifted : {false, true})
