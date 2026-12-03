@@ -4,7 +4,7 @@
   "initializer": "00417420",
   "creator_boundary": "00417220",
   "source_report_sha256": "74e29aba76f4901ada4cdd2e2957eea6c2e44b23f71be53eb1400df16088aae7",
-  "scope": "Compiled flag, data and resistance facts for original racial and birthsign passives, Dog Witbane, Undead Bone Resistances and the Spectral Sailor's Resist Normal Weapons. Registry, factory and effect lifecycle evidence is recorded separately.",
+  "scope": "Compiled flag, data and resistance facts for original racial and birthsign passives, Dog Witbane, Undead Bone Resistances, the Spectral Sailor's Resist Normal Weapons and the Savage Ogre's Weakness to Poison. Registry, factory and effect lifecycle evidence is recorded separately.",
   "records": [
     {
       "code": "WABR",
@@ -34,6 +34,12 @@
       "code": "WKMA",
       "flags": 16777343,
       "data": 64,
+      "resistance": 64
+    },
+    {
+      "code": "WKPO",
+      "flags": 16777343,
+      "data": 67,
       "resistance": 64
     },
     {
@@ -109,6 +115,12 @@
       "resistance": 4294967295
     }
   ],
+  "wkpo_evidence": {
+    "initializer_call": "0041795A",
+    "winning_mgef": "0018AB",
+    "passive_spell": "0088A1",
+    "local_evidence": "build/oblivion-compat/fighters-guild/masters-son-ogre-wkpo-native-30.txt"
+  },
   "rsnw_evidence": {
     "initializer_call": "0041818A",
     "winning_mgef": "001893",

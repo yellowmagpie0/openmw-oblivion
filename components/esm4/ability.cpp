@@ -95,6 +95,7 @@ namespace ESM4
             std::pair{ESM::fourCC("WKFR"), LoadedEffectSetting{0x100007f, 62}},
             std::pair{ESM::fourCC("WKSH"), LoadedEffectSetting{0x100007f, 68}},
             std::pair{ESM::fourCC("WKMA"), LoadedEffectSetting{0x100007f, 64}},
+            std::pair{ESM::fourCC("WKPO"), LoadedEffectSetting{0x100007f, 67}},
             std::pair{ESM::fourCC("STMA"), LoadedEffectSetting{0x1000112, 57}},
             std::pair{ESM::fourCC("SABS"), LoadedEffectSetting{0x1000072, 52}},
             std::pair{ESM::fourCC("FOSK"), LoadedEffectSetting{0x80072, 0}},

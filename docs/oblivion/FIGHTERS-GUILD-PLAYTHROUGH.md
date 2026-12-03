@@ -2,7 +2,7 @@
 
 Carry Bendu Olo's earned saves from enrollment to Guildmaster using the original contracts, dialogue and world interactions. The campaign uses difficulty −100 and the installed Oblivion master. The local input driver supplies movement and observation. Save checks inspect the binary runtime record.
 
-**Current checkpoint** — Bendu is a Swordsman and has completed Amelion’s Debt. Continue from `FightersGuildAmelionsDebtComplete` with Burz’s Advancement and Contract topics, then report to Modryn in Chorrol for The Master’s Son. The later contracts, Modryn’s remaining assignments, the Blackwood Company and Guildmaster duties remain open. The alternate Rat Problem ending, Biene’s direct payment option, and expulsion and reinstatement remain open. Preserve and document behaviors reproduced in original Oblivion.
+**Current checkpoint** — Bendu is a Protector in the Chamber of the Titans at stage 50 of The Master’s Son. `FightersGuildMastersSonOgreDefeated` records the first ogre’s defeat after a cold replay. Find Galtus Previa with Viranus, then return to Modryn to report. The later contracts, Modryn’s remaining assignments, the Blackwood Company and Guildmaster duties remain open. The alternate Rat Problem ending, Biene’s direct payment option, and expulsion and reinstatement remain open. Preserve and document behaviors reproduced in original Oblivion.
 
 ## Enrollment in Anvil
 
@@ -132,3 +132,11 @@ Bendu approached the tomb from Leyawiin’s North Gate and entered through 01523
 Bendu returned through the eastern chamber door and the tomb’s front exit. The Rock Wall and Wood Door stayed open on the return walk. He travelled to Water’s Edge and chose “Here are the sword and armor” (009213). Biene took both items and the contract reached stage 50. See `amelions-debt-tomb-return-29.log` and `amelions-debt-heirlooms-returned-save-29.log`.
 
 Burz’s Biene Amelion response (0091CF) paid 100 gold and awarded one Fame point. `FightersGuildAmelionsDebtComplete` in `build/bruma-integration/replay/fighters-den-complete-cold-29/user/saves/Bendu_Olo` contains stages 10, 20, 25, 30, 50 and 100 with the quest stopped. Bendu has 803 gold, 14 Fame, zero bounty and neither relic. See `amelions-debt-complete-save-29.log`.
+
+## The Master’s Son
+
+Burz promoted Bendu to Protector (033562) and sent him to Modryn (047421). Modryn’s Duties, Viranus Donton and Confidence responses set stages 10 and 20. Bendu recruited Viranus at the Donton house with the reply about keeping the assignment from his mother (02D724). Viranus followed through the house exit, Chorrol’s North Gate, the main Nonwyll Cavern entrance and the western door to the Chamber of the Titans. The Nonwyll entrance activated the proximity check at stage 50. See `masters-son-briefing-save-30.log`, `masters-son-house-exit-save-30.log`, `masters-son-nonwyll-approach-30.log` and `masters-son-stage-50-save-30.log`.
+
+At the first Savage Ogre (0869A2), Bendu, Viranus and the ogre completed repeated melee animations without resolving contact. The old binary reproduced the stall after a cold reload of `FightersGuildMastersSonOgreStandoff`. The ogre carries Ability 0088A1, whose sole effect is Weakness to Poison. The original executable initializer (0041795A) and winning effect definition (0018AB) assign it to actor value 67. The engine now applies the weakness through its passive actor-value path. See `masters-son-ogre-cold-no-contacts-30.log`, `masters-son-ogre-wkpo-native-30.txt` and `masters-son-ogre-wkpo-mgef-30.txt`.
+
+A cold replay of the same earned save on the corrected binary registered the ogre’s hit on Bendu and Viranus’s hits on the ogre. Viranus killed it and followed Bendu onward. The new save records the ogre dead, Viranus alive and the ogre’s −25 poison resistance modifier. See `masters-son-ogre-fixed-contacts-31.log`, `masters-son-ogre-defeated-save-31.log` and `masters-son-ogre-runtime-31.sha256`. The focused C++ checks passed all 20 component and two engine cases in `ogre-passive-focused-31`. All 638 Python tests passed in `ogre-passive-python-31` after the new codec fixture was given its matching placed reference.

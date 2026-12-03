@@ -2187,6 +2187,27 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         self.assertEqual(decoded["native_actor_values"][0]["passive_abilities"], [ability])
         self.assertEqual(state_io.encode_payload(decoded), payload)
 
+    def test_ogre_weakness_to_poison_retains_signed_modifier(self):
+        state = make_state()
+        state.update(schema_version=78, ai_rng_state=1)
+        ability = {"spell": "content:oblivion.esm:0088a1", "spell_type": 4,
+                   "effects": [[0, int.from_bytes(b"WKPO", "little"), 67, -25, 25]]}
+        key, base = "content:oblivion.esm:0869a2", "content:oblivion.esm:08699e"
+        state["references"] = [
+            {"key": key, "base": base, "cell": state["player"]["cell"],
+             "enabled": True, "deleted": False, "position": [0.] * 6, "inventory": [],
+             "custom_state": {}, "owner": None, "lock_level": 0}
+        ]
+        state["native_actor_values"] = [
+            {"actor": key, "base": base, "owner": 1, "process": 0,
+             "values": [[0., None, None, None] for _ in range(72)],
+             "passive_abilities": [ability]}
+        ]
+        payload = state_io.encode_payload(state)
+        decoded = state_io.decode_payload(payload)
+        self.assertEqual(decoded["native_actor_values"][0]["passive_abilities"], [ability])
+        self.assertEqual(state_io.encode_payload(decoded), payload)
+
     def test_passive_ownership_rejects_malformed_duplicates_and_unsupported_effects(self):
         state = make_state()
         state["schema_version"] = 18

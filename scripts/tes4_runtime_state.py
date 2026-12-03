@@ -1132,7 +1132,7 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
                 raise RuntimeStateError("TES4 passive ability ownership requires version 18")
             seen_spells = set()
             codes = {int.from_bytes(code.encode("ascii"), "little") for code in
-                ("WABR", "WKFI", "WKFR", "WKSH", "WKMA", "FOSP", "SABS", "STMA",
+                ("WABR", "WKFI", "WKFR", "WKSH", "WKMA", "WKPO", "FOSP", "SABS", "STMA",
                  "CHML", "FOAT", "FOSK", "FTHR", "DRAT", "RSFI", "RSPO", "RSDI", "RSMA", "RSFR", "RSNW", "RSPA")}
             for ability in check_collection(abilities, "passive ability ownership list"):
                 if not isinstance(ability, dict):
