@@ -136,6 +136,8 @@ In the isolated Oblivion 1.2.0416 comparison, the player crouched at the same ap
 
 An ambient greeting now checks whether the NPC detects a sneaking player. When a greeting ends partway to a wander destination, the NPC resumes the walk, including within the same room. In `dark-sutch-hidden-101` Bendu waited for the conversation and walked through the passage unseen. A separate process loaded the blocked save and both guards resumed their posts. The two saves are checked by `scripts/verify_dark_sutch_greeting.py`. The 736 AI and world tests in `unseen-greeting-engine-101` and all 2,387 engine tests in `campaign-engine-101` passed.
 
+On the abbey road, Bendu chose the highwayman’s 100-gold payment and kept all 112 gold. The stock result (0A31C8) passes a negative count to RemoveItem. The original Oblivion 1.2.0416 also kept the player’s purse unchanged when run with that count. The original probe is `TollNegativeCount.jpg` in `original-sutch-greeting-101`.
+
 ## Whodunit?
 
 Fafnir’s Dark08FafnirStand package (085D65) specifies a Wander radius of zero at FafnirStandRef (085D64), beside the manor door. The original `dark-whodunit-31` replay selected a pathgrid destination over 3,000 units from the marker. By the time Bendu looked for him, Fafnir was over 5,000 units away. The corrected `dark-summitmist-fafnir-32` process loaded the same accepted contract, recomputed the saved destination and reached the marker. Fafnir greeted Bendu on his approach, gave him the Summitmist Manor Key (0837D1) and set stage 15. Three saves are checked in `fafnir-stand-saves-accepted.log`. All 50 AI checks passed in `fafnir-stand-engine-32`.
