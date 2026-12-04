@@ -7,11 +7,10 @@ activation and magic controls. Learn quest spells as they become available and
 favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
-**Current checkpoint** — Bruma, Chorrol and Skingrad have sent their
-recommendations. Continue from `MagesGuildMageCheydinhalGuildWithRing.omwsave`
-in `build/bruma-integration/replay/mages-cheydinhal-vidkun-cold-18/user/saves/Bendu_Olo`.
-Cheydinhal is at stage 30. The Ring of Burden is recovered, Falcar has left,
-and Bendu needs to report to Deetsan and search Falcar's quarters. Four
+**Current checkpoint** — Bruma, Chorrol, Skingrad and Cheydinhal have sent
+their recommendations. Continue from `MagesGuildMageCheydinhalRecommendationCold.omwsave`
+in `build/bruma-integration/replay/mages-cheydinhal-complete-cold-22/user/saves/Bendu_Olo`.
+Bravil is next, with Kud-Ei and the Illusion recommendation. Three
 recommendations, the University assignments, and the Arch-Mage quests still
 need gameplay verification. Earana's linked spell quest remains available.
 
@@ -231,3 +230,13 @@ The record audit and gameplay checks are in `buoyancy-winning-records-18.json`,
 `build/oblivion-compat/mages-guild`. All 76 selected engine tests passed
 and all 642 Python tests passed in `buoyancy-checks-21`. The gameplay binary has SHA-256
 `3588bf8f7ccdc8899c41ac9f56a56e17c95bce0240ba1b158f2dcb25bb2e4300`.
+
+Deetsan sent Bendu to search Falcar's quarters at stage 80. Minor Latch Crack
+opened Falcar's level-7 drawers (00884D) with an effective magnitude of 17.6.
+Taking both Black Soul Gems advanced the quest to stage 90. Deetsan's reply
+(0175B2) took both gems and sent the recommendation. Stage 100 stopped the
+quest, removed the Well Key's quest-item flag and awarded one Fame point.
+A fresh process retained all four recommendations, the three taught spells,
+the recovered ring and the unchanged crime state. The stage-90, stage-100
+and cold save checks are in
+`build/oblivion-compat/mages-guild/cheydinhal-recommendation-22.log`.
