@@ -2,7 +2,7 @@
 
 Carry Bendu Olo's earned saves from enrollment to Guildmaster using the original contracts, dialogue and world interactions. The campaign uses difficulty −100 and the installed Oblivion master. The local input driver supplies movement and observation. Save checks inspect the binary runtime record.
 
-**Current checkpoint** — Bendu is a Defender and has completed The Stone of St. Alessia. Continue from `FightersGuildStoneColdVerified` for Burz’s Noble’s Daughter contract. Mystery at Harlun’s Watch, Modryn’s remaining assignments, the Blackwood Company and Guildmaster duties follow. The alternate Rat Problem ending, covering for Maglir, Biene’s direct payment option, and expulsion and reinstatement remain unplayed. Preserve and document behaviors reproduced in original Oblivion.
+**Current checkpoint** — Bendu is a Defender and has completed The Noble’s Daughter. Continue from `FightersGuildNobleColdVerified` for Burz’s Mystery at Harlun’s Watch contract. Modryn’s remaining assignments, the Blackwood Company and Guildmaster duties follow. The alternate Rat Problem ending, covering for Maglir, Biene’s direct payment option, and expulsion and reinstatement remain unplayed. Preserve and document behaviors reproduced in original Oblivion.
 
 ## Enrollment in Anvil
 
@@ -244,3 +244,15 @@ Bendu returned through Sedor’s entrance and brought the Stone to Cirroc. The S
 Bendu found Azzan in the Anvil Fighters Guild dining hall. His Contract response (00392E) paid 100 gold, awarded one Fame point and stopped the quest at stage 100. See `stone-azzan-reward-runtime-42.log` and `stone-complete-binary-42.log`.
 
 `FightersGuildStoneColdVerified` in `build/bruma-integration/replay/fighters-stone-cold-43/user/saves/Bendu_Olo` retains all six journal stages, the Stone with Cirroc, the three healing potions, both enabled gate path points, Defender rank, 1,203 gold, 21 Fame and zero bounty. See `stone-cold-runtime-43.sha256` and `stone-cold-binary-save-43.log`.
+
+## The Noble’s Daughter
+
+Burz’s Lord Rugdumph response (00BE7D) set stage 10. The quest moved Lady Rogbut (06B320) from the estate to the rescue site, revealed the estate marker and made the estate public. Bendu travelled from Lake Arrius Caverns and entered through 03157A. Lord Rugdumph’s Lady Rogbut response (00BE79) set stage 20. See `noble-accepted-binary-43.log`, `noble-estate-entry-43.log` and `noble-rescue-lead-binary-43.log`.
+
+Bendu discovered the estate marker, opened its exterior Iron Gate (085DF3) and walked to Rogbut’s clearing. He switched to Flare after his dagger swings missed the first ogre from below the slope. Two projectiles defeated each ogre. The third death advanced the quest to stage 30. The save credits all three deaths to Bendu and retains Rogbut alive. See `noble-estate-marker-gate-43.log`, `noble-ogre-flare-fights-43.log`, `noble-ogre-deaths-43.log` and `noble-ogres-defeated-binary-43.log`.
+
+Rogbut’s greeting (00BE78) started her Follow package (00BE9F). Bendu walked her back through the northern Wooden Gate (085DCA) and entered the estate normally. Rogbut followed him through 03157A. The save before the turn-in records both actors inside, with Rogbut still following Bendu. Rugdumph’s greeting (00BE67) awarded Rugdumph’s Sword (00BEA6) and set stage 40. See `noble-escort-midway-binary-43.log`, `noble-estate-arrival-escort-binary-43.log`, `noble-rogbut-inside-binary-43.log` and `noble-lord-reward-binary-43.log`.
+
+Burz returned from his morning walk to the Cheydinhal guild. His stock greeting (00BE61) still told Bendu to find Rogbut because its conditions include stage 40. The Lady Rogbut topic (00BE7E) accepted the report, paid 100 gold, awarded one Fame point and stopped the quest at stage 100. The estate reverted to private access, the essential flags cleared on both Rogbut and her father, and Mystery at Harlun’s Watch became available. See `noble-burz-greeting-authored-43.txt`, `noble-burz-reward-runtime-43.log` and `noble-complete-binary-43.log`.
+
+`FightersGuildNobleColdVerified` in `build/bruma-integration/replay/fighters-noble-cold-44/user/saves/Bendu_Olo` retains the five journal stages, Rogbut alive at the estate, all three ogre deaths, Rugdumph’s Sword, and the next contract. Bendu is still a Defender, with 1,303 gold, 22 Fame and zero bounty. See `noble-cold-runtime-44.sha256` and `noble-cold-binary-44.log`.
