@@ -10,10 +10,10 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 **Current checkpoint** — All seven recommendations and University admission
 are complete. Bendu is a Conjurer and has completed A Mage's Staff,
 Ulterior Motives and Vahtacen's Secret. Necromancer's Moon is at stage 50.
-Continue from `MagesGuildMageNecromancersMoonDarkFissureLead` in
-`build/bruma-integration/replay/mages-necromancers-moon-book-cold-67/user/saves/Bendu_Olo`.
-Travel to Dark Fissure to investigate the altar and report back. The remaining University
-assignments and Arch-Mage quests are open.
+Continue from `MagesGuildMageNecromancersMoonFissureRidge` in
+`build/bruma-integration/replay/mages-necromancers-moon-dark-fissure-68/user/saves/Bendu_Olo`.
+Reach Dark Fissure, investigate the altar and report back. The remaining
+University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
 
@@ -785,3 +785,16 @@ world map and enabled the Worm Anchorite. A fresh process restored stage 50
 with Falcar's note still in Bendu's inventory and the Handwritten Note in
 the enabled Anchorite's inventory. See
 `build/oblivion-compat/mages-guild/necromancers-moon-clue-runtime-68.log`.
+
+Bendu equipped the Robe of the Conjurer through the inventory. The winning
+enchantment (0748AC) grants two points each of Intelligence, Willpower and
+Conjuration. The equipped save kept all three modifiers at zero. In
+Cheydinhal, Trayvond's dialogue offered no way to buy Soul Trap. The original
+game offered the spell through his spell service. Both fidelity gaps are open.
+
+The isolated original-game altar probe reached stage 60 with a normal player
+Soul Trap cast during the Shade. The altar exchanged a Grand Soul Gem for a
+Black Soul Gem and flashed magenta. In an earlier sample, the Worm Anchorite
+reached the altar, deposited a Grand Soul Gem and completed his dialogue
+sequence while the gem and stage 50 persisted. See the observations and
+hash ledger in `build/bruma-integration/replay/original-necromancers-moon-altar-69`.
