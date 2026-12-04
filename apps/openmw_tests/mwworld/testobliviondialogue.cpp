@@ -1958,6 +1958,29 @@ TEST(OblivionTutorialAction, GetDistanceOnlyTriggersInsideTheMarkersCoordinateSp
     EXPECT_EQ(f.calls(), 2);
 }
 
+TEST(OblivionTutorialAction, DialogueGameHourKeepsItsFractionAcrossTheAmbushThreshold)
+{
+    const auto global = record(ESM4::REC_GLOB, 0xe42,
+        sub(ESM::fourCC("EDID"), std::string("GameHour\0", 9))
+        + sub(ESM::fourCC("FNAM"), "s") + sub(ESM::fourCC("FLTV"), bytes(0.f)));
+    SwitchFixture f(true, false, global, 1, false);
+    auto& world = f.mFixture.mWorld;
+    ESM4::PackageCondition condition{};
+    condition.mFunction = 74; // GetGlobalValue
+    condition.mParameter1.mReferenceKey = key(0xe42);
+    condition.mOperator = ESM4::ConditionOperator::Greater;
+    condition.mComparisonValue = 2.f;
+
+    ASSERT_EQ(world.getGlobalVariableType(MWWorld::Globals::sGameHour), 's');
+    for (const float hour : {1.75f, 2.f, 2.25f})
+    {
+        world.setGlobalFloat(MWWorld::Globals::sGameHour, hour);
+        EXPECT_EQ(world.getOblivionAiService()->evaluateDialogueConditions(f.mActor,
+            world.getPlayerPtr(), std::span(&condition, 1)),
+            hour > 2.f ? ESM4::ConditionResult::True : ESM4::ConditionResult::False);
+    }
+}
+
 TEST(OblivionTutorialAction, FreshOffscreenActorsSpreadWorkAndRestoreTheirDeadlines)
 {
     std::string actors;

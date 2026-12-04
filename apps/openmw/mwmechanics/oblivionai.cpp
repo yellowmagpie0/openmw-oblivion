@@ -1740,6 +1740,9 @@ namespace MWMechanics
             const ESM4::GlobalVariable* global = mWorld.mStore.search<ESM4::GlobalVariable>(key);
             if (global == nullptr || global->mEditorId.empty())
                 return std::nullopt;
+            // Native GetGlobalValue reads the fractional clock for GameHour.
+            if (Misc::StringUtils::ciEqual(global->mEditorId, "GameHour"))
+                return now().mHour;
             return static_cast<double>(mWorld.mGlobalVariables[MWWorld::GlobalVariableName(global->mEditorId)].getFloat());
         };
         const std::function<std::optional<double>(const ESM::FormKey&)> resolveGlobal = context.mResolveGlobal;
@@ -2858,6 +2861,8 @@ namespace MWMechanics
             const ESM4::GlobalVariable* global = mWorld.mStore.search<ESM4::GlobalVariable>(key);
             if (global == nullptr || global->mEditorId.empty())
                 return std::nullopt;
+            if (Misc::StringUtils::ciEqual(global->mEditorId, "GameHour"))
+                return now().mHour;
             return static_cast<double>(mWorld.mGlobalVariables[MWWorld::GlobalVariableName(global->mEditorId)].getFloat());
         };
         const auto resolveGlobal = context.mResolveGlobal;

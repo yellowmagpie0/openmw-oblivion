@@ -9,10 +9,10 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — All seven recommendations and University admission
 are complete. Bendu is a Journeyman, A Mage's Staff is complete, and
-Ulterior Motives is at stage 30. Continue from
-`MagesGuildMageUlteriorAmbushInvited` in
-`build/bruma-integration/replay/mages-ulterior-wait-fixed-47/user/saves/Bendu_Olo`.
-Follow the lead west of Skingrad and use the fire staff in the field.
+Ulterior Motives is at stage 40. Continue from
+`MagesGuildMageUlteriorCountMessage` in
+`build/bruma-integration/replay/mages-ulterior-clock-fixed-48/user/saves/Bendu_Olo`.
+Deliver Hassildor's message to Raminus.
 The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -574,3 +574,21 @@ The receipt, debugger stack, and 107 passing focused checks are under
 `build/oblivion-compat/mages-guild` in `ulterior-wait-runtime-47.log`,
 `ulterior-wait-caller-stack-47.log` and
 `ulterior-wait-engine-47/verification.json`.
+
+At the nighttime meeting, Mercator repeated his directions even though
+the clock was past 2 a.m. The dialogue evaluator read the short GameHour
+mirror as 2 and rejected the authored condition that requires a time
+greater than 2. Original Oblivion 1.2.0416 evaluates GetGlobalValue at
+`004F7330`, where it reads the float at global form offset `24h`. AI and
+dialogue conditions now use the owned fractional clock for GameHour.
+
+From the exact road save, Bendu used the ordinary one-hour wait and
+approached Mercator. The dialogue read 2.31271 and selected the ambush
+greeting (035A13). Bendu defeated all three attackers with three fire
+staff shots, spending 60 charge with no crimes recorded. Hassildor
+survived, approached for his authored conversation, and gave Bendu the
+message for Raminus (022B6C, stage 40). The runtime receipt, original
+instructions, and 13 passing focused checks are under
+`build/oblivion-compat/mages-guild` in `ulterior-clock-runtime-48.log`,
+`original-global-condition-48.txt` and
+`ulterior-clock-engine-48/verification.json`.
