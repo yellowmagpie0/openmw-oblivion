@@ -2693,7 +2693,9 @@ namespace MWMechanics
         const auto id = item == inventory.end() ? ESM::RefId{}
             : MWWorld::OblivionProfileServices::nativeItemId(world->getStore(), item->getCellRef().getRefId());
         const auto* weapon = world->getStore().get<ESM4::Weapon>().search(id);
-        const auto inputs = weapon ? MWWorld::resolveOblivionStaffCastInputs(world->getStore(), *weapon) : std::nullopt;
+        const auto inputs = weapon
+            ? MWWorld::resolveOblivionStaffCastInputs(world->getStore(), *weapon, world->getOblivionScriptManager())
+            : std::nullopt;
         if (!inputs || stats.getDrawState() != DrawState::Weapon)
         { if (pending) stop(); return false; }
         getActiveWeapon(mPtr, &mWeaponType);

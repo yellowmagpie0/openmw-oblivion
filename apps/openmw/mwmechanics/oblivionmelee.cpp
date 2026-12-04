@@ -689,7 +689,8 @@ namespace MWMechanics
             const auto id = MWWorld::OblivionProfileServices::nativeItemId(world.getStore(), item.getCellRef().getRefId());
             const auto* weapon = world.getStore().get<ESM4::Weapon>().search(id);
             if (!weapon || item.getCellRef().getItemCondition(weapon->mData.health) <= 0) return {};
-            return MWWorld::resolveOblivionStaffCastInputs(world.getStore(), *weapon);
+            return MWWorld::resolveOblivionStaffCastInputs(
+                world.getStore(), *weapon, nativeWorld->getOblivionScriptManager());
         };
         if (staffItem == staffInventory.end() && !combat->findSpellCast(key)
             && (!priorMelee || (!priorMelee->mStrike && !priorMelee->mReaction)))

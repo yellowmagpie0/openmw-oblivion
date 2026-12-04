@@ -20,6 +20,7 @@ namespace MWWorld
     class Ptr;
     class ConstPtr;
     class World;
+    class OblivionScriptManager;
 
     VFS::Path::Normalized oblivionMagicEffectModel(const ESM4::EffectSetting& effect);
     const ESM4::EffectSetting* resolveOblivionSelfFireWeakness(const ESMStore& store, const ESM4::Spell& spell);
@@ -164,7 +165,7 @@ namespace MWWorld
     std::optional<OblivionTargetDamage> resolveOblivionScriptedUtilitySpell(
         const ESMStore& store, const ESM4::Spell& spell);
     std::optional<OblivionStaffCastInputs> resolveOblivionStaffCastInputs(
-        const ESMStore& store, const ESM4::Weapon& weapon);
+        const ESMStore& store, const ESM4::Weapon& weapon, const OblivionScriptManager* scripts = nullptr);
 
     // Audited single-use BOOK/ENCH target-fire source. Item selection is
     // independent of learned spells; the admitted cast owns its spent source.

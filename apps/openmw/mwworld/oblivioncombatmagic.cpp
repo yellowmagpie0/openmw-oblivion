@@ -1779,10 +1779,15 @@ namespace MWWorld
     }
 
     std::optional<OblivionStaffCastInputs> resolveOblivionStaffCastInputs(
-        const ESMStore& store, const ESM4::Weapon& weapon)
+        const ESMStore& store, const ESM4::Weapon& weapon, const OblivionScriptManager* scripts)
     {
-        if ((weapon.mFlags & ESM4::Rec_Deleted) || weapon.mData.type != 4
-            || !weapon.mScriptId.isZeroOrUnset()) return {};
+        if ((weapon.mFlags & ESM4::Rec_Deleted) || weapon.mData.type != 4) return {};
+        // Inventory-only acquisition and equip events do not own the attack.
+        if (!weapon.mScriptId.isZeroOrUnset())
+        {
+            const auto key = store.get<ESM4::Weapon>().findFormKey(ESM::RefId(weapon.mId));
+            if (!scripts || !key || !scripts->hasStatelessInventoryEvents(*key)) return {};
+        }
         const auto* enchantment = store.get<ESM4::Enchantment>().search(weapon.mEnchantment);
         if (!enchantment || (enchantment->mFlags & ESM4::Rec_Deleted) || !enchantment->mData
             || enchantment->mData->mType != 1) return {};
@@ -1830,7 +1835,8 @@ namespace MWWorld
         if (item == inventory.end()) return false;
         const auto id = OblivionProfileServices::nativeItemId(mStore, item->getCellRef().getRefId());
         const auto* weapon = mStore.get<ESM4::Weapon>().search(id);
-        const auto inputs = weapon ? resolveOblivionStaffCastInputs(mStore, *weapon) : std::nullopt;
+        const auto inputs = weapon ? resolveOblivionStaffCastInputs(mStore, *weapon, getOblivionScriptManager())
+                                   : std::nullopt;
         if (!inputs || inputs->mEnchantment != enchantment || !std::isfinite(chargeCost) || chargeCost < 0
             || inputs->mAuthoredChargeCost != chargeCost || !item->getCellRef().supportsNativeItemCondition()) return false;
         const float rawCharge = item->getCellRef().getEnchantmentCharge();

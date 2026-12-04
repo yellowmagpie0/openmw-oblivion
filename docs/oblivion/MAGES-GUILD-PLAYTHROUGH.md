@@ -8,13 +8,13 @@ favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — All seven recommendations and University admission
-are complete. Bendu is an Apprentice and A Mage's Staff is at stage 40.
-Continue from `MagesGuildMageStaffUniversityGateCrossed` in
-`build/bruma-integration/replay/mages-staff-university-fixed-43/user/saves/Bendu_Olo`.
-Take the unfinished staff to Delmar in the Chironasium. The rest of the University
-assignments and Arch-Mage quests remain open. Earana's linked spell quest
-remains available. Caminalda's NPC casting and the apprentice robe's worn
-enchantment remain fidelity gaps.
+are complete. Bendu is an Apprentice and A Mage's Staff is at stage 100.
+Continue from `MagesGuildMageStaffFireShotCold` in
+`build/bruma-integration/replay/mages-staff-fire-cold-46/user/saves/Bendu_Olo`.
+Speak to Raminus for Ulterior Motives and use the fire staff in the field.
+The remaining University assignments and Arch-Mage quests are open.
+Earana's linked spell quest remains available. Caminalda's NPC casting and
+the apprentice robe's worn enchantment remain fidelity gaps.
 
 ## Bruma Recommendation
 
@@ -540,7 +540,17 @@ and `chironasium-engine-45/verification.json` under
 Bendu commissioned Delmar's fire staff, waited for it to be ready, and took
 it from the Chironasium cupboard through normal interaction. The reward's
 acquisition script completed A Mage's Staff at stage 100 and opened Ulterior
-Motives. The current campaign checkpoint is `MagesGuildMageStaffFireEquipped`
-in `mages-staff-chironasium-fixed-45`. The first ordinary attack left its
-charge at 800 and produced no staff cast. Verify and repair that attack path
-before advancing the next assignment.
+Motives. The first ordinary attack left its charge at 800 because the staff
+cast resolver rejected all attached weapon scripts. The fire staff (0E9448)
+has only the stock acquisition event. The resolver now accepts inventory-only
+scripts through the script manager's existing stateless event check.
+
+The earned `MagesGuildMageStaffFireEquipped` save fired once through normal
+input with the fix. The cast spent 20 charge, matching the original 800-to-780
+result, and preserved Magicka, crime state and the reward's script instance.
+A fresh process retained the 780 charge and completed quest without another
+cast or acquisition event. The runtime receipt is `staff-fire-cold-46.log` in
+`build/oblivion-compat/mages-guild`. The replay binary has SHA-256
+`070a1cd52a747b46835d52f8c3df7e212643e08b1fc418a9ed7b8f82715c3daa`.
+The stock comparison is in `original-mages-staff-and-robe-43` under
+`build/bruma-integration/replay`.
