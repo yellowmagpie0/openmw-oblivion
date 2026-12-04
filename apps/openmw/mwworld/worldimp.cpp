@@ -7108,6 +7108,8 @@ namespace MWWorld
                 }
             }
         }
+        if (processEffects)
+            updateOblivionWornFireDamage(*this, actor, key, player, duration);
         return true;
     }
 

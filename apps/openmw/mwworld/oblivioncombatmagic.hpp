@@ -11,7 +11,7 @@
 #include <components/vfs/pathutil.hpp>
 #include <components/esm4/potionattributes.hpp>
 #include <components/esm4/ingredientuse.hpp>
-namespace ESM4 { struct EffectSetting; struct Potion; struct Ingredient; struct RuntimeState; struct Book; struct SpellCastState; struct Spell; struct Weapon; struct RuntimeReferenceState; }
+namespace ESM4 { struct EffectSetting; struct Enchantment; struct Potion; struct Ingredient; struct RuntimeState; struct Book; struct SpellCastState; struct Spell; struct Weapon; struct RuntimeReferenceState; }
 namespace MWBase { class World; }
 
 namespace MWWorld
@@ -63,6 +63,9 @@ namespace MWWorld
 
     std::optional<std::array<float, 3>> resolveOblivionSpellRestoration(
         const ESMStore& store, const ESM4::Spell& spell);
+
+    std::optional<float> resolveOblivionWornFireDamage(const ESMStore& store, const ESM4::Enchantment& enchantment);
+    void updateOblivionWornFireDamage(World& world, const Ptr& actor, const ESM::FormKey& key, bool player, float duration);
 
     // Touch traps affect Player. An area impact records each exposed actor and
     // its damage multiplier, so moving away or reloading does not cancel the burn.

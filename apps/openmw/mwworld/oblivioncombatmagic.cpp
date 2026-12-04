@@ -35,6 +35,8 @@
 #include <components/esm3/loadalch.hpp>
 #include <components/esm3/loadmgef.hpp>
 #include <components/esm4/loadmgef.hpp>
+#include <components/esm4/loadarmo.hpp>
+#include <components/esm4/loadclot.hpp>
 #include <components/esm4/loadligh.hpp>
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/combatsettings.hpp>
@@ -952,6 +954,74 @@ namespace MWWorld
         Log(Debug::Info) << "TES4 environmental fire cast: source=" << key.serialize()
             << " spell=" << spell.serialize() << " magnitude=" << effect->mMagnitude << " duration=" << effect->mDuration;
         return true;
+    }
+
+    std::optional<float> resolveOblivionWornFireDamage(const ESMStore& store, const ESM4::Enchantment& enchantment)
+    {
+        if ((enchantment.mFlags & ESM4::Rec_Deleted) || !enchantment.mData
+            || enchantment.mData->mType != 3 || enchantment.mEffects.size() != 1)
+            return std::nullopt;
+        if (const auto* winner = store.getFormKeyIndex().winner(enchantment.mFormKey);
+            winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_ENCH))
+            return std::nullopt;
+        const auto& effect = enchantment.mEffects.front();
+        if (effect.mId != ESM::fourCC("FIDG") || effect.mActorValue != 8 || effect.mRange
+            || effect.mArea || effect.mDuration || !effect.mMagnitude || effect.mScriptEffect)
+            return std::nullopt;
+        const auto* definition = ingredientEffectDefinition(store, effect.mId);
+        if (!definition || !definition->mData || definition->mData->mAssociatedData != 8
+            || definition->mData->mResistanceActorValue != 61)
+            return std::nullopt;
+        return static_cast<float>(effect.mMagnitude);
+    }
+
+    void updateOblivionWornFireDamage(World& world, const Ptr& actor, const ESM::FormKey& key, bool player, float duration)
+    {
+        auto& combat = *world.getOblivionCombatService();
+        const auto* life = combat.findActorLife(key);
+        if (duration <= 0 || !life || life->mPhase != ESM4::ActorLifePhase::Alive
+            || (!player && actor.getType() != ESM::REC_NPC_4) || (player && world.getGodModeState()))
+            return;
+
+        const auto& store = world.getStore();
+        const auto& inventory = actor.getClass().getInventoryStore(actor);
+        float damageRate = 0;
+        for (int slot = 0; slot < InventoryStore::Slots; ++slot)
+        {
+            const auto worn = inventory.getSlot(slot);
+            if (worn == inventory.end())
+                continue;
+            const auto id = OblivionProfileServices::nativeItemId(store, worn->getCellRef().getRefId());
+            ESM::FormId enchantmentId;
+            if (const auto* clothing = store.get<ESM4::Clothing>().search(id))
+                enchantmentId = clothing->mEnchantment;
+            else if (const auto* armor = store.get<ESM4::Armor>().search(id))
+                enchantmentId = armor->mEnchantment;
+            if (enchantmentId.isZeroOrUnset())
+                continue;
+            if (const auto* enchantment = store.get<ESM4::Enchantment>().search(ESM::RefId(enchantmentId)))
+                damageRate += resolveOblivionWornFireDamage(store, *enchantment).value_or(0.f);
+        }
+        if (damageRate == 0)
+            return;
+
+        const auto currentValue = [&](std::uint8_t index) {
+            return player ? combat.getPlayerValue(index) : combat.getNonPlayerValue(actor, index);
+        };
+        const float damage = damageRate * duration * std::max(0.f, 1.f - currentValue(61) / 100.f)
+            * std::max(0.f, 1.f - currentValue(64) / 100.f);
+        if (!std::isfinite(damage))
+            throw std::invalid_argument("nonfinite worn fire damage");
+        if (damage <= 0)
+            return;
+        const bool essential = actor.getClass().isEssential(actor);
+        const auto recovery = essential ? resolveOblivionEssentialRecoverySettings(store) : ESM4::EssentialRecoverySettings{};
+        if (player)
+            combat.changePlayerHealth(world.getPlayer(), -damage, key, essential, recovery,
+                resolveOblivionPlayerDynamicBaseSettings(store), false);
+        else
+            combat.changeNonPlayerHealth(actor, -damage, key, essential, recovery);
+        Log(Debug::Verbose) << "TES4 worn fire tick: actor=" << key.serialize() << " damage=" << damage;
     }
 
     void World::updateOblivionEnvironmentalFire(float duration)

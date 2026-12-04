@@ -512,13 +512,14 @@ TEST(OblivionMagicContent, NoviceBonemealResolvesSignedProfileAndRechecksSavedPo
 
 namespace
 {
-    std::string flashBoltEnchantment(unsigned type = 0, unsigned duration = 0, unsigned magnitude = 20)
+    std::string flashBoltEnchantment(unsigned type = 0, unsigned duration = 0, unsigned magnitude = 20,
+        unsigned range = 2)
     {
         return record(ESM4::REC_ENCH, 0x5c057,
             sub(ESM::fourCC("ENIT"), bytes(type) + bytes(52u) + bytes(52u) + bytes(0u))
             + sub(ESM::fourCC("EFID"), bytes(ESM::fourCC("FIDG")))
             + sub(ESM::fourCC("EFIT"), bytes(ESM::fourCC("FIDG")) + bytes(magnitude)
-                + bytes(0u) + bytes(duration) + bytes(2u) + bytes(8u)));
+                + bytes(0u) + bytes(duration) + bytes(range) + bytes(8u)));
     }
 
     std::string flashBoltBook(unsigned flags = 1)
@@ -545,6 +546,29 @@ namespace
         if (!book) throw std::runtime_error("missing fixture scroll");
         return MWWorld::resolveOblivionScrollDamage(fixture.mStore, *book);
     }
+}
+
+TEST(OblivionCombatMagicStore, WornFireRequiresASingleConstantSelfEffectOnApparel)
+{
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, { flashBoltEnchantment(3, 0, 150, 0), flashBoltEffect() });
+    const auto key = ESM::FormKey::content("oblivion.esm", 0x5c057);
+    const auto* original = fixture.mStore.search<ESM4::Enchantment>(key);
+    ASSERT_TRUE(original);
+    EXPECT_EQ(MWWorld::resolveOblivionWornFireDamage(fixture.mStore, *original), 150.f);
+
+    auto unsupported = *original;
+    unsupported.mData->mType = 2;
+    EXPECT_FALSE(MWWorld::resolveOblivionWornFireDamage(fixture.mStore, unsupported));
+    unsupported = *original;
+    unsupported.mEffects.front().mDuration = 1;
+    EXPECT_FALSE(MWWorld::resolveOblivionWornFireDamage(fixture.mStore, unsupported));
+    unsupported = *original;
+    unsupported.mEffects.front().mRange = 2;
+    EXPECT_FALSE(MWWorld::resolveOblivionWornFireDamage(fixture.mStore, unsupported));
+    unsupported = *original;
+    unsupported.mEffects.push_back(original->mEffects.front());
+    EXPECT_FALSE(MWWorld::resolveOblivionWornFireDamage(fixture.mStore, unsupported));
 }
 
 TEST(OblivionCombatMagicStore, FlashBoltScrollRequiresCompleteWinningNativeItemAndEffect)
