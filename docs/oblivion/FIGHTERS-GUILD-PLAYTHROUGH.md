@@ -2,7 +2,7 @@
 
 Carry Bendu Olo's earned saves from enrollment to Guildmaster using the original contracts, dialogue and world interactions. The campaign uses difficulty −100 and the installed Oblivion master. The local input driver supplies movement and observation. Save checks inspect the binary runtime record.
 
-**Current checkpoint** — Bendu is a Guardian and has reported Viranus’s death to Modryn. Continue from `FightersGuildForsakenColdVerified` for Azzan’s Stone of St. Alessia contract and Burz’s Noble’s Daughter contract. Mystery at Harlun’s Watch, Modryn’s remaining assignments, the Blackwood Company and Guildmaster duties follow. The alternate Rat Problem ending, covering for Maglir, Biene’s direct payment option, and expulsion and reinstatement remain unplayed. Preserve and document behaviors reproduced in original Oblivion.
+**Current checkpoint** — Bendu is a Defender and has completed The Stone of St. Alessia. Continue from `FightersGuildStoneColdVerified` for Burz’s Noble’s Daughter contract. Mystery at Harlun’s Watch, Modryn’s remaining assignments, the Blackwood Company and Guildmaster duties follow. The alternate Rat Problem ending, covering for Maglir, Biene’s direct payment option, and expulsion and reinstatement remain unplayed. Preserve and document behaviors reproduced in original Oblivion.
 
 ## Enrollment in Anvil
 
@@ -230,3 +230,17 @@ Bendu travelled from Undertow Cavern to the mine, discovered its marker and ente
 Bendu returned through both mine doors and reported to Modryn in the Chorrol Fighters Guild. Modryn’s Viranus Donton response (02F9E3) took the journal, awarded one Fame point and stopped the quest at stage 100. Both The Stone of St. Alessia and The Noble’s Daughter started at stage 0. See `forsaken-backtrack-d-41.log`, `forsaken-modryn-reward-runtime-41.log` and `forsaken-complete-binary-save-41.log`.
 
 `FightersGuildForsakenColdVerified` in `build/bruma-integration/replay/fighters-forsaken-cold-42/user/saves/Bendu_Olo` retains stages 5, 10, 20, 30 and 100, Viranus’s body in the Lost Passages, both unlocked contracts, Guardian rank, 1,103 gold, 20 Fame and zero bounty. See `forsaken-cold-runtime-42.sha256` and `forsaken-cold-binary-save-42.log`.
+
+## The Stone of St. Alessia
+
+Azzan’s greeting (00395E) conveyed the news of Modryn’s expulsion and applied the authored demotion to Defender. The Contract response (00395D) added the Stone of St. Alessia topic. Asking about the Stone (003943) set stage 10. See `stone-demotion-authored-42.txt`, `stone-accepted-runtime-42.log` and `stone-accepted-binary-save-42.log`.
+
+Bendu entered Bruma’s Great Chapel of Talos through 03040C. Cirroc’s Stone response (003936) introduced the Bandits topic, and his Bandits response (003945) set stage 20. The saved state confirms the quest enabled K’Sharr (034581) and the original Stone placement (00395B). Bendu walked east from Bruma’s city gate (00360C) to the camp. K’Sharr’s response (003927) disclosed that ogres took the Stone to Sedor and set stage 30. See `stone-cirroc-bandits-runtime-42.log`, `stone-bandit-lead-binary-save-42.log`, `stone-east-gate-42.log` and `stone-sedor-lead-binary-save-42.log`.
+
+Bendu travelled from Azura’s Shrine to Sedor, discovered the ruin and entered through 0A351F. He opened both ordinary lower doors and defeated an ogre on the route. The lower pressure plate (068134) opened the upper gate (0863C7) and enabled its linked path point. Bendu climbed to that gate, walked through it and used the Push Block (068133) to open the iron gate (068131) below. He returned to the lower passage and took the Stone from its pedestal. Stage 40 recorded one Stone on Bendu, the removed placement and neither gate’s linked path point disabled. See `stone-sedor-entrance-42.log`, `stone-sedor-ogres-42.log`, `stone-sedor-pressure-plate-binary-42.log`, `stone-sedor-push-block-42.log` and `stone-recovered-binary-save-42.log`.
+
+Bendu returned through Sedor’s entrance and brought the Stone to Cirroc. The Stone response (00392A) set stage 50. The saved state confirms that Cirroc received the Stone, Bendu received three Strong Potions of Healing and the pedestal stayed empty. See `stone-cirroc-reward-runtime-42.log` and `stone-cirroc-reward-binary-42.log`.
+
+Bendu found Azzan in the Anvil Fighters Guild dining hall. His Contract response (00392E) paid 100 gold, awarded one Fame point and stopped the quest at stage 100. See `stone-azzan-reward-runtime-42.log` and `stone-complete-binary-42.log`.
+
+`FightersGuildStoneColdVerified` in `build/bruma-integration/replay/fighters-stone-cold-43/user/saves/Bendu_Olo` retains all six journal stages, the Stone with Cirroc, the three healing potions, both enabled gate path points, Defender rank, 1,203 gold, 21 Fame and zero bounty. See `stone-cold-runtime-43.sha256` and `stone-cold-binary-save-43.log`.
