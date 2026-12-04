@@ -2855,9 +2855,10 @@ namespace ESM4
             if (mVersion < 119 && (projectile.mEffectCode == ESM::fourCC("CHML")
                 || projectile.mEffectCode == ESM::fourCC("DSPL")))
                 throw std::runtime_error("Scripted utility projectiles require TES4 runtime v119");
-            const bool placedFireSource = projectile.mEffectCode == ESM::fourCC("FIDG")
+            const bool placedDamageSource = (projectile.mEffectCode == ESM::fourCC("FIDG")
+                    || projectile.mEffectCode == ESM::fourCC("SHDG"))
                 && projectile.mCaster.isContent() && actorBases.contains(projectile.mCaster);
-            if (!id || id >= mNextMagicProjectile || (!nativeActors.contains(projectile.mCaster) && !placedFireSource))
+            if (!id || id >= mNextMagicProjectile || (!nativeActors.contains(projectile.mCaster) && !placedDamageSource))
                 throw std::runtime_error("Dangling native magic projectile caster or serial");
         }
         checkSize(mNativeSpellCasts.size(), "native spell cast list");

@@ -1001,7 +1001,7 @@ namespace MWWorld
         if (!effect)
         {
             const auto damage = definition ? environmentalProjectile(mStore, *definition) : std::nullopt;
-            if (!damage || damage->mEffectCode != ESM::fourCC("FIDG") || !mPhysics || !source.isInCell())
+            if (!damage || !mPhysics || !source.isInCell())
                 return false;
             const auto player = getPlayerPtr();
             if (player.getClass().getCreatureStats(player).isDead()) return true;
@@ -1018,7 +1018,8 @@ namespace MWWorld
             if (!mOblivionRuntimeState->mNativeMagicProjectiles.emplace(serial, std::move(projectile)).second)
                 throw std::logic_error("native magic projectile serial reused");
             mOblivionRuntimeState->mNextMagicProjectile = serial + 1;
-            Log(Debug::Info) << "TES4 environmental projectile: source=" << key.serialize() << " id=" << serial;
+            Log(Debug::Info) << "TES4 environmental projectile: source=" << key.serialize() << " id=" << serial
+                << " spell=" << spell.serialize();
             return true;
         }
         if (getPlayerPtr().getClass().getCreatureStats(getPlayerPtr()).isDead()) return true;
@@ -1299,7 +1300,10 @@ namespace MWWorld
                 return resolveTargetDamage(store, {fire->mImpact}, false, true);
             if (spell.mFormKey == sWeakFireball)
                 return {};
-            return resolveOblivionTargetSpellDamage(store, spell);
+            const auto damage = resolveOblivionTargetSpellDamage(store, spell);
+            if (!damage || (damage->mEffectCode != ESM::fourCC("FIDG") && damage->mEffectCode != ESM::fourCC("SHDG")))
+                return {};
+            return damage;
         }
     }
 
@@ -2643,11 +2647,10 @@ namespace MWWorld
                 const auto* placement = mStore.get<ESM4::Reference>().search(projectile.mCaster);
                 const auto* activator = placement ? mStore.get<ESM4::Activator>().search(placement->mBaseObj) : nullptr;
                 const auto* spell = mStore.get<ESM4::Spell>().search(projectile.mSource);
-                const auto fire = spell ? environmentalProjectile(mStore, *spell) : std::nullopt;
-                if (!activator || (activator->mFlags & ESM4::Rec_Deleted) || !fire
-                    || fire->mEffectCode != ESM::fourCC("FIDG") || projectile.mMagnitude != fire->mMagnitude)
+                damage = spell ? environmentalProjectile(mStore, *spell) : std::nullopt;
+                if (!activator || (activator->mFlags & ESM4::Rec_Deleted) || !damage
+                    || projectile.mMagnitude != damage->mMagnitude)
                     throw std::invalid_argument("saved environmental projectile source no longer resolves");
-                damage = fire;
             }
             else if (const auto* spell = mStore.get<ESM4::Spell>().search(projectile.mSource))
             {

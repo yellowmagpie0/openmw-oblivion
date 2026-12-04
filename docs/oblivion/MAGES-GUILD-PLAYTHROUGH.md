@@ -12,8 +12,8 @@ are complete. Bendu is an Evoker and has completed A Mage's Staff and
 Ulterior Motives. Continue Vahtacen's Secret from the stage-40
 `MagesGuildMageVahtacenLorselEntry` save in
 `build/bruma-integration/replay/mages-vahtacen-pillar-open-cold-56/user/saves/Bendu_Olo`.
-The four spells opened the pillar. Verify the wrong-spell trap response
-from the earlier save and recover the helmet in Vahtacen Lorsel.
+The pillar solution and its wrong-spell trap response are verified.
+Recover the helmet in Vahtacen Lorsel and deliver it to Irlav Jarol.
 The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -685,3 +685,25 @@ After a fresh load Bendu walked down the open stairway, used the stone
 door (04B77E) and saved inside Vahtacen Lorsel without damage or crime.
 See `build/oblivion-compat/mages-guild/vahtacen-elevate-runtime-56.log`.
 Timed Fortify Magicka on actors remains open.
+
+The pillar integration at `8a0b6a924f` passed all 2,421 engine tests and
+3,353 component tests with exact inventory agreement. The report is
+`vahtacen-pillar-integration-56/verification.json` under the same directory.
+
+On an earlier campaign save, a repeat Flare reset the pillar and
+activated four stones. The two nearby stones deferred their authored
+Shock casts and Bendu kept 100 Health. In an isolated original
+Oblivion 1.2.0416 replay, the same input reset the pillar and reduced
+Health from 80 to 60 at that profile's difficulty. The original captures
+are in `build/bruma-integration/replay/original-vahtacen-wrong-spell-58`.
+
+The activator cast and saved-flight checks now accept the stock Shock
+projectiles. The exact campaign replay launched both nearby bolts
+(0A97F3) and hit Bendu twice, leaving 96.67 Health at difficulty −100.
+A fresh process retained the damage, the reset pillar and an empty
+projectile list. The intended campaign continues from its stage-40
+Lorsel save. See `vahtacen-trap-shock-runtime-58.log` under
+`build/oblivion-compat/mages-guild`.
+An engine save test also round-tripped an in-flight Shock bolt with its
+activator and spell and rejected a mismatched magnitude. See
+`vahtacen-trap-focused-59.log` in the same directory.

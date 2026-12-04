@@ -5339,7 +5339,7 @@ namespace MWWorld
             if (spell && victim && mWorld.castOblivionEnvironmentalFire(objectPtr(), *spell, *victim))
             {
                 trace("cast source=" + objectKey().serialize() + " spell=" + spell->serialize()
-                    + " target=" + victim->serialize() + " environmental-fire=true");
+                    + " target=" + victim->serialize() + " environmental-spell=true");
                 return std::int64_t(0);
             }
         }
