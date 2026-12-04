@@ -2,7 +2,7 @@
 
 Carry Bendu Olo's earned saves from enrollment to Guildmaster using the original contracts, dialogue and world interactions. The campaign uses difficulty −100 and the installed Oblivion master. The local input driver supplies movement and observation. Save checks inspect the binary runtime record.
 
-**Current checkpoint** — Bendu is a Protector and has completed The Master’s Son. Continue from `FightersGuildMastersSonColdVerified` with Modryn in Chorrol for More Unfinished Business. The later contracts, Modryn’s remaining assignments, the Blackwood Company and Guildmaster duties remain open. The alternate Rat Problem ending, Biene’s direct payment option, and expulsion and reinstatement remain open. Preserve and document behaviors reproduced in original Oblivion.
+**Current checkpoint** — Bendu is a Guardian and has reported Viranus’s death to Modryn. Continue from `FightersGuildForsakenColdVerified` for Azzan’s Stone of St. Alessia contract and Burz’s Noble’s Daughter contract. Mystery at Harlun’s Watch, Modryn’s remaining assignments, the Blackwood Company and Guildmaster duties follow. The alternate Rat Problem ending, covering for Maglir, Biene’s direct payment option, and expulsion and reinstatement remain unplayed. Preserve and document behaviors reproduced in original Oblivion.
 
 ## Enrollment in Anvil
 
@@ -197,6 +197,8 @@ After the same ring turn-in and an ordinary nine-hour wait in the isolated origi
 
 The fork now releases ordinary Wander greetings aimed at the Player when abstract simulation takes over. Modryn kept his destination and resumed his route on a cold replay of the exterior checkpoint. He passed through (0372B3) into Haelia Anga and, after the same nine-hour wait, had passed through Atatar’s exterior door (017138) and travelled west. The completed quest and ring custody survived. All three focused checks and all 2,398 engine tests passed. See `azani-oreyn-greeting-recovery-save-37.log`, `azani-oreyn-fixed-quest-and-equipment-37.log`, `azani-oreyn-greeting-focused-37` and `azani-oreyn-greeting-engine-37`.
 
+During the later campaign, Modryn reached the Chorrol Fighters Guild (0235DE) on the same Wander package. Bendu found him upstairs and received the Forsaken Mine assignment through dialogue. See `forsaken-oreyn-lead-save-41.log` and `forsaken-assignment-runtime-41.log`.
+
 ## The Wandering Scholar
 
 Azzan promoted Bendu to Warder and issued the contract at stage 10. Bendu travelled from Anvil to the previously discovered Hrota Cave, walked to Brittlerock Cave and entered through its main door (015239). Elante’s Daedric shrine response (002E57) set stage 20 and started her escort. She completed the first three packages (003450, 003451 and 003452) and opened the lower passage’s Wood Door (03FBA2) herself. See `scholar-accepted-save-37.log`, `scholar-before-escort-save-37.log` and `scholar-elante-door-route-37.log`.
@@ -218,3 +220,13 @@ Bendu passed the gas emitters and found a closed rock wall (0863E1). He pulled i
 Bendu entered the Labyrinth through 047986 and defeated Dreet-Lai at stage 80. Enrion attacked after killing a cave creature. Enrion’s death added stage 50 to the journal, and the fourth fugitive death advanced the quest to stage 90. The binary checkpoint includes the journal in play order, all four deaths credited to Bendu and zero bounty. Bendu left through the Labyrinth’s exterior door (048F40). See `fugitives-dreet-fight-40.log`, `fugitives-enrion-fight-40.log` and `fugitives-all-defeated-binary-save-40.log`.
 
 Burz’s Prison Break response (009C32) paid 100 gold, awarded one Fame point and stopped the quest at stage 100. `FightersGuildFugitivesColdVerified` in `build/bruma-integration/replay/fighters-fugitives-cold-41/user/saves/Bendu_Olo` retains all nine journal entries, all four deaths, the discovered cave marker, Warder rank, 1,103 gold, 19 Fame and zero bounty. See `fugitives-burz-reward-runtime-40.log`, `fugitives-cold-runtime-41.sha256` and `fugitives-cold-binary-save-41.log`.
+
+## Trolls of Forsaken Mine
+
+Burz promoted Bendu to Guardian and referred him to Modryn at stage 5. Modryn’s Viranus Donton response (02F9E9) advanced to stage 10 and revealed the mine marker. The before-and-after saves preserve Viranus’s identity (066535). The living actor in Chorrol became the corpse at the authored Lost Passages marker, with one copy of *A Bloody Journal* (02FF32). The assignment emitted one death callback. See `forsaken-assigned-binary-save-41.log` and `forsaken-assignment-runtime-41.log`.
+
+Bendu travelled from Undertow Cavern to the mine, discovered its marker and entered through 017535. He fought the trolls on the mine route and took the Wood Door (03B240) into Lost Passages. Approaching Viranus triggered stage 20. Taking only his journal through the corpse inventory triggered stage 30. The saved state records the journal moving from the same corpse to Bendu’s inventory. See `forsaken-overland-41.log`, `forsaken-lost-trolls-fight-41.log`, `forsaken-recovery-runtime-41.log` and `forsaken-journal-recovered-binary-save-41.log`.
+
+Bendu returned through both mine doors and reported to Modryn in the Chorrol Fighters Guild. Modryn’s Viranus Donton response (02F9E3) took the journal, awarded one Fame point and stopped the quest at stage 100. Both The Stone of St. Alessia and The Noble’s Daughter started at stage 0. See `forsaken-backtrack-d-41.log`, `forsaken-modryn-reward-runtime-41.log` and `forsaken-complete-binary-save-41.log`.
+
+`FightersGuildForsakenColdVerified` in `build/bruma-integration/replay/fighters-forsaken-cold-42/user/saves/Bendu_Olo` retains stages 5, 10, 20, 30 and 100, Viranus’s body in the Lost Passages, both unlocked contracts, Guardian rank, 1,103 gold, 20 Fame and zero bounty. See `forsaken-cold-runtime-42.sha256` and `forsaken-cold-binary-save-42.log`.
