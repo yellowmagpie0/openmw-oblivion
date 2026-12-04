@@ -9,10 +9,10 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — All seven recommendations and University admission
 are complete. Bendu is a Conjurer and has completed A Mage's Staff,
-Ulterior Motives and Vahtacen's Secret. Necromancer's Moon is at stage 40.
-Continue from `MagesGuildMageNecromancersMoonBookDeliveredCold` in
+Ulterior Motives and Vahtacen's Secret. Necromancer's Moon is at stage 50.
+Continue from `MagesGuildMageNecromancersMoonDarkFissureLead` in
 `build/bruma-integration/replay/mages-necromancers-moon-book-cold-67/user/saves/Bendu_Olo`.
-Ask Bothiel about the Shade of the Revenant. The remaining University
+Travel to Dark Fissure to investigate the altar and report back. The remaining University
 assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -777,3 +777,11 @@ A fresh process restored stages 10, 20, 30 and 40, with one copy in
 Raminus's inventory, one Conjurer robe in Bendu's inventory, Fame 13,
 100 Health and no crime. The Conjurer robe's enchantment is still untested.
 See `build/oblivion-compat/mages-guild/necromancers-moon-library-runtime-67.log`.
+
+Bendu met Bothiel in the tower lobby during her daytime visit. Her Shade
+of the Revenant topic gave him Falcar's Hastily Scrawled Note and reached
+stage 45. Raminus's response reached stage 50, revealed Dark Fissure on the
+world map and enabled the Worm Anchorite. A fresh process restored stage 50
+with Falcar's note still in Bendu's inventory and the Handwritten Note in
+the enabled Anchorite's inventory. See
+`build/oblivion-compat/mages-guild/necromancers-moon-clue-runtime-68.log`.
