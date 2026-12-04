@@ -8,11 +8,10 @@ favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — All seven recommendations and University admission
-are complete. Bendu is a Journeyman, A Mage's Staff is complete, and
-Ulterior Motives is at stage 40. Continue from
-`MagesGuildMageUlteriorCountMessage` in
-`build/bruma-integration/replay/mages-ulterior-clock-fixed-48/user/saves/Bendu_Olo`.
-Deliver Hassildor's message to Raminus.
+are complete. Bendu is a Journeyman and has completed A Mage's Staff and
+Ulterior Motives. Continue from `MagesGuildMageUlteriorCompleteCold` in
+`build/bruma-integration/replay/mages-ulterior-complete-cold-49/user/saves/Bendu_Olo`.
+Speak to Raminus and Irlav Jarol for Vahtacen's Secret.
 The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -592,3 +591,11 @@ instructions, and 13 passing focused checks are under
 `build/oblivion-compat/mages-guild` in `ulterior-clock-runtime-48.log`,
 `original-global-condition-48.txt` and
 `ulterior-clock-engine-48/verification.json`.
+
+Bendu used Heal Minor Wounds to recover from the fight, returned to the
+Arcane University, and delivered the message to Raminus (022BDD). The
+conversation closed Ulterior Motives at stage 100 and opened Vahtacen's
+Secret. The fresh-process save retained the completed journal, 12 Fame,
+full Health, the equipped fire staff at 720 charge and an empty crime
+ledger. See `ulterior-complete-cold-49.log` in
+`build/oblivion-compat/mages-guild`.
