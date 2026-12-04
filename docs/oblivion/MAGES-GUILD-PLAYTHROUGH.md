@@ -7,12 +7,12 @@ activation and magic controls. Learn quest spells as they become available and
 favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
-**Current checkpoint** — Bruma, Chorrol, Skingrad and Cheydinhal have sent
-their recommendations. Continue from `MagesGuildMageBravilVaronAdmits.omwsave`
-in `build/bruma-integration/replay/mages-bravil-beguile-cold-24/user/saves/Bendu_Olo`.
-Bravil is at stage 20. Return to Kud-Ei and follow the staff to Soris Arenim.
-Three recommendations, the University assignments, and the Arch-Mage quests
-still need gameplay verification. Earana's linked spell quest remains available.
+**Current checkpoint** — Bruma, Chorrol, Skingrad, Cheydinhal and Bravil have
+sent their recommendations. Continue from `MagesGuildMageBravilRecommendationCold.omwsave`
+in `build/bruma-integration/replay/mages-bravil-complete-cold-26/user/saves/Bendu_Olo`.
+The next check is Bravil's Captivate reward. Anvil and Leyawiin's recommendations,
+the University assignments and the Arch-Mage quests still need gameplay
+verification. Earana's linked spell quest remains available.
 
 ## Bruma Recommendation
 
@@ -265,3 +265,23 @@ The record audit and runtime checks are in `beguile-winning-records-23.json`,
 `build/oblivion-compat/mages-guild`. All 37 selected engine tests passed in
 `beguile-checks-24`. The gameplay binary has SHA-256
 `f0b26bbe33eb2d450d59a36f50e225e6c235cce8bf1bab6c34f402eebff20f61`.
+
+Kud-Ei's Varon Vamori reply (02C6A9) advanced the quest to stage 30 and gave
+Bendu three more Beguile scrolls. In the Talos Plaza District, Beguile and
+sheathing his weapon opened Erissare's Mage's Staff dialogue (02C55B).
+Her clue advanced the quest to stage 40. Bendu took Soris's key (02C677)
+from the desk upstairs, opened the level-50 basement drawers (02C0DB), and
+recovered Ardaline's staff for stage 90. He used the recovery branch through
+the desk and basement with zero gold and no bounty.
+
+Kud-Ei accepted the staff (02C67C), sent the fifth recommendation and taught
+Captivate (01C4AD). Stage 100 stopped the quest, awarded one Fame point and
+cleared the staff's quest flag and both NPC essential overrides. The fresh
+process preserved the five recommendations, the transfer and the spell grant.
+The saves are in `mages-bravil-talos-return-25` and
+`mages-bravil-complete-cold-26` under `build/bruma-integration/replay`. The
+state checks are in `build/oblivion-compat/mages-guild/bravil-recommendation-26.log`.
+
+Captivate appeared at cost 18. With the spell selected and Kud-Ei in reach,
+the cast displayed the unsupported-spell prompt. The attempt save and
+`bravil-captivate-rejected.jpg` are in `mages-bravil-talos-return-25`.
