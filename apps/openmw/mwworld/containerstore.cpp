@@ -1236,12 +1236,19 @@ float MWWorld::ContainerStore::getWeight() const
     // The cached sum uses projected base weights. A script may later change a
     // quest flag across all inventories, including an already resolved store.
     float weight = mCachedWeight;
-    if ((!mLists.mBooks.mList.empty() || !mLists.mMiscItems.mList.empty() || !mLists.mWeapons.mList.empty()) && !getPtr().isEmpty())
+    if ((!mLists.mBooks.mList.empty() || !mLists.mClothes.mList.empty() || !mLists.mMiscItems.mList.empty()
+            || !mLists.mWeapons.mList.empty()) && !getPtr().isEmpty())
         if (const auto* world = dynamic_cast<const World*>(MWBase::Environment::get().getWorldOrNull());
             world && !world->oblivionQuestItemFlags().empty())
         {
             for (const auto& book : mLists.mBooks.mList)
                 weight += book.mRef.getCount() * (world->oblivionBookWeight(*book.mBase) - book.mBase->mData.mWeight);
+            for (const auto& clothing : mLists.mClothes.mList)
+            {
+                const float projected = clothing.mBase->mData.mWeight;
+                weight += clothing.mRef.getCount()
+                    * (oblivionQuestItemWeight(*world, clothing.mBase->mId, projected) - projected);
+            }
             for (const auto& item : mLists.mMiscItems.mList)
             {
                 const float projected = item.mBase->mData.mWeight;

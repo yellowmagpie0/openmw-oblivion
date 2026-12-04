@@ -16,7 +16,9 @@
 #include "../mwworld/cellstore.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/inventorystore.hpp"
+#include "../mwworld/oblivioninteraction.hpp"
 #include "../mwworld/ptr.hpp"
+#include "../mwworld/worldimp.hpp"
 
 #include "../mwgui/tooltips.hpp"
 
@@ -170,7 +172,7 @@ namespace MWClass
 
         std::string text;
 
-        text += MWGui::ToolTips::getWeightString(ref->mBase->mData.mWeight, "#{sWeight}");
+        text += MWGui::ToolTips::getWeightString(getWeight(ptr), "#{sWeight}");
         text += MWGui::ToolTips::getValueString(ref->mBase->mData.mValue, "#{sValue}");
 
         if (MWBase::Environment::get().getWindowManager()->getFullHelp())
@@ -281,6 +283,9 @@ namespace MWClass
     float Clothing::getWeight(const MWWorld::ConstPtr& ptr) const
     {
         const MWWorld::LiveCellRef<ESM::Clothing>* ref = ptr.get<ESM::Clothing>();
+        if (ref->mBase->mId.getIf<ESM::FormId>())
+            if (const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull()))
+                return MWWorld::oblivionQuestItemWeight(*world, ref->mBase->mId, ref->mBase->mData.mWeight);
         return ref->mBase->mData.mWeight;
     }
 }

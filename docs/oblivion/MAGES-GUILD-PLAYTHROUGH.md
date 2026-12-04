@@ -7,13 +7,13 @@ activation and magic controls. Learn quest spells as they become available and
 favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
-**Current checkpoint** — Bruma, Chorrol, Skingrad, Cheydinhal, Bravil and
-Anvil have sent their recommendations. Continue from
-`MagesGuildMageAnvilRecommendationCold.omwsave` in
-`build/bruma-integration/replay/mages-anvil-recommendation-final-37/user/saves/Bendu_Olo`.
-Leyawiin is next, then the University assignments and Arch-Mage quests.
-Earana's linked spell quest remains available. Caminalda's NPC frost casting
-remains an encounter fidelity gap.
+**Current checkpoint** — All seven recommendations are complete. Join the
+Mages Guild is at stage 90 with the invitation to speak to Raminus Polus.
+Continue from `MagesGuildMageLeyawiinRecommendationCold` in
+`build/bruma-integration/replay/mages-leyawiin-recommendation-cold-40/user/saves/Bendu_Olo`.
+Admission and A Mage's Staff are next. The rest of the University assignments
+and Arch-Mage quests remain open. Earana's linked spell quest remains available.
+Caminalda's NPC casting remains an encounter fidelity gap.
 
 ## Bruma Recommendation
 
@@ -391,8 +391,12 @@ scrolls and an empty crime ledger. See `anvil-ambush-runtime-34.log`
 under `build/oblivion-compat/mages-guild`.
 
 Caminalda used unarmed combat in this run. Her stock spell list includes a
-leveled target frost spell (0274B7), so using native NPC frost casting to
-exercise Frost Shell's resistance in the ambush remains open.
+leveled target frost spell (0274B7). In a separate original 1.2.0416 scratch
+probe, the stock greeting started combat. With the battlemages disabled in
+that copy, Caminalda spent Magicka, falling from 267.00 to 220.91 over several
+seconds of combat. The camera angle obscured the specific spell effect. The
+original save and executable hashes matched after exit. See
+`build/bruma-integration/replay/original-anvil-combat-38`.
 [Original encounter guide](https://www.supercheats.com/guides/the-elder-scrolls-iv-oblivion/anvil-recommendation).
 
 The 13 selected ownership and scripted speech tests passed with exact
@@ -403,3 +407,62 @@ object. The ambush ran on SHA-256
 The final cold binary preserves force-run flags for unloaded actors and has
 SHA-256 `240dfa4ab1e5f07c62e0284a29cd801543633e6290a8e0e80045ff6ee04fa8da`.
 The final cold receipt is `anvil-ambush-runtime-37.log`.
+
+The separate CMake integration at `084ed85347` passed all 14 selected tests
+with exact inventory agreement, including the directed StartCombat restore
+fixture. See `anvil-ambush-integration-38/verification.json` under
+`build/oblivion-compat/mages-guild`.
+
+## Leyawiin Recommendation
+
+Bendu continued from the cold Anvil save, travelled to Leyawiin and waited
+for the guild's morning schedule. Dagail's acceptance (01E068), Agata's first
+clue (033793), Kalthar's account (01E067), Agata's follow-up (033792), and
+Dagail's second greeting (01FC4A) advanced the journal through stages 10, 20,
+30, 35 and 40. Dagail's last response revealed Fort Blueblood on the world map.
+
+The walk through Blackwood triggered stage 50 and discovered the Fort
+Blueblood map marker. Bendu used Heal Minor Wounds between fights, Flare on
+individual enemies, and Weak Fireball on groups, including two Marauders
+caught by one cast on the first floor. Weak Fireball killed the Marauder
+Warlord (03CD6A). Bendu took the Fort Blueblood Key (03CD2D) from his body and
+opened the locked door (03CD66) on the way to Manduin's coffin.
+
+Bendu took only Manduin's amulet (0347C8) from the coffin. The stage-60
+checkpoint records the amulet in his inventory, the Kalthar door closed and
+locked, the quest marauder marker disabled, and Kalthar placed on the fort
+marker with force-run enabled.
+
+Kalthar initiated the authored confrontation (033790). His response to
+“Why do you want the amulet?” (03378F) removed his essential protection
+and guild rank and started combat. Kalthar drew a dagger. One landed Flare
+defeated him, and the journal advanced to stage 70. Bendu used Kalthar's key
+to open the locked door, took the shortcut to the first floor and raised its
+portcullis (03C328) with the lever (03C32B). The saved journal, ownership and
+combat checks through stage 70 are in `leyawiin-fort-runtime-39.log` under
+`build/oblivion-compat/mages-guild`.
+
+### Dagail's handoff
+
+Dagail took the amulet in the Seer's Stone response (034862). Her follow-up
+greeting (034861) completed the recommendation and awarded one Fame. The
+baseline recorded both keys' quest-item releases and deferred the amulet's
+`SetQuestObject` call because the amulet is a clothing record. In the
+isolated original 1.2.0416 probe, the amulet weighed zero and resisted a
+normal drop while flagged. After the release command, it weighed 0.4 and
+could be dropped. The command handler and probe are in
+`build/bruma-integration/replay/original-leyawiin-quest-clothing-40`.
+
+The fork now applies quest-item overrides to clothing, including its item
+definition, displayed weight and cached inventory weight. Bendu replayed
+the actual handoff from `MagesGuildMageLeyawiinBeforeDagail`. The fresh
+process retained stage 100, all seven recommendations, the stage-90 University
+invitation, one released amulet in Dagail's inventory, both released keys,
+Fame 8 and an empty crime ledger.
+
+The replay and cold load used SHA-256
+`19d632484a31129803795c2d6f4782af4b69830b7d4920df2103026aa7ab53f6`.
+The runtime receipt is `leyawiin-quest-clothing-runtime-40.log` under
+`build/oblivion-compat/mages-guild`. The CMake build passed all 15 selected
+quest-item and ownership tests with exact inventory agreement in
+`leyawiin-quest-clothing-engine-41/verification.json` under the same directory.

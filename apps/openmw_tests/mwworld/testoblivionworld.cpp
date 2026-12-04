@@ -1791,6 +1791,44 @@ namespace
         EXPECT_FALSE(world.oblivionQuestItemFlags().at(base));
     }
 
+    TEST(OblivionWorldTest, ClearingQuestClothingFlagRefreshesInventoryWeight)
+    {
+        NativeWorldFixture fixture;
+        auto& world = fixture.mWorld;
+        const auto actor = addNativeNpc(fixture, 0x900);
+        auto& store = world.getStore();
+        MWClass::Clothing::registerSelf();
+        ESM4::Clothing clothing{};
+        clothing.mId = {0x942, 0};
+        clothing.mFlags = ESM4::Rec_Persistent;
+        clothing.mData.weight = 0.4f;
+        const auto base = ESM::FormKey::content("headless.esm", 0x942);
+        store.getWritable<ESM4::Clothing>().insertStatic(clothing, base);
+        ESM::Clothing projected;
+        projected.blank();
+        projected.mId = ESM::RefId(clothing.mId);
+        store.insertStatic(projected);
+        acceptNativeSnapshot(fixture, captureNativeActorState(fixture, actor));
+        ASSERT_EQ(world.oblivionAddNativeInventoryItem(actor, base, 2), 2);
+        auto& inventory = actor.getClass().getContainerStore(actor);
+        const auto item = inventory.search(projected.mId);
+        ASSERT_FALSE(item.isEmpty());
+        EXPECT_FLOAT_EQ(inventory.getWeight(), 0.f);
+        EXPECT_FLOAT_EQ(item.getClass().getWeight(item), 0.f);
+
+        ASSERT_TRUE(world.setOblivionQuestItem(base, false));
+        const auto released = MWWorld::OblivionProfileServices::itemDefinition(store, projected.mId, &world);
+        ASSERT_TRUE(released);
+        EXPECT_FALSE(released->mQuestItem);
+        EXPECT_FLOAT_EQ(released->mWeight, 0.4f);
+        EXPECT_FLOAT_EQ(item.getClass().getWeight(item), 0.4f);
+        EXPECT_FLOAT_EQ(inventory.getWeight(), 0.8f);
+
+        ASSERT_TRUE(world.setOblivionQuestItem(base, true));
+        EXPECT_FLOAT_EQ(item.getClass().getWeight(item), 0.f);
+        EXPECT_FLOAT_EQ(inventory.getWeight(), 0.f);
+    }
+
     TEST(OblivionWorldTest, NativeActorAddNegativeDeltaFailsExplicitlyWithoutAuthorityBirth)
     {
         NativeWorldFixture fixture;

@@ -1055,7 +1055,8 @@ namespace MWWorld
             result.mType = ESM4::InventoryItemType::Clothing;
             result.mValue = clampInteger<std::int32_t>(clothing->mData.value);
             result.mWeight = clothing->mData.weight;
-            result.mQuestItem = (clothing->mFlags & ESM4::Rec_Persistent) != 0;
+            result.mQuestItem = world ? isOblivionQuestInventoryItem(*world, *clothing)
+                                      : (clothing->mFlags & ESM4::Rec_Persistent) != 0;
             const std::uint16_t capacity = enchantmentCapacity(clothing->mEnchantment, clothing->mEnchantmentPoints);
             result.mMaxCharge = capacity == 0 ? -1.f : capacity;
             result.mSlots = clothing->mClothingFlags & 0xffffu;
