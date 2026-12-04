@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 116
+CURRENT_VERSION = 117
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -1244,6 +1244,27 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
                     or native_float(effect["magnitude"]) != 1 or native_float(effect["duration"]) != 5
                     or not 0 <= native_float(effect["elapsed"]) < 5):
                 raise RuntimeStateError("Invalid timed weapon poison ownership or lifetime")
+
+        modifiers = check_collection(actor.get("melee_enchantment_modifiers", []), "melee enchantment modifier list")
+        if modifiers and version < 117:
+            raise RuntimeStateError("Timed melee enchantments require schema117")
+        modifier_sources = set()
+        for effect in modifiers:
+            if not isinstance(effect, dict) or set(effect) != {
+                    "enchantment", "other_actor", "actor_value", "delta", "remaining"}:
+                raise RuntimeStateError("Invalid timed melee enchantment modifier fields")
+            enchantment, other, av = effect["enchantment"], effect["other_actor"], effect["actor_value"]
+            source = (enchantment, other, av)
+            delta = native_float(effect["delta"])
+            if (not isinstance(enchantment, str) or not enchantment.startswith("content:")
+                    or not isinstance(other, str) or other in ("null", actor["actor"])
+                    or type(av) is not int or av not in (26, 32, 49)
+                    or not delta or (av == 49 and delta != 1) or native_float(effect["remaining"]) <= 0
+                    or source in modifier_sources):
+                raise RuntimeStateError("Invalid timed melee enchantment modifier")
+            native_key(enchantment)
+            native_key(other)
+            modifier_sources.add(source)
 
         lights = check_collection(actor.get("potion_light_effects", []), "potion Light list")
         if lights and (version < 99 or owner != 0):
@@ -3390,6 +3411,12 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
                             "elapsed": reader.unpack("<f")} for _ in range(reader.count())]
                 if poisons:
                     actor["weapon_poison_effects"] = poisons
+            if version >= 117:
+                modifiers = [{"enchantment": reader.string(), "other_actor": reader.string(),
+                              "actor_value": reader.unpack("<B"), "delta": reader.unpack("<f"),
+                              "remaining": reader.unpack("<f")} for _ in range(reader.count())]
+                if modifiers:
+                    actor["melee_enchantment_modifiers"] = modifiers
             result["native_actor_values"].append(actor)
     if version >= 11:
         result["native_actor_bases"] = []
@@ -4383,6 +4410,15 @@ def encode_payload(state: dict[str, Any]) -> bytes:
                     writer.pack("<f", effect["magnitude"])
                     writer.pack("<f", effect["duration"])
                     writer.pack("<f", effect["elapsed"])
+            if version >= 117:
+                modifiers = actor.get("melee_enchantment_modifiers", [])
+                writer.pack("<I", len(modifiers))
+                for effect in modifiers:
+                    writer.string(effect["enchantment"])
+                    writer.string(effect["other_actor"])
+                    writer.pack("<B", effect["actor_value"])
+                    writer.pack("<f", effect["delta"])
+                    writer.pack("<f", effect["remaining"])
     if version >= 11:
         bases = sorted(state.get("native_actor_bases", []), key=lambda base: base["base"])
         writer.pack("<I", len(bases))

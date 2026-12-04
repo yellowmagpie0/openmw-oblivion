@@ -360,6 +360,14 @@ namespace MWMechanics
         bool mAttackerHasWeapon = false;
     };
 
+    struct OblivionMeleeEnchantmentEffects
+    {
+        ESM::FormKey mEnchantment;
+        float mSpeechcraft = 0;
+        float mAbsorbDuration = 0;
+        float mSilenceDuration = 0;
+    };
+
     struct OblivionPhysicalContactDeltas
     {
         float mAttackerFatigue = 0;
@@ -409,6 +417,7 @@ namespace MWMechanics
         // Only the committed Backward prefix may originate this saved request.
         std::optional<ESM4::RuntimePhysicalHit> mVictimPhysicalHit{};
         std::vector<OblivionPhysicalEnchantmentChargeChange> mEnchantmentChargeChanges{};
+        std::optional<OblivionMeleeEnchantmentEffects> mMeleeEnchantmentEffects{};
         std::optional<OblivionPhysicalPoisonUse> mPoisonUse{};
         // A selected carrier's Disease1 grant joins the same once-only contact.
         // This is constructor input; the receiving actor saves applied ownership.

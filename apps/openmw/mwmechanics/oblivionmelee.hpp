@@ -198,6 +198,7 @@ namespace MWMechanics
         float mPoisonHealth = 0;
         std::optional<OblivionPhysicalPoisonUse> mPoisonUse{};
         std::optional<OblivionPhysicalEnchantmentChargeChange> mEnchantmentChargeChange{};
+        std::optional<OblivionMeleeEnchantmentEffects> mMeleeEnchantmentEffects{};
         bool mEnchantedSound = false;
         bool mImmune = false;
     };

@@ -744,6 +744,27 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         state["player"]["inventory"][0]["weapon_poison"] = None
         self.assertNotIn("weapon_poison_effects", selected(state_io.decode_payload(state_io.encode_payload(state))))
 
+    def test_timed_melee_enchantment_modifiers_round_trip(self):
+        state = self.combat_controller_state()
+        state["schema_version"] = 117
+        recipient = next(a for a in state["native_actor_values"] if a["owner"] == 1)
+        attacker = next(a["actor"] for a in state["native_actor_values"] if a["owner"] == 0)
+        modifier = dict(enchantment="content:oblivion.esm:0cbc57", other_actor=attacker,
+                        actor_value=49, delta=1., remaining=3.)
+        recipient["melee_enchantment_modifiers"] = [modifier]
+        wire = state_io.encode_payload(state)
+        loaded = state_io.decode_payload(wire)
+        actor = next(a for a in loaded["native_actor_values"] if a["owner"] == 1)
+        self.assertEqual(actor["melee_enchantment_modifiers"], [modifier])
+        self.assertEqual(state_io.encode_payload(loaded), wire)
+        recipient["melee_enchantment_modifiers"].append(modifier)
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+        recipient["melee_enchantment_modifiers"].pop()
+        state["schema_version"] = 116
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+
     def test_potion_attributes94_preserve_stacked_sources_and_legacy_unknown_modifiers(self):
         state = self.combat_controller_state()
         state["schema_version"] = 94

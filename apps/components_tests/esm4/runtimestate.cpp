@@ -7243,3 +7243,27 @@ TEST(ESM4RuntimeState, CraftedWeaponPoison105RetainsRemainingLifetimeAndRejectsL
     state.mVersion = 104;
     EXPECT_TRUE(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()).mNativeActorValues.front().mWeaponPoisonEffects.empty());
 }
+
+TEST(ESM4RuntimeState, MeleeEnchantmentRetainsModifierOwnershipAndLifetime)
+{
+    auto state = makeState();
+    ESM4::RuntimeActorValues actor;
+    actor.mActor = state.mPlayer.mReference;
+    actor.mBase = ESM::FormKey::content("oblivion.esm", 7);
+    actor.mOwner = ESM4::ActorValueOwner::Player;
+    const auto enchantment = ESM::FormKey::content("oblivion.esm", 0x0cbc57);
+    const auto victim = state.mReferences.front().mKey;
+    actor.mValues[32].mModifiers[0] = 5;
+    actor.mMeleeEnchantmentModifiers.push_back({enchantment, victim, 32, 5, 3});
+    state.mNativeActorValues.push_back(actor);
+    const auto wire = state.serializeBinary();
+    const auto loaded = ESM4::RuntimeState::deserializeBinary(wire);
+    EXPECT_EQ(loaded.mNativeActorValues.front().mMeleeEnchantmentModifiers, actor.mMeleeEnchantmentModifiers);
+    EXPECT_EQ(loaded.serializeBinary(), wire);
+    EXPECT_NE(loaded.canonicalJson().find("melee_enchantment_modifiers"), std::string::npos);
+    state.mVersion = 116;
+    EXPECT_ANY_THROW(state.serializeBinary());
+    state.mNativeActorValues.front().mMeleeEnchantmentModifiers.clear();
+    EXPECT_TRUE(ESM4::RuntimeState::deserializeBinary(state.serializeBinary())
+            .mNativeActorValues.front().mMeleeEnchantmentModifiers.empty());
+}

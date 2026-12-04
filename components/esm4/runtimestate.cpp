@@ -1104,6 +1104,18 @@ namespace ESM4
                 throw std::runtime_error("Invalid TES4 passive value-modifier ownership");
     }
 
+    void RuntimeMeleeEnchantmentModifier::validate() const
+    {
+        if (!mEnchantment.isContent() || mOtherActor.isNull()
+            || ESM::FormKey::deserialize(mEnchantment.serialize()) != mEnchantment
+            || ESM::FormKey::deserialize(mOtherActor.serialize()) != mOtherActor
+            || !std::isfinite(mDelta) || mDelta == 0
+            || (mActorValue != 26 && mActorValue != 32 && mActorValue != 49)
+            || (mActorValue == 49 && mDelta != 1)
+            || !std::isfinite(mRemaining) || mRemaining <= 0)
+            throw std::runtime_error("Invalid TES4 timed melee enchantment modifier");
+    }
+
     void RuntimeActorValues::validate() const
     {
         if (mLeveledContactSpells)
@@ -1211,6 +1223,16 @@ namespace ESM4
         if (mWeaponPoisonEffects.size() > sMaximumCollectionSize)
             throw std::runtime_error("Too many weapon poison applications");
         for (const auto& effect : mWeaponPoisonEffects) effect.validate();
+        if (mMeleeEnchantmentModifiers.size() > sMaximumCollectionSize)
+            throw std::runtime_error("Too many melee enchantment modifiers");
+        std::set<std::tuple<ESM::FormKey, ESM::FormKey, std::uint8_t>> meleeModifiers;
+        for (const auto& effect : mMeleeEnchantmentModifiers)
+        {
+            effect.validate();
+            if (effect.mOtherActor == mActor
+                || !meleeModifiers.emplace(effect.mEnchantment, effect.mOtherActor, effect.mActorValue).second)
+                throw std::runtime_error("Invalid or duplicate melee enchantment modifier owner");
+        }
         if (mPotionLightEffects.size() > sMaximumCollectionSize
             || (!mPotionLightEffects.empty() && mOwner != ActorValueOwner::Player))
             throw std::runtime_error("Invalid TES4 potion Light ownership");
@@ -2212,6 +2234,8 @@ namespace ESM4
             actor.validate();
             if (mVersion < 113 && !actor.mFireWeakness.empty())
                 throw std::runtime_error("Timed fire weakness requires schema113");
+            if (mVersion < 117 && !actor.mMeleeEnchantmentModifiers.empty())
+                throw std::runtime_error("Timed melee enchantments require TES4 runtime v117");
             if (mVersion < 105 && !actor.mWeaponPoisonEffects.empty())
                 throw std::runtime_error("Timed weapon poison requires schema105");
             if (mVersion < 99 && !actor.mPotionLightEffects.empty())
@@ -3790,6 +3814,18 @@ namespace ESM4
                         writer.floating(effect.mElapsed);
                     }
                 }
+                if (mVersion >= 117)
+                {
+                    writer.integer<std::uint32_t>(static_cast<std::uint32_t>(actor.mMeleeEnchantmentModifiers.size()));
+                    for (const auto& effect : actor.mMeleeEnchantmentModifiers)
+                    {
+                        writeKey(writer, effect.mEnchantment);
+                        writeKey(writer, effect.mOtherActor);
+                        writer.integer<std::uint8_t>(effect.mActorValue);
+                        writer.floating(effect.mDelta);
+                        writer.floating(effect.mRemaining);
+                    }
+                }
             }
         }
         if (mVersion >= 11)
@@ -5145,6 +5181,13 @@ namespace ESM4
                     for (std::uint32_t j = 0; j < count; ++j)
                         actor.mWeaponPoisonEffects.push_back(
                             {nativeKey(), nativeKey(), reader.float32(), reader.float32(), reader.float32()});
+                }
+                if (result.mVersion >= 117)
+                {
+                    const auto modifierCount = reader.count();
+                    for (std::uint32_t j = 0; j < modifierCount; ++j)
+                        actor.mMeleeEnchantmentModifiers.push_back({nativeKey(), nativeKey(),
+                            reader.integer<std::uint8_t>(), reader.float32(), reader.float32()});
                 }
                 result.mNativeActorValues.push_back(std::move(actor));
             }
@@ -6773,6 +6816,22 @@ namespace ESM4
                             << "\",\"magnitude\":" << effect.mMagnitude
                             << ",\"duration\":" << effect.mDuration
                             << ",\"elapsed\":" << std::setprecision(17) << effect.mElapsed << '}';
+                    }
+                    stream << ']';
+                }
+                if (mVersion >= 117 && !actor.mMeleeEnchantmentModifiers.empty())
+                {
+                    stream << ",\"melee_enchantment_modifiers\":[";
+                    bool first = true;
+                    for (const auto& effect : actor.mMeleeEnchantmentModifiers)
+                    {
+                        if (!first) stream << ',';
+                        first = false;
+                        stream << "{\"enchantment\":\"" << escapeJson(effect.mEnchantment.serialize())
+                            << "\",\"other_actor\":\"" << escapeJson(effect.mOtherActor.serialize())
+                            << "\",\"actor_value\":" << static_cast<unsigned>(effect.mActorValue)
+                            << ",\"delta\":" << std::setprecision(17) << effect.mDelta
+                            << ",\"remaining\":" << effect.mRemaining << '}';
                     }
                     stream << ']';
                 }

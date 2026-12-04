@@ -2489,6 +2489,11 @@ namespace MWMechanics
                 }
                 else
                 {
+                    if (service->getPlayerValue(49) > 0)
+                    {
+                        windows->messageBox("You are silenced.");
+                        return false;
+                    }
                     if (!spell || !ownsSpell(*key)
                         || (!target && !greaterPower && !MWWorld::resolveOblivionSpellRestoration(store, *spell)))
                     {

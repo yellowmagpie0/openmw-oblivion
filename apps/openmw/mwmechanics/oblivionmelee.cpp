@@ -1250,6 +1250,7 @@ namespace MWMechanics
                 result.mImmune = damage->mImmune;
                 result.mDamage = {damage->mHealth + damage->mEnchantmentHealth + damage->mPoisonHealth, 0};
                 deltas.mPoisonUse = damage->mPoisonUse;
+                deltas.mMeleeEnchantmentEffects = damage->mMeleeEnchantmentEffects;
                 observeEnchantment = !weapon->mEnchantment.isZeroOrUnset();
                 physicalHealth = damage->mHealth; enchantmentHealth = damage->mEnchantmentHealth;
                 if (damage->mEnchantmentChargeChange)
@@ -1430,7 +1431,11 @@ namespace MWMechanics
                 << " enchantment_health_damage=" << enchantmentHealth
                 << " total_health_damage=" << result.mDamage.mHealth
                 << " charge_written=" << static_cast<unsigned>(spent)
-                << " charge_after=" << (spent ? deltas.mEnchantmentChargeChanges.front().mCharge : 0.f);
+                << " charge_after=" << (spent ? deltas.mEnchantmentChargeChanges.front().mCharge : 0.f)
+                << " absorb_speechcraft=" << (deltas.mMeleeEnchantmentEffects
+                        ? deltas.mMeleeEnchantmentEffects->mSpeechcraft : 0.f)
+                << " silence_duration=" << (deltas.mMeleeEnchantmentEffects
+                        ? deltas.mMeleeEnchantmentEffects->mSilenceDuration : 0.f);
         };
         if (phased)
         {
@@ -2177,6 +2182,7 @@ namespace MWMechanics
             float mHealth = 0;
             std::optional<OblivionPhysicalEnchantmentChargeChange> mCharge;
             bool mActive = false;
+            std::optional<OblivionMeleeEnchantmentEffects> mTimedEffects;
         };
 
         std::optional<PreparedWeaponEnchantment> prepareWeaponEnchantment(MWBase::World& world,
@@ -2193,6 +2199,39 @@ namespace MWMechanics
             const auto charge = ESM4::weaponEnchantmentCharge(item.getCellRef().getEnchantmentCharge(),
                 weapon.mEnchantmentPoints, *cost);
             if (!charge.mAvailable) return PreparedWeaponEnchantment{};
+            const auto player = world.getPlayerPtr();
+            const auto value = [&](std::uint8_t av) {
+                return victim == player ? service.getPlayerValue(av) : service.getNonPlayerValue(victim, av);
+            };
+            if (value(52) != 0 || value(53) != 0)
+                return std::nullopt;
+            PreparedWeaponEnchantment result;
+            result.mCharge = captureOblivionPhysicalEnchantmentChargeChange(attacker, item, *charge.mAfter);
+            result.mActive = true;
+            if (enchantment->mEffects.size() == 2)
+            {
+                // Rugdumph's Sword applies a paired skill transfer and Silence on touch.
+                const auto& first = enchantment->mEffects[0];
+                const auto& second = enchantment->mEffects[1];
+                const auto& absorb = first.mId == ESM::fourCC("ABSK") ? first : second;
+                const auto& silence = first.mId == ESM::fourCC("ABSK") ? second : first;
+                const auto validTouch = [&](const auto& effect) {
+                    const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
+                    return !effect.mScriptEffect && effect.mRange == 1 && effect.mArea == 0 && effect.mDuration
+                        && setting && setting->mData && setting->mData->mResistanceActorValue == 64;
+                };
+                const auto key = store.get<ESM4::Enchantment>().findFormKey(weapon.mEnchantment);
+                if (!key || absorb.mId != ESM::fourCC("ABSK") || absorb.mActorValue != 32 || !validTouch(absorb)
+                    || silence.mId != ESM::fourCC("SLNC") || silence.mActorValue != 49 || silence.mMagnitude != 0
+                    || !validTouch(silence))
+                    return std::nullopt;
+                const float factor = ESM4::nativeEffectResistanceMultiplier(value(64), 0);
+                if (factor > 0)
+                    result.mTimedEffects = OblivionMeleeEnchantmentEffects{*key,
+                        std::trunc(absorb.mMagnitude * factor), static_cast<float>(absorb.mDuration),
+                        silence.mDuration * factor};
+                return result;
+            }
             if (enchantment->mEffects.size() != 1) return std::nullopt;
             const auto& effect = enchantment->mEffects.front();
             const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
@@ -2208,20 +2247,11 @@ namespace MWMechanics
                 || effect.mArea != 0 || effect.mDuration != 0 || effect.mActorValue != 8
                 || !setting || !setting->mData || setting->mData->mAssociatedData != 8
                 || setting->mData->mResistanceActorValue != resistance) return std::nullopt;
-            const auto player = world.getPlayerPtr();
-            const auto value = [&](std::uint8_t av) {
-                return victim == player ? service.getPlayerValue(av) : service.getNonPlayerValue(victim, av);
-            };
-            if (value(52) != 0 || value(53) != 0)
-                return std::nullopt;
             const auto role = victim == player ? ESM4::PlayerDamageRole::Victim
                 : attacker == player ? ESM4::PlayerDamageRole::Attacker : ESM4::PlayerDamageRole::Unaffected;
-            PreparedWeaponEnchantment result;
             const float magnitude = effect.mMagnitude * ESM4::nativeEffectResistanceMultiplier(value(64), value(resistance));
             result.mHealth = ESM4::difficultyDamage(magnitude, difficulty,
                 ESM4::buildDifficultyDamageMultiplier(settings), role);
-            result.mCharge = captureOblivionPhysicalEnchantmentChargeChange(attacker, item, *charge.mAfter);
-            result.mActive = true;
             return result;
         }
     }
@@ -2340,6 +2370,7 @@ namespace MWMechanics
         }
         result.mEnchantmentHealth = enchantment->mHealth;
         result.mEnchantmentChargeChange = enchantment->mCharge;
+        result.mMeleeEnchantmentEffects = enchantment->mTimedEffects;
         result.mEnchantedSound = enchantment->mActive;
         return result;
     }

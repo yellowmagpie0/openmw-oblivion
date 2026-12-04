@@ -411,9 +411,48 @@ namespace MWMechanics
             }
         }
 
+        void changeMeleeEnchantmentModifier(ESM4::RuntimeActorValues& values, std::uint8_t av, float delta)
+        {
+            values.mValues[av] = ESM4::changeActorValueModifier(
+                values.mValues[av], values.mOwner, av, ESM4::ActorValueModifier::Maximum, delta);
+        }
+
+        void applyMeleeEnchantmentModifier(
+            ESM4::RuntimeActorValues& values, ESM4::RuntimeMeleeEnchantmentModifier incoming)
+        {
+            incoming.validate();
+            auto& effects = values.mMeleeEnchantmentModifiers;
+            const auto current = std::find_if(effects.begin(), effects.end(), [&](const auto& effect) {
+                return effect.mEnchantment == incoming.mEnchantment && effect.mOtherActor == incoming.mOtherActor
+                    && effect.mActorValue == incoming.mActorValue;
+            });
+            if (current == effects.end())
+            {
+                changeMeleeEnchantmentModifier(values, incoming.mActorValue, incoming.mDelta);
+                effects.push_back(std::move(incoming));
+            }
+            else
+            {
+                changeMeleeEnchantmentModifier(values, incoming.mActorValue, incoming.mDelta - current->mDelta);
+                *current = std::move(incoming);
+            }
+        }
+
+        void advanceMeleeEnchantmentModifiers(ESM4::RuntimeActorValues& values, float elapsed, bool dead)
+        {
+            std::erase_if(values.mMeleeEnchantmentModifiers, [&](auto& effect) {
+                effect.mRemaining -= elapsed;
+                if (!dead && effect.mRemaining > 0)
+                    return false;
+                changeMeleeEnchantmentModifier(values, effect.mActorValue, -effect.mDelta);
+                return true;
+            });
+        }
+
         void prepareResurrectionReset(ESM4::RuntimeActorValues& values, ESM4::RuntimeActorLife& life)
         {
             values.mFireWeakness.clear();
+            values.mMeleeEnchantmentModifiers.clear();
             for (std::uint8_t av = 0; av < values.mValues.size(); ++av)
                 values.mValues[av] = ESM4::resetResurrectionModifiers(values.mValues[av], values.mOwner, av);
             values.mProcess = values.mOwner == ESM4::ActorValueOwner::Player
@@ -2971,7 +3010,7 @@ namespace MWMechanics
         // permission to publish more effects for an arbitrary consumed ID.
         if (deltas.mAttackerFatigue != 0 || deltas.mVictimHealth != 0 || deltas.mVictimMagicka != 0 || deltas.mVictimFatigue != 0
             || deltas.mVictimBlockFatigue != 0 || !deltas.mConditionChanges.empty()
-            || deltas.mVictimDisease
+            || deltas.mVictimDisease || deltas.mMeleeEnchantmentEffects
             || deltas.mPoisonUse || !deltas.mEnchantmentChargeChanges.empty()
             || (deltas.mKnockback && mImpl->mKnockback) || deltas.mOrdinaryHitArguments
             || deltas.mVictimPhysicalHit)
@@ -3104,6 +3143,7 @@ namespace MWMechanics
                 || deltas.mVictimHealth != 0 || deltas.mVictimMagicka != 0
                 || deltas.mVictimFatigue != 0 || deltas.mVictimBlockFatigue != 0
                 || !deltas.mConditionChanges.empty() || deltas.mPoisonUse || !deltas.mEnchantmentChargeChanges.empty()
+                || deltas.mMeleeEnchantmentEffects
                 || deltas.mKnockback || deltas.mAttackerReaction
                 || deltas.mVictimCounterRequested || deltas.mVictimCounter
                 || std::any_of(deltas.mDisarms.begin(), deltas.mDisarms.end(),
@@ -3176,7 +3216,7 @@ namespace MWMechanics
                 || deltas.mAttackerHeldEquipment || deltas.mVictimHeldEquipment)
                 throw std::invalid_argument("native missed swing cannot start contact reactions");
             if (deltas.mVictimHealth != 0 || deltas.mVictimMagicka != 0
-                || deltas.mVictimFatigue != 0 || deltas.mVictimBlockFatigue != 0)
+                || deltas.mVictimFatigue != 0 || deltas.mVictimBlockFatigue != 0 || deltas.mMeleeEnchantmentEffects)
                 throw std::invalid_argument("native missed swing cannot change victim resources");
         }
         else
@@ -3209,6 +3249,28 @@ namespace MWMechanics
             if (receivingLife->mPhase == ESM4::ActorLifePhase::Alive && deltas.mVictimHealth < 0
                 && !(playerGodMode && receiving->mOwner == ESM4::ActorValueOwner::Player))
                 receivingLife = prepareHealthReaction(*receiving, victimEssential, recovery, playerGodMode, attackerKey);
+            if (const auto& effects = deltas.mMeleeEnchantmentEffects)
+            {
+                if (deltas.mEnchantmentChargeChanges.empty() || !effects->mEnchantment.isContent()
+                    || !std::isfinite(effects->mSpeechcraft) || effects->mSpeechcraft < 0
+                    || !std::isfinite(effects->mAbsorbDuration) || effects->mAbsorbDuration <= 0
+                    || !std::isfinite(effects->mSilenceDuration) || effects->mSilenceDuration <= 0)
+                    throw std::invalid_argument("invalid timed melee enchantment contact request");
+                if (receivingLife->mPhase == ESM4::ActorLifePhase::Alive)
+                {
+                    if (effects->mSpeechcraft > 0)
+                    {
+                        applyMeleeEnchantmentModifier(*receiving, {effects->mEnchantment, attackerKey,
+                            nonPlayerValueIndex(victim.getType() == ESM::REC_CREA4, 32),
+                            -effects->mSpeechcraft, effects->mAbsorbDuration});
+                        applyMeleeEnchantmentModifier(attacking, {effects->mEnchantment, victimKey,
+                            nonPlayerValueIndex(attacker.getType() == ESM::REC_CREA4, 32),
+                            effects->mSpeechcraft, effects->mAbsorbDuration});
+                    }
+                    applyMeleeEnchantmentModifier(*receiving,
+                        {effects->mEnchantment, attackerKey, 49, 1, effects->mSilenceDuration});
+                }
+            }
             if (deltas.mVictimDefaultParalysisPower && receiving->mOwner != ESM4::ActorValueOwner::Player
                 && *deltas.mVictimDefaultParalysisPower != 1.f)
                 throw std::invalid_argument("native nonplayer default paralysis caster power must be one");
@@ -5661,7 +5723,9 @@ namespace MWMechanics
         };
         if (const auto* melee = findMeleeState(actor); melee && (busy(*melee) || melee->mDodge
                 || (melee->mFirstPerson && busy(*melee->mFirstPerson)))) return false;
-        if (usesMagicka && ESM4::composeActorValue(values->mValues[9], values->mOwner, values->mProcess) < cast.mCost)
+        if (usesMagicka
+            && (ESM4::composeActorValue(values->mValues[49], values->mOwner, values->mProcess) > 0
+                || ESM4::composeActorValue(values->mValues[9], values->mOwner, values->mProcess) < cast.mCost))
             return false;
         mSpellCasts.emplace(actor, std::move(cast));
         return true;
@@ -6090,7 +6154,11 @@ namespace MWMechanics
             auto candidate = before;
             const float poisonDamage = prepareWeaponPoison(candidate, elapsed, deadOrEssential, processEffects);
             const auto applications = prepareMeleeParalysis(candidate, elapsed, deadOrEssential, processEffects);
-            if (processEffects) advanceFireWeakness(candidate, deadOrEssential ? std::numeric_limits<float>::max() : elapsed);
+            if (processEffects)
+            {
+                advanceFireWeakness(candidate, deadOrEssential ? std::numeric_limits<float>::max() : elapsed);
+                advanceMeleeEnchantmentModifiers(candidate, elapsed, deadOrEssential);
+            }
             if (!deadOrEssential)
                 updateFrameResources(candidate,
                     {elapsed, movement.mEncumbrance, movement.mRunning, movement.mCanSpend},
@@ -6142,6 +6210,7 @@ namespace MWMechanics
             prepareScrollChameleon(candidate, elapsed, dead, processEffects);
             if (processEffects)
             {
+                advanceMeleeEnchantmentModifiers(candidate, elapsed, dead);
                 for (auto& light : candidate.mPotionLightEffects)
                     light.mElapsed += elapsed;
                 std::erase_if(candidate.mPotionLightEffects, [&](const auto& light) {
@@ -7884,6 +7953,8 @@ namespace MWMechanics
         actors.reserve(mActorValues.size());
         for (const auto& [key, actor] : mActorValues)
         {
+            if (state.mVersion < 117 && !actor.mMeleeEnchantmentModifiers.empty())
+                throw std::invalid_argument("native timed melee enchantments require an Oblivion v117+ save");
             if (state.mVersion < 113 && !actor.mFireWeakness.empty())
                 throw std::invalid_argument("native fire weakness requires an Oblivion v113+ save");
             if (state.mVersion < 105 && !actor.mWeaponPoisonEffects.empty())

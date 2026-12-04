@@ -80,7 +80,7 @@ namespace ESM4
     // v95 retains Player greater-power daily-use history, without inventing
     // uses for older snapshots.
     // v115 records whether an arrow carried a charged bow enchantment at release.
-    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 116;
+    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 117;
 
     // v106: one Player-owned forward chair lifecycle. Clip clocks are independent
     // of actor locomotion; cold loading never replays entry or marker selection.
@@ -437,6 +437,18 @@ namespace ESM4
         friend bool operator==(const RuntimePotionLight&, const RuntimePotionLight&) = default;
     };
 
+    struct RuntimeMeleeEnchantmentModifier
+    {
+        ESM::FormKey mEnchantment;
+        ESM::FormKey mOtherActor;
+        std::uint8_t mActorValue = 0;
+        float mDelta = 0;
+        float mRemaining = 0;
+
+        void validate() const;
+        friend bool operator==(const RuntimeMeleeEnchantmentModifier&, const RuntimeMeleeEnchantmentModifier&) = default;
+    };
+
     struct RuntimeActorValues
     {
         ESM::FormKey mActor;
@@ -490,6 +502,7 @@ namespace ESM4
         // v105: recipient-owned landed crafted poison, independent of inventory.
         std::vector<WeaponPoisonState> mWeaponPoisonEffects;
         std::vector<PowerUseState> mUsedPowers;
+        std::vector<RuntimeMeleeEnchantmentModifier> mMeleeEnchantmentModifiers;
 
         // v99: the consumed potion owns the light until its simulation lifetime ends.
         std::vector<RuntimePotionLight> mPotionLightEffects;
