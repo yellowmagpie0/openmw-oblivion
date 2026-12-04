@@ -1200,26 +1200,12 @@ namespace MWWorld
         }
     }
 
-    std::optional<OblivionTargetDamage> resolveOblivionVoiceOfEmperor(
-        const ESMStore& store, const ESM4::Spell& spell)
+    static std::optional<OblivionTargetDamage> resolveUtilityProjectile(
+        const ESM4::EffectSetting& definition, const ESM4::SpellEffect& effect, std::uint8_t resistance)
     {
-        if (spell.mFormKey != ESM::FormKey::content("Oblivion.esm", 0x47add)
-            || (spell.mFlags & ESM4::Rec_Deleted) || !spell.mData
-            || spell.mData->mType != 2 || spell.mData->mCost != 0
-            || spell.mData->mFlags != 1 || spell.mEffects.size() != 1) return {};
-        if (const auto* winner = store.getFormKeyIndex().winner(spell.mFormKey);
-            winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_SPEL)) return {};
-        const auto& effect = spell.mEffects.front();
-        if (effect.mId != ESM::fourCC("CHRM") || effect.mMagnitude != 30 || effect.mDuration != 30
-            || effect.mRange != 2 || effect.mArea || effect.mActorValue != 6 || effect.mScriptEffect) return {};
-        const auto* definition = ingredientEffectDefinition(store, effect.mId);
-        if (!definition || !definition->mData) return {};
-        const auto& data = *definition->mData;
-        if (data.mFlags != 0x01000c62 || data.mAssociatedData != 6
-            || data.mSchool != 3 || data.mResistanceActorValue != 64) return {};
         std::optional<float> speed;
         std::optional<std::string> model;
-        for (const auto& sub : definition->mSubRecords)
+        for (const auto& sub : definition.mSubRecords)
         {
             if (sub.mType == ESM::fourCC("DATA"))
             {
@@ -1237,7 +1223,44 @@ namespace MWWorld
             }
         }
         if (!speed || !std::isfinite(*speed) || *speed <= 0 || !model || model->empty()) return {};
-        return OblivionTargetDamage{effect.mId, 30.f, 64, *speed, std::move(*model)};
+        return OblivionTargetDamage{
+            effect.mId, static_cast<float>(effect.mMagnitude), resistance, *speed, std::move(*model)};
+    }
+
+    std::optional<OblivionTargetDamage> resolveOblivionVoiceOfEmperor(
+        const ESMStore& store, const ESM4::Spell& spell)
+    {
+        if (spell.mFormKey != ESM::FormKey::content("Oblivion.esm", 0x47add)
+            || (spell.mFlags & ESM4::Rec_Deleted) || !spell.mData
+            || spell.mData->mType != 2 || spell.mData->mCost != 0
+            || spell.mData->mFlags != 1 || spell.mEffects.size() != 1) return {};
+        if (const auto* winner = store.getFormKeyIndex().winner(spell.mFormKey);
+            winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_SPEL)) return {};
+        const auto& effect = spell.mEffects.front();
+        if (effect.mId != ESM::fourCC("CHRM") || effect.mMagnitude != 30 || effect.mDuration != 30
+            || effect.mRange != 2 || effect.mArea || effect.mActorValue != 6 || effect.mScriptEffect) return {};
+        const auto* definition = ingredientEffectDefinition(store, effect.mId);
+        if (!definition || !definition->mData) return {};
+        const auto& data = *definition->mData;
+        if (data.mFlags != 0x01000c62 || data.mAssociatedData != 6
+            || data.mSchool != 3 || data.mResistanceActorValue != 64) return {};
+        return resolveUtilityProjectile(*definition, effect, 64);
+    }
+
+    std::optional<OblivionTargetDamage> resolveOblivionOpenSpell(const ESMStore& store, const ESM4::Spell& spell)
+    {
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData
+            || spell.mData->mType != 0 || spell.mEffects.size() != 1)
+            return {};
+        const auto& effect = spell.mEffects.front();
+        if (effect.mId != ESM::fourCC("OPEN") || effect.mRange != 2 || effect.mArea
+            || effect.mDuration || effect.mScriptEffect)
+            return {};
+        const auto* definition = ingredientEffectDefinition(store, effect.mId);
+        if (!definition || !definition->mData || definition->mData->mSchool != 0
+            || definition->mData->mResistanceActorValue != -1)
+            return {};
+        return resolveUtilityProjectile(*definition, effect, 0);
     }
 
     namespace
@@ -1699,7 +1722,8 @@ namespace MWWorld
         const auto* spell = mStore.get<ESM4::Spell>().search(spellKey);
         const auto* scroll = spell ? nullptr : mStore.get<ESM4::Book>().search(spellKey);
         const auto charm = spell ? resolveOblivionVoiceOfEmperor(mStore, *spell) : std::nullopt;
-        const auto damage = charm ? charm : spell ? resolveOblivionTargetSpellDamage(mStore, *spell)
+        const auto open = spell ? resolveOblivionOpenSpell(mStore, *spell) : std::nullopt;
+        const auto damage = charm ? charm : open ? open : spell ? resolveOblivionTargetSpellDamage(mStore, *spell)
             : scroll ? resolveOblivionScrollDamage(mStore, *scroll) : std::nullopt;
         if (!cast || cast->mSpell != spellKey || cast->mReleased || !damage
             || !std::isfinite(power) || power < 0 || actor.isEmpty() || !actor.isInCell()
@@ -1809,6 +1833,7 @@ namespace MWWorld
         const auto player = getPlayerPtr();
         const auto settings = magicSettings(mStore);
         std::size_t destructionUses = 0;
+        std::size_t alterationUses = 0;
         for (auto it = projectiles.begin(); it != projectiles.end();)
         {
             const auto& projectile = it->second;
@@ -1833,7 +1858,29 @@ namespace MWWorld
                 const auto* spell = projectile.mEffectCode == ESM::fourCC("FIDG")
                     ? mStore.get<ESM4::Spell>().search(projectile.mSource) : nullptr;
                 const auto fire = spell ? areaFire(*spell) : std::nullopt;
-                if (fire)
+                if (projectile.mEffectCode == ESM::fourCC("OPEN"))
+                {
+                    if (!target.isEmpty() && (target.getType() == ESM::REC_DOOR4 || target.getType() == ESM::REC_CONT4)
+                        && target.getCellRef().isLocked())
+                    {
+                        const int level = target.getCellRef().getLockLevel();
+                        const bool opened = level >= 0 && level <= 100 && static_cast<float>(level) <= projectile.mMagnitude;
+                        if (opened)
+                        {
+                            const auto key = target.getCellRef().getFormKey();
+                            if (auto* saved = findOblivionSavedReference(key))
+                            {
+                                saved->mCustomState["locked"] = false;
+                                saved->mLockLevel = -level;
+                            }
+                            target.getCellRef().unlock();
+                        }
+                        ++alterationUses;
+                        Log(Debug::Info) << "TES4 Open spell impact: target=" << target.getCellRef().getFormKey().serialize()
+                            << " level=" << level << " magnitude=" << projectile.mMagnitude << " opened=" << opened;
+                    }
+                }
+                else if (fire)
                 {
                     const auto flight = projectile;
                     const auto recipients = areaRecipients(mStore, flight.mCell, hit.mHitPos,
@@ -1992,6 +2039,8 @@ namespace MWWorld
         // save. Loading a pending flight can award once; a completed hit cannot.
         for (std::size_t i = 0; i < destructionUses; ++i)
             useOblivionPlayerSkill(22, 1);
+        for (std::size_t i = 0; i < alterationUses; ++i)
+            useOblivionPlayerSkill(20, 1);
         mProjectileManager->syncOblivionMagicProjectiles(projectiles);
     }
 
@@ -2060,6 +2109,7 @@ namespace MWWorld
             else if (const auto* spell = mStore.get<ESM4::Spell>().search(projectile.mSource))
             {
                 damage = resolveOblivionVoiceOfEmperor(mStore, *spell);
+                if (!damage) damage = resolveOblivionOpenSpell(mStore, *spell);
                 if (!damage) damage = resolveOblivionTargetSpellDamage(mStore, *spell);
             }
             else if (const auto* scroll = mStore.get<ESM4::Book>().search(projectile.mSource))

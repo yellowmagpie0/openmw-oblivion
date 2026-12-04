@@ -923,6 +923,36 @@ TEST(OblivionMagicContent, VoiceOfEmperorRequiresCompleteWinningOriginalPowerAnd
         *wrongDefinition.mStore.get<ESM4::Spell>().search(key)));
 }
 
+TEST(OblivionMagicContent, OpenSpellLoadsTheAuthoredTargetProjectile)
+{
+    constexpr auto open = ESM::fourCC("OPEN");
+    const auto makeSpell = [open](std::uint32_t range) {
+        return record(ESM4::REC_SPEL, 0x1ceed,
+            sub(ESM::fourCC("SPIT"), bytes(0u) + bytes(23u) + bytes(1u) + bytes(1u))
+            + sub(ESM::fourCC("EFID"), bytes(open))
+            + sub(ESM::fourCC("EFIT"), bytes(open) + bytes(20u) + bytes(0u) + bytes(0u) + bytes(range) + bytes(69u)));
+    };
+    const auto model = "MagicEffects\\alteration.NIF";
+    const auto data = bytes(0x38c0u) + bytes(4.3f) + bytes(0u) + bytes(0u) + bytes(-1)
+        + bytes(0u) + bytes(0u) + bytes(1.f) + std::string(32, '\0');
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, {record(ESM4::REC_MGEF, 0x1886,
+        sub(ESM::fourCC("EDID"), bytes(open) + '\0') + sub(ESM::fourCC("DATA"), data)
+        + sub(ESM::fourCC("MODL"), std::string(model) + '\0')), makeSpell(2)});
+    const auto key = ESM::FormKey::content("oblivion.esm", 0x1ceed);
+    const auto* spell = fixture.mStore.get<ESM4::Spell>().search(key);
+    ASSERT_TRUE(spell);
+    const auto resolved = MWWorld::resolveOblivionOpenSpell(fixture.mStore, *spell);
+    ASSERT_TRUE(resolved);
+    EXPECT_EQ(resolved->mEffectCode, open);
+    EXPECT_FLOAT_EQ(resolved->mMagnitude, 20);
+    EXPECT_FLOAT_EQ(resolved->mProjectileSpeedFactor, 1);
+    EXPECT_EQ(resolved->mModel, model);
+    fixture.load("patch.esp", {"oblivion.esm"}, {makeSpell(0)});
+    EXPECT_FALSE(MWWorld::resolveOblivionOpenSpell(fixture.mStore,
+        *fixture.mStore.get<ESM4::Spell>().search(key)));
+}
+
 TEST(OblivionMagicContent, CharmBelongsOnlyToRecipientAndCasterAndRejectsPartialOrExpiredOwnership)
 {
     ESM4::RuntimeState state;

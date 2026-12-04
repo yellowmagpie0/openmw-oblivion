@@ -152,6 +152,8 @@ namespace MWWorld
     // resolve winning content only; they do not equip, spend charge or launch.
     std::optional<OblivionTargetDamage> resolveOblivionTargetSpellDamage(
         const ESMStore& store, const ESM4::Spell& spell);
+    std::optional<OblivionTargetDamage> resolveOblivionOpenSpell(
+        const ESMStore& store, const ESM4::Spell& spell);
     std::optional<OblivionStaffCastInputs> resolveOblivionStaffCastInputs(
         const ESMStore& store, const ESM4::Weapon& weapon);
 

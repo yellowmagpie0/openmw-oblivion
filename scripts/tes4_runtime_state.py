@@ -2017,8 +2017,11 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             raise RuntimeStateError("Dangling native magic projectile identity")
         if type(projectile["effect_code"]) is not int or projectile["effect_code"] not in {
                 int.from_bytes(b'SHDG', 'little'), int.from_bytes(b'FIDG', 'little'),
-                int.from_bytes(b'CHRM', 'little'), int.from_bytes(b'DGFA', 'little')}:
+                int.from_bytes(b'CHRM', 'little'), int.from_bytes(b'DGFA', 'little'), int.from_bytes(b'OPEN', 'little')}:
             raise RuntimeStateError("Unsupported native magic projectile effect")
+        if (projectile["effect_code"] == int.from_bytes(b'OPEN', 'little')
+                and projectile["caster"] != "dynamic:player:0000000000000001"):
+            raise RuntimeStateError("Native Open projectile requires a player caster")
         model = projectile["model"]
         if not isinstance(model, str) or not model or '\0' in model:
             raise RuntimeStateError("Invalid native magic projectile model")

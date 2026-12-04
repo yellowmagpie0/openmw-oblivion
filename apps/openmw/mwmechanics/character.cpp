@@ -2475,8 +2475,9 @@ namespace MWMechanics
                 const auto key = scroll ? store.get<ESM4::Book>().findFormKey(item.getCellRef().getRefId())
                                         : store.get<ESM4::Spell>().findFormKey(selected);
                 const auto* spell = !scroll && key ? store.get<ESM4::Spell>().search(*key) : nullptr;
+                const bool open = spell && MWWorld::resolveOblivionOpenSpell(store, *spell).has_value();
                 const bool target = scroll ? MWWorld::resolveOblivionScrollDamage(store, *scroll).has_value()
-                    : spell && MWWorld::resolveOblivionTargetSpellDamage(store, *spell).has_value();
+                    : open || (spell && MWWorld::resolveOblivionTargetSpellDamage(store, *spell).has_value());
                 const bool chameleon = scroll && MWWorld::resolveOblivionScrollChameleon(store, *scroll).has_value();
                 const bool charmPower = spell && MWWorld::resolveOblivionVoiceOfEmperor(store, *spell).has_value();
                 const bool greaterPower = charmPower || (spell && MWWorld::supportsOblivionStarOfWest(store, *spell));
@@ -2512,8 +2513,9 @@ namespace MWMechanics
                     if (!greaterPower && (spell->mData->mLevel > 4
                         || service->getPlayerIntegerValue(target ? 20 : 25) < int(spell->mData->mLevel * 25)))
                     {
-                        windows->messageBox(target ? "Your Destruction skill is too low to cast this spell."
-                                                   : "Your Restoration skill is too low to cast this spell.");
+                        windows->messageBox(open ? "Your Alteration skill is too low to cast this spell."
+                            : target ? "Your Destruction skill is too low to cast this spell."
+                                     : "Your Restoration skill is too low to cast this spell.");
                         return false;
                     }
                     const auto description = MWWorld::describeOblivionPlayerSpell(*world, *spell);
@@ -2561,7 +2563,8 @@ namespace MWMechanics
             const auto* scroll = store.get<ESM4::Book>().search(cast.mSpell);
             const auto amounts = spell ? MWWorld::resolveOblivionSpellRestoration(store, *spell) : std::nullopt;
             const bool target = scroll ? cast.mCost == 0 && MWWorld::resolveOblivionScrollDamage(store, *scroll).has_value()
-                : spell && MWWorld::resolveOblivionTargetSpellDamage(store, *spell).has_value();
+                : spell && (MWWorld::resolveOblivionOpenSpell(store, *spell).has_value()
+                    || MWWorld::resolveOblivionTargetSpellDamage(store, *spell).has_value());
             const bool chameleon = scroll && cast.mCost == 0
                 && MWWorld::resolveOblivionScrollChameleon(store, *scroll).has_value();
             const bool charmPower = spell && MWWorld::resolveOblivionVoiceOfEmperor(store, *spell).has_value();

@@ -7,10 +7,12 @@ activation and magic controls. Learn quest spells as they become available and
 favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
-**Current checkpoint** — Bruma Recommendation is at stage 20 and the Mage knows
-Minor Latch Crack. Continue from `MagesGuildMageAtLockedDesk.omwsave` after fixing
-the Open effect. The rest of Bruma, the six other recommendations, and the
-University and Arch-Mage quests still need gameplay verification.
+**Current checkpoint** — Bruma Recommendation is at stage 30. Continue from
+`MagesGuildMageManualTaken.omwsave` in
+`build/bruma-integration/replay/mages-open-lock-replay-05/user/saves/Bendu_Olo`
+and deliver the manual to Volanaro. The rest of Bruma, the six other
+recommendations, and the University and Arch-Mage quests still need gameplay
+verification.
 
 ## Bruma Recommendation
 
@@ -67,6 +69,28 @@ All five focused engine tests and all 640 Python tests passed in
 evidence directory. Both gameplay binaries have SHA-256
 `50f373ff9fc0c30fe7dc3bb7f4893be2d6e51a7813539f3bcba5b0521cd9eb3a`.
 
-The next gameplay gate is casting Minor Latch Crack on Jeanne's desk. J'skar's
-authored Chameleon, its removal, and the final turn-in still require runtime
-verification.
+### Opening Jeanne's desk
+
+`MagesGuildMageAtLockedDesk` has the selected spell, a locked desk and one
+Manual of Spellcraft inside it. The first cast reported that the selected
+spell was unsupported. The installed master defines Minor Latch Crack as a
+single target Open effect with magnitude 20 and the Alteration projectile.
+The fork now uses the normal cast and projectile path to check the effective
+magnitude against the native door or container lock level.
+
+`mages-open-lock-replay-05` shows the projectile hitting Jeanne's desk with
+effective magnitude 17.6. Bendu cast a Chameleon scroll, took only the manual,
+and reached stage 30 with no change to crime. The fresh
+`mages-open-lock-cold-06` process retained the unlocked desk before looting.
+`scripts/verify_mages_bruma_open_desk.py` checks the locked, opened, reloaded
+and looted saves. It also checks the spell release, successful desk impact,
+Chameleon and journal advance in the trace.
+
+The replay binary has SHA-256
+`72dbf2db4cc1fd0281109179e3880d4481a839e0d156c02990dd949c90252594`.
+The save verification and the 10 focused engine and 640 Python test results
+are in `open-desk-06.log`, `open-lock-engine-02`, and `open-lock-python-01`
+under `build/oblivion-compat/mages-guild`.
+
+The manual hand-in, J'skar's authored Chameleon and its removal, and the
+recommendation turn-in still require gameplay verification.
