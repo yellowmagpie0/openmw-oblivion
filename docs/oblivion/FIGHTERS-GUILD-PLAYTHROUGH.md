@@ -2,7 +2,7 @@
 
 Carry Bendu Olo's earned saves from enrollment to Guildmaster using the original contracts, dialogue and world interactions. The campaign uses difficulty −100 and the installed Oblivion master. The local input driver supplies movement and observation. Save checks inspect the binary runtime record.
 
-**Current checkpoint** — Bendu is a Champion and has completed Infiltration. Continue from `FightersGuildInfiltrationColdVerified` into The Hist and Guildmaster duties. The alternate Rat Problem ending, covering for Maglir, Biene’s direct payment option, and expulsion and reinstatement remain unplayed. Preserve and document behaviors reproduced in original Oblivion.
+**Current checkpoint** — Bendu is Guildmaster and has appointed Modryn as his second-in-command. Continue from `FightersGuildHistColdVerified` into the first orders and stipend. The alternate Rat Problem ending, covering for Maglir, Biene’s direct payment option, and expulsion and reinstatement remain unplayed. Preserve and document behaviors reproduced in original Oblivion.
 
 ## Enrollment in Anvil
 
@@ -332,3 +332,17 @@ The fork now admits the exact creature selected by an active group Find to melee
 Modryn’s Hist Sap response (0356FD) cleared Bendu’s Company membership and sent him back to Water’s Edge. Bendu returned, found all four villagers dead and heard Marcel’s account at stage 80. Modryn’s Waters Edge response (0356FE) completed Infiltration at stage 100 and started The Hist. A new process restored all nine journal entries, all eleven raid deaths, the four slain villagers, the next quest, Champion rank, 1,403 gold, 23 Fame and zero bounty. See `infiltration-marcel-binary-53.log`, `infiltration-quest-finish-runtime-53.log`, `infiltration-cold-binary-54.log` and `infiltration-cold-runtime-54.sha256`.
 
 All 2,403 engine tests passed. The regressions cover a group Find resuming after its targets become available, including binary restore in both resident and unloaded processing, and the visibility check for combat against the selected creature. See `infiltration-raid-engine-51b/verification.json` and `infiltration-combat-engine-52d/verification.json`. The successful route did not exercise expulsion or reinstatement. The expulsion script logged its unsupported GetPCFactionAttack call while Bendu belonged to the Company.
+
+## The Hist
+
+Modryn’s Duties response (035707) gave Jeetum-Ze the key to Ri’Zakar’s room and moved him to his own room. Hist Tree (03570C) started stage 10. Bendu returned to Leyawiin through the West Gate and entered the Company hall through 033E2F. Ja’Fazir’s scripted warning (0A5658) triggered the Company’s hostility. Bendu took Jeetum-Ze’s room key (0A5650) from Ja’Fazir after the fight. Jeetum-Ze’s Wander package moved him back into the hall before Bendu checked his room. Bendu fought him on the landing and took Ri’Zakar’s room key (0A564F). See `hist-assigned-binary-55.log`, `hist-jafazir-key-binary-55.log` and `hist-jeetum-key-runtime-55.log`.
+
+Bendu opened the upper room through 03DB4A, fought Ri’Zakar and reached stage 20 on his death. Taking the basement key (035705) advanced stage 25. The basement door (03DB44) advanced stage 30. Bendu picked up both Loose Pipes (089785 and 089784). The two Sap Pumps (05E0B0 and 08978D) each played their Forward animation, lit their own flame and consumed one pipe. The second pump advanced stage 40. The before-and-after binary saves confirm the two individual activation flags, both enabled flames and the quest’s count of two. See `hist-rizakar-key-binary-55.log`, `hist-pumps-runtime-55.log` and `hist-pumps-binary-55b.log`.
+
+Maglir confronted Bendu at the basement exit through his original voiced greeting (071E76). Bendu defeated him and left the hall through 03057F. Modryn’s Hist Tree response (035701) advanced stage 50 and granted the Helm of Oreyn Bearclaw. See `hist-maglir-fight-55.log`, `hist-company-final-exit-55.log` and `hist-modryn-helm-runtime-55.log`.
+
+### Guildmaster promotion
+
+Bendu met Vilena at the Chorrol guild after her morning walk from home. Her Blackwood Company response (0356C5) asked how he had destroyed the Hist. Bendu credited Modryn (03570E). Advancement (03570F) conferred Fighters Guild rank 9 at stage 90, and Duties (0356C4) recommended Modryn for second-in-command at stage 95. See `hist-vilena-promotion-runtime-55.log` and `hist-vilena-promotion-binary-55.log`.
+
+Bendu returned to Modryn’s house. Advancement (035711) opened the appointment choice (035712), which completed The Hist at stage 100 and started the Guildmaster script. A fresh process saved `FightersGuildHistColdVerified` with all nine journal entries, rank 9, the helm, Maglir’s death, both destroyed pumps and the burned tree. The fire around the tree was out. The new quest’s payroll recorded the current month and started with zero orders. Bendu had 1,403 gold, 23 Fame and zero bounty. See `hist-modryn-appointment-runtime-55.log`, `hist-complete-cold-binary-56.log` and `hist-complete-cold-runtime-56.sha256`.
