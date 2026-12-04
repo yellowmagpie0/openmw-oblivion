@@ -110,11 +110,10 @@ namespace MWWorld
         std::string mModel;
     };
 
-    // Original Player-owned Voice of the Emperor only. Reference custom state
-    // owns the recipient, caster and simulation timer independently of AVs.
+    // Reference custom state owns the recipient, caster and simulation timer independently of AVs.
     struct OblivionCharm
     {
-        ESM::FormKey mSpell;
+        ESM::FormKey mSource;
         ESM::FormKey mCaster;
         float mMagnitude = 30;
         float mElapsed = 0;
@@ -168,7 +167,7 @@ namespace MWWorld
 
     // Audited single-use BOOK/ENCH target-fire source. Item selection is
     // independent of learned spells; the admitted cast owns its spent source.
-    std::optional<OblivionTargetDamage> resolveOblivionScrollDamage(const ESMStore& store, const ESM4::Book& book);
+    std::optional<OblivionTargetDamage> resolveOblivionScrollProjectile(const ESMStore& store, const ESM4::Book& book);
     std::optional<ESM::FormKey> resolveOblivionScrollChameleon(const ESMStore& store, const ESM4::Book& book);
     bool releaseOblivionScrollChameleon(MWBase::World& world, const ESM::FormKey& scroll);
     void validateOblivionScrollChameleon(const ESMStore& store, const ESM4::RuntimeState& state);

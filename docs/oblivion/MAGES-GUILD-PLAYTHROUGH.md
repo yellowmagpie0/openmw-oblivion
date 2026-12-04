@@ -8,11 +8,11 @@ favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — Bruma, Chorrol, Skingrad and Cheydinhal have sent
-their recommendations. Continue from `MagesGuildMageCheydinhalRecommendationCold.omwsave`
-in `build/bruma-integration/replay/mages-cheydinhal-complete-cold-22/user/saves/Bendu_Olo`.
-Bravil is next, with Kud-Ei and the Illusion recommendation. Three
-recommendations, the University assignments, and the Arch-Mage quests still
-need gameplay verification. Earana's linked spell quest remains available.
+their recommendations. Continue from `MagesGuildMageBravilVaronAdmits.omwsave`
+in `build/bruma-integration/replay/mages-bravil-beguile-cold-24/user/saves/Bendu_Olo`.
+Bravil is at stage 20. Return to Kud-Ei and follow the staff to Soris Arenim.
+Three recommendations, the University assignments, and the Arch-Mage quests
+still need gameplay verification. Earana's linked spell quest remains available.
 
 ## Bruma Recommendation
 
@@ -240,3 +240,28 @@ A fresh process retained all four recommendations, the three taught spells,
 the recovered ring and the unchanged crime state. The stage-90, stage-100
 and cold save checks are in
 `build/oblivion-compat/mages-guild/cheydinhal-recommendation-22.log`.
+
+## Bravil Recommendation
+
+Kud-Ei's Mage's Staff reply (02BA66) started the assignment at stage 10 and
+gave Bendu one Beguile scroll (0150B9). The magic menu omitted the scroll, and
+using it from inventory displayed “You cannot use this scroll.” Varon's reply
+in the Great Chapel of Mara left the quest at stage 10 with disposition 43.
+The baseline evidence includes `bravil-beguile-use-baseline.jpg` and
+`MagesGuildMageBravilVaronBeforeCharm.omwsave` in `mages-bravil-varon-baseline-23`.
+
+The installed Beguile enchantment (0148AF) defines a targeted 30-point Charm
+for 20 seconds. The scroll now casts through the target projectile path and
+uses the existing recipient-owned Charm effect.
+The rebuilt game consumed one scroll at zero Magicka and applied Charm to
+Varon (02F082). A fresh process preserved the active effect and disposition
+73. With Charm active, Varon spoke about Ardaline and admitted selling her
+staff to Soris Arenim. His original Mage's Staff reply (02F1EF) advanced the
+quest to stage 20. The effect then expired, with the journal, crime state and
+power history intact. [Original Charm rule evidence](VOICE-EMPEROR-ORACLE.json)
+
+The record audit and runtime checks are in `beguile-winning-records-23.json`,
+`beguile-baseline-23.log` and `beguile-runtime-24.log` under
+`build/oblivion-compat/mages-guild`. All 37 selected engine tests passed in
+`beguile-checks-24`. The gameplay binary has SHA-256
+`f0b26bbe33eb2d450d59a36f50e225e6c235cce8bf1bab6c34f402eebff20f61`.

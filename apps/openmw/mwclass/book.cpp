@@ -186,7 +186,7 @@ namespace MWClass
             const auto* native = world->getStore().get<ESM4::Book>().search(ptr.getCellRef().getRefId());
             if (native && native->mEnchantment.isZeroOrUnset())
                 return std::make_unique<MWWorld::ActionRead>(ptr);
-            if (native && (MWWorld::resolveOblivionScrollDamage(world->getStore(), *native)
+            if (native && (MWWorld::resolveOblivionScrollProjectile(world->getStore(), *native)
                 || MWWorld::resolveOblivionScrollChameleon(world->getStore(), *native)))
                 return std::make_unique<SelectNativeScroll>(ptr);
             return std::make_unique<MWWorld::FailedAction>("You cannot use this scroll.");

@@ -544,7 +544,7 @@ namespace
     {
         const auto* book = fixture.mStore.get<ESM4::Book>().search(ESM::FormId{0x888bf, 1});
         if (!book) throw std::runtime_error("missing fixture scroll");
-        return MWWorld::resolveOblivionScrollDamage(fixture.mStore, *book);
+        return MWWorld::resolveOblivionScrollProjectile(fixture.mStore, *book);
     }
 }
 
@@ -886,6 +886,18 @@ TEST(OblivionCombatMagicStore, GreaterPowerRejectsChangedOrDeletedWinningProfile
     EXPECT_FALSE(MWWorld::supportsOblivionStarOfWest(fixture.mStore, loadedStar(fixture)));
 }
 
+namespace
+{
+    std::string charmDefinition(std::uint32_t flags = 0x01000c62)
+    {
+        const auto data = bytes(flags) + bytes(.2f) + bytes(6u) + bytes(3u) + bytes(64)
+            + bytes(1u) + bytes(0u) + bytes(1.f) + std::string(32, '\0');
+        return record(ESM4::REC_MGEF, 0x5e1d6,
+            sub(ESM::fourCC("EDID"), std::string("CHRM\0", 5)) + sub(ESM::fourCC("DATA"), data)
+            + sub(ESM::fourCC("MODL"), std::string("MagicEffects\\illusion.NIF") + '\0'));
+    }
+}
+
 TEST(OblivionMagicContent, VoiceOfEmperorRequiresCompleteWinningOriginalPowerAndEffect)
 {
     const auto makeSpell = [](std::uint32_t magnitude, std::uint32_t duration) {
@@ -895,16 +907,9 @@ TEST(OblivionMagicContent, VoiceOfEmperorRequiresCompleteWinningOriginalPowerAnd
             sub(ESM::fourCC("SPIT"), bytes(2u) + bytes(0u) + bytes(1u) + bytes(1u))
             + sub(ESM::fourCC("EFID"), bytes(ESM::fourCC("CHRM"))) + sub(ESM::fourCC("EFIT"), efit));
     };
-    const auto definition = [](std::uint32_t flags) {
-        const auto data = bytes(flags) + bytes(.2f) + bytes(6u) + bytes(3u) + bytes(64)
-            + bytes(1u) + bytes(0u) + bytes(1.f) + std::string(32, '\0');
-        return record(ESM4::REC_MGEF, 0x5e1d6,
-            sub(ESM::fourCC("EDID"), std::string("CHRM\0", 5)) + sub(ESM::fourCC("DATA"), data)
-            + sub(ESM::fourCC("MODL"), std::string("MagicEffects\\illusion.NIF\0", 26)));
-    };
     const auto key = ESM::FormKey::content("oblivion.esm", 0x47add);
     Fixture fixture;
-    fixture.load("oblivion.esm", {}, {definition(0x01000c62), makeSpell(30, 30)});
+    fixture.load("oblivion.esm", {}, {charmDefinition(), makeSpell(30, 30)});
     const auto* power = fixture.mStore.get<ESM4::Spell>().search(key);
     ASSERT_NE(power, nullptr);
     const auto resolved = MWWorld::resolveOblivionVoiceOfEmperor(fixture.mStore, *power);
@@ -918,9 +923,53 @@ TEST(OblivionMagicContent, VoiceOfEmperorRequiresCompleteWinningOriginalPowerAnd
     EXPECT_FALSE(MWWorld::resolveOblivionVoiceOfEmperor(fixture.mStore,
         *fixture.mStore.get<ESM4::Spell>().search(key)));
     Fixture wrongDefinition;
-    wrongDefinition.load("oblivion.esm", {}, {definition(0x01000c63), makeSpell(30, 30)});
+    wrongDefinition.load("oblivion.esm", {}, {charmDefinition(0x01000c63), makeSpell(30, 30)});
     EXPECT_FALSE(MWWorld::resolveOblivionVoiceOfEmperor(wrongDefinition.mStore,
         *wrongDefinition.mStore.get<ESM4::Spell>().search(key)));
+}
+
+TEST(OblivionMagicContent, BeguileScrollRequiresWinningTargetCharmWithAuthoredDuration)
+{
+    constexpr auto charm = ESM::fourCC("CHRM");
+    const auto enchantment = [&](std::uint32_t duration, std::uint32_t range) {
+        return record(ESM4::REC_ENCH, 0x148af,
+            sub(ESM::fourCC("ENIT"), bytes(0u) + bytes(291u) + bytes(291u) + bytes(0u))
+            + sub(ESM::fourCC("EFID"), bytes(charm))
+            + sub(ESM::fourCC("EFIT"), bytes(charm) + bytes(30u) + bytes(0u)
+                + bytes(duration) + bytes(range) + bytes(6u)));
+    };
+    const auto book = record(ESM4::REC_BOOK, 0x150b9,
+        sub(ESM::fourCC("DATA"), bytes(std::uint8_t{1}) + bytes(std::int8_t{-1}) + bytes(0u) + bytes(.1f))
+        + sub(ESM::fourCC("ENAM"), bytes(0x148afu)));
+    const auto key = ESM::FormKey::content("oblivion.esm", 0x150b9);
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, {charmDefinition(), enchantment(20, 2), book});
+    const auto* scroll = fixture.mStore.get<ESM4::Book>().search(key);
+    ASSERT_TRUE(scroll);
+    const auto resolved = MWWorld::resolveOblivionScrollProjectile(fixture.mStore, *scroll);
+    ASSERT_TRUE(resolved);
+    EXPECT_EQ(resolved->mEffectCode, charm);
+    EXPECT_FLOAT_EQ(resolved->mMagnitude, 30.f);
+    EXPECT_EQ(resolved->mResistanceActorValue, 64);
+    fixture.load("patch.esp", {"oblivion.esm"}, {enchantment(30, 2)});
+    EXPECT_FALSE(MWWorld::resolveOblivionScrollProjectile(fixture.mStore, *scroll));
+    fixture.load("final.esp", {"oblivion.esm", "patch.esp"}, {enchantment(20, 1)});
+    EXPECT_FALSE(MWWorld::resolveOblivionScrollProjectile(fixture.mStore, *scroll));
+}
+
+TEST(OblivionMagicContent, BeguileCharmKeepsTheScrollSourceAndUsesItsOwnExpiration)
+{
+    ESM4::RuntimeReferenceState recipient;
+    recipient.mKey = ESM::FormKey::content("oblivion.esm", 0x2f082);
+    MWWorld::OblivionCharm charm{ESM::FormKey::content("oblivion.esm", 0x150b9),
+        ESM::FormKey::dynamic("player", 1), 24.f, 19.f};
+    MWWorld::writeOblivionCharm(recipient, charm);
+    EXPECT_EQ(MWWorld::readOblivionCharm(recipient), charm);
+    ESM4::RuntimeState state;
+    state.mReferences.push_back(recipient);
+    EXPECT_EQ(MWWorld::oblivionCharmModifier(state, recipient.mKey, charm.mCaster), 24);
+    charm.mElapsed = 20.f;
+    EXPECT_THROW(MWWorld::writeOblivionCharm(recipient, charm), std::invalid_argument);
 }
 
 TEST(OblivionMagicContent, OpenSpellLoadsTheAuthoredTargetProjectile)

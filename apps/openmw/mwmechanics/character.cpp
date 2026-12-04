@@ -2476,7 +2476,7 @@ namespace MWMechanics
                                         : store.get<ESM4::Spell>().findFormKey(selected);
                 const auto* spell = !scroll && key ? store.get<ESM4::Spell>().search(*key) : nullptr;
                 const bool open = spell && MWWorld::resolveOblivionOpenSpell(store, *spell).has_value();
-                const bool target = scroll ? MWWorld::resolveOblivionScrollDamage(store, *scroll).has_value()
+                const bool target = scroll ? MWWorld::resolveOblivionScrollProjectile(store, *scroll).has_value()
                     : open || (spell && MWWorld::resolveOblivionTargetSpellDamage(store, *spell).has_value());
                 const bool chameleon = scroll && MWWorld::resolveOblivionScrollChameleon(store, *scroll).has_value();
                 const bool charmPower = spell && MWWorld::resolveOblivionVoiceOfEmperor(store, *spell).has_value();
@@ -2563,7 +2563,7 @@ namespace MWMechanics
             const auto* spell = store.get<ESM4::Spell>().search(cast.mSpell);
             const auto* scroll = store.get<ESM4::Book>().search(cast.mSpell);
             const auto amounts = spell ? MWWorld::resolveOblivionSpellRestoration(store, *spell) : std::nullopt;
-            const bool target = scroll ? cast.mCost == 0 && MWWorld::resolveOblivionScrollDamage(store, *scroll).has_value()
+            const bool target = scroll ? cast.mCost == 0 && MWWorld::resolveOblivionScrollProjectile(store, *scroll).has_value()
                 : spell && (MWWorld::resolveOblivionOpenSpell(store, *spell).has_value()
                     || MWWorld::resolveOblivionTargetSpellDamage(store, *spell).has_value());
             const bool chameleon = scroll && cast.mCost == 0
