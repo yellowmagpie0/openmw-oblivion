@@ -919,9 +919,11 @@ namespace MWPhysics
         const VFS::Path::Normalized animationMesh
             = Misc::ResourceHelpers::correctActorModelPath(mesh, mResourceSystem->getVFS());
         osg::ref_ptr<const Resource::BulletShape> shape = mShapeManager->getShape(animationMesh);
+        const bool oblivion = MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion;
 
         // Try to get shape from basic model as fallback for creatures
-        if (!ptr.getClass().isNpc() && shape && shape->mCollisionBox.mExtents.length2() == 0)
+        if (!ptr.getClass().isNpc() && shape && shape->mCollisionBox.mExtents.length2() == 0
+            && (!oblivion || shape->mActorBounds.mExtents.length2() == 0))
         {
             if (animationMesh != mesh)
             {
@@ -937,8 +939,7 @@ namespace MWPhysics
 
         auto actor = std::make_shared<Actor>(
             ptr, shape, mTaskScheduler.get(), canWaterWalk, Settings::game().mActorCollisionShapeType,
-            MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
-                ? Settings::game().mDefaultActorPathfindHalfExtents : osg::Vec3f{});
+            oblivion ? Settings::game().mDefaultActorPathfindHalfExtents : osg::Vec3f{});
 
         mActors.emplace(ptr.mRef, std::move(actor));
     }

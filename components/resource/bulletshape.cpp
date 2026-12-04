@@ -117,6 +117,7 @@ namespace Resource
         , mAvoidCollisionShape(duplicateCollisionShape(other.mAvoidCollisionShape.get()))
         , mTriggerCollisionShape(duplicateCollisionShape(other.mTriggerCollisionShape.get()))
         , mCollisionBox(other.mCollisionBox)
+        , mActorBounds(other.mActorBounds)
         , mAnimatedShapes(other.mAnimatedShapes)
         , mAnimatedTriggerShapes(other.mAnimatedTriggerShapes)
         , mTriggerBodies(other.mTriggerBodies)

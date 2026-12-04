@@ -53,7 +53,14 @@ namespace MWPhysics
         }
         else if (!ptr.getClass().isNpc() && mOriginalHalfExtents.length2() == 0.f)
         {
-            if (shape->mCollisionShape)
+            if (allowFallback && shape->mActorBounds.mExtents.length2() > 0.f)
+            {
+                // Oblivion creature skeletons can carry actor-sized bounds
+                // independently of the small Havok proxy on the root.
+                mOriginalHalfExtents = shape->mActorBounds.mExtents;
+                mMeshTranslation = shape->mActorBounds.mCenter;
+            }
+            else if (shape->mCollisionShape)
             {
                 btTransform transform;
                 transform.setIdentity();

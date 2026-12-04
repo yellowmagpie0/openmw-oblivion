@@ -61,6 +61,8 @@ namespace Resource
         // Used for actors and projectiles. mCollisionShape is used for actors only when we need to autogenerate
         // collision box for creatures. For now, use one file <-> one resource for simplicity.
         CollisionBox mCollisionBox;
+        // Oblivion root BSBound, used when a creature has no actor collision box.
+        CollisionBox mActorBounds;
 
         // Stores animated collision shapes.
         // mCollisionShape is a btCompoundShape (which consists of one or more child shapes).

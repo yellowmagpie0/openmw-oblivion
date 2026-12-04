@@ -1203,6 +1203,30 @@ namespace
         EXPECT_EQ(*result, expected);
     }
 
+    TEST_F(TestBulletNifLoader, oblivion_root_bsbound_supplies_separate_actor_bounds)
+    {
+        Nif::BSBound bound{};
+        bound.mRecordType = Nif::RC_BSBound;
+        bound.mCenter = osg::Vec3f(0, 0, 67);
+        bound.mExtents = osg::Vec3f(30, 30, 67);
+        mNiNode.mExtraList.push_back(Nif::ExtraPtr(&bound));
+
+        Nif::NIFFile file(testNif);
+        file.mRoots.push_back(&mNiNode);
+        file.mVersion = Nif::NIFStream::generateVersion(20, 0, 0, 4);
+        file.mUserVersion = 11;
+        file.mBethVersion = 11;
+        const auto shape = mLoader.load(file);
+        EXPECT_EQ(shape->mActorBounds.mCenter, bound.mCenter);
+        EXPECT_EQ(shape->mActorBounds.mExtents, bound.mExtents);
+        EXPECT_EQ(shape->mCollisionBox.mExtents, osg::Vec3f());
+        EXPECT_FALSE(shape->mCollisionShape);
+
+        bound.mExtents.z() = 0;
+        const auto invalid = mLoader.load(file);
+        EXPECT_EQ(invalid->mActorBounds.mExtents, osg::Vec3f());
+    }
+
     TEST_F(TestBulletNifLoader, oblivion_bhk_collision_uses_havok_geometry_instead_of_visible_geometry)
     {
         Nif::bhkCollisionObject collision;

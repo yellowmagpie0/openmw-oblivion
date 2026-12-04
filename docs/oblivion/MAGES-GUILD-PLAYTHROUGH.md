@@ -10,9 +10,10 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 **Current checkpoint** — All seven recommendations and University admission
 are complete. Bendu is an Evoker and has completed A Mage's Staff and
 Ulterior Motives. Continue Vahtacen's Secret from the stage-40
-`MagesGuildMageVahtacenLorselEntry` save in
-`build/bruma-integration/replay/mages-vahtacen-pillar-open-cold-56/user/saves/Bendu_Olo`.
-The pillar solution and its wrong-spell trap response are verified.
+`MagesGuildMageVahtacenFirstGhostCold` save in
+`build/bruma-integration/replay/mages-vahtacen-ghost-bounds-cold-61/user/saves/Bendu_Olo`.
+The pillar solution, its wrong-spell trap response and the first Ghost encounter
+are verified.
 Recover the helmet in Vahtacen Lorsel and deliver it to Irlav Jarol.
 The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
@@ -707,3 +708,17 @@ Lorsel save. See `vahtacen-trap-shock-runtime-58.log` under
 An engine save test also round-tripped an in-flight Shock bolt with its
 activator and spell and rejected a mismatched magnitude. See
 `vahtacen-trap-focused-59.log` in the same directory.
+
+Inside Lorsel, Flare aimed at the first Ghost (04D491) repeatedly struck
+scenery. The fork fell back to the skeleton's four-unit Havok proxy for
+creature collision. The installed skeleton's root `BSBound` has half extents
+of 30, 30 and about 67 units. In the isolated Oblivion 1.2.0416 probe, one
+ordinary torso hit reduced the rendered Ghost from 18 to 12 Health.
+See `build/bruma-integration/replay/original-vahtacen-ghost-60` and
+`ghost-nif-60/ghost-skeleton-bound.txt` under the compatibility evidence.
+
+Native creatures can now use those authored actor bounds when their model has
+no legacy actor box. From the same campaign save, one Flare hit and killed the
+Ghost at difficulty −100. A fresh load retained the defeat, credited Bendu,
+and left him at stage 40 with 100 Health and no crime. See
+`vahtacen-ghost-runtime-61.log` under the compatibility evidence.

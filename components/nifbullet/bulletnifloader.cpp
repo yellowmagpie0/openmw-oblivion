@@ -134,6 +134,29 @@ namespace NifBullet
             if (findBoundingBox(*node))
                 break;
 
+        if (nif.getUserVersion() == 11 && nif.getVersion() <= Nif::NIFFile::VER_OB)
+        {
+            for (const auto* root : roots)
+            {
+                for (const auto& extra : root->getExtraList())
+                {
+                    if (extra.empty() || extra->mRecordType != Nif::RC_BSBound)
+                        continue;
+                    const auto& bound = static_cast<const Nif::BSBound&>(extra.get());
+                    if (!std::ranges::all_of(bound.mExtents._v, [](float extent) {
+                            return std::isfinite(extent) && extent > 0;
+                        })
+                        || !std::ranges::all_of(bound.mCenter._v, [](float center) { return std::isfinite(center); }))
+                        continue;
+                    mShape->mActorBounds.mCenter = bound.mCenter;
+                    mShape->mActorBounds.mExtents = bound.mExtents;
+                    break;
+                }
+                if (mShape->mActorBounds.mExtents.length2() > 0)
+                    break;
+            }
+        }
+
         HandleNodeArgs args;
 
         // files with the name convention xmodel.nif usually have keyframes stored in a separate file xmodel.kf (see
