@@ -4,6 +4,7 @@
 #include "oblivionquestguidance.hpp"
 
 #include <components/settings/values.hpp>
+#include <components/esm4/aiconditions.hpp>
 #include <components/esm4/cellcondition.hpp>
 #include "oblivionactorstats.hpp"
 
@@ -4370,13 +4371,12 @@ namespace MWWorld
 
         if (name == "getcurrentaipackage")
         {
-            if (mWorld.hasOblivionBaseCombatPackage(objectKey()).value_or(false)) return std::int64_t(5);
-            const Ptr actor = objectPtr();
-            if (oblivionAi() != nullptr && !actor.isEmpty() && oblivionAi()->handles(actor))
-                if (const ESM4::RuntimeActorAiState* state = oblivionAi()->state(actor))
-                    return std::int64_t(state->mPackageType == ESM4::AIPackageType::Unknown
-                            ? -1 : static_cast<std::uint8_t>(state->mPackageType));
-            return std::int64_t(-1);
+            const auto actor = objectKey();
+            const auto* ai = oblivionAi();
+            const auto* state = ai ? ai->state(actor) : nullptr;
+            return std::int64_t(ESM4::nativeRuntimeCurrentAiPackage(
+                state ? state->mPackageType : ESM4::AIPackageType::Unknown,
+                mWorld.hasOblivionBaseCombatPackage(actor).value_or(false)));
         }
         if (name == "getiscurrentpackage")
         {

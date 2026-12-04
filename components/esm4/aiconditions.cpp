@@ -279,6 +279,17 @@ namespace ESM4
             ? nativePackageTypes[package->mType] : -1);
     }
 
+    std::int32_t nativeRuntimeCurrentAiPackage(AIPackageType type, bool hasCombatPackage)
+    {
+        if (hasCombatPackage)
+            return static_cast<std::int32_t>(nativeCurrentAiPackage(nativeCombatControllerPackageView()).mValue);
+        // The engine's Pursue intent shares the raw number of native Combat.
+        if (type == AIPackageType::Pursue)
+            return 12;
+        const NativePackageQueryView package{static_cast<std::uint8_t>(type), 0, {}, {}};
+        return static_cast<std::int32_t>(nativeCurrentAiPackage(package).mValue);
+    }
+
     ConditionValue nativePackageIsWaiting(const std::optional<NativePackageQueryView>& package)
     {
         if (!package || package->mProcedureArrayIndex == -1) return ConditionValue::value(0);

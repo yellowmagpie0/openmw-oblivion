@@ -2274,12 +2274,8 @@ namespace MWMechanics
                 const ESM4::RuntimeActorAiState* ai = subjectState();
                 const bool controller = mWorld.hasOblivionBaseCombatPackage(subjectKey).value_or(false);
                 if (function == "GetCurrentAIPackage")
-                {
-                    if (controller) return value(5.0); // Native public mapping for transient base package0C.
-                    return value(ai == nullptr || ai->mPackageType == ESM4::AIPackageType::Unknown
-                            ? -1.0
-                            : static_cast<double>(static_cast<std::uint8_t>(ai->mPackageType)));
-                }
+                    return value(ESM4::nativeRuntimeCurrentAiPackage(
+                        ai ? ai->mPackageType : ESM4::AIPackageType::Unknown, controller));
                 if (function == "GetCurrentAIProcedure")
                     return value(controller ? 13.0 : ai == nullptr ? 0.0 : static_cast<double>(ai->mProcedure));
                 if (function == "GetIsCurrentPackage")
@@ -3105,10 +3101,8 @@ namespace MWMechanics
             if (function == "GetArmorRating")
                 return value(subjectPtr.getClass().getArmorRating(subjectPtr, false));
             if (function == "GetCurrentAIPackage")
-                return value(mWorld.hasOblivionBaseCombatPackage(actorKey(subjectPtr)).value_or(false) ? 5.0
-                        : currentAi.mPackageType == ESM4::AIPackageType::Unknown
-                        ? -1.0
-                        : static_cast<double>(static_cast<std::uint8_t>(currentAi.mPackageType)));
+                return value(ESM4::nativeRuntimeCurrentAiPackage(currentAi.mPackageType,
+                    mWorld.hasOblivionBaseCombatPackage(actorKey(subjectPtr)).value_or(false)));
             if (function == "GetCurrentAIProcedure")
                 return value(mWorld.hasOblivionBaseCombatPackage(actorKey(subjectPtr)).value_or(false)
                         ? 13.0 : static_cast<double>(currentAi.mProcedure));

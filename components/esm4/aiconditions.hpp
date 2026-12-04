@@ -117,6 +117,7 @@ namespace ESM4
     };
 
     ConditionValue nativeCurrentAiPackage(const std::optional<NativePackageQueryView>& package);
+    std::int32_t nativeRuntimeCurrentAiPackage(AIPackageType type, bool hasCombatPackage);
     ConditionValue nativePackageIsWaiting(const std::optional<NativePackageQueryView>& package);
     ConditionValue nativeCurrentAiProcedure(const std::optional<NativePackageQueryView>& package);
 

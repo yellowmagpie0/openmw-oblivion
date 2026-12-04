@@ -9,9 +9,10 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — Bruma, Chorrol, Skingrad, Cheydinhal and Bravil have
 sent their recommendations. The Anvil recommendation reached stage 40 after
-the overnight stay. Continue from `MagesGuildMageAnvilGoldRoadAfterSleep.omwsave`
-in `build/bruma-integration/replay/mages-anvil-gold-road-32/user/saves/Bendu_Olo`
-to verify the ambush and return to Carahil. Leyawiin, the University assignments
+the overnight stay. Continue from `MagesGuildMageAnvilArielleBriefed.omwsave`
+in `build/bruma-integration/replay/mages-anvil-carahil-29/user/saves/Bendu_Olo`.
+The premature attack is fixed. The ambush still needs the running command and
+the corrected actor placements before the return to Carahil can be accepted. Leyawiin, the University assignments
 and the Arch-Mage quests still need gameplay verification. Earana's linked
 spell quest remains available.
 
@@ -334,3 +335,30 @@ loaded the post-sleep save and opened the front door onto the Gold Road.
 Morvayn's Peacemakers briefly unlocked and relocked during its daytime service
 package before the barter with Felen. Retain the Anvil stage-10 trace
 as adjacent shop-schedule evidence.
+
+### Premature battle on the Gold Road
+
+The initial stage-40 replay left the inn with the quest's `doonce` already
+set to 6. Arielle and Roliand entered combat with Caminalda while her combat
+local was still zero. Arielle killed her before the road greeting and the
+baseline could be turned in at stage 100. Retain that save as failure evidence
+in `mages-anvil-gold-road-32`.
+
+Caminalda's active Wander package, CaminaldaHoldPosition (0817BC), has raw PACK
+type 5. The script host gave that value to `GetCurrentAIPackage`, whose public
+value 5 denotes Combat. The existing original-executable oracle confirms that
+Wander maps to 13. The script host and general condition evaluators now use
+the same mapping as the native IDLE evaluator. [Original package-query verification](M15-NATIVE-PACKAGE-QUERY-VERIFICATION.json).
+
+The rebuilt replay retained stage 40 and `doonce` 2 through the inn exit,
+advanced to `doonce` 4 along the road and had no premature combat
+engagements. Inside the ambush range, Caminalda's stock script reached the
+unsupported `SetForceRun` call before its greeting. The accepted checkpoint
+for replaying the overnight movement remains `MagesGuildMageAnvilArielleBriefed`.
+The baseline and corrected receipts are in `anvil-premature-ambush-33.log`
+under `build/oblivion-compat/mages-guild`.
+
+The 12 engine tests and 18 AI-condition tests in `anvil-package-query-33`
+passed with exact inventories. The CMake runtime and gameplay binary are
+byte-identical with SHA-256
+`0175c3639ea46c741f780844cc31a88c3e4d02b2d932afe5ed2e483f1c633efa`.

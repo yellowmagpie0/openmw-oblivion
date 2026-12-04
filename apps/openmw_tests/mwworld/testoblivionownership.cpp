@@ -477,6 +477,9 @@ TEST(OblivionOwnership, UnloadedWanderResumesItsRouteAfterGreetingThePlayer)
     auto& ai = *world.getOblivionAiService();
     ai.restore(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()));
     ASSERT_NE(ai.state(actor.mActor), nullptr);
+    const auto actorRef = ObScript::ReferenceValue{actor.mActor, {}};
+    auto& host = *world.getOblivionScriptManager();
+    EXPECT_EQ(ObScript::asInteger(host.call("GetCurrentAIPackage", actorRef, {}, {}, {})), 13);
 
     for (int i = 0; i < 16 && ai.state(actor.mActor)->mCell != actor.mDestinationCell; ++i)
         ai.updateUnloaded(.25f);
