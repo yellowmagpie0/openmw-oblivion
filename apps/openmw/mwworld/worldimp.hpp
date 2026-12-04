@@ -467,6 +467,7 @@ namespace MWWorld
         MWMechanics::OblivionCombatService* getOblivionCombatService() { return mOblivionCombat.get(); }
         const MWMechanics::OblivionCombatService* getOblivionCombatService() const { return mOblivionCombat.get(); }
         bool castOblivionScriptedUtilitySpell(const Ptr& source, const ESM::FormKey& spell, const Ptr& target);
+        bool releaseOblivionCreatureSpell(const Ptr& actor, const ESM::FormKey& spell);
         bool castOblivionEnvironmentalFire(const Ptr& source, const ESM::FormKey& spell,
             const ESM::FormKey& target);
         void updateOblivionEnvironmentalFire(float duration);

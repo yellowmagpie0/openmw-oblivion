@@ -12,6 +12,7 @@
 namespace MWWorld
 {
     class InventoryStore;
+    class World;
 }
 
 namespace MWRender
@@ -220,6 +221,7 @@ namespace MWMechanics
         bool updateWeaponState(float duration);
         bool updateOblivionWeaponState(float duration);
         bool updateOblivionSpellCast(float duration);
+        bool updateOblivionCreatureSpellCast(MWWorld::World& world, float duration);
         bool updateOblivionStaffCast(float duration);
         bool updateOblivionBow(float duration);
         std::string mOblivionBowGroup;

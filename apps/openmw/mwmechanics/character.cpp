@@ -2434,7 +2434,9 @@ namespace MWMechanics
     {
         auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorld().operator MWBase::World*());
         auto* service = world ? world->getOblivionCombatService() : nullptr;
-        if (!service || !mAnimation || mPtr != world->getPlayerPtr()) return false;
+        if (!service || !mAnimation) return false;
+        if (mPtr != world->getPlayerPtr())
+            return mPtr.getType() == ESM::REC_CREA4 && updateOblivionCreatureSpellCast(*world, duration);
         const auto actor = ESM::FormKey::dynamic("player", 1);
         if (const auto* cast = service->findSpellCast(actor);
             cast && world->getStore().get<ESM4::Enchantment>().search(cast->mSpell))
@@ -2670,6 +2672,81 @@ namespace MWMechanics
             stop();
             return false;
         }
+    }
+
+    bool CharacterController::updateOblivionCreatureSpellCast(MWWorld::World& world, float duration)
+    {
+        auto& service = *world.getOblivionCombatService();
+        const auto actor = mPtr.getCellRef().getFormKey();
+        const auto* pending = service.findSpellCast(actor);
+        if (pending && !world.getStore().get<ESM4::Spell>().search(pending->mSpell)) return false;
+        const auto* input = service.findMeleeState(actor);
+        if (!pending && (!getAttackingOrSpell() || (input && input->mAiIntent))) return false;
+        const auto stop = [&] {
+            service.cancelSpellCast(actor);
+            if (!mOblivionCastGroup.empty()) mAnimation->disable(std::exchange(mOblivionCastGroup, {}));
+            mUpperBodyState = UpperBodyState::WeaponEquipped;
+        };
+        const auto* life = service.findActorLife(actor);
+        const auto target = world.getOblivionCombatTarget(actor);
+        if (!life || life->mPhase != ESM4::ActorLifePhase::Alive || !target || target->isNull()
+            || mOblivionRecoveryActive || mSkipAnim || isScriptedAnimPlaying()
+            || isKnockedOut() || isKnockedDown() || isRecovery() || oblivionParalyzed(world, mPtr))
+        {
+            if (pending) stop();
+            return false;
+        }
+
+        const auto* values = service.findActorValues(actor);
+        const auto spell = values ? MWWorld::resolveOblivionCreatureCombatSpell(
+            world.getStore(), values->mBase, pending ? pending->mSpell : ESM::FormKey{}) : std::nullopt;
+        if (!spell)
+        {
+            if (pending) stop();
+            return false;
+        }
+        try
+        {
+            const std::string group = pending ? pending->mAnimationGroup
+                : mAnimation->hasAnimation("casttarget") ? "casttarget" : "casttarget_a";
+            const auto* metadata = mAnimation->getControllerSequenceMetadata(group);
+            if (!metadata || metadata->mCycleType != 2 || metadata->mFrequency <= 0
+                || metadata->mStopTime <= metadata->mStartTime)
+                throw std::invalid_argument("missing creature cast sequence");
+            if (!pending)
+            {
+                const auto keys = ESM4::powerMeleeKeyTimes(nativeRawKeys(*metadata));
+                if (keys.mMatchedCount != 3) throw std::invalid_argument("creature cast lacks release keys");
+                if (!service.beginSpellCast(actor, {spell->mSpell, group, spell->mCost, 0.f,
+                        (keys.mTimes[1] - keys.mTimes[0]) / metadata->mFrequency,
+                        (keys.mTimes[2] - keys.mTimes[0]) / metadata->mFrequency, false}))
+                    return true;
+                pending = service.findSpellCast(actor);
+            }
+            const float nextTime = std::min(pending->mDuration, pending->mElapsed + duration);
+            const auto fraction = [&](float time) {
+                return std::clamp(time * metadata->mFrequency / (metadata->mStopTime - metadata->mStartTime), 0.f, 1.f);
+            };
+            if (!mAnimation->getInfo(group))
+                mAnimation->play(group, Priority_Weapon, MWRender::BlendMask_All,
+                    false, 0.f, "start", "stop", fraction(pending->mElapsed), 0, false);
+            const float frame = metadata->mTimelineStart
+                + fraction(nextTime) * (metadata->mTimelineStop - metadata->mTimelineStart);
+            if (!mAnimation->setAnimationFrameTime(group, frame, MWRender::Animation::PlaybackScope::ThisView))
+                throw std::invalid_argument("creature cast renderer refused frame");
+            mOblivionCastGroup = group;
+            mUpperBodyState = UpperBodyState::Casting;
+            const auto update = service.advanceItemCast(actor, duration, [&] {
+                return world.releaseOblivionCreatureSpell(mPtr, spell->mSpell);
+            });
+            if (update && update->mFinished) stop();
+        }
+        catch (const std::exception& error)
+        {
+            Log(Debug::Warning) << "TES4 creature cast rejected: " << error.what();
+            stop();
+        }
+        return true;
     }
 
     bool CharacterController::updateOblivionStaffCast(float duration)

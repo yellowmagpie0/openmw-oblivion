@@ -301,6 +301,43 @@ TEST(OblivionCombatMagicStore, StaffRecognizesAreaDamageFatigue)
     EXPECT_FALSE(resolveStaff(fixture));
 }
 
+TEST(OblivionCombatMagicStore, CreatureSnowballRequiresOwnedInstantFrostAndFatigueEffects)
+{
+    const auto frost = ESM::fourCC("FRDG");
+    const auto fatigue = ESM::fourCC("DGFA");
+    const auto effect = [](unsigned id, unsigned code, unsigned attribute, int resistance, std::string model) {
+        return record(ESM4::REC_MGEF, id, sub(ESM::fourCC("EDID"), bytes(code) + '\0')
+            + sub(ESM::fourCC("DATA"), bytes(0x01001c75u) + bytes(4.4f) + bytes(attribute) + bytes(2u)
+                + bytes(resistance) + std::string(8, '\0') + bytes(1.f) + std::string(32, '\0'))
+            + sub(ESM::fourCC("MODL"), model + '\0'));
+    };
+    const auto entry = [](unsigned code, unsigned magnitude, unsigned duration, unsigned attribute) {
+        return sub(ESM::fourCC("EFID"), bytes(code)) + sub(ESM::fourCC("EFIT"),
+            bytes(code) + bytes(magnitude) + bytes(0u) + bytes(duration) + bytes(2u) + bytes(attribute));
+    };
+    const auto spell = [&](unsigned duration) {
+        return record(ESM4::REC_SPEL, 0xcd3f9,
+            sub(ESM::fourCC("SPIT"), bytes(3u) + bytes(20u) + bytes(1u) + bytes(1u))
+            + entry(frost, 10, 0, 8) + entry(fatigue, 9, duration, 10));
+    };
+    const auto owned = ESM::FormKey::content("Oblivion.esm", 0x33e70);
+    const auto unowned = ESM::FormKey::content("Oblivion.esm", 0x33e71);
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, {effect(0x187b, frost, 8, 62, "MagicEffects\\frostCloud.NIF"),
+        effect(0x1864, fatigue, 10, 64, "MagicEffects\\destruction.NIF"), spell(0),
+        record(ESM4::REC_CREA, 0x33e70, sub(ESM::fourCC("SPLO"), bytes(0xcd3f9u))),
+        record(ESM4::REC_CREA, 0x33e71, {})});
+    const auto inputs = MWWorld::resolveOblivionCreatureCombatSpell(fixture.mStore, owned);
+    ASSERT_TRUE(inputs);
+    EXPECT_EQ(inputs->mSpell, ESM::FormKey::content("Oblivion.esm", 0xcd3f9));
+    EXPECT_FLOAT_EQ(inputs->mCost, 20);
+    EXPECT_FLOAT_EQ(inputs->mDamage.mMagnitude, 10);
+    EXPECT_FLOAT_EQ(inputs->mFatigueDamage, 9);
+    EXPECT_FALSE(MWWorld::resolveOblivionCreatureCombatSpell(fixture.mStore, unowned, inputs->mSpell));
+    fixture.load("patch.esp", {"oblivion.esm"}, {spell(1)});
+    EXPECT_FALSE(MWWorld::resolveOblivionCreatureCombatSpell(fixture.mStore, owned, inputs->mSpell));
+}
+
 TEST(OblivionCombatMagicStore, StaffTargetDamageRejectsTimedAmbiguousAndInvalidProjectiles)
 {
     Fixture fixture;

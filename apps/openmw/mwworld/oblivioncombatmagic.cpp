@@ -1569,6 +1569,34 @@ namespace MWWorld
         return resolveTargetDamage(store, spell.mEffects);
     }
 
+    std::optional<OblivionCreatureCombatSpell> resolveOblivionCreatureCombatSpell(
+        const ESMStore& store, const ESM::FormKey& creature, const ESM::FormKey& selected)
+    {
+        const auto* base = store.get<ESM4::Creature>().search(creature);
+        if (!base || (base->mFlags & ESM4::Rec_Deleted)) return {};
+        const auto& spells = store.get<ESM4::Spell>();
+        for (const auto id : base->mSpell)
+        {
+            const auto* spell = spells.search(id);
+            if (!spell || (spell->mFlags & ESM4::Rec_Deleted) || !spell->mData || spell->mData->mType != 3
+                || spell->mEffects.size() != 2 || (!selected.isNull() && spell->mFormKey != selected))
+                continue;
+            if (const auto* winner = store.getFormKeyIndex().winner(spell->mFormKey);
+                winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_SPEL))
+                continue;
+            const auto frost = std::ranges::find(spell->mEffects, ESM::fourCC("FRDG"), &ESM4::SpellEffect::mId);
+            const auto fatigue = std::ranges::find(spell->mEffects, ESM::fourCC("DGFA"), &ESM4::SpellEffect::mId);
+            if (frost == spell->mEffects.end() || fatigue == spell->mEffects.end() || fatigue->mArea)
+                continue;
+            const auto frostDamage = resolveTargetDamage(store, {*frost});
+            const auto fatigueDamage = resolveTargetDamage(store, {*fatigue}, true);
+            if (frostDamage && fatigueDamage)
+                return OblivionCreatureCombatSpell{spell->mFormKey, static_cast<float>(spell->mData->mCost),
+                    *frostDamage, fatigueDamage->mMagnitude};
+        }
+        return {};
+    }
+
     static const ESM4::Enchantment* resolveSingleScrollEnchantment(const ESMStore& store, const ESM4::Book& book)
     {
         if ((book.mFlags & ESM4::Rec_Deleted) || !(book.mData.flags & ESM4::Book::Flag_Scroll)
@@ -2106,6 +2134,57 @@ namespace MWWorld
         }
     }
 
+    bool World::releaseOblivionCreatureSpell(const Ptr& actor, const ESM::FormKey& spell)
+    {
+        if (!mOblivionCombat || !mPhysics || !mOblivionAi || actor.isEmpty() || actor.getType() != ESM::REC_CREA4
+            || !actor.isInCell() || !actor.getCell()->getCell()->isEsm4())
+            return false;
+        const auto caster = actor.getCellRef().getFormKey();
+        const auto* cast = mOblivionCombat->findSpellCast(caster);
+        const auto* current = mOblivionCombat->findActorValues(caster);
+        if (!cast || cast->mSpell != spell || cast->mReleased || !current) return false;
+        const auto inputs = resolveOblivionCreatureCombatSpell(mStore, current->mBase, spell);
+        const auto targetKey = getOblivionCombatTarget(caster);
+        if (!inputs || cast->mCost != inputs->mCost || !targetKey || targetKey->isNull()
+            || ESM4::composeActorValue(current->mValues[9], current->mOwner, current->mProcess) < cast->mCost)
+            return false;
+        const auto target = *targetKey == ESM::FormKey::dynamic("player", 1)
+            ? getPlayerPtr() : mOblivionAi->resolveReference(*targetKey);
+        if (target.isEmpty() || !target.isInCell() || !mPhysics->getActor(target)
+            || target.getClass().getCreatureStats(target).isDead())
+            return false;
+        auto origin = actor.getRefData().getPosition().asVec3();
+        origin.z() += mPhysics->getRenderingHalfExtents(actor).z();
+        auto direction = target.getRefData().getPosition().asVec3() - origin;
+        direction.z() += mPhysics->getRenderingHalfExtents(target).z();
+        if (direction.normalize() == 0) return false;
+        auto projectile = makeSpellProjectile(mStore, actor, caster, spell, inputs->mDamage, 1.f, origin, direction);
+        auto values = *current;
+        values.mValues[9] = ESM4::changeActorValueModifier(values.mValues[9], values.mOwner, 9,
+            ESM4::ActorValueModifier::Damage, -cast->mCost);
+        if (!mOblivionRuntimeState)
+            mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        auto& state = *mOblivionRuntimeState;
+        const auto serial = state.mNextMagicProjectile;
+        if (!serial || serial == std::numeric_limits<std::uint64_t>::max())
+            throw std::overflow_error("native magic projectile serial exhausted");
+        auto [flight, inserted] = state.mNativeMagicProjectiles.emplace(serial, std::move(projectile));
+        if (!inserted) throw std::logic_error("native magic projectile serial reused");
+        try
+        {
+            mOblivionCombat->publishNonPlayerValues(actor, std::move(values));
+        }
+        catch (...)
+        {
+            state.mNativeMagicProjectiles.erase(flight);
+            throw;
+        }
+        ++state.mNextMagicProjectile;
+        Log(Debug::Info) << "TES4 creature projectile: caster=" << caster.serialize() << " id=" << serial
+                         << " spell=" << spell.serialize();
+        return true;
+    }
+
     bool World::castOblivionScriptedUtilitySpell(const Ptr& source, const ESM::FormKey& spellKey, const Ptr& target)
     {
         if (!mPhysics || !mOblivionCombat || source.isEmpty() || target.isEmpty()
@@ -2466,6 +2545,7 @@ namespace MWWorld
                         << " destruction_use=0";
                     continue;
                 }
+                float creatureFatigueDamage = 0.f;
                 if (projectile.mEffectCode == ESM::fourCC("DGFA"))
                 {
                     const auto* enchantment = mStore.get<ESM4::Enchantment>().search(projectile.mSource);
@@ -2549,11 +2629,32 @@ namespace MWWorld
                         adoption.commit();
                         appliedDamage = damage;
                         trainDestruction = ordinaryDestruction && damage > 0;
+
+                        const auto* casterValues = mOblivionCombat->findActorValues(projectile.mCaster);
+                        if (projectile.mEffectCode == ESM::fourCC("FRDG") && casterValues && caster != player
+                            && (!targetPlayer || !getGodModeState())
+                            && !target.getClass().getCreatureStats(target).isDead())
+                        {
+                            if (const auto creatureSpell = resolveOblivionCreatureCombatSpell(
+                                    mStore, casterValues->mBase, projectile.mSource))
+                                creatureFatigueDamage = creatureSpell->mFatigueDamage * std::max(0.f, 1.f - value(64) / 100.f);
+                        }
                     }
                 }
                 // Removal cannot throw after Health/death publication, so the
                 // same contact is never retried even if a later frame fails.
                 it = projectiles.erase(it);
+                if (creatureFatigueDamage > 0)
+                {
+                    if (target == player)
+                        mOblivionCombat->changePlayerValue(*mPlayer, 10, ESM4::ActorValueModifier::Damage,
+                            -creatureFatigueDamage, resolveOblivionPlayerDynamicBaseSettings(mStore));
+                    else
+                        mOblivionCombat->changeNonPlayerValue(
+                            target, 10, ESM4::ActorValueModifier::Damage, -creatureFatigueDamage);
+                    Log(Debug::Info) << "TES4 creature spell fatigue: id=" << serial
+                                     << " amount=" << creatureFatigueDamage;
+                }
                 if (trainDestruction) ++destructionUses;
                 if (appliedCharm)
                     Log(Debug::Info) << "M16 Charm applied: target=" << appliedCharm->first.serialize()
@@ -2607,6 +2708,16 @@ namespace MWWorld
             }
         for (const auto& [actor, cast] : state.mNativeSpellCasts)
         {
+            if (const auto* spell = mStore.get<ESM4::Spell>().search(cast.mSpell);
+                spell && spell->mData && spell->mData->mType == 3)
+            {
+                const auto values = std::ranges::find(state.mNativeActorValues, actor, &ESM4::RuntimeActorValues::mActor);
+                const auto inputs = values == state.mNativeActorValues.end() ? std::nullopt
+                    : resolveOblivionCreatureCombatSpell(mStore, values->mBase, cast.mSpell);
+                if (!inputs || cast.mCost != inputs->mCost
+                    || (cast.mAnimationGroup != "casttarget" && cast.mAnimationGroup != "casttarget_a"))
+                    throw std::invalid_argument("saved creature cast no longer resolves");
+            }
             if (cast.mSpell == sCaptivate)
             {
                 const auto* spell = mStore.get<ESM4::Spell>().search(cast.mSpell);
@@ -2659,6 +2770,14 @@ namespace MWWorld
                 if (!damage) damage = resolveOblivionTargetSpellDamage(mStore, *spell);
                 if (!damage && projectile.mCaster != ESM::FormKey::dynamic("player", 1))
                     damage = resolveOblivionScriptedUtilitySpell(mStore, *spell);
+                if (!damage && spell->mData && spell->mData->mType == 3)
+                {
+                    const auto values = std::ranges::find(
+                        state.mNativeActorValues, projectile.mCaster, &ESM4::RuntimeActorValues::mActor);
+                    if (const auto inputs = resolveOblivionCreatureCombatSpell(mStore, values->mBase, projectile.mSource);
+                        inputs && inputs->mDamage.mMagnitude == projectile.mMagnitude)
+                        damage = inputs->mDamage;
+                }
             }
             else if (const auto* scroll = mStore.get<ESM4::Book>().search(projectile.mSource))
                 damage = resolveOblivionScrollProjectile(mStore, *scroll);

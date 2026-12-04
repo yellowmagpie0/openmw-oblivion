@@ -10,10 +10,9 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 **Current checkpoint** — All seven recommendations and University admission
 are complete. Bendu is an Evoker and has completed A Mage's Staff and
 Ulterior Motives. Continue Vahtacen's Secret from the stage-40
-`MagesGuildMageVahtacenFirstGhostCold` save in
-`build/bruma-integration/replay/mages-vahtacen-ghost-bounds-cold-61/user/saves/Bendu_Olo`.
-The pillar solution, its wrong-spell trap response and the first Ghost encounter
-are verified.
+`MagesGuildMageVahtacenPressurePassageCold` save in
+`build/bruma-integration/replay/mages-vahtacen-pressure-cold-64/user/saves/Bendu_Olo`.
+Bendu has passed the pillar, spike pit and pressure-plate room in Lorsel.
 Recover the helmet in Vahtacen Lorsel and deliver it to Irlav Jarol.
 The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
@@ -722,3 +721,24 @@ no legacy actor box. From the same campaign save, one Flare hit and killed the
 Ghost at difficulty −100. A fresh load retained the defeat, credited Bendu,
 and left him at stage 40 with 100 Health and no crime. See
 `vahtacen-ghost-runtime-61.log` under the compatibility evidence.
+
+Bendu crossed the spike pit after taking one hit and recovered most of the
+damage with Heal Minor Wounds. The pressure plate opened two side walls and
+then the south passage. In the baseline, an exposed Ghost pursued Bendu up
+the corridor while the fork repeatedly requested a melee animation absent
+from its skeleton.
+
+In an isolated Oblivion 1.2.0416 encounter, a levelled Ghost cast down the
+corridor from about 550 units away. Player Health fell from 72 to 63, and the
+Ghost's Magicka fell from 25 to 6.24 after some regeneration. The winning
+Snowball (0CD3F9) applies instant Frost Damage and Damage Fatigue.
+See `build/bruma-integration/replay/original-vahtacen-ghost-combat-62`.
+
+The fork now selects that owned ranged spell, releases the projectile from the
+authored cast animation, and debits the Ghost's Magicka. On fresh replays of
+the same campaign checkpoint, both Ghosts cast and hit Bendu. He defeated
+them with one Flare each, then walked past the open south wall. A fresh load
+retained both defeats, the open wall and a clean crime record. The spell's
+damage was scaled by the campaign difficulty
+of −100. See `vahtacen-ghost-spell-runtime-63.log` under the compatibility
+evidence. Ghostly Touch and general NPC spell selection remain open.

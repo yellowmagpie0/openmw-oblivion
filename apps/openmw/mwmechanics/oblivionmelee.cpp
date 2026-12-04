@@ -727,6 +727,25 @@ namespace MWMechanics
                 // An exhausted staff cannot be treated as an ordinary melee weapon.
                 staffInventory.unequipSlot(MWWorld::InventoryStore::Slot_CarriedRight);
             }
+        if (actor.getType() == ESM::REC_CREA4)
+        {
+            auto* animation = nativeWorld->getAnimation(actor);
+            if (animation && (animation->hasAnimation("casttarget") || animation->hasAnimation("casttarget_a")))
+                if (const auto spell = MWWorld::resolveOblivionCreatureCombatSpell(world.getStore(), values->mBase))
+                {
+                    combat->engage(key, *currentTarget);
+                    combat->clearMeleeAiIntent(key);
+                    const auto delta = target.getRefData().getPosition().asVec3()
+                        - actor.getRefData().getPosition().asVec3();
+                    const bool facing = zTurn(actor, std::atan2(delta.x(), delta.y()), osg::DegreesToRadians(15.f));
+                    const bool visible = delta.length2() < 1600.f * 1600.f && world.getLOS(actor, target);
+                    if (visible || combat->findSpellCast(key)) ai->clearCombatRoute(actor);
+                    else ai->approachCombatTarget(actor, target, duration);
+                    stats.setAttackingOrSpell(visible && facing && style.mAttackChance != 0
+                        && combat->getNonPlayerValue(actor, 9) >= spell->mCost);
+                    return true;
+                }
+        }
         if (updateOwnedCreatureBow(*nativeWorld, actor, target, *combat, *ai, style, duration)) return true;
         if (const auto* afterEquipment = combat->findMeleeState(key); !afterEquipment || !afterEquipment->mStrike)
             equipOwnedMeleeWeapon(*nativeWorld, actor, *combat);
