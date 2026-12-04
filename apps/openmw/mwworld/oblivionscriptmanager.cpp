@@ -2835,7 +2835,7 @@ namespace MWWorld
             return played;
         };
 
-        if (name == "pme" || name == "playmagiceffectvisuals"
+        if (name == "hasmagiceffect" || name == "pme" || name == "playmagiceffectvisuals"
             || name == "sme" || name == "stopmagiceffectvisuals")
         {
             const auto effectArgument = argument(0);
@@ -2851,12 +2851,36 @@ namespace MWWorld
                     for (const auto& candidate : effects)
                     {
                         const auto* winner = effects.search(candidate.mId);
-                        if (winner && winner->mEffectCode == static_cast<std::uint32_t>(*code))
+                        if (winner && !(winner->mFlags & ESM4::Rec_Deleted)
+                            && winner->mEffectCode == static_cast<std::uint32_t>(*code))
                         {
                             effect = winner;
                             break;
                         }
                     }
+                }
+            }
+            if (name == "hasmagiceffect")
+            {
+                const auto* combat = mWorld.getOblivionCombatService();
+                const auto* values = combat ? combat->findActorValues(ESM4::runtimeReferenceKey(objectKey())) : nullptr;
+                if (!effect || !effect->mEffectCode || (effect->mFlags & ESM4::Rec_Deleted) || !values)
+                    return std::int64_t(0);
+                const auto code = *effect->mEffectCode;
+                // Look for application ownership. Scripted actor values can
+                // change the same statistics without applying a magic effect.
+                if (values->mPassiveAbilities && std::ranges::any_of(*values->mPassiveAbilities,
+                        [code](const auto& ability) {
+                            return std::ranges::find(ability.mEffects, code, &ESM4::RuntimePassiveValueModifier::mCode)
+                                != ability.mEffects.end();
+                        }))
+                    return std::int64_t(1);
+                switch (code)
+                {
+                    case ESM::fourCC("CHML"): return std::int64_t(!values->mScrollChameleon.empty());
+                    case ESM::fourCC("WKFI"): return std::int64_t(!values->mFireWeakness.empty());
+                    case ESM::fourCC("LGHT"): return std::int64_t(!values->mPotionLightEffects.empty());
+                    default: return std::int64_t(0);
                 }
             }
             if (!effect)

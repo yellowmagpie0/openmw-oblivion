@@ -96,6 +96,38 @@ namespace
     };
 }
 
+TEST(OblivionWorldTest, ScriptHasMagicEffectReadsAppliedEffectIdentity)
+{
+    EnvironmentalFireFixture fixture;
+    auto& world = fixture.mWorld;
+    auto& store = world.getStore();
+    auto& combat = *world.getOblivionCombatService();
+    const auto player = ESM::FormKey::dynamic("player", 1);
+    constexpr auto chameleon = ESM::fourCC("CHML");
+    ESM4::EffectSetting definition{};
+    definition.mId = {0x984, 0};
+    definition.mFormKey = ESM::FormKey::content("headless.esm", 0x984);
+    definition.mEffectCode = chameleon;
+    store.getWritable<ESM4::EffectSetting>().insertStatic(definition, definition.mFormKey);
+    MWWorld::OblivionScriptManager host(world, store, {"headless.esm"});
+    const auto query = [&](const ESM::FormKey& actor, const ObScript::Value& effect) {
+        return ObScript::asInteger(host.call("HasMagicEffect", ObScript::ReferenceValue{actor, {}}, {effect}, {}, {}));
+    };
+    const ObScript::ReferenceValue effect{definition.mFormKey, {}};
+    auto state = *combat.findActorValues(player);
+    state.mValues[46].mBase = 25;
+    combat.publishPlayerValues(world.getPlayer(), state, MWWorld::resolveOblivionPlayerDynamicBaseSettings(store));
+    EXPECT_EQ(query(player, effect), 0);
+
+    state.mScrollChameleon.push_back({ESM::FormKey::content("headless.esm", 0x985),
+        ESM::FormKey::content("headless.esm", 0x986)});
+    combat.publishPlayerValues(world.getPlayer(), state, MWWorld::resolveOblivionPlayerDynamicBaseSettings(store));
+    EXPECT_EQ(query(player, effect), 1);
+    EXPECT_EQ(query(player, std::int64_t{chameleon}), 1);
+    EXPECT_EQ(query(player, std::int64_t{ESM::fourCC("FIDG")}), 0);
+    EXPECT_EQ(query(fixture.mSourceKey, effect), 0);
+}
+
 TEST(OblivionWorldTest, EnvironmentalFireScriptCastTicksAndExpiresWithoutActorCastingOrMagicka)
 {
     EnvironmentalFireFixture fixture;
