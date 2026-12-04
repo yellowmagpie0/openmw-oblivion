@@ -23,6 +23,7 @@ namespace MWWorld
     // do not route mutable faction commands through a parallel TES3 map.
     // Unknown/stale bindings reject rather than becoming unowned/no-claim.
     bool oblivionActorHasCellOwnershipClaim(World& world, const Ptr& actor, const CellStore& cell);
+    bool oblivionPlayerHasDoorOwnershipClaim(World& world, const ConstPtr& door, const Ptr& actor);
 }
 
 #endif

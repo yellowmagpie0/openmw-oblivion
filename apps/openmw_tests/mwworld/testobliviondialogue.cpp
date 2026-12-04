@@ -55,6 +55,7 @@
 #include <components/esm3/loadclas.hpp>
 #include "apps/openmw/mwworld/oblivioncharactergen.hpp"
 #include "apps/openmw/mwworld/obliviondooranimation.hpp"
+#include "apps/openmw/mwworld/oblivionownership.hpp"
 #include "apps/openmw/mwworld/obliviongate.hpp"
 #include <components/esm4/loadwrld.hpp>
 #include <components/esm4/loaddoor.hpp>
@@ -2538,6 +2539,41 @@ namespace
                 "GetOpenState", {}, {}, context, {}));
         }
     };
+}
+
+TEST(OblivionTutorialDoor, PlayerDoorClaimInheritsThePairedDoorFactionAndRank)
+{
+    AnimatedDoorFixture f;
+    auto& world = f.mFixture.mWorld;
+    auto& store = world.getStore();
+    auto source = *store.search<ESM4::Reference>(key(0xc01));
+    const auto file = source.mId.mContentFile;
+    ESM4::Faction faction{};
+    faction.mId = {0xc02, file};
+    faction.mFormKey = key(0xc02);
+    store.getWritable<ESM4::Faction>().insertStatic(faction, faction.mFormKey);
+
+    ESM4::Reference destination{};
+    destination.mId = {0xc03, file};
+    destination.mFormKey = key(0xc03);
+    destination.mOwner = faction.mId;
+    destination.mFactionRank = 1;
+    store.getWritable<ESM4::Reference>().insertStatic(destination, destination.mFormKey);
+    source.mDoor.destDoor = destination.mId;
+    MWWorld::LiveCellRef<ESM4::Door> reference(source, store.search<ESM4::Door>(key(0xc00)));
+    const MWWorld::Ptr door(&reference, f.mDoor.getCell());
+    const auto player = world.getPlayerPtr();
+    const auto playerKey = ESM::FormKey::dynamic("player", 1);
+    const auto hasClaim = [&] { return MWWorld::oblivionPlayerHasDoorOwnershipClaim(world, door, player); };
+
+    EXPECT_FALSE(hasClaim());
+    ASSERT_TRUE(world.setOblivionFactionRank(playerKey, faction.mFormKey, 0));
+    EXPECT_FALSE(hasClaim());
+    ASSERT_TRUE(world.setOblivionFactionRank(playerKey, faction.mFormKey, 1));
+    EXPECT_TRUE(hasClaim());
+    door.getCellRef().setNativeOwnershipRank(2);
+    EXPECT_FALSE(hasClaim());
+    EXPECT_TRUE(door.getCellRef().isLocked());
 }
 
 TEST(OblivionTutorialDoor, ScriptDefaultOpenOverridesAuthoredDefaultIndependentlyOfCurrentPose)

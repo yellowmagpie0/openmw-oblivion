@@ -134,6 +134,7 @@ namespace MWWorld
     {
         friend class OblivionScriptManager;
         friend class MWMechanics::OblivionAiService;
+        friend bool oblivionPlayerHasDoorOwnershipClaim(World& world, const ConstPtr& door, const Ptr& actor);
     public:
         // Simulation archive under construction for the full load transaction.
         // Callers stop external users and select matching mechanics/Lua/UI/sound owners.

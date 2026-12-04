@@ -176,6 +176,68 @@ namespace MWWorld
         }
         return ESM4::hasOwnershipClaim(input);
     }
+
+    bool oblivionPlayerHasDoorOwnershipClaim(World& world, const ConstPtr& door, const Ptr& actor)
+    {
+        if (world.getGameProfile() != ESM::GameProfile::Oblivion || actor.isEmpty() || actor != world.getPlayerPtr()
+            || door.isEmpty() || door.getType() != ESM::REC_DOOR4 || !door.getCellRef().isLocked())
+            return false;
+
+        const auto& store = world.getStore();
+        const ESM::FormKeyResolver resolver(world.getContentFiles());
+        const auto key = [&](const ESM::RefId& id) {
+            const auto* form = id.getIf<ESM::FormId>();
+            return form ? resolver.toFormKey(*form) : ESM::FormKey{};
+        };
+        const auto liveLayer = [&](const CellRef& ref) -> ESM4::OwnershipLayer {
+            return { key(ref.getOwner()), ref.getNativeOwnershipRank().value_or(-1),
+                key(ref.getNativeOwnershipGlobal()) };
+        };
+        std::array<ESM4::OwnershipLayer, 3> layers{};
+        layers[0] = liveLayer(door.getCellRef());
+        const auto* reference = door.getCellRef().getNativeReference();
+        if (reference && !reference->mDoor.destDoor.isZeroOrUnset())
+        {
+            const auto* destination = store.get<ESM4::Reference>().search(reference->mDoor.destDoor);
+            if (!destination || (destination->mFlags & ESM4::Rec_Deleted))
+                return false;
+            const Ptr live = world.getWorldModel().getPtr(destination->mId);
+            if (!live.isEmpty())
+                layers[1] = liveLayer(live.getCellRef());
+            else if (const auto* saved = world.findOblivionSavedReference(destination->mFormKey))
+                layers[1] = { saved->mOwner.value_or(ESM::FormKey{}), saved->mOwnershipRank.value_or(-1),
+                    saved->mOwnershipGlobal };
+            else
+                layers[1] = { resolver.toFormKey(destination->mOwner), destination->mFactionRank.value_or(-1),
+                    resolver.toFormKey(destination->mGlobal) };
+        }
+        if (door.isInCell() && door.getCell()->getCell()->isEsm4())
+        {
+            const auto& cell = door.getCell()->getCell()->getEsm4();
+            layers[2] = { resolver.toFormKey(cell.mOwner), cell.mOwnershipRank.value_or(-1),
+                resolver.toFormKey(cell.mGlobal) };
+        }
+
+        // 004B7390 calls the native reference claim with faction ownership enabled.
+        const auto ownership = ESM4::resolveOwnership(ESM4::OwnershipReferenceKind::Door, layers);
+        if (const auto* faction = store.search<ESM4::Faction>(ownership.mOwner);
+            faction && !(faction->mFlags & ESM4::Rec_Deleted))
+            return ESM4::hasOwnershipClaim({ ESM4::CrimeOwnerKind::Faction, false, std::nullopt,
+                world.getOblivionFactionRank(ESM::FormKey::dynamic("player", 1), ownership.mOwner),
+                ownership.mRank, true });
+        if (const auto* owner = store.search<ESM4::Npc>(ownership.mOwner);
+            owner && !(owner->mFlags & ESM4::Rec_Deleted))
+        {
+            std::optional<float> global;
+            if (const auto* setting = store.search<ESM4::GlobalVariable>(ownership.mGlobal);
+                setting && !(setting->mFlags & ESM4::Rec_Deleted))
+                global = world.getGlobalFloat(GlobalVariableName(setting->mEditorId));
+            return ESM4::hasOwnershipClaim({ ESM4::CrimeOwnerKind::Actor, owner->mId == oblivionPlayerBase(store).mId,
+                global, -1, ownership.mRank, true });
+        }
+        return false;
+    }
+
     std::optional<bool> oblivionActorTrespassing(World& world, const Ptr& actor,
         const ESM::FormKey& baseKey, const ESM::FormKey& cellKey)
     {

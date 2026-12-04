@@ -45,6 +45,7 @@
 #include "../mwworld/oblivionlevelled.hpp"
 #include "../mwworld/oblivionprofileservices.hpp"
 #include "../mwworld/oblivionscriptmanager.hpp"
+#include "../mwworld/oblivionownership.hpp"
 #include "../mwworld/obliviontrespass.hpp"
 #include "../mwworld/worldimp.hpp"
 
@@ -118,10 +119,16 @@ namespace MWClass
             }
         }
 
-        void appendReferenceState(MWGui::ToolTipInfo& info, const MWWorld::ConstPtr& ptr)
+        void appendReferenceState(MWGui::ToolTipInfo& info, const MWWorld::ConstPtr& ptr, bool showLock = true)
         {
-            if (ptr.getCellRef().isLocked())
-                info.text += "\nLocked (level " + std::to_string(std::max(0, ptr.getCellRef().getLockLevel())) + ")";
+            if (showLock && ptr.getCellRef().isLocked())
+            {
+                if (ptr.getType() == ESM::REC_DOOR4 && ptr.getCellRef().getLockLevel() == 100)
+                    info.text += "\n#{sLockLevelNameImpossible}";
+                else
+                    info.text += "\nLocked (level "
+                        + std::to_string(std::max(0, ptr.getCellRef().getLockLevel())) + ")";
+            }
             if (!ptr.getCellRef().getOwner().empty())
                 info.text += "\nOwned";
         }
@@ -628,13 +635,15 @@ namespace MWClass
             }
             // An authorized scripted passage leaves the lock intact for subsequent activators.
             else if (!canUseScriptedPortal(*world, ptr, actor)
+                && !MWWorld::oblivionPlayerHasDoorOwnershipClaim(*world, ptr, actor)
                 && !MWWorld::oblivionPlayerHasDoorExitPermission(*world, ptr, actor))
             {
                 Log(Debug::Info) << "M5 door activation: result=locked ref="
                                  << ptr.getCellRef().getFormKey().serialize() << " level="
                                  << ptr.getCellRef().getLockLevel();
-                auto action = std::make_unique<MWWorld::FailedAction>(
-                    "Locked (level " + std::to_string(std::max(0, ptr.getCellRef().getLockLevel())) + ")", ptr);
+                const int level = ptr.getCellRef().getLockLevel();
+                auto action = std::make_unique<MWWorld::FailedAction>(level == 100 ? "#{sImpossibleLock}"
+                    : "Locked (level " + std::to_string(std::max(0, level)) + ")", ptr);
                 return action;
             }
         }
@@ -679,10 +688,11 @@ namespace MWClass
     MWGui::ToolTipInfo ESM4Door::getToolTipInfo(const MWWorld::ConstPtr& ptr, int count) const
     {
         MWGui::ToolTipInfo info = ESM4InteractiveBase::getToolTipInfo(ptr, count);
-        appendReferenceState(info, ptr);
+        auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
+        appendReferenceState(info, ptr,
+            !world || !MWWorld::oblivionPlayerHasDoorOwnershipClaim(*world, ptr, world->getPlayerPtr()));
         if (ptr.getCellRef().getTeleport())
         {
-            auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
             if (world && ptr.getCellRef().isLocked() && ptr.getCell() == world->getPlayerPtr().getCell()
                 && MWWorld::oblivionPlayerHasDoorExitPermission(*world, ptr, world->getPlayerPtr()))
                 info.text += "\nExit permitted";

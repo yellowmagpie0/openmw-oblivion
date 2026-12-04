@@ -522,6 +522,25 @@ replay binary has SHA-256
 `9d2fb141e58925541adcb396c9ec5afda3e822b67f6d56eaa5e4b7e44798feef`.
 All 17 selected faction and door checks passed with exact inventory
 agreement in `build/oblivion-compat/mages-guild/university-gate-engine-43/verification.json`.
-The next replay encountered a level-100 lock on the Chironasium entrance
-at stage 40 during Delmar's daytime service package. The original-game
-comparison for this entrance is open.
+
+The Chironasium entrance (02C40B) stayed locked at level 100 during Delmar's
+daytime service. In original Oblivion 1.2.0416, an Apprentice could use it
+by day and at night while the lock stayed set. An Associate saw “Needs a
+key.” The reciprocal door (02C1CE) supplies the Mages Guild rank-1 claim.
+Stock observations and screenshots are under `original-chironasium-daytime-44`
+in `build/bruma-integration/replay`.
+
+The fork now checks the resolved door claim during normal activation and
+keeps the underlying lock intact. The exact campaign save replay entered
+Chironasium with no key, lockpick, or crime change. All 29 selected door
+and ownership tests passed. The receipts are `chironasium-door-runtime-45.log`
+and `chironasium-engine-45/verification.json` under
+`build/oblivion-compat/mages-guild`.
+
+Bendu commissioned Delmar's fire staff, waited for it to be ready, and took
+it from the Chironasium cupboard through normal interaction. The reward's
+acquisition script completed A Mage's Staff at stage 100 and opened Ulterior
+Motives. The current campaign checkpoint is `MagesGuildMageStaffFireEquipped`
+in `mages-staff-chironasium-fixed-45`. The first ordinary attack left its
+charge at 800 and produced no staff cast. Verify and repair that attack path
+before advancing the next assignment.

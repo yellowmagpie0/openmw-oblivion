@@ -1,6 +1,7 @@
 #include "oblivioninteraction.hpp"
 #include "obliviongate.hpp"
 #include "oblivionscriptmanager.hpp"
+#include "oblivionownership.hpp"
 #include "obliviontrespass.hpp"
 
 #include <algorithm>
@@ -1462,7 +1463,9 @@ namespace MWWorld
         // Keep the door's existing key, NPC and permitted-exit paths. A Player
         // without a key can use the same explicit lock choice as a container.
         const bool pickDoor = isDoor && actor == getPlayerPtr() && ptr.getCellRef().isLocked()
+            && ptr.getCellRef().getLockLevel() != 100
             && (doorKey.empty() || !oblivionPlayerHasItem(doorKey))
+            && !oblivionPlayerHasDoorOwnershipClaim(*this, ptr, actor)
             && !oblivionPlayerHasDoorExitPermission(*this, ptr, actor);
         if ((isDoor && !pickDoor) || kind == OblivionInteractionKind::Actor)
         {
