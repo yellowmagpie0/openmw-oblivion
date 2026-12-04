@@ -2748,7 +2748,8 @@ namespace MWWorld
         // entry. Preserve the separate base and disabled-reference dispatch.
         // The native weight query also applies worn-armor mastery reductions.
         if (value == 11 && !base && !disabled && !resident.isEmpty())
-            return resident != getPlayerPtr() && resident.getType() == ESM::REC_NPC_4
+            return resident == getPlayerPtr() ? getOblivionPlayerEncumbrance()
+                : resident.getType() == ESM::REC_NPC_4
                 ? MWMechanics::oblivionNpcEncumbrance(*this, resident)
                 : MWMechanics::oblivionInventoryWeight(*this, resident);
         if (value == 47 && !base && !disabled && !resident.isEmpty()
@@ -7204,6 +7205,14 @@ namespace MWWorld
     {
         const Ptr player = const_cast<World*>(this)->getPlayerPtr();
         return MWMechanics::oblivionInventoryWeight(*const_cast<World*>(this), player);
+    }
+
+    float World::getOblivionPlayerEncumbrance() const
+    {
+        const float weight = getOblivionPlayerInventoryWeight();
+        const auto* values = mOblivionCombat
+            ? mOblivionCombat->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
+        return values && values->mBuoyancy ? std::max(0.f, weight - values->mBuoyancy->mMagnitude) : weight;
     }
 
     namespace

@@ -944,11 +944,11 @@ class CurrentFixtureSchemaTests(unittest.TestCase):
             self.assertTrue(is_current_fixture_schema(103, 103, minimum))
             self.assertTrue(is_current_fixture_schema(104, 104, minimum))
             self.assertTrue(is_current_fixture_schema(105, 105, minimum))
-            for version in range(106, 120):
+            for version in range(106, 121):
                 self.assertTrue(is_current_fixture_schema(version, version, minimum))
             self.assertTrue(is_current_fixture_schema(79, 79, minimum))
             self.assertTrue(is_current_fixture_schema(78, 78, minimum))
             self.assertTrue(is_current_fixture_schema(77, 77, minimum))
-            for target, current in ((77, 78), (78, 77), (120, 120), (minimum - 1, minimum - 1),
+            for target, current in ((77, 78), (78, 77), (121, 121), (minimum - 1, minimum - 1),
                                     (True, 1), (78., 78), (78, 78.)):
                 self.assertFalse(is_current_fixture_schema(target, current, minimum))

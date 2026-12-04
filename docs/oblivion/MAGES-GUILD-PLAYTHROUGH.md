@@ -8,10 +8,10 @@ favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — Bruma, Chorrol and Skingrad have sent their
-recommendations. Continue the Mage run from
-`MagesGuildMageSkingradRecommendationCold.omwsave` in
-`build/bruma-integration/replay/mages-skingrad-cold-16/user/saves/Bendu_Olo`.
-Cheydinhal is next because Deetsan teaches Buoyancy for the well dive. Four
+recommendations. Continue from `MagesGuildMageCheydinhalGuildWithRing.omwsave`
+in `build/bruma-integration/replay/mages-cheydinhal-vidkun-cold-18/user/saves/Bendu_Olo`.
+Cheydinhal is at stage 30. The Ring of Burden is recovered, Falcar has left,
+and Bendu needs to report to Deetsan and search Falcar's quarters. Four
 recommendations, the University assignments, and the Arch-Mage quests still
 need gameplay verification. Earana's linked spell quest remains available.
 
@@ -202,3 +202,32 @@ unchanged crime state. The gameplay saves and traces are in
 `mages-bleak-flats-clear-15`, `mages-erthor-return-15` and
 `mages-skingrad-cold-16` under `build/bruma-integration/replay`. The
 state checks are in `build/oblivion-compat/mages-guild/skingrad-recommendation-16.log`.
+
+## Cheydinhal Recommendation
+
+Bendu spoke to Falcar in the basement and accepted the Ring of Burden task
+at stage 10. After waiting until Falcar went to bed, Bendu found Deetsan on
+the middle floor. Her Recommendation response (02E5E5) advanced the quest
+to stage 20, granted the Well Key (0084D3), and taught Buoyancy (01FBB4).
+The original spell record has manual base cost 34 and two 30-second
+Alteration effects, Water Breathing and 5 points of Feather.
+
+The first cast was rejected, and the magic menu lacked a cost. The fork now
+computes one manual cost for spells whose effects share a school. Buoyancy
+uses the normal player cast path. Both effects share saved ownership, and
+the Feather amount accounts for casting effectiveness and carried weight.
+
+The rebuilt game displayed a cost of 35 and reduced Bendu's displayed load
+from 85 to 81. His breath stayed at 19 seconds underwater, where the
+unbuffed control dropped to 14.9 at the same entry point. A fresh process
+preserved 23.1 seconds of Buoyancy and both modifiers. Bendu took the ring
+from Vidkun (02E5B0), reached stage 30, climbed out, and kept the ring after
+both modifiers expired. The quest script disabled Falcar and unlocked his
+room. The saves and traces are in `mages-cheydinhal-interview-17`,
+`mages-cheydinhal-buoyancy-18` and `mages-cheydinhal-vidkun-cold-18`.
+
+The record audit and gameplay checks are in `buoyancy-winning-records-18.json`,
+`buoyancy-baseline-18.log` and `buoyancy-runtime-19.log` under
+`build/oblivion-compat/mages-guild`. All 76 selected engine tests passed
+and all 642 Python tests passed in `buoyancy-checks-21`. The gameplay binary has SHA-256
+`3588bf8f7ccdc8899c41ac9f56a56e17c95bce0240ba1b158f2dcb25bb2e4300`.

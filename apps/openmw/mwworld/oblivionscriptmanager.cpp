@@ -2888,6 +2888,8 @@ namespace MWWorld
                         return std::int64_t(!values->mScrollChameleon.empty() || !values->mSpellChameleon.empty());
                     case ESM::fourCC("WKFI"): return std::int64_t(!values->mFireWeakness.empty());
                     case ESM::fourCC("LGHT"): return std::int64_t(!values->mPotionLightEffects.empty());
+                    case ESM::fourCC("WABR"):
+                    case ESM::fourCC("FTHR"): return std::int64_t(values->mBuoyancy.has_value());
                     default: return std::int64_t(0);
                 }
             }
@@ -4501,6 +4503,8 @@ namespace MWWorld
             if (values && spell && values->mPassiveAbilities
                 && std::ranges::find(*values->mPassiveAbilities, *spell, &ESM4::RuntimePassiveAbility::mSpell)
                     != values->mPassiveAbilities->end())
+                return std::int64_t(1);
+            if (values && spell && values->mBuoyancy && values->mBuoyancy->mSpell == *spell)
                 return std::int64_t(1);
             return std::int64_t(values && spell && std::any_of(values->mFireWeakness.begin(), values->mFireWeakness.end(),
                 [&](const auto& effect) { return effect.mSpell == *spell; }));

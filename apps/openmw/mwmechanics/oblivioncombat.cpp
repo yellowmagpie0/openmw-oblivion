@@ -424,6 +424,19 @@ namespace MWMechanics
             });
         }
 
+        void advanceBuoyancy(ESM4::RuntimeActorValues& values, float elapsed, bool dead = false)
+        {
+            if (!values.mBuoyancy) return;
+            auto& effect = *values.mBuoyancy;
+            effect.mRemaining -= elapsed;
+            if (!dead && effect.mRemaining > 0) return;
+            values.mValues[11] = ESM4::changeActorValueModifier(values.mValues[11],
+                values.mOwner, 11, ESM4::ActorValueModifier::Maximum, effect.mMagnitude);
+            values.mValues[55] = ESM4::changeActorValueModifier(values.mValues[55],
+                values.mOwner, 55, ESM4::ActorValueModifier::Maximum, -1.f);
+            values.mBuoyancy.reset();
+        }
+
         void changeMeleeEnchantmentModifier(ESM4::RuntimeActorValues& values, std::uint8_t av, float delta)
         {
             values.mValues[av] = ESM4::changeActorValueModifier(
@@ -464,6 +477,7 @@ namespace MWMechanics
 
         void prepareResurrectionReset(ESM4::RuntimeActorValues& values, ESM4::RuntimeActorLife& life)
         {
+            advanceBuoyancy(values, 0.f, true);
             values.mFireWeakness.clear();
             values.mSpellChameleon.clear();
             values.mMeleeEnchantmentModifiers.clear();
@@ -5956,6 +5970,7 @@ namespace MWMechanics
                 {
                     advanceFireWeakness(values, step.mDuration);
                     advanceSpellChameleon(values, step.mDuration);
+                    advanceBuoyancy(values, step.mDuration);
                     restoreResources(values, step, settings, base);
                 }
             }
@@ -6230,6 +6245,7 @@ namespace MWMechanics
             if (processEffects)
             {
                 advanceMeleeEnchantmentModifiers(candidate, elapsed, dead);
+                advanceBuoyancy(candidate, elapsed, dead);
                 for (auto& light : candidate.mPotionLightEffects)
                     light.mElapsed += elapsed;
                 std::erase_if(candidate.mPotionLightEffects, [&](const auto& light) {
@@ -8189,7 +8205,15 @@ namespace MWMechanics
             }
         }
         for (const auto& actor : state.mNativeActorValues)
-            if (actor.mOwner == ESM4::ActorValueOwner::NonPlayer)
+            if (actor.mOwner == ESM4::ActorValueOwner::Player && actor.mBuoyancy)
+            {
+                const auto& effect = *actor.mBuoyancy;
+                const auto* spell = store.search<ESM4::Spell>(effect.mSpell);
+                const auto profile = spell ? MWWorld::resolveOblivionBuoyancy(store, *spell) : std::nullopt;
+                if (!profile || effect.mRemaining > profile->mDuration)
+                    throw std::invalid_argument("Saved Buoyancy differs from its winning spell");
+            }
+            else if (actor.mOwner == ESM4::ActorValueOwner::NonPlayer)
             {
                 nonPlayerContentIsCreature(actor, store);
                 for (const auto& effect : actor.mFireWeakness)

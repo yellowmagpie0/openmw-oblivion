@@ -430,6 +430,7 @@ namespace MWWorld
         ESM4::ObservationStream* getOblivionObservation() const override { return mOblivionObservation.get(); }
         void observeOblivionState(std::string_view event, const std::filesystem::path& save) const override;
         float getOblivionPlayerInventoryWeight() const override;
+        float getOblivionPlayerEncumbrance() const override;
         bool updateOblivionBreath(const Ptr& actor, float duration) override;
         std::optional<std::pair<float, float>> getOblivionBreath(const Ptr& actor) const override;
         bool consumeOblivionPotion(const Ptr& item, const Ptr& actor) override;

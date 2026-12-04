@@ -165,6 +165,7 @@ namespace MWBase
         virtual void finishSaveLoad() {}
         virtual bool consumeOblivionPotion(const MWWorld::Ptr& item, const MWWorld::Ptr& actor) { return false; }
         virtual float getOblivionPlayerInventoryWeight() const { return 0.f; }
+        virtual float getOblivionPlayerEncumbrance() const { return getOblivionPlayerInventoryWeight(); }
         // True means a registered native actor handled the request, including
         // native policy suppression. False permits the legacy stat adapter.
         virtual bool requestOblivionResourceCurrent(const MWWorld::Ptr& actor, std::uint8_t value, float requested)

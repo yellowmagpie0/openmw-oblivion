@@ -31,6 +31,7 @@
 #include <components/settings/values.hpp>
 
 #include <components/esm4/combatmagicprofile.hpp>
+#include <components/esm4/ability.hpp>
 #include <components/esm4/common.hpp>
 #include <components/esm3/loadalch.hpp>
 #include <components/esm3/loadmgef.hpp>
@@ -357,6 +358,8 @@ namespace MWWorld
                     winner && !(winner->mFlags & ESM4::Rec_Deleted)) settings.push_back(winner);
         const auto costs = ESM4::buildSpellCostSettings(settings);
         bool knownCost = spell.mData->mType == 0 && !spell.mEffects.empty();
+        const bool manualCost = (spell.mData->mFlags & 1) != 0;
+        std::optional<std::uint32_t> manualSchool;
         float total = 0;
         std::ostringstream description;
         for (const auto& effect : spell.mEffects)
@@ -399,11 +402,11 @@ namespace MWWorld
                 description << " in " << effect.mArea << " ft";
             description << (effect.mRange == 0 ? " on Self" : effect.mRange == 1 ? " on Touch" : " on Target");
             if (data.mSchool >= schoolSkills.size()) { knownCost = false; continue; }
-            if (spell.mData->mFlags & 1)
+            if (manualCost)
             {
-                // Multi-effect manual spells need highest-cost school selection.
-                if (spell.mEffects.size() != 1) knownCost = false;
-                else total = ESM4::manualSpellMagickaCost(spell.mData->mCost, schoolSkills[data.mSchool], luck, costs);
+                // A common school makes the effect-cost ordering immaterial.
+                if (manualSchool && *manualSchool != data.mSchool) knownCost = false;
+                manualSchool = data.mSchool;
             }
             else if (!(data.mFlags & 0x400000))
                 total += ESM4::spellEffectMagickaCost({data.mBaseCost,
@@ -413,9 +416,67 @@ namespace MWWorld
                     effect.mRange == 2}, schoolSkills[data.mSchool], luck, costs);
         }
         result.mDescription = description.str();
+        if (knownCost && manualSchool)
+            total = ESM4::manualSpellMagickaCost(spell.mData->mCost, schoolSkills[*manualSchool], luck, costs);
         if (knownCost && std::isfinite(total)) result.mCost = total;
         if (supportsOblivionStarOfWest(store, spell) || resolveOblivionVoiceOfEmperor(store, spell)) result.mCost = 0.f;
         return result;
+    }
+
+    std::optional<OblivionBuoyancy> resolveOblivionBuoyancy(const ESMStore& store, const ESM4::Spell& spell)
+    {
+        if (spell.mFormKey != ESM::FormKey::content("Oblivion.esm", 0x1fbb4)
+            || (spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 0
+            || spell.mEffects.size() != 2)
+            return {};
+        if (const auto* winner = store.getFormKeyIndex().winner(spell.mFormKey);
+            winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_SPEL))
+            return {};
+        const auto& breath = spell.mEffects[0];
+        const auto& feather = spell.mEffects[1];
+        if (breath.mId != ESM::fourCC("WABR") || breath.mActorValue != 55 || breath.mMagnitude != 0
+            || feather.mId != ESM::fourCC("FTHR") || feather.mActorValue != 11 || feather.mMagnitude == 0
+            || breath.mDuration != feather.mDuration || breath.mDuration == 0)
+            return {};
+        const auto admits = [&](const ESM4::SpellEffect& effect, std::uint32_t flags, int resistance) {
+            if (effect.mRange || effect.mArea || effect.mScriptEffect) return false;
+            const auto* definition = ingredientEffectDefinition(store, effect.mId);
+            return definition && definition->mData && definition->mData->mFlags == flags
+                && !definition->mData->mAssociatedForm && definition->mData->mAssociatedData == effect.mActorValue
+                && definition->mData->mSchool == 0 && definition->mData->mResistanceActorValue == resistance;
+        };
+        if (!admits(breath, 0x01001972, -1) || !admits(feather, 0x01001876, 64)) return {};
+        return OblivionBuoyancy{static_cast<float>(feather.mMagnitude), static_cast<float>(breath.mDuration)};
+    }
+
+    bool releaseOblivionBuoyancy(World& world, const ESM4::Spell& spell, float power)
+    {
+        auto* combat = world.getOblivionCombatService();
+        const auto player = ESM::FormKey::dynamic("player", 1);
+        const auto* cast = combat ? combat->findSpellCast(player) : nullptr;
+        const auto* before = combat ? combat->findActorValues(player) : nullptr;
+        const auto profile = resolveOblivionBuoyancy(world.getStore(), spell);
+        if (!profile || !before || !cast || cast->mSpell != spell.mFormKey || cast->mReleased
+            || !std::isfinite(power) || power < 0 || combat->getPlayerValue(9) < cast->mCost)
+            return false;
+
+        auto values = *before;
+        const auto change = [&](std::uint8_t av, ESM4::ActorValueModifier category, float delta) {
+            values.mValues[av] = ESM4::changeActorValueModifier(values.mValues[av], values.mOwner, av, category, delta);
+        };
+        const float previous = values.mBuoyancy ? values.mBuoyancy->mMagnitude : 0.f;
+        const float weight = world.getOblivionPlayerInventoryWeight();
+        const float feather = -ESM4::clampValueModifierDelta(11, ESM::fourCC("FTHR"), -profile->mFeather * power,
+            weight);
+        change(9, ESM4::ActorValueModifier::Damage, -cast->mCost);
+        change(11, ESM4::ActorValueModifier::Maximum, previous - feather);
+        if (!values.mBuoyancy)
+            change(55, ESM4::ActorValueModifier::Maximum, 1.f);
+        values.mBuoyancy = ESM4::RuntimeTimedSpellMagnitude{spell.mFormKey, feather, profile->mDuration};
+        combat->publishPlayerValues(world.getPlayer(), std::move(values),
+            resolveOblivionPlayerDynamicBaseSettings(world.getStore()));
+        Log(Debug::Info) << "M16 Buoyancy applied: feather=" << feather << " duration=" << profile->mDuration;
+        return true;
     }
 
     static std::optional<std::array<float, 3>> resolveInstantRestoration(

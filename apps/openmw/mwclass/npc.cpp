@@ -1301,7 +1301,7 @@ namespace MWClass
             return 0.f;
         if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
             && ptr == MWMechanics::getPlayer())
-            return MWBase::Environment::get().getWorld()->getOblivionPlayerInventoryWeight();
+            return MWBase::Environment::get().getWorld()->getOblivionPlayerEncumbrance();
         return Actor::getEncumbrance(ptr);
     }
 

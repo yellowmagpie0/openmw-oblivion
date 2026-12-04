@@ -986,6 +986,46 @@ TEST(OblivionMagicContent, WeakFireballLoadsTheAuthoredTimedAreaProjectile)
         *fixture.mStore.get<ESM4::Spell>().search(key)));
 }
 
+TEST(OblivionMagicContent, BuoyancyLoadsBothEffectsAndOneManualMagickaCost)
+{
+    constexpr auto breath = ESM::fourCC("WABR");
+    constexpr auto feather = ESM::fourCC("FTHR");
+    const auto definition = [](std::uint32_t id, std::uint32_t code, std::uint32_t flags, float cost,
+                                std::uint32_t av, std::uint32_t school, int resistance) {
+        const auto data = bytes(flags) + bytes(cost) + bytes(av) + bytes(school) + bytes(resistance)
+            + bytes(0u) + bytes(0u) + bytes(1.f) + std::string(32, '\0');
+        return record(ESM4::REC_MGEF, id,
+            sub(ESM::fourCC("EDID"), bytes(code) + '\0') + sub(ESM::fourCC("DATA"), data));
+    };
+    const auto effect = [](std::uint32_t code, std::uint32_t magnitude, std::uint32_t av) {
+        return sub(ESM::fourCC("EFID"), bytes(code)) + sub(ESM::fourCC("EFIT"),
+            bytes(code) + bytes(magnitude) + bytes(0u) + bytes(30u) + bytes(0u) + bytes(av));
+    };
+    const auto spell = [=](bool includeFeather) {
+        return record(ESM4::REC_SPEL, 0x1fbb4,
+            sub(ESM::fourCC("SPIT"), bytes(0u) + bytes(34u) + bytes(1u) + bytes(1u))
+            + effect(breath, 0, 55) + (includeFeather ? effect(feather, 5, 11) : ""));
+    };
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, {spell(true), definition(0x18a4, breath, 0x01001972, 14.5f, 55, 0, -1),
+        definition(0x187d, feather, 0x01001876, .01f, 11, 0, 64)});
+    const auto key = ESM::FormKey::content("Oblivion.esm", 0x1fbb4);
+    const auto* complete = fixture.mStore.get<ESM4::Spell>().search(key);
+    ASSERT_TRUE(complete);
+    const auto profile = MWWorld::resolveOblivionBuoyancy(fixture.mStore, *complete);
+    ASSERT_TRUE(profile);
+    EXPECT_EQ(profile->mFeather, 5.f);
+    EXPECT_EQ(profile->mDuration, 30.f);
+    const auto cost = MWWorld::describeOblivionSpell(fixture.mStore, *complete, {30, 5, 5, 5, 5, 5}, 50).mCost;
+    ASSERT_TRUE(cost);
+    EXPECT_GT(*cost, 0.f);
+
+    fixture.load("patch.esp", {"oblivion.esm"}, {spell(false)});
+    const auto& single = *fixture.mStore.get<ESM4::Spell>().search(key);
+    EXPECT_FALSE(MWWorld::resolveOblivionBuoyancy(fixture.mStore, single));
+    EXPECT_EQ(MWWorld::describeOblivionSpell(fixture.mStore, single, {30, 5, 5, 5, 5, 5}, 50).mCost, cost);
+}
+
 TEST(OblivionMagicContent, CharmBelongsOnlyToRecipientAndCasterAndRejectsPartialOrExpiredOwnership)
 {
     ESM4::RuntimeState state;
