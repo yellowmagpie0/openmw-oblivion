@@ -7,13 +7,14 @@ activation and magic controls. Learn quest spells as they become available and
 favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
-**Current checkpoint** — All seven recommendations are complete. Join the
-Mages Guild is at stage 90 with the invitation to speak to Raminus Polus.
-Continue from `MagesGuildMageLeyawiinRecommendationCold` in
-`build/bruma-integration/replay/mages-leyawiin-recommendation-cold-40/user/saves/Bendu_Olo`.
-Admission and A Mage's Staff are next. The rest of the University assignments
-and Arch-Mage quests remain open. Earana's linked spell quest remains available.
-Caminalda's NPC casting remains an encounter fidelity gap.
+**Current checkpoint** — All seven recommendations and University admission
+are complete. Bendu is an Apprentice and A Mage's Staff is at stage 10.
+Continue from `MagesGuildMageStaffEastHills` in
+`build/bruma-integration/replay/mages-staff-wellspring-42/user/saves/Bendu_Olo`.
+Reach Wellspring Cave and recover the staff wood. The rest of the University
+assignments and Arch-Mage quests remain open. Earana's linked spell quest
+remains available. Caminalda's NPC casting and the apprentice robe's worn
+enchantment remain fidelity gaps.
 
 ## Bruma Recommendation
 
@@ -466,3 +467,37 @@ The runtime receipt is `leyawiin-quest-clothing-runtime-40.log` under
 `build/oblivion-compat/mages-guild`. The CMake build passed all 15 selected
 quest-item and ownership tests with exact inventory agreement in
 `leyawiin-quest-clothing-engine-41/verification.json` under the same directory.
+
+## University admission and A Mage's Staff
+
+Raminus Polus confirmed the seven recommendations in the Arch-Mage's Lobby.
+His Recommendation response (034E12) completed Join the Mages Guild at
+stage 100, promoted Bendu to Apprentice and granted the level-one Robe of
+the Apprentice (0C8535). Bendu equipped it through the inventory. The robe's
+winning enchantment (06B16B) calls for two points of Fortify Willpower.
+Willpower stayed at 35 in the equipped save. Keep this reward fidelity gap
+open while following the staff assignment.
+
+Raminus's Mage's Staff response (0352B6) advanced the quest to stage 10
+and revealed Wellspring Cave. The `MagesGuildMageStaffWellspringMarked` save
+retains the robe and the journal entry before the cave expedition in
+`mages-leyawiin-recommendation-cold-40`.
+
+On the first Lake Rumare crossing, a mud crab (06E408) transmitted Swamp
+Fever (098415). Bendu's Strength and Endurance dropped by 10 each, leaving
+him with a 200-point carrying capacity and a 233-point load even with
+Buoyancy active. The movement HUD displayed the raw TES3 key
+`sNotifyMessage59`. The Oblivion HUD now uses the winning TES4
+`sOverEncumbered` setting. Replaying `MagesGuildMageStaffLakeOverencumbered`
+in a fresh process showed “You are over-encumbered.” when Bendu tried to
+move. Compare `wellspring-lake-paused.jpg` in the original profile with
+`native-overencumbered-notice-step.jpg` in `mages-staff-weight-notice-42`.
+The rebuilt gameplay binary has SHA-256
+`6029a97975bc6941ae2ecffa4203b890b11463705997b78cdb651bf1ccb91dd6`.
+All four selected disease and Buoyancy tests passed with exact inventory
+agreement in `build/oblivion-compat/mages-guild/wellspring-encumbrance-engine-42/verification.json`.
+
+Bendu resumed from the healthy shore save, dropped the 150-weight Ring of
+Burden onto land through the inventory, and used Buoyancy on both legs of
+the crossing. He reached the east shore with 92 Health and no Swamp Fever.
+The ring drop and lake crossing saves are in `mages-staff-wellspring-42`.

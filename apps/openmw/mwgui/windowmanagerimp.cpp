@@ -1248,10 +1248,14 @@ namespace MWGui
             && (playerControls->mMovement != 0 || playerControls->mSideMovement != 0 || playerControls->mJump);
         if (mRuntime->mMessageBoxManager && triedToMove && playerCls.getEncumbrance(player) > playerCls.getCapacity(player))
         {
+            const std::string_view message = MWBase::Environment::get().getWorld()->getGameProfile()
+                    == ESM::GameProfile::Oblivion
+                ? "#{sOverEncumbered}"
+                : "#{sNotifyMessage59}";
             const auto& msgboxs = mRuntime->mMessageBoxManager->getActiveMessageBoxes();
             auto it
-                = std::find_if(msgboxs.begin(), msgboxs.end(), [](const std::unique_ptr<MWGui::MessageBox>& msgbox) {
-                      return (msgbox->getMessage() == "#{sNotifyMessage59}");
+                = std::find_if(msgboxs.begin(), msgboxs.end(), [message](const std::unique_ptr<MWGui::MessageBox>& msgbox) {
+                      return msgbox->getMessage() == message;
                   });
 
             // if an overencumbered messagebox is already present, reset its expiry timer,
@@ -1259,7 +1263,7 @@ namespace MWGui
             if (it != msgboxs.end())
                 (*it)->mCurrentTime = 0;
             else
-                messageBox("#{sNotifyMessage59}");
+                messageBox(message);
         }
 
         mRuntime->mDragAndDrop->onFrame();
