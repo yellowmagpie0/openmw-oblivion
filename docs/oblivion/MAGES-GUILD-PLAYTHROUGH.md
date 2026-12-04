@@ -8,13 +8,13 @@ favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — All seven recommendations and University admission
-are complete. Bendu is an Evoker and has completed A Mage's Staff and
-Ulterior Motives. Continue Vahtacen's Secret from the stage-40
-`MagesGuildMageVahtacenPressurePassageCold` save in
-`build/bruma-integration/replay/mages-vahtacen-pressure-cold-64/user/saves/Bendu_Olo`.
-Bendu has passed the pillar, spike pit and pressure-plate room in Lorsel.
-Recover the helmet in Vahtacen Lorsel and deliver it to Irlav Jarol.
-The remaining University assignments and Arch-Mage quests are open.
+are complete. Bendu is an Evoker and has completed A Mage's Staff,
+Ulterior Motives and Vahtacen's Secret. Continue from the
+`MagesGuildMageVahtacenCompleteCold` save in
+`build/bruma-integration/replay/mages-vahtacen-complete-cold-66/user/saves/Bendu_Olo`.
+Return to Raminus Polus for the next promotion and Necromancer's Moon,
+then follow his lead to Tar-Meena and the Mystic Archives. The remaining
+University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
 
@@ -742,3 +742,25 @@ retained both defeats, the open wall and a clean crime record. The spell's
 damage was scaled by the campaign difficulty
 of −100. See `vahtacen-ghost-spell-runtime-63.log` under the compatibility
 evidence. Ghostly Touch and general NPC spell selection remain open.
+
+Bendu crossed the floor smasher and took the side of the swinging-blade
+corridor after reloading a lethal center approach. He healed to full with
+Heal Minor Wounds and cleared the lower Ghost with Flare. The stair switch
+raised both stairways. Bendu climbed the east stairs and took the Elven
+Helmet, which advanced the quest to stage 50 and opened the chamber's
+exit wall. He defeated the summoned archer and Ghost guardian with Flare
+on the return route and used the second pressure plate to reach the upper
+ruin.
+
+Skaleel advanced the assignment to stage 60 and left the helmet with
+Bendu. He returned to the Arcane University and delivered it to Irlav
+Jarol in the Council Chambers. The dialogue reached stage 100 and
+removed the helmet, gave Irlav the Crystal Ball, raised Bendu's Fame
+from 12 to 13, and started Necromancer's Moon at stage 0. Warm and
+cold saves retained the result with 100 Health and no crime. See
+`build/oblivion-compat/mages-guild/vahtacen-completion-runtime-66.log`.
+
+At `e237d9ced7`, the Lorsel integration passed all 2,423 engine and 3,354
+component tests with exact inventory agreement. See
+`vahtacen-lorsel-integration-64/verification.json` under the compatibility
+evidence.
