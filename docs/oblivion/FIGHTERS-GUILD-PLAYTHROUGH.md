@@ -287,6 +287,12 @@ Modryn’s Ajum Kajin response (0356C7) set stage 40. Bendu told Ajum to sit, an
 
 The fork now reads the same saved AI restraint flag in both the script command and the package conditions. The focused engine test exercised unset, set, cleared and binary-restored restraint through the script host. A fresh process opened the stalled chair save and Ajum’s original script set restraint once. `FightersGuildGatheringChairRestrained` in `build/bruma-integration/replay/fighters-gathering-restraint-cold-47/user/saves/Bendu_Olo` retains stage 40, the seated actor and the restraint flag. See `gathering-restraint-engine-46/verification.json`, `gathering-restraint-witness-47.log`, `gathering-restraint-binary-47.log` and `gathering-restraint-replay-runtime-47.sha256`.
 
+### Exhausted dialogue choices
+
+After answering the first question, Ajum refused to identify the leader or divulge the secret. Both linked topics on his final refusal (09819D) failed their conditions at stage 50. The fork showed the refusal text and logged a frame error before it could start the voice. Original Oblivion played the refusal and showed only an exit button. See `gathering-dialogue-dead-end-baseline-47.log` and `original-ajum-choice-47/observations.txt`.
+
+The fork now publishes the empty choice list when no linked question is eligible. A fresh replay of the same dialogue played the refusal’s voice and allowed Goodbye without a frame error. The save afterwards retains stage 50 and a living, restrained Ajum at 49 Health. See `gathering-dialogue-replay-48.log`, `gathering-dialogue-exit-binary-48.log` and `gathering-dialogue-replay-runtime-48.sha256`.
+
 ### The Blackwood Ring of Silence
 
 Bendu cast Voice of the Emperor to reach stage 45. Ajum gave the Company’s size through 098198 at stage 50. To reach the next Health threshold, Bendu landed three ordinary unarmed hits. He used jumps to spend Fatigue before the last hit, which left Ajum alive at 1.07 Health and triggered stage 55. The save retains zero bounty. See `gathering-ajum-charm-runtime-47.log`, `gathering-two-strikes-binary-47.log` and `gathering-final-controlled-strike-47.log`.

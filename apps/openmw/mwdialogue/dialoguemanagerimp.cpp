@@ -497,8 +497,8 @@ namespace MWDialogue
                 choices.emplace_back(topic->mTopicName, id);
                 infos.emplace(id, *selected);
             }
-        if (!links.empty() && choices.empty() && !(flags & ESM4::INFO_Goodbye))
-            throw std::runtime_error("Native dialogue has no eligible linked choices: " + key.serialize());
+        // The response can exhaust all its linked choices when their conditions change.
+        // Publish the empty choice list so the menu returns to ordinary dialogue.
         mChoices.swap(choices);
         mNativeChoiceInfos.swap(infos);
         mNativeChoiceSerial = serial;
