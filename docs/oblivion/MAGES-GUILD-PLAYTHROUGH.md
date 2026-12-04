@@ -7,11 +7,11 @@ activation and magic controls. Learn quest spells as they become available and
 favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
-**Current checkpoint** — Bruma and Chorrol have sent their recommendations.
-Continue the Mage run from `MagesGuildMageWeakFireballColdAfterBurn.omwsave` in
-`build/bruma-integration/replay/mages-weak-fireball-cold-14/user/saves/Bendu_Olo`.
-The Skingrad quest is at stage 17 in Bleak Flats Cave. Six zombies, Erthor's
-rescue, and the turn-in remain in the current recommendation. Five
+**Current checkpoint** — Bruma, Chorrol and Skingrad have sent their
+recommendations. Continue the Mage run from
+`MagesGuildMageSkingradRecommendationCold.omwsave` in
+`build/bruma-integration/replay/mages-skingrad-cold-16/user/saves/Bendu_Olo`.
+Cheydinhal is next because Deetsan teaches Buoyancy for the well dive. Four
 recommendations, the University assignments, and the Arch-Mage quests still
 need gameplay verification. Earana's linked spell quest remains available.
 
@@ -186,3 +186,19 @@ The 34 focused engine tests passed in `weak-fireball-engine-14`. The gameplay
 checks are in `weak-fireball-runtime-14.log` under
 `build/oblivion-compat/mages-guild`. The gameplay binary has SHA-256
 `ebf2bce57f5f71e99d77866981be82d967ae5435a5b06ef9a0076589092605f4`.
+
+Bendu used Weak Fireball on all seven zombies. Pulling the lever (03CE98)
+opened the Rock Wall (03CE4C) and enabled its linked path points. The cave
+save records seven player kills and the quest's monster-clear flag. Bendu
+took Erthor's escort option at stage 70 and waited for him by the cave
+exit. Erthor followed him outside, fast-travelled with him to Skingrad's
+West Gate, and entered the guildhall.
+
+Erthor and Adrienne ran their scripted conversation. Adrienne's
+Recommendation response (02D937) completed stage 100, stopped the quest and
+awarded one Fame point. A fresh process preserved both earlier
+recommendations, the seven kills, Erthor alive in the guildhall and the
+unchanged crime state. The gameplay saves and traces are in
+`mages-bleak-flats-clear-15`, `mages-erthor-return-15` and
+`mages-skingrad-cold-16` under `build/bruma-integration/replay`. The
+state checks are in `build/oblivion-compat/mages-guild/skingrad-recommendation-16.log`.
