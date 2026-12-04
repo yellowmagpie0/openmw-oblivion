@@ -7,12 +7,13 @@ activation and magic controls. Learn quest spells as they become available and
 favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
-**Current checkpoint** — Bruma Recommendation is at stage 30. Continue from
-`MagesGuildMageManualTaken.omwsave` in
-`build/bruma-integration/replay/mages-open-lock-replay-05/user/saves/Bendu_Olo`
-and deliver the manual to Volanaro. The rest of Bruma, the six other
-recommendations, and the University and Arch-Mage quests still need gameplay
-verification.
+**Current checkpoint** — Bruma Recommendation is at stage 40. The manual was
+delivered. The next gate is Volanaro's reveal of J'skar. Replay the night spells
+from `MagesGuildMageManualTaken.omwsave`, or isolate the reveal from
+`MagesGuildMageBeforeNightReveal.omwsave`. Both saves are in
+`build/bruma-integration/replay/mages-open-lock-replay-05/user/saves/Bendu_Olo`.
+The rest of Bruma, the six other recommendations, and the University and
+Arch-Mage quests still need gameplay verification.
 
 ## Bruma Recommendation
 
@@ -92,5 +93,15 @@ The save verification and the 10 focused engine and 640 Python test results
 are in `open-desk-06.log`, `open-lock-engine-02`, and `open-lock-python-01`
 under `build/oblivion-compat/mages-guild`.
 
-The manual hand-in, J'skar's authored Chameleon and its removal, and the
-recommendation turn-in still require gameplay verification.
+### Testing the nighttime reveal
+
+Bendu returned to the living quarters at 10 p.m. Volanaro's object script
+deferred the nightly Chameleon cast, and the saved J'skar still had no magical
+Chameleon. After an ordinary two-hour wait, the Prank topic accepted the manual
+and advanced to stage 40. Bendu waited until after 10 p.m. the following night,
+then selected J'skar to start the reveal. The quest deferred Volanaro's Dispel
+cast even as the script set `VolanaroCast` to 2 and `JskarVisible` to 1.
+`build/oblivion-compat/mages-guild/night-reveal-07.log` records both deferred
+casts and the saved state before and after the reveal. These flags alone leave
+the reveal unverified. The next replay needs an applied Chameleon before
+Dispel, removal through the original script, and Jeanne's final turn-in.
