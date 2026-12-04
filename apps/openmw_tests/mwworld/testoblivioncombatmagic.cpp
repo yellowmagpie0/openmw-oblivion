@@ -953,6 +953,39 @@ TEST(OblivionMagicContent, OpenSpellLoadsTheAuthoredTargetProjectile)
         *fixture.mStore.get<ESM4::Spell>().search(key)));
 }
 
+TEST(OblivionMagicContent, WeakFireballLoadsTheAuthoredTimedAreaProjectile)
+{
+    constexpr auto fire = ESM::fourCC("FIDG");
+    const auto makeSpell = [fire](std::uint32_t id, std::uint32_t range) {
+        return record(ESM4::REC_SPEL, id,
+            sub(ESM::fourCC("SPIT"), bytes(0u) + bytes(12u) + bytes(0u) + bytes(1u))
+            + sub(ESM::fourCC("EFID"), bytes(fire))
+            + sub(ESM::fourCC("EFIT"), bytes(fire) + bytes(5u) + bytes(5u) + bytes(3u) + bytes(range) + bytes(8u)));
+    };
+    const auto model = "MagicEffects\\Fireball.NIF";
+    const auto data = bytes(0x21001c75u) + bytes(7.5f) + bytes(8u) + bytes(2u) + bytes(61)
+        + bytes(3u) + bytes(0u) + bytes(1.f) + std::string(32, '\0');
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, {record(ESM4::REC_MGEF, 0x1872,
+        sub(ESM::fourCC("EDID"), bytes(fire) + '\0') + sub(ESM::fourCC("DATA"), data)
+        + sub(ESM::fourCC("MODL"), std::string(model) + '\0')), makeSpell(0x1ef7f, 2), makeSpell(0x1ef80, 2)});
+    const auto key = ESM::FormKey::content("oblivion.esm", 0x1ef7f);
+    const auto* spell = fixture.mStore.get<ESM4::Spell>().search(key);
+    ASSERT_TRUE(spell);
+    const auto resolved = MWWorld::resolveOblivionTargetSpellDamage(fixture.mStore, *spell);
+    ASSERT_TRUE(resolved);
+    EXPECT_EQ(resolved->mEffectCode, fire);
+    EXPECT_FLOAT_EQ(resolved->mMagnitude, 5);
+    EXPECT_EQ(spell->mEffects.front().mArea, 5);
+    EXPECT_EQ(spell->mEffects.front().mDuration, 3);
+    EXPECT_EQ(resolved->mModel, model);
+    EXPECT_FALSE(MWWorld::resolveOblivionTargetSpellDamage(fixture.mStore,
+        *fixture.mStore.get<ESM4::Spell>().search(ESM::FormKey::content("oblivion.esm", 0x1ef80))));
+    fixture.load("patch.esp", {"oblivion.esm"}, {makeSpell(0x1ef7f, 1)});
+    EXPECT_FALSE(MWWorld::resolveOblivionTargetSpellDamage(fixture.mStore,
+        *fixture.mStore.get<ESM4::Spell>().search(key)));
+}
+
 TEST(OblivionMagicContent, CharmBelongsOnlyToRecipientAndCasterAndRejectsPartialOrExpiredOwnership)
 {
     ESM4::RuntimeState state;

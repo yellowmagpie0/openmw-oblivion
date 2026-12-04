@@ -8,9 +8,10 @@ favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — Bruma and Chorrol have sent their recommendations.
-Continue the Mage run from `MagesGuildMageChorrolRecommendationCold.omwsave` in
-`build/bruma-integration/replay/mages-chorrol-cold-13/user/saves/Bendu_Olo`.
-Skingrad is next because Erthor's rescue calls for spell combat. Five
+Continue the Mage run from `MagesGuildMageWeakFireballColdAfterBurn.omwsave` in
+`build/bruma-integration/replay/mages-weak-fireball-cold-14/user/saves/Bendu_Olo`.
+The Skingrad quest is at stage 17 in Bleak Flats Cave. Six zombies, Erthor's
+rescue, and the turn-in remain in the current recommendation. Five
 recommendations, the University assignments, and the Arch-Mage quests still
 need gameplay verification. Earana's linked spell quest remains available.
 
@@ -163,3 +164,25 @@ and `mages-chorrol-cold-13`. The save and trace verification is in
 binary has SHA-256
 `643585a86bd1c2699b66dd5ea00cb97cb73a265e352eb81010bba8dc2df16b75`.
 Earana's spell follow-up starts from this save.
+
+## Skingrad Recommendation
+
+Adrienne's request started the rescue and unlocked Bleak Flats Cave (stage
+10). Sulinus suggested asking about the cave, Druja marked it on the map
+(stage 15), and Adrienne taught Weak Fireball (01EF7F) at stage 17. The spell
+appeared in the spellbook, but casting it produced the supported-spell prompt
+in `mages-chorrol-cold-13`. The installed master defines it as a targeted Fire
+Damage effect with magnitude 5, a 3-second duration and a 5-foot radius.
+
+The player projectile path now accepts that timed area spell. It applies
+resistance and the blast radius at impact, and saves the remaining damage on
+each affected supported actor. Bendu walked to the cave and killed the first
+zombie with one cast. Its health was 80 before impact and 69.5 in a save made
+partway through the burn. A fresh process loaded that save, finished the burn,
+and credited the kill to Bendu. The distant zombie checked alongside it took
+no damage.
+
+The 34 focused engine tests passed in `weak-fireball-engine-14`. The gameplay
+checks are in `weak-fireball-runtime-14.log` under
+`build/oblivion-compat/mages-guild`. The gameplay binary has SHA-256
+`ebf2bce57f5f71e99d77866981be82d967ae5435a5b06ef9a0076589092605f4`.

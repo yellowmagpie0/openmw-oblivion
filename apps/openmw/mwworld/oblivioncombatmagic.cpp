@@ -760,6 +760,20 @@ namespace MWWorld
 
         constexpr std::string_view sFireAgePrefix = "native.fire.age.";
 
+        const auto sWeakFireball = ESM::FormKey::content("Oblivion.esm", 0x1ef7f);
+
+        const ESM4::SpellEffect* weakFireballEffect(const ESM4::Spell& spell)
+        {
+            if (spell.mFormKey != sWeakFireball || (spell.mFlags & ESM4::Rec_Deleted)
+                || !spell.mData || spell.mData->mType != 0 || spell.mEffects.size() != 1)
+                return nullptr;
+            const auto& effect = spell.mEffects.front();
+            if (effect.mId != ESM::fourCC("FIDG") || effect.mRange != 2 || effect.mActorValue != 8
+                || !effect.mMagnitude || !effect.mArea || !effect.mDuration || effect.mScriptEffect)
+                return nullptr;
+            return &effect;
+        }
+
         struct AreaFire
         {
             const ESM4::SpellEffect& mImpact;
@@ -897,7 +911,7 @@ namespace MWWorld
         reference.mCustomState.swap(values);
     }
 
-    static ESM4::RuntimeReferenceState& environmentalFireOwner(World& world, ESM4::RuntimeState& state,
+    static ESM4::RuntimeReferenceState& fireEffectOwner(World& world, ESM4::RuntimeState& state,
         const ESM::FormKey& source)
     {
         auto& references = state.mReferences;
@@ -906,7 +920,7 @@ namespace MWWorld
         // Import only this newly encountered source, preserving other script-owned state.
         auto live = world.captureOblivionRuntimeState();
         const auto found = std::ranges::find(live.mReferences, source, &ESM4::RuntimeReferenceState::mKey);
-        if (found == live.mReferences.end()) throw std::runtime_error("environmental fire source not captured");
+        if (found == live.mReferences.end()) throw std::runtime_error("fire effect owner not captured");
         references.push_back(std::move(*found));
         std::ranges::sort(references, std::less<>{}, &ESM4::RuntimeReferenceState::mKey);
         return *std::ranges::lower_bound(references, source, std::less<>{}, &ESM4::RuntimeReferenceState::mKey);
@@ -949,7 +963,7 @@ namespace MWWorld
         if (getPlayerPtr().getClass().getCreatureStats(getPlayerPtr()).isDead()) return true;
         if (!mOblivionRuntimeState)
             mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
-        writeOblivionEnvironmentalFire(environmentalFireOwner(*this, *mOblivionRuntimeState, key), effect);
+        writeOblivionEnvironmentalFire(fireEffectOwner(*this, *mOblivionRuntimeState, key), effect);
         if (mOblivionReferenceEffects) mOblivionReferenceEffects->invalidate();
         Log(Debug::Info) << "TES4 environmental fire cast: source=" << key.serialize()
             << " spell=" << spell.serialize() << " magnitude=" << effect->mMagnitude << " duration=" << effect->mDuration;
@@ -1034,6 +1048,7 @@ namespace MWWorld
         const auto sources = mOblivionReferenceEffects->fire(*mOblivionRuntimeState);
         if (sources.empty()) return;
         const auto player = getPlayerPtr();
+        const auto playerKey = ESM::FormKey::dynamic("player", 1);
         const auto recovery = resolveOblivionEssentialRecoverySettings(mStore);
         const auto playerBase = resolveOblivionPlayerDynamicBaseSettings(mStore);
         for (const auto& source : sources)
@@ -1051,9 +1066,11 @@ namespace MWWorld
             auto effect = *current;
             if (!effect.mTargets.empty())
             {
+                // A player fireball's timer lives on its recipient. A trap owns its own timers.
+                const auto& caster = effect.mSpell == sWeakFireball ? playerKey : source;
                 for (const auto& [key, exposure] : current->mTargets)
                 {
-                    const bool isPlayer = key == ESM::FormKey::dynamic("player", 1);
+                    const bool isPlayer = key == playerKey;
                     const Ptr actor = isPlayer ? player : mOblivionAi->resolveReference(key);
                     if (actor.isEmpty() || !actor.isInCell() || !mWorldScene->getActiveCells().contains(actor.getCell())) continue;
                     const float elapsed = std::min(effect.mDuration, exposure.mElapsed + duration);
@@ -1071,10 +1088,10 @@ namespace MWWorld
                         const float damage = effect.mMagnitude * (elapsed - exposure.mElapsed) * exposure.mScale;
                         const bool essential = actor.getClass().isEssential(actor);
                         if (isPlayer)
-                            mOblivionCombat->changePlayerHealth(*mPlayer, -damage, source, essential,
+                            mOblivionCombat->changePlayerHealth(*mPlayer, -damage, caster, essential,
                                 recovery, playerBase, getGodModeState());
                         else
-                            mOblivionCombat->changeNonPlayerHealth(actor, -damage, source, essential, recovery);
+                            mOblivionCombat->changeNonPlayerHealth(actor, -damage, caster, essential, recovery);
                     }
                     findOwner()->mCustomState.swap(next.mCustomState);
                     if (finished) mOblivionReferenceEffects->forgetFire(source);
@@ -1119,8 +1136,21 @@ namespace MWWorld
         {
             const auto effect = readOblivionEnvironmentalFire(reference);
             if (!effect) continue;
-            const auto base = getOblivionReferenceBaseKey(reference.mKey);
             const auto* spell = mStore.get<ESM4::Spell>().search(effect->mSpell);
+            if (effect->mSpell == sWeakFireball)
+            {
+                const auto* authored = spell ? weakFireballEffect(*spell) : nullptr;
+                if (!authored || !resolveOblivionTargetSpellDamage(mStore, *spell)
+                    || effect->mMagnitude != authored->mMagnitude || effect->mDuration != authored->mDuration
+                    || effect->mTargets.size() != 1 || !effect->mTargets.contains(reference.mKey)
+                    || std::ranges::none_of(state.mNativeActorValues, [&](const auto& actor) {
+                        return actor.mActor == reference.mKey && actor.mBase == reference.mBase
+                            && actor.mOwner == ESM4::ActorValueOwner::NonPlayer;
+                    }))
+                    throw std::invalid_argument("saved Weak Fireball burn no longer resolves");
+                continue;
+            }
+            const auto base = getOblivionReferenceBaseKey(reference.mKey);
             std::optional<OblivionEnvironmentalFire> expected;
             if (spell && effect->mTargets.empty())
                 expected = resolveOblivionEnvironmentalFire(mStore, *spell);
@@ -1196,6 +1226,8 @@ namespace MWWorld
         {
             if (const auto fire = areaFire(spell))
                 return resolveTargetDamage(store, {fire->mImpact}, false, true);
+            if (spell.mFormKey == sWeakFireball)
+                return {};
             return resolveOblivionTargetSpellDamage(store, spell);
         }
     }
@@ -1390,6 +1422,13 @@ namespace MWWorld
         const ESMStore& store, const ESM4::Spell& spell)
     {
         if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 0) return {};
+        if (const auto* fireball = weakFireballEffect(spell))
+        {
+            // The projectile carries the rate. Its recipient owns the duration after impact.
+            auto launch = *fireball;
+            launch.mDuration = 0;
+            return resolveTargetDamage(store, {launch}, false, true);
+        }
         return resolveTargetDamage(store, spell.mEffects);
     }
 
@@ -1963,6 +2002,7 @@ namespace MWWorld
                 const auto* spell = projectile.mEffectCode == ESM::fourCC("FIDG")
                     ? mStore.get<ESM4::Spell>().search(projectile.mSource) : nullptr;
                 const auto fire = spell ? areaFire(*spell) : std::nullopt;
+                const auto* fireball = spell && caster == player ? weakFireballEffect(*spell) : nullptr;
                 if (projectile.mEffectCode == ESM::fourCC("OPEN"))
                 {
                     if (!target.isEmpty() && (target.getType() == ESM::REC_DOOR4 || target.getType() == ESM::REC_CONT4)
@@ -1984,6 +2024,44 @@ namespace MWWorld
                         Log(Debug::Info) << "TES4 Open spell impact: target=" << target.getCellRef().getFormKey().serialize()
                             << " level=" << level << " magnitude=" << projectile.mMagnitude << " opened=" << opened;
                     }
+                }
+                else if (fireball)
+                {
+                    const auto flight = projectile;
+                    const auto recipients = areaRecipients(mStore, flight.mCell, hit.mHitPos,
+                        feetToGameUnits(static_cast<float>(fireball->mArea)), target, caster);
+                    it = projectiles.erase(it);
+                    const auto hasUnsupportedProtection = [&](const Ptr& recipient) {
+                        return mOblivionCombat->getNonPlayerValue(recipient, 52) != 0
+                            || mOblivionCombat->getNonPlayerValue(recipient, 53) != 0;
+                    };
+                    if (std::ranges::any_of(recipients, hasUnsupportedProtection))
+                        throw std::runtime_error("native projectile absorption and reflection are not implemented");
+                    bool applied = false;
+                    for (const auto& recipient : recipients)
+                    {
+                        const auto key = recipient.getCellRef().getFormKey();
+                        const float scale = ESM4::difficultyDamage(
+                            std::max(0.f, 1.f - mOblivionCombat->getNonPlayerValue(recipient, 61) / 100.f)
+                                * std::max(0.f, 1.f - mOblivionCombat->getNonPlayerValue(recipient, 64) / 100.f)
+                                * flight.mMagnitude / static_cast<float>(fireball->mMagnitude),
+                            MWMechanics::oblivionNormalizedDifficulty(Settings::game().mDifficulty),
+                            ESM4::buildDifficultyDamageMultiplier(settings), ESM4::PlayerDamageRole::Attacker);
+                        if (scale <= 0) continue;
+                        OblivionEnvironmentalFire burn{flight.mSource, static_cast<float>(fireball->mMagnitude),
+                            static_cast<float>(fireball->mDuration), 0.f, {{key, {scale}}}};
+                        auto adoption = mOblivionCombat->guardLifeAdoption(recipient);
+                        adoptOblivionActorLife(recipient);
+                        writeOblivionEnvironmentalFire(fireEffectOwner(*this, *mOblivionRuntimeState, key), burn);
+                        adoption.commit();
+                        if (mOblivionReferenceEffects) mOblivionReferenceEffects->invalidate();
+                        applied = true;
+                        Log(Debug::Info) << "TES4 Weak Fireball impact: target=" << key.serialize()
+                            << " damage_per_second=" << burn.mMagnitude * scale << " duration=" << burn.mDuration;
+                    }
+                    if (applied)
+                        ++destructionUses;
+                    continue;
                 }
                 else if (fire)
                 {
@@ -2013,7 +2091,7 @@ namespace MWWorld
                         auto adoption = mOblivionCombat->guardLifeAdoption(recipient, isPlayer ? mPlayer.get() : nullptr);
                         adoptOblivionActorLife(recipient);
                         burn.mTargets.emplace(key, OblivionEnvironmentalFire::Target{scale});
-                        auto saved = environmentalFireOwner(*this, *mOblivionRuntimeState, flight.mCaster);
+                        auto saved = fireEffectOwner(*this, *mOblivionRuntimeState, flight.mCaster);
                         writeOblivionEnvironmentalFire(saved, burn);
                         const float damage = flight.mMagnitude * scale;
                         const auto recovery = resolveOblivionEssentialRecoverySettings(mStore);
@@ -2198,6 +2276,8 @@ namespace MWWorld
         }
         for (const auto& [id, projectile] : state.mNativeMagicProjectiles)
         {
+            if (projectile.mSource == sWeakFireball && projectile.mCaster != ESM::FormKey::dynamic("player", 1))
+                throw std::invalid_argument("saved Weak Fireball flight requires a player caster");
             std::optional<OblivionTargetDamage> damage;
             if (std::none_of(state.mNativeActorValues.begin(), state.mNativeActorValues.end(),
                     [&](const auto& actor) { return actor.mActor == projectile.mCaster; }))
