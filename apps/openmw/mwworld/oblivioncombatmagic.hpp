@@ -154,6 +154,8 @@ namespace MWWorld
         const ESMStore& store, const ESM4::Spell& spell);
     std::optional<OblivionTargetDamage> resolveOblivionOpenSpell(
         const ESMStore& store, const ESM4::Spell& spell);
+    std::optional<OblivionTargetDamage> resolveOblivionScriptedUtilitySpell(
+        const ESMStore& store, const ESM4::Spell& spell);
     std::optional<OblivionStaffCastInputs> resolveOblivionStaffCastInputs(
         const ESMStore& store, const ESM4::Weapon& weapon);
 

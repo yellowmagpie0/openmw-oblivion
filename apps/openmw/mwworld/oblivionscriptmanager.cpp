@@ -27,6 +27,7 @@
 #include <components/esm4/loadskil.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include "oblivioncombatmagic.hpp"
+#include "oblivionspelloverrides.hpp"
 
 #include <algorithm>
 #include <array>
@@ -2883,7 +2884,8 @@ namespace MWWorld
                     return std::int64_t(1);
                 switch (code)
                 {
-                    case ESM::fourCC("CHML"): return std::int64_t(!values->mScrollChameleon.empty());
+                    case ESM::fourCC("CHML"):
+                        return std::int64_t(!values->mScrollChameleon.empty() || !values->mSpellChameleon.empty());
                     case ESM::fourCC("WKFI"): return std::int64_t(!values->mFireWeakness.empty());
                     case ESM::fourCC("LGHT"): return std::int64_t(!values->mPotionLightEffects.empty());
                     default: return std::int64_t(0);
@@ -3152,6 +3154,14 @@ namespace MWWorld
                 auto& owned = *values.mPassiveAbilities;
                 const auto found = std::ranges::find(owned, *key, &ESM4::RuntimePassiveAbility::mSpell);
                 const bool adding = name == "addspell";
+                auto* reference = referenceState(objectKey());
+                if (!reference)
+                    throw ObScript::RuntimeError("OBSV110", "NPC spell requires a persistent reference", name);
+                auto custom = reference->mCustomState;
+                if (adding)
+                    custom.erase(oblivionRemovedSpellKey(*key));
+                else
+                    custom[oblivionRemovedSpellKey(*key)] = true;
                 if (adding == (found == owned.end()))
                 {
                     const auto av = static_cast<std::uint8_t>(effect.mValues.mActorValue);
@@ -3165,6 +3175,7 @@ namespace MWWorld
                     combat->publishNonPlayerValues(actor, std::move(values));
                     trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
                 }
+                reference->mCustomState.swap(custom);
                 return std::int64_t(0);
             }
             if (name == "addspell" && !actor.isEmpty() && current && current->mOwner == ESM4::ActorValueOwner::NonPlayer
@@ -5251,6 +5262,12 @@ namespace MWWorld
         {
             const auto spell = keyFromValue(argument(0));
             const auto victim = keyFromValue(argument(1));
+            if (spell && victim && mWorld.castOblivionScriptedUtilitySpell(objectPtr(), *spell, ptrFor(*victim)))
+            {
+                trace("cast source=" + objectKey().serialize() + " spell=" + spell->serialize()
+                    + " target=" + victim->serialize() + " scripted-utility=true");
+                return std::int64_t(0);
+            }
             if (spell && victim && ESM4::runtimeReferenceKey(*victim) == ESM::FormKey::dynamic("player", 1)
                 && objectPtr() == mWorld.getPlayerPtr() && mWorld.updateOblivionPlayerBoundSpells(*spell, 0))
             {

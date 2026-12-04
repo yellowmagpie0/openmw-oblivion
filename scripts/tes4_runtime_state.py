@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 118
+CURRENT_VERSION = 119
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -1205,20 +1205,21 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             if not 0 <= elapsed < duration:
                 raise RuntimeStateError("Invalid TES4 ingredient restoration time")
 
-        weakness = check_collection(actor.get("fire_weakness", []), "fire weakness list")
-        if weakness and (version < 113 or owner != 1):
-            raise RuntimeStateError("Fire weakness requires a nonplayer actor and version 113")
-        weakness_sources = set()
-        for effect in weakness:
-            if not isinstance(effect, dict) or set(effect) != {"spell", "magnitude", "remaining"}:
-                raise RuntimeStateError("Invalid fire weakness effect")
-            spell = effect["spell"]
-            if not isinstance(spell, str) or not spell.startswith("content:") or spell in weakness_sources:
-                raise RuntimeStateError("Invalid fire weakness source")
-            native_key(spell)
-            weakness_sources.add(spell)
-            if native_float(effect["magnitude"]) <= 0 or native_float(effect["remaining"]) <= 0:
-                raise RuntimeStateError("Invalid fire weakness magnitude or remaining time")
+        for field, minimum in (("fire_weakness", 113), ("spell_chameleon", 119)):
+            effects = check_collection(actor.get(field, []), field)
+            if effects and (version < minimum or owner != 1):
+                raise RuntimeStateError(f"{field} requires a nonplayer actor and schema {minimum}")
+            sources = set()
+            for effect in effects:
+                if not isinstance(effect, dict) or set(effect) != {"spell", "magnitude", "remaining"}:
+                    raise RuntimeStateError(f"Invalid {field} effect")
+                spell = effect["spell"]
+                if not isinstance(spell, str) or not spell.startswith("content:") or spell in sources:
+                    raise RuntimeStateError(f"Invalid {field} source")
+                native_key(spell)
+                sources.add(spell)
+                if native_float(effect["magnitude"]) <= 0 or native_float(effect["remaining"]) <= 0:
+                    raise RuntimeStateError(f"Invalid {field} magnitude or remaining time")
 
         chameleon = check_collection(actor.get("scroll_chameleon", []), "scroll Chameleon list")
         if chameleon and (version < 93 or owner != 0):
@@ -2017,11 +2018,15 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             raise RuntimeStateError("Dangling native magic projectile identity")
         if type(projectile["effect_code"]) is not int or projectile["effect_code"] not in {
                 int.from_bytes(b'SHDG', 'little'), int.from_bytes(b'FIDG', 'little'),
-                int.from_bytes(b'CHRM', 'little'), int.from_bytes(b'DGFA', 'little'), int.from_bytes(b'OPEN', 'little')}:
+                int.from_bytes(b'CHRM', 'little'), int.from_bytes(b'DGFA', 'little'), int.from_bytes(b'OPEN', 'little'),
+                int.from_bytes(b'CHML', 'little'), int.from_bytes(b'DSPL', 'little')}:
             raise RuntimeStateError("Unsupported native magic projectile effect")
         if (projectile["effect_code"] == int.from_bytes(b'OPEN', 'little')
                 and projectile["caster"] != "dynamic:player:0000000000000001"):
             raise RuntimeStateError("Native Open projectile requires a player caster")
+        if (projectile["effect_code"] in {int.from_bytes(b'CHML', 'little'), int.from_bytes(b'DSPL', 'little')}
+                and (version < 119 or projectile["caster"] == "dynamic:player:0000000000000001")):
+            raise RuntimeStateError("Scripted utility projectiles require a nonplayer caster and schema 119")
         model = projectile["model"]
         if not isinstance(model, str) or not model or '\0' in model:
             raise RuntimeStateError("Invalid native magic projectile model")
@@ -3426,6 +3431,11 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
                               "remaining": reader.unpack("<f")} for _ in range(reader.count())]
                 if modifiers:
                     actor["melee_enchantment_modifiers"] = modifiers
+            if version >= 119:
+                spells = [{"spell": reader.string(), "magnitude": reader.unpack("<f"),
+                           "remaining": reader.unpack("<f")} for _ in range(reader.count())]
+                if spells:
+                    actor["spell_chameleon"] = spells
             result["native_actor_values"].append(actor)
     if version >= 11:
         result["native_actor_bases"] = []
@@ -4439,6 +4449,13 @@ def encode_payload(state: dict[str, Any]) -> bytes:
                     writer.string(effect["other_actor"])
                     writer.pack("<B", effect["actor_value"])
                     writer.pack("<f", effect["delta"])
+                    writer.pack("<f", effect["remaining"])
+            if version >= 119:
+                spells = actor.get("spell_chameleon", [])
+                writer.pack("<I", len(spells))
+                for effect in spells:
+                    writer.string(effect["spell"])
+                    writer.pack("<f", effect["magnitude"])
                     writer.pack("<f", effect["remaining"])
     if version >= 11:
         bases = sorted(state.get("native_actor_bases", []), key=lambda base: base["base"])

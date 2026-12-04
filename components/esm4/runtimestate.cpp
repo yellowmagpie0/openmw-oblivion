@@ -1198,6 +1198,15 @@ namespace ESM4
                 || !std::isfinite(effect.mMagnitude) || effect.mMagnitude <= 0
                 || !std::isfinite(effect.mRemaining) || effect.mRemaining <= 0)
                 throw std::runtime_error("Invalid TES4 fire weakness effect");
+        if (mSpellChameleon.size() > sMaximumCollectionSize
+            || (!mSpellChameleon.empty() && mOwner != ActorValueOwner::NonPlayer))
+            throw std::runtime_error("Invalid TES4 spell Chameleon ownership");
+        std::set<ESM::FormKey> spellChameleonSources;
+        for (const auto& effect : mSpellChameleon)
+            if (!effect.mSpell.isContent() || !spellChameleonSources.insert(effect.mSpell).second
+                || !std::isfinite(effect.mMagnitude) || effect.mMagnitude <= 0
+                || !std::isfinite(effect.mRemaining) || effect.mRemaining <= 0)
+                throw std::runtime_error("Invalid TES4 spell Chameleon effect");
         std::set<ESM::FormKey> chameleonSources;
         for (const auto& effect : mScrollChameleon)
         {
@@ -2240,6 +2249,8 @@ namespace ESM4
             actor.validate();
             if (mVersion < 113 && !actor.mFireWeakness.empty())
                 throw std::runtime_error("Timed fire weakness requires schema113");
+            if (mVersion < 119 && !actor.mSpellChameleon.empty())
+                throw std::runtime_error("Timed spell Chameleon requires schema119");
             if (mVersion < 117 && !actor.mMeleeEnchantmentModifiers.empty())
                 throw std::runtime_error("Timed melee enchantments require TES4 runtime v117");
             if (mVersion < 105 && !actor.mWeaponPoisonEffects.empty())
@@ -2828,6 +2839,9 @@ namespace ESM4
         for (const auto& [id, projectile] : mNativeMagicProjectiles)
         {
             projectile.validate();
+            if (mVersion < 119 && (projectile.mEffectCode == ESM::fourCC("CHML")
+                || projectile.mEffectCode == ESM::fourCC("DSPL")))
+                throw std::runtime_error("Scripted utility projectiles require TES4 runtime v119");
             const bool placedFireSource = projectile.mEffectCode == ESM::fourCC("FIDG")
                 && projectile.mCaster.isContent() && actorBases.contains(projectile.mCaster);
             if (!id || id >= mNextMagicProjectile || (!nativeActors.contains(projectile.mCaster) && !placedFireSource))
@@ -3829,6 +3843,16 @@ namespace ESM4
                         writeKey(writer, effect.mOtherActor);
                         writer.integer<std::uint8_t>(effect.mActorValue);
                         writer.floating(effect.mDelta);
+                        writer.floating(effect.mRemaining);
+                    }
+                }
+                if (mVersion >= 119)
+                {
+                    writer.integer<std::uint32_t>(static_cast<std::uint32_t>(actor.mSpellChameleon.size()));
+                    for (const auto& effect : actor.mSpellChameleon)
+                    {
+                        writeKey(writer, effect.mSpell);
+                        writer.floating(effect.mMagnitude);
                         writer.floating(effect.mRemaining);
                     }
                 }
@@ -5203,6 +5227,12 @@ namespace ESM4
                     for (std::uint32_t j = 0; j < modifierCount; ++j)
                         actor.mMeleeEnchantmentModifiers.push_back({nativeKey(), nativeKey(),
                             reader.integer<std::uint8_t>(), reader.float32(), reader.float32()});
+                }
+                if (result.mVersion >= 119)
+                {
+                    const auto chameleonCount = reader.count();
+                    for (std::uint32_t j = 0; j < chameleonCount; ++j)
+                        actor.mSpellChameleon.push_back({nativeKey(), reader.float32(), reader.float32()});
                 }
                 result.mNativeActorValues.push_back(std::move(actor));
             }
@@ -6772,6 +6802,19 @@ namespace ESM4
                         stream << "{\"spell\":\"" << escapeJson(effect.mSpell.serialize())
                             << "\",\"magnitude\":" << std::setprecision(17) << effect.mMagnitude
                             << ",\"remaining\":" << effect.mRemaining << '}';
+                    }
+                    stream << ']';
+                }
+                if (!actor.mSpellChameleon.empty())
+                {
+                    stream << ",\"spell_chameleon\":[";
+                    for (std::size_t effectIndex = 0; effectIndex < actor.mSpellChameleon.size(); ++effectIndex)
+                    {
+                        const auto& effect = actor.mSpellChameleon[effectIndex];
+                        if (effectIndex) stream << ',';
+                        stream << "{\"spell\":\"" << escapeJson(effect.mSpell.serialize())
+                               << "\",\"magnitude\":" << std::setprecision(17) << effect.mMagnitude
+                               << ",\"remaining\":" << effect.mRemaining << '}';
                     }
                     stream << ']';
                 }

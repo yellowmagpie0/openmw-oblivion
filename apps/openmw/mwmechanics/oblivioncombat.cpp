@@ -13,6 +13,7 @@
 #include "../mwbase/world.hpp"
 #include "../mwworld/worldimp.hpp"
 #include "../mwworld/oblivionprofileservices.hpp"
+#include "../mwworld/oblivionspelloverrides.hpp"
 #include <components/esm4/loadweap.hpp>
 #include <components/esm4/common.hpp>
 #include <components/esm4/loadgmst.hpp>
@@ -411,6 +412,18 @@ namespace MWMechanics
             }
         }
 
+        void advanceSpellChameleon(ESM4::RuntimeActorValues& values, float elapsed, bool dead = false)
+        {
+            std::erase_if(values.mSpellChameleon, [&](auto& effect) {
+                effect.mRemaining -= elapsed;
+                if (!dead && effect.mRemaining > 0)
+                    return false;
+                values.mValues[46] = ESM4::changeActorValueModifier(values.mValues[46],
+                    values.mOwner, 46, ESM4::ActorValueModifier::Maximum, -effect.mMagnitude);
+                return true;
+            });
+        }
+
         void changeMeleeEnchantmentModifier(ESM4::RuntimeActorValues& values, std::uint8_t av, float delta)
         {
             values.mValues[av] = ESM4::changeActorValueModifier(
@@ -452,6 +465,7 @@ namespace MWMechanics
         void prepareResurrectionReset(ESM4::RuntimeActorValues& values, ESM4::RuntimeActorLife& life)
         {
             values.mFireWeakness.clear();
+            values.mSpellChameleon.clear();
             values.mMeleeEnchantmentModifiers.clear();
             for (std::uint8_t av = 0; av < values.mValues.size(); ++av)
                 values.mValues[av] = ESM4::resetResurrectionModifiers(values.mValues[av], values.mOwner, av);
@@ -4397,7 +4411,8 @@ namespace MWMechanics
 
     void OblivionCombatService::initializeNonPlayerActor(const MWWorld::Ptr& actor,
         const MWWorld::ESMStore& store, std::optional<std::uint16_t> playerLevel,
-        ESM4::ActorValueProcess process, std::optional<bool> legacyDead, bool activate)
+        ESM4::ActorValueProcess process, std::optional<bool> legacyDead, bool activate,
+        const ESM4::RuntimeReferenceState* reference)
     {
         if (actor.isEmpty() || (process != ESM4::ActorValueProcess::Low
             && process != ESM4::ActorValueProcess::Active))
@@ -4514,6 +4529,8 @@ namespace MWMechanics
                     values.mPassiveAbilities.emplace();
                 for (const auto& ability : *abilities)
                 {
+                    if (reference && reference->mCustomState.contains(MWWorld::oblivionRemovedSpellKey(ability.mSpell)))
+                        continue;
                     if (std::any_of(values.mPassiveAbilities->begin(), values.mPassiveAbilities->end(),
                             [&](const auto& owned) { return owned.mSpell == ability.mSpell; }))
                         continue;
@@ -5938,6 +5955,7 @@ namespace MWMechanics
                 for (const auto& step : update.mUpdates)
                 {
                     advanceFireWeakness(values, step.mDuration);
+                    advanceSpellChameleon(values, step.mDuration);
                     restoreResources(values, step, settings, base);
                 }
             }
@@ -6157,6 +6175,7 @@ namespace MWMechanics
             if (processEffects)
             {
                 advanceFireWeakness(candidate, deadOrEssential ? std::numeric_limits<float>::max() : elapsed);
+                advanceSpellChameleon(candidate, elapsed, deadOrEssential);
                 advanceMeleeEnchantmentModifiers(candidate, elapsed, deadOrEssential);
             }
             if (!deadOrEssential)
@@ -8179,6 +8198,15 @@ namespace MWMechanics
                     if (!spell || !MWWorld::resolveOblivionSelfFireWeakness(store, *spell)
                         || effect.mRemaining > spell->mEffects.front().mDuration)
                         throw std::invalid_argument("Saved fire weakness differs from its winning spell");
+                }
+                for (const auto& effect : actor.mSpellChameleon)
+                {
+                    const auto* spell = store.search<ESM4::Spell>(effect.mSpell);
+                    const auto resolved = spell ? MWWorld::resolveOblivionScriptedUtilitySpell(store, *spell)
+                                                : std::nullopt;
+                    if (!resolved || resolved->mEffectCode != ESM::fourCC("CHML")
+                        || effect.mMagnitude != resolved->mMagnitude || effect.mRemaining > spell->mEffects.front().mDuration)
+                        throw std::invalid_argument("Saved spell Chameleon differs from its winning spell");
                 }
             }
         for (const auto& base : state.mNativeActorBases)

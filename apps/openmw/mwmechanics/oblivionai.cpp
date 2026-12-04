@@ -6818,7 +6818,7 @@ namespace MWMechanics
                     auto existing = std::find_if(active.begin(), active.end(),
                         [&](const auto& entry) { return entry.mSpell == itemKey; });
                     const float previous = existing == active.end() ? 0.f : existing->mMagnitude;
-                    const ESM4::RuntimeFireWeakness applied{itemKey, magnitude, static_cast<float>(effect.mDuration)};
+                    const ESM4::RuntimeTimedSpellMagnitude applied{itemKey, magnitude, static_cast<float>(effect.mDuration)};
                     if (existing == active.end()) active.push_back(applied);
                     else *existing = applied;
                     candidate.mValues[61] = ESM4::changeActorValueModifier(candidate.mValues[61], candidate.mOwner,

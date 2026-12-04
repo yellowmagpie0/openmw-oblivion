@@ -7,13 +7,11 @@ activation and magic controls. Learn quest spells as they become available and
 favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
-**Current checkpoint** — Bruma Recommendation is at stage 40. The manual was
-delivered. The next gate is Volanaro's reveal of J'skar. Replay the night spells
-from `MagesGuildMageManualTaken.omwsave`, or isolate the reveal from
-`MagesGuildMageBeforeNightReveal.omwsave`. Both saves are in
-`build/bruma-integration/replay/mages-open-lock-replay-05/user/saves/Bendu_Olo`.
-The rest of Bruma, the six other recommendations, and the University and
-Arch-Mage quests still need gameplay verification.
+**Current checkpoint** — Bruma's recommendation is complete. Continue the
+Mage run from `MagesGuildMageBrumaRecommendedCold.omwsave` in
+`build/bruma-integration/replay/mages-bruma-complete-cold-08/user/saves/Bendu_Olo`.
+Chorrol is next on the route. Six recommendations, the University assignments,
+and the Arch-Mage quests still need gameplay verification.
 
 ## Bruma Recommendation
 
@@ -105,3 +103,37 @@ cast even as the script set `VolanaroCast` to 2 and `JskarVisible` to 1.
 casts and the saved state before and after the reveal. These flags alone leave
 the reveal unverified. The next replay needs an applied Chameleon before
 Dispel, removal through the original script, and Jeanne's final turn-in.
+
+### Completing the recommendation
+
+Volanaro's regular nighttime cast (083600) landed on J'skar through the
+scripted projectile path. J'skar's saved state contained both the 100-point
+timed Chameleon and his 100-point innate ability (01EEF4). Bendu delivered the
+manual and waited two hours. Volanaro's Dispel (0937FB) removed the timed
+effect and dispatched the filtered `OnMagicEffectHit DSPL` block. J'skar's
+original script removed the innate ability. Its removal persists across
+activation and cold loads.
+
+Bendu spoke to the visible J'skar for stage 50, then reported to Jeanne for
+stage 100. The quest is complete and stopped, and no bounty was added. A
+fresh process loaded the stage-100 save and preserved the recommendation and
+J'skar's final state. The saves and traces are under
+`build/bruma-integration/replay/mages-night-chameleon-08`,
+`mages-night-cold-08`, `mages-bruma-turn-in-08`, and
+`mages-bruma-complete-cold-08`. The state checks are recorded in
+`night-and-recommendation-09.log` and `bruma-completed-cold-08.log` under
+`build/oblivion-compat/mages-guild`. The gameplay binary has SHA-256
+`59d65a108421d7fc059074fcf51e5992954806b980bc260a10b514998ec98a66`.
+
+The installed master defines both projectile spells and the innate
+Chameleon. The original `Cast` targeted path calls 00699190 from 005020D6.
+The disassembly is in `build/oblivion-compat/mages-guild/night-08`. Current
+support covers single-effect NPC targeted timed Chameleon and full Dispel of
+the supported timed NPC Chameleon effects. The original quest script owns
+removal of the innate ability.
+
+Cold loading the stage-40 checkpoint also retained the timed effect before
+Dispel. The check is in `bruma-timed-chameleon-cold-11.log`. The 212 selected
+component tests and 12 selected engine tests passed in `night-engine-11`.
+All 641 Python tests passed in `night-python-10`. The final C++ build uses the
+same gameplay logic and fixes the shared save-test offsets for schema 118.

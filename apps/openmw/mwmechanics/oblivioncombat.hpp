@@ -940,7 +940,8 @@ namespace MWMechanics
         // Legacy death adoption generates no historical events or death counts.
         void initializeNonPlayerActor(const MWWorld::Ptr& actor, const MWWorld::ESMStore& store,
             std::optional<std::uint16_t> playerLevel, ESM4::ActorValueProcess process,
-            std::optional<bool> legacyDead, bool activate = false);
+            std::optional<bool> legacyDead, bool activate = false,
+            const ESM4::RuntimeReferenceState* reference = nullptr);
         // Caller applies eligibility, event and death policy before/after this
         // scalar transition. This method cannot run callbacks between commits.
         void changeNonPlayerValue(const MWWorld::Ptr& actor, std::uint8_t value,

@@ -34,6 +34,7 @@ namespace
         if (version >= 110) tail.insert(tail.end(), 4, 0); // Quest book overrides.
         if (version >= 114) tail.insert(tail.end(), 4, 0); // Owned scripted abilities.
         if (version >= 116) tail.insert(tail.end(), 4, 0); // Cell public overrides.
+        if (version >= 118) tail.insert(tail.end(), 4, 0); // Player spell overrides.
         return tail;
     }
 

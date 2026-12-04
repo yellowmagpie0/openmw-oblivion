@@ -637,6 +637,7 @@ namespace MWWorld
                 continue;
             if (!std::all_of(spell->mEffects.begin(), spell->mEffects.end(), [](const ESM4::SpellEffect& effect) {
                     return effect.mId == ESM::fourCC("FTHR")
+                        || effect.mId == ESM::fourCC("CHML")
                         || (effect.mId == ESM::fourCC("FOAT") && effect.mActorValue == 0);
                 }))
                 continue;

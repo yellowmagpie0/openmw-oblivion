@@ -464,6 +464,7 @@ namespace MWWorld
         MWMechanics::OblivionAiService* getOblivionAiService() { return mOblivionAi.get(); }
         MWMechanics::OblivionCombatService* getOblivionCombatService() { return mOblivionCombat.get(); }
         const MWMechanics::OblivionCombatService* getOblivionCombatService() const { return mOblivionCombat.get(); }
+        bool castOblivionScriptedUtilitySpell(const Ptr& source, const ESM::FormKey& spell, const Ptr& target);
         bool castOblivionEnvironmentalFire(const Ptr& source, const ESM::FormKey& spell,
             const ESM::FormKey& target);
         void updateOblivionEnvironmentalFire(float duration);

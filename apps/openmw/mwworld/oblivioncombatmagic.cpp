@@ -1263,6 +1263,24 @@ namespace MWWorld
         return resolveUtilityProjectile(*definition, effect, 0);
     }
 
+    std::optional<OblivionTargetDamage> resolveOblivionScriptedUtilitySpell(
+        const ESMStore& store, const ESM4::Spell& spell)
+    {
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 0
+            || spell.mEffects.size() != 1)
+            return {};
+        const auto& effect = spell.mEffects.front();
+        const bool chameleon = effect.mId == ESM::fourCC("CHML") && effect.mActorValue == 46
+            && !effect.mArea && effect.mDuration && effect.mMagnitude;
+        const bool dispel = effect.mId == ESM::fourCC("DSPL") && effect.mMagnitude == 100 && !effect.mDuration;
+        if ((!chameleon && !dispel) || effect.mRange != 2 || effect.mScriptEffect)
+            return {};
+        const auto* definition = ingredientEffectDefinition(store, effect.mId);
+        if (!definition || !definition->mData || definition->mData->mSchool != (chameleon ? 3u : 4u))
+            return {};
+        return resolveUtilityProjectile(*definition, effect, chameleon ? 0 : 64);
+    }
+
     namespace
     {
         constexpr std::array<std::string_view, 4> sCharmFields{
@@ -1713,6 +1731,39 @@ namespace MWWorld
         }
     }
 
+    bool World::castOblivionScriptedUtilitySpell(const Ptr& source, const ESM::FormKey& spellKey, const Ptr& target)
+    {
+        if (!mPhysics || !mOblivionCombat || source.isEmpty() || target.isEmpty()
+            || source.getType() != ESM::REC_NPC_4 || target.getType() != ESM::REC_NPC_4
+            || !source.isInCell() || !target.isInCell() || source.getCell() != target.getCell()
+            || source.getClass().getCreatureStats(source).isDead()
+            || target.getClass().getCreatureStats(target).isDead())
+            return false;
+        const auto* spell = mStore.search<ESM4::Spell>(spellKey);
+        const auto inputs = spell ? resolveOblivionScriptedUtilitySpell(mStore, *spell) : std::nullopt;
+        const auto caster = source.getCellRef().getFormKey();
+        if (!inputs || !mOblivionCombat->findActorValues(caster))
+            return false;
+
+        auto origin = source.getRefData().getPosition().asVec3();
+        origin.z() += mPhysics->getRenderingHalfExtents(source).z() * 1.5f;
+        auto destination = target.getRefData().getPosition().asVec3();
+        destination.z() += mPhysics->getRenderingHalfExtents(target).z();
+        auto direction = destination - origin;
+        if (direction.normalize() == 0)
+            return false;
+        auto projectile = makeSpellProjectile(mStore, source, caster, spellKey, *inputs, 1.f, origin, direction);
+        if (!mOblivionRuntimeState)
+            mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        auto& state = *mOblivionRuntimeState;
+        const auto id = state.mNextMagicProjectile;
+        if (!id || id == std::numeric_limits<std::uint64_t>::max()
+            || !state.mNativeMagicProjectiles.emplace(id, std::move(projectile)).second)
+            throw std::runtime_error("Invalid native scripted spell projectile serial");
+        ++state.mNextMagicProjectile;
+        return true;
+    }
+
     bool World::releaseOblivionPlayerSpellProjectile(const ESM::FormKey& spellKey, float power)
     {
         if (mGameProfile != ESM::GameProfile::Oblivion || !mOblivionCombat || !mPhysics) return false;
@@ -1851,6 +1902,60 @@ namespace MWWorld
             if (hit.mHit)
             {
                 const auto serial = it->first;
+                if (projectile.mEffectCode == ESM::fourCC("CHML") || projectile.mEffectCode == ESM::fourCC("DSPL"))
+                {
+                    const auto cast = projectile;
+                    it = projectiles.erase(it);
+                    const auto* spell = mStore.search<ESM4::Spell>(cast.mSource);
+                    if (!spell || !resolveOblivionScriptedUtilitySpell(mStore, *spell))
+                        continue;
+                    const auto& effect = spell->mEffects.front();
+                    const auto* definition = ingredientEffectDefinition(mStore, cast.mEffectCode);
+                    const bool dispel = cast.mEffectCode == ESM::fourCC("DSPL");
+                    for (const auto& target : areaRecipients(mStore, cast.mCell, hit.mHitPos,
+                             feetToGameUnits(static_cast<float>(effect.mArea)), hit.mHitObject, caster))
+                    {
+                        if (target.getType() != ESM::REC_NPC_4)
+                            continue;
+                        const auto key = target.getCellRef().getFormKey();
+                        const auto* current = mOblivionCombat->findActorValues(key);
+                        if (!current)
+                            continue;
+                        auto values = *current;
+                        auto& chameleon = values.mSpellChameleon;
+                        float delta = 0;
+                        if (dispel)
+                        {
+                            for (const auto& applied : chameleon) delta -= applied.mMagnitude;
+                            chameleon.clear();
+                        }
+                        else
+                        {
+                            const auto existing = std::ranges::find(
+                                chameleon, cast.mSource, &ESM4::RuntimeTimedSpellMagnitude::mSpell);
+                            delta = cast.mMagnitude;
+                            const ESM4::RuntimeTimedSpellMagnitude applied{
+                                cast.mSource, cast.mMagnitude, static_cast<float>(effect.mDuration)};
+                            if (existing == chameleon.end())
+                                chameleon.push_back(applied);
+                            else
+                            {
+                                delta -= existing->mMagnitude;
+                                *existing = applied;
+                            }
+                        }
+                        if (delta)
+                            values.mValues[46] = ESM4::changeActorValueModifier(
+                                values.mValues[46], values.mOwner, 46, ESM4::ActorValueModifier::Maximum, delta);
+                        mOblivionCombat->publishNonPlayerValues(target, std::move(values));
+                        Log(Debug::Info) << "TES4 scripted utility impact: spell=" << cast.mSource.serialize()
+                                         << " target=" << key.serialize() << " chameleon_delta=" << delta;
+                        if (mOblivionScriptManager && definition)
+                            mOblivionScriptManager->dispatchObjectEvent(
+                                key, "onmagiceffecthit", cast.mCaster, definition->mFormKey);
+                    }
+                    continue;
+                }
                 float appliedDamage = 0;
                 bool trainDestruction = false;
                 std::optional<std::pair<ESM::FormKey, float>> appliedCharm;
@@ -2111,6 +2216,8 @@ namespace MWWorld
                 damage = resolveOblivionVoiceOfEmperor(mStore, *spell);
                 if (!damage) damage = resolveOblivionOpenSpell(mStore, *spell);
                 if (!damage) damage = resolveOblivionTargetSpellDamage(mStore, *spell);
+                if (!damage && projectile.mCaster != ESM::FormKey::dynamic("player", 1))
+                    damage = resolveOblivionScriptedUtilitySpell(mStore, *spell);
             }
             else if (const auto* scroll = mStore.get<ESM4::Book>().search(projectile.mSource))
                 damage = resolveOblivionScrollDamage(mStore, *scroll);

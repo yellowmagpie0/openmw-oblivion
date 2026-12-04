@@ -34,10 +34,14 @@ namespace ESM4
             throw std::invalid_argument("invalid native magic projectile identity or model");
         if (mEffectCode != ESM::fourCC("SHDG") && mEffectCode != ESM::fourCC("FIDG")
             && mEffectCode != ESM::fourCC("CHRM") && mEffectCode != ESM::fourCC("DGFA")
-            && mEffectCode != ESM::fourCC("OPEN"))
+            && mEffectCode != ESM::fourCC("OPEN") && mEffectCode != ESM::fourCC("CHML")
+            && mEffectCode != ESM::fourCC("DSPL"))
             throw std::invalid_argument("unsupported native projectile effect");
         if (mEffectCode == ESM::fourCC("OPEN") && mCaster != ESM::FormKey::dynamic("player", 1))
             throw std::invalid_argument("native Open projectile requires a player caster");
+        if ((mEffectCode == ESM::fourCC("CHML") || mEffectCode == ESM::fourCC("DSPL"))
+            && mCaster == ESM::FormKey::dynamic("player", 1))
+            throw std::invalid_argument("scripted utility projectile requires a nonplayer caster");
         for (float value : mPosition)
             if (!std::isfinite(value)) throw std::invalid_argument("nonfinite magic projectile position");
         double speedSquared = 0;

@@ -4763,7 +4763,7 @@ namespace MWWorld
                 throw std::invalid_argument("invalid legacy native death marker");
             legacyDead = *dead;
         }
-        mOblivionCombat->initializeNonPlayerActor(actor, mStore, playerLevel, process, legacyDead, activate);
+        mOblivionCombat->initializeNonPlayerActor(actor, mStore, playerLevel, process, legacyDead, activate, reference);
         if (marker)
             reference->mCustomState.erase(*marker);
         updateOblivionBoundEquipment(actor);

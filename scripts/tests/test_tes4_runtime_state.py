@@ -2948,6 +2948,24 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         state["native_actor_update_times"] = [{"actor": actor, "time": 100000.0}]
         return state
 
+    def test_scripted_chameleon_round_trip(self):
+        state = make_state()
+        effect = {"spell": "content:oblivion.esm:083600", "magnitude": 100.0, "remaining": 2870.0}
+        actor = {"actor": "content:oblivion.esm:01cef1", "base": "content:oblivion.esm:02d01e",
+                 "owner": 1, "process": 1, "values": [[0, None, None, None] for _ in range(72)],
+                 "spell_chameleon": [effect]}
+        state.update(schema_version=119, ai_rng_state=1, native_actor_values=[actor])
+        state["references"].append(dict(key=actor["actor"], base=actor["base"], cell=state["player"]["cell"],
+                                        position=[0.0] * 6, enabled=True, deleted=False, lock_level=0,
+                                        owner=None, inventory=[], custom_state={}))
+        payload = state_io.encode_payload(state)
+        self.assertEqual(state_io.decode_payload(payload)["native_actor_values"][0]["spell_chameleon"], [effect])
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(dict(state, schema_version=118))
+        actor["spell_chameleon"].append(effect)
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+
     def test_native_clock_round_trip_and_invalid_state(self):
         state = self.clock_state()
         for value in (0.0, -0.0, -.125, .125, 100000, -3.4028234663852886e38):
