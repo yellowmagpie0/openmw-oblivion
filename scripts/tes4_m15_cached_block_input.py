@@ -51,6 +51,7 @@ def stage(source: Path, output: Path, recipe: dict) -> dict:
     runtime._upgrade_player_scripted_abilities(expected)
     runtime._upgrade_quest_books(expected)
     expected.setdefault('cell_public_flags', {})
+    expected.setdefault('player_spell_overrides', {})
     expected['schema_version'] = recipe['target_schema']
     expected.setdefault('native_player_furniture', None)
     expected.setdefault('native_loose_weapons', [])

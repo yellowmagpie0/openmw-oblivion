@@ -3,14 +3,14 @@
 Carry Bendu Olo's earned saves from guild enrollment through the recommendations,
 Arcane University assignments, and the Arch-Mage's duties. The current run uses
 the installed Oblivion master, difficulty −100, and the normal dialogue, movement,
-activation and magic controls. Start with the existing Imperial Warrior, learn
-quest spells as they become available, and favor spell solutions and spell combat.
-The [Bruma enrollment run](AZURA-GLOW-DUST.md) records how Bendu joined.
+activation and magic controls. Learn quest spells as they become available and
+favor spell solutions and spell combat. The initial Warrior baseline starts
+from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
-**Current checkpoint** — Bruma Recommendation is at stage 20. Return to
-`MagesBrumaSearchStarted.omwsave` for a replay of Volanaro's spell grant after it is
-fixed. The rest of Bruma, the six other recommendations, and the University and
-Arch-Mage quests still need gameplay verification.
+**Current checkpoint** — Bruma Recommendation is at stage 20 and the Mage knows
+Minor Latch Crack. Continue from `MagesGuildMageAtLockedDesk.omwsave` after fixing
+the Open effect. The rest of Bruma, the six other recommendations, and the
+University and Arch-Mage quests still need gameplay verification.
 
 ## Bruma Recommendation
 
@@ -42,6 +42,31 @@ stage 20 and the unsupported query stopped. The save also shows that J'skar
 still lacks his authored passive Chameleon (01EEF4), so the visibility check
 remains false in this run.
 
-The next gameplay gate is learning and casting Minor Latch Crack on Jeanne's
-desk. J'skar's authored Chameleon, its removal, and the final turn-in still
-require runtime verification.
+### Learning Minor Latch Crack
+
+For the magic-focused continuation, Bendu chose Mage through the original sewer
+exit class review. The new character has Alteration 30 and qualifies for the
+Apprentice spell. Bendu fast-travelled to Castle Bruma, joined through Jeanne,
+started the search, and cast Heal Minor Wounds. The starting save for the
+spell-grant replay is `MagesGuildMageBrumaSearchAfterHealing` in
+`build/bruma-integration/replay/mages-class-review-01`.
+
+At `mages-spellbook-replay-03`, Volanaro first gave the backfired-spell reply.
+Bendu landed Voice of the Emperor on Volanaro, asked again while the 30-point
+Charm was active, and agreed to the prank. Volanaro's original result advanced
+the journal to stage 20 and taught Minor Latch Crack. The spell appeared in the
+magic menu at cost 23. A separate process in `mages-spellbook-cold-04` retained
+the journal, spell ownership and the magic-menu entry.
+
+The spellbook now persists explicit additions and removals of native castable
+spells. The magic menu and native cast ownership check share that spellbook.
+`scripts/verify_mages_bruma_latch_grant.py` verifies the three campaign saves and
+dialogue trace. The report is `build/oblivion-compat/mages-guild/latch-grant-04.log`.
+All five focused engine tests and all 640 Python tests passed in
+`player-spellbook-engine-03` and `player-spellbook-python-02` under the same
+evidence directory. Both gameplay binaries have SHA-256
+`50f373ff9fc0c30fe7dc3bb7f4893be2d6e51a7813539f3bcba5b0521cd9eb3a`.
+
+The next gameplay gate is casting Minor Latch Crack on Jeanne's desk. J'skar's
+authored Chameleon, its removal, and the final turn-in still require runtime
+verification.

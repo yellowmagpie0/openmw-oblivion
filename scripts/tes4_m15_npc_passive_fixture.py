@@ -78,6 +78,7 @@ def stage(source: Path, output: Path, recipe: dict, plugin: Path) -> dict:
     runtime._upgrade_player_scripted_abilities(state)
     runtime._upgrade_quest_books(state)
     state.setdefault('cell_public_flags', {})
+    state.setdefault('player_spell_overrides', {})
     runtime._upgrade_actor_knockback(state)
     state.setdefault('native_player_furniture', None)
     state['schema_version'] = recipe['target_schema']

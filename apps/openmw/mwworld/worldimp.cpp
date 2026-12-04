@@ -2313,6 +2313,7 @@ namespace MWWorld
         if (mOblivionRuntimeState)
         {
             state.mPlayerScriptedAbilities = mOblivionRuntimeState->mPlayerScriptedAbilities;
+            state.mPlayerSpellOverrides = mOblivionRuntimeState->mPlayerSpellOverrides;
             state.mQuestBookFlags = mOblivionRuntimeState->mQuestBookFlags;
             state.mCellPublicFlags = mOblivionRuntimeState->mCellPublicFlags;
             state.mIgnoreFriendlyHits = mOblivionRuntimeState->mIgnoreFriendlyHits;
@@ -4767,6 +4768,24 @@ namespace MWWorld
             reference->mCustomState.erase(*marker);
         updateOblivionBoundEquipment(actor);
         return true;
+    }
+
+    std::vector<ESM::FormKey> World::getOblivionPlayerKnownSpells() const
+    {
+        const auto player = getPlayerConstPtr();
+        if (player.isEmpty())
+            return {};
+        auto spells = resolveOblivionPlayerSpellInputs(mStore, player.get<ESM::NPC>()->mBase->mRace,
+            mPlayer->getBirthSign()).mDeclaredSpells;
+        if (mOblivionRuntimeState)
+            for (const auto& [spell, known] : mOblivionRuntimeState->mPlayerSpellOverrides)
+            {
+                if (!known)
+                    std::erase(spells, spell);
+                else if (std::ranges::find(spells, spell) == spells.end())
+                    spells.push_back(spell);
+            }
+        return spells;
     }
 
     bool World::activateOblivionActor(const Ptr& actor)

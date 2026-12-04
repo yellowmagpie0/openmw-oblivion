@@ -2463,10 +2463,8 @@ namespace MWMechanics
         try
         {
             const auto ownsSpell = [&](const ESM::FormKey& key) {
-                const auto granted = MWWorld::resolveOblivionPlayerSpellInputs(store,
-                    mPtr.get<ESM::NPC>()->mBase->mRace, world->getPlayer().getBirthSign());
-                return std::find(granted.mDeclaredSpells.begin(), granted.mDeclaredSpells.end(), key)
-                    != granted.mDeclaredSpells.end();
+                const auto spells = world->getOblivionPlayerKnownSpells();
+                return std::ranges::find(spells, key) != spells.end();
             };
             if (requested && !service->findSpellCast(actor))
             {

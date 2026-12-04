@@ -12,8 +12,8 @@
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
 #include "../mwworld/player.hpp"
-#include "../mwworld/oblivionactorstats.hpp"
 #include "../mwworld/oblivioncombatmagic.hpp"
+#include "../mwworld/worldimp.hpp"
 #include <components/esm4/loadspel.hpp>
 #include <cmath>
 #include <sstream>
@@ -84,12 +84,11 @@ namespace MWGui
         auto& world = *MWBase::Environment::get().getWorld();
         if (world.getGameProfile() == ESM::GameProfile::Oblivion)
         {
-            if (mActor != world.getPlayerPtr()) return;
+            const auto* native = dynamic_cast<const MWWorld::World*>(&world);
+            if (!native || mActor != world.getPlayerPtr()) return;
             const auto& store = world.getStore();
-            const auto inputs = MWWorld::resolveOblivionPlayerSpellInputs(store,
-                mActor.get<ESM::NPC>()->mBase->mRace, world.getPlayer().getBirthSign());
             const auto filter = Utf8Stream::lowerCaseUtf8(mFilter);
-            for (const auto& key : inputs.mDeclaredSpells)
+            for (const auto& key : native->getOblivionPlayerKnownSpells())
             {
                 const auto* spell = store.get<ESM4::Spell>().search(key);
                 if (!spell || !spell->mData || (spell->mData->mType != 0

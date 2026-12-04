@@ -5631,6 +5631,17 @@ class PlayerScriptedAbilityTests(unittest.TestCase):
         with self.assertRaises(state_io.RuntimeStateError):
             state_io.encode_payload(dict(state, schema_version=113))
 
+    def test_spellbook_additions_and_removals_round_trip(self):
+        state = make_state()
+        overrides = {"content:oblivion.esm:01ceed": True, "content:oblivion.esm:000a97": False}
+        state.update(schema_version=118, ai_rng_state=1, player_spell_overrides=overrides)
+        payload = state_io.encode_payload(state)
+        self.assertEqual(state_io.decode_payload(payload)["player_spell_overrides"], overrides)
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.decode_payload(payload[:-1] + b"\x02")
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(dict(state, schema_version=117))
+
 
 class QuestBookStateTests(unittest.TestCase):
     def test_base_flags_round_trip_and_legacy_admission(self):

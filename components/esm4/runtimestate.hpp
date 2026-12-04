@@ -80,7 +80,7 @@ namespace ESM4
     // v95 retains Player greater-power daily-use history, without inventing
     // uses for older snapshots.
     // v115 records whether an arrow carried a charged bow enchantment at release.
-    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 117;
+    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 118;
 
     // v106: one Player-owned forward chair lifecycle. Clip clocks are independent
     // of actor locomotion; cold loading never replays entry or marker selection.
@@ -1041,6 +1041,8 @@ namespace ESM4
         std::map<ESM::FormKey, bool> mCellPublicFlags;
         // Player abilities whose self-targeted script effects have no executable blocks.
         std::set<ESM::FormKey> mPlayerScriptedAbilities;
+        // Explicit spellbook changes, including removal of an authored spell.
+        std::map<ESM::FormKey, bool> mPlayerSpellOverrides;
         // v65: explicit per-reference flag overrides, including false. Absence
         // uses the authored flag; legacy script-manager globals are not state.
         std::map<ESM::FormKey, bool> mIgnoreFriendlyHits;

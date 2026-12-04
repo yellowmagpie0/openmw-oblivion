@@ -2150,6 +2150,12 @@ namespace ESM4
         for (const auto& spell : mPlayerScriptedAbilities)
             if (!spell.isContent() || ESM::FormKey::deserialize(spell.serialize()) != spell)
                 throw std::runtime_error("Invalid player scripted ability identity");
+        checkSize(mPlayerSpellOverrides.size(), "player spell overrides");
+        if (mVersion < 118 && !mPlayerSpellOverrides.empty())
+            throw std::runtime_error("Player spell overrides require runtime schema 118");
+        for (const auto& [spell, known] : mPlayerSpellOverrides)
+            if (!spell.isContent() || ESM::FormKey::deserialize(spell.serialize()) != spell)
+                throw std::runtime_error("Invalid player spell override identity");
         checkSize(mQuestBookFlags.size(), "quest book overrides");
         if (mVersion < 110 && !mQuestBookFlags.empty())
             throw std::runtime_error("Quest book overrides require runtime schema 110");
@@ -4563,6 +4569,15 @@ namespace ESM4
                 writer.integer<std::uint8_t>(flag);
             }
         }
+        if (mVersion >= 118)
+        {
+            writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mPlayerSpellOverrides.size()));
+            for (const auto& [spell, known] : mPlayerSpellOverrides)
+            {
+                writeKey(writer, spell);
+                writer.integer<std::uint8_t>(known);
+            }
+        }
         std::vector<std::uint8_t> result = writer.take();
         if (result.size() > sMaximumPayloadSize)
             throw std::runtime_error("TES4 runtime-state payload exceeds the size limit");
@@ -6205,6 +6220,18 @@ namespace ESM4
                 if (flag > 1 || (i && !(result.mCellPublicFlags.rbegin()->first < cell)))
                     throw std::runtime_error("Noncanonical cell public override");
                 result.mCellPublicFlags.emplace_hint(result.mCellPublicFlags.end(), std::move(cell), flag != 0);
+            }
+        }
+        if (result.mVersion >= 118)
+        {
+            const auto count = reader.count();
+            for (std::uint32_t i = 0; i < count; ++i)
+            {
+                auto spell = readKey(reader);
+                const auto known = reader.integer<std::uint8_t>();
+                if (known > 1 || (i && !(result.mPlayerSpellOverrides.rbegin()->first < spell)))
+                    throw std::runtime_error("Noncanonical player spell override");
+                result.mPlayerSpellOverrides.emplace_hint(result.mPlayerSpellOverrides.end(), std::move(spell), known != 0);
             }
         }
         if (!reader.eof())
@@ -8122,6 +8149,14 @@ namespace ESM4
             for (auto it = mCellPublicFlags.begin(); it != mCellPublicFlags.end(); ++it)
                 stream << (it == mCellPublicFlags.begin() ? "\"" : ",\"") << escapeJson(it->first.serialize())
                        << "\":" << (it->second ? "true" : "false");
+            stream << '}';
+        }
+        if (mVersion >= 118)
+        {
+            stream << ",\"player_spell_overrides\":{";
+            for (auto it = mPlayerSpellOverrides.begin(); it != mPlayerSpellOverrides.end(); ++it)
+                stream << (it == mPlayerSpellOverrides.begin() ? "\"" : ",\"")
+                       << escapeJson(it->first.serialize()) << "\":" << (it->second ? "true" : "false");
             stream << '}';
         }
         stream << "}";

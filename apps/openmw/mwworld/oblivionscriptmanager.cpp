@@ -1554,6 +1554,12 @@ namespace MWWorld
         return mWorld.mOblivionRuntimeState ? mWorld.mOblivionRuntimeState->mPlayerScriptedAbilities : empty;
     }
 
+    static bool isPlayerSpellbookEntry(const ESM4::Spell& spell)
+    {
+        return !(spell.mFlags & ESM4::Rec_Deleted) && spell.mData && !spell.mEffects.empty()
+            && (spell.mData->mType == 0 || spell.mData->mType == 2 || spell.mData->mType == 3);
+    }
+
     bool OblivionScriptManager::supportsScriptedAbility(const ESM4::Spell& spell) const
     {
         return !(spell.mFlags & ESM4::Rec_Deleted) && spell.mData && spell.mData->mType == 4
@@ -3074,6 +3080,23 @@ namespace MWWorld
             const auto* spell = key ? mStore.search<ESM4::Spell>(*key) : nullptr;
             auto* combat = mWorld.getOblivionCombatService();
             const auto* current = combat ? combat->findActorValues(objectKey()) : nullptr;
+            if (!actor.isEmpty() && actor == mWorld.getPlayerPtr() && spell && key->isContent()
+                && isPlayerSpellbookEntry(*spell))
+            {
+                if (!mWorld.mOblivionRuntimeState)
+                    mWorld.mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+                mWorld.mOblivionRuntimeState->mVersion = ESM4::CurrentRuntimeStateVersion;
+                const bool known = name == "addspell";
+                mWorld.mOblivionRuntimeState->mPlayerSpellOverrides[*key] = known;
+                if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
+                {
+                    if (!known && windows->getSelectedSpell() == ESM::RefId(spell->mId))
+                        windows->unsetSelectedSpell();
+                    windows->updateSpellWindow();
+                }
+                trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
+                return std::int64_t(0);
+            }
             if (!actor.isEmpty() && actor == mWorld.getPlayerPtr() && spell && supportsScriptedAbility(*spell))
             {
                 if (!mWorld.mOblivionRuntimeState)
@@ -5445,6 +5468,12 @@ namespace MWWorld
             const auto* spell = mStore.search<ESM4::Spell>(key);
             if (!spell || !supportsScriptedAbility(*spell))
                 throw std::invalid_argument("Missing or incompatible scripted ability: " + key.serialize());
+        }
+        for (const auto& [key, known] : state.mPlayerSpellOverrides)
+        {
+            const auto* spell = mStore.search<ESM4::Spell>(key);
+            if (!spell || !isPlayerSpellbookEntry(*spell))
+                throw std::invalid_argument("Missing or incompatible player spell: " + key.serialize());
         }
         for (const auto& reference : state.mReferences)
         {

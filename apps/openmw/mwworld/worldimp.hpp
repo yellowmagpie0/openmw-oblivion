@@ -441,6 +441,7 @@ namespace MWWorld
         // fresh Player construction includes the selected character passives.
         bool activateOblivionActor(const Ptr& actor);
         bool initializeOblivionPlayerActor();
+        std::vector<ESM::FormKey> getOblivionPlayerKnownSpells() const;
         // Validate/stage metadata, native bases and self-passive replacement
         // before one synchronous publication. Rendering follows acceptance.
         bool replaceOblivionPlayerCharacter(const ESM::NPC& candidate, const ESM::RefId& birthSign,
