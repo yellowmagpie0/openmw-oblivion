@@ -1028,6 +1028,7 @@ namespace MWWorld
         bool releaseOblivionStaffProjectile(const Ptr& actor, const ESM::FormKey& enchantment, float chargeCost);
         bool releaseOblivionPlayerSpellProjectile(const ESM::FormKey& spell, float power);
         bool releaseOblivionPlayerAbsorbFatiguePower(const ESM::FormKey& spell, Ptr& hitTarget);
+        bool releaseOblivionPlayerTouchCharm(const ESM::FormKey& spell, float power, bool& applied);
         void updateOblivionMagicProjectiles(float duration);
         void validateOblivionMagicProjectiles(const ESM4::RuntimeState& state) const;
         bool releaseOblivionArrow(std::uint64_t draw, MWRender::Animation& animation);

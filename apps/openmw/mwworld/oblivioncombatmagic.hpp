@@ -121,6 +121,7 @@ namespace MWWorld
     };
     std::optional<OblivionTargetDamage> resolveOblivionVoiceOfEmperor(
         const ESMStore& store, const ESM4::Spell& spell);
+    bool supportsOblivionCaptivate(const ESMStore& store, const ESM4::Spell& spell);
     std::optional<OblivionCharm> readOblivionCharm(const ESM4::RuntimeReferenceState& reference);
     void writeOblivionCharm(ESM4::RuntimeReferenceState& reference, const std::optional<OblivionCharm>& effect);
 

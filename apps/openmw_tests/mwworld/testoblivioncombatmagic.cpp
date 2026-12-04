@@ -972,6 +972,48 @@ TEST(OblivionMagicContent, BeguileCharmKeepsTheScrollSourceAndUsesItsOwnExpirati
     EXPECT_THROW(MWWorld::writeOblivionCharm(recipient, charm), std::invalid_argument);
 }
 
+TEST(OblivionMagicContent, CaptivateUsesTheWinningTouchSpellAndManualCost)
+{
+    constexpr auto charm = ESM::fourCC("CHRM");
+    const auto makeSpell = [charm](std::uint32_t range) {
+        return record(ESM4::REC_SPEL, 0x1c4ad,
+            sub(ESM::fourCC("SPIT"), bytes(0u) + bytes(18u) + bytes(0u) + bytes(0x101u))
+            + sub(ESM::fourCC("EFID"), bytes(charm))
+            + sub(ESM::fourCC("EFIT"), bytes(charm) + bytes(10u) + bytes(0u) + bytes(10u) + bytes(range) + bytes(6u)));
+    };
+    const auto key = ESM::FormKey::content("oblivion.esm", 0x1c4ad);
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, {charmDefinition(), makeSpell(1),
+        floatSetting(0x6c64c, "fMagicCasterSkillCostBase", .2f)});
+    const auto* spell = fixture.mStore.get<ESM4::Spell>().search(key);
+    ASSERT_TRUE(spell);
+    EXPECT_TRUE(MWWorld::supportsOblivionCaptivate(fixture.mStore, *spell));
+    const auto description = MWWorld::describeOblivionSpell(fixture.mStore, *spell, {0, 0, 0, 30, 0, 0}, 50);
+    ASSERT_TRUE(description.mCost);
+    EXPECT_GE(*description.mCost, 18.f);
+    EXPECT_LT(*description.mCost, 19.f);
+    EXPECT_FALSE(MWWorld::resolveOblivionVoiceOfEmperor(fixture.mStore, *spell));
+    fixture.load("patch.esp", {"oblivion.esm"}, {makeSpell(2)});
+    EXPECT_FALSE(MWWorld::supportsOblivionCaptivate(fixture.mStore,
+        *fixture.mStore.get<ESM4::Spell>().search(key)));
+}
+
+TEST(OblivionMagicContent, CaptivateCharmSavesOnlyItsOwnMagnitudeAndDuration)
+{
+    ESM4::RuntimeReferenceState recipient;
+    const auto player = ESM::FormKey::dynamic("player", 1);
+    const MWWorld::OblivionCharm charm{ESM::FormKey::content("oblivion.esm", 0x1c4ad), player, 8.8f, 9.5f};
+    MWWorld::writeOblivionCharm(recipient, charm);
+    EXPECT_EQ(MWWorld::readOblivionCharm(recipient), charm);
+    auto invalid = charm;
+    invalid.mElapsed = 10.f;
+    EXPECT_THROW(MWWorld::writeOblivionCharm(recipient, invalid), std::invalid_argument);
+    invalid = charm;
+    invalid.mMagnitude = 11.f;
+    EXPECT_THROW(MWWorld::writeOblivionCharm(recipient, invalid), std::invalid_argument);
+    EXPECT_EQ(MWWorld::readOblivionCharm(recipient), charm);
+}
+
 TEST(OblivionMagicContent, OpenSpellLoadsTheAuthoredTargetProjectile)
 {
     constexpr auto open = ESM::fourCC("OPEN");

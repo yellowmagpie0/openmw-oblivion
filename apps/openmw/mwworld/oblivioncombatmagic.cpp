@@ -1324,30 +1324,51 @@ namespace MWWorld
     {
         const auto sVoiceOfEmperor = ESM::FormKey::content("Oblivion.esm", 0x47add);
         const auto sBeguile = ESM::FormKey::content("Oblivion.esm", 0x150b9);
+        const auto sCaptivate = ESM::FormKey::content("Oblivion.esm", 0x1c4ad);
         constexpr std::uint32_t sCharmMagnitude = 30;
         constexpr std::uint32_t sVoiceOfEmperorDuration = 30;
         constexpr std::uint32_t sBeguileDuration = 20;
+        constexpr std::uint32_t sCaptivateMagnitude = 10;
+        constexpr std::uint32_t sCaptivateDuration = 10;
 
         std::uint32_t charmDuration(const ESM::FormKey& source)
         {
             if (source == sVoiceOfEmperor) return sVoiceOfEmperorDuration;
             if (source == sBeguile) return sBeguileDuration;
+            if (source == sCaptivate) return sCaptivateDuration;
             return 0;
+        }
+
+        const ESM4::EffectSetting* charmDefinition(const ESMStore& store, const ESM4::SpellEffect& effect)
+        {
+            if (effect.mId != ESM::fourCC("CHRM") || effect.mArea || effect.mActorValue != 6
+                || effect.mScriptEffect) return nullptr;
+            const auto* definition = ingredientEffectDefinition(store, effect.mId);
+            if (!definition || !definition->mData) return nullptr;
+            const auto& data = *definition->mData;
+            if (data.mFlags != 0x01000c62 || data.mAssociatedData != 6
+                || data.mSchool != 3 || data.mResistanceActorValue != 64) return nullptr;
+            return definition;
         }
 
         std::optional<OblivionTargetDamage> resolveCharmProjectile(
             const ESMStore& store, const ESM4::SpellEffect& effect, std::uint32_t duration)
         {
-            if (effect.mId != ESM::fourCC("CHRM") || effect.mMagnitude != sCharmMagnitude
-                || effect.mDuration != duration || effect.mRange != 2 || effect.mArea
-                || effect.mActorValue != 6 || effect.mScriptEffect) return {};
-            const auto* definition = ingredientEffectDefinition(store, effect.mId);
-            if (!definition || !definition->mData) return {};
-            const auto& data = *definition->mData;
-            if (data.mFlags != 0x01000c62 || data.mAssociatedData != 6
-                || data.mSchool != 3 || data.mResistanceActorValue != 64) return {};
-            return resolveUtilityProjectile(*definition, effect, 64);
+            if (effect.mMagnitude != sCharmMagnitude || effect.mDuration != duration || effect.mRange != 2) return {};
+            const auto* definition = charmDefinition(store, effect);
+            return definition ? resolveUtilityProjectile(*definition, effect, 64) : std::nullopt;
         }
+    }
+
+    bool supportsOblivionCaptivate(const ESMStore& store, const ESM4::Spell& spell)
+    {
+        if (spell.mFormKey != sCaptivate || (spell.mFlags & ESM4::Rec_Deleted) || !spell.mData
+            || spell.mData->mType != 0 || spell.mData->mLevel != 0 || spell.mEffects.size() != 1) return false;
+        if (const auto* winner = store.getFormKeyIndex().winner(spell.mFormKey);
+            winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_SPEL)) return false;
+        const auto& effect = spell.mEffects.front();
+        return effect.mMagnitude == sCaptivateMagnitude && effect.mDuration == sCaptivateDuration
+            && effect.mRange == 1 && charmDefinition(store, effect);
     }
 
     std::optional<OblivionTargetDamage> resolveOblivionVoiceOfEmperor(
@@ -1402,8 +1423,9 @@ namespace MWWorld
             "native.charm.spell", "native.charm.caster", "native.charm.magnitude", "native.charm.elapsed"};
         void validateCharm(const OblivionCharm& effect)
         {
+            const auto magnitude = effect.mSource == sCaptivate ? sCaptivateMagnitude : sCharmMagnitude;
             if (effect.mCaster != ESM::FormKey::dynamic("player", 1)
-                || !std::isfinite(effect.mMagnitude) || effect.mMagnitude <= 0 || effect.mMagnitude > sCharmMagnitude
+                || !std::isfinite(effect.mMagnitude) || effect.mMagnitude <= 0 || effect.mMagnitude > magnitude
                 || !std::isfinite(effect.mElapsed) || effect.mElapsed < 0
                 || effect.mElapsed >= charmDuration(effect.mSource))
                 throw std::invalid_argument("invalid native Charm ownership or timer");
@@ -1455,6 +1477,24 @@ namespace MWWorld
             values.emplace(sCharmFields[3], double(effect->mElapsed));
         }
         reference.mCustomState.swap(values);
+    }
+
+    static std::vector<ESM4::RuntimeReferenceState> prepareCharmRecipient(const ESM4::RuntimeState& state,
+        const ESM::FormKey& target, const OblivionCharm& effect, const auto& captureState)
+    {
+        auto references = state.mReferences;
+        auto owner = std::ranges::find(references, target, &ESM4::RuntimeReferenceState::mKey);
+        if (owner == references.end())
+        {
+            const auto live = captureState();
+            const auto found = std::ranges::find(live.mReferences, target, &ESM4::RuntimeReferenceState::mKey);
+            if (found == live.mReferences.end()) throw std::runtime_error("Charm recipient not captured");
+            references.push_back(*found);
+            owner = std::prev(references.end());
+        }
+        writeOblivionCharm(*owner, effect);
+        std::ranges::sort(references, [](const auto& left, const auto& right) { return left.mKey < right.mKey; });
+        return references;
     }
 
     std::int32_t oblivionCharmModifier(const ESM4::RuntimeState& state,
@@ -1786,6 +1826,21 @@ namespace MWWorld
         return true;
     }
 
+    static std::optional<Ptr> touchSpellTarget(const ESMStore& store, MWPhysics::PhysicsSystem& physics, const Ptr& caster)
+    {
+        const float reach = projectileSetting(magicSettings(store), "fMagicDefaultTouchDistance", 256.f);
+        osg::Vec3f origin = caster.getRefData().getPosition().asVec3();
+        origin.z() += physics.getRenderingHalfExtents(caster).z() * 1.7f;
+        const auto& rotation = caster.getRefData().getPosition().rot;
+        osg::Vec3f direction = (osg::Quat(rotation[0], osg::Vec3f(-1, 0, 0))
+            * osg::Quat(rotation[2], osg::Vec3f(0, 0, -1))) * osg::Vec3f(0, 1, 0);
+        if (direction.normalize() == 0) return std::nullopt;
+        const auto hit = physics.castRay(origin, origin + direction * reach, {caster}, {},
+            0xff, MWPhysics::CollisionType_Projectile);
+        return hit.mHit && !hit.mHitObject.isEmpty() && hit.mHitObject.getClass().isActor()
+            ? hit.mHitObject : Ptr{};
+    }
+
     bool World::releaseOblivionPlayerAbsorbFatiguePower(const ESM::FormKey& spellKey, Ptr& hitTarget)
     {
         hitTarget = {};
@@ -1796,18 +1851,9 @@ namespace MWWorld
         const auto time = getTimeStamp();
         const double gameHours = double(time.getDay()) * 24. + time.getHour();
         if (!mOblivionCombat->canUsePlayerPower(spellKey, gameHours)) return false;
-        const auto settings = magicSettings(mStore);
-        const float reach = projectileSetting(settings, "fMagicDefaultTouchDistance", 256.f);
-        osg::Vec3f origin = actor.getRefData().getPosition().asVec3();
-        origin.z() += mPhysics->getRenderingHalfExtents(actor).z() * 1.7f;
-        const auto& rotation = actor.getRefData().getPosition().rot;
-        osg::Vec3f direction = (osg::Quat(rotation[0], osg::Vec3f(-1, 0, 0))
-            * osg::Quat(rotation[2], osg::Vec3f(0, 0, -1))) * osg::Vec3f(0, 1, 0);
-        if (direction.normalize() == 0) return false;
-        const auto hit = mPhysics->castRay(origin, origin + direction * reach, {actor}, {},
-            0xff, MWPhysics::CollisionType_Projectile);
-        Ptr target = hit.mHit && !hit.mHitObject.isEmpty() && hit.mHitObject.getClass().isActor()
-            ? hit.mHitObject : Ptr{};
+        const auto contact = touchSpellTarget(mStore, *mPhysics, actor);
+        if (!contact) return false;
+        auto target = *contact;
         float magnitude = 100.f;
         if (!target.isEmpty())
         {
@@ -1829,6 +1875,53 @@ namespace MWWorld
             << " target_before=" << targetBefore << " target_after="
             << (target.isEmpty() ? 0.f : mOblivionCombat->getNonPlayerValue(target, 10))
             << " used_at=" << gameHours;
+        return true;
+    }
+
+    bool World::releaseOblivionPlayerTouchCharm(const ESM::FormKey& spellKey, float power, bool& applied)
+    {
+        applied = false;
+        if (mGameProfile != ESM::GameProfile::Oblivion || !mOblivionCombat || !mPhysics
+            || !std::isfinite(power) || power < 0) return false;
+        const auto caster = ESM::FormKey::dynamic("player", 1);
+        const auto* cast = mOblivionCombat->findSpellCast(caster);
+        const auto* spell = mStore.get<ESM4::Spell>().search(spellKey);
+        const auto* current = mOblivionCombat->findActorValues(caster);
+        if (!cast || cast->mSpell != spellKey || cast->mReleased || !current
+            || !spell || !supportsOblivionCaptivate(mStore, *spell)) return false;
+        auto values = *current;
+        if (ESM4::composeActorValue(values.mValues[9], values.mOwner, values.mProcess) < cast->mCost) return false;
+        values.mValues[9] = ESM4::changeActorValueModifier(values.mValues[9], values.mOwner, 9,
+            ESM4::ActorValueModifier::Damage, -cast->mCost);
+
+        const auto contact = touchSpellTarget(mStore, *mPhysics, getPlayerPtr());
+        if (!contact) return false;
+        const auto target = contact->isEmpty() ? ESM::FormKey{} : contact->getCellRef().getFormKey();
+        const auto* life = mOblivionCombat->findActorLife(target);
+        const auto* recipient = mOblivionCombat->findActorValues(target);
+        float magnitude = 0.f;
+        std::optional<std::vector<ESM4::RuntimeReferenceState>> references;
+        if (life && life->mPhase == ESM4::ActorLifePhase::Alive && recipient)
+        {
+            const float resistance = ESM4::composeActorValue(recipient->mValues[64], recipient->mOwner, recipient->mProcess);
+            magnitude = sCaptivateMagnitude * std::min(power, 1.f) * (1.f - std::clamp(resistance, 0.f, 100.f) / 100.f);
+            if (magnitude > 0)
+            {
+                if (!mOblivionRuntimeState)
+                    mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+                references = prepareCharmRecipient(*mOblivionRuntimeState, target,
+                    {spellKey, caster, magnitude, 0}, [&] { return captureOblivionRuntimeState(); });
+            }
+        }
+        mOblivionCombat->publishPlayerValues(*mPlayer, std::move(values), resolveOblivionPlayerDynamicBaseSettings(mStore));
+        if (references)
+        {
+            mOblivionRuntimeState->mReferences.swap(*references);
+            if (mOblivionReferenceEffects) mOblivionReferenceEffects->invalidate();
+            applied = true;
+        }
+        Log(Debug::Info) << "M16 Captivate released: target=" << target.serialize() << " magnitude=" << magnitude
+            << " duration=" << (applied ? sCaptivateDuration : 0);
         return true;
     }
 
@@ -2245,21 +2338,10 @@ namespace MWWorld
                         {
                             if (projectile.mCaster != ESM::FormKey::dynamic("player", 1) || targetPlayer)
                                 throw std::runtime_error("unsupported native Charm caster or recipient");
-                            auto references = mOblivionRuntimeState->mReferences;
                             const auto key = target.getCellRef().getFormKey();
-                            auto owner = std::find_if(references.begin(), references.end(),
-                                [&](const auto& ref) { return ref.mKey == key; });
-                            if (owner == references.end())
-                            {
-                                auto live = captureOblivionRuntimeState();
-                                const auto found = std::find_if(live.mReferences.begin(), live.mReferences.end(),
-                                    [&](const auto& ref) { return ref.mKey == key; });
-                                if (found == live.mReferences.end()) throw std::runtime_error("Charm recipient not captured");
-                                references.push_back(*found);
-                                owner = std::prev(references.end());
-                            }
-                            writeOblivionCharm(*owner, OblivionCharm{projectile.mSource, projectile.mCaster, magnitude, 0});
-                            std::sort(references.begin(), references.end(), [](const auto& a, const auto& b) { return a.mKey < b.mKey; });
+                            auto references = prepareCharmRecipient(*mOblivionRuntimeState, key,
+                                {projectile.mSource, projectile.mCaster, magnitude, 0},
+                                [&] { return captureOblivionRuntimeState(); });
                             appliedCharm.emplace(key, magnitude);
                             mOblivionRuntimeState->mReferences.swap(references);
                             if (mOblivionReferenceEffects) mOblivionReferenceEffects->invalidate();
@@ -2326,11 +2408,13 @@ namespace MWWorld
             {
                 const auto* spell = mStore.get<ESM4::Spell>().search(effect->mSource);
                 const auto* book = mStore.get<ESM4::Book>().search(effect->mSource);
-                const auto charm = spell ? resolveOblivionVoiceOfEmperor(mStore, *spell)
-                    : book ? resolveOblivionScrollProjectile(mStore, *book) : std::nullopt;
+                const auto scroll = book ? resolveOblivionScrollProjectile(mStore, *book) : std::nullopt;
+                const bool validSource = (spell && (supportsOblivionCaptivate(mStore, *spell)
+                        || resolveOblivionVoiceOfEmperor(mStore, *spell)))
+                    || (scroll && scroll->mEffectCode == ESM::fourCC("CHRM"));
                 const auto actor = std::find_if(state.mNativeActorValues.begin(), state.mNativeActorValues.end(),
                     [&](const auto& values) { return values.mActor == reference.mKey; });
-                if (!charm || charm->mEffectCode != ESM::fourCC("CHRM")
+                if (!validSource
                     || actor == state.mNativeActorValues.end() || actor->mBase != reference.mBase
                     || (!mStore.get<ESM4::Npc>().search(reference.mBase)
                         && !mStore.get<ESM4::Creature>().search(reference.mBase)))
@@ -2345,6 +2429,12 @@ namespace MWWorld
             }
         for (const auto& [actor, cast] : state.mNativeSpellCasts)
         {
+            if (cast.mSpell == sCaptivate)
+            {
+                const auto* spell = mStore.get<ESM4::Spell>().search(cast.mSpell);
+                if (actor != ESM::FormKey::dynamic("player", 1) || !spell || !supportsOblivionCaptivate(mStore, *spell))
+                    throw std::invalid_argument("saved Captivate cast no longer resolves");
+            }
             if (const auto* spell = mStore.get<ESM4::Spell>().search(cast.mSpell);
                 spell && spell->mData && spell->mData->mType == 2)
             {

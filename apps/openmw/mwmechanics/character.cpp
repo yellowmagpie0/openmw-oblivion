@@ -2482,6 +2482,7 @@ namespace MWMechanics
                 const bool charmPower = spell && MWWorld::resolveOblivionVoiceOfEmperor(store, *spell).has_value();
                 const bool greaterPower = charmPower || (spell && MWWorld::supportsOblivionStarOfWest(store, *spell));
                 const bool buoyancy = spell && MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
+                const bool touchCharm = spell && MWWorld::supportsOblivionCaptivate(store, *spell);
                 float cost = 0.f;
                 if (scroll)
                 {
@@ -2495,7 +2496,8 @@ namespace MWMechanics
                         return false;
                     }
                     if (!spell || !ownsSpell(*key)
-                        || (!target && !greaterPower && !buoyancy && !MWWorld::resolveOblivionSpellRestoration(store, *spell)))
+                        || (!target && !greaterPower && !buoyancy && !touchCharm
+                            && !MWWorld::resolveOblivionSpellRestoration(store, *spell)))
                     {
                         windows->messageBox("Select a supported spell or scroll from the magic menu.");
                         return false;
@@ -2511,12 +2513,14 @@ namespace MWMechanics
                             return false;
                         }
                     }
+                    const std::uint8_t skill = touchCharm ? 23 : (target || buoyancy) ? 20 : 25;
                     if (!greaterPower && (spell->mData->mLevel > 4
-                        || service->getPlayerIntegerValue(target || buoyancy ? 20 : 25) < int(spell->mData->mLevel * 25)))
+                        || service->getPlayerIntegerValue(skill) < int(spell->mData->mLevel * 25)))
                     {
                         windows->messageBox(open || buoyancy ? "Your Alteration skill is too low to cast this spell."
+                            : touchCharm ? "Your Illusion skill is too low to cast this spell."
                             : target ? "Your Destruction skill is too low to cast this spell."
-                                     : "Your Restoration skill is too low to cast this spell.");
+                            : "Your Restoration skill is too low to cast this spell.");
                         return false;
                     }
                     const auto description = MWWorld::describeOblivionPlayerSpell(*world, *spell);
@@ -2528,8 +2532,8 @@ namespace MWMechanics
                         return false;
                     }
                 }
-                std::string group = (target || charmPower) ? "casttarget"
-                    : greaterPower ? "casttouch" : "castself";
+                const bool touch = greaterPower || touchCharm;
+                std::string group = (target || charmPower) ? "casttarget" : touch ? "casttouch" : "castself";
                 auto& inventory = mPtr.getClass().getInventoryStore(mPtr);
                 const auto weapon = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
                 if (mPtr.getClass().getCreatureStats(mPtr).getDrawState() == DrawState::Weapon
@@ -2539,7 +2543,7 @@ namespace MWMechanics
                     if (const auto* definition = store.get<ESM4::Weapon>().search(id);
                         definition && (definition->mData.type == 0 || definition->mData.type == 2))
                         group = (target || charmPower) ? "onehandcasttarget"
-                            : greaterPower ? "onehandcasttouch" : "onehandcastself";
+                            : touch ? "onehandcasttouch" : "onehandcastself";
                 }
                 const auto* metadata = mAnimation->getControllerSequenceMetadata(group);
                 if (!metadata || metadata->mCycleType != 2 || metadata->mFrequency <= 0)
@@ -2571,7 +2575,9 @@ namespace MWMechanics
             const bool charmPower = spell && MWWorld::resolveOblivionVoiceOfEmperor(store, *spell).has_value();
             const bool greaterPower = charmPower || (spell && MWWorld::supportsOblivionStarOfWest(store, *spell));
             const bool buoyancy = spell && MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
-            if ((!amounts && !target && !chameleon && !greaterPower && !buoyancy) || (!scroll && !ownsSpell(cast.mSpell)))
+            const bool touchCharm = spell && MWWorld::supportsOblivionCaptivate(store, *spell);
+            if ((!amounts && !target && !chameleon && !greaterPower && !buoyancy && !touchCharm)
+                || (!scroll && !ownsSpell(cast.mSpell)))
                 throw std::invalid_argument("pending native cast no longer has an owned supported spell");
             const float nextTime = static_cast<float>(std::min(double(cast.mDuration), double(cast.mElapsed) + duration));
             const auto bind = [&](MWRender::Animation& view) {
@@ -2601,9 +2607,11 @@ namespace MWMechanics
                 ? MWWorld::prepareOblivionCharacterGenerationSkillUse(*world, 25, 1, 1.f)
                 : std::optional<ESM4::CharacterGenerationState>{};
             MWWorld::Ptr powerTarget;
-            const auto update = (target || chameleon || greaterPower || buoyancy)
+            bool charmApplied = false;
+            const auto update = (target || chameleon || greaterPower || buoyancy || touchCharm)
                 ? service->advanceItemCast(actor, duration,
-                    [&] { return charmPower ? world->releaseOblivionPlayerSpellProjectile(cast.mSpell, 1.f)
+                    [&] { return touchCharm ? world->releaseOblivionPlayerTouchCharm(cast.mSpell, power, charmApplied)
+                        : charmPower ? world->releaseOblivionPlayerSpellProjectile(cast.mSpell, 1.f)
                         : greaterPower ? world->releaseOblivionPlayerAbsorbFatiguePower(cast.mSpell, powerTarget)
                         : chameleon ? MWWorld::releaseOblivionScrollChameleon(*world, cast.mSpell)
                         : buoyancy ? MWWorld::releaseOblivionBuoyancy(*world, *spell, power)
@@ -2620,6 +2628,8 @@ namespace MWMechanics
                     world->useOblivionPlayerSkill(25, 1);
                 if (update->mApplied && buoyancy)
                     world->useOblivionPlayerSkill(20, 1);
+                if (update->mApplied && charmApplied)
+                    world->useOblivionPlayerSkill(23, 1);
                 Log(Debug::Info) << "M16 native cast release: spell=" << cast.mSpell.serialize()
                     << " applied=" << update->mApplied << " health=" << service->getPlayerValue(8)
                     << " magicka=" << service->getPlayerValue(9);

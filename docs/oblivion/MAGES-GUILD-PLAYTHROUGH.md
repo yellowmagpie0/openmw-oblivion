@@ -8,11 +8,11 @@ favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — Bruma, Chorrol, Skingrad, Cheydinhal and Bravil have
-sent their recommendations. Continue from `MagesGuildMageBravilRecommendationCold.omwsave`
-in `build/bruma-integration/replay/mages-bravil-complete-cold-26/user/saves/Bendu_Olo`.
-The next check is Bravil's Captivate reward. Anvil and Leyawiin's recommendations,
-the University assignments and the Arch-Mage quests still need gameplay
-verification. Earana's linked spell quest remains available.
+sent their recommendations. Continue from `MagesGuildMageBravilCaptivateExpired.omwsave`
+in `build/bruma-integration/replay/mages-bravil-captivate-dev-cold-28/user/saves/Bendu_Olo`.
+Anvil is next. Leyawiin's recommendation, the University assignments and
+the Arch-Mage quests also need gameplay verification. Earana's linked spell
+quest remains available.
 
 ## Bruma Recommendation
 
@@ -275,9 +275,10 @@ recovered Ardaline's staff for stage 90. He used the recovery branch through
 the desk and basement with zero gold and no bounty.
 
 Kud-Ei accepted the staff (02C67C), sent the fifth recommendation and taught
-Captivate (01C4AD). Stage 100 stopped the quest, awarded one Fame point and
-cleared the staff's quest flag and both NPC essential overrides. The fresh
-process preserved the five recommendations, the transfer and the spell grant.
+Captivate (01C4AD). Stage 100 stopped the quest, awarded one Fame point,
+cleared the staff's quest flag and removed essential status from Varon and
+Ardaline. The fresh process preserved the five recommendations, the transfer
+and the spell grant.
 The saves are in `mages-bravil-talos-return-25` and
 `mages-bravil-complete-cold-26` under `build/bruma-integration/replay`. The
 state checks are in `build/oblivion-compat/mages-guild/bravil-recommendation-26.log`.
@@ -285,3 +286,16 @@ state checks are in `build/oblivion-compat/mages-guild/bravil-recommendation-26.
 Captivate appeared at cost 18. With the spell selected and Kud-Ei in reach,
 the cast displayed the unsupported-spell prompt. The attempt save and
 `bravil-captivate-rejected.jpg` are in `mages-bravil-talos-return-25`.
+
+The installed Captivate record defines 10-point Charm on Touch for 10
+seconds. The rebuilt game used the normal cast and touch contact path. Bendu
+spent 18.72 Magicka, and casting effectiveness reduced the effect on Kud-Ei
+to 8.8 points. The fresh process retained the Charm timer, then expired the
+effect. A missed cast spent Magicka and applied no effect. All five
+recommendations and the crime state persisted.
+
+The record audit and save checks are in `captivate-winning-records-27.json`
+and `captivate-runtime-28.log` under `build/oblivion-compat/mages-guild`.
+All 39 selected engine tests passed in `captivate-checks-28`. The replay
+binary matched the verified build and has SHA-256
+`6a8e0c711d7d4a971edc904513c3589275aabcad6311347d9d9eac66cb387970`.
