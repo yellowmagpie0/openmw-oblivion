@@ -10,10 +10,10 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 **Current checkpoint** — All seven recommendations and University admission
 are complete. Bendu is an Evoker and has completed A Mage's Staff and
 Ulterior Motives. Continue Vahtacen's Secret from the stage-37
-`MagesGuildMageVahtacenPillarForwardCold` save in
-`build/bruma-integration/replay/mages-vahtacen-pillar-forward-cold-52/user/saves/Bendu_Olo`.
-The pillar accepted fire. Obtain frost magic, then use the two Magicka
-scrolls from Denel's chest.
+`MagesGuildMageVahtacenPillarBackwardCold` save in
+`build/bruma-integration/replay/mages-vahtacen-snowball-cold-53/user/saves/Bendu_Olo`.
+The pillar accepted fire and frost. Cast Sever Magicka and Elevate Magicka
+from Denel's chest after restoring their Magic menu and cast support.
 The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -644,3 +644,23 @@ campaign save, Bendu hit the pillar again with Flare. The original script
 played `forward` once, retained `opened = 1` and left the trap inactive.
 A fresh process retained stage 37 and the pillar's state. See
 `build/oblivion-compat/mages-guild/vahtacen-pillar-forward-runtime-52.log`.
+All 2,418 engine tests passed with exact inventory agreement at
+`040cb839e3`, recorded in `vahtacen-pillar-forward-engine-52/verification.json`
+under the same directory.
+
+Edgar's Discount Spells stayed locked after the morning wait. The daytime
+checkpoint `MagesGuildMageEdgarDaytime` is in
+`build/bruma-integration/replay/mages-vahtacen-tablets-fixed-50`.
+Bendu took the unowned Snowball scroll (0888E6) upstairs in the Bruma
+guildhall and returned to Vahtacen. The baseline inventory carried the
+scroll but the Magic menu omitted it.
+
+The winning Snowball spell and scroll both use a ten-point Frost Damage
+projectile. The rebuilt game exposed the scroll in the Magic menu.
+Bendu cast Flare and Snowball in sequence through normal input. The frost
+hit played `backward` and consumed one scroll with zero Magicka cost.
+A fresh process retained `opened = 2`, stage 37, and both unspent Magicka
+scrolls. See `vahtacen-snowball-runtime-53.log` under
+`build/oblivion-compat/mages-guild`. The two remaining scrolls are absent
+from the Magic menu. The trap stones' deferred Shock casts remain open
+for a wrong-spell replay after the intended solution works.

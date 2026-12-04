@@ -32,7 +32,7 @@ namespace ESM4
             || ESM::FormKey::deserialize(mCell.serialize()) != mCell
             || mModel.empty() || mModel.find('\0') != std::string::npos)
             throw std::invalid_argument("invalid native magic projectile identity or model");
-        if (mEffectCode != ESM::fourCC("SHDG") && mEffectCode != ESM::fourCC("FIDG")
+        if (mEffectCode != ESM::fourCC("SHDG") && mEffectCode != ESM::fourCC("FIDG") && mEffectCode != ESM::fourCC("FRDG")
             && mEffectCode != ESM::fourCC("CHRM") && mEffectCode != ESM::fourCC("DGFA")
             && mEffectCode != ESM::fourCC("OPEN") && mEffectCode != ESM::fourCC("CHML")
             && mEffectCode != ESM::fourCC("DSPL"))

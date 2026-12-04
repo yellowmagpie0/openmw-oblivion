@@ -1043,6 +1043,43 @@ TEST(OblivionMagicContent, CaptivateCharmSavesOnlyItsOwnMagnitudeAndDuration)
     EXPECT_EQ(MWWorld::readOblivionCharm(recipient), charm);
 }
 
+TEST(OblivionMagicContent, SnowballSpellAndScrollLoadTheWinningFrostProjectile)
+{
+    constexpr auto frost = ESM::fourCC("FRDG");
+    const auto effect = bytes(frost) + bytes(10u) + bytes(0u) + bytes(0u) + bytes(2u) + bytes(8u);
+    const auto effects = sub(ESM::fourCC("EFID"), bytes(frost)) + sub(ESM::fourCC("EFIT"), effect);
+    const auto spell = record(ESM4::REC_SPEL, 0xa97ea,
+        sub(ESM::fourCC("SPIT"), bytes(0u) + bytes(17u) + bytes(0u) + bytes(0u)) + effects);
+    const auto enchantment = record(ESM4::REC_ENCH, 0x5d225,
+        sub(ESM::fourCC("ENIT"), bytes(0u) + bytes(21u) + bytes(21u) + bytes(0u)) + effects);
+    const auto scroll = record(ESM4::REC_BOOK, 0x888e6,
+        sub(ESM::fourCC("DATA"), bytes(std::uint8_t{1}) + bytes(std::int8_t{-1}) + bytes(0u) + bytes(.1f))
+        + sub(ESM::fourCC("ENAM"), bytes(0x5d225u)));
+    const auto definition = record(ESM4::REC_MGEF, 0x187b,
+        sub(ESM::fourCC("EDID"), std::string("FRDG\0", 5))
+        + sub(ESM::fourCC("DATA"), bytes(0x07001c75u) + bytes(7.4f) + bytes(8u) + bytes(2u) + bytes(62)
+            + bytes(3u) + bytes(0u) + bytes(1.f) + std::string(32, '\0'))
+        + sub(ESM::fourCC("MODL"), std::string("MagicEffects\\frostCloud.NIF") + '\0'));
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, {spell, enchantment, scroll, definition});
+    const auto* loadedSpell = fixture.mStore.get<ESM4::Spell>().search(ESM::FormKey::content("oblivion.esm", 0xa97ea));
+    const auto* loadedScroll = fixture.mStore.get<ESM4::Book>().search(ESM::FormKey::content("oblivion.esm", 0x888e6));
+    ASSERT_NE(loadedSpell, nullptr);
+    ASSERT_NE(loadedScroll, nullptr);
+    for (const auto& projectile : {MWWorld::resolveOblivionTargetSpellDamage(fixture.mStore, *loadedSpell),
+             MWWorld::resolveOblivionScrollProjectile(fixture.mStore, *loadedScroll)})
+    {
+        ASSERT_TRUE(projectile);
+        EXPECT_EQ(projectile->mEffectCode, frost);
+        EXPECT_FLOAT_EQ(projectile->mMagnitude, 10.f);
+        EXPECT_EQ(projectile->mResistanceActorValue, 62);
+        EXPECT_EQ(projectile->mModel, "MagicEffects\\frostCloud.NIF");
+    }
+    fixture.load("patch.esp", {"oblivion.esm"}, {record(ESM4::REC_MGEF, 0x187b, {}, true)});
+    EXPECT_FALSE(MWWorld::resolveOblivionTargetSpellDamage(fixture.mStore, *loadedSpell));
+    EXPECT_FALSE(MWWorld::resolveOblivionScrollProjectile(fixture.mStore, *loadedScroll));
+}
+
 TEST(OblivionMagicContent, OpenSpellLoadsTheAuthoredTargetProjectile)
 {
     constexpr auto open = ESM::fourCC("OPEN");

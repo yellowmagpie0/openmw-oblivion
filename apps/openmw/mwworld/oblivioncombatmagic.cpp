@@ -1232,6 +1232,17 @@ namespace MWWorld
         }
     }
 
+    static int elementalDamageResistance(std::uint32_t effect)
+    {
+        switch (effect)
+        {
+            case ESM::fourCC("FIDG"): return 61;
+            case ESM::fourCC("FRDG"): return 62;
+            case ESM::fourCC("SHDG"): return 68;
+            default: return -1;
+        }
+    }
+
     static std::optional<OblivionTargetDamage> resolveTargetDamage(
         const ESMStore& store, const std::vector<ESM4::SpellEffect>& effects, bool staff = false, bool areaImpact = false)
     {
@@ -1239,8 +1250,7 @@ namespace MWWorld
         const auto& effect = effects.front();
         const bool fatigue = staff && effect.mId == ESM::fourCC("DGFA");
         const unsigned actorValue = fatigue ? 10 : 8;
-        const int resistance = fatigue ? 64 : effect.mId == ESM::fourCC("SHDG") ? 68
-            : effect.mId == ESM::fourCC("FIDG") ? 61 : -1;
+        const int resistance = fatigue ? 64 : elementalDamageResistance(effect.mId);
         if (resistance < 0 || effect.mRange != 2 || effect.mDuration || (!fatigue && !areaImpact && effect.mArea)
             || effect.mActorValue != actorValue || effect.mScriptEffect) return {};
         const ESM4::EffectSetting* definition = nullptr;
@@ -1555,26 +1565,6 @@ namespace MWWorld
         return resolveTargetDamage(store, spell.mEffects);
     }
 
-    std::optional<OblivionTargetDamage> resolveOblivionScrollProjectile(const ESMStore& store, const ESM4::Book& book)
-    {
-        if ((book.mFlags & ESM4::Rec_Deleted) || !(book.mData.flags & ESM4::Book::Flag_Scroll)
-            || !book.mScriptId.isZeroOrUnset()) return {};
-        const auto key = store.get<ESM4::Book>().findFormKey(ESM::RefId(book.mId));
-        if (key)
-            if (const auto* winner = store.getFormKeyIndex().winner(*key);
-                winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_BOOK)) return {};
-        const auto* enchantment = store.get<ESM4::Enchantment>().search(book.mEnchantment);
-        if (!enchantment || (enchantment->mFlags & ESM4::Rec_Deleted) || !enchantment->mData
-            || enchantment->mData->mType != 0 || enchantment->mEffects.size() != 1) return {};
-        if (const auto* winner = store.getFormKeyIndex().winner(enchantment->mFormKey);
-            winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_ENCH)) return {};
-        const auto& effect = enchantment->mEffects.front();
-        if (key == sBeguile && effect.mId == ESM::fourCC("CHRM"))
-            return resolveCharmProjectile(store, effect, sBeguileDuration);
-        if (effect.mId != ESM::fourCC("FIDG") || effect.mMagnitude != 20) return {};
-        return resolveTargetDamage(store, enchantment->mEffects);
-    }
-
     static const ESM4::Enchantment* resolveSingleScrollEnchantment(const ESMStore& store, const ESM4::Book& book)
     {
         if ((book.mFlags & ESM4::Rec_Deleted) || !(book.mData.flags & ESM4::Book::Flag_Scroll)
@@ -1588,6 +1578,19 @@ namespace MWWorld
         if (const auto* winner = store.getFormKeyIndex().winner(enchantment->mFormKey);
             winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_ENCH)) return nullptr;
         return enchantment;
+    }
+
+    std::optional<OblivionTargetDamage> resolveOblivionScrollProjectile(const ESMStore& store, const ESM4::Book& book)
+    {
+        const auto* enchantment = resolveSingleScrollEnchantment(store, book);
+        if (!enchantment) return {};
+        const auto& effect = enchantment->mEffects.front();
+        if (effect.mId == ESM::fourCC("CHRM")
+            && store.get<ESM4::Book>().findFormKey(ESM::RefId(book.mId)) == sBeguile)
+            return resolveCharmProjectile(store, effect, sBeguileDuration);
+        if (effect.mId == ESM::fourCC("FRDG") || (effect.mId == ESM::fourCC("FIDG") && effect.mMagnitude == 20))
+            return resolveTargetDamage(store, enchantment->mEffects);
+        return {};
     }
 
     std::optional<ESM::FormKey> resolveOblivionScrollChameleon(const ESMStore& store, const ESM4::Book& book)
@@ -1721,7 +1724,9 @@ namespace MWWorld
         if (effect && damage->mEffectCode == ESM::fourCC("CHRM"))
             return effect->mFullName + " " + std::to_string(sCharmMagnitude) + " pts for "
                 + std::to_string(sBeguileDuration) + "s on Target";
-        return effect ? effect->mFullName + " 20 pts on Target" : std::string{};
+        if (!effect) return {};
+        const auto* enchantment = world.getStore().get<ESM4::Enchantment>().search(book->mEnchantment);
+        return effect->mFullName + " " + std::to_string(enchantment->mEffects.front().mMagnitude) + " pts on Target";
     }
 
     bool selectOblivionScroll(MWBase::World& world, const Ptr& item, const Ptr& actor)
@@ -2440,8 +2445,11 @@ namespace MWWorld
                         const bool ordinaryDestruction = source
                             && (!winner || (!winner->mDeleted && winner->mRecordType == ESM4::REC_SPEL))
                             && resolveOblivionTargetSpellDamage(mStore, *source).has_value();
-                        const auto resistance = projectile.mEffectCode == ESM::fourCC("SHDG") ? 68 : 61;
-                        float damage = projectile.mMagnitude * std::max(0.f, 1.f - value(resistance) / 100.f)
+                        const auto resistance = elementalDamageResistance(projectile.mEffectCode);
+                        if (resistance < 0)
+                            throw std::logic_error("native projectile has no damage resistance rule");
+                        float damage = projectile.mMagnitude
+                            * std::max(0.f, 1.f - value(static_cast<std::uint8_t>(resistance)) / 100.f)
                             * std::max(0.f, 1.f - value(64) / 100.f);
                         const auto role = targetPlayer ? ESM4::PlayerDamageRole::Victim
                             : caster == player ? ESM4::PlayerDamageRole::Attacker : ESM4::PlayerDamageRole::Unaffected;
