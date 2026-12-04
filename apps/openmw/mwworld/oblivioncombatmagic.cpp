@@ -2177,6 +2177,13 @@ namespace MWWorld
         const auto settings = magicSettings(mStore);
         std::size_t destructionUses = 0;
         std::size_t alterationUses = 0;
+        struct ObjectEffectHit
+        {
+            ESM::FormKey mTarget;
+            ESM::FormKey mCaster;
+            ESM::FormKey mEffect;
+        };
+        std::vector<ObjectEffectHit> objectEffectHits;
         for (auto it = projectiles.begin(); it != projectiles.end();)
         {
             const auto& projectile = it->second;
@@ -2194,6 +2201,13 @@ namespace MWWorld
             if (hit.mHit)
             {
                 const auto serial = it->first;
+                if (mOblivionScriptManager && !hit.mHitObject.isEmpty() && !hit.mHitObject.getClass().isActor())
+                {
+                    const auto target = hit.mHitObject.getCellRef().getFormKey();
+                    if (!target.isNull())
+                        if (const auto* effect = ingredientEffectDefinition(mStore, projectile.mEffectCode))
+                            objectEffectHits.push_back({target, projectile.mCaster, effect->mFormKey});
+                }
                 if (projectile.mEffectCode == ESM::fourCC("CHML") || projectile.mEffectCode == ESM::fourCC("DSPL"))
                 {
                     const auto cast = projectile;
@@ -2461,6 +2475,10 @@ namespace MWWorld
             else if (next.mDistance >= next.mMaximumDistance) it = projectiles.erase(it);
             else { std::swap(it->second, next); ++it; }
         }
+        // A script can change the world or launch another projectile. Dispatch
+        // after consuming the contacts and leaving the projectile iteration.
+        for (const auto& hit : objectEffectHits)
+            mOblivionScriptManager->dispatchObjectEvent(hit.mTarget, "onmagiceffecthit", hit.mCaster, hit.mEffect);
         // Every impact owner is consumed before progression or observers can
         // save. Loading a pending flight can award once; a completed hit cannot.
         for (std::size_t i = 0; i < destructionUses; ++i)

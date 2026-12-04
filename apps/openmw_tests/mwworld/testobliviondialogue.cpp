@@ -2228,12 +2228,31 @@ TEST(OblivionTutorialAction, UngroupedAnimationPollTracksLivePlayGroupCompletion
     context.mSelf = fixture.mSwitch.getCellRef().getFormKey();
     const auto poll = [&] { return ObScript::asInteger(scripts.call("IsAnimPlaying", {}, {}, context, {})); };
     EXPECT_EQ(poll(), 0);
-    scripts.call("PlayGroup", {}, {std::string("unequip"), std::int64_t(0)}, context, {});
+    scripts.call("PlayGroup", ObScript::ReferenceValue{}, {std::string("unequip"), std::int64_t(0)}, context, {});
     scripts.call("PlayGroup", {}, {std::string("open"), std::int64_t(0)}, context, {});
     EXPECT_EQ(poll(), 1);
     EXPECT_EQ(ObScript::asInteger(scripts.call("IsAnimPlaying", {}, {std::string("open")}, context, {})), 0);
     playback.mPlaying = false;
     EXPECT_EQ(poll(), 0);
+}
+
+TEST(OblivionTutorialAction, MagicEffectHitReturnStopsTheLaterCatchAllBlock)
+{
+    const auto fire = record(ESM4::REC_MGEF, 0xe45,
+        sub(ESM::fourCC("EDID"), std::string("FIDG\0", 5)) + sub(ESM::fourCC("DATA"), std::string(64, '\0')));
+    const auto frost = record(ESM4::REC_MGEF, 0xe46,
+        sub(ESM::fourCC("EDID"), std::string("FRDG\0", 5)) + sub(ESM::fourCC("DATA"), std::string(64, '\0')));
+    SwitchFixture fixture(true, false, fire + frost, 2, false, {},
+        "scn TestSwitchScript\nshort calls\nbegin OnMagicEffectHit FIDG\n"
+        "set calls to calls + 1\nreturn\nend\nbegin OnMagicEffectHit\n"
+        "set calls to calls + 10\nend\n");
+    auto& scripts = *fixture.mFixture.mWorld.getOblivionScriptManager();
+    const auto target = fixture.mSwitch.getCellRef().getFormKey();
+    const auto caster = ESM::FormKey::dynamic("player", 1);
+    ASSERT_TRUE(scripts.dispatchObjectEvent(target, "onmagiceffecthit", caster, key(0xe45)));
+    EXPECT_EQ(fixture.calls(), 1);
+    ASSERT_TRUE(scripts.dispatchObjectEvent(target, "onmagiceffecthit", caster, key(0xe46)));
+    EXPECT_EQ(fixture.calls(), 11);
 }
 
 TEST(OblivionTutorialAction, UnsupportedMembraneVisualsDoNotBlockDefaultActivation)

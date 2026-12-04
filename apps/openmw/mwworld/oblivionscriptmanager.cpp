@@ -1408,6 +1408,8 @@ namespace MWWorld
             const ObScript::ExecutionReport report = mVm.execute(*program, entry, locals, *this, context);
             for (const ObScript::RuntimeDiagnostic& diagnostic : report.mDiagnostics)
                 recordDiagnostic(diagnostic);
+            if (report.mReturned)
+                break;
         }
         --mDepth;
         if (!mDepth && !mDiscardedItemScripts.empty())
@@ -2771,10 +2773,14 @@ namespace MWWorld
         requireMutableRuntime();
         const std::string name = lower(command);
         ++mCommandCounts[name];
-        // An uninitialized explicit reference must never redirect a command to
-        // the script owner (for example, the quest giver configuring a statue).
         if (target && !keyFromValue(*target))
-            return std::int64_t(0);
+        {
+            // The original PlayGroup uses the script owner when its reference
+            // variable is unset, as on the Vahtacen pillar.
+            const auto* reference = std::get_if<ObScript::ReferenceValue>(&*target);
+            if (name != "playgroup" || !reference || !reference->mName.empty())
+                return std::int64_t(0);
+        }
         const auto argument = [&](std::size_t index) -> ObScript::Value {
             return index < arguments.size() ? arguments[index] : ObScript::Value(std::monostate{});
         };

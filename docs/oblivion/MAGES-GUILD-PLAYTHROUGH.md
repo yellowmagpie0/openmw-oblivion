@@ -10,9 +10,10 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 **Current checkpoint** — All seven recommendations and University admission
 are complete. Bendu is an Evoker and has completed A Mage's Staff and
 Ulterior Motives. Continue Vahtacen's Secret from the stage-37
-`MagesGuildMageVahtacenTabletsDisplayed` save in
-`build/bruma-integration/replay/mages-vahtacen-tablets-fixed-50/user/saves/Bendu_Olo`.
-Ask Denel about the four inscriptions and test the pillar with magic.
+`MagesGuildMageVahtacenPillarForwardCold` save in
+`build/bruma-integration/replay/mages-vahtacen-pillar-forward-cold-52/user/saves/Bendu_Olo`.
+The pillar accepted fire. Obtain frost magic, then use the two Magicka
+scrolls from Denel's chest.
 The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -621,3 +622,25 @@ and returned to play after the click. The next save retained stage 37,
 all four tablet flags and an empty crime ledger. See
 `vahtacen-tablet-runtime-50.log` and `original-messagebox-49.txt` under
 `build/oblivion-compat/mages-guild`.
+All 35 selected checks passed with exact inventory agreement in
+`build/oblivion-compat/mages-guild/vahtacen-tablet-engine-50/verification.json`.
+
+Denel translated all four clues. Bendu cast Minor Latch Crack on the
+level-0 chest and took Sever Magicka and Elevate Magicka. Flare hit the
+pillar (04CDE9) and spent Magicka, but its script did not receive the hit.
+An intermediate build delivered both the fire block and the catch-all
+block, which triggered the four trap stones on the correct cast.
+
+The isolated original game accepted Flare, Snowball, Sever Magicka and
+Elevate Magicka in that order. The inspection showed the pillar animating
+with its `switch` variable unset. The last cast advanced stage 40,
+disabled the stair blocker and opened the passage. The captures and
+hashes are in `build/bruma-integration/replay/original-vahtacen-pillar-51`.
+
+Native projectiles now dispatch the winning effect on contact with a
+placed object. Script `Return` ends the dispatch, and `PlayGroup` can use
+the script owner when its reference variable is unset. From the exact
+campaign save, Bendu hit the pillar again with Flare. The original script
+played `forward` once, retained `opened = 1` and left the trap inactive.
+A fresh process retained stage 37 and the pillar's state. See
+`build/oblivion-compat/mages-guild/vahtacen-pillar-forward-runtime-52.log`.
