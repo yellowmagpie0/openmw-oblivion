@@ -2,7 +2,7 @@
 
 Carry Bendu Olo's earned saves from enrollment to Guildmaster using the original contracts, dialogue and world interactions. The campaign uses difficulty −100 and the installed Oblivion master. The local input driver supplies movement and observation. Save checks inspect the binary runtime record.
 
-**Current checkpoint** — Bendu is a Champion and has brought Ajum-Kajin to Modryn’s house in Information Gathering. Continue the interrogation from `FightersGuildGatheringChairRestrained`. Infiltration, The Hist and Guildmaster duties follow. The alternate Rat Problem ending, covering for Maglir, Biene’s direct payment option, and expulsion and reinstatement remain unplayed. Preserve and document behaviors reproduced in original Oblivion.
+**Current checkpoint** — Bendu is a Champion and has completed Information Gathering. Continue from `FightersGuildGatheringColdVerified` at Modryn’s house to accept Infiltration. The Hist and Guildmaster duties follow. The alternate Rat Problem ending, covering for Maglir, Biene’s direct payment option, and expulsion and reinstatement remain unplayed. Preserve and document behaviors reproduced in original Oblivion.
 
 ## Enrollment in Anvil
 
@@ -300,3 +300,7 @@ Bendu cast Voice of the Emperor to reach stage 45. Ajum gave the Company’s siz
 Ajum identified the Company’s leader through 098199. Stage 60 added the Blackwood Ring of Silence (098175), and his final response (09819B) ended the conversation. His script cleared restraint and equipped the ring, but his Health and the quest stage stayed fixed. The isolated original probe from a seated stage-40 scratch save confirmed that the ring equipped, inflicted lethal Fire Damage without another player attack and advanced the death journal to stage 80. See `gathering-ring-baseline-runtime-47.log`, `gathering-ring-baseline-binary-47.log` and `original-ajum-46/observations.txt`.
 
 The fork now applies the equipped constant Fire Damage enchantment in the living actor update and uses the existing Health and death handling. The normal replay from stage 55 equipped the ring and set stage 80 with Ajum’s own reference as the killer. The separate cold replay from the stalled stage-60 save applied the effect from the already equipped ring and reached the same result. Both saves keep the ring on Ajum. See `gathering-ring-normal-replay-48.log`, `gathering-ring-normal-binary-48.log`, `gathering-ring-cold-binary-48.log` and `gathering-ring-replay-runtime-48.sha256`. All 2,400 engine tests passed in `gathering-worn-fire-and-dialogue-engine-48`.
+
+### Report to Modryn
+
+Modryn’s Ajum Kajin response (0356B8) awarded the Lesser Amulet of Interrogation (0C04D5), completed Information Gathering at stage 100 and started Infiltration. `FightersGuildGatheringColdVerified` in `build/bruma-integration/replay/fighters-gathering-complete-cold-49/user/saves/Bendu_Olo` retains all eleven journal stages, the amulet, Ajum’s death and the seven guard deaths. Bendu is still a Champion, with 1,403 gold, 23 Fame and zero bounty. See `gathering-modryn-reward-runtime-48.log`, `gathering-final-cold-binary-49.log` and `gathering-final-cold-runtime-49.sha256`.
