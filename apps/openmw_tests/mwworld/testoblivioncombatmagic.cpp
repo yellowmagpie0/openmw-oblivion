@@ -1109,6 +1109,36 @@ TEST(OblivionMagicContent, SeverMagickaLoadsTheWinningTouchDamage)
     EXPECT_EQ(MWWorld::resolveOblivionTouchMagickaDamageScroll(fixture.mStore, *loaded), nullptr);
 }
 
+TEST(OblivionMagicContent, ElevateMagickaUsesTheEffectDefinitionsMagickaAssociation)
+{
+    constexpr auto fortify = ESM::fourCC("FOSP");
+    const auto effect = bytes(fortify) + bytes(20u) + bytes(0u) + bytes(10u) + bytes(2u) + bytes(8u);
+    const auto enchantment = record(ESM4::REC_ENCH, 0x8875,
+        sub(ESM::fourCC("ENIT"), bytes(0u) + bytes(10u) + bytes(10u) + bytes(0u))
+        + sub(ESM::fourCC("EFID"), bytes(fortify)) + sub(ESM::fourCC("EFIT"), effect));
+    const auto scroll = record(ESM4::REC_BOOK, 0x8874,
+        sub(ESM::fourCC("DATA"), bytes(std::uint8_t{1}) + bytes(std::int8_t{-1}) + bytes(0u) + bytes(.1f))
+        + sub(ESM::fourCC("ENAM"), bytes(0x8875u)));
+    const auto definition = [&](unsigned actorValue) {
+        return record(ESM4::REC_MGEF, 0x187a,
+            sub(ESM::fourCC("EDID"), std::string("FOSP\0", 5))
+            + sub(ESM::fourCC("DATA"), bytes(0x01001c72u) + bytes(.15f) + bytes(actorValue) + bytes(5u)
+                + bytes(-1) + bytes(0u) + bytes(0u) + bytes(1.f) + std::string(32, '\0'))
+            + sub(ESM::fourCC("MODL"), std::string("MagicEffects\\restoration.NIF") + '\0'));
+    };
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, {enchantment, scroll, definition(9)});
+    const auto* loaded = fixture.mStore.get<ESM4::Book>().search(ESM::FormKey::content("oblivion.esm", 0x8874));
+    ASSERT_NE(loaded, nullptr);
+    const auto resolved = MWWorld::resolveOblivionScrollProjectile(fixture.mStore, *loaded);
+    ASSERT_TRUE(resolved);
+    EXPECT_EQ(resolved->mEffectCode, fortify);
+    EXPECT_FLOAT_EQ(resolved->mMagnitude, 20.f);
+    EXPECT_EQ(resolved->mModel, "MagicEffects\\restoration.NIF");
+    fixture.load("patch.esp", {"oblivion.esm"}, {definition(8)});
+    EXPECT_FALSE(MWWorld::resolveOblivionScrollProjectile(fixture.mStore, *loaded));
+}
+
 TEST(OblivionMagicContent, OpenSpellLoadsTheAuthoredTargetProjectile)
 {
     constexpr auto open = ESM::fourCC("OPEN");

@@ -1590,6 +1590,20 @@ namespace MWWorld
             return resolveCharmProjectile(store, effect, sBeguileDuration);
         if (effect.mId == ESM::fourCC("FRDG") || (effect.mId == ESM::fourCC("FIDG") && effect.mMagnitude == 20))
             return resolveTargetDamage(store, enchantment->mEffects);
+        if (effect.mId == ESM::fourCC("FOSP") && effect.mRange == 2 && !effect.mArea && !effect.mScriptEffect
+            && effect.mMagnitude == 20 && effect.mDuration == 10
+            && enchantment->mFormKey == ESM::FormKey::content("Oblivion.esm", 0x8875)
+            && store.get<ESM4::Book>().findFormKey(ESM::RefId(book.mId)) == ESM::FormKey::content("Oblivion.esm", 0x8874))
+        {
+            const auto* definition = ingredientEffectDefinition(store, effect.mId);
+            if (!definition || !definition->mData) return {};
+            const auto& data = *definition->mData;
+            // The effect definition owns the actor value. The shipped
+            // scroll's EFIT value is Health rather than Magicka.
+            if (data.mAssociatedData != 9 || data.mSchool != 5 || data.mResistanceActorValue != -1
+                || (data.mFlags & 0x42) != 0x42 || (data.mFlags & 0x101)) return {};
+            return resolveUtilityProjectile(*definition, effect, 0);
+        }
         return {};
     }
 
@@ -1753,7 +1767,11 @@ namespace MWWorld
                 + std::to_string(sBeguileDuration) + "s on Target";
         if (!effect) return {};
         const auto* enchantment = world.getStore().get<ESM4::Enchantment>().search(book->mEnchantment);
-        return effect->mFullName + " " + std::to_string(enchantment->mEffects.front().mMagnitude) + " pts on Target";
+        const auto& applied = enchantment->mEffects.front();
+        auto description = effect->mFullName + " " + std::to_string(applied.mMagnitude) + " pts";
+        if (applied.mDuration)
+            description += " for " + std::to_string(applied.mDuration) + "s";
+        return description + " on Target";
     }
 
     bool selectOblivionScroll(MWBase::World& world, const Ptr& item, const Ptr& actor)
@@ -2469,7 +2487,10 @@ namespace MWWorld
                             << " player=" << isPlayer << " amount=" << amount;
                     }
                 }
-                else if (!target.isEmpty() && target.getClass().isActor()
+                // Elevate Magicka uses the scripted object contact above.
+                // Timed Fortify Magicka on actors needs an effect owner.
+                else if (projectile.mEffectCode != ESM::fourCC("FOSP")
+                    && !target.isEmpty() && target.getClass().isActor()
                     && !target.getClass().getCreatureStats(target).isDead())
                 {
                     const bool targetPlayer = target == player;
@@ -2657,7 +2678,8 @@ namespace MWWorld
             }
             const auto* cell = mStore.get<ESM4::Cell>().search(projectile.mCell);
             if (!damage || !cell || (cell->mFlags & ESM4::Rec_Deleted)
-                || damage->mEffectCode != projectile.mEffectCode || damage->mModel != projectile.mModel)
+                || damage->mEffectCode != projectile.mEffectCode || damage->mModel != projectile.mModel
+                || (projectile.mEffectCode == ESM::fourCC("FOSP") && damage->mMagnitude != projectile.mMagnitude))
                 throw std::invalid_argument("saved native magic projectile content no longer resolves");
         }
     }

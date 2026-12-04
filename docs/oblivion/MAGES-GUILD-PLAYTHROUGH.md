@@ -9,11 +9,11 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — All seven recommendations and University admission
 are complete. Bendu is an Evoker and has completed A Mage's Staff and
-Ulterior Motives. Continue Vahtacen's Secret from the stage-37
-`MagesGuildMageVahtacenPillarLeftCold` save in
-`build/bruma-integration/replay/mages-vahtacen-sever-cold-55/user/saves/Bendu_Olo`.
-The pillar accepted fire, frost and Sever Magicka. Restore the last
-scroll's cast and use Elevate Magicka to open the passage.
+Ulterior Motives. Continue Vahtacen's Secret from the stage-40
+`MagesGuildMageVahtacenLorselEntry` save in
+`build/bruma-integration/replay/mages-vahtacen-pillar-open-cold-56/user/saves/Bendu_Olo`.
+The four spells opened the pillar. Verify the wrong-spell trap response
+from the earlier save and recover the helmet in Vahtacen Lorsel.
 The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -675,3 +675,13 @@ sending the contact to ObScript. Bendu cast the scroll on the pillar.
 The `left` animation ran once without spending Magicka, and a fresh
 process retained `opened = 3`, stage 37 and one Elevate Magicka scroll.
 See `build/oblivion-compat/mages-guild/vahtacen-sever-runtime-55.log`.
+
+The Elevate Magicka (008874) projectile uses the winning Fortify Magicka
+definition's Magicka association and reaches the pillar's scripted
+contact. Bendu cast it from the restored three-hit checkpoint. The
+scroll was consumed without spending Magicka. The `right` animation ran,
+the original script set stage 40, and the stair blocker (0094B6) disabled.
+After a fresh load Bendu walked down the open stairway, used the stone
+door (04B77E) and saved inside Vahtacen Lorsel without damage or crime.
+See `build/oblivion-compat/mages-guild/vahtacen-elevate-runtime-56.log`.
+Timed Fortify Magicka on actors remains open.
