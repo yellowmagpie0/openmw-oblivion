@@ -37640,6 +37640,28 @@ TEST(OblivionWorldTest, FriendHitQueriesDoNotAllocateOwnersOrMaterializeColdActo
     EXPECT_EQ(world.captureOblivionRuntimeState().serializeBinary(), before);
 }
 
+TEST(OblivionWorldTest, ScriptGetRestrainedReadsTheActorFlagAcrossRestore)
+{
+    PopulatedMigrationFixture fixture;
+    auto& world = fixture.mWorld;
+    auto* scripts = world.getOblivionScriptManager();
+    ASSERT_TRUE(scripts);
+    const auto key = fixture.mActor.getCellRef().getFormKey();
+    const ObScript::ReferenceValue actor{ key, {} };
+    const auto query = [&] { return ObScript::asInteger(scripts->call("GetRestrained", actor, {}, {}, {})); };
+
+    EXPECT_EQ(query(), 0);
+    scripts->call("SetRestrained", actor, { std::int64_t{ 1 } }, {}, {});
+    EXPECT_EQ(query(), 1);
+
+    const auto saved = world.captureOblivionRuntimeState().serializeBinary();
+    scripts->call("SetRestrained", actor, { std::int64_t{ 0 } }, {}, {});
+    EXPECT_EQ(query(), 0);
+    readNativeSnapshot(fixture, ESM4::RuntimeState::deserializeBinary(saved));
+    ASSERT_NO_THROW(world.applyOblivionRuntimeState());
+    EXPECT_EQ(query(), 1);
+}
+
 TEST(OblivionWorldTest, NativeFloatDispositionWritesShareSavedModifiersWithoutChangingScriptFrameCache)
 {
     PopulatedMigrationFixture fixture;

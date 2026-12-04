@@ -4203,6 +4203,12 @@ namespace MWWorld
             trace(name + " actor=" + key.serialize() + " value=" + (value ? "true" : "false"));
             return std::int64_t(0);
         }
+        if (name == "getrestrained")
+        {
+            const auto* ai = oblivionAi();
+            const auto* state = ai ? ai->state(ESM4::runtimeReferenceKey(objectKey())) : nullptr;
+            return std::int64_t(state && state->mRestrained);
+        }
         if (name == "setrestrained")
         {
             const Ptr actor = objectPtr();
