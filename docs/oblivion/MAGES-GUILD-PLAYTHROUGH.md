@@ -8,10 +8,10 @@ favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — All seven recommendations and University admission
-are complete. Bendu is an Apprentice and A Mage's Staff is at stage 10.
-Continue from `MagesGuildMageStaffEastHills` in
-`build/bruma-integration/replay/mages-staff-wellspring-42/user/saves/Bendu_Olo`.
-Reach Wellspring Cave and recover the staff wood. The rest of the University
+are complete. Bendu is an Apprentice and A Mage's Staff is at stage 40.
+Continue from `MagesGuildMageStaffUniversityGateCrossed` in
+`build/bruma-integration/replay/mages-staff-university-fixed-43/user/saves/Bendu_Olo`.
+Take the unfinished staff to Delmar in the Chironasium. The rest of the University
 assignments and Arch-Mage quests remain open. Earana's linked spell quest
 remains available. Caminalda's NPC casting and the apprentice robe's worn
 enchantment remain fidelity gaps.
@@ -501,3 +501,27 @@ Bendu resumed from the healthy shore save, dropped the 150-weight Ring of
 Burden onto land through the inventory, and used Buoyancy on both legs of
 the crossing. He reached the east shore with 92 Health and no Swamp Fever.
 The ring drop and lake crossing saves are in `mages-staff-wellspring-42`.
+
+Bendu entered Wellspring Cave at stage 20, used Heal Minor Wounds along the
+cave route, and defeated the four encountered necromancers with Flare and
+Weak Fireball. Activating Zahrasha advanced stage 22. Bendu took her Wellspring
+Cave Key and used it on the locked grove door. Noveni's forced greeting
+(035548) started combat. Bendu found Eletta at stage 25, defeated Noveni
+and both grove necromancers with Flare, and took the unfinished staff from
+the stone chest at stage 30. He returned by fast travel and reported the
+attack to Raminus (0355A8) at stage 40.
+
+The University Iron Gate (06EE2A) stopped on the unsupported
+`GetPCExpelled` command at stage 40. ObScript now reads the player's
+existing faction expulsion state. A fresh process loaded the successful
+Raminus report, opened the gate through the stock script, and crossed it
+with the unfinished staff. The script closed the gate afterward. The
+replay checks are in
+`build/oblivion-compat/mages-guild/university-gate-runtime-43.log`. The
+replay binary has SHA-256
+`9d2fb141e58925541adcb396c9ec5afda3e822b67f6d56eaa5e4b7e44798feef`.
+All 17 selected faction and door checks passed with exact inventory
+agreement in `build/oblivion-compat/mages-guild/university-gate-engine-43/verification.json`.
+The next replay encountered a level-100 lock on the Chironasium entrance
+at stage 40 during Delmar's daytime service package. The original-game
+comparison for this entrance is open.

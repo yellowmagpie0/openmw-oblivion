@@ -485,6 +485,38 @@ TEST(OblivionDialogueMenu, ScriptFactionRankSharesBaseAndRestoresMembershipWitho
     }
 }
 
+TEST(OblivionDialogueMenu, ScriptGetPCExpelledReadsPlayerFactionState)
+{
+    for (bool shifted : {false, true})
+    {
+        MenuFixture f(ESM4::INFO_SayOnce, shifted);
+        auto& world = f.mFixture.mWorld;
+        ESM4::Faction faction{};
+        faction.mId = {0xd00, f.mActor.get<ESM4::Npc>()->mBase->mId.mContentFile};
+        faction.mFormKey = key(0xd00);
+        world.getStore().getWritable<ESM4::Faction>().insertStatic(faction, faction.mFormKey);
+
+        auto& scripts = *world.getOblivionScriptManager();
+        ObScript::RuntimeContext context;
+        context.mSelf = f.mActor.getCellRef().getFormKey();
+        const ObScript::Value fact = ObScript::ReferenceValue{faction.mFormKey, {}};
+        const auto expelled = [&] {
+            return ObScript::asInteger(scripts.call("GetPCExpelled", {}, {fact}, context, {}));
+        };
+        const auto player = world.getPlayerPtr();
+        auto& stats = player.getClass().getNpcStats(player);
+        const ESM::RefId factionId(faction.mId);
+
+        EXPECT_EQ(expelled(), 0);
+        stats.expell(factionId, false);
+        EXPECT_EQ(expelled(), 1);
+        EXPECT_EQ(ObScript::asInteger(scripts.call("GetPCExpelled", {},
+            {ObScript::ReferenceValue{key(0xd01), {}}}, context, {})), 0);
+        stats.clearExpelled(factionId);
+        EXPECT_EQ(expelled(), 0);
+    }
+}
+
 TEST(OblivionDialogueMenu, ActualLoaderResolvesChoicesAfterResultsAndRejectsStaleCallbacks)
 {
     for (const bool shifted : {false, true})

@@ -4701,6 +4701,15 @@ namespace MWWorld
             const auto member = name == "getpcinfaction" ? ESM::FormKey::dynamic("player", 1) : objectKey();
             return std::int64_t(faction && mWorld.isInOblivionFaction(member, *faction));
         }
+        if (name == "getpcexpelled")
+        {
+            const auto faction = keyFromValue(argument(0));
+            const auto* definition = faction ? mStore.search<ESM4::Faction>(*faction) : nullptr;
+            const Ptr player = mWorld.getPlayerPtr();
+            return std::int64_t(definition && !(definition->mFlags & ESM4::Rec_Deleted) && !player.isEmpty()
+                && player.getClass().isNpc()
+                && player.getClass().getNpcStats(player).getExpelled(ESM::RefId(definition->mId)));
+        }
         if (name == "getfactionrankdifference")
         {
             const auto faction = keyFromValue(argument(0));
