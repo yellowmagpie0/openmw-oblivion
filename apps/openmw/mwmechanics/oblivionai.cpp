@@ -271,6 +271,12 @@ namespace MWMechanics
                 && package.mLocationData.mRadius == 0;
         }
 
+        bool wandersAtCurrentLocation(const ESM4::AIPackage& package)
+        {
+            return package.mPackageType == ESM4::AIPackageType::Wander
+                && package.mLocationData.mKind == ESM4::PackageLocationKind::CurrentLocation;
+        }
+
         void restrictWanderToReferenceRoom(const MWWorld::ESMStore& store, const ESM4::PackageLocation& location,
             const ESM4::PathgridGraph& graph, const osg::Vec3f& origin, std::vector<std::uint32_t>& candidates)
         {
@@ -1541,7 +1547,21 @@ namespace MWMechanics
         // A scripted placement can put the actor back on the approach side of
         // its previous door. The previous crossing no longer limits this route.
         live.mState.mDoorCooldown = 0.f;
-        if (live.mState.mPhase == ESM4::PackagePhase::Path || live.mState.mPhase == ESM4::PackagePhase::Door
+        const auto* current = package(live.mState.mPackage);
+        const bool reanchorWander = current && wandersAtCurrentLocation(*current)
+            && live.mState.mHasDestination && live.mState.mDestinationCell != live.mState.mCell;
+        if (reanchorWander)
+        {
+            live.mDestination.reset();
+            live.mDestinationCell = {};
+            live.mState.mDestinationCell = {};
+            live.mState.mDestinationPosition = {};
+            live.mState.mHasDestination = false;
+            live.mState.mTarget = {};
+            live.mState.mTargetBase = {};
+            live.mState.mBoundary = ESM4::PhaseBoundary::None;
+        }
+        if (reanchorWander || live.mState.mPhase == ESM4::PackagePhase::Path || live.mState.mPhase == ESM4::PackagePhase::Door
             || live.mState.mPhase == ESM4::PackagePhase::Stalled)
         {
             live.mState.mDoor = {};
@@ -3895,6 +3915,8 @@ namespace MWMechanics
 
         if (record.mPackageType == ESM4::AIPackageType::Wander)
         {
+            if (wandersAtCurrentLocation(record) && record.mLocationData.mRadius == 0)
+                return setCurrentDestination();
             ESM::FormKey centreCell = live.mState.mCell;
             osg::Vec3f origin = actorPosition;
             if (wandersAtEditorLocation(record))
@@ -4448,6 +4470,8 @@ namespace MWMechanics
 
         if (record.mPackageType == ESM4::AIPackageType::Wander)
         {
+            if (wandersAtCurrentLocation(record) && record.mLocationData.mRadius == 0)
+                return setCurrentDestination();
             if (wandersAtEditorLocation(record) || wandersAtReference(record))
                 return resolveUnloadedDestination(record, live);
             if (const auto node = chooseWanderNode(actor, record, live))
@@ -10347,7 +10371,27 @@ namespace MWMechanics
                 if (const ESM4::AIPackage* selected = package(saved.mPackage))
                     if (!live.mSelectedWindow)
                         live.mSelectedWindow = selected->mScheduleData.activeWindow(restoredNow);
-            if (saved.mHasDestination)
+            const auto* selected = package(saved.mPackage);
+            const bool reanchorWander = saved.mHasDestination && selected && wandersAtCurrentLocation(*selected)
+                && (saved.mDestinationCell != saved.mCell
+                    || (selected->mLocationData.mRadius == 0
+                        && distanceSquared(saved.mDestinationPosition.asVec3(), saved.mLastValidPosition.asVec3())
+                            > sArrivalTolerance * sArrivalTolerance));
+            if (reanchorWander)
+            {
+                live.mState.mPhase = ESM4::PackagePhase::Resolve;
+                live.mState.mBoundary = ESM4::PhaseBoundary::None;
+                live.mState.mTarget = {};
+                live.mState.mTargetBase = {};
+                live.mState.mDoor = {};
+                live.mState.mPathgrid = {};
+                live.mState.mPathNode = 0;
+                live.mState.mRouteGeneration = 0;
+                live.mState.mDestinationCell = {};
+                live.mState.mDestinationPosition = {};
+                live.mState.mHasDestination = false;
+            }
+            else if (saved.mHasDestination)
             {
                 live.mDestination = osg::Vec3f(saved.mDestinationPosition.pos[0],
                     saved.mDestinationPosition.pos[1], saved.mDestinationPosition.pos[2]);

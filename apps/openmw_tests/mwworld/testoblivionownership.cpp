@@ -492,6 +492,42 @@ TEST(OblivionOwnership, UnloadedWanderResumesItsRouteAfterGreetingThePlayer)
     EXPECT_TRUE(resumed->mTarget.isNull());
 }
 
+TEST(OblivionOwnership, CurrentLocationWanderDropsOldCellRouteAndHoldsAtZeroRadius)
+{
+    TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, packageDoorRecords(0x800), 11);
+    auto& world = fixture.mWorld;
+    setupPlayer(world);
+    installDoorPackage(world, 0);
+    auto wander = *world.getStore().search<ESM4::AIPackage>(key(0xb40));
+    wander.mLocationData.mKind = ESM4::PackageLocationKind::CurrentLocation;
+    wander.mLocationData.mRadius = 0;
+    world.getStore().getWritable<ESM4::AIPackage>().insertStatic(wander, wander.mFormKey);
+
+    ESM4::Pathgrid pathgrid{};
+    pathgrid.mFormKey = key(0xb42);
+    pathgrid.mData = 1;
+    pathgrid.mNodes = {{512, 0, 0, 0, 0, 0}};
+    world.getStore().getOblivionPathgridService().registerPathgrid(pathgrid, key(0xb10));
+
+    auto saved = packageArrivalState(world);
+    auto& actor = saved.mActorAi.front();
+    actor.mCell = actor.mLastValidCell = key(0xb10);
+    actor.mPhase = ESM4::PackagePhase::Wait;
+    auto& ai = *world.getOblivionAiService();
+    ai.restore(ESM4::RuntimeState::deserializeBinary(saved.serializeBinary()));
+    const auto* placed = ai.state(actor.mActor);
+    ASSERT_NE(placed, nullptr);
+    EXPECT_EQ(placed->mPhase, ESM4::PackagePhase::Resolve);
+    EXPECT_FALSE(placed->mHasDestination);
+    for (int step = 0; step < 8 && !ai.state(actor.mActor)->mHasDestination; ++step)
+        ai.updateUnloaded(.25f);
+    const auto* holding = ai.state(actor.mActor);
+    ASSERT_NE(holding, nullptr);
+    ASSERT_TRUE(holding->mHasDestination);
+    EXPECT_EQ(holding->mDestinationCell, actor.mCell);
+    EXPECT_EQ(holding->mDestinationPosition.asVec3(), actor.mLastValidPosition.asVec3());
+}
+
 TEST(OblivionOwnership, PackageDoorEndRelocksOnceAndRestoredWaitDoesNotReplayArrival)
 {
     TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, packageDoorRecords(0x800), 11);

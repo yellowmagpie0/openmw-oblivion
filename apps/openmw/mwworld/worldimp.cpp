@@ -2507,6 +2507,7 @@ namespace MWWorld
                         || reference.mCustomState.contains("native.package.lock_projection_pending")
                         || reference.mCustomState.contains(OblivionScriptManager::NoRumorsKey)
                         || reference.mCustomState.contains("obscript.unconscious")
+                        || reference.mCustomState.contains("obscript.force_run")
                         || reference.mCustomState.contains("native.levelled_actor.level")
                         || isUnresolvedOblivionLevelledPlacement(mStore, reference))
                     && !captured.contains(reference.mKey))
@@ -4765,6 +4766,11 @@ namespace MWWorld
             legacyDead = *dead;
         }
         mOblivionCombat->initializeNonPlayerActor(actor, mStore, playerLevel, process, legacyDead, activate, reference);
+        bool forceRun = false;
+        if (reference)
+            if (const auto saved = reference->mCustomState.find("obscript.force_run"); saved != reference->mCustomState.end())
+                forceRun = saved->second == ESM4::RuntimeValue(true);
+        actor.getClass().getCreatureStats(actor).setMovementFlag(MWMechanics::CreatureStats::Flag_ForceRun, forceRun);
         if (marker)
             reference->mCustomState.erase(*marker);
         updateOblivionBoundEquipment(actor);

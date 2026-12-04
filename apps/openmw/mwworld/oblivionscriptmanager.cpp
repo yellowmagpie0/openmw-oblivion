@@ -4286,6 +4286,46 @@ namespace MWWorld
             return std::int64_t(isUnconscious(objectKey()));
         if (name == "getisghost")
             return std::int64_t(isGhost(objectKey()));
+        if (name == "getforcerun" || name == "setforcerun")
+        {
+            constexpr char flag[] = "obscript.force_run";
+            const auto key = ESM4::runtimeReferenceKey(objectKey());
+            if (name == "getforcerun")
+                return std::int64_t(actorFlag(key, flag));
+            if (arguments.size() != 1)
+                throw ObScript::RuntimeError("OBSV117", "SetForceRun requires an int32 flag", name);
+            const auto value = ObScript::asInteger(argument(0));
+            if (value < std::numeric_limits<std::int32_t>::min() || value > std::numeric_limits<std::int32_t>::max())
+                throw ObScript::RuntimeError("OBSV117", "SetForceRun requires an int32 flag", name);
+            const bool forceRun = value != 0;
+            if (key == ESM::FormKey::dynamic("player", 1))
+            {
+                if (!mWorld.mOblivionRuntimeState)
+                    mWorld.mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+                auto& values = mWorld.mOblivionRuntimeState->mPlayer.mActorValues;
+                if (forceRun)
+                    values[flag] = 1;
+                else
+                    values.erase(flag);
+            }
+            else
+            {
+                const auto base = mWorld.getOblivionReferenceBaseKey(key);
+                if (!base || (!mStore.search<ESM4::Npc>(*base) && !mStore.search<ESM4::Creature>(*base)))
+                    return std::int64_t(0);
+                auto* state = referenceState(key);
+                if (!state)
+                    return std::int64_t(0);
+                if (forceRun)
+                    state->mCustomState[flag] = true;
+                else
+                    state->mCustomState.erase(flag);
+            }
+            if (const auto actor = ptrFor(key); !actor.isEmpty())
+                actor.getClass().getCreatureStats(actor).setMovementFlag(MWMechanics::CreatureStats::Flag_ForceRun, forceRun);
+            trace(name + " actor=" + key.serialize() + " value=" + (forceRun ? "true" : "false"));
+            return std::int64_t(1);
+        }
         if (name == "setunconscious" || name == "setghost")
         {
             const char* flag = name == "setghost" ? "obscript.ghost" : "obscript.unconscious";

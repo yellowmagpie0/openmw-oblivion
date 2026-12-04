@@ -36537,7 +36537,7 @@ TEST(OblivionWorldTest, AutomaticResponseRunsOneResultAfterMissingAudioWithMulti
 
 TEST(OblivionWorldTest, ScriptedSpeechRunsResponseResultsWithoutAudioAndFiltersSpokenInfoBeforeRandomConditions)
 {
-    for (const bool sayTo : {false, true}) for (unsigned scenario = 0; scenario < 9; ++scenario)
+    for (const bool sayTo : {false, true}) for (unsigned scenario = 0; scenario < 10; ++scenario)
     {
         SCOPED_TRACE(sayTo);
         SCOPED_TRACE(scenario);
@@ -36563,8 +36563,9 @@ TEST(OblivionWorldTest, ScriptedSpeechRunsResponseResultsWithoutAudioAndFiltersS
         std::string script;
         if (scenario != 3)
             script = sub(ESM::fourCC("SCTX"), scenario == 4
-                ? "SetForceRun 1\nSetStage VoiceQuest 10\n"
-                : scenario == 8 ? "SetAlert 1\nSetStage VoiceQuest 10\n" : "SetStage VoiceQuest 10\n");
+                ? "SetForceSneak 1\nSetStage VoiceQuest 10\n"
+                : scenario == 8 ? "SetAlert 1\nSetStage VoiceQuest 10\n"
+                : scenario == 9 ? "SetForceRun -1\nSetStage VoiceQuest 10\n" : "SetStage VoiceQuest 10\n");
         const auto info = record(ESM4::REC_INFO, 0x902,
             sub(ESM::fourCC("DATA"), std::string{'\x02', '\0', static_cast<char>(flags)})
             + sub(ESM::fourCC("QSTI"), bytes(std::uint32_t{0x900}))
@@ -36573,7 +36574,15 @@ TEST(OblivionWorldTest, ScriptedSpeechRunsResponseResultsWithoutAudioAndFiltersS
             + bytes(std::uint32_t{0x901}) + bytes(std::uint32_t{7}) + bytes(std::uint32_t{}) + info;
         NativeWorldFixture fixture(false, false, false, {}, {}, quest + topic + group, 4);
         auto& world = fixture.mWorld;
-        const auto actor = addNativeNpc(fixture, 0xa00);
+        auto actor = addNativeNpc(fixture, 0xa00);
+        if (scenario == 9)
+        {
+            const auto state = captureNativeActorState(fixture, actor);
+            TestingOpenMW::prepareNativeSnapshotPlayer(fixture, state);
+            auto& cell = world.getWorldModel().getCell(ESM::RefId(ESM::FormId{1, 0}));
+            world.getPlayer().setCell(&cell);
+            actor = actor.getCell()->moveTo(actor, &cell);
+        }
         world.getWorldModel().registerPtr(actor);
         ASSERT_TRUE(world.activateOblivionActor(actor));
         auto* scripts = world.getOblivionScriptManager(); ASSERT_NE(scripts, nullptr);
@@ -36594,6 +36603,9 @@ TEST(OblivionWorldTest, ScriptedSpeechRunsResponseResultsWithoutAudioAndFiltersS
         // Keep an unsupported-command failure (4), and prove the now-supported
         // SetAlert result continues to the quest command (8).
         EXPECT_EQ(world.getOblivionAlerted(context.mSelf), scenario == 8);
+        EXPECT_EQ(ObScript::asInteger(scripts->call("GetForceRun", {}, {}, context, {})), scenario == 9);
+        EXPECT_EQ(actor.getClass().getCreatureStats(actor).getMovementFlag(MWMechanics::CreatureStats::Flag_ForceRun),
+            scenario == 9);
         ESM4::RuntimeState snapshot;
         scripts->capture(snapshot);
         const bool attemptedVm = scenario != 2 && scenario != 3 && scenario != 5;

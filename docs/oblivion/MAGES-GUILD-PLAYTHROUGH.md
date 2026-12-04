@@ -7,14 +7,13 @@ activation and magic controls. Learn quest spells as they become available and
 favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
-**Current checkpoint** — Bruma, Chorrol, Skingrad, Cheydinhal and Bravil have
-sent their recommendations. The Anvil recommendation reached stage 40 after
-the overnight stay. Continue from `MagesGuildMageAnvilArielleBriefed.omwsave`
-in `build/bruma-integration/replay/mages-anvil-carahil-29/user/saves/Bendu_Olo`.
-The premature attack is fixed. The ambush still needs the running command and
-the corrected actor placements before the return to Carahil can be accepted. Leyawiin, the University assignments
-and the Arch-Mage quests still need gameplay verification. Earana's linked
-spell quest remains available.
+**Current checkpoint** — Bruma, Chorrol, Skingrad, Cheydinhal, Bravil and
+Anvil have sent their recommendations. Continue from
+`MagesGuildMageAnvilRecommendationCold.omwsave` in
+`build/bruma-integration/replay/mages-anvil-recommendation-final-37/user/saves/Bendu_Olo`.
+Leyawiin is next, then the University assignments and Arch-Mage quests.
+Earana's linked spell quest remains available. Caminalda's NPC frost casting
+remains an encounter fidelity gap.
 
 ## Bruma Recommendation
 
@@ -362,3 +361,45 @@ The 12 engine tests and 18 AI-condition tests in `anvil-package-query-33`
 passed with exact inventories. The CMake runtime and gameplay binary are
 byte-identical with SHA-256
 `0175c3639ea46c741f780844cc31a88c3e4d02b2d932afe5ed2e483f1c633efa`.
+
+### Road encounter and recommendation
+
+A second stage-40 replay exposed a stale Current Location Wander route.
+Roliand followed his old inn route after the quest placed him outside and
+blocked the doorway. Caminalda's zero-radius hold selected a distant pathgrid
+node. The original 1.2.0416 probe kept Roliand outside and measured Caminalda
+at the same position on successive road observations after terrain settling.
+The probe and executable hash are in `build/bruma-integration/replay/original-anvil-ambush-34`.
+Current Location Wander re-resolves its route after a scripted cross-cell
+placement, and a zero-radius hold uses its current position.
+
+The original `SetForceRun` command table entry (00B0E968) routes to 0050C290.
+The handler stores whether the signed argument is nonzero in the actor's
+force-run flag. The fork now persists that flag with its actor and uses it
+for the movement stance. The fresh normal replay restored the checkpoint
+before sleep, left the inn directly, kept both battlemages outside and
+found Caminalda within 63 world units of her authored marker. Her greeting
+(030206) ran before her combat, followed by the battlemages.
+
+Bendu used Frost Shell and killed Caminalda with two landed Flares after
+moving past a rock that blocked the first shots. Her death advanced the
+journal to stage 50. Arielle and Roliand survived. Carahil's Rogue Mage
+response (03020C) awarded the recommendation and one Fame, disabled
+both battlemages and stopped the quest at stage 100. The fresh process
+retained all six completed recommendations, Fame 7, two Frost Shell
+scrolls and an empty crime ledger. See `anvil-ambush-runtime-34.log`
+under `build/oblivion-compat/mages-guild`.
+
+Caminalda used unarmed combat in this run. Her stock spell list includes a
+leveled target frost spell (0274B7), so using native NPC frost casting to
+exercise Frost Shell's resistance in the ambush remains open.
+[Original encounter guide](https://www.supercheats.com/guides/the-elder-scrolls-iv-oblivion/anvil-recommendation).
+
+The 13 selected ownership and scripted speech tests passed with exact
+inventory agreement in `anvil-ambush-exact-38`. That test binary rebuilt the
+corrected scripted-speech fixture and reused the CMake-built ownership test
+object. The ambush ran on SHA-256
+`871e7293e7ebf69358f55ae58d1f3e2b286ca326ee6dd6e9d6d07b61093c27ef`.
+The final cold binary preserves force-run flags for unloaded actors and has
+SHA-256 `240dfa4ab1e5f07c62e0284a29cd801543633e6290a8e0e80045ff6ee04fa8da`.
+The final cold receipt is `anvil-ambush-runtime-37.log`.
