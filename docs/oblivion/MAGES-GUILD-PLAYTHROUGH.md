@@ -7,11 +7,12 @@ activation and magic controls. Learn quest spells as they become available and
 favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
-**Current checkpoint** — Bruma's recommendation is complete. Continue the
-Mage run from `MagesGuildMageBrumaRecommendedCold.omwsave` in
-`build/bruma-integration/replay/mages-bruma-complete-cold-08/user/saves/Bendu_Olo`.
-Chorrol is next on the route. Six recommendations, the University assignments,
-and the Arch-Mage quests still need gameplay verification.
+**Current checkpoint** — Bruma and Chorrol have sent their recommendations.
+Continue the Mage run from `MagesGuildMageChorrolRecommendationCold.omwsave` in
+`build/bruma-integration/replay/mages-chorrol-cold-13/user/saves/Bendu_Olo`.
+Skingrad is next because Erthor's rescue calls for spell combat. Five
+recommendations, the University assignments, and the Arch-Mage quests still
+need gameplay verification. Earana's linked spell quest remains available.
 
 ## Bruma Recommendation
 
@@ -137,3 +138,28 @@ Dispel. The check is in `bruma-timed-chameleon-cold-11.log`. The 212 selected
 component tests and 12 selected engine tests passed in `night-engine-11`.
 All 641 Python tests passed in `night-python-10`. The final C++ build uses the
 same gameplay logic and fixes the shared save-test offsets for schema 118.
+
+## Chorrol Recommendation
+
+Bendu fast-travelled from Bruma to Chorrol and asked Teekeeus about his
+recommendation. Teekeeus directed Bendu to Earana (stage 5). Her offer
+advanced the quest to stage 15 and enabled the Charred Remains at Cloud Top.
+Reporting the offer to Teekeeus advanced it to stage 20 and revealed Cloud
+Top on the map. The dialogue and stage-20 checkpoint are in
+`build/bruma-integration/replay/mages-bruma-final-build-11`.
+
+Bendu walked out the north gate and up to Cloud Top with Flare selected.
+Taking the book from the Charred Remains advanced the quest to stage 30.
+The save in `build/bruma-integration/replay/mages-cloud-top-12` shows the body
+inventory empty, the book carried, and Cloud Top discovered.
+
+After returning to Chorrol, Bendu gave the book to Teekeeus. The authored
+result transferred the sole copy, granted the recommendation, and stopped
+the stage-100 quest. A fresh process preserved both recommendations, the
+book transfer, Cloud Top's discovery, and the unchanged crime state. The
+turn-in and cold save are in `build/bruma-integration/replay/mages-chorrol-turnin-13`
+and `mages-chorrol-cold-13`. The save and trace verification is in
+`build/oblivion-compat/mages-guild/chorrol-recommendation-13.log`. The gameplay
+binary has SHA-256
+`643585a86bd1c2699b66dd5ea00cb97cb73a265e352eb81010bba8dc2df16b75`.
+Earana's spell follow-up starts from this save.
