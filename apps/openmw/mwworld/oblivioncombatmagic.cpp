@@ -1593,6 +1593,21 @@ namespace MWWorld
         return {};
     }
 
+    const ESM4::SpellEffect* resolveOblivionTouchMagickaDamageScroll(const ESMStore& store, const ESM4::Book& book)
+    {
+        const auto* enchantment = resolveSingleScrollEnchantment(store, book);
+        if (!enchantment) return nullptr;
+        const auto& effect = enchantment->mEffects.front();
+        if (effect.mId != ESM::fourCC("DGSP") || effect.mRange != 1 || effect.mDuration || effect.mArea
+            || effect.mActorValue != 9 || effect.mScriptEffect) return nullptr;
+        const auto* definition = ingredientEffectDefinition(store, effect.mId);
+        if (!definition || !definition->mData) return nullptr;
+        const auto& data = *definition->mData;
+        if (data.mAssociatedData != 9 || data.mSchool != 2 || data.mResistanceActorValue != 64
+            || (data.mFlags & 0x21) != 0x21 || (data.mFlags & 0x100)) return nullptr;
+        return &effect;
+    }
+
     std::optional<ESM::FormKey> resolveOblivionScrollChameleon(const ESMStore& store, const ESM4::Book& book)
     {
         const auto* enchantment = resolveSingleScrollEnchantment(store, book);
@@ -1636,6 +1651,12 @@ namespace MWWorld
     bool supportsOblivionSelfScroll(const ESMStore& store, const ESM4::Book& book)
     {
         return supportsOblivionFrostShell(store, book) || resolveOblivionScrollChameleon(store, book).has_value();
+    }
+
+    bool supportsOblivionScrollCast(const ESMStore& store, const ESM4::Book& book)
+    {
+        return resolveOblivionScrollProjectile(store, book) || supportsOblivionSelfScroll(store, book)
+            || resolveOblivionTouchMagickaDamageScroll(store, book);
     }
 
     bool releaseOblivionSelfScroll(MWBase::World& world, const ESM::FormKey& scroll)
@@ -1707,7 +1728,8 @@ namespace MWWorld
 
     std::string describeOblivionScroll(MWBase::World& world, const ConstPtr& item)
     {
-        const auto* book = world.getStore().get<ESM4::Book>().search(item.getCellRef().getRefId());
+        const auto& store = world.getStore();
+        const auto* book = store.get<ESM4::Book>().search(item.getCellRef().getRefId());
         if (book && supportsOblivionFrostShell(world.getStore(), *book))
         {
             const auto* effect = ingredientEffectDefinition(world.getStore(), ESM::fourCC("FRSH"));
@@ -1716,6 +1738,11 @@ namespace MWWorld
         const auto damage = book ? resolveOblivionScrollProjectile(world.getStore(), *book) : std::nullopt;
         if (!damage)
         {
+            if (const auto* touch = book ? resolveOblivionTouchMagickaDamageScroll(store, *book) : nullptr)
+            {
+                const auto* effect = ingredientEffectDefinition(store, touch->mId);
+                return effect->mFullName + " " + std::to_string(touch->mMagnitude) + " pts on Touch";
+            }
             if (!book || !resolveOblivionScrollChameleon(world.getStore(), *book)) return {};
             const auto* effect = ingredientEffectDefinition(world.getStore(), ESM::fourCC("CHML"));
             return effect ? effect->mFullName + " 25 pts for 30s on Self" : std::string{};
@@ -1737,8 +1764,7 @@ namespace MWWorld
         if (item.getContainerStore() != &inventory) return false;
         const auto* book = world.getStore().get<ESM4::Book>().search(item.getCellRef().getRefId());
         const auto key = world.getStore().get<ESM4::Book>().findFormKey(item.getCellRef().getRefId());
-        if (!book || !key || (!resolveOblivionScrollProjectile(world.getStore(), *book)
-            && !supportsOblivionSelfScroll(world.getStore(), *book))) return false;
+        if (!book || !key || !supportsOblivionScrollCast(world.getStore(), *book)) return false;
         for (auto it = inventory.begin(); it != inventory.end(); ++it)
             if (*it == item)
             {
@@ -1761,8 +1787,7 @@ namespace MWWorld
         const auto& store = world.getStore();
         const auto* book = store.get<ESM4::Book>().search(item.getCellRef().getRefId());
         const auto key = store.get<ESM4::Book>().findFormKey(item.getCellRef().getRefId());
-        if (!book || !key || cast.mSpell != *key || (!resolveOblivionScrollProjectile(store, *book)
-            && !supportsOblivionSelfScroll(store, *book))) return false;
+        if (!book || !key || cast.mSpell != *key || !supportsOblivionScrollCast(store, *book)) return false;
         auto& inventory = actor.getClass().getInventoryStore(actor);
         if (item.getContainerStore() != &inventory) return false;
         MWBase::Environment::get().getWorldModel()->registerPtr(item);
@@ -1900,19 +1925,50 @@ namespace MWWorld
         return true;
     }
 
-    static std::optional<Ptr> touchSpellTarget(const ESMStore& store, MWPhysics::PhysicsSystem& physics, const Ptr& caster)
+    static std::optional<Ptr> touchSpellContact(const MWBase::World& world, const Ptr& caster)
     {
-        const float reach = projectileSetting(magicSettings(store), "fMagicDefaultTouchDistance", 256.f);
+        const auto* physics = world.getRayCasting();
+        if (!physics) return std::nullopt;
+        const float reach = projectileSetting(magicSettings(world.getStore()), "fMagicDefaultTouchDistance", 256.f);
         osg::Vec3f origin = caster.getRefData().getPosition().asVec3();
-        origin.z() += physics.getRenderingHalfExtents(caster).z() * 1.7f;
+        origin.z() += world.getHalfExtents(caster, true).z() * 1.7f;
         const auto& rotation = caster.getRefData().getPosition().rot;
         osg::Vec3f direction = (osg::Quat(rotation[0], osg::Vec3f(-1, 0, 0))
             * osg::Quat(rotation[2], osg::Vec3f(0, 0, -1))) * osg::Vec3f(0, 1, 0);
         if (direction.normalize() == 0) return std::nullopt;
-        const auto hit = physics.castRay(origin, origin + direction * reach, {caster}, {},
+        const auto hit = physics->castRay(origin, origin + direction * reach, {caster}, {},
             0xff, MWPhysics::CollisionType_Projectile);
-        return hit.mHit && !hit.mHitObject.isEmpty() && hit.mHitObject.getClass().isActor()
-            ? hit.mHitObject : Ptr{};
+        return hit.mHit ? hit.mHitObject : Ptr{};
+    }
+
+    bool releaseOblivionTouchMagickaDamageScroll(
+        World& world, const ESM::FormKey& scroll, ESM::FormKey& hitTarget, ESM::FormKey& hitEffect)
+    {
+        auto* combat = world.getOblivionCombatService();
+        const auto caster = ESM::FormKey::dynamic("player", 1);
+        const auto* cast = combat ? combat->findSpellCast(caster) : nullptr;
+        const auto& store = world.getStore();
+        const auto* book = store.get<ESM4::Book>().search(scroll);
+        const auto* damage = book ? resolveOblivionTouchMagickaDamageScroll(store, *book) : nullptr;
+        if (!cast || cast->mSpell != scroll || cast->mReleased || cast->mCost != 0 || !damage) return false;
+        const auto contact = touchSpellContact(world, world.getPlayerPtr());
+        if (!contact) return false;
+        if (contact->isEmpty()) return true;
+        const auto key = contact->getCellRef().getFormKey();
+        if (contact->getClass().isActor())
+        {
+            const auto* life = combat->findActorLife(key);
+            if (!life || life->mPhase != ESM4::ActorLifePhase::Alive) return true;
+            const float resistance = combat->getNonPlayerValue(*contact, 64);
+            const float magnitude = damage->mMagnitude * std::max(0.f, 1.f - resistance / 100.f);
+            if (magnitude <= 0) return true;
+            combat->changeNonPlayerValue(*contact, 9, ESM4::ActorValueModifier::Damage, -magnitude);
+        }
+        hitTarget = key;
+        hitEffect = ingredientEffectDefinition(store, damage->mId)->mFormKey;
+        Log(Debug::Info) << "M16 Magicka damage touch: scroll=" << scroll.serialize()
+            << " target=" << hitTarget.serialize();
+        return true;
     }
 
     bool World::releaseOblivionPlayerAbsorbFatiguePower(const ESM::FormKey& spellKey, Ptr& hitTarget)
@@ -1925,9 +1981,10 @@ namespace MWWorld
         const auto time = getTimeStamp();
         const double gameHours = double(time.getDay()) * 24. + time.getHour();
         if (!mOblivionCombat->canUsePlayerPower(spellKey, gameHours)) return false;
-        const auto contact = touchSpellTarget(mStore, *mPhysics, actor);
+        const auto contact = touchSpellContact(*this, actor);
         if (!contact) return false;
         auto target = *contact;
+        if (!target.isEmpty() && !target.getClass().isActor()) target = {};
         float magnitude = 100.f;
         if (!target.isEmpty())
         {
@@ -1968,9 +2025,10 @@ namespace MWWorld
         values.mValues[9] = ESM4::changeActorValueModifier(values.mValues[9], values.mOwner, 9,
             ESM4::ActorValueModifier::Damage, -cast->mCost);
 
-        const auto contact = touchSpellTarget(mStore, *mPhysics, getPlayerPtr());
+        const auto contact = touchSpellContact(*this, getPlayerPtr());
         if (!contact) return false;
-        const auto target = contact->isEmpty() ? ESM::FormKey{} : contact->getCellRef().getFormKey();
+        const auto target = contact->isEmpty() || !contact->getClass().isActor()
+            ? ESM::FormKey{} : contact->getCellRef().getFormKey();
         const auto* life = mOblivionCombat->findActorLife(target);
         const auto* recipient = mOblivionCombat->findActorValues(target);
         float magnitude = 0.f;
@@ -2550,8 +2608,7 @@ namespace MWWorld
             const auto* winner = mStore.getFormKeyIndex().winner(cast.mSpell);
             if (book || (winner && winner->mRecordType == ESM4::REC_BOOK))
                 if (!book || actor != ESM::FormKey::dynamic("player", 1) || cast.mCost != 0
-                    || (!resolveOblivionScrollProjectile(mStore, *book)
-                        && !supportsOblivionSelfScroll(mStore, *book)))
+                    || !supportsOblivionScrollCast(mStore, *book))
                     throw std::invalid_argument("saved native scroll cast content no longer resolves");
         }
         for (const auto& [id, projectile] : state.mNativeMagicProjectiles)

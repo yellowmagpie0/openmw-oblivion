@@ -118,10 +118,10 @@ namespace MWGui
             {
                 const auto* book = store.get<ESM4::Book>().search(it->getCellRef().getRefId());
                 if (!book) continue;
+                const auto description = MWWorld::describeOblivionScroll(world, *it);
+                if (description.empty()) continue;
                 const auto projectile = MWWorld::resolveOblivionScrollProjectile(store, *book);
                 const bool frostShell = MWWorld::supportsOblivionFrostShell(store, *book);
-                if (!projectile && !frostShell && !MWWorld::resolveOblivionScrollChameleon(store, *book)) continue;
-                const auto description = MWWorld::describeOblivionScroll(world, *it);
                 const auto name = std::string(it->getClass().getName(*it));
                 if (Utf8Stream::lowerCaseUtf8(name + " " + description).find(filter) == std::string::npos) continue;
                 Spell entry;

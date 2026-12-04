@@ -10,10 +10,10 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 **Current checkpoint** — All seven recommendations and University admission
 are complete. Bendu is an Evoker and has completed A Mage's Staff and
 Ulterior Motives. Continue Vahtacen's Secret from the stage-37
-`MagesGuildMageVahtacenPillarBackwardCold` save in
-`build/bruma-integration/replay/mages-vahtacen-snowball-cold-53/user/saves/Bendu_Olo`.
-The pillar accepted fire and frost. Cast Sever Magicka and Elevate Magicka
-from Denel's chest after restoring their Magic menu and cast support.
+`MagesGuildMageVahtacenPillarLeftCold` save in
+`build/bruma-integration/replay/mages-vahtacen-sever-cold-55/user/saves/Bendu_Olo`.
+The pillar accepted fire, frost and Sever Magicka. Restore the last
+scroll's cast and use Elevate Magicka to open the passage.
 The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -664,3 +664,14 @@ scrolls. See `vahtacen-snowball-runtime-53.log` under
 `build/oblivion-compat/mages-guild`. The two remaining scrolls are absent
 from the Magic menu. The trap stones' deferred Shock casts remain open
 for a wrong-spell replay after the intended solution works.
+All 42 selected engine checks and the selected projectile component
+check passed with exact inventory agreement in
+`vahtacen-snowball-engine-53/verification.json` under the same directory.
+
+Sever Magicka (088883) uses thirty points of Damage Magicka on Touch.
+The fork now shares scroll eligibility across inventory use, the Magic
+menu and cast selection. The touch cast publishes its release before
+sending the contact to ObScript. Bendu cast the scroll on the pillar.
+The `left` animation ran once without spending Magicka, and a fresh
+process retained `opened = 3`, stage 37 and one Elevate Magicka scroll.
+See `build/oblivion-compat/mages-guild/vahtacen-sever-runtime-55.log`.

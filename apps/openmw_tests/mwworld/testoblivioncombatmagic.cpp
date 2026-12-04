@@ -1080,6 +1080,35 @@ TEST(OblivionMagicContent, SnowballSpellAndScrollLoadTheWinningFrostProjectile)
     EXPECT_FALSE(MWWorld::resolveOblivionScrollProjectile(fixture.mStore, *loadedScroll));
 }
 
+TEST(OblivionMagicContent, SeverMagickaLoadsTheWinningTouchDamage)
+{
+    constexpr auto damage = ESM::fourCC("DGSP");
+    const auto enchantment = [&](std::uint32_t range) {
+        const auto effect = bytes(damage) + bytes(30u) + bytes(0u) + bytes(0u) + bytes(range) + bytes(9u);
+        return record(ESM4::REC_ENCH, 0x5c001,
+            sub(ESM::fourCC("ENIT"), bytes(0u) + bytes(19u) + bytes(19u) + bytes(0u))
+            + sub(ESM::fourCC("EFID"), bytes(damage)) + sub(ESM::fourCC("EFIT"), effect));
+    };
+    const auto scroll = record(ESM4::REC_BOOK, 0x88883,
+        sub(ESM::fourCC("DATA"), bytes(std::uint8_t{1}) + bytes(std::int8_t{-1}) + bytes(0u) + bytes(.1f))
+        + sub(ESM::fourCC("ENAM"), bytes(0x5c001u)));
+    const auto definition = record(ESM4::REC_MGEF, 0x1866,
+        sub(ESM::fourCC("EDID"), std::string("DGSP\0", 5))
+        + sub(ESM::fourCC("DATA"), bytes(0x01001475u) + bytes(2.45f) + bytes(9u) + bytes(2u) + bytes(64)
+            + std::string(44, '\0')));
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, {enchantment(1), scroll, definition});
+    const auto* loaded = fixture.mStore.get<ESM4::Book>().search(ESM::FormKey::content("oblivion.esm", 0x88883));
+    ASSERT_NE(loaded, nullptr);
+    const auto* touch = MWWorld::resolveOblivionTouchMagickaDamageScroll(fixture.mStore, *loaded);
+    ASSERT_NE(touch, nullptr);
+    EXPECT_EQ(touch->mId, damage);
+    EXPECT_EQ(touch->mMagnitude, 30);
+    EXPECT_FALSE(MWWorld::resolveOblivionScrollProjectile(fixture.mStore, *loaded));
+    fixture.load("patch.esp", {"oblivion.esm"}, {enchantment(2)});
+    EXPECT_EQ(MWWorld::resolveOblivionTouchMagickaDamageScroll(fixture.mStore, *loaded), nullptr);
+}
+
 TEST(OblivionMagicContent, OpenSpellLoadsTheAuthoredTargetProjectile)
 {
     constexpr auto open = ESM::fourCC("OPEN");

@@ -74,6 +74,7 @@
 #include <set>
 #include "oblivionai.hpp"
 #include "../mwworld/worldimp.hpp"
+#include "../mwworld/oblivionscriptmanager.hpp"
 #include "../mwworld/oblivionprofileservices.hpp"
 #include "../mwworld/oblivionactorstats.hpp"
 #include "../mwlua/localscripts.hpp"
@@ -2479,6 +2480,7 @@ namespace MWMechanics
                 const bool target = scroll ? MWWorld::resolveOblivionScrollProjectile(store, *scroll).has_value()
                     : open || (spell && MWWorld::resolveOblivionTargetSpellDamage(store, *spell).has_value());
                 const bool selfScroll = scroll && MWWorld::supportsOblivionSelfScroll(store, *scroll);
+                const bool touchScroll = scroll && MWWorld::resolveOblivionTouchMagickaDamageScroll(store, *scroll);
                 const bool charmPower = spell && MWWorld::resolveOblivionVoiceOfEmperor(store, *spell).has_value();
                 const bool greaterPower = charmPower || (spell && MWWorld::supportsOblivionStarOfWest(store, *spell));
                 const bool buoyancy = spell && MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
@@ -2486,7 +2488,7 @@ namespace MWMechanics
                 float cost = 0.f;
                 if (scroll)
                 {
-                    if (!key || (!target && !selfScroll) || item.getCellRef().getCount() < 1) return false;
+                    if (!key || (!target && !selfScroll && !touchScroll) || item.getCellRef().getCount() < 1) return false;
                 }
                 else
                 {
@@ -2532,7 +2534,7 @@ namespace MWMechanics
                         return false;
                     }
                 }
-                const bool touch = greaterPower || touchCharm;
+                const bool touch = greaterPower || touchCharm || touchScroll;
                 std::string group = (target || charmPower) ? "casttarget" : touch ? "casttouch" : "castself";
                 auto& inventory = mPtr.getClass().getInventoryStore(mPtr);
                 const auto weapon = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
@@ -2572,11 +2574,13 @@ namespace MWMechanics
                     || MWWorld::resolveOblivionTargetSpellDamage(store, *spell).has_value());
             const bool selfScroll = scroll && cast.mCost == 0
                 && MWWorld::supportsOblivionSelfScroll(store, *scroll);
+            const bool touchScroll = scroll && cast.mCost == 0
+                && MWWorld::resolveOblivionTouchMagickaDamageScroll(store, *scroll);
             const bool charmPower = spell && MWWorld::resolveOblivionVoiceOfEmperor(store, *spell).has_value();
             const bool greaterPower = charmPower || (spell && MWWorld::supportsOblivionStarOfWest(store, *spell));
             const bool buoyancy = spell && MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
             const bool touchCharm = spell && MWWorld::supportsOblivionCaptivate(store, *spell);
-            if ((!amounts && !target && !selfScroll && !greaterPower && !buoyancy && !touchCharm)
+            if ((!amounts && !target && !selfScroll && !touchScroll && !greaterPower && !buoyancy && !touchCharm)
                 || (!scroll && !ownsSpell(cast.mSpell)))
                 throw std::invalid_argument("pending native cast no longer has an owned supported spell");
             const float nextTime = static_cast<float>(std::min(double(cast.mDuration), double(cast.mElapsed) + duration));
@@ -2607,13 +2611,16 @@ namespace MWMechanics
                 ? MWWorld::prepareOblivionCharacterGenerationSkillUse(*world, 25, 1, 1.f)
                 : std::optional<ESM4::CharacterGenerationState>{};
             MWWorld::Ptr powerTarget;
+            ESM::FormKey touchTarget, touchEffect;
             bool charmApplied = false;
-            const auto update = (target || selfScroll || greaterPower || buoyancy || touchCharm)
+            const auto update = (target || selfScroll || touchScroll || greaterPower || buoyancy || touchCharm)
                 ? service->advanceItemCast(actor, duration,
                     [&] { return touchCharm ? world->releaseOblivionPlayerTouchCharm(cast.mSpell, power, charmApplied)
                         : charmPower ? world->releaseOblivionPlayerSpellProjectile(cast.mSpell, 1.f)
                         : greaterPower ? world->releaseOblivionPlayerAbsorbFatiguePower(cast.mSpell, powerTarget)
                         : selfScroll ? MWWorld::releaseOblivionSelfScroll(*world, cast.mSpell)
+                        : touchScroll ? MWWorld::releaseOblivionTouchMagickaDamageScroll(
+                              *world, cast.mSpell, touchTarget, touchEffect)
                         : buoyancy ? MWWorld::releaseOblivionBuoyancy(*world, *spell, power)
                         : world->releaseOblivionPlayerSpellProjectile(cast.mSpell, scroll ? 1.f : power); })
                 : service->advanceRestorationCast(mPtr, &world->getPlayer(), duration, magnitudes,
@@ -2639,6 +2646,9 @@ namespace MWMechanics
                                  : "You do not have enough Magicka to cast this spell.");
                 // Release ownership is committed before a hostile response can
                 // run authored combat callbacks. No callback can replay the transfer.
+                if (!touchTarget.isNull())
+                    if (auto* scripts = world->getOblivionScriptManager())
+                        scripts->dispatchObjectEvent(touchTarget, "onmagiceffecthit", actor, touchEffect);
                 if (update->mApplied && greaterPower && !powerTarget.isEmpty()
                     && powerTarget.getRefData().isEnabled() && powerTarget.getCellRef().getCount() > 0)
                 {

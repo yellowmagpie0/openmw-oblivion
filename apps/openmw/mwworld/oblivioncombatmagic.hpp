@@ -11,7 +11,7 @@
 #include <components/vfs/pathutil.hpp>
 #include <components/esm4/potionattributes.hpp>
 #include <components/esm4/ingredientuse.hpp>
-namespace ESM4 { struct EffectSetting; struct Enchantment; struct Potion; struct Ingredient; struct RuntimeState; struct Book; struct SpellCastState; struct Spell; struct Weapon; struct RuntimeReferenceState; }
+namespace ESM4 { struct EffectSetting; struct Enchantment; struct Potion; struct Ingredient; struct RuntimeState; struct Book; struct SpellCastState; struct Spell; struct SpellEffect; struct Weapon; struct RuntimeReferenceState; }
 namespace MWBase { class World; }
 
 namespace MWWorld
@@ -156,7 +156,7 @@ namespace MWWorld
         OblivionTargetDamage mDamage;
     };
 
-    // Admit complete instant, single-target fire/shock effects. These queries
+    // Admit complete instant, single-target elemental damage effects. These queries
     // resolve winning content only; they do not equip, spend charge or launch.
     std::optional<OblivionTargetDamage> resolveOblivionTargetSpellDamage(
         const ESMStore& store, const ESM4::Spell& spell);
@@ -167,12 +167,16 @@ namespace MWWorld
     std::optional<OblivionStaffCastInputs> resolveOblivionStaffCastInputs(
         const ESMStore& store, const ESM4::Weapon& weapon, const OblivionScriptManager* scripts = nullptr);
 
-    // Audited single-use BOOK/ENCH target-fire source. Item selection is
+    // Audited single-use BOOK/ENCH effects. Item selection is
     // independent of learned spells; the admitted cast owns its spent source.
     std::optional<OblivionTargetDamage> resolveOblivionScrollProjectile(const ESMStore& store, const ESM4::Book& book);
+    const ESM4::SpellEffect* resolveOblivionTouchMagickaDamageScroll(const ESMStore& store, const ESM4::Book& book);
+    bool releaseOblivionTouchMagickaDamageScroll(
+        World& world, const ESM::FormKey& scroll, ESM::FormKey& hitTarget, ESM::FormKey& hitEffect);
     std::optional<ESM::FormKey> resolveOblivionScrollChameleon(const ESMStore& store, const ESM4::Book& book);
     bool supportsOblivionFrostShell(const ESMStore& store, const ESM4::Book& book);
     bool supportsOblivionSelfScroll(const ESMStore& store, const ESM4::Book& book);
+    bool supportsOblivionScrollCast(const ESMStore& store, const ESM4::Book& book);
     bool releaseOblivionSelfScroll(MWBase::World& world, const ESM::FormKey& scroll);
     void validateOblivionSelfScrollEffects(const ESMStore& store, const ESM4::RuntimeState& state);
     std::string describeOblivionScroll(MWBase::World& world, const ConstPtr& item);
