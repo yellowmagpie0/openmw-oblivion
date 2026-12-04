@@ -170,8 +170,10 @@ namespace MWWorld
     // independent of learned spells; the admitted cast owns its spent source.
     std::optional<OblivionTargetDamage> resolveOblivionScrollProjectile(const ESMStore& store, const ESM4::Book& book);
     std::optional<ESM::FormKey> resolveOblivionScrollChameleon(const ESMStore& store, const ESM4::Book& book);
-    bool releaseOblivionScrollChameleon(MWBase::World& world, const ESM::FormKey& scroll);
-    void validateOblivionScrollChameleon(const ESMStore& store, const ESM4::RuntimeState& state);
+    bool supportsOblivionFrostShell(const ESMStore& store, const ESM4::Book& book);
+    bool supportsOblivionSelfScroll(const ESMStore& store, const ESM4::Book& book);
+    bool releaseOblivionSelfScroll(MWBase::World& world, const ESM::FormKey& scroll);
+    void validateOblivionSelfScrollEffects(const ESMStore& store, const ESM4::RuntimeState& state);
     std::string describeOblivionScroll(MWBase::World& world, const ConstPtr& item);
     bool selectOblivionScroll(MWBase::World& world, const Ptr& item, const Ptr& actor);
     bool beginOblivionScrollCast(MWBase::World& world, const Ptr& item, ESM4::SpellCastState cast);

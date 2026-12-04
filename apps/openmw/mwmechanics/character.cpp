@@ -2478,7 +2478,7 @@ namespace MWMechanics
                 const bool open = spell && MWWorld::resolveOblivionOpenSpell(store, *spell).has_value();
                 const bool target = scroll ? MWWorld::resolveOblivionScrollProjectile(store, *scroll).has_value()
                     : open || (spell && MWWorld::resolveOblivionTargetSpellDamage(store, *spell).has_value());
-                const bool chameleon = scroll && MWWorld::resolveOblivionScrollChameleon(store, *scroll).has_value();
+                const bool selfScroll = scroll && MWWorld::supportsOblivionSelfScroll(store, *scroll);
                 const bool charmPower = spell && MWWorld::resolveOblivionVoiceOfEmperor(store, *spell).has_value();
                 const bool greaterPower = charmPower || (spell && MWWorld::supportsOblivionStarOfWest(store, *spell));
                 const bool buoyancy = spell && MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
@@ -2486,7 +2486,7 @@ namespace MWMechanics
                 float cost = 0.f;
                 if (scroll)
                 {
-                    if (!key || (!target && !chameleon) || item.getCellRef().getCount() < 1) return false;
+                    if (!key || (!target && !selfScroll) || item.getCellRef().getCount() < 1) return false;
                 }
                 else
                 {
@@ -2570,13 +2570,13 @@ namespace MWMechanics
             const bool target = scroll ? cast.mCost == 0 && MWWorld::resolveOblivionScrollProjectile(store, *scroll).has_value()
                 : spell && (MWWorld::resolveOblivionOpenSpell(store, *spell).has_value()
                     || MWWorld::resolveOblivionTargetSpellDamage(store, *spell).has_value());
-            const bool chameleon = scroll && cast.mCost == 0
-                && MWWorld::resolveOblivionScrollChameleon(store, *scroll).has_value();
+            const bool selfScroll = scroll && cast.mCost == 0
+                && MWWorld::supportsOblivionSelfScroll(store, *scroll);
             const bool charmPower = spell && MWWorld::resolveOblivionVoiceOfEmperor(store, *spell).has_value();
             const bool greaterPower = charmPower || (spell && MWWorld::supportsOblivionStarOfWest(store, *spell));
             const bool buoyancy = spell && MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
             const bool touchCharm = spell && MWWorld::supportsOblivionCaptivate(store, *spell);
-            if ((!amounts && !target && !chameleon && !greaterPower && !buoyancy && !touchCharm)
+            if ((!amounts && !target && !selfScroll && !greaterPower && !buoyancy && !touchCharm)
                 || (!scroll && !ownsSpell(cast.mSpell)))
                 throw std::invalid_argument("pending native cast no longer has an owned supported spell");
             const float nextTime = static_cast<float>(std::min(double(cast.mDuration), double(cast.mElapsed) + duration));
@@ -2603,17 +2603,17 @@ namespace MWMechanics
             auto magnitudes = amounts.value_or(std::array<float, 3>{});
             const float power = (scroll || greaterPower) ? 1.f : oblivionCombatSpellPower(*world, mPtr);
             for (float& magnitude : magnitudes) magnitude *= power;
-            auto skillUse = amounts && !target && !chameleon && !greaterPower && !cast.mReleased && nextTime >= cast.mReleaseTime
+            auto skillUse = amounts && !target && !selfScroll && !greaterPower && !cast.mReleased && nextTime >= cast.mReleaseTime
                 ? MWWorld::prepareOblivionCharacterGenerationSkillUse(*world, 25, 1, 1.f)
                 : std::optional<ESM4::CharacterGenerationState>{};
             MWWorld::Ptr powerTarget;
             bool charmApplied = false;
-            const auto update = (target || chameleon || greaterPower || buoyancy || touchCharm)
+            const auto update = (target || selfScroll || greaterPower || buoyancy || touchCharm)
                 ? service->advanceItemCast(actor, duration,
                     [&] { return touchCharm ? world->releaseOblivionPlayerTouchCharm(cast.mSpell, power, charmApplied)
                         : charmPower ? world->releaseOblivionPlayerSpellProjectile(cast.mSpell, 1.f)
                         : greaterPower ? world->releaseOblivionPlayerAbsorbFatiguePower(cast.mSpell, powerTarget)
-                        : chameleon ? MWWorld::releaseOblivionScrollChameleon(*world, cast.mSpell)
+                        : selfScroll ? MWWorld::releaseOblivionSelfScroll(*world, cast.mSpell)
                         : buoyancy ? MWWorld::releaseOblivionBuoyancy(*world, *spell, power)
                         : world->releaseOblivionPlayerSpellProjectile(cast.mSpell, scroll ? 1.f : power); })
                 : service->advanceRestorationCast(mPtr, &world->getPlayer(), duration, magnitudes,

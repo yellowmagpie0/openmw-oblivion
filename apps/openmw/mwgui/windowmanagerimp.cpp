@@ -1760,7 +1760,7 @@ namespace MWGui
             const auto* book = item.isEmpty() ? nullptr
                 : mStore->get<ESM4::Book>().search(item.getCellRef().getRefId());
             if (!book || (!MWWorld::resolveOblivionScrollProjectile(*mStore, *book)
-                && !MWWorld::resolveOblivionScrollChameleon(*mStore, *book)))
+                && !MWWorld::supportsOblivionSelfScroll(*mStore, *book)))
                 throw std::invalid_argument("unsupported native selected magic item");
             mRuntime->mSelectedEnchantItem = item;
             mRuntime->mSelectedSpell = {};

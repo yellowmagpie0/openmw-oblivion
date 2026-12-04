@@ -1211,6 +1211,11 @@ namespace ESM4
                 || !std::isfinite(mBuoyancy->mMagnitude) || mBuoyancy->mMagnitude < 0
                 || !std::isfinite(mBuoyancy->mRemaining) || mBuoyancy->mRemaining <= 0))
             throw std::runtime_error("Invalid TES4 Buoyancy effect");
+        if (mFrostShell && (mOwner != ActorValueOwner::Player
+                || mFrostShell->mSpell != ESM::FormKey::content("Oblivion.esm", 0x888ef)
+                || mFrostShell->mMagnitude != 10.f || !std::isfinite(mFrostShell->mRemaining)
+                || mFrostShell->mRemaining <= 0 || mFrostShell->mRemaining > 30.f))
+            throw std::runtime_error("Invalid TES4 Frost Shell effect");
         std::set<ESM::FormKey> chameleonSources;
         for (const auto& effect : mScrollChameleon)
         {
@@ -2257,6 +2262,8 @@ namespace ESM4
                 throw std::runtime_error("Timed spell Chameleon requires schema119");
             if (mVersion < 120 && actor.mBuoyancy)
                 throw std::runtime_error("Buoyancy requires schema120");
+            if (mVersion < 121 && actor.mFrostShell)
+                throw std::runtime_error("Frost Shell requires schema121");
             if (mVersion < 117 && !actor.mMeleeEnchantmentModifiers.empty())
                 throw std::runtime_error("Timed melee enchantments require TES4 runtime v117");
             if (mVersion < 105 && !actor.mWeaponPoisonEffects.empty())
@@ -3872,6 +3879,16 @@ namespace ESM4
                         writer.floating(effect->mRemaining);
                     }
                 }
+                if (mVersion >= 121)
+                {
+                    writer.integer<std::uint8_t>(actor.mFrostShell.has_value());
+                    if (const auto& effect = actor.mFrostShell)
+                    {
+                        writeKey(writer, effect->mSpell);
+                        writer.floating(effect->mMagnitude);
+                        writer.floating(effect->mRemaining);
+                    }
+                }
             }
         }
         if (mVersion >= 11)
@@ -5256,6 +5273,13 @@ namespace ESM4
                     if (present > 1) throw std::runtime_error("Invalid TES4 Buoyancy presence");
                     if (present)
                         actor.mBuoyancy = RuntimeTimedSpellMagnitude{nativeKey(), reader.float32(), reader.float32()};
+                }
+                if (result.mVersion >= 121)
+                {
+                    const auto present = reader.integer<std::uint8_t>();
+                    if (present > 1) throw std::runtime_error("Invalid TES4 Frost Shell presence");
+                    if (present)
+                        actor.mFrostShell = RuntimeTimedSpellMagnitude{nativeKey(), reader.float32(), reader.float32()};
                 }
                 result.mNativeActorValues.push_back(std::move(actor));
             }
@@ -6843,6 +6867,10 @@ namespace ESM4
                 }
                 if (const auto& effect = actor.mBuoyancy)
                     stream << ",\"buoyancy\":{\"spell\":\"" << escapeJson(effect->mSpell.serialize())
+                           << "\",\"magnitude\":" << std::setprecision(17) << effect->mMagnitude
+                           << ",\"remaining\":" << effect->mRemaining << '}';
+                if (const auto& effect = actor.mFrostShell)
+                    stream << ",\"frost_shell\":{\"source\":\"" << escapeJson(effect->mSpell.serialize())
                            << "\",\"magnitude\":" << std::setprecision(17) << effect->mMagnitude
                            << ",\"remaining\":" << effect->mRemaining << '}';
                 if (mVersion >= 93 && !actor.mScrollChameleon.empty())

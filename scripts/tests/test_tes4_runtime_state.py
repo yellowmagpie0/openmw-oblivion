@@ -2980,6 +2980,23 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         restored = state_io.decode_payload(state_io.encode_payload(dict(state, schema_version=119)))
         self.assertNotIn("buoyancy", restored["native_actor_values"][0])
 
+    def test_frost_shell_round_trip_and_legacy_save(self):
+        state = self.clock_state()
+        state["schema_version"] = 121
+        actor = state["native_actor_values"][0]
+        effect = {"source": "content:oblivion.esm:0888ef", "magnitude": 10, "remaining": 18}
+        actor["frost_shell"] = effect
+        restored = state_io.decode_payload(state_io.encode_payload(state))
+        self.assertEqual(restored["native_actor_values"][0]["frost_shell"], effect)
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(dict(state, schema_version=120))
+        actor["frost_shell"] = dict(effect, remaining=31)
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+        del actor["frost_shell"]
+        restored = state_io.decode_payload(state_io.encode_payload(dict(state, schema_version=120)))
+        self.assertNotIn("frost_shell", restored["native_actor_values"][0])
+
     def test_native_clock_round_trip_and_invalid_state(self):
         state = self.clock_state()
         for value in (0.0, -0.0, -.125, .125, 100000, -3.4028234663852886e38):

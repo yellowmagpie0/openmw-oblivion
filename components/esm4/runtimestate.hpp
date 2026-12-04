@@ -80,7 +80,7 @@ namespace ESM4
     // v95 retains Player greater-power daily-use history, without inventing
     // uses for older snapshots.
     // v115 records whether an arrow carried a charged bow enchantment at release.
-    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 120;
+    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 121;
 
     // v106: one Player-owned forward chair lifecycle. Clip clocks are independent
     // of actor locomotion; cold loading never replays entry or marker selection.
@@ -498,6 +498,8 @@ namespace ESM4
         std::vector<RuntimeTimedSpellMagnitude> mSpellChameleon;
         // Buoyancy owns one Water Breathing point and the applied Feather magnitude.
         std::optional<RuntimeTimedSpellMagnitude> mBuoyancy;
+        // Frost Shell owns equal recoverable Defense and Resist Frost bonuses.
+        std::optional<RuntimeTimedSpellMagnitude> mFrostShell;
 
         // v94: applications own their contributions independently of inventory.
         // A legacy attribute modifier never implies a potion or an expiry time.

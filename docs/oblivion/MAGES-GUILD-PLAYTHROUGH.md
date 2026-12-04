@@ -8,11 +8,12 @@ favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — Bruma, Chorrol, Skingrad, Cheydinhal and Bravil have
-sent their recommendations. Continue from `MagesGuildMageBravilCaptivateExpired.omwsave`
-in `build/bruma-integration/replay/mages-bravil-captivate-dev-cold-28/user/saves/Bendu_Olo`.
-Anvil is next. Leyawiin's recommendation, the University assignments and
-the Arch-Mage quests also need gameplay verification. Earana's linked spell
-quest remains available.
+sent their recommendations. The Anvil recommendation reached stage 40 after
+the overnight stay. Continue from `MagesGuildMageAnvilGoldRoadAfterSleep.omwsave`
+in `build/bruma-integration/replay/mages-anvil-gold-road-32/user/saves/Bendu_Olo`
+to verify the ambush and return to Carahil. Leyawiin, the University assignments
+and the Arch-Mage quests still need gameplay verification. Earana's linked
+spell quest remains available.
 
 ## Bruma Recommendation
 
@@ -299,3 +300,37 @@ and `captivate-runtime-28.log` under `build/oblivion-compat/mages-guild`.
 All 39 selected engine tests passed in `captivate-checks-28`. The replay
 binary matched the verified build and has SHA-256
 `6a8e0c711d7d4a971edc904513c3589275aabcad6311347d9d9eac66cb387970`.
+
+## Anvil Recommendation
+
+Carahil started the Anvil recommendation (02D32B) at stage 10 and gave Bendu
+three Frost Shell scrolls (0888EF). The old magic menu omitted the scrolls and
+the inventory rejected their use. The stage-10 rejection save and screenshot
+are in `build/bruma-integration/replay/mages-anvil-carahil-29`. The winning
+scroll and enchantment (05D22E) specify Frost Shield, 10 points on Self for 30
+seconds. The PC manual describes the effect as both added armor and frost
+protection. [Oblivion PC manual](https://assets.ctfassets.net/rporu91m20dc/35hpuLKJ2wsgsaWgKmsqaW/1ba5c2c99d147348094c06d0c8649b79/manual_oblivion-goty_pc_en-us.pdf#page=19).
+
+The rebuilt runtime accepts the original scroll from the inventory or magic
+menu, consumes one copy, and applies both bonuses at zero Magicka cost. A cold
+reload retained 28.58 seconds out of 28.74 seconds at the first save. Both
+bonuses expired together. A second cast while active refreshed the duration
+while preserving the 10-point bonuses. The winning records and runtime checks
+are in `frost-shell-winning-records-30.json` and `frost-shell-runtime-31.log`
+under `build/oblivion-compat/mages-guild`. The 40 selected engine tests and
+212 runtime-state tests passed in `frost-shell-engine-31`. All 643 Python
+checks passed in `frost-shell-python-32`. The CMake-built and gameplay binaries
+are byte-identical with SHA-256
+`587f765ed5fa98ecf556d8692a7b1c03c04b1fb1e1d3360f6508209934036cc4`.
+
+Bendu sold a potion to Felen for 38 gold, walked to Brina Cross, and followed
+Arielle's instructions. The merchant cover and the room rental cost 10 gold
+and advanced the quest to stage 30. Arielle's upstairs briefing set stage 35,
+and 12 hours in the rented bed set stage 40 and moved the participants to
+their ambush positions. The three saves through `MagesGuildMageAnvilBrinaAfterSleep`
+retain 28 gold, all three scrolls and an empty crime ledger. A separate process
+loaded the post-sleep save and opened the front door onto the Gold Road.
+
+Morvayn's Peacemakers briefly unlocked and relocked during its daytime service
+package before the barter with Felen. Retain the Anvil stage-10 trace
+as adjacent shop-schedule evidence.

@@ -481,7 +481,7 @@
               "timeout_seconds": {
                 "type": "number",
                 "exclusiveMinimum": 0,
-                "maximum": 120
+                "maximum": 121
               }
             },
             "required": [

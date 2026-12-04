@@ -437,6 +437,19 @@ namespace MWMechanics
             values.mBuoyancy.reset();
         }
 
+        void advanceFrostShell(ESM4::RuntimeActorValues& values, float elapsed, bool dead = false)
+        {
+            if (!values.mFrostShell) return;
+            auto& effect = *values.mFrostShell;
+            effect.mRemaining -= elapsed;
+            if (!dead && effect.mRemaining > 0) return;
+            for (const auto av : std::array<std::uint8_t, 2>{43, 62})
+                values.mValues[av] = ESM4::changeActorValueModifier(values.mValues[av], values.mOwner, av,
+                    ESM4::ActorValueModifier::Maximum, -effect.mMagnitude);
+            Log(Debug::Info) << "M16 Frost Shell expired: scroll=" << effect.mSpell.serialize();
+            values.mFrostShell.reset();
+        }
+
         void changeMeleeEnchantmentModifier(ESM4::RuntimeActorValues& values, std::uint8_t av, float delta)
         {
             values.mValues[av] = ESM4::changeActorValueModifier(
@@ -478,6 +491,7 @@ namespace MWMechanics
         void prepareResurrectionReset(ESM4::RuntimeActorValues& values, ESM4::RuntimeActorLife& life)
         {
             advanceBuoyancy(values, 0.f, true);
+            advanceFrostShell(values, 0.f, true);
             values.mFireWeakness.clear();
             values.mSpellChameleon.clear();
             values.mMeleeEnchantmentModifiers.clear();
@@ -5971,6 +5985,7 @@ namespace MWMechanics
                     advanceFireWeakness(values, step.mDuration);
                     advanceSpellChameleon(values, step.mDuration);
                     advanceBuoyancy(values, step.mDuration);
+                    advanceFrostShell(values, step.mDuration);
                     restoreResources(values, step, settings, base);
                 }
             }
@@ -6246,6 +6261,7 @@ namespace MWMechanics
             {
                 advanceMeleeEnchantmentModifiers(candidate, elapsed, dead);
                 advanceBuoyancy(candidate, elapsed, dead);
+                advanceFrostShell(candidate, elapsed, dead);
                 for (auto& light : candidate.mPotionLightEffects)
                     light.mElapsed += elapsed;
                 std::erase_if(candidate.mPotionLightEffects, [&](const auto& light) {

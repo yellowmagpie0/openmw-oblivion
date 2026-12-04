@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 120
+CURRENT_VERSION = 121
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -1233,6 +1233,16 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             native_key(spell)
             if native_float(effect["magnitude"]) < 0 or native_float(effect["remaining"]) <= 0:
                 raise RuntimeStateError("Invalid TES4 Buoyancy magnitude or remaining time")
+
+        if "frost_shell" in actor:
+            effect = actor["frost_shell"]
+            if version < 121 or owner != 0 or not isinstance(effect, dict) or set(effect) != {
+                "source", "magnitude", "remaining"
+            }:
+                raise RuntimeStateError("Invalid TES4 Frost Shell ownership")
+            if (effect["source"] != "content:oblivion.esm:0888ef" or native_float(effect["magnitude"]) != 10
+                    or not 0 < native_float(effect["remaining"]) <= 30):
+                raise RuntimeStateError("Invalid TES4 Frost Shell effect")
 
         chameleon = check_collection(actor.get("scroll_chameleon", []), "scroll Chameleon list")
         if chameleon and (version < 93 or owner != 0):
@@ -3456,6 +3466,13 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
                 if present:
                     actor["buoyancy"] = {"spell": reader.string(), "magnitude": reader.unpack("<f"),
                                          "remaining": reader.unpack("<f")}
+            if version >= 121:
+                present = reader.unpack("<B")
+                if present not in (0, 1):
+                    raise RuntimeStateError("Invalid TES4 Frost Shell presence")
+                if present:
+                    actor["frost_shell"] = {"source": reader.string(), "magnitude": reader.unpack("<f"),
+                                           "remaining": reader.unpack("<f")}
             result["native_actor_values"].append(actor)
     if version >= 11:
         result["native_actor_bases"] = []
@@ -4482,6 +4499,13 @@ def encode_payload(state: dict[str, Any]) -> bytes:
                 writer.pack("<B", effect is not None)
                 if effect is not None:
                     writer.string(effect["spell"])
+                    writer.pack("<f", effect["magnitude"])
+                    writer.pack("<f", effect["remaining"])
+            if version >= 121:
+                effect = actor.get("frost_shell")
+                writer.pack("<B", effect is not None)
+                if effect is not None:
+                    writer.string(effect["source"])
                     writer.pack("<f", effect["magnitude"])
                     writer.pack("<f", effect["remaining"])
     if version >= 11:

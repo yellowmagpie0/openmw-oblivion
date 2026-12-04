@@ -8382,7 +8382,7 @@ namespace MWWorld
             if (!cell || (cell->mFlags & ESM4::Rec_Deleted))
                 throw std::runtime_error("Public flag override has no winning cell: " + key.serialize());
         }
-        validateOblivionScrollChameleon(mStore, state);
+        validateOblivionSelfScrollEffects(mStore, state);
         validateOblivionPotionAttributes(mStore, state);
         validateOblivionPotionLight(mStore, state);
         for (const auto& actor : state.mNativeActorValues)

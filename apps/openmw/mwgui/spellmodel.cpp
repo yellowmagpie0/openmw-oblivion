@@ -119,7 +119,8 @@ namespace MWGui
                 const auto* book = store.get<ESM4::Book>().search(it->getCellRef().getRefId());
                 if (!book) continue;
                 const auto projectile = MWWorld::resolveOblivionScrollProjectile(store, *book);
-                if (!projectile && !MWWorld::resolveOblivionScrollChameleon(store, *book)) continue;
+                const bool frostShell = MWWorld::supportsOblivionFrostShell(store, *book);
+                if (!projectile && !frostShell && !MWWorld::resolveOblivionScrollChameleon(store, *book)) continue;
                 const auto description = MWWorld::describeOblivionScroll(world, *it);
                 const auto name = std::string(it->getClass().getName(*it));
                 if (Utf8Stream::lowerCaseUtf8(name + " " + description).find(filter) == std::string::npos) continue;
@@ -132,7 +133,7 @@ namespace MWGui
                 entry.mName = name;
                 entry.mCount = it->getCellRef().getCount();
                 entry.mSelected = inventory.getSelectedEnchantItem() == it;
-                if (projectile && projectile->mEffectCode == ESM::fourCC("CHRM"))
+                if (frostShell || (projectile && projectile->mEffectCode == ESM::fourCC("CHRM")))
                     entry.mCostColumn = "0";
                 else if (const auto* enchantment = store.get<ESM4::Enchantment>().search(book->mEnchantment);
                     enchantment && enchantment->mData)

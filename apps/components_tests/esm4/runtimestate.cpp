@@ -6929,6 +6929,27 @@ TEST(ESM4RuntimeState, ScrollChameleon93PreservesOwnedContributionAndLegacyUnkno
     EXPECT_ANY_THROW(state.serializeBinary());
 }
 
+TEST(ESM4RuntimeState, FrostShell121PreservesBothModifiersAndDoesNotInferLegacyOwnership)
+{
+    auto state = makeState();
+    ESM4::RuntimeActorValues actor;
+    actor.mActor = state.mPlayer.mReference;
+    actor.mBase = ESM::FormKey::content("Oblivion.esm", 7);
+    actor.mOwner = ESM4::ActorValueOwner::Player;
+    actor.mValues[43].mModifiers[0] = 10.f;
+    actor.mValues[62].mModifiers[0] = 10.f;
+    actor.mFrostShell = ESM4::RuntimeTimedSpellMagnitude{ESM::FormKey::content("Oblivion.esm", 0x888ef), 10.f, 18.f};
+    state.mNativeActorValues = {actor};
+    const auto wire = state.serializeBinary();
+    EXPECT_EQ(ESM4::RuntimeState::deserializeBinary(wire).mNativeActorValues, state.mNativeActorValues);
+    state.mVersion = 120;
+    EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+    state.mNativeActorValues[0].mFrostShell.reset();
+    const auto old = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
+    EXPECT_FALSE(old.mNativeActorValues[0].mFrostShell);
+    EXPECT_EQ(old.mNativeActorValues[0].mValues, actor.mValues);
+}
+
 TEST(ESM4RuntimeState, PotionAttributes94KeepRepeatedSourcesAndDoNotInventLegacyOwnership)
 {
     auto state = makeState();

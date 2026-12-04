@@ -187,7 +187,7 @@ namespace MWClass
             if (native && native->mEnchantment.isZeroOrUnset())
                 return std::make_unique<MWWorld::ActionRead>(ptr);
             if (native && (MWWorld::resolveOblivionScrollProjectile(world->getStore(), *native)
-                || MWWorld::resolveOblivionScrollChameleon(world->getStore(), *native)))
+                || MWWorld::supportsOblivionSelfScroll(world->getStore(), *native)))
                 return std::make_unique<SelectNativeScroll>(ptr);
             return std::make_unique<MWWorld::FailedAction>("You cannot use this scroll.");
         }

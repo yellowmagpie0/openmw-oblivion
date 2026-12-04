@@ -1575,18 +1575,25 @@ namespace MWWorld
         return resolveTargetDamage(store, enchantment->mEffects);
     }
 
-    std::optional<ESM::FormKey> resolveOblivionScrollChameleon(const ESMStore& store, const ESM4::Book& book)
+    static const ESM4::Enchantment* resolveSingleScrollEnchantment(const ESMStore& store, const ESM4::Book& book)
     {
         if ((book.mFlags & ESM4::Rec_Deleted) || !(book.mData.flags & ESM4::Book::Flag_Scroll)
-            || !book.mScriptId.isZeroOrUnset()) return {};
+            || !book.mScriptId.isZeroOrUnset()) return nullptr;
         if (const auto key = store.get<ESM4::Book>().findFormKey(ESM::RefId(book.mId)))
             if (const auto* winner = store.getFormKeyIndex().winner(*key);
-                winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_BOOK)) return {};
+                winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_BOOK)) return nullptr;
         const auto* enchantment = store.get<ESM4::Enchantment>().search(book.mEnchantment);
         if (!enchantment || (enchantment->mFlags & ESM4::Rec_Deleted) || !enchantment->mData
-            || enchantment->mData->mType != 0 || enchantment->mEffects.size() != 1) return {};
+            || enchantment->mData->mType != 0 || enchantment->mEffects.size() != 1) return nullptr;
         if (const auto* winner = store.getFormKeyIndex().winner(enchantment->mFormKey);
-            winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_ENCH)) return {};
+            winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_ENCH)) return nullptr;
+        return enchantment;
+    }
+
+    std::optional<ESM::FormKey> resolveOblivionScrollChameleon(const ESMStore& store, const ESM4::Book& book)
+    {
+        const auto* enchantment = resolveSingleScrollEnchantment(store, book);
+        if (!enchantment) return {};
         const auto& effect = enchantment->mEffects.front();
         if (effect.mId != ESM::fourCC("CHML") || effect.mMagnitude != ESM4::ScrollChameleonMagnitude
             || effect.mDuration != ESM4::ScrollChameleonDuration || effect.mArea || effect.mRange
@@ -1601,7 +1608,34 @@ namespace MWWorld
         return enchantment->mFormKey;
     }
 
-    bool releaseOblivionScrollChameleon(MWBase::World& world, const ESM::FormKey& scroll)
+    namespace
+    {
+        const auto sFrostShell = ESM::FormKey::content("Oblivion.esm", 0x888ef);
+        constexpr float sFrostShellMagnitude = 10.f;
+        constexpr float sFrostShellDuration = 30.f;
+    }
+
+    bool supportsOblivionFrostShell(const ESMStore& store, const ESM4::Book& book)
+    {
+        if (store.get<ESM4::Book>().findFormKey(ESM::RefId(book.mId)) != sFrostShell) return false;
+        const auto* enchantment = resolveSingleScrollEnchantment(store, book);
+        if (!enchantment || enchantment->mFormKey != ESM::FormKey::content("Oblivion.esm", 0x5d22e)) return false;
+        const auto& effect = enchantment->mEffects.front();
+        if (effect.mId != ESM::fourCC("FRSH") || effect.mMagnitude != sFrostShellMagnitude
+            || effect.mDuration != sFrostShellDuration || effect.mArea || effect.mRange
+            || effect.mActorValue != 62 || effect.mScriptEffect) return false;
+        const auto* definition = ingredientEffectDefinition(store, effect.mId);
+        return definition && definition->mData && definition->mData->mFlags == 0x01001c7a
+            && definition->mData->mAssociatedData == 62 && definition->mData->mSchool == 0
+            && definition->mData->mResistanceActorValue == -1;
+    }
+
+    bool supportsOblivionSelfScroll(const ESMStore& store, const ESM4::Book& book)
+    {
+        return supportsOblivionFrostShell(store, book) || resolveOblivionScrollChameleon(store, book).has_value();
+    }
+
+    bool releaseOblivionSelfScroll(MWBase::World& world, const ESM::FormKey& scroll)
     {
         auto* native = dynamic_cast<World*>(&world);
         auto* combat = native ? native->getOblivionCombatService() : nullptr;
@@ -1610,10 +1644,26 @@ namespace MWWorld
         const auto* life = combat ? combat->findActorLife(actor) : nullptr;
         const auto* current = combat ? combat->findActorValues(actor) : nullptr;
         const auto* book = world.getStore().get<ESM4::Book>().search(scroll);
-        const auto enchantment = book ? resolveOblivionScrollChameleon(world.getStore(), *book) : std::nullopt;
         if (!cast || cast->mSpell != scroll || cast->mReleased || cast->mCost != 0
-            || !life || life->mPhase != ESM4::ActorLifePhase::Alive || !current || !enchantment) return false;
+            || !life || life->mPhase != ESM4::ActorLifePhase::Alive || !current || !book) return false;
         auto values = *current;
+        if (supportsOblivionFrostShell(world.getStore(), *book))
+        {
+            const bool refresh = values.mFrostShell.has_value();
+            if (!refresh)
+                for (const auto av : std::array<std::uint8_t, 2>{43, 62})
+                    values.mValues[av] = ESM4::changeActorValueModifier(values.mValues[av], values.mOwner, av,
+                        ESM4::ActorValueModifier::Maximum, sFrostShellMagnitude);
+            values.mFrostShell = ESM4::RuntimeTimedSpellMagnitude{scroll, sFrostShellMagnitude, sFrostShellDuration};
+            combat->publishPlayerValues(world.getPlayer(), std::move(values),
+                resolveOblivionPlayerDynamicBaseSettings(world.getStore()));
+            Log(Debug::Info) << "M16 Frost Shell applied: scroll=" << scroll.serialize()
+                << " armor=" << sFrostShellMagnitude << " resist_frost=" << sFrostShellMagnitude
+                << " duration=" << sFrostShellDuration << " refresh=" << refresh;
+            return true;
+        }
+        const auto enchantment = resolveOblivionScrollChameleon(world.getStore(), *book);
+        if (!enchantment) return false;
         auto& effects = values.mScrollChameleon;
         const auto previous = std::find_if(effects.begin(), effects.end(),
             [&](const auto& effect) { return effect.mEnchantment == *enchantment; });
@@ -1632,9 +1682,16 @@ namespace MWWorld
         return true;
     }
 
-    void validateOblivionScrollChameleon(const ESMStore& store, const ESM4::RuntimeState& state)
+    void validateOblivionSelfScrollEffects(const ESMStore& store, const ESM4::RuntimeState& state)
     {
         for (const auto& actor : state.mNativeActorValues)
+        {
+            if (const auto& effect = actor.mFrostShell)
+            {
+                const auto* book = store.get<ESM4::Book>().search(effect->mSpell);
+                if (!book || !supportsOblivionFrostShell(store, *book))
+                    throw std::invalid_argument("saved Frost Shell differs from its winning scroll");
+            }
             for (const auto& effect : actor.mScrollChameleon)
             {
                 const auto* book = store.get<ESM4::Book>().search(effect.mScroll);
@@ -1642,11 +1699,17 @@ namespace MWWorld
                 if (!source || *source != effect.mEnchantment)
                     throw std::invalid_argument("saved native Chameleon source no longer resolves");
             }
+        }
     }
 
     std::string describeOblivionScroll(MWBase::World& world, const ConstPtr& item)
     {
         const auto* book = world.getStore().get<ESM4::Book>().search(item.getCellRef().getRefId());
+        if (book && supportsOblivionFrostShell(world.getStore(), *book))
+        {
+            const auto* effect = ingredientEffectDefinition(world.getStore(), ESM::fourCC("FRSH"));
+            return effect->mFullName + " 10 pts for 30s on Self";
+        }
         const auto damage = book ? resolveOblivionScrollProjectile(world.getStore(), *book) : std::nullopt;
         if (!damage)
         {
@@ -1670,7 +1733,7 @@ namespace MWWorld
         const auto* book = world.getStore().get<ESM4::Book>().search(item.getCellRef().getRefId());
         const auto key = world.getStore().get<ESM4::Book>().findFormKey(item.getCellRef().getRefId());
         if (!book || !key || (!resolveOblivionScrollProjectile(world.getStore(), *book)
-            && !resolveOblivionScrollChameleon(world.getStore(), *book))) return false;
+            && !supportsOblivionSelfScroll(world.getStore(), *book))) return false;
         for (auto it = inventory.begin(); it != inventory.end(); ++it)
             if (*it == item)
             {
@@ -1694,7 +1757,7 @@ namespace MWWorld
         const auto* book = store.get<ESM4::Book>().search(item.getCellRef().getRefId());
         const auto key = store.get<ESM4::Book>().findFormKey(item.getCellRef().getRefId());
         if (!book || !key || cast.mSpell != *key || (!resolveOblivionScrollProjectile(store, *book)
-            && !resolveOblivionScrollChameleon(store, *book))) return false;
+            && !supportsOblivionSelfScroll(store, *book))) return false;
         auto& inventory = actor.getClass().getInventoryStore(actor);
         if (item.getContainerStore() != &inventory) return false;
         MWBase::Environment::get().getWorldModel()->registerPtr(item);
@@ -2456,7 +2519,7 @@ namespace MWWorld
             if (book || (winner && winner->mRecordType == ESM4::REC_BOOK))
                 if (!book || actor != ESM::FormKey::dynamic("player", 1) || cast.mCost != 0
                     || (!resolveOblivionScrollProjectile(mStore, *book)
-                        && !resolveOblivionScrollChameleon(mStore, *book)))
+                        && !supportsOblivionSelfScroll(mStore, *book)))
                     throw std::invalid_argument("saved native scroll cast content no longer resolves");
         }
         for (const auto& [id, projectile] : state.mNativeMagicProjectiles)

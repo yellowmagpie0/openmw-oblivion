@@ -661,6 +661,35 @@ TEST(OblivionCombatMagicStore, ChameleonDoesNotSubstituteTargetDamagingOrDeleted
     EXPECT_FALSE(resolveChameleon(fixture));
 }
 
+TEST(OblivionCombatMagicStore, FrostShellRequiresItsWinningRecoverableSelfEffect)
+{
+    constexpr auto frostShield = ESM::fourCC("FRSH");
+    const auto book = record(ESM4::REC_BOOK, 0x888ef,
+        sub(ESM::fourCC("DATA"), bytes(std::uint8_t{1}) + bytes(std::int8_t{-1}) + bytes(0u) + bytes(.1f))
+        + sub(ESM::fourCC("ENAM"), bytes(0x5d22eu)));
+    const auto enchantment = [frostShield](unsigned range) {
+        return record(ESM4::REC_ENCH, 0x5d22e,
+            sub(ESM::fourCC("ENIT"), bytes(0u) + bytes(54u) + bytes(54u) + bytes(0u))
+            + sub(ESM::fourCC("EFID"), bytes(frostShield))
+            + sub(ESM::fourCC("EFIT"), bytes(frostShield) + bytes(10u) + bytes(0u)
+                + bytes(30u) + bytes(range) + bytes(62u)));
+    };
+    const auto effect = record(ESM4::REC_MGEF, 0x187c,
+        sub(ESM::fourCC("EDID"), bytes(frostShield) + '\0')
+        + sub(ESM::fourCC("DATA"), bytes(0x01001c7au) + bytes(.95f) + bytes(62u)
+            + bytes(0u) + bytes(-1) + std::string(44, '\0')));
+    const auto key = ESM::FormKey::content("Oblivion.esm", 0x888ef);
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, {effect, book, enchantment(0)});
+    const auto* scroll = fixture.mStore.get<ESM4::Book>().search(key);
+    ASSERT_TRUE(scroll);
+    EXPECT_TRUE(MWWorld::supportsOblivionFrostShell(fixture.mStore, *scroll));
+    EXPECT_TRUE(MWWorld::supportsOblivionSelfScroll(fixture.mStore, *scroll));
+    EXPECT_FALSE(MWWorld::resolveOblivionScrollProjectile(fixture.mStore, *scroll));
+    fixture.load("patch.esp", {"oblivion.esm"}, {enchantment(2)});
+    EXPECT_FALSE(MWWorld::supportsOblivionSelfScroll(fixture.mStore, *scroll));
+}
+
 namespace
 {
     std::string meadPotion(unsigned duration = 60, unsigned attribute = 2, unsigned flags = 0xffffff03)
