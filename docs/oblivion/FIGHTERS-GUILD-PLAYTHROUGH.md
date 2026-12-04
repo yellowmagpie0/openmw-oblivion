@@ -2,7 +2,7 @@
 
 Carry Bendu Olo's earned saves from enrollment to Guildmaster using the original contracts, dialogue and world interactions. The campaign uses difficulty −100 and the installed Oblivion master. The local input driver supplies movement and observation. Save checks inspect the binary runtime record.
 
-**Current checkpoint** — Bendu is Guildmaster and has appointed Modryn as his second-in-command. Continue from `FightersGuildHistColdVerified` into the first orders and stipend. The alternate Rat Problem ending, covering for Maglir, Biene’s direct payment option, and expulsion and reinstatement remain unplayed. Preserve and document behaviors reproduced in original Oblivion.
+**Completed checkpoint** — The successful Fighters Guild route is verified from enrollment through Guildmaster duties and the first stipend. `FightersGuildMasterPaidColdVerified` retains rank 9, Modryn’s appointment, 2,683 gold, 23 Fame and zero bounty. The alternate Rat Problem ending, covering for Maglir, Biene’s direct payment option, and expulsion and reinstatement remain unplayed. Preserve and document behaviors reproduced in original Oblivion.
 
 ## Enrollment in Anvil
 
@@ -346,3 +346,13 @@ Maglir confronted Bendu at the basement exit through his original voiced greetin
 Bendu met Vilena at the Chorrol guild after her morning walk from home. Her Blackwood Company response (0356C5) asked how he had destroyed the Hist. Bendu credited Modryn (03570E). Advancement (03570F) conferred Fighters Guild rank 9 at stage 90, and Duties (0356C4) recommended Modryn for second-in-command at stage 95. See `hist-vilena-promotion-runtime-55.log` and `hist-vilena-promotion-binary-55.log`.
 
 Bendu returned to Modryn’s house. Advancement (035711) opened the appointment choice (035712), which completed The Hist at stage 100 and started the Guildmaster script. A fresh process saved `FightersGuildHistColdVerified` with all nine journal entries, rank 9, the helm, Maglir’s death, both destroyed pumps and the burned tree. The fire around the tree was out. The new quest’s payroll recorded the current month and started with zero orders. Bendu had 1,403 gold, 23 Fame and zero bounty. See `hist-modryn-appointment-runtime-55.log`, `hist-complete-cold-binary-56.log` and `hist-complete-cold-runtime-56.sha256`.
+
+## Guildmaster orders and stipend
+
+On the cold save, Modryn’s Duties response (06E2E3) granted the Guildmaster’s Key (06E2EA) and offered three orders. Bendu chose “Focus on getting contracts” (06E2DC). The earned pre-pay save records the active contract order, an empty locked chest, 1,403 gold and no bounty. See `guildmaster-first-orders-runtime-56.log`, `guildmaster-first-orders-binary-56.log` and `guildmaster-prepay-continuity-57b.log`.
+
+The stock FGPostQuest script pays when GameMonth changes, and the contracts order doubles the month’s base pay. Bendu advanced the calendar through 24 ordinary map trips. At the month boundary the script added 1,280 gold to the upstairs Guildmaster’s Chest (06E2E9). See `guildmaster-stock-duties-and-pay-46.log`, `guildmaster-calendar-travel-57.log` and `guildmaster-pay-deposit-runtime-57.log`.
+
+Bendu unlocked the chest with the key and collected all 1,280 gold through the inventory window. The binary saves record a base pay of 640, the doubled payment, the reset order flag and the retained contract preference. The player’s gold rose from 1,403 to 2,683 and the chest became empty. A fresh process reopened the chest, saved the same balance and preserved all 20 main quest journals plus Newheim’s Flagon. The final save is `build/bruma-integration/replay/fighters-guildmaster-paid-cold-58/user/saves/Bendu_Olo/FightersGuildMasterPaidColdVerified.omwsave`. See `guildmaster-stipend-binary-57.log`, `guildmaster-finish-continuity-58.log` and `guildmaster-paid-cold-runtime-58.sha256`.
+
+The gameplay fixes passed all 2,403 engine tests in `infiltration-combat-engine-52d` and all 3,352 component and 639 Python tests in `infiltration-components-python-55`. The final cold run used the rebuilt runtime at `e42558cdaa`. Its hash matched the running executable. See `guildmaster-runtime-build-revision-56.txt`.
