@@ -4994,7 +4994,8 @@ namespace MWWorld
                     && actor.getRefData().isEnabled() && actor.getCellRef().getCount() > 0
                     && !actor.getClass().getCreatureStats(actor).isDead();
             };
-            if (!available(speaker) || speaker == listener)
+            // A script can name its own actor as the listener for an authored speech.
+            if (!available(speaker) || (speaker == listener && arguments.size() <= 1))
                 return std::int64_t(0);
             if (listener == mWorld.getPlayerPtr())
             {

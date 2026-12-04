@@ -304,3 +304,15 @@ The fork now applies the equipped constant Fire Damage enchantment in the living
 ### Report to Modryn
 
 Modryn’s Ajum Kajin response (0356B8) awarded the Lesser Amulet of Interrogation (0C04D5), completed Information Gathering at stage 100 and started Infiltration. `FightersGuildGatheringColdVerified` in `build/bruma-integration/replay/fighters-gathering-complete-cold-49/user/saves/Bendu_Olo` retains all eleven journal stages, the amulet, Ajum’s death and the seven guard deaths. Bendu is still a Champion, with 1,403 gold, 23 Fame and zero bounty. See `gathering-modryn-reward-runtime-48.log`, `gathering-final-cold-binary-49.log` and `gathering-final-cold-runtime-49.sha256`.
+
+## Infiltration
+
+Modryn’s Duties and Infiltrate responses assigned stage 10. Bendu travelled to Leyawiin West Gate and reached the Blackwood Company through the plaza. Waiting until morning let him enter through the regular front door (033E2F). Jeetum-Ze’s “No jobs with the Guild” response (0356EF) set stage 20 and Company rank 1. Jeetum’s package crossed into the training hall through 032F6A. Bendu opened the iron gate (03FB5E) and walked toward the briefing. See `infiltration-assigned-binary-49.log`, `infiltration-company-day-49.log`, `infiltration-company-enrollment-49.log` and `infiltration-training-entry-49.log`.
+
+### Jeetum-Ze’s briefing
+
+Jeetum’s package completed and his proximity script disabled player controls and locked the training-room exit. The fork rejected the script’s conversation with Jeetum as both speaker and listener. The stalled save remained at stage 20 with zero briefing progress and no Hist Sap. Isolated original Oblivion 1.2.0416 ran the briefing from the same scripted setup and gave the player one Hist Sap after the ordinary dialogue choices. See `infiltration-briefing-failure-runtime-49.log`, `infiltration-briefing-baseline-binary-49.log` and `original-infiltration-speech-49/observations.txt`.
+
+The fork now honors explicitly named topics when a script addresses the speaker to itself. A fresh process opened Bendu’s earned pre-briefing save. Walking toward Jeetum played all three authored responses (0981A1, 0981A0 and 09819F), then Jeetum opened the forced greeting and gave Bendu the Hist Sap (03356A). The two ordinary dialogue choices set stage 30 and restored player controls. The save retains rank 1 in the Company, rank 8 in the Fighters Guild, one Hist Sap and zero bounty. See `infiltration-briefing-runtime-50.log`, `infiltration-briefing-runtime-50.sha256` and `infiltration-briefing-binary-50.log`. All 2,401 engine tests passed, including the linked self-addressed speech regression. See `infiltration-briefing-engine-49/verification.json`.
+
+`FightersGuildInfiltrationBeforeBriefing` is the recovery checkpoint for the baseline save that had already spent the scene’s one-shot trigger.

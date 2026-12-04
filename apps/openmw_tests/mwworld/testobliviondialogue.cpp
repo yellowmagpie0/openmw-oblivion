@@ -4116,7 +4116,7 @@ TEST(OblivionQuestStages, ResultScriptsUseTheirOwningEntryConditionsBeforeNested
 
 namespace
 {
-    std::string conversationRecords(unsigned nextSpeaker = 0, bool cycle = false)
+    std::string conversationRecords(unsigned nextSpeaker = 0, bool cycle = false, bool self = false)
     {
         const auto info = [&](unsigned id, unsigned speaker, unsigned listener,
                               unsigned next, unsigned flags, int stage,
@@ -4148,8 +4148,9 @@ namespace
             data += sub(ESM::fourCC("SCTX"), "setstage ConversationFlow " + std::to_string(result) + "\n");
             return record(ESM4::REC_INFO, id, data);
         };
-        const unsigned other = nextSpeaker == 1 ? 0x800 : 0xd11;
-        const unsigned target = nextSpeaker == 1 ? 0xd11 : 0x800;
+        const unsigned listener = self ? 0x800 : 0xd11;
+        const unsigned other = nextSpeaker == 1 ? 0x800 : listener;
+        const unsigned target = nextSpeaker == 1 ? listener : 0x800;
         const unsigned once = cycle ? 0 : ESM4::INFO_SayOnce;
         // Same-speaker speeches advance their quest variable immediately to
         // unlock the next line, as in Burd's briefing at the Bruma Gate.
@@ -4158,7 +4159,7 @@ namespace
                    sub(ESM::fourCC("EDID"), std::string("ConversationFlow\0",17))
                    + sub(ESM::fourCC("DATA"), std::string{char(1),char(50)}))
             + topic(0xd20,"HELLO","Hello")
-            + group(0xd20, info(0xd21,0x800,0xd11,nextSpeaker,openingFlags,cycle ? -1 : 0,{0xd30,0xd40},10))
+            + group(0xd20, info(0xd21,0x800,listener,nextSpeaker,openingFlags,cycle ? -1 : 0,{0xd30,0xd40},10))
             + topic(0xd30,"IneligibleConversation","Ineligible")
             + group(0xd30, info(0xd31,other,target,0,once,99,{},99))
             + topic(0xd40,"ConversationReply","Reply")
@@ -4231,6 +4232,25 @@ TEST(OblivionConversation, LinkedCycleStopsWithoutReplayingAResponse)
     context.mSelf = key(0xa00);
     const std::vector<ObScript::Value> args{ObScript::ReferenceValue{listener.getCellRef().getFormKey(),{}}};
     EXPECT_EQ(ObScript::asInteger(scripts->call("StartConversation",{},args,context,{})),3);
+}
+
+TEST(OblivionConversation, ExplicitTopicRunsLinkedSpeechWithTheSpeakerAsListener)
+{
+    SwitchFixture f(false, false, conversationRecords(1, false, true), 9);
+    auto* scripts = f.mFixture.mWorld.getOblivionScriptManager();
+    ObScript::RuntimeContext context;
+    context.mSelf = key(0xa00);
+    const ObScript::ReferenceValue speaker{context.mSelf, {}};
+    const std::vector<ObScript::Value> defaultArgs{speaker};
+    EXPECT_EQ(ObScript::asInteger(scripts->call("StartConversation", {}, defaultArgs, context, {})), 0);
+
+    const std::vector<ObScript::Value> speechArgs{speaker, ObScript::ReferenceValue{key(0xd20), {}}};
+    EXPECT_EQ(ObScript::asInteger(scripts->call("StartConversation", {}, speechArgs, context, {})), 3);
+    const auto* quest = scripts->findQuestState(key(0xd10));
+    ASSERT_NE(quest, nullptr);
+    EXPECT_EQ(quest->mCompletedStages, (std::vector<std::int32_t>{10, 20, 30}));
+    for (unsigned id : {0xd21u, 0xd41u, 0xd51u})
+        EXPECT_TRUE(scripts->hasSpokenDialogueInfo(key(id)));
 }
 
 TEST(OblivionConversation, FindNpcActionWaitsForResidentLineOfSightAcrossRestore)
