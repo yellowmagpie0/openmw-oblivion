@@ -8,10 +8,11 @@ favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — All seven recommendations and University admission
-are complete. Bendu is a Journeyman and has completed A Mage's Staff and
-Ulterior Motives. Continue from `MagesGuildMageUlteriorCompleteCold` in
-`build/bruma-integration/replay/mages-ulterior-complete-cold-49/user/saves/Bendu_Olo`.
-Speak to Raminus and Irlav Jarol for Vahtacen's Secret.
+are complete. Bendu is an Evoker and has completed A Mage's Staff and
+Ulterior Motives. Continue Vahtacen's Secret from the stage-37
+`MagesGuildMageVahtacenTabletsDisplayed` save in
+`build/bruma-integration/replay/mages-vahtacen-tablets-fixed-50/user/saves/Bendu_Olo`.
+Ask Denel about the four inscriptions and test the pillar with magic.
 The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -598,4 +599,25 @@ conversation closed Ulterior Motives at stage 100 and opened Vahtacen's
 Secret. The fresh-process save retained the completed journal, 12 Fame,
 full Health, the equipped fire staff at 720 charge and an empty crime
 ledger. See `ulterior-complete-cold-49.log` in
+`build/oblivion-compat/mages-guild`.
+
+All 2,417 engine tests passed with exact inventory agreement at
+`d0ec1b9a82`. See
+`build/oblivion-compat/mages-guild/pre-vahtacen-engine-49/verification.json`.
+
+## Vahtacen's Secret
+
+Raminus promoted Bendu to Evoker, awarded the Spelldrinker Amulet, and
+assigned Vahtacen's Secret. Irlav Jarol supplied the excavation key and
+marked Vahtacen. Bendu travelled from Cheydinhal to the ruin, consulted
+Skaleel and Denel, and brought Denel the Ayleid reference book at stage 37.
+
+All four tablets registered their activation while the inscription text
+stayed off screen. The original MessageBox handler inserts the localized
+`sDone` button when the script supplies none. The fork now supplies that
+button and opens the native modal. A fresh process loaded the exact excavation
+save, displayed “The inscription reads: 'magicka sila'” with the Done button,
+and returned to play after the click. The next save retained stage 37,
+all four tablet flags and an empty crime ledger. See
+`vahtacen-tablet-runtime-50.log` and `original-messagebox-49.txt` under
 `build/oblivion-compat/mages-guild`.

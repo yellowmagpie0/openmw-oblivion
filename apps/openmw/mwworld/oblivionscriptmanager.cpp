@@ -3446,8 +3446,10 @@ namespace MWWorld
         {
             NativeMessageFormatter formatter(arguments);
             formatter.process(ObScript::valueString(argument(0)));
-            const auto buttons = name == "messagebox" ? formatter.buttons() : std::vector<std::string>{};
+            auto buttons = name == "messagebox" ? formatter.buttons() : std::vector<std::string>{};
             const auto windows = MWBase::Environment::get().getWindowManager();
+            if (name == "messagebox" && buttons.empty())
+                buttons.emplace_back(windows->getGameSettingString("sDone", "Done"));
             if (buttons.empty())
                 windows->messageBox(formatter.text());
             else

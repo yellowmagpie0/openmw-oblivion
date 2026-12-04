@@ -22247,7 +22247,7 @@ TEST(OblivionWorldTest, NativeAiRetentionScopeMovesAndCommitPreserveServiceIdent
 TEST(OblivionWorldTest, NativeAiRetentionRejectsActualPackageCallbackDispatch)
 {
     PopulatedMigrationFixture fixture(true, "scn ActivationReceiver\nshort calls\n"
-        "Begin OnPackageDone\nset calls to calls + 1\nMessageBox \"retention-probe\"\nEnd\n");
+        "Begin OnPackageDone\nset calls to calls + 1\nMessage \"retention-probe\"\nEnd\n");
     auto& world = fixture.mWorld;
     auto& ai = *world.getOblivionAiService();
     TestingOpenMW::InventoryWindowManager window;
