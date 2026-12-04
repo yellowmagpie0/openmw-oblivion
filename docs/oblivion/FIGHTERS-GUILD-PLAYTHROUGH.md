@@ -2,7 +2,7 @@
 
 Carry Bendu Olo's earned saves from enrollment to Guildmaster using the original contracts, dialogue and world interactions. The campaign uses difficulty −100 and the installed Oblivion master. The local input driver supplies movement and observation. Save checks inspect the binary runtime record.
 
-**Current checkpoint** — Bendu is a Champion and has completed Information Gathering. Continue from `FightersGuildGatheringColdVerified` at Modryn’s house to accept Infiltration. The Hist and Guildmaster duties follow. The alternate Rat Problem ending, covering for Maglir, Biene’s direct payment option, and expulsion and reinstatement remain unplayed. Preserve and document behaviors reproduced in original Oblivion.
+**Current checkpoint** — Bendu is a Champion and has reached Water’s Edge during Infiltration. Continue from `FightersGuildInfiltrationWaterEdge` through the settlement, The Hist, and Guildmaster duties. The alternate Rat Problem ending, covering for Maglir, Biene’s direct payment option, and expulsion and reinstatement remain unplayed. Preserve and document behaviors reproduced in original Oblivion.
 
 ## Enrollment in Anvil
 
@@ -316,3 +316,9 @@ Jeetum’s package completed and his proximity script disabled player controls a
 The fork now honors explicitly named topics when a script addresses the speaker to itself. A fresh process opened Bendu’s earned pre-briefing save. Walking toward Jeetum played all three authored responses (0981A1, 0981A0 and 09819F), then Jeetum opened the forced greeting and gave Bendu the Hist Sap (03356A). The two ordinary dialogue choices set stage 30 and restored player controls. The save retains rank 1 in the Company, rank 8 in the Fighters Guild, one Hist Sap and zero bounty. See `infiltration-briefing-runtime-50.log`, `infiltration-briefing-runtime-50.sha256` and `infiltration-briefing-binary-50.log`. All 2,401 engine tests passed, including the linked self-addressed speech regression. See `infiltration-briefing-engine-49/verification.json`.
 
 `FightersGuildInfiltrationBeforeBriefing` is the recovery checkpoint for the baseline save that had already spent the scene’s one-shot trigger.
+
+### Drinking the Hist Sap
+
+Bendu used the Hist Sap (03356A) through the inventory. The baseline returned the dose to inventory and stayed at stage 30. Original Oblivion consumed the dose immediately in inventory and set stage 40. After inventory closed, the stock script moved the player and the three Company members to Water’s Edge, where the attack order set stage 50. See `infiltration-sap-unsupported-binary-50.log` and `original-infiltration-speech-49/observations.txt`.
+
+The fork now consumes an eligible instantaneous scripted potion once and runs its ScriptEffectStart block with fresh effect locals. A fresh process opened the earned stage-30 save and Bendu used the same inventory action. Script 001732 set stage 40, and the quest moved the Company and Bendu to the authored markers. The attack order (0A5654) played its voice and set stage 50. `FightersGuildInfiltrationWaterEdge` retains the arrival and the consumed dose. See `infiltration-sap-arrival-runtime-51.log`, `infiltration-sap-runtime-51.sha256` and `infiltration-waters-edge-entry-binary-51.log`. All 2,402 engine tests passed. The potion regression checks exact consumption, fresh script locals and rejection of an unsupported mixed-effect dose. See `infiltration-sap-engine-50/verification.json`.

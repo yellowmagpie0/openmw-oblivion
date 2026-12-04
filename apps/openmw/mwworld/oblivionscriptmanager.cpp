@@ -93,6 +93,7 @@
 #include "../mwbase/dialoguemanager.hpp"
 #include "../mwbase/environment.hpp"
 #include "../mwbase/inputmanager.hpp"
+#include "../mwbase/luamanager.hpp"
 #include "../mwbase/mechanicsmanager.hpp"
 #include "../mwbase/soundmanager.hpp"
 #include "../mwbase/statemanager.hpp"
@@ -1345,7 +1346,8 @@ namespace MWWorld
 
     bool OblivionScriptManager::execute(const std::shared_ptr<const ObScript::Program>& program,
         const ESM::FormKey& instanceKey, const ESM::FormKey& self, std::string_view event,
-        const ESM::FormKey& actionReference, const ESM::FormKey& filter)
+        const ESM::FormKey& actionReference, const ESM::FormKey& filter,
+        std::vector<ObScript::Value>* transientLocals)
     {
         requireMutableRuntime();
         if (!program)
@@ -1369,7 +1371,7 @@ namespace MWWorld
         const bool hasEntry = std::any_of(program->mEntryPoints.begin(), program->mEntryPoints.end(), matchesEvent);
         if (!hasEntry)
             return false;
-        Instance& instance = instanceFor(*program, instanceKey);
+        auto& locals = transientLocals ? *transientLocals : instanceFor(*program, instanceKey).mLocals;
         bool handled = false;
         ++mDepth;
         for (const ObScript::EntryPoint& entry : program->mEntryPoints)
@@ -1400,7 +1402,7 @@ namespace MWWorld
                 trace("dispatch sequence=" + std::to_string(context.mSequence) + " depth="
                     + std::to_string(context.mDepth) + " event=" + requested
                     + " unit=" + program->mUnit.serialize() + " instance=" + instanceKey.serialize());
-            const ObScript::ExecutionReport report = mVm.execute(*program, entry, instance.mLocals, *this, context);
+            const ObScript::ExecutionReport report = mVm.execute(*program, entry, locals, *this, context);
             for (const ObScript::RuntimeDiagnostic& diagnostic : report.mDiagnostics)
                 recordDiagnostic(diagnostic);
         }
@@ -2188,6 +2190,46 @@ namespace MWWorld
                 targetKey = script;
             execute(found->second, targetKey, targetKey, event, keyFor(caster));
         }
+    }
+
+    bool OblivionScriptManager::consumeInstantScriptedPotion(
+        const Ptr& item, const Ptr& actor, const ESM4::Potion& potion)
+    {
+        requireMutableRuntime();
+        if (actor != mWorld.getPlayerPtr() || actor.getClass().getCreatureStats(actor).isDead()
+            || !mWorld.getScriptsEnabled() || !potion.mScriptId.isZeroOrUnset()
+            || !item.getCellRef().getNativeScriptOwner().isNull() || potion.mEffects.size() != 1)
+            return false;
+
+        const auto& effect = potion.mEffects.front();
+        if (effect.mId != ESM::fourCC("SEFF") || !effect.mScriptEffect || effect.mDuration || effect.mRange
+            || effect.mArea || effect.mMagnitude || effect.mScriptEffect->mVisualEffect.value_or(0)
+            || effect.mScriptEffect->mFlags.value_or(0))
+            return false;
+        const auto found = mScripts.find(effect.mScriptEffect->mScript);
+        if (found == mScripts.end())
+            return false;
+        const auto program = found->second;
+        constexpr std::string_view startEvent = "scripteffectstart";
+        if (program->mUnit.mContext != ObScript::ExecutionContext::Effect || program->mEntryPoints.empty()
+            || !std::ranges::all_of(program->mEntryPoints, [&](const ObScript::EntryPoint& entry) {
+                   return Misc::StringUtils::ciEqual(entry.mEvent, startEvent) && entry.mRuntimeArguments.empty();
+               }))
+            return false;
+
+        // The dose is instantaneous. Each use gets fresh locals and leaves no active effect to restore.
+        auto locals = ObScript::VirtualMachine::makeLocals(*program);
+        auto debit = actor.getClass().getInventoryStore(actor).prepareItemRemoval(item, 1);
+        if (debit->getCount() != 1 || !debit->isValid())
+            return false;
+        mWorld.getWorldModel().registerPtr(item);
+        if (!debit->commit())
+            throw std::logic_error("native scripted potion debit changed during publication");
+        const auto player = keyFor(actor);
+        execute(program, player, player, startEvent, player, {}, &locals);
+        MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
+        debit->notify();
+        return true;
     }
 
     std::optional<ESM::FormKey> OblivionScriptManager::keyFromValue(const ObScript::Value& value) const

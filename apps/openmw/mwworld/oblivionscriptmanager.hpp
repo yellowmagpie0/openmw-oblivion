@@ -21,7 +21,7 @@
 #include "ptr.hpp"
 #include "oblivionmaptravel.hpp"
 
-namespace ESM4 { class IdleTree; struct Reference; struct Spell; }
+namespace ESM4 { class IdleTree; struct Potion; struct Reference; struct Spell; }
 
 namespace MWWorld
 {
@@ -151,6 +151,7 @@ namespace MWWorld
         void dispatchDialogueResult(const ESM::FormKey& info, std::uint32_t ordinal, const Ptr& actor = {});
         void dispatchEffect(
             const ESM::FormKey& script, std::string_view event, const Ptr& target, const Ptr& caster = {});
+        bool consumeInstantScriptedPotion(const Ptr& item, const Ptr& actor, const ESM4::Potion& potion);
 
         void capture(ESM4::RuntimeState& state) const;
         class PreparedRestore
@@ -326,7 +327,7 @@ namespace MWWorld
         void executeScheduledEvent(const ScheduledEvent& event);
         bool execute(const std::shared_ptr<const ObScript::Program>& program, const ESM::FormKey& instance,
             const ESM::FormKey& self, std::string_view event, const ESM::FormKey& actionReference = {},
-            const ESM::FormKey& filter = {});
+            const ESM::FormKey& filter = {}, std::vector<ObScript::Value>* transientLocals = nullptr);
         Instance& instanceFor(const ObScript::Program& program, const ESM::FormKey& context);
         std::shared_ptr<const ObScript::Program> scriptFor(const Ptr& ptr) const;
         std::shared_ptr<const ObScript::Program> levelledPlacementScript(const ESM::FormKey& key) const;

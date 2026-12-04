@@ -4837,6 +4837,64 @@ TEST(OblivionTutorialAction, PotionUseRestoresNativeDamageAndConsumesExactlyOne)
     }
 }
 
+TEST(OblivionTutorialAction, InstantScriptedPotionConsumesOneDoseWithFreshEffectLocals)
+{
+    ESM4::ScriptHeader header{};
+    header.type = 0x100;
+    header.variableCount = 1;
+    const std::array<std::uint32_t, 6> variable{1, 0, 0, 0, 1, 0};
+    const auto records = record(ESM4::REC_SCPT, 0xd12,
+        sub(ESM::fourCC("EDID"), std::string("PotionEffect\0", 13))
+        + sub(ESM::fourCC("SCHR"), bytes(header))
+        + sub(ESM::fourCC("SLSD"), bytes(variable))
+        + sub(ESM::fourCC("SCVR"), std::string("uses\0", 5))
+        + sub(ESM::fourCC("SCTX"),
+            "scn PotionEffect\nshort uses\nbegin ScriptEffectStart\nset uses to uses + 1\n"
+            "if uses == 1\nif getstage PotionQuest == 0\nsetstage PotionQuest 10\n"
+            "else\nsetstage PotionQuest 20\nendif\nendif\nend\n"))
+        + record(ESM4::REC_QUST, 0xd10,
+            sub(ESM::fourCC("EDID"), std::string("PotionQuest\0", 12))
+            + sub(ESM::fourCC("DATA"), std::string{char(1), char(50)}));
+    TestingOpenMW::InventoryWindowManager windows;
+    SwitchFixture f(false, false, records, 2);
+    f.mFixture.mEnvironment.setWindowManager(windows);
+    auto& world = f.mFixture.mWorld;
+    auto& store = world.getStore();
+    const auto player = world.getPlayerPtr();
+    auto& inventory = player.getClass().getContainerStore(player);
+    const auto file = store.search<ESM4::Npc>(key(0x800))->mId.mContentFile;
+    ESM4::Potion potion{};
+    potion.mId = {0xc00, file};
+    ESM4::SpellScriptEffect effect{};
+    effect.mScript = key(0xd12);
+    potion.mEffects = {{ESM::fourCC("SEFF"), 0, 0, 0, 0, 8, effect}};
+    ESM::Potion shared{};
+    shared.blank();
+    shared.mId = ESM::RefId(potion.mId);
+    store.insertStatic(shared);
+    MWClass::Potion::registerSelf();
+    const auto item = *inventory.add(shared.mId, 2, false);
+    const auto* scripts = world.getOblivionScriptManager();
+    const auto* quest = scripts->findQuestState(key(0xd10));
+    ASSERT_NE(quest, nullptr);
+
+    potion.mEffects.push_back({ESM::fourCC("RESP"), 50, 0, 10, 0, 9, {}});
+    store.getWritable<ESM4::Potion>().insertStatic(potion, key(0xc00));
+    EXPECT_FALSE(player.getClass().consume(item, player));
+    EXPECT_EQ(inventory.count(shared.mId), 2);
+    EXPECT_EQ(quest->mStage, 0);
+
+    potion.mEffects.pop_back();
+    store.getWritable<ESM4::Potion>().insertStatic(potion, key(0xc00));
+    ASSERT_TRUE(player.getClass().consume(item, player));
+    EXPECT_EQ(inventory.count(shared.mId), 1);
+    EXPECT_EQ(quest->mStage, 10);
+    ASSERT_TRUE(player.getClass().consume(item, player));
+    EXPECT_EQ(inventory.count(shared.mId), 0);
+    EXPECT_EQ(quest->mCompletedStages, (std::vector<std::int32_t>{10, 20}));
+    EXPECT_FALSE(player.getClass().consume(item, player));
+}
+
 TEST(OblivionTutorialAction, ArmorFacadeUsesNativeClassAndConditionWithoutMorrowindSettings)
 {
     struct TooltipWindows : TestingOpenMW::InventoryWindowManager

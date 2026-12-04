@@ -6921,6 +6921,8 @@ namespace MWWorld
         if (consumeOblivionPotionAttributes(*this, item, actor)) return true;
         if (consumeOblivionPotionLight(*this, item, actor, *potion)) return true;
         if (consumeOblivionPotionInvisibility(*this, item, actor, *potion)) return true;
+        if (mOblivionScriptManager && mOblivionScriptManager->consumeInstantScriptedPotion(item, actor, *potion))
+            return true;
         const auto amounts = resolveOblivionPotionRestoration(mStore, *potion);
         if (!amounts) return false;
         const bool player = actor == getPlayerPtr();
