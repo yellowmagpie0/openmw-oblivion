@@ -513,9 +513,15 @@ namespace MWMechanics
         // A zero-confidence actor keeps its package and cannot initiate melee.
         if (combat->getNonPlayerIntegerValue(actor, 34) <= 0)
             return false;
-        if (const auto* state = ai->state(actor); state && state->mPackageType == ESM4::AIPackageType::Sleep
+        const auto* state = ai->state(actor);
+        if (state && state->mPackageType == ESM4::AIPackageType::Sleep
             && (state->mPhase == ESM4::PackagePhase::Act || state->mPhase == ESM4::PackagePhase::Wait))
             return false;
+        const auto* find = state && state->mPackageType == ESM4::AIPackageType::Find
+            ? world.getStore().search<ESM4::AIPackage>(state->mPackage)
+            : nullptr;
+        const bool creatureHunt = find && find->mTargetData.mKind == ESM4::PackageTargetKind::ObjectId
+            && find->mTargetData.mDistance > 1;
         const auto player = world.getPlayerPtr();
         const auto playerKey = ESM::FormKey::dynamic("player", 1);
         const auto* playerLife = combat->findActorLife(playerKey);
@@ -571,9 +577,19 @@ namespace MWMechanics
                 }
                 defendingFriend = friendDisposition;
             }
-            const auto score = oblivionFightScore(*nativeWorld, actor, target, defendingFriend);
-            if (!score || *score <= 0 || !ai->detection(actor, target).mDetected)
-                continue;
+            // Find for a creature group owns this target. Hand off to combat
+            // within sight and before the actors' collision bodies meet.
+            constexpr float huntEngagementRange = 128.f;
+            const bool huntingTarget = creatureHunt && target.getType() == ESM::REC_CREA4
+                && state->mTarget == targetKey && state->mTargetBase == find->mTargetData.mReferenceKey
+                && distance <= huntEngagementRange * huntEngagementRange
+                && nativeWorld->getLOS(actor, target);
+            if (!huntingTarget)
+            {
+                const auto score = oblivionFightScore(*nativeWorld, actor, target, defendingFriend);
+                if (!score || *score <= 0 || !ai->detection(actor, target).mDetected)
+                    continue;
+            }
             selected = target;
             nearest = distance;
             selectedFriend = defendingFriend;

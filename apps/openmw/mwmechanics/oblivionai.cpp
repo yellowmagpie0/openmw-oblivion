@@ -3562,15 +3562,19 @@ namespace MWMechanics
             setPhase(live, ESM4::PackagePhase::Resolve);
             return;
         }
-        if (current->mLocationData.mKind != ESM4::PackageLocationKind::NearReference)
-            return;
-        if (live.mState.mPackageType != ESM4::AIPackageType::Sleep && !approachesDisabledActivator(*current))
-            return;
-        const auto centre = mUnloadedLocationByReference.find(current->mLocationData.mReferenceKey);
-        if (centre == mUnloadedLocationByReference.end() || mUnloadedLocations[centre->second].mType == ESM::REC_FURN4)
-            return;
-        // A bed may have become available, including when loading a save
-        // whose engine could only resolve a direct furniture reference.
+        if (!searchesForCreatureGroup(mWorld.mStore, *current))
+        {
+            if (current->mLocationData.mKind != ESM4::PackageLocationKind::NearReference)
+                return;
+            if (live.mState.mPackageType != ESM4::AIPackageType::Sleep && !approachesDisabledActivator(*current))
+                return;
+            const auto centre = mUnloadedLocationByReference.find(current->mLocationData.mReferenceKey);
+            if (centre == mUnloadedLocationByReference.end()
+                || mUnloadedLocations[centre->second].mType == ESM::REC_FURN4)
+                return;
+        }
+        // A bed may become free, or a quest may enable the creatures after
+        // its hunters already selected their Find package.
         if (resolveUnloadedDestination(*current, live))
         {
             live.mState.mInterruptionReason.clear();

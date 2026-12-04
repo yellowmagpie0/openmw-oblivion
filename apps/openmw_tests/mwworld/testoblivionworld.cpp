@@ -38159,6 +38159,68 @@ TEST(OblivionWorldTest, AutonomousCombatAcquiresNearestDetectedHostileNpcWithout
     EXPECT_EQ(after.mNativeCombatEngagements, before.mNativeCombatEngagements);
 }
 
+TEST(OblivionWorldTest, CreatureGroupFindEngagesItsVisibleTargetAtCloseRange)
+{
+    NativeWeaponFactoryFixture fixture(false, 1, false, false, false, true, false);
+    auto& world = fixture.mWorld;
+    setupCommonHitPlayer(fixture);
+    prepareNativeCombatCommandPlayer(fixture);
+    const auto hunter = fixture.mActor;
+    world.getPlayer().setCell(hunter.getCell());
+    auto prey = addEquipmentCreature(fixture);
+    prey = prey.getCell()->moveTo(prey, hunter.getCell());
+    const auto preyBase = prey.get<ESM4::Creature>()->mBase->mFormKey;
+    const auto hunterKey = hunter.getCellRef().getFormKey();
+    const auto preyKey = prey.getCellRef().getFormKey();
+    auto position = hunter.getRefData().getPosition();
+    position.pos[1] += 80.f;
+    prey.getRefData().setPosition(position);
+    osg::ref_ptr<SceneUtil::PositionAttitudeTransform> node = new SceneUtil::PositionAttitudeTransform;
+    node->setPosition(position.asVec3());
+    prey.getRefData().setBaseNode(node);
+    for (const auto& actor : {hunter, prey})
+    {
+        world.getWorldModel().registerPtr(actor);
+        ASSERT_TRUE(world.activateOblivionActor(actor));
+        fixture.mPhysics->addActor(actor, VFS::Path::toNormalized("meshes/factory-weapon.nif"));
+    }
+    const std::array residents{hunter};
+    auto& combat = *world.getOblivionCombatService();
+    combat.setNonPlayerBaseValue(hunter, 33, 0, residents);
+    combat.setNonPlayerBaseValue(hunter, 34, 50, residents);
+    ASSERT_TRUE(world.getLOS(hunter, prey));
+    const std::array candidates{prey};
+    EXPECT_FALSE(MWMechanics::acquireOblivionCombat(world, hunter, candidates));
+
+    ESM4::AIPackage package{};
+    package.mId = {0xf010, 0};
+    package.mFormKey = ESM::FormKey::content("headless.esm", 0xf010);
+    package.mPackageType = ESM4::AIPackageType::Find;
+    package.mTargetData.mKind = ESM4::PackageTargetKind::ObjectId;
+    package.mTargetData.mReferenceKey = preyBase;
+    package.mTargetData.mDistance = 2;
+    world.getStore().getWritable<ESM4::AIPackage>().insertStatic(package, package.mFormKey);
+    auto& ai = *world.getOblivionAiService();
+    ASSERT_TRUE(ai.addScriptPackage(hunter, package.mFormKey));
+    auto saved = world.captureOblivionRuntimeState();
+    ai.capture(saved);
+    const auto hunt = std::ranges::find(saved.mActorAi, hunterKey, &ESM4::RuntimeActorAiState::mActor);
+    ASSERT_NE(hunt, saved.mActorAi.end());
+    ASSERT_EQ(hunt->mPackage, package.mFormKey);
+    // The test adds the prey after the authored reference index is built.
+    // Restore the selected target to exercise combat admission independently.
+    hunt->mPhase = ESM4::PackagePhase::Path;
+    hunt->mTarget = preyKey;
+    hunt->mTargetBase = preyBase;
+    ai.restore(saved);
+
+    prey.getRefData().setBaseNode(nullptr);
+    EXPECT_FALSE(MWMechanics::acquireOblivionCombat(world, hunter, candidates));
+    prey.getRefData().setBaseNode(node);
+    ASSERT_TRUE(MWMechanics::acquireOblivionCombat(world, hunter, candidates));
+    EXPECT_EQ(world.getOblivionCombatTarget(hunterKey), preyKey);
+}
+
 TEST(OblivionWorldTest, CreatureScriptStartConsumesEmptySelectionDrawsWithoutNpcConstructorDraw)
 {
     NativeWorldFixture fixture;

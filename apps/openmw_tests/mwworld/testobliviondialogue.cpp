@@ -4351,7 +4351,7 @@ TEST(OblivionConversation, ExpiredBaseVisitCompletesOffscreenAcrossRestore)
     }
 }
 
-TEST(OblivionCreatureFind, RestoredHuntSelectsAnotherLivingCreatureAfterTheFirstDies)
+TEST(OblivionCreatureFind, RestoredHuntReacquiresUnavailableAndDefeatedCreatureTargets)
 {
     const auto find = record(ESM4::REC_PACK, 0xd60,
         sub(ESM::fourCC("EDID"), std::string("FindCreatureGroup\0", 18))
@@ -4375,7 +4375,7 @@ TEST(OblivionCreatureFind, RestoredHuntSelectsAnotherLivingCreatureAfterTheFirst
     creature.mBaseConfig.tes4.levelOrOffset = 1;
     store.getWritable<ESM4::Creature>().insertStatic(creature, creature.mFormKey);
     auto& cell = *f.mActor.getCell();
-    MWWorld::Ptr first;
+    MWWorld::Ptr first, second;
     for (const unsigned id : { 0xd62u, 0xd63u })
     {
         ESM4::ActorCreature placed{};
@@ -4390,16 +4390,42 @@ TEST(OblivionCreatureFind, RestoredHuntSelectsAnotherLivingCreatureAfterTheFirst
         const MWWorld::Ptr target(cell.insert(&reference), &cell);
         world.getWorldModel().registerPtr(target);
         ASSERT_TRUE(world.activateOblivionActor(target));
+        target.getRefData().disable();
         if (id == 0xd62)
             first = target;
+        else
+            second = target;
     }
 
     MWMechanics::OblivionAiService ai(world);
     for (int i = 0; i < 3; ++i)
-    {
         ai.update(f.mActor, .04f, true);
-        if (const auto* selected = ai.state(actor); selected && !selected->mTarget.isNull())
-            break;
+    auto interrupted = f.capture();
+    ai.capture(interrupted);
+    const auto missing = std::ranges::find(interrupted.mActorAi, actor, &ESM4::RuntimeActorAiState::mActor);
+    ASSERT_NE(missing, interrupted.mActorAi.end());
+    ASSERT_EQ(missing->mPackage, key(0xd60));
+    ASSERT_EQ(missing->mPhase, ESM4::PackagePhase::Interrupted);
+    ASSERT_EQ(missing->mInterruptionReason, "target-unresolved");
+    ASSERT_TRUE(missing->mTarget.isNull());
+    first.getRefData().enable();
+    second.getRefData().enable();
+    for (const bool highProcess : { true, false })
+    {
+        SCOPED_TRACE(highProcess);
+        missing->mTier = highProcess ? ESM4::ProcessTier::High : ESM4::ProcessTier::Low;
+        ai.restore(ESM4::RuntimeState::deserializeBinary(interrupted.serializeBinary()));
+        for (int i = 0; i < 3; ++i)
+        {
+            ai.update(f.mActor, highProcess ? .04f : .25f, highProcess);
+            if (const auto* selected = ai.state(actor); selected && !selected->mTarget.isNull())
+                break;
+        }
+        const auto* resumed = ai.state(actor);
+        ASSERT_NE(resumed, nullptr);
+        EXPECT_EQ(resumed->mPackage, key(0xd60));
+        EXPECT_EQ(resumed->mTarget, key(0xd62));
+        EXPECT_NE(resumed->mInterruptionReason, "target-unresolved");
     }
     auto saved = f.capture();
     ai.capture(saved);
