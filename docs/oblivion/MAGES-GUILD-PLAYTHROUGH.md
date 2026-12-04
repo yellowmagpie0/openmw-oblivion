@@ -8,13 +8,12 @@ favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — All seven recommendations and University admission
-are complete. Bendu is an Evoker and has completed A Mage's Staff,
-Ulterior Motives and Vahtacen's Secret. Continue from the
-`MagesGuildMageVahtacenCompleteCold` save in
-`build/bruma-integration/replay/mages-vahtacen-complete-cold-66/user/saves/Bendu_Olo`.
-Return to Raminus Polus for the next promotion and Necromancer's Moon,
-then follow his lead to Tar-Meena and the Mystic Archives. The remaining
-University assignments and Arch-Mage quests are open.
+are complete. Bendu is a Conjurer and has completed A Mage's Staff,
+Ulterior Motives and Vahtacen's Secret. Necromancer's Moon is at stage 40.
+Continue from `MagesGuildMageNecromancersMoonBookDeliveredCold` in
+`build/bruma-integration/replay/mages-necromancers-moon-book-cold-67/user/saves/Bendu_Olo`.
+Ask Bothiel about the Shade of the Revenant. The remaining University
+assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
 
@@ -764,3 +763,17 @@ At `e237d9ced7`, the Lorsel integration passed all 2,423 engine and 3,354
 component tests with exact inventory agreement. See
 `vahtacen-lorsel-integration-64/verification.json` under the compatibility
 evidence.
+
+## Necromancer's Moon
+
+Raminus Polus assigned the Black Soul Gem investigation in the tower lobby
+and promoted Bendu to Conjurer, awarding the rank's robe. Tar-Meena pointed
+Bendu to the Mystic Archives copy of *Necromancer's Moon*. Opening the book
+and using Take advanced the quest to stage 30. Tar-Meena cleared it for
+delivery, and the book topic with Raminus advanced the quest to stage 40
+and transferred the copy to him.
+
+A fresh process restored stages 10, 20, 30 and 40, with one copy in
+Raminus's inventory, one Conjurer robe in Bendu's inventory, Fame 13,
+100 Health and no crime. The Conjurer robe's enchantment is still untested.
+See `build/oblivion-compat/mages-guild/necromancers-moon-library-runtime-67.log`.
