@@ -1171,7 +1171,8 @@ namespace MWWorld
         if (const auto reference = mReferenceBases.find(key); reference != mReferenceBases.end())
             if (const auto base = mBaseScripts.find(reference->second); base != mBaseScripts.end())
                 return base->second;
-        if (const ESM4::RuntimeReferenceState* state = referenceState(key))
+        // Looking for a script must not create a saved row for an unscripted reference.
+        if (const ESM4::RuntimeReferenceState* state = std::as_const(*this).referenceState(key))
             if (const auto base = mBaseScripts.find(state->mBase); base != mBaseScripts.end())
                 return base->second;
         return {};

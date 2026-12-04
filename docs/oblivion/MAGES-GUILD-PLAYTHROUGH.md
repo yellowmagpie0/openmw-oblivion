@@ -8,10 +8,11 @@ favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — All seven recommendations and University admission
-are complete. Bendu is an Apprentice and A Mage's Staff is at stage 100.
-Continue from `MagesGuildMageStaffFireShotCold` in
-`build/bruma-integration/replay/mages-staff-fire-cold-46/user/saves/Bendu_Olo`.
-Speak to Raminus for Ulterior Motives and use the fire staff in the field.
+are complete. Bendu is a Journeyman, A Mage's Staff is complete, and
+Ulterior Motives is at stage 30. Continue from
+`MagesGuildMageUlteriorAmbushInvited` in
+`build/bruma-integration/replay/mages-ulterior-wait-fixed-47/user/saves/Bendu_Olo`.
+Follow the lead west of Skingrad and use the fire staff in the field.
 The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -554,3 +555,22 @@ cast or acquisition event. The runtime receipt is `staff-fire-cold-46.log` in
 `070a1cd52a747b46835d52f8c3df7e212643e08b1fc418a9ed7b8f82715c3daa`.
 The stock comparison is in `original-mages-staff-and-robe-43` under
 `build/bruma-integration/replay`.
+All 20 selected staff and door checks passed with exact inventory agreement
+in `build/oblivion-compat/mages-guild/staff-cast-engine-46/verification.json`.
+
+## Ulterior Motives
+
+Raminus promoted Bendu to Journeyman and assigned the Count of Skingrad's
+book (035678, stage 10). Bendu traveled to Castle Skingrad, entered the
+county hall and spoke to Mercator Hosidus (035676, stage 20).
+
+The ordinary 24-hour wait stopped at hour 11 for over two minutes.
+The main-thread trace showed AI package completion dispatch repeatedly
+sorting the saved references to add entries for unscripted actors.
+Script lookup now reads existing reference state. The patched process
+loaded the exact stage-20 save, completed all 24 hours in about 33 seconds,
+and ran Mercator's next-day conversation (035672, stage 30).
+The receipt, debugger stack, and 107 passing focused checks are under
+`build/oblivion-compat/mages-guild` in `ulterior-wait-runtime-47.log`,
+`ulterior-wait-caller-stack-47.log` and
+`ulterior-wait-engine-47/verification.json`.
