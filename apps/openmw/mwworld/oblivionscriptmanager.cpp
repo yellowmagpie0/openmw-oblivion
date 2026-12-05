@@ -3756,6 +3756,8 @@ namespace MWWorld
             const std::size_t rightArg = 0;
             const auto rightKey = keyFromValue(argument(rightArg));
             const Ptr right = rightKey ? ptrFor(*rightKey) : Ptr{};
+            if (const auto* ai = oblivionAi())
+                return double(ai->referenceDistance(left, right));
             if (left.isEmpty() || right.isEmpty() || !left.isInCell() || !right.isInCell()
                 || left.getCell()->getCell()->getWorldSpace() != right.getCell()->getCell()->getWorldSpace())
                 return double(std::numeric_limits<float>::max());

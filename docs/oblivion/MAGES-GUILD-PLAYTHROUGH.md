@@ -10,11 +10,11 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 **Current checkpoint** — All seven recommendations and University admission
 are complete. Bendu is a Warlock and has completed A Mage's Staff,
 Ulterior Motives, Vahtacen's Secret, Necromancer's Moon and Liberation or
-Apprehension. Information at a Price is at stage 10. Continue from
-`MagesGuildMageInformationManorArrival` in
-`build/bruma-integration/replay/mages-information-find-recovery-86/user/saves/Bendu_Olo`.
-Hal-Liurz has reached Hassildor's room. Verify that the quest sees the two
-actors approach each other and that the Count comes to the County Hall.
+Apprehension. Information at a Price is at stage 20. Continue from
+`MagesGuildMageInformationCountAssigned` in
+`build/bruma-integration/replay/mages-information-distance-verified-90/user/saves/Bendu_Olo`.
+Go to Bloodcrust Cavern, defeat the vampires with magic, and bring vampire
+dust to Eridor as proof so the hunters leave Skingrad.
 The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -927,4 +927,16 @@ evidence directory.
 The recovered run reached a logical distance of about 56 units between
 Hal-Liurz and the Count while the travel flag remained 1. The quest's
 `GetDistance` reads the last realized transforms, which are stale while both
-actors are being simulated outside the player's cell.
+actors are being simulated outside the player's cell. The realized distance
+was about 2,418 units. See `information-distance-baseline-88.log`.
+
+ObScript now reads the simulated positions and cells while abstract AI owns
+those actors. A cold load of the manor arrival save let the quest select
+Hassildor's approach package (009184). The Count crossed into the County
+Hall, walked to Bendu and opened the audience. Bendu asked about the
+information and accepted the task. Stage 20 revealed Bloodcrust Cavern and
+enabled the hunters and the cavern's scripted vampire. The checkpoint has
+Warlock rank, Fame 15, 100 Health and no crime. All 2,425 engine tests passed
+with exact inventory agreement. See `information-count-runtime-90.log` and
+`information-distance-integration-90/verification.json` under
+`build/oblivion-compat/mages-guild`.

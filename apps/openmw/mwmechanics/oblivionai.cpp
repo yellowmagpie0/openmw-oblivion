@@ -10000,6 +10000,30 @@ namespace MWMechanics
         return ptrFor(key);
     }
 
+    float OblivionAiService::referenceDistance(const MWWorld::Ptr& left, const MWWorld::Ptr& right) const
+    {
+        if (left.isEmpty() || right.isEmpty() || !left.isInCell() || !right.isInCell())
+            return std::numeric_limits<float>::max();
+
+        const auto location = [this](const MWWorld::Ptr& reference) {
+            const auto actor = mActors.find(actorKey(reference));
+            if (actor != mActors.end() && actor->second.mAbstractPositionDirty)
+            {
+                const auto& state = actor->second.mState;
+                const auto* cell = mWorld.mStore.search<ESM4::Cell>(state.mLastValidCell);
+                if (cell)
+                    return std::pair{ cell->isExterior() ? cell->mParent : cell->mId, state.mLastValidPosition.asVec3() };
+            }
+            return std::pair{ reference.getCell()->getCell()->getWorldSpace(),
+                reference.getRefData().getPosition().asVec3() };
+        };
+        const auto [leftSpace, leftPosition] = location(left);
+        const auto [rightSpace, rightPosition] = location(right);
+        if (leftSpace != rightSpace)
+            return std::numeric_limits<float>::max();
+        return (leftPosition - rightPosition).length();
+    }
+
     std::uint64_t OblivionAiService::stableChoice(const ESM::FormKey& actor, std::uint64_t generation) const
     {
         std::uint64_t value = generation ^ (actor.mValue + 0x9e3779b97f4a7c15ULL);

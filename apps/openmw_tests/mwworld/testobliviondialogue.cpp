@@ -1968,6 +1968,39 @@ TEST(OblivionTutorialAction, GetDistanceOnlyTriggersInsideTheMarkersCoordinateSp
     EXPECT_EQ(f.calls(), 2);
 }
 
+TEST(OblivionTutorialAction, GetDistanceUsesTheOffscreenActorsSimulatedPositionAndCell)
+{
+    const auto otherRoom = cellGroup(0, ESM4::REC_CELL, record(ESM4::REC_CELL, 0xe40,
+        sub(ESM::fourCC("DATA"), bytes(std::uint16_t{ ESM4::CELL_Interior }))));
+    SwitchFixture f(false, false, otherRoom, 1, true, {},
+        "scn TestSwitchScript\nshort calls\nbegin onActivate\n"
+        "if GetDistance TutorialUserRef < 300\nset calls to calls + 1\nendif\nend\n");
+    auto& world = f.mFixture.mWorld;
+    auto& ai = *world.getOblivionAiService();
+    auto& scripts = *world.getOblivionScriptManager();
+    auto saved = f.capture();
+    const auto actor = std::ranges::find(saved.mActorAi, key(0xa00), &ESM4::RuntimeActorAiState::mActor);
+    ASSERT_NE(actor, saved.mActorAi.end());
+    const auto switchPosition = f.mSwitch.getRefData().getPosition();
+    auto realizedPosition = switchPosition;
+    realizedPosition.pos[0] += 1000;
+    f.mActor.getRefData().setPosition(realizedPosition);
+
+    actor->mTier = ESM4::ProcessTier::Low;
+    actor->mCell = actor->mLastValidCell = key(0xb04);
+    actor->mLastValidPosition = switchPosition;
+    actor->mLastValidPosition.pos[0] += 50;
+    ai.restore(saved);
+    ASSERT_TRUE(scripts.dispatchObjectEvent(f.mSwitch, "onactivate", world.getPlayerPtr()));
+    EXPECT_EQ(f.calls(), 1);
+    EXPECT_EQ(f.mActor.getRefData().getPosition(), realizedPosition);
+
+    actor->mCell = actor->mLastValidCell = key(0xe40);
+    ai.restore(saved);
+    ASSERT_TRUE(scripts.dispatchObjectEvent(f.mSwitch, "onactivate", world.getPlayerPtr()));
+    EXPECT_EQ(f.calls(), 1);
+}
+
 TEST(OblivionTutorialAction, DialogueGameHourKeepsItsFractionAcrossTheAmbushThreshold)
 {
     const auto global = record(ESM4::REC_GLOB, 0xe42,
