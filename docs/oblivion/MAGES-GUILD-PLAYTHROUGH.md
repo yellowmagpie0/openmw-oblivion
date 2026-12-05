@@ -7,12 +7,13 @@ activation and magic controls. Learn quest spells as they become available and
 favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
-**Current checkpoint** — Bendu is Arch-Mage. All seven recommendations and
-the University assignments through Confront the King are complete. Raminus
-referred Bendu to Julienne Fanis for Alchemy Acquisitions, now at stage 10.
-Continue from `MagesGuildMageKingArchMage` in
+**Campaign checkpoint** — Bendu is Arch-Mage with 23 Fame and a clear crime
+ledger. Enrollment, all seven recommendations, the University assignments,
+Confront the King and Alchemy Acquisitions reached stage 100. Bendu withdrew
+eleven Vampire Dust from the ingredient chest. The final save is
+`MagesGuildMageGuildCompleted` in
 `build/bruma-integration/replay/mages-king-archmage-fixed-121/user/saves/Bendu_Olo`.
-Verify Julienne's briefing and the ingredient chest in the Arch-Mage's quarters.
+A fresh process verified the journal, rewards, and chest and inventory state.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps. Part of
 Irlav Jarol's corpse clips into the floor in Fort Teleman.
@@ -1207,4 +1208,25 @@ Alchemy Acquisitions to stage 10 and unlocked the chest (129BEB). All 3,355
 component and 2,430 engine tests passed with exact inventories. See
 `king-archmage-baseline-119.log`, `king-archmage-fixed-121.log`, and
 `king-soulgem-exact-121/verification.json` under
+`build/oblivion-compat/mages-guild`.
+
+## Alchemy Acquisitions
+
+Bendu asked Julienne Fanis about Ingredient Collection in the Lustratorium.
+Her reply advanced the quest to stage 100 and explained the chest in the
+Arch-Mage's quarters. Bendu entered through the rank-gated portal (049D02)
+and opened the chest. He deposited the one Vampire Dust (04872C) from
+Bloodcrust Cavern. The save showed that exact item on the chest and an armed
+timer at day 42.
+
+After Bendu waited 24 hours using the normal wait menu, the chest script
+removed the Bloodcrust ingredient and placed eleven regular Vampire Dust
+(009182) in the chest. Bendu took the stack and reopened the chest to confirm
+it was empty. The saved quest script retained its running timer for the
+weekly service. The final save records all 20 campaign quests at stage 100,
+Arch-Mage rank, both reward garments, both stations enabled, the cleared
+Colossal Black Soul Gem quest flag, eleven Vampire Dust, full Health and no
+crime. A fresh process loaded the same save, retained the timer and eleven
+Vampire Dust, and reopened the empty chest by normal activation. See
+`king-alchemy-final-121.log` and `king-campaign-final-cold-122.log` under
 `build/oblivion-compat/mages-guild`.
