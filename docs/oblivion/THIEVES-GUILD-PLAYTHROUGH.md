@@ -526,8 +526,30 @@ The independent `thieves-misdirection-ownership-cold-53` process
 retained the shop ownership on reload. The save comparison is in
 `scripts/verify_thieves_guild_fair_deal_loot.py`.
 
-**Current checkpoint** — `ThievesMisdirectionFairDealLootCold.omwsave` in
-`build/bruma-integration/replay/thieves-misdirection-ownership-cold-53/user/saves/Bendu_Olo`.
+## Fencing stolen books and soul gems
+
 Luciana's trade screen refused the book and the gem in
 `thieves-misdirection-owned-loot-52/ThievesMisdirectionLucianaShopStockRefused`.
-Verify those trade categories and reach 300 fenced gold for Misdirection.
+The native NPC service projection dropped the Books flag. The transaction
+also rejected Books and Soul Gems. Both item types now use the existing
+trade path for unscripted goods, and the service projection retains Books.
+The original game offered both items for sale to Luciana at rank four in
+`ahdarji-packages-original-05/original-luciana-rank4-sell-misc.png`.
+
+In `thieves-misdirection-luciana-fixed-54`, Bendu took his loot to
+Dar Jee in Leyawiin. Dar Jee paid 8 gold for Provinces of Tamriel and
+45 for the filled Common Soul Gem. The stock passed from Nilawen's
+ownership to Dar Jee's chest, and each payment raised the fencing ledger
+by the same amount. Bendu finished at 778 gold in his purse and 290 fenced
+with no reported crimes. `scripts/verify_thieves_guild_fair_deal_sales.py`
+checks the failed baseline and both sales. `luciana-barter-engine-38`
+passed 1,170 Oblivion engine tests. The binary SHA-256 was
+`077fd2a4cc6904ae79ca4c33b1967dd9fad07e609478e8aaf7ee317f0475a3ce`.
+
+The original game refused Luciana's service at Bendu's Prowler rank.
+The fork opened it in `ThievesMisdirectionLucianaRankBypass`. The next
+commerce check is her authored refusal.
+
+**Current checkpoint** — `ThievesMisdirectionGemFenced.omwsave` in
+`build/bruma-integration/replay/thieves-misdirection-luciana-fixed-54/user/saves/Bendu_Olo`.
+Fence the remaining books and take the Misdirection commission from S'krivva.
