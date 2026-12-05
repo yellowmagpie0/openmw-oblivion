@@ -144,8 +144,7 @@ namespace ESM4
         bool isEligible(const CalendarInstant& instant) const;
         std::optional<ScheduleWindow> activeWindow(const CalendarInstant& instant) const;
 
-        // The game stores an integer number of game hours.  A zero duration is
-        // the native all-day/default-package value; it is not an empty window.
+        // A zero duration uses the named hour, or an all-day window for Any.
         double effectiveDurationHours() const;
     };
 

@@ -80,8 +80,17 @@ TEST(ESM4AIPackageData, HandlesScheduleWildcardsAndMidnightWrap)
     EXPECT_TRUE(schedule.isEligible(during));
     EXPECT_FALSE(schedule.isEligible(after));
 
-    schedule.mStartHour = -1;
+    schedule.mStartHour = 23;
     schedule.mDuration = 0;
+    EXPECT_FALSE(schedule.isEligible({ 2024, 0, 1, 22.99 }));
+    EXPECT_TRUE(schedule.isEligible({ 2024, 0, 1, 23.9 }));
+    EXPECT_FALSE(schedule.isEligible({ 2024, 0, 2, 0.0 }));
+
+    schedule.mStartHour = 6;
+    EXPECT_TRUE(schedule.isEligible({ 2024, 0, 2, 6.9 }));
+    EXPECT_FALSE(schedule.isEligible({ 2024, 0, 2, 7.0 }));
+
+    schedule.mStartHour = -1;
     EXPECT_TRUE(schedule.isEligible({ 2024, 0, 10, 23.9 }));
     EXPECT_EQ(schedule.effectiveDurationHours(), 24.0);
 

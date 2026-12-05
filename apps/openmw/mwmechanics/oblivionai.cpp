@@ -47,6 +47,7 @@
 #include <components/esm/formkey.hpp>
 #include <components/esm/refid.hpp>
 #include <components/esm/util.hpp>
+#include <components/esm4/inventorymechanics.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadligh.hpp>
 #include <components/esm4/loadinfo.hpp>
@@ -2288,6 +2289,8 @@ namespace MWMechanics
                     return ESM4::ConditionValue::unsupported();
                 if (const MWWorld::Ptr loaded = loadedPtrFor(subjectKey); !loaded.isEmpty())
                     return residentItemCount(mWorld, loaded, parameterKey);
+                if (const auto* saved = savedReferenceState(subjectKey))
+                    return value(ESM4::inventoryCount(saved->mInventory, parameterKey));
                 return value(staticInventoryCount(parameterKey));
             }
             if (function == "GetArmorRating")

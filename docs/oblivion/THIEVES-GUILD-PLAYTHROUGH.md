@@ -377,7 +377,50 @@ at stage 40. The fencing total stayed at 237 and no crime was reported.
 game binary SHA-256 was
 `0c51719b1cccbd48339dbe30c4a37eb224425d906bb64290cbed7d58ebda4902`.
 
-**Current checkpoint** — Resume `ThievesAhdarjiAmuseiInformed.omwsave`
-in `build/bruma-integration/replay/thieves-ahdarji-jail-fixed-35/user/saves/Bendu_Olo`.
-Bendu knows who holds the ring and has 11 lockpicks. Report back to
-Ahdarji and investigate the Countess's nighttime routine.
+## Ahdarji's Heirloom and the nightly ring transfer
+
+The original game held Alessia's evening package through 11 p.m. and
+deposited the ring at midnight. It kept the ring in the box during the
+6 a.m. package and retrieved it after 7 a.m. The isolated natural clock
+rollovers are in `ahdarji-packages-original-05`. A fixed starting hour
+with duration zero now lasts for that hour. The wildcard schedule
+continues to support all-day packages.
+
+The first corrected schedule exposed a second fault. The package
+callback could find the Countess in an inactive cell but inventory
+removal required her to be in the active registry. Prepared removal
+now accepts the same resident actor in an inactive cell. On the
+following night, low-process package conditions read her authored
+inventory and missed the ring restored by the morning callback.
+GetItemCount now reads saved actor inventory before consulting the
+actor base.
+
+`thieves-ahdarji-ring-recovered-39` loaded the original midnight
+stall, deposited one ring, and restored it to Alessia after 7 a.m.
+`ThievesAhdarjiSecondNightMissed` preserves the second-night failure
+at 11:50 p.m. The complete candidate cold-loaded that save in
+`thieves-ahdarji-ring-repeat-40`, then the regular CMake binary repeated
+the course in `thieves-ahdarji-ring-canonical-43`. The Countess selected
+the intended 11 p.m. package, transferred one ring at midnight, and
+wore it after 7 a.m. `scripts/verify_thieves_guild_ahdarji_ring_schedule.py`
+checks the saved timing, package identities, and ring ownership.
+
+Bendu earned the 200-gold offer from Ahdarji and offered Rancid Ra'dirsha
+10 gold for the castle lead in the original campaign branch. The
+older game binary had already left two copies of the ring in that
+branch, so the main course resumed the earned jail checkpoint and
+repeated Amusei's lockpick exchange using the corrected game.
+
+`ahdarji-ring-integration-25` passed 1,154 selected ESM4 component
+tests and 1,170 selected Oblivion engine tests. The CMake game binary
+SHA-256 was
+`4a2c7f011e9888476100e50defa7c2e716e47f7d2c5e1aefa5a6419e12af182e`.
+The gameplay candidate in `ahdarji-ring-isolated-link-24` used the
+same changes and had SHA-256
+`c9f8a15e8ffc36d1c44769eaf4b964c7d61aec70ab0bfe197e5af9acb4c42fd8`.
+
+**Current checkpoint** — `ThievesAhdarjiBeforeBedroom.omwsave`
+in `build/bruma-integration/replay/thieves-ahdarji-clean-course-42/user/saves/Bendu_Olo`.
+Bendu has the 200-gold offer and has sneaked through the secret passage
+into the private quarters. The Countess has deposited one ring in her
+jewelry box. Retrieve it and report back to Ahdarji and S'krivva.

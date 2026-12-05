@@ -710,8 +710,10 @@ namespace MWWorld
         const auto actorRefNum = actor.getCellRef().getRefNum();
         const auto actorKey = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
         const auto current = [&] {
+            // Native package callbacks can resolve an actor in an inactive
+            // cell before the active-scene registry has an entry for it.
             return !worldIdentity.expired()
-                && (player ? getPlayerPtr() == actor : mWorldModel.getPtr(actorRefNum) == actor);
+                && (player ? getPlayerPtr() == actor : mWorldModel.getResidentPtr(actorRefNum) == actor);
         };
         if (removal->depletesEquipment() && mOblivionCombat
             && (definition->mSlots & (ESM4::InventorySlotWeapon | ESM4::Armor::TES4_Shield

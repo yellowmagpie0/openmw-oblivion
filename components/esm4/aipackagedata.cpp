@@ -337,7 +337,7 @@ namespace ESM4
     double PackageSchedule::effectiveDurationHours() const
     {
         if (mDuration == 0)
-            return 24.0;
+            return mStartHour == -1 ? 24.0 : 1.0;
         return static_cast<double>(mDuration);
     }
 
