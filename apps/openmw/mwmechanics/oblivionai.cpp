@@ -440,11 +440,16 @@ namespace MWMechanics
         bool canActivatePlacedObject(const MWWorld::World& world,
             const MWWorld::Ptr& actor, const MWWorld::Ptr& target)
         {
-            return packageActivationTarget(target) && !actor.isEmpty() && actor.isInCell()
-                && actor.getCell() == target.getCell() && target.getCellRef().getCount() > 0
-                && target.getRefData().isEnabled()
-                && (target.getRefData().getPosition().asVec3() - actor.getRefData().getPosition().asVec3()).length()
-                    <= world.getMaxActivationDistance();
+            if (!packageActivationTarget(target) || actor.isEmpty() || !actor.isInCell()
+                || actor.getCell() != target.getCell() || target.getCellRef().getCount() <= 0
+                || !target.getRefData().isEnabled())
+                return false;
+            auto origin = actor.getRefData().getPosition().asVec3();
+            // A hinged door can sit at chest height above its approach point.
+            if (target.getType() == ESM::REC_DOOR4)
+                origin.z() += world.getHalfExtents(actor).z();
+            const float reach = world.getMaxActivationDistance();
+            return (target.getRefData().getPosition().asVec3() - origin).length2() <= reach * reach;
         }
 
         bool canReachFindContainer(const MWWorld::Ptr& actor, const MWWorld::Ptr& target,
@@ -8430,6 +8435,15 @@ namespace MWMechanics
         const bool followContextChanged = reevaluateFollowContext(waitingPackage)
             && (observedCellChanged || sourceCellChanged);
         const auto* interruptedPackage = package(live.mState.mPackage);
+        const auto interruptedFindDoor = highProcess && live.mSelectionCheckTimer <= 0.f
+                && live.mState.mPhase == ESM4::PackagePhase::Interrupted
+                && interruptedPackage && interruptedPackage->mPackageType == ESM4::AIPackageType::Find
+                && interruptedPackage->mTargetData.mKind == ESM4::PackageTargetKind::SpecificReference
+                && live.mState.mInterruptionReason == "interrupted"
+            ? loadedActivatorFor(live.mState.mTarget) : MWWorld::Ptr{};
+        const bool findDoorActionRestored = !interruptedFindDoor.isEmpty()
+            && interruptedFindDoor.getType() == ESM::REC_DOOR4
+            && canActivatePlacedObject(mWorld, actor, interruptedFindDoor);
         const bool useActionRestored = live.mSelectionCheckTimer <= 0.f
             && live.mState.mPhase == ESM4::PackagePhase::Interrupted
             // Older phase transitions replaced the specific action failure
@@ -8461,7 +8475,8 @@ namespace MWMechanics
             // schedule and condition reevaluation can still choose a new
             // package without restarting the old one.
             const bool idleWait = live.mState.mPhase == ESM4::PackagePhase::Wait && live.mState.mPackage.isNull();
-            const bool restart = !idleWait && (stalledRouteChanged || doorRestored || useActionRestored || mealRestored);
+            const bool restart = !idleWait
+                && (stalledRouteChanged || doorRestored || findDoorActionRestored || useActionRestored || mealRestored);
             select(actor, live, restart);
         }
         if ((staleSource || stalledLeaderMoved) && live.mState.mPhase == ESM4::PackagePhase::Stalled)

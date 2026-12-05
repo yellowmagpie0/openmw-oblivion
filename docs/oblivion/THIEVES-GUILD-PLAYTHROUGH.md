@@ -354,7 +354,30 @@ Dar Jee remained available for trade in the street after his evening
 wander package exhausted its route retries. The movement state is in
 `thieves-elven-complete-cold-32/ThievesAhdarjiBeforeDarJeeTrade`.
 
-**Current checkpoint** — Resume `ThievesAhdarjiCommission.omwsave`
-in `build/bruma-integration/replay/thieves-ahdarji-qualified-cold-33/user/saves/Bendu_Olo`.
-Bendu has 12 lockpicks and 237 fenced gold. Find Ahdarji in Leyawiin,
-then recover her ring without a blood price.
+## Ahdarji's Heirloom and the jail visit
+
+Bendu met Ahdarji at the Three Sisters Inn, declined her request to kill
+Amusei, and took the public route through County Hall to the dungeon.
+He paid the jailor 20 gold. The jailor reached his prescribed marker
+but stopped before unlocking the corridor. The earned stall is in
+`thieves-ahdarji-dungeon-34/ThievesAhdarjiBribedDoorStall`.
+
+In the isolated original-game probe under `ahdarji-packages-original-05`,
+the guard's Find package opened the corridor door (02730D) and left
+Amusei's cell (0256EE) locked. The fork now measures a hinged door's
+reach from the actor's body height and retries the interrupted action
+when that door is within reach. The same paid bribe recovered on cold
+load in `thieves-ahdarji-jail-fixed-35`. The jailor used his own key
+and opened the corridor once. Bendu sneaked through, spoke to Amusei
+through the bars, and traded one lockpick for the Countess's identity
+at stage 40. The fencing total stayed at 237 and no crime was reported.
+
+`scripts/verify_thieves_guild_ahdarji_jail.py` checks the four saves.
+`ahdarji-jail-door-engine-17` passed 104 selected engine tests. The
+game binary SHA-256 was
+`0c51719b1cccbd48339dbe30c4a37eb224425d906bb64290cbed7d58ebda4902`.
+
+**Current checkpoint** — Resume `ThievesAhdarjiAmuseiInformed.omwsave`
+in `build/bruma-integration/replay/thieves-ahdarji-jail-fixed-35/user/saves/Bendu_Olo`.
+Bendu knows who holds the ring and has 11 lockpicks. Report back to
+Ahdarji and investigate the Countess's nighttime routine.
