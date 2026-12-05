@@ -70,6 +70,7 @@
 #include <components/esm4/loadfact.hpp>
 #include <components/esm4/loadrefr.hpp>
 #include <components/esm4/loadrace.hpp>
+#include <components/esm4/playerfencing.hpp>
 #include <components/esm4/playermechanics.hpp>
 #include <components/esm4/runtimereferences.hpp>
 #include <components/esm4/loadwthr.hpp>
@@ -1758,6 +1759,8 @@ namespace MWMechanics
         const std::function<std::optional<double>(const ESM::FormKey&)> resolveGlobal = context.mResolveGlobal;
         context.mResolve = [this, snapshot, resolver, locationFor, resolveGlobal](const ESM4::PackageCondition& condition,
                            ESM4::ConditionSubject subject) -> ESM4::ConditionValue {
+            if (condition.mFunction == 190)
+                return value(ESM4::playerAmountSoldStolen(mWorld.mOblivionRuntimeState.get()));
             if (condition.mFunction == 251)
             {
                 const auto* scripts = mWorld.getOblivionScriptManager();
@@ -2807,6 +2810,7 @@ namespace MWMechanics
                     }
                     case 170: return value(ESM4::calendarDayOfWeek(now()));
                     case 171: return value(mWorld.isPlayerInJail());
+                    case 190: return value(ESM4::playerAmountSoldStolen(mWorld.mOblivionRuntimeState.get()));
                     case 249:
                     {
                         const auto* combat = mWorld.getOblivionCombatService();
@@ -2878,6 +2882,8 @@ namespace MWMechanics
         const auto resolveGlobal = context.mResolveGlobal;
         context.mResolve = [this, actor, target, &live, resolveGlobal, dialogue](const ESM4::PackageCondition& condition,
                            ESM4::ConditionSubject subject) -> ESM4::ConditionValue {
+            if (condition.mFunction == 190)
+                return value(ESM4::playerAmountSoldStolen(mWorld.mOblivionRuntimeState.get()));
             if (condition.mFunction == 251)
             {
                 const auto* scripts = mWorld.getOblivionScriptManager();

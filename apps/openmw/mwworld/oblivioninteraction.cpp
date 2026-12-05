@@ -39,6 +39,7 @@
 #include <components/esm4/loadwatr.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <components/esm4/runtimestate.hpp>
+#include <components/esm4/playerfencing.hpp>
 #include <components/misc/rng.hpp>
 
 #include "../mwbase/environment.hpp"
@@ -1289,9 +1290,14 @@ namespace MWWorld
             || !item.getClass().canSell(item, merchant.getClass().getServices(merchant))) return false;
         if (std::none_of(sourceStore.begin(), sourceStore.end(), [&](const Ptr& current) { return current == item; }))
             return false;
-        if (!buying && (!item.getCellRef().getOwner().empty() || !item.getCellRef().getFaction().empty()
-            || item.getCellRef().getNativeOwnershipRank() || !item.getCellRef().getNativeOwnershipGlobal().empty()))
-            return false;
+        const bool ownedSale = !buying && (!item.getCellRef().getOwner().empty() || !item.getCellRef().getFaction().empty()
+            || item.getCellRef().getNativeOwnershipRank() || !item.getCellRef().getNativeOwnershipGlobal().empty());
+        if (ownedSale)
+        {
+            const auto fences = mStore.findEsm4FormKey("Fences");
+            if (!fences || getOblivionFactionRank(merchant.getCellRef().getFormKey(), *fences) < 0)
+                return false;
+        }
         const auto nativeId = OblivionProfileServices::nativeItemId(mStore, item.getCellRef().getRefId());
         const auto* form = nativeId.getIf<ESM::FormId>();
         if (!form) return false;
@@ -1309,6 +1315,11 @@ namespace MWWorld
         if (!stack || !definition || stack->mNegativeCount || (!buying && stack->mExtraScale)
             || !item.getClass().getScript(item).empty() || !stack->mScriptOwner.isNull()
             || stack->mBoundSource || !stack->mWeaponPoison.isNull()) return false;
+        if (ownedSale && (stack->mOwner.isNull() || stack->mOwner == ESM::FormKey::dynamic("player", 1)
+                || stack->mOwner == ESM::FormKey::content("Oblivion.esm", 7)
+                || stack->mOwner == merchant.get<ESM4::Npc>()->mBase->mFormKey
+                || stack->mOwner == merchant.getCellRef().getFormKey()))
+            return false;
         if (!buying)
         {
             const bool questItem = weapon ? isOblivionQuestInventoryItem(*this, *weapon)
@@ -1345,6 +1356,8 @@ namespace MWWorld
         {
             stack->mCount = 1;
             stack->mOwner = merchant.get<ESM4::Npc>()->mBase->mFormKey;
+            stack->mOwnershipGlobal = {};
+            stack->mOwnershipRank.reset();
             if (!ESM4::addInventoryItem(after, *stack)) return false;
             const auto goldKey = mStore.findEsm4FormKey("Gold001");
             if (!goldKey) return false;
@@ -1365,6 +1378,15 @@ namespace MWWorld
         }
         if (addition->needsRegistration()) inserted.push_back(addition->getItem());
         auto registration = mWorldModel.preparePtrReplacement(removed, inserted);
+        // Allocate the new ledger entry before publishing any inventory changes.
+        decltype(ESM4::RuntimePlayerState::mActorValues) fencedAmount;
+        if (ownedSale)
+        {
+            const auto previous = ESM4::playerAmountSoldStolen(mOblivionRuntimeState.get());
+            fencedAmount.emplace(ESM4::PlayerAmountSoldStolenKey, ESM4::addPlayerAmountSoldStolen(previous, price));
+            if (!mOblivionRuntimeState)
+                mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        }
         if (!registration.isValid() || !debit->isValid() || !addition->isValid()
             || getPlayerPtr() != player || getOblivionMerchantContainer(merchant) != chest
             || captureOblivionInventory(chest) != before) return false;
@@ -1378,6 +1400,15 @@ namespace MWWorld
         if (published.isEmpty()) throw std::logic_error("Prepared native purchase addition changed during commit");
         stockStore.swapPreparedContents(*chestAfter);
         registration.commit();
+        if (ownedSale)
+        {
+            auto& counters = mOblivionRuntimeState->mPlayer.mActorValues;
+            auto amount = fencedAmount.extract(fencedAmount.begin());
+            if (const auto existing = counters.find(amount.key()); existing != counters.end())
+                existing->second = amount.mapped();
+            else
+                counters.insert(std::move(amount));
+        }
         if (mOblivionRuntimeState)
             for (auto& reference : mOblivionRuntimeState->mReferences)
                 if (reference.mKey == chest.getCellRef().getFormKey()) reference.mInventory.swap(after);

@@ -57,10 +57,53 @@ tests, the full engine inventory passed 2,431, and the Python run passed 643.
 The reports are in `recruitment-engine-02`, `recruitment-integration-03`, and
 `recruitment-python-04`.
 
-**Current checkpoint** — Continue from `ThievesGuildJoinedReloaded.omwsave`
-under `build/bruma-integration/replay/thieves-recruitment-cold-04/user/saves/Bendu_Olo`.
-The next commission requires fencing 50 gold worth of stolen goods through
-Ongar. Independent Thievery currently stops its update on the unsupported
-`GetAmountSoldStolen` command. The guild expulsion script separately reports
-unsupported `GetPCFactionAttack`. The alternate diary recovery route,
-commission quests, later fences, and Gray Fox assignments remain open.
+## Independent Thievery and the first commission
+
+The recruitment build let Bendu accept Untaxing the Poor with zero fenced
+gold, preserved in `thieves-recruitment-cold-04/ThievesUnfencedTaxJob`.
+Independent Thievery stopped on `GetAmountSoldStolen`, and Armand's
+commission dialogue skipped the below-50 response (034877).
+
+In the previously identified Oblivion executable, the condition at
+004F80A0, the script adjustment at 0050BB66, and the sale at 0059AB0C share
+the signed 32-bit Player field at offset 0614 hex. The sale adds the
+completed price. The verified records put all five guild fences in the
+Fences faction (0A9689). The fork now uses that membership for stolen-goods
+sales through the existing merchant transaction. The counter persists with
+the player and supplies the script command and dialogue condition.
+Disassembly is under `build/oblivion-compat/thieves-guild/fencing-*.asm`.
+
+In `thieves-fencing-low-06`, Armand directed Bendu to Ongar at zero fenced
+gold. The original response reported the total and advanced Independent
+Thievery to stage 20 with the commission still at stage 0. In
+`thieves-fencing-baseline-05`, Bendu picked the level-40 lock at A Fighting
+Chance, pickpocketed Rohssan's key, and crouched while taking three weapons.
+The save retains Rohssan as the owner of each weapon and records no crime.
+
+In `thieves-fencing-trade-07`, Bendu found Ongar at home in the afternoon
+and sold the stolen weapons for 13, 14, and 26 gold. Independent Thievery
+advanced to stage 25 at 53. On the pre-fix executable, the corresponding
+14-gold offer was refused in `thieves-fencing-refusal-10`, using the
+13-gold checkpoint as the shared input. The cold
+`thieves-fencing-cold-09` process retained the total and accepted the
+commission through Armand's original dialogue (01EE44 and 034873).
+Stage 10 stocked one ledger and 53 gold in Lex's desk.
+
+`scripts/verify_thieves_guild_fencing.py` checks the seven earned saves.
+The rebuilt game binary SHA-256 was
+`43b4bc39f8b52922d6b88fb40e11bffea54f10d1869108365c3a9a3162d3a8fb`.
+Under `build/oblivion-compat/thieves-guild`, `fencing-engine-05` passed 37
+focused checks and `fencing-integration-06` passed all 2,431 engine and 643
+Python checks.
+
+The guild expulsion script separately reports unsupported
+`GetPCFactionAttack`. The trade screen uses the fork's existing
+single-item offers and does not run the original fence-specific barter
+message. Armand's own response reports the fenced total. The alternate
+diary recovery route, commission quests, later fences, and Gray Fox
+assignments remain open.
+
+**Current checkpoint** — Continue from `ThievesTaxCommission.omwsave`
+under `build/bruma-integration/replay/thieves-fencing-cold-09/user/saves/Bendu_Olo`.
+Recover the ledger and taxes in the South Watchtower, then return to
+Armand to verify promotion and the next commission.

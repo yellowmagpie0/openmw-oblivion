@@ -17,6 +17,7 @@
 #include "oblivioncharactergen.hpp"
 #include "obliviondooranimation.hpp"
 #include <components/esm4/observation.hpp>
+#include <components/esm4/playerfencing.hpp>
 #include <components/esm4/playermiscstats.hpp>
 #include <components/esm4/playermurderstate.hpp>
 #include <components/esm4/dropplacement.hpp>
@@ -4600,6 +4601,20 @@ namespace MWWorld
         }
         if (name == "isplayerinjail")
             return std::int64_t(mWorld.isPlayerInJail());
+        if (name == "getamountsoldstolen" || name == "modamountsoldstolen")
+        {
+            const auto previous = ESM4::playerAmountSoldStolen(mWorld.mOblivionRuntimeState.get());
+            if (name == "getamountsoldstolen")
+                return std::int64_t(previous);
+            const auto delta = ObScript::asInteger(argument(0));
+            if (delta < std::numeric_limits<std::int32_t>::min() || delta > std::numeric_limits<std::int32_t>::max())
+                throw ObScript::RuntimeError("OBSV117", "ModAmountSoldStolen requires an int32 delta", name);
+            if (!mWorld.mOblivionRuntimeState)
+                mWorld.mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+            mWorld.mOblivionRuntimeState->mPlayer.mActorValues[ESM4::PlayerAmountSoldStolenKey]
+                = ESM4::addPlayerAmountSoldStolen(previous, static_cast<std::int32_t>(delta));
+            return std::int64_t(0);
+        }
         if (name == "getpcmiscstat" || name == "modpcmiscstat")
         {
             const auto index = ObScript::asInteger(argument(0));
