@@ -653,8 +653,23 @@ Larthjar and the blood trail, and protected Amusei as a quest actor.
 `scripts/verify_thieves_guild_lost_histories_commission.py` checks the refusal,
 the four Luciana sales, and the accepted commission.
 
-**Current checkpoint** — `ThievesLostHistoriesCommission.omwsave` in
+## Lost Histories and the Skingrad dungeon
+
+Foul Fagus took twenty gold and explained that Captain Dion arrested
+Theranis at the Two Sisters Lodge. Bendu reached the dungeon through the
+castle courtyard, crouched beside the seated day jailor (02C0B8), and lifted
+one Skingrad Dungeon Key (035F8D). He used it to unlock the cell block door
+(020095). The tip, key transfer and unlocked door survived successive
+saves with zero bounty and no lockpicks spent.
+
+Larthjar explained what the Pale Lady had done to Theranis and mentioned
+the blood left by his cellmate. His response (00BD5A) advanced the journal
+to stage 40. Bendu also kept his promise to unlock Larthjar's door, setting
+the escape flag. `scripts/verify_thieves_guild_lost_histories_jail.py` checks
+those saves and the flag.
+
+**Current checkpoint** — `ThievesLostHistoriesLarthjarDoorOpen.omwsave` in
 `build/bruma-integration/replay/thieves-misdirection-complete-cold-61/user/saves/Bendu_Olo`.
-Bendu has 1,053 gold, ten lockpicks, and zero bounty. Follow Theranis's
-trail into Castle Skingrad's dungeon and get Amusei out. The remainder of
-Lost Histories and every later commission remain open.
+Bendu has 1,033 gold, ten lockpicks, and zero bounty. Follow the blood
+trail to the wine cellar and get Amusei out. The remainder of Lost Histories
+and every later commission remain open.
