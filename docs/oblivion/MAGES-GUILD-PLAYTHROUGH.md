@@ -10,10 +10,10 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 **Current checkpoint** — All seven recommendations and University admission
 are complete. Bendu is a Conjurer and has completed A Mage's Staff,
 Ulterior Motives and Vahtacen's Secret. Necromancer's Moon is at stage 50.
-Continue from `MagesGuildMageNecromancersMoonFissureRidge` in
-`build/bruma-integration/replay/mages-necromancers-moon-dark-fissure-68/user/saves/Bendu_Olo`.
-Reach Dark Fissure, investigate the altar and report back. The remaining
-University assignments and Arch-Mage quests are open.
+Continue from `MagesGuildMageNecromancersMoonFissureDiscovered` in
+`build/bruma-integration/replay/mages-necromancers-moon-approach-72/user/saves/Bendu_Olo`.
+Investigate Dark Fissure and report back. The remaining University
+assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
 
@@ -798,3 +798,10 @@ Black Soul Gem and flashed magenta. In an earlier sample, the Worm Anchorite
 reached the altar, deposited a Grand Soul Gem and completed his dialogue
 sequence while the gem and stage 50 persisted. See the observations and
 hash ledger in `build/bruma-integration/replay/original-necromancers-moon-altar-69`.
+
+Bendu crossed from Vahtacen and discovered Dark Fissure on foot. Running
+jumps got him up the steep shelf near (137408, 66752), then he followed
+the upper southwest approach. The save retained stage 50, Fame 13,
+100 Health and no crime, and enabled ordinary fast travel to the cave.
+The approach receipt is
+`build/oblivion-compat/mages-guild/necromancers-moon-approach-runtime-72.log`.
