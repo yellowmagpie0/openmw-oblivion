@@ -594,6 +594,29 @@ checks the baseline and the repaired saves.
 The binary SHA-256 was
 `107c3f07711be9e0598aacff3379229c50e8626a62bffbf4a097f787e8985614`.
 
-**Current checkpoint** — `ThievesMisdirectionStage20.omwsave` in
-`build/bruma-integration/replay/thieves-misdirection-staff-fixed-58/user/saves/Bendu_Olo`.
-Take the Icestaff to Methredhel and follow Lex's Waterfront scene.
+## Misdirection and Lex's dropped letter
+
+Methredhel took the Icestaff and sent Bendu to watch Lex. He crept
+close enough to trigger the Dremora's arrival. Both of its packages ran,
+and Lex delivered his lines. In `ThievesMisdirectionLexDropBlocked`
+from `thieves-misdirection-staff-fixed-58`, Lex's script (0355DA)
+stopped at stage 29 on the unsupported `Drop TG05MagesNote 1`. Lex still
+had the only letter. The isolated original engine removed that letter
+from Lex and placed it in the world in
+`ahdarji-packages-original-05/original-lex-drop-counts-confirmed.png`.
+
+Native `Drop` now consumes the inventory stack as it publishes the
+placed reference. `thieves-misdirection-drop-fixed-59` cold-loaded the
+stage-29 save, reached stage 30, and cleared all ten guard force-run
+flags. Bendu read and took Raminus Polus's note. An independent
+`thieves-misdirection-letter-cold-60` run retained the same dropped
+reference through reload and recovered it again. It took one copy and
+removed that reference from Lex's dropped-items list. Both runs passed
+`scripts/verify_thieves_guild_misdirection_letter.py`. The game binary
+SHA-256 was
+`7a8c3747558e1e9711a4d71571866ebbb679e2d3d2afc550513ed4ed14cbed5a`.
+
+**Current checkpoint** — `ThievesMisdirectionOntusAssigned.omwsave` in
+`build/bruma-integration/replay/thieves-misdirection-drop-fixed-59/user/saves/Bendu_Olo`.
+Methredhel gave the Icestaff back at stage 45. Plant it in Ontus Vanin's
+chest and report to S'krivva.

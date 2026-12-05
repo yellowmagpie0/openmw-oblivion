@@ -2,6 +2,7 @@
 #include "cellstore.hpp"
 #include "class.hpp"
 #include "esmstore.hpp"
+#include "inventorystore.hpp"
 #include "oblivionlevelled.hpp"
 #include "oblivionprofileservices.hpp"
 #include "oblivionspawn.hpp"
@@ -10,6 +11,7 @@
 #include "savedreference.hpp"
 #include "scene.hpp"
 #include "../mwmechanics/creaturestats.hpp"
+#include "../mwrender/renderingmanager.hpp"
 #include <components/debug/debuglog.hpp>
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadlvlc.hpp>
@@ -149,7 +151,8 @@ namespace MWWorld
             throw std::invalid_argument("Unexpected native actor template snapshot");
     }
 
-    std::optional<ESM::FormKey> World::placeOblivionItemAt(const Ptr& anchor, const ESM::FormKey& base)
+    std::optional<ESM::FormKey> World::placeOblivionItemAt(
+        const Ptr& anchor, const ESM::FormKey& base, const Ptr& source, int count)
     {
         const ESM::FormKeyResolver resolver(mContentFiles);
         const auto baseId = resolver.toFormId(base);
@@ -163,6 +166,23 @@ namespace MWWorld
         const auto* cellId = cell.getCell()->getId().getIf<ESM::FormId>();
         if (!cellId)
             throw std::invalid_argument("Native PlaceAtMe item anchor has no original cell identity");
+        std::unique_ptr<InventoryStore::PreparedItemRemoval> removal;
+        std::optional<CellRef> dropper;
+        ESM::FormKey dropperKey;
+        const bool playerSource = !source.isEmpty() && anchor == getPlayerPtr();
+        if (!source.isEmpty())
+        {
+            auto& inventory = anchor.getClass().getInventoryStore(anchor);
+            const CellRef& stack = source.getCellRef();
+            if (count <= 0 || source.getContainerStore() != &inventory || !stack.getNativeScriptOwner().isNull()
+                || stack.getNativeBoundSource())
+                throw std::invalid_argument("Native Drop requires a transferable inventory stack");
+            removal = inventory.prepareItemRemoval(source, count);
+            if (removal->getCount() != count)
+                throw std::invalid_argument("Native Drop quantity exceeds the available stack");
+            dropperKey = playerSource ? ESM::FormKey::dynamic("player", 1) : anchor.getCellRef().getFormKey();
+            dropper.emplace(anchor.getCellRef());
+        }
         if (!mOblivionRuntimeState)
             mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
 
@@ -175,25 +195,75 @@ namespace MWWorld
         placed.mBaseObj = *baseId;
         placed.mBaseKey = base;
         placed.mPos = anchor.getRefData().getPosition();
+        if (dropper)
+        {
+            placed.mPos.rot[0] = placed.mPos.rot[1] = 0;
+            if (mRendering && mWorldScene->isCellActive(cell))
+            {
+                const auto origin = placed.mPos.asVec3();
+                const auto surface = mRendering->castRay(
+                    origin + osg::Vec3f(0, 0, 20), origin - osg::Vec3f(0, 0, 128), true, true, false);
+                if (surface.mHit)
+                    placed.mPos.pos[2] = surface.mHitPointWorld.z();
+            }
+            const CellRef& stack = source.getCellRef();
+            const auto owner = stack.getOwner();
+            const auto global = stack.getNativeOwnershipGlobal();
+            if (const auto* id = owner.getIf<ESM::FormId>())
+                placed.mOwner = *id;
+            if (const auto* id = global.getIf<ESM::FormId>())
+                placed.mGlobal = *id;
+            placed.mFactionRank = stack.getNativeOwnershipRank();
+            placed.mScale = stack.getNativeItemScale().value_or(1.f);
+        }
         auto insertion = prepareSavedNativeReference(mStore, cell, placed);
         const Ptr item = insertion->get();
+        if (dropper)
+        {
+            const CellRef& stack = source.getCellRef();
+            item.getCellRef().setCount(count);
+            if (const auto condition = stack.getNativeItemCondition())
+                item.getCellRef().setNativeItemCondition(*condition);
+            item.getCellRef().setEnchantmentCharge(stack.getEnchantmentCharge());
+            item.getCellRef().setNativeWeaponPoison(stack.getNativeWeaponPoison());
+            ESM4::DropRelations dropped;
+            dropped.mDropper = dropperKey;
+            item.getCellRef().setNativeDropRelations(std::move(dropped));
+            auto relations = dropper->getNativeDropRelations();
+            if (!relations.mItems)
+                relations.mItems.emplace();
+            relations.mItems->insert(relations.mItems->begin(), key);
+            dropper->setNativeDropRelations(std::move(relations));
+        }
         const std::array inserted{item};
         auto registry = mWorldModel.preparePtrReplacement({}, inserted);
 
-        ESM4::RuntimeReferenceState saved;
-        saved.mKey = key;
-        saved.mBase = placed.mBaseKey;
-        saved.mCell = placed.mParentKey;
-        saved.mPosition = placed.mPos;
+        auto saved = captureOblivionLiveReference(item, resolver);
         auto& references = mOblivionRuntimeState->mReferences;
         references.reserve(references.size() + 1);
-        if (!keys->isValid() || !insertion->isValid() || !registry.isValid() || !keys->commit())
-            throw std::logic_error("Stale native PlaceAtMe item preparation");
+        if (!keys->isValid() || !insertion->isValid() || !registry.isValid()
+            || (removal && !removal->isValid()))
+            throw std::logic_error("Stale native item placement preparation");
+        // Publish the inventory debit and placed reference before observers.
+        if (!keys->commit() || (removal && (!removal->commit() || !anchor.getCellRef().swapNativeDropRelations(*dropper))))
+            throw std::logic_error("Validated native item placement rejected");
         insertion->commit();
         registry.commit();
         references.insert(std::lower_bound(references.begin(), references.end(), key,
             [](const auto& ref, const auto& id) { return ref.mKey < id; }), std::move(saved));
 
+        if (removal)
+        {
+            auto inventory = captureOblivionInventory(anchor);
+            if (playerSource)
+                mOblivionRuntimeState->mPlayer.mInventory = std::move(inventory);
+            else if (auto* actor = findOblivionSavedReference(dropperKey))
+            {
+                actor->mInventory = std::move(inventory);
+                actor->mDropRelations = anchor.getCellRef().getNativeDropRelations();
+            }
+            removal->notify();
+        }
         if (mWorldScene->isCellActive(cell))
         {
             mWorldScene->addObjectToScene(item);

@@ -3487,6 +3487,30 @@ namespace MWWorld
             return std::int64_t(combat->drawNativeRandom() % 100);
         }
 
+        if (name == "drop" && mWorld.getGameProfile() == ESM::GameProfile::Oblivion)
+        {
+            const auto base = keyFromValue(argument(0));
+            const auto id = base ? mResolver.toFormId(*base) : std::nullopt;
+            const Ptr actor = objectPtr();
+            if (!id || actor.isEmpty() || !actor.isInCell() || !actor.getClass().isActor())
+                return std::int64_t(0);
+            const auto itemId = OblivionProfileServices::sharedItemId(mWorld.mStore, ESM::RefId(*id));
+            int remaining = boundedCount(argument(1));
+            auto& inventory = actor.getClass().getInventoryStore(actor);
+            while (remaining > 0)
+            {
+                const Ptr stack = inventory.search(itemId);
+                if (stack.isEmpty())
+                    break;
+                const int count = std::min(remaining, stack.getCellRef().getCount());
+                if (!mWorld.placeOblivionItemAt(actor, *base, stack, count))
+                    break;
+                remaining -= count;
+                trace("drop owner=" + objectKey().serialize() + " item=" + base->serialize()
+                    + " count=" + std::to_string(count));
+            }
+            return std::int64_t(0);
+        }
         if (name == "removeallitems")
         {
             const auto targetKey = keyFromValue(argument(0));
