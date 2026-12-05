@@ -10,9 +10,10 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 **Current checkpoint** — All seven recommendations and University admission
 are complete. Bendu is a Magician and has completed A Mage's Staff,
 Ulterior Motives, Vahtacen's Secret and Necromancer's Moon.
-Continue from `MagesGuildMageNecromancersMoonCompleted` in
-`build/bruma-integration/replay/mages-necromancers-moon-anchorite-fixed-75/user/saves/Bendu_Olo`.
-Ask Raminus for the assignment that starts Liberation or Apprehension.
+Liberation or Apprehension is at stage 20. Continue from
+`MagesGuildMageLiberationTravenAssignment` in
+`build/bruma-integration/replay/mages-necromancers-moon-completed-cold-77/user/saves/Bendu_Olo`.
+Reach Nenyond Twyll and investigate Mucianus Alias's disappearance.
 The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -832,3 +833,13 @@ Apprehension at stage 0. Raminus granted Magician rank through Advancement.
 A fresh process restored the completed quest, the new assignment, the rank
 and the single Handwritten Note, with full Health and no crime. See
 `build/oblivion-compat/mages-guild/necromancers-moon-completion-77.log`.
+
+## Liberation or Apprehension?
+
+On the cold continuation, Raminus referred Bendu to Hannibal Traven.
+Stage 10 unlocked the Nenyond Twyll entrance (017581). Bendu used the
+lobby teleporter to reach Traven in the Council Chambers and asked where
+to look for Mucianus Alias and how to bring him back. Accepting the task
+advanced the journal to stage 20 and revealed Nenyond Twyll (017580) on
+the world map. Both campaign saves show full Health and no crime. See
+`build/oblivion-compat/mages-guild/liberation-apprehension-assignment-runtime-78.log`.
