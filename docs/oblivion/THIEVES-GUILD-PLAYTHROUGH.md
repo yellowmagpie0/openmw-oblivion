@@ -796,8 +796,23 @@ Candidates, and advanced the journal to stage 40. Reinspection of the
 two saves confirmed the date change, the payment, and the Imperial Seal
 becoming available.
 
-**Current checkpoint** — `ThievesLexForgeryPurchased.omwsave` in
+## Taking Care of Lex and the Imperial Seal
+
+Bendu entered the Imperial Legion Offices and found the commander's
+inner door locked at level 90. He followed Adamus Phillida to the barracks
+and pickpocketed the Imperial Watch Office Key. The first attempt raised
+a 25-gold bounty. After an ordinary reload of the earlier barracks save,
+the second attempt transferred the key with zero bounty. The earlier
+attempt remains in `ThievesLexPhillidaOfficeKey.omwsave`.
+
+The stolen key opened the inner door without using a lockpick.
+Bendu used the Imperial Seal (00AA3D) at the commander's desk while
+crouched. The seal stayed in place and its script turned the forgery
+into one sealed letter, advancing the journal to stage 50. The earned
+save confirms seven lockpicks, zero bounty, and no reported crimes.
+
+**Current checkpoint** — `ThievesLexLetterSealed.omwsave` in
 `build/bruma-integration/replay/thieves-lex-orrin-recovered-66/user/saves/Bendu_Olo`.
-Bendu has 1,054 gold and zero bounty. Sneak into the Imperial Legion
-Offices to seal the forged letter. Taking Care of Lex and the Gray Fox's
-assignments remain open through the guildmaster handoff.
+Deliver the sealed letter to Countess Umbranox in Castle Anvil.
+Taking Care of Lex and the Gray Fox's assignments remain open
+through the guildmaster handoff.
