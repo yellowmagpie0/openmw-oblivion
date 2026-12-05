@@ -822,6 +822,7 @@ namespace MWWorld
         constexpr std::string_view sFireAgePrefix = "native.fire.age.";
 
         const auto sWeakFireball = ESM::FormKey::content("Oblivion.esm", 0x1ef7f);
+        const auto sTravenImmolation = ESM::FormKey::content("Oblivion.esm", 0x94c3e);
 
         bool isWizardsFury(const ESM::FormKey& spell)
         {
@@ -848,6 +849,22 @@ namespace MWWorld
                 || !effect.mMagnitude || !effect.mArea || !effect.mDuration || effect.mScriptEffect)
                 return nullptr;
             return &effect;
+        }
+
+        const ESM4::EffectSetting* resolveTravenImmolation(const ESMStore& store, const ESM4::Spell& spell)
+        {
+            if (spell.mFormKey != sTravenImmolation || (spell.mFlags & ESM4::Rec_Deleted) || !spell.mData
+                || spell.mData->mType != 0 || spell.mData->mFlags != 0x1b || spell.mEffects.size() != 1)
+                return nullptr;
+            const auto& effect = spell.mEffects.front();
+            if (effect.mId != ESM::fourCC("FIDG") || effect.mActorValue != 8 || effect.mRange || effect.mArea
+                || !effect.mMagnitude || !effect.mDuration || effect.mScriptEffect)
+                return nullptr;
+            const auto* definition = ingredientEffectDefinition(store, effect.mId);
+            if (!definition || !definition->mData || definition->mData->mAssociatedData != 8
+                || definition->mData->mSchool != 2 || definition->mData->mResistanceActorValue != 61)
+                return nullptr;
+            return definition;
         }
 
         struct AreaFire
@@ -1215,17 +1232,21 @@ namespace MWWorld
             const auto effect = readOblivionEnvironmentalFire(reference);
             if (!effect) continue;
             const auto* spell = mStore.get<ESM4::Spell>().search(effect->mSpell);
-            if (effect->mSpell == sWeakFireball)
+            if (effect->mSpell == sWeakFireball || effect->mSpell == sTravenImmolation)
             {
-                const auto* authored = spell ? weakFireballEffect(*spell) : nullptr;
-                if (!authored || !resolveOblivionTargetSpellDamage(mStore, *spell)
+                const ESM4::SpellEffect* authored = nullptr;
+                if (spell && effect->mSpell == sWeakFireball && resolveOblivionTargetSpellDamage(mStore, *spell))
+                    authored = weakFireballEffect(*spell);
+                if (spell && effect->mSpell == sTravenImmolation && resolveTravenImmolation(mStore, *spell))
+                    authored = &spell->mEffects.front();
+                if (!authored
                     || effect->mMagnitude != authored->mMagnitude || effect->mDuration != authored->mDuration
                     || effect->mTargets.size() != 1 || !effect->mTargets.contains(reference.mKey)
                     || std::ranges::none_of(state.mNativeActorValues, [&](const auto& actor) {
                         return actor.mActor == reference.mKey && actor.mBase == reference.mBase
                             && actor.mOwner == ESM4::ActorValueOwner::NonPlayer;
                     }))
-                    throw std::invalid_argument("saved Weak Fireball burn no longer resolves");
+                    throw std::invalid_argument("saved NPC fire effect no longer resolves");
                 continue;
             }
             if (isWizardsFury(effect->mSpell))
@@ -2285,6 +2306,36 @@ namespace MWWorld
                 if (mOblivionScriptManager)
                     if (const auto* definition = ingredientEffectDefinition(mStore, effect.mId))
                         mOblivionScriptManager->dispatchObjectEvent(caster, "onmagiceffecthit", caster, definition->mFormKey);
+                return true;
+            }
+        }
+
+        if (source == target && source != getPlayerPtr())
+        {
+            if (const auto* definition = resolveTravenImmolation(mStore, *spell))
+            {
+                const auto& effect = spell->mEffects.front();
+                const auto resistanceScale = [&](std::uint8_t value) {
+                    return std::max(0.f, 1.f - mOblivionCombat->getNonPlayerValue(source, value) / 100.f);
+                };
+                const float scale = resistanceScale(61) * resistanceScale(64);
+                if (scale > 0.f)
+                {
+                    if (!mOblivionRuntimeState)
+                        mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+                    const OblivionEnvironmentalFire fire{spellKey, static_cast<float>(effect.mMagnitude),
+                        static_cast<float>(effect.mDuration), 0.f, {{caster, {scale, 0.f}}}};
+                    writeOblivionEnvironmentalFire(fireEffectOwner(*this, *mOblivionRuntimeState, caster), fire);
+                    if (mOblivionReferenceEffects)
+                        mOblivionReferenceEffects->invalidate();
+                }
+                // FIDG's model is projectile art. This cast applies directly to its caster.
+                if (definition->mData->mCastSound)
+                    if (const auto* sound = mStore.search<ESM4::Sound>(*definition->mData->mCastSound))
+                        MWBase::Environment::get().getSoundManager()->playSound3D(source, ESM::RefId(sound->mId), 1.f, 1.f);
+                Log(Debug::Info) << "TES4 scripted Immolation: actor=" << caster.serialize()
+                                 << " magnitude=" << effect.mMagnitude << " duration=" << effect.mDuration
+                                 << " scale=" << scale;
                 return true;
             }
         }

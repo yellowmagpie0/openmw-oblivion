@@ -8,11 +8,12 @@ favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — Bendu is a Master-Wizard and has completed all seven
-recommendations and the University assignments through Ambush. Continue from
-`MagesGuildMageAmbushCompleted` in
-`build/bruma-integration/replay/mages-amulet-completed-cold-110/user/saves/Bendu_Olo`.
-Confront the King is running at stage 0. Speak to Traven about the final
-assignment and complete Alchemy Acquisitions after returning to the University.
+recommendations and the University assignments through Ambush. Confront the
+King is at stage 10, and Bendu has the filled gem from Traven. Continue from
+`MagesGuildMageKingFilledGem` in
+`build/bruma-integration/replay/mages-king-immolation-replay-116/user/saves/Bendu_Olo`.
+Approach Echo Cave from Bruma. Alchemy Acquisitions follows the return to the
+University.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps. Part of
 Irlav Jarol's corpse clips into the floor in Fort Teleman.
@@ -1130,3 +1131,25 @@ Master-Wizard, and the crime ledger stayed clear. A fresh process restored
 that state, including Falcar's death, the surviving battlemages, and the
 unlocked shortcut. See
 `build/oblivion-compat/mages-guild/ambush-turn-in-runtime-111.log`.
+
+## Confront the King
+
+Traven's farewell (016482) advanced stage 10, revealed Echo Cave, and enabled
+Bolor Savel. The baseline deferred Traven's scripted Immolation (094C3E)
+after giving him the Filled Colossal Black Soul Gem (007E9D). Traven stayed
+alive and the gem remained in his inventory. In the original executable,
+Traven fell from 211 Health to zero after casting and carried exactly one
+filled gem. See `king-traven-baseline-111.log` under
+`build/oblivion-compat/mages-guild` and `observations.txt` under
+`build/bruma-integration/replay/original-king-immolation-112`.
+
+The scripted self cast now applies its authored timed fire effect to the
+casting NPC. An early replay reached the death event and then stalled on a
+scene transform in the projectile mesh attached to his hand. The corrected
+cast plays the authored sound. Traven fell and Bendu opened his corpse by
+normal activation, took exactly one filled gem, and stayed at full Health
+with a clear crime ledger. A fresh process retained the filled gem, Traven's
+death, and the stage-10 journal. All 3,355 component and 2,429 engine tests passed
+with exact inventory agreement. See `king-immolation-runtime-116.log` and
+`king-immolation-exact-116/verification.json` under
+`build/oblivion-compat/mages-guild`.

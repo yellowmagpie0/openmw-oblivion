@@ -1,6 +1,7 @@
 #include "oblivionworldfixture.hpp"
 
 #include "apps/openmw/mwclass/esm4interactive.hpp"
+#include "apps/openmw/mwclass/esm4npc.hpp"
 #include "apps/openmw/mwmechanics/oblivioncombat.hpp"
 #include "apps/openmw/mwworld/oblivionactorstats.hpp"
 #include "apps/openmw/mwworld/oblivioncombatmagic.hpp"
@@ -8,7 +9,10 @@
 #include "apps/openmw/mwworld/player.hpp"
 
 #include <components/esm4/runtimestate.hpp>
+#include <components/esm4/loadachr.hpp>
 #include <components/esm4/loadmgef.hpp>
+#include <components/esm4/loadnpc.hpp>
+#include <components/esm4/loadrace.hpp>
 #include <components/esm4/loadspel.hpp>
 
 #include <gtest/gtest.h>
@@ -159,6 +163,65 @@ TEST(OblivionWorldTest, EnvironmentalFireScriptCastTicksAndExpiresWithoutActorCa
     EXPECT_TRUE(world.captureOblivionRuntimeState().mNativeSpellCasts.empty());
     EXPECT_FALSE(world.castOblivionEnvironmentalFire(world.getPlayerPtr(), fixture.mSpellKey,
         ESM::FormKey::dynamic("player", 1)));
+}
+
+TEST(OblivionWorldTest, ScriptedImmolationStoresTimedFireOnTheCastingNpc)
+{
+    EnvironmentalFireFixture fixture;
+    auto& world = fixture.mWorld;
+    auto& store = world.getStore();
+    auto& cell = *world.getPlayerPtr().getCell();
+    const auto base = ESM::FormKey::content("headless.esm", 0x800);
+    const auto caster = ESM::FormKey::content("headless.esm", 0x987);
+    const auto spellKey = ESM::FormKey::content("oblivion.esm", 0x94c3e);
+    MWClass::ESM4Npc::registerSelf();
+    ESM4::Race race{};
+    race.mId = {0x810, 0};
+    race.mAttribMale = {40, 40, 40, 40, 40, 40, 40, 40};
+    race.mAttribFemale = race.mAttribMale;
+    store.getWritable<ESM4::Race>().insertStatic(race, ESM::FormKey::content("headless.esm", 0x810));
+    auto npc = *store.search<ESM4::Npc>(base);
+    npc.mRace = race.mId;
+    store.getWritable<ESM4::Npc>().insertStatic(npc, base);
+    ESM4::ActorCharacter placed{};
+    placed.mId = {0x987, 0};
+    placed.mFormKey = caster;
+    placed.mBaseObj = {0x800, 0};
+    placed.mBaseKey = base;
+    placed.mParent = cell.getCell()->getId();
+    placed.mParentKey = ESM::FormKey::content("headless.esm", 1);
+    store.getWritable<ESM4::ActorCharacter>().insertStatic(placed, caster);
+    MWWorld::LiveCellRef<ESM4::Npc> live(placed, store.search<ESM4::Npc>(base));
+    const MWWorld::Ptr actor(cell.insert(&live), &cell);
+    world.getWorldModel().registerPtr(actor);
+
+    ESM4::RuntimeActorValues values;
+    values.mActor = caster;
+    values.mBase = base;
+    values.mOwner = ESM4::ActorValueOwner::NonPlayer;
+    values.mValues[8].mBase = 100;
+    values.mValues[61].mBase = 50;
+    world.getOblivionCombatService()->publishNonPlayerValues(actor, values);
+
+    auto spell = *store.search<ESM4::Spell>(fixture.mSpellKey);
+    spell.mId = {0x94c3e, 0};
+    spell.mFormKey = spellKey;
+    spell.mData->mFlags = 0x1b;
+    auto& effect = spell.mEffects.front();
+    effect.mRange = 0;
+    effect.mMagnitude = 10000;
+    effect.mDuration = 15;
+    store.getWritable<ESM4::Spell>().insertStatic(spell, spellKey);
+
+    ASSERT_TRUE(world.castOblivionScriptedUtilitySpell(actor, spellKey, actor));
+    const auto state = world.captureOblivionRuntimeState();
+    const auto owner = std::ranges::find(state.mReferences, caster, &ESM4::RuntimeReferenceState::mKey);
+    ASSERT_NE(owner, state.mReferences.end());
+    const auto fire = MWWorld::readOblivionEnvironmentalFire(*owner);
+    ASSERT_TRUE(fire);
+    const MWWorld::OblivionEnvironmentalFire expected{spellKey, 10000.f, 15.f, 0.f, {{caster, {0.5f, 0.f}}}};
+    EXPECT_EQ(*fire, expected);
+    EXPECT_NO_THROW(world.validateOblivionEnvironmentalFire(state));
 }
 
 TEST(OblivionWorldTest, EnvironmentalFireRecastReplacesItsSourceAndRespectsResistanceAndGodMode)
