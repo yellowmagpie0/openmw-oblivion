@@ -786,8 +786,18 @@ advanced the journal to stage 20. The before and after saves confirm
 both picked locks, the transfer of one letter owned by Dairihill, and
 zero bounty or reported crimes.
 
-**Current checkpoint** — `ThievesLexCandidatesStolen.omwsave` in
+## Taking Care of Lex and the forged letter
+
+Bendu left Castle Anvil through the Great Hall and met the Stranger in
+the Abandoned House. The Stranger took the original letter at stage 30.
+After Bendu waited 24 hours through the regular menu, the Stranger offered
+the finished letter. Bendu paid 500 gold, received one Forged List of
+Candidates, and advanced the journal to stage 40. Reinspection of the
+two saves confirmed the date change, the payment, and the Imperial Seal
+becoming available.
+
+**Current checkpoint** — `ThievesLexForgeryPurchased.omwsave` in
 `build/bruma-integration/replay/thieves-lex-orrin-recovered-66/user/saves/Bendu_Olo`.
-Bendu has the original letter and 1,554 gold. Leave the castle and ask
-the Stranger in Anvil to forge the letter. Taking Care of Lex and the
-Gray Fox's assignments remain open through the guildmaster handoff.
+Bendu has 1,054 gold and zero bounty. Sneak into the Imperial Legion
+Offices to seal the forged letter. Taking Care of Lex and the Gray Fox's
+assignments remain open through the guildmaster handoff.
