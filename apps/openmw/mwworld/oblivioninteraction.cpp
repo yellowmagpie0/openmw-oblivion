@@ -1339,13 +1339,15 @@ namespace MWWorld
         const auto* misc = mStore.get<ESM4::MiscItem>().search(nativeId);
         const auto* ingredient = mStore.get<ESM4::Ingredient>().search(nativeId);
         const auto* weapon = mStore.get<ESM4::Weapon>().search(nativeId);
+        const auto* armor = mStore.get<ESM4::Armor>().search(nativeId);
         const auto* clothing = mStore.get<ESM4::Clothing>().search(nativeId);
         const auto* book = mStore.get<ESM4::Book>().search(nativeId);
         const auto* soulGem = mStore.get<ESM4::SoulGem>().search(nativeId);
-        if ((!potion && !misc && !ingredient && !weapon && !clothing && !book && !soulGem)
+        if ((!potion && !misc && !ingredient && !weapon && !armor && !clothing && !book && !soulGem)
             || (ingredient && !ingredient->mScriptId.isZeroOrUnset())
             || (potion && !potion->mScriptId.isZeroOrUnset()) || (weapon && !weapon->mScriptId.isZeroOrUnset())
-            || (misc && !misc->mScriptId.isZeroOrUnset()) || (clothing && !clothing->mScriptId.isZeroOrUnset())
+            || (misc && !misc->mScriptId.isZeroOrUnset()) || (armor && !armor->mScriptId.isZeroOrUnset())
+            || (clothing && !clothing->mScriptId.isZeroOrUnset())
             || (book && !book->mScriptId.isZeroOrUnset()) || (soulGem && !soulGem->mScriptId.isZeroOrUnset()))
             return false;
         const ESM::FormKeyResolver resolver(mContentFiles);

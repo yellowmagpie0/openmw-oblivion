@@ -833,8 +833,26 @@ raised Infamy to 13, and promoted Bendu to Shadowfoot with access to Orrin
 as a fence. The save confirms stage 90, 2,054 gold, and zero bounty.
 The fencing ledger remains at 521, and Turning a Blind Eye is at stage zero.
 
-**Current checkpoint** — `ThievesLexShadowfoot.omwsave` in
-`build/bruma-integration/replay/thieves-lex-orrin-recovered-66/user/saves/Bendu_Olo`.
-Fence enough stolen goods to reach 600 and trigger the Gray Fox's first
-assignment. Verify Lex's arrival at Castle Anvil when returning to Orrin.
-The Gray Fox's assignments remain open through the guildmaster handoff.
+## Fencing stolen armor with Orrin
+
+Bendu took a Silver Claymore and Steel Cuirass from Morvayn's Peacemakers
+while crouched. Both items retained Morvayn's ownership and Bendu incurred
+zero bounty. Orrin paid 28 for the claymore, bringing the ledger to 549, but
+the fork's barter screen refused the cuirass. Orrin's authored services
+include Armor. The native service projection dropped that bit and the
+transaction also omitted the armor record type.
+
+Orrin accepted the same stolen cuirass in the isolated original-game
+probe `orrin-armor-original-08`. The sale moved the displayed purse from
+1,200 to 1,260 and the original stolen-goods ledger from zero to 60.
+With both paths fixed, the cold replay from
+`ThievesLexOrrinArmorRefused` sold Bendu's existing cuirass for 39.
+Orrin's chest received one cuirass at its saved condition, the purse and
+fencing ledger each increased by 39, and the bounty stayed at zero.
+All 1,171 Oblivion engine tests passed in `orrin-armor-engine-47/verification.json`.
+
+**Current checkpoint** — `ThievesLexOrrinArmorSold.omwsave` in
+`build/bruma-integration/replay/thieves-lex-orrin-armor-fixed-68/user/saves/Bendu_Olo`.
+Fence another 12 gold or more to trigger the Gray Fox's first assignment.
+Lex has started traveling toward Anvil. His arrival and the Gray Fox's
+assignments remain open through the guildmaster handoff.

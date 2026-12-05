@@ -9,6 +9,7 @@
 #include "apps/openmw/mwclass/npc.hpp"
 #include "apps/openmw/mwclass/clothing.hpp"
 #include "apps/openmw/mwclass/armor.hpp"
+#include "apps/openmw/mwclass/esm4npc.hpp"
 #include "apps/openmw/mwworld/inventorystore.hpp"
 #include "apps/openmw/mwworld/worldmodel.hpp"
 
@@ -19,6 +20,21 @@
 
 namespace
 {
+    TEST(OblivionProfileServicesTest, NativeMerchantServicesHonorArmorFlag)
+    {
+        MWClass::ESM4Npc::registerSelf();
+        ESM4::Npc merchant{};
+        merchant.mIsTES4 = true;
+        ESM4::ActorCharacter placed{};
+        MWWorld::LiveCellRef<ESM4::Npc> reference(placed, &merchant);
+        const MWWorld::Ptr actor(&reference, nullptr);
+
+        merchant.mAIData.aiFlags = ESM::NPC::Weapon;
+        EXPECT_EQ(actor.getClass().getServices(actor), ESM::NPC::Weapon);
+        merchant.mAIData.aiFlags |= ESM::NPC::Armor;
+        EXPECT_EQ(actor.getClass().getServices(actor), ESM::NPC::Weapon | ESM::NPC::Armor);
+    }
+
     TEST(OblivionProfileServicesTest, QuestClothingHasZeroCarriedWeightWithoutChangingNativeRecord)
     {
         MWWorld::ESMStore store;
