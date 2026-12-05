@@ -138,7 +138,8 @@ namespace MWWorld
         // Shared native conditions/order/history selection for speech and
         // interactive menus. Selection alone does not execute a response.
         std::optional<ESM::FormKey> selectNativeDialogueInfo(
-            const ESM::FormKey& topic, const Ptr& actor, const Ptr& target) const;
+            const ESM::FormKey& topic, const Ptr& actor, const Ptr& target,
+            std::optional<int> serviceMenu = std::nullopt) const;
         // Automatic616530 barks: select live conditions, play only the first
         // response, then run its response result even when audio is missing.
         // The caller owns movement/scene/process eligibility and topic identity.

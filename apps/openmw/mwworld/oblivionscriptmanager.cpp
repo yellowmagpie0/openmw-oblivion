@@ -514,7 +514,7 @@ namespace MWWorld
     }
 
     std::optional<ESM::FormKey> OblivionScriptManager::selectNativeDialogueInfo(
-        const ESM::FormKey& topic, const Ptr& actor, const Ptr& target) const
+        const ESM::FormKey& topic, const Ptr& actor, const Ptr& target, std::optional<int> serviceMenu) const
     {
         requireMutableRuntime();
         // Original52F010 rejects a deleted topic before visiting its arrays.
@@ -553,7 +553,7 @@ namespace MWWorld
             if (!ESM4::dialogueInfoHistoryEligible(info, true, hasSpokenDialogueInfo(info.mFormKey)))
                 return false;
             const auto sequence = ESM4::dialogueInfoConditions(*quests[index], info);
-            const auto conditions = ai->evaluateDialogueConditions(actor, target, sequence, diagnose);
+            const auto conditions = ai->evaluateDialogueConditions(actor, target, sequence, diagnose, nullptr, serviceMenu);
             if (diagnose)
                 Log(Debug::Info) << "Native dialogue candidate: info=" << info.mFormKey.serialize()
                     << " result=" << static_cast<int>(conditions);

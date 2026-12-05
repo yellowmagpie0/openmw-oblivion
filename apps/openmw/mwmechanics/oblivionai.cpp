@@ -21,6 +21,7 @@
 
 #include <components/esm4/loadacti.hpp>
 #include <components/esm4/loadbsgn.hpp>
+#include <components/esm4/script.hpp>
 
 #include <algorithm>
 #include <array>
@@ -2660,7 +2661,7 @@ namespace MWMechanics
 
     ESM4::ConditionResult OblivionAiService::evaluateDialogueConditions(const MWWorld::Ptr& speaker,
         const MWWorld::Ptr& target, std::span<const ESM4::PackageCondition> conditions, bool diagnose,
-        const DialogueConditionInputs* inputs) const
+        const DialogueConditionInputs* inputs, std::optional<int> serviceMenu) const
     {
         if (speaker.isEmpty() || !handles(speaker))
             return ESM4::ConditionResult::MissingContext;
@@ -2683,6 +2684,13 @@ namespace MWMechanics
             inputs = &immediate;
         }
         auto context = conditionContext(speaker, contextActor, inputs, &target);
+        if (serviceMenu)
+        {
+            const auto resolve = std::move(context.mResolve);
+            context.mResolve = [resolve, menu = *serviceMenu](const auto& condition, auto subject) {
+                return condition.mFunction == ESM4::FUN_WhichServiceMenu ? value(menu) : resolve(condition, subject);
+            };
+        }
         if (diagnose)
         {
             const auto resolve = context.mResolve;

@@ -144,7 +144,7 @@ namespace MWMechanics
         };
         ESM4::ConditionResult evaluateDialogueConditions(const MWWorld::Ptr& speaker,
             const MWWorld::Ptr& target, std::span<const ESM4::PackageCondition> conditions, bool diagnose = false,
-            const DialogueConditionInputs* inputs = nullptr) const;
+            const DialogueConditionInputs* inputs = nullptr, std::optional<int> serviceMenu = std::nullopt) const;
         // Native IDLE conditions have a genuinely nullable opposite context.
         // Random draws, when reached, belong to the caller's preparation.
         ESM4::ConditionResult evaluateNativeIdleConditions(const MWWorld::Ptr& actor,

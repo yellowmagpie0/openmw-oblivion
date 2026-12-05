@@ -546,10 +546,31 @@ checks the failed baseline and both sales. `luciana-barter-engine-38`
 passed 1,170 Oblivion engine tests. The binary SHA-256 was
 `077fd2a4cc6904ae79ca4c33b1967dd9fad07e609478e8aaf7ee317f0475a3ce`.
 
-The original game refused Luciana's service at Bendu's Prowler rank.
-The fork opened it in `ThievesMisdirectionLucianaRankBypass`. The next
-commerce check is her authored refusal.
+## Fence service and guild rank
 
-**Current checkpoint** — `ThievesMisdirectionGemFenced.omwsave` in
-`build/bruma-integration/replay/thieves-misdirection-luciana-fixed-54/user/saves/Bendu_Olo`.
-Fence the remaining books and take the Misdirection commission from S'krivva.
+The original game refused Luciana's service at Prowler and opened her
+shop at Cat Burglar. See `ahdarji-packages-original-05/original-luciana-rank3-barter.png`
+and `original-luciana-rank4-barter.png`. The fork opened her shop at
+Prowler in `ThievesMisdirectionLucianaRankBypass`.
+
+Clicking Barter now evaluates the winning ServiceRefusal topic (00010E)
+with the native barter menu value. Its original rank check (03D800)
+used Bendu's live rank of three, spoke Luciana's refusal, and kept him
+in dialogue in `thieves-fence-refusal-clean-57`. His purse, inventory,
+and 237-gold fencing total were retained. Bogrum's ordinary shop opened
+in the separate `thieves-fence-refusal-cold-56` run. The refusal evidence is in
+`original-luciana-rank3-barter.png` and `luciana-patch-refusal-verified.jpg`.
+`fence-service-refusal-engine-39` passed 1,170 Oblivion engine tests.
+The runtime binary SHA-256 was
+`78fbc038e9d203d0efc66cd49494ad1adab54b4a10913dfc5af8ed17df2b462e`.
+
+Bendu subsequently sold two more books for 11 gold and reached 301 fenced.
+S'krivva granted Misdirection and sent him to find Methredhel. No-Coins
+Draninus sold him the location for 15 gold, and Bendu picked Dynari
+Amnis's lock and received the Gray Fox's note.
+
+**Current checkpoint** — `ThievesMisdirectionIcestaffTaken.omwsave` in
+`build/bruma-integration/replay/thieves-misdirection-dar-jee-cold-55/user/saves/Bendu_Olo`.
+This save is just before the staff pickup. The baseline acquired the staff
+without its stage-19 journal update. Verify the pickup and finish the
+Arcane University burglary before reporting to Methredhel.

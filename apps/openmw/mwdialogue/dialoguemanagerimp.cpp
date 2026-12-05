@@ -980,6 +980,25 @@ namespace MWDialogue
 
     bool DialogueManager::checkServiceRefused(ResponseCallback* callback, ServiceType service)
     {
+        if (mNativeDialogue)
+        {
+            if (service != Barter)
+                return false;
+            requireMutableRuntime();
+            const RuntimeCall call(mActiveCalls);
+            auto* world = dynamic_cast<MWWorld::World*>(
+                static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
+            auto* scripts = world ? world->getOblivionScriptManager() : nullptr;
+            const auto topic = world ? world->getStore().findEsm4FormKey("ServiceRefusal") : std::nullopt;
+            constexpr int barterMenu = 0;
+            const auto info = scripts && topic
+                ? scripts->selectNativeDialogueInfo(*topic, mActor, world->getPlayerPtr(), barterMenu) : std::nullopt;
+            if (!info)
+                return false;
+            executeNativeDialogue(*info, callback);
+            return true;
+        }
+
         Filter filter(mActor, service, mTalkedTo);
 
         const MWWorld::Store<ESM::Dialogue>& dialogues = MWBase::Environment::get().getESMStore()->get<ESM::Dialogue>();

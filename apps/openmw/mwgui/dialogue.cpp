@@ -435,7 +435,10 @@ namespace MWGui
             if (topic == barter
                 && (mPtr.getClass().getServices(mPtr) & ESM::NPC::AllItems))
             {
-                MWBase::Environment::get().getWindowManager()->pushGuiMode(GM_Barter, mPtr);
+                if (dialogueManager->checkServiceRefused(mCallback.get(), MWBase::DialogueManager::Barter))
+                    updateTopics();
+                else
+                    MWBase::Environment::get().getWindowManager()->pushGuiMode(GM_Barter, mPtr);
                 return;
             }
             onTopicActivated(topic);
