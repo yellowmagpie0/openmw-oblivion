@@ -139,6 +139,8 @@ namespace ESM4
                 if (state.mPackageType == AIPackageType::Ambush)
                     return transition(PackagePhase::ReadyForM15Combat, "ambush-location-reached",
                         PhaseBoundary::ReadyForM15Combat);
+                if (state.mWaitAtServiceLocation)
+                    return transition(PackagePhase::Wait, "service-location-reached");
                 if (state.mPackageType == AIPackageType::Follow || state.mPackageType == AIPackageType::Escort
                     || state.mPackageType == AIPackageType::Accompany || state.mPackageType == AIPackageType::Wander
                     || state.mPackageType == AIPackageType::FleeNotCombat

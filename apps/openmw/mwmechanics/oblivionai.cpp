@@ -786,7 +786,8 @@ namespace MWMechanics
             return false;
         }
 
-        ESM4::PackagePhaseState toPhaseState(const ESM4::RuntimeActorAiState& state)
+        ESM4::PackagePhaseState toPhaseState(
+            const ESM4::RuntimeActorAiState& state, const ESM4::AIPackage* current = nullptr)
         {
             ESM4::PackagePhaseState result;
             result.mActor = state.mActor;
@@ -813,6 +814,11 @@ namespace MWMechanics
             result.mNoProgressSeconds = state.mNoProgressSeconds;
             result.mRestrained = state.mRestrained;
             result.mActionReserved = state.mActionReserved;
+            // A merchant's Travel package opens the shop on arrival and
+            // runs until the end of its service hours.
+            result.mWaitAtServiceLocation = state.mPackageType == ESM4::AIPackageType::Travel
+                && state.mSource == ESM4::PackageSource::Base && state.mScheduleWindow && current
+                && current->mPackageFlags.has(ESM4::PackageFlag::OffersServices);
             result.mInterruptionReason = state.mInterruptionReason;
             return result;
         }
@@ -5667,7 +5673,7 @@ namespace MWMechanics
     bool OblivionAiService::transitionUnloaded(LiveActor& live, const ESM4::PackagePhaseInput& input)
     {
         const ESM4::PackagePhase oldPhase = live.mState.mPhase;
-        ESM4::PackagePhaseState phase = toPhaseState(live.mState);
+        ESM4::PackagePhaseState phase = toPhaseState(live.mState, package(live.mState.mPackage));
         const ESM4::PackagePhaseTransition transition = ESM4::advancePackagePhase(phase, input);
         fromPhaseState(live.mState, phase);
         if (transition.mFrom != ESM4::PackagePhase::Complete && transition.mTo == ESM4::PackagePhase::Complete)
@@ -7830,7 +7836,7 @@ namespace MWMechanics
         const ESM4::PackagePhaseInput& input)
     {
         const ESM4::PackagePhase oldPhase = live.mState.mPhase;
-        ESM4::PackagePhaseState phase = toPhaseState(live.mState);
+        ESM4::PackagePhaseState phase = toPhaseState(live.mState, package(live.mState.mPackage));
         const ESM4::PackagePhaseTransition transition = ESM4::advancePackagePhase(phase, input);
         if (oldPhase == ESM4::PackagePhase::Path && transition.mTo != oldPhase)
             live.mFollowObstacle.clear();

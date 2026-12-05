@@ -469,6 +469,32 @@ passed 1,170 Oblivion engine tests and `ahdarji-turn-in-obscript-28`
 passed 31 ObScript component tests. The CMake game binary SHA-256 was
 `734f77b5537d6d991fb6e100e3596086bb78d8ca9163dc3e80328bef9cd54034`.
 
-**Current checkpoint** — `ThievesAhdarjiCompleteCold.omwsave` in
-`build/bruma-integration/replay/thieves-ahdarji-complete-cold-47/user/saves/Bendu_Olo`.
-Fence at least 63 more gold, then return to S'krivva for Misdirection.
+## The Fair Deal's opening hours
+
+S'krivva withheld Misdirection at 237 fenced gold. Bendu went to the
+Fair Deal in Bravil to look for more loot. In
+`thieves-ahdarji-complete-cold-47/ThievesMisdirectionFairDealDaytimeLocked`,
+Nilawen's 8 a.m. Travel package (023637) unlocked both halves of the
+shop entrance at arrival and immediately locked them again on completion.
+
+In the isolated original executable, both door references (02FF9A and
+02FFD5) were locked before 8 a.m., open shortly after 8 a.m., and locked
+again once Nilawen had left after 8 p.m. The observations are in
+`ahdarji-packages-original-05/original-fair-deal-*.png`. Merchant Travel
+packages with scheduled service hours now wait at the destination until
+closing. Ordinary Travel retains its arrival result.
+
+The repaired opening in `thieves-misdirection-fair-deal-48` took Bendu
+through the public front door during the service package. The regular
+build in `thieves-misdirection-fair-deal-50` cold-loaded the opened shop,
+kept both doors unlocked into the afternoon, then relocked them at the
+end of the shift. `scripts/verify_thieves_guild_fair_deal_hours.py` checks
+the two door halves and the package across all five saves. The regular
+build's SHA-256 was
+`9b2d1caaa48537b53f9d268073e8890c9884e1d2557d5072bb9d7c8ac2fc4445`.
+`fair-deal-components-32` passed all four package phase tests, and
+`fair-deal-engine-34` passed 1,170 Oblivion engine tests.
+
+**Current checkpoint** — `ThievesMisdirectionFairDealDaylightEntry.omwsave` in
+`build/bruma-integration/replay/thieves-misdirection-fair-deal-50/user/saves/Bendu_Olo`.
+Bendu needs at least 63 more fenced gold to accept Misdirection.

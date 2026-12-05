@@ -53,3 +53,16 @@ TEST(ESM4AIPhase, BoundsRepathAndKeepsM16BoundaryExplicit)
     EXPECT_EQ(ESM4::advancePackagePhase(state, { 0, true, false, false, false, false, false, false, false, false, false }).mTo,
         ESM4::PackagePhase::Stalled);
 }
+
+TEST(ESM4AIPhase, ServiceTravelWaitsAtTheDestinationForClosingTime)
+{
+    auto state = ESM4::beginPackagePhase(selection(ESM4::AIPackageType::Travel), {}, {});
+    state.mPhase = ESM4::PackagePhase::Arrive;
+    state.mDurationRemaining = 12.f;
+    state.mWaitAtServiceLocation = true;
+
+    EXPECT_EQ(ESM4::advancePackagePhase(state, {}).mTo, ESM4::PackagePhase::Wait);
+    EXPECT_FALSE(state.mActionReserved);
+    EXPECT_EQ(ESM4::advancePackagePhase(state, { .mElapsedSeconds = 3600.f }).mTo, ESM4::PackagePhase::Wait);
+    EXPECT_EQ(ESM4::advancePackagePhase(state, { .mElapsedSeconds = 39600.f }).mTo, ESM4::PackagePhase::Complete);
+}

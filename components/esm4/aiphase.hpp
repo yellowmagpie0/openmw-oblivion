@@ -95,6 +95,7 @@ namespace ESM4
         float mNoProgressSeconds = 0.0f;
         bool mRestrained = false;
         bool mActionReserved = false;
+        bool mWaitAtServiceLocation = false;
         std::string mInterruptionReason;
     };
 
