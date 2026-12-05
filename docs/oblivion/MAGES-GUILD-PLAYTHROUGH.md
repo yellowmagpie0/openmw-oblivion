@@ -10,11 +10,11 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 **Current checkpoint** — All seven recommendations and University admission
 are complete. Bendu is a Warlock and has completed A Mage's Staff,
 Ulterior Motives, Vahtacen's Secret, Necromancer's Moon and Liberation or
-Apprehension. Information at a Price is at stage 20. Continue from
-`MagesGuildMageInformationCountAssigned` in
-`build/bruma-integration/replay/mages-information-distance-verified-90/user/saves/Bendu_Olo`.
-Go to Bloodcrust Cavern, defeat the vampires with magic, and bring vampire
-dust to Eridor as proof so the hunters leave Skingrad.
+Apprehension. Information at a Price is at stage 30. Continue from
+`MagesGuildMageInformationBloodcrustCleared` in
+`build/bruma-integration/replay/mages-information-count-cold-91/user/saves/Bendu_Olo`.
+Bring the Vampire Dust to Eridor as proof so the hunters leave Skingrad,
+then report to Hassildor and Traven.
 The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -940,3 +940,16 @@ Warlock rank, Fame 15, 100 Health and no crime. All 2,425 engine tests passed
 with exact inventory agreement. See `information-count-runtime-90.log` and
 `information-distance-integration-90/verification.json` under
 `build/oblivion-compat/mages-guild`.
+
+Bendu walked from Castle Skingrad to Bloodcrust Cavern and discovered its
+fast-travel marker with full Health. He used Flare throughout the cavern and
+took one Vampire Dust (04872C) from the first vampire. The tenth kill advanced
+the journal to stage 30. Bendu cast Heal Minor Wounds twice and returned to
+the surface with about 99 Health. The checkpoint records ten vampire deaths
+credited to Bendu, one Vampire Dust, all four hunters alive, and no crime.
+The quest's `GetDeadCount` fallback set `vampskilled` to ten before the final
+`OnDeath` handler incremented it to eleven. Each vampire recorded one death
+and ran its handler once. The journal reached the expected stage, and the
+quest checks `vampskilled` against a minimum of ten. A fresh process restored
+the checkpoint with the same journal, deaths, item and crime state. See
+`build/oblivion-compat/mages-guild/information-bloodcrust-runtime-91.log`.
