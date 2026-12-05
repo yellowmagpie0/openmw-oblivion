@@ -495,6 +495,39 @@ build's SHA-256 was
 `fair-deal-components-32` passed all four package phase tests, and
 `fair-deal-engine-34` passed 1,170 Oblivion engine tests.
 
-**Current checkpoint** — `ThievesMisdirectionFairDealDaylightEntry.omwsave` in
-`build/bruma-integration/replay/thieves-misdirection-fair-deal-50/user/saves/Bendu_Olo`.
-Bendu needs at least 63 more fenced gold to accept Misdirection.
+## The Fair Deal's stock and inherited ownership
+
+Bendu failed twice to lift Nilawen's key, drawing a 25-gold bounty on
+each branch. From the clean checkpoint he tried the level-60 shop lock
+and broke four picks. He returned when the shop opened and crouched behind
+the counter to take Provinces of Tamriel, The Wolf Queen, Book Eight,
+Thief of Virtue, and an Absorb Speed scroll. In
+`thieves-misdirection-fair-deal-50/ThievesMisdirectionFairDealLoot` all
+four transferred without an owner, even though Nilawen owns the shop.
+
+The original game shows a red book icon when aiming at Provinces of
+Tamriel and a red hand for the loose soul gems on the same shelf. A Bravil
+guard responded after the isolated player took a gem. See
+`ahdarji-packages-original-05/original-fair-deal-book-red-hand.png` and
+`original-fair-deal-theft-aftermath.png`. The hash-identified ownership
+query at 004DB6B0 falls back to the current cell for loose items. The
+winning book references have no direct owner and the Fair Deal CELL has
+Nilawen as owner.
+
+The pickup path now retains the cell owner on authored loose items when
+Bendu lacks a claim to that cell's contents. The four matching pickups in
+`thieves-misdirection-owned-loot-52` retained Nilawen's ownership and left
+no bounty. Bendu also took a filled Common Soul Gem from the shelf.
+`fair-deal-ownership-engine-35` passed 1,170 selected engine tests. The
+game binary SHA-256 was
+`91db1a179afc4e1f72afb58183a23275b03b45231eb602226a0cfa3edd686961`.
+
+The independent `thieves-misdirection-ownership-cold-53` process
+retained the shop ownership on reload. The save comparison is in
+`scripts/verify_thieves_guild_fair_deal_loot.py`.
+
+**Current checkpoint** — `ThievesMisdirectionFairDealLootCold.omwsave` in
+`build/bruma-integration/replay/thieves-misdirection-ownership-cold-53/user/saves/Bendu_Olo`.
+Luciana's trade screen refused the book and the gem in
+`thieves-misdirection-owned-loot-52/ThievesMisdirectionLucianaShopStockRefused`.
+Verify those trade categories and reach 300 fenced gold for Misdirection.

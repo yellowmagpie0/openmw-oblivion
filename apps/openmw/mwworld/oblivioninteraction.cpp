@@ -1040,7 +1040,15 @@ namespace MWWorld
         OblivionProfileServices::validateWeaponPoison(mStore, sourceId, item.mWeaponPoison);
         item.mRemainingUsageTime = definition->mMaxUsageTime < 0 ? -1
             : ptr.getClass().getRemainingUsageTime(ptr);
-        const ESM::RefId owner = ptr.getCellRef().getOwner();
+        ESM::RefId owner = ptr.getCellRef().getOwner();
+        // Loose items authored in a shop or home can inherit the cell's
+        // owner. Capture that claim while the item still belongs to the cell.
+        if (owner.empty() && key.isContent() && ptr.getCell()->getCell()->isEsm4())
+        {
+            const auto& cell = ptr.getCell()->getCell()->getEsm4();
+            if (!cell.mOwner.isZeroOrUnset() && !oblivionActorHasCellOwnershipClaim(*this, getPlayerPtr(), *ptr.getCell()))
+                owner = ESM::RefId(cell.mOwner);
+        }
         if (!owner.empty())
         {
             const auto* ownerId = owner.getIf<ESM::FormId>();
