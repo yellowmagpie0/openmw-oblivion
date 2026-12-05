@@ -1492,6 +1492,20 @@ namespace MWWorld
             || spell.mEffects.size() != 1)
             return {};
         const auto& effect = spell.mEffects.front();
+        if (effect.mId == ESM::fourCC("SEFF"))
+        {
+            const auto immobilize = ESM::FormKey::content("Oblivion.esm", 0x70483);
+            const auto enthrall = ESM::FormKey::content("Oblivion.esm", 0x70488);
+            if ((spell.mFormKey != immobilize && spell.mFormKey != enthrall) || spell.mData->mFlags != 0x3a
+                || effect.mRange != 2 || effect.mArea || effect.mDuration || effect.mMagnitude || !effect.mScriptEffect)
+                return {};
+            const auto expected = ESM::FormKey::content("Oblivion.esm", spell.mFormKey == immobilize ? 0x70484 : 0x70489);
+            const auto& script = *effect.mScriptEffect;
+            if (script.mScript != expected || script.mVisualEffect != ESM::fourCC("PARA") || script.mFlags != 1)
+                return {};
+            const auto* visual = ingredientEffectDefinition(store, *script.mVisualEffect);
+            return visual ? resolveUtilityProjectile(*visual, effect, 0) : std::nullopt;
+        }
         const bool chameleon = effect.mId == ESM::fourCC("CHML") && effect.mActorValue == 46
             && !effect.mArea && effect.mDuration && effect.mMagnitude;
         const bool dispel = effect.mId == ESM::fourCC("DSPL") && effect.mMagnitude == 100 && !effect.mDuration;
@@ -2261,8 +2275,9 @@ namespace MWWorld
 
     bool World::castOblivionScriptedUtilitySpell(const Ptr& source, const ESM::FormKey& spellKey, const Ptr& target)
     {
+        const bool targetsPlayer = target == getPlayerPtr();
         if (!mOblivionCombat || source.isEmpty() || target.isEmpty()
-            || source.getType() != ESM::REC_NPC_4 || target.getType() != ESM::REC_NPC_4
+            || source.getType() != ESM::REC_NPC_4 || (target.getType() != ESM::REC_NPC_4 && !targetsPlayer)
             || !source.isInCell() || !target.isInCell() || source.getCell() != target.getCell()
             || source.getClass().getCreatureStats(source).isDead()
             || target.getClass().getCreatureStats(target).isDead())
@@ -2343,7 +2358,8 @@ namespace MWWorld
         if (!mPhysics)
             return false;
         const auto inputs = resolveOblivionScriptedUtilitySpell(mStore, *spell);
-        if (!inputs)
+        if (!inputs || (inputs->mEffectCode == ESM::fourCC("SEFF") && (!targetsPlayer || source == target))
+            || (inputs->mEffectCode != ESM::fourCC("SEFF") && target.getType() != ESM::REC_NPC_4))
             return false;
 
         auto origin = source.getRefData().getPosition().asVec3();
@@ -2497,16 +2513,59 @@ namespace MWWorld
         std::vector<ObjectEffectHit> objectEffectHits;
         for (auto it = projectiles.begin(); it != projectiles.end();)
         {
-            const auto& projectile = it->second;
+            auto& projectile = it->second;
             const bool active = std::any_of(mWorldScene->getActiveCells().begin(), mWorldScene->getActiveCells().end(),
                 [&](const auto* cell) { return cell->getCell()->isEsm4()
                     && cell->getCell()->getEsm4().mFormKey == projectile.mCell; });
             if (!active) { it = projectiles.erase(it); continue; }
-            auto next = ESM4::advanceMagicProjectile(projectile, duration);
             const osg::Vec3f from(projectile.mPosition[0], projectile.mPosition[1], projectile.mPosition[2]);
-            const osg::Vec3f to(next.mPosition[0], next.mPosition[1], next.mPosition[2]);
             const auto caster = projectile.mCaster == ESM::FormKey::dynamic("player", 1) ? player
                 : mOblivionAi ? mOblivionAi->resolveReference(projectile.mCaster) : Ptr();
+            if (projectile.mEffectCode == ESM::fourCC("SEFF"))
+            {
+                // These scripted casts name the player as their recipient. Keep the visual
+                // flight aimed at that actor until the effect can run after the quest update.
+                if (!player.isInCell() || !player.getCell()->getCell()->isEsm4()
+                    || player.getCell()->getCell()->getEsm4().mFormKey != projectile.mCell
+                    || player.getClass().getCreatureStats(player).isDead())
+                {
+                    it = projectiles.erase(it);
+                    continue;
+                }
+                auto direction = player.getRefData().getPosition().asVec3() - from;
+                direction.z() += mPhysics->getRenderingHalfExtents(player).z();
+                const float distance = direction.normalize();
+                const osg::Vec3f velocity(
+                    projectile.mVelocity[0], projectile.mVelocity[1], projectile.mVelocity[2]);
+                const float speed = velocity.length();
+                const float remaining = projectile.mMaximumDistance - projectile.mDistance;
+                if (distance <= std::min(speed * duration, remaining))
+                {
+                    const auto serial = it->first;
+                    const auto spellKey = projectile.mSource;
+                    it = projectiles.erase(it);
+                    const auto* spell = mStore.search<ESM4::Spell>(spellKey);
+                    const bool applied = mOblivionScriptManager && spell
+                        && resolveOblivionScriptedUtilitySpell(mStore, *spell).has_value();
+                    if (applied)
+                        mOblivionScriptManager->dispatchEffect(
+                            spell->mEffects.front().mScriptEffect->mScript, "scripteffectstart", player, caster);
+                    Log(Debug::Info) << "TES4 scripted spell impact: id=" << serial
+                                     << " spell=" << spellKey.serialize() << " applied=" << applied;
+                }
+                else if (speed * duration >= remaining)
+                    it = projectiles.erase(it);
+                else
+                {
+                    projectile.mVelocity = {direction.x() * speed, direction.y() * speed, direction.z() * speed};
+                    projectile = ESM4::advanceMagicProjectile(projectile, duration);
+                    ++it;
+                }
+                continue;
+            }
+
+            auto next = ESM4::advanceMagicProjectile(projectile, duration);
+            const osg::Vec3f to(next.mPosition[0], next.mPosition[1], next.mPosition[2]);
             const auto hit = mPhysics->castRay(from, to, caster.isEmpty() ? std::vector<ConstPtr>{} : std::vector<ConstPtr>{caster},
                 {}, 0xff, MWPhysics::CollisionType_Projectile);
             if (hit.mHit)

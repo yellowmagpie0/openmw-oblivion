@@ -1239,6 +1239,43 @@ TEST(OblivionMagicContent, WeakFireballLoadsTheAuthoredTimedAreaProjectile)
         *fixture.mStore.get<ESM4::Spell>().search(key)));
 }
 
+TEST(OblivionMagicContent, MannimarcoProjectilesRequireTheirAuthoredScriptLinks)
+{
+    constexpr auto scripted = ESM::fourCC("SEFF");
+    constexpr auto paralyze = ESM::fourCC("PARA");
+    const auto makeSpell = [&](std::uint32_t form, std::uint32_t script) {
+        return record(ESM4::REC_SPEL, form,
+            sub(ESM::fourCC("SPIT"), bytes(0u) + bytes(0u) + bytes(0u) + bytes(0x3au))
+            + sub(ESM::fourCC("EFID"), bytes(scripted))
+            + sub(ESM::fourCC("EFIT"), bytes(scripted) + bytes(0u) + bytes(0u) + bytes(0u) + bytes(2u) + bytes(8u))
+            + sub(ESM::fourCC("SCIT"), bytes(script) + bytes(3u) + bytes(paralyze) + bytes(1u)));
+    };
+    const auto model = "MagicEffects\\illusion.NIF";
+    const auto data = bytes(0x41u) + bytes(7.5f) + bytes(8u) + bytes(3u) + bytes(64)
+        + bytes(0u) + bytes(0u) + bytes(1.f) + std::string(32, '\0');
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, {
+        record(ESM4::REC_MGEF, 0x1887, sub(ESM::fourCC("EDID"), bytes(paralyze) + '\0')
+            + sub(ESM::fourCC("DATA"), data) + sub(ESM::fourCC("MODL"), std::string(model) + '\0')),
+        makeSpell(0x70483, 0x70484), makeSpell(0x70488, 0x70489), makeSpell(0x7048a, 0x70489)});
+    const auto projectile = [&](std::uint32_t form) {
+        const auto key = ESM::FormKey::content("oblivion.esm", form);
+        return MWWorld::resolveOblivionScriptedUtilitySpell(fixture.mStore,
+            *fixture.mStore.get<ESM4::Spell>().search(key));
+    };
+    for (const auto form : {0x70483u, 0x70488u})
+    {
+        const auto resolved = projectile(form);
+        ASSERT_TRUE(resolved);
+        EXPECT_EQ(resolved->mEffectCode, scripted);
+        EXPECT_FLOAT_EQ(resolved->mMagnitude, 0);
+        EXPECT_EQ(resolved->mModel, model);
+    }
+    EXPECT_FALSE(projectile(0x7048a));
+    fixture.load("patch.esp", {"oblivion.esm"}, {makeSpell(0x70483, 0x70489)});
+    EXPECT_FALSE(projectile(0x70483));
+}
+
 TEST(OblivionMagicContent, WizardsFuryRequiresAllThreeAuthoredTargetEffects)
 {
     const auto define = [](std::uint32_t form, std::uint32_t effect, int resistance, float speed, const char* model) {

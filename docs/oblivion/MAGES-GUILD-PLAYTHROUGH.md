@@ -8,12 +8,12 @@ favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — Bendu is a Master-Wizard and has completed all seven
-recommendations and the University assignments through Ambush. Confront the
-King is at stage 10, and Bendu has the filled gem from Traven. Continue from
-`MagesGuildMageKingFilledGem` in
-`build/bruma-integration/replay/mages-king-immolation-replay-116/user/saves/Bendu_Olo`.
-Approach Echo Cave from Bruma. Alchemy Acquisitions follows the return to the
-University.
+recommendations and the University assignments through Ambush. Mannimarco is
+dead and Confront the King is at stage 30. Continue from
+`MagesGuildMageKingMannimarcoDefeated` in
+`build/bruma-integration/replay/mages-king-encounter-guided-119/user/saves/Bendu_Olo`.
+Return through the unlocked Echo Cave shortcut and report to Raminus Polus.
+Alchemy Acquisitions follows his promotion.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps. Part of
 Irlav Jarol's corpse clips into the floor in Fort Teleman.
@@ -1152,4 +1152,43 @@ with a clear crime ledger. A fresh process retained the filled gem, Traven's
 death, and the stage-10 journal. All 3,355 component and 2,429 engine tests passed
 with exact inventory agreement. See `king-immolation-runtime-116.log` and
 `king-immolation-exact-116/verification.json` under
+`build/oblivion-compat/mages-guild`.
+
+Bendu crossed the road from Bruma, spoke to Bolor Savel and used Wizard's
+Fury after Bolor turned hostile. Bolor's key (01648F) opened Echo Cave and
+the quest advanced to stage 20. Bendu carried the filled gem through all
+three cave zones using Wizard's Fury and Heal Minor Wounds. The earned
+checkpoint `MagesGuildMageKingBeforeClaws` is in
+`build/bruma-integration/replay/mages-king-filled-gem-cold-117/user/saves/Bendu_Olo`.
+The baseline raised the claws and cleared Mannimarco's ghost flag. It
+deferred Immobilization (070483) and reported an unsupported
+`GetPlayerControlsDisabled`. The quest stayed at stage 20 with `doonce=2`
+and Mannimarco alive outside combat. See `king-echo-entry-117.log`,
+`king-claw-checkpoint-117.log`, and `king-claw-baseline-117.log` under
+`build/oblivion-compat/mages-guild`.
+
+The original executable forced the greeting after forward and sideways
+movement into the trap. Its control query returned one during the dialogue
+and zero after Enthrall. Mannimarco then entered combat with Aggression 50.
+See the moving control and the dialogue captures under
+`build/bruma-integration/replay/original-king-immolation-112`. A fork replay
+with a fixed projectile aim failed to apply Immobilization during the same
+approach. See `king-moving-cast-miss-118.log`.
+
+The final replay kept the two authored scripted spells aimed at their named
+recipient. Immobilization (070483) disabled controls and opened Mannimarco's
+greeting (01647B). Bendu answered “I'll never help you!” and “What?!” then
+closed the final dialogue. Enthrall (070488) restored all four control groups
+and the quest started combat. Bendu defeated Mannimarco with Wizard's Fury.
+Mannimarco used melee in this replay. The original moving control confirms
+the scene proceeds during player movement. An earlier original combat control
+also showed him summoning a ghost, which was absent in the fork replay.
+
+Mannimarco's death handler reached stage 30, lowered the claws, disabled the
+hole fix and Traven, and unlocked the first cave's shortcut (085EFB). Bendu
+retained the filled gem with 94.87 Health and a clear crime ledger. A fresh
+process retained the defeated actor, stage 30 and the unlocked shortcut. All
+3,355 component and 2,430 engine tests passed with exact inventory agreement.
+See `king-guided-runtime-119.log`, `king-defeated-cold-120.log`, and
+`king-guided-encounter-exact-119/verification.json` under
 `build/oblivion-compat/mages-guild`.

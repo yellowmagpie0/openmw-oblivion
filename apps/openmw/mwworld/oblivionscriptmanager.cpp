@@ -5317,13 +5317,23 @@ namespace MWWorld
             return std::int64_t(0);
         }
 
-        if (name == "enableplayercontrols" || name == "disableplayercontrols")
+        if (name == "enableplayercontrols" || name == "disableplayercontrols" || name == "getplayercontrolsdisabled")
         {
-            const bool enable = name == "enableplayercontrols";
             MWBase::InputManager* input = MWBase::Environment::get().getInputManager();
             const auto selected = [&](std::size_t index) {
                 return arguments.empty() || index >= arguments.size() || ObScript::asInteger(argument(index)) != 0;
             };
+            if (name == "getplayercontrolsdisabled")
+            {
+                return std::int64_t(
+                    (selected(0) && (!input->getControlSwitch("playercontrols")
+                        || !input->getControlSwitch("playerjumping")))
+                    || (selected(1) && (!input->getControlSwitch("playerfighting")
+                        || !input->getControlSwitch("playermagic")))
+                    || (selected(2) && !input->getControlSwitch("playerviewswitch"))
+                    || (selected(3) && !input->getControlSwitch("playerlooking")));
+            }
+            const bool enable = name == "enableplayercontrols";
             if (selected(0))
             {
                 input->toggleControlSwitch("playercontrols", enable);

@@ -35,15 +35,19 @@ namespace ESM4
         if (mEffectCode != ESM::fourCC("SHDG") && mEffectCode != ESM::fourCC("FIDG") && mEffectCode != ESM::fourCC("FRDG")
             && mEffectCode != ESM::fourCC("CHRM") && mEffectCode != ESM::fourCC("DGFA")
             && mEffectCode != ESM::fourCC("OPEN") && mEffectCode != ESM::fourCC("CHML")
-            && mEffectCode != ESM::fourCC("DSPL") && mEffectCode != ESM::fourCC("FOSP"))
+            && mEffectCode != ESM::fourCC("DSPL") && mEffectCode != ESM::fourCC("FOSP")
+            && mEffectCode != ESM::fourCC("SEFF"))
             throw std::invalid_argument("unsupported native projectile effect");
         if (mEffectCode == ESM::fourCC("OPEN") && mCaster != ESM::FormKey::dynamic("player", 1))
             throw std::invalid_argument("native Open projectile requires a player caster");
         if (mEffectCode == ESM::fourCC("FOSP") && mCaster != ESM::FormKey::dynamic("player", 1))
             throw std::invalid_argument("native Elevate Magicka projectile requires a player caster");
-        if ((mEffectCode == ESM::fourCC("CHML") || mEffectCode == ESM::fourCC("DSPL"))
+        if ((mEffectCode == ESM::fourCC("CHML") || mEffectCode == ESM::fourCC("DSPL")
+                || mEffectCode == ESM::fourCC("SEFF"))
             && mCaster == ESM::FormKey::dynamic("player", 1))
             throw std::invalid_argument("scripted utility projectile requires a nonplayer caster");
+        if (mEffectCode == ESM::fourCC("SEFF") && mMagnitude != 0.f)
+            throw std::invalid_argument("instant scripted projectile cannot carry magnitude");
         for (float value : mPosition)
             if (!std::isfinite(value)) throw std::invalid_argument("nonfinite magic projectile position");
         double speedSquared = 0;
