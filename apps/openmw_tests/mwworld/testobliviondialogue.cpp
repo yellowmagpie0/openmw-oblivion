@@ -2572,7 +2572,7 @@ TEST(OblivionTutorialAction, FindActivatorPreservesPendingActionAndDispatchesOnc
             sub(ESM::fourCC("EDID"), std::string("FindSwitch\0", 11))
             + sub(ESM::fourCC("PKDT"), bytes(0u) + std::string{char(0), char(0xff), char(0), char(20)})
             + sub(ESM::fourCC("PSDT"), std::string{char(0xff), char(0xff), char(0), char(0xff)} + bytes(0u))
-            + sub(ESM::fourCC("PTDT"), bytes(0u) + bytes(0xb02u) + bytes(200u)));
+            + sub(ESM::fourCC("PTDT"), bytes(0u) + bytes(0xb02u) + bytes(512u)));
         SwitchFixture f(shifted, false, find, 1);
         auto& ai = *f.mFixture.mWorld.getOblivionAiService();
         ASSERT_TRUE(ai.addScriptPackage(f.mActor, key(0xd60)));
@@ -2594,6 +2594,10 @@ TEST(OblivionTutorialAction, FindActivatorPreservesPendingActionAndDispatchesOnc
         actor->mPhase = ESM4::PackagePhase::Act;
         actor->mTarget = key(0xb02);
         actor->mTier = ESM4::ProcessTier::Low;
+        position.pos[0] = f.mFixture.mWorld.getMaxActivationDistance() + 32.f;
+        ASSERT_LT(position.pos[0], 512.f);
+        f.mActor.getRefData().setPosition(position);
+        actor->mLastValidPosition = position;
         ai.restore(saved);
         ai.update(f.mActor, .05f, false);
         ai.commitPendingTransitions();
@@ -2602,6 +2606,15 @@ TEST(OblivionTutorialAction, FindActivatorPreservesPendingActionAndDispatchesOnc
         saved = f.capture();
         actor = std::ranges::find(saved.mActorAi, key(0xa00), &ESM4::RuntimeActorAiState::mActor);
         actor->mTier = ESM4::ProcessTier::High;
+        auto interrupted = saved;
+        auto retry = std::ranges::find(interrupted.mActorAi, key(0xa00), &ESM4::RuntimeActorAiState::mActor);
+        retry->mPhase = ESM4::PackagePhase::Interrupted;
+        retry->mInterruptionReason = "interrupted";
+        ai.restore(interrupted);
+        ai.update(f.mActor, .05f, true);
+        EXPECT_NE(ai.state(f.mActor)->mPhase, ESM4::PackagePhase::Interrupted);
+        EXPECT_EQ(ai.state(f.mActor)->mPackage, key(0xd60));
+        EXPECT_EQ(f.calls(), 0);
         ai.restore(ESM4::RuntimeState::deserializeBinary(saved.serializeBinary()));
         ai.commitPendingTransitions();
         EXPECT_EQ(f.calls(), 1);

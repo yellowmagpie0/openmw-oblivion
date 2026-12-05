@@ -757,8 +757,26 @@ S'krivva offered the Lex commission (00C011) and accepted Bendu's agreement
 List of Candidates. `scripts/verify_thieves_guild_lex_commission.py` checks
 the refusal, both burglaries, the six sales, and the accepted commission.
 
-**Current checkpoint** — `ThievesLexCommission.omwsave` in
-`build/bruma-integration/replay/thieves-lost-histories-complete-cold-63/user/saves/Bendu_Olo`.
-Bendu has 1,554 gold, seven lockpicks, and zero bounty. Find Orrin in Anvil
-and use his secret passage to reach Dairihill's desk. Taking Care of Lex and
-the Gray Fox's assignments remain open through the guildmaster handoff.
+## Taking Care of Lex and Orrin's secret passage
+
+Penniless Olvus directed Bendu to Orrin in Castle Anvil. Orrin's greeting
+(0982D9) queued his Find package (0983B2). Its stand marker put Orrin
+about 172 units from the movable pillar, beyond the fork's 150-unit
+player reach but within the package's 256-unit target distance.
+The old build interrupted the package before the pillar activation and
+left Taking Care of Lex at stage 12. The original game reached stage 13
+after Orrin's greeting in the isolated master-only probe
+`anvil-orrin-original-07/original-orrin-stage13.png`.
+
+Find actions now honor their authored reach and can retry a reachable
+placed activator after restoring an interrupted package. The regression
+checks interruption recovery and one-time dispatch across save and load.
+All 1,170 Oblivion engine tests passed in `orrin-package-engine-46/verification.json`.
+In the earned replay from the Anvil checkpoint, Orrin used the pillar,
+disabled the passage blocker, opened the wall panel, and advanced the
+journal to stage 13 through his package completion script.
+
+**Current checkpoint** — `ThievesLexSecretRouteOpened.omwsave` in
+`build/bruma-integration/replay/thieves-lex-orrin-recovered-66/user/saves/Bendu_Olo`.
+Follow the passage to Dairihill's desk. Taking Care of Lex and the Gray
+Fox's assignments remain open through the guildmaster handoff.

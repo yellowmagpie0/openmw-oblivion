@@ -440,7 +440,7 @@ namespace MWMechanics
         }
 
         bool canActivatePlacedObject(const MWWorld::World& world,
-            const MWWorld::Ptr& actor, const MWWorld::Ptr& target)
+            const MWWorld::Ptr& actor, const MWWorld::Ptr& target, float authoredReach = 0.f)
         {
             if (!packageActivationTarget(target) || actor.isEmpty() || !actor.isInCell()
                 || actor.getCell() != target.getCell() || target.getCellRef().getCount() <= 0
@@ -450,7 +450,7 @@ namespace MWMechanics
             // A hinged door can sit at chest height above its approach point.
             if (target.getType() == ESM::REC_DOOR4)
                 origin.z() += world.getHalfExtents(actor).z();
-            const float reach = world.getMaxActivationDistance();
+            const float reach = std::max(world.getMaxActivationDistance(), authoredReach);
             return (target.getRefData().getPosition().asVec3() - origin).length2() <= reach * reach;
         }
 
@@ -8455,15 +8455,15 @@ namespace MWMechanics
         const bool followContextChanged = reevaluateFollowContext(waitingPackage)
             && (observedCellChanged || sourceCellChanged);
         const auto* interruptedPackage = package(live.mState.mPackage);
-        const auto interruptedFindDoor = highProcess && live.mSelectionCheckTimer <= 0.f
+        const auto interruptedFindTarget = highProcess && live.mSelectionCheckTimer <= 0.f
                 && live.mState.mPhase == ESM4::PackagePhase::Interrupted
                 && interruptedPackage && interruptedPackage->mPackageType == ESM4::AIPackageType::Find
                 && interruptedPackage->mTargetData.mKind == ESM4::PackageTargetKind::SpecificReference
                 && live.mState.mInterruptionReason == "interrupted"
             ? loadedActivatorFor(live.mState.mTarget) : MWWorld::Ptr{};
-        const bool findDoorActionRestored = !interruptedFindDoor.isEmpty()
-            && interruptedFindDoor.getType() == ESM::REC_DOOR4
-            && canActivatePlacedObject(mWorld, actor, interruptedFindDoor);
+        const bool findActionRestored = !interruptedFindTarget.isEmpty()
+            && canActivatePlacedObject(mWorld, actor, interruptedFindTarget,
+                findTargetRange(*interruptedPackage, interruptedFindTarget));
         const bool useActionRestored = live.mSelectionCheckTimer <= 0.f
             && live.mState.mPhase == ESM4::PackagePhase::Interrupted
             // Older phase transitions replaced the specific action failure
@@ -8491,12 +8491,12 @@ namespace MWMechanics
         {
             // A terminal package remains terminal while it is still the
             // selected winner. Retry after an explicit graph change or when
-            // access to the exact interrupted door has actually returned;
+            // access to the interrupted target has returned;
             // schedule and condition reevaluation can still choose a new
             // package without restarting the old one.
             const bool idleWait = live.mState.mPhase == ESM4::PackagePhase::Wait && live.mState.mPackage.isNull();
             const bool restart = !idleWait
-                && (stalledRouteChanged || doorRestored || findDoorActionRestored || useActionRestored || mealRestored);
+                && (stalledRouteChanged || doorRestored || findActionRestored || useActionRestored || mealRestored);
             select(actor, live, restart);
         }
         if ((staleSource || stalledLeaderMoved) && live.mState.mPhase == ESM4::PackagePhase::Stalled)
@@ -9264,9 +9264,12 @@ namespace MWMechanics
                 ? expected.mTarget : expected.mActionItem;
             const auto target = loadedPtrFor(actionTarget);
             const auto* current = package(expected.mPackage);
+            // A Find can route to an authored stand marker and activate the target from there.
+            const float reach = current && expected.mPackageType == ESM4::AIPackageType::Find
+                ? findTargetRange(*current, target) : 0.f;
             if (!current || !current->mTargetData.hasReference()
                 || current->mTargetData.mReferenceKey != actionTarget
-                || !canActivatePlacedObject(mWorld, actor, target))
+                || !canActivatePlacedObject(mWorld, actor, target, reach))
             {
                 live.mState.mInterruptionReason = "activation-target-unavailable";
                 transitionPackage(actor, live,
