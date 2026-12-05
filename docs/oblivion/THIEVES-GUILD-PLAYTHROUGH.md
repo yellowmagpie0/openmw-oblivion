@@ -569,8 +569,31 @@ S'krivva granted Misdirection and sent him to find Methredhel. No-Coins
 Draninus sold him the location for 15 gold, and Bendu picked Dynari
 Amnis's lock and received the Gray Fox's note.
 
-**Current checkpoint** — `ThievesMisdirectionIcestaffTaken.omwsave` in
-`build/bruma-integration/replay/thieves-misdirection-dar-jee-cold-55/user/saves/Bendu_Olo`.
-This save is just before the staff pickup. The baseline acquired the staff
-without its stage-19 journal update. Verify the pickup and finish the
-Arcane University burglary before reporting to Methredhel.
+## Misdirection and the Arcane University burglary
+
+Bendu broke nine picks before he opened Dynari's front door on the tenth
+attempt. After Methredhel gave him the note, he entered the public
+Arch-Mage's Lobby and crouched to both teleport pads. He took the Icestaff
+from the table and planted the note next to the sleeping Arch-Mage.
+The baseline `ThievesMisdirectionIcestaffPickedUp` in
+`thieves-misdirection-dar-jee-cold-55` had the staff but stayed at stage 15.
+
+The winning staff weapon (002DDF) uses script 00A1B4. Its `OnAdd Player`
+sets the staff-stolen flag and advances Misdirection to stage 19. The
+pickup path now transfers script ownership for placed singleton weapons
+with an inventory-add event, alongside the existing armor and miscellaneous
+item cases. The corrected replay began from the save named
+`ThievesMisdirectionIcestaffTaken`, recorded just before the pickup.
+
+In `thieves-misdirection-staff-fixed-58`, the pickup now recorded stage 19.
+Activating the nightstand then moved the note into it and advanced to
+stage 20. The nightstand was still locked, the staff was in Bendu's pack,
+and he had no bounty. `scripts/verify_thieves_guild_misdirection_heist.py`
+checks the baseline and the repaired saves.
+`misdirection-staff-engine-40` passed 1,170 Oblivion engine tests.
+The binary SHA-256 was
+`107c3f07711be9e0598aacff3379229c50e8626a62bffbf4a097f787e8985614`.
+
+**Current checkpoint** — `ThievesMisdirectionStage20.omwsave` in
+`build/bruma-integration/replay/thieves-misdirection-staff-fixed-58/user/saves/Bendu_Olo`.
+Take the Icestaff to Methredhel and follow Lex's Waterfront scene.
