@@ -1395,6 +1395,8 @@ namespace MWMechanics
                 static_cast<ESM::RecNameInts>(mWorld.mStore.find(reference.mBaseObj)),
                 (reference.mFlags & (ESM4::Rec_Disabled | ESM4::Rec_Deleted)) == 0, reference.mIsLocked,
                 resolver.toFormKey(reference.mOwner), ESM::RefId(reference.mKey), {}, {} };
+            if (location.mType == ESM::REC_DOOR4)
+                location.mKey = MWWorld::oblivionDoorLockKey(mWorld.mStore, reference);
             location.mTeleportDoor = resolver.toFormKey(reference.mDoor.destDoor);
             location.mTeleportPosition = reference.mDoor.destPos.asVec3();
             location.mRuntimeId = reference.mId;
@@ -6634,8 +6636,9 @@ namespace MWMechanics
             ? mWorld.mWorldModel.getPtr(door.mRuntimeId) : loadedPtrFor(door.mReference);
         if (!loadedDoor.isEmpty())
         {
+            const auto residentKey = loadedDoor.getCellRef().getKey();
             OblivionDoorState resident{ loadedDoor.getRefData().isEnabled() && !loadedDoor.mRef->isDeleted(),
-                loadedDoor.getCellRef().isLocked(), loadedDoor.getCellRef().getKey(), {} };
+                loadedDoor.getCellRef().isLocked(), residentKey.empty() ? door.mKey : residentKey, {} };
             resident.mOpen = !loadedDoor.getCellRef().getTeleport()
                 && MWWorld::oblivionAnimatedDoorState(mWorld, loadedDoor) == 1;
             const ESM::RefId owner = loadedDoor.getCellRef().getOwner();

@@ -722,6 +722,26 @@ Histories at stage 100 and started Taking Care of Lex at stage zero.
 `scripts/verify_thieves_guild_lost_histories_turn_in.py` checks the bounty
 and clue sequence, book pickup, turn-in, and fresh-process handoff.
 
+## Taking Care of Lex and the Mystic Emporium key
+
+Bendu crouched around the counter and lifted the Mystic Emporium Key
+(01D1FE) from Calindil. The save records the transfer and zero bounty.
+After closing time the exterior door (02C3D0) locked at level 42 and
+offered lockpicking even with the key in Bendu's inventory. Its reciprocal
+interior door (02C252) carries the authored lock and key.
+
+The hash-checked original game opened 02C3D0 in a separate master-only
+probe after confirming the key count and locked state. The original
+screens and inputs are in
+`build/oblivion-compat/thieves-guild/mystic-scheduled-key-original-06/verification.json`.
+The fork now resolves an exterior entrance's missing key from its
+reciprocal interior lock. Player and AI door checks use the same key.
+All 1,170 `Oblivion*` engine tests passed in
+`build/oblivion-compat/thieves-guild/mystic-key-engine-45/verification.json`.
+The cold replay `thieves-lex-mystic-key-fixed-64/ThievesLexMysticKeyUsedFixed`
+entered the shop from the original locked-door save with the stolen key,
+all seven picks still in the bag, and zero bounty.
+
 **Current checkpoint** — `ThievesLostHistoriesCompletedCold.omwsave` in
 `build/bruma-integration/replay/thieves-lost-histories-complete-cold-63/user/saves/Bendu_Olo`.
 Bendu has 1,433 gold, seven lockpicks, and zero bounty. Reach the 500-gold

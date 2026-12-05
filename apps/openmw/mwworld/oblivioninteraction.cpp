@@ -235,6 +235,29 @@ namespace MWWorld
         return ESM4::nativeInventoryCountMagnitude(std::bit_cast<std::int32_t>(total));
     }
 
+    ESM::RefId oblivionDoorLockKey(const ESMStore& store, const ESM4::Reference& door)
+    {
+        if (!door.mKey.isZeroOrUnset())
+            return ESM::RefId(door.mKey);
+        if (door.mDoor.destDoor.isZeroOrUnset())
+            return {};
+
+        const auto* authored = store.get<ESM4::Reference>().search(door.mId);
+        if (!authored || authored->mIsLocked || authored->mLockLevel != 0)
+            return {};
+        const auto* exterior = store.get<ESM4::Cell>().search(authored->mParent);
+        if (!exterior || (exterior->mCellFlags & ESM4::CELL_Interior))
+            return {};
+
+        // The interior half can supply the lock and key for a building entrance.
+        const auto* inside = store.get<ESM4::Reference>().search(door.mDoor.destDoor);
+        if (!inside || (inside->mFlags & ESM4::Rec_Deleted) || inside->mDoor.destDoor != door.mId
+            || !inside->mIsLocked || inside->mKey.isZeroOrUnset())
+            return {};
+        const auto* interior = store.get<ESM4::Cell>().search(inside->mParent);
+        return interior && (interior->mCellFlags & ESM4::CELL_Interior) ? ESM::RefId(inside->mKey) : ESM::RefId{};
+    }
+
     OblivionInteractionAction::OblivionInteractionAction(const Ptr& target, OblivionInteractionKind kind)
         : Action(false, target)
         , mKind(kind)
@@ -1512,7 +1535,8 @@ namespace MWWorld
             return;
 
         const bool isDoor = kind == OblivionInteractionKind::Door;
-        const ESM::RefId doorKey = ptr.getCellRef().getKey();
+        const auto* doorReference = isDoor ? ptr.getCellRef().getNativeReference() : nullptr;
+        const ESM::RefId doorKey = doorReference ? oblivionDoorLockKey(mStore, *doorReference) : ESM::RefId{};
         // Keep the door's existing key, NPC and permitted-exit paths. A Player
         // without a key can use the same explicit lock choice as a container.
         const bool pickDoor = isDoor && actor == getPlayerPtr() && ptr.getCellRef().isLocked()

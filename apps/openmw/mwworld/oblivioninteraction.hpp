@@ -10,6 +10,8 @@ namespace ESM
     struct FormKey;
 }
 
+namespace ESM4 { struct Reference; }
+
 namespace MWWorld
 {
     class World;
@@ -19,6 +21,7 @@ namespace MWWorld
     bool isOblivionQuestInventoryItem(const World& world, const Record& record);
     float oblivionQuestItemWeight(const World& world, const ESM::RefId& id, float projectedWeight);
     bool oblivionActorInDangerousWater(const World& world, const Ptr& actor);
+    ESM::RefId oblivionDoorLockKey(const ESMStore& store, const ESM4::Reference& door);
 
     class ContainerStore;
     void notifyOblivionInventoryChange(const ContainerStore& store, const ConstPtr& item, int delta);

@@ -288,13 +288,13 @@ namespace
                 + sub(ESM::fourCC("DATA"), bytes(flags))
                 + sub(ESM::fourCC("XOWN"), bytes(owningNpc))));
         };
-        const auto door = [&](unsigned id, unsigned destination, unsigned level) {
+        const auto door = [&](unsigned id, unsigned destination, unsigned level, unsigned lockKey = 0) {
             std::string data = sub(ESM::fourCC("NAME"), bytes(0xb01u))
                 + sub(ESM::fourCC("DATA"), bytes(position));
             if (destination) data += sub(ESM::fourCC("XTEL"), bytes(destination) + bytes(position));
             if (level)
             {
-                std::string lock(12, '\0'); lock[0] = static_cast<char>(level);
+                const auto lock = bytes(std::uint32_t(level)) + bytes(std::uint32_t(lockKey)) + bytes(std::uint32_t{0});
                 data += sub(ESM::fourCC("XLOC"), lock);
             }
             return record(ESM4::REC_REFR, id, data);
@@ -304,7 +304,8 @@ namespace
             + record(ESM4::REC_DOOR, 0xb01, sub(ESM::fourCC("EDID"), std::string("BoundaryDoor") + '\0'))
             + cell(0xb00, "OwnershipRoom", owner)
             + group(6, 0xb00, group(9, 0xb00,
-                door(0xb02, 0xb12, exteriorBoundary ? 90 : 0) + door(0xb33, 0, 90)))
+                door(0xb02, 0xb12, exteriorBoundary ? 90 : 0, exteriorBoundary ? 0xb43 : 0)
+                + door(0xb33, 0, 90)))
             + cell(0xb10, "OldResidentRoom", 0x800, exteriorBoundary)
             + group(6, 0xb10, group(9, 0xb10,
                 door(0xb12, 0xb02, exteriorBoundary ? 0 : 30) + door(0xb35, 0xb36, 60) + door(0xb36, 0xb35, 0)))
@@ -564,7 +565,7 @@ TEST(OblivionOwnership, PackageDoorEndRelocksOnceAndRestoredWaitDoesNotReplayArr
     EXPECT_FALSE(door.getCellRef().isLocked());
 }
 
-TEST(OblivionOwnership, PackageLockProjectsInteriorDifficultyToReciprocalExteriorDoor)
+TEST(OblivionOwnership, PackageLockUsesInteriorDifficultyAndKeyForReciprocalExteriorDoor)
 {
     TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, packageDoorRecords(0x800, true), 11);
     auto& world = fixture.mWorld;
@@ -583,6 +584,17 @@ TEST(OblivionOwnership, PackageLockProjectsInteriorDifficultyToReciprocalExterio
     };
     auto state = ESM4::RuntimeState::deserializeBinary(world.captureOblivionRuntimeState().serializeBinary());
     checkExterior(state, true);
+    const auto& store = world.getStore();
+    const auto* outside = store.search<ESM4::Reference>(key(0xb12));
+    ASSERT_NE(outside, nullptr);
+    EXPECT_TRUE(outside->mKey.isZeroOrUnset());
+    auto projected = *outside;
+    projected.mIsLocked = true;
+    projected.mLockLevel = 90;
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    EXPECT_EQ(MWWorld::oblivionDoorLockKey(store, projected), ESM::RefId(*resolver.toFormId(key(0xb43))));
+    projected.mDoor.destDoor = *resolver.toFormId(key(0xb33));
+    EXPECT_TRUE(MWWorld::oblivionDoorLockKey(store, projected).empty());
     const auto actor = std::ranges::find(state.mActorAi, key(0xb20), &ESM4::RuntimeActorAiState::mActor);
     ASSERT_NE(actor, state.mActorAi.end());
     actor->mDurationRemaining = 0;

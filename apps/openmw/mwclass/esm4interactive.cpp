@@ -618,7 +618,8 @@ namespace MWClass
                 ptr, MWWorld::OblivionInteractionKind::Door);
         if (ptr.getCellRef().isLocked())
         {
-            const ESM::RefId key = ptr.getCellRef().getKey();
+            const auto* placed = ptr.getCellRef().getNativeReference();
+            const ESM::RefId key = placed ? MWWorld::oblivionDoorLockKey(world->getStore(), *placed) : ESM::RefId{};
             bool hasKey = false;
             if (!actor.isEmpty())
                 hasKey = !actor.getClass().getContainerStore(actor).search(key).isEmpty();
