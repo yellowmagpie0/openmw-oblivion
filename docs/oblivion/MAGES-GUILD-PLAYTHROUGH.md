@@ -8,12 +8,12 @@ favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — All seven recommendations and University admission
-are complete. Bendu is a Conjurer and has completed A Mage's Staff,
-Ulterior Motives and Vahtacen's Secret. Necromancer's Moon is at stage 60.
-Continue from `MagesGuildMageNecromancersMoonAnchoriteNoteWarm` in
+are complete. Bendu is a Magician and has completed A Mage's Staff,
+Ulterior Motives, Vahtacen's Secret and Necromancer's Moon.
+Continue from `MagesGuildMageNecromancersMoonCompleted` in
 `build/bruma-integration/replay/mages-necromancers-moon-anchorite-fixed-75/user/saves/Bendu_Olo`.
-Report the Dark Fissure evidence to Raminus. The remaining University
-assignments and Arch-Mage quests are open.
+Ask Raminus for the assignment that starts Liberation or Apprehension.
+The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
 
@@ -824,3 +824,11 @@ finding evidence, Bendu's credit for the defeat, and no crime. All four
 focused engine tests passed at exact inventory. See `necromancers-moon-anchorite-fixed-75.log`
 and `necromancers-moon-combat-target-engine-75/verification.json` under the
 same evidence directory.
+
+Bendu healed to 100 with Heal Minor Wounds, left the cave, travelled to the
+Arcane University and reported the evidence to Raminus. The dialogue completed
+the quest at stage 100, raised Fame from 13 to 14, and started Liberation or
+Apprehension at stage 0. Raminus granted Magician rank through Advancement.
+A fresh process restored the completed quest, the new assignment, the rank
+and the single Handwritten Note, with full Health and no crime. See
+`build/oblivion-compat/mages-guild/necromancers-moon-completion-77.log`.
