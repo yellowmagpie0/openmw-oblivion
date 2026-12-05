@@ -241,6 +241,23 @@ namespace MWMechanics
                 && ESM4::runtimeReferenceKey(package.mTargetData.mReferenceKey) == ESM::FormKey::dynamic("player", 1);
         }
 
+        std::optional<osg::Vec3f> escortDoorLanding(const MWWorld::ESMStore& store,
+            const ESM::FormKeyResolver& resolver, const ESM4::AIPackage& package, const ESM::FormKey& cell)
+        {
+            const auto& location = package.mLocationData;
+            if (package.mPackageType != ESM4::AIPackageType::Escort
+                || location.mKind != ESM4::PackageLocationKind::NearReference || location.mRadius != 0)
+                return std::nullopt;
+            const auto* door = store.search<ESM4::Reference>(location.mReferenceKey);
+            if (!door || door->mParentKey != cell || !store.search<ESM4::Door>(door->mBaseKey))
+                return std::nullopt;
+            const auto* opposite = store.search<ESM4::Reference>(resolver.toFormKey(door->mDoor.destDoor));
+            if (!opposite || opposite->mDoor.destDoor != door->mId || !store.search<ESM4::Door>(opposite->mBaseKey))
+                return std::nullopt;
+            // A zero-radius escort to a load door ends on its walkable arrival side.
+            return opposite->mDoor.destPos.asVec3();
+        }
+
         bool searchesForCreatureGroup(const MWWorld::ESMStore& store, const ESM4::AIPackage& package)
         {
             if (package.mPackageType != ESM4::AIPackageType::Find
@@ -4104,6 +4121,8 @@ namespace MWMechanics
                         live.mState.mTarget = reference->mReference;
                         live.mState.mTargetBase = reference->mBase;
                     }
+                    if (const auto landing = escortDoorLanding(mWorld.mStore, resolver, record, live.mDestinationCell))
+                        return landing;
                     return reference->mPosition;
                 }
                 if (targetFallback && target)
@@ -4592,6 +4611,10 @@ namespace MWMechanics
                         targetKey = actorKey(*reference);
                         live.mState.mTargetBase = baseKey(*reference);
                     }
+                    if (escort)
+                        if (const auto landing = escortDoorLanding(mWorld.mStore,
+                                ESM::FormKeyResolver(mWorld.mContentFiles), record, live.mDestinationCell))
+                            return landing;
                     return reference->getRefData().getPosition().asVec3();
                 }
                 if (targetFallback && targetPosition)
@@ -10484,6 +10507,14 @@ namespace MWMechanics
                 live.mDestination = osg::Vec3f(saved.mDestinationPosition.pos[0],
                     saved.mDestinationPosition.pos[1], saved.mDestinationPosition.pos[2]);
                 live.mDestinationCell = saved.mDestinationCell;
+                if (selected && saved.mPackageType == ESM4::AIPackageType::Escort)
+                    if (const auto landing = escortDoorLanding(mWorld.mStore,
+                            ESM::FormKeyResolver(mWorld.mContentFiles), *selected, saved.mDestinationCell);
+                        landing && *landing != *live.mDestination)
+                    {
+                        live.mDestination = landing;
+                        std::copy_n(landing->ptr(), 3, live.mState.mDestinationPosition.pos);
+                    }
             }
             // A low-process save contains an abstract position that may be
             // ahead of the resident reference's static position. Keep it

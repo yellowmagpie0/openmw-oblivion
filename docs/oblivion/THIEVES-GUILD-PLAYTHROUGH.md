@@ -248,7 +248,38 @@ saves. `methredhel-find-engine-13` passed 104 selected engine tests.
 The game binary SHA-256 was
 `9299da2184ad091f43c53b802e8e67c5414995c92c5f7b10f37ac3f794b6cf51`.
 
-**Current checkpoint** — Resume `ThievesElvenAutomaticWarning.omwsave`
-in `build/bruma-integration/replay/thieves-elven-find-reload-22/user/saves/Bendu_Olo`.
-Plant the bust in Myvryna's cupboard, win Lex's cooperation, and follow
-his investigation through Armand's turn-in.
+## The Elven Maiden and Lex's escort
+
+Bendu picked Myvryna's level-20 front-door lock and crouched beside the
+bed while she slept. Activating her cupboard ran its own result and
+transferred the bust from Bendu to the cupboard at stage 60. He left
+without a reported crime. Voice of the Emperor raised Lex's disposition
+to 72, enough to pursue the accusation and bring the commission to stage
+70. The original result made Myvryna's house public for the investigation.
+
+Lex entered the house on his Escort package (0092A4), then stopped
+beside the inside door as the cupboard script suspended player controls.
+In `thieves-elven-find-reload-22/ThievesElvenLexDoorStall`, the zero-radius
+endpoint was the door's model origin, 72 units above Lex's feet. The
+paired exterior door's authored landing is on the reachable floor.
+The isolated original replay staged Lex at the equivalent threshold.
+Lex completed the escort and search, removed the bust, and selected
+the package for speaking to Myvryna. See `lex-escort-original-03` and
+`lex-escort-winning-records.txt` under `build/oblivion-compat/thieves-guild`.
+
+A zero-radius escort to a reciprocal load door now uses its inbound
+landing in the destination cell. Saved escorts retain their progress
+and use the same landing on restore. Both the trapped-save replay in
+`thieves-elven-lex-stall-fixed-23` and the ordinary escort in
+`thieves-elven-lex-escort-fixed-24` ran Lex's package-end result and
+selected the cupboard search (0355DD). The four-save verifier is
+`scripts/verify_thieves_guild_elven_escort.py`. The
+`lex-escort-engine-14` run passed 104 selected tests. The game binary
+SHA-256 was
+`7bb75e16dfcb1e1041f079c6731cbf4c5b9f373bf78350bddc7744811039fd2d`.
+
+**Current checkpoint** — Resume `ThievesElvenLexCupboardStall.omwsave`
+in `build/bruma-integration/replay/thieves-elven-lex-escort-fixed-24/user/saves/Bendu_Olo`.
+Lex now reaches the face of the cupboard, but its model origin lies
+inside the cabinet above the floor. Fix the search arrival, verify the
+bust discovery and return player controls, then report to Armand.
