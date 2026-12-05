@@ -221,6 +221,16 @@ namespace MWMechanics
             return std::max(1.f, static_cast<float>(package.mTargetData.mDistance));
         }
 
+        bool findsReferenceWithoutFixedLocation(const ESM4::AIPackage& package)
+        {
+            const auto& location = package.mLocationData;
+            return package.mPackageType == ESM4::AIPackageType::Find
+                && package.mTargetData.mKind == ESM4::PackageTargetKind::SpecificReference
+                && (location.mKind == ESM4::PackageLocationKind::None
+                    || (location.mKind == ESM4::PackageLocationKind::EditorLocation
+                        && location.mReferenceKey.isNull() && location.mRadius == 0));
+        }
+
         bool searchesForCreatureGroup(const MWWorld::ESMStore& store, const ESM4::AIPackage& package)
         {
             if (package.mPackageType != ESM4::AIPackageType::Find
@@ -3820,6 +3830,14 @@ namespace MWMechanics
                 live.mState.mCompanionGroup = target->mReference;
         }
 
+        if (findsReferenceWithoutFixedLocation(record))
+        {
+            if (!target)
+                return std::nullopt;
+            live.mDestinationCell = target->mCell;
+            return target->mPosition;
+        }
+
         const osg::Vec3f actorPosition = live.mState.mLastValidPosition.asVec3();
         const auto setCurrentDestination = [&]() {
             live.mDestinationCell = live.mState.mCell;
@@ -4258,7 +4276,7 @@ namespace MWMechanics
         // A package completion script may reveal its target after the actor approaches it.
         if (approachesDisabledActivator(record))
             return resolveUnloadedDestination(record, live);
-        if (searchesForCreatureGroup(mWorld.mStore, record))
+        if (findsReferenceWithoutFixedLocation(record) || searchesForCreatureGroup(mWorld.mStore, record))
         {
             const auto destination = resolveUnloadedDestination(record, live);
             targetKey = live.mState.mTarget;
@@ -10382,7 +10400,15 @@ namespace MWMechanics
                     || (selected->mLocationData.mRadius == 0
                         && distanceSquared(saved.mDestinationPosition.asVec3(), saved.mLastValidPosition.asVec3())
                             > sArrivalTolerance * sArrivalTolerance));
-            if (reanchorWander)
+            const auto savedTarget = references.find(saved.mTarget);
+            // A misplaced Find could finish in the seeker's starting cell before approaching its target.
+            const bool retryFind = saved.mHasDestination && selected && findsReferenceWithoutFixedLocation(*selected)
+                && selected->mLocationData.mKind == ESM4::PackageLocationKind::EditorLocation
+                && saved.mPhase == ESM4::PackagePhase::Complete && saved.mDestinationCell == saved.mCell
+                && savedTarget != references.end() && savedTarget->second->mEnabled && !savedTarget->second->mDeleted
+                && savedTarget->second->mCell != saved.mCell
+                && saved.mDestinationPosition == saved.mLastValidPosition;
+            if (reanchorWander || retryFind)
             {
                 live.mState.mPhase = ESM4::PackagePhase::Resolve;
                 live.mState.mBoundary = ESM4::PhaseBoundary::None;

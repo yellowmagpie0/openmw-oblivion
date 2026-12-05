@@ -1317,6 +1317,76 @@ TEST(OblivionAiTest, CompletedScriptFindReleasesTheActorToItsAuthoredPackage)
     }
 }
 
+TEST(OblivionAiTest, FindWithoutFixedLocationRoutesToReferenceCell)
+{
+    TestingOpenMW::NativeWorldFixture fixture;
+    auto& world = fixture.mWorld;
+    auto& store = world.getStore();
+    MWMechanics::MechanicsManager mechanics;
+    fixture.mEnvironment.setMechanicsManager(mechanics);
+    world.initializePhysics(new osg::Group);
+    MWClass::Npc::registerSelf();
+    MWClass::ESM4Npc::registerSelf();
+    world.setupPlayer();
+    const auto stable = [](unsigned id) { return ESM::FormKey::content("headless.esm", id); };
+    for (const unsigned id : {1, 2})
+    {
+        ESM4::Cell cell{};
+        cell.mId = ESM::RefId(ESM::FormId{ id, 0 });
+        cell.mFormKey = stable(id);
+        cell.mCellFlags = ESM4::CELL_Interior;
+        store.getWritable<ESM4::Cell>().insertStatic(cell, cell.mFormKey);
+    }
+    ESM4::Race race{};
+    race.mId = { 0x810, 0 };
+    race.mAttribMale = race.mAttribFemale = { 40, 40, 40, 40, 40, 40, 40, 40 };
+    store.getWritable<ESM4::Race>().insertStatic(race, stable(0x810));
+    auto npc = *store.search<ESM4::Npc>(stable(0x800));
+    npc.mId = { 0x900, 0 };
+    npc.mFormKey = stable(0x900);
+    npc.mRace = race.mId;
+    store.getWritable<ESM4::Npc>().insertStatic(npc, npc.mFormKey);
+    const auto place = [&](unsigned id, unsigned cellId, float x) {
+        ESM4::ActorCharacter reference{};
+        reference.mId = { id, 0 };
+        reference.mFormKey = stable(id);
+        reference.mBaseObj = npc.mId;
+        reference.mBaseKey = npc.mFormKey;
+        reference.mParent = ESM::RefId(ESM::FormId{ cellId, 0 });
+        reference.mPos.pos[0] = x;
+        store.getWritable<ESM4::ActorCharacter>().insertStatic(reference, reference.mFormKey);
+        auto& cell = world.getWorldModel().getCell(reference.mParent);
+        MWWorld::LiveCellRef<ESM4::Npc> live(reference, store.search<ESM4::Npc>(npc.mFormKey));
+        MWWorld::Ptr actor(cell.insert(&live), &cell);
+        world.getWorldModel().registerPtr(actor);
+        EXPECT_TRUE(world.initializeOblivionNonPlayerActor(actor, ESM4::ActorValueProcess::Active));
+        return actor;
+    };
+    const auto seeker = place(0x901, 1, 16);
+    const auto target = place(0x902, 2, 512);
+    auto& ai = *world.getOblivionAiService();
+    unsigned id = 0xa00;
+    for (const auto location : { PackageLocationKind::EditorLocation, PackageLocationKind::None })
+    {
+        ESM4::AIPackage package{};
+        package.mId = { id, 0 };
+        package.mFormKey = stable(id++);
+        package.mPackageType = AIPackageType::Find;
+        package.mLocationData.mKind = location;
+        package.mTargetData.mKind = PackageTargetKind::SpecificReference;
+        package.mTargetData.mReferenceKey = target.getCellRef().getFormKey();
+        store.getWritable<ESM4::AIPackage>().insertStatic(package, package.mFormKey);
+        ASSERT_TRUE(ai.addScriptPackage(seeker, package.mFormKey));
+        for (int frame = 0; frame < 3; ++frame)
+            ai.update(seeker, 0.05f, true);
+        const auto* state = ai.state(seeker);
+        ASSERT_NE(state, nullptr);
+        EXPECT_EQ(state->mTarget, target.getCellRef().getFormKey());
+        EXPECT_EQ(state->mDestinationCell, stable(2));
+        EXPECT_FLOAT_EQ(state->mDestinationPosition.pos[0], 512);
+    }
+}
+
 // A CurrentLocation Travel package is a holding intent while an Escort
 // supplies the recipient's actual movement. Losing that overlay must not send
 // the recipient back to the location saved before the encounter.

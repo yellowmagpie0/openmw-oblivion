@@ -8,12 +8,13 @@ favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — All seven recommendations and University admission
-are complete. Bendu is a Magician and has completed A Mage's Staff,
+are complete. Bendu is a Warlock and has completed A Mage's Staff,
 Ulterior Motives, Vahtacen's Secret, Necromancer's Moon and Liberation or
-Apprehension. Continue from `MagesGuildMageLiberationCompleted` in
-`build/bruma-integration/replay/mages-liberation-floor-fixed-cold-83/user/saves/Bendu_Olo`.
-Information at a Price is available. Ask Traven about the next assignment,
-then visit Hal-Liurz at Castle Skingrad.
+Apprehension. Information at a Price is at stage 10. Continue from
+`MagesGuildMageInformationManorArrival` in
+`build/bruma-integration/replay/mages-information-find-recovery-86/user/saves/Bendu_Olo`.
+Hal-Liurz has reached Hassildor's room. Verify that the quest sees the two
+actors approach each other and that the Count comes to the County Hall.
 The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -896,3 +897,34 @@ raised Fame from 14 to 15, and started Information at a Price at stage 0.
 A fresh process restored the completed journal, the next assignment,
 Mucianus alive, and no crime. See
 `build/oblivion-compat/mages-guild/liberation-completion-runtime-84.log`.
+
+## Information at a Price
+
+Raminus promoted Bendu to Warlock. Bendu accepted Traven's task (00399E),
+reached stage 10, and travelled to Castle Skingrad with full Health and no
+crime. A normal wait brought Hal-Liurz into the County Hall. Her audience
+greeting (003999) selected Find package 009183. In the baseline, her route
+ended at her own position while Hassildor remained in the Lord's Manor. See
+`information-assignment-runtime-84.log` and `information-audience-baseline-85.log`
+under `build/oblivion-compat/mages-guild`.
+
+The isolated original game showed Hal-Liurz's normal greeting, her trip to
+fetch the Count, the travel flag advancing to 2, and the Count coming to the
+County Hall to speak to the player. See
+`build/bruma-integration/replay/original-information-audience-85/observations.txt`.
+
+A Find package with a specific reference and no fixed location now routes
+to the target's cell and position. The package's empty Editor Location
+field is included. A saved package that had finished at the seeker's own
+position with the target still in another cell can resolve its route again.
+Both an ordinary greeting from the earlier save and a cold load of the
+previously stalled save took Hal-Liurz through door 02D266 into the Lord's
+Manor. All 2,424 engine tests passed with exact inventory agreement. See
+`information-find-routes-runtime-87.log` and
+`information-find-integration-87/verification.json` in the compatibility
+evidence directory.
+
+The recovered run reached a logical distance of about 56 units between
+Hal-Liurz and the Count while the travel flag remained 1. The quest's
+`GetDistance` reads the last realized transforms, which are stale while both
+actors are being simulated outside the player's cell.
