@@ -635,8 +635,26 @@ independent cold resave passed `scripts/verify_thieves_guild_misdirection_turn_i
 S'krivva then withheld the next commission at 301 fenced gold (002DE1),
 preserved in `thieves-misdirection-drop-fixed-59/ThievesLostHistoriesBelowGate`.
 
-**Current checkpoint** — `ThievesMisdirectionCompletedCold.omwsave` in
+## Lost Histories and the 400-gold fencing gate
+
+Bendu reloaded the completed Misdirection save and met Luciana at the
+Lonely Suitor Lodge. Barter opened at his earned Cat Burglar rank. She
+bought the bronze amulet stolen from Castle Leyawiin for six gold and
+took ownership of it in her merchant chest. Bendu then picked Red
+Diamond Jewelry's front lock after hours and took two Gold Emerald Rings
+(07C188 and 07C189) from the open display while crouching. Both retained
+Hamlof's ownership until Luciana paid 45 gold apiece. The final bronze
+necklace from Leyawiin sold for three gold and brought the ledger to
+exactly 400. The burglary and sales left zero bounty.
+
+Bendu caught S'krivva near the Bravil chapel and accepted Lost Histories
+(002DE2). Stage 10 moved Amusei to the castle wine cellar, enabled
+Larthjar and the blood trail, and protected Amusei as a quest actor.
+`scripts/verify_thieves_guild_lost_histories_commission.py` checks the refusal,
+the four Luciana sales, and the accepted commission.
+
+**Current checkpoint** — `ThievesLostHistoriesCommission.omwsave` in
 `build/bruma-integration/replay/thieves-misdirection-complete-cold-61/user/saves/Bendu_Olo`.
-Bendu is a Cat Burglar with 954 gold, sixteen lockpicks, and zero bounty.
-Check Luciana's fence service at the earned rank and reach 400 fenced gold
-for Lost Histories. The Skingrad commission and all later jobs remain open.
+Bendu has 1,053 gold, ten lockpicks, and zero bounty. Follow Theranis's
+trail into Castle Skingrad's dungeon and get Amusei out. The remainder of
+Lost Histories and every later commission remain open.
