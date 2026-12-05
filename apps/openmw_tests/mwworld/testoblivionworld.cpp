@@ -5972,8 +5972,15 @@ namespace
         const auto ref = [](const ESM::FormKey& key) -> ObScript::Value { return ObScript::ReferenceValue{key, {}}; };
         const auto npcKey = actor.getCellRef().getFormKey();
         const auto alias = ESM::FormKey::content("Oblivion.esm", 0x14);
+        const auto combatTarget = [&] {
+            return std::get<ObScript::ReferenceValue>(host.call("GetCombatTarget", ref(npcKey), {}, {}, {})).mKey;
+        };
+        EXPECT_EQ(combatTarget(), ESM::FormKey{});
         host.call("StartCombat", ref(npcKey), {ref(alias)}, {}, {});
         ASSERT_TRUE(service.isInCombatWith(npcKey, values.mActor));
+        EXPECT_EQ(combatTarget(), values.mActor);
+        EXPECT_EQ(std::get<ObScript::ReferenceValue>(host.call("GetCombatTarget", ref(alias), {}, {}, {})).mKey,
+            ESM::FormKey{});
         EXPECT_EQ(ObScript::asInteger(host.call("IsInCombat", ref(alias), {}, {}, {})), 1);
         EXPECT_EQ(ObScript::asInteger(host.call("IsInCombat", ref(values.mActor), {}, {}, {})), 1);
         auto* fightCell = actor.getCell();
@@ -5989,6 +5996,7 @@ namespace
         EXPECT_TRUE(service.isActionPending(action, values.mActor));
         host.call("StopCombat", ref(npcKey), {}, {}, {});
         EXPECT_FALSE(service.isInCombat(values.mActor));
+        EXPECT_EQ(combatTarget(), ESM::FormKey{});
         EXPECT_TRUE(service.isActionPending(action, values.mActor));
     }
 

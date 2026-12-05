@@ -9,10 +9,10 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — All seven recommendations and University admission
 are complete. Bendu is a Conjurer and has completed A Mage's Staff,
-Ulterior Motives and Vahtacen's Secret. Necromancer's Moon is at stage 50.
-Continue from `MagesGuildMageNecromancersMoonFissureDiscovered` in
-`build/bruma-integration/replay/mages-necromancers-moon-approach-72/user/saves/Bendu_Olo`.
-Investigate Dark Fissure and report back. The remaining University
+Ulterior Motives and Vahtacen's Secret. Necromancer's Moon is at stage 60.
+Continue from `MagesGuildMageNecromancersMoonAnchoriteNoteWarm` in
+`build/bruma-integration/replay/mages-necromancers-moon-anchorite-fixed-75/user/saves/Bendu_Olo`.
+Report the Dark Fissure evidence to Raminus. The remaining University
 assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -805,3 +805,22 @@ the upper southwest approach. The save retained stage 50, Fame 13,
 100 Health and no crime, and enabled ordinary fast travel to the cave.
 The approach receipt is
 `build/oblivion-compat/mages-guild/necromancers-moon-approach-runtime-72.log`.
+
+Bendu entered the cave and spoke to the Worm Anchorite (0336F7). The baseline
+fight repeatedly failed at `GetCombatTarget` in the Anchorite's GameMode
+script (0835C6), leaving its combat flag unset. The original 1.2.0416 handler
+at 0050C070 returns the actor's selected combat target as a reference or zero
+when no target exists. Actor, Character and Creature delegate to their combat
+controller through 005E0AF0. PlayerCharacter returns zero through 006F7070.
+See `necromancers-moon-get-combat-target-native-73.log` under
+`build/oblivion-compat/mages-guild`.
+
+The fork resolves the command against the actor's existing combat controller.
+Replaying from the save before the greeting let the Anchorite store Bendu's
+reference, set its combat flag and execute the authored combat branch. Bendu
+defeated the Anchorite with three Flare casts and took the Handwritten Note
+(0C7631). A fresh process restored one note, the stage-60 journal entry for
+finding evidence, Bendu's credit for the defeat, and no crime. All four
+focused engine tests passed at exact inventory. See `necromancers-moon-anchorite-fixed-75.log`
+and `necromancers-moon-combat-target-engine-75/verification.json` under the
+same evidence directory.

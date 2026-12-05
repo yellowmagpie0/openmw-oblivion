@@ -4539,6 +4539,13 @@ namespace MWWorld
         {
             return std::int64_t(mWorld.isOblivionInCombat(objectKey()).value_or(false));
         }
+        if (name == "getcombattarget")
+        {
+            const auto actor = objectKey();
+            const auto selected = mWorld.getOblivionCombatTarget(actor).value_or(ESM::FormKey{});
+            trace(name + " actor=" + actor.serialize() + " target=" + selected.serialize());
+            return ObScript::ReferenceValue{ selected, {} };
+        }
         if (name == "ispcamurderer")
             return std::int64_t(playerIsMurderer());
         if (name == "isspelltarget")
