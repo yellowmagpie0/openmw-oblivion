@@ -2187,16 +2187,59 @@ namespace MWWorld
 
     bool World::castOblivionScriptedUtilitySpell(const Ptr& source, const ESM::FormKey& spellKey, const Ptr& target)
     {
-        if (!mPhysics || !mOblivionCombat || source.isEmpty() || target.isEmpty()
+        if (!mOblivionCombat || source.isEmpty() || target.isEmpty()
             || source.getType() != ESM::REC_NPC_4 || target.getType() != ESM::REC_NPC_4
             || !source.isInCell() || !target.isInCell() || source.getCell() != target.getCell()
             || source.getClass().getCreatureStats(source).isDead()
             || target.getClass().getCreatureStats(target).isDead())
             return false;
         const auto* spell = mStore.search<ESM4::Spell>(spellKey);
-        const auto inputs = spell ? resolveOblivionScriptedUtilitySpell(mStore, *spell) : std::nullopt;
         const auto caster = source.getCellRef().getFormKey();
-        if (!inputs || !mOblivionCombat->findActorValues(caster))
+        const auto* current = mOblivionCombat->findActorValues(caster);
+        if (!current || !spell)
+            return false;
+
+        if (source == target && !(spell->mFlags & ESM4::Rec_Deleted) && spell->mData && spell->mData->mType == 0
+            && spell->mEffects.size() == 1)
+        {
+            const auto& effect = spell->mEffects.front();
+            if (effect.mId == ESM::fourCC("DSPL") && effect.mRange == 0 && effect.mArea == 0 && effect.mDuration == 0
+                && effect.mMagnitude != 0 && !effect.mScriptEffect)
+            {
+                auto values = *current;
+                float removedMagnitude = 0.f;
+                if (values.mPassiveAbilities)
+                {
+                    std::erase_if(*values.mPassiveAbilities, [&](const ESM4::RuntimePassiveAbility& ability) {
+                        if (ability.mSpellType != 4 || ability.mEffects.size() != 1
+                            || ability.mEffects.front().mCode != ESM::fourCC("INVI"))
+                            return false;
+                        const auto* activeSpell = mStore.search<ESM4::Spell>(ability.mSpell);
+                        if (!activeSpell || !activeSpell->mData || activeSpell->mData->mCost > effect.mMagnitude)
+                            return false;
+                        removedMagnitude += ability.mEffects.front().mStoredMagnitude;
+                        return true;
+                    });
+                }
+                if (removedMagnitude > 0.f)
+                {
+                    values.mValues[47] = ESM4::changeActorValueModifier(
+                        values.mValues[47], values.mOwner, 47, ESM4::ActorValueModifier::Maximum, -removedMagnitude);
+                    mOblivionCombat->publishNonPlayerValues(source, std::move(values));
+                }
+                Log(Debug::Info) << "TES4 scripted self Dispel: spell=" << spellKey.serialize()
+                                 << " actor=" << caster.serialize() << " invisibility_removed=" << removedMagnitude;
+                if (mOblivionScriptManager)
+                    if (const auto* definition = ingredientEffectDefinition(mStore, effect.mId))
+                        mOblivionScriptManager->dispatchObjectEvent(caster, "onmagiceffecthit", caster, definition->mFormKey);
+                return true;
+            }
+        }
+
+        if (!mPhysics)
+            return false;
+        const auto inputs = resolveOblivionScriptedUtilitySpell(mStore, *spell);
+        if (!inputs)
             return false;
 
         auto origin = source.getRefData().getPosition().asVec3();

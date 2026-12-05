@@ -4,8 +4,14 @@
   "initializer": "00417420",
   "creator_boundary": "00417220",
   "source_report_sha256": "74e29aba76f4901ada4cdd2e2957eea6c2e44b23f71be53eb1400df16088aae7",
-  "scope": "Compiled flag, data and resistance facts for original racial and birthsign passives, Dog Witbane, Undead Bone Resistances, the Spectral Sailor's Resist Normal Weapons and the Savage Ogre's Weakness to Poison. Registry, factory and effect lifecycle evidence is recorded separately.",
+  "scope": "Compiled flag, data and resistance facts for original racial and birthsign passives, J'skar's Invisibility, Dog Witbane, Undead Bone Resistances, the Spectral Sailor's Resist Normal Weapons and the Savage Ogre's Weakness to Poison. Registry, factory and effect lifecycle evidence is recorded separately.",
   "records": [
+    {
+      "code": "INVI",
+      "flags": 16777586,
+      "data": 47,
+      "resistance": 4294967295
+    },
     {
       "code": "WABR",
       "flags": 16777586,

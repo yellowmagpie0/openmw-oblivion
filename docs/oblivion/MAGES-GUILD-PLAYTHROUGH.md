@@ -8,14 +8,11 @@ favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — All seven recommendations and University admission
-are complete. Bendu is a Warlock and has completed A Mage's Staff,
-Ulterior Motives, Vahtacen's Secret, Necromancer's Moon and Liberation or
-Apprehension, and Information at a Price. Continue from
-`MagesGuildMageInformationCompleted` in
-`build/bruma-integration/replay/mages-information-bloodcrust-cold-92/user/saves/Bendu_Olo`.
-Wait for Traven's two-date timer to start A Plot Revealed, then take his
-assignment to check on the Bruma guildhall.
-The remaining University assignments and Arch-Mage quests are open.
+are complete. Bendu is a Warlock and has completed the University assignments
+through A Plot Revealed. Continue from `MagesGuildMagePlotCompleted` in
+`build/bruma-integration/replay/mages-plot-invisibility-cold-96/user/saves/Bendu_Olo`.
+Take The Bloodworm Helm first, then recover The Necromancer's Amulet.
+Ambush, The King of Worms, and the Arch-Mage's duties remain ahead.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
 
@@ -968,3 +965,40 @@ stage 100, Fame increased to 16, and Traven's timer began. Bendu had full
 Health and no crime. A fresh process restored the completed journal and
 Traven's timer on GameDay 26 before either day had elapsed. See
 `information-turn-in-runtime-92.log` under `build/oblivion-compat/mages-guild`.
+
+## A Plot Revealed
+
+Two normal waits advanced Traven's timer across two dates. Bendu accepted
+the assignment (00A0FD), which replaced the intact Bruma guildhall's
+entrance with the destroyed guildhall entrance and moved J'skar inside.
+The baseline deferred both the stage-10 Invisibility grant (08587E) and
+the scripted Greater Dispel (0A9832) after Camilla's death.
+
+The isolated original game showed J'skar with Invisibility active before
+Camilla's death and visible during his greeting. A separate probe confirmed
+that his self-cast Greater Dispel removed the ability before any quest
+greeting or explicit spell removal. See
+`build/bruma-integration/replay/original-plot-revealed-94/observations.txt`.
+
+The fork now applies the native Invisibility ability to NPCs, including
+its effects on rendering and detection. Scripted NPC self Dispel can clear
+the supported single-effect Invisibility ability. A fresh process restored
+J'skar's active ability before Bendu entered the guildhall. Bendu crossed
+through the basement, fighting undead with Flare and recovering with Heal
+Minor Wounds. At stage 20, J'skar still had the ability. After Bendu killed
+Camilla with Flare, the script cast Greater Dispel and cleared the ability
+before J'skar's forced greeting (00A0F6). The King of Worms response
+(00A0FE) set stage 60. J'skar survived, and Bendu had no crime. All 3,355
+component and 2,426 engine tests passed with exact inventory agreement.
+See `plot-revealed-checkpoints-96.log` and
+`plot-invisibility-integration-95/verification.json` under
+`build/oblivion-compat/mages-guild`.
+
+Bendu returned through the basement and reported to Traven (00A100) at
+the Arcane University. Stage 100 awarded Fame 17. Traven's shared timer
+already held two days from the previous assignment, so both The Bloodworm
+Helm and The Necromancer's Amulet started at stage 0 after the conversation.
+Bendu remained a Warlock, with about 86 Health and no crime. A fresh process
+restored the completed journal, both new assignments, J'skar alive and
+visible, and Camilla's death. See
+`build/oblivion-compat/mages-guild/plot-revealed-turn-in-96.log`.

@@ -3153,7 +3153,8 @@ namespace MWWorld
             }
             if (!actor.isEmpty() && current && current->mOwner == ESM4::ActorValueOwner::NonPlayer
                 && spell && spell->mData && spell->mData->mType == 4 && spell->mEffects.size() == 1
-                && spell->mEffects.front().mId == ESM::fourCC("CHML"))
+                && (spell->mEffects.front().mId == ESM::fourCC("CHML")
+                    || spell->mEffects.front().mId == ESM::fourCC("INVI")))
             {
                 const std::array requested{*key};
                 const auto ability = resolveOblivionPassiveAbilityInputs(mStore, requested).front();

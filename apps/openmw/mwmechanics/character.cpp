@@ -5651,6 +5651,8 @@ namespace MWMechanics
                 auto* implementation = dynamic_cast<MWWorld::World*>(static_cast<MWBase::World*>(world));
                 const auto* combat = implementation ? implementation->getOblivionCombatService() : nullptr;
                 const auto* values = combat ? combat->findActorValues(key) : nullptr;
+                if (values && ESM4::composeActorValue(values->mValues[47], values->mOwner, values->mProcess) > 0.f)
+                    alpha = mPtr == getPlayer() ? 0.25f : 0.f;
                 chameleon = values ? std::clamp(ESM4::composeActorValue(values->mValues[46],
                     values->mOwner, values->mProcess), 0.f, 100.f) : 0.f;
             }

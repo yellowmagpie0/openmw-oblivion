@@ -9965,7 +9965,7 @@ namespace MWMechanics
             });
         }
         input.mTargetLight = std::clamp(illumination, 0.0, 1.0) * 100;
-        const bool concealed = magnitude(targetStats, ESM::MagicEffect::Invisibility) > 0
+        const bool concealed = value(targetKey, 47) > 0 || magnitude(targetStats, ESM::MagicEffect::Invisibility) > 0
             || input.mTargetChameleon >= 100;
         const auto awareness = concealed ? -100
             : ESM4::nativeDetectionAwareness(input, ESM4::buildNativeDetectionSettings(settings));

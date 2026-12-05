@@ -396,6 +396,63 @@ TEST(OblivionDialogueMenu, FactionRankDifferenceUsesSecondActorAndZeroForMissing
     }
 }
 
+TEST(OblivionDialogueMenu, ScriptedInvisibilityLastsUntilAQualifyingSelfDispel)
+{
+    MenuFixture fixture;
+    auto& world = fixture.mFixture.mWorld;
+    auto& store = world.getStore();
+    auto& scripts = *world.getOblivionScriptManager();
+    const auto file = fixture.mActor.get<ESM4::Npc>()->mBase->mId.mContentFile;
+    ObScript::RuntimeContext context;
+    context.mSelf = fixture.mActor.getCellRef().getFormKey();
+
+    ESM4::EffectSetting setting{};
+    setting.mId = {0xe20, file};
+    setting.mFormKey = key(0xe20);
+    setting.mEffectCode = ESM4::EFI_INVI;
+    setting.mData.emplace();
+    setting.mData->mFlags = 0x1000972;
+    setting.preparePassiveValueModifierDefinition(nullptr);
+    store.getWritable<ESM4::EffectSetting>().insertStatic(setting, setting.mFormKey);
+
+    ESM4::Spell invisibility{};
+    invisibility.mId = {0xe00, file};
+    invisibility.mFormKey = key(0xe00);
+    invisibility.mData = ESM4::SpellData{4, 4, 0, 0, {}};
+    invisibility.mEffects.push_back({ESM4::EFI_INVI, 0, 0, 0, 0, 47, {}});
+    store.getWritable<ESM4::Spell>().insertStatic(invisibility, invisibility.mFormKey);
+
+    ESM4::Spell dispel{};
+    dispel.mId = {0xe01, file};
+    dispel.mFormKey = key(0xe01);
+    dispel.mData.emplace();
+    dispel.mEffects.push_back({ESM4::EFI_DSPL, 3, 0, 0, 0, 69, {}});
+    store.getWritable<ESM4::Spell>().insertStatic(dispel, dispel.mFormKey);
+
+    const std::vector<ObScript::Value> grant{ObScript::ReferenceValue{invisibility.mFormKey, {}}};
+    const std::vector<ObScript::Value> cast{ObScript::ReferenceValue{dispel.mFormKey, {}},
+        ObScript::ReferenceValue{context.mSelf, {}}};
+    const auto active = [&] { return world.getOblivionScriptActorValue(context.mSelf, 47, false); };
+    const auto hasInvisibility = [&] {
+        return ObScript::asInteger(scripts.call("HasMagicEffect", {},
+            {ObScript::ReferenceValue{setting.mFormKey, {}}}, context, {}));
+    };
+
+    scripts.call("AddSpell", {}, grant, context, {});
+    scripts.call("AddSpell", {}, grant, context, {});
+    EXPECT_EQ(active(), 1.0);
+    EXPECT_EQ(hasInvisibility(), 1);
+    scripts.call("Cast", {}, cast, context, {});
+    EXPECT_EQ(active(), 1.0);
+
+    dispel.mEffects.front().mMagnitude = 75;
+    store.getWritable<ESM4::Spell>().insertStatic(dispel, dispel.mFormKey);
+    scripts.call("Cast", {}, cast, context, {});
+    scripts.call("Cast", {}, cast, context, {});
+    EXPECT_EQ(active(), 0.0);
+    EXPECT_EQ(hasInvisibility(), 0);
+}
+
 TEST(OblivionDialogueMenu, ScriptFactionRankSharesBaseAndRestoresMembershipWithoutEditingContent)
 {
     for (bool shifted : {false, true})
