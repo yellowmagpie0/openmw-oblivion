@@ -187,7 +187,37 @@ The initial Python run exposed an outdated upper bound and three recipe
 targets in the fixture tools. With those updated for schema 122, the follow-up
 `completequest-python-10` under the same directory passed 644 Python tests.
 
-**Current checkpoint** — Resume `ThievesElvenOutsideWithBust.omwsave` in
-`build/bruma-integration/replay/thieves-elven-bust-cold-16/user/saves/Bendu_Olo`.
-Return to the Waterfront, find Methredhel, plant the bust, and follow
-Lex's investigation through Armand's turn-in.
+## The Elven Maiden and Methredhel's travel order
+
+Bendu returned to the Waterfront with the bust. Lex's original search
+line (03362D) reached stage 30, taught Where is Armand Christophe?, and
+reevaluated Methredhel's package. She stayed in Amantius Allectus's house
+with the diary contest's completed scripted Travel (00550D) still
+selected. `ThievesElvenLexSearch` and `ThievesElvenMethredhelStalled` in
+`thieves-elven-bust-cold-16` preserve the same selection and location
+several real minutes apart.
+
+In the isolated original game, the numeric `AddScriptPackage 0000550D`
+selected the winning Travel package. `GetIsCurrentPackage 0000550D`
+returned 1 immediately and 0 after the original resumed simulation.
+Forcing the stage 30 condition in the independent probe then selected
+Methredhel's authored Find package (009187). The fork now retires a
+completed scripted Travel when reevaluating the actor, including actors
+restored with the completed order in their saves. The original-game
+captures are under `build/oblivion-compat/thieves-guild/methredhel-original-01`.
+
+`thieves-elven-methredhel-fixed-17` cold-loaded `ThievesElvenLexSearch`
+and selected the Find package with no scripted override.
+`scripts/verify_thieves_guild_elven_travel.py` checks both baseline
+saves and the rebuilt game's `ThievesElvenMethredhelReleased` save. The
+`methredhel-engine-11` run passed 104 selected engine tests, including
+save restoration with a completed scripted Find and Travel. The game
+binary SHA-256 was
+`6bcb9b51fd6955f3b824bdca3537abec74523702a30576ed74aceef38745f734`.
+
+**Current checkpoint** — `ThievesElvenMethredhelReleased.omwsave` in
+`build/bruma-integration/replay/thieves-elven-methredhel-fixed-17/user/saves/Bendu_Olo`
+reaches stage 30 with the bust still in Bendu's inventory. Methredhel's
+Find package targets Bendu but completed at her own location in
+Amantius's house. Verify its intended search behavior and reach her
+warning before planting the bust and following Lex's investigation.

@@ -1223,7 +1223,7 @@ TEST(OblivionActorCarryAbilityTest, AppliesAuthoredStrengthOnceWhenAnExistingNpc
     EXPECT_EQ(*combat.findActorValues(reference.mFormKey), applied);
 }
 
-TEST(OblivionAiTest, CompletedScriptFindReleasesTheActorToItsAuthoredPackage)
+TEST(OblivionAiTest, CompletedScriptFindOrTravelReleasesTheActorToItsAuthoredPackage)
 {
     TestingOpenMW::NativeWorldFixture fixture;
     auto& world = fixture.mWorld;
@@ -1258,6 +1258,11 @@ TEST(OblivionAiTest, CompletedScriptFindReleasesTheActorToItsAuthoredPackage)
     scripted.mFormKey = stable(0xa01);
     scripted.mPackageType = ESM4::AIPackageType::Find;
     store.getWritable<ESM4::AIPackage>().insertStatic(scripted, scripted.mFormKey);
+    auto scriptedTravel = authored;
+    scriptedTravel.mId = {0xa02, 0};
+    scriptedTravel.mFormKey = stable(0xa02);
+    scriptedTravel.mPackageFlags = ESM4::decodePackageFlags(0x3006); // TG01GoToTempleDistrict
+    store.getWritable<ESM4::AIPackage>().insertStatic(scriptedTravel, scriptedTravel.mFormKey);
 
     auto npc = *store.search<ESM4::Npc>(stable(0x800));
     npc.mId = {0x900, 0};
@@ -1290,30 +1295,34 @@ TEST(OblivionAiTest, CompletedScriptFindReleasesTheActorToItsAuthoredPackage)
     completed.mActor = reference.mFormKey;
     completed.mBase = npc.mFormKey;
     completed.mCell = completed.mLastValidCell = cell.mFormKey;
-    completed.mPackage = completed.mScriptPackage = scripted.mFormKey;
-    completed.mPackageType = scripted.mPackageType;
-    completed.mProcedure = ESM4::packageProcedure(completed.mPackageType);
     completed.mSource = ESM4::PackageSource::Script;
     completed.mPhase = ESM4::PackagePhase::Complete;
 
     auto& ai = *world.getOblivionAiService();
-    for (const bool highProcess : {true, false})
+    for (const auto* package : { &scripted, &scriptedTravel })
     {
-        SCOPED_TRACE(highProcess);
-        completed.mTier = highProcess ? ESM4::ProcessTier::High : ESM4::ProcessTier::Low;
-        saved.mActorAi = {completed};
-        ASSERT_NO_THROW(ai.restore(ESM4::RuntimeState::deserializeBinary(saved.serializeBinary())));
-        for (int frame = 0; frame < 5; ++frame)
-            ai.update(actor, 0.25f, highProcess);
-        const auto* current = ai.state(actor);
-        ASSERT_NE(current, nullptr);
-        EXPECT_EQ(current->mPackage, authored.mFormKey);
-        EXPECT_EQ(current->mSource, ESM4::PackageSource::Base);
-        EXPECT_TRUE(current->mScriptPackage.isNull());
-        ESM4::RuntimeState captured;
-        ai.capture(captured);
-        for (const auto& event : captured.mPendingPackageDone)
-            EXPECT_NE(event.mPackage, scripted.mFormKey);
+        SCOPED_TRACE(package->mFormKey.serialize());
+        completed.mPackage = completed.mScriptPackage = package->mFormKey;
+        completed.mPackageType = package->mPackageType;
+        completed.mProcedure = ESM4::packageProcedure(completed.mPackageType);
+        for (const bool highProcess : { true, false })
+        {
+            SCOPED_TRACE(highProcess);
+            completed.mTier = highProcess ? ESM4::ProcessTier::High : ESM4::ProcessTier::Low;
+            saved.mActorAi = { completed };
+            ASSERT_NO_THROW(ai.restore(ESM4::RuntimeState::deserializeBinary(saved.serializeBinary())));
+            for (int frame = 0; frame < 5; ++frame)
+                ai.update(actor, 0.25f, highProcess);
+            const auto* current = ai.state(actor);
+            ASSERT_NE(current, nullptr);
+            EXPECT_EQ(current->mPackage, authored.mFormKey);
+            EXPECT_EQ(current->mSource, ESM4::PackageSource::Base);
+            EXPECT_TRUE(current->mScriptPackage.isNull());
+            ESM4::RuntimeState captured;
+            ai.capture(captured);
+            for (const auto& event : captured.mPendingPackageDone)
+                EXPECT_NE(event.mPackage, package->mFormKey);
+        }
     }
 }
 

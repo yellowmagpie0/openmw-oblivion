@@ -457,13 +457,13 @@ namespace MWMechanics
                     && !package->mPackageFlags.has(ESM4::PackageFlag::MustReachLocation));
         }
 
-        void retireCompletedScriptFind(
+        void retireCompletedScriptFindOrTravel(
             ESM4::RuntimeActorAiState& state, std::optional<ESM4::PackageCandidate>& overridePackage)
         {
-            // A scripted Find is finished when its action completes. Keeping the override
-            // selected prevents the actor from returning to its authored packages.
+            // A completed scripted Find or Travel no longer supersedes the actor's authored packages.
             if (state.mPhase == ESM4::PackagePhase::Complete && state.mSource == ESM4::PackageSource::Script
-                && state.mPackageType == ESM4::AIPackageType::Find && state.mScriptPackage.isContent()
+                && (state.mPackageType == ESM4::AIPackageType::Find || state.mPackageType == ESM4::AIPackageType::Travel)
+                && state.mScriptPackage.isContent()
                 && state.mPackage == state.mScriptPackage)
             {
                 state.mScriptPackage = {};
@@ -3476,7 +3476,7 @@ namespace MWMechanics
     ESM4::PackageSelection OblivionAiService::selectUnloaded(LiveActor& live, bool restart)
     {
         live.mCheckPackageAfterStage = false;
-        retireCompletedScriptFind(live.mState, live.mScriptPackage);
+        retireCompletedScriptFindOrTravel(live.mState, live.mScriptPackage);
         ESM4::PackageSelectionRequest request;
         request.mNow = now();
         request.mBasePackages = basePackages(spawnPackageTemplate(live).value_or(live.mState.mBase));
@@ -4132,7 +4132,7 @@ namespace MWMechanics
     ESM4::PackageSelection OblivionAiService::select(const MWWorld::Ptr& actor, LiveActor& live, bool restart)
     {
         live.mCheckPackageAfterStage = false;
-        retireCompletedScriptFind(live.mState, live.mScriptPackage);
+        retireCompletedScriptFindOrTravel(live.mState, live.mScriptPackage);
         ESM4::PackageSelectionRequest request;
         request.mNow = now();
         const auto actorTemplate = spawnPackageTemplate(live);
