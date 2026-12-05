@@ -10,11 +10,11 @@
 namespace ObScript
 {
     // Expressions and event filters must agree on native runtime identities.
-    // In particular, the player instance is not the authored Player NPC base.
+    // PlayerRef is the authored spelling for the player reference (000014).
     inline std::optional<ESM::FormKey> builtinReferenceKey(
         std::string_view name, const ESM::FormKey& self, const ESM::FormKey& actionReference)
     {
-        if (Misc::StringUtils::ciEqual(name, "player"))
+        if (Misc::StringUtils::ciEqual(name, "player") || Misc::StringUtils::ciEqual(name, "playerref"))
             return ESM::FormKey::dynamic("player", 1);
         if (Misc::StringUtils::ciEqual(name, "self") || Misc::StringUtils::ciEqual(name, "this"))
             return self;

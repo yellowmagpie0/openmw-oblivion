@@ -607,7 +607,8 @@ namespace MWWorld
         auto& inventory = actor.getClass().getContainerStore(actor);
         // A negative AddItem on a new NPC stock entry stores the signed change
         // even though GetItemCount, barter and encumbrance see its magnitude.
-        if (actor.getType() == ESM::REC_NPC_4 && mStore.get<ESM4::Book>().search(key))
+        if (actor.getType() == ESM::REC_NPC_4
+            && (shared == ContainerStore::sGoldId || mStore.get<ESM4::Book>().search(key)))
         {
             Ptr stock;
             unsigned stacks = 0;

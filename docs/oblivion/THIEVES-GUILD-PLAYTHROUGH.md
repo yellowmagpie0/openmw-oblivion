@@ -437,7 +437,38 @@ single ring from the Countess to the box to Bendu's inventory. Both
 bronze items retained the Countess's ownership, the fencing total
 stayed at 237 gold, and the game recorded zero reported crimes.
 
-**Current checkpoint** — `ThievesAhdarjiEscapedCastle.omwsave`
-in `build/bruma-integration/replay/thieves-ahdarji-clean-course-42/user/saves/Bendu_Olo`.
-Return the ring to Ahdarji in Leyawiin for the 200-gold payment, then
-report to S'krivva in Bravil.
+## Ahdarji's Heirloom and the two rewards
+
+The earned `ThievesAhdarjiRingReturned` save in
+`thieves-ahdarji-clean-course-42` reached stage 70 with the ring still in
+Bendu's pack and his gold at 325. The master's compiled stage result binds
+both `PlayerRef` commands to reference (000014). ObScript now resolves that
+spelling to the live player, so the result takes the ring and pays the
+200 gold agreed at stage 45.
+
+In the same baseline run, S'krivva's report moved Amusei to Skingrad and
+then aborted at his `AddItem Gold001 -3`. The save
+`ThievesAhdarjiFinalReportBlocked` remained at stage 80. The original
+executable accepted that signed operation and gave Amusei a count of
+three. Its isolated stage-80 result also paid the player 200 gold and
+opened Misdirection. See `ahdarji-packages-original-05` for the original
+screenshots and `OriginalAhdarjiSignedGold80.ess`. The fork now allows
+gold through the existing signed stock handling for an NPC with no
+authored stock of that item.
+
+Bendu returned the ring at the Three Sisters Inn, then gave his final
+report to S'krivva at the Lonely Suitor Lodge. Both exchanges paid 200
+gold, bringing his cash from 325 to 725. S'krivva promoted him to Prowler
+and increased his Infamy by two. Stage 100 switched Amusei's bed to
+Skingrad, cleared the Countess's and Hlidara's quest flags, and started
+Misdirection. The fencing total stayed at 237 and no crime was reported.
+
+`scripts/verify_thieves_guild_ahdarji_turn_in.py` checks the baseline,
+fixed course and independent cold resave. `ahdarji-turn-in-engine-27`
+passed 1,170 Oblivion engine tests and `ahdarji-turn-in-obscript-28`
+passed 31 ObScript component tests. The CMake game binary SHA-256 was
+`734f77b5537d6d991fb6e100e3596086bb78d8ca9163dc3e80328bef9cd54034`.
+
+**Current checkpoint** — `ThievesAhdarjiCompleteCold.omwsave` in
+`build/bruma-integration/replay/thieves-ahdarji-complete-cold-47/user/saves/Bendu_Olo`.
+Fence at least 63 more gold, then return to S'krivva for Misdirection.
