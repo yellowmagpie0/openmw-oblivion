@@ -1305,13 +1305,16 @@ namespace MWWorld
         const auto* misc = mStore.get<ESM4::MiscItem>().search(nativeId);
         const auto* ingredient = mStore.get<ESM4::Ingredient>().search(nativeId);
         const auto* weapon = mStore.get<ESM4::Weapon>().search(nativeId);
-        if ((!potion && !misc && !ingredient && !weapon) || (ingredient && !ingredient->mScriptId.isZeroOrUnset())
+        const auto* clothing = mStore.get<ESM4::Clothing>().search(nativeId);
+        if ((!potion && !misc && !ingredient && !weapon && !clothing)
+            || (ingredient && !ingredient->mScriptId.isZeroOrUnset())
             || (potion && !potion->mScriptId.isZeroOrUnset()) || (weapon && !weapon->mScriptId.isZeroOrUnset())
-            || (misc && !misc->mScriptId.isZeroOrUnset())) return false;
+            || (misc && !misc->mScriptId.isZeroOrUnset()) || (clothing && !clothing->mScriptId.isZeroOrUnset()))
+            return false;
         const ESM::FormKeyResolver resolver(mContentFiles);
         const auto key = resolver.toFormKey(*form);
         auto stack = OblivionInventory::captureStack(mStore, resolver, item);
-        const auto definition = OblivionProfileServices::itemDefinition(mStore, nativeId);
+        const auto definition = OblivionProfileServices::itemDefinition(mStore, nativeId, this);
         if (!stack || !definition || stack->mNegativeCount || (!buying && stack->mExtraScale)
             || !item.getClass().getScript(item).empty() || !stack->mScriptOwner.isNull()
             || stack->mBoundSource || !stack->mWeaponPoison.isNull()) return false;
@@ -1320,12 +1323,8 @@ namespace MWWorld
                 || stack->mOwner == merchant.get<ESM4::Npc>()->mBase->mFormKey
                 || stack->mOwner == merchant.getCellRef().getFormKey()))
             return false;
-        if (!buying)
-        {
-            const bool questItem = weapon ? isOblivionQuestInventoryItem(*this, *weapon)
-                : misc ? isOblivionQuestInventoryItem(*this, *misc) : definition->mQuestItem;
-            if (questItem) return false;
-        }
+        if (!buying && definition->mQuestItem)
+            return false;
         const int expectedPrice = MWBase::Environment::get().getMechanicsManager()->getBarterOffer(
             merchant, getEffectiveTradeValue(item, 1), buying);
         if (price != expectedPrice) return false;

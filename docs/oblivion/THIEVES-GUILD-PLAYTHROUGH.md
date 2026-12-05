@@ -120,6 +120,40 @@ The fenced total stayed at 53 and the burglary produced no reported crime.
 same `thieves-fencing-cold-09` run. This quest completed on the fencing
 build with a documentation and replay-check change.
 
-**Current checkpoint** — Continue from `ThievesTaxesComplete.omwsave`
-under `build/bruma-integration/replay/thieves-fencing-cold-09/user/saves/Bendu_Olo`.
-Fence enough loot to reach 100 gold, then take The Elven Maiden from Armand.
+## Jewelry and the 100-gold threshold
+
+The cold `thieves-elven-baseline-11` run used the completed taxes save.
+Armand's response (034E96) reported 53 fenced gold and deferred The Elven
+Maiden. Bendu picked the shop and private quarters locks at Red Diamond
+Jewelry, took the display key from the sleeping Hamlof Red-Tooth, and
+unlocked the display case. He took the necklace and amulet while crouched,
+using first-person aim on the exposed jewelry. Both pieces retained
+Hamlof's ownership in the save and no crime was reported.
+
+The winning necklace and amulet are CLOT records (03802C and 038032).
+Ongar's AIDT includes the clothing service, which the previous trade
+filter excluded. The merchant transaction now admits unscripted clothing
+and uses the existing live quest-item flag when validating the offer.
+The winning records are in
+`build/oblivion-compat/thieves-guild/jewelry-winning-records.txt`.
+
+`thieves-elven-refusal-13` and `thieves-elven-trade-12` cold-loaded the same
+save at Ongar's house. The previous build kept the amulet out of the
+offer. The rebuilt game sold it for 66 gold, transferred it into Ongar's
+stock, and advanced Independent Thievery to stage 35 at 119 fenced gold.
+The necklace is available for a later threshold. Armand offered The Elven
+Maiden (01EE45) and accepted the commission (034E9B).
+`scripts/verify_thieves_guild_jewelry.py` checks both trade outcomes and
+the handoff through stage 10.
+`jewelry-engine-07` under `build/oblivion-compat/thieves-guild` passed all
+731 selected engine tests. The rebuilt game binary SHA-256 was
+`b40a330d150a51ee7a1585f3dfdefff4aaa1bb419a153ef9f57ae11c11973ec4`.
+
+**Current checkpoint** — Resume the commission from
+`ThievesElvenFenceThreshold.omwsave` in
+`build/bruma-integration/replay/thieves-elven-trade-12/user/saves/Bendu_Olo`.
+The acceptance save `ThievesElvenCommission.omwsave` preserves stage 10
+after the unsupported `CompleteQuest TG02Taxes` aborted its result.
+The remaining result must activate the bust and tomb and set Lex's and
+Myvryna's quest flags. Fix the result and replay acceptance before the
+Cheydinhal burglary.

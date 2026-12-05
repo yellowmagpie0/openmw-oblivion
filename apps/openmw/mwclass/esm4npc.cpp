@@ -333,12 +333,12 @@ namespace MWClass
 
     int ESM4Npc::getServices(const MWWorld::ConstPtr& ptr) const
     {
-        // Only the native purchase categories currently admitted by the UI.
+        // Limit the native offer to categories supported by the merchant transaction.
         // AIDT services belong to this NPC, not its class's default services.
         const auto* base = ptr.get<ESM4::Npc>()->mBase;
         if (!base->mIsTES4) return 0;
         int services = static_cast<int>(base->mAIData.aiFlags
-            & (ESM::NPC::Weapon | ESM::NPC::Misc | ESM::NPC::Potions | ESM::NPC::Ingredients));
+            & (ESM::NPC::Weapon | ESM::NPC::Clothing | ESM::NPC::Misc | ESM::NPC::Potions | ESM::NPC::Ingredients));
         // Native Lockpick is MISC; its shared inventory projection is a
         // TES3 Lockpick and therefore asks for Picks during UI filtering.
         if (services & ESM::NPC::Misc) services |= ESM::NPC::Picks;

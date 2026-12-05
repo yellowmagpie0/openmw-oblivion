@@ -23,18 +23,18 @@ def weapon_stacks(owner):
     return [stack for stack in owner["inventory"] if stack["base"] in LOOT_KEYS]
 
 
-def verify_sale(before, after):
+def verify_sale(before, after, bases=LOOT):
     before_player, after_player = before["player"], after["player"]
     before_stock, after_stock = (reference(state, ONGAR_STOCK) for state in (before, after))
     gold = count(after_player, GOLD) - count(before_player, GOLD)
     require(gold > 0 and fenced(after) - fenced(before) == gold, "Fencing must count the actual payment")
     sold = 0
-    for base in LOOT:
+    for base in bases:
         removed = count(before_player, base) - count(after_player, base)
         require(removed in (0, 1) and count(after_stock, base) - count(before_stock, base) == removed,
                 f"Incorrect stock transfer for {form(base)}")
         sold += removed
-    require(sold > 0, "No stolen weapons reached Ongar")
+    require(sold > 0, "No stolen goods reached Ongar")
 
 
 def verify_course(bypass, refused, zero, before, first, threshold, accepted):
