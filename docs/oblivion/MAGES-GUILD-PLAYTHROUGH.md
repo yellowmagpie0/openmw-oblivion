@@ -9,11 +9,11 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — All seven recommendations and University admission
 are complete. Bendu is a Magician and has completed A Mage's Staff,
-Ulterior Motives, Vahtacen's Secret and Necromancer's Moon.
-Liberation or Apprehension is at stage 40. Continue from
-`MagesGuildMageLiberationFloorSmasherFixed` in
-`build/bruma-integration/replay/mages-liberation-floor-fixed-82/user/saves/Bendu_Olo`.
-Cross the floor smasher and find Mucianus Alias in the lower ruins.
+Ulterior Motives, Vahtacen's Secret, Necromancer's Moon and Liberation or
+Apprehension. Continue from `MagesGuildMageLiberationCompleted` in
+`build/bruma-integration/replay/mages-liberation-floor-fixed-cold-83/user/saves/Bendu_Olo`.
+Information at a Price is available. Ask Traven about the next assignment,
+then visit Hal-Liurz at Castle Skingrad.
 The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -878,3 +878,21 @@ and no crime. All 3,355 component and 2,423 engine tests passed with exact
 inventory agreement. See `liberation-floor-smasher-check-82.log` and
 `liberation-transform-axis-integration-82/verification.json` in the compatibility
 evidence directory.
+
+Bendu crossed the smasher along its edge and defeated the skeleton archer
+and three necromancers with Flare on the way to Riellesel. Mariette Rielle
+opened her scripted greeting (091AAB), turned hostile after Goodbye, and
+died to Flare. The push block (099A85) opened both hidden walls (099A97 and
+099A98), including the second wall's delayed activation. Bendu fought the
+ambush with Flare and recovered Health with Heal Minor Wounds. Activating
+Mucianus in the lower chamber set stage 50 and his one-time activation
+guard while leaving him alive. Bendu used Riellesel's second door to return
+to the upper ruins and left through the main entrance with no crime. See
+`build/oblivion-compat/mages-guild/liberation-mucianus-runtime-83.log`.
+
+Bendu travelled to the Arcane University, healed with Restoration, and told
+Traven what happened to Mucianus. The report (095A69) completed stage 100,
+raised Fame from 14 to 15, and started Information at a Price at stage 0.
+A fresh process restored the completed journal, the next assignment,
+Mucianus alive, and no crime. See
+`build/oblivion-compat/mages-guild/liberation-completion-runtime-84.log`.
