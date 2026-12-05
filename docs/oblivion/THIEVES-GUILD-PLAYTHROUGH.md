@@ -819,8 +819,22 @@ Her New Guard Captain response (098399) took the sealed letter and
 issued one set of Transfer Orders at stage 80. The save confirms
 the exchange, 1,054 gold, and zero bounty.
 
-**Current checkpoint** — `ThievesLexTransferOrders.omwsave` in
+## Taking Care of Lex and the Shadowfoot promotion
+
+Bendu met Lex near the Waterfront bridge and delivered the transfer
+orders through the New Guard Captain topic (09839E). Stage 85 removed the
+orders, assigned Lex his travel package to Anvil, removed the Imperial
+City and Imperial Watch faction memberships, and added the three Anvil
+memberships. The save confirms the new faction ranks and that Lex began
+the trip.
+
+S'krivva's Hieronymus Lex reassigned response (098390) paid 1,000 gold,
+raised Infamy to 13, and promoted Bendu to Shadowfoot with access to Orrin
+as a fence. The save confirms stage 90, 2,054 gold, and zero bounty.
+The fencing ledger remains at 521, and Turning a Blind Eye is at stage zero.
+
+**Current checkpoint** — `ThievesLexShadowfoot.omwsave` in
 `build/bruma-integration/replay/thieves-lex-orrin-recovered-66/user/saves/Bendu_Olo`.
-Deliver the orders to Hieronymus Lex in the Imperial City and report
-back to S'krivva. The Gray Fox's assignments remain open through the
-guildmaster handoff.
+Fence enough stolen goods to reach 600 and trigger the Gray Fox's first
+assignment. Verify Lex's arrival at Castle Anvil when returning to Orrin.
+The Gray Fox's assignments remain open through the guildmaster handoff.
