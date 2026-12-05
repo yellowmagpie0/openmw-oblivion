@@ -10,11 +10,11 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 **Current checkpoint** — All seven recommendations and University admission
 are complete. Bendu is a Warlock and has completed A Mage's Staff,
 Ulterior Motives, Vahtacen's Secret, Necromancer's Moon and Liberation or
-Apprehension. Information at a Price is at stage 30. Continue from
-`MagesGuildMageInformationBloodcrustCleared` in
-`build/bruma-integration/replay/mages-information-count-cold-91/user/saves/Bendu_Olo`.
-Bring the Vampire Dust to Eridor as proof so the hunters leave Skingrad,
-then report to Hassildor and Traven.
+Apprehension, and Information at a Price. Continue from
+`MagesGuildMageInformationCompleted` in
+`build/bruma-integration/replay/mages-information-bloodcrust-cold-92/user/saves/Bendu_Olo`.
+Wait for Traven's two-date timer to start A Plot Revealed, then take his
+assignment to check on the Bruma guildhall.
 The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -953,3 +953,18 @@ and ran its handler once. The journal reached the expected stage, and the
 quest checks `vampskilled` against a minimum of ten. A fresh process restored
 the checkpoint with the same journal, deaths, item and crime state. See
 `build/oblivion-compat/mages-guild/information-bloodcrust-runtime-91.log`.
+
+Bendu found Eridor behind the gate by Skingrad's chapel. He told Eridor
+the vampires were already dead and showed him the Vampire Dust (003A78).
+Stage 50 recorded the peaceful resolution. All four hunters survived, and
+the dust remained in Bendu's inventory. See `information-eridor-runtime-92.log`
+under `build/oblivion-compat/mages-guild`.
+
+After a night in the County Hall, Bendu spoke to Hal-Liurz again. She walked
+into the Lord's Manor to fetch Hassildor. The Count returned to the County
+Hall, greeted Bendu, and reported Mannimarco's return under Information
+(009224). Bendu relayed the report to Traven (009222). The quest stopped at
+stage 100, Fame increased to 16, and Traven's timer began. Bendu had full
+Health and no crime. A fresh process restored the completed journal and
+Traven's timer on GameDay 26 before either day had elapsed. See
+`information-turn-in-runtime-92.log` under `build/oblivion-compat/mages-guild`.
