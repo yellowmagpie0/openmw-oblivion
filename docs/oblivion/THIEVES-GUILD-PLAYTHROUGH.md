@@ -615,8 +615,28 @@ removed that reference from Lex's dropped-items list. Both runs passed
 `scripts/verify_thieves_guild_misdirection_letter.py`. The game binary
 SHA-256 was
 `7a8c3747558e1e9711a4d71571866ebbb679e2d3d2afc550513ed4ed14cbed5a`.
+`misdirection-drop-committed-engine-43` passed all 1,170 selected
+`Oblivion*` tests on the committed letter fix.
 
-**Current checkpoint** — `ThievesMisdirectionOntusAssigned.omwsave` in
-`build/bruma-integration/replay/thieves-misdirection-drop-fixed-59/user/saves/Bendu_Olo`.
-Methredhel gave the Icestaff back at stage 45. Plant it in Ontus Vanin's
-chest and report to S'krivva.
+## Misdirection and Ontus Vanin's chest
+
+Methredhel gave Bendu the Icestaff at stage 45. He broke his last two
+lockpicks on Ontus's front door and bought sixteen from Dar Jee for 80
+gold. Back in Talos Plaza, he picked the front door (02C3B5, level 30)
+and the private quarters door (03D9C6, level 7), then planted the staff
+in the bedroom chest (0910F0) while sneaking. `ThievesMisdirectionOntusStaffInChest`
+records stage 50, one staff in the chest, and no bounty.
+
+S'krivva's Hieronymus Lex response (01C4E2) paid 300 gold, granted Cat
+Burglar and two Infamy, and closed Misdirection at stage 100. The result
+removed the staff from Ontus's chest, reenabled its Arcane University
+reference (071043), and started Lost Histories. The report and an
+independent cold resave passed `scripts/verify_thieves_guild_misdirection_turn_in.py`.
+S'krivva then withheld the next commission at 301 fenced gold (002DE1),
+preserved in `thieves-misdirection-drop-fixed-59/ThievesLostHistoriesBelowGate`.
+
+**Current checkpoint** — `ThievesMisdirectionCompletedCold.omwsave` in
+`build/bruma-integration/replay/thieves-misdirection-complete-cold-61/user/saves/Bendu_Olo`.
+Bendu is a Cat Burglar with 954 gold, sixteen lockpicks, and zero bounty.
+Check Luciana's fence service at the earned rank and reach 400 fenced gold
+for Lost Histories. The Skingrad commission and all later jobs remain open.
