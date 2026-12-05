@@ -3908,7 +3908,7 @@ namespace MWWorld
             const Ptr ptr = objectPtr();
             if (ptr.isEmpty()) return double(0);
             if (name == "getscale") return double(ptr.getCellRef().getScale());
-            const std::string axis = lower(ObScript::valueString(argument(target ? 0 : 1)));
+            const std::string axis = lower(ObScript::valueString(argument(0)));
             const int index = axis == "y" ? 1 : axis == "z" ? 2 : 0;
             return double(name == "getpos" ? ptr.getRefData().getPosition().pos[index]
                                             : ptr.getRefData().getPosition().rot[index] * 180.0 / osg::PI);
@@ -3917,25 +3917,24 @@ namespace MWWorld
         {
             const Ptr ptr = objectPtr();
             if (ptr.isEmpty()) return std::int64_t(0);
-            const std::size_t firstArg = target ? 0 : 1;
             if (name == "setscale")
                 mWorld.scaleObject(ptr,
-                    ESM4::scriptReferenceScale(static_cast<float>(ObScript::asNumber(argument(firstArg)))), true);
+                    ESM4::scriptReferenceScale(static_cast<float>(ObScript::asNumber(argument(target ? 0 : 1)))), true);
             else
             {
-                const std::string axis = lower(ObScript::valueString(argument(firstArg)));
+                const std::string axis = lower(ObScript::valueString(argument(0)));
                 const int index = axis == "y" ? 1 : axis == "z" ? 2 : 0;
                 if (name == "setpos")
                 {
                     osg::Vec3f position = ptr.getRefData().getPosition().asVec3();
-                    position[index] = static_cast<float>(ObScript::asNumber(argument(firstArg + 1)));
+                    position[index] = static_cast<float>(ObScript::asNumber(argument(1)));
                     mWorld.moveObject(ptr, position);
                 }
                 else
                 {
                     const float* currentRotation = ptr.getRefData().getPosition().rot;
                     osg::Vec3f rotation(currentRotation[0], currentRotation[1], currentRotation[2]);
-                    rotation[index] = static_cast<float>(ObScript::asNumber(argument(firstArg + 1)) * osg::PI / 180.0);
+                    rotation[index] = static_cast<float>(ObScript::asNumber(argument(1)) * osg::PI / 180.0);
                     // Native SetAngle rebuilds the reference matrix through
                     // 4D7AF0, using the direct Z/Y/X order.
                     mWorld.rotateObject(ptr, rotation, MWBase::RotationFlag_none);

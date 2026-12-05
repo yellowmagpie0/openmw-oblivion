@@ -633,6 +633,32 @@ end
         EXPECT_EQ(host.mArguments.back(), (std::vector<ObScript::Value>{topic}));
     }
 
+    TEST(ObScriptVm, transformAxesDoNotResolveCollidingRecords)
+    {
+        const auto compiled = ObScript::CompilationCache{}.compile(makeUnit(11,
+            "begin gamemode\n"
+            "if FithragaerRef.GetPos Z > 320\nendif\n"
+            "if GetAngle Y > 0\nendif\n"
+            "SetPos X -150\n"
+            "FithragaerRef.SetAngle Z 90\n"
+            "end\n"));
+        ASSERT_TRUE(compiled.mProgram);
+        auto locals = ObScript::VirtualMachine::makeLocals(*compiled.mProgram);
+        TestRuntimeHost host;
+        host.mExternal["z"] = ObScript::ReferenceValue{ ESM::FormKey::content("oblivion.esm", 0x17d41c), "z" };
+        ObScript::RuntimeContext context;
+        context.mUnit = compiled.mProgram->mUnit;
+        context.mEvent = "gamemode";
+        const auto result = ObScript::VirtualMachine{}.execute(*compiled.mProgram,
+            compiled.mProgram->mEntryPoints.front(), locals, host, context);
+        ASSERT_TRUE(result.mCompleted);
+        EXPECT_TRUE(result.mDiagnostics.empty());
+        EXPECT_EQ(host.mCalls, (std::vector<std::string>{ "getpos", "getangle", "setpos", "setangle" }));
+        EXPECT_EQ(host.mArguments, (std::vector<std::vector<ObScript::Value>>{
+            { std::string("z") }, { std::string("y") }, { std::string("x"), std::int64_t(-150) },
+            { std::string("z"), std::int64_t(90) } }));
+    }
+
     TEST(ObScriptVm, nullReferenceLocalsCompareEqualToNumericZero)
     {
         const auto unit = makeUnit(7, "ref target\nbegin gamemode\nif target != 0 || target > 0 || 0 < target\nfail\nendif\nend");

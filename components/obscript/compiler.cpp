@@ -277,16 +277,18 @@ namespace ObScript
                     name = "__expression";
                 }
                 const std::string command = lowerCase(name);
+                const bool usesAxis
+                    = command == "getpos" || command == "setpos" || command == "getangle" || command == "setangle";
                 // The shipped Dark18MotherScript spells a target after StopCombat.
                 // Its compiled command has only the receiver and consumes no operands.
                 const std::size_t argumentCount = command == "stopcombat" ? 0 : value.mChildren.size() - 1;
                 for (std::size_t i = 1; i <= argumentCount; ++i)
                 {
                     const auto& argument = value.mChildren[i];
-                    if (i == 1 && actorValueCommand(command) && argument.mKind == ExpressionKind::Name)
+                    if (i == 1 && (usesAxis || actorValueCommand(command)) && argument.mKind == ExpressionKind::Name)
                     {
-                        // ActorValue is an enum parameter, not an object or
-                        // global lookup. Confidence also names an original DIAL.
+                        // Axis and ActorValue operands are tokens in the original
+                        // commands. The master also uses z and Confidence as editor IDs.
                         Instruction literal = instruction(OpCode::PushString, ValueType::String, argument.mLocation);
                         literal.mText = lowerCase(argument.mValue);
                         entry.mCode.push_back(std::move(literal));

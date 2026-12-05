@@ -10,10 +10,10 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 **Current checkpoint** — All seven recommendations and University admission
 are complete. Bendu is a Magician and has completed A Mage's Staff,
 Ulterior Motives, Vahtacen's Secret and Necromancer's Moon.
-Liberation or Apprehension is at stage 20. Continue from
-`MagesGuildMageLiberationNenyondDiscovered` in
-`build/bruma-integration/replay/mages-liberation-traven-cold-79/user/saves/Bendu_Olo`.
-Enter Nenyond Twyll and investigate Mucianus Alias's disappearance.
+Liberation or Apprehension is at stage 40. Continue from
+`MagesGuildMageLiberationFloorSmasherFixed` in
+`build/bruma-integration/replay/mages-liberation-floor-fixed-82/user/saves/Bendu_Olo`.
+Cross the floor smasher and find Mucianus Alias in the lower ruins.
 The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -852,3 +852,29 @@ ordinary fast travel to Nenyond Twyll, with 100 Health and no crime. See
 `liberation-apprehension-rumare-runtime-79.log` and
 `liberation-apprehension-nenyond-approach-79.log` under
 `build/oblivion-compat/mages-guild`.
+
+Bendu entered through the spiral stair at the ruin. Fithragaer's automatic
+greeting and the reply accepting his lead advanced the quest to stage 30.
+In the baseline, the floor smasher lifted Fithragaer above Z 320 while its
+scripted death branch stayed unset. A skeleton archer killed him after he
+crossed, and his death handler reached stage 40. See
+`liberation-fithragaer-baseline-80.log` and
+`nenyond-floor-smasher-80/fork-motion-baseline.log` under
+`build/oblivion-compat/mages-guild`.
+
+In the isolated original game, the stage-10 quest timer initialized to
+0.5 seconds. Fithragaer's normal run triggered the scripted death at stage
+40 with the one-time guard set, at a measured Z of 369.11. See
+`build/bruma-integration/replay/original-liberation-floor-smasher-80/observations.txt`.
+
+ObScript resolved the axis token `z` as the installed editor ID for reference
+17D41C. The position query then fell through to X. The compiler now keeps axis
+tokens literal for position and angle commands. The runtime reads the axis as
+the first argument for both explicit and implicit references. The fixed replay
+from the interior entrance used the normal greeting again. The authored kill
+ran while the floor was raised. A fresh process restored stage 40, the
+guard and Fithragaer's death with no killer credited. Bendu had full Health
+and no crime. All 3,355 component and 2,423 engine tests passed with exact
+inventory agreement. See `liberation-floor-smasher-check-82.log` and
+`liberation-transform-axis-integration-82/verification.json` in the compatibility
+evidence directory.
