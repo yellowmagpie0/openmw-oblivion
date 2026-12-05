@@ -712,6 +712,18 @@ book dialogue subtracted exactly 500. Bendu still had 1,033 gold and seven
 lockpicks. The matched saves and command traces are in
 `build/bruma-integration/replay/thieves-lost-histories-bounty-fixed-62`.
 
-**Current checkpoint** — `ThievesLostHistoriesFixedBookClue.omwsave` in
-that run's `user/saves/Bendu_Olo` directory. Recover the book behind
-Nerastarel's house, report to S'krivva, and confirm the Lex handoff.
+## Lost Histories and the handoff to Taking Care of Lex
+
+Bendu took the book (00BF8D) from under the bush behind Nerastarel's house.
+That advanced Lost Histories to stage 60. S'krivva took the book at her house
+in Bravil and paid 400 gold and two Infamy (0174B9). The result disabled the
+blood trail and Theranis's body, cleared Amusei's quest flag, closed Lost
+Histories at stage 100 and started Taking Care of Lex at stage zero.
+`scripts/verify_thieves_guild_lost_histories_turn_in.py` checks the bounty
+and clue sequence, book pickup, turn-in, and fresh-process handoff.
+
+**Current checkpoint** — `ThievesLostHistoriesCompletedCold.omwsave` in
+`build/bruma-integration/replay/thieves-lost-histories-complete-cold-63/user/saves/Bendu_Olo`.
+Bendu has 1,433 gold, seven lockpicks, and zero bounty. Reach the 500-gold
+fencing requirement and take S'krivva's final commission. Taking Care of Lex
+and the Gray Fox's assignments remain open through the guildmaster handoff.
