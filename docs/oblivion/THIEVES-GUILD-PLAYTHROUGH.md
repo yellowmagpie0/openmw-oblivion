@@ -331,8 +331,30 @@ commission stopped with Ahdarji's Heirloom running at stage 0. The independent
 The replay and regular build both produced game binary SHA-256
 `69eed483d08456042d3639b036aa61cf160b3258afa046e57a10ea1bfc95c028`.
 
-**Current checkpoint** — Resume `ThievesElvenCompleteCold.omwsave`
-in `build/bruma-integration/replay/thieves-elven-complete-cold-32/user/saves/Bendu_Olo`.
-Bendu has fenced 119 gold and still carries Hamlof's stolen Jeweled Necklace.
-Speak to S'krivva in Bravil and reach the 200-gold fencing requirement for
-Ahdarji's Heirloom.
+## Ahdarji's Heirloom and the 200-gold fencing gate
+
+Armand's referral sent Bendu to Bravil. S'krivva withheld the commission
+at 119 fenced gold (response 035DD9). Bendu picked Red Diamond Jewelry's
+level-38 shop lock after midnight, sneaked to the second display case, and
+used the key he had pickpocketed from Hamlof. The display's Jeweled
+Necklace (00C497) joined the one from the earlier burglary. Dar Jee bought
+each necklace for 59 gold in Leyawiin, advancing Independent Thievery to
+stage 45 at 237 fenced gold. Bendu bought nine lockpicks for 45 gold, and
+the fencing total held. No crime was reported.
+
+After a fresh load in `thieves-ahdarji-qualified-cold-33`, Bendu returned
+to Bravil and spoke to S'krivva in her unlocked house. He accepted the
+commission. Stage 10 equipped the ring on Alessia, stocked her jewelry
+box with the book, and sent Amusei to the Leyawiin jail in prison
+clothes. The result also set the Countess's and Hlidara's quest flags.
+`scripts/verify_thieves_guild_ahdarji_commission.py` checks the refusal,
+the second burglary, both sales, the cold load, and the commission.
+
+Dar Jee remained available for trade in the street after his evening
+wander package exhausted its route retries. The movement state is in
+`thieves-elven-complete-cold-32/ThievesAhdarjiBeforeDarJeeTrade`.
+
+**Current checkpoint** — Resume `ThievesAhdarjiCommission.omwsave`
+in `build/bruma-integration/replay/thieves-ahdarji-qualified-cold-33/user/saves/Bendu_Olo`.
+Bendu has 12 lockpicks and 237 fenced gold. Find Ahdarji in Leyawiin,
+then recover her ring without a blood price.
