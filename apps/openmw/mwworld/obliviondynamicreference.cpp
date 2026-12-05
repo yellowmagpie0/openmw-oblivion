@@ -3,6 +3,7 @@
 #include "class.hpp"
 #include "esmstore.hpp"
 #include "oblivionlevelled.hpp"
+#include "oblivionprofileservices.hpp"
 #include "oblivionspawn.hpp"
 #include "oblivionscriptmanager.hpp"
 #include "ptr.hpp"
@@ -146,6 +147,62 @@ namespace MWWorld
         }
         else if (script || factions || custom.contains("native.spawn.template"))
             throw std::invalid_argument("Unexpected native actor template snapshot");
+    }
+
+    std::optional<ESM::FormKey> World::placeOblivionItemAt(const Ptr& anchor, const ESM::FormKey& base)
+    {
+        const ESM::FormKeyResolver resolver(mContentFiles);
+        const auto baseId = resolver.toFormId(base);
+        if (!baseId || !mStore.getFormKeyIndex().resolve(base)
+            || !OblivionProfileServices::itemDefinition(mStore, ESM::RefId(*baseId)))
+            return std::nullopt;
+        if (mGameProfile != ESM::GameProfile::Oblivion || mPendingOblivionRuntimeState
+            || anchor.isEmpty() || !anchor.isInCell() || anchor.mRef->isDeleted() || !mWorldScene)
+            throw std::invalid_argument("Native PlaceAtMe item requires a placed reference");
+        CellStore& cell = *anchor.getCell();
+        const auto* cellId = cell.getCell()->getId().getIf<ESM::FormId>();
+        if (!cellId)
+            throw std::invalid_argument("Native PlaceAtMe item anchor has no original cell identity");
+        if (!mOblivionRuntimeState)
+            mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+
+        auto keys = prepareOblivionDynamicReferenceKey();
+        const auto key = keys->key();
+        ESM4::Reference placed{};
+        placed.mFormKey = key;
+        placed.mParent = ESM::RefId(*cellId);
+        placed.mParentKey = resolver.toFormKey(*cellId);
+        placed.mBaseObj = *baseId;
+        placed.mBaseKey = base;
+        placed.mPos = anchor.getRefData().getPosition();
+        auto insertion = prepareSavedNativeReference(mStore, cell, placed);
+        const Ptr item = insertion->get();
+        const std::array inserted{item};
+        auto registry = mWorldModel.preparePtrReplacement({}, inserted);
+
+        ESM4::RuntimeReferenceState saved;
+        saved.mKey = key;
+        saved.mBase = placed.mBaseKey;
+        saved.mCell = placed.mParentKey;
+        saved.mPosition = placed.mPos;
+        auto& references = mOblivionRuntimeState->mReferences;
+        references.reserve(references.size() + 1);
+        if (!keys->isValid() || !insertion->isValid() || !registry.isValid() || !keys->commit())
+            throw std::logic_error("Stale native PlaceAtMe item preparation");
+        insertion->commit();
+        registry.commit();
+        references.insert(std::lower_bound(references.begin(), references.end(), key,
+            [](const auto& ref, const auto& id) { return ref.mKey < id; }), std::move(saved));
+
+        if (mWorldScene->isCellActive(cell))
+        {
+            mWorldScene->addObjectToScene(item);
+            if (mOblivionScriptManager)
+                mOblivionScriptManager->dispatchObjectEvent(item, "onload");
+        }
+        Log(Debug::Info) << "Native PlaceAtMe item=" << key.serialize() << " base=" << base.serialize()
+                         << " cell=" << placed.mParentKey.serialize();
+        return key;
     }
 
     ESM::FormKey World::placeOblivionActorAt(const Ptr& anchor, const ESM::FormKey& base, bool copyInventory)

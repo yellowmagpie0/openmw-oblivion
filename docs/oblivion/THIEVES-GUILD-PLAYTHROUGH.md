@@ -304,6 +304,35 @@ before Lex, his landing position was close to the guard's path out of
 the doorway. The scene stalled before the cupboard approach in
 `thieves-elven-investigation-fixed-26/ThievesElvenLexPlayerFirstStall`.
 
-**Current checkpoint** — Resume `ThievesElvenInvestigationPassed.omwsave`
-in `build/bruma-integration/replay/thieves-elven-investigation-tail-28/user/saves/Bendu_Olo`.
-Return to Armand at midnight for the reward and Bandit promotion.
+## The Elven Maiden and Armand's turn-in
+
+Bendu returned to the Garden of Dareloth at midnight. Armand's greeting
+(034E9A) granted the Bandit promotion, 100 gold, and two Infamy, then moved
+Myvryna to prison. In `thieves-elven-armand-cold-29/ThievesElvenTurnInBlocked`,
+the stage-100 result stopped at PlaceAtMe because the marker was in the
+inactive Cheydinhal Chapel Undercroft. The quest remained running, its
+protection flags stayed set, and Ahdarji's Heirloom did not start.
+
+On the original executable, the isolated stage-100 result stopped The Elven
+Maiden and started Ahdarji's Heirloom while the player was still remote.
+The original debug save identifies a new bust (FF000800) alongside the
+disabled original (03362A). See `elven-turn-in-original-04` under
+`build/oblivion-compat/thieves-guild` for the stock screenshots, save record
+dump, and winning stage script and placements.
+
+PlaceAtMe now creates a single loose item at its anchor even when the cell
+has no active scene. In `thieves-elven-armand-fixed-31`, Bendu repeated the
+greeting from the earned stage-75 save. The new bust was placed at the
+undercroft marker (008044), Lex's and Myvryna's quest flags cleared, and the
+commission stopped with Ahdarji's Heirloom running at stage 0. The independent
+`thieves-elven-complete-cold-32` process reloaded and saved the same result.
+`scripts/verify_thieves_guild_elven_turn_in.py` checks all four saves.
+`elven-turn-in-engine-16` passed all 1,170 selected `Oblivion*` engine tests.
+The replay and regular build both produced game binary SHA-256
+`69eed483d08456042d3639b036aa61cf160b3258afa046e57a10ea1bfc95c028`.
+
+**Current checkpoint** — Resume `ThievesElvenCompleteCold.omwsave`
+in `build/bruma-integration/replay/thieves-elven-complete-cold-32/user/saves/Bendu_Olo`.
+Bendu has fenced 119 gold and still carries Hamlof's stolen Jeweled Necklace.
+Speak to S'krivva in Bravil and reach the 200-gold fencing requirement for
+Ahdarji's Heirloom.

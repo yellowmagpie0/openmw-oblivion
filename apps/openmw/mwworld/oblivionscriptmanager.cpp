@@ -3747,8 +3747,11 @@ namespace MWWorld
                 || (arguments.size() > 2 && ObScript::asNumber(argument(2)) != 0)
                 || (arguments.size() > 3 && ObScript::asInteger(argument(3)) != 0))
                 throw ObScript::RuntimeError("OBSV109",
-                    "Native PlaceAtMe currently requires one actor at its marker without offsets", name);
-            return ObScript::ReferenceValue{mWorld.placeOblivionActorAt(objectPtr(), *base), {}};
+                    "Native PlaceAtMe currently requires one reference at its marker without offsets", name);
+            const Ptr anchor = objectPtr();
+            if (const auto item = mWorld.placeOblivionItemAt(anchor, *base))
+                return ObScript::ReferenceValue{*item, {}};
+            return ObScript::ReferenceValue{mWorld.placeOblivionActorAt(anchor, *base), {}};
         }
         if (name == "moveto" || name == "movetomarker")
         {
