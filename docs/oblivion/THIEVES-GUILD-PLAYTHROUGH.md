@@ -742,8 +742,23 @@ The cold replay `thieves-lex-mystic-key-fixed-64/ThievesLexMysticKeyUsedFixed`
 entered the shop from the original locked-door save with the stolen key,
 all seven picks still in the bag, and zero bounty.
 
-**Current checkpoint** — `ThievesLostHistoriesCompletedCold.omwsave` in
+## Taking Care of Lex and the 500-gold fencing gate
+
+S'krivva refused the assignment at 400 fenced gold (01EE3D). Bendu used
+a lockpick on the first Mystic Emporium run and took three Lesser Soul
+Gems and one Petty Soul Gem while crouched. Luciana paid 22 gold for each
+Lesser gem and 11 for the Petty gem, raising the ledger to 477. Bendu
+then took two Common Soul Gems from the Fair Deal and fenced both with
+Luciana for 22 apiece. All six gems retained their original owners until
+the sales, and the ledger reached 521 with zero bounty.
+
+S'krivva offered the Lex commission (00C011) and accepted Bendu's agreement
+(00C019). The journal reached stage 10 and Dairihill's desk received one
+List of Candidates. `scripts/verify_thieves_guild_lex_commission.py` checks
+the refusal, both burglaries, the six sales, and the accepted commission.
+
+**Current checkpoint** — `ThievesLexCommission.omwsave` in
 `build/bruma-integration/replay/thieves-lost-histories-complete-cold-63/user/saves/Bendu_Olo`.
-Bendu has 1,433 gold, seven lockpicks, and zero bounty. Reach the 500-gold
-fencing requirement and take S'krivva's final commission. Taking Care of Lex
-and the Gray Fox's assignments remain open through the guildmaster handoff.
+Bendu has 1,554 gold, seven lockpicks, and zero bounty. Find Orrin in Anvil
+and use his secret passage to reach Dairihill's desk. Taking Care of Lex and
+the Gray Fox's assignments remain open through the guildmaster handoff.
