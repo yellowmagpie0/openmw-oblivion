@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 121
+CURRENT_VERSION = 122
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -2825,6 +2825,9 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
         if key == "null" or key in quest_keys:
             raise RuntimeStateError("Invalid or duplicate TES4 runtime-state quest")
         quest_keys.add(key)
+        complete = quest.get("completed", False)
+        if type(complete) is not bool or (version < 122 and complete):
+            raise RuntimeStateError("Invalid TES4 runtime-state quest completion flag")
         completed = quest.get("completed_stages", [])
         try:
             if not isinstance(completed, list):
@@ -3213,15 +3216,17 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
                 raise RuntimeStateError(f"Duplicate TES4 quest {quest}")
             seen_quests.add(quest)
             stage = reader.unpack("<i")
-            running = reader.unpack("<B")
-            if running > 1:
-                raise RuntimeStateError("Invalid TES4 runtime-state quest running flag")
+            flags = reader.unpack("<B")
+            if flags > (3 if version >= 122 else 1):
+                raise RuntimeStateError("Invalid TES4 runtime-state quest flags")
             completed = [reader.unpack("<i") for _ in range(reader.count())]
             if completed != sorted(set(completed)):
                 raise RuntimeStateError("TES4 completed quest stages are not sorted and unique")
             state_ = {
-                "quest": quest, "stage": stage, "running": bool(running), "completed_stages": completed,
+                "quest": quest, "stage": stage, "running": bool(flags & 1), "completed_stages": completed,
             }
+            if flags & 2:
+                state_["completed"] = True
             if version >= 107:
                 journal = []
                 for _ in range(reader.count()):
@@ -4247,7 +4252,7 @@ def encode_payload(state: dict[str, Any]) -> bytes:
         for quest in quests:
             writer.string(str(quest["quest"]))
             writer.pack("<i", int(quest["stage"]))
-            writer.pack("<B", int(bool(quest["running"])))
+            writer.pack("<B", int(bool(quest["running"])) | (2 if quest.get("completed", False) else 0))
             completed = sorted(set(int(value) for value in quest["completed_stages"]))
             writer.pack("<I", len(completed))
             for stage in completed:

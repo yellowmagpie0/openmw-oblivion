@@ -92,6 +92,26 @@ namespace
         return state;
     }
 
+    TEST(ESM4RuntimeState, QuestCompletionFlagRoundTripsIndependentlyOfRunningAndStage)
+    {
+        auto state = makeState();
+        auto& quest = state.mQuests.front();
+        quest.mCompleted = true;
+        for (bool running : { false, true })
+        {
+            quest.mRunning = running;
+            const auto decoded = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
+            ASSERT_EQ(decoded.mQuests.size(), 1);
+            EXPECT_EQ(decoded.mQuests.front(), quest);
+        }
+        state.mVersion = 121;
+        EXPECT_THROW(state.validate(), std::runtime_error);
+        quest.mCompleted = false;
+        const auto legacy = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
+        ASSERT_EQ(legacy.mQuests.size(), 1);
+        EXPECT_EQ(legacy.mQuests.front(), quest);
+    }
+
     TEST(ESM4RuntimeState, PlayerFurnitureRoundTripsEveryOwnedPhaseAndLegacyHasNoSeat)
     {
         auto state = makeState();

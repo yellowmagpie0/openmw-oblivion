@@ -3147,6 +3147,8 @@ namespace ESM4
         {
             if (quest.mQuest.isNull() || !questKeys.insert(quest.mQuest).second)
                 throw std::runtime_error("Invalid or duplicate TES4 runtime-state quest");
+            if (mVersion < 122 && quest.mCompleted)
+                throw std::runtime_error("TES4 runtime-state quest completion requires version 122");
             checkSize(quest.mCompletedStages.size(), "completed quest stage list");
             if (!std::is_sorted(quest.mCompletedStages.begin(), quest.mCompletedStages.end())
                 || std::adjacent_find(quest.mCompletedStages.begin(), quest.mCompletedStages.end())
@@ -3480,7 +3482,7 @@ namespace ESM4
             {
                 writeKey(writer, quest.mQuest);
                 writer.integer(quest.mStage);
-                writer.integer<std::uint8_t>(quest.mRunning ? 1 : 0);
+                writer.integer<std::uint8_t>((quest.mRunning ? 1 : 0) | (quest.mCompleted ? 2 : 0));
                 writer.integer<std::uint32_t>(static_cast<std::uint32_t>(quest.mCompletedStages.size()));
                 for (const std::int32_t stage : quest.mCompletedStages)
                     writer.integer(stage);
@@ -4822,10 +4824,11 @@ namespace ESM4
                 RuntimeQuestState quest;
                 quest.mQuest = readKey(reader);
                 quest.mStage = reader.integer<std::int32_t>();
-                const std::uint8_t running = reader.integer<std::uint8_t>();
-                if (running > 1)
-                    throw std::runtime_error("Invalid TES4 runtime-state quest running flag");
-                quest.mRunning = running != 0;
+                const std::uint8_t flags = reader.integer<std::uint8_t>();
+                if (flags > (result.mVersion >= 122 ? 3 : 1))
+                    throw std::runtime_error("Invalid TES4 runtime-state quest flags");
+                quest.mRunning = (flags & 1) != 0;
+                quest.mCompleted = (flags & 2) != 0;
                 const std::uint32_t completedCount = reader.count();
                 quest.mCompletedStages.reserve(completedCount);
                 for (std::uint32_t j = 0; j < completedCount; ++j)
@@ -6567,6 +6570,8 @@ namespace ESM4
             for (std::size_t j = 0; j < quest.mCompletedStages.size(); ++j)
                 stream << (j ? "," : "") << quest.mCompletedStages[j];
             stream << ']';
+            if (quest.mCompleted)
+                stream << ",\"completed\":true";
             if (mVersion >= 107 && !quest.mJournal.empty())
             {
                 stream << ",\"journal\":[";

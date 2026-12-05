@@ -149,11 +149,45 @@ the handoff through stage 10.
 731 selected engine tests. The rebuilt game binary SHA-256 was
 `b40a330d150a51ee7a1585f3dfdefff4aaa1bb419a153ef9f57ae11c11973ec4`.
 
-**Current checkpoint** — Resume the commission from
-`ThievesElvenFenceThreshold.omwsave` in
-`build/bruma-integration/replay/thieves-elven-trade-12/user/saves/Bendu_Olo`.
-The acceptance save `ThievesElvenCommission.omwsave` preserves stage 10
-after the unsupported `CompleteQuest TG02Taxes` aborted its result.
-The remaining result must activate the bust and tomb and set Lex's and
-Myvryna's quest flags. Fix the result and replay acceptance before the
-Cheydinhal burglary.
+## The Elven Maiden and Llathasa's bust
+
+The pre-fix replay in `thieves-elven-preattempt-14` saved immediately before
+and after accepting Armand's offer. Stage 10 enabled the chapel guard
+(0092A9), then stopped at `CompleteQuest TG02Taxes`. Llathasa's bust and
+tomb (03362A and 00A06A) stayed disabled, and the result never set the
+quest flags on Lex and Myvryna. The same build reached the empty recess
+in `thieves-elven-trade-12`, captured in
+`ThievesElvenEmptyUndercroft.omwsave` and `elven-baseline-empty-tomb.jpg`.
+
+In the hash-identified original Oblivion executable, command 1071 executes
+at 00502DD0 and calls 00529840. The latter sets bit 02 of the quest flags
+at offset 3C hex and reports modification mask 04. Twelve instruction
+cases preserved the running bit, prior stage, and unrelated flag bits.
+The probe is `build/oblivion-compat/thieves-guild/completequest-native-oracle.py`.
+The fork stores completion independently of stage and running state and
+includes it in the journal's finished status. Version 122 saves persist
+that state and older saves retain their recorded stages and journal.
+
+In `thieves-elven-questfixed-15`, the rebuilt game cold-loaded the same
+pre-acceptance save. Armand's result marked Untaxing the Poor complete
+with its existing stage and running state, enabled the bust and tomb,
+and set both actor flags. Bendu entered the chapel undercroft and
+crouched past the guard to take the bust in first person. Its own OnAdd
+script reached stage 20 and sent Lex and his patrol to the Waterfront.
+The rebuilt game binary SHA-256 was
+`3d5bcaba6e4cb45da964ac7e86b4a9c805936d9dd5346b0cc06637ea3ed646aa`.
+`scripts/verify_thieves_guild_elven_opening.py` checks six earned saves
+for the baseline failure, the corrected stage result and the theft without
+a reported crime. The fresh `thieves-elven-bust-cold-16` process loaded and
+resaved the inventory and quest flags after the theft.
+
+The exact component and engine inventories passed 213 and 731 selected
+tests in `build/oblivion-compat/thieves-guild/completequest-engine-09`.
+The initial Python run exposed an outdated upper bound and three recipe
+targets in the fixture tools. With those updated for schema 122, the follow-up
+`completequest-python-10` under the same directory passed 644 Python tests.
+
+**Current checkpoint** — Resume `ThievesElvenOutsideWithBust.omwsave` in
+`build/bruma-integration/replay/thieves-elven-bust-cold-16/user/saves/Bendu_Olo`.
+Return to the Waterfront, find Methredhel, plant the bust, and follow
+Lex's investigation through Armand's turn-in.

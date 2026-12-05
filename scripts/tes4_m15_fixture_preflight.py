@@ -156,6 +156,8 @@ def creature_gamepad_setup_only(manifest):
 def is_current_fixture_schema(target, current, minimum):
     """Admit reviewed current schemas without duplicating version lists.
 
+    Version 122 preserves explicit quest completion independently of stage and running state.
+    Older seeds have no explicit completion flag.
     Version 121 preserves Player Frost Shell and its remaining duration. Older seeds have none.
     Version 120 preserves Player Buoyancy and its remaining duration. Older seeds have none.
     Version 119 preserves NPC spell Chameleon. Older seeds have none.
@@ -213,7 +215,7 @@ def is_current_fixture_schema(target, current, minimum):
     Each fixture retains its own minimum schema and complete state assertions.
     """
     return (type(target) is int and type(current) is int and type(minimum) is int
-            and target == current and minimum <= target <= 121)
+            and target == current and minimum <= target <= 122)
 
 
 def creature_passive_course_state(state, actor, abilities, *, stage):

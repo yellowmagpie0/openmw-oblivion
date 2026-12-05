@@ -939,6 +939,7 @@ namespace MWWorld
                 quest.mStage = 0;
                 quest.mCompletedStages.clear();
                 quest.mJournal.clear();
+                quest.mCompleted = false;
                 if (const auto* record = owner.mStore.search<ESM4::Quest>(quest.mQuest))
                     quest.mRunning = (record->mData.flags & ESM4::Quest::Flag_StartGameEnabled) != 0;
             }
@@ -1076,6 +1077,7 @@ namespace MWWorld
             quest.mStage = 0;
             quest.mCompletedStages.clear();
             quest.mJournal.clear();
+            quest.mCompleted = false;
             if (const ESM4::Quest* record = mStore.search<ESM4::Quest>(quest.mQuest))
                 quest.mRunning = (record->mData.flags & ESM4::Quest::Flag_StartGameEnabled) != 0;
         }
@@ -2122,8 +2124,7 @@ namespace MWWorld
         // A returned quest item may set an earlier stage again. The native
         // command only restarts a finished quest if it allows repeat stages.
         if (!state.mRunning)
-            state.mRunning = !definition || state.mCompletedStages.empty()
-                || (definition->mData.flags & ESM4::Quest::Flag_AllowRepeatStages)
+            state.mRunning = !definition || (definition->mData.flags & ESM4::Quest::Flag_AllowRepeatStages)
                 || !isOblivionQuestFinished(mWorld, *this, *definition, state);
         // Native Quest+5C retains the highest reached stage, including while
         // a result script synchronously assures an earlier prerequisite.
@@ -3065,6 +3066,16 @@ namespace MWWorld
         if (name == "startquest" || name == "stopquest")
         {
             questState(subjectKey()).mRunning = name == "startquest";
+            return std::int64_t(0);
+        }
+        if (name == "completequest")
+        {
+            const auto key = subjectKey();
+            if (mStore.search<ESM4::Quest>(key))
+            {
+                questState(key).mCompleted = true;
+                trace("completequest quest=" + key.serialize());
+            }
             return std::int64_t(0);
         }
         if (name == "getquestrunning")

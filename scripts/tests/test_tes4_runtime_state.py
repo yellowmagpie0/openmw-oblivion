@@ -5622,6 +5622,21 @@ class PackageWaiting91Tests(unittest.TestCase):
 
 
 class QuestJournalStateTests(unittest.TestCase):
+    def test_script_completion_is_independent_of_running_and_stage(self):
+        state = make_state()
+        state.update(schema_version=state_io.CURRENT_VERSION, ai_rng_state=1)
+        quest = state["quests"][0]
+        quest["completed"] = True
+        for running in (False, True):
+            quest["running"] = running
+            with self.subTest(running=running):
+                self.assertEqual(state_io.decode_payload(state_io.encode_payload(state))["quests"], [quest])
+        state["schema_version"] = 121
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+        del quest["completed"]
+        self.assertEqual(state_io.decode_payload(state_io.encode_payload(state))["quests"], [quest])
+
     def test_earned_entry_identity_and_order_round_trip(self):
         state = make_state()
         state.update(schema_version=107, ai_rng_state=1)

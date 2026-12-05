@@ -80,7 +80,7 @@ namespace ESM4
     // v95 retains Player greater-power daily-use history, without inventing
     // uses for older snapshots.
     // v115 records whether an arrow carried a charged bow enchantment at release.
-    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 121;
+    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 122;
 
     // v106: one Player-owned forward chair lifecycle. Clip clocks are independent
     // of actor locomotion; cold loading never replays entry or marker selection.
@@ -242,6 +242,7 @@ namespace ESM4
         bool mRunning = false;
         std::vector<std::int32_t> mCompletedStages;
         std::vector<RuntimeQuestJournalStage> mJournal;
+        bool mCompleted = false;
 
         friend bool operator==(const RuntimeQuestState&, const RuntimeQuestState&) = default;
     };

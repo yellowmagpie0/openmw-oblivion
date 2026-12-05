@@ -502,6 +502,7 @@ namespace MWWorld
             const ESM4::NativeConditionEvaluationContext& context)
         {
             OblivionJournalQuest row{ quest.mFormKey, quest.mQuestName, {} };
+            row.mFinished = state.mCompleted;
             std::map<int, std::vector<const ESM4::Quest::JournalEntry*>> byStage;
             for (const auto& entry : quest.mJournalEntries)
                 if (reached(state, entry.mStage))
