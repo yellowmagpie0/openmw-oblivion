@@ -11,9 +11,9 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 are complete. Bendu is a Magician and has completed A Mage's Staff,
 Ulterior Motives, Vahtacen's Secret and Necromancer's Moon.
 Liberation or Apprehension is at stage 20. Continue from
-`MagesGuildMageLiberationTravenAssignment` in
-`build/bruma-integration/replay/mages-necromancers-moon-completed-cold-77/user/saves/Bendu_Olo`.
-Reach Nenyond Twyll and investigate Mucianus Alias's disappearance.
+`MagesGuildMageLiberationNenyondDiscovered` in
+`build/bruma-integration/replay/mages-liberation-traven-cold-79/user/saves/Bendu_Olo`.
+Enter Nenyond Twyll and investigate Mucianus Alias's disappearance.
 The remaining University assignments and Arch-Mage quests are open.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -843,3 +843,12 @@ to look for Mucianus Alias and how to bring him back. Accepting the task
 advanced the journal to stage 20 and revealed Nenyond Twyll (017580) on
 the world map. Both campaign saves show full Health and no crime. See
 `build/oblivion-compat/mages-guild/liberation-apprehension-assignment-runtime-78.log`.
+
+A fresh process restored Traven's assignment and the unlocked entrance.
+Bendu travelled to the Waterfront, left through its south gate, and cast
+Buoyancy before swimming Lake Rumare. He crossed the White Rose River and
+climbed to the ruin on foot. The discovery save retained stage 20 and enabled
+ordinary fast travel to Nenyond Twyll, with 100 Health and no crime. See
+`liberation-apprehension-rumare-runtime-79.log` and
+`liberation-apprehension-nenyond-approach-79.log` under
+`build/oblivion-compat/mages-guild`.
