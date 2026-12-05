@@ -515,7 +515,9 @@ namespace MWWorld
     bool hasOblivionQuestItemBase(const ESMStore& store, const ESM::FormKey& base)
     {
         const auto winning = [](const auto* record) { return record && !(record->mFlags & ESM4::Rec_Deleted); };
-        return winning(store.search<ESM4::Book>(base)) || winning(store.search<ESM4::Key>(base))
+        // The original SetQuestObject also writes the form flag on NPC bases.
+        return winning(store.search<ESM4::Npc>(base))
+            || winning(store.search<ESM4::Book>(base)) || winning(store.search<ESM4::Key>(base))
             || winning(store.search<ESM4::Weapon>(base)) || winning(store.search<ESM4::MiscItem>(base))
             || winning(store.search<ESM4::Clothing>(base)) || winning(store.search<ESM4::Armor>(base))
             || winning(store.search<ESM4::SoulGem>(base));

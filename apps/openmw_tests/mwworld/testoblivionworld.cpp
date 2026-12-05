@@ -1805,6 +1805,29 @@ namespace
         EXPECT_FLOAT_EQ(world.oblivionBookWeight(projected), 0.f);
     }
 
+    TEST(OblivionWorldTest, SetQuestObjectPersistsNpcBaseFlag)
+    {
+        NativeWorldFixture fixture;
+        auto& world = fixture.mWorld;
+        const auto actor = addNativeNpc(fixture, 0x900);
+        const auto base = actor.get<ESM4::Npc>()->mBase->mFormKey;
+        auto save = captureNativeActorState(fixture, actor);
+        acceptNativeSnapshot(fixture, save);
+        MWWorld::OblivionScriptManager host(world, world.getStore(), {"headless.esm"});
+        ObScript::RuntimeContext context;
+        const auto change = [&](int flag) {
+            const std::vector<ObScript::Value> args{ObScript::ReferenceValue{base, {}}, std::int64_t(flag)};
+            host.call("SetQuestObject", {}, args, context, {});
+        };
+        change(1);
+        ASSERT_TRUE(world.oblivionQuestItemFlags().at(base));
+        save.mQuestBookFlags = world.oblivionQuestItemFlags();
+        change(0);
+        ASSERT_FALSE(world.oblivionQuestItemFlags().at(base));
+        acceptNativeSnapshot(fixture, save);
+        EXPECT_TRUE(world.oblivionQuestItemFlags().at(base));
+    }
+
     TEST(OblivionWorldTest, ClearingQuestKeyFlagRestoresKeyWeightAndPersistsTheOverride)
     {
         NativeWorldFixture fixture;

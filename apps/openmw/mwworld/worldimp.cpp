@@ -8418,7 +8418,7 @@ namespace MWWorld
         validateOblivionAwardedSkillBooks(mStore, state);
         for (const auto& [base, flag] : state.mQuestBookFlags)
             if (!hasOblivionQuestItemBase(mStore, base))
-                throw std::runtime_error("Quest item override has no supported winning item: " + base.serialize());
+                throw std::runtime_error("Quest object override has no supported winning base: " + base.serialize());
         for (const auto& [key, flag] : state.mCellPublicFlags)
         {
             const auto* cell = mStore.search<ESM4::Cell>(key);

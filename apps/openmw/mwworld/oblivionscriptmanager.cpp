@@ -5277,6 +5277,20 @@ namespace MWWorld
             // ScriptSay/SayTo's loaded process calls response6B7C30 before
             // testing audio availability. Missing files retain selection and
             // its result/history effects (original62AD74..62ADF4).
+            const auto* info = mStore.search<ESM4::DialogInfo>(*selectedInfo);
+            if (info && !(info->mInfoFlags & ESM4::INFO_RunImmediately))
+            {
+                // The response callback teaches INFO NAME topics to the Player
+                // before executing the result, regardless of the speech target.
+                for (const auto& topicKey : info->mAddedTopics)
+                {
+                    const auto* addedTopic = mStore.search<ESM4::Dialogue>(topicKey);
+                    if (!addedTopic || (addedTopic->mFlags & ESM4::Rec_Deleted))
+                        continue;
+                    MWBase::Environment::get().getDialogueManager()->addTopic(ESM::RefId(addedTopic->mId));
+                    trace("speech addtopic info=" + selectedInfo->serialize() + " topic=" + topicKey.serialize());
+                }
+            }
             dispatchDialogueResponseResult(*selectedInfo, speaker);
             const auto voice = findNativeVoice(*selectedInfo, speaker, voiceType.value_or(ESM::FormKey{}));
             if (voice.mFiles.empty())
