@@ -851,8 +851,24 @@ Orrin's chest received one cuirass at its saved condition, the purse and
 fencing ledger each increased by 39, and the bounty stayed at zero.
 All 1,171 Oblivion engine tests passed in `orrin-armor-engine-47/verification.json`.
 
-**Current checkpoint** — `ThievesLexOrrinArmorSold.omwsave` in
+## The Castle Anvil jewelry burglary
+
+Bendu returned through Orrin's passage after a cold load. Both panels were
+still open. He picked the door to the Royal Quarters and opened the locked
+display case (033BE7) while crouched. The before and after saves confirm
+one Ebony Emerald Ring, one Jeweled Necklace, and one Gold Necklace taken
+from the display, all owned by the Anvil Castle faction. The burglary
+left the bounty and reported crimes at zero.
+
+Orrin paid 22 gold for the Gold Necklace and took it into his merchant
+chest. The payment brought the fencing ledger from 588 to 610 and the
+purse to 2,143. The earned save confirms Taking Care of Lex at stage 100,
+Turning a Blind Eye active at stage 1, and the other two pieces of jewelry
+still in Bendu's inventory.
+
+**Current checkpoint** — `ThievesLexFirstGrayFoxThreshold.omwsave` in
 `build/bruma-integration/replay/thieves-lex-orrin-armor-fixed-68/user/saves/Bendu_Olo`.
-Fence another 12 gold or more to trigger the Gray Fox's first assignment.
-Lex has started traveling toward Anvil. His arrival and the Gray Fox's
-assignments remain open through the guildmaster handoff.
+Wait for Methredhel in the Imperial City Waterfront to receive the
+Gray Fox's first assignment. Lex was still traveling west toward Anvil
+on his reassignment package during the burglary. His arrival and the
+Gray Fox's assignments remain open through the guildmaster handoff.
