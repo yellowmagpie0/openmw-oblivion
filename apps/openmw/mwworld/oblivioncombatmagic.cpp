@@ -823,6 +823,21 @@ namespace MWWorld
 
         const auto sWeakFireball = ESM::FormKey::content("Oblivion.esm", 0x1ef7f);
 
+        bool isWizardsFury(const ESM::FormKey& spell)
+        {
+            return spell.isContent() && spell.mNamespace == "oblivion.esm"
+                && spell.mValue >= 0xc4818 && spell.mValue <= 0xc481e;
+        }
+
+        struct WizardsFury
+        {
+            const ESM4::SpellEffect& mFire;
+            OblivionTargetDamage mFrost;
+            OblivionTargetDamage mShock;
+        };
+
+        std::optional<WizardsFury> resolveWizardsFury(const ESMStore& store, const ESM4::Spell& spell);
+
         const ESM4::SpellEffect* weakFireballEffect(const ESM4::Spell& spell)
         {
             if (spell.mFormKey != sWeakFireball || (spell.mFlags & ESM4::Rec_Deleted)
@@ -1128,7 +1143,8 @@ namespace MWWorld
             auto effect = *current;
             if (!effect.mTargets.empty())
             {
-                // A player fireball's timer lives on its recipient. A trap owns its own timers.
+                // Weak Fireball is stored on its recipient. Wizard's Fury and traps
+                // store their recipient timers on the caster.
                 const auto& caster = effect.mSpell == sWeakFireball ? playerKey : source;
                 for (const auto& [key, exposure] : current->mTargets)
                 {
@@ -1210,6 +1226,20 @@ namespace MWWorld
                             && actor.mOwner == ESM4::ActorValueOwner::NonPlayer;
                     }))
                     throw std::invalid_argument("saved Weak Fireball burn no longer resolves");
+                continue;
+            }
+            if (isWizardsFury(effect->mSpell))
+            {
+                const auto fury = spell ? resolveWizardsFury(mStore, *spell) : std::nullopt;
+                const auto player = ESM::FormKey::dynamic("player", 1);
+                if (!fury || reference.mKey != player || effect->mTargets.empty()
+                    || effect->mMagnitude != fury->mFire.mMagnitude || effect->mDuration != fury->mFire.mDuration
+                    || std::ranges::any_of(effect->mTargets, [&](const auto& recipient) {
+                        return std::ranges::none_of(state.mNativeActorValues, [&](const auto& actor) {
+                            return actor.mActor == recipient.first && actor.mOwner == ESM4::ActorValueOwner::NonPlayer;
+                        });
+                    }))
+                    throw std::invalid_argument("saved Wizard's Fury burn no longer resolves");
                 continue;
             }
             const auto base = getOblivionReferenceBaseKey(reference.mKey);
@@ -1294,11 +1324,32 @@ namespace MWWorld
 
     namespace
     {
+        std::optional<WizardsFury> resolveWizardsFury(const ESMStore& store, const ESM4::Spell& spell)
+        {
+            if (!isWizardsFury(spell.mFormKey) || (spell.mFlags & ESM4::Rec_Deleted)
+                || !spell.mData || spell.mData->mType != 0 || spell.mEffects.size() != 3)
+                return std::nullopt;
+            const auto& fire = spell.mEffects[0];
+            const auto& frost = spell.mEffects[1];
+            const auto& shock = spell.mEffects[2];
+            if (fire.mId != ESM::fourCC("FIDG") || frost.mId != ESM::fourCC("FRDG")
+                || shock.mId != ESM::fourCC("SHDG") || !fire.mDuration
+                || !fire.mMagnitude || !frost.mMagnitude || !shock.mMagnitude)
+                return std::nullopt;
+            auto instantFire = fire;
+            instantFire.mDuration = 0;
+            const auto frostDamage = resolveTargetDamage(store, {frost});
+            const auto shockDamage = resolveTargetDamage(store, {shock});
+            if (!resolveTargetDamage(store, {instantFire}) || !frostDamage || !shockDamage)
+                return std::nullopt;
+            return WizardsFury{fire, *frostDamage, *shockDamage};
+        }
+
         std::optional<OblivionTargetDamage> environmentalProjectile(const ESMStore& store, const ESM4::Spell& spell)
         {
             if (const auto fire = areaFire(spell))
                 return resolveTargetDamage(store, {fire->mImpact}, false, true);
-            if (spell.mFormKey == sWeakFireball)
+            if (spell.mFormKey == sWeakFireball || isWizardsFury(spell.mFormKey))
                 return {};
             const auto damage = resolveOblivionTargetSpellDamage(store, spell);
             if (!damage || (damage->mEffectCode != ESM::fourCC("FIDG") && damage->mEffectCode != ESM::fourCC("SHDG")))
@@ -1566,6 +1617,8 @@ namespace MWWorld
             launch.mDuration = 0;
             return resolveTargetDamage(store, {launch}, false, true);
         }
+        if (const auto fury = resolveWizardsFury(store, spell))
+            return fury->mShock;
         return resolveTargetDamage(store, spell.mEffects);
     }
 
@@ -2477,6 +2530,9 @@ namespace MWWorld
                     ? mStore.get<ESM4::Spell>().search(projectile.mSource) : nullptr;
                 const auto fire = spell ? areaFire(*spell) : std::nullopt;
                 const auto* fireball = spell && caster == player ? weakFireballEffect(*spell) : nullptr;
+                const auto* furySpell = isWizardsFury(projectile.mSource) && caster == player
+                    ? mStore.get<ESM4::Spell>().search(projectile.mSource) : nullptr;
+                const auto fury = furySpell ? resolveWizardsFury(mStore, *furySpell) : std::nullopt;
                 if (projectile.mEffectCode == ESM::fourCC("OPEN"))
                 {
                     if (!target.isEmpty() && (target.getType() == ESM::REC_DOOR4 || target.getType() == ESM::REC_CONT4)
@@ -2498,6 +2554,66 @@ namespace MWWorld
                         Log(Debug::Info) << "TES4 Open spell impact: target=" << target.getCellRef().getFormKey().serialize()
                             << " level=" << level << " magnitude=" << projectile.mMagnitude << " opened=" << opened;
                     }
+                }
+                else if (fury)
+                {
+                    const auto flight = projectile;
+                    if (target.isEmpty() || !target.getClass().isActor()
+                        || target.getClass().getCreatureStats(target).isDead())
+                    {
+                        it = projectiles.erase(it);
+                        continue;
+                    }
+                    const auto value = [&](std::uint8_t index) {
+                        return mOblivionCombat->getNonPlayerValue(target, index);
+                    };
+                    if (value(52) != 0 || value(53) != 0)
+                    {
+                        it = projectiles.erase(it);
+                        throw std::runtime_error("native projectile absorption and reflection are not implemented");
+                    }
+                    const float scale = ESM4::difficultyDamage(
+                        flight.mMagnitude / fury->mShock.mMagnitude * std::max(0.f, 1.f - value(64) / 100.f),
+                        MWMechanics::oblivionNormalizedDifficulty(Settings::game().mDifficulty),
+                        ESM4::buildDifficultyDamageMultiplier(settings), ESM4::PlayerDamageRole::Attacker);
+                    const auto resistanceScale = [&](std::uint8_t index) {
+                        return scale * std::max(0.f, 1.f - value(index) / 100.f);
+                    };
+                    const float frost = fury->mFrost.mMagnitude * resistanceScale(fury->mFrost.mResistanceActorValue);
+                    const float shock = fury->mShock.mMagnitude * resistanceScale(fury->mShock.mResistanceActorValue);
+                    const float fireScale = resistanceScale(61);
+                    const auto key = target.getCellRef().getFormKey();
+                    auto adoption = mOblivionCombat->guardLifeAdoption(target);
+                    adoptOblivionActorLife(target);
+                    std::optional<ESM4::RuntimeReferenceState> owner;
+                    if (fireScale > 0)
+                    {
+                        owner = fireEffectOwner(*this, *mOblivionRuntimeState, flight.mCaster);
+                        OblivionEnvironmentalFire burn{flight.mSource, static_cast<float>(fury->mFire.mMagnitude),
+                            static_cast<float>(fury->mFire.mDuration), 0};
+                        if (auto pending = readOblivionEnvironmentalFire(*owner); pending && pending->mSpell == burn.mSpell)
+                            burn.mTargets = std::move(pending->mTargets);
+                        burn.mTargets.insert_or_assign(key, OblivionEnvironmentalFire::Target{fireScale});
+                        writeOblivionEnvironmentalFire(*owner, burn);
+                    }
+                    const auto recovery = resolveOblivionEssentialRecoverySettings(mStore);
+                    if (frost + shock > 0)
+                        mOblivionCombat->changeNonPlayerHealth(target, -(frost + shock), flight.mCaster,
+                            target.getClass().isEssential(target), recovery);
+                    adoption.commit();
+                    it = projectiles.erase(it);
+                    if (owner && !target.getClass().getCreatureStats(target).isDead())
+                    {
+                        findOblivionSavedReference(flight.mCaster)->mCustomState.swap(owner->mCustomState);
+                        if (mOblivionReferenceEffects) mOblivionReferenceEffects->invalidate();
+                    }
+                    if (frost + shock > 0 || fireScale > 0)
+                        ++destructionUses;
+                    Log(Debug::Info) << "TES4 Wizard's Fury impact: target=" << key.serialize()
+                        << " frost=" << frost << " shock=" << shock
+                        << " fire_per_second=" << fury->mFire.mMagnitude * fireScale
+                        << " fire_duration=" << fury->mFire.mDuration;
+                    continue;
                 }
                 else if (fireball)
                 {
@@ -2792,8 +2908,9 @@ namespace MWWorld
         }
         for (const auto& [id, projectile] : state.mNativeMagicProjectiles)
         {
-            if (projectile.mSource == sWeakFireball && projectile.mCaster != ESM::FormKey::dynamic("player", 1))
-                throw std::invalid_argument("saved Weak Fireball flight requires a player caster");
+            if ((projectile.mSource == sWeakFireball || isWizardsFury(projectile.mSource))
+                && projectile.mCaster != ESM::FormKey::dynamic("player", 1))
+                throw std::invalid_argument("saved player spell flight requires a player caster");
             std::optional<OblivionTargetDamage> damage;
             if (std::none_of(state.mNativeActorValues.begin(), state.mNativeActorValues.end(),
                     [&](const auto& actor) { return actor.mActor == projectile.mCaster; }))

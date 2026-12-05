@@ -2517,7 +2517,7 @@ namespace MWMechanics
                             return false;
                         }
                     }
-                    const std::uint8_t skill = touchCharm ? 23 : (target || buoyancy) ? 20 : 25;
+                    const std::uint8_t skill = touchCharm ? 23 : (open || buoyancy) ? 20 : target ? 22 : 25;
                     if (!greaterPower && (spell->mData->mLevel > 4
                         || service->getPlayerIntegerValue(skill) < int(spell->mData->mLevel * 25)))
                     {

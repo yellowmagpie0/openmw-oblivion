@@ -8,10 +8,11 @@ favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — All seven recommendations and University admission
-are complete. Bendu is a Warlock and has completed the University assignments
-through A Plot Revealed. Continue from `MagesGuildMagePlotCompleted` in
-`build/bruma-integration/replay/mages-plot-invisibility-cold-96/user/saves/Bendu_Olo`.
-Take The Bloodworm Helm first, then recover The Necromancer's Amulet.
+are complete. Bendu is a Wizard and has completed the University assignments
+through A Plot Revealed. The Bloodworm Helm is at stage 10. The route to Fort
+Teleman continues from `MagesGuildMageBloodwormHalfway` in
+`build/bruma-integration/replay/mages-plot-completed-cold-97/user/saves/Bendu_Olo`.
+Recover the helm first, then take The Necromancer's Amulet.
 Ambush, The King of Worms, and the Arch-Mage's duties remain ahead.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps.
@@ -1002,3 +1003,29 @@ Bendu remained a Warlock, with about 86 Health and no crime. A fresh process
 restored the completed journal, both new assignments, J'skar alive and
 visible, and Camilla's death. See
 `build/oblivion-compat/mages-guild/plot-revealed-turn-in-96.log`.
+
+## The Bloodworm Helm
+
+Raminus promoted Bendu to Wizard (188F3F) and taught him Wizard's Fury
+(0C4818). Traven's Bloodworm Helm response (00C08C) reached stage 10 and
+revealed Fort Teleman. The baseline displayed the spell in the magic menu
+and rejected it when Bendu pressed Cast.
+
+The original game cast the spell with one electrical projectile. The
+authored spell applies immediate frost and shock damage and a five-second
+fire effect at level one. The isolated original game showed the fire
+effect active after impact and absent after expiry. See
+`build/bruma-integration/replay/original-wizards-fury-98/observations.txt`.
+
+The fork now admits all seven leveled Wizard's Fury records when their
+three target effects resolve. One cast pays one Magicka cost. Frost and
+shock apply on impact with their own resistances, and the caster owns the
+timed fire effects for individual recipients. Destruction spell admission
+checks Destruction skill. At neutral difficulty, the isolated OpenMW cast
+applied 7 frost, 7 shock and 1 fire damage per second for five seconds.
+A fresh process restored the same remaining burn and finished at 19 total
+damage without replaying the projectile. All 3,355 component and 2,427
+engine tests passed with exact inventory agreement.
+See `wizards-fury-runtime-99.log` and
+`wizards-fury-integration-99/verification.json` under
+`build/oblivion-compat/mages-guild`.

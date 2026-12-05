@@ -1239,6 +1239,49 @@ TEST(OblivionMagicContent, WeakFireballLoadsTheAuthoredTimedAreaProjectile)
         *fixture.mStore.get<ESM4::Spell>().search(key)));
 }
 
+TEST(OblivionMagicContent, WizardsFuryRequiresAllThreeAuthoredTargetEffects)
+{
+    const auto define = [](std::uint32_t form, std::uint32_t effect, int resistance, float speed, const char* model) {
+        const auto data = bytes(0x41u) + bytes(7.5f) + bytes(8u) + bytes(2u) + bytes(resistance)
+            + bytes(0u) + bytes(0u) + bytes(speed) + std::string(32, '\0');
+        return record(ESM4::REC_MGEF, form, sub(ESM::fourCC("EDID"), bytes(effect) + '\0')
+            + sub(ESM::fourCC("DATA"), data) + sub(ESM::fourCC("MODL"), std::string(model) + '\0'));
+    };
+    const auto effect = [](std::uint32_t code, std::uint32_t magnitude, std::uint32_t duration, std::uint32_t range) {
+        return sub(ESM::fourCC("EFID"), bytes(code))
+            + sub(ESM::fourCC("EFIT"), bytes(code) + bytes(magnitude) + bytes(0u)
+                + bytes(duration) + bytes(range) + bytes(8u));
+    };
+    const auto makeSpell = [&](std::uint32_t form, std::uint32_t magnitude, std::uint32_t duration, std::uint32_t range) {
+        return record(ESM4::REC_SPEL, form, sub(ESM::fourCC("SPIT"), bytes(0u) + bytes(14u) + bytes(0u) + bytes(1u))
+            + effect(ESM::fourCC("FIDG"), 1, duration, 2)
+            + effect(ESM::fourCC("FRDG"), magnitude, 0, range)
+            + effect(ESM::fourCC("SHDG"), magnitude, 0, 2));
+    };
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, {
+        define(0x1872, ESM::fourCC("FIDG"), 61, 1.f, "MagicEffects\\Fireball.NIF"),
+        define(0x187b, ESM::fourCC("FRDG"), 62, 1.f, "MagicEffects\\frostCloud.NIF"),
+        define(0x189b, ESM::fourCC("SHDG"), 68, 2.f, "MagicEffects\\shockbolt.NIF"),
+        makeSpell(0xc4818, 7, 5, 2), makeSpell(0xc481e, 30, 15, 2), makeSpell(0xc481f, 7, 5, 2)});
+    const auto projectile = [&](std::uint32_t form) {
+        const auto& spell = *fixture.mStore.get<ESM4::Spell>().search(ESM::FormKey::content("oblivion.esm", form));
+        return MWWorld::resolveOblivionTargetSpellDamage(fixture.mStore, spell);
+    };
+    for (const auto form : {0xc4818u, 0xc481eu})
+    {
+        const auto resolved = projectile(form);
+        ASSERT_TRUE(resolved);
+        EXPECT_EQ(resolved->mEffectCode, ESM::fourCC("SHDG"));
+        EXPECT_FLOAT_EQ(resolved->mMagnitude, form == 0xc4818 ? 7.f : 30.f);
+        EXPECT_FLOAT_EQ(resolved->mProjectileSpeedFactor, 2.f);
+    }
+    EXPECT_FALSE(projectile(0xc481f));
+    fixture.load("patch.esp", {"oblivion.esm"}, {makeSpell(0xc4818, 7, 5, 1), makeSpell(0xc481e, 30, 0, 2)});
+    EXPECT_FALSE(projectile(0xc4818));
+    EXPECT_FALSE(projectile(0xc481e));
+}
+
 TEST(OblivionMagicContent, BuoyancyLoadsBothEffectsAndOneManualMagickaCost)
 {
     constexpr auto breath = ESM::fourCC("WABR");
