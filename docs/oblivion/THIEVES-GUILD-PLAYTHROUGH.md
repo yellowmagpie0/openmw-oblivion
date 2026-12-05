@@ -776,7 +776,18 @@ In the earned replay from the Anvil checkpoint, Orrin used the pillar,
 disabled the passage blocker, opened the wall panel, and advanced the
 journal to stage 13 through his package completion script.
 
-**Current checkpoint** — `ThievesLexSecretRouteOpened.omwsave` in
+## Taking Care of Lex and Dairihill's desk
+
+Bendu followed Orrin's passage into the private quarters, opened the
+second movable pillar (02D6FE), and reached Dairihill's office while she
+was in the dining hall. He picked the office door and the desk while
+crouched and took only the List of Candidates. Its inventory script
+advanced the journal to stage 20. The before and after saves confirm
+both picked locks, the transfer of one letter owned by Dairihill, and
+zero bounty or reported crimes.
+
+**Current checkpoint** — `ThievesLexCandidatesStolen.omwsave` in
 `build/bruma-integration/replay/thieves-lex-orrin-recovered-66/user/saves/Bendu_Olo`.
-Follow the passage to Dairihill's desk. Taking Care of Lex and the Gray
-Fox's assignments remain open through the guildmaster handoff.
+Bendu has the original letter and 1,554 gold. Leave the castle and ask
+the Stranger in Anvil to forge the letter. Taking Care of Lex and the
+Gray Fox's assignments remain open through the guildmaster handoff.
