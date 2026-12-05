@@ -668,8 +668,24 @@ to stage 40. Bendu also kept his promise to unlock Larthjar's door, setting
 the escape flag. `scripts/verify_thieves_guild_lost_histories_jail.py` checks
 those saves and the flag.
 
-**Current checkpoint** — `ThievesLostHistoriesLarthjarDoorOpen.omwsave` in
+## Lost Histories and Amusei's rescue
+
+Bendu pulled the Strange Candle (083434) and passed the sliding wall before
+it closed. He reached the wine cellar, opened the second wall with its
+turn handle (056132), then opened the secret barrel with the other candle
+(02E8D8). Approaching the blood beyond the barrel brought out the Pale Lady.
+She detected Bendu even after he used the Chameleon scroll. He found
+Theranis's body at stage 45 and used a lockpick to open Amusei's portcullis
+(08343E). The first attempt succeeded and he left the Pale Lady alive.
+
+Amusei's dialogue advanced the quest to stage 50 and sent Larthjar to his
+new bed. Amusei followed Bendu through the barrel passage and crossed the
+wine cellar door into the dining hall. The Pale Lady stayed behind.
+`scripts/verify_thieves_guild_lost_histories_cellar.py` checks the secret
+barrel, the picked portcullis, the clean crime record, and the escort.
+
+**Current checkpoint** — `ThievesLostHistoriesAmuseiDiningHall.omwsave` in
 `build/bruma-integration/replay/thieves-misdirection-complete-cold-61/user/saves/Bendu_Olo`.
-Bendu has 1,033 gold, ten lockpicks, and zero bounty. Follow the blood
-trail to the wine cellar and get Amusei out. The remainder of Lost Histories
-and every later commission remain open.
+Bendu has 1,033 gold, ten lockpicks, and zero bounty. Lead Amusei through the
+castle and recover the book. The remainder of Lost Histories and every
+later commission remain open.
