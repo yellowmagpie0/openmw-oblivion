@@ -811,8 +811,16 @@ crouched. The seal stayed in place and its script turned the forgery
 into one sealed letter, advancing the journal to stage 50. The earned
 save confirms seven lockpicks, zero bounty, and no reported crimes.
 
-**Current checkpoint** — `ThievesLexLetterSealed.omwsave` in
+## Taking Care of Lex and the Countess's orders
+
+Bendu returned to Castle Anvil and waited for the Countess's public
+audience. He took the sealed letter directly to Millona Umbranox.
+Her New Guard Captain response (098399) took the sealed letter and
+issued one set of Transfer Orders at stage 80. The save confirms
+the exchange, 1,054 gold, and zero bounty.
+
+**Current checkpoint** — `ThievesLexTransferOrders.omwsave` in
 `build/bruma-integration/replay/thieves-lex-orrin-recovered-66/user/saves/Bendu_Olo`.
-Deliver the sealed letter to Countess Umbranox in Castle Anvil.
-Taking Care of Lex and the Gray Fox's assignments remain open
-through the guildmaster handoff.
+Deliver the orders to Hieronymus Lex in the Imperial City and report
+back to S'krivva. The Gray Fox's assignments remain open through the
+guildmaster handoff.
