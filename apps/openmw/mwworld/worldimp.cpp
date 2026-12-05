@@ -8120,6 +8120,42 @@ namespace MWWorld
             mPhysics->commitActorRagdollSnapshots(*preparedPhysics);
     }
 
+    void World::addOblivionDeathItems(const ESM::FormKey& actorKey)
+    {
+        if (actorKey == ESM::FormKey::dynamic("player", 1))
+            return;
+        const auto* life = mOblivionCombat->findActorLife(actorKey);
+        if (!life || life->mPhase != ESM4::ActorLifePhase::Dead)
+            return;
+        ESM::FormId deathItem;
+        if (const auto* npc = mStore.search<ESM4::Npc>(life->mBase))
+            deathItem = npc->mDeathItem;
+        else if (const auto* creature = mStore.search<ESM4::Creature>(life->mBase))
+            deathItem = creature->mDeathItem;
+        if (deathItem.isZeroOrUnset())
+            return;
+
+        auto actor = oblivionActorQuerySubject(actorKey).value_or(Ptr{});
+        const ESM::FormKeyResolver resolver(mContentFiles);
+        if (actor.isEmpty() && actorKey.isContent())
+        {
+            // A pending event can be restored before the corpse's cell is resident.
+            const auto* record = mStore.getFormKeyIndex().resolve(actorKey);
+            if (record && record->mParent)
+                if (const auto cell = resolver.toFormId(*record->mParent))
+                    static_cast<void>(mWorldModel.getCell(ESM::RefId(*cell)));
+            actor = oblivionActorQuerySubject(actorKey).value_or(Ptr{});
+        }
+        if (actor.isEmpty())
+            return;
+
+        const int level = actor.getClass().getCreatureStats(actor).getLevel();
+        // INAM rolls at the dying actor's level. Scripted AddItem rolls at the player's level.
+        const auto items = expandOblivionLevelledItems(mStore, {{deathItem.toUint32(), 1}}, level, mPrng);
+        for (const auto& item : items)
+            oblivionAddNativeInventoryItem(actor, resolver.toFormKey(ESM::FormId::fromUint32(item.item)), item.count);
+    }
+
     bool World::isOblivionPlayerMurder(const ESM4::RuntimeActorDeathEvent& event)
     {
         const auto player = ESM::FormKey::dynamic("player", 1);
@@ -8159,9 +8195,10 @@ namespace MWWorld
                 const auto event = mOblivionCombat->takeNextDeathEvent();
                 if (!event)
                     break;
-                // Consumption precedes callback execution. Callback-created
+                // Consumption precedes loot and callback execution. Callback-created
                 // deaths append behind existing work; callback saves cannot
                 // replay this event after a restart.
+                addOblivionDeathItems(event->mActor);
                 if (isOblivionPlayerMurder(*event))
                     mOblivionScriptManager->notifyPlayerMurder();
                 const bool handled = mOblivionScriptManager->dispatchObjectEvent(

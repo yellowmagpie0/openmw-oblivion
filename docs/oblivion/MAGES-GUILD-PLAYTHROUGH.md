@@ -9,10 +9,10 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — All seven recommendations and University admission
 are complete. Bendu is a Wizard and has completed the University assignments
-through The Bloodworm Helm. Continue from `MagesGuildMageBloodwormReadyForAmulet`
-in `build/bruma-integration/replay/mages-bloodworm-armor-fixed-105/user/saves/Bendu_Olo`.
-Ask Traven about The Necromancer's Amulet. Ambush, Confront the King, and
-Alchemy Acquisitions remain ahead.
+through The Necromancer's Amulet. Continue from `MagesGuildMageAmuletCompleted`
+in `build/bruma-integration/replay/mages-amulet-death-items-fixed-109/user/saves/Bendu_Olo`.
+Ask Traven for the Ambush assignment. Confront the King and Alchemy
+Acquisitions follow Ambush.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps. Part of
 Irlav Jarol's corpse clips into the floor in Fort Teleman.
@@ -1058,3 +1058,38 @@ rank, full Health, no crime, and the Amulet assignment at stage 0. All
 agreement. See `bloodworm-turn-in-runtime-105.log` and
 `bloodworm-leveled-reward-integration-104/verification.json` under
 `build/oblivion-compat/mages-guild`.
+
+## The Necromancer's Amulet
+
+Traven's assignment (00C08A) advanced the journal to stage 10, revealed
+Fort Ontus, and unlocked its entrance. Bendu travelled from Bleak Flats
+Cave on foot and followed the road up to the fort. Approaching the gate
+advanced stage 20. The first-level mages were neutral on entry. Bendu
+opened the Understreets portcullis using the linked lever (0A2199).
+
+Caranya's amulet response (0146C8) cleared her essential status and
+started combat. Two casts of Wizard's Fury killed her. The baseline
+corpse contained her clothes and gold, and the journal stayed at stage
+20. The original executable supplied the level-25 amulet (07BE2B) on
+the death of level-30 Caranya with a level-one player. A second death
+after setting Caranya to level ten added the level-ten amulet (07BE28).
+See `build/bruma-integration/replay/original-amulet-107/observations.txt`.
+
+Native death events now add the dying actor's death-item list to its
+inventory using its own level. The corrected process loaded the same
+pre-fight save and repeated the dialogue and two casts. The corpse held
+exactly one 07BE2B. Taking it advanced stage 30. On returning to the
+first level, all five mages changed factions. Bendu used Wizard's Fury
+against three hostiles, escaped by the main entrance, and restored full
+Health with Heal Minor Wounds. The crime ledger and murderer flag stayed
+clear through the recovery checkpoint. All 3,355 component and 2,428
+engine tests passed with exact inventory agreement. See
+`amulet-death-items-baseline-106.log`, `amulet-death-items-fixed-109.log`
+and `amulet-death-items-exact-109/verification.json` under
+`build/oblivion-compat/mages-guild`.
+
+Traven's response (0146CD) removed the amulet, cleared the quest-object
+flags on all six variants, and set stage 100. A fresh process restored
+the finished journal, Caranya's death and the looted corpse, Fame 19,
+Wizard rank, full Health, and no crime. Ambush was running at stage 0.
+See `build/oblivion-compat/mages-guild/amulet-turn-in-runtime-110.log`.
