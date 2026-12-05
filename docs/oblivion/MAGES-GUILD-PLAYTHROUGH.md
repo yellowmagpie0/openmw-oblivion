@@ -7,12 +7,12 @@ activation and magic controls. Learn quest spells as they become available and
 favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
-**Current checkpoint** — All seven recommendations and University admission
-are complete. Bendu is a Wizard and has completed the University assignments
-through The Necromancer's Amulet. Continue from `MagesGuildMageAmuletCompleted`
-in `build/bruma-integration/replay/mages-amulet-death-items-fixed-109/user/saves/Bendu_Olo`.
-Ask Traven for the Ambush assignment. Confront the King and Alchemy
-Acquisitions follow Ambush.
+**Current checkpoint** — Bendu is a Master-Wizard and has completed all seven
+recommendations and the University assignments through Ambush. Continue from
+`MagesGuildMageAmbushCompleted` in
+`build/bruma-integration/replay/mages-amulet-completed-cold-110/user/saves/Bendu_Olo`.
+Confront the King is running at stage 0. Speak to Traven about the final
+assignment and complete Alchemy Acquisitions after returning to the University.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps. Part of
 Irlav Jarol's corpse clips into the floor in Fort Teleman.
@@ -1093,3 +1093,40 @@ flags on all six variants, and set stage 100. A fresh process restored
 the finished journal, Caranya's death and the looted corpse, Fame 19,
 Wizard rank, full Health, and no crime. Ambush was running at stage 0.
 See `build/oblivion-compat/mages-guild/amulet-turn-in-runtime-110.log`.
+
+## Ambush
+
+Raminus promoted Bendu to Master-Wizard (188F3E). Traven assigned Ambush
+through the Tasks and Go on responses (0151F8 and 0366ED). Stage 10 revealed
+Silorn and placed the Colossal Black Soul Gem (015208) on Falcar. Bendu
+approached from Bloodcrust Cavern, followed Thalfin to the briefing point,
+and reached stage 20 through her forced conversation. Bendu ordered Thalfin
+and Iver to fight up close and Merete to keep her distance. All three reached
+their positions, and the necromancers came out. The battlemages defeated the
+escort and survived. Falcar fled into Silorn Crevon, advancing stage 30 and
+allowing Bendu to enter through the main door.
+
+Bendu used Wizard's Fury against the necromancers and Heal Minor Wounds
+between fights. In Silorn Sedorseli, his Open spell and Security skill were
+too low for the medium gate. He opened the alternate route with the press
+block and pressure plates. He returned to the upper level of Silorn,
+activated press block 05164F, and jumped over the railing to the lower
+bridge. Both bridge gates opened and Bendu crossed them to Silorn Crevon.
+
+Falcar's forced greeting (01544A) started the duel. Bendu defeated him in
+three casts of Wizard's Fury and opened his corpse from the side at close
+range. Taking the Colossal Black Soul Gem advanced stage 90 and unlocked
+the return shortcut (051636). The recovery save shows Falcar dead, all
+three battlemages alive, and no crime. See `ambush-checkpoints-110.log`
+and `ambush-silorn-switches-110.log` under
+`build/oblivion-compat/mages-guild`.
+
+Bendu used the shortcut back into Silorn, dropped from the upper bridge to
+the entrance passage, and returned to the University at full Health. After
+waiting for Traven's daytime Council Chambers schedule, Bendu turned in the
+gem through the Black Soul Gem topic (015459). The response removed one gem,
+set stage 100, and started Confront the King. Fame reached 20, rank stayed
+Master-Wizard, and the crime ledger stayed clear. A fresh process restored
+that state, including Falcar's death, the surviving battlemages, and the
+unlocked shortcut. See
+`build/oblivion-compat/mages-guild/ambush-turn-in-runtime-111.log`.
