@@ -5,6 +5,7 @@
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadpack.hpp>
 #include <components/esm4/loadmisc.hpp>
+#include <components/esm4/loadslgm.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <components/esm4/aiphase.hpp>
 #include <gtest/gtest.h>
@@ -769,7 +770,7 @@ TEST(OblivionItemScriptTransfer, RestoreClearAndMissingSourceRejectStalePublicat
     EXPECT_FALSE(beforeClear->commit());
 }
 
-TEST(OblivionQuestItems, ReleasingArmorWeaponAndMiscellaneousObjectRestoresWeightAndPersistsFlags)
+TEST(OblivionQuestItems, ReleasingNativeInventoryItemsRestoresWeightAndPersistsFlags)
 {
     TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, ownershipRecords(), 4);
     auto& world = fixture.mWorld;
@@ -799,8 +800,10 @@ TEST(OblivionQuestItems, ReleasingArmorWeaponAndMiscellaneousObjectRestoresWeigh
     ESM4::Armor helm{};
     helm.mArmorFlags = ESM4::Armor::TES4_Head;
     check(helm, 0xb12, 4.f);
+    check(ESM4::SoulGem{}, 0xb13, 1.f);
     const auto restored = ESM4::RuntimeState::deserializeBinary(world.captureOblivionRuntimeState().serializeBinary());
     EXPECT_FALSE(restored.mQuestBookFlags.at(key(0xb10)));
     EXPECT_FALSE(restored.mQuestBookFlags.at(key(0xb11)));
     EXPECT_FALSE(restored.mQuestBookFlags.at(key(0xb12)));
+    EXPECT_FALSE(restored.mQuestBookFlags.at(key(0xb13)));
 }

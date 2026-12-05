@@ -7,13 +7,12 @@ activation and magic controls. Learn quest spells as they become available and
 favor spell solutions and spell combat. The initial Warrior baseline starts
 from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
-**Current checkpoint** — Bendu is a Master-Wizard and has completed all seven
-recommendations and the University assignments through Ambush. Mannimarco is
-dead and Confront the King is at stage 30. Continue from
-`MagesGuildMageKingMannimarcoDefeated` in
-`build/bruma-integration/replay/mages-king-encounter-guided-119/user/saves/Bendu_Olo`.
-Return through the unlocked Echo Cave shortcut and report to Raminus Polus.
-Alchemy Acquisitions follows his promotion.
+**Current checkpoint** — Bendu is Arch-Mage. All seven recommendations and
+the University assignments through Confront the King are complete. Raminus
+referred Bendu to Julienne Fanis for Alchemy Acquisitions, now at stage 10.
+Continue from `MagesGuildMageKingArchMage` in
+`build/bruma-integration/replay/mages-king-archmage-fixed-121/user/saves/Bendu_Olo`.
+Verify Julienne's briefing and the ingredient chest in the Arch-Mage's quarters.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
 the apprentice robe's worn enchantment remain fidelity gaps. Part of
 Irlav Jarol's corpse clips into the floor in Fort Teleman.
@@ -1191,4 +1190,21 @@ process retained the defeated actor, stage 30 and the unlocked shortcut. All
 3,355 component and 2,430 engine tests passed with exact inventory agreement.
 See `king-guided-runtime-119.log`, `king-defeated-cold-120.log`, and
 `king-guided-encounter-exact-119/verification.json` under
+`build/oblivion-compat/mages-guild`.
+
+Bendu returned through the trap door and dropped from the upper ledge to the
+first cave's ordinary exit route. He travelled to the Arcane University.
+Raminus's greeting (01648C) completed the journal at stage 100, promoted Bendu
+to Arch-Mage, raised Fame to 23, awarded the hood and robe, and enabled the
+enchanting and spellmaking stations. The baseline deferred the quest-item
+release for the Colossal Black Soul Gem (015208).
+
+The soul gem now uses the existing quest-item override for both item definition
+and encumbrance. In the actual replay from outside the tower, Raminus's result
+saved `SetQuestObject` with flag zero for that base. The filled gem (007E9D)
+was still in Bendu's inventory. Asking about Ingredient Collection advanced
+Alchemy Acquisitions to stage 10 and unlocked the chest (129BEB). All 3,355
+component and 2,430 engine tests passed with exact inventories. See
+`king-archmage-baseline-119.log`, `king-archmage-fixed-121.log`, and
+`king-soulgem-exact-121/verification.json` under
 `build/oblivion-compat/mages-guild`.

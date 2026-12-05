@@ -1119,7 +1119,8 @@ namespace MWWorld
             result.mType = ESM4::InventoryItemType::SoulGem;
             result.mValue = clampInteger<std::int32_t>(gem->mData.value);
             result.mWeight = gem->mData.weight;
-            result.mQuestItem = (gem->mFlags & ESM4::Rec_Persistent) != 0;
+            result.mQuestItem = world ? isOblivionQuestInventoryItem(*world, *gem)
+                                      : (gem->mFlags & ESM4::Rec_Persistent) != 0;
             result.mConsumable = gem->mSoul != 0;
         }
         else if (const ESM4::Weapon* weapon = store.get<ESM4::Weapon>().search(id))
