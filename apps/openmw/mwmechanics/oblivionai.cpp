@@ -232,6 +232,15 @@ namespace MWMechanics
                         && location.mReferenceKey.isNull() && location.mRadius == 0));
         }
 
+        bool findsPlayerInCurrentCell(const ESM4::AIPackage& package)
+        {
+            return package.mPackageType == ESM4::AIPackageType::Find
+                && package.mLocationData.mKind == ESM4::PackageLocationKind::CurrentLocation
+                && package.mLocationData.mRadius == 0
+                && package.mTargetData.mKind == ESM4::PackageTargetKind::SpecificReference
+                && ESM4::runtimeReferenceKey(package.mTargetData.mReferenceKey) == ESM::FormKey::dynamic("player", 1);
+        }
+
         bool searchesForCreatureGroup(const MWWorld::ESMStore& store, const ESM4::AIPackage& package)
         {
             if (package.mPackageType != ESM4::AIPackageType::Find
@@ -5920,7 +5929,9 @@ namespace MWMechanics
                 return;
             }
             // The cast gesture and its release need the resident caster.
-            if (useIdleAtLocation(*current) || packageSelfWeakness(mWorld.mStore, *current)) return;
+            if (useIdleAtLocation(*current) || packageSelfWeakness(mWorld.mStore, *current)
+                || findsPlayerInCurrentCell(*current))
+                return;
             // Keep resident activation and conversation actions pending. An ordinary
             // scheduled NPC visit can end offscreen once its window has elapsed.
             if (live.mState.mPackageType == ESM4::AIPackageType::Find
@@ -8628,6 +8639,21 @@ namespace MWMechanics
                     false, true, false, false, true });
                 return true;
             }
+            if (findsPlayerInCurrentCell(*current))
+            {
+                // This package waits where it was selected until the player visits.
+                // Its dialogue is committed after actor iteration once the player is in reach.
+                const auto player = mWorld.getPlayerPtr();
+                if (highProcess && !player.isEmpty() && player.isInCell() && cellKey(actor) == cellKey(player))
+                {
+                    const float range = findTargetRange(*current, player);
+                    if (distanceSquared(actor.getRefData().getPosition().asVec3(),
+                            player.getRefData().getPosition().asVec3()) > range * range
+                        || !getLOS(actor, player))
+                        approachCombatTarget(actor, player, duration);
+                }
+                return false;
+            }
             // A Find package targeting a native NPC owns a conversation action.
             // Leave Act persisted until the callback-safe commit pass consumes it.
             if (live.mState.mPackageType == ESM4::AIPackageType::Find
@@ -10432,12 +10458,13 @@ namespace MWMechanics
                             > sArrivalTolerance * sArrivalTolerance));
             const auto savedTarget = references.find(saved.mTarget);
             // A misplaced Find could finish in the seeker's starting cell before approaching its target.
-            const bool retryFind = saved.mHasDestination && selected && findsReferenceWithoutFixedLocation(*selected)
-                && selected->mLocationData.mKind == ESM4::PackageLocationKind::EditorLocation
-                && saved.mPhase == ESM4::PackagePhase::Complete && saved.mDestinationCell == saved.mCell
-                && savedTarget != references.end() && savedTarget->second->mEnabled && !savedTarget->second->mDeleted
-                && savedTarget->second->mCell != saved.mCell
-                && saved.mDestinationPosition == saved.mLastValidPosition;
+            const bool retryFind = selected && saved.mPhase == ESM4::PackagePhase::Complete
+                && (findsPlayerInCurrentCell(*selected)
+                    || (saved.mHasDestination && findsReferenceWithoutFixedLocation(*selected)
+                        && selected->mLocationData.mKind == ESM4::PackageLocationKind::EditorLocation
+                        && saved.mDestinationCell == saved.mCell && saved.mDestinationPosition == saved.mLastValidPosition
+                        && savedTarget != references.end() && savedTarget->second->mEnabled
+                        && !savedTarget->second->mDeleted && savedTarget->second->mCell != saved.mCell));
             if (reanchorWander || retryFind)
             {
                 live.mState.mPhase = ESM4::PackagePhase::Resolve;

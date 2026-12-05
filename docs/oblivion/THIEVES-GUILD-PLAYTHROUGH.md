@@ -215,9 +215,40 @@ save restoration with a completed scripted Find and Travel. The game
 binary SHA-256 was
 `6bcb9b51fd6955f3b824bdca3537abec74523702a30576ed74aceef38745f734`.
 
-**Current checkpoint** — `ThievesElvenMethredhelReleased.omwsave` in
-`build/bruma-integration/replay/thieves-elven-methredhel-fixed-17/user/saves/Bendu_Olo`
-reaches stage 30 with the bust still in Bendu's inventory. Methredhel's
-Find package targets Bendu but completed at her own location in
-Amantius's house. Verify its intended search behavior and reach her
-warning before planting the bust and following Lex's investigation.
+## The Elven Maiden and Methredhel's warning
+
+In `thieves-elven-methredhel-fixed-17`, the released Find package
+completed in Amantius's house while Bendu stood on the Waterfront.
+Bendu returned to the Temple District, picked Amantius's front-door
+lock, and spoke to Methredhel directly. Her authored responses reached
+stage 50 and explained how to plant the bust. `ThievesElvenAmantiusSearch`
+and `ThievesElvenMethredhelWarned` preserve the before and after states.
+
+An independent run of the original executable staged Methredhel in
+Myvryna's interior and Bendu in the Garden of Dareloth. She held her
+position while the player waited two game hours. She opened the warning
+when the player joined her inside. Captures are under
+`build/oblivion-compat/thieves-guild/methredhel-find-original-02`.
+The released Find package targets Player with Current Location and
+zero search radius. The fork now keeps that local greeting pending
+offscreen and approaches the player within the same cell.
+
+The first recovery attempt kept the remote greeting pending, but the
+save taken after entering Amantius's house retained an obsolete
+destination above the settled actor. The follow-up restores the pending
+greeting from its completed phase even after the actor has settled.
+
+The final build cold-loaded both stage-30 checkpoints. Methredhel waited
+in Amantius's house in `thieves-elven-find-remote-21`, then initiated
+her original warning on room load in `thieves-elven-find-reload-22`.
+Bendu followed all four dialogue choices through the instructions and
+reached the same stage 50 as in the manual conversation.
+`scripts/verify_thieves_guild_elven_warning.py` checks the five earned
+saves. `methredhel-find-engine-13` passed 104 selected engine tests.
+The game binary SHA-256 was
+`9299da2184ad091f43c53b802e8e67c5414995c92c5f7b10f37ac3f794b6cf51`.
+
+**Current checkpoint** — Resume `ThievesElvenAutomaticWarning.omwsave`
+in `build/bruma-integration/replay/thieves-elven-find-reload-22/user/saves/Bendu_Olo`.
+Plant the bust in Myvryna's cupboard, win Lex's cooperation, and follow
+his investigation through Armand's turn-in.
