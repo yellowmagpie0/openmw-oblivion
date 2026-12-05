@@ -3559,17 +3559,31 @@ namespace MWWorld
                 if (nativeInventoryOwner(actor))
                 {
                     const auto count = boundedCount(argument(itemArg + 1));
-                    const int added = mWorld.oblivionAddNativeInventoryItem(actor, *item, count);
-                    if (added > 0)
+                    const auto* list = count > 0 ? mStore.get<ESM4::LevelledItem>().search(*item) : nullptr;
+                    const auto add = [&](const ESM::FormKey& base, int quantity) {
+                        const int added = mWorld.oblivionAddNativeInventoryItem(actor, base, quantity);
+                        const std::string listContext = list ? " list=" + item->serialize() : std::string{};
+                        trace(name + " owner=" + owner.serialize() + listContext + " item=" + base.serialize()
+                            + " count=" + std::to_string(added));
+                        if (added > 0)
+                        {
+                            auto inventory = mWorld.captureOblivionInventory(actor);
+                            if (auto* current = referenceState(owner))
+                                current->mInventory = std::move(inventory);
+                            dispatchBaseEvent(base, "onadd", owner);
+                        }
+                    };
+                    if (list)
                     {
-                        auto inventory = mWorld.captureOblivionInventory(actor);
-                        if (auto* current = referenceState(owner))
-                            current->mInventory = std::move(inventory);
+                        const auto player = mWorld.getPlayerPtr();
+                        const int level = player.getClass().getCreatureStats(player).getLevel();
+                        const auto rewards = expandOblivionLevelledItems(
+                            mStore, {{list->mId.toUint32(), count}}, level, mWorld.mPrng);
+                        for (const auto& reward : rewards)
+                            add(mResolver.toFormKey(ESM::FormId::fromUint32(reward.item)), reward.count);
                     }
-                    trace(name + " owner=" + owner.serialize() + " item=" + item->serialize()
-                        + " count=" + std::to_string(added));
-                    if (added > 0)
-                        dispatchBaseEvent(*item, "onadd", owner);
+                    else
+                        add(*item, count);
                     return std::int64_t(0);
                 }
             }

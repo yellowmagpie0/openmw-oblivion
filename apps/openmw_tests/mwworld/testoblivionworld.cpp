@@ -1539,6 +1539,42 @@ namespace
         EXPECT_EQ(world.oblivionPlayerItemCount(listKey), 0);
     }
 
+    TEST(OblivionWorldTest, ScriptAddItemResolvesLevelledRewardForNativeNpcInventory)
+    {
+        NativeWorldFixture fixture;
+        auto& world = fixture.mWorld;
+        ESM4::RuntimeState seed;
+        seed.mPlayer.mCell = ESM::FormKey::content("headless.esm", 1);
+        prepareNativeSnapshotPlayer(fixture, seed);
+        auto& cell = world.getWorldModel().getCell(ESM::RefId(ESM::FormId{1, 0}));
+        world.getPlayer().setCell(&cell);
+        world.getPlayerPtr().getClass().getCreatureStats(world.getPlayerPtr()).setLevel(1);
+        const auto unplaced = addNativeNpc(fixture, 0x900);
+        const auto actor = unplaced.getCell()->moveTo(unplaced, &cell);
+        world.getWorldModel().registerPtr(actor);
+        actor.getClass().getCreatureStats(actor).setLevel(25);
+        const auto weapon = addEquipmentWeapon(fixture);
+        addEquipmentWeapon(fixture, 0x941);
+
+        ESM4::LevelledItem list{};
+        list.mId = {0x980, 0};
+        const auto listKey = ESM::FormKey::content("headless.esm", 0x980);
+        list.mLvlObject.push_back({1, 0, ESM::FormId{0x940, 0}.toUint32(), 2, 0});
+        list.mLvlObject.push_back({5, 0, ESM::FormId{0x941, 0}.toUint32(), 1, 0});
+        world.getStore().getWritable<ESM4::LevelledItem>().insertStatic(list, listKey);
+        MWWorld::OblivionScriptManager host(world, world.getStore(), {"headless.esm"});
+        ObScript::RuntimeContext context;
+        context.mSelf = actor.getCellRef().getFormKey();
+        const std::vector<ObScript::Value> args{ObScript::ReferenceValue{listKey, {}}, std::int64_t(3)};
+        ASSERT_NO_THROW(host.call("AddItem", {}, args, context, {}));
+
+        const auto inventory = world.captureOblivionInventory(actor);
+        ASSERT_EQ(inventory.size(), 1u);
+        EXPECT_EQ(inventory.front().mBase, weapon);
+        EXPECT_EQ(inventory.front().mCount, 6);
+        EXPECT_EQ(world.oblivionPlayerItemCount(weapon), 0);
+    }
+
     TEST(OblivionWorldTest, NativeScriptAddItemZeroCountDoesNotConstructInventoryOrAuthority)
     {
         NativeWorldFixture fixture;

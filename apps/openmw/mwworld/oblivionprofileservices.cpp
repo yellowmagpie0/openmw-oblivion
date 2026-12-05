@@ -1029,7 +1029,8 @@ namespace MWWorld
             result.mType = ESM4::InventoryItemType::Armor;
             result.mValue = clampInteger<std::int32_t>(armor->mData.value);
             result.mWeight = armor->mData.weight;
-            result.mQuestItem = (armor->mFlags & ESM4::Rec_Persistent) != 0;
+            result.mQuestItem = world ? isOblivionQuestInventoryItem(*world, *armor)
+                                     : (armor->mFlags & ESM4::Rec_Persistent) != 0;
             result.mMaxCondition
                 = armor->mData.health == 0 ? -1 : clampInteger<std::int32_t>(armor->mData.health);
             const std::uint16_t capacity = enchantmentCapacity(armor->mEnchantment, armor->mEnchantmentPoints);

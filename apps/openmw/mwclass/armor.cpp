@@ -26,7 +26,9 @@
 #include "../mwworld/containerstore.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/inventorystore.hpp"
+#include "../mwworld/oblivioninteraction.hpp"
 #include "../mwworld/ptr.hpp"
+#include "../mwworld/worldimp.hpp"
 
 #include "../mwmechanics/actorutil.hpp"
 #include "../mwmechanics/creaturestats.hpp"
@@ -274,7 +276,8 @@ namespace MWClass
 
         // get armor type string (light/medium/heavy)
         std::string typeText;
-        if (ref->mBase->mData.mWeight == 0)
+        const float weight = getWeight(ptr);
+        if (weight == 0)
         {
             // no type
         }
@@ -303,7 +306,7 @@ namespace MWClass
 
         if (!typeText.empty())
         {
-            text += "\n#{sWeight}: " + MWGui::ToolTips::toString(ref->mBase->mData.mWeight) + " (";
+            text += "\n#{sWeight}: " + MWGui::ToolTips::toString(weight) + " (";
             text += typeText;
             text += ')';
         }
@@ -507,6 +510,9 @@ namespace MWClass
     float Armor::getWeight(const MWWorld::ConstPtr& ptr) const
     {
         const MWWorld::LiveCellRef<ESM::Armor>* ref = ptr.get<ESM::Armor>();
+        if (ref->mBase->mId.getIf<ESM::FormId>())
+            if (const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull()))
+                return MWWorld::oblivionQuestItemWeight(*world, ref->mBase->mId, ref->mBase->mData.mWeight);
         return ref->mBase->mData.mWeight;
     }
 }

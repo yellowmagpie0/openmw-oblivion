@@ -9,13 +9,13 @@ from the [Bruma enrollment run](AZURA-GLOW-DUST.md).
 
 **Current checkpoint** — All seven recommendations and University admission
 are complete. Bendu is a Wizard and has completed the University assignments
-through A Plot Revealed. The Bloodworm Helm is at stage 10. The route to Fort
-Teleman continues from `MagesGuildMageBloodwormHalfway` in
-`build/bruma-integration/replay/mages-plot-completed-cold-97/user/saves/Bendu_Olo`.
-Recover the helm first, then take The Necromancer's Amulet.
-Ambush, The King of Worms, and the Arch-Mage's duties remain ahead.
+through The Bloodworm Helm. Continue from `MagesGuildMageBloodwormReadyForAmulet`
+in `build/bruma-integration/replay/mages-bloodworm-armor-fixed-105/user/saves/Bendu_Olo`.
+Ask Traven about The Necromancer's Amulet. Ambush, Confront the King, and
+Alchemy Acquisitions remain ahead.
 Earana's linked spell quest remains available. Caminalda's NPC casting and
-the apprentice robe's worn enchantment remain fidelity gaps.
+the apprentice robe's worn enchantment remain fidelity gaps. Part of
+Irlav Jarol's corpse clips into the floor in Fort Teleman.
 
 ## Bruma Recommendation
 
@@ -1028,4 +1028,33 @@ damage without replaying the projectile. All 3,355 component and 2,427
 engine tests passed with exact inventory agreement.
 See `wizards-fury-runtime-99.log` and
 `wizards-fury-integration-99/verification.json` under
+`build/oblivion-compat/mages-guild`.
+
+Bendu discovered Fort Teleman on foot from Fort Blueblood. Entering the
+fort set stage 20. He defeated six necromancers on the first level and
+fought necromancers, scamps, and the Dremora guard deeper inside with
+Wizard's Fury. He restored Health with Heal Minor Wounds.
+
+Irlav's corpse opened from close range. The baseline ran the corpse
+script (08674A), advanced its one-time guard, and added zero items from
+the leveled helm list (07BE44). In the original game the corpse yielded
+one level-one helm (014673). Taking it advanced stage 30 and unlocked
+049CB0. The original list also selected the level-one variant when a
+level-50 NPC received it while the player was level one. See
+`build/oblivion-compat/mages-guild/bloodworm-loot-baseline-101.log` and
+`build/bruma-integration/replay/original-bloodworm-102/observations.txt`.
+
+Scripted AddItem now expands leveled lists for native NPC inventories.
+A cold replay from before activation added one concrete helm to Irlav.
+Bendu took it, reached stage 30, and used the unlocked shortcut. See
+`build/oblivion-compat/mages-guild/bloodworm-checkpoints-97.log`.
+
+Traven's helm response (014676) completed stage 100 and removed the
+helm. The stage script now applies its quest-status overrides to the six
+native armor variants. Item protection and weight use the current quest
+status. A fresh process restored the six cleared flags, Fame 18, Wizard
+rank, full Health, no crime, and the Amulet assignment at stage 0. All
+3,355 component and 2,428 engine tests passed with exact inventory
+agreement. See `bloodworm-turn-in-runtime-105.log` and
+`bloodworm-leveled-reward-integration-104/verification.json` under
 `build/oblivion-compat/mages-guild`.
