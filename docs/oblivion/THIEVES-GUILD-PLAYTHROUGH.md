@@ -278,8 +278,32 @@ selected the cupboard search (0355DD). The four-save verifier is
 SHA-256 was
 `7bb75e16dfcb1e1041f079c6731cbf4c5b9f373bf78350bddc7744811039fd2d`.
 
-**Current checkpoint** — Resume `ThievesElvenLexCupboardStall.omwsave`
-in `build/bruma-integration/replay/thieves-elven-lex-escort-fixed-24/user/saves/Bendu_Olo`.
-Lex now reaches the face of the cupboard, but its model origin lies
-inside the cabinet above the floor. Fix the search arrival, verify the
-bust discovery and return player controls, then report to Armand.
+## The Elven Maiden and the cupboard search
+
+After the doorway fix, Lex accepted the cupboard as his Find target
+but stopped at its face. The old checkpoint in
+`thieves-elven-lex-stall-fixed-23/ThievesElvenLexStartedSearch` places
+him about 47 units horizontally from the cupboard's origin and 53
+units below it. The original engine comparison for the preceding
+escort also shows the original search removing the bust. A zero-distance
+Find targeting a container now finishes within activation range when
+the container can be reached from the actor's standing position.
+
+The cold `thieves-elven-cupboard-replay-27` process loaded the stall
+and completed the cupboard search. In the ordinary
+`thieves-elven-investigation-tail-28` replay, Bendu followed Lex through
+the door. Both runs heard the original conversation, removed the bust,
+advanced to stage 75, restored the house's privacy, and returned player
+controls. `scripts/verify_thieves_guild_elven_cupboard.py` checks the
+three saves. `lex-cupboard-engine-15` passed 104 selected engine tests.
+The game binary SHA-256 was
+`50828cf3199953e97cbe6bf61494f7b720e1cfe1bba8177570db2dd9c334d278`.
+
+The alternate entry order still needs investigation. When Bendu entered
+before Lex, his landing position was close to the guard's path out of
+the doorway. The scene stalled before the cupboard approach in
+`thieves-elven-investigation-fixed-26/ThievesElvenLexPlayerFirstStall`.
+
+**Current checkpoint** — Resume `ThievesElvenInvestigationPassed.omwsave`
+in `build/bruma-integration/replay/thieves-elven-investigation-tail-28/user/saves/Bendu_Olo`.
+Return to Armand at midnight for the reward and Bandit promotion.

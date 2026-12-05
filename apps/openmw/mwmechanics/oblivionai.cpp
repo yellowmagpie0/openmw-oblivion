@@ -447,6 +447,22 @@ namespace MWMechanics
                     <= world.getMaxActivationDistance();
         }
 
+        bool canReachFindContainer(const MWWorld::Ptr& actor, const MWWorld::Ptr& target,
+            const MWPhysics::PhysicsSystem& physics, float reach)
+        {
+            if (target.isEmpty() || target.getType() != ESM::REC_CONT4 || target.getCellRef().getCount() <= 0
+                || !target.getRefData().isEnabled() || actor.getCell() != target.getCell())
+                return false;
+            const auto position = actor.getRefData().getPosition().asVec3();
+            const auto destination = target.getRefData().getPosition().asVec3();
+            if ((position - destination).length2() > reach * reach)
+                return false;
+            const auto from = position + osg::Vec3f(0.f, 0.f, physics.getHalfExtents(actor).z());
+            const auto hit = physics.castRay(from, destination, { actor }, {},
+                MWPhysics::CollisionType_World | MWPhysics::CollisionType_Door);
+            return !hit.mHit || hit.mHitObject == target;
+        }
+
         bool reevaluateStalledPackage(const ESM4::RuntimeActorAiState& state, const ESM4::AIPackage* package)
         {
             return state.mPhase == ESM4::PackagePhase::Stalled && package
@@ -8557,13 +8573,17 @@ namespace MWMechanics
                 const auto target = loadedPtrFor(live.mState.mTarget);
                 const float range = findTargetRange(*current, target);
                 const bool usableActivator = canActivatePlacedObject(mWorld, actor, target);
-                if (!target.isEmpty() && target != actor
+                // A scripted search can reach the outside of a cupboard while its origin
+                // remains inside the collision mesh. The package-end result owns the search.
+                const bool reachedContainer = current->mTargetData.mDistance == 0 && mWorld.mPhysics
+                    && canReachFindContainer(actor, target, *mWorld.mPhysics, mWorld.getMaxActivationDistance());
+                if (reachedContainer || (!target.isEmpty() && target != actor
                     && (usableActivator || ((target == mWorld.getPlayerPtr() || target.getType() == ESM::REC_NPC_4)
                         && getLOS(actor, target)))
                     && cellKey(actor) == cellKey(target)
                     && ((usableActivator && target.getType() == ESM::REC_DOOR4)
                         || distanceSquared(actor.getRefData().getPosition().asVec3(),
-                               target.getRefData().getPosition().asVec3()) <= range * range))
+                               target.getRefData().getPosition().asVec3()) <= range * range)))
                 {
                     stopMovement(actor);
                     transitionPackage(actor, live,
