@@ -419,8 +419,25 @@ The gameplay candidate in `ahdarji-ring-isolated-link-24` used the
 same changes and had SHA-256
 `c9f8a15e8ffc36d1c44769eaf4b964c7d61aec70ab0bfe197e5af9acb4c42fd8`.
 
-**Current checkpoint** — `ThievesAhdarjiBeforeBedroom.omwsave`
+## Ahdarji's Heirloom and the castle burglary
+
+Bendu used the basement lever (048E8F), picked the two passage locks
+(048E2F and 048E85), and opened the hidden wall in the private quarters
+with its own lever (048E90). He picked the inside hall and bedroom
+doors, then opened the bedside jewelry box (00A0EF) with a lockpick.
+The Countess's 11 p.m. package had deposited one ring while he was
+in the basement.
+
+Bendu crouched past the bed and stole Ahdarji's ring, a Bronze Amulet,
+and a Bronze Necklace. The ring's inventory-add script advanced the
+quest to stage 60. He left through the passage and the County Hall.
+`ThievesAhdarjiBeforeBasementClean`, `ThievesAhdarjiBeforeBedroom`,
+`ThievesAhdarjiRingTaken`, and `ThievesAhdarjiEscapedCastle` trace the
+single ring from the Countess to the box to Bendu's inventory. Both
+bronze items retained the Countess's ownership, the fencing total
+stayed at 237 gold, and the game recorded zero reported crimes.
+
+**Current checkpoint** — `ThievesAhdarjiEscapedCastle.omwsave`
 in `build/bruma-integration/replay/thieves-ahdarji-clean-course-42/user/saves/Bendu_Olo`.
-Bendu has the 200-gold offer and has sneaked through the secret passage
-into the private quarters. The Countess has deposited one ring in her
-jewelry box. Retrieve it and report back to Ahdarji and S'krivva.
+Return the ring to Ahdarji in Leyawiin for the 200-gold payment, then
+report to S'krivva in Bravil.
