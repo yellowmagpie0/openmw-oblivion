@@ -103,7 +103,23 @@ message. Armand's own response reports the fenced total. The alternate
 diary recovery route, commission quests, later fences, and Gray Fox
 assignments remain open.
 
-**Current checkpoint** — Continue from `ThievesTaxCommission.omwsave`
+## Untaxing the Poor
+
+Bendu entered the South Watch Tower from the Temple District and climbed the
+two barracks ladders to the captain's quarters. He pickpocketed the South
+Watch Tower Key (053FF2) from Lex, crouched behind the desk, and picked its
+level-20 lock. He took only the Waterfront Tax Records and the 53 gold.
+The original ledger's OnAdd script (034876) advanced the quest to stage 20.
+The stolen key opened the locked hatch out of Lex's quarters.
+
+Bendu returned to Armand at midnight. The turn-in response (0165F3) took
+the ledger, let Bendu keep the taxes, awarded Footpad and two Infamy,
+completed the quest at stage 100, and started The Elven Maiden at stage 0.
+The fenced total stayed at 53 and the burglary produced no reported crime.
+`scripts/verify_thieves_guild_taxes.py` checks the four earned saves in the
+same `thieves-fencing-cold-09` run. This quest completed on the fencing
+build with a documentation and replay-check change.
+
+**Current checkpoint** — Continue from `ThievesTaxesComplete.omwsave`
 under `build/bruma-integration/replay/thieves-fencing-cold-09/user/saves/Bendu_Olo`.
-Recover the ledger and taxes in the South Watchtower, then return to
-Armand to verify promotion and the next commission.
+Fence enough loot to reach 100 gold, then take The Elven Maiden from Armand.
