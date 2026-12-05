@@ -684,8 +684,34 @@ wine cellar door into the dining hall. The Pale Lady stayed behind.
 `scripts/verify_thieves_guild_lost_histories_cellar.py` checks the secret
 barrel, the picked portcullis, the clean crime record, and the escort.
 
-**Current checkpoint** — `ThievesLostHistoriesAmuseiDiningHall.omwsave` in
-`build/bruma-integration/replay/thieves-misdirection-complete-cold-61/user/saves/Bendu_Olo`.
-Bendu has 1,033 gold, ten lockpicks, and zero bounty. Lead Amusei through the
-castle and recover the book. The remainder of Lost Histories and every
-later commission remain open.
+## Lost Histories and the escape bounty
+
+Amusei followed Bendu across the County Hall and the courtyard after Bendu
+picked the courtyard lock. The road outside the castle led to a rendezvous
+where Amusei identified the book's hiding spot. The first pass hit unsupported
+`ModCrimeGold` in Skingrad's guard script (0174B7) and in the stage-52 dialogue
+result. The interruption also kept the guard script from setting its flag
+that prevents repeat charges.
+
+In the hash-checked original executable, opcode 1076 hex enters 00504D00.
+The instructions at 00504D66–00504D79 pass a signed integer converted to
+float to the actor's bounty mutation slot. The slot resolves to 0060FC20 in
+both checked actor vtables. The fork now routes the relative amount through
+the existing bounty storage and actor projection. The separate accumulation
+of Infamy and highest bounty for positive increments remains open in the
+shared crime system. Instruction evidence is in
+`build/oblivion-compat/thieves-guild/lost-histories-bounty-original-01/command-proof.json`.
+The regression covers positive and negative amounts, normal and Shivering
+Isles routing, and saved fractions. All 1,170 `Oblivion*` engine tests passed
+with the patch in `lost-histories-bounty-engine-44/verification.json`.
+
+On the rebuilt game, the crouched courtyard route initially passed undetected.
+Bendu returned to the barracks to test detection while Amusei still followed
+him. One guard added 500 bounty and set `PCSpotted`. Both escaped and Amusei's
+book dialogue subtracted exactly 500. Bendu still had 1,033 gold and seven
+lockpicks. The matched saves and command traces are in
+`build/bruma-integration/replay/thieves-lost-histories-bounty-fixed-62`.
+
+**Current checkpoint** — `ThievesLostHistoriesFixedBookClue.omwsave` in
+that run's `user/saves/Bendu_Olo` directory. Recover the book behind
+Nerastarel's house, report to S'krivva, and confirm the Lex handoff.

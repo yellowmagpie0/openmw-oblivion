@@ -4898,10 +4898,10 @@ namespace MWWorld
                 observation->record("scene-complex-command", {{"value", combat->sceneIsComplex()}});
             return std::int64_t(0);
         }
-        if (name == "setcrimegold")
+        if (name == "setcrimegold" || name == "modcrimegold")
         {
             if (arguments.size() != 1)
-                throw ObScript::RuntimeError("OBSV115", "SetCrimeGold requires one integer amount", name);
+                throw ObScript::RuntimeError("OBSV115", "Crime gold command requires one integer amount", name);
             const auto requested = boundedCount(argument(0));
             const Ptr actor = objectPtr();
             if (actor.isEmpty() || !actor.getClass().isActor())
@@ -4910,13 +4910,16 @@ namespace MWWorld
             auto* combat = mWorld.getOblivionCombatService();
             const auto* current = combat ? combat->findActorValues(ESM4::runtimeReferenceKey(objectKey())) : nullptr;
             if (!current || !current->mBounty)
-                throw ObScript::RuntimeError("OBSV115", "SetCrimeGold requires owned native bounty storage", name);
+                throw ObScript::RuntimeError("OBSV115", "Crime gold command requires owned native bounty storage", name);
             auto values = *current;
             const bool player = values.mOwner == ESM4::ActorValueOwner::Player;
-            // The original wrapper subtracts the legal query (including its
-            // positive sub-one minimum), then adds that delta to raw storage.
-            const float old = ESM4::queryCrimeBounty(*values.mBounty, player, values.mPlayerInShiveringIsles);
-            const float delta = static_cast<float>(double(requested) - old);
+            float delta = static_cast<float>(requested);
+            if (name == "setcrimegold")
+            {
+                // SetCrimeGold subtracts the legal query, including its positive sub-one minimum.
+                const float old = ESM4::queryCrimeBounty(*values.mBounty, player, values.mPlayerInShiveringIsles);
+                delta = static_cast<float>(double(requested) - old);
+            }
             values.mBounty = ESM4::modifyCrimeBounty(
                 *values.mBounty, delta, player, values.mPlayerInShiveringIsles).mState;
             if (player)
@@ -4924,7 +4927,7 @@ namespace MWWorld
                     resolveOblivionPlayerDynamicBaseSettings(mStore));
             else
                 combat->publishNonPlayerValues(actor, std::move(values));
-            trace("setcrimegold ref=" + objectKey().serialize() + " requested=" + std::to_string(requested));
+            trace(name + " ref=" + objectKey().serialize() + " requested=" + std::to_string(requested));
             return std::int64_t(0);
         }
         if (name == "getcrimegold" || name == "canpaycrimegold")

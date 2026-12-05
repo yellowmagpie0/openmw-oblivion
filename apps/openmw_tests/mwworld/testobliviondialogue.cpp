@@ -304,7 +304,7 @@ namespace
 
 }
 
-TEST(OblivionDialogueMenu, ScriptSetCrimeGoldRoutesActorBountyAndPreservesFractionalDeltaAcrossSave)
+TEST(OblivionDialogueMenu, ScriptCrimeGoldCommandsRouteActorBountyAndPreserveFractionalDeltaAcrossSave)
 {
     for (bool shifted : {false, true})
     {
@@ -335,6 +335,12 @@ TEST(OblivionDialogueMenu, ScriptSetCrimeGoldRoutesActorBountyAndPreservesFracti
             EXPECT_EQ(changed->mBounty->mShiveringIsles, scenario == 2 ? 9.5f : player ? .5f : 0.f);
             EXPECT_DOUBLE_EQ(ObScript::asNumber(scripts.call("GetCrimeGold", {}, {}, context, {})),
                 scenario == 2 ? 9.5 : 9.25);
+            scripts.call("ModCrimeGold", {}, {std::int64_t{600}}, context, {});
+            scripts.call("ModCrimeGold", {}, {std::int64_t{-500}}, context, {});
+            changed = combat.findActorValues(actorKey);
+            ASSERT_TRUE(changed && changed->mBounty);
+            EXPECT_EQ(changed->mBounty->mNormal, scenario == 2 ? .25f : 109.25f);
+            EXPECT_EQ(changed->mBounty->mShiveringIsles, scenario == 2 ? 109.5f : player ? .5f : 0.f);
             const auto snapshot = world.captureOblivionRuntimeState();
             const auto restored = ESM4::RuntimeState::deserializeBinary(snapshot.serializeBinary());
             const auto saved = std::ranges::find(restored.mNativeActorValues, actorKey,
@@ -343,6 +349,9 @@ TEST(OblivionDialogueMenu, ScriptSetCrimeGoldRoutesActorBountyAndPreservesFracti
             EXPECT_EQ(saved->mBounty, changed->mBounty);
             scripts.call("SetCrimeGold", {}, {std::int64_t{-5}}, context, {});
             EXPECT_EQ(combat.crimeBounty(actorKey), scenario == 2 ? -5.f : 0.f);
+            scripts.call("ModCrimeGold", {}, {std::int64_t{-500}}, context, {});
+            EXPECT_EQ(combat.crimeBounty(actorKey), scenario == 2 ? -505.f : 0.f);
+            EXPECT_THROW(scripts.call("ModCrimeGold", {}, {}, context, {}), ObScript::RuntimeError);
             EXPECT_THROW(scripts.call("SetCrimeGold", {}, {}, context, {}), ObScript::RuntimeError);
             EXPECT_THROW(scripts.call("SetCrimeGold", {}, {std::int64_t{1}, std::int64_t{2}}, context, {}),
                 ObScript::RuntimeError);
