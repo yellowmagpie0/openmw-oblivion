@@ -8132,10 +8132,14 @@ namespace MWMechanics
         const ESM::FormKey playerKey = ESM::FormKey::dynamic("player", 1);
         const MWWorld::Ptr player = mWorld.getPlayerPtr();
         const bool ready = live.mState.mPhase == ESM4::PackagePhase::ReadyForDialogue;
-        // The player has finished the force-greeting. Its result may have
-        // enabled the next package, including an escort by this same actor.
+        // A dialogue result can make another package eligible. A Wander
+        // greeting can keep the actor facing the player after the menu closes,
+        // so it must check for that replacement before holding its position.
         const bool find = live.mState.mPackageType == ESM4::AIPackageType::Find;
-        if (ready && (live.mState.mPackageType == ESM4::AIPackageType::Ambush || find)
+        const bool reconsiderWander = ready && live.mState.mPackageType == ESM4::AIPackageType::Wander
+            && live.mSelectionCheckTimer <= 0.f
+            && canReevaluateAfterStage(live.mState, package(live.mState.mPackage));
+        if (ready && (live.mState.mPackageType == ESM4::AIPackageType::Ambush || find || reconsiderWander)
             && ESM4::runtimeReferenceKey(live.mState.mTarget) == playerKey)
         {
             // Further fixed steps in the frame that opened dialogue can run

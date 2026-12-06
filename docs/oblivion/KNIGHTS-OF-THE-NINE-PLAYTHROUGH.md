@@ -552,10 +552,30 @@ relics. The script reduced the fall counter from three to one after
 recording the hint once. The save audit is
 `mace-bridge-mist-01/four-fall-hint.json`.
 
+### Accepting Carodus after a refusal
+
+In `knights-carodus-choice-73`, Bendu initially refused Carodus and
+accepted when they spoke again. Carodus stayed on his fallback
+Wander package (002E21) through an hour of waiting. The original
+game selected Travel after the same two replies and sent Carodus
+out of the chapel. The captures and executable and plugin hashes
+are in `carodus-reconsideration-01` and
+`original-knights-carodus-reconsider-74`.
+
+The fork now checks for newly eligible packages while an interruptible
+Wander greeting holds the actor facing the player. Carodus selected
+the Priory Travel package (002E20) on a cold load of
+`KnightsCarodusAcceptedNoDeparture` and after Bendu accepted him again
+from the earlier refusal save. The departure checkpoints are
+`KnightsCarodusColdDeparture` and `KnightsCarodusReconsidered`.
+All 76 selected engine checks passed in
+`carodus-reconsideration-engine-01`. The live executable SHA-256 was
+`b0337f785acbdd48e89630878f07aa6c590efe57c0d94598239eff7adc8f9345`.
+
 ## Remaining acceptance
 
-Finish the Leyawiin replay by checking Carodus's departure after a
-refusal and later acceptance. His alternate checkpoint is
-`KnightsCarodusAcceptedNoDeparture`. The other relics and alternate
-routes, the final battle, post-completion state, and wayshrine casting
-presentation remain open.
+Continue from `KnightsLeyawiinCarodusRoad` to the Chapel of Stendarr
+in Chorrol for the Gauntlets. Check Carodus's arrival and induction
+on returning to the Priory. Fort Bulwark, the Sword and recruitment
+routes, the final battle, post-completion state, and wayshrine
+casting presentation remain open.
