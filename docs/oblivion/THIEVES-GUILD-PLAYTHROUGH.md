@@ -924,10 +924,26 @@ All 1,172 Oblivion engine tests passed in
 from `ThievesBlindCatacombsEntry` passed through the earlier encounters
 and reached the west stairs crouched, at full health and without combat.
 
-**Current checkpoint** — `ThievesBlindSafeAtStair.omwsave` in
+The west stair obstruction came from a live rat (09833C) occupying the
+opening. The movement trace identified it in
+`thieves-blind-stair-obstruction-74/console.log`. Bendu jumped over it,
+picked the door to the second floor, and escaped a pursuing prelate
+through two more locks without attacking. The third-floor save records
+four lockpicks, zero bounty, and the same death counts as the stair save.
+
+On the third floor, the direct path crosses several overlapping spike
+traps. The contacts cost 11.5 health apiece and drove Bendu back. The
+isolated original game also recorded an 11.5-health hit and moved the
+test character about 102 units sideways in
+`moth-spikes-original-11/original-spikes-after-walk.png`. Bendu reloaded
+the cavern entrance and took the western passage around the spike room.
+He jumped the swinging log, picked the level-40 shrine door with his
+last successful attempt, and crouched past the final prelate. Taking
+Savilla's Stone triggered stage 30. He reached the altar and picked up
+the stone without a hit or a fight in the shrine.
+
+**Current checkpoint** — `ThievesBlindSavillasStoneTaken.omwsave` in
 `build/bruma-integration/replay/thieves-blind-moth-vision-fixed-73/user/saves/Bendu_Olo`.
-The west stairs stop movement near x=2478 in the fork, including after
-the detection fix. An isolated original run walked down those stairs
-with AI paused. Verify the descent, recover the stone, and return to
-Bruma. Lex is still traveling west toward Anvil. The Gray Fox's
-assignments remain open through the guildmaster handoff.
+Take the shrine exit and return the stone in Bruma. Lex was last seen
+traveling west toward Anvil. The Gray Fox's assignments remain open
+through the guildmaster handoff.
