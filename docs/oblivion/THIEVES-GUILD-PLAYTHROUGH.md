@@ -1313,7 +1313,24 @@ The runtime build and all 1,172 selected engine tests passed in
 `heist-arrow-68/verification.json`. The game executable SHA-256 begins
 `fd8805188030`.
 
-**Current checkpoint** — `ThievesHeistKeyholeOpened.omwsave` in
+## The Imperial Guard Quarters
+
+Bendu ran past the awakened guardians, crouched through the opened
+pillar, and entered the Guard Quarters from the Old Way. He lifted the
+Imperial Palace Key (115E05) from a sleeping guard (0666EE) and took the
+outer passage to the library stairs. The key unlocked the library door
+(0B9888), preserving all 17 lockpicks. `HeistPalaceKeyEvidence.json`
+checks the transfer and the four earned saves.
+
+This door preserves stage 73. Stage 75 is scripted on a separate door
+in the Guard Quarters, and the hearth back to the Old Way was already
+locked. The key theft produced no bounty or recorded crime incident.
+Near the library door, the heist script tried to assess the trespass
+bounty and hit an unsupported `GetGameSetting` command. The entrance
+save preserves that pending penalty for replay.
+
+**Current checkpoint** — `ThievesHeistEnteredPalaceLibrary.omwsave` in
 `build/bruma-integration/replay/thieves-heist-palace-98/user/saves/Bendu_Olo`.
-Cross the opened pillar into the Imperial Palace. Elder Scroll recovery,
-the chute's scripted fall reset, and the guildmaster handoff remain open.
+Open the library switch and reach the reading chair. Elder Scroll
+recovery, the chute's scripted fall reset, and the guildmaster handoff
+remain open.
