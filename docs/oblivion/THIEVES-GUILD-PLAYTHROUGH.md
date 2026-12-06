@@ -1095,11 +1095,43 @@ Extrication to stage 100 and Boots of Springheel Jak to stage 1.
 500-gold payout, the promotion, stolen ownership, stock transfers,
 the fencing ledger, and zero bounty.
 
-**Current checkpoint** — `ThievesArrowAfterBrumaFence.omwsave` in
-`build/bruma-integration/replay/thieves-arrow-grotto-potion-cold-86/user/saves/Bendu_Olo`.
-Meet Amusei for Boots of Springheel Jak. The remaining course includes
-the Imbel burglary, the 1,000-gold fencing threshold, and the Elder
-Scroll heist through the guildmaster handoff.
-
 `ThievesBlindOngarVisit` places Lex in Castle Anvil's Private Quarters
 on his Anvil schedule.
+
+## Boots of Springheel Jak and the Imbel burglary
+
+Amusei followed Bendu from the Waterfront landing to the stairs,
+initiated the original greeting, and delivered the message at stage 10.
+Bendu accepted the Gray Fox's commission in Ganredhel's house in
+Cheydinhal. Stage 20 stocked one genealogy in Jakben's desk and one
+diary in his coffin.
+
+The outdoor stage-25 handoff ran when Ganredhel left for her morning
+visit to Borba's shop (0389AE). The initial exit had left the quest at
+stage 20 while she was inside. This quest uses Ganredhel's attached
+GameMode script to detect the player's departure.
+
+Bendu entered Imbel's house through the street door, used the southern
+stairs, and picked the level-30 study hatch and desk. Taking the Imbel
+Genealogy advanced the quest to stage 30. Five attempts on the
+level-50 jewelry box used five lockpicks. Bendu left the box unopened.
+
+He descended to the private quarters and pickpocketed the Imbel House
+Key from Gemellus Axius. The saved inventories show the key transferred
+from Gemellus and the genealogy transferred from the desk, with zero
+bounty and twelve lockpicks remaining. Jakben had gone to Umbacano's
+garden on his nighttime package. Bendu caught up with him there,
+asked about Springheel Jak's tomb, and received the Imbel Family Crypt
+Key at stage 35.
+
+The pickpocketed house key opened the basement entrance and the inner
+basement door. The crypt key opened the last door to the catacombs
+(091C20). `BootsImbelEntryEvidence.json` checks the six earned saves
+through stage 35, the original placement of the books, the key and
+genealogy transfers, and the unchanged 800-gold ledger and zero bounty.
+
+**Current checkpoint** — `ThievesBootsImbelCatacombsEntered.omwsave` in
+`build/bruma-integration/replay/thieves-arrow-grotto-potion-cold-86/user/saves/Bendu_Olo`.
+Find the coffin, read the diary, and recover the boots. The remaining
+course includes the 1,000-gold fencing threshold and the Elder Scroll
+heist through the guildmaster handoff.
