@@ -5492,6 +5492,16 @@ namespace MWWorld
             return std::int64_t(0);
         }
 
+        if (name == "enablefasttravel")
+        {
+            if (arguments.size() != 1)
+                throw ObScript::RuntimeError("OBSV115", "EnableFastTravel requires one integer", name);
+            const bool enabled = ObScript::asInteger(argument(0)) != 0;
+            mWorld.enableTeleporting(enabled);
+            trace("enablefasttravel enabled=" + std::to_string(enabled));
+            return std::int64_t(0);
+        }
+
         if (name == "enableplayercontrols" || name == "disableplayercontrols" || name == "getplayercontrolsdisabled")
         {
             MWBase::InputManager* input = MWBase::Environment::get().getInputManager();

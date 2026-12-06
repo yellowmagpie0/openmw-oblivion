@@ -144,11 +144,36 @@ after a 1.30-hour trip to Wildeye Stables and expired them after the
 `scripts/verify_knights_blessing_travel.py` verifies both saves in
 `knights-blessing-travel-19` and compares the baseline. The executable
 SHA-256 is `021db7cd9a5ceebdfe4d9ba1bf3f7b395ce14959ea5361cc8c4d11aad0af7431`.
+All 44 focused map-travel and combat-service tests passed at `0786fb6e36`
+in `build/oblivion-compat/knights/blessing-travel-engine-01/verification.json`.
+
+### Completing the nine prayers
+
+From Talos the clean pilgrim reached Mara, then walked from Skingrad
+East Gate to Kynareth. `KnightsCleanBeforeFinalPrayer` in
+`knights-clean-last-shrine-20` preserves the final approach. Kynareth
+completed the prayers and granted Pilgrim's Grace. The penitent
+completed Kynareth first, travelled to Bay Roan Stables, and walked to
+Talos. `KnightsPenitentBeforeFinalPrayer` in `knights-penitent-west-18`
+preserves that approach. Talos showed the absolution message.
+
+Both campaigns stopped after Pelinal's last speech in the vision.
+The first failure occurred at stage 30, where the unsupported
+`EnableFastTravel` command aborted the script before it could place
+the shrine return marker and light or start the opening narration.
+The command now uses the world travel switch already saved with the
+game. In `knights-vision-fast-travel-21`, Bendu prayed at Kynareth
+from the earned checkpoint. The opening narration played at the
+shrine before the transition. `KnightsVisionTravelLocked` records
+stage 35, fast travel disabled, and the return marker at the exact
+saved shrine position. The light is 200 units above the marker as
+authored. The executable SHA-256 for this replay is
+`22794d8463749039d31a28a66336b5a08cf02da10289e4f6c33fbcff97eb1cb9`.
 
 ## Remaining acceptance
 
-Continue both pilgrimage routes from the earned saves. Verify each remaining
-prayer, Pilgrim's Grace and the shrine casting presentation. Then verify
-the vision, the relic quests and their alternative orders, the final battle
-and the post-completion state.
+Finish both visions from the earned final-prayer saves. Verify Pilgrim's
+Grace in use and the shrine casting presentation. Then verify the relic
+quests and their alternative orders, the final battle and the
+post-completion state.
 Check save and reload at each transition that changes the active route.
