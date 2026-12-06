@@ -1136,7 +1136,7 @@ namespace MWWorld
     {
         if (mPhysics)
             throw std::logic_error("World physics is already initialized");
-        auto physics = std::make_unique<MWPhysics::PhysicsSystem>(mResourceSystem, rootNode);
+        auto physics = std::make_unique<MWPhysics::PhysicsSystem>(mResourceSystem, rootNode, mGameProfile);
         if (mGameProfile == ESM::GameProfile::Oblivion && mOblivionRuntimeState
             && mOblivionRuntimeState->mNativePhysicalBlendTimeCache)
             physics->restoreNativeBlendTimeCache(*mOblivionRuntimeState->mNativePhysicalBlendTimeCache);

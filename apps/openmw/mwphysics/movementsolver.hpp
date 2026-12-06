@@ -1,6 +1,8 @@
 #ifndef OPENMW_MWPHYSICS_MOVEMENTSOLVER_H
 #define OPENMW_MWPHYSICS_MOVEMENTSOLVER_H
 
+#include <cmath>
+#include <osg/Math>
 #include <osg/Vec3f>
 
 #include <components/misc/constants.hpp>
@@ -27,10 +29,10 @@ namespace MWPhysics
     }
 
     template <class Vec3>
-    static bool isWalkableSlope(const Vec3& normal)
+    static bool isWalkableSlope(
+        const Vec3& normal, float minimumSlopeNormalZ = std::cos(osg::DegreesToRadians(Constants::sMaxSlope)))
     {
-        static const float sMaxSlopeCos = std::cos(osg::DegreesToRadians(Constants::sMaxSlope));
-        return (normal.z() > sMaxSlopeCos);
+        return normal.z() > minimumSlopeNormalZ;
     }
 
     class Actor;
@@ -42,7 +44,7 @@ namespace MWPhysics
     {
     public:
         static osg::Vec3f traceDown(const MWWorld::Ptr& ptr, const osg::Vec3f& position, Actor* actor,
-            btCollisionWorld* collisionWorld, float maxHeight);
+            btCollisionWorld* collisionWorld, float maxHeight, float minimumSlopeNormalZ);
         static void move(
             ActorFrameData& actor, float time, const btCollisionWorld* collisionWorld, const WorldFrameData& worldData);
         static void move(ProjectileFrameData& projectile, float time, const btCollisionWorld* collisionWorld);

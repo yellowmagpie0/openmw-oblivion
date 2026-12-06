@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <functional>
 #include <map>
 #include <memory>
@@ -14,6 +15,7 @@
 #include <variant>
 
 #include <osg/BoundingBox>
+#include <osg/Math>
 #include <osg/Quat>
 #include <osg/Timer>
 #include <osg/ref_ptr>
@@ -22,6 +24,8 @@
 #include <components/esm4/physicalcombat.hpp>
 #include <components/esm4/physicalblendsettings.hpp>
 #include <components/esm/formkey.hpp>
+#include <components/esm/gameprofile.hpp>
+#include <components/misc/constants.hpp>
 #include <components/nif/niftypes.hpp>
 
 #include "../mwworld/ptr.hpp"
@@ -292,6 +296,7 @@ namespace MWPhysics
         bool mIsInStorm;
         osg::Vec3f mStormDirection;
         bool mNativeCharacterPushes = false;
+        float mMinimumSlopeNormalZ = std::cos(osg::DegreesToRadians(Constants::sMaxSlope));
     };
 
     template <class Ptr, class FrameData>
@@ -323,7 +328,8 @@ namespace MWPhysics
     class PhysicsSystem : public RayCastingInterface
     {
     public:
-        PhysicsSystem(Resource::ResourceSystem* resourceSystem, osg::ref_ptr<osg::Group> parentNode);
+        PhysicsSystem(Resource::ResourceSystem* resourceSystem, osg::ref_ptr<osg::Group> parentNode,
+            ESM::GameProfile profile = ESM::GameProfile::Morrowind);
         virtual ~PhysicsSystem();
 
         Resource::BulletShapeManager* getShapeManager();
@@ -707,6 +713,7 @@ namespace MWPhysics
         void reportCollision(const btVector3& position, const btVector3& normal);
 
         float mPhysicsDt;
+        float mMinimumSlopeNormalZ;
 
     private:
         using IgnoredCollisionPair = std::pair<btCollisionObject*, btCollisionObject*>;

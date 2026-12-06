@@ -13,20 +13,20 @@
 
 namespace MWPhysics
 {
-    static bool canStepDown(const ActorTracer& stepper)
+    static bool canStepDown(const ActorTracer& stepper, float minimumSlopeNormalZ)
     {
         if (!stepper.mHitObject)
             return false;
-        static const float sMaxSlopeCos = std::cos(osg::DegreesToRadians(Constants::sMaxSlope));
-        if (stepper.mPlaneNormal.z() <= sMaxSlopeCos)
+        if (!isWalkableSlope(stepper.mPlaneNormal, minimumSlopeNormalZ))
             return false;
 
         return stepper.mHitObject->getBroadphaseHandle()->m_collisionFilterGroup != CollisionType_Actor;
     }
 
-    Stepper::Stepper(const btCollisionWorld* colWorld, const btCollisionObject* colObj)
+    Stepper::Stepper(const btCollisionWorld* colWorld, const btCollisionObject* colObj, float minimumSlopeNormalZ)
         : mColWorld(colWorld)
         , mColObj(colObj)
+        , mMinimumSlopeNormalZ(minimumSlopeNormalZ)
     {
     }
 
@@ -40,7 +40,8 @@ namespace MWPhysics
                 << " center=" << position.x() << ',' << position.y() << ',' << position.z()
                 << " fraction=" << result.mFraction
                 << " hit=" << result.mHitPoint.x() << ',' << result.mHitPoint.y() << ',' << result.mHitPoint.z()
-                << " normal=" << result.mPlaneNormal.x() << ',' << result.mPlaneNormal.y() << ',' << result.mPlaneNormal.z();
+                << " normal=" << result.mPlaneNormal.x() << ',' << result.mPlaneNormal.y() << ',' << result.mPlaneNormal.z()
+                << " minimum_slope_normal_z=" << mMinimumSlopeNormalZ;
         };
         if (velocity.x() == 0.0 && velocity.y() == 0.0)
             return false;
@@ -158,7 +159,7 @@ namespace MWPhysics
             // mages) The old code worked around this by trying to do mTracer again with a fixed distance of sMinStep
             // (10.0) but it caused all sorts of other problems. Switched back to cylinders to avoid that and similer
             // problems.
-            if (canStepDown(mDownStepper))
+            if (canStepDown(mDownStepper, mMinimumSlopeNormalZ))
             {
                 break;
             }
@@ -196,7 +197,7 @@ namespace MWPhysics
         if (mTracer.mHitObject)
         {
             auto planeNormal = mTracer.mPlaneNormal;
-            if (onGround && !isWalkableSlope(planeNormal) && planeNormal.z() != 0)
+            if (onGround && !isWalkableSlope(planeNormal, mMinimumSlopeNormalZ) && planeNormal.z() != 0)
             {
                 planeNormal.z() = 0;
                 planeNormal.normalize();

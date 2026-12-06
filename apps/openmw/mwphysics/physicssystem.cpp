@@ -204,8 +204,12 @@ namespace
 
 namespace MWPhysics
 {
-    PhysicsSystem::PhysicsSystem(Resource::ResourceSystem* resourceSystem, osg::ref_ptr<osg::Group> parentNode)
+    PhysicsSystem::PhysicsSystem(Resource::ResourceSystem* resourceSystem, osg::ref_ptr<osg::Group> parentNode,
+        ESM::GameProfile profile)
         : mPhysicsDt(1.f / 60.f)
+        // The Oblivion shrine stairs include walkable faces above the TES3 limit.
+        , mMinimumSlopeNormalZ(
+              std::cos(osg::DegreesToRadians(profile == ESM::GameProfile::Oblivion ? 50.f : Constants::sMaxSlope)))
         , mShapeManager(std::make_unique<Resource::BulletShapeManager>(resourceSystem->getVFS(),
               resourceSystem->getSceneManager(), resourceSystem->getNifFileManager(),
               Settings::cells().mCacheExpiryDelay))
@@ -217,6 +221,9 @@ namespace MWPhysics
         , mWaterEnabled(false)
         , mParentNode(std::move(parentNode))
     {
+        if (std::getenv("OPENMW_TRACE_PLAYER_OBSTACLES"))
+            Log(Debug::Info) << "Character grounding profile: " << ESM::toString(profile)
+                             << " minimum_slope_normal_z=" << mMinimumSlopeNormalZ;
         mResourceSystem->addResourceManager(mShapeManager.get());
 
         mCollisionConfiguration = std::make_unique<btDefaultCollisionConfiguration>();
@@ -517,7 +524,8 @@ namespace MWPhysics
         ActorMap::iterator found = mActors.find(ptr.mRef);
         if (found == mActors.end())
             return ptr.getRefData().getPosition().asVec3();
-        return MovementSolver::traceDown(ptr, position, found->second.get(), mCollisionWorld.get(), maxHeight);
+        return MovementSolver::traceDown(
+            ptr, position, found->second.get(), mCollisionWorld.get(), maxHeight, mMinimumSlopeNormalZ);
     }
 
     void PhysicsSystem::addHeightField(
@@ -1713,6 +1721,7 @@ namespace MWPhysics
                 [](const Simulation& sim) { return std::holds_alternative<ActorSimulation>(sim); });
             auto worldData = hasActorMovement ? WorldFrameData{} : WorldFrameData(false, osg::Vec3f(0, 1, 0));
             worldData.mNativeCharacterPushes = nativeFrame != nullptr;
+            worldData.mMinimumSlopeNormalZ = mMinimumSlopeNormalZ;
             if (nativeFrame)
                 mTaskScheduler->applyPreparedNativeFrame(*nativeFrame, remaining, simulations,
                     frameStart, frameNumber, stats, worldData);

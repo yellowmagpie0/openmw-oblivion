@@ -562,7 +562,7 @@ TEST(ActorBoundsTest, CapsuleStepsAcrossLowThresholdUnderOverhang)
         add(roof, roofShape, btVector3(0, 100, ceiling + 10), MWPhysics::CollisionType_World);
         osg::Vec3f position(0, -21, 66.5f);
         add(actor, capsule, btVector3(0, -21, 66.5f), MWPhysics::CollisionType_Actor);
-        MWPhysics::Stepper stepper(&world, &actor);
+        MWPhysics::Stepper stepper(&world, &actor, MWPhysics::WorldFrameData(false, {}).mMinimumSlopeNormalZ);
         for (int tick = 0; tick < 150; ++tick)
         {
             osg::Vec3f velocity(0, 52, 0);
@@ -607,6 +607,42 @@ TEST(ActorBoundsTest, CapsuleStepsAcrossLowThresholdUnderOverhang)
         world.removeCollisionObject(&threshold);
         world.removeCollisionObject(&floor);
     }
+}
+
+TEST(ActorBoundsTest, OblivionStepClimbsShrinePitchWithItsProfileLimit)
+{
+    btDefaultCollisionConfiguration configuration;
+    btCollisionDispatcher dispatcher(&configuration);
+    btDbvtBroadphase broadphase;
+    btCollisionWorld world(&dispatcher, &broadphase, &configuration);
+    btBoxShape rampShape(btVector3(100, 100, 2));
+    btCapsuleShapeZ capsule(29.28f, 2.f * (66.5f - 29.28f));
+    btCollisionObject ramp, actor;
+    const osg::Vec3f start(0, -12, 72);
+    ramp.setCollisionShape(&rampShape);
+    ramp.setWorldTransform(btTransform(btQuaternion(btVector3(1, 0, 0), osg::DegreesToRadians(48.f))));
+    actor.setCollisionShape(&capsule);
+    actor.setWorldTransform(btTransform(btQuaternion::getIdentity(), btVector3(start.x(), start.y(), start.z())));
+    world.addCollisionObject(&ramp, MWPhysics::CollisionType_World, MWPhysics::CollisionType_Actor);
+    world.addCollisionObject(&actor, MWPhysics::CollisionType_Actor, MWPhysics::CollisionType_World);
+
+    for (const auto slope : { Constants::sMaxSlope, 50.f })
+    {
+        SCOPED_TRACE(slope);
+        MWPhysics::Stepper stepper(&world, &actor, std::cos(osg::DegreesToRadians(slope)));
+        auto position = start;
+        osg::Vec3f velocity(0, 120, 0);
+        float remaining = .1f;
+        const bool climbed = stepper.step(position, velocity, remaining, true, true);
+        EXPECT_EQ(climbed, slope > 48.f);
+        if (climbed)
+        {
+            EXPECT_GT(position.y(), start.y() + 5.f);
+            EXPECT_GT(position.z(), start.z());
+        }
+    }
+    world.removeCollisionObject(&actor);
+    world.removeCollisionObject(&ramp);
 }
 
 TEST(ActorBoundsTest, GroundedOverlapRecoveryRetainsLateralSeparationBetweenOverlappingWalls)

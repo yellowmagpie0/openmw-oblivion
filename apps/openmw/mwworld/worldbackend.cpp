@@ -79,7 +79,7 @@ namespace MWWorld
                 if (config.mRoot->getChild(i)->getNodeMask() == MWRender::Mask_GUI)
                     mRoot->addChild(config.mRoot->getChild(i));
 
-            mPhysics = std::make_unique<MWPhysics::PhysicsSystem>(owner.mResourceSystem, mRoot);
+            mPhysics = std::make_unique<MWPhysics::PhysicsSystem>(owner.mResourceSystem, mRoot, owner.mGameProfile);
             mNavigator = config.mNavigatorSettings
                 ? DetourNavigator::makeNavigator(*config.mNavigatorSettings, owner.mUserDataPath)
                 : DetourNavigator::makeNavigatorStub();

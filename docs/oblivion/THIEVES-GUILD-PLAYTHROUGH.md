@@ -942,8 +942,37 @@ last successful attempt, and crouched past the final prelate. Taking
 Savilla's Stone triggered stage 30. He reached the altar and picked up
 the stone without a hit or a fight in the shrine.
 
-**Current checkpoint** — `ThievesBlindSavillasStoneTaken.omwsave` in
+The eastern passage led to the chest with the Gray Cowl note and the
+exit ladder. Bendu took the note, escaped through the ladder, and told
+the Gray Fox what he had found. The stage-40 turn-in removed the stone
+and granted 500 gold and two Infamy. The saves summarized in
+`BlindTurnInEvidence.json` preserve the fencing ledger, zero bounty,
+and the same death counts.
+
+Helvius returned indoors before Bendu left on the first turn-in. The
+quest stayed at stage 40. The isolated original-game replay in
+`helvius-slow-return-original-13/slow-original-proof-after-actual-exit.png`
+also stayed at 40 when the player used the door with Helvius inside.
+The earlier original replay with Helvius outside reached stage 50. In
+the earned game, Bendu waited outside until Sunday morning. Helvius
+left on his chapel package (00346D), and his script advanced the
+quest to 50 and started Arrow of Extrication.
+
+The western shrine stair (094DC2) blocked a straight walk near
+y=−1151 and z=−359. An isolated original walk reached y=−1263 and
+z=−290. The blocking face has a 47.6-degree pitch. Oblivion
+character movement now allows a 50-degree slope, and the save-loading
+backend passes the game profile when it creates the replacement physics
+scene. The cold fork replay reached y=−1268 and z=−287, with successful
+steps on the previously blocking face. The original capture is in
+`moth-shrine-original-12/original-shrine-correct-stair-after.png`, and
+the fork replay is `thieves-blind-shrine-slope-reloaded-79`.
+All 1,185 Oblivion and actor-bounds engine tests passed in
+`moth-shrine-slope-engine-54/verification.json`.
+
+**Current checkpoint** — `ThievesBlindDepartureCompleted.omwsave` in
 `build/bruma-integration/replay/thieves-blind-moth-vision-fixed-73/user/saves/Bendu_Olo`.
-Take the shrine exit and return the stone in Bruma. Lex was last seen
-traveling west toward Anvil. The Gray Fox's assignments remain open
-through the guildmaster handoff.
+Meet the 700-gold fencing threshold and verify the next summons.
+`ThievesBlindOngarVisit` places Lex in Castle Anvil's Private Quarters
+on his Anvil schedule. The Gray Fox's assignments remain open through
+the guildmaster handoff.
