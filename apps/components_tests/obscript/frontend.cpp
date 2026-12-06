@@ -799,6 +799,41 @@ end
         EXPECT_EQ(script.mBlocks[0].mBody[2].mKind, ObScript::StatementKind::StrayKeyword);
     }
 
+    TEST(ObScriptVm, KeepsElseIfGuardsAfterARedundantTopLevelEndIf)
+    {
+        const auto unit = makeUnit(7, R"(
+short phase
+begin gamemode
+if phase == 2
+    if phase == 0
+        set phase to 9
+    endif
+endif
+elseif phase == 3
+    set phase to 4
+elseif phase == 4
+    set phase to 5
+endif
+end
+)");
+        const auto result = ObScript::CompilationCache{}.compile(unit);
+        ASSERT_TRUE(result.mProgram);
+        TestRuntimeHost host;
+        ObScript::RuntimeContext context;
+        context.mUnit = unit.mId;
+        context.mEvent = "gamemode";
+        for (const auto& [initial, expected] : std::array{std::pair{1, 1}, std::pair{2, 2},
+                 std::pair{3, 4}, std::pair{4, 5}})
+        {
+            auto locals = ObScript::VirtualMachine::makeLocals(*result.mProgram);
+            locals.at(0) = std::int64_t(initial);
+            const auto execution = ObScript::VirtualMachine{}.execute(
+                *result.mProgram, result.mProgram->mEntryPoints.front(), locals, host, context);
+            ASSERT_TRUE(execution.mCompleted);
+            EXPECT_EQ(ObScript::asInteger(locals.at(0)), expected);
+        }
+    }
+
     TEST(ObScriptFrontend, semanticAnalysisTypesLocalsAndRecordsCoverage)
     {
         const ObScript::Script script = ObScript::Parser{}.parse(R"(

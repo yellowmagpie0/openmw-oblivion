@@ -27,9 +27,9 @@ namespace ObScript
 
         EventBlock parseBlock();
         std::vector<Statement> parseStatements(const std::set<std::string>& until);
-        Statement parseStatement();
+        Statement parseStatement(bool topLevelConditional = false);
         Statement parseSet();
-        Statement parseIf();
+        Statement parseIf(bool topLevelConditional);
         Expression parseCommandLine();
         Expression parseExpression();
         Expression parseOr();

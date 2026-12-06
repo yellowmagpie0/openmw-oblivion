@@ -442,11 +442,33 @@ immediately, and the timed trial still did not start. The live
 executable SHA-256 is
 `25754e4842e0a321dce91f82d41e09b9ebf074a65e607e8a9e7441b935485ce1`.
 
+The shipped Guardian script has an extra `endif` before its first
+`elseif`. The parser had discarded the later conditions, which let
+combat start while the Guardian was approaching and reset the timer
+on every update. The parser now recovers the conditional at the event
+block level. The official corpus audit compiled all 10,487 units and
+identified four affected programs, including the barrier script at
+Garlas Malatar. The comparison is in
+`kynareth-idle-original-01/recovered-corpus-proof.json`.
+
+In `knights-kynareth-conditional-fixed-63`, the Guardian reached the
+grove before starting combat once. Bendu stood without striking back,
+the 15-second timer completed, and the grotto opened at stage 50.
+Bendu passed both Spriggans and collected the heavy level-one Boots
+(000ECF). `KnightsKynarethBootsEarned` retains Nature's Fury at stage
+200 and Priory of the Nine at stage 100. A separate replay let Bendu
+retreat and reach the failure stage 30. Avita granted a retry, and
+`KnightsKynarethRetryBeforeGrove` retains the active test with the
+Guardian reset. Save audits are in `kynareth-idle-original-01`.
+All 3,364 component, 2,440 engine and 646 Python tests passed in
+`kynareth-conditional-integration-01`. The live executable SHA-256
+is `c6b2e8c553522910129c2913b4870a36fbc7113af20e4d5e2d994784e74a2683`.
+
 ## Remaining acceptance
 
-Continue from `KnightsKynarethBeforeGrove` in
-`knights-kynareth-before-grove-61`. Resolve the premature combat
-request and the Guardian's scripted scale, then complete the trial.
-Return to Leyawiin with the Boots, collect the Mace and defend the
-chapel. The other relics and alternate routes, the final battle,
-post-completion state, and wayshrine casting presentation remain open.
+Continue from `KnightsKynarethRetryBeforeGrove` in
+`knights-kynareth-retreat-64`. Verify the retry with the Guardian's
+authored scale and complete warning display. Return to Leyawiin with
+the Boots, collect the Mace and defend the chapel. The other relics
+and alternate routes, the final battle, post-completion state, and
+wayshrine casting presentation remain open.

@@ -171,11 +171,11 @@ namespace ObScript
             if (peek().mKind == TokenKind::End
                 || (peek().mKind == TokenKind::Keyword && until.contains(peek().mValue)))
                 return result;
-            result.push_back(parseStatement());
+            result.push_back(parseStatement(!until.contains("endif")));
         }
     }
 
-    Statement Parser::parseStatement()
+    Statement Parser::parseStatement(bool topLevelConditional)
     {
         const Token& first = peek();
         if (first.mKind == TokenKind::Keyword)
@@ -194,7 +194,7 @@ namespace ObScript
             if (first.mValue == "set")
                 return parseSet();
             if (first.mValue == "if")
-                return parseIf();
+                return parseIf(topLevelConditional);
             if (first.mValue == "return")
             {
                 const Token value = take();
@@ -273,7 +273,7 @@ namespace ObScript
         return result;
     }
 
-    Statement Parser::parseIf()
+    Statement Parser::parseIf(bool topLevelConditional)
     {
         const Token keyword = expect(TokenKind::Keyword, "if");
         Expression condition = parseExpression();
@@ -285,6 +285,18 @@ namespace ObScript
             { std::move(condition), parseStatements({ "elseif", "else", "endif", "end" }), keyword.mLocation });
         while (true)
         {
+            if (topLevelConditional && isKeyword("endif"))
+            {
+                // The shipped Guardian script ends its if before the first elseif.
+                // Inside a nested if, that elseif may instead belong to the parent.
+                const auto closing = mIndex;
+                take();
+                skipRestOfLine();
+                endOfLine();
+                skipNewlines();
+                if (!isKeyword("elseif"))
+                    mIndex = closing;
+            }
             if (isKeyword("elseif"))
             {
                 const Token clause = take();
