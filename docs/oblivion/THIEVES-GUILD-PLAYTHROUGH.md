@@ -1224,8 +1224,15 @@ Council Chambers by the front door with 20 lockpicks, 1,012 fenced gold,
 and zero bounty. The lower stage-15 exit result ran once and deactivated
 the Gray Fox while the current stage remained 30.
 
-**Current checkpoint** — `ThievesHeistPalaceChambers.omwsave` in
+Bendu crouched around the Council Chambers and down to the basement.
+He passed the guard, activated the Glass of Time (129BEA), and waited
+for its effect to finish. The journal advanced to stage 40 and the
+Strange Door (09EA63) was enabled and unlocked in the saved state.
+`HeistGlassOfTimeEvidence.json` verifies the door, the sewer key and
+arrow, and zero bounty. The Glass's separate OnLoad script logged an
+unsupported `SetRigidBodyMass` for its props. Its activation completed.
+
+**Current checkpoint** — `ThievesHeistGlassOfTime.omwsave` in
 `build/bruma-integration/replay/thieves-heist-apparel-91/user/saves/Bendu_Olo`.
-Activate the Glass of Time in the palace basement. The Old Way, Elder
-Scroll recovery, and the guildmaster handoff remain open. The chute's
-scripted fall reset remains open for the escape.
+Enter the sewers and find the Old Way. Elder Scroll recovery, the
+chute's scripted fall reset, and the guildmaster handoff remain open.
