@@ -464,11 +464,25 @@ All 3,364 component, 2,440 engine and 646 Python tests passed in
 `kynareth-conditional-integration-01`. The live executable SHA-256
 is `c6b2e8c553522910129c2913b4870a36fbc7113af20e4d5e2d994784e74a2683`.
 
+The original applied the Guardian's `SetScale 1.8` to its reference
+and used the creature base scale of 1.30. The fork had read a missing
+operand and used the minimum reference scale of 0.5. It now reads
+the sole operand. The selected warning animation also persists
+through the Guardian's last locomotion update.
+`knights-kynareth-guardian-65` cold-loaded the retry. The Guardian
+approached at reference scale 1.8, finished its 3.389-second warning
+display, and ran the 15.091-second combat trial. Bendu stood his ground
+and collected the Boots again after the grotto opened. The audit is
+`kynareth-idle-original-01/authored-guardian-retry.json`.
+All 89 focused engine and 12 focused component tests passed in
+`kynareth-guardian-engine-01`. The live executable SHA-256 is
+`529a5a33c8d68c69dc9da15243edc51ebe0e421dbbe708e65582b9de5be59afa`.
+
 ## Remaining acceptance
 
-Continue from `KnightsKynarethRetryBeforeGrove` in
-`knights-kynareth-retreat-64`. Verify the retry with the Guardian's
-authored scale and complete warning display. Return to Leyawiin with
-the Boots, collect the Mace and defend the chapel. The other relics
-and alternate routes, the final battle, post-completion state, and
-wayshrine casting presentation remain open.
+Continue from `KnightsKynarethBootsEarned` in
+`knights-kynareth-guardian-65`. Leave the grotto and return to Leyawiin
+with the Boots. Verify the bridge when the Boots are equipped, collect
+the Mace and defend the chapel. The other relics and alternate routes,
+the final battle, post-completion state, and wayshrine casting
+presentation remain open.

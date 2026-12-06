@@ -679,8 +679,9 @@ namespace MWWorld
         }
         else if (group)
         {
-            played = mechanics->playAnimationGroup(actor, *group, 0, 1, false);
-            persistAnimationState(keyFor(actor), *group, 0, played, false);
+            // Keep the selected gesture while the actor settles out of locomotion.
+            played = mechanics->playAnimationGroup(actor, *group, 0, 1, true);
+            persistAnimationState(keyFor(actor), *group, 0, played, true);
         }
         if (played)
             if (auto* state = referenceState(keyFor(actor)))
