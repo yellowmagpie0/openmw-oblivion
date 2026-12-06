@@ -3404,7 +3404,12 @@ namespace MWWorld
             if (liveChanged)
             {
                 if (enabled)
+                {
                     mWorld.enable(ptr);
+                    // The original selects before the caller can change the package conditions.
+                    if (auto* ai = oblivionAi(); ai && ai->handles(ptr) && ptr != mWorld.getPlayerPtr())
+                        ai->evaluatePackage(ptr);
+                }
                 else
                     mWorld.disable(ptr);
             }

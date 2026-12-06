@@ -431,11 +431,22 @@ it travelled to the grove first and passed the player at stage 50 for
 standing without retaliation. The live fork executable SHA-256 is
 `6171dbea6ed3e8d84ab759bda364801ac217d3e9b5dfb938fa299ba51b84a470`.
 
+The original `Enable` selected the Guardian's Travel package while its
+condition was true and retained that selection after the script changed
+the condition. The fork now evaluates a newly enabled native actor's
+package before the script continues. All 93 focused tests passed in
+`kynareth-enable-engine-01/verification.json`. In
+`knights-kynareth-enable-fixed-62`, the Guardian selected the authored
+Travel package (002E5A). A combat request interrupted the approach
+immediately, and the timed trial still did not start. The live
+executable SHA-256 is
+`25754e4842e0a321dce91f82d41e09b9ebf074a65e607e8a9e7441b935485ce1`.
+
 ## Remaining acceptance
 
-Continue from `KnightsKynarethTrialAccepted` in
-`knights-kynareth-route-58`. Resolve the Guardian's approach and
-complete the trial, then return to Leyawiin with the Boots, collect the
-Mace and defend the chapel. The other relics and alternate routes, the
-final battle, post-completion state, and wayshrine casting presentation
-remain open.
+Continue from `KnightsKynarethBeforeGrove` in
+`knights-kynareth-before-grove-61`. Resolve the premature combat
+request and the Guardian's scripted scale, then complete the trial.
+Return to Leyawiin with the Boots, collect the Mace and defend the
+chapel. The other relics and alternate routes, the final battle,
+post-completion state, and wayshrine casting presentation remain open.

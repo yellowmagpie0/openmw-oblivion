@@ -2473,6 +2473,46 @@ TEST(OblivionTutorialAction, LootContactDoesNotRequireMorrowindDiseaseCatalog)
     }
 }
 
+TEST(OblivionTutorialAction, EnableSelectsTheActorsPackageBeforeTheScriptContinues)
+{
+    SwitchFixture f(false, false, {}, 0, false);
+    MWMechanics::MechanicsManager mechanics;
+    f.mFixture.mEnvironment.setMechanicsManager(mechanics);
+    auto& world = f.mFixture.mWorld;
+    world.initializePhysics(new osg::Group);
+    auto& store = world.getStore();
+    auto package = *store.search<ESM4::AIPackage>(key(0xb03));
+    package.mPackageType = ESM4::AIPackageType::Travel;
+    ESM4::PackageCondition condition{};
+    condition.mFunction = 1; // GetDistance
+    condition.mOperator = ESM4::ConditionOperator::Equal;
+    condition.mParameter1.mReferenceKey = f.mSwitch.getCellRef().getFormKey();
+    condition.mParameter1.mIsFormId = true;
+    package.mCanonicalConditions = {condition};
+    store.getWritable<ESM4::AIPackage>().insertStatic(package, package.mFormKey);
+    auto npc = *f.mActor.get<ESM4::Npc>()->mBase;
+    npc.mAIPackageKeys = {package.mFormKey};
+    store.getWritable<ESM4::Npc>().insertStatic(npc, key(0x800));
+
+    auto& scripts = *world.getOblivionScriptManager();
+    auto& ai = *world.getOblivionAiService();
+    ObScript::RuntimeContext context;
+    context.mSelf = f.mActor.getCellRef().getFormKey();
+    scripts.call("Disable", {}, {}, context, {});
+    ASSERT_FALSE(f.mActor.getRefData().isEnabled());
+    scripts.call("Enable", {}, {}, context, {});
+    ASSERT_TRUE(f.mActor.getRefData().isEnabled());
+    ASSERT_EQ(ai.state(f.mActor)->mPackage, package.mFormKey);
+    const auto generation = ai.state(f.mActor)->mSelectionGeneration;
+
+    auto position = f.mSwitch.getRefData().getPosition();
+    position.pos[0] += 100;
+    f.mSwitch.getRefData().setPosition(position);
+    scripts.call("Enable", {}, {}, context, {});
+    EXPECT_EQ(ai.state(f.mActor)->mSelectionGeneration, generation);
+    EXPECT_EQ(ai.state(f.mActor)->mPackage, package.mFormKey);
+}
+
 TEST(OblivionTutorialAction, RestoreResumesNeverSelectedActors)
 {
     for (bool shifted : {false, true})
