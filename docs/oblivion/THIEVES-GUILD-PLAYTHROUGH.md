@@ -970,9 +970,17 @@ the fork replay is `thieves-blind-shrine-slope-reloaded-79`.
 All 1,185 Oblivion and actor-bounds engine tests passed in
 `moth-shrine-slope-engine-54/verification.json`.
 
-**Current checkpoint** — `ThievesBlindDepartureCompleted.omwsave` in
+Ongar paid 63 gold for the Ebony Emerald Ring and 70 for the Jeweled
+Necklace at Olav's Tap and Tack. Both pieces came from the Anvil Royal
+Quarters burglary. The two transactions raised the fencing ledger
+from 610 to 743. Bendu bought twenty lockpicks for five gold apiece.
+The earned save contains 21 picks and 2,676 gold, and records Turning a
+Blind Eye closed at stage 100 and Arrow of Extrication active at stage 1.
+
+**Current checkpoint** — `ThievesArrowFencingThreshold.omwsave` in
 `build/bruma-integration/replay/thieves-blind-moth-vision-fixed-73/user/saves/Bendu_Olo`.
-Meet the 700-gold fencing threshold and verify the next summons.
+Meet Amusei for the next summons. Fathis Aren carries the castle
+interior key and Aren's Strange Key before the commission.
 `ThievesBlindOngarVisit` places Lex in Castle Anvil's Private Quarters
 on his Anvil schedule. The Gray Fox's assignments remain open through
 the guildmaster handoff.
