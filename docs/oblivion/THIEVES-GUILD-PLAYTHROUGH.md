@@ -1072,12 +1072,34 @@ both lair gates and the exit to the tower. The tower arrival save
 records all three locks open, zero bounty, and Fathis, the Dremora, and
 both conjurers alive.
 
-**Current checkpoint** — `ThievesArrowReachedArenTower.omwsave` in
+Bendu climbed the tower and took the Key-Shaped Arrowhead and Aren's
+Tower Key from Fathis's chest. Scamps spotted him in the upper tower.
+After one fatal escape attempt, he resumed from the chest save and
+killed two Scamps to clear the stairs. The Tower Key opened the lower
+exit to Tamriel. `ThievesArrowEscapedArenTower` records Fathis alive,
+both stolen quest items, and zero bounty.
+
+The Gray Fox took the arrowhead at Malintus Ancrus's house in Chorrol,
+paid 500 gold, and promoted Bendu to Master Thief. Bendu left through
+the front door, advancing the quest from stage 40 to 50.
+`ThievesArrowBrumaForFence` records the completed turn-in and 743
+fenced gold. Ongar paid a total of 18 gold for the ring, necklace,
+and shield from Fathis's room, increasing the ledger to 761.
+
+At Nord Winds in Bruma, Bendu pickpocketed Skjorta's key and took the
+iron cuirass while crouched. Ongar paid 30 gold for the cuirass and
+nine for the axe, scales, two pitchers, and topaz from Fathis's room.
+The final sale brought the ledger to 800 and advanced Arrow of
+Extrication to stage 100 and Boots of Springheel Jak to stage 1.
+`ArrowTurnInFenceEvidence.json` checks the earned saves for the
+500-gold payout, the promotion, stolen ownership, stock transfers,
+the fencing ledger, and zero bounty.
+
+**Current checkpoint** — `ThievesArrowAfterBrumaFence.omwsave` in
 `build/bruma-integration/replay/thieves-arrow-grotto-potion-cold-86/user/saves/Bendu_Olo`.
-Reach the upper chest, recover the arrowhead and a Tower Key, and return
-to the Gray Fox. The fencing ledger is 743 of the 800 needed for the
-next commission.
+Meet Amusei for Boots of Springheel Jak. The remaining course includes
+the Imbel burglary, the 1,000-gold fencing threshold, and the Elder
+Scroll heist through the guildmaster handoff.
 
 `ThievesBlindOngarVisit` places Lex in Castle Anvil's Private Quarters
-on his Anvil schedule. The Gray Fox's assignments remain open through
-the guildmaster handoff.
+on his Anvil schedule.
