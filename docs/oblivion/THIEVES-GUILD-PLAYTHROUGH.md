@@ -1058,12 +1058,25 @@ of breath and 21.60 seconds of Water Breathing left. Both saves have zero
 doses and zero bounty. All 1,172 selected engine tests passed in
 `arrow-grotto-potion-58/verification.json`.
 
-**Current checkpoint** — `ThievesArrowWaterBreathingColdWestShelf.omwsave`
-in `build/bruma-integration/replay/thieves-arrow-grotto-potion-cold-86/user/saves/Bendu_Olo`.
-The pre-dose save is `ThievesArrowShaftLipBeforeDrink.omwsave` in
-`thieves-arrow-grotto-potion-84`. Swim through the submerged passage and
-reach Fathis's tower through the lair. The fencing ledger is 743 of the
-800 needed for the next commission.
+Bendu swam down the west side of the shaft, turned north into the lower
+opening, and followed the submerged ramps. The potion expired by the
+eastward turn, where he still had 13.08 seconds of breath. He surfaced
+on the far side with the same 39.93 health he had before the dive.
+`ThievesArrowGrottoTunnelTurn` and `ThievesArrowGrottoSwamExitRamp` record
+the turn and the crossing.
+
+Bendu crouched through the grotto's first dry gate and ran around the
+Dremora when it blocked the second. In the lair he jumped onto the
+staircase to evade two conjurers. Aren's pickpocketed Strange Key opened
+both lair gates and the exit to the tower. The tower arrival save
+records all three locks open, zero bounty, and Fathis, the Dremora, and
+both conjurers alive.
+
+**Current checkpoint** — `ThievesArrowReachedArenTower.omwsave` in
+`build/bruma-integration/replay/thieves-arrow-grotto-potion-cold-86/user/saves/Bendu_Olo`.
+Reach the upper chest, recover the arrowhead and a Tower Key, and return
+to the Gray Fox. The fencing ledger is 743 of the 800 needed for the
+next commission.
 
 `ThievesBlindOngarVisit` places Lex in Castle Anvil's Private Quarters
 on his Anvil schedule. The Gray Fox's assignments remain open through
