@@ -838,7 +838,8 @@ namespace MWWorld
         {
             const auto* state = scripts->findQuestState(quest.mFormKey);
             const bool manual = tracked == quest.mFormKey && !tracked.isNull();
-            if (!state || (!manual && !state->mRunning) || quest.mQuestName.empty())
+            if (!state || quest.mQuestName.empty()
+                || (!manual && (!state->mRunning || state->mCompletedStages.empty())))
                 continue;
             quests.emplace_back(&quest, state);
         }

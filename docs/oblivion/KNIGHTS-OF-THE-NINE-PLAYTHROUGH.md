@@ -269,12 +269,37 @@ All 2,437 engine tests and 646 Python tests passed on source fingerprint
 `9f939bb7553281ed779374c8153cc90058e8501a65472b4793a7989a8255e793`
 in `build/oblivion-compat/knights/vanua-integration-03/verification.json`.
 
+## Priory of the Nine
+
+Bendu read Sir Amiel's journal, crossed the West Weald from Skingrad
+and used the ring on the Priory seal. The seal lowered and exposed
+the staircase. `KnightsPrioryStairOpen` in `knights-priory-approach-43`
+preserves the opened seal and Priory stage 15.
+
+The compass showed Hirrus Clutumnus on arrival. The official Priory
+quest removes its destination at stage 15, while the unrelated
+Shivering Isles quest SE36 is running in the background with no
+reached stages. In `original-knights-priory-guidance-44`, the
+isolated original game used console setup for the earlier stages
+and placement at the Priory. The exterior quest script then reached
+stage 15. The original compass cleared its quest arrow and the
+Active Quest page still showed the Priory.
+
+Automatic quest guidance now requires a reached stage, matching
+journal visibility. The regression in `priory-guidance-red-01`
+selected the background quest before the fix. All 13 guidance and
+map-travel tests passed in
+`build/oblivion-compat/knights/priory-guidance-green-02/verification.json`.
+The cold replay `knights-priory-guidance-fixed-45` showed the Priory
+title without a destination and retained the open staircase. Captures
+`PrioryStairColdAndCompass.jpg` and `PrioryActiveJournalCold.jpg` record
+the HUD and journal. The live executable SHA-256 is
+`160349eda624ba2681683f236f719c6020c15e55b05c5481621abe62325f561d`.
+
 ## Remaining acceptance
 
-Continue from `KnightsJournalFirstOutsideVanua` in
-`knights-vanua-halls-39`. Follow Sir Amiel's journal to the Priory.
-Check the ring-operated entrance, combat with the eight knights, and
-claiming the Cuirass.
-The shrine casting presentation, later relic quests and their
-alternative orders, final battle and post-completion state remain open.
-Check save and reload at each transition that changes the active route.
+Continue from the opened seal in `knights-priory-guidance-fixed-45`.
+Check the eight duels, claiming the Cuirass, the later relic quests and
+their alternative orders, and the final battle and post-completion
+state. The shrine casting presentation remains open. Check save and
+reload at transitions that change the active route.

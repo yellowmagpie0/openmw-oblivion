@@ -3247,9 +3247,10 @@ TEST(OblivionQuestGuidance, LoadedQuestDrivesTheTargetAndDoorAfterRestore)
 
 TEST(OblivionQuestGuidance, PrefersTrackedThenDestinationsThenTextAndBreaksPriorityTiesByFormKey)
 {
-    const auto quest = [](unsigned id, char priority, bool hasDestination, bool hideInside = false) {
+    const auto quest = [](unsigned id, char priority, bool hasDestination, bool hideInside = false,
+                           char flags = 0) {
         auto data = sub(ESM::fourCC("FULL"), std::string("Delivery\0", 9))
-            + sub(ESM::fourCC("DATA"), std::string{ 0, priority })
+            + sub(ESM::fourCC("DATA"), std::string{ flags, priority })
             + sub(ESM::fourCC("INDX"), bytes(std::uint16_t{10}))
             + sub(ESM::fourCC("QSDT"), std::string(1, '\0'))
             + sub(ESM::fourCC("CNAM"), std::string("Find the guide.\0", 16));
@@ -3267,9 +3268,15 @@ TEST(OblivionQuestGuidance, PrefersTrackedThenDestinationsThenTextAndBreaksPrior
     MWClass::ESM4Door::registerSelf();
     SwitchFixture fixture(false, false, sameCellTeleportRecords(true, true)
         + quest(0xe10, 90, false) + quest(0xe12, 50, true) + quest(0xe11, 50, true)
-        + quest(0xe13, 70, true, true), 12, false);
+        + quest(0xe13, 70, true, true)
+        + quest(0xe14, 100, true, false, ESM4::Quest::Flag_StartGameEnabled), 12, false);
     auto& world = fixture.mFixture.mWorld;
     auto& scripts = *world.getOblivionScriptManager();
+    const auto* background = scripts.findQuestState(key(0xe14));
+    ASSERT_TRUE(background);
+    ASSERT_TRUE(background->mRunning);
+    ASSERT_TRUE(background->mCompletedStages.empty());
+    EXPECT_FALSE(MWWorld::getOblivionQuestObjective(world));
     scripts.setStage(key(0xe10), 10);
     const auto expectQuest = [&](unsigned id, ESM::FormKey tracked = {}) {
         auto result = MWWorld::getOblivionQuestObjective(world, tracked);
@@ -3285,6 +3292,8 @@ TEST(OblivionQuestGuidance, PrefersTrackedThenDestinationsThenTextAndBreaksPrior
     scripts.setStage(key(0xe13), 10);
     expectQuest(0xe13);
     EXPECT_TRUE(MWWorld::getOblivionQuestObjective(world)->mDestinations.empty());
+    scripts.setStage(key(0xe14), 0);
+    expectQuest(0xe14);
 }
 
 TEST(OblivionQuestGuidance, EnteringQuestDoorKeepsNewExplorationStageAheadOfAnUnrelatedMarker)
