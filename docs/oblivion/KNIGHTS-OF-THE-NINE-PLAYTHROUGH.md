@@ -324,11 +324,23 @@ Nine focused tests passed in `priory-resurrection-engine-03/verification.json`. 
 executable SHA-256 is
 `cbe48704b1037f8fb42ea7039f92c3166ea4dbafc86c3ef667db359a199a2330`.
 
+The original greeting in `original-knights-priory-trial-46` showed
+Sir Amiel translucent with a cyan rim. The fork drew him opaque.
+The Knights' innate ability (000E03) starts `NDGhostEffect` (002E63)
+at alpha 0.04 and repeats the same alpha in its update block. The
+existing visual ability resolver now accepts that idempotent update.
+`knights-priory-apparition-fixed-49` replayed the approach from the
+earned pre-trial save and captured the translucent greeting in
+`PriorySpectralAmielGreeting.jpg`. All eight effect-rendering tests
+passed in `priory-apparition-build-01/verification.json`. The live
+executable SHA-256 is
+`a96567f754d9aef6131a2533cb98757d354429bedb2df5d89aa103a5748c5a36`.
+
 ## Remaining acceptance
 
-Continue from `KnightsPrioryCasimirDuelStarted` in
-`knights-priory-resurrection-clean-48`. Finish the individual duels,
-claim the Cuirass, and check the later relic quests and their alternate
-orders, the final battle, and post-completion state. The shrine casting
-presentation and the Priory ghosts' translucent appearance remain open.
-Check save and reload at transitions that change the active route.
+All eight defeats ran in `knights-priory-resurrection-clean-48`.
+Continue from `KnightsPrioryAmielGetUpStall`. Sir Amiel's GetUp failed
+while evaluating the stock `EscortWaitingWave` condition. Verify his
+recovery and the opening of the Cuirass alcove. Later relic quests,
+their alternate orders, the final battle, post-completion state, and
+the wayshrine casting presentation remain open.

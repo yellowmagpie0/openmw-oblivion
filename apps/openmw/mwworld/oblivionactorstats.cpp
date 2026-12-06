@@ -738,17 +738,20 @@ namespace MWWorld
             // starts a persistent visual. Other scripted effects require their VM lifecycle.
             const ESM4::EffectShader* shader = nullptr;
             std::optional<float> alpha;
+            std::optional<float> repeatedAlpha;
             bool valid = true;
             for (const auto& block : script->mBlocks)
             {
                 const auto event = Misc::StringUtils::lowerCase(block.mEvent);
+                const bool starting = event == "scripteffectstart";
                 if (!block.mArguments.empty())
                     valid = false;
-                if (event != "scripteffectstart")
+                if (!starting && event != "scripteffectupdate")
                 {
-                    valid = valid && block.mBody.empty() && (event == "scripteffectupdate" || event == "scripteffectfinish");
+                    valid = valid && block.mBody.empty() && event == "scripteffectfinish";
                     continue;
                 }
+                auto& blockAlpha = starting ? alpha : repeatedAlpha;
                 for (const auto& statement : block.mBody)
                 {
                     if (statement.mKind != ObScript::StatementKind::Expression || !statement.mValue
@@ -762,10 +765,11 @@ namespace MWWorld
                     const auto command = Misc::StringUtils::lowerCase(callee.mValue);
                     if (callee.mKind != ObScript::ExpressionKind::Name)
                         valid = false;
-                    else if (!alpha && (command == "saa" || command == "setactoralpha")
+                    else if (!blockAlpha && (command == "saa" || command == "setactoralpha")
                         && (arg.mKind == ObScript::ExpressionKind::Float || arg.mKind == ObScript::ExpressionKind::Integer))
-                        alpha = static_cast<float>(arg.mKind == ObScript::ExpressionKind::Float ? arg.mFloat : arg.mInteger);
-                    else if (!shader && (command == "pms" || command == "playmagicshadervisuals")
+                        blockAlpha
+                            = static_cast<float>(arg.mKind == ObScript::ExpressionKind::Float ? arg.mFloat : arg.mInteger);
+                    else if (starting && !shader && (command == "pms" || command == "playmagicshadervisuals")
                         && (arg.mKind == ObScript::ExpressionKind::Name || arg.mKind == ObScript::ExpressionKind::String))
                     {
                         const auto key = store.findEsm4FormKey(arg.mValue);
@@ -776,7 +780,7 @@ namespace MWWorld
                         valid = false;
                 }
             }
-            if (valid && shader && alpha && *alpha >= 0.f && *alpha <= 1.f)
+            if (valid && shader && alpha && (!repeatedAlpha || repeatedAlpha == alpha) && *alpha >= 0.f && *alpha <= 1.f)
                 return OblivionVisualAbility{shader, *alpha};
         }
         return std::nullopt;
