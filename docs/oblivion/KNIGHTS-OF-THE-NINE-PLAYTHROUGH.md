@@ -350,18 +350,39 @@ selected Amiel's Travel package at stage 30 when Bendu closed the menu.
 The stalled save in `knights-priory-find-recovery-51` also released
 Find and advanced Amiel's GetUp to state 5. It then hit a renderer
 ownership error during that recovery. The phase regression failed in
-`priory-find-red-01` and passed alongside 23 focused component and 96
-focused engine tests in `priory-find-green-02-components` and
+`priory-find-red-01`. All 23 focused component and 96 focused engine
+tests then passed in `priory-find-green-02-components` and
 `priory-find-green-02-engine`. The full inventories passed all 3,363
 component, 2,437 engine and 646 Python tests in `priory-components-06`,
 `priory-integration-04` and `priory-python-05`. The live executable
 SHA-256 is
 `c3bc15ba2271c69b9f29bbc6edcec690b2dd8a15baeca548840d6cc5cf47102e`.
 
+The ghost particle emitter could attach to the actor after the native
+GetUp renderer captured the rig. Adding or refreshing that independent
+emitter invalidated the renderer's hierarchy. Declaring it as an
+attachment keeps its updates outside the physical rig. The regression
+in `priory-particles-red-01` failed when the cloud spawned and when it
+respawned. All 132 focused tests passed in `priory-particles-green-02`.
+
+Two cold replays covered the earlier stalled save and the later save
+after the barrier timer had opened the alcove. In
+`knights-priory-final-recovery-53` and `knights-priory-late-recovery-54`,
+Amiel stood up, Bendu walked through the alcove entrance, and ordinary
+activation awarded the level-one heavy Cuirass (000ECE). Both saves
+retain eight recovered knights with one recorded defeat each, the
+unlocked exit, and the four relic quests at stage 5. The save audit
+reports are `final-recovery-save.json` and `late-recovery-save.json`
+in `build/oblivion-compat/knights/priory-amiel-idle-oracle-01`.
+All 2,437 engine tests passed in `priory-integration-final-07`.
+The live executable SHA-256 is
+`564be945cd5dd245c0597a6bf1ce44282ca7512a0aa15c81bdaecc9f53e2a497`.
+
 ## Remaining acceptance
 
-Continue from `KnightsPrioryAmielGetUpStall` in
-`knights-priory-resurrection-clean-48`. Resolve the renderer ownership
-error, verify Amiel's recovery, and claim the Cuirass. Later relic
-quests, their alternate orders, the final battle, post-completion state,
-and the wayshrine casting presentation remain open.
+Continue from `KnightsPrioryCuirassClaimed` in
+`knights-priory-final-recovery-53`. Ask the knights about the four
+remaining relics and leave through the unlocked undercroft door. The
+later relic quests, their alternate orders, the final battle and
+post-completion state remain open, along with the wayshrine casting
+presentation.

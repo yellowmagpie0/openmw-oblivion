@@ -312,6 +312,8 @@ namespace MWRender
         particles->mPending = std::max(0.0, seconds);
         osg::ref_ptr<osg::Group> effect = new osg::Group;
         effect->setName(name);
+        // Spawning or refreshing an effect must leave the native rig hierarchy valid.
+        effect->setUserValue("openmwNativeActorAttachment", true);
         effect->setNodeMask(Mask_Effect);
         effect->setUpdateCallback(particles);
         effect->addChild(particles->mWorldSpace);

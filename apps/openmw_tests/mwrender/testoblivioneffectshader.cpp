@@ -3,10 +3,12 @@
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include "../mwworld/oblivionworldfixture.hpp"
 #include <components/esm4/loadefsh.hpp>
+#include <components/nifosg/matrixtransform.hpp>
 #include <components/resource/resourcesystem.hpp>
 #include <components/resource/scenemanager.hpp>
 #include <components/sceneutil/lightmanager.hpp>
 #include <components/sceneutil/morphgeometry.hpp>
+#include <components/sceneutil/nifscenetraversal.hpp>
 #include <components/sceneutil/riggeometry.hpp>
 #include <components/sceneutil/shadow.hpp>
 #include <components/sceneutil/skeleton.hpp>
@@ -225,18 +227,28 @@ namespace
         data.mZTest = 3;
         const auto visual = MWRender::createOblivionActorShader(shader, .01f, f.mResources);
         ASSERT_TRUE(visual);
-        auto* part = f.mRoot->getChild(0);
+        const auto placement = Nif::NiTransform::getIdentity();
+        osg::ref_ptr<NifOsg::MatrixTransform> root = new NifOsg::MatrixTransform(placement);
+        osg::ref_ptr<NifOsg::MatrixTransform> part = new NifOsg::MatrixTransform(placement);
+        part->addChild(f.mRoot->getChild(0)->asGroup()->getChild(0));
+        root->addChild(part);
+        f.mRoot = root;
+        SceneUtil::NifSceneTraversal traversal(*root, placement);
+        ASSERT_TRUE(traversal.isValid());
         visual->attach(*part);
         EXPECT_NE(part->getCullCallback(), nullptr);
         visual->advance(*f.mRoot, .2);
         f.update();
         ASSERT_NE(f.system(), nullptr);
+        EXPECT_TRUE(traversal.isValid());
         visual->advance(*f.mRoot, .2);
         EXPECT_EQ(f.mRoot->getNumChildren(), 2u);
         visual->refreshSurface(*f.mRoot);
         EXPECT_EQ(f.system(), nullptr);
+        EXPECT_TRUE(traversal.isValid());
         visual->advance(*f.mRoot, .2);
         EXPECT_EQ(f.mRoot->getNumChildren(), 2u);
+        EXPECT_TRUE(traversal.isValid());
     }
 
     TEST(OblivionEffectShader, RejectsUnsupportedVisualsAndInvalidNumericalDataBeforeAttachment)
