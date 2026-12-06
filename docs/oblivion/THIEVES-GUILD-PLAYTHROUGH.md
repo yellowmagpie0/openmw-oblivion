@@ -1262,8 +1262,27 @@ there and entered the Lost Catacombs through the wooden door (00C8DE).
 door transitions. The heist remains at stage 55. Bendu has the boots,
 the Arrow of Extrication, 20 iron arrows, 20 lockpicks, and zero bounty.
 
-**Current checkpoint** — `ThievesHeistLostCatacombs.omwsave` in
-`build/bruma-integration/replay/thieves-heist-slough-93/user/saves/Bendu_Olo`.
-Cross the Catacombs and open the way from the Hall of Epochs into the
-palace. Elder Scroll recovery, the chute's scripted fall reset, and the
+## The Lost Catacombs balcony jump
+
+Bendu slipped around the first skeleton, drew a second one out of the
+ramp, and ran from the pursuers through the connecting tunnels. He
+reached the broken stair with 90 Acrobatics from the boots. The original
+game cleared its lip in one forward jump at 90 Acrobatics and 85 carried
+weight. Bendu carried 85.2. A direct forward jump in the fork stalled
+below the lip because the movement code scaled the vertical launch by
+the same factor as the horizontal impulse.
+
+An Oblivion player's forward jump now keeps its vertical launch velocity.
+Two fresh processes used the same earned save and keyboard input. The
+baseline peaked at Z −1,583 and landed back at the foot of the stair.
+The rebuilt game landed on the upper stair at Y 7,759, Z −1,421 in one
+jump. `HeistForwardJumpEvidence.json` records both runs and the original
+comparison. The runtime build and all 1,172 selected engine tests passed
+in `heist-forward-jump-67/verification.json`. The game executable SHA-256
+begins `48a8938c80d6`.
+
+**Current checkpoint** — `ThievesHeistCatacombsBalcony.omwsave` in
+`build/bruma-integration/replay/thieves-heist-jump-baseline-94/user/saves/Bendu_Olo`.
+Open the Catacombs gate and cross the Hall of Epochs into the palace.
+Elder Scroll recovery, the chute's scripted fall reset, and the
 guildmaster handoff remain open.

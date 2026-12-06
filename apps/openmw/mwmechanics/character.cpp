@@ -4924,6 +4924,9 @@ namespace MWMechanics
                         osg::Vec3f lat(vec.x(), vec.y(), 0.0f);
                         lat.normalize();
                         vec = osg::Vec3f(lat.x(), lat.y(), 1.0f) * jumpHeight * 0.707f;
+                        // Oblivion's player jump velocity describes the vertical launch.
+                        if (isPlayer && world->getGameProfile() == ESM::GameProfile::Oblivion)
+                            vec.z() = jumpHeight;
                     }
                 }
             }
