@@ -4073,7 +4073,7 @@ namespace MWWorld
             if (ptr.isEmpty()) return std::int64_t(0);
             if (name == "setscale")
                 mWorld.scaleObject(ptr,
-                    ESM4::scriptReferenceScale(static_cast<float>(ObScript::asNumber(argument(target ? 0 : 1)))), true);
+                    ESM4::scriptReferenceScale(static_cast<float>(ObScript::asNumber(argument(0)))), true);
             else
             {
                 const std::string axis = lower(ObScript::valueString(argument(0)));
