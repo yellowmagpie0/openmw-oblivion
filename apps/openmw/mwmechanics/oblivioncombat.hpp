@@ -366,6 +366,9 @@ namespace MWMechanics
         float mSpeechcraft = 0;
         float mAbsorbDuration = 0;
         float mSilenceDuration = 0;
+        float mHealthDamageRate = 0;
+        float mHealthDamageDuration = 0;
+        float mTurnUndeadDuration = 0;
     };
 
     struct OblivionPhysicalContactDeltas

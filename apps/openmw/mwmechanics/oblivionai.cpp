@@ -7734,8 +7734,14 @@ namespace MWMechanics
         approachResidentTarget(actor, target, duration, false);
     }
 
+    void OblivionAiService::retreatFromCombatTarget(
+        const MWWorld::Ptr& actor, const MWWorld::Ptr& target, float duration)
+    {
+        approachResidentTarget(actor, target, duration, false, true);
+    }
+
     void OblivionAiService::approachResidentTarget(
-        const MWWorld::Ptr& actor, const MWWorld::Ptr& target, float duration, bool escort)
+        const MWWorld::Ptr& actor, const MWWorld::Ptr& target, float duration, bool escort, bool retreat)
     {
         requireMutableRuntime();
         if (!std::isfinite(duration) || duration < 0.f)
@@ -7743,11 +7749,11 @@ namespace MWMechanics
         stopMovement(actor);
         if (!handles(actor) || target.isEmpty() || !actor.isInCell() || !target.isInCell()) return;
         auto& live = ensure(actor);
-        const bool greeting = !escort && live.mState.mPackageType == ESM4::AIPackageType::Ambush
+        const bool greeting = !escort && !retreat && live.mState.mPackageType == ESM4::AIPackageType::Ambush
             && live.mState.mPhase == ESM4::PackagePhase::ReadyForM15Combat
             && !mWorld.hasOblivionCombatController(live.mState.mActor).value_or(false);
         const auto* combat = mWorld.getOblivionCombatService();
-        const bool assumeReachable = !greeting && !escort && combat && combat->allReachable();
+        const bool assumeReachable = !greeting && !escort && !retreat && combat && combat->allReachable();
         auto& navigation = greeting ? live.mGreetingRoute : (escort ? live.mEscortRoute : live.mCombatRoute);
         const bool sameCell = actor.getCell() == target.getCell();
         if (!sameCell && (!actor.getCell()->isExterior()
@@ -7758,10 +7764,21 @@ namespace MWMechanics
             return;
         }
         const auto position = actor.getRefData().getPosition().asVec3();
-        const auto destination = target.getRefData().getPosition().asVec3();
+        auto destination = target.getRefData().getPosition().asVec3();
+        if (retreat)
+        {
+            auto away = position - destination;
+            away.z() = 0.f;
+            if (away.normalize() == 0.f)
+            {
+                const float yaw = target.getRefData().getPosition().rot[2];
+                away.set(std::sin(yaw), std::cos(yaw), 0.f);
+            }
+            destination = position + away * 512.f;
+        }
         const auto* authoredPackage = package(live.mState.mPackage);
         const auto packageFlags = authoredPackage ? authoredPackage->mPackageFlags : ESM4::PackageFlags{};
-        const bool visibleBelow = destination.z() < position.z() - 64.f
+        const bool visibleBelow = !retreat && destination.z() < position.z() - 64.f
             && packageFlags.has(ESM4::PackageFlag::AllowFalls) && mWorld.getLOS(actor, target);
         const bool continuingDescent = navigation.mCursor >= navigation.mPoints.size()
             && oblivionResidentTargetStep(navigation.mPoints, navigation.mCursor,

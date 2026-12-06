@@ -1310,8 +1310,9 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             delta = native_float(effect["delta"])
             if (not isinstance(enchantment, str) or not enchantment.startswith("content:")
                     or not isinstance(other, str) or other in ("null", actor["actor"])
-                    or type(av) is not int or av not in (26, 32, 49)
-                    or not delta or (av == 49 and delta != 1) or native_float(effect["remaining"]) <= 0
+                    or type(av) is not int or av not in (8, 26, 32, 49, 255)
+                    or not delta or (av == 8 and delta >= 0) or (av in (49, 255) and delta != 1)
+                    or native_float(effect["remaining"]) <= 0
                     or source in modifier_sources):
                 raise RuntimeStateError("Invalid timed melee enchantment modifier")
             native_key(enchantment)

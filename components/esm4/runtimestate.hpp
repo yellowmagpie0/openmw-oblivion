@@ -451,12 +451,17 @@ namespace ESM4
 
     struct RuntimeMeleeEnchantmentModifier
     {
+        // Entry without an actor-value modifier. It carries the caster and
+        // remaining time for a turned undead actor.
+        static constexpr std::uint8_t TurnUndead = 255;
+
         ESM::FormKey mEnchantment;
         ESM::FormKey mOtherActor;
         std::uint8_t mActorValue = 0;
         float mDelta = 0;
         float mRemaining = 0;
 
+        bool isDamageOverTime() const { return mActorValue == 8; }
         void validate() const;
         friend bool operator==(const RuntimeMeleeEnchantmentModifier&, const RuntimeMeleeEnchantmentModifier&) = default;
     };

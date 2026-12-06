@@ -468,6 +468,8 @@ namespace MWMechanics
 
         void changeMeleeEnchantmentModifier(ESM4::RuntimeActorValues& values, std::uint8_t av, float delta)
         {
+            if (av == 8 || av == ESM4::RuntimeMeleeEnchantmentModifier::TurnUndead)
+                return; // Damage and fear use the timer without changing Maximum.
             values.mValues[av] = ESM4::changeActorValueModifier(
                 values.mValues[av], values.mOwner, av, ESM4::ActorValueModifier::Maximum, delta);
         }
@@ -493,15 +495,30 @@ namespace MWMechanics
             }
         }
 
-        void advanceMeleeEnchantmentModifiers(ESM4::RuntimeActorValues& values, float elapsed, bool dead)
+        struct MeleeEnchantmentDamage
         {
+            float mDamage = 0;
+            ESM::FormKey mCaster;
+        };
+
+        MeleeEnchantmentDamage advanceMeleeEnchantmentModifiers(ESM4::RuntimeActorValues& values, float elapsed,
+            bool dead, float health)
+        {
+            MeleeEnchantmentDamage result;
             std::erase_if(values.mMeleeEnchantmentModifiers, [&](auto& effect) {
+                if (effect.isDamageOverTime() && !dead && elapsed > 0 && health > 0)
+                {
+                    if (result.mCaster.isNull() || result.mDamage < health)
+                        result.mCaster = effect.mOtherActor;
+                    result.mDamage -= effect.mDelta * std::min(elapsed, effect.mRemaining);
+                }
                 effect.mRemaining -= elapsed;
                 if (!dead && effect.mRemaining > 0)
                     return false;
                 changeMeleeEnchantmentModifier(values, effect.mActorValue, -effect.mDelta);
                 return true;
             });
+            return result;
         }
 
         void prepareResurrectionReset(ESM4::RuntimeActorValues& values, ESM4::RuntimeActorLife& life)
@@ -3326,10 +3343,13 @@ namespace MWMechanics
                 receivingLife = prepareHealthReaction(*receiving, victimEssential, recovery, playerGodMode, attackerKey);
             if (const auto& effects = deltas.mMeleeEnchantmentEffects)
             {
+                const auto valid = [](float value) { return std::isfinite(value) && value >= 0; };
                 if (deltas.mEnchantmentChargeChanges.empty() || !effects->mEnchantment.isContent()
-                    || !std::isfinite(effects->mSpeechcraft) || effects->mSpeechcraft < 0
-                    || !std::isfinite(effects->mAbsorbDuration) || effects->mAbsorbDuration <= 0
-                    || !std::isfinite(effects->mSilenceDuration) || effects->mSilenceDuration <= 0)
+                    || !valid(effects->mSpeechcraft) || !valid(effects->mAbsorbDuration)
+                    || !valid(effects->mSilenceDuration) || !valid(effects->mHealthDamageRate)
+                    || !valid(effects->mHealthDamageDuration) || !valid(effects->mTurnUndeadDuration)
+                    || (effects->mSpeechcraft > 0 && effects->mAbsorbDuration == 0)
+                    || (effects->mHealthDamageRate > 0 && effects->mHealthDamageDuration == 0))
                     throw std::invalid_argument("invalid timed melee enchantment contact request");
                 if (receivingLife->mPhase == ESM4::ActorLifePhase::Alive)
                 {
@@ -3342,8 +3362,15 @@ namespace MWMechanics
                             nonPlayerValueIndex(attacker.getType() == ESM::REC_CREA4, 32),
                             effects->mSpeechcraft, effects->mAbsorbDuration});
                     }
-                    applyMeleeEnchantmentModifier(*receiving,
-                        {effects->mEnchantment, attackerKey, 49, 1, effects->mSilenceDuration});
+                    if (effects->mSilenceDuration > 0)
+                        applyMeleeEnchantmentModifier(*receiving,
+                            {effects->mEnchantment, attackerKey, 49, 1, effects->mSilenceDuration});
+                    if (effects->mHealthDamageRate > 0)
+                        applyMeleeEnchantmentModifier(*receiving, {effects->mEnchantment, attackerKey,
+                            8, -effects->mHealthDamageRate, effects->mHealthDamageDuration});
+                    if (effects->mTurnUndeadDuration > 0)
+                        applyMeleeEnchantmentModifier(*receiving, {effects->mEnchantment, attackerKey,
+                            ESM4::RuntimeMeleeEnchantmentModifier::TurnUndead, 1, effects->mTurnUndeadDuration});
                 }
             }
             if (deltas.mVictimDefaultParalysisPower && receiving->mOwner != ESM4::ActorValueOwner::Player
@@ -6291,11 +6318,13 @@ namespace MWMechanics
             auto candidate = before;
             const float poisonDamage = prepareWeaponPoison(candidate, elapsed, deadOrEssential, processEffects);
             const auto applications = prepareMeleeParalysis(candidate, elapsed, deadOrEssential, processEffects);
+            MeleeEnchantmentDamage enchantment;
             if (processEffects)
             {
                 advanceFireWeakness(candidate, deadOrEssential ? std::numeric_limits<float>::max() : elapsed);
                 advanceSpellChameleon(candidate, elapsed, deadOrEssential);
-                advanceMeleeEnchantmentModifiers(candidate, elapsed, deadOrEssential);
+                const float health = nonPlayerFloat(candidate, 8, findActorBase(candidate.mBase)) - poisonDamage;
+                enchantment = advanceMeleeEnchantmentModifiers(candidate, elapsed, deadOrEssential, health);
             }
             if (!deadOrEssential)
                 updateFrameResources(candidate,
@@ -6307,12 +6336,15 @@ namespace MWMechanics
             const auto* current = findActorValues(key);
             if (!current || *current != before || mActorManagerTime != managerTime)
                 throw std::runtime_error("native paralysis frame changed during preparation");
-            if (poisonDamage > 0)
+            if (poisonDamage > 0 || enchantment.mDamage > 0)
             {
+                const float health = nonPlayerFloat(candidate, 8, findActorBase(candidate.mBase));
+                const auto killer = poisonDamage >= health || enchantment.mCaster.isNull()
+                    ? ESM::FormKey::dynamic("player", 1) : enchantment.mCaster;
                 candidate.mValues[8] = ESM4::changeActorValueModifier(candidate.mValues[8], candidate.mOwner, 8,
-                    ESM4::ActorValueModifier::Damage, -poisonDamage);
+                    ESM4::ActorValueModifier::Damage, -(poisonDamage + enchantment.mDamage));
                 publishHealthChange(actor, std::move(candidate), actor.getClass().isEssential(actor), recovery,
-                    false, ESM::FormKey::dynamic("player", 1));
+                    false, killer);
             }
             else if (candidate != before) publishNonPlayerValues(actor, std::move(candidate));
         });
@@ -6346,9 +6378,12 @@ namespace MWMechanics
             }
             prepareIngredientRestoration(candidate, elapsed, deadOrEssential, processEffects);
             prepareScrollChameleon(candidate, elapsed, dead, processEffects);
+            MeleeEnchantmentDamage enchantment;
             if (processEffects)
             {
-                advanceMeleeEnchantmentModifiers(candidate, elapsed, dead);
+                const float health = deadOrEssential ? 0.f
+                    : ESM4::composeActorValue(candidate.mValues[8], candidate.mOwner, candidate.mProcess) - poisonDamage;
+                enchantment = advanceMeleeEnchantmentModifiers(candidate, elapsed, dead, health);
                 advanceBuoyancy(candidate, elapsed, dead);
                 advanceFrostShell(candidate, elapsed, dead);
                 advanceFortifyEffects(candidate, elapsed, dead);
@@ -6367,13 +6402,16 @@ namespace MWMechanics
             const auto* current = findActorValues(key);
             if (!current || *current != before || mActorManagerTime != managerTime)
                 throw std::runtime_error("native paralysis frame changed during preparation");
-            if (poisonDamage > 0 && !godMode)
+            if ((poisonDamage > 0 || enchantment.mDamage > 0) && !godMode)
             {
+                const float health = ESM4::composeActorValue(candidate.mValues[8], candidate.mOwner, candidate.mProcess);
+                const auto killer = poisonDamage >= health || enchantment.mCaster.isNull()
+                    ? ESM::FormKey::dynamic("player", 1) : enchantment.mCaster;
                 candidate.mValues[8] = ESM4::changeActorValueModifier(candidate.mValues[8], candidate.mOwner, 8,
-                    ESM4::ActorValueModifier::Damage, -poisonDamage);
+                    ESM4::ActorValueModifier::Damage, -(poisonDamage + enchantment.mDamage));
                 preparePlayerValues(candidate, settings.mFatigue.mPlayerBase);
                 publishHealthChange(ptr, std::move(candidate), ptr.getClass().isEssential(ptr), recovery,
-                    false, ESM::FormKey::dynamic("player", 1));
+                    false, killer);
             }
             else if (candidate != before)
                 publishPlayerValues(player, std::move(candidate), settings.mFatigue.mPlayerBase);

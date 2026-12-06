@@ -502,13 +502,44 @@ hits and Bendu's steel longsword killed the Auroran at 0016F2.
 all four Aurorans. The audit and 42 engine checks are in
 `auroran-shock-resistance-01`. Twenty component checks passed in
 `auroran-shock-components-01` and all 646 Python checks passed in
-`auroran-shock-python-01`. The executable SHA-256 was
+`auroran-shock-python-02`. The executable SHA-256 was
 `0e924fc3244194548f3e741f1390b11b66b348ba3043ff6547618c9fcc23f1ee`.
+
+The Mace itself also rejected contact because its paired Fire Damage
+and Turn Undead enchantment had no handler. A normal-difficulty replay
+of the exact stalled save in `knights-mace-contact-normal-68` dealt
+physical damage and charged the Mace from 300 to 297. The Auroran's
+25 Resist Magic reduced the fire rate from 2 to 1.5 Health per second.
+`knights-mace-burn-cold-69` loaded the active burn. Its remaining 1.886
+seconds dealt 2.829 damage after accounting for the chapel defenders'
+recorded strikes. The weapon retained 297 charge on reload. In
+`knights-mace-undead-normal-70`, the Mace also turned a hostile
+undercroft ghost. The ghost moved away and both effects expired.
+Save audits are in `mace-enchantment-engine-01` under
+`build/oblivion-compat/knights`. All 47 selected engine tests passed in
+`mace-enchantment-engine-02` and all 646 Python checks passed in
+`mace-enchantment-python-01`. The live executable SHA-256 was
+`58ad5aa5f446bad337683e3935e471564a4bb1f0042f294f2e569447e0ff903f`.
+
+On the main replay in `knights-leyawiin-defense-71`, Bendu killed the
+first and last Aurorans with the Mace. The chapel defenders killed the
+other two and survived. `KnightsLeyawiinDefended` records all four
+deaths, stage 200 and Carodus alive. Bendu accepted Carodus's offer and
+watched him start his Priory travel package. `KnightsLeyawiinCarodusRoad`
+is the main continuation outside the chapel.
+
+The other fall result was exercised in `knights-mace-fall-hint-72`.
+Bendu tried two more crossings after the second-fall checkpoint. The
+fourth fall returned him unhurt and gave the hint to seek the other
+relics. The script reduced the fall counter from three to one after
+recording the hint once. The save audit is
+`mace-bridge-mist-01/four-fall-hint.json`.
 
 ## Remaining acceptance
 
-Finish Leyawiin from the earned vision or Mace checkpoint. Restore the
-mist that shows where to walk and verify the Mace in the chapel defense.
-The relic's Fire Damage and Turn Undead enchantment still rejects melee
-contact. The other relics and alternate routes, the final battle,
-post-completion state, and wayshrine casting presentation remain open.
+Finish the Leyawiin replay by restoring the bridge mist and checking
+Carodus's departure after a refusal and later acceptance. His alternate
+checkpoint is `KnightsCarodusAcceptedNoDeparture`. The Auroran head and
+torso also render as silhouettes in the fork. The other relics and
+alternate routes, the final battle, post-completion state, and wayshrine
+casting presentation remain open.

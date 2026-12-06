@@ -160,6 +160,7 @@ namespace MWMechanics
         // the authored package/route; save restoration rebuilds it from the
         // persisted combat target and current physical positions.
         void approachCombatTarget(const MWWorld::Ptr& actor, const MWWorld::Ptr& target, float duration);
+        void retreatFromCombatTarget(const MWWorld::Ptr& actor, const MWWorld::Ptr& target, float duration);
         void clearCombatRoute(const MWWorld::Ptr& actor);
 
         void capture(ESM4::RuntimeState& state) const;
@@ -444,7 +445,7 @@ namespace MWMechanics
         enum class DoorPolicyEvent { Start, Location, End };
         void applyPackageDoorPolicy(const LiveActor& live, DoorPolicyEvent event);
         void approachResidentTarget(const MWWorld::Ptr& actor, const MWWorld::Ptr& target,
-            float duration, bool escort);
+            float duration, bool escort, bool retreat = false);
         void faceAndMove(const MWWorld::Ptr& actor, const osg::Vec3f& destination, bool run, bool sneak = false) const;
         bool transitionPackage(const MWWorld::Ptr& actor, LiveActor& live, const ESM4::PackagePhaseInput& input);
         void reportPhysicalDoorTransition(const LiveActor& initiator,

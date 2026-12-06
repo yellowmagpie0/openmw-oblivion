@@ -633,21 +633,42 @@ namespace MWMechanics
         stats.setAttackingOrSpell(false);
         const auto currentTarget = nativeWorld->getOblivionCombatTarget(key);
         const bool engaged = currentTarget.has_value();
+        const auto* values = combat->findActorValues(key);
+        ESM::FormKey turningCaster;
+        if (values)
+            for (const auto& effect : values->mMeleeEnchantmentModifiers)
+                if (effect.mActorValue == ESM4::RuntimeMeleeEnchantmentModifier::TurnUndead)
+                {
+                    turningCaster = effect.mOtherActor;
+                    break;
+                }
+        const bool turned = !turningCaster.isNull();
         auto& movement = actor.getClass().getMovementSettings(actor);
-        if (engaged)
+        if (engaged || turned)
         {
             std::fill(std::begin(movement.mPosition), std::end(movement.mPosition), 0.f);
             std::fill(std::begin(movement.mRotation), std::end(movement.mRotation), 0.f);
         }
-        const auto* values = combat->findActorValues(key);
         const auto* life = combat->findActorLife(key);
-        if (!enabled || !engaged || !values || !life || life->mPhase != ESM4::ActorLifePhase::Alive
+        if (!enabled || (!engaged && !turned) || !values || !life || life->mPhase != ESM4::ActorLifePhase::Alive
             || values->mProcess != ESM4::ActorValueProcess::Active || ai->isRestrained(actor)
             || ai->isRidingHorse(actor) || oblivionParalyzed(world, actor) || oblivionKnockedState(world, actor) != 0)
         {
             combat->clearMeleeAiIntent(key);
             ai->clearCombatRoute(actor);
-            return engaged;
+            return engaged || turned;
+        }
+        if (turned)
+        {
+            const auto* melee = combat->findMeleeState(key);
+            if ((melee && melee->mStrike) || combat->findSpellCast(key))
+                combat->cancelActorActions(key);
+            combat->clearMeleeAiIntent(key);
+            const auto caster = turningCaster == ESM::FormKey::dynamic("player", 1)
+                ? world.getPlayerPtr() : ai->resolveReference(turningCaster);
+            if (!caster.isEmpty())
+                ai->retreatFromCombatTarget(actor, caster, duration);
+            return true;
         }
         // The current base combat package supersedes the authored coordinator's
         // queued action. Its frozen package intent is not the process override.
@@ -2244,22 +2265,48 @@ namespace MWMechanics
             PreparedWeaponEnchantment result;
             result.mCharge = captureOblivionPhysicalEnchantmentChargeChange(attacker, item, *charge.mAfter);
             result.mActive = true;
+            const auto role = victim == player ? ESM4::PlayerDamageRole::Victim
+                : attacker == player ? ESM4::PlayerDamageRole::Attacker : ESM4::PlayerDamageRole::Unaffected;
             if (enchantment->mEffects.size() == 2)
             {
-                // Rugdumph's Sword applies a paired skill transfer and Silence on touch.
                 const auto& first = enchantment->mEffects[0];
                 const auto& second = enchantment->mEffects[1];
-                const auto& absorb = first.mId == ESM::fourCC("ABSK") ? first : second;
-                const auto& silence = first.mId == ESM::fourCC("ABSK") ? second : first;
-                const auto validTouch = [&](const auto& effect) {
+                const auto key = store.get<ESM4::Enchantment>().findFormKey(weapon.mEnchantment);
+                if (!key)
+                    return std::nullopt;
+                const auto validTouch = [&](const auto& effect, int resistance) {
                     const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
                     return !effect.mScriptEffect && effect.mRange == 1 && effect.mArea == 0 && effect.mDuration
-                        && setting && setting->mData && setting->mData->mResistanceActorValue == 64;
+                        && setting && setting->mData && setting->mData->mResistanceActorValue == resistance;
                 };
-                const auto key = store.get<ESM4::Enchantment>().findFormKey(weapon.mEnchantment);
-                if (!key || absorb.mId != ESM::fourCC("ABSK") || absorb.mActorValue != 32 || !validTouch(absorb)
+                const auto& fire = first.mId == ESM::fourCC("FIDG") ? first : second;
+                const auto& turn = first.mId == ESM::fourCC("FIDG") ? second : first;
+                if (fire.mId == ESM::fourCC("FIDG") && turn.mId == ESM::fourCC("TURN"))
+                {
+                    if (fire.mActorValue != 8 || !validTouch(fire, 61) || !validTouch(turn, 64))
+                        return std::nullopt;
+                    OblivionMeleeEnchantmentEffects effects{*key};
+                    const float fireFactor = ESM4::nativeEffectResistanceMultiplier(value(64), value(61));
+                    effects.mHealthDamageRate = ESM4::difficultyDamage(fire.mMagnitude * fireFactor, difficulty,
+                        ESM4::buildDifficultyDamageMultiplier(settings), role);
+                    effects.mHealthDamageDuration = static_cast<float>(fire.mDuration);
+                    const float turnFactor = ESM4::nativeEffectResistanceMultiplier(value(64), 0);
+                    // TES4 Creature DATA types distinguish undead (2) from Daedra (1).
+                    if (victim.getType() == ESM::REC_CREA4
+                        && victim.get<ESM4::Creature>()->mBase->mData.creatureType == 2
+                        && turnFactor > 0
+                        && victim.getClass().getCreatureStats(victim).getLevel() <= turn.mMagnitude * turnFactor)
+                        effects.mTurnUndeadDuration = turn.mDuration * turnFactor;
+                    if (effects.mHealthDamageRate > 0 || effects.mTurnUndeadDuration > 0)
+                        result.mTimedEffects = effects;
+                    return result;
+                }
+                // Rugdumph's Sword applies a paired skill transfer and Silence on touch.
+                const auto& absorb = first.mId == ESM::fourCC("ABSK") ? first : second;
+                const auto& silence = first.mId == ESM::fourCC("ABSK") ? second : first;
+                if (absorb.mId != ESM::fourCC("ABSK") || absorb.mActorValue != 32 || !validTouch(absorb, 64)
                     || silence.mId != ESM::fourCC("SLNC") || silence.mActorValue != 49 || silence.mMagnitude != 0
-                    || !validTouch(silence))
+                    || !validTouch(silence, 64))
                     return std::nullopt;
                 const float factor = ESM4::nativeEffectResistanceMultiplier(value(64), 0);
                 if (factor > 0)
@@ -2283,8 +2330,6 @@ namespace MWMechanics
                 || effect.mArea != 0 || effect.mDuration != 0 || effect.mActorValue != 8
                 || !setting || !setting->mData || setting->mData->mAssociatedData != 8
                 || setting->mData->mResistanceActorValue != resistance) return std::nullopt;
-            const auto role = victim == player ? ESM4::PlayerDamageRole::Victim
-                : attacker == player ? ESM4::PlayerDamageRole::Attacker : ESM4::PlayerDamageRole::Unaffected;
             const float magnitude = effect.mMagnitude * ESM4::nativeEffectResistanceMultiplier(value(64), value(resistance));
             result.mHealth = ESM4::difficultyDamage(magnitude, difficulty,
                 ESM4::buildDifficultyDamageMultiplier(settings), role);
