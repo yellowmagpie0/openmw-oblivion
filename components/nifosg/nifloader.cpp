@@ -2431,7 +2431,8 @@ namespace NifOsg
                 drawableProps.emplace_back(niGeometry->mShaderProperty.getPtr());
             if (!niGeometry->mAlphaProperty.empty())
                 drawableProps.emplace_back(niGeometry->mAlphaProperty.getPtr());
-            applyDrawableProperties(parentNode, drawableProps, composite, !niGeometryData->mColors.empty(), animflags);
+            applyDrawableProperties(parentNode, drawableProps, composite, !niGeometryData->mColors.empty(), animflags,
+                !niGeometry->mSkin.empty());
         }
 
         void handleNiGeometry(const Nif::NiAVObject* nifNode, const Nif::Parent* parent, osg::Group* parentNode,
@@ -3560,7 +3561,7 @@ namespace NifOsg
         }
 
         void applyDrawableProperties(osg::Node* node, const std::vector<const Nif::NiProperty*>& properties,
-            SceneUtil::CompositeStateSetUpdater* composite, bool hasVertexColors, int animflags)
+            SceneUtil::CompositeStateSetUpdater* composite, bool hasVertexColors, int animflags, bool skinned = false)
         {
             // Specular lighting is enabled by default, but there's a quirk...
             bool specEnabled = true;
@@ -3600,7 +3601,12 @@ namespace NifOsg
                         hasNifMaterial = true;
 
                         mat->setDiffuse(osg::Material::FRONT_AND_BACK, osg::Vec4f(matprop->mDiffuse, matprop->mAlpha));
-                        mat->setAmbient(osg::Material::FRONT_AND_BACK, osg::Vec4f(matprop->mAmbient, 1.f));
+                        // Oblivion lights skinned shapes with diffuse color when they lack
+                        // both an ambient tint and authored vertex colors.
+                        const auto ambient = usesOblivionMaterials() && skinned && !hasVertexColors
+                                && matprop->mAmbient == osg::Vec3f()
+                            ? matprop->mDiffuse : matprop->mAmbient;
+                        mat->setAmbient(osg::Material::FRONT_AND_BACK, osg::Vec4f(ambient, 1.f));
                         mat->setEmission(osg::Material::FRONT_AND_BACK, osg::Vec4f(matprop->mEmissive, 1.f));
                         emissiveMult = matprop->mEmissiveMult;
 

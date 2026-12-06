@@ -536,6 +536,15 @@ deaths, stage 200 and Carodus alive. Bendu accepted Carodus's offer and
 watched him start his Priory travel package. `KnightsLeyawiinCarodusRoad`
 is the main continuation outside the chapel.
 
+The Auroran's helmet and torso originally rendered black above its
+gold leggings. Their stock skinned meshes have black ambient material
+values and no vertex colors. The torso and helmet now use their
+diffuse tint for ambient light in that case. The same encounter save
+shows the gold surfaces in `knights-auroran-armor-rendered-76`.
+All 35 selected component checks passed in
+`auroran-armor-components-01`. The executable SHA-256 was
+`b780d8684a75ef6b413cea6cbecf3f3ee87c15766af0fdc1122c5f300261fdf7`.
+
 The other fall result was exercised in `knights-mace-fall-hint-72`.
 Bendu tried two more crossings after the second-fall checkpoint. The
 fourth fall returned him unhurt and gave the hint to seek the other
@@ -546,8 +555,7 @@ recording the hint once. The save audit is
 ## Remaining acceptance
 
 Finish the Leyawiin replay by checking Carodus's departure after a
-refusal and later acceptance. His alternate
-checkpoint is `KnightsCarodusAcceptedNoDeparture`. The Auroran head and
-torso also render as silhouettes in the fork. The other relics and
-alternate routes, the final battle, post-completion state, and wayshrine
-casting presentation remain open.
+refusal and later acceptance. His alternate checkpoint is
+`KnightsCarodusAcceptedNoDeparture`. The other relics and alternate
+routes, the final battle, post-completion state, and wayshrine casting
+presentation remain open.
