@@ -4385,6 +4385,17 @@ namespace MWWorld
             return std::int64_t(isUnconscious(objectKey()));
         if (name == "getisghost")
             return std::int64_t(isGhost(objectKey()));
+        if (name == "resetfalldamagetimer")
+        {
+            const Ptr actor = objectPtr();
+            if (!actor.isEmpty() && actor.getClass().isActor() && mWorld.mPhysics && mWorld.mPhysics->getActor(actor))
+            {
+                // Clear the accumulated fall without ending the jump or changing velocity.
+                const float height = actor.getClass().getCreatureStats(actor).land();
+                trace("resetfalldamagetimer actor=" + objectKey().serialize() + " fall_height=" + std::to_string(height));
+            }
+            return std::int64_t(0);
+        }
         if (name == "getforcerun" || name == "setforcerun")
         {
             constexpr char flag[] = "obscript.force_run";

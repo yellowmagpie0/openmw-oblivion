@@ -41,6 +41,7 @@
 #include "../mwrender/renderingmanager.hpp"
 
 #include "../mwphysics/actor.hpp"
+#include "../mwphysics/constants.hpp"
 #include "../mwphysics/heightfield.hpp"
 #include "../mwphysics/object.hpp"
 #include "../mwphysics/physicssystem.hpp"
@@ -984,7 +985,16 @@ namespace MWWorld
             mWorld.moveObject(player, pos.asVec3());
             mWorld.rotateObject(player, pos.asRotationVec3());
 
-            player.getClass().adjustPosition(player, true);
+            if (cell.getCell()->isEsm4() && !cell.isExterior())
+            {
+                // Native arrivals can be above a scripted drop. Resolve only nearby ground.
+                const osg::Vec3f probe = pos.asVec3() + osg::Vec3f(0.f, 0.f, 20.f);
+                const auto ground = mPhysics->traceDown(player, probe, MWPhysics::sStepSizeDown);
+                if (ground != probe)
+                    mWorld.moveObject(player, ground);
+            }
+            else
+                player.getClass().adjustPosition(player, true);
         }
 
         MWBase::Environment::get().getMechanicsManager()->updateCell(old, player);

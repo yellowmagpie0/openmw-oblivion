@@ -1405,7 +1405,25 @@ bounty. All 19 selected component tests passed in
 `heist-lockpick-components-76/verification.json`. The replay executable
 SHA-256 begins `94cbe1c09379`.
 
-**Current checkpoint** — `ThievesHeistBeforeChute.omwsave` in
-`build/bruma-integration/replay/thieves-heist-full-picks-105/user/saves/Bendu_Olo`.
-Escape through the chute and verify its fall reset, then return the
-scroll and complete the guildmaster handoff.
+## The fireplace chute
+
+Bendu activated Ocato's grate (0D3ACC) while wearing the Boots of
+Springheel Jak. The baseline reached stage 102 and put him at sewer
+floor height immediately, bypassing the standing platform and the
+Boots' trigger. The installed grate's destination is at Z 2057.
+
+Native interior arrival now checks only for nearby ground. On replay,
+Bendu reached the platform, fell after its script disabled it, and
+passed the Boots' trigger with 1,376 units of accumulated fall.
+ResetFallDamageTimer cleared that accumulator during the fall and the
+script consumed the Boots. The command uses the same fall accumulator
+the original executable clears at handler 0050CFB0. Bendu landed at
+44.14 health, with the Scroll and the 500-gold bounty. Those values,
+stage 102, the consumed Boots, and the disabled platform survived a
+fresh process reload without firing the reset again.
+`HeistChuteEvidence.json` records the saved state and trigger evidence.
+The replay executable SHA-256 begins `46effd400c5f`.
+
+**Current checkpoint** — `ThievesHeistChuteColdReload.omwsave` in
+`build/bruma-integration/replay/thieves-heist-chute-reloaded-108/user/saves/Bendu_Olo`.
+Leave the sewers with the scroll, then complete the guildmaster handoff.
