@@ -1154,8 +1154,25 @@ with its script instance and removed the loose world body.
 bounty. All 1,172 selected engine tests passed in
 `boots-diary-native-drop-60/verification.json`.
 
-**Current checkpoint** — `ThievesBootsNativeDiaryReadAndTaken.omwsave`
-in `build/bruma-integration/replay/thieves-boots-diary-native-read-cold-88/user/saves/Bendu_Olo`.
-Recover the boots from Jakben and return to the Gray Fox. The remaining
-course includes the 1,000-gold fencing threshold and the Elder Scroll
-heist through the guildmaster handoff.
+Jakben engaged Bendu before a crouched activation could open his
+pockets. The skeleton killed the Vampire Matriarch, and Jakben killed
+the skeleton. Bendu killed only Jakben with one bow shot and took only
+the boots, advancing to stage 45. Equipping them occupied the feet slot
+and left displayed Acrobatics at 38 despite the authored Fortify
+Acrobatics enchantment (0055AD). The saved checkpoints are
+`ThievesBootsRecoveredFromJakben` and `ThievesBootsEquippedInCrypt`.
+
+Bendu retraced the crypt and basement route to the street, then returned
+to Ganredhel's house in Cheydinhal. The Gray Fox's response (01CF37) took
+the boots, paid 500 gold, awarded two Infamy, and set stage 50. Bendu
+left the house and waited outside for two hours. Ganredhel left for
+Newlands Lodge (0389AD), and her script set stage 55, advanced Independent
+Thievery to stage 110, and started The Ultimate Heist at stage 0. The
+earned saves show rank 6, 800 fenced gold and zero bounty throughout.
+
+**Current checkpoint** — `ThievesBootsHandoff55.omwsave` and
+`ThievesHeistFenceMarketArrival.omwsave` in
+`build/bruma-integration/replay/thieves-boots-diary-native-read-cold-88/user/saves/Bendu_Olo`.
+Reach the 1,000-gold fencing threshold and play The Ultimate Heist through
+the guildmaster handoff. The boots' enchantment and the chute's scripted
+fall reset remain open for the Heist escape.
