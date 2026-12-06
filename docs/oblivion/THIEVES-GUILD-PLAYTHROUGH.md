@@ -1232,7 +1232,25 @@ Strange Door (09EA63) was enabled and unlocked in the saved state.
 arrow, and zero bounty. The Glass's separate OnLoad script logged an
 unsupported `SetRigidBodyMass` for its props. Its activation completed.
 
-**Current checkpoint** — `ThievesHeistGlassOfTime.omwsave` in
-`build/bruma-integration/replay/thieves-heist-apparel-91/user/saves/Bendu_Olo`.
-Enter the sewers and find the Old Way. Elder Scroll recovery, the
-chute's scripted fall reset, and the guildmaster handoff remain open.
+## The sewer route to the Old Way
+
+Bendu entered the southeast sewer from the Arboretum, picked its upper
+grate, and turned the wheel that opened the lower one. In the Bloodworks
+he turned the upper wheel to open two linked grates and slipped around
+the figure blocking the passage. A vampire killed him during his first
+attempt to reach the Slough Gate wheel. He reopened his earned Bloodworks
+save, took the upper passage to the wheel, and passed both Slough Gates
+after they opened. He escaped the sewers without killing a pursuer.
+
+The Imperial Sewer Key opened the final Bloodworks gate (09EA55). Bendu
+used the palace manhole (09E6D5) and advanced to stage 50. He stayed
+crouched through the palace sewers and activated the Strange Door
+(09EA63), reaching the Old Way at stage 55. `HeistOldWayEntryEvidence.json`
+checks both linked wheel sequences, the two transitions, and seven earned
+saves. Bendu still had the sewer key, the Arrow of Extrication, 20
+lockpicks, 1,012 fenced gold, and zero bounty at the Old Way entrance.
+
+**Current checkpoint** — `ThievesHeistEnteredOldWay.omwsave` in
+`build/bruma-integration/replay/thieves-heist-slough-93/user/saves/Bendu_Olo`.
+Follow the Old Way into the palace. Elder Scroll recovery, the chute's
+scripted fall reset, and the guildmaster handoff remain open.
