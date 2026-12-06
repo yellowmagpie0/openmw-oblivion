@@ -46,6 +46,8 @@ namespace MWWorld
         const std::array<std::int32_t, 6>& schoolSkills, std::int32_t luck);
     OblivionSpellPresentation describeOblivionPlayerSpell(MWBase::World& world, const ESM4::Spell& spell);
     bool supportsOblivionStarOfWest(const ESMStore& store, const ESM4::Spell& spell);
+    bool supportsOblivionPilgrimsGrace(const ESMStore& store, const ESM4::Spell& spell);
+    bool releaseOblivionPilgrimsGrace(World& world, const ESM4::Spell& spell);
     struct OblivionBuoyancy
     {
         float mFeather;

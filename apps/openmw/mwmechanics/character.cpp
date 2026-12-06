@@ -2484,7 +2484,9 @@ namespace MWMechanics
                 const bool selfScroll = scroll && MWWorld::supportsOblivionSelfScroll(store, *scroll);
                 const bool touchScroll = scroll && MWWorld::resolveOblivionTouchMagickaDamageScroll(store, *scroll);
                 const bool charmPower = spell && MWWorld::resolveOblivionVoiceOfEmperor(store, *spell).has_value();
-                const bool greaterPower = charmPower || (spell && MWWorld::supportsOblivionStarOfWest(store, *spell));
+                const bool fortifyPower = spell && MWWorld::supportsOblivionPilgrimsGrace(store, *spell);
+                const bool absorbPower = spell && MWWorld::supportsOblivionStarOfWest(store, *spell);
+                const bool greaterPower = charmPower || fortifyPower || absorbPower;
                 const bool buoyancy = spell && MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
                 const bool touchCharm = spell && MWWorld::supportsOblivionCaptivate(store, *spell);
                 float cost = 0.f;
@@ -2513,6 +2515,7 @@ namespace MWMechanics
                         {
                             windows->messageBox("You can only cast Powers once per day");
                             if (charmPower) Log(Debug::Info) << "M16 Voice of the Emperor rejected: reason=daily-use";
+                            else if (fortifyPower) Log(Debug::Info) << "M16 Pilgrim's Grace rejected: reason=daily-use";
                             else Log(Debug::Info) << "M16 Star of the West rejected: reason=daily-use";
                             return false;
                         }
@@ -2536,7 +2539,7 @@ namespace MWMechanics
                         return false;
                     }
                 }
-                const bool touch = greaterPower || touchCharm || touchScroll;
+                const bool touch = absorbPower || touchCharm || touchScroll;
                 std::string group = (target || charmPower) ? "casttarget" : touch ? "casttouch" : "castself";
                 auto& inventory = mPtr.getClass().getInventoryStore(mPtr);
                 const auto weapon = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
@@ -2579,7 +2582,9 @@ namespace MWMechanics
             const bool touchScroll = scroll && cast.mCost == 0
                 && MWWorld::resolveOblivionTouchMagickaDamageScroll(store, *scroll);
             const bool charmPower = spell && MWWorld::resolveOblivionVoiceOfEmperor(store, *spell).has_value();
-            const bool greaterPower = charmPower || (spell && MWWorld::supportsOblivionStarOfWest(store, *spell));
+            const bool fortifyPower = spell && MWWorld::supportsOblivionPilgrimsGrace(store, *spell);
+            const bool absorbPower = spell && MWWorld::supportsOblivionStarOfWest(store, *spell);
+            const bool greaterPower = charmPower || fortifyPower || absorbPower;
             const bool buoyancy = spell && MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
             const bool touchCharm = spell && MWWorld::supportsOblivionCaptivate(store, *spell);
             if ((!amounts && !target && !selfScroll && !touchScroll && !greaterPower && !buoyancy && !touchCharm)
@@ -2619,7 +2624,8 @@ namespace MWMechanics
                 ? service->advanceItemCast(actor, duration,
                     [&] { return touchCharm ? world->releaseOblivionPlayerTouchCharm(cast.mSpell, power, charmApplied)
                         : charmPower ? world->releaseOblivionPlayerSpellProjectile(cast.mSpell, 1.f)
-                        : greaterPower ? world->releaseOblivionPlayerAbsorbFatiguePower(cast.mSpell, powerTarget)
+                        : fortifyPower ? MWWorld::releaseOblivionPilgrimsGrace(*world, *spell)
+                        : absorbPower ? world->releaseOblivionPlayerAbsorbFatiguePower(cast.mSpell, powerTarget)
                         : selfScroll ? MWWorld::releaseOblivionSelfScroll(*world, cast.mSpell)
                         : touchScroll ? MWWorld::releaseOblivionTouchMagickaDamageScroll(
                               *world, cast.mSpell, touchTarget, touchEffect)

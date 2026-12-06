@@ -5630,7 +5630,7 @@ namespace MWMechanics
     void OblivionCombatService::applyPlayerBlessing(MWWorld::Player& player,
         std::span<const ESM4::RuntimeFortifyEffect> effects, const std::array<float, 9>& restoration,
         std::span<const OblivionPassiveEffectIdentity> diseaseEffects,
-        const ESM4::PlayerDynamicBaseSettings& settings, bool godMode)
+        const ESM4::PlayerDynamicBaseSettings& settings, bool godMode, std::optional<ESM4::PowerUseState> powerUse)
     {
         auto candidate = playerValues();
         auto prepared = *this;
@@ -5657,6 +5657,14 @@ namespace MWMechanics
             if (restoration[av] > 0.f)
                 candidate.mValues[av] = ESM4::changeActorValueModifier(candidate.mValues[av], candidate.mOwner,
                     av, ESM4::ActorValueModifier::Damage, restoration[av]);
+        if (powerUse)
+        {
+            auto previous = std::ranges::find(candidate.mUsedPowers, powerUse->mSpell, &ESM4::PowerUseState::mSpell);
+            if (previous == candidate.mUsedPowers.end())
+                candidate.mUsedPowers.push_back(*powerUse);
+            else
+                *previous = *powerUse;
+        }
         commitPreparedPlayer(player, prepared, std::move(candidate), settings);
     }
 

@@ -952,6 +952,45 @@ TEST(OblivionCombatMagicStore, GreaterPowerRejectsChangedOrDeletedWinningProfile
     EXPECT_FALSE(MWWorld::supportsOblivionStarOfWest(fixture.mStore, loadedStar(fixture)));
 }
 
+TEST(OblivionCombatMagicStore, PilgrimsGraceUsesEightSelfEffectsAndRequiresSavedDailyUse)
+{
+    const auto effectCode = ESM::fourCC("FOAT");
+    const auto definition = bytes(0x00101c72u) + bytes(0.6f) + bytes(0u) + bytes(5u) + bytes(-1)
+        + std::string(44, '\0');
+    auto spell = sub(ESM::fourCC("SPIT"), bytes(2u) + bytes(0u) + bytes(4u) + bytes(1u));
+    for (std::uint32_t attribute = 0; attribute < 8; ++attribute)
+    {
+        const auto effect = bytes(effectCode) + bytes(10u) + bytes(0u) + bytes(300u) + bytes(0u) + bytes(attribute);
+        spell += sub(ESM::fourCC("EFID"), bytes(effectCode)) + sub(ESM::fourCC("EFIT"), effect);
+    }
+
+    Fixture fixture;
+    const auto key = ESM::FormKey::content("Oblivion.esm", 0x014d23);
+    fixture.load("oblivion.esm", {},
+        { record(ESM4::REC_MGEF, 0x1886,
+              sub(ESM::fourCC("EDID"), std::string("FOAT\0", 5)) + sub(ESM::fourCC("DATA"), definition)),
+            record(ESM4::REC_SPEL, key.localId(), spell) });
+    const auto* power = fixture.mStore.search<ESM4::Spell>(key);
+    ASSERT_NE(power, nullptr);
+    ASSERT_TRUE(MWWorld::supportsOblivionPilgrimsGrace(fixture.mStore, *power));
+    const auto display = MWWorld::describeOblivionSpell(fixture.mStore, *power, {}, 0);
+    ASSERT_TRUE(display.mCost);
+    EXPECT_FLOAT_EQ(*display.mCost, 0.f);
+    EXPECT_NE(display.mDescription.find("Fortify Agility"), std::string::npos);
+    auto duplicate = *power;
+    duplicate.mEffects.back().mActorValue = duplicate.mEffects.front().mActorValue;
+    EXPECT_FALSE(MWWorld::supportsOblivionPilgrimsGrace(fixture.mStore, duplicate));
+
+    ESM4::RuntimeState state;
+    auto& values = state.mNativeActorValues.emplace_back();
+    values.mFortifyEffects.push_back({ key, 0, 10.f, 299.f });
+    EXPECT_THROW(MWWorld::validateOblivionFortifyEffects(fixture.mStore, state), std::invalid_argument);
+    values.mUsedPowers.push_back({ key, 50. });
+    EXPECT_NO_THROW(MWWorld::validateOblivionFortifyEffects(fixture.mStore, state));
+    values.mFortifyEffects.front().mRemaining = 301.f;
+    EXPECT_THROW(MWWorld::validateOblivionFortifyEffects(fixture.mStore, state), std::invalid_argument);
+}
+
 namespace
 {
     std::string charmDefinition(std::uint32_t flags = 0x01000c62)

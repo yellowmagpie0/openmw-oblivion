@@ -196,12 +196,33 @@ All 2,436 engine tests passed on the tested source fingerprint
 The live executable SHA-256 is
 `42cc492e1e1e2f6036aa7aa0d6d04d51a901ee6b2d77ceb6a1fda5efcde1d222`.
 
+### Pilgrim's Grace
+
+In `knights-vision-recovery-28`, the earned power appeared in the magic
+menu, but the ordinary cast was rejected. The isolated original probe
+`original-knights-grace-30` granted the power in the console, then used
+the magic menu and cast key. The power raised both Strength and
+Intelligence from 40 to 50 and Magicka from 80 to 100. Waiting restored
+the original values while the repeat cast remained on cooldown.
+
+The fork now applies the eight authored +10 Fortify effects for 300
+seconds and records the successful use in the greater-power cooldown.
+The magic menu names each attribute and the active-effect display
+groups the modifiers under their source spell. Bendu cast the earned
+power in `knights-grace-cast-31`. `knights-grace-cold-32` loaded the
+active save, rejected a repeat, expired the effects after a three-hour
+wait, and accepted a new cast after 24 game hours had elapsed.
+`scripts/verify_knights_grace.py` checks the saved attributes, duration,
+expiry and cooldown. All 71 focused engine tests passed on source
+fingerprint `0d72c57fda3e7c58e38d342f5eaf494fdc8f386b040948230d31d754165255a6`
+in `build/oblivion-compat/knights/grace-engine-03/verification.json`.
+The live executable SHA-256 is
+`6cc95508b9cb78447a3bc95334acd4361dd0631747615d4a7a7ef9296062d200`.
+
 ## Remaining acceptance
 
-Fix and verify the Pilgrim's Grace cast. The clean power appears in
-the magic menu, but the ordinary cast was rejected in
-`knights-vision-recovery-28`. Then take the shrine lead to Vanua and
-test finding Sir Amiel and collecting the Helm in both orders.
+Fix the missing world map marker for Vanua, then take the shrine lead
+and test finding Sir Amiel and collecting the Helm in both orders.
 The shrine casting presentation, later relic quests and their
 alternative orders, final battle and post-completion state remain open.
 Check save and reload at each transition that changes the active route.

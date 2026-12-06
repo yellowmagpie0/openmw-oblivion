@@ -1,6 +1,9 @@
 #include "spellicons.hpp"
 
+#include <algorithm>
 #include <iomanip>
+#include <map>
+#include <optional>
 #include <set>
 #include <sstream>
 
@@ -23,6 +26,7 @@
 
 #include "../mwmechanics/actorutil.hpp"
 #include "../mwmechanics/creaturestats.hpp"
+#include "../mwmechanics/oblivioncombat.hpp"
 
 #include "tooltips.hpp"
 
@@ -157,26 +161,43 @@ namespace MWGui
         }
 
         auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
-        if (const auto* scripts = world ? world->getOblivionScriptManager() : nullptr)
-        {
-            for (const auto& key : scripts->playerScriptedAbilities())
+        const auto showNativeSpell = [&](const ESM::FormKey& key, std::optional<float> remaining) {
+            const auto* spell = store.search<ESM4::Spell>(key);
+            if (!spell)
+                return;
+            const ESM::RefId id(spell->mId);
+            if (!activeEffects.insert(id).second)
+                return;
+            if (!mWidgetMap.contains(id))
             {
-                const auto* spell = store.search<ESM4::Spell>(key);
-                if (!spell) continue;
-                const ESM::RefId id(spell->mId);
-                if (!mWidgetMap.contains(id))
-                {
-                    const auto display = MWWorld::describeOblivionPlayerSpell(*world, *spell);
-                    mWidgetMap[id] = createIcon(*parent, display.mDescription, display.mIcon, size);
-                }
-                auto* widget = mWidgetMap.at(id);
-                widget->getUserData<ToolTipInfo>()->text = spell->mFullName;
-                widget->setPosition(horizontalOffset, verticalOffset);
-                widget->setVisible(true);
-                horizontalOffset += size;
-                activeEffects.insert(id);
+                const auto display = MWWorld::describeOblivionPlayerSpell(*world, *spell);
+                mWidgetMap[id] = createIcon(*parent, display.mDescription, display.mIcon, size);
             }
-        }
+            auto* widget = mWidgetMap.at(id);
+            auto& text = widget->getUserData<ToolTipInfo>()->text;
+            text = spell->mFullName;
+            if (remaining && Settings::game().mShowEffectDuration)
+                text += MWGui::ToolTips::getDurationString(*remaining, " #{sDuration}");
+            widget->setPosition(horizontalOffset, verticalOffset);
+            widget->setVisible(true);
+            horizontalOffset += size;
+        };
+
+        if (const auto* scripts = world ? world->getOblivionScriptManager() : nullptr)
+            for (const auto& key : scripts->playerScriptedAbilities())
+                showNativeSpell(key, {});
+        if (const auto* combat = world ? world->getOblivionCombatService() : nullptr)
+            if (const auto* values = combat->findActorValues(ESM::FormKey::dynamic("player", 1)))
+            {
+                std::map<ESM::FormKey, float> timers;
+                for (const auto& effect : values->mFortifyEffects)
+                {
+                    float& remaining = timers[effect.mSpell];
+                    remaining = std::max(remaining, effect.mRemaining);
+                }
+                for (const auto& [key, remaining] : timers)
+                    showNativeSpell(key, remaining);
+            }
 
         if (adjustSize)
         {

@@ -335,6 +335,67 @@ namespace MWWorld
             && data.mAssociatedData == 10 && data.mSchool == 5 && data.mResistanceActorValue == 64;
     }
 
+    namespace
+    {
+        constexpr std::array sAttributeNames{ "Strength", "Intelligence", "Willpower", "Agility",
+            "Speed", "Endurance", "Personality", "Luck" };
+
+        const ESM4::EffectSetting* resolvePilgrimsGrace(const ESMStore& store, const ESM4::Spell& spell)
+        {
+            if (spell.mFormKey != ESM::FormKey::content("Oblivion.esm", 0x014d23)
+                || (spell.mFlags & ESM4::Rec_Deleted) || !spell.mData
+                || spell.mData->mType != 2 || spell.mData->mCost != 0 || spell.mEffects.size() != 8)
+                return nullptr;
+            const auto* definition = ingredientEffectDefinition(store, ESM::fourCC("FOAT"));
+            if (!definition || !definition->mData)
+                return nullptr;
+            const auto& data = *definition->mData;
+            if (data.mFlags != 0x00101c72 || data.mAssociatedData != 0 || data.mAssociatedForm
+                || data.mSchool != 5 || data.mResistanceActorValue != -1)
+                return nullptr;
+
+            std::array<bool, sAttributeNames.size()> seen{};
+            for (const auto& effect : spell.mEffects)
+            {
+                if (effect.mId != ESM::fourCC("FOAT") || effect.mRange != 0 || effect.mArea != 0 || effect.mScriptEffect
+                    || !effect.mMagnitude || !effect.mDuration || effect.mActorValue >= seen.size()
+                    || seen[effect.mActorValue])
+                    return nullptr;
+                seen[effect.mActorValue] = true;
+            }
+            return definition;
+        }
+    }
+
+    bool supportsOblivionPilgrimsGrace(const ESMStore& store, const ESM4::Spell& spell)
+    {
+        return resolvePilgrimsGrace(store, spell) != nullptr;
+    }
+
+    bool releaseOblivionPilgrimsGrace(World& world, const ESM4::Spell& spell)
+    {
+        const auto& store = world.getStore();
+        const auto* presentation = resolvePilgrimsGrace(store, spell);
+        auto* combat = world.getOblivionCombatService();
+        const auto player = ESM::FormKey::dynamic("player", 1);
+        const auto* cast = combat ? combat->findSpellCast(player) : nullptr;
+        const auto time = world.getTimeStamp();
+        const double gameHours = double(time.getDay()) * 24. + time.getHour();
+        if (!presentation || !cast || cast->mSpell != spell.mFormKey || cast->mReleased || cast->mCost != 0.f
+            || !combat->canUsePlayerPower(spell.mFormKey, gameHours))
+            return false;
+
+        std::vector<ESM4::RuntimeFortifyEffect> effects;
+        effects.reserve(spell.mEffects.size());
+        for (const auto& effect : spell.mEffects)
+            effects.push_back({ spell.mFormKey, static_cast<std::uint8_t>(effect.mActorValue),
+                static_cast<float>(effect.mMagnitude), static_cast<float>(effect.mDuration) });
+        combat->applyPlayerBlessing(world.getPlayer(), effects, {}, {}, resolveOblivionPlayerDynamicBaseSettings(store),
+            world.getGodModeState(), ESM4::PowerUseState{ spell.mFormKey, gameHours });
+        playOblivionSelfCastEffect(world, world.getPlayerPtr(), *presentation);
+        return true;
+    }
+
     OblivionSpellPresentation describeOblivionPlayerSpell(MWBase::World& world, const ESM4::Spell& spell)
     {
         const auto* native = dynamic_cast<const World*>(&world);
@@ -396,7 +457,10 @@ namespace MWWorld
             }
             const auto& data = *definition->mData;
             if (description.tellp() > 0) description << '\n';
-            description << definition->mFullName;
+            if (effect.mId == ESM::fourCC("FOAT") && effect.mActorValue < sAttributeNames.size())
+                description << "Fortify " << sAttributeNames[effect.mActorValue];
+            else
+                description << definition->mFullName;
             if (!(data.mFlags & 0x100)) description << " " << effect.mMagnitude << " pts";
             if (!(data.mFlags & 0x80) && effect.mDuration) description << " for " << effect.mDuration << " sec";
             if (!(data.mFlags & 0x200) && effect.mRange && effect.mArea)
@@ -420,7 +484,9 @@ namespace MWWorld
         if (knownCost && manualSchool)
             total = ESM4::manualSpellMagickaCost(spell.mData->mCost, schoolSkills[*manualSchool], luck, costs);
         if (knownCost && std::isfinite(total)) result.mCost = total;
-        if (supportsOblivionStarOfWest(store, spell) || resolveOblivionVoiceOfEmperor(store, spell)) result.mCost = 0.f;
+        if (supportsOblivionStarOfWest(store, spell) || resolveOblivionVoiceOfEmperor(store, spell)
+            || supportsOblivionPilgrimsGrace(store, spell))
+            result.mCost = 0.f;
         return result;
     }
 
@@ -799,14 +865,12 @@ namespace MWWorld
                 + "s on Self";
         }
         if (!resolveOblivionPotionAttributes(world.getStore(), *potion)) return {};
-        constexpr std::array attributes{"Strength", "Intelligence", "Willpower", "Agility",
-            "Speed", "Endurance", "Personality", "Luck"};
         std::ostringstream result;
         for (const auto& effect : potion->mEffects)
         {
             if (result.tellp() > 0) result << "\n";
             if (effect.mId == ESM::fourCC("DRAT"))
-                result << "Drain " << attributes[effect.mActorValue];
+                result << "Drain " << sAttributeNames[effect.mActorValue];
             else
                 result << "Restore Fatigue";
             result << " " << effect.mMagnitude << (effect.mMagnitude == 1 ? " pt" : " pts");
@@ -2371,6 +2435,20 @@ namespace MWWorld
         for (const auto& actor : state.mNativeActorValues)
             for (const auto& effect : actor.mFortifyEffects)
             {
+                const auto* power = store.search<ESM4::Spell>(effect.mSpell);
+                if (power && supportsOblivionPilgrimsGrace(store, *power))
+                {
+                    if (std::ranges::any_of(power->mEffects, [&](const auto& authored) {
+                            return effect.mActorValue == authored.mActorValue
+                                && effect.mMagnitude == static_cast<float>(authored.mMagnitude)
+                                && effect.mRemaining <= static_cast<float>(authored.mDuration);
+                        })
+                        && std::ranges::any_of(actor.mUsedPowers, [&](const auto& use) {
+                            return use.mSpell == effect.mSpell;
+                        }))
+                        continue;
+                    throw std::invalid_argument("Saved Pilgrim's Grace effect differs from its winning power or use");
+                }
                 const auto spell = resolveShrineBlessing(store, effect.mSpell);
                 if (!spell || !std::ranges::any_of(spell->mFortify, [&](const auto& authored) {
                     return effect.mActorValue == authored.mActorValue && effect.mMagnitude == authored.mMagnitude
@@ -3121,7 +3199,8 @@ namespace MWWorld
             for (const auto& use : actor.mUsedPowers)
             {
                 const auto* spell = mStore.get<ESM4::Spell>().search(use.mSpell);
-                if (!spell || (!supportsOblivionStarOfWest(mStore, *spell) && !resolveOblivionVoiceOfEmperor(mStore, *spell)))
+                if (!spell || (!supportsOblivionStarOfWest(mStore, *spell)
+                        && !resolveOblivionVoiceOfEmperor(mStore, *spell) && !supportsOblivionPilgrimsGrace(mStore, *spell)))
                     throw std::invalid_argument("saved native greater-power source no longer resolves");
             }
         for (const auto& [actor, cast] : state.mNativeSpellCasts)
@@ -3146,7 +3225,8 @@ namespace MWWorld
                 spell && spell->mData && spell->mData->mType == 2)
             {
                 if (actor != ESM::FormKey::dynamic("player", 1) || cast.mCost != 0
-                    || (!supportsOblivionStarOfWest(mStore, *spell) && !resolveOblivionVoiceOfEmperor(mStore, *spell)))
+                    || (!supportsOblivionStarOfWest(mStore, *spell)
+                        && !resolveOblivionVoiceOfEmperor(mStore, *spell) && !supportsOblivionPilgrimsGrace(mStore, *spell)))
                     throw std::invalid_argument("saved native greater-power cast no longer resolves");
                 if (cast.mReleased)
                 {
