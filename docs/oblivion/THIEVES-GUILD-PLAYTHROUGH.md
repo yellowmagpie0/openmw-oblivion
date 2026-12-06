@@ -994,10 +994,22 @@ walked. He initiated conversation at the Waterfront stairs. Bendu asked
 for the message and started the Chorrol meeting at stage 10. All 1,172
 Oblivion engine tests passed in `arrow-moving-messenger-engine-56/verification.json`.
 
-**Current checkpoint** — `ThievesArrowAmuseiSummons.omwsave` in
+Bendu found Fathis Aren on his afternoon visit to the Bravil Mages Guild.
+He crouched behind Fathis and opened his pockets. The first transfer
+failed and left both keys in place. In the second attempt Bendu took
+Aren's Strange Key and the Castle Bravil Interior Key. The
+`ThievesArrowFathisKeysLifted` save records both transfers and zero bounty.
+
+At Malintus Ancrus's house, the Gray Fox commissioned the theft at
+stage 20. The scripted result placed one Key-Shaped Arrowhead in
+Fathis's tower chest. Bendu kept both pickpocketed keys and advanced to
+stage 22 by leaving the house through its front door.
+
+**Current checkpoint** — `ThievesArrowCommissionEarned.omwsave` in
 `build/bruma-integration/replay/thieves-arrow-moving-messenger-fixed-82/user/saves/Bendu_Olo`.
-Fathis Aren carries the castle interior key and Aren's Strange Key before
-the commission. The Gray Fox is waiting in Malintus Ancrus's house in Chorrol.
+Investigate Fathis's quarters at Castle Bravil and continue through the
+secret passage to his tower. The fencing ledger is 743 of the 800 needed
+for the next commission.
 `ThievesBlindOngarVisit` places Lex in Castle Anvil's Private Quarters
 on his Anvil schedule. The Gray Fox's assignments remain open through
 the guildmaster handoff.
