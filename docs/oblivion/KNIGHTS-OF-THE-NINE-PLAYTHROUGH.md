@@ -237,10 +237,44 @@ and map-travel engine tests passed in
 The live executable SHA-256 is
 `bcbec7027a071831d0da7102ad60d4caec40de03b4191458347cd5a671147bc8`.
 
+### Vanua and the first relic
+
+Bendu swam through the underwater entrance and reached air at the top
+of the first stairway. He cleared the hostile undead, pressed the block
+that opens the passage, and passed the gate unlocked by Pelinal's
+vision. Both branches start at the earned `KnightsBeforeAmielAndHelm`
+save in `knights-vanua-halls-39`. This course used difficulty `-100`.
+
+- **Journal first.** Bendu took Sir Amiel's key, ring and journal,
+  opened the western gate, and followed the Lost Catacombs to the
+  Helm. Taking it completed the Shrine of the Crusader and disabled
+  the rock blocker. Bendu picked up the Fine Steel Longsword and the
+  Knights of the Nine Shield beside Sir Amiel, then returned through
+  the southern gate, the guardian's chamber, and the flooded passage.
+- **Helm first.** In `knights-vanua-helm-first-40`, Bendu used the ledge
+  and crossed the railing before descending to Sir Amiel.
+  `KnightsHelmBeforeAmiel` recorded Priory stage 12 and the enabled
+  rock blocker. Searching Sir Amiel removed the rock. Taking his
+  belongings recorded stages 5, 6, and 10 and revealed the Priory.
+  The key opened the southern gate. Bendu crossed the animated exit
+  gate and returned to the Niben after a cold load in
+  `knights-vanua-surface-42`. `KnightsHelmFirstOutsideVanua` retained
+  the Helm, key, ring, journal, and the equipped Helm's Serene Beauty
+  spell. [Original-game route](https://gamefaqs.gamespot.com/xbox360/927345-the-elder-scrolls-iv-oblivion/faqs/43413)
+
+Both saves recorded the Shrine of the Crusader complete and the
+Priory active. The altar's `SetRigidBodyMass 0` logged an unsupported
+command on load. Ordinary activation awarded the Helm in both replays.
+All 2,437 engine tests and 646 Python tests passed on source fingerprint
+`9f939bb7553281ed779374c8153cc90058e8501a65472b4793a7989a8255e793`
+in `build/oblivion-compat/knights/vanua-integration-03/verification.json`.
+
 ## Remaining acceptance
 
-Follow the marker to Vanua and test finding Sir Amiel and collecting
-the Helm in both orders.
+Continue from `KnightsJournalFirstOutsideVanua` in
+`knights-vanua-halls-39`. Follow Sir Amiel's journal to the Priory.
+Check the ring-operated entrance, combat with the eight knights, and
+claiming the Cuirass.
 The shrine casting presentation, later relic quests and their
 alternative orders, final battle and post-completion state remain open.
 Check save and reload at each transition that changes the active route.
