@@ -1537,6 +1537,29 @@ namespace MWWorld
         return dispatchInventoryEvent(actor, item, "onequip", actor);
     }
 
+    std::function<void()> OblivionScriptManager::prepareInventoryUnequip(const Ptr& actor, const Ptr& item)
+    {
+        if (actor != mWorld.getPlayerPtr()) return {};
+        const auto owner = item.getCellRef().getNativeScriptOwner();
+        if (owner.isNull()) return {};
+        const auto program = scriptFor(item);
+        if (!program || std::none_of(program->mEntryPoints.begin(), program->mEntryPoints.end(),
+                [](const auto& entry) { return Misc::StringUtils::ciEqual(entry.mEvent, "onunequip"); }))
+            return {};
+
+        // A removal can retire the inventory owner before events are delivered.
+        const auto found = mInstances.find({program->mUnit.serialize(), owner});
+        auto locals = found == mInstances.end() ? ObScript::VirtualMachine::makeLocals(*program)
+                                               : found->second.mLocals;
+        return [this, program, owner, locals = std::move(locals)]() mutable {
+            const auto player = mWorld.getPlayerPtr();
+            const auto remaining = ptrFor(owner);
+            if (!remaining.isEmpty() && player.getClass().getInventoryStore(player).isEquipped(remaining))
+                return; // The same instance stayed equipped during a slot change.
+            execute(program, owner, owner, "onunequip", keyFor(player), {}, remaining.isEmpty() ? &locals : nullptr);
+        };
+    }
+
     bool OblivionScriptManager::hasActorPackageEvent(
         const ESM::FormKey& actor, const ESM::FormKey& base, std::string_view event) const
     {
@@ -1646,7 +1669,8 @@ namespace MWWorld
         if (found == mBaseScripts.end()) return false;
         const auto program = found->second;
         if (!std::any_of(program->mEntryPoints.begin(), program->mEntryPoints.end(), [&](const auto& entry) {
-                return Misc::StringUtils::ciEqual(entry.mEvent, event);
+                return Misc::StringUtils::ciEqual(entry.mEvent, event)
+                    || (event == "onequip" && Misc::StringUtils::ciEqual(entry.mEvent, "onunequip"));
             })) return false;
         auto key = item.getCellRef().getNativeScriptOwner();
         if (key.isNull())
@@ -4747,6 +4771,21 @@ namespace MWWorld
                 : mWorld.modifyOblivionPlayerFame(static_cast<std::int32_t>(delta));
             if (!applied)
                 throw ObScript::RuntimeError("OBSV117", "Native Player reputation is not ready", name);
+            return std::int64_t(0);
+        }
+        if (name == "setpcinfamy" || name == "setpcfame")
+        {
+            const auto amount = ObScript::asInteger(argument(0));
+            if (amount < std::numeric_limits<std::int32_t>::min() || amount > std::numeric_limits<std::int32_t>::max())
+                throw ObScript::RuntimeError("OBSV117", "Player reputation assignment requires an int32 amount", name);
+            // SetPCInfamy uses the same delta update as ModPCInfamy, including its bounty accumulator reset.
+            const bool applied = name == "setpcinfamy"
+                ? mWorld.modifyOblivionPlayerInfamy(std::bit_cast<std::int32_t>(
+                    static_cast<std::uint32_t>(amount) - static_cast<std::uint32_t>(playerInfamy())))
+                : mWorld.requestOblivionReputation(mWorld.getPlayerPtr(), static_cast<int>(amount));
+            if (!applied)
+                throw ObScript::RuntimeError("OBSV117", "Native Player reputation is not ready", name);
+            trace(name + " amount=" + std::to_string(amount));
             return std::int64_t(0);
         }
         if (name == "modpcskill")

@@ -1468,3 +1468,32 @@ begins `29f419888ef8`.
 `build/bruma-integration/replay/thieves-heist-river-exit-114/user/saves/Bendu_Olo`.
 The fresh process save is `ThievesGuildmasterHallColdReload.omwsave` in
 `build/bruma-integration/replay/thieves-guildmaster-hall-cold-115/user/saves/Bendu_Olo`.
+
+## Guildmaster's rewards
+
+From the fresh Guild Hall save, Bendu went upstairs and opened the
+Guildmaster's Quarters (04BF4A) with the earned key. The quarters save
+extends `ThievesGuildmasterHallEvidence.json`.
+
+Equipping the Gray Cowl in the baseline stopped its script (03A82B) at
+SetPCFame. Bendu kept his own Infamy of 29 while the Cowl was equipped.
+The original Fame setter at 0050CA10 assigns the absolute value. Its
+Infamy setter at 0050CB20 uses the shared delta update, including the
+bounty accumulator reset. The engine now runs both commands and delivers
+OnUnequip to the same script instance that held the two identities.
+
+Bendu equipped the Cowl through the inventory, saved at Infamy 100, and
+reopened that save in a fresh process. Removing the Cowl returned his
+Infamy to 29. In a separate branch, Bendu paid Armand 250 gold to clear
+his 500-gold personal bounty. Equipping and removing the Cowl changed
+his bounty from zero to 500 and back to zero. The audit also checks rank
+7, the Guildmaster's Key, the 1,012-gold fencing total, and the stopped
+stage-160 quest in the reward saves. See `ThievesGrayCowlEvidence.json`.
+The replay executable SHA-256 begins `dc40a73e6b36`.
+
+Final integration passed 2,434 engine, 3,360 component, and 644 Python
+tests. The revision and binary evidence is in
+`build/oblivion-compat/thieves-guild/heist-final-integration-119/verification.json`.
+The verified course follows Lex into the house in The Elven Maiden.
+The earlier player-first stall and the separate guild-expulsion route
+remain open.

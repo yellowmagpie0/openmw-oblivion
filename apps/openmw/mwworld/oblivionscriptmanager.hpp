@@ -6,6 +6,7 @@
 #include <components/obscript/vm.hpp>
 
 #include <filesystem>
+#include <functional>
 #include <iosfwd>
 #include <map>
 #include <memory>
@@ -88,6 +89,7 @@ namespace MWWorld
         bool dispatchActivation(const Ptr& self, const Ptr& actionReference);
         Ptr dispatchLootedItem(const Ptr& source, const Ptr& item);
         bool dispatchInventoryEquip(const Ptr& actor, const Ptr& item);
+        std::function<void()> prepareInventoryUnequip(const Ptr& actor, const Ptr& item);
         bool deliverPackageItem(const Ptr& source, const Ptr& destination, const ESM::FormKey& item, int count);
         bool hasActorPackageEvent(const ESM::FormKey& actor, const ESM::FormKey& base, std::string_view event) const;
         const std::set<ESM::FormKey>& playerScriptedAbilities() const;

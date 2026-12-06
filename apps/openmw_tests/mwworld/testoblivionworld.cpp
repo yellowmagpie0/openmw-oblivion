@@ -17863,9 +17863,17 @@ TEST(OblivionWorldTest, PlayerReputationOwnsRawCountersSharedFameAndExistingInfa
     EXPECT_EQ(ObScript::asInteger(host.call("ModPCInfamy", {}, {std::int64_t{0}}, {}, {})), 0);
     EXPECT_EQ(service.playerReputation()->mBountyAccumulator, 0);
     EXPECT_EQ(service.playerReputation()->mInfamy, -3);
-    ASSERT_TRUE(world.requestOblivionReputation(player, -20));
+    service.publishPlayerValues(world.getPlayer(), values, MWWorld::resolveOblivionPlayerDynamicBaseSettings(world.getStore()));
+    EXPECT_EQ(ObScript::asInteger(host.call("SetPCFame", {}, {std::int64_t{-20}}, {}, {})), 0);
     EXPECT_EQ(stats.getReputation(), -20); // Native signed counter, not TES3's 0..255 facade clamp.
     EXPECT_EQ(service.playerReputation()->mInfamy, -3);
+    EXPECT_EQ(service.playerReputation()->mBountyAccumulator, 777);
+    constexpr auto maxInfamy = std::numeric_limits<std::int32_t>::max();
+    EXPECT_EQ(ObScript::asInteger(host.call("SetPCInfamy", {}, {std::int64_t{maxInfamy}}, {}, {})), 0);
+    EXPECT_EQ(service.playerReputation()->mInfamy, maxInfamy);
+    EXPECT_EQ(service.playerReputation()->mBountyAccumulator, 0);
+    EXPECT_EQ(stats.getReputation(), -20);
+    EXPECT_EQ(ObScript::asInteger(host.call("SetPCInfamy", {}, {std::int64_t{-3}}, {}, {})), 0);
     EXPECT_EQ(service.getPlayerValue(38), -19.f);
     LuaUtil::ScriptsConfiguration config;
     LuaUtil::LuaState luaState(&fixture.mVfs, &config);

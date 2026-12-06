@@ -435,8 +435,12 @@ namespace MWWorld
 
     void World::notifyOblivionItemEquipped(const Ptr& actor, const Ptr& item)
     {
-        if (mGameProfile == ESM::GameProfile::Oblivion && mOblivionScriptManager)
-            mOblivionScriptManager->dispatchInventoryEquip(actor, item);
+        if (mGameProfile != ESM::GameProfile::Oblivion || !mOblivionScriptManager || actor != getPlayerPtr())
+            return;
+        const SafePtr equipped(item);
+        // Restore the old item's scripted state before the new item's OnEquip.
+        if (dispatchOblivionEquipmentNotifications())
+            mOblivionScriptManager->dispatchInventoryEquip(getPlayerPtr(), equipped.ptrOrEmpty());
     }
 
     bool World::oblivionEquipPlayerItem(const ESM::FormKey& key, bool equip)

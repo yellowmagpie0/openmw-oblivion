@@ -2673,7 +2673,7 @@ namespace MWWorld
         const auto owned = mOblivionCombat->playerReputation();
         auto reputation = owned ? *owned : legacyPlayerReputation(actor, mOblivionRuntimeState.get());
         const auto oldFame = reputation.mFame;
-        reputation.mFame = amount; // Explicit absolute Lua adapter, not ModPCFame.
+        reputation.mFame = amount;
         auto legacy = mOblivionRuntimeState ? mOblivionRuntimeState->mPlayer.mActorValues : decltype(ESM4::RuntimePlayerState::mActorValues){};
         if (const auto found = legacy.find("infamy"); found != legacy.end())
         {
@@ -8247,7 +8247,11 @@ namespace MWWorld
 
     void World::prepareSave()
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !mPhysics)
+        if (mGameProfile != ESM::GameProfile::Oblivion)
+            return;
+        if (!dispatchOblivionEquipmentNotifications())
+            throw std::runtime_error("Native equipment notifications changed the world during save preparation");
+        if (!mPhysics)
             return;
         mPhysics->synchronizeCompletedMovements();
         mPhysics->moveActors();

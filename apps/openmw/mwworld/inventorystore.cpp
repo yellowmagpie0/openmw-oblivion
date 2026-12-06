@@ -23,11 +23,24 @@
 #include "../mwmechanics/oblivioncombat.hpp"
 
 #include "class.hpp"
+#include "oblivionscriptmanager.hpp"
 #include "preparedinitialinventory.hpp"
 #include "worldimp.hpp"
 
 namespace
 {
+    std::unique_ptr<MWWorld::World::PreparedOblivionEquipmentNotification> prepareOblivionUnequip(
+        const MWWorld::Ptr& actor, const MWWorld::Ptr& item)
+    {
+        if (item.getCellRef().getNativeScriptOwner().isNull()) return {};
+        auto* world = dynamic_cast<MWWorld::World*>(static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
+        auto* scripts = world ? world->getOblivionScriptManager() : nullptr;
+        if (!scripts) return {};
+        auto event = scripts->prepareInventoryUnequip(actor, item);
+        if (!event) return {};
+        return world->prepareOblivionEquipmentNotification(std::move(event));
+    }
+
     bool carriedRemovalKind(const MWWorld::ConstPtr& item, int slot)
     {
         if (slot == MWWorld::InventoryStore::Slot_CarriedRight)
@@ -726,6 +739,7 @@ MWWorld::ContainerStoreIterator MWWorld::InventoryStore::unequipSlot(int slot, b
     if (it != end())
     {
         ContainerStoreIterator retval = it;
+        auto notification = prepareOblivionUnequip(getPtr(), *it);
 
         // A pending staff release owns this equipped unit. Changing it must
         // not debit a replacement stack with the same base or enchantment.
@@ -764,6 +778,7 @@ MWWorld::ContainerStoreIterator MWWorld::InventoryStore::unequipSlot(int slot, b
             }
         }
 
+        if (notification) notification->commit();
         if (applyUpdates)
         {
             fireEquipmentChangedEvent();
@@ -883,6 +898,7 @@ struct MWWorld::InventoryStore::PreparedItemRemoval::Impl
     std::optional<Ptr> mSelected;
     std::vector<Stack> mStacks;
     std::array<Ptr, Slots> mSlots;
+    std::vector<std::unique_ptr<World::PreparedOblivionEquipmentNotification>> mNotifications;
     int mCount = 0;
     bool mEquipmentChanged = false;
     bool mCommitted = false;
@@ -949,15 +965,16 @@ MWWorld::InventoryStore::prepareItemRemovalImpl(const ESM::RefId& base, int coun
         const auto after = size - static_cast<std::uint32_t>(stack.mRemoved);
         stack.mAfter = std::bit_cast<std::int32_t>(stack.mBefore < 0 ? 0u - after : after);
         remaining -= stack.mRemoved;
+        if (stack.mRemoved && stack.mAfter == 0 && isEquipped(stack.mItem))
+        {
+            value->mEquipmentChanged = true;
+            if (auto notification = prepareOblivionUnequip(getPtr(), stack.mItem))
+                value->mNotifications.push_back(std::move(notification));
+        }
     }
     for (int slot = 0; slot < Slots; ++slot)
-    {
-        if (mSlots[slot] == end()) continue;
-        value->mSlots[slot] = *mSlots[slot];
-        for (const auto& stack : value->mStacks)
-            if (stack.mItem == value->mSlots[slot] && stack.mRemoved && stack.mAfter == 0)
-                value->mEquipmentChanged = true;
-    }
+        if (mSlots[slot] != end())
+            value->mSlots[slot] = *mSlots[slot];
     return std::unique_ptr<PreparedItemRemoval>(new PreparedItemRemoval(std::move(value)));
 }
 
@@ -1002,6 +1019,8 @@ bool MWWorld::InventoryStore::PreparedItemRemoval::commit()
             if (slot != owner.end() && *slot == stack.mItem) slot = owner.end();
     }
     if (mImpl->mCount) owner.ContainerStore::flagAsModified();
+    for (const auto& notification : mImpl->mNotifications)
+        notification->commit();
     mImpl->mCommitted = true;
     return true;
 }
