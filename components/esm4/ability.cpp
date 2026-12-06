@@ -106,6 +106,7 @@ namespace ESM4
             std::pair{ESM::fourCC("FOSP"), LoadedEffectSetting{0x1000072, 9}},
             std::pair{ESM::fourCC("RSFI"), LoadedEffectSetting{0x100007a, 61}},
             std::pair{ESM::fourCC("RSFR"), LoadedEffectSetting{0x100007a, 62}},
+            std::pair{ESM::fourCC("RSSH"), LoadedEffectSetting{0x100007a, 68}},
             std::pair{ESM::fourCC("RSMA"), LoadedEffectSetting{0x100007a, 64}},
             std::pair{ESM::fourCC("RSDI"), LoadedEffectSetting{0x100007a, 63}},
             std::pair{ESM::fourCC("RSNW"), LoadedEffectSetting{0x100007a, 65}},

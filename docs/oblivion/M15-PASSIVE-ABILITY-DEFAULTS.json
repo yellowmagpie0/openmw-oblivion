@@ -85,6 +85,12 @@
       "resistance": 4294967295
     },
     {
+      "code": "RSSH",
+      "flags": 16777338,
+      "data": 68,
+      "resistance": 4294967295
+    },
+    {
       "code": "RSMA",
       "flags": 16777338,
       "data": 64,
@@ -148,5 +154,9 @@
     }
   ],
   "drat_scope": "36 factory and48 apply/remove original-instruction cases; Player type1 Maximum versus type4 base writer selection. Actor reads/storage and Player notification are boundaries. No infection, NPC storage or normal-input acceptance.",
-  "rspa_evidence": "BONE-RESISTANCES-ORACLE.json"
+  "rspa_evidence": "BONE-RESISTANCES-ORACLE.json",
+  "rssh_evidence": {
+    "initializer_call": "004180D1",
+    "passive_spell": "Knights.esp:000E20"
+  }
 }

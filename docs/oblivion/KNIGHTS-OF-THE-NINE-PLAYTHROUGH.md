@@ -478,11 +478,37 @@ All 89 focused engine and 12 focused component tests passed in
 `kynareth-guardian-engine-01`. The live executable SHA-256 is
 `529a5a33c8d68c69dc9da15243edc51ebe0e421dbbe708e65582b9de5be59afa`.
 
+### Returning to Leyawiin with the Boots
+
+In `knights-kynareth-guardian-65`, Bendu returned through the undercroft
+and prayed while carrying the Boots. The bridge stayed disabled until
+he put them on inside the vision. He walked across, took the level-one
+Mace (000F32), and returned to the tomb. The route checkpoints are
+`KnightsMaceVisionBootsCarried`, `KnightsMaceVisionBootsWorn`, and
+`KnightsMaceAcquiredReturned`. The bridge supported walking but its
+mist was absent from the route captures. The original scratch probe
+`original-knights-mace-bridge-66` shows the authored mist in the vision.
+
+On returning to the chapel, melee contact repeatedly failed in
+`KnightsLeyawiinDefenseInProgress`. The Aurorans' innate ability
+000E20 combines Resist Shock and Resist Magic. The missing Resist
+Shock definition caused the fork to reject contact involving an
+Auroran. The original executable initializes RSSH with actor value
+68 at 004180D1. The restored definition lets the fork install both
+resistances on the existing encounter save. In
+`knights-auroran-resistance-67`, defenders and Aurorans landed
+hits and Bendu's steel longsword killed the Auroran at 0016F2.
+`KnightsAuroranResistanceRecovered` preserves both resistances on
+all four Aurorans. The audit and 42 engine checks are in
+`auroran-shock-resistance-01`. Twenty component checks passed in
+`auroran-shock-components-01` and all 646 Python checks passed in
+`auroran-shock-python-01`. The executable SHA-256 was
+`0e924fc3244194548f3e741f1390b11b66b348ba3043ff6547618c9fcc23f1ee`.
+
 ## Remaining acceptance
 
-Continue from `KnightsKynarethBootsEarned` in
-`knights-kynareth-guardian-65`. Leave the grotto and return to Leyawiin
-with the Boots. Verify the bridge when the Boots are equipped, collect
-the Mace and defend the chapel. The other relics and alternate routes,
-the final battle, post-completion state, and wayshrine casting
-presentation remain open.
+Finish Leyawiin from the earned vision or Mace checkpoint. Restore the
+mist that shows where to walk and verify the Mace in the chapel defense.
+The relic's Fire Damage and Turn Undead enchantment still rejects melee
+contact. The other relics and alternate routes, the final battle,
+post-completion state, and wayshrine casting presentation remain open.

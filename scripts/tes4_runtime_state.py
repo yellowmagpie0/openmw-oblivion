@@ -1145,7 +1145,8 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             seen_spells = set()
             codes = {int.from_bytes(code.encode("ascii"), "little") for code in
                 ("WABR", "WKFI", "WKFR", "WKSH", "WKMA", "WKPO", "FOSP", "SABS", "STMA",
-                 "CHML", "FOAT", "FOSK", "FTHR", "DRAT", "RSFI", "RSPO", "RSDI", "RSMA", "RSFR", "RSNW", "RSPA")}
+                 "CHML", "FOAT", "FOSK", "FTHR", "DRAT", "RSFI", "RSPO", "RSDI", "RSMA", "RSFR", "RSSH", "RSNW",
+                 "RSPA")}
             for ability in check_collection(abilities, "passive ability ownership list"):
                 if not isinstance(ability, dict):
                     raise RuntimeStateError("Invalid TES4 passive ability")
