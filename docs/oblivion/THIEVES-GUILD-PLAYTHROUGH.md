@@ -977,10 +977,27 @@ from 610 to 743. Bendu bought twenty lockpicks for five gold apiece.
 The earned save contains 21 picks and 2,676 gold, and records Turning a
 Blind Eye closed at stage 100 and Arrow of Extrication active at stage 1.
 
-**Current checkpoint** — `ThievesArrowFencingThreshold.omwsave` in
-`build/bruma-integration/replay/thieves-blind-moth-vision-fixed-73/user/saves/Bendu_Olo`.
-Meet Amusei for the next summons. Fathis Aren carries the castle
-interior key and Aren's Strange Key before the commission.
+After Bendu traveled to the Waterfront, Amusei's Find package kept
+Olav's Tap and Tack in Bruma as its destination. He walked away from
+Bendu toward the door on that route. The winning package (01474C)
+targets the player without a fixed search area. An isolated original
+probe measured Amusei changing course in response to a relocation
+across the Waterfront. See `amusei-moving-original-14/original-found-pursuit.png`
+and `original-redirect-measurement.png` in the same directory.
+
+Find packages with specific moving targets now refresh their destinations
+while walking, even when the old route includes a door. Active door and
+exterior transitions finish before rerouting. In the cold replay
+`thieves-arrow-moving-messenger-fixed-82`, Amusei replaced the Bruma
+destination with Bendu's Waterfront position and then updated it as Bendu
+walked. He initiated conversation at the Waterfront stairs. Bendu asked
+for the message and started the Chorrol meeting at stage 10. All 1,172
+Oblivion engine tests passed in `arrow-moving-messenger-engine-56/verification.json`.
+
+**Current checkpoint** — `ThievesArrowAmuseiSummons.omwsave` in
+`build/bruma-integration/replay/thieves-arrow-moving-messenger-fixed-82/user/saves/Bendu_Olo`.
+Fathis Aren carries the castle interior key and Aren's Strange Key before
+the commission. The Gray Fox is waiting in Malintus Ancrus's house in Chorrol.
 `ThievesBlindOngarVisit` places Lex in Castle Anvil's Private Quarters
 on his Anvil schedule. The Gray Fox's assignments remain open through
 the guildmaster handoff.

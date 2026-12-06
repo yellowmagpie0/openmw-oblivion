@@ -5284,13 +5284,15 @@ namespace MWMechanics
         const auto type = live.mState.mPackageType;
         const bool travelToReference = type == ESM4::AIPackageType::Travel
             && current.mLocationData.mKind == ESM4::PackageLocationKind::NearReference;
+        const bool findMovingReference = findsReferenceWithoutFixedLocation(current);
         if (type != ESM4::AIPackageType::Follow && type != ESM4::AIPackageType::Accompany
             && type != ESM4::AIPackageType::Pursue && type != ESM4::AIPackageType::Escort && !travelToReference
-            && !wandersAtReference(current) && !searchesForCreatureGroup(mWorld.mStore, current))
+            && !wandersAtReference(current) && !findMovingReference && !searchesForCreatureGroup(mWorld.mStore, current))
             return false;
-        // Finish an already-entered boundary before considering another
-        // target route. A moving leader must not make us oscillate on an edge.
-        if (live.mForeignRouteTarget || !live.mState.mDoor.isNull() || live.mPendingDoor)
+        // Finish an ongoing transition. A Find package can discard a door
+        // that belongs to the old route while it is still walking toward it.
+        if (live.mForeignRouteTarget || live.mPendingDoor || live.mState.mPhase == ESM4::PackagePhase::Door
+            || (!findMovingReference && !live.mState.mDoor.isNull()))
             return false;
         const ESM::FormKey oldCell = live.mDestinationCell;
         ESM::FormKey target;
@@ -5315,6 +5317,7 @@ namespace MWMechanics
         live.mContinuousRouteCursor = 0;
         live.mContinuousRouteEndCursor.reset();
         live.mRouteDoor.reset();
+        live.mState.mDoor = {};
         live.mState.mPathgrid = {};
         live.mState.mPathNode = 0;
         // Keep no-progress and retry budgets: target motion is not evidence
