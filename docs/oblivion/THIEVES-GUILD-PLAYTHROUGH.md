@@ -1424,6 +1424,25 @@ fresh process reload without firing the reset again.
 `HeistChuteEvidence.json` records the saved state and trigger evidence.
 The replay executable SHA-256 begins `46effd400c5f`.
 
-**Current checkpoint** — `ThievesHeistChuteColdReload.omwsave` in
-`build/bruma-integration/replay/thieves-heist-chute-reloaded-108/user/saves/Bendu_Olo`.
-Leave the sewers with the scroll, then complete the guildmaster handoff.
+All 2,434 engine tests and 644 Python tests passed after the chute commit
+in `heist-chute-integration-78/verification.json`.
+
+## Escaping the sewers
+
+Bendu crouched past the Old Way skeleton, returned through the palace
+sewers, and used the ladder back to the Bloodworks (09EA5B). The earlier
+return attempt died at the ladder. The replay used the ladder from close
+range and jumped through the flooded passage. Bendu used Star of the West
+and Flare when a mud crab and a bandit pinned him at the Bloodworks grate,
+then jumped clear and healed. This added no crime incident.
+
+He crouched through part of the lower corridor, climbed to the South East
+Tunnel door (0674B6), and took the western branch to the surface gate
+(0C50A5). He surfaced with 46.9 health and carried the Scroll to Othrelos's
+house. `HeistSewerEscapeEvidence.json` checks five earned checkpoints,
+stage 102, the Scroll, 1,012 fenced gold, and the unchanged 500-gold
+bounty throughout the escape.
+
+**Current checkpoint** — `ThievesHeistReturnedToOthrelos.omwsave` in
+`build/bruma-integration/replay/thieves-heist-river-exit-114/user/saves/Bendu_Olo`.
+Return the Scroll and complete the guildmaster handoff.
