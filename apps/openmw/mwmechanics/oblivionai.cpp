@@ -7518,6 +7518,33 @@ namespace MWMechanics
             // the PGRD/PGRL route below to cross it through its typed path.
         }
 
+        // A load door can leave the Player standing on the route's entry
+        // node. Steer past that occupied node to the next same-cell waypoint.
+        // Collision and the normal destination check still govern arrival.
+        if (live.mRouteCursor == 0 && live.mRoute.size() > 1 && !actor.getCell()->isExterior()
+            && current && current->mPackageType == ESM4::AIPackageType::Find && current->mTargetData.hasReference())
+        {
+            const auto player = mWorld.getPlayerPtr();
+            const auto node = live.mRoute.front();
+            const auto next = live.mRoute[1];
+            const auto* graph = service.graph(node.mPathgrid);
+            if (!player.isEmpty() && player.getCell() == actor.getCell() && graph
+                && node.mPathgrid == next.mPathgrid && graph->cellKey() == live.mState.mCell)
+            {
+                const auto point = graph->worldPoint(node.mNode);
+                const osg::Vec3f waypoint(point.mX, point.mY, point.mZ);
+                const auto delta = player.getRefData().getPosition().asVec3() - waypoint;
+                const osg::Vec3f halfExtents = mWorld.getHalfExtents(player);
+                const float approach = halfExtents.x() + mWorld.getHalfExtents(actor).x() + sArrivalTolerance;
+                if (distanceSquared(position, waypoint) <= approach * approach
+                    && std::abs(delta.x()) <= halfExtents.x() && std::abs(delta.y()) <= halfExtents.y()
+                    && std::abs(delta.z()) <= halfExtents.z())
+                {
+                    ++live.mRouteCursor;
+                    logEvent("find-waypoint-occupied", live, "player-at-entry-node");
+                }
+            }
+        }
         if (live.mRouteCursor < live.mRoute.size())
         {
             const ESM4::PathgridNodeKey node = live.mRoute[live.mRouteCursor];

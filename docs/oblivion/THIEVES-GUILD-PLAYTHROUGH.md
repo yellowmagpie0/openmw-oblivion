@@ -299,10 +299,23 @@ three saves. `lex-cupboard-engine-15` passed 104 selected engine tests.
 The game binary SHA-256 was
 `50828cf3199953e97cbe6bf61494f7b720e1cfe1bba8177570db2dd9c334d278`.
 
-The alternate entry order still needs investigation. When Bendu entered
-before Lex, his landing position was close to the guard's path out of
-the doorway. The scene stalled before the cupboard approach in
-`thieves-elven-investigation-fixed-26/ThievesElvenLexPlayerFirstStall`.
+Bendu can also enter ahead of Lex. The cold baseline stayed at stage 70
+with the cupboard search active and controls suspended. The first
+pathgrid waypoint (node 2) lay inside Bendu's footprint at the door
+landing. Obstacle evasion alone repeatedly rebuilt the same route.
+
+An interior Find route to a reference can now steer past an occupied
+entry waypoint to the next waypoint on the same pathgrid. Movement
+continues through the normal collision and arrival checks. The saved
+stall recovered in `thieves-lex-occupied-recovery-127`. In the ordinary
+replay `thieves-lex-occupied-approach-126`, Bendu used the front door
+before Lex completed his door transition. Both searches removed the
+bust, reached stage 75, restored the house's privacy, and returned
+player controls. `ThievesElvenPlayerFirstEvidence.json` records the
+entry order, the occupied waypoint, and the earned saves. The game
+executable SHA-256 begins `87f97d8fc90d`.
+`lex-player-first-engine-126/verification.json` records all 105 selected
+engine tests passing.
 
 ## The Elven Maiden and Armand's turn-in
 
@@ -1494,6 +1507,5 @@ The replay executable SHA-256 begins `dc40a73e6b36`.
 Final integration passed 2,434 engine, 3,360 component, and 644 Python
 tests. The revision and binary evidence is in
 `build/oblivion-compat/thieves-guild/heist-final-integration-119/verification.json`.
-The verified course follows Lex into the house in The Elven Maiden.
-The earlier player-first stall and the separate guild-expulsion route
-remain open.
+Both entry orders are verified for Lex's investigation. The separate
+guild-expulsion route remains open.
