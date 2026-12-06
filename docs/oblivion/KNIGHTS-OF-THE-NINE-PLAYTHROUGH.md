@@ -488,6 +488,14 @@ Mace (000F32), and returned to the tomb. The route checkpoints are
 `KnightsMaceAcquiredReturned`. The bridge supported walking but its
 mist was absent from the route captures. The original scratch probe
 `original-knights-mace-bridge-66` shows the authored mist in the vision.
+The bridge mesh uses one-sided billboards with their front faces on
+local positive Z. The fork was pointing those faces away from the eye.
+In `knights-mace-bridge-rendered-75`, a cold load showed the mist
+around the starting platform. Equipping the Boots made the central
+path visible, and Bendu walked across to recover the Mace again.
+All 35 selected component checks passed in `mace-bridge-components-01`.
+The live executable SHA-256 was
+`add69dff356b54de58ca91115005a13db8a8efe93e76294ec8943b388982ad5e`.
 
 On returning to the chapel, melee contact repeatedly failed in
 `KnightsLeyawiinDefenseInProgress`. The Aurorans' innate ability
@@ -537,8 +545,8 @@ recording the hint once. The save audit is
 
 ## Remaining acceptance
 
-Finish the Leyawiin replay by restoring the bridge mist and checking
-Carodus's departure after a refusal and later acceptance. His alternate
+Finish the Leyawiin replay by checking Carodus's departure after a
+refusal and later acceptance. His alternate
 checkpoint is `KnightsCarodusAcceptedNoDeparture`. The Auroran head and
 torso also render as silhouettes in the fork. The other relics and
 alternate routes, the final battle, post-completion state, and wayshrine

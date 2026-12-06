@@ -101,10 +101,12 @@ namespace NifOsg
         if (mMode == Mode::AlwaysFaceCamera || mMode == Mode::AlwaysFaceCenter || mMode == Mode::RigidFaceCamera
             || mMode == Mode::RigidFaceCenter)
         {
-            osg::Vec3d relForward = invBaseRotation
-                * ((mMode == Mode::AlwaysFaceCenter || mMode == Mode::RigidFaceCenter)
-                        ? (_matrix.getTrans() - eye)
-                        : look);
+            osg::Vec3d forward = look;
+            if (mMode == Mode::AlwaysFaceCenter)
+                forward = _matrix.getTrans() - eye; // This mode reverses the basis below.
+            else if (mMode == Mode::RigidFaceCenter)
+                forward = eye - _matrix.getTrans(); // The rigid basis maps local +Z directly to forward.
+            osg::Vec3d relForward = invBaseRotation * forward;
             osg::Vec3d relUp = invBaseRotation * up;
             relForward.normalize();
             osg::Vec3d relRight = relUp ^ relForward;
@@ -132,7 +134,7 @@ namespace NifOsg
                     mat.set(m00, m01, m02, 0.0, m10, m11, m12, 0.0, m20, m21, m22, 0.0, 0.0, 0.0, 0.0, 1.0);
                 }
             }
-            else // Mode::RigidFaceCamera
+            else // Rigid modes
             {
                 mat.set(relRight.x(), relRight.y(), relRight.z(), 0.0, relUp.x(), relUp.y(), relUp.z(), 0.0,
                     relForward.x(), relForward.y(), relForward.z(), 0.0, 0.0, 0.0, 0.0, 1.0);

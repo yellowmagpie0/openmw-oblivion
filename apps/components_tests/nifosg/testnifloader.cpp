@@ -728,7 +728,7 @@ osg::Group {
         EXPECT_NEAR(*transform.mScale, 2.f, 1e-6f);
     }
 
-    TEST(NifOsgControllerTest, centerFacingBillboardUsesEyeToObjectDirection)
+    TEST(NifOsgControllerTest, RigidCenterBillboardFacesTheEyeWithItsFrontSurface)
     {
         Nif::NiTransform transform = Nif::NiTransform::getIdentity();
         transform.mTranslation = osg::Vec3f(10.f, 0.f, 0.f);
@@ -739,8 +739,8 @@ osg::Group {
         const osg::Matrixd right = billboard.computeMatrixForFrame(
             osg::Vec3d(20.f, 0.f, 0.f), osg::Vec3d(0.f, 1.f, 0.f), osg::Vec3d(0.f, 0.f, 1.f));
 
-        EXPECT_GT((left.getRotate() * osg::Vec3d(0.f, 0.f, 1.f)).x(), 0.f);
-        EXPECT_LT((right.getRotate() * osg::Vec3d(0.f, 0.f, 1.f)).x(), 0.f);
+        EXPECT_LT((left.getRotate() * osg::Vec3d(0.f, 0.f, 1.f)).x(), 0.f);
+        EXPECT_GT((right.getRotate() * osg::Vec3d(0.f, 0.f, 1.f)).x(), 0.f);
         EXPECT_EQ(left.getTrans(), osg::Vec3d(10.f, 0.f, 0.f));
     }
 
