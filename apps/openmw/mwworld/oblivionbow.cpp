@@ -297,6 +297,11 @@ namespace MWWorld
                         damage = -deltas.mVictimHealth;
                     }
                 }
+                else if (!target.isEmpty() && !caster.isEmpty() && mOblivionScriptManager)
+                {
+                    // Scripted scenery can react to the ammunition that struck it.
+                    notifications.push_back({target, caster, it->second.mAmmunition, nullptr, {}, false});
+                }
                 if (it->second.mCaster == ESM::FormKey::dynamic("player", 1)
                     && !target.isEmpty() && target.getType() == ESM::REC_STAT4 && mRendering)
                 {
@@ -359,8 +364,8 @@ namespace MWWorld
         for (const auto& notification : notifications)
             if (notification.mTrainMarksman)
                 useOblivionPlayerSkill(28, 0);
-        // Native equipment/combat observers can save or change the scene. All
-        // impact owners have been consumed before any such callback runs.
+        // Equipment, combat and script observers can save or change the scene.
+        // All impact owners have been consumed before any such callback runs.
         for (auto& notification : notifications)
         {
             for (const auto& item : notification.mEquipment)
@@ -368,6 +373,8 @@ namespace MWWorld
             const auto& target = notification.mVictim;
             if (mOblivionScriptManager)
                 mOblivionScriptManager->dispatchWeaponHit(target, notification.mCaster, notification.mAmmunition);
+            if (!notification.mContact)
+                continue;
             if (target == player)
             {
                 MWBase::Environment::get().getWindowManager()->setEnemy(notification.mCaster);

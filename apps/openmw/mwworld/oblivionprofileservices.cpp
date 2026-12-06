@@ -1014,7 +1014,8 @@ namespace MWWorld
             result.mType = ESM4::InventoryItemType::Ammunition;
             result.mValue = clampInteger<std::int32_t>(ammunition->mData.mValue);
             result.mWeight = ammunition->mData.mWeight;
-            result.mQuestItem = (ammunition->mFlags & ESM4::Rec_Persistent) != 0;
+            result.mQuestItem = world ? isOblivionQuestInventoryItem(*world, *ammunition)
+                                      : (ammunition->mFlags & ESM4::Rec_Persistent) != 0;
             result.mSlots = ESM4::InventorySlotAmmunition;
         }
         else if (const ESM4::Apparatus* apparatus = store.get<ESM4::Apparatus>().search(id))

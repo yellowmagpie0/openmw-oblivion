@@ -530,6 +530,7 @@ namespace MWWorld
         return (record.mFlags & ESM4::Rec_Persistent) != 0;
     }
 
+    template bool isOblivionQuestInventoryItem(const World&, const ESM4::Ammunition&);
     template bool isOblivionQuestInventoryItem(const World&, const ESM4::Armor&);
     template bool isOblivionQuestInventoryItem(const World&, const ESM4::Clothing&);
     template bool isOblivionQuestInventoryItem(const World&, const ESM4::Weapon&);
@@ -544,13 +545,15 @@ namespace MWWorld
             || winning(store.search<ESM4::Book>(base)) || winning(store.search<ESM4::Key>(base))
             || winning(store.search<ESM4::Weapon>(base)) || winning(store.search<ESM4::MiscItem>(base))
             || winning(store.search<ESM4::Clothing>(base)) || winning(store.search<ESM4::Armor>(base))
-            || winning(store.search<ESM4::SoulGem>(base));
+            || winning(store.search<ESM4::SoulGem>(base)) || winning(store.search<ESM4::Ammunition>(base));
     }
 
     float oblivionQuestItemWeight(const World& world, const ESM::RefId& id, float projectedWeight)
     {
         if (world.oblivionQuestItemFlags().empty() || !id.getIf<ESM::FormId>())
             return projectedWeight;
+        if (const auto* ammunition = world.getStore().get<ESM4::Ammunition>().search(id))
+            return isOblivionQuestInventoryItem(world, *ammunition) ? 0.f : ammunition->mData.mWeight;
         if (const auto* armor = world.getStore().get<ESM4::Armor>().search(id))
             return isOblivionQuestInventoryItem(world, *armor) ? 0.f : armor->mData.weight;
         if (const auto* clothing = world.getStore().get<ESM4::Clothing>().search(id))

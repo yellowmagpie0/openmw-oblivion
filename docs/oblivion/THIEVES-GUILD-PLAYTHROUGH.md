@@ -1288,7 +1288,32 @@ skeletons, and used the stone door (09EA66) into the Hall of Epochs.
 three earned saves. Stage 55, the boots, the special arrow, 20 iron
 arrows, and zero bounty carried through. The Catacombs added no kills.
 
-**Current checkpoint** — `ThievesHeistEnteredHallOfEpochs.omwsave` in
-`build/bruma-integration/replay/thieves-heist-jump-baseline-94/user/saves/Bendu_Olo`.
-Open the Keyhole Pillar and enter the palace. Elder Scroll recovery, the
-chute's scripted fall reset, and the guildmaster handoff remain open.
+## The Hall of Epochs keyhole
+
+Bendu examined the pillar, picked the level-50 gallery gate on the
+fourth attempt, and used its block to open the secret wall. The annex
+block opened both gates to the firing platform. Returning through the
+secret wall, he stepped on the plate and reached stage 72.
+
+An iron practice arrow found the keyhole (06BDD3). The Arrow of
+Extrication hit the same target and was consumed, but the baseline
+game stayed at stage 72. Its bow code dispatched hit scripts only for
+actors. It also deferred the heist script's ammunition quest flag.
+
+The rebuilt game dispatches ammunition hit events to scripted scenery
+after resolving the projectile, and applies the quest flag to
+ammunition weight and inventory handling. It loaded the same earned
+save and repeated the shot. The scripted target played the pillar's
+opening animation, disabled itself, and advanced the heist to stage 73.
+The pressure-plate script cleared the arrow's quest flag as authored.
+`HeistKeyholeEvidence.json` checks seven earned saves and the recorded
+impacts. Bendu opened the pillar again from the firing-plate save and
+kept that stage-73 checkpoint with zero bounty.
+The runtime build and all 1,172 selected engine tests passed in
+`heist-arrow-68/verification.json`. The game executable SHA-256 begins
+`fd8805188030`.
+
+**Current checkpoint** — `ThievesHeistKeyholeOpened.omwsave` in
+`build/bruma-integration/replay/thieves-heist-palace-98/user/saves/Bendu_Olo`.
+Cross the opened pillar into the Imperial Palace. Elder Scroll recovery,
+the chute's scripted fall reset, and the guildmaster handoff remain open.

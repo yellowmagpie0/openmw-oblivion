@@ -766,7 +766,7 @@ namespace MWWorld
             const bool transferScript = transferMiscScript || ((isArmor || isWeapon || isBook) && !script().isZeroOrUnset() && base
                 && mOblivionScriptManager && mOblivionScriptManager->hasStatelessInventoryEvents(*base));
             const auto questItem = [&] {
-                if constexpr (isWeapon || std::is_same_v<Record, ESM4::MiscItem>)
+                if constexpr (isWeapon || isAmmunition || std::is_same_v<Record, ESM4::MiscItem>)
                     return isOblivionQuestInventoryItem(*this, *baseDefinition);
                 else if constexpr (isBook) return isOblivionQuestBook(*baseDefinition);
                 else if constexpr (isKey) return isOblivionQuestKey(*baseDefinition);
