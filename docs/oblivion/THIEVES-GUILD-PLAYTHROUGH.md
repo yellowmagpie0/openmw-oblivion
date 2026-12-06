@@ -1443,6 +1443,28 @@ house. `HeistSewerEscapeEvidence.json` checks five earned checkpoints,
 stage 102, the Scroll, 1,012 fenced gold, and the unchanged 500-gold
 bounty throughout the escape.
 
-**Current checkpoint** — `ThievesHeistReturnedToOthrelos.omwsave` in
+## The guildmaster handoff
+
+The Gray Fox took the Elder Scroll at Othrelos's house. Bendu asked what
+happened next and received the Stranger's Ring at stage 110. Leaving
+Othrelos's house advanced the Fox's move to Anvil. Bendu waited nine
+in-game hours for the Countess's audience, offered her the ring, and
+watched her recognize Corvus. The NPC conversation reached stage 135.
+Bendu asked what had changed. The reply advanced stage 140, returned
+control, and awarded the Gray Cowl and Guildmaster's Key. Bendu reached
+guild rank 7 and gained 10 Infamy.
+
+Leaving Anvil Castle advanced stages 145 and 150 and enabled the Guild
+Hall entrance. Bendu went back to the Waterfront and used that door
+(062520). The teleport brought him into Dareloth's basement, reached
+stage 160, and stopped the quest. The new rank, both rewards, 1,012
+fenced gold, 500 bounty, completed Independent Thievery journal, and
+stopped heist quest survived a fresh process reload.
+`ThievesGuildmasterHallEvidence.json` checks five earned saves from
+the Scroll turn-in through that reload. The replay executable SHA-256
+begins `29f419888ef8`.
+
+**Completed course save** — `ThievesGuildmasterHall.omwsave` in
 `build/bruma-integration/replay/thieves-heist-river-exit-114/user/saves/Bendu_Olo`.
-Return the Scroll and complete the guildmaster handoff.
+The fresh process save is `ThievesGuildmasterHallColdReload.omwsave` in
+`build/bruma-integration/replay/thieves-guildmaster-hall-cold-115/user/saves/Bendu_Olo`.
