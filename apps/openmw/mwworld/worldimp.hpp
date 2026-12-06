@@ -231,6 +231,7 @@ namespace MWWorld
         std::optional<EnableChildren> mOblivionEnableChildren;
         void propagateOblivionEnableChange(const ESM::FormKey& root, bool value);
         void normalizeOblivionEnableParents(ESM4::RuntimeState& state) const;
+        void discardReplacedOblivionReferences(ESM4::RuntimeState& state) const;
         using NativeAnimatedReferenceStates = std::map<ESM::FormKey, ESM4::RuntimeActorRagdoll>;
         std::shared_ptr<const NativeAnimatedReferenceStates> mOblivionAnimatedReferenceStates;
         ESM4::RuntimeReferenceState captureOblivionLiveReference(const ConstPtr& ptr,

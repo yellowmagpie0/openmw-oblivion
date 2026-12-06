@@ -254,6 +254,7 @@ namespace MWWorld
         std::uint64_t mDynamicPublicationGeneration = 0;
         std::vector<std::uint32_t> mEsm4ContentIndices;
         std::vector<OblivionNativeIdleLoadEvent> mNativeIdleLoadEvents;
+        std::map<std::pair<ESM::FormKey, std::string>, ESM4::Script> mOverriddenScripts;
 
         template <typename T>
         static void assignStoreToIndex(ESMStore& stores, Store<T>& store)
@@ -350,6 +351,13 @@ namespace MWWorld
                                 stores.mOblivionDialogueTopics.insert(*metadata.mParent,
                                     value.mQuestKey, key, value.mPreviousInfoKey);
                             }
+                        }
+                        if constexpr (std::is_same_v<T, ESM4::Script>)
+                        {
+                            if (const auto* previous = stores.mFormKeyIndex.winner(key))
+                                if (const auto* script = store.searchStatic(key))
+                                    stores.mStoreImp->mOverriddenScripts.insert_or_assign(
+                                        std::make_pair(key, previous->mWinningPlugin), *script);
                         }
                         stores.mFormKeyIndex.apply(std::move(metadata));
                         if constexpr (requires { std::string_view(value.mEditorId); })
@@ -1313,6 +1321,13 @@ namespace MWWorld
             return result;
         };
         ESM4::ReaderUtils::readAll(reader, visitorRec, [](ESM4::Reader&) {});
+    }
+
+    const ESM4::Script* ESMStore::findOverriddenOblivionScript(
+        const ESM::FormKey& key, const std::string& plugin) const
+    {
+        const auto found = mStoreImp->mOverriddenScripts.find({ key, plugin });
+        return found == mStoreImp->mOverriddenScripts.end() ? nullptr : &found->second;
     }
 
     const std::vector<OblivionNativeIdleLoadEvent>& ESMStore::getOblivionNativeIdleLoadEvents() const

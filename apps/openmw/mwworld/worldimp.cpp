@@ -344,7 +344,11 @@ namespace MWWorld
         {
             if (!definitions)
                 definitions = std::make_unique<ESMStore>();
-            if (mState) world.normalizeOblivionEnableParents(*mState);
+            if (mState)
+            {
+                world.discardReplacedOblivionReferences(*mState);
+                world.normalizeOblivionEnableParents(*mState);
+            }
             if (mState && mState->mVersion >= 3)
             {
                 const auto& state = *mState;
@@ -8413,7 +8417,45 @@ namespace MWWorld
 
     void World::validateOblivionSaveState(const ESM4::RuntimeState& state) const
     {
-        validateOblivionSaveStateImpl(state, nullptr);
+        auto candidate = state;
+        discardReplacedOblivionReferences(candidate);
+        validateOblivionSaveStateImpl(candidate, nullptr);
+    }
+
+    void World::discardReplacedOblivionReferences(ESM4::RuntimeState& state) const
+    {
+        if (state.mContent.empty())
+            return; // An unversioned content set cannot establish what the save saw.
+
+        std::set<std::string, std::less<>> savedPlugins;
+        for (const auto& content : state.mContent)
+            savedPlugins.insert(ESM::normalizePluginName(content.mPlugin));
+
+        const auto& index = mStore.getFormKeyIndex();
+        std::erase_if(state.mReferences, [&](const auto& reference) {
+            if (!reference.mKey.isContent())
+                return false;
+            const auto* winner = index.winner(reference.mKey);
+            if (!winner || winner->mRecordType != ESM4::REC_REFR
+                || savedPlugins.contains(winner->mWinningPlugin))
+                return false;
+            const auto* placed = mStore.get<ESM4::Reference>().searchStatic(reference.mKey);
+            if (!winner->mDeleted && (!placed || placed->mBaseKey == reference.mBase))
+                return false;
+
+            const auto& history = *index.history(reference.mKey);
+            const auto previous = std::find_if(history.rbegin(), history.rend(), [&](const auto& entry) {
+                return savedPlugins.contains(entry.mWinningPlugin);
+            });
+            if (previous == history.rend() || previous->mDeleted || previous->mRecordType != ESM4::REC_REFR)
+                return false;
+
+            // A newly installed plugin may replace a placed object or delete it.
+            // Discard the old envelope only if NAME agrees with the saved load order.
+            return std::ranges::any_of(previous->mReferences, [&](const auto& link) {
+                return link.mSubRecordType == ESM::fourCC("NAME") && link.mTarget == reference.mBase;
+            });
+        });
     }
 
     void World::validateOblivionSaveStateImpl(
@@ -8839,6 +8881,7 @@ namespace MWWorld
                 // Shared records are still being restored here. Admission already
                 // checked immutable bindings; direct readers retain schema/content validation.
                 validateOblivionSnapshotContent(*state, mOblivionContentIdentities);
+                discardReplacedOblivionReferences(*state);
                 mPendingOblivionServices.reset();
                 mSharedDefinitionsPrepared = false;
                 mPendingOblivionRuntimeState = std::move(state);

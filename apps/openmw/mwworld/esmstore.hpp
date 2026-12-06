@@ -393,6 +393,8 @@ namespace MWWorld
         void loadESM4(ESM4::Reader& esm, Loading::Listener* listener);
 
         const ESM::FormKeyIndex& getFormKeyIndex() const { return mFormKeyIndex; }
+        const ESM4::Script* findOverriddenOblivionScript(
+            const ESM::FormKey& key, const std::string& plugin) const;
         const std::vector<OblivionNativeIdleLoadEvent>& getOblivionNativeIdleLoadEvents() const;
         const ESM4::DialogueTopicIndex& getOblivionDialogueTopics() const { return mOblivionDialogueTopics; }
         std::optional<ESM::FormKey> findEsm4FormKey(std::string_view editorId) const;

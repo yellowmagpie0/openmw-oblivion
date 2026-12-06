@@ -5803,29 +5803,67 @@ namespace MWWorld
         for (const auto& reference : state.mReferences) inventoryProgramsFor(reference.mInventory);
         for (const auto& [actor, abilities] : state.mNativeBoundAbilities)
             for (const auto& ability : abilities) inventoryProgramsFor(ability.mDisplacedEquipment);
+        std::set<std::string, std::less<>> savedPlugins;
+        for (const auto& content : state.mContent)
+            savedPlugins.insert(ESM::normalizePluginName(content.mPlugin));
         for (const ESM4::RuntimeScriptInstance& saved : state.mScriptInstances)
         {
+            std::shared_ptr<const ObScript::Program> previousProgram;
+            auto winning = mProgramsByUnit.find(saved.mUnit);
+            if (winning == mProgramsByUnit.end() && !savedPlugins.empty())
+            {
+                const auto separator = saved.mUnit.find('@');
+                const auto key = ESM::FormKey::deserialize(saved.mUnit.substr(0, separator));
+                const auto replacement = mScripts.find(key);
+                const auto* history = mStore.getFormKeyIndex().history(key);
+                if (replacement != mScripts.end() && history && !savedPlugins.contains(history->back().mWinningPlugin))
+                {
+                    const auto previous = std::find_if(history->rbegin(), history->rend(), [&](const auto& revision) {
+                        return savedPlugins.contains(revision.mWinningPlugin);
+                    });
+                    if (previous != history->rend() && !previous->mDeleted)
+                    {
+                        if (const auto* script = mStore.findOverriddenOblivionScript(key, previous->mWinningPlugin))
+                        {
+                            ObScript::Corpus corpus;
+                            corpus.add(*script, previous->mWinningPlugin);
+                            corpus.finalize();
+                            for (const auto& unit : corpus.units())
+                            {
+                                if (unit.mId.serialize() != saved.mUnit
+                                    || unit.mId.mContext != replacement->second->mUnit.mContext)
+                                    continue;
+                                previousProgram = mCache.compile(unit).mProgram;
+                                if (previousProgram)
+                                    winning = mProgramsByUnit.find(replacement->second->mUnit.serialize());
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            if (winning == mProgramsByUnit.end())
+                throw std::invalid_argument("TES4 restored script has no compiled winning unit: " + saved.mUnit);
+            const auto& program = *winning->second;
             if (saved.mContext.isDynamic() && saved.mContext.mNamespace == "inventory-script")
             {
                 const auto source = inventoryPrograms.find(saved.mContext);
-                if (source == inventoryPrograms.end() || source->second != saved.mUnit)
+                if (source == inventoryPrograms.end() || source->second != winning->first)
                     throw std::invalid_argument("Saved inventory script unit no longer matches its actual item");
             }
-            const auto program = mProgramsByUnit.find(saved.mUnit);
-            if (program == mProgramsByUnit.end())
-                throw std::invalid_argument("TES4 restored script has no compiled winning unit: " + saved.mUnit);
             if (saved.mContext.isNull())
                 throw std::invalid_argument("TES4 restored script has a null context: " + saved.mUnit);
-            if (!saved.mLocals.empty() && saved.mLocals.size() != program->second->mLocals.size())
+            const auto& oldLocals = previousProgram ? previousProgram->mLocals : program.mLocals;
+            if (!saved.mLocals.empty() && saved.mLocals.size() != oldLocals.size())
                 throw std::invalid_argument("TES4 restored script local layout does not match Program: " + saved.mUnit);
             Instance instance;
             instance.mOnLoadFired = saved.mOnLoadFired;
-            instance.mLocals.reserve(program->second->mLocals.size());
+            instance.mLocals = ObScript::VirtualMachine::makeLocals(program);
             for (std::size_t i = 0; i < saved.mLocals.size(); ++i)
             {
                 ObScript::Value value = loadValue(saved.mLocals[i]);
                 // M7 development saves represented null refs as empty strings.
-                if (program->second->mLocals[i].mType == ObScript::VariableType::Reference)
+                if (oldLocals[i].mType == ObScript::VariableType::Reference)
                 {
                     // Earlier saves stringified Set ref To 0 as an editor ID.
                     if (auto* name = std::get_if<std::string>(&value); name && *name == "0")
@@ -5837,11 +5875,12 @@ namespace MWWorld
                     || (std::holds_alternative<double>(value) && !std::isfinite(std::get<double>(value))))
                     throw std::invalid_argument("TES4 restored numeric script local has the wrong value type: "
                         + saved.mUnit);
-                instance.mLocals.push_back(std::move(value));
+                if (!previousProgram)
+                    instance.mLocals[i] = std::move(value);
+                else if (const auto local = std::ranges::find(program.mLocals, oldLocals[i]); local != program.mLocals.end())
+                    instance.mLocals[local - program.mLocals.begin()] = std::move(value);
             }
-            if (saved.mLocals.empty())
-                instance.mLocals = ObScript::VirtualMachine::makeLocals(*program->second);
-            if (!plan->mInstances.emplace(InstanceKey{saved.mUnit, saved.mContext}, std::move(instance)).second)
+            if (!plan->mInstances.emplace(InstanceKey{winning->first, saved.mContext}, std::move(instance)).second)
                 throw std::invalid_argument("Duplicate TES4 restored script instance: " + saved.mUnit);
         }
         std::set<ESM::FormKey> quests;
