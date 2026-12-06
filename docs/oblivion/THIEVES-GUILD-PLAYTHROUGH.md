@@ -1130,8 +1130,32 @@ basement door. The crypt key opened the last door to the catacombs
 through stage 35, the original placement of the books, the key and
 genealogy transfers, and the unchanged 800-gold ledger and zero bounty.
 
-**Current checkpoint** — `ThievesBootsImbelCatacombsEntered.omwsave` in
-`build/bruma-integration/replay/thieves-arrow-grotto-potion-cold-86/user/saves/Bendu_Olo`.
-Find the coffin, read the diary, and recover the boots. The remaining
+Bendu crouched through the catacombs and picked both level-40 doors.
+The vampire at the second door spotted him. He kept moving and opened
+Springheel Jak's coffin (09DB18), which advanced the quest to stage 37
+and moved Jakben into the catacombs. Bendu took the diary.
+
+In the isolated original game, reading the diary from inventory kept
+stage 37. Reading the dropped diary advanced to stage 40 and revealed
+Jakben's identity. The observations are in
+`boots-diary-original-16/original-diary-after-read.png` and
+`original-diary-world-stage.png`. The previous fork build dropped the
+diary as a legacy book. Reading that copy left stage 37 because the
+legacy reference did not run the diary's OnActivate script.
+
+The native transfer now admits stateless book scripts with OnActivate
+and preserves their identity when the book is dropped or picked up.
+The rebuilt game dropped the diary from the earned inventory, saved the
+native book and its script, and reopened that save in a separate
+process. Activating the dropped copy advanced to stage 40 and added the
+Gray Fox topic. Taking it returned a single diary to the inventory
+with its script instance and removed the loose world body.
+`BootsNativeDiaryReplayEvidence.json` checks both outcomes and zero
+bounty. All 1,172 selected engine tests passed in
+`boots-diary-native-drop-60/verification.json`.
+
+**Current checkpoint** — `ThievesBootsNativeDiaryReadAndTaken.omwsave`
+in `build/bruma-integration/replay/thieves-boots-diary-native-read-cold-88/user/saves/Bendu_Olo`.
+Recover the boots from Jakben and return to the Gray Fox. The remaining
 course includes the 1,000-gold fencing threshold and the Elder Scroll
 heist through the guildmaster handoff.

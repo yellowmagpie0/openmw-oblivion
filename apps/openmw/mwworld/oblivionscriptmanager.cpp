@@ -1591,13 +1591,18 @@ namespace MWWorld
     bool OblivionScriptManager::hasStatelessInventoryEvents(const ESM::FormKey& base) const
     {
         const auto found = mBaseScripts.find(base);
-        return found != mBaseScripts.end() && found->second->mLocals.empty()
-            && hasInventoryAddEvent(base)
-            && std::all_of(found->second->mEntryPoints.begin(), found->second->mEntryPoints.end(),
-                [](const auto& entry) {
-                    return Misc::StringUtils::ciEqual(entry.mEvent, "onadd")
-                        || Misc::StringUtils::ciEqual(entry.mEvent, "onequip");
-                });
+        if (found == mBaseScripts.end() || !found->second->mLocals.empty())
+            return false;
+        const auto& entries = found->second->mEntryPoints;
+        const bool bookActivation = mStore.search<ESM4::Book>(base)
+            && std::any_of(entries.begin(), entries.end(),
+                [](const auto& entry) { return Misc::StringUtils::ciEqual(entry.mEvent, "onactivate"); });
+        return (hasInventoryAddEvent(base) || bookActivation)
+            && std::all_of(entries.begin(), entries.end(), [bookActivation](const auto& entry) {
+                return Misc::StringUtils::ciEqual(entry.mEvent, "onadd")
+                    || Misc::StringUtils::ciEqual(entry.mEvent, "onequip")
+                    || (bookActivation && Misc::StringUtils::ciEqual(entry.mEvent, "onactivate"));
+            });
     }
 
     bool OblivionScriptManager::dispatchInventoryAdd(const Ptr& actor, const Ptr& item)
@@ -1729,8 +1734,8 @@ namespace MWWorld
             || ESM::FormKey::deserialize(to.serialize()) != to)
             throw std::invalid_argument("item script transfer requires distinct idle owners");
         const auto program = mBaseScripts.find(base);
-        if (program == mBaseScripts.end() || !hasInventoryAddEvent(base))
-            throw std::invalid_argument("item script transfer requires a loaded OnAdd program");
+        if (program == mBaseScripts.end() || (!hasInventoryAddEvent(base) && !hasStatelessInventoryEvents(base)))
+            throw std::invalid_argument("item script transfer requires OnAdd or stateless book activation");
         auto data = std::make_unique<PreparedItemScriptTransfer::Data>();
         data->mOwner = this;
         data->mSource = {program->second->mUnit.serialize(), from};

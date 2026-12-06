@@ -100,8 +100,8 @@ namespace MWWorld
         void retireConsumedInventoryOwner(const ESM::FormKey& owner);
         // Move existing item locals between inventory and native world identity.
         // Preparation allocates; publication neither dispatches nor allocates.
-        // Explicit initialization admits only stateless OnAdd/OnEquip programs
-        // and requires a null source; other transfers require an existing owner.
+        // Explicit initialization requires a null source and a supported
+        // stateless program; other transfers require an existing owner.
         class PreparedItemScriptTransfer
         {
             friend class OblivionScriptManager;
