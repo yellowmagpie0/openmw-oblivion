@@ -905,8 +905,29 @@ The inner door and entrance marker ran their authored scripts and
 recorded stages 4 and 28. The separate cold replay above verifies the
 earlier stage-25 departure after the Wander fix.
 
-**Current checkpoint** — `ThievesBlindCatacombsEntry.omwsave` in
-`build/bruma-integration/replay/thieves-lex-orrin-armor-fixed-68/user/saves/Bendu_Olo`.
-Reach the stone through the catacombs and return to Bruma. Lex is still
-traveling west toward Anvil. The Gray Fox's assignments remain open
-through the guildmaster handoff.
+## Turning a Blind Eye and the monks' detection
+
+Two attempts in the Temple of the Moth Halls ended when the blind priests
+detected Bendu and killed him. Their script had set the Blindness actor
+value to 100, which was present in the entrance save. The fork's
+detection code read the magic effect without reading the scripted
+actor value. The original caller reads actor value 45 at 005F68C4.
+At fixed distance, light, posture, and skills, the original scorer
+returned +42 at zero Blindness and −19 at 100. The inputs and results
+are in `moth-halls-original-10/detection-blindness-oracle.json`.
+
+Detection now combines the native actor value with the existing Blind
+magic effect. The regression calls the script command and confirms
+that it reduces awareness without removing its nonvisual terms.
+All 1,172 Oblivion engine tests passed in
+`moth-blindness-engine-52/verification.json`. The fixed cold replay
+from `ThievesBlindCatacombsEntry` passed through the earlier encounters
+and reached the west stairs crouched, at full health and without combat.
+
+**Current checkpoint** — `ThievesBlindSafeAtStair.omwsave` in
+`build/bruma-integration/replay/thieves-blind-moth-vision-fixed-73/user/saves/Bendu_Olo`.
+The west stairs stop movement near x=2478 in the fork, including after
+the detection fix. An isolated original run walked down those stairs
+with AI paused. Verify the descent, recover the stone, and return to
+Bruma. Lex is still traveling west toward Anvil. The Gray Fox's
+assignments remain open through the guildmaster handoff.

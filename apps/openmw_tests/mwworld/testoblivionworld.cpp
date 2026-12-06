@@ -38200,6 +38200,19 @@ TEST(OblivionWorldTest, AutonomousPlayerCombatRequiresHostilityResidenceAndDetec
         EXPECT_EQ(after.mCombatControllers, before.mCombatControllers);
         EXPECT_EQ(after.mCombatRngState, before.mCombatRngState);
         EXPECT_EQ(after.mNativeCombatEngagements, before.mNativeCombatEngagements);
+
+        ESM4::GameSetting lightOffset{};
+        lightOffset.mId = { 0xf003, 0 };
+        lightOffset.mEditorId = "fDetectionSneakLightMod";
+        lightOffset.mData = 40.f;
+        world.getStore().getWritable<ESM4::GameSetting>().insertStatic(
+            lightOffset, ESM::FormKey::content("headless.esm", 0xf003));
+        const auto sighted = ai.detection(actor, player);
+        host.call("SetActorValue", ref(key), { std::string("Blindness"), std::int64_t(100) }, {}, {});
+        const auto blinded = ai.detection(actor, player);
+        ASSERT_TRUE(sighted.mSignedAwareness && blinded.mSignedAwareness);
+        EXPECT_LT(*blinded.mSignedAwareness, *sighted.mSignedAwareness);
+        EXPECT_GT(*blinded.mSignedAwareness, 0); // Awareness still includes nonvisual terms.
     }
 }
 

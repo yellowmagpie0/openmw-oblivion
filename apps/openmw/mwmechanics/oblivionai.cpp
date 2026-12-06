@@ -10054,7 +10054,9 @@ namespace MWMechanics
         const auto magnitude = [](const CreatureStats& stats, ESM::RefId effect) {
             return std::clamp(stats.getMagicEffects().getOrDefault(effect).getMagnitude(), 0.f, 100.f);
         };
-        input.mObserverBlindness = magnitude(observerStats, ESM::MagicEffect::Blind);
+        input.mObserverBlindness = static_cast<std::int32_t>(std::clamp(
+            static_cast<double>(value(observerKey, 45)) + magnitude(observerStats, ESM::MagicEffect::Blind),
+            0.0, 100.0));
         input.mTargetChameleon = std::clamp(value(targetKey, 46), 0, 100);
         if (input.mTargetChameleon > 0)
             Log(Debug::Verbose) << "M16 Chameleon detection: observer=" << observerKey.serialize()
