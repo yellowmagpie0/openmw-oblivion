@@ -1186,11 +1186,6 @@ Ultimate Heist reached stage 1. `HeistFinalFencingEvidence.json` checks
 the payouts, ledger, and transfer to Ongar's stock across the earned
 saves.
 
-**Current checkpoint** — `ThievesHeistFencingThreshold.omwsave` in
-`build/bruma-integration/replay/thieves-boots-diary-native-read-cold-88/user/saves/Bendu_Olo`.
-Meet Amusei and play The Ultimate Heist through the guildmaster handoff.
-The chute's scripted fall reset remains open for the Heist escape.
-
 ## Boots of Springheel Jak enchantment
 
 In the isolated original game, equipping the boots raised current
@@ -1212,3 +1207,25 @@ base was 38 throughout and the native modifier ledger was unchanged.
 `BootsFortifyApparelReplayEvidence.json` checks all five saves. The
 candidate SHA-256 begins `b9547ab1fc5c`. The engine build and all 1,172
 selected tests passed in `boots-apparel-fortify-64/verification.json`.
+
+## The Ultimate Heist commission
+
+Bendu bought fifteen lockpicks from Ongar. Amusei followed him to the
+Waterfront and opened the heist briefing with his original response
+(01FB61). Bendu met the Gray Fox at Othrelos's house and went through
+the briefing. At stage 30 he had one written plan (022DB4), one Arrow
+of Extrication (022DB5), one Imperial Sewer Key (027477), and the boots.
+Independent Thievery advanced to 120.
+
+Bendu reopened that earned save in the rebuilt game, read the written
+plan from inventory, and equipped the boots. The saved skill projection
+shows 38 base Acrobatics and a 50-point bonus. He entered the Elder
+Council Chambers by the front door with 20 lockpicks, 1,012 fenced gold,
+and zero bounty. The lower stage-15 exit result ran once and deactivated
+the Gray Fox while the current stage remained 30.
+
+**Current checkpoint** — `ThievesHeistPalaceChambers.omwsave` in
+`build/bruma-integration/replay/thieves-heist-apparel-91/user/saves/Bendu_Olo`.
+Activate the Glass of Time in the palace basement. The Old Way, Elder
+Scroll recovery, and the guildmaster handoff remain open. The chute's
+scripted fall reset remains open for the escape.
