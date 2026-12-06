@@ -1314,6 +1314,11 @@ namespace MWMechanics
             isAllowed = isAllowedToUse(ptr, item, victim);
         }
 
+        auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
+        if (alarm && world && world->getGameProfile() == ESM::GameProfile::Oblivion
+            && (container.isEmpty() || !container.getClass().isActor()))
+            world->recordOblivionFactionTheft(container.isEmpty() ? item : container);
+
         if (isAllowed)
             return;
 

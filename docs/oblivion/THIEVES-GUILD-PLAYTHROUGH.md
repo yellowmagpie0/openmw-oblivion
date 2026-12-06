@@ -96,7 +96,7 @@ Under `build/oblivion-compat/thieves-guild`, `fencing-engine-05` passed 37
 focused checks and `fencing-integration-06` passed all 2,431 engine and 643
 Python checks.
 
-The guild expulsion script separately reports unsupported
+At this checkpoint, the guild expulsion script reported unsupported
 `GetPCFactionAttack`. The trade screen uses the fork's existing
 single-item offers and does not run the original fence-specific barter
 message. Armand's own response reports the fenced total. The alternate
@@ -1507,5 +1507,55 @@ The replay executable SHA-256 begins `dc40a73e6b36`.
 Final integration passed 2,434 engine, 3,360 component, and 644 Python
 tests. The revision and binary evidence is in
 `build/oblivion-compat/thieves-guild/heist-final-integration-119/verification.json`.
-Both entry orders are verified for Lex's investigation. The separate
-guild-expulsion route remains open.
+Both entry orders are verified for Lex's investigation.
+
+## Guild expulsion and readmission
+
+The baseline stopped the active TGCastOut script (01E860) at
+GetPCFactionAttack. A successful unnoticed pickpocket and an owned-item
+pickup in Armand's house left TGExpelled at stage 0. With the updated
+engine, a detected pickpocket attempt on Armand marked both the Thieves
+Guild and the Waterfront Residents. The installed script then expelled
+Bendu and recorded the theft at stage 10. In a separate run from the
+same checkpoint, one nonlethal attack on Armand recorded assault at
+stage 20. A separate Waterfront replay landed a lethal blow on Carwen
+after removing the Gray Cowl. By that point the Cowl had cleared the
+prior nonlethal offense flags. The kill recorded stage 30, and the
+installed script consumed the murder flag into its count for the fine.
+
+From a fresh launch of the stage-10 save, Armand offered the readmission
+topic and quoted 200 gold. Bendu paid through dialogue. The stage-40
+result removed 200 gold and cleared both factions' offense and expulsion
+flags. A second fresh launch restored Armand's guild topics. When Bendu
+wore the Gray Cowl and attacked Armand, TGCastOut cleared the assault
+flags and left Bendu's readmission in place. He kept his Guildmaster
+rank, 1,012 fenced gold, and completed stage-160 heist. The guild fine left his public bounty
+unchanged. In the other runs Armand charged 500 for assault and
+1,000 for murder. Both paid saves reached stage 40 with expulsion
+cleared and their prior public bounty intact.
+
+The original executable (SHA-256 begins `a8f313845c15`) intersects the
+victim's factions with the player's effective membership at 00467F80.
+Its incident producers update faction offense bits separately from the
+public bounty. In a controlled original-game probe, setting the theft
+flag led the installed quest to stage 10. Membership was false and the
+effective rank was -1. Paying Armand reduced gold from 500 to 300,
+advanced to stage 40, and restored rank 1 and membership. See the
+`guild-expulsion-original-130` captures and original instruction excerpts
+under `build/oblivion-compat/thieves-guild`.
+
+Save schema 123 persists the mutable flags for each faction, including an
+explicit clear. Older saves preserve their authored flags and held rank.
+See `ThievesGuildExpulsionEvidence-final.json` for the playable saves.
+The faction replay executable SHA-256 begins `2232ed275231`. A fresh
+launch on the final executable (`74a03d5cc556`) reloaded the theft
+penalty and repeated the 200-gold readmission through Armand.
+
+The final executable also recovered Lex's occupied-entry save. The
+cupboard verifier confirmed stage 75, the confiscated bust, restored
+privacy, and cleared controls. See `ThievesElvenPlayerFirstFinalCheck.log`.
+
+The integration runs passed 2,435 engine, 3,361 component, and 645 Python
+tests. Both reports record the same tested source fingerprint, beginning
+`20ee4808f864`. See `guild-expulsion-engine-137/verification.json` and
+`guild-expulsion-component-python-137/verification.json`.

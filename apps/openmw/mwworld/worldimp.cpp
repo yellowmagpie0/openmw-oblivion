@@ -2321,6 +2321,7 @@ namespace MWWorld
             state.mPlayer.mAwardedSkillBooks = mOblivionRuntimeState->mPlayer.mAwardedSkillBooks;
             state.mDispositionModifiers = mOblivionRuntimeState->mDispositionModifiers;
             state.mFactionReactions = mOblivionRuntimeState->mFactionReactions;
+            state.mPlayerFactionFlags = mOblivionRuntimeState->mPlayerFactionFlags;
             state.mNativePlayerFurniture = mOblivionRuntimeState->mNativePlayerFurniture;
             state.mNativeBoundAbilities = mOblivionRuntimeState->mNativeBoundAbilities;
             state.mNativeTrapContacts = mOblivionRuntimeState->mNativeTrapContacts;
@@ -3279,6 +3280,10 @@ namespace MWWorld
         const auto base = getOblivionReferenceBaseKey(actor);
         const auto id = ESM::FormKeyResolver(mContentFiles).toFormId(faction);
         if (!base || !id || !mStore.search<ESM4::Faction>(faction)) return -1;
+        if (ESM4::runtimeReferenceKey(actor) == ESM::FormKey::dynamic("player", 1)
+            && (getOblivionPlayerFactionFlags(faction).value_or(0)
+                & static_cast<std::uint8_t>(ESM4::FactionFlag::PlayerExpelled)))
+            return -1;
         const auto entries = getOblivionReferenceFactions(actor);
         const auto found = std::ranges::find(entries, id->toUint32(), &ESM4::ActorFaction::faction);
         return found == entries.end() ? -1 : found->rank;
@@ -3292,8 +3297,9 @@ namespace MWWorld
         if (!definition || !id || !getOblivionReferenceBaseKey(member))
             return false;
         const auto entries = getOblivionReferenceFactions(member);
-        return ESM4::factionMembership(entries, {}, id->toUint32(),
-            member == ESM::FormKey::dynamic("player", 1), definition->mFactionFlags.value_or(0));
+        const bool player = member == ESM::FormKey::dynamic("player", 1);
+        const auto flags = player ? getOblivionPlayerFactionFlags(faction) : definition->mFactionFlags;
+        return ESM4::factionMembership(entries, {}, id->toUint32(), player, flags.value_or(0));
     }
 
     bool World::setOblivionFactionRank(const ESM::FormKey& actor, const ESM::FormKey& faction, std::int32_t rank)
@@ -8204,6 +8210,8 @@ namespace MWWorld
                 // deaths append behind existing work; callback saves cannot
                 // replay this event after a restart.
                 addOblivionDeathItems(event->mActor);
+                if (event->mKiller == ESM::FormKey::dynamic("player", 1) && event->mKiller != event->mActor)
+                    recordOblivionPlayerFactionOffense(event->mActor, ESM4::FactionFlag::PlayerMurder);
                 if (isOblivionPlayerMurder(*event))
                     mOblivionScriptManager->notifyPlayerMurder();
                 const bool handled = mOblivionScriptManager->dispatchObjectEvent(
@@ -8456,6 +8464,12 @@ namespace MWWorld
                 if (!faction || (faction->mFlags & ESM4::Rec_Deleted))
                     throw std::runtime_error("Faction reaction requires a winning FACT: " + key.serialize());
             }
+        for (const auto& [key, flags] : state.mPlayerFactionFlags)
+        {
+            const auto* faction = mStore.search<ESM4::Faction>(key);
+            if (!faction || (faction->mFlags & ESM4::Rec_Deleted))
+                throw std::runtime_error("Player faction flags require a winning FACT: " + key.serialize());
+        }
         validateOblivionBoundEquipment(state, mStore, resolver, incoming);
         validateNativeDropRelations(state, mStore, resolver, incoming);
         validateOblivionLooseWeaponState(state);

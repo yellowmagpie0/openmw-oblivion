@@ -5707,6 +5707,21 @@ class PlayerScriptedAbilityTests(unittest.TestCase):
             state_io.encode_payload(dict(state, schema_version=117))
 
 
+class PlayerFactionFlagTests(unittest.TestCase):
+    def test_faction_flags_preserve_explicit_clear_and_reject_unowned_bits(self):
+        state = make_state()
+        flags = {"content:oblivion.esm:024164": 0x18, "content:oblivion.esm:03ab39": 0}
+        state.update(schema_version=123, ai_rng_state=1, player_faction_flags=flags)
+        payload = state_io.encode_payload(state)
+        restored = state_io.decode_payload(payload)
+        self.assertEqual(restored["player_faction_flags"], flags)
+        self.assertEqual(state_io.encode_payload(restored), payload)
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.decode_payload(payload[:-1] + b"\x01")
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(dict(state, schema_version=122))
+
+
 class QuestBookStateTests(unittest.TestCase):
     def test_base_flags_round_trip_and_legacy_admission(self):
         state = make_state()

@@ -6,6 +6,7 @@
 #include <components/resource/resourcesystem.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <components/esm4/loadsoun.hpp>
+#include <components/esm4/loadfact.hpp>
 #include "worldimp.hpp"
 #include "timestamp.hpp"
 #include "class.hpp"
@@ -2127,6 +2128,7 @@ namespace MWWorld
             const float magnitude = damage->mMagnitude * std::max(0.f, 1.f - resistance / 100.f);
             if (magnitude <= 0) return true;
             combat->changeNonPlayerValue(*contact, 9, ESM4::ActorValueModifier::Damage, -magnitude);
+            world.recordOblivionPlayerFactionOffense(key, ESM4::FactionFlag::PlayerAttack);
         }
         hitTarget = key;
         hitEffect = ingredientEffectDefinition(store, damage->mId)->mFormKey;
@@ -2744,7 +2746,11 @@ namespace MWWorld
                         if (mOblivionReferenceEffects) mOblivionReferenceEffects->invalidate();
                     }
                     if (frost + shock > 0 || fireScale > 0)
+                    {
+                        if (caster == player && !target.getClass().getCreatureStats(target).isDead())
+                            recordOblivionPlayerFactionOffense(key, ESM4::FactionFlag::PlayerAttack);
                         ++destructionUses;
+                    }
                     Log(Debug::Info) << "TES4 Wizard's Fury impact: target=" << key.serialize()
                         << " frost=" << frost << " shock=" << shock
                         << " fire_per_second=" << fury->mFire.mMagnitude * fireScale
@@ -2780,6 +2786,8 @@ namespace MWWorld
                         adoptOblivionActorLife(recipient);
                         writeOblivionEnvironmentalFire(fireEffectOwner(*this, *mOblivionRuntimeState, key), burn);
                         adoption.commit();
+                        if (caster == player)
+                            recordOblivionPlayerFactionOffense(key, ESM4::FactionFlag::PlayerAttack);
                         if (mOblivionReferenceEffects) mOblivionReferenceEffects->invalidate();
                         applied = true;
                         Log(Debug::Info) << "TES4 Weak Fireball impact: target=" << key.serialize()
@@ -2939,6 +2947,9 @@ namespace MWWorld
                 // Removal cannot throw after Health/death publication, so the
                 // same contact is never retried even if a later frame fails.
                 it = projectiles.erase(it);
+                if (appliedDamage > 0 && caster == player && target != player
+                    && !target.getClass().getCreatureStats(target).isDead())
+                    recordOblivionPlayerFactionOffense(target.getCellRef().getFormKey(), ESM4::FactionFlag::PlayerAttack);
                 if (creatureFatigueDamage > 0)
                 {
                     if (target == player)

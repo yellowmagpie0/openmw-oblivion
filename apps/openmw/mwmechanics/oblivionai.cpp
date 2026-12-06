@@ -70,6 +70,7 @@
 #include <components/esm4/loadmisc.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadfact.hpp>
+#include <components/esm4/factionrules.hpp>
 #include <components/esm4/loadrefr.hpp>
 #include <components/esm4/loadrace.hpp>
 #include <components/esm4/playerfencing.hpp>
@@ -2447,16 +2448,9 @@ namespace MWMechanics
                     return ESM4::ConditionValue::unsupported();
                 return value(staticIsEquipped(parameterKey) ? 1.0 : 0.0);
             }
-            if (function == "GetPCExpelled")
-            {
-                const MWWorld::Ptr player = mWorld.getPlayerPtr();
-                if (parameterKey.isNull() || player.isEmpty() || !player.getClass().isNpc())
-                    return value(0.0);
-                const std::optional<ESM::FormId> factionId = resolver.toFormId(parameterKey);
-                return value(factionId && player.getClass().getNpcStats(player).getExpelled(ESM::RefId(*factionId))
-                        ? 1.0
-                        : 0.0);
-            }
+            if (const auto flag = ESM4::playerFactionConditionFlag(function))
+                return value((mWorld.getOblivionPlayerFactionFlags(parameterKey).value_or(0)
+                    & static_cast<std::uint8_t>(*flag)) != 0 ? 1.0 : 0.0);
             if (function == "IsSpellTarget")
             {
                 if (!parameter.mIsFormId)
@@ -3434,14 +3428,9 @@ namespace MWMechanics
                         ? 1.0
                         : 0.0);
             }
-            if (function == "GetPCExpelled")
-            {
-                if (parameterKey.isNull() || playerNpcStats() == nullptr)
-                    return value(0.0);
-                const std::optional<ESM::FormId> factionId
-                    = ESM::FormKeyResolver(mWorld.mContentFiles).toFormId(parameterKey);
-                return value(factionId && playerNpcStats()->getExpelled(ESM::RefId(*factionId)) ? 1.0 : 0.0);
-            }
+            if (const auto flag = ESM4::playerFactionConditionFlag(function))
+                return value((mWorld.getOblivionPlayerFactionFlags(parameterKey).value_or(0)
+                    & static_cast<std::uint8_t>(*flag)) != 0 ? 1.0 : 0.0);
             if (function == "IsSpellTarget")
             {
                 if (!parameter.mIsFormId)

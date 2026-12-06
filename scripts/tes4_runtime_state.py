@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 122
+CURRENT_VERSION = 123
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -705,6 +705,12 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             or any(not _canonical_content_key(key) or type(known) is not bool
                    for key, known in spell_overrides.items())):
         raise RuntimeStateError("Invalid player spell overrides")
+    faction_flags = state.get("player_faction_flags", {})
+    if (not isinstance(faction_flags, dict) or len(faction_flags) > MAX_COLLECTION
+            or (faction_flags and state["schema_version"] < 123)
+            or any(not _canonical_content_key(key) or type(flags) is not int or flags & ~0x78
+                   for key, flags in faction_flags.items())):
+        raise RuntimeStateError("Invalid player faction flags")
     _validate_daily_packages(state)
     entries = state.get("package_waiting", [])
     if not isinstance(entries, list) or len(entries) > MAX_COLLECTION:
@@ -4131,6 +4137,18 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
             spells[spell] = bool(known)
             previous = order
         result["player_spell_overrides"] = spells
+    if version >= 123:
+        faction_flags = {}
+        previous = None
+        for _ in range(reader.count()):
+            faction = reader.string()
+            flags = reader.unpack("<B")
+            order = _global_identity(faction)
+            if previous is not None and order <= previous:
+                raise RuntimeStateError("Noncanonical player faction flag order")
+            faction_flags[faction] = flags
+            previous = order
+        result["player_faction_flags"] = faction_flags
     _validate_basic_state(result)
     if reader.offset != len(payload):
         raise RuntimeStateError("TES4 runtime-state payload has trailing data")
@@ -5152,6 +5170,12 @@ def encode_payload(state: dict[str, Any]) -> bytes:
         for spell in sorted(spells, key=_global_identity):
             writer.string(spell)
             writer.pack("<B", spells[spell])
+    if version >= 123:
+        faction_flags = state.get("player_faction_flags", {})
+        writer.pack("<I", len(faction_flags))
+        for faction in sorted(faction_flags, key=_global_identity):
+            writer.string(faction)
+            writer.pack("<B", faction_flags[faction])
     return writer.finish()
 
 
@@ -5627,6 +5651,7 @@ def write_save(source: Path, destination: Path, state: dict[str, Any]) -> None:
     player.setdefault("character_generation_flags", 0)
     state.setdefault("native_player_furniture", None)
     state.setdefault("cell_public_flags", {})
+    state.setdefault("player_faction_flags", {})
     state["schema_version"] = CURRENT_VERSION
     state.setdefault("native_crime", crime_io.empty_state())
     state.setdefault("script_event_sequence", 0)
@@ -5715,6 +5740,7 @@ def mutate_for_acceptance(state: dict[str, Any], label: str) -> dict[str, Any]:
     _upgrade_melee_input_release(result)
     result.setdefault("native_player_furniture", None)
     result.setdefault("cell_public_flags", {})
+    result.setdefault("player_faction_flags", {})
     result.setdefault("player_spell_overrides", {})
     result["schema_version"] = CURRENT_VERSION
     result.setdefault("native_crime", crime_io.empty_state())

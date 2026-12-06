@@ -58,6 +58,7 @@ class NpcPassiveFixtureTests(unittest.TestCase):
                 before['cell_public_flags'] = {}
                 before['player_scripted_abilities'] = []
                 before['player_spell_overrides'] = {}
+                before['player_faction_flags'] = {}
                 before.setdefault('native_player_furniture', None)
                 runtime._upgrade_bound_ownership(before)
                 runtime._upgrade_inventory_scripts(before)

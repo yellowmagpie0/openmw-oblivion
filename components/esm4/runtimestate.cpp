@@ -23,6 +23,7 @@
 #include <components/esm3/esmreader.hpp>
 #include <components/esm3/esmwriter.hpp>
 #include <components/esm/defs.hpp>
+#include "loadfact.hpp"
 
 namespace ESM4
 {
@@ -2186,6 +2187,13 @@ namespace ESM4
         for (const auto& [cell, flag] : mCellPublicFlags)
             if (!cell.isContent() || ESM::FormKey::deserialize(cell.serialize()) != cell)
                 throw std::runtime_error("Invalid cell public override identity");
+        checkSize(mPlayerFactionFlags.size(), "player faction flags");
+        if (mVersion < 123 && !mPlayerFactionFlags.empty())
+            throw std::runtime_error("Player faction flags require runtime schema 123");
+        for (const auto& [faction, flags] : mPlayerFactionFlags)
+            if (!faction.isContent() || ESM::FormKey::deserialize(faction.serialize()) != faction
+                || (flags & ~PlayerFactionFlagMask))
+                throw std::runtime_error("Invalid player faction flags");
         checkSize(mPackageWaiting.size(), "package waiting overrides");
         if (mVersion < 91 && !mPackageWaiting.empty())
             throw std::runtime_error("Package waiting overrides require runtime schema91");
@@ -4638,6 +4646,15 @@ namespace ESM4
                 writer.integer<std::uint8_t>(known);
             }
         }
+        if (mVersion >= 123)
+        {
+            writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mPlayerFactionFlags.size()));
+            for (const auto& [faction, flags] : mPlayerFactionFlags)
+            {
+                writeKey(writer, faction);
+                writer.integer(flags);
+            }
+        }
         std::vector<std::uint8_t> result = writer.take();
         if (result.size() > sMaximumPayloadSize)
             throw std::runtime_error("TES4 runtime-state payload exceeds the size limit");
@@ -6313,6 +6330,18 @@ namespace ESM4
                 if (known > 1 || (i && !(result.mPlayerSpellOverrides.rbegin()->first < spell)))
                     throw std::runtime_error("Noncanonical player spell override");
                 result.mPlayerSpellOverrides.emplace_hint(result.mPlayerSpellOverrides.end(), std::move(spell), known != 0);
+            }
+        }
+        if (result.mVersion >= 123)
+        {
+            const auto count = reader.count();
+            for (std::uint32_t i = 0; i < count; ++i)
+            {
+                auto faction = readKey(reader);
+                const auto flags = reader.integer<std::uint8_t>();
+                if (i && !(result.mPlayerFactionFlags.rbegin()->first < faction))
+                    throw std::runtime_error("Noncanonical player faction flag order");
+                result.mPlayerFactionFlags.emplace_hint(result.mPlayerFactionFlags.end(), std::move(faction), flags);
             }
         }
         if (!reader.eof())
@@ -8261,6 +8290,14 @@ namespace ESM4
             for (auto it = mPlayerSpellOverrides.begin(); it != mPlayerSpellOverrides.end(); ++it)
                 stream << (it == mPlayerSpellOverrides.begin() ? "\"" : ",\"")
                        << escapeJson(it->first.serialize()) << "\":" << (it->second ? "true" : "false");
+            stream << '}';
+        }
+        if (mVersion >= 123)
+        {
+            stream << ",\"player_faction_flags\":{";
+            for (auto it = mPlayerFactionFlags.begin(); it != mPlayerFactionFlags.end(); ++it)
+                stream << (it == mPlayerFactionFlags.begin() ? "\"" : ",\"")
+                       << escapeJson(it->first.serialize()) << "\":" << static_cast<unsigned>(it->second);
             stream << '}';
         }
         stream << "}";

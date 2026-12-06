@@ -1249,7 +1249,11 @@ namespace MWWorld
         // Release navigation/collision locks before any inventory/UI observer.
         scene.reset();
         std::exception_ptr failure;
-        try { addition->notify(); } catch (...) { failure = std::current_exception(); }
+        if (!worldIdentity.expired() && getPlayerPtr() == player)
+        {
+            try { recordOblivionFactionTheft(ptr); } catch (...) { failure = std::current_exception(); }
+        }
+        try { addition->notify(); } catch (...) { if (!failure) failure = std::current_exception(); }
         if (!worldIdentity.expired() && getPlayerPtr() == player)
         {
             try

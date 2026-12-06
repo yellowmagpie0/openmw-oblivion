@@ -6,6 +6,7 @@
 #include <components/esm4/combatsettings.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadclas.hpp>
+#include <components/esm4/loadfact.hpp>
 #include <components/esm4/loadclot.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadnpc.hpp>
@@ -216,6 +217,7 @@ namespace MWGui
             return true;
 
         mPickpocketDetected = true;
+        world.recordOblivionPlayerFactionOffense(target, ESM4::FactionFlag::PlayerTheft);
         const auto* npcClass = store.get<ESM4::Class>().search(mActor.get<ESM4::Npc>()->mBase->mClass);
         if (ESM4::crimeReportEligible({ true, true, false, value(target, 36), npcClass && (npcClass->mData.mFlags & 2) }))
         {

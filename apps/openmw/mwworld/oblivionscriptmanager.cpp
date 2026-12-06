@@ -1505,6 +1505,9 @@ namespace MWWorld
     {
         const auto target = keyFor(victim);
         const auto source = keyFor(attacker);
+        if (attacker == mWorld.getPlayerPtr() && (victim.getType() == ESM::REC_NPC_4 || victim.getType() == ESM::REC_CREA4)
+            && !victim.getClass().getCreatureStats(victim).isDead())
+            mWorld.recordOblivionPlayerFactionOffense(target, ESM4::FactionFlag::PlayerAttack);
         dispatchObjectEvent(target, "onhit", source);
         if (!weapon.isNull())
             dispatchObjectEvent(target, "onhitwith", source, weapon);
@@ -4742,21 +4745,18 @@ namespace MWWorld
             const auto player = mWorld.getPlayerPtr();
             return std::int64_t(player.isEmpty() ? 0 : player.getClass().getNpcStats(player).getReputation());
         }
-        if (name == "getpcinfamy" || name == "getpcfactionmurder" || name == "getpcfactionsteal")
+        if (name == "getpcinfamy")
+            return playerInfamy();
+        if (arguments.empty() && (name == "getpcfactionmurder" || name == "getpcfactionsteal"))
         {
-            if (name == "getpcinfamy")
-                return playerInfamy();
+            // Keep argument-free queries from older tooling tied to their legacy save counters.
             if (!mWorld.mOblivionRuntimeState)
                 return std::int64_t(0);
-            const std::string valueName = name == "getpcinfamy" ? "infamy"
-                : name == "getpcfactionmurder" ? "faction_murder" : "faction_steal";
-            const auto value = mWorld.mOblivionRuntimeState->mPlayer.mActorValues.find(valueName);
-            if (value == mWorld.mOblivionRuntimeState->mPlayer.mActorValues.end())
+            const auto& values = mWorld.mOblivionRuntimeState->mPlayer.mActorValues;
+            const auto value = values.find(name == "getpcfactionmurder" ? "faction_murder" : "faction_steal");
+            if (value == values.end())
                 return std::int64_t(0);
             const double integer = std::trunc(value->second);
-            // Old snapshots retain their floating-point script-map authority
-            // until explicitly adopted. Never invoke an undefined conversion
-            // or silently clamp an unsupported legacy value on a read.
             if (!std::isfinite(integer) || integer < -0x1p63 || integer >= 0x1p63)
                 throw ObScript::RuntimeError("OBSV117", "Legacy Player counter cannot fit int64 storage", name);
             return static_cast<std::int64_t>(integer);
@@ -4871,14 +4871,34 @@ namespace MWWorld
             const auto member = name == "getpcinfaction" ? ESM::FormKey::dynamic("player", 1) : objectKey();
             return std::int64_t(faction && mWorld.isInOblivionFaction(member, *faction));
         }
-        if (name == "getpcexpelled")
+        if (name.starts_with("getpc") || name.starts_with("setpc"))
         {
-            const auto faction = keyFromValue(argument(0));
-            const auto* definition = faction ? mStore.search<ESM4::Faction>(*faction) : nullptr;
-            const Ptr player = mWorld.getPlayerPtr();
-            return std::int64_t(definition && !(definition->mFlags & ESM4::Rec_Deleted) && !player.isEmpty()
-                && player.getClass().isNpc()
-                && player.getClass().getNpcStats(player).getExpelled(ESM::RefId(definition->mId)));
+            static constexpr std::pair<std::string_view, ESM4::FactionFlag> commands[]{
+                {"pcexpelled", ESM4::FactionFlag::PlayerExpelled},
+                {"pcfactionsteal", ESM4::FactionFlag::PlayerTheft},
+                {"pcfactionmurder", ESM4::FactionFlag::PlayerMurder},
+                {"pcfactionattack", ESM4::FactionFlag::PlayerAttack},
+            };
+            for (const auto& [suffix, flag] : commands)
+            {
+                if (std::string_view(name).substr(3) != suffix) continue;
+                const auto faction = keyFromValue(argument(0));
+                if (name.starts_with("get"))
+                {
+                    const auto flags = faction ? mWorld.getOblivionPlayerFactionFlags(*faction) : std::nullopt;
+                    return std::int64_t((flags.value_or(0) & static_cast<std::uint8_t>(flag)) != 0);
+                }
+                if (!faction || !mWorld.setOblivionPlayerFactionFlag(
+                        *faction, flag, ObScript::asInteger(argument(1)) != 0))
+                    throw ObScript::RuntimeError("OBSV117", "Player faction flag requires a resolved faction", name);
+                return std::int64_t(0);
+            }
+        }
+        if (name == "getgold")
+        {
+            const auto actor = objectPtr();
+            return std::int64_t(actor.isEmpty() || !actor.getClass().isActor() ? 0
+                : actor.getClass().getContainerStore(actor).count(ContainerStore::sGoldId));
         }
         if (name == "getfactionrankdifference")
         {

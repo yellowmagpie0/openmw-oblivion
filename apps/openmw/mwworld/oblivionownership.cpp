@@ -1,11 +1,17 @@
 #include "oblivionownership.hpp"
 #include "obliviontrespass.hpp"
 #include "cellstore.hpp"
+#include "class.hpp"
 #include "esmstore.hpp"
+#include "player.hpp"
 #include "worldmodel.hpp"
+#include "../mwbase/environment.hpp"
+#include "../mwbase/mechanicsmanager.hpp"
+#include "../mwmechanics/npcstats.hpp"
 #include <components/esm3/loadnpc.hpp>
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadglob.hpp>
+#include <components/esm4/loadgmst.hpp>
 #include "worldimp.hpp"
 
 #include <components/esm4/crimerules.hpp>
@@ -19,6 +25,117 @@
 
 namespace MWWorld
 {
+    std::optional<std::uint8_t> World::getOblivionPlayerFactionFlags(const ESM::FormKey& key) const
+    {
+        if (mGameProfile != ESM::GameProfile::Oblivion) return std::nullopt;
+        const auto* faction = mStore.search<ESM4::Faction>(key);
+        if (!faction || (faction->mFlags & ESM4::Rec_Deleted)) return std::nullopt;
+        const auto* state = mPendingOblivionRuntimeState ? mPendingOblivionRuntimeState.get() : mOblivionRuntimeState.get();
+        const auto authored = faction->mFactionFlags.value_or(0);
+        if (state)
+            if (const auto override = state->mPlayerFactionFlags.find(key); override != state->mPlayerFactionFlags.end())
+                return (authored & ~ESM4::PlayerFactionFlagMask) | override->second;
+        const auto player = mPlayer ? mPlayer->getPlayer() : Ptr{};
+        // Older saves could carry the shared NPC expulsion bit.
+        if (!player.isEmpty() && player.getClass().isNpc()
+            && player.getClass().getNpcStats(player).getExpelled(ESM::RefId(faction->mId)))
+            return authored | static_cast<std::uint8_t>(ESM4::FactionFlag::PlayerExpelled);
+        return authored;
+    }
+
+    bool World::setOblivionPlayerFactionFlag(const ESM::FormKey& key, ESM4::FactionFlag flag, bool enabled)
+    {
+        const auto current = getOblivionPlayerFactionFlags(key);
+        const auto bit = static_cast<std::uint8_t>(flag);
+        if (!current || !(bit & ESM4::PlayerFactionFlagMask)) return false;
+        const std::uint8_t updated = enabled ? *current | bit : *current & ~bit;
+        if (updated == *current) return true;
+        if (mPendingOblivionRuntimeState)
+            throw std::logic_error("Cannot change player faction flags during runtime restoration");
+        if (!mOblivionRuntimeState)
+            mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        auto& overrides = mOblivionRuntimeState->mPlayerFactionFlags;
+        if (overrides.size() >= 1'000'000 && !overrides.contains(key))
+            throw std::length_error("Player faction flags exceed the collection limit");
+        overrides.insert_or_assign(key, updated & ESM4::PlayerFactionFlagMask);
+        Log(Debug::Info) << "Native player faction flags: faction=" << key.serialize()
+                         << " flags=" << unsigned(updated & ESM4::PlayerFactionFlagMask);
+        return true;
+    }
+
+    void World::recordOblivionPlayerFactionOffense(const ESM::FormKey& owner, ESM4::FactionFlag offense)
+    {
+        if (owner.isNull() || mGameProfile != ESM::GameProfile::Oblivion) return;
+        const auto player = ESM::FormKey::dynamic("player", 1);
+        const auto mark = [&](const ESM::FormKey& faction) {
+            if (isInOblivionFaction(player, faction))
+                setOblivionPlayerFactionFlag(faction, offense, true);
+        };
+        if (mStore.search<ESM4::Faction>(owner))
+        {
+            mark(owner);
+            return;
+        }
+        const ESM::FormKeyResolver resolver(mContentFiles);
+        const auto factions = getOblivionReferenceBaseKey(owner) ? getOblivionReferenceFactions(owner)
+                                                                : getOblivionActorFactions(owner);
+        for (const auto& faction : factions)
+            if (faction.rank != -1) mark(resolver.toFormKey(ESM::FormId::fromUint32(faction.faction)));
+    }
+
+    void World::recordOblivionFactionTheft(const Ptr& source)
+    {
+        auto* mechanics = MWBase::Environment::get().getMechanicsManagerOrNull();
+        const auto player = getPlayerPtr();
+        if (!mechanics || player.isEmpty() || source.isEmpty()) return;
+
+        const ESM::FormKeyResolver resolver(mContentFiles);
+        const auto keyFor = [&](const ESM::RefId& id) {
+            const auto* form = id.getIf<ESM::FormId>();
+            return form ? resolver.toFormKey(*form) : ESM::FormKey{};
+        };
+        const auto& ref = source.getCellRef();
+        std::array<ESM4::OwnershipLayer, 3> layers{};
+        layers[0] = {
+            keyFor(ref.getOwner()), ref.getNativeOwnershipRank().value_or(-1), keyFor(ref.getNativeOwnershipGlobal())};
+        if (source.isInCell() && source.getCell()->getCell()->isEsm4())
+            if (const auto* cell = mStore.get<ESM4::Cell>().search(source.getCell()->getCell()->getId()))
+                layers[2] = {resolver.toFormKey(cell->mOwner), cell->mOwnershipRank.value_or(-1),
+                    resolver.toFormKey(cell->mGlobal)};
+        const auto ownership = ESM4::resolveOwnership(ESM4::OwnershipReferenceKind::Other, layers);
+        if (ownership.mOwner.isNull()) return;
+        const auto playerKey = ESM::FormKey::dynamic("player", 1);
+        const auto base = getOblivionReferenceBaseKey(playerKey);
+        const bool faction = mStore.search<ESM4::Faction>(ownership.mOwner);
+        if (!faction && !mStore.search<ESM4::Npc>(ownership.mOwner)) return;
+        const auto* permission = mStore.search<ESM4::GlobalVariable>(ownership.mGlobal);
+        const auto global = permission ? std::optional{getGlobalFloat(GlobalVariableName(permission->mEditorId))}
+                                       : std::nullopt;
+        const int rank = faction ? getOblivionFactionRank(playerKey, ownership.mOwner) : -1;
+        if (ESM4::hasOwnershipClaim({faction ? ESM4::CrimeOwnerKind::Faction : ESM4::CrimeOwnerKind::Actor,
+                !faction && base && ownership.mOwner == *base, global, rank, ownership.mRank, true}))
+            return;
+
+        const auto setting = mStore.findEsm4FormKey("iCrimeAlarmRecDistance");
+        const auto* record = setting ? mStore.search<ESM4::GameSetting>(*setting) : nullptr;
+        const auto* radius = record ? std::get_if<std::int32_t>(&record->mData) : nullptr;
+        std::vector<Ptr> neighbors;
+        mechanics->getActorsInRange(player.getRefData().getPosition().asVec3(),
+            radius ? static_cast<float>(*radius) : 10000.f, neighbors);
+        std::set<Ptr> followers;
+        mechanics->getActorsSidingWith(player, followers);
+        const bool detected = std::ranges::any_of(neighbors, [&](const Ptr& witness) {
+            return witness.getType() == ESM::REC_NPC_4 && !followers.contains(witness)
+                && !witness.getClass().getCreatureStats(witness).isDead()
+                && !witness.getClass().getCreatureStats(witness).getKnockedDown()
+                && getLOS(player, witness) && mechanics->awarenessCheck(player, witness);
+        });
+        // Oblivion can record the faction offense at incident admission.
+        // A separate public-crime reporting check decides whether to add bounty.
+        if (detected)
+            recordOblivionPlayerFactionOffense(ownership.mOwner, ESM4::FactionFlag::PlayerTheft);
+    }
+
     std::uint16_t World::getOblivionCellFlags(const ESM4::Cell& cell) const
     {
         if (mOblivionRuntimeState)
@@ -160,7 +277,8 @@ namespace MWWorld
             input.mOwnerKind = ESM4::CrimeOwnerKind::Faction;
             // Raw bit8 filters Player membership in this exact native query;
             // it is independent of the named Hidden/Evil/SpecialCombat flags.
-            if (!player || !(faction->mFactionFlags.value_or(0) & 8))
+            if (!player || !(world.getOblivionPlayerFactionFlags(faction->mFormKey).value_or(0)
+                    & static_cast<std::uint8_t>(ESM4::FactionFlag::PlayerExpelled)))
                 for (const auto& membership : world.getOblivionActorFactions(*baseKey))
                     if (ESM::FormId::fromUint32(membership.faction) == cell->mOwner)
                     {
@@ -222,9 +340,12 @@ namespace MWWorld
         const auto ownership = ESM4::resolveOwnership(ESM4::OwnershipReferenceKind::Door, layers);
         if (const auto* faction = store.search<ESM4::Faction>(ownership.mOwner);
             faction && !(faction->mFlags & ESM4::Rec_Deleted))
+        {
+            const auto playerKey = ESM::FormKey::dynamic("player", 1);
             return ESM4::hasOwnershipClaim({ ESM4::CrimeOwnerKind::Faction, false, std::nullopt,
-                world.getOblivionFactionRank(ESM::FormKey::dynamic("player", 1), ownership.mOwner),
+                world.getOblivionFactionRank(playerKey, ownership.mOwner),
                 ownership.mRank, true });
+        }
         if (const auto* owner = store.search<ESM4::Npc>(ownership.mOwner);
             owner && !(owner->mFlags & ESM4::Rec_Deleted))
         {
@@ -279,7 +400,8 @@ namespace MWWorld
             else if (const auto* faction = store.get<ESM4::Faction>().search(owner))
             {
                 input.mOwnerKind = ESM4::CrimeOwnerKind::Faction;
-                if (!player || !(faction->mFactionFlags.value_or(0) & 8u))
+                if (!player || !(world.getOblivionPlayerFactionFlags(faction->mFormKey).value_or(0)
+                        & static_cast<std::uint8_t>(ESM4::FactionFlag::PlayerExpelled)))
                     for (const auto& membership : world.getOblivionActorFactions(player
                         ? world.getOblivionReferenceBaseKey(ESM::FormKey::dynamic("player", 1)).value_or(ESM::FormKey{})
                         : baseKey))

@@ -13794,6 +13794,57 @@ TEST(OblivionWorldTest, NativeCellClaimMatches3376IndependentOriginalInstruction
     EXPECT_EQ(fixture.mWorld.getWorldModel().getPtrRegistryRevision(), revision);
 }
 
+TEST(OblivionWorldTest, PlayerFactionOffensesAreScopedAndReadmissionRestoresTheHeldRank)
+{
+    NativeCellClaimFixture fixture;
+    auto& store = fixture.mWorld.getStore();
+    ESM4::Race race{};
+    race.mId = {0x810, 0};
+    race.mAttribMale = {40, 40, 40, 40, 40, 40, 40, 40};
+    race.mAttribFemale = race.mAttribMale;
+    store.getWritable<ESM4::Race>().insertStatic(race, ESM::FormKey::content("headless.esm", 0x810));
+    for (const auto id : {0x800u, 0x840u})
+    {
+        const auto key = ESM::FormKey::content("headless.esm", id);
+        auto base = *store.search<ESM4::Npc>(key);
+        base.mRace = race.mId;
+        store.getWritable<ESM4::Npc>().insertStatic(base, key);
+    }
+    fixture.configure(true, 0, std::nullopt, 1, 3, 1);
+    fixture.configure(false, 0, std::nullopt, 1, 0, 1);
+    auto& world = fixture.mWorld;
+    const auto player = ESM::FormKey::dynamic("player", 1);
+    const auto guild = ESM::FormKey::content("headless.esm", 0x850);
+    const auto unrelated = ESM::FormKey::content("headless.esm", 0x851);
+    const auto victim = fixture.mNpc.getCellRef().getFormKey();
+    ASSERT_TRUE(world.isInOblivionFaction(player, guild));
+    ASSERT_FALSE(world.isInOblivionFaction(player, unrelated));
+    world.recordOblivionPlayerFactionOffense(unrelated, ESM4::FactionFlag::PlayerTheft);
+    world.recordOblivionPlayerFactionOffense(victim, ESM4::FactionFlag::PlayerTheft);
+    world.recordOblivionPlayerFactionOffense(victim, ESM4::FactionFlag::PlayerAttack);
+    world.recordOblivionPlayerFactionOffense(victim, ESM4::FactionFlag::PlayerMurder);
+    EXPECT_EQ(world.getOblivionPlayerFactionFlags(unrelated), 0);
+    EXPECT_EQ(world.getOblivionPlayerFactionFlags(guild), 0x71);
+    auto* scripts = world.getOblivionScriptManager();
+    ASSERT_TRUE(scripts);
+    const ObScript::ReferenceValue faction{guild, {}};
+    scripts->call("SetPCExpelled", {}, {faction, std::int64_t{1}}, {}, {});
+    EXPECT_EQ(ObScript::asInteger(scripts->call("GetPCExpelled", {}, {faction}, {}, {})), 1);
+    EXPECT_EQ(ObScript::asInteger(scripts->call("GetPCFactionAttack", {}, {faction}, {}, {})), 1);
+    EXPECT_FALSE(world.isInOblivionFaction(player, guild));
+    EXPECT_EQ(world.getOblivionFactionRank(player, guild), -1);
+    const auto saved = world.captureOblivionRuntimeState();
+    ASSERT_EQ(saved.mPlayerFactionFlags.at(guild), 0x78);
+    EXPECT_EQ(ESM4::RuntimeState::deserializeBinary(saved.serializeBinary()).mPlayerFactionFlags,
+        saved.mPlayerFactionFlags);
+    for (const auto* command : {"SetPCExpelled", "SetPCFactionSteal", "SetPCFactionAttack", "SetPCFactionMurder"})
+        scripts->call(command, {}, {faction, std::int64_t{0}}, {}, {});
+    EXPECT_EQ(ObScript::asInteger(scripts->call("GetPCExpelled", {}, {faction}, {}, {})), 0);
+    EXPECT_TRUE(world.isInOblivionFaction(player, guild));
+    EXPECT_EQ(world.getOblivionFactionRank(player, guild), 3);
+    EXPECT_EQ(world.getOblivionPlayerFactionFlags(guild), 1);
+}
+
 TEST(OblivionWorldTest, NativeCellClaimReadsWinningRecordsWithoutCachingFactionOrRank)
 {
     NativeCellClaimFixture fixture;

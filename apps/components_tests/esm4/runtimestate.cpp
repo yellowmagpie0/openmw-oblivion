@@ -35,6 +35,7 @@ namespace
         if (version >= 114) tail.insert(tail.end(), 4, 0); // Owned scripted abilities.
         if (version >= 116) tail.insert(tail.end(), 4, 0); // Cell public overrides.
         if (version >= 118) tail.insert(tail.end(), 4, 0); // Player spell overrides.
+        if (version >= 123) tail.insert(tail.end(), 4, 0); // Player faction flags.
         return tail;
     }
 
@@ -6479,6 +6480,24 @@ TEST(ESM4RuntimeState, FactionReactions81PreserveDirectedZeroOverridesAndRejectL
     EXPECT_THROW(ESM4::RuntimeState::deserializeBinary(unordered), std::runtime_error);
     state.mFactionReactions.clear(); state.mVersion = 80;
     EXPECT_TRUE(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()).mFactionReactions.empty());
+}
+
+TEST(ESM4RuntimeState, PlayerFactionFlagsPreserveOffenseAndExplicitClears)
+{
+    auto state = makeState();
+    const auto guild = ESM::FormKey::content("oblivion.esm", 0x24164);
+    const auto residents = ESM::FormKey::content("oblivion.esm", 0x3ab39);
+    state.mPlayerFactionFlags = {{guild, 0x58}, {residents, 0}};
+    auto encoded = state.serializeBinary();
+    const auto restored = ESM4::RuntimeState::deserializeBinary(encoded);
+    EXPECT_EQ(restored.mPlayerFactionFlags, state.mPlayerFactionFlags);
+    EXPECT_EQ(restored.canonicalJson(), state.canonicalJson());
+    encoded.back() = 1; // Hidden belongs to the authored record.
+    EXPECT_THROW(ESM4::RuntimeState::deserializeBinary(encoded), std::runtime_error);
+    state.mVersion = 122;
+    EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+    state.mPlayerFactionFlags.clear();
+    EXPECT_TRUE(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()).mPlayerFactionFlags.empty());
 }
 
 TEST(ESM4RuntimeState, ProcessAlert82KeepsExplicitFalseAndTrueAcrossLowAndActiveOwners)

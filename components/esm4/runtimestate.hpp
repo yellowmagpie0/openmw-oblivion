@@ -80,7 +80,7 @@ namespace ESM4
     // v95 retains Player greater-power daily-use history, without inventing
     // uses for older snapshots.
     // v115 records whether an arrow carried a charged bow enchantment at release.
-    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 122;
+    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 123;
 
     // v106: one Player-owned forward chair lifecycle. Clip clocks are independent
     // of actor locomotion; cold loading never replays entry or marker selection.
@@ -1059,6 +1059,8 @@ namespace ESM4
         // v81: changes to winning FACT relationships. An explicit zero shadows
         // an authored entry removed by SetFactionReaction; absence uses content.
         std::map<std::pair<ESM::FormKey, ESM::FormKey>, std::int32_t> mFactionReactions;
+        // v123: explicit Player offense and expulsion bits on winning FACT records.
+        std::map<ESM::FormKey, std::uint8_t> mPlayerFactionFlags;
         // Presence is the allocated native extra0x4E; an empty vector is not
         // equivalent to an absent owner. Entry order and duplicates survive.
         std::map<ESM::FormKey, std::vector<FriendHitEntry>> mFriendHitCounters;

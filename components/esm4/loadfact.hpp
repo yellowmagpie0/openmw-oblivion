@@ -7,7 +7,17 @@
 
 namespace ESM4
 {
-    enum class FactionFlag : std::uint8_t { Hidden = 1, Evil = 2, SpecialCombat = 4 };
+    enum class FactionFlag : std::uint8_t
+    {
+        Hidden = 0x01,
+        Evil = 0x02,
+        SpecialCombat = 0x04,
+        PlayerExpelled = 0x08,
+        PlayerTheft = 0x10,
+        PlayerMurder = 0x20,
+        PlayerAttack = 0x40
+    };
+    inline constexpr std::uint8_t PlayerFactionFlagMask = 0x78;
     struct FactionRelationship
     {
         ESM::FormKey mFaction;

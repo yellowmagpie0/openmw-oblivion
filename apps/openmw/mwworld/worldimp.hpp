@@ -69,6 +69,7 @@ namespace ESM4
     struct Cell;
     struct Key;
     struct ActorFaction;
+    enum class FactionFlag : std::uint8_t;
     enum class ActorDrawState : std::uint8_t;
     enum class MeleeReactionKind : std::uint8_t;
     struct RuntimeInventoryItem;
@@ -524,6 +525,10 @@ namespace MWWorld
         std::int8_t getOblivionFactionRank(const ESM::FormKey& actor, const ESM::FormKey& faction) const;
         bool isInOblivionFaction(const ESM::FormKey& actor, const ESM::FormKey& faction) const;
         bool setOblivionFactionRank(const ESM::FormKey& actor, const ESM::FormKey& faction, std::int32_t rank);
+        std::optional<std::uint8_t> getOblivionPlayerFactionFlags(const ESM::FormKey& faction) const;
+        bool setOblivionPlayerFactionFlag(const ESM::FormKey& faction, ESM4::FactionFlag flag, bool enabled);
+        void recordOblivionPlayerFactionOffense(const ESM::FormKey& owner, ESM4::FactionFlag offense);
+        void recordOblivionFactionTheft(const Ptr& source);
         std::uint16_t getOblivionCellFlags(const ESM4::Cell& cell) const;
         bool setOblivionCellPublicFlag(const ESM::FormKey& cell, bool flag);
         bool setOblivionAlerted(const ESM::FormKey& actor, std::int32_t value);
