@@ -412,10 +412,30 @@ All 40 focused engine tests passed in
 `mace-prayer-player-model-02/verification.json`. The live executable
 SHA-256 is `fc9699d510bb407a877650293a0f96d4f5ec85d0a01492de664563d35b374afa`.
 
+### Kynareth's Grove of Trials
+
+Bendu tracked Nature's Fury, left the Imperial City by its west bridge,
+and walked through Weye and the Great Forest to Avita Vesnia. He heard
+her instructions and went alone to the grove. The Guardian appeared
+at stage 21, but its script failed every frame at `IsIdlePlaying`.
+
+The original game returned zero during the Guardian's ordinary
+movement and one after it selected its authored special idle.
+The fork now queries playback of that selected idle, including after
+save restoration. All 33 focused tests passed in
+`kynareth-idle-engine-01/verification.json`. The exact stalled save
+loaded in `knights-kynareth-idle-fixed-60` with the idle query working.
+The Guardian still took a generic wander package and later attacked
+without starting the timed test. In `original-knights-kynareth-idle-59`,
+it travelled to the grove first and passed the player at stage 50 for
+standing without retaliation. The live fork executable SHA-256 is
+`6171dbea6ed3e8d84ab759bda364801ac217d3e9b5dfb938fa299ba51b84a470`.
+
 ## Remaining acceptance
 
-Continue from `KnightsLeyawiinSeekingBoots` outside the chapel in
-`knights-mace-fixed-56`. Earn the Boots through Kynareth's trial, then
-return to Leyawiin, collect the Mace and defend the chapel. The other
-relics and alternate routes, the final battle, post-completion state,
-and wayshrine casting presentation remain open.
+Continue from `KnightsKynarethTrialAccepted` in
+`knights-kynareth-route-58`. Resolve the Guardian's approach and
+complete the trial, then return to Leyawiin with the Boots, collect the
+Mace and defend the chapel. The other relics and alternate routes, the
+final battle, post-completion state, and wayshrine casting presentation
+remain open.

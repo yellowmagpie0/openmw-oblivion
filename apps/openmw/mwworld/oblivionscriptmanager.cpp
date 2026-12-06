@@ -128,6 +128,8 @@ namespace MWWorld
 {
     namespace
     {
+        constexpr char SelectedIdleGroup[] = "obscript.selected_idle_group";
+
         // Formatting arguments precede the literal button labels. Consume the
         // placeholders before handing the remaining labels to the existing UI.
         class NativeMessageFormatter : public Misc::MessageFormatParser
@@ -680,6 +682,9 @@ namespace MWWorld
             played = mechanics->playAnimationGroup(actor, *group, 0, 1, false);
             persistAnimationState(keyFor(actor), *group, 0, played, false);
         }
+        if (played)
+            if (auto* state = referenceState(keyFor(actor)))
+                state->mCustomState[SelectedIdleGroup] = *group;
         const auto id = selected ? store.findFormKey(ESM::RefId(selected->mId)) : std::nullopt;
         trace("pickidle actor=" + keyFor(actor).serialize() + " idle=" + (id ? id->serialize() : "null")
             + " group=" + group.value_or("") + " played=" + (played ? "true" : "false"));
@@ -2423,6 +2428,7 @@ namespace MWWorld
             state->mCustomState["obscript.animation_scripted"] = scripted;
             if (playing)
             {
+                state->mCustomState.erase(SelectedIdleGroup);
                 state->mCustomState["obscript.animation_progress"] = 0.0;
                 state->mCustomState["obscript.animation_loop_count"] = std::int64_t(0);
                 state->mCustomState["obscript.animation_absolute"] = false;
@@ -3504,6 +3510,19 @@ namespace MWWorld
         }
         if (name == "pickidle")
             return std::int64_t(playSelectedIdle(objectPtr(), std::nullopt));
+        if (name == "isidleplaying")
+        {
+            const Ptr actor = objectPtr();
+            if (actor.isEmpty() || !actor.getClass().isActor())
+                return std::int64_t(0);
+            const auto* state = std::as_const(*this).referenceState(keyFor(actor));
+            if (!state)
+                return std::int64_t(0);
+            const auto idle = state->mCustomState.find(SelectedIdleGroup);
+            const auto* group = idle == state->mCustomState.end() ? nullptr : std::get_if<std::string>(&idle->second);
+            return std::int64_t(group && MWBase::Environment::get().getMechanicsManager()->checkAnimationPlaying(
+                actor, *group));
+        }
         if (name == "isanimplaying")
         {
             const Ptr ptr = objectPtr();

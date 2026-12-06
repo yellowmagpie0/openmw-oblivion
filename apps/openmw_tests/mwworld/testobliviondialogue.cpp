@@ -2360,6 +2360,43 @@ TEST(OblivionTutorialAction, UngroupedAnimationPollTracksLivePlayGroupCompletion
     EXPECT_EQ(poll(), 0);
 }
 
+TEST(OblivionTutorialAction, IdlePollTracksSelectedIdlePlayback)
+{
+    struct Playback : MWMechanics::MechanicsManager
+    {
+        bool mSpecialIdlePlaying = true;
+        bool checkAnimationPlaying(const MWWorld::Ptr&, std::string_view group) override
+        {
+            return group == "idle" || (group == "specialidle_aware" && mSpecialIdlePlaying);
+        }
+    } playback;
+    SwitchFixture f(false, false, {}, 0, false);
+    f.mFixture.mEnvironment.setMechanicsManager(playback);
+    auto& world = f.mFixture.mWorld;
+    auto& scripts = *world.getOblivionScriptManager();
+    ObScript::RuntimeContext context;
+    context.mSelf = f.mActor.getCellRef().getFormKey();
+    const auto poll = [&] { return ObScript::asInteger(scripts.call("IsIdlePlaying", {}, {}, context, {})); };
+
+    scripts.persistAnimationState(context.mSelf, "idle", 0, true, false);
+    EXPECT_EQ(poll(), 0);
+
+    auto saved = world.captureOblivionRuntimeState();
+    auto reference = std::ranges::find(saved.mReferences, context.mSelf, &ESM4::RuntimeReferenceState::mKey);
+    ASSERT_NE(reference, saved.mReferences.end());
+    reference->mCustomState["obscript.animation_group"] = std::string("specialidle_aware");
+    reference->mCustomState["obscript.selected_idle_group"] = std::string("specialidle_aware");
+    TestingOpenMW::readNativeSnapshot(f.mFixture, saved);
+    ASSERT_NO_THROW(world.applyOblivionRuntimeState());
+
+    EXPECT_EQ(poll(), 1);
+    playback.mSpecialIdlePlaying = false;
+    EXPECT_EQ(poll(), 0);
+    playback.mSpecialIdlePlaying = true;
+    scripts.persistAnimationState(context.mSelf, "specialidle_aware", 0, true, true);
+    EXPECT_EQ(poll(), 0);
+}
+
 TEST(OblivionTutorialAction, MagicEffectHitReturnStopsTheLaterCatchAllBlock)
 {
     const auto fire = record(ESM4::REC_MGEF, 0xe45,
