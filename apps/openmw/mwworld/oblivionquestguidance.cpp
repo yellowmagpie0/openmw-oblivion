@@ -299,6 +299,41 @@ namespace MWMechanics
             }
         }
 
+        // The world map can guide the player to a dungeon entrance even
+        // when an interior's AI pathgrid does not cover the player's route.
+        // Work back through usable load doors and keep detailed indoor
+        // directions on the connected route above.
+        if (!result.mWorldMap && !targetCell->isExterior())
+        {
+            std::deque<ESM::FormKey> cells{ targetCell->mFormKey };
+            std::set<ESM::FormKey> visited{ targetCell->mFormKey };
+            while (!cells.empty() && !(result.mWorldMap && result.mWorldMap->mSpace == preferredExterior))
+            {
+                const auto key = cells.front();
+                cells.pop_front();
+                const auto incoming = mUnloadedDoorsByDestinationCell.find(key);
+                if (incoming == mUnloadedDoorsByDestinationCell.end())
+                    continue;
+                const auto& current = *store.search<ESM4::Cell>(key);
+                for (const auto index : incoming->second)
+                {
+                    const auto& door = mUnloadedLocations[index];
+                    const auto* source = store.search<ESM4::Cell>(door.mCell);
+                    if (!source || visited.contains(door.mCell) || !canUseDoor(door, *source, current))
+                        continue;
+                    if (source->isExterior())
+                        setExterior(doorMarker(door, mapSpace(*source)));
+                    visited.insert(door.mCell);
+                    if (!source->isExterior() || mapSpace(*source) != preferredExterior)
+                        cells.push_back(door.mCell);
+                }
+            }
+            if (!playerCell->isExterior())
+                return result;
+            if (!result.mNearby && result.mWorldMap && result.mWorldMap->mSpace == playerSpace)
+                result.mNearby = result.mWorldMap;
+        }
+
         // Walled cities and their districts are separate exterior worldspaces.
         // Their gates can land many grid cells from the quest's map marker.
         if (playerCell->isExterior() && !result.mNearby && result.mWorldMap && result.mWorldMap->mSpace != playerSpace)

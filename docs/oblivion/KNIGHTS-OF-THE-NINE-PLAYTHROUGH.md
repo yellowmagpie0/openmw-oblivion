@@ -219,10 +219,28 @@ in `build/oblivion-compat/knights/grace-engine-03/verification.json`.
 The live executable SHA-256 is
 `6cc95508b9cb78447a3bc95334acd4361dd0631747615d4a7a7ef9296062d200`.
 
+## The Shrine of the Crusader
+
+At stage 5 the fork named the Helm as the objective, but Show objective
+did not move the map to Vanua. The isolated original probe
+`original-knights-vanua-map-33` started stage 5 and used the journal's
+Map button. The original pinned the underwater entrance (Knights
+0026A4) in the Niben.
+
+The world map now traces usable load doors to an exterior entrance when
+the interior AI pathgrid has no connected route. The cold replay
+`knights-vanua-guidance-34` centered Show objective on the entrance and
+reported it 1.59 km away from Kynareth. The map and compass captures are
+`VanuaWorldMapCentered.jpg` and `VanuaCompass.jpg`. All 13 quest-guidance
+and map-travel engine tests passed in
+`build/oblivion-compat/knights/vanua-guidance-engine-02/verification.json`.
+The live executable SHA-256 is
+`bcbec7027a071831d0da7102ad60d4caec40de03b4191458347cd5a671147bc8`.
+
 ## Remaining acceptance
 
-Fix the missing world map marker for Vanua, then take the shrine lead
-and test finding Sir Amiel and collecting the Helm in both orders.
+Follow the marker to Vanua and test finding Sir Amiel and collecting
+the Helm in both orders.
 The shrine casting presentation, later relic quests and their
 alternative orders, final battle and post-completion state remain open.
 Check save and reload at each transition that changes the active route.
