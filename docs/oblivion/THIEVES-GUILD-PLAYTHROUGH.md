@@ -1368,8 +1368,25 @@ while seated, and its OnAdd ran once under the inventory item's identity.
 The heist advanced to stage 100. `HeistElderScrollPickupEvidence.json`
 checks the world copy, item and script ownership, and journal in all
 three saves. The replay executable SHA-256 begins `c9a0f8239755`.
+The runtime build and all 1,172 selected engine tests passed in
+`heist-scroll-pickup-71/verification.json`.
 
-**Current checkpoint** — `ThievesHeistElderScrollTaken.omwsave` in
-`build/bruma-integration/replay/thieves-heist-scroll-101/user/saves/Bendu_Olo`.
+## The library alarm
+
+Bendu climbed the library spiral without attacking the priests. Near the
+top he entered the Scroll script's 128-unit trigger range, but the monks'
+Aggression stayed at 10. The engine ran frames for placed scripts and
+quests while leaving the Scroll's carried instance idle.
+
+Player-owned native script instances now receive frame events under
+their inventory identities. On reopening the earned save by the marker,
+the Scroll set its alarm flag and raised the monks' Aggression to 100.
+`HeistLibraryAlarmEvidence.json` checks the approach, baseline crossing,
+and corrected reload. The runtime build and all 1,172 selected engine
+tests passed in `heist-library-alarm-72/verification.json`. The executable
+SHA-256 begins `5fe0b59d1c31`.
+
+**Current checkpoint** — `ThievesHeistLibraryAlarmFixed.omwsave` in
+`build/bruma-integration/replay/thieves-heist-alarm-fixed-103/user/saves/Bendu_Olo`.
 Escape through Ocato's chute and verify its fall reset, then return the
 scroll and complete the guildmaster handoff.

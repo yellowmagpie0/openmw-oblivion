@@ -1658,9 +1658,10 @@ namespace MWWorld
             item.getCellRef().setNativeScriptOwner(key);
             ++mWorld.mNextOblivionDynamicSerial;
         }
-        Log(Debug::Info) << "M7 inventory " << event.substr(2)
-            << " event: item=" << base.serialize()
-            << " self=" << key.serialize() << " container=" << keyFor(actor).serialize();
+        if (event != "gamemode" && event != "menumode")
+            Log(Debug::Info) << "M7 inventory " << event.substr(2)
+                << " event: item=" << base.serialize()
+                << " self=" << key.serialize() << " container=" << keyFor(actor).serialize();
         // execute/instanceFor retain locals by the actual item identity. Script
         // callbacks may unequip the item; no borrowed slot iterator survives.
         return execute(program, key, key, event, keyFor(actionReference));
@@ -1906,6 +1907,19 @@ namespace MWWorld
                         dispatchObjectEvent(ptr, event, actor);
                 }
             }
+        }
+        const Ptr player = mWorld.getPlayerPtr();
+        if (!player.isEmpty())
+        {
+            // Inventory scripts run under the same physical item's identity
+            // after pickup. A callback may remove a later item in this list.
+            std::vector<ESM::FormKey> owners;
+            for (const auto& item : player.getClass().getInventoryStore(player))
+                if (const auto& owner = item.getCellRef().getNativeScriptOwner(); !owner.isNull())
+                    owners.push_back(owner);
+            std::sort(owners.begin(), owners.end());
+            for (const auto& owner : owners)
+                dispatchInventoryEvent(player, ptrFor(owner), frameEvent, {});
         }
         writeRuntimeReport();
     }
