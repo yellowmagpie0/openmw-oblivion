@@ -271,6 +271,22 @@ namespace
             key(1), destination, key(1), destination, 64.f, AIPackageType::Travel, -1.f));
     }
 
+    TEST(OblivionAiTest, TravelRadiusCanStraddleExteriorCellsInTheSameWorldspace)
+    {
+        const osg::Vec3f destination(28633, 62589, 51296);
+        const osg::Vec3f actor(28674, 62632, 51296);
+        EXPECT_TRUE(MWMechanics::oblivionDestinationReached(
+            key(2), actor, key(1), destination, 64.f, AIPackageType::Travel, 120.f, true));
+        EXPECT_FALSE(MWMechanics::oblivionDestinationReached(
+            key(2), actor, key(1), destination, 64.f, AIPackageType::Travel, 120.f));
+        EXPECT_FALSE(MWMechanics::oblivionDestinationReached(
+            key(2), actor, key(1), destination, 64.f, AIPackageType::Travel, 0.f, true));
+        EXPECT_FALSE(MWMechanics::oblivionDestinationReached(
+            key(2), actor + osg::Vec3f(120, 0, 0), key(1), destination, 64.f, AIPackageType::Travel, 120.f, true));
+        EXPECT_FALSE(MWMechanics::oblivionDestinationReached(
+            key(2), actor + osg::Vec3f(0, 0, 65), key(1), destination, 64.f, AIPackageType::Travel, 120.f, true));
+    }
+
     TEST(OblivionAiTest, DinersCanStopWithinTheirSharedRoomOnTheSameFloor)
     {
         const osg::Vec3f marker(121, 187, -175);

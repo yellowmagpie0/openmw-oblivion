@@ -432,6 +432,18 @@ namespace MWMechanics
                 && !a->mParentKey.isNull() && a->mParentKey == b->mParentKey;
         }
 
+        bool reachedExteriorTravelRadius(const MWWorld::ESMStore& store, const ESM4::RuntimeActorAiState& state,
+            const osg::Vec3f& position, float radius)
+        {
+            // A Travel radius can straddle exterior cells in the same worldspace.
+            return state.mPackageType == ESM4::AIPackageType::Travel
+                && (state.mPhase == ESM4::PackagePhase::Path || state.mPhase == ESM4::PackagePhase::Stalled)
+                && radius > 0.f && state.mHasDestination && state.mCell != state.mDestinationCell
+                && sameCoordinateSpace(store, state.mCell, state.mDestinationCell)
+                && oblivionDestinationReached(state.mCell, position, state.mDestinationCell,
+                    state.mDestinationPosition.asVec3(), sArrivalTolerance, state.mPackageType, radius, true);
+        }
+
         ESM::FormKey mealItem(const MWWorld::World& world, const MWWorld::Ptr& holder, const ESM::FormKey& requested)
         {
             const ESM::FormKeyResolver resolver(world.getContentFiles());
@@ -4986,29 +4998,23 @@ namespace MWMechanics
             hasContinuousRoute = prepareContinuousRoute(destination, {});
         }
 
-        else if ((live.mState.mPackageType == ESM4::AIPackageType::Follow
-                || live.mState.mPackageType == ESM4::AIPackageType::Accompany)
-            && !loadedPtrFor(live.mState.mTarget).isEmpty())
+        else if ((live.mState.mPackageType == ESM4::AIPackageType::Travel
+                || ((live.mState.mPackageType == ESM4::AIPackageType::Follow
+                        || live.mState.mPackageType == ESM4::AIPackageType::Accompany)
+                    && !loadedPtrFor(live.mState.mTarget).isEmpty()))
+            && sameCoordinateSpace(mWorld.mStore, live.mState.mCell, destinationCell)
+            && prepareContinuousRoute(destination, {}))
         {
-            // A moving leader can cross an exterior grid line while still in
-            // sight. The resident navmesh spans that line, so there is no need
-            // to detour to the authored PGRI crossing for distant travel.
-            const auto& cells = mWorld.mStore.get<ESM4::Cell>();
-            const auto* source = cells.search(live.mState.mCell);
-            const auto* target = cells.search(destinationCell);
-            if (source && target && source->isExterior() && target->isExterior()
-                && !source->mParentKey.isNull() && source->mParentKey == target->mParentKey
-                && prepareContinuousRoute(destination, {}))
-            {
-                live.mRoute.clear();
-                live.mRouteCursor = 0;
-                live.mForeignRouteTarget.reset();
-                live.mState.mDoor = {};
-                live.mState.mPathgrid = {};
-                live.mState.mPathNode = 0;
-                live.mState.mRouteGeneration = 0;
-                return true;
-            }
+            // The resident navmesh can span an exterior grid line even
+            // where no authored pathgrid edge crosses it.
+            live.mRoute.clear();
+            live.mRouteCursor = 0;
+            live.mForeignRouteTarget.reset();
+            live.mState.mDoor = {};
+            live.mState.mPathgrid = {};
+            live.mState.mPathNode = 0;
+            live.mState.mRouteGeneration = 0;
+            return true;
         }
 
         const ESM4::PathgridService& service = mWorld.mStore.getOblivionPathgridService();
@@ -5884,6 +5890,15 @@ namespace MWMechanics
             const bool route = prepareUnloadedRoute(live);
             transitionUnloaded(live, { duration, true, route, false, false, true, false, false, false, false, false,
                 true });
+            return;
+        }
+        if (reachedExteriorTravelRadius(mWorld.mStore, live.mState,
+                live.mState.mLastValidPosition.asVec3(), static_cast<float>(current->mLocationData.mRadius)))
+        {
+            live.mState.mInterruptionReason.clear();
+            setPhase(live, ESM4::PackagePhase::Path);
+            transitionUnloaded(live,
+                { .mElapsedSeconds = duration, .mResolved = true, .mRouteAvailable = true, .mDestinationReached = true });
             return;
         }
         if (live.mState.mPhase == ESM4::PackagePhase::Path)
@@ -8638,6 +8653,17 @@ namespace MWMechanics
             return true;
         }
 
+        if (reachedExteriorTravelRadius(mWorld.mStore, live.mState,
+                highProcess ? actor.getRefData().getPosition().asVec3() : live.mState.mLastValidPosition.asVec3(),
+                static_cast<float>(current->mLocationData.mRadius)))
+        {
+            stopMovement(actor);
+            live.mState.mInterruptionReason.clear();
+            setPhase(live, ESM4::PackagePhase::Path);
+            transitionPackage(actor, live,
+                { .mElapsedSeconds = duration, .mResolved = true, .mRouteAvailable = true, .mDestinationReached = true });
+            return true;
+        }
         if (live.mState.mPhase == ESM4::PackagePhase::Path)
         {
             if (!highProcess && waitsForEscortedPlayer(live.mState, *current, live.mState.mLastValidPosition.asVec3()))

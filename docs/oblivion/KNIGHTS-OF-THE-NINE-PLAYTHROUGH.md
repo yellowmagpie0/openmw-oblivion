@@ -170,10 +170,38 @@ saved shrine position. The light is 200 units above the marker as
 authored. The executable SHA-256 for this replay is
 `22794d8463749039d31a28a66336b5a08cf02da10289e4f6c33fbcff97eb1cb9`.
 
+Pelinal's greeting stalled with him 59 units from Bendu. The authored
+Travel radius is 120, but the two actors stood in adjacent Tamriel
+cells (005ED4 and 005ED3). His second Travel package also needed to
+walk back across that boundary to the editor placement. The native
+game returned to the exact starting shrine and opened The Shrine
+of the Crusader at stage 5. `original-knights-vision-21` records that
+probe. The scratch setup used the console to start stage 30 with
+the original executable and official content.
+
+Travel arrival now honors a positive radius across exterior cells
+in the same worldspace. Resident Travel can also use a continuous
+navmesh corridor across the seam. In `knights-vision-recovery-28`,
+the persisted clean stall resumed the return walk and the package-end
+event advanced the vision. In `knights-vision-penitent-29`, a fresh
+prayer at Talos played the whole scene and completed both Travel
+packages. `KnightsCleanVisionReturned` and
+`KnightsPenitentVisionReturned` are the continuation saves.
+`scripts/verify_knights_vision.py` checks the shrine return position,
+all nine prayers, the clean power grant and penitent absolution,
+restored controls and travel, and the unlocked gate inside Vanua.
+All 2,436 engine tests passed on the tested source fingerprint
+`599691324659d14561dbb6ba2962a1405827702af8b1b5bd01364bcc8681c1ef` in
+`build/oblivion-compat/knights/vision-integration-08/verification.json`.
+The live executable SHA-256 is
+`42cc492e1e1e2f6036aa7aa0d6d04d51a901ee6b2d77ceb6a1fda5efcde1d222`.
+
 ## Remaining acceptance
 
-Finish both visions from the earned final-prayer saves. Verify Pilgrim's
-Grace in use and the shrine casting presentation. Then verify the relic
-quests and their alternative orders, the final battle and the
-post-completion state.
+Fix and verify the Pilgrim's Grace cast. The clean power appears in
+the magic menu, but the ordinary cast was rejected in
+`knights-vision-recovery-28`. Then take the shrine lead to Vanua and
+test finding Sir Amiel and collecting the Helm in both orders.
+The shrine casting presentation, later relic quests and their
+alternative orders, final battle and post-completion state remain open.
 Check save and reload at each transition that changes the active route.
