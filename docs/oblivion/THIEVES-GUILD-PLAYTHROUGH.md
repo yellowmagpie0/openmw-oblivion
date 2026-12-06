@@ -889,9 +889,24 @@ package. Bendu accepted the assignment through dialogue, exited the
 house, and reached stage 25 with the Gray Fox disabled. All 1,172
 Oblivion engine tests passed in `helvius-wander-engine-51/verification.json`.
 
-**Current checkpoint** — `ThievesBlindHelviusDeparted.omwsave` in
-`build/bruma-integration/replay/thieves-blind-helvius-fixed-69/user/saves/Bendu_Olo`
-verifies the Bruma departure. The temple route continues from the
-earlier earned commission in `thieves-lex-orrin-armor-fixed-68`.
-Lex is still traveling west toward Anvil. The Gray Fox's assignments
-remain open through the guildmaster handoff.
+## Turning a Blind Eye and Holger's key
+
+On the earlier earned commission branch, Bendu walked north from
+Cheydinhal and discovered the temple. He picked the level-10 door to
+the monks' quarters and waited for Brother Holger to return. Holger
+dismissed the question about Savilla's Stone. Bendu picked Holger's
+pockets for one Ancestor Moth Temple key and left his two gold alone.
+The before and after saves confirm the transfer with zero bounty and
+zero reported crimes.
+
+The stolen key opened both the level-50 exterior crypt door (08FFE9)
+and the level-10 inner door (090111). Bendu still had seven lockpicks.
+The inner door and entrance marker ran their authored scripts and
+recorded stages 4 and 28. The separate cold replay above verifies the
+earlier stage-25 departure after the Wander fix.
+
+**Current checkpoint** — `ThievesBlindCatacombsEntry.omwsave` in
+`build/bruma-integration/replay/thieves-lex-orrin-armor-fixed-68/user/saves/Bendu_Olo`.
+Reach the stone through the catacombs and return to Bruma. Lex is still
+traveling west toward Anvil. The Gray Fox's assignments remain open
+through the guildmaster handoff.
