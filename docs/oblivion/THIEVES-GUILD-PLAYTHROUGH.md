@@ -1329,6 +1329,15 @@ Near the library door, the heist script tried to assess the trespass
 bounty and hit an unsupported `GetGameSetting` command. The entrance
 save preserves that pending penalty for replay.
 
+The original command (1100 hex, handler 00513FC0) returns the setting's
+integer or float as a number. The rebuilt game reads the winning native
+setting and applied the 500-gold trespass bounty from iCrimeGoldAttackMin
+(0C4A27) exactly once after reopening the entrance save.
+`HeistTrespassEvidence.json` verifies that the pending flag advanced and
+the bounty stayed at 500 in a second save. The runtime build and all
+1,172 selected engine tests passed in `heist-gamesetting-69/verification.json`.
+The executable SHA-256 begins `0fa8d19f564d`.
+
 **Current checkpoint** — `ThievesHeistEnteredPalaceLibrary.omwsave` in
 `build/bruma-integration/replay/thieves-heist-palace-98/user/saves/Bendu_Olo`.
 Open the library switch and reach the reading chair. Elder Scroll

@@ -3027,6 +3027,19 @@ namespace MWWorld
             return std::int64_t(0);
         if (name == "getsecondspassed")
             return context.mSecondsPassed;
+        if (name == "getgamesetting")
+        {
+            const auto key = keyFromValue(argument(0));
+            const auto* setting = key ? mStore.search<ESM4::GameSetting>(*key) : nullptr;
+            if (setting)
+            {
+                if (const auto* value = std::get_if<std::int32_t>(&setting->mData))
+                    return double(*value);
+                if (const auto* value = std::get_if<float>(&setting->mData))
+                    return double(*value);
+            }
+            return 0.0;
+        }
         if (name == "getbuttonpressed")
         {
             if (mMessageBoxOwner.isNull() || mMessageBoxOwner != messageBoxOwner())
