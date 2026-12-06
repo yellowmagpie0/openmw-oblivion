@@ -378,11 +378,22 @@ All 2,437 engine tests passed in `priory-integration-final-07`.
 The live executable SHA-256 is
 `564be945cd5dd245c0597a6bf1ce44282ca7512a0aa15c81bdaecc9f53e2a497`.
 
+### The four relic briefings
+
+Bendu equipped the Cuirass and asked Amiel about the order and Sir
+Berich. He initially deferred Casimir's story, then spoke to him again
+and learned how the Gauntlets were lost in Chorrol. Ralvas directed him
+to Saint Kaladas's shrine in Leyawiin, Henrik named Fort Bulwark, and
+Juncan sent him to Kynareth's priests. Bendu left through the reopened
+undercroft door and the house. `KnightsPrioryFourRelicsOutside` retains
+Priory stage 70, all four relic quests at stage 10, the equipped
+Cuirass, and zero Infamy and bounty. The save audit is
+`build/oblivion-compat/knights/priory-four-relics-briefed.json`.
+
 ## Remaining acceptance
 
-Continue from `KnightsPrioryCuirassClaimed` in
-`knights-priory-final-recovery-53`. Ask the knights about the four
-remaining relics and leave through the unlocked undercroft door. The
-later relic quests, their alternate orders, the final battle and
-post-completion state remain open, along with the wayshrine casting
-presentation.
+Continue from `KnightsPrioryFourRelicsOutside` in
+`knights-priory-final-recovery-53`. Test the Mace trial in Leyawiin
+before earning Kynareth's Boots, then return with them and collect
+the Mace. The other relics and alternate routes, the final battle,
+post-completion state, and wayshrine casting presentation remain open.
