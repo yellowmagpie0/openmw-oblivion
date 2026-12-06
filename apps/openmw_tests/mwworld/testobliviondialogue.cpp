@@ -2010,6 +2010,31 @@ namespace
     };
 }
 
+TEST(OblivionTutorialAction, ScriptCanPlayAndStopAMagicEffectVisualOnThePlayer)
+{
+    SwitchFixture f(false, false, {}, 0, false);
+    auto& world = f.mFixture.mWorld;
+    auto& scripts = *world.getOblivionScriptManager();
+    const auto player = ESM::FormKey::dynamic("player", 1);
+    const ObScript::Value target = ObScript::ReferenceValue{player, "Player"};
+    constexpr auto shieldCode = ESM::fourCC("SHLD");
+    ESM4::EffectSetting effect{};
+    effect.mId = {0xe20, f.mActor.get<ESM4::Npc>()->mBase->mId.mContentFile};
+    effect.mFormKey = key(0xe20);
+    effect.mEffectCode = shieldCode;
+    constexpr std::string_view model = "MagicEffects\\Alteration.nif";
+    effect.mSubRecords.push_back({ESM::fourCC("MODL"), false, {model.begin(), model.end()}});
+    world.getStore().getWritable<ESM4::EffectSetting>().insertStatic(effect, effect.mFormKey);
+
+    ObScript::RuntimeContext context;
+    context.mSelf = f.mSwitch.getCellRef().getFormKey();
+    const std::vector<ObScript::Value> arguments{std::int64_t{shieldCode}};
+    EXPECT_NO_THROW(scripts.call("PME", target, arguments, context, {}));
+    EXPECT_NO_THROW(scripts.call("PlayMagicEffectVisuals", target, {std::int64_t{shieldCode}, 0.5}, context, {}));
+    EXPECT_NO_THROW(scripts.call("SME", target, arguments, context, {}));
+    EXPECT_EQ(ObScript::asInteger(scripts.call("HasMagicEffect", target, arguments, context, {})), 0);
+}
+
 TEST(OblivionTutorialAction, GetDistanceOnlyTriggersInsideTheMarkersCoordinateSpace)
 {
     const auto otherRoom = cellGroup(0, ESM4::REC_CELL, record(ESM4::REC_CELL, 0xe40,

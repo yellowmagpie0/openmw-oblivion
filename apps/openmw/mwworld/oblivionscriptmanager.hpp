@@ -307,8 +307,9 @@ namespace MWWorld
         std::size_t mCompilationFailures = 0;
         std::map<std::string, std::uint64_t, std::less<>> mCommandCounts;
         std::set<ESM::FormKey> mSuppressedActivations;
-        // Ephemeral index into reference-owned, saveable visual state. Never
-        // borrow pointers into the replaceable runtime reference vector.
+        // Temporary model visuals on the dedicated player reference.
+        decltype(ESM4::RuntimeReferenceState::mCustomState) mPlayerModelVisuals;
+        // Ephemeral index into player and reference-owned visual state.
         std::set<ESM::FormKey> mEffectVisualOwners;
         bool mEffectVisualSceneReset = false;
         void updateEffectVisuals(double seconds);

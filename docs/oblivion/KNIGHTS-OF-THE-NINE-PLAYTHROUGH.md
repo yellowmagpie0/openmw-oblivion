@@ -390,10 +390,32 @@ Priory stage 70, all four relic quests at stage 10, the equipped
 Cuirass, and zero Infamy and bounty. The save audit is
 `build/oblivion-compat/knights/priory-four-relics-briefed.json`.
 
+### Saint Kaladas's trial before the Boots
+
+Bendu heard Carodus Oholin's story and prayed at the tomb in Leyawiin.
+The prayer stalled at stage 15 because its shield visual required an
+ordinary persistent reference. The original game attaches that temporary
+visual to the player and clears it on reload. In
+`original-knights-mace-prayer-55`, the original script advanced to stage
+51, returned the player after each of two walks into the gap, and
+preserved stage 91 and both falls on reload.
+
+The fork now accepts the player as a model visual owner. In
+`knights-mace-fixed-56`, the exact stalled save resumed to stage 51.
+Bendu walked into the gap, returned to the tomb at stage 91, and left
+the chapel. In `knights-mace-repeat-57`, he cold-loaded the first return
+and prayed again. A second fall at a different angle returned him to
+the tomb and raised the count to two. Both falls preserved his Health,
+and the bridge stayed disabled throughout. The save audit is
+`build/oblivion-compat/knights/mace-prayer-original-01/fork-repeated-fall.json`.
+All 40 focused engine tests passed in
+`mace-prayer-player-model-02/verification.json`. The live executable
+SHA-256 is `fc9699d510bb407a877650293a0f96d4f5ec85d0a01492de664563d35b374afa`.
+
 ## Remaining acceptance
 
-Continue from `KnightsPrioryFourRelicsOutside` in
-`knights-priory-final-recovery-53`. Test the Mace trial in Leyawiin
-before earning Kynareth's Boots, then return with them and collect
-the Mace. The other relics and alternate routes, the final battle,
-post-completion state, and wayshrine casting presentation remain open.
+Continue from `KnightsLeyawiinSeekingBoots` outside the chapel in
+`knights-mace-fixed-56`. Earn the Boots through Kynareth's trial, then
+return to Leyawiin, collect the Mace and defend the chapel. The other
+relics and alternate routes, the final battle, post-completion state,
+and wayshrine casting presentation remain open.
