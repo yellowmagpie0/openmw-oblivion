@@ -866,9 +866,32 @@ purse to 2,143. The earned save confirms Taking Care of Lex at stage 100,
 Turning a Blind Eye active at stage 1, and the other two pieces of jewelry
 still in Bendu's inventory.
 
-**Current checkpoint** — `ThievesLexFirstGrayFoxThreshold.omwsave` in
-`build/bruma-integration/replay/thieves-lex-orrin-armor-fixed-68/user/saves/Bendu_Olo`.
-Wait for Methredhel in the Imperial City Waterfront to receive the
-Gray Fox's first assignment. Lex was still traveling west toward Anvil
-on his reassignment package during the burglary. His arrival and the
-Gray Fox's assignments remain open through the guildmaster handoff.
+## Turning a Blind Eye and the Bruma departure
+
+Methredhel found Bendu at the Imperial City Waterfront and directed him
+to Helvius Cecia's house in Bruma. The Gray Fox accepted his help,
+revealed the Temple of the Ancestor Moths, and made Savilla's Stone
+available. Leaving the house in the old build kept the quest at stage 20.
+Helvius was still indoors because his exterior Wander package (025CFB)
+had interrupted. Its marker has a 128-unit radius, and its nearest
+enabled pathgrid point is about 208 units away.
+
+The isolated original replay in `helvius-leaving-original-09` shows
+Helvius outside and normal exits advancing both stage 20 to 25 and a
+separately staged stage 40 to 50. Exterior Wander packages centered on
+position markers now fall back to the nearest enabled pathgrid point
+when the authored radius has no candidate. They also retry that
+destination when restoring an interrupted package.
+
+The cold fork replay from `ThievesBlindMethredhelSummons` preserved the
+earned message and 610-gold fencing ledger. Helvius walked out on his
+package. Bendu accepted the assignment through dialogue, exited the
+house, and reached stage 25 with the Gray Fox disabled. All 1,172
+Oblivion engine tests passed in `helvius-wander-engine-51/verification.json`.
+
+**Current checkpoint** — `ThievesBlindHelviusDeparted.omwsave` in
+`build/bruma-integration/replay/thieves-blind-helvius-fixed-69/user/saves/Bendu_Olo`
+verifies the Bruma departure. The temple route continues from the
+earlier earned commission in `thieves-lex-orrin-armor-fixed-68`.
+Lex is still traveling west toward Anvil. The Gray Fox's assignments
+remain open through the guildmaster handoff.

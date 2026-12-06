@@ -23,6 +23,9 @@
 #include <components/esm4/loadcell.hpp>
 #include <components/esm4/loadachr.hpp>
 #include <components/esm4/loadpack.hpp>
+#include <components/esm4/loadrefr.hpp>
+#include <components/esm4/loadstat.hpp>
+#include <components/esm4/loadwrld.hpp>
 #include "apps/openmw/mwmechanics/oblivionai.hpp"
 #include "apps/openmw/mwmechanics/oblivioncombat.hpp"
 #include <components/esm4/runtimestate.hpp>
@@ -1394,6 +1397,117 @@ TEST(OblivionAiTest, FindWithoutFixedLocationRoutesToReferenceCell)
         EXPECT_EQ(state->mDestinationCell, stable(2));
         EXPECT_FLOAT_EQ(state->mDestinationPosition.pos[0], 512);
     }
+}
+
+TEST(OblivionAiTest, ExteriorWanderFindsNearestPathgridPointWhenMarkerRadiusIsEmpty)
+{
+    TestingOpenMW::NativeWorldFixture fixture;
+    auto& world = fixture.mWorld;
+    auto& store = world.getStore();
+    MWMechanics::MechanicsManager mechanics;
+    fixture.mEnvironment.setMechanicsManager(mechanics);
+    world.initializePhysics(new osg::Group);
+    MWClass::Npc::registerSelf();
+    MWClass::ESM4Npc::registerSelf();
+    world.setupPlayer();
+
+    const auto stable = [](unsigned id) { return ESM::FormKey::content("headless.esm", id); };
+    ESM4::Cell interior{};
+    interior.mId = ESM::RefId(ESM::FormId{ 0x901, 0 });
+    interior.mFormKey = stable(0x901);
+    interior.mCellFlags = ESM4::CELL_Interior;
+    store.getWritable<ESM4::Cell>().insertStatic(interior, interior.mFormKey);
+    ESM4::World space{};
+    space.mId = { 0x90a, 0 };
+    store.getWritable<ESM4::World>().insertStatic(space, stable(0x90a));
+    ESM4::Cell exterior{};
+    exterior.mId = ESM::RefId(ESM::FormId{ 0x902, 0 });
+    exterior.mFormKey = stable(0x902);
+    exterior.mParent = ESM::RefId(space.mId);
+    exterior.mParentKey = stable(0x90a);
+    store.getWritable<ESM4::Cell>().insertStatic(exterior, exterior.mFormKey);
+
+    ESM4::Pathgrid grid{};
+    grid.mFormKey = stable(0x903);
+    grid.mData = 2;
+    grid.mNodes = { { 300, 0, 0, 1, 0, 0 }, { 700, 0, 0, 1, 0, 0 } };
+    grid.mLinks = { { 0, 1 }, { 1, 0 } };
+    store.getOblivionPathgridService().registerPathgrid(grid, exterior.mFormKey);
+
+    ESM4::Static marker{};
+    marker.mId = ESM::FormId{ 0x904, 0 };
+    marker.mEditorId = "XMarker";
+    store.getWritable<ESM4::Static>().insertStatic(marker, stable(0x904));
+    ESM4::Reference anchor{};
+    anchor.mId = ESM::FormId{ 0x905, 0 };
+    anchor.mFormKey = stable(0x905);
+    anchor.mBaseObj = marker.mId;
+    anchor.mParent = exterior.mId;
+    store.getWritable<ESM4::Reference>().insertStatic(anchor, anchor.mFormKey);
+
+    ESM4::AIPackage wander{};
+    wander.mId = { 0x906, 0 };
+    wander.mFormKey = stable(0x906);
+    wander.mPackageType = AIPackageType::Wander;
+    wander.mLocationData.mKind = PackageLocationKind::NearReference;
+    wander.mLocationData.mReferenceKey = anchor.mFormKey;
+    wander.mLocationData.mRadius = 128;
+    store.getWritable<ESM4::AIPackage>().insertStatic(wander, wander.mFormKey);
+
+    ESM4::Race race{};
+    race.mId = { 0x908, 0 };
+    race.mAttribMale = race.mAttribFemale = { 40, 40, 40, 40, 40, 40, 40, 40 };
+    store.getWritable<ESM4::Race>().insertStatic(race, stable(0x908));
+    auto npc = *store.search<ESM4::Npc>(stable(0x800));
+    npc.mId = { 0x909, 0 };
+    npc.mFormKey = stable(0x909);
+    npc.mRace = race.mId;
+    store.getWritable<ESM4::Npc>().insertStatic(npc, npc.mFormKey);
+    ESM4::ActorCharacter placed{};
+    placed.mId = { 0x907, 0 };
+    placed.mFormKey = stable(0x907);
+    placed.mBaseObj = npc.mId;
+    placed.mBaseKey = npc.mFormKey;
+    placed.mParent = interior.mId;
+    store.getWritable<ESM4::ActorCharacter>().insertStatic(placed, placed.mFormKey);
+    auto& cell = world.getWorldModel().getCell(interior.mId);
+    MWWorld::LiveCellRef<ESM4::Npc> live(placed, store.search<ESM4::Npc>(npc.mFormKey));
+    const MWWorld::Ptr actor(cell.insert(&live), &cell);
+    world.getWorldModel().registerPtr(actor);
+    ASSERT_TRUE(world.initializeOblivionNonPlayerActor(actor, ESM4::ActorValueProcess::Active));
+
+    MWMechanics::OblivionAiService ai(world);
+    ASSERT_TRUE(ai.addScriptPackage(actor, wander.mFormKey));
+    ai.update(actor, .05f, true);
+    const auto* fresh = ai.state(actor);
+    ASSERT_NE(fresh, nullptr);
+    EXPECT_EQ(fresh->mDestinationCell, exterior.mFormKey);
+    EXPECT_FLOAT_EQ(fresh->mDestinationPosition.pos[0], 300.f);
+
+    ESM4::RuntimeState saved;
+    saved.mPlayer.mReference = ESM::FormKey::dynamic("player", 1);
+    saved.mPlayer.mCell = interior.mFormKey;
+    saved.mPlayer.mRace = stable(0x908);
+    saved.mPlayer.mClass = ESM::FormKey::dynamic("fixture-class", 1);
+    ESM4::RuntimeReferenceState reference;
+    reference.mKey = placed.mFormKey;
+    reference.mBase = npc.mFormKey;
+    reference.mCell = interior.mFormKey;
+    saved.mReferences.push_back(reference);
+    ai.capture(saved);
+    const auto actorState = std::ranges::find(saved.mActorAi, placed.mFormKey, &ESM4::RuntimeActorAiState::mActor);
+    ASSERT_NE(actorState, saved.mActorAi.end());
+    actorState->mPhase = ESM4::PackagePhase::Interrupted;
+    actorState->mInterruptionReason = "target-unresolved";
+    actorState->mHasDestination = false;
+    actorState->mDestinationCell = {};
+    ai.restore(saved);
+    ai.update(actor, .05f, true);
+    const auto* current = ai.state(actor);
+    ASSERT_NE(current, nullptr);
+    EXPECT_EQ(current->mDestinationCell, exterior.mFormKey);
+    EXPECT_FLOAT_EQ(current->mDestinationPosition.pos[0], 300.f);
+    EXPECT_TRUE(current->mInterruptionReason.empty());
 }
 
 // A CurrentLocation Travel package is a holding intent while an Escort

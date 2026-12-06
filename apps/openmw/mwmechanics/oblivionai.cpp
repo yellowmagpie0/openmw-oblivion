@@ -310,6 +310,18 @@ namespace MWMechanics
                 && package.mLocationData.mRadius == 0;
         }
 
+        bool wandersNearPositionMarker(const MWWorld::ESMStore& store, const ESM4::AIPackage& package)
+        {
+            const auto& location = package.mLocationData;
+            if (package.mPackageType != ESM4::AIPackageType::Wander
+                || location.mKind != ESM4::PackageLocationKind::NearReference || location.mRadius <= 0)
+                return false;
+            const auto* reference = store.search<ESM4::Reference>(location.mReferenceKey);
+            const auto* marker = reference ? store.get<ESM4::Static>().search(reference->mBaseObj) : nullptr;
+            return marker && (Misc::StringUtils::ciEqual(marker->mEditorId, "XMarker")
+                || Misc::StringUtils::ciEqual(marker->mEditorId, "XMarkerHeading"));
+        }
+
         bool wandersAtCurrentLocation(const ESM4::AIPackage& package)
         {
             return package.mPackageType == ESM4::AIPackageType::Wander
@@ -3663,7 +3675,8 @@ namespace MWMechanics
             setPhase(live, ESM4::PackagePhase::Resolve);
             return;
         }
-        if (!searchesForCreatureGroup(mWorld.mStore, *current))
+        if (!searchesForCreatureGroup(mWorld.mStore, *current)
+            && !wandersNearPositionMarker(mWorld.mStore, *current))
         {
             if (current->mLocationData.mKind != ESM4::PackageLocationKind::NearReference)
                 return;
@@ -4078,6 +4091,15 @@ namespace MWMechanics
                     candidates.push_back(node);
             }
             restrictWanderToReferenceRoom(mWorld.mStore, record.mLocationData, *graph, origin, candidates);
+            if (candidates.empty())
+            {
+                // Sparse exterior grids may omit the small area around a marker.
+                // Use the closest enabled point so the actor can still travel there.
+                const auto* cell = mWorld.mStore.get<ESM4::Cell>().search(centreCell);
+                if (cell && cell->isExterior() && wandersNearPositionMarker(mWorld.mStore, record))
+                    if (const auto nearest = graph->nearestEnabledNode({ origin.x(), origin.y(), origin.z() }))
+                        candidates.push_back(*nearest);
+            }
             if (candidates.empty())
             {
                 // Some stock EditorLocation Wander packages use a small
@@ -4582,6 +4604,8 @@ namespace MWMechanics
                     return osg::Vec3f(point.mX, point.mY, point.mZ);
                 }
             }
+            if (wandersNearPositionMarker(mWorld.mStore, record))
+                return resolveUnloadedDestination(record, live);
             // A cell without a native graph is a valid idle wander state only
             // when the package has no external centre. An explicit, unresolved
             // location must interrupt the package instead of degrading into a
