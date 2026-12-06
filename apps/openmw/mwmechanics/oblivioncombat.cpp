@@ -453,6 +453,19 @@ namespace MWMechanics
             values.mFrostShell.reset();
         }
 
+        void advanceFortifyEffects(ESM4::RuntimeActorValues& values, float elapsed, bool dead = false)
+        {
+            std::erase_if(values.mFortifyEffects, [&](auto& effect) {
+                effect.mRemaining -= elapsed;
+                if (!dead && effect.mRemaining > 0)
+                    return false;
+                const auto av = effect.mActorValue;
+                values.mValues[av] = ESM4::changeActorValueModifier(values.mValues[av], values.mOwner, av,
+                    ESM4::ActorValueModifier::Maximum, -effect.mMagnitude);
+                return true;
+            });
+        }
+
         void changeMeleeEnchantmentModifier(ESM4::RuntimeActorValues& values, std::uint8_t av, float delta)
         {
             values.mValues[av] = ESM4::changeActorValueModifier(
@@ -495,6 +508,7 @@ namespace MWMechanics
         {
             advanceBuoyancy(values, 0.f, true);
             advanceFrostShell(values, 0.f, true);
+            advanceFortifyEffects(values, 0.f, true);
             values.mFireWeakness.clear();
             values.mSpellChameleon.clear();
             values.mMeleeEnchantmentModifiers.clear();
@@ -5613,6 +5627,39 @@ namespace MWMechanics
         return true;
     }
 
+    void OblivionCombatService::applyPlayerBlessing(MWWorld::Player& player,
+        std::span<const ESM4::RuntimeFortifyEffect> effects, const std::array<float, 9>& restoration,
+        std::span<const OblivionPassiveEffectIdentity> diseaseEffects,
+        const ESM4::PlayerDynamicBaseSettings& settings, bool godMode)
+    {
+        auto candidate = playerValues();
+        auto prepared = *this;
+        for (const auto& disease : diseaseEffects)
+            if (!prepared.preparePlayerPassiveRemoval(candidate, disease.mSpell, disease.mEffectIndex, settings, godMode))
+                throw std::logic_error("Shrine disease removal lost its owned effect");
+
+        for (const auto& effect : effects)
+        {
+            auto it = std::ranges::find_if(candidate.mFortifyEffects, [&](const auto& existing) {
+                return existing.mSpell == effect.mSpell && existing.mActorValue == effect.mActorValue;
+            });
+            const auto av = effect.mActorValue;
+            const auto delta = it == candidate.mFortifyEffects.end() ? effect.mMagnitude : effect.mMagnitude - it->mMagnitude;
+            if (delta != 0.f)
+                candidate.mValues[av] = ESM4::changeActorValueModifier(candidate.mValues[av], candidate.mOwner,
+                    av, ESM4::ActorValueModifier::Maximum, delta);
+            if (it == candidate.mFortifyEffects.end())
+                candidate.mFortifyEffects.push_back(effect);
+            else
+                *it = effect;
+        }
+        for (std::uint8_t av = 0; av < restoration.size(); ++av)
+            if (restoration[av] > 0.f)
+                candidate.mValues[av] = ESM4::changeActorValueModifier(candidate.mValues[av], candidate.mOwner,
+                    av, ESM4::ActorValueModifier::Damage, restoration[av]);
+        commitPreparedPlayer(player, prepared, std::move(candidate), settings);
+    }
+
     void OblivionCombatService::removePlayerPassiveEffect(MWWorld::Player& player,
         const ESM::FormKey& spell, std::uint32_t effectIndex,
         const ESM4::PlayerDynamicBaseSettings& settings, bool godMode)
@@ -6008,6 +6055,7 @@ namespace MWMechanics
                     advanceSpellChameleon(values, step.mDuration);
                     advanceBuoyancy(values, step.mDuration);
                     advanceFrostShell(values, step.mDuration);
+                    advanceFortifyEffects(values, step.mDuration);
                     restoreResources(values, step, settings, base);
                 }
             }
@@ -6284,6 +6332,7 @@ namespace MWMechanics
                 advanceMeleeEnchantmentModifiers(candidate, elapsed, dead);
                 advanceBuoyancy(candidate, elapsed, dead);
                 advanceFrostShell(candidate, elapsed, dead);
+                advanceFortifyEffects(candidate, elapsed, dead);
                 for (auto& light : candidate.mPotionLightEffects)
                     light.mElapsed += elapsed;
                 std::erase_if(candidate.mPotionLightEffects, [&](const auto& light) {

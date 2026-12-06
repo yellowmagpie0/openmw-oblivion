@@ -717,6 +717,32 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         self.assertNotIn("scroll_chameleon", player(loaded))
         self.assertEqual(player(loaded)["values"][46], actor["values"][46])
 
+    def test_fortify_effects_round_trip_with_independent_durations(self):
+        state = self.combat_controller_state()
+        state["schema_version"] = 124
+        actor = next(a for a in state["native_actor_values"] if a["owner"] == 0)
+        actor["fortify_effects"] = [
+            dict(spell="content:oblivion.esm:177204", actor_value=8, magnitude=10., remaining=599.),
+            dict(spell="content:oblivion.esm:177206", actor_value=9, magnitude=10., remaining=590.),
+        ]
+        encoded = state_io.encode_payload(state)
+        decoded = state_io.decode_payload(encoded)
+        restored = next(a for a in decoded["native_actor_values"] if a["owner"] == 0)
+        self.assertEqual(restored["fortify_effects"], actor["fortify_effects"])
+        self.assertEqual(state_io.encode_payload(decoded), encoded)
+
+        actor["fortify_effects"].append(actor["fortify_effects"][0])
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+        actor["fortify_effects"].pop()
+        state["schema_version"] = 123
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+        del actor["fortify_effects"]
+        restored = next(a for a in state_io.decode_payload(state_io.encode_payload(state))["native_actor_values"]
+                        if a["owner"] == 0)
+        self.assertNotIn("fortify_effects", restored)
+
     def test_crafted_weapon_poison105_preserves_elapsed_and_rejects_legacy_loss(self):
         state = self.combat_controller_state()
         state["schema_version"] = 105

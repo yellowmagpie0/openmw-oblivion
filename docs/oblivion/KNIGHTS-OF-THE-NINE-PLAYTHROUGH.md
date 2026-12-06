@@ -72,8 +72,20 @@ clean-player message and OpenMW deferred its authored blessing spell.
 In the isolated original game, the same prayer took Health from 80 to
 90, with base Health at 80 and no additional increase on a second
 prayer. The original probe and hash checks are in
-`original-knights-arkay-09`. Restore the authored blessing before
-continuing the pilgrimage.
+`original-knights-arkay-09`.
+
+The scripted wayshrine cast now applies the winning spell's timed Fortify,
+restoration and disease cure effects. A second cast refreshes the effect.
+`knights-arkay-fixed-14` records two ordinary prayers at Arkay, one journal
+stage 12, and Health 90 with base Health 80. `knights-arkay-cold-15` loaded
+the second prayer's save with the effect active and expired it after a
+one-hour wait. `scripts/verify_knights_arkay.py` compares those saves with
+the original fork baseline and the penitent's save. The live binaries have
+SHA-256 `ed7a5b7ae751ca62b69936fa15c893f1f6be70c3c7fe0bf593c7dbae159d3789`
+and `edb0984bd67d55f3b1c5de28ce7f2882e819ea65385f580cc2652fa403d985bf`.
+The 215 focused component checks and 646 Python checks passed under
+`build/oblivion-compat/knights/blessing-components-01` and `blessing-python-02`.
+The original blue glow in the basin was absent from the fork captures.
 
 The penitent visited Arkay by the road north of Anvil. The altar gave
 the penance response and counted the prayer once. `KnightsPenitentArkay`
@@ -81,6 +93,8 @@ retains stage 12, 11 Infamy and 100 Health with a base of 100.
 
 ## Remaining acceptance
 
-Complete both pilgrimage routes and verify the vision, the relic quests and their
-alternative orders, the final battle and the post-completion state.
+Continue both pilgrimage routes from the earned saves. Verify each remaining
+prayer, Pilgrim's Grace, the shrine casting presentation and the Gray Cowl
+branch. Then verify the vision, the relic quests and their alternative
+orders, the final battle and the post-completion state.
 Check save and reload at each transition that changes the active route.

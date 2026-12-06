@@ -1217,6 +1217,16 @@ namespace ESM4
                 || mFrostShell->mMagnitude != 10.f || !std::isfinite(mFrostShell->mRemaining)
                 || mFrostShell->mRemaining <= 0 || mFrostShell->mRemaining > 30.f))
             throw std::runtime_error("Invalid TES4 Frost Shell effect");
+        if (mFortifyEffects.size() > sMaximumCollectionSize
+            || (!mFortifyEffects.empty() && mOwner != ActorValueOwner::Player))
+            throw std::runtime_error("Invalid TES4 Fortify effect ownership");
+        std::set<std::pair<ESM::FormKey, std::uint8_t>> fortifyEffects;
+        for (const auto& effect : mFortifyEffects)
+            if (!effect.mSpell.isContent() || effect.mActorValue > 9
+                || !fortifyEffects.emplace(effect.mSpell, effect.mActorValue).second
+                || !std::isfinite(effect.mMagnitude) || effect.mMagnitude <= 0
+                || !std::isfinite(effect.mRemaining) || effect.mRemaining <= 0)
+                throw std::runtime_error("Invalid TES4 Fortify effect");
         std::set<ESM::FormKey> chameleonSources;
         for (const auto& effect : mScrollChameleon)
         {
@@ -2272,6 +2282,8 @@ namespace ESM4
                 throw std::runtime_error("Buoyancy requires schema120");
             if (mVersion < 121 && actor.mFrostShell)
                 throw std::runtime_error("Frost Shell requires schema121");
+            if (mVersion < 124 && !actor.mFortifyEffects.empty())
+                throw std::runtime_error("Timed Fortify effects require schema124");
             if (mVersion < 117 && !actor.mMeleeEnchantmentModifiers.empty())
                 throw std::runtime_error("Timed melee enchantments require TES4 runtime v117");
             if (mVersion < 105 && !actor.mWeaponPoisonEffects.empty())
@@ -3900,6 +3912,17 @@ namespace ESM4
                         writer.floating(effect->mRemaining);
                     }
                 }
+                if (mVersion >= 124)
+                {
+                    writer.integer<std::uint32_t>(static_cast<std::uint32_t>(actor.mFortifyEffects.size()));
+                    for (const auto& effect : actor.mFortifyEffects)
+                    {
+                        writeKey(writer, effect.mSpell);
+                        writer.integer(effect.mActorValue);
+                        writer.floating(effect.mMagnitude);
+                        writer.floating(effect.mRemaining);
+                    }
+                }
             }
         }
         if (mVersion >= 11)
@@ -5301,6 +5324,13 @@ namespace ESM4
                     if (present > 1) throw std::runtime_error("Invalid TES4 Frost Shell presence");
                     if (present)
                         actor.mFrostShell = RuntimeTimedSpellMagnitude{nativeKey(), reader.float32(), reader.float32()};
+                }
+                if (result.mVersion >= 124)
+                {
+                    const auto effectCount = reader.count();
+                    for (std::uint32_t j = 0; j < effectCount; ++j)
+                        actor.mFortifyEffects.push_back(
+                            { nativeKey(), reader.integer<std::uint8_t>(), reader.float32(), reader.float32() });
                 }
                 result.mNativeActorValues.push_back(std::move(actor));
             }
@@ -6908,6 +6938,20 @@ namespace ESM4
                     stream << ",\"frost_shell\":{\"source\":\"" << escapeJson(effect->mSpell.serialize())
                            << "\",\"magnitude\":" << std::setprecision(17) << effect->mMagnitude
                            << ",\"remaining\":" << effect->mRemaining << '}';
+                if (!actor.mFortifyEffects.empty())
+                {
+                    stream << ",\"fortify_effects\":[";
+                    for (std::size_t effectIndex = 0; effectIndex < actor.mFortifyEffects.size(); ++effectIndex)
+                    {
+                        const auto& effect = actor.mFortifyEffects[effectIndex];
+                        if (effectIndex) stream << ',';
+                        stream << "{\"spell\":\"" << escapeJson(effect.mSpell.serialize())
+                            << "\",\"actor_value\":" << unsigned(effect.mActorValue)
+                            << ",\"magnitude\":" << std::setprecision(17) << effect.mMagnitude
+                            << ",\"remaining\":" << effect.mRemaining << '}';
+                    }
+                    stream << ']';
+                }
                 if (mVersion >= 93 && !actor.mScrollChameleon.empty())
                 {
                     stream << ",\"scroll_chameleon\":[";

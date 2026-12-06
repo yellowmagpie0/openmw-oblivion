@@ -188,6 +188,7 @@ namespace MWWorld
     bool supportsOblivionSelfScroll(const ESMStore& store, const ESM4::Book& book);
     bool supportsOblivionScrollCast(const ESMStore& store, const ESM4::Book& book);
     bool releaseOblivionSelfScroll(MWBase::World& world, const ESM::FormKey& scroll);
+    void validateOblivionFortifyEffects(const ESMStore& store, const ESM4::RuntimeState& state);
     void validateOblivionSelfScrollEffects(const ESMStore& store, const ESM4::RuntimeState& state);
     std::string describeOblivionScroll(MWBase::World& world, const ConstPtr& item);
     bool selectOblivionScroll(MWBase::World& world, const Ptr& item, const Ptr& actor);

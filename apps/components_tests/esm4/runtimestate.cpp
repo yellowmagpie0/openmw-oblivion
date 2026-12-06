@@ -6989,6 +6989,36 @@ TEST(ESM4RuntimeState, FrostShell121PreservesBothModifiersAndDoesNotInferLegacyO
     EXPECT_EQ(old.mNativeActorValues[0].mValues, actor.mValues);
 }
 
+TEST(ESM4RuntimeState, FortifyEffectsKeepActorValuesAndIndependentRemainingTimes)
+{
+    auto state = makeState();
+    ESM4::RuntimeActorValues actor;
+    actor.mActor = state.mPlayer.mReference;
+    actor.mBase = ESM::FormKey::content("Oblivion.esm", 7);
+    actor.mOwner = ESM4::ActorValueOwner::Player;
+    actor.mValues[8].mModifiers[0] = 10.f;
+    actor.mValues[9].mModifiers[0] = 10.f;
+    actor.mFortifyEffects = {
+        { ESM::FormKey::content("Oblivion.esm", 0x177204), 8, 10.f, 599.f },
+        { ESM::FormKey::content("Oblivion.esm", 0x177206), 9, 10.f, 590.f },
+    };
+    state.mNativeActorValues = { actor };
+    const auto loaded = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
+    EXPECT_EQ(loaded.mNativeActorValues, state.mNativeActorValues);
+    EXPECT_EQ(loaded.serializeBinary(), state.serializeBinary());
+
+    auto& effects = state.mNativeActorValues.front().mFortifyEffects;
+    effects.push_back(actor.mFortifyEffects.front());
+    EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+    effects.pop_back();
+    state.mVersion = 123;
+    EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+    effects.clear();
+    const auto old = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
+    EXPECT_TRUE(old.mNativeActorValues.front().mFortifyEffects.empty());
+    EXPECT_EQ(old.mNativeActorValues.front().mValues, actor.mValues);
+}
+
 TEST(ESM4RuntimeState, PotionAttributes94KeepRepeatedSourcesAndDoNotInventLegacyOwnership)
 {
     auto state = makeState();

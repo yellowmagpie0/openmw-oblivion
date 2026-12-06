@@ -2301,13 +2301,125 @@ namespace MWWorld
         return true;
     }
 
+    namespace
+    {
+        struct ShrineBlessing
+        {
+            std::vector<ESM4::RuntimeFortifyEffect> mFortify;
+            std::array<float, 9> mRestoration{};
+            bool mCuresDisease = false;
+            const ESM4::EffectSetting* mPresentation = nullptr;
+        };
+
+        std::optional<ShrineBlessing> resolveShrineBlessing(const ESMStore& store, const ESM::FormKey& key)
+        {
+            if (!key.isContent() || key.mNamespace != "oblivion.esm"
+                || key.localId() < 0x177202 || key.localId() > 0x17720a)
+                return {};
+            const auto* spell = store.search<ESM4::Spell>(key);
+            if (!spell || (spell->mFlags & ESM4::Rec_Deleted) || !spell->mData || spell->mData->mType != 0)
+                return {};
+
+            ShrineBlessing result;
+            for (const auto& effect : spell->mEffects)
+            {
+                if (effect.mRange != 2 || effect.mArea != 0 || effect.mScriptEffect)
+                    return {};
+                const auto* definition = ingredientEffectDefinition(store, effect.mId);
+                if (!definition || !definition->mData)
+                    return {};
+                const auto& data = *definition->mData;
+                if (data.mSchool != 5 || data.mResistanceActorValue != -1 || data.mAssociatedForm)
+                    return {};
+
+                const auto av = effect.mActorValue;
+                if ((effect.mId == ESM::fourCC("FOAT") && av < 8)
+                    || (effect.mId == ESM::fourCC("FOHE") && av == 8)
+                    || (effect.mId == ESM::fourCC("FOSP") && av == 9))
+                {
+                    const bool attribute = av < 8;
+                    if (data.mFlags != (attribute ? 0x00101c72u : 0x01001c72u)
+                        || data.mAssociatedData != (attribute ? 0 : av)
+                        || effect.mMagnitude == 0 || effect.mDuration == 0
+                        || std::ranges::any_of(result.mFortify, [av](const auto& entry) { return entry.mActorValue == av; }))
+                        return {};
+                    if (result.mFortify.empty())
+                        result.mPresentation = definition;
+                    result.mFortify.push_back({ key, static_cast<std::uint8_t>(av),
+                        static_cast<float>(effect.mMagnitude), static_cast<float>(effect.mDuration) });
+                }
+                else if (effect.mId == ESM::fourCC("CUDI") && effect.mMagnitude == 0 && effect.mDuration == 0
+                    && data.mFlags == 0x9f0 && data.mAssociatedData == 0)
+                    result.mCuresDisease = true;
+                else if (effect.mDuration == 0
+                    && ((effect.mId == ESM::fourCC("REAT") && av < 8
+                            && data.mFlags == 0x00100870 && data.mAssociatedData == 0)
+                        || (effect.mId == ESM::fourCC("REHE") && av == 8
+                            && data.mFlags == 0x01000870 && data.mAssociatedData == av)))
+                    result.mRestoration[av] += static_cast<float>(effect.mMagnitude);
+                else
+                    return {};
+            }
+            if (result.mFortify.empty())
+                return {};
+            return result;
+        }
+    }
+
+    void validateOblivionFortifyEffects(const ESMStore& store, const ESM4::RuntimeState& state)
+    {
+        for (const auto& actor : state.mNativeActorValues)
+            for (const auto& effect : actor.mFortifyEffects)
+            {
+                const auto spell = resolveShrineBlessing(store, effect.mSpell);
+                if (!spell || !std::ranges::any_of(spell->mFortify, [&](const auto& authored) {
+                    return effect.mActorValue == authored.mActorValue && effect.mMagnitude == authored.mMagnitude
+                        && effect.mRemaining <= authored.mRemaining;
+                }))
+                    throw std::invalid_argument("Saved TES4 Fortify effect differs from the winning spell");
+            }
+    }
+
     bool World::castOblivionScriptedUtilitySpell(const Ptr& source, const ESM::FormKey& spellKey, const Ptr& target)
     {
         const bool targetsPlayer = target == getPlayerPtr();
         if (!mOblivionCombat || source.isEmpty() || target.isEmpty()
-            || source.getType() != ESM::REC_NPC_4 || (target.getType() != ESM::REC_NPC_4 && !targetsPlayer)
-            || !source.isInCell() || !target.isInCell() || source.getCell() != target.getCell()
-            || source.getClass().getCreatureStats(source).isDead()
+            || !source.isInCell() || !target.isInCell())
+            return false;
+        if (source.getType() == ESM::REC_ACTI4 && targetsPlayer
+            && (source.getCell() == target.getCell()
+                || (source.getCell()->isExterior() && target.getCell()->isExterior()
+                    && source.getCell()->getCell()->getWorldSpace() == target.getCell()->getCell()->getWorldSpace())))
+        {
+            const auto blessing = resolveShrineBlessing(mStore, spellKey);
+            const auto player = ESM::FormKey::dynamic("player", 1);
+            const auto* values = mOblivionCombat->findActorValues(player);
+            const auto* life = mOblivionCombat->findActorLife(player);
+            if (!blessing || !values || !life || life->mPhase != ESM4::ActorLifePhase::Alive)
+                return false;
+
+            std::vector<ESM4::RuntimePassiveAbility> diseases;
+            if (blessing->mCuresDisease && values->mPassiveAbilities)
+                for (const auto& ability : *values->mPassiveAbilities)
+                    if (ability.mSpellType == 1)
+                        diseases.push_back(ability);
+            const auto removals = resolveOblivionPlayerPassiveRemovalOrder(mStore, diseases);
+            mOblivionCombat->applyPlayerBlessing(*mPlayer, blessing->mFortify, blessing->mRestoration, removals,
+                resolveOblivionPlayerDynamicBaseSettings(mStore), getGodModeState());
+            const auto& presentation = *blessing->mPresentation;
+            const auto model = oblivionMagicEffectModel(presentation);
+            if (auto* animation = getAnimation(source); animation && !model.empty()
+                && MWBase::Environment::get().getResourceSystem()->getVFS()->exists(model))
+                animation->addEffect(model.value(), "shrine-blessing", false, {}, {}, false, false);
+            if (presentation.mData->mCastSound)
+                if (const auto* sound = mStore.search<ESM4::Sound>(*presentation.mData->mCastSound))
+                    MWBase::Environment::get().getSoundManager()->playSound3D(source, ESM::RefId(sound->mId), 1.f, 1.f);
+            Log(Debug::Info) << "TES4 shrine blessing: source=" << source.getCellRef().getFormKey().serialize()
+                             << " spell=" << spellKey.serialize();
+            return true;
+        }
+        if (source.getType() != ESM::REC_NPC_4 || (target.getType() != ESM::REC_NPC_4 && !targetsPlayer)
+            || source.getCell() != target.getCell() || source.getClass().getCreatureStats(source).isDead()
             || target.getClass().getCreatureStats(target).isDead())
             return false;
         const auto* spell = mStore.search<ESM4::Spell>(spellKey);

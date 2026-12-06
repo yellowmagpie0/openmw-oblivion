@@ -80,7 +80,8 @@ namespace ESM4
     // v95 retains Player greater-power daily-use history, without inventing
     // uses for older snapshots.
     // v115 records whether an arrow carried a charged bow enchantment at release.
-    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 123;
+    // v124 retains timed Fortify spell contributions and their remaining durations.
+    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 124;
 
     // v106: one Player-owned forward chair lifecycle. Clip clocks are independent
     // of actor locomotion; cold loading never replays entry or marker selection.
@@ -428,6 +429,16 @@ namespace ESM4
         friend bool operator==(const RuntimeTimedSpellMagnitude&, const RuntimeTimedSpellMagnitude&) = default;
     };
 
+    struct RuntimeFortifyEffect
+    {
+        ESM::FormKey mSpell;
+        std::uint8_t mActorValue = 0;
+        float mMagnitude = 0;
+        float mRemaining = 0;
+
+        friend bool operator==(const RuntimeFortifyEffect&, const RuntimeFortifyEffect&) = default;
+    };
+
     struct RuntimePotionLight
     {
         ESM::FormKey mPotion;
@@ -501,6 +512,7 @@ namespace ESM4
         std::optional<RuntimeTimedSpellMagnitude> mBuoyancy;
         // Frost Shell owns equal recoverable Defense and Resist Frost bonuses.
         std::optional<RuntimeTimedSpellMagnitude> mFrostShell;
+        std::vector<RuntimeFortifyEffect> mFortifyEffects;
 
         // v94: applications own their contributions independently of inventory.
         // A legacy attribute modifier never implies a potion or an expiry time.

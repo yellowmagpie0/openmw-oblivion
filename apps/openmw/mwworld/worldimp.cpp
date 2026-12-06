@@ -8486,6 +8486,7 @@ namespace MWWorld
                 throw std::runtime_error("Public flag override has no winning cell: " + key.serialize());
         }
         validateOblivionSelfScrollEffects(mStore, state);
+        validateOblivionFortifyEffects(mStore, state);
         validateOblivionPotionAttributes(mStore, state);
         validateOblivionPotionLight(mStore, state);
         for (const auto& actor : state.mNativeActorValues)
