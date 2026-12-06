@@ -1005,11 +1005,21 @@ stage 20. The scripted result placed one Key-Shaped Arrowhead in
 Fathis's tower chest. Bendu kept both pickpocketed keys and advanced to
 stage 22 by leaving the house through its front door.
 
-**Current checkpoint** — `ThievesArrowCommissionEarned.omwsave` in
+Wretched Aia took 20 gold for the secret-passage lead at Bravil's north
+entrance. Bendu used the stolen interior key on the North Wing route and
+Fathis's room door. He picked both level-30 chests on the first attempt.
+Reopening the unlocked chests let their scripts record both searches and
+advance the quest to stage 27. `ThievesArrowFathisChestsLooted` records
+Fathis's ownership on the loot, 21 lockpicks, and zero bounty.
+
+Bendu activated the movable pillar. The script played the opening
+animations for the pillar and the stone wall. He crouched through the
+opening and used Aren's Strange Key to enter the Wizard's Grotto.
+
+**Current checkpoint** — `ThievesArrowWizardGrottoEntry.omwsave` in
 `build/bruma-integration/replay/thieves-arrow-moving-messenger-fixed-82/user/saves/Bendu_Olo`.
-Investigate Fathis's quarters at Castle Bravil and continue through the
-secret passage to his tower. The fencing ledger is 743 of the 800 needed
-for the next commission.
+Reach Fathis's tower through the grotto and lair. The fencing ledger is
+743 of the 800 needed for the next commission.
 `ThievesBlindOngarVisit` places Lex in Castle Anvil's Private Quarters
 on his Anvil schedule. The Gray Fox's assignments remain open through
 the guildmaster handoff.
