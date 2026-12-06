@@ -67,7 +67,8 @@ namespace MWWorld
     void validateOblivionPotionAttributes(const ESMStore& store, const ESM4::RuntimeState& state);
     bool consumeOblivionPotionLight(World& world, const Ptr& item, const Ptr& actor, const ESM4::Potion& potion);
     void validateOblivionPotionLight(const ESMStore& store, const ESM4::RuntimeState& state);
-    bool consumeOblivionPotionInvisibility(World& world, const Ptr& item, const Ptr& actor, const ESM4::Potion& potion);
+    bool consumeOblivionSharedPotionEffect(World& world, const Ptr& item, const Ptr& actor, const ESM4::Potion& potion);
+    float oblivionPotionWaterBreathing(const Ptr& player);
 
     std::optional<std::array<float, 3>> resolveOblivionSpellRestoration(
         const ESMStore& store, const ESM4::Spell& spell);

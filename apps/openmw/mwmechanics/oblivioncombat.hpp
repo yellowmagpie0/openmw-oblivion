@@ -521,7 +521,7 @@ namespace MWMechanics
             bool essential, const ESM4::EssentialRecoverySettings& settings, bool godMode,
             const ESM::FormKey& source = {});
         std::optional<OblivionBreathUpdateResult> prepareBreathUpdate(const ESM4::RuntimeActorValues& values,
-            float duration, bool needsAir, const ESM4::SwimBreathSettings& settings) const;
+            float duration, bool needsAir, float potionWaterBreathing, const ESM4::SwimBreathSettings& settings) const;
         void publishBreathUpdate(const MWWorld::Ptr& actor, MWWorld::Player* player,
             const ESM::FormKey& key, const OblivionBreathUpdateResult& update, bool essential,
             const ESM4::EssentialRecoverySettings& recovery,

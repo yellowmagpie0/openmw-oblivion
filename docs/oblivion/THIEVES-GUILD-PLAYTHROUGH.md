@@ -1016,11 +1016,6 @@ Bendu activated the movable pillar. The script played the opening
 animations for the pillar and the stone wall. He crouched through the
 opening and used Aren's Strange Key to enter the Wizard's Grotto.
 
-**Current checkpoint** — `ThievesArrowWizardGrottoEntry.omwsave` in
-`build/bruma-integration/replay/thieves-arrow-moving-messenger-fixed-82/user/saves/Bendu_Olo`.
-Reach Fathis's tower through the grotto and lair. The fencing ledger is
-743 of the 800 needed for the next commission.
-
 Bendu crouched past the first Dremora and opened the level-20 grotto gate
 with Aren's Strange Key. `ThievesArrowGrottoPastDremora` records the next
 cave with full health. A conjurer spotted him during the crossing farther
@@ -1044,6 +1039,32 @@ attempt starts from `ThievesArrowGrottoPastDremora` and retrieves the
 Potion of the Sea placed in the conjurer's room (009B1E).
 All ten selected component tests and 1,172 engine tests passed in
 `arrow-grotto-water-57/verification.json`.
+
+Bendu took the Potion of the Sea, evaded the conjurers and returned to
+the shaft. The fork did not consume the dose using the inventory avatar.
+The isolated original game consumes one dose, raises current Water
+Breathing from 0 to 1, and leaves base Water Breathing at 0. A second
+dose raises the current value to 2. The original observations are in
+`arrow-grotto-water-original-15/original-potion-after.png` and
+`original-potion-overlap.png`. Both the actor value and the effect query
+returned to zero after the doses expired. The potion's winning effect
+lasts 45 seconds.
+
+The rebuilt game consumes one dose through the inventory and saves its
+timed effect. At z=−392, Bendu still had all 19 seconds of breath with
+29.24 seconds of Water Breathing left. A separate process loaded that
+underwater save, swam farther west, and resaved at z=−478 with 19 seconds
+of breath and 21.60 seconds of Water Breathing left. Both saves have zero
+doses and zero bounty. All 1,172 selected engine tests passed in
+`arrow-grotto-potion-58/verification.json`.
+
+**Current checkpoint** — `ThievesArrowWaterBreathingColdWestShelf.omwsave`
+in `build/bruma-integration/replay/thieves-arrow-grotto-potion-cold-86/user/saves/Bendu_Olo`.
+The pre-dose save is `ThievesArrowShaftLipBeforeDrink.omwsave` in
+`thieves-arrow-grotto-potion-84`. Swim through the submerged passage and
+reach Fathis's tower through the lair. The fencing ledger is 743 of the
+800 needed for the next commission.
+
 `ThievesBlindOngarVisit` places Lex in Castle Anvil's Private Quarters
 on his Anvil schedule. The Gray Fox's assignments remain open through
 the guildmaster handoff.

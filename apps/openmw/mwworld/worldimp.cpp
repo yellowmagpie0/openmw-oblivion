@@ -2758,7 +2758,10 @@ namespace MWWorld
             && resident.getClass().getCreatureStats(resident).getMagicEffects()
                 .getOrDefault(ESM::MagicEffect::Invisibility).getMagnitude() > 0.f)
             return 1.0;
-        return mOblivionCombat->getScriptActorValue(key, value, base, disabled, mStore);
+        const double native = mOblivionCombat->getScriptActorValue(key, value, base, disabled, mStore);
+        if (value == 55 && !base && !disabled && key == ESM::FormKey::dynamic("player", 1))
+            return native + oblivionPotionWaterBreathing(resident);
+        return native;
     }
 
     const ESM4::RuntimeReferenceState* World::findOblivionSavedReference(const ESM::FormKey& key) const
@@ -6947,7 +6950,7 @@ namespace MWWorld
         }
         if (consumeOblivionPotionAttributes(*this, item, actor)) return true;
         if (consumeOblivionPotionLight(*this, item, actor, *potion)) return true;
-        if (consumeOblivionPotionInvisibility(*this, item, actor, *potion)) return true;
+        if (consumeOblivionSharedPotionEffect(*this, item, actor, *potion)) return true;
         if (mOblivionScriptManager && mOblivionScriptManager->consumeInstantScriptedPotion(item, actor, *potion))
             return true;
         const auto amounts = resolveOblivionPotionRestoration(mStore, *potion);

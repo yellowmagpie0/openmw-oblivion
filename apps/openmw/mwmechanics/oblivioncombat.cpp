@@ -4938,7 +4938,7 @@ namespace MWMechanics
     }
 
     std::optional<OblivionBreathUpdateResult> OblivionCombatService::prepareBreathUpdate(
-        const ESM4::RuntimeActorValues& values, float duration, bool needsAir,
+        const ESM4::RuntimeActorValues& values, float duration, bool needsAir, float potionWaterBreathing,
         const ESM4::SwimBreathSettings& settings) const
     {
         if (!std::isfinite(duration) || duration < 0.f)
@@ -4960,8 +4960,9 @@ namespace MWMechanics
             return OblivionBreathUpdateResult{maximum, maximum, 0.f, false};
         // Original HighProcess construction/reset stores 20 at process+238.
         // Older native saves have no timer until this process is first adopted.
+        const bool waterBreathing = static_cast<float>(integer(55)) + potionWaterBreathing != 0.f;
         const auto update = ESM4::updateSwimBreath(
-            findActorBreath(values.mActor).value_or(20.f), maximum, duration, integer(55));
+            findActorBreath(values.mActor).value_or(20.f), maximum, duration, waterBreathing);
         const float damage = update.mDrowning
             ? ESM4::drowningDamage(ESM4::combatBaseValue(values.mValues[8].mBase), duration, settings) : 0.f;
         return OblivionBreathUpdateResult{update.mRemaining, maximum, damage, update.mDrowning};
@@ -4999,7 +5000,7 @@ namespace MWMechanics
         const ESM4::SwimBreathSettings& settings, const ESM4::EssentialRecoverySettings& recovery)
     {
         const auto& values = nonPlayerValues(actor);
-        const auto update = prepareBreathUpdate(values, duration, needsAir, settings);
+        const auto update = prepareBreathUpdate(values, duration, needsAir, 0.f, settings);
         if (update)
             publishBreathUpdate(actor, nullptr, values.mActor, *update, essential, recovery, {});
         return update;
@@ -5011,7 +5012,8 @@ namespace MWMechanics
         const ESM4::PlayerDynamicBaseSettings& playerBase, bool godMode)
     {
         const auto& values = playerValues();
-        const auto update = prepareBreathUpdate(values, duration, needsAir && !godMode, settings);
+        const auto update = prepareBreathUpdate(values, duration, needsAir && !godMode,
+            MWWorld::oblivionPotionWaterBreathing(player.getPlayer()), settings);
         if (update)
             publishBreathUpdate(player.getPlayer(), &player, values.mActor, *update, essential, recovery, playerBase);
         return update;

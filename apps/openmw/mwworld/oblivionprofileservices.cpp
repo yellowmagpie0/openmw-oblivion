@@ -1475,6 +1475,17 @@ namespace MWWorld
             invisibility.mIcon.set(std::string_view("Magic/illusion_icons/invisibility_illusion.dds"));
             store.insertStatic(invisibility);
         }
+        if (store.get<ESM::MagicEffect>().search(ESM::MagicEffect::WaterBreathing) == nullptr)
+        {
+            ESM::MagicEffect waterBreathing;
+            waterBreathing.blank();
+            waterBreathing.mId = ESM::MagicEffect::WaterBreathing;
+            waterBreathing.mName = "Water Breathing";
+            waterBreathing.mData.mSchool = ESM::Skill::Alteration;
+            waterBreathing.mData.mFlags = ESM::MagicEffect::CastSelf | ESM::MagicEffect::NoMagnitude;
+            waterBreathing.mIcon.set(std::string_view("Magic/alteration_icons/water_breathing_alteration.dds"));
+            store.insertStatic(waterBreathing);
+        }
 
         static const std::array nativeSkillIds{ ESM::Skill::Armorer, ESM::Skill::Athletics,
             ESM::Skill::LongBlade, ESM::Skill::Block, ESM::Skill::BluntWeapon, ESM::Skill::HandToHand,

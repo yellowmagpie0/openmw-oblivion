@@ -2899,6 +2899,9 @@ namespace MWWorld
                     case ESM::fourCC("WKFI"): return std::int64_t(!values->mFireWeakness.empty());
                     case ESM::fourCC("LGHT"): return std::int64_t(!values->mPotionLightEffects.empty());
                     case ESM::fourCC("WABR"):
+                        return std::int64_t(values->mBuoyancy.has_value()
+                            || (values->mOwner == ESM4::ActorValueOwner::Player
+                                && oblivionPotionWaterBreathing(mWorld.getPlayerPtr()) > 0.f));
                     case ESM::fourCC("FTHR"): return std::int64_t(values->mBuoyancy.has_value());
                     default: return std::int64_t(0);
                 }
