@@ -106,8 +106,8 @@ namespace ESM4
         std::int32_t baseValue, std::int32_t condition, std::int32_t maxCondition, float costMultiplier = 0.9f);
     std::int32_t rechargeCost(float charge, float maxCharge, float costMultiplier = 1.f);
     std::int32_t trainingCost(std::int32_t currentSkill, float costMultiplier = 10.f);
-    float lockpickAutoChance(std::int32_t security, float agility, float luck, std::int32_t lockLevel,
-        float autoBase = 45.f, float difficultyMultiplier = 0.3f, float autoOffset = -4.f);
+    float lockpickAutoChance(std::int32_t security, std::int32_t tumblers, float autoBase,
+        float difficultyMultiplier, float autoOffset);
 }
 
 #endif

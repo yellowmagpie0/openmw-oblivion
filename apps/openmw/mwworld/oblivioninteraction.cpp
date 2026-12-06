@@ -1613,7 +1613,7 @@ namespace MWWorld
                 while (ptr.getCellRef().isLocked())
                 {
                     const std::optional<ESM::FormKey> lockpick = mStore.findEsm4FormKey("Lockpick");
-                    if (!lockpick || oblivionPlayerItemCount(*lockpick) <= 0)
+                    if (ptr.getCellRef().getLockLevel() >= 100 || !lockpick || oblivionPlayerItemCount(*lockpick) <= 0)
                     {
                         message("Locked (level " + std::to_string(std::max(0, ptr.getCellRef().getLockLevel())) + ")");
                         report("locked");
@@ -1653,11 +1653,24 @@ namespace MWWorld
                     }
                     if (oblivionPlayerItemCount(*lockpick) <= 0 || !ptr.getCellRef().isLocked())
                         return;
-                    const MWMechanics::CreatureStats& stats = player.getClass().getCreatureStats(player);
+                    const auto setting = [this]<class T>(std::string_view editorId, T fallback) {
+                        const auto settingKey = mStore.findEsm4FormKey(editorId);
+                        const auto* gmst = settingKey ? mStore.search<ESM4::GameSetting>(*settingKey) : nullptr;
+                        const auto* value = gmst ? std::get_if<T>(&gmst->mData) : nullptr;
+                        return value ? *value : fallback;
+                    };
+                    constexpr std::array<std::pair<std::string_view, std::int32_t>, 4> lockThresholds{{
+                        { "iLockLevelMaxVeryEasy", 7 }, { "iLockLevelMaxEasy", 20 },
+                        { "iLockLevelMaxAverage", 40 }, { "iLockLevelMaxHard", 80 },
+                    }};
+                    const auto category = std::ranges::find_if(lockThresholds, [&](const auto& threshold) {
+                        return ptr.getCellRef().getLockLevel() <= setting(threshold.first, threshold.second);
+                    });
+                    const auto tumblers = static_cast<std::int32_t>(category - lockThresholds.begin() + 1);
                     const float chance = ESM4::lockpickAutoChance(
-                        static_cast<int>(player.getClass().getSkill(player, ESM::Skill::Security)),
-                        stats.getAttribute(ESM::Attribute::Agility).getModified(),
-                        stats.getAttribute(ESM::Attribute::Luck).getModified(), ptr.getCellRef().getLockLevel());
+                        static_cast<int>(player.getClass().getSkill(player, ESM::Skill::Security)), tumblers,
+                        setting("fLockPickAutoBase", 50.7f), setting("fLockPickAutoDifficulty", 0.45f),
+                        setting("fLockPickAutoOffset", -4.f));
                     state.mCustomState["lockpick_auto_chance"] = static_cast<double>(chance);
                     std::int64_t attempts = 0;
                     if (const auto previous = state.mCustomState.find("lockpick_auto_attempts");

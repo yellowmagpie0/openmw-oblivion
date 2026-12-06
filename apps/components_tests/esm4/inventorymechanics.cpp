@@ -12,6 +12,13 @@
 
 namespace
 {
+    TEST(ESM4InventoryMechanics, AutoAttemptUsesEachRemainingTumbler)
+    {
+        // Original 548A60 with the installed master's Auto Attempt settings.
+        EXPECT_NEAR(ESM4::lockpickAutoChance(36, 4, 45.f, 0.3f, -4.f), 5.695f, 0.01f);
+        EXPECT_NEAR(ESM4::lockpickAutoChance(36, 1, 45.f, 0.3f, -4.f), 51.8f, 0.01f);
+    }
+
     TEST(ESM4Repair, OriginalAmountUsesWinningMasterInsteadOfCompiledMultiplier)
     {
         ESM4::RepairSettings settings;
@@ -444,10 +451,10 @@ namespace
         EXPECT_EQ(ESM4::trainingCost(0), 0);
         EXPECT_EQ(ESM4::trainingCost(99), 990);
         EXPECT_EQ(ESM4::trainingCost(100), 0);
-        EXPECT_EQ(ESM4::lockpickAutoChance(0, 0.f, 0.f, 100), 0.f);
-        EXPECT_EQ(ESM4::lockpickAutoChance(100, 100.f, 100.f, 0), 100.f);
-        EXPECT_GT(ESM4::lockpickAutoChance(75, 60.f, 55.f, 25),
-            ESM4::lockpickAutoChance(25, 60.f, 55.f, 75));
+        EXPECT_EQ(ESM4::lockpickAutoChance(0, 5, 45.f, 0.3f, -4.f), 0.f);
+        EXPECT_EQ(ESM4::lockpickAutoChance(100, 1, 100.f, 0.3f, -4.f), 100.f);
+        EXPECT_GT(ESM4::lockpickAutoChance(75, 2, 45.f, 0.3f, -4.f),
+            ESM4::lockpickAutoChance(25, 4, 45.f, 0.3f, -4.f));
     }
 }
 

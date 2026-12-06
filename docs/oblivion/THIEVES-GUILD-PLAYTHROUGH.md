@@ -1386,7 +1386,26 @@ and corrected reload. The runtime build and all 1,172 selected engine
 tests passed in `heist-library-alarm-72/verification.json`. The executable
 SHA-256 begins `5fe0b59d1c31`.
 
-**Current checkpoint** — `ThievesHeistLibraryAlarmFixed.omwsave` in
-`build/bruma-integration/replay/thieves-heist-alarm-fixed-103/user/saves/Bendu_Olo`.
-Escape through Ocato's chute and verify its fall reset, then return the
+## Ocato's chambers
+
+Bendu picked the lock at the top of the library spiral and the lock
+between the private quarters and Ocato's chambers. He opened the
+level-20 office lock and crouched through the northern passage. The
+level-70 door (0B98D6) spent six picks without a chance of opening in the
+baseline. Its lock record supplies no key.
+
+The original Auto Attempt handler at 005B0260 calls the odds routine at
+00548A60 with Security and the number of unset tumblers. The rebuilt
+game uses those odds and the winning game settings. The original
+difficulty thresholds give this lock four tumblers. From an earlier
+earned save with 13 picks, Bendu opened the door on the first attempt
+with a 5.9% chance. `HeistOcatoLockEvidence.json` checks both door
+states, the saved odds, the pick counts, and the unchanged trespass
+bounty. All 19 selected component tests passed in
+`heist-lockpick-components-76/verification.json`. The replay executable
+SHA-256 begins `94cbe1c09379`.
+
+**Current checkpoint** — `ThievesHeistBeforeChute.omwsave` in
+`build/bruma-integration/replay/thieves-heist-full-picks-105/user/saves/Bendu_Olo`.
+Escape through the chute and verify its fall reset, then return the
 scroll and complete the guildmaster handoff.

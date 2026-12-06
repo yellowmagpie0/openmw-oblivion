@@ -340,12 +340,12 @@ namespace ESM4
         return std::max(0, static_cast<std::int32_t>(std::lround(currentSkill * costMultiplier)));
     }
 
-    float lockpickAutoChance(std::int32_t security, float agility, float luck, std::int32_t lockLevel,
-        float autoBase, float difficultyMultiplier, float autoOffset)
+    float lockpickAutoChance(std::int32_t security, std::int32_t tumblers, float autoBase,
+        float difficultyMultiplier, float autoOffset)
     {
-        const float actorSkill = std::clamp(static_cast<float>(security), 0.f, 100.f)
-            + 0.2f * std::clamp(agility, 0.f, 100.f) + 0.1f * std::clamp(luck, 0.f, 100.f);
-        const float difficulty = std::max(0, lockLevel) * (1.f + difficultyMultiplier);
-        return std::clamp(autoBase + actorSkill + autoOffset - difficulty, 0.f, 100.f);
+        const double skill = std::min(security, 100);
+        const double singleTumbler = (autoBase + skill * difficultyMultiplier) / 100.0;
+        const double chance = 100.0 * std::pow(singleTumbler, tumblers) + autoOffset;
+        return static_cast<float>(std::clamp(chance, 0.0, 100.0));
     }
 }
