@@ -1189,5 +1189,26 @@ saves.
 **Current checkpoint** — `ThievesHeistFencingThreshold.omwsave` in
 `build/bruma-integration/replay/thieves-boots-diary-native-read-cold-88/user/saves/Bendu_Olo`.
 Meet Amusei and play The Ultimate Heist through the guildmaster handoff.
-The boots' enchantment and the chute's scripted fall reset remain open
-for the Heist escape.
+The chute's scripted fall reset remains open for the Heist escape.
+
+## Boots of Springheel Jak enchantment
+
+In the isolated original game, equipping the boots raised current
+Acrobatics from 5 to 55 while base Acrobatics stayed at 5. Unequipping
+returned the current value to 5. The winning apparel enchantment
+(0055AD) grants Fortify Acrobatics 50. The original observations are in
+`boots-diary-original-16/original-boots-equipped-verified.png` and
+`original-boots-unequipped.png`.
+
+The fork now derives the player's constant Fortify Skill effects from
+equipped apparel. The same contribution applies to native current-value
+queries and the skill projection used by movement and the character
+sheet. Equipped inventory supplies the contribution on each reload.
+
+The rebuilt candidate loaded the older crypt save at 88 Acrobatics,
+returned to 38 when Bendu took off the boots, and restored 88 when he
+put them back on. A fresh process loaded the new save at 88. The saved
+base was 38 throughout and the native modifier ledger was unchanged.
+`BootsFortifyApparelReplayEvidence.json` checks all five saves. The
+candidate SHA-256 begins `b9547ab1fc5c`. The engine build and all 1,172
+selected tests passed in `boots-apparel-fortify-64/verification.json`.
