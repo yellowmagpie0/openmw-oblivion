@@ -1281,8 +1281,14 @@ comparison. The runtime build and all 1,172 selected engine tests passed
 in `heist-forward-jump-67/verification.json`. The game executable SHA-256
 begins `48a8938c80d6`.
 
-**Current checkpoint** — `ThievesHeistCatacombsBalcony.omwsave` in
+Bendu crossed the balcony to the push block (09EA68), which opened the
+iron gate (09EA67). He dropped to the lower floor, ran from the pursuing
+skeletons, and used the stone door (09EA66) into the Hall of Epochs.
+`HeistCatacombsGateEvidence.json` checks the switch, transition, and
+three earned saves. Stage 55, the boots, the special arrow, 20 iron
+arrows, and zero bounty carried through. The Catacombs added no kills.
+
+**Current checkpoint** — `ThievesHeistEnteredHallOfEpochs.omwsave` in
 `build/bruma-integration/replay/thieves-heist-jump-baseline-94/user/saves/Bendu_Olo`.
-Open the Catacombs gate and cross the Hall of Epochs into the palace.
-Elder Scroll recovery, the chute's scripted fall reset, and the
-guildmaster handoff remain open.
+Open the Keyhole Pillar and enter the palace. Elder Scroll recovery, the
+chute's scripted fall reset, and the guildmaster handoff remain open.
