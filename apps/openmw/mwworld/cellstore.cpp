@@ -1311,7 +1311,12 @@ namespace MWWorld
         mHasState = true;
 
         if (!mCellVariant.isExterior() && mCellVariant.hasWater())
-            mWaterLevel = state.mWaterLevel;
+        {
+            // Older TES4 saves stored the missing-height sentinel for flooded interiors.
+            mWaterLevel = mCellVariant.isEsm4() && state.mWaterLevel == ESM4::Cell::sInvalidWaterLevel
+                ? mCellVariant.getWaterHeight()
+                : state.mWaterLevel;
+        }
 
         mLastRespawn = MWWorld::TimeStamp(state.mLastRespawn);
     }

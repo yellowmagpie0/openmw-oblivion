@@ -263,6 +263,9 @@ void ESM4::Cell::load(ESM4::Reader& reader)
     {
         mWaterHeight = sInvalidWaterLevel;
     }
+    constexpr auto wetInterior = CELL_Interior | CELL_HasWater;
+    if (isTES4 && (mCellFlags & wetInterior) == wetInterior && mWaterHeight == sInvalidWaterLevel)
+        mWaterHeight = 0.f;
     mReaderContext = reader.getContext();
 }
 

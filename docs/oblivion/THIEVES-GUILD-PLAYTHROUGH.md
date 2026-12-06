@@ -1020,6 +1020,30 @@ opening and used Aren's Strange Key to enter the Wizard's Grotto.
 `build/bruma-integration/replay/thieves-arrow-moving-messenger-fixed-82/user/saves/Bendu_Olo`.
 Reach Fathis's tower through the grotto and lair. The fencing ledger is
 743 of the 800 needed for the next commission.
+
+Bendu crouched past the first Dremora and opened the level-20 grotto gate
+with Aren's Strange Key. `ThievesArrowGrottoPastDremora` records the next
+cave with full health. A conjurer spotted him during the crossing farther
+in. Bendu reached the flooded shaft without attacking.
+
+The grotto (0863F8) sets the water flag and omits the height subrecord.
+The old game saved −200000 as the height, and Bendu fell onto rocks
+instead of swimming. In the isolated original replay, the player could
+swim with a draining breath meter below z=−400 and settled at z=−5 when
+placed above the surface. The measurements are in
+`arrow-grotto-water-original-15/original-underwater-position.png` and
+`original-water-surface-position.png`.
+
+Flooded Oblivion interiors now default to a surface at z=0 when the
+height is missing. Loading an older save replaces the missing-height
+sentinel with the cell's resolved height. The cold run
+`thieves-arrow-grotto-water-fixed-83` resaved the same grotto state at
+z=0 water height and let Bendu swim and dive with the breath meter visible.
+The first dive ran out of air while looking for the passage. The next
+attempt starts from `ThievesArrowGrottoPastDremora` and retrieves the
+Potion of the Sea placed in the conjurer's room (009B1E).
+All ten selected component tests and 1,172 engine tests passed in
+`arrow-grotto-water-57/verification.json`.
 `ThievesBlindOngarVisit` places Lex in Castle Anvil's Private Quarters
 on his Anvil schedule. The Gray Fox's assignments remain open through
 the guildmaster handoff.

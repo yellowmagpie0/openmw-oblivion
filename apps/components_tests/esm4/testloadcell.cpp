@@ -167,3 +167,25 @@ TEST(ESM4CellOwnership, RankConsumptionPreservesFollowingSubrecord)
     ASSERT_EQ(cell.mOwnershipRank, 5);
     EXPECT_EQ(cell.mEditorId, "Ranked");
 }
+
+TEST(ESM4CellWater, OblivionWetInteriorDefaultsToZero)
+{
+    std::vector<std::uint8_t> wet;
+    sub(wet, "DATA", {ESM4::CELL_Interior | ESM4::CELL_HasWater});
+    EXPECT_FLOAT_EQ(load(wet).mWaterHeight, 0.f);
+
+    std::vector<std::uint8_t> height;
+    append(height, -240.f);
+    sub(wet, "XCLW", height);
+    EXPECT_FLOAT_EQ(load(wet).mWaterHeight, -240.f);
+}
+
+TEST(ESM4CellWater, LeavesDryInteriorsAndExteriorsWithoutAHeight)
+{
+    for (const auto flags : { ESM4::CELL_Interior, ESM4::CELL_HasWater })
+    {
+        std::vector<std::uint8_t> payload;
+        sub(payload, "DATA", {static_cast<std::uint8_t>(flags)});
+        EXPECT_FLOAT_EQ(load(payload).mWaterHeight, ESM4::Cell::sInvalidWaterLevel);
+    }
+}
