@@ -1355,7 +1355,21 @@ six earned saves. The runtime build and all 1,172 selected engine tests
 passed in `heist-reading-chair-70/verification.json`. The game executable
 SHA-256 begins `1fe2281f9265`.
 
-**Current checkpoint** — `ThievesHeistScrollDelivered.omwsave` in
-`build/bruma-integration/replay/thieves-heist-chair-100/user/saves/Bendu_Olo`.
-Taking the scroll moved it to inventory but left the heist at stage 87.
-Verify the pickup script, the chute's fall reset, and the guildmaster handoff.
+## Taking the Elder Scroll
+
+Taking the scroll from the reader put it in Bendu's inventory, but left
+the script and its locals on the empty world reference. The heist stayed
+at stage 87. Placed books with an OnAdd handler can now transfer their
+existing script instance through the same pickup transaction as other
+scripted inventory items.
+
+The rebuilt game loaded the earned delivery save. Bendu took the scroll
+while seated, and its OnAdd ran once under the inventory item's identity.
+The heist advanced to stage 100. `HeistElderScrollPickupEvidence.json`
+checks the world copy, item and script ownership, and journal in all
+three saves. The replay executable SHA-256 begins `c9a0f8239755`.
+
+**Current checkpoint** — `ThievesHeistElderScrollTaken.omwsave` in
+`build/bruma-integration/replay/thieves-heist-scroll-101/user/saves/Bendu_Olo`.
+Escape through Ocato's chute and verify its fall reset, then return the
+scroll and complete the guildmaster handoff.
