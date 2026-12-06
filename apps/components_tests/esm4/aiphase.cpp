@@ -66,3 +66,15 @@ TEST(ESM4AIPhase, ServiceTravelWaitsAtTheDestinationForClosingTime)
     EXPECT_EQ(ESM4::advancePackagePhase(state, { .mElapsedSeconds = 3600.f }).mTo, ESM4::PackagePhase::Wait);
     EXPECT_EQ(ESM4::advancePackagePhase(state, { .mElapsedSeconds = 39600.f }).mTo, ESM4::PackagePhase::Complete);
 }
+
+TEST(ESM4AIPhase, PlayerGreetingCompletesFindWhenDialogueCloses)
+{
+    auto state = ESM4::beginPackagePhase(selection(ESM4::AIPackageType::Find), {}, {});
+    state.mPhase = ESM4::PackagePhase::ReadyForDialogue;
+    state.mBoundary = ESM4::PhaseBoundary::ReadyForDialogue;
+
+    EXPECT_EQ(ESM4::advancePackagePhase(state, {}).mTo, ESM4::PackagePhase::ReadyForDialogue);
+    const auto completed = ESM4::advancePackagePhase(state, { .mActionCompleted = true });
+    EXPECT_EQ(completed.mTo, ESM4::PackagePhase::Complete);
+    EXPECT_EQ(state.mBoundary, ESM4::PhaseBoundary::None);
+}

@@ -336,11 +336,32 @@ passed in `priory-apparition-build-01/verification.json`. The live
 executable SHA-256 is
 `a96567f754d9aef6131a2533cb98757d354429bedb2df5d89aa103a5748c5a36`.
 
+All eight defeats ran in `knights-priory-resurrection-clean-48`.
+Amiel kept his scripted Find package after the opening greeting. His
+last GetUp then failed repeatedly at `EscortWaitingWave` and Bendu
+could not move, even after the timer opened the alcove. The original
+probe `original-knights-priory-find-50` observed that Amiel was waiting
+during the greeting and used Travel with normal `IsWaiting` false
+after it closed.
+
+Closing a Find greeting now completes the package and releases the
+script override. The fresh `knights-priory-find-fresh-52` replay
+selected Amiel's Travel package at stage 30 when Bendu closed the menu.
+The stalled save in `knights-priory-find-recovery-51` also released
+Find and advanced Amiel's GetUp to state 5. It then hit a renderer
+ownership error during that recovery. The phase regression failed in
+`priory-find-red-01` and passed alongside 23 focused component and 96
+focused engine tests in `priory-find-green-02-components` and
+`priory-find-green-02-engine`. The full inventories passed all 3,363
+component, 2,437 engine and 646 Python tests in `priory-components-06`,
+`priory-integration-04` and `priory-python-05`. The live executable
+SHA-256 is
+`c3bc15ba2271c69b9f29bbc6edcec690b2dd8a15baeca548840d6cc5cf47102e`.
+
 ## Remaining acceptance
 
-All eight defeats ran in `knights-priory-resurrection-clean-48`.
-Continue from `KnightsPrioryAmielGetUpStall`. Sir Amiel's GetUp failed
-while evaluating the stock `EscortWaitingWave` condition. Verify his
-recovery and the opening of the Cuirass alcove. Later relic quests,
-their alternate orders, the final battle, post-completion state, and
-the wayshrine casting presentation remain open.
+Continue from `KnightsPrioryAmielGetUpStall` in
+`knights-priory-resurrection-clean-48`. Resolve the renderer ownership
+error, verify Amiel's recovery, and claim the Cuirass. Later relic
+quests, their alternate orders, the final battle, post-completion state,
+and the wayshrine casting presentation remain open.

@@ -8129,9 +8129,9 @@ namespace MWMechanics
                 stopMovement(actor);
                 return true;
             }
-            if (find && live.mSelectionCheckTimer > 0.f)
-                return true;
             const auto previous = live.mState.mPackage;
+            if (find)
+                transitionPackage(actor, live, { .mActionCompleted = true });
             select(actor, live, false);
             if (live.mState.mPackage != previous || find)
                 return true;

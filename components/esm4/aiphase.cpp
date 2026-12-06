@@ -184,6 +184,9 @@ namespace ESM4
                 state.mActionReserved = false;
                 return { from, from, PhaseBoundary::None, "interrupted" };
             case PackagePhase::ReadyForDialogue:
+                if (state.mPackageType == AIPackageType::Find && input.mActionCompleted)
+                    return transition(PackagePhase::Complete, "dialogue-complete");
+                return { from, from, state.mBoundary, "boundary" };
             case PackagePhase::WaitingForM16Action:
             case PackagePhase::ReadyForM15Combat:
             case PackagePhase::Stalled:
