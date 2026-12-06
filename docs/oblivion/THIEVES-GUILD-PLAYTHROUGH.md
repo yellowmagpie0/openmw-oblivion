@@ -1250,7 +1250,20 @@ checks both linked wheel sequences, the two transitions, and seven earned
 saves. Bendu still had the sewer key, the Arrow of Extrication, 20
 lockpicks, 1,012 fenced gold, and zero bounty at the Old Way entrance.
 
-**Current checkpoint** — `ThievesHeistEnteredOldWay.omwsave` in
+## The Old Way annexes
+
+Bendu edged past the swinging-mace plate, then used his bow on two
+skeletons that blocked narrow passages. He entered the upper annex
+through 00CB30, picked its level-20 lock (00C8DC), and crossed the
+short connecting room to the lower annex. He evaded the creatures
+there and entered the Lost Catacombs through the wooden door (00C8DE).
+
+`HeistLostCatacombsEntryEvidence.json` checks the four earned saves and
+door transitions. The heist remains at stage 55. Bendu has the boots,
+the Arrow of Extrication, 20 iron arrows, 20 lockpicks, and zero bounty.
+
+**Current checkpoint** — `ThievesHeistLostCatacombs.omwsave` in
 `build/bruma-integration/replay/thieves-heist-slough-93/user/saves/Bendu_Olo`.
-Follow the Old Way into the palace. Elder Scroll recovery, the chute's
-scripted fall reset, and the guildmaster handoff remain open.
+Cross the Catacombs and open the way from the Hall of Epochs into the
+palace. Elder Scroll recovery, the chute's scripted fall reset, and the
+guildmaster handoff remain open.
