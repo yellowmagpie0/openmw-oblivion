@@ -296,10 +296,39 @@ title without a destination and retained the open staircase. Captures
 the HUD and journal. The live executable SHA-256 is
 `160349eda624ba2681683f236f719c6020c15e55b05c5481621abe62325f561d`.
 
+### The undercroft trial
+
+Bendu walked down the opened staircase and through the basement.
+In `knights-priory-guidance-fixed-45`, the undercroft trigger summoned
+the knights at stage 25. Sir Amiel challenged Bendu, who defeated Sir
+Gregory with the Fine Steel Longsword. Gregory's death ran the quest
+script, but it stalled on `Resurrect 1`. The earned save
+`KnightsPrioryGregoryResurrectionStall` retains the corpse and stage 30.
+
+In `original-knights-priory-trial-46`, the scratch probe used the
+console to enter the undercroft and kill Gregory after the ordinary
+greeting. The trial script raised him as a ghost and he stayed out of
+combat. The original executable's keep-state branch restores Health
+and enters GetUp. Its 3,840-path instruction probe was rerun in
+`build/oblivion-compat/knights/priory-resurrection-oracle-01`.
+
+The fork now preserves attached actors' state through resurrection,
+uses their existing GetUp controller, and clears the dead actor's
+stale combat controller. In `knights-priory-resurrection-clean-48`,
+the stalled save resumed without input. Gregory stood up, returned to
+his place, and stayed out of combat while Amiel called Sir Casimir.
+`KnightsPrioryCasimirDuelStarted` retains Gregory's equipment and one
+recorded death. Casimir targets Bendu and Gregory has no combat target.
+The save audit is `priory-resurrection-oracle-01/fixed-recovery.json`.
+Nine focused tests passed in `priory-resurrection-engine-03/verification.json`. The live
+executable SHA-256 is
+`cbe48704b1037f8fb42ea7039f92c3166ea4dbafc86c3ef667db359a199a2330`.
+
 ## Remaining acceptance
 
-Continue from the opened seal in `knights-priory-guidance-fixed-45`.
-Check the eight duels, claiming the Cuirass, the later relic quests and
-their alternative orders, and the final battle and post-completion
-state. The shrine casting presentation remains open. Check save and
-reload at transitions that change the active route.
+Continue from `KnightsPrioryCasimirDuelStarted` in
+`knights-priory-resurrection-clean-48`. Finish the individual duels,
+claim the Cuirass, and check the later relic quests and their alternate
+orders, the final battle, and post-completion state. The shrine casting
+presentation and the Priory ghosts' translucent appearance remain open.
+Check save and reload at transitions that change the active route.

@@ -6692,18 +6692,37 @@ namespace MWWorld
             return false;
         const auto key = actor.getCellRef().getFormKey();
         const auto* values = mOblivionCombat->findActorValues(key);
-        if (!values || !mOblivionCombat->findActorLife(key))
+        const auto* life = mOblivionCombat->findActorLife(key);
+        if (!values || !life)
             return false;
         if (actor == getPlayerPtr())
             throw std::invalid_argument("native Player resurrection world reset is not implemented");
-        if (!values->mMeleeParalysis.empty())
-            throw std::invalid_argument("native resurrection with owned paralysis requires effect reset support");
         const bool attached = actor.getRefData().getBaseNode() != nullptr && actor.isInCell()
             && mWorldScene && mWorldScene->isCellActive(*actor.getCell());
         // Original5F6020 only preserves the process when all three predicates
         // (body, cell, attached cell) hold. Inactive Resurrect1 is a full reset.
         if (preserveState && attached)
-            throw std::invalid_argument("native attached preserve-state resurrection is not implemented");
+        {
+            const bool wasDead = life->mPhase == ESM4::ActorLifePhase::Dead;
+            const bool essential = actor.getClass().isEssential(actor);
+            const auto settings = essential
+                ? resolveOblivionEssentialRecoverySettings(mStore) : ESM4::EssentialRecoverySettings{};
+            auto* reference = adoptOblivionActorLife(actor);
+            mOblivionCombat->reviveNonPlayerPreservingState(actor, essential, settings);
+            // The dead actor's directed controller can outlive its melee engagement in a saved game.
+            if (wasDead)
+            {
+                executeOblivionStopCombat(actor);
+                if (mOblivionAi)
+                    mOblivionAi->clearCombatRoute(actor);
+            }
+            mOblivionCombat->setProcessKnockedState(key, 3); // Continue through the existing GetUp controller.
+            if (reference)
+                reference->mCustomState.erase("obscript.dead");
+            return true;
+        }
+        if (!values->mMeleeParalysis.empty())
+            throw std::invalid_argument("native resurrection with owned paralysis requires effect reset support");
 
         const auto* npc = mStore.search<ESM4::Npc>(values->mBase);
         const auto* creature = mStore.search<ESM4::Creature>(values->mBase);
