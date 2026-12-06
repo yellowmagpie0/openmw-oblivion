@@ -1170,9 +1170,24 @@ Newlands Lodge (0389AD), and her script set stage 55, advanced Independent
 Thievery to stage 110, and started The Ultimate Heist at stage 0. The
 earned saves show rank 6, 800 fenced gold and zero bounty throughout.
 
-**Current checkpoint** — `ThievesBootsHandoff55.omwsave` and
-`ThievesHeistFenceMarketArrival.omwsave` in
+## The final fencing threshold
+
+Bendu opened the western display at Red Diamond Jewelry with the
+pickpocketed key. He took the Jade Ruby Ring, Silver Necklace, and two
+Brass Topaz Rings while crouched. Five unsuccessful Auto Attempts left
+the level-90 cabinet locked. At Rindir's Staffs, Bendu picked the front
+door and crouched around the counters to take three Lesser Staffs of
+Telekinesis and a Staff of Light.
+
+Ongar bought the eight items at Olav's Tap and Tack for 212 gold. The
+fenced total rose from 800 to 1,012 with zero bounty. The Boots quest
+closed at stage 100, Independent Thievery advanced to 115, and The
+Ultimate Heist reached stage 1. `HeistFinalFencingEvidence.json` checks
+the payouts, ledger, and transfer to Ongar's stock across the earned
+saves.
+
+**Current checkpoint** — `ThievesHeistFencingThreshold.omwsave` in
 `build/bruma-integration/replay/thieves-boots-diary-native-read-cold-88/user/saves/Bendu_Olo`.
-Reach the 1,000-gold fencing threshold and play The Ultimate Heist through
-the guildmaster handoff. The boots' enchantment and the chute's scripted
-fall reset remain open for the Heist escape.
+Meet Amusei and play The Ultimate Heist through the guildmaster handoff.
+The boots' enchantment and the chute's scripted fall reset remain open
+for the Heist escape.
