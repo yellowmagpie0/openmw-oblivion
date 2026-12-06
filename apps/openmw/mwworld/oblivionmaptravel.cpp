@@ -14,11 +14,13 @@
 #include "../mwbase/mechanicsmanager.hpp"
 #include "../mwmechanics/creaturestats.hpp"
 #include "../mwmechanics/oblivionai.hpp"
+#include "../mwmechanics/oblivioncombat.hpp"
 
 #include "actionteleport.hpp"
 #include "cellstore.hpp"
 #include "class.hpp"
 #include "datetimemanager.hpp"
+#include "oblivionactorstats.hpp"
 #include "oblivionscriptmanager.hpp"
 #include "player.hpp"
 #include "worldimp.hpp"
@@ -61,13 +63,16 @@ namespace MWWorld
         const auto pos = player.getRefData().getPosition().asVec3();
         // Estimate elapsed game time from travel distance and the player's movement speed.
         const float distance = (pos - marker.mPos.asVec3()).length();
-        const double hours = distance / std::max(1.f, player.getClass().getMaxSpeed(player))
-            * world.getTimeManager()->getGameTimeScale() / 3600.0;
+        const float travelSeconds = distance / std::max(1.f, player.getClass().getMaxSpeed(player));
+        const double hours = travelSeconds * world.getTimeManager()->getGameTimeScale() / 3600.0;
         // Persistent map markers share their world's dummy cell, irrespective of their coordinates.
         const auto location = ESM::positionToExteriorCellLocation(marker.mPos.pos[0], marker.mPos.pos[1], cell->mParent);
         auto& arrival = world.getWorldModel().getExterior(location);
         teleportOblivionParty(world, arrival.getCell()->getId(), marker.mPos);
         world.advanceTime(hours);
+        if (auto* combat = world.getOblivionCombatService(); combat && hours > 0.0)
+            combat->advancePlayerFortifyEffects(world.getPlayer(), travelSeconds,
+                resolveOblivionPlayerDynamicBaseSettings(store));
         Log(Debug::Info) << "Fast travelled to " << marker.mFullName << " (" << hours << " hours)";
         return {};
     }

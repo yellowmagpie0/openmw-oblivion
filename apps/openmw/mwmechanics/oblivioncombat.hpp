@@ -1090,12 +1090,14 @@ namespace MWMechanics
             std::span<const ESM4::PassiveAbilityInput> abilities,
             const ESM4::PlayerDynamicBaseSettings& settings, bool essential = false,
             const ESM4::EssentialRecoverySettings& recovery = {});
-        // Remove one identified applied effect using its saved magnitude. The
-        // caller owns native active-list order; application order is not a
-        // substitute for the original display-sorted removal traversal.
         void applyPlayerBlessing(MWWorld::Player& player, std::span<const ESM4::RuntimeFortifyEffect> effects,
             const std::array<float, 9>& restoration, std::span<const OblivionPassiveEffectIdentity> diseaseEffects,
             const ESM4::PlayerDynamicBaseSettings& settings, bool godMode);
+        void advancePlayerFortifyEffects(MWWorld::Player& player, float seconds,
+            const ESM4::PlayerDynamicBaseSettings& settings);
+        // Remove one identified applied effect using its saved magnitude. The
+        // caller owns native active-list order; application order is not a
+        // substitute for the original display-sorted removal traversal.
         void removePlayerPassiveEffect(MWWorld::Player& player, const ESM::FormKey& spell,
             std::uint32_t effectIndex, const ESM4::PlayerDynamicBaseSettings& settings, bool godMode = false);
         void changePlayerValue(MWWorld::Player& player, std::uint8_t value,

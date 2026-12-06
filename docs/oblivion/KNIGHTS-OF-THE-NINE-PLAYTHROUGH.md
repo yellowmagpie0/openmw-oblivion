@@ -85,16 +85,70 @@ SHA-256 `ed7a5b7ae751ca62b69936fa15c893f1f6be70c3c7fe0bf593c7dbae159d3789`
 and `edb0984bd67d55f3b1c5de28ce7f2882e819ea65385f580cc2652fa403d985bf`.
 The 215 focused component checks and 646 Python checks passed under
 `build/oblivion-compat/knights/blessing-components-01` and `blessing-python-02`.
+All 2,435 engine and 646 Python tests passed at `fda30d6a52` in
+`build/oblivion-compat/knights/blessing-integration-03/verification.json`.
 The original blue glow in the basin was absent from the fork captures.
 
 The penitent visited Arkay by the road north of Anvil. The altar gave
 the penance response and counted the prayer once. `KnightsPenitentArkay`
 retains stage 12, 11 Infamy and 100 Health with a base of 100.
+`knights-penitent-road-13` continued after a fresh load, recording Dibella
+and then Akatosh without duplicating the prior journal entries. The
+checkpoint `KnightsPenitentAkatosh` has prayers 11, 12 and 13 complete.
+
+From the clean cold-load checkpoint, Bendu prayed at Dibella near Weynon
+Priory and at Akatosh near Bruma. `KnightsDibellaBlessed` records +10
+Personality. `KnightsAkatoshBlessed` records +10 Speed and +10 Magicka,
+with the earlier Personality blessing still active. Akatosh's stage 11
+appears once even though it was earned after stages 12 and 13. Bendu
+reached Julianos from Chestnut Handy Stables and recorded prayer 14 in
+`KnightsJulianosBlessed`.
+
+`knights-cowl-branch-16` started from the Thieves Guild course's
+`ThievesCowlBountyPaid` save. The Prophet accepted the Gray Fox reply
+(Knights 002AE1) and gave the map at stage 10. At Dibella, the worn
+Cowl raised Infamy to 100 and the shrine refused the prayer, with no
+stage 13 or blessing. Removing it restored personal Infamy to 29. The
+next prayer recorded stage 13 with no blessing. The three checkpoints
+are `KnightsCowlAccepted`, `KnightsCowlRefused`, and
+`KnightsCowlStowedDibella`.
+
+Bendu swam to Stendarr's shore from the Imperial Prison Sewer exit.
+The clean save's Health was about 51 before the prayer and 100 after
+the healing and +10 Endurance. `KnightsStendarrBeforePrayer` and
+`KnightsStendarrBlessed` preserve those states. `KnightsPenitentStendarr`
+records the same prayer at 11 Infamy and retains damage from the swim.
+The penitent also visited Mara, Zenithar near Kvatch, and Julianos after
+Akatosh. Those checkpoints are in `knights-penitent-west-18`.
+
+The clean pilgrim visited Zenithar near Bravil. Sir Roderic approached
+when Bendu stepped off the shrine. He offered to share the road after
+the pilgrim reply (Knights 002AA5). `KnightsMetRoderic` records his
+greeting at stage 8 without losing the existing prayers. Bendu then
+walked to Talos and recorded stage 18 in `KnightsTalosBlessed`.
+
+### Blessing expiry during travel
+
+The baseline kept two timed blessings through the 5.61-hour trip to
+Chestnut Handy Stables. In `original-knights-travel-17`, the isolated
+original executable had Health 90 before travelling to Fort Cedrian and
+base and current Health 80 after about nine in-game hours of travel.
+The scratch probe used console positioning and revealed the map markers,
+then used the ordinary fast-travel confirmation. Its before and after
+captures and executable/content hash check are in that directory.
+
+Map travel now ages the active Fortify effects by the trip's simulated
+duration. From `KnightsAkatoshBlessed`, the fixed game kept both blessings
+after a 1.30-hour trip to Wildeye Stables and expired them after the
+13.91-hour trip to Bay Roan Stables. Magicka returned from 90 to 80.
+`scripts/verify_knights_blessing_travel.py` verifies both saves in
+`knights-blessing-travel-19` and compares the baseline. The executable
+SHA-256 is `021db7cd9a5ceebdfe4d9ba1bf3f7b395ce14959ea5361cc8c4d11aad0af7431`.
 
 ## Remaining acceptance
 
 Continue both pilgrimage routes from the earned saves. Verify each remaining
-prayer, Pilgrim's Grace, the shrine casting presentation and the Gray Cowl
-branch. Then verify the vision, the relic quests and their alternative
-orders, the final battle and the post-completion state.
+prayer, Pilgrim's Grace and the shrine casting presentation. Then verify
+the vision, the relic quests and their alternative orders, the final battle
+and the post-completion state.
 Check save and reload at each transition that changes the active route.

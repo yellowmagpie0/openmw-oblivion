@@ -5660,6 +5660,17 @@ namespace MWMechanics
         commitPreparedPlayer(player, prepared, std::move(candidate), settings);
     }
 
+    void OblivionCombatService::advancePlayerFortifyEffects(MWWorld::Player& player, float seconds,
+        const ESM4::PlayerDynamicBaseSettings& settings)
+    {
+        const auto& current = playerValues();
+        if (current.mFortifyEffects.empty() || !(seconds > 0.f))
+            return;
+        auto candidate = current;
+        advanceFortifyEffects(candidate, seconds);
+        publishPlayerValues(player, std::move(candidate), settings);
+    }
+
     void OblivionCombatService::removePlayerPassiveEffect(MWWorld::Player& player,
         const ESM::FormKey& spell, std::uint32_t effectIndex,
         const ESM4::PlayerDynamicBaseSettings& settings, bool godMode)
