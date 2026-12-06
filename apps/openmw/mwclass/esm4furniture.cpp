@@ -7,6 +7,7 @@
 #include "../mwmechanics/creaturestats.hpp"
 #include "../mwworld/action.hpp"
 #include "../mwworld/nullaction.hpp"
+#include "../mwworld/oblivioninteraction.hpp"
 #include "../mwworld/worldimp.hpp"
 
 #include <components/debug/debuglog.hpp>
@@ -84,6 +85,10 @@ namespace MWClass
     std::unique_ptr<MWWorld::Action> ESM4Furniture::activate(
         const MWWorld::Ptr& ptr, const MWWorld::Ptr&) const
     {
+        const auto* world = dynamic_cast<MWWorld::World*>(
+            static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
+        if (world && world->getGameProfile() == ESM::GameProfile::Oblivion && !world->isOblivionDefaultActivation())
+            return std::make_unique<MWWorld::OblivionInteractionAction>(ptr, MWWorld::OblivionInteractionKind::Furniture);
         if (ptr.get<ESM4::Furniture>()->mBase->mActiveMarkerFlags & SleepFurniture)
             return std::make_unique<BedRest>(ptr);
         if (ptr.get<ESM4::Furniture>()->mBase->mActiveMarkerFlags & 0x40000000u)

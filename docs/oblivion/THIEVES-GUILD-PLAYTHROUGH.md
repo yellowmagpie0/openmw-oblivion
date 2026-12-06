@@ -1338,8 +1338,24 @@ the bounty stayed at 500 in a second save. The runtime build and all
 1,172 selected engine tests passed in `heist-gamesetting-69/verification.json`.
 The executable SHA-256 begins `0fa8d19f564d`.
 
-**Current checkpoint** — `ThievesHeistEnteredPalaceLibrary.omwsave` in
-`build/bruma-integration/replay/thieves-heist-palace-98/user/saves/Bendu_Olo`.
-Open the library switch and reach the reading chair. Elder Scroll
-recovery, the chute's scripted fall reset, and the guildmaster handoff
-remain open.
+## The library switch and reading chair
+
+Bendu circled the outer library, reached the lower room, and activated
+the switch (06452E). It opened the linked inner door (188F0E) and advanced
+the heist to stage 80. He went around the outer ring to the open door
+and crouched to the reading chair (1778BC).
+
+In the baseline, the chair seated Bendu while the heist stayed at stage
+80. Furniture activation bypassed the shared native script dispatch.
+The rebuilt game ran the chair's OnActivate script, seated Bendu, and
+advanced the heist to stage 85. Bendu waited without speaking to the
+priests. The priest finished his delivery package, and stage 87 enabled
+the Elder Scroll on the table. `HeistReadingChairEvidence.json` checks
+six earned saves. The runtime build and all 1,172 selected engine tests
+passed in `heist-reading-chair-70/verification.json`. The game executable
+SHA-256 begins `1fe2281f9265`.
+
+**Current checkpoint** — `ThievesHeistScrollDelivered.omwsave` in
+`build/bruma-integration/replay/thieves-heist-chair-100/user/saves/Bendu_Olo`.
+Taking the scroll moved it to inventory but left the heist at stage 87.
+Verify the pickup script, the chute's fall reset, and the guildmaster handoff.

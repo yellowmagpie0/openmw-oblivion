@@ -37,6 +37,7 @@ namespace MWWorld
         Container,
         Door,
         Flora,
+        Furniture,
         Take,
         TakeBook,
     };

@@ -187,6 +187,7 @@ namespace MWWorld
             {
                 case OblivionInteractionKind::Actor:
                 case OblivionInteractionKind::Activator:
+                case OblivionInteractionKind::Furniture:
                     return "activate";
                 case OblivionInteractionKind::Book:
                     return "read";
@@ -1551,7 +1552,8 @@ namespace MWWorld
             && (doorKey.empty() || !oblivionPlayerHasItem(doorKey))
             && !oblivionPlayerHasDoorOwnershipClaim(*this, ptr, actor)
             && !oblivionPlayerHasDoorExitPermission(*this, ptr, actor);
-        if ((isDoor && !pickDoor) || kind == OblivionInteractionKind::Actor)
+        if ((isDoor && !pickDoor) || kind == OblivionInteractionKind::Actor
+            || kind == OblivionInteractionKind::Furniture)
         {
             activateOblivionReferenceDefault(ptr, actor);
             return;
@@ -1734,6 +1736,7 @@ namespace MWWorld
                 break;
             }
             case OblivionInteractionKind::Actor:
+            case OblivionInteractionKind::Furniture:
                 break;
             case OblivionInteractionKind::Door:
                 activateOblivionReferenceDefault(ptr, actor);
