@@ -9,10 +9,13 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-Resume Jayred's branch from `ShiveringIslesJayredCrafting` at stage 80
-in `build/bruma-integration/replay/isles-jayred-escort-replay-33`.
-Resume the tears branch from `ShiveringIslesRelmynaLetterRead` at stage 30
-in `build/bruma-integration/replay/isles-relmyna-investigation-30`.
+Resume Jayred's branch from `ShiveringIslesBoneArrowColdExpired`
+at stage 90 in `isles-bone-arrow-weakness-cold-40`. The earlier save
+`ShiveringIslesJayredCrafting` in `isles-jayred-escort-replay-33`
+keeps the escort dialogue available for testing the wait order.
+Resume the tears branch from `ShiveringIslesTearsCollected` at stage 140
+in `isles-relmyna-investigation-30`. That run also preserves the refusal
+at stage 25 for Nanette's clue.
 The stage-5 ordinary fight baseline is `ShiveringIslesGatekeeperFightStalled`
 in `build/bruma-integration/replay/isles-gatekeeper-essential-fixed-19`.
 The cold fight's ledge case is `ShiveringIslesColdFightThird` in
@@ -264,6 +267,28 @@ into the courtyard drew its defenders while Jayred was outside. In
 `isles-jayred-escort-replay-33`, Bendu crossed the gate and stayed
 beside the entrance. Jayred found the bones, returned to Bendu,
 and advanced the quest to stage 80 when asked about the arrows.
+Bendu waited outside, returned to Jayred, and took the twenty level-one
+arrows at stage 90. Jayred equipped his share, followed Bendu out of the
+house, and mirrored his crouch and stand inputs.
+
+In the original 1.2.0416 probe `original-isles-weakness-37`, the
+Gatekeeper's ability `055738` lowered Resist Magic from 75 to 25 and
+dealt an initial Health pulse. Removing his innate regeneration exposed
+the continuing damage, about eight Health per second. The fork applies
+an initial pulse and integrates the damage and restoration rates over
+simulation time. The quest script owns the removal time.
+
+In `isles-bone-arrow-weakness-39`, the ordinary bow release hit the
+Gatekeeper from the approach and invoked the bone-arrow script. The
+active save recorded 70.42 Health, 25 Resist Magic, and nineteen arrows
+remaining. After a cold load in `isles-bone-arrow-weakness-cold-40`,
+the script removed the effect and the Gatekeeper returned to 80 Health
+and 75 Resist Magic. The `bone-arrow-weakness-active.json` and
+`bone-arrow-weakness-cold-expired.json` audits match the saves to their
+live states. This was runtime SHA-256
+`dd6b077f1da05eaf6b00c0ee9c671dcc726533083c1d71ac25377d82d841655b`.
+Jayred's participation after the fight starts and the kill still need
+verification.
 
 On the other branch, Dredhwen told Bendu where to find Relmyna
 (stage 20). Relmyna refused his request and directed him to Nanette
@@ -271,3 +296,12 @@ On the other branch, Dredhwen told Bendu where to find Relmyna
 leaving it on the table. The read action advanced the journal to stage 30.
 The stage-25 checkpoint `ShiveringIslesRelmynaRefused` retains the route
 through Nanette's dialogue.
+
+From off the road, Bendu saw Relmyna arrive in the 11 p.m. to 2 a.m.
+window, heard the scene, and reached stage 130. Aiming at the exposed
+corner of the cloth at her feet allowed ordinary activation. The journal
+advanced to 140 and added three doses of Relmyna's Tears. Relmyna's
+return package exhausted its route retries and she stayed at the gates.
+Attempting to use the Tears on the equipped axe left all three doses
+in inventory with no weapon coating. The original game also offered
+to poison the next bow shot in `original-isles-tears-38`.

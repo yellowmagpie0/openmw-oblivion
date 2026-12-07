@@ -7188,15 +7188,24 @@ namespace MWWorld
                 const auto* state = mOblivionCombat->findActorValues(key);
                 const auto* activeLife = mOblivionCombat->findActorLife(key);
                 const auto damage = static_cast<std::size_t>(ESM4::ActorValueModifier::Damage);
-                if (state && activeLife && activeLife->mPhase == ESM4::ActorLifePhase::Alive
-                    && state->mValues[8].mModifiers[damage].value_or(0.f) < 0.f)
+                if (state && activeLife && activeLife->mPhase == ESM4::ActorLifePhase::Alive)
                 {
                     const auto* reference = findOblivionSavedReference(key);
+                    const double deficit = -state->mValues[8].mModifiers[damage].value_or(0.f);
                     double restore = 0;
+                    double harm = 0;
                     if (reference)
+                    {
                         for (auto it = reference->mCustomState.lower_bound(OblivionHealthAbilityPrefix);
                             it != reference->mCustomState.end() && it->first.starts_with(OblivionHealthAbilityPrefix); ++it)
                             restore += std::get<double>(it->second);
+                        for (auto it = reference->mCustomState.lower_bound(OblivionMagicWeaknessAbilityPrefix);
+                            it != reference->mCustomState.end()
+                                && it->first.starts_with(OblivionMagicWeaknessAbilityPrefix); ++it)
+                            harm += std::get<double>(it->second);
+                    }
+                    if (harm == 0 && deficit <= 0)
+                        return true;
                     if (actor.getType() == ESM::REC_CREA4)
                     {
                         const auto& spells = mStore.get<ESM4::Spell>();
@@ -7209,10 +7218,17 @@ namespace MWWorld
                                 restore += health->mRestorePerSecond;
                         }
                     }
-                    if (restore > 0)
+                    const double change = (restore - harm) * duration;
+                    if (change > 0 && deficit > 0)
                         mOblivionCombat->changeNonPlayerHealth(actor,
-                            static_cast<float>(std::min(restore * duration, -double(*state->mValues[8].mModifiers[damage]))),
-                            {}, false, {});
+                            static_cast<float>(std::min(change, deficit)), {}, false, {});
+                    else if (change < 0)
+                    {
+                        const bool essential = actor.getClass().isEssential(actor);
+                        const auto recovery = essential ? resolveOblivionEssentialRecoverySettings(mStore)
+                                                        : ESM4::EssentialRecoverySettings{};
+                        mOblivionCombat->changeNonPlayerHealth(actor, static_cast<float>(change), {}, essential, recovery);
+                    }
                 }
             }
             if (player && !getGodModeState() && !actor.getClass().getCreatureStats(actor).isDead()

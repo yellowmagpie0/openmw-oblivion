@@ -3316,6 +3316,38 @@ namespace MWWorld
             }
             if (!actor.isEmpty() && current && current->mOwner == ESM4::ActorValueOwner::NonPlayer && spell)
             {
+                if (const auto weakness = resolveOblivionMagicWeaknessAbility(*spell))
+                {
+                    const auto owner = objectKey();
+                    auto* state = referenceState(owner);
+                    if (!state)
+                        throw ObScript::RuntimeError("OBSV110", "Magic weakness requires a persistent reference", name);
+                    const auto ownedKey = std::string(OblivionMagicWeaknessAbilityPrefix) + key->serialize();
+                    const bool adding = name == "addspell";
+                    if (adding == state->mCustomState.contains(ownedKey))
+                        return std::int64_t(0);
+
+                    auto custom = state->mCustomState;
+                    if (adding)
+                        custom[ownedKey] = static_cast<double>(weakness->mDamagePerSecond);
+                    else
+                        custom.erase(ownedKey);
+                    auto values = *current;
+                    values.mValues[64] = ESM4::changeActorValueModifier(values.mValues[64], values.mOwner,
+                        64, ESM4::ActorValueModifier::Maximum, adding ? -weakness->mWeakness : weakness->mWeakness);
+                    combat->publishNonPlayerValues(actor, std::move(values));
+                    state->mCustomState.swap(custom);
+                    if (adding)
+                    {
+                        const bool essential = actor.getClass().isEssential(actor);
+                        const auto recovery = essential ? resolveOblivionEssentialRecoverySettings(mStore)
+                                                        : ESM4::EssentialRecoverySettings{};
+                        // The first damage tick applies even when innate regeneration matches the subsequent rate.
+                        combat->changeNonPlayerHealth(actor, -weakness->mDamagePerSecond, {}, essential, recovery);
+                    }
+                    trace(name + " actor=" + owner.serialize() + " spell=" + key->serialize());
+                    return std::int64_t(0);
+                }
                 if (const auto health = resolveOblivionHealthAbility(*spell))
                 {
                     const auto owner = objectKey();
@@ -4901,7 +4933,8 @@ namespace MWWorld
             if (spell && values && values->mOwner == ESM4::ActorValueOwner::NonPlayer)
             {
                 const auto* state = mWorld.findOblivionSavedReference(ESM4::runtimeReferenceKey(objectKey()));
-                if (state && state->mCustomState.contains(std::string(OblivionHealthAbilityPrefix) + spell->serialize()))
+                if (state && (state->mCustomState.contains(std::string(OblivionHealthAbilityPrefix) + spell->serialize())
+                    || state->mCustomState.contains(std::string(OblivionMagicWeaknessAbilityPrefix) + spell->serialize())))
                     return std::int64_t(1);
                 const auto* creature = mStore.search<ESM4::Creature>(values->mBase);
                 const auto* record = mStore.search<ESM4::Spell>(*spell);
@@ -6023,6 +6056,17 @@ namespace MWWorld
                 const auto* restore = std::get_if<double>(&it->second);
                 if (!health || !restore || *restore != health->mRestorePerSecond)
                     throw std::invalid_argument("Missing or incompatible Health ability: " + key.serialize());
+            }
+            for (auto it = reference.mCustomState.lower_bound(OblivionMagicWeaknessAbilityPrefix);
+                it != reference.mCustomState.end() && it->first.starts_with(OblivionMagicWeaknessAbilityPrefix); ++it)
+            {
+                const auto key = ESM::FormKey::deserialize(
+                    std::string_view(it->first).substr(OblivionMagicWeaknessAbilityPrefix.size()));
+                const auto* spell = mStore.search<ESM4::Spell>(key);
+                const auto weakness = spell ? resolveOblivionMagicWeaknessAbility(*spell) : std::nullopt;
+                const auto* damage = std::get_if<double>(&it->second);
+                if (!weakness || !damage || *damage != weakness->mDamagePerSecond)
+                    throw std::invalid_argument("Missing or incompatible magic weakness: " + key.serialize());
             }
             if (auto it = reference.mCustomState.find("obscript.conversation"); it != reference.mCustomState.end())
                 plan->mConversations.emplace(reference.mKey, Conversation::decode(std::get<std::string>(it->second)));

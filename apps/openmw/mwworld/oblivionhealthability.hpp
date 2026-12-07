@@ -12,6 +12,7 @@ namespace ESM4
 namespace MWWorld
 {
     inline constexpr std::string_view OblivionHealthAbilityPrefix = "obscript.ability.restore_health.";
+    inline constexpr std::string_view OblivionMagicWeaknessAbilityPrefix = "obscript.ability.damage_health_weakness.";
 
     struct OblivionHealthAbility
     {
@@ -20,6 +21,14 @@ namespace MWWorld
     };
 
     std::optional<OblivionHealthAbility> resolveOblivionHealthAbility(const ESM4::Spell& spell);
+
+    struct OblivionMagicWeaknessAbility
+    {
+        float mDamagePerSecond = 0.f;
+        float mWeakness = 0.f;
+    };
+
+    std::optional<OblivionMagicWeaknessAbility> resolveOblivionMagicWeaknessAbility(const ESM4::Spell& spell);
 }
 
 #endif

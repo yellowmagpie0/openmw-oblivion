@@ -54,6 +54,28 @@ namespace MWWorld
         return ability;
     }
 
+    std::optional<OblivionMagicWeaknessAbility> resolveOblivionMagicWeaknessAbility(const ESM4::Spell& spell)
+    {
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.size() != 2)
+            return std::nullopt;
+
+        OblivionMagicWeaknessAbility ability;
+        for (const auto& effect : spell.mEffects)
+        {
+            if (effect.mRange || effect.mArea || !effect.mMagnitude || effect.mScriptEffect)
+                return std::nullopt;
+            if (effect.mId == ESM::fourCC("DGHE") && effect.mActorValue == 8)
+                ability.mDamagePerSecond = effect.mMagnitude;
+            else if (effect.mId == ESM::fourCC("WKMA") && effect.mActorValue == 64 && !effect.mDuration)
+                ability.mWeakness = effect.mMagnitude;
+            else
+                return std::nullopt;
+        }
+        if (ability.mDamagePerSecond == 0.f || ability.mWeakness == 0.f)
+            return std::nullopt;
+        return ability;
+    }
+
     ESM4::ACBS_TES4 oblivionActorLevelConfig(ESM4::ACBS_TES4 config, const ESM4::RuntimeActorLevel* levelOverride)
     {
         if (levelOverride)
