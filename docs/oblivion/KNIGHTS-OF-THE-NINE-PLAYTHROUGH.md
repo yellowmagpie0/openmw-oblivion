@@ -854,12 +854,24 @@ Sword hit applied 83 points of fire weakness, which Umaril's death
 script removed. See the Garlas save audits and the 2,440 passing
 engine tests in `umaril-battle-abilities-integration-02`.
 
+## The Priory epilogue
+
+Sir Thedret recovered from his knockout when Bendu entered the
+basement. Bendu told him of Umaril's defeat and reached epilogue
+stage 20. Thedret stayed in the basement because three disabled
+Aurorans still occupied his saved combat state.
+
+On a cold load of the same stalled save, Thedret cleared combat,
+selected his travel package, and used both doors to reach the
+Priory grounds. He delivered all six speech parts and the gathering
+cheered. `KnightsOfTheNineEpilogueCompleted` records stage 200
+and stopped state for both quests, with Thedret alive and clear
+of combat. The engine gate passed all 2,440 tests in
+`epilogue-disabled-combat-integration-01`.
+
 ## Remaining acceptance
 
-The post-completion cold load let Bendu speak to Sir Thedret after
-his recovery. Bendu told him of Umaril's defeat and reached epilogue
-stage 20. Continue from `KnightsPrioryEpilogueOutdoors`. Thedret's
-saved combat links to three disabled Aurorans still prevent his
-travel to the speech. Carac's scripted overlook lightning is deferred.
+Recheck the completed epilogue on a cold load. Carac's scripted
+overlook lightning is deferred.
 The Shield's Reflect Spell, the Gauntlets'
 Resist Disease, and the blue shrine casting visuals remain open.

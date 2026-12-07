@@ -7125,9 +7125,8 @@ namespace MWWorld
                     resolveOblivionEssentialRecoverySettings(mStore), getGodModeState());
         if (friendHits)
             mOblivionRuntimeState->mFriendHitCounters.at(key).swap(*friendHits);
-        // Terminal targets cannot keep a living native actor in its interrupted
-        // combat package forever. Essential knockout and an unknown/unloaded
-        // life state are not evidence of a terminal target.
+        // Dead and disabled targets release combat intent so a living actor
+        // can resume its package. Essential knockout keeps the target eligible.
         const auto* currentLife = mOblivionCombat->findActorLife(key);
         if (!player && currentLife && currentLife->mPhase == ESM4::ActorLifePhase::Alive
             && mOblivionRuntimeState)
@@ -7138,7 +7137,8 @@ namespace MWWorld
                 auto remaining = controller->second;
                 std::erase_if(remaining, [&](const auto& target) {
                     const auto* targetLife = mOblivionCombat->findActorLife(target.mTarget);
-                    return targetLife && targetLife->mPhase == ESM4::ActorLifePhase::Dead;
+                    return (targetLife && targetLife->mPhase == ESM4::ActorLifePhase::Dead)
+                        || getOblivionReferenceEnabled(target.mTarget) == false;
                 });
                 if (remaining.size() != controller->second.size())
                 {
@@ -7329,6 +7329,30 @@ namespace MWWorld
         }
     }
 
+    static void discardDisabledNativeCombatTargets(ESM4::RuntimeState& state)
+    {
+        const MWMechanics::OblivionSavedReferenceIndex references(state.mReferences);
+        const auto disabled = [&](const ESM::FormKey& key) {
+            const auto* reference = references.find(key);
+            return reference && !reference->mEnabled;
+        };
+        std::erase_if(state.mNativeCombatEngagements, [&](const auto& pair) {
+            return disabled(pair.first) || disabled(pair.second);
+        });
+        for (auto it = state.mCombatControllers.begin(); it != state.mCombatControllers.end();)
+        {
+            auto& targets = it->second;
+            const auto removed = std::erase_if(targets, [&](const auto& entry) { return disabled(entry.mTarget); });
+            if (disabled(it->first) || (removed && targets.empty()))
+                it = state.mCombatControllers.erase(it);
+            else
+                ++it;
+        }
+        for (auto& [actor, melee] : state.mNativeMeleeStates)
+            if (melee.mAiIntent && (disabled(actor) || disabled(melee.mAiIntent->mTarget)))
+                melee.mAiIntent.reset();
+    }
+
     void World::applyOblivionRuntimeState()
     {
         mSharedDefinitionsPrepared = false;
@@ -7342,6 +7366,7 @@ namespace MWWorld
             return;
         }
         normalizeOblivionEnableParents(*mPendingOblivionRuntimeState);
+        discardDisabledNativeCombatTargets(*mPendingOblivionRuntimeState);
         const ESM4::RuntimeState& state = *mPendingOblivionRuntimeState;
         // A live loose model/body is replaced through scene readmission. Reject
         // direct application before changing references or any native authority.
@@ -9278,6 +9303,12 @@ namespace MWWorld
         if (reference == getPlayerPtr())
             throw std::runtime_error("can not disable player object");
         reference.getRefData().disable();
+        if (mOblivionCombat && reference.getClass().isActor())
+        {
+            const auto key = ESM4::runtimeReferenceKey(reference.getCellRef().getFormKey());
+            mOblivionCombat->stopCombat(key);
+            mOblivionCombat->cancelActorActions(key);
+        }
         if (mRendering && mWorldScene && reference.getCellRef().getRefNum().hasContentFile())
         {
             int type = mStore.find(reference.getCellRef().getRefId());
