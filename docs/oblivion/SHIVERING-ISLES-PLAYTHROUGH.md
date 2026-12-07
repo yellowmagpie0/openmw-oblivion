@@ -9,24 +9,27 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-Resume Jayred's branch from `ShiveringIslesBoneArrowColdExpired`
-at stage 90 in `isles-bone-arrow-weakness-cold-40`. The earlier save
-`ShiveringIslesJayredCrafting` in `isles-jayred-escort-replay-33`
-keeps the escort dialogue available for testing the wait order.
-Resume the tears branch from `ShiveringIslesTearsBowColdLanded` at
-stage 140 in `isles-tears-bow-flight-cold-47`. Bendu is at full Health
-at the approach, wearing steel armor, with the weakened Gatekeeper
-ahead. `ShiveringIslesTearsCollected` in
-`isles-relmyna-investigation-30` retains the state before coating.
-The stage-5 ordinary fight baseline is `ShiveringIslesGatekeeperFightStalled`
-in `build/bruma-integration/replay/isles-gatekeeper-essential-fixed-19`.
-The cold fight's ledge case is `ShiveringIslesColdFightThird` in
-`build/bruma-integration/replay/isles-gatekeeper-ordinary-cold-31`.
-One mid-fight load stalled at the ledge. A subsequent cold load of
+The main course crossed into Dementia at stage 190 and fought through
+the wilderness beyond Blackroot Lair. Resume from
+`ShiveringIslesDementiaBlackrootCleared` in `isles-dementia-road-retry-55`
+and follow the road to Crucible and Sheogorath's Palace in New Sheoth.
+`ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
+retains the first crossing. `ShiveringIslesManiaEntry` in
+`isles-mania-key-48` retains the Mania crossing.
+`ShiveringIslesBothGateKeys` in `isles-both-gate-keys-49` retains both
+keys before the crossing.
+
+`ShiveringIslesJayredKilledGatekeeper` in `isles-jayred-archer-54`
+retains the bone-arrow branch's stage-150 checkpoint.
+`ShiveringIslesTearsCollected` in `isles-relmyna-investigation-30`
+retains the state before coating. The cold adventurer fight ledge
+case is `ShiveringIslesColdFightThird` in
+`isles-gatekeeper-ordinary-cold-31`. A subsequent cold load of
 that checkpoint completed through combat.
-Killing the Gatekeeper, both gate crossings, both courts, and the rest
-of the campaign need runtime coverage. The waiting room beams and
-portal reload visuals remain open.
+
+The palace audience and subsequent quests are pending. The waiting
+room beams, portal reload visuals, Relmyna's return route, and the
+intermittent ledge stall remain open.
 
 ## The rumor and the Strange Door
 
@@ -276,6 +279,13 @@ In `isles-jayred-wait-order-42`, the numbered wait reply ran
 `08E4F1` and wrote `FollowWaitToggle=2`. Jayred still followed
 Bendu out of the house on package `0120D3`. The saved
 `ShiveringIslesJayredIgnoredWait` is a baseline for that branch.
+The isolated original 1.2.0416 probe `original-isles-jayred-50`
+set up stage 90 for the dialogue. The actual Wait here reply selected
+package `0120D4` and Follow me restored `0120D3` without further
+package evaluation commands. In a separately positioned combat setup,
+Jayred drew his Iron Bow and applied the bone-arrow weakness to the
+Gatekeeper, lowering Resist Magic to 25 while retaining his twenty
+arrows. See the package and combat screenshots in that run.
 
 In the original 1.2.0416 probe `original-isles-weakness-37`, the
 Gatekeeper's ability `055738` lowered Resist Magic from 75 to 25 and
@@ -294,9 +304,28 @@ and 75 Resist Magic. The `bone-arrow-weakness-active.json` and
 live states. This was runtime SHA-256
 `dd6b077f1da05eaf6b00c0ee9c671dcc726533083c1d71ac25377d82d841655b`.
 Jayred acquired the Gatekeeper as his target at follower disposition
-100. The saved inventory still held all twenty equipped bone arrows
-after Bendu's volley. The ranged AI only admitted creatures in that
-run, so Jayred's archery and the kill remain open.
+100. His Iron Bow stayed unequipped because the ranged combat path
+admitted only weapon-capable creatures.
+
+Interruptible Follow and stationary packages now reevaluate conditions
+that read script variables. In `isles-jayred-wait-fixed-53`, the Wait
+here reply selected `0120D4`. Jayred stayed inside while Bendu left.
+Bendu returned, chose Follow me, and Jayred resumed `0120D3` and
+crossed the door behind him. A cold load of the affected save in
+`isles-jayred-wait-cold-fixed-56` selected the stationary package at
+Jayred's saved position outside. The `jayred-fresh-*.json` and
+`jayred-restored-wait.json` audits record the package and actor cell.
+
+Native NPC archers can now equip their bow and use compatible
+pre-equipped ammunition. In `isles-jayred-archer-54`, Jayred cold-loaded
+with a directed combat target, equipped his Iron Bow, and used the
+script-equipped gatekeeper arrows. His first hit applied the weakness.
+The saved fight recorded 51.96 Health and 25 Resist Magic, and Jayred
+retained twenty arrows. The death callback credited Jayred and the
+quest advanced to stage 150. See `jayred-first-arrows.json` and
+`jayred-gatekeeper-death.json`. The runtime SHA-256 was
+`37108995e09d1734156348361dc6435076f4c48018a15b9bb94d198b5b97b581`.
+All 2,441 engine tests passed in `jayred-engine-01`.
 
 On the other branch, Dredhwen told Bendu where to find Relmyna
 (stage 20). Relmyna refused his request and directed him to Nanette
@@ -340,6 +369,18 @@ audits in the Shivering Isles evidence directory match these saves to
 their live states. The cold run used runtime SHA-256
 `7aba51b8ae8548b432e62a2b48e5cac1ceab3960d0b53e6f8f24f894fe27f960`.
 
-All 3,365 component tests passed in `tears-poison-components-02`
-and all 646 Python tests passed in `tears-poison-python-integration-03`.
-The kill, keys, and gates remain the immediate gameplay checkpoint.
+All 3,365 component tests passed in `tears-poison-components-02`,
+all 646 Python tests passed in `tears-poison-python-integration-03`,
+and all 2,441 engine tests passed in `tears-poison-engine-01`.
+After the poisoned bow hit, Bendu used Flare from the approach and
+finished the Gatekeeper with the salvaged steel longsword. Normal
+combat credited Bendu and reached stage 150. The Gatekeeper's corpse
+held both keys. Taking only the Key to Dementia reached stage 161.
+Haskill gave directions to New Sheoth, and the Dementia gate granted
+Blessing of Dementia (`08F024`) and reached stage 190. Taking only
+the Key to Mania on a cold replay of stage 150 reached stage 160.
+The Mania gate granted Blessing of Mania (`08F023`) and also
+reached stage 190. Taking both keys on a third replay reached
+stage 162 and played Haskill's guidance. See `dementia-entry.json`,
+`mania-entry.json`, and `both-keys.json` for the checkpoint audits.
+`gate-branch-ownership.json` records the key and blessing in each save.

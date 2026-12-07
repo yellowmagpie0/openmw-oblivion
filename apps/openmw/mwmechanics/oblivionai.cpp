@@ -2532,6 +2532,12 @@ namespace MWMechanics
         const bool waiting = state.mPhase == ESM4::PackagePhase::Wait;
         if (waiting && state.mPackageType == ESM4::AIPackageType::Wander)
             return true;
+        // A dialogue result can change a script local used by an active
+        // Follow or its stationary replacement without moving either actor.
+        if ((waiting || reevaluateFollowContext(package))
+            && std::ranges::any_of(package->mCanonicalConditions,
+                [](const auto& condition) { return condition.mFunction == ESM4::FUN_GetScriptVariable; }))
+            return true;
         // A rest, fast travel or restored save can end a shift while the
         // actor is still walking to it. An ordinary wander may change course
         // before arrival unless the package requires reaching its location.

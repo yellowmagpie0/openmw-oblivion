@@ -110,15 +110,16 @@ namespace MWMechanics
             return selected;
         }
 
-        // Bounded visible-target ranged policy for native weapon-capable
-        // creatures. The directed controller owns its target and the bow
-        // controller owns playback; no parallel melee intent is published.
-        bool updateOwnedCreatureBow(MWWorld::World& world, const MWWorld::Ptr& actor,
+        // The directed controller owns the target and the bow controller owns
+        // playback. Keep an NPC's existing melee preference when both are owned.
+        bool updateOwnedBow(MWWorld::World& world, const MWWorld::Ptr& actor,
             const MWWorld::Ptr& target, OblivionCombatService& combat,
             OblivionAiService& ai, const ESM4::CombatStyleStandard& style, float duration)
         {
-            if (actor.getType() != ESM::REC_CREA4
-                || !(actor.get<ESM4::Creature>()->mBase->mBaseConfig.tes4.flags & ESM4::Creature::TES4_WeapAndShield))
+            const bool npc = actor.getType() == ESM::REC_NPC_4;
+            const bool weaponCreature = actor.getType() == ESM::REC_CREA4
+                && (actor.get<ESM4::Creature>()->mBase->mBaseConfig.tes4.flags & ESM4::Creature::TES4_WeapAndShield);
+            if (!npc && !weaponCreature)
                 return false;
             const auto key = actor.getCellRef().getFormKey();
             auto& inventory = actor.getClass().getInventoryStore(actor);
@@ -134,23 +135,35 @@ namespace MWMechanics
             if (current != inventory.end() && !bowDefinition(*current)) return false;
             MWWorld::Ptr bow = current == inventory.end() ? MWWorld::Ptr{} : *current;
             if (bow.isEmpty())
+            {
+                if (npc && !selectUsablePhysicalWeapon(world, actor, {}, 3).isEmpty())
+                    return false;
                 for (auto item = inventory.begin(); item != inventory.end(); ++item)
                     if (const auto* candidate = bowDefinition(*item);
                         candidate && (bow.isEmpty() || candidate->mData.damage > bowDefinition(bow)->mData.damage))
                         bow = *item;
-            if (bow.isEmpty()) return false;
-            MWWorld::Ptr ammo;
-            for (auto item = inventory.begin(); item != inventory.end(); ++item)
-            {
-                if (item->getCellRef().getCount() <= 0) continue;
-                // Inventory AMMO uses a shared WEAP facade; resolve the native
-                // identity before asking its winning ammunition definition.
-                const auto id = MWWorld::OblivionProfileServices::nativeItemId(world.getStore(), item->getCellRef().getRefId());
-                const auto* definition = world.getStore().get<ESM4::Ammunition>().search(id);
-                if (definition && !(definition->mFlags & ESM4::Rec_Deleted) && !definition->mData.mFlags
-                    && definition->mEnchantment.isZeroOrUnset() && definition->mAmmoEffects.empty())
-                { ammo = *item; break; }
             }
+            if (bow.isEmpty()) return false;
+            const auto usableAmmo = [&](const MWWorld::Ptr& item) {
+                if (item.getCellRef().getCount() <= 0) return false;
+                // AMMO shares an inventory WEAP facade. Resolve the native
+                // identity before checking the winning ammunition definition.
+                const auto id = MWWorld::OblivionProfileServices::nativeItemId(world.getStore(), item.getCellRef().getRefId());
+                const auto* definition = world.getStore().get<ESM4::Ammunition>().search(id);
+                return definition && !(definition->mFlags & ESM4::Rec_Deleted) && !definition->mData.mFlags
+                    && definition->mEnchantment.isZeroOrUnset() && definition->mAmmoEffects.empty();
+            };
+            const auto selectedAmmo = inventory.getSlot(MWWorld::InventoryStore::Slot_Ammunition);
+            MWWorld::Ptr ammo;
+            if (selectedAmmo != inventory.end() && usableAmmo(*selectedAmmo))
+                ammo = *selectedAmmo;
+            else
+                for (auto item = inventory.begin(); item != inventory.end(); ++item)
+                    if (usableAmmo(*item))
+                    {
+                        ammo = *item;
+                        break;
+                    }
             if (ammo.isEmpty()) return false;
             if (const auto* melee = combat.findMeleeState(key); melee && (melee->mStrike || melee->mReaction))
                 return false;
@@ -158,10 +171,11 @@ namespace MWMechanics
             if (current == inventory.end())
             {
                 inventory.equip(MWWorld::InventoryStore::Slot_CarriedRight, std::find(inventory.begin(), inventory.end(), bow));
-                Log(Debug::Info) << "M15 creature bow equipped: actor=" << key.serialize();
+                Log(Debug::Info) << (npc ? "M15 NPC bow equipped: actor=" : "M15 creature bow equipped: actor=")
+                                 << key.serialize();
             }
-            const auto selectedAmmo = inventory.getSlot(MWWorld::InventoryStore::Slot_Ammunition);
-            if (selectedAmmo == inventory.end() || *selectedAmmo != ammo)
+            const auto equippedAmmo = inventory.getSlot(MWWorld::InventoryStore::Slot_Ammunition);
+            if (equippedAmmo == inventory.end() || *equippedAmmo != ammo)
                 inventory.equip(MWWorld::InventoryStore::Slot_Ammunition, std::find(inventory.begin(), inventory.end(), ammo));
             const auto targetKey = target == world.getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
                 : target.getCellRef().getFormKey();
@@ -173,9 +187,10 @@ namespace MWMechanics
             const bool facing = zTurn(actor, std::atan2(delta.x(), delta.y()));
             const float horizontal = std::hypot(delta.x(), delta.y());
             const bool pitched = smoothTurn(actor, -std::atan2(delta.z(), horizontal), 0);
-            // Use the authored ranged switch distance for this bounded policy.
-            // Exact standoff/retreat, leading and probabilistic tactics remain open.
-            const float range = style.mSwitchDistances ? (*style.mSwitchDistances)[1] : 1000.f;
+            // NPCs can shoot even when their style switches to ranged combat
+            // at almost any distance. The switch distance is not a shot limit.
+            constexpr float defaultRange = 1000.f;
+            const float range = !npc && style.mSwitchDistances ? (*style.mSwitchDistances)[1] : defaultRange;
             const bool visible = world.getLOS(actor, target);
             if (visible && delta.length() <= range)
             {
@@ -767,7 +782,7 @@ namespace MWMechanics
                     return true;
                 }
         }
-        if (updateOwnedCreatureBow(*nativeWorld, actor, target, *combat, *ai, style, duration)) return true;
+        if (updateOwnedBow(*nativeWorld, actor, target, *combat, *ai, style, duration)) return true;
         if (const auto* afterEquipment = combat->findMeleeState(key); !afterEquipment || !afterEquipment->mStrike)
             equipOwnedMeleeWeapon(*nativeWorld, actor, *combat);
         // Equipment observers can stop combat or replace its target.
