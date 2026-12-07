@@ -2867,6 +2867,10 @@ namespace ESM4
             projectile.validate();
             if (projectile.mEnchanted && mVersion < 115)
                 throw std::runtime_error("Charged arrow flight requires runtime-state version 115");
+            if (!projectile.mPoison.isNull() && mVersion < 125)
+                throw std::runtime_error("Poisoned arrow flight requires runtime-state version 125");
+            if (!projectile.mPoison.isNull() && projectile.mCaster != mPlayer.mReference)
+                throw std::runtime_error("Poisoned arrow flight requires its Player owner");
             if (!id || id >= mNextArrowProjectile || !nativeActors.contains(projectile.mCaster))
                 throw std::runtime_error("Dangling native arrow caster or serial");
         }
@@ -4623,6 +4627,7 @@ namespace ESM4
                 writer.floating(arrow.mDistance); writer.floating(arrow.mMaximumDistance);
                 writer.string(arrow.mModel);
                 if (mVersion >= 115) writer.integer<std::uint8_t>(arrow.mEnchanted);
+                if (mVersion >= 125) writeKey(writer, arrow.mPoison);
             }
         }
         if (mVersion >= 106)
@@ -6300,6 +6305,7 @@ namespace ESM4
                     if (charged > 1) throw std::runtime_error("Invalid charged arrow flag");
                     arrow.mEnchanted = charged != 0;
                 }
+                if (result.mVersion >= 125) arrow.mPoison = readKey(reader);
                 result.mNativeArrowProjectiles.emplace(id, std::move(arrow));
             }
         }
@@ -8256,6 +8262,7 @@ namespace ESM4
                 stream << ",\"maximum_distance\":"; number(arrow.mMaximumDistance);
                 stream << ",\"model\":\"" << escapeJson(arrow.mModel) << '\"';
                 if (mVersion >= 115) stream << ",\"enchanted\":" << (arrow.mEnchanted ? "true" : "false");
+                if (mVersion >= 125) stream << ",\"poison\":\"" << escapeJson(arrow.mPoison.serialize()) << '"';
                 stream << '}';
             }
             stream << ']';

@@ -875,6 +875,13 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         current["schema_version"] = 114
         with self.assertRaises(state_io.RuntimeStateError):
             state_io.encode_payload(current)
+        current["schema_version"] = 125
+        current["native_arrow_projectiles"][0]["poison"] = "content:oblivion.esm:013205"
+        decoded = state_io.decode_payload(state_io.encode_payload(current))
+        self.assertEqual(decoded["native_arrow_projectiles"], current["native_arrow_projectiles"])
+        current["schema_version"] = 124
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(current)
         for mutation in ({"caster": "content:oblivion.esm:001234"}, {"id": 2},
                          {"gravity_factor": -1.}, {"damage": math.nan}, {"model": ""}):
             bad = copy.deepcopy(state)

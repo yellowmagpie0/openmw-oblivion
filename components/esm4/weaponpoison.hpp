@@ -81,5 +81,17 @@ namespace ESM4
             || effect.mScriptEffect) return {};
         return 10.f;
     }
+
+    inline std::optional<ESM::FormKey> scriptedWeaponPoisonEffect(const Potion& potion)
+    {
+        if ((potion.mFlags & Rec_Deleted) || !potion.mScriptId.isZeroOrUnset() || potion.mEffects.size() != 1)
+            return std::nullopt;
+        const auto& effect = potion.mEffects.front();
+        if (effect.mId != ESM::fourCC("SEFF") || effect.mRange || effect.mArea || effect.mMagnitude
+            || !effect.mScriptEffect || effect.mScriptEffect->mFlags.value_or(0) != 1
+            || !effect.mScriptEffect->mScript.isContent())
+            return std::nullopt;
+        return effect.mScriptEffect->mScript;
+    }
 }
 #endif

@@ -81,7 +81,8 @@ namespace ESM4
     // uses for older snapshots.
     // v115 records whether an arrow carried a charged bow enchantment at release.
     // v124 retains timed Fortify spell contributions and their remaining durations.
-    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 124;
+    // v125 retains the scripted poison carried by a released arrow.
+    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 125;
 
     // v106: one Player-owned forward chair lifecycle. Clip clocks are independent
     // of actor locomotion; cold loading never replays entry or marker selection.

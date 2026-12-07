@@ -61,6 +61,7 @@ namespace MWWorld
         float mGravityFactor;
         float mShotFatigueDebit;
         bool mEnchanted = false;
+        ESM::FormKey mPoison;
     };
 
     // Read-only launch snapshot from winning TES4 records and caller-resolved

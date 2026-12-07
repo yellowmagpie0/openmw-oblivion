@@ -13,9 +13,11 @@ Resume Jayred's branch from `ShiveringIslesBoneArrowColdExpired`
 at stage 90 in `isles-bone-arrow-weakness-cold-40`. The earlier save
 `ShiveringIslesJayredCrafting` in `isles-jayred-escort-replay-33`
 keeps the escort dialogue available for testing the wait order.
-Resume the tears branch from `ShiveringIslesTearsCollected` at stage 140
-in `isles-relmyna-investigation-30`. That run also preserves the refusal
-at stage 25 for Nanette's clue.
+Resume the tears branch from `ShiveringIslesTearsBowColdLanded` at
+stage 140 in `isles-tears-bow-flight-cold-47`. Bendu is at full Health
+at the approach, wearing steel armor, with the weakened Gatekeeper
+ahead. `ShiveringIslesTearsCollected` in
+`isles-relmyna-investigation-30` retains the state before coating.
 The stage-5 ordinary fight baseline is `ShiveringIslesGatekeeperFightStalled`
 in `build/bruma-integration/replay/isles-gatekeeper-essential-fixed-19`.
 The cold fight's ledge case is `ShiveringIslesColdFightThird` in
@@ -270,6 +272,10 @@ and advanced the quest to stage 80 when asked about the arrows.
 Bendu waited outside, returned to Jayred, and took the twenty level-one
 arrows at stage 90. Jayred equipped his share, followed Bendu out of the
 house, and mirrored his crouch and stand inputs.
+In `isles-jayred-wait-order-42`, the numbered wait reply ran
+`08E4F1` and wrote `FollowWaitToggle=2`. Jayred still followed
+Bendu out of the house on package `0120D3`. The saved
+`ShiveringIslesJayredIgnoredWait` is a baseline for that branch.
 
 In the original 1.2.0416 probe `original-isles-weakness-37`, the
 Gatekeeper's ability `055738` lowered Resist Magic from 75 to 25 and
@@ -287,15 +293,21 @@ and 75 Resist Magic. The `bone-arrow-weakness-active.json` and
 `bone-arrow-weakness-cold-expired.json` audits match the saves to their
 live states. This was runtime SHA-256
 `dd6b077f1da05eaf6b00c0ee9c671dcc726533083c1d71ac25377d82d841655b`.
-Jayred's participation after the fight starts and the kill still need
-verification.
+Jayred acquired the Gatekeeper as his target at follower disposition
+100. The saved inventory still held all twenty equipped bone arrows
+after Bendu's volley. The ranged AI only admitted creatures in that
+run, so Jayred's archery and the kill remain open.
 
 On the other branch, Dredhwen told Bendu where to find Relmyna
 (stage 20). Relmyna refused his request and directed him to Nanette
 (stage 25). Bendu read the letter upstairs after Relmyna left the room,
 leaving it on the table. The read action advanced the journal to stage 30.
-The stage-25 checkpoint `ShiveringIslesRelmynaRefused` retains the route
-through Nanette's dialogue.
+In `isles-nanette-clue-41`, Bendu cold-loaded the stage-25 refusal,
+walked to Nanette's house, and asked about the Gatekeeper. At
+disposition 42 she withheld the secret. Voice of the Emperor raised
+her disposition by 30. Her response `08E4F8` explained the nightly
+visit and advanced the quest to stage 30. `ShiveringIslesNanetteClue`
+and `nanette-clue.json` record this route without reading the letter.
 
 From off the road, Bendu saw Relmyna arrive in the 11 p.m. to 2 a.m.
 window, heard the scene, and reached stage 130. Aiming at the exposed
@@ -304,4 +316,30 @@ advanced to 140 and added three doses of Relmyna's Tears. Relmyna's
 return package exhausted its route retries and she stayed at the gates.
 Attempting to use the Tears on the equipped axe left all three doses
 in inventory with no weapon coating. The original game also offered
-to poison the next bow shot in `original-isles-tears-38`.
+to poison the next bow shot in `original-isles-tears-38`. A coated
+iron arrow reduced the original Gatekeeper's Resist Magic from 75 to
+0 and Resist Paralysis from 100 to 0. His Health remained at about
+78.18 after the shot, with the earlier regeneration gone.
+
+The fork now consumes one dose after confirming the coating. On melee
+contact the script fires once after the coating is spent. A bow
+transfers the dose to the released arrow, which retains it in flight
+through native save schema 125. The authored script removes the two
+innate abilities, and both removals survive a save. This covers
+effects whose scripts act at application.
+
+In `isles-tears-sword-cold-45`, a sword coating saved in a prior
+process survived load and stripped both abilities on the first landed
+blow. Bendu died during the subsequent exchange. In
+`isles-tears-bow-46`, Bendu coated a bow, fired a standard iron arrow,
+and quicksaved in flight. Both the uninterrupted impact and the cold
+load in `isles-tears-bow-flight-cold-47` applied the script once. The
+cold save showed 78.70 Health, zero magic and paralysis resistance,
+two remaining doses, and no remaining projectile. The `tears-*.json`
+audits in the Shivering Isles evidence directory match these saves to
+their live states. The cold run used runtime SHA-256
+`7aba51b8ae8548b432e62a2b48e5cac1ceab3960d0b53e6f8f24f894fe27f960`.
+
+All 3,365 component tests passed in `tears-poison-components-02`
+and all 646 Python tests passed in `tears-poison-python-integration-03`.
+The kill, keys, and gates remain the immediate gameplay checkpoint.

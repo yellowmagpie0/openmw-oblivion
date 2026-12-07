@@ -120,7 +120,7 @@ namespace MWWorld
             ESM4::arrowLaunchDamage(damage, physical),
             ESM4::arrowLaunchSpeed(ammunition->mData.mSpeed, draw, projectile),
             ESM4::arrowGravityFactor(input.mMarksman, input.mLuck, draw, projectile, physical),
-            ESM4::bowShotFatigue(input.mMasteryMarksman, fatigue, mastery)};
+            ESM4::bowShotFatigue(input.mMasteryMarksman, fatigue, mastery), false, {}};
     }
 
     ESM4::CombatStyleDefaults buildOblivionCombatDefaults(const ESMStore& store)

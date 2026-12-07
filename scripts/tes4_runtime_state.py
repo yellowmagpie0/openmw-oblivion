@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 124
+CURRENT_VERSION = 125
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -2102,6 +2102,8 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
                 "damage", "gravity_factor", "distance", "maximum_distance", "model"}
         if version >= 115:
             fields.add("enchanted")
+        if version >= 125:
+            fields.add("poison")
         if not isinstance(arrow, dict) or set(arrow) != fields or type(arrow.get("enchanted", False)) is not bool:
             raise RuntimeStateError("Invalid native arrow shape")
         ident = arrow["id"]
@@ -2113,6 +2115,11 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
         if arrow["caster"] not in native_keys or any(
                 not arrow[key].startswith("content:") for key in ("bow", "ammunition", "cell")):
             raise RuntimeStateError("Dangling native arrow identity")
+        poison = arrow.get("poison", "null")
+        if poison != "null":
+            native_key(poison)
+            if not poison.startswith("content:") or arrow["caster"] != player["reference"]:
+                raise RuntimeStateError("Invalid native arrow poison identity or caster")
         model = arrow["model"]
         if not isinstance(model, str) or not model or len(model.encode('utf-8')) > 4096 or '\0' in model:
             raise RuntimeStateError("Invalid native arrow model")
@@ -4110,6 +4117,8 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
                 if charged > 1:
                     raise RuntimeStateError("Invalid charged arrow flag")
                 arrow["enchanted"] = bool(charged)
+            if version >= 125:
+                arrow["poison"] = reader.string()
             result["native_arrow_projectiles"].append(arrow)
     if version >= 106:
         present = reader.unpack("<B")
@@ -5168,6 +5177,8 @@ def encode_payload(state: dict[str, Any]) -> bytes:
             writer.string(arrow["model"])
             if version >= 115:
                 writer.pack("<B", arrow["enchanted"])
+            if version >= 125:
+                writer.string(arrow["poison"])
     if version >= 106:
         seat = state.get("native_player_furniture")
         writer.pack("<B", seat is not None)
@@ -5373,6 +5384,11 @@ def _upgrade_actor_knockback(state: dict[str, Any]) -> None:
             if arrow.get("enchanted", False):
                 raise RuntimeStateError("Legacy arrows cannot carry bow enchantments")
             arrow["enchanted"] = False
+    if state.get("schema_version", 1) < 125:
+        for arrow in arrows:
+            if arrow.get("poison", "null") != "null":
+                raise RuntimeStateError("Legacy arrows cannot carry a poison")
+            arrow["poison"] = "null"
     state.setdefault("next_arrow_projectile", 1)
 
 

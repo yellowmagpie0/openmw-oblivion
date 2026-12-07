@@ -120,6 +120,7 @@ namespace MWWorld
         arrow.mCell = actor.getCell()->getCell()->getEsm4().mFormKey;
         arrow.mDamage = launch.mDamage;
         arrow.mEnchanted = launch.mEnchanted;
+        arrow.mPoison = launch.mPoison;
         arrow.mGravityFactor = launch.mGravityFactor;
         const auto* ammunition = mStore.get<ESM4::Ammunition>().search(launch.mAmmunition);
         arrow.mModel = Misc::ResourceHelpers::correctMeshPath(ammunition->mModel.getNormalized()).value();
@@ -219,6 +220,7 @@ namespace MWWorld
             Ptr mVictim;
             Ptr mCaster;
             ESM::FormKey mAmmunition;
+            ESM::FormKey mPoison;
             std::unique_ptr<MWMechanics::OblivionCombatService::PreparedPhysicalContact> mContact;
             std::vector<MWMechanics::OblivionPhysicalConditionChange> mEquipment;
             bool mTrainMarksman;
@@ -286,7 +288,8 @@ namespace MWWorld
                                 mPlayer.get(), target.getClass().isEssential(target), resolveOblivionEssentialRecoverySettings(mStore),
                                 resolveOblivionPlayerDynamicBaseSettings(mStore), getGodModeState());
                             if (!prepared || !prepared->commit()) throw std::runtime_error("stale native arrow contact");
-                            notifications.push_back({target, caster, it->second.mAmmunition, std::move(prepared),
+                            notifications.push_back({target, caster, it->second.mAmmunition, it->second.mPoison,
+                                std::move(prepared),
                                 std::move(deltas.mConditionChanges), caster == player && resolved->mHealth > 0.f});
                         }
                         catch (...)
@@ -300,7 +303,7 @@ namespace MWWorld
                 else if (!target.isEmpty() && !caster.isEmpty() && mOblivionScriptManager)
                 {
                     // Scripted scenery can react to the ammunition that struck it.
-                    notifications.push_back({target, caster, it->second.mAmmunition, nullptr, {}, false});
+                    notifications.push_back({target, caster, it->second.mAmmunition, {}, nullptr, {}, false});
                 }
                 if (it->second.mCaster == ESM::FormKey::dynamic("player", 1)
                     && !target.isEmpty() && target.getType() == ESM::REC_STAT4 && mRendering)
@@ -372,7 +375,11 @@ namespace MWWorld
                 notification.mContact->notifyEquipmentChange(item.mItem);
             const auto& target = notification.mVictim;
             if (mOblivionScriptManager)
+            {
                 mOblivionScriptManager->dispatchWeaponHit(target, notification.mCaster, notification.mAmmunition);
+                if (!notification.mPoison.isNull())
+                    mOblivionScriptManager->dispatchScriptedWeaponPoison(notification.mPoison, target, notification.mCaster);
+            }
             if (!notification.mContact)
                 continue;
             if (target == player)
@@ -414,6 +421,12 @@ namespace MWWorld
                 || (arrow.mEnchanted && mStore.get<ESM4::Weapon>().search(arrow.mBow)->mEnchantment.isZeroOrUnset())
                 || !mStore.get<ESM4::Cell>().search(arrow.mCell))
                 throw std::invalid_argument("saved native arrow source no longer resolves");
+            if (!arrow.mPoison.isNull())
+            {
+                const auto* poison = mStore.search<ESM4::Potion>(arrow.mPoison);
+                if (!poison || !mOblivionScriptManager || !mOblivionScriptManager->supportsScriptedWeaponPoison(*poison))
+                    throw std::invalid_argument("saved native arrow poison no longer resolves");
+            }
             if (arrow.mCaster != ESM::FormKey::dynamic("player", 1))
             {
                 const auto owner = std::find_if(state.mNativeActorValues.begin(), state.mNativeActorValues.end(),

@@ -790,8 +790,10 @@ namespace MWWorld
         const auto* weapon = form ? store.get<ESM4::Weapon>().search(*form) : nullptr;
         const auto* potion = store.get<ESM4::Potion>().search(poison);
         const auto* winner = store.getFormKeyIndex().winner(poison);
-        if (!weapon || weapon->mData.type > 3 || (weapon->mFlags & ESM4::Rec_Deleted)
-            || (!(potion && ESM4::instantWeaponPoisonDamage(*potion))
+        const bool scripted = potion && ESM4::scriptedWeaponPoisonEffect(*potion).has_value();
+        if (!weapon || (weapon->mData.type > 3 && !(scripted && weapon->mData.type == 5))
+            || (weapon->mFlags & ESM4::Rec_Deleted)
+            || (!scripted && !(potion && ESM4::instantWeaponPoisonDamage(*potion))
                 && !isCraftedWeaponPoison(store, poison, incoming))
             || (winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_ALCH)))
             throw std::invalid_argument("native coating requires a supported winning weapon and poison");

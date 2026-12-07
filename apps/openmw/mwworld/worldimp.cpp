@@ -6941,7 +6941,9 @@ namespace MWWorld
             if (const auto* winner = mStore.getFormKeyIndex().winner(*identity);
                 winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_ALCH))
                 return false;
-        if (crafted || ESM4::instantWeaponPoisonDamage(*potion))
+        const bool scriptedPoison = potion && mOblivionScriptManager
+            && mOblivionScriptManager->supportsScriptedWeaponPoison(*potion);
+        if (crafted || ESM4::instantWeaponPoisonDamage(*potion) || scriptedPoison)
         {
             if (actor != getPlayerPtr() || (potion && !potion->mScriptId.isZeroOrUnset())
                 || !item.getCellRef().getNativeScriptOwner().isNull()) return false;
@@ -6954,7 +6956,8 @@ namespace MWWorld
             const auto nativeId = OblivionProfileServices::nativeItemId(mStore, weapon.getCellRef().getRefId());
             const auto* form = nativeId.getIf<ESM::FormId>();
             const auto* definition = form ? mStore.get<ESM4::Weapon>().search(*form) : nullptr;
-            if (!definition || definition->mData.type > 3 || weapon.getCellRef().getCount() != 1
+            if (!definition || (definition->mData.type > 3 && !(scriptedPoison && definition->mData.type == 5))
+                || weapon.getCellRef().getCount() != 1
                 || weapon.getCellRef().getNativeBoundSource()
                 || !weapon.getCellRef().getNativeWeaponPoison().isNull()) return false;
             auto debit = inventory.prepareItemRemoval(item, 1);
@@ -6969,7 +6972,8 @@ namespace MWWorld
             const std::weak_ptr<const char> identity = mOblivionDynamicReferenceIdentity;
             const auto* stateOwner = mOblivionRuntimeState.get();
             auto windows = MWBase::Environment::get().getWindowManager();
-            windows->interactiveMessageBox("Apply poison to " + std::string(weapon.getClass().getName(weapon)) + "?",
+            const auto prompt = definition->mData.type == 5 ? "Poison your next shot with " : "Apply poison to ";
+            windows->interactiveMessageBox(prompt + std::string(weapon.getClass().getName(weapon)) + "?",
                 {"Yes", "No"}, true, 1);
             const int choice = windows->readPressedButton();
             if (identity.expired() || getPlayerPtr() != actor || mOblivionRuntimeState.get() != stateOwner)

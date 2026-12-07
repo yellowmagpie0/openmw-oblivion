@@ -7126,6 +7126,14 @@ TEST(ESM4RuntimeState, ArrowFlight96OwnsLaunchSnapshotAndRejectsDowngradeOrDangl
     loaded = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
     EXPECT_TRUE(loaded.mNativeArrowProjectiles.at(1).mEnchanted);
     EXPECT_TRUE(ESM4::advanceArrowProjectile(loaded.mNativeArrowProjectiles.at(1), .5f, {0, 0, -10}).mEnchanted);
+    const auto poison = ESM::FormKey::content("Oblivion.esm", 0x13205);
+    state.mNativeArrowProjectiles.at(1).mPoison = poison;
+    loaded = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
+    EXPECT_EQ(loaded.mNativeArrowProjectiles.at(1).mPoison, poison);
+    EXPECT_EQ(ESM4::advanceArrowProjectile(loaded.mNativeArrowProjectiles.at(1), .5f, {0, 0, -10}).mPoison, poison);
+    state.mVersion = 124;
+    EXPECT_ANY_THROW(state.serializeBinary());
+    state.mNativeArrowProjectiles.at(1).mPoison = {};
     state.mVersion = 114;
     EXPECT_ANY_THROW(state.serializeBinary());
     state.mNativeArrowProjectiles.at(1).mEnchanted = false;

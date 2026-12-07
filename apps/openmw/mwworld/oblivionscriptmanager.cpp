@@ -56,6 +56,7 @@
 #include <components/esm4/loadacti.hpp>
 #include <components/esm4/loadachr.hpp>
 #include <components/esm4/loadalch.hpp>
+#include <components/esm4/weaponpoison.hpp>
 #include <components/esm4/loadappa.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadbook.hpp>
@@ -1637,6 +1638,12 @@ namespace MWWorld
         const auto& first = spell.mEffects.front();
         if (spell.mEffects.size() == 1 && (first.mId == ESM::fourCC("CHML") || first.mId == ESM::fourCC("INVI")))
             return true;
+        if (std::ranges::all_of(spell.mEffects, [](const ESM4::SpellEffect& effect) {
+                return !effect.mRange && !effect.mArea && !effect.mDuration && !effect.mScriptEffect
+                    && ((effect.mId == ESM::fourCC("RSMA") && effect.mActorValue == 64)
+                        || (effect.mId == ESM::fourCC("RSPA") && effect.mActorValue == 66));
+            }))
+            return true;
         if (spell.mFormKey == ESM::FormKey::content("Knights.esp", 0xe07))
             return spell.mEffects.size() == 1 && first.mId == ESM::fourCC("WKFI");
         return spell.mFormKey == ESM::FormKey::content("Knights.esp", 0xe02)
@@ -2310,6 +2317,50 @@ namespace MWWorld
         }
     }
 
+    static constexpr std::string_view sScriptEffectStart = "scripteffectstart";
+
+    static bool isStartOnlyEffect(const ObScript::Program& program)
+    {
+        return program.mUnit.mContext == ObScript::ExecutionContext::Effect && !program.mEntryPoints.empty()
+            && std::ranges::all_of(program.mEntryPoints, [](const ObScript::EntryPoint& entry) {
+                   return Misc::StringUtils::ciEqual(entry.mEvent, sScriptEffectStart) && entry.mRuntimeArguments.empty();
+               });
+    }
+
+    bool OblivionScriptManager::supportsScriptedWeaponPoison(const ESM4::Potion& potion) const
+    {
+        const auto script = ESM4::scriptedWeaponPoisonEffect(potion);
+        if (!script)
+            return false;
+        const auto found = mScripts.find(*script);
+        return found != mScripts.end() && isStartOnlyEffect(*found->second);
+    }
+
+    bool OblivionScriptManager::isActorSpellRemoved(const ESM::FormKey& actor, const ESM::FormKey& spell) const
+    {
+        const auto* state = mWorld.findOblivionSavedReference(actor);
+        return state && state->mCustomState.contains(oblivionRemovedSpellKey(spell));
+    }
+
+    void OblivionScriptManager::dispatchScriptedWeaponPoison(
+        const ESM::FormKey& poison, const Ptr& target, const Ptr& caster)
+    {
+        requireMutableRuntime();
+        const auto* potion = mStore.search<ESM4::Potion>(poison);
+        if (!mWorld.getScriptsEnabled() || !potion || !supportsScriptedWeaponPoison(*potion)
+            || target.isEmpty() || target.getClass().getCreatureStats(target).isDead())
+            return;
+        const auto* combat = mWorld.getOblivionCombatService();
+        if (!combat || (target == mWorld.getPlayerPtr() ? combat->getPlayerValue(67)
+                                                        : combat->getNonPlayerValue(target, 67)) >= 100.f)
+            return;
+        const auto program = mScripts.at(*ESM4::scriptedWeaponPoisonEffect(*potion));
+        auto locals = ObScript::VirtualMachine::makeLocals(*program);
+        const auto victim = keyFor(target);
+        execute(program, victim, victim, sScriptEffectStart, keyFor(caster), {}, &locals);
+        trace("weapon poison spell effect: poison=" + poison.serialize() + " target=" + victim.serialize());
+    }
+
     bool OblivionScriptManager::consumeInstantScriptedPotion(
         const Ptr& item, const Ptr& actor, const ESM4::Potion& potion)
     {
@@ -2328,11 +2379,7 @@ namespace MWWorld
         if (found == mScripts.end())
             return false;
         const auto program = found->second;
-        constexpr std::string_view startEvent = "scripteffectstart";
-        if (program->mUnit.mContext != ObScript::ExecutionContext::Effect || program->mEntryPoints.empty()
-            || !std::ranges::all_of(program->mEntryPoints, [&](const ObScript::EntryPoint& entry) {
-                   return Misc::StringUtils::ciEqual(entry.mEvent, startEvent) && entry.mRuntimeArguments.empty();
-               }))
+        if (!isStartOnlyEffect(*program))
             return false;
 
         // The dose is instantaneous. Each use gets fresh locals and leaves no active effect to restore.
@@ -2344,7 +2391,7 @@ namespace MWWorld
         if (!debit->commit())
             throw std::logic_error("native scripted potion debit changed during publication");
         const auto player = keyFor(actor);
-        execute(program, player, player, startEvent, player, {}, &locals);
+        execute(program, player, player, sScriptEffectStart, player, {}, &locals);
         MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
         debit->notify();
         return true;

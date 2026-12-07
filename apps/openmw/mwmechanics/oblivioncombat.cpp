@@ -13,6 +13,7 @@
 #include "../mwbase/world.hpp"
 #include "../mwworld/worldimp.hpp"
 #include "../mwworld/oblivionprofileservices.hpp"
+#include "../mwworld/oblivionscriptmanager.hpp"
 #include "../mwworld/oblivionspelloverrides.hpp"
 #include <components/esm4/loadweap.hpp>
 #include <components/esm4/loadarmo.hpp>
@@ -1231,6 +1232,14 @@ namespace MWMechanics
         const auto idValue = MWWorld::OblivionProfileServices::nativeItemId(store, bow.getCellRef().getRefId());
         const auto* definition = store.get<ESM4::Weapon>().search(idValue);
         const auto& reference = bow.getCellRef();
+        if (const auto& poison = reference.getNativeWeaponPoison(); !poison.isNull())
+        {
+            const auto* potion = store.search<ESM4::Potion>(poison);
+            const auto* scripts = native->getOblivionScriptManager();
+            if (!player || !potion || !scripts || !scripts->supportsScriptedWeaponPoison(*potion))
+                throw std::invalid_argument("unsupported native bow poison");
+            launch.mPoison = poison;
+        }
         const double condition = reference.getNativeItemCondition() ? double(*reference.getNativeItemCondition())
             : reference.getCharge() < 0 ? double(definition->mData.health)
             : double(reference.getCharge()) + reference.getChargeIntRemainder();
@@ -1373,6 +1382,7 @@ namespace MWMechanics
             && ref.getCharge() == prepared->mExpectedCharge
             && ref.getChargeIntRemainder() == prepared->mExpectedRemainder
             && std::bit_cast<std::uint32_t>(ref.getEnchantmentCharge()) == prepared->mExpectedEnchantmentCharge
+            && ref.getNativeWeaponPoison() == prepared->mLaunch.mPoison
             && ref.getOwner() == prepared->mExpectedOwner
             && ref.getFaction() == prepared->mExpectedFaction
             && ref.getGlobalVariable() == prepared->mExpectedGlobal
@@ -1399,6 +1409,11 @@ namespace MWMechanics
         // and its slot, so this already-validated commit cannot become stale.
         if (prepared.mEnchantmentChargeAfter)
             prepared.mBow.getCellRef().setEnchantmentCharge(*prepared.mEnchantmentChargeAfter);
+        if (!prepared.mLaunch.mPoison.isNull())
+        {
+            ESM::FormKey empty;
+            prepared.mBow.getCellRef().swapNativeWeaponPoison(empty);
+        }
         if (prepared.mBreakUnequip)
             (void)inventory.commitPreparedUnequip(*prepared.mBreakUnequip);
         const auto& key = prepared.mExpectedValues.mActor;

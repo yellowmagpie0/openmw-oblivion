@@ -155,6 +155,9 @@ namespace MWWorld
         void dispatchDialogueResult(const ESM::FormKey& info, std::uint32_t ordinal, const Ptr& actor = {});
         void dispatchEffect(
             const ESM::FormKey& script, std::string_view event, const Ptr& target, const Ptr& caster = {});
+        bool supportsScriptedWeaponPoison(const ESM4::Potion& potion) const;
+        void dispatchScriptedWeaponPoison(const ESM::FormKey& poison, const Ptr& target, const Ptr& caster);
+        bool isActorSpellRemoved(const ESM::FormKey& actor, const ESM::FormKey& spell) const;
         bool consumeInstantScriptedPotion(const Ptr& item, const Ptr& actor, const ESM4::Potion& potion);
 
         void capture(ESM4::RuntimeState& state) const;

@@ -15,6 +15,8 @@ namespace ESM4
         for (const auto* key : {&mCaster, &mBow, &mAmmunition, &mCell})
             if (ESM::FormKey::deserialize(key->serialize()) != *key)
                 throw std::invalid_argument("noncanonical native arrow identity");
+        if (!mPoison.isNull() && (!mPoison.isContent() || ESM::FormKey::deserialize(mPoison.serialize()) != mPoison))
+            throw std::invalid_argument("invalid native arrow poison identity");
         for (float value : {mDamage, mGravityFactor, mDistance, mMaximumDistance})
             if (!std::isfinite(value) || value < 0)
                 throw std::invalid_argument("invalid native arrow scalar");

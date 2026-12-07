@@ -1481,12 +1481,16 @@ namespace MWMechanics
             if (trainedBlock) nativeWorld->useOblivionPlayerSkill(15, 0);
             if (trainedArmor >= 0) nativeWorld->useOblivionPlayerSkill(trainedArmor, 0);
             if (deltas.mPoisonUse)
+            {
+                if (auto* scripts = nativeWorld->getOblivionScriptManager())
+                    scripts->dispatchScriptedWeaponPoison(deltas.mPoisonUse->mExpectedPoison, *contact, attacker);
                 Log(Debug::Info) << "TES4 weapon poison contact committed: poison="
                     << deltas.mPoisonUse->mExpectedPoison.serialize()
                     << " actor=" << actor.serialize() << " id=" << std::dec << actionId
                     << " physical_health_damage=" << physicalHealth
                     << " poison_health_damage=" << result.mDamage.mHealth - physicalHealth - enchantmentHealth
                     << " total_health_damage=" << result.mDamage.mHealth;
+            }
             if (!observeEnchantment) return;
             const bool spent = !deltas.mEnchantmentChargeChanges.empty();
             Log(Debug::Verbose) << "M15 weapon enchantment contact: actor=" << actor.serialize()
@@ -1690,19 +1694,24 @@ namespace MWMechanics
 
     namespace
     {
-        bool creatureHasUnresolvedContactSpells(const MWWorld::ESMStore& store,
+        bool creatureHasUnresolvedContactSpells(const MWWorld::World& world,
             const OblivionCombatService& service, const MWWorld::Ptr& actor)
         {
             if (actor.isEmpty() || actor.getType() != ESM::REC_CREA4)
                 return false;
-            const auto* values = service.findActorValues(actor.getCellRef().getFormKey());
+            const auto key = actor.getCellRef().getFormKey();
+            const auto* values = service.findActorValues(key);
             if (!values) return true;
+            const auto& store = world.getStore();
             const auto sources = MWWorld::resolveOblivionCreatureContactSpellSources(store, values->mBase);
             if (!sources) return true;
             const auto abilities = MWWorld::resolveOblivionCreaturePassiveAbilityInputs(store, values->mBase);
             if (!abilities) return true;
+            const auto* scripts = world.getOblivionScriptManager();
             for (const auto& ability : *abilities)
             {
+                if (scripts && scripts->isActorSpellRemoved(key, ability.mSpell))
+                    continue;
                 if (!values->mPassiveAbilities) return true;
                 const auto owned = std::find_if(values->mPassiveAbilities->begin(), values->mPassiveAbilities->end(),
                     [&](const auto& entry) { return entry.mSpell == ability.mSpell; });
@@ -2039,8 +2048,8 @@ namespace MWMechanics
             return std::nullopt;
         auto incoming = creature ? oblivionCreatureNaturalContactDamage(world, attacker)
             : oblivionHandToHandContactDamage(world, attacker, victim);
-        if (creatureHasUnresolvedContactSpells(world.getStore(), *service, attacker)
-            || creatureHasUnresolvedContactSpells(world.getStore(), *service, victim))
+        if (creatureHasUnresolvedContactSpells(*nativeWorld, *service, attacker)
+            || creatureHasUnresolvedContactSpells(*nativeWorld, *service, victim))
             return std::nullopt; // Creature passive/contact effects must join this transaction.
         if (creature && !creatureUsesDefaultWeaponHitSound(world.getStore(), attacker))
             return std::nullopt;
@@ -2392,8 +2401,8 @@ namespace MWMechanics
             && kind != ESM4::MeleeStrikeKind::ForwardPower && kind != ESM4::MeleeStrikeKind::BackwardPower)
             return std::nullopt;
         const float rawIncoming = weaponContactDamage(world, attacker, item, kind);
-        if (creatureHasUnresolvedContactSpells(world.getStore(), *service, attacker)
-            || creatureHasUnresolvedContactSpells(world.getStore(), *service, victim))
+        if (creatureHasUnresolvedContactSpells(*nativeWorld, *service, attacker)
+            || creatureHasUnresolvedContactSpells(*nativeWorld, *service, victim))
             return std::nullopt; // Do not omit Creature passive/contact-effect consequences.
         if (rawIncoming < 0)
             return std::nullopt; // Signed bonus/nonpositive sink policy needs its own branch.
@@ -2462,14 +2471,17 @@ namespace MWMechanics
             const auto* poison = world.getStore().get<ESM4::Potion>().search(coating);
             const auto* winner = world.getStore().getFormKeyIndex().winner(coating);
             const auto poisonDamage = poison ? ESM4::instantWeaponPoisonDamage(*poison) : std::nullopt;
+            const auto* scripts = nativeWorld->getOblivionScriptManager();
+            const bool scripted = attacker == player && poison && scripts && scripts->supportsScriptedWeaponPoison(*poison);
             const bool crafted = attacker == player
                 && MWWorld::OblivionProfileServices::isCraftedWeaponPoison(world.getStore(), coating);
             const float resistancePoison = victim == player ? service->getPlayerValue(67)
                 : service->getNonPlayerValue(victim, 67);
             // The real tutorial course has no poison resistance or accepted block.
             // Keep unresolved poison branches explicit instead of silently dropping the coating.
-            if ((!poisonDamage && !crafted) || (winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_ALCH))
-                || resistancePoison != 0.f || block->mAccepted) return std::nullopt;
+            if ((!poisonDamage && !crafted && !scripted)
+                || (winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_ALCH))
+                || (!scripted && (resistancePoison != 0.f || block->mAccepted))) return std::nullopt;
             result.mPoisonHealth = poisonDamage.value_or(0);
             result.mPoisonUse = OblivionPhysicalPoisonUse{attacker, item, coating};
         }
