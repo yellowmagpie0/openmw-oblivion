@@ -699,14 +699,27 @@ In `knights-bulwark-thedret-later-108`, Bendu left Thedret's lever and
 cell gate untouched and still recovered the Shield. The quest set
 Thedret's JoinedOrder flag. `KnightsThedretLeftClosedTravel` records
 him out of the cell and moving through the second hall. The trace
-also records his first load-door transition toward the Priory.
+records his exit from the fort after Bendu returned to the exterior.
+Two ordinary three-hour waits at the Priory advanced his journey.
+`KnightsThedretClosedCellInducted` records the completed Travel script,
+rank 0, and equipped knight armor with the cell lever still untouched.
+The save audits are in `build/oblivion-compat/knights/priory-recruitment`.
+
+During a separate return from the basement, Areldur's Sleep route
+wedged him against the animated staircase and blocked Bendu's ascent.
+Waiting until Areldur changed schedules let Bendu climb in
+`KnightsPrioryStairsAfterWait`. The original game allowed a player
+to climb the empty stairs after enabling them with Sir Amiel's Ring in
+the isolated `original-knights-priory-recruit-111` probe. The fork
+collision traces and the cold replay of `KnightsPrioryStairBase`
+preserve the occupied-stair case, which remains open.
 
 ## Remaining acceptance
 
 Continue toward Underpall from `KnightsPrioryReadyForUnderpall`.
-Verify Thedret's arrival and induction in both Fort routes. The
-player's separate trouble climbing from the Priory basement is tracked
-in `knights-priory-stairs-trace-113`. Recover and consecrate the Sword,
+Verify Thedret's arrival and induction in the main Fort route. The
+occupied basement stairs are tracked in `knights-priory-stairs-trace-113`.
+Recover and consecrate the Sword,
 receive the Blessing of Talos, and finish the battle against Umaril.
 Verify that the blessing removes the curse and cold-load the
 post-completion save. The Shield's Reflect Spell, the Gauntlets'
