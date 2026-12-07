@@ -9,16 +9,17 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-Resume from `ShiveringIslesGatekeeperFightStalled` or
-`ShiveringIslesManiaGateLocked` in
+Resume from `ShiveringIslesGatekeeperWitnessWait` in
+`build/bruma-integration/replay/isles-gatekeeper-wait-recovery-23` to
+investigate the Gatekeeper's weaknesses at stage 10. The witnessed
+fight still stalls around the stairs in the fork. Its stage-5 save
+`ShiveringIslesGatekeeperFightStalled` is in
 `build/bruma-integration/replay/isles-gatekeeper-essential-fixed-19`.
-Bendu followed the road through Passwall, heard the locals, and watched
-the Orc Captain start the fight. The combatants stall on the approach
-to the gate stairs. The authored wait branch also stops at
-`IsTimePassing`. Testing the locked Mania gate gave stage 7. Lethal
-Gatekeeper approaches, both gate crossings, both courts, and the
-rest of the campaign still need runtime coverage. The pre-rumor
-discovery route, waiting room beams and portal reload visuals remain open.
+That run also confirmed that Jayred at stage 7 directs the player
+back to the fight. Lethal Gatekeeper approaches, both gate crossings,
+both courts, and the rest of the campaign need runtime coverage.
+The pre-rumor discovery route, waiting room beams and portal reload
+visuals remain open.
 
 ## The rumor and the Strange Door
 
@@ -190,3 +191,26 @@ The baseline saves capture those states for recovery tests.
 The runtime SHA-256 is
 `397b4eecc01f5d1e1c8850b3383be9c2046c09d791b199289fb41d9a8286a678`.
 The engine test evidence above covers both script changes.
+
+## Waiting during the fight
+
+In the original 1.2.0416 probe `original-isles-gatekeeper-20`, console
+setup placed the player at the approach and established the same
+quest stage and Gatekeeper reference. With the game unpaused, the
+fight advanced to stage 10 and the Gatekeeper lost essential status.
+`native-completed-verified.jpg` records the result.
+
+The Captain's authored wait branch stops the fight once time actually
+starts advancing. The fork now exposes that condition to ObScript.
+The original handler `00505D90` checks whether the signed Player rest
+counter at `+0x590` is positive. The six-case executable probe is
+`original-is-time-passing.json` under
+`build/oblivion-compat/shivering-isles`.
+
+`isles-gatekeeper-wait-recovery-23` cold-loaded the stalled fight.
+Opening the wait menu left the adventurers alive. Confirming a
+one-hour wait ran all four authored deaths, cleared the Gatekeeper's
+essential status, and advanced the journal to 10.
+`gatekeeper-wait-recovery.json` reconciles the resulting save and
+live state. This replay used runtime SHA-256
+`edcad16fffed2867b3c92505de6ac92f1a171315f1acbe0ede3ef9c3a5125b49`.

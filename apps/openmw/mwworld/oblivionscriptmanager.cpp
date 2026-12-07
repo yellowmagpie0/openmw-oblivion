@@ -3140,6 +3140,11 @@ namespace MWWorld
             const auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
             return std::int64_t(windows && windows->isGuiMode());
         }
+        if (name == "istimepassing" && arguments.empty())
+        {
+            const auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
+            return std::int64_t(windows && windows->isResting());
+        }
         if (name == "ispcsleeping")
         {
             auto* windows = MWBase::Environment::get().getWindowManagerOrNull();

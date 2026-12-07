@@ -2040,6 +2040,11 @@ namespace MWGui
         return mRuntime->mWaitDialog->getSleeping();
     }
 
+    bool WindowManager::isResting() const
+    {
+        return mRuntime->mWaitDialog && mRuntime->mWaitDialog->isResting();
+    }
+
     void WindowManager::wakeUpPlayer()
     {
         mRuntime->mWaitDialog->wakeUp();

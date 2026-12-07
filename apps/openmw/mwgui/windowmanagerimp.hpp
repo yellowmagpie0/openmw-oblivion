@@ -333,6 +333,7 @@ namespace MWGui
         bool getJournalAllowed() override { return (mRuntime->mAllowed & GW_Magic) != 0; }
 
         bool getPlayerSleeping() override;
+        bool isResting() const override;
         void wakeUpPlayer() override;
 
         void updatePlayer() override;

@@ -38,7 +38,8 @@ namespace MWGui
         void onFrame(float dt) override;
         bool onControllerButtonEvent(const SDL_ControllerButtonEvent& arg) override;
 
-        bool getSleeping() { return mTimeAdvancer.isRunning() && mSleeping; }
+        bool isResting() const { return mTimeAdvancer.isRunning(); }
+        bool getSleeping() const { return isResting() && mSleeping; }
         void wakeUp();
         void autosave();
 
