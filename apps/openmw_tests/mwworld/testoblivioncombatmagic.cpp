@@ -611,18 +611,20 @@ TEST(OblivionCombatMagicStore, WornFireRequiresASingleConstantSelfEffectOnAppare
     EXPECT_FALSE(MWWorld::resolveOblivionWornFireDamage(fixture.mStore, unsupported));
 }
 
-TEST(OblivionCombatMagicStore, EquippedGauntletsContributeToDiseaseResistanceAcrossReload)
+TEST(OblivionCombatMagicStore, EquippedCrusaderRelicsContributeActorValuesAcrossReload)
 {
     Fixture fixture;
-    const auto armor = record(ESM4::REC_ARMO, 0xecd, sub(ESM::fourCC("ENAM"), bytes(0xdf5u)));
+    const auto gauntlets = record(ESM4::REC_ARMO, 0xecd, sub(ESM::fourCC("ENAM"), bytes(0xdf5u)));
+    const auto shield = record(ESM4::REC_ARMO, 0xeca, sub(ESM::fourCC("ENAM"), bytes(0xddcu)));
     const auto entry = [&](std::uint32_t id, unsigned magnitude, unsigned value) {
         return sub(ESM::fourCC("EFID"), bytes(id))
             + sub(ESM::fourCC("EFIT"), bytes(id) + bytes(magnitude) + bytes(0u) + bytes(0u) + bytes(0u) + bytes(value));
     };
-    const auto enchantment = record(ESM4::REC_ENCH, 0xdf5,
-        sub(ESM::fourCC("ENIT"), bytes(3u) + bytes(0u) + bytes(0u) + bytes(0u))
-        + entry(ESM::fourCC("FOSK"), 5, 25) + entry(ESM::fourCC("RSDI"), 50, 63));
-    fixture.load("oblivion.esm", {}, {armor, enchantment});
+    const auto constant = sub(ESM::fourCC("ENIT"), bytes(3u) + bytes(0u) + bytes(0u) + bytes(0u));
+    const auto gauntletsEffect = record(ESM4::REC_ENCH, 0xdf5,
+        constant + entry(ESM::fourCC("FOSK"), 5, 25) + entry(ESM::fourCC("RSDI"), 50, 63));
+    const auto shieldEffect = record(ESM4::REC_ENCH, 0xddc, constant + entry(ESM::fourCC("RFLC"), 10, 53));
+    fixture.load("oblivion.esm", {}, {gauntlets, shield, gauntletsEffect, shieldEffect});
 
     ESM4::RuntimeState state;
     state.mPlayer.mReference = ESM::FormKey::dynamic("player", 1);
@@ -637,17 +639,24 @@ TEST(OblivionCombatMagicStore, EquippedGauntletsContributeToDiseaseResistanceAcr
     ESM4::RuntimeInventoryItem gloves;
     gloves.mBase = ESM::FormKey::content("oblivion.esm", 0xecd);
     gloves.mCount = 1;
-    std::array equipped{gloves};
+    ESM4::RuntimeInventoryItem shieldItem;
+    shieldItem.mBase = ESM::FormKey::content("oblivion.esm", 0xeca);
+    shieldItem.mCount = 1;
+    const std::array carried{gloves, shieldItem};
+    auto equipped = carried;
     equipped.front().mEquippedSlots = ESM4::Armor::TES4_Hands;
+    equipped.back().mEquippedSlots = ESM4::Armor::TES4_Shield;
     MWMechanics::OblivionCombatService combat;
     combat.restore(state);
-    combat.setPlayerApparelModifiers(std::span(&gloves, 1), fixture.mStore);
+    combat.setPlayerApparelModifiers(carried, fixture.mStore);
     EXPECT_EQ(combat.getPlayerIntegerValue(63), 0);
+    EXPECT_EQ(combat.getPlayerIntegerValue(53), 0);
     EXPECT_TRUE(ESM4::diseaseTransferSucceeds(combat.getPlayerIntegerValue(63), 0.f, .1f, 7));
     const auto restorationBefore = combat.getPlayerIntegerValue(25);
 
     combat.setPlayerApparelModifiers(equipped, fixture.mStore);
     EXPECT_EQ(combat.getPlayerIntegerValue(63), 50);
+    EXPECT_EQ(combat.getPlayerIntegerValue(53), 10);
     EXPECT_EQ(combat.getPlayerIntegerValue(25), restorationBefore + 5);
     EXPECT_FALSE(ESM4::diseaseTransferSucceeds(combat.getPlayerIntegerValue(63), 0.f, .1f, 7));
     combat.capture(state);
@@ -655,10 +664,13 @@ TEST(OblivionCombatMagicStore, EquippedGauntletsContributeToDiseaseResistanceAcr
     MWMechanics::OblivionCombatService reloaded;
     reloaded.restore(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()));
     EXPECT_EQ(reloaded.getPlayerIntegerValue(63), 0);
+    EXPECT_EQ(reloaded.getPlayerIntegerValue(53), 0);
     reloaded.setPlayerApparelModifiers(equipped, fixture.mStore);
     EXPECT_EQ(reloaded.getPlayerIntegerValue(63), 50);
-    reloaded.setPlayerApparelModifiers({}, fixture.mStore);
+    EXPECT_EQ(reloaded.getPlayerIntegerValue(53), 10);
+    reloaded.setPlayerApparelModifiers(carried, fixture.mStore);
     EXPECT_EQ(reloaded.getPlayerIntegerValue(63), 0);
+    EXPECT_EQ(reloaded.getPlayerIntegerValue(53), 0);
     EXPECT_EQ(reloaded.getPlayerIntegerValue(25), restorationBefore);
 }
 

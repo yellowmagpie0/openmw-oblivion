@@ -6462,9 +6462,10 @@ namespace MWMechanics
                     continue;
                 const auto value = effect.mActorValue;
                 const bool skill = effect.mId == ESM::fourCC("FOSK") && value >= 12 && value <= 32;
-                const bool diseaseResistance = effect.mId == ESM::fourCC("RSDI") && value == 63
-                    && !effect.mDuration && !effect.mScriptEffect;
-                if (skill || diseaseResistance)
+                const bool protection = !effect.mDuration && !effect.mScriptEffect
+                    && ((effect.mId == ESM::fourCC("RSDI") && value == 63)
+                        || (effect.mId == ESM::fourCC("RFLC") && value == 53));
+                if (skill || protection)
                     modifiers[value] += static_cast<float>(effect.mMagnitude);
             }
         }

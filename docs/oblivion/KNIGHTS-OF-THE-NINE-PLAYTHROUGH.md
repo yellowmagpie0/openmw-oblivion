@@ -898,8 +898,25 @@ the trigger, and continued down the overlook. The replay
 authored targets. All 2,441 engine tests passed in
 `carac-overlook-lightning-integration-02`.
 
+## Crusader's Shield
+
+The original game reported ten points of Reflect Spell with the
+Shield equipped. In an isolated native combat fixture, an imp's
+spell harmed the imp at 100 percent reflection and harmed the
+player after the chance was set to zero. The fork now reads the
+Shield's equipped bonus and redirects supported hostile elemental
+and fatigue projectiles to their caster on a successful roll.
+
+Two fork fixtures replayed the same Vanua ghost encounter. With
+reflection disabled, the projectile damaged Bendu and drained
+nine Fatigue. With a test base chance of 90 plus the Shield's
+authored ten points, the projectile drained the ghost's Fatigue.
+Its frost immunity prevented the returned Health damage. The
+spell awarded no Destruction experience. The two saves and the
+readback are recorded in `knights-shield-reflect-148`,
+`knights-shield-control-149`, and `shield-fixtures`. All 2,441
+engine tests passed in `crusader-shield-reflection-integration-01`.
+
 ## Remaining acceptance
 
-Check the remaining relic effects and presentation gaps from the
-completed course. The Shield's Reflect Spell and the blue shrine
-casting visuals remain open.
+Check the blue wayshrine casting visual on the completed course.
