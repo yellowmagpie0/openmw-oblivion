@@ -8,8 +8,8 @@ the relics as he earns them.
 
 The recorded course reaches both stopped stage-200 quests after the
 Priory speech and cheer. The final cold checkpoint is
-`KnightsFinalCleanColdVerification` in `knights-finale-clean-cold-157`.
-The acceptance replays cover the routes described below.
+`KnightsCompleteFinalBuild` in `knights-final-release-cold-159`.
+Its save audit is `fork-knights-final-release-cold.json`.
 
 ## Installing Knights on an existing save
 
@@ -890,7 +890,8 @@ the cold-loaded completed quest in `knights-epilogue-completed-cold-143`.
 The clean finale save cold-loaded with both quests still stopped at
 stage 200 and Thedret alive with no combat links. He accepted Bendu's
 follow and wait commands and returned to his duties when asked.
-`KnightsThedretReturnedToDuties` records that state in the same replay.
+`KnightsThedretReturnedToDuties` records that state in
+`knights-finale-clean-cold-157`.
 
 ## Crusader's Gauntlets
 
