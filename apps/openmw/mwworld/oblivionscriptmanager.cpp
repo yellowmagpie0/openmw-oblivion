@@ -4550,24 +4550,29 @@ namespace MWWorld
             }
             return std::int64_t(0);
         }
-        if (name == "getforcerun" || name == "setforcerun")
+        if (name == "getforcerun" || name == "setforcerun" || name == "getforcesneak" || name == "setforcesneak")
         {
-            constexpr char flag[] = "obscript.force_run";
+            const bool sneak = name == "getforcesneak" || name == "setforcesneak";
+            const char* flag = sneak ? "obscript.force_sneak" : "obscript.force_run";
+            const auto movement = sneak ? MWMechanics::CreatureStats::Flag_ForceSneak
+                                        : MWMechanics::CreatureStats::Flag_ForceRun;
             const auto key = ESM4::runtimeReferenceKey(objectKey());
-            if (name == "getforcerun")
+            if (name == "getforcerun" || name == "getforcesneak")
                 return std::int64_t(actorFlag(key, flag));
+            const char* error = sneak ? "SetForceSneak requires an int32 flag" : "SetForceRun requires an int32 flag";
             if (arguments.size() != 1)
-                throw ObScript::RuntimeError("OBSV117", "SetForceRun requires an int32 flag", name);
+                throw ObScript::RuntimeError("OBSV117", error, name);
             const auto value = ObScript::asInteger(argument(0));
             if (value < std::numeric_limits<std::int32_t>::min() || value > std::numeric_limits<std::int32_t>::max())
-                throw ObScript::RuntimeError("OBSV117", "SetForceRun requires an int32 flag", name);
-            const bool forceRun = value != 0;
+                throw ObScript::RuntimeError("OBSV117", error, name);
+            const bool forced = value != 0;
+            const bool changed = !sneak || actorFlag(key, flag) != forced;
             if (key == ESM::FormKey::dynamic("player", 1))
             {
                 if (!mWorld.mOblivionRuntimeState)
                     mWorld.mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
                 auto& values = mWorld.mOblivionRuntimeState->mPlayer.mActorValues;
-                if (forceRun)
+                if (forced)
                     values[flag] = 1;
                 else
                     values.erase(flag);
@@ -4580,14 +4585,15 @@ namespace MWWorld
                 auto* state = referenceState(key);
                 if (!state)
                     return std::int64_t(0);
-                if (forceRun)
+                if (forced)
                     state->mCustomState[flag] = true;
                 else
                     state->mCustomState.erase(flag);
             }
             if (const auto actor = ptrFor(key); !actor.isEmpty())
-                actor.getClass().getCreatureStats(actor).setMovementFlag(MWMechanics::CreatureStats::Flag_ForceRun, forceRun);
-            trace(name + " actor=" + key.serialize() + " value=" + (forceRun ? "true" : "false"));
+                actor.getClass().getCreatureStats(actor).setMovementFlag(movement, forced);
+            if (changed)
+                trace(name + " actor=" + key.serialize() + " value=" + (forced ? "true" : "false"));
             return std::int64_t(1);
         }
         if (name == "setactoralpha")

@@ -12,11 +12,10 @@ through player controls and saves checkpoints through the game menu.
 Resume from `ShiveringIslesPasswallArrival` in
 `build/bruma-integration/replay/isles-haskill-fade-fixed-12`.
 Bendu walked from Haskill's room to the edge of Passwall with Through
-the Fringe of Madness tracked at stage 5. Jayred's script now runs in
-range and reports the missing `GetForceSneak` command. The Gatekeeper
-approaches, both gates, both courts, and the remainder of the campaign
-still need runtime coverage. Separate replays remain for discovering
-the door before the rumor and for initially declining Gaius. Two
+the Fringe of Madness tracked at stage 5. The Gatekeeper approaches,
+both gates, both courts, and the remainder of the campaign still need
+runtime coverage. A separate replay remains for discovering the door
+before the rumor. Two
 intro presentation issues remain under investigation, the waiting room
 beams and the portal surface after a reload.
 
@@ -140,3 +139,30 @@ back through both ordinary portal activations in one session. Its
 `cyrodiil-atlas-return.jpg` and `isles-atlas-reentered.jpg` show the atlas
 and player position change in both directions. The runtime SHA-256 is
 `526b56b7a7855df40e2e06c7e6c9a6e17f048d52bdab802b23f69b39b17f67bf`.
+
+## Gaius's warning
+
+In `isles-niben-no-rumor-18`, Bendu left the sewer without waiting, but
+fast travel crossed midnight and produced the rumor before he reached
+the island. Gaius again defeated Belmyne. Bendu asked about the door,
+chose “Maybe I'll stay out here,” and heard Gaius endorse the decision.
+On reconsidering, Bendu got Gaius's follow-up greeting, heard the gate
+speech, and could enter normally. The `ShiveringIslesGaiusDeclined` and
+`ShiveringIslesEnteredAfterGaiusRefusal` saves preserve both positions
+at stage 20.
+
+## Jayred's forced sneak flag
+
+Jayred's script `012069` stopped each frame at `GetForceSneak`, before
+checking for his arrival at the Gardens of Flesh and Bone. The getter
+and setter now share the existing saved actor movement flag. The
+original 1.2.0416 probe tested 28 cases at `0050C330` and `0050C390`
+with actor lookup and argument extraction stubbed. See
+`original-force-sneak.json` in `build/oblivion-compat/shivering-isles`.
+
+`isles-passwall-sneak-fixed-17` cold-loaded the Passwall save and ran the
+same script without the missing-command diagnostic. The engine speech
+test also exercises the setter, getter, resulting movement flag, and
+continuation to the next command. All 2,441 engine tests passed in
+`build/oblivion-compat/shivering-isles/fringe-engine-integration-01/verification.json`.
+Jayred's garden escort and combat follow still need the campaign replay.

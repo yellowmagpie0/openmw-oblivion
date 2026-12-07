@@ -2517,6 +2517,7 @@ namespace MWWorld
                         || reference.mCustomState.contains(OblivionScriptManager::NoRumorsKey)
                         || reference.mCustomState.contains("obscript.unconscious")
                         || reference.mCustomState.contains("obscript.force_run")
+                        || reference.mCustomState.contains("obscript.force_sneak")
                         || reference.mCustomState.contains("native.levelled_actor.level")
                         || isUnresolvedOblivionLevelledPlacement(mStore, reference))
                     && !captured.contains(reference.mKey))
@@ -4784,11 +4785,15 @@ namespace MWWorld
             legacyDead = *dead;
         }
         mOblivionCombat->initializeNonPlayerActor(actor, mStore, playerLevel, process, legacyDead, activate, reference);
-        bool forceRun = false;
-        if (reference)
-            if (const auto saved = reference->mCustomState.find("obscript.force_run"); saved != reference->mCustomState.end())
-                forceRun = saved->second == ESM4::RuntimeValue(true);
-        actor.getClass().getCreatureStats(actor).setMovementFlag(MWMechanics::CreatureStats::Flag_ForceRun, forceRun);
+        const auto savedFlag = [reference](const char* name) {
+            if (!reference)
+                return false;
+            const auto saved = reference->mCustomState.find(name);
+            return saved != reference->mCustomState.end() && saved->second == ESM4::RuntimeValue(true);
+        };
+        auto& stats = actor.getClass().getCreatureStats(actor);
+        stats.setMovementFlag(MWMechanics::CreatureStats::Flag_ForceRun, savedFlag("obscript.force_run"));
+        stats.setMovementFlag(MWMechanics::CreatureStats::Flag_ForceSneak, savedFlag("obscript.force_sneak"));
         if (marker)
             reference->mCustomState.erase(*marker);
         updateOblivionBoundEquipment(actor);
@@ -8070,6 +8075,9 @@ namespace MWWorld
         const Ptr player = getPlayerPtr();
         player.getRefData().setPosition(state.mPlayer.mPosition);
         MWMechanics::CreatureStats& stats = player.getClass().getCreatureStats(player);
+        const auto forcedSneak = state.mPlayer.mActorValues.find("obscript.force_sneak");
+        stats.setMovementFlag(MWMechanics::CreatureStats::Flag_ForceSneak,
+            forcedSneak != state.mPlayer.mActorValues.end() && forcedSneak->second != 0.);
         // Native channels are installed by the prepared authority/view commit.
         // Legacy telemetry is not an alternate source for those same values.
         if (!nativePlayerValues)

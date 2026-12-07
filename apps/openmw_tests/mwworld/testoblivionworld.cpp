@@ -36705,7 +36705,7 @@ TEST(OblivionWorldTest, AutomaticResponseRunsOneResultAfterMissingAudioWithMulti
 
 TEST(OblivionWorldTest, ScriptedSpeechRunsResponseResultsWithoutAudioAndFiltersSpokenInfoBeforeRandomConditions)
 {
-    for (const bool sayTo : {false, true}) for (unsigned scenario = 0; scenario < 10; ++scenario)
+    for (const bool sayTo : {false, true}) for (unsigned scenario = 0; scenario < 11; ++scenario)
     {
         SCOPED_TRACE(sayTo);
         SCOPED_TRACE(scenario);
@@ -36731,9 +36731,10 @@ TEST(OblivionWorldTest, ScriptedSpeechRunsResponseResultsWithoutAudioAndFiltersS
         std::string script;
         if (scenario != 3)
             script = sub(ESM::fourCC("SCTX"), scenario == 4
-                ? "SetForceSneak 1\nSetStage VoiceQuest 10\n"
+                ? "SetActorRefraction 1\nSetStage VoiceQuest 10\n"
                 : scenario == 8 ? "SetAlert 1\nSetStage VoiceQuest 10\n"
-                : scenario == 9 ? "SetForceRun -1\nSetStage VoiceQuest 10\n" : "SetStage VoiceQuest 10\n");
+                : scenario == 9 ? "SetForceRun -1\nSetStage VoiceQuest 10\n"
+                : scenario == 10 ? "SetForceSneak -1\nSetStage VoiceQuest 10\n" : "SetStage VoiceQuest 10\n");
         const auto info = record(ESM4::REC_INFO, 0x902,
             sub(ESM::fourCC("DATA"), std::string{'\x02', '\0', static_cast<char>(flags)})
             + sub(ESM::fourCC("QSTI"), bytes(std::uint32_t{0x900}))
@@ -36743,7 +36744,7 @@ TEST(OblivionWorldTest, ScriptedSpeechRunsResponseResultsWithoutAudioAndFiltersS
         NativeWorldFixture fixture(false, false, false, {}, {}, quest + topic + group, 4);
         auto& world = fixture.mWorld;
         auto actor = addNativeNpc(fixture, 0xa00);
-        if (scenario == 9)
+        if (scenario == 9 || scenario == 10)
         {
             const auto state = captureNativeActorState(fixture, actor);
             TestingOpenMW::prepareNativeSnapshotPlayer(fixture, state);
@@ -36774,6 +36775,9 @@ TEST(OblivionWorldTest, ScriptedSpeechRunsResponseResultsWithoutAudioAndFiltersS
         EXPECT_EQ(ObScript::asInteger(scripts->call("GetForceRun", {}, {}, context, {})), scenario == 9);
         EXPECT_EQ(actor.getClass().getCreatureStats(actor).getMovementFlag(MWMechanics::CreatureStats::Flag_ForceRun),
             scenario == 9);
+        EXPECT_EQ(ObScript::asInteger(scripts->call("GetForceSneak", {}, {}, context, {})), scenario == 10);
+        EXPECT_EQ(actor.getClass().getCreatureStats(actor).getMovementFlag(MWMechanics::CreatureStats::Flag_ForceSneak),
+            scenario == 10);
         ESM4::RuntimeState snapshot;
         scripts->capture(snapshot);
         const bool attemptedVm = scenario != 2 && scenario != 3 && scenario != 5;
