@@ -945,9 +945,16 @@ namespace MWPhysics
         // check if Actor should spawn above water
         const bool canWaterWalk = MWMechanics::hasWaterWalking(ptr);
 
-        auto actor = std::make_shared<Actor>(
-            ptr, shape, mTaskScheduler.get(), canWaterWalk, Settings::game().mActorCollisionShapeType,
-            oblivion ? Settings::game().mDefaultActorPathfindHalfExtents : osg::Vec3f{});
+        osg::Vec3f fallbackHalfExtents = oblivion ? Settings::game().mDefaultActorPathfindHalfExtents : osg::Vec3f{};
+        if (oblivion && ptr.getClass().isNpc())
+        {
+            // Oblivion humanoids can pass each other with about 46 units of lateral clearance.
+            constexpr float humanoidRadius = 23.f;
+            fallbackHalfExtents.x() = std::min(fallbackHalfExtents.x(), humanoidRadius);
+            fallbackHalfExtents.y() = std::min(fallbackHalfExtents.y(), humanoidRadius);
+        }
+        auto actor = std::make_shared<Actor>(ptr, shape, mTaskScheduler.get(), canWaterWalk,
+            Settings::game().mActorCollisionShapeType, fallbackHalfExtents);
 
         mActors.emplace(ptr.mRef, std::move(actor));
     }

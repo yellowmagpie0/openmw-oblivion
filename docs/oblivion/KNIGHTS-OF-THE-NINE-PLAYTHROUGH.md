@@ -708,11 +708,19 @@ The save audits are in `build/oblivion-compat/knights/priory-recruitment`.
 During a separate return from the basement, Areldur's Sleep route
 wedged him against the animated staircase and blocked Bendu's ascent.
 Waiting until Areldur changed schedules let Bendu climb in
-`KnightsPrioryStairsAfterWait`. The original game allowed a player
-to climb the empty stairs after enabling them with Sir Amiel's Ring in
-the isolated `original-knights-priory-recruit-111` probe. The fork
-collision traces and the cold replay of `KnightsPrioryStairBase`
-preserve the occupied-stair case, which remains open.
+`KnightsPrioryStairsAfterWait`. The isolated original-game fixture
+`original-knights-priory-recruit-111` also let the player climb with
+Areldur occupying the stairs. Ground-level passes in that fixture
+put the humanoids about 46 units apart at contact.
+
+A cold replay of `KnightsPrioryStairBase` reproduced the deadlock with
+the previous bounds. Applying an approximately 23-unit horizontal
+radius to TES4 humanoid movement let Bendu climb past Areldur
+immediately, including with default settings in the rebuilt engine.
+`KnightsPrioryEngineClearanceClimbed` records the ascent with Areldur
+still present. See the comparisons in
+`build/oblivion-compat/knights/priory-recruitment/fork-stairs-engine-fix.json`
+and the 2,440 passing tests in `priory-humanoid-clearance-integration-01`.
 
 ## Underpall and the Sword of the Crusader
 
@@ -794,7 +802,6 @@ tests in `garlas-horse-rendezvous-integration-01`.
 ## Remaining acceptance
 
 Continue from `KnightsGarlasFirstGallery`. Verify the ruin, both phases
-of the fight against Umaril, and the post-completion cold load. The occupied
-basement stairs are tracked in `knights-priory-stairs-trace-113`.
+of the fight against Umaril, and the post-completion cold load.
 The Shield's Reflect Spell, the Gauntlets'
 Resist Disease, and the blue shrine casting visuals remain open.
