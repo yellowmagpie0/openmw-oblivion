@@ -714,13 +714,40 @@ the isolated `original-knights-priory-recruit-111` probe. The fork
 collision traces and the cold replay of `KnightsPrioryStairBase`
 preserve the occupied-stair case, which remains open.
 
+## Underpall and the Sword of the Crusader
+
+In `knights-priory-recruit-fixed-112`, Lathon followed Bendu into
+Underpall and reached Sir Roderic's body in the Reflecting Chamber.
+Bendu defeated Vlindrel with Flare, picked up the desecrated Sword
+without equipping it, and carried it out through both keeps and the cave.
+`KnightsUnderpallReturnedOutdoors` is the continuation checkpoint.
+
+An ordinary equip in `knights-vlindrel-curse-baseline-118` recorded
+stage 55 while deferring the scripted curse. The isolated original
+game applied Stunted Magicka 1 and five 100-point weaknesses after
+`AddSpell`. Removing the ability restored all six values. The fixed
+fork applied the same values from the ordinary equip event, and casting
+Flare spent 14 Magicka that stayed spent through unequip and a cold
+reload. Activating the high altar before the chapel was clear replaced
+the desecrated Sword, removed all six modifiers, and resumed Magicka
+regeneration with two Aurorans still alive. See the saves and readbacks
+in `build/oblivion-compat/knights/sword` and the 2,440 engine tests in
+`vlindrel-curse-integration-01`.
+
+In the main route Bendu defeated all three Aurorans first, then used
+the high altar, equipped the purified Sword, and reached Blessing of
+Talos stage 5. The original game confirmed the change in carry weight
+from the replacement Sword. A fixture holding 4 units stayed at 4 with
+the desecrated weapon and reached 27 with the purified weapon. Bendu
+set aside his spare Fine Steel Longsword and sandals to carry the relic.
+
 ## Remaining acceptance
 
-Continue toward Underpall from `KnightsPrioryReadyForUnderpall`.
-Verify Thedret's arrival and induction in the main Fort route. The
+Continue from `KnightsTalosPrioryReturn`. Verify Thedret's arrival and
+induction in the main Fort route and the altar-first chapel clear. The
 occupied basement stairs are tracked in `knights-priory-stairs-trace-113`.
-Recover and consecrate the Sword,
-receive the Blessing of Talos, and finish the battle against Umaril.
+Verify ordinary mace combat against Vlindrel and purified Sword
+combat, receive the Blessing of Talos, and finish the battle against Umaril.
 Verify that the blessing removes the curse and cold-load the
 post-completion save. The Shield's Reflect Spell, the Gauntlets'
 Resist Disease, and the blue shrine casting visuals remain open.

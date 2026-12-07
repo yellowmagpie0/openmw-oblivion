@@ -1604,6 +1604,30 @@ namespace MWWorld
             && (spell.mData->mType == 0 || spell.mData->mType == 2 || spell.mData->mType == 3);
     }
 
+    static bool isPlayerPassiveValueAbility(const ESM4::Spell& spell)
+    {
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.empty())
+            return false;
+        return std::ranges::all_of(spell.mEffects, [](const ESM4::SpellEffect& effect) {
+            if (effect.mRange || effect.mArea || effect.mDuration || effect.mScriptEffect)
+                return false;
+            switch (effect.mId)
+            {
+                case ESM::fourCC("FOSK"):
+                    return effect.mActorValue >= 12 && effect.mActorValue <= 32;
+                case ESM::fourCC("STMA"):
+                case ESM::fourCC("WKFI"):
+                case ESM::fourCC("WKFR"):
+                case ESM::fourCC("WKMA"):
+                case ESM::fourCC("WKPO"):
+                case ESM::fourCC("WKSH"):
+                    return true;
+                default:
+                    return false;
+            }
+        });
+    }
+
     bool OblivionScriptManager::supportsScriptedAbility(const ESM4::Spell& spell) const
     {
         if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.empty())
@@ -3223,13 +3247,8 @@ namespace MWWorld
                 trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
                 return std::int64_t(0);
             }
-            if (!actor.isEmpty() && actor == mWorld.getPlayerPtr() && current && spell && spell->mData
-                && spell->mData->mType == 4 && !spell->mEffects.empty()
-                && std::ranges::all_of(spell->mEffects, [](const auto& effect) {
-                    return effect.mId == ESM::fourCC("FOSK") && effect.mRange == 0 && effect.mArea == 0
-                        && effect.mDuration == 0 && !effect.mScriptEffect
-                        && effect.mActorValue >= 12 && effect.mActorValue <= 32;
-                }))
+            if (!actor.isEmpty() && actor == mWorld.getPlayerPtr() && current && spell
+                && isPlayerPassiveValueAbility(*spell))
             {
                 const auto settings = resolveOblivionPlayerDynamicBaseSettings(mStore);
                 if (name == "addspell")
