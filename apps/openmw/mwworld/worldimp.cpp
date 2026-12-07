@@ -10516,7 +10516,8 @@ namespace MWWorld
 
         const bool ignoreTerrain = !Settings::game().mTerrainObstructsFocus;
 
-        if (MWBase::Environment::get().getWindowManager()->isGuiMode())
+        const bool inGui = MWBase::Environment::get().getWindowManager()->isGuiMode();
+        if (inGui)
         {
             float x, y;
             MWBase::Environment::get().getWindowManager()->getMousePosition(x, y);
@@ -10534,6 +10535,24 @@ namespace MWWorld
             && (focusObject.isEmpty() || !focusObject.getClass().hasToolTip(focusObject)))
         {
             const osg::Vec3f cameraPosition = mRendering->getCamera()->getPosition();
+            if (!inGui && mActivationDistanceOverride < 0)
+            {
+                // Approximate Oblivion's activation sphere (fActivatePickSphereRadius = 16)
+                // along the crosshair ray. Use the extra reach only for a visible actor
+                // surface so nearby furniture and items retain their normal pick range.
+                constexpr float pickRadius = 16.f;
+                const auto actorHit = mRendering->castCameraToViewportRay(
+                    0.5f, 0.5f, maxDistance + pickRadius, ignorePlayer, false, ignoreTerrain);
+                const auto actor = actorHit.mHitObject.isEmpty() && actorHit.mHitRefnum.isSet()
+                    ? mWorldModel.getPtr(actorHit.mHitRefnum)
+                    : actorHit.mHitObject;
+                if (!actor.isEmpty() && actor.getClass().isActor() && actor.getClass().hasToolTip(actor))
+                {
+                    mDistanceToFocusObject
+                        = std::max(0.f, (actorHit.mHitPointWorld - cameraPosition).length() - camDist - pickRadius);
+                    return actor;
+                }
+            }
             const osg::Vec3f cameraForward
                 = mRendering->getCamera()->getOrient() * osg::Vec3f(0.f, 1.f, 0.f);
             float bestScore = 0.9f;

@@ -9,15 +9,15 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-Resume from `ShiveringIslesWaitingRoomReentered` in
-`build/bruma-integration/replay/isles-niben-portal-roundtrip-07`.
-A Door in Niben Bay is at stage 20. Next, sit across from Haskill and
-verify the decision to defer, the return to the waiting room, acceptance,
-and the transition into the Fringe. The Gatekeeper approaches, both
-gates, both courts, and the remainder of the campaign still need runtime
-coverage. The direct-discovery route and initially declining Gaius
-also need separate replays. Compare the black portal surface after a
-reload and the bright lines in the waiting room with the original game.
+Resume from `ShiveringIslesHaskillReadyToAccept` in
+`build/bruma-integration/replay/isles-haskill-return-cold-11`.
+A Door in Niben Bay is at stage 40 after declining Haskill and returning.
+The acceptance scene still needs Haskill's fade and departure restored.
+The Gatekeeper approaches, both gates, both courts, and the remainder of
+the campaign still need runtime coverage. The direct-discovery route
+and initially declining Gaius also need separate replays. The original
+waiting room has no bright lines before the scene. The portal surface
+after a reload still needs a native comparison.
 
 ## The rumor and the Strange Door
 
@@ -69,3 +69,35 @@ All 2,441 engine tests passed in
 `build/oblivion-compat/shivering-isles/player-realm-integration-03/verification.json`
 on source fingerprint
 `2063749e1bab84b064de376b9566ba875be86e3b705629fff09c122069b7d22b`.
+
+## Seated dialogue and the choice to return
+
+Using chair `05C401` seated Bendu correctly, but aiming at Haskill
+selected the book on the table. In `original-isles-haskill-08`,
+ordinary Space from the equivalent chair began Haskill's greeting.
+Console setup in that isolated original probe established stage 20
+and placed the player in the room. The original interaction setting
+`fActivatePickSphereRadius:Interface` is 16. The fork approximates
+that reach along the view ray for a visible actor surface when the
+ordinary ray finds no interactable target.
+
+An increased activation distance isolated the problem in
+`isles-haskill-radius-control-09`. The normal-distance replay
+`isles-haskill-focus-fixed-10` cold-loaded the original seated save,
+focused Haskill and opened the introduction through Space. Bendu
+asked about the people outside, heard the offer, declined, and left
+for Cyrodiil. The stage-40 saves preserve the refusal response
+`05E372`. In `isles-haskill-return-cold-11`, Bendu cold-loaded the
+Cyrodiil save, reentered through the Strange Door, sat again, and
+heard Haskill ask if he had changed his mind. Both answers were
+available.
+
+The diagnostic run reached 201 after accepting the offer. It
+repeatedly logged the unsupported `SetActorAlpha` and left Haskill
+standing at the scene after the room opened. Its
+`ShiveringIslesHaskillFadeBlockedControl` save preserves that behavior.
+
+All 2,441 engine tests passed in
+`build/oblivion-compat/shivering-isles/haskill-actor-focus-integration-01/verification.json`.
+The runtime SHA-256 is
+`6aee049668cc1a0affac9c18be908601c1609de1c7fde7af50b3b9a84863f7c8`.
