@@ -2489,6 +2489,7 @@ namespace MWMechanics
                 const bool greaterPower = charmPower || fortifyPower || absorbPower;
                 const bool buoyancy = spell && MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
                 const bool touchCharm = spell && MWWorld::supportsOblivionCaptivate(store, *spell);
+                const bool touchRestoration = spell && MWWorld::resolveOblivionTouchRestoration(*spell);
                 float cost = 0.f;
                 if (scroll)
                 {
@@ -2502,7 +2503,7 @@ namespace MWMechanics
                         return false;
                     }
                     if (!spell || !ownsSpell(*key)
-                        || (!target && !greaterPower && !buoyancy && !touchCharm
+                        || (!target && !greaterPower && !buoyancy && !touchCharm && !touchRestoration
                             && !MWWorld::resolveOblivionSpellRestoration(store, *spell)))
                     {
                         windows->messageBox("Select a supported spell or scroll from the magic menu.");
@@ -2539,7 +2540,7 @@ namespace MWMechanics
                         return false;
                     }
                 }
-                const bool touch = absorbPower || touchCharm || touchScroll;
+                const bool touch = absorbPower || touchCharm || touchScroll || touchRestoration;
                 std::string group = (target || charmPower) ? "casttarget" : touch ? "casttouch" : "castself";
                 auto& inventory = mPtr.getClass().getInventoryStore(mPtr);
                 const auto weapon = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
@@ -2587,8 +2588,15 @@ namespace MWMechanics
             const bool greaterPower = charmPower || fortifyPower || absorbPower;
             const bool buoyancy = spell && MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
             const bool touchCharm = spell && MWWorld::supportsOblivionCaptivate(store, *spell);
-            if ((!amounts && !target && !selfScroll && !touchScroll && !greaterPower && !buoyancy && !touchCharm)
-                || (!scroll && !ownsSpell(cast.mSpell)))
+            const bool touchRestoration = spell && MWWorld::resolveOblivionTouchRestoration(*spell);
+            if (touchRestoration && !cast.mReleased && !ownsSpell(cast.mSpell))
+            {
+                stop();
+                return false;
+            }
+            if ((!amounts && !target && !selfScroll && !touchScroll && !greaterPower && !buoyancy && !touchCharm
+                    && !touchRestoration)
+                || (!scroll && !ownsSpell(cast.mSpell) && !touchRestoration))
                 throw std::invalid_argument("pending native cast no longer has an owned supported spell");
             const float nextTime = static_cast<float>(std::min(double(cast.mDuration), double(cast.mElapsed) + duration));
             const auto bind = [&](MWRender::Animation& view) {
@@ -2618,11 +2626,15 @@ namespace MWMechanics
                 ? MWWorld::prepareOblivionCharacterGenerationSkillUse(*world, 25, 1, 1.f)
                 : std::optional<ESM4::CharacterGenerationState>{};
             MWWorld::Ptr powerTarget;
+            MWWorld::Ptr restorationRecipient;
             ESM::FormKey touchTarget, touchEffect;
             bool charmApplied = false;
-            const auto update = (target || selfScroll || touchScroll || greaterPower || buoyancy || touchCharm)
+            const auto update = (target || selfScroll || touchScroll || greaterPower || buoyancy || touchCharm
+                                    || touchRestoration)
                 ? service->advanceItemCast(actor, duration,
                     [&] { return touchCharm ? world->releaseOblivionPlayerTouchCharm(cast.mSpell, power, charmApplied)
+                        : touchRestoration ? MWWorld::releaseOblivionTouchRestoration(
+                              *world, *spell, cast.mCost, power, restorationRecipient)
                         : charmPower ? world->releaseOblivionPlayerSpellProjectile(cast.mSpell, 1.f)
                         : fortifyPower ? MWWorld::releaseOblivionPilgrimsGrace(*world, *spell)
                         : absorbPower ? world->releaseOblivionPlayerAbsorbFatiguePower(cast.mSpell, powerTarget)
@@ -2657,6 +2669,10 @@ namespace MWMechanics
                 if (!touchTarget.isNull())
                     if (auto* scripts = world->getOblivionScriptManager())
                         scripts->dispatchObjectEvent(touchTarget, "onmagiceffecthit", actor, touchEffect);
+                if (!restorationRecipient.isEmpty() && spell->mEffects.front().mScriptEffect)
+                    if (auto* scripts = world->getOblivionScriptManager())
+                        scripts->dispatchEffect(spell->mEffects.front().mScriptEffect->mScript,
+                            "scripteffectstart", restorationRecipient, mPtr);
                 if (update->mApplied && greaterPower && !powerTarget.isEmpty()
                     && powerTarget.getRefData().isEnabled() && powerTarget.getCellRef().getCount() > 0)
                 {

@@ -1094,9 +1094,9 @@ namespace MWMechanics
             const ESM4::PlayerDynamicBaseSettings& settings, bool essential = false,
             const ESM4::EssentialRecoverySettings& recovery = {});
         void applyPlayerBlessing(MWWorld::Player& player, std::span<const ESM4::RuntimeFortifyEffect> effects,
-            const std::array<float, 9>& restoration, std::span<const OblivionPassiveEffectIdentity> diseaseEffects,
+            std::span<const float> restoration, std::span<const OblivionPassiveEffectIdentity> diseaseEffects,
             const ESM4::PlayerDynamicBaseSettings& settings, bool godMode,
-            std::optional<ESM4::PowerUseState> powerUse = {});
+            std::optional<ESM4::PowerUseState> powerUse = std::nullopt, bool curePoison = false);
         void advancePlayerFortifyEffects(MWWorld::Player& player, float seconds,
             const ESM4::PlayerDynamicBaseSettings& settings);
         // Remove one identified applied effect using its saved magnitude. The

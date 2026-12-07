@@ -572,10 +572,50 @@ All 76 selected engine checks passed in
 `carodus-reconsideration-engine-01`. The live executable SHA-256 was
 `b0337f785acbdd48e89630878f07aa6c590efe57c0d94598239eff7adc8f9345`.
 
+### Stendarr's Mercy in Chorrol
+
+Bendu asked Areldur about the Gauntlets, heard Kellen's story, and got
+Areldur to explain the sacrifice. He declined the first altar prompt,
+then prayed and learned Lay Hands. The original fork save reached
+stage 50 with the power but skipped the altar's restoration and
+rejected the cast at Kellen. The installed original game healed the
+player at the altar and granted the Curse of the Consumed on touch.
+The original executable and plugin hashes, captures, and fork save
+audits are in `stendarr-mercy-original-01`.
+
+The fork now applies the altar's healing and cures, executes both
+restorative touch powers, and stores the Curse of the Consumed with
+the player's other script-granted abilities. In
+`knights-stendarr-fixed-main-90`, the altar restored Bendu from 58.265
+to 60 Health. Lay Hands transferred the curse, removed the temporary
+power, and opened Kellen's conversation. Kellen finished all four
+running packages and told Bendu he would travel. The first Merciful
+Touch replay raised Orag gra-Bargol above her maximum Health. The
+original game left her at 59 when she was healthy and restored her
+from 39 to 59 after a controlled injury. Touch restoration now
+applies up to the target's missing Health or Fatigue. Bendu returned
+to Leyawiin and restored the wounded Kantav Cheynoslin from 10.419
+to his maximum of 44 Health in `knights-merciful-touch-wounded-97`.
+An independent cold load and repeat cast left Kantav at 44 Health in
+`knights-merciful-touch-full-cold-98`.
+
+The separate lie branch completed the curse transfer, Kellen's four
+runs, and the Gauntlets pickup. Kellen used a generic greeting after
+the runs on that branch. Both saves reached Stendarr's Mercy stage
+200 and kept the curse. After a cold load, standing Fatigue recovery
+after ordinary jumps was about 5 points per second under the curse
+and about 10 on the uncursed control. Base Fatigue remained 120.
+The earlier altar and curse replays used executable SHA-256
+`d0171776421fd428a8e25dcc684fd97a38b8508d07cd5d4525de04c31a67ad8c`.
+The healing cap was verified with executable SHA-256
+`dac7a27ee6044e6cdf6736237df9e065a95850604bbb2855be6269c61798d7f0`.
+All 2,440 engine tests passed in `stendarr-mercy-integration-02`.
+
 ## Remaining acceptance
 
-Continue from `KnightsLeyawiinCarodusRoad` to the Chapel of Stendarr
-in Chorrol for the Gauntlets. Check Carodus's arrival and induction
-on returning to the Priory. Fort Bulwark, the Sword and recruitment
-routes, the final battle, post-completion state, and wayshrine
-casting presentation remain open.
+Continue from `KnightsStendarrLeyawiinRoad` to Fort Bulwark for the
+Shield. Check Carodus's and Areldur's recruitment and induction at
+the Priory, then continue through the Sword and the final battle.
+Check that the Blessing of Talos removes the curse and verify the
+post-completion state. The Gauntlets' Resist Disease enchantment and
+the blue shrine casting visuals remain open.

@@ -407,6 +407,29 @@ namespace MWWorld
         return describeOblivionSpell(world.getStore(), spell, skills, combat->getPlayerIntegerValue(7));
     }
 
+    const ESM4::SpellEffect* resolveOblivionTouchRestoration(const ESM4::Spell& spell)
+    {
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 3 || spell.mEffects.empty())
+            return nullptr;
+        const auto& restore = spell.mEffects.back();
+        if (restore.mRange != 1 || restore.mArea || restore.mDuration || !restore.mMagnitude || restore.mScriptEffect)
+            return nullptr;
+        if (spell.mFormKey == ESM::FormKey::content("Knights.esp", 0xe06))
+        {
+            return spell.mEffects.size() == 1 && restore.mId == ESM::fourCC("REHE") && restore.mActorValue == 8
+                ? &restore : nullptr;
+        }
+        if (spell.mFormKey != ESM::FormKey::content("Knights.esp", 0xe25) || spell.mEffects.size() != 2)
+            return nullptr;
+        const auto& script = spell.mEffects.front();
+        if (script.mId != ESM::fourCC("SEFF") || script.mRange != 1 || script.mActorValue != 8
+            || script.mMagnitude || script.mArea || script.mDuration || !script.mScriptEffect
+            || script.mScriptEffect->mScript != ESM::FormKey::content("Knights.esp", 0xd61)
+            || script.mScriptEffect->mVisualEffect != ESM::fourCC("REHE") || script.mScriptEffect->mFlags != 0)
+            return nullptr;
+        return restore.mId == ESM::fourCC("REFA") && restore.mActorValue == 10 ? &restore : nullptr;
+    }
+
     OblivionSpellPresentation describeOblivionSpell(const ESMStore& store, const ESM4::Spell& spell,
         const std::array<std::int32_t, 6>& schoolSkills, std::int32_t luck)
     {
@@ -487,6 +510,8 @@ namespace MWWorld
         if (supportsOblivionStarOfWest(store, spell) || resolveOblivionVoiceOfEmperor(store, spell)
             || supportsOblivionPilgrimsGrace(store, spell))
             result.mCost = 0.f;
+        if (resolveOblivionTouchRestoration(spell))
+            result.mCost = manualSpellMagickaCost(spell.mData->mCost, schoolSkills[5], luck, costs);
         return result;
     }
 
@@ -2170,6 +2195,49 @@ namespace MWWorld
         return hit.mHit ? hit.mHitObject : Ptr{};
     }
 
+    bool releaseOblivionTouchRestoration(World& world, const ESM4::Spell& spell, float cost, float power, Ptr& recipient)
+    {
+        auto* combat = world.getOblivionCombatService();
+        const auto* restore = resolveOblivionTouchRestoration(spell);
+        if (!combat || !restore || combat->getPlayerValue(9) < cost)
+            return false;
+        const auto player = world.getPlayerPtr();
+        const auto contact = touchSpellContact(world, player);
+        if (!contact)
+            return false;
+
+        const auto& store = world.getStore();
+        combat->changePlayerValue(world.getPlayer(), 9, ESM4::ActorValueModifier::Damage, -cost,
+            resolveOblivionPlayerDynamicBaseSettings(store));
+        if (contact->isEmpty() || !contact->getClass().isActor())
+            return true;
+        const auto key = contact->getCellRef().getFormKey();
+        const auto* life = combat->findActorLife(key);
+        const auto* values = combat->findActorValues(key);
+        if (!life || life->mPhase != ESM4::ActorLifePhase::Alive || !values)
+            return true;
+
+        const auto value = static_cast<std::uint8_t>(restore->mActorValue);
+        const float before = combat->getNonPlayerValue(*contact, value);
+        const auto damageSlot = static_cast<unsigned>(ESM4::ActorValueModifier::Damage);
+        const float damage = -values->mValues[value].mModifiers[damageSlot].value_or(0.f);
+        const float amount = std::min(std::max(0.f, damage), restore->mMagnitude * power);
+        if (amount > 0.f)
+            combat->changeNonPlayerValue(*contact, value, ESM4::ActorValueModifier::Damage, amount);
+        recipient = *contact;
+        Log(Debug::Info) << "TES4 restorative touch: spell=" << spell.mFormKey.serialize()
+                         << " target=" << key.serialize() << " actor_value=" << unsigned(value)
+                         << " before=" << before << " after=" << combat->getNonPlayerValue(recipient, value);
+        if (const auto* definition = ingredientEffectDefinition(store, ESM::fourCC("REHE")))
+        {
+            const auto model = oblivionMagicEffectModel(*definition);
+            if (auto* animation = world.getAnimation(recipient); animation && !model.empty()
+                && MWBase::Environment::get().getResourceSystem()->getVFS()->exists(model))
+                animation->addEffect(model.value(), "touch-restoration", false, {}, {}, false, false);
+        }
+        return true;
+    }
+
     bool releaseOblivionTouchMagickaDamageScroll(
         World& world, const ESM::FormKey& scroll, ESM::FormKey& hitTarget, ESM::FormKey& hitEffect)
     {
@@ -2370,15 +2438,17 @@ namespace MWWorld
         struct ShrineBlessing
         {
             std::vector<ESM4::RuntimeFortifyEffect> mFortify;
-            std::array<float, 9> mRestoration{};
+            std::array<float, 11> mRestoration{};
             bool mCuresDisease = false;
+            bool mCuresPoison = false;
             const ESM4::EffectSetting* mPresentation = nullptr;
         };
 
         std::optional<ShrineBlessing> resolveShrineBlessing(const ESMStore& store, const ESM::FormKey& key)
         {
-            if (!key.isContent() || key.mNamespace != "oblivion.esm"
-                || key.localId() < 0x177202 || key.localId() > 0x17720a)
+            const bool stendarrPrayer = key == ESM::FormKey::content("Knights.esp", 0xdf8);
+            if (!stendarrPrayer && (!key.isContent() || key.mNamespace != "oblivion.esm"
+                    || key.localId() < 0x177202 || key.localId() > 0x17720a))
                 return {};
             const auto* spell = store.search<ESM4::Spell>(key);
             if (!spell || (spell->mFlags & ESM4::Rec_Deleted) || !spell->mData || spell->mData->mType != 0)
@@ -2415,16 +2485,31 @@ namespace MWWorld
                 else if (effect.mId == ESM::fourCC("CUDI") && effect.mMagnitude == 0 && effect.mDuration == 0
                     && data.mFlags == 0x9f0 && data.mAssociatedData == 0)
                     result.mCuresDisease = true;
+                else if (stendarrPrayer && effect.mId == ESM::fourCC("CUPO") && effect.mMagnitude == 0
+                    && effect.mDuration == 0 && data.mFlags == 0x9f0 && data.mAssociatedData == 0)
+                    result.mCuresPoison = true;
                 else if (effect.mDuration == 0
                     && ((effect.mId == ESM::fourCC("REAT") && av < 8
                             && data.mFlags == 0x00100870 && data.mAssociatedData == 0)
-                        || (effect.mId == ESM::fourCC("REHE") && av == 8
-                            && data.mFlags == 0x01000870 && data.mAssociatedData == av)))
+                        || (data.mFlags == 0x01000870 && data.mAssociatedData == av
+                            && ((effect.mId == ESM::fourCC("REHE") && av == 8)
+                                || (stendarrPrayer && effect.mId == ESM::fourCC("RESP") && av == 9)
+                                || (stendarrPrayer && effect.mId == ESM::fourCC("REFA") && av == 10)))))
+                {
                     result.mRestoration[av] += static_cast<float>(effect.mMagnitude);
+                    if (!result.mPresentation)
+                        result.mPresentation = definition;
+                }
                 else
                     return {};
             }
-            if (result.mFortify.empty())
+            if (stendarrPrayer)
+            {
+                if (spell->mEffects.size() != 5 || !result.mCuresDisease || !result.mCuresPoison
+                    || result.mRestoration[8] <= 0 || result.mRestoration[9] <= 0 || result.mRestoration[10] <= 0)
+                    return {};
+            }
+            else if (result.mFortify.empty())
                 return {};
             return result;
         }
@@ -2483,7 +2568,7 @@ namespace MWWorld
                         diseases.push_back(ability);
             const auto removals = resolveOblivionPlayerPassiveRemovalOrder(mStore, diseases);
             mOblivionCombat->applyPlayerBlessing(*mPlayer, blessing->mFortify, blessing->mRestoration, removals,
-                resolveOblivionPlayerDynamicBaseSettings(mStore), getGodModeState());
+                resolveOblivionPlayerDynamicBaseSettings(mStore), getGodModeState(), {}, blessing->mCuresPoison);
             const auto& presentation = *blessing->mPresentation;
             const auto model = oblivionMagicEffectModel(presentation);
             if (auto* animation = getAnimation(source); animation && !model.empty()
@@ -3208,6 +3293,13 @@ namespace MWWorld
             if (const auto* spell = mStore.get<ESM4::Spell>().search(cast.mSpell);
                 spell && spell->mData && spell->mData->mType == 3)
             {
+                if (resolveOblivionTouchRestoration(*spell))
+                {
+                    if (actor != ESM::FormKey::dynamic("player", 1)
+                        || (cast.mAnimationGroup != "casttouch" && cast.mAnimationGroup != "onehandcasttouch"))
+                        throw std::invalid_argument("saved restorative touch cast has the wrong caster or animation");
+                    continue;
+                }
                 const auto values = std::ranges::find(state.mNativeActorValues, actor, &ESM4::RuntimeActorValues::mActor);
                 const auto inputs = values == state.mNativeActorValues.end() ? std::nullopt
                     : resolveOblivionCreatureCombatSpell(mStore, values->mBase, cast.mSpell);

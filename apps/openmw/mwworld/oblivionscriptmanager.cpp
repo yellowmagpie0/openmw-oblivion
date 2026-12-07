@@ -1605,14 +1605,21 @@ namespace MWWorld
 
     bool OblivionScriptManager::supportsScriptedAbility(const ESM4::Spell& spell) const
     {
-        return !(spell.mFlags & ESM4::Rec_Deleted) && spell.mData && spell.mData->mType == 4
-            && !spell.mEffects.empty() && std::ranges::all_of(spell.mEffects, [&](const ESM4::SpellEffect& effect) {
-                if (effect.mRange != 0 || effect.mId != ESM::fourCC("SEFF") || !effect.mScriptEffect)
-                    return false;
-                const auto program = mScripts.find(effect.mScriptEffect->mScript);
-                return program != mScripts.end() && program->second->mUnit.mContext == ObScript::ExecutionContext::Effect
-                    && program->second->mEntryPoints.empty();
-            });
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.empty())
+            return false;
+        if (spell.mFormKey == ESM::FormKey::content("Knights.esp", 0xe26))
+        {
+            const auto& effect = spell.mEffects.front();
+            return spell.mEffects.size() == 1 && effect.mId == ESM::fourCC("DGFA") && effect.mActorValue == 10
+                && !effect.mRange && !effect.mArea && !effect.mDuration && effect.mMagnitude && !effect.mScriptEffect;
+        }
+        return std::ranges::all_of(spell.mEffects, [&](const ESM4::SpellEffect& effect) {
+            if (effect.mRange != 0 || effect.mId != ESM::fourCC("SEFF") || !effect.mScriptEffect)
+                return false;
+            const auto program = mScripts.find(effect.mScriptEffect->mScript);
+            return program != mScripts.end() && program->second->mUnit.mContext == ObScript::ExecutionContext::Effect
+                && program->second->mEntryPoints.empty();
+        });
     }
 
     bool OblivionScriptManager::hasInventoryAddEvent(const ESM::FormKey& base) const

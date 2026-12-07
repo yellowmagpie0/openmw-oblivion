@@ -7170,7 +7170,22 @@ namespace MWWorld
             }
         }
         if (processEffects)
+        {
             updateOblivionWornFireDamage(*this, actor, key, player, duration);
+            if (player && !getGodModeState() && !actor.getClass().getCreatureStats(actor).isDead()
+                && duration > 0 && mOblivionScriptManager)
+            {
+                for (const auto& spellKey : mOblivionScriptManager->playerScriptedAbilities())
+                {
+                    const auto* spell = mStore.search<ESM4::Spell>(spellKey);
+                    if (!spell || spell->mEffects.size() != 1 || spell->mEffects.front().mId != ESM::fourCC("DGFA"))
+                        continue;
+                    const float damage = spell->mEffects.front().mMagnitude * duration;
+                    mOblivionCombat->changePlayerValue(*mPlayer, 10, ESM4::ActorValueModifier::Damage,
+                        -damage, settings.mFatigue.mPlayerBase);
+                }
+            }
+        }
         return true;
     }
 

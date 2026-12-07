@@ -5655,11 +5655,16 @@ namespace MWMechanics
     }
 
     void OblivionCombatService::applyPlayerBlessing(MWWorld::Player& player,
-        std::span<const ESM4::RuntimeFortifyEffect> effects, const std::array<float, 9>& restoration,
+        std::span<const ESM4::RuntimeFortifyEffect> effects, std::span<const float> restoration,
         std::span<const OblivionPassiveEffectIdentity> diseaseEffects,
-        const ESM4::PlayerDynamicBaseSettings& settings, bool godMode, std::optional<ESM4::PowerUseState> powerUse)
+        const ESM4::PlayerDynamicBaseSettings& settings, bool godMode, std::optional<ESM4::PowerUseState> powerUse,
+        bool curePoison)
     {
+        if (restoration.size() > 11)
+            throw std::invalid_argument("A blessing can restore attributes, Health, Magicka and Fatigue");
         auto candidate = playerValues();
+        if (curePoison)
+            candidate.mWeaponPoisonEffects.clear();
         auto prepared = *this;
         for (const auto& disease : diseaseEffects)
             if (!prepared.preparePlayerPassiveRemoval(candidate, disease.mSpell, disease.mEffectIndex, settings, godMode))
