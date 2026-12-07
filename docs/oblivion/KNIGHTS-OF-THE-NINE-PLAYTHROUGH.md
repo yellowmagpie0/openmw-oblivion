@@ -864,14 +864,17 @@ Aurorans still occupied his saved combat state.
 On a cold load of the same stalled save, Thedret cleared combat,
 selected his travel package, and used both doors to reach the
 Priory grounds. He delivered all six speech parts and the gathering
-cheered. `KnightsOfTheNineEpilogueCompleted` records stage 200
-and stopped state for both quests, with Thedret alive and clear
-of combat. The engine gate passed all 2,440 tests in
-`epilogue-disabled-combat-integration-01`.
+cheered. Both quests stayed at stage 200 on a cold load, where
+Thedret offered to follow Bendu. The save audit found that the active
+controller had cleared while the older engagement records survived.
+The final replay from the stalled stage-20 save cleared both owners.
+`KnightsEpilogueCompletedWithCleanCombat` records both quests stopped,
+Thedret alive, and no retained combat links. The engine gate passed
+all 2,440 tests in `epilogue-combat-save-integration-01`.
 
 ## Remaining acceptance
 
-Recheck the completed epilogue on a cold load. Carac's scripted
-overlook lightning is deferred.
+Check the remaining relic effects and presentation gaps from the
+completed course. Carac's scripted overlook lightning is deferred.
 The Shield's Reflect Spell, the Gauntlets'
 Resist Disease, and the blue shrine casting visuals remain open.

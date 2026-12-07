@@ -325,6 +325,8 @@ namespace MWWorld
         std::map<ESM::FormKey, std::unique_ptr<InventoryStore>> mActorInventories;
     };
 
+    static void discardDisabledNativeCombatTargets(ESM4::RuntimeState& state);
+
     class World::PreparedOblivionSaveStateImpl final : public MWBase::World::PreparedOblivionSaveState
     {
         World* mWorld;
@@ -348,6 +350,7 @@ namespace MWWorld
             {
                 world.discardReplacedOblivionReferences(*mState);
                 world.normalizeOblivionEnableParents(*mState);
+                discardDisabledNativeCombatTargets(*mState);
             }
             if (mState && mState->mVersion >= 3)
             {
@@ -2535,6 +2538,7 @@ namespace MWWorld
             if (mOblivionCombat->playerReputation())
                 state.mPlayer.mActorValues.erase("infamy");
             mOblivionCombat->capture(state);
+            discardDisabledNativeCombatTargets(state);
         }
         const auto& playerDrops = player.getCellRef().getNativeDropRelations();
         auto playerReference = std::find_if(state.mReferences.begin(), state.mReferences.end(),
