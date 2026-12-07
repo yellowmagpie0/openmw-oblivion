@@ -28,6 +28,7 @@
 #include "../mwmechanics/creaturestats.hpp"
 #include "../mwphysics/physicssystem.hpp"
 #include "../mwphysics/collisiontype.hpp"
+#include "../mwrender/renderingmanager.hpp"
 #include <components/debug/debuglog.hpp>
 #include <components/settings/values.hpp>
 
@@ -2648,9 +2649,15 @@ namespace MWWorld
                 resolveOblivionPlayerDynamicBaseSettings(mStore), getGodModeState(), {}, blessing->mCuresPoison);
             const auto& presentation = *blessing->mPresentation;
             const auto model = oblivionMagicEffectModel(presentation);
-            if (auto* animation = getAnimation(source); animation && !model.empty()
+            if (mRendering && !model.empty()
                 && MWBase::Environment::get().getResourceSystem()->getVFS()->exists(model))
-                animation->addEffect(model.value(), "shrine-blessing", false, {}, {}, false, false);
+            {
+                const auto* light = presentation.mData->mLight
+                    ? mStore.search<ESM4::Light>(*presentation.mData->mLight) : nullptr;
+                auto position = source.getRefData().getPosition().asVec3();
+                position.z() += 16.f;
+                mRendering->spawnOblivionCastEffect(model, position, light);
+            }
             if (presentation.mData->mCastSound)
                 if (const auto* sound = mStore.search<ESM4::Sound>(*presentation.mData->mCastSound))
                     MWBase::Environment::get().getSoundManager()->playSound3D(source, ESM::RefId(sound->mId), 1.f, 1.f);

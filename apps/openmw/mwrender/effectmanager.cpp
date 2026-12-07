@@ -6,6 +6,9 @@
 #include <components/resource/scenemanager.hpp>
 
 #include <components/sceneutil/controller.hpp>
+#include <components/sceneutil/lightcommon.hpp>
+#include <components/sceneutil/lightmanager.hpp>
+#include <components/sceneutil/lightutil.hpp>
 
 #include "animation.hpp"
 #include "util.hpp"
@@ -29,7 +32,7 @@ namespace MWRender
 
     void EffectManager::addEffect(VFS::Path::NormalizedView model, std::string_view textureOverride,
         const osg::Vec3f& worldPosition, float scale, bool isMagicVFX, bool useAmbientLight, std::string_view effectId,
-        bool loop)
+        bool loop, const ESM4::Light* light, float duration)
     {
         osg::ref_ptr<osg::Node> node = mResourceSystem->getSceneManager()->getInstance(model);
 
@@ -42,12 +45,17 @@ namespace MWRender
 
         SceneUtil::FindMaxControllerLengthVisitor findMaxLengthVisitor;
         node->accept(findMaxLengthVisitor);
-        effect.mMaxControllerLength = findMaxLengthVisitor.getMaxLength();
+        effect.mMaxControllerLength = duration > 0.f ? duration : findMaxLengthVisitor.getMaxLength();
 
         osg::ref_ptr<osg::PositionAttitudeTransform> trans = new osg::PositionAttitudeTransform;
         trans->setPosition(worldPosition);
         trans->setScale(osg::Vec3f(scale, scale, scale));
         trans->addChild(node);
+        if (light)
+        {
+            SceneUtil::addLight(trans, SceneUtil::LightCommon(*light), Mask_Lighting, false);
+            trans->addCullCallback(new SceneUtil::LightListCallback);
+        }
 
         effect.mTransform = trans;
 

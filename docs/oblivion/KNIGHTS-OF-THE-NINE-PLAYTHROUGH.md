@@ -6,6 +6,11 @@ Use the Prophet's map and ordinary travel to visit the shrines. Play Bendu
 as a pilgrim who helps the chapels, speaks humbly to the Prophet, and uses
 the relics as he earns them.
 
+The recorded course reaches both stopped stage-200 quests after the
+Priory speech and cheer. The final cold checkpoint is
+`KnightsFinalCleanColdVerification` in `knights-finale-clean-cold-157`.
+The acceptance replays cover the routes described below.
+
 ## Installing Knights on an existing save
 
 The base-game checkpoint `MagesGuildMageAnvilArrival` failed to load in
@@ -87,7 +92,8 @@ The 215 focused component checks and 646 Python checks passed under
 `build/oblivion-compat/knights/blessing-components-01` and `blessing-python-02`.
 All 2,435 engine and 646 Python tests passed at `fda30d6a52` in
 `build/oblivion-compat/knights/blessing-integration-03/verification.json`.
-The original blue glow in the basin was absent from the fork captures.
+The early fork captures missed the basin's blue glow. The restored
+casting light and the daylight and nighttime replays are recorded below.
 
 The penitent visited Arkay by the road north of Anvil. The altar gave
 the penance response and counted the prayer once. `KnightsPenitentArkay`
@@ -823,6 +829,14 @@ load. Bendu walked through the barrier and entered Carac. See the
 save audits in `build/oblivion-compat/knights/garlas` and the 2,440
 passing engine tests in `garlas-orb-guardian-integration-01`.
 
+The separate northern gate replay in `knights-garlas-protecting-knights-138`
+crossed the first chamber's other exit and reached stage 30. In
+`knights-ceysel-west-gate-156`, Bendu crossed the western Ceysel gate,
+took the hall stairs to the balcony and destroyed the Orb. The stage-40
+save still had all five affected Aurorans disabled. Bendu walked through
+the opened barrier and saved inside Carac as
+`KnightsCeyselWestRouteEnteredCarac`.
+
 ## Umaril and the return to the Priory
 
 Bendu took the stairs into Carac and struck down the first lieutenant.
@@ -873,6 +887,10 @@ Thedret alive, and no retained combat links. The engine gate passed
 all 2,440 tests in `epilogue-combat-save-integration-01`.
 Bendu used the restored fast travel to reach Anvil Main Gate from
 the cold-loaded completed quest in `knights-epilogue-completed-cold-143`.
+The clean finale save cold-loaded with both quests still stopped at
+stage 200 and Thedret alive with no combat links. He accepted Bendu's
+follow and wait commands and returned to his duties when asked.
+`KnightsThedretReturnedToDuties` records that state in the same replay.
 
 ## Crusader's Gauntlets
 
@@ -917,6 +935,17 @@ readback are recorded in `knights-shield-reflect-148`,
 `knights-shield-control-149`, and `shield-fixtures`. All 2,441
 engine tests passed in `crusader-shield-reflection-integration-01`.
 
-## Remaining acceptance
+## Wayshrine casting light
 
-Check the blue wayshrine casting visual on the completed course.
+Arkay's blessing uses the Restoration model and the cyan
+`SpellRestorationMedium` light from the winning effect record. The
+fork now places that light at the altar and retires it at the end
+of the model's casting sequence. The daylight and nighttime
+replays in `knights-arkay-casting-light-158` show the basin brighten
+and return to its prior appearance. The original particle plume
+remains a visual difference.
+
+The tested game executable has SHA-256
+`9a79e55e4a36c55d0152ebeb7461be8f74c186ed411a4e5c4bc34f61a39bafab`.
+All 3,365 component tests and 2,441 engine tests passed in
+`wayshrine-casting-light-integration-02`.

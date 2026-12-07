@@ -59,7 +59,7 @@ namespace ESM4
         }
         if (!(mFlags & Rec_Deleted) && (!mEffectCode || !mData))
             reader.fail("MGEF is missing required EDID or DATA");
-        if (mData && mEffectCode == ESM::fourCC("LGHT") && lightId != 0)
+        if (mData && lightId != 0)
             mData->mLight = reader.resolveRawFormId(ESM::FormId::fromUint32(lightId));
     }
 

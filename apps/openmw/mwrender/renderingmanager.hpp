@@ -34,6 +34,11 @@ namespace Resource
     class ResourceSystem;
 }
 
+namespace ESM4
+{
+    struct Light;
+}
+
 namespace osgViewer
 {
     class Viewer;
@@ -221,6 +226,8 @@ namespace MWRender
         void spawnEffect(VFS::Path::NormalizedView model, std::string_view texture, const osg::Vec3f& worldPosition,
             float scale = 1.f, bool isMagicVFX = true, bool useAmbientLight = true, std::string_view effectId = {},
             bool loop = false);
+        void spawnOblivionCastEffect(
+            VFS::Path::NormalizedView model, const osg::Vec3f& position, const ESM4::Light* light);
 
         void removeEffect(std::string_view effectId);
 

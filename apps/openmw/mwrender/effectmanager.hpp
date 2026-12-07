@@ -20,6 +20,11 @@ namespace Resource
     class ResourceSystem;
 }
 
+namespace ESM4
+{
+    struct Light;
+}
+
 namespace MWRender
 {
     class EffectAnimationTime;
@@ -36,7 +41,8 @@ namespace MWRender
         /// Add an effect. When it's finished playing, it will be removed automatically.
         void addEffect(VFS::Path::NormalizedView model, std::string_view textureOverride,
             const osg::Vec3f& worldPosition, float scale, bool isMagicVFX = true, bool useAmbientLight = true,
-            std::string_view effectId = {}, bool loop = false);
+            std::string_view effectId = {}, bool loop = false, const ESM4::Light* light = nullptr,
+            float duration = 0.f);
 
         void removeEffect(std::string_view effectId);
 

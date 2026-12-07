@@ -1191,6 +1191,16 @@ namespace MWRender
         mEffectManager->addEffect(model, texture, worldPosition, scale, isMagicVFX, useAmbientLight, effectId, loop);
     }
 
+    void RenderingManager::spawnOblivionCastEffect(
+        VFS::Path::NormalizedView model, const osg::Vec3f& position, const ESM4::Light* light)
+    {
+        const auto frames = mResourceSystem->getKeyframeManager()->get(model);
+        const auto& sequences = frames->mControllerSequences;
+        const auto cast = std::ranges::find(sequences, "specialidle_cast", &SceneUtil::ControllerSequenceMetadata::mGroup);
+        const float duration = cast != sequences.end() && cast->mTimelineStart == 0.f ? cast->mTimelineStop : 0.f;
+        mEffectManager->addEffect(model, {}, position, 1.f, true, false, {}, false, light, duration);
+    }
+
     void RenderingManager::removeEffect(std::string_view effectId)
     {
         mEffectManager->removeEffect(effectId);

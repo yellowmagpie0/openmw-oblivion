@@ -20,7 +20,7 @@ namespace ESM4
         // Presence identifies an authored item-reference field; otherwise the
         // data word remains numeric. Ready-game flags/data are resolved later.
         std::optional<ESM::FormKey> mAssociatedForm;
-        // The Light effect's authored LIGH appearance, independent of radius.
+        // Authored LIGH appearance, independent of the magic effect's magnitude.
         std::optional<ESM::FormKey> mLight;
         std::optional<ESM::FormKey> mCastSound = std::nullopt;
     };
