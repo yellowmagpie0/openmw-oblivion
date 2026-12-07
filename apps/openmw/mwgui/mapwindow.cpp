@@ -36,6 +36,8 @@
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
 
+#include "../mwmechanics/oblivioncombat.hpp"
+
 #include "../mwworld/oblivionmaptravel.hpp"
 #include "../mwworld/oblivionscriptmanager.hpp"
 #include "../mwworld/worldimp.hpp"
@@ -1781,6 +1783,19 @@ namespace MWGui
 
     void MapWindow::onOpen()
     {
+        // An interior loaded directly from a save has not selected an exterior atlas yet.
+        if (mActiveCell && !mActiveCell->isExterior() && globalMapWorldspace() == mGlobalMapRender->getWorldspace())
+        {
+            const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
+            const auto* combat = world ? world->getOblivionCombatService() : nullptr;
+            if (combat && combat->playerInShiveringIsles().value_or(false))
+            {
+                const auto& store = world->getStore();
+                if (const auto key = store.findEsm4FormKey("SEWorld"))
+                    if (const auto* isles = store.search<ESM4::World>(*key))
+                        selectNativeAtlas(ESM::RefId(isles->mId));
+            }
+        }
         ensureGlobalMapLoaded();
         if (ESM::isEsm4Ext(globalMapWorldspace()))
             createNativeMapMarkers();

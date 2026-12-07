@@ -489,3 +489,14 @@ and walked down the stairs, then back through the open gate. See
 All 2,441 engine tests passed in
 `xedilian-physical-source-engine-01/verification.json` on source
 fingerprint `ceacbb0a4ffd3a8dfbcadab74f52dbe46ea767d696586a32d6bb3aa74c2149eb`.
+
+A cold load of `ShiveringIslesPassedVestibule` opened the Cyrodiil atlas
+under the Xedilian title. The map now uses the restored Isles realm to
+select the atlas when an interior checkpoint has no exterior selection.
+The same save opened the Isles atlas, listed the discovered Isles travel
+destinations, and switched to the Xedilian local map and back. Screenshots
+are in `isles-xedilian-atlas-fixed-71`. The runtime SHA-256 was
+`b48373f2ecadb8def10f559b1219ec3a2bef984ed9770994ad83aacdb4a0ff8d`.
+All 2,441 engine tests passed in `xedilian-atlas-engine-01/verification.json`
+on source fingerprint
+`7755b158d9e6fbb8a9027555f0c572dfb31abc785ecdd7a8d75fdd4d0db5e615`.
