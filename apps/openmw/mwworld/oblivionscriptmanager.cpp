@@ -1628,6 +1628,22 @@ namespace MWWorld
         });
     }
 
+    static bool isNonPlayerScriptedPassiveValueAbility(const ESM4::Spell& spell)
+    {
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.empty())
+            return false;
+        const auto& first = spell.mEffects.front();
+        if (spell.mEffects.size() == 1 && (first.mId == ESM::fourCC("CHML") || first.mId == ESM::fourCC("INVI")))
+            return true;
+        if (spell.mFormKey == ESM::FormKey::content("Knights.esp", 0xe07))
+            return spell.mEffects.size() == 1 && first.mId == ESM::fourCC("WKFI");
+        return spell.mFormKey == ESM::FormKey::content("Knights.esp", 0xe02)
+            && std::ranges::all_of(spell.mEffects, [](const ESM4::SpellEffect& effect) {
+                   return (effect.mId == ESM::fourCC("FOAT") && effect.mActorValue < 8)
+                       || (effect.mId == ESM::fourCC("FOSK") && effect.mActorValue >= 12 && effect.mActorValue <= 32);
+               });
+    }
+
     bool OblivionScriptManager::supportsScriptedAbility(const ESM4::Spell& spell) const
     {
         if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.empty())
@@ -3272,13 +3288,10 @@ namespace MWWorld
                 return std::int64_t(0);
             }
             if (!actor.isEmpty() && current && current->mOwner == ESM4::ActorValueOwner::NonPlayer
-                && spell && spell->mData && spell->mData->mType == 4 && spell->mEffects.size() == 1
-                && (spell->mEffects.front().mId == ESM::fourCC("CHML")
-                    || spell->mEffects.front().mId == ESM::fourCC("INVI")))
+                && spell && isNonPlayerScriptedPassiveValueAbility(*spell))
             {
                 const std::array requested{*key};
                 const auto ability = resolveOblivionPassiveAbilityInputs(mStore, requested).front();
-                const auto& effect = ability.mEffects.front();
                 auto values = *current;
                 if (!values.mPassiveAbilities)
                     values.mPassiveAbilities.emplace();
@@ -3295,14 +3308,28 @@ namespace MWWorld
                     custom[oblivionRemovedSpellKey(*key)] = true;
                 if (adding == (found == owned.end()))
                 {
-                    const auto av = static_cast<std::uint8_t>(effect.mValues.mActorValue);
-                    const float magnitude = adding ? effect.mValues.mMagnitude : -found->mEffects.front().mStoredMagnitude;
-                    values.mValues[av] = ESM4::changeActorValueModifier(values.mValues[av], values.mOwner,
-                        av, ESM4::ActorValueModifier::Maximum, magnitude);
+                    const auto apply = [&](std::uint8_t av, float magnitude) {
+                        values.mValues[av] = ESM4::changeActorValueModifier(values.mValues[av], values.mOwner,
+                            av, ESM4::ActorValueModifier::Maximum, magnitude);
+                    };
                     if (adding)
-                        owned.push_back({*key, {{effect.mEffectIndex, effect.mCode, av, magnitude, magnitude}}});
+                    {
+                        auto& grant = owned.emplace_back(ESM4::RuntimePassiveAbility{*key, {}});
+                        for (const auto& effect : ability.mEffects)
+                        {
+                            const auto av = static_cast<std::uint8_t>(effect.mValues.mActorValue);
+                            const float magnitude = effect.mValues.mMagnitude;
+                            const float delta = (effect.mFlags & 4) ? -magnitude : magnitude;
+                            apply(av, delta);
+                            grant.mEffects.push_back({effect.mEffectIndex, effect.mCode, av, delta, magnitude});
+                        }
+                    }
                     else
+                    {
+                        for (const auto& effect : found->mEffects)
+                            apply(effect.mActorValue, -effect.mStoredMagnitude);
                         owned.erase(found);
+                    }
                     combat->publishNonPlayerValues(actor, std::move(values));
                     trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
                 }

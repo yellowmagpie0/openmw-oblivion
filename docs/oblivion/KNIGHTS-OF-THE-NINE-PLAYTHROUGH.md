@@ -846,11 +846,20 @@ the Undercroft through its ordinary door. See
 `build/oblivion-compat/knights/garlas`, and the 2,440 passing engine
 tests in `talos-lesser-power-integration-02`.
 
+The physical-fight replays also verified Umaril's conditional spells.
+Entering Carac without the Crusader's Greaves increased Umaril's
+Strength, Agility, and Luck by 60 and Blade by 50. Equipping the
+Greaves to complete the set removed the four bonuses. A Crusader's
+Sword hit applied 83 points of fire weakness, which Umaril's death
+script removed. See the Garlas save audits and the 2,440 passing
+engine tests in `umaril-battle-abilities-integration-02`.
+
 ## Remaining acceptance
 
-Continue from `KnightsReturnedToCelebratingKnights` for the
-post-completion cold load and checks on the surviving knights.
-Carac's scripted overlook lightning and Umaril's conditional armor
-and fire-weakness spells were deferred.
+The post-completion cold load let Bendu speak to Sir Thedret after
+his recovery. Bendu told him of Umaril's defeat and reached epilogue
+stage 20. Continue from `KnightsPrioryEpilogueOutdoors`. Thedret's
+saved combat links to three disabled Aurorans still prevent his
+travel to the speech. Carac's scripted overlook lightning is deferred.
 The Shield's Reflect Spell, the Gauntlets'
 Resist Disease, and the blue shrine casting visuals remain open.
