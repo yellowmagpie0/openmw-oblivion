@@ -649,11 +649,38 @@ executable SHA-256
 `bulwark-rotate-and-death-integration-02` verified all 3,365 component tests
 and 2,440 engine tests against the combined source.
 
+### Rodgar's puzzle and the Shield
+
+The central chest assigned the first item but failed to open when its
+script called `SetOpenState 3` on the open back door. The original
+executable requests an open transition for every nonzero argument.
+The fork now accepts those arguments. In the baseline workaround, Bendu
+walked back and closed the door before retrying. Putting the Sword in
+the wrong chest cleared it and reset the attempt. The next draw gave
+him the Gem, which its matching chest accepted. In
+`knights-bulwark-chest-cold-repair-107`, the earlier stalled save opened
+the chest with the door still open. Bendu retrieved the assigned Sword,
+put it back, and retrieved it again with the puzzle still active.
+
+In `knights-bulwark-shield-main-106`, Bendu placed all eight items,
+reopened the empty chest after the gate opened, and took and equipped
+the Shield. Wisdom of the Ages reached stage 200, and The Faithful
+Squire began at stage 5. Bendu returned through the lower drawbridge
+and fast-travelled from outside the fort to the Priory, where Lathon
+greeted him. `KnightsBulwarkShieldEquipped` and
+`KnightsFaithfulSquirePrioryEntry` preserve both checkpoints. The save
+audits and original instructions are in `bulwark-record-route-01`.
+All 2,440 engine tests passed in `bulwark-chest-door-integration-01`.
+The replay executable SHA-256 was
+`1372a40ad6fd99c133c83b8fd2009bbf92e6179e7cf95a7e1c63a1f085672814`.
+
 ## Remaining acceptance
 
-Continue from `KnightsBulwarkShieldSanctuaryEntry` to finish the chest
-puzzle and recover the Shield. Check Thedret's, Carodus's, and Areldur's
-arrival and induction at the Priory, then continue through the Sword and
-the final battle. Check that the Blessing of Talos removes the curse and
-verify the post-completion state. The Gauntlets' Resist Disease
-enchantment and the blue shrine casting visuals remain open.
+Continue The Faithful Squire from `KnightsFaithfulSquirePrioryEntry`.
+Verify the Fort Bulwark route that leaves Thedret's cell closed, and
+check Thedret's, Carodus's, and Areldur's arrival and induction at the
+Priory. Recover and consecrate the Sword, receive the Blessing of
+Talos, and finish the battle against Umaril. Verify that the blessing
+removes the curse and cold-load the post-completion save. The Shield's
+Reflect Spell, the Gauntlets' Resist Disease, and the blue shrine
+casting visuals remain open.

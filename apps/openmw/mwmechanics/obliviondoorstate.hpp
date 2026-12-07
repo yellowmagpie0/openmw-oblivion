@@ -2,6 +2,7 @@
 #define OPENMW_MWMECHANICS_OBLIVIONDOORSTATE_H
 
 #include <algorithm>
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <stdexcept>
@@ -152,13 +153,10 @@ namespace MWMechanics
         return 0;
     }
 
-    inline std::optional<MWWorld::DoorState> oblivionDoorTransition(int state)
+    inline MWWorld::DoorState oblivionDoorTransition(std::int64_t state)
     {
-        if (state == 0)
-            return MWWorld::DoorState::Closing;
-        if (state == 1)
-            return MWWorld::DoorState::Opening;
-        return std::nullopt;
+        // SetOpenState (0x50C560) selects Open for any nonzero integer.
+        return state == 0 ? MWWorld::DoorState::Closing : MWWorld::DoorState::Opening;
     }
 
     inline bool observesOblivionPhysicalDoorTransition(const ESM4::RuntimeActorAiState& state,

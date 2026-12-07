@@ -428,8 +428,9 @@ namespace
         EXPECT_EQ(MWMechanics::oblivionDoorOpenState(DoorState::Closing, 1.f, 0.f), 4);
         EXPECT_EQ(MWMechanics::oblivionDoorTransition(0), DoorState::Closing);
         EXPECT_EQ(MWMechanics::oblivionDoorTransition(1), DoorState::Opening);
-        EXPECT_FALSE(MWMechanics::oblivionDoorTransition(-1));
-        EXPECT_FALSE(MWMechanics::oblivionDoorTransition(2));
+        EXPECT_EQ(MWMechanics::oblivionDoorTransition(-1), DoorState::Opening);
+        EXPECT_EQ(MWMechanics::oblivionDoorTransition(2), DoorState::Opening);
+        EXPECT_EQ(MWMechanics::oblivionDoorTransition(3), DoorState::Opening);
     }
 
     TEST(OblivionAiTest, ResidentPackageActorsObserveSharedPhysicalDoorTransitions)
