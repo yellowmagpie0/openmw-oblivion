@@ -741,13 +741,26 @@ from the replacement Sword. A fixture holding 4 units stayed at 4 with
 the desecrated weapon and reached 27 with the purified weapon. Bendu
 set aside his spare Fine Steel Longsword and sandals to carry the relic.
 
+Both Crusader weapons were tested in combat. Vlindrel's innate shader
+and alpha script had prevented the fork from resolving even enchanted
+melee contacts. The original game lost health to a Mace strike in the
+isolated fixture, and the cold fork replay from
+`KnightsUnderpallBeforeVlindrel` defeated him with five Mace hits and
+recorded stage 50. The purified Sword's Fire Damage and Damage Magicka
+pair had also blocked the complete contact. The fixed altar-first
+replay made an ordinary Sword hit for 17.55 immediate Health damage,
+applied 5.25 Damage Magicka after the Auroran's resistance, and spent
+6 charge. That killed the final Auroran, recorded stages 70 and 100,
+and opened the Blessing of Talos. See `KnightsUnderpallMaceDefeatedVlindrel`,
+`KnightsChapelConsecratedFirstComplete` and the 2,440 passing engine
+tests in `crusader-sword-combat-integration-01`.
+
 ## Remaining acceptance
 
 Continue from `KnightsTalosPrioryReturn`. Verify Thedret's arrival and
-induction in the main Fort route and the altar-first chapel clear. The
-occupied basement stairs are tracked in `knights-priory-stairs-trace-113`.
-Verify ordinary mace combat against Vlindrel and purified Sword
-combat, receive the Blessing of Talos, and finish the battle against Umaril.
+induction in the main Fort route. The occupied basement stairs are
+tracked in `knights-priory-stairs-trace-113`. Receive the Blessing of
+Talos and finish the battle against Umaril.
 Verify that the blessing removes the curse and cold-load the
 post-completion save. The Shield's Reflect Spell, the Gauntlets'
 Resist Disease, and the blue shrine casting visuals remain open.

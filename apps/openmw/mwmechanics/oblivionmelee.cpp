@@ -1306,6 +1306,7 @@ namespace MWMechanics
                     return std::nullopt;
                 result.mImmune = damage->mImmune;
                 result.mDamage = {damage->mHealth + damage->mEnchantmentHealth + damage->mPoisonHealth, 0};
+                deltas.mVictimMagicka = -damage->mEnchantmentMagicka;
                 deltas.mPoisonUse = damage->mPoisonUse;
                 deltas.mMeleeEnchantmentEffects = damage->mMeleeEnchantmentEffects;
                 observeEnchantment = !weapon->mEnchantment.isZeroOrUnset();
@@ -1492,7 +1493,8 @@ namespace MWMechanics
                 << " absorb_speechcraft=" << (deltas.mMeleeEnchantmentEffects
                         ? deltas.mMeleeEnchantmentEffects->mSpeechcraft : 0.f)
                 << " silence_duration=" << (deltas.mMeleeEnchantmentEffects
-                        ? deltas.mMeleeEnchantmentEffects->mSilenceDuration : 0.f);
+                        ? deltas.mMeleeEnchantmentEffects->mSilenceDuration : 0.f)
+                << " enchantment_magicka_damage=" << -deltas.mVictimMagicka;
         };
         if (phased)
         {
@@ -2237,6 +2239,7 @@ namespace MWMechanics
         struct PreparedWeaponEnchantment
         {
             float mHealth = 0;
+            float mMagicka = 0;
             std::optional<OblivionPhysicalEnchantmentChargeChange> mCharge;
             bool mActive = false;
             std::optional<OblivionMeleeEnchantmentEffects> mTimedEffects;
@@ -2274,29 +2277,45 @@ namespace MWMechanics
                 const auto key = store.get<ESM4::Enchantment>().findFormKey(weapon.mEnchantment);
                 if (!key)
                     return std::nullopt;
-                const auto validTouch = [&](const auto& effect, int resistance) {
+                const auto validTimedTouch = [&](const auto& effect, int resistance) {
                     const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
                     return !effect.mScriptEffect && effect.mRange == 1 && effect.mArea == 0 && effect.mDuration
                         && setting && setting->mData && setting->mData->mResistanceActorValue == resistance;
                 };
                 const auto& fire = first.mId == ESM::fourCC("FIDG") ? first : second;
-                const auto& turn = first.mId == ESM::fourCC("FIDG") ? second : first;
-                if (fire.mId == ESM::fourCC("FIDG") && turn.mId == ESM::fourCC("TURN"))
+                const auto& secondary = first.mId == ESM::fourCC("FIDG") ? second : first;
+                const bool turnsUndead = secondary.mId == ESM::fourCC("TURN");
+                const bool damagesMagicka = secondary.mId == ESM::fourCC("DGSP");
+                if (fire.mId == ESM::fourCC("FIDG") && (turnsUndead || damagesMagicka))
                 {
-                    if (fire.mActorValue != 8 || !validTouch(fire, 61) || !validTouch(turn, 64))
+                    if (fire.mActorValue != 8 || !validTimedTouch(fire, 61))
                         return std::nullopt;
                     OblivionMeleeEnchantmentEffects effects{*key};
                     const float fireFactor = ESM4::nativeEffectResistanceMultiplier(value(64), value(61));
                     effects.mHealthDamageRate = ESM4::difficultyDamage(fire.mMagnitude * fireFactor, difficulty,
                         ESM4::buildDifficultyDamageMultiplier(settings), role);
                     effects.mHealthDamageDuration = static_cast<float>(fire.mDuration);
-                    const float turnFactor = ESM4::nativeEffectResistanceMultiplier(value(64), 0);
-                    // TES4 Creature DATA types distinguish undead (2) from Daedra (1).
-                    if (victim.getType() == ESM::REC_CREA4
-                        && victim.get<ESM4::Creature>()->mBase->mData.creatureType == 2
-                        && turnFactor > 0
-                        && victim.getClass().getCreatureStats(victim).getLevel() <= turn.mMagnitude * turnFactor)
-                        effects.mTurnUndeadDuration = turn.mDuration * turnFactor;
+                    const float magicFactor = ESM4::nativeEffectResistanceMultiplier(value(64), 0);
+                    if (turnsUndead)
+                    {
+                        if (!validTimedTouch(secondary, 64))
+                            return std::nullopt;
+                        // TES4 Creature DATA distinguishes undead (2) from Daedra (1).
+                        if (victim.getType() == ESM::REC_CREA4
+                            && victim.get<ESM4::Creature>()->mBase->mData.creatureType == 2
+                            && magicFactor > 0
+                            && victim.getClass().getCreatureStats(victim).getLevel() <= secondary.mMagnitude * magicFactor)
+                            effects.mTurnUndeadDuration = secondary.mDuration * magicFactor;
+                    }
+                    else
+                    {
+                        const auto* setting = MWWorld::oblivionWeaponEffect(store, secondary.mId);
+                        if (secondary.mScriptEffect || secondary.mRange != 1 || secondary.mArea
+                            || secondary.mDuration || secondary.mActorValue != 9 || !setting || !setting->mData
+                            || setting->mData->mAssociatedData != 9 || setting->mData->mResistanceActorValue != 64)
+                            return std::nullopt;
+                        result.mMagicka = secondary.mMagnitude * magicFactor;
+                    }
                     if (effects.mHealthDamageRate > 0 || effects.mTurnUndeadDuration > 0)
                         result.mTimedEffects = effects;
                     return result;
@@ -2304,9 +2323,9 @@ namespace MWMechanics
                 // Rugdumph's Sword applies a paired skill transfer and Silence on touch.
                 const auto& absorb = first.mId == ESM::fourCC("ABSK") ? first : second;
                 const auto& silence = first.mId == ESM::fourCC("ABSK") ? second : first;
-                if (absorb.mId != ESM::fourCC("ABSK") || absorb.mActorValue != 32 || !validTouch(absorb, 64)
+                if (absorb.mId != ESM::fourCC("ABSK") || absorb.mActorValue != 32 || !validTimedTouch(absorb, 64)
                     || silence.mId != ESM::fourCC("SLNC") || silence.mActorValue != 49 || silence.mMagnitude != 0
-                    || !validTouch(silence, 64))
+                    || !validTimedTouch(silence, 64))
                     return std::nullopt;
                 const float factor = ESM4::nativeEffectResistanceMultiplier(value(64), 0);
                 if (factor > 0)
@@ -2450,6 +2469,7 @@ namespace MWMechanics
             result.mPoisonUse = OblivionPhysicalPoisonUse{attacker, item, coating};
         }
         result.mEnchantmentHealth = enchantment->mHealth;
+        result.mEnchantmentMagicka = enchantment->mMagicka;
         result.mEnchantmentChargeChange = enchantment->mCharge;
         result.mMeleeEnchantmentEffects = enchantment->mTimedEffects;
         result.mEnchantedSound = enchantment->mActive;

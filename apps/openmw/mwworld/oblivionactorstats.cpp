@@ -689,38 +689,55 @@ namespace MWWorld
             return script;
         }
 
-        std::optional<ESM::FormKey> shaderOnlyAbility(const ESMStore& store, const ESM4::Spell& spell)
+        bool isVisualOnlyCreatureAbility(const ESMStore& store, const ESM4::Spell& spell)
         {
             const auto script = visualAbilityScript(store, spell);
             if (!script || script->mBlocks.size() != 2)
-                return std::nullopt;
+                return false;
 
             std::optional<ESM::FormKey> start, finish;
+            std::optional<double> startAlpha, finishAlpha;
             for (const auto& block : script->mBlocks)
             {
                 const auto event = Misc::StringUtils::lowerCase(block.mEvent);
                 const bool starting = event == "scripteffectstart";
-                if ((!starting && event != "scripteffectfinish") || !block.mArguments.empty() || block.mBody.size() != 1)
-                    return std::nullopt;
-                const auto& statement = block.mBody.front();
-                if (statement.mKind != ObScript::StatementKind::Expression || !statement.mValue
-                    || statement.mValue->mKind != ObScript::ExpressionKind::Call
-                    || statement.mValue->mChildren.size() != 2)
-                    return std::nullopt;
-                const auto& children = statement.mValue->mChildren;
-                const auto command = Misc::StringUtils::lowerCase(children.front().mValue);
-                if (children.front().mKind != ObScript::ExpressionKind::Name
-                    || (starting ? (command != "pms" && command != "playmagicshadervisuals")
-                                 : (command != "sms" && command != "stopmagicshadervisuals"))
-                    || (children[1].mKind != ObScript::ExpressionKind::Name
-                        && children[1].mKind != ObScript::ExpressionKind::String))
-                    return std::nullopt;
-                const auto shader = store.findEsm4FormKey(children[1].mValue);
-                if (!shader || !store.search<ESM4::EffectShader>(*shader))
-                    return std::nullopt;
-                (starting ? start : finish) = shader;
+                if ((!starting && event != "scripteffectfinish") || !block.mArguments.empty())
+                    return false;
+                auto& shader = starting ? start : finish;
+                auto& alpha = starting ? startAlpha : finishAlpha;
+                for (const auto& statement : block.mBody)
+                {
+                    if (statement.mKind != ObScript::StatementKind::Expression || !statement.mValue
+                        || statement.mValue->mKind != ObScript::ExpressionKind::Call
+                        || statement.mValue->mChildren.size() != 2)
+                        return false;
+                    const auto& callee = statement.mValue->mChildren[0];
+                    const auto& argument = statement.mValue->mChildren[1];
+                    if (callee.mKind != ObScript::ExpressionKind::Name)
+                        return false;
+                    const auto command = Misc::StringUtils::lowerCase(callee.mValue);
+                    if (!alpha && (command == "saa" || command == "setactoralpha")
+                        && (argument.mKind == ObScript::ExpressionKind::Float
+                            || argument.mKind == ObScript::ExpressionKind::Integer))
+                    {
+                        alpha = argument.mKind == ObScript::ExpressionKind::Float
+                            ? argument.mFloat : static_cast<double>(argument.mInteger);
+                        if (!(*alpha >= 0 && *alpha <= 1))
+                            return false;
+                        continue;
+                    }
+                    const bool shaderCommand = starting ? command == "pms" || command == "playmagicshadervisuals"
+                                                        : command == "sms" || command == "stopmagicshadervisuals";
+                    if (shader || !shaderCommand || (argument.mKind != ObScript::ExpressionKind::Name
+                            && argument.mKind != ObScript::ExpressionKind::String))
+                        return false;
+                    shader = store.findEsm4FormKey(argument.mValue);
+                    if (!shader || !store.search<ESM4::EffectShader>(*shader))
+                        return false;
+                }
             }
-            return start && start == finish ? start : std::nullopt;
+            return start && start == finish
+                && ((!startAlpha && !finishAlpha) || (startAlpha && finishAlpha == 1));
         }
     }
 
@@ -809,9 +826,8 @@ namespace MWWorld
             if (const auto* winner = store.getFormKeyIndex().winner(*key);
                 winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_SPEL))
                 return std::nullopt;
-            // A script that only starts and stops the same effect shader
-            // has no actor-value modifier to install or validate for combat.
-            if (shaderOnlyAbility(store, *spell))
+            // Shader and alpha changes do not own any combat actor values.
+            if (isVisualOnlyCreatureAbility(store, *spell))
                 continue;
             abilities.push_back(*key);
         }
