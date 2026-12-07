@@ -872,9 +872,21 @@ The final replay from the stalled stage-20 save cleared both owners.
 Thedret alive, and no retained combat links. The engine gate passed
 all 2,440 tests in `epilogue-combat-save-integration-01`.
 
+## Crusader's Gauntlets
+
+Bendu recovered and wore the Gauntlets during the quest. An isolated
+original-game comparison measured 50 points of Resist Disease while
+equipped. The fork previously applied only their five-point
+Restoration bonus. Equipped apparel now contributes Resist Disease
+to the player value the melee disease check reads. The bonus is
+rebuilt from worn inventory on cold load. The gear regression checks
+equip, unequip, save reconstruction, and a disease roll affected by
+the bonus. All 2,441 engine tests passed in
+`gauntlets-disease-resistance-integration-02`.
+
 ## Remaining acceptance
 
 Check the remaining relic effects and presentation gaps from the
 completed course. Carac's scripted overlook lightning is deferred.
-The Shield's Reflect Spell, the Gauntlets'
-Resist Disease, and the blue shrine casting visuals remain open.
+The Shield's Reflect Spell and the blue shrine casting visuals remain
+open.

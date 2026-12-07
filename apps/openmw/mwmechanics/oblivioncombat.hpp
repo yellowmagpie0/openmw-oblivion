@@ -490,7 +490,7 @@ namespace MWMechanics
         bool advanceBowPlaybackImpl(std::uint64_t id, const ESM::FormKey& actor,
             float duration, bool paused, bool sequenceRunning, bool updatePlayerTimer);
         std::map<ESM::FormKey, ESM4::RuntimeActorValues> mActorValues;
-        std::array<float, 21> mPlayerApparelSkillModifiers{};
+        std::array<float, 72> mPlayerApparelModifiers{};
         std::map<ESM::FormKey, ESM4::RuntimeActorBaseOverride> mActorBases;
         std::map<ESM::FormKey, ESM4::RuntimeActorLife> mActorLife;
         std::uint64_t mNextDeathEvent = 1;
@@ -1106,7 +1106,7 @@ namespace MWMechanics
             std::uint32_t effectIndex, const ESM4::PlayerDynamicBaseSettings& settings, bool godMode = false);
         void changePlayerValue(MWWorld::Player& player, std::uint8_t value,
             ESM4::ActorValueModifier modifier, float delta, const ESM4::PlayerDynamicBaseSettings& settings);
-        void setPlayerApparelSkillModifiers(std::span<const ESM4::RuntimeInventoryItem> inventory,
+        void setPlayerApparelModifiers(std::span<const ESM4::RuntimeInventoryItem> inventory,
             const MWWorld::ESMStore& store, MWWorld::Player* livePlayer = nullptr);
         // Regeneration restores the native Damage channel. It must not clamp
         // the result through a TES3 DynamicStat or discard sparse presence.

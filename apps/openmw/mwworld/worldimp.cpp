@@ -7997,7 +7997,7 @@ namespace MWWorld
         std::optional<MWMechanics::OblivionCombatService::PreparedRestoredActorState> preparedActorState;
         if (preparedCombat)
         {
-            preparedCombat->setPlayerApparelSkillModifiers(state.mPlayer.mInventory, mStore);
+            preparedCombat->setPlayerApparelModifiers(state.mPlayer.mInventory, mStore);
             auto residents = mWorldModel.getResidentPtrs();
             std::erase_if(residents, [&](const Ptr& ptr) { return relocatedBases.contains(ptr.mRef); });
             for (const auto& binding : preparedReferences)

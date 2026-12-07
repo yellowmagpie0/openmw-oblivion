@@ -545,18 +545,18 @@ namespace MWMechanics
         }
 
         ESM4::ActorValueState playerValueWithApparel(const ESM4::RuntimeActorValues& values, std::uint8_t value,
-            std::span<const float> apparelSkillModifiers)
+            std::span<const float> apparelModifiers)
         {
             const auto& state = values.mValues[value];
-            if (value < 12 || value >= 12 + apparelSkillModifiers.size() || apparelSkillModifiers[value - 12] == 0.f)
+            if (value >= apparelModifiers.size() || apparelModifiers[value] == 0.f)
                 return state;
             return ESM4::changeActorValueModifier(state, values.mOwner, value,
-                ESM4::ActorValueModifier::Maximum, apparelSkillModifiers[value - 12]);
+                ESM4::ActorValueModifier::Maximum, apparelModifiers[value]);
         }
 
         OblivionActorProjectionInput actorProjection(const ESM4::RuntimeActorValues& values,
             const ESM4::RuntimeActorBaseOverride* base = nullptr, const ESM4::RuntimeActorLife* life = nullptr,
-            std::span<const float> apparelSkillModifiers = {})
+            std::span<const float> apparelModifiers = {})
         {
             OblivionActorProjectionInput input;
             if (life)
@@ -581,9 +581,9 @@ namespace MWMechanics
             std::copy_n(values.mValues.begin(), 8, input.mAttributes.begin());
             std::copy_n(values.mValues.begin() + 12, 21, input.mSkills.begin());
             if (values.mOwner == ESM4::ActorValueOwner::Player)
-                for (std::size_t i = 0; i < apparelSkillModifiers.size(); ++i)
+                for (std::size_t i = 0; i < input.mSkills.size(); ++i)
                     input.mSkills[i] = playerValueWithApparel(values, static_cast<std::uint8_t>(12 + i),
-                        apparelSkillModifiers);
+                        apparelModifiers);
             input.mAiSettings.emplace();
             constexpr std::array<std::uint8_t, 4> aiValues{35, 33, 34, 36};
             for (std::size_t i = 0; i < aiValues.size(); ++i)
@@ -1323,7 +1323,7 @@ namespace MWMechanics
             preparePlayerValues(prepared->mValues, MWWorld::resolveOblivionPlayerDynamicBaseSettings(store));
             prepared->mPlayerView = std::make_unique<OblivionActorProjection>(
                 actor.getClass().getNpcStats(actor),
-                actorProjection(prepared->mValues, nullptr, life, mPlayerApparelSkillModifiers));
+                actorProjection(prepared->mValues, nullptr, life, mPlayerApparelModifiers));
         }
         else
             prepared->mNpcView = std::make_unique<PreparedNonPlayerView>(
@@ -3476,7 +3476,7 @@ namespace MWMechanics
                                      std::unique_ptr<PreparedNonPlayerView>& npcView) {
             if (values.mOwner == ESM4::ActorValueOwner::Player)
                 playerView = std::make_unique<OblivionActorProjection>(
-                    ptr.getClass().getNpcStats(ptr), actorProjection(values, nullptr, life, mPlayerApparelSkillModifiers));
+                    ptr.getClass().getNpcStats(ptr), actorProjection(values, nullptr, life, mPlayerApparelModifiers));
             else
                 npcView = std::make_unique<PreparedNonPlayerView>(ptr, values, findActorBase(values.mBase), life);
         };
@@ -4886,7 +4886,7 @@ namespace MWMechanics
         prepared.mActorValues = mActorValues;
         prepared.mActorBases = std::move(bases);
         prepared.mActorLife = mActorLife;
-        prepared.mPlayerApparelSkillModifiers = mPlayerApparelSkillModifiers;
+        prepared.mPlayerApparelModifiers = mPlayerApparelModifiers;
         prepared.publishPlayerValues(player, std::move(candidate), settings);
         mActorValues.swap(prepared.mActorValues);
         mActorBases.swap(prepared.mActorBases);
@@ -5350,7 +5350,7 @@ namespace MWMechanics
         preparePlayerValues(values, settings);
         const auto ptr = player.getPlayer();
         OblivionActorProjection prepared(ptr.getClass().getNpcStats(ptr),
-            actorProjection(values, nullptr, findActorLife(values.mActor), mPlayerApparelSkillModifiers));
+            actorProjection(values, nullptr, findActorLife(values.mActor), mPlayerApparelModifiers));
         const auto found = mActorValues.find(values.mActor);
         if (found == mActorValues.end())
         {
@@ -5452,7 +5452,7 @@ namespace MWMechanics
         const auto values = prepared.preparePlayerInitialization(player, store, legacyDead);
         const auto ptr = player.getPlayer();
         OblivionActorProjection view(ptr.getClass().getNpcStats(ptr),
-            actorProjection(values, nullptr, prepared.findActorLife(values.mActor), mPlayerApparelSkillModifiers));
+            actorProjection(values, nullptr, prepared.findActorLife(values.mActor), mPlayerApparelModifiers));
         mActorValues.swap(prepared.mActorValues);
         mActorLife.swap(prepared.mActorLife);
         if (const auto* life = findActorLife(ESM::FormKey::dynamic("player", 1));
@@ -5942,7 +5942,7 @@ namespace MWMechanics
         PreparedNonPlayerView receiving(target, victim, base, targetLife);
         const auto ptr = player.getPlayer();
         OblivionActorProjection giving(ptr.getClass().getNpcStats(ptr),
-            actorProjection(candidate, nullptr, life, mPlayerApparelSkillModifiers));
+            actorProjection(candidate, nullptr, life, mPlayerApparelModifiers));
         auto& storedPlayer = mActorValues.at(key);
         auto& storedTarget = mActorValues.at(targetKey);
         static_assert(std::is_nothrow_swappable_v<ESM4::RuntimeActorValues>);
@@ -6113,7 +6113,7 @@ namespace MWMechanics
             values.validate();
             if (completedManagerTime)
                 updateTimes.insert_or_assign(update.mActor, *completedManagerTime);
-            const auto projection = actorProjection(values, base, life, mPlayerApparelSkillModifiers);
+            const auto projection = actorProjection(values, base, life, mPlayerApparelModifiers);
             if (isPlayer)
                 playerView.emplace(player.getPlayer().getClass().getNpcStats(player.getPlayer()), projection);
         }
@@ -6436,12 +6436,12 @@ namespace MWMechanics
             publishPlayerValues(player, std::move(candidate), settings.mPlayerBase);
     }
 
-    void OblivionCombatService::setPlayerApparelSkillModifiers(std::span<const ESM4::RuntimeInventoryItem> inventory,
+    void OblivionCombatService::setPlayerApparelModifiers(std::span<const ESM4::RuntimeInventoryItem> inventory,
         const MWWorld::ESMStore& store, MWWorld::Player* livePlayer)
     {
         // Equipped inventory owns these constant effects. Rebuild the overlay on load
         // and equipment changes so it never enters the saved actor-value modifiers.
-        std::array<float, 21> modifiers{};
+        decltype(mPlayerApparelModifiers) modifiers{};
         for (const auto& item : inventory)
         {
             if (item.mCount <= 0 || item.mEquippedSlots == 0)
@@ -6457,11 +6457,18 @@ namespace MWMechanics
             if (!enchantment || !enchantment->mData || enchantment->mData->mType != 3)
                 continue;
             for (const auto& effect : enchantment->mEffects)
-                if (effect.mId == ESM::fourCC("FOSK") && effect.mRange == 0 && effect.mArea == 0
-                    && effect.mActorValue >= 12 && effect.mActorValue < 12 + modifiers.size())
-                    modifiers[effect.mActorValue - 12] += static_cast<float>(effect.mMagnitude);
+            {
+                if (effect.mRange || effect.mArea)
+                    continue;
+                const auto value = effect.mActorValue;
+                const bool skill = effect.mId == ESM::fourCC("FOSK") && value >= 12 && value <= 32;
+                const bool diseaseResistance = effect.mId == ESM::fourCC("RSDI") && value == 63
+                    && !effect.mDuration && !effect.mScriptEffect;
+                if (skill || diseaseResistance)
+                    modifiers[value] += static_cast<float>(effect.mMagnitude);
+            }
         }
-        if (modifiers == mPlayerApparelSkillModifiers)
+        if (modifiers == mPlayerApparelModifiers)
             return;
         if (livePlayer)
             if (const auto* values = findActorValues(ESM::FormKey::dynamic("player", 1)))
@@ -6471,7 +6478,7 @@ namespace MWMechanics
                     actorProjection(*values, nullptr, findActorLife(values->mActor), modifiers));
                 view.commit();
             }
-        mPlayerApparelSkillModifiers = modifiers;
+        mPlayerApparelModifiers = modifiers;
     }
 
     float OblivionCombatService::getPlayerValue(std::uint8_t value) const
@@ -6481,7 +6488,7 @@ namespace MWMechanics
         if (values.mReputation && (value == 38 || value == 39))
             return ESM4::composePlayerReferenceCounter(value == 38
                     ? values.mReputation->mFame : values.mReputation->mInfamy, values.mValues[value].mModifiers);
-        auto state = playerValueWithApparel(values, value, mPlayerApparelSkillModifiers);
+        auto state = playerValueWithApparel(values, value, mPlayerApparelModifiers);
         if (value == 37 && values.mBounty)
             state.mBase = values.mBounty->mNormal;
         return ESM4::composeActorValue(state, values.mOwner, values.mProcess);
@@ -6494,7 +6501,7 @@ namespace MWMechanics
         if (values.mReputation && (value == 38 || value == 39))
             return ESM4::composePlayerReferenceCounterInteger(value == 38
                     ? values.mReputation->mFame : values.mReputation->mInfamy, values.mValues[value].mModifiers);
-        const auto state = playerValueWithApparel(values, value, mPlayerApparelSkillModifiers);
+        const auto state = playerValueWithApparel(values, value, mPlayerApparelModifiers);
         return ESM4::composeIntegerActorValue(
             value == 37 && values.mBounty ? getPlayerBaseValue(value) : ESM4::combatBaseValue(state.mBase),
             state.mModifiers, values.mOwner, values.mProcess);
@@ -7021,7 +7028,7 @@ namespace MWMechanics
         const auto& values = playerValues();
         const auto ptr = player.getPlayer();
         OblivionActorProjection prepared(ptr.getClass().getNpcStats(ptr),
-            actorProjection(values, nullptr, &life, mPlayerApparelSkillModifiers));
+            actorProjection(values, nullptr, &life, mPlayerApparelModifiers));
         const bool terminal = life.mPhase == ESM4::ActorLifePhase::Dead;
         const auto found = mActorLife.find(life.mActor);
         if (found == mActorLife.end())
@@ -7141,7 +7148,7 @@ namespace MWMechanics
         std::optional<PreparedNonPlayerView> actorView;
         if (player)
             playerView.emplace(actor.getClass().getNpcStats(actor),
-                actorProjection(values, nullptr, &life, mPlayerApparelSkillModifiers));
+                actorProjection(values, nullptr, &life, mPlayerApparelModifiers));
         else if (!actor.isEmpty())
             actorView.emplace(actor, values, base, &life);
         else
@@ -7221,7 +7228,7 @@ namespace MWMechanics
         candidate.validate();
         const auto ptr = player.getPlayer();
         OblivionActorProjection prepared(ptr.getClass().getNpcStats(ptr),
-            actorProjection(candidate, nullptr, &life, mPlayerApparelSkillModifiers));
+            actorProjection(candidate, nullptr, &life, mPlayerApparelModifiers));
         std::swap(mActorValues.at(candidate.mActor), candidate);
         std::swap(found->second, life);
         if (found->second.mPhase != ESM4::ActorLifePhase::Alive)
@@ -7291,7 +7298,7 @@ namespace MWMechanics
         prepareResurrectionReset(values, life);
         const auto ptr = player.getPlayer();
         OblivionActorProjection prepared(ptr.getClass().getNpcStats(ptr),
-            actorProjection(values, nullptr, &life, mPlayerApparelSkillModifiers));
+            actorProjection(values, nullptr, &life, mPlayerApparelModifiers));
         std::swap(mActorValues.at(values.mActor), values);
         std::swap(found->second, life);
         // The new process cannot retain the old contact's pending/applied hit.
@@ -7442,7 +7449,7 @@ namespace MWMechanics
         auto terminal = life.mPhase == ESM4::ActorLifePhase::Dead ? prepareLifeTransition(life) : std::nullopt;
         const auto ptr = player.getPlayer();
         OblivionActorProjection prepared(ptr.getClass().getNpcStats(ptr),
-            actorProjection(values, nullptr, &life, mPlayerApparelSkillModifiers));
+            actorProjection(values, nullptr, &life, mPlayerApparelModifiers));
         std::swap(mActorValues.at(values.mActor), values);
         std::swap(found->second, life);
         if (found->second.mPhase != ESM4::ActorLifePhase::Alive)
@@ -8325,7 +8332,7 @@ namespace MWMechanics
             const auto ptr = player->getPlayer();
             plan->mPlayer.emplace(ptr.getClass().getNpcStats(ptr),
                 actorProjection(*values, authority.findActorBase(values->mBase),
-                    authority.findActorLife(values->mActor), authority.mPlayerApparelSkillModifiers));
+                    authority.findActorLife(values->mActor), authority.mPlayerApparelModifiers));
         }
         std::map<ESM::FormKey, MWWorld::Ptr> seen;
         for (const auto& actor : residents)

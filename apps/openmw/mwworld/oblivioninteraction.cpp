@@ -945,7 +945,7 @@ namespace MWWorld
             ESM4::equipInventoryItem(mOblivionRuntimeState->mPlayer.mInventory, *definition, preferredSlot);
         }
         if (mOblivionCombat)
-            mOblivionCombat->setPlayerApparelSkillModifiers(mOblivionRuntimeState->mPlayer.mInventory, mStore, mPlayer.get());
+            mOblivionCombat->setPlayerApparelModifiers(mOblivionRuntimeState->mPlayer.mInventory, mStore, mPlayer.get());
     }
 
     std::optional<std::array<ESM::RefId, 8>> World::oblivionPlayerItemHotkeys() const
