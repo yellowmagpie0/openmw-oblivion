@@ -674,13 +674,40 @@ All 2,440 engine tests passed in `bulwark-chest-door-integration-01`.
 The replay executable SHA-256 was
 `1372a40ad6fd99c133c83b8fd2009bbf92e6179e7cf95a7e1c63a1f085672814`.
 
+## The Faithful Squire and Priory recruitment
+
+Lathon greeted Bendu at the Priory, gave him the Greaves and told him
+where Sir Roderic fell. Bendu knighted him and accepted his offer to
+accompany him. In `knights-lathon-reconsider-109`, Bendu initially
+declined and then spoke to Lathon again. The new offer reached stage 15
+through the reconsideration reply and retained the original Greaves.
+
+After recruiting Lathon and Areldur, both Travel packages stayed at
+the bend above the basement while Bendu remained in the house.
+Walking into the basement or reloading the stalled checkpoint let
+them finish. The terminal pathgrid waypoint now uses the same reach
+as the door approach. In `knights-priory-recruit-fixed-112`, both actors
+crossed the basement door after fresh acceptance while Bendu stayed
+upstairs. Both Travel packages completed and the save recorded Sir
+Lathon, Sir Areldur and the previously inducted Sir Carodus at rank 0
+with their issued armor. The package trace and
+`KnightsPrioryRecruitsCompletedInHouse` preserve the result. The replay
+SHA-256 was `a1e163b2f516635e88d9c618b47317ca328321e01168138aaaa6d5b6d4ee5443`.
+All 2,440 engine tests passed in `priory-recruit-route-integration-02`.
+
+In `knights-bulwark-thedret-later-108`, Bendu left Thedret's lever and
+cell gate untouched and still recovered the Shield. The quest set
+Thedret's JoinedOrder flag. `KnightsThedretLeftClosedTravel` records
+him out of the cell and moving through the second hall. The trace
+also records his first load-door transition toward the Priory.
+
 ## Remaining acceptance
 
-Continue The Faithful Squire from `KnightsFaithfulSquirePrioryEntry`.
-Verify the Fort Bulwark route that leaves Thedret's cell closed, and
-check Thedret's, Carodus's, and Areldur's arrival and induction at the
-Priory. Recover and consecrate the Sword, receive the Blessing of
-Talos, and finish the battle against Umaril. Verify that the blessing
-removes the curse and cold-load the post-completion save. The Shield's
-Reflect Spell, the Gauntlets' Resist Disease, and the blue shrine
-casting visuals remain open.
+Continue toward Underpall from `KnightsPrioryReadyForUnderpall`.
+Verify Thedret's arrival and induction in both Fort routes. The
+player's separate trouble climbing from the Priory basement is tracked
+in `knights-priory-stairs-trace-113`. Recover and consecrate the Sword,
+receive the Blessing of Talos, and finish the battle against Umaril.
+Verify that the blessing removes the curse and cold-load the
+post-completion save. The Shield's Reflect Spell, the Gauntlets'
+Resist Disease, and the blue shrine casting visuals remain open.

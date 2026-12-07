@@ -7639,9 +7639,14 @@ namespace MWMechanics
         if (useBlockingDoor(doorTarget))
             return true;
 
-        if (live.mRouteCursor < live.mRoute.size()
+        // The last coarse waypoint of a door route is the door approach itself.
+        // Use the same reach as the following door step so a crowded landing
+        // does not require threading through the exact pathgrid point first.
+        const bool atDoorApproach = live.mRouteDoor && live.mRouteCursor + 1 == live.mRoute.size()
+            && distanceSquared(position, live.mRouteDoorPosition) <= sArrivalTolerance * sArrivalTolerance;
+        if (atDoorApproach || (live.mRouteCursor < live.mRoute.size()
                 ? oblivionPathgridWaypointReached(position, destination)
-                : distanceSquared(position, destination) <= sArrivalTolerance * sArrivalTolerance)
+                : distanceSquared(position, destination) <= sArrivalTolerance * sArrivalTolerance))
         {
             if (live.mRouteCursor < live.mRoute.size())
                 ++live.mRouteCursor;
