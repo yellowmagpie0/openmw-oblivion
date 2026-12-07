@@ -755,12 +755,27 @@ and opened the Blessing of Talos. See `KnightsUnderpallMaceDefeatedVlindrel`,
 `KnightsChapelConsecratedFirstComplete` and the 2,440 passing engine
 tests in `crusader-sword-combat-integration-01`.
 
+## The Blessing of Talos
+
+Sir Thedret returned from the main Fort route with the Knights of the
+Nine rank 0 and knight armor equipped. At the Priory he greeted Bendu,
+then used the Chapel door and sat through the Prophet's three voiced
+sermon parts. Bendu spoke with the Prophet, learned the Blessing of
+Talos and lost Stendarr's Curse. The Sword and Blessing quests both
+stopped at stage 200, and Umaril the Unfeathered began at stage 10.
+`KnightsTalosBlessingReceived` retains the power and the cleared
+curse after a cold reload. The save readback is in
+`build/oblivion-compat/knights/sword`.
+
+Bendu accepted Brellin and Avita in the chapel. Both selected their
+authored induction Travel packages. `KnightsPrioryGatheredForGarlas`
+captures the departure for Garlas Malatar.
+
 ## Remaining acceptance
 
-Continue from `KnightsTalosPrioryReturn`. Verify Thedret's arrival and
-induction in the main Fort route. The occupied basement stairs are
-tracked in `knights-priory-stairs-trace-113`. Receive the Blessing of
-Talos and finish the battle against Umaril.
-Verify that the blessing removes the curse and cold-load the
-post-completion save. The Shield's Reflect Spell, the Gauntlets'
+Continue from `KnightsPrioryGatheredForGarlas`. Verify the battle
+rendezvous, induction for Brellin and Avita, both phases of the fight
+against Umaril, and the post-completion cold load. The occupied
+basement stairs are tracked in `knights-priory-stairs-trace-113`.
+The Shield's Reflect Spell, the Gauntlets'
 Resist Disease, and the blue shrine casting visuals remain open.
