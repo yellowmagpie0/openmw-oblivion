@@ -15,9 +15,11 @@ visible Haskill gave advice on Xedilian there. The audience completed
 *Through the Fringe of Madness* at stage 200 and started *A Better
 Mousetrap* at stage 8. `ShiveringIslesSheogorathCommission` in
 `isles-dementia-road-retry-55` retains the two awarded quest items.
-The Manual opened and set stage 10, but its OnEquip script recursed
-through Activate. Replay that action from the commission checkpoint
-after fixing the recursion, then travel to Xedilian.
+The fixed build read the Manual and advanced to stage 10.
+`ShiveringIslesManualRead` in `isles-manual-activation-fixed-62` is
+the first reading checkpoint. Bendu took the Palace exit and used
+the Isles atlas to travel to the previously discovered Flooded Camp.
+Follow the road from there to Xedilian and restore the Resonator.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -411,3 +413,32 @@ reached stage 190. Taking both keys on a third replay reached
 stage 162 and played Haskill's guidance. See `dementia-entry.json`,
 `mania-entry.json`, and `both-keys.json` for the checkpoint audits.
 `gate-branch-ownership.json` records the key and blessing in each save.
+
+## Sheogorath's commission and the Manual
+
+Bendu heard Sheogorath's commission in the palace, completing the
+Fringe quest at stage 200 and starting *A Better Mousetrap* at 8.
+The audited save retained the Manual and Attenuator. Haskill remained
+visible and answered the question about Xedilian. See
+`sheogorath-commission.json` in `build/oblivion-compat/shivering-isles`.
+
+The Manual's OnEquip uses Activate to open the book. The fork used to
+send another OnEquip during that default action, hitting the script
+depth limit on each reading. The default action now suppresses the
+event on the same book while reading it. In the isolated original
+1.2.0416 probe, clicking the Manual in inventory opened the book,
+advanced stage 8 to 10, and kept the copy. The original probe images
+are `manual-original-*.jpg` under `original-isles-relmyna-58`.
+
+The cold fork replay `isles-manual-activation-fixed-62` opened the
+book, paged forward, closed it and opened it again. Each reading sent
+one depth-1 event, the first added the stage-10 journal entry, and
+the save kept both quest items. The runtime SHA-256 was
+`4821f7408dfeab9daad54b45f2c1860e1a69c2911940d34e477b392982590f8f`.
+See `manual-fixed-read.json` and the 2,441 engine tests in
+`manual-activate-engine-01/verification.json` on source fingerprint
+`23be80123f6449d4052117bb99a587fabb5b9f1ea96750c6508cbab6d47b1fdd`.
+
+A separate replay took the atlas from the Palace Grounds to Flooded
+Camp. The save places Bendu in the exterior cell at the discovered
+marker. See `flooded-camp-fast-travel.json`.

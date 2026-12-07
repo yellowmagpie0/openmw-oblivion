@@ -1556,8 +1556,12 @@ namespace MWWorld
     bool OblivionScriptManager::dispatchInventoryEquip(const Ptr& actor, const Ptr& item)
     {
         requireMutableRuntime();
-        if (actor.isEmpty() || actor != mWorld.getPlayerPtr() || item.isEmpty()
-            || (item.getType() != ESM::REC_BOOK && !actor.getClass().getInventoryStore(actor).isEquipped(item)))
+        if (actor.isEmpty() || actor != mWorld.getPlayerPtr() || item.isEmpty())
+            return false;
+        // A book's OnEquip can request its default reading action with Activate.
+        // That action opens the book without sending another OnEquip to the same item.
+        if (item.getType() == ESM::REC_BOOK ? mSuppressedActivations.contains(keyFor(item))
+                                          : !actor.getClass().getInventoryStore(actor).isEquipped(item))
             return false;
         return dispatchInventoryEvent(actor, item, "onequip", actor);
     }
