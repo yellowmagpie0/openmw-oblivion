@@ -4198,6 +4198,11 @@ namespace MWWorld
                 trace("deferred command=setquestobject unit=" + context.mUnit.serialize());
             return std::int64_t(0);
         }
+        if (name == "isessential")
+        {
+            const auto actor = ptrFor(objectKey());
+            return std::int64_t(!actor.isEmpty() && actor.getClass().isActor() && actor.getClass().isEssential(actor));
+        }
         if (name == "setessential")
         {
             if (arguments.size() != 2)

@@ -9,15 +9,16 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-Resume from `ShiveringIslesPasswallArrival` in
-`build/bruma-integration/replay/isles-haskill-fade-fixed-12`.
-Bendu walked from Haskill's room to the edge of Passwall with Through
-the Fringe of Madness tracked at stage 5. The Gatekeeper approaches,
-both gates, both courts, and the remainder of the campaign still need
-runtime coverage. A separate replay remains for discovering the door
-before the rumor. Two
-intro presentation issues remain under investigation, the waiting room
-beams and the portal surface after a reload.
+Resume from `ShiveringIslesGatekeeperFightStalled` or
+`ShiveringIslesManiaGateLocked` in
+`build/bruma-integration/replay/isles-gatekeeper-essential-fixed-19`.
+Bendu followed the road through Passwall, heard the locals, and watched
+the Orc Captain start the fight. The combatants stall on the approach
+to the gate stairs. The authored wait branch also stops at
+`IsTimePassing`. Testing the locked Mania gate gave stage 7. Lethal
+Gatekeeper approaches, both gate crossings, both courts, and the
+rest of the campaign still need runtime coverage. The pre-rumor
+discovery route, waiting room beams and portal reload visuals remain open.
 
 ## The rumor and the Strange Door
 
@@ -146,8 +147,9 @@ In `isles-niben-no-rumor-18`, Bendu left the sewer without waiting, but
 fast travel crossed midnight and produced the rumor before he reached
 the island. Gaius again defeated Belmyne. Bendu asked about the door,
 chose “Maybe I'll stay out here,” and heard Gaius endorse the decision.
-On reconsidering, Bendu got Gaius's follow-up greeting, heard the gate
-speech, and could enter normally. The `ShiveringIslesGaiusDeclined` and
+The gate speech played across the conversation and its aftermath.
+On reconsidering, Bendu got Gaius's follow-up greeting and entered
+normally. The `ShiveringIslesGaiusDeclined` and
 `ShiveringIslesEnteredAfterGaiusRefusal` saves preserve both positions
 at stage 20.
 
@@ -155,7 +157,7 @@ at stage 20.
 
 Jayred's script `012069` stopped each frame at `GetForceSneak`, before
 checking for his arrival at the Gardens of Flesh and Bone. The getter
-and setter now share the existing saved actor movement flag. The
+and setter now share a saved actor movement flag. The
 original 1.2.0416 probe tested 28 cases at `0050C330` and `0050C390`
 with actor lookup and argument extraction stubbed. See
 `original-force-sneak.json` in `build/oblivion-compat/shivering-isles`.
@@ -166,3 +168,25 @@ test also exercises the setter, getter, resulting movement flag, and
 continuation to the next command. All 2,441 engine tests passed in
 `build/oblivion-compat/shivering-isles/fringe-engine-integration-01/verification.json`.
 Jayred's garden escort and combat follow still need the campaign replay.
+
+## The Gatekeeper's essential status
+
+The Orc Captain's script `019F70` halted at `IsEssential`, ahead of
+both its protection check and its combat setup. The script now reads
+the existing actor flag, including the same base overrides that
+`SetEssential` writes. The original 1.2.0416 probe exercised 16 cases
+through handler `00506CC0` with actor classification and base lookup
+stubbed. See `original-isessential.json` under
+`build/oblivion-compat/shivering-isles`.
+
+In `isles-gatekeeper-essential-fixed-19`, the game cold-loaded the
+affected Passwall save. The Captain made all eight Gatekeeper bases
+essential, began combat as Bendu came into range, and issued the
+early orders. The same executable also reached the authored locked-gate
+journal entry through Space. The combat remained stalled at the first
+adventurer's turn and the scene's temporary healing spell was deferred.
+The baseline saves capture those states for recovery tests.
+
+The runtime SHA-256 is
+`397b4eecc01f5d1e1c8850b3383be9c2046c09d791b199289fb41d9a8286a678`.
+The engine test evidence above covers both script changes.
