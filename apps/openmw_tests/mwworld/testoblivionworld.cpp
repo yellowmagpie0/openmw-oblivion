@@ -36246,7 +36246,7 @@ TEST(OblivionWorldTest, NativeSayForUnmaterializedActorsSkipsConditionsAndSelect
     EXPECT_EQ(world.getOblivionCombatService()->combatRandomState(), 3357800067u);
 }
 
-TEST(OblivionWorldTest, NativePlayerRealmPredicateAndCommandReadTheSavedPlayerFlagWithoutArguments)
+TEST(OblivionWorldTest, NativePlayerRealmCommandChangesTheSavedFlagAndSelectsTheBountyBucket)
 {
     NativeWorldFixture fixture;
     auto& world = fixture.mWorld;
@@ -36265,6 +36265,7 @@ TEST(OblivionWorldTest, NativePlayerRealmPredicateAndCommandReadTheSavedPlayerFl
     EXPECT_EQ(ai.evaluateDialogueConditions(speaker, {}, std::span(&condition, 1)),
         ESM4::ConditionResult::MissingContext);
     EXPECT_THROW(scripts.call("GetPlayerInSEWorld", std::nullopt, {}, context, {}), ObScript::RuntimeError);
+    EXPECT_THROW(scripts.call("SetPlayerInSEWorld", std::nullopt, {std::int64_t{1}}, context, {}), ObScript::RuntimeError);
 
     MWClass::Npc::registerSelf(); world.setupPlayer();
     ESM4::Npc native{};
@@ -36275,13 +36276,15 @@ TEST(OblivionWorldTest, NativePlayerRealmPredicateAndCommandReadTheSavedPlayerFl
     const auto player = world.getPlayerPtr();
     ASSERT_FALSE(player.isInCell()); // A realm flag query requires no geographic context.
     const auto key = ESM::FormKey::dynamic("player", 1);
-    for (const bool realm : {false, true, false})
+    auto values = *combat.findActorValues(key);
+    values.mBounty = ESM4::CrimeBountyState{9.f, 17.f};
+    combat.publishPlayerValues(world.getPlayer(), values,
+        MWWorld::resolveOblivionPlayerDynamicBaseSettings(world.getStore()));
+    EXPECT_THROW(scripts.call("SetPlayerInSEWorld", std::nullopt, {}, context, {}), ObScript::RuntimeError);
+    for (const std::int64_t argument : {0, 1, 0, -9, 0})
     {
-        auto values = *combat.findActorValues(key);
-        values.mPlayerInShiveringIsles = realm;
-        values.mBounty = ESM4::CrimeBountyState{9.f, 17.f};
-        combat.publishPlayerValues(world.getPlayer(), values,
-            MWWorld::resolveOblivionPlayerDynamicBaseSettings(world.getStore()));
+        const bool realm = argument != 0;
+        scripts.call("SetPlayerInSEWorld", std::nullopt, {argument}, context, {});
         const auto before = contactSnapshot(fixture, {speaker});
         EXPECT_EQ(combat.playerInShiveringIsles(), realm);
         EXPECT_EQ(ObScript::asNumber(scripts.call("GetPlayerInSEWorld", std::nullopt, {}, context, {})), realm);
@@ -36300,6 +36303,7 @@ TEST(OblivionWorldTest, NativePlayerRealmPredicateAndCommandReadTheSavedPlayerFl
             [&](const auto& actor) { return actor.mActor == key; });
         ASSERT_NE(stored, saved.mNativeActorValues.end());
         EXPECT_EQ(stored->mPlayerInShiveringIsles, realm);
+        EXPECT_EQ(stored->mBounty, values.mBounty);
         EXPECT_EQ(contactSnapshot(fixture, {speaker}), before);
     }
 }

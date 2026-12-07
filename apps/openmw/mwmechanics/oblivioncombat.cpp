@@ -6520,6 +6520,16 @@ namespace MWMechanics
         return values ? std::optional(values->mPlayerInShiveringIsles) : std::nullopt;
     }
 
+    void OblivionCombatService::setPlayerInShiveringIsles(MWWorld::Player& player, bool inShiveringIsles,
+        const ESM4::PlayerDynamicBaseSettings& settings)
+    {
+        auto values = playerValues();
+        if (values.mPlayerInShiveringIsles == inShiveringIsles)
+            return;
+        values.mPlayerInShiveringIsles = inShiveringIsles;
+        publishPlayerValues(player, std::move(values), settings);
+    }
+
     void OblivionCombatService::publishPlayerReputation(MWWorld::Player& player,
         ESM4::PlayerReputationState reputation, const ESM4::PlayerDynamicBaseSettings& settings)
     {

@@ -5166,6 +5166,18 @@ namespace MWWorld
                 throw ObScript::RuntimeError("OBSV115", "IsTurnArrest requires native runtime authority", name);
             return std::int64_t(combat->consumeTurnArrest());
         }
+        if (name == "setplayerinseworld")
+        {
+            auto* combat = mWorld.getOblivionCombatService();
+            if (!combat || !combat->playerInShiveringIsles().has_value() || arguments.size() != 1)
+                throw ObScript::RuntimeError("OBSV115", "SetPlayerInSEWorld requires native Player authority and an integer", name);
+            // Original 0050EA30 writes the argument's truth value to the Player realm byte.
+            const bool inShiveringIsles = boundedCount(argument(0)) != 0;
+            combat->setPlayerInShiveringIsles(mWorld.getPlayer(), inShiveringIsles,
+                resolveOblivionPlayerDynamicBaseSettings(mStore));
+            trace("setplayerinseworld value=" + std::to_string(inShiveringIsles));
+            return std::int64_t(0);
+        }
         if (name == "getplayerinseworld")
         {
             const auto* combat = mWorld.getOblivionCombatService();
