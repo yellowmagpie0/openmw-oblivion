@@ -19,7 +19,12 @@ The fixed build read the Manual and advanced to stage 10.
 `ShiveringIslesManualRead` in `isles-manual-activation-fixed-62` is
 the first reading checkpoint. Bendu took the Palace exit and used
 the Isles atlas to travel to the previously discovered Flooded Camp.
-Follow the road from there to Xedilian and restore the Resonator.
+Bendu followed the road south, escaped the Grummite archer near
+Xavara, and entered Xedilian at stage 15. The main save
+`ShiveringIslesPassedVestibule` in
+`isles-xedilian-recovery-warm-70` is past the first gate. Continue
+through the Grummites, return three Focus Crystals to their
+Judgment Nexuses, and activate the Resonator.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -33,10 +38,13 @@ retains the bone-arrow branch's stage-150 checkpoint.
 retains the state before coating. The cold adventurer fight ledge
 case is `ShiveringIslesColdFightThird` in
 `isles-gatekeeper-ordinary-cold-31`. A subsequent cold load of
-that checkpoint completed through combat.
+that checkpoint completed through combat. The current build repeated
+that cold load in `isles-gatekeeper-cold-ledge-current-64`. Bendu
+stood still and the four adventurers died, advancing the quest to
+stage 10. See `gatekeeper-cold-ledge-current.json`. The ledge stall
+has not recurred in the subsequent cold replays.
 
-The waiting room beams, portal reload visuals, and the intermittent
-ledge stall remain open.
+The waiting room beams and portal reload visuals remain open.
 
 ## The rumor and the Strange Door
 
@@ -369,7 +377,12 @@ restarted the same inn package and reached The Wastrel’s Purse. The
 `relmyna-stall-recovered.json`, and `relmyna-inn-arrival.json` audits
 record the fresh and cold cases. All 2,441 engine tests passed in
 `relmyna-idle-engine-02/verification.json`. The
-cold recovery runtime SHA-256 was
+in-progress save in `isles-relmyna-midgesture-65` captured the
+final gesture at 0.087 completion. Its cold replay
+`isles-relmyna-midgesture-cold-66` finished the idle, advanced to
+stage 130, and walked about 510 units under the inn package. See
+`relmyna-midgesture-input.json` and `relmyna-midgesture-resumed.json`.
+The cold recovery runtime SHA-256 was
 `ad39254ed648e0874b199fe3a9a162790dd69c73ba6d3705b541c225c79ea76d`.
 
 Attempting to use the Tears on the equipped axe left all three doses
@@ -439,6 +452,40 @@ See `manual-fixed-read.json` and the 2,441 engine tests in
 `manual-activate-engine-01/verification.json` on source fingerprint
 `23be80123f6449d4052117bb99a587fabb5b9f1ea96750c6508cbab6d47b1fdd`.
 
+The alternative is to ask Haskill about Xedilian and follow the
+Reactivated topic. The voiced answer set stage 10 in
+`isles-haskill-xedilian-advice-63`. The save kept both tools and the
+Manual had no inventory script state yet. See `haskill-xedilian-advice.json`.
+
 A separate replay took the atlas from the Palace Grounds to Flooded
 Camp. The save places Bendu in the exterior cell at the discovered
 marker. See `flooded-camp-fast-travel.json`.
+
+## Xedilian's vestibule
+
+Bendu reached Xedilian from Flooded Camp, crossed the exterior bridge
+and used the entrance. The approach advanced the journal to stage 15.
+See `xedilian-entrance.json`.
+
+The button visibly opened the first metal gate, then each world
+frame failed as a nearby authored Grummite corpse entered physical
+processing. Its rotation matrix had determinant about 0.999827.
+The renderer validated that animation local as a finished rigid body
+pose during initial admission. Native source capture now uses the
+controller locals from the first admission, and the existing
+physical handoff projects the composed rotation to a rigid pose.
+The debugger evidence is in `xedilian-vestibule-nonrigid-stack.log`
+and `xedilian-vestibule-nonrigid-actor.log`.
+
+In original 1.2.0416, the button opened the gate and ordinary forward
+movement reached y=9852.95 on the stairs. In the fork, the fresh
+replay opened the same gate with the button and walked onward. A
+cold load of the previously stalled save also admitted the corpse
+and walked down the stairs, then back through the open gate. See
+`xedilian-passed-vestibule.json`,
+`xedilian-vestibule-stall-recovered.json`, and
+`xedilian-open-gate-cold-roundtrip.json`. The runtime SHA-256 was
+`b127493a9b5038f7b99bb0826a366efc389d3de3904899b99aae7a69fee46533`.
+All 2,441 engine tests passed in
+`xedilian-physical-source-engine-01/verification.json` on source
+fingerprint `ceacbb0a4ffd3a8dfbcadab74f52dbe46ea767d696586a32d6bb3aa74c2149eb`.
