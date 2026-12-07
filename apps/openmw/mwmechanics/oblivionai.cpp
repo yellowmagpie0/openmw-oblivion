@@ -501,6 +501,22 @@ namespace MWMechanics
                 && !package->mPackageFlags.has(ESM4::PackageFlag::MustComplete);
         }
 
+        bool stalledWithFinishedSelectedIdle(
+            const ESM4::RuntimeActorAiState& state, const ESM4::RuntimeReferenceState& reference)
+        {
+            if (state.mInterruptionReason != "bounded-repath-exhausted")
+                return false;
+            const auto& custom = reference.mCustomState;
+            const auto selected = custom.find("obscript.selected_idle_group");
+            const auto group = custom.find("obscript.animation_group");
+            const auto progress = custom.find("obscript.animation_progress");
+            const auto playing = custom.find("obscript.animation_playing");
+            return selected != custom.end() && group != custom.end() && selected->second == group->second
+                && progress != custom.end() && std::get_if<double>(&progress->second)
+                && std::get<double>(progress->second) >= 1.0
+                && playing != custom.end() && std::get_if<bool>(&playing->second) && std::get<bool>(playing->second);
+        }
+
         bool waitingForPackageAction(const ESM4::RuntimeActorAiState& state)
         {
             return state.mPhase == ESM4::PackagePhase::Wait || state.mPhase == ESM4::PackagePhase::WaitingForM16Action
@@ -10603,6 +10619,11 @@ namespace MWMechanics
             // Retry once against restored gate state when there is no
             // saved route cursor to compare with the restored topology.
             live.mStalledRouteRetryPending = stalledBeforeCrossCellRoute(saved);
+            // Old saves could exhaust movement retries while a completed
+            // PickIdle was still holding the actor's scripted pose.
+            if (const auto reference = references.find(saved.mActor); reference != references.end()
+                && stalledWithFinishedSelectedIdle(saved, *reference->second))
+                live.mStalledRouteRetryPending = true;
             if (saved.mPackageType == ESM4::AIPackageType::Wander && !saved.mHasDestination
                 && (saved.mPhase == ESM4::PackagePhase::ReadyForDialogue || saved.mPhase == ESM4::PackagePhase::Wait))
             {

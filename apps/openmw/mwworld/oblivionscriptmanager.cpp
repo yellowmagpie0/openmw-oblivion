@@ -675,17 +675,14 @@ namespace MWWorld
         const auto group = selected ? MWMechanics::oblivionPickIdleAnimationGroup(*selected, skeleton) : std::nullopt;
         auto mechanics = MWBase::Environment::get().getMechanicsManager();
         bool played = false;
-        if (group && packageUses)
+        if (group)
         {
-            // A package owns a finite full-body gesture. Release the animation queue
-            // after the last use, including KFs without explicit loop keys.
-            played = mechanics->playAnimationGroupLua(actor, *group, *packageUses - 1, 1.f, "start", "stop", true);
-        }
-        else if (group)
-        {
-            // Keep the selected gesture while the actor settles out of locomotion.
-            played = mechanics->playAnimationGroup(actor, *group, 0, 1, true);
-            persistAnimationState(keyFor(actor), *group, 0, played, true);
+            // Release the actor after the finite gesture, including KFs
+            // without explicit loop keys.
+            played = mechanics->playAnimationGroupLua(
+                actor, *group, packageUses.value_or(1) - 1, 1.f, "start", "stop", true);
+            if (!packageUses)
+                persistAnimationState(keyFor(actor), *group, 0, played, true);
         }
         if (played)
             if (auto* state = referenceState(keyFor(actor)))
@@ -694,6 +691,18 @@ namespace MWWorld
         trace("pickidle actor=" + keyFor(actor).serialize() + " idle=" + (id ? id->serialize() : "null")
             + " group=" + group.value_or("") + " played=" + (played ? "true" : "false"));
         return played;
+    }
+
+    std::string_view OblivionScriptManager::selectedIdleAnimation(const Ptr& actor) const
+    {
+        if (const auto* state = referenceState(keyFor(actor)))
+        {
+            const auto idle = state->mCustomState.find(SelectedIdleGroup);
+            if (idle != state->mCustomState.end())
+                if (const auto* group = std::get_if<std::string>(&idle->second))
+                    return *group;
+        }
+        return {};
     }
 
     void OblivionScriptManager::showSpeechSubtitle(const ESM::FormKey& info, std::size_t response, const Ptr& speaker)
@@ -3726,13 +3735,9 @@ namespace MWWorld
             const Ptr actor = objectPtr();
             if (actor.isEmpty() || !actor.getClass().isActor())
                 return std::int64_t(0);
-            const auto* state = std::as_const(*this).referenceState(keyFor(actor));
-            if (!state)
-                return std::int64_t(0);
-            const auto idle = state->mCustomState.find(SelectedIdleGroup);
-            const auto* group = idle == state->mCustomState.end() ? nullptr : std::get_if<std::string>(&idle->second);
-            return std::int64_t(group && MWBase::Environment::get().getMechanicsManager()->checkAnimationPlaying(
-                actor, *group));
+            const auto group = selectedIdleAnimation(actor);
+            return std::int64_t(!group.empty() && MWBase::Environment::get().getMechanicsManager()
+                ->checkAnimationPlaying(actor, group));
         }
         if (name == "isanimplaying")
         {

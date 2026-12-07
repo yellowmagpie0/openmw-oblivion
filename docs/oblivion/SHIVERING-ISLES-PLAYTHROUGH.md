@@ -9,10 +9,16 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The main course crossed into Dementia at stage 190 and fought through
-the wilderness beyond Blackroot Lair. Resume from
-`ShiveringIslesDementiaBlackrootCleared` in `isles-dementia-road-retry-55`
-and follow the road to Crucible and Sheogorath's Palace in New Sheoth.
+The main course crossed into Dementia, defeated a Grummite archer on
+the road, and walked through Crucible to Sheogorath's Palace. The fully
+visible Haskill gave advice on Xedilian there. The audience completed
+*Through the Fringe of Madness* at stage 200 and started *A Better
+Mousetrap* at stage 8. `ShiveringIslesSheogorathCommission` in
+`isles-dementia-road-retry-55` retains the two awarded quest items.
+The Manual opened and set stage 10, but its OnEquip script recursed
+through Activate. Replay that action from the commission checkpoint
+after fixing the recursion, then travel to Xedilian.
+
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
 `isles-mania-key-48` retains the Mania crossing.
@@ -27,9 +33,8 @@ case is `ShiveringIslesColdFightThird` in
 `isles-gatekeeper-ordinary-cold-31`. A subsequent cold load of
 that checkpoint completed through combat.
 
-The palace audience and subsequent quests are pending. The waiting
-room beams, portal reload visuals, Relmyna's return route, and the
-intermittent ledge stall remain open.
+The waiting room beams, portal reload visuals, and the intermittent
+ledge stall remain open.
 
 ## The rumor and the Strange Door
 
@@ -341,8 +346,30 @@ and `nanette-clue.json` record this route without reading the letter.
 From off the road, Bendu saw Relmyna arrive in the 11 p.m. to 2 a.m.
 window, heard the scene, and reached stage 130. Aiming at the exposed
 corner of the cloth at her feet allowed ordinary activation. The journal
-advanced to 140 and added three doses of Relmyna's Tears. Relmyna's
-return package exhausted its route retries and she stayed at the gates.
+advanced to 140 and added three doses of Relmyna's Tears.
+
+The completed crying animation previously kept Relmyna in a scripted
+pose while her inn package tried to walk. The package exhausted its
+retries at the gate. In the isolated original 1.2.0416 probe
+`original-isles-relmyna-58`, the authored scene advanced from the
+final crying beat, the idle finished, and Relmyna walked under
+package `01A16C` toward the inn. The fork now finishes selected
+idles and restores only their remaining playback. Older saves that
+exhausted the route during a finished idle retry the path once.
+
+In `isles-relmyna-fresh-idle-60`, the stage-30 witness save played
+both crying gestures and produced the stage-130 update. Relmyna then
+walked away, about 510 units from the earlier stalled position at the
+`ShiveringIslesRelmynaWalkingToInn` checkpoint. In
+`isles-relmyna-stall-recovered-61`, the affected stage-140 save
+restarted the same inn package and reached The Wastrel’s Purse. The
+`relmyna-new-scene-return.json`, `relmyna-return-old-stall.json`,
+`relmyna-stall-recovered.json`, and `relmyna-inn-arrival.json` audits
+record the fresh and cold cases. All 2,441 engine tests passed in
+`relmyna-idle-engine-02/verification.json`. The
+cold recovery runtime SHA-256 was
+`ad39254ed648e0874b199fe3a9a162790dd69c73ba6d3705b541c225c79ea76d`.
+
 Attempting to use the Tears on the equipped axe left all three doses
 in inventory with no weapon coating. The original game also offered
 to poison the next bow shot in `original-isles-tears-38`. A coated

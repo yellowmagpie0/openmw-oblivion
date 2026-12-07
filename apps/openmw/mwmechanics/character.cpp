@@ -5318,13 +5318,20 @@ namespace MWMechanics
         if (!state.mScriptedAnims.empty())
         {
             clearAnimQueue();
+            std::string_view selectedIdle;
+            if (const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull()))
+                if (const auto* scripts = world->getOblivionScriptManager(); scripts && mPtr.getClass().isActor())
+                    selectedIdle = scripts->selectedIdleAnimation(mPtr);
             for (const ESM::AnimationState::ScriptedAnimation& animation : state.mScriptedAnims)
             {
+                const bool finiteIdle = !selectedIdle.empty() && Misc::StringUtils::ciEqual(selectedIdle, animation.mGroup);
+                if (finiteIdle && animation.mLoopCount == 0 && !animation.mAbsolute && animation.mTime >= 1.f)
+                    continue;
                 AnimationQueueEntry entry;
                 entry.mGroup = animation.mGroup;
                 entry.mLoopCount = static_cast<uint32_t>(
                     std::min<uint64_t>(animation.mLoopCount, std::numeric_limits<uint32_t>::max()));
-                entry.mLooping = mAnimation->isLoopingAnimation(entry.mGroup)
+                entry.mLooping = finiteIdle || mAnimation->isLoopingAnimation(entry.mGroup)
                     || nativeObjectSequenceLoops(mPtr, *mAnimation, entry.mGroup);
                 entry.mScripted = true;
                 entry.mStartKey = "start";

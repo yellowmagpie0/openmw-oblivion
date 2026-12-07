@@ -151,6 +151,7 @@ namespace MWWorld
         std::optional<ESM::FormKey> nextConversationInfo(const ESM::FormKey& previous,
             Ptr& speaker, Ptr& listener) const;
         bool playSelectedIdle(const Ptr& actor, std::optional<unsigned> packageUses);
+        std::string_view selectedIdleAnimation(const Ptr& actor) const;
         double playPackageDialogue(const ESM::FormKey& info, const Ptr& speaker, const Ptr& listener);
         void dispatchDialogueResult(const ESM::FormKey& info, std::uint32_t ordinal, const Ptr& actor = {});
         void dispatchEffect(
