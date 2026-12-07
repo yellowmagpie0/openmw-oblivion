@@ -14,6 +14,7 @@ namespace MWWorld
     namespace
     {
         using ResidentFlags = std::map<ESM::FormKey, bool>;
+        constexpr char sLevelledActorDisabled[] = "native.levelled_actor.script_disabled";
 
         bool hasEnableParent(const CellRef& ref)
         {
@@ -53,7 +54,14 @@ namespace MWWorld
                     if (found != source.end()) snapshot = &*found;
                 }
                 if (!node && snapshot) node.emplace(OblivionEnableReference{snapshot->mEnabled, {}, false});
-                if (snapshot) node->mEnabled = snapshot->mEnabled;
+                if (snapshot)
+                {
+                    node->mEnabled = snapshot->mEnabled;
+                    // A materialized creature can disable itself while its levelled
+                    // placement remains enabled by the parent.
+                    if (snapshot->mCustomState.contains(sLevelledActorDisabled))
+                        node->mParent = {};
+                }
                 if (model)
                 {
                     Ptr ptr;
@@ -171,6 +179,17 @@ namespace MWWorld
         const ESM::FormKeyResolver resolver(mContentFiles);
         if (const auto node = authoredEnableReference(mStore, resolver, root); node && !node->mParent.isNull())
         {
+            if (auto* saved = findOblivionSavedReference(root);
+                saved && saved->mCustomState.contains("native.levelled_actor.level"))
+            {
+                if (!value)
+                {
+                    saved->mEnabled = false;
+                    saved->mCustomState[sLevelledActorDisabled] = true;
+                    return;
+                }
+                saved->mCustomState.erase(sLevelledActorDisabled);
+            }
             // A direct edit to a linked child must still inherit its parent's state.
             synchronizeOblivionEnableParents();
             return;
@@ -231,7 +250,10 @@ namespace MWWorld
         if (mOblivionRuntimeState)
             for (auto& saved : mOblivionRuntimeState->mReferences)
                 if (const auto it = flags.find(saved.mKey); it != flags.end())
+                {
                     saved.mEnabled = it->second;
+                    saved.mCustomState.erase(sLevelledActorDisabled);
+                }
     }
 
     void World::synchronizeOblivionEnableParents(CellStore* loadingCell)

@@ -799,9 +799,33 @@ reached the knights' first fight at stage 22. See
 `build/oblivion-compat/knights/garlas`, and the 2,440 passing engine
 tests in `garlas-horse-rendezvous-integration-01`.
 
+## Garlas Malatar and the Orb
+
+Bendu used the first Push Block, crossed the south gate, and reached
+stage 30. In Ceysel, the second block opened both gates and reached
+stage 35. He took the east gate into the fighting, followed the
+western hall up to the balcony, and struck the Orb Guardian with
+the Sword of the Crusader. The Auroran rose again after eight seconds
+while the Orb was intact.
+
+After Bendu destroyed the Orb, the quest disabled the Aurorans, but
+enable-parent synchronization immediately restored the spawned actors
+under their still-enabled markers. The guardian resumed its attacks
+and killed Bendu. The original fixture reached stage 40 with
+`TimeStopped` set and the authored spawn marker still enabled.
+The fork now retains a spawned actor's script-driven disable until
+its parent changes or the actor is enabled again.
+
+The fixed replay from `KnightsGarlasBeforeOrb` disabled all five
+Aurorans, opened the barrier and saved at stage 40 with Bendu alive.
+`KnightsGarlasOrbColdReload` retains all five disables after a cold
+load. Bendu walked through the barrier and entered Carac. See the
+save audits in `build/oblivion-compat/knights/garlas` and the 2,440
+passing engine tests in `garlas-orb-guardian-integration-01`.
+
 ## Remaining acceptance
 
-Continue from `KnightsGarlasFirstGallery`. Verify the ruin, both phases
-of the fight against Umaril, and the post-completion cold load.
+Continue from `KnightsEnteredCarac`. Verify both phases of the fight
+against Umaril and the post-completion cold load.
 The Shield's Reflect Spell, the Gauntlets'
 Resist Disease, and the blue shrine casting visuals remain open.
