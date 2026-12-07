@@ -1196,11 +1196,20 @@ namespace MWWorld
         const ESM::FormKey& target)
     {
         if (mGameProfile != ESM::GameProfile::Oblivion || source.isEmpty()
-            || source.getClass().getType() != ESM::REC_ACTI4 || source.mRef->isDeleted()
-            || ESM4::runtimeReferenceKey(target) != ESM::FormKey::dynamic("player", 1)
-            || !mOblivionCombat) return false;
+            || source.getClass().getType() != ESM::REC_ACTI4 || source.mRef->isDeleted() || !mOblivionCombat)
+            return false;
+        const auto targetKey = ESM4::runtimeReferenceKey(target);
+        const bool targetsPlayer = targetKey == ESM::FormKey::dynamic("player", 1);
+        const auto recipient = targetsPlayer ? getPlayerPtr()
+            : mOblivionAi ? mOblivionAi->resolveReference(targetKey) : Ptr();
+        if (recipient.isEmpty() || (!targetsPlayer
+                && (recipient.getType() != ESM::REC_ACTI4 || recipient.mRef->isDeleted()
+                    || !recipient.isInCell() || !source.isInCell() || source.getCell() != recipient.getCell())))
+            return false;
+
         const auto* definition = mStore.get<ESM4::Spell>().search(spell);
-        const auto effect = definition ? resolveOblivionEnvironmentalFire(mStore, *definition) : std::nullopt;
+        const auto effect = definition && targetsPlayer
+            ? resolveOblivionEnvironmentalFire(mStore, *definition) : std::nullopt;
         const auto key = source.getCellRef().getFormKey();
         if (!key.isContent()) return false;
         if (!effect)
@@ -1208,13 +1217,16 @@ namespace MWWorld
             const auto damage = definition ? environmentalProjectile(mStore, *definition) : std::nullopt;
             if (!damage || !mPhysics || !source.isInCell())
                 return false;
-            const auto player = getPlayerPtr();
-            if (player.getClass().getCreatureStats(player).isDead()) return true;
+            if (targetsPlayer && recipient.getClass().getCreatureStats(recipient).isDead()) return true;
             const auto origin = source.getRefData().getPosition().asVec3();
-            auto direction = player.getRefData().getPosition().asVec3() - origin;
-            direction.z() += mPhysics->getRenderingHalfExtents(player).z();
-            if (direction.normalize() == 0) return false;
+            auto direction = recipient.getRefData().getPosition().asVec3() - origin;
+            if (targetsPlayer)
+                direction.z() += mPhysics->getRenderingHalfExtents(recipient).z();
+            const float targetDistance = direction.normalize();
+            if (targetDistance == 0) return false;
             auto projectile = makeSpellProjectile(mStore, source, key, spell, *damage, 1.f, origin, direction);
+            if (!targetsPlayer)
+                projectile.mMaximumDistance = std::min(projectile.mMaximumDistance, targetDistance);
             if (!mOblivionRuntimeState)
                 mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
             const auto serial = mOblivionRuntimeState->mNextMagicProjectile;
@@ -1224,10 +1236,10 @@ namespace MWWorld
                 throw std::logic_error("native magic projectile serial reused");
             mOblivionRuntimeState->mNextMagicProjectile = serial + 1;
             Log(Debug::Info) << "TES4 environmental projectile: source=" << key.serialize() << " id=" << serial
-                << " spell=" << spell.serialize();
+                << " spell=" << spell.serialize() << " target=" << targetKey.serialize();
             return true;
         }
-        if (getPlayerPtr().getClass().getCreatureStats(getPlayerPtr()).isDead()) return true;
+        if (recipient.getClass().getCreatureStats(recipient).isDead()) return true;
         if (!mOblivionRuntimeState)
             mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
         writeOblivionEnvironmentalFire(fireEffectOwner(*this, *mOblivionRuntimeState, key), effect);

@@ -871,6 +871,8 @@ The final replay from the stalled stage-20 save cleared both owners.
 `KnightsEpilogueCompletedWithCleanCombat` records both quests stopped,
 Thedret alive, and no retained combat links. The engine gate passed
 all 2,440 tests in `epilogue-combat-save-integration-01`.
+Bendu used the restored fast travel to reach Anvil Main Gate from
+the cold-loaded completed quest in `knights-epilogue-completed-cold-143`.
 
 ## Crusader's Gauntlets
 
@@ -884,9 +886,20 @@ equip, unequip, save reconstruction, and a disease roll affected by
 the bonus. All 2,441 engine tests passed in
 `gauntlets-disease-resistance-integration-02`.
 
+## Carac overlook lightning
+
+The overlook trigger locked the return door but skipped its three
+scripted Shock Damage casts. The winning script directs one activator
+to cast at three markers in its cell. The fork now launches the
+authored projectiles toward those markers using its environmental
+spell path. Bendu cold-loaded `KnightsCaracUpperHall`, walked through
+the trigger, and continued down the overlook. The replay
+`knights-carac-overlook-146` logged all three launches with their
+authored targets. All 2,441 engine tests passed in
+`carac-overlook-lightning-integration-02`.
+
 ## Remaining acceptance
 
 Check the remaining relic effects and presentation gaps from the
-completed course. Carac's scripted overlook lightning is deferred.
-The Shield's Reflect Spell and the blue shrine casting visuals remain
-open.
+completed course. The Shield's Reflect Spell and the blue shrine
+casting visuals remain open.
