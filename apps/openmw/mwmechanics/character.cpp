@@ -2487,6 +2487,7 @@ namespace MWMechanics
                 const bool fortifyPower = spell && MWWorld::supportsOblivionPilgrimsGrace(store, *spell);
                 const bool absorbPower = spell && MWWorld::supportsOblivionStarOfWest(store, *spell);
                 const bool greaterPower = charmPower || fortifyPower || absorbPower;
+                const bool talosPower = spell && MWWorld::supportsOblivionBlessingOfTalos(store, *spell);
                 const bool buoyancy = spell && MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
                 const bool touchCharm = spell && MWWorld::supportsOblivionCaptivate(store, *spell);
                 const bool touchRestoration = spell && MWWorld::resolveOblivionTouchRestoration(*spell);
@@ -2503,7 +2504,7 @@ namespace MWMechanics
                         return false;
                     }
                     if (!spell || !ownsSpell(*key)
-                        || (!target && !greaterPower && !buoyancy && !touchCharm && !touchRestoration
+                        || (!target && !greaterPower && !talosPower && !buoyancy && !touchCharm && !touchRestoration
                             && !MWWorld::resolveOblivionSpellRestoration(store, *spell)))
                     {
                         windows->messageBox("Select a supported spell or scroll from the magic menu.");
@@ -2522,7 +2523,7 @@ namespace MWMechanics
                         }
                     }
                     const std::uint8_t skill = touchCharm ? 23 : (open || buoyancy) ? 20 : target ? 22 : 25;
-                    if (!greaterPower && (spell->mData->mLevel > 4
+                    if (!greaterPower && !talosPower && (spell->mData->mLevel > 4
                         || service->getPlayerIntegerValue(skill) < int(spell->mData->mLevel * 25)))
                     {
                         windows->messageBox(open || buoyancy ? "Your Alteration skill is too low to cast this spell."
@@ -2586,6 +2587,7 @@ namespace MWMechanics
             const bool fortifyPower = spell && MWWorld::supportsOblivionPilgrimsGrace(store, *spell);
             const bool absorbPower = spell && MWWorld::supportsOblivionStarOfWest(store, *spell);
             const bool greaterPower = charmPower || fortifyPower || absorbPower;
+            const bool talosPower = spell && MWWorld::supportsOblivionBlessingOfTalos(store, *spell);
             const bool buoyancy = spell && MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
             const bool touchCharm = spell && MWWorld::supportsOblivionCaptivate(store, *spell);
             const bool touchRestoration = spell && MWWorld::resolveOblivionTouchRestoration(*spell);
@@ -2594,7 +2596,7 @@ namespace MWMechanics
                 stop();
                 return false;
             }
-            if ((!amounts && !target && !selfScroll && !touchScroll && !greaterPower && !buoyancy && !touchCharm
+            if ((!amounts && !target && !selfScroll && !touchScroll && !greaterPower && !talosPower && !buoyancy && !touchCharm
                     && !touchRestoration)
                 || (!scroll && !ownsSpell(cast.mSpell) && !touchRestoration))
                 throw std::invalid_argument("pending native cast no longer has an owned supported spell");
@@ -2620,7 +2622,7 @@ namespace MWMechanics
             mOblivionCastGroup = cast.mAnimationGroup;
             mUpperBodyState = UpperBodyState::Casting;
             auto magnitudes = amounts.value_or(std::array<float, 3>{});
-            const float power = (scroll || greaterPower) ? 1.f : oblivionCombatSpellPower(*world, mPtr);
+            const float power = (scroll || greaterPower || talosPower) ? 1.f : oblivionCombatSpellPower(*world, mPtr);
             for (float& magnitude : magnitudes) magnitude *= power;
             auto skillUse = amounts && !target && !selfScroll && !greaterPower && !cast.mReleased && nextTime >= cast.mReleaseTime
                 ? MWWorld::prepareOblivionCharacterGenerationSkillUse(*world, 25, 1, 1.f)
@@ -2629,7 +2631,7 @@ namespace MWMechanics
             MWWorld::Ptr restorationRecipient;
             ESM::FormKey touchTarget, touchEffect;
             bool charmApplied = false;
-            const auto update = (target || selfScroll || touchScroll || greaterPower || buoyancy || touchCharm
+            const auto update = (target || selfScroll || touchScroll || greaterPower || talosPower || buoyancy || touchCharm
                                     || touchRestoration)
                 ? service->advanceItemCast(actor, duration,
                     [&] { return touchCharm ? world->releaseOblivionPlayerTouchCharm(cast.mSpell, power, charmApplied)
@@ -2637,6 +2639,7 @@ namespace MWMechanics
                               *world, *spell, cast.mCost, power, restorationRecipient)
                         : charmPower ? world->releaseOblivionPlayerSpellProjectile(cast.mSpell, 1.f)
                         : fortifyPower ? MWWorld::releaseOblivionPilgrimsGrace(*world, *spell)
+                        : talosPower ? MWWorld::releaseOblivionBlessingOfTalos(*world, *spell)
                         : absorbPower ? world->releaseOblivionPlayerAbsorbFatiguePower(cast.mSpell, powerTarget)
                         : selfScroll ? MWWorld::releaseOblivionSelfScroll(*world, cast.mSpell)
                         : touchScroll ? MWWorld::releaseOblivionTouchMagickaDamageScroll(
@@ -2661,7 +2664,7 @@ namespace MWMechanics
                     << " applied=" << update->mApplied << " health=" << service->getPlayerValue(8)
                     << " magicka=" << service->getPlayerValue(9);
                 if (!update->mApplied)
-                    windows->messageBox(greaterPower ? "The power could not be released."
+                    windows->messageBox((greaterPower || talosPower) ? "The power could not be released."
                         : scroll ? "The scroll could not be released."
                                  : "You do not have enough Magicka to cast this spell.");
                 // Release ownership is committed before a hostile response can
@@ -2673,6 +2676,10 @@ namespace MWMechanics
                     if (auto* scripts = world->getOblivionScriptManager())
                         scripts->dispatchEffect(spell->mEffects.front().mScriptEffect->mScript,
                             "scripteffectstart", restorationRecipient, mPtr);
+                if (update->mApplied && talosPower)
+                    if (auto* scripts = world->getOblivionScriptManager())
+                        scripts->dispatchEffect(spell->mEffects.front().mScriptEffect->mScript,
+                            "scripteffectstart", mPtr, mPtr);
                 if (update->mApplied && greaterPower && !powerTarget.isEmpty()
                     && powerTarget.getRefData().isEnabled() && powerTarget.getCellRef().getCount() > 0)
                 {

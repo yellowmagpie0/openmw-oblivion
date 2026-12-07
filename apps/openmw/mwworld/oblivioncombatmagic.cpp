@@ -365,6 +365,36 @@ namespace MWWorld
             }
             return definition;
         }
+
+        float talosAttributeMagnitude(const ESM4::SpellEffect& effect)
+        {
+            return static_cast<float>(effect.mMagnitude) * (effect.mId == ESM::fourCC("DRAT") ? -1.f : 1.f);
+        }
+
+        const ESM4::EffectSetting* resolveBlessingOfTalos(const ESMStore& store, const ESM4::Spell& spell)
+        {
+            if (spell.mFormKey != ESM::FormKey::content("Knights.esp", 0xe0c)
+                || (spell.mFlags & ESM4::Rec_Deleted) || !spell.mData
+                || spell.mData->mType != 3 || spell.mData->mCost != 0 || spell.mEffects.size() != 5)
+                return nullptr;
+            const auto& scripted = spell.mEffects.front();
+            if (scripted.mId != ESM::fourCC("SEFF") || scripted.mRange || scripted.mArea || scripted.mMagnitude
+                || scripted.mDuration != 30 || !scripted.mScriptEffect
+                || scripted.mScriptEffect->mScript != ESM::FormKey::content("Knights.esp", 0xd32))
+                return nullptr;
+
+            constexpr std::array<std::pair<unsigned, int>, 4> attributes{{ {0, 20}, {5, 20}, {4, -15}, {3, -15} }};
+            for (std::size_t i = 0; i < attributes.size(); ++i)
+            {
+                const auto& effect = spell.mEffects[i + 1];
+                const auto [actorValue, magnitude] = attributes[i];
+                const auto code = magnitude < 0 ? ESM::fourCC("DRAT") : ESM::fourCC("FOAT");
+                if (effect.mId != code || effect.mActorValue != actorValue || effect.mRange || effect.mArea
+                    || effect.mDuration != 60 || effect.mScriptEffect || talosAttributeMagnitude(effect) != magnitude)
+                    return nullptr;
+            }
+            return ingredientEffectDefinition(store, ESM::fourCC("FOAT"));
+        }
     }
 
     bool supportsOblivionPilgrimsGrace(const ESMStore& store, const ESM4::Spell& spell)
@@ -392,6 +422,33 @@ namespace MWWorld
                 static_cast<float>(effect.mMagnitude), static_cast<float>(effect.mDuration) });
         combat->applyPlayerBlessing(world.getPlayer(), effects, {}, {}, resolveOblivionPlayerDynamicBaseSettings(store),
             world.getGodModeState(), ESM4::PowerUseState{ spell.mFormKey, gameHours });
+        playOblivionSelfCastEffect(world, world.getPlayerPtr(), *presentation);
+        return true;
+    }
+
+    bool supportsOblivionBlessingOfTalos(const ESMStore& store, const ESM4::Spell& spell)
+    {
+        return resolveBlessingOfTalos(store, spell) != nullptr;
+    }
+
+    bool releaseOblivionBlessingOfTalos(World& world, const ESM4::Spell& spell)
+    {
+        const auto& store = world.getStore();
+        const auto* presentation = resolveBlessingOfTalos(store, spell);
+        auto* combat = world.getOblivionCombatService();
+        const auto* cast = combat ? combat->findSpellCast(ESM::FormKey::dynamic("player", 1)) : nullptr;
+        if (!presentation || !cast || cast->mSpell != spell.mFormKey || cast->mReleased || cast->mCost != 0.f)
+            return false;
+
+        std::array<ESM4::RuntimeFortifyEffect, 4> effects;
+        for (std::size_t i = 0; i < effects.size(); ++i)
+        {
+            const auto& effect = spell.mEffects[i + 1];
+            effects[i] = {spell.mFormKey, static_cast<std::uint8_t>(effect.mActorValue),
+                talosAttributeMagnitude(effect), static_cast<float>(effect.mDuration)};
+        }
+        combat->applyPlayerBlessing(world.getPlayer(), effects, {}, {}, resolveOblivionPlayerDynamicBaseSettings(store),
+            world.getGodModeState());
         playOblivionSelfCastEffect(world, world.getPlayerPtr(), *presentation);
         return true;
     }
@@ -508,7 +565,7 @@ namespace MWWorld
             total = ESM4::manualSpellMagickaCost(spell.mData->mCost, schoolSkills[*manualSchool], luck, costs);
         if (knownCost && std::isfinite(total)) result.mCost = total;
         if (supportsOblivionStarOfWest(store, spell) || resolveOblivionVoiceOfEmperor(store, spell)
-            || supportsOblivionPilgrimsGrace(store, spell))
+            || supportsOblivionPilgrimsGrace(store, spell) || supportsOblivionBlessingOfTalos(store, spell))
             result.mCost = 0.f;
         if (resolveOblivionTouchRestoration(spell))
             result.mCost = manualSpellMagickaCost(spell.mData->mCost, schoolSkills[5], luck, costs);
@@ -2521,6 +2578,13 @@ namespace MWWorld
             for (const auto& effect : actor.mFortifyEffects)
             {
                 const auto* power = store.search<ESM4::Spell>(effect.mSpell);
+                if (power && supportsOblivionBlessingOfTalos(store, *power)
+                    && std::ranges::any_of(std::span(power->mEffects).subspan(1), [&](const auto& authored) {
+                        return effect.mActorValue == authored.mActorValue
+                            && effect.mMagnitude == talosAttributeMagnitude(authored)
+                            && effect.mRemaining <= static_cast<float>(authored.mDuration);
+                    }))
+                    continue;
                 if (power && supportsOblivionPilgrimsGrace(store, *power))
                 {
                     if (std::ranges::any_of(power->mEffects, [&](const auto& authored) {

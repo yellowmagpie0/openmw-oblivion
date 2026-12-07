@@ -1259,9 +1259,11 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             if not isinstance(effect, dict) or set(effect) != {"spell", "actor_value", "magnitude", "remaining"}:
                 raise RuntimeStateError("Invalid TES4 Fortify effect")
             spell, av = effect["spell"], effect["actor_value"]
+            magnitude = native_float(effect["magnitude"])
             if (not isinstance(spell, str) or not spell.startswith("content:") or type(av) is not int
                     or not 0 <= av <= 9 or (spell, av) in sources
-                    or native_float(effect["magnitude"]) <= 0 or native_float(effect["remaining"]) <= 0):
+                    or magnitude == 0 or (magnitude < 0 and spell != "content:knights.esp:000e0c")
+                    or native_float(effect["remaining"]) <= 0):
                 raise RuntimeStateError("Invalid TES4 Fortify effect")
             native_key(spell)
             sources.add((spell, av))

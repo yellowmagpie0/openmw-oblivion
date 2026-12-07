@@ -1226,7 +1226,8 @@ namespace ESM4
         for (const auto& effect : mFortifyEffects)
             if (!effect.mSpell.isContent() || effect.mActorValue > 9
                 || !fortifyEffects.emplace(effect.mSpell, effect.mActorValue).second
-                || !std::isfinite(effect.mMagnitude) || effect.mMagnitude <= 0
+                || !std::isfinite(effect.mMagnitude) || effect.mMagnitude == 0
+                || (effect.mMagnitude < 0 && effect.mSpell != ESM::FormKey::content("Knights.esp", 0xe0c))
                 || !std::isfinite(effect.mRemaining) || effect.mRemaining <= 0)
                 throw std::runtime_error("Invalid TES4 Fortify effect");
         std::set<ESM::FormKey> chameleonSources;

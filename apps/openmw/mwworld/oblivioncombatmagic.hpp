@@ -48,6 +48,8 @@ namespace MWWorld
     bool supportsOblivionStarOfWest(const ESMStore& store, const ESM4::Spell& spell);
     bool supportsOblivionPilgrimsGrace(const ESMStore& store, const ESM4::Spell& spell);
     bool releaseOblivionPilgrimsGrace(World& world, const ESM4::Spell& spell);
+    bool supportsOblivionBlessingOfTalos(const ESMStore& store, const ESM4::Spell& spell);
+    bool releaseOblivionBlessingOfTalos(World& world, const ESM4::Spell& spell);
     struct OblivionBuoyancy
     {
         float mFeather;

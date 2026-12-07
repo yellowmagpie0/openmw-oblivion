@@ -823,9 +823,34 @@ load. Bendu walked through the barrier and entered Carac. See the
 save audits in `build/oblivion-compat/knights/garlas` and the 2,440
 passing engine tests in `garlas-orb-guardian-integration-01`.
 
+## Umaril and the return to the Priory
+
+Bendu took the stairs into Carac and struck down the first lieutenant.
+Two ordinary Crusader's Sword strikes defeated Umaril's physical form
+and opened stage 50. The baseline game rejected the learned Blessing of
+Talos. The original fixture showed Strength and Endurance rise by 20,
+Speed and Agility fall by 15, and the cast at stage 50 start the move
+to the sky.
+
+The fixed game cast the Lesser Power without spending Magicka or
+recording a daily use. All four modifiers survived the stage 60 move.
+A cold load from `KnightsTalosTransitionPending` resumed the original
+script timer and reached the sky once in
+`KnightsTalosPendingCastReloaded`. In the main run, Bendu walked
+across the sky and struck Umaril's spirit. The original script
+handled the defeat, returned Bendu to the Undercroft at stage 90,
+restored fast travel and released the weather override. The ceremony
+finished at stage 200 and returned movement control. Bendu left
+the Undercroft through its ordinary door. See
+`KnightsOfTheNineCelebrationFinished`, the readbacks in
+`build/oblivion-compat/knights/garlas`, and the 2,440 passing engine
+tests in `talos-lesser-power-integration-02`.
+
 ## Remaining acceptance
 
-Continue from `KnightsEnteredCarac`. Verify both phases of the fight
-against Umaril and the post-completion cold load.
+Continue from `KnightsReturnedToCelebratingKnights` for the
+post-completion cold load and checks on the surviving knights.
+Carac's scripted overlook lightning and Umaril's conditional armor
+and fire-weakness spells were deferred.
 The Shield's Reflect Spell, the Gauntlets'
 Resist Disease, and the blue shrine casting visuals remain open.
