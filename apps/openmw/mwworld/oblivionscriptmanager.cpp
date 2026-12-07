@@ -130,6 +130,7 @@ namespace MWWorld
     namespace
     {
         constexpr char SelectedIdleGroup[] = "obscript.selected_idle_group";
+        constexpr char ActorAlphaKey[] = "obscript.actor_alpha";
 
         // Formatting arguments precede the literal button labels. Consume the
         // placeholders before handing the remaining labels to the existing UI.
@@ -2720,6 +2721,26 @@ namespace MWWorld
         return actorFlag(actor, "obscript.ghost");
     }
 
+    float OblivionScriptManager::scriptedActorAlpha(const ESM::FormKey& actor) const
+    {
+        if (actor == ESM::FormKey::dynamic("player", 1))
+        {
+            if (mWorld.mOblivionRuntimeState)
+            {
+                const auto& values = mWorld.mOblivionRuntimeState->mPlayer.mActorValues;
+                if (const auto found = values.find(ActorAlphaKey); found != values.end())
+                    return static_cast<float>(std::clamp(found->second, 0., 1.));
+            }
+        }
+        else if (const auto* state = referenceState(actor))
+        {
+            if (const auto found = state->mCustomState.find(ActorAlphaKey); found != state->mCustomState.end())
+                if (const auto* alpha = std::get_if<double>(&found->second))
+                    return static_cast<float>(std::clamp(*alpha, 0., 1.));
+        }
+        return 1.f;
+    }
+
     bool OblivionScriptManager::actorFlag(const ESM::FormKey& actor, const char* flag) const
     {
         if (!mWorld.mOblivionRuntimeState) return false;
@@ -4568,6 +4589,31 @@ namespace MWWorld
                 actor.getClass().getCreatureStats(actor).setMovementFlag(MWMechanics::CreatureStats::Flag_ForceRun, forceRun);
             trace(name + " actor=" + key.serialize() + " value=" + (forceRun ? "true" : "false"));
             return std::int64_t(1);
+        }
+        if (name == "setactoralpha")
+        {
+            if (arguments.size() != 1)
+                throw ObScript::RuntimeError("OBSV115", "SetActorAlpha requires one opacity", name);
+            const double argumentValue = ObScript::asNumber(argument(0));
+            if (!std::isfinite(argumentValue))
+                throw ObScript::RuntimeError("OBSV115", "SetActorAlpha requires a finite opacity", name);
+            // Original 0050D680 clamps opacity before sending it to the actor's process.
+            const double alpha = std::clamp(argumentValue, 0., 1.);
+            const auto key = ESM4::runtimeReferenceKey(objectKey());
+            const auto actor = key.isNull() ? mWorld.getPlayerPtr() : ptrFor(key);
+            if (actor.isEmpty() || !actor.getClass().isActor())
+                return std::int64_t(0);
+            if (actor == mWorld.getPlayerPtr())
+            {
+                if (!mWorld.mOblivionRuntimeState)
+                    mWorld.mOblivionRuntimeState
+                        = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+                mWorld.mOblivionRuntimeState->mPlayer.mActorValues[ActorAlphaKey] = alpha;
+            }
+            else if (auto* state = referenceState(key))
+                state->mCustomState[ActorAlphaKey] = alpha;
+            trace("setactoralpha actor=" + keyFor(actor).serialize() + " value=" + std::to_string(alpha));
+            return std::int64_t(0);
         }
         if (name == "setunconscious" || name == "setghost")
         {

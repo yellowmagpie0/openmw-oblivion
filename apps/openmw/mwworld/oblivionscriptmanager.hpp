@@ -132,6 +132,7 @@ namespace MWWorld
         const ESM4::Reference* resolveRandomOblivionGate(const ESM4::Reference& entrance);
         bool isUnconscious(const ESM::FormKey& actor) const;
         bool isGhost(const ESM::FormKey& actor) const;
+        float scriptedActorAlpha(const ESM::FormKey& actor) const;
         bool isScriptActivating(const ESM::FormKey& key) const { return mSuppressedActivations.contains(key); }
         std::int64_t playerInfamy() const;
         // Admission/classification belongs to the caller, as at Original600949.

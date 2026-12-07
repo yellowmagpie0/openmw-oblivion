@@ -5687,6 +5687,8 @@ namespace MWMechanics
                     alpha = mPtr == getPlayer() ? 0.25f : 0.f;
                 chameleon = values ? std::clamp(ESM4::composeActorValue(values->mValues[46],
                     values->mOwner, values->mProcess), 0.f, 100.f) : 0.f;
+                if (const auto* scripts = implementation ? implementation->getOblivionScriptManager() : nullptr)
+                    visibility = std::min(visibility, scripts->scriptedActorAlpha(key));
             }
             if (chameleon)
             {

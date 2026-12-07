@@ -9,10 +9,10 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-Resume from `ShiveringIslesHaskillReadyToAccept` in
-`build/bruma-integration/replay/isles-haskill-return-cold-11`.
-A Door in Niben Bay is at stage 40 after declining Haskill and returning.
-The acceptance scene still needs Haskill's fade and departure restored.
+Resume from `ShiveringIslesThroughTheFringe` in
+`build/bruma-integration/replay/isles-haskill-fade-fixed-12`.
+Haskill has left, A Door in Niben Bay is at stage 201, and standing up
+started Through the Fringe at stage 5.
 The Gatekeeper approaches, both gates, both courts, and the remainder of
 the campaign still need runtime coverage. The direct-discovery route
 and initially declining Gaius also need separate replays. The original
@@ -101,3 +101,24 @@ All 2,441 engine tests passed in
 `build/oblivion-compat/shivering-isles/haskill-actor-focus-integration-01/verification.json`.
 The runtime SHA-256 is
 `6aee049668cc1a0affac9c18be908601c1609de1c7fde7af50b3b9a84863f7c8`.
+
+## Haskill's departure
+
+The previous engine skipped Haskill's fade and the subsequent move
+to marker `01444D`. The original 1.2.0416 command handler at
+`0050D680` clamps its float argument to the opacity range before
+sending it to the actor process. The fork applies it as an opacity cap
+alongside existing visibility rules and saves the actor's value.
+
+Bendu accepted after returning, watched the scene, and stood using
+Space in `isles-haskill-fade-fixed-12`. In
+`isles-haskill-fade-recovery-13`, the same executable cold-loaded
+`ShiveringIslesHaskillFadeBlocked` from the previous engine and
+completed the pending departure without repeating dialogue. Both
+save audits agree with their live states on Haskill's move to cell
+`012F55`, his reduced opacity, and quest stages 201 and 5. See
+`haskill-fade-normal.json` and `haskill-fade-recovery.json` under
+`build/oblivion-compat/shivering-isles`.
+
+The runtime SHA-256 is
+`cdce0dfe9d2ed5ed47f473d2a1253cf131ea5bfc3496341b8783cbf88142a655`.
