@@ -7795,14 +7795,23 @@ namespace MWMechanics
             if (assumeReachable && route.empty())
                 route.push_back(destination);
             if (!assumeReachable && sameCell && !escort && (!greeting || route.empty()))
+            {
+                // A mesh projection onto another floor can look shorter than the
+                // authored route around a ledge, while leaving melee out of reach.
+                const bool differentFloor = !route.empty() && std::abs(route.back().z() - destination.z()) >= 64.f;
+                const auto comparison
+                    = differentFloor ? std::span<const osg::Vec3f>{} : std::span<const osg::Vec3f>{route};
                 if (auto authored = shorterOblivionPathgridApproach(
                         mWorld.mStore.getOblivionPathgridService(), cellKey(actor),
-                        position, destination, route))
+                        position, destination, comparison))
                 {
                     route = std::move(*authored);
                     logEvent("target-route", live,
-                        "combat authored-shorter nodes=" + std::to_string(route.size()));
+                        std::string(differentFloor ? "combat authored-floor-route nodes="
+                                                   : "combat authored-shorter nodes=")
+                            + std::to_string(route.size()));
                 }
+            }
             // Recast can project a point inside a doorway link back to the
             // link's entrance. Keep the next shared waypoint when replanning
             // so crossing actors do not repeatedly return to that entrance.

@@ -9,17 +9,19 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-Resume from `ShiveringIslesGatekeeperWitnessWait` in
-`build/bruma-integration/replay/isles-gatekeeper-wait-recovery-23` to
-investigate the Gatekeeper's weaknesses at stage 10. The witnessed
-fight still stalls around the stairs in the fork. Its stage-5 save
-`ShiveringIslesGatekeeperFightStalled` is in
-`build/bruma-integration/replay/isles-gatekeeper-essential-fixed-19`.
-That run also confirmed that Jayred at stage 7 directs the player
-back to the fight. Lethal Gatekeeper approaches, both gate crossings,
-both courts, and the rest of the campaign need runtime coverage.
-The pre-rumor discovery route, waiting room beams and portal reload
-visuals remain open.
+Resume Jayred's branch from `ShiveringIslesJayredCrafting` at stage 80
+in `build/bruma-integration/replay/isles-jayred-escort-replay-33`.
+Resume the tears branch from `ShiveringIslesRelmynaLetterRead` at stage 30
+in `build/bruma-integration/replay/isles-relmyna-investigation-30`.
+The stage-5 ordinary fight baseline is `ShiveringIslesGatekeeperFightStalled`
+in `build/bruma-integration/replay/isles-gatekeeper-essential-fixed-19`.
+The cold fight's ledge case is `ShiveringIslesColdFightThird` in
+`build/bruma-integration/replay/isles-gatekeeper-ordinary-cold-31`.
+One mid-fight load stalled at the ledge. A subsequent cold load of
+that checkpoint completed through combat.
+Killing the Gatekeeper, both gate crossings, both courts, and the rest
+of the campaign need runtime coverage. The waiting room beams and
+portal reload visuals remain open.
 
 ## The rumor and the Strange Door
 
@@ -40,6 +42,13 @@ The crossing resumed from Bravil in `isles-niben-bay-05`. Bendu swam
 to the island, discovered A Strange Door, and watched Gaius defeat
 Belmyne. He asked Gaius what had happened and said he would go in.
 The four parts of the gate speech played and the journal reached 20.
+
+The earlier discovery route also works. In `isles-direct-discovery-21`,
+Bendu left the sewers after midnight, travelled to Bay Roan Stables and
+walked and swam to the portal during the same day. The save
+`ShiveringIslesDiscoveredWithoutRumor` recorded stage 10 with discovery
+entry 0 and the portal's discovery flag. The audited save and live state
+are linked in `build/oblivion-compat/shivering-isles/direct-discovery.json`.
 
 ## Portal entry and return
 
@@ -214,3 +223,51 @@ essential status, and advanced the journal to 10.
 `gatekeeper-wait-recovery.json` reconciles the resulting save and
 live state. This replay used runtime SHA-256
 `edcad16fffed2867b3c92505de6ac92f1a171315f1acbe0ede3ef9c3a5125b49`.
+
+## The ordinary adventurers' fight
+
+Mobile fighters can turn in place when an opponent is within reach.
+An authored pathgrid can also guide a pursuer toward the target's floor
+when the mesh projects its destination onto another storey. The damage
+resolver now admits the Gatekeeper's innate restoration, applied in the
+actor's Health update. The captain's scripted Ability applies temporary
+Fortify Health and continuous Restore Health, with ownership carried
+in the save. In the original 1.2.0416 game probe
+`original-isles-ability-26`, the Gatekeeper's 80 base Health remained
+80 during the ability, current Health rose to about 1080, a duplicate
+grant did not stack, and removal returned current Health to 80.
+
+In `isles-gatekeeper-ordinary-29`, all five scripted grants were
+present in the mid-fight save with their +1000 Health modifiers.
+Bendu watched without intervening and the journal advanced through
+combat. The cold reload from the mid-fight save then stalled after
+two deaths. `isles-gatekeeper-cold-control-35` loaded that later
+checkpoint and the fight finished without player intervention.
+Its save and live-state audit confirms stage 10, four downed
+adventurers, all eight Gatekeeper variants clear of essential status,
+and the living Gatekeeper at 80 Health with the temporary modifier
+removed. See `gatekeeper-ordinary-midscene.json` and
+`gatekeeper-ordinary-cold-control.json` in the Shivering Isles
+evidence directory. The runtime SHA-256 is
+`62c88964b9b07128030cf80000edd0c8bcf4261792903b617e599d6f28097458`.
+The two broader engine build attempts stopped under memory pressure
+while compiling the tests. The retry and the initial cold stall
+remain open.
+
+## The Gatekeeper's weaknesses
+
+Bendu deferred Jayred's offer, revisited the topic, accepted, and
+received a lockpick. `ShiveringIslesJayredEscortBegins` records stage 60.
+After a cold load on the trail, Jayred led him to the gate, voiced the
+lock prompts, and entered after Bendu picked it open. Running ahead
+into the courtyard drew its defenders while Jayred was outside. In
+`isles-jayred-escort-replay-33`, Bendu crossed the gate and stayed
+beside the entrance. Jayred found the bones, returned to Bendu,
+and advanced the quest to stage 80 when asked about the arrows.
+
+On the other branch, Dredhwen told Bendu where to find Relmyna
+(stage 20). Relmyna refused his request and directed him to Nanette
+(stage 25). Bendu read the letter upstairs after Relmyna left the room,
+leaving it on the table. The read action advanced the journal to stage 30.
+The stage-25 checkpoint `ShiveringIslesRelmynaRefused` retains the route
+through Nanette's dialogue.

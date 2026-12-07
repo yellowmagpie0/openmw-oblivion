@@ -7,6 +7,7 @@
 #include <components/esm4/aiconditions.hpp>
 #include <components/esm4/cellcondition.hpp>
 #include "oblivionactorstats.hpp"
+#include "oblivionhealthability.hpp"
 
 #include <components/esm4/loadspel.hpp>
 #include "oblivioninteraction.hpp"
@@ -3313,6 +3314,51 @@ namespace MWWorld
                 trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
                 return std::int64_t(0);
             }
+            if (!actor.isEmpty() && current && current->mOwner == ESM4::ActorValueOwner::NonPlayer && spell)
+            {
+                if (const auto health = resolveOblivionHealthAbility(*spell))
+                {
+                    const auto owner = objectKey();
+                    const auto ownedKey = std::string(OblivionHealthAbilityPrefix) + key->serialize();
+                    const bool adding = name == "addspell";
+                    const auto* creature = actor.getType() == ESM::REC_CREA4
+                        ? actor.get<ESM4::Creature>()->mBase : nullptr;
+                    const bool innate = creature && health->mFortify == 0.f
+                        && std::ranges::find(creature->mSpell, spell->mId) != creature->mSpell.end();
+                    auto* state = referenceState(owner);
+                    if (!state)
+                        throw ObScript::RuntimeError("OBSV110", "Health ability requires a persistent reference", name);
+                    const auto removedKey = oblivionRemovedSpellKey(*key);
+                    const bool active = innate ? !state->mCustomState.contains(removedKey)
+                                               : state->mCustomState.contains(ownedKey);
+                    if (adding == active)
+                        return std::int64_t(0);
+
+                    auto custom = state->mCustomState;
+                    if (innate)
+                    {
+                        if (adding)
+                            custom.erase(removedKey);
+                        else
+                            custom[removedKey] = true;
+                    }
+                    else if (adding)
+                        custom[ownedKey] = static_cast<double>(health->mRestorePerSecond);
+                    else
+                        custom.erase(ownedKey);
+
+                    if (health->mFortify != 0.f)
+                    {
+                        auto values = *current;
+                        values.mValues[8] = ESM4::changeActorValueModifier(values.mValues[8], values.mOwner,
+                            8, ESM4::ActorValueModifier::Maximum, adding ? health->mFortify : -health->mFortify);
+                        combat->publishNonPlayerValues(actor, std::move(values));
+                    }
+                    state->mCustomState.swap(custom);
+                    trace(name + " actor=" + owner.serialize() + " spell=" + key->serialize());
+                    return std::int64_t(0);
+                }
+            }
             if (!actor.isEmpty() && current && current->mOwner == ESM4::ActorValueOwner::NonPlayer
                 && spell && isNonPlayerScriptedPassiveValueAbility(*spell))
             {
@@ -4852,6 +4898,18 @@ namespace MWWorld
             if (spell && objectPtr() == mWorld.getPlayerPtr() && mWorld.mOblivionRuntimeState
                 && mWorld.mOblivionRuntimeState->mPlayerScriptedAbilities.contains(*spell))
                 return std::int64_t(1);
+            if (spell && values && values->mOwner == ESM4::ActorValueOwner::NonPlayer)
+            {
+                const auto* state = mWorld.findOblivionSavedReference(ESM4::runtimeReferenceKey(objectKey()));
+                if (state && state->mCustomState.contains(std::string(OblivionHealthAbilityPrefix) + spell->serialize()))
+                    return std::int64_t(1);
+                const auto* creature = mStore.search<ESM4::Creature>(values->mBase);
+                const auto* record = mStore.search<ESM4::Spell>(*spell);
+                if (creature && record && (!state || !state->mCustomState.contains(oblivionRemovedSpellKey(*spell))))
+                    if (const auto health = resolveOblivionHealthAbility(*record); health && health->mFortify == 0.f
+                        && std::ranges::find(creature->mSpell, record->mId) != creature->mSpell.end())
+                        return std::int64_t(1);
+            }
             if (values && spell && values->mPassiveAbilities
                 && std::ranges::find(*values->mPassiveAbilities, *spell, &ESM4::RuntimePassiveAbility::mSpell)
                     != values->mPassiveAbilities->end())
@@ -5956,6 +6014,16 @@ namespace MWWorld
         for (const auto& reference : state.mReferences)
         {
             validateEffectVisualState(reference, mStore);
+            for (auto it = reference.mCustomState.lower_bound(OblivionHealthAbilityPrefix);
+                it != reference.mCustomState.end() && it->first.starts_with(OblivionHealthAbilityPrefix); ++it)
+            {
+                const auto key = ESM::FormKey::deserialize(std::string_view(it->first).substr(OblivionHealthAbilityPrefix.size()));
+                const auto* spell = mStore.search<ESM4::Spell>(key);
+                const auto health = spell ? resolveOblivionHealthAbility(*spell) : std::nullopt;
+                const auto* restore = std::get_if<double>(&it->second);
+                if (!health || !restore || *restore != health->mRestorePerSecond)
+                    throw std::invalid_argument("Missing or incompatible Health ability: " + key.serialize());
+            }
             if (auto it = reference.mCustomState.find("obscript.conversation"); it != reference.mCustomState.end())
                 plan->mConversations.emplace(reference.mKey, Conversation::decode(std::get<std::string>(it->second)));
             if (std::any_of(reference.mCustomState.begin(), reference.mCustomState.end(),

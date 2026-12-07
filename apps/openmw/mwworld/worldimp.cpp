@@ -160,6 +160,8 @@
 #include "../mwmechanics/oblivionmagiccaster.hpp"
 #include "oblivioncombatmagic.hpp"
 #include "oblivionactorstats.hpp"
+#include "oblivionhealthability.hpp"
+#include "oblivionspelloverrides.hpp"
 #include "oblivionskilltraining.hpp"
 #include "../mwmechanics/levelledlist.hpp"
 #include "../mwmechanics/npcstats.hpp"
@@ -7181,6 +7183,38 @@ namespace MWWorld
         if (processEffects)
         {
             updateOblivionWornFireDamage(*this, actor, key, player, duration);
+            if (!player && duration > 0.f)
+            {
+                const auto* state = mOblivionCombat->findActorValues(key);
+                const auto* activeLife = mOblivionCombat->findActorLife(key);
+                const auto damage = static_cast<std::size_t>(ESM4::ActorValueModifier::Damage);
+                if (state && activeLife && activeLife->mPhase == ESM4::ActorLifePhase::Alive
+                    && state->mValues[8].mModifiers[damage].value_or(0.f) < 0.f)
+                {
+                    const auto* reference = findOblivionSavedReference(key);
+                    double restore = 0;
+                    if (reference)
+                        for (auto it = reference->mCustomState.lower_bound(OblivionHealthAbilityPrefix);
+                            it != reference->mCustomState.end() && it->first.starts_with(OblivionHealthAbilityPrefix); ++it)
+                            restore += std::get<double>(it->second);
+                    if (actor.getType() == ESM::REC_CREA4)
+                    {
+                        const auto& spells = mStore.get<ESM4::Spell>();
+                        for (const auto id : actor.get<ESM4::Creature>()->mBase->mSpell)
+                        {
+                            const auto* spell = spells.search(id);
+                            if (!spell || (reference && reference->mCustomState.contains(oblivionRemovedSpellKey(spell->mFormKey))))
+                                continue;
+                            if (const auto health = resolveOblivionHealthAbility(*spell); health && health->mFortify == 0.f)
+                                restore += health->mRestorePerSecond;
+                        }
+                    }
+                    if (restore > 0)
+                        mOblivionCombat->changeNonPlayerHealth(actor,
+                            static_cast<float>(std::min(restore * duration, -double(*state->mValues[8].mModifiers[damage]))),
+                            {}, false, {});
+                }
+            }
             if (player && !getGodModeState() && !actor.getClass().getCreatureStats(actor).isDead()
                 && duration > 0 && mOblivionScriptManager)
             {

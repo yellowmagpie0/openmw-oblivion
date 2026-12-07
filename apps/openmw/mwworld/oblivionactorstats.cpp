@@ -1,4 +1,5 @@
 #include "oblivionactorstats.hpp"
+#include "oblivionhealthability.hpp"
 #include "oblivionvisualability.hpp"
 #include "oblivionactorupdatesettings.hpp"
 
@@ -33,6 +34,26 @@
 
 namespace MWWorld
 {
+    std::optional<OblivionHealthAbility> resolveOblivionHealthAbility(const ESM4::Spell& spell)
+    {
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.empty())
+            return std::nullopt;
+
+        OblivionHealthAbility ability;
+        for (const auto& effect : spell.mEffects)
+        {
+            if (effect.mActorValue != 8 || effect.mRange || effect.mArea || effect.mDuration || effect.mScriptEffect)
+                return std::nullopt;
+            if (effect.mId == ESM::fourCC("REHE"))
+                ability.mRestorePerSecond += effect.mMagnitude;
+            else if (effect.mId == ESM::fourCC("FOHE"))
+                ability.mFortify += effect.mMagnitude;
+            else
+                return std::nullopt;
+        }
+        return ability;
+    }
+
     ESM4::ACBS_TES4 oblivionActorLevelConfig(ESM4::ACBS_TES4 config, const ESM4::RuntimeActorLevel* levelOverride)
     {
         if (levelOverride)
@@ -829,6 +850,8 @@ namespace MWWorld
             // Shader and alpha changes do not own any combat actor values.
             if (isVisualOnlyCreatureAbility(store, *spell))
                 continue;
+            if (const auto health = resolveOblivionHealthAbility(*spell); health && health->mFortify == 0.f)
+                continue; // Continuous restoration is owned by the resident Health update.
             abilities.push_back(*key);
         }
         try

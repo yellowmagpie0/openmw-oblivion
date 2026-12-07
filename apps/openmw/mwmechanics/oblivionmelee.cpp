@@ -323,7 +323,7 @@ namespace MWMechanics
 
     static std::optional<MWWorld::Ptr> queryOblivionMeleeContact(MWBase::World& world,
         std::optional<std::uint64_t> actionId, const MWWorld::Ptr& attacker,
-        const MWWorld::Ptr& selectedTarget, float reach)
+        const MWWorld::Ptr& selectedTarget, float reach, bool requireFacing = true)
     {
         if (!std::isfinite(reach) || reach < 0)
             throw std::invalid_argument("invalid native melee acquisition reach");
@@ -412,7 +412,7 @@ namespace MWMechanics
                 const auto facing = ESM4::combatHitCone(attacker.getRefData().getPosition().rot[2],
                     std::atan2(dx, dy), acquisition.mConeDegrees);
                 candidate.mFacingDegrees = facing.mDegrees;
-                candidate.mInsideCone = facing.mInside;
+                candidate.mInsideCone = !requireFacing || facing.mInside;
                 if (trace)
                     Log(Debug::Verbose) << "M15 melee geometry: actor=" << source.serialize()
                         << " target=" << actorKey(target).serialize() << " reach=" << reach
@@ -816,18 +816,23 @@ namespace MWMechanics
             }
             reach = ESM4::weaponMeleeReach(weapon->mData.reach, scale.z(), reachSettings);
         }
-        const bool reachable = canReachOblivionMeleeTarget(world, actor, target, reach);
+        // A mobile fighter can turn in place when its target is already within
+        // reach. Testing the hit cone first can send it into a blocked approach
+        // instead, especially for large creatures in contact with a smaller actor.
+        const auto contact = queryOblivionMeleeContact(world, std::nullopt, actor, target, reach, stationary);
+        const bool reachable = contact && *contact == target;
+        bool facing = stationary;
         if (!stationary && reachable)
         {
             const auto delta = target.getRefData().getPosition().asVec3()
                 - actor.getRefData().getPosition().asVec3();
-            static_cast<void>(zTurn(actor, std::atan2(delta.x(), delta.y())));
+            facing = zTurn(actor, std::atan2(delta.x(), delta.y()), osg::DegreesToRadians(15.f));
         }
         if (!stationary && !reachable)
             ai->approachCombatTarget(actor, target, duration);
         else
             ai->clearCombatRoute(actor);
-        stats.setAttackingOrSpell(reachable && style.mAttackChance != 0);
+        stats.setAttackingOrSpell(reachable && facing && style.mAttackChance != 0);
         return true;
     }
 
