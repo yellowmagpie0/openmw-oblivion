@@ -9,15 +9,16 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-Resume from `ShiveringIslesThroughTheFringe` in
+Resume from `ShiveringIslesPasswallArrival` in
 `build/bruma-integration/replay/isles-haskill-fade-fixed-12`.
-Haskill has left, A Door in Niben Bay is at stage 201, and standing up
-started Through the Fringe at stage 5.
-The Gatekeeper approaches, both gates, both courts, and the remainder of
-the campaign still need runtime coverage. The direct-discovery route
-and initially declining Gaius also need separate replays. The original
-waiting room has no bright lines before the scene. The portal surface
-after a reload still needs a native comparison.
+Bendu walked from Haskill's room to the edge of Passwall with Through
+the Fringe of Madness tracked at stage 5. Jayred's script now runs in
+range and reports the missing `GetForceSneak` command. The Gatekeeper
+approaches, both gates, both courts, and the remainder of the campaign
+still need runtime coverage. Separate replays remain for discovering
+the door before the rumor and for initially declining Gaius. Two
+intro presentation issues remain under investigation, the waiting room
+beams and the portal surface after a reload.
 
 ## The rumor and the Strange Door
 
@@ -122,3 +123,20 @@ save audits agree with their live states on Haskill's move to cell
 
 The runtime SHA-256 is
 `cdce0dfe9d2ed5ed47f473d2a1253cf131ea5bfc3496341b8783cbf88142a655`.
+
+## The Fringe atlas
+
+Bendu tracked Through the Fringe of Madness, but the world map showed
+Skingrad and placed Bendu's arrow in Cyrodiil. The map now selects the
+authored atlas when entering an exterior. The Fringe `011F7B` inherits
+the Isles atlas from `SEWorld` `009F18`. Player, place, and quest markers
+use that atlas's worldspace and bounds.
+
+`isles-fringe-atlas-cold-14` cold-loaded the baseline save from the
+Fringe. `fringe-atlas-cold.jpg` shows the Isles atlas and
+`fringe-atlas-objective.jpg` shows the tracked objective after selecting
+Show objective. `isles-fringe-atlas-roundtrip-15` crossed to Cyrodiil and
+back through both ordinary portal activations in one session. Its
+`cyrodiil-atlas-return.jpg` and `isles-atlas-reentered.jpg` show the atlas
+and player position change in both directions. The runtime SHA-256 is
+`526b56b7a7855df40e2e06c7e6c9a6e17f048d52bdab802b23f69b39b17f67bf`.

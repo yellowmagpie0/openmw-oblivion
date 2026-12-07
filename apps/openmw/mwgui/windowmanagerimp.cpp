@@ -1307,6 +1307,7 @@ namespace MWGui
 
         if (cellCommon->isExterior())
         {
+            mRuntime->mMap->selectGlobalMapForExterior(*cellCommon);
             if (!cellCommon->getNameId().empty())
                 mRuntime->mMap->addVisitedLocation(name, cellCommon->getGridX(), cellCommon->getGridY());
 

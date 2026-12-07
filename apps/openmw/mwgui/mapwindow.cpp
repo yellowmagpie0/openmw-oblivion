@@ -1155,7 +1155,8 @@ namespace MWGui
         {
             marker.widget->setCoord(
                 createMarkerCoords(marker.position.x(), marker.position.y(), static_cast<float>(col.size())));
-            marker.widget->setVisible(marker.widget->getHeight() >= 6);
+            marker.widget->setVisible(globalMapWorldspace() == mGlobalMapRender->getWorldspace()
+                && marker.widget->getHeight() >= 6);
         }
 
         for (auto& marker : mNativeGlobalMapMarkers)
@@ -1200,31 +1201,51 @@ namespace MWGui
     void MapWindow::renderGlobalMap()
     {
         mGlobalMapRender->render();
+        selectNativeAtlas(mGlobalMapRender->getWorldspace());
+        resizeGlobalMap();
+        if (!mNativeAtlas)
+            createNativeMapMarkers();
+    }
+
+    void MapWindow::selectGlobalMapForExterior(const MWWorld::Cell& cell)
+    {
+        if (cell.isExterior() && ESM::isEsm4Ext(cell.getWorldSpace()))
+            selectNativeAtlas(cell.getWorldSpace());
+    }
+
+    ESM::RefId MapWindow::globalMapWorldspace() const
+    {
+        return mNativeAtlas ? ESM::RefId(mNativeAtlas->mId) : mGlobalMapRender->getWorldspace();
+    }
+
+    void MapWindow::selectNativeAtlas(ESM::RefId worldspace)
+    {
+        if (!ESM::isEsm4Ext(worldspace))
+            return;
         const auto& env = MWBase::Environment::get();
-        if (ESM::isEsm4Ext(mGlobalMapRender->getWorldspace()))
-        {
-            const auto* atlas = MWWorld::getWorldspaceFeature(env.getESMStore()->get<ESM4::World>(),
-                mGlobalMapRender->getWorldspace(), ESM4::World::UseFlag_Map);
-            if (atlas && !atlas->mMapFile.empty() && hasWorldMapBounds(atlas->mMap))
-            {
-                const auto& vfs = *env.getResourceSystem()->getVFS();
-                const auto path = Misc::ResourceHelpers::correctTexturePath(VFS::Path::toNormalized(atlas->mMapFile), vfs);
-                if (vfs.exists(path))
-                {
-                    mNativeAtlas = atlas;
-                    mGlobalMapImage->setImageTexture(path);
-                    const auto texture = MyGUI::texture_utility::getTextureSize(path.value());
-                    // The DDS can contain power-of-two padding below the usable WRLD map.
-                    const float bottom = worldMapTextureBottom(atlas->mMap, texture.width, texture.height);
-                    mGlobalMapImage->getSubWidgetMain()->_setUVSet({ 0.f, 0.f, 1.f, bottom });
-                    mGlobalMapOverlay->setVisible(false);
-                    mPlayerArrowGlobal->setImageTexture("textures/menus/map/world_map_arrow_icon.dds");
-                    mGlobalMapZoom = 0.5f;
-                }
-            }
-        }
+        const auto* atlas = MWWorld::getWorldspaceFeature(
+            env.getESMStore()->get<ESM4::World>(), worldspace, ESM4::World::UseFlag_Map);
+        if (!atlas || atlas == mNativeAtlas || atlas->mMapFile.empty() || !hasWorldMapBounds(atlas->mMap))
+            return;
+        const auto& vfs = *env.getResourceSystem()->getVFS();
+        const auto path = Misc::ResourceHelpers::correctTexturePath(VFS::Path::toNormalized(atlas->mMapFile), vfs);
+        if (!vfs.exists(path))
+            return;
+
+        mNativeAtlas = atlas;
+        mGlobalMapImage->setImageTexture(path);
+        const auto texture = MyGUI::texture_utility::getTextureSize(path.value());
+        // The DDS can contain power-of-two padding below the usable WRLD map.
+        const float bottom = worldMapTextureBottom(atlas->mMap, texture.width, texture.height);
+        mGlobalMapImage->getSubWidgetMain()->_setUVSet({ 0.f, 0.f, 1.f, bottom });
+        mGlobalMapOverlay->setVisible(false);
+        mPlayerArrowGlobal->setImageTexture("textures/menus/map/world_map_arrow_icon.dds");
+        mGlobalMapZoom = 0.5f;
         resizeGlobalMap();
         createNativeMapMarkers();
+        if (mActiveCell)
+            updateGlobalMap();
+        updateGlobalQuestMarker();
     }
 
     MapWindow::~MapWindow() = default;
@@ -1287,7 +1308,7 @@ namespace MWGui
         mPlaces->removeAllItems();
 
         const MWWorld::ESMStore& store = *MWBase::Environment::get().getESMStore();
-        const ESM::RefId mapWorldspace = mGlobalMapRender->getWorldspace();
+        const ESM::RefId mapWorldspace = globalMapWorldspace();
         if (!ESM::isEsm4Ext(mapWorldspace))
             return;
 
@@ -1395,7 +1416,7 @@ namespace MWGui
             return nullptr;
         const auto& worlds = MWBase::Environment::get().getESMStore()->get<ESM4::World>();
         if (MWWorld::resolveWorldspaceInheritance(worlds, mGlobalQuestMarker->mSpace, ESM4::World::UseFlag_Map)
-            != mGlobalMapRender->getWorldspace())
+            != globalMapWorldspace())
             return nullptr;
         // Only offer a discovered destination within one exterior cell of the objective.
         float closest = 4096.f * 4096.f;
@@ -1468,6 +1489,8 @@ namespace MWGui
 
     void MapWindow::addVisitedLocation(const std::string& name, int x, int y)
     {
+        if (globalMapWorldspace() != mGlobalMapRender->getWorldspace())
+            return;
         CellId cell;
         cell.first = x;
         cell.second = y;
@@ -1509,6 +1532,8 @@ namespace MWGui
     void MapWindow::cellExplored(int x, int y)
     {
         mGlobalMapRender->cleanupCameras();
+        if (globalMapWorldspace() != mGlobalMapRender->getWorldspace())
+            return;
         mGlobalMapRender->exploreCell(x, y, mLocalMapRender->getMapTexture(x, y));
     }
 
@@ -1592,7 +1617,7 @@ namespace MWGui
         const auto& worlds = MWBase::Environment::get().getESMStore()->get<ESM4::World>();
         const auto mapSpace = MWWorld::resolveWorldspaceInheritance(
             worlds, mGlobalQuestMarker->mSpace, ESM4::World::UseFlag_Map);
-        if (mapSpace != mGlobalMapRender->getWorldspace())
+        if (mapSpace != globalMapWorldspace())
             return;
         const auto& position = mGlobalQuestMarker->mPosition;
         float x, y;
@@ -1757,7 +1782,7 @@ namespace MWGui
     void MapWindow::onOpen()
     {
         ensureGlobalMapLoaded();
-        if (ESM::isEsm4Ext(mGlobalMapRender->getWorldspace()))
+        if (ESM::isEsm4Ext(globalMapWorldspace()))
             createNativeMapMarkers();
         globalMapUpdatePlayer();
     }
@@ -1841,7 +1866,7 @@ namespace MWGui
             MyGUI::Gui::getInstance().destroyWidget(widgetPair.first.widget);
         mGlobalMapMarkers.clear();
         mGlobalMapMarkersByName.clear();
-        // Initially visible native markers belong to the loaded worldspace and survive a save change.
+        selectNativeAtlas(mGlobalMapRender->getWorldspace());
     }
 
     void MapWindow::write(ESM::ESMWriter& writer, Loading::Listener& progress)

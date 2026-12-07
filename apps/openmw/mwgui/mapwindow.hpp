@@ -258,6 +258,7 @@ namespace MWGui
         void setVisible(bool visible) override;
 
         void renderGlobalMap();
+        void selectGlobalMapForExterior(const MWWorld::Cell& cell);
         bool travelToMapSelection(bool repeat);
         bool browseMapPlace(int direction);
 
@@ -323,6 +324,8 @@ namespace MWGui
         MyGUI::Widget* createMarker(const std::string& name, float x, float y, float agregatedWeight);
         MyGUI::IntCoord createNativeMarkerCoords(float worldX, float worldY) const;
         void createNativeMapMarkers();
+        void selectNativeAtlas(ESM::RefId worldspace);
+        ESM::RefId globalMapWorldspace() const;
 
         MyGUI::ScrollView* mGlobalMap;
         const ESM4::World* mNativeAtlas = nullptr;
