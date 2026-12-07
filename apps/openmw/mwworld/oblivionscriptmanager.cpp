@@ -3952,6 +3952,11 @@ namespace MWWorld
             return std::int64_t(worldspace && !subject.isEmpty() && subject.isInCell() && subject.getCell()->isExterior()
                 && subject.getCell()->getCell()->getWorldSpace() == ESM::RefId(*worldspace));
         }
+        if (name == "isplayerslastriddenhorse")
+        {
+            const auto* ai = oblivionAi();
+            return std::int64_t(ai && ai->isPlayersLastRiddenHorse(objectKey()));
+        }
         if (name == "getincell")
         {
             const auto cellKey = keyFromValue(argument(0));

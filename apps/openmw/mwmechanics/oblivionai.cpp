@@ -2504,22 +2504,7 @@ namespace MWMechanics
                 return value(cell != nullptr && cell->mParentKey == parameterKey ? 1.0 : 0.0);
             }
             if (function == "IsPlayersLastRiddenHorse")
-            {
-                const MWWorld::Ptr player = mWorld.getPlayerPtr();
-                if (player.isEmpty())
-                    return value(0.0);
-                ESM::FormKey lastRidden;
-                if (const auto found = mActors.find(actorKey(player)); found != mActors.end())
-                    lastRidden = found->second.mLastRiddenHorse;
-                const ESM::RefNum playerRef = player.getCellRef().getRefNum();
-                if (lastRidden.isNull())
-                    if (const ESM4::ActorCharacter* reference = mWorld.mStore.get<ESM4::ActorCharacter>().search(playerRef))
-                    lastRidden = reference->mHorseKey;
-                if (lastRidden.isNull())
-                    if (const ESM4::ActorCreature* reference = mWorld.mStore.get<ESM4::ActorCreature>().search(playerRef))
-                        lastRidden = reference->mHorseKey;
-                return value(lastRidden == subjectKey && !lastRidden.isNull() ? 1.0 : 0.0);
-            }
+                return value(isPlayersLastRiddenHorse(subjectKey) ? 1.0 : 0.0);
             if (function == "IsPlayerMovingIntoNewSpace")
                 return value((mWorld.isPlayerTraveling() || mWorld.getPlayer().wasTeleported()) ? 1.0 : 0.0);
             if (function == "GetRandomPercent")
@@ -3483,22 +3468,7 @@ namespace MWMechanics
                         : 0.0);
             }
             if (function == "IsPlayersLastRiddenHorse")
-            {
-                if (playerPtr.isEmpty())
-                    return value(0.0);
-                const ESM::RefNum playerRef = playerPtr.getCellRef().getRefNum();
-                const ESM::FormKey horseKey = actorKey(subjectPtr);
-                ESM::FormKey lastRidden;
-                if (const auto found = mActors.find(actorKey(playerPtr)); found != mActors.end())
-                    lastRidden = found->second.mLastRiddenHorse;
-                if (!lastRidden.isNull())
-                    return value(lastRidden == horseKey ? 1.0 : 0.0);
-                if (const ESM4::ActorCharacter* reference = mWorld.mStore.get<ESM4::ActorCharacter>().search(playerRef))
-                    return value(reference->mHorseKey == horseKey ? 1.0 : 0.0);
-                if (const ESM4::ActorCreature* reference = mWorld.mStore.get<ESM4::ActorCreature>().search(playerRef))
-                    return value(reference->mHorseKey == horseKey ? 1.0 : 0.0);
-                return value(0.0);
-            }
+                return value(isPlayersLastRiddenHorse(actorKey(subjectPtr)) ? 1.0 : 0.0);
             if (function == "IsPlayerMovingIntoNewSpace")
                 return value((mWorld.isPlayerTraveling() || mWorld.getPlayer().wasTeleported()) ? 1.0 : 0.0);
             if (function == "GetIsPlayableRace")
@@ -10016,6 +9986,23 @@ namespace MWMechanics
     {
         const ESM4::RuntimeActorAiState* current = state(actor);
         return current != nullptr && !current->mMount.isNull();
+    }
+
+    bool OblivionAiService::isPlayersLastRiddenHorse(const ESM::FormKey& horse) const
+    {
+        const auto player = mWorld.getPlayerConstPtr();
+        if (horse.isNull() || player.isEmpty())
+            return false;
+        if (const auto found = mActors.find(actorKey(player));
+            found != mActors.end() && !found->second.mLastRiddenHorse.isNull())
+            return found->second.mLastRiddenHorse == horse;
+        const auto playerRef = player.getCellRef().getRefNum();
+        if (const auto* reference = mWorld.mStore.get<ESM4::ActorCharacter>().search(playerRef);
+            reference && !reference->mHorseKey.isNull())
+            return reference->mHorseKey == horse;
+        if (const auto* reference = mWorld.mStore.get<ESM4::ActorCreature>().search(playerRef))
+            return reference->mHorseKey == horse;
+        return false;
     }
 
     bool OblivionAiService::getLOS(const MWWorld::ConstPtr& observer, const MWWorld::ConstPtr& target) const

@@ -768,14 +768,33 @@ curse after a cold reload. The save readback is in
 `build/oblivion-compat/knights/sword`.
 
 Bendu accepted Brellin and Avita in the chapel. Both selected their
-authored induction Travel packages. `KnightsPrioryGatheredForGarlas`
-captures the departure for Garlas Malatar.
+authored induction Travel packages and equipped their knight armor
+before the battle. `KnightsPrioryGatheredForGarlas` captures
+the departure for Garlas Malatar.
+
+## The Garlas Malatar rendezvous
+
+Bendu traveled to Hrota Cave and followed the shore to Garlas Malatar.
+The quest stalled at stage 10 because its first relocation of Lathon
+hit an unsupported `IsPlayersLastRiddenHorse` call on his horse.
+The script moved Lathon again every frame. The original game returned
+false for Lathon's horse when the player had never ridden it. The fork
+now uses the same last-ridden state for ObScript and AI conditions.
+
+The cold replay from `KnightsGarlasMalatarApproach` moved Lathon and
+his horse once, reached stage 15, and let the knights finish traveling
+to camp. Bendu asked Thedret to wait, then reopened the conversation
+and gave the signal to reach stage 20. He entered the ruin on foot and
+reached the knights' first fight at stage 22. See
+`KnightsGarlasRecoveredStage15`, `KnightsGarlasAttackDeferred` and
+`KnightsGarlasFirstGallery`, the audits in
+`build/oblivion-compat/knights/garlas`, and the 2,440 passing engine
+tests in `garlas-horse-rendezvous-integration-01`.
 
 ## Remaining acceptance
 
-Continue from `KnightsPrioryGatheredForGarlas`. Verify the battle
-rendezvous, induction for Brellin and Avita, both phases of the fight
-against Umaril, and the post-completion cold load. The occupied
+Continue from `KnightsGarlasFirstGallery`. Verify the ruin, both phases
+of the fight against Umaril, and the post-completion cold load. The occupied
 basement stairs are tracked in `knights-priory-stairs-trace-113`.
 The Shield's Reflect Spell, the Gauntlets'
 Resist Disease, and the blue shrine casting visuals remain open.

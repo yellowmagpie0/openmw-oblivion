@@ -108,6 +108,7 @@ namespace MWMechanics
         // state, rider reciprocity, attachment, and persistence share one
         // authority. The class layer only creates the interaction action.
         bool isHorse(const MWWorld::ConstPtr& actor) const;
+        bool isPlayersLastRiddenHorse(const ESM::FormKey& horse) const;
         bool mountHorse(const MWWorld::Ptr& rider, const MWWorld::Ptr& horse);
         bool dismountHorse(const MWWorld::Ptr& rider);
         // Player movement does not run package AI, but must still project an
