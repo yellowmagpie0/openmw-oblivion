@@ -17,6 +17,7 @@
 #include "oblivioncharactergen.hpp"
 #include "obliviondooranimation.hpp"
 #include <components/esm4/observation.hpp>
+#include <components/esm4/scriptreferenceangle.hpp>
 #include <components/esm4/playerfencing.hpp>
 #include <components/esm4/playermiscstats.hpp>
 #include <components/esm4/playermurderstate.hpp>
@@ -4075,7 +4076,7 @@ namespace MWWorld
             return double(name == "getpos" ? ptr.getRefData().getPosition().pos[index]
                                             : ptr.getRefData().getPosition().rot[index] * 180.0 / osg::PI);
         }
-        if (name == "setpos" || name == "setangle" || name == "setscale")
+        if (name == "setpos" || name == "setangle" || name == "setscale" || name == "rotate")
         {
             const Ptr ptr = objectPtr();
             if (ptr.isEmpty()) return std::int64_t(0);
@@ -4096,8 +4097,21 @@ namespace MWWorld
                 {
                     const float* currentRotation = ptr.getRefData().getPosition().rot;
                     osg::Vec3f rotation(currentRotation[0], currentRotation[1], currentRotation[2]);
-                    rotation[index] = static_cast<float>(ObScript::asNumber(argument(1)) * osg::PI / 180.0);
-                    // Native SetAngle rebuilds the reference matrix through
+                    if (name == "rotate")
+                    {
+                        const auto speed = ObScript::asInteger(argument(1));
+                        if ((axis != "x" && axis != "y" && axis != "z")
+                            || speed < std::numeric_limits<std::int32_t>::min()
+                            || speed > std::numeric_limits<std::int32_t>::max())
+                            throw ObScript::RuntimeError("OBSV110", "Rotate requires an axis and signed int32 speed", name);
+                        if (!ptr.getRefData().getBaseNode())
+                            return std::int64_t(0);
+                        rotation[index] = ESM4::advanceScriptReferenceAngle(
+                            rotation[index], static_cast<std::int32_t>(speed), context.mSecondsPassed);
+                    }
+                    else
+                        rotation[index] = static_cast<float>(ObScript::asNumber(argument(1)) * osg::PI / 180.0);
+                    // Native Rotate and SetAngle rebuild the reference matrix through
                     // 4D7AF0, using the direct Z/Y/X order.
                     mWorld.rotateObject(ptr, rotation, MWBase::RotationFlag_none);
                 }

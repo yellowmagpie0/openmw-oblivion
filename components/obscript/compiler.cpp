@@ -277,8 +277,8 @@ namespace ObScript
                     name = "__expression";
                 }
                 const std::string command = lowerCase(name);
-                const bool usesAxis
-                    = command == "getpos" || command == "setpos" || command == "getangle" || command == "setangle";
+                const bool usesAxis = command == "getpos" || command == "setpos" || command == "getangle"
+                    || command == "setangle" || command == "rotate";
                 // The shipped Dark18MotherScript spells a target after StopCombat.
                 // Its compiled command has only the receiver and consumes no operands.
                 const std::size_t argumentCount = command == "stopcombat" ? 0 : value.mChildren.size() - 1;

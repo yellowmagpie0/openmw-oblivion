@@ -611,11 +611,49 @@ The healing cap was verified with executable SHA-256
 `dac7a27ee6044e6cdf6736237df9e065a95850604bbb2855be6269c61798d7f0`.
 All 2,440 engine tests passed in `stendarr-mercy-integration-02`.
 
+## Fort Bulwark approach and Stone Guardians
+
+Bendu followed the Blackwood road from Leyawiin, discovered Fort Bulwark,
+and advanced Wisdom of the Ages to stage 20. He defended himself against
+the entrance guard, read both Conjurer's notes inside, and opened the
+turn-handle gates and drawbridges. The first correct candle plate saved a
+counter of 1. A wrong plate reset it to 0 and left the gate closed. He
+retraced his steps, completed the sequence, and crossed into the second
+hall. Opening Sir Thedret's cell and asking what he knew advanced the
+quest to stage 30 and revealed the guardian riddle.
+
+The old fork stopped advancing a guardian's script on the first `Rotate`
+call. The original executable uses a signed rate in degrees per second,
+adds the elapsed turn to the selected axis, and wraps the stored angle in
+radians. A separate original-game probe invoked the fourth guardian's
+authored lever and read a final angle of 90 degrees. The fork now runs the
+authored turns. Bendu faced all four guardians inward, crossed the opened
+secret wall, and saved `KnightsBulwarkShieldSanctuaryEntry` in the third hall.
+`knights-bulwark-guardian-cold-repair-104` loaded the baseline's stalled
+first turn and finished it without pulling the handle again.
+
+A lethal dart hit also stalled the old game. The player was dead in the
+save, and the native ragdoll setup rejected an independently attached
+visual effect every frame. The updated renderer keeps those effects out
+of the actor's physical hierarchy. In `knights-bulwark-death-retry-102`,
+an actual dart death after casting Heal Minor Wounds brought up the normal
+reload prompt and loaded the earlier living checkpoint when accepted.
+Bendu's main run timed the dart volleys, recovered with Restoration, and
+crossed both bridges.
+
+The winning records, executable instructions, baseline replay, and save
+audits are in `bulwark-record-route-01`. The main guardian run is
+`knights-bulwark-guardian-retry-100`. The death fix was replayed with
+executable SHA-256
+`e2a6f32b9e38fca4b9d4dc4750692b793eb86b9cc819204d790026b5134c90c6`.
+`bulwark-rotate-and-death-integration-02` verified all 3,365 component tests
+and 2,440 engine tests against the combined source.
+
 ## Remaining acceptance
 
-Continue from `KnightsStendarrLeyawiinRoad` to Fort Bulwark for the
-Shield. Check Carodus's and Areldur's recruitment and induction at
-the Priory, then continue through the Sword and the final battle.
-Check that the Blessing of Talos removes the curse and verify the
-post-completion state. The Gauntlets' Resist Disease enchantment and
-the blue shrine casting visuals remain open.
+Continue from `KnightsBulwarkShieldSanctuaryEntry` to finish the chest
+puzzle and recover the Shield. Check Thedret's, Carodus's, and Areldur's
+arrival and induction at the Priory, then continue through the Sword and
+the final battle. Check that the Blessing of Talos removes the curse and
+verify the post-completion state. The Gauntlets' Resist Disease
+enchantment and the blue shrine casting visuals remain open.

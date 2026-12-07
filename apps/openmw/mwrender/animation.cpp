@@ -4236,6 +4236,9 @@ namespace MWRender
         trans->setScale(finalTransform.getScale());
         trans->setAttitude(finalTransform.getRotate());
         trans->setPosition(finalTransform.getTrans());
+        // The effect owns this transform and its callbacks independently of
+        // the actor's native skeleton and physical pose.
+        trans->setUserValue("openmwNativeActorAttachment", true);
 
         parentNode->addChild(trans);
 

@@ -3,6 +3,7 @@
 #include <components/esm4/loadqust.hpp>
 #include <components/esm4/reader.hpp>
 #include <components/esm4/readerutils.hpp>
+#include <components/esm4/scriptreferenceangle.hpp>
 #include <components/files/istreamptr.hpp>
 #include <components/obscript/compiler.hpp>
 #include <components/obscript/builtinreferences.hpp>
@@ -641,6 +642,7 @@ end
             "if GetAngle Y > 0\nendif\n"
             "SetPos X -150\n"
             "FithragaerRef.SetAngle Z 90\n"
+            "Rotate Z, -30\n"
             "end\n"));
         ASSERT_TRUE(compiled.mProgram);
         auto locals = ObScript::VirtualMachine::makeLocals(*compiled.mProgram);
@@ -653,10 +655,18 @@ end
             compiled.mProgram->mEntryPoints.front(), locals, host, context);
         ASSERT_TRUE(result.mCompleted);
         EXPECT_TRUE(result.mDiagnostics.empty());
-        EXPECT_EQ(host.mCalls, (std::vector<std::string>{ "getpos", "getangle", "setpos", "setangle" }));
+        EXPECT_EQ(host.mCalls, (std::vector<std::string>{ "getpos", "getangle", "setpos", "setangle", "rotate" }));
         EXPECT_EQ(host.mArguments, (std::vector<std::vector<ObScript::Value>>{
             { std::string("z") }, { std::string("y") }, { std::string("x"), std::int64_t(-150) },
-            { std::string("z"), std::int64_t(90) } }));
+            { std::string("z"), std::int64_t(90) }, { std::string("z"), std::int64_t(-30) } }));
+    }
+
+    TEST(ObScriptVm, rotateIntegratesElapsedTimeAndWrapsAcrossEitherBoundary)
+    {
+        constexpr float quarterTurn = std::numbers::pi_v<float> / 2;
+        EXPECT_NEAR(ESM4::advanceScriptReferenceAngle(0, 18, 5), quarterTurn, 1e-6);
+        EXPECT_NEAR(ESM4::advanceScriptReferenceAngle(0, -30, 9), quarterTurn, 1e-6);
+        EXPECT_NEAR(ESM4::advanceScriptReferenceAngle(3 * quarterTurn, 60, 3), quarterTurn, 1e-6);
     }
 
     TEST(ObScriptVm, nullReferenceLocalsCompareEqualToNumericZero)
