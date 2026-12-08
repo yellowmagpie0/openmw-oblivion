@@ -50,11 +50,11 @@ Emperor to gain Kithlan's confidence. Both advisors revealed Dunroot
 Burrow. The main course defeated the Elytra outside Dunroot and entered
 the Burrow after taking Felldew. The recovery branch earned a dose from
 the replacement Elytra and entered as well. The main course reached Kelp
-Fen at stage 45, defeated three Elytra in the fen, and entered the Drone
-Tunnels. Continue from `ShiveringIslesDunrootDroneTunnelsEntered` in
-`isles-addiction-kelp-fen-128`. Both severe withdrawal abilities now
-reduce Health and attributes. The final withdrawal penalty persists
-across a fresh process.
+Fen at stage 45, cleared the Drone Tunnels, and entered the fourth
+level. Continue from `ShiveringIslesDunrootFourthLevelEntered` in
+`isles-addiction-kelp-fen-128` toward the Chalice. Both severe
+withdrawal abilities now reduce Health and attributes. The final
+penalty survives a fresh process and clears after another earned dose.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -906,3 +906,12 @@ All 2,442 engine, 3,367 component and 647 Python tests passed in
 `felldew-withdrawal-engine-components-python-02/verification.json` on
 source fingerprint
 `4c31ef9a4b5b5e91b52d97584385b4b358763b08335bf6d8390a7088864d1171`.
+
+The recovery branch left the Burrow under Ruinous withdrawal. With
+Strength reduced, Bendu put down a spare rusty cuirass to travel under
+the reduced carrying limit. He defeated the respawned entrance Elytra
+and drank its Felldew. The script removed Ruinous withdrawal, restored
+maximum Health to 110 and current Health to 91.79, restarted Euphoria,
+and retained quest stage 45. See
+`ShiveringIslesRuinousWithdrawalClearedByReplacementDose.json` from
+`isles-addiction-withdrawal-recovery-130`.
