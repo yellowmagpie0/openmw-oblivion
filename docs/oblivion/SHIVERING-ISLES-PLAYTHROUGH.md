@@ -9,20 +9,19 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-Both succession endings reached *Retaking the Fringe* with all three
-Xeddefen resets queued. Resume `ShiveringIslesManiaRetakingResetQueued`
-in `isles-mania-reset-fixed-250` or
-`ShiveringIslesDementiaResetColdPersisted` in
-`isles-dementia-reset-cold-249` for the two full handoffs.
+The Mania playthrough completed *Retaking the Fringe*. Resume
+`ShiveringIslesRebuildingGatekeeperCommissioned` in
+`isles-passwall-sleep-getup-298`. Sheogorath has commissioned the new
+Gatekeeper and revealed Xaselm. Bendu's next objective is to find
+Relmyna Verenim there.
 
-The Mania playthrough cleared all three Passwall waves after Bendu
-assigned the four Saints. Desha then asked Bendu to enter Xeddefen
-while the Saints draw off the Knights. Bendu opened the lower lock
-with the Priest's key, collected three Hearts from the Fane and Great
-Chamber, and overloaded the obelisk. Resume
-`ShiveringIslesXeddefenSheldenFellesChoice` in
-`isles-xeddefen-blessing-fixed-274` for the stage 70 escape. The next
-milestone is to guide Shelden through the collapse and report to Desha.
+Both succession endings reached *Retaking the Fringe* with all three
+Xeddefen resets queued. The handoffs are
+`ShiveringIslesManiaRetakingResetQueued` in `isles-mania-reset-fixed-250`
+and `ShiveringIslesDementiaResetColdPersisted` in
+`isles-dementia-reset-cold-249`. The refusal route also escaped Xeddefen
+at stage 80. Resume `ShiveringIslesRefusalEscapedXeddefen` in
+`isles-shelden-refusal-299` for its return to Desha.
 
 The Dementia defense under Bendu's orders also cleared all three
 waves. `ShiveringIslesMazkenDirectXeddefenCounterattack` in
@@ -30,7 +29,7 @@ waves. `ShiveringIslesMazkenDirectXeddefenCounterattack` in
 Her commander-led defense reached stage 26 after Bendu deferred and
 later confirmed readiness. Resume `ShiveringIslesMazkenUdicoFirstWaveReady`
 in `isles-mazken-commander-led-277` to finish its waves. The upper Fane
-route, other Shelden choices, and Udico's post-collapse report remain open.
+route and Udico's post-collapse report remain open.
 
 `ShiveringIslesDementiaMorningCourt` in `isles-dementia-ritual-syl-228`
 preserves the Anya and Kithlan recruitment choices. The Kithlan route
@@ -2270,3 +2269,23 @@ retired, and the stage 100 journal preserved in
 `bfb5460e20b160a7bc66b11bc31828295aa9b3eb461abcc83b5f7fea4c1b0f48`
 passed all 2,450 engine and 3,372 component tests in
 `passwall-sleep-getup-integration-01/verification.json`.
+
+## Refusing Shelden and returning to the palace
+
+The refusal in dialogue `018704` left Shelden behind. Bendu defeated
+two Knights, opened the upstairs switch in Felles, and took the Fales
+door. The quest script killed Shelden when Bendu changed cells. Bendu
+crossed Fales, used the exterior door, and reached stage 80 alive.
+The save has SHA-256
+`4c4436463a172aed31ea06793f53e966d84cebfef633a7fa91d747e4a4f5996a`.
+The independent inspection is `xeddefen-refusal-stage80-audit-299.txt`.
+
+On the escort route, Bendu returned through the Gates of Madness.
+An engaged Germinal Gnarl from the mainland road blocked fast travel
+and later attacked. After Bendu defeated it, the atlas took him to New
+Sheoth Palace. Sheogorath's greeting `01b081` completed *Retaking the
+Fringe* at stage 200, ran stages 5 and 10 of *Rebuilding the Gatekeeper*,
+and revealed Xaselm. The commission checkpoint has SHA-256
+`96e9af2aedf4fc53ad60becfd6884958f38abbff9fd29fa06193f1f4a75be3d2`.
+The independent inspection is
+`retaking-stage200-gatekeeper-stage10-audit-298.txt`.
