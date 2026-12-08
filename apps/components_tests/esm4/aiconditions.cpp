@@ -370,6 +370,21 @@ TEST(ESM4AIConditions, SelectedReferenceFollowProvesWaitingFromThePackFlag)
     EXPECT_EQ(ESM4::nativePackageIsWaiting(unresolved).mStatus, ESM4::ConditionValueStatus::Unsupported);
 }
 
+TEST(ESM4AIConditions, SelectedAmbushPackageProvesWaitingFromThePackFlag)
+{
+    constexpr auto ambushType = static_cast<std::uint8_t>(ESM4::AIPackageType::Ambush);
+    for (const std::uint32_t flags : {0x2000u, 0x12000u})
+    {
+        const auto ambush = ESM4::nativeAuthoredPackageQueryView(ambushType, flags);
+        EXPECT_EQ(ambush.mProcedureArrayIndex, 32);
+        EXPECT_FALSE(ambush.mProcedureCursor);
+        const auto waiting = ESM4::nativePackageIsWaiting(ambush);
+        EXPECT_EQ(waiting.mStatus, ESM4::ConditionValueStatus::Value);
+        EXPECT_EQ(waiting.mValue, bool(flags & 0x10000));
+        EXPECT_EQ(ESM4::nativeCurrentAiProcedure(ambush).mStatus, ESM4::ConditionValueStatus::Unsupported);
+    }
+}
+
 TEST(ESM4AIConditions, GetInCellUsesAsciiCaseInsensitiveEditorIdPrefix)
 {
     ESM4::Cell actual, parameter;

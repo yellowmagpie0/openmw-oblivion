@@ -2076,3 +2076,31 @@ Runtime SHA-256
 `dee92d6894cd9993ddc1888aa2ce5cf5f0e69c8b2c85b529e475f29504b93a9c`.
 The integration gate passed all 2,449 engine and 3,370 component
 tests in `passwall-regeneration-integration-02/verification.json`.
+
+## Udico's recovery and the Passwall movement lock
+
+Udico fell during the opening encounter and reached the stock
+`EscortWaitingWave` condition while getting back up. His selected
+Ambush package was `08e8e8`. Evaluating its waiting state raised
+an error every frame before physics ran. Replays 268–270 reproduced
+the lock from `ShiveringIslesPasswallPlayerWedged`, SHA-256
+`ef26a8580ea26260164ba554cac2539b363227569f5d5381746ea7e9dbc9bfca`.
+
+The original executable selects procedure array 32 for Ambush
+packages. Its entries have no Wait procedure, so the package's
+waiting flag supplies the answer. See
+`passwall-getup-ambush-oracle.txt` for the executable instructions
+and winning records, and `passwall-getup-ambush-red-01` for the
+failing regression.
+
+Replay 271 cold-loaded the locked save. Udico completed physical
+recovery through states 3, 5, 6 and 0, approached Bendu and gave the
+opening report. Bendu chose to command the Mazken directly, reaching
+stage 25, and walked roughly 197 game units away from the former
+stuck position. The stage 25 save is audited in
+`passwall-getup-recovered-audit-271.txt`.
+
+Runtime SHA-256
+`a84003685ea2c0f2e9d4377fad0325750a4cfe6047cb76693789e45b36957a9f`.
+All 2,449 engine and 3,371 component tests passed in
+`passwall-getup-ambush-integration-02/verification.json`.
