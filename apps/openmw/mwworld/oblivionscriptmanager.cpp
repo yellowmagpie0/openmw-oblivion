@@ -1710,6 +1710,16 @@ namespace MWWorld
             });
     }
 
+    bool OblivionScriptManager::hasOnlyInventoryEvents(const ESM::FormKey& base) const
+    {
+        const auto found = mBaseScripts.find(base);
+        if (found == mBaseScripts.end() || found->second->mEntryPoints.empty())
+            return false;
+        return std::ranges::all_of(found->second->mEntryPoints, [](const auto& entry) {
+            return Misc::StringUtils::ciEqual(entry.mEvent, "onadd") || Misc::StringUtils::ciEqual(entry.mEvent, "onequip");
+        });
+    }
+
     bool OblivionScriptManager::dispatchInventoryAdd(const Ptr& actor, const Ptr& item)
     {
         requireMutableRuntime();

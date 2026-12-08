@@ -20,12 +20,14 @@ The fixed build read the Manual and advanced to stage 10.
 the first reading checkpoint. Bendu took the Palace exit and used
 the Isles atlas to travel to the previously discovered Flooded Camp.
 Bendu followed the road south, escaped the Grummite archer near
-Xavara, and entered Xedilian at stage 15. Bendu activated two Judgment
-Nexuses and entered the Halls of Judgment at stage 35. The current run
-is `isles-xedilian-shaman-fixed-78`, with `ShiveringIslesHallsOfJudgment`
-at the transition and `ShiveringIslesHallsFirstArcherCleared` farther in.
-The shamans' Crystal Staff attacks still need attention. Return the final
-Focus Crystal and activate the Resonator.
+Xavara, and entered Xedilian at stage 15. Bendu activated all three Judgment
+Nexuses and sounded the Attenuator. The Resonator completed *A Better
+Mousetrap* at stage 200 and started *Baiting the Trap* at stage 5. The
+countdown resumed through the same handoff on a cold load. Pursuing
+Grummites killed Bendu after activation. The course resumes from
+`ShiveringIslesThirdNexus` in `isles-xedilian-resonator-normal-85` to
+clear the pursuers, reach Kiliban, and test the illusion and lethal choices
+in each chamber.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -565,3 +567,35 @@ Halls of Judgment. See `shiveringislessecondfocuscrystal.json` and
 All 2,441 engine tests passed in `xedilian-grummite-engine-02/verification.json`
 on source fingerprint
 `c0c0540c6872d4fa1237702b2291e64027edec694983258c3421491782bedd35`.
+
+## Third Judgment Nexus and the Resonator
+
+The third shaman's Crystal Staff used an inventory-event script with a
+local variable, so the staff resolver rejected the weapon. Staff casting
+now accepts scripts limited to inventory events. The level-one staff fired
+normal 10-point shock bolts on a cold replay. An isolated equipment fixture
+showed the highest-level variant hit Bendu and a nearby Whelp for 30 points
+each, spending one charge cost for the shot. The original 1.2.0416 fixture
+also showed the shaman firing its staff. That observation included a Whelp
+attack, so it establishes staff use and supplies no isolated damage value.
+See `isles-xedilian-staff-fixed-80`, `isles-xedilian-staff-area-81`, and
+`original-isles-crystal-staff-79/staff-stock-observation-*.jpg`.
+
+Flare previously retried a faulting projectile impact every frame against
+the shaman's spell absorption. A hit now rolls absorption once, consumes
+an absorbed projectile, and credits the spell cost to the target's Magicka.
+In an isolated durability fixture, three of five normal Flare casts were
+absorbed. Two landed for 6.855 Health each and awarded Destruction progress.
+See `xedilian-shaman-absorption-witness.json`.
+
+Bendu defeated the shaman in ordinary sword combat, looted its staff, and
+returned the crystal at stages 40 and 45. Using the Resonator played the
+Attenuator sound and advanced the quests to 200 and 5. A cold save made
+with 4.229 seconds remaining advanced both quests once, enabled Kiliban,
+and played the Resonator and energy animations. See
+`xedilian-{thirdfocuscrystal,thirdnexus,resonator-countdown,resonator-cold-activated}.json`.
+The runtime SHA-256 was
+`9ca5fb26afb41a5f116a9239e509bd571f4dd0dba9ced0b9b3e997a3ed17c8df`.
+All 2,441 engine tests passed in
+`xedilian-crystal-staff-engine-01/verification.json` on source fingerprint
+`d12021a6991da61ea559510a3161ef32936c44e7c9cebd778fcccd1d516ddefe`.

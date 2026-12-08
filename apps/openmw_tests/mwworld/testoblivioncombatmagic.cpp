@@ -227,10 +227,10 @@ namespace
             + sub(ESM::fourCC("DATA"), data));
     }
 
-    std::string staffEnchantment(std::uint32_t magnitude = 5, std::uint32_t duration = 0)
+    std::string staffEnchantment(std::uint32_t magnitude = 5, std::uint32_t duration = 0, std::uint32_t area = 0)
     {
         const auto enit = bytes(1u) + bytes(13u) + bytes(13u) + std::string(4, '\0');
-        const auto efit = bytes(ESM::fourCC("SHDG")) + bytes(magnitude) + bytes(0u)
+        const auto efit = bytes(ESM::fourCC("SHDG")) + bytes(magnitude) + bytes(area)
             + bytes(duration) + bytes(2u) + bytes(8u);
         return record(ESM4::REC_ENCH, 0x66c42, sub(ESM::fourCC("ENIT"), enit)
             + sub(ESM::fourCC("EFID"), bytes(ESM::fourCC("SHDG"))) + sub(ESM::fourCC("EFIT"), efit));
@@ -268,7 +268,7 @@ TEST(OblivionCombatMagicStore, StaffTargetDamageUsesWinningEnchantmentAndAsset)
     EXPECT_FLOAT_EQ(input->mDamage.mProjectileSpeedFactor, 2);
     EXPECT_EQ(input->mDamage.mModel, "MagicEffects\\shockbolt.NIF");
     EXPECT_EQ(fixture.mStore.getFormKeyIndex().serialize(), before);
-    fixture.load("patch.esp", {"oblivion.esm"}, {staffEnchantment(7), shockEffect(1.5f)});
+    fixture.load("patch.esp", {"oblivion.esm"}, {staffEnchantment(7, 0, 10), shockEffect(1.5f)});
     input = resolveStaff(fixture);
     ASSERT_TRUE(input);
     EXPECT_FLOAT_EQ(input->mDamage.mMagnitude, 7);

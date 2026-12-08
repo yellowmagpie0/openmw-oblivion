@@ -2141,12 +2141,12 @@ namespace MWWorld
         if (!weapon.mScriptId.isZeroOrUnset())
         {
             const auto key = store.get<ESM4::Weapon>().findFormKey(ESM::RefId(weapon.mId));
-            if (!scripts || !key || !scripts->hasStatelessInventoryEvents(*key)) return {};
+            if (!scripts || !key || !scripts->hasOnlyInventoryEvents(*key)) return {};
         }
         const auto* enchantment = store.get<ESM4::Enchantment>().search(weapon.mEnchantment);
         if (!enchantment || (enchantment->mFlags & ESM4::Rec_Deleted) || !enchantment->mData
             || enchantment->mData->mType != 1) return {};
-        const auto damage = resolveTargetDamage(store, enchantment->mEffects, true);
+        const auto damage = resolveTargetDamage(store, enchantment->mEffects, true, true);
         if (!damage) return {};
         return OblivionStaffCastInputs{enchantment->mFormKey,
             static_cast<float>(enchantment->mData->mCost), static_cast<float>(weapon.mEnchantmentPoints), *damage};
@@ -2912,6 +2912,66 @@ namespace MWWorld
                 << " reflector=" << actorKey(recipient).serialize() << " caster=" << actorKey(caster).serialize();
             return true;
         };
+        const auto absorbs = [&](const Ptr& recipient, const ESM::FormKey& source) {
+            const float chance = actorValue(recipient, 52);
+            if (chance <= 0)
+                return false;
+            float magicka = 0.f;
+            if (const auto* spell = mStore.get<ESM4::Spell>().search(source); spell && spell->mData)
+            {
+                if (spell->mData->mFlags & sDisallowAbsorbReflect)
+                    return false;
+                magicka = static_cast<float>(spell->mData->mCost);
+            }
+            else
+            {
+                const auto* enchantment = mStore.get<ESM4::Enchantment>().search(source);
+                if (const auto* scroll = mStore.get<ESM4::Book>().search(source))
+                    enchantment = mStore.get<ESM4::Enchantment>().search(scroll->mEnchantment);
+                if (!enchantment || !enchantment->mData)
+                    return false;
+                magicka = static_cast<float>(enchantment->mData->mCost);
+            }
+            if (static_cast<float>(mOblivionCombat->drawNativeRandom() % 100) >= chance)
+                return false;
+            if (magicka > 0.f)
+            {
+                if (recipient == player)
+                    mOblivionCombat->changePlayerValue(*mPlayer, 9, ESM4::ActorValueModifier::Damage, magicka,
+                        resolveOblivionPlayerDynamicBaseSettings(mStore));
+                else
+                    mOblivionCombat->changeNonPlayerValue(recipient, 9, ESM4::ActorValueModifier::Damage, magicka);
+            }
+            Log(Debug::Info) << "TES4 absorbed spell: spell=" << source.serialize()
+                << " recipient=" << actorKey(recipient).serialize() << " magicka=" << magicka;
+            return true;
+        };
+        const auto applyElementalDamage = [&](const ESM4::MagicProjectileState& projectile, const Ptr& recipient,
+                                              const Ptr& attacker, const ESM::FormKey& damageSource) {
+            const auto resistance = elementalDamageResistance(projectile.mEffectCode);
+            if (resistance < 0)
+                throw std::logic_error("native projectile has no damage resistance rule");
+            const float damage = projectile.mMagnitude
+                * std::max(0.f, 1.f - actorValue(recipient, static_cast<std::uint8_t>(resistance)) / 100.f)
+                * std::max(0.f, 1.f - actorValue(recipient, 64) / 100.f);
+            const bool recipientIsPlayer = recipient == player;
+            const auto role = recipientIsPlayer ? ESM4::PlayerDamageRole::Victim
+                : attacker == player ? ESM4::PlayerDamageRole::Attacker : ESM4::PlayerDamageRole::Unaffected;
+            const float adjusted = ESM4::difficultyDamage(damage,
+                MWMechanics::oblivionNormalizedDifficulty(Settings::game().mDifficulty),
+                ESM4::buildDifficultyDamageMultiplier(settings), role);
+            auto adoption = mOblivionCombat->guardLifeAdoption(recipient, recipientIsPlayer ? mPlayer.get() : nullptr);
+            adoptOblivionActorLife(recipient);
+            const auto recovery = resolveOblivionEssentialRecoverySettings(mStore);
+            const bool essential = recipient.getClass().isEssential(recipient);
+            if (recipientIsPlayer)
+                mOblivionCombat->changePlayerHealth(*mPlayer, -adjusted, damageSource, essential, recovery,
+                    resolveOblivionPlayerDynamicBaseSettings(mStore), getGodModeState());
+            else
+                mOblivionCombat->changeNonPlayerHealth(recipient, -adjusted, damageSource, essential, recovery);
+            adoption.commit();
+            return adjusted;
+        };
         std::size_t destructionUses = 0;
         std::size_t alterationUses = 0;
         struct ObjectEffectHit
@@ -3231,6 +3291,31 @@ namespace MWWorld
                     continue;
                 }
                 float creatureFatigueDamage = 0.f;
+                const auto* staffEnchantment = mStore.get<ESM4::Enchantment>().search(projectile.mSource);
+                if (staffEnchantment && staffEnchantment->mEffects.size() == 1
+                    && staffEnchantment->mEffects.front().mArea && elementalDamageResistance(projectile.mEffectCode) >= 0)
+                {
+                    const auto recipients = areaRecipients(mStore, projectile.mCell, hit.mHitPos,
+                        feetToGameUnits(static_cast<float>(staffEnchantment->mEffects.front().mArea)), target, caster);
+                    const auto flight = projectile;
+                    it = projectiles.erase(it);
+                    for (const auto& recipient : recipients)
+                    {
+                        const bool reflected = reflects(recipient, caster, flight.mSource);
+                        if (!reflected && absorbs(recipient, flight.mSource))
+                            continue;
+                        const auto& affected = reflected ? caster : recipient;
+                        const auto& attacker = reflected ? recipient : caster;
+                        const auto damageSource = reflected ? actorKey(recipient) : flight.mCaster;
+                        const float damage = applyElementalDamage(flight, affected, attacker, damageSource);
+                        if (damage > 0 && attacker == player && affected != player
+                            && !affected.getClass().getCreatureStats(affected).isDead())
+                            recordOblivionPlayerFactionOffense(affected.getCellRef().getFormKey(), ESM4::FactionFlag::PlayerAttack);
+                        Log(Debug::Info) << "TES4 area staff impact: id=" << serial
+                            << " target=" << actorKey(affected).serialize() << " damage=" << damage;
+                    }
+                    continue;
+                }
                 if (projectile.mEffectCode == ESM::fourCC("DGFA"))
                 {
                     const auto* enchantment = mStore.get<ESM4::Enchantment>().search(projectile.mSource);
@@ -3262,10 +3347,13 @@ namespace MWWorld
                     && !target.isEmpty() && target.getClass().isActor()
                     && !target.getClass().getCreatureStats(target).isDead())
                 {
-                    if (actorValue(target, 52) != 0)
-                        throw std::runtime_error("native projectile absorption is not implemented");
                     const bool reflected = elementalDamageResistance(projectile.mEffectCode) >= 0
                         && reflects(target, caster, projectile.mSource);
+                    if (!reflected && absorbs(target, projectile.mSource))
+                    {
+                        it = projectiles.erase(it);
+                        continue;
+                    }
                     const auto damageSource = reflected ? actorKey(target) : projectile.mCaster;
                     if (reflected)
                         target = caster;
@@ -3297,26 +3385,8 @@ namespace MWWorld
                         const bool ordinaryDestruction = source
                             && (!winner || (!winner->mDeleted && winner->mRecordType == ESM4::REC_SPEL))
                             && resolveOblivionTargetSpellDamage(mStore, *source).has_value();
-                        const auto resistance = elementalDamageResistance(projectile.mEffectCode);
-                        if (resistance < 0)
-                            throw std::logic_error("native projectile has no damage resistance rule");
-                        float damage = projectile.mMagnitude
-                            * std::max(0.f, 1.f - value(static_cast<std::uint8_t>(resistance)) / 100.f)
-                            * std::max(0.f, 1.f - value(64) / 100.f);
-                        const bool playerDealsDamage = (reflected ? hit.mHitObject : caster) == player;
-                        const auto role = targetPlayer ? ESM4::PlayerDamageRole::Victim
-                            : playerDealsDamage ? ESM4::PlayerDamageRole::Attacker : ESM4::PlayerDamageRole::Unaffected;
-                        damage = ESM4::difficultyDamage(damage,
-                            MWMechanics::oblivionNormalizedDifficulty(Settings::game().mDifficulty),
-                            ESM4::buildDifficultyDamageMultiplier(settings), role);
-                        auto adoption = mOblivionCombat->guardLifeAdoption(target, targetPlayer ? mPlayer.get() : nullptr);
-                        adoptOblivionActorLife(target);
-                        const auto recovery = resolveOblivionEssentialRecoverySettings(mStore);
-                        if (targetPlayer) mOblivionCombat->changePlayerHealth(*mPlayer, -damage, damageSource,
-                            target.getClass().isEssential(target), recovery, resolveOblivionPlayerDynamicBaseSettings(mStore), getGodModeState());
-                        else mOblivionCombat->changeNonPlayerHealth(target, -damage, damageSource,
-                            target.getClass().isEssential(target), recovery);
-                        adoption.commit();
+                        const float damage = applyElementalDamage(projectile, target,
+                            reflected ? hit.mHitObject : caster, damageSource);
                         appliedDamage = damage;
                         trainDestruction = ordinaryDestruction && damage > 0;
 
@@ -3487,7 +3557,7 @@ namespace MWWorld
             else if (const auto* enchantment = mStore.get<ESM4::Enchantment>().search(projectile.mSource);
                 enchantment && !(enchantment->mFlags & ESM4::Rec_Deleted)
                 && enchantment->mData && enchantment->mData->mType == 1)
-                damage = resolveTargetDamage(mStore, enchantment->mEffects, true);
+                damage = resolveTargetDamage(mStore, enchantment->mEffects, true, true);
             if (projectile.mEffectCode == ESM::fourCC("CHRM"))
             {
                 const auto playerKey = ESM::FormKey::dynamic("player", 1);
