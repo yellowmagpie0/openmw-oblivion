@@ -67,9 +67,12 @@ Ma'zaddha in Sickly Bernice's taphouse. Nelrene denied involvement.
 `isles-lady-mazaddha-appointment-155` retains the blocked appointment.
 Bendu entered the house through the unlocked front door after the repair.
 `ShiveringIslesBesideAppointmentBody` in
-`isles-lady-appointment-legacy-recovery-159` retains the next blocker.
-The corpse is visible, but the journal stays at stage 90 during that
-uninterrupted visit.
+`isles-lady-appointment-legacy-recovery-159` retains the old body-discovery
+stall. `ShiveringIslesFoundBodyWithoutReload` in
+`isles-lady-appointment-corpse-warm-162` reached stage 92 by walking
+toward the corpse. Bendu used its key, then took Nelrene's shortsword
+and read Ma'zaddha's note in `isles-lady-appointment-corpse-diagnostic-161`.
+Continue that evidence branch from stage 100 to question Nelrene.
 The discovery replay reached stage 65 and recovered the next night.
 `ShiveringIslesSecondNightMeetingComplete` in
 `isles-lady-discovered-warm-158` retains stage 70 after both actors
@@ -1202,11 +1205,38 @@ All 2,443 engine tests passed with source fingerprint
 `63d0cdb432643499dc046986e11eb2742a12ad65bcbb0968e46ac41042de3f86`.
 See `lady-appointment-engine-01/verification.json`.
 
-The next runtime gap is the corpse's journal trigger. Its physical
-body was in the house, but its older AI state placed it in Crucible.
-Reloading beside it in `isles-lady-appointment-corpse-diagnostic-161`
-advanced the journal to stage 92. Bendu then took the cupboard key
-from the body and reached stage 95. See `ShiveringIslesCupboardKeyRecovered`.
+### Discovering the body and collecting the evidence
+
+The physical body was in the house, but an older AI state supplied
+an exterior location to the corpse's distance check. During Wait,
+the scheduler could advance packages for disabled references and
+for authored corpses before they acquired native life state.
+Reloading beside Ma'zaddha reconciled the reference and let the
+journal advance to stage 92.
+
+The repair excludes disabled actors from Wait simulation and keeps
+authored dead NPCs out of offscreen movement. Distance checks on an
+incapacitated actor use the physical location. In the uninterrupted
+replay `isles-lady-appointment-corpse-warm-162`, Bendu waited through
+midnight, opened the front door, and reached stage 92 by approaching
+the corpse. Its old AI state still carried the exterior coordinates
+and stayed stationary through Wait. The normal save
+`ShiveringIslesFoundBodyWithoutReload` has SHA-256
+`36a3728ffbf759ff302c14691c797d30f1928e31550cba383aa4dbf6ba330364`.
+
+On the diagnostic branch, Bendu took the cupboard key from the
+body, reaching stage 95. He used the key on the upstairs cupboard
+and took both pieces of evidence. The shortsword advanced the
+journal to stage 100. Bendu read the note, which names Muurine and
+explains how Ma'zaddha came to possess Nelrene's sword. The normal
+save `ShiveringIslesNelreneHardEvidenceRecovered` has SHA-256
+`3604826ea1049e69b1b7320f83d964e764933478435b0a933b72516c08f436b0`.
+
+The repaired runtime SHA-256 was
+`13ddb30d7577cead4a03c23bf0a7c556d15e96a0b83abc69e53aac8542486932`.
+All 2,443 engine tests passed with source fingerprint
+`735eb40074aff3860f2ff5f7fac59966d74e06d7b2100268ae2ae0958979acbc`.
+See `lady-corpse-ai-engine-01/verification.json`.
 
 The runtime SHA-256 was
 `c205e054b811751d7c57f395bcb078708fee97b4535a208e1498061583b9bdab`.

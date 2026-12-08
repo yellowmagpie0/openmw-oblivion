@@ -126,12 +126,16 @@ namespace MWMechanics
     namespace
     {
         bool actorIncapacitated(const OblivionCombatService* combat, const ESM::FormKey& key,
-            const MWWorld::Ptr& actor)
+            const MWWorld::Ptr& actor, const ESM4::Npc* authoredNpc = nullptr)
         {
             if (const auto* life = combat ? combat->findActorLife(key) : nullptr)
                 return life->mPhase != ESM4::ActorLifePhase::Alive;
-            return !actor.isEmpty() && actor.getRefData().getCustomData()
-                && actor.getClass().getCreatureStats(actor).isDead();
+            if (!actor.isEmpty() && actor.getRefData().getCustomData())
+                return actor.getClass().getCreatureStats(actor).isDead();
+            // The offscreen package scheduler can see a placed corpse before
+            // its physical actor and native life state have been constructed.
+            return authoredNpc && !(authoredNpc->mBaseConfig.tes4.flags & ESM4::Npc::TES4_AutoCalcStats)
+                && authoredNpc->mData.health == 0;
         }
 
         constexpr float sFixedStep = 1.f / 30.f;
@@ -6244,7 +6248,8 @@ namespace MWMechanics
         {
             const auto loaded = live.mPlacedActorId.isZeroOrUnset() ? loadedPtrFor(live.mState.mActor)
                 : mWorld.mWorldModel.getPtr(live.mPlacedActorId);
-            if (actorIncapacitated(mWorld.getOblivionCombatService(), live.mState.mActor, loaded))
+            if (actorIncapacitated(mWorld.getOblivionCombatService(), live.mState.mActor, loaded,
+                    mWorld.mStore.search<ESM4::Npc>(live.mState.mBase)))
                 continue;
             if (!loaded.isEmpty())
             {
@@ -9505,7 +9510,7 @@ namespace MWMechanics
         // actions and resident reconciliation can mutate the saved world, so
         // no index is installed during them and the next step rebuilds it.
         std::optional<OblivionSavedReferenceIndex> references;
-        const auto executeStep = [&](LiveActor& live, float duration) {
+        const auto currentReferences = [&]() -> const OblivionSavedReferenceIndex* {
             if (mWorld.mOblivionRuntimeState)
             {
                 const auto& source = mWorld.mOblivionRuntimeState->mReferences;
@@ -9514,19 +9519,24 @@ namespace MWMechanics
             }
             else
                 references.reset();
+            return references ? &*references : nullptr;
+        };
+        const auto executeStep = [&](LiveActor& live, float duration) {
             struct ResetIndex
             {
                 const OblivionSavedReferenceIndex*& mSlot;
                 const OblivionSavedReferenceIndex* mPrevious;
                 ~ResetIndex() { mSlot = mPrevious; }
             } reset{mLowProcessReferenceIndex, mLowProcessReferenceIndex};
-            mLowProcessReferenceIndex = references ? &*references : nullptr;
+            mLowProcessReferenceIndex = currentReferences();
             executeUnloadedFixedStep(live, duration);
         };
         for (auto& [_, live] : mActors)
         {
             const MWWorld::Ptr actor = loadedPtrFor(live.mState.mActor);
-            if (actorIncapacitated(mWorld.getOblivionCombatService(), live.mState.mActor, actor))
+            if (actorIncapacitated(mWorld.getOblivionCombatService(), live.mState.mActor, actor,
+                    mWorld.mStore.search<ESM4::Npc>(live.mState.mBase))
+                || !mWorld.getOblivionReferenceEnabled(live.mState.mActor, currentReferences()).value_or(false))
                 continue;
             if (!actor.isEmpty())
             {
@@ -10296,7 +10306,8 @@ namespace MWMechanics
 
         const auto location = [this](const MWWorld::Ptr& reference) {
             const auto actor = mActors.find(actorKey(reference));
-            if (actor != mActors.end() && actor->second.mAbstractPositionDirty)
+            if (actor != mActors.end() && actor->second.mAbstractPositionDirty
+                && !actorIncapacitated(mWorld.getOblivionCombatService(), actor->first, reference))
             {
                 const auto& state = actor->second.mState;
                 const auto* cell = mWorld.mStore.search<ESM4::Cell>(state.mLastValidCell);
