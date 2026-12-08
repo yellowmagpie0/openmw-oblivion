@@ -21,10 +21,10 @@ the first reading checkpoint. Bendu took the Palace exit and used
 the Isles atlas to travel to the previously discovered Flooded Camp.
 Bendu followed the road south, escaped the Grummite archer near
 Xavara, and entered Xedilian at stage 15. The main save
-`ShiveringIslesPassedVestibule` in
-`isles-xedilian-recovery-warm-70` is past the first gate. Continue
-through the Grummites, return three Focus Crystals to their
-Judgment Nexuses, and activate the Resonator.
+`ShiveringIslesFirstNexus` in `isles-xedilian-atlas-fixed-71` is at
+stage 25 after the first Focus Crystal opened its gate. Continue
+through the trapped floor, return the two remaining Focus Crystals,
+and activate the Resonator.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -500,3 +500,25 @@ are in `isles-xedilian-atlas-fixed-71`. The runtime SHA-256 was
 All 2,441 engine tests passed in `xedilian-atlas-engine-01/verification.json`
 on source fingerprint
 `7755b158d9e6fbb8a9027555f0c572dfb31abc785ecdd7a8d75fdd4d0db5e615`.
+
+## First Judgment Nexus
+
+Bendu defeated the archer and shaman, then looted the Crystal Staff
+from the shaman. Its inventory script consumed the staff, added a
+Focus Crystal, and advanced *A Better Mousetrap* to stage 20. The
+first Judgment Nexus consumed the crystal, advanced to stage 25,
+and opened its linked gate. Bendu walked through the gate. See
+`xedilian-first-focus-crystal.json` and `xedilian-first-nexus.json`.
+
+In the same dungeon, a cast requested immediately after the previous
+cast completed could inherit its final animation frame and be
+rejected. The previous cast's remaining playback is now cleared before
+the new cast binds. Using the same approach save and repeated normal
+cast input, `isles-xedilian-cast-baseline-72` recorded three rejected
+Heal Minor Wounds casts across four releases. `isles-xedilian-cast-fixed-73`
+recorded four starts and four successful releases with no rejections.
+The fixed runtime SHA-256 was
+`deb5f5105a61f53c622c8b6982460e834ad9e5bdeed82f73df1225824e00dced`.
+All 2,441 engine tests passed in `xedilian-cast-engine-01/verification.json`
+on source fingerprint
+`b40d3b99bb54e28bf90db0e4cb80e4ebc2f6d0f108c2b39b7c493ed727b6aa4f`.

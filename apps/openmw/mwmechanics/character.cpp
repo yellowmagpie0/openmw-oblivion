@@ -2471,6 +2471,8 @@ namespace MWMechanics
             };
             if (requested && !service->findSpellCast(actor))
             {
+                // The last cast may have finished on the preceding frame, leaving its final pose bound.
+                stop();
                 const auto item = windows->getSelectedEnchantItem();
                 const auto* scroll = item.isEmpty() ? nullptr
                     : store.get<ESM4::Book>().search(item.getCellRef().getRefId());
