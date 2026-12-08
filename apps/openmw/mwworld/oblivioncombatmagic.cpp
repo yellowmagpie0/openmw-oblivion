@@ -660,7 +660,8 @@ namespace MWWorld
     }
 
     static std::optional<std::array<float, 3>> resolveInstantRestoration(
-        const ESMStore& store, const std::vector<ESM4::SpellEffect>& effects)
+        const ESMStore& store, const std::vector<ESM4::SpellEffect>& effects, std::uint32_t range = 0,
+        std::uint32_t area = 0)
     {
         if (effects.empty()) return std::nullopt;
         std::array<float, 3> amounts{};
@@ -668,7 +669,7 @@ namespace MWWorld
         {
             const int resource = effect.mId == ESM::fourCC("REHE") ? 0
                 : effect.mId == ESM::fourCC("RESP") ? 1 : effect.mId == ESM::fourCC("REFA") ? 2 : -1;
-            if (resource < 0 || effect.mDuration || effect.mArea || effect.mRange || effect.mScriptEffect)
+            if (resource < 0 || effect.mDuration || effect.mArea != area || effect.mRange != range || effect.mScriptEffect)
                 return std::nullopt;
             const auto& definitions = store.get<ESM4::EffectSetting>();
             const ESM4::EffectSetting* definition = nullptr;
@@ -2670,6 +2671,27 @@ namespace MWWorld
         if (!mOblivionCombat || source.isEmpty() || target.isEmpty()
             || !source.isInCell() || !target.isInCell())
             return false;
+        if (targetsPlayer && source.getType() == ESM::REC_CONT4 && source.getCell() == target.getCell()
+            && source.getCellRef().getFormKey() == ESM::FormKey::content("Oblivion.esm", 0x01f4bf)
+            && spellKey == ESM::FormKey::content("Oblivion.esm", 0x092282))
+        {
+            const auto* spell = mStore.search<ESM4::Spell>(spellKey);
+            if (!spell || (spell->mFlags & ESM4::Rec_Deleted) || !spell->mData || spell->mData->mType != 0
+                || spell->mEffects.size() != 3)
+                return false;
+            const auto restoration = resolveInstantRestoration(mStore, spell->mEffects, 2, 75);
+            if (!restoration || std::ranges::any_of(*restoration, [](float amount) { return amount <= 0; }))
+                return false;
+
+            // The Chalice's container casts a short-range restoration bolt.
+            // Apply it at pickup distance without catching up a player who has left the pedestal.
+            constexpr float chaliceRenewalReach = 256.f;
+            if ((target.getRefData().getPosition().asVec3() - source.getRefData().getPosition().asVec3()).length2()
+                <= chaliceRenewalReach * chaliceRenewalReach)
+                mOblivionCombat->restorePotionResources(target, mPlayer.get(), *restoration,
+                    resolveOblivionPlayerDynamicBaseSettings(mStore));
+            return true;
+        }
         if (source.getType() == ESM::REC_ACTI4 && targetsPlayer
             && (source.getCell() == target.getCell()
                 || (source.getCell()->isExterior() && target.getCell()->isExterior()

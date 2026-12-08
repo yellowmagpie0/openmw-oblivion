@@ -50,11 +50,12 @@ Emperor to gain Kithlan's confidence. Both advisors revealed Dunroot
 Burrow. The main course defeated the Elytra outside Dunroot and entered
 the Burrow after taking Felldew. The recovery branch earned a dose from
 the replacement Elytra and entered as well. The main course reached Kelp
-Fen at stage 45, cleared the Drone Tunnels, and entered the fourth
-level. Continue from `ShiveringIslesDunrootFourthLevelEntered` in
-`isles-addiction-kelp-fen-128` toward the Chalice. Both severe
-withdrawal abilities now reduce Health and attributes. The final
-penalty survives a fresh process and clears after another earned dose.
+Fen at stage 45, cleared the Drone Tunnels, and reached the Chalice tower.
+Continue from `ShiveringIslesDunrootChaliceRenewed` in
+`isles-addiction-chalice-verified-135` at stage 60. Bendu has the Chalice
+and can take the unlocked exit to return to Thadon. Both severe
+withdrawal abilities reduce Health and attributes. The final penalty
+survives a fresh process and clears after another earned dose.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -915,3 +916,31 @@ maximum Health to 110 and current Health to 91.79, restarted Euphoria,
 and retained quest stage 45. See
 `ShiveringIslesRuinousWithdrawalClearedByReplacementDose.json` from
 `isles-addiction-withdrawal-recovery-130`.
+
+### The Chalice of Reversal
+
+Bendu crossed the fourth level, defeated the Elytra near the tower door,
+and reached the tower at stage 50. The baseline physically took
+`0131c9` and saved one Chalice in Bendu's inventory. Its GameMode-only
+script still belonged to the placed reference, so the quest stayed at
+stage 50. See `ShiveringIslesDunrootChaliceTakenQuestStalled.json`.
+
+The first repair transferred the singleton's script on pickup. The quest
+advanced to stage 60, unlocked `01691d`, and advanced the obelisk quest to
+stage 35. The scripted cast from `01f4bf` still deferred, leaving Bendu
+wounded. See `isles-addiction-chalice-first-132`.
+
+The original game advanced to stage 60 and set Felldew state to -1 when
+the isolated probe put the Chalice in inventory. At the tower entrance
+Health stayed at 32. At the pedestal, about 105 units from the caster,
+the same check increased Health from 40 to 90. See
+`original-isles-chalice-131/stock-renewal-{position,pickup-result}.jpg`.
+The fork applies the winning Health, Magicka and Fatigue restoration
+within 256 units of the authored caster.
+
+The fresh pickup and the cold load of the stalled save each advanced to
+stage 60 with one carried script owner and an unlocked exit. The fresh
+replay reached 110 Health immediately after pickup. The stalled save
+recovered from 7.94 to 110 Health. See
+`ShiveringIslesDunrootChaliceRenewed.json` and
+`ShiveringIslesDunrootHeldChaliceRenewed.json`.
