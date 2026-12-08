@@ -1079,8 +1079,9 @@ namespace MWWorld
         if (owner.empty() && key.isContent() && ptr.getCell()->getCell()->isEsm4())
         {
             const auto& cell = ptr.getCell()->getCell()->getEsm4();
-            if (!cell.mOwner.isZeroOrUnset() && !oblivionActorHasCellOwnershipClaim(*this, getPlayerPtr(), *ptr.getCell()))
-                owner = ESM::RefId(cell.mOwner);
+            const auto cellOwner = getOblivionCellOwner(cell);
+            if (!cellOwner.isZeroOrUnset() && !oblivionActorHasCellOwnershipClaim(*this, getPlayerPtr(), *ptr.getCell()))
+                owner = ESM::RefId(cellOwner);
         }
         if (!owner.empty())
         {

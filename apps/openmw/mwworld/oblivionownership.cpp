@@ -100,7 +100,7 @@ namespace MWWorld
             keyFor(ref.getOwner()), ref.getNativeOwnershipRank().value_or(-1), keyFor(ref.getNativeOwnershipGlobal())};
         if (source.isInCell() && source.getCell()->getCell()->isEsm4())
             if (const auto* cell = mStore.get<ESM4::Cell>().search(source.getCell()->getCell()->getId()))
-                layers[2] = {resolver.toFormKey(cell->mOwner), cell->mOwnershipRank.value_or(-1),
+                layers[2] = {resolver.toFormKey(getOblivionCellOwner(*cell)), cell->mOwnershipRank.value_or(-1),
                     resolver.toFormKey(cell->mGlobal)};
         const auto ownership = ESM4::resolveOwnership(ESM4::OwnershipReferenceKind::Other, layers);
         if (ownership.mOwner.isNull()) return;
@@ -162,6 +162,37 @@ namespace MWWorld
         return true;
     }
 
+    ESM::FormId World::getOblivionCellOwner(const ESM4::Cell& cell) const
+    {
+        const auto* state = mPendingOblivionRuntimeState ? mPendingOblivionRuntimeState.get() : mOblivionRuntimeState.get();
+        if (state)
+            if (const auto owner = state->mCellOwners.find(cell.mFormKey); owner != state->mCellOwners.end())
+                return ESM::FormKeyResolver(mContentFiles).toFormId(owner->second).value();
+        return cell.mOwner;
+    }
+
+    bool World::setOblivionCellOwner(const ESM::FormKey& key, const ESM::FormKey& owner)
+    {
+        if (mGameProfile != ESM::GameProfile::Oblivion)
+            return false;
+        const auto* cell = mStore.search<ESM4::Cell>(key);
+        const auto* npc = mStore.search<ESM4::Npc>(owner);
+        const auto* faction = mStore.search<ESM4::Faction>(owner);
+        if (!cell || (cell->mFlags & ESM4::Rec_Deleted) || !owner.isContent()
+            || ((!npc || (npc->mFlags & ESM4::Rec_Deleted))
+                && (!faction || (faction->mFlags & ESM4::Rec_Deleted))))
+            return false;
+        if (mPendingOblivionRuntimeState)
+            throw std::logic_error("Cannot change cell ownership during runtime restoration");
+        if (!mOblivionRuntimeState)
+            mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        auto& owners = mOblivionRuntimeState->mCellOwners;
+        if (owners.size() >= 1'000'000 && !owners.contains(key))
+            throw std::length_error("Native cell owner overrides exceed the collection limit");
+        owners.insert_or_assign(key, owner);
+        return true;
+    }
+
     namespace
     {
         const ESM4::Npc& nativePlayerBase(const ESMStore& store)
@@ -212,7 +243,7 @@ namespace MWWorld
         {
             const auto* cell = store.get<ESM4::Cell>().search(reference.getCell()->getCell()->getId());
             if (!cell) throw std::invalid_argument("native reference ownership cell is unresolved");
-            owners[2] = ownerId(ESM::RefId(cell->mOwner));
+            owners[2] = ownerId(ESM::RefId(world.getOblivionCellOwner(*cell)));
         }
         const auto layer = ESM4::ownershipOwnerLayer(ESM4::OwnershipReferenceKind::Other,
             {!owners[0].isZeroOrUnset(), !owners[1].isZeroOrUnset(), !owners[2].isZeroOrUnset()});
@@ -258,8 +289,9 @@ namespace MWWorld
         if (!baseKey || !baseKey->isContent())
             throw std::invalid_argument("native CELL claim has no stable NPC base identity");
 
-        if (cell->mOwner.isZeroOrUnset()) return false;
-        const ESM::RefId owner(cell->mOwner);
+        const auto ownerId = world.getOblivionCellOwner(*cell);
+        if (ownerId.isZeroOrUnset()) return false;
+        const ESM::RefId owner(ownerId);
         if (!store.hasEsm4ContentRecord(owner))
             throw std::invalid_argument("native CELL claim has an unresolved owner");
         ESM4::OwnershipClaimInput input{};
@@ -280,7 +312,7 @@ namespace MWWorld
             if (!player || !(world.getOblivionPlayerFactionFlags(faction->mFormKey).value_or(0)
                     & static_cast<std::uint8_t>(ESM4::FactionFlag::PlayerExpelled)))
                 for (const auto& membership : world.getOblivionActorFactions(*baseKey))
-                    if (ESM::FormId::fromUint32(membership.faction) == cell->mOwner)
+                    if (ESM::FormId::fromUint32(membership.faction) == ownerId)
                     {
                         input.mActorFactionRank = membership.rank;
                         break;
@@ -332,7 +364,7 @@ namespace MWWorld
         if (door.isInCell() && door.getCell()->getCell()->isEsm4())
         {
             const auto& cell = door.getCell()->getCell()->getEsm4();
-            layers[2] = { resolver.toFormKey(cell.mOwner), cell.mOwnershipRank.value_or(-1),
+            layers[2] = { resolver.toFormKey(world.getOblivionCellOwner(cell)), cell.mOwnershipRank.value_or(-1),
                 resolver.toFormKey(cell.mGlobal) };
         }
 
@@ -387,9 +419,10 @@ namespace MWWorld
         input.mHasPermissionGlobal = !cell->mGlobal.isZeroOrUnset();
         if (input.mHasPermissionGlobal && !store.get<ESM4::GlobalVariable>().search(ESM::RefId(cell->mGlobal)))
             return std::nullopt;
-        if (!cell->mOwner.isZeroOrUnset())
+        const auto ownerId = world.getOblivionCellOwner(*cell);
+        if (!ownerId.isZeroOrUnset())
         {
-            const ESM::RefId owner(cell->mOwner);
+            const ESM::RefId owner(ownerId);
             if (!store.hasEsm4ContentRecord(owner))
                 return std::nullopt;
             if (const auto* ownerNpc = store.get<ESM4::Npc>().search(owner))
@@ -405,7 +438,7 @@ namespace MWWorld
                     for (const auto& membership : world.getOblivionActorFactions(player
                         ? world.getOblivionReferenceBaseKey(ESM::FormKey::dynamic("player", 1)).value_or(ESM::FormKey{})
                         : baseKey))
-                        if (ESM::FormId::fromUint32(membership.faction) == cell->mOwner)
+                        if (ESM::FormId::fromUint32(membership.faction) == ownerId)
                         {
                             input.mActorFactionRank = membership.rank;
                             break;

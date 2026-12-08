@@ -2200,6 +2200,13 @@ namespace ESM4
         for (const auto& [cell, flag] : mCellPublicFlags)
             if (!cell.isContent() || ESM::FormKey::deserialize(cell.serialize()) != cell)
                 throw std::runtime_error("Invalid cell public override identity");
+        checkSize(mCellOwners.size(), "cell owner overrides");
+        if (mVersion < 127 && !mCellOwners.empty())
+            throw std::runtime_error("Cell owner overrides require runtime schema 127");
+        for (const auto& [cell, owner] : mCellOwners)
+            if (!cell.isContent() || ESM::FormKey::deserialize(cell.serialize()) != cell
+                || !owner.isContent() || ESM::FormKey::deserialize(owner.serialize()) != owner)
+                throw std::runtime_error("Invalid cell owner override identity");
         checkSize(mPlayerFactionFlags.size(), "player faction flags");
         if (mVersion < 123 && !mPlayerFactionFlags.empty())
             throw std::runtime_error("Player faction flags require runtime schema 123");
@@ -4702,6 +4709,15 @@ namespace ESM4
                 writer.integer(flags);
             }
         }
+        if (mVersion >= 127)
+        {
+            writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mCellOwners.size()));
+            for (const auto& [cell, owner] : mCellOwners)
+            {
+                writeKey(writer, cell);
+                writeKey(writer, owner);
+            }
+        }
         std::vector<std::uint8_t> result = writer.take();
         if (result.size() > sMaximumPayloadSize)
             throw std::runtime_error("TES4 runtime-state payload exceeds the size limit");
@@ -6405,6 +6421,18 @@ namespace ESM4
                 if (i && !(result.mPlayerFactionFlags.rbegin()->first < faction))
                     throw std::runtime_error("Noncanonical player faction flag order");
                 result.mPlayerFactionFlags.emplace_hint(result.mPlayerFactionFlags.end(), std::move(faction), flags);
+            }
+        }
+        if (result.mVersion >= 127)
+        {
+            const auto count = reader.count();
+            for (std::uint32_t i = 0; i < count; ++i)
+            {
+                auto cell = readKey(reader);
+                auto owner = readKey(reader);
+                if (i && !(result.mCellOwners.rbegin()->first < cell))
+                    throw std::runtime_error("Noncanonical cell owner override order");
+                result.mCellOwners.emplace_hint(result.mCellOwners.end(), std::move(cell), std::move(owner));
             }
         }
         if (!reader.eof())
@@ -8380,6 +8408,14 @@ namespace ESM4
             for (auto it = mPlayerFactionFlags.begin(); it != mPlayerFactionFlags.end(); ++it)
                 stream << (it == mPlayerFactionFlags.begin() ? "\"" : ",\"")
                        << escapeJson(it->first.serialize()) << "\":" << static_cast<unsigned>(it->second);
+            stream << '}';
+        }
+        if (mVersion >= 127)
+        {
+            stream << ",\"cell_owners\":{";
+            for (auto it = mCellOwners.begin(); it != mCellOwners.end(); ++it)
+                stream << (it == mCellOwners.begin() ? "\"" : ",\"") << escapeJson(it->first.serialize())
+                       << "\":\"" << escapeJson(it->second.serialize()) << '"';
             stream << '}';
         }
         stream << "}";

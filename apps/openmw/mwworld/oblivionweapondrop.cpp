@@ -185,7 +185,9 @@ namespace MWWorld
                 {
                     const auto* cell = mStore.get<ESM4::Cell>().search(reference.mCell);
                     if (!cell) throw std::runtime_error("loose shield CELL owner is unresolved");
-                    layers[2].mOwner = resolver.toFormKey(cell->mOwner);
+                    const auto owner = state.mCellOwners.find(cell->mFormKey);
+                    layers[2].mOwner = owner != state.mCellOwners.end()
+                        ? owner->second : resolver.toFormKey(cell->mOwner);
                 }
                 const auto owner = ESM4::resolveOwnership(ESM4::OwnershipReferenceKind::Other,layers).mOwner;
                 if (!owner.isNull())
@@ -628,7 +630,8 @@ namespace MWWorld
                     || !e.actorBaseCurrent(store)
                     || !e.baseCurrent(store) || !e.selectionDefinitionsCurrent(store)
                     || store.get<ESM4::Cell>().search(e.mCellId) != e.mCellBase
-                    || e.mCellBase->mOwner != e.mCellOwner || e.mCellBase->mOwnershipRank != e.mCellRank
+                    || mWorld->getOblivionCellOwner(*e.mCellBase) != e.mCellOwner
+                    || e.mCellBase->mOwnershipRank != e.mCellRank
                     || store.get<ESM4::Npc>().search(ESM::RefId(e.mCellOwner)) != e.mCellNpcOwner
                     || store.get<ESM4::Faction>().search(ESM::RefId(e.mCellOwner)) != e.mCellFactionOwner
                     || store.get<ESM4::GlobalVariable>().search(ESM::RefId(e.mGlobalId)) != e.mGlobal
@@ -1166,7 +1169,8 @@ namespace MWWorld
                 throw std::invalid_argument("weapon drop has an unresolved native ownership global");
             placed.mFactionRank = source.getNativeOwnershipRank();
             if (placed.mFactionRank == -1) placed.mFactionRank.reset();
-            if (placed.mOwner.isZeroOrUnset() && !cell->mOwner.isZeroOrUnset()
+            const auto cellOwner = world.getOblivionCellOwner(*cell);
+            if (placed.mOwner.isZeroOrUnset() && !cellOwner.isZeroOrUnset()
                 && !oblivionActorHasCellOwnershipClaim(world, actor, *actor.getCell())) placed.mOwner = actorBaseId;
             if (armor) references.emplace_back(LiveCellRef<ESM4::Armor>(placed,armor));
             else references.emplace_back(LiveCellRef<ESM4::Weapon>(placed,weapon));
@@ -1262,8 +1266,8 @@ namespace MWWorld
                 actor, item, actor.getCell(), equipmentAnimation, std::move(carried), source, std::move(sourceAfter),
                 actor.getCellRef(), std::move(actorAfter), reference, request.mConditionAfterWear.has_value(),
                 request.mEnchantmentChargeAfter.has_value(), npc, weapon, cell,
-                store.get<ESM4::Npc>().search(ESM::RefId(cell->mOwner)),
-                store.get<ESM4::Faction>().search(ESM::RefId(cell->mOwner)), global, placed.mGlobal, cell->mOwner, cell->mOwnershipRank,
+                store.get<ESM4::Npc>().search(ESM::RefId(cellOwner)),
+                store.get<ESM4::Faction>().search(ESM::RefId(cellOwner)), global, placed.mGlobal, cellOwner, cell->mOwnershipRank,
                 {}, std::move(rawWorldModel), ESM::RefId(actorBaseId), ESM::RefId(placed.mBaseObj), cell->mId,
                 source.getRefId(), actor.getRefData().isEnabled(), armor ? armor->mFlags : weapon->mFlags,
                 armor ? armor->mArmorFlags : weapon->mData.type, armor ? armor->mData.health : weapon->mData.health,

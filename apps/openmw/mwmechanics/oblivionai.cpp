@@ -2562,7 +2562,7 @@ namespace MWMechanics
                     : mWorld.mStore.search<ESM4::Cell>(parameterKey);
                 const std::optional<ESM::FormId> factionId = resolver.toFormId(factionKey);
                 return value(cell != nullptr && factionId && subjectLocation->mCell == parameterKey
-                        && cell->mOwner == *factionId
+                        && mWorld.getOblivionCellOwner(*cell) == *factionId
                     ? 1.0
                     : 0.0);
             }
@@ -3541,7 +3541,7 @@ namespace MWMechanics
                     return value(0.0);
                 const std::optional<ESM::FormId> factionId
                     = ESM::FormKeyResolver(mWorld.mContentFiles).toFormId(factionKey);
-                return value(factionId && cell->mOwner == *factionId ? 1.0 : 0.0);
+                return value(factionId && mWorld.getOblivionCellOwner(*cell) == *factionId ? 1.0 : 0.0);
             }
             if (function == "GetInWorldspace")
             {
@@ -6613,9 +6613,9 @@ namespace MWMechanics
         if (cell.isNull())
             return false;
         const ESM4::Cell* record = mWorld.mStore.search<ESM4::Cell>(cell);
-        if (record == nullptr || record->mOwner == ESM::FormId{})
+        if (record == nullptr)
             return false;
-        const ESM::FormKey owner = ESM::FormKeyResolver(mWorld.mContentFiles).toFormKey(record->mOwner);
+        const ESM::FormKey owner = ESM::FormKeyResolver(mWorld.mContentFiles).toFormKey(mWorld.getOblivionCellOwner(*record));
         return hasDoorOwnershipPermission(live, owner, actor, cache);
     }
 
@@ -6939,7 +6939,8 @@ namespace MWMechanics
         const auto* cell = mWorld.mStore.search<ESM4::Cell>(live.mState.mCell);
         if (!cell)
             return {};
-        const bool sharedCell = cell->mOwner.isZeroOrUnset() || hasCellOwnershipPermission(live, live.mState.mCell, &actor);
+        const bool sharedCell = mWorld.getOblivionCellOwner(*cell).isZeroOrUnset()
+            || hasCellOwnershipPermission(live, live.mState.mCell, &actor);
         const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
         const auto origin = actor.getRefData().getPosition().asVec3();
         const auto& paths = mWorld.mStore.getOblivionPathgridService();

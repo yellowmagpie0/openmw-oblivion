@@ -36,6 +36,7 @@ namespace
         if (version >= 116) tail.insert(tail.end(), 4, 0); // Cell public overrides.
         if (version >= 118) tail.insert(tail.end(), 4, 0); // Player spell overrides.
         if (version >= 123) tail.insert(tail.end(), 4, 0); // Player faction flags.
+        if (version >= 127) tail.insert(tail.end(), 4, 0); // Cell owner overrides.
         return tail;
     }
 
@@ -633,9 +634,9 @@ namespace
         EXPECT_NE(restored.canonicalJson().find(
             "\"timed_effect\":{\"source\":\"content:oblivion.esm:019867\",\"remaining_seconds\":3.125}"), std::string::npos);
 
-        --state.mVersion;
+        state.mVersion = 125;
         EXPECT_THROW(state.serializeBinary(), std::runtime_error);
-        ++state.mVersion;
+        state.mVersion = ESM4::CurrentRuntimeStateVersion;
         script.mContext = ESM::FormKey::content("Oblivion.esm", 0x1fc41);
         EXPECT_THROW(state.serializeBinary(), std::runtime_error);
     }

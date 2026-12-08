@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 126
+CURRENT_VERSION = 127
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -699,6 +699,12 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             or (public_cells and state["schema_version"] < 116)
             or any(not _canonical_content_key(key) or type(flag) is not bool for key, flag in public_cells.items())):
         raise RuntimeStateError("Invalid cell public overrides")
+    cell_owners = state.get("cell_owners", {})
+    if (not isinstance(cell_owners, dict) or len(cell_owners) > MAX_COLLECTION
+            or (cell_owners and state["schema_version"] < 127)
+            or any(not _canonical_content_key(cell) or not _canonical_content_key(owner)
+                   for cell, owner in cell_owners.items())):
+        raise RuntimeStateError("Invalid cell owner overrides")
     spell_overrides = state.get("player_spell_overrides", {})
     if (not isinstance(spell_overrides, dict) or len(spell_overrides) > MAX_COLLECTION
             or (spell_overrides and state["schema_version"] < 118)
@@ -4201,6 +4207,17 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
             faction_flags[faction] = flags
             previous = order
         result["player_faction_flags"] = faction_flags
+    if version >= 127:
+        cell_owners = {}
+        previous = None
+        for _ in range(reader.count()):
+            cell, owner = reader.string(), reader.string()
+            order = _global_identity(cell)
+            if previous is not None and order <= previous:
+                raise RuntimeStateError("Noncanonical cell owner override order")
+            cell_owners[cell] = owner
+            previous = order
+        result["cell_owners"] = cell_owners
     _validate_basic_state(result)
     if reader.offset != len(payload):
         raise RuntimeStateError("TES4 runtime-state payload has trailing data")
@@ -5244,6 +5261,12 @@ def encode_payload(state: dict[str, Any]) -> bytes:
         for faction in sorted(faction_flags, key=_global_identity):
             writer.string(faction)
             writer.pack("<B", faction_flags[faction])
+    if version >= 127:
+        cell_owners = state.get("cell_owners", {})
+        writer.pack("<I", len(cell_owners))
+        for cell in sorted(cell_owners, key=_global_identity):
+            writer.string(cell)
+            writer.string(cell_owners[cell])
     return writer.finish()
 
 
@@ -5724,6 +5747,7 @@ def write_save(source: Path, destination: Path, state: dict[str, Any]) -> None:
     player.setdefault("character_generation_flags", 0)
     state.setdefault("native_player_furniture", None)
     state.setdefault("cell_public_flags", {})
+    state.setdefault("cell_owners", {})
     state.setdefault("player_faction_flags", {})
     state["schema_version"] = CURRENT_VERSION
     state.setdefault("native_crime", crime_io.empty_state())
@@ -5813,6 +5837,7 @@ def mutate_for_acceptance(state: dict[str, Any], label: str) -> dict[str, Any]:
     _upgrade_melee_input_release(result)
     result.setdefault("native_player_furniture", None)
     result.setdefault("cell_public_flags", {})
+    result.setdefault("cell_owners", {})
     result.setdefault("player_faction_flags", {})
     result.setdefault("player_spell_overrides", {})
     result["schema_version"] = CURRENT_VERSION

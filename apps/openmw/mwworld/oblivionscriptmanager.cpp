@@ -4656,6 +4656,20 @@ namespace MWWorld
             trace("setcellpublicflag cell=" + cell->serialize() + " public=" + std::to_string(flag));
             return std::int64_t(0);
         }
+        if (name == "setcellownership")
+        {
+            const auto cell = keyFromValue(argument(0));
+            const auto requestedOwner = argument(1);
+            const bool defaultOwner = arguments.size() < 2 || requestedOwner == ObScript::Value(std::int64_t(0))
+                || requestedOwner == ObScript::Value(0.0);
+            const auto owner = defaultOwner
+                ? mWorld.getOblivionReferenceBaseKey(ESM::FormKey::dynamic("player", 1))
+                : keyFromValue(requestedOwner);
+            if (arguments.size() > 2 || !cell || !owner || !mWorld.setOblivionCellOwner(*cell, *owner))
+                throw ObScript::RuntimeError("OBSV117", "SetCellOwnership requires a cell and optional NPC/faction owner", name);
+            trace("setcellownership cell=" + cell->serialize() + " owner=" + owner->serialize());
+            return std::int64_t(0);
+        }
         if (name == "isindangerouswater")
             return std::int64_t(oblivionActorInDangerousWater(mWorld, objectPtr()));
         if (name == "getinsamecell")

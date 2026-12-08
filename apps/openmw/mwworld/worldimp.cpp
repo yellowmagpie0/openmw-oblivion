@@ -2328,6 +2328,7 @@ namespace MWWorld
             state.mPlayerSpellOverrides = mOblivionRuntimeState->mPlayerSpellOverrides;
             state.mQuestBookFlags = mOblivionRuntimeState->mQuestBookFlags;
             state.mCellPublicFlags = mOblivionRuntimeState->mCellPublicFlags;
+            state.mCellOwners = mOblivionRuntimeState->mCellOwners;
             state.mIgnoreFriendlyHits = mOblivionRuntimeState->mIgnoreFriendlyHits;
             state.mPlayer.mAwardedSkillBooks = mOblivionRuntimeState->mPlayer.mAwardedSkillBooks;
             state.mDispositionModifiers = mOblivionRuntimeState->mDispositionModifiers;
@@ -8614,6 +8615,16 @@ namespace MWWorld
             const auto* cell = mStore.search<ESM4::Cell>(key);
             if (!cell || (cell->mFlags & ESM4::Rec_Deleted))
                 throw std::runtime_error("Public flag override has no winning cell: " + key.serialize());
+        }
+        for (const auto& [key, owner] : state.mCellOwners)
+        {
+            const auto* cell = mStore.search<ESM4::Cell>(key);
+            const auto* npc = mStore.search<ESM4::Npc>(owner);
+            const auto* faction = mStore.search<ESM4::Faction>(owner);
+            if (!cell || (cell->mFlags & ESM4::Rec_Deleted)
+                || ((!npc || (npc->mFlags & ESM4::Rec_Deleted))
+                    && (!faction || (faction->mFlags & ESM4::Rec_Deleted))))
+                throw std::runtime_error("Cell owner override has an unresolved cell or owner: " + key.serialize());
         }
         validateOblivionSelfScrollEffects(mStore, state);
         validateOblivionFortifyEffects(mStore, state);

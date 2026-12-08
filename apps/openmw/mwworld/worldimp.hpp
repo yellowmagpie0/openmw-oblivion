@@ -532,6 +532,8 @@ namespace MWWorld
         void recordOblivionFactionTheft(const Ptr& source);
         std::uint16_t getOblivionCellFlags(const ESM4::Cell& cell) const;
         bool setOblivionCellPublicFlag(const ESM::FormKey& cell, bool flag);
+        ESM::FormId getOblivionCellOwner(const ESM4::Cell& cell) const;
+        bool setOblivionCellOwner(const ESM::FormKey& cell, const ESM::FormKey& owner);
         bool setOblivionAlerted(const ESM::FormKey& actor, std::int32_t value);
         bool getOblivionAlerted(const ESM::FormKey& actor) const;
         std::optional<bool> getOblivionVampire(const ESM::FormKey& actor) const;

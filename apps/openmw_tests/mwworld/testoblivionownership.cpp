@@ -14,6 +14,7 @@
 #include "apps/openmw/mwworld/obliviontrespass.hpp"
 #include "apps/openmw/mwworld/oblivionprofileservices.hpp"
 #include "apps/openmw/mwworld/oblivioninteraction.hpp"
+#include "apps/openmw/mwworld/oblivionownership.hpp"
 #include <components/esm4/loadachr.hpp>
 #include "apps/openmw/mwclass/npc.hpp"
 #include "apps/openmw/mwclass/esm4npc.hpp"
@@ -402,6 +403,36 @@ TEST(OblivionOwnership, ScriptedPublicCellChangesTrespassAndPersistsBothFlagValu
     const auto decoded = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
     EXPECT_FALSE(decoded.mCellPublicFlags.at(house));
     EXPECT_TRUE(decoded.mCellPublicFlags.at(otherHouse));
+}
+
+TEST(OblivionOwnership, ScriptedCellOwnerGrantsPlayerAccessAndPersists)
+{
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, packageDoorRecords(0xb03), 11);
+    auto& world = fixture.mWorld;
+    setupPlayer(world);
+    const auto house = key(0xb00);
+    const auto* cell = world.getStore().search<ESM4::Cell>(house);
+    ASSERT_NE(cell, nullptr);
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    const auto& room = world.getWorldModel().getCell(ESM::RefId(cell->mId));
+    const auto player = world.getPlayerPtr();
+    auto& host = *world.getOblivionScriptManager();
+    EXPECT_EQ(MWWorld::oblivionActorTrespassing(world, player, {}, house), true);
+    EXPECT_FALSE(MWWorld::oblivionActorHasCellOwnershipClaim(world, player, room));
+
+    host.call("SetCellOwnership", {}, {ref(0xb00)}, {}, {});
+    EXPECT_EQ(world.getOblivionCellOwner(*cell), resolver.toFormId(key(0x800)));
+    EXPECT_EQ(MWWorld::oblivionActorTrespassing(world, player, {}, house), false);
+    EXPECT_TRUE(MWWorld::oblivionActorHasCellOwnershipClaim(world, player, room));
+    const auto state = world.captureOblivionRuntimeState();
+    const auto decoded = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
+    EXPECT_EQ(decoded.mCellOwners.at(house), key(0x800));
+
+    host.call("SetCellOwnership", {}, {ref(0xb00), ref(0xb03)}, {}, {});
+    EXPECT_EQ(world.getOblivionCellOwner(*cell), resolver.toFormId(key(0xb03)));
+    EXPECT_EQ(MWWorld::oblivionActorTrespassing(world, player, {}, house), true);
+    EXPECT_THROW(host.call("SetCellOwnership", {}, {ref(0xb00), ref(0xb01)}, {}, {}), ObScript::RuntimeError);
+    EXPECT_EQ(world.getOblivionCellOwner(*cell), resolver.toFormId(key(0xb03)));
 }
 
 TEST(OblivionOwnership, PackageArrivalUsesAiCellAndChangesOnlyOwnedBoundaryLocks)

@@ -9,15 +9,19 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-Both Great Torch braziers have been lit in separate runs. Mania reached
-Thadon's feast at stage 35. Resume the feast from
-`ShiveringIslesThadonFeastTableArrival` and replay the missed-feast
-outcome from `ShiveringIslesThadonMealAndWineDrugged`, both in
-`isles-mania-silo-ladder-recovery-231`. Dementia reached Xirethard at
-stage 28 on the Kithlan-only route. Pursue Syl from
-`ShiveringIslesSylTunnelEntered` in `isles-dementia-ritual-anya-232`.
-`ShiveringIslesDementiaMorningCourt` in `isles-dementia-ritual-syl-228`
-preserves the choice of whom to recruit first. The other Cylarne battle continues
+Both Great Torch braziers have been lit in separate runs. The attended
+Mania feast reached *Retaking the Fringe* at stage 5 and the Duke's
+Quarters transfer survived a cold load. The handoff save is
+`ShiveringIslesManiaQuartersTransferred` in
+`isles-mania-quarters-transfer-241`. Verify the three authored Xeddefen
+interior resets before closing the Fringe handoff. The missed feast
+reached the blood collection at stage 45. On the Kithlan-only course,
+Bendu took Syl's heart and entered the Subterrane at stage 35. Resume
+`ShiveringIslesXirethardSubterraneEntered` in
+`isles-dementia-syl-combat-retry-240` to continue toward the Sacellum.
+`ShiveringIslesDementiaMorningCourt` in
+`isles-dementia-ritual-syl-228` preserves the recruitment choice.
+The other Cylarne battle continues
 from `ShiveringIslesSeducerCounterattackSecondGuardFelled` in
 `isles-ulfri-counterattack-retry-225`. Verify Ulfri's victory and both
 succession endings before consolidating at *Retaking the Fringe*.
@@ -1796,6 +1800,48 @@ Bendu returned to the House of Mania in time for Gundlar to serve the
 meal. Stage 35 disabled movement and Thadon's speech began. The
 Gamescope session ended during the speech after a libei event error.
 
+The cold replay in `isles-mania-feast-stage35-cold-233` resumed the
+speech, played Thadon's collapse, and restored controls at stage 40.
+Bendu collected Thadon's blood, offered it at the altar, heard Dervenin
+proclaim him Duke of Mania, and witnessed Syl's departure. Sheogorath
+awarded the Ring of Lordship and the power to summon a Golden Saint.
+The handoff save records stage 200 and *Retaking the Fringe* stage 5,
+with SHA-256
+`8aa8ab18cae70d9ff12d117598067ff72250a1994a2bae55a060dd8b205f0087`.
+The runtime trace showed that the stage 200 result stopped at
+`SetCellOwnership SENSDukesQuarters`. This also interrupted the
+subsequent cleanup of Thadon and the served meal.
+
+The original `SetCellOwnership` command defaults to the player base
+when the owner is omitted. Its executable handler writes the owner to
+the cell and preserves the rank and permission global. The fork now
+saves these ownership changes and uses them in trespass, acquisition,
+and AI ownership queries. The stage 200 replay in
+`isles-mania-quarters-transfer-241` assigned Duke's Quarters `04fe1b`
+to the player `000007`, disabled Thadon and the tray, and advanced
+*Retaking the Fringe* to stage 5. The save SHA-256 is
+`048e550a706956d37ac1eb3ea5b0b1de610f9f0e954c03e45c587be3d634135c`.
+The independent save read and fresh process in
+`isles-mania-quarters-transfer-cold-242` agreed on those values.
+The game binary SHA-256 was
+`89dc6d18abd69613d8c2d0f2987c1964310262718736121b52a637b982bd8bd2`.
+All 2,446 engine tests and 3,370 component tests matched their exact
+inventories in `mania-cell-ownership-integration-03/verification-post-run.json`.
+The Fringe result then reported unsupported `ResetInterior` for
+Xeddefen after switching the quest's world markers and doors.
+
+In the missed-feast replay, Bendu stayed in the Palace Grounds until
+Thadon died. Gundlar finished serving after midnight, so the authored
+offscreen check fired the following evening. Bendu returned at stage 35
+and received the late-arrival journal entry, then took blood from the
+body at stage 45. `ShiveringIslesMissedFeastBloodCollected` in
+`isles-mania-missed-feast-236` has SHA-256
+`88e3362f01c07337d4aae93e32664a86d374cf05553d7d6c4895fe7d0ebb675b`.
+In the console-prepared original-game fixture, a six-hour wait from
+18:43 left Thadon alive after midnight. The next evening, Gundlar was
+in the House of Mania, and a later wait left Thadon dead offscreen.
+See `original-isles-feast-wait-237` for the screenshots and input hashes.
+
 In Dementia, Voice of the Emperor persuaded Kithlan to hand over his
 key. Anya's disposition reached 57 after the same spell, short of the
 authored threshold of 60. Bendu proceeded with Kithlan alone, defeated
@@ -1804,3 +1850,18 @@ he activated the Bust of Sheogorath and took the exposed ladder into
 Xirethard. `ShiveringIslesSylTunnelEntered` records stage 28 and the
 first Xirethard cell, with SHA-256
 `7ca4a7a67371afa932becb76fea72b539e25e7b96813e04af8a3478a86b0a126`.
+
+The already-promoted campaign save carried the same missing leveled
+equipment previously found at Cylarne. A replay copy took the
+inventory additions from the migration of the common version 90
+ancestor for 13 Xirethard actors whose stock still matched that
+ancestor. `xirethard-legacy-gear.json` records the additions and both
+source hashes. In `isles-dementia-xirethard-equipment-235` the first
+guard wore her armor and landed blows with a Dark Shortsword.
+Bendu defeated her and one archer before crossing the upper bridge.
+Bendu used both Xirethard Depths switches and crossed their opened
+walls. On the second attempt at the royal chamber he defeated Syl and
+one guard with Dawnfang, took the heart from Syl's inventory, and
+escaped through the eastern door. `ShiveringIslesSylHeartCollected`
+records stage 35 in `isles-dementia-syl-combat-retry-240`, with SHA-256
+`b02dfd7c74ef0e22927c246eaa499bdc7fd73bb2dec09382b41c35cdd790ca16`.
