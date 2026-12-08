@@ -115,7 +115,15 @@ TEST(OblivionOwnership, ScriptOwnerUsesFactionOrNpcBaseAndSurvivesNativeEncoding
         auto& host = *world.getOblivionScriptManager();
         ESM::FormKeyResolver resolver(world.getContentFiles());
         const auto placed = *resolver.toFormId(key(0xb02));
+        const auto isOwner = [&](const std::vector<ObScript::Value>& arguments) {
+            return ObScript::asInteger(host.call("IsOwner", ref(0xb02), arguments, {}, {}));
+        };
+        EXPECT_EQ(isOwner({ref(0xb03)}), 0);
+        EXPECT_EQ(isOwner({}), 0);
         EXPECT_EQ(ObScript::asInteger(host.call("SetOwnership", ref(0xb02), {ref(0xb03)}, {}, {})), 0);
+        EXPECT_EQ(isOwner({ref(0xb03)}), 1);
+        EXPECT_EQ(isOwner({ref(0xb02)}), 0);
+        EXPECT_EQ(isOwner({}), 0);
         const auto ptr = world.getWorldModel().getPtr(placed);
         ASSERT_FALSE(ptr.isEmpty());
         EXPECT_EQ(ptr.getCellRef().getOwner(), ESM::RefId(*resolver.toFormId(key(0xb03))));
@@ -129,6 +137,9 @@ TEST(OblivionOwnership, ScriptOwnerUsesFactionOrNpcBaseAndSurvivesNativeEncoding
         for (const auto& arguments : {std::vector<ObScript::Value>{}, std::vector<ObScript::Value>{std::int64_t{0}}})
         {
             host.call("SetOwnership", ref(0xb02), arguments, {}, {});
+            EXPECT_EQ(isOwner(arguments), 1);
+            EXPECT_EQ(isOwner({ref(0x800)}), 1);
+            EXPECT_EQ(isOwner({ref(0xb03)}), 0);
             EXPECT_EQ(ptr.getCellRef().getOwner(), ESM::RefId(*resolver.toFormId(key(0x800))));
             state = world.captureOblivionRuntimeState();
             restored = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
@@ -136,6 +147,9 @@ TEST(OblivionOwnership, ScriptOwnerUsesFactionOrNpcBaseAndSurvivesNativeEncoding
             ASSERT_NE(current, restored.mReferences.end());
             EXPECT_EQ(current->mOwner, key(0x800));
         }
+        host.call("ClearOwnership", ref(0xb02), {}, {}, {});
+        EXPECT_EQ(isOwner({}), 0);
+        EXPECT_EQ(isOwner({ref(0xb03)}), 0);
     }
 }
 

@@ -99,8 +99,7 @@ The main course reported to Sheogorath and reached stage 8 of
 passed the Order obelisk on the northern road. Resume from
 `ShiveringIslesCylarneRoadLeg154` in
 `isles-cold-flame-road-render-fixed-185` and follow the road to
-Cylarne. The nearby Order priest's ownership check remains open,
-along with both factions' routes to lighting the Flame.
+Cylarne. Both factions' routes to lighting the Flame remain open.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -1493,3 +1492,35 @@ All 2,444 engine tests passed in
 `cold-flame-render-effect-engine-01/verification.json` with source
 fingerprint
 `844ec5b0b2ce1b79dc2238abed69d3ddeae433662527689b9844486c7b46c216`.
+
+A second cold crossing in `isles-cold-flame-obelisk-second-crossing-188`
+played the shock effect and saved across the same stretch.
+`ShiveringIslesNorthernRoadRepeatedCrossing` has SHA-256
+`b5343e0252c2115cdd385bcbb0ebcfe8896e73b091188fe1408f243d5ac636fa`
+and retains stage 8.
+
+### The Order priest's obelisk ownership check
+
+The priest's script uses the obelisk's explicit faction owner to decide
+whether the obelisk is deactivated. An unsupported `IsOwner` aborted
+the script each frame, including its shield and resurrection decisions.
+The command now compares the reference's explicit owner against the
+requested form. With no argument it checks the player's NPC base.
+
+The original 1.2.0416 command table entry at `00B0F430` maps `IsOwner`
+to execution at `00500570` and evaluation at `004F8AD0`.
+Sixteen original instruction cases exercised matching, mismatched and
+absent owners, the omitted player owner and a missing subject.
+The probe stubbed argument extraction, the ExtraData lookup and the
+player-base virtual getter. See `original-isowner.json`.
+
+In `isles-cold-flame-isowner-190`, the repaired runtime cold-loaded
+the pre-obelisk save and ran six ownership checks in the authored
+script before the observation snapshot. Neither the snapshot nor the
+runtime log recorded an ownership diagnostic. The test also verifies
+the query after changing and clearing ownership with shifted content
+indices. All 2,444 engine tests passed in
+`cold-flame-isowner-engine-01/verification.json` with fingerprint
+`322cfd5c0a82932726ef3907b70f1a31fbd9783dc2d7e2897a8030a58e55341b`
+and runtime SHA-256
+`ded595df30a35345343569f8fec38938d9e8046ac28058003cdcab33fd8476ef`.

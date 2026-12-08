@@ -4607,6 +4607,31 @@ namespace MWWorld
             return std::int64_t(!left.isEmpty() && !right.isEmpty() && left.getCell() == right.getCell());
         }
 
+        if (name == "isowner")
+        {
+            const auto requestedOwner = argument(0);
+            const bool defaultOwner = arguments.empty() || requestedOwner == ObScript::Value(std::int64_t(0))
+                || requestedOwner == ObScript::Value(0.0);
+            const auto owner = defaultOwner
+                ? mWorld.getOblivionReferenceBaseKey(ESM::FormKey::dynamic("player", 1))
+                : keyFromValue(requestedOwner);
+            if (!owner || owner->isNull())
+                return std::int64_t(0);
+
+            // Oblivion compares the reference's explicit owner form, including
+            // faction ownership on obelisks. Cell ownership and faction rank
+            // are irrelevant to this query.
+            const auto ownerId = mResolver.toFormId(*owner);
+            if (!ownerId || !ownerId->hasContentFile())
+                return std::int64_t(0);
+            const auto reference = objectKey();
+            if (const Ptr ptr = ptrFor(reference); !ptr.isEmpty())
+                return std::int64_t(ptr.getCellRef().getOwner() == ESM::RefId(*ownerId));
+            if (const auto* saved = std::as_const(*this).referenceState(reference))
+                return std::int64_t(saved->mOwner == owner);
+            const auto* placed = mStore.search<ESM4::Reference>(reference);
+            return std::int64_t(placed && placed->mOwner == *ownerId);
+        }
         if (name == "clearownership")
         {
             const auto reference = objectKey();
