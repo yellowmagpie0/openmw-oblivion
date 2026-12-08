@@ -156,6 +156,8 @@ def creature_gamepad_setup_only(manifest):
 def is_current_fixture_schema(target, current, minimum):
     """Admit reviewed current schemas without duplicating version lists.
 
+    Version 126 preserves timed self effects with their script locals.
+    Copies retain their sources and remaining durations without starting them again.
     Version 125 preserves scripted poison on arrows in flight. Older arrows
     carry no poison.
     Version 124 preserves timed Player Fortify effects. Older seeds have none.
@@ -219,7 +221,7 @@ def is_current_fixture_schema(target, current, minimum):
     Each fixture retains its own minimum schema and complete state assertions.
     """
     return (type(target) is int and type(current) is int and type(minimum) is int
-            and target == current and minimum <= target <= 125)
+            and target == current and minimum <= target <= 126)
 
 
 def creature_passive_course_state(state, actor, abilities, *, stage):

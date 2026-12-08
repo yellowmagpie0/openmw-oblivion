@@ -620,6 +620,26 @@ namespace
         EXPECT_EQ(restored.canonicalJson(), state.canonicalJson());
     }
 
+    TEST(ESM4RuntimeState, TimedSelfEffectRoundTripsWithItsLocals)
+    {
+        auto state = makeState();
+        auto& script = state.mScriptInstances.front();
+        script.mContext = state.mPlayer.mReference;
+        script.mTimedEffect = ESM4::RuntimeTimedScriptEffect{ ESM::FormKey::content("Oblivion.esm", 0x19867), 3.125 };
+        const auto bytes = state.serializeBinary();
+        const auto restored = ESM4::RuntimeState::deserializeBinary(bytes);
+        EXPECT_EQ(restored.mScriptInstances, state.mScriptInstances);
+        EXPECT_EQ(restored.serializeBinary(), bytes);
+        EXPECT_NE(restored.canonicalJson().find(
+            "\"timed_effect\":{\"source\":\"content:oblivion.esm:019867\",\"remaining_seconds\":3.125}"), std::string::npos);
+
+        --state.mVersion;
+        EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+        ++state.mVersion;
+        script.mContext = ESM::FormKey::content("Oblivion.esm", 0x1fc41);
+        EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+    }
+
     TEST(ESM4RuntimeState, CanonicalPositionsPreserveBinaryNegativeZeroForPlayerReferencesAndAi)
     {
         for (unsigned component = 0; component != 6; ++component)

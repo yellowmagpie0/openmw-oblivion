@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 125
+CURRENT_VERSION = 126
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -2851,6 +2851,14 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             raise RuntimeStateError("TES4 runtime-state script local list exceeds the size limit")
         for value in locals_:
             _write_script_value(_Writer(), value)
+        if "timed_effect" in script:
+            effect = script["timed_effect"]
+            if (version < 126 or identity[1] != state["player"]["reference"]
+                    or not isinstance(effect, dict) or set(effect) != {"source", "remaining_seconds"}
+                    or not _canonical_content_key(effect["source"])
+                    or type(effect["remaining_seconds"]) not in (int, float)
+                    or not math.isfinite(effect["remaining_seconds"]) or effect["remaining_seconds"] < 0):
+                raise RuntimeStateError("Invalid timed TES4 script effect")
     quest_keys: set[str] = set()
     for quest in quests:
         key = str(quest.get("quest", "null"))
@@ -3235,12 +3243,19 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
             on_load = reader.unpack("<B")
             if on_load > 1:
                 raise RuntimeStateError("Invalid TES4 runtime-state OnLoad flag")
-            result["script_instances"].append({
+            script = {
                 "unit": unit,
                 "context": context,
                 "on_load_fired": bool(on_load),
                 "locals": [_script_value(reader) for _ in range(reader.count())],
-            })
+            }
+            if version >= 126:
+                timed = reader.unpack("<B")
+                if timed > 1:
+                    raise RuntimeStateError("Invalid TES4 timed script effect flag")
+                if timed:
+                    script["timed_effect"] = {"source": reader.string(), "remaining_seconds": reader.unpack("<d")}
+            result["script_instances"].append(script)
         seen_quests: set[str] = set()
         for _ in range(reader.count()):
             quest = reader.string()
@@ -4299,6 +4314,12 @@ def encode_payload(state: dict[str, Any]) -> bytes:
             writer.pack("<I", len(script["locals"]))
             for value in script["locals"]:
                 _write_script_value(writer, value)
+            if version >= 126:
+                effect = script.get("timed_effect")
+                writer.pack("<B", int(effect is not None))
+                if effect is not None:
+                    writer.string(effect["source"])
+                    writer.pack("<d", effect["remaining_seconds"])
         quests = sorted(state.get("quests", []), key=lambda item: item["quest"])
         writer.pack("<I", len(quests))
         for quest in quests:

@@ -50,6 +50,10 @@ namespace MWWorld
     bool releaseOblivionPilgrimsGrace(World& world, const ESM4::Spell& spell);
     bool supportsOblivionBlessingOfTalos(const ESMStore& store, const ESM4::Spell& spell);
     bool releaseOblivionBlessingOfTalos(World& world, const ESM4::Spell& spell);
+    inline const ESM::FormKey sSummonHaskillSpell = ESM::FormKey::content("Oblivion.esm", 0x19867);
+    inline const ESM::FormKey sSummonHaskillScript = ESM::FormKey::content("Oblivion.esm", 0x19864);
+    const ESM4::SpellEffect* resolveOblivionSummonHaskill(const ESM4::Spell& spell);
+    void playOblivionSummonHaskillCastSound(World& world, const ESM4::SpellEffect& effect);
     struct OblivionBuoyancy
     {
         float mFeather;

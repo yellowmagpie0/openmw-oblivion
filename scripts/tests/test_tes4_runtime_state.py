@@ -2061,6 +2061,30 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         decoded = state_io.decode_payload(state_io.encode_payload(invalid))
         self.assertEqual(decoded["quests"][0]["completed_stages"], [19])
 
+    def test_timed_script_effect_round_trip_and_rejects_invalid_owners(self):
+        state = make_state()
+        state["schema_version"] = 126
+        state["ai_rng_state"] = 1
+        script = state["script_instances"][0]
+        script["context"] = state["player"]["reference"]
+        script["timed_effect"] = {"source": "content:oblivion.esm:019867", "remaining_seconds": 3.125}
+        self.assertEqual(state_io.decode_payload(state_io.encode_payload(state))["script_instances"], [script])
+
+        for version, context, source, remaining in (
+            (125, script["context"], script["timed_effect"]["source"], 3.125),
+            (126, "content:oblivion.esm:01fc41", script["timed_effect"]["source"], 3.125),
+            (126, script["context"], "null", 3.125),
+            (126, script["context"], script["timed_effect"]["source"], float("inf")),
+            (126, script["context"], script["timed_effect"]["source"], -1),
+        ):
+            with self.subTest(version=version, context=context, source=source, remaining=remaining):
+                invalid = copy.deepcopy(state)
+                invalid["schema_version"] = version
+                invalid["script_instances"][0]["context"] = context
+                invalid["script_instances"][0]["timed_effect"] = {"source": source, "remaining_seconds": remaining}
+                with self.assertRaisesRegex(state_io.RuntimeStateError, "Invalid timed TES4 script effect"):
+                    state_io.encode_payload(invalid)
+
     def test_inventory_rejects_conflicts_duplicate_hotkeys_and_bad_metadata(self) -> None:
         for field, value, message in (
             ("charge", float("nan"), "metadata"),

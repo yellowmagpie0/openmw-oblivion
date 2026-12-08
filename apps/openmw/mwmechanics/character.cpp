@@ -2463,8 +2463,13 @@ namespace MWMechanics
         if (!requested && !service->findSpellCast(actor)) { stop(); return false; }
         const auto windows = MWBase::Environment::get().getWindowManager();
         const auto& store = world->getStore();
+        auto* const summonScripts = world->getOblivionScriptManager();
         try
         {
+            const auto summonHaskillEffect = [&](const ESM4::Spell* spell) {
+                const auto* effect = spell ? MWWorld::resolveOblivionSummonHaskill(*spell) : nullptr;
+                return effect && summonScripts && summonScripts->supportsSummonHaskill() ? effect : nullptr;
+            };
             const auto ownsSpell = [&](const ESM::FormKey& key) {
                 const auto spells = world->getOblivionPlayerKnownSpells();
                 return std::ranges::find(spells, key) != spells.end();
@@ -2493,6 +2498,7 @@ namespace MWMechanics
                 const bool buoyancy = spell && MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
                 const bool touchCharm = spell && MWWorld::supportsOblivionCaptivate(store, *spell);
                 const bool touchRestoration = spell && MWWorld::resolveOblivionTouchRestoration(*spell);
+                const bool summonHaskill = summonHaskillEffect(spell);
                 float cost = 0.f;
                 if (scroll)
                 {
@@ -2507,7 +2513,7 @@ namespace MWMechanics
                     }
                     if (!spell || !ownsSpell(*key)
                         || (!target && !greaterPower && !talosPower && !buoyancy && !touchCharm && !touchRestoration
-                            && !MWWorld::resolveOblivionSpellRestoration(store, *spell)))
+                            && !summonHaskill && !MWWorld::resolveOblivionSpellRestoration(store, *spell)))
                     {
                         windows->messageBox("Select a supported spell or scroll from the magic menu.");
                         return false;
@@ -2525,7 +2531,7 @@ namespace MWMechanics
                         }
                     }
                     const std::uint8_t skill = touchCharm ? 23 : (open || buoyancy) ? 20 : target ? 22 : 25;
-                    if (!greaterPower && !talosPower && (spell->mData->mLevel > 4
+                    if (!greaterPower && !talosPower && !summonHaskill && (spell->mData->mLevel > 4
                         || service->getPlayerIntegerValue(skill) < int(spell->mData->mLevel * 25)))
                     {
                         windows->messageBox(open || buoyancy ? "Your Alteration skill is too low to cast this spell."
@@ -2593,13 +2599,14 @@ namespace MWMechanics
             const bool buoyancy = spell && MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
             const bool touchCharm = spell && MWWorld::supportsOblivionCaptivate(store, *spell);
             const bool touchRestoration = spell && MWWorld::resolveOblivionTouchRestoration(*spell);
+            const auto* summonHaskill = summonHaskillEffect(spell);
             if (touchRestoration && !cast.mReleased && !ownsSpell(cast.mSpell))
             {
                 stop();
                 return false;
             }
             if ((!amounts && !target && !selfScroll && !touchScroll && !greaterPower && !talosPower && !buoyancy && !touchCharm
-                    && !touchRestoration)
+                    && !touchRestoration && !summonHaskill)
                 || (!scroll && !ownsSpell(cast.mSpell) && !touchRestoration))
                 throw std::invalid_argument("pending native cast no longer has an owned supported spell");
             const float nextTime = static_cast<float>(std::min(double(cast.mDuration), double(cast.mElapsed) + duration));
@@ -2624,7 +2631,8 @@ namespace MWMechanics
             mOblivionCastGroup = cast.mAnimationGroup;
             mUpperBodyState = UpperBodyState::Casting;
             auto magnitudes = amounts.value_or(std::array<float, 3>{});
-            const float power = (scroll || greaterPower || talosPower) ? 1.f : oblivionCombatSpellPower(*world, mPtr);
+            const float power = (scroll || greaterPower || talosPower || summonHaskill)
+                ? 1.f : oblivionCombatSpellPower(*world, mPtr);
             for (float& magnitude : magnitudes) magnitude *= power;
             auto skillUse = amounts && !target && !selfScroll && !greaterPower && !cast.mReleased && nextTime >= cast.mReleaseTime
                 ? MWWorld::prepareOblivionCharacterGenerationSkillUse(*world, 25, 1, 1.f)
@@ -2634,9 +2642,10 @@ namespace MWMechanics
             ESM::FormKey touchTarget, touchEffect;
             bool charmApplied = false;
             const auto update = (target || selfScroll || touchScroll || greaterPower || talosPower || buoyancy || touchCharm
-                                    || touchRestoration)
+                                    || touchRestoration || summonHaskill)
                 ? service->advanceItemCast(actor, duration,
-                    [&] { return touchCharm ? world->releaseOblivionPlayerTouchCharm(cast.mSpell, power, charmApplied)
+                    [&] { return summonHaskill ? cast.mCost == 0
+                        : touchCharm ? world->releaseOblivionPlayerTouchCharm(cast.mSpell, power, charmApplied)
                         : touchRestoration ? MWWorld::releaseOblivionTouchRestoration(
                               *world, *spell, cast.mCost, power, restorationRecipient)
                         : charmPower ? world->releaseOblivionPlayerSpellProjectile(cast.mSpell, 1.f)
@@ -2682,6 +2691,11 @@ namespace MWMechanics
                     if (auto* scripts = world->getOblivionScriptManager())
                         scripts->dispatchEffect(spell->mEffects.front().mScriptEffect->mScript,
                             "scripteffectstart", mPtr, mPtr);
+                if (update->mApplied && summonHaskill)
+                {
+                    MWWorld::playOblivionSummonHaskillCastSound(*world, *summonHaskill);
+                    summonScripts->dispatchSummonHaskill(*summonHaskill);
+                }
                 if (update->mApplied && greaterPower && !powerTarget.isEmpty()
                     && powerTarget.getRefData().isEnabled() && powerTarget.getCellRef().getCount() > 0)
                 {

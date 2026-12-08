@@ -124,7 +124,7 @@ namespace
         {
             mCalls.push_back(std::string(name));
             mArguments.push_back(arguments);
-            if (name == "getsecondspassed")
+            if (name == "getsecondspassed" || name == "scripteffectelapsedseconds")
                 return context.mSecondsPassed;
             if (name == "nested" && mOnNested)
             {
@@ -559,6 +559,26 @@ end
             compiled.mProgram->mEntryPoints.front(), locals, host, context);
         EXPECT_TRUE(result.mCompleted);
         EXPECT_EQ(host.mCalls, (std::vector<std::string>{"createfullactorcopy"}));
+    }
+
+    TEST(ObScriptVm, effectTimerAccumulatesFractionalCommandResults)
+    {
+        const auto compiled = ObScript::CompilationCache{}.compile(makeUnit(0,
+            "float timer\nbegin ScriptEffectUpdate\nset timer to timer + ScriptEffectElapsedSeconds\nend\n"));
+        ASSERT_TRUE(compiled.mProgram);
+        const auto& program = *compiled.mProgram;
+        auto locals = ObScript::VirtualMachine::makeLocals(program);
+        TestRuntimeHost host;
+        ObScript::RuntimeContext context;
+        context.mSecondsPassed = 0.25;
+        for (int tick = 0; tick < 3; ++tick)
+        {
+            const auto result = ObScript::VirtualMachine{}.execute(
+                program, program.mEntryPoints.front(), locals, host, context);
+            ASSERT_TRUE(result.mCompleted);
+            EXPECT_TRUE(result.mDiagnostics.empty());
+        }
+        EXPECT_EQ(ObScript::asNumber(locals.front()), 0.75);
     }
 
     TEST(ObScriptVm, questMemberTimerAccumulatesFractionalCommandResults)

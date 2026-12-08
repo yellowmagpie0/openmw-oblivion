@@ -113,6 +113,13 @@ namespace MWWorld
         return definition;
     }
 
+    static void playOblivionCastSound(World& world, const Ptr& caster, const ESM4::EffectSetting& effect)
+    {
+        if (effect.mData && effect.mData->mCastSound)
+            if (const auto* sound = world.getStore().search<ESM4::Sound>(*effect.mData->mCastSound))
+                MWBase::Environment::get().getSoundManager()->playSound3D(caster, ESM::RefId(sound->mId), 1.f, 1.f);
+    }
+
     void playOblivionSelfCastEffect(World& world, const Ptr& caster, const ESM4::EffectSetting& effect)
     {
         const auto path = oblivionMagicEffectModel(effect);
@@ -120,9 +127,7 @@ namespace MWWorld
         if (animation && animation->getNode("Bip01 R Hand") && !path.empty()
             && MWBase::Environment::get().getResourceSystem()->getVFS()->exists(path))
             animation->addEffect(path.value(), "", false, "Bip01 R Hand", {}, false, false);
-        if (effect.mData && effect.mData->mCastSound)
-            if (const auto* sound = world.getStore().search<ESM4::Sound>(*effect.mData->mCastSound))
-                MWBase::Environment::get().getSoundManager()->playSound3D(caster, ESM::RefId(sound->mId), 1.f, 1.f);
+        playOblivionCastSound(world, caster, effect);
     }
 
     std::optional<ESM4::IngredientFatigueProfile> resolveOblivionIngredientFatigue(
@@ -454,6 +459,28 @@ namespace MWWorld
         return true;
     }
 
+    const ESM4::SpellEffect* resolveOblivionSummonHaskill(const ESM4::Spell& spell)
+    {
+        if (spell.mFormKey != sSummonHaskillSpell || (spell.mFlags & ESM4::Rec_Deleted) || !spell.mData
+            || spell.mData->mType != 3 || spell.mData->mCost || spell.mEffects.size() != 1)
+            return nullptr;
+        const auto& effect = spell.mEffects.front();
+        if (effect.mId != ESM::fourCC("SEFF") || effect.mRange || effect.mArea || effect.mMagnitude
+            || effect.mActorValue != 8 || effect.mDuration != 5 || !effect.mScriptEffect)
+            return nullptr;
+        const auto& script = *effect.mScriptEffect;
+        if (script.mScript != sSummonHaskillScript || script.mVisualEffect != ESM::fourCC("ZDRL")
+            || script.mFlags != 0)
+            return nullptr;
+        return &effect;
+    }
+
+    void playOblivionSummonHaskillCastSound(World& world, const ESM4::SpellEffect& effect)
+    {
+        if (const auto* visual = ingredientEffectDefinition(world.getStore(), *effect.mScriptEffect->mVisualEffect))
+            playOblivionCastSound(world, world.getPlayerPtr(), *visual);
+    }
+
     OblivionSpellPresentation describeOblivionPlayerSpell(MWBase::World& world, const ESM4::Spell& spell)
     {
         const auto* native = dynamic_cast<const World*>(&world);
@@ -566,7 +593,8 @@ namespace MWWorld
             total = ESM4::manualSpellMagickaCost(spell.mData->mCost, schoolSkills[*manualSchool], luck, costs);
         if (knownCost && std::isfinite(total)) result.mCost = total;
         if (supportsOblivionStarOfWest(store, spell) || resolveOblivionVoiceOfEmperor(store, spell)
-            || supportsOblivionPilgrimsGrace(store, spell) || supportsOblivionBlessingOfTalos(store, spell))
+            || supportsOblivionPilgrimsGrace(store, spell) || supportsOblivionBlessingOfTalos(store, spell)
+            || resolveOblivionSummonHaskill(spell))
             result.mCost = 0.f;
         if (resolveOblivionTouchRestoration(spell))
             result.mCost = manualSpellMagickaCost(spell.mData->mCost, schoolSkills[5], luck, costs);
@@ -3498,6 +3526,14 @@ namespace MWWorld
             }
         for (const auto& [actor, cast] : state.mNativeSpellCasts)
         {
+            if (cast.mSpell == sSummonHaskillSpell)
+            {
+                const auto* spell = mStore.get<ESM4::Spell>().search(cast.mSpell);
+                if (!spell || !resolveOblivionSummonHaskill(*spell) || actor != state.mPlayer.mReference
+                    || cast.mCost != 0 || (cast.mAnimationGroup != "castself" && cast.mAnimationGroup != "onehandcastself"))
+                    throw std::invalid_argument("saved Summon Haskill cast no longer resolves");
+                continue;
+            }
             if (const auto* spell = mStore.get<ESM4::Spell>().search(cast.mSpell);
                 spell && spell->mData && spell->mData->mType == 3)
             {

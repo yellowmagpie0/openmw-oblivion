@@ -3167,6 +3167,10 @@ namespace ESM4
             checkSize(script.mLocals.size(), "script local list");
             for (const RuntimeScriptValue& value : script.mLocals)
                 validateScriptValue(value);
+            if (const auto& effect = script.mTimedEffect;
+                effect && (mVersion < 126 || script.mContext != mPlayer.mReference || !effect->mSource.isContent()
+                    || !std::isfinite(effect->mRemainingSeconds) || effect->mRemainingSeconds < 0))
+                throw std::runtime_error("Invalid timed TES4 script effect");
         }
 
         std::set<ESM::FormKey> questKeys;
@@ -3503,6 +3507,16 @@ namespace ESM4
                 writer.integer<std::uint32_t>(static_cast<std::uint32_t>(script.mLocals.size()));
                 for (const RuntimeScriptValue& value : script.mLocals)
                     writeScriptValue(writer, value);
+                if (mVersion >= 126)
+                {
+                    const auto& effect = script.mTimedEffect;
+                    writer.integer<std::uint8_t>(effect.has_value());
+                    if (effect)
+                    {
+                        writeKey(writer, effect->mSource);
+                        writer.floating(effect->mRemainingSeconds);
+                    }
+                }
             }
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mQuests.size()));
             for (const RuntimeQuestState& quest : mQuests)
@@ -4863,6 +4877,14 @@ namespace ESM4
                 script.mLocals.reserve(localCount);
                 for (std::uint32_t j = 0; j < localCount; ++j)
                     script.mLocals.push_back(readScriptValue(reader));
+                if (result.mVersion >= 126)
+                {
+                    const auto timed = reader.integer<std::uint8_t>();
+                    if (timed > 1)
+                        throw std::runtime_error("Invalid TES4 timed script effect flag");
+                    if (timed)
+                        script.mTimedEffect = RuntimeTimedScriptEffect{ readKey(reader), reader.float64() };
+                }
                 result.mScriptInstances.push_back(std::move(script));
             }
             const std::uint32_t questCount = reader.count();
@@ -6624,7 +6646,11 @@ namespace ESM4
                     stream << ',';
                 writeJsonScriptValue(stream, script.mLocals[j]);
             }
-            stream << "]}";
+            stream << ']';
+            if (const auto& effect = script.mTimedEffect)
+                stream << ",\"timed_effect\":{\"source\":\"" << escapeJson(effect->mSource.serialize())
+                       << "\",\"remaining_seconds\":" << effect->mRemainingSeconds << '}';
+            stream << '}';
         }
         stream << "],\"quests\":[";
         for (std::size_t i = 0; i < mQuests.size(); ++i)

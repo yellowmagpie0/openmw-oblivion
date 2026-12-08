@@ -35,9 +35,13 @@ The lethal save at the same handoff before the ambush is
 Ghost Illusion have each passed a cold replay on the repaired builds.
 Bendu defeated all three Knights with Dawnfang and heard Kiliban's
 warning. Both branches completed *Baiting the Trap* at stage 200.
-The main save `ShiveringIslesExitedXedilian` in
-`isles-xedilian-dawnfang-verified-110` is outside the ruin at full
-Health. The next step is to report the Knights to Sheogorath.
+Bendu reported the Knights and demonstrated Summon Haskill twice.
+The main save `ShiveringIslesBothCourtsAssigned` in
+`isles-summon-active-cold-116` has *Understanding Madness* at stage 10
+with both court quests active. Begin *Addiction* by speaking to Thadon.
+`ShiveringIslesBothCourtsGreymarchFirst` in
+`isles-summon-greymarch-first-119` provides a second checkpoint for
+the court order.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -744,3 +748,55 @@ All 2,441 engine tests passed in
 `xedilian-dawnfang-contact-engine-02/verification.json` on source
 fingerprint
 `c0cf49eb868de7a597a17787b149dc845364f63c1a1625d18ff0ab72caa1c9a4`.
+
+## Summon Haskill and the court assignments
+
+Bendu defended himself on the road from Xedilian and travelled to New
+Sheoth Palace once the fighting had ended. He reported the Knights and
+the restored ruin to Sheogorath through dialogue. The audience awarded
+Summon Haskill. The earned starting save is
+`ShiveringIslesSummonHaskillGranted` in
+`isles-xedilian-dawnfang-verified-110`.
+
+The power uses its native self-cast release and the authored five-second
+script. The compiler resolves its bare elapsed-seconds query, and the
+effect saves its remaining time alongside its script locals. Friendly
+player greetings triggered by Ambush packages now account for both
+actors' collision bounds. In an isolated original 1.2.0416 Palace
+fixture, Haskill walked around the throne and greeted the player at
+about 180 units of separation. See
+`original-isles-summon-throne-113/throne-stock-haskill-coordinates.jpg`
+and `throne-stock-player-during-greet.jpg` in the same run. The repaired
+fork opened the authored greeting from the corresponding position.
+Haskill can still be partly hidden behind the throne during that view.
+
+`ShiveringIslesFirstSummonActive115` saved a released cast and an active
+effect with 4.408 seconds remaining. The cold load in
+`isles-summon-active-cold-116` resumed the first greeting and finished
+the effect once. Bendu returned to Sheogorath, summoned Haskill again,
+and asked about Jyggalag and the Greymarch. The resulting save has
+*Understanding Madness* at stage 10, *Addiction* at stage 5, and *The
+Lady of Paranoia* at stage 10. The alternate Greymarch-first dialogue
+order reached the same assignments. See
+`summon-haskill-active-115.json`,
+`summon-haskill-both-courts-assigned.json`, and
+`summon-haskill-greymarch-first.json`.
+
+The rapid recast displayed the cooldown message and preserved the
+running summon. In a separate save with the Player's realm flag cleared,
+both casts displayed the realm restriction and left Haskill in place.
+Bendu also left through the Palace door before the greeting. The authored
+cleanup returned Haskill to the throne room, and a later cast in the
+courtyard delivered the first tutorial greeting. See
+`summon-haskill-realm-refused.json`,
+`ShiveringIslesHaskillReturnedAfterExit.json`, and
+`ShiveringIslesHaskillRecalledAfterExit.json`.
+
+The runtime SHA-256 was
+`39cfd2b04591401b9d1620dff4b7e16b5fa1aa30ef6d7a101d9f7357a60454be`.
+All 2,441 engine and 3,367 component tests passed in
+`summon-haskill-engine-components-07/verification.json` on source
+fingerprint `a5a792d01d356db2c77be13dbe86f01e763b6184025af869a68ea7599bce65ba`.
+After updating the Python fixture admission test for schema 126, all
+647 Python tests passed in `summon-haskill-python-08/verification.json` on
+source fingerprint `857f26b75e21a6fce8c239d49cfbb4f1d2e73b98bce13a7faf8f3b78d95b2056`.

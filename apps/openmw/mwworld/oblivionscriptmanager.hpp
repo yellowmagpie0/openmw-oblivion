@@ -22,7 +22,7 @@
 #include "ptr.hpp"
 #include "oblivionmaptravel.hpp"
 
-namespace ESM4 { class IdleTree; struct Potion; struct Reference; struct Spell; }
+namespace ESM4 { class IdleTree; struct Potion; struct Reference; struct Spell; struct SpellEffect; }
 
 namespace MWWorld
 {
@@ -159,6 +159,8 @@ namespace MWWorld
             const ESM::FormKey& script, std::string_view event, const Ptr& target, const Ptr& caster = {});
         bool supportsInstantWeaponEffect(const ESM::FormKey& script) const;
         void dispatchInstantWeaponEffect(const ESM::FormKey& script, const Ptr& target, const Ptr& caster);
+        bool supportsSummonHaskill() const;
+        void dispatchSummonHaskill(const ESM4::SpellEffect& effect);
         void updateCreatureWaterHealing(const Ptr& actor, bool alive);
         bool supportsScriptedWeaponPoison(const ESM4::Potion& potion) const;
         void dispatchScriptedWeaponPoison(const ESM::FormKey& poison, const Ptr& target, const Ptr& caster);
@@ -235,6 +237,7 @@ namespace MWWorld
             std::vector<ObScript::Value> mLocals;
             bool mOnLoadFired = false;
             std::optional<std::uint64_t> mLastLoadedUpdate;
+            std::optional<ESM4::RuntimeTimedScriptEffect> mTimedEffect;
         };
 
         struct ScheduledEvent
@@ -337,6 +340,7 @@ namespace MWWorld
             bool firstResponseOnly = false) const;
         void loadScheduledEvents();
         void runScheduledEvents();
+        void updateSummonHaskill(double secondsPassed);
         void executeScheduledEvent(const ScheduledEvent& event);
         bool execute(const std::shared_ptr<const ObScript::Program>& program, const ESM::FormKey& instance,
             const ESM::FormKey& self, std::string_view event, const ESM::FormKey& actionReference = {},

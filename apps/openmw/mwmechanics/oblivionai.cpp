@@ -8451,7 +8451,9 @@ namespace MWMechanics
                     return true;
                 }
                 const auto delta = playerPosition - actor.getRefData().getPosition().asVec3();
-                const float range = std::max(1.f, static_cast<float>(current->mTargetData.mDistance));
+                // Allow for the space occupied by the two actors at the greeting boundary.
+                const float range = std::max(1.f, static_cast<float>(current->mTargetData.mDistance))
+                    + mWorld.getHalfExtents(actor).x() + mWorld.getHalfExtents(player).x();
                 if (delta.length2() > range * range || !getLOS(actor, player))
                 {
                     approachCombatTarget(actor, player, duration);

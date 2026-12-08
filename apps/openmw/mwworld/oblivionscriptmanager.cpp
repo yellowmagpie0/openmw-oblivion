@@ -1942,6 +1942,8 @@ namespace MWWorld
 
         const auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
         const bool gameMode = !windows || !windows->isGuiMode();
+        if (gameMode && secondsPassed > 0)
+            updateSummonHaskill(secondsPassed);
         const auto frameEvent = gameMode ? "gamemode" : "menumode";
         for (const auto& [questKey, scriptKey] : mQuestScripts)
         {
@@ -2377,6 +2379,74 @@ namespace MWWorld
 
     static constexpr std::string_view sScriptEffectStart = "scripteffectstart";
     static constexpr std::string_view sScriptEffectUpdate = "scripteffectupdate";
+    static constexpr std::string_view sScriptEffectFinish = "scripteffectfinish";
+
+    bool OblivionScriptManager::supportsSummonHaskill() const
+    {
+        const auto found = mScripts.find(sSummonHaskillScript);
+        if (found == mScripts.end() || found->second->mUnit.mContext != ObScript::ExecutionContext::Effect)
+            return false;
+        const auto& entries = found->second->mEntryPoints;
+        return entries.size() == 3
+            && std::ranges::all_of(
+                std::array{ sScriptEffectStart, sScriptEffectUpdate, sScriptEffectFinish }, [&](auto event) {
+                    return std::ranges::any_of(entries, [&](const ObScript::EntryPoint& entry) {
+                        return entry.mRuntimeArguments.empty() && Misc::StringUtils::ciEqual(entry.mEvent, event);
+                    });
+                });
+    }
+
+    void OblivionScriptManager::dispatchSummonHaskill(const ESM4::SpellEffect& effect)
+    {
+        requireMutableRuntime();
+        if (!mWorld.getScriptsEnabled() || !supportsSummonHaskill())
+            return;
+        const auto& program = mScripts.at(sSummonHaskillScript);
+        const auto player = keyFor(mWorld.getPlayerPtr());
+        const InstanceKey key{ program->mUnit.serialize(), player };
+        auto& instance = instanceFor(*program, player);
+        if (instance.mTimedEffect)
+        {
+            // Let the authored greeting guard handle an immediate recast while
+            // preserving the timer and locals of the running effect.
+            auto locals = ObScript::VirtualMachine::makeLocals(*program);
+            execute(program, player, player, sScriptEffectStart, player, {}, &locals);
+        }
+        else
+        {
+            instance.mLocals = ObScript::VirtualMachine::makeLocals(*program);
+            instance.mTimedEffect = ESM4::RuntimeTimedScriptEffect{ sSummonHaskillSpell, double(effect.mDuration) };
+            execute(program, player, player, sScriptEffectStart, player);
+        }
+        if (instance.mTimedEffect->mRemainingSeconds == 0)
+        {
+            execute(program, player, player, sScriptEffectFinish, player);
+            mInstances.erase(key);
+        }
+    }
+
+    void OblivionScriptManager::updateSummonHaskill(double secondsPassed)
+    {
+        const auto found = mScripts.find(sSummonHaskillScript);
+        if (found == mScripts.end())
+            return;
+        const auto& program = found->second;
+        const auto player = keyFor(mWorld.getPlayerPtr());
+        const auto active = mInstances.find(InstanceKey{ program->mUnit.serialize(), player });
+        if (active == mInstances.end() || !active->second.mTimedEffect)
+            return;
+        auto& remaining = active->second.mTimedEffect->mRemainingSeconds;
+        if (remaining > 0)
+        {
+            remaining = std::max(0.0, remaining - secondsPassed);
+            execute(program, player, player, sScriptEffectUpdate, player);
+        }
+        if (remaining == 0)
+        {
+            execute(program, player, player, sScriptEffectFinish, player);
+            mInstances.erase(active);
+        }
+    }
 
     bool OblivionScriptManager::supportsInstantWeaponEffect(const ESM::FormKey& script) const
     {
@@ -3298,6 +3368,20 @@ namespace MWWorld
             return std::int64_t(0);
         if (name == "getsecondspassed")
             return context.mSecondsPassed;
+        if (name == "scripteffectelapsedseconds" && context.mEvent == sScriptEffectUpdate)
+            return context.mSecondsPassed;
+        if (name == "dispel" && arguments.size() == 1 && keyFromValue(argument(0)) == sSummonHaskillSpell
+            && objectKey() == keyFor(mWorld.getPlayerPtr()))
+        {
+            const auto script = mScripts.find(sSummonHaskillScript);
+            if (script != mScripts.end())
+            {
+                const auto active = mInstances.find(InstanceKey{ script->second->mUnit.serialize(), objectKey() });
+                if (active != mInstances.end() && active->second.mTimedEffect)
+                    active->second.mTimedEffect->mRemainingSeconds = 0;
+            }
+            return std::int64_t(0);
+        }
         if (name == "getgamesetting")
         {
             const auto key = keyFromValue(argument(0));
@@ -6126,6 +6210,7 @@ namespace MWWorld
             saved.mUnit = key.mUnit;
             saved.mContext = key.mContext;
             saved.mOnLoadFired = instance.mOnLoadFired;
+            saved.mTimedEffect = instance.mTimedEffect;
             for (const ObScript::Value& value : instance.mLocals)
                 saved.mLocals.push_back(saveValue(value));
             state.mScriptInstances.push_back(std::move(saved));
@@ -6317,6 +6402,16 @@ namespace MWWorld
                 throw std::invalid_argument("TES4 restored script local layout does not match Program: " + saved.mUnit);
             Instance instance;
             instance.mOnLoadFired = saved.mOnLoadFired;
+            if (const auto& timed = saved.mTimedEffect)
+            {
+                const auto* spell = mStore.search<ESM4::Spell>(timed->mSource);
+                const auto* effect = spell ? resolveOblivionSummonHaskill(*spell) : nullptr;
+                if (!effect || !supportsSummonHaskill() || program.mUnit.mOwner != sSummonHaskillScript
+                    || saved.mContext != state.mPlayer.mReference || saved.mLocals.size() != oldLocals.size()
+                    || !(timed->mRemainingSeconds >= 0 && timed->mRemainingSeconds <= effect->mDuration))
+                    throw std::invalid_argument("Saved timed script effect no longer matches its spell");
+                instance.mTimedEffect = timed;
+            }
             instance.mLocals = ObScript::VirtualMachine::makeLocals(program);
             for (std::size_t i = 0; i < saved.mLocals.size(); ++i)
             {
