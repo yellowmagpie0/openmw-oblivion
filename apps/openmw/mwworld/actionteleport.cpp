@@ -17,22 +17,33 @@
 #include "../mwworld/worldmodel.hpp"
 
 #include "player.hpp"
+#include "oblivionmaptravel.hpp"
 #include "worldimp.hpp"
 
 namespace MWWorld
 {
     ActionTeleport::ActionTeleport(ESM::RefId cellId, const ESM::Position& position, bool teleportFollowers,
-        ESM::FormId destinationDoor)
+        ESM::FormId destinationDoor, bool teleportOblivionParty)
         : Action(true)
         , mCellId(cellId)
         , mPosition(position)
         , mTeleportFollowers(teleportFollowers)
         , mDestinationDoor(destinationDoor)
+        , mTeleportOblivionParty(teleportOblivionParty)
     {
     }
 
     void ActionTeleport::executeImp(const Ptr& actor)
     {
+        if (mTeleportOblivionParty)
+        {
+            auto& world = static_cast<World&>(*MWBase::Environment::get().getWorld());
+            if (actor == world.getPlayerPtr())
+            {
+                teleportOblivionParty(world, mCellId, mPosition, mDestinationDoor);
+                return;
+            }
+        }
         if (mTeleportFollowers)
         {
             // Find any NPCs that are following the actor and teleport them with him

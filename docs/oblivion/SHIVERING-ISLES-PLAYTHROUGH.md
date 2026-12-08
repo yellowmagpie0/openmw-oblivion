@@ -66,8 +66,12 @@ Ma'zaddha in Sickly Bernice's taphouse. Continue from
 `ShiveringIslesMazaddhaPromisedMoreEvidence` in
 `isles-lady-meeting-release-149`. `ShiveringIslesMeetingApproaches`
 preserves the earlier stage for a replay in which Bendu is seen.
-The Addiction-first course has recruited Herdir and verified that Anya
-withholds her testimony when questioned without him.
+The Addiction-first course verified that Anya withholds her testimony
+when questioned without Herdir and speaks when he returns. Both
+entered and left Ma'zaddha's home. Bendu then reached stage 55 by
+questioning Ma'zaddha in the street. Continue from
+`ShiveringIslesAddictionFirstMazaddhaRefused` in
+`isles-main-herdir-locked-exit-fixed-154`.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -1091,6 +1095,27 @@ asked who was giving the orders and agreed to spare Ma'zaddha in
 exchange for names. His promise to meet the next night reached stage
 80. The normal save `ShiveringIslesMazaddhaPromisedMoreEvidence` has
 SHA-256 `b1b08279f4bb835eb309d42679c7c0640f4cc13ba1852f6af01922ea67f36e8e`.
+
+### Leaving Ma'zaddha's house with Herdir
+
+Bendu used the permitted exit through the locked interior door
+`0124e3`. Herdir stayed in the house. A fresh load reproduced the
+stall and the AI trace reported `door-route-no-connected-exit`. Both
+door records kept their level-20 locks while Bendu was outside.
+
+The repaired build took the same exit with Herdir 130 units behind
+Bendu in the house. Both arrived in Crucible with the lock intact.
+Herdir resumed following on foot and questioned Ma'zaddha in the
+street. The normal saves `ShiveringIslesHerdirBeforeAuthorizedLockedExit`
+and `ShiveringIslesHerdirFollowedAuthorizedLockedExit` record the
+crossing. The implementation uses the existing native party transfer
+for nearby followers when the player's permitted exit succeeds.
+
+The runtime SHA-256 was
+`0a47c5db0e692aca86d688b1041e34275cea98140a5ea84f61c9ec7d63c77ab8`.
+All 2,443 engine tests passed with source fingerprint
+`13fc6b43e26a7cf05b9c870c897bd3d658bf7945f2168c76391a5efbc9a61017`.
+See `lady-follow-trespass-exit-engine-01/verification.json`.
 
 The runtime SHA-256 was
 `c205e054b811751d7c57f395bcb078708fee97b4535a208e1498061583b9bdab`.

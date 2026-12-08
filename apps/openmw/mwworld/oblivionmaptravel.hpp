@@ -1,6 +1,7 @@
 #ifndef OPENMW_MWWORLD_OBLIVIONMAPTRAVEL_HPP
 #define OPENMW_MWWORLD_OBLIVIONMAPTRAVEL_HPP
 
+#include <components/esm/defs.hpp>
 #include <components/esm/formkey.hpp>
 #include <cstdint>
 #include <map>
@@ -23,7 +24,8 @@ namespace MWWorld
     constexpr char mapMarkerRevealKey[] = "native.map_marker.reveal";
     using MapMarkerReveals = std::map<ESM::FormKey, std::uint8_t>;
     std::uint8_t oblivionMapMarkerFlags(const ESM4::Reference& marker, const MapMarkerReveals& reveals);
-    void teleportOblivionParty(World& world, const ESM::RefId& cellId, const ESM::Position& position);
+    void teleportOblivionParty(
+        World& world, const ESM::RefId& cellId, const ESM::Position& position, ESM::FormId destinationDoor = {});
     // Returns a player-facing reason when travel is unavailable.
     std::string_view travelToOblivionMapMarker(World& world, const ESM4::Reference& marker);
 }

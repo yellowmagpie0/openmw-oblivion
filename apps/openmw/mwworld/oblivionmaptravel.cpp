@@ -77,7 +77,8 @@ namespace MWWorld
         return {};
     }
 
-    void teleportOblivionParty(World& world, const ESM::RefId& cellId, const ESM::Position& position)
+    void teleportOblivionParty(
+        World& world, const ESM::RefId& cellId, const ESM::Position& position, ESM::FormId destinationDoor)
     {
         const auto player = world.getPlayerPtr();
         auto* ai = world.getOblivionAiService();
@@ -106,7 +107,7 @@ namespace MWWorld
                     party.emplace_back(state->mActor, actor);
             }
         }
-        ActionTeleport travel(cellId, position, false);
+        ActionTeleport travel(cellId, position, false, destinationDoor);
         for (std::size_t i = 1; i < party.size(); ++i)
             travel.execute(party[i].second);
         travel.execute(player);
@@ -118,7 +119,7 @@ namespace MWWorld
             if (actor.isEmpty())
                 continue;
             const auto feet = actor.getRefData().getPosition().asVec3();
-            if (const auto clear = world.findClearDoorArrival(actor, feet); clear && *clear != feet)
+            if (const auto clear = world.findClearDoorArrival(actor, feet, destinationDoor); clear && *clear != feet)
                 actor = world.moveObject(actor, *clear);
             ai->evaluatePackage(actor);
         }

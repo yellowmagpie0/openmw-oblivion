@@ -616,6 +616,7 @@ namespace MWClass
         if (!world->isOblivionDefaultActivation())
             return std::make_unique<MWWorld::OblivionInteractionAction>(
                 ptr, MWWorld::OblivionInteractionKind::Door);
+        bool shareTrespassExit = false;
         if (ptr.getCellRef().isLocked())
         {
             const auto* placed = ptr.getCellRef().getNativeReference();
@@ -637,7 +638,7 @@ namespace MWClass
             // An authorized scripted passage leaves the lock intact for subsequent activators.
             else if (!canUseScriptedPortal(*world, ptr, actor)
                 && !MWWorld::oblivionPlayerHasDoorOwnershipClaim(*world, ptr, actor)
-                && !MWWorld::oblivionPlayerHasDoorExitPermission(*world, ptr, actor))
+                && !(shareTrespassExit = MWWorld::oblivionPlayerHasDoorExitPermission(*world, ptr, actor)))
             {
                 Log(Debug::Info) << "M5 door activation: result=locked ref="
                                  << ptr.getCellRef().getFormKey().serialize() << " level="
@@ -655,8 +656,11 @@ namespace MWClass
                              << ptr.getCellRef().getFormKey().serialize() << " destination="
                              << ptr.getCellRef().getDestCell();
             const auto* source = world->getStore().search<ESM4::Reference>(ptr.getCellRef().getFormKey());
+            // Nearby native followers leave with the player on an authorized
+            // exit. The same lock still governs later independent crossings.
             auto action = std::make_unique<MWWorld::ActionTeleport>(ptr.getCellRef().getDestCell(),
-                ptr.getCellRef().getDoorDest(), actor == world->getPlayerPtr(), source ? source->mDoor.destDoor : ESM::FormId{});
+                ptr.getCellRef().getDoorDest(), actor == world->getPlayerPtr(),
+                source ? source->mDoor.destDoor : ESM::FormId{}, shareTrespassExit);
             setActionSound(*action, door->mOpenSound);
             return action;
         }
