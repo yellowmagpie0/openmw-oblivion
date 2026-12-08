@@ -8770,6 +8770,20 @@ namespace MWMechanics
                 }
             }
             refreshMovingTargetRoute(live, *current, highProcess ? actor : MWWorld::Ptr{});
+            // Nelrene's approach can start before the street navmesh connects to
+            // her meeting marker. The coarse final node sits across the corner
+            // from the marker. Look for a fresh corridor once she is nearby.
+            static const auto nelreneMeeting = ESM::FormKey::content("oblivion.esm", 0x081182);
+            if (highProcess && current->mFormKey == nelreneMeeting && live.mSelectionCheckTimer <= 0.f
+                && live.mDestination && live.mDestinationCell == live.mState.mCell
+                && !live.mRoute.empty() && live.mContinuousRoute.empty() && !live.mRouteDoor
+                && distanceSquared(observedPosition, *live.mDestination)
+                    <= sDoorLookAheadDistance * sDoorLookAheadDistance)
+            {
+                live.mSelectionCheckTimer = 1.f;
+                logEvent("rendezvous-route-refresh", live, "final-approach");
+                static_cast<void>(prepareRoute(actor, live, *live.mDestination, live.mDestinationCell));
+            }
             if (live.mRoute.empty() && (!highProcess || live.mContinuousRoute.empty()) && live.mDestination)
             {
                 // A save stores the stable destination intent, not ephemeral

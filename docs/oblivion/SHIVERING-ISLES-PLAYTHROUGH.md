@@ -65,9 +65,10 @@ from the side street after their schedules recovered, then confronted
 Ma'zaddha in Sickly Bernice's taphouse. Nelrene denied involvement.
 `ShiveringIslesMazaddhaAppointmentDoorStillLocked` in
 `isles-lady-mazaddha-appointment-155` retains the missed appointment.
-The discovery replay reached stage 65. Ma'zaddha reached his marker
-the next night after the schedule repair. Nelrene's final approach
-remains open in `isles-lady-nelrene-retry-path-157`.
+The discovery replay reached stage 65 and recovered the next night.
+`ShiveringIslesSecondNightMeetingComplete` in
+`isles-lady-discovered-warm-158` retains stage 70 after both actors
+walked to the rendezvous in one uninterrupted run.
 The Addiction-first course verified that Anya withholds her testimony
 when questioned without Herdir and speaks when he returns. Both
 entered and left Ma'zaddha's home. Bendu then reached stage 55 by
@@ -1141,6 +1142,23 @@ The runtime SHA-256 was
 All 2,443 engine tests passed with source fingerprint
 `227e480a72f8a16c25ccabebda9b9981ded7e64b3f2cdfd48906210555affc86`.
 See `lady-next-night-engine-01/verification.json`.
+
+A cold load of that intermediate save rebuilt the local corridor and
+let Nelrene reach the marker. The next repair refreshed the corridor
+on foot when she approached on the coarse pathgrid route. The replay
+`isles-lady-discovered-warm-158` started at about 01:09, before either
+actor reached the street. Around 02:31 Nelrene found the new corridor
+and reached her marker. Bendu remained in cover and heard enough of
+the resumed conversation to reach stage 70. No reload was needed
+during the approach. The normal save
+`ShiveringIslesSecondNightMeetingComplete` has SHA-256
+`9349e3e5d6319b9fb0e512bdd3e33cb2c06c19c3e4d75ce78706102795f5bb41`.
+
+The runtime SHA-256 was
+`7904f0aca02b8552c1e54dc84e320ab4bfed3176411683eab5dd1769044fb4f9`.
+All 2,443 engine tests passed with source fingerprint
+`dd789d1029fa3aae3c7a7dbd43730d3ace2b8be4f4f8cfd2894cd2abd51418fa`.
+See `lady-rendezvous-approach-engine-01/verification.json`.
 
 The runtime SHA-256 was
 `c205e054b811751d7c57f395bcb078708fee97b4535a208e1498061583b9bdab`.
