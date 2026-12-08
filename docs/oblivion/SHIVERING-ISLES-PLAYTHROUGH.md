@@ -51,11 +51,18 @@ Burrow. The main course defeated the Elytra outside Dunroot and entered
 the Burrow after taking Felldew. The recovery branch earned a dose from
 the replacement Elytra and entered as well. The main course reached Kelp
 Fen at stage 45, cleared the Drone Tunnels, and reached the Chalice tower.
-Continue from `ShiveringIslesDunrootChaliceRenewed` in
-`isles-addiction-chalice-verified-135` at stage 60. Bendu has the Chalice
-and can take the unlocked exit to return to Thadon. Both severe
-withdrawal abilities reduce Health and attributes. The final penalty
-survives a fresh process and clears after another earned dose.
+The main save `ShiveringIslesAddictionCompleted` in
+`isles-addiction-road-recovery-139` has *Addiction* at stage 200 and
+*The Lady of Paranoia* at stage 10. Bendu returned the Chalice to Thadon
+in the House of Mania. Both severe withdrawal abilities reduce Health
+and attributes. The final penalty survives a fresh process and clears
+after another earned dose.
+
+The Syl-first branch reached stage 30 and escorted Herdir from the
+torture chamber through the House of Dementia exit. Continue testing
+from `ShiveringIslesAnyaQuestioningStalled` in
+`isles-lady-syl-first-142`. Herdir repeats the scripted cast at Anya and
+the spell is deferred. This blocks her authored follow-up dialogue.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -952,6 +959,16 @@ The Chalice fixes passed all 2,442 engine and 3,367 component tests at
 `dd9f482b2f`. See
 `chalice-engine-components-02/verification.json`.
 
+On the road to New Sheoth, an Elytra and a Grummite archer blocked map
+travel. Bendu took the road to Highcross, defeated the archer with
+Dawnfang and the remaining Elytra with Flare, and took the normal map
+travel to the palace. This course lost Runs-in-Circles to the archer.
+Thadon returned from the Mania Garden to the House of Mania and
+accepted the Chalice in the dining hall. The normal save has stage 200,
+the court trophy enabled, the Chalice removed from inventory, and the
+obelisk quest at stage 40. Its SHA-256 is
+`67e6a30f9b1c8d8f807d37f09461a47b0f3aca2071889ab2547fa584a69f39b6`.
+
 ### Felldew after the cure
 
 The baseline consumed a second dose after obtaining the Chalice. The
@@ -978,3 +995,17 @@ source fingerprint
 `c1b0c4cccc325f1797679ff0bcd115cce73314af0c32d9e660c1cd7a1c3f88bf`.
 The engine regression covers expiry while the player has 4 Health.
 See `post-cure-felldew-engine-components-python-01/verification.json`.
+
+## The Lady of Paranoia
+
+In the Syl-first checkpoint, Bendu met Syl in her throne room at stage
+10. Accepting the investigation reached stage 20. Bendu opened the
+torture chamber door and recruited Herdir, reaching stage 30. Herdir
+followed through the House of Dementia door onto the palace grounds.
+Bendu spared Kithlan, found Anya on the palace stairs, and used the
+authored interrogation option. Herdir and Anya were in the same
+exterior cell, less than 200 units apart. The save retained stage 30,
+Herdir's target Anya, and a running retry timer. See
+`isles-lady-syl-first-142`, including
+`ShiveringIslesSylFirstHerdirCrossing` and
+`ShiveringIslesAnyaQuestioningStalled`.
