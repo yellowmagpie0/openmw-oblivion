@@ -64,11 +64,18 @@ Caldana revealed the nighttime meeting. Bendu heard the conspirators
 from the side street after their schedules recovered, then confronted
 Ma'zaddha in Sickly Bernice's taphouse. Nelrene denied involvement.
 `ShiveringIslesMazaddhaAppointmentDoorStillLocked` in
-`isles-lady-mazaddha-appointment-155` retains the missed appointment.
+`isles-lady-mazaddha-appointment-155` retains the blocked appointment.
+Bendu entered the house through the unlocked front door after the repair.
+`ShiveringIslesBesideAppointmentBody` in
+`isles-lady-appointment-legacy-recovery-159` retains the next blocker.
+The corpse is visible, but the journal stays at stage 90 during that
+uninterrupted visit.
 The discovery replay reached stage 65 and recovered the next night.
 `ShiveringIslesSecondNightMeetingComplete` in
 `isles-lady-discovered-warm-158` retains stage 70 after both actors
-walked to the rendezvous in one uninterrupted run.
+walked to the rendezvous in one uninterrupted run. After recovering
+the meeting, Bendu also tried refusing to promise Ma'zaddha immunity.
+Ma'zaddha still asked him to come to the house at midnight.
 The Addiction-first course verified that Anya withholds her testimony
 when questioned without Herdir and speaks when he returns. Both
 entered and left Ma'zaddha's home. Bendu then reached stage 55 by
@@ -1159,6 +1166,47 @@ The runtime SHA-256 was
 All 2,443 engine tests passed with source fingerprint
 `dd789d1029fa3aae3c7a7dbd43730d3ace2b8be4f4f8cfd2894cd2abd51418fa`.
 See `lady-rendezvous-approach-engine-01/verification.json`.
+
+In `isles-lady-nelrene-retry-path-157`, Bendu went to the taphouse
+and chose “I'll make no such promise.” The authored response `081189`
+sets stage 80 and offers the same appointment. The normal save
+`ShiveringIslesMazaddhaNoPromiseAppointment` has SHA-256
+`c16872b0397c10d2b414ef3aef99e980c96d7579c4c9ca4dc852b4bb70a00c54`.
+
+### The midnight appointment at Ma'zaddha's house
+
+The old stage-90 save had both ends of Ma'zaddha's front door locked
+past midnight. The quest had already set its appointment flag. The
+living Ma'zaddha remained enabled because his object script could
+only run in an active cell. The repair lets that script finish while
+he is indoors away from Bendu and opens both ends of the front door
+after the appointment becomes due.
+
+The legacy replay `isles-lady-appointment-legacy-recovery-159`
+disabled the living actor, enabled the authored corpse, and unlocked
+both door references. Bendu used the front door without a key or a
+lockpick. `ShiveringIslesBothAppointmentDoorsUnlocked` has SHA-256
+`f6a3c403a25757b9613b6c500b71a3efa992a8a6590cec07fb012f19b3377783`.
+
+In `isles-lady-appointment-fresh-160`, Bendu agreed to the appointment
+at stage 80 and traveled to the house without confronting Nelrene
+first. The front door still asked for lockpicks at 08:30. After Wait
+carried the clock across midnight, Bendu walked in through that same
+door. `ShiveringIslesAppointmentStillLockedBeforeMidnight` and
+`ShiveringIslesFreshAppointmentUnlockedAfterMidnight` retain those
+states.
+
+The runtime SHA-256 was
+`38c37c833113f2795b89a41d6d26e1103021f5889d5cdd7f9ad19465ad16251a`.
+All 2,443 engine tests passed with source fingerprint
+`63d0cdb432643499dc046986e11eb2742a12ad65bcbb0968e46ac41042de3f86`.
+See `lady-appointment-engine-01/verification.json`.
+
+The next runtime gap is the corpse's journal trigger. Its physical
+body was in the house, but its older AI state placed it in Crucible.
+Reloading beside it in `isles-lady-appointment-corpse-diagnostic-161`
+advanced the journal to stage 92. Bendu then took the cupboard key
+from the body and reached stage 95. See `ShiveringIslesCupboardKeyRecovered`.
 
 The runtime SHA-256 was
 `c205e054b811751d7c57f395bcb078708fee97b4535a208e1498061583b9bdab`.

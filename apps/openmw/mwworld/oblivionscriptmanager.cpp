@@ -121,6 +121,7 @@
 #include "class.hpp"
 #include "containerstore.hpp"
 #include "esmstore.hpp"
+#include "globals.hpp"
 #include "globalvariablename.hpp"
 #include "oblivionprofileservices.hpp"
 #include "scene.hpp"
@@ -133,6 +134,7 @@ namespace MWWorld
     {
         constexpr char SelectedIdleGroup[] = "obscript.selected_idle_group";
         constexpr char ActorAlphaKey[] = "obscript.actor_alpha";
+        const auto sLadyOfParanoia = ESM::FormKey::content("oblivion.esm", 0x01351b);
 
         // Formatting arguments precede the literal button labels. Consume the
         // placeholders before handing the remaining labels to the existing UI.
@@ -1965,6 +1967,7 @@ namespace MWWorld
         {
             updateSummonHaskill(secondsPassed);
             updateHerdirTorture(secondsPassed);
+            updateMazaddhaAppointment();
         }
         const auto frameEvent = gameMode ? "gamemode" : "menumode";
         for (const auto& [questKey, scriptKey] : mQuestScripts)
@@ -2318,6 +2321,8 @@ namespace MWWorld
         if (!completed)
         {
             state.mCompletedStages.insert(insert, stage);
+            if (quest == sLadyOfParanoia && stage == 80)
+                storeScriptLocal(quest, "DayCheck", std::int64_t(mWorld.getGlobalInt(Globals::sDaysPassed)));
             if (auto* ai = mWorld.getOblivionAiService())
                 ai->questStageChanged(quest);
         }
@@ -2528,8 +2533,7 @@ namespace MWWorld
         const auto found = mScripts.find(sHerdirTortureScript);
         if (found == mScripts.end())
             return;
-        static const ESM::FormKey ladyOfParanoia = ESM::FormKey::content("oblivion.esm", 0x01351b);
-        if (const auto quest = mQuests.find(ladyOfParanoia); quest != mQuests.end() && quest->second.mRunning
+        if (const auto quest = mQuests.find(sLadyOfParanoia); quest != mQuests.end() && quest->second.mRunning
             && numericScriptValue(loadScriptLocal(sHerdirReference, "CastSpell")) == 1)
         {
             // The quest's location check runs before Herdir's object script.
@@ -2537,7 +2541,7 @@ namespace MWWorld
             // previous witness's location.
             const auto target = loadScriptLocal(sHerdirReference, "TargetRef");
             if (keyFromValue(target))
-                storeScriptLocal(ladyOfParanoia, "HerdirTarget", target);
+                storeScriptLocal(sLadyOfParanoia, "HerdirTarget", target);
         }
         const auto program = found->second;
         const auto unit = program->mUnit.serialize();
@@ -2554,6 +2558,58 @@ namespace MWWorld
             const auto victim = it->first.mContext;
             execute(program, victim, victim, sScriptEffectFinish, sHerdirReference);
             it = mInstances.erase(it);
+        }
+    }
+
+    void OblivionScriptManager::updateMazaddhaAppointment()
+    {
+        const auto quest = mQuests.find(sLadyOfParanoia);
+        if (quest == mQuests.end() || !quest->second.mRunning || quest->second.mStage < 80
+            || quest->second.mStage >= 100 || !std::ranges::binary_search(quest->second.mCompletedStages, 80))
+            return;
+
+        static const auto mazaddha = ESM::FormKey::content("oblivion.esm", 0x01586b);
+        const auto agreementDay = loadScriptLocal(sLadyOfParanoia, "DayCheck");
+        if (mWorld.getOblivionReferenceEnabled(mazaddha, referenceQueryIndex()).value_or(false))
+        {
+            const auto actor = ptrFor(mazaddha);
+            // His object script performs the handoff when he is indoors and
+            // away from the player. His house may never enter the active scene.
+            if (!actor.isEmpty() && actor.isInCell() && !actor.getCell()->isExterior()
+                && !mWorld.mWorldScene->isCellActive(*actor.getCell()))
+            {
+                dispatchObjectEvent(actor, "gamemode");
+                if (!actor.getRefData().isEnabled())
+                {
+                    // A long Wait can cross midnight before this script runs.
+                    // Keep the day he made the promise (or the due date in an old save).
+                    storeScriptLocal(sLadyOfParanoia, "DayCheck", agreementDay);
+                }
+            }
+            return;
+        }
+
+        if (numericScriptValue(agreementDay) >= mWorld.getGlobalInt(Globals::sDaysPassed)
+            || numericScriptValue(loadScriptLocal(sLadyOfParanoia, "MazaddhaClear")) == 0
+            || numericScriptValue(loadScriptLocal(sLadyOfParanoia, "MazaddhaDead")) == 0)
+            return;
+
+        // The quest unlocks the interior reference; package door policy can
+        // leave either half locked, including in saves made after that result.
+        static const std::array doors{ ESM::FormKey::content("oblivion.esm", 0x0124e3),
+            ESM::FormKey::content("oblivion.esm", 0x012c9d) };
+        for (const auto& key : doors)
+        {
+            const auto door = ptrFor(key);
+            if (door.isEmpty() || door.getType() != ESM::REC_DOOR4 || !door.getCellRef().isLocked())
+                continue;
+            door.getCellRef().unlock();
+            if (auto* saved = referenceState(key))
+            {
+                saved->mLockLevel = door.getCellRef().getLockLevel();
+                saved->mCustomState["locked"] = false;
+            }
+            trace("mazaddha-appointment-unlock ref=" + key.serialize());
         }
     }
 

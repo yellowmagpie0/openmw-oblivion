@@ -346,6 +346,7 @@ namespace MWWorld
         void updateSummonHaskill(double secondsPassed);
         bool supportsHerdirTorture() const;
         void updateHerdirTorture(double secondsPassed);
+        void updateMazaddhaAppointment();
         void executeScheduledEvent(const ScheduledEvent& event);
         bool consumeInstantScriptEffect(const Ptr& item, const Ptr& actor, const ESM4::SpellEffect& effect,
             std::uint32_t visual);
