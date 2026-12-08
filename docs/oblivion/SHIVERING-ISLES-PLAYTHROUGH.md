@@ -58,12 +58,14 @@ in the House of Mania. Both severe withdrawal abilities reduce Health
 and attributes. The final penalty survives a fresh process and clears
 after another earned dose.
 
-The Syl-first branch reached stage 60 in Crucible. Herdir caught up
+The Syl-first branch reached stage 80 in Crucible. Herdir caught up
 after being stranded at a locked door, Ma'zaddha refused to talk, and
-Caldana revealed the nighttime meeting. Both conspirators resumed
-their meeting packages after the hold repair. Continue from
-`ShiveringIslesMeetingApproaches` in
-`isles-lady-meeting-release-149` and test recovery if Bendu is seen.
+Caldana revealed the nighttime meeting. Bendu heard the conspirators
+from the side street after their schedules recovered, then confronted
+Ma'zaddha in Sickly Bernice's taphouse. Continue from
+`ShiveringIslesMazaddhaPromisedMoreEvidence` in
+`isles-lady-meeting-release-149`. `ShiveringIslesMeetingApproaches`
+preserves the earlier stage for a replay in which Bendu is seen.
 The Addiction-first course has recruited Herdir and verified that Anya
 withholds her testimony when questioned without him.
 
@@ -1076,7 +1078,19 @@ rendezvous package `081180`. He descended from the rooftop to the
 lower lane. Nelrene continued to her meeting position after Bendu
 stepped away. The progress save `ShiveringIslesMeetingApproaches`
 retains stage 60, Ma'zaddha's route, and Nelrene within 60 units of her
-marker. The eavesdropping dialogue remains to be verified.
+marker.
+
+Bendu backed into the covered side street at `(43523, 13358, 1453)`.
+Ma'zaddha reached the rendezvous and exchanged five authored lines
+with Nelrene. Her warning to keep the Inquisitor out of the conspiracy
+advanced the quest to stage 70. The normal save
+`ShiveringIslesFirstMeetingOverheard` has SHA-256
+`2caca2899836f07aaae39ecbfeac1b236e70f6673f1557e38f446deedd2c8f19`.
+Bendu waited until morning and found Ma'zaddha at the taphouse. Bendu
+asked who was giving the orders and agreed to spare Ma'zaddha in
+exchange for names. His promise to meet the next night reached stage
+80. The normal save `ShiveringIslesMazaddhaPromisedMoreEvidence` has
+SHA-256 `b1b08279f4bb835eb309d42679c7c0640f4cc13ba1852f6af01922ea67f36e8e`.
 
 The runtime SHA-256 was
 `c205e054b811751d7c57f395bcb078708fee97b4535a208e1498061583b9bdab`.
