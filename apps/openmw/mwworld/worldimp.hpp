@@ -534,6 +534,8 @@ namespace MWWorld
         bool setOblivionCellPublicFlag(const ESM::FormKey& cell, bool flag);
         ESM::FormId getOblivionCellOwner(const ESM4::Cell& cell) const;
         bool setOblivionCellOwner(const ESM::FormKey& cell, const ESM::FormKey& owner);
+        bool requestOblivionInteriorReset(const ESM::FormKey& cell);
+        void applyOblivionInteriorReset(CellStore& cell);
         bool setOblivionAlerted(const ESM::FormKey& actor, std::int32_t value);
         bool getOblivionAlerted(const ESM::FormKey& actor) const;
         std::optional<bool> getOblivionVampire(const ESM::FormKey& actor) const;

@@ -9,22 +9,27 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-Both Great Torch braziers have been lit in separate runs. The attended
-Mania feast reached *Retaking the Fringe* at stage 5 and the Duke's
-Quarters transfer survived a cold load. The handoff save is
-`ShiveringIslesManiaQuartersTransferred` in
-`isles-mania-quarters-transfer-241`. Verify the three authored Xeddefen
-interior resets before closing the Fringe handoff. The missed feast
-reached the blood collection at stage 45. On the Kithlan-only course,
-Bendu took Syl's heart and entered the Subterrane at stage 35. Resume
-`ShiveringIslesXirethardSubterraneEntered` in
-`isles-dementia-syl-combat-retry-240` to continue toward the Sacellum.
-`ShiveringIslesDementiaMorningCourt` in
-`isles-dementia-ritual-syl-228` preserves the recruitment choice.
-The other Cylarne battle continues
-from `ShiveringIslesSeducerCounterattackSecondGuardFelled` in
-`isles-ulfri-counterattack-retry-225`. Verify Ulfri's victory and both
-succession endings before consolidating at *Retaking the Fringe*.
+Both succession endings reached *Retaking the Fringe* with all three
+Xeddefen resets queued. Resume `ShiveringIslesManiaRetakingResetQueued`
+in `isles-mania-reset-fixed-250` or
+`ShiveringIslesDementiaResetColdPersisted` in
+`isles-dementia-reset-cold-249` for the two full handoffs.
+
+At Passwall, the Mania playthrough crossed the ordered gate, reached
+stage 26, deployed all four Saints through dialogue, and fought through
+the start of the third wave. The troop script rejected `GetIsRace`.
+The initial encounter rejected a request to spawn two Knights, and
+the Knights that spawned during the battle lacked their authored gear.
+Use `ShiveringIslesRetakingEnteredOrderedFringe` in
+`isles-mania-retaking-fringe-245` to recheck the approach and
+`ShiveringIslesRetakingBenduTakesCommand` to replay troop orders.
+Then finish both commander routes and the Xeddefen collapse.
+
+`ShiveringIslesDementiaMorningCourt` in `isles-dementia-ritual-syl-228`
+preserves the Anya and Kithlan recruitment choices. The Dark Seducer
+Cylarne branch continues from
+`ShiveringIslesSeducerCounterattackSecondGuardFelled` in
+`isles-ulfri-counterattack-retry-225`.
 
 ## Playthrough milestones
 
@@ -1865,3 +1870,53 @@ one guard with Dawnfang, took the heart from Syl's inventory, and
 escaped through the eastern door. `ShiveringIslesSylHeartCollected`
 records stage 35 in `isles-dementia-syl-combat-retry-240`, with SHA-256
 `b02dfd7c74ef0e22927c246eaa499bdc7fd73bb2dec09382b41c35cdd790ca16`.
+
+## Xeddefen reset at the start of Retaking the Fringe
+
+The two stage 5 journal branches each request resets for
+`XPXeddefen01`, `XPXeddefen02`, and `XPXeddefen03` after changing
+the ordered Fringe world markers and doors. The old engine reported an
+unsupported command for all three requests.
+
+Original executable SHA-256
+`a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6`
+identifies opcode `0x1127` and the handler at `0x506260`. It marks the
+cell's reset timestamp due and sets the interior expiration flag.
+In the isolated original-game fixture `original-isles-resetinterior-244`,
+The player took all stock from urn `079f70`, verified the urn was empty,
+ran the command while outside Xeddefen, and returned to find rerolled
+loot. Door `0109e4` kept its scripted lock throughout. This chunk
+covers the quest's deferred reset, respawning container stock and the
+preserved door state. Actor respawn and original save-time cell cleanup
+remain outside the verified behavior.
+
+On the Dementia route Bendu escaped Xirethard with Syl's heart,
+defeated three pursuing Dark Seducers, and reached the Sacellum.
+The altar consumed the heart and Arctus proclaimed Bendu Duke at
+stage 40. After Thadon's interruption and departure, Sheogorath
+completed the succession at stage 200 and started *Retaking the Fringe*.
+In `isles-dementia-reset-fixed-248` the resulting stage 5 entry 0
+queued all three cells. `ShiveringIslesDementiaRetakingResetQueued`
+has SHA-256
+`203823fb5d3ddfd52380c4cc1cd8c68db007f3432d41b382db8e8b619584952b`.
+A cold process in `isles-dementia-reset-cold-249` saved the same
+pending set. Separate diagnostic cell entries applied the three
+resets to 6, 1, and 1 respawning containers respectively, and the
+subsequent save had an empty pending set. The diagnostic used console
+cell transitions. The campaign resumes from the cold save taken
+before those transitions.
+
+In `isles-mania-reset-fixed-250`, Sheogorath's reward ran the stage 5
+entry 1 result and queued the same three cells.
+`ShiveringIslesManiaRetakingResetQueued` has SHA-256
+`a50741aec9ae2dd87ad01f8dff285f64a62ccc7333a867412f162c74256b8790`.
+Both live branch replays used game binary SHA-256
+`7a37f5582393edb377eb6458c49652bdb818d9d63be3dbdb29f1506c616875b3`.
+
+The focused regression verified deferred restocking, preservation
+of non-respawning stock, and one-time application. All 2,447 engine
+and 3,370 component tests matched the inventories in
+`retaking-interior-reset-integration-07/verification.json`.
+Repository-wide Python discovery reported 20 errors in four legacy
+M15 fixture modules that reject the current schema. Running the same
+modules with the unmodified schema 127 reader reproduced all 20 errors.

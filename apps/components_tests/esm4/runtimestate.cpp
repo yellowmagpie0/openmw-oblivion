@@ -37,6 +37,7 @@ namespace
         if (version >= 118) tail.insert(tail.end(), 4, 0); // Player spell overrides.
         if (version >= 123) tail.insert(tail.end(), 4, 0); // Player faction flags.
         if (version >= 127) tail.insert(tail.end(), 4, 0); // Cell owner overrides.
+        if (version >= 128) tail.insert(tail.end(), 4, 0); // Pending interior resets.
         return tail;
     }
 

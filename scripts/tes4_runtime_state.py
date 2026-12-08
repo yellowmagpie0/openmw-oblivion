@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 127
+CURRENT_VERSION = 128
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -705,6 +705,12 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             or any(not _canonical_content_key(cell) or not _canonical_content_key(owner)
                    for cell, owner in cell_owners.items())):
         raise RuntimeStateError("Invalid cell owner overrides")
+    pending_resets = state.get("pending_interior_resets", [])
+    if (not isinstance(pending_resets, list) or len(pending_resets) > MAX_COLLECTION
+            or (pending_resets and state["schema_version"] < 128)
+            or any(not _canonical_content_key(cell) for cell in pending_resets)
+            or pending_resets != sorted(set(pending_resets), key=_global_identity)):
+        raise RuntimeStateError("Invalid pending interior resets")
     spell_overrides = state.get("player_spell_overrides", {})
     if (not isinstance(spell_overrides, dict) or len(spell_overrides) > MAX_COLLECTION
             or (spell_overrides and state["schema_version"] < 118)
@@ -4218,6 +4224,8 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
             cell_owners[cell] = owner
             previous = order
         result["cell_owners"] = cell_owners
+    if version >= 128:
+        result["pending_interior_resets"] = [reader.string() for _ in range(reader.count())]
     _validate_basic_state(result)
     if reader.offset != len(payload):
         raise RuntimeStateError("TES4 runtime-state payload has trailing data")
@@ -5267,6 +5275,11 @@ def encode_payload(state: dict[str, Any]) -> bytes:
         for cell in sorted(cell_owners, key=_global_identity):
             writer.string(cell)
             writer.string(cell_owners[cell])
+    if version >= 128:
+        pending_resets = state.get("pending_interior_resets", [])
+        writer.pack("<I", len(pending_resets))
+        for cell in pending_resets:
+            writer.string(cell)
     return writer.finish()
 
 
@@ -5748,6 +5761,7 @@ def write_save(source: Path, destination: Path, state: dict[str, Any]) -> None:
     state.setdefault("native_player_furniture", None)
     state.setdefault("cell_public_flags", {})
     state.setdefault("cell_owners", {})
+    state.setdefault("pending_interior_resets", [])
     state.setdefault("player_faction_flags", {})
     state["schema_version"] = CURRENT_VERSION
     state.setdefault("native_crime", crime_io.empty_state())
@@ -5838,6 +5852,7 @@ def mutate_for_acceptance(state: dict[str, Any], label: str) -> dict[str, Any]:
     result.setdefault("native_player_furniture", None)
     result.setdefault("cell_public_flags", {})
     result.setdefault("cell_owners", {})
+    result.setdefault("pending_interior_resets", [])
     result.setdefault("player_faction_flags", {})
     result.setdefault("player_spell_overrides", {})
     result["schema_version"] = CURRENT_VERSION

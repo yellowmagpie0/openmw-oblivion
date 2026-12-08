@@ -2329,6 +2329,7 @@ namespace MWWorld
             state.mQuestBookFlags = mOblivionRuntimeState->mQuestBookFlags;
             state.mCellPublicFlags = mOblivionRuntimeState->mCellPublicFlags;
             state.mCellOwners = mOblivionRuntimeState->mCellOwners;
+            state.mPendingInteriorResets = mOblivionRuntimeState->mPendingInteriorResets;
             state.mIgnoreFriendlyHits = mOblivionRuntimeState->mIgnoreFriendlyHits;
             state.mPlayer.mAwardedSkillBooks = mOblivionRuntimeState->mPlayer.mAwardedSkillBooks;
             state.mDispositionModifiers = mOblivionRuntimeState->mDispositionModifiers;
@@ -8625,6 +8626,12 @@ namespace MWWorld
                 || ((!npc || (npc->mFlags & ESM4::Rec_Deleted))
                     && (!faction || (faction->mFlags & ESM4::Rec_Deleted))))
                 throw std::runtime_error("Cell owner override has an unresolved cell or owner: " + key.serialize());
+        }
+        for (const auto& key : state.mPendingInteriorResets)
+        {
+            const auto* cell = mStore.search<ESM4::Cell>(key);
+            if (!cell || cell->isExterior() || (cell->mFlags & ESM4::Rec_Deleted))
+                throw std::runtime_error("Pending reset has no winning interior cell: " + key.serialize());
         }
         validateOblivionSelfScrollEffects(mStore, state);
         validateOblivionFortifyEffects(mStore, state);

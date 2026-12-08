@@ -4670,6 +4670,14 @@ namespace MWWorld
             trace("setcellownership cell=" + cell->serialize() + " owner=" + owner->serialize());
             return std::int64_t(0);
         }
+        if (name == "resetinterior")
+        {
+            const auto cell = keyFromValue(argument(0));
+            if (arguments.size() != 1 || !cell || !mWorld.requestOblivionInteriorReset(*cell))
+                throw ObScript::RuntimeError("OBSV117", "ResetInterior requires an interior cell", name);
+            trace("resetinterior cell=" + cell->serialize());
+            return std::int64_t(0);
+        }
         if (name == "isindangerouswater")
             return std::int64_t(oblivionActorInDangerousWater(mWorld, objectPtr()));
         if (name == "getinsamecell")

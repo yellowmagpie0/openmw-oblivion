@@ -1489,6 +1489,93 @@ namespace MWWorld
         return true;
     }
 
+    bool World::requestOblivionInteriorReset(const ESM::FormKey& key)
+    {
+        if (mGameProfile != ESM::GameProfile::Oblivion)
+            return false;
+        const auto* cell = mStore.search<ESM4::Cell>(key);
+        if (!cell || cell->isExterior() || (cell->mFlags & ESM4::Rec_Deleted))
+            return false;
+        if (mPendingOblivionRuntimeState)
+            throw std::logic_error("Cannot request an interior reset during runtime restoration");
+        if (!mOblivionRuntimeState)
+            mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        auto& resets = mOblivionRuntimeState->mPendingInteriorResets;
+        if (resets.size() >= 1'000'000 && !resets.contains(key))
+            throw std::length_error("Native interior resets exceed the collection limit");
+        resets.insert(key);
+        return true;
+    }
+
+    void World::applyOblivionInteriorReset(CellStore& cell)
+    {
+        if (mGameProfile != ESM::GameProfile::Oblivion || !mOblivionRuntimeState || mPendingOblivionRuntimeState
+            || !cell.getCell()->isEsm4() || cell.getCell()->isExterior())
+            return;
+        const auto& key = cell.getCell()->getEsm4().mFormKey;
+        auto& resets = mOblivionRuntimeState->mPendingInteriorResets;
+        if (!resets.contains(key))
+            return;
+
+        struct ContainerReset
+        {
+            Ptr mContainer;
+            ESM4::RuntimeReferenceState* mSaved;
+            std::vector<ESM4::RuntimeInventoryItem> mStock;
+        };
+        std::vector<ContainerReset> containers;
+        std::vector<Ptr> removed;
+        std::set<ESM::FormKey> discardedScripts;
+        const ESM::FormKeyResolver resolver(mContentFiles);
+        cell.forEach([&](const Ptr& ptr) {
+            if (ptr.getType() != ESM::REC_CONT4 || !ptr.getCellRef().getFormKey().isContent())
+                return true;
+            const auto* base = ptr.get<ESM4::Container>()->mBase;
+            constexpr unsigned respawn = 0x02;
+            if (!(base->mDataFlags & respawn))
+                return true;
+            auto* saved = findOblivionSavedReference(ptr.getCellRef().getFormKey());
+            if (!saved)
+                return true;
+            containers.push_back({ptr, saved,
+                OblivionProfileServices::authoredInventory(mStore, resolver, base->mInventory, false)});
+            if (ptr.getRefData().getCustomData())
+            {
+                for (const auto& item : ptr.getClass().getContainerStore(ptr))
+                {
+                    if (item.mRef->mWorldModel)
+                        removed.push_back(item);
+                    if (!item.getCellRef().getNativeScriptOwner().isNull())
+                        discardedScripts.insert(item.getCellRef().getNativeScriptOwner());
+                }
+            }
+            else
+            {
+                for (const auto& item : saved->mInventory)
+                    if (!item.mScriptOwner.isNull())
+                        discardedScripts.insert(item.mScriptOwner);
+            }
+            return true;
+        });
+
+        auto registry = mWorldModel.preparePtrReplacement(removed, {});
+        if (!registry.isValid())
+            throw std::logic_error("Native interior reset inventory preparation is stale");
+        registry.commit();
+        for (auto& change : containers)
+        {
+            change.mContainer.getRefData().setCustomData({});
+            change.mSaved->mInventory.swap(change.mStock);
+            change.mSaved->mCustomState.erase("opened");
+        }
+        resets.erase(key);
+        if (mOblivionScriptManager)
+            for (const auto& owner : discardedScripts)
+                mOblivionScriptManager->retireConsumedInventoryOwner(owner);
+        Log(Debug::Info) << "M7 ObScript: interior reset applied cell=" << key.serialize()
+                         << " containers=" << containers.size();
+    }
+
     std::unique_ptr<InventoryStore> World::prepareOblivionContainerInventory(const Ptr& container)
     {
         if (mGameProfile != ESM::GameProfile::Oblivion || container.isEmpty() || container.getType() != ESM::REC_CONT4)

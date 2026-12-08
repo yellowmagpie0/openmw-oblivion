@@ -83,7 +83,9 @@ namespace ESM4
     // v124 retains timed Fortify spell contributions and their remaining durations.
     // v125 retains the scripted poison carried by a released arrow.
     // v126 retains the remaining duration of running scripted self effects.
-    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 127;
+    // v127 retains scripted cell ownership changes.
+    // v128 retains interior resets until the next cell load.
+    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 128;
 
     // v106: one Player-owned forward chair lifecycle. Clip clocks are independent
     // of actor locomotion; cold loading never replays entry or marker selection.
@@ -1074,6 +1076,7 @@ namespace ESM4
         // Explicit changes to the public bit of a winning CELL record.
         std::map<ESM::FormKey, bool> mCellPublicFlags;
         std::map<ESM::FormKey, ESM::FormKey> mCellOwners;
+        std::set<ESM::FormKey> mPendingInteriorResets;
         // Player abilities whose self-targeted script effects have no executable blocks.
         std::set<ESM::FormKey> mPlayerScriptedAbilities;
         // Explicit spellbook changes, including removal of an authored spell.

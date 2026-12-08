@@ -2,7 +2,9 @@
 #include <components/esm3/esmreader.hpp>
 #include <sstream>
 #include "apps/openmw/mwmechanics/oblivionai.hpp"
+#include "apps/openmw/mwclass/misc.hpp"
 #include <components/esm4/loadarmo.hpp>
+#include <components/esm4/loadcont.hpp>
 #include <components/esm4/loadpack.hpp>
 #include <components/esm4/loadmisc.hpp>
 #include <components/esm4/loadslgm.hpp>
@@ -293,7 +295,8 @@ TEST(OblivionScriptGlobals, CalendarReadsLiveOwnerWithoutRequiringSaveReload)
 
 namespace
 {
-    std::string packageDoorRecords(unsigned owner, bool exteriorBoundary = false)
+    std::string packageDoorRecords(unsigned owner, bool exteriorBoundary = false,
+        const std::string& roomReferences = {})
     {
         const std::array<float, 6> position{};
         const auto cell = [&](unsigned id, const char* name, unsigned owningNpc, bool exterior = false) {
@@ -320,7 +323,7 @@ namespace
             + cell(0xb00, "OwnershipRoom", owner)
             + group(6, 0xb00, group(9, 0xb00,
                 door(0xb02, 0xb12, exteriorBoundary ? 90 : 0, exteriorBoundary ? 0xb43 : 0)
-                + door(0xb33, 0, 90)))
+                + door(0xb33, 0, 90) + roomReferences))
             + cell(0xb10, "OldResidentRoom", 0x800, exteriorBoundary)
             + group(6, 0xb10, group(9, 0xb10,
                 door(0xb12, 0xb02, exteriorBoundary ? 0 : 30) + door(0xb35, 0xb36, 60) + door(0xb36, 0xb35, 0)))
@@ -433,6 +436,62 @@ TEST(OblivionOwnership, ScriptedCellOwnerGrantsPlayerAccessAndPersists)
     EXPECT_EQ(MWWorld::oblivionActorTrespassing(world, player, {}, house), true);
     EXPECT_THROW(host.call("SetCellOwnership", {}, {ref(0xb00), ref(0xb01)}, {}, {}), ObScript::RuntimeError);
     EXPECT_EQ(world.getOblivionCellOwner(*cell), resolver.toFormId(key(0xb03)));
+}
+
+TEST(OblivionOwnership, ScriptedInteriorResetRestocksOnlyRespawningContainersOnLoad)
+{
+    const auto container = [](unsigned id, const char* name, char flags) {
+        return record(ESM4::REC_CONT, id,
+            sub(ESM::fourCC("EDID"), std::string(name) + '\0')
+            + sub(ESM::fourCC("CNTO"), bytes(0xb52u) + bytes(2u))
+            + sub(ESM::fourCC("DATA"), std::string(1, flags) + bytes(0.f)));
+    };
+    const auto placed = [](unsigned id, unsigned base) {
+        return record(ESM4::REC_REFR, id, sub(ESM::fourCC("NAME"), bytes(base))
+            + sub(ESM::fourCC("DATA"), bytes(std::array<float, 6>{})));
+    };
+    const auto records = packageDoorRecords(0x800, false, placed(0xb53, 0xb50) + placed(0xb54, 0xb51))
+        + record(ESM4::REC_MISC, 0xb52, sub(ESM::fourCC("EDID"), std::string("TestToken") + '\0')
+            + sub(ESM::fourCC("DATA"), bytes(1u) + bytes(1.f)))
+        + container(0xb50, "RespawningUrn", 2) + container(0xb51, "OrdinaryUrn", 0);
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, records, 16);
+    auto& world = fixture.mWorld;
+    MWClass::ESM4Container::registerSelf();
+    MWClass::ESM4Takeable<ESM4::MiscItem>::registerSelf();
+    MWClass::Miscellaneous::registerSelf();
+    setupPlayer(world);
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    auto& room = world.getWorldModel().getCell(ESM::RefId(*resolver.toFormId(key(0xb00))));
+    MWWorld::Ptr respawning, ordinary;
+    room.forEach([&](const MWWorld::Ptr& ptr) {
+        if (ptr.getCellRef().getFormKey() == key(0xb53)) respawning = ptr;
+        if (ptr.getCellRef().getFormKey() == key(0xb54)) ordinary = ptr;
+        return true;
+    });
+    ASSERT_FALSE(respawning.isEmpty());
+    ASSERT_FALSE(ordinary.isEmpty());
+    const auto token = ESM::RefId(*resolver.toFormId(key(0xb52)));
+    for (const auto& ptr : {respawning, ordinary})
+    {
+        auto& inventory = ptr.getClass().getContainerStore(ptr);
+        ASSERT_EQ(inventory.count(token), 2);
+        inventory.clear();
+    }
+
+    auto& host = *world.getOblivionScriptManager();
+    host.call("ResetInterior", {}, {ref(0xb00)}, {}, {});
+    EXPECT_EQ(respawning.getClass().getContainerStore(respawning).count(token), 0);
+    const auto queued = ESM4::RuntimeState::deserializeBinary(world.captureOblivionRuntimeState().serializeBinary());
+    EXPECT_EQ(queued.mPendingInteriorResets, std::set{key(0xb00)});
+    EXPECT_THROW(host.call("ResetInterior", {}, {ref(0xb52)}, {}, {}), ObScript::RuntimeError);
+
+    world.applyOblivionInteriorReset(room);
+    EXPECT_EQ(respawning.getClass().getContainerStore(respawning).count(token), 2);
+    EXPECT_EQ(ordinary.getClass().getContainerStore(ordinary).count(token), 0);
+    EXPECT_TRUE(world.captureOblivionRuntimeState().mPendingInteriorResets.empty());
+    respawning.getClass().getContainerStore(respawning).clear();
+    world.applyOblivionInteriorReset(room);
+    EXPECT_EQ(respawning.getClass().getContainerStore(respawning).count(token), 0);
 }
 
 TEST(OblivionOwnership, PackageArrivalUsesAiCellAndChangesOnlyOwnedBoundaryLocks)

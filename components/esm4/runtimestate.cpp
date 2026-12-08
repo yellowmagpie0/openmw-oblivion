@@ -2207,6 +2207,12 @@ namespace ESM4
             if (!cell.isContent() || ESM::FormKey::deserialize(cell.serialize()) != cell
                 || !owner.isContent() || ESM::FormKey::deserialize(owner.serialize()) != owner)
                 throw std::runtime_error("Invalid cell owner override identity");
+        checkSize(mPendingInteriorResets.size(), "pending interior resets");
+        if (mVersion < 128 && !mPendingInteriorResets.empty())
+            throw std::runtime_error("Pending interior resets require runtime schema 128");
+        for (const auto& cell : mPendingInteriorResets)
+            if (!cell.isContent() || ESM::FormKey::deserialize(cell.serialize()) != cell)
+                throw std::runtime_error("Invalid pending interior reset identity");
         checkSize(mPlayerFactionFlags.size(), "player faction flags");
         if (mVersion < 123 && !mPlayerFactionFlags.empty())
             throw std::runtime_error("Player faction flags require runtime schema 123");
@@ -4718,6 +4724,12 @@ namespace ESM4
                 writeKey(writer, owner);
             }
         }
+        if (mVersion >= 128)
+        {
+            writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mPendingInteriorResets.size()));
+            for (const auto& cell : mPendingInteriorResets)
+                writeKey(writer, cell);
+        }
         std::vector<std::uint8_t> result = writer.take();
         if (result.size() > sMaximumPayloadSize)
             throw std::runtime_error("TES4 runtime-state payload exceeds the size limit");
@@ -6433,6 +6445,17 @@ namespace ESM4
                 if (i && !(result.mCellOwners.rbegin()->first < cell))
                     throw std::runtime_error("Noncanonical cell owner override order");
                 result.mCellOwners.emplace_hint(result.mCellOwners.end(), std::move(cell), std::move(owner));
+            }
+        }
+        if (result.mVersion >= 128)
+        {
+            const auto count = reader.count();
+            for (std::uint32_t i = 0; i < count; ++i)
+            {
+                auto cell = readKey(reader);
+                if (i && !(*result.mPendingInteriorResets.rbegin() < cell))
+                    throw std::runtime_error("Noncanonical pending interior reset order");
+                result.mPendingInteriorResets.emplace_hint(result.mPendingInteriorResets.end(), std::move(cell));
             }
         }
         if (!reader.eof())
@@ -8417,6 +8440,13 @@ namespace ESM4
                 stream << (it == mCellOwners.begin() ? "\"" : ",\"") << escapeJson(it->first.serialize())
                        << "\":\"" << escapeJson(it->second.serialize()) << '"';
             stream << '}';
+        }
+        if (mVersion >= 128)
+        {
+            stream << ",\"pending_interior_resets\":[";
+            for (auto it = mPendingInteriorResets.begin(); it != mPendingInteriorResets.end(); ++it)
+                stream << (it == mPendingInteriorResets.begin() ? "\"" : ",\"") << escapeJson(it->serialize()) << '"';
+            stream << ']';
         }
         stream << "}";
         return stream.str();

@@ -494,6 +494,7 @@ namespace MWWorld
         using DetourNavigator::HeightfieldShape;
 
         assert(mActiveCells.find(&cell) == mActiveCells.end());
+        mWorld.applyOblivionInteriorReset(cell);
         mActiveCells.insert(&cell);
 
         Log(Debug::Info) << "Loading cell " << cell.getCell()->getDescription();
