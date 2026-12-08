@@ -9,13 +9,15 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-Both Great Torch braziers have been lit in separate runs and both
-succession rituals are underway. For Mania, collect two doses of
-Greenmote from `ShiveringIslesGreenmoteSiloLadderVerified` in
-`isles-mania-silo-ladder-recovery-231`. For Dementia, Kithlan gave
-Bendu the key at `ShiveringIslesKithlanGaveDementiaWingKey` in
-`isles-dementia-ritual-syl-228`. Seek Anya's help clearing the guards.
-The other Cylarne battle continues
+Both Great Torch braziers have been lit in separate runs. Mania reached
+Thadon's feast at stage 35. Resume the feast from
+`ShiveringIslesThadonFeastTableArrival` and replay the missed-feast
+outcome from `ShiveringIslesThadonMealAndWineDrugged`, both in
+`isles-mania-silo-ladder-recovery-231`. Dementia reached Xirethard at
+stage 28 on the Kithlan-only route. Pursue Syl from
+`ShiveringIslesSylTunnelEntered` in `isles-dementia-ritual-anya-232`.
+`ShiveringIslesDementiaMorningCourt` in `isles-dementia-ritual-syl-228`
+preserves the choice of whom to recruit first. The other Cylarne battle continues
 from `ShiveringIslesSeducerCounterattackSecondGuardFelled` in
 `isles-ulfri-counterattack-retry-225`. Verify Ulfri's victory and both
 succession endings before consolidating at *Retaking the Fringe*.
@@ -1779,3 +1781,26 @@ entered the Greenmote Silo. All 2,445 engine tests passed in
 `mania-ladder-activation-engine-01/verification.json`. The replay
 runtime SHA-256 was
 `6cdc4ec82123b8f2e3cf96baa3b593b6a5b1eac3d70b1a1122de13cd2609bde7`.
+
+### The succession rituals
+
+Bendu snuck through the silo and activated the Greenmote pile twice.
+`ShiveringIslesGreenmoteTwoDosesCollected` records stage 25 and exactly
+two doses. Some patrols detected Bendu during this route. He climbed
+back to the Palace Grounds and entered the Duke's Quarters in the late
+afternoon. The meal on the table and Thadon's wine on the middle shelf
+each consumed one dose. `ShiveringIslesThadonMealAndWineDrugged` records
+stage 30 and zero remaining doses, with SHA-256
+`aa8c3f867a699ab0f6002df052022955a0c83d3c9bb0d2ccbd987f90589f89d0`.
+Bendu returned to the House of Mania in time for Gundlar to serve the
+meal. Stage 35 disabled movement and Thadon's speech began. The
+Gamescope session ended during the speech after a libei event error.
+
+In Dementia, Voice of the Emperor persuaded Kithlan to hand over his
+key. Anya's disposition reached 57 after the same spell, short of the
+authored threshold of 60. Bendu proceeded with Kithlan alone, defeated
+both royal guards, and heard Kithlan explain the decoy. In the garden,
+he activated the Bust of Sheogorath and took the exposed ladder into
+Xirethard. `ShiveringIslesSylTunnelEntered` records stage 28 and the
+first Xirethard cell, with SHA-256
+`7ca4a7a67371afa932becb76fea72b539e25e7b96813e04af8a3478a86b0a126`.
