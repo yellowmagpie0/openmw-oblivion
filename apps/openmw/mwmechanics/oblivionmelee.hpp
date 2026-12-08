@@ -201,6 +201,7 @@ namespace MWMechanics
         std::optional<OblivionMeleeEnchantmentEffects> mMeleeEnchantmentEffects{};
         bool mEnchantedSound = false;
         bool mImmune = false;
+        std::optional<ESM::FormKey> mInstantWeaponEffect{};
     };
     // A physical arrow has already sampled damage and paid shot costs. Reuse
     // native mitigation/defender wear without sampling the current bow again.

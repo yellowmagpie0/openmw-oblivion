@@ -1270,6 +1270,7 @@ namespace MWMechanics
         bool requestsAttackerRecoil = false;
         bool weaponBlockSound = false;
         bool enchantedSound = false;
+        std::optional<ESM::FormKey> instantWeaponEffect;
         bool observeEnchantment = false;
         float physicalHealth = 0, enchantmentHealth = 0;
         OblivionPhysicalContactDeltas deltas{-cost, 0, 0, 0};
@@ -1329,6 +1330,7 @@ namespace MWMechanics
                 deltas.mVictimMagicka = -damage->mEnchantmentMagicka;
                 deltas.mPoisonUse = damage->mPoisonUse;
                 deltas.mMeleeEnchantmentEffects = damage->mMeleeEnchantmentEffects;
+                instantWeaponEffect = damage->mInstantWeaponEffect;
                 observeEnchantment = !weapon->mEnchantment.isZeroOrUnset();
                 physicalHealth = damage->mHealth; enchantmentHealth = damage->mEnchantmentHealth;
                 if (damage->mEnchantmentChargeChange)
@@ -1495,6 +1497,9 @@ namespace MWMechanics
             if (trainedSkill >= 0) nativeWorld->useOblivionPlayerSkill(trainedSkill, 0);
             if (trainedBlock) nativeWorld->useOblivionPlayerSkill(15, 0);
             if (trainedArmor >= 0) nativeWorld->useOblivionPlayerSkill(trainedArmor, 0);
+            if (instantWeaponEffect)
+                if (auto* scripts = nativeWorld->getOblivionScriptManager())
+                    scripts->dispatchInstantWeaponEffect(*instantWeaponEffect, *contact, attacker);
             if (deltas.mPoisonUse)
             {
                 if (auto* scripts = nativeWorld->getOblivionScriptManager())
@@ -2272,12 +2277,13 @@ namespace MWMechanics
             std::optional<OblivionPhysicalEnchantmentChargeChange> mCharge;
             bool mActive = false;
             std::optional<OblivionMeleeEnchantmentEffects> mTimedEffects;
+            std::optional<ESM::FormKey> mInstantWeaponEffect;
         };
 
         std::optional<PreparedWeaponEnchantment> prepareWeaponEnchantment(MWBase::World& world,
             OblivionCombatService& service, const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim,
             const MWWorld::Ptr& item, const ESM4::Weapon& weapon, float difficulty,
-            std::span<const ESM4::GameSetting* const> settings)
+            std::span<const ESM4::GameSetting* const> settings, const MWWorld::OblivionScriptManager* scripts)
         {
             if (weapon.mEnchantment.isZeroOrUnset()) return PreparedWeaponEnchantment{};
             const auto& store = world.getStore();
@@ -2299,10 +2305,44 @@ namespace MWMechanics
             result.mActive = true;
             const auto role = victim == player ? ESM4::PlayerDamageRole::Victim
                 : attacker == player ? ESM4::PlayerDamageRole::Attacker : ESM4::PlayerDamageRole::Unaffected;
+            const auto instantElementalDamage = [&](const ESM4::SpellEffect& effect) -> std::optional<float> {
+                int resistance;
+                switch (effect.mId)
+                {
+                    case ESM::fourCC("FIDG"): resistance = 61; break;
+                    case ESM::fourCC("FRDG"): resistance = 62; break;
+                    case ESM::fourCC("SHDG"): resistance = 68; break;
+                    default: return std::nullopt;
+                }
+                const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
+                if (effect.mScriptEffect || effect.mRange != 1 || effect.mArea || effect.mDuration
+                    || effect.mActorValue != 8 || !setting || !setting->mData || setting->mData->mAssociatedData != 8
+                    || setting->mData->mResistanceActorValue != resistance)
+                    return std::nullopt;
+                const float magnitude = effect.mMagnitude
+                    * ESM4::nativeEffectResistanceMultiplier(value(64), value(resistance));
+                return ESM4::difficultyDamage(magnitude, difficulty,
+                    ESM4::buildDifficultyDamageMultiplier(settings), role);
+            };
             if (enchantment->mEffects.size() == 2)
             {
                 const auto& first = enchantment->mEffects[0];
                 const auto& second = enchantment->mEffects[1];
+                const bool firstScripted = first.mId == ESM::fourCC("SEFF");
+                const auto& scripted = firstScripted ? first : second;
+                if (scripted.mId == ESM::fourCC("SEFF"))
+                {
+                    const auto health = instantElementalDamage(firstScripted ? second : first);
+                    constexpr unsigned hostile = 1u;
+                    if (!health || !scripts || !scripted.mScriptEffect || scripted.mRange != 1 || scripted.mArea
+                        || scripted.mDuration || scripted.mMagnitude || scripted.mScriptEffect->mVisualEffect.value_or(0)
+                        || (scripted.mScriptEffect->mFlags.value_or(0) & ~hostile)
+                        || !scripts->supportsInstantWeaponEffect(scripted.mScriptEffect->mScript))
+                        return std::nullopt;
+                    result.mHealth = *health;
+                    result.mInstantWeaponEffect = scripted.mScriptEffect->mScript;
+                    return result;
+                }
                 const auto key = store.get<ESM4::Enchantment>().findFormKey(weapon.mEnchantment);
                 if (!key)
                     return std::nullopt;
@@ -2364,23 +2404,9 @@ namespace MWMechanics
                 return result;
             }
             if (enchantment->mEffects.size() != 1) return std::nullopt;
-            const auto& effect = enchantment->mEffects.front();
-            const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
-            int resistance;
-            switch (effect.mId)
-            {
-                case ESM::fourCC("FIDG"): resistance = 61; break;
-                case ESM::fourCC("FRDG"): resistance = 62; break;
-                case ESM::fourCC("SHDG"): resistance = 68; break;
-                default: return std::nullopt;
-            }
-            if (effect.mScriptEffect || effect.mRange != 1
-                || effect.mArea != 0 || effect.mDuration != 0 || effect.mActorValue != 8
-                || !setting || !setting->mData || setting->mData->mAssociatedData != 8
-                || setting->mData->mResistanceActorValue != resistance) return std::nullopt;
-            const float magnitude = effect.mMagnitude * ESM4::nativeEffectResistanceMultiplier(value(64), value(resistance));
-            result.mHealth = ESM4::difficultyDamage(magnitude, difficulty,
-                ESM4::buildDifficultyDamageMultiplier(settings), role);
+            const auto health = instantElementalDamage(enchantment->mEffects.front());
+            if (!health) return std::nullopt;
+            result.mHealth = *health;
             return result;
         }
     }
@@ -2429,7 +2455,7 @@ namespace MWMechanics
         const auto id = MWWorld::OblivionProfileServices::nativeItemId(world.getStore(), item.getCellRef().getRefId());
         const auto* weapon = world.getStore().get<ESM4::Weapon>().search(*id.getIf<ESM::FormId>());
         const auto enchantment = prepareWeaponEnchantment(world, *service, attacker, victim, item,
-            *weapon, normalizedDifficulty, settings);
+            *weapon, normalizedDifficulty, settings, nativeWorld->getOblivionScriptManager());
         if (!enchantment) return std::nullopt;
         // Original5FF108 uses WEAP DATA bit0 (silver).5E46C0 returns true
         // even after insufficient charge clears the selected ENCH effect:
@@ -2504,6 +2530,7 @@ namespace MWMechanics
         result.mEnchantmentMagicka = enchantment->mMagicka;
         result.mEnchantmentChargeChange = enchantment->mCharge;
         result.mMeleeEnchantmentEffects = enchantment->mTimedEffects;
+        result.mInstantWeaponEffect = enchantment->mInstantWeaponEffect;
         result.mEnchantedSound = enchantment->mActive;
         return result;
     }

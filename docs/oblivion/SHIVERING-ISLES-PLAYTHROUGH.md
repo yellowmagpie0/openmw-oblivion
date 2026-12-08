@@ -33,13 +33,11 @@ The lethal save at the same handoff before the ambush is
 `ShiveringIslesBaitingLethalRewards` in
 `isles-xedilian-swarm-animation-fixed-90`. Fire Trap, Drop Keys, and
 Ghost Illusion have each passed a cold replay on the repaired builds.
-All three Knights now appear and attack. The cold recovery checkpoint
-`ShiveringIslesKnightsMaterialized` in
-`isles-xedilian-knights-cold-fixed-102` preserves the hostile ambush.
-`ShiveringIslesDawnfangEquipped` in
-`isles-xedilian-knights-reception-96` is the safer main checkpoint in
-reception before approaching the Knights. Verify Dawnfang's weapon
-effects, clear the ambush, and return to Sheogorath.
+Bendu defeated all three Knights with Dawnfang and heard Kiliban's
+warning. Both branches completed *Baiting the Trap* at stage 200.
+The main save `ShiveringIslesExitedXedilian` in
+`isles-xedilian-dawnfang-verified-110` is outside the ruin at full
+Health. The next step is to report the Knights to Sheogorath.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -719,3 +717,30 @@ All 2,441 engine tests passed in
 `xedilian-knights-npc-template-engine-01/verification.json` on source
 fingerprint
 `3e0e8f681df722e75b26d747c47fdf0ae72b8972820c345e2086a21f82254ea8`.
+
+## Dawnfang and the return from Xedilian
+
+Dawnfang's touch enchantment combines fire with the zero-duration
+Nourish Blade script. The melee resolver now admits that combination
+and runs the script's start and update with fresh locals after the
+charged hit commits. An isolated original 1.2.0416 fixture showed a
+nonlethal hit reducing the Knight's Health and the weapon recording
+two kills after later fatal strikes. See
+`original-isles-dawnfang-106/dawnfang-original-nonlethal.jpg` and
+`original-isles-dawnfang-106/dawnfang-original-counter-value.jpg`.
+
+Bendu cold-loaded the checkpoint before the approach, struck each
+Knight with the earned blade, and spent five charge per contact.
+After three kills, the saved Nourish Blade counter was three and the
+Knight scripts opened the exit at stage 70. Kiliban's explanation
+completed the main route at stage 200. Bendu rested and left through
+the unlocked door. The lethal route defeated the same ambush with
+the steel sword and also heard Kiliban's explanation at stage 200.
+See `xedilian-dawnfang-knights-cleared.json`,
+`xedilian-baiting-main-complete.json`, and
+`xedilian-baiting-lethal-complete.json`. The Dawnfang runtime SHA-256 was
+`22a342054feff570629f2ef472cfebf82f25e2cf1607e6e36a9e4cb6d5d8523e`.
+All 2,441 engine tests passed in
+`xedilian-dawnfang-contact-engine-02/verification.json` on source
+fingerprint
+`c0cf49eb868de7a597a17787b149dc845364f63c1a1625d18ff0ab72caa1c9a4`.

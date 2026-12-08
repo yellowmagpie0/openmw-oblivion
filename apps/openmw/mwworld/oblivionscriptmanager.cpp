@@ -2376,6 +2376,37 @@ namespace MWWorld
     }
 
     static constexpr std::string_view sScriptEffectStart = "scripteffectstart";
+    static constexpr std::string_view sScriptEffectUpdate = "scripteffectupdate";
+
+    bool OblivionScriptManager::supportsInstantWeaponEffect(const ESM::FormKey& script) const
+    {
+        const auto found = mScripts.find(script);
+        if (found == mScripts.end()) return false;
+        const auto& program = *found->second;
+        return program.mUnit.mContext == ObScript::ExecutionContext::Effect && !program.mEntryPoints.empty()
+            && std::ranges::all_of(program.mEntryPoints, [](const ObScript::EntryPoint& entry) {
+                   return entry.mRuntimeArguments.empty()
+                       && (Misc::StringUtils::ciEqual(entry.mEvent, sScriptEffectStart)
+                           || Misc::StringUtils::ciEqual(entry.mEvent, sScriptEffectUpdate));
+               });
+    }
+
+    void OblivionScriptManager::dispatchInstantWeaponEffect(
+        const ESM::FormKey& script, const Ptr& target, const Ptr& caster)
+    {
+        requireMutableRuntime();
+        if (!mWorld.getScriptsEnabled() || target.isEmpty() || !supportsInstantWeaponEffect(script))
+            return;
+        const auto program = mScripts.at(script);
+        auto locals = ObScript::VirtualMachine::makeLocals(*program);
+        const auto victim = keyFor(target);
+        const auto source = keyFor(caster);
+        // A zero-duration contact still updates once. Dawnfang's update
+        // must see the victim's life state from the committed weapon hit.
+        execute(program, victim, victim, sScriptEffectStart, source, {}, &locals);
+        execute(program, victim, victim, sScriptEffectUpdate, source, {}, &locals);
+        trace("instant weapon effect: script=" + script.serialize() + " target=" + victim.serialize());
+    }
 
     static bool isStartOnlyEffect(const ObScript::Program& program)
     {
