@@ -100,6 +100,8 @@ namespace MWMechanics
             static_cast<float>(radius));
     }
 
+    inline constexpr float sOblivionPathgridVerticalTolerance = 64.f;
+
     // Resident fallback paths must reach the interior of a corner before
     // turning toward its successor. Authored node Z can differ from the
     // collision surface, so keep vertical tolerance separate from XY.
@@ -107,7 +109,7 @@ namespace MWMechanics
     {
         const auto delta = position - waypoint;
         return delta.x() * delta.x() + delta.y() * delta.y() <= 16.f * 16.f
-            && std::abs(delta.z()) <= 64.f;
+            && std::abs(delta.z()) <= sOblivionPathgridVerticalTolerance;
     }
 
     inline bool oblivionRouteTailWithinDirectApproach(

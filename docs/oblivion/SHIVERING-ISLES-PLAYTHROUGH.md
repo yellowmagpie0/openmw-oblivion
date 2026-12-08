@@ -96,14 +96,17 @@ shortsword and note, heard Muurine's confession, and reported to Syl.
 Both court quests and *Understanding Madness* reached stage 200.
 Bendu reported to Sheogorath, followed the northern road past the
 Order obelisk and discovered Cylarne. The main course received Vika's
-key, passed Stela and spoke to Ulfri in the Altar of Despair complex.
-`ShiveringIslesUlfriAudienceWithRestoredStock` retains stage 38.
-Resume the conversation about the Flame of Agnon before choosing a
-battle plan. The alternate course heard Kaneh and Mirel's argument,
-received Chuna's key and volunteered to scout. Its normal save
-`ShiveringIslesKanehScoutingStockVerified` in
-`isles-kaneh-restored-stock-195` retains stage 45. Both battle routes,
-the commanders' sacrifices and the Great Torch handoff remain open.
+key and defended the main passage with Ulfri. The Altar of Despair
+battle remains in progress at Flame stage 105. Resume
+`ShiveringIslesUlfriWardenDefeated` in
+`isles-altar-waypoint-surface-213` and defeat the remaining Saints.
+On Kaneh's course, Bendu scouted both passages, took the Underdeep
+and witnessed Kaneh kindle the flame at stage 180. Resume
+`ShiveringIslesAgnonFlameContactStalled` in
+`isles-kaneh-scout-report-200` to verify the courtyard flame trigger.
+The alternate course exposed a separate stale combat target that
+held the last Dark Seducer outside until Bendu loaded the courtyard.
+Both open issues have retained checkpoints below.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -1592,3 +1595,56 @@ checkpoint is `ShiveringIslesDespairAltarWitness` in
 `055374` stalled beneath the staircase at Flame stage 105. The
 saved route starts at pathgrid node 88 over her head, with node 89
 on her floor at the foot of the stairs.
+
+### Recovering the altar stairs
+
+In the stalled Dark Seducer checkpoint, Kaneh's Travel package
+`055374` aimed for pathgrid node 88 at Z −286 while she was at Z
+−400 beneath the stairs. Trying the nearby floor and steering around
+the obstruction exposed a disconnected lower area. The probe
+`isles-altar-surface-probe-209` found a lower navigation polygon,
+but every route from it to the altar ended in a partial path.
+
+Same-cell interior Travel can enter the pathgrid at floor level and
+use obstacle steering. When its route starts overhead and the
+navigation mesh supplies no complete path, it can recover onto a
+nearby walkable surface at the authored entry. Recovery checks
+physical clearance and leaves the destination and quest state intact.
+Old saves stalled at the mismatched entry get one retry on restore.
+
+`isles-altar-waypoint-surface-213` cold-loaded the original stalled
+checkpoint and recovered Kaneh and four Golden Saints without
+moving Bendu. The saved state put Kaneh on the upper level at Z
+−136.45 with Bendu as her normal combat target. Bendu subsequently
+defeated the recovered warden with Duskfang. The normal checkpoints
+are `ShiveringIslesAltarStairRecoveryVerified` (SHA-256
+`3153ec0258cbf27cbf2cf25d2ea33b27540b801b5df98deb57e96a9af2d1a69c`)
+and `ShiveringIslesUlfriWardenDefeated` (SHA-256
+`929cc3492d20124fe3db41161d2a31a48146ad116650350a64e8bffd318732b5`).
+Both retain the active battle. All 2,445 engine and 3,368 component
+tests passed in `cylarne-altar-route-engine-08/verification.json`.
+The runtime SHA-256 was
+`b480a13687db813cd4ab2f6569f08d2b6f4535bf9b665772bde8fc9922b680a7`.
+
+### Underdeep victory and remaining flame checks
+
+On Kaneh's branch, the Underdeep battle reached stages 100, 190,
+and 200. Ulfri fell at stage 120. Bendu and Kaneh's soldiers fought
+the reinforcements at the altar. In `ShiveringIslesUnderdeepClearedDespair`
+the Dark Seducer warden `018dc0` remained outside with a combat
+controller targeting the dead Golden Saint warden `018dc1`.
+Returning to the courtyard retired the target, allowing the warden
+to walk through the Underdeep to the altar. The soldiers defeated
+her and reached stage 140. The pre-return checkpoint reproduces
+the stale target with the player still inside.
+
+Kaneh spoke to Bendu at stage 150 and reached the sacrifice marker.
+Her authored package and death callbacks advanced the sequence to
+stage 180. `ShiveringIslesKanehKindledAgnon` preserves that result.
+Bendu then walked into the visible courtyard flame. The quest stayed
+at stage 180. `ShiveringIslesAgnonFlameContactStalled` saves the
+player inside the effect. The mesh audit in `agnon-trigger-bounds.txt`
+found a phantom rotation matching the root rotation. Applying both
+places the trigger above the visible flame. Fix the trigger and
+verify the Great Torch handoff on both courses after restoring the
+last warden's autonomous return.

@@ -293,9 +293,11 @@ namespace ESM4
         return true;
     }
 
-    std::optional<std::uint32_t> PathgridGraph::nearestEnabledNode(PathgridPoint world, float maxDistance) const
+    std::optional<std::uint32_t> PathgridGraph::nearestEnabledNode(
+        PathgridPoint world, float maxDistance, float maxVerticalDistance) const
     {
-        if (!finite(world) || (maxDistance < 0.0f ? false : !std::isfinite(maxDistance)))
+        if (!finite(world) || (maxDistance < 0.0f ? false : !std::isfinite(maxDistance))
+            || (maxVerticalDistance < 0.0f ? false : !std::isfinite(maxVerticalDistance)))
             return std::nullopt;
         const float maxDistanceSquared = maxDistance < 0.0f ? std::numeric_limits<float>::infinity()
                                                             : maxDistance * maxDistance;
@@ -305,7 +307,10 @@ namespace ESM4
         {
             if (!isEnabled(node))
                 continue;
-            const float currentDistance = distanceSquared(worldPoint(node), world);
+            const auto point = worldPoint(node);
+            if (maxVerticalDistance >= 0.0f && std::abs(point.mZ - world.mZ) > maxVerticalDistance)
+                continue;
+            const float currentDistance = distanceSquared(point, world);
             if (currentDistance <= bestDistance
                 && (!result.has_value() || currentDistance < bestDistance || node < *result))
             {

@@ -62,6 +62,23 @@ TEST(ESM4PathgridData, KeepsExteriorWorldCoordinatesAndOffsetsInteriorCoordinate
     EXPECT_EQ(service.graph(key(11))->worldPoint(0), (ESM4::PathgridPoint{ 4196.f, 8142.f, 20.f }));
 }
 
+TEST(ESM4PathgridData, FindsAnEntryOnTheCurrentFloorBelowAStaircase)
+{
+    ESM4::PathgridService service;
+    auto definition = makeGrid(12, { point(27, 0, 114), point(201), point(240, 0, 180), point(135, 0, 56) },
+        { { 1, 0 }, { 0, 2 }, { 3, 0 } });
+    service.registerPathgrid(definition, key(112));
+    auto* graph = service.graph(key(12));
+    ASSERT_NE(graph, nullptr);
+    EXPECT_EQ(graph->nearestEnabledNode({}, 256.f), 0u);
+    EXPECT_EQ(graph->nearestEnabledNode({}, 256.f, 64.f), 3u);
+    EXPECT_EQ(graph->nearestEnabledNode({}, 256.f, 32.f), 1u);
+    EXPECT_FALSE(graph->nearestEnabledNode({}, 192.f, 32.f));
+    EXPECT_TRUE(service.route({ key(12), 1 }, { key(12), 2 }));
+    EXPECT_TRUE(service.setNodeEnabled({ key(12), 1 }, false));
+    EXPECT_FALSE(graph->nearestEnabledNode({}, 256.f, 32.f));
+}
+
 TEST(ESM4PathgridData, OverlayChangesGenerationAndBlocksRoutes)
 {
     ESM4::Pathgrid definition = makeGrid(2, { point(0), point(10), point(20) }, { { 0, 1 }, { 1, 2 } });

@@ -139,7 +139,8 @@ namespace ESM4
         std::vector<PathgridObjectLink>& objectLinks() { return mObjectLinks; }
         const std::vector<PathgridObjectLink>& objectLinks() const { return mObjectLinks; }
 
-        std::optional<std::uint32_t> nearestEnabledNode(PathgridPoint world, float maxDistance = -1.0f) const;
+        std::optional<std::uint32_t> nearestEnabledNode(
+            PathgridPoint world, float maxDistance = -1.0f, float maxVerticalDistance = -1.0f) const;
         PathgridRouteResult route(std::uint32_t start, std::uint32_t destination) const;
 
         // Called by PathgridService after all winning graphs have been

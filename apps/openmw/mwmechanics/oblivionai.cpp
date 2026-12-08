@@ -148,6 +148,19 @@ namespace MWMechanics
         constexpr float sPhysicalDoorReleaseDistance = 2.f * sDoorLookAheadDistance;
         constexpr float sMaximumFrameCatchup = 8.f * sFixedStep;
 
+        std::optional<std::uint32_t> interiorTravelEntry(
+            const ESM4::PathgridGraph& graph, std::uint32_t nearestNode, const ESM::Position& position)
+        {
+            if (!graph.contains(nearestNode)
+                || std::abs(graph.worldPoint(nearestNode).mZ - position.pos[2]) <= sOblivionPathgridVerticalTolerance)
+                return std::nullopt;
+            // Enter at floor level. An intermediate stair tread can be closer
+            // in three dimensions while still being above the actor's route in.
+            constexpr float entryHeightTolerance = 32.f;
+            return graph.nearestEnabledNode({ position.pos[0], position.pos[1], position.pos[2] },
+                sRouteTailApproachDistance, entryHeightTolerance);
+        }
+
         bool packageActivationTarget(const MWWorld::Ptr& target)
         {
             return !target.isEmpty() && target.isInCell() && (target.getType() == ESM::REC_ACTI4
@@ -5064,9 +5077,49 @@ namespace MWMechanics
             return hasContinuousRoute || ((destinationCell.isNull() || destinationCell == live.mState.mCell)
                 && distanceSquared(actor.getRefData().getPosition().asVec3(), destination) <= sArrivalTolerance
                     * sArrivalTolerance);
-        const auto start = service.nearestEnabledNode(graph->pathgridKey(),
-            { actor.getRefData().getPosition().pos[0], actor.getRefData().getPosition().pos[1],
-                actor.getRefData().getPosition().pos[2] }, 2048.f);
+        const auto origin = actor.getRefData().getPosition().asVec3();
+        auto start = service.nearestEnabledNode(graph->pathgridKey(), { origin.x(), origin.y(), origin.z() }, 2048.f);
+        if (start && sameCell && !hasContinuousRoute && !actor.getCell()->isExterior()
+            && live.mState.mPackageType == ESM4::AIPackageType::Travel && mWorld.mPhysics->isOnGround(actor))
+        {
+            const auto entry = graph->worldPoint(start->mNode);
+            const osg::Vec3f waypoint(entry.mX, entry.mY, entry.mZ);
+            // Recover a traveller trapped below the nearby authored route.
+            // Query at the waypoint so a disconnected lower polygon cannot
+            // mask the navigable surface above it.
+            if (const auto* navigator = mWorld.getNavigator();
+                navigator && waypoint.z() - origin.z() > sOblivionPathgridVerticalTolerance
+                && distanceSquared(waypoint, origin) <= sRouteTailApproachDistance * sRouteTailApproachDistance)
+            {
+                const osg::Vec3f search(32.f, 32.f, 32.f);
+                const auto surface = DetourNavigator::findNearestNavMeshPosition(*navigator,
+                    mWorld.getPathfindingAgentBounds(actor), waypoint, search, DetourNavigator::Flag_walk);
+                if (surface && surface->z() - origin.z() > sOblivionPathgridVerticalTolerance
+                    && distanceSquared(*surface, waypoint) <= sArrivalTolerance * sArrivalTolerance)
+                {
+                    const osg::Vec3f padding(0.f, 0.f, 32.f);
+                    const auto floor = mWorld.mPhysics->castRay(
+                        *surface + padding, *surface - padding, MWPhysics::CollisionType_World);
+                    if (floor.mHit && MWPhysics::isWalkableSlope(floor.mHitNormal))
+                    {
+                        const auto halfExtents = mWorld.getHalfExtents(actor);
+                        for (const float clearance : { 8.f, 16.f, 32.f })
+                        {
+                            const auto ground = floor.mHitPos + osg::Vec3f(0.f, 0.f, clearance);
+                            if (!mWorld.mPhysics->isActorPlacementClear(actor, ground, ground, halfExtents))
+                                continue;
+                            mWorld.moveObject(actor, ground);
+                            synchronizeIdentity(live, actor);
+                            logEvent("travel-recover-position", live, "below-walkable-surface");
+                            hasContinuousRoute = prepareContinuousRoute(destination, {});
+                            start = service.nearestEnabledNode(
+                                graph->pathgridKey(), { ground.x(), ground.y(), ground.z() }, 2048.f);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
         const ESM::FormKey targetGraphCell = destinationCell.isNull() ? live.mState.mCell : destinationCell;
         const ESM4::PathgridGraph* endGraph = service.graphForCell(targetGraphCell);
         const auto destinationNode = endGraph
@@ -5142,7 +5195,16 @@ namespace MWMechanics
             return (!sameCell && prepareResidentDoorRoute()) || hasContinuousRoute || (sameCell
                 && distanceSquared(actor.getRefData().getPosition().asVec3(), destination)
                     <= sArrivalTolerance * sArrivalTolerance);
-        const ESM4::PathgridRouteResult route = service.route(*start, *destinationNode);
+        ESM4::PathgridRouteResult route;
+        if (sameCell && !hasContinuousRoute && !actor.getCell()->isExterior()
+            && live.mState.mPackageType == ESM4::AIPackageType::Travel)
+        {
+            // The closest node can be above a staircase the actor is standing under.
+            if (const auto entry = interiorTravelEntry(*graph, start->mNode, actor.getRefData().getPosition()))
+                route = service.route({ graph->pathgridKey(), *entry }, *destinationNode);
+        }
+        if (!route)
+            route = service.route(*start, *destinationNode);
         if (!route)
             return hasContinuousRoute || prepareResidentDoorRoute();
         live.mRoute = route.mRoute->mNodes;
@@ -7458,9 +7520,12 @@ namespace MWMechanics
                 || live.mState.mPackageType == ESM4::AIPackageType::Accompany)
                 && live.mIgnoredPhysicalDoor.isNull();
             const bool travellingMesh = mesh && live.mState.mPackageType == ESM4::AIPackageType::Travel;
-            const bool wanderingPathgrid = !mesh && live.mState.mPackageType == ESM4::AIPackageType::Wander
-                && !actor.getCell()->isExterior() && live.mRouteCursor < live.mRoute.size();
-            const bool evadesOnPathgrid = wanderingPathgrid
+            const bool interiorPathgrid = !mesh && !actor.getCell()->isExterior()
+                && live.mRouteCursor < live.mRoute.size();
+            const bool travellingPathgrid = interiorPathgrid && live.mState.mPackageType == ESM4::AIPackageType::Travel
+                && (live.mDestinationCell.isNull() || live.mDestinationCell == live.mState.mCell);
+            const bool wanderingPathgrid = interiorPathgrid && live.mState.mPackageType == ESM4::AIPackageType::Wander;
+            const bool evadesOnPathgrid = travellingPathgrid || wanderingPathgrid
                 || (!mesh && live.mState.mPackageType == ESM4::AIPackageType::FleeNotCombat);
             if ((!escort && !followingMesh && !approachingBed && !travellingMesh && !evadesOnPathgrid
                     && !usingActivator)
@@ -7473,13 +7538,14 @@ namespace MWMechanics
             auto directions = MWWorld::MovementDirectionFlags(MWWorld::MovementDirectionFlag_Forward);
             if (travellingMesh || evadesOnPathgrid || usingActivator || (followingMesh && !actor.getCell()->isExterior()))
                 directions |= MWWorld::MovementDirectionFlag_Right | MWWorld::MovementDirectionFlag_Left;
-            if (wanderingPathgrid || usingActivator)
+            if (travellingPathgrid || wanderingPathgrid || usingActivator)
                 directions |= MWWorld::MovementDirectionFlag_Back;
             live.mFollowObstacle.update(actor, point, duration, directions);
             if (!wasEvading && live.mFollowObstacle.isEvading())
             {
                 if (evadesOnPathgrid)
-                    logEvent(wanderingPathgrid ? "wander-obstacle-evade" : "flee-obstacle-evade",
+                    logEvent(travellingPathgrid ? "travel-obstacle-evade"
+                                               : wanderingPathgrid ? "wander-obstacle-evade" : "flee-obstacle-evade",
                         live, "blocked-pathgrid-steering");
                 else if (usingActivator)
                     logEvent("activator-obstacle-evade", live, "blocked-activator-approach");
@@ -10697,7 +10763,8 @@ namespace MWMechanics
                 throw std::invalid_argument("TES4 restored AI actor requires a winning NPC/CREA base");
             if (restoredBase(saved.mActor) != saved.mBase)
                 throw std::invalid_argument("TES4 restored AI actor/base binding disagrees with saved reference");
-            if (!mWorld.mStore.search<ESM4::Cell>(saved.mCell))
+            const auto* savedCell = mWorld.mStore.search<ESM4::Cell>(saved.mCell);
+            if (!savedCell)
                 throw std::invalid_argument("TES4 restored AI actor cell is not a winning CELL");
             validatePackage(saved.mPackage);
             validatePackage(saved.mScriptPackage);
@@ -10726,6 +10793,19 @@ namespace MWMechanics
             // Retry once against restored gate state when there is no
             // saved route cursor to compare with the restored topology.
             live.mStalledRouteRetryPending = stalledBeforeCrossCellRoute(saved);
+            if (const auto* selected = package(saved.mPackage);
+                saved.mPhase == ESM4::PackagePhase::Stalled && saved.mInterruptionReason == "bounded-repath-exhausted"
+                && selected && selected->mPackageType == ESM4::AIPackageType::Travel
+                && saved.mHasDestination
+                && (saved.mDestinationCell.isNull() || saved.mDestinationCell == saved.mCell)
+                && saved.mLastValidCell == saved.mCell && !savedCell->isExterior())
+            {
+                // Recover a route that stalled trying to join a different floor.
+                const auto& service = mWorld.mStore.getOblivionPathgridService();
+                if (const auto* graph = service.graph(saved.mPathgrid); graph && graph->cellKey() == saved.mCell)
+                    live.mStalledRouteRetryPending
+                        = interiorTravelEntry(*graph, saved.mPathNode, saved.mLastValidPosition).has_value();
+            }
             if (const auto* selected = package(saved.mPackage);
                 saved.mPhase == ESM4::PackagePhase::Stalled && saved.mInterruptionReason == "bounded-repath-exhausted"
                 && selected && selected->mPackageType == ESM4::AIPackageType::UseItemAt
