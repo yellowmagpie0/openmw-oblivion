@@ -5497,7 +5497,9 @@ namespace MWMechanics
                 throw std::invalid_argument("duplicate native passive grant request");
             for (const auto& effect : ability.mEffects)
             {
-                if (!(effect.mFlags & 2) || effect.mValues.mDuration != 0 || effect.mValues.mActorValue == 8)
+                const bool drainHealth = ability.mSpellType == 4 && effect.mCode == ESM::fourCC("DRHE");
+                if (!(effect.mFlags & 2) || effect.mValues.mDuration != 0
+                    || (effect.mValues.mActorValue == 8 && !drainHealth))
                     throw std::invalid_argument("unsupported native passive lifecycle or Health effect");
                 shape.mEffects.push_back({effect.mEffectIndex, effect.mCode,
                     effect.mValues.mActorValue, effect.mValues.mMagnitude});
@@ -5551,8 +5553,9 @@ namespace MWMechanics
                 }
                 preparePlayerValues(candidate, settings);
                 owned.mEffects.push_back({effect.mEffectIndex, effect.mCode, av, magnitude, effect.mValues.mMagnitude});
-                if (av == 5 && magnitude < 0 && life.mPhase == ESM4::ActorLifePhase::Alive
-                    && ESM4::composeActorValue(candidate.mValues[8], candidate.mOwner, candidate.mProcess) <= 1.f)
+                if ((av == 5 || av == 8) && magnitude < 0 && life.mPhase == ESM4::ActorLifePhase::Alive
+                    && ESM4::composeActorValue(candidate.mValues[8], candidate.mOwner, candidate.mProcess)
+                        <= (av == 5 ? 1.f : 0.f))
                 {
                     life.mKiller = candidate.mActor; // The self ability's caster.
                     life.mPhase = essential ? ESM4::ActorLifePhase::EssentialUnconscious : ESM4::ActorLifePhase::Dead;
@@ -5619,7 +5622,7 @@ namespace MWMechanics
             [&](const auto& owned) { return owned.mEffectIndex == effectIndex; });
         if (effect == ability->mEffects.end())
             return false;
-        if (effect->mActorValue == 8)
+        if (effect->mActorValue == 8 && (ability->mSpellType != 4 || effect->mCode != ESM::fourCC("DRHE")))
             throw std::invalid_argument("native passive Health removal is unsupported");
         const auto av = static_cast<std::uint8_t>(effect->mActorValue);
         const float magnitude = effect->mStoredMagnitude;
@@ -5654,7 +5657,7 @@ namespace MWMechanics
         // Original6A88D0 queries5E33B0(false): states1/2/6. This is a
         // terminal-state cleanup, not an essential form predicate. It uses
         // integer base Health after the inverse, without an Alive callback.
-        if (av == 5 && (life->mPhase == ESM4::ActorLifePhase::Dead
+        if ((av == 5 || av == 8) && (life->mPhase == ESM4::ActorLifePhase::Dead
                 || life->mPhase == ESM4::ActorLifePhase::EssentialUnconscious))
         {
             const auto baseHealth = ESM4::actorBaseValueInteger({8, candidate.mValues[8].mBase});

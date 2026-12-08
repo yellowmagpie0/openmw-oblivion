@@ -103,6 +103,7 @@ namespace ESM4
             std::pair{ESM::fourCC("FOAT"), LoadedEffectSetting{0x100072, 0}},
             std::pair{ESM::fourCC("FTHR"), LoadedEffectSetting{0x1000076, 11}},
             std::pair{ESM::fourCC("DRAT"), LoadedEffectSetting{0x100077, 0}},
+            std::pair{ESM::fourCC("DRHE"), LoadedEffectSetting{0x1000077, 8}},
             std::pair{ESM::fourCC("FOSP"), LoadedEffectSetting{0x1000072, 9}},
             std::pair{ESM::fourCC("RSFI"), LoadedEffectSetting{0x100007a, 61}},
             std::pair{ESM::fourCC("RSFR"), LoadedEffectSetting{0x100007a, 62}},

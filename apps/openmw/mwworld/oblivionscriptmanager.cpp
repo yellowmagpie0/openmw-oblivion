@@ -1632,6 +1632,8 @@ namespace MWWorld
                 case ESM::fourCC("FOAT"):
                 case ESM::fourCC("DRAT"):
                     return effect.mActorValue < 8;
+                case ESM::fourCC("DRHE"):
+                    return effect.mActorValue == 8;
                 case ESM::fourCC("FOSK"):
                     return effect.mActorValue >= 12 && effect.mActorValue <= 32;
                 case ESM::fourCC("STMA"):

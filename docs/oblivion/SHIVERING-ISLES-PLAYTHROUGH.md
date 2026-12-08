@@ -50,9 +50,11 @@ Emperor to gain Kithlan's confidence. Both advisors revealed Dunroot
 Burrow. The main course defeated the Elytra outside Dunroot and entered
 the Burrow after taking Felldew. The recovery branch earned a dose from
 the replacement Elytra and entered as well. The main course reached Kelp
-Fen at stage 45. Continue from `ShiveringIslesDunrootKelpFenEntered` in
-`isles-addiction-felldew-candidate-123`. The current build defers the two
-final withdrawal abilities, which reduce Health as well as attributes.
+Fen at stage 45, defeated three Elytra in the fen, and entered the Drone
+Tunnels. Continue from `ShiveringIslesDunrootDroneTunnelsEntered` in
+`isles-addiction-kelp-fen-128`. Both severe withdrawal abilities now
+reduce Health and attributes. The final withdrawal penalty persists
+across a fresh process.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -877,3 +879,30 @@ The replacement runtime SHA-256 was
 All 3,367 component tests passed in
 `dunroot-respawn-components-01/verification.json` on source fingerprint
 `f79714c4ea0a7bf8b36f4b78a4fab6b320f83cc6cb188dd5102cb0c6eedc8917`.
+
+### Crippling and Ruinous Felldew Withdrawal
+
+The baseline ran the quest timer and deferred the last two ability grants.
+The winning spells `01318d` and `01318f` pair their attribute drains with
+10 and 15 points of Drain Health from `00186d`. In the original executable,
+the initializer call at `004177BF` supplies flags `0x01000077` and Health
+actor value 8. See `felldew-drain-health-original-executable.txt` and the
+low-Health original-game withdrawal probe in `original-isles-felldew-122`.
+
+The repaired course waited inside the first Burrow level after taking the
+replacement Elytra's Felldew. At quest stage 45, the three successive
+checkpoints showed maximum Health of 100, 80 and 75, with current Health
+of 81.79, 61.79 and 56.79. The final two checkpoints recorded owned direct
+drains of 10 and 15 points. A fresh process restored the final drain,
+current Health and the underlying Health modifier. The engine regression
+also covers lethal drain and removing the ability after death.
+
+See `ShiveringIslesFelldewBeforeSevereWithdrawal.json`,
+`ShiveringIslesCripplingFelldewWithdrawal.json`,
+`ShiveringIslesRuinousFelldewWithdrawal.json` and
+`ShiveringIslesRuinousWithdrawalCold.json`. The runtime SHA-256 was
+`5547404e1f4826058f79abf786096933484e7d07f729b7c5355878a2bd431d46`.
+All 2,442 engine, 3,367 component and 647 Python tests passed in
+`felldew-withdrawal-engine-components-python-02/verification.json` on
+source fingerprint
+`4c31ef9a4b5b5e91b52d97584385b4b358763b08335bf6d8390a7088864d1171`.

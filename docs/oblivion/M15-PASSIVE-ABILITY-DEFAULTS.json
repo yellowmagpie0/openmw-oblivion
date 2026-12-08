@@ -121,6 +121,12 @@
       "resistance": 64
     },
     {
+      "code": "DRHE",
+      "flags": 16777335,
+      "data": 8,
+      "resistance": 64
+    },
+    {
       "code": "RSPA",
       "flags": 16777338,
       "data": 66,
