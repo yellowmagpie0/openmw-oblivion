@@ -1291,6 +1291,23 @@ See `lady-execution-shock-engine-01/verification.json`. The handoff
 to Order obelisks reached stage 50 and encountered `ClearOwnership`
 in two authored activation scripts.
 
+### Order obelisk activation
+
+`ClearOwnership` now clears the reference's owner, faction rank and
+ownership global in the live and saved state. The authored script can
+then initialize the obelisk's Knight reserve. From the pre-switch
+checkpoint in `isles-lady-obelisk-start-167`, both obelisks at `06446e`
+and `07cf88` activated during Syl's quest handoff. Their saved reserve
+counts were two apiece and both energy effects were running.
+`ShiveringIslesObelisksActivatedOnLadyCompletion` has SHA-256
+`9c9908c7b4dcbc9febf212e0dbe64d42c6c59fdbc3eca5fc964672927fe389e4`.
+
+The runtime SHA-256 was
+`79bc460d293440cc282e9b49df9670186b829505dd4f5c053db0b8d8aa0f5754`.
+All 2,443 engine tests passed with source fingerprint
+`32d4a4eb6eed5f8efb7b214acca0a392a66499f22c18c4716eeea1de74c1b0ce`.
+See `lady-obelisk-ownership-engine-01/verification.json`.
+
 The runtime SHA-256 was
 `c205e054b811751d7c57f395bcb078708fee97b4535a208e1498061583b9bdab`.
 All 2,443 engine tests passed with source fingerprint

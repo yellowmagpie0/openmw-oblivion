@@ -4570,6 +4570,29 @@ namespace MWWorld
             return std::int64_t(!left.isEmpty() && !right.isEmpty() && left.getCell() == right.getCell());
         }
 
+        if (name == "clearownership")
+        {
+            const auto reference = objectKey();
+            const Ptr ptr = objectPtr();
+            auto* saved = referenceState(reference);
+            if (!ptr.isEmpty())
+            {
+                auto& ref = ptr.getCellRef();
+                ref.setOwner({});
+                if (ref.getNativeOwnershipRank())
+                    ref.setNativeOwnershipRank(std::nullopt);
+                ref.setNativeOwnershipGlobal({});
+            }
+            if (saved)
+            {
+                saved->mOwner.reset();
+                saved->mOwnershipRank.reset();
+                saved->mOwnershipGlobal = {};
+            }
+            trace("clearownership ref=" + reference.serialize()
+                + " applied=" + (!ptr.isEmpty() || saved ? "true" : "false"));
+            return std::int64_t(0);
+        }
         if (name == "setownership")
         {
             if (arguments.size() > 1)
