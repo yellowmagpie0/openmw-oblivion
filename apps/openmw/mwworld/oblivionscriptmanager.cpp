@@ -4557,25 +4557,49 @@ namespace MWWorld
             const auto count = arguments.size() > 1 ? ObScript::asInteger(argument(1)) : 1;
             const auto distance = arguments.size() > 2 ? ObScript::asNumber(argument(2)) : 0.0;
             const auto direction = arguments.size() > 3 ? ObScript::asInteger(argument(3)) : 0;
-            if (!base || arguments.size() > 4 || count != 1 || !std::isfinite(distance) || distance < 0
-                || distance > std::numeric_limits<float>::max() || direction < 0 || direction > 3)
+            if (!base || arguments.size() > 4 || count > std::numeric_limits<std::int32_t>::max()
+                || !std::isfinite(distance) || distance < 0 || distance > std::numeric_limits<float>::max()
+                || direction < 0 || direction > 3)
                 throw ObScript::RuntimeError("OBSV109", "Invalid native PlaceAtMe reference or offset", name);
+            if (count <= 0)
+                return ObScript::ReferenceValue{};
             const Ptr anchor = objectPtr();
-            if (distance == 0)
-            {
-                if (const auto item = mWorld.placeOblivionItemAt(anchor, *base))
-                    return ObScript::ReferenceValue{*item, {}};
-                return ObScript::ReferenceValue{mWorld.placeOblivionActorAt(anchor, *base), {}};
-            }
             if (anchor.isEmpty())
-                throw ObScript::RuntimeError("OBSV109", "Native PlaceAtMe has no reference for the offset", name);
-            auto position = anchor.getRefData().getPosition();
+                throw ObScript::RuntimeError("OBSV109", "Native PlaceAtMe has no anchor reference", name);
+            const auto origin = anchor.getRefData().getPosition();
             // Front, back, left, and right are relative to the marker's heading.
             const std::array angles{0.0, osg::PI, -osg::PI_2, osg::PI_2};
-            const double angle = position.rot[2] + angles[static_cast<std::size_t>(direction)];
-            position.pos[0] += static_cast<float>(std::sin(angle) * distance);
-            position.pos[1] += static_cast<float>(std::cos(angle) * distance);
-            return ObScript::ReferenceValue{mWorld.placeOblivionActorAt(anchor, *base, false, position), {}};
+            const double angle = origin.rot[2] + angles[static_cast<std::size_t>(direction)];
+            const double sine = std::sin(angle);
+            const double cosine = std::cos(angle);
+            // Give actors in a grouped placement room to start moving.
+            constexpr std::array<std::array<int, 2>, 9> positions{{
+                {0, 0}, {-48, 0}, {48, 0}, {0, 48}, {0, -48},
+                {-48, 48}, {48, 48}, {-48, -48}, {48, -48},
+            }};
+            ESM::FormKey result;
+            for (std::int64_t index = 0; index < count; ++index)
+            {
+                if (distance == 0)
+                {
+                    if (const auto item = mWorld.placeOblivionItemAt(anchor, *base))
+                    {
+                        result = *item;
+                        continue;
+                    }
+                }
+                auto position = origin;
+                const auto [side, forward] = positions[static_cast<std::size_t>(index) % positions.size()];
+                position.pos[0] += static_cast<float>(sine * (distance + forward) + cosine * side);
+                position.pos[1] += static_cast<float>(cosine * (distance + forward) - sine * side);
+                if (distance == 0 && index == 0)
+                    result = mWorld.placeOblivionActorAt(anchor, *base);
+                else
+                    result = mWorld.placeOblivionActorAt(anchor, *base, false, position);
+                if (result.isNull())
+                    break;
+            }
+            return ObScript::ReferenceValue{result, {}};
         }
         if (name == "moveto" || name == "movetomarker")
         {
@@ -5034,7 +5058,7 @@ namespace MWWorld
             return std::int64_t(*value);
         }
 
-        if (name == "getiscreature" || name == "getisplayablerace")
+        if (name == "getiscreature" || name == "getisplayablerace" || name == "getisrace")
         {
             const auto subject = objectKey();
             const auto actor = ptrFor(subject);
@@ -5043,6 +5067,11 @@ namespace MWWorld
                 return std::int64_t(!actor.isEmpty() ? actor.getType() == ESM::REC_CREA4
                     : base && mStore.search<ESM4::Creature>(*base));
             const auto* ai = mWorld.getOblivionAiService();
+            if (name == "getisrace")
+            {
+                const auto race = keyFromValue(argument(0));
+                return std::int64_t(ai && race && ai->matchesRace(actor, base.value_or(ESM::FormKey{}), *race));
+            }
             return std::int64_t(ai && ai->playableRace(actor, base.value_or(ESM::FormKey{})));
         }
         if (name == "getisid" || name == "getisreference")

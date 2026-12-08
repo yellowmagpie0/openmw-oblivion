@@ -359,7 +359,6 @@ namespace MWWorld
         saved.mCustomState["native.spawn.source"] = source.serialize();
         saved.mCustomState["native.spawn.requested_base"] = base.serialize();
         saved.mCustomState["native.spawn.player_level"] = std::int64_t(level);
-        saved.mCustomState["native.spawn.inventory_pending"] = true;
         if (copyInventory)
         {
             saved.mInventory = captureOblivionInventory(anchor);
@@ -370,6 +369,8 @@ namespace MWWorld
                 item.mBoundSource.reset();
             }
         }
+        else
+            saved.mCustomState["native.spawn.inventory_pending"] = true;
         if (actorTemplate)
         {
             saved.mCustomState["native.spawn.template"] = actorTemplate->mKey.serialize();

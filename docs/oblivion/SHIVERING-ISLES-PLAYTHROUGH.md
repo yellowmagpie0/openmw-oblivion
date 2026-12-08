@@ -15,15 +15,14 @@ in `isles-mania-reset-fixed-250` or
 `ShiveringIslesDementiaResetColdPersisted` in
 `isles-dementia-reset-cold-249` for the two full handoffs.
 
-At Passwall, the Mania playthrough crossed the ordered gate, reached
-stage 26, deployed all four Saints through dialogue, and fought through
-the start of the third wave. The troop script rejected `GetIsRace`.
-The initial encounter rejected a request to spawn two Knights, and
-the Knights that spawned during the battle lacked their authored gear.
-Use `ShiveringIslesRetakingEnteredOrderedFringe` in
-`isles-mania-retaking-fringe-245` to recheck the approach and
-`ShiveringIslesRetakingBenduTakesCommand` to replay troop orders.
-Then finish both commander routes and the Xeddefen collapse.
+The Mania playthrough reached Passwall and saw Desha defeat all three
+opening Knights, with authored gear verified through a cold reload.
+Resume `ShiveringIslesRetakingFixedBenduTakesCommand` in
+`isles-passwall-fixed-initial-254` for the player-command route.
+The archer order equipped the soldier's bow and arrows, then stopped
+at unsupported `SetCombatStyle` before setting the completion flag
+and evaluating the new package. Finish both command routes and the
+Xeddefen collapse after addressing that blocker.
 
 `ShiveringIslesDementiaMorningCourt` in `isles-dementia-ritual-syl-228`
 preserves the Anya and Kithlan recruitment choices. The Dark Seducer
@@ -1920,3 +1919,42 @@ and 3,370 component tests matched the inventories in
 Repository-wide Python discovery reported 20 errors in four legacy
 M15 fixture modules that reject the current schema. Running the same
 modules with the unmodified schema 127 reader reproduced all 20 errors.
+
+## Passwall opening encounter and troop race conditions
+
+The stage 20 trigger originally rejected its count-two `PlaceAtMe`
+call in replay 245, so neither marker created its opening Knights.
+The count-one stage 26 waves did start, but their native actor placement
+materialized an empty inventory before authored stock could resolve.
+The troop-order GameMode script also stopped at `GetIsRace`.
+
+Original executable SHA-256
+`a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6`
+shows the positive-count placement loop at `0x5152c4` and direct NPC
+race selection at `0x4f6f40`. Isolated original replay 251 placed two
+equipped Knights with one command. Their observed spacing was about
+42 units after the player moved. The fork gives grouped actors a
+48-unit local offset while preserving the count-one position.
+Fresh actor placement resolves authored stock and full actor copies
+preserve the source inventory.
+
+In replay 254, Bendu reached stage 20 through the normal road trigger.
+Three Knights from the two authored calls spawned, equipped their
+armor `041f1c` and sword `041f2f`, and fought Desha. The checkpoint
+`ShiveringIslesRetakingInitialKnightsEquipped` has SHA-256
+`d4a96f83ff19a92eb3bfb624b00f458a9847b2e3d077ff3f5be7b4ef2136395a`.
+Cold replay 255 resaved the fight as
+`ShiveringIslesRetakingOpeningKnightsCold`, SHA-256
+`4854e438dc20ae3f30e1f7a874ca3ace19553e1a2c360ab3ae93a5af79308a2c`.
+Independent save inspection confirmed all three exact reference
+identities and both equipment slots in the cold save. The first
+player-issued bow order reached the Golden Saint branch of `0179fb`,
+equipped the bow and 30 arrows, and exposed the following
+`SetCombatStyle` blocker before the package reevaluation. Orders and
+the later waves remain to be played through.
+
+Runtime SHA-256
+`d7a04d993827acd551c942bc3e4e854fb5b177c0809c90c689d4e92747f1f452`.
+The exact inventories under
+`build/oblivion-compat/shivering-isles/passwall-orders-spawns-integration-02/verification.json`
+passed all 2,448 engine and 3,370 component tests.

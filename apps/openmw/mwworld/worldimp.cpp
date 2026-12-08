@@ -1729,7 +1729,8 @@ namespace MWWorld
         const auto saved = std::find_if(snapshot->mReferences.begin(),
             snapshot->mReferences.end(), [&](const auto& reference) { return reference.mKey == key; });
         if (saved == snapshot->mReferences.end()
-            || saved->mCustomState.contains("native.levelled_actor.inventory_pending"))
+            || saved->mCustomState.contains("native.levelled_actor.inventory_pending")
+            || saved->mCustomState.contains("native.spawn.inventory_pending"))
             return nullptr;
         const auto* npc = mStore.search<ESM4::Npc>(saved->mBase);
         const auto* creature = mStore.search<ESM4::Creature>(saved->mBase);

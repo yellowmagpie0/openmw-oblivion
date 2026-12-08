@@ -183,6 +183,7 @@ namespace MWMechanics
         PreparedRestore prepareRestore(const ESM4::RuntimeState& state, bool afterWorldClear = false);
         void restore(const ESM4::RuntimeState& state);
         bool playableRace(const MWWorld::Ptr& actor, const ESM::FormKey& base) const;
+        bool matchesRace(const MWWorld::Ptr& actor, const ESM::FormKey& base, const ESM::FormKey& race) const;
 
     private:
         struct TargetRoute

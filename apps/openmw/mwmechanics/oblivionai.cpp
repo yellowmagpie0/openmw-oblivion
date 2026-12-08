@@ -2991,6 +2991,12 @@ namespace MWMechanics
         return realm ? value(*realm ? 1.0 : 0.0) : ESM4::ConditionValue::missing();
     }
 
+    bool OblivionAiService::matchesRace(
+        const MWWorld::Ptr& actor, const ESM::FormKey& base, const ESM::FormKey& race) const
+    {
+        return !race.isNull() && nativeNpcRace(mWorld, actor, base) == race;
+    }
+
     bool OblivionAiService::playableRace(const MWWorld::Ptr& actor, const ESM::FormKey& base) const
     {
         ESM::RefId race;
@@ -3462,7 +3468,9 @@ namespace MWMechanics
                 const auto second = nativeNpcFemale(mWorld, peer, baseKey(peer));
                 return value(first && second && *first == *second ? 1.0 : 0.0);
             }
-            if (function == "GetIsRace" || function == "GetIsSex")
+            if (function == "GetIsRace")
+                return value(matchesRace(subjectPtr, baseKey(subjectPtr), parameterKey) ? 1.0 : 0.0);
+            if (function == "GetIsSex")
             {
                 // The TES4 player intentionally uses the shared ESM::NPC
                 // mechanics proxy. Its current race/sex are authoritative,
@@ -3470,18 +3478,11 @@ namespace MWMechanics
                 if (subjectPtr == mWorld.getPlayerPtr())
                 {
                     const ESM::NPC& player = *subjectPtr.get<ESM::NPC>()->mBase;
-                    if (function == "GetIsSex")
-                        return value(parameter.mNumber == (player.isMale() ? 0 : 1) ? 1.0 : 0.0);
-                    const ESM::FormId* race = player.mRace.getIf<ESM::FormId>();
-                    return value(race != nullptr && !parameterKey.isNull()
-                        && ESM::FormKeyResolver(mWorld.mContentFiles).toFormKey(*race) == parameterKey ? 1.0 : 0.0);
+                    return value(parameter.mNumber == (player.isMale() ? 0 : 1) ? 1.0 : 0.0);
                 }
                 if (subjectPtr.getClass().getType() != ESM::REC_NPC_4)
                     return value(0.0);
                 const ESM4::Npc& npc = *subjectPtr.get<ESM4::Npc>()->mBase;
-                if (function == "GetIsRace")
-                    return value(!parameterKey.isNull()
-                        && ESM::FormKeyResolver(mWorld.mContentFiles).toFormKey(npc.mRace) == parameterKey ? 1.0 : 0.0);
                 const bool female = (npc.mBaseConfig.tes4.flags & ESM4::Npc::TES4_Female) != 0;
                 return value(parameter.mNumber == (female ? 1 : 0) ? 1.0 : 0.0);
             }

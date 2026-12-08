@@ -494,6 +494,18 @@ TEST(OblivionOwnership, ScriptedInteriorResetRestocksOnlyRespawningContainersOnL
     EXPECT_EQ(respawning.getClass().getContainerStore(respawning).count(token), 0);
 }
 
+TEST(OblivionOwnership, ScriptedRaceQueryUsesPlayerRaceAndRejectsNonActors)
+{
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, packageDoorRecords(0x800), 12);
+    auto& world = fixture.mWorld;
+    setupPlayer(world);
+    auto& host = *world.getOblivionScriptManager();
+    const ObScript::ReferenceValue player{ESM::FormKey::dynamic("player", 1), {}};
+    EXPECT_EQ(ObScript::asInteger(host.call("GetIsRace", player, {ref(0xb04)}, {}, {})), 1);
+    EXPECT_EQ(ObScript::asInteger(host.call("GetIsRace", player, {ref(0xb03)}, {}, {})), 0);
+    EXPECT_EQ(ObScript::asInteger(host.call("GetIsRace", ref(0xb02), {ref(0xb04)}, {}, {})), 0);
+}
+
 TEST(OblivionOwnership, PackageArrivalUsesAiCellAndChangesOnlyOwnedBoundaryLocks)
 {
     for (const bool shifted : {false, true})
