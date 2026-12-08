@@ -55,6 +55,7 @@
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/loadstat.hpp>
 #include <components/misc/strings/algorithm.hpp>
+#include <components/sceneutil/positionattitudetransform.hpp>
 #include <components/esm4/combatsettings.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadachr.hpp>
@@ -10262,6 +10263,17 @@ namespace MWMechanics
             // The original Player GetLOS branch tests from the camera. The
             // visible actor bound also accounts for third-person framing.
             auto* rendering = world.getRenderingManager();
+            if (!target.getClass().isActor())
+            {
+                // Player.GetLOS can see placed scenery outside the camera frustum.
+                // The first blocking surface may be the target itself.
+                const auto& bound = target.getRefData().getBaseNode()->getBound();
+                if (!rendering || !bound.valid())
+                    return false;
+                const auto hit = rendering->castRay(rendering->getCamera()->getPosition(), bound.center(), true, true);
+                return !hit.mHit || hit.mHitObject == target
+                    || (hit.mHitRefnum.isSet() && hit.mHitRefnum == target.getCellRef().getRefNum());
+            }
             const auto* animation = rendering ? std::as_const(world).getAnimation(target) : nullptr;
             if (!animation)
                 return world.getLOS(observer, target);

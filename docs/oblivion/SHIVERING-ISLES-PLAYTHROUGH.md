@@ -2204,3 +2204,25 @@ and spoke about rebuilding Passwall. The stage 80 save is
 Bendu still needs to report to Desha. The Fales gate conversation,
 pursuing Knights on the return road, Shelden's refusal branch, and
 Udico's commander-led battle are still under verification.
+
+## Shelden's second call in Fales
+
+Original Oblivion's `Player.GetLOS` sees the metal gate `079b55` from
+Shelden's passage, even when the camera points away. A corner farther
+back blocks the check. The isolated original coordinates and captures
+are in `xeddefen-fales-original-gate-los-285.txt`. The fork had sent
+scenery targets through actor-only sightline handling, so the good
+response never played on the original campaign run.
+
+The player now tests scenery from the camera to its rendered bounds
+and accepts a hit on the target itself. Replay 291 walked from Fales
+entry, heard `079bdd` and then `079b66`, and continued south beyond the
+alternate bark trigger. The quest stayed at stage 70 and the second
+trigger recorded its completion with `SheldenCutoff` at 5. The
+independent audit is `xeddefen-fales-gate-los-audit-289-291.txt`.
+Loading between the two lines exposed a separate reset of the saved
+conversation state.
+
+Runtime `50dd711bac1ee819b8480164e58b517bc2a39da80ca8bf66fa098b0287c67494`
+passed all 2,450 engine and 3,371 component tests in
+`xeddefen-scenery-integration-01/verification.json`.
