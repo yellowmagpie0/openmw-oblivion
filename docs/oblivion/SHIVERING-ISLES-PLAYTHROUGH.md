@@ -1717,6 +1717,19 @@ tests passed in `agnon-carried-flame-engine-01/verification.json`.
 The replay runtime SHA-256 was
 `d559b7bdd1b5ec9e2e5dc985c1d8426db38bbd2d69f463796bddc9bccd41499b`.
 
+Both brazier scripts used the `SAA` alias to reveal Sheogorath. His
+load script also used it to hide him at the carry stage. The engine
+now dispatches the alias through the existing `SetActorAlpha` command.
+`isles-sheogorath-torch-alpha-227` cold-loaded the original Mania
+approach checkpoint and recorded opacity zero on Sheogorath `013641`.
+Bendu accepted Dervenin's request and crossed `018de7`. The authored
+trigger restored opacity to one, lit the Mania brazier and started
+*Ritual of Accession*. The before and after saves preserve both the
+opacity and light state. All 2,445 engine tests passed in
+`agnon-sheogorath-alpha-engine-01/verification.json`. The replay
+runtime SHA-256 was
+`084ba5c598c94ffd1189f1d5949ba090659b8a95b22210b0562c8044afbd0b19`.
+
 ### Ulfri's recovery during the counterattack
 
 At stage 105, the original `ShiveringIslesAltarCornerCollision`

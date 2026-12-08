@@ -5277,7 +5277,7 @@ namespace MWWorld
                 trace(name + " actor=" + key.serialize() + " value=" + (forced ? "true" : "false"));
             return std::int64_t(1);
         }
-        if (name == "setactoralpha")
+        if (name == "setactoralpha" || name == "saa")
         {
             if (arguments.size() != 1)
                 throw ObScript::RuntimeError("OBSV115", "SetActorAlpha requires one opacity", name);
