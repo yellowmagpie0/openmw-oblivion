@@ -58,14 +58,16 @@ in the House of Mania. Both severe withdrawal abilities reduce Health
 and attributes. The final penalty survives a fresh process and clears
 after another earned dose.
 
-The Syl-first branch reached stage 80 in Crucible. Herdir caught up
+The Syl-first branch reached stage 90. Herdir caught up
 after being stranded at a locked door, Ma'zaddha refused to talk, and
 Caldana revealed the nighttime meeting. Bendu heard the conspirators
 from the side street after their schedules recovered, then confronted
-Ma'zaddha in Sickly Bernice's taphouse. Continue from
-`ShiveringIslesMazaddhaPromisedMoreEvidence` in
-`isles-lady-meeting-release-149`. `ShiveringIslesMeetingApproaches`
-preserves the earlier stage for a replay in which Bendu is seen.
+Ma'zaddha in Sickly Bernice's taphouse. Nelrene denied involvement.
+`ShiveringIslesMazaddhaAppointmentDoorStillLocked` in
+`isles-lady-mazaddha-appointment-155` retains the missed appointment.
+The discovery replay reached stage 65. Ma'zaddha reached his marker
+the next night after the schedule repair. Nelrene's final approach
+remains open in `isles-lady-nelrene-retry-path-157`.
 The Addiction-first course verified that Anya withholds her testimony
 when questioned without Herdir and speaks when he returns. Both
 entered and left Ma'zaddha's home. Bendu then reached stage 55 by
@@ -1116,6 +1118,29 @@ The runtime SHA-256 was
 All 2,443 engine tests passed with source fingerprint
 `13fc6b43e26a7cf05b9c870c897bd3d658bf7945f2168c76391a5efbc9a61017`.
 See `lady-follow-trespass-exit-engine-01/verification.json`.
+
+### The next night after discovery
+
+Bendu approached the interrupted meeting in the open and spoke to
+Nelrene. Her warning advanced the quest to stage 65. Bendu returned
+to the side street and used Wait across midnight. The quest reset
+Ma'zaddha's discovery flag, but his current sleep package kept him
+at home during the rendezvous slot. See
+`ShiveringIslesNelreneDiscoveredBendu` and
+`ShiveringIslesNextNightSchedulesObserved`.
+
+The repaired build cold-loaded the next-night save, selected
+Ma'zaddha's authored rendezvous package, and brought him to his
+marker on foot. Nelrene selected her own rendezvous package and
+walked into the lower street. `ShiveringIslesMidnightConversationCheck`
+retains stage 65 with Ma'zaddha at the meeting and Nelrene about 115
+units from her marker. The repeated conversation is still pending.
+
+The runtime SHA-256 was
+`132e7495d1642f7415d43a2c6fe9e90d75fe824712041a7b0d163eab3a1223d8`.
+All 2,443 engine tests passed with source fingerprint
+`227e480a72f8a16c25ccabebda9b9981ded7e64b3f2cdfd48906210555affc86`.
+See `lady-next-night-engine-01/verification.json`.
 
 The runtime SHA-256 was
 `c205e054b811751d7c57f395bcb078708fee97b4535a208e1498061583b9bdab`.

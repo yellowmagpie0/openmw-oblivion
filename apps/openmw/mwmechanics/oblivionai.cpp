@@ -2574,6 +2574,14 @@ namespace MWMechanics
             && std::ranges::any_of(package->mCanonicalConditions,
                 [](const auto& condition) { return condition.mFunction == ESM4::FUN_GetScriptVariable; }))
             return true;
+        // Waiting across midnight can pick Ma'zaddha's bed before the quest
+        // resets its discovery flag. Recheck the authored meeting candidate
+        // during its own window so he can leave once the script clears it.
+        static const auto mazaddhaSleep = ESM::FormKey::content("oblivion.esm", 0x096659);
+        static const auto mazaddhaMeeting = ESM::FormKey::content("oblivion.esm", 0x081180);
+        if (package->mFormKey == mazaddhaSleep)
+            if (const auto* meeting = this->package(mazaddhaMeeting); meeting && meeting->mScheduleData.activeWindow(now()))
+                return true;
         // A rest, fast travel or restored save can end a shift while the
         // actor is still walking to it. An ordinary wander may change course
         // before arrival unless the package requires reaching its location.
