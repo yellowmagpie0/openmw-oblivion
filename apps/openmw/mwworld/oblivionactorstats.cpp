@@ -666,9 +666,9 @@ namespace MWWorld
                     throw std::invalid_argument("missing prepared native passive effect definition");
                 const auto loaded = *definition->mPassiveValueModifierDefinition;
                 const auto inputs = ESM4::resolveValueModifierEffectInputs(effect, loaded);
-                const bool playerDrainHealth = source == PassiveAbilitySource::ActorValues
-                    && ability.mSpellType == 4 && effect.mId == ESM::fourCC("DRHE");
-                if (inputs.mActorValue >= 72 || (inputs.mActorValue == 8 && !playerDrainHealth)
+                const bool playerHealthAbility = source == PassiveAbilitySource::ActorValues && ability.mSpellType == 4
+                    && (effect.mId == ESM::fourCC("DRHE") || effect.mId == ESM::fourCC("FOHE"));
+                if (inputs.mActorValue >= 72 || (inputs.mActorValue == 8 && !playerHealthAbility)
                     || inputs.mDuration != 0 || !(loaded.mFlags & 2))
                     throw std::invalid_argument("unsupported native passive actor value or lifecycle");
                 ability.mEffects.push_back({static_cast<std::uint32_t>(index), effect.mId, loaded.mFlags, inputs});

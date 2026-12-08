@@ -944,3 +944,37 @@ replay reached 110 Health immediately after pickup. The stalled save
 recovered from 7.94 to 110 Health. See
 `ShiveringIslesDunrootChaliceRenewed.json` and
 `ShiveringIslesDunrootHeldChaliceRenewed.json`.
+
+Bendu carried the Chalice through exit `01691d` to the exterior.
+The replay used runtime SHA-256
+`97fff3497332d6dac97cbdbd35f616dc01c3687532b027ece3e4b36b468fe8cc`.
+The Chalice fixes passed all 2,442 engine and 3,367 component tests at
+`dd9f482b2f`. See
+`chalice-engine-components-02/verification.json`.
+
+### Felldew after the cure
+
+The baseline consumed a second dose after obtaining the Chalice. The
+post-cure timer started, but the spell grant was deferred. The original
+game raised maximum Health and Magicka when the post-cure ability was
+added. An isolated removal reduced a wounded player's Health from 4 to
+1. See `original-isles-felldew-finished-137/post-cure-stock-{active,fading}.jpg`.
+
+On the repaired build, Bendu took Felldew from the Sanctum table and
+consumed it through the inventory. Maximum Health rose from 110 to 130
+and maximum Magicka from 80 to 110. Strength, Intelligence and Agility
+each rose by 5. The authored timer removed all five bonuses while
+preserving the existing injury and stage 60. Loading the active save in a
+fresh process restored the remaining duration and produced the same
+expiry. See `ShiveringIslesPostChaliceFelldewActiveAndExpired.json` and
+`ShiveringIslesPostChaliceFelldewExpiredCold.json` from
+`isles-addiction-post-cure-clean-140` and
+`isles-addiction-post-cure-cold-141`.
+
+The runtime SHA-256 was
+`b89e8a12ee0208c5551daae61903ea13c844101ec57c526631c24743b0b9b68a`.
+All 2,443 engine, 3,367 component, and 647 Python tests passed with
+source fingerprint
+`c1b0c4cccc325f1797679ff0bcd115cce73314af0c32d9e660c1cd7a1c3f88bf`.
+The engine regression covers expiry while the player has 4 Health.
+See `post-cure-felldew-engine-components-python-01/verification.json`.

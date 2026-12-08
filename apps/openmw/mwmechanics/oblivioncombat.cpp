@@ -5497,9 +5497,10 @@ namespace MWMechanics
                 throw std::invalid_argument("duplicate native passive grant request");
             for (const auto& effect : ability.mEffects)
             {
-                const bool drainHealth = ability.mSpellType == 4 && effect.mCode == ESM::fourCC("DRHE");
+                const bool healthAbility = ability.mSpellType == 4
+                    && (effect.mCode == ESM::fourCC("DRHE") || effect.mCode == ESM::fourCC("FOHE"));
                 if (!(effect.mFlags & 2) || effect.mValues.mDuration != 0
-                    || (effect.mValues.mActorValue == 8 && !drainHealth))
+                    || (effect.mValues.mActorValue == 8 && !healthAbility))
                     throw std::invalid_argument("unsupported native passive lifecycle or Health effect");
                 shape.mEffects.push_back({effect.mEffectIndex, effect.mCode,
                     effect.mValues.mActorValue, effect.mValues.mMagnitude});
@@ -5622,14 +5623,18 @@ namespace MWMechanics
             [&](const auto& owned) { return owned.mEffectIndex == effectIndex; });
         if (effect == ability->mEffects.end())
             return false;
-        if (effect->mActorValue == 8 && (ability->mSpellType != 4 || effect->mCode != ESM::fourCC("DRHE")))
+        if (effect->mActorValue == 8 && (ability->mSpellType != 4
+                || (effect->mCode != ESM::fourCC("DRHE") && effect->mCode != ESM::fourCC("FOHE"))))
             throw std::invalid_argument("native passive Health removal is unsupported");
         const auto av = static_cast<std::uint8_t>(effect->mActorValue);
         const float magnitude = effect->mStoredMagnitude;
         std::optional<float> current;
         if (magnitude > 0 && ESM4::valueModifierRequiresCurrent(av, effect->mCode, -magnitude))
             current = ESM4::composeActorValue(candidate.mValues[av], candidate.mOwner, candidate.mProcess);
-        const auto damage = ESM4::initialValueModifierRemovalDamage(av, effect->mCode, magnitude, current);
+        auto damage = ESM4::initialValueModifierRemovalDamage(av, effect->mCode, magnitude, current);
+        if (av == 8 && effect->mCode == ESM::fourCC("FOHE") && life->mPhase == ESM4::ActorLifePhase::Alive
+            && current && damage)
+            damage = std::max(*damage, 1.f + magnitude - *current);
         if (damage && (!godMode || *damage >= 0))
             candidate.mValues[av] = ESM4::changeActorValueModifier(candidate.mValues[av], candidate.mOwner,
                 av, ESM4::ActorValueModifier::Damage, *damage);

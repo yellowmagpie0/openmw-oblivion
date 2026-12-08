@@ -127,6 +127,12 @@
       "resistance": 64
     },
     {
+      "code": "FOHE",
+      "flags": 16777330,
+      "data": 8,
+      "resistance": 4294967295
+    },
+    {
       "code": "RSPA",
       "flags": 16777338,
       "data": 66,

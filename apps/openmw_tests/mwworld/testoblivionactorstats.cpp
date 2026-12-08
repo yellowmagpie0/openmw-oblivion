@@ -6626,6 +6626,58 @@ namespace
         }
     }
 
+    TEST_F(OblivionActorStatsTest, playerPassiveFortifyHealthExpiresWithoutKillingWoundedPlayer)
+    {
+        sharedStats();
+        ESM::NPC base{};
+        base.blank();
+        base.mId = ESM::RefId::stringRefId("Player");
+        const auto* record = mStore.insertStatic(base);
+        MWBase::Environment environment;
+        environment.setESMStore(mStore);
+        ESM::ReadersCache readers;
+        MWWorld::WorldModel model(mStore, readers);
+        environment.setWorldModel(model);
+        MWClass::Npc::registerSelf();
+        MWWorld::Player player(record);
+        ESM::NpcState initial{};
+        initial.blank();
+        const auto ptr = player.getPlayer();
+        ptr.getClass().readAdditionalState(ptr, initial);
+
+        ESM4::RuntimeActorValues values;
+        values.mActor = ESM::FormKey::dynamic("player", 1);
+        values.mBase = ESM::FormKey::dynamic("player-base", 1);
+        values.mOwner = ESM4::ActorValueOwner::Player;
+        values.mPlayerFormValues = {{0, 0, 0, 0}};
+        values.mPassiveAbilities.emplace();
+        for (auto& value : values.mValues)
+            value.mModifiers = {0, 0, 0};
+        values.mValues[5].mBase = 50;
+        const ESM4::PlayerDynamicBaseSettings settings{2, 1.5f, 5};
+        const auto spell = ESM::FormKey::content("Oblivion.esm", 0x04594b);
+        const std::array abilities{ESM4::PassiveAbilityInput{spell,
+            {{3, ESM::fourCC("FOHE"), 0x1000072, {8, 20, 0}}}}};
+
+        for (const auto& [damage, remaining] : {std::pair{-20.f, 80.f}, std::pair{-116.f, 1.f}})
+        {
+            SCOPED_TRACE(damage);
+            MWMechanics::OblivionCombatService service;
+            service.publishPlayerValues(player, values, settings);
+            service.publishPlayerLife(player, {values.mActor, values.mBase, ESM4::ActorLifePhase::Alive, 0, {}});
+            service.grantPlayerPassiveAbilities(player, abilities, settings, false, {10, .1f});
+            EXPECT_EQ(service.getPlayerBaseValue(8), 120);
+            service.changePlayerValue(player, 8, ESM4::ActorValueModifier::Damage, damage, settings);
+            EXPECT_EQ(service.getPlayerValue(8), 120 + damage);
+            service.removePlayerPassiveEffect(player, spell, 3, settings, false);
+            EXPECT_EQ(service.getPlayerBaseValue(8), 100);
+            EXPECT_EQ(service.getPlayerValue(8), remaining);
+            EXPECT_EQ(service.findActorLife(values.mActor)->mPhase, ESM4::ActorLifePhase::Alive);
+            EXPECT_TRUE(service.findActorValues(values.mActor)->mPassiveAbilities->empty());
+            EXPECT_FALSE(service.takeNextDeathEvent());
+        }
+    }
+
     TEST_F(OblivionActorStatsTest, playerPassiveRemovalUsesSavedMagnitudePreservesOtherWritesAndRollsBack)
     {
         sharedStats();

@@ -1633,7 +1633,10 @@ namespace MWWorld
                 case ESM::fourCC("DRAT"):
                     return effect.mActorValue < 8;
                 case ESM::fourCC("DRHE"):
+                case ESM::fourCC("FOHE"):
                     return effect.mActorValue == 8;
+                case ESM::fourCC("FOSP"):
+                    return effect.mActorValue == 9;
                 case ESM::fourCC("FOSK"):
                     return effect.mActorValue >= 12 && effect.mActorValue <= 32;
                 case ESM::fourCC("STMA"):
