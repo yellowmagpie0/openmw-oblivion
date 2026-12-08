@@ -72,7 +72,9 @@ stall. `ShiveringIslesFoundBodyWithoutReload` in
 `isles-lady-appointment-corpse-warm-162` reached stage 92 by walking
 toward the corpse. Bendu used its key, then took Nelrene's shortsword
 and read Ma'zaddha's note in `isles-lady-appointment-corpse-diagnostic-161`.
-Continue that evidence branch from stage 100 to question Nelrene.
+Bendu confronted Nelrene with her shortsword. She named Muurine at
+stage 110. Muurine confessed at the taphouse, then Syl sent Bendu
+to the torture chamber at stage 130.
 The discovery replay reached stage 65 and recovered the next night.
 `ShiveringIslesSecondNightMeetingComplete` in
 `isles-lady-discovered-warm-158` retains stage 70 after both actors
@@ -1169,6 +1171,23 @@ The runtime SHA-256 was
 All 2,443 engine tests passed with source fingerprint
 `dd789d1029fa3aae3c7a7dbd43730d3ace2b8be4f4f8cfd2894cd2abd51418fa`.
 See `lady-rendezvous-approach-engine-01/verification.json`.
+
+In the earlier discovery replay, the meeting restarted the same night
+despite the warning. The repaired conversation honors Ma'zaddha's
+discovery flag until the quest's daily reset. In
+`isles-lady-discovery-night-163`, Nelrene spotted Bendu in the open
+and advanced the quest to stage 65. Bendu withdrew and the scene
+stayed interrupted. The next night Bendu remained in cover, heard
+all five lines from the beginning, and reached stage 70 in the same
+process. `ShiveringIslesDiscoveredMeetingStaysInterrupted` records
+the first night. `ShiveringIslesDiscoveryRecoveredFullNextNightScene`
+has SHA-256 `471c58a98bb6ca8e3a957db5431f84a4355d9fa4addc86882187ebdb0a6d9c73`.
+
+The runtime SHA-256 was
+`659a3f0579ca7eb739848325efc41559ac3c9776c889edb21aaafb1ec6914cd0`.
+All 2,443 engine tests passed with source fingerprint
+`230181544e1e3f84bf175e33bccfb75a93c09fc1a3c8569529de18ab011ea105`.
+See `lady-discovery-day-engine-01/verification.json`.
 
 In `isles-lady-nelrene-retry-path-157`, Bendu went to the taphouse
 and chose “I'll make no such promise.” The authored response `081189`

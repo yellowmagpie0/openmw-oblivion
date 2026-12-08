@@ -6102,6 +6102,14 @@ namespace MWWorld
             if (!root) return std::int64_t(0);
             const auto owner = keyFor(speaker);
             if (mConversations.contains(owner)) return std::int64_t(0);
+            // An interrupted rendezvous must wait for the quest's daily reset.
+            // Nelrene can still be near her marker after she spots the player.
+            static const auto eavesdrop = ESM::FormKey::content("oblivion.esm", 0x081178);
+            static const auto nelrene = ESM::FormKey::content("oblivion.esm", 0x013bd4);
+            static const auto mazaddha = ESM::FormKey::content("oblivion.esm", 0x01586b);
+            if (*root == eavesdrop && owner == nelrene && *targetKey == mazaddha
+                && numericScriptValue(loadScriptLocal(mazaddha, "ConvoCheck")) != 0)
+                return std::int64_t(0);
             return advanceConversation(owner, {keyFor(listener), {}}, selectNativeDialogueInfo(*root, speaker, listener));
         }
 
