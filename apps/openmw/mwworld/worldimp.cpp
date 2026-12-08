@@ -10620,6 +10620,22 @@ namespace MWWorld
         focusObject = rayToObject.mHitObject;
         if (focusObject.isEmpty() && rayToObject.mHitRefnum.isSet())
             focusObject = MWBase::Environment::get().getWorldModel()->getPtr(rayToObject.mHitRefnum);
+        if (mGameProfile == ESM::GameProfile::Oblivion && !inGui && !focusObject.isEmpty())
+        {
+            // Xeddefen's unnamed lightning mesh overlaps the interactable obelisk.
+            // Keep the surface hit's distance for the activation pick.
+            static const auto effect = ESM::FormKey::content("Oblivion.esm", 0x08da0a);
+            static const auto obelisk = ESM::FormKey::content("Oblivion.esm", 0x04fe0a);
+            if (focusObject.getCellRef().getFormKey() == effect && !focusObject.getClass().hasToolTip(focusObject))
+                if (const auto id = ESM::FormKeyResolver(mContentFiles).toFormId(obelisk))
+                {
+                    const Ptr target = mWorldModel.getPtr(*id);
+                    if (!target.isEmpty() && !target.mRef->isDeleted() && target.getRefData().isEnabled()
+                        && target.getCell() == focusObject.getCell() && target.getClass().hasToolTip(target)
+                        && target.getRefData().getPosition().asVec3() == focusObject.getRefData().getPosition().asVec3())
+                        focusObject = target;
+                }
+        }
         bool usedOblivionFocusFallback = false;
         if (mGameProfile == ESM::GameProfile::Oblivion
             && (focusObject.isEmpty() || !focusObject.getClass().hasToolTip(focusObject)))

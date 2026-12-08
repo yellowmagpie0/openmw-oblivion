@@ -17,15 +17,20 @@ in `isles-mania-reset-fixed-250` or
 
 The Mania playthrough cleared all three Passwall waves after Bendu
 assigned the four Saints. Desha then asked Bendu to enter Xeddefen
-while the Saints draw off the Knights. The current main checkpoint is
-`ShiveringIslesXeddefenFaneEntered` in
-`isles-xeddefen-blessing-fixed-274`. Bendu has the priest's key and full
-health at stage 45. The Fane, the obelisk, and the collapse are still ahead.
+while the Saints draw off the Knights. Bendu opened the lower lock
+with the Priest's key, collected three Hearts from the Fane and Great
+Chamber, and overloaded the obelisk. Resume
+`ShiveringIslesXeddefenSheldenFellesChoice` in
+`isles-xeddefen-blessing-fixed-274` for the stage 70 escape. The next
+milestone is to guide Shelden through the collapse and report to Desha.
 
-For the Dementia defense, `ShiveringIslesMazkenDirectSecondWaveDefeated`
-in `isles-passwall-getup-fixed-271` retains Bendu's four orders and
-the first two completed waves. The third wave and the commander-led
-defense remain open.
+The Dementia defense under Bendu's orders also cleared all three
+waves. `ShiveringIslesMazkenDirectXeddefenCounterattack` in
+`isles-mazken-direct-final-276` preserves Udico's stage 35 report.
+Her commander-led defense reached stage 26 after Bendu deferred and
+later confirmed readiness. Resume `ShiveringIslesMazkenUdicoFirstWaveReady`
+in `isles-mazken-commander-led-277` to finish its waves. The upper Fane
+route, other Shelden choices, and Udico's post-collapse report remain open.
 
 `ShiveringIslesDementiaMorningCourt` in `isles-dementia-ritual-syl-228`
 preserves the Anya and Kithlan recruitment choices. The Kithlan route
@@ -2144,3 +2149,31 @@ Runtime SHA-256
 All 2,450 engine and 3,371 component tests passed in
 `dementia-blessing-integration-02/verification.json`.
 All 219 targeted Python runtime-state tests passed.
+
+## Xeddefen obelisk activation
+
+At the west face of the Great Chamber obelisk, the activation ray hit
+the unnamed lightning effect `08da0a`. On the previous build, Space
+selected that effect and left Bendu without a prompt. The south face
+worked. An isolated original-game probe opened the Heart prompt from
+the west, including at a 24-degree downward pitch. The executable
+hash, coordinates, and screenshots are recorded in
+`xeddefen-obelisk-original-west-278.txt`.
+
+The focus pick now resolves that unnamed effect to the named obelisk
+`04fe0a` when both references occupy the same position in the same
+loaded cell and the obelisk is enabled. The surface hit still determines
+activation distance. Replay 279 saved the failing position with three
+Hearts. Replay 280 cold-loaded that save and reopened the authored prompt
+with Space from the same coordinates. Declining retained three Hearts.
+Accepting consumed one and left the quest at stage 50. Both saves are
+independently inspected in `xeddefen-obelisk-west-fixed-save-audit-280.txt`.
+
+The main southern approach also exercised the authored power-down,
+stage 70, and the door to Felles. Its overload checkpoint has SHA-256
+`ad9d1600bd65c7e606c67f2e357a4fa0f789767c218e39afc252a8bab99a30f8`.
+
+Fixed runtime SHA-256
+`916f7a69b5cc653eb078a76e881dd7b866f342e1d8e0fa5ee09b6baf3a7014a0`.
+All 2,450 engine and 3,371 component tests passed in
+`obelisk-focus-integration-01/verification.json`.
