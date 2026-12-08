@@ -436,6 +436,22 @@ namespace MWMechanics
                 && !a->mParentKey.isNull() && a->mParentKey == b->mParentKey;
         }
 
+        ESM::FormKey doorLandingCell(const MWWorld::ESMStore& store, const ESM::FormKey& markerCell,
+            const osg::Vec3f& position)
+        {
+            const auto& cells = store.get<ESM4::Cell>();
+            // The paired door identifies the worldspace. Its landing point
+            // can sit across an exterior grid boundary from the door itself.
+            if (const auto* cell = cells.search(markerCell); cell && cell->isExterior())
+            {
+                const auto location = ESM::positionToExteriorCellLocation(position.x(), position.y(), cell->mParent);
+                if (location.mX != cell->mX || location.mY != cell->mY)
+                    if (const auto* landing = cells.searchExterior(location))
+                        return landing->mFormKey;
+            }
+            return markerCell;
+        }
+
         bool reachedExteriorTravelRadius(const MWWorld::ESMStore& store, const ESM4::RuntimeActorAiState& state,
             const osg::Vec3f& position, float radius)
         {
@@ -1371,7 +1387,8 @@ namespace MWMechanics
             const auto marker = mUnloadedLocationByReference.find(door.mTeleportDoor);
             if (marker == mUnloadedLocationByReference.end()) continue;
             const auto* source = service.graphForCell(door.mCell);
-            const auto* destination = service.graphForCell(mUnloadedLocations[marker->second].mCell);
+            const auto* destination = service.graphForCell(
+                doorLandingCell(mWorld.mStore, mUnloadedLocations[marker->second].mCell, door.mTeleportPosition));
             if (!source || !destination) continue;
             const auto from = service.nearestEnabledNode(source->pathgridKey(),
                 {door.mPosition.x(), door.mPosition.y(), door.mPosition.z()}, 4096.f);
@@ -6014,8 +6031,8 @@ namespace MWMechanics
             }
             live.mState.mLastTransitionDoor = live.mState.mDoor;
             live.mState.mDoorCooldown = 2.f;
-            live.mState.mCell = marker.mCell;
-            live.mState.mLastValidCell = marker.mCell;
+            live.mState.mCell = doorLandingCell(mWorld.mStore, marker.mCell, door.mTeleportPosition);
+            live.mState.mLastValidCell = live.mState.mCell;
             live.mState.mLastValidPosition.pos[0] = door.mTeleportPosition.x();
             live.mState.mLastValidPosition.pos[1] = door.mTeleportPosition.y();
             live.mState.mLastValidPosition.pos[2] = door.mTeleportPosition.z();
@@ -7094,7 +7111,8 @@ namespace MWMechanics
                     && distanceSquared(abstractPosition, actor.getRefData().getPosition().asVec3()) <= 1.f
                     && distanceSquared(abstractPosition, door.mTeleportPosition) <= bound * bound;
                 doorLanding = door.mType == ESM::REC_DOOR4 && marker != mUnloadedLocationByReference.end()
-                    && mUnloadedLocations[marker->second].mCell == live.mState.mCell
+                    && doorLandingCell(mWorld.mStore, mUnloadedLocations[marker->second].mCell,
+                           door.mTeleportPosition) == live.mState.mCell
                     && (authored || resident);
             }
 

@@ -87,9 +87,13 @@ Ma'zaddha still asked him to come to the house at midnight.
 The Addiction-first course verified that Anya withholds her testimony
 when questioned without Herdir and speaks when he returns. Both
 entered and left Ma'zaddha's home. Bendu then reached stage 55 by
-questioning Ma'zaddha in the street. Continue from
-`ShiveringIslesAddictionFirstMazaddhaRefused` in
-`isles-main-herdir-locked-exit-fixed-154`.
+questioning Ma'zaddha in the street. Bhisha revealed the rendezvous,
+and Bendu heard the full conversation from cover. He promised
+Ma'zaddha immunity in the taphouse, then obtained Nelrene's confession
+before finding the evidence. The main course is at stage 110 with
+the exterior door still locked after the appointment time.
+Continue from `ShiveringIslesEarlyConfessionAppointmentLocked`
+in `isles-main-nelrene-exterior-landing-172`.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -1114,6 +1118,12 @@ exchange for names. His promise to meet the next night reached stage
 80. The normal save `ShiveringIslesMazaddhaPromisedMoreEvidence` has
 SHA-256 `b1b08279f4bb835eb309d42679c7c0640f4cc13ba1852f6af01922ea67f36e8e`.
 
+The runtime SHA-256 was
+`c205e054b811751d7c57f395bcb078708fee97b4535a208e1498061583b9bdab`.
+All 2,443 engine tests passed with source fingerprint
+`1392cb85613f597c87689d95458a0a7ec5e1d4fd3e487aef8ab4685c69177866`.
+See `lady-release-hold-engine-01/verification.json`.
+
 ### Leaving Ma'zaddha's house with Herdir
 
 Bendu used the permitted exit through the locked interior door
@@ -1336,8 +1346,29 @@ A fresh process loaded it with the same counts and no repeat activation.
 Both used the runtime and integration evidence recorded for reloading
 Syl's verdict above.
 
-The runtime SHA-256 was
-`c205e054b811751d7c57f395bcb078708fee97b4535a208e1498061583b9bdab`.
+### Nelrene's crossing from Palace Grounds
+
+On the Addiction-first course, Bhisha's testimony opened the nighttime
+rendezvous. A normal Wait at the hiding spot reproduced Nelrene's
+offscreen route failure. The paired gate marker `012f79` is in Crucible
+grid (11, 4). The winning XTEL from gate `013025` puts her at
+(45000.72, 18955.02, 3722.42), across the seam in grid (10, 4).
+Door routing, offscreen traversal and resident placement now use the
+cell containing the landing point.
+
+Bendu heard all five lines and reached stage 70 after waiting in
+`isles-main-nelrene-exterior-landing-172`. A cold load of the already
+stalled route in `isles-main-nelrene-stalled-cold-173` also reached
+stage 70 that night. Their normal saves have SHA-256
+`89ab0119a04d5f51e96be18538d5e4f19a8455766502d4c10992ace1ae212da0`
+and `bff644a16bd6197eaa47e0e3b0e3d734cfef6bb527d37658b5f7c591b14763c3`.
+The final build preserved the authored marker cell for same-grid
+landings. In `isles-main-nelrene-landing-boundary-175`, Nelrene again
+crossed into the correct exterior cell and the route continued to
+Crucible Lower.
+
+The final runtime SHA-256 was
+`8a62c0a0baf9792078e8e1eab82d5a1123c9e5bb44313f141becae76c8b29a90`.
 All 2,443 engine tests passed with source fingerprint
-`1392cb85613f597c87689d95458a0a7ec5e1d4fd3e487aef8ab4685c69177866`.
-See `lady-release-hold-engine-01/verification.json`.
+`6babbd735fb76aea03cb3948639d0f0d8143dec9310e125d3432de54e936f1f4`.
+See `lady-execution-load-obelisk-landing-engine-03/verification.json`.
