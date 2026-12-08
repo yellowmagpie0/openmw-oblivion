@@ -7218,17 +7218,18 @@ namespace MWWorld
                     }
                     if (harm == 0 && deficit <= 0)
                         return true;
-                    if (actor.getType() == ESM::REC_CREA4)
+                    const auto& spells = mStore.get<ESM4::Spell>();
+                    for (const auto id : oblivionActorBaseSpells(mStore, state->mBase))
                     {
-                        const auto& spells = mStore.get<ESM4::Spell>();
-                        for (const auto id : actor.get<ESM4::Creature>()->mBase->mSpell)
-                        {
-                            const auto* spell = spells.search(id);
-                            if (!spell || (reference && reference->mCustomState.contains(oblivionRemovedSpellKey(spell->mFormKey))))
-                                continue;
-                            if (const auto health = resolveOblivionHealthAbility(*spell); health && health->mFortify == 0.f)
-                                restore += health->mRestorePerSecond;
-                        }
+                        const auto* spell = spells.search(id);
+                        const auto health = spell ? resolveOblivionHealthAbility(*spell) : std::nullopt;
+                        if (!health || health->mFortify != 0.f)
+                            continue;
+                        if (reference && (reference->mCustomState.contains(oblivionRemovedSpellKey(spell->mFormKey))
+                                || reference->mCustomState.contains(
+                                    std::string(OblivionHealthAbilityPrefix) + spell->mFormKey.serialize())))
+                            continue;
+                        restore += health->mRestorePerSecond;
                     }
                     const double change = (restore - harm) * duration;
                     if (change > 0 && deficit > 0)

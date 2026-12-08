@@ -3888,22 +3888,22 @@ namespace MWWorld
                     const auto owner = objectKey();
                     const auto ownedKey = std::string(OblivionHealthAbilityPrefix) + key->serialize();
                     const bool adding = name == "addspell";
-                    const auto* creature = actor.getType() == ESM::REC_CREA4
-                        ? actor.get<ESM4::Creature>()->mBase : nullptr;
-                    const bool innate = creature && health->mFortify == 0.f
-                        && std::ranges::find(creature->mSpell, spell->mId) != creature->mSpell.end();
+                    const auto baseSpells = oblivionActorBaseSpells(mStore, current->mBase);
+                    const bool innate = health->mFortify == 0.f
+                        && std::ranges::find(baseSpells, spell->mId) != baseSpells.end();
                     auto* state = referenceState(owner);
                     if (!state)
                         throw ObScript::RuntimeError("OBSV110", "Health ability requires a persistent reference", name);
                     const auto removedKey = oblivionRemovedSpellKey(*key);
-                    const bool active = innate ? !state->mCustomState.contains(removedKey)
-                                               : state->mCustomState.contains(ownedKey);
+                    const bool active = (innate && !state->mCustomState.contains(removedKey))
+                        || state->mCustomState.contains(ownedKey);
                     if (adding == active)
                         return std::int64_t(0);
 
                     auto custom = state->mCustomState;
                     if (innate)
                     {
+                        custom.erase(ownedKey);
                         if (adding)
                             custom.erase(removedKey);
                         else
@@ -5632,12 +5632,14 @@ namespace MWWorld
                 if (state && (state->mCustomState.contains(std::string(OblivionHealthAbilityPrefix) + spell->serialize())
                     || state->mCustomState.contains(std::string(OblivionMagicWeaknessAbilityPrefix) + spell->serialize())))
                     return std::int64_t(1);
-                const auto* creature = mStore.search<ESM4::Creature>(values->mBase);
                 const auto* record = mStore.search<ESM4::Spell>(*spell);
-                if (creature && record && (!state || !state->mCustomState.contains(oblivionRemovedSpellKey(*spell))))
+                if (record && (!state || !state->mCustomState.contains(oblivionRemovedSpellKey(*spell))))
+                {
+                    const auto baseSpells = oblivionActorBaseSpells(mStore, values->mBase);
                     if (const auto health = resolveOblivionHealthAbility(*record); health && health->mFortify == 0.f
-                        && std::ranges::find(creature->mSpell, record->mId) != creature->mSpell.end())
+                        && std::ranges::find(baseSpells, record->mId) != baseSpells.end())
                         return std::int64_t(1);
+                }
             }
             if (values && spell && values->mPassiveAbilities
                 && std::ranges::find(*values->mPassiveAbilities, *spell, &ESM4::RuntimePassiveAbility::mSpell)

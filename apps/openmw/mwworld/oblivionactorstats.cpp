@@ -57,6 +57,15 @@ namespace MWWorld
         return ability;
     }
 
+    std::span<const ESM::FormId> oblivionActorBaseSpells(const ESMStore& store, const ESM::FormKey& base)
+    {
+        if (const auto* npc = store.search<ESM4::Npc>(base))
+            return npc->mSpell;
+        if (const auto* creature = store.search<ESM4::Creature>(base))
+            return creature->mSpell;
+        return {};
+    }
+
     std::optional<ESM::FormKey> resolveOblivionWaterHealingScript(const ESMStore& store, const ESM4::Spell& spell)
     {
         if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.size() != 1)

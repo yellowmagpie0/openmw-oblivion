@@ -2050,3 +2050,29 @@ Passwall waves. The quest advanced to stage 30. Desha's ordinary
 dialogue advanced it to stage 35 and opened the way to Xeddefen.
 `ShiveringIslesPasswallCounterattack` has SHA-256
 `14ffb9053bcaa93ce00f738a8ae98926c3544e26c603613ffe7f710a0489abf1`.
+
+## Passwall's opening regeneration
+
+The four Mazken assigned to Passwall carry ability `052fdf` from
+their actor bases. It restores five Health per second during the
+opening fight. The stage 20 battle controller removes it after the
+three starting Knights die.
+
+Replay 263 lost the third Mazken, `0179db`, during that opening.
+The fork's ongoing Health update read innate restoration only from
+creature records. NPC restoration now uses the same update, and
+ObScript uses the same base-spell lookup when testing, adding or
+removing the ability.
+
+Replay 265 cold-loaded the same Dementia Fringe entrance. All
+three starting Knights fell and all four Mazken survived. The
+authored script removed the ability from each of them. Independent
+inspection of `ShiveringIslesDementiaOpeningAllFourSurvived` confirmed
+all four living actor states and all four saved removal flags.
+The save has SHA-256
+`eb5afc346d57fc4be7b102900e11144513c6781d96a2ea7a9699d539da89dcca`.
+
+Runtime SHA-256
+`dee92d6894cd9993ddc1888aa2ce5cf5f0e69c8b2c85b529e475f29504b93a9c`.
+The integration gate passed all 2,449 engine and 3,370 component
+tests in `passwall-regeneration-integration-02/verification.json`.
