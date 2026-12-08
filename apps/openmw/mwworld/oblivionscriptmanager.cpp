@@ -2528,6 +2528,17 @@ namespace MWWorld
         const auto found = mScripts.find(sHerdirTortureScript);
         if (found == mScripts.end())
             return;
+        static const ESM::FormKey ladyOfParanoia = ESM::FormKey::content("oblivion.esm", 0x01351b);
+        if (const auto quest = mQuests.find(ladyOfParanoia); quest != mQuests.end() && quest->second.mRunning
+            && numericScriptValue(loadScriptLocal(sHerdirReference, "CastSpell")) == 1)
+        {
+            // The quest's location check runs before Herdir's object script.
+            // Give it the new target before it can cancel a cast using the
+            // previous witness's location.
+            const auto target = loadScriptLocal(sHerdirReference, "TargetRef");
+            if (keyFromValue(target))
+                storeScriptLocal(ladyOfParanoia, "HerdirTarget", target);
+        }
         const auto program = found->second;
         const auto unit = program->mUnit.serialize();
         for (auto it = mInstances.lower_bound(InstanceKey{ unit, {} }); it != mInstances.end() && it->first.mUnit == unit;)

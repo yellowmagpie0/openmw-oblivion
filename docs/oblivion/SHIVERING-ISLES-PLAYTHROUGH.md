@@ -58,11 +58,13 @@ in the House of Mania. Both severe withdrawal abilities reduce Health
 and attributes. The final penalty survives a fresh process and clears
 after another earned dose.
 
-The Syl-first branch reached stage 50 after Herdir questioned Anya on
-the palace stairs. `ShiveringIslesAnyaQuestioningCompletedCold` in
-`isles-lady-herdir-effect-cold-146` preserves her testimony after a
-restart. Continue by questioning Ma'zaddha in Crucible and testing the
-nighttime meeting, including recovery if Bendu is seen.
+The Syl-first branch reached stage 60 in Crucible. Herdir caught up
+after being stranded at a locked door, Ma'zaddha refused to talk, and
+Caldana revealed the nighttime meeting. Continue from
+`ShiveringIslesCaldanaRevealedTheMeeting` in
+`isles-lady-herdir-retarget-148` and test recovery if Bendu is seen.
+The Addiction-first course has recruited Herdir and verified that Anya
+withholds her testimony when questioned without him.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -1034,3 +1036,27 @@ All 2,443 engine, 3,367 component, and 647 Python tests passed with
 source fingerprint
 `a343def16b584556bed7a7ca59dd6c859e113095e80d3af5b02fac89f32ee071`.
 See `herdir-engine-components-python-01/verification.json`.
+
+### Questioning in Crucible
+
+Herdir followed Bendu to Crucible through normal map travel. After
+Bendu visited Ma'zaddha's house, Herdir stayed at the locked exterior
+door even after Bendu returned to the street. Anya remained in the
+quest's cached target slot, so the next interrogation cleared
+Ma'zaddha as the target before Herdir could cast.
+
+The repaired build cold-loaded `ShiveringIslesMazaddhaEveningSearch`.
+Herdir resumed his route without the door unlocking and caught up with
+Bendu on the rooftop. Ma'zaddha received the effect, retained his own
+target identity in the quest, and gave the authored stage-55 refusal.
+Caldana Monrius then revealed the meeting and advanced the quest to
+stage 60. See `isles-lady-herdir-retarget-148`, including the normal
+saves `ShiveringIslesHerdirRecoveredFromLockedDoor`,
+`ShiveringIslesMazaddhaQuestioningRetargeted`, and
+`ShiveringIslesMazaddhaRefusedAtStage55`.
+
+The runtime SHA-256 was
+`5feac970bc08fe47865b6f40eff75f6db185cbeb9667c4292854861f160512b2`.
+All 2,443 engine tests passed with source fingerprint
+`d00c9dbb3318624248491e355fddadc99e0d1b4994b760ed3843b3c21fab1297`.
+See `lady-follow-retarget-engine-01/verification.json`.

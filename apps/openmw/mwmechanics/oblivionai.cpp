@@ -5276,17 +5276,18 @@ namespace MWMechanics
             && type != ESM4::AIPackageType::Pursue && type != ESM4::AIPackageType::Escort && !travelToReference
             && !wandersAtReference(current) && !findMovingReference && !searchesForCreatureGroup(mWorld.mStore, current))
             return false;
-        // Finish an ongoing transition. A Find package can discard a door
-        // that belongs to the old route while it is still walking toward it.
-        if (live.mForeignRouteTarget || live.mPendingDoor || live.mState.mPhase == ESM4::PackagePhase::Door
-            || (!findMovingReference && !live.mState.mDoor.isNull()))
+        const bool followBlockedAtDoor = type == ESM4::AIPackageType::Follow && isOblivionDoorInterruption(live.mState);
+        // Finish an ongoing transition. Find can abandon an approach, and a
+        // blocked follower can abandon the door when its leader changes cells.
+        if (live.mPendingDoor || live.mState.mPhase == ESM4::PackagePhase::Door
+            || (!followBlockedAtDoor && (live.mForeignRouteTarget || (!findMovingReference && !live.mState.mDoor.isNull()))))
             return false;
         const ESM::FormKey oldCell = live.mDestinationCell;
         ESM::FormKey target;
         const std::optional<osg::Vec3f> destination = residentActor.isEmpty()
             ? resolveUnloadedDestination(current, live)
             : resolveDestination(residentActor, current, live, target);
-        if (!destination)
+        if (!destination || (followBlockedAtDoor && live.mDestinationCell == oldCell))
         {
             // Retain the last known route. The existing Wait/Resolve handling
             // reports an unavailable target once that route has been consumed.
@@ -5303,6 +5304,12 @@ namespace MWMechanics
         live.mRouteCursor = 0;
         live.mContinuousRouteCursor = 0;
         live.mContinuousRouteEndCursor.reset();
+        if (followBlockedAtDoor)
+        {
+            live.mForeignRouteTarget.reset();
+            live.mState.mInterruptionReason.clear();
+            setPhase(live, ESM4::PackagePhase::Resolve);
+        }
         live.mRouteDoor.reset();
         live.mState.mDoor = {};
         live.mState.mPathgrid = {};
@@ -5810,6 +5817,9 @@ namespace MWMechanics
         const bool doorRestored = live.mSelectionCheckTimer <= 0.f && doorInterruptionResolved(live);
         if (doorRestored)
             logEvent("door-access-restored", live, "door=" + live.mState.mDoor.serialize());
+        else if (live.mSelectionCheckTimer <= 0.f && waitingPackage && isOblivionDoorInterruption(live.mState)
+            && live.mState.mPackageType == ESM4::AIPackageType::Follow)
+            refreshMovingTargetRoute(live, *waitingPackage);
         if (live.mNeedsSelection
             || (live.mSelectionCheckTimer <= 0.f
                 && (live.mState.mPhase == ESM4::PackagePhase::Interrupted
@@ -8529,6 +8539,9 @@ namespace MWMechanics
         // Waiting wander is interruptible: a newly eligible authored package
         // (such as the tutorial rats pushing the wall) must not wait a day.
         const auto* waitingPackage = package(live.mState.mPackage);
+        if (!doorRestored && live.mSelectionCheckTimer <= 0.f && waitingPackage && isOblivionDoorInterruption(live.mState)
+            && live.mState.mPackageType == ESM4::AIPackageType::Follow)
+            refreshMovingTargetRoute(live, *waitingPackage, highProcess ? actor : MWWorld::Ptr{});
         const auto* sourceGraph = mWorld.mStore.getOblivionPathgridService().graph(live.mState.mPathgrid);
         const bool sourceCellChanged = sourceGraph && sourceGraph->cellKey() != live.mState.mCell;
         const bool staleSource = live.mState.mPhase == ESM4::PackagePhase::Stalled && sourceCellChanged;
