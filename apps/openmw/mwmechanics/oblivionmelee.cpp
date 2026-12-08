@@ -696,8 +696,7 @@ namespace MWMechanics
             ai->clearCombatRoute(actor);
             return true; // An allocated-empty controller has no attack target.
         }
-        const auto policy = MWWorld::resolveOblivionCombatPolicy(world.getStore(), values->mBase,
-            MWWorld::buildOblivionCombatDefaults(world.getStore()));
+        const auto policy = combat->resolveCombatPolicy(world.getStore(), values->mBase);
         const auto& style = policy.mStandard;
         const bool stationary = isOblivionStationaryMeleeStyle(style);
         const auto target = *currentTarget == ESM::FormKey::dynamic("player", 1)

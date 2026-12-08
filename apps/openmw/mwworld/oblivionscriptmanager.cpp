@@ -5206,6 +5206,36 @@ namespace MWWorld
                 throw ObScript::RuntimeError("OBSV104", error.what(), name);
             }
         }
+        if (name == "setcombatstyle")
+        {
+            const auto actor = objectKey();
+            const auto base = mWorld.getOblivionReferenceBaseKey(actor);
+            auto* combat = mWorld.getOblivionCombatService();
+            if (!base || !combat)
+                return std::int64_t(0);
+            const auto* npc = mStore.search<ESM4::Npc>(*base);
+            const auto* creature = mStore.search<ESM4::Creature>(*base);
+            if (!npc && !creature)
+                return std::int64_t(0);
+            const auto requestedStyle = argument(0);
+            auto style = keyFromValue(requestedStyle);
+            if (const auto* value = std::get_if<std::int64_t>(&requestedStyle); value && *value == 0)
+                style = ESM::FormKey{};
+            if (!style)
+                throw ObScript::RuntimeError("OBSV104", "SetCombatStyle requires a native CSTY reference", name);
+            const auto kind = npc ? ESM4::ActorBaseKind::Npc : ESM4::ActorBaseKind::Creature;
+            try
+            {
+                combat->setBaseCombatStyle(*base, kind, *style, mStore);
+            }
+            catch (const std::exception& error)
+            {
+                throw ObScript::RuntimeError("OBSV104", error.what(), name);
+            }
+            trace("setcombatstyle actor=" + actor.serialize() + " base=" + base->serialize()
+                + " style=" + style->serialize());
+            return std::int64_t(0);
+        }
         if (name == "wait" || name == "stopwaiting")
         {
             const Ptr actor = objectPtr();

@@ -6421,7 +6421,7 @@ namespace MWWorld
             || controller->second.size() != 1) return false;
         const auto& target = controller->second.front();
         if (target.mTarget != ESM::FormKey::dynamic("player", 1) || target.mMarker != 1) return false;
-        const auto policy = resolveOblivionCombatPolicy(mStore, values->mBase, buildOblivionCombatDefaults(mStore));
+        const auto policy = mOblivionCombat->resolveCombatPolicy(mStore, values->mBase);
         return !policy.mStyle.isNull() && MWMechanics::isOblivionStationaryMeleeStyle(policy.mStandard);
     }
 

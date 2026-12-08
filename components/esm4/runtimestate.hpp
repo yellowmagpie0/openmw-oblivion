@@ -85,7 +85,7 @@ namespace ESM4
     // v126 retains the remaining duration of running scripted self effects.
     // v127 retains scripted cell ownership changes.
     // v128 retains interior resets until the next cell load.
-    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 128;
+    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 129;
 
     // v106: one Player-owned forward chair lifecycle. Clip clocks are independent
     // of actor locomotion; cold loading never replays entry or marker selection.
@@ -585,6 +585,8 @@ namespace ESM4
         std::optional<std::vector<RuntimeActorFaction>> mFactions = std::nullopt;
         std::optional<std::string> mFullName;
         std::optional<RuntimeActorLevel> mLevel;
+        // An explicit null style selects the default combat policy.
+        std::optional<ESM::FormKey> mCombatStyle;
 
         void validate() const;
         friend bool operator==(const RuntimeActorBaseOverride&, const RuntimeActorBaseOverride&) = default;

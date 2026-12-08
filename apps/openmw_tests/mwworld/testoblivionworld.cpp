@@ -10468,6 +10468,45 @@ namespace
         return key;
     }
 
+    TEST(OblivionWorldTest, ScriptedCombatStyleUpdatesSharedBaseAndRestoresMeleePolicy)
+    {
+        NativeWorldFixture fixture;
+        auto& world = fixture.mWorld;
+        auto& store = world.getStore();
+        auto& combat = *world.getOblivionCombatService();
+        const auto authored = installMeleeAiStyle(fixture);
+        auto replacement = *store.search<ESM4::CombatStyle>(authored);
+        replacement.mId = {0x881, 0};
+        replacement.mStandard->mAttackChance = 50;
+        const auto style = ESM::FormKey::content("headless.esm", 0x881);
+        store.getWritable<ESM4::CombatStyle>().insertStatic(replacement, style);
+        const auto a = addNativeNpc(fixture, 0x801), b = addNativeNpc(fixture, 0x802);
+        ASSERT_TRUE(world.activateOblivionActor(a));
+        ASSERT_TRUE(world.activateOblivionActor(b));
+        const auto actor = a.getCellRef().getFormKey(), ally = b.getCellRef().getFormKey();
+        const auto base = combat.findActorValues(ally)->mBase;
+        ASSERT_EQ(combat.findActorValues(actor)->mBase, base);
+        ASSERT_TRUE(combat.engage(ally, actor));
+        combat.setMeleeAiIntent(ally, {actor, authored}, store);
+
+        auto& host = *world.getOblivionScriptManager();
+        host.call("SetCombatStyle", ObScript::ReferenceValue{actor, {}}, {ObScript::ReferenceValue{style, {}}}, {}, {});
+        const auto policy = combat.resolveCombatPolicy(store, base);
+        EXPECT_EQ(policy.mStyle, style);
+        EXPECT_EQ(policy.mStandard.mAttackChance, 50);
+        EXPECT_FALSE(combat.findMeleeState(ally)->mAiIntent);
+        combat.setMeleeAiIntent(ally, {actor, style}, store);
+        auto state = captureNativeActorState(fixture, a);
+        state.mReferences.push_back(captureNativeActorState(fixture, b).mReferences.front());
+        state = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
+        ASSERT_NO_THROW(combat.restore(state, store));
+        EXPECT_EQ(combat.resolveCombatPolicy(store, base).mStyle, style);
+        EXPECT_EQ(combat.findMeleeState(ally)->mAiIntent->mStyle, style);
+
+        host.call("SetCombatStyle", ObScript::ReferenceValue{actor, {}}, {std::int64_t{0}}, {}, {});
+        EXPECT_TRUE(combat.resolveCombatPolicy(store, base).mStyle.isNull());
+    }
+
     TEST(OblivionWorldTest, StationaryPowerStyleSelectsActualPowerAndRestoresOwnedWindup)
     {
         NativeWorldFixture fixture;

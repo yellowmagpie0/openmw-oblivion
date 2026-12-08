@@ -34,6 +34,7 @@ namespace MWWorld
     class ESMStore;
     class InventoryStore;
     struct OblivionArrowLaunch;
+    struct OblivionCombatPolicy;
 }
 
 namespace MWMechanics
@@ -1001,6 +1002,10 @@ namespace MWMechanics
         const std::vector<ESM4::RuntimeActorFaction>* getBaseFactions(const ESM::FormKey& base) const;
         void setBaseEssential(const ESM::FormKey& base, ESM4::ActorBaseKind kind, bool essential);
         const ESM4::RuntimeActorBaseOverride* findActorBase(const ESM::FormKey& base) const;
+        MWWorld::OblivionCombatPolicy resolveCombatPolicy(
+            const MWWorld::ESMStore& store, const ESM::FormKey& base) const;
+        void setBaseCombatStyle(const ESM::FormKey& base, ESM4::ActorBaseKind kind,
+            const ESM::FormKey& style, const MWWorld::ESMStore& store);
         void setActorFullName(const ESM::FormKey& base, ESM4::ActorBaseKind kind, std::string name);
         void setActorLevel(const ESM::FormKey& base, ESM4::ActorBaseKind kind, ESM4::RuntimeActorLevel level,
             const MWWorld::ESMStore& store, std::uint16_t playerLevel, std::span<const MWWorld::Ptr> residents);

@@ -3654,8 +3654,8 @@ namespace MWMechanics
             {
                 if (!player && saved && saved->mAiIntent)
                 {
-                    const auto policy = MWWorld::resolveOblivionCombatPolicy(world->getStore(),
-                        service->findActorValues(actor)->mBase, MWWorld::buildOblivionCombatDefaults(world->getStore()));
+                    const auto policy = service->resolveCombatPolicy(
+                        world->getStore(), service->findActorValues(actor)->mBase);
                     // Preserve explicit stationary fixture policy. Ordinary
                     // combat uses real alternating melee sequences; tactical
                     // power/block/dodge selection is a separate AI decision.

@@ -1552,9 +1552,8 @@ namespace MWMechanics
         // Symmetric service engagement is separate bookkeeping; in particular
         // stopping another actor does not prove this controller lost its target.
         nonPlayerContentIsCreature(*values, store); // Validate the actual winning actor kind.
-        if (MWWorld::resolveOblivionCombatPolicy(store, values->mBase,
-                MWWorld::buildOblivionCombatDefaults(store)).mStyle != intent.mStyle)
-            throw std::invalid_argument("native melee AI style does not match winning actor content");
+        if (resolveCombatPolicy(store, values->mBase).mStyle != intent.mStyle)
+            throw std::invalid_argument("native melee AI style does not match the actor's combat policy");
         const auto found = mMeleeStates.find(actor);
         if (found != mMeleeStates.end() && found->second.mAiIntent == intent)
             return;
@@ -4702,6 +4701,38 @@ namespace MWMechanics
     {
         const auto found = mActorBases.find(base);
         return found == mActorBases.end() ? nullptr : &found->second;
+    }
+
+    MWWorld::OblivionCombatPolicy OblivionCombatService::resolveCombatPolicy(
+        const MWWorld::ESMStore& store, const ESM::FormKey& base) const
+    {
+        const auto* saved = findActorBase(base);
+        return MWWorld::resolveOblivionCombatPolicy(
+            store, base, MWWorld::buildOblivionCombatDefaults(store), saved ? saved->mCombatStyle : std::nullopt);
+    }
+
+    void OblivionCombatService::setBaseCombatStyle(const ESM::FormKey& base, ESM4::ActorBaseKind kind,
+        const ESM::FormKey& style, const MWWorld::ESMStore& store)
+    {
+        const auto* saved = findActorBase(base);
+        auto candidate = saved ? *saved : ESM4::RuntimeActorBaseOverride{base, kind, {}};
+        if (candidate.mKind != kind)
+            throw std::invalid_argument("native combat style base kind mismatch");
+        if (candidate.mCombatStyle == style)
+            return;
+        candidate.mCombatStyle = style;
+        candidate.validate();
+        const auto policy = MWWorld::resolveOblivionCombatPolicy(
+            store, base, MWWorld::buildOblivionCombatDefaults(store), candidate.mCombatStyle);
+        mActorBases.insert_or_assign(base, std::move(candidate));
+        for (const auto& [actor, values] : mActorValues)
+        {
+            if (values.mBase != base)
+                continue;
+            const auto* melee = findMeleeState(actor);
+            if (melee && melee->mAiIntent && melee->mAiIntent->mStyle != policy.mStyle)
+                clearMeleeAiIntent(actor);
+        }
     }
 
     std::optional<bool> OblivionCombatService::getBaseEssential(const ESM::FormKey& base) const
@@ -8466,12 +8497,19 @@ namespace MWMechanics
                         throw std::invalid_argument("Saved spell Chameleon differs from its winning spell");
                 }
             }
+        std::map<ESM::FormKey, ESM::FormKey> combatStyleOverrides;
         for (const auto& base : state.mNativeActorBases)
         {
             const bool creature = base.mBase == ESM::FormKey::dynamic("player-base", 1)
                 ? false : nativeBaseIsCreature(base.mBase, store);
             if (creature != (base.mKind == ESM4::ActorBaseKind::Creature))
                 throw std::invalid_argument("native actor base override kind mismatch: " + base.mBase.serialize());
+            if (base.mCombatStyle)
+            {
+                MWWorld::resolveOblivionCombatPolicy(
+                    store, base.mBase, MWWorld::buildOblivionCombatDefaults(store), base.mCombatStyle);
+                combatStyleOverrides.emplace(base.mBase, *base.mCombatStyle);
+            }
             if (base.mFactions)
                 for (const auto& membership : *base.mFactions)
                 {
@@ -8525,9 +8563,12 @@ namespace MWMechanics
                 if (values == state.mNativeActorValues.end())
                     throw std::invalid_argument("restored native melee AI lacks actor authority");
                 nonPlayerContentIsCreature(*values, store);
+                std::optional<ESM::FormKey> styleOverride;
+                if (const auto style = combatStyleOverrides.find(values->mBase); style != combatStyleOverrides.end())
+                    styleOverride = style->second;
                 if (MWWorld::resolveOblivionCombatPolicy(store, values->mBase,
-                        MWWorld::buildOblivionCombatDefaults(store)).mStyle != melee.mAiIntent->mStyle)
-                    throw std::invalid_argument("restored native melee AI style does not match winning actor content");
+                        MWWorld::buildOblivionCombatDefaults(store), styleOverride).mStyle != melee.mAiIntent->mStyle)
+                    throw std::invalid_argument("restored native melee AI style does not match the actor's combat policy");
             }
         restore(state);
     }

@@ -15,14 +15,14 @@ in `isles-mania-reset-fixed-250` or
 `ShiveringIslesDementiaResetColdPersisted` in
 `isles-dementia-reset-cold-249` for the two full handoffs.
 
-The Mania playthrough reached Passwall and saw Desha defeat all three
-opening Knights, with authored gear verified through a cold reload.
-Resume `ShiveringIslesRetakingFixedBenduTakesCommand` in
-`isles-passwall-fixed-initial-254` for the player-command route.
-The archer order equipped the soldier's bow and arrows, then stopped
-at unsupported `SetCombatStyle` before setting the completion flag
-and evaluating the new package. Finish both command routes and the
-Xeddefen collapse after addressing that blocker.
+The Mania playthrough reached Passwall. Desha defeated all three
+opening Knights and Bendu equipped four Saints through dialogue.
+The orders survived a cold reload. Resume
+`ShiveringIslesRetakingBattleStage26` in
+`isles-passwall-style-cold-259` to fight the waves with the assigned
+formation. The first attempt defeated two Knights before Bendu fell.
+The battle, the commander-led route, the Dementia deployment and
+the Xeddefen collapse remain open.
 
 `ShiveringIslesDementiaMorningCourt` in `isles-dementia-ritual-syl-228`
 preserves the Anya and Kithlan recruitment choices. The Dark Seducer
@@ -1958,3 +1958,54 @@ Runtime SHA-256
 The exact inventories under
 `build/oblivion-compat/shivering-isles/passwall-orders-spawns-integration-02/verification.json`
 passed all 2,448 engine and 3,370 component tests.
+
+## Passwall combat style and deployment
+
+The winning `0179fb` script equips each soldier after the player
+chooses an order. It then sets the combat style, marks the order
+complete, raises alert and evaluates the package. The unsupported
+style command aborted that sequence and restarted equipment changes
+on subsequent updates.
+
+In original executable
+`a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6`,
+opcode `10b1` dispatches through `0x505250` and `0x5e0fb0`.
+The NPC setter `0x521b40` and creature setter `0x51c6c0` write the
+shared actor base and mark it changed. The fork saves that override
+in schema 129 and uses the effective style for live and restored
+combat policies.
+
+Replay 257 cold-loaded the stalled archer order. The next update
+applied the archer style, raised alert and evaluated the package in
+one pass. The player then ordered both axe soldiers and the sword
+and shield flanker through normal dialogue. The resulting
+`ShiveringIslesRetakingAllTroopsEquipped` has SHA-256
+`b4b69f57311ab3b07d5f7fe8dd633fce9b84b8c30978c847c99ef14474203812`.
+Cold replay 259 independently retained the four styles, equipped
+items and completion flags. The cold save
+`ShiveringIslesRetakingTroopOrdersCold` has SHA-256
+`30f4e1522ac340c7510b24dfd3a0e52011edabae3540b976cd9ff1d1a9ae9cc9`.
+The first wave spawned three equipped Knights after Bendu told Desha
+the troops were ready. The flanker and Bendu each defeated one.
+
+Runtime SHA-256
+`39eb53ec778b0721410d7435620e4884300ce9a7ea63cd62fb9d5db90fa39bcd`.
+The integration gate passed all 2,449 engine and 3,370 component tests
+in `passwall-style-integration-03/verification.json`. The 219 targeted
+Python save-state tests also passed.
+
+## Ulfri's counterattack through the Great Torch
+
+Replay 252 continued the Dark Seducer counterattack from stage 105.
+Bendu defeated Kaneh, opened the passage gate with its wall switch,
+defeated the final Saint, and returned to Ulfri. Her altar package
+completed and she lit the Flame of Agnon. Bendu touched the courtyard
+flame at stage 190 and saved `ShiveringIslesUlfriCarriesAgnon`, SHA-256
+`1921df3a4b0b94214c819c6596b0de0d85d066c9a31f72aac262ab79cd803dff`.
+
+Replay 258 cold-loaded that save, travelled to Crucible and pledged
+the flame to Arctus. Crossing the Dementia torch trigger enabled
+the brazier `06d429` and removed the carried ability `013209`.
+*The Cold Flame of Agnon* reached stage 200 and *Ritual of Accession*
+started at stage 5. `ShiveringIslesUlfriDementiaBrazierLit` has
+SHA-256 `5bc38a817803f5fd91dc1a0768c18124e49cc571a9ad9b4bcef7cc56fb344c05`.

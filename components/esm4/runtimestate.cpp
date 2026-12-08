@@ -1310,7 +1310,8 @@ namespace ESM4
 
     void RuntimeActorBaseOverride::validate() const
     {
-        if (mBase.isNull() || (mValues.empty() && !mEssential && !mFactions && !mFullName && !mLevel) || mValues.size() > 72
+        if (mBase.isNull() || (mValues.empty() && !mEssential && !mFactions && !mFullName && !mLevel && !mCombatStyle)
+            || mValues.size() > 72 || (mCombatStyle && !mCombatStyle->isNull() && !mCombatStyle->isContent())
             || (mKind != ActorBaseKind::Npc && mKind != ActorBaseKind::Creature))
             throw std::runtime_error("Invalid TES4 native actor base override");
         std::set<std::uint8_t> seen;
@@ -2252,6 +2253,8 @@ namespace ESM4
                 throw std::runtime_error("Essential base overrides require runtime-state version84");
             if (mVersion < 108 && (base.mFullName || base.mLevel))
                 throw std::runtime_error("Actor name and level overrides require runtime-state version 108");
+            if (mVersion < 129 && base.mCombatStyle)
+                throw std::runtime_error("Actor combat style overrides require runtime-state version 129");
             if (mVersion < 90 && base.mFactions)
                 throw std::runtime_error("Faction base overrides require runtime-state version90");
             if (!overriddenBases.insert(base.mBase).second)
@@ -4010,6 +4013,12 @@ namespace ESM4
                         writer.integer(base.mLevel->mMaximum);
                     }
                 }
+                if (mVersion >= 129)
+                {
+                    writer.integer<std::uint8_t>(base.mCombatStyle.has_value());
+                    if (base.mCombatStyle)
+                        writeKey(writer, *base.mCombatStyle);
+                }
             }
         }
         if (mVersion >= 12)
@@ -5464,6 +5473,13 @@ namespace ESM4
                     if (flag()) base.mFullName = reader.string();
                     if (flag()) base.mLevel = RuntimeActorLevel{reader.integer<std::int16_t>(), flag(),
                         reader.integer<std::uint16_t>(), reader.integer<std::uint16_t>()};
+                    if (result.mVersion >= 129 && flag())
+                    {
+                        const auto text = reader.string();
+                        base.mCombatStyle = ESM::FormKey::deserialize(text);
+                        if (base.mCombatStyle->serialize() != text)
+                            throw std::runtime_error("Noncanonical TES4 actor combat style identity");
+                    }
                 }
                 result.mNativeActorBases.push_back(std::move(base));
             }
@@ -7315,6 +7331,8 @@ namespace ESM4
                     stream << ",\"level\":[" << base.mLevel->mLevelOrOffset << ','
                            << (base.mLevel->mScaled ? "true" : "false") << ',' << base.mLevel->mMinimum
                            << ',' << base.mLevel->mMaximum << ']';
+                if (base.mCombatStyle)
+                    stream << ",\"combat_style\":\"" << escapeJson(base.mCombatStyle->serialize()) << '\"';
                 stream << '}';
             }
             stream << ']';

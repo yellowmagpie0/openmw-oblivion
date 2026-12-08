@@ -135,7 +135,8 @@ namespace MWWorld
     }
 
     OblivionCombatPolicy resolveOblivionCombatPolicy(const ESMStore& store,
-        const ESM::FormKey& actorBase, const ESM4::CombatStyleDefaults& defaults)
+        const ESM::FormKey& actorBase, const ESM4::CombatStyleDefaults& defaults,
+        const std::optional<ESM::FormKey>& styleOverride)
     {
         const auto fail = [&](const std::string& reason) {
             throw std::runtime_error("Native combat policy for " + actorBase.serialize() + ": " + reason);
@@ -163,15 +164,23 @@ namespace MWWorld
         OblivionCombatPolicy result;
         result.mActorBase = actorBase;
         const ESM4::CombatStyle* style = nullptr;
-        if (!styleId.isZeroOrUnset())
+        if (styleOverride)
+        {
+            result.mStyle = *styleOverride;
+            if (!styleOverride->isNull())
+                style = store.search<ESM4::CombatStyle>(*styleOverride);
+        }
+        else if (!styleId.isZeroOrUnset())
         {
             const auto& styles = store.get<ESM4::CombatStyle>();
             style = styles.search(styleId);
             const auto key = styles.findFormKey(ESM::RefId(styleId));
-            if (!style || !key || !style->mStandard)
+            if (!key)
                 fail("missing, deleted or invalid combat style " + styleId.toString());
             result.mStyle = *key;
         }
+        if (!result.mStyle.isNull() && (!style || (style->mFlags & ESM4::Rec_Deleted) || !style->mStandard))
+            fail("missing, deleted or invalid combat style " + result.mStyle.serialize());
         result.mStandard = ESM4::resolveCombatStyleStandard(
             style ? &*style->mStandard : nullptr, defaults.mStandard);
         result.mAdvanced = ESM4::resolveCombatStyleAdvanced(style, defaults.mAdvanced);
