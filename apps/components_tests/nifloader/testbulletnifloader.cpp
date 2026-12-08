@@ -1388,6 +1388,53 @@ namespace
         EXPECT_TRUE(empty->mTriggerBodies.empty());
     }
 
+    TEST_F(TestBulletNifLoader, oblivion_nonaccum_trigger_applies_repeated_bind_rotation_once)
+    {
+        Nif::bhkCollisionObject collision;
+        Nif::bhkSimpleShapePhantom phantom;
+        Nif::bhkBoxShape box;
+        collision.mRecordType = Nif::RC_bhkCollisionObject;
+        collision.mBody = Nif::bhkWorldObjectPtr(&phantom);
+        phantom.mRecordType = Nif::RC_bhkSimpleShapePhantom;
+        phantom.mHavokFilter.mLayer = 12;
+        phantom.mShape = Nif::bhkShapePtr(&box);
+        box.mRecordType = Nif::RC_bhkBoxShape;
+        box.mExtents = osg::Vec3f(1.f, 2.f, 3.f);
+        mNiIntegerExtraData.mData = 2;
+        mNiIntegerExtraData.mRecordType = Nif::RC_BSXFlags;
+        mNiNode.mExtraList.push_back(Nif::ExtraPtr(&mNiIntegerExtraData));
+        mNiNode.mTransform.mRotation.mValues[1][1] = 0;
+        mNiNode.mTransform.mRotation.mValues[1][2] = -1;
+        mNiNode.mTransform.mRotation.mValues[2][1] = 1;
+        mNiNode.mTransform.mRotation.mValues[2][2] = 0;
+        mNiNode.mChildren = { Nif::NiAVObjectPtr(&mNiNode2) };
+        mNiNode2.mParents.push_back(&mNiNode);
+        mNiNode2.mName = "SEFlamesOfAgnonCental NonAccum";
+        mNiNode2.mCollision = Nif::NiCollisionObjectPtr(&collision);
+        phantom.mTransform = mNiNode.mTransform.toMatrix();
+        // The unused fourth column of the authored Havok matrix contains padding.
+        phantom.mTransform(3, 3) = -107374176.f;
+        Nif::NIFFile file(testNif);
+        file.mRoots.push_back(&mNiNode);
+        file.mVersion = Nif::NIFFile::VER_OB;
+        file.mBethVersion = 11;
+
+        constexpr float havokScale = 10.f / 1.42875f;
+        for (const bool hasLocalOffset : { false, true })
+        {
+            SCOPED_TRACE(hasLocalOffset);
+            phantom.mTransform.setTrans(osg::Vec3f(0, hasLocalOffset ? 4.f : 0.f, 0));
+            const auto result = mLoader.load(file);
+            ASSERT_NE(result->mTriggerCollisionShape, nullptr);
+            btVector3 min, max;
+            result->mTriggerCollisionShape->getAabb(btTransform::getIdentity(), min, max);
+            const btVector3 extents = (hasLocalOffset ? btVector3(1, 2, 3) : btVector3(1, 3, 2)) * havokScale;
+            const btVector3 center(0, 0, hasLocalOffset ? 4 * havokScale : 0);
+            EXPECT_TRUE(isNear(min, center - extents));
+            EXPECT_TRUE(isNear(max, center + extents));
+        }
+    }
+
     TEST_F(TestBulletNifLoader, oblivion_mixed_phantom_and_solid_keep_separate_animation_indices)
     {
         Nif::bhkCollisionObject solidCollision;

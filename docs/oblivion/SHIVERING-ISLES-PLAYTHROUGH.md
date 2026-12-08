@@ -100,12 +100,12 @@ key and defended the main passage with Ulfri. The Altar of Despair
 battle remains in progress at Flame stage 105. Resume
 `ShiveringIslesUlfriWardenDefeated` in
 `isles-altar-waypoint-surface-213` and defeat the remaining Saints.
-On Kaneh's course, Bendu scouted both passages, took the Underdeep
-and witnessed Kaneh kindle the flame at stage 180. Resume
-`ShiveringIslesAgnonFlameContactStalled` in
-`isles-kaneh-scout-report-200` to verify the courtyard flame trigger.
-The repaired warm replay returned the last Dark Seducer to the altar
-while Bendu remained inside. Both issues have retained checkpoints below.
+On Kaneh's course, Bendu scouted both passages, took the Underdeep,
+and witnessed Kaneh kindle the flame. The repaired warm replay
+returned the last Dark Seducer to the altar while Bendu remained
+inside. Resume `ShiveringIslesCarryingAgnonFlame` in
+`isles-flame-overlap-recovery-218` at stage 190 and bring the flame
+to the Great Torch at the Sacellum Arden-Sul.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -1656,6 +1656,16 @@ Bendu then walked into the visible courtyard flame. The quest stayed
 at stage 180. `ShiveringIslesAgnonFlameContactStalled` saves the
 player inside the effect. The mesh audit in `agnon-trigger-bounds.txt`
 found a phantom rotation matching the root rotation. Applying both
-places the trigger above the visible flame. Fix the trigger and
-verify the Great Torch handoff on both courses after restoring the
-last warden's autonomous return.
+places the trigger above the visible flame. The Oblivion NIF loader
+now applies the inherited rotation once for the layer 12 NonAccum
+trigger with the same rotation and no local offset. A component
+regression covers the authored basis and a translated control.
+
+`isles-flame-overlap-recovery-218` cold-loaded the stage 180 save.
+The courtyard light `01320c` dispatched its authored `OnTrigger`
+and advanced to stage 190 while Bendu stood in the flame at the
+original saved position. `ShiveringIslesCarryingAgnonFlame` has
+SHA-256 `47fcae860d5a30a4baf29951d6871eb2705f5f9e93a7c93d69159b350f6f685a`.
+All 2,445 engine and 3,369 component tests passed in
+`cylarne-agnon-phantom-engine-01/verification.json`. The runtime SHA-256 was
+`814c7e638e216816e4a50e31ce14d64ff4668e24b7f1e9f024d20ac85968b375`.

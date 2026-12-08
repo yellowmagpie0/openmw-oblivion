@@ -497,6 +497,13 @@ namespace NifBullet
         else if (const auto* phantom = dynamic_cast<const Nif::bhkSimpleShapePhantom*>(&collision->mBody.get()))
         {
             osg::Matrixf phantomTransform = phantom->mTransform;
+            // The Flames of Agnon trigger repeats the inherited bind rotation
+            // on its NonAccum phantom. Applying it as a second local rotation
+            // moves the trigger out of the visible fire.
+            if (mOblivionCollisionLayers && layer == 12 && node.mName.ends_with(" NonAccum")
+                && phantomTransform.getTrans() == osg::Vec3f() && phantomTransform.getScale() == osg::Vec3f(1, 1, 1)
+                && phantomTransform.getRotate() == transform.getRotate())
+                phantomTransform.makeIdentity();
             phantomTransform.setTrans(phantomTransform.getTrans() * mHavokScale);
             // Keep the body-local offset inside the animated node shape.
             // Object animation replaces the outer node transform each frame;
