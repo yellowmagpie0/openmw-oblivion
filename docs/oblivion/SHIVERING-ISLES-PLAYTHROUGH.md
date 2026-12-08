@@ -2243,3 +2243,30 @@ The independent save inspection is `xeddefen-fales-onload-audit-294-295.txt`.
 Runtime `123a2a062f1276ef504a602ca499b2a423315cddbf740894d767a0af473c0152`
 passed all 2,450 engine and 3,371 component tests in
 `xeddefen-onload-integration-01/verification.json`.
+
+## Reporting to Desha and resuming movement at Passwall
+
+Bendu and Aurig Desha fought the Knights pursuing him into Passwall.
+Desha recovered after being knocked unconscious and gave her authored
+report. The greeting `017973` advanced Retaking the Fringe to stage
+100, started its aftermath quest, and enabled the palace trophy. The
+stage 100 save and combat attribution are inspected in
+`retaking-desha-stage100-audit-290.txt`.
+
+On the return road, Shelden's essential recovery reached the
+`EscortWaitingWave` animation condition while his Sleep package
+`14c47a` was active. The unavailable condition aborted every frame,
+blocking movement and casting. The original executable assigns Sleep
+procedure array 4, whose entries have no Wait procedure. The fork now
+uses that array for the waiting check. A live recovery with a genuinely
+unavailable idle condition also uses the existing recovery without an
+idle and logs the actor and condition.
+
+Replay 298 cold-loaded the exact stuck save. Shelden progressed from
+knocked state 3 through 5 and 6 to 0. Bendu moved on the road and made
+a new save. Independent inspection confirmed Shelden alive, the ragdoll
+retired, and the stage 100 journal preserved in
+`passwall-stage100-getup-sleep-recovered-298.txt`. Runtime
+`bfb5460e20b160a7bc66b11bc31828295aa9b3eb461abcc83b5f7fea4c1b0f48`
+passed all 2,450 engine and 3,372 component tests in
+`passwall-sleep-getup-integration-01/verification.json`.

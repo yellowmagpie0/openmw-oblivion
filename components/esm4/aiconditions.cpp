@@ -333,6 +333,8 @@ namespace ESM4
             result.mProcedureArrayIndex = 0;
         else if (type == static_cast<std::uint8_t>(AIPackageType::Wander)) // Original 5672CF.
             result.mProcedureArrayIndex = 1;
+        else if (type == static_cast<std::uint8_t>(AIPackageType::Sleep)) // Original 567418.
+            result.mProcedureArrayIndex = 4;
         else if (type == static_cast<std::uint8_t>(AIPackageType::Follow) && hasFollowReference)
             result.mProcedureArrayIndex = 7; // Original 567424 with a non-null reference target.
         else if (type == static_cast<std::uint8_t>(AIPackageType::Ambush)) // Original 5675B2.

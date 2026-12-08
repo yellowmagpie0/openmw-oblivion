@@ -385,6 +385,20 @@ TEST(ESM4AIConditions, SelectedAmbushPackageProvesWaitingFromThePackFlag)
     }
 }
 
+TEST(ESM4AIConditions, SelectedSleepPackageProvesWaitingFromThePackFlag)
+{
+    constexpr auto sleepType = static_cast<std::uint8_t>(ESM4::AIPackageType::Sleep);
+    const auto sleep = ESM4::nativeAuthoredPackageQueryView(sleepType, 0);
+    const auto waitingSleep = ESM4::nativeAuthoredPackageQueryView(sleepType, 0x10000);
+    EXPECT_EQ(sleep.mProcedureArrayIndex, 4);
+    EXPECT_FALSE(sleep.mProcedureCursor);
+    EXPECT_EQ(ESM4::nativePackageIsWaiting(sleep).mStatus, ESM4::ConditionValueStatus::Value);
+    EXPECT_EQ(ESM4::nativePackageIsWaiting(sleep).mValue, 0);
+    EXPECT_EQ(ESM4::nativePackageIsWaiting(waitingSleep).mStatus, ESM4::ConditionValueStatus::Value);
+    EXPECT_EQ(ESM4::nativePackageIsWaiting(waitingSleep).mValue, 1);
+    EXPECT_EQ(ESM4::nativeCurrentAiProcedure(sleep).mStatus, ESM4::ConditionValueStatus::Unsupported);
+}
+
 TEST(ESM4AIConditions, GetInCellUsesAsciiCaseInsensitiveEditorIdPrefix)
 {
     ESM4::Cell actual, parameter;

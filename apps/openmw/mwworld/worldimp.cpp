@@ -309,6 +309,11 @@ namespace MWWorld
             return result;
         }
         std::string_view getUpCString(std::string_view text) { return text.substr(0, text.find('\0')); }
+
+        struct OblivionGetUpConditionUnavailable : std::invalid_argument
+        {
+            using std::invalid_argument::invalid_argument;
+        };
     }
 
     struct World::PreparedOblivionServices
@@ -3785,7 +3790,8 @@ namespace MWWorld
         const auto* selected = selector.select(model, [&](const ESM4::IdleAnimation& idle) {
             const auto condition = mOblivionAi->evaluateNativeIdleConditions(actor, idle.mConditions, inputs);
             if (condition == ESM4::ConditionResult::MissingContext || condition == ESM4::ConditionResult::Unsupported)
-                throw std::invalid_argument("native GetUp reached an unavailable IDLE condition: " + idle.mEditorId);
+                throw OblivionGetUpConditionUnavailable(
+                    "native GetUp reached an unavailable IDLE condition: " + idle.mEditorId);
             return condition == ESM4::ConditionResult::True;
         });
         if (selected)
@@ -4333,8 +4339,22 @@ namespace MWWorld
         const auto legacy = raw == 5 && !service.getUpPlayback(key) ? service.getUpIdle(key) : std::nullopt;
         if (duration > 0 && ((!incapacitated && raw == 3) || (raw == 5 && !graph.mRequests.mPrimary && legacy)))
         {
-            const auto selected = legacy ? OblivionNativeIdleSelection{key, legacy->mActorModel, legacy->mIdle,
-                legacy->mModel, seed, seed, 0} : prepareOblivionGetUpIdle(actor);
+            OblivionNativeIdleSelection selected{key, {}, {}, {}, seed, seed, 0};
+            if (legacy)
+                selected = {key, legacy->mActorModel, legacy->mIdle, legacy->mModel, seed, seed, 0};
+            else
+            {
+                try
+                {
+                    selected = prepareOblivionGetUpIdle(actor);
+                }
+                catch (const OblivionGetUpConditionUnavailable& error)
+                {
+                    // Use the existing recovery without a selected idle. Keep
+                    // the actor's condition failure from aborting world updates.
+                    Log(Debug::Warning) << "M15 GetUp actor=" << key.serialize() << ": " << error.what();
+                }
+            }
             next.mResetCombat = true; next.mAction = -1;
             next.mRandom = {selected.mExpectedRandomState, selected.mNextRandomState, selected.mRandomDraws};
             if (selected.mIdle.isNull()) next.mKnockedState = 0;
