@@ -25,8 +25,8 @@ namespace
     TEST(OblivionProfileServicesTest, LegacyLevelledEquipmentPreservesModernAndLootedInventories)
     {
         MWWorld::ESMStore store;
-        const auto key = [](std::uint32_t id) { return ESM::FormKey::content("items.esm", id); };
-        const ESM::FormKeyResolver resolver({"items.esm"});
+        const auto key = [](std::uint32_t id) { return ESM::FormKey::content("Oblivion.esm", id); };
+        const ESM::FormKeyResolver resolver({"Oblivion.esm"});
         ESM4::Npc npc{};
         npc.mId = {0x800, 0};
         npc.mIsTES4 = true;
@@ -59,6 +59,43 @@ namespace
         modern.mVersion = ESM4::CurrentRuntimeStateVersion;
         MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, modern);
         EXPECT_TRUE(modern.mReferences[0].mInventory.empty());
+
+        npc.mId = {0x045512, 0};
+        store.getWritable<ESM4::Npc>().insertStatic(npc, key(0x045512));
+        npc.mId = {0x079aa9, 0};
+        store.getWritable<ESM4::Npc>().insertStatic(npc, key(0x079aa9));
+        auto promoted = modern;
+        promoted.mVersion = 129;
+        auto xeddefen = promoted.mReferences[0];
+        xeddefen.mKey = key(0x045b1c);
+        xeddefen.mBase = key(0x045512);
+        xeddefen.mCell = key(0x010365);
+        promoted.mReferences.push_back(xeddefen);
+        xeddefen.mKey = key(0x045b1d);
+        promoted.mReferences.push_back(xeddefen);
+        promoted.mNativeActorLife.push_back({xeddefen.mKey, xeddefen.mBase, ESM4::ActorLifePhase::Dead});
+        xeddefen.mKey = key(0x045d1d);
+        xeddefen.mCell = key(0x010355);
+        xeddefen.mInventory.push_back({key(0x901), 1});
+        promoted.mReferences.push_back(xeddefen);
+        xeddefen.mKey = key(0x045d1e);
+        xeddefen.mBase = key(0x079aa9);
+        xeddefen.mInventory.clear();
+        promoted.mReferences.push_back(xeddefen);
+
+        auto current = promoted;
+        current.mVersion = ESM4::CurrentRuntimeStateVersion;
+        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, current);
+        EXPECT_TRUE(current.mReferences[2].mInventory.empty());
+        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, promoted);
+        EXPECT_TRUE(promoted.mReferences[0].mInventory.empty());
+        ASSERT_EQ(promoted.mReferences[2].mInventory.size(), 1u);
+        EXPECT_EQ(promoted.mReferences[2].mInventory[0].mBase, key(0x902));
+        EXPECT_TRUE(promoted.mReferences[3].mInventory.empty());
+        ASSERT_EQ(promoted.mReferences[4].mInventory.size(), 1u);
+        EXPECT_EQ(promoted.mReferences[4].mInventory[0].mBase, key(0x901));
+        ASSERT_EQ(promoted.mReferences[5].mInventory.size(), 1u);
+        EXPECT_EQ(promoted.mReferences[5].mInventory[0].mBase, key(0x902));
 
         MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, state);
         EXPECT_TRUE(state.mReferences[1].mInventory.empty());

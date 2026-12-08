@@ -2177,3 +2177,30 @@ Fixed runtime SHA-256
 `916f7a69b5cc653eb078a76e881dd7b866f342e1d8e0fa5ee09b6baf3a7014a0`.
 All 2,450 engine and 3,371 component tests passed in
 `obelisk-focus-integration-01/verification.json`.
+
+## Felles and Fales Knight equipment
+
+The carried-forward campaign had empty inventories for all ten placed
+Hold Position Knights in Felles and Fales. In the isolated original
+level-one probe, both examined Knights wore Order armor and carried a
+sword. The two Knight bases share the same equipment lists. The save
+migration restores that equipment for living Knights with completely
+empty inventories from the affected versions. Replay 284 loaded the
+original campaign checkpoint, inspected all ten Knights, and observed an
+actual sword attack. Replay 286 cold-loaded the repaired save and found
+the same equipment and counts. The independent audits are
+`xeddefen-all-hold-position-stock-audit-284.txt` and
+`xeddefen-stock-cold-persisted-audit-286.txt`.
+
+Runtime `148857f29d90a2960b1b9384ce79e5d1155b25ed59f08a8384ecb0c6555c4165`
+passed all 2,450 engine tests, 3,371 component tests, and 219 Python
+runtime-state tests. The integration record is
+`xeddefen-stock-integration-01/verification.json`.
+
+Bendu completed Shelden's escort, opened the Felles gate with its
+upstairs switch, and reached the exterior at stage 80. Shelden survived
+and spoke about rebuilding Passwall. The stage 80 save is
+`3dead8c11f3b2d03156121ee5c7829ba0164545acbd6d1413994f1a5de2a9393`.
+Bendu still needs to report to Desha. The Fales gate conversation,
+pursuing Knights on the return road, Shelden's refusal branch, and
+Udico's commander-led battle are still under verification.

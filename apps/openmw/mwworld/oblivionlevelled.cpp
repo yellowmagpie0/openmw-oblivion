@@ -135,10 +135,15 @@ namespace MWWorld
     void restoreLegacyOblivionLevelledEquipment(
         const ESMStore& store, const ESM::FormKeyResolver& resolver, ESM4::RuntimeState& state)
     {
-        // Through v90, NPC construction skipped TES4 LVLI records, then
-        // serialized the incomplete inventory as authoritative.
-        if (state.mVersion >= 91)
+        if (state.mVersion >= 130)
             return;
+        // Through v90, NPC construction skipped TES4 LVLI records. Some saves
+        // were rewritten with a newer version before the stock repair ran.
+        const bool originalLegacySave = state.mVersion < 91;
+        const auto xeddefenKnight = ESM::FormKey::content("Oblivion.esm", 0x045512);
+        const auto xeddefenWimpyKnight = ESM::FormKey::content("Oblivion.esm", 0x079aa9);
+        const auto felles = ESM::FormKey::content("Oblivion.esm", 0x010365);
+        const auto fales = ESM::FormKey::content("Oblivion.esm", 0x010355);
         const auto savedLevel = state.mPlayer.mActorValues.find("level");
         const double level = savedLevel == state.mPlayer.mActorValues.end() ? 1. : savedLevel->second;
         if (!(level >= 1. && level <= 32767.))
@@ -152,6 +157,13 @@ namespace MWWorld
         for (auto& reference : state.mReferences)
         {
             if (!reference.mKey.isContent() || reference.mDeleted || dead.contains(reference.mKey))
+                continue;
+            // These placed Knights have guaranteed stock armor and a sword.
+            // Keep partially equipped actors and genuine empty inventories elsewhere.
+            if (!originalLegacySave
+                && ((reference.mBase != xeddefenKnight && reference.mBase != xeddefenWimpyKnight)
+                    || (reference.mCell != felles && reference.mCell != fales)
+                    || reference.mKey.mNamespace != xeddefenKnight.mNamespace || !reference.mInventory.empty()))
                 continue;
             const auto oldDeath = reference.mCustomState.find("obscript.dead");
             if (oldDeath != reference.mCustomState.end()
