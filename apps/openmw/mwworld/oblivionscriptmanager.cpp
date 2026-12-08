@@ -137,6 +137,10 @@ namespace MWWorld
         const auto sLadyOfParanoia = ESM::FormKey::content("oblivion.esm", 0x01351b);
         const auto sMuurine = ESM::FormKey::content("oblivion.esm", 0x013bc6);
         const auto sExecutionShock = ESM::FormKey::content("oblivion.esm", 0x08173b);
+        const auto sObeliskQuest = ESM::FormKey::content("oblivion.esm", 0x062d30);
+        const auto sObeliskScript = ESM::FormKey::content("oblivion.esm", 0x08d302);
+        const auto sObeliskTurnOn = ESM::FormKey::content("oblivion.esm", 0x08d9db);
+        constexpr std::string_view sObeliskOwnershipCleared = "obscript.obelisk_ownership_cleared";
 
         // Formatting arguments precede the literal button labels. Consume the
         // placeholders before handing the remaining labels to the existing UI.
@@ -1960,6 +1964,8 @@ namespace MWWorld
             ++speech;
         }
         ++mObjectUpdate;
+        if (mObjectUpdate == 1)
+            resumeObeliskActivations();
         updateConversations();
         runScheduledEvents();
 
@@ -2579,6 +2585,34 @@ namespace MWWorld
             const auto victim = it->first.mContext;
             execute(program, victim, victim, sScriptEffectFinish, sHerdirReference);
             it = mInstances.erase(it);
+        }
+    }
+
+    void OblivionScriptManager::resumeObeliskActivations()
+    {
+        const auto quest = mQuests.find(sObeliskQuest);
+        const auto program = mScripts.find(sObeliskScript);
+        if (quest == mQuests.end() || !quest->second.mRunning || quest->second.mStage <= 0
+            || program == mScripts.end())
+            return;
+
+        const auto unit = program->second->mUnit.serialize();
+        for (auto it = mInstances.lower_bound({ unit, {} }); it != mInstances.end() && it->first.mUnit == unit; ++it)
+        {
+            const auto& ref = it->first.mContext;
+            const auto* saved = referenceState(ref);
+            if (!saved || saved->mDeleted || !saved->mEnabled
+                || saved->mCustomState.contains(std::string(sObeliskOwnershipCleared)))
+                continue;
+            // The unsupported command stopped scripted activation after these
+            // flags were set, before the script initialized the knight reserve.
+            if (keyFromValue(loadScriptLocal(ref, "myActivator")) == sObeliskTurnOn
+                && numericScriptValue(loadScriptLocal(ref, "Active")) == 1
+                && numericScriptValue(loadScriptLocal(ref, "Deactivated")) == 0
+                && numericScriptValue(loadScriptLocal(ref, "Respawn")) == 0
+                && numericScriptValue(loadScriptLocal(ref, "RespawnCount")) == 0
+                && numericScriptValue(loadScriptLocal(ref, "HeartCount")) == 0)
+                dispatchObjectEvent(ref, "onactivate", sObeliskTurnOn);
         }
     }
 
@@ -4588,6 +4622,8 @@ namespace MWWorld
                 saved->mOwner.reset();
                 saved->mOwnershipRank.reset();
                 saved->mOwnershipGlobal = {};
+                if (context.mUnit.mOwner == sObeliskScript)
+                    saved->mCustomState[std::string(sObeliskOwnershipCleared)] = true;
             }
             trace("clearownership ref=" + reference.serialize()
                 + " applied=" + (!ptr.isEmpty() || saved ? "true" : "false"));
@@ -6523,6 +6559,7 @@ namespace MWWorld
         target.mEffectVisualSceneReset = true;
         target.mTrace.swap(mImpl->mTrace);
         target.mSequence = mImpl->mSequence;
+        target.mObjectUpdate = 0;
         target.mNativeSpeech.clear();
         target.mConversations.swap(mImpl->mConversations);
         target.mPendingPlayerGreeting = {};

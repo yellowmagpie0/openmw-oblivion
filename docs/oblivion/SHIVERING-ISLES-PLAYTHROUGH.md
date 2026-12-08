@@ -1323,6 +1323,19 @@ All 2,443 engine tests passed with source fingerprint
 `32d4a4eb6eed5f8efb7b214acca0a392a66499f22c18c4716eeea1de74c1b0ce`.
 See `lady-obelisk-ownership-engine-01/verification.json`.
 
+Older saves had already set the obelisks active before the unsupported
+command interrupted their activation. On load the engine now replays
+that authored activation for obelisks matching the interrupted state.
+In `isles-obelisks-legacy-recovery-171` both handoff obelisks went from
+zero to two Knights in reserve. The normal save
+`ShiveringIslesLegacyObelisksResumed` has SHA-256
+`560e3a58fb03f348df696132fe74fa12c0496c73ba1c826f815eac8f1844e3fb`.
+A fresh process loaded it with the same counts and no repeat activation.
+`ShiveringIslesObeliskReservesPersist` has SHA-256
+`fa049430ab5abcf4088474e4ecb66ec1e5a0a084c46c0de99093340d43ee06fc`.
+Both used the runtime and integration evidence recorded for reloading
+Syl's verdict above.
+
 The runtime SHA-256 was
 `c205e054b811751d7c57f395bcb078708fee97b4535a208e1498061583b9bdab`.
 All 2,443 engine tests passed with source fingerprint
