@@ -104,9 +104,8 @@ On Kaneh's course, Bendu scouted both passages, took the Underdeep
 and witnessed Kaneh kindle the flame at stage 180. Resume
 `ShiveringIslesAgnonFlameContactStalled` in
 `isles-kaneh-scout-report-200` to verify the courtyard flame trigger.
-The alternate course exposed a separate stale combat target that
-held the last Dark Seducer outside until Bendu loaded the courtyard.
-Both open issues have retained checkpoints below.
+The repaired warm replay returned the last Dark Seducer to the altar
+while Bendu remained inside. Both issues have retained checkpoints below.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -1635,8 +1634,20 @@ the Dark Seducer warden `018dc0` remained outside with a combat
 controller targeting the dead Golden Saint warden `018dc1`.
 Returning to the courtyard retired the target, allowing the warden
 to walk through the Underdeep to the altar. The soldiers defeated
-her and reached stage 140. The pre-return checkpoint reproduces
-the stale target with the player still inside.
+her and reached stage 140. The pre-return checkpoint preserves
+the stale target with the player still inside. A cold reload can
+resume the route even on the previous build because the exterior
+CellStore is no longer registered.
+
+`isles-warden-warm-underdeep-216` loaded `ShiveringIslesKanehUnderdeepMarch`
+and walked the Underdeep and altar approach in one session. When
+Chuna died, the inactive-cell update retired Vika's terminal combat
+target. Vika then took exterior door `012cd5` and altar door `019b16`
+without Bendu returning outside. The trace records
+`terminal-combat-targets-retired` for `018dc0` and both door transitions.
+All 2,445 engine tests passed in `cylarne-warden-combat-engine-01`.
+The replay runtime SHA-256 was
+`1ab5717008623ab8c05a065f820d124fc3e1862f3de3484ed34d11342af80d8e`.
 
 Kaneh spoke to Bendu at stage 150 and reached the sacrifice marker.
 Her authored package and death callbacks advanced the sequence to

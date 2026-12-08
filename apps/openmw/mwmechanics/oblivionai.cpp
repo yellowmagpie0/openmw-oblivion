@@ -6337,7 +6337,22 @@ namespace MWMechanics
                 // noncombat package continuation to the abstract executor.
                 if (!mWorld.mWorldScene || !loaded.isInCell()
                     || mWorld.mWorldScene->isCellActive(*loaded.getCell())) continue;
-                if (mWorld.hasOblivionCombatController(live.mState.mActor).value_or(false)) continue;
+                if (mWorld.hasOblivionCombatController(live.mState.mActor).value_or(false))
+                {
+                    // Inactive CellStores have no combat update to retire
+                    // terminal targets. Release an exhausted controller before
+                    // deciding whether combat still owns the actor.
+                    const auto& targets = mWorld.mOblivionRuntimeState->mCombatControllers.at(live.mState.mActor);
+                    const auto* combat = mWorld.getOblivionCombatService();
+                    if (!combat || targets.empty() || !std::ranges::all_of(targets, [&](const auto& target) {
+                            const auto* life = combat->findActorLife(target.mTarget);
+                            return life && life->mPhase == ESM4::ActorLifePhase::Dead;
+                        }))
+                        continue;
+                    if (!mWorld.executeOblivionStopCombat(loaded))
+                        continue;
+                    logEvent("terminal-combat-targets-retired", live, "inactive-cell");
+                }
                 synchronizeIdentity(live, loaded);
                 live.mLastObservedPosition = loaded.getRefData().getPosition().asVec3();
                 live.mLastObservedCell = cellKey(loaded);
