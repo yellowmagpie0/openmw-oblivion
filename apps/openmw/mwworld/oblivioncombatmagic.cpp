@@ -1063,6 +1063,17 @@ namespace MWWorld
 
         std::optional<OblivionTargetDamage> environmentalProjectile(const ESMStore& store, const ESM4::Spell& spell);
 
+        const ESM4::SpellEffect* instantEnvironmentalArea(const ESM4::Spell& spell)
+        {
+            if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 0
+                || spell.mEffects.size() != 1)
+                return nullptr;
+            const auto& effect = spell.mEffects.front();
+            return effect.mId == ESM::fourCC("FIDG") && effect.mRange == 2 && effect.mActorValue == 8
+                    && effect.mMagnitude && effect.mArea && !effect.mDuration && !effect.mScriptEffect
+                ? &effect : nullptr;
+        }
+
         void validateFire(const OblivionEnvironmentalFire& fire)
         {
             if (!fire.mSpell.isContent() || ESM::FormKey::deserialize(fire.mSpell.serialize()) != fire.mSpell
@@ -1557,6 +1568,8 @@ namespace MWWorld
         {
             if (const auto fire = areaFire(spell))
                 return resolveTargetDamage(store, {fire->mImpact}, false, true);
+            if (const auto* impact = instantEnvironmentalArea(spell))
+                return resolveTargetDamage(store, {*impact}, false, true);
             if (spell.mFormKey == sWeakFireball || isWizardsFury(spell.mFormKey))
                 return {};
             const auto damage = resolveOblivionTargetSpellDamage(store, spell);
@@ -3038,6 +3051,44 @@ namespace MWWorld
             const osg::Vec3f to(next.mPosition[0], next.mPosition[1], next.mPosition[2]);
             const auto hit = mPhysics->castRay(from, to, caster.isEmpty() ? std::vector<ConstPtr>{} : std::vector<ConstPtr>{caster},
                 {}, 0xff, MWPhysics::CollisionType_Projectile);
+            const ESM4::SpellEffect* instantArea = nullptr;
+            const bool environmental = !caster.isEmpty() && caster.getType() == ESM::REC_ACTI4;
+            if (environmental)
+            {
+                if (const auto* spell = mStore.get<ESM4::Spell>().search(projectile.mSource))
+                    instantArea = instantEnvironmentalArea(*spell);
+            }
+            else if (const auto* enchantment = mStore.get<ESM4::Enchantment>().search(projectile.mSource);
+                enchantment && enchantment->mEffects.size() == 1 && enchantment->mEffects.front().mArea
+                && elementalDamageResistance(projectile.mEffectCode) >= 0)
+                instantArea = &enchantment->mEffects.front();
+
+            // An activator can aim at a marker without a collision shape.
+            // In that case the authored endpoint is the center of the area.
+            if (instantArea && (hit.mHit || (environmental && next.mDistance >= next.mMaximumDistance)))
+            {
+                const auto serial = it->first;
+                const auto recipients = areaRecipients(mStore, projectile.mCell, hit.mHit ? hit.mHitPos : to,
+                    feetToGameUnits(static_cast<float>(instantArea->mArea)), hit.mHitObject, caster);
+                const auto flight = projectile;
+                it = projectiles.erase(it);
+                for (const auto& recipient : recipients)
+                {
+                    const bool reflected = reflects(recipient, caster, flight.mSource);
+                    if (!reflected && absorbs(recipient, flight.mSource))
+                        continue;
+                    const auto& affected = reflected ? caster : recipient;
+                    const auto& attacker = reflected ? recipient : caster;
+                    const auto damageSource = reflected ? actorKey(recipient) : flight.mCaster;
+                    const float damage = applyElementalDamage(flight, affected, attacker, damageSource);
+                    if (damage > 0 && attacker == player && affected != player
+                        && !affected.getClass().getCreatureStats(affected).isDead())
+                        recordOblivionPlayerFactionOffense(affected.getCellRef().getFormKey(), ESM4::FactionFlag::PlayerAttack);
+                    Log(Debug::Info) << (environmental ? "TES4 environmental area impact: id=" : "TES4 area staff impact: id=")
+                        << serial << " target=" << actorKey(affected).serialize() << " damage=" << damage;
+                }
+                continue;
+            }
             if (hit.mHit)
             {
                 const auto serial = it->first;
@@ -3291,31 +3342,6 @@ namespace MWWorld
                     continue;
                 }
                 float creatureFatigueDamage = 0.f;
-                const auto* staffEnchantment = mStore.get<ESM4::Enchantment>().search(projectile.mSource);
-                if (staffEnchantment && staffEnchantment->mEffects.size() == 1
-                    && staffEnchantment->mEffects.front().mArea && elementalDamageResistance(projectile.mEffectCode) >= 0)
-                {
-                    const auto recipients = areaRecipients(mStore, projectile.mCell, hit.mHitPos,
-                        feetToGameUnits(static_cast<float>(staffEnchantment->mEffects.front().mArea)), target, caster);
-                    const auto flight = projectile;
-                    it = projectiles.erase(it);
-                    for (const auto& recipient : recipients)
-                    {
-                        const bool reflected = reflects(recipient, caster, flight.mSource);
-                        if (!reflected && absorbs(recipient, flight.mSource))
-                            continue;
-                        const auto& affected = reflected ? caster : recipient;
-                        const auto& attacker = reflected ? recipient : caster;
-                        const auto damageSource = reflected ? actorKey(recipient) : flight.mCaster;
-                        const float damage = applyElementalDamage(flight, affected, attacker, damageSource);
-                        if (damage > 0 && attacker == player && affected != player
-                            && !affected.getClass().getCreatureStats(affected).isDead())
-                            recordOblivionPlayerFactionOffense(affected.getCellRef().getFormKey(), ESM4::FactionFlag::PlayerAttack);
-                        Log(Debug::Info) << "TES4 area staff impact: id=" << serial
-                            << " target=" << actorKey(affected).serialize() << " damage=" << damage;
-                    }
-                    continue;
-                }
                 if (projectile.mEffectCode == ESM::fourCC("DGFA"))
                 {
                     const auto* enchantment = mStore.get<ESM4::Enchantment>().search(projectile.mSource);

@@ -26,12 +26,14 @@ Mousetrap* at stage 200 and started *Baiting the Trap* at stage 5. The
 countdown resumed through the same handoff on a cold load. Bendu cleared
 the pursuing Grummites on the next attempt, activated the Resonator,
 and used the pad to reach Kiliban. Both first-chamber choices reached
-stage 15 and opened the exit. The main course chose Giant Gnarl and entered
-the second chamber. It resumes at the Drop Keys scene in
-`isles-xedilian-mania-second-91` from `ShiveringIslesBaitingBeforeSecondChoice`.
-The lethal course is `isles-xedilian-swarm-animation-fixed-90`, with
-`ShiveringIslesBaitingGnarlSwarmCleared` at stage 15. Continue through
-the second and third chambers on both courses.
+stage 15 and opened the exit. Both courses completed all three chambers
+and reached Kiliban's reception rewards. The main save is
+`ShiveringIslesBaitingKnightsTriggered` in `isles-xedilian-mania-second-91`.
+The lethal save at the same handoff before the ambush is
+`ShiveringIslesBaitingLethalRewards` in
+`isles-xedilian-swarm-animation-fixed-90`. The Fire Trap bolts now work.
+Finish verification of the Ghost Illusion recovery animation, then
+fight the Knights and return to Sheogorath.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -641,3 +643,32 @@ set, and the second observation gate opened. See
 All 2,441 engine tests passed in `xedilian-swarm-engine-02/verification.json`
 on source fingerprint
 `8459fd78dd38fe3f9c6425212610916635a4ea362e48451303fe294bdd267fdd`.
+
+## Second and third observation chambers
+
+The main course used Drop Keys and reached stage 20. Ghost Illusion
+advanced from stage 47 to 50, and Kiliban led Bendu to the reception
+chamber at stages 55 and 60. The lethal course used Fire Trap, which
+killed Syndelius, and Raise the Dead, which killed Grommok. That route
+also reached Kiliban's rewards. Both routes received Grommok's Journal
+and the time-appropriate leveled blade. See
+`xedilian-baiting-{drop-keys-cleared,ghost-illusion-cleared}.json`,
+`ShiveringIslesBaitingLethalRewards` in
+`isles-xedilian-swarm-animation-fixed-90`, and
+`ShiveringIslesBaitingKnightsTriggered` in
+`isles-xedilian-mania-second-91`.
+
+Fire Trap originally skipped both Hunger statues' Entropic Bolts while
+the rest of the scene still advanced. Static casters now launch the
+authored instantaneous area fire spell using the existing projectile
+path. The area applies at the impact or at the target marker when the
+marker supplies no collision shape. On a cold replay of the second room
+after Giant Gnarl, both statues cast, both bolts hit the two adventurers
+for the authored one point each, and the scene reached stage 20.
+See `xedilian-baiting-fire-bolts-verified.json` and
+`isles-xedilian-fire-projectile-fixed-92/console.log`. The runtime
+SHA-256 was
+`cb81143ee9f4b4d9e41d13d60bc4e08d7ee22a766b3ad4ca75bb30475d7d8bcd`.
+All 2,441 engine tests passed in
+`xedilian-fire-projectile-engine-01/verification.json` on source fingerprint
+`b3a9b59aab39d12a049c162aac2b86a7dfffc2fc6c495d2a0eeeb549e4db5a5b`.
