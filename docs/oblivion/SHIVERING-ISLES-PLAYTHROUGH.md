@@ -94,9 +94,13 @@ before finding the evidence. Bendu entered Ma'zaddha's house after
 the appointment repair and discovered the body. Bendu took the key,
 shortsword and note, heard Muurine's confession, and reported to Syl.
 Both court quests and *Understanding Madness* reached stage 200.
-The main save is `ShiveringIslesMainBothCourtsCompleted` in
-`isles-main-syl-occupied-entry-182`. Return to Sheogorath for
-*The Cold Flame of Agnon*, which is active at stage 5.
+The main course reported to Sheogorath and reached stage 8 of
+*The Cold Flame of Agnon*. Bendu travelled via Dunroot Burrow and
+passed the Order obelisk on the northern road. Resume from
+`ShiveringIslesCylarneRoadLeg154` in
+`isles-cold-flame-road-render-fixed-185` and follow the road to
+Cylarne. The nearby Order priest's ownership check remains open,
+along with both factions' routes to lighting the Flame.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -1453,3 +1457,39 @@ with source fingerprint
 `87e5d12aafe74c5c986a4d0caf7ed58b52ba8b8173edb21cc87a196dafb3f507`
 and runtime SHA-256
 `988f32f85862f8bf2dd1dc6893a3e7250cd617ffe80428552c7b3038f1ae14bd`.
+
+## The Cold Flame of Agnon
+
+Bendu returned to Sheogorath through the door from the House of Dementia.
+The authored audience advanced *The Cold Flame of Agnon* to stage 8.
+The Cylarne marker appeared on the Isles atlas. Travel to it would require
+discovering it in person, so Bendu travelled to the previously discovered
+Dunroot Burrow and followed the northern road.
+`ShiveringIslesColdFlameCommission` has SHA-256
+`1e0ff683f6c96156b6ed9ed19e4d0c9a0c790e51ec55ea72d38d5b6ab62af654`.
+
+The game crashed twice on this road beside `SEObelisk13Exterior` while
+the obelisk spawned Knights of Order. Both traces stopped in
+`osg::State::applyAttribute` on the graphics thread. The obelisk's
+spawn-box script plays the shock shield model repeatedly while a Knight
+materializes. Attached and world effects now modify their own StateSet
+before attaching it to the scene. The regression covers the normals
+mask and ambient uniform on two instances of the same model.
+
+The repaired build loaded
+`ShiveringIslesNorthernRoadBeforeObelisk` in
+`isles-cold-flame-road-render-fixed-185`. It played the shock and summon
+effects, unloaded the obelisk exterior as Bendu walked west, and saved
+beyond the crash site. The checkpoint
+`ShiveringIslesNorthernRoadBeyondObelisk` has SHA-256
+`962253c6b503fb40d95352c9da5b912a58c6dc50f5a201ca1c66d146285622f7`.
+
+The same run continued toward Cylarne and saved
+`ShiveringIslesCylarneRoadLeg154` with SHA-256
+`1bb3a1462d6d05acaa4680021bb065c033fc87b49005c65d76ce1d66207f3808`.
+The runtime SHA-256 was
+`06dbbef83974e3f53225bf0de3ba67a0dd3948efa74773acb8d7fb7fd6b18b34`.
+All 2,444 engine tests passed in
+`cold-flame-render-effect-engine-01/verification.json` with source
+fingerprint
+`844ec5b0b2ce1b79dc2238abed69d3ddeae433662527689b9844486c7b46c216`.

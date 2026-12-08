@@ -4269,18 +4269,8 @@ namespace MWRender
         // the actor's native skeleton and physical pose.
         trans->setUserValue("openmwNativeActorAttachment", true);
 
-        parentNode->addChild(trans);
-
-        osg::ref_ptr<osg::Node> node
-            = mResourceSystem->getSceneManager()->getInstance(VFS::Path::toNormalized(model), trans);
-
-        if (useAmbientLight)
-        {
-            // Morrowind has a white ambient light attached to the root VFX node of the scenegraph
-            SceneUtil::configureSunAmbientOverride(osg::Vec4f(1, 1, 1, 1), node->getOrCreateStateSet());
-        }
-
-        mResourceSystem->getSceneManager()->setUpNormalsRTForStateSet(node->getOrCreateStateSet(), false);
+        auto& sceneManager = *mResourceSystem->getSceneManager();
+        osg::ref_ptr<osg::Node> node = sceneManager.getInstance(VFS::Path::toNormalized(model), trans);
 
         SceneUtil::FindMaxControllerLengthVisitor findMaxLengthVisitor;
         node->accept(findMaxLengthVisitor);
@@ -4298,10 +4288,10 @@ namespace MWRender
             std::shared_ptr<SceneUtil::ControllerSource>(params.mAnimTime));
         node->accept(assignVisitor);
 
-        // Notify that this animation has attached magic effects
-        mHasMagicEffects = true;
-
         overrideFirstRootTexture(VFS::Path::toNormalized(texture), mResourceSystem, *node);
+        configureEffectState(*node, sceneManager, useAmbientLight);
+        parentNode->addChild(trans);
+        mHasMagicEffects = true;
     }
 
     void Animation::removeEffect(std::string_view effectId)

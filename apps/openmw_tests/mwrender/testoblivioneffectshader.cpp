@@ -1,4 +1,5 @@
 #include <apps/openmw/mwrender/oblivioneffectshader.hpp>
+#include <apps/openmw/mwrender/util.hpp>
 #include <apps/openmw/mwworld/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include "../mwworld/oblivionworldfixture.hpp"
@@ -17,6 +18,7 @@
 #include <components/vfs/manager.hpp>
 
 #include <gtest/gtest.h>
+#include <osg/ColorMaski>
 #include <osg/Geometry>
 #include <osg/MatrixTransform>
 #include <osgParticle/ParticleSystem>
@@ -103,6 +105,40 @@ namespace
             FindParticles visitor; mRoot->accept(visitor); return visitor.mSystem;
         }
     };
+
+    TEST(EffectRenderState, OverridesLeaveOtherInstancesAndTheirAttributesIntact)
+    {
+        VFS::Manager vfs;
+        Resource::ResourceSystem resources(&vfs, 0., nullptr);
+        auto& scenes = *resources.getSceneManager();
+        scenes.setSupportsNormalsRT(true);
+
+        osg::ref_ptr<osg::Group> model = new osg::Group;
+        osg::ref_ptr<osg::StateSet> state = model->getOrCreateStateSet();
+        scenes.setUpNormalsRTForStateSet(state, true);
+        const auto* normals = state->getAttribute(osg::StateAttribute::COLORMASK, 1);
+        ASSERT_NE(normals, nullptr);
+        const osg::Vec4 ambient(0.2f, 0.3f, 0.4f, 1.f);
+        SceneUtil::configureSunAmbientOverride(ambient, state);
+        auto effect = scenes.getInstance(model);
+        const auto otherEffect = scenes.getInstance(model);
+        ASSERT_EQ(effect->getStateSet(), state.get());
+        ASSERT_EQ(otherEffect->getStateSet(), state.get());
+
+        MWRender::configureEffectState(*effect, scenes, true);
+
+        EXPECT_NE(effect->getStateSet(), state.get());
+        EXPECT_EQ(otherEffect->getStateSet()->getAttribute(osg::StateAttribute::COLORMASK, 1), normals);
+        const auto* effectNormals = dynamic_cast<const osg::ColorMaski*>(
+            effect->getStateSet()->getAttribute(osg::StateAttribute::COLORMASK, 1));
+        ASSERT_NE(effectNormals, nullptr);
+        EXPECT_FALSE(effectNormals->getRedMask());
+        osg::Vec4 value;
+        ASSERT_TRUE(otherEffect->getStateSet()->getUniform("sun.ambient")->get(value));
+        EXPECT_EQ(value, ambient);
+        ASSERT_TRUE(effect->getStateSet()->getUniform("sun.ambient")->get(value));
+        EXPECT_EQ(value, osg::Vec4(1.f, 1.f, 1.f, 1.f));
+    }
 
     TEST(OblivionEffectShader, WorldSimulationControlsPauseAndOneEmitterPerIdentity)
     {

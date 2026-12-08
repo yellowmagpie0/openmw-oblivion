@@ -50,6 +50,7 @@ namespace MWRender
     osg::ref_ptr<osg::Node> cloneOblivionArrowGeometry(
         const osg::Node& ammunition, Resource::SceneManager& sceneManager);
 
+    void configureEffectState(osg::Node& node, Resource::SceneManager& sceneManager, bool useAmbientLight);
 
     // Overrides the texture of nodes in the mesh that had the same NiTexturingProperty as the first NiTexturingProperty
     // of the .NIF file's root node, if it had a NiTexturingProperty. Used for applying "particle textures" to magic

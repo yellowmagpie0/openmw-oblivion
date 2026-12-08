@@ -14,6 +14,7 @@
 #include <components/resource/imagemanager.hpp>
 #include <components/resource/resourcesystem.hpp>
 #include <components/resource/scenemanager.hpp>
+#include <components/sceneutil/lightmanager.hpp>
 #include <components/sceneutil/texturetype.hpp>
 #include <components/sceneutil/util.hpp>
 #include <components/sceneutil/visitor.hpp>
@@ -249,6 +250,24 @@ namespace MWRender
             osg::Image* mNormal;
             std::size_t mCount = 0;
         };
+    }
+
+    void configureEffectState(osg::Node& node, Resource::SceneManager& sceneManager, bool useAmbientLight)
+    {
+        if (!useAmbientLight && !sceneManager.getSupportsNormalsRT())
+            return;
+
+        // Model instances share their template StateSet. A draw thread may still
+        // be applying its attributes for another instance of this effect.
+        const auto* shared = node.getStateSet();
+        const auto copy = useAmbientLight ? osg::CopyOp::DEEP_COPY_UNIFORMS : osg::CopyOp::SHALLOW_COPY;
+        osg::ref_ptr<osg::StateSet> state = shared
+            ? new osg::StateSet(*shared, copy)
+            : new osg::StateSet;
+        if (useAmbientLight)
+            SceneUtil::configureSunAmbientOverride(osg::Vec4f(1, 1, 1, 1), state);
+        sceneManager.setUpNormalsRTForStateSet(state, false);
+        node.setStateSet(std::move(state));
     }
 
     void overrideFirstRootTexture(
