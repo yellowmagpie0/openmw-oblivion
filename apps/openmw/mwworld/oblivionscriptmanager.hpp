@@ -95,6 +95,7 @@ namespace MWWorld
         const std::set<ESM::FormKey>& playerScriptedAbilities() const;
         bool supportsScriptedAbility(const ESM4::Spell& spell) const;
         bool hasInventoryAddEvent(const ESM::FormKey& base) const;
+        bool hasMiscInventoryFrameEvent(const ESM::FormKey& base) const;
         bool hasOnlyInventoryEvents(const ESM::FormKey& base) const;
         bool hasStatelessInventoryEvents(const ESM::FormKey& base) const;
         bool dispatchInventoryAdd(const Ptr& actor, const Ptr& item);

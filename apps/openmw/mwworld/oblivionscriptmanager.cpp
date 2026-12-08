@@ -1698,6 +1698,16 @@ namespace MWWorld
                 [](const auto& entry) { return Misc::StringUtils::ciEqual(entry.mEvent, "onadd"); });
     }
 
+    bool OblivionScriptManager::hasMiscInventoryFrameEvent(const ESM::FormKey& base) const
+    {
+        const auto found = mBaseScripts.find(base);
+        return found != mBaseScripts.end() && mStore.search<ESM4::MiscItem>(base)
+            && std::ranges::any_of(found->second->mEntryPoints, [](const auto& entry) {
+                return Misc::StringUtils::ciEqual(entry.mEvent, "gamemode")
+                    || Misc::StringUtils::ciEqual(entry.mEvent, "menumode");
+            });
+    }
+
     bool OblivionScriptManager::hasStatelessInventoryEvents(const ESM::FormKey& base) const
     {
         const auto found = mBaseScripts.find(base);
@@ -1856,8 +1866,9 @@ namespace MWWorld
             || ESM::FormKey::deserialize(to.serialize()) != to)
             throw std::invalid_argument("item script transfer requires distinct idle owners");
         const auto program = mBaseScripts.find(base);
-        if (program == mBaseScripts.end() || (!hasInventoryAddEvent(base) && !hasStatelessInventoryEvents(base)))
-            throw std::invalid_argument("item script transfer requires OnAdd or stateless book activation");
+        if (program == mBaseScripts.end() || (!hasInventoryAddEvent(base) && !hasStatelessInventoryEvents(base)
+                && !hasMiscInventoryFrameEvent(base)))
+            throw std::invalid_argument("item script transfer requires a supported inventory lifecycle");
         auto data = std::make_unique<PreparedItemScriptTransfer::Data>();
         data->mOwner = this;
         data->mSource = {program->second->mUnit.serialize(), from};
@@ -2040,12 +2051,34 @@ namespace MWWorld
             // Inventory scripts run under the same physical item's identity
             // after pickup. A callback may remove a later item in this list.
             std::vector<ESM::FormKey> owners;
+            std::vector<SafePtr> unownedFrameItems;
             for (const auto& item : player.getClass().getInventoryStore(player))
+            {
                 if (const auto& owner = item.getCellRef().getNativeScriptOwner(); !owner.isNull())
                     owners.push_back(owner);
+                else if (item.getCellRef().getCount() == 1)
+                {
+                    // Older saves can already hold a frame-scripted item without an owner.
+                    // Stateless scripts can resume without reconstructing their placed locals.
+                    const auto native = OblivionProfileServices::nativeItemId(mStore, item.getCellRef().getRefId());
+                    const auto* id = native.getIf<ESM::FormId>();
+                    if (!id)
+                        continue;
+                    const auto base = mResolver.toFormKey(*id);
+                    const auto program = mBaseScripts.find(base);
+                    if (program != mBaseScripts.end() && program->second->mLocals.empty()
+                        && mStore.search<ESM4::MiscItem>(base)
+                        && std::ranges::any_of(program->second->mEntryPoints, [&](const auto& entry) {
+                            return Misc::StringUtils::ciEqual(entry.mEvent, frameEvent);
+                        }))
+                        unownedFrameItems.emplace_back(item);
+                }
+            }
             std::sort(owners.begin(), owners.end());
             for (const auto& owner : owners)
                 dispatchInventoryEvent(player, ptrFor(owner), frameEvent, {});
+            for (const auto& item : unownedFrameItems)
+                dispatchInventoryEvent(player, item.ptrOrEmpty(), frameEvent, {});
         }
         writeRuntimeReport();
     }
