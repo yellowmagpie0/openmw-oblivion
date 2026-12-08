@@ -726,6 +726,20 @@ osg::Group {
         EXPECT_NEAR(transform.mRotation->w(), 1.f, 1e-6f);
         ASSERT_TRUE(transform.mScale);
         EXPECT_NEAR(*transform.mScale, 2.f, 1e-6f);
+
+        // The stock crouched-madness animation shares a pool large enough
+        // for the missing-channel sentinel to look like a valid offset.
+        interpolator.mScaleHandle = std::numeric_limits<std::uint16_t>::max();
+        data.mCompactControlPoints.resize(interpolator.mScaleHandle + basis.mNumControlPoints, 1);
+        interpolator.mScaleOffset = interpolator.mScaleHalfRange = std::numeric_limits<float>::max();
+        const auto sampleMissingScale = [&] {
+            NifOsg::KeyframeController missingScale({ { 0.f, 1.f, 0.f, 1.f, &interpolator } });
+            missingScale.setSource(std::make_shared<Source>());
+            return missingScale.getCurrentTransformation(nullptr).mScale;
+        };
+        EXPECT_FALSE(sampleMissingScale());
+        interpolator.mValue.mScale = 1.f;
+        EXPECT_EQ(sampleMissingScale(), 1.f);
     }
 
     TEST(NifOsgControllerTest, RigidCenterBillboardFacesTheEyeWithItsFrontSurface)

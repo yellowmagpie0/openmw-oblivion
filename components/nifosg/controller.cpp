@@ -223,6 +223,10 @@ namespace NifOsg
                     const std::size_t count = dimensions * decoded.mControlPointCount;
                     if (compact)
                     {
+                        // Oblivion writes the 16-bit missing-channel sentinel
+                        // in this 32-bit field, even if the pool is larger.
+                        if (handle == std::numeric_limits<std::uint16_t>::max())
+                            return result;
                         if (handle > data.mCompactControlPoints.size()
                             || count > data.mCompactControlPoints.size() - handle)
                             return result;

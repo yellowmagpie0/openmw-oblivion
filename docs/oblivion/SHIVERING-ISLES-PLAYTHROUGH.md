@@ -31,9 +31,13 @@ and reached Kiliban's reception rewards. The main save is
 `ShiveringIslesBaitingKnightsTriggered` in `isles-xedilian-mania-second-91`.
 The lethal save at the same handoff before the ambush is
 `ShiveringIslesBaitingLethalRewards` in
-`isles-xedilian-swarm-animation-fixed-90`. The Fire Trap bolts now work.
-Finish verification of the Ghost Illusion recovery animation, then
-fight the Knights and return to Sheogorath.
+`isles-xedilian-swarm-animation-fixed-90`. Fire Trap, Drop Keys, and
+Ghost Illusion have each passed a cold replay on the repaired builds.
+The ambush trigger enabled all three placements, but the Knights did
+not appear. `ShiveringIslesKnightsMissingAtDoor` in
+`isles-xedilian-knights-reception-96` has Bendu at the sealed exit with
+the earned Dawnfang equipped. Restore the Knight placements, clear the
+ambush, and return to Sheogorath.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -672,3 +676,19 @@ SHA-256 was
 All 2,441 engine tests passed in
 `xedilian-fire-projectile-engine-01/verification.json` on source fingerprint
 `b3a9b59aab39d12a049c162aac2b86a7dfffc2fc6c495d2a0eeeb549e4db5a5b`.
+
+Ghost Illusion's crouched-madness animation uses the compressed spline
+offset 65535 to mark absent channels, even though the shared pool holds
+78,144 values. The renderer read those channels as animated data and
+sent nonfinite scale into the skeleton. Absent channels now use their
+authored default when present. A cold replay played Grommok's recovery
+and reached stage 50 without the previous frame errors or culling
+warnings. A cold Drop Keys replay also played the falling keys and
+reached stage 20 without the previous culling warnings. See
+`xedilian-baiting-ghost-recovery-verified.json` and
+`isles-xedilian-dropkeys-spline-fixed-101/console.log`. The runtime
+SHA-256 was
+`e19a17a3a416660b192c59baa184886fae7180e8ca1dfb4ca51690e3a3b376fa`.
+All 3,365 component tests and 2,441 engine tests passed in
+`xedilian-ghost-spline-checks-01/verification.json` on source fingerprint
+`b514190806fa4301e3a2649d709d9c9fb38a9f89e55f3103b2d9e323a3bdff34`.
