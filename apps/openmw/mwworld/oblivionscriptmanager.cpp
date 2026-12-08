@@ -137,6 +137,13 @@ namespace MWWorld
         const auto sLadyOfParanoia = ESM::FormKey::content("oblivion.esm", 0x01351b);
         const auto sMuurine = ESM::FormKey::content("oblivion.esm", 0x013bc6);
         const auto sExecutionShock = ESM::FormKey::content("oblivion.esm", 0x08173b);
+        const auto sColdFlameQuest = ESM::FormKey::content("oblivion.esm", 0x0120e9);
+        const auto sAgnonFlameSpell = ESM::FormKey::content("oblivion.esm", 0x013209);
+        const auto sAgnonFlameEffect = ESM::FormKey::content("oblivion.esm", 0x013208);
+        const auto sAgnonFlameShader = ESM::FormKey::content("oblivion.esm", 0x0806e8);
+        constexpr std::string_view sScriptEffectStart = "scripteffectstart";
+        constexpr std::string_view sScriptEffectUpdate = "scripteffectupdate";
+        constexpr std::string_view sScriptEffectFinish = "scripteffectfinish";
         const auto sObeliskQuest = ESM::FormKey::content("oblivion.esm", 0x062d30);
         const auto sObeliskScript = ESM::FormKey::content("oblivion.esm", 0x08d302);
         const auto sObeliskTurnOn = ESM::FormKey::content("oblivion.esm", 0x08d9db);
@@ -1692,6 +1699,23 @@ namespace MWWorld
             return spell.mEffects.size() == 1 && effect.mId == ESM::fourCC("DGFA") && effect.mActorValue == 10
                 && !effect.mRange && !effect.mArea && !effect.mDuration && effect.mMagnitude && !effect.mScriptEffect;
         }
+        if (spell.mFormKey == sAgnonFlameSpell)
+        {
+            const auto& effect = spell.mEffects.front();
+            const auto script = mScripts.find(sAgnonFlameEffect);
+            if (spell.mEffects.size() != 1 || effect.mId != ESM::fourCC("SEFF") || effect.mRange
+                || effect.mArea || effect.mMagnitude || effect.mDuration || !effect.mScriptEffect
+                || effect.mScriptEffect->mScript != sAgnonFlameEffect || script == mScripts.end()
+                || script->second->mUnit.mContext != ObScript::ExecutionContext::Effect)
+                return false;
+            const auto& entries = script->second->mEntryPoints;
+            return entries.size() == 3 && std::ranges::all_of(
+                std::array{ sScriptEffectStart, sScriptEffectUpdate, sScriptEffectFinish }, [&](auto event) {
+                    return std::ranges::any_of(entries, [&](const ObScript::EntryPoint& entry) {
+                        return entry.mRuntimeArguments.empty() && Misc::StringUtils::ciEqual(entry.mEvent, event);
+                    });
+                });
+        }
         return std::ranges::all_of(spell.mEffects, [&](const ESM4::SpellEffect& effect) {
             if (effect.mRange != 0 || effect.mId != ESM::fourCC("SEFF") || !effect.mScriptEffect)
                 return false;
@@ -1965,7 +1989,25 @@ namespace MWWorld
         }
         ++mObjectUpdate;
         if (mObjectUpdate == 1)
+        {
             resumeObeliskActivations();
+            // Earlier saves can have the carry stage even though AddSpell was
+            // deferred. A flame already transferred to either torch was spent.
+            const auto quest = mQuests.find(sColdFlameQuest);
+            if (quest != mQuests.end() && quest->second.mRunning && quest->second.mStage >= 190
+                && quest->second.mStage < 200 && !playerScriptedAbilities().contains(sAgnonFlameSpell)
+                && mWorld.getOblivionReferenceEnabled(ESM::FormKey::content("oblivion.esm", 0x06d428)) == false
+                && mWorld.getOblivionReferenceEnabled(ESM::FormKey::content("oblivion.esm", 0x06d429)) == false)
+            {
+                const auto* spell = mStore.search<ESM4::Spell>(sAgnonFlameSpell);
+                if (spell && supportsScriptedAbility(*spell) && !mWorld.getPlayerPtr().isEmpty())
+                {
+                    const auto player = keyFor(mWorld.getPlayerPtr());
+                    call("AddSpell", ObScript::ReferenceValue{ player, {} },
+                        { ObScript::ReferenceValue{ sAgnonFlameSpell, {} } }, {}, {});
+                }
+            }
+        }
         updateConversations();
         runScheduledEvents();
 
@@ -1973,6 +2015,11 @@ namespace MWWorld
         const bool gameMode = !windows || !windows->isGuiMode();
         if (gameMode && secondsPassed > 0)
         {
+            if (playerScriptedAbilities().contains(sAgnonFlameSpell))
+            {
+                const auto player = keyFor(mWorld.getPlayerPtr());
+                execute(mScripts.at(sAgnonFlameEffect), player, player, sScriptEffectUpdate, player);
+            }
             updateSummonHaskill(secondsPassed);
             updateHerdirTorture(secondsPassed);
             updateMazaddhaAppointment();
@@ -2452,10 +2499,6 @@ namespace MWWorld
             }
         }
     }
-
-    static constexpr std::string_view sScriptEffectStart = "scripteffectstart";
-    static constexpr std::string_view sScriptEffectUpdate = "scripteffectupdate";
-    static constexpr std::string_view sScriptEffectFinish = "scripteffectfinish";
 
     bool OblivionScriptManager::supportsSummonHaskill() const
     {
@@ -3545,28 +3588,38 @@ namespace MWWorld
             const auto shader = keyFromValue(argument(0));
             const auto* record = shader ? mStore.search<ESM4::EffectShader>(*shader) : nullptr;
             if (!record) throw std::runtime_error("Native magic shader requires a winning EFSH");
-            // Membrane visuals are not implemented. A visual command must
-            // still let the script reach subsequent gameplay commands.
-            if (record->mData && !(record->mData->mFlags & ESM4::EffectShaderData::NoMembrane))
+            const auto owner = ESM4::runtimeReferenceKey(objectKey());
+            const bool player = owner == ESM::FormKey::dynamic("player", 1);
+            const bool flame = player && *shader == sAgnonFlameShader;
+            // Agnon's player effect can use the particle part of its shader.
+            if (!flame && record->mData && !(record->mData->mFlags & ESM4::EffectShaderData::NoMembrane))
                 return std::int64_t(0);
-            auto* state = referenceState(objectKey());
-            if (!state) throw std::runtime_error("Native magic shader requires a persistent reference");
+            auto* state = player ? nullptr : referenceState(owner);
+            if (!player && !state) throw std::runtime_error("Native magic shader requires a persistent reference");
+            auto& visuals = player ? mPlayerModelVisuals : state->mCustomState;
             const auto suffix = shader->serialize();
             const bool stop = name == "sms" || name == "stopmagicshadervisuals";
             if (stop)
             {
-                state->mCustomState.erase(std::string(ShaderAge) + suffix);
-                state->mCustomState.erase(std::string(ShaderDuration) + suffix);
+                visuals.erase(std::string(ShaderAge) + suffix);
+                visuals.erase(std::string(ShaderDuration) + suffix);
             }
             else
             {
-                MWRender::validateOblivionParticleShader(*record);
+                if (flame && record->mData)
+                {
+                    auto particles = *record;
+                    particles.mData->mFlags |= ESM4::EffectShaderData::NoMembrane;
+                    MWRender::validateOblivionParticleShader(particles);
+                }
+                else
+                    MWRender::validateOblivionParticleShader(*record);
                 const double duration = arguments.size() < 2 ? -1 : ObScript::asNumber(argument(1));
                 if (!std::isfinite(duration) || (duration < 0 && duration != -1))
                     throw std::runtime_error("Native magic shader requires duration -1 or nonnegative seconds");
-                state->mCustomState[std::string(ShaderAge) + suffix] = 0.0;
-                state->mCustomState[std::string(ShaderDuration) + suffix] = duration;
-                mEffectVisualOwners.insert(ESM4::runtimeReferenceKey(objectKey()));
+                visuals[std::string(ShaderAge) + suffix] = 0.0;
+                visuals[std::string(ShaderDuration) + suffix] = duration;
+                mEffectVisualOwners.insert(owner);
             }
             // Reissuing PMS restarts this shader without accumulating emitters.
             const Ptr ptr = objectPtr();
@@ -3759,10 +3812,16 @@ namespace MWWorld
                     mWorld.mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
                 mWorld.mOblivionRuntimeState->mVersion = ESM4::CurrentRuntimeStateVersion;
                 auto& owned = mWorld.mOblivionRuntimeState->mPlayerScriptedAbilities;
-                if (name == "addspell")
-                    owned.insert(*key);
-                else
-                    owned.erase(*key);
+                const bool adding = name == "addspell";
+                const bool changed = adding ? owned.insert(*key).second : owned.erase(*key) != 0;
+                if (changed && *key == sAgnonFlameSpell)
+                {
+                    const auto& program = mScripts.at(sAgnonFlameEffect);
+                    const auto player = keyFor(actor);
+                    execute(program, player, player, adding ? sScriptEffectStart : sScriptEffectFinish, player);
+                    if (!adding)
+                        mInstances.erase(InstanceKey{ program->mUnit.serialize(), player });
+                }
                 trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
                 return std::int64_t(0);
             }

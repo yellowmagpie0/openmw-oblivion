@@ -285,7 +285,7 @@ namespace MWRender
     }
 
     static void advanceParticles(osg::Group& model, std::string_view identity, const ESM4::EffectShader& shader,
-        Resource::ResourceSystem& resources, double elapsed, double seconds, bool hasMembrane)
+        Resource::ResourceSystem& resources, double elapsed, double seconds)
     {
         const std::string name = std::string(Prefix) + std::string(identity);
         for (unsigned int i = 0; i < model.getNumChildren(); ++i)
@@ -296,8 +296,7 @@ namespace MWRender
                 particles->mPending += std::max(0.0, seconds);
                 return;
             }
-        if (!hasMembrane)
-            validateOblivionParticleShader(shader);
+        validateParticleData(shader);
         Surface surface;
         model.accept(surface);
         if (surface.mTriangles.empty()) return;
@@ -342,7 +341,7 @@ namespace MWRender
     void advanceOblivionParticleShader(osg::Group& model, std::string_view identity,
         const ESM4::EffectShader& shader, Resource::ResourceSystem& resources, double elapsed, double seconds)
     {
-        advanceParticles(model, identity, shader, resources, elapsed, seconds, false);
+        advanceParticles(model, identity, shader, resources, elapsed, seconds);
     }
 
     namespace
@@ -430,7 +429,7 @@ namespace MWRender
                 mElapsed += seconds;
                 updateColors();
                 if (!(mShader.mData->mFlags & ESM4::EffectShaderData::NoParticles))
-                    advanceParticles(model, mIdentity, mShader, mResources, mElapsed, seconds, true);
+                    advanceParticles(model, mIdentity, mShader, mResources, mElapsed, seconds);
             }
 
             void refreshSurface(osg::Group& model) override { removeOblivionParticleShader(model, mIdentity); }

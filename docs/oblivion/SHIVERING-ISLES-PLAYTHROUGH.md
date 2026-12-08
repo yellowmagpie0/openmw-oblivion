@@ -9,6 +9,18 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
+The Golden Saint course has completed *The Cold Flame of Agnon* and
+met Sheogorath in the Sacellum. Continue *Ritual of Accession* there.
+The torch checkpoints are `ShiveringIslesManiaBrazierIgnited` in
+`isles-agnon-carried-fresh-220` and `ShiveringIslesDementiaBrazierIgnited`
+in `isles-agnon-carried-legacy-221`. The Dark
+Seducer course remains in the Cylarne battle at
+`ShiveringIslesSeducerAltarCounterattack` in `isles-ulfri-altar-assault-217`.
+Verify Ulfri's victory and the remaining accession branch before
+consolidating the courses at *Retaking the Fringe*.
+
+## Playthrough milestones
+
 The main course crossed into Dementia, defeated a Grummite archer on
 the road, and walked through Crucible to Sheogorath's Palace. The fully
 visible Haskill gave advice on Xedilian there. The audience completed
@@ -98,14 +110,13 @@ Bendu reported to Sheogorath, followed the northern road past the
 Order obelisk and discovered Cylarne. The main course received Vika's
 key and defended the main passage with Ulfri. The Altar of Despair
 battle remains in progress at Flame stage 105. Resume
-`ShiveringIslesUlfriWardenDefeated` in
-`isles-altar-waypoint-surface-213` and defeat the remaining Saints.
+`ShiveringIslesSeducerAltarCounterattack` in
+`isles-ulfri-altar-assault-217` and defeat the remaining Saints.
 On Kaneh's course, Bendu scouted both passages, took the Underdeep,
 and witnessed Kaneh kindle the flame. The repaired warm replay
 returned the last Dark Seducer to the altar while Bendu remained
-inside. Resume `ShiveringIslesCarryingAgnonFlame` in
-`isles-flame-overlap-recovery-218` at stage 190 and bring the flame
-to the Great Torch at the Sacellum Arden-Sul.
+inside. Bendu carried the flame to the Sacellum Arden-Sul and lit the
+Mania Great Torch at stage 200.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -1648,6 +1659,9 @@ without Bendu returning outside. The trace records
 All 2,445 engine tests passed in `cylarne-warden-combat-engine-01`.
 The replay runtime SHA-256 was
 `1ab5717008623ab8c05a065f820d124fc3e1862f3de3484ed34d11342af80d8e`.
+Bendu then fought Vika at the foot of the altar stairs and defeated her.
+`ShiveringIslesVikaFoughtAtAltar` preserves that result with SHA-256
+`e82cf21afbf7552252f6e27da83452ab0c1ea6097e5d57bdbc55e9c3d1dcdb02`.
 
 Kaneh spoke to Bendu at stage 150 and reached the sacrifice marker.
 Her authored package and death callbacks advanced the sequence to
@@ -1669,3 +1683,36 @@ SHA-256 `47fcae860d5a30a4baf29951d6871eb2705f5f9e93a7c93d69159b350f6f685a`.
 All 2,445 engine and 3,369 component tests passed in
 `cylarne-agnon-phantom-engine-01/verification.json`. The runtime SHA-256 was
 `814c7e638e216816e4a50e31ce14d64ff4668e24b7f1e9f024d20ac85968b375`.
+
+### The Great Torch
+
+The first replays reached stage 200 while leaving both braziers dark.
+The winning `0400ce` and `0400cf` triggers run their stage timer even
+when `IsSpellTarget` fails. `AddSpell` had deferred the authored Flame
+ability `013209`, so the brazier-enable branch never ran.
+
+The Flame ability now runs its start, update and finish events, persists
+ownership and script locals, and renders the particle portion of the
+player shader. Existing saves at the carry stage recover the missing
+ability before either torch is lit.
+
+`isles-agnon-carried-fresh-220` acquired the ability from the courtyard
+flame, used the atlas to travel to Crucible, spoke to Dervenin at stage
+196, chose Mania at 198, and crossed trigger `018de7`. The quest removed
+the ability and enabled the Mania brazier `06d428`.
+`ShiveringIslesManiaBrazierIgnited` has SHA-256
+`aefdb9d5d22c699727eb75715e3a96bc2befd01eb6a71acc8a5c73dae626b055`.
+
+`isles-agnon-carried-legacy-221` cold-loaded the old Sacellum approach
+save at stage 190 and restored the ability. Bendu spoke to Arctus at
+stage 195, chose Dementia at 199, and crossed trigger `0400d4`.
+`ShiveringIslesDementiaBrazierIgnited` has SHA-256
+`4ac09ae1cb4f4eb10c5a1d2336cf2620d59101051d8645b290dd5cb023503ceb`.
+
+Both saves show the selected brazier enabled, the other disabled, and
+the carried ability and its effect instance removed. *The Cold Flame
+of Agnon* ended at stage 200 and *Ritual of Accession* started at stage
+5. Sheogorath sent Bendu to the priests at stage 8. All 2,445 engine
+tests passed in `agnon-carried-flame-engine-01/verification.json`.
+The replay runtime SHA-256 was
+`d559b7bdd1b5ec9e2e5dc985c1d8426db38bbd2d69f463796bddc9bccd41499b`.
