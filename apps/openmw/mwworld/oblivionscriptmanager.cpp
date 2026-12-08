@@ -5616,6 +5616,8 @@ namespace MWWorld
         if (name == "isspelltarget")
         {
             const auto spell = keyFromValue(argument(0));
+            if (spell == ESM::FormKey::content("Oblivion.esm", 0x8f024))
+                return std::int64_t(mWorld.isOblivionDemoralized(ESM4::runtimeReferenceKey(objectKey())));
             if (spell == sExecutionShock && objectKey() == sMuurine)
             {
                 const auto* state = mWorld.findOblivionSavedReference(sMuurine);

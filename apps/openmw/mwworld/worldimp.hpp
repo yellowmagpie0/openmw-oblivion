@@ -1043,6 +1043,7 @@ namespace MWWorld
         bool releaseOblivionPlayerTouchCharm(const ESM::FormKey& spell, float power, bool& applied);
         bool releaseOblivionAccessionSummon(const ESM4::Spell& spell);
         bool isOblivionPlayerSummon(const ESM::FormKey& actor) const;
+        bool isOblivionDemoralized(const ESM::FormKey& actor) const;
         void updateOblivionAccessionSummons(float duration);
         void updateOblivionMagicProjectiles(float duration);
         void validateOblivionMagicProjectiles(const ESM4::RuntimeState& state) const;

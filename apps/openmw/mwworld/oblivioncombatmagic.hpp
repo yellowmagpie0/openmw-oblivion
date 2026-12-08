@@ -135,6 +135,8 @@ namespace MWWorld
     };
     std::optional<OblivionTargetDamage> resolveOblivionVoiceOfEmperor(
         const ESMStore& store, const ESM4::Spell& spell);
+    std::optional<OblivionTargetDamage> resolveOblivionDementiaBlessing(
+        const ESMStore& store, const ESM4::Spell& spell);
     bool supportsOblivionCaptivate(const ESMStore& store, const ESM4::Spell& spell);
     const ESM4::SpellEffect* resolveOblivionTouchRestoration(const ESM4::Spell& spell);
     bool releaseOblivionTouchRestoration(World& world, const ESM4::Spell& spell, float cost, float power, Ptr& recipient);
@@ -152,6 +154,7 @@ namespace MWWorld
         bool mValid = false;
         std::vector<ESM::FormKey> mFire;
         std::vector<ESM::FormKey> mCharm;
+        std::vector<ESM::FormKey> mDemoralized;
         std::vector<ESM::FormKey> mSummons;
         void refresh(const ESM4::RuntimeState& state);
 
@@ -159,9 +162,11 @@ namespace MWWorld
         void invalidate() noexcept { mValid = false; }
         const std::vector<ESM::FormKey>& fire(const ESM4::RuntimeState& state);
         const std::vector<ESM::FormKey>& charm(const ESM4::RuntimeState& state);
+        const std::vector<ESM::FormKey>& demoralized(const ESM4::RuntimeState& state);
         const std::vector<ESM::FormKey>& summons(const ESM4::RuntimeState& state);
         void forgetFire(const ESM::FormKey& key);
         void forgetCharm(const ESM::FormKey& key);
+        void forgetDemoralized(const ESM::FormKey& key);
         void forgetSummon(const ESM::FormKey& key);
     };
     std::int32_t oblivionCharmModifier(const ESM4::RuntimeState& state,

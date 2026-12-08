@@ -1099,6 +1099,39 @@ TEST(OblivionMagicContent, VoiceOfEmperorRequiresCompleteWinningOriginalPowerAnd
         *wrongDefinition.mStore.get<ESM4::Spell>().search(key)));
 }
 
+TEST(OblivionMagicContent, DementiaBlessingUsesWinningAreaDemoralize)
+{
+    constexpr auto demoralize = ESM::fourCC("DEMO");
+    const auto definition = bytes(0x41001c66u) + bytes(.49f) + bytes(34u) + bytes(3u) + bytes(64)
+        + bytes(0u) + bytes(0u) + bytes(1.f) + std::string(32, '\0');
+    const auto makePower = [&](std::uint32_t area) {
+        return record(ESM4::REC_SPEL, 0x8f024,
+            sub(ESM::fourCC("SPIT"), bytes(2u) + bytes(0u) + bytes(0u) + bytes(1u))
+            + sub(ESM::fourCC("EFID"), bytes(demoralize))
+            + sub(ESM::fourCC("EFIT"), bytes(demoralize) + bytes(50u) + bytes(area)
+                + bytes(10u) + bytes(2u) + bytes(34u)));
+    };
+    Fixture fixture;
+    fixture.load("oblivion.esm", {},
+        {record(ESM4::REC_MGEF, 0x5c021,
+             sub(ESM::fourCC("EDID"), std::string("DEMO\0", 5)) + sub(ESM::fourCC("DATA"), definition)
+             + sub(ESM::fourCC("MODL"), std::string("MagicEffects\\illusion.NIF") + '\0')),
+            makePower(30)});
+    const auto key = ESM::FormKey::content("oblivion.esm", 0x8f024);
+    const auto* spell = fixture.mStore.get<ESM4::Spell>().search(key);
+    ASSERT_NE(spell, nullptr);
+    const auto flight = MWWorld::resolveOblivionDementiaBlessing(fixture.mStore, *spell);
+    ASSERT_TRUE(flight);
+    EXPECT_EQ(flight->mEffectCode, demoralize);
+    EXPECT_FLOAT_EQ(flight->mMagnitude, 50.f);
+    EXPECT_EQ(flight->mResistanceActorValue, 64);
+    EXPECT_EQ(MWWorld::describeOblivionSpell(fixture.mStore, *spell, {}, 50).mCost, 0.f);
+
+    fixture.load("patch.esp", {"oblivion.esm"}, {makePower(0)});
+    EXPECT_FALSE(MWWorld::resolveOblivionDementiaBlessing(
+        fixture.mStore, *fixture.mStore.get<ESM4::Spell>().search(key)));
+}
+
 TEST(OblivionMagicContent, BeguileScrollRequiresWinningTargetCharmWithAuthoredDuration)
 {
     constexpr auto charm = ESM::fourCC("CHRM");

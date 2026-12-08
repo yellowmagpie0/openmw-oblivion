@@ -633,6 +633,7 @@ namespace MWWorld
             total = ESM4::manualSpellMagickaCost(spell.mData->mCost, schoolSkills[*manualSchool], luck, costs);
         if (knownCost && std::isfinite(total)) result.mCost = total;
         if (supportsOblivionStarOfWest(store, spell) || resolveOblivionVoiceOfEmperor(store, spell)
+            || resolveOblivionDementiaBlessing(store, spell)
             || supportsOblivionPilgrimsGrace(store, spell) || supportsOblivionBlessingOfTalos(store, spell)
             || resolveOblivionSummonHaskill(spell) || resolveOblivionAccessionSummon(store, spell))
             result.mCost = 0.f;
@@ -1704,6 +1705,22 @@ namespace MWWorld
         constexpr std::uint32_t sBeguileDuration = 20;
         constexpr std::uint32_t sCaptivateMagnitude = 10;
         constexpr std::uint32_t sCaptivateDuration = 10;
+        const auto sDementiaBlessing = ESM::FormKey::content("Oblivion.esm", 0x8f024);
+        constexpr std::uint32_t sDementiaBlessingMagnitude = 50;
+        constexpr std::uint32_t sDementiaBlessingArea = 30;
+        constexpr std::uint32_t sDementiaBlessingDuration = 10;
+        constexpr std::string_view sDemoralizedRemaining = "native.dementia_blessing.remaining";
+
+        double readDemoralizedRemaining(const ESM4::RuntimeReferenceState& reference)
+        {
+            const auto found = reference.mCustomState.find(sDemoralizedRemaining);
+            if (found == reference.mCustomState.end())
+                return 0;
+            const auto* time = std::get_if<double>(&found->second);
+            if (!time || !std::isfinite(*time) || *time <= 0 || *time > sDementiaBlessingDuration)
+                throw std::invalid_argument("invalid native Blessing of Dementia timer");
+            return *time;
+        }
 
         std::uint32_t charmDuration(const ESM::FormKey& source)
         {
@@ -1755,6 +1772,28 @@ namespace MWWorld
         if (const auto* winner = store.getFormKeyIndex().winner(spell.mFormKey);
             winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_SPEL)) return {};
         return resolveCharmProjectile(store, spell.mEffects.front(), sVoiceOfEmperorDuration);
+    }
+
+    std::optional<OblivionTargetDamage> resolveOblivionDementiaBlessing(
+        const ESMStore& store, const ESM4::Spell& spell)
+    {
+        if (spell.mFormKey != sDementiaBlessing || (spell.mFlags & ESM4::Rec_Deleted) || !spell.mData
+            || spell.mData->mType != 2 || spell.mData->mCost != 0 || spell.mData->mFlags != 1
+            || spell.mEffects.size() != 1)
+            return {};
+        if (const auto* winner = store.getFormKeyIndex().winner(spell.mFormKey);
+            winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_SPEL))
+            return {};
+        const auto& effect = spell.mEffects.front();
+        if (effect.mId != ESM::fourCC("DEMO") || effect.mMagnitude != sDementiaBlessingMagnitude
+            || effect.mArea != sDementiaBlessingArea || effect.mDuration != sDementiaBlessingDuration
+            || effect.mRange != 2 || effect.mActorValue != 34 || effect.mScriptEffect)
+            return {};
+        const auto* definition = ingredientEffectDefinition(store, effect.mId);
+        if (!definition || !definition->mData || definition->mData->mAssociatedData != 34
+            || definition->mData->mSchool != 3 || definition->mData->mResistanceActorValue != 64)
+            return {};
+        return resolveUtilityProjectile(*definition, effect, 64);
     }
 
     std::optional<OblivionTargetDamage> resolveOblivionOpenSpell(const ESMStore& store, const ESM4::Spell& spell)
@@ -1930,15 +1969,18 @@ namespace MWWorld
             && mSize == state.mReferences.size()) return;
         std::vector<ESM::FormKey> fire;
         std::vector<ESM::FormKey> charm;
+        std::vector<ESM::FormKey> demoralized;
         std::vector<ESM::FormKey> summons;
         for (const auto& reference : state.mReferences)
         {
             if (readOblivionEnvironmentalFire(reference)) fire.push_back(reference.mKey);
             if (readOblivionCharm(reference)) charm.push_back(reference.mKey);
+            if (readDemoralizedRemaining(reference) > 0) demoralized.push_back(reference.mKey);
             if (readAccessionSummon(reference)) summons.push_back(reference.mKey);
         }
         mFire.swap(fire);
         mCharm.swap(charm);
+        mDemoralized.swap(demoralized);
         mSummons.swap(summons);
         mState = &state;
         mStorage = state.mReferences.data();
@@ -1958,6 +2000,12 @@ namespace MWWorld
         return mCharm;
     }
 
+    const std::vector<ESM::FormKey>& OblivionReferenceEffectIndex::demoralized(const ESM4::RuntimeState& state)
+    {
+        refresh(state);
+        return mDemoralized;
+    }
+
     const std::vector<ESM::FormKey>& OblivionReferenceEffectIndex::summons(const ESM4::RuntimeState& state)
     {
         refresh(state);
@@ -1966,6 +2014,7 @@ namespace MWWorld
 
     void OblivionReferenceEffectIndex::forgetFire(const ESM::FormKey& key) { std::erase(mFire, key); }
     void OblivionReferenceEffectIndex::forgetCharm(const ESM::FormKey& key) { std::erase(mCharm, key); }
+    void OblivionReferenceEffectIndex::forgetDemoralized(const ESM::FormKey& key) { std::erase(mDemoralized, key); }
     void OblivionReferenceEffectIndex::forgetSummon(const ESM::FormKey& key) { std::erase(mSummons, key); }
 
     bool World::isOblivionPlayerSummon(const ESM::FormKey& actor) const
@@ -1974,6 +2023,12 @@ namespace MWWorld
             return false;
         const auto* reference = findOblivionSavedReference(actor);
         return reference && reference->mCustomState.contains(sSummonSpell);
+    }
+
+    bool World::isOblivionDemoralized(const ESM::FormKey& actor) const
+    {
+        const auto* reference = findOblivionSavedReference(actor);
+        return reference && readDemoralizedRemaining(*reference) > 0;
     }
 
     bool World::releaseOblivionAccessionSummon(const ESM4::Spell& spell)
@@ -3045,9 +3100,11 @@ namespace MWWorld
         const auto* cast = mOblivionCombat->findSpellCast(caster);
         const auto* spell = mStore.get<ESM4::Spell>().search(spellKey);
         const auto* scroll = spell ? nullptr : mStore.get<ESM4::Book>().search(spellKey);
-        const auto charm = spell ? resolveOblivionVoiceOfEmperor(mStore, *spell) : std::nullopt;
+        auto targetPower = spell ? resolveOblivionVoiceOfEmperor(mStore, *spell) : std::nullopt;
+        if (spell && !targetPower)
+            targetPower = resolveOblivionDementiaBlessing(mStore, *spell);
         const auto open = spell ? resolveOblivionOpenSpell(mStore, *spell) : std::nullopt;
-        const auto damage = charm ? charm : open ? open : spell ? resolveOblivionTargetSpellDamage(mStore, *spell)
+        const auto damage = targetPower ? targetPower : open ? open : spell ? resolveOblivionTargetSpellDamage(mStore, *spell)
             : scroll ? resolveOblivionScrollProjectile(mStore, *scroll) : std::nullopt;
         if (!cast || cast->mSpell != spellKey || cast->mReleased || !damage
             || !std::isfinite(power) || power < 0 || actor.isEmpty() || !actor.isInCell()
@@ -3059,7 +3116,7 @@ namespace MWWorld
         auto values = *current;
         const auto time = getTimeStamp();
         const double gameHours = double(time.getDay()) * 24. + time.getHour();
-        if (charm)
+        if (targetPower)
         {
             if (cast->mCost != 0 || !mOblivionCombat->canUsePlayerPower(spellKey, gameHours)) return false;
             const auto use = std::find_if(values.mUsedPowers.begin(), values.mUsedPowers.end(),
@@ -3148,6 +3205,23 @@ namespace MWWorld
                     }
                 }
                 else mOblivionReferenceEffects->forgetCharm(key);
+            }
+            const auto demoralized = mOblivionReferenceEffects->demoralized(*mOblivionRuntimeState);
+            for (const auto& key : demoralized)
+            {
+                auto* reference = findOblivionSavedReference(key);
+                const double remaining = reference ? readDemoralizedRemaining(*reference) : 0;
+                const auto* life = mOblivionCombat->findActorLife(key);
+                if (remaining <= duration || (life && life->mPhase != ESM4::ActorLifePhase::Alive))
+                {
+                    if (reference)
+                        if (const auto timer = reference->mCustomState.find(sDemoralizedRemaining);
+                            timer != reference->mCustomState.end())
+                            reference->mCustomState.erase(timer);
+                    mOblivionReferenceEffects->forgetDemoralized(key);
+                }
+                else
+                    reference->mCustomState.find(sDemoralizedRemaining)->second = remaining - duration;
             }
         }
         auto& projectiles = mOblivionRuntimeState->mNativeMagicProjectiles;
@@ -3361,6 +3435,46 @@ namespace MWWorld
             }
             if (hit.mHit)
             {
+                if (projectile.mEffectCode == ESM::fourCC("DEMO"))
+                {
+                    const auto flight = projectile;
+                    it = projectiles.erase(it);
+                    if (caster != player)
+                        continue;
+                    for (const auto& recipient : areaRecipients(mStore, flight.mCell, hit.mHitPos,
+                             feetToGameUnits(sDementiaBlessingArea), hit.mHitObject, caster))
+                    {
+                        if (recipient.getType() != ESM::REC_NPC_4
+                            && (recipient.getType() != ESM::REC_CREA4
+                                || recipient.get<ESM4::Creature>()->mBase->mData.creatureType == 2))
+                            continue;
+                        const auto key = recipient.getCellRef().getFormKey();
+                        if (!mOblivionCombat->findActorValues(key)
+                            || reflects(recipient, caster, flight.mSource) || absorbs(recipient, flight.mSource))
+                            continue;
+                        const float effectiveness = ESM4::nativeEffectResistanceMultiplier(
+                            mOblivionCombat->getNonPlayerValue(recipient, 64), 0);
+                        // Authored magnitude 50 reaches level 12 at full effectiveness.
+                        const float levelLimit = flight.mMagnitude * effectiveness * 0.25f;
+                        if (recipient.getClass().getCreatureStats(recipient).getLevel() > levelLimit)
+                            continue;
+                        auto* saved = findOblivionSavedReference(key);
+                        if (!saved)
+                        {
+                            const auto live = captureOblivionRuntimeState();
+                            const auto owner = std::ranges::find(live.mReferences, key, &ESM4::RuntimeReferenceState::mKey);
+                            if (owner == live.mReferences.end())
+                                continue;
+                            mOblivionRuntimeState->mReferences.push_back(*owner);
+                            saved = &mOblivionRuntimeState->mReferences.back();
+                        }
+                        saved->mCustomState.insert_or_assign(
+                            std::string(sDemoralizedRemaining), double(sDementiaBlessingDuration));
+                        mOblivionReferenceEffects->invalidate();
+                        Log(Debug::Info) << "M16 Blessing of Dementia applied: target=" << key.serialize();
+                    }
+                    continue;
+                }
                 const auto serial = it->first;
                 if (mOblivionScriptManager && !hit.mHitObject.isEmpty() && !hit.mHitObject.getClass().isActor())
                 {
@@ -3744,6 +3858,15 @@ namespace MWWorld
         std::set<ESM::FormKey> activeSummons;
         for (const auto& reference : state.mReferences)
         {
+            if (readDemoralizedRemaining(reference) > 0)
+            {
+                const auto* spell = mStore.get<ESM4::Spell>().search(sDementiaBlessing);
+                const auto* creature = mStore.get<ESM4::Creature>().search(reference.mBase);
+                if (!spell || !resolveOblivionDementiaBlessing(mStore, *spell)
+                    || (!mStore.get<ESM4::Npc>().search(reference.mBase)
+                        && (!creature || creature->mData.creatureType == 2)))
+                    throw std::invalid_argument("saved native Demoralize recipient or source no longer resolves");
+            }
             if (const auto summon = readAccessionSummon(reference))
             {
                 const auto* spell = mStore.get<ESM4::Spell>().search(summon->mSpell);
@@ -3779,6 +3902,7 @@ namespace MWWorld
                 const auto* spell = mStore.get<ESM4::Spell>().search(use.mSpell);
                 if (!spell || (!supportsOblivionStarOfWest(mStore, *spell)
                         && !resolveOblivionVoiceOfEmperor(mStore, *spell) && !supportsOblivionPilgrimsGrace(mStore, *spell)
+                        && !resolveOblivionDementiaBlessing(mStore, *spell)
                         && !resolveOblivionAccessionSummon(mStore, *spell)))
                     throw std::invalid_argument("saved native greater-power source no longer resolves");
             }
@@ -3819,10 +3943,12 @@ namespace MWWorld
                 spell && spell->mData && spell->mData->mType == 2)
             {
                 const bool accessionSummon = resolveOblivionAccessionSummon(mStore, *spell);
+                const bool dementiaBlessing = resolveOblivionDementiaBlessing(mStore, *spell).has_value();
                 if (actor != ESM::FormKey::dynamic("player", 1) || cast.mCost != 0
                     || (!supportsOblivionStarOfWest(mStore, *spell)
                         && !resolveOblivionVoiceOfEmperor(mStore, *spell) && !supportsOblivionPilgrimsGrace(mStore, *spell)
-                        && !accessionSummon)
+                        && !accessionSummon && !dementiaBlessing)
+                    || (dementiaBlessing && cast.mAnimationGroup != "casttarget" && cast.mAnimationGroup != "onehandcasttarget")
                     || (accessionSummon && cast.mAnimationGroup != "castself" && cast.mAnimationGroup != "onehandcastself"))
                     throw std::invalid_argument("saved native greater-power cast no longer resolves");
                 if (cast.mReleased)
@@ -3865,6 +3991,7 @@ namespace MWWorld
             else if (const auto* spell = mStore.get<ESM4::Spell>().search(projectile.mSource))
             {
                 damage = resolveOblivionVoiceOfEmperor(mStore, *spell);
+                if (!damage) damage = resolveOblivionDementiaBlessing(mStore, *spell);
                 if (!damage) damage = resolveOblivionOpenSpell(mStore, *spell);
                 if (!damage) damage = resolveOblivionTargetSpellDamage(mStore, *spell);
                 if (!damage && projectile.mCaster != ESM::FormKey::dynamic("player", 1))
@@ -3896,6 +4023,16 @@ namespace MWWorld
                     && std::none_of(values->mUsedPowers.begin(), values->mUsedPowers.end(),
                         [&](const auto& use) { return use.mSpell == projectile.mSource; }))
                     throw std::invalid_argument("saved native Charm power flight has no daily-use owner");
+            }
+            if (projectile.mEffectCode == ESM::fourCC("DEMO"))
+            {
+                const auto values = std::ranges::find(
+                    state.mNativeActorValues, state.mPlayer.mReference, &ESM4::RuntimeActorValues::mActor);
+                if (projectile.mCaster != state.mPlayer.mReference
+                    || projectile.mMagnitude != sDementiaBlessingMagnitude || values == state.mNativeActorValues.end()
+                    || std::ranges::none_of(values->mUsedPowers,
+                        [&](const auto& use) { return use.mSpell == projectile.mSource; }))
+                    throw std::invalid_argument("saved native Demoralize flight has no daily-use owner");
             }
             const auto* cell = mStore.get<ESM4::Cell>().search(projectile.mCell);
             if (!damage || !cell || (cell->mFlags & ESM4::Rec_Deleted)

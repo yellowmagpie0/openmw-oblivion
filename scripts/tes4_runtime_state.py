@@ -2083,7 +2083,8 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
         if type(projectile["effect_code"]) is not int or projectile["effect_code"] not in {
                 int.from_bytes(b'SHDG', 'little'), int.from_bytes(b'FIDG', 'little'),
                 int.from_bytes(b'CHRM', 'little'), int.from_bytes(b'DGFA', 'little'), int.from_bytes(b'OPEN', 'little'),
-                int.from_bytes(b'CHML', 'little'), int.from_bytes(b'DSPL', 'little'), int.from_bytes(b'DGHE', 'little')}:
+                int.from_bytes(b'CHML', 'little'), int.from_bytes(b'DSPL', 'little'), int.from_bytes(b'DGHE', 'little'),
+                int.from_bytes(b'DEMO', 'little')}:
             raise RuntimeStateError("Unsupported native magic projectile effect")
         placed_damage_source = (projectile["effect_code"] in {
             int.from_bytes(code, 'little') for code in (b'FIDG', b'SHDG', b'DGHE')
@@ -2093,9 +2094,9 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             raise RuntimeStateError("Dangling native magic projectile identity")
         if projectile["effect_code"] == int.from_bytes(b'DGHE', 'little') and not placed_damage_source:
             raise RuntimeStateError("Native Damage Health projectile requires a placed caster")
-        if (projectile["effect_code"] == int.from_bytes(b'OPEN', 'little')
+        if (projectile["effect_code"] in {int.from_bytes(code, 'little') for code in (b'OPEN', b'DEMO')}
                 and projectile["caster"] != "dynamic:player:0000000000000001"):
-            raise RuntimeStateError("Native Open projectile requires a player caster")
+            raise RuntimeStateError("Native Open and Demoralize projectiles require a player caster")
         if (projectile["effect_code"] in {int.from_bytes(b'CHML', 'little'), int.from_bytes(b'DSPL', 'little')}
                 and (version < 119 or projectile["caster"] == "dynamic:player:0000000000000001")):
             raise RuntimeStateError("Scripted utility projectiles require a nonplayer caster and schema 119")

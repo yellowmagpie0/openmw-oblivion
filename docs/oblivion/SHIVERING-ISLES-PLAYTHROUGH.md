@@ -17,10 +17,15 @@ in `isles-mania-reset-fixed-250` or
 
 The Mania playthrough cleared all three Passwall waves after Bendu
 assigned the four Saints. Desha then asked Bendu to enter Xeddefen
-while the Saints draw off the Knights. Resume
-`ShiveringIslesPasswallCounterattack` in `isles-passwall-summon-fixed-261`
-at stage 35. The commander-led defense, Dementia deployment and
-Xeddefen collapse remain open.
+while the Saints draw off the Knights. The current main checkpoint is
+`ShiveringIslesXeddefenFaneEntered` in
+`isles-xeddefen-blessing-fixed-274`. Bendu has the priest's key and full
+health at stage 45. The Fane, the obelisk, and the collapse are still ahead.
+
+For the Dementia defense, `ShiveringIslesMazkenDirectSecondWaveDefeated`
+in `isles-passwall-getup-fixed-271` retains Bendu's four orders and
+the first two completed waves. The third wave and the commander-led
+defense remain open.
 
 `ShiveringIslesDementiaMorningCourt` in `isles-dementia-ritual-syl-228`
 preserves the Anya and Kithlan recruitment choices. The Kithlan route
@@ -2104,3 +2109,38 @@ Runtime SHA-256
 `a84003685ea2c0f2e9d4377fad0325750a4cfe6047cb76693789e45b36957a9f`.
 All 2,449 engine and 3,371 component tests passed in
 `passwall-getup-ambush-integration-02/verification.json`.
+
+## Blessing of Dementia at Xeddefen
+
+At stage 45, Bendu selected the power he earned at the Dementia gate.
+The cast input produced no spell while three Knights closed in. The
+winning `08f024` record gives a targeted Demoralize effect with a
+30-foot radius and a 10-second duration. An isolated original-game
+probe observed a level-one Knight flee at unchanged Confidence and
+resume combat after the effect expired. A second cast that day was
+rejected. `dementia-blessing-original-observation-273.txt` records
+the executable hash and observations.
+
+The repaired power uses the authored projectile and lets affected
+actors retreat while retaining their combat targets. The magnitude
+conversion reaches level 12 at full effectiveness. The original-game
+probe covered level one.
+
+Replay 274 cold-loaded the healed lower-ambush checkpoint. Bendu cast
+once and sent Knights `017199`, `01719b`, and `01719c` into retreat.
+The active save contains all three timers and one use of `08f024`.
+Bendu reached Xeddefen, Fane at full health. The Fane checkpoint has
+SHA-256 `9f4a608226708cb48eb05097932de23885ab5aa9d7da73bd50ae4e8e6456086f`.
+
+Replay 275 cold-loaded the active save, rejected the same-day recast,
+and recorded the three Knights farther away with 7.83 seconds left.
+The expired save confirms that all three timers cleared and the daily
+use persisted. Independent inspection is in
+`dementia-blessing-cold-active-audit-275.txt` and
+`dementia-blessing-cold-expired-audit-275.txt`.
+
+Runtime SHA-256
+`1f8cdaa5ba6ebe7436aa543bfbc16a817f4de8f95527a8fb59cd1339f8b784bb`.
+All 2,450 engine and 3,371 component tests passed in
+`dementia-blessing-integration-02/verification.json`.
+All 219 targeted Python runtime-state tests passed.

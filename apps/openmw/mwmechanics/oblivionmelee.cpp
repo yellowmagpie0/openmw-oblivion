@@ -664,38 +664,40 @@ namespace MWMechanics
         const auto currentTarget = nativeWorld->getOblivionCombatTarget(key);
         const bool engaged = currentTarget.has_value();
         const auto* values = combat->findActorValues(key);
-        ESM::FormKey turningCaster;
+        ESM::FormKey retreatCaster;
         if (values)
             for (const auto& effect : values->mMeleeEnchantmentModifiers)
                 if (effect.mActorValue == ESM4::RuntimeMeleeEnchantmentModifier::TurnUndead)
                 {
-                    turningCaster = effect.mOtherActor;
+                    retreatCaster = effect.mOtherActor;
                     break;
                 }
-        const bool turned = !turningCaster.isNull();
+        if (retreatCaster.isNull() && nativeWorld->isOblivionDemoralized(key))
+            retreatCaster = ESM::FormKey::dynamic("player", 1);
+        const bool retreating = !retreatCaster.isNull();
         auto& movement = actor.getClass().getMovementSettings(actor);
-        if (engaged || turned)
+        if (engaged || retreating)
         {
             std::fill(std::begin(movement.mPosition), std::end(movement.mPosition), 0.f);
             std::fill(std::begin(movement.mRotation), std::end(movement.mRotation), 0.f);
         }
         const auto* life = combat->findActorLife(key);
-        if (!enabled || (!engaged && !turned) || !values || !life || life->mPhase != ESM4::ActorLifePhase::Alive
+        if (!enabled || (!engaged && !retreating) || !values || !life || life->mPhase != ESM4::ActorLifePhase::Alive
             || values->mProcess != ESM4::ActorValueProcess::Active || ai->isRestrained(actor)
             || ai->isRidingHorse(actor) || oblivionParalyzed(world, actor) || oblivionKnockedState(world, actor) != 0)
         {
             combat->clearMeleeAiIntent(key);
             ai->clearCombatRoute(actor);
-            return engaged || turned;
+            return engaged || retreating;
         }
-        if (turned)
+        if (retreating)
         {
             const auto* melee = combat->findMeleeState(key);
             if ((melee && melee->mStrike) || combat->findSpellCast(key))
                 combat->cancelActorActions(key);
             combat->clearMeleeAiIntent(key);
-            const auto caster = turningCaster == ESM::FormKey::dynamic("player", 1)
-                ? world.getPlayerPtr() : ai->resolveReference(turningCaster);
+            const auto caster = retreatCaster == ESM::FormKey::dynamic("player", 1)
+                ? world.getPlayerPtr() : ai->resolveReference(retreatCaster);
             if (!caster.isEmpty())
                 ai->retreatFromCombatTarget(actor, caster, duration);
             return true;

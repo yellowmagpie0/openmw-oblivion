@@ -2491,10 +2491,12 @@ namespace MWMechanics
                 const bool selfScroll = scroll && MWWorld::supportsOblivionSelfScroll(store, *scroll);
                 const bool touchScroll = scroll && MWWorld::resolveOblivionTouchMagickaDamageScroll(store, *scroll);
                 const bool charmPower = spell && MWWorld::resolveOblivionVoiceOfEmperor(store, *spell).has_value();
+                const bool dementiaPower = spell && MWWorld::resolveOblivionDementiaBlessing(store, *spell);
+                const bool targetPower = charmPower || dementiaPower;
                 const bool fortifyPower = spell && MWWorld::supportsOblivionPilgrimsGrace(store, *spell);
                 const bool absorbPower = spell && MWWorld::supportsOblivionStarOfWest(store, *spell);
                 const bool accessionSummon = spell && MWWorld::resolveOblivionAccessionSummon(store, *spell);
-                const bool greaterPower = charmPower || fortifyPower || absorbPower || accessionSummon;
+                const bool greaterPower = targetPower || fortifyPower || absorbPower || accessionSummon;
                 const bool talosPower = spell && MWWorld::supportsOblivionBlessingOfTalos(store, *spell);
                 const bool buoyancy = spell && MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
                 const bool touchCharm = spell && MWWorld::supportsOblivionCaptivate(store, *spell);
@@ -2526,6 +2528,7 @@ namespace MWMechanics
                         {
                             windows->messageBox("You can only cast Powers once per day");
                             if (charmPower) Log(Debug::Info) << "M16 Voice of the Emperor rejected: reason=daily-use";
+                            else if (dementiaPower) Log(Debug::Info) << "M16 Blessing of Dementia rejected: reason=daily-use";
                             else if (fortifyPower) Log(Debug::Info) << "M16 Pilgrim's Grace rejected: reason=daily-use";
                             else if (absorbPower) Log(Debug::Info) << "M16 Star of the West rejected: reason=daily-use";
                             else Log(Debug::Info) << "M16 accession summon rejected: reason=daily-use";
@@ -2552,7 +2555,7 @@ namespace MWMechanics
                     }
                 }
                 const bool touch = absorbPower || touchCharm || touchScroll || touchRestoration;
-                std::string group = (target || charmPower) ? "casttarget" : touch ? "casttouch" : "castself";
+                std::string group = (target || targetPower) ? "casttarget" : touch ? "casttouch" : "castself";
                 auto& inventory = mPtr.getClass().getInventoryStore(mPtr);
                 const auto weapon = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
                 if (mPtr.getClass().getCreatureStats(mPtr).getDrawState() == DrawState::Weapon
@@ -2561,7 +2564,7 @@ namespace MWMechanics
                     const auto id = MWWorld::OblivionProfileServices::nativeItemId(store, weapon->getCellRef().getRefId());
                     if (const auto* definition = store.get<ESM4::Weapon>().search(id);
                         definition && (definition->mData.type == 0 || definition->mData.type == 2))
-                        group = (target || charmPower) ? "onehandcasttarget"
+                        group = (target || targetPower) ? "onehandcasttarget"
                             : touch ? "onehandcasttouch" : "onehandcastself";
                 }
                 const auto* metadata = mAnimation->getControllerSequenceMetadata(group);
@@ -2593,11 +2596,12 @@ namespace MWMechanics
                 && MWWorld::supportsOblivionSelfScroll(store, *scroll);
             const bool touchScroll = scroll && cast.mCost == 0
                 && MWWorld::resolveOblivionTouchMagickaDamageScroll(store, *scroll);
-            const bool charmPower = spell && MWWorld::resolveOblivionVoiceOfEmperor(store, *spell).has_value();
+            const bool targetPower = spell && (MWWorld::resolveOblivionVoiceOfEmperor(store, *spell)
+                || MWWorld::resolveOblivionDementiaBlessing(store, *spell));
             const bool fortifyPower = spell && MWWorld::supportsOblivionPilgrimsGrace(store, *spell);
             const bool absorbPower = spell && MWWorld::supportsOblivionStarOfWest(store, *spell);
             const bool accessionSummon = spell && MWWorld::resolveOblivionAccessionSummon(store, *spell);
-            const bool greaterPower = charmPower || fortifyPower || absorbPower || accessionSummon;
+            const bool greaterPower = targetPower || fortifyPower || absorbPower || accessionSummon;
             const bool talosPower = spell && MWWorld::supportsOblivionBlessingOfTalos(store, *spell);
             const bool buoyancy = spell && MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
             const bool touchCharm = spell && MWWorld::supportsOblivionCaptivate(store, *spell);
@@ -2651,7 +2655,7 @@ namespace MWMechanics
                         : touchCharm ? world->releaseOblivionPlayerTouchCharm(cast.mSpell, power, charmApplied)
                         : touchRestoration ? MWWorld::releaseOblivionTouchRestoration(
                               *world, *spell, cast.mCost, power, restorationRecipient)
-                        : charmPower ? world->releaseOblivionPlayerSpellProjectile(cast.mSpell, 1.f)
+                        : targetPower ? world->releaseOblivionPlayerSpellProjectile(cast.mSpell, 1.f)
                         : fortifyPower ? MWWorld::releaseOblivionPilgrimsGrace(*world, *spell)
                         : talosPower ? MWWorld::releaseOblivionBlessingOfTalos(*world, *spell)
                         : absorbPower ? world->releaseOblivionPlayerAbsorbFatiguePower(cast.mSpell, powerTarget)
