@@ -8499,8 +8499,16 @@ namespace MWMechanics
         for (const auto& reference : state.mReferences)
             references.emplace(reference.mKey, reference.mBase);
         const auto validateSource = [&](const ESM::FormKey& source) {
-            if (!source.isNull() && source != state.mPlayer.mReference)
-                validateLifeIdentity(source, references.at(source));
+            if (source.isNull() || source == state.mPlayer.mReference)
+                return;
+            const auto& base = references.at(source);
+            // Authored traps and spell markers can kill an actor without
+            // having actor values of their own. Validate the placed source
+            // against winning content and keep it as the recorded killer.
+            if (const auto* placed = store.search<ESM4::Reference>(source);
+                placed && !(placed->mFlags & ESM4::Rec_Deleted) && placed->mBaseKey == base)
+                return;
+            validateLifeIdentity(source, base);
         };
         for (const auto& life : state.mNativeActorLife)
         {

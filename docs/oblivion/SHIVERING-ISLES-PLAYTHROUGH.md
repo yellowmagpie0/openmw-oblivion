@@ -1291,6 +1291,21 @@ See `lady-execution-shock-engine-01/verification.json`. The handoff
 to Order obelisks reached stage 50 and encountered `ClearOwnership`
 in two authored activation scripts.
 
+### Reloading Syl's verdict
+
+A cold load of `ShiveringIslesLadyCompletedFromSylSwitch` rejected the
+saved killer because the shock marker has no actor stats. Restore now
+checks placed damage sources against their winning reference and base.
+The same save loaded in `isles-obelisks-legacy-recovery-171`. Muurine
+remained dead with marker `081791` as the killer, and Bendu kept
+Ruin's Edge and the completed journal and trophy.
+
+The runtime SHA-256 was
+`7ec52d9cbd8b56f4763ea157512b1b475b00a390e1df2f64ae271ad62ef4fd3c`.
+The integration candidate passed all 2,443 engine tests with source
+fingerprint `6babbd735fb76aea03cb3948639d0f0d8143dec9310e125d3432de54e936f1f4`.
+See `lady-execution-load-obelisk-landing-engine-03/verification.json`.
+
 ### Order obelisk activation
 
 `ClearOwnership` now clears the reference's owner, faction rank and
