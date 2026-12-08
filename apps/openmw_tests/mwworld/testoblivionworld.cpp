@@ -39633,7 +39633,7 @@ TEST(OblivionWorldTest, NativePackageQueriesDistinguishAuthoredProgressAndConstr
     snapshot.mActorAi = {authored};
     ASSERT_NO_THROW(ai.restore(snapshot));
     EXPECT_EQ(evaluate(110, 13), ESM4::ConditionResult::True); // Raw Wander5 is public13.
-    EXPECT_EQ(evaluate(111, 0), ESM4::ConditionResult::Unsupported);
+    EXPECT_EQ(evaluate(111, 0), ESM4::ConditionResult::True); // Shared Wait phase is not native WAIT.
     EXPECT_EQ(evaluate(143, 0), ESM4::ConditionResult::Unsupported);
     authored.mPackage = ESM::FormKey::content("headless.esm", 0xd01);
     authored.mPackageType = ESM4::AIPackageType::Travel;
@@ -39695,8 +39695,9 @@ TEST(OblivionWorldTest, NativePackageQueriesDistinguishAuthoredProgressAndConstr
         authored.mProcedure = package == 0xd00 ? ESM4::PackageProcedure::Wander : ESM4::PackageProcedure::Travel;
         snapshot.mActorAi = {authored};
         ASSERT_NO_THROW(ai.restore(snapshot));
-        // Unknown authored progress or forced WAIT cannot establish agreement.
-        EXPECT_EQ(evaluate(111, 0), ESM4::ConditionResult::Unsupported);
+        // The stock Wander and combat arrays cannot wait. The explicit
+        // Travel waiting flag disagrees with the combat controller.
+        EXPECT_EQ(evaluate(111, 0), package == 0xd00 ? ESM4::ConditionResult::True : ESM4::ConditionResult::Unsupported);
     }
 }
 

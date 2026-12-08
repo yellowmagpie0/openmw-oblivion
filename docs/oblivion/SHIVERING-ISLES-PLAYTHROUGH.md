@@ -9,15 +9,15 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Golden Saint course has completed *The Cold Flame of Agnon* and
-met Sheogorath in the Sacellum. Continue *Ritual of Accession* there.
-The torch checkpoints are `ShiveringIslesManiaBrazierIgnited` in
-`isles-agnon-carried-fresh-220` and `ShiveringIslesDementiaBrazierIgnited`
-in `isles-agnon-carried-legacy-221`. The Dark
-Seducer course remains in the Cylarne battle at
-`ShiveringIslesSeducerAltarCounterattack` in `isles-ulfri-altar-assault-217`.
-Verify Ulfri's victory and the remaining accession branch before
-consolidating the courses at *Retaking the Fringe*.
+Both Great Torch braziers have been lit in separate runs and both
+succession rituals are underway. For Mania, Wide-Eye disclosed her
+noon errand at `ShiveringIslesWideEyeSecretErrand` in
+`isles-mania-ritual-wide-eye-226`. For Dementia, continue asking
+about Syl from `ShiveringIslesDementiaRitualAtCrucible` in
+`isles-agnon-carried-legacy-221`. The other Cylarne battle continues
+from `ShiveringIslesSeducerCounterattackSecondGuardFelled` in
+`isles-ulfri-counterattack-retry-225`. Verify Ulfri's victory and both
+succession endings before consolidating at *Retaking the Fringe*.
 
 ## Playthrough milestones
 
@@ -1716,3 +1716,27 @@ of Agnon* ended at stage 200 and *Ritual of Accession* started at stage
 tests passed in `agnon-carried-flame-engine-01/verification.json`.
 The replay runtime SHA-256 was
 `d559b7bdd1b5ec9e2e5dc985c1d8426db38bbd2d69f463796bddc9bccd41499b`.
+
+### Ulfri's recovery during the counterattack
+
+At stage 105, the original `ShiveringIslesAltarCornerCollision`
+checkpoint reproduced a frame error on two cold loads. Ulfri's Get Up
+idle queried `IsWaiting`, and the engine threw on each update. Player
+movement resumed when the authored Wander procedure array became
+available to the query evaluator.
+
+The winning `01951a` package has authored type 5 and flags `0x43002`.
+The original executable selects procedure array 1 for type 5. Twelve
+native cases in `cylarne-ulfri-wander-native-oracle.json` exercised
+each cursor with and without the explicit waiting flag, including
+when combat controlled the actor. The authored array contains no WAIT
+procedure, and the forced waiting flag still governs the query.
+
+`isles-ulfri-wander-getup-224` cold-loaded the stalled save. Bendu
+walked clear of the corner and Ulfri completed two get-up sequences.
+`ShiveringIslesGetUpRecoveryVerified` has SHA-256
+`0203d855a840bbd89db32074406b42dfacc3b90e9c82ebed3b733a4230173147`.
+The replay runtime SHA-256 was
+`fcb9af3f4da3468b613d30505d111cdbf3c40a001811ecdac2a960bef9f5c2b9`.
+All 2,445 engine and 3,370 component tests passed in
+`cylarne-wander-getup-engine-04/verification.json`.

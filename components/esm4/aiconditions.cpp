@@ -331,6 +331,8 @@ namespace ESM4
         NativePackageQueryView result{type, flags, std::nullopt, std::nullopt};
         if (type == static_cast<std::uint8_t>(AIPackageType::Travel)) // Original 5672DB.
             result.mProcedureArrayIndex = 0;
+        else if (type == static_cast<std::uint8_t>(AIPackageType::Wander)) // Original 5672CF.
+            result.mProcedureArrayIndex = 1;
         else if (type == static_cast<std::uint8_t>(AIPackageType::Follow) && hasFollowReference)
             result.mProcedureArrayIndex = 7; // Original 567424 with a non-null reference target.
         return result;

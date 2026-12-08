@@ -334,9 +334,23 @@ TEST(ESM4AIConditions, SelectedTravelPackageProvesWaitingWithoutInventingProcedu
         EXPECT_EQ(waiting.mValue, bool(flags & 0x10000));
         EXPECT_EQ(ESM4::nativeCurrentAiProcedure(travel).mStatus, ESM4::ConditionValueStatus::Unsupported);
     }
-    const auto unproved = ESM4::nativeAuthoredPackageQueryView(5, 0);
+    const auto unproved = ESM4::nativeAuthoredPackageQueryView(0, 0);
     EXPECT_FALSE(unproved.mProcedureArrayIndex);
     EXPECT_EQ(ESM4::nativePackageIsWaiting(unproved).mStatus, ESM4::ConditionValueStatus::Unsupported);
+}
+
+TEST(ESM4AIConditions, SelectedWanderPackageProvesWaitingFromThePackFlag)
+{
+    for (const std::uint32_t flags : {0x43002u, 0x53002u})
+    {
+        const auto wander = ESM4::nativeAuthoredPackageQueryView(5, flags);
+        EXPECT_EQ(wander.mProcedureArrayIndex, 1);
+        EXPECT_FALSE(wander.mProcedureCursor);
+        const auto waiting = ESM4::nativePackageIsWaiting(wander);
+        EXPECT_EQ(waiting.mStatus, ESM4::ConditionValueStatus::Value);
+        EXPECT_EQ(waiting.mValue, bool(flags & 0x10000));
+        EXPECT_EQ(ESM4::nativeCurrentAiProcedure(wander).mStatus, ESM4::ConditionValueStatus::Unsupported);
+    }
 }
 
 TEST(ESM4AIConditions, SelectedReferenceFollowProvesWaitingFromThePackFlag)
