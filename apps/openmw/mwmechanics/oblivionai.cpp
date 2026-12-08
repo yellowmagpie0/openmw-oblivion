@@ -9172,6 +9172,22 @@ namespace MWMechanics
         if (actorIncapacitated(mWorld.getOblivionCombatService(), live.mState.mActor, actor))
             return;
         const float elapsed = std::clamp(duration, 0.f, 5.f);
+        if (mWorld.isOblivionPlayerSummon(live.mState.mActor))
+        {
+            const auto player = mWorld.getPlayerPtr();
+            const auto target = mWorld.getOblivionCombatTarget(live.mState.mActor);
+            if (highProcess && (!target || target->isNull()) && player.isInCell()
+                && actor.isInCell() && actor.getCell()->getCell()->getWorldSpace()
+                    == player.getCell()->getCell()->getWorldSpace())
+            {
+                const auto offset = player.getRefData().getPosition().asVec3() - actor.getRefData().getPosition().asVec3();
+                if (offset.length2() > 160.f * 160.f)
+                    approachResidentTarget(actor, player, elapsed, false);
+                else
+                    stopMovement(actor);
+            }
+            return;
+        }
 
         if (highProcess && actor.getType() == ESM::REC_NPC_4
             && (live.mPendingArmorEquip || live.mLastApparelPackage != live.mState.mPackage))

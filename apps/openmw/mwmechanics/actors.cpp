@@ -2481,6 +2481,19 @@ namespace MWMechanics
     std::vector<MWWorld::Ptr> Actors::getActorsFollowing(const MWWorld::Ptr& actorPtr) const
     {
         std::vector<MWWorld::Ptr> list;
+        if (actorPtr == getPlayer())
+            if (const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
+                world && world->getGameProfile() == ESM::GameProfile::Oblivion)
+                for (const auto& actor : mActors)
+                {
+                    if (actor.isInvalid())
+                        continue;
+                    const auto& follower = actor.getPtr();
+                    if (follower.isInCell() && follower.getRefData().isEnabled()
+                        && world->isOblivionPlayerSummon(follower.getCellRef().getFormKey())
+                        && !follower.getClass().getCreatureStats(follower).isDead())
+                        list.push_back(follower);
+                }
         forEachFollowingPackage(
             mActors, actorPtr, getPlayer(), [&](const Actor& actor, const std::shared_ptr<AiPackage>& package) {
                 if (package->followTargetThroughDoors() && package->targetIs(actorPtr))

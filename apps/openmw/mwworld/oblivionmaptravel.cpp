@@ -96,15 +96,19 @@ namespace MWWorld
             for (const auto& actor : nearby)
             {
                 const auto* state = ai->state(actor);
+                const auto key = ESM4::runtimeReferenceKey(actor.getCellRef().getFormKey());
+                const bool summon = leader == player && world.isOblivionPlayerSummon(key);
+                const bool follows = state && (state->mPackageType == ESM4::AIPackageType::Follow
+                        || state->mPackageType == ESM4::AIPackageType::Accompany)
+                    && ESM4::runtimeReferenceKey(state->mTarget) == leaderKey
+                    && !ai->isPackageWaiting(state->mPackage);
+                const auto& member = follows ? state->mActor : key;
                 if (actor.isInCell() && (actor.getCell() == player.getCell()
                     || (player.getCell()->isExterior() && actor.getCell()->isExterior()
                         && actor.getCell()->getCell()->getWorldSpace() == player.getCell()->getCell()->getWorldSpace()))
-                    && state && (state->mPackageType == ESM4::AIPackageType::Follow
-                        || state->mPackageType == ESM4::AIPackageType::Accompany)
-                    && ESM4::runtimeReferenceKey(state->mTarget) == leaderKey
-                    && !ai->isPackageWaiting(state->mPackage) && !actor.getClass().getCreatureStats(actor).isDead()
-                    && visited.insert(state->mActor).second)
-                    party.emplace_back(state->mActor, actor);
+                    && (summon || follows) && !actor.getClass().getCreatureStats(actor).isDead()
+                    && visited.insert(member).second)
+                    party.emplace_back(member, actor);
             }
         }
         ActionTeleport travel(cellId, position, false, destinationDoor);

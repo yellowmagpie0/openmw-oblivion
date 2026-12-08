@@ -9428,7 +9428,10 @@ namespace MWWorld
 
             rechargeItems(duration, false);
             if (mGameProfile == ESM::GameProfile::Oblivion)
+            {
                 advanceOblivionBoundEquipment(duration);
+                updateOblivionAccessionSummons(duration);
+            }
         }
 
         mWeatherManager->advanceTime(hours, incremental);
@@ -10127,6 +10130,7 @@ namespace MWWorld
         synchronizeLooseWeaponPoses(*this,*mPhysics);
         synchronizeOblivionAnimatedReferencePoses();
         processOblivionTrapContacts();
+        updateOblivionAccessionSummons(duration);
         updateOblivionMagicProjectiles(duration);
         updateOblivionArrowProjectiles(duration);
         updateOblivionEnvironmentalFire(duration);

@@ -477,6 +477,28 @@ namespace MWWorld
         return &effect;
     }
 
+    const ESM4::EffectSetting* resolveOblivionAccessionSummon(const ESMStore& store, const ESM4::Spell& spell)
+    {
+        const bool saint = spell.mFormKey == ESM::FormKey::content("Oblivion.esm", 0x3161e);
+        if ((!saint && spell.mFormKey != ESM::FormKey::content("Oblivion.esm", 0x3161d))
+            || (spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 2
+            || spell.mData->mCost != 0 || spell.mData->mFlags != 1 || spell.mEffects.size() != 1)
+            return nullptr;
+        const auto& effect = spell.mEffects.front();
+        if (effect.mId != (saint ? ESM::fourCC("Z010") : ESM::fourCC("Z009"))
+            || effect.mRange || effect.mArea || effect.mMagnitude || effect.mDuration != 60
+            || effect.mActorValue != 8 || effect.mScriptEffect)
+            return nullptr;
+        const auto* definition = ingredientEffectDefinition(store, effect.mId);
+        const auto expectedNpc = ESM::FormKey::content("Oblivion.esm", saint ? 0x459a8 : 0x459a9);
+        if (!definition || !definition->mData || definition->mData->mFlags != 0x00042112
+            || definition->mData->mAssociatedForm != expectedNpc || definition->mData->mSchool != 1
+            || definition->mData->mResistanceActorValue != -1)
+            return nullptr;
+        const auto* npc = store.search<ESM4::Npc>(expectedNpc);
+        return npc && npc->mIsTES4 && !(npc->mFlags & ESM4::Rec_Deleted) ? definition : nullptr;
+    }
+
     const ESM4::SpellEffect* resolveOblivionHerdirTorture(const ESM4::Spell& spell)
     {
         if (spell.mFormKey != sHerdirTortureSpell || (spell.mFlags & ESM4::Rec_Deleted) || !spell.mData
@@ -612,7 +634,7 @@ namespace MWWorld
         if (knownCost && std::isfinite(total)) result.mCost = total;
         if (supportsOblivionStarOfWest(store, spell) || resolveOblivionVoiceOfEmperor(store, spell)
             || supportsOblivionPilgrimsGrace(store, spell) || supportsOblivionBlessingOfTalos(store, spell)
-            || resolveOblivionSummonHaskill(spell))
+            || resolveOblivionSummonHaskill(spell) || resolveOblivionAccessionSummon(store, spell))
             result.mCost = 0.f;
         if (resolveOblivionTouchRestoration(spell))
             result.mCost = manualSpellMagickaCost(spell.mData->mCost, schoolSkills[5], luck, costs);
@@ -1873,19 +1895,51 @@ namespace MWWorld
         return effect && effect->mCaster == viewer ? static_cast<std::int32_t>(effect->mMagnitude) : 0;
     }
 
+    namespace
+    {
+        constexpr std::string_view sSummonSpell = "native.summon.spell";
+        constexpr std::string_view sSummonRemaining = "native.summon.remaining";
+
+        struct AccessionSummon
+        {
+            ESM::FormKey mSpell;
+            double mRemaining;
+        };
+
+        std::optional<AccessionSummon> readAccessionSummon(const ESM4::RuntimeReferenceState& reference)
+        {
+            const auto& custom = reference.mCustomState;
+            const auto source = custom.find(sSummonSpell);
+            const auto timer = custom.find(sSummonRemaining);
+            if (source == custom.end() && timer == custom.end())
+                return std::nullopt;
+            const auto* key = source == custom.end() ? nullptr : std::get_if<std::string>(&source->second);
+            const auto* remaining = timer == custom.end() ? nullptr : std::get_if<double>(&timer->second);
+            if (!key || !remaining || !std::isfinite(*remaining) || *remaining <= 0 || *remaining > 60)
+                throw std::invalid_argument("invalid native accession summon state");
+            const auto spell = ESM::FormKey::deserialize(*key);
+            if (!spell.isContent() || spell.serialize() != *key || !reference.mKey.isDynamic())
+                throw std::invalid_argument("invalid native accession summon identity");
+            return AccessionSummon{spell, *remaining};
+        }
+    }
+
     void OblivionReferenceEffectIndex::refresh(const ESM4::RuntimeState& state)
     {
         if (mValid && mState == &state && mStorage == state.mReferences.data()
             && mSize == state.mReferences.size()) return;
         std::vector<ESM::FormKey> fire;
         std::vector<ESM::FormKey> charm;
+        std::vector<ESM::FormKey> summons;
         for (const auto& reference : state.mReferences)
         {
             if (readOblivionEnvironmentalFire(reference)) fire.push_back(reference.mKey);
             if (readOblivionCharm(reference)) charm.push_back(reference.mKey);
+            if (readAccessionSummon(reference)) summons.push_back(reference.mKey);
         }
         mFire.swap(fire);
         mCharm.swap(charm);
+        mSummons.swap(summons);
         mState = &state;
         mStorage = state.mReferences.data();
         mSize = state.mReferences.size();
@@ -1904,8 +1958,104 @@ namespace MWWorld
         return mCharm;
     }
 
+    const std::vector<ESM::FormKey>& OblivionReferenceEffectIndex::summons(const ESM4::RuntimeState& state)
+    {
+        refresh(state);
+        return mSummons;
+    }
+
     void OblivionReferenceEffectIndex::forgetFire(const ESM::FormKey& key) { std::erase(mFire, key); }
     void OblivionReferenceEffectIndex::forgetCharm(const ESM::FormKey& key) { std::erase(mCharm, key); }
+    void OblivionReferenceEffectIndex::forgetSummon(const ESM::FormKey& key) { std::erase(mSummons, key); }
+
+    bool World::isOblivionPlayerSummon(const ESM::FormKey& actor) const
+    {
+        if (!actor.isDynamic() || actor.mNamespace != "native-reference")
+            return false;
+        const auto* reference = findOblivionSavedReference(actor);
+        return reference && reference->mCustomState.contains(sSummonSpell);
+    }
+
+    bool World::releaseOblivionAccessionSummon(const ESM4::Spell& spell)
+    {
+        const auto* definition = resolveOblivionAccessionSummon(mStore, spell);
+        if (!definition || !mOblivionCombat)
+            return false;
+        const auto playerKey = ESM::FormKey::dynamic("player", 1);
+        const auto* cast = mOblivionCombat->findSpellCast(playerKey);
+        const auto* owner = mOblivionCombat->findActorValues(playerKey);
+        const auto player = getPlayerPtr();
+        if (!cast || cast->mSpell != spell.mFormKey || cast->mReleased || cast->mCost != 0 || !owner
+            || !player.isInCell())
+            return false;
+        const auto now = getTimeStamp();
+        const double hours = double(now.getDay()) * 24 + now.getHour();
+        if (!mOblivionCombat->canUsePlayerPower(spell.mFormKey, hours))
+            return false;
+        auto candidate = *owner;
+        const auto previous = std::ranges::find(candidate.mUsedPowers, spell.mFormKey, &ESM4::PowerUseState::mSpell);
+        const ESM4::PowerUseState use{spell.mFormKey, hours};
+        if (previous == candidate.mUsedPowers.end())
+            candidate.mUsedPowers.push_back(use);
+        else
+            *previous = use;
+        auto position = player.getRefData().getPosition();
+        constexpr float summonDistance = 96.f;
+        position.pos[0] += summonDistance * std::sin(position.rot[2]);
+        position.pos[1] += summonDistance * std::cos(position.rot[2]);
+        const auto actor = placeOblivionActorAt(player, *definition->mData->mAssociatedForm, false, position);
+        auto* reference = findOblivionSavedReference(actor);
+        if (!reference)
+            return false;
+        reference->mCustomState.emplace(sSummonSpell, spell.mFormKey.serialize());
+        reference->mCustomState.emplace(sSummonRemaining, 60.0);
+        if (mOblivionReferenceEffects)
+            mOblivionReferenceEffects->invalidate();
+        mOblivionCombat->publishPlayerValues(
+            *mPlayer, std::move(candidate), resolveOblivionPlayerDynamicBaseSettings(mStore));
+        if (const auto summoned = mWorldModel.getDynamicNativePtr(actor); !summoned.isEmpty())
+            playOblivionSelfCastEffect(*this, summoned, *definition);
+        Log(Debug::Info) << "M16 accession summon: spell=" << spell.mFormKey.serialize()
+                         << " actor=" << actor.serialize() << " duration=60";
+        return true;
+    }
+
+    void World::updateOblivionAccessionSummons(float duration)
+    {
+        if (!mOblivionRuntimeState || !mOblivionCombat || duration <= 0)
+            return;
+        if (!mOblivionReferenceEffects)
+            mOblivionReferenceEffects = std::make_unique<OblivionReferenceEffectIndex>();
+        const auto summons = mOblivionReferenceEffects->summons(*mOblivionRuntimeState);
+        const auto* owner = mOblivionCombat->findActorLife(ESM::FormKey::dynamic("player", 1));
+        for (const auto& key : summons)
+        {
+            auto* reference = findOblivionSavedReference(key);
+            const auto effect = reference ? readAccessionSummon(*reference) : std::nullopt;
+            if (!effect)
+            {
+                mOblivionReferenceEffects->forgetSummon(key);
+                continue;
+            }
+            const auto* life = mOblivionCombat->findActorLife(key);
+            if (owner && owner->mPhase == ESM4::ActorLifePhase::Alive
+                && (!life || life->mPhase != ESM4::ActorLifePhase::Dead) && effect->mRemaining > duration)
+            {
+                reference->mCustomState.find(sSummonRemaining)->second = effect->mRemaining - duration;
+                continue;
+            }
+            reference->mCustomState.erase(reference->mCustomState.find(sSummonSpell));
+            reference->mCustomState.erase(reference->mCustomState.find(sSummonRemaining));
+            reference->mEnabled = false;
+            mOblivionReferenceEffects->forgetSummon(key);
+            if (const auto actor = mWorldModel.getDynamicNativePtr(key); !actor.isEmpty())
+            {
+                executeOblivionStopCombat(actor);
+                disable(actor);
+            }
+            Log(Debug::Info) << "M16 accession summon expired: actor=" << key.serialize();
+        }
+    }
 
     std::optional<OblivionTargetDamage> resolveOblivionTargetSpellDamage(
         const ESMStore& store, const ESM4::Spell& spell)
@@ -3591,7 +3741,21 @@ namespace MWWorld
 
     void World::validateOblivionMagicProjectiles(const ESM4::RuntimeState& state) const
     {
+        std::set<ESM::FormKey> activeSummons;
         for (const auto& reference : state.mReferences)
+        {
+            if (const auto summon = readAccessionSummon(reference))
+            {
+                const auto* spell = mStore.get<ESM4::Spell>().search(summon->mSpell);
+                const auto* definition = spell ? resolveOblivionAccessionSummon(mStore, *spell) : nullptr;
+                const auto source = reference.mCustomState.find("native.spawn.source");
+                const auto* owner = source == reference.mCustomState.end() ? nullptr
+                    : std::get_if<std::string>(&source->second);
+                if (!definition || definition->mData->mAssociatedForm != reference.mBase
+                    || !owner || *owner != state.mPlayer.mReference.serialize()
+                    || !reference.mEnabled || reference.mDeleted || !activeSummons.insert(summon->mSpell).second)
+                    throw std::invalid_argument("saved native accession summon no longer resolves");
+            }
             if (const auto effect = readOblivionCharm(reference))
             {
                 const auto* spell = mStore.get<ESM4::Spell>().search(effect->mSource);
@@ -3608,12 +3772,14 @@ namespace MWWorld
                         && !mStore.get<ESM4::Creature>().search(reference.mBase)))
                     throw std::invalid_argument("saved native Charm recipient or source no longer resolves");
             }
+        }
         for (const auto& actor : state.mNativeActorValues)
             for (const auto& use : actor.mUsedPowers)
             {
                 const auto* spell = mStore.get<ESM4::Spell>().search(use.mSpell);
                 if (!spell || (!supportsOblivionStarOfWest(mStore, *spell)
-                        && !resolveOblivionVoiceOfEmperor(mStore, *spell) && !supportsOblivionPilgrimsGrace(mStore, *spell)))
+                        && !resolveOblivionVoiceOfEmperor(mStore, *spell) && !supportsOblivionPilgrimsGrace(mStore, *spell)
+                        && !resolveOblivionAccessionSummon(mStore, *spell)))
                     throw std::invalid_argument("saved native greater-power source no longer resolves");
             }
         for (const auto& [actor, cast] : state.mNativeSpellCasts)
@@ -3652,9 +3818,12 @@ namespace MWWorld
             if (const auto* spell = mStore.get<ESM4::Spell>().search(cast.mSpell);
                 spell && spell->mData && spell->mData->mType == 2)
             {
+                const bool accessionSummon = resolveOblivionAccessionSummon(mStore, *spell);
                 if (actor != ESM::FormKey::dynamic("player", 1) || cast.mCost != 0
                     || (!supportsOblivionStarOfWest(mStore, *spell)
-                        && !resolveOblivionVoiceOfEmperor(mStore, *spell) && !supportsOblivionPilgrimsGrace(mStore, *spell)))
+                        && !resolveOblivionVoiceOfEmperor(mStore, *spell) && !supportsOblivionPilgrimsGrace(mStore, *spell)
+                        && !accessionSummon)
+                    || (accessionSummon && cast.mAnimationGroup != "castself" && cast.mAnimationGroup != "onehandcastself"))
                     throw std::invalid_argument("saved native greater-power cast no longer resolves");
                 if (cast.mReleased)
                 {

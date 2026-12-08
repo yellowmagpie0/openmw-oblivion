@@ -539,6 +539,8 @@ namespace MWMechanics
             && find->mTargetData.mDistance > 1;
         const auto player = world.getPlayerPtr();
         const auto playerKey = ESM::FormKey::dynamic("player", 1);
+        const bool playerSummon = nativeWorld->isOblivionPlayerSummon(key);
+        const auto playerOpponents = playerSummon ? combat->combatOpponents(playerKey) : std::vector<ESM::FormKey>{};
         const auto* playerLife = combat->findActorLife(playerKey);
         const bool canDefendPlayer = actor.getType() == ESM::REC_NPC_4 && player.isInCell()
             && playerLife && playerLife->mPhase == ESM4::ActorLifePhase::Alive
@@ -568,6 +570,14 @@ namespace MWMechanics
             const auto* targetLife = combat->findActorLife(targetKey);
             if (!targetValues || targetValues->mProcess != ESM4::ActorValueProcess::Active
                 || !targetLife || targetLife->mPhase != ESM4::ActorLifePhase::Alive)
+                continue;
+            const bool targetIsSummon = nativeWorld->isOblivionPlayerSummon(targetKey);
+            if (playerSummon && (target == player || targetIsSummon
+                    || (nativeWorld->getOblivionCombatTarget(targetKey) != playerKey
+                        && std::ranges::find(playerOpponents, targetKey) == playerOpponents.end())))
+                continue;
+            if (targetIsSummon && nativeWorld->getOblivionCombatTarget(key) != playerKey
+                && oblivionPlayerFightScore(*nativeWorld, actor).value_or(0) <= 0)
                 continue;
             const float distance = (actor.getRefData().getPosition().asVec3()
                 - target.getRefData().getPosition().asVec3()).length2();
@@ -599,7 +609,12 @@ namespace MWMechanics
                 && state->mTarget == targetKey && state->mTargetBase == find->mTargetData.mReferenceKey
                 && distance <= huntEngagementRange * huntEngagementRange
                 && nativeWorld->getLOS(actor, target);
-            if (!huntingTarget)
+            if (playerSummon)
+            {
+                if (!nativeWorld->getLOS(actor, target))
+                    continue;
+            }
+            else if (!huntingTarget)
             {
                 const auto score = oblivionFightScore(*nativeWorld, actor, target, defendingFriend);
                 if (!score || *score <= 0 || !ai->detection(actor, target).mDetected)

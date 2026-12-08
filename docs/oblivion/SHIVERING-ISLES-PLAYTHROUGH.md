@@ -15,20 +15,18 @@ in `isles-mania-reset-fixed-250` or
 `ShiveringIslesDementiaResetColdPersisted` in
 `isles-dementia-reset-cold-249` for the two full handoffs.
 
-The Mania playthrough reached Passwall. Desha defeated all three
-opening Knights and Bendu equipped four Saints through dialogue.
-The orders survived a cold reload. Resume
-`ShiveringIslesRetakingBattleStage26` in
-`isles-passwall-style-cold-259` to fight the waves with the assigned
-formation. The first attempt defeated two Knights before Bendu fell.
-The battle, the commander-led route, the Dementia deployment and
-the Xeddefen collapse remain open.
+The Mania playthrough cleared all three Passwall waves after Bendu
+assigned the four Saints. Desha then asked Bendu to enter Xeddefen
+while the Saints draw off the Knights. Resume
+`ShiveringIslesPasswallCounterattack` in `isles-passwall-summon-fixed-261`
+at stage 35. The commander-led defense, Dementia deployment and
+Xeddefen collapse remain open.
 
 `ShiveringIslesDementiaMorningCourt` in `isles-dementia-ritual-syl-228`
-preserves the Anya and Kithlan recruitment choices. The Dark Seducer
-Cylarne branch continues from
-`ShiveringIslesSeducerCounterattackSecondGuardFelled` in
-`isles-ulfri-counterattack-retry-225`.
+preserves the Anya and Kithlan recruitment choices. The Kithlan route
+completed accession. Anya's independent and joint recruitment remain
+open. Ulfri's Cylarne counterattack reached the torch handoff, saved in
+`ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
 
 ## Playthrough milestones
 
@@ -2009,3 +2007,46 @@ the brazier `06d429` and removed the carried ability `013209`.
 *The Cold Flame of Agnon* reached stage 200 and *Ritual of Accession*
 started at stage 5. `ShiveringIslesUlfriDementiaBrazierLit` has
 SHA-256 `5bc38a817803f5fd91dc1a0768c18124e49cc571a9ad9b4bcef7cc56fb344c05`.
+
+## Accession summon powers
+
+After accession, both reward powers appeared in the magic menu.
+The native player cast dispatcher had no handler for either reward.
+In the original executable
+`a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6`,
+a normal cast placed an equipped Golden Saint and recorded daily use.
+A controlled cast confirmed the Dark Seducer counterpart. Winning
+records link `03161e` and `03161d` through `Z010` and `Z009`
+to the equipped actors `0459a8` and `0459a9`. Both powers are
+self-cast for 60 seconds and cost zero Magicka.
+
+The fork now places the authored actor near Bendu, gives it a follower
+relationship, and stores its remaining lifetime and the player's daily
+use. Placement uses a 96-unit offset. Replay 261 cast through the
+normal magic controls after the Golden Saint accession and recorded the
+equipped summon in `ShiveringIslesPasswallGoldenSaintActive`, SHA-256
+`12c45d1ea3d12269e7e86abea0a5c7a94a852100e6cf2bc8a05d264eac8b9be1`.
+Replay 262 cast the Dark Seducer power earned through the other
+accession and saved `ShiveringIslesDementiaDarkSeducerActive`, SHA-256
+`caad049dcbdd6d84066e78a927115f0bc541d26368f741518ff0ba4e406ea428`.
+
+Replay 263 cold-loaded the Dark Seducer save, rejected a second cast
+that day, and saved the same enabled actor with 55.59 seconds left.
+Waiting one hour disabled the actor and retained the day's power use.
+After waiting overnight, Bendu cast again and took the ordinary Sacellum
+door to Crucible. The same summon from that cast arrived in Crucible
+with 54.73 seconds remaining. The cold, expiry, and door saves have
+SHA-256 values `cfbe60c3c8cdaed72b1708ed0cbe198410942196b0dac123aa211a4b0cfde517`,
+`647c81e4a6d3bfb5f405ad65144a72d4b5c7cbb1a9053ba56d85412be5ae2467`,
+and `e8abc7ed58593249c8cc1b41d219a796ffc0781dfb7feefb96b7969097be7655`.
+
+The final runtime has SHA-256
+`75e35d6f0568b6fc29e62ad9dd8f2fa19f33119813bc2b21a6fc570fa2fce9cd`.
+The integration gate passed all 2,449 engine and 3,370 component
+tests in `passwall-summon-integration-04/verification.json`.
+
+On the same Mania replay, all nine Knights fell across the three
+Passwall waves. The quest advanced to stage 30. Desha's ordinary
+dialogue advanced it to stage 35 and opened the way to Xeddefen.
+`ShiveringIslesPasswallCounterattack` has SHA-256
+`14ffb9053bcaa93ce00f738a8ae98926c3544e26c603613ffe7f710a0489abf1`.
