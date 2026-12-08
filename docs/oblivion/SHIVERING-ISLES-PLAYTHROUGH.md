@@ -91,10 +91,12 @@ questioning Ma'zaddha in the street. Bhisha revealed the rendezvous,
 and Bendu heard the full conversation from cover. He promised
 Ma'zaddha immunity in the taphouse, then obtained Nelrene's confession
 before finding the evidence. Bendu entered Ma'zaddha's house after
-the appointment repair and discovered the body. The main course is
-at stage 110 with the key, shortsword and note acquired. Continue
-from `ShiveringIslesMainProofAfterEarlyConfession` in
-`isles-main-corpse-physical-focus-178` and question Muurine.
+the appointment repair and discovered the body. Bendu took the key,
+shortsword and note, heard Muurine's confession, and reported to Syl.
+Both court quests and *Understanding Madness* reached stage 200.
+The main save is `ShiveringIslesMainBothCourtsCompleted` in
+`isles-main-syl-occupied-entry-182`. Return to Sheogorath for
+*The Cold Flame of Agnon*, which is active at stage 5.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -1425,3 +1427,29 @@ All 2,443 engine tests passed with source fingerprint
 See `lady-corpse-focus-engine-01/verification.json`. The body still
 drifted before settling. Nelrene appeared without her authored
 leveled uniform on the daylight guard package.
+
+### Syl's approach with Herdir in the chamber
+
+After Bendu reported to Syl in her private quarters, Herdir stayed on
+the first pathgrid waypoint to the lever. Syl exhausted the approach
+and remained stalled after Bendu stepped clear. The winning package
+`081736` is UseItemAt with standing reference `0135ef` and activator
+`054c87`. The repaired approach skips an occupied entry waypoint when
+it can use the next waypoint, uses collision avoidance when blocked,
+and retries a saved failed approach to a named activator or door.
+
+In `isles-main-syl-occupied-entry-182`, Bendu walked east to give Syl
+room. She passed Herdir and pulled the original lever. Muurine died,
+Syl awarded Ruin's Edge, and both court quests and *Understanding
+Madness* reached stage 200. *The Cold Flame of Agnon* reached stage 5.
+The audited save SHA-256 is
+`62363e63e104edf56fbfab69cc50aa0447dd9c2a495974211f5b4d43e46bb9af`.
+A cold load of the terminal stall recovered without player movement in
+`isles-main-syl-occupied-entry-183`. The audited recovery save SHA-256 is
+`823f55b8225a7f620a1290f5d890026b5a76c45004d9199af8ee9d0fae02b622`.
+
+All 2,443 engine tests passed in `lady-syl-switch-obstacle-engine-02`
+with source fingerprint
+`87e5d12aafe74c5c986a4d0caf7ed58b52ba8b8173edb21cc87a196dafb3f507`
+and runtime SHA-256
+`988f32f85862f8bf2dd1dc6893a3e7250cd617ffe80428552c7b3038f1ae14bd`.

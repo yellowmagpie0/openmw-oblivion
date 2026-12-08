@@ -7447,6 +7447,9 @@ namespace MWMechanics
             reached = true;
             return true;
         };
+        const bool usingActivator = current && current->mPackageType == ESM4::AIPackageType::UseItemAt
+            && current->mTargetData.hasReference() && !actor.getCell()->isExterior()
+            && !loadedActivatorFor(current->mTargetData.mReferenceKey).isEmpty();
         const auto steer = [&](const osg::Vec3f& point, bool mesh = false) {
             faceAndMove(actor, point, run, sneak);
             const bool escort = live.mState.mPackageType == ESM4::AIPackageType::Escort;
@@ -7459,7 +7462,8 @@ namespace MWMechanics
                 && !actor.getCell()->isExterior() && live.mRouteCursor < live.mRoute.size();
             const bool evadesOnPathgrid = wanderingPathgrid
                 || (!mesh && live.mState.mPackageType == ESM4::AIPackageType::FleeNotCombat);
-            if ((!escort && !followingMesh && !approachingBed && !travellingMesh && !evadesOnPathgrid)
+            if ((!escort && !followingMesh && !approachingBed && !travellingMesh && !evadesOnPathgrid
+                    && !usingActivator)
                 || (!live.mState.mDoor.isNull() && (!escort || live.mRouteDoor != live.mState.mDoor)))
                 return;
             // An escort can meet a crowd at a landing or the swung-open leaf
@@ -7467,9 +7471,9 @@ namespace MWMechanics
             // at a navmesh waypoint, even when the route is open.
             const bool wasEvading = live.mFollowObstacle.isEvading();
             auto directions = MWWorld::MovementDirectionFlags(MWWorld::MovementDirectionFlag_Forward);
-            if (travellingMesh || evadesOnPathgrid || (followingMesh && !actor.getCell()->isExterior()))
+            if (travellingMesh || evadesOnPathgrid || usingActivator || (followingMesh && !actor.getCell()->isExterior()))
                 directions |= MWWorld::MovementDirectionFlag_Right | MWWorld::MovementDirectionFlag_Left;
-            if (wanderingPathgrid)
+            if (wanderingPathgrid || usingActivator)
                 directions |= MWWorld::MovementDirectionFlag_Back;
             live.mFollowObstacle.update(actor, point, duration, directions);
             if (!wasEvading && live.mFollowObstacle.isEvading())
@@ -7477,6 +7481,8 @@ namespace MWMechanics
                 if (evadesOnPathgrid)
                     logEvent(wanderingPathgrid ? "wander-obstacle-evade" : "flee-obstacle-evade",
                         live, "blocked-pathgrid-steering");
+                else if (usingActivator)
+                    logEvent("activator-obstacle-evade", live, "blocked-activator-approach");
                 else if (followingMesh || travellingMesh)
                     logEvent(travellingMesh ? "travel-obstacle-evade" : "follow-obstacle-evade",
                         live, "blocked-mesh-steering");
@@ -7577,30 +7583,41 @@ namespace MWMechanics
             // the PGRD/PGRL route below to cross it through its typed path.
         }
 
-        // A load door can leave the Player standing on the route's entry
-        // node. Steer past that occupied node to the next same-cell waypoint.
+        // The player can occupy a Find route's entry node. Characters
+        // can also occupy that node on the approach to a placed activator.
+        // Steer past it to the next same-cell waypoint.
         // Collision and the normal destination check still govern arrival.
         if (live.mRouteCursor == 0 && live.mRoute.size() > 1 && !actor.getCell()->isExterior()
-            && current && current->mPackageType == ESM4::AIPackageType::Find && current->mTargetData.hasReference())
+            && (usingActivator
+                || (current && current->mPackageType == ESM4::AIPackageType::Find && current->mTargetData.hasReference())))
         {
-            const auto player = mWorld.getPlayerPtr();
             const auto node = live.mRoute.front();
             const auto next = live.mRoute[1];
             const auto* graph = service.graph(node.mPathgrid);
-            if (!player.isEmpty() && player.getCell() == actor.getCell() && graph
-                && node.mPathgrid == next.mPathgrid && graph->cellKey() == live.mState.mCell)
+            if (graph && node.mPathgrid == next.mPathgrid && graph->cellKey() == live.mState.mCell)
             {
                 const auto point = graph->worldPoint(node.mNode);
                 const osg::Vec3f waypoint(point.mX, point.mY, point.mZ);
-                const auto delta = player.getRefData().getPosition().asVec3() - waypoint;
-                const osg::Vec3f halfExtents = mWorld.getHalfExtents(player);
-                const float approach = halfExtents.x() + mWorld.getHalfExtents(actor).x() + sArrivalTolerance;
-                if (distanceSquared(position, waypoint) <= approach * approach
-                    && std::abs(delta.x()) <= halfExtents.x() && std::abs(delta.y()) <= halfExtents.y()
-                    && std::abs(delta.z()) <= halfExtents.z())
+                std::vector<MWWorld::Ptr> occupants{ mWorld.getPlayerPtr() };
+                if (usingActivator)
+                    MWBase::Environment::get().getMechanicsManager()->getActorsInRange(
+                        waypoint, sDoorLookAheadDistance, occupants);
+                if (std::ranges::any_of(occupants, [&](const auto& occupant) {
+                        if (occupant.isEmpty() || occupant == actor || !occupant.isInCell()
+                            || occupant.getCell() != actor.getCell() || !occupant.getRefData().isEnabled()
+                            || occupant.getClass().getCreatureStats(occupant).isDead())
+                            return false;
+                        const auto delta = occupant.getRefData().getPosition().asVec3() - waypoint;
+                        const osg::Vec3f halfExtents = mWorld.getHalfExtents(occupant);
+                        const float approach = halfExtents.x() + mWorld.getHalfExtents(actor).x() + sArrivalTolerance;
+                        return distanceSquared(position, waypoint) <= approach * approach
+                            && std::abs(delta.x()) <= halfExtents.x() && std::abs(delta.y()) <= halfExtents.y()
+                            && std::abs(delta.z()) <= halfExtents.z();
+                    }))
                 {
                     ++live.mRouteCursor;
-                    logEvent("find-waypoint-occupied", live, "player-at-entry-node");
+                    logEvent(usingActivator ? "activator-waypoint-occupied" : "find-waypoint-occupied",
+                        live, "occupied-entry-node");
                 }
             }
         }
@@ -10709,6 +10726,22 @@ namespace MWMechanics
             // Retry once against restored gate state when there is no
             // saved route cursor to compare with the restored topology.
             live.mStalledRouteRetryPending = stalledBeforeCrossCellRoute(saved);
+            if (const auto* selected = package(saved.mPackage);
+                saved.mPhase == ESM4::PackagePhase::Stalled && saved.mInterruptionReason == "bounded-repath-exhausted"
+                && selected && selected->mPackageType == ESM4::AIPackageType::UseItemAt
+                && selected->mTargetData.hasReference())
+            {
+                // Let previously stalled approaches to an activator use the
+                // resident obstacle steering when the scene is restored.
+                if (const auto target = mUnloadedLocationByReference.find(selected->mTargetData.mReferenceKey);
+                    target != mUnloadedLocationByReference.end())
+                {
+                    const auto& location = mUnloadedLocations[target->second];
+                    if (location.mType == ESM::REC_ACTI4
+                        || (location.mType == ESM::REC_DOOR4 && location.mTeleportDoor.isNull()))
+                        live.mStalledRouteRetryPending = true;
+                }
+            }
             // Old saves could exhaust movement retries while a completed
             // PickIdle was still holding the actor's scripted pose.
             if (const auto reference = references.find(saved.mActor); reference != references.end()
