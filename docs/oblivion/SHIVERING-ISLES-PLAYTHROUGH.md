@@ -10,11 +10,12 @@ through player controls and saves checkpoints through the game menu.
 ## Current checkpoint
 
 Both Great Torch braziers have been lit in separate runs and both
-succession rituals are underway. For Mania, Wide-Eye disclosed her
-noon errand at `ShiveringIslesWideEyeSecretErrand` in
-`isles-mania-ritual-wide-eye-226`. For Dementia, continue asking
-about Syl from `ShiveringIslesDementiaRitualAtCrucible` in
-`isles-agnon-carried-legacy-221`. The other Cylarne battle continues
+succession rituals are underway. For Mania, collect two doses of
+Greenmote from `ShiveringIslesGreenmoteSiloLadderVerified` in
+`isles-mania-silo-ladder-recovery-231`. For Dementia, Kithlan gave
+Bendu the key at `ShiveringIslesKithlanGaveDementiaWingKey` in
+`isles-dementia-ritual-syl-228`. Seek Anya's help clearing the guards.
+The other Cylarne battle continues
 from `ShiveringIslesSeducerCounterattackSecondGuardFelled` in
 `isles-ulfri-counterattack-retry-225`. Verify Ulfri's victory and both
 succession endings before consolidating at *Retaking the Fringe*.
@@ -1753,3 +1754,28 @@ The replay runtime SHA-256 was
 `fcb9af3f4da3468b613d30505d111cdbf3c40a001811ecdac2a960bef9f5c2b9`.
 All 2,445 engine and 3,370 component tests passed in
 `cylarne-wander-getup-engine-04/verification.json`.
+
+## Ritual of Accession
+
+### The Greenmote Silo
+
+Bendu waited until noon and followed Wide-Eye from the garden.
+In `isles-mania-ritual-wide-eye-226`, watch trigger `07b370`
+advanced the quest to stage 18. Wide-Eye opened the hidden passage
+and stage 20 restored player controls.
+
+The visible ladder had a collision surface between its rungs. An
+isolated original-executable probe, `original-isles-mania-ladder-229`,
+set up the open passage and used Space to enter the silo. At the
+fork's saved lower lip, the rendered ray had no target within 150
+or 166 units. The collision ray hit ladder `0167e7` within 150.
+
+Oblivion gameplay focus can now use the first unobstructed collision
+hit on an enabled teleport reference when no usable target was found
+by the rendered ray. `isles-mania-silo-ladder-recovery-231` cold-loaded
+the stalled approach and verified the same ray result. The ladder
+tooltip appeared, and Space ran its authored activation script and
+entered the Greenmote Silo. All 2,445 engine tests passed in
+`mania-ladder-activation-engine-01/verification.json`. The replay
+runtime SHA-256 was
+`6cdc4ec82123b8f2e3cf96baa3b593b6a5b1eac3d70b1a1122de13cd2609bde7`.

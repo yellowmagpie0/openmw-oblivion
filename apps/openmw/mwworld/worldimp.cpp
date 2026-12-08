@@ -10623,6 +10623,20 @@ namespace MWWorld
                 = mRendering->getCamera()->getOrient() * osg::Vec3f(0.f, 1.f, 0.f);
             if (!inGui && ignorePlayer && mPhysics)
             {
+                const int mask = ignoreTerrain ? MWPhysics::CollisionType_Default & ~MWPhysics::CollisionType_HeightMap
+                                               : MWPhysics::CollisionType_Default;
+                // Oblivion can focus a load door through its collision surface,
+                // including ladders with gaps between their visible rungs.
+                const auto doorHit = mPhysics->castRay(cameraPosition, cameraPosition + cameraForward * maxDistance,
+                    {getPlayerConstPtr()}, {}, mask);
+                const auto& door = doorHit.mHitObject;
+                if (!door.isEmpty() && door.getCellRef().getTeleport() && !door.mRef->isDeleted()
+                    && door.getRefData().isEnabled() && door.getClass().hasToolTip(door))
+                {
+                    mDistanceToFocusObject = (doorHit.mHitPos - cameraPosition).length() - camDist;
+                    return door;
+                }
+
                 const auto ragdolls = mPhysics->actorRagdollOwners();
                 if (!ragdolls.empty())
                 {
@@ -10631,8 +10645,6 @@ namespace MWWorld
                     // capsules, which can still be at the original positions.
                     std::vector<ConstPtr> ignoredCapsules(ragdolls.begin(), ragdolls.end());
                     ignoredCapsules.push_back(getPlayerConstPtr());
-                    const int mask = ignoreTerrain ? MWPhysics::CollisionType_Default & ~MWPhysics::CollisionType_HeightMap
-                                                   : MWPhysics::CollisionType_Default;
                     const auto hit = mPhysics->castRay(cameraPosition, cameraPosition + cameraForward * maxDistance,
                         ignoredCapsules, {}, mask);
                     const auto& corpse = hit.mHitObject;
