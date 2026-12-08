@@ -351,6 +351,8 @@ namespace MWWorld
             if (mState)
             {
                 world.discardReplacedOblivionReferences(*mState);
+                restoreLegacyOblivionLevelledEquipment(
+                    world.mStore, ESM::FormKeyResolver(world.mContentFiles), *mState);
                 world.normalizeOblivionEnableParents(*mState);
                 discardDisabledNativeCombatTargets(*mState);
             }
@@ -9011,6 +9013,7 @@ namespace MWWorld
                 // checked immutable bindings; direct readers retain schema/content validation.
                 validateOblivionSnapshotContent(*state, mOblivionContentIdentities);
                 discardReplacedOblivionReferences(*state);
+                restoreLegacyOblivionLevelledEquipment(mStore, ESM::FormKeyResolver(mContentFiles), *state);
                 mPendingOblivionServices.reset();
                 mSharedDefinitionsPrepared = false;
                 mPendingOblivionRuntimeState = std::move(state);

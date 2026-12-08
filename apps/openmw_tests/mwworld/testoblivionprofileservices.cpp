@@ -2,6 +2,7 @@
 #include <gtest/gtest.h>
 
 #include <components/esm/records.hpp>
+#include <components/esm4/loadlvli.hpp>
 #include <components/esm3/readerscache.hpp>
 #include "apps/openmw/mwbase/environment.hpp"
 #include "apps/openmw/mwmechanics/npcstats.hpp"
@@ -15,11 +16,61 @@
 
 #include "apps/openmw/mwworld/esmstore.hpp"
 #include "apps/openmw/mwworld/oblivionprofileservices.hpp"
+#include "apps/openmw/mwworld/oblivionlevelled.hpp"
 #include "apps/openmw/mwworld/oblivioninventoryidentity.hpp"
 #include "apps/openmw/mwworld/tradevalue.hpp"
 
 namespace
 {
+    TEST(OblivionProfileServicesTest, LegacyLevelledEquipmentPreservesModernAndLootedInventories)
+    {
+        MWWorld::ESMStore store;
+        const auto key = [](std::uint32_t id) { return ESM::FormKey::content("items.esm", id); };
+        const ESM::FormKeyResolver resolver({"items.esm"});
+        ESM4::Npc npc{};
+        npc.mId = {0x800, 0};
+        npc.mIsTES4 = true;
+        npc.mInventory.push_back({0x900, 1});
+        store.getWritable<ESM4::Npc>().insertStatic(npc, key(0x800));
+        ESM4::LevelledItem list{};
+        list.mId = {0x900, 0};
+        list.mLvlObject = {{1, 0, 0x901, 1, 0}, {5, 0, 0x902, 1, 0}};
+        store.getWritable<ESM4::LevelledItem>().insertStatic(list, key(0x900));
+        for (std::uint32_t id : {0x901, 0x902})
+        {
+            ESM4::Armor armor{};
+            armor.mId = {id, 0};
+            armor.mArmorFlags = ESM4::Armor::TES4_UpperBody;
+            armor.mData.health = 50;
+            store.getWritable<ESM4::Armor>().insertStatic(armor, key(id));
+        }
+        ESM4::RuntimeState state;
+        state.mVersion = 90;
+        state.mPlayer.mActorValues["level"] = 5;
+        auto& living = state.mReferences.emplace_back();
+        living.mKey = key(0x801);
+        living.mBase = key(0x800);
+        auto corpse = living;
+        corpse.mKey = key(0x802);
+        state.mReferences.push_back(corpse);
+        state.mNativeActorLife.push_back({corpse.mKey, corpse.mBase, ESM4::ActorLifePhase::Dead});
+
+        auto modern = state;
+        modern.mVersion = ESM4::CurrentRuntimeStateVersion;
+        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, modern);
+        EXPECT_TRUE(modern.mReferences[0].mInventory.empty());
+
+        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, state);
+        EXPECT_TRUE(state.mReferences[1].mInventory.empty());
+        const auto& recovered = state.mReferences[0].mInventory;
+        ASSERT_EQ(recovered.size(), 1u);
+        EXPECT_EQ(recovered[0].mBase, key(0x902));
+        EXPECT_EQ(recovered[0].mCondition, 50);
+        EXPECT_EQ(recovered[0].mEquippedSlots, ESM4::Armor::TES4_UpperBody);
+        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, state);
+        EXPECT_EQ(recovered.size(), 1u);
+    }
+
     TEST(OblivionProfileServicesTest, NativeMerchantServicesHonorArmorFlag)
     {
         MWClass::ESM4Npc::registerSelf();

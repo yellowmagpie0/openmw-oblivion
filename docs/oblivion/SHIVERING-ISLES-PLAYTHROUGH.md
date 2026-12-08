@@ -94,12 +94,16 @@ before finding the evidence. Bendu entered Ma'zaddha's house after
 the appointment repair and discovered the body. Bendu took the key,
 shortsword and note, heard Muurine's confession, and reported to Syl.
 Both court quests and *Understanding Madness* reached stage 200.
-The main course reported to Sheogorath and reached stage 8 of
-*The Cold Flame of Agnon*. Bendu travelled via Dunroot Burrow and
-passed the Order obelisk on the northern road. Resume from
-`ShiveringIslesCylarneRoadLeg154` in
-`isles-cold-flame-road-render-fixed-185` and follow the road to
-Cylarne. Both factions' routes to lighting the Flame remain open.
+Bendu reported to Sheogorath, followed the northern road past the
+Order obelisk and discovered Cylarne. The main course received Vika's
+key, passed Stela and spoke to Ulfri in the Altar of Despair complex.
+`ShiveringIslesUlfriAudienceWithRestoredStock` retains stage 38.
+Resume the conversation about the Flame of Agnon before choosing a
+battle plan. The alternate course heard Kaneh and Mirel's argument,
+received Chuna's key and volunteered to scout. Its normal save
+`ShiveringIslesKanehScoutingStockVerified` in
+`isles-kaneh-restored-stock-195` retains stage 45. Both battle routes,
+the commanders' sacrifices and the Great Torch handoff remain open.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -1524,3 +1528,39 @@ indices. All 2,444 engine tests passed in
 `322cfd5c0a82932726ef3907b70f1a31fbd9783dc2d7e2897a8030a58e55341b`
 and runtime SHA-256
 `ded595df30a35345343569f8fec38938d9e8046ac28058003cdcab33fd8476ef`.
+
+### Cylarne and the wardens' equipment
+
+Bendu reached stage 9 on foot in `isles-cold-flame-cylarne-191`.
+Vika heard Sheogorath's commission and gave Bendu a Cylarne key at
+stage 10. Bendu used that key on the descent to the Altar of Despair,
+opened the metal doors and spoke to Stela at stage 20 and Ulfri
+after the main passage scout trigger at stage 38. In the alternate
+run `isles-cold-flame-golden-saint-192`, Chuna gave Bendu the same
+access at stage 15, Kaneh and Mirel argued at stage 30, and Bendu
+accepted Kaneh's scouting assignment at stage 45.
+
+The wardens and several troops lacked their authored armor and weapons.
+Both inventories were already empty in the version 90 sewer-exit
+ancestor, from before native NPC leveled equipment was resolved.
+The fresh control `ShiveringIslesFreshCylarneStock` contained the
+level-one gear. The engine now resolves the omitted leveled equipment
+when opening an affected old save. It keeps existing items and equipment
+slots and skips recorded deaths. Modern saves keep their saved inventories.
+
+In `isles-legacy-sewer-stock-migration-194` the original ancestor
+opened and produced `ShiveringIslesLegacyStockRestored` with SHA-256
+`1f1138afb6d6708d550faadb4e98e15a93e66104675aa95f25a2d2f6130e8e52`.
+The later campaign saves had already been rewritten to version 126.
+The verified inventory additions were carried forward to copies of
+the two pre-battle checkpoints using their common ancestor.
+`legacy-gear-dark-branch.json` and `legacy-gear-golden-branch.json`
+record the item lists and file hashes. In a fresh process, the Golden
+Saint checkpoint retained stage 45 and a normal save confirmed the
+wardens' and Ulfri's authored weapons and equipped armor.
+
+All 2,445 engine tests passed in
+`cylarne-legacy-gear-engine-02/verification.json` with fingerprint
+`8c193dd7438ad2d06cf2936b03b34f75b79ee0649f4a1a0b2d83447c19e0b9af`
+and runtime SHA-256
+`e7ed644439a554f18e152d340e45e940af1a85479e30a19bbfdf11f13b361250`.

@@ -132,6 +132,67 @@ namespace MWWorld
         return result;
     }
 
+    void restoreLegacyOblivionLevelledEquipment(
+        const ESMStore& store, const ESM::FormKeyResolver& resolver, ESM4::RuntimeState& state)
+    {
+        // Through v90, NPC construction skipped TES4 LVLI records, then
+        // serialized the incomplete inventory as authoritative.
+        if (state.mVersion >= 91)
+            return;
+        const auto savedLevel = state.mPlayer.mActorValues.find("level");
+        const double level = savedLevel == state.mPlayer.mActorValues.end() ? 1. : savedLevel->second;
+        if (!(level >= 1. && level <= 32767.))
+            return; // Let standard save admission validate the level.
+
+        std::set<ESM::FormKey> dead;
+        for (const auto& life : state.mNativeActorLife)
+            if (life.mPhase == ESM4::ActorLifePhase::Dead)
+                dead.insert(life.mActor);
+
+        for (auto& reference : state.mReferences)
+        {
+            if (!reference.mKey.isContent() || reference.mDeleted || dead.contains(reference.mKey))
+                continue;
+            const auto oldDeath = reference.mCustomState.find("obscript.dead");
+            if (oldDeath != reference.mCustomState.end()
+                && std::get_if<bool>(&oldDeath->second) && std::get<bool>(oldDeath->second))
+                continue;
+            const auto* npc = store.search<ESM4::Npc>(reference.mBase);
+            if (!npc || !npc->mIsTES4 || (npc->mFlags & ESM4::Rec_Deleted))
+                continue;
+
+            std::vector<ESM4::InventoryItem> lists;
+            for (const auto& item : npc->mInventory)
+                if (item.count > 0 && store.get<ESM4::LevelledItem>().search(ESM::FormId::fromUint32(item.item)))
+                    lists.push_back(item);
+            if (lists.empty())
+                continue;
+
+            // Save admission may be retried. A reference-local draw avoids
+            // consuming the live world's RNG before the save is accepted.
+            Misc::Rng::Generator random(reference.mKey.mValue);
+            const auto items = expandOblivionLevelledItems(store, lists, static_cast<int>(level), random);
+            auto stock = OblivionProfileServices::authoredInventory(store, resolver, items, true);
+            std::uint32_t occupied = 0;
+            for (const auto& item : reference.mInventory)
+                occupied |= item.mEquippedSlots;
+            for (auto& item : stock)
+            {
+                const auto id = resolver.toFormId(item.mBase);
+                const auto definition = id ? OblivionProfileServices::itemDefinition(store, ESM::RefId(*id))
+                                           : std::nullopt;
+                if (!definition || !definition->mSlots
+                    || std::ranges::any_of(reference.mInventory,
+                        [&](const auto& existing) { return existing.mBase == item.mBase; }))
+                    continue;
+                if (definition->mType == ESM4::InventoryItemType::Weapon || (item.mEquippedSlots & occupied))
+                    item.mEquippedSlots = 0;
+                occupied |= item.mEquippedSlots;
+                reference.mInventory.push_back(std::move(item));
+            }
+        }
+    }
+
     bool supportsOblivionLevelledActor(const ESMStore& store, const ESM::FormKey& key, int level, bool allowRootTemplate, bool allowRootScript)
     {
         checkedLevel(level);

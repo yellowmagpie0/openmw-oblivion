@@ -7,12 +7,14 @@
 #include <components/esm4/inventory.hpp>
 #include <components/misc/rng.hpp>
 
-namespace ESM4 { struct RuntimeReferenceState; }
+namespace ESM4 { struct RuntimeReferenceState; struct RuntimeState; }
 namespace MWWorld
 {
     class ESMStore;
     std::vector<ESM4::InventoryItem> expandOblivionLevelledItems(const ESMStore& store,
         const std::vector<ESM4::InventoryItem>& items, int level, Misc::Rng::Generator& random);
+    void restoreLegacyOblivionLevelledEquipment(
+        const ESMStore& store, const ESM::FormKeyResolver& resolver, ESM4::RuntimeState& state);
     bool supportsOblivionLevelledActor(const ESMStore& store, const ESM::FormKey& list, int level, bool allowRootTemplate = false, bool allowRootScript = false);
     std::optional<ESM::FormId> selectOblivionLevelledActor(const ESMStore& store,
         const ESM::FormKey& list, int level, Misc::Rng::Generator& random);
