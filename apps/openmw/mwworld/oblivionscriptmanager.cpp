@@ -1629,6 +1629,9 @@ namespace MWWorld
                 return false;
             switch (effect.mId)
             {
+                case ESM::fourCC("FOAT"):
+                case ESM::fourCC("DRAT"):
+                    return effect.mActorValue < 8;
                 case ESM::fourCC("FOSK"):
                     return effect.mActorValue >= 12 && effect.mActorValue <= 32;
                 case ESM::fourCC("STMA"):
@@ -2523,15 +2526,38 @@ namespace MWWorld
     bool OblivionScriptManager::consumeInstantScriptedPotion(
         const Ptr& item, const Ptr& actor, const ESM4::Potion& potion)
     {
+        if (!potion.mScriptId.isZeroOrUnset() || potion.mEffects.size() != 1)
+            return false;
+        return consumeInstantScriptEffect(item, actor, potion.mEffects.front(), 0);
+    }
+
+    bool OblivionScriptManager::consumeInstantScriptedIngredient(
+        const Ptr& item, const Ptr& actor, const ESM4::Ingredient& ingredient)
+    {
+        const auto key = mStore.get<ESM4::Ingredient>().findFormKey(ESM::RefId(ingredient.mId));
+        if (!key || *key != ESM::FormKey::content("Oblivion.esm", 0x13186)
+            || (ingredient.mFlags & ESM4::Rec_Deleted) || !ingredient.mScriptId.isZeroOrUnset()
+            || (ingredient.mEnchantment.flags & 0xff) != 3 || ingredient.mEffects.size() != 1)
+            return false;
+        if (const auto* winner = mStore.getFormKeyIndex().winner(*key);
+            winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_INGR))
+            return false;
+        const auto& effect = ingredient.mEffects.front();
+        if (!effect.mScriptEffect || effect.mActorValue != 8
+            || effect.mScriptEffect->mScript != ESM::FormKey::content("Oblivion.esm", 0x13185))
+            return false;
+        return consumeInstantScriptEffect(item, actor, effect, ESM::fourCC("FOAT"));
+    }
+
+    bool OblivionScriptManager::consumeInstantScriptEffect(
+        const Ptr& item, const Ptr& actor, const ESM4::SpellEffect& effect, std::uint32_t visual)
+    {
         requireMutableRuntime();
         if (actor != mWorld.getPlayerPtr() || actor.getClass().getCreatureStats(actor).isDead()
-            || !mWorld.getScriptsEnabled() || !potion.mScriptId.isZeroOrUnset()
-            || !item.getCellRef().getNativeScriptOwner().isNull() || potion.mEffects.size() != 1)
+            || !mWorld.getScriptsEnabled() || !item.getCellRef().getNativeScriptOwner().isNull())
             return false;
-
-        const auto& effect = potion.mEffects.front();
         if (effect.mId != ESM::fourCC("SEFF") || !effect.mScriptEffect || effect.mDuration || effect.mRange
-            || effect.mArea || effect.mMagnitude || effect.mScriptEffect->mVisualEffect.value_or(0)
+            || effect.mArea || effect.mMagnitude || effect.mScriptEffect->mVisualEffect.value_or(0) != visual
             || effect.mScriptEffect->mFlags.value_or(0))
             return false;
         const auto found = mScripts.find(effect.mScriptEffect->mScript);
@@ -2548,9 +2574,10 @@ namespace MWWorld
             return false;
         mWorld.getWorldModel().registerPtr(item);
         if (!debit->commit())
-            throw std::logic_error("native scripted potion debit changed during publication");
+            throw std::logic_error("native scripted consumable debit changed during publication");
         const auto player = keyFor(actor);
         execute(program, player, player, sScriptEffectStart, player, {}, &locals);
+        trace("consumed instant scripted effect: script=" + effect.mScriptEffect->mScript.serialize());
         MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
         debit->notify();
         return true;

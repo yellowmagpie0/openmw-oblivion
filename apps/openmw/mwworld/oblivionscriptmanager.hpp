@@ -22,7 +22,7 @@
 #include "ptr.hpp"
 #include "oblivionmaptravel.hpp"
 
-namespace ESM4 { class IdleTree; struct Potion; struct Reference; struct Spell; struct SpellEffect; }
+namespace ESM4 { class IdleTree; struct Ingredient; struct Potion; struct Reference; struct Spell; struct SpellEffect; }
 
 namespace MWWorld
 {
@@ -166,6 +166,7 @@ namespace MWWorld
         void dispatchScriptedWeaponPoison(const ESM::FormKey& poison, const Ptr& target, const Ptr& caster);
         bool isActorSpellRemoved(const ESM::FormKey& actor, const ESM::FormKey& spell) const;
         bool consumeInstantScriptedPotion(const Ptr& item, const Ptr& actor, const ESM4::Potion& potion);
+        bool consumeInstantScriptedIngredient(const Ptr& item, const Ptr& actor, const ESM4::Ingredient& ingredient);
 
         void capture(ESM4::RuntimeState& state) const;
         class PreparedRestore
@@ -342,6 +343,8 @@ namespace MWWorld
         void runScheduledEvents();
         void updateSummonHaskill(double secondsPassed);
         void executeScheduledEvent(const ScheduledEvent& event);
+        bool consumeInstantScriptEffect(const Ptr& item, const Ptr& actor, const ESM4::SpellEffect& effect,
+            std::uint32_t visual);
         bool execute(const std::shared_ptr<const ObScript::Program>& program, const ESM::FormKey& instance,
             const ESM::FormKey& self, std::string_view event, const ESM::FormKey& actionReference = {},
             const ESM::FormKey& filter = {}, std::vector<ObScript::Value>* transientLocals = nullptr);

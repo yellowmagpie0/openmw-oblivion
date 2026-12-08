@@ -251,6 +251,9 @@ namespace MWWorld
         if (item.getContainerStore() != &inventory) return false;
         const auto& store = world.getStore();
         const auto* ingredient = store.get<ESM4::Ingredient>().search(item.getCellRef().getRefId());
+        auto* scripts = native->getOblivionScriptManager();
+        if (ingredient && scripts && scripts->consumeInstantScriptedIngredient(item, actor, *ingredient))
+            return true;
         const bool attributeRestoration = ingredient && supportsCrabMeatRestoration(store, *ingredient);
         const bool healthDrain = ingredient && supportsNirnrootDrain(store, *ingredient);
         const auto healthRestoration = ingredient
@@ -263,7 +266,6 @@ namespace MWWorld
         if ((attributeRestoration || healthDrain || healthRestoration) && (combat->getPlayerValue(19) != 5.f || combat->getPlayerValue(7) != 50.f
                 || combat->getPlayerValue(64) != 0.f)) return false;
         const auto scriptOwner = item.getCellRef().getNativeScriptOwner();
-        auto* scripts = native->getOblivionScriptManager();
         if (!scriptOwner.isNull() && (item.getCellRef().getCount() != 1
                 || !scripts || !scripts->canRetireConsumedInventoryOwner())) return false;
         if (*profile == ESM4::NoviceIngredientFatigueDamage

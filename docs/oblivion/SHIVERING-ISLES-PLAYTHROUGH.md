@@ -43,6 +43,17 @@ with both court quests active. Begin *Addiction* by speaking to Thadon.
 `isles-summon-greymarch-first-119` provides a second checkpoint for
 the court order.
 
+Bendu found Thadon painting in the Mania Garden and took Wide-Eye's
+advice. The alternate save `ShiveringIslesKithlanDunrootAdvice` in
+`isles-addiction-kithlan-121` reached stage 30 after using Voice of the
+Emperor to gain Kithlan's confidence. Both advisors revealed Dunroot
+Burrow. The main course defeated the Elytra outside Dunroot and entered
+the Burrow after taking Felldew. Continue from
+`ShiveringIslesDunrootBurrowEntered` in `isles-addiction-felldew-candidate-123`.
+The outside recovery branch still needs a replacement Elytra after the
+first one dies. In the baseline, the barrier script reaches the respawn
+timer and repeatedly rejects its authored `PlaceAtMe` arguments.
+
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
 `isles-mania-key-48` retains the Mania crossing.
@@ -800,3 +811,44 @@ fingerprint `a5a792d01d356db2c77be13dbe86f01e763b6184025af869a68ea7599bce65ba`.
 After updating the Python fixture admission test for schema 126, all
 647 Python tests passed in `summon-haskill-python-08/verification.json` on
 source fingerprint `857f26b75e21a6fce8c239d49cfbb4f1d2e73b98bce13a7faf8f3b78d95b2056`.
+
+## Addiction and the entrance to Dunroot Burrow
+
+Thadon's Chalice dialogue advanced Addiction to stage 10. Wide-Eye's
+Dunroot advice reached stage 20. Kithlan initially refused the same
+subject. After Bendu charmed him with Voice of the Emperor, his Felldew
+advice reached stage 30. Both routes added Dunroot Burrow to the map.
+The Palace and Kithlan checkpoints are in `isles-addiction-thadon-120`
+and `isles-addiction-kithlan-121`.
+
+Bendu followed the northern road and used Flare against the Elytra at
+the entrance. Its death loot included Felldew. The membrane refused hand
+activation. On the baseline build, using the ingredient kept the dose
+in the inventory and the quest at stage 20. The original 1.2.0416 game
+advanced to stage 40 upon ingesting the ingredient, opened the membrane,
+and removed the initial euphoria in two steps. It entered withdrawal at
+stage 45. A subsequent dose retained stage 45 and restarted euphoria.
+The isolated original-game probe is `original-isles-felldew-122`.
+
+The repaired ingredient path consumes the dose and runs the authored
+instant effect. Its two euphoria abilities apply their native attribute
+modifiers. From the same earned save, Bendu took the dose, gained 20
+Strength, Intelligence, and Agility, walked through the animated
+membrane, and activated the root door. The runtime evidence is in
+`ShiveringIslesDunrootBaselineIngredientRejected.json`,
+`ShiveringIslesDunrootFirstDoseActive.json`, and
+`ShiveringIslesDunrootBurrowEntered.json`. The tested runtime SHA-256 was
+`f45b0864d0d72ee1f31f1016e394bfe6a6e02806dda2749950a3fdafa572f7a9`.
+
+A cold load of the active dose preserved the buffs and the open
+membrane. Bendu crossed and entered using the root door without
+dispatching the ingestion script again. The quest advanced to stage 45
+when the dose wore off. Bendu took another dose from a hatchling inside
+the Burrow and reset euphoria while stage 45 remained recorded. See
+`ShiveringIslesDunrootDoseColdEntry.json`,
+`ShiveringIslesDunrootWithdrawalStarted.json`, and
+`ShiveringIslesDunrootRefillRestartsEuphoria.json`.
+
+All 2,441 engine and 3,367 component tests passed in
+`felldew-ingestion-engine-components-02/verification.json` on source
+fingerprint `187dc1273120ecc3ceeddf3fc317d5d6f29e01975153fbfd530cc9f652ad1abe`.
