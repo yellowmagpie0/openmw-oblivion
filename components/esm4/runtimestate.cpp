@@ -3168,7 +3168,9 @@ namespace ESM4
             for (const RuntimeScriptValue& value : script.mLocals)
                 validateScriptValue(value);
             if (const auto& effect = script.mTimedEffect;
-                effect && (mVersion < 126 || script.mContext != mPlayer.mReference || !effect->mSource.isContent()
+                effect && (mVersion < 126
+                    || (script.mContext != mPlayer.mReference && !referenceKeys.contains(script.mContext))
+                    || !effect->mSource.isContent()
                     || !std::isfinite(effect->mRemainingSeconds) || effect->mRemainingSeconds < 0))
                 throw std::runtime_error("Invalid timed TES4 script effect");
         }

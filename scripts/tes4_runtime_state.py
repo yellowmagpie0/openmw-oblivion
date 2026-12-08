@@ -2853,7 +2853,7 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             _write_script_value(_Writer(), value)
         if "timed_effect" in script:
             effect = script["timed_effect"]
-            if (version < 126 or identity[1] != state["player"]["reference"]
+            if (version < 126 or (identity[1] != state["player"]["reference"] and identity[1] not in reference_keys)
                     or not isinstance(effect, dict) or set(effect) != {"source", "remaining_seconds"}
                     or not _canonical_content_key(effect["source"])
                     or type(effect["remaining_seconds"]) not in (int, float)

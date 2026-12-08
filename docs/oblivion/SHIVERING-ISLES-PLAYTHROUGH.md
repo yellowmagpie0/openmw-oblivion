@@ -58,11 +58,11 @@ in the House of Mania. Both severe withdrawal abilities reduce Health
 and attributes. The final penalty survives a fresh process and clears
 after another earned dose.
 
-The Syl-first branch reached stage 30 and escorted Herdir from the
-torture chamber through the House of Dementia exit. Continue testing
-from `ShiveringIslesAnyaQuestioningStalled` in
-`isles-lady-syl-first-142`. Herdir repeats the scripted cast at Anya and
-the spell is deferred. This blocks her authored follow-up dialogue.
+The Syl-first branch reached stage 50 after Herdir questioned Anya on
+the palace stairs. `ShiveringIslesAnyaQuestioningCompletedCold` in
+`isles-lady-herdir-effect-cold-146` preserves her testimony after a
+restart. Continue by questioning Ma'zaddha in Crucible and testing the
+nighttime meeting, including recovery if Bendu is seen.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -1009,3 +1009,28 @@ Herdir's target Anya, and a running retry timer. See
 `isles-lady-syl-first-142`, including
 `ShiveringIslesSylFirstHerdirCrossing` and
 `ShiveringIslesAnyaQuestioningStalled`.
+
+Herdir's cast was deferred on every retry. The winning spell `07ff2b`
+specifies a five-second scripted effect. Its script `07ff2a` marks the
+target hit, drives the target's reaction, and opens the follow-up
+conversation on expiry. The repair applies this authored effect directly
+to a visible target within range and stores its remaining time with the
+target's script instance. This cast uses direct application in place of
+projectile flight.
+
+The repaired build loaded the stalled save, let Herdir finish the cast,
+and saved Anya with 4.832 seconds left on the effect. Anya initiated
+dialogue when it expired, and Bendu's reply advanced the quest to stage
+50. A separate cold load of the active save expired the effect once,
+cleared Herdir's cast and Anya's hold, and advanced to stage 50 through
+the other reply. See `isles-lady-herdir-effect-fixed-145`,
+`isles-lady-herdir-effect-cold-146`, and the audits
+`ShiveringIslesHerdirAnyaEffectActive.json` and
+`ShiveringIslesAnyaQuestioningCompletedCold.json`.
+
+The runtime SHA-256 was
+`a821f59ffb01fc26634c429de74e41b9341b8a3fd2b9e2f49d1f973fd7a96413`.
+All 2,443 engine, 3,367 component, and 647 Python tests passed with
+source fingerprint
+`a343def16b584556bed7a7ca59dd6c859e113095e80d3af5b02fac89f32ee071`.
+See `herdir-engine-components-python-01/verification.json`.

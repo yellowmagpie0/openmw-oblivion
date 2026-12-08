@@ -1962,7 +1962,10 @@ namespace MWWorld
         const auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
         const bool gameMode = !windows || !windows->isGuiMode();
         if (gameMode && secondsPassed > 0)
+        {
             updateSummonHaskill(secondsPassed);
+            updateHerdirTorture(secondsPassed);
+        }
         const auto frameEvent = gameMode ? "gamemode" : "menumode";
         for (const auto& [questKey, scriptKey] : mQuestScripts)
         {
@@ -2486,6 +2489,60 @@ namespace MWWorld
         {
             execute(program, player, player, sScriptEffectFinish, player);
             mInstances.erase(active);
+        }
+    }
+
+    bool OblivionScriptManager::supportsHerdirTorture() const
+    {
+        const auto found = mScripts.find(sHerdirTortureScript);
+        if (found == mScripts.end() || found->second->mUnit.mContext != ObScript::ExecutionContext::Effect)
+            return false;
+        const auto& entries = found->second->mEntryPoints;
+        return entries.size() == 2
+            && std::ranges::all_of(std::array{ sScriptEffectStart, sScriptEffectFinish }, [&](auto event) {
+                   return std::ranges::any_of(entries, [&](const ObScript::EntryPoint& entry) {
+                       return entry.mRuntimeArguments.empty() && Misc::StringUtils::ciEqual(entry.mEvent, event);
+                   });
+               });
+    }
+
+    bool OblivionScriptManager::dispatchHerdirTorture(const ESM4::SpellEffect& effect, const Ptr& target)
+    {
+        requireMutableRuntime();
+        if (!mWorld.getScriptsEnabled() || !target.getRefData().isEnabled() || target.getCellRef().getCount() <= 0
+            || !supportsHerdirTorture())
+            return false;
+        const auto program = mScripts.at(sHerdirTortureScript);
+        const auto victim = keyFor(target);
+        auto& instance = instanceFor(*program, victim);
+        if (instance.mTimedEffect)
+            return false;
+        instance.mLocals = ObScript::VirtualMachine::makeLocals(*program);
+        instance.mTimedEffect = ESM4::RuntimeTimedScriptEffect{ sHerdirTortureSpell, double(effect.mDuration) };
+        execute(program, victim, victim, sScriptEffectStart, sHerdirReference);
+        return true;
+    }
+
+    void OblivionScriptManager::updateHerdirTorture(double secondsPassed)
+    {
+        const auto found = mScripts.find(sHerdirTortureScript);
+        if (found == mScripts.end())
+            return;
+        const auto program = found->second;
+        const auto unit = program->mUnit.serialize();
+        for (auto it = mInstances.lower_bound(InstanceKey{ unit, {} }); it != mInstances.end() && it->first.mUnit == unit;)
+        {
+            auto& effect = it->second.mTimedEffect;
+            if (effect)
+                effect->mRemainingSeconds = std::max(0.0, effect->mRemainingSeconds - secondsPassed);
+            if (!effect || effect->mRemainingSeconds > 0)
+            {
+                ++it;
+                continue;
+            }
+            const auto victim = it->first.mContext;
+            execute(program, victim, victim, sScriptEffectFinish, sHerdirReference);
+            it = mInstances.erase(it);
         }
     }
 
@@ -3282,8 +3339,9 @@ namespace MWWorld
             }
             if (name == "hasmagiceffect")
             {
+                const auto owner = ESM4::runtimeReferenceKey(objectKey());
                 const auto* combat = mWorld.getOblivionCombatService();
-                const auto* values = combat ? combat->findActorValues(ESM4::runtimeReferenceKey(objectKey())) : nullptr;
+                const auto* values = combat ? combat->findActorValues(owner) : nullptr;
                 if (!effect || !effect->mEffectCode || (effect->mFlags & ESM4::Rec_Deleted) || !values)
                     return std::int64_t(0);
                 const auto code = *effect->mEffectCode;
@@ -3297,6 +3355,14 @@ namespace MWWorld
                     return std::int64_t(1);
                 switch (code)
                 {
+                    case ESM::fourCC("SEFF"):
+                    {
+                        const auto program = mScripts.find(sHerdirTortureScript);
+                        if (program == mScripts.end())
+                            return std::int64_t(0);
+                        const auto active = mInstances.find(InstanceKey{ program->second->mUnit.serialize(), owner });
+                        return std::int64_t(active != mInstances.end() && active->second.mTimedEffect.has_value());
+                    }
                     case ESM::fourCC("CHML"):
                         return std::int64_t(!values->mScrollChameleon.empty() || !values->mSpellChameleon.empty());
                     case ESM::fourCC("WKFI"): return std::int64_t(!values->mFireWeakness.empty());
@@ -6482,9 +6548,15 @@ namespace MWWorld
             if (const auto& timed = saved.mTimedEffect)
             {
                 const auto* spell = mStore.search<ESM4::Spell>(timed->mSource);
-                const auto* effect = spell ? resolveOblivionSummonHaskill(*spell) : nullptr;
-                if (!effect || !supportsSummonHaskill() || program.mUnit.mOwner != sSummonHaskillScript
-                    || saved.mContext != state.mPlayer.mReference || saved.mLocals.size() != oldLocals.size()
+                const ESM4::SpellEffect* effect = nullptr;
+                if (spell && program.mUnit.mOwner == sSummonHaskillScript
+                    && saved.mContext == state.mPlayer.mReference && supportsSummonHaskill())
+                    effect = resolveOblivionSummonHaskill(*spell);
+                if (spell && program.mUnit.mOwner == sHerdirTortureScript && supportsHerdirTorture()
+                    && std::ranges::find(state.mNativeActorValues, saved.mContext, &ESM4::RuntimeActorValues::mActor)
+                        != state.mNativeActorValues.end())
+                    effect = resolveOblivionHerdirTorture(*spell);
+                if (!effect || saved.mLocals.size() != oldLocals.size()
                     || !(timed->mRemainingSeconds >= 0 && timed->mRemainingSeconds <= effect->mDuration))
                     throw std::invalid_argument("Saved timed script effect no longer matches its spell");
                 instance.mTimedEffect = timed;

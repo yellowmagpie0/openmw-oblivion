@@ -2085,6 +2085,16 @@ class Tes4RuntimeStateTests(unittest.TestCase):
                 with self.assertRaisesRegex(state_io.RuntimeStateError, "Invalid timed TES4 script effect"):
                     state_io.encode_payload(invalid)
 
+        target = "content:oblivion.esm:013b45"
+        state["references"].append({
+            "key": target, "base": "content:oblivion.esm:01362c", "cell": state["player"]["cell"],
+            "enabled": True, "deleted": False, "position": [0.0] * 6, "lock_level": 0, "owner": None,
+            "inventory": [], "custom_state": {},
+        })
+        script["context"] = target
+        script["timed_effect"]["source"] = "content:oblivion.esm:07ff2b"
+        self.assertEqual(state_io.decode_payload(state_io.encode_payload(state))["script_instances"], [script])
+
     def test_inventory_rejects_conflicts_duplicate_hotkeys_and_bad_metadata(self) -> None:
         for field, value, message in (
             ("charge", float("nan"), "metadata"),

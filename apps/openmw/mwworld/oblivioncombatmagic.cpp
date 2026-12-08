@@ -477,6 +477,22 @@ namespace MWWorld
         return &effect;
     }
 
+    const ESM4::SpellEffect* resolveOblivionHerdirTorture(const ESM4::Spell& spell)
+    {
+        if (spell.mFormKey != sHerdirTortureSpell || (spell.mFlags & ESM4::Rec_Deleted) || !spell.mData
+            || spell.mData->mType != 0 || spell.mData->mCost || spell.mEffects.size() != 1)
+            return nullptr;
+        const auto& effect = spell.mEffects.front();
+        if (effect.mId != ESM::fourCC("SEFF") || effect.mRange != 2 || effect.mArea || effect.mMagnitude
+            || effect.mActorValue != 8 || effect.mDuration != 5 || !effect.mScriptEffect)
+            return nullptr;
+        const auto& script = *effect.mScriptEffect;
+        if (script.mScript != sHerdirTortureScript || script.mVisualEffect != ESM::fourCC("SHDG")
+            || script.mFlags != 0)
+            return nullptr;
+        return &effect;
+    }
+
     void playOblivionSummonHaskillCastSound(World& world, const ESM4::SpellEffect& effect)
     {
         if (const auto* visual = ingredientEffectDefinition(world.getStore(), *effect.mScriptEffect->mVisualEffect))
@@ -2731,13 +2747,32 @@ namespace MWWorld
             return true;
         }
         if (source.getType() != ESM::REC_NPC_4 || (target.getType() != ESM::REC_NPC_4 && !targetsPlayer)
-            || source.getCell() != target.getCell() || source.getClass().getCreatureStats(source).isDead()
+            || source.getClass().getCreatureStats(source).isDead()
             || target.getClass().getCreatureStats(target).isDead())
             return false;
         const auto* spell = mStore.search<ESM4::Spell>(spellKey);
         const auto caster = source.getCellRef().getFormKey();
         const auto* current = mOblivionCombat->findActorValues(caster);
         if (!current || !spell)
+            return false;
+
+        if (caster == sHerdirReference && source != target && mOblivionScriptManager)
+            if (const auto* effect = resolveOblivionHerdirTorture(*spell))
+            {
+                const bool samePlace = source.getCell() == target.getCell()
+                    || (source.getCell()->isExterior() && target.getCell()->isExterior()
+                        && source.getCell()->getCell()->getWorldSpace() == target.getCell()->getCell()->getWorldSpace());
+                constexpr float questioningReach = 1024.f;
+                const auto offset = target.getRefData().getPosition().asVec3()
+                    - source.getRefData().getPosition().asVec3();
+                // Resolve the authored effect directly when Herdir has a clear shot.
+                if (samePlace && offset.length2() <= questioningReach * questioningReach && getLOS(source, target)
+                    && mOblivionScriptManager->dispatchHerdirTorture(*effect, target))
+                    if (const auto* visual = ingredientEffectDefinition(mStore, *effect->mScriptEffect->mVisualEffect))
+                        playOblivionSelfCastEffect(*this, source, *visual);
+                return true;
+            }
+        if (source.getCell() != target.getCell())
             return false;
 
         if (source == target && !(spell->mFlags & ESM4::Rec_Deleted) && spell->mData && spell->mData->mType == 0
