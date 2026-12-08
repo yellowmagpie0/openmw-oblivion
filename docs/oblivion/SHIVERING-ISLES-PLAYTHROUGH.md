@@ -33,11 +33,13 @@ The lethal save at the same handoff before the ambush is
 `ShiveringIslesBaitingLethalRewards` in
 `isles-xedilian-swarm-animation-fixed-90`. Fire Trap, Drop Keys, and
 Ghost Illusion have each passed a cold replay on the repaired builds.
-The ambush trigger enabled all three placements, but the Knights did
-not appear. `ShiveringIslesKnightsMissingAtDoor` in
-`isles-xedilian-knights-reception-96` has Bendu at the sealed exit with
-the earned Dawnfang equipped. Restore the Knight placements, clear the
-ambush, and return to Sheogorath.
+All three Knights now appear and attack. The cold recovery checkpoint
+`ShiveringIslesKnightsMaterialized` in
+`isles-xedilian-knights-cold-fixed-102` preserves the hostile ambush.
+`ShiveringIslesDawnfangEquipped` in
+`isles-xedilian-knights-reception-96` is the safer main checkpoint in
+reception before approaching the Knights. Verify Dawnfang's weapon
+effects, clear the ambush, and return to Sheogorath.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -692,3 +694,28 @@ SHA-256 was
 All 3,365 component tests and 2,441 engine tests passed in
 `xedilian-ghost-spline-checks-01/verification.json` on source fingerprint
 `b514190806fa4301e3a2649d709d9c9fb38a9f89e55f3103b2d9e323a3bdff34`.
+
+## The Knights of Order ambush
+
+Walking out of reception enabled three leveled placements, but their
+list used an NPC template and the placement path only accepted creature
+templates. The placement now validates the template and eligible
+actor types before drawing. Its saved identity uses the selected actor
+with the template's script and factions. An isolated original 1.2.0416
+fixture with the authored trigger active showed three hostile Knights
+at the sealed door. See
+`original-isles-knights-99/stock-knights-at-door.jpg`.
+
+On the main course, a cold load of the old blocked save selected the
+level-one Knight at all three placements. All three attacked with the
+authored swords and resumed combat from a new save with their chosen
+identities and equipment. The lethal route also enabled all three
+through its ordinary reception exit. See
+`xedilian-knights-materialized-cold.json`,
+`isles-xedilian-knights-restore-104/console.log`, and
+`isles-xedilian-knights-lethal-105/console.log`. The runtime SHA-256 was
+`6a3b8734e5a3fac6c026f6b1dd2c1157bcf53a0de3bb8fdff327fabc2879c174`.
+All 2,441 engine tests passed in
+`xedilian-knights-npc-template-engine-01/verification.json` on source
+fingerprint
+`3e0e8f681df722e75b26d747c47fdf0ae72b8972820c345e2086a21f82254ea8`.

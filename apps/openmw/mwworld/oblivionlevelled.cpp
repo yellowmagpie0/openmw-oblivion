@@ -19,6 +19,19 @@ namespace MWWorld
 {
     namespace
     {
+        enum class ActorType { Npc, Creature };
+
+        template <class Id>
+        std::optional<ActorType> actorType(const ESMStore& store, const Id& id)
+        {
+            if (const auto* npc = store.get<ESM4::Npc>().search(id); npc && !(npc->mFlags & ESM4::Rec_Deleted))
+                return ActorType::Npc;
+            if (const auto* creature = store.get<ESM4::Creature>().search(id);
+                creature && !(creature->mFlags & ESM4::Rec_Deleted))
+                return ActorType::Creature;
+            return std::nullopt;
+        }
+
         std::uint16_t checkedLevel(int level)
         {
             if (level < 1 || level > 32767) throw std::invalid_argument("native leveled selection level out of range");
@@ -124,12 +137,19 @@ namespace MWWorld
         checkedLevel(level);
         const auto* root = store.get<ESM4::LevelledCreature>().search(key);
         if (!root) return false;
+        std::optional<ActorType> requiredType;
+        if (!root->mTemplate.isZeroOrUnset())
+        {
+            if (!allowRootTemplate) return false;
+            requiredType = actorType(store, root->mTemplate);
+            if (!requiredType) return false;
+        }
         const auto maxDifference = difference(store, true);
         std::set<ESM::FormId> path;
         std::function<bool(const ESM4::LevelledCreature&)> supported = [&](const ESM4::LevelledCreature& list) {
             Recursion guard(path, list.mId);
             if ((!list.mScriptId.isZeroOrUnset() && !(allowRootScript && &list == root))
-                || (!list.mTemplate.isZeroOrUnset() && !(allowRootTemplate && &list == root))) return false;
+                || (!list.mTemplate.isZeroOrUnset() && &list != root)) return false;
             if (list.chanceNone() == 100) return true;
             const auto pool = ESM4::levelledEntryPool(list.mLvlObject, checkedLevel(level),
                 list.calcAllLvlLessThanPlayer() ? 1 : 0, maxDifference, true);
@@ -143,7 +163,11 @@ namespace MWWorld
                 const auto id = ESM::FormId::fromUint32(entry.item);
                 if (const auto* nested = store.get<ESM4::LevelledCreature>().search(id))
                 { if (!supported(*nested)) return false; }
-                else if (!store.get<ESM4::Npc>().search(id) && !store.get<ESM4::Creature>().search(id)) return false;
+                else
+                {
+                    const auto leafType = actorType(store, id);
+                    if (!leafType || (requiredType && leafType != requiredType)) return false;
+                }
             }
             return true;
         };
@@ -188,7 +212,9 @@ namespace MWWorld
     {
         const auto* root = store.get<ESM4::LevelledCreature>().search(key);
         if (!root) return false;
-        if (!store.get<ESM4::Npc>().search(base) && !store.get<ESM4::Creature>().search(base)) return false;
+        const auto leafType = actorType(store, base);
+        if (!leafType || (!root->mTemplate.isZeroOrUnset() && leafType != actorType(store, root->mTemplate)))
+            return false;
         const auto maxDifference = level ? difference(store, true) : 0;
         std::set<ESM::FormId> path;
         std::function<bool(const ESM4::LevelledCreature&)> contains = [&](const ESM4::LevelledCreature& list) {

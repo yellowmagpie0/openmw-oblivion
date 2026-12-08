@@ -10336,8 +10336,6 @@ namespace MWWorld
                 }
                 if (!placementEnabled(*original))
                     continue;
-                if (!list->mTemplate.isZeroOrUnset() && !mStore.get<ESM4::Creature>().search(list->mTemplate))
-                    continue;
                 if (!supportsOblivionLevelledActor(mStore, original->mBaseKey, level, true, true))
                     continue;
                 auto random = getPrng();
