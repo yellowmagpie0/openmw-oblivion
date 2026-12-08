@@ -1426,7 +1426,7 @@ namespace MWWorld
             context.mSecondsPassed = mWorld.mScriptsEnabled ? mWorld.mLastOblivionScriptSeconds : 0;
             context.mSequence = ++mSequence;
             context.mDepth = mDepth;
-            if (requested != "gamemode" && requested != "menumode")
+            if (requested != "gamemode" && requested != "menumode" && requested != "scripteffectupdate")
                 trace("dispatch sequence=" + std::to_string(context.mSequence) + " depth="
                     + std::to_string(context.mDepth) + " event=" + requested
                     + " unit=" + program->mUnit.serialize() + " instance=" + instanceKey.serialize());
@@ -2327,6 +2327,38 @@ namespace MWWorld
             if (targetKey.isNull())
                 targetKey = script;
             execute(found->second, targetKey, targetKey, event, keyFor(caster));
+        }
+    }
+
+    void OblivionScriptManager::updateCreatureWaterHealing(const Ptr& actor, bool alive)
+    {
+        if (!mWorld.getScriptsEnabled() || actor.getType() != ESM::REC_CREA4)
+            return;
+        const auto self = keyFor(actor);
+        const auto& spells = mStore.get<ESM4::Spell>();
+        for (const auto id : actor.get<ESM4::Creature>()->mBase->mSpell)
+        {
+            const auto* spell = spells.search(id);
+            const auto script = spell ? resolveOblivionWaterHealingScript(mStore, *spell) : std::nullopt;
+            if (!script)
+                continue;
+            const auto found = mScripts.find(*script);
+            if (found == mScripts.end())
+                continue;
+            const auto& program = found->second;
+            const InstanceKey instance{program->mUnit.serialize(), self};
+            const bool started = mInstances.contains(instance);
+            if (alive && !isActorSpellRemoved(self, spell->mFormKey))
+            {
+                if (!started)
+                    execute(program, self, self, "scripteffectstart", self);
+                execute(program, self, self, "scripteffectupdate", self);
+            }
+            else if (started)
+            {
+                execute(program, self, self, "scripteffectfinish", self);
+                mInstances.erase(instance);
+            }
         }
     }
 
@@ -5014,6 +5046,13 @@ namespace MWWorld
             return std::int64_t(!actor.isEmpty()
                 && MWBase::Environment::get().getMechanicsManager()->isSneaking(actor));
         }
+        if (name == "isswimming")
+        {
+            const Ptr actor = objectPtr();
+            return std::int64_t(!actor.isEmpty() && actor.isInCell() && mWorld.isSwimming(actor));
+        }
+        if (name == "israining")
+            return std::int64_t(!mWorld.getCurrentWeather().mRainEffect.empty());
         if (name == "isininterior")
         {
             const Ptr ptr = objectPtr();

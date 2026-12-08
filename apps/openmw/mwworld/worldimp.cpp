@@ -7189,10 +7189,13 @@ namespace MWWorld
             updateOblivionWornFireDamage(*this, actor, key, player, duration);
             if (!player && duration > 0.f)
             {
-                const auto* state = mOblivionCombat->findActorValues(key);
                 const auto* activeLife = mOblivionCombat->findActorLife(key);
+                const bool alive = activeLife && activeLife->mPhase == ESM4::ActorLifePhase::Alive;
+                if (mOblivionScriptManager)
+                    mOblivionScriptManager->updateCreatureWaterHealing(actor, alive);
+                const auto* state = mOblivionCombat->findActorValues(key);
                 const auto damage = static_cast<std::size_t>(ESM4::ActorValueModifier::Damage);
-                if (state && activeLife && activeLife->mPhase == ESM4::ActorLifePhase::Alive)
+                if (state && alive)
                 {
                     const auto* reference = findOblivionSavedReference(key);
                     const double deficit = -state->mValues[8].mModifiers[damage].value_or(0.f);

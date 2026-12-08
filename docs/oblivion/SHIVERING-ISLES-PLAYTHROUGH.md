@@ -20,11 +20,12 @@ The fixed build read the Manual and advanced to stage 10.
 the first reading checkpoint. Bendu took the Palace exit and used
 the Isles atlas to travel to the previously discovered Flooded Camp.
 Bendu followed the road south, escaped the Grummite archer near
-Xavara, and entered Xedilian at stage 15. The main save
-`ShiveringIslesFirstNexus` in `isles-xedilian-atlas-fixed-71` is at
-stage 25 after the first Focus Crystal opened its gate. Continue
-through the trapped floor, return the two remaining Focus Crystals,
-and activate the Resonator.
+Xavara, and entered Xedilian at stage 15. Bendu activated two Judgment
+Nexuses and entered the Halls of Judgment at stage 35. The current run
+is `isles-xedilian-shaman-fixed-78`, with `ShiveringIslesHallsOfJudgment`
+at the transition and `ShiveringIslesHallsFirstArcherCleared` farther in.
+The shamans' Crystal Staff attacks still need attention. Return the final
+Focus Crystal and activate the Resonator.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -522,3 +523,45 @@ The fixed runtime SHA-256 was
 All 2,441 engine tests passed in `xedilian-cast-engine-01/verification.json`
 on source fingerprint
 `b40d3b99bb54e28bf90db0e4cb80e4ebc2f6d0f108c2b39b7c493ed727b6aa4f`.
+
+## Trapped floor, Grummites, and second Judgment Nexus
+
+Bendu followed the opened gate, pushed the treasure-room button, and
+fell into the lower passage. The floor changed from z=-223 to the
+lower passage around z=-825 while the journal stayed at stage 25.
+`xedilian-treasure-floor-lower-passage.json` records the checkpoint.
+
+Three ordinary sword swings in the lower staircase fight previously
+produced no contacts. The Whelp's innate Water Healing was treated as an
+unsupported passive actor-value ability, so melee rejected both directions
+and the creature blocked the stairs. The resident actor update now runs
+the authored Water Healing script's start, update and finish events.
+Its two regeneration spells use the existing continuous health update.
+The frost resistance and fire weakness now load through the usual passive
+ability path. In original 1.2.0416, an isolated Whelp fixture had 50 frost
+resistance, -25 fire resistance, and lost health to a normal steel longsword
+strike. It held at 13.01 Health during the dry indoor observation. See
+`original-isles-grummite-74/grummite-original-{actor-values,sword-contact,indoor-health}.jpg`.
+
+On a cold load of `ShiveringIslesSecondNexusStairBlock`, the Whelp and
+Bendu both landed normal melee hits. Bendu killed it with four sword
+strikes and walked up the staircase. The death ran the Water Healing
+finish event. An outdoor replay at Xavara showed a Grummite regain Health
+in the rain after a normal Flare hit. A cold load of the wounded save
+resumed the same scripted effect and reached full Health. See
+`grummite-stair-{legacy,recovered}.json` and
+`grummite-rain-{wounded,recovered,cold-recovered}.json`.
+
+The crystal-bearing shaman also refused sword contacts after the Water
+Healing fix. Its winning nested leveled list leads to 100 castable spells
+and one ability skipped by original leveled transfer. The contact resolver
+now follows those lists before deciding whether they can grant contact
+effects. Four regular sword strikes killed the shaman on a cold load of
+`ShiveringIslesSecondShamanMelee`. Bendu took its Crystal Staff and reached
+stage 30, activated the second Nexus at stage 35, and used the door to the
+Halls of Judgment. See `shiveringislessecondfocuscrystal.json` and
+`shiveringislessecondnexus.json`. The combined runtime SHA-256 was
+`806d34c786ff704b9f4809814399c6cedb65cc7c55d88de6e4216086c5390722`.
+All 2,441 engine tests passed in `xedilian-grummite-engine-02/verification.json`
+on source fingerprint
+`c0c0540c6872d4fa1237702b2291e64027edec694983258c3421491782bedd35`.

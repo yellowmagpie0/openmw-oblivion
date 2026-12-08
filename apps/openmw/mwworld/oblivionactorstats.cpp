@@ -42,7 +42,10 @@ namespace MWWorld
         OblivionHealthAbility ability;
         for (const auto& effect : spell.mEffects)
         {
-            if (effect.mActorValue != 8 || effect.mRange || effect.mArea || effect.mDuration || effect.mScriptEffect)
+            if (effect.mActorValue != 8 || effect.mRange || effect.mArea || effect.mScriptEffect)
+                return std::nullopt;
+            // Grummite regeneration is an ongoing Ability4 even though its Restore Health EFIT has duration 1.
+            if (effect.mDuration && (effect.mId != ESM::fourCC("REHE") || effect.mDuration != 1))
                 return std::nullopt;
             if (effect.mId == ESM::fourCC("REHE"))
                 ability.mRestorePerSecond += effect.mMagnitude;
@@ -52,6 +55,21 @@ namespace MWWorld
                 return std::nullopt;
         }
         return ability;
+    }
+
+    std::optional<ESM::FormKey> resolveOblivionWaterHealingScript(const ESMStore& store, const ESM4::Spell& spell)
+    {
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.size() != 1)
+            return std::nullopt;
+        const auto& effect = spell.mEffects.front();
+        if (effect.mId != ESM::fourCC("SEFF") || effect.mRange || effect.mArea || effect.mDuration || effect.mMagnitude
+            || !effect.mScriptEffect)
+            return std::nullopt;
+        const auto& key = effect.mScriptEffect->mScript;
+        const auto* script = store.search<ESM4::Script>(key);
+        if (script && Misc::StringUtils::ciEqual(script->mEditorId, "SEAbGrummite1Script"))
+            return key;
+        return std::nullopt;
     }
 
     std::optional<OblivionMagicWeaknessAbility> resolveOblivionMagicWeaknessAbility(const ESM4::Spell& spell)
@@ -872,6 +890,8 @@ namespace MWWorld
             // Shader and alpha changes do not own any combat actor values.
             if (isVisualOnlyCreatureAbility(store, *spell))
                 continue;
+            if (resolveOblivionWaterHealingScript(store, *spell))
+                continue; // The resident scripted-effect update owns Water Healing.
             if (const auto health = resolveOblivionHealthAbility(*spell); health && health->mFortify == 0.f)
                 continue; // Continuous restoration is owned by the resident Health update.
             abilities.push_back(*key);
@@ -908,6 +928,45 @@ namespace MWWorld
         std::vector<OblivionCreatureContactSpellSource> result;
         const auto& spells = store.get<ESM4::Spell>();
         const auto& lists = store.get<ESM4::LevelledSpell>();
+        const auto validList = [&](const ESM4::LevelledSpell& list) {
+            if ((list.mFlags & ESM4::Rec_Deleted) || list.mFormKey.isNull() || !list.mChanceNone
+                || *list.mChanceNone > 100 || !list.mListFlags || (*list.mListFlags & ~7u))
+                return false;
+            const auto* winner = store.getFormKeyIndex().winner(list.mFormKey);
+            return !winner || (!winner->mDeleted && winner->mRecordType == ESM4::REC_LVSP);
+        };
+        std::set<ESM::FormKey> activeLists;
+        std::set<ESM::FormKey> nonContactLists;
+        // Castable spells belong to casting. Original 5E905B and 634313
+        // skip Ability4 when transferring leveled selections. Follow nested
+        // lists before deciding whether any selected spell can affect melee.
+        const auto hasNoContactEffects = [&](const auto& inspect, const ESM4::LevelledSpell& list) -> bool {
+            if (nonContactLists.contains(list.mFormKey))
+                return true;
+            if (!validList(list) || list.mEntries.empty() || !activeLists.insert(list.mFormKey).second)
+                return false;
+            const bool noContactEffects = std::ranges::all_of(list.mEntries, [&](const auto& entry) {
+                if (entry.mSpellKey.isNull() || entry.mCount == 0)
+                    return false;
+                const auto* winner = store.getFormKeyIndex().winner(entry.mSpellKey);
+                if (winner && winner->mDeleted)
+                    return false;
+                if (const auto* child = spells.searchStatic(entry.mSpellKey))
+                {
+                    if ((child->mFlags & ESM4::Rec_Deleted) || !child->mData
+                        || (winner && winner->mRecordType != ESM4::REC_SPEL))
+                        return false;
+                    const auto type = child->mData->mType;
+                    return type == 0 || type == 2 || type == 3 || type == 4;
+                }
+                const auto* child = lists.searchStatic(entry.mSpellKey);
+                return child && inspect(inspect, *child);
+            });
+            activeLists.erase(list.mFormKey);
+            if (noContactEffects)
+                nonContactLists.insert(list.mFormKey);
+            return noContactEffects;
+        };
         std::set<ESM::FormKey> seen;
         for (const auto id : creature->mSpell)
         {
@@ -924,27 +983,9 @@ namespace MWWorld
                 continue;
             }
             const auto* list = lists.search(id);
-            if (!list || (list->mFlags & ESM4::Rec_Deleted) || list->mFormKey.isNull()
-                || !list->mChanceNone || *list->mChanceNone > 100 || !list->mListFlags
-                || (*list->mListFlags & ~7u))
+            if (!list || !validList(*list))
                 return std::nullopt;
-            if (const auto* winner = store.getFormKeyIndex().winner(list->mFormKey);
-                winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_LVSP))
-                return std::nullopt;
-            // Castable spells belong to spell selection. Original 5E905B and
-            // 634313 skip Ability4 when transferring leveled selections, so
-            // a list such as FGTrollSpells grants no passive contact effects.
-            const bool noContactEffects = !list->mEntries.empty()
-                && std::all_of(list->mEntries.begin(), list->mEntries.end(), [&](const auto& entry) {
-                    if (entry.mSpellKey.isNull() || entry.mCount == 0) return false;
-                    const auto* child = spells.searchStatic(entry.mSpellKey);
-                    if (!child || (child->mFlags & ESM4::Rec_Deleted) || !child->mData) return false;
-                    if (const auto* winner = store.getFormKeyIndex().winner(entry.mSpellKey);
-                        winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_SPEL)) return false;
-                    const auto type = child->mData->mType;
-                    return type == 0 || type == 2 || type == 3 || type == 4;
-                });
-            if (noContactEffects) continue;
+            if (hasNoContactEffects(hasNoContactEffects, *list)) continue;
             if ((*list->mListFlags & ~3u) || list->mEntries.empty())
                 return std::nullopt;
             std::vector<ESM::FormKey> requested;
