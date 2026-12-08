@@ -23,11 +23,15 @@ Bendu followed the road south, escaped the Grummite archer near
 Xavara, and entered Xedilian at stage 15. Bendu activated all three Judgment
 Nexuses and sounded the Attenuator. The Resonator completed *A Better
 Mousetrap* at stage 200 and started *Baiting the Trap* at stage 5. The
-countdown resumed through the same handoff on a cold load. Pursuing
-Grummites killed Bendu after activation. The course resumes from
-`ShiveringIslesThirdNexus` in `isles-xedilian-resonator-normal-85` to
-clear the pursuers, reach Kiliban, and test the illusion and lethal choices
-in each chamber.
+countdown resumed through the same handoff on a cold load. Bendu cleared
+the pursuing Grummites on the next attempt, activated the Resonator,
+and used the pad to reach Kiliban. Both first-chamber choices reached
+stage 15 and opened the exit. The main course chose Giant Gnarl and entered
+the second chamber. It resumes at the Drop Keys scene in
+`isles-xedilian-mania-second-91` from `ShiveringIslesBaitingBeforeSecondChoice`.
+The lethal course is `isles-xedilian-swarm-animation-fixed-90`, with
+`ShiveringIslesBaitingGnarlSwarmCleared` at stage 15. Continue through
+the second and third chambers on both courses.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -599,3 +603,41 @@ The runtime SHA-256 was
 All 2,441 engine tests passed in
 `xedilian-crystal-staff-engine-01/verification.json` on source fingerprint
 `d12021a6991da61ea559510a3161ef32936c44e7c9cebd778fcccd1d516ddefe`.
+
+## Kiliban and the first observation chamber
+
+After clearing the Resonator room, Bendu activated the Resonator at full
+Health and used the newly accessible pad. Kiliban's greeting, the briefing,
+and crossing between the observation switches led to stages 10 and 12.
+`ShiveringIslesBaitingBeforeFirstChoice` preserves both available switches.
+Giant Gnarl grew, chased the adventurers and faded. Lewin survived the
+illusion and the other two moved toward chamber two. Bendu followed
+through the gate and used the next pad. See
+`xedilian-resonator-survived.json`, `xedilian-baiting-before-first-choice.json`,
+and `xedilian-baiting-before-second-choice.json`.
+
+Gnarl Swarm exposed three separate failures. The adventurers' StartCombat
+calls against three disabled Gnarls aborted the script before it could
+signal the swarm. The original 1.2.0416 StartCombat returns successfully
+when either actor lacks a process. The fork now accepts that case for an
+authored disabled actor and still rejects invalid references. The eleven
+small Gnarls are disabled persistent creature references, so their GameMode
+scripts now run under the same rule as disabled persistent objects.
+Finally, Gnarl models supply side power attacks and named backhand variants.
+The animation resolver now uses these authored clips when the canonical
+groups are absent.
+
+An isolated original-game fixture accepted the normal Gnarl Swarm switch
+and reached stage 15 with GnarlCount 11 and Lewin slain. See
+`original-isles-gnarl-swarm-87/swarm-original-journal.jpg`. In the fork,
+the old stalled save advanced past all three StartCombat calls, all eleven
+Gnarls enabled, and the saved fight with no contacts resumed through
+ordinary attacks. All eleven died, the quest killed Lewin, stage 15 was
+set, and the second observation gate opened. See
+`xedilian-baiting-gnarl-combat-block.json`,
+`xedilian-dementia-swarm-active-no-contacts.json`, and
+`xedilian-gnarl-swarm-cleared.json`. The runtime SHA-256 was
+`d318ba07855aa0405d4f890fd37dfe4e6b49b60e07499c21f86a640f6d4b9d7a`.
+All 2,441 engine tests passed in `xedilian-swarm-engine-02/verification.json`
+on source fingerprint
+`8459fd78dd38fe3f9c6425212610916635a4ea362e48451303fe294bdd267fdd`.

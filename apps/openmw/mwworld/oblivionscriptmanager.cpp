@@ -1951,16 +1951,19 @@ namespace MWWorld
                 execute(program->second, questKey, questKey, frameEvent);
         }
 
-        const auto persistentObject = [](const Ptr& ptr) {
-            const auto* placed = ptr.getCellRef().getNativeReference();
-            return placed && (placed->mFlags & ESM4::Rec_Persistent) && !(placed->mFlags & ESM4::Rec_Deleted);
+        const auto persistentReference = [](const Ptr& ptr) {
+            const auto& ref = ptr.getCellRef();
+            const auto* placed = ref.getNativeReference();
+            const auto* actor = ref.getNativeActor();
+            const auto flags = placed ? placed->mFlags : actor ? actor->mFlags : 0;
+            return (flags & ESM4::Rec_Persistent) && !(flags & ESM4::Rec_Deleted);
         };
         std::vector<Ptr> objects;
         for (CellStore* cell : mWorld.mWorldScene->getActiveCells())
             cell->forEach([&](const Ptr& ptr) {
                 if (ptr.isEmpty() || ptr.mRef->isDeleted())
                     return true;
-                if ((ptr.getRefData().isEnabled() || (gameMode && persistentObject(ptr)))
+                if ((ptr.getRefData().isEnabled() || (gameMode && persistentReference(ptr)))
                     && (scriptFor(ptr) || (ptr.getClass().isActor() && levelledPlacementScript(keyFor(ptr)))))
                     objects.push_back(ptr);
                 return true;
@@ -1974,8 +1977,8 @@ namespace MWWorld
                 continue;
             if (!ptr.getRefData().isEnabled())
             {
-                // Persistent objects can enable themselves from GameMode before joining the scene.
-                if (gameMode && persistentObject(ptr))
+                // Persistent references can enable themselves from GameMode before joining the scene.
+                if (gameMode && persistentReference(ptr))
                     dispatchObjectEvent(ptr, frameEvent);
                 continue;
             }
@@ -4971,14 +4974,25 @@ namespace MWWorld
                 if (arguments.size() != (start ? 1u : 0u))
                     throw std::invalid_argument("native combat command has invalid argument count");
                 auto* combat = mWorld.getOblivionCombatService();
-                const auto requireActor = [&](const ESM::FormKey& reference) {
+                const auto requireActor = [&](const ESM::FormKey& reference) -> std::optional<ESM::FormKey> {
                     const Ptr actor = ptrFor(reference);
                     const auto key = ESM4::runtimeReferenceKey(reference);
                     if (!combat || actor.isEmpty() || !actor.getClass().isActor()
                         || (actor != mWorld.getPlayerPtr()
                             && actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4)
                         || !combat->findActorValues(key) || !combat->findActorLife(key))
+                    {
+                        // StartCombat returns successfully if an actor has no
+                        // process (original 514700..514710). Xedilian calls it
+                        // before the swarm's own scripts enable the targets.
+                        if (start && combat && mWorld.getOblivionReferenceEnabled(key, referenceQueryIndex()) == false)
+                        {
+                            const auto base = mWorld.getOblivionReferenceBaseKey(key);
+                            if (base && (mStore.search<ESM4::Npc>(*base) || mStore.search<ESM4::Creature>(*base)))
+                                return std::nullopt;
+                        }
                         throw std::invalid_argument("native combat command requires an initialized resident actor");
+                    }
                     return key;
                 };
                 const auto actor = requireActor(objectKey());
@@ -4988,18 +5002,24 @@ namespace MWWorld
                     if (!targetKey)
                         throw std::invalid_argument("StartCombat requires an actor reference");
                     const auto opponent = requireActor(*targetKey);
-                    mWorld.executeOblivionStartCombat(ptrFor(actor), ptrFor(opponent));
+                    if (!actor || !opponent)
+                    {
+                        trace(name + " actor=" + objectKey().serialize() + " target=" + targetKey->serialize()
+                            + " applied=false");
+                        return std::int64_t(0);
+                    }
+                    mWorld.executeOblivionStartCombat(ptrFor(*actor), ptrFor(*opponent));
                 }
                 else if (name == "stopcombatalarmonactor" || name == "scaonactor")
-                    mWorld.executeOblivionStopCombatAlarmOnActor(ptrFor(actor));
+                    mWorld.executeOblivionStopCombatAlarmOnActor(ptrFor(*actor));
                 else
                 {
                     // The native command uses actor +334(true), whose Player
                     // implementation is false. It does not use IsInCombat's
                     // special Player-list query and is a no-op out of combat.
-                    mWorld.executeOblivionStopCombat(ptrFor(actor));
+                    mWorld.executeOblivionStopCombat(ptrFor(*actor));
                 }
-                trace(name + " actor=" + actor.serialize());
+                trace(name + " actor=" + actor->serialize());
                 return std::int64_t(0);
             }
             catch (const std::exception& error)

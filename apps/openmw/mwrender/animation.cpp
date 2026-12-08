@@ -801,6 +801,37 @@ namespace MWRender
         alias("onehandblockidle", "onehandblock");
         alias("twohandblockidle", "twohandblock");
         alias("handtohandblockidle", "handtohandblock");
+        if (mPtr.getType() == ESM::REC_CREA4)
+        {
+            // Some creature families ship only named strike variants. Use a
+            // root-directory clip so special-anims overrides remain separate.
+            for (std::string_view group : { "handtohandattackleft", "handtohandattackright",
+                     "handtohandattackleftpower", "handtohandattackrightpower" })
+            {
+                const std::string prefix = std::string(group) + "_";
+                for (auto file = files.lower_bound(prefix); file != files.end() && file->first.starts_with(prefix); ++file)
+                {
+                    if (file->second.parent() == directory)
+                    {
+                        alias(group, file->first);
+                        break;
+                    }
+                }
+            }
+            // A Gnarl supplies a power strike for each side, with no separate
+            // stationary power clip. Preserve the authored hit and end keys.
+            if (!mLazyAnimSources.contains("handtohandattackpower"))
+            {
+                for (std::string_view side : { "handtohandattackrightpower", "handtohandattackleftpower" })
+                {
+                    if (const auto source = mLazyAnimSources.find(side); source != mLazyAnimSources.end())
+                    {
+                        add("handtohandattackpower", source->second.mPath, source->second.mGroup);
+                        break;
+                    }
+                }
+            }
+        }
         alias("death1", files.contains("death") ? "death"
                 : (files.contains("deathidle") ? "deathidle" : "stagger"));
         mSupportedDirections.clear();

@@ -6001,6 +6001,10 @@ namespace
         EXPECT_THROW(host.call("StartCombat", ref(uninitialized.getCellRef().getFormKey()), {ref(other)}, {}, {}),
             ObScript::RuntimeError);
         EXPECT_EQ(snapshot(), before);
+        uninitialized.getRefData().disable();
+        EXPECT_NO_THROW(host.call("StartCombat", {}, {ref(uninitialized.getCellRef().getFormKey())}, context, {}));
+        EXPECT_EQ(snapshot(), before);
+        EXPECT_TRUE(service.isActionPending(owned, key));
         ASSERT_TRUE(world.killOblivionActor(b, {}));
         const auto afterDeath = snapshot();
         EXPECT_NO_THROW(host.call("StartCombat", {}, {ref(other)}, context, {}));
