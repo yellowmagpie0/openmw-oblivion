@@ -1564,3 +1564,31 @@ All 2,445 engine tests passed in
 `8c193dd7438ad2d06cf2936b03b34f75b79ee0649f4a1a0b2d83447c19e0b9af`
 and runtime SHA-256
 `e7ed644439a554f18e152d340e45e940af1a85479e30a19bbfdf11f13b361250`.
+
+### Cylarne's Scalon trap
+
+In `isles-ulfri-restored-stock-196`, Bendu defended the main passage
+with Ulfri. The battle reached stage 200 and the Flame of Agnon
+reached stage 105. Entering the trap dispatched the Scalon scripts,
+which deferred their authored damage spell. The environmental
+projectile path now handles instant Damage Health and restores
+in-flight projectiles from placed activators.
+
+In `isles-statue-normal-trigger-199`, Bendu opened the gate, armed
+the trap with its room switch and walked into the passage. Both
+statues cast the winning level-one spell `041f73` at the placed
+target `050338`, and both impacts dealt six damage. Bendu left the
+room and saved `ShiveringIslesScalonDamageVerified` with SHA-256
+`558395f8352c8651677834ccb97eca9ff6d34362854adca9e69ad64548788d98`.
+All 2,445 engine and 647 Python tests passed. See
+`cylarne-statue-projectile-engine-01/verification.json` and runtime
+SHA-256 `4992ada4ee01abc77fd3073994066feeebf2ea7cbb49bab10be7c9d10e56b8ab`.
+
+On the alternate course, Bendu scouted both passages, reported the
+lightly defended Underdeep and persuaded Kaneh to take it at stage
+50 in `isles-kaneh-scout-report-200`. On the main course, the next
+checkpoint is `ShiveringIslesDespairAltarWitness` in
+`isles-ulfri-restored-stock-196`. Kaneh's altar Travel package
+`055374` stalled beneath the staircase at Flame stage 105. The
+saved route starts at pathgrid node 88 over her head, with node 89
+on her floor at the foot of the stairs.

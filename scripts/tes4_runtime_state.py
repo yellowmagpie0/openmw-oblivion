@@ -2059,16 +2059,19 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
         previous_projectile = serial
         for key in ("caster", "source", "cell"):
             native_key(projectile[key])
-        placed_fire_source = (projectile["effect_code"] == int.from_bytes(b'FIDG', 'little')
-                              and projectile["caster"].startswith("content:") and projectile["caster"] in reference_keys)
-        if ((projectile["caster"] not in native_keys and not placed_fire_source) or not projectile["source"].startswith("content:")
-                or not projectile["cell"].startswith("content:")):
-            raise RuntimeStateError("Dangling native magic projectile identity")
         if type(projectile["effect_code"]) is not int or projectile["effect_code"] not in {
                 int.from_bytes(b'SHDG', 'little'), int.from_bytes(b'FIDG', 'little'),
                 int.from_bytes(b'CHRM', 'little'), int.from_bytes(b'DGFA', 'little'), int.from_bytes(b'OPEN', 'little'),
-                int.from_bytes(b'CHML', 'little'), int.from_bytes(b'DSPL', 'little')}:
+                int.from_bytes(b'CHML', 'little'), int.from_bytes(b'DSPL', 'little'), int.from_bytes(b'DGHE', 'little')}:
             raise RuntimeStateError("Unsupported native magic projectile effect")
+        placed_damage_source = (projectile["effect_code"] in {
+            int.from_bytes(code, 'little') for code in (b'FIDG', b'SHDG', b'DGHE')
+        } and projectile["caster"].startswith("content:") and projectile["caster"] in reference_keys)
+        if ((projectile["caster"] not in native_keys and not placed_damage_source)
+                or not projectile["source"].startswith("content:") or not projectile["cell"].startswith("content:")):
+            raise RuntimeStateError("Dangling native magic projectile identity")
+        if projectile["effect_code"] == int.from_bytes(b'DGHE', 'little') and not placed_damage_source:
+            raise RuntimeStateError("Native Damage Health projectile requires a placed caster")
         if (projectile["effect_code"] == int.from_bytes(b'OPEN', 'little')
                 and projectile["caster"] != "dynamic:player:0000000000000001"):
             raise RuntimeStateError("Native Open projectile requires a player caster")

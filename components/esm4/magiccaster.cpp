@@ -36,8 +36,10 @@ namespace ESM4
             && mEffectCode != ESM::fourCC("CHRM") && mEffectCode != ESM::fourCC("DGFA")
             && mEffectCode != ESM::fourCC("OPEN") && mEffectCode != ESM::fourCC("CHML")
             && mEffectCode != ESM::fourCC("DSPL") && mEffectCode != ESM::fourCC("FOSP")
-            && mEffectCode != ESM::fourCC("SEFF"))
+            && mEffectCode != ESM::fourCC("SEFF") && mEffectCode != ESM::fourCC("DGHE"))
             throw std::invalid_argument("unsupported native projectile effect");
+        if (mEffectCode == ESM::fourCC("DGHE") && !mCaster.isContent())
+            throw std::invalid_argument("native Damage Health projectile requires a placed caster");
         if (mEffectCode == ESM::fourCC("OPEN") && mCaster != ESM::FormKey::dynamic("player", 1))
             throw std::invalid_argument("native Open projectile requires a player caster");
         if (mEffectCode == ESM::fourCC("FOSP") && mCaster != ESM::FormKey::dynamic("player", 1))

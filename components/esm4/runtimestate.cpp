@@ -2883,7 +2883,7 @@ namespace ESM4
                 || projectile.mEffectCode == ESM::fourCC("DSPL")))
                 throw std::runtime_error("Scripted utility projectiles require TES4 runtime v119");
             const bool placedDamageSource = (projectile.mEffectCode == ESM::fourCC("FIDG")
-                    || projectile.mEffectCode == ESM::fourCC("SHDG"))
+                    || projectile.mEffectCode == ESM::fourCC("SHDG") || projectile.mEffectCode == ESM::fourCC("DGHE"))
                 && projectile.mCaster.isContent() && actorBases.contains(projectile.mCaster);
             if (!id || id >= mNextMagicProjectile || (!nativeActors.contains(projectile.mCaster) && !placedDamageSource))
                 throw std::runtime_error("Dangling native magic projectile caster or serial");

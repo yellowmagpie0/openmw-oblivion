@@ -1126,7 +1126,8 @@ namespace MWWorld
                 || spell.mEffects.size() != 1)
                 return nullptr;
             const auto& effect = spell.mEffects.front();
-            return effect.mId == ESM::fourCC("FIDG") && effect.mRange == 2 && effect.mActorValue == 8
+            return (effect.mId == ESM::fourCC("FIDG") || effect.mId == ESM::fourCC("DGHE"))
+                    && effect.mRange == 2 && effect.mActorValue == 8
                     && effect.mMagnitude && effect.mArea && !effect.mDuration && !effect.mScriptEffect
                 ? &effect : nullptr;
         }
@@ -1544,12 +1545,13 @@ namespace MWWorld
         }
     }
 
-    static int elementalDamageResistance(std::uint32_t effect)
+    static int projectileDamageResistance(std::uint32_t effect)
     {
         switch (effect)
         {
             case ESM::fourCC("FIDG"): return 61;
             case ESM::fourCC("FRDG"): return 62;
+            case ESM::fourCC("DGHE"): return 64;
             case ESM::fourCC("SHDG"): return 68;
             default: return -1;
         }
@@ -1561,8 +1563,10 @@ namespace MWWorld
         if (effects.size() != 1) return {};
         const auto& effect = effects.front();
         const bool fatigue = staff && effect.mId == ESM::fourCC("DGFA");
+        if (effect.mId == ESM::fourCC("DGHE") && (staff || !areaImpact || !effect.mArea))
+            return {};
         const unsigned actorValue = fatigue ? 10 : 8;
-        const int resistance = fatigue ? 64 : elementalDamageResistance(effect.mId);
+        const int resistance = fatigue ? 64 : projectileDamageResistance(effect.mId);
         if (resistance < 0 || effect.mRange != 2 || effect.mDuration || (!fatigue && !areaImpact && effect.mArea)
             || effect.mActorValue != actorValue || effect.mScriptEffect) return {};
         const ESM4::EffectSetting* definition = nullptr;
@@ -3061,13 +3065,14 @@ namespace MWWorld
                 << " recipient=" << actorKey(recipient).serialize() << " magicka=" << magicka;
             return true;
         };
-        const auto applyElementalDamage = [&](const ESM4::MagicProjectileState& projectile, const Ptr& recipient,
+        const auto applyProjectileDamage = [&](const ESM4::MagicProjectileState& projectile, const Ptr& recipient,
                                               const Ptr& attacker, const ESM::FormKey& damageSource) {
-            const auto resistance = elementalDamageResistance(projectile.mEffectCode);
+            const auto resistance = projectileDamageResistance(projectile.mEffectCode);
             if (resistance < 0)
                 throw std::logic_error("native projectile has no damage resistance rule");
-            const float damage = projectile.mMagnitude
-                * std::max(0.f, 1.f - actorValue(recipient, static_cast<std::uint8_t>(resistance)) / 100.f)
+            const float elementScale = resistance == 64 ? 1.f
+                : std::max(0.f, 1.f - actorValue(recipient, static_cast<std::uint8_t>(resistance)) / 100.f);
+            const float damage = projectile.mMagnitude * elementScale
                 * std::max(0.f, 1.f - actorValue(recipient, 64) / 100.f);
             const bool recipientIsPlayer = recipient == player;
             const auto role = recipientIsPlayer ? ESM4::PlayerDamageRole::Victim
@@ -3131,7 +3136,7 @@ namespace MWWorld
                     const auto serial = it->first;
                     if (execution)
                     {
-                        const float damage = applyElementalDamage(projectile, recipient, caster, projectile.mCaster);
+                        const float damage = applyProjectileDamage(projectile, recipient, caster, projectile.mCaster);
                         it = projectiles.erase(it);
                         if (!recipient.getClass().getCreatureStats(recipient).isDead())
                             if (auto* state = findOblivionSavedReference(sMuurine))
@@ -3175,7 +3180,7 @@ namespace MWWorld
             }
             else if (const auto* enchantment = mStore.get<ESM4::Enchantment>().search(projectile.mSource);
                 enchantment && enchantment->mEffects.size() == 1 && enchantment->mEffects.front().mArea
-                && elementalDamageResistance(projectile.mEffectCode) >= 0)
+                && projectileDamageResistance(projectile.mEffectCode) >= 0)
                 instantArea = &enchantment->mEffects.front();
 
             // An activator can aim at a marker without a collision shape.
@@ -3195,7 +3200,7 @@ namespace MWWorld
                     const auto& affected = reflected ? caster : recipient;
                     const auto& attacker = reflected ? recipient : caster;
                     const auto damageSource = reflected ? actorKey(recipient) : flight.mCaster;
-                    const float damage = applyElementalDamage(flight, affected, attacker, damageSource);
+                    const float damage = applyProjectileDamage(flight, affected, attacker, damageSource);
                     if (damage > 0 && attacker == player && affected != player
                         && !affected.getClass().getCreatureStats(affected).isDead())
                         recordOblivionPlayerFactionOffense(affected.getCellRef().getFormKey(), ESM4::FactionFlag::PlayerAttack);
@@ -3488,7 +3493,7 @@ namespace MWWorld
                     && !target.isEmpty() && target.getClass().isActor()
                     && !target.getClass().getCreatureStats(target).isDead())
                 {
-                    const bool reflected = elementalDamageResistance(projectile.mEffectCode) >= 0
+                    const bool reflected = projectileDamageResistance(projectile.mEffectCode) >= 0
                         && reflects(target, caster, projectile.mSource);
                     if (!reflected && absorbs(target, projectile.mSource))
                     {
@@ -3526,7 +3531,7 @@ namespace MWWorld
                         const bool ordinaryDestruction = source
                             && (!winner || (!winner->mDeleted && winner->mRecordType == ESM4::REC_SPEL))
                             && resolveOblivionTargetSpellDamage(mStore, *source).has_value();
-                        const float damage = applyElementalDamage(projectile, target,
+                        const float damage = applyProjectileDamage(projectile, target,
                             reflected ? hit.mHitObject : caster, damageSource);
                         appliedDamage = damage;
                         trainDestruction = ordinaryDestruction && damage > 0;

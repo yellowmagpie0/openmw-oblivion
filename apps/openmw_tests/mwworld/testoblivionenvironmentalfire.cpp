@@ -289,50 +289,67 @@ TEST(OblivionWorldTest, EnvironmentalFirePendingSaveResumesOnlyRemainingDamageAn
     EXPECT_THROW(world.validateOblivionSaveState(saved), std::invalid_argument);
 }
 
-TEST(OblivionWorldTest, EnvironmentalShockFlightRestoresItsActivatorAndWinningSpell)
+TEST(OblivionWorldTest, EnvironmentalDamageFlightRestoresItsActivatorAndWinningSpell)
 {
-    EnvironmentalFireFixture fixture;
-    auto& world = fixture.mWorld;
-    auto& store = world.getStore();
-    constexpr auto shock = ESM::fourCC("SHDG");
-    const auto effectKey = ESM::FormKey::content("headless.esm", 0x982);
-    auto definition = *store.get<ESM4::EffectSetting>().search(effectKey);
-    definition.mEffectCode = shock;
-    definition.mData->mResistanceActorValue = 68;
-    constexpr char model[] = "MagicEffects\\shockBolt.NIF";
-    std::vector<std::uint8_t> data(32);
-    data[30] = 0x80;
-    data[31] = 0x3f;
-    definition.mSubRecords = {
-        {ESM::fourCC("DATA"), false, std::move(data)},
-        {ESM::fourCC("MODL"), false, {std::begin(model), std::end(model)}},
+    struct Case
+    {
+        std::uint32_t mCode;
+        std::uint32_t mArea;
+        int mResistance;
     };
-    store.getWritable<ESM4::EffectSetting>().insertStatic(definition, effectKey);
-    auto spell = *store.get<ESM4::Spell>().search(fixture.mSpellKey);
-    auto& effect = spell.mEffects.front();
-    effect.mId = shock;
-    effect.mMagnitude = 10;
-    effect.mRange = 2;
-    effect.mDuration = 0;
-    store.getWritable<ESM4::Spell>().insertStatic(spell, fixture.mSpellKey);
+    for (const auto& [code, area, resistance] : {Case{ESM::fourCC("SHDG"), 0, 68}, Case{ESM::fourCC("DGHE"), 12, 64}})
+    {
+        SCOPED_TRACE(code);
+        EnvironmentalFireFixture fixture;
+        auto& world = fixture.mWorld;
+        auto& store = world.getStore();
+        const auto effectKey = ESM::FormKey::content("headless.esm", 0x982);
+        auto definition = *store.get<ESM4::EffectSetting>().search(effectKey);
+        definition.mEffectCode = code;
+        definition.mData->mResistanceActorValue = resistance;
+        constexpr char model[] = "MagicEffects\\destruction.NIF";
+        std::vector<std::uint8_t> data(32);
+        data[30] = 0x80;
+        data[31] = 0x3f;
+        definition.mSubRecords = {
+            {ESM::fourCC("DATA"), false, std::move(data)},
+            {ESM::fourCC("MODL"), false, {std::begin(model), std::end(model)}},
+        };
+        store.getWritable<ESM4::EffectSetting>().insertStatic(definition, effectKey);
+        auto spell = *store.get<ESM4::Spell>().search(fixture.mSpellKey);
+        auto& effect = spell.mEffects.front();
+        effect.mId = code;
+        effect.mArea = area;
+        effect.mMagnitude = 10;
+        effect.mRange = 2;
+        effect.mDuration = 0;
+        store.getWritable<ESM4::Spell>().insertStatic(spell, fixture.mSpellKey);
 
-    auto save = world.captureOblivionRuntimeState();
-    ESM4::MagicProjectileState flight;
-    flight.mCaster = fixture.mSourceKey;
-    flight.mSource = fixture.mSpellKey;
-    flight.mCell = save.mPlayer.mCell;
-    flight.mEffectCode = shock;
-    flight.mMagnitude = 10;
-    flight.mVelocity = {0, 1000, 0};
-    flight.mMaximumDistance = 10000;
-    flight.mModel = model;
-    save.mNativeMagicProjectiles.emplace(1, flight);
-    save.mNextMagicProjectile = 2;
-    const auto restored = ESM4::RuntimeState::deserializeBinary(save.serializeBinary());
-    EXPECT_NO_THROW(world.validateOblivionSaveState(restored));
+        auto save = world.captureOblivionRuntimeState();
+        ESM4::MagicProjectileState flight;
+        flight.mCaster = fixture.mSourceKey;
+        flight.mSource = fixture.mSpellKey;
+        flight.mCell = save.mPlayer.mCell;
+        flight.mEffectCode = code;
+        flight.mMagnitude = 10;
+        flight.mVelocity = {0, 1000, 0};
+        flight.mMaximumDistance = 10000;
+        flight.mModel = model;
+        save.mNativeMagicProjectiles.emplace(1, flight);
+        save.mNextMagicProjectile = 2;
+        const auto restored = ESM4::RuntimeState::deserializeBinary(save.serializeBinary());
+        EXPECT_NO_THROW(world.validateOblivionSaveState(restored));
 
-    ++save.mNativeMagicProjectiles.at(1).mMagnitude;
-    EXPECT_THROW(world.validateOblivionSaveState(save), std::invalid_argument);
+        ++save.mNativeMagicProjectiles.at(1).mMagnitude;
+        EXPECT_THROW(world.validateOblivionSaveState(save), std::invalid_argument);
+
+        if (area)
+        {
+            effect.mArea = 0;
+            store.getWritable<ESM4::Spell>().insertStatic(spell, fixture.mSpellKey);
+            EXPECT_THROW(world.validateOblivionSaveState(restored), std::invalid_argument);
+        }
+    }
 }
 
 TEST(OblivionWorldTest, EnvironmentalFireLethalTickKeepsEnvironmentalDeathOwnershipAndCannotReplay)
