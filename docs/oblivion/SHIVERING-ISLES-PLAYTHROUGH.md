@@ -2226,3 +2226,20 @@ conversation state.
 Runtime `50dd711bac1ee819b8480164e58b517bc2a39da80ca8bf66fa098b0287c67494`
 passed all 2,450 engine and 3,371 component tests in
 `xeddefen-scenery-integration-01/verification.json`.
+
+## Reloading during Shelden's Fales conversation
+
+An original-game fixture kept `SheldenCutoff` at 3 after a warm load
+and a cold restart with the first bark trigger still enabled. In replay
+289, the fork reran that trigger's `OnLoad`, reset the saved value to 2,
+and played the first line again at the gate. Receiving `OnLoad` again
+on a later visit remains supported.
+
+Replay 294 cold-loaded the same campaign save with the first line
+already heard. It played the next line `079b66` and advanced the scene
+to 5. Replay 295 cold-loaded that result and walked south past the
+alternate trigger. The value stayed at 5 and neither line replayed.
+The independent save inspection is `xeddefen-fales-onload-audit-294-295.txt`.
+Runtime `123a2a062f1276ef504a602ca499b2a423315cddbf740894d767a0af473c0152`
+passed all 2,450 engine and 3,371 component tests in
+`xeddefen-onload-integration-01/verification.json`.

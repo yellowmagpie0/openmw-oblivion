@@ -1524,10 +1524,12 @@ namespace MWWorld
                         [](const auto& entry) { return Misc::StringUtils::ciEqual(entry.mEvent, "onload"); }))
                     return false;
                 Instance& instance = instanceFor(*program, self);
-                // OnLoad belongs to each stay in the active scene. The save retains
-                // locals and dispatch history, while a fresh scene starts a new stay.
+                // Restoring the saved scene continues its current visit. A later
+                // return after the reference leaves the active scene starts a new visit.
                 const auto previous = instance.mLastLoadedUpdate;
                 instance.mLastLoadedUpdate = mObjectUpdate;
+                if (!previous && mObjectUpdate == 1 && instance.mOnLoadFired)
+                    return false;
                 if (previous && mObjectUpdate - *previous <= 1)
                     return false;
                 instance.mOnLoadFired = true;
