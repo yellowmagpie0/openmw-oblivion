@@ -2619,10 +2619,13 @@ namespace MWWorld
     void OblivionScriptManager::updateMazaddhaAppointment()
     {
         const auto quest = mQuests.find(sLadyOfParanoia);
-        if (quest == mQuests.end() || !quest->second.mRunning || quest->second.mStage < 80
-            || quest->second.mStage >= 100 || !std::ranges::binary_search(quest->second.mCompletedStages, 80))
+        if (quest == mQuests.end() || !quest->second.mRunning
+            || !std::ranges::binary_search(quest->second.mCompletedStages, 80)
+            || std::ranges::binary_search(quest->second.mCompletedStages, 100))
             return;
 
+        // Herdir can obtain Nelrene's confession (110) before the player has
+        // collected the proof (100). The appointment is still pending.
         static const auto mazaddha = ESM::FormKey::content("oblivion.esm", 0x01586b);
         const auto agreementDay = loadScriptLocal(sLadyOfParanoia, "DayCheck");
         if (mWorld.getOblivionReferenceEnabled(mazaddha, referenceQueryIndex()).value_or(false))

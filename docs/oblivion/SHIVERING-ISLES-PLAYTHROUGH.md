@@ -90,10 +90,11 @@ entered and left Ma'zaddha's home. Bendu then reached stage 55 by
 questioning Ma'zaddha in the street. Bhisha revealed the rendezvous,
 and Bendu heard the full conversation from cover. He promised
 Ma'zaddha immunity in the taphouse, then obtained Nelrene's confession
-before finding the evidence. The main course is at stage 110 with
-the exterior door still locked after the appointment time.
-Continue from `ShiveringIslesEarlyConfessionAppointmentLocked`
-in `isles-main-nelrene-exterior-landing-172`.
+before finding the evidence. Bendu entered Ma'zaddha's house after
+the appointment repair and discovered the body. The main course is
+at stage 110 with stage 92 recorded. Continue from
+`ShiveringIslesEarlyConfessionBodyRecovered` in
+`isles-main-early-confession-door-recovery-176`.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -1365,10 +1366,37 @@ and `bff644a16bd6197eaa47e0e3b0e3d734cfef6bb527d37658b5f7c591b14763c3`.
 The final build preserved the authored marker cell for same-grid
 landings. In `isles-main-nelrene-landing-boundary-175`, Nelrene again
 crossed into the correct exterior cell and the route continued to
-Crucible Lower.
+Crucible Lower, where the conversation advanced stage 70. The normal
+save `ShiveringIslesRendezvousAfterLandingFinal` has SHA-256
+`364b4b74bbc1504d7fe20f40e35ebd1a209407f8fc4255a4c723264e61bc0ed9`.
 
 The final runtime SHA-256 was
 `8a62c0a0baf9792078e8e1eab82d5a1123c9e5bb44313f141becae76c8b29a90`.
 All 2,443 engine tests passed with source fingerprint
 `6babbd735fb76aea03cb3948639d0f0d8143dec9310e125d3432de54e936f1f4`.
 See `lady-execution-load-obelisk-landing-engine-03/verification.json`.
+
+### The appointment after an early confession
+
+Bendu promised Ma'zaddha immunity and then used Herdir to question
+Nelrene three times. Her authored confession `080d7e` set stage 110
+before Bendu collected the evidence at stage 100. The appointment
+handler had used the highest stage as its cutoff. At 01:47 the
+interior door was unlocked, but attempting the exterior door still
+opened the lockpick interface. Bendu cancelled without using a pick.
+`ShiveringIslesEarlyConfessionAppointmentLocked` has SHA-256
+`3f2c40614c14a0924917f895ed7e6dece1f0b3ba59ce19f0df085810dc771ff3`.
+
+The handler now checks whether Bendu completed the evidence stage.
+The blocked save resumed in `isles-main-early-confession-door-recovery-176`.
+`isles-early-confession-midnight-177` repeated the wait from before
+midnight. Both runs crossed the front door and recorded body discovery
+at stage 92 while retaining stage 110. The normal save SHA-256 values are
+`303a065be0daab2d14267d7acca15a9bd6992372d39e3923478aca118f2a314f` and
+`3062967b1a631b1010455b3fc929883f9b368dfa46cc62fb713222472583d8b8`.
+
+The runtime SHA-256 was
+`a6b8036c77f41ac4b170b245a891fb1dd1723572b75e4a6b2cccd6b6cff51932`.
+All 2,443 engine tests passed with source fingerprint
+`06d6c40597d80d5deeca02789d821e15b9c85064d8a24973c85b43313206ef99`.
+See `lady-early-confession-appointment-engine-01/verification.json`.
