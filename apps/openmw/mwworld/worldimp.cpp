@@ -10618,6 +10618,30 @@ namespace MWWorld
             }
             const osg::Vec3f cameraForward
                 = mRendering->getCamera()->getOrient() * osg::Vec3f(0.f, 1.f, 0.f);
+            if (!inGui && ignorePlayer && mPhysics)
+            {
+                const auto ragdolls = mPhysics->actorRagdollOwners();
+                if (!ragdolls.empty())
+                {
+                    // The render pick can miss a deformed corpse. Test its
+                    // current bodies with world occlusion and skip the actor
+                    // capsules, which can still be at the original positions.
+                    std::vector<ConstPtr> ignoredCapsules(ragdolls.begin(), ragdolls.end());
+                    ignoredCapsules.push_back(getPlayerConstPtr());
+                    const int mask = ignoreTerrain ? MWPhysics::CollisionType_Default & ~MWPhysics::CollisionType_HeightMap
+                                                   : MWPhysics::CollisionType_Default;
+                    const auto hit = mPhysics->castRay(cameraPosition, cameraPosition + cameraForward * maxDistance,
+                        ignoredCapsules, {}, mask);
+                    const auto& corpse = hit.mHitObject;
+                    if (!corpse.isEmpty() && corpse != getPlayerPtr() && std::ranges::find(ragdolls, corpse) != ragdolls.end()
+                        && !corpse.mRef->isDeleted() && corpse.getRefData().isEnabled()
+                        && corpse.getClass().getCreatureStats(corpse).isDead() && corpse.getClass().hasToolTip(corpse))
+                    {
+                        mDistanceToFocusObject = (hit.mHitPos - cameraPosition).length() - camDist;
+                        return corpse;
+                    }
+                }
+            }
             float bestScore = 0.9f;
             for (CellStore* cell : mWorldScene->getActiveCells())
             {

@@ -92,9 +92,9 @@ and Bendu heard the full conversation from cover. He promised
 Ma'zaddha immunity in the taphouse, then obtained Nelrene's confession
 before finding the evidence. Bendu entered Ma'zaddha's house after
 the appointment repair and discovered the body. The main course is
-at stage 110 with stage 92 recorded. Continue from
-`ShiveringIslesEarlyConfessionBodyRecovered` in
-`isles-main-early-confession-door-recovery-176`.
+at stage 110 with the key, shortsword and note acquired. Continue
+from `ShiveringIslesMainProofAfterEarlyConfession` in
+`isles-main-corpse-physical-focus-178` and question Muurine.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -1400,3 +1400,28 @@ The runtime SHA-256 was
 All 2,443 engine tests passed with source fingerprint
 `06d6c40597d80d5deeca02789d821e15b9c85064d8a24973c85b43313206ef99`.
 See `lady-early-confession-appointment-engine-01/verification.json`.
+
+### Looting Ma'zaddha's displaced corpse
+
+The visible corpse moved away from its placed coordinates. Aiming at
+its torso returned empty focus on the old build. The fallback now tests
+the ragdoll's current collision bodies along the crosshair ray, with
+world geometry still able to block the test.
+
+In `isles-main-corpse-physical-focus-178`, Bendu cold-loaded the saved
+corpse pose, approached the body, and opened its inventory by pointing at
+the visible torso. He took the cupboard key, unlocking the evidence
+cupboard and collecting the shortsword and note. He read the note,
+which corroborated Nelrene's testimony about Muurine. The normal saves
+`ShiveringIslesCupboardKeyFromDisplacedBody` and
+`ShiveringIslesMainProofAfterEarlyConfession` have SHA-256
+`9d5e2eed0bc896e0056ab8c23f37887b4a0219f46c663895e5d6b408acec079a` and
+`3ee24ea342dcac7e4242889d5d6095670e0a20b903ce2f5d2967898c5827264e`.
+
+The runtime SHA-256 was
+`c8470e5c7d01a692bf7f63aeaa78f8eb848e956388e97e431fdc9ee1f4c9b843`.
+All 2,443 engine tests passed with source fingerprint
+`3efe74b0936837290e35d969799414009fdeac489e66855dbac25ad29af1fc0a`.
+See `lady-corpse-focus-engine-01/verification.json`. The body still
+drifted before settling. Nelrene appeared without her authored
+leveled uniform on the daylight guard package.
