@@ -561,6 +561,26 @@ namespace MWMechanics
             }
         }
 
+        bool retireExpiredHerdirHold(ESM4::RuntimeActorAiState& state,
+            std::optional<ESM4::PackageCandidate>& overridePackage, MWWorld::OblivionScriptManager* scripts)
+        {
+            static const auto hold = ESM::FormKey::content("oblivion.esm", 0x07ff29);
+            if (state.mScriptPackage != hold || scripts == nullptr)
+                return false;
+            // The effect script releases its hold through Herdir's locals.
+            // The PACK has no conditions of its own and must resume the
+            // witness's schedule even when restored from an older save.
+            static const ObScript::ReferenceValue herdir{ ESM::FormKey::content("oblivion.esm", 0x01359e), {} };
+            const auto target = scripts->loadMember(herdir, "TargetRef", {});
+            const auto* witness = std::get_if<ObScript::ReferenceValue>(&target);
+            if (witness && witness->mKey == state.mActor
+                && ObScript::asBoolean(scripts->loadMember(herdir, "TortureHold", {})))
+                return false;
+            state.mScriptPackage = {};
+            overridePackage.reset();
+            return true;
+        }
+
         bool reevaluateWaitingAmbush(const ESM4::RuntimeActorAiState& state, const ESM4::AIPackage* package)
         {
             return package && state.mPackageType == ESM4::AIPackageType::Ambush
@@ -5763,6 +5783,8 @@ namespace MWMechanics
 
     void OblivionAiService::executeUnloadedFixedStep(LiveActor& live, float duration)
     {
+        if (retireExpiredHerdirHold(live.mState, live.mScriptPackage, mWorld.getOblivionScriptManager()))
+            selectUnloaded(live, true);
         if (live.mState.mPhase == ESM4::PackagePhase::ReadyForDialogue
             && live.mState.mPackageType == ESM4::AIPackageType::Wander
             && live.mState.mTarget == ESM::FormKey::dynamic("player", 1))
@@ -8340,7 +8362,9 @@ namespace MWMechanics
             live.mForeignRouteTarget.reset();
             live.mRouteDoor.reset();
         }
-        if (live.mNeedsSelection)
+        if (retireExpiredHerdirHold(live.mState, live.mScriptPackage, mWorld.getOblivionScriptManager()))
+            select(actor, live, true);
+        else if (live.mNeedsSelection)
             select(actor, live);
         if (const auto* scripts = mWorld.getOblivionScriptManager(); scripts && scripts->isUnconscious(live.mState.mActor))
         {

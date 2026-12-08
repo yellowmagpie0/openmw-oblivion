@@ -60,9 +60,10 @@ after another earned dose.
 
 The Syl-first branch reached stage 60 in Crucible. Herdir caught up
 after being stranded at a locked door, Ma'zaddha refused to talk, and
-Caldana revealed the nighttime meeting. Continue from
-`ShiveringIslesCaldanaRevealedTheMeeting` in
-`isles-lady-herdir-retarget-148` and test recovery if Bendu is seen.
+Caldana revealed the nighttime meeting. Both conspirators resumed
+their meeting packages after the hold repair. Continue from
+`ShiveringIslesMeetingApproaches` in
+`isles-lady-meeting-release-149` and test recovery if Bendu is seen.
 The Addiction-first course has recruited Herdir and verified that Anya
 withholds her testimony when questioned without him.
 
@@ -1060,3 +1061,25 @@ The runtime SHA-256 was
 All 2,443 engine tests passed with source fingerprint
 `d00c9dbb3318624248491e355fddadc99e0d1b4994b760ed3843b3c21fab1297`.
 See `lady-follow-retarget-engine-01/verification.json`.
+
+### Resuming the nighttime rendezvous
+
+Ma'zaddha kept the scripted hold package `07ff29` after Caldana's
+testimony. The hold package has no conditions and the spell's finish
+script clears Herdir's ownership locals. At 00:47, Ma'zaddha was still
+on the rooftop while Nelrene had reached the lower street. See the
+normal save `ShiveringIslesMeetingBlockedByTortureHold`.
+
+A fresh process loaded that save, cleared the expired holds on
+Ma'zaddha and Caldana, and selected Ma'zaddha's authored midnight
+rendezvous package `081180`. He descended from the rooftop to the
+lower lane. Nelrene continued to her meeting position after Bendu
+stepped away. The progress save `ShiveringIslesMeetingApproaches`
+retains stage 60, Ma'zaddha's route, and Nelrene within 60 units of her
+marker. The eavesdropping dialogue remains to be verified.
+
+The runtime SHA-256 was
+`c205e054b811751d7c57f395bcb078708fee97b4535a208e1498061583b9bdab`.
+All 2,443 engine tests passed with source fingerprint
+`1392cb85613f597c87689d95458a0a7ec5e1d4fd3e487aef8ab4685c69177866`.
+See `lady-release-hold-engine-01/verification.json`.
