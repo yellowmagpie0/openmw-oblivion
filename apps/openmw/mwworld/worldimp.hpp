@@ -1074,7 +1074,8 @@ namespace MWWorld
         // successful commit advances by the entire group, including exhaustion.
         std::unique_ptr<PreparedOblivionDynamicReferenceKey> prepareOblivionDynamicReferenceKeys(std::size_t count);
         void validateOblivionSpawn(const ESM4::RuntimeReferenceState& reference) const;
-        ESM::FormKey placeOblivionActorAt(const Ptr& anchor, const ESM::FormKey& base, bool copyInventory = false);
+        ESM::FormKey placeOblivionActorAt(const Ptr& anchor, const ESM::FormKey& base, bool copyInventory = false,
+            std::optional<ESM::Position> position = std::nullopt);
         std::optional<ESM::FormKey> placeOblivionItemAt(
             const Ptr& anchor, const ESM::FormKey& base, const Ptr& source = {}, int count = 1);
 

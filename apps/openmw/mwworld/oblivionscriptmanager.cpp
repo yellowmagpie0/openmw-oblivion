@@ -4266,16 +4266,28 @@ namespace MWWorld
         if (name == "placeatme")
         {
             const auto base = keyFromValue(argument(0));
-            if (!base || arguments.size() > 4
-                || (arguments.size() > 1 && ObScript::asInteger(argument(1)) != 1)
-                || (arguments.size() > 2 && ObScript::asNumber(argument(2)) != 0)
-                || (arguments.size() > 3 && ObScript::asInteger(argument(3)) != 0))
-                throw ObScript::RuntimeError("OBSV109",
-                    "Native PlaceAtMe currently requires one reference at its marker without offsets", name);
+            const auto count = arguments.size() > 1 ? ObScript::asInteger(argument(1)) : 1;
+            const auto distance = arguments.size() > 2 ? ObScript::asNumber(argument(2)) : 0.0;
+            const auto direction = arguments.size() > 3 ? ObScript::asInteger(argument(3)) : 0;
+            if (!base || arguments.size() > 4 || count != 1 || !std::isfinite(distance) || distance < 0
+                || distance > std::numeric_limits<float>::max() || direction < 0 || direction > 3)
+                throw ObScript::RuntimeError("OBSV109", "Invalid native PlaceAtMe reference or offset", name);
             const Ptr anchor = objectPtr();
-            if (const auto item = mWorld.placeOblivionItemAt(anchor, *base))
-                return ObScript::ReferenceValue{*item, {}};
-            return ObScript::ReferenceValue{mWorld.placeOblivionActorAt(anchor, *base), {}};
+            if (distance == 0)
+            {
+                if (const auto item = mWorld.placeOblivionItemAt(anchor, *base))
+                    return ObScript::ReferenceValue{*item, {}};
+                return ObScript::ReferenceValue{mWorld.placeOblivionActorAt(anchor, *base), {}};
+            }
+            if (anchor.isEmpty())
+                throw ObScript::RuntimeError("OBSV109", "Native PlaceAtMe has no reference for the offset", name);
+            auto position = anchor.getRefData().getPosition();
+            // Front, back, left, and right are relative to the marker's heading.
+            const std::array angles{0.0, osg::PI, -osg::PI_2, osg::PI_2};
+            const double angle = position.rot[2] + angles[static_cast<std::size_t>(direction)];
+            position.pos[0] += static_cast<float>(std::sin(angle) * distance);
+            position.pos[1] += static_cast<float>(std::cos(angle) * distance);
+            return ObScript::ReferenceValue{mWorld.placeOblivionActorAt(anchor, *base, false, position), {}};
         }
         if (name == "moveto" || name == "movetomarker")
         {

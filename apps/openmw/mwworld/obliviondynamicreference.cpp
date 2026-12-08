@@ -20,8 +20,10 @@
 #include <components/esm4/loadfact.hpp>
 #include <components/esm4/loadscpt.hpp>
 #include <components/esm4/runtimestate.hpp>
+#include <components/misc/constants.hpp>
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <limits>
 #include <stdexcept>
 
@@ -275,12 +277,27 @@ namespace MWWorld
         return key;
     }
 
-    ESM::FormKey World::placeOblivionActorAt(const Ptr& anchor, const ESM::FormKey& base, bool copyInventory)
+    ESM::FormKey World::placeOblivionActorAt(const Ptr& anchor, const ESM::FormKey& base, bool copyInventory,
+        std::optional<ESM::Position> position)
     {
         if (mGameProfile != ESM::GameProfile::Oblivion || mPendingOblivionRuntimeState
             || anchor.isEmpty() || !anchor.isInCell() || anchor.mRef->isDeleted()
             || !mWorldScene || !mWorldScene->isCellActive(*anchor.getCell()))
             throw std::invalid_argument("Native PlaceAtMe requires a resident marker in an active cell");
+        CellStore* cell = anchor.getCell();
+        if (position && (!std::isfinite(position->pos[0]) || !std::isfinite(position->pos[1])))
+            throw std::invalid_argument("Native PlaceAtMe offset produces a nonfinite position");
+        if (position && cell->isExterior())
+        {
+            constexpr double extent = double(std::numeric_limits<int>::max()) * Constants::ESM4CellSizeInUnits;
+            if (!(std::abs(position->pos[0]) < extent && std::abs(position->pos[1]) < extent))
+                throw std::invalid_argument("Native PlaceAtMe offset exceeds the exterior coordinate range");
+            const auto location = ESM::positionToExteriorCellLocation(
+                position->pos[0], position->pos[1], cell->getCell()->getWorldSpace());
+            cell = &mWorldModel.getExterior(location);
+            if (!mWorldScene->isCellActive(*cell))
+                throw std::invalid_argument("Native PlaceAtMe requires an active destination cell");
+        }
         const ESM::FormKeyResolver resolver(mContentFiles);
         const auto requested = resolver.toFormId(base);
         if (!requested)
@@ -314,7 +331,7 @@ namespace MWWorld
             throw std::invalid_argument("Native PlaceAtMe currently requires a winning NPC or creature");
         if (actorTemplate && actorTemplate->mNpc != (npc != nullptr))
             throw std::invalid_argument("Native spawn template and selected actor have different types");
-        const auto* cellId = anchor.getCell()->getCell()->getId().getIf<ESM::FormId>();
+        const auto* cellId = cell->getCell()->getId().getIf<ESM::FormId>();
         if (!cellId)
             throw std::invalid_argument("Native PlaceAtMe marker has no original cell identity");
         if (!mOblivionRuntimeState)
@@ -328,8 +345,8 @@ namespace MWWorld
         placed.mParentKey = resolver.toFormKey(*cellId);
         placed.mBaseObj = *selected;
         placed.mBaseKey = resolver.toFormKey(*selected);
-        placed.mPos = anchor.getRefData().getPosition();
-        auto insertion = prepareSavedNativeReference(mStore, *anchor.getCell(), placed);
+        placed.mPos = position.value_or(anchor.getRefData().getPosition());
+        auto insertion = prepareSavedNativeReference(mStore, *cell, placed);
         const Ptr actor = insertion->get();
         const std::array<Ptr, 1> inserted{actor};
         auto registry = mWorldModel.preparePtrReplacement({}, inserted);

@@ -48,11 +48,11 @@ advice. The alternate save `ShiveringIslesKithlanDunrootAdvice` in
 `isles-addiction-kithlan-121` reached stage 30 after using Voice of the
 Emperor to gain Kithlan's confidence. Both advisors revealed Dunroot
 Burrow. The main course defeated the Elytra outside Dunroot and entered
-the Burrow after taking Felldew. Continue from
-`ShiveringIslesDunrootBurrowEntered` in `isles-addiction-felldew-candidate-123`.
-The outside recovery branch still needs a replacement Elytra after the
-first one dies. In the baseline, the barrier script reaches the respawn
-timer and repeatedly rejects its authored `PlaceAtMe` arguments.
+the Burrow after taking Felldew. The recovery branch earned a dose from
+the replacement Elytra and entered as well. The main course reached Kelp
+Fen at stage 45. Continue from `ShiveringIslesDunrootKelpFenEntered` in
+`isles-addiction-felldew-candidate-123`. The current build defers the two
+final withdrawal abilities, which reduce Health as well as attributes.
 
 `ShiveringIslesDementiaGateArrival` in `isles-dementia-crossing-52`
 retains the first crossing. `ShiveringIslesManiaEntry` in
@@ -852,3 +852,28 @@ the Burrow and reset euphoria while stage 45 remained recorded. See
 All 2,441 engine and 3,367 component tests passed in
 `felldew-ingestion-engine-components-02/verification.json` on source
 fingerprint `187dc1273120ecc3ceeddf3fc317d5d6f29e01975153fbfd530cc9f652ad1abe`.
+
+### Replacement Elytra
+
+After the starting Elytra died, the original barrier reset its guard
+flag when the timer expired. See `original-dunroot-guard-timer-elapsed.jpg`
+in the original-game probe. The baseline fork repeatedly rejected the
+script's directional `PlaceAtMe` at the same point. Native actor placement
+now applies the authored direction and distance before publishing the
+new reference.
+
+The recovered route cold-loaded the earned save from just after the
+first guard died. Bendu carried no Felldew. The barrier spawned one
+replacement at its authored marker and cleared the guard flag. A cold
+load restored that same replacement. Bendu defeated it, harvested its
+Felldew, and used it to open the membrane and reach stage 40. The first
+corpse retained its original dose. The replacement's death restarted
+the timer. See `ShiveringIslesDunrootReplacementSpawned.json`,
+`ShiveringIslesDunrootReplacementCold.json`, and
+`ShiveringIslesReplacementFelldewEntered.json`.
+
+The replacement runtime SHA-256 was
+`2e0d270a8f54942dc67fe76d8d71e23fd389b64aed9bbe17f5ca8c96dfc1b732`.
+All 3,367 component tests passed in
+`dunroot-respawn-components-01/verification.json` on source fingerprint
+`f79714c4ea0a7bf8b36f4b78a4fab6b320f83cc6cb188dd5102cb0c6eedc8917`.
