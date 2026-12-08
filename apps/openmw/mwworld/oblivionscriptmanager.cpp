@@ -135,6 +135,8 @@ namespace MWWorld
         constexpr char SelectedIdleGroup[] = "obscript.selected_idle_group";
         constexpr char ActorAlphaKey[] = "obscript.actor_alpha";
         const auto sLadyOfParanoia = ESM::FormKey::content("oblivion.esm", 0x01351b);
+        const auto sMuurine = ESM::FormKey::content("oblivion.esm", 0x013bc6);
+        const auto sExecutionShock = ESM::FormKey::content("oblivion.esm", 0x08173b);
 
         // Formatting arguments precede the literal button labels. Consume the
         // placeholders before handing the remaining labels to the existing UI.
@@ -1968,6 +1970,25 @@ namespace MWWorld
             updateSummonHaskill(secondsPassed);
             updateHerdirTorture(secondsPassed);
             updateMazaddhaAppointment();
+            if (const auto quest = mQuests.find(sLadyOfParanoia);
+                quest != mQuests.end() && quest->second.mRunning && quest->second.mStage == 130)
+            {
+                static const auto syl = ESM::FormKey::content("oblivion.esm", 0x0131c5);
+                const auto prisoner = ptrFor(sMuurine);
+                // Older builds consumed the switch's timer after deferring all
+                // three Cast commands. Resume at that discharge boundary.
+                if (!prisoner.isEmpty() && prisoner.isInCell()
+                    && mWorld.mWorldScene->isCellActive(*prisoner.getCell())
+                    && prisoner.getRefData().isEnabled() && !prisoner.getClass().getCreatureStats(prisoner).isDead()
+                    && numericScriptValue(loadScriptLocal(syl, "Speech")) == -1
+                    && std::ranges::none_of(mWorld.mOblivionRuntimeState->mNativeMagicProjectiles,
+                        [](const auto& entry) { return entry.second.mSource == sExecutionShock; }))
+                {
+                    for (const auto name : { "SE05SpellMarker1", "SE05SpellMarker2", "SE05SpellMarker3" })
+                        if (const auto marker = mStore.findEsm4FormKey(name))
+                            mWorld.castOblivionEnvironmentalFire(ptrFor(*marker), sExecutionShock, sMuurine);
+                }
+            }
         }
         const auto frameEvent = gameMode ? "gamemode" : "menumode";
         for (const auto& [questKey, scriptKey] : mQuestScripts)
@@ -5368,6 +5389,11 @@ namespace MWWorld
         if (name == "isspelltarget")
         {
             const auto spell = keyFromValue(argument(0));
+            if (spell == sExecutionShock && objectKey() == sMuurine)
+            {
+                const auto* state = mWorld.findOblivionSavedReference(sMuurine);
+                return std::int64_t(state && state->mCustomState.contains("obscript.execution_shock_hit"));
+            }
             const auto* combat = mWorld.getOblivionCombatService();
             const auto* values = combat ? combat->findActorValues(ESM4::runtimeReferenceKey(objectKey())) : nullptr;
             if (spell && objectPtr() == mWorld.getPlayerPtr() && mWorld.mOblivionRuntimeState

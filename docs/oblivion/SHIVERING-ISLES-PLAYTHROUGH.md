@@ -74,7 +74,10 @@ toward the corpse. Bendu used its key, then took Nelrene's shortsword
 and read Ma'zaddha's note in `isles-lady-appointment-corpse-diagnostic-161`.
 Bendu confronted Nelrene with her shortsword. She named Muurine at
 stage 110. Muurine confessed at the taphouse, then Syl sent Bendu
-to the torture chamber at stage 130.
+to the torture chamber at stage 130. Syl's switch worked on the
+repaired build and the Syl-first course reached stage 200.
+`ShiveringIslesLadyCompletedFromSylSwitch` retains that result.
+*Addiction* remains at stage 5 on this branch.
 The discovery replay reached stage 65 and recovered the next night.
 `ShiveringIslesSecondNightMeetingComplete` in
 `isles-lady-discovered-warm-158` retains stage 70 after both actors
@@ -1256,6 +1259,37 @@ The repaired runtime SHA-256 was
 All 2,443 engine tests passed with source fingerprint
 `735eb40074aff3860f2ff5f7fac59966d74e06d7b2100268ae2ae0958979acbc`.
 See `lady-corpse-ai-engine-01/verification.json`.
+
+### Syl's verdict
+
+Syl addressed Muurine at the cage, walked to the switch and activated
+it in `isles-lady-appointment-corpse-diagnostic-161`. The switch ran
+its timer, but all three marker casts were deferred. The save
+`ShiveringIslesExecutionSwitchMagicDeferred` retains stage 130 with
+the switch open and Muurine alive.
+
+The repair launches the authored shock spell from the three chamber
+markers. The projectiles follow the scene's named recipient and use
+native shock damage on contact. A surviving target exposes the hit to
+the authored script. The repair also resumes a spent switch from the
+older save when the prisoner is alive and no shock is in flight.
+
+In `isles-lady-execution-legacy-shock-165` the older save resumed
+the discharge and reached stage 200 through Syl's automatic greeting.
+In `isles-lady-execution-native-switch-166` Syl gave her speech, used
+the switch, and the button script launched all three spells. The
+greeting completed the quest in both runs. Both normal saves contain
+Ruin's Edge, the enabled trophy and Muurine's death, with Nelrene
+disabled. `ShiveringIslesLadyCompletedFromSylSwitch` has SHA-256
+`f6110e2324facfa8c996b21bc3d4bdc4ba1da8415faae85cc5312d587b962f98`.
+
+The runtime SHA-256 was
+`ca9e01bec876624e8887c6dfad7315d4021093e62d7a5d76c7ac4a79c9cbb052`.
+All 2,443 engine tests passed with source fingerprint
+`aa4f234ab89590799c69ab65d1ed99505752b61805e318928b0c88c7d8044181`.
+See `lady-execution-shock-engine-01/verification.json`. The handoff
+to Order obelisks reached stage 50 and encountered `ClearOwnership`
+in two authored activation scripts.
 
 The runtime SHA-256 was
 `c205e054b811751d7c57f395bcb078708fee97b4535a208e1498061583b9bdab`.

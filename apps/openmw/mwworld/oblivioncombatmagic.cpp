@@ -1110,6 +1110,16 @@ namespace MWWorld
 
         std::optional<OblivionTargetDamage> environmentalProjectile(const ESMStore& store, const ESM4::Spell& spell);
 
+        const auto sMuurine = ESM::FormKey::content("oblivion.esm", 0x013bc6);
+
+        bool isExecutionShock(const ESM::FormKey& caster, const ESM::FormKey& spell)
+        {
+            static const auto shock = ESM::FormKey::content("oblivion.esm", 0x08173b);
+            static const std::array markers{ ESM::FormKey::content("oblivion.esm", 0x08173a),
+                ESM::FormKey::content("oblivion.esm", 0x081739), ESM::FormKey::content("oblivion.esm", 0x081791) };
+            return spell == shock && std::ranges::find(markers, caster) != markers.end();
+        }
+
         const ESM4::SpellEffect* instantEnvironmentalArea(const ESM4::Spell& spell)
         {
             if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 0
@@ -1255,37 +1265,42 @@ namespace MWWorld
     bool World::castOblivionEnvironmentalFire(const Ptr& source, const ESM::FormKey& spell,
         const ESM::FormKey& target)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || source.isEmpty()
-            || source.getClass().getType() != ESM::REC_ACTI4 || source.mRef->isDeleted() || !mOblivionCombat)
+        if (mGameProfile != ESM::GameProfile::Oblivion || source.isEmpty() || source.mRef->isDeleted() || !mOblivionCombat)
+            return false;
+        const auto key = source.getCellRef().getFormKey();
+        const bool execution = isExecutionShock(key, spell);
+        if (source.getType() != ESM::REC_ACTI4 && !execution)
             return false;
         const auto targetKey = ESM4::runtimeReferenceKey(target);
+        if (execution && targetKey != sMuurine)
+            return false;
         const bool targetsPlayer = targetKey == ESM::FormKey::dynamic("player", 1);
+        const bool targetsActor = targetsPlayer || execution;
         const auto recipient = targetsPlayer ? getPlayerPtr()
             : mOblivionAi ? mOblivionAi->resolveReference(targetKey) : Ptr();
         if (recipient.isEmpty() || (!targetsPlayer
-                && (recipient.getType() != ESM::REC_ACTI4 || recipient.mRef->isDeleted()
+                && (recipient.getType() != (execution ? ESM::REC_NPC_4 : ESM::REC_ACTI4) || recipient.mRef->isDeleted()
                     || !recipient.isInCell() || !source.isInCell() || source.getCell() != recipient.getCell())))
             return false;
 
         const auto* definition = mStore.get<ESM4::Spell>().search(spell);
         const auto effect = definition && targetsPlayer
             ? resolveOblivionEnvironmentalFire(mStore, *definition) : std::nullopt;
-        const auto key = source.getCellRef().getFormKey();
         if (!key.isContent()) return false;
         if (!effect)
         {
             const auto damage = definition ? environmentalProjectile(mStore, *definition) : std::nullopt;
             if (!damage || !mPhysics || !source.isInCell())
                 return false;
-            if (targetsPlayer && recipient.getClass().getCreatureStats(recipient).isDead()) return true;
+            if (targetsActor && recipient.getClass().getCreatureStats(recipient).isDead()) return true;
             const auto origin = source.getRefData().getPosition().asVec3();
             auto direction = recipient.getRefData().getPosition().asVec3() - origin;
-            if (targetsPlayer)
+            if (targetsActor)
                 direction.z() += mPhysics->getRenderingHalfExtents(recipient).z();
             const float targetDistance = direction.normalize();
             if (targetDistance == 0) return false;
             auto projectile = makeSpellProjectile(mStore, source, key, spell, *damage, 1.f, origin, direction);
-            if (!targetsPlayer)
+            if (!targetsActor)
                 projectile.mMaximumDistance = std::min(projectile.mMaximumDistance, targetDistance);
             if (!mOblivionRuntimeState)
                 mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
@@ -3091,19 +3106,21 @@ namespace MWWorld
             const osg::Vec3f from(projectile.mPosition[0], projectile.mPosition[1], projectile.mPosition[2]);
             const auto caster = projectile.mCaster == ESM::FormKey::dynamic("player", 1) ? player
                 : mOblivionAi ? mOblivionAi->resolveReference(projectile.mCaster) : Ptr();
-            if (projectile.mEffectCode == ESM::fourCC("SEFF"))
+            const bool execution = isExecutionShock(projectile.mCaster, projectile.mSource);
+            if (projectile.mEffectCode == ESM::fourCC("SEFF") || execution)
             {
-                // These scripted casts name the player as their recipient. Keep the visual
-                // flight aimed at that actor until the effect can run after the quest update.
-                if (!player.isInCell() || !player.getCell()->getCell()->isEsm4()
-                    || player.getCell()->getCell()->getEsm4().mFormKey != projectile.mCell
-                    || player.getClass().getCreatureStats(player).isDead())
+                // These scripted scenes name their recipient explicitly. Keep
+                // the visual flight aimed at that actor as the scene runs.
+                const auto recipient = execution && mOblivionAi ? mOblivionAi->resolveReference(sMuurine) : player;
+                if (recipient.isEmpty() || !recipient.isInCell() || !recipient.getCell()->getCell()->isEsm4()
+                    || recipient.getCell()->getCell()->getEsm4().mFormKey != projectile.mCell
+                    || !recipient.getRefData().isEnabled() || recipient.getClass().getCreatureStats(recipient).isDead())
                 {
                     it = projectiles.erase(it);
                     continue;
                 }
-                auto direction = player.getRefData().getPosition().asVec3() - from;
-                direction.z() += mPhysics->getRenderingHalfExtents(player).z();
+                auto direction = recipient.getRefData().getPosition().asVec3() - from;
+                direction.z() += mPhysics->getRenderingHalfExtents(recipient).z();
                 const float distance = direction.normalize();
                 const osg::Vec3f velocity(
                     projectile.mVelocity[0], projectile.mVelocity[1], projectile.mVelocity[2]);
@@ -3112,6 +3129,17 @@ namespace MWWorld
                 if (distance <= std::min(speed * duration, remaining))
                 {
                     const auto serial = it->first;
+                    if (execution)
+                    {
+                        const float damage = applyElementalDamage(projectile, recipient, caster, projectile.mCaster);
+                        it = projectiles.erase(it);
+                        if (!recipient.getClass().getCreatureStats(recipient).isDead())
+                            if (auto* state = findOblivionSavedReference(sMuurine))
+                                state->mCustomState["obscript.execution_shock_hit"] = true;
+                        Log(Debug::Info) << "TES4 execution shock impact: id=" << serial
+                                         << " target=" << sMuurine.serialize() << " damage=" << damage;
+                        continue;
+                    }
                     const auto spellKey = projectile.mSource;
                     it = projectiles.erase(it);
                     const auto* spell = mStore.search<ESM4::Spell>(spellKey);
@@ -3653,7 +3681,10 @@ namespace MWWorld
                 const auto* activator = placement ? mStore.get<ESM4::Activator>().search(placement->mBaseObj) : nullptr;
                 const auto* spell = mStore.get<ESM4::Spell>().search(projectile.mSource);
                 damage = spell ? environmentalProjectile(mStore, *spell) : std::nullopt;
-                if (!activator || (activator->mFlags & ESM4::Rec_Deleted) || !damage
+                const bool executionMarker = placement && !(placement->mFlags & ESM4::Rec_Deleted)
+                    && placement->mBaseKey == ESM::FormKey::content("oblivion.esm", 0x3b)
+                    && isExecutionShock(projectile.mCaster, projectile.mSource);
+                if ((!executionMarker && (!activator || (activator->mFlags & ESM4::Rec_Deleted))) || !damage
                     || projectile.mMagnitude != damage->mMagnitude)
                     throw std::invalid_argument("saved environmental projectile source no longer resolves");
             }
