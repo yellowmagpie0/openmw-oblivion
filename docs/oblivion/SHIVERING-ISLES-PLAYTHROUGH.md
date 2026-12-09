@@ -9,12 +9,10 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough recovered the Dermis Membrane, Osseous Marrow,
-and Essence of Breath in the Gardens of Flesh and Bone. Resume
-`ShiveringIslesCavernsBreathCollected347` in
-`isles-caverns-breath-candidate-347` for the crossing to the
-Natatorium, where Bendu can collect the Blood Liqueur before returning
-to Relmyna.
+The Mania playthrough recovered all four ingredients for Relmyna.
+Resume `ShiveringIslesAllGatekeeperComponents348` in
+`isles-caverns-breath-exit-cold-348` to leave the Natatorium and
+return to Relmyna through Xaselm's secret entrance.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -2525,3 +2523,23 @@ exit trigger enabled.
 Runtime
 `fc41a1650380b9fa7b9ece9d5697dfa3f6ccb89965d28e1bc6627108e4b1c397`
 passed all 2,451 engine tests in `cavern-breath-focus-01/verification.json`.
+
+## Blood Liqueur and the four components
+
+On cold replay 348, passing the enabled exit trigger opened roots
+`0459d8`, and door `0459d7` took Bendu into the Natatorium. After
+clearing the room's guards, he pressed the button `07dfed` under
+the chest platform. The button unlocked and opened `059cee`, which
+gave access to the chamber's flesh atronach and blood pool.
+
+After defeating the atronach, Bendu approached the pool from the
+west and angled his view down toward the basin. The fork activated
+`013581` through its collision surface at that approach. The same
+floor position and a downward angle also worked in the isolated
+original-game comparison. The fork awarded the Blood Liqueur and ran
+both journal stages 30 and 60.
+
+`ShiveringIslesAllGatekeeperComponents348` contains one of each
+required item, all four collection stages, and the instruction to
+return to Relmyna. Its SHA-256 is
+`30f7320008e56867810a5c96268f8e649b4034550650ca8ab0f9db11a595889b`.
