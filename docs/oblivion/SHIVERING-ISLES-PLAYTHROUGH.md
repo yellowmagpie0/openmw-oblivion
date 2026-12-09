@@ -2317,3 +2317,25 @@ and the independent and joint Anya playthroughs remain open.
 Runtime `216150d161295e4e9944002bfa9d7fd8bfe31fed7689ff044f8d66e2b224be53`
 passed all 2,451 engine tests in
 `personality-potion-engine-03/verification.json`.
+
+## Wait feedback on the Xaselm trail
+
+After Bendu survived an Elytra ambush with the summoned Golden Saint,
+the wait key displayed the raw setting name `sNotifyMessage2`. The
+wait restriction itself worked. Original Oblivion displayed “You
+cannot wait when enemies are nearby” for an engaged enemy beyond
+immediate melee range. The fork now uses its native game settings
+for the enemy, underwater, and bed messages.
+
+Cold replay 308 loaded the exact post-ambush campaign save, SHA-256
+`09969af4028a1eff21695a98a8e6f19831088b88da13fb35ab75e83601ae5175`.
+Pressing the wait key kept eligibility flags at 12 and displayed “You
+cannot wait when enemies are nearby.” The original screenshot is
+`original-isles-fales-cold-reload-293/OriginalFringeEngagedFarWait.jpg`.
+The corrected screenshot is
+`isles-native-rest-feedback-308/XaselmWaitDenied-4.jpg`. The
+underwater and bed text paths were checked against the winning
+records. Runtime
+`9cf9699c2909b43b5c2bb08a0387afaef36b157c4c0b1305de85a9ec621b4f1a`
+passed all 2,451 engine tests in
+`native-rest-feedback-02/verification.json`.

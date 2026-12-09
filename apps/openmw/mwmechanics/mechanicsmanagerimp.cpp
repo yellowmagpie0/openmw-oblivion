@@ -1151,7 +1151,11 @@ namespace MWMechanics
 
         if (MWBase::Environment::get().getWorld()->getPlayer().enemiesNearby())
         {
-            MWBase::Environment::get().getWindowManager()->messageBox("#{sNotifyMessage2}");
+            const auto& environment = MWBase::Environment::get();
+            const auto windowManager = environment.getWindowManager();
+            windowManager->messageBox(environment.getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
+                    ? windowManager->getGameSettingString("sNoSleepCombat", "You cannot sleep with enemies nearby.")
+                    : "#{sNotifyMessage2}");
             return true;
         }
 

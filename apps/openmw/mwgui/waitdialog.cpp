@@ -88,7 +88,11 @@ namespace MWGui
 
     void WaitDialog::setPtr(const MWWorld::Ptr& ptr)
     {
-        const int restFlags = MWBase::Environment::get().getWorld()->canRest();
+        const auto& environment = MWBase::Environment::get();
+        const auto world = environment.getWorld();
+        const auto windowManager = environment.getWindowManager();
+        const int restFlags = world->canRest();
+        const bool native = world->getGameProfile() == ESM::GameProfile::Oblivion;
 
         const bool underwater = (restFlags & MWBase::World::Rest_PlayerIsUnderwater) != 0;
         // Resting in air is allowed if you're using a bed
@@ -99,24 +103,33 @@ namespace MWGui
         if (!solidGround || enemiesNearby)
         {
             if (!solidGround)
-                MWBase::Environment::get().getWindowManager()->messageBox("#{sNotifyMessage1}");
+                windowManager->messageBox(native
+                    ? (underwater
+                        ? windowManager->getGameSettingString("sNoWaitUnderWater", "You cannot wait while underwater.")
+                        : "You cannot wait while falling.")
+                    : "#{sNotifyMessage1}");
 
             if (enemiesNearby)
-                MWBase::Environment::get().getWindowManager()->messageBox("#{sNotifyMessage2}");
+                windowManager->messageBox(native
+                    ? (ptr.isEmpty()
+                        ? windowManager->getGameSettingString(
+                            "sNoWaitInCombat", "You cannot wait when enemies are nearby.")
+                        : windowManager->getGameSettingString(
+                            "sNoSleepCombat", "You cannot sleep with enemies nearby."))
+                    : "#{sNotifyMessage2}");
 
-            MWBase::Environment::get().getWindowManager()->popGuiMode();
+            windowManager->popGuiMode();
             return;
         }
 
         // Native sleeping requires a bed; the keyboard action only waits.
-        const bool native = MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion;
         const bool canSleep = !ptr.isEmpty() || (!native && (restFlags & MWBase::World::Rest_CanSleep) != 0);
         setCanRest(canSleep);
 
         if (mUntilHealedButton->getVisible())
-            MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mUntilHealedButton);
+            windowManager->setKeyFocusWidget(mUntilHealedButton);
         else
-            MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mWaitButton);
+            windowManager->setKeyFocusWidget(mWaitButton);
     }
 
     bool WaitDialog::exit()
