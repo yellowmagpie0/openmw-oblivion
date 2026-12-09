@@ -57,6 +57,10 @@ namespace MWWorld
     inline const ESM::FormKey sHerdirTortureSpell = ESM::FormKey::content("Oblivion.esm", 0x07ff2b);
     inline const ESM::FormKey sHerdirTortureScript = ESM::FormKey::content("Oblivion.esm", 0x07ff2a);
     const ESM4::SpellEffect* resolveOblivionHerdirTorture(const ESM4::Spell& spell);
+    inline const ESM::FormKey sXeddefenPriest = ESM::FormKey::content("Oblivion.esm", 0x0171dd);
+    inline const ESM::FormKey sXeddefenEmbrace = ESM::FormKey::content("Oblivion.esm", 0x01706a);
+    inline const ESM::FormKey sXeddefenEmbraceScript = ESM::FormKey::content("Oblivion.esm", 0x01706c);
+    const ESM4::SpellEffect* resolveOblivionXeddefenEmbraceScript(const ESM4::Spell& spell);
     void playOblivionSummonHaskillCastSound(World& world, const ESM4::SpellEffect& effect);
     struct OblivionBuoyancy
     {

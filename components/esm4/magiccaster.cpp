@@ -37,8 +37,12 @@ namespace ESM4
             && mEffectCode != ESM::fourCC("OPEN") && mEffectCode != ESM::fourCC("CHML")
             && mEffectCode != ESM::fourCC("DSPL") && mEffectCode != ESM::fourCC("FOSP")
             && mEffectCode != ESM::fourCC("SEFF") && mEffectCode != ESM::fourCC("DGHE")
-            && mEffectCode != ESM::fourCC("DEMO"))
+            && mEffectCode != ESM::fourCC("DEMO") && mEffectCode != ESM::fourCC("FOHE"))
             throw std::invalid_argument("unsupported native projectile effect");
+        if (mEffectCode == ESM::fourCC("FOHE")
+            && (mCaster != ESM::FormKey::content("Oblivion.esm", 0x0171dd)
+                || mSource != ESM::FormKey::content("Oblivion.esm", 0x01706a) || !(mMagnitude > 0.f)))
+            throw std::invalid_argument("invalid Xeddefen Fortify Health projectile");
         if (mEffectCode == ESM::fourCC("DGHE") && !mCaster.isContent())
             throw std::invalid_argument("native Damage Health projectile requires a placed caster");
         if (mEffectCode == ESM::fourCC("OPEN") && mCaster != ESM::FormKey::dynamic("player", 1))

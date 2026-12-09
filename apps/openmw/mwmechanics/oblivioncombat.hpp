@@ -1120,6 +1120,7 @@ namespace MWMechanics
             std::optional<ESM4::PowerUseState> powerUse = std::nullopt, bool curePoison = false);
         void advancePlayerFortifyEffects(MWWorld::Player& player, float seconds,
             const ESM4::PlayerDynamicBaseSettings& settings);
+        void applyNonPlayerFortify(const MWWorld::Ptr& actor, const ESM4::RuntimeFortifyEffect& effect);
         // Remove one identified applied effect using its saved magnitude. The
         // caller owns native active-list order; application order is not a
         // substitute for the original display-sorted removal traversal.

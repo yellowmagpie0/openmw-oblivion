@@ -456,17 +456,45 @@ namespace MWMechanics
             values.mFrostShell.reset();
         }
 
-        void advanceFortifyEffects(ESM4::RuntimeActorValues& values, float elapsed, bool dead = false)
+        void advanceFortifyEffects(ESM4::RuntimeActorValues& values, float elapsed, bool dead = false,
+            const ESM4::RuntimeActorBaseOverride* base = nullptr)
         {
             std::erase_if(values.mFortifyEffects, [&](auto& effect) {
                 effect.mRemaining -= elapsed;
                 if (!dead && effect.mRemaining > 0)
                     return false;
                 const auto av = effect.mActorValue;
+                const auto health = [&] {
+                    return values.mOwner == ESM4::ActorValueOwner::Player
+                        ? ESM4::composeActorValue(values.mValues[8], values.mOwner, values.mProcess)
+                        : nonPlayerFloat(values, 8, base);
+                };
+                const bool preserveLife = !dead && effect.mSpell == MWWorld::sXeddefenEmbrace && av == 8
+                    && health() >= 1.f;
                 values.mValues[av] = ESM4::changeActorValueModifier(values.mValues[av], values.mOwner, av,
                     ESM4::ActorValueModifier::Maximum, -effect.mMagnitude);
+                if (preserveLife && health() < 1.f)
+                    values.mValues[av] = ESM4::changeActorValueModifier(values.mValues[av], values.mOwner, av,
+                        ESM4::ActorValueModifier::Damage, 1.f - health());
                 return true;
             });
+        }
+
+        void applyFortifyEffect(ESM4::RuntimeActorValues& values, const ESM4::RuntimeFortifyEffect& effect)
+        {
+            const auto existing = std::ranges::find_if(values.mFortifyEffects, [&](const auto& current) {
+                return current.mSpell == effect.mSpell && current.mActorValue == effect.mActorValue;
+            });
+            const auto av = effect.mActorValue;
+            const float delta = existing == values.mFortifyEffects.end()
+                ? effect.mMagnitude : effect.mMagnitude - existing->mMagnitude;
+            if (delta != 0.f)
+                values.mValues[av] = ESM4::changeActorValueModifier(values.mValues[av], values.mOwner,
+                    av, ESM4::ActorValueModifier::Maximum, delta);
+            if (existing == values.mFortifyEffects.end())
+                values.mFortifyEffects.push_back(effect);
+            else
+                *existing = effect;
         }
 
         void changeMeleeEnchantmentModifier(ESM4::RuntimeActorValues& values, std::uint8_t av, float delta)
@@ -5781,20 +5809,7 @@ namespace MWMechanics
                 throw std::logic_error("Shrine disease removal lost its owned effect");
 
         for (const auto& effect : effects)
-        {
-            auto it = std::ranges::find_if(candidate.mFortifyEffects, [&](const auto& existing) {
-                return existing.mSpell == effect.mSpell && existing.mActorValue == effect.mActorValue;
-            });
-            const auto av = effect.mActorValue;
-            const auto delta = it == candidate.mFortifyEffects.end() ? effect.mMagnitude : effect.mMagnitude - it->mMagnitude;
-            if (delta != 0.f)
-                candidate.mValues[av] = ESM4::changeActorValueModifier(candidate.mValues[av], candidate.mOwner,
-                    av, ESM4::ActorValueModifier::Maximum, delta);
-            if (it == candidate.mFortifyEffects.end())
-                candidate.mFortifyEffects.push_back(effect);
-            else
-                *it = effect;
-        }
+            applyFortifyEffect(candidate, effect);
         for (std::uint8_t av = 0; av < restoration.size(); ++av)
             if (restoration[av] > 0.f)
                 candidate.mValues[av] = ESM4::changeActorValueModifier(candidate.mValues[av], candidate.mOwner,
@@ -5819,6 +5834,16 @@ namespace MWMechanics
         auto candidate = current;
         advanceFortifyEffects(candidate, seconds);
         publishPlayerValues(player, std::move(candidate), settings);
+    }
+
+    void OblivionCombatService::applyNonPlayerFortify(const MWWorld::Ptr& actor, const ESM4::RuntimeFortifyEffect& effect)
+    {
+        auto values = nonPlayerValues(actor);
+        const auto* life = findActorLife(values.mActor);
+        if (!life || life->mPhase != ESM4::ActorLifePhase::Alive)
+            return;
+        applyFortifyEffect(values, effect);
+        publishNonPlayerValues(actor, std::move(values));
     }
 
     void OblivionCombatService::removePlayerPassiveEffect(MWWorld::Player& player,
@@ -6216,7 +6241,7 @@ namespace MWMechanics
                     advanceSpellChameleon(values, step.mDuration);
                     advanceBuoyancy(values, step.mDuration);
                     advanceFrostShell(values, step.mDuration);
-                    advanceFortifyEffects(values, step.mDuration);
+                    advanceFortifyEffects(values, step.mDuration, false, base);
                     restoreResources(values, step, settings, base);
                 }
             }
@@ -6440,6 +6465,8 @@ namespace MWMechanics
                 advanceSpellChameleon(candidate, elapsed, deadOrEssential);
                 const float health = nonPlayerFloat(candidate, 8, findActorBase(candidate.mBase)) - poisonDamage;
                 enchantment = advanceMeleeEnchantmentModifiers(candidate, elapsed, deadOrEssential, health);
+                advanceFortifyEffects(candidate, elapsed,
+                    life && life->mPhase == ESM4::ActorLifePhase::Dead, findActorBase(candidate.mBase));
             }
             if (!deadOrEssential)
                 updateFrameResources(candidate,

@@ -541,6 +541,22 @@ namespace MWWorld
         return &effect;
     }
 
+    const ESM4::SpellEffect* resolveOblivionXeddefenEmbraceScript(const ESM4::Spell& spell)
+    {
+        if (spell.mFormKey != sXeddefenEmbrace || (spell.mFlags & ESM4::Rec_Deleted) || !spell.mData
+            || spell.mData->mType != 0 || spell.mEffects.size() != 2)
+            return nullptr;
+        const auto& fortify = spell.mEffects.front();
+        const auto& script = spell.mEffects.back();
+        if (fortify.mId != ESM::fourCC("FOHE") || fortify.mActorValue != 8 || fortify.mRange != 2
+            || !fortify.mMagnitude || !fortify.mDuration || !fortify.mArea || fortify.mScriptEffect
+            || script.mId != ESM::fourCC("SEFF") || script.mRange != 2 || script.mMagnitude
+            || !script.mDuration || script.mArea != fortify.mArea || !script.mScriptEffect
+            || script.mScriptEffect->mScript != sXeddefenEmbraceScript)
+            return nullptr;
+        return &script;
+    }
+
     void playOblivionSummonHaskillCastSound(World& world, const ESM4::SpellEffect& effect)
     {
         if (const auto* visual = ingredientEffectDefinition(world.getStore(), *effect.mScriptEffect->mVisualEffect))
@@ -1863,6 +1879,15 @@ namespace MWWorld
     std::optional<OblivionTargetDamage> resolveOblivionScriptedUtilitySpell(
         const ESMStore& store, const ESM4::Spell& spell)
     {
+        if (resolveOblivionXeddefenEmbraceScript(spell))
+        {
+            const auto& fortify = spell.mEffects.front();
+            const auto* definition = ingredientEffectDefinition(store, fortify.mId);
+            if (!definition || !definition->mData || definition->mData->mSchool != 5
+                || definition->mData->mAssociatedData != 8 || definition->mData->mResistanceActorValue != -1)
+                return {};
+            return resolveUtilityProjectile(*definition, fortify, 0);
+        }
         if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 0
             || spell.mEffects.size() != 1)
             return {};
@@ -2955,6 +2980,11 @@ namespace MWWorld
             for (const auto& effect : actor.mFortifyEffects)
             {
                 const auto* power = store.search<ESM4::Spell>(effect.mSpell);
+                if (power && resolveOblivionXeddefenEmbraceScript(*power)
+                    && effect.mActorValue == 8
+                    && effect.mMagnitude == static_cast<float>(power->mEffects.front().mMagnitude)
+                    && effect.mRemaining <= static_cast<float>(power->mEffects.front().mDuration))
+                    continue;
                 if (power && supportsOblivionBlessingOfTalos(store, *power)
                     && std::ranges::any_of(std::span(power->mEffects).subspan(1), [&](const auto& authored) {
                         return effect.mActorValue == authored.mActorValue
@@ -2990,6 +3020,10 @@ namespace MWWorld
         if (!mOblivionCombat || source.isEmpty() || target.isEmpty()
             || !source.isInCell() || !target.isInCell())
             return false;
+        if (spellKey == sXeddefenEmbrace && source.getType() == ESM::REC_NPC_4
+            && source.getCellRef().getFormKey() == sXeddefenPriest
+            && (!source.getRefData().isEnabled() || source.getClass().getCreatureStats(source).isDead()))
+            return true;
         if (targetsPlayer && source.getType() == ESM::REC_CONT4 && source.getCell() == target.getCell()
             && source.getCellRef().getFormKey() == ESM::FormKey::content("Oblivion.esm", 0x01f4bf)
             && spellKey == ESM::FormKey::content("Oblivion.esm", 0x092282))
@@ -3149,7 +3183,8 @@ namespace MWWorld
             return false;
         const auto inputs = resolveOblivionScriptedUtilitySpell(mStore, *spell);
         if (!inputs || (inputs->mEffectCode == ESM::fourCC("SEFF") && (!targetsPlayer || source == target))
-            || (inputs->mEffectCode != ESM::fourCC("SEFF") && target.getType() != ESM::REC_NPC_4))
+            || (inputs->mEffectCode != ESM::fourCC("SEFF") && target.getType() != ESM::REC_NPC_4)
+            || (inputs->mEffectCode == ESM::fourCC("FOHE") && caster != sXeddefenPriest))
             return false;
 
         auto origin = source.getRefData().getPosition().asVec3();
@@ -3490,6 +3525,37 @@ namespace MWWorld
                             enchantment->mFormKey, *effect, recipient))
                             Log(Debug::Info) << "TES4 Voice of Sheogorath impact: id=" << serial
                                              << " target=" << actorKey(recipient).serialize();
+                continue;
+            }
+            if (projectile.mEffectCode == ESM::fourCC("FOHE") && hit.mHit)
+            {
+                const auto serial = it->first;
+                const auto flight = projectile;
+                it = projectiles.erase(it);
+                const auto* spell = mStore.search<ESM4::Spell>(flight.mSource);
+                const auto* script = spell ? resolveOblivionXeddefenEmbraceScript(*spell) : nullptr;
+                if (!script)
+                    continue;
+                const auto& fortify = spell->mEffects.front();
+                const ESM4::RuntimeFortifyEffect effect{
+                    flight.mSource, 8, flight.mMagnitude, static_cast<float>(fortify.mDuration)};
+                for (const auto& recipient : areaRecipients(mStore, flight.mCell, hit.mHitPos,
+                         feetToGameUnits(static_cast<float>(fortify.mArea)), hit.mHitObject, caster))
+                {
+                    const auto key = actorKey(recipient);
+                    const auto* life = mOblivionCombat->findActorLife(key);
+                    if (!life || life->mPhase != ESM4::ActorLifePhase::Alive)
+                        continue;
+                    if (recipient == player)
+                        mOblivionCombat->applyPlayerBlessing(*mPlayer, std::span(&effect, 1), {}, {},
+                            resolveOblivionPlayerDynamicBaseSettings(mStore), getGodModeState());
+                    else
+                        mOblivionCombat->applyNonPlayerFortify(recipient, effect);
+                    if (mOblivionScriptManager)
+                        mOblivionScriptManager->dispatchXeddefenEmbrace(*script, recipient);
+                    Log(Debug::Info) << "TES4 Jyggalag's Embrace impact: id=" << serial
+                                     << " target=" << key.serialize() << " health=" << effect.mMagnitude;
+                }
                 continue;
             }
             const ESM4::SpellEffect* instantArea = nullptr;

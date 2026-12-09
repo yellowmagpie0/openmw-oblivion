@@ -3599,3 +3599,38 @@ and bridge-crossing save have SHA-256 values
 and `a98992c0d550a64e95b5577203a0d814aa09565c8b68cadf21eda631d3a81097`.
 The original probe is recorded in `fane-original-trigger-oracle-516.txt`.
 The engine integration record is `fane-enable-integration-01/verification.json`.
+
+## The priest's blessing in the lower tunnels
+
+Replay 521 opened the first gate without the key and passed the Priest
+of Order alive. The lower trigger requested Jyggalag's Embrace
+(`01706a`), but the fork deferred the cast. The stage 45 checkpoint
+`ShiveringIslesEmbraceBaselineCastDeferred521` showed no Health bonus
+on the nearby Knights.
+
+The original executable showed a projectile with two effects. The
+first adds 30 Health for 30 seconds and the second runs the spell's
+script after three seconds. Nearby Knights and the player received
+the Health bonus, including when the priest aimed at himself. The
+priest was outside the effect's recipient set. The wounded Knight
+and the wounded player each survived expiry at 1 Health. The isolated
+original probes are `xeddefen-embrace-original-520.txt`,
+`xeddefen-embrace-original-area-expiry-522.txt`, and
+`xeddefen-embrace-original-self-524.txt`.
+
+Replay 523 crossed the same lower passage. The cast landed and
+increased a Knight's Health from 18 to 48. A save with both effects
+active matched the live state. Its SHA-256 is
+`cd97b55d22633c65076f2a181d1321e1178f21269ff1b965d4f4a466dd3e6ff2`.
+Replay 525 cold-loaded that save with the exact remaining durations.
+Further casts fortified Knights `0171eb` and `0171ee`, and the
+authored script assigned package `017068` to both. Bendu also
+received the Health bonus. He crossed into the Fane with 32.18
+Health and was alive at 2.18 after the bonus expired.
+
+The save comparisons are `xeddefen-embrace-save-match-523.json`,
+`xeddefen-embrace-cold-match-525.json`, and
+`xeddefen-embrace-player-expired-525.json`. All 2,458 engine
+and 3,374 component tests passed in
+`embrace-integration-02/verification.json`. All 222 Python
+runtime-state tests passed.

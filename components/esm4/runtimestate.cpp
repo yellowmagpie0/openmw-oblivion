@@ -1219,17 +1219,21 @@ namespace ESM4
                 || mFrostShell->mMagnitude != 10.f || !std::isfinite(mFrostShell->mRemaining)
                 || mFrostShell->mRemaining <= 0 || mFrostShell->mRemaining > 30.f))
             throw std::runtime_error("Invalid TES4 Frost Shell effect");
-        if (mFortifyEffects.size() > sMaximumCollectionSize
-            || (!mFortifyEffects.empty() && mOwner != ActorValueOwner::Player))
+        if (mFortifyEffects.size() > sMaximumCollectionSize)
             throw std::runtime_error("Invalid TES4 Fortify effect ownership");
         std::set<std::pair<ESM::FormKey, std::uint8_t>> fortifyEffects;
         for (const auto& effect : mFortifyEffects)
+        {
+            if (mOwner != ActorValueOwner::Player
+                && (effect.mSpell != ESM::FormKey::content("Oblivion.esm", 0x01706a) || effect.mActorValue != 8))
+                throw std::runtime_error("Invalid TES4 Fortify effect ownership");
             if (!effect.mSpell.isContent() || effect.mActorValue > 9
                 || !fortifyEffects.emplace(effect.mSpell, effect.mActorValue).second
                 || !std::isfinite(effect.mMagnitude) || effect.mMagnitude == 0
                 || (effect.mMagnitude < 0 && effect.mSpell != ESM::FormKey::content("Knights.esp", 0xe0c))
                 || !std::isfinite(effect.mRemaining) || effect.mRemaining <= 0)
                 throw std::runtime_error("Invalid TES4 Fortify effect");
+        }
         std::set<ESM::FormKey> chameleonSources;
         for (const auto& effect : mScrollChameleon)
         {

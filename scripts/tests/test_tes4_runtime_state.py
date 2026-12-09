@@ -743,6 +743,20 @@ class Tes4RuntimeStateTests(unittest.TestCase):
                         if a["owner"] == 0)
         self.assertNotIn("fortify_effects", restored)
 
+    def test_xeddefen_embrace_fortify_round_trips_on_a_nonplayer_actor(self):
+        state = self.combat_controller_state()
+        state["schema_version"] = 124
+        actor = next(a for a in state["native_actor_values"] if a["owner"] == 1)
+        effect = dict(spell="content:oblivion.esm:01706a", actor_value=8, magnitude=30., remaining=21.)
+        actor["fortify_effects"] = [effect]
+        encoded = state_io.encode_payload(state)
+        restored = next(a for a in state_io.decode_payload(encoded)["native_actor_values"]
+                        if a["actor"] == actor["actor"])
+        self.assertEqual(restored["fortify_effects"], [effect])
+        actor["fortify_effects"] = [dict(effect, spell="content:oblivion.esm:177204")]
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+
     def test_crafted_weapon_poison105_preserves_elapsed_and_rejects_legacy_loss(self):
         state = self.combat_controller_state()
         state["schema_version"] = 105

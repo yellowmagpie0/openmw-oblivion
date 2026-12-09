@@ -166,6 +166,7 @@ namespace MWWorld
         bool supportsSummonHaskill() const;
         void dispatchSummonHaskill(const ESM4::SpellEffect& effect);
         bool dispatchHerdirTorture(const ESM4::SpellEffect& effect, const Ptr& target);
+        void dispatchXeddefenEmbrace(const ESM4::SpellEffect& effect, const Ptr& target);
         bool supportsVoiceOfSheogorath() const;
         bool dispatchVoiceOfSheogorath(const ESM::FormKey& source, const ESM4::SpellEffect& effect, const Ptr& target);
         void updateCreatureWaterHealing(const Ptr& actor, bool alive);
@@ -353,6 +354,7 @@ namespace MWWorld
         void updateHerdirTorture(double secondsPassed);
         bool supportsStartFinishEffect(const ESM::FormKey& script) const;
         void updateStartFinishEffect(const ESM::FormKey& script, const ESM::FormKey& caster, double secondsPassed);
+        bool supportsXeddefenEmbrace() const;
         void resumeObeliskActivations();
         void resumeGatekeeperAssembly();
         void updateMazaddhaAppointment();

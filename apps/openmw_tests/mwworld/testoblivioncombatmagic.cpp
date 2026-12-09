@@ -1108,6 +1108,43 @@ TEST(OblivionCombatMagicStore, PilgrimsGraceUsesEightSelfEffectsAndRequiresSaved
     EXPECT_THROW(MWWorld::validateOblivionFortifyEffects(fixture.mStore, state), std::invalid_argument);
 }
 
+TEST(OblivionCombatMagicStore, XeddefenEmbraceUsesIndependentFortifyAndScriptDurations)
+{
+    const auto fortify = ESM::fourCC("FOHE");
+    const auto script = ESM::fourCC("SEFF");
+    const auto definition = bytes(0x01001c72u) + bytes(0.14f) + bytes(8u) + bytes(5u) + bytes(-1)
+        + std::string(8, '\0') + bytes(1.f) + std::string(32, '\0');
+    const auto authored = sub(ESM::fourCC("SPIT"), bytes(0u) + bytes(88u) + bytes(2u) + bytes(0u))
+        + sub(ESM::fourCC("EFID"), bytes(fortify))
+        + sub(ESM::fourCC("EFIT"), bytes(fortify) + bytes(30u) + bytes(12u) + bytes(30u) + bytes(2u) + bytes(8u))
+        + sub(ESM::fourCC("EFID"), bytes(script))
+        + sub(ESM::fourCC("EFIT"), bytes(script) + bytes(0u) + bytes(12u) + bytes(3u) + bytes(2u) + bytes(8u))
+        + sub(ESM::fourCC("SCIT"), bytes(0x01706cu) + bytes(5u) + bytes(0u) + bytes(0u));
+    Fixture fixture;
+    fixture.load("oblivion.esm", {},
+        { record(ESM4::REC_MGEF, 0x1877, sub(ESM::fourCC("EDID"), std::string("FOHE\0", 5))
+              + sub(ESM::fourCC("MODL"), std::string("MagicEffects\\restoration.NIF") + '\0')
+              + sub(ESM::fourCC("DATA"), definition)),
+          record(ESM4::REC_SPEL, MWWorld::sXeddefenEmbrace.localId(), authored) });
+    const auto* spell = fixture.mStore.search<ESM4::Spell>(MWWorld::sXeddefenEmbrace);
+    ASSERT_NE(spell, nullptr);
+    const auto* timed = MWWorld::resolveOblivionXeddefenEmbraceScript(*spell);
+    ASSERT_NE(timed, nullptr);
+    EXPECT_EQ(timed->mDuration, 3u);
+    const auto projectile = MWWorld::resolveOblivionScriptedUtilitySpell(fixture.mStore, *spell);
+    ASSERT_TRUE(projectile);
+    EXPECT_EQ(projectile->mEffectCode, fortify);
+    EXPECT_EQ(projectile->mMagnitude, 30.f);
+
+    ESM4::RuntimeState state;
+    auto& actor = state.mNativeActorValues.emplace_back();
+    actor.mOwner = ESM4::ActorValueOwner::NonPlayer;
+    actor.mFortifyEffects.push_back({ MWWorld::sXeddefenEmbrace, 8, 30.f, 29.f });
+    EXPECT_NO_THROW(MWWorld::validateOblivionFortifyEffects(fixture.mStore, state));
+    actor.mFortifyEffects.front().mRemaining = 31.f;
+    EXPECT_THROW(MWWorld::validateOblivionFortifyEffects(fixture.mStore, state), std::invalid_argument);
+}
+
 namespace
 {
     std::string charmDefinition(std::uint32_t flags = 0x01000c62)

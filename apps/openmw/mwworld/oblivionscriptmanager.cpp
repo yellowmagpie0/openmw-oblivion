@@ -2033,6 +2033,7 @@ namespace MWWorld
             updateSummonHaskill(secondsPassed);
             updateHerdirTorture(secondsPassed);
             updateStartFinishEffect(sVoiceOfSheogorathScript, ESM::FormKey::dynamic("player", 1), secondsPassed);
+            updateStartFinishEffect(sXeddefenEmbraceScript, sXeddefenPriest, secondsPassed);
             updateMazaddhaAppointment();
             if (const auto quest = mQuests.find(sLadyOfParanoia);
                 quest != mQuests.end() && quest->second.mRunning && quest->second.mStage == 130)
@@ -2617,6 +2618,30 @@ namespace MWWorld
         instance.mTimedEffect = ESM4::RuntimeTimedScriptEffect{ sHerdirTortureSpell, double(effect.mDuration) };
         execute(program, victim, victim, sScriptEffectStart, sHerdirReference);
         return true;
+    }
+
+    bool OblivionScriptManager::supportsXeddefenEmbrace() const
+    {
+        const auto found = mScripts.find(sXeddefenEmbraceScript);
+        if (found == mScripts.end() || found->second->mUnit.mContext != ObScript::ExecutionContext::Effect)
+            return false;
+        const auto& entries = found->second->mEntryPoints;
+        return entries.size() == 1 && entries.front().mRuntimeArguments.empty()
+            && Misc::StringUtils::ciEqual(entries.front().mEvent, sScriptEffectFinish);
+    }
+
+    void OblivionScriptManager::dispatchXeddefenEmbrace(const ESM4::SpellEffect& effect, const Ptr& target)
+    {
+        requireMutableRuntime();
+        if (!mWorld.getScriptsEnabled() || !target.getRefData().isEnabled() || target.getCellRef().getCount() <= 0
+            || !supportsXeddefenEmbrace())
+            return;
+        const auto program = mScripts.at(sXeddefenEmbraceScript);
+        const auto victim = keyFor(target);
+        auto& instance = instanceFor(*program, victim);
+        if (!instance.mTimedEffect)
+            instance.mLocals = ObScript::VirtualMachine::makeLocals(*program);
+        instance.mTimedEffect = ESM4::RuntimeTimedScriptEffect{ sXeddefenEmbrace, double(effect.mDuration) };
     }
 
     bool OblivionScriptManager::dispatchVoiceOfSheogorath(
@@ -5829,6 +5854,9 @@ namespace MWWorld
             }
             const auto* combat = mWorld.getOblivionCombatService();
             const auto* values = combat ? combat->findActorValues(ESM4::runtimeReferenceKey(objectKey())) : nullptr;
+            if (spell == sXeddefenEmbrace)
+                return std::int64_t(values && std::ranges::find(values->mFortifyEffects,
+                    sXeddefenEmbrace, &ESM4::RuntimeFortifyEffect::mSpell) != values->mFortifyEffects.end());
             if (spell && objectPtr() == mWorld.getPlayerPtr() && mWorld.mOblivionRuntimeState
                 && mWorld.mOblivionRuntimeState->mPlayerScriptedAbilities.contains(*spell))
                 return std::int64_t(1);
@@ -7093,6 +7121,10 @@ namespace MWWorld
                     && std::ranges::find(state.mNativeActorValues, saved.mContext, &ESM4::RuntimeActorValues::mActor)
                         != state.mNativeActorValues.end())
                     effect = resolveOblivionHerdirTorture(*spell);
+                if (spell && program.mUnit.mOwner == sXeddefenEmbraceScript && supportsXeddefenEmbrace()
+                    && std::ranges::find(state.mNativeActorValues, saved.mContext, &ESM4::RuntimeActorValues::mActor)
+                        != state.mNativeActorValues.end())
+                    effect = resolveOblivionXeddefenEmbraceScript(*spell);
                 if (program.mUnit.mOwner == sVoiceOfSheogorathScript && supportsVoiceOfSheogorath()
                     && std::ranges::find(state.mNativeActorValues, saved.mContext, &ESM4::RuntimeActorValues::mActor)
                         != state.mNativeActorValues.end())

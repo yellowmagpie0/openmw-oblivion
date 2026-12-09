@@ -1279,13 +1279,15 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
                 raise RuntimeStateError("Invalid TES4 Frost Shell effect")
 
         fortify = check_collection(actor.get("fortify_effects", []), "Fortify effect list")
-        if fortify and (version < 124 or owner != 0):
-            raise RuntimeStateError("TES4 Fortify effects require Player ownership and version124")
+        if fortify and version < 124:
+            raise RuntimeStateError("TES4 Fortify effects require version124")
         sources = set()
         for effect in fortify:
             if not isinstance(effect, dict) or set(effect) != {"spell", "actor_value", "magnitude", "remaining"}:
                 raise RuntimeStateError("Invalid TES4 Fortify effect")
             spell, av = effect["spell"], effect["actor_value"]
+            if owner != 0 and (spell != "content:oblivion.esm:01706a" or av != 8):
+                raise RuntimeStateError("Invalid TES4 Fortify effect ownership")
             magnitude = native_float(effect["magnitude"])
             if (not isinstance(spell, str) or not spell.startswith("content:") or type(av) is not int
                     or not 0 <= av <= 9 or (spell, av) in sources
@@ -2090,7 +2092,7 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
                 int.from_bytes(b'SHDG', 'little'), int.from_bytes(b'FIDG', 'little'),
                 int.from_bytes(b'CHRM', 'little'), int.from_bytes(b'DGFA', 'little'), int.from_bytes(b'OPEN', 'little'),
                 int.from_bytes(b'CHML', 'little'), int.from_bytes(b'DSPL', 'little'), int.from_bytes(b'DGHE', 'little'),
-                int.from_bytes(b'DEMO', 'little'), int.from_bytes(b'SEFF', 'little')}:
+                int.from_bytes(b'DEMO', 'little'), int.from_bytes(b'SEFF', 'little'), int.from_bytes(b'FOHE', 'little')}:
             raise RuntimeStateError("Unsupported native magic projectile effect")
         placed_damage_source = (projectile["effect_code"] in {
             int.from_bytes(code, 'little') for code in (b'FIDG', b'SHDG', b'DGHE')
@@ -2117,6 +2119,10 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
                 native_float(value)
         magnitude, distance, maximum = [native_float(projectile[key])
             for key in ("magnitude", "distance", "maximum_distance")]
+        if projectile["effect_code"] == int.from_bytes(b'FOHE', 'little') and (
+                projectile["caster"] != "content:oblivion.esm:0171dd"
+                or projectile["source"] != "content:oblivion.esm:01706a" or magnitude <= 0):
+            raise RuntimeStateError("Invalid Xeddefen Fortify Health projectile")
         if projectile["effect_code"] == int.from_bytes(b'SEFF', 'little') and (
                 magnitude != 0 or (projectile["caster"] == "dynamic:player:0000000000000001")
                 != (projectile["source"] == "content:oblivion.esm:04fd0b")):
