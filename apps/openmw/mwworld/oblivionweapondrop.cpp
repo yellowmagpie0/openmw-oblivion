@@ -876,11 +876,25 @@ namespace MWWorld
             };
             auto position = actor.getRefData().getPosition();
             const auto hit = mRendering->castCameraToViewportRay(cursorX, cursorY, 200.f, true, true, false);
-            if (!hit.mHit) throw std::invalid_argument("native loose item drop requires a visible placement surface");
-            osg::Vec3f normal = hit.mHitNormalWorld;
-            if (!std::isfinite(normal.length2()) || normal.normalize() == 0)
-                throw std::invalid_argument("native loose item drop has no finite surface normal");
-            for (unsigned axis = 0; axis < 3; ++axis) position.pos[axis] = hit.mHitPointWorld[axis];
+            osg::Vec3f normal(0.f, 0.f, 1.f);
+            if (hit.mHit)
+            {
+                normal = hit.mHitNormalWorld;
+                if (!std::isfinite(normal.length2()) || normal.normalize() == 0)
+                    throw std::invalid_argument("native loose item drop has no finite surface normal");
+                for (unsigned axis = 0; axis < 3; ++axis) position.pos[axis] = hit.mHitPointWorld[axis];
+            }
+            else
+            {
+                // Release the item in front of the player when there is no pointed surface.
+                const osg::Vec3f release = position.asVec3() + osg::Vec3f(0.f, 0.f, 64.f);
+                const float yaw = position.rot[2];
+                const osg::Vec3f ahead = release + osg::Vec3f(std::sin(yaw), std::cos(yaw), 0.f) * 64.f;
+                const auto obstruction = mPhysics->castRay(release, ahead,
+                    MWPhysics::CollisionType_World | MWPhysics::CollisionType_Door);
+                const osg::Vec3f origin = obstruction.mHit ? release : ahead;
+                for (unsigned axis = 0; axis < 3; ++axis) position.pos[axis] = origin[axis];
+            }
             position.rot[0] = position.rot[1] = 0;
             CellStore* cell = actorCell;
             if (cell->isExterior())

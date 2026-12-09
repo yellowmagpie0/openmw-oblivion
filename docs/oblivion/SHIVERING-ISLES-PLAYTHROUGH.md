@@ -9,11 +9,13 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough completed *Retaking the Fringe*. Resume
-`ShiveringIslesRebuildingGatekeeperCommissioned` in
-`isles-passwall-sleep-getup-298`. Sheogorath has commissioned the new
-Gatekeeper and revealed Xaselm. Bendu's next objective is to find
-Relmyna Verenim there.
+The Mania playthrough completed *Retaking the Fringe* and entered
+Xaselm on Sheogorath's commission. Resume
+`ShiveringIslesGreavesReleasedInOpenSpace` in
+`isles-inventory-release-326`. Bendu has rested and repaired his cuirass.
+Both lower trap switches responded in replay 325. Bendu died while
+retreating past the pursuing Flesh Atronachs. His next objective is to
+get through the Experiments and find Relmyna Verenim.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -2339,3 +2341,29 @@ records. Runtime
 `9cf9699c2909b43b5c2bb08a0387afaef36b157c4c0b1305de85a9ec621b4f1a`
 passed all 2,451 engine tests in
 `native-rest-feedback-02/verification.json`.
+
+## Dropping gear in Xaselm
+
+Bendu tried to drop broken Rusty Iron Greaves from his inventory at
+the Xaselm entrance. When the cursor pointed into open space, the
+older build rejected the drop and kept the greaves. Replay 322
+reproduced the rejection and then successfully dropped the same pair
+when Bendu aimed at the nearby door. In an isolated original
+Oblivion test, dropping an unequipped Steel Cuirass while aiming into
+open space removed it from inventory and released it beneath the
+player's hands.
+
+The repaired build releases loose items in front of the player when
+there is no surface under the cursor. It uses the player's position
+if the path ahead is obstructed. Replay 326 loaded the same campaign
+checkpoint used in replay 322 and dropped the greaves from the normal
+inventory screen. Bendu closed the inventory and saved. An independent
+comparison of the saves found the inventory count fall from one to
+zero and one enabled physical greaves reference in Xaselm
+(`010330`), with condition 0 and Bendu identified as the dropper.
+The output save SHA-256 is
+`ff33b1e69f472c50d6b792bd465b22db0f378116bafeb8a24a2952a6202af7b3`.
+The runtime SHA-256 is
+`6f791676a11e0b6bc96d9493d9b71fe48f3b3bec383097e1e19da5c62f0800d0`.
+All 2,451 engine tests passed in
+`inventory-drop-surface-04/verification.json`.
