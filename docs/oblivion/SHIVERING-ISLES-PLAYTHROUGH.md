@@ -16,25 +16,20 @@ campaign checkpoint, confirmed by cold replay 507. The Brellach
 course and the branches below remain open.
 
 Both succession endings reached *Retaking the Fringe* with all three
-Xeddefen resets queued. The handoffs are
-`ShiveringIslesManiaRetakingResetQueued` in `isles-mania-reset-fixed-250`
-and `ShiveringIslesDementiaResetColdPersisted` in
-`isles-dementia-reset-cold-249`. The refusal route also escaped Xeddefen
-at stage 80. Resume `ShiveringIslesRefusalEscapedXeddefen` in
-`isles-shelden-refusal-299` for its return to Desha.
+Xeddefen resets queued. The current Dementia checkpoint is
+`campaign-checkpoints/ShiveringIslesAnyaRetakingTheFringe513.omwsave`
+inside the Shivering Isles evidence directory. It follows Anya's route
+through Syl's death and the Sacellum ceremony. The Kithlan-only route
+also completed accession. The joint route is at the Xirethard ladder in
+`ShiveringIslesJointEnteredXirethard335`.
 
-The Dementia defense under Bendu's orders also cleared all three
-waves. `ShiveringIslesMazkenDirectXeddefenCounterattack` in
-`isles-mazken-direct-final-276` preserves Udico's stage 35 report.
-Her commander-led defense reached stage 26 after Bendu deferred and
-later confirmed readiness. Resume `ShiveringIslesMazkenUdicoFirstWaveReady`
-in `isles-mazken-commander-led-277` to finish its waves. The upper Fane
-route and Udico's post-collapse report remain open.
+Bendu's direct command of the Mazken cleared all three waves and reached
+Udico's stage 35 report in replay 276. Udico's commander-led route
+reached stage 26 in replay 277. Continue that route from the current
+Dementia checkpoint, then cross the upper Fane and report after the
+collapse. Shelden's refusal reached stage 80 in replay 299. Its return
+to the commander remains open.
 
-`ShiveringIslesAnyaXirethardPastDarts341` preserves Anya's independent
-route at stage 28, past Xirethard's first dart corridors.
-`ShiveringIslesJointEnteredXirethard335` preserves the joint route at
-the ladder's arrival point. The Kithlan-only route completed accession.
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
 
@@ -3477,3 +3472,18 @@ The inventory comparison is in
 `xirethard-guard-equipment-510-513.json`. All 2,456 engine,
 3,374 component, and 649 Python tests passed in
 `xirethard-stock-engine-02`.
+
+Bendu opened both secret walls in the Depths, defeated a royal guard
+and Syl, and collected her heart. Replay 513 verified the heart in
+the stage-35 save against the quest and Syl's death state. He walked
+out of the Subterrane, travelled to Crucible, and offered the heart
+at the Sacellum. Arctus proclaimed him Duke. Thadon's confrontation
+and departure ran before Sheogorath granted the Ring of Lordship
+and Summon Dark Seducer through his final audience.
+
+`ShiveringIslesAnyaRetakingTheFringe513` has SHA-256
+`368a7978e99a08ecf2bf71c4847b5f1186e57998b973952ae7b64785d4872da6`.
+The canonical save matched the live state. It contains the completed
+Ritual of Dementia at stage 200, the Dementia entry of Retaking the
+Fringe at stage 5, and all three queued Xeddefen resets. The evidence
+is in `anya-syl-heart-513.json` and `anya-dementia-accession-513.json`.
