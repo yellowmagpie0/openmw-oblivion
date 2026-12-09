@@ -184,6 +184,7 @@ namespace MWMechanics
         void restore(const ESM4::RuntimeState& state);
         bool playableRace(const MWWorld::Ptr& actor, const ESM::FormKey& base) const;
         bool matchesRace(const MWWorld::Ptr& actor, const ESM::FormKey& base, const ESM::FormKey& race) const;
+        bool matchesClass(const MWWorld::Ptr& actor, const ESM::FormKey& base, const ESM::FormKey& actorClass) const;
 
     private:
         struct TargetRoute

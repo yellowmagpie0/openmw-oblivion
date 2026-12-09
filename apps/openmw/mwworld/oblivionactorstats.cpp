@@ -162,7 +162,8 @@ namespace MWWorld
                 throw std::runtime_error("Native actor construction has invalid player base level");
             playerLevel = static_cast<std::uint16_t>(level);
         }
-        return resolveOblivionActorBaseStats(store, *key, playerLevel, levelOverride);
+        return resolveOblivionActorBaseStats(
+            store, *key, playerLevel, levelOverride, base && base->mClass ? &*base->mClass : nullptr);
     }
 
     namespace
@@ -193,7 +194,8 @@ namespace MWWorld
         }
 
         OblivionActorBaseStats npcStats(const ESMStore& store, const ESM4::Npc& npc,
-            std::optional<std::uint16_t> playerLevel, const ESM4::RuntimeActorLevel* levelOverride = nullptr)
+            std::optional<std::uint16_t> playerLevel, const ESM4::RuntimeActorLevel* levelOverride,
+            const ESM::FormKey* classOverride)
         {
             if (!npc.mIsTES4)
                 throw std::invalid_argument("actor is not a TES4 NPC");
@@ -211,7 +213,8 @@ namespace MWWorld
             if (!(npc.mBaseConfig.tes4.flags & ESM4::Npc::TES4_AutoCalcStats))
                 return result;
             const auto* race = store.get<ESM4::Race>().search(npc.mRace);
-            const auto* characterClass = store.get<ESM4::Class>().search(npc.mClass);
+            const auto* characterClass = classOverride ? store.search<ESM4::Class>(*classOverride)
+                                                       : store.get<ESM4::Class>().search(npc.mClass);
             if (!race || !race->mTES4SkillBonuses || !characterClass)
                 throw std::invalid_argument("missing native race/class auto-calculation input");
             const auto skills = ESM4::resolveSkillDefinitions(winningRecords<ESM4::Skill>(store));
@@ -325,7 +328,8 @@ namespace MWWorld
 
     ESM4::RuntimeActorValues resolveOblivionInitialNonPlayerValues(const ESMStore& store,
         const ESM::FormKey& actor, const ESM::FormKey& actorBase,
-        std::optional<std::uint16_t> playerLevel, ESM4::ActorValueProcess process, const ESM4::RuntimeActorLevel* levelOverride)
+        std::optional<std::uint16_t> playerLevel, ESM4::ActorValueProcess process,
+        const ESM4::RuntimeActorLevel* levelOverride, const ESM::FormKey* classOverride)
     {
         if (actor.isNull() || ESM4::runtimeReferenceKey(actor) == ESM::FormKey::dynamic("player", 1))
             throw std::invalid_argument("native nonplayer construction requires a nonplayer actor identity");
@@ -337,7 +341,7 @@ namespace MWWorld
             || (npc && (!npc->mIsTES4 || npc->mFormKey != actorBase))
             || (creature && (!creature->mAttackReach || creature->mFormKey != actorBase)))
             throw std::invalid_argument("native actor construction has a missing or mismatched winning base");
-        const auto stats = resolveOblivionActorBaseStats(store, actorBase, playerLevel, levelOverride);
+        const auto stats = resolveOblivionActorBaseStats(store, actorBase, playerLevel, levelOverride, classOverride);
         const auto& ai = npc ? npc->mAIData : creature->mAIData;
         ESM4::RuntimeActorValues result;
         result.mActor = actor;
@@ -1036,7 +1040,8 @@ namespace MWWorld
     }
 
     OblivionActorBaseStats resolveOblivionActorBaseStats(const ESMStore& store,
-        const ESM::FormKey& actorBase, std::optional<std::uint16_t> playerLevel, const ESM4::RuntimeActorLevel* levelOverride)
+        const ESM::FormKey& actorBase, std::optional<std::uint16_t> playerLevel,
+        const ESM4::RuntimeActorLevel* levelOverride, const ESM::FormKey* classOverride)
     {
         try
         {
@@ -1045,7 +1050,7 @@ namespace MWWorld
             // A placed copy of the player uses the authored NPC base. Player
             // instance ownership is checked by resolveOblivionInitialNonPlayerValues.
             if (const auto* npc = store.search<ESM4::Npc>(actorBase))
-                return npcStats(store, *npc, playerLevel, levelOverride);
+                return npcStats(store, *npc, playerLevel, levelOverride, classOverride);
             const auto* creature = store.search<ESM4::Creature>(actorBase);
             if (!creature || !creature->mAttackReach)
                 throw std::invalid_argument("missing or unsupported native actor base");

@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 130
+CURRENT_VERSION = 131
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -1035,6 +1035,7 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
         full_name = base_override.get("full_name")
         level = base_override.get("level")
         combat_style = base_override.get("combat_style")
+        actor_class = base_override.get("class")
         if full_name is not None and (version < 108 or not isinstance(full_name, str)):
             raise RuntimeStateError("Invalid actor full name override")
         if level is not None and (version < 108 or not isinstance(level, list) or len(level) != 4
@@ -1048,8 +1049,13 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
                 native_key(combat_style)
                 if not combat_style.startswith("content:"):
                     raise RuntimeStateError("Invalid actor combat style override")
+        if actor_class is not None:
+            native_key(actor_class)
+            if (version < 131 or kind != 0 or not key.startswith("content:")
+                    or not actor_class.startswith("content:")):
+                raise RuntimeStateError("Invalid actor class override")
         if len(values) > 72 or (not values and essential is None and factions is None and full_name is None
-                               and level is None and combat_style is None):
+                               and level is None and combat_style is None and actor_class is None):
             raise RuntimeStateError("Invalid TES4 native actor base value count")
         seen_values: set[int] = set()
         for entry in values:
@@ -3591,6 +3597,8 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
                     base["level"] = [reader.unpack("<h"), flag(), reader.unpack("<H"), reader.unpack("<H")]
                 if version >= 129 and flag():
                     base["combat_style"] = reader.string()
+                if version >= 131 and flag():
+                    base["class"] = reader.string()
             result["native_actor_bases"].append(base)
     if version >= 12:
         result["native_actor_life"] = [
@@ -4670,6 +4678,11 @@ def encode_payload(state: dict[str, Any]) -> bytes:
                 writer.pack("<B", combat_style is not None)
                 if combat_style is not None:
                     writer.string(combat_style)
+            if version >= 131:
+                actor_class = base.get("class")
+                writer.pack("<B", actor_class is not None)
+                if actor_class is not None:
+                    writer.string(actor_class)
     if version >= 12:
         lives = sorted(state.get("native_actor_life", []), key=lambda life: life["actor"])
         writer.pack("<I", len(lives))

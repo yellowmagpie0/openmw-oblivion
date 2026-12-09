@@ -53,6 +53,8 @@ def stage(source: Path, output: Path, recipe: dict) -> dict:
     expected.setdefault('cell_public_flags', {})
     expected.setdefault('player_spell_overrides', {})
     expected.setdefault('player_faction_flags', {})
+    expected.setdefault('cell_owners', {})
+    expected.setdefault('pending_interior_resets', [])
     expected['schema_version'] = recipe['target_schema']
     expected.setdefault('native_player_furniture', None)
     expected.setdefault('native_loose_weapons', [])
@@ -105,7 +107,7 @@ def stage(source: Path, output: Path, recipe: dict) -> dict:
                   script_before=before, script_after=instances[0],
                   original_reference_inventories_checked=len(original['references']),
                   state_other_than_declared_script_and_empty_schema_defaults_preserved=True,
-                  schema_defaults={'cell_public_flags': {}, 'player_scripted_abilities': [], 'inventory.script_owner': None, 'native_arrow_projectiles': [], 'next_arrow_projectile': 1, 'package_waiting': [], 'daily_package_completions': [], 'native_magic_projectiles': [], 'next_magic_projectile': 1, 'native_spell_casts': [], 'reference.dropper': None, 'reference.dropped_items': None,
+                  schema_defaults={'cell_public_flags': {}, 'cell_owners': {}, 'pending_interior_resets': [], 'player_scripted_abilities': [], 'inventory.script_owner': None, 'native_arrow_projectiles': [], 'next_arrow_projectile': 1, 'package_waiting': [], 'daily_package_completions': [], 'native_magic_projectiles': [], 'next_magic_projectile': 1, 'native_spell_casts': [], 'reference.dropper': None, 'reference.dropped_items': None,
                                    'inventory.extra_scale': None, 'native_actor_values.process_alerted': None, 'melee.reaction': None,
                                    'melee.retiring_sequences': [], 'melee.first_person': None,
                                    'melee.passive_sequence': None, 'melee.held_blocks': [],

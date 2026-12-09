@@ -9,10 +9,12 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough rebuilt the Gatekeeper and reached stage 170.
-Resume `ShiveringIslesGatekeeperRitualCompleted357` in
-`isles-gatekeeper-fresh-357` to verify the Knights' attack with Felas
-alive, then report to Sheogorath.
+The Mania playthrough completed *Rebuilding the Gatekeeper* and
+accepted the call to Pinnacle Rock in *The Helpless Army*. Resume
+`ShiveringIslesHelplessArmySouthRidge361` in
+`isles-gatekeeper-return-to-palace-361` for the rest of the road.
+The Gatekeeper battle's approach and the Flesh Atronach cast remain
+open.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -2652,3 +2654,44 @@ the living Felas into a Priest of Order.
 All 2,451 engine tests passed on runtime
 `07dbe4cf65325d01ddf479e8e41ee0669d903dbf28774136d73b635e410d8ee3`
 in `scripted-push-02/verification.json`.
+
+## Felas and the Palace report
+
+Felas was alive when the rebuilt Gatekeeper reached stage 170. The
+altar script moved Felas and four Knights into position, then aborted
+on `SetClass` before it could equip his robe and start the attack.
+
+In the original executable, `SetClass` writes the shared NPC base
+class and recalculates its stats. Isolated probe 358 changed Felas's
+Intelligence from 41 to 47, Destruction from 15 to 42, and base
+Magicka from 102 to 117. Health remained 24 and Fatigue remained 161.
+The fork now saves the shared class and recalculates the actor's
+stats. AI and script class queries use the effective class.
+
+Replay 359 loaded the stalled stage-170 save. Felas changed class,
+equipped one Priest of Order robe, and entered combat with the four
+Knights. His stats matched the original probe. Replay 360 cold-loaded
+that save and preserved the class, stats, robe, and combat assignments.
+Original probe 362 also confirmed that an Order Knight reached the
+Cistern and died in the Gatekeeper fight. On the fork, the group
+stopped at the ridge. Combat navigation remains under investigation.
+
+Bendu reported to Sheogorath in replay 361. The native greeting
+advanced *Rebuilding the Gatekeeper* to stage 200 and enabled the
+Mace trophy. The Dark Seducer messenger spoke with Sheogorath.
+Bendu asked about Jyggalag, then spoke with the messenger and
+accepted the request to rescue the Mazken at Pinnacle Rock.
+*The Helpless Army* reached stage 10 and revealed the map marker.
+
+- `ShiveringIslesFelasClassAndKnights359` has SHA-256
+  `3ed9f2cce59f58f216578cd72cf1bd9ee055a8e8a2a93a7c0656015ce20038ba`.
+- `ShiveringIslesFelasClassCold360` has SHA-256
+  `79096d00186479e17004ffddb3cfdce3303f10a5a9cd56f6e870ad8a4fb6b906`.
+- `ShiveringIslesGatekeeperReported361` has SHA-256
+  `ed26331b0d9e9c798a8043fcf46ee369f117fa21c98d82d7f18e8a57b03f282a`.
+- `ShiveringIslesHelplessArmyPinnacleRockDirected361` has SHA-256
+  `8e5f5f4ebc67b0b37ee83b0d6c5d73a158432b172c4c02897ff7c1783574db3a`.
+
+The `felas-class-integration-03` gate passed 2,451 engine, 3,372
+component, and 648 Python tests. The gameplay runtime SHA-256 was
+`6be64baede22e19713318e3ad580a8c297ea186b86b9781b4ce5f56473770bfd`.

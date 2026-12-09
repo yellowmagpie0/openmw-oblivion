@@ -62,6 +62,8 @@ class PassiveSlot3FixtureTests(unittest.TestCase):
                 before['player_scripted_abilities'] = []
                 before['player_spell_overrides'] = {}
                 before['player_faction_flags'] = {}
+                before['cell_owners'] = {}
+                before['pending_interior_resets'] = []
                 before.setdefault('native_player_furniture', None)
                 runtime._upgrade_bound_ownership(before)
                 runtime._upgrade_inventory_scripts(before)

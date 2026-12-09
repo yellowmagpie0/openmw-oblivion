@@ -655,18 +655,13 @@ namespace MWMechanics
                 return actor.get<ESM::NPC>()->mBase->mClass;
             const ESM4::Npc* npc = !actor.isEmpty() && actor.getType() == ESM::REC_NPC_4
                 ? actor.get<ESM4::Npc>()->mBase : world.getStore().search<ESM4::Npc>(base);
-            return npc ? ESM::RefId(npc->mClass) : ESM::RefId{};
-        }
-
-        bool nativeClassMatches(MWWorld::World& world, const MWWorld::Ptr& actor,
-            const ESM::FormKey& base, const ESM::FormKey& expected)
-        {
-            // Original4F6EC0 compares native NPC class identity, not its name.
-            if (expected.isNull() || !world.getStore().search<ESM4::Class>(expected))
-                return false;
-            const auto actual = nativeClassId(world, actor, base);
-            const auto* id = actual.getIf<ESM::FormId>();
-            return id && ESM::FormKeyResolver(world.getContentFiles()).toFormKey(*id) == expected;
+            if (!npc)
+                return {};
+            if (const auto* combat = world.getOblivionCombatService())
+                if (const auto* saved = combat->findActorBase(npc->mFormKey); saved && saved->mClass)
+                    if (const auto* cls = world.getStore().search<ESM4::Class>(*saved->mClass))
+                        return ESM::RefId(cls->mId);
+            return ESM::RefId(npc->mClass);
         }
 
         bool nativeHasDisease(MWWorld::World& world, const ESM::FormKey& actor, const ESM::FormKey& base)
@@ -2212,7 +2207,7 @@ namespace MWMechanics
             if (function == "IsGuard")
                 return value(nativeIsGuard(mWorld, loadedPtrFor(subjectKey), subjectLocation->mBase) ? 1.0 : 0.0);
             if (function == "GetIsClass")
-                return value(nativeClassMatches(mWorld, loadedPtrFor(subjectKey), subjectLocation->mBase,
+                return value(matchesClass(loadedPtrFor(subjectKey), subjectLocation->mBase,
                     parameterKey) ? 1.0 : 0.0);
             if (function == "GetDisease")
                 return value(nativeHasDisease(mWorld, subjectKey, subjectLocation->mBase));
@@ -2998,6 +2993,15 @@ namespace MWMechanics
         return !race.isNull() && nativeNpcRace(mWorld, actor, base) == race;
     }
 
+    bool OblivionAiService::matchesClass(const MWWorld::Ptr& actor, const ESM::FormKey& base,
+        const ESM::FormKey& expected) const
+    {
+        // Original 4F6EC0 compares the effective class identity.
+        const auto* cls = mWorld.getStore().search<ESM4::Class>(expected);
+        const auto actual = nativeClassId(mWorld, actor, base);
+        return cls && !(cls->mFlags & ESM4::Rec_Deleted) && actual == ESM::RefId(cls->mId);
+    }
+
     bool OblivionAiService::playableRace(const MWWorld::Ptr& actor, const ESM::FormKey& base) const
     {
         ESM::RefId race;
@@ -3449,7 +3453,7 @@ namespace MWMechanics
             if (function == "IsGuard")
                 return value(nativeIsGuard(mWorld, subjectPtr, baseKey(subjectPtr)) ? 1.0 : 0.0);
             if (function == "GetIsClass")
-                return value(nativeClassMatches(mWorld, subjectPtr, baseKey(subjectPtr), parameterKey) ? 1.0 : 0.0);
+                return value(matchesClass(subjectPtr, baseKey(subjectPtr), parameterKey) ? 1.0 : 0.0);
             if (function == "GetDisease")
                 return value(nativeHasDisease(mWorld, actorKey(subjectPtr), baseKey(subjectPtr)));
             if (function == "SameSex" || function == "SameRace" || function == "SameSexAsPC")

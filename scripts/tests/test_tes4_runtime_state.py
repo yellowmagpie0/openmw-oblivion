@@ -2154,6 +2154,32 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         with self.assertRaises(state_io.RuntimeStateError):
             state_io.decode_payload(bytes(duplicate))
 
+    def test_shared_npc_class_roundtrips_and_requires_version_131(self) -> None:
+        state = make_state()
+        state.update(schema_version=131, ai_rng_state=1)
+        base = {"base": "content:oblivion.esm:011fa0", "kind": 0,
+                "values": [], "essential": None, "factions": None,
+                "class": "content:oblivion.esm:044c4a"}
+        state["native_actor_bases"] = [base]
+        payload = state_io.encode_payload(state)
+        decoded = state_io.decode_payload(payload)
+        self.assertEqual(decoded["native_actor_bases"], [base])
+        self.assertEqual(state_io.encode_payload(decoded), payload)
+
+        state["schema_version"] = 130
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+        del base["class"]
+        base["essential"] = False
+        legacy = state_io.decode_payload(state_io.encode_payload(state))
+        self.assertNotIn("class", legacy["native_actor_bases"][0])
+
+        state["schema_version"] = 131
+        base["class"] = "content:oblivion.esm:044c4a"
+        base["kind"] = 1
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+
     def test_shared_base_overrides_have_typed_canonical_version_eleven_wire(self) -> None:
         state = make_state()
         state["schema_version"] = 11

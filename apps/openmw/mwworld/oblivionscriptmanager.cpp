@@ -4033,6 +4033,25 @@ namespace MWWorld
                 }
             }
         }
+        if (name == "setclass")
+        {
+            const auto actor = ESM4::runtimeReferenceKey(objectKey());
+            const auto base = mWorld.getOblivionReferenceBaseKey(actor);
+            const auto actorClass = keyFromValue(argument(0));
+            auto* combat = mWorld.getOblivionCombatService();
+            if (!base || !actorClass || !combat || actor == ESM::FormKey::dynamic("player", 1)
+                || !mStore.search<ESM4::Npc>(*base))
+                return std::int64_t(0);
+            const auto player = mWorld.getPlayerPtr();
+            const int level = player.getClass().getCreatureStats(player).getLevel();
+            if (level < 1 || level > std::numeric_limits<std::uint16_t>::max())
+                throw ObScript::RuntimeError("OBSV117", "SetClass requires a valid native player level", name);
+            combat->setActorClass(*base, *actorClass, mStore, static_cast<std::uint16_t>(level),
+                mWorld.mWorldModel.getResidentPtrs());
+            trace("setclass actor=" + actor.serialize() + " base=" + base->serialize()
+                + " class=" + actorClass->serialize());
+            return std::int64_t(0);
+        }
         if (name == "setactorfullname" || name == "setlevel")
         {
             const auto base = mWorld.getOblivionReferenceBaseKey(objectKey());
@@ -5093,7 +5112,7 @@ namespace MWWorld
             return std::int64_t(*value);
         }
 
-        if (name == "getiscreature" || name == "getisplayablerace" || name == "getisrace")
+        if (name == "getiscreature" || name == "getisplayablerace" || name == "getisrace" || name == "getisclass")
         {
             const auto subject = objectKey();
             const auto actor = ptrFor(subject);
@@ -5102,6 +5121,12 @@ namespace MWWorld
                 return std::int64_t(!actor.isEmpty() ? actor.getType() == ESM::REC_CREA4
                     : base && mStore.search<ESM4::Creature>(*base));
             const auto* ai = mWorld.getOblivionAiService();
+            if (name == "getisclass")
+            {
+                const auto actorClass = keyFromValue(argument(0));
+                return std::int64_t(ai && actorClass
+                    && ai->matchesClass(actor, base.value_or(ESM::FormKey{}), *actorClass));
+            }
             if (name == "getisrace")
             {
                 const auto race = keyFromValue(argument(0));

@@ -156,6 +156,11 @@ def creature_gamepad_setup_only(manifest):
 def is_current_fixture_schema(target, current, minimum):
     """Admit reviewed current schemas without duplicating version lists.
 
+    Version 131 preserves optional shared NPC class overrides.
+    Version 130 repairs carried-forward equipment in the engine without changing
+    the save layout. Version 129 preserves shared combat style overrides.
+    Version 128 preserves queued interior resets. Version 127 retains cell
+    ownership overrides. Older seeds carry no new overrides or pending resets.
     Version 126 preserves timed self effects with their script locals.
     Copies retain their sources and remaining durations without starting them again.
     Version 125 preserves scripted poison on arrows in flight. Older arrows
@@ -221,7 +226,7 @@ def is_current_fixture_schema(target, current, minimum):
     Each fixture retains its own minimum schema and complete state assertions.
     """
     return (type(target) is int and type(current) is int and type(minimum) is int
-            and target == current and minimum <= target <= 126)
+            and target == current and minimum <= target <= 131)
 
 
 def creature_passive_course_state(state, actor, abilities, *, stage):

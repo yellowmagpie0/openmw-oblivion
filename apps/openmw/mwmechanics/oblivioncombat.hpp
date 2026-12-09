@@ -924,6 +924,8 @@ namespace MWMechanics
             bool victimEssential, const ESM4::EssentialRecoverySettings& recovery,
             const ESM4::PlayerDynamicBaseSettings& playerBase, bool playerGodMode = false);
     private:
+        void replaceActorBaseStats(ESM4::RuntimeActorBaseOverride replacement, const MWWorld::ESMStore& store,
+            std::uint16_t playerLevel, std::span<const MWWorld::Ptr> residents);
         std::unique_ptr<PreparedPhysicalContact> preparePhysicalContactImpl(std::uint64_t id,
             const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim,
             const OblivionPhysicalContactDeltas& deltas, MWWorld::Player* player,
@@ -1016,6 +1018,8 @@ namespace MWMechanics
             const ESM::FormKey& style, const MWWorld::ESMStore& store);
         void setActorFullName(const ESM::FormKey& base, ESM4::ActorBaseKind kind, std::string name);
         void setActorLevel(const ESM::FormKey& base, ESM4::ActorBaseKind kind, ESM4::RuntimeActorLevel level,
+            const MWWorld::ESMStore& store, std::uint16_t playerLevel, std::span<const MWWorld::Ptr> residents);
+        void setActorClass(const ESM::FormKey& base, const ESM::FormKey& actorClass,
             const MWWorld::ESMStore& store, std::uint16_t playerLevel, std::span<const MWWorld::Ptr> residents);
         void setBaseFactions(const ESM::FormKey& base, ESM4::ActorBaseKind kind,
             std::vector<ESM4::RuntimeActorFaction> factions);

@@ -46,6 +46,7 @@
 #include <components/esm4/physicalcombat.hpp>
 #include <components/esm4/ability.hpp>
 #include <components/esm4/loadnpc.hpp>
+#include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadfact.hpp>
 #include "../mwworld/class.hpp"
 #include "../mwworld/ptr.hpp"
@@ -4542,7 +4543,7 @@ namespace MWMechanics
         const auto* base = findActorBase(baseKey);
         const auto* level = base && base->mLevel ? &*base->mLevel : nullptr;
         auto values = oldValues ? *oldValues : MWWorld::resolveOblivionInitialNonPlayerValues(
-            store, key, baseKey, playerLevel, process, level);
+            store, key, baseKey, playerLevel, process, level, base && base->mClass ? &*base->mClass : nullptr);
         validateNonPlayerIdentity(actor, values);
         if (base && (base->mKind == ESM4::ActorBaseKind::Creature) != (actor.getType() == ESM::REC_CREA4))
             throw std::invalid_argument("native actor base override kind mismatch");
@@ -4771,12 +4772,36 @@ namespace MWMechanics
         ESM4::RuntimeActorLevel level, const MWWorld::ESMStore& store, std::uint16_t playerLevel,
         std::span<const MWWorld::Ptr> residents)
     {
-        const auto calculated = MWWorld::resolveOblivionActorBaseStats(store, base, playerLevel, &level);
         auto replacement = findActorBase(base) ? *findActorBase(base) : ESM4::RuntimeActorBaseOverride{base, kind, {}};
         if (replacement.mKind != kind)
             throw std::invalid_argument("native actor level base kind mismatch");
         replacement.mLevel = level;
+        replaceActorBaseStats(std::move(replacement), store, playerLevel, residents);
+    }
+
+    void OblivionCombatService::setActorClass(const ESM::FormKey& base, const ESM::FormKey& actorClass,
+        const MWWorld::ESMStore& store, std::uint16_t playerLevel, std::span<const MWWorld::Ptr> residents)
+    {
+        const auto* npc = store.search<ESM4::Npc>(base);
+        const auto* cls = store.search<ESM4::Class>(actorClass);
+        if (!npc || !npc->mIsTES4 || (npc->mFlags & ESM4::Rec_Deleted)
+            || !cls || (cls->mFlags & ESM4::Rec_Deleted))
+            throw std::invalid_argument("native class change requires a winning NPC and class");
+        const auto* saved = findActorBase(base);
+        if (saved && saved->mClass == actorClass)
+            return;
+        auto replacement = saved ? *saved : ESM4::RuntimeActorBaseOverride{base, ESM4::ActorBaseKind::Npc, {}};
+        replacement.mClass = actorClass;
+        replaceActorBaseStats(std::move(replacement), store, playerLevel, residents);
+    }
+
+    void OblivionCombatService::replaceActorBaseStats(ESM4::RuntimeActorBaseOverride replacement,
+        const MWWorld::ESMStore& store, std::uint16_t playerLevel, std::span<const MWWorld::Ptr> residents)
+    {
         replacement.validate();
+        const auto base = replacement.mBase;
+        const auto calculated = MWWorld::resolveOblivionActorBaseStats(store, base, playerLevel,
+            replacement.mLevel ? &*replacement.mLevel : nullptr, replacement.mClass ? &*replacement.mClass : nullptr);
         std::map<ESM::FormKey, ESM4::RuntimeActorValues> changes;
         for (const auto& [key, old] : mActorValues)
         {
@@ -8537,6 +8562,12 @@ namespace MWMechanics
                 MWWorld::resolveOblivionCombatPolicy(
                     store, base.mBase, MWWorld::buildOblivionCombatDefaults(store), base.mCombatStyle);
                 combatStyleOverrides.emplace(base.mBase, *base.mCombatStyle);
+            }
+            if (base.mClass)
+            {
+                const auto* cls = store.search<ESM4::Class>(*base.mClass);
+                if (!cls || (cls->mFlags & ESM4::Rec_Deleted))
+                    throw std::invalid_argument("saved actor class is unresolved");
             }
             if (base.mFactions)
                 for (const auto& membership : *base.mFactions)
