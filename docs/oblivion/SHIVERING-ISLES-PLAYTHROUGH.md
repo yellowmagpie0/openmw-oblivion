@@ -3238,3 +3238,25 @@ The runtime SHA-256 was
 `8ecbf1e3786f47cbe57398f4a71091aa30a6d77a7e2db80e0d80aabde38460c2`.
 All 2,455 engine tests and 648 Python tests passed in
 `roots-gnarl-door-engine-02`.
+
+### The minor pool and the Shard of Order
+
+In replay 482, Bendu opened the next Root Door (019D7E) and reached
+a poisoned minor pool. He defeated the Priest of Order with Duskfang.
+The priest's death activated the pool script and advanced *The Roots of
+Madness* to stage 50. The body rolled into the pool. Bendu approached the
+body, opened it normally, and took its one Shard of Order.
+
+Bendu took the entrance to the Pool of Dementia and used the shard at
+the ordered Root Door (019ECC). The script consumed one shard, enabled the
+linked path points, and retracted the crystal growth. Bendu walked through
+the opening. The checkpoint `ShiveringIslesRootsShardGateCrossed482` has
+SHA-256 `cc25d198c040f17e8cb92379644e453d02a5b6f4ccb246cfc2af175402ea8882`.
+
+Replay 483 tested the second chrysalis (079A7C) from the recovered
+stage 30 checkpoint. Bendu jumped beneath it and activated the pod.
+The forward animation played, a new Gnarl spawned, and the journal reached
+stage 60. The checkpoint `ShiveringIslesRootsChrysalisHatched483` has
+SHA-256 `b480b3bef3fd10c2d7a7830ec69fc0d6c8a0b0bde34e5524cb1ef18799f84fe2`.
+The normalized save comparisons are in
+`roots-minor-pool-shard-chrysalis-482-483.json`.
