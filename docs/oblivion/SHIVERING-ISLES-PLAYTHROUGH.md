@@ -25,10 +25,10 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoGatekeeperCommissioned519.omwsave`
-in the Shivering Isles evidence directory. After refusing Shelden, Bendu
-reported to Udico and Sheogorath. *Retaking the Fringe* is complete and
-*Rebuilding the Gatekeeper* is at stage 10.
+`campaign-checkpoints/ShiveringIslesUdicoEnteredXaselmExperiments530.omwsave`
+in the Shivering Isles evidence directory. Bendu refused Shelden,
+completed *Retaking the Fringe*, and entered Xaselm's Experiment
+Chambers with *Rebuilding the Gatekeeper* at stage 10.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -2421,6 +2421,26 @@ independent inspection of both saves found the two trap triggers,
 `043628` and `04362a`, still switched off after the cold replay.
 The Experiment Chambers save has SHA-256
 `048564eb015868019987a199a418ebc6c145648965a7cde26f1dc6292a34ccd0`.
+
+On the Dementia course, Bendu approached from Blackroot Lair along
+the eastern slope and used the Xaselm stairs to reach the entrance.
+The lower rooms on this run contained a skinned hound and two
+skeletons where the earlier run encountered Flesh Atronachs. Bendu
+defeated them with Flare and disabled both traps with buttons
+`054c77` and `054c78`.
+
+After a cold reload, replay 529 used button `043705` to open the
+upper gate. The guard resisted most of Flare's damage and killed
+Bendu. Replay 530 loaded the checkpoint just inside that gate.
+Bendu summoned a Dark Seducer before rounding the corner and
+defeated the Mangled Flesh Atronach with Duskfang. He then entered
+the Experiment Chambers through `01866d` at full Health.
+
+The stage 10 save `ShiveringIslesUdicoEnteredXaselmExperiments530`
+matches the live snapshot. It records both traps switched off in the
+previous cell and the final guard dead. Its SHA-256 is
+`72d6a1d0a76cabacd8f64f715dd28af2bcfe0199e65930654fd5a19a32645983`.
+The inspection is `udico-gatekeeper-xaselm-experiments-530.json`.
 
 Bendu defeated the remaining Experiment Chamber guards and Relmyna's
 skinned hound with Dawnfang and the Golden Saint. The faction lock on
