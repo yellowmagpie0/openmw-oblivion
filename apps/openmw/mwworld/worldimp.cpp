@@ -10640,14 +10640,22 @@ namespace MWWorld
         focusObject = rayToObject.mHitObject;
         if (focusObject.isEmpty() && rayToObject.mHitRefnum.isSet())
             focusObject = MWBase::Environment::get().getWorldModel()->getPtr(rayToObject.mHitRefnum);
-        if (mGameProfile == ESM::GameProfile::Oblivion && !inGui && !focusObject.isEmpty())
+        if (mGameProfile == ESM::GameProfile::Oblivion && !inGui && !focusObject.isEmpty()
+            && !focusObject.getClass().hasToolTip(focusObject))
         {
-            // Xeddefen's unnamed lightning mesh overlaps the interactable obelisk.
+            // The visual pieces of these fixtures overlap their named activators.
             // Keep the surface hit's distance for the activation pick.
-            static const auto effect = ESM::FormKey::content("Oblivion.esm", 0x08da0a);
-            static const auto obelisk = ESM::FormKey::content("Oblivion.esm", 0x04fe0a);
-            if (focusObject.getCellRef().getFormKey() == effect && !focusObject.getClass().hasToolTip(focusObject))
-                if (const auto id = ESM::FormKeyResolver(mContentFiles).toFormId(obelisk))
+            static const std::pair<ESM::FormKey, ESM::FormKey> focusProxies[] = {
+                // Xeddefen's lightning effect and its obelisk.
+                { ESM::FormKey::content("Oblivion.esm", 0x08da0a), ESM::FormKey::content("Oblivion.esm", 0x04fe0a) },
+                // The animated lid and the Cistern of Substantiation.
+                { ESM::FormKey::content("Oblivion.esm", 0x07a898), ESM::FormKey::content("Oblivion.esm", 0x07a8a0) },
+            };
+            for (const auto& [surface, activator] : focusProxies)
+            {
+                if (focusObject.getCellRef().getFormKey() != surface)
+                    continue;
+                if (const auto id = ESM::FormKeyResolver(mContentFiles).toFormId(activator))
                 {
                     const Ptr target = mWorldModel.getPtr(*id);
                     if (!target.isEmpty() && !target.mRef->isDeleted() && target.getRefData().isEnabled()
@@ -10655,6 +10663,8 @@ namespace MWWorld
                         && target.getRefData().getPosition().asVec3() == focusObject.getRefData().getPosition().asVec3())
                         focusObject = target;
                 }
+                break;
+            }
         }
         bool usedOblivionFocusFallback = false;
         if (mGameProfile == ESM::GameProfile::Oblivion

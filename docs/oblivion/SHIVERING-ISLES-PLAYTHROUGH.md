@@ -9,10 +9,10 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough arranged the Gatekeeper ceremony.
-Resume `ShiveringIslesGatekeeperRitualArranged351` in
-`isles-gardens-return-retry-351`. Leave Xaselm through the secret
-entrance and meet Relmyna at the statue in the Ordered Fringe.
+The Mania playthrough placed the body and all four ingredients in the
+Cistern. Resume `ShiveringIslesGatekeeperRitualIngredients354` in
+`isles-cistern-candidate-354` and follow Relmyna's instructions to
+finish the ceremony.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -2583,3 +2583,39 @@ body parts, the four ingredients, and Relmyna's ceremony package.
   `7ba706d3127705cae09611fe76bb3c1380935286f48e263ab4a69266949c6011`.
 - `ShiveringIslesGatekeeperRitualArranged351` has SHA-256
   `f35c2d77b245502b18c9e784b5404e71ecaaf184e168086a160e327da3b36d93`.
+
+## Starting the Gatekeeper ceremony and activating the Cistern
+
+Bendu reached the statue first and waited two in-game hours. Relmyna
+arrived and offered to start the ceremony. Bendu chose to delay it.
+Replay 352 cold-loaded that save, spoke to Relmyna again, and accepted.
+Her instructions ran stages 90 and 100. The lid opened and the Cistern
+became active.
+
+The original game picked the Cistern from the south rim with the
+camera angled down into the pool. Normal activation removed the
+test fixture's Helm of Power and advanced the ritual to stage 105.
+At the corresponding approach in the fork, Activate picked the
+unnamed lid `07a898`.
+
+The existing Oblivion focus handling now resolves that lid to the named
+Cistern `07a8a0` while both references occupy the same position in the
+same cell and the Cistern is active. Replay 354 cold-loaded the same
+rim save and used Activate from the same position and angle. The body
+parts left the inventory, the body-drop animation played, and the
+quest ran stage 105. All 2,451 engine tests passed on runtime
+`3003928cc509a91f180a5a4af25e06fb646879947396d5e1815f862bb00b0631`
+in `cistern-focus-01/verification.json`.
+
+Bendu followed the four spoken prompts from the same rim. Each
+activation consumed one ingredient and advanced the ritual through
+stages 115, 125, 135, and 145.
+
+- `ShiveringIslesGatekeeperCeremonyDeferred351` has SHA-256
+  `1510e21a12b134d16cd8ac1478793a97a6f4433144ad74191e8a543a6c1f621e`.
+- `ShiveringIslesGatekeeperCisternSouthRim352` has SHA-256
+  `20fa3fda3991dbe420665a2e87eafbc2d67bb6e3ca15006047dd1f083fbe968e`.
+- `ShiveringIslesGatekeeperBodyInCistern354` has SHA-256
+  `4d5440b6ce71c817652b589a0257788cee9422dd49c8b4a054bcffdfaa90d867`.
+- `ShiveringIslesGatekeeperRitualIngredients354` has SHA-256
+  `17b3055cbf6b96780566bd20c2cf27be042ffbda10b088f58f80825bdecec3fc`.
