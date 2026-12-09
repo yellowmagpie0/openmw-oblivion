@@ -9,10 +9,11 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough obtained Relmyna's key and left through the
-Sanctum's secret exit. Resume `ShiveringIslesXaselmSecretExit332` in
-`isles-xaselm-southeast-retry-332`. Bendu's next objective is to gather
-four components from the Gardens of Flesh and Bone in the Ordered Fringe.
+The Mania playthrough recovered the Dermis Membrane and Osseous Marrow
+in the Gardens of Flesh and Bone. Resume
+`ShiveringIslesConservatoriumMarrow339` in
+`isles-conservatorium-lower-retry-339`. Bendu's next objective is to
+collect the Essence of Breath and Blood Liqueur, then return to Relmyna.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -30,11 +31,10 @@ later confirmed readiness. Resume `ShiveringIslesMazkenUdicoFirstWaveReady`
 in `isles-mazken-commander-led-277` to finish its waves. The upper Fane
 route and Udico's post-collapse report remain open.
 
-`ShiveringIslesAnyaAgreedToDiversion334` preserves Anya's independent
-agreement at stage 15. `ShiveringIslesJointDiversionInside335` preserves
-the joint route at stage 22, with the bedroom guards removed. The
-independent route reached the level-99 lock without the key and spent its
-ten picks on Auto Attempt. The Kithlan-only route completed accession.
+`ShiveringIslesAnyaXirethardPastDarts341` preserves Anya's independent
+route at stage 28, past Xirethard's first dart corridors.
+`ShiveringIslesJointEnteredXirethard335` preserves the joint route at
+the ladder's arrival point. The Kithlan-only route completed accession.
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
 
@@ -2470,3 +2470,27 @@ has SHA-256
 Runtime
 `1210f071b7eccb6275b47ba69916deb1fbd519484b949aeb8d453fe07aa9fbbb`
 passed all 2,451 tests in `manual-lock-engine-02/verification.json`.
+
+## Conservatorium components and the Xirethard approach
+
+Bendu used Relmyna's key to enter the Gardens of Flesh and Bone and
+reached the Conservatorium through `0444c1`. He fought the undead on
+the stairs and crossed the root gate opened by the pull pod `044923`.
+In replay 339, he recovered the Dermis Membrane from `013582`, then
+followed the ascending side passage and collected Osseous Marrow from
+the bone tree `013583`. The save contains both items and both journal
+stages, 45 for the membrane and 40 for the marrow.
+
+`ShiveringIslesConservatoriumMarrow339` has SHA-256
+`6495c3fdeb930b57eedcc19a42052fe0a4afa6a5d71e9b0f098b4ccf71821f9a`.
+
+On the Anya-only route, Kithlan met Bendu at the stairs after he
+investigated the decoy. The conversation advanced *Ritual of Dementia*
+to stage 25. Bendu found the bust `055418`, reached stage 28 in the
+garden, and used the opened ladder `052f46` to enter Xirethard. He
+crossed the first dart corridors with time to recover between them.
+His checkpoint past the darts still has nine ordinary picks and no
+House Dementia Key.
+
+`ShiveringIslesAnyaXirethardPastDarts341` has SHA-256
+`4c3ae84b5629d94165b9f666d343294374057c4a9107e5525b30a0f0d2630ae1`.
