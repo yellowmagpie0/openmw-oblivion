@@ -4241,6 +4241,16 @@ namespace MWWorld
         if (name == "enable" || name == "disable")
         {
             const ESM::FormKey key = objectKey();
+            const auto& forms = mStore.getFormKeyIndex();
+            if (const auto* record = forms.resolve(key); record && record->mEnableParent
+                && forms.resolve(*record->mEnableParent))
+            {
+                const auto* state = std::as_const(*this).referenceState(key);
+                // Direct commands on a linked placement leave its parent in control.
+                // A materialized leveled actor can still disable itself.
+                if (!state || !state->mCustomState.contains("native.levelled_actor.level"))
+                    return std::int64_t(0);
+            }
             Ptr ptr = ptrFor(key);
             // Disabled references in a loaded cell need not have entered the
             // Ptr registry. Update their actual RefData and scene membership,

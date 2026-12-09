@@ -1909,7 +1909,11 @@ namespace
             + (enableParents ? sub(ESM::fourCC("XESP"), bytes(0xa00u) + bytes(0xc6e000u)) : std::string{}));
         if (enableParents) switchRef.replace(8, 4, bytes(std::uint32_t{ESM4::Rec_Disabled}));
         const auto extras = enableParents ? placed(0xb06, 0xa00, 0xc6e001, false)
-            + placed(0xb07, 0xb06, 1, true) : std::string{};
+            + placed(0xb07, 0xb06, 1, true)
+            + record(ESM4::REC_ACHR, 0xb08, sub(ESM::fourCC("NAME"), bytes(0x800u))
+                + sub(ESM::fourCC("DATA"), bytes(position))
+                + sub(ESM::fourCC("XESP"), bytes(0xa00u) + bytes(0u)))
+            : std::string{};
         return record(ESM4::REC_ACTI, 0xb00, sub(ESM::fourCC("EDID"), std::string("TestSwitchBase\0", 15))
                 + sub(ESM::fourCC("SCRI"), bytes(0xb01u)))
             + record(ESM4::REC_SCPT, 0xb01, sub(ESM::fourCC("EDID"), std::string("TestSwitchScript\0", 17))
@@ -1936,7 +1940,7 @@ namespace
             const std::string& extraRecords = {}, unsigned extraCount = 0, bool selectPackage = true,
             const std::string& actorScript = {}, const std::string& switchScript = {})
             : mFixture(shifted, false, !actorScript.empty(), actorScript, {}, switchRecords(enableParents, switchScript) + extraRecords,
-                (enableParents ? 8 : 6) + extraCount)
+                (enableParents ? 9 : 6) + extraCount)
         {
             auto& world = mFixture.mWorld;
             auto& store = world.getStore();
@@ -1973,7 +1977,12 @@ namespace
             world.getPlayer().set(prepared.commit());
             auto& cell = world.getWorldModel().getCell(ESM::RefId(ESM::FormId{0xb04, file}));
             world.getPlayer().setCell(&cell);
-            mActor = cell.getPtr(ESM::RefId(npc.mId));
+            cell.forEach([&](const MWWorld::Ptr& ptr) {
+                if (ptr.getCellRef().getFormKey() != key(0xa00))
+                    return true;
+                mActor = ptr;
+                return false;
+            }, true);
             const auto* base = store.search<ESM4::Activator>(key(0xb00));
             mSwitch = cell.getPtr(ESM::RefId(base->mId));
             if (mActor.isEmpty() || mSwitch.isEmpty()) throw std::runtime_error("missing switch fixture");
@@ -3200,6 +3209,35 @@ TEST(OblivionEnableParent, LoadedLinksScriptQueriesAndSavedFlagsFollowRootChange
             world.getOblivionScriptManager()->call("Enable", {}, {}, root, {});
         check(true);
     }
+}
+
+TEST(OblivionEnableParent, DirectDisableKeepsAnEnabledChildAndItsActorState)
+{
+    SwitchFixture f(false, true);
+    auto& world = f.mFixture.mWorld;
+    auto& cell = *f.mActor.getCell();
+    const auto child = key(0xb08);
+    MWWorld::Ptr childPtr;
+    cell.forEach([&](const MWWorld::Ptr& ptr) {
+        if (ptr.getCellRef().getFormKey() != child)
+            return true;
+        childPtr = ptr;
+        return false;
+    }, true);
+    ASSERT_FALSE(childPtr.isEmpty());
+    world.getWorldModel().registerPtr(childPtr);
+    world.synchronizeOblivionEnableParents(&cell);
+    ASSERT_TRUE(childPtr.getRefData().isEnabled());
+    auto& scripts = *world.getOblivionScriptManager();
+    ObScript::RuntimeContext context;
+    context.mSelf = child;
+    scripts.call("SetActorAlpha", {}, {0.5}, context, {});
+    ASSERT_EQ(scripts.scriptedActorAlpha(child), 0.5f);
+
+    scripts.call("Disable", {}, {}, context, {});
+
+    EXPECT_TRUE(childPtr.getRefData().isEnabled());
+    EXPECT_EQ(scripts.scriptedActorAlpha(child), 0.5f);
 }
 
 namespace

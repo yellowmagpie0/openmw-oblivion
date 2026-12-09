@@ -25,9 +25,9 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoManuallyOpenedPassage515.omwsave`
-in the Shivering Isles evidence directory. Bendu is past the first
-locked gate in Xeddefen. Cross the upper Fane and report after the
+`campaign-checkpoints/ShiveringIslesUdicoFaneBridgeCrossed517.omwsave`
+in the Shivering Isles evidence directory. Bendu is at the west gate
+of the upper Fane. Reach the Great Chamber and report after the
 collapse. Shelden's refusal reached stage 80 in replay 299. Its return
 to the commander remains open.
 
@@ -3528,3 +3528,33 @@ the live state in `xeddefen-manual-entry-515.json`. It records stage
 45, the unlocked gate, seven remaining picks, and no Xeddefen Key.
 Its SHA-256 is
 `f7477961543c9823d47bda03b0d39396cea567acc3ef4fe92efa11f4d818ab63`.
+
+## The upper Fane's linked wave trigger
+
+Bendu reached the Fane after using the Blessing of Dementia to scatter
+three Knights in the lower tunnels. An Order Knight opened the east
+gate, and Bendu crossed onto the upper bridge. The trigger
+`017c5c` placed the second wave at the far end of the Fane. Its
+script kept running while Bendu stood inside the volume. Each
+`Disable` briefly removed the trigger before the engine reapplied
+the enable parent. The resulting scene updates made movement time out.
+
+The isolated original executable kept the trigger in the state of
+parent `05503a` when either direct command opposed the parent's
+state. It also moved a displaced Knight back to its marker while
+the player still overlapped the trigger. The engine now leaves the
+state of a linked reference to its resolved parent when a script
+calls Enable or Disable. Materialized leveled actors retain their
+existing ability to disable themselves.
+
+Replay 517 cold-loaded the slow bridge save and walked to the west
+gate through ordinary movement. The median interval between trigger
+frames fell from 0.521 to 0.109 seconds. Both wave actors continued to
+move to their authored markers while Bendu was in the volume and
+started traveling once he crossed it. The stage 45 save and live
+state match in `fane-parent-runtime-fixed-517.json`. The cold input
+and bridge-crossing save have SHA-256 values
+`0c437ba35559b8a107482dfd310e003013cee65a3b0833a5c8c09b50e3c883fe`
+and `a98992c0d550a64e95b5577203a0d814aa09565c8b68cadf21eda631d3a81097`.
+The original probe is recorded in `fane-original-trigger-oracle-516.txt`.
+The engine integration record is `fane-enable-integration-01/verification.json`.
