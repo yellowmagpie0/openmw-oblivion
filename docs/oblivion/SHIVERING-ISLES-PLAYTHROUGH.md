@@ -9,12 +9,11 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough restored the Wellspring and reached stage 49 of
-*The Helpless Army*. `ShiveringIslesPinnacleMazkenFight412` records
-Adeo's first quest Knight kill. Resume `ShiveringIslesPinnacleDukesGear418`
-outside Pinnacle Rock with full health, recharged summons, and the
-Duke's enchanted apparel equipped. Four quest Knights, Dylora's
-reward, and the alternate Brellach course remain open.
+The Mania playthrough completed *The Helpless Army* at Pinnacle Rock.
+Resume `ShiveringIslesHelplessArmyColdVerified424` at stage 5 of
+*Symbols of Office*. Bendu has Dylora's armor, the ability to summon
+a Dark Seducer, and the Court of Madness rank granted by the quest.
+He is returning to Sheogorath. The alternate Brellach course remains open.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -2943,3 +2942,36 @@ replay 420 showed 24 armor with the Steel Shield and both enchantments.
   `811ddf39ba3ce291d90512055ed2edfa1d773a1999f0ac46698c185694d6b285`.
 - Replay 420 used runtime SHA-256
   `90d00311f192119b147eb9b346f4c5a175385cab7ab497b3c061f46e78965572`.
+
+### Finishing the defense of the Wellspring
+
+Bendu and his summons cleared the entrance guards and returned to the
+Font in replay 421. Bendu defeated two of the remaining quest Knights.
+Replay 422 preserved the third kill in its cold load and added a fourth.
+With his health nearly gone, Bendu opened the west gate from the south
+button and escaped through the wooden door from the Font to the Hall of
+Honor. The door on the Hall side still required a key. He rested in the
+Hall and used the east button to open the west passage back to Reverence.
+
+In replay 423, the Blessing of Dementia scattered the guards at the lower
+passage doorway. Bendu passed them with cover from his Flesh Atronach.
+He called a Golden Saint in the Font and defeated the fifth quest Knight
+with his blade. The authored death script advanced the quest to stage 50
+and unlocked the Hall side of the shortcut. Dylora followed her search
+package across both doors from Reverence and greeted Bendu in the Font.
+
+Bendu asked about Syl and the Mazken's plans, then took his leave.
+The authored dialogue completed stage 100, granted Court of Madness rank
+8, taught Summon Dark Seducer, and awarded the leveled armor and helmet.
+*Symbols of Office* started at stage 5. The reward save and the
+fresh-process save in replay 424 both record those quest, faction, spell,
+and inventory changes in `helpless-army-mania-cold-424.json`.
+
+- `ShiveringIslesPinnacleShortcutRetreat422` has SHA-256
+  `df04cc396939f29997e687c05db88b5e41c1a9067ca14176a016a064cac7f1ae`.
+- `ShiveringIslesPinnacleAllFiveDefeated423` has SHA-256
+  `0cff04a29667ac076d2617ed29c2cf13e08a9504ce7f2b5355581cdfca254756`.
+- `ShiveringIslesHelplessArmyCompleted423` has SHA-256
+  `e67de71bad9cf9062033b6de64471fd742f56f51948fc02a8b7a720162df456a`.
+- `ShiveringIslesHelplessArmyColdVerified424` has SHA-256
+  `960dff46143abfbcb9282bc032d946ee09b891cd4fda714465e5604d8b543cf0`.
