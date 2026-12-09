@@ -9,12 +9,12 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough passed the first crystal gate in the Fountainhead.
-Resume `ShiveringIslesRootsPastFirstCrystalGate482` at stage 30 of
-*The Roots of Madness*. Bendu has the uncharged Staff of Sheogorath.
-Follow Haskill's lead about Syl and investigate the Pool of Dementia
-first. Both major pools still need cleansing. The alternate Brellach
-course remains open.
+The Mania playthrough restored both pools, imbued the Staff of
+Sheogorath, shut down both palace obelisks, and defeated Jyggalag.
+Resume `ShiveringIslesJyggalagSpeechComplete504` at *The End of Order*
+stage 195 and *The Prince of Madness* stage 5. Speak with Haskill,
+leave the Palace Grounds, and cross the Strange Door to Niben Bay.
+The alternate Brellach course remains open.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -3387,3 +3387,34 @@ has SHA-256
 The runtime audit is `voice-of-sheogorath-field-and-palace-obelisks-499-500.json`.
 All 2,455 engine, 3,374 component, and 649 Python tests passed in
 `voice-of-sheogorath-engine-01`.
+
+### Jyggalag's regeneration and the Staff
+
+Jyggalag's five level-scaled abilities pair continuous Health restoration
+with Resist Paralysis 100. The level-one boss entered with the resistance
+missing, and the Staff could neither remove nor restore the paired ability.
+An independent original-game shot confirmed that the Staff lowers his
+paralysis resistance from 100 to 0.
+
+Replay 501 admitted the ability on arrival and removed it through a normal
+Staff hit. Replay 502 cold-loaded the save with 14.198 seconds remaining.
+Resistance stayed at 0 until the effect expired, then returned to 100.
+Bendu landed a Duskfang strike after another Staff cast. Jyggalag stayed
+at 64.705 Health while the Staff held, then recovered to 70 after the
+script restored the ability. Jyggalag also landed ordinary melee attacks
+that Bendu partially blocked.
+
+The active checkpoint `ShiveringIslesJyggalagStaffActive501` has SHA-256
+`75c39a5e3605c8a49cf88cae5fa30dcfd09a07d02e4cffa820bacb91277d43ce`.
+The replay and save-state audit is
+`jyggalag-staff-suppression-and-regeneration-501-502.json`.
+
+Replay 504 began the duel at full Health, called a Golden Saint, and
+used the Staff before closing with Duskfang. Bendu delivered the
+killing blow at stage 100. Jyggalag's final speech advanced through all
+eight voice lines, leading to stage 195 and the start of *The Prince of
+Madness*. `ShiveringIslesJyggalagSpeechComplete504` has SHA-256
+`ddf61637aed494415a801789a9de195730fe40ae1625d412e3ed591d3a642b8d`.
+
+All 2,456 engine, 3,374 component, and 649 Python tests passed in
+`jyggalag-combined-engine-02`.

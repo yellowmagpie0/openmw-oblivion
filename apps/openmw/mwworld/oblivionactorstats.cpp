@@ -40,8 +40,15 @@ namespace MWWorld
             return std::nullopt;
 
         OblivionHealthAbility ability;
+        bool hasHealthEffect = false;
         for (const auto& effect : spell.mEffects)
         {
+            if (effect.mId == ESM::fourCC("RSPA") && effect.mActorValue == 66 && !effect.mRange
+                && !effect.mArea && !effect.mDuration && !effect.mScriptEffect)
+            {
+                ability.mHasParalysisResistance = true;
+                continue;
+            }
             if (effect.mActorValue != 8 || effect.mRange || effect.mArea || effect.mScriptEffect)
                 return std::nullopt;
             // Grummite regeneration is an ongoing Ability4 even though its Restore Health EFIT has duration 1.
@@ -53,7 +60,11 @@ namespace MWWorld
                 ability.mFortify += effect.mMagnitude;
             else
                 return std::nullopt;
+            hasHealthEffect = true;
         }
+        if (!hasHealthEffect || (ability.mHasParalysisResistance && (ability.mFortify != 0.f
+                || ability.mRestorePerSecond == 0.f)))
+            return std::nullopt;
         return ability;
     }
 
@@ -658,11 +669,14 @@ namespace MWWorld
                 throw std::invalid_argument("native passive input requires a winning nonempty Ability4 or Disease1");
             ESM4::PassiveAbilityInput ability{key, {}};
             ability.mSpellType = spell->mData->mType;
+            const auto health = resolveOblivionHealthAbility(*spell);
             for (std::size_t index = 0; index < spell->mEffects.size(); ++index)
             {
                 const auto& effect = spell->mEffects[index];
                 if (source == PassiveAbilitySource::Creature && isInnateWaterWalking(effect))
                     continue; // The physics movement query owns this innate effect.
+                if (health && health->mHasParalysisResistance && effect.mId == ESM::fourCC("REHE"))
+                    continue; // The resident Health update owns this lane.
                 if (effect.mRange != 0 || effect.mArea != 0 || effect.mScriptEffect
                     || (source != PassiveAbilitySource::NpcCarry && effect.mId == ESM::fourCC("FTHR"))
                     || !ESM4::compiledPassiveValueModifierDefinition(effect.mId))
@@ -963,7 +977,8 @@ namespace MWWorld
                 continue;
             if (resolveOblivionWaterHealingScript(store, *spell))
                 continue; // The resident scripted-effect update owns Water Healing.
-            if (const auto health = resolveOblivionHealthAbility(*spell); health && health->mFortify == 0.f)
+            if (const auto health = resolveOblivionHealthAbility(*spell);
+                health && health->mFortify == 0.f && !health->mHasParalysisResistance)
                 continue; // Continuous restoration is owned by the resident Health update.
             abilities.push_back(*key);
         }

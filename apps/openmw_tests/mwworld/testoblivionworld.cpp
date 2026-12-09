@@ -7440,6 +7440,47 @@ namespace
         EXPECT_FALSE(MWWorld::resolveOblivionCreaturePassiveAbilityInputs(store, base.mFormKey));
     }
 
+    TEST(OblivionWorldTest, CreatureRegenerationAbilityAlsoGrantsParalysisResistance)
+    {
+        NativeWorldFixture fixture;
+        auto& world = fixture.mWorld;
+        auto& store = world.getStore();
+        const auto actor = addEquipmentCreature(fixture);
+        auto& service = *world.getOblivionCombatService();
+        const auto spellKey = ESM::FormKey::content("headless.esm", 0x999);
+        ESM4::Spell ability{};
+        ability.mId = {0x999, 0};
+        ability.mFormKey = spellKey;
+        ability.mData = ESM4::SpellData{4, 0, 0, 0, {}};
+        ability.mEffects = {{ESM::fourCC("REHE"), 1, 0, 0, 0, 8, {}},
+            {ESM::fourCC("RSPA"), 100, 0, 0, 0, 66, {}}};
+        store.getWritable<ESM4::Spell>().insertStatic(ability, spellKey);
+        ESM4::EffectSetting effect{};
+        effect.mId = {0x995, 0};
+        effect.mEffectCode = ESM::fourCC("RSPA");
+        effect.mData = ESM4::EffectSettingData{};
+        effect.mData->mSchool = 2;
+        effect.preparePassiveValueModifierDefinition();
+        store.getWritable<ESM4::EffectSetting>().insertStatic(effect, ESM::FormKey::content("headless.esm", 0x995));
+        auto base = *actor.get<ESM4::Creature>()->mBase;
+        base.mSpell = {ability.mId};
+        store.getWritable<ESM4::Creature>().insertStatic(base, base.mFormKey);
+
+        ASSERT_TRUE(world.activateOblivionActor(actor));
+        EXPECT_EQ(service.getNonPlayerValue(actor, 66), 100);
+        const auto& granted = service.findActorValues(actor.getCellRef().getFormKey())->mPassiveAbilities;
+        ASSERT_TRUE(granted);
+        ASSERT_EQ(granted->size(), 1u);
+        ASSERT_EQ(granted->front().mEffects.size(), 1u);
+        EXPECT_EQ(granted->front().mEffects.front().mEffectIndex, 1u);
+        EXPECT_EQ(granted->front().mEffects.front().mActorValue, 66);
+        const std::array requested{spellKey};
+        const auto scriptedInputs = MWWorld::resolveOblivionPassiveAbilityInputs(store, requested);
+        ASSERT_EQ(scriptedInputs.size(), 1u);
+        ASSERT_EQ(scriptedInputs.front().mEffects.size(), 1u);
+        EXPECT_EQ(scriptedInputs.front().mEffects.front().mEffectIndex, 1u);
+    }
+
     TEST(OblivionWorldTest, CreatureShaderAbilityDoesNotSuppressPassiveResistanceOrCombat)
     {
         const auto bytes = [](const auto& value) {

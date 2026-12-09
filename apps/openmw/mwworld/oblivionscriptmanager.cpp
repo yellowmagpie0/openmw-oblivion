@@ -1677,6 +1677,8 @@ namespace MWWorld
     {
         if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.empty())
             return false;
+        if (const auto health = resolveOblivionHealthAbility(spell); health && health->mHasParalysisResistance)
+            return true;
         const auto& first = spell.mEffects.front();
         if (spell.mEffects.size() == 1 && (first.mId == ESM::fourCC("CHML") || first.mId == ESM::fourCC("INVI")))
             return true;
@@ -4017,7 +4019,7 @@ namespace MWWorld
                     trace(name + " actor=" + owner.serialize() + " spell=" + key->serialize());
                     return std::int64_t(0);
                 }
-                if (const auto health = resolveOblivionHealthAbility(*spell))
+                if (const auto health = resolveOblivionHealthAbility(*spell); health && !health->mHasParalysisResistance)
                 {
                     const auto owner = objectKey();
                     const auto ownedKey = std::string(OblivionHealthAbilityPrefix) + key->serialize();
@@ -4079,6 +4081,15 @@ namespace MWWorld
                     custom.erase(oblivionRemovedSpellKey(*key));
                 else
                     custom[oblivionRemovedSpellKey(*key)] = true;
+                if (const auto health = resolveOblivionHealthAbility(*spell); health && health->mHasParalysisResistance)
+                {
+                    const auto baseSpells = oblivionActorBaseSpells(mStore, current->mBase);
+                    const auto restoreKey = std::string(OblivionHealthAbilityPrefix) + key->serialize();
+                    if (adding && std::ranges::find(baseSpells, spell->mId) == baseSpells.end())
+                        custom[restoreKey] = static_cast<double>(health->mRestorePerSecond);
+                    else
+                        custom.erase(restoreKey);
+                }
                 if (adding == (found == owned.end()))
                 {
                     const auto apply = [&](std::uint8_t av, float magnitude) {

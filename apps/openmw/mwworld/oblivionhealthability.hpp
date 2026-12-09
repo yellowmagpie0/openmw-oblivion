@@ -23,6 +23,7 @@ namespace MWWorld
     {
         float mRestorePerSecond = 0.f;
         float mFortify = 0.f;
+        bool mHasParalysisResistance = false;
     };
 
     std::optional<OblivionHealthAbility> resolveOblivionHealthAbility(const ESM4::Spell& spell);
