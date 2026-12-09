@@ -25,10 +25,11 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoEnteredXaselmExperiments530.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoXaselmSecretExit534.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
-completed *Retaking the Fringe*, and entered Xaselm's Experiment
-Chambers with *Rebuilding the Gatekeeper* at stage 10.
+completed *Retaking the Fringe*, and received Relmyna's key. He is
+outside Xaselm with *Rebuilding the Gatekeeper* at stage 20 and the
+Ordered Gardens revealed.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -2442,13 +2443,29 @@ previous cell and the final guard dead. Its SHA-256 is
 `72d6a1d0a76cabacd8f64f715dd28af2bcfe0199e65930654fd5a19a32645983`.
 The inspection is `udico-gatekeeper-xaselm-experiments-530.json`.
 
-Bendu defeated the remaining Experiment Chamber guards and Relmyna's
-skinned hound with Dawnfang and the Golden Saint. The faction lock on
-`04405f` admitted him during the quest. He entered the Sanctum through
-`01868d` and found Relmyna beside the caged victims. He acknowledged
-Jayred's help, cited Sheogorath's authority, and asked Relmyna for her
-magic. The voiced audience awarded key `01b068` and advanced *Rebuilding
-the Gatekeeper* to stage 20.
+Replays 530 through 534 cleared the Experiment Chambers on the Dementia
+course. Bendu used Duskfang and the summoned Dark Seducer against the
+interior guards, then used Flare from the stairs to defeat two skinned
+hounds. He opened faction-owned door `04405f` and used Duskfang against
+the last Mangled Flesh Atronach. He entered the Sanctum with full Health
+through `01868d`, then spoke to Relmyna beside the cages. She gave him
+key `01b068` and revealed the Ordered Gardens. He opened `0440f0`
+and used the secret exit `01ae38`.
+
+Both the audience and exit saves match their live snapshots. The exit
+save `ShiveringIslesUdicoXaselmSecretExit534` records cell `00d45c`,
+stage 20, one key, and marker flags 3 for Xaselm's secret entrance
+and 1 for the Ordered Gardens. Its SHA-256 is
+`57a04d108b73b2c24a9e1a34d6e05e1f6608fe308e0f95c0addcc6e45d1bc254`.
+The inspection is `udico-xaselm-audience-and-exit-534.json`.
+
+On the Mania course, Bendu defeated the remaining Experiment Chamber
+guards and Relmyna's skinned hound with Dawnfang and the Golden Saint.
+The faction lock on `04405f` admitted him during the quest. He entered
+the Sanctum through `01868d` and found Relmyna beside the caged victims.
+He acknowledged Jayred's help, cited Sheogorath's authority, and asked
+Relmyna for her magic. The voiced audience awarded key `01b068` and
+advanced *Rebuilding the Gatekeeper* to stage 20.
 
 `ShiveringIslesRelmynaGardenKey332` records both the key and the stage 20
 journal entry. Bendu then opened metal door `0440f0`, followed the stairs
