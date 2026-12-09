@@ -2848,3 +2848,46 @@ Font of Rebirth at stage 40.
   `bf17ccf6358d38f6675503458565790ac6cca223eb4d39939ed20dca1244bdfb`.
 - `ShiveringIslesPinnacleFrozenWellspring387` has SHA-256
   `02d21ee69118ac75dbef07eafea2c260ea3c842d39012bc5cda92fe4f910b4fa`.
+
+### The Wellspring's chimes and resurrection
+
+Bendu opened the Font's gates and reached the chimes at stage 48.
+Replay 399 rang all four with the default fixed physics step under
+headless rendering load, and the first tone expired before the fourth.
+Original 1.2.0416 also lost movement distance under reduced frame
+rate while the script continued to measure elapsed time. The paired
+original movement captures are in `original-isles-pinnacle-low-fps-396`.
+
+In replay 400, Bendu put his broken armor aside and ran between the
+four chimes in 29.44 seconds. The run used the engine's existing
+divided physics setting to keep movement responsive under the same load.
+The chimes used their authored 30-second timer. The resulting checkpoint
+`ShiveringIslesPinnacleFontFastFourChimes400` has SHA-256
+`49140e288b0bb1563d8156ea1be2240539e6351abe9c7d7301a0fce135e2536d`.
+
+The water returned, but Dylora's resurrection failed on her leveled
+weapon list (041518). The original game advanced to stage 49 in the
+isolated chime probe `original-isles-pinnacle-chime-391`. The fork now
+resolves leveled stock through the normal inventory rules before
+committing a full resurrection and its random draw.
+
+Replay 401 opened the earned four-chime save in a fresh process with
+default physics. The capstone restored the water and revived Dylora,
+Adeo, and both accompanying warriors before advancing to stage 49.
+Dylora, Adeo, and the first warrior received their level-one stock.
+The second warrior moved into the player's cell before resurrection
+and kept her previously empty inventory under the active-actor path.
+The read-only audit `pinnacle-wellspring-recovery-401.json` records
+their life states, cell, inventory, and the restored water.
+
+- `ShiveringIslesPinnacleWellspringRestored401` has SHA-256
+  `ecdf70ae9ab2c9cc2aa297193bf972f614cbea5d3c528458dfc6b39e1a8c7deb`.
+- All 2,454 engine tests passed in
+  `pinnacle-resurrection-engine-01/verification.json` with fingerprint
+  `e9bb96bb1ed1f0debe74a624627456ae7af799c5dd084c3dbaa1cfd47fb7b60e`.
+- The replay used runtime SHA-256
+  `5b598b1992195cf2d6b1a7d17cbdd151f11bdd4bce9bae6d42bbea287d55e3b7`.
+
+The recovered checkpoint is ready for the remaining Knights and Dylora's
+reward. The Brellach branch uses the same resurrection mechanism and
+still needs its own runtime pass.

@@ -6838,15 +6838,10 @@ namespace MWWorld
             throw std::invalid_argument("native resurrection requires an unambiguous actor base");
         const auto& baseInventory = npc ? npc->mInventory : creature->mInventory;
         const ESM::FormKeyResolver resolver(mContentFiles);
-        std::vector<ESM4::RuntimeInventoryItem> inventory;
-        for (const auto& entry : baseInventory)
-        {
-            if (!entry.count) continue;
-            ESM4::RuntimeInventoryItem item;
-            item.mBase = resolver.toFormKey(ESM::FormId::fromUint32(entry.item));
-            item.mCount = ESM4::inventoryItemCount(entry);
-            inventory.push_back(std::move(item));
-        }
+        auto random = getPrng();
+        const int level = getPlayerPtr().getClass().getCreatureStats(getPlayerPtr()).getLevel();
+        const auto items = expandOblivionLevelledItems(mStore, baseInventory, level, random);
+        const auto inventory = OblivionProfileServices::authoredInventory(mStore, resolver, items, false);
         // Preflight all definitions before changing inventory or lifecycle.
         auto contents = OblivionProfileServices::stageActorInventory(
             OblivionProfileServices::prepareActorInventory(mStore, resolver, inventory));
@@ -6871,6 +6866,7 @@ namespace MWWorld
         mOblivionCombat->resetNonPlayerForResurrection(actor);
         registry.commit();
         target.swapPreparedContents(*contents);
+        getPrng() = random;
         target.setPtr(actor);
         if (reference) reference->mCustomState.erase("obscript.dead");
         adoption.commit();
