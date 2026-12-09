@@ -46,6 +46,7 @@
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadcrea.hpp>
+#include <components/esm4/loadlvlc.hpp>
 #include <components/esm4/loadench.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <components/esm4/loadacti.hpp>
@@ -68,6 +69,10 @@ namespace MWWorld
 {
     namespace
     {
+        const auto sSummonFleshAtronach = ESM::FormKey::content("Oblivion.esm", 0x14b35);
+        constexpr unsigned sAccessionSummonDuration = 60;
+        constexpr unsigned sFleshAtronachDuration = 120;
+
         const ESM4::EffectSetting* ingredientEffectDefinition(const ESMStore& store, std::uint32_t code)
         {
             const ESM4::EffectSetting* result = nullptr;
@@ -480,22 +485,30 @@ namespace MWWorld
     const ESM4::EffectSetting* resolveOblivionAccessionSummon(const ESMStore& store, const ESM4::Spell& spell)
     {
         const bool saint = spell.mFormKey == ESM::FormKey::content("Oblivion.esm", 0x3161e);
-        if ((!saint && spell.mFormKey != ESM::FormKey::content("Oblivion.esm", 0x3161d))
+        const bool fleshAtronach = spell.mFormKey == sSummonFleshAtronach;
+        if ((!saint && !fleshAtronach && spell.mFormKey != ESM::FormKey::content("Oblivion.esm", 0x3161d))
             || (spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 2
             || spell.mData->mCost != 0 || spell.mData->mFlags != 1 || spell.mEffects.size() != 1)
             return nullptr;
         const auto& effect = spell.mEffects.front();
-        if (effect.mId != (saint ? ESM::fourCC("Z010") : ESM::fourCC("Z009"))
-            || effect.mRange || effect.mArea || effect.mMagnitude || effect.mDuration != 60
-            || effect.mActorValue != 8 || effect.mScriptEffect)
+        const auto code = fleshAtronach ? ESM::fourCC("Z004") : saint ? ESM::fourCC("Z010") : ESM::fourCC("Z009");
+        const auto duration = fleshAtronach ? sFleshAtronachDuration : sAccessionSummonDuration;
+        if (effect.mId != code || effect.mRange || effect.mArea || effect.mMagnitude || effect.mDuration != duration
+            || effect.mActorValue != (fleshAtronach ? 69 : 8) || effect.mScriptEffect)
             return nullptr;
         const auto* definition = ingredientEffectDefinition(store, effect.mId);
-        const auto expectedNpc = ESM::FormKey::content("Oblivion.esm", saint ? 0x459a8 : 0x459a9);
+        const auto base = ESM::FormKey::content("Oblivion.esm", fleshAtronach ? 0x459aa : saint ? 0x459a8 : 0x459a9);
         if (!definition || !definition->mData || definition->mData->mFlags != 0x00042112
-            || definition->mData->mAssociatedForm != expectedNpc || definition->mData->mSchool != 1
+            || definition->mData->mAssociatedForm != base || definition->mData->mSchool != 1
             || definition->mData->mResistanceActorValue != -1)
             return nullptr;
-        const auto* npc = store.search<ESM4::Npc>(expectedNpc);
+        if (fleshAtronach)
+        {
+            const auto* list = store.search<ESM4::LevelledCreature>(base);
+            return list && !(list->mFlags & ESM4::Rec_Deleted) && list->chanceNone() == 0
+                && !list->mLvlObject.empty() ? definition : nullptr;
+        }
+        const auto* npc = store.search<ESM4::Npc>(base);
         return npc && npc->mIsTES4 && !(npc->mFlags & ESM4::Rec_Deleted) ? definition : nullptr;
     }
 
@@ -1976,11 +1989,13 @@ namespace MWWorld
                 return std::nullopt;
             const auto* key = source == custom.end() ? nullptr : std::get_if<std::string>(&source->second);
             const auto* remaining = timer == custom.end() ? nullptr : std::get_if<double>(&timer->second);
-            if (!key || !remaining || !std::isfinite(*remaining) || *remaining <= 0 || *remaining > 60)
+            if (!key || !remaining || !std::isfinite(*remaining) || *remaining <= 0)
                 throw std::invalid_argument("invalid native accession summon state");
             const auto spell = ESM::FormKey::deserialize(*key);
             if (!spell.isContent() || spell.serialize() != *key || !reference.mKey.isDynamic())
                 throw std::invalid_argument("invalid native accession summon identity");
+            if (*remaining > (spell == sSummonFleshAtronach ? sFleshAtronachDuration : sAccessionSummonDuration))
+                throw std::invalid_argument("invalid native accession summon duration");
             return AccessionSummon{spell, *remaining};
         }
     }
@@ -2085,7 +2100,8 @@ namespace MWWorld
         if (!reference)
             return false;
         reference->mCustomState.emplace(sSummonSpell, spell.mFormKey.serialize());
-        reference->mCustomState.emplace(sSummonRemaining, 60.0);
+        const auto duration = spell.mEffects.front().mDuration;
+        reference->mCustomState.emplace(sSummonRemaining, double(duration));
         if (mOblivionReferenceEffects)
             mOblivionReferenceEffects->invalidate();
         mOblivionCombat->publishPlayerValues(
@@ -2093,7 +2109,7 @@ namespace MWWorld
         if (const auto summoned = mWorldModel.getDynamicNativePtr(actor); !summoned.isEmpty())
             playOblivionSelfCastEffect(*this, summoned, *definition);
         Log(Debug::Info) << "M16 accession summon: spell=" << spell.mFormKey.serialize()
-                         << " actor=" << actor.serialize() << " duration=60";
+                         << " actor=" << actor.serialize() << " duration=" << duration;
         return true;
     }
 
@@ -3896,7 +3912,15 @@ namespace MWWorld
                 const auto source = reference.mCustomState.find("native.spawn.source");
                 const auto* owner = source == reference.mCustomState.end() ? nullptr
                     : std::get_if<std::string>(&source->second);
-                if (!definition || definition->mData->mAssociatedForm != reference.mBase
+                const auto requested = reference.mCustomState.find("native.spawn.requested_base");
+                const auto* requestedBase = requested == reference.mCustomState.end() ? nullptr
+                    : std::get_if<std::string>(&requested->second);
+                // Spawn validation checks that the saved leaf was eligible at the recorded player level.
+                const bool correctBase = definition && (summon->mSpell == sSummonFleshAtronach
+                    ? requestedBase && *requestedBase == definition->mData->mAssociatedForm->serialize()
+                        && mStore.search<ESM4::Creature>(reference.mBase)
+                    : definition->mData->mAssociatedForm == reference.mBase);
+                if (!correctBase
                     || !owner || *owner != state.mPlayer.mReference.serialize()
                     || !reference.mEnabled || reference.mDeleted || !activeSummons.insert(summon->mSpell).second)
                     throw std::invalid_argument("saved native accession summon no longer resolves");

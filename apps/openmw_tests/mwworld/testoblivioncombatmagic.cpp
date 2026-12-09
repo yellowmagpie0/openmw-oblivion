@@ -1734,3 +1734,53 @@ TEST(OblivionMagicContent, CairnDeletedWinningIngredientCannotAdmitOrRestoreHeal
     fixture.load("patch.esp", {"oblivion.esm"}, {record(ESM4::REC_INGR, 0x6251e, {}, true)});
     EXPECT_FALSE(MWWorld::resolveOblivionIngredientHealthRestoration(fixture.mStore, previous));
 }
+
+TEST(OblivionCombatMagicStore, FleshAtronachGreaterPowerRequiresItsWinningLeveledCreatureList)
+{
+    Fixture fixture;
+    const auto code = ESM::fourCC("Z004");
+    const auto spell = record(ESM4::REC_SPEL, 0x14b35,
+        sub(ESM::fourCC("SPIT"), bytes(2u) + bytes(0u) + bytes(3u) + std::string("\1\0\0\0", 4))
+        + sub(ESM::fourCC("EFID"), bytes(code))
+        + sub(ESM::fourCC("EFIT"), bytes(code) + bytes(0u) + bytes(0u) + bytes(120u) + bytes(0u) + bytes(69u)));
+    const auto effect = record(ESM4::REC_MGEF, 0x3a86e,
+        sub(ESM::fourCC("EDID"), std::string("Z004\0", 5))
+        + sub(ESM::fourCC("DATA"), bytes(0x42112u) + bytes(1.f) + bytes(0x459aau) + bytes(1u) + bytes(-1)
+            + std::string(44, '\0')));
+    const auto list = record(ESM4::REC_LVLC, 0x459aa, sub(ESM::fourCC("LVLO"),
+        bytes(1u) + bytes(0x7e0b1u) + bytes(1u)));
+    fixture.load("oblivion.esm", {}, {spell, effect, list});
+
+    const auto* power = fixture.mStore.search<ESM4::Spell>(ESM::FormKey::content("oblivion.esm", 0x14b35));
+    ASSERT_NE(power, nullptr);
+    const auto* definition = MWWorld::resolveOblivionAccessionSummon(fixture.mStore, *power);
+    ASSERT_NE(definition, nullptr);
+    EXPECT_EQ(definition->mData->mAssociatedForm, ESM::FormKey::content("oblivion.esm", 0x459aa));
+
+    auto shorter = *power;
+    shorter.mEffects.front().mDuration = 60;
+    EXPECT_FALSE(MWWorld::resolveOblivionAccessionSummon(fixture.mStore, shorter));
+    fixture.load("patch.esp", {"oblivion.esm"}, {record(ESM4::REC_LVLC, 0x459aa, {}, true)});
+    EXPECT_FALSE(MWWorld::resolveOblivionAccessionSummon(fixture.mStore, *power));
+}
+
+TEST(OblivionCombatMagicStore, FleshAtronachRetainsItsLongerTimerWithoutExtendingAccessionSummons)
+{
+    ESM4::RuntimeState state;
+    const auto actor = ESM::FormKey::dynamic("native-reference", 1);
+    auto& reference = state.mReferences.emplace_back();
+    reference.mKey = actor;
+    reference.mCustomState["native.summon.spell"] = ESM::FormKey::content("oblivion.esm", 0x14b35).serialize();
+    reference.mCustomState["native.summon.remaining"] = 120.0;
+    MWWorld::OblivionReferenceEffectIndex index;
+    EXPECT_EQ(index.summons(state), (std::vector{actor}));
+
+    index.invalidate();
+    reference.mCustomState["native.summon.remaining"] = 121.0;
+    EXPECT_THROW(index.summons(state), std::invalid_argument);
+    reference.mCustomState["native.summon.remaining"] = 61.0;
+    reference.mCustomState["native.summon.spell"] = ESM::FormKey::content("oblivion.esm", 0x3161e).serialize();
+    EXPECT_THROW(index.summons(state), std::invalid_argument);
+    reference.mCustomState["native.summon.remaining"] = 60.0;
+    EXPECT_EQ(index.summons(state), (std::vector{actor}));
+}

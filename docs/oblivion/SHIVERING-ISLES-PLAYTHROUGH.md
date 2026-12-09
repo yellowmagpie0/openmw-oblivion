@@ -11,9 +11,9 @@ through player controls and saves checkpoints through the game menu.
 
 The Mania playthrough completed *Rebuilding the Gatekeeper* and
 accepted the call to Pinnacle Rock in *The Helpless Army*. Resume
-`ShiveringIslesHelplessArmyWesternRidges366` in
-`isles-helpless-army-continuous-retry-366` for the rest of the road.
-The Flesh Atronach cast remains open.
+`ShiveringIslesHelplessArmyPastCoastGuard371` in
+`isles-helpless-army-coast-guard-371` for the final approach. A fresh
+Gatekeeper battle still has a separate navigation stall at a cell boundary.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -2719,3 +2719,29 @@ at 110 Health.
 All 2,452 engine tests passed in
 `ambush-route-checks-01/verification.json`. The gameplay runtime
 SHA-256 was `69365b9365576a48e358d71d4619556eb7bb47b26e16e33ba513e4d73afcd624`.
+
+## The Flesh Atronach reward
+
+The ritual taught Bendu the greater power. The original game casts it
+without a Magicka cost and selects a creature from leveled list
+`0459aa`. At level one, the original-game probe 369 summoned a
+Mangled Flesh Atronach and rejected a second cast on the same day.
+
+Replay 370 cast the earned power in Sheogorath's Palace. The fork
+selected the level-one creature `07e0b1`, recorded player ownership,
+and stored a 120-second duration. Replay 372 cold-loaded the active
+save with more than 117 seconds remaining. The summon expired during
+normal play and the daily limit still rejected a second cast. Bendu
+also summoned it on the road in replay 371, where it fought a pursuer
+while he crossed the coastal ridge.
+
+- `ShiveringIslesFleshAtronachActive370` has SHA-256
+  `281272c008e212a0f1e5f6ab550e97267baf6e81e03c6954be26d5008a981238`.
+- `ShiveringIslesFleshAtronachCold372` has SHA-256
+  `27772b7e51ad3c23baa66c68dc66f599dbcf9b971a733a14be492af69fb68daf`.
+- `ShiveringIslesFleshAtronachExpired372` has SHA-256
+  `d7e3613b5e94f157f799a8d991f03772dd9d3e138f081e53ac113cb5e5f65b32`.
+
+All 2,454 engine tests passed in
+`flesh-atronach-checks-01/verification.json`. The gameplay runtime
+SHA-256 was `de1f2398e6b768181a1313e2a035a5526b1e289c2efea2e57218c8b3558e154e`.
