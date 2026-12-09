@@ -3435,3 +3435,18 @@ has SHA-256
 Cold replay 507 preserved the Tamriel arrival, both quest stages, and
 both powers. The save boundaries and quest audit are in
 `prince-of-madness-and-return-to-cyrodiil-504.json`.
+
+### Refraction during Jyggalag's speech
+
+The original game's finale draws the ripple mesh through a refraction
+pass. The fork drew it as opaque geometry, leaving a black ring around
+Jyggalag's apparition. The NIF loader now routes TES4 materials named
+`Refract` or `RefractF` through the shared distortion pass.
+
+Replays 508 and 509 loaded the same stage-100 checkpoint and reproduced
+the viewing angle with post-processing off and on, respectively. The
+ring cleared in both views. All eight speech lines ran and the quest
+reached stage 195 in both replays. The matched frame comparison is in
+`jyggalag-native-art/refraction-finale-comparison-506-508-509.json`.
+All 2,456 engine, 3,374 component, and 649 Python tests passed in
+`jyggalag-refraction-engine-01`.

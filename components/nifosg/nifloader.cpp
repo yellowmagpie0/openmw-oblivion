@@ -3575,6 +3575,7 @@ namespace NifOsg
             bool hasMatCtrl = false;
             bool hasNifMaterial = false;
             bool hasSortAlpha = false;
+            bool oblivionRefraction = false;
 
             auto setBinBackToFront = [](osg::StateSet* ss) { ss->setRenderBinDetails(0, "SORT_BACK_TO_FRONT"); };
             auto setBinTraversal = [](osg::StateSet* ss) { ss->setRenderBinDetails(2, "TraversalOrderBin"); };
@@ -3599,6 +3600,10 @@ namespace NifOsg
                     {
                         const Nif::NiMaterialProperty* matprop = static_cast<const Nif::NiMaterialProperty*>(property);
                         hasNifMaterial = true;
+                        const std::string_view name(matprop->mName);
+                        const auto materialType = name.substr(0, name.find_first_of(" \t\r\n"));
+                        oblivionRefraction = usesOblivionMaterials() && (Misc::StringUtils::ciEqual(materialType, "Refract")
+                            || Misc::StringUtils::ciEqual(materialType, "RefractF"));
 
                         mat->setDiffuse(osg::Material::FRONT_AND_BACK, osg::Vec4f(matprop->mDiffuse, matprop->mAlpha));
                         // Oblivion lights skinned shapes with diffuse color when they lack
@@ -3798,6 +3803,13 @@ namespace NifOsg
 
             if (specStrength != 1.f)
                 node->getOrCreateStateSet()->addUniform(new osg::Uniform("specStrength", specStrength));
+
+            // TES4 selects the refraction pass from the material name.
+            if (oblivionRefraction)
+            {
+                SceneUtil::setupDistortion(*node, {});
+                return;
+            }
 
             if (!mPushedSorter)
             {
