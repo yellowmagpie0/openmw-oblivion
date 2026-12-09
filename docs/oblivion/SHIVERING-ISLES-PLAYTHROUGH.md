@@ -9,13 +9,10 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough completed *Retaking the Fringe* and entered
-Xaselm on Sheogorath's commission. Resume
-`ShiveringIslesGreavesReleasedInOpenSpace` in
-`isles-inventory-release-326`. Bendu has rested and repaired his cuirass.
-Both lower trap switches responded in replay 325. Bendu died while
-retreating past the pursuing Flesh Atronachs. His next objective is to
-get through the Experiments and find Relmyna Verenim.
+The Mania playthrough crossed Xaselm's trap corridor and entered the
+Experiment Chambers. Resume `ShiveringIslesEnteredXaselmExperiments330`
+in `isles-xaselm-upper-guard-330`. Bendu's next objective is to find
+Relmyna Verenim in the Sanctum of Vivisection.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -2367,3 +2364,22 @@ The runtime SHA-256 is
 `6f791676a11e0b6bc96d9493d9b71fe48f3b3bec383097e1e19da5c62f0800d0`.
 All 2,451 engine tests passed in
 `inventory-drop-surface-04/verification.json`.
+
+## Crossing Xaselm
+
+Bendu cleared the skeletons and the archer, then fought the first
+two Flesh Atronachs with Dawnfang and a summoned Golden Saint. The
+Saint defeated the third Atronach near the lower switches. Bendu used
+both buttons, `054c77` and `054c78`, and rested. The resulting
+`ShiveringIslesXaselmTrapsDisarmed328` save has SHA-256
+`a9e58bb1bc7409b4b75ed6c829e2414cd901d4a003d70fe80de80999065d3781`.
+
+Cold replay 330 loaded that checkpoint, crossed the lower floor and
+opened the upper gate using button `043705`. Bendu defeated the
+last guard with help from the Golden Saint and entered the Experiment
+Chambers through door `01866d`. The resulting save records Bendu in
+cell `010359` and *Rebuilding the Gatekeeper* at stage 10. An
+independent inspection of both saves found the two trap triggers,
+`043628` and `04362a`, still switched off after the cold replay.
+The Experiment Chambers save has SHA-256
+`048564eb015868019987a199a418ebc6c145648965a7cde26f1dc6292a34ccd0`.
