@@ -16,19 +16,19 @@ campaign checkpoint, confirmed by cold replay 507. The Brellach
 course and the branches below remain open.
 
 Both succession endings reached *Retaking the Fringe* with all three
-Xeddefen resets queued. The current Dementia checkpoint is
-`campaign-checkpoints/ShiveringIslesAnyaRetakingTheFringe513.omwsave`
-inside the Shivering Isles evidence directory. It follows Anya's route
-through Syl's death and the Sacellum ceremony. The Kithlan-only route
-also completed accession. The joint route is at the Xirethard ladder in
+Xeddefen resets queued. The Dementia course followed Anya through Syl's
+death and the Sacellum ceremony. The Kithlan-only route also completed
+accession. The joint route is at the Xirethard ladder in
 `ShiveringIslesJointEnteredXirethard335`.
 
 Bendu's direct command of the Mazken cleared all three waves and reached
-Udico's stage 35 report in replay 276. Udico's commander-led route
-reached stage 26 in replay 277. Continue that route from the current
-Dementia checkpoint, then cross the upper Fane and report after the
-collapse. Shelden's refusal reached stage 80 in replay 299. Its return
-to the commander remains open.
+Udico's stage 35 briefing in replay 276. Udico's commander-led route
+also cleared all three waves and reached her briefing in replay 515.
+Continue the Dementia course from
+`campaign-checkpoints/ShiveringIslesUdicoCommanderCounterattack515.omwsave`
+in the Shivering Isles evidence directory. Cross the upper Fane and
+report after the collapse. Shelden's refusal reached stage 80 in replay
+299. Its return to the commander remains open.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -2196,9 +2196,8 @@ Bendu completed Shelden's escort, opened the Felles gate with its
 upstairs switch, and reached the exterior at stage 80. Shelden survived
 and spoke about rebuilding Passwall. The stage 80 save is
 `3dead8c11f3b2d03156121ee5c7829ba0164545acbd6d1413994f1a5de2a9393`.
-Bendu still needs to report to Desha. The Fales gate conversation,
-pursuing Knights on the return road, Shelden's refusal branch, and
-Udico's commander-led battle are still under verification.
+That checkpoint precedes the Fales gate conversation and the return
+through pursuing Knights to Desha.
 
 ## Shelden's second call in Fales
 
@@ -3487,3 +3486,28 @@ The canonical save matched the live state. It contains the completed
 Ritual of Dementia at stage 200, the Dementia entry of Retaking the
 Fringe at stage 5, and all three queued Xeddefen resets. The evidence
 is in `anya-syl-heart-513.json` and `anya-dementia-accession-513.json`.
+
+## Udico leads the defense of Passwall
+
+Replay 514 cold-loaded Anya's stage 5 accession checkpoint. Bendu
+crossed the Gates of Madness on foot and fought alongside Udico in
+the opening encounter. After the three Knights fell, he entrusted the
+defense to Udico, delayed briefly, then returned and told her the
+Mazken were ready. The normal stage 26 save
+`ShiveringIslesUdicoCommanderFirstWave514` records Udico and all four
+Mazken alive.
+
+Bendu supported the defense with a summoned Dark Seducer, the
+Blessing of Dementia, and Dawnfang. During the first wave, a
+follow-through swing accidentally killed one allied Mazken. Bendu
+reloaded after combat deaths. In the final wave he repaired his
+broken cuirass and drew the remaining Knights apart along the west
+bank with Flare. The last Knight's death advanced the quest to stage
+30, and Udico approached Bendu and briefed him on infiltrating
+Xeddefen. His dialogue choices advanced the quest to stage 35.
+
+The stage 35 save and live state match in
+`udico-command-victory-515.json`. They record Udico alive, all three
+opening Knights and all nine wave Knights dead, and the normal
+victory and briefing stages completed. The archived save has SHA-256
+`49931d8baa7a49b2aa1ebaff393bb925026c69faff8b987e6b0521c19bca44e2`.
