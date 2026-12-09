@@ -614,6 +614,7 @@ namespace MWWorld
         bool modifyOblivionPlayerInfamy(std::int32_t delta);
         bool modifyOblivionPlayerFame(std::int32_t delta);
         // False only for actors not yet registered with native value authority.
+        bool pushOblivionActorAway(const Ptr& source, const Ptr& actor, std::int32_t magnitude);
         bool killOblivionActor(const Ptr& actor, const ESM::FormKey& killer);
         bool resurrectOblivionActor(const Ptr& actor, bool preserveState);
         std::uint64_t beginOblivionPhysicalAction(const Ptr& actor) override;

@@ -347,6 +347,7 @@ namespace MWWorld
         bool supportsHerdirTorture() const;
         void updateHerdirTorture(double secondsPassed);
         void resumeObeliskActivations();
+        void resumeGatekeeperAssembly();
         void updateMazaddhaAppointment();
         void executeScheduledEvent(const ScheduledEvent& event);
         bool consumeInstantScriptEffect(const Ptr& item, const Ptr& actor, const ESM4::SpellEffect& effect,

@@ -7725,13 +7725,29 @@ namespace MWMechanics
         if ((update.mKnockedState && (*update.mKnockedState < 0 || *update.mKnockedState > 6))
             || (update.mClock && (!std::isfinite(*update.mClock) || *update.mClock < 0 || *update.mClock > 100000)))
             throw std::invalid_argument("invalid GetUp playback process byte or clock");
+        const auto oldPhysical = mGetUpPlayback.find(actor);
+        std::optional<ESM4::ActionLedger> scriptedActions;
+        if (update.mScriptedPush)
+        {
+            if (!update.mResetCombat || update.mKnockedState != 2 || update.mPlayback.mPhysicalHit
+                || (oldPhysical != mGetUpPlayback.end() && oldPhysical->second.mPhysicalHit)
+                || values->mProcess != ESM4::ActorValueProcess::Active || values->mProcessKnockedState != 0
+                || life->mPhase != ESM4::ActorLifePhase::Alive)
+                throw std::invalid_argument("scripted push requires a standing native actor");
+
+            scriptedActions = mActions;
+            const auto id = scriptedActions->allocate();
+            scriptedActions->consume(id);
+            const auto& push = *update.mScriptedPush;
+            update.mPlayback.mPhysicalHit
+                = ESM4::RuntimePhysicalHit{ id, push.mSourcePosition, push.mForce, push.mStartedHour, false };
+        }
         if (update.mKnockedState == 0) update.mPlayback.mPhysicalHit.reset();
         update.mPlayback.validate(update.mClock);
-        const auto oldPhysical = mGetUpPlayback.find(actor);
         if (oldPhysical != mGetUpPlayback.end() && oldPhysical->second.mPhysicalHit
             && !update.mPlayback.mPhysicalHit && update.mKnockedState != 0)
             throw std::invalid_argument("physical hit ownership ends with its process recovery");
-        if (update.mPlayback.mPhysicalHit)
+        if (update.mPlayback.mPhysicalHit && !scriptedActions)
         {
             if (oldPhysical == mGetUpPlayback.end() || !oldPhysical->second.mPhysicalHit)
                 throw std::invalid_argument("physical hit must originate in its owned contact");
@@ -7848,7 +7864,8 @@ namespace MWMechanics
         {
             if (melee) throw std::invalid_argument("combat reset cannot also advance a melee owner");
             if (const auto bow = mBowStates.find(actor); bow != mBowStates.end()) data->mExpectedBow = bow->second;
-            data->mExpectedActions = data->mNextActions = mActions;
+            data->mExpectedActions = mActions;
+            data->mNextActions = scriptedActions ? std::move(scriptedActions) : std::optional(mActions);
             data->mExpectedActionOwners = data->mNextActionOwners = mActionOwners;
             for (auto it = data->mNextActionOwners.begin(); it != data->mNextActionOwners.end();)
                 if (it->second == actor)
@@ -7927,6 +7944,17 @@ namespace MWMechanics
     {
         const auto found = mActorKnockback.find(actor);
         return found == mActorKnockback.end() ? std::nullopt : std::optional(found->second);
+    }
+
+    bool OblivionCombatService::applyTimedKnockback(
+        const ESM::FormKey& actor, const std::array<float, 3>& worldVector, float duration)
+    {
+        const auto previous = actorKnockback(actor).value_or(ESM4::TimedKnockbackState{});
+        const auto next = ESM4::replaceNativeKnockback(previous, worldVector, duration);
+        if (next == previous)
+            return false;
+        mActorKnockback.insert_or_assign(actor, next);
+        return true;
     }
 
     bool OblivionCombatService::syncActorKnockback(const ESM::FormKey& actor,

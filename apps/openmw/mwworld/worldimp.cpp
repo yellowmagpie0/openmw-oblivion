@@ -6698,6 +6698,78 @@ namespace MWWorld
         mOblivionCombat->syncActorKnockback(key, expected, updated);
     }
 
+    bool World::pushOblivionActorAway(const Ptr& source, const Ptr& actor, std::int32_t magnitude)
+    {
+        if (!mOblivionCombat || source.isEmpty() || actor.isEmpty() || !source.getClass().isActor()
+            || !actor.getClass().isActor())
+            return false;
+        const bool player = actor == getPlayerPtr();
+        const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
+        auto& combat = *mOblivionCombat;
+        const auto* values = combat.findActorValues(key);
+        const auto* life = combat.findActorLife(key);
+        auto* animation = getAnimation(actor);
+        if (!values || values->mProcess != ESM4::ActorValueProcess::Active || values->mProcessKnockedState != 0
+            || !life || life->mPhase != ESM4::ActorLifePhase::Alive || !animation)
+            return false;
+
+        const auto& native = mStore.get<ESM4::GameSetting>();
+        std::vector<const ESM4::GameSetting*> settings;
+        std::set<ESM::FormId> seen;
+        for (const auto& record : native)
+            if (seen.insert(record.mId).second)
+                if (const auto* winner = native.search(record.mId); winner && !(winner->mFlags & ESM4::Rec_Deleted))
+                    settings.push_back(winner);
+        const auto integer = [&](std::uint8_t av) {
+            return player ? combat.getPlayerIntegerValue(av) : combat.getNonPlayerIntegerValue(actor, av);
+        };
+        const float fatigue = player ? combat.getPlayerValue(10) : combat.getNonPlayerValue(actor, 10);
+        const auto baseFatigue = ESM4::combatBaseValue(values->mValues[10].mBase);
+        const float ratio = baseFatigue > 0 ? ESM4::combatFatigueRatio(fatigue, baseFatigue) : 1.f;
+        auto knockback = ESM4::buildKnockbackSettings(settings);
+        // PushActorAway passes the result of 547690 to the process without the melee cap.
+        knockback.mMaximumForce = std::numeric_limits<float>::max();
+        const float force = ESM4::damageKnockback(
+            integer(3), integer(7), ratio, magnitude, knockback, ESM4::buildPhysicalCombatSettings(settings));
+        const auto origin = source.getRefData().getPosition().asVec3();
+        if (animation->captureNativePhysicalSource(actor.getClass().getCorrectedModel(actor)))
+        {
+            MWMechanics::OblivionCombatService::GetUpPlaybackUpdate update;
+            update.mPlayback = combat.getUpPlayback(key).value_or(ESM4::RuntimeGetUpPlayback{});
+            update.mClock = combat.findAnimationClock(key);
+            update.mKnockedState = 2;
+            update.mAction = -1;
+            update.mResetCombat = true;
+            update.mScriptedPush = MWMechanics::OblivionCombatService::ScriptedPush{
+                { origin.x(), origin.y(), origin.z() }, force, static_cast<float>(getTimeStamp().getHour()) };
+            const auto random = combat.combatRandomState();
+            update.mRandom = { random, random, 0 };
+            auto push = combat.prepareGetUpPlayback(key, std::move(update));
+            return push && push->commit();
+        }
+
+        const auto setting = [&](std::string_view name, float fallback) {
+            const auto found = std::ranges::find(settings, name, &ESM4::GameSetting::mEditorId);
+            if (found == settings.end())
+                return fallback;
+            const auto* value = std::get_if<float>(&(*found)->mData);
+            if (!value || !std::isfinite(*value))
+                throw std::invalid_argument("invalid native scripted shove setting");
+            return *value;
+        };
+        const float powerMax = setting("fMagicExplosionPowerMax", 100.f);
+        if (powerMax <= 0.f || force <= 0.f)
+            return false;
+        const float power = force / powerMax;
+        const float duration = power * setting("fMagicExplosionIncorporealTime", 1.25f);
+        if (duration <= 0.f)
+            return false;
+        const auto delta = actor.getRefData().getPosition().asVec3() - origin;
+        const auto velocity = ESM4::nativeKnockbackVector(
+            { delta.x(), delta.y(), 0.f }, power * setting("fMagicExplosionIncorporealMult", 600.f));
+        return combat.applyTimedKnockback(key, velocity, duration);
+    }
+
     bool World::killOblivionActor(const Ptr& actor, const ESM::FormKey& killer)
     {
         if (!mOblivionCombat || actor.isEmpty())

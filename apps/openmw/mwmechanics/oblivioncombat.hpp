@@ -583,6 +583,12 @@ namespace MWMechanics
         bool validateGetUpIdle(const PreparedGetUpIdle& update) const noexcept;
         bool commitGetUpIdle(PreparedGetUpIdle& update) noexcept;
         class PreparedMeleeReactionFrame;
+        struct ScriptedPush
+        {
+            std::array<float, 3> mSourcePosition;
+            float mForce;
+            float mStartedHour;
+        };
         struct GetUpPlaybackUpdate
         {
             ESM4::RuntimeGetUpPlayback mPlayback;
@@ -595,6 +601,7 @@ namespace MWMechanics
             // cancellation with this publication, including outstanding contact
             // IDs; preparation failure must preserve the interrupted owner.
             bool mResetCombat = false;
+            std::optional<ScriptedPush> mScriptedPush;
         };
         class PreparedGetUpPlayback
         {
@@ -619,6 +626,7 @@ namespace MWMechanics
         std::unique_ptr<PreparedGetUpPlayback> prepareGetUpPlayback(const ESM::FormKey& actor,
             GetUpPlaybackUpdate update, std::unique_ptr<PreparedMeleeReactionFrame> melee = {});
         std::optional<ESM4::TimedKnockbackState> actorKnockback(const ESM::FormKey& actor) const;
+        bool applyTimedKnockback(const ESM::FormKey& actor, const std::array<float, 3>& worldVector, float duration);
         // Physics snapshots state on the main thread. A newer hit prevents an
         // older asynchronous simulation from overwriting its pulse on sync.
         bool syncActorKnockback(const ESM::FormKey& actor, const ESM4::TimedKnockbackState& expected,

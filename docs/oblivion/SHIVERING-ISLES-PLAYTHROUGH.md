@@ -9,10 +9,10 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough placed the body and all four ingredients in the
-Cistern. Resume `ShiveringIslesGatekeeperRitualIngredients354` in
-`isles-cistern-candidate-354` and follow Relmyna's instructions to
-finish the ceremony.
+The Mania playthrough rebuilt the Gatekeeper and reached stage 170.
+Resume `ShiveringIslesGatekeeperRitualCompleted357` in
+`isles-gatekeeper-fresh-357` to verify the Knights' attack with Felas
+alive, then report to Sheogorath.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -2619,3 +2619,36 @@ stages 115, 125, 135, and 145.
   `4d5440b6ce71c817652b589a0257788cee9422dd49c8b4a054bcffdfaa90d867`.
 - `ShiveringIslesGatekeeperRitualIngredients354` has SHA-256
   `17b3055cbf6b96780566bd20c2cf27be042ffbda10b088f58f80825bdecec3fc`.
+
+## Assembling the Gatekeeper and recovering the ceremony
+
+At stage 155, the altar script called `GetSelf` on the chosen Gatekeeper
+reference. The fork returned the Cistern, which was running the script,
+so both stored aliases pointed to the Cistern and all six Gatekeepers
+remained disabled. The next ritual step stopped on `PushActorAway`.
+
+Explicit `GetSelf` now returns the command's subject. A stage-155 save
+with both stale aliases repeats the altar's body selection using the
+saved choices. `PushActorAway` uses the existing native actor recovery
+path. In the original executable, the command entries point to
+`0x50bff0` and `0x50eab0`, respectively. The isolated original-game
+probe 355 returned Relmyna's selected reference and visibly knocked the
+player down with magnitude five while preserving health.
+
+Replay 356 cold-loaded the stalled save. Replay 357 loaded the earlier
+save at stage 145 and stood beside Relmyna when asked. Both selected
+the Helm-and-Mace Gatekeeper `043ddb`, completed the knockdown and
+recovery at 110 Health, removed the temporary ritual creature, and
+learned Summon Flesh Atronach. Relmyna's final speech advanced both
+replays to stage 170. The five selected body-part abilities still
+defer, and the Knights' entrance stops when the altar tries to change
+the living Felas into a Priest of Order.
+
+- `ShiveringIslesGatekeeperLegacyRebuilt356` has SHA-256
+  `6d9b6c167c9270a96981e4fa72d8983ecbd268a90e6a51c546249936e5e7d2b1`.
+- `ShiveringIslesGatekeeperRitualCompleted357` has SHA-256
+  `f649b2d7b17a32532c3a77033ad16e4f038236cb29c594cd12b3a8b5ae38ba40`.
+
+All 2,451 engine tests passed on runtime
+`07dbe4cf65325d01ddf479e8e41ee0669d903dbf28774136d73b635e410d8ee3`
+in `scripted-push-02/verification.json`.

@@ -148,6 +148,8 @@ namespace MWWorld
         const auto sObeliskScript = ESM::FormKey::content("oblivion.esm", 0x08d302);
         const auto sObeliskTurnOn = ESM::FormKey::content("oblivion.esm", 0x08d9db);
         constexpr std::string_view sObeliskOwnershipCleared = "obscript.obelisk_ownership_cleared";
+        const auto sGatekeeperQuest = ESM::FormKey::content("oblivion.esm", 0x013564);
+        const auto sGatekeeperCistern = ESM::FormKey::content("oblivion.esm", 0x07a8a0);
 
         // Formatting arguments precede the literal button labels. Consume the
         // placeholders before handing the remaining labels to the existing UI.
@@ -1993,6 +1995,7 @@ namespace MWWorld
         if (mObjectUpdate == 1)
         {
             resumeObeliskActivations();
+            resumeGatekeeperAssembly();
             // Earlier saves can have the carry stage even though AddSpell was
             // deferred. A flame already transferred to either torch was spent.
             const auto quest = mQuests.find(sColdFlameQuest);
@@ -2659,6 +2662,21 @@ namespace MWWorld
                 && numericScriptValue(loadScriptLocal(ref, "HeartCount")) == 0)
                 dispatchObjectEvent(ref, "onactivate", sObeliskTurnOn);
         }
+    }
+
+    void OblivionScriptManager::resumeGatekeeperAssembly()
+    {
+        const auto quest = mQuests.find(sGatekeeperQuest);
+        if (quest == mQuests.end() || !quest->second.mRunning || quest->second.mStage != 155
+            || numericScriptValue(loadScriptLocal(sGatekeeperCistern, "createGatekeeper")) != 2
+            || keyFromValue(loadScriptLocal(sGatekeeperCistern, "GatekeeperRef")) != sGatekeeperCistern
+            || keyFromValue(loadScriptLocal(sGatekeeperQuest, "rebuiltGatekeeperRef")) != sGatekeeperCistern)
+            return;
+
+        // Earlier explicit GetSelf calls stored the Cistern in both aliases.
+        // Let the altar script repeat its selection with the saved body parts.
+        if (storeScriptLocal(sGatekeeperCistern, "createGatekeeper", std::int64_t(1)))
+            trace("resume Gatekeeper assembly after stale Cistern aliases");
     }
 
     void OblivionScriptManager::updateMazaddhaAppointment()
@@ -3715,7 +3733,7 @@ namespace MWWorld
             return std::int64_t(button);
         }
         if (name == "getself")
-            return ObScript::ReferenceValue{ context.mSelf, "self" };
+            return ObScript::ReferenceValue{ objectKey(), "self" };
         if (name == "getcontainer")
         {
             if (context.mSelf.isDynamic() && context.mSelf.mNamespace == "inventory-script")
@@ -3783,6 +3801,21 @@ namespace MWWorld
             if (key == ESM::FormKey::dynamic("player", 1))
                 return std::int64_t(mWorld.getOblivionPlayerSitting());
             return std::int64_t(mWorld.getOblivionSitting(key, objectPtr()));
+        }
+        if (name == "pushactoraway")
+        {
+            const auto receiver = keyFromValue(argument(0));
+            if (!receiver)
+                return std::int64_t(0);
+            const auto magnitude = ObScript::asInteger(argument(1));
+            if (magnitude < std::numeric_limits<std::int32_t>::min()
+                || magnitude > std::numeric_limits<std::int32_t>::max())
+                throw ObScript::RuntimeError("OBSV110", "PushActorAway magnitude is outside int32", name);
+            const bool applied = mWorld.pushOblivionActorAway(
+                objectPtr(), ptrFor(*receiver), static_cast<std::int32_t>(magnitude));
+            trace("pushactoraway source=" + objectKey().serialize() + " actor=" + receiver->serialize()
+                + " magnitude=" + std::to_string(magnitude) + " applied=" + (applied ? "true" : "false"));
+            return std::int64_t(0);
         }
         if ((name == "addspell" || name == "removespell") && !arguments.empty())
         {
