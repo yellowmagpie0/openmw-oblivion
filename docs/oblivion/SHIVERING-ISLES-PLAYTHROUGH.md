@@ -25,11 +25,10 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoFaneBridgeCrossed517.omwsave`
-in the Shivering Isles evidence directory. Bendu is at the west gate
-of the upper Fane. Reach the Great Chamber and report after the
-collapse. Shelden's refusal reached stage 80 in replay 299. Its return
-to the commander remains open.
+`campaign-checkpoints/ShiveringIslesUdicoCollapseStage70519.omwsave`
+in the Shivering Isles evidence directory. Bendu has overloaded the
+Great Chamber obelisk and reached stage 70. Shelden's refusal reached
+stage 80 in replay 299. Its return to the commander remains open.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -2173,6 +2172,26 @@ Fixed runtime SHA-256
 `916f7a69b5cc653eb078a76e881dd7b866f342e1d8e0fa5ee09b6baf3a7014a0`.
 All 2,450 engine and 3,371 component tests passed in
 `obelisk-focus-integration-01/verification.json`.
+
+## Udico's route through the Great Chamber
+
+Replay 519 resumed from the Fane entrance and followed the lower
+passage after replay 517 had shown both upper gates working. Bendu
+summoned a Dark Seducer, defeated both opening Knights, and took a
+Heart of Order. After resting, he defeated the keeper and took a
+second Heart. He opened the last Fane gate and entered the Great
+Chamber through door `0106b1`.
+
+The approach advanced the quest to stage 50. Three Flare casts from
+the staircase defeated the placed Knight `04fe10`, whose Heart
+brought the total to three. Bendu used the obelisk's ordinary prompts
+and waited for its spawn animation between insertions. The collapse
+advanced the quest to stage 70 as he withdrew up the stairs. The
+native save records zero Hearts and the stage 70 journal entry.
+The inventory and quest audits are `xeddefen-udico-two-hearts-519.txt`,
+`xeddefen-udico-three-hearts-519.txt`, and
+`xeddefen-udico-collapse-519.txt`. The stage 70 save has SHA-256
+`390305b76082dc19f39915377c1c03f60b62f7770e2c3fed6fdab7b54107bf6c`.
 
 ## Felles and Fales Knight equipment
 
