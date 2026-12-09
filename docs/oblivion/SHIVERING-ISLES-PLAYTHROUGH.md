@@ -3273,3 +3273,23 @@ The save audit `roots-dementia-cleansed-returned-482.json` records each
 priest's death, the quest stage, and the change of cell through the
 shortcut. `ShiveringIslesPoolDementiaReturned482` has SHA-256
 `5b7fcbd9f50e9cbd22194c73832dc594e4e7a20ac410fa4b4f44a8cb38a30954`.
+
+### The Pool of Mania and Syl
+
+Bendu crossed the Fountainhead to the western minor pool. He defeated
+its priest, took a second Shard of Order, and used it to open the
+sealed Root Door (019EDA) in the Pool of Mania passage.
+
+Bendu defeated the three priests at the major pool. During the fight he
+cast Summon Dark Seducer, the reward from Pinnacle Rock. The normal cast
+created the Mazken for 120 seconds, and she struck one of the priests.
+The active summon is recorded in `ShiveringIslesManiaSummonMazken482`,
+SHA-256 `ff7d1f38389c95f794cf0da768b73487b3ee2704acddfa4cafb42fe7954da30b`.
+
+Syl fought with her hammer. Her death activated the Pool of Mania
+(01397F) and advanced *The Roots of Madness* through stages 150 and
+180. Bendu returned to the Fountainhead through Root Door 0199AE.
+The checkpoint `ShiveringIslesBothPoolsReturned482` has SHA-256
+`9ffc63e5114f3be448d3cc9d292fdeb01ece1f0c0b2c6c9cb9464362982ab76f`.
+The audit `roots-mania-both-pools-482.json` records both pool stages,
+the three priest deaths, Syl's defeat, and the return through the shortcut.
