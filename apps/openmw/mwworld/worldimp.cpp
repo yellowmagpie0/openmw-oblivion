@@ -10685,16 +10685,18 @@ namespace MWWorld
             {
                 const int mask = ignoreTerrain ? MWPhysics::CollisionType_Default & ~MWPhysics::CollisionType_HeightMap
                                                : MWPhysics::CollisionType_Default;
-                // Oblivion can focus a load door through its collision surface,
-                // including ladders with gaps between their visible rungs.
-                const auto doorHit = mPhysics->castRay(cameraPosition, cameraPosition + cameraForward * maxDistance,
+                // Oblivion can pick load doors and activators through their collision surfaces.
+                // The Essence of Breath uses a hull around its effect, and ladders have gaps between rungs.
+                const auto surfaceHit = mPhysics->castRay(cameraPosition, cameraPosition + cameraForward * maxDistance,
                     {getPlayerConstPtr()}, {}, mask);
-                const auto& door = doorHit.mHitObject;
-                if (!door.isEmpty() && door.getCellRef().getTeleport() && !door.mRef->isDeleted()
-                    && door.getRefData().isEnabled() && door.getClass().hasToolTip(door))
+                const auto& object = surfaceHit.mHitObject;
+                if (!object.isEmpty()
+                    && (object.getCellRef().getTeleport() || object.getClass().getType() == ESM::REC_ACTI4)
+                    && !object.mRef->isDeleted() && object.getRefData().isEnabled()
+                    && object.getClass().hasToolTip(object))
                 {
-                    mDistanceToFocusObject = (doorHit.mHitPos - cameraPosition).length() - camDist;
-                    return door;
+                    mDistanceToFocusObject = (surfaceHit.mHitPos - cameraPosition).length() - camDist;
+                    return object;
                 }
 
                 const auto ragdolls = mPhysics->actorRagdollOwners();

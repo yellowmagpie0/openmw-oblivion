@@ -9,11 +9,12 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough recovered the Dermis Membrane and Osseous Marrow
-in the Gardens of Flesh and Bone. Resume
-`ShiveringIslesConservatoriumMarrow339` in
-`isles-conservatorium-lower-retry-339`. Bendu's next objective is to
-collect the Essence of Breath and Blood Liqueur, then return to Relmyna.
+The Mania playthrough recovered the Dermis Membrane, Osseous Marrow,
+and Essence of Breath in the Gardens of Flesh and Bone. Resume
+`ShiveringIslesCavernsBreathCollected347` in
+`isles-caverns-breath-candidate-347` for the crossing to the
+Natatorium, where Bendu can collect the Blood Liqueur before returning
+to Relmyna.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -2450,7 +2451,9 @@ interface on the same door and showed five tumblers.
 The revised interface lets the player lift each tumbler and click again
 while it is at the top. It uses its own timing and approximates how
 Security affects the timing window and how many set tumblers fall after
-a break. Auto Attempt remains available.
+a break. In a separate replay from the same doorstep, Auto Attempt
+had a 0% chance at Bendu's Security skill, consumed one pick, and left
+the door locked and the quest at stage 15.
 
 In replay 337, the next attempt after Cancel still showed all ten picks.
 Replay 340 cold-loaded the same doorstep checkpoint, deliberately
@@ -2494,3 +2497,31 @@ House Dementia Key.
 
 `ShiveringIslesAnyaXirethardPastDarts341` has SHA-256
 `4c3ae84b5629d94165b9f666d343294374057c4a9107e5525b30a0f0d2630ae1`.
+
+## Activating the Essence of Breath
+
+Bendu followed the green trail through the Caverns of Susurration.
+The roots opened as he approached and closed behind him after he
+crossed. From the floor beside the Essence, the original Oblivion
+runtime offered the interaction and awarded one Essence after the
+bottle filled. The fork returned an empty focus at the same position
+and angle. A diagnostic ray found the activator's collision hull
+about 26 units from the camera. The rendered surface was about
+168 units away.
+
+Oblivion focus now accepts the first physical hit on a named activator
+when the render pick misses an interactable surface. Replay 347 loaded
+the original fork checkpoint and used the normal Activate key from the
+same position. The bottle played forward, an early press displayed the
+wait message, and the next press after the backward animation started
+awarded the Essence. The save contains three components and stage 55.
+It also records the bottle and the breath controller disabled and the
+exit trigger enabled.
+
+`ShiveringIslesCavernsAtBreath339` has SHA-256
+`0fd86ec55d09eaca1c72d7ae3b02646f4501a3d22d7677730012a78b00723665`.
+`ShiveringIslesCavernsBreathCollected347` has SHA-256
+`944bdc6f0329c2718115a2e0dd6c455ad06d61c228f34207612ee243fcdc530e`.
+Runtime
+`fc41a1650380b9fa7b9ece9d5697dfa3f6ccb89965d28e1bc6627108e4b1c397`
+passed all 2,451 engine tests in `cavern-breath-focus-01/verification.json`.
