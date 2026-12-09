@@ -3293,3 +3293,23 @@ The checkpoint `ShiveringIslesBothPoolsReturned482` has SHA-256
 `9ffc63e5114f3be448d3cc9d292fdeb01ece1f0c0b2c6c9cb9464362982ab76f`.
 The audit `roots-mania-both-pools-482.json` records both pool stages,
 the three priest deaths, Syl's defeat, and the return through the shortcut.
+
+### Opening the Dementia gate with a hatchling
+
+In replay 483, Bendu left the minor priest's shard and hatched a
+Gnarl in the Dementia passage. Activating the sealed door called the
+Gnarl. It began following after Bendu came back into range, then
+repeatedly stalled near path point 105 at (18017, 1836, 357).
+An isolated original-game probe placed a Gnarl at the bend. It
+reached (17464, 2331, 320) under its own movement.
+
+In the fork, followers can now bypass an obstructed waypoint when
+a collision sweep confirms that their body fits through the approach
+to the next waypoint. Replay 487 loaded the stalled save. The Gnarl
+cleared the bend, opened Root Door 019ECD, and later cleared the
+crystals at 019ECC. Bendu walked through with no Shard of Order.
+The save audit is `roots-dementia-gnarl-recovered-487.json`.
+`ShiveringIslesDementiaGnarlGateCrossed487` has SHA-256
+`cb6471f52d03d54241f3fcda3bf1caa203057833600da8bf8963f90f7597e810`.
+All 2,455 engine tests and 648 Python tests passed in
+`roots-routes-engine-01`.

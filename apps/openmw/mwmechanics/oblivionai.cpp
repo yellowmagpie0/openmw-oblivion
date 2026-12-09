@@ -7865,6 +7865,37 @@ namespace MWMechanics
         if (useBlockingDoor(doorTarget))
             return true;
 
+        if (live.mFollowObstacle.isEvading() && !actor.getCell()->isExterior()
+            && (live.mState.mPackageType == ESM4::AIPackageType::Follow
+                || live.mState.mPackageType == ESM4::AIPackageType::Accompany)
+            && live.mRouteCursor + 1 < live.mRoute.size())
+        {
+            const auto next = live.mRoute[live.mRouteCursor + 1];
+            const auto* graph = service.graph(next.mPathgrid);
+            if (graph && graph->cellKey() == live.mState.mCell)
+            {
+                const auto point = graph->worldPoint(next.mNode);
+                const osg::Vec3f waypoint(point.mX, point.mY, point.mZ);
+                const osg::Vec3f bounds = mWorld.getHalfExtents(actor);
+                const osg::Vec3f clearance(0.f, 0.f, 16.f);
+                // Move past a blocked path point only when the actor fits along the next approach.
+                if (std::abs(waypoint.z() - position.z()) <= sOblivionPathgridVerticalTolerance
+                    && distanceSquared(position, waypoint) <= 320.f * 320.f
+                    && bounds.z() >= std::max(bounds.x(), bounds.y()) && bounds.x() > 0.f && bounds.y() > 0.f
+                    && mWorld.mPhysics->isActorPlacementClear(actor, position + clearance,
+                        waypoint + clearance, bounds))
+                {
+                    ++live.mRouteCursor;
+                    live.mState.mPathgrid = next.mPathgrid;
+                    live.mState.mPathNode = next.mNode;
+                    live.mFollowObstacle.clear();
+                    steer(waypoint);
+                    logEvent("follow-waypoint-bypassed", live, "clear-next-approach");
+                    return true;
+                }
+            }
+        }
+
         // The last coarse waypoint of a door route is the door approach itself.
         // Use the same reach as the following door step so a crowded landing
         // does not require threading through the exact pathgrid point first.
