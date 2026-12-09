@@ -162,6 +162,28 @@ namespace MWMechanics
                 sRouteTailApproachDistance, entryHeightTolerance);
         }
 
+        const ESM4::PathgridObjectLink* travelDoorLink(
+            const ESM4::PathgridGraph& graph, const ESM4::RuntimeActorAiState& state)
+        {
+            if (state.mPackageType != ESM4::AIPackageType::Travel || state.mTarget.isNull()
+                || state.mCell != state.mDestinationCell)
+                return nullptr;
+            const auto& links = graph.objectLinks();
+            const auto found = std::ranges::find_if(links, [&](const auto& link) {
+                return link.mKind == ESM4::PathgridObjectKind::Door && link.mObject == state.mTarget;
+            });
+            return found != links.end() ? &*found : nullptr;
+        }
+
+        bool skipsLowProcess(const MWWorld::ESMStore& store, const ESM::FormKey& base)
+        {
+            if (const auto* creature = store.search<ESM4::Creature>(base))
+                return (creature->mBaseConfig.tes4.flags & ESM4::Creature::TES4_NoLowLevelProc) != 0;
+            if (const auto* npc = store.search<ESM4::Npc>(base))
+                return (npc->mBaseConfig.tes4.flags & ESM4::Npc::TES4_NoLowLevelProc) != 0;
+            return false;
+        }
+
         bool packageActivationTarget(const MWWorld::Ptr& target)
         {
             return !target.isEmpty() && target.isInCell() && (target.getType() == ESM::REC_ACTI4
@@ -5211,6 +5233,30 @@ namespace MWMechanics
         }
         if (!route)
             route = service.route(*start, *destinationNode);
+        bool approachesLinkedDoor = false;
+        if (!route && sameCell && !hasContinuousRoute)
+        {
+            if (const auto* doorLink = travelDoorLink(*graph, live.mState))
+            {
+                // A closed scripted door can disable its own pathpoint. Actors
+                // travelling to that door still need to reach the near side so
+                // its activation trigger can run.
+                float bestCost = std::numeric_limits<float>::infinity();
+                for (const auto& [approach, linked] : graph->localEdges())
+                {
+                    if (!graph->isEnabled(approach) || graph->isEnabled(linked)
+                        || std::ranges::find(doorLink->mNodes, linked) == doorLink->mNodes.end())
+                        continue;
+                    auto candidate = graph->route(start->mNode, approach);
+                    if (candidate && candidate.mRoute->mCost < bestCost)
+                    {
+                        bestCost = candidate.mRoute->mCost;
+                        route = std::move(candidate);
+                        approachesLinkedDoor = true;
+                    }
+                }
+            }
+        }
         if (!route)
             return hasContinuousRoute || prepareResidentDoorRoute();
         live.mRoute = route.mRoute->mNodes;
@@ -5223,6 +5269,21 @@ namespace MWMechanics
         live.mState.mPathgrid = live.mRoute.front().mPathgrid;
         live.mState.mPathNode = live.mRoute.front().mNode;
         live.mState.mRouteGeneration = route.mRoute->mGeneration;
+        if (approachesLinkedDoor)
+        {
+            const auto point = graph->worldPoint(live.mRoute.back().mNode);
+            const osg::Vec3f approach(point.mX, point.mY, point.mZ);
+            // Prefer the collision-aware corridor around bends on the reachable side.
+            if (prepareContinuousRoute(approach, {}))
+            {
+                hasContinuousRoute = distanceSquared(live.mContinuousRoute.back(), approach)
+                    <= sArrivalTolerance * sArrivalTolerance;
+                if (hasContinuousRoute)
+                    live.mContinuousRouteEndCursor = live.mRoute.size();
+                else
+                    live.mContinuousRoute.clear();
+            }
+        }
         if (sameCell && !hasContinuousRoute && !actor.getCell()->isExterior()
             && live.mState.mPackageType == ESM4::AIPackageType::Wander)
         {
@@ -6331,6 +6392,8 @@ namespace MWMechanics
         const float elapsed = std::clamp(duration, 0.f, 5.f);
         for (auto& [_, live] : mActors)
         {
+            if (skipsLowProcess(mWorld.mStore, live.mState.mBase))
+                continue;
             const auto loaded = live.mPlacedActorId.isZeroOrUnset() ? loadedPtrFor(live.mState.mActor)
                 : mWorld.mWorldModel.getPtr(live.mPlacedActorId);
             if (actorIncapacitated(mWorld.getOblivionCombatService(), live.mState.mActor, loaded,
@@ -8446,6 +8509,11 @@ namespace MWMechanics
         // Resolve the registered Ptr before reading its CellStore again.
         const MWWorld::Ptr registeredActor = loadedPtrFor(live.mState.mActor);
         const MWWorld::Ptr& actor = registeredActor.isEmpty() ? sourceActor : registeredActor;
+        if (!highProcess && skipsLowProcess(mWorld.mStore, live.mState.mBase))
+        {
+            stopMovement(actor);
+            return false;
+        }
         if (!live.mIgnoredPhysicalDoor.isNull())
         {
             const MWWorld::Ptr ignoredDoor = loadedPtrFor(live.mIgnoredPhysicalDoor);
@@ -9705,6 +9773,8 @@ namespace MWMechanics
         };
         for (auto& [_, live] : mActors)
         {
+            if (skipsLowProcess(mWorld.mStore, live.mState.mBase))
+                continue;
             const MWWorld::Ptr actor = loadedPtrFor(live.mState.mActor);
             if (actorIncapacitated(mWorld.getOblivionCombatService(), live.mState.mActor, actor,
                     mWorld.mStore.search<ESM4::Npc>(live.mState.mBase))
@@ -9866,6 +9936,13 @@ namespace MWMechanics
         if (actorIncapacitated(mWorld.getOblivionCombatService(), live.mState.mActor, actor))
             return true;
         static_cast<void>(select(actor, live, false));
+        if (live.mState.mPhase == ESM4::PackagePhase::Stalled
+            && live.mState.mInterruptionReason == "bounded-repath-exhausted")
+        {
+            const auto& service = mWorld.mStore.getOblivionPathgridService();
+            if (const auto* graph = service.graphForCell(live.mState.mCell); graph && travelDoorLink(*graph, live.mState))
+                live.mStalledRouteRetryPending = true;
+        }
         if (live.mState.mPhase == ESM4::PackagePhase::Select)
         {
             // MoveTo followed by EVP can address a citizen outside the active
@@ -10882,11 +10959,14 @@ namespace MWMechanics
                 && (saved.mDestinationCell.isNull() || saved.mDestinationCell == saved.mCell)
                 && saved.mLastValidCell == saved.mCell && !savedCell->isExterior())
             {
-                // Recover a route that stalled trying to join a different floor.
                 const auto& service = mWorld.mStore.getOblivionPathgridService();
-                if (const auto* graph = service.graph(saved.mPathgrid); graph && graph->cellKey() == saved.mCell)
+                // The old route may have stalled at a different floor or
+                // chosen the unreachable side of a scripted door.
+                if (const auto* graph = service.graphForCell(saved.mCell))
                     live.mStalledRouteRetryPending
-                        = interiorTravelEntry(*graph, saved.mPathNode, saved.mLastValidPosition).has_value();
+                        = travelDoorLink(*graph, saved)
+                        || (graph->pathgridKey() == saved.mPathgrid
+                            && interiorTravelEntry(*graph, saved.mPathNode, saved.mLastValidPosition).has_value());
             }
             if (const auto* selected = package(saved.mPackage);
                 saved.mPhase == ESM4::PackagePhase::Stalled && saved.mInterruptionReason == "bounded-repath-exhausted"
@@ -10987,7 +11067,8 @@ namespace MWMechanics
                 && saved.mLastValidCell == saved.mCell;
             // Older saves could advance a dead actor's abstract route during rest.
             // The placed body retains its actual location and owns any later moves.
-            if (deadActors.contains(saved.mActor))
+            if (deadActors.contains(saved.mActor)
+                || (live.mAbstractPositionDirty && skipsLowProcess(mWorld.mStore, saved.mBase)))
             {
                 if (const auto ref = references.find(saved.mActor); ref != references.end())
                 {

@@ -9,11 +9,12 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough entered the Fountainhead. Resume
-`ShiveringIslesRootsFountainheadEntered447` at stage 20 of *The Roots
-of Madness*. Bendu has the uncharged Staff of Sheogorath and must
-cleanse the Pools of Mania and Dementia. The alternate Brellach course
-remains open.
+The Mania playthrough passed the first crystal gate in the Fountainhead.
+Resume `ShiveringIslesRootsPastFirstCrystalGate482` at stage 30 of
+*The Roots of Madness*. Bendu has the uncharged Staff of Sheogorath.
+Follow Haskill's lead about Syl and investigate the Pool of Dementia
+first. Both major pools still need cleansing. The alternate Brellach
+course remains open.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -3204,3 +3205,36 @@ The main entrance save has SHA-256
 `6c4af503fa269ff090aa95a4a56ef26da3881692754e4e95250be25b9d1b88a4`.
 The Haskill-first entrance save has SHA-256
 `3d7b64f821ca53565156ab2d44e3fe06ed873429b88ac0b5bf3a8fae473e923d`.
+
+### The first crystal gate
+
+The original game replay 449 showed the Gnarl Cultivator clearing the
+first Root Door (019D85). Bendu crossed the opening at stage 30 with
+the door open. The isolated setup loaded the authored chamber at
+stage 20. The capture `original-gnarl-door-crossed-449.jpg` has
+SHA-256 `1a61bb8e53de6a51aa613dfdaff2d029742f442ff30ab5bb8d2e380c8047924e`.
+
+The fork stalled the cultivator at stage 20. It advanced the animal's
+wander offscreen despite its authored No Low Level Processing flag.
+The closed door disabled its own path point, leaving the nearest
+enabled point on the far side. The animation lookup also missed the
+stock `forwardwalk.kf` name. Replay 477 measured forward intent at
+99.92 units per second with zero forward movement queued.
+
+The fork now honors the processing flag, routes Travel packages to
+reachable points beside a disabled door link, and loads the stock walk
+animation through the canonical group. On the clean runtime, replay
+481 loaded the previously stalled save and replay 482 entered directly
+from the palace. In both, the cultivator (019CC7) activated the root,
+the script reenabled the path point, and the quest reached stage 30.
+Bendu crossed under normal movement and had no Shard of Order. The
+exact save audit is in `roots-first-gate-verified-481-482.json`.
+
+The main checkpoint has SHA-256
+`bfda6027043d4c2a05938e1b8cad2fb3353978feb1764c4c95a2cf8b44198966`.
+The recovered checkpoint has SHA-256
+`3716da87f37088d80b373dd7bd4316a0805044b88a266870eb2cd682ec855f68`.
+The runtime SHA-256 was
+`8ecbf1e3786f47cbe57398f4a71091aa30a6d77a7e2db80e0d80aabde38460c2`.
+All 2,455 engine tests and 648 Python tests passed in
+`roots-gnarl-door-engine-02`.

@@ -773,8 +773,9 @@ namespace MWRender
             if (found != files.end())
                 add(std::string(target), found->second, std::string(source));
         };
-        alias("walkforward", "forward");
-        alias("walkback", files.contains("walkbackward") ? "walkbackward" : "backward");
+        alias("walkforward", files.contains("forward") ? "forward" : "forwardwalk");
+        alias("walkback", files.contains("walkbackward") ? "walkbackward"
+                : files.contains("backward") ? "backward" : "backwardwalk");
         alias("walkleft", "left");
         alias("walkright", "right");
         alias("runforward", files.contains("walkfastforward") ? "walkfastforward" : "fastforward");
