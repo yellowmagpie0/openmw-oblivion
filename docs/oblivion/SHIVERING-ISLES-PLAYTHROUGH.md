@@ -25,10 +25,10 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoRefusalReported519.omwsave`
-in the Shivering Isles evidence directory. Bendu survived the collapse,
-returned to Udico at stage 100 after refusing Shelden, and is heading
-back to Sheogorath.
+`campaign-checkpoints/ShiveringIslesUdicoGatekeeperCommissioned519.omwsave`
+in the Shivering Isles evidence directory. After refusing Shelden, Bendu
+reported to Udico and Sheogorath. *Retaking the Fringe* is complete and
+*Rebuilding the Gatekeeper* is at stage 10.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -2306,6 +2306,16 @@ to stage 100 and started the aftermath quest. The verified save
 `5a12d8351d338486cb93c4a70568fec7b7c09dfd4ab478a1fb31a956ec98760c`.
 The audits are `xeddefen-udico-refusal-stage80-519.txt` and
 `xeddefen-udico-refusal-stage100-live-519.json`.
+
+On Udico's route, Bendu crossed back through door `05541a` and
+traveled from the main Isles atlas to New Sheoth Palace. Sheogorath's
+greeting `01b081` completed *Retaking the Fringe* at stage 200 and
+advanced *Rebuilding the Gatekeeper* to stage 10. The Xaselm marker
+was revealed. The native save `ShiveringIslesUdicoGatekeeperCommissioned519`
+matches the live snapshot and has SHA-256
+`b4718a6829f5c87fd243970a425c7335c6a984f6fdcf98e3c920903d5d80373b`.
+The audits are `udico-stage200-gatekeeper-stage10-audit-519.txt`
+and `udico-stage200-gatekeeper-stage10-live-519.json`.
 
 On the escort route, Bendu returned through the Gates of Madness.
 An engaged Germinal Gnarl from the mainland road blocked fast travel
