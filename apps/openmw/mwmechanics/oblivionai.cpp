@@ -7538,36 +7538,39 @@ namespace MWMechanics
             faceAndMove(actor, point, run, sneak);
             const bool escort = live.mState.mPackageType == ESM4::AIPackageType::Escort;
             const bool approachingBed = live.mState.mPackageType == ESM4::AIPackageType::Sleep;
-            const bool followingMesh = mesh && (live.mState.mPackageType == ESM4::AIPackageType::Follow
+            const bool following = (live.mState.mPackageType == ESM4::AIPackageType::Follow
                 || live.mState.mPackageType == ESM4::AIPackageType::Accompany)
                 && live.mIgnoredPhysicalDoor.isNull();
+            const bool followingMesh = mesh && following;
             const bool travellingMesh = mesh && live.mState.mPackageType == ESM4::AIPackageType::Travel;
             const bool interiorPathgrid = !mesh && !actor.getCell()->isExterior()
                 && live.mRouteCursor < live.mRoute.size();
             const bool travellingPathgrid = interiorPathgrid && live.mState.mPackageType == ESM4::AIPackageType::Travel
                 && (live.mDestinationCell.isNull() || live.mDestinationCell == live.mState.mCell);
             const bool wanderingPathgrid = interiorPathgrid && live.mState.mPackageType == ESM4::AIPackageType::Wander;
-            const bool evadesOnPathgrid = travellingPathgrid || wanderingPathgrid
+            const bool followingPathgrid = interiorPathgrid && following;
+            const bool evadesOnPathgrid = travellingPathgrid || wanderingPathgrid || followingPathgrid
                 || (!mesh && live.mState.mPackageType == ESM4::AIPackageType::FleeNotCombat);
             if ((!escort && !followingMesh && !approachingBed && !travellingMesh && !evadesOnPathgrid
                     && !usingActivator)
                 || (!live.mState.mDoor.isNull() && (!escort || live.mRouteDoor != live.mState.mDoor)))
                 return;
             // An escort can meet a crowd at a landing or the swung-open leaf
-            // in its corridor. Travel can also encounter collision geometry
-            // at a navmesh waypoint, even when the route is open.
+            // in its corridor. Followers need the same recovery when the
+            // resident navmesh is unavailable and they approach a pathgrid node.
             const bool wasEvading = live.mFollowObstacle.isEvading();
             auto directions = MWWorld::MovementDirectionFlags(MWWorld::MovementDirectionFlag_Forward);
             if (travellingMesh || evadesOnPathgrid || usingActivator || (followingMesh && !actor.getCell()->isExterior()))
                 directions |= MWWorld::MovementDirectionFlag_Right | MWWorld::MovementDirectionFlag_Left;
-            if (travellingPathgrid || wanderingPathgrid || usingActivator)
+            if (travellingPathgrid || wanderingPathgrid || followingPathgrid || usingActivator)
                 directions |= MWWorld::MovementDirectionFlag_Back;
             live.mFollowObstacle.update(actor, point, duration, directions);
             if (!wasEvading && live.mFollowObstacle.isEvading())
             {
                 if (evadesOnPathgrid)
                     logEvent(travellingPathgrid ? "travel-obstacle-evade"
-                                               : wanderingPathgrid ? "wander-obstacle-evade" : "flee-obstacle-evade",
+                             : wanderingPathgrid ? "wander-obstacle-evade"
+                             : followingPathgrid ? "follow-obstacle-evade" : "flee-obstacle-evade",
                         live, "blocked-pathgrid-steering");
                 else if (usingActivator)
                     logEvent("activator-obstacle-evade", live, "blocked-activator-approach");

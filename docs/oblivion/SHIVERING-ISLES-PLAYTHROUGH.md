@@ -9,10 +9,11 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough completed *Rebuilding the Gatekeeper* and passed
-the first crystal walls in Pinnacle Rock at stage 20 of *The Helpless
-Army*. Resume `ShiveringIslesPinnaclePassagesEntered380` in
-`isles-pinnacle-first-walls-cold-380` to rescue Dylora.
+The Mania playthrough rescued Dylora, reached the Font of Rebirth,
+and rested at the entrance. Resume
+`ShiveringIslesPinnacleFontRegrouped387` in
+`isles-pinnacle-lower-course-387` at stage 40 of *The Helpless Army*.
+The Wellspring and the alternate Brellach course remain open.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -2807,3 +2808,43 @@ The gates passed all 3,373 component and 2,454 engine tests in
 `pinnacle-crystal-components-01/verification.json` and
 `pinnacle-crystal-engine-02/verification.json`. The gameplay runtime
 SHA-256 was `b549e866c734edab368f2aa7524ca0fc9cb371bdd8b27b59b57f998a00dd193b`.
+
+## Adeo's route and Dylora's rescue
+
+In replay 383, Adeo steered toward the same interior waypoint for
+several minutes while Bendu waited at the prison gate. Original-game
+probe 385 placed Adeo at the same position with her authored Follow
+package active at stage 20. She reached the corridor near the gate
+within a minute. The fork now uses the existing obstacle recovery
+when a resident interior follower is steering along an authored
+pathgrid. This lets the follower sidestep and replan under collision.
+
+Replay 388 cold-loaded the gate checkpoint and left Bendu standing
+where he had waited in replay 383. Adeo recovered from the blocked
+approach, followed the corridor, and reached her 150-unit follow
+range within 25 seconds of the first recorded sample.
+
+- `ShiveringIslesPinnacleGateRecovered382` has SHA-256
+  `5e194ca87d72042eafaab6f5d832de644abc6cf78a88d061793f08e277f6d847`.
+- `ShiveringIslesAdeoFollowObserved383` has SHA-256
+  `95d750ac51a430d0133a971b0442c840817b6efbf70d0cabbb5e9b7a1a31c92b`.
+- `ShiveringIslesPinnacleAdeoCaughtUp388` has SHA-256
+  `dfdd3039ed23d6a457fef3de854783fa2b3d767d78fa41be2dbf913823eb0c54`.
+
+All 2,454 engine tests passed in
+`pinnacle-adeo-engine-02/verification.json`. Replay 388 used the
+runtime SHA-256
+`a4812366418ee1550c28c7d737210b29628d87b8a164889f0bf05a5d850fbd98`.
+
+Bendu opened the prison gate from the upper switch and freed Dylora
+by ringing the prison chime. Her explanation advanced the quest to
+stage 30. In replay 384, Dylora and Adeo followed Bendu through the
+door to the lower halls. Dylora's farewell and the scripted loss of
+the party advanced the quest to stage 40. In replay 387, Bendu rang
+the lower-hall chime, used the corridor switches, and reached the
+Font of Rebirth at stage 40.
+
+- `ShiveringIslesPinnacleDyloraFell384` has SHA-256
+  `bf17ccf6358d38f6675503458565790ac6cca223eb4d39939ed20dca1244bdfb`.
+- `ShiveringIslesPinnacleFrozenWellspring387` has SHA-256
+  `02d21ee69118ac75dbef07eafea2c260ea3c842d39012bc5cda92fe4f910b4fa`.
