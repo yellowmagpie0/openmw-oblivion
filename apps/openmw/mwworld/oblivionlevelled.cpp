@@ -10,6 +10,7 @@
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/runtimestate.hpp>
 #include <components/misc/strings/algorithm.hpp>
+#include <array>
 #include <functional>
 #include <limits>
 #include <map>
@@ -135,8 +136,6 @@ namespace MWWorld
     void restoreLegacyOblivionLevelledEquipment(
         const ESMStore& store, const ESM::FormKeyResolver& resolver, ESM4::RuntimeState& state)
     {
-        if (state.mVersion >= 130)
-            return;
         // Through v90, NPC construction skipped TES4 LVLI records. Some saves
         // were rewritten with a newer version before the stock repair ran.
         const bool originalLegacySave = state.mVersion < 91;
@@ -144,6 +143,13 @@ namespace MWWorld
         const auto xeddefenWimpyKnight = ESM::FormKey::content("Oblivion.esm", 0x079aa9);
         const auto felles = ESM::FormKey::content("Oblivion.esm", 0x010365);
         const auto fales = ESM::FormKey::content("Oblivion.esm", 0x010355);
+        const auto endOfOrder = ESM::FormKey::content("Oblivion.esm", 0x015641);
+        const auto battle = std::ranges::find(state.mQuests, endOfOrder, &ESM4::RuntimeQuestState::mQuest);
+        const bool beforePalaceBattle = battle == state.mQuests.end() || battle->mStage < 10;
+        // Both courts' captains, messengers, guards, bodyguards and officers,
+        // plus the placed Knights. The old save can contain their direct CNTOs.
+        constexpr std::array palaceBases{ 0x01a78eu, 0x01a790u, 0x01a792u, 0x01a795u, 0x01a7a3u, 0x01a7a7u,
+            0x01a7edu, 0x01ac8cu, 0x01ac8du, 0x01ac8eu, 0x01ac8fu, 0x01ac90u, 0x01ac91u };
         const auto savedLevel = state.mPlayer.mActorValues.find("level");
         const double level = savedLevel == state.mPlayer.mActorValues.end() ? 1. : savedLevel->second;
         if (!(level >= 1. && level <= 32767.))
@@ -158,12 +164,13 @@ namespace MWWorld
         {
             if (!reference.mKey.isContent() || reference.mDeleted || dead.contains(reference.mKey))
                 continue;
-            // These placed Knights have guaranteed stock armor and a sword.
-            // Keep partially equipped actors and genuine empty inventories elsewhere.
-            if (!originalLegacySave
-                && ((reference.mBase != xeddefenKnight && reference.mBase != xeddefenWimpyKnight)
-                    || (reference.mCell != felles && reference.mCell != fales)
-                    || reference.mKey.mNamespace != xeddefenKnight.mNamespace || !reference.mInventory.empty()))
+            const bool palace = beforePalaceBattle && reference.mKey.mNamespace == endOfOrder.mNamespace
+                && reference.mBase.isContent() && reference.mBase.mNamespace == endOfOrder.mNamespace
+                && std::ranges::find(palaceBases, reference.mBase.mValue) != palaceBases.end();
+            const bool xeddefen = state.mVersion < 130 && reference.mKey.mNamespace == xeddefenKnight.mNamespace
+                && (reference.mBase == xeddefenKnight || reference.mBase == xeddefenWimpyKnight)
+                && (reference.mCell == felles || reference.mCell == fales) && reference.mInventory.empty();
+            if (!originalLegacySave && !palace && !xeddefen)
                 continue;
             const auto oldDeath = reference.mCustomState.find("obscript.dead");
             if (oldDeath != reference.mCustomState.end()
@@ -172,6 +179,15 @@ namespace MWWorld
             const auto* npc = store.search<ESM4::Npc>(reference.mBase);
             if (!npc || !npc->mIsTES4 || (npc->mFlags & ESM4::Rec_Deleted))
                 continue;
+
+            if (palace && !originalLegacySave
+                && std::ranges::any_of(reference.mInventory, [&](const auto& entry) {
+                    const auto id = resolver.toFormId(entry.mBase);
+                    return entry.mEquippedSlots != 0 || !id
+                        || std::ranges::none_of(npc->mInventory,
+                            [&](const auto& item) { return item.item == id->toUint32(); });
+                }))
+                continue; // The carried-forward signature is empty or unequipped direct stock.
 
             std::vector<ESM4::InventoryItem> lists;
             for (const auto& item : npc->mInventory)

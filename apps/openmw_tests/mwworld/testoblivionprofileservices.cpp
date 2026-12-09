@@ -1,5 +1,6 @@
 #include <components/esm3/loadmgef.hpp>
 #include <gtest/gtest.h>
+#include <span>
 
 #include <components/esm/records.hpp>
 #include <components/esm4/loadlvli.hpp>
@@ -106,6 +107,38 @@ namespace
         EXPECT_EQ(recovered[0].mEquippedSlots, ESM4::Armor::TES4_UpperBody);
         MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, state);
         EXPECT_EQ(recovered.size(), 1u);
+
+        // A rewritten pre-battle save can still carry only direct stock for both courts.
+        npc.mInventory.push_back({0x901, 1});
+        auto palace = modern;
+        auto& battle = palace.mQuests.emplace_back();
+        battle.mQuest = key(0x015641);
+        battle.mStage = 9;
+        for (std::uint32_t id : {0x01a790u, 0x01a78eu})
+        {
+            npc.mId = {id, 0};
+            store.getWritable<ESM4::Npc>().insertStatic(npc, key(id));
+            auto& actor = palace.mReferences.emplace_back();
+            actor.mKey = key(id + 1);
+            actor.mBase = key(id);
+            actor.mInventory.push_back({key(0x901), 1});
+        }
+        auto duringBattle = palace;
+        duringBattle.mQuests[0].mStage = 10;
+        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, duringBattle);
+        EXPECT_EQ(duringBattle.mReferences, palace.mReferences);
+
+        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, palace);
+        for (const auto& actor : std::span(palace.mReferences).subspan(2))
+        {
+            ASSERT_EQ(actor.mInventory.size(), 2u);
+            EXPECT_EQ(actor.mInventory[0].mBase, key(0x901));
+            EXPECT_EQ(actor.mInventory[1].mBase, key(0x902));
+            EXPECT_EQ(actor.mInventory[1].mEquippedSlots, ESM4::Armor::TES4_UpperBody);
+        }
+        const auto restored = palace.mReferences;
+        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, palace);
+        EXPECT_EQ(palace.mReferences, restored);
     }
 
     TEST(OblivionProfileServicesTest, NativeMerchantServicesHonorArmorFlag)

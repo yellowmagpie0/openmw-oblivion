@@ -3334,3 +3334,31 @@ It exchanged the incomplete staff (0135B8) for the Staff of Sheogorath
 `e4ff85f1c51b4bfb4be0877a933e4a125080cd1347a62578b7c45256ca6f08ee`.
 The inventory and quest comparison is in
 `roots-font-and-end-of-order-482.json`.
+
+### Palace equipment and the first assault
+
+The Golden Saint messenger brought Bendu to Aurmazl Zudeh. Bendu chose
+to lead the attack and crossed to the palace grounds. The first replay
+reached stage 20 and placed a Heart of Order in the southern obelisk.
+The carried-forward save left several Knights and palace allies without
+their leveled equipment. The messenger fought barehanded in that replay.
+
+Fresh fork replay 492 generated the expected stock. Original-game replay
+493 independently found the Golden Saint armor and sword on the captain
+and messenger and the Order armor and sword on the Knight commander.
+The original executable SHA-256 is
+`a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6`.
+
+Save admission now restores the missing leveled equipment of affected
+palace actors before the assault. It preserves retained direct stock
+and resolves the levels against the winning records. Replay 494
+cold-loaded Bendu's stage 9 save and recovered equipment for both courts
+and the placed Knights. The Golden Saint messenger then killed the
+Knight commander with her sword. Bendu used his earned Flesh Atronach
+power and the summon killed the first priest in the courtyard.
+
+The repaired checkpoint `ShiveringIslesPalaceGuardEquipment494` has
+SHA-256 `4deb6f6c4e670434e3bbe4ae65a919df33eda9079c88ca46cd24488a4bd92440`.
+The save comparison and combat evidence are in
+`end-of-order-equipment-repaired-494.json`. All 2,455 engine tests and
+648 Python tests passed in `end-of-order-stock-engine-02`.
