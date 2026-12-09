@@ -9,11 +9,9 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough completed *Rebuilding the Gatekeeper* and
-accepted the call to Pinnacle Rock in *The Helpless Army*. Resume
-`ShiveringIslesHelplessArmyPastCoastGuard371` in
-`isles-helpless-army-coast-guard-371` for the final approach. A fresh
-Gatekeeper battle still has a separate navigation stall at a cell boundary.
+The Mania playthrough completed *Rebuilding the Gatekeeper* and entered
+Pinnacle Rock at stage 20 of *The Helpless Army*. Resume
+`ShiveringIslesPinnacleRockEntered375` in `isles-helpless-army-close-door-375`.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -2720,6 +2718,25 @@ All 2,452 engine tests passed in
 `ambush-route-checks-01/verification.json`. The gameplay runtime
 SHA-256 was `69365b9365576a48e358d71d4619556eb7bb47b26e16e33ba513e4d73afcd624`.
 
+Replay 367 exposed a second stall on the southern route. The Knights
+and Felas were at the edge of their cells. Each had a waypoint within
+384 units in a neighboring cell, and none had one that close in the
+cell underfoot. Exterior route endpoints now look across the boundary
+when the local grid has no nearby anchor.
+
+Replay 374 cold-loaded that stall. All four Knights and Felas crossed
+the cell boundary and fought the Gatekeeper. The save records him as
+the killer of all five. Bendu remained by the Cistern at 110 Health.
+
+- `ShiveringIslesAmbushFreshAfterThreeMinutes367` has SHA-256
+  `dc9311065e77e2d014d08c52697603d62be23db731e1bc1b3cde804631a5bb8b`.
+- `ShiveringIslesAmbushNeighborResolved374` has SHA-256
+  `677dbacacc400ef343401dc0b3032628ec3b0ecf06a19b50371c3979f2f51414`.
+
+All 2,454 engine tests passed in
+`ambush-neighbor-checks-01/verification.json`. The gameplay runtime
+SHA-256 was `433eb8e09ad7e47aa6bce6f4cb7c81157c26aadff22568e1af96db786c09fc09`.
+
 ## The Flesh Atronach reward
 
 The ritual taught Bendu the greater power. The original game casts it
@@ -2745,3 +2762,14 @@ while he crossed the coastal ridge.
 All 2,454 engine tests passed in
 `flesh-atronach-checks-01/verification.json`. The gameplay runtime
 SHA-256 was `de1f2398e6b768181a1313e2a035a5526b1e289c2efea2e57218c8b3558e154e`.
+
+## Entering Pinnacle Rock
+
+Bendu followed the southern road and crossed the coastal ridge with
+the summoned Atronach. The quest unlocked Pinnacle Rock's exterior
+door. In replay 375, Bendu stepped up to the door and entered with the
+ordinary activation key. *The Helpless Army* advanced to stage 20,
+and Adeo selected her follow package and crossed the same doorway.
+
+`ShiveringIslesPinnacleRockEntered375` has SHA-256
+`566e59fadf04a9672308defa20d683611a68ea24ba7ad52e0c711918ecc76771`.

@@ -168,18 +168,43 @@ namespace MWMechanics
         const ESM4::PathgridService& service, const ESM::FormKey& cell,
         const osg::Vec3f& position, const osg::Vec3f& destination,
         std::span<const osg::Vec3f> continuous, const ESM::FormKey& destinationCell = {},
-        const std::function<bool(const ESM::FormKey&)>& inExteriorWorld = {})
+        const std::function<bool(const ESM::FormKey&)>& inExteriorWorld = {},
+        const std::function<std::vector<ESM::FormKey>(const osg::Vec3f&, float)>& nearbyExteriorCells = {})
     {
         if (cell.isNull()) return std::nullopt;
-        const auto* graph = service.graphForCell(cell);
-        const auto* destinationGraph = destinationCell.isNull() ? graph : service.graphForCell(destinationCell);
-        if (!graph || !destinationGraph) return std::nullopt;
         // Exterior grids are more widely spaced than room layouts.
         const float endpointTolerance = inExteriorWorld ? 384.f : 256.f;
-        const auto start = service.nearestEnabledNode(graph->pathgridKey(),
-            {position.x(), position.y(), position.z()}, endpointTolerance);
-        const auto end = service.nearestEnabledNode(destinationGraph->pathgridKey(),
-            {destination.x(), destination.y(), destination.z()}, endpointTolerance);
+        const auto anchor = [&](const ESM::FormKey& endpointCell, const osg::Vec3f& point) {
+            const ESM4::PathgridPoint world{point.x(), point.y(), point.z()};
+            if (const auto* graph = service.graphForCell(endpointCell))
+                if (auto node = service.nearestEnabledNode(graph->pathgridKey(), world, endpointTolerance))
+                    return node;
+
+            std::optional<ESM4::PathgridNodeKey> best;
+            if (!inExteriorWorld || !nearbyExteriorCells)
+                return best;
+            // A road may be just across a cell edge from an actor's feet.
+            float bestDistance = endpointTolerance * endpointTolerance;
+            for (const auto& candidate : nearbyExteriorCells(point, endpointTolerance))
+            {
+                const auto* graph = service.graphForCell(candidate);
+                if (!graph || candidate == endpointCell || !inExteriorWorld(candidate))
+                    continue;
+                const auto node = service.nearestEnabledNode(graph->pathgridKey(), world, endpointTolerance);
+                if (!node)
+                    continue;
+                const auto projected = graph->worldPoint(node->mNode);
+                const float distance = (osg::Vec3f(projected.mX, projected.mY, projected.mZ) - point).length2();
+                if (!best || distance < bestDistance)
+                {
+                    best = node;
+                    bestDistance = distance;
+                }
+            }
+            return best;
+        };
+        const auto start = anchor(cell, position);
+        const auto end = anchor(destinationCell.isNull() ? cell : destinationCell, destination);
         if (!start || !end) return std::nullopt;
         const auto path = service.route(*start, *end);
         if (!path) return std::nullopt;

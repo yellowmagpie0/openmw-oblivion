@@ -7999,6 +7999,7 @@ namespace MWMechanics
                 const auto comparison = differentFloor || useExteriorPathgrid
                     ? std::span<const osg::Vec3f>{} : std::span<const osg::Vec3f>{route};
                 std::function<bool(const ESM::FormKey&)> inExteriorWorld;
+                std::function<std::vector<ESM::FormKey>(const osg::Vec3f&, float)> nearbyExteriorCells;
                 if (useExteriorPathgrid)
                 {
                     const auto worldspace = actor.getCell()->getCell()->getWorldSpace();
@@ -8006,11 +8007,24 @@ namespace MWMechanics
                         const auto* cell = mWorld.mStore.search<ESM4::Cell>(key);
                         return cell && cell->isExterior() && cell->mParent == worldspace;
                     };
+                    nearbyExteriorCells = [this, worldspace](const osg::Vec3f& point, float radius) {
+                        const auto first = ESM::positionToExteriorCellLocation(
+                            point.x() - radius, point.y() - radius, worldspace);
+                        const auto last = ESM::positionToExteriorCellLocation(
+                            point.x() + radius, point.y() + radius, worldspace);
+                        std::vector<ESM::FormKey> result;
+                        const auto& cells = mWorld.mStore.get<ESM4::Cell>();
+                        for (int x = first.mX; x <= last.mX; ++x)
+                            for (int y = first.mY; y <= last.mY; ++y)
+                                if (const auto* cell = cells.searchExterior({x, y, worldspace}))
+                                    result.push_back(cell->mFormKey);
+                        return result;
+                    };
                 }
                 if (auto authored = shorterOblivionPathgridApproach(
                         mWorld.mStore.getOblivionPathgridService(), cellKey(actor),
                         position, destination, comparison,
-                        useExteriorPathgrid ? cellKey(target) : ESM::FormKey{}, inExteriorWorld))
+                        useExteriorPathgrid ? cellKey(target) : ESM::FormKey{}, inExteriorWorld, nearbyExteriorCells))
                 {
                     route = std::move(*authored);
                     logEvent("target-route", live, std::string(useExteriorPathgrid ? "combat authored-exterior nodes="

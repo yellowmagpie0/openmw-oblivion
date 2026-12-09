@@ -1192,6 +1192,11 @@ TEST(OblivionAiTest, ExteriorTargetApproachCanFollowLinkedCellsInTheSameWorld)
     ESM4::PathgridService service;
     service.registerPathgrid(first, key(1));
     service.registerPathgrid(second, key(2));
+    ESM4::Pathgrid foreignGrid{};
+    foreignGrid.mFormKey = key(102);
+    foreignGrid.mData = 1;
+    foreignGrid.mNodes = { { -300, 0, 0, 0, 0, 0 } };
+    service.registerPathgrid(foreignGrid, key(3));
     ASSERT_TRUE(service.resolveForeignLinks(.01f));
 
     const osg::Vec3f start(-300, 0, 0);
@@ -1202,6 +1207,16 @@ TEST(OblivionAiTest, ExteriorTargetApproachCanFollowLinkedCellsInTheSameWorld)
     ASSERT_TRUE(route);
     EXPECT_EQ(*route, (std::vector<osg::Vec3f>{ { 0, 0, 0 }, { 200, 0, 0 }, { 500, 0, 0 }, { 650, 0, 0 }, target }));
     EXPECT_FALSE(MWMechanics::shorterOblivionPathgridApproach(service, key(1), start, target, {}, key(2), foreign));
+
+    // The actor stands in a cell with no nearby anchor. The overlapping
+    // worldspace has a closer node, but the linked neighboring cells are valid.
+    const auto nearby = [](const osg::Vec3f& point, float) {
+        return point.x() < 0 ? std::vector{key(3), key(1)} : std::vector{key(2)};
+    };
+    EXPECT_FALSE(MWMechanics::shorterOblivionPathgridApproach(service, key(4), start, target, {}, key(5), exterior));
+    EXPECT_EQ(MWMechanics::shorterOblivionPathgridApproach(service, key(4), start, target, {}, key(5), exterior, nearby),
+        route);
+
     ASSERT_TRUE(service.setNodeEnabled({ first.mFormKey, 1 }, false));
     EXPECT_FALSE(MWMechanics::shorterOblivionPathgridApproach(service, key(1), start, target, {}, key(2), exterior));
 }
