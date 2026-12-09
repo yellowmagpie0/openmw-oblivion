@@ -9,11 +9,10 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough left the Gardens with all four ingredients.
-Resume `ShiveringIslesGardensExited351` in
-`isles-gardens-return-retry-351`, rest outside, and follow the
-Fringe road back to the Gates of Madness. Then return to Relmyna
-through Xaselm's secret entrance.
+The Mania playthrough arranged the Gatekeeper ceremony.
+Resume `ShiveringIslesGatekeeperRitualArranged351` in
+`isles-gardens-return-retry-351`. Leave Xaselm through the secret
+entrance and meet Relmyna at the statue in the Ordered Fringe.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -2558,3 +2557,29 @@ to the Fringe through door `01b5c0`.
 in the Ordered Fringe. It preserves stage 60, one of each ingredient,
 and the three gates in their fully open positions. Its SHA-256 is
 `78de205d69cbef8f783077da25718748b792fa8091f68b648213c23fc1b9aa9a`.
+
+## Relmyna's workshop and the ceremony handoff
+
+Bendu used the Ordered Fringe atlas to reach Passwall, walked to the
+Dementia gate, and crossed into the Realm of Sheogorath. The atlas
+took him to Xaselm's secret entrance. The earned key opened door
+`01ae39` from outside and led directly into the Sanctum.
+
+Relmyna recognized the four ingredients. Her Body Parts dialogue
+advanced the quest to stage 70 and the workshop wall `044124` opened.
+Bendu crossed it, descended the stairs, and chose the Helm of Power,
+Heart of Spell Turning, Arm of Shock Shielding, Arm of Bashing,
+Legs of Fortitude, and Breast of Life. Choosing Shock Shielding
+returned the earlier Fire Shielding choice to its stand. The save
+records all six choices and stage 75.
+
+Bendu reported to Relmyna again. Her greeting advanced the quest to
+stage 80 and directed him to the statue. The save records the six
+body parts, the four ingredients, and Relmyna's ceremony package.
+
+- `ShiveringIslesXaselmSecretReentered351` has SHA-256
+  `c3324e6ee301287303cb54c43acb18aab7776acbaf6a2f4faaffbb33f48101e6`.
+- `ShiveringIslesGatekeeperBodySelected351` has SHA-256
+  `7ba706d3127705cae09611fe76bb3c1380935286f48e263ab4a69266949c6011`.
+- `ShiveringIslesGatekeeperRitualArranged351` has SHA-256
+  `f35c2d77b245502b18c9e784b5404e71ecaaf184e168086a160e327da3b36d93`.
