@@ -6,6 +6,7 @@
 #include "ragdollvelocity.hpp"
 
 #include <components/esm4/physicalblenddispatch.hpp>
+#include <components/resource/bulletshape.hpp>
 
 #include <algorithm>
 #include <cassert>
@@ -22,6 +23,7 @@
 #include <BulletCollision/CollisionShapes/btConvexHullShape.h>
 #include <BulletCollision/CollisionShapes/btMultiSphereShape.h>
 #include <BulletCollision/CollisionShapes/btSphereShape.h>
+#include <BulletCollision/CollisionShapes/btTriangleMesh.h>
 #include <BulletCollision/BroadphaseCollision/btOverlappingPairCache.h>
 #include <BulletDynamics/ConstraintSolver/btHingeConstraint.h>
 #include <BulletDynamics/ConstraintSolver/btFixedConstraint.h>
@@ -91,7 +93,7 @@ namespace NifBullet
             require(std::isfinite(value) && value > 0, "invalid radius");
         }
         std::unique_ptr<btCollisionShape> makeBodyShape(const RagdollShape& input, btScalar scale,
-            std::vector<std::unique_ptr<btCollisionShape>>& owned, std::size_t depth, std::size_t& nodes)
+            std::vector<std::unique_ptr<btCollisionShape>>& owned, std::size_t depth, std::size_t& nodes, bool fixed)
         {
             require(depth <= 128 && ++nodes <= 4096, "shape hierarchy exceeds limits");
             return std::visit([&](const auto& value) -> std::unique_ptr<btCollisionShape> {
@@ -131,6 +133,24 @@ namespace NifBullet
                     result->setImplicitShapeDimensions(half);
                     return result;
                 }
+                else if constexpr (std::is_same_v<T, RagdollFixedMesh>)
+                {
+                    require(fixed, "fixed mesh attached to a moving body");
+                    coefficient(value.mRadius);
+                    auto mesh = std::make_unique<btTriangleMesh>();
+                    for (const auto& triangle : value.mTriangles)
+                    {
+                        for (auto index : triangle)
+                            require(index < value.mVertices.size(), "fixed triangle index outside geometry");
+                        mesh->addTriangle(vector(value.mVertices[triangle[0]]) * scale,
+                            vector(value.mVertices[triangle[1]]) * scale, vector(value.mVertices[triangle[2]]) * scale);
+                    }
+                    require(mesh->getNumTriangles() > 0, "empty fixed triangle mesh");
+                    auto result = std::make_unique<Resource::TriangleMeshShape>(mesh.get(), true);
+                    mesh.release();
+                    result->setMargin(value.mRadius * scale);
+                    return result;
+                }
                 else
                 {
                     if constexpr (std::is_same_v<T, RagdollList>)
@@ -155,7 +175,7 @@ namespace NifBullet
                     }
                     for (const auto& child : value.mChildren)
                     {
-                        auto shape = makeBodyShape(child, scale, owned, depth + 1, nodes);
+                        auto shape = makeBodyShape(child, scale, owned, depth + 1, nodes, fixed);
                         result->addChildShape(pose, shape.get());
                         owned.push_back(std::move(shape));
                     }
@@ -1208,7 +1228,7 @@ namespace NifBullet
             coefficient(input.mRestitution);
             const btScalar scale = lengthScale;
             std::size_t shapeNodes = 0;
-            auto shape = makeBodyShape(input.mShape, scale, mImpl->mShapes, 0, shapeNodes);
+            auto shape = makeBodyShape(input.mShape, scale, mImpl->mShapes, 0, shapeNodes, input.mFixed);
             btMatrix3x3 inertia;
             for (int row = 0; row < 3; ++row)
                 for (int col = 0; col < 3; ++col)

@@ -30,6 +30,12 @@ namespace NifBullet
         std::vector<osg::Vec3f> mVertices;
         float mRadius;
     };
+    struct RagdollFixedMesh
+    {
+        std::vector<osg::Vec3f> mVertices;
+        std::vector<std::array<std::uint16_t, 3>> mTriangles;
+        float mRadius;
+    };
     struct RagdollBox
     {
         // Native hkBoxShape stores core half extents, expanded by radius.
@@ -57,7 +63,7 @@ namespace NifBullet
         std::vector<RagdollShape> mChildren;
     };
     using RagdollShapeValue = std::variant<RagdollSphere, RagdollCapsule, RagdollHull,
-        RagdollBox, RagdollList, RagdollTransform>;
+        RagdollBox, RagdollFixedMesh, RagdollList, RagdollTransform>;
     struct RagdollShape : RagdollShapeValue
     {
         using RagdollShapeValue::RagdollShapeValue;

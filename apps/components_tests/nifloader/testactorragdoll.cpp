@@ -744,6 +744,40 @@ namespace
         EXPECT_THROW(NifBullet::loadActorRagdollDefinition(mFile), std::runtime_error);
     }
 
+    TEST_F(ActorRagdollTest, FixedSceneryRetainsPackedMoppTrianglesBesideMovingBodies)
+    {
+        auto& data = add<Nif::hkPackedNiTriStripsData>();
+        data.mVertices = {{0, 0, 0}, {2, 0, 0}, {0, 2, 0}};
+        data.mTriangles.emplace_back().mTriangle = {0, 1, 2};
+        auto& packed = add<Nif::bhkPackedNiTriStripsShape>();
+        packed.mScale = {1, 1, 1, 0};
+        packed.mRadius = .1f;
+        packed.mData = Nif::hkPackedNiTriStripsDataPtr(&data);
+        auto& tree = add<Nif::bhkMoppBvTreeShape>();
+        tree.mScale = 1;
+        tree.mShape = Nif::bhkShapePtr(&packed);
+        auto& body = static_cast<Nif::bhkRigidBody&>(*mFile.mRecords[5]);
+        body.mInfo.mMass = 0;
+        body.mInfo.mMotionType = Nif::HkMotionType::Motion_Fixed;
+        body.mShape = Nif::bhkShapePtr(&tree);
+
+        const auto definition = NifBullet::loadReferenceRagdollDefinition(mFile);
+        ASSERT_EQ(definition.mBodies.size(), 2u);
+        EXPECT_TRUE(definition.mBodies[0].mFixed);
+        EXPECT_FALSE(definition.mBodies[1].mFixed);
+        const auto& mesh = std::get<NifBullet::RagdollFixedMesh>(definition.mBodies[0].mShape);
+        EXPECT_EQ(mesh.mTriangles, (std::vector{std::array<std::uint16_t, 3>{0, 1, 2}}));
+        const auto scaled = NifBullet::ragdollBodyWithNativeScaledProperties(definition.mBodies[0], 2.f);
+        EXPECT_EQ(std::get<NifBullet::RagdollFixedMesh>(scaled.mShape).mVertices[1], osg::Vec3f(4, 0, 0));
+
+        data.mTriangles.front().mTriangle[1] = 3;
+        EXPECT_THROW(NifBullet::loadReferenceRagdollDefinition(mFile), std::runtime_error);
+        data.mTriangles.front().mTriangle[1] = 1;
+        body.mInfo.mMass = 1;
+        body.mInfo.mMotionType = Nif::HkMotionType::Motion_Keyframed;
+        EXPECT_THROW(NifBullet::loadReferenceRagdollDefinition(mFile), std::runtime_error);
+    }
+
     TEST_F(ActorRagdollTest, OlderOblivionLogVersionIsReferenceOnly)
     {
         mFile.mVersion = 0x0a020000;

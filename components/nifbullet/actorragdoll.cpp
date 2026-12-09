@@ -170,7 +170,7 @@ namespace NifBullet
         }
 
         RagdollShape loadShape(const Nif::bhkShape* source,
-            const std::unordered_set<const Nif::Record*>& members)
+            const std::unordered_set<const Nif::Record*>& members, bool fixedReference)
         {
             std::unordered_set<const Nif::Record*> path;
             std::size_t nodes = 0;
@@ -227,6 +227,37 @@ namespace NifBullet
                 }
                 else if (const auto* strips = dynamic_cast<const Nif::bhkNiTriStripsShape*>(shape))
                     result = loadConvexStrips(*strips, members);
+                else if (const auto* tree = dynamic_cast<const Nif::bhkMoppBvTreeShape*>(shape);
+                    fixedReference && tree)
+                {
+                    // A fixed scenery body can use the packed triangles directly.
+                    // The moving shards keep their authored convex shapes.
+                    const auto* packed = tree->mShape.empty() ? nullptr
+                        : dynamic_cast<const Nif::bhkPackedNiTriStripsShape*>(tree->mShape.getPtr());
+                    require(packed && members.contains(packed) && !packed->mData.empty()
+                            && members.contains(packed->mData.getPtr()),
+                        "fixed MOPP requires owned packed triangle data");
+                    require(tree->mScale == 1 && packed->mScale.x() == 1 && packed->mScale.y() == 1
+                            && packed->mScale.z() == 1,
+                        "unsupported fixed MOPP scale");
+                    nonnegative(packed->mRadius);
+                    const auto& data = packed->mData.get();
+                    require(data.mVertices.size() >= 3 && data.mVertices.size() <= 65536
+                            && !data.mTriangles.empty() && data.mTriangles.size() <= 65536,
+                        "fixed packed triangle budget exceeded");
+                    RagdollFixedMesh output{{}, {}, packed->mRadius};
+                    output.mVertices.reserve(data.mVertices.size());
+                    output.mTriangles.reserve(data.mTriangles.size());
+                    for (const auto& point : data.mVertices)
+                        output.mVertices.push_back(xyz(point));
+                    for (const auto& triangle : data.mTriangles)
+                    {
+                        for (auto index : triangle.mTriangle)
+                            require(index < output.mVertices.size(), "fixed triangle index outside geometry");
+                        output.mTriangles.push_back(triangle.mTriangle);
+                    }
+                    result = std::move(output);
+                }
                 else if (const auto* list = dynamic_cast<const Nif::bhkListShape*>(shape))
                 {
                     require(!list->mSubshapes.empty() && list->mSubshapes.size() <= MaxShapeNodes - nodes
@@ -366,7 +397,7 @@ namespace NifBullet
                     }
                     for (auto& child : shape.mChildren) self(self, child);
                 }
-                else
+                else if constexpr (std::is_same_v<Shape, RagdollHull>)
                 {
                     nonnegative(shape.mRadius);
                     require(shape.mVertices.size() >= 4, "insufficient hull vertices");
@@ -374,6 +405,12 @@ namespace NifBullet
                         vertex = vector(vertex);
                     // Original 8C8AA0 leaves convex-hull collision radius intact.
                     // Its plane-normal/offset array is not retained by this graph.
+                }
+                else if constexpr (std::is_same_v<Shape, RagdollFixedMesh>)
+                {
+                    require(source.mFixed, "fixed mesh attached to a moving body");
+                    for (auto& vertex : shape.mVertices)
+                        vertex = vector(vertex);
                 }
             }, value);
         };
@@ -805,7 +842,7 @@ namespace NifBullet
             value.mRestitution = info.mRestitution;
             value.mMaxLinearVelocity = info.mMaxLinearVelocity;
             value.mMaxAngularVelocity = info.mMaxAngularVelocity;
-            value.mShape = loadShape(body->mShape.getPtr(), records);
+            value.mShape = loadShape(body->mShape.getPtr(), records, value.mFixed && !weapon);
             bodies.emplace(body, result.mBodies.size());
             result.mBodies.push_back(std::move(value));
         }

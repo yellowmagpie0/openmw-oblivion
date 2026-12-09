@@ -9,9 +9,10 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough completed *Rebuilding the Gatekeeper* and entered
-Pinnacle Rock at stage 20 of *The Helpless Army*. Resume
-`ShiveringIslesPinnacleRockEntered375` in `isles-helpless-army-close-door-375`.
+The Mania playthrough completed *Rebuilding the Gatekeeper* and passed
+the first crystal walls in Pinnacle Rock at stage 20 of *The Helpless
+Army*. Resume `ShiveringIslesPinnaclePassagesEntered380` in
+`isles-pinnacle-first-walls-cold-380` to rescue Dylora.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -2727,11 +2728,15 @@ when the local grid has no nearby anchor.
 Replay 374 cold-loaded that stall. All four Knights and Felas crossed
 the cell boundary and fought the Gatekeeper. The save records him as
 the killer of all five. Bendu remained by the Cistern at 110 Health.
+Replay 376 loaded the earlier save at the start of the attack and
+recorded the same outcome.
 
 - `ShiveringIslesAmbushFreshAfterThreeMinutes367` has SHA-256
   `dc9311065e77e2d014d08c52697603d62be23db731e1bc1b3cde804631a5bb8b`.
 - `ShiveringIslesAmbushNeighborResolved374` has SHA-256
   `677dbacacc400ef343401dc0b3032628ec3b0ecf06a19b50371c3979f2f51414`.
+- `ShiveringIslesAmbushNeighborFreshResolved376` has SHA-256
+  `31c0282724f01d0baa1f9715e165f983d5b4b7f5212d0e13fc7610c68e7a6a65`.
 
 All 2,454 engine tests passed in
 `ambush-neighbor-checks-01/verification.json`. The gameplay runtime
@@ -2773,3 +2778,32 @@ and Adeo selected her follow package and crossed the same doorway.
 
 `ShiveringIslesPinnacleRockEntered375` has SHA-256
 `566e59fadf04a9672308defa20d683611a68ea24ba7ad52e0c711918ecc76771`.
+
+## The first crystal walls
+
+Bendu rang the first chime from below. Both walls began their break
+animation, then the fork stopped advancing physics because it could
+not load the stationary collision body. The original asset has a
+fixed packed-triangle mesh and sixteen separate shards. The collision
+loader now keeps the root's authored triangles and gives the shards
+their existing dynamic bodies. Original-game probe 378 independently
+confirmed that ringing this chime signals the wall to play its break
+animation.
+
+Replay 377 reproduced the freeze on a cold load. Replay 379 loaded the
+same save with the repair, formed all seventeen bodies for each wall,
+and walked past the crystals. Replay 380 cold-loaded the resulting
+save and walked into the next section. Both wall states survived the
+transition.
+
+- `ShiveringIslesPinnacleFirstChime375` has SHA-256
+  `14b7b2c123724c40764ce0abdd14bb7156d6036d744a2817153c873ba51a98a5`.
+- `ShiveringIslesPinnacleFirstWallsPassed379` has SHA-256
+  `126fc206279c58ab523357aa41b5bcf41709afd3f8538a2b33de67d5e7243549`.
+- `ShiveringIslesPinnaclePassagesEntered380` has SHA-256
+  `000ea67918702115c56c170b00dbf30ff2aee3b8f3cec580ce058bf89960dd0f`.
+
+The gates passed all 3,373 component and 2,454 engine tests in
+`pinnacle-crystal-components-01/verification.json` and
+`pinnacle-crystal-engine-02/verification.json`. The gameplay runtime
+SHA-256 was `b549e866c734edab368f2aa7524ca0fc9cb371bdd8b27b59b57f998a00dd193b`.
