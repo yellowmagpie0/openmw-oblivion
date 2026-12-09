@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <optional>
 #include <vector>
 #include <set>
@@ -166,15 +167,19 @@ namespace MWMechanics
     inline std::optional<std::vector<osg::Vec3f>> shorterOblivionPathgridApproach(
         const ESM4::PathgridService& service, const ESM::FormKey& cell,
         const osg::Vec3f& position, const osg::Vec3f& destination,
-        std::span<const osg::Vec3f> continuous)
+        std::span<const osg::Vec3f> continuous, const ESM::FormKey& destinationCell = {},
+        const std::function<bool(const ESM::FormKey&)>& inExteriorWorld = {})
     {
         if (cell.isNull()) return std::nullopt;
         const auto* graph = service.graphForCell(cell);
-        if (!graph) return std::nullopt;
+        const auto* destinationGraph = destinationCell.isNull() ? graph : service.graphForCell(destinationCell);
+        if (!graph || !destinationGraph) return std::nullopt;
+        // Exterior grids are more widely spaced than room layouts.
+        const float endpointTolerance = inExteriorWorld ? 384.f : 256.f;
         const auto start = service.nearestEnabledNode(graph->pathgridKey(),
-            {position.x(), position.y(), position.z()}, 256.f);
-        const auto end = service.nearestEnabledNode(graph->pathgridKey(),
-            {destination.x(), destination.y(), destination.z()}, 256.f);
+            {position.x(), position.y(), position.z()}, endpointTolerance);
+        const auto end = service.nearestEnabledNode(destinationGraph->pathgridKey(),
+            {destination.x(), destination.y(), destination.z()}, endpointTolerance);
         if (!start || !end) return std::nullopt;
         const auto path = service.route(*start, *end);
         if (!path) return std::nullopt;
@@ -183,7 +188,8 @@ namespace MWMechanics
         for (const auto& node : path.mRoute->mNodes)
         {
             const auto* part = service.graph(node.mPathgrid);
-            if (!part || part->cellKey() != cell) return std::nullopt;
+            if (!part || (inExteriorWorld ? !inExteriorWorld(part->cellKey()) : part->cellKey() != cell))
+                return std::nullopt;
             const auto point = part->worldPoint(node.mNode);
             points.emplace_back(point.mX, point.mY, point.mZ);
         }

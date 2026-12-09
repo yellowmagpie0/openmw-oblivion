@@ -7984,22 +7984,38 @@ namespace MWMechanics
             // paths, and let an actor approach directly when the mesh has no path.
             if (assumeReachable && route.empty())
                 route.push_back(destination);
-            if (!assumeReachable && sameCell && !escort && (!greeting || route.empty()))
+            const bool exteriorCombat = !escort && !greeting && !retreat && actor.getCell()->isExterior();
+            // Recast can choose the wrong side of a ridge or end its route
+            // against scenery there. Follow linked native exterior waypoints
+            // when the mesh falls short or the approach crosses a steep slope.
+            const bool useExteriorPathgrid = exteriorCombat && (route.empty()
+                || (route.back() - destination).length2() > 64.f * 64.f
+                || std::abs(position.z() - destination.z()) > 128.f);
+            if (!assumeReachable && !escort && (!greeting || route.empty()) && (sameCell || useExteriorPathgrid))
             {
                 // A mesh projection onto another floor can look shorter than the
                 // authored route around a ledge, while leaving melee out of reach.
                 const bool differentFloor = !route.empty() && std::abs(route.back().z() - destination.z()) >= 64.f;
-                const auto comparison
-                    = differentFloor ? std::span<const osg::Vec3f>{} : std::span<const osg::Vec3f>{route};
+                const auto comparison = differentFloor || useExteriorPathgrid
+                    ? std::span<const osg::Vec3f>{} : std::span<const osg::Vec3f>{route};
+                std::function<bool(const ESM::FormKey&)> inExteriorWorld;
+                if (useExteriorPathgrid)
+                {
+                    const auto worldspace = actor.getCell()->getCell()->getWorldSpace();
+                    inExteriorWorld = [this, worldspace](const ESM::FormKey& key) {
+                        const auto* cell = mWorld.mStore.search<ESM4::Cell>(key);
+                        return cell && cell->isExterior() && cell->mParent == worldspace;
+                    };
+                }
                 if (auto authored = shorterOblivionPathgridApproach(
                         mWorld.mStore.getOblivionPathgridService(), cellKey(actor),
-                        position, destination, comparison))
+                        position, destination, comparison,
+                        useExteriorPathgrid ? cellKey(target) : ESM::FormKey{}, inExteriorWorld))
                 {
                     route = std::move(*authored);
-                    logEvent("target-route", live,
-                        std::string(differentFloor ? "combat authored-floor-route nodes="
-                                                   : "combat authored-shorter nodes=")
-                            + std::to_string(route.size()));
+                    logEvent("target-route", live, std::string(useExteriorPathgrid ? "combat authored-exterior nodes="
+                            : differentFloor ? "combat authored-floor-route nodes=" : "combat authored-shorter nodes=")
+                        + std::to_string(route.size()));
                 }
             }
             // Recast can project a point inside a doorway link back to the

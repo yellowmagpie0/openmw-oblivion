@@ -11,10 +11,9 @@ through player controls and saves checkpoints through the game menu.
 
 The Mania playthrough completed *Rebuilding the Gatekeeper* and
 accepted the call to Pinnacle Rock in *The Helpless Army*. Resume
-`ShiveringIslesHelplessArmySouthRidge361` in
-`isles-gatekeeper-return-to-palace-361` for the rest of the road.
-The Gatekeeper battle's approach and the Flesh Atronach cast remain
-open.
+`ShiveringIslesHelplessArmyWesternRidges366` in
+`isles-helpless-army-continuous-retry-366` for the rest of the road.
+The Flesh Atronach cast remains open.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -2673,8 +2672,8 @@ equipped one Priest of Order robe, and entered combat with the four
 Knights. His stats matched the original probe. Replay 360 cold-loaded
 that save and preserved the class, stats, robe, and combat assignments.
 Original probe 362 also confirmed that an Order Knight reached the
-Cistern and died in the Gatekeeper fight. On the fork, the group
-stopped at the ridge. Combat navigation remains under investigation.
+Cistern and died in the Gatekeeper fight. The fork stopped the group
+at the ridge before the exterior navigation repair below.
 
 Bendu reported to Sheogorath in replay 361. The native greeting
 advanced *Rebuilding the Gatekeeper* to stage 200 and enabled the
@@ -2695,3 +2694,28 @@ accepted the request to rescue the Mazken at Pinnacle Rock.
 The `felas-class-integration-03` gate passed 2,451 engine, 3,372
 component, and 648 Python tests. The gameplay runtime SHA-256 was
 `6be64baede22e19713318e3ad580a8c297ea186b86b9781b4ce5f56473770bfd`.
+
+## The Order attack at the Cistern
+
+The Knights stopped together on the north ridge above the Cistern.
+The new exterior combat approach can use linked native pathgrids
+within the same worldspace when a mesh route falls short or crosses a
+steep change in height. The authored route leads around the ridge.
+
+Replay 365 cold-loaded the save where the Knights were already stuck.
+All four descended, took the southern approach, and exchanged blows
+with the Gatekeeper. The save records him as the killer of all four
+near the Cistern. In replay 363, Felas reached the Cistern and the
+Gatekeeper defeated him. Bendu stood back in both replays and finished
+at 110 Health.
+
+- `ShiveringIslesOrderAmbushFlank360` has SHA-256
+  `f5d01cbe2c20524352109112172a94457d422039c81491ae3216de509009e1bd`.
+- `ShiveringIslesOrderKnightsDefeated365` has SHA-256
+  `591d7a005b74e7a7b8659d6d3a7b310c2500747d700228806f8f2eac82270b45`.
+- `ShiveringIslesOrderAmbushResolved363` has SHA-256
+  `779050b01141502c1343b8e3688cf0e64582be81bf86efc1f80f750381b61201`.
+
+All 2,452 engine tests passed in
+`ambush-route-checks-01/verification.json`. The gameplay runtime
+SHA-256 was `69365b9365576a48e358d71d4619556eb7bb47b26e16e33ba513e4d73afcd624`.

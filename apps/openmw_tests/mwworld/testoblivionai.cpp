@@ -1174,6 +1174,38 @@ TEST(OblivionAiTest, TargetUsesCompleteAuthoredPassageOverContinuousDetour)
         service,key(1),start,destination,{}));
 }
 
+TEST(OblivionAiTest, ExteriorTargetApproachCanFollowLinkedCellsInTheSameWorld)
+{
+    ESM4::Pathgrid first{};
+    first.mFormKey = key(100);
+    first.mData = 2;
+    first.mNodes = { { 0, 0, 0, 1, 0, 0 }, { 200, 0, 0, 0, 0, 0 } };
+    first.mLinks = { { 0, 1 } };
+    first.mForeign = { { 1, 0, 500, 0, 0 } };
+
+    ESM4::Pathgrid second{};
+    second.mFormKey = key(101);
+    second.mData = 2;
+    second.mNodes = { { 500, 0, 0, 1, 0, 0 }, { 650, 0, 0, 0, 0, 0 } };
+    second.mLinks = { { 0, 1 } };
+
+    ESM4::PathgridService service;
+    service.registerPathgrid(first, key(1));
+    service.registerPathgrid(second, key(2));
+    ASSERT_TRUE(service.resolveForeignLinks(.01f));
+
+    const osg::Vec3f start(-300, 0, 0);
+    const osg::Vec3f target(950, 0, 0);
+    const auto exterior = [](const ESM::FormKey& cell) { return cell == key(1) || cell == key(2); };
+    const auto foreign = [](const ESM::FormKey& cell) { return cell == key(1); };
+    const auto route = MWMechanics::shorterOblivionPathgridApproach(service, key(1), start, target, {}, key(2), exterior);
+    ASSERT_TRUE(route);
+    EXPECT_EQ(*route, (std::vector<osg::Vec3f>{ { 0, 0, 0 }, { 200, 0, 0 }, { 500, 0, 0 }, { 650, 0, 0 }, target }));
+    EXPECT_FALSE(MWMechanics::shorterOblivionPathgridApproach(service, key(1), start, target, {}, key(2), foreign));
+    ASSERT_TRUE(service.setNodeEnabled({ first.mFormKey, 1 }, false));
+    EXPECT_FALSE(MWMechanics::shorterOblivionPathgridApproach(service, key(1), start, target, {}, key(2), exterior));
+}
+
 TEST(OblivionActorCarryAbilityTest, AppliesAuthoredStrengthOnceWhenAnExistingNpcBecomesActive)
 {
     TestingOpenMW::NativeWorldFixture fixture;
