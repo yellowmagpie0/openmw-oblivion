@@ -9,11 +9,11 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough reached Dyus in Knifepoint Hollow. Resume
-`ShiveringIslesSymbolsDyusCommission433` at stage 50 of *Symbols
-of Office*. Dyus sent Bendu to Howling Halls for Ciirta's eye and to
-Milchar for a branch from the Tree of Shades. The alternate Brellach
-course remains open.
+The Mania playthrough recovered Ciirta's eye. Resume
+`ShiveringIslesSymbolsHowlingReturned433` outside Howling Halls at
+stage 191 of *Symbols of Office*. Bendu is heading to Milchar for a
+branch from the Tree of Shades. The alternate Brellach course remains
+open.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -3077,3 +3077,36 @@ fingerprint is
 `6662e751c2a1117640ee1a3cde3aaa8eb8c0ec31ac2425b5be298fb4c9a77b43`.
 The replay 433 executable SHA-256 is
 `6f950fa87f8a06c3ca59d01f47a2c13400c7cada6630adf7d614f6b5de379b79`.
+
+### Ciirta's eye
+
+Bendu entered Howling Halls at stage 101. He took the spare Apostle
+Robes from the Narthex and equipped them through the inventory. The
+robe script joined him to the Apostle player faction. He took the
+first dagger while defending himself from an Apostle who had seen him
+before he put on the robes. Two other Apostles retained the
+disposition penalty they applied before the disguise.
+
+Bendu heard Ra'kheran's proposal, deferred his decision at stage 105,
+and accepted on returning at stage 110. He collected the two loose
+daggers, using the Howling Chamber Key to reach the Antechamber.
+At stage 112 he withheld the daggers and left the conversation.
+`ShiveringIslesSymbolsDaggersWithheld433` preserves that choice with
+all three daggers. A fresh conversation accepted them and reached
+stage 115.
+
+Bendu followed the revolt through the dagger distribution and
+confrontation. Ciirta killed Ra'kheran, recording stage 111. One of
+his allies killed Ciirta and advanced the quest to stage 140. Bendu
+took the eye from Ciirta's inventory at stage 191 and left through
+the Narthex. `ShiveringIslesSymbolsHowlingReturned433` has SHA-256
+`3f0b54da499d6f050c85a0b4aa82632ed58a7e15224ac6e60c0f7157c5cae131`.
+
+Replay 436 cold-loaded the earned stage-112 save from before the
+handoff and followed Ciirta's direct dialogue through the duel.
+Bendu defeated Ciirta and obtained the eye at stage 191 with the
+three daggers still in his inventory. The save audits are
+`symbols-howling-eye-audit-433.json` and
+`symbols-howling-direct-eye-audit-436.json`.
+`ShiveringIslesSymbolsCiirtaDirectEye436` has SHA-256
+`617ec19f50ce377ca4c5837470f7b17c42cb57ab8001a3a22143c1443fdc05c2`.
