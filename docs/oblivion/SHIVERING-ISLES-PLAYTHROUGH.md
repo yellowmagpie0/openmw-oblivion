@@ -2891,3 +2891,32 @@ their life states, cell, inventory, and the restored water.
 The recovered checkpoint is ready for the remaining Knights and Dylora's
 reward. The Brellach branch uses the same resurrection mechanism and
 still needs its own runtime pass.
+
+### The Mazken defend the player
+
+In the original-game probe 403, Adeo and the first accompanying warrior
+entered combat when the player drew the Knights through the gate.
+Probe 411 measured both allies' disposition toward the player at 10.
+The fork's probe 408 kept Bendu at the gate while the Knights struck
+him beside the unarmed escorts. Trace 409 recorded that the escorts
+detected the Knights and were following Bendu, with a disposition of
+10 toward him and 0 toward the Knights. Their fight score was -15.
+
+An active escort can now engage a detected hostile NPC that is
+pursuing the player, even when the fight score is below the ordinary
+threshold. This applies when the escort favors the player over that
+opponent and has positive aggression. Eligibility uses the hostile
+actor's current directed combat target.
+
+Replay 412 cold-loaded the earned stage-49 save. Adeo and the warriors
+entered combat at disposition 10. Adeo killed the Priest of Order
+and Knight 01ccd0, whose authored death script incremented the quest
+counter to one. The stage-49 combat checkpoint
+`ShiveringIslesPinnacleMazkenFight412` has SHA-256
+`82322de4c078f030b28200cac292dceec2a6fc4b5f4d54d217428ad466c929ae`.
+
+All 2,454 engine tests passed in
+`pinnacle-escort-defense-engine-01/verification.json` with fingerprint
+`19a97139573482d643d705285ae753bca3c67d1efd84444aed44e430f17a1527`.
+Replay 412 used runtime SHA-256
+`c7ea9c2179d8e37a14cfa1530723a29e90400be68f888c8cbe0f5c9b03007d0e`.

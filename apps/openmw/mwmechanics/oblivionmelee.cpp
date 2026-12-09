@@ -585,22 +585,23 @@ namespace MWMechanics
                     && !(targetKey < candidateKey(selected))))
                 continue;
             std::optional<std::int32_t> defendingFriend;
+            bool defendingEscort = false;
             if (canDefendPlayer && target != player
                 && target.getCell()->getCell()->getWorldSpace() == player.getCell()->getCell()->getWorldSpace()
-                && nativeWorld->getOblivionCombatTarget(targetKey) == playerKey
-                && (target.getType() == ESM::REC_CREA4
-                    || (followsPlayer(*ai, key, playerKey)
-                        && oblivionPlayerFightScore(*nativeWorld, target).value_or(0) > 0)))
+                && nativeWorld->getOblivionCombatTarget(targetKey) == playerKey)
             {
-                // Observe current directed controller intent, never the broad
-                // engagement graph or a cached incident. StopCombat, retargeting
-                // and death therefore revoke this context immediately.
-                if (!queriedFriend)
+                defendingEscort = target.getType() == ESM::REC_NPC_4 && followsPlayer(*ai, key, playerKey)
+                    && oblivionPlayerFightScore(*nativeWorld, target).value_or(0) > 0;
+                if (target.getType() == ESM::REC_CREA4 || defendingEscort)
                 {
-                    friendDisposition = nativeWorld->getOblivionDisposition(key, playerKey);
-                    queriedFriend = true;
+                    // Use the current controller so StopCombat, retargeting and death revoke this context.
+                    if (!queriedFriend)
+                    {
+                        friendDisposition = nativeWorld->getOblivionDisposition(key, playerKey);
+                        queriedFriend = true;
+                    }
+                    defendingFriend = friendDisposition;
                 }
-                defendingFriend = friendDisposition;
             }
             // Find for a creature group owns this target. Hand off to combat
             // within sight and before the actors' collision bodies meet.
@@ -617,7 +618,11 @@ namespace MWMechanics
             else if (!huntingTarget)
             {
                 const auto score = oblivionFightScore(*nativeWorld, actor, target, defendingFriend);
-                if (!score || *score <= 0 || !ai->detection(actor, target).mDetected)
+                if (!score || (*score <= 0 && !defendingEscort) || !ai->detection(actor, target).mDetected)
+                    continue;
+                if (*score <= 0
+                    && (!defendingFriend || combat->getNonPlayerIntegerValue(actor, 33) <= 0
+                        || nativeWorld->getOblivionDisposition(key, targetKey).value_or(100) >= *defendingFriend))
                     continue;
             }
             selected = target;
