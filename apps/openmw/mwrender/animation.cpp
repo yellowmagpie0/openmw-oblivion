@@ -4645,8 +4645,19 @@ namespace MWRender
         if (!model.empty())
         {
             setObjectRoot(model, false, false, false);
-            if (animated || (ptr.getType() == ESM::REC_STAT4 && NifOsg::hasEmbeddedControllerSequences(mObjectRoot)))
+            const bool nativeAnimatedStatic
+                = ptr.getType() == ESM::REC_STAT4 && NifOsg::hasEmbeddedControllerSequences(mObjectRoot);
+            if (animated || nativeAnimatedStatic)
                 addAnimSource(model, model);
+
+            // Some TES4 scenery uses a clamped SpecialIdle as its initial pose.
+            // Hold its endpoint until a scripted group takes over.
+            if (nativeAnimatedStatic && !hasAnimation("idle"))
+            {
+                const auto* initialPose = getControllerSequenceMetadata("specialidle");
+                if (initialPose && initialPose->mCycleType == 2)
+                    play("specialidle", MWMechanics::Priority_Default, BlendMask_All, false, 1.f, "start", "stop", 1.f, 0);
+            }
 
             if (!ptr.getClass().getEnchantment(ptr).empty())
                 mGlowUpdater = SceneUtil::addEnchantedGlow(

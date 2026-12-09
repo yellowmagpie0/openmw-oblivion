@@ -9,11 +9,11 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough completed *The Helpless Army* at Pinnacle Rock.
-Resume `ShiveringIslesHelplessArmyColdVerified424` at stage 5 of
-*Symbols of Office*. Bendu has Dylora's armor, the ability to summon
-a Dark Seducer, and the Court of Madness rank granted by the quest.
-He is returning to Sheogorath. The alternate Brellach course remains open.
+The Mania playthrough completed *The Helpless Army* at Pinnacle Rock and
+played Sheogorath's farewell in the Palace. Resume
+`ShiveringIslesSymbolsFarewell427` at stage 10 of *Symbols of Office*
+and ask Haskill how to remake the Staff. The alternate Brellach course
+remains open.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -2975,3 +2975,41 @@ and inventory changes in `helpless-army-mania-cold-424.json`.
   `e67de71bad9cf9062033b6de64471fd742f56f51948fc02a8b7a720162df456a`.
 - `ShiveringIslesHelplessArmyColdVerified424` has SHA-256
   `960dff46143abfbcb9282bc032d946ee09b891cd4fda714465e5604d8b543cf0`.
+
+### Sheogorath's farewell
+
+Bendu returned through Crucible and approached Sheogorath in the Palace.
+At stage 5, the farewell glow filled the view and intercepted the talk
+action. Replay 424 reproduced the blocked talk from two sides.
+`ShiveringIslesSymbolsSheogorathLightBlocked424` has SHA-256
+`f8898bad131328fff280068f3f8cd7c255c4bea926929b8e90768b0adf11edda`.
+
+Original Oblivion 1.2.0416 showed the room without the glow at stage 5,
+opened dialogue on the normal talk key, then played the transformation
+after the farewell. The original scratch course is
+`original-isles-symbols-sheo-light-425`. The enabled effect reference
+`081a67` uses stock model `SE11SheoPoofFX.NIF`. Its clamped
+`SpecialIdle` hides the glow at its endpoint. The authored farewell
+invokes `Forward` on the same reference.
+
+The fork now holds the endpoint of this type of introductory sequence on
+TES4 static scenery and excludes hidden animation nodes from Oblivion's
+render intersection. Replay 426 verified that the startup pose cleared the
+glow and isolated the remaining hidden-mesh obstruction. Replay 427
+cold-loaded the same earned save. The talk action reached Sheogorath
+`013641` from the saved position and his three replies led to the
+farewell. The script played `Forward`, the glow returned on cue, and
+the quest reached stage 10. The earlier accession fade still leaves
+Sheogorath's own body transparent at the start of the farewell. That
+opacity lifecycle is the next Palace check.
+
+The two save states are independently decoded in
+`symbols-farewell-state-427.json`. `ShiveringIslesSymbolsFarewell427`
+has SHA-256
+`5c3bcb0819e8bced5daaa66fbcee1c3d0e6857fd385fd1960e624837978a67d8`.
+All 2,454 engine tests passed in
+`symbols-sheo-fx-engine-02/verification.json`. The tested source
+fingerprint is
+`12693013cb522975c4595e8be28ae854f8c13d99bd0f4d3962aa6e03aae6d845`.
+The replay 427 executable SHA-256 is
+`0df7b29ccc534ed09dbd77f702872b43a50ad13585ca4f78b700a6ff3c71bf57`.

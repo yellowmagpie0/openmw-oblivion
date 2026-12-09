@@ -1135,6 +1135,8 @@ namespace MWRender
         unsigned int mask = ~0u;
         mask &= ~(Mask_RenderToTexture | Mask_Sky | Mask_Debug | Mask_Effect | Mask_Water | Mask_SimpleWater
             | Mask_Groundcover);
+        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+            mask &= ~Mask_UpdateVisitor;
         if (ignorePlayer)
             mask &= ~(Mask_Player);
         if (ignoreActors)
