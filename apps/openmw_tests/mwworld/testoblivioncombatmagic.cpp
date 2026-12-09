@@ -886,6 +886,50 @@ TEST(OblivionCombatMagicStore, OriginalCheapWineAdmitsAllFourEffectsWithThreeInd
     EXPECT_FALSE(MWWorld::resolveOblivionPotionAttributes(fixture.mStore, previous));
 }
 
+TEST(OblivionCombatMagicStore, OriginalPersonalityPotionsRequireTheWinningFortifyDefinition)
+{
+    constexpr auto fortify = ESM::fourCC("FOAT");
+    constexpr auto forms = std::array{0x92f4u, 0x98478u, 0x92f5u};
+    constexpr auto magnitudes = std::array{10u, 15u, 20u};
+    std::vector<std::string> potions;
+    for (std::size_t i = 0; i < forms.size(); ++i)
+        potions.push_back(record(ESM4::REC_ALCH, forms[i],
+            sub(ESM::fourCC("DATA"), bytes(0.5f))
+                + sub(ESM::fourCC("ENIT"), bytes(134u) + bytes(0u))
+                + sub(ESM::fourCC("EFID"), bytes(fortify))
+                + sub(ESM::fourCC("EFIT"), bytes(fortify) + bytes(magnitudes[i])
+                    + bytes(0u) + bytes(30u) + bytes(0u) + bytes(6u))));
+
+    const auto getPotion = [](const Fixture& fixture, unsigned id) -> const ESM4::Potion& {
+        const auto* potion = fixture.mStore.get<ESM4::Potion>().search(ESM::FormId{id, 1});
+        if (!potion) throw std::runtime_error("missing fixture Potion of Personality");
+        return *potion;
+    };
+    Fixture missing;
+    missing.load("oblivion.esm", {}, potions);
+    EXPECT_FALSE(MWWorld::resolveOblivionPotionAttributes(missing.mStore, getPotion(missing, forms.back())));
+
+    potions.push_back(record(ESM4::REC_MGEF, 0x1875,
+        sub(ESM::fourCC("EDID"), std::string("FOAT\0", 5))
+            + sub(ESM::fourCC("DATA"), bytes(0x00101c72u) + bytes(0.6f) + bytes(0u)
+                + bytes(5u) + bytes(std::int32_t{-1}) + std::string(44, '\0'))));
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, potions);
+    for (std::size_t i = 0; i < forms.size(); ++i)
+    {
+        const auto& potion = getPotion(fixture, forms[i]);
+        const auto result = MWWorld::resolveOblivionPotionAttributes(fixture.mStore, potion);
+        ASSERT_TRUE(result);
+        EXPECT_EQ(result->mPotion, ESM::FormKey::content("Oblivion.esm", forms[i]));
+        EXPECT_FLOAT_EQ(result->mDuration, 30.f);
+        EXPECT_EQ(result->mModifiers, (std::vector<ESM4::PotionAttributeModifier>{{6, float(magnitudes[i])}}));
+        EXPECT_FALSE(MWWorld::resolveOblivionPotionRestoration(fixture.mStore, potion));
+    }
+
+    fixture.load("patch.esp", {"oblivion.esm"}, {record(ESM4::REC_MGEF, 0x1875, {}, true)});
+    EXPECT_FALSE(MWWorld::resolveOblivionPotionAttributes(fixture.mStore, getPotion(fixture, forms.back())));
+}
+
 TEST(OblivionCombatMagicStore, CheapWineRejectsChangedInstantAmountLifetimeOrAttributeBeforePartialAdmission)
 {
     for (const auto& wine : {cheapWinePotion(9), cheapWinePotion(10, 119), cheapWinePotion(10, 120, 5)})

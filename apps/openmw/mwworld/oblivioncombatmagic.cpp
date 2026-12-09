@@ -748,14 +748,32 @@ namespace MWWorld
     std::optional<ESM4::PotionAttributeState> resolveOblivionPotionAttributes(
         const ESMStore& store, const ESM4::Potion& potion)
     {
-        if ((potion.mFlags & ESM4::Rec_Deleted) || !potion.mScriptId.isZeroOrUnset()
-            || (potion.mItem.flags & 0xffu) != 3) return {};
+        if ((potion.mFlags & ESM4::Rec_Deleted) || !potion.mScriptId.isZeroOrUnset()) return {};
         const auto key = store.get<ESM4::Potion>().findFormKey(ESM::RefId(potion.mId));
         if (!key) return {};
         if (const auto* winner = store.getFormKeyIndex().winner(*key);
             winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_ALCH)) return {};
-        // Admit the two independently audited original profiles. Keep the
-        // existing Mead restrictions; this is not arbitrary mixed-effect use.
+
+        const auto flags = potion.mItem.flags & 0xffu;
+        if (flags == 0 && potion.mEffects.size() == 1)
+        {
+            const auto& effect = potion.mEffects.front();
+            if (effect.mId != ESM::fourCC("FOAT") || effect.mActorValue != 6
+                || (effect.mMagnitude != 10 && effect.mMagnitude != 15 && effect.mMagnitude != 20)
+                || effect.mDuration != 30 || effect.mArea || effect.mRange || effect.mScriptEffect)
+                return {};
+            const auto* fortify = ingredientEffectDefinition(store, effect.mId);
+            if (!fortify || !fortify->mData) return {};
+            const auto& data = *fortify->mData;
+            if (data.mFlags != 0x00101c72 || data.mAssociatedForm || data.mAssociatedData != 0
+                || data.mSchool != 5 || data.mResistanceActorValue != -1) return {};
+            ESM4::PotionAttributeState result{.mPotion = *key, .mDuration = static_cast<float>(effect.mDuration),
+                .mModifiers = {{static_cast<std::uint8_t>(effect.mActorValue), static_cast<float>(effect.mMagnitude)}}};
+            result.validate();
+            return result;
+        }
+
+        if (flags != 3) return {};
         using Effect = std::array<std::uint32_t, 4>; // code, magnitude, duration, actor value
         const std::array mead{Effect{ESM::fourCC("DRAT"), 1, 60, 1},
             Effect{ESM::fourCC("DRAT"), 1, 60, 2}, Effect{ESM::fourCC("REFA"), 2, 0, 10}};
@@ -819,9 +837,11 @@ namespace MWWorld
                 ESM4::ActorValueModifier::Maximum, modifier.mDelta);
         const auto restoration = std::find_if(potion->mEffects.begin(), potion->mEffects.end(),
             [](const auto& entry) { return entry.mId == ESM::fourCC("REFA"); });
+        const auto fatigueAmount = restoration == potion->mEffects.end() ? 0u : restoration->mMagnitude;
         const float fatigueDamage = candidate.mValues[10].mModifiers[2].value_or(0.f);
-        candidate.mValues[10] = ESM4::changeActorValueModifier(candidate.mValues[10], candidate.mOwner,
-            10, ESM4::ActorValueModifier::Damage, static_cast<float>(restoration->mMagnitude));
+        if (fatigueAmount)
+            candidate.mValues[10] = ESM4::changeActorValueModifier(candidate.mValues[10], candidate.mOwner,
+                10, ESM4::ActorValueModifier::Damage, static_cast<float>(fatigueAmount));
         const float restored = candidate.mValues[10].mModifiers[2].value_or(0.f) - fatigueDamage;
         candidate.validate();
         const auto settings = resolveOblivionPlayerDynamicBaseSettings(store);
@@ -832,7 +852,7 @@ namespace MWWorld
         if (!debit->commit()) throw std::logic_error("native potion debit changed during publication");
         Log(Debug::Info) << "M16 potion attributes applied: potion=" << effect->mPotion.serialize()
             << " duration=" << effect->mDuration << " modifiers=" << effect->mModifiers.size()
-            << " fatigue_amount=" << restoration->mMagnitude << " fatigue_restored=" << restored << " count=1";
+            << " fatigue_amount=" << fatigueAmount << " fatigue_restored=" << restored << " count=1";
         MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
         debit->notify();
         return true;
@@ -1024,6 +1044,8 @@ namespace MWWorld
             if (result.tellp() > 0) result << "\n";
             if (effect.mId == ESM::fourCC("DRAT"))
                 result << "Drain " << sAttributeNames[effect.mActorValue];
+            else if (effect.mId == ESM::fourCC("FOAT"))
+                result << "Fortify " << sAttributeNames[effect.mActorValue];
             else
                 result << "Restore Fatigue";
             result << " " << effect.mMagnitude << (effect.mMagnitude == 1 ? " pt" : " pts");

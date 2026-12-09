@@ -2289,3 +2289,31 @@ and revealed Xaselm. The commission checkpoint has SHA-256
 `96e9af2aedf4fc53ad60becfd6884958f38abbff9fd29fa06193f1f4a75be3d2`.
 The independent inspection is
 `retaking-stage200-gatekeeper-stage10-audit-298.txt`.
+
+## Personality potions and Anya's disposition
+
+The earlier court replay measured Anya at disposition 27. Voice of the
+Emperor raised it to 57, three points below her cooperation threshold.
+In original Oblivion, the Strong Potion of Personality consumed one
+item, raised Personality from 50 to 70, and returned it to 50 when the
+effect expired. The stock records for the weak, standard, and strong
+potions provide 10, 15, and 20 points for 30 seconds.
+
+On the previous fork build, using the strong potion left the item and
+Personality unchanged. The repaired build applies the existing timed
+attribute effect, and cold reload preserved the consumed count and
+active bonus. The effect expired once and the saved Personality
+returned to 50. The stock probe and fork inspections are
+`personality-potion-original-302.txt` and
+`personality-potion-runtime-audit-305-304-306.txt`.
+
+In a diagnostic copy of the court save with one supplied potion, Bendu
+drank it, used Voice of the Emperor, and reached disposition 62. Anya
+gave her authored agreement `013ffb` and offered to draw two guards
+away from Syl's wing. The campaign shopping route reached Falanu,
+whose current stock had no Personality potion. Ordinary acquisition
+and the independent and joint Anya playthroughs remain open.
+
+Runtime `216150d161295e4e9944002bfa9d7fd8bfe31fed7689ff044f8d66e2b224be53`
+passed all 2,451 engine tests in
+`personality-potion-engine-03/verification.json`.
