@@ -3260,3 +3260,16 @@ stage 60. The checkpoint `ShiveringIslesRootsChrysalisHatched483` has
 SHA-256 `b480b3bef3fd10c2d7a7830ec69fc0d6c8a0b0bde34e5524cb1ef18799f84fe2`.
 The normalized save comparisons are in
 `roots-minor-pool-shard-chrysalis-482-483.json`.
+
+### The Pool of Dementia
+
+Bendu reached the major pool and defeated all three Priests of Order
+with Dawnfang. The last priest's death activated the pool (016D07) and
+advanced *The Roots of Madness* to stage 160. The journal sent Bendu to
+the Pool of Mania. He climbed out through Root Door 0199B3 and returned
+to the Fountainhead.
+
+The save audit `roots-dementia-cleansed-returned-482.json` records each
+priest's death, the quest stage, and the change of cell through the
+shortcut. `ShiveringIslesPoolDementiaReturned482` has SHA-256
+`5b7fcbd9f50e9cbd22194c73832dc594e4e7a20ac410fa4b4f44a8cb38a30954`.
