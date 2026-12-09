@@ -9,10 +9,10 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough crossed Xaselm's trap corridor and entered the
-Experiment Chambers. Resume `ShiveringIslesEnteredXaselmExperiments330`
-in `isles-xaselm-upper-guard-330`. Bendu's next objective is to find
-Relmyna Verenim in the Sanctum of Vivisection.
+The Mania playthrough obtained Relmyna's key and left through the
+Sanctum's secret exit. Resume `ShiveringIslesXaselmSecretExit332` in
+`isles-xaselm-southeast-retry-332`. Bendu's next objective is to gather
+four components from the Gardens of Flesh and Bone in the Ordered Fringe.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -30,10 +30,12 @@ later confirmed readiness. Resume `ShiveringIslesMazkenUdicoFirstWaveReady`
 in `isles-mazken-commander-led-277` to finish its waves. The upper Fane
 route and Udico's post-collapse report remain open.
 
-`ShiveringIslesDementiaMorningCourt` in `isles-dementia-ritual-syl-228`
-preserves the Anya and Kithlan recruitment choices. The Kithlan route
-completed accession. Anya's independent and joint recruitment remain
-open. Ulfri's Cylarne counterattack reached the torch handoff, saved in
+`ShiveringIslesAnyaAgreedToDiversion334` preserves Anya's independent
+agreement at stage 15. `ShiveringIslesJointDiversionInside335` preserves
+the joint route at stage 22, with the bedroom guards removed. The
+independent route reached the level-99 lock without the key and spent its
+ten picks on Auto Attempt. The Kithlan-only route completed accession.
+Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
 
 ## Playthrough milestones
@@ -2383,6 +2385,30 @@ independent inspection of both saves found the two trap triggers,
 `043628` and `04362a`, still switched off after the cold replay.
 The Experiment Chambers save has SHA-256
 `048564eb015868019987a199a418ebc6c145648965a7cde26f1dc6292a34ccd0`.
+
+Bendu defeated the remaining Experiment Chamber guards and Relmyna's
+skinned hound with Dawnfang and the Golden Saint. The faction lock on
+`04405f` admitted him during the quest. He entered the Sanctum through
+`01868d` and found Relmyna beside the caged victims. He acknowledged
+Jayred's help, cited Sheogorath's authority, and asked Relmyna for her
+magic. The voiced audience awarded key `01b068` and advanced *Rebuilding
+the Gatekeeper* to stage 20.
+
+`ShiveringIslesRelmynaGardenKey332` records both the key and the stage 20
+journal entry. Bendu then opened metal door `0440f0`, followed the stairs
+and used exit `01ae38`. The independent inspection of
+`ShiveringIslesXaselmSecretExit332` found Bendu outside in cell `00d45c`.
+Xaselm's secret entrance was available for travel, and the Ordered
+Gardens marker was revealed for discovery. The exit save has SHA-256
+`c7d34385b296886ce70493b7e5ac1273f4eb4966ff8144001009311edfae6bfe`.
+
+After both courtiers agreed to help in replay 335, Bendu crossed the
+private garden and used Kithlan's House Dementia Key `017237` on
+`04feb4`. Entering the Duchess's quarters set stage 22 and Anya's
+diversion disabled bedroom guards `053097` and `053098`. The
+`ShiveringIslesJointDiversionInside335` save independently records the
+unlocked door, both disabled guards, and cell `04fe1a`. Its SHA-256 is
+`a499fa8a162490eb85fe550fe1d557cbb07c082e7009ca8653919c80e02d4a3c`.
 
 ## Anya and Kithlan's morning court
 
