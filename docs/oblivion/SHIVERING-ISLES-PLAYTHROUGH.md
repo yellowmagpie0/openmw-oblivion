@@ -25,11 +25,11 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoXaselmSecretExit534.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoEnteredConservatorium535.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
-completed *Retaking the Fringe*, and received Relmyna's key. He is
-outside Xaselm with *Rebuilding the Gatekeeper* at stage 20 and the
-Ordered Gardens revealed.
+completed *Retaking the Fringe*, and received Relmyna's key. He used it
+to enter the Gardens of Flesh and Bone and reached the Conservatorium
+with *Rebuilding the Gatekeeper* at stage 20.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -2558,6 +2558,20 @@ stages, 45 for the membrane and 40 for the marrow.
 
 `ShiveringIslesConservatoriumMarrow339` has SHA-256
 `6495c3fdeb930b57eedcc19a42052fe0a4afa6a5d71e9b0f098b4ccf71821f9a`.
+
+On the Dementia course, Bendu used gate `05541b` to enter the Ordered
+Fringe, crossed occupied Passwall, and opened the Gardens grate
+`054e36`. Relmyna's key opened `01b5bf` at stage 20. A skinned hound
+killed him after he stopped beyond the first root gate. Cold replay
+535 loaded the Gardens entrance save. Bendu opened the roots with
+pull pod `044918`, recovered nearby, and took the east passage.
+He defeated the hound below the final stair with three casts of Flare
+and used `0444c1` to enter the Conservatorium at full Health.
+
+`ShiveringIslesUdicoEnteredConservatorium535` records cell `010a5f`
+and stage 20. The save matches the live snapshot and has SHA-256
+`bdf48fa0e9c86fe5a2aae565f99e18f95519e5697dcf7b28c90975bca9bf79b2`.
+The inspection is `udico-gardens-conservatorium-535.json`.
 
 On the Anya-only route, Kithlan met Bendu at the stairs after he
 investigated the decoy. The conversation advanced *Ritual of Dementia*
