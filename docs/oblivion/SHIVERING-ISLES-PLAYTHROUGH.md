@@ -9,11 +9,11 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough recovered Ciirta's eye. Resume
-`ShiveringIslesSymbolsHowlingReturned433` outside Howling Halls at
-stage 191 of *Symbols of Office*. Bendu is heading to Milchar for a
-branch from the Tree of Shades. The alternate Brellach course remains
-open.
+The Mania playthrough recovered Ciirta's eye and reached the Grove
+of Reflection. `ShiveringIslesMilcharDyloraSummoned445` preserves the
+earned Dark Seducer summon just before Bendu challenges his reflection.
+Finish the duel and take the Branch of the Tree of Shades back to Dyus.
+The alternate Brellach course remains open.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -3110,3 +3110,46 @@ three daggers still in his inventory. The save audits are
 `symbols-howling-direct-eye-audit-436.json`.
 `ShiveringIslesSymbolsCiirtaDirectEye436` has SHA-256
 `617ec19f50ce377ca4c5837470f7b17c42cb57ab8001a3a22143c1443fdc05c2`.
+
+### The Grove of Reflection
+
+Bendu entered Milchar after Howling Halls and crossed the Nexus into
+the Grove. Replay 443 retraced the exterior approach with ordinary
+walking and activated the root door from the hillside. Original
+Oblivion admitted the same approach in `original-isles-milchar-entry-440`.
+
+The standing stone uses `CreateFullActorCopy` and then changes its
+reflection's health, speed, factions, combat style, equipment, and
+appearance. Original Oblivion copied the character's name and skills,
+rendered the shadow effect, and applied Damage Health and timed Weakness
+to Magic when Shadowrend connected. The isolated original probe is
+`original-isles-mirror-437`, using executable SHA-256
+`a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6`.
+
+The fork now gives the copy its own identity, base actor values,
+factions, combat style, and shadow ability. Shadowrend spends charge
+on contact and applies both effects. Replay 441 spawned the shadow
+from the standing stone in a fresh Grove encounter. Replay 442 recovered
+the reflection from a save made by the older build and preserved its
+encounter state. The recovered player template had its authored
+factions, and Shadowrend damaged Bendu with the weakness active.
+Replay 444 cold-loaded that state with the same live-state digest.
+Replay 439 retreated and let Weakness to Magic expire after ordinary
+weapon hits. The decoded saves are recorded in
+`milchar-mirror-final-442.json` and `milchar-mirror-expired-439.json`.
+
+Dylora awarded a two-minute Dark Seducer summon at Pinnacle Rock.
+Replay 445 cast the power in the Grove through the magic menu.
+Replay 446 cold-loaded it with 118.749 seconds remaining and the same
+live-state digest. The Brellach reward also uses the two-minute spell
+path. Its ordinary cast remains part of the Brellach replay.
+`ShiveringIslesMilcharDyloraSummoned445` has SHA-256
+`198e6cefd64aaad79092dc9d52de2020bfadbbee41685ef69491a7303a0d01c9`.
+
+All 2,455 engine tests passed in
+`mirror-summon-engine-445/verification.json`. The tested source
+fingerprint is
+`7b4ba861c4a327f51171f0b97f0b213bbba0849f64fd9634e1ab440510a5f4b6`.
+All 220 Python runtime-state tests passed in
+`mirror-runtime-python-438.log`. The replay 445 executable SHA-256 is
+`83aa13574f2b430c8b80059bccb7b9efdefbeaebd6f975ff1fe812fc5310f69f`.

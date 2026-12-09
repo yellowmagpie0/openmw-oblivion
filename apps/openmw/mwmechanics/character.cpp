@@ -3663,7 +3663,7 @@ namespace MWMechanics
                 if (!player && saved && saved->mAiIntent)
                 {
                     const auto policy = service->resolveCombatPolicy(
-                        world->getStore(), service->findActorValues(actor)->mBase);
+                        world->getStore(), service->findActorValues(actor)->mBase, actor);
                     // Preserve explicit stationary fixture policy. Ordinary
                     // combat uses real alternating melee sequences; tactical
                     // power/block/dodge selection is a separate AI decision.

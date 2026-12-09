@@ -9,6 +9,22 @@
 
 namespace MWWorld
 {
+    inline constexpr std::string_view OblivionCopiedActorCombatStyleKey = "native.copy.combat_style";
+
+    inline std::optional<ESM::FormKey> oblivionCopiedActorCombatStyle(const ESM4::RuntimeReferenceState& reference)
+    {
+        const auto found = reference.mCustomState.find(OblivionCopiedActorCombatStyleKey);
+        if (found == reference.mCustomState.end())
+            return std::nullopt;
+        const auto* text = std::get_if<std::string>(&found->second);
+        if (!reference.mCustomState.contains("native.copy.level") || !text)
+            throw std::invalid_argument("Invalid copied actor combat style");
+        const auto key = ESM::FormKey::deserialize(*text);
+        if (key.serialize() != *text || (!key.isNull() && !key.isContent()))
+            throw std::invalid_argument("Invalid copied actor combat style identity");
+        return key;
+    }
+
     // A leveled actor template supplies script/factions to this reference, not
     // to the selected shared NPC/CREA base. Keep the ordered snapshot in save
     // authority so later base edits cannot change already-created encounters.

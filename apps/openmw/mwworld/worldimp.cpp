@@ -358,6 +358,7 @@ namespace MWWorld
                 world.discardReplacedOblivionReferences(*mState);
                 restoreLegacyOblivionLevelledEquipment(
                     world.mStore, ESM::FormKeyResolver(world.mContentFiles), *mState);
+                world.migrateOblivionGroveCopy(*mState);
                 world.normalizeOblivionEnableParents(*mState);
                 discardDisabledNativeCombatTargets(*mState);
             }
@@ -6441,7 +6442,7 @@ namespace MWWorld
             || controller->second.size() != 1) return false;
         const auto& target = controller->second.front();
         if (target.mTarget != ESM::FormKey::dynamic("player", 1) || target.mMarker != 1) return false;
-        const auto policy = mOblivionCombat->resolveCombatPolicy(mStore, values->mBase);
+        const auto policy = mOblivionCombat->resolveCombatPolicy(mStore, values->mBase, owner);
         return !policy.mStyle.isNull() && MWMechanics::isOblivionStationaryMeleeStyle(policy.mStandard);
     }
 
@@ -7525,6 +7526,8 @@ namespace MWWorld
             MWBase::Environment::get().getLuaManager()->validateNativeState({});
             return;
         }
+        if (!mPendingOblivionServices)
+            migrateOblivionGroveCopy(*mPendingOblivionRuntimeState);
         normalizeOblivionEnableParents(*mPendingOblivionRuntimeState);
         discardDisabledNativeCombatTargets(*mPendingOblivionRuntimeState);
         const ESM4::RuntimeState& state = *mPendingOblivionRuntimeState;
@@ -8641,6 +8644,7 @@ namespace MWWorld
     {
         auto candidate = state;
         discardReplacedOblivionReferences(candidate);
+        migrateOblivionGroveCopy(candidate);
         validateOblivionSaveStateImpl(candidate, nullptr);
     }
 

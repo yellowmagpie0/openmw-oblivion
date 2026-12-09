@@ -107,10 +107,6 @@ namespace MWRender
         // update callbacks would overwrite that pose during scene traversal.
         if (mPtr.getCellRef().getRagdollPose() == nullptr)
             addAnimDirectory(VFS::Path::Normalized(skeleton).parent());
-        const auto& npc = *mPtr.get<ESM4::Npc>()->mBase;
-        if (npc.mIsTES4)
-            if (const auto visual = MWWorld::resolveOblivionVisualAbility(*MWBase::Environment::get().getESMStore(), npc))
-                mVisualAbility = createOblivionActorShader(*visual->mShader, visual->mActorAlpha, *mResourceSystem);
         updateParts();
         refreshAnimationBindings();
         const std::size_t ragdollBones = applyRagdollPose();
@@ -131,6 +127,21 @@ namespace MWRender
             return;
         if (traits->mIsTES4)
         {
+            const auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
+            auto visual = world ? world->getOblivionActorVisualAbility(mPtr.getCellRef().getFormKey()) : std::nullopt;
+            if (!visual)
+                visual = MWWorld::resolveOblivionVisualAbility(
+                    *MWBase::Environment::get().getESMStore(), *mPtr.get<ESM4::Npc>()->mBase);
+            const auto* shader = visual ? visual->mShader : nullptr;
+            if (shader != mVisualAbilityShader)
+            {
+                if (mVisualAbility)
+                    mVisualAbility->refreshSurface(*mObjectRoot);
+                mVisualAbilityShader = shader;
+                mVisualAbility = visual
+                    ? createOblivionActorShader(*visual->mShader, visual->mActorAlpha, *mResourceSystem)
+                    : nullptr;
+            }
             updatePartsTES4(*traits);
             if (mVisualAbility)
             {

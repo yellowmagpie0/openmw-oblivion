@@ -179,6 +179,7 @@ namespace MWClass
         const ESM4::Npc* const base = ptr.get<ESM4::Npc>()->mBase;
         auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
         auto savedInventory = world ? world->prepareOblivionSavedActorInventory(mutablePtr) : nullptr;
+        auto copied = world ? world->getOblivionActorCopyIdentity(ptr.getCellRef().getFormKey()) : std::nullopt;
         auto npcRecs = withBaseTemplates<ESM4::LevelledNpc, ESM4::Npc>(base);
 
         data->mTraits = chooseTemplate(npcRecs, ESM4::Npc::Template_UseTraits);
@@ -205,6 +206,15 @@ namespace MWClass
                     = data->mTraits->mBaseConfig.fo4.flags & ESM4::Npc::TES5_Female; // FO4 flags are the same as TES5
             else
                 data->mIsFemale = data->mTraits->mBaseConfig.tes5.flags & ESM4::Npc::TES5_Female;
+        }
+        if (copied)
+        {
+            data->mCopiedName = std::move(copied->mName);
+            if (!copied->mRace.isNull())
+            {
+                data->mRace = store->get<ESM4::Race>().search(copied->mRace);
+                data->mIsFemale = copied->mFemale;
+            }
         }
 
         const ESM4::Npc* statsRecord = data->mBaseData != nullptr ? data->mBaseData : data->mTraits;
@@ -267,6 +277,8 @@ namespace MWClass
             data->mInventoryStore.setPtr(mutablePtr);
         }
 
+        if (copied)
+            data->mNpcStats.setLevel(copied->mLevel);
         refData.setCustomData(std::move(data));
         ESM4NpcCustomData& res = refData.getCustomData()->asESM4NpcCustomData();
         res.mInventoryStore.setPtr(mutablePtr);
@@ -517,7 +529,10 @@ namespace MWClass
 
     std::string_view ESM4Npc::getName(const MWWorld::ConstPtr& ptr) const
     {
-        const ESM4::Npc* const baseData = getCustomData(ptr).mBaseData;
+        const auto& data = getCustomData(ptr);
+        if (data.mCopiedName)
+            return *data.mCopiedName;
+        const ESM4::Npc* const baseData = data.mBaseData;
         if (baseData == nullptr)
             return {};
         return MWWorld::oblivionActorName(baseData->mFormKey, baseData->mFullName);

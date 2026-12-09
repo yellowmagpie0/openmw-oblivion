@@ -37,6 +37,7 @@ namespace MWClass
         const ESM4::Npc* mBaseData = nullptr;
         const ESM4::Race* mRace = nullptr;
         bool mIsFemale = false;
+        std::optional<std::string> mCopiedName;
 
         // These are a render-facing cache of the native records selected by
         // the live InventoryStore.  InventoryStore remains the authority for

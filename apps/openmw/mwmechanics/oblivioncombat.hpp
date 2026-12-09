@@ -370,6 +370,8 @@ namespace MWMechanics
         float mHealthDamageRate = 0;
         float mHealthDamageDuration = 0;
         float mTurnUndeadDuration = 0;
+        float mMagicWeakness = 0;
+        float mMagicWeaknessDuration = 0;
     };
 
     struct OblivionPhysicalContactDeltas
@@ -1013,7 +1015,7 @@ namespace MWMechanics
         void setBaseEssential(const ESM::FormKey& base, ESM4::ActorBaseKind kind, bool essential);
         const ESM4::RuntimeActorBaseOverride* findActorBase(const ESM::FormKey& base) const;
         MWWorld::OblivionCombatPolicy resolveCombatPolicy(
-            const MWWorld::ESMStore& store, const ESM::FormKey& base) const;
+            const MWWorld::ESMStore& store, const ESM::FormKey& base, const ESM::FormKey& actor = {}) const;
         void setBaseCombatStyle(const ESM::FormKey& base, ESM4::ActorBaseKind kind,
             const ESM::FormKey& style, const MWWorld::ESMStore& store);
         void setActorFullName(const ESM::FormKey& base, ESM4::ActorBaseKind kind, std::string name);

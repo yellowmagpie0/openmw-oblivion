@@ -32,6 +32,7 @@
 #include "scene.hpp"
 #include "timestamp.hpp"
 #include "worldmodel.hpp"
+#include "oblivionvisualability.hpp"
 
 namespace osg
 {
@@ -1084,7 +1085,19 @@ namespace MWWorld
         // successful commit advances by the entire group, including exhaustion.
         std::unique_ptr<PreparedOblivionDynamicReferenceKey> prepareOblivionDynamicReferenceKeys(std::size_t count);
         void validateOblivionSpawn(const ESM4::RuntimeReferenceState& reference) const;
-        ESM::FormKey placeOblivionActorAt(const Ptr& anchor, const ESM::FormKey& base, bool copyInventory = false,
+        struct OblivionActorCopyIdentity
+        {
+            std::string mName;
+            ESM::FormKey mRace;
+            bool mFemale = false;
+            int mLevel = 1;
+        };
+        std::optional<OblivionActorCopyIdentity> getOblivionActorCopyIdentity(const ESM::FormKey& actor) const;
+        std::optional<OblivionVisualAbility> getOblivionActorVisualAbility(const ESM::FormKey& actor) const;
+        std::optional<ESM::FormKey> getOblivionCopiedActorCombatStyle(const ESM::FormKey& actor) const;
+        bool setOblivionCopiedActorCombatStyle(const ESM::FormKey& actor, const ESM::FormKey& style);
+        void migrateOblivionGroveCopy(ESM4::RuntimeState& state) const;
+        ESM::FormKey placeOblivionActorAt(const Ptr& anchor, const ESM::FormKey& base, bool copyActor = false,
             std::optional<ESM::Position> position = std::nullopt);
         std::optional<ESM::FormKey> placeOblivionItemAt(
             const Ptr& anchor, const ESM::FormKey& base, const Ptr& source = {}, int count = 1);

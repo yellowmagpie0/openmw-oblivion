@@ -740,13 +740,14 @@ namespace MWWorld
 
     namespace
     {
-        std::optional<ObScript::Script> visualAbilityScript(const ESMStore& store, const ESM4::Spell& spell)
+        std::optional<ObScript::Script> visualAbilityScript(
+            const ESMStore& store, const ESM4::Spell& spell, unsigned allowedFlags = 0)
         {
             if (spell.mEffects.size() != 1)
                 return std::nullopt;
             const auto& effect = spell.mEffects.front();
             if (effect.mId != ESM::fourCC("SEFF") || effect.mMagnitude || effect.mArea || effect.mDuration
-                || effect.mRange || !effect.mScriptEffect || effect.mScriptEffect->mFlags.value_or(0) != 0)
+                || effect.mRange || !effect.mScriptEffect || (effect.mScriptEffect->mFlags.value_or(0) & ~allowedFlags))
                 return std::nullopt;
             const auto* definition = store.search<ESM4::Script>(effect.mScriptEffect->mScript);
             if (!definition)
@@ -816,6 +817,60 @@ namespace MWWorld
             return start && start == finish
                 && ((!startAlpha && !finishAlpha) || (startAlpha && finishAlpha == 1));
         }
+    }
+
+    std::optional<OblivionVisualAbility> resolveOblivionLoopingVisualAbility(
+        const ESMStore& store, const ESM4::Spell& spell)
+    {
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4)
+            return std::nullopt;
+        const auto script = visualAbilityScript(store, spell, 1);
+        if (!script || script->mBlocks.size() != 2)
+            return std::nullopt;
+        const ObScript::Statement* visual = nullptr;
+        bool emptyActivate = false;
+        for (const auto& block : script->mBlocks)
+        {
+            if (!block.mArguments.empty())
+                return std::nullopt;
+            if (Misc::StringUtils::ciEqual(block.mEvent, "onactivate") && block.mBody.empty())
+                emptyActivate = true;
+            else if (Misc::StringUtils::ciEqual(block.mEvent, "gamemode") && block.mBody.size() == 1)
+                visual = &block.mBody.front();
+        }
+        if (!emptyActivate || !visual || visual->mKind != ObScript::StatementKind::Expression || !visual->mValue
+            || visual->mValue->mKind != ObScript::ExpressionKind::Call || visual->mValue->mChildren.size() != 2)
+            return std::nullopt;
+        const auto& command = visual->mValue->mChildren[0];
+        const auto& argument = visual->mValue->mChildren[1];
+        if (command.mKind != ObScript::ExpressionKind::Name
+            || (!Misc::StringUtils::ciEqual(command.mValue, "pms")
+                && !Misc::StringUtils::ciEqual(command.mValue, "playmagicshadervisuals"))
+            || (argument.mKind != ObScript::ExpressionKind::Name && argument.mKind != ObScript::ExpressionKind::String))
+            return std::nullopt;
+        const auto key = store.findEsm4FormKey(argument.mValue);
+        const auto* shader = key ? store.search<ESM4::EffectShader>(*key) : nullptr;
+        if (!shader || (shader->mFlags & ESM4::Rec_Deleted) || !shader->mData
+            || (shader->mData->mFlags & ESM4::EffectShaderData::NoMembrane))
+            return std::nullopt;
+        return OblivionVisualAbility{shader, 1.f};
+    }
+
+    std::optional<OblivionVisualAbility> resolveOblivionReferenceVisualAbility(
+        const ESMStore& store, const ESM4::RuntimeReferenceState& reference)
+    {
+        const auto entry = reference.mCustomState.find(OblivionActorVisualAbilityKey);
+        if (entry == reference.mCustomState.end())
+            return std::nullopt;
+        const auto* text = std::get_if<std::string>(&entry->second);
+        if (!text)
+            throw std::invalid_argument("Invalid saved TES4 actor visual ability identity");
+        const auto key = ESM::FormKey::deserialize(*text);
+        const auto* spell = key.isContent() && key.serialize() == *text ? store.search<ESM4::Spell>(key) : nullptr;
+        const auto visual = spell ? resolveOblivionLoopingVisualAbility(store, *spell) : std::nullopt;
+        if (!visual || !store.search<ESM4::Npc>(reference.mBase))
+            throw std::invalid_argument("Invalid saved TES4 actor visual ability");
+        return visual;
     }
 
     std::optional<OblivionVisualAbility> resolveOblivionVisualAbility(const ESMStore& store, const ESM4::Npc& npc)

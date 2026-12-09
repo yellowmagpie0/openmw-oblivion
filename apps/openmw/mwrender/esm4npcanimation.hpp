@@ -14,6 +14,7 @@
 
 namespace ESM4
 {
+    struct EffectShader;
     struct Npc;
     struct Race;
 }
@@ -142,6 +143,7 @@ namespace MWRender
         void updatePartsTES5(const ESM4::Npc& traits);
         std::vector<Tes4FaceMorph> mFaceMorphs;
         std::shared_ptr<OblivionActorShader> mVisualAbility;
+        const ESM4::EffectShader* mVisualAbilityShader = nullptr;
         bool mDialogueIdle = false;
         osg::ref_ptr<osg::Uniform> mDialogueAmbient;
         bool mRestoreDialogueWeapon = false;

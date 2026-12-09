@@ -1112,8 +1112,8 @@ namespace ESM4
             || ESM::FormKey::deserialize(mOtherActor.serialize()) != mOtherActor
             || !std::isfinite(mDelta) || mDelta == 0
             || (mActorValue != 8 && mActorValue != 26 && mActorValue != 32 && mActorValue != 49
-                && mActorValue != TurnUndead)
-            || (isDamageOverTime() && mDelta >= 0)
+                && mActorValue != 64 && mActorValue != TurnUndead)
+            || ((isDamageOverTime() || mActorValue == 64) && mDelta >= 0)
             || ((mActorValue == 49 || mActorValue == TurnUndead) && mDelta != 1)
             || !std::isfinite(mRemaining) || mRemaining <= 0)
             throw std::runtime_error("Invalid TES4 timed melee enchantment modifier");

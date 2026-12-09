@@ -718,7 +718,7 @@ namespace MWMechanics
             ai->clearCombatRoute(actor);
             return true; // An allocated-empty controller has no attack target.
         }
-        const auto policy = combat->resolveCombatPolicy(world.getStore(), values->mBase);
+        const auto policy = combat->resolveCombatPolicy(world.getStore(), values->mBase, key);
         const auto& style = policy.mStandard;
         const bool stationary = isOblivionStationaryMeleeStyle(style);
         const auto target = *currentTarget == ESM::FormKey::dynamic("player", 1)
@@ -2372,6 +2372,31 @@ namespace MWMechanics
                     return !effect.mScriptEffect && effect.mRange == 1 && effect.mArea == 0 && effect.mDuration
                         && setting && setting->mData && setting->mData->mResistanceActorValue == resistance;
                 };
+                const auto& damage = first.mId == ESM::fourCC("DGHE") ? first : second;
+                const auto& weakness = first.mId == ESM::fourCC("DGHE") ? second : first;
+                if (damage.mId == ESM::fourCC("DGHE") && weakness.mId == ESM::fourCC("WKMA"))
+                {
+                    const auto* damageSetting = MWWorld::oblivionWeaponEffect(store, damage.mId);
+                    const auto* weaknessSetting = MWWorld::oblivionWeaponEffect(store, weakness.mId);
+                    if (damage.mScriptEffect || damage.mRange != 1 || damage.mArea || damage.mDuration
+                        || damage.mActorValue != 8 || !damageSetting || !damageSetting->mData
+                        || damageSetting->mData->mAssociatedData != 8
+                        || damageSetting->mData->mResistanceActorValue != 64
+                        || weakness.mActorValue != 64 || !validTimedTouch(weakness, 64)
+                        || !weaknessSetting || !weaknessSetting->mData || weaknessSetting->mData->mAssociatedData != 64)
+                        return std::nullopt;
+                    // Both effects resolve against the target's existing resistance, before
+                    // replacing this weapon's previous weakness contribution.
+                    const float factor = ESM4::nativeEffectResistanceMultiplier(value(64), 0);
+                    result.mHealth = ESM4::difficultyDamage(damage.mMagnitude * factor,
+                        difficulty, ESM4::buildDifficultyDamageMultiplier(settings), role);
+                    OblivionMeleeEnchantmentEffects effects{*key};
+                    effects.mMagicWeakness = weakness.mMagnitude * factor;
+                    effects.mMagicWeaknessDuration = static_cast<float>(weakness.mDuration);
+                    if (effects.mMagicWeakness > 0)
+                        result.mTimedEffects = effects;
+                    return result;
+                }
                 const auto& fire = first.mId == ESM::fourCC("FIDG") ? first : second;
                 const auto& secondary = first.mId == ESM::fourCC("FIDG") ? second : first;
                 const bool turnsUndead = secondary.mId == ESM::fourCC("TURN");

@@ -12,6 +12,7 @@
 #include "oblivionmelee.hpp"
 #include "../mwbase/world.hpp"
 #include "../mwworld/worldimp.hpp"
+#include "../mwworld/oblivionspawn.hpp"
 #include "../mwworld/oblivionprofileservices.hpp"
 #include "../mwworld/oblivionscriptmanager.hpp"
 #include "../mwworld/oblivionspelloverrides.hpp"
@@ -1553,7 +1554,7 @@ namespace MWMechanics
         // Symmetric service engagement is separate bookkeeping; in particular
         // stopping another actor does not prove this controller lost its target.
         nonPlayerContentIsCreature(*values, store); // Validate the actual winning actor kind.
-        if (resolveCombatPolicy(store, values->mBase).mStyle != intent.mStyle)
+        if (resolveCombatPolicy(store, values->mBase, actor).mStyle != intent.mStyle)
             throw std::invalid_argument("native melee AI style does not match the actor's combat policy");
         const auto found = mMeleeStates.find(actor);
         if (found != mMeleeStates.end() && found->second.mAiIntent == intent)
@@ -3363,8 +3364,10 @@ namespace MWMechanics
                     || !valid(effects->mSpeechcraft) || !valid(effects->mAbsorbDuration)
                     || !valid(effects->mSilenceDuration) || !valid(effects->mHealthDamageRate)
                     || !valid(effects->mHealthDamageDuration) || !valid(effects->mTurnUndeadDuration)
+                    || !valid(effects->mMagicWeakness) || !valid(effects->mMagicWeaknessDuration)
                     || (effects->mSpeechcraft > 0 && effects->mAbsorbDuration == 0)
-                    || (effects->mHealthDamageRate > 0 && effects->mHealthDamageDuration == 0))
+                    || (effects->mHealthDamageRate > 0 && effects->mHealthDamageDuration == 0)
+                    || (effects->mMagicWeakness > 0 && effects->mMagicWeaknessDuration == 0))
                     throw std::invalid_argument("invalid timed melee enchantment contact request");
                 if (receivingLife->mPhase == ESM4::ActorLifePhase::Alive)
                 {
@@ -3386,6 +3389,9 @@ namespace MWMechanics
                     if (effects->mTurnUndeadDuration > 0)
                         applyMeleeEnchantmentModifier(*receiving, {effects->mEnchantment, attackerKey,
                             ESM4::RuntimeMeleeEnchantmentModifier::TurnUndead, 1, effects->mTurnUndeadDuration});
+                    if (effects->mMagicWeakness > 0)
+                        applyMeleeEnchantmentModifier(*receiving, {effects->mEnchantment, attackerKey,
+                            64, -effects->mMagicWeakness, effects->mMagicWeaknessDuration});
                 }
             }
             if (deltas.mVictimDefaultParalysisPower && receiving->mOwner != ESM4::ActorValueOwner::Player
@@ -4705,11 +4711,15 @@ namespace MWMechanics
     }
 
     MWWorld::OblivionCombatPolicy OblivionCombatService::resolveCombatPolicy(
-        const MWWorld::ESMStore& store, const ESM::FormKey& base) const
+        const MWWorld::ESMStore& store, const ESM::FormKey& base, const ESM::FormKey& actor) const
     {
         const auto* saved = findActorBase(base);
-        return MWWorld::resolveOblivionCombatPolicy(
-            store, base, MWWorld::buildOblivionCombatDefaults(store), saved ? saved->mCombatStyle : std::nullopt);
+        auto style = saved ? saved->mCombatStyle : std::nullopt;
+        if (actor.isDynamic())
+            if (const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull()))
+                if (const auto copied = world->getOblivionCopiedActorCombatStyle(actor))
+                    style = copied;
+        return MWWorld::resolveOblivionCombatPolicy(store, base, MWWorld::buildOblivionCombatDefaults(store), style);
     }
 
     void OblivionCombatService::setBaseCombatStyle(const ESM::FormKey& base, ESM4::ActorBaseKind kind,
@@ -4731,7 +4741,8 @@ namespace MWMechanics
             if (values.mBase != base)
                 continue;
             const auto* melee = findMeleeState(actor);
-            if (melee && melee->mAiIntent && melee->mAiIntent->mStyle != policy.mStyle)
+            if (melee && melee->mAiIntent
+                && melee->mAiIntent->mStyle != (actor.isDynamic() ? resolveCombatPolicy(store, base, actor).mStyle : policy.mStyle))
                 clearMeleeAiIntent(actor);
         }
     }
@@ -4867,6 +4878,26 @@ namespace MWMechanics
         const auto entry = ESM4::prepareActorBaseValueSet(kind, value, requested);
         if (!entry)
             return;
+        if (target.mActor.isDynamic())
+            if (const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
+                world && world->getOblivionActorCopyIdentity(target.mActor))
+            {
+                auto updated = target;
+                ESM4::RuntimeActorBaseOverride local;
+                local.mBase = target.mBase;
+                local.mKind = kind;
+                local.mValues.push_back(*entry);
+                applyActorBase(updated, &local);
+                updated.validate();
+                const auto resident = std::ranges::find_if(residents, [&](const auto& ptr) {
+                    return !ptr.isEmpty() && ptr.getCellRef().getFormKey() == target.mActor;
+                });
+                if (resident != residents.end())
+                    publishNonPlayerValues(*resident, std::move(updated));
+                else
+                    mActorValues.at(target.mActor) = std::move(updated);
+                return;
+            }
         auto bases = mActorBases;
         auto [baseIt, inserted] = bases.try_emplace(target.mBase,
             ESM4::RuntimeActorBaseOverride{target.mBase, kind, {}});
@@ -8594,8 +8625,17 @@ namespace MWMechanics
             nonPlayerContentIsCreature(identity, store);
         };
         std::map<ESM::FormKey, ESM::FormKey> references;
+        std::map<ESM::FormKey, ESM::FormKey> copiedCombatStyles;
         for (const auto& reference : state.mReferences)
+        {
             references.emplace(reference.mKey, reference.mBase);
+            if (const auto style = MWWorld::oblivionCopiedActorCombatStyle(reference))
+            {
+                MWWorld::resolveOblivionCombatPolicy(
+                    store, reference.mBase, MWWorld::buildOblivionCombatDefaults(store), style);
+                copiedCombatStyles.emplace(reference.mKey, *style);
+            }
+        }
         const auto validateSource = [&](const ESM::FormKey& source) {
             if (source.isNull() || source == state.mPlayer.mReference)
                 return;
@@ -8625,6 +8665,8 @@ namespace MWMechanics
                 nonPlayerContentIsCreature(*values, store);
                 std::optional<ESM::FormKey> styleOverride;
                 if (const auto style = combatStyleOverrides.find(values->mBase); style != combatStyleOverrides.end())
+                    styleOverride = style->second;
+                if (const auto style = copiedCombatStyles.find(owner); style != copiedCombatStyles.end())
                     styleOverride = style->second;
                 if (MWWorld::resolveOblivionCombatPolicy(store, values->mBase,
                         MWWorld::buildOblivionCombatDefaults(store), styleOverride).mStyle != melee.mAiIntent->mStyle)

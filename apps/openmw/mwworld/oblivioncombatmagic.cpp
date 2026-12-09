@@ -70,8 +70,18 @@ namespace MWWorld
     namespace
     {
         const auto sSummonFleshAtronach = ESM::FormKey::content("Oblivion.esm", 0x14b35);
+        const auto sPinnacleSummonDarkSeducer = ESM::FormKey::content("Oblivion.esm", 0x18dbd);
+        const auto sBrellachSummonGoldenSaint = ESM::FormKey::content("Oblivion.esm", 0x18dbc);
         constexpr unsigned sAccessionSummonDuration = 60;
         constexpr unsigned sFleshAtronachDuration = 120;
+        constexpr unsigned sStrongholdSummonDuration = 120;
+
+        unsigned accessionSummonDuration(const ESM::FormKey& spell)
+        {
+            if (spell == sPinnacleSummonDarkSeducer || spell == sBrellachSummonGoldenSaint)
+                return sStrongholdSummonDuration;
+            return spell == sSummonFleshAtronach ? sFleshAtronachDuration : sAccessionSummonDuration;
+        }
 
         const ESM4::EffectSetting* ingredientEffectDefinition(const ESMStore& store, std::uint32_t code)
         {
@@ -484,17 +494,20 @@ namespace MWWorld
 
     const ESM4::EffectSetting* resolveOblivionAccessionSummon(const ESMStore& store, const ESM4::Spell& spell)
     {
-        const bool saint = spell.mFormKey == ESM::FormKey::content("Oblivion.esm", 0x3161e);
+        const bool saint = spell.mFormKey == ESM::FormKey::content("Oblivion.esm", 0x3161e)
+            || spell.mFormKey == sBrellachSummonGoldenSaint;
+        const bool seducer = spell.mFormKey == ESM::FormKey::content("Oblivion.esm", 0x3161d)
+            || spell.mFormKey == sPinnacleSummonDarkSeducer;
         const bool fleshAtronach = spell.mFormKey == sSummonFleshAtronach;
-        if ((!saint && !fleshAtronach && spell.mFormKey != ESM::FormKey::content("Oblivion.esm", 0x3161d))
+        if ((!saint && !seducer && !fleshAtronach)
             || (spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 2
             || spell.mData->mCost != 0 || spell.mData->mFlags != 1 || spell.mEffects.size() != 1)
             return nullptr;
         const auto& effect = spell.mEffects.front();
         const auto code = fleshAtronach ? ESM::fourCC("Z004") : saint ? ESM::fourCC("Z010") : ESM::fourCC("Z009");
-        const auto duration = fleshAtronach ? sFleshAtronachDuration : sAccessionSummonDuration;
+        const auto duration = accessionSummonDuration(spell.mFormKey);
         if (effect.mId != code || effect.mRange || effect.mArea || effect.mMagnitude || effect.mDuration != duration
-            || effect.mActorValue != (fleshAtronach ? 69 : 8) || effect.mScriptEffect)
+            || effect.mActorValue != (duration == sAccessionSummonDuration ? 8 : 69) || effect.mScriptEffect)
             return nullptr;
         const auto* definition = ingredientEffectDefinition(store, effect.mId);
         const auto base = ESM::FormKey::content("Oblivion.esm", fleshAtronach ? 0x459aa : saint ? 0x459a8 : 0x459a9);
@@ -1994,7 +2007,7 @@ namespace MWWorld
             const auto spell = ESM::FormKey::deserialize(*key);
             if (!spell.isContent() || spell.serialize() != *key || !reference.mKey.isDynamic())
                 throw std::invalid_argument("invalid native accession summon identity");
-            if (*remaining > (spell == sSummonFleshAtronach ? sFleshAtronachDuration : sAccessionSummonDuration))
+            if (*remaining > accessionSummonDuration(spell))
                 throw std::invalid_argument("invalid native accession summon duration");
             return AccessionSummon{spell, *remaining};
         }

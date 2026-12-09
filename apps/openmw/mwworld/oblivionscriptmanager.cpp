@@ -115,6 +115,7 @@
 #include "../mwrender/postprocessor.hpp"
 #include "../mwrender/renderingmanager.hpp"
 #include "../mwrender/oblivioneffectshader.hpp"
+#include "oblivionvisualability.hpp"
 #include "../mwsound/sound.hpp"
 #include "action.hpp"
 #include "oblivionanimatedreference.hpp"
@@ -3041,6 +3042,7 @@ namespace MWWorld
         // publishing a save replacement.
         void validateEffectVisualState(const ESM4::RuntimeReferenceState& state, const ESMStore& store)
         {
+            resolveOblivionReferenceVisualAbility(store, state);
             for (const auto& [name, value] : state.mCustomState)
             {
                 if (name.starts_with(ModelEffectDuration))
@@ -3908,6 +3910,31 @@ namespace MWWorld
             }
             if (!actor.isEmpty() && current && current->mOwner == ESM4::ActorValueOwner::NonPlayer && spell)
             {
+                if (actor.getType() == ESM::REC_NPC_4 && resolveOblivionLoopingVisualAbility(mStore, *spell))
+                {
+                    const auto owner = objectKey();
+                    auto* state = referenceState(owner);
+                    if (!state)
+                        throw ObScript::RuntimeError("OBSV110", "Actor visual ability requires a persistent reference", name);
+                    const std::string visualKey(OblivionActorVisualAbilityKey);
+                    auto& custom = state->mCustomState;
+                    const auto existing = custom.find(visualKey);
+                    const auto identity = key->serialize();
+                    const bool active = existing != custom.end() && existing->second == ESM4::RuntimeValue(identity);
+                    const bool adding = name == "addspell";
+                    if (adding == active)
+                        return std::int64_t(0);
+                    if (adding)
+                        custom[visualKey] = identity;
+                    else
+                        custom.erase(existing);
+                    if (mWorld.mRendering)
+                        if (auto* animation
+                            = dynamic_cast<MWRender::ESM4EquipmentAnimation*>(mWorld.mRendering->getAnimation(actor)))
+                            animation->refreshEquipment();
+                    trace(name + " actor=" + owner.serialize() + " spell=" + key->serialize());
+                    return std::int64_t(0);
+                }
                 if (const auto weakness = resolveOblivionMagicWeaknessAbility(*spell))
                 {
                     const auto owner = objectKey();
@@ -5308,7 +5335,8 @@ namespace MWWorld
             const auto kind = npc ? ESM4::ActorBaseKind::Npc : ESM4::ActorBaseKind::Creature;
             try
             {
-                combat->setBaseCombatStyle(*base, kind, *style, mStore);
+                if (!mWorld.setOblivionCopiedActorCombatStyle(actor, *style))
+                    combat->setBaseCombatStyle(*base, kind, *style, mStore);
             }
             catch (const std::exception& error)
             {

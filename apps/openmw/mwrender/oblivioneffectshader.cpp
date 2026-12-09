@@ -13,6 +13,7 @@
 #include <osg/BlendFunc>
 #include <osg/Depth>
 #include <osg/Geometry>
+#include <osg/Image>
 #include <osg/MatrixTransform>
 #include <osg/Material>
 #include <osg/NodeCallback>
@@ -407,8 +408,19 @@ namespace MWRender
                 mMembrane->setAttributeAndModes(new osg::BlendEquation(equation(data.mBlendOperation)), mode);
                 mMembrane->setAttributeAndModes(new SceneUtil::AutoDepth(comparison(data.mZTest), 0, 1, false), mode);
                 mMembrane->setRenderBinDetails(11, "DepthSortedBin", osg::StateSet::OVERRIDE_RENDERBIN_DETAILS);
-                const VFS::Path::Normalized texturePath("textures/" + shader.mFillTexture);
-                osg::ref_ptr<osg::Texture2D> texture = new osg::Texture2D(resources.getImageManager()->getImage(texturePath));
+                osg::ref_ptr<osg::Texture2D> texture = new osg::Texture2D;
+                if (shader.mFillTexture.empty())
+                {
+                    osg::ref_ptr<osg::Image> solid = new osg::Image;
+                    solid->allocateImage(1, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE);
+                    // The membrane shader adds the sample's RGB to the fill color.
+                    std::fill_n(solid->data(), 3, 0);
+                    solid->data()[3] = 255;
+                    texture->setImage(solid);
+                }
+                else
+                    texture->setImage(resources.getImageManager()->getImage(
+                        VFS::Path::Normalized("textures/" + shader.mFillTexture)));
                 texture->setWrap(osg::Texture::WRAP_S, osg::Texture::REPEAT);
                 texture->setWrap(osg::Texture::WRAP_T, osg::Texture::REPEAT);
                 mMembrane->setTextureAttributeAndModes(0, texture, mode);
@@ -458,10 +470,11 @@ namespace MWRender
         const ESM4::EffectShader& shader, float actorAlpha, Resource::ResourceSystem& resources)
     {
         if (!shader.mData || (shader.mData->mFlags & ~ESM4::EffectShaderData::NoParticles)
-            || shader.mFillTexture.empty() || shader.mData->mEdgeFalloff < 0)
+            || shader.mData->mEdgeFalloff < 0)
             return {};
         const bool particles = !(shader.mData->mFlags & ESM4::EffectShaderData::NoParticles);
-        if (!resources.getVFS()->exists(VFS::Path::Normalized("textures/" + shader.mFillTexture))
+        if ((!shader.mFillTexture.empty()
+                && !resources.getVFS()->exists(VFS::Path::Normalized("textures/" + shader.mFillTexture)))
             || (particles && !resources.getVFS()->exists(VFS::Path::Normalized("textures/" + shader.mParticleTexture))))
             return {};
         try
