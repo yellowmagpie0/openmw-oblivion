@@ -9,11 +9,11 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough completed *Symbols of Office* and began *The
-Roots of Madness*. Resume `ShiveringIslesDyusStaffAward447` inside
-Knifepoint Hollow with the uncharged Staff of Sheogorath and *The Roots
-of Madness* at stage 5. Return to the Palace and approach the Font of
-Madness. The alternate Brellach course remains open.
+The Mania playthrough entered the Fountainhead. Resume
+`ShiveringIslesRootsFountainheadEntered447` at stage 20 of *The Roots
+of Madness*. Bendu has the uncharged Staff of Sheogorath and must
+cleanse the Pools of Mania and Dementia. The alternate Brellach course
+remains open.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -3180,8 +3180,27 @@ the Ancient Door and asked Dyus about the staff.
 
 After dialogue ended, Dyus's scene removed Ciirta's eye and the
 Screaming Branch, played the staff effect, and awarded the uncharged
-Staff of Sheogorath. *Symbols of Office* completed at stage 200 and
-*The Roots of Madness* began at stage 5. The normal saves and
+Staff of Sheogorath. *Symbols of Office* reached stage 200 and
+initialized *The Roots of Madness* at stage 5. The normal saves and
 inventory comparison are recorded in `symbols-dyus-award-447.json`.
 `ShiveringIslesDyusStaffAward447` has SHA-256
 `b4f4219bfe68ac27d7862793adfa3a82491a95a7e45d53b8b7ba7231d4aa60c3`.
+
+### The Fountainhead entrance
+
+Bendu tried the Font of Madness. Its Order crystals prevented him
+from imbuing the staff and advanced *The Roots of Madness* through
+stages 7, 9, and 10. That sequence completed *Symbols of Office*
+at stage 205. Haskill identified the poisoned pools and suspected
+Syl. His instructions unlocked the door beneath the tree at stage
+20. Bendu walked around the throne room and entered through that
+door.
+
+Replay 448 spoke to Haskill before touching the Font. His alternate
+opening led to stages 9 and 10, and his instructions again unlocked
+the door at stage 20. Both saves put Bendu inside the Fountainhead
+and record the open route in `roots-fountainhead-entry-447-448.json`.
+The main entrance save has SHA-256
+`6c4af503fa269ff090aa95a4a56ef26da3881692754e4e95250be25b9d1b88a4`.
+The Haskill-first entrance save has SHA-256
+`3d7b64f821ca53565156ab2d44e3fe06ed873429b88ac0b5bf3a8fae473e923d`.
