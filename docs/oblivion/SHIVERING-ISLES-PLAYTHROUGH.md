@@ -9,11 +9,11 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough has Ciirta's eye and the Branch from the Tree of
-Shades. `ShiveringIslesMilcharIngredientsReturned447` preserves both
-ingredients at stage 195 of *Symbols of Office*, outside Milchar.
-Deliver the ingredients to Dyus. The alternate Brellach course remains
-open.
+The Mania playthrough completed *Symbols of Office* and began *The
+Roots of Madness*. Resume `ShiveringIslesDyusStaffAward447` inside
+Knifepoint Hollow with the uncharged Staff of Sheogorath and *The Roots
+of Madness* at stage 5. Return to the Palace and approach the Font of
+Madness. The alternate Brellach course remains open.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -3171,3 +3171,17 @@ Bendu opened the secret wall with the push button, walked through it,
 activated the teleportation pad, and took the Nexus door to the Isles.
 `ShiveringIslesMilcharIngredientsReturned447` has SHA-256
 `54c1796743003fd987acd4c31c826b89ba5fc5793435f7aa3ef3d9791332d055`.
+
+### The Staff of Sheogorath
+
+Bendu defeated the Elytra outside Milchar, rested for an hour, and
+traveled to Knifepoint Hollow. He walked back through the remains of
+the Ancient Door and asked Dyus about the staff.
+
+After dialogue ended, Dyus's scene removed Ciirta's eye and the
+Screaming Branch, played the staff effect, and awarded the uncharged
+Staff of Sheogorath. *Symbols of Office* completed at stage 200 and
+*The Roots of Madness* began at stage 5. The normal saves and
+inventory comparison are recorded in `symbols-dyus-award-447.json`.
+`ShiveringIslesDyusStaffAward447` has SHA-256
+`b4f4219bfe68ac27d7862793adfa3a82491a95a7e45d53b8b7ba7231d4aa60c3`.
