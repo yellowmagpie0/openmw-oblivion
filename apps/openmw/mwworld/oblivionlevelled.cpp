@@ -150,6 +150,12 @@ namespace MWWorld
         // plus the placed Knights. The old save can contain their direct CNTOs.
         constexpr std::array palaceBases{ 0x01a78eu, 0x01a790u, 0x01a792u, 0x01a795u, 0x01a7a3u, 0x01a7a7u,
             0x01a7edu, 0x01ac8cu, 0x01ac8du, 0x01ac8eu, 0x01ac8fu, 0x01ac90u, 0x01ac91u };
+        const auto dementiaRitual = ESM::FormKey::content("Oblivion.esm", 0x0135ec);
+        const auto ritual = std::ranges::find(state.mQuests, dementiaRitual, &ESM4::RuntimeQuestState::mQuest);
+        const bool beforeDementiaSuccession = ritual == state.mQuests.end() || ritual->mStage < 200;
+        // Placed Seducers in Xirethard and its Depths can retain arrows or an equipped helmet.
+        constexpr std::array xirethardGuards{ 0x07e20bu, 0x07e20cu, 0x07e210u, 0x07e225u, 0x07e226u, 0x07e230u,
+            0x07e3d8u, 0x07e3d9u, 0x07e3dau, 0x07ea4eu, 0x07ea4fu, 0x07ec03u, 0x07ec05u };
         const auto savedLevel = state.mPlayer.mActorValues.find("level");
         const double level = savedLevel == state.mPlayer.mActorValues.end() ? 1. : savedLevel->second;
         if (!(level >= 1. && level <= 32767.))
@@ -167,10 +173,12 @@ namespace MWWorld
             const bool palace = beforePalaceBattle && reference.mKey.mNamespace == endOfOrder.mNamespace
                 && reference.mBase.isContent() && reference.mBase.mNamespace == endOfOrder.mNamespace
                 && std::ranges::find(palaceBases, reference.mBase.mValue) != palaceBases.end();
+            const bool xirethard = beforeDementiaSuccession && reference.mKey.mNamespace == dementiaRitual.mNamespace
+                && std::ranges::find(xirethardGuards, reference.mKey.mValue) != xirethardGuards.end();
             const bool xeddefen = state.mVersion < 130 && reference.mKey.mNamespace == xeddefenKnight.mNamespace
                 && (reference.mBase == xeddefenKnight || reference.mBase == xeddefenWimpyKnight)
                 && (reference.mCell == felles || reference.mCell == fales) && reference.mInventory.empty();
-            if (!originalLegacySave && !palace && !xeddefen)
+            if (!originalLegacySave && !palace && !xirethard && !xeddefen)
                 continue;
             const auto oldDeath = reference.mCustomState.find("obscript.dead");
             if (oldDeath != reference.mCustomState.end()
@@ -180,14 +188,14 @@ namespace MWWorld
             if (!npc || !npc->mIsTES4 || (npc->mFlags & ESM4::Rec_Deleted))
                 continue;
 
-            if (palace && !originalLegacySave
+            if ((palace || xirethard) && !originalLegacySave
                 && std::ranges::any_of(reference.mInventory, [&](const auto& entry) {
                     const auto id = resolver.toFormId(entry.mBase);
-                    return entry.mEquippedSlots != 0 || !id
+                    return (palace && entry.mEquippedSlots != 0) || !id
                         || std::ranges::none_of(npc->mInventory,
                             [&](const auto& item) { return item.item == id->toUint32(); });
                 }))
-                continue; // The carried-forward signature is empty or unequipped direct stock.
+                continue; // The carried-forward inventory contains only direct stock.
 
             std::vector<ESM4::InventoryItem> lists;
             for (const auto& item : npc->mInventory)
@@ -209,10 +217,20 @@ namespace MWWorld
                 const auto id = resolver.toFormId(item.mBase);
                 const auto definition = id ? OblivionProfileServices::itemDefinition(store, ESM::RefId(*id))
                                            : std::nullopt;
-                if (!definition || !definition->mSlots
-                    || std::ranges::any_of(reference.mInventory,
-                        [&](const auto& existing) { return existing.mBase == item.mBase; }))
+                if (!definition || !definition->mSlots)
                     continue;
+                const auto existing = std::ranges::find(reference.mInventory, item.mBase, &ESM4::RuntimeInventoryItem::mBase);
+                if (existing != reference.mInventory.end())
+                {
+                    if (xirethard && definition->mType == ESM4::InventoryItemType::Ammunition)
+                    {
+                        const auto direct = std::ranges::find(npc->mInventory, id->toUint32(), &ESM4::InventoryItem::item);
+                        if (direct != npc->mInventory.end() && existing->mCount == ESM4::inventoryItemCount(*direct)
+                            && existing->mCount <= std::numeric_limits<int>::max() - item.mCount)
+                            existing->mCount += item.mCount;
+                    }
+                    continue;
+                }
                 if (definition->mType == ESM4::InventoryItemType::Weapon || (item.mEquippedSlots & occupied))
                     item.mEquippedSlots = 0;
                 occupied |= item.mEquippedSlots;

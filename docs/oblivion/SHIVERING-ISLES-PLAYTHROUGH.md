@@ -3450,3 +3450,30 @@ reached stage 195 in both replays. The matched frame comparison is in
 `jyggalag-native-art/refraction-finale-comparison-506-508-509.json`.
 All 2,456 engine, 3,374 component, and 649 Python tests passed in
 `jyggalag-refraction-engine-01`.
+
+### Anya's diversion and Xirethard guard equipment
+
+Bendu followed Anya's diversion past the darts and opened the metal
+door (07E217) at the lower landing. In the carried-forward stage-28
+save, the first hostile Dark Seducer fought barehanded. A survey found
+that all 13 living Xirethard and Depths guards had lost their leveled
+equipment. A previous playthrough used a manually repaired copy of
+the save to get through this encounter.
+
+Replay 513 cold-loaded the original unarmed-ambush save and recovered
+the missing stock for all 13 guards during normal save admission. The
+two elite guards kept their equipped helmets. The four archers kept
+their existing arrows and gained the arrows from their leveled lists.
+The original executable confirmed the direct and rolled arrows occupy
+the same stack. At level 1, its first melee guard had the expected
+shortsword, cuirass, shield, and helmet, and archer 07E20C had a bow
+and 17 arrows.
+
+The first Dark Seducer hit Bendu with her shortsword, and Bendu
+defeated her with Dawnfang. The save
+`ShiveringIslesAnyaArmedAmbushDefeated513` has SHA-256
+`8fe4f7973b11a702761572cf45014a4b6d95e284df883a3cbbd03ef503d89bdf`.
+The inventory comparison is in
+`xirethard-guard-equipment-510-513.json`. All 2,456 engine,
+3,374 component, and 649 Python tests passed in
+`xirethard-stock-engine-02`.

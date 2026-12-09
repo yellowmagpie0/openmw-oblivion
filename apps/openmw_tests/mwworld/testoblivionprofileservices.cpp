@@ -3,6 +3,7 @@
 #include <span>
 
 #include <components/esm/records.hpp>
+#include <components/esm4/loadammo.hpp>
 #include <components/esm4/loadlvli.hpp>
 #include <components/esm3/readerscache.hpp>
 #include "apps/openmw/mwbase/environment.hpp"
@@ -139,6 +140,60 @@ namespace
         const auto restored = palace.mReferences;
         MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, palace);
         EXPECT_EQ(palace.mReferences, restored);
+
+        ESM4::Armor helmet{};
+        helmet.mId = {0x903, 0};
+        helmet.mArmorFlags = ESM4::Armor::TES4_Hair;
+        helmet.mData.health = 40;
+        store.getWritable<ESM4::Armor>().insertStatic(helmet, key(0x903));
+        ESM4::Ammunition arrow{};
+        arrow.mId = {0x904, 0};
+        store.getWritable<ESM4::Ammunition>().insertStatic(arrow, key(0x904));
+        ESM4::LevelledItem quiver{};
+        quiver.mId = {0x905, 0};
+        quiver.mLvlObject = {{1, 0, 0x904, 4, 0}};
+        store.getWritable<ESM4::LevelledItem>().insertStatic(quiver, key(0x905));
+        npc.mId = {0x07e20d, 0};
+        npc.mInventory = {{0x900, 1}, {0x903, 1}, {0x904, 1}, {0x905, 1}};
+        store.getWritable<ESM4::Npc>().insertStatic(npc, key(0x07e20d));
+
+        auto dungeon = modern;
+        auto& ritual = dungeon.mQuests.emplace_back();
+        ritual.mQuest = key(0x0135ec);
+        ritual.mStage = 28;
+        ESM4::RuntimeReferenceState seducer;
+        seducer.mKey = key(0x07e210);
+        seducer.mBase = key(0x07e20d);
+        seducer.mInventory.push_back({key(0x903), 1});
+        seducer.mInventory.back().mEquippedSlots = ESM4::Armor::TES4_Hair;
+        seducer.mInventory.push_back({key(0x904), 1});
+        dungeon.mReferences.push_back(seducer);
+        seducer.mKey = key(0x07e225);
+        dungeon.mReferences.push_back(seducer);
+        dungeon.mNativeActorLife.push_back({seducer.mKey, seducer.mBase, ESM4::ActorLifePhase::Dead});
+        seducer.mKey = key(0x07e20b);
+        seducer.mInventory.push_back({key(0x902), 1});
+        dungeon.mReferences.push_back(seducer);
+
+        auto completed = dungeon;
+        completed.mQuests.back().mStage = 200;
+        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, completed);
+        EXPECT_EQ(completed.mReferences, dungeon.mReferences);
+
+        const auto beforeRepair = dungeon.mReferences;
+        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, dungeon);
+        const auto& repaired = dungeon.mReferences[2].mInventory;
+        ASSERT_EQ(repaired.size(), 3u);
+        EXPECT_EQ(repaired[0], beforeRepair[2].mInventory[0]);
+        EXPECT_EQ(repaired[1].mBase, key(0x904));
+        EXPECT_EQ(repaired[1].mCount, 5);
+        EXPECT_EQ(repaired[2].mBase, key(0x902));
+        EXPECT_EQ(repaired[2].mEquippedSlots, ESM4::Armor::TES4_UpperBody);
+        EXPECT_EQ(dungeon.mReferences[3], beforeRepair[3]);
+        EXPECT_EQ(dungeon.mReferences[4], beforeRepair[4]);
+        const auto repairedDungeon = dungeon.mReferences;
+        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, dungeon);
+        EXPECT_EQ(dungeon.mReferences, repairedDungeon);
     }
 
     TEST(OblivionProfileServicesTest, NativeMerchantServicesHonorArmorFlag)
