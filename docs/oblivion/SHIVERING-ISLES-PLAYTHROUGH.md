@@ -2437,3 +2437,36 @@ has SHA-256
 Runtime
 `b33459072a471b632f6f2c8f32f1f5e3d60926821a95dfc5c1e03920fecf26a3`
 passed all 2,451 engine tests in `court-furniture-rest-01/verification.json`.
+
+## Picking the Duchess's lock with Anya's help
+
+Bendu recruited Anya alone after using the purchased potion and Voice of
+the Emperor. The garden door to the Duchess's quarters, `04feb4`, was
+locked at level 99. The earlier menu offered only Auto Attempt, and
+Bendu lost all ten ordinary picks at his current Security skill. An
+isolated original-game check at Security 5 opened the native manual
+interface on the same door and showed five tumblers.
+
+The revised interface lets the player lift each tumbler and click again
+while it is at the top. It uses its own timing and approximates how
+Security affects the timing window and how many set tumblers fall after
+a break. Auto Attempt remains available.
+
+In replay 337, the next attempt after Cancel still showed all ten picks.
+Replay 340 cold-loaded the same doorstep checkpoint, deliberately
+broke one pick with an early click and then set all five tumblers. The
+ordinary door activation took Bendu into the Duchess's quarters. Anya's
+diversion disabled `053097` and `053098`, and *Ritual of Dementia*
+advanced from stage 15 to 22. The cold replay 341 confirmed the open
+lock, both disabled guards, nine ordinary picks, and no House Dementia
+Key. The runtime reported a manual success and the saves recorded zero
+Auto Attempts.
+
+The doorstep save `ShiveringIslesAnyaAtVeryHardLock337` has SHA-256
+`9b869cc04082da406fdd410343c2d3962c0871c344b3d173d2b7fe50bfabbf87`.
+The re-saved cold checkpoint `ShiveringIslesAnyaManualDiversionCold341`
+has SHA-256
+`f072854a44a570371d34e6680935698ee8d5dfc9884791d6811ca59c03850c9b`.
+Runtime
+`1210f071b7eccb6275b47ba69916deb1fbd519484b949aeb8d453fe07aa9fbbb`
+passed all 2,451 tests in `manual-lock-engine-02/verification.json`.

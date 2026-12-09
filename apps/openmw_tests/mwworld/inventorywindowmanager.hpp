@@ -100,6 +100,10 @@ namespace TestingOpenMW
         void removeStaticMessageBox() override { throw std::logic_error("Unexpected WindowManager::removeStaticMessageBox call"); }
         void interactiveMessageBox(std::string_view, const std::vector<std::string>&, bool, int) override { throw std::logic_error("Unexpected WindowManager::interactiveMessageBox call"); }
         int readPressedButton() override { throw std::logic_error("Unexpected WindowManager::readPressedButton call"); }
+        OblivionLockpickResult pickOblivionLock(std::string_view, int, int, int, int, unsigned) override
+        {
+            throw std::logic_error("Unexpected WindowManager::pickOblivionLock call");
+        }
         void updateConsoleObjectPtr(const MWWorld::Ptr&, const MWWorld::Ptr&) override { throw std::logic_error("Unexpected WindowManager::updateConsoleObjectPtr call"); }
         std::string_view getGameSettingString(std::string_view, std::string_view) override { throw std::logic_error("Unexpected WindowManager::getGameSettingString call"); }
         void processChangedSettings(const std::set<std::pair<std::string, std::string>>&) override { throw std::logic_error("Unexpected WindowManager::processChangedSettings call"); }

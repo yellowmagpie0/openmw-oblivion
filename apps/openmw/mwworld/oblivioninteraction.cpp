@@ -1707,6 +1707,7 @@ namespace MWWorld
             }
             else
             {
+                unsigned setTumblers = 0;
                 while (ptr.getCellRef().isLocked())
                 {
                     const std::optional<ESM::FormKey> lockpick = mStore.findEsm4FormKey("Lockpick");
@@ -1726,30 +1727,6 @@ namespace MWWorld
                     const auto* cacheOwner = mOblivionRuntimeState.get();
                     const auto* referenceOwner = &state;
                     const Ptr player = getPlayerPtr();
-                    const auto pickCount = oblivionPlayerItemCount(*lockpick);
-                    report("lockpick_prompt");
-                    windows->interactiveMessageBox(std::string(ptr.getClass().getName(ptr)) + "\nLocked (level "
-                            + std::to_string(std::max(0, ptr.getCellRef().getLockLevel())) + ")\nLockpicks: "
-                            + std::to_string(pickCount),
-                        { "Auto Attempt", "Cancel" }, true, 1);
-                    const int choice = windows->readPressedButton();
-                    // Input callbacks may replace the world. Never retain a borrowed
-                    // runtime reference across that boundary without checking its owner.
-                    if (worldIdentity.expired() || getPlayerPtr() != player
-                        || mOblivionRuntimeState.get() != cacheOwner)
-                        return;
-                    const auto current = std::find_if(mOblivionRuntimeState->mReferences.begin(),
-                        mOblivionRuntimeState->mReferences.end(),
-                        [&](const auto& value) { return value.mKey == key; });
-                    if (current == mOblivionRuntimeState->mReferences.end() || &*current != referenceOwner)
-                        return;
-                    if (choice != 0)
-                    {
-                        report("lockpick_cancelled");
-                        return;
-                    }
-                    if (oblivionPlayerItemCount(*lockpick) <= 0 || !ptr.getCellRef().isLocked())
-                        return;
                     const auto setting = [this]<class T>(std::string_view editorId, T fallback) {
                         const auto settingKey = mStore.findEsm4FormKey(editorId);
                         const auto* gmst = settingKey ? mStore.search<ESM4::GameSetting>(*settingKey) : nullptr;
@@ -1764,24 +1741,54 @@ namespace MWWorld
                         return ptr.getCellRef().getLockLevel() <= setting(threshold.first, threshold.second);
                     });
                     const auto tumblers = static_cast<std::int32_t>(category - lockThresholds.begin() + 1);
-                    const float chance = ESM4::lockpickAutoChance(
-                        static_cast<int>(player.getClass().getSkill(player, ESM::Skill::Security)), tumblers,
-                        setting("fLockPickAutoBase", 50.7f), setting("fLockPickAutoDifficulty", 0.45f),
-                        setting("fLockPickAutoOffset", -4.f));
-                    state.mCustomState["lockpick_auto_chance"] = static_cast<double>(chance);
-                    std::int64_t attempts = 0;
-                    if (const auto previous = state.mCustomState.find("lockpick_auto_attempts");
-                        previous != state.mCustomState.end())
-                        if (const auto* value = std::get_if<std::int64_t>(&previous->second))
-                            attempts = *value;
-                    state.mCustomState["lockpick_auto_attempts"] = attempts + 1;
-                    const bool failed = Misc::Rng::rollProbability(mPrng) * 100.f >= chance;
-                    // One award per explicit Auto Attempt, including a broken pick.
-                    // Compute this attempt's chance before publishing skill increases.
+                    const auto security = static_cast<int>(player.getClass().getSkill(player, ESM::Skill::Security));
+                    report("lockpick_prompt");
+                    const auto choice = windows->pickOblivionLock(ptr.getClass().getName(ptr),
+                        std::max(0, ptr.getCellRef().getLockLevel()), tumblers, security,
+                        oblivionPlayerItemCount(*lockpick), setTumblers);
+
+                    // Input callbacks may replace the world while the lock is open.
+                    if (worldIdentity.expired() || getPlayerPtr() != player
+                        || mOblivionRuntimeState.get() != cacheOwner)
+                        return;
+                    const auto current = std::find_if(mOblivionRuntimeState->mReferences.begin(),
+                        mOblivionRuntimeState->mReferences.end(),
+                        [&](const auto& value) { return value.mKey == key; });
+                    if (current == mOblivionRuntimeState->mReferences.end() || &*current != referenceOwner)
+                        return;
+
+                    using LockpickAction = MWBase::WindowManager::OblivionLockpickAction;
+                    if (choice.mAction == LockpickAction::Cancel)
+                    {
+                        report("lockpick_cancelled");
+                        return;
+                    }
+                    if (oblivionPlayerItemCount(*lockpick) <= 0 || !ptr.getCellRef().isLocked())
+                        return;
+
+                    setTumblers = choice.mSetTumblers;
+                    const bool autoAttempt = choice.mAction == LockpickAction::AutoAttempt;
+                    bool failed = choice.mAction == LockpickAction::Broken;
+                    if (autoAttempt)
+                    {
+                        const float chance = ESM4::lockpickAutoChance(security, tumblers - std::popcount(setTumblers),
+                            setting("fLockPickAutoBase", 50.7f), setting("fLockPickAutoDifficulty", 0.45f),
+                            setting("fLockPickAutoOffset", -4.f));
+                        state.mCustomState["lockpick_auto_chance"] = static_cast<double>(chance);
+                        std::int64_t attempts = 0;
+                        if (const auto previous = state.mCustomState.find("lockpick_auto_attempts");
+                            previous != state.mCustomState.end())
+                            if (const auto* value = std::get_if<std::int64_t>(&previous->second))
+                                attempts = *value;
+                        state.mCustomState["lockpick_auto_attempts"] = attempts + 1;
+                        failed = Misc::Rng::rollProbability(mPrng) * 100.f >= chance;
+                    }
                     useOblivionPlayerSkill(30, 0);
                     if (failed)
                     {
                         oblivionChangePlayerInventory(*lockpick, -1);
+                        if (autoAttempt)
+                            setTumblers = 0;
                         state.mCustomState["lockpick_broken"] = true;
                         message("Lockpick broke");
                         report("lockpick_failed");
@@ -1792,6 +1799,7 @@ namespace MWWorld
                     state.mLockLevel = 0;
                     state.mCustomState["locked"] = false;
                     state.mCustomState["unlocked_with_lockpick"] = true;
+                    report(autoAttempt ? "lockpick_auto_opened" : "lockpick_manual_opened");
                     message("Lock opened");
                     break;
                 }

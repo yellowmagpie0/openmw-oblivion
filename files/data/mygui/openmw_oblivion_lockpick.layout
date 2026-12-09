@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<MyGUI type="Layout">
+    <Widget type="Window" skin="MW_Dialog" layer="Windows" position="0 0 432 248" align="Center" name="_Main">
+        <Widget type="TextBox" skin="NormalText" position="12 7 402 24" name="LockName">
+            <Property key="TextAlign" value="Center"/>
+        </Widget>
+        <Widget type="TextBox" skin="SandText" position="12 30 402 22" name="Status">
+            <Property key="TextAlign" value="Center"/>
+        </Widget>
+        <Widget type="Widget" skin="MW_Box" position="12 58 402 106" name="Tumblers"/>
+        <Widget type="TextBox" skin="SandText" position="12 172 402 22" name="Hint">
+            <Property key="TextAlign" value="Center"/>
+            <Property key="Caption" value="Lift a tumbler, then click again at the top."/>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="44 203 139 26" name="AutoAttempt">
+            <Property key="Caption" value="Auto Attempt"/>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="244 203 139 26" name="Cancel">
+            <Property key="Caption" value="Cancel"/>
+        </Widget>
+    </Widget>
+</MyGUI>

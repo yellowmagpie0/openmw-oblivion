@@ -300,6 +300,8 @@ namespace MWGui
             bool block = false, int defaultFocus = -1) override;
 
         int readPressedButton() override; ///< returns the index of the pressed button or -1 if no button was pressed
+        OblivionLockpickResult pickOblivionLock(std::string_view name, int level, int tumblers,
+            int security, int picks, unsigned setTumblers) override;
                                           ///< (->MessageBoxmanager->InteractiveMessageBox)
 
         void update(float duration);
@@ -526,6 +528,7 @@ namespace MWGui
             MyGUI::Widget* mInputBlocker = nullptr;
             bool mHudEnabled = true;
             bool mCursorVisible = true;
+            bool mPickingOblivionLock = false;
             bool mCursorActive = true;
             int mPlayerBounty = -1;
             std::map<GuiMode, GuiModeState> mGuiModeStates;
@@ -578,6 +581,7 @@ namespace MWGui
         void cleanupGarbage();
 
         void updateVisible(); // Update visibility of all windows based on mode, shown and allowed settings
+        void runBlockingModal(const std::function<bool()>& pending, const std::function<void(float)>& update);
 
         void updateMap();
 

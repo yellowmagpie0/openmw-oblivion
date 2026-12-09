@@ -247,6 +247,7 @@ set(BUILTIN_DATA_FILES
     mygui/openmw_edit_effect.layout
     mygui/openmw_enchanting_dialog.layout
     mygui/openmw_trainingwindow.layout
+    mygui/openmw_oblivion_lockpick.layout
     mygui/openmw_travel_window.layout
     mygui/openmw_persuasion_dialog.layout
     mygui/openmw_merchantrepair.layout

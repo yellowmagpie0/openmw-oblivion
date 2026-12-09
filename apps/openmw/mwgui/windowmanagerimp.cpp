@@ -108,6 +108,7 @@
 #include "journalviewmodel.hpp"
 #include "journalwindow.hpp"
 #include "oblivionjournalwindow.hpp"
+#include "oblivionlockpick.hpp"
 #include "keyboardnavigation.hpp"
 #include "levelupdialog.hpp"
 #include "loadingscreen.hpp"
@@ -942,37 +943,51 @@ namespace MWGui
 
         if (block)
         {
-            Misc::FrameRateLimiter frameRateLimiter
-                = Misc::makeFrameRateLimiter(MWBase::Environment::get().getFrameRateLimit());
-            while (mRuntime->mMessageBoxManager->readPressedButton(false) == -1
-                && !MWBase::Environment::get().getStateManager()->hasQuitRequest())
-            {
-                const float dt
-                    = std::chrono::duration_cast<std::chrono::duration<float>>(frameRateLimiter.getLastFrameDuration())
-                          .count();
-
-                mRuntime->mKeyboardNavigation->onFrame();
-                mRuntime->mMessageBoxManager->onFrame(dt);
-                MWBase::Environment::get().getInputManager()->update(dt, true, false);
-
-                if (!mWindowVisible)
-                    std::this_thread::sleep_for(std::chrono::milliseconds(5));
-                else
-                {
-                    mViewer->eventTraversal();
-                    mViewer->updateTraversal();
-                    mViewer->renderingTraversals();
-                }
-                // at the time this function is called we are in the middle of a frame,
-                // so out of order calls are necessary to get a correct frameNumber for the next frame.
-                // refer to the advance() and frame() order in Engine::go()
-                mViewer->advance(mViewer->getFrameStamp()->getSimulationTime());
-
-                frameRateLimiter.limit();
-            }
-
+            runBlockingModal([&] { return mRuntime->mMessageBoxManager->readPressedButton(false) == -1; },
+                [&](float dt) { mRuntime->mMessageBoxManager->onFrame(dt); });
             mRuntime->mMessageBoxManager->resetInteractiveMessageBox();
         }
+    }
+
+    void WindowManager::runBlockingModal(
+        const std::function<bool()>& pending, const std::function<void(float)>& update)
+    {
+        auto frameRateLimiter = Misc::makeFrameRateLimiter(MWBase::Environment::get().getFrameRateLimit());
+        while (pending() && !MWBase::Environment::get().getStateManager()->hasQuitRequest())
+        {
+            const float dt
+                = std::chrono::duration_cast<std::chrono::duration<float>>(frameRateLimiter.getLastFrameDuration())
+                      .count();
+            mRuntime->mKeyboardNavigation->onFrame();
+            update(dt);
+            MWBase::Environment::get().getInputManager()->update(dt, true, false);
+
+            if (!mWindowVisible)
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            else
+            {
+                mViewer->eventTraversal();
+                mViewer->updateTraversal();
+                mViewer->renderingTraversals();
+            }
+            // Advance after rendering because activation interrupted Engine::go in mid-frame.
+            mViewer->advance(mViewer->getFrameStamp()->getSimulationTime());
+            frameRateLimiter.limit();
+        }
+    }
+
+    WindowManager::OblivionLockpickResult WindowManager::pickOblivionLock(
+        std::string_view name, int level, int tumblers, int security, int picks, unsigned setTumblers)
+    {
+        OblivionLockpickDialog dialog(name, level, tumblers, security, picks, setTumblers);
+        mRuntime->mPickingOblivionLock = true;
+        dialog.setVisible(true);
+        updateVisible();
+        runBlockingModal([&] { return !dialog.result(); }, [&](float dt) { dialog.onFrame(dt); });
+        dialog.setVisible(false);
+        mRuntime->mPickingOblivionLock = false;
+        updateVisible();
+        return dialog.result().value_or(OblivionLockpickResult{});
     }
 
     void WindowManager::showHudEvent(HudEventKind kind, std::string text)
@@ -1946,7 +1961,8 @@ namespace MWGui
 
     bool WindowManager::isGuiMode() const
     {
-        return !mRuntime->mGuiModes.empty() || isConsoleMode() || isPostProcessorHudVisible() || isInteractiveMessageBoxActive();
+        return !mRuntime->mGuiModes.empty() || isConsoleMode() || isPostProcessorHudVisible()
+            || isInteractiveMessageBoxActive() || mRuntime->mPickingOblivionLock;
     }
 
     bool WindowManager::isConsoleMode() const
