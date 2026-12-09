@@ -9,11 +9,12 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough rescued Dylora, reached the Font of Rebirth,
-and rested at the entrance. Resume
-`ShiveringIslesPinnacleFontRegrouped387` in
-`isles-pinnacle-lower-course-387` at stage 40 of *The Helpless Army*.
-The Wellspring and the alternate Brellach course remain open.
+The Mania playthrough restored the Wellspring and reached stage 49 of
+*The Helpless Army*. `ShiveringIslesPinnacleMazkenFight412` records
+Adeo's first quest Knight kill. Resume `ShiveringIslesPinnacleDukesGear418`
+outside Pinnacle Rock with full health, recharged summons, and the
+Duke's enchanted apparel equipped. Four quest Knights, Dylora's
+reward, and the alternate Brellach course remain open.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -2920,3 +2921,25 @@ All 2,454 engine tests passed in
 `19a97139573482d643d705285ae753bca3c67d1efd84444aed44e430f17a1527`.
 Replay 412 used runtime SHA-256
 `c7ea9c2179d8e37a14cfa1530723a29e90400be68f888c8cbe0f5c9b03007d0e`.
+
+### Regrouping outside Pinnacle Rock
+
+Bendu withdrew through the lower halls and opened the far side of the
+reverence gate before returning to the exterior in replay 418. The wait
+menu allowed 24 hours outside, restoring his resources and recharging his
+powers. The quest remained at stage 49 with one of the five Knights defeated.
+
+The Ring of Lordship and Raiment of Arden-Sul grant 8 and 7 points of
+Shield. Original game probe 419 reported 15 points of armor from the pair
+after the equipment effects updated. The fork's inventory showed 9 armor
+both before and after Bendu equipped them. Equipped constant Shield now
+feeds the native DefendBonus actor value. The same save cold-loaded in
+replay 420 showed 24 armor with the Steel Shield and both enchantments.
+
+- `ShiveringIslesPinnacleDukesGear418` has SHA-256
+  `850b2fea3c5a584f37529ceae664239ebec42936dd15b53152e5948784be1a70`.
+- All 2,454 engine tests passed in
+  `pinnacle-constant-shield-engine-02/verification.json` with fingerprint
+  `811ddf39ba3ce291d90512055ed2edfa1d773a1999f0ac46698c185694d6b285`.
+- Replay 420 used runtime SHA-256
+  `90d00311f192119b147eb9b346f4c5a175385cab7ab497b3c061f46e78965572`.

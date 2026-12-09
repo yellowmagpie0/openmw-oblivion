@@ -622,8 +622,10 @@ TEST(OblivionCombatMagicStore, EquippedCrusaderRelicsContributeActorValuesAcross
     };
     const auto constant = sub(ESM::fourCC("ENIT"), bytes(3u) + bytes(0u) + bytes(0u) + bytes(0u));
     const auto gauntletsEffect = record(ESM4::REC_ENCH, 0xdf5,
-        constant + entry(ESM::fourCC("FOSK"), 5, 25) + entry(ESM::fourCC("RSDI"), 50, 63));
-    const auto shieldEffect = record(ESM4::REC_ENCH, 0xddc, constant + entry(ESM::fourCC("RFLC"), 10, 53));
+        constant + entry(ESM::fourCC("FOSK"), 5, 25) + entry(ESM::fourCC("RSDI"), 50, 63)
+            + entry(ESM::fourCC("SHLD"), 7, 43));
+    const auto shieldEffect = record(ESM4::REC_ENCH, 0xddc,
+        constant + entry(ESM::fourCC("RFLC"), 10, 53) + entry(ESM::fourCC("SHLD"), 8, 43));
     fixture.load("oblivion.esm", {}, {gauntlets, shield, gauntletsEffect, shieldEffect});
 
     ESM4::RuntimeState state;
@@ -651,12 +653,14 @@ TEST(OblivionCombatMagicStore, EquippedCrusaderRelicsContributeActorValuesAcross
     combat.setPlayerApparelModifiers(carried, fixture.mStore);
     EXPECT_EQ(combat.getPlayerIntegerValue(63), 0);
     EXPECT_EQ(combat.getPlayerIntegerValue(53), 0);
+    EXPECT_EQ(combat.getPlayerIntegerValue(43), 0);
     EXPECT_TRUE(ESM4::diseaseTransferSucceeds(combat.getPlayerIntegerValue(63), 0.f, .1f, 7));
     const auto restorationBefore = combat.getPlayerIntegerValue(25);
 
     combat.setPlayerApparelModifiers(equipped, fixture.mStore);
     EXPECT_EQ(combat.getPlayerIntegerValue(63), 50);
     EXPECT_EQ(combat.getPlayerIntegerValue(53), 10);
+    EXPECT_EQ(combat.getPlayerIntegerValue(43), 15);
     EXPECT_EQ(combat.getPlayerIntegerValue(25), restorationBefore + 5);
     EXPECT_FALSE(ESM4::diseaseTransferSucceeds(combat.getPlayerIntegerValue(63), 0.f, .1f, 7));
     combat.capture(state);
@@ -665,12 +669,15 @@ TEST(OblivionCombatMagicStore, EquippedCrusaderRelicsContributeActorValuesAcross
     reloaded.restore(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()));
     EXPECT_EQ(reloaded.getPlayerIntegerValue(63), 0);
     EXPECT_EQ(reloaded.getPlayerIntegerValue(53), 0);
+    EXPECT_EQ(reloaded.getPlayerIntegerValue(43), 0);
     reloaded.setPlayerApparelModifiers(equipped, fixture.mStore);
     EXPECT_EQ(reloaded.getPlayerIntegerValue(63), 50);
     EXPECT_EQ(reloaded.getPlayerIntegerValue(53), 10);
+    EXPECT_EQ(reloaded.getPlayerIntegerValue(43), 15);
     reloaded.setPlayerApparelModifiers(carried, fixture.mStore);
     EXPECT_EQ(reloaded.getPlayerIntegerValue(63), 0);
     EXPECT_EQ(reloaded.getPlayerIntegerValue(53), 0);
+    EXPECT_EQ(reloaded.getPlayerIntegerValue(43), 0);
     EXPECT_EQ(reloaded.getPlayerIntegerValue(25), restorationBefore);
 }
 

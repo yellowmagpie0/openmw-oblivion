@@ -6543,7 +6543,8 @@ namespace MWMechanics
                 const bool skill = effect.mId == ESM::fourCC("FOSK") && value >= 12 && value <= 32;
                 const bool protection = !effect.mDuration && !effect.mScriptEffect
                     && ((effect.mId == ESM::fourCC("RSDI") && value == 63)
-                        || (effect.mId == ESM::fourCC("RFLC") && value == 53));
+                        || (effect.mId == ESM::fourCC("RFLC") && value == 53)
+                        || (effect.mId == ESM::fourCC("SHLD") && value == 43));
                 if (skill || protection)
                     modifiers[value] += static_cast<float>(effect.mMagnitude);
             }
