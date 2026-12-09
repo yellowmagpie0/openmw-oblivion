@@ -9,11 +9,11 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough recovered Ciirta's eye and reached the Grove
-of Reflection. `ShiveringIslesMilcharDyloraSummoned445` preserves the
-earned Dark Seducer summon just before Bendu challenges his reflection.
-Finish the duel and take the Branch of the Tree of Shades back to Dyus.
-The alternate Brellach course remains open.
+The Mania playthrough has Ciirta's eye and the Branch from the Tree of
+Shades. `ShiveringIslesMilcharIngredientsReturned447` preserves both
+ingredients at stage 195 of *Symbols of Office*, outside Milchar.
+Deliver the ingredients to Dyus. The alternate Brellach course remains
+open.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -3153,3 +3153,21 @@ fingerprint is
 All 220 Python runtime-state tests passed in
 `mirror-runtime-python-438.log`. The replay 445 executable SHA-256 is
 `83aa13574f2b430c8b80059bccb7b9efdefbeaebd6f975ff1fe812fc5310f69f`.
+
+Bendu withdrew from the standing stone to heal, rallied with a summoned
+Golden Saint, and resumed the fight with Dawnfang and the Flesh Atronach
+power Relmyna taught him. The Flesh Atronach delivered the final blow.
+Stage 160 recorded the reflection's death on normal difficulty.
+`ShiveringIslesMilcharReflectionDefeated447` has SHA-256
+`6779af7e06f6e8703e680481c520b0aa2dd627f2ba33cdf984efdc9b44040152`.
+
+Bendu took the Screaming Branch by activating the Tree of Shades.
+*The Trial of Reflection* completed at stage 91, and *Symbols of Office*
+advanced to stage 195 because he already carried the eye.
+`ShiveringIslesMilcharBranchTaken447` has SHA-256
+`f4d328f45aeab52083a731cd14591065921743497a9b8a20274fe152814ce421`.
+The save audit is `milchar-reflection-and-branch-447.json`.
+Bendu opened the secret wall with the push button, walked through it,
+activated the teleportation pad, and took the Nexus door to the Isles.
+`ShiveringIslesMilcharIngredientsReturned447` has SHA-256
+`54c1796743003fd987acd4c31c826b89ba5fc5793435f7aa3ef3d9791332d055`.
