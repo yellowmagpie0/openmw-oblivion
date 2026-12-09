@@ -25,10 +25,10 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoCollapseStage70519.omwsave`
-in the Shivering Isles evidence directory. Bendu has overloaded the
-Great Chamber obelisk and reached stage 70. Shelden's refusal reached
-stage 80 in replay 299. Its return to the commander remains open.
+`campaign-checkpoints/ShiveringIslesUdicoRefusalReported519.omwsave`
+in the Shivering Isles evidence directory. Bendu survived the collapse,
+returned to Udico at stage 100 after refusing Shelden, and is heading
+back to Sheogorath.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -2294,6 +2294,18 @@ crossed Fales, used the exterior door, and reached stage 80 alive.
 The save has SHA-256
 `4c4436463a172aed31ea06793f53e966d84cebfef633a7fa91d747e4a4f5996a`.
 The independent inspection is `xeddefen-refusal-stage80-audit-299.txt`.
+
+Replay 519 took the same refusal after Udico's counterattack. Bendu
+used the Blessing of Dementia to reach the switch, healed while
+retreating through the cutoff, and escaped Fales. Shelden died when
+Bendu left Felles. The stage 80 save and native snapshot agree on
+Shelden's death and Bendu's arrival outside. Bendu recovered, walked
+back to Udico, and heard her report `01796c`, which advanced the quest
+to stage 100 and started the aftermath quest. The verified save
+`ShiveringIslesUdicoRefusalReported519` has SHA-256
+`5a12d8351d338486cb93c4a70568fec7b7c09dfd4ab478a1fb31a956ec98760c`.
+The audits are `xeddefen-udico-refusal-stage80-519.txt` and
+`xeddefen-udico-refusal-stage100-live-519.json`.
 
 On the escort route, Bendu returned through the Gates of Madness.
 An engaged Germinal Gnarl from the mainland road blocked fast travel
