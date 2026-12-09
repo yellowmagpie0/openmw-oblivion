@@ -3323,3 +3323,14 @@ Replay 489 reopened the closed door from the reverse side and crossed
 it by walking. `ShiveringIslesDementiaReverseDoorCrossed489` has SHA-256
 `0c3d4d79eed9db26ea9fa6666c4de0fdd227c9c0da9169658026fbe30a28950c`.
 The audit is `roots-dementia-reverse-door-489.json`.
+
+### Imbuing the Staff of Sheogorath
+
+Bendu returned to the palace and activated the restored Font of Madness.
+It exchanged the incomplete staff (0135B8) for the Staff of Sheogorath
+(04FD09), ended *The Roots of Madness* at stage 200, and started
+*The End of Order* at stage 5. The checkpoint
+`ShiveringIslesStaffImbued482` has SHA-256
+`e4ff85f1c51b4bfb4be0877a933e4a125080cd1347a62578b7c45256ca6f08ee`.
+The inventory and quest comparison is in
+`roots-font-and-end-of-order-482.json`.
