@@ -9,11 +9,11 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough completed *The Helpless Army* at Pinnacle Rock and
-played Sheogorath's farewell in the Palace. Resume
-`ShiveringIslesSymbolsFarewell427` at stage 10 of *Symbols of Office*
-and ask Haskill how to remake the Staff. The alternate Brellach course
-remains open.
+The Mania playthrough has reached Knifepoint Hollow. Resume
+`ShiveringIslesSymbolsCrystalConsumedBlocked427` at stage 30 of
+*Symbols of Office*. The script consumed the Knifepoint Crystal and
+marked Dyus's door destroyed. Its collision still prevents access.
+The alternate Brellach course remains open.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -2999,9 +2999,8 @@ glow and isolated the remaining hidden-mesh obstruction. Replay 427
 cold-loaded the same earned save. The talk action reached Sheogorath
 `013641` from the saved position and his three replies led to the
 farewell. The script played `Forward`, the glow returned on cue, and
-the quest reached stage 10. The earlier accession fade still leaves
-Sheogorath's own body transparent at the start of the farewell. That
-opacity lifecycle is the next Palace check.
+the quest reached stage 10. The earlier accession fade also left
+Sheogorath's body transparent at the start of this replay.
 
 The two save states are independently decoded in
 `symbols-farewell-state-427.json`. `ShiveringIslesSymbolsFarewell427`
@@ -3013,3 +3012,43 @@ fingerprint is
 `12693013cb522975c4595e8be28ae854f8c13d99bd0f4d3962aa6e03aae6d845`.
 The replay 427 executable SHA-256 is
 `0df7b29ccc534ed09dbd77f702872b43a50ad13585ca4f78b700a6ff3c71bf57`.
+
+The original stage-5 opacity probe in
+`original-isles-symbols-sheo-alpha-428` found that a disable and
+re-enable transition restores an actor's opacity. Calling `Enable`
+on an already enabled actor and reloading a save with the actor enabled
+both retained the scripted opacity. The accession script fades and
+disables Sheogorath, and *Retaking the Fringe* stage 10 re-enables him.
+The engine now clears the opacity override on the transition to enabled
+and repairs the stale accession fade in older saves before the farewell
+starts.
+
+Replay 429 cold-loaded the earned stage-5 save, showed Sheogorath in his
+robes, and opened dialogue with the normal talk action. Bendu selected
+the first two replies in the opposite order from replay 427. The
+farewell played and stage 10 disabled Sheogorath with opacity zero.
+`symbols-visible-farewell-state-429.json` verifies those terminal
+states. `ShiveringIslesSymbolsVisibleFarewell429` has SHA-256
+`d965c897e2b177e353216d2570905f0f459a3a3febe4b800e1d8de03c0841caa`.
+All 2,454 engine tests passed in
+`symbols-sheo-alpha-engine-01/verification.json`. The tested source
+fingerprint is
+`e5c1c832719abc1298235d41a3035dbe9db73479418fe303fe6f526e5b7578a0`.
+The replay 429 executable SHA-256 is
+`d78f9c661713586d8c9c1dc3f906a6f78f9d51a5283d73dc41cdb8466f83c4b6`.
+
+### Knifepoint Hollow
+
+Haskill advised Bendu to remake the Staff and gave him the Knifepoint
+Crystal at stage 20. Bendu left the Palace through its front door,
+used the atlas to travel to Flooded Camp, discovered the hollow's map
+marker, and followed the hillside into the entrance. Inside he opened
+metal door `052e06` and reached the Ancient Door `014b73`.
+Activating it played `Unequip`, consumed the crystal, and advanced the
+quest to stage 30. Bendu still cannot walk through the doorway.
+
+`symbols-knifepoint-blocked-state-427.json` compares the save with
+the crystal to the save that records the door as destroyed with the
+animation at its endpoint. `ShiveringIslesSymbolsCrystalConsumedBlocked427`
+has SHA-256
+`f50b36a300681e8e15e5355a50f6553a3b5776bead5536212a7feb0443dc68b1`.

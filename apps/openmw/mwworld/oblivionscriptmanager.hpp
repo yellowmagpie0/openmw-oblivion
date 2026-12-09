@@ -134,6 +134,7 @@ namespace MWWorld
         const ESM4::Reference* resolveRandomOblivionGate(const ESM4::Reference& entrance);
         bool isUnconscious(const ESM::FormKey& actor) const;
         bool isGhost(const ESM::FormKey& actor) const;
+        static constexpr char ActorAlphaKey[] = "obscript.actor_alpha";
         float scriptedActorAlpha(const ESM::FormKey& actor) const;
         bool isScriptActivating(const ESM::FormKey& key) const { return mSuppressedActivations.contains(key); }
         std::int64_t playerInfamy() const;
@@ -357,6 +358,7 @@ namespace MWWorld
             const ESM::FormKey& filter = {}, std::vector<ObScript::Value>* transientLocals = nullptr);
         Instance& instanceFor(const ObScript::Program& program, const ESM::FormKey& context);
         std::shared_ptr<const ObScript::Program> scriptFor(const Ptr& ptr) const;
+        void restoreSheogorathAfterAccession();
         std::shared_ptr<const ObScript::Program> levelledPlacementScript(const ESM::FormKey& key) const;
         std::shared_ptr<const ObScript::Program> scriptFor(const ESM::FormKey& key);
         bool dispatchBaseEvent(const ESM::FormKey& base, std::string_view event,

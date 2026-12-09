@@ -133,7 +133,6 @@ namespace MWWorld
     namespace
     {
         constexpr char SelectedIdleGroup[] = "obscript.selected_idle_group";
-        constexpr char ActorAlphaKey[] = "obscript.actor_alpha";
         const auto sLadyOfParanoia = ESM::FormKey::content("oblivion.esm", 0x01351b);
         const auto sMuurine = ESM::FormKey::content("oblivion.esm", 0x013bc6);
         const auto sExecutionShock = ESM::FormKey::content("oblivion.esm", 0x08173b);
@@ -1996,6 +1995,7 @@ namespace MWWorld
         {
             resumeObeliskActivations();
             resumeGatekeeperAssembly();
+            restoreSheogorathAfterAccession();
             // Earlier saves can have the carry stage even though AddSpell was
             // deferred. A flame already transferred to either torch was spent.
             const auto quest = mQuests.find(sColdFlameQuest);
@@ -3258,6 +3258,28 @@ namespace MWWorld
         return 1.f;
     }
 
+    void OblivionScriptManager::restoreSheogorathAfterAccession()
+    {
+        static const auto retakingFringe = ESM::FormKey::content("oblivion.esm", 0x0135b4);
+        const auto* quest = findQuestState(retakingFringe);
+        if (!quest || !std::ranges::binary_search(quest->mCompletedStages, 10))
+            return;
+
+        static const auto sheogorath = ESM::FormKey::content("oblivion.esm", 0x013641);
+        static const auto palace = ESM::FormKey::content("oblivion.esm", 0x012f55);
+        auto* actor = mWorld.findOblivionSavedReference(sheogorath);
+        // SE08 stage 10 re-enables Sheogorath after the accession fade and move.
+        // An older save can retain the old opacity through that transition.
+        if (actor && actor->mEnabled && !actor->mDeleted && actor->mCell == palace
+            && scriptedActorAlpha(sheogorath) == 0.f
+            && loadScriptLocal(sheogorath, "SE07SheoMove") == ObScript::Value(std::int64_t(4))
+            && loadScriptLocal(sheogorath, "SE11SheogorathVanish") == ObScript::Value(std::int64_t(0)))
+        {
+            actor->mCustomState.erase(ActorAlphaKey);
+            trace("restored Sheogorath opacity after accession");
+        }
+    }
+
     bool OblivionScriptManager::actorFlag(const ESM::FormKey& actor, const char* flag) const
     {
         if (!mWorld.mOblivionRuntimeState) return false;
@@ -4144,7 +4166,7 @@ namespace MWWorld
             if (ESM4::RuntimeReferenceState* state = referenceState(key))
             {
                 changed = changed || state->mEnabled != enabled;
-                state->mEnabled = enabled;
+                mWorld.setOblivionSavedReferenceEnabled(*state, enabled);
             }
             // GameMode scripts commonly repeat Enable/Disable every frame.
             // Only a changed root can change its enable-parent descendants;

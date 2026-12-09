@@ -1,4 +1,5 @@
 #include "oblivionenablestate.hpp"
+#include "oblivionscriptmanager.hpp"
 #include "worldimp.hpp"
 #include "../mwmechanics/obliviondoorstate.hpp"
 #include <algorithm>
@@ -123,6 +124,15 @@ namespace MWWorld
         return enabled(mStore, resolver, referenceKey, references, &mWorldModel, nullptr, source);
     }
 
+    void World::setOblivionSavedReferenceEnabled(ESM4::RuntimeReferenceState& reference, bool enabled)
+    {
+        // Re-enabling rebuilds the actor's visibility. Repeated Enable calls
+        // on an already enabled actor preserve scripted opacity.
+        if (enabled && !reference.mEnabled)
+            reference.mCustomState.erase(OblivionScriptManager::ActorAlphaKey);
+        reference.mEnabled = enabled;
+    }
+
     void World::normalizeOblivionEnableParents(ESM4::RuntimeState& state) const
     {
         const ESM::FormKeyResolver resolver(mContentFiles);
@@ -169,7 +179,8 @@ namespace MWWorld
                 changes.emplace_back(&reference,
                     *enabled(mStore, resolver, reference.mKey, &references, nullptr));
         // Resolve the whole batch before publication, including cycle checks.
-        for (const auto& [reference, value] : changes) reference->mEnabled = value;
+        for (const auto& [reference, value] : changes)
+            setOblivionSavedReferenceEnabled(*reference, value);
     }
 
     void World::propagateOblivionEnableChange(const ESM::FormKey& root, bool value)
@@ -211,7 +222,7 @@ namespace MWWorld
         if (!mOblivionEnableChildren->contains(root))
         {
             if (auto* saved = findOblivionSavedReference(root))
-                saved->mEnabled = value;
+                setOblivionSavedReferenceEnabled(*saved, value);
             return;
         }
 
@@ -251,7 +262,7 @@ namespace MWWorld
             for (auto& saved : mOblivionRuntimeState->mReferences)
                 if (const auto it = flags.find(saved.mKey); it != flags.end())
                 {
-                    saved.mEnabled = it->second;
+                    setOblivionSavedReferenceEnabled(saved, it->second);
                     saved.mCustomState.erase(sLevelledActorDisabled);
                 }
     }
@@ -312,7 +323,7 @@ namespace MWWorld
             // Root edits and linked children share the same saved reference flags.
             for (auto& reference : mOblivionRuntimeState->mReferences)
                 if (const auto ptr = pointers.find(reference.mKey); ptr != pointers.end())
-                    reference.mEnabled = ptr->second.getRefData().isEnabled();
+                    setOblivionSavedReferenceEnabled(reference, ptr->second.getRefData().isEnabled());
             normalizeOblivionEnableParents(*mOblivionRuntimeState);
         }
     }

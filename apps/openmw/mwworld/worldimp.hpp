@@ -229,6 +229,7 @@ namespace MWWorld
         bool mSynchronizingOblivionEnableParents = false;
         using EnableChildren = std::map<ESM::FormKey, std::vector<std::pair<ESM::FormKey, bool>>>;
         std::optional<EnableChildren> mOblivionEnableChildren;
+        static void setOblivionSavedReferenceEnabled(ESM4::RuntimeReferenceState& reference, bool enabled);
         void propagateOblivionEnableChange(const ESM::FormKey& root, bool value);
         void normalizeOblivionEnableParents(ESM4::RuntimeState& state) const;
         void discardReplacedOblivionReferences(ESM4::RuntimeState& state) const;
