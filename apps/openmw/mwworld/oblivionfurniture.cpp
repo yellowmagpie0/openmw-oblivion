@@ -448,6 +448,7 @@ namespace MWWorld
         const auto& stats = actor.getClass().getCreatureStats(actor);
         const bool cancelled = interrupted || stats.isDead() || stats.getAiSequence().isInCombat()
             || !actor.isInCell();
+        const bool continuingSeat = bool(seat);
         const ESM4::Reference* placed = nullptr;
         if (atLocation && !cancelled)
             placed = ai->mPackageType == ESM4::AIPackageType::Sleep
@@ -494,7 +495,15 @@ namespace MWWorld
         }
         const auto& resources = *seat->mResources;
         const auto& identity = resources.mIdentity;
-        if (cancelled || identity.mCell != actor.getCell()->getCell()->getEsm4().mFormKey)
+        const unsigned currentClip = seat->mPhase - 2;
+        const float currentFrame = resources.mClips[currentClip]->metadata().mStartTime + seat->mElapsed;
+        const float useDistance = MWMechanics::sOblivionFurnitureUseDistance;
+        // Waiting can realize the next package at a new position while the old
+        // furniture animation is paused. Its exit cannot own that position.
+        const bool movedAway = continuingSeat
+            && (actor.getRefData().getPosition().asVec3() - resources.position(currentClip, currentFrame)).length2()
+                > useDistance * useDistance;
+        if (cancelled || identity.mCell != actor.getCell()->getCell()->getEsm4().mFormKey || movedAway)
         {
             seat.reset();
             if (!interrupted) animation.setNativeSequenceLayers({});

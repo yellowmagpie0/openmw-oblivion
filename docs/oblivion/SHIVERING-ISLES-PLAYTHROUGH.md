@@ -2383,3 +2383,31 @@ independent inspection of both saves found the two trap triggers,
 `043628` and `04362a`, still switched off after the cold replay.
 The Experiment Chambers save has SHA-256
 `048564eb015868019987a199a418ebc6c145648965a7cde26f1dc6292a34ccd0`.
+
+## Anya and Kithlan's morning court
+
+Bendu sold the Talisman of Abetment and a Brass Topaz Ring to Seed-Neeus
+in Chorrol and bought one Strong Potion of Personality from Angalmo
+for 223 gold. He returned to Dementia through the Strange Door and
+waited until court. The campaign save with the purchased potion,
+`ShiveringIslesAnyaPotionAtCourt329`, has SHA-256
+`5d12ae6244a1a9b9a9e447cd12e2a65d7016c38396c44f37ce327b7a8a719c52`.
+
+Anya and Kithlan's daytime packages reported arrival at court, but
+both actors were still beside their bed. Cold replays 333 and 334
+loaded the same campaign save, let both characters settle into sleep,
+and waited eight hours through the normal wait menu. The old build
+left Anya about 2,983 units from her court chair. The repaired build
+skipped the old furniture exit after the schedule had already moved
+her and seated her within 39 units of that chair. Kithlan likewise
+moved from the bedroom to court. Both output saves kept *Ritual of
+Dementia* at stage 10.
+
+The baseline save SHA-256 is
+`77954178041ac4367d6c7fe9ca8cca1eafc13e810214b0c1bae856b1cc0bbfbd`.
+The corrected save, `ShiveringIslesAnyaCourtAfterWaitFixed334`,
+has SHA-256
+`255941a2d641c2141918124fa3a601d8efb4faf89f37a13d96545aa622ad9f66`.
+Runtime
+`b33459072a471b632f6f2c8f32f1f5e3d60926821a95dfc5c1e03920fecf26a3`
+passed all 2,451 engine tests in `court-furniture-rest-01/verification.json`.
