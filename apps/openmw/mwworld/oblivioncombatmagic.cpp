@@ -2468,6 +2468,32 @@ namespace MWWorld
         return true;
     }
 
+    const ESM4::SpellEffect* resolveOblivionVoiceOfSheogorath(const ESM4::Enchantment& enchantment)
+    {
+        if (enchantment.mFormKey != sVoiceOfSheogorath || (enchantment.mFlags & ESM4::Rec_Deleted) || !enchantment.mData
+            || enchantment.mData->mType != 1 || enchantment.mEffects.size() != 1)
+            return nullptr;
+        const auto& effect = enchantment.mEffects.front();
+        return effect.mId == ESM::fourCC("SEFF") && effect.mRange == 2 && effect.mArea > 0
+                && effect.mDuration > 0 && effect.mMagnitude == 0 && effect.mScriptEffect
+                && effect.mScriptEffect->mScript == sVoiceOfSheogorathScript
+                && effect.mScriptEffect->mVisualEffect == ESM::fourCC("STRP")
+                && effect.mScriptEffect->mFlags == 0 ? &effect : nullptr;
+    }
+
+    static std::optional<OblivionTargetDamage> resolveStaffProjectile(
+        const ESMStore& store, const ESM4::Enchantment& enchantment, const OblivionScriptManager* scripts)
+    {
+        if (const auto* effect = resolveOblivionVoiceOfSheogorath(enchantment))
+        {
+            const auto* visual = ingredientEffectDefinition(store, *effect->mScriptEffect->mVisualEffect);
+            if (visual && scripts && scripts->supportsVoiceOfSheogorath())
+                return resolveUtilityProjectile(*visual, *effect, 0);
+            return {};
+        }
+        return resolveTargetDamage(store, enchantment.mEffects, true, true);
+    }
+
     std::optional<OblivionStaffCastInputs> resolveOblivionStaffCastInputs(
         const ESMStore& store, const ESM4::Weapon& weapon, const OblivionScriptManager* scripts)
     {
@@ -2481,7 +2507,7 @@ namespace MWWorld
         const auto* enchantment = store.get<ESM4::Enchantment>().search(weapon.mEnchantment);
         if (!enchantment || (enchantment->mFlags & ESM4::Rec_Deleted) || !enchantment->mData
             || enchantment->mData->mType != 1) return {};
-        const auto damage = resolveTargetDamage(store, enchantment->mEffects, true, true);
+        const auto damage = resolveStaffProjectile(store, *enchantment, scripts);
         if (!damage) return {};
         return OblivionStaffCastInputs{enchantment->mFormKey,
             static_cast<float>(enchantment->mData->mCost), static_cast<float>(weapon.mEnchantmentPoints), *damage};
@@ -2533,6 +2559,8 @@ namespace MWWorld
         const float charge = rawCharge == -1 ? inputs->mMaximumCharge : rawCharge;
         if (!std::isfinite(charge) || charge < chargeCost) return false;
         const bool player = actor == getPlayerPtr();
+        if (inputs->mDamage.mEffectCode == ESM::fourCC("SEFF") && !player)
+            return false;
         const auto casterKey = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
         osg::Vec3f position = actor.getRefData().getPosition().asVec3();
         position.z() += mPhysics->getRenderingHalfExtents(actor).z() * 1.5f;
@@ -3387,7 +3415,9 @@ namespace MWWorld
             const auto caster = projectile.mCaster == ESM::FormKey::dynamic("player", 1) ? player
                 : mOblivionAi ? mOblivionAi->resolveReference(projectile.mCaster) : Ptr();
             const bool execution = isExecutionShock(projectile.mCaster, projectile.mSource);
-            if (projectile.mEffectCode == ESM::fourCC("SEFF") || execution)
+            const bool scripted = projectile.mEffectCode == ESM::fourCC("SEFF");
+            const bool staffScript = scripted && projectile.mCaster == ESM::FormKey::dynamic("player", 1);
+            if ((scripted && !staffScript) || execution)
             {
                 // These scripted scenes name their recipient explicitly. Keep
                 // the visual flight aimed at that actor as the scene runs.
@@ -3446,6 +3476,22 @@ namespace MWWorld
             const osg::Vec3f to(next.mPosition[0], next.mPosition[1], next.mPosition[2]);
             const auto hit = mPhysics->castRay(from, to, caster.isEmpty() ? std::vector<ConstPtr>{} : std::vector<ConstPtr>{caster},
                 {}, 0xff, MWPhysics::CollisionType_Projectile);
+            if (staffScript && hit.mHit)
+            {
+                const auto serial = it->first;
+                const auto cell = projectile.mCell;
+                const auto* enchantment = mStore.get<ESM4::Enchantment>().search(projectile.mSource);
+                const auto* effect = enchantment ? resolveOblivionVoiceOfSheogorath(*enchantment) : nullptr;
+                it = projectiles.erase(it);
+                if (effect && mOblivionScriptManager && caster == player)
+                    for (const auto& recipient : areaRecipients(mStore, cell, hit.mHitPos,
+                             feetToGameUnits(static_cast<float>(effect->mArea)), hit.mHitObject, caster))
+                        if (recipient != player && mOblivionScriptManager->dispatchVoiceOfSheogorath(
+                            enchantment->mFormKey, *effect, recipient))
+                            Log(Debug::Info) << "TES4 Voice of Sheogorath impact: id=" << serial
+                                             << " target=" << actorKey(recipient).serialize();
+                continue;
+            }
             const ESM4::SpellEffect* instantArea = nullptr;
             const bool environmental = !caster.isEmpty() && caster.getType() == ESM::REC_ACTI4;
             if (environmental)
@@ -4069,7 +4115,7 @@ namespace MWWorld
             else if (const auto* enchantment = mStore.get<ESM4::Enchantment>().search(projectile.mSource);
                 enchantment && !(enchantment->mFlags & ESM4::Rec_Deleted)
                 && enchantment->mData && enchantment->mData->mType == 1)
-                damage = resolveTargetDamage(mStore, enchantment->mEffects, true, true);
+                damage = resolveStaffProjectile(mStore, *enchantment, getOblivionScriptManager());
             if (projectile.mEffectCode == ESM::fourCC("CHRM"))
             {
                 const auto playerKey = ESM::FormKey::dynamic("player", 1);

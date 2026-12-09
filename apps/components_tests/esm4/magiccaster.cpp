@@ -40,6 +40,27 @@ TEST(ESM4MagicProjectile, SweptEndpointPreservesFlightAndStopsAtRange)
     EXPECT_THROW(invalid.validate(), std::invalid_argument);
 }
 
+TEST(ESM4MagicProjectile, VoiceOfSheogorathUsesPlayerEnchantmentWithoutMagnitude)
+{
+    ESM4::MagicProjectileState state;
+    state.mCaster = ESM::FormKey::dynamic("player", 1);
+    state.mSource = ESM::FormKey::content("Oblivion.esm", 0x04fd0b);
+    state.mCell = ESM::FormKey::content("Oblivion.esm", 0x012f56);
+    state.mEffectCode = ESM::fourCC("SEFF");
+    state.mVelocity = {0, 1000, 0};
+    state.mModel = "MagicEffects/soulTrap.NIF";
+    EXPECT_NO_THROW(state.validate());
+    auto invalid = state;
+    invalid.mMagnitude = 1;
+    EXPECT_THROW(invalid.validate(), std::invalid_argument);
+    invalid = state;
+    invalid.mSource = ESM::FormKey::content("Oblivion.esm", 0x070483);
+    EXPECT_THROW(invalid.validate(), std::invalid_argument);
+    invalid = state;
+    invalid.mCaster = ESM::FormKey::content("Oblivion.esm", 0x015640);
+    EXPECT_THROW(invalid.validate(), std::invalid_argument);
+}
+
 TEST(ESM4CombatSpellPower, ReplaysOriginalPlayerCasterPowerAndRejectsUnrepresentableOutputs)
 {
     unsigned finite = 0, rejected = 0;

@@ -5596,6 +5596,17 @@ class MagicProjectile88Tests(unittest.TestCase):
         state['native_magic_projectiles'] = []
         self.assertNotIn('native_magic_projectiles', state_io.decode_payload(state_io.encode_payload(state)))
 
+    def test_voice_of_sheogorath_flight_keeps_the_player_enchantment_binding(self):
+        state = self.make_state()
+        projectile = state['native_magic_projectiles'][0]
+        projectile.update(source='content:oblivion.esm:04fd0b', effect_code=int.from_bytes(b'SEFF', 'little'),
+                          magnitude=0., model='MagicEffects/soulTrap.NIF')
+        decoded = state_io.decode_payload(state_io.encode_payload(state))
+        self.assertEqual(decoded['native_magic_projectiles'], state['native_magic_projectiles'])
+        projectile['source'] = 'content:oblivion.esm:070483'
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+
     def test_reused_identity_dangling_caster_and_invalid_flight_are_rejected(self):
         for edit in [{'id': 10}, {'caster': 'content:oblivion.esm:000999'},
                      {'velocity': [0., 0., 0.]}, {'position': [float('nan'), 0., 0.]},

@@ -1,6 +1,7 @@
 #include "oblivionscriptmanager.hpp"
 
 #include "../mwmechanics/oblivionmelee.hpp"
+#include "../mwmechanics/oblivionplayerhostility.hpp"
 #include "oblivionquestguidance.hpp"
 
 #include <components/settings/values.hpp>
@@ -10,6 +11,7 @@
 #include "oblivionhealthability.hpp"
 
 #include <components/esm4/loadspel.hpp>
+#include <components/esm4/loadench.hpp>
 #include "oblivioninteraction.hpp"
 #include "oblivionlevelled.hpp"
 #include "obliviongate.hpp"
@@ -2028,6 +2030,7 @@ namespace MWWorld
             }
             updateSummonHaskill(secondsPassed);
             updateHerdirTorture(secondsPassed);
+            updateStartFinishEffect(sVoiceOfSheogorathScript, ESM::FormKey::dynamic("player", 1), secondsPassed);
             updateMazaddhaAppointment();
             if (const auto quest = mQuests.find(sLadyOfParanoia);
                 quest != mQuests.end() && quest->second.mRunning && quest->second.mStage == 130)
@@ -2575,7 +2578,17 @@ namespace MWWorld
 
     bool OblivionScriptManager::supportsHerdirTorture() const
     {
-        const auto found = mScripts.find(sHerdirTortureScript);
+        return supportsStartFinishEffect(sHerdirTortureScript);
+    }
+
+    bool OblivionScriptManager::supportsVoiceOfSheogorath() const
+    {
+        return supportsStartFinishEffect(sVoiceOfSheogorathScript);
+    }
+
+    bool OblivionScriptManager::supportsStartFinishEffect(const ESM::FormKey& script) const
+    {
+        const auto found = mScripts.find(script);
         if (found == mScripts.end() || found->second->mUnit.mContext != ObScript::ExecutionContext::Effect)
             return false;
         const auto& entries = found->second->mEntryPoints;
@@ -2604,6 +2617,29 @@ namespace MWWorld
         return true;
     }
 
+    bool OblivionScriptManager::dispatchVoiceOfSheogorath(
+        const ESM::FormKey& source, const ESM4::SpellEffect& effect, const Ptr& target)
+    {
+        requireMutableRuntime();
+        if (!mWorld.getScriptsEnabled() || target.isEmpty() || !target.getRefData().isEnabled()
+            || !target.getClass().isActor() || target.getClass().getCreatureStats(target).isDead()
+            || !supportsVoiceOfSheogorath())
+            return false;
+        const auto program = mScripts.at(sVoiceOfSheogorathScript);
+        const auto actor = keyFor(target);
+        auto& instance = instanceFor(*program, actor);
+        if (instance.mTimedEffect)
+        {
+            instance.mTimedEffect->mRemainingSeconds = std::max(instance.mTimedEffect->mRemainingSeconds,
+                double(effect.mDuration));
+            return true;
+        }
+        instance.mLocals = ObScript::VirtualMachine::makeLocals(*program);
+        instance.mTimedEffect = ESM4::RuntimeTimedScriptEffect{source, double(effect.mDuration)};
+        execute(program, actor, actor, sScriptEffectStart, ESM::FormKey::dynamic("player", 1));
+        return true;
+    }
+
     void OblivionScriptManager::updateHerdirTorture(double secondsPassed)
     {
         const auto found = mScripts.find(sHerdirTortureScript);
@@ -2619,6 +2655,15 @@ namespace MWWorld
             if (keyFromValue(target))
                 storeScriptLocal(sLadyOfParanoia, "HerdirTarget", target);
         }
+        updateStartFinishEffect(sHerdirTortureScript, sHerdirReference, secondsPassed);
+    }
+
+    void OblivionScriptManager::updateStartFinishEffect(
+        const ESM::FormKey& script, const ESM::FormKey& caster, double secondsPassed)
+    {
+        const auto found = mScripts.find(script);
+        if (found == mScripts.end())
+            return;
         const auto program = found->second;
         const auto unit = program->mUnit.serialize();
         for (auto it = mInstances.lower_bound(InstanceKey{ unit, {} }); it != mInstances.end() && it->first.mUnit == unit;)
@@ -2632,7 +2677,7 @@ namespace MWWorld
                 continue;
             }
             const auto victim = it->first.mContext;
-            execute(program, victim, victim, sScriptEffectFinish, sHerdirReference);
+            execute(program, victim, victim, sScriptEffectFinish, caster);
             it = mInstances.erase(it);
         }
     }
@@ -3238,6 +3283,11 @@ namespace MWWorld
     bool OblivionScriptManager::isGhost(const ESM::FormKey& actor) const
     {
         return actorFlag(actor, "obscript.ghost");
+    }
+
+    bool OblivionScriptManager::isActorAiDisabled(const ESM::FormKey& actor) const
+    {
+        return actorFlag(actor, ActorAiDisabledKey);
     }
 
     float OblivionScriptManager::scriptedActorAlpha(const ESM::FormKey& actor) const
@@ -5493,6 +5543,23 @@ namespace MWWorld
             trace("setactoralpha actor=" + keyFor(actor).serialize() + " value=" + std::to_string(alpha));
             return std::int64_t(0);
         }
+        if (name == "setactorsai")
+        {
+            const auto key = objectKey();
+            const auto base = mWorld.getOblivionReferenceBaseKey(key);
+            if (base && (mStore.search<ESM4::Npc>(*base) || mStore.search<ESM4::Creature>(*base)))
+                if (auto* state = referenceState(key))
+                {
+                    // The original 0x506de0 stores the enable byte directly on the actor.
+                    const bool enabled = ObScript::asInteger(argument(0)) != 0;
+                    if (enabled)
+                        state->mCustomState.erase(ActorAiDisabledKey);
+                    else
+                        state->mCustomState[ActorAiDisabledKey] = true;
+                    trace("setactorsai actor=" + key.serialize() + " enabled=" + std::to_string(enabled));
+                }
+            return std::int64_t(0);
+        }
         if (name == "setunconscious" || name == "setghost")
         {
             const char* flag = name == "setghost" ? "obscript.ghost" : "obscript.unconscious";
@@ -5713,6 +5780,12 @@ namespace MWWorld
         if (name == "isincombat")
         {
             return std::int64_t(mWorld.isOblivionInCombat(objectKey()).value_or(false));
+        }
+        if (name == "getshouldattack")
+        {
+            const auto target = keyFromValue(argument(0));
+            return std::int64_t(target
+                ? MWMechanics::oblivionFightScore(mWorld, objectPtr(), ptrFor(*target)).value_or(0) : 0);
         }
         if (name == "getcombattarget")
         {
@@ -6999,6 +7072,11 @@ namespace MWWorld
                     && std::ranges::find(state.mNativeActorValues, saved.mContext, &ESM4::RuntimeActorValues::mActor)
                         != state.mNativeActorValues.end())
                     effect = resolveOblivionHerdirTorture(*spell);
+                if (program.mUnit.mOwner == sVoiceOfSheogorathScript && supportsVoiceOfSheogorath()
+                    && std::ranges::find(state.mNativeActorValues, saved.mContext, &ESM4::RuntimeActorValues::mActor)
+                        != state.mNativeActorValues.end())
+                    if (const auto* enchantment = mStore.search<ESM4::Enchantment>(timed->mSource))
+                        effect = resolveOblivionVoiceOfSheogorath(*enchantment);
                 if (!effect || saved.mLocals.size() != oldLocals.size()
                     || !(timed->mRemainingSeconds >= 0 && timed->mRemainingSeconds <= effect->mDuration))
                     throw std::invalid_argument("Saved timed script effect no longer matches its spell");

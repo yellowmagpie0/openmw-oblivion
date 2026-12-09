@@ -515,6 +515,8 @@ namespace MWMechanics
             || actor == world.getPlayerPtr())
             return false;
         const auto key = actor.getCellRef().getFormKey();
+        if (const auto* scripts = nativeWorld->getOblivionScriptManager(); scripts && scripts->isActorAiDisabled(key))
+            return false;
         if (nativeWorld->hasOblivionCombatController(key).value_or(false))
             return false;
         const auto* values = combat->findActorValues(key);
@@ -687,8 +689,10 @@ namespace MWMechanics
             std::fill(std::begin(movement.mRotation), std::end(movement.mRotation), 0.f);
         }
         const auto* life = combat->findActorLife(key);
+        const auto* scripts = nativeWorld->getOblivionScriptManager();
         if (!enabled || (!engaged && !retreating) || !values || !life || life->mPhase != ESM4::ActorLifePhase::Alive
             || values->mProcess != ESM4::ActorValueProcess::Active || ai->isRestrained(actor)
+            || (scripts && scripts->isActorAiDisabled(key))
             || ai->isRidingHorse(actor) || oblivionParalyzed(world, actor) || oblivionKnockedState(world, actor) != 0)
         {
             combat->clearMeleeAiIntent(key);

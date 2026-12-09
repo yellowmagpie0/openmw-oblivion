@@ -3362,3 +3362,28 @@ SHA-256 `4deb6f6c4e670434e3bbe4ae65a919df33eda9079c88ca46cd24488a4bd92440`.
 The save comparison and combat evidence are in
 `end-of-order-equipment-repaired-494.json`. All 2,455 engine tests and
 648 Python tests passed in `end-of-order-stock-engine-02`.
+
+### Voice of Sheogorath and the palace obelisks
+
+Bendu used the Blessing of Dementia to hold off the Knights while he
+fed three Hearts of Order into the southern obelisk. He retreated up
+the palace stairs, recovered, collected more Hearts, and defeated the
+northern priest with Dawnfang. The northern obelisk was reachable from
+its southwest side. An isolated original-game probe confirmed that the
+crystal also blocks activation from the farther west approach.
+
+The Staff of Sheogorath now delivers Voice of Sheogorath as an area
+projectile. Its timed script pacifies nearby Knights and restores their
+AI when the effect expires. It preserves the running script and actor AI
+state across a cold load. A separate original-game probe verified the
+start and expiry against two Knights. On the fork, the first courtyard
+cast affected five Knights and spent 1,000 charge. Bendu used the opening
+to place three Hearts in the northern obelisk. The quest advanced through
+stage 25, the Knight cleanup at stage 35, and Jyggalag's arrival at stage 40.
+
+The cold-load checkpoint `ShiveringIslesBothPalaceObelisksDisabled500`
+has SHA-256
+`52b23e3a892c2fb172b7545abc3e822d74fffe37e0cd7f427dc67383194d7b70`.
+The runtime audit is `voice-of-sheogorath-field-and-palace-obelisks-499-500.json`.
+All 2,455 engine, 3,374 component, and 649 Python tests passed in
+`voice-of-sheogorath-engine-01`.

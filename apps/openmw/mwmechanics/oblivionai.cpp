@@ -6394,6 +6394,9 @@ namespace MWMechanics
         {
             if (skipsLowProcess(mWorld.mStore, live.mState.mBase))
                 continue;
+            const auto* saved = savedReferenceState(live.mState.mActor);
+            if (saved && saved->mCustomState.contains(MWWorld::OblivionScriptManager::ActorAiDisabledKey))
+                continue;
             const auto loaded = live.mPlacedActorId.isZeroOrUnset() ? loadedPtrFor(live.mState.mActor)
                 : mWorld.mWorldModel.getPtr(live.mPlacedActorId);
             if (actorIncapacitated(mWorld.getOblivionCombatService(), live.mState.mActor, loaded,
@@ -8634,7 +8637,8 @@ namespace MWMechanics
             select(actor, live, true);
         else if (live.mNeedsSelection)
             select(actor, live);
-        if (const auto* scripts = mWorld.getOblivionScriptManager(); scripts && scripts->isUnconscious(live.mState.mActor))
+        if (const auto* scripts = mWorld.getOblivionScriptManager(); scripts
+            && (scripts->isUnconscious(live.mState.mActor) || scripts->isActorAiDisabled(live.mState.mActor)))
         {
             stopMovement(actor);
             return false;

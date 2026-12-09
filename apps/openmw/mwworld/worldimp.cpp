@@ -2528,6 +2528,7 @@ namespace MWWorld
                         || reference.mCustomState.contains("native.charm.spell")
                         || reference.mCustomState.contains("native.package.lock_projection_pending")
                         || reference.mCustomState.contains(OblivionScriptManager::NoRumorsKey)
+                        || reference.mCustomState.contains(OblivionScriptManager::ActorAiDisabledKey)
                         || reference.mCustomState.contains("obscript.unconscious")
                         || reference.mCustomState.contains("obscript.force_run")
                         || reference.mCustomState.contains("obscript.force_sneak")

@@ -47,12 +47,13 @@ namespace ESM4
             throw std::invalid_argument("native Elevate Magicka projectile requires a player caster");
         if (mEffectCode == ESM::fourCC("DEMO") && mCaster != ESM::FormKey::dynamic("player", 1))
             throw std::invalid_argument("native Demoralize projectile requires a player caster");
-        if ((mEffectCode == ESM::fourCC("CHML") || mEffectCode == ESM::fourCC("DSPL")
-                || mEffectCode == ESM::fourCC("SEFF"))
+        if ((mEffectCode == ESM::fourCC("CHML") || mEffectCode == ESM::fourCC("DSPL"))
             && mCaster == ESM::FormKey::dynamic("player", 1))
             throw std::invalid_argument("scripted utility projectile requires a nonplayer caster");
-        if (mEffectCode == ESM::fourCC("SEFF") && mMagnitude != 0.f)
-            throw std::invalid_argument("instant scripted projectile cannot carry magnitude");
+        if (mEffectCode == ESM::fourCC("SEFF")
+            && (mMagnitude != 0.f || ((mCaster == ESM::FormKey::dynamic("player", 1))
+                != (mSource == ESM::FormKey::content("oblivion.esm", 0x04fd0b)))))
+            throw std::invalid_argument("invalid scripted projectile source, caster, or magnitude");
         for (float value : mPosition)
             if (!std::isfinite(value)) throw std::invalid_argument("nonfinite magic projectile position");
         double speedSquared = 0;

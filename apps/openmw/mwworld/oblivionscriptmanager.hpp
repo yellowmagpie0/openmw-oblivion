@@ -134,6 +134,8 @@ namespace MWWorld
         const ESM4::Reference* resolveRandomOblivionGate(const ESM4::Reference& entrance);
         bool isUnconscious(const ESM::FormKey& actor) const;
         bool isGhost(const ESM::FormKey& actor) const;
+        static constexpr char ActorAiDisabledKey[] = "obscript.actor_ai_disabled";
+        bool isActorAiDisabled(const ESM::FormKey& actor) const;
         static constexpr char ActorAlphaKey[] = "obscript.actor_alpha";
         float scriptedActorAlpha(const ESM::FormKey& actor) const;
         bool isScriptActivating(const ESM::FormKey& key) const { return mSuppressedActivations.contains(key); }
@@ -164,6 +166,8 @@ namespace MWWorld
         bool supportsSummonHaskill() const;
         void dispatchSummonHaskill(const ESM4::SpellEffect& effect);
         bool dispatchHerdirTorture(const ESM4::SpellEffect& effect, const Ptr& target);
+        bool supportsVoiceOfSheogorath() const;
+        bool dispatchVoiceOfSheogorath(const ESM::FormKey& source, const ESM4::SpellEffect& effect, const Ptr& target);
         void updateCreatureWaterHealing(const Ptr& actor, bool alive);
         bool supportsScriptedWeaponPoison(const ESM4::Potion& potion) const;
         void dispatchScriptedWeaponPoison(const ESM::FormKey& poison, const Ptr& target, const Ptr& caster);
@@ -347,6 +351,8 @@ namespace MWWorld
         void updateSummonHaskill(double secondsPassed);
         bool supportsHerdirTorture() const;
         void updateHerdirTorture(double secondsPassed);
+        bool supportsStartFinishEffect(const ESM::FormKey& script) const;
+        void updateStartFinishEffect(const ESM::FormKey& script, const ESM::FormKey& caster, double secondsPassed);
         void resumeObeliskActivations();
         void resumeGatekeeperAssembly();
         void updateMazaddhaAppointment();
