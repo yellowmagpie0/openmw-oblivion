@@ -3313,3 +3313,13 @@ The save audit is `roots-dementia-gnarl-recovered-487.json`.
 `cb6471f52d03d54241f3fcda3bf1caa203057833600da8bf8963f90f7597e810`.
 All 2,455 engine tests and 648 Python tests passed in
 `roots-routes-engine-01`.
+
+Bendu also tested Root Door 019ECD from the reverse side. The original
+game offered the door prompt. In the fork, the activation ray could hit
+the static Root Hall Skin Doorway instead. The fork now resolves that
+frame to its usable door when both share a position.
+
+Replay 489 reopened the closed door from the reverse side and crossed
+it by walking. `ShiveringIslesDementiaReverseDoorCrossed489` has SHA-256
+`0c3d4d79eed9db26ea9fa6666c4de0fdd227c9c0da9169658026fbe30a28950c`.
+The audit is `roots-dementia-reverse-door-489.json`.

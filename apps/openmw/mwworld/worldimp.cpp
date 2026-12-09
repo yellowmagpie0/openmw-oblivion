@@ -10715,6 +10715,21 @@ namespace MWWorld
         if (mGameProfile == ESM::GameProfile::Oblivion && !inGui && !focusObject.isEmpty()
             && !focusObject.getClass().hasToolTip(focusObject))
         {
+            const ESM::FormKeyResolver resolver(mContentFiles);
+            const auto rootDoorFrame = resolver.toFormId(ESM::FormKey::content("Oblivion.esm", 0x044c8e));
+            if (rootDoorFrame && focusObject.getCellRef().getRefId() == *rootDoorFrame)
+            {
+                // The static Root Hall Skin Doorway shares the hinged leaf's origin.
+                // A ray can hit its skin before the usable door, especially from behind.
+                const auto origin = focusObject.getRefData().getPosition().asVec3();
+                focusObject.getCell()->forEachType<ESM4::Door>([&](const Ptr& door) {
+                    if (door.mRef->isDeleted() || !door.getRefData().isEnabled() || !door.getClass().hasToolTip(door)
+                        || door.getRefData().getPosition().asVec3() != origin)
+                        return true;
+                    focusObject = door;
+                    return false;
+                });
+            }
             // The visual pieces of these fixtures overlap their named activators.
             // Keep the surface hit's distance for the activation pick.
             static const std::pair<ESM::FormKey, ESM::FormKey> focusProxies[] = {
@@ -10727,7 +10742,7 @@ namespace MWWorld
             {
                 if (focusObject.getCellRef().getFormKey() != surface)
                     continue;
-                if (const auto id = ESM::FormKeyResolver(mContentFiles).toFormId(activator))
+                if (const auto id = resolver.toFormId(activator))
                 {
                     const Ptr target = mWorldModel.getPtr(*id);
                     if (!target.isEmpty() && !target.mRef->isDeleted() && target.getRefData().isEnabled()
