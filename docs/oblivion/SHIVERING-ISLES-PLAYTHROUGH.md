@@ -9,12 +9,11 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough restored both pools, imbued the Staff of
-Sheogorath, shut down both palace obelisks, and defeated Jyggalag.
-Resume `ShiveringIslesJyggalagSpeechComplete504` at *The End of Order*
-stage 195 and *The Prince of Madness* stage 5. Speak with Haskill,
-leave the Palace Grounds, and cross the Strange Door to Niben Bay.
-The alternate Brellach course remains open.
+The Mania course reached *The End of Order* stage 255, completed
+*The Prince of Madness* at stage 6, and crossed the Strange Door
+into Cyrodiil. `ShiveringIslesReturnedToCyrodiil504` is the final
+campaign checkpoint, confirmed by cold replay 507. The Brellach
+course and the branches below remain open.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -3418,3 +3417,21 @@ Madness*. `ShiveringIslesJyggalagSpeechComplete504` has SHA-256
 
 All 2,456 engine, 3,374 component, and 649 Python tests passed in
 `jyggalag-combined-engine-02`.
+
+### The Prince of Madness and the Strange Door
+
+Bendu crossed the reopened Door to Bliss after Jyggalag's speech. The
+battle cleanup reached stage 255. Haskill asked to speak in the palace,
+so Bendu returned through the grounds and entered the throne room by
+its eastern door. Haskill's audience completed *The Prince of Madness*
+at stage 6. Bendu heard his duties and received Sheogorath's Protection
+(04BD29) and Manipulate Weather (05DD22).
+
+Bendu used the Isles atlas to travel to the Door to Cyrodiil marker in
+the Fringe. Ordinary activation of the Strange Door (078C6C) took him
+to the Niben Bay island in Tamriel. `ShiveringIslesReturnedToCyrodiil504`
+has SHA-256
+`4400457559df3aba482d7e9f9b1fe7134dbf98dc44db9fcfabc292f8260644ab`.
+Cold replay 507 preserved the Tamriel arrival, both quest stages, and
+both powers. The save boundaries and quest audit are in
+`prince-of-madness-and-return-to-cyrodiil-504.json`.
