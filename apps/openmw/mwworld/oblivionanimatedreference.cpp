@@ -59,18 +59,23 @@ namespace MWWorld
 
     bool isOblivionAnimatedReferenceAsset(Nif::FileView file)
     {
-        unsigned bodies = 0;
+        unsigned keyframedBodies = 0;
         for (std::size_t i = 0; i < file.numRecords(); ++i)
             if (const auto* body = dynamic_cast<const Nif::bhkRigidBody*>(file.getRecord(i)))
             {
-                if (body->mInfo.mMass == 0 && body->mInfo.mMotionType == Nif::HkMotionType::Motion_Fixed)
+                const auto motion = body->mInfo.mMotionType;
+                if (body->mInfo.mMass == 0 && motion == Nif::HkMotionType::Motion_Fixed)
                     continue;
-                if (!std::isfinite(body->mInfo.mMass) || body->mInfo.mMass <= 0
-                    || body->mInfo.mMotionType != Nif::HkMotionType::Motion_Keyframed)
+                if (!std::isfinite(body->mInfo.mMass) || body->mInfo.mMass <= 0)
                     return false;
-                ++bodies;
+                if (motion == Nif::HkMotionType::Motion_Keyframed)
+                    ++keyframedBodies;
+                // The crumbling ruin door includes a BoxInertia piece alongside
+                // its keyframed pieces. They enter the same physics release.
+                else if (motion != Nif::HkMotionType::Motion_BoxInertia)
+                    return false;
             }
-        return bodies > 1;
+        return keyframedBodies > 1;
     }
 
     namespace

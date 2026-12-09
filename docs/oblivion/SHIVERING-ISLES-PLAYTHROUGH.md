@@ -9,11 +9,11 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough has reached Knifepoint Hollow. Resume
-`ShiveringIslesSymbolsCrystalConsumedBlocked427` at stage 30 of
-*Symbols of Office*. The script consumed the Knifepoint Crystal and
-marked Dyus's door destroyed. Its collision still prevents access.
-The alternate Brellach course remains open.
+The Mania playthrough reached Dyus in Knifepoint Hollow. Resume
+`ShiveringIslesSymbolsDyusCommission433` at stage 50 of *Symbols
+of Office*. Dyus sent Bendu to Howling Halls for Ciirta's eye and to
+Milchar for a branch from the Tree of Shades. The alternate Brellach
+course remains open.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -3052,3 +3052,28 @@ the crystal to the save that records the door as destroyed with the
 animation at its endpoint. `ShiveringIslesSymbolsCrystalConsumedBlocked427`
 has SHA-256
 `f50b36a300681e8e15e5355a50f6553a3b5776bead5536212a7feb0443dc68b1`.
+
+Original Oblivion broke the door into separate bodies and allowed
+Bendu to cross it with ordinary movement at stage 30. The isolated
+probe is `original-isles-knifepoint-door-432`. The winning
+`RuinsDoorFallApart.NIF` has 15 keyframed Havok pieces and one
+`BoxInertia` piece. The existing physics release rejected the entire
+door because of the last piece. The fix admits that motion type when
+the model also has multiple keyframed bodies.
+
+Replay 433 opened the intact door with the crystal, released all 16
+bodies, and walked through to Dyus. Replay 434 loaded the old stage-30
+save and walked through without a crystal or another activation.
+Replay 435 cold-loaded the released bodies from replay 433 and walked
+back across the doorway. The decoded saves in
+`symbols-crystal-door-released-state-433-435.json` retain the destroyed
+state and 16 bodies. The cold crossing save
+`ShiveringIslesSymbolsCrystalColdRecrossed435` has SHA-256
+`a891551ad598e0972bfe2ed5110263edf931f02ee7ed0d3177c188e71ec88926`.
+
+All 2,455 engine tests passed in
+`knifepoint-door-engine-01/verification.json`. The tested source
+fingerprint is
+`6662e751c2a1117640ee1a3cde3aaa8eb8c0ec31ac2425b5be298fb4c9a77b43`.
+The replay 433 executable SHA-256 is
+`6f950fa87f8a06c3ca59d01f47a2c13400c7cada6630adf7d614f6b5de379b79`.

@@ -127,6 +127,24 @@ namespace
         EXPECT_TRUE(MWWorld::isOblivionAnimatedReferenceAsset(file));
     }
 
+    TEST(AnimatedReferenceAsset, BoxInertiaChunkCanAccompanyKeyframedDoorPieces)
+    {
+        Nif::NIFFile file(VFS::Path::Normalized("ruinsdoorfallapart.nif"));
+        auto chunk = std::make_unique<Nif::bhkRigidBody>();
+        chunk->mInfo.mMass = 500;
+        chunk->mInfo.mMotionType = Nif::HkMotionType::Motion_BoxInertia;
+        file.mRecords.push_back(std::move(chunk));
+        EXPECT_FALSE(MWWorld::isOblivionAnimatedReferenceAsset(file));
+        for (int i = 0; i < 2; ++i)
+        {
+            auto piece = std::make_unique<Nif::bhkRigidBody>();
+            piece->mInfo.mMass = 500;
+            piece->mInfo.mMotionType = Nif::HkMotionType::Motion_Keyframed;
+            file.mRecords.push_back(std::move(piece));
+        }
+        EXPECT_TRUE(MWWorld::isOblivionAnimatedReferenceAsset(file));
+    }
+
     TEST_P(RagdollSchedulerTest, AnchoredScenerySwingsAndRestoresWithoutReleasingAnchor)
     {
         NifBullet::NativeDynamicsWorld world(&mDispatcher, &mBroadphase, &mSolver, &mConfiguration);
