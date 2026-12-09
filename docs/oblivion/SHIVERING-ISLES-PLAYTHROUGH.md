@@ -25,10 +25,11 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoCommanderCounterattack515.omwsave`
-in the Shivering Isles evidence directory. Cross the upper Fane and
-report after the collapse. Shelden's refusal reached stage 80 in replay
-299. Its return to the commander remains open.
+`campaign-checkpoints/ShiveringIslesUdicoManuallyOpenedPassage515.omwsave`
+in the Shivering Isles evidence directory. Bendu is past the first
+locked gate in Xeddefen. Cross the upper Fane and report after the
+collapse. Shelden's refusal reached stage 80 in replay 299. Its return
+to the commander remains open.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3511,3 +3512,19 @@ The stage 35 save and live state match in
 opening Knights and all nine wave Knights dead, and the normal
 victory and briefing stages completed. The archived save has SHA-256
 `49931d8baa7a49b2aa1ebaff393bb925026c69faff8b987e6b0521c19bca44e2`.
+
+## Xeddefen's first gate without the key
+
+Bendu slipped past the outer patrols and entered Xeddefen through
+`0181ba`, reaching *Retaking the Fringe* stage 45. In the earlier
+Mania course the Priest of Order's key opened the first metal gate
+`01706e`. Replay 515 reached the gate after leaving the key behind.
+Bendu broke two picks, then set both tumblers through the manual
+lockpicking menu. The gate opened and he walked through it to the
+lower stairs.
+
+The archive `ShiveringIslesUdicoManuallyOpenedPassage515` matches
+the live state in `xeddefen-manual-entry-515.json`. It records stage
+45, the unlocked gate, seven remaining picks, and no Xeddefen Key.
+Its SHA-256 is
+`f7477961543c9823d47bda03b0d39396cea567acc3ef4fe92efa11f4d818ab63`.
