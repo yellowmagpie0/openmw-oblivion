@@ -9,10 +9,11 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania playthrough recovered all four ingredients for Relmyna.
-Resume `ShiveringIslesAllGatekeeperComponents348` in
-`isles-caverns-breath-exit-cold-348` to leave the Natatorium and
-return to Relmyna through Xaselm's secret entrance.
+The Mania playthrough left the Gardens with all four ingredients.
+Resume `ShiveringIslesGardensExited351` in
+`isles-gardens-return-retry-351`, rest outside, and follow the
+Fringe road back to the Gates of Madness. Then return to Relmyna
+through Xaselm's secret entrance.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The handoffs are
@@ -2543,3 +2544,17 @@ both journal stages 30 and 60.
 required item, all four collection stages, and the instruction to
 return to Relmyna. Its SHA-256 is
 `30f7320008e56867810a5c96268f8e649b4034550650ca8ab0f9db11a595889b`.
+
+## Leaving the Gardens with the ingredients
+
+Bendu returned through the Natatorium door `0444f0`. In the Gardens
+he opened roots `045a20` and `04491a` using their return-side pull pods
+`045a22` and `04491b`. A cold load preserved the opened gates. After
+defeating the flesh atronach on the central path, Bendu crossed roots
+`044919`, which remained open from the outbound leg, and returned
+to the Fringe through door `01b5c0`.
+
+`ShiveringIslesGardensExited351` places Bendu outside the Gardens
+in the Ordered Fringe. It preserves stage 60, one of each ingredient,
+and the three gates in their fully open positions. Its SHA-256 is
+`78de205d69cbef8f783077da25718748b792fa8091f68b648213c23fc1b9aa9a`.
