@@ -41,7 +41,8 @@ first. Both revolt outcomes yielded Ciirta's eye. Dyus made the staff.
 Haskill named Thadon as the suspected traitor. Bendu headed west
 first and cleansed both pools, killing Thadon last. He imbued the staff
 and heard Jansa's report. Thadon's replacement robe survived a cold
-load. Test killing him before the final priest.
+load. Killing him before the final priest also cleared both pools,
+including after a mid-fight reload. Continue the palace defense.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3626,6 +3627,28 @@ with the same mask on cold reload. Both saves matched live state.
   `2ff802c3c2bc12f0c66f5e4bb3fd42776ca99e9feb6b89e89937751a7182e658`.
 - `ShiveringIslesUdicoCold592` has SHA-256
   `2b564b258e24aec2db973ba49b042b8b1eb6548af77b93f5cfe81061a7a9804b`.
+
+### Defeating Thadon while the priests still fight
+
+Bendu called a Dark Seducer using his accession power. While she
+drew a priest back toward the entrance, he defeated the nearest priest
+and climbed the stairs to face Thadon. Thadon's death left the quest
+at 150. The Dementia pool remained corrupted, with one dead priest and
+two still alive. Bendu returned down the steps, defeated the second
+priest and found the last one on the entrance ramp.
+
+In replay 592 and on cold reload 594 after Thadon's death, the final
+priest activated 016D07. Stages 160 and 180 completed. Later requests
+for stage 50 left the journal at 180. Both pools were clean, both
+priest counts were three and the traitor flag recorded his death.
+All three saves matched their live snapshots.
+
+- `ShiveringIslesUdicoEarly592` has SHA-256
+  `b25945ff7e18c7c768627e591913365fa006fb4fd6a23b38737878ee7b0ec921`.
+- `ShiveringIslesUdicoPool592` has SHA-256
+  `4e6a433933582ae991688806057726df3fb42e73ea859f88a70c013427d4543c`.
+- `ShiveringIslesUdicoPool594` has SHA-256
+  `29cbad7bdf95522de38c9727ebe49da7c6211815d2bc70dd5cf4c7253af5a4b4`.
 
 ## Entering Pinnacle Rock
 
