@@ -13,7 +13,7 @@ The Mania course reached *The End of Order* stage 255, completed
 *The Prince of Madness* at stage 6, and crossed the Strange Door
 into Cyrodiil. `ShiveringIslesReturnedToCyrodiil504` is the final
 campaign checkpoint, confirmed by cold replay 507. The Dementia
-course disabled the southern obelisk in *The End of Order*.
+course tested each palace obelisk as the first shutdown.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The Dementia course followed Anya through Syl's
@@ -42,7 +42,8 @@ Haskill named Thadon as the suspected traitor. Bendu headed west
 first and cleansed both pools, killing Thadon last. He imbued the staff
 and heard Jansa's report. Thadon's replacement robe survived a cold
 load. Killing him before the final priest also cleared both pools,
-including after a mid-fight reload. Continue the palace defense.
+including after a mid-fight reload. Finish both shutdowns in one
+Dementia run and check the transition to Jyggalag.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3695,6 +3696,26 @@ matched the live snapshots.
   `6a7b3cc738d42ca1b2070f79d6d69563d38aed013c3b5506138efffb1b9c54eb`.
 - `ShiveringIslesUdicoJansa597` has SHA-256
   `993b675ca7950ca450ea4957188b13e9934539c024332748d4a2d0485547d295`.
+
+### Shutting down the northern obelisk first
+
+From the bridge fight in 597, Bendu intercepted the next Knight and
+defeated the northern priest on the ramp. Jansa and her party were
+still alive. Bendu took the second Heart and fought south to collect
+a third. The priest returned and killed Jansa on the way back.
+Bendu reached the northern obelisk and used the Staff to hold off
+reinforcements. All three Hearts were consumed, and the save recorded
+stage 24 without 23. Bendu died on the return trip. In 599 the other
+order reached the palace doors with stage 23 and one Heart remaining.
+The door explicitly required Bendu to stay outside and defend the palace.
+Each decoded save matched the live snapshot.
+
+- `ShiveringIslesUdicoRescue598` has SHA-256
+  `6e44692db210e3b75236a67c66cac99251c20408758bd0106afad0b6063a75fc`.
+- `ShiveringIslesUdicoNorthFirst598` has SHA-256
+  `072ca5ac9dddecb6812c94bd1862e93ac0c96913b0574c689a5880d38a71c41a`.
+- `ShiveringIslesUdicoRegroup599` has SHA-256
+  `72662715d358062df8a921ca4aa8730fc03b2012ad5341dafc48287dbacb7da7`.
 
 ## Entering Pinnacle Rock
 
