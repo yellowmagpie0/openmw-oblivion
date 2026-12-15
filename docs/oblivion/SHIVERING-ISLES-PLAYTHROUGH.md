@@ -25,7 +25,7 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoCapstone570.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoTones572.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
@@ -33,9 +33,9 @@ to Xaselm and rebuilt the Gatekeeper with a different set of body parts.
 After the attack he reported to Sheogorath. The Golden Saint messenger
 sent him to Issmi. Both ways into the Hall of Honor
 brought all three Saints inside at stage 25. Staada led Bendu to the Hall
-of Devotion. Bendu reached the Font of Rebirth alone. Restore the
-Wellspring and check all four escorts, including the warrior left in
-the Hall of Reverence, and the three warriors in the Font.
+of Devotion. Bendu reached the Font of Rebirth alone. All seven
+Saints revived at stage 54. Finish the fight and check the alternate
+order of clearing the chamber before ringing the chimes.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3293,6 +3293,31 @@ matched the live snapshot.
   `9a8baffb75221bd5d0fe3a2534c598345408de94c37fed854bad1720836b20dd`.
 - `ShiveringIslesUdicoDawnfang571` has SHA-256
   `4332d764a53a1678d30dfd62ceb41bbf0a75a872c80e241bc8e501e33379ade6`.
+
+### Restoring the Wellspring in Brellach
+
+In replay 571 Bendu put his armor in his pack. He ran the circuit
+with all five Knights present but was too far away to activate the
+chimes. Replay 572 continued with divided physics. Bendu set down
+his steel armor, shield and rusty axe by the entrance, reducing his
+load from 251 to 145 out of 275. He rang the northeast, northwest,
+southwest and southeast chimes from close range. The capstone script
+accepted the four tones within its original timer.
+
+The save after the fourth chime also resumed under default physics
+in replay 573. Both runs reached stage 54. The stage 54 save from
+572 shows all four water references enabled. Staada, Issmi, both
+escorts and all three local warriors were alive in the Font. Warrior
+01745e came from the Hall of Reverence. All five Knights were still
+alive and converged on Bendu in the southeast corner. Bendu died in
+both attempts. These checkpoints matched their live snapshots.
+
+- `ShiveringIslesUdicoLight572` has SHA-256
+  `757f6fbd875aa1eaed1e5aa9d7a08c52f8d079b8de63c3af2d0913a336538e6c`.
+- `ShiveringIslesUdicoTones572` has SHA-256
+  `b6ea3190635d51d1c39a02dbc98b6dbe0dd83b764f98f74d1b1e883e62d19305`.
+- `ShiveringIslesUdicoWellspring572` has SHA-256
+  `8e4aa8d264de1af1df4db1415d16d70dd674d6cdac3f12c168585a54b8692b28`.
 
 ## Entering Pinnacle Rock
 
