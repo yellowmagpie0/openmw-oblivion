@@ -25,7 +25,7 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoFontEntered570.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoCapstone570.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
@@ -3210,7 +3210,7 @@ The runtime comparison used binaries with SHA-256
 and `59b1f8d88edc160c22b1618dea0d34aa89d352266cd8c172c1f3426cf6035725`.
 The engine resolves the one-second absorb as a single transfer at
 contact. The headless test covers both health and magicka variants.
-Only Duskfang Superior has been verified in gameplay here.
+Replay 571 below verifies Dawnfang Superior in gameplay.
 
 ### Rescuing Staada and entering the Hall of Devotion
 
@@ -3269,6 +3269,30 @@ saves matched live state on the same build as replay 567.
   `63ace2320e6a8260b7184a5cae65d8394dcaf54a6d7c580613118800d45aa369`.
 - `ShiveringIslesUdicoFontEntered570` has SHA-256
   `eb22b7b3792e450de94b58e2f79dce756b7f86993dc8535e8112b74a46a0e7fd`.
+
+### The Font gates and Dawnfang Superior
+
+Gate 048b47 told Bendu to look elsewhere. He followed the lower
+passage under the bridge and climbed the opposite stairs. Button
+04955d opened gate 048b46, which in turn opened 048b47. The bridge
+Priest was Duskfang's twelfth kill. Bendu opened the metal door,
+defeated Knight 04940e and used button 04906c to raise gate 048b48.
+Approaching the frozen Wellspring advanced the quest to stage 53
+with all five Knights in the chamber alive.
+
+Cold replay 571 used divided physics and the same runtime as 570.
+After loading the Priest checkpoint, Bendu waited from 2 to 7 a.m.
+The game exchanged Duskfang Superior for Dawnfang Superior (07d436)
+and equipped it. Three hits against 04940e reduced the new blade's
+charge from 1,100 to 1,034 and earned its first kill. Each save below
+matched the live snapshot.
+
+- `ShiveringIslesUdicoFontPriest570` has SHA-256
+  `aceb21b67a82a778718382f0c19950687763450f9630b497dbf3b359340ee748`.
+- `ShiveringIslesUdicoCapstone570` has SHA-256
+  `9a8baffb75221bd5d0fe3a2534c598345408de94c37fed854bad1720836b20dd`.
+- `ShiveringIslesUdicoDawnfang571` has SHA-256
+  `4332d764a53a1678d30dfd62ceb41bbf0a75a872c80e241bc8e501e33379ade6`.
 
 ## Entering Pinnacle Rock
 
