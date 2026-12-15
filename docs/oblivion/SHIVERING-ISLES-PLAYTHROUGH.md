@@ -13,7 +13,7 @@ The Mania course reached *The End of Order* stage 255, completed
 *The Prince of Madness* at stage 6, and crossed the Strange Door
 into Cyrodiil. `ShiveringIslesReturnedToCyrodiil504` is the final
 campaign checkpoint, confirmed by cold replay 507. The Dementia
-course reached *The End of Order* stage 9.
+course reached the second palace obelisk in *The End of Order*.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The Dementia course followed Anya through Syl's
@@ -3649,6 +3649,31 @@ All three saves matched their live snapshots.
   `4e6a433933582ae991688806057726df3fb42e73ea859f88a70c013427d4543c`.
 - `ShiveringIslesUdicoPool594` has SHA-256
   `29cbad7bdf95522de38c9727ebe49da7c6211815d2bc70dd5cf4c7253af5a4b4`.
+
+### Leading the Mazken into the courtyard
+
+After defeating Thadon early, Bendu imbued the staff and asked what
+Jansa needed. He offered to lead the attack. This completed stages
+5, 6 and 9. Stage 8 sends the guards ahead and was absent as expected.
+On the earlier refusal route Jansa left first and Bendu followed
+through the Dementia exit. That save recorded 5, 6, 8, 9 and 10.
+
+In 592 Bendu tested the opposite exit. The Mania landing was still
+at stage 9. The courtyard approach triggered 10 and Jansa, her
+messenger and two guards joined him near the stairs. The second
+obelisk activated at 20. In 595 Bendu reloaded his pledge, healed
+and went through the Dementia door. He summoned a Flesh Atronach
+as the fighting reached the stairs. The first fallen Knight carried
+one Heart of Order. These saves matched their live snapshots.
+
+- `ShiveringIslesUdicoCourtyard589` has SHA-256
+  `4090df285e218e88cd69130046c2df87b58974bb866982ff997c88d21d8b856f`.
+- `ShiveringIslesUdicoLead592` has SHA-256
+  `5cff154f7de2c5c392b5e26adf1f0ce4e8dedaec1de8c49ba58d538c9341e9fd`.
+- `ShiveringIslesUdicoFollow592` has SHA-256
+  `b4160b66f92be5307759f4862fa96b344f256a69eb07c8b84267d88f8991037b`.
+- `ShiveringIslesUdicoBridge595` has SHA-256
+  `9327cf5df5a9319a1658ae9ee6f64bea84173c3fda47df482e9621768c86e043`.
 
 ## Entering Pinnacle Rock
 
