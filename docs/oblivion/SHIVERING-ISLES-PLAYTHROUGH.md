@@ -25,7 +25,7 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoManiaReturned581.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoThadonLast589.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
@@ -39,7 +39,8 @@ Bendu returned to New Sheoth Palace with all seven Saints alive.
 After accepting both trials from Dyus, Bendu took the Screaming Branch
 first. Both revolt outcomes yielded Ciirta's eye. Dyus made the staff.
 Haskill named Thadon as the suspected traitor. Bendu headed west
-first and cleansed the Pool of Mania. Head east to the Pool of Dementia.
+first and cleansed both pools, killing Thadon last. Before returning
+to the Font, check his missing robe and the opposite combat order.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3537,6 +3538,38 @@ The three saves matched their respective live snapshots.
   `52f950064b250c8b736bc0e42120db7412399cfc1800582b6e8ab34598a68a73`.
 - `ShiveringIslesUdicoManiaReturned581` has SHA-256
   `055947b4cb85ff85f600c4042d4e0d9f0a53df8c35a21583fed725ed32e42928`.
+
+### Restoring the traitor's taunts
+
+The eastern priest (019D77) requested stage 50 again. Bendu retained
+stage 150 and took a second Shard of Order. The gate at 019ECC spent
+one shard and enabled its linked path points. Beyond the gate Bendu
+saved before the fight with all three priests and Thadon alive.
+
+In replay 581 all three priests attacked and died without their
+`OnStartCombat Player` handlers running. The quest variable TraitorTalk
+remained zero. The engine now dispatches the event to the actor with
+the opponent as the action reference after publishing a new combat
+controller. Repeating StartCombat on it does not repeat the event.
+
+Cold replays 587 and 589 each ran all three handlers. Thadon's voiced
+taunts started while the priests were alive. In 589 Bendu killed the
+priests first. Thadon entered combat, drew his weapon and struck Bendu.
+His own StartCombat calls did not repeat his entry event. His death
+activated 016D07, setting stages 160 and 180. Both pool flags cleared,
+both priest counts reached three and TraitorTalk reached two. Each
+decoded save matched its live snapshot.
+
+- `ShiveringIslesUdicoTraitor581` has SHA-256
+  `e671510d7a00ec536455f3d0029bdec7ffc0ecfc8ad96ce69882e09745925ef6`.
+- `ShiveringIslesUdicoTaunt587` has SHA-256
+  `b6676a54ec34b9e715b9ef504e44fbd324d93487a15c059d08877d57449f2111`.
+- `ShiveringIslesUdicoThadonLast589` has SHA-256
+  `43bdf566c9552a94a638a3a4fabc527b18e52e4e7f824fda0318dd07363ef0d6`.
+
+The controller regression and all 2,464 engine tests passed in
+`combat585-engine/verification.json`. Thadon still had the Order
+Priest's Robe in inventory without wearing it in this run.
 
 ## Entering Pinnacle Rock
 

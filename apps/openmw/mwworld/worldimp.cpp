@@ -3161,7 +3161,13 @@ namespace MWWorld
         if (initial) mOblivionRuntimeState.swap(initial);
         mOblivionRuntimeState->mCombatControllers.swap(controllers);
         if (!current && admitted && !player)
+        {
             updateOblivionBoundEquipment(actor, true);
+            // Publish the controller before running scripts. The handler may
+            // query combat state or call StartCombat again on the same actor.
+            if (mOblivionScriptManager)
+                mOblivionScriptManager->dispatchObjectEvent(owner, "onstartcombat", target);
+        }
         return true;
     }
 

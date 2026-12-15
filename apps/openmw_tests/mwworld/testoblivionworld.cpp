@@ -38601,6 +38601,35 @@ TEST(OblivionWorldTest, CreatureGroupFindEngagesItsVisibleTargetAtCloseRange)
     EXPECT_EQ(world.getOblivionCombatTarget(hunterKey), preyKey);
 }
 
+TEST(OblivionWorldTest, StartCombatDispatchesPlayerFilteredEventOncePerController)
+{
+    NativeWorldFixture fixture(false, false, true,
+        "scn ActivationReceiver\nshort calls\nshort fighting\nBegin OnStartCombat Player\n"
+        "set calls to calls + 1\nset fighting to IsInCombat\nEnd\n");
+    setupCommonHitPlayer(fixture);
+    prepareNativeCombatCommandPlayer(fixture);
+    auto& world = fixture.mWorld;
+    auto actor = addNativeNpc(fixture, 0x900);
+    actor = actor.getCell()->moveTo(actor, world.getPlayerPtr().getCell());
+    world.getWorldModel().registerPtr(actor);
+    ASSERT_TRUE(world.activateOblivionActor(actor));
+    const auto player = world.getPlayerPtr();
+    ASSERT_TRUE(world.executeOblivionStartCombat(actor, actor));
+    EXPECT_TRUE(world.captureOblivionRuntimeState().mScriptInstances.empty());
+    for (int fight = 1; fight <= 2; ++fight)
+    {
+        ASSERT_TRUE(world.executeOblivionStartCombat(actor, player));
+        ASSERT_TRUE(world.executeOblivionStartCombat(actor, player));
+        const auto state = world.captureOblivionRuntimeState();
+        ASSERT_EQ(state.mScriptInstances.size(), 1u);
+        const auto& locals = state.mScriptInstances.front().mLocals;
+        ASSERT_EQ(locals.size(), 2u);
+        EXPECT_EQ(std::get<std::int64_t>(locals[0]), fight);
+        EXPECT_EQ(std::get<std::int64_t>(locals[1]), 1);
+        ASSERT_TRUE(world.executeOblivionStopCombat(actor));
+    }
+}
+
 TEST(OblivionWorldTest, CreatureScriptStartConsumesEmptySelectionDrawsWithoutNpcConstructorDraw)
 {
     NativeWorldFixture fixture;
