@@ -25,11 +25,13 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoRitualArranged536.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoRebuilt544.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
-to Xaselm and arranged the ceremony with a different set of body parts.
+to Xaselm and rebuilt the Gatekeeper with a different set of body parts.
+Check the Knights' approach from the southern ridge before reporting
+to Sheogorath.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -2833,6 +2835,22 @@ the living Felas into a Priest of Order.
 All 2,451 engine tests passed on runtime
 `07dbe4cf65325d01ddf479e8e41ee0669d903dbf28774136d73b635e410d8ee3`
 in `scripted-push-02/verification.json`.
+
+### Dementia ceremony with the axe
+
+In replay 544 Bendu placed the six parts, then supplied each of the
+four ingredients at Relmyna's request. The save at stage 145 matched
+live state with all ten offerings gone. Replay 546 started from the
+statue before Relmyna arrived and accepted at the first opportunity.
+Both runs reached stage 170 with only the axe and bare head variant
+`043ddf` enabled. The altar removed the temporary creature, and Bendu
+learned Summon Flesh Atronach. The same five body-part spell commands
+still deferred. The stage 170 saves matched their live snapshots.
+
+- `ShiveringIslesUdicoRebuilt544` has SHA-256
+  `5e2bee4dd9e178e90d35d2966c7c31fd9870497602d02e20c5727a4d68ab6f61`.
+- `ShiveringIslesUdicoRebuiltLive546` has SHA-256
+  `3566f3353767bde77e4ef8078a8a4ae6ceedaab8c924df6a494767ca9ad019ad`.
 
 ## Felas and the Palace report
 
