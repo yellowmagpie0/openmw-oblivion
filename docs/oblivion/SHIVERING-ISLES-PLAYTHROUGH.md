@@ -25,13 +25,14 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoIssmiRoad555.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoHallOfHonor555.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
 to Xaselm and rebuilt the Gatekeeper with a different set of body parts.
 After the attack he reported to Sheogorath. The Golden Saint messenger
-sent him to Issmi. Follow the road north to Brellach at stage 15.
+sent him to Issmi. Continue through the Hall of Honor with Issmi and
+both escorts at stage 25. Also check entering after declining her offer.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3121,6 +3122,21 @@ Issmi followed Bendu through the exterior door and stood behind
 him in the Hall of Honor. `ShiveringIslesUdicoIssmiReturned560`
 matched the live snapshot with SHA-256
 `860f8dfbc5a5180fa3fb8ad3626bb1e2fa02dc4d77b39b74b6f99dcccffcc00f`.
+
+### Entering the Hall of Honor with both escorts
+
+At the same approach in replay 555, Issmi and both warriors were
+alive on the steps. Issmi approached Bendu and explained Thadon's
+betrayal. He asked about Staada first, then about the opposition,
+and chose “I'm not ready yet.” The delay save retained stage 15.
+Bendu spoke to Issmi again and chose “Right, let's go.” This reached
+stage 25. Issmi and both warriors crossed door `013164` after Bendu.
+All three were alive in cell `01032c`. The saves matched live state.
+
+- `ShiveringIslesUdicoIssmiWait555` has SHA-256
+  `1bca8c3db4c9f1c7d763c844d18ce2eb7474fa7ab94cd54ad7e6a700fb576321`.
+- `ShiveringIslesUdicoHallOfHonor555` has SHA-256
+  `30583d4a4bf9439d337fc479b9970716c0d316cbcebca9c4726312d317f604ed`.
 
 ## Entering Pinnacle Rock
 
