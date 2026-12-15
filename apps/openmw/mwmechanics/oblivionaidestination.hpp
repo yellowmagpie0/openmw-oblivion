@@ -119,9 +119,14 @@ namespace MWMechanics
     // Resident fallback paths must reach the interior of a corner before
     // turning toward its successor. Authored node Z can differ from the
     // collision surface, so keep vertical tolerance separate from XY.
-    inline bool oblivionPathgridWaypointReached(const osg::Vec3f& position, const osg::Vec3f& waypoint)
+    inline bool oblivionPathgridWaypointReached(
+        const osg::Vec3f& position, const osg::Vec3f& waypoint, bool swimming = false)
     {
         const auto delta = position - waypoint;
+        // Exterior road points can follow the seabed. A swimmer passes
+        // above them at the surface and must not dive to reach the bottom.
+        if (swimming && delta.z() > 0.f)
+            return delta.x() * delta.x() + delta.y() * delta.y() <= 64.f * 64.f;
         return delta.x() * delta.x() + delta.y() * delta.y() <= 16.f * 16.f
             && std::abs(delta.z()) <= sOblivionPathgridVerticalTolerance;
     }

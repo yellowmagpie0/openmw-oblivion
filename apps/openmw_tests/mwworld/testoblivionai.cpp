@@ -237,6 +237,16 @@ namespace
         EXPECT_FALSE(MWMechanics::oblivionPathgridWaypointReached(corner + osg::Vec3f(0.f, 0.f, 65.f), corner));
     }
 
+    TEST(OblivionAiTest, SwimmingCanPassAboveASubmergedPathgridNode)
+    {
+        const osg::Vec3f surface(28197, 89310, -110);
+        const osg::Vec3f bottom(28160, 89344, -280);
+        EXPECT_TRUE(MWMechanics::oblivionPathgridWaypointReached(surface, bottom, true));
+        EXPECT_FALSE(MWMechanics::oblivionPathgridWaypointReached(surface, bottom));
+        EXPECT_FALSE(MWMechanics::oblivionPathgridWaypointReached(bottom, surface, true));
+        EXPECT_FALSE(MWMechanics::oblivionPathgridWaypointReached(surface, bottom - osg::Vec3f(64, 0, 0), true));
+    }
+
     TEST(OblivionAiTest, NativePlayerReferenceAliasesRuntimePlayerButNotNpcBase)
     {
         const auto player = ESM::FormKey::dynamic("player", 1);

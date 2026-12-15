@@ -1650,10 +1650,17 @@ namespace MWPhysics
             const MWBase::World* world = MWBase::Environment::get().getWorld();
             const bool isPlayer = ptr == world->getPlayerConstPtr();
             const bool godmode = isPlayer && world->getGodModeState();
-            const bool inert = stats.isDead()
+            // An unconscious native NPC cannot swim for air. Let the
+            // existing passive ascent carry it during recovery, otherwise
+            // the next drowning tick can knock it out again on waking.
+            const bool floatingKnockout = !isPlayer && stats.getHealth().isNativeProjection()
+                && stats.getKnockedDown() && world->isSwimming(ptr);
+            const bool inert = floatingKnockout || stats.isDead()
                 || (!godmode && stats.getMagicEffects().getOrDefault(ESM::MagicEffect::Paralyze).getModifier() > 0);
 
             ActorFrameData frame{ *physicActor, inert, waterCollision, slowFall, waterlevel, isPlayer };
+            if (floatingKnockout)
+                frame.mMovement.z() = 1.f;
             // ActorFrameData consumes velocity(); use its captured movement.
             const bool groundedTakeoff = frame.mMovement.z() > 0.f
                 && frame.mIsOnGround && !frame.mIsOnSlope && !frame.mInert

@@ -7671,6 +7671,7 @@ namespace MWMechanics
             return true;
         }
 
+        const bool swimming = actor.getCell()->isExterior() && mWorld.mPhysics && mWorld.isUnderwater(actor, .5f);
         if (!live.mContinuousRoute.empty())
         {
             while (live.mContinuousRouteCursor < live.mContinuousRoute.size())
@@ -7680,7 +7681,7 @@ namespace MWMechanics
                 // approach at the package arrival radius cuts across the jamb.
                 const bool lastPoint = live.mContinuousRouteCursor + 1 == live.mContinuousRoute.size();
                 if (lastPoint ? distanceSquared(position, point) <= sArrivalTolerance * sArrivalTolerance
-                              : oblivionPathgridWaypointReached(position, point))
+                              : oblivionPathgridWaypointReached(position, point, swimming))
                 {
                     ++live.mContinuousRouteCursor;
                     continue;
@@ -7909,7 +7910,7 @@ namespace MWMechanics
         const bool atDoorApproach = live.mRouteDoor && live.mRouteCursor + 1 == live.mRoute.size()
             && distanceSquared(position, live.mRouteDoorPosition) <= sArrivalTolerance * sArrivalTolerance;
         if (atDoorApproach || (live.mRouteCursor < live.mRoute.size()
-                ? oblivionPathgridWaypointReached(position, destination)
+                ? oblivionPathgridWaypointReached(position, destination, swimming)
                 : distanceSquared(position, destination) <= sArrivalTolerance * sArrivalTolerance))
         {
             if (live.mRouteCursor < live.mRoute.size())

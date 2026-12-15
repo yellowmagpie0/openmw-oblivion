@@ -3090,6 +3090,38 @@ on dry ground. The stage 15 road save matched the live snapshot.
 `ShiveringIslesUdicoIssmiRoad555` has SHA-256
 `7e734df3ef5dd5c259058d71604ac25ae544650408d3633fa079052f3c7ea052`.
 
+### Recovering a save after the drowning
+
+In `ShiveringIslesUdicoBrellachApproach547` both escorts were already
+dead and Issmi was unconscious underwater. Replay 556 corrected her
+destination, but she kept losing consciousness before she could swim.
+Replay 558 let knocked-down native non-player actors float during
+recovery. Issmi surfaced with full air, then circled above a submerged
+waypoint. Changing the authored path check alone in replay 559 left
+the same problem on the generated route.
+
+Exterior swimmers now pass above submerged waypoints on both kinds
+of route. Replay 560 loaded the damaged save. Issmi surfaced, swam
+ashore and started the conversation herself. Bendu asked about the
+opposition first and agreed to enter immediately after hearing about
+Staada. The save matched live state with stage 25, Issmi conscious
+with 23.2 seconds of air and her follow package active. Both previous
+deaths remained recorded.
+
+- `ShiveringIslesUdicoBrellachApproach547` has SHA-256
+  `7b9a435adfefd3f2e6aff1d9682f973fd1967b3374ec93cc33e1281e0240410e`.
+- `ShiveringIslesUdicoIssmiRescued560` has SHA-256
+  `3201ee2aae49c1bb847aa12dcf048c271271320fe9d2fa4c2ecc6a6867758124`.
+
+All 2,461 engine tests passed in `issmi-shore-03/verification.json`.
+Runtime SHA-256 was
+`78de7fe166dae58bb958568b7a7cc81e98f4bf6b208bcf832d231b5b8062b9ad`.
+
+Issmi followed Bendu through the exterior door and stood behind
+him in the Hall of Honor. `ShiveringIslesUdicoIssmiReturned560`
+matched the live snapshot with SHA-256
+`860f8dfbc5a5180fa3fb8ad3626bb1e2fa02dc4d77b39b74b6f99dcccffcc00f`.
+
 ## Entering Pinnacle Rock
 
 Bendu followed the southern road and crossed the coastal ridge with
