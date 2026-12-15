@@ -25,11 +25,11 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoEnteredConservatorium535.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoConservatoriumDermis536.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
-to enter the Gardens of Flesh and Bone and reached the Conservatorium
-with *Rebuilding the Gatekeeper* at stage 20.
+to enter the Gardens of Flesh and Bone and collected the Dermis
+Membrane in the Conservatorium at stage 45.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -2572,6 +2572,18 @@ and used `0444c1` to enter the Conservatorium at full Health.
 and stage 20. The save matches the live snapshot and has SHA-256
 `bdf48fa0e9c86fe5a2aae565f99e18f95519e5697dcf7b28c90975bca9bf79b2`.
 The inspection is `udico-gardens-conservatorium-535.json`.
+
+Bendu cleared the entrance and called a Dark Seducer to help fight the
+first flesh atronach. Pull pod `044923` opened the roots. Beyond them,
+he defeated an archer and two more atronachs, rested on the ramp, and
+crossed the lower chamber to the stone stairs.
+
+Cold replay 536 loaded `ShiveringIslesUdicoConservatoriumStoneStairs535`.
+Bendu used Flare against the skeleton on the far landing, climbed the
+north passage, and activated `013582`. The save and live snapshot agree
+on stage 45 and one Dermis Membrane (`0523b5`).
+`ShiveringIslesUdicoConservatoriumDermis536` has SHA-256
+`c5bcdcfa69c356b8694128ea97238d33b295a842aaa79466129b53feaa999cde`.
 
 On the Anya-only route, Kithlan met Bendu at the stairs after he
 investigated the decoy. The conversation advanced *Ritual of Dementia*
