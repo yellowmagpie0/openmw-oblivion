@@ -1174,6 +1174,21 @@ TEST(OblivionAiTest, TargetUsesCompleteAuthoredPassageOverContinuousDetour)
         service,key(1),start,destination,{}));
 }
 
+TEST(OblivionAiTest, ExteriorReplanKeepsTheNextWaypointAcrossACellEdge)
+{
+    const osg::Vec3f behind(-36946, -4364, 818);
+    const osg::Vec3f ahead(-36387, -4462, 986);
+    const osg::Vec3f goal(-35964, -4208, 1152);
+    const std::vector<osg::Vec3f> previous{ behind, ahead, goal };
+    const std::vector<osg::Vec3f> changed{ behind, goal };
+    using MWMechanics::oblivionTargetRouteCursor;
+    EXPECT_EQ(oblivionTargetRouteCursor(previous, 1, previous, false, true), 1u);
+    EXPECT_EQ(oblivionTargetRouteCursor(previous, 1, changed, false, true), 0u);
+    EXPECT_EQ(oblivionTargetRouteCursor(previous, 1, previous, false, false), 0u);
+    EXPECT_EQ(oblivionTargetRouteCursor(previous, 1, previous, true, false), 1u);
+    EXPECT_EQ(oblivionTargetRouteCursor(previous, previous.size(), previous, true, true), 0u);
+}
+
 TEST(OblivionAiTest, ExteriorTargetApproachCanFollowLinkedCellsInTheSameWorld)
 {
     ESM4::Pathgrid first{};

@@ -8091,6 +8091,7 @@ namespace MWMechanics
             const bool useExteriorPathgrid = exteriorCombat && (route.empty()
                 || (route.back() - destination).length2() > 64.f * 64.f
                 || std::abs(position.z() - destination.z()) > 128.f);
+            bool linkedExterior = false;
             if (!assumeReachable && !escort && (!greeting || route.empty()) && (sameCell || useExteriorPathgrid))
             {
                 // A mesh projection onto another floor can look shorter than the
@@ -8127,26 +8128,16 @@ namespace MWMechanics
                         useExteriorPathgrid ? cellKey(target) : ESM::FormKey{}, inExteriorWorld, nearbyExteriorCells))
                 {
                     route = std::move(*authored);
+                    linkedExterior = useExteriorPathgrid;
                     logEvent("target-route", live, std::string(useExteriorPathgrid ? "combat authored-exterior nodes="
                             : differentFloor ? "combat authored-floor-route nodes=" : "combat authored-shorter nodes=")
                         + std::to_string(route.size()));
                 }
             }
-            // Recast can project a point inside a doorway link back to the
-            // link's entrance. Keep the next shared waypoint when replanning
-            // so crossing actors do not repeatedly return to that entrance.
-            std::size_t cursor = 0;
-            if (navigation.mTarget == actorKey(target) && navigation.mCell == cellKey(actor)
-                && navigation.mCursor < navigation.mPoints.size())
-            {
-                const auto& next = navigation.mPoints[navigation.mCursor];
-                for (std::size_t i = 0; i < route.size(); ++i)
-                    if (distanceSquared(next, route[i]) <= 1.f)
-                    {
-                        cursor = i;
-                        break;
-                    }
-            }
+            const auto cursor = navigation.mTarget == actorKey(target)
+                ? oblivionTargetRouteCursor(navigation.mPoints, navigation.mCursor, route,
+                    navigation.mCell == cellKey(actor), linkedExterior)
+                : 0;
             navigation.mPoints.swap(route);
             navigation.mCursor = cursor;
             navigation.mTarget = actorKey(target);

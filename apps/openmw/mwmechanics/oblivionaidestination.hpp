@@ -37,6 +37,19 @@ namespace MWMechanics
             || (destination - previousDestination).length2() > 64.f * 64.f;
     }
 
+    // A replan can start behind the actor at a doorway or across an exterior
+    // cell edge. Keep the next shared waypoint on a continuous approach.
+    inline std::size_t oblivionTargetRouteCursor(std::span<const osg::Vec3f> previous, std::size_t cursor,
+        std::span<const osg::Vec3f> route, bool sameCell, bool linkedExterior)
+    {
+        if ((!sameCell && !linkedExterior) || cursor >= previous.size())
+            return 0;
+        for (std::size_t i = 0; i < route.size(); ++i)
+            if ((previous[cursor] - route[i]).length2() <= 1.f)
+                return i;
+        return 0;
+    }
+
     inline std::optional<osg::Vec3f> oblivionResidentTargetStep(std::span<const osg::Vec3f> route,
         std::size_t cursor, const osg::Vec3f& position, const osg::Vec3f& destination,
         ESM4::PackageFlags flags, bool visible)

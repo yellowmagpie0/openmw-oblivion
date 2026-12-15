@@ -25,13 +25,13 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoRebuilt544.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoOrderDefeated547.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
 to Xaselm and rebuilt the Gatekeeper with a different set of body parts.
-Check the Knights' approach from the southern ridge before reporting
-to Sheogorath.
+The Knights crossed the ridge. Check Felas's separate stall in replay
+551 before continuing the Palace handoff.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -2940,6 +2940,40 @@ recorded the same outcome.
 All 2,454 engine tests passed in
 `ambush-neighbor-checks-01/verification.json`. The gameplay runtime
 SHA-256 was `433eb8e09ad7e47aa6bce6f4cb7c81157c26aadff22568e1af96db786c09fc09`.
+
+### Replanning across the ridge
+
+In replay 544 the four Knights crossed the boundary at X = -36864,
+then turned back to the waypoint at (-36946, -4364, 818). Saves from
+08:02 to 08:07 show them on alternating sides of that boundary. Felas
+crossed and fought the Gatekeeper alone. Reloading the looping save
+on the original build in replay 550 also let the Knights through.
+
+Replanning used to discard progress on every cell change. When the
+target is unchanged and the new linked exterior path still contains
+the next waypoint, combat now keeps that waypoint. An unrelated route
+or an interior cell change starts at the beginning as before.
+
+Replay 547 loaded the looping save. Replay 548 loaded stage 170 before
+the attackers began their approach. The axe Gatekeeper killed Felas
+and all four Knights on both runs. Bendu stayed by the Cistern at
+110 Health. The saves matched the live snapshots.
+
+- `ShiveringIslesUdicoOrderLoop544` has SHA-256
+  `c9ec974565df021baf05afe507da32c7076ca5b41057222e8f36191ca0c638f5`.
+- `ShiveringIslesUdicoOrderDefeated547` has SHA-256
+  `e17d24dc3852703a7e1bac9befea79b2b6979d957fb125e2ae3cfb6d730f4c0e`.
+- `ShiveringIslesUdicoOrderDefeated548` has SHA-256
+  `0a45dc4c859e39cbcef802329f83e03b6b97341bb294a0070876881311eda370`.
+
+All 2,459 engine tests passed in `ambush-cursor-02/verification.json`.
+Runtime SHA-256 was
+`b4b32f750256d8c3014b6c641746de745dc0e57fab6003e82ab197d672aaaf05`.
+
+Replay 551 began with the last ingredient in place and ran through
+the attack without a reload. All four Knights crossed the ridge and
+died fighting the Gatekeeper. Felas stalled off the road south of
+the boundary. Three saves showed him at (-36776, -4833, 907).
 
 ## The Flesh Atronach reward
 
