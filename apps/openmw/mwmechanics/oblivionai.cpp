@@ -10527,7 +10527,7 @@ namespace MWMechanics
 
         // Approximate illumination on a 0..100 scale from ambient and nearby
         // unoccluded point lights. This is not the original renderer's light
-        // probe: flicker, spot cones, sunlight and night-eye remain separate gaps.
+        // probe: flicker, spot cones, cast shadows and night-eye remain separate gaps.
         const auto luminance = [](std::uint32_t colour) {
             return (0.2126 * (colour & 255u) + 0.7152 * ((colour >> 8) & 255u)
                 + 0.0722 * ((colour >> 16) & 255u)) / 255.0;
@@ -10538,7 +10538,7 @@ namespace MWMechanics
             // Exterior cells have no interior lighting record. Use the same
             // time-of-day and weather blend as the outdoor renderer.
             if (input.mExterior && mWorld.mWeatherManager)
-                illumination = mWorld.mWeatherManager->getAmbientColor() * osg::Vec4f(0.2126f, 0.7152f, 0.0722f, 0.f);
+                illumination = mWorld.mWeatherManager->getOblivionExteriorIllumination();
             else
                 illumination = luminance(target.getCell()->getCell()->getMood().mAmbiantColor);
             const auto sample = targetPosition + osg::Vec3f(0, 0, 32);

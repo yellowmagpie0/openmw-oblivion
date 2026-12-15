@@ -3847,11 +3847,32 @@ matched the live state, including the cleared attack and pending tribute.
 Replay 612 spawned a new group in clear weather and three guards hit
 attackers while Bendu stood back. All 2,465 engine tests passed.
 
-Fog remains a separate case. In replay 610 residents fought while the
+In the fog in replay 610, residents fought while the
 guards stayed idle. With weather `044f5a` confirmed at 4 a.m. in the
 original game, all four guards targeted creatures (isolated probe 613).
 The original probes used scratch saves and console setup. Campaign
 replays used player controls.
+
+The weather estimate now includes the directional light the renderer
+uses at night. It approximates the light falling on the lit half of
+an actor. It does not trace cast shadows. A regression test uses the
+original fog colors with no movement or combat bonuses, then checks
+blocked sight and removal of the directional contribution.
+
+Replay 616 cold-loaded the stalled fog encounter. Before Bendu acted,
+attackers `86` and `87` hit guards `8b` and `8d`, respectively.
+Both guards hit back. The startup weather log showed a different sky
+before restoration. The two saves' WTHR records both identified
+`044f5a` as current with no next or queued weather. Both decoded
+quest states matched live snapshots. Guards also fought after a new
+trip from the palace in a thunderstorm (615).
+
+- `ShiveringIslesFreshFellmoor610` has SHA-256
+  `66e25e369864d8f37af9108a04cdbe9b5ce4068677343b344343e16d2c2ec5b6`.
+- `ShiveringIslesFellmoorWeather616` has SHA-256
+  `7b37948ec7180e3af44018d81aa75061e68626b451da63f12efab1042886a923`.
+
+All 2,466 engine tests passed, including the fog regression.
 
 ## Entering Pinnacle Rock
 

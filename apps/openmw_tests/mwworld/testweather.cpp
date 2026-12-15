@@ -10,6 +10,7 @@
 #include <components/esm3/esmwriter.hpp>
 #include <components/loadinglistener/loadinglistener.hpp>
 
+#include <components/esm4/combatsettings.hpp>
 #include <components/esm4/loadclmt.hpp>
 #include <components/esm4/loadwthr.hpp>
 
@@ -26,6 +27,30 @@ namespace MWWorld
 {
     namespace
     {
+        TEST(OblivionWeather, FogAtNightAllowsNearbyStationaryActorsToBeSeen)
+        {
+            // SEFog night colors. No footsteps, attacks or combat bonuses.
+            MWRender::WeatherResult weather{};
+            weather.mAmbientColor = osg::Vec4f(26, 31, 49, 255) / 255.f;
+            weather.mSunColor = osg::Vec4f(53, 70, 96, 255) / 255.f;
+            weather.mOblivionLighting.mExposure.w() = 1.3f;
+            ESM4::NativeDetectionInput input{};
+            input.mExterior = true;
+            input.mLineOfSight = true;
+            input.mDistance = 48;
+            const auto settings = ESM4::buildNativeDetectionSettings({});
+            const auto awareness = [&] {
+                input.mTargetLight = static_cast<int>(oblivionExteriorIllumination(weather) * 100);
+                return ESM4::nativeDetectionAwareness(input, settings);
+            };
+            EXPECT_GT(awareness(), 0);
+            input.mLineOfSight = false;
+            EXPECT_LE(awareness(), 0);
+            input.mLineOfSight = true;
+            weather.mOblivionLighting.mExposure.w() = 0;
+            EXPECT_LE(awareness(), 0);
+        }
+
         struct WeatherManagerFixture
         {
             MWBase::Environment mEnvironment;

@@ -343,6 +343,8 @@ namespace MWWorld
         std::size_t weatherCount, std::map<ESM::RefId, RegionWeather> regions,
         std::span<const ESM::FormKey> identities = {});
 
+    float oblivionExteriorIllumination(const MWRender::WeatherResult& weather);
+
     /// Interface for weather settings
     class WeatherManager
     {
@@ -420,7 +422,7 @@ namespace MWWorld
 
         float getSunVisibility() const;
 
-        const osg::Vec4f& getAmbientColor() const { return mResult.mAmbientColor; }
+        float getOblivionExteriorIllumination() const { return oblivionExteriorIllumination(mResult); }
 
         std::vector<Moon> getCurrentMoons(const TimeStamp& time) const;
 

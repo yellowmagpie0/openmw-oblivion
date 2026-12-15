@@ -1304,6 +1304,16 @@ namespace MWWorld
         return 1.f;
     }
 
+    float oblivionExteriorIllumination(const MWRender::WeatherResult& weather)
+    {
+        // Estimate the lit side of an actor without a GPU readback. The mean
+        // cosine over a lit hemisphere is 1/2. The directional light also
+        // supplies moonlight at night. Match the renderer's sunlight dimmer.
+        const osg::Vec4f luminance(0.2126f, 0.7152f, 0.0722f, 0.f);
+        return weather.mAmbientColor * luminance
+            + 0.5f * weather.mOblivionLighting.mExposure.w() * (weather.mSunColor * luminance);
+    }
+
     float WeatherManager::getSunVisibility() const
     {
         if (inTransition() && mTransitionFactor < mWeatherSettings[mNextWeather].mCloudsMaximumPercent)
