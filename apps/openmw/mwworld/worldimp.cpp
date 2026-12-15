@@ -10713,6 +10713,33 @@ namespace MWWorld
         focusObject = rayToObject.mHitObject;
         if (focusObject.isEmpty() && rayToObject.mHitRefnum.isSet())
             focusObject = MWBase::Environment::get().getWorldModel()->getPtr(rayToObject.mHitRefnum);
+        static const auto cistern = ESM::FormKey::content("Oblivion.esm", 0x07a8a0);
+        static const auto poolFlames = ESM::FormKey::content("Oblivion.esm", 0x07a89d);
+        const auto fixtureTarget = [&](const Ptr& surface, const ESM::FormKeyResolver& resolver,
+                                       const ESM::FormKey& activator) -> Ptr {
+            const auto id = resolver.toFormId(activator);
+            if (!id)
+                return {};
+            const Ptr target = mWorldModel.getPtr(*id);
+            if (target.isEmpty() || target.mRef->isDeleted() || !target.getRefData().isEnabled()
+                || target.getCell() != surface.getCell() || !target.getClass().hasToolTip(target)
+                || target.getRefData().getPosition().asVec3() != surface.getRefData().getPosition().asVec3())
+                return {};
+            if (activator == cistern)
+            {
+                // The animated lid and flames can rise almost to eye level. Only pick
+                // through them when the crosshair reaches the pool at the player's feet.
+                const osg::Vec3f eye = mRendering->getCamera()->getPosition();
+                const osg::Vec3f direction = mRendering->getCamera()->getOrient() * osg::Vec3f(0, 1, 0);
+                const float height = eye.z() - target.getRefData().getPosition().asVec3().z();
+                if (height <= 0 || direction.z() >= 0)
+                    return {};
+                const auto point = eye - direction * (height / direction.z());
+                if ((point - getPlayerConstPtr().getRefData().getPosition().asVec3()).length() > maxDistance - camDist)
+                    return {};
+            }
+            return target;
+        };
         if (mGameProfile == ESM::GameProfile::Oblivion && !inGui && !focusObject.isEmpty()
             && !focusObject.getClass().hasToolTip(focusObject))
         {
@@ -10736,21 +10763,16 @@ namespace MWWorld
             static const std::pair<ESM::FormKey, ESM::FormKey> focusProxies[] = {
                 // Xeddefen's lightning effect and its obelisk.
                 { ESM::FormKey::content("Oblivion.esm", 0x08da0a), ESM::FormKey::content("Oblivion.esm", 0x04fe0a) },
-                // The animated lid and the Cistern of Substantiation.
-                { ESM::FormKey::content("Oblivion.esm", 0x07a898), ESM::FormKey::content("Oblivion.esm", 0x07a8a0) },
+                // The lid retracts to expose the Cistern's flame effect.
+                { ESM::FormKey::content("Oblivion.esm", 0x07a898), cistern },
+                { poolFlames, cistern },
             };
             for (const auto& [surface, activator] : focusProxies)
             {
                 if (focusObject.getCellRef().getFormKey() != surface)
                     continue;
-                if (const auto id = resolver.toFormId(activator))
-                {
-                    const Ptr target = mWorldModel.getPtr(*id);
-                    if (!target.isEmpty() && !target.mRef->isDeleted() && target.getRefData().isEnabled()
-                        && target.getCell() == focusObject.getCell() && target.getClass().hasToolTip(target)
-                        && target.getRefData().getPosition().asVec3() == focusObject.getRefData().getPosition().asVec3())
-                        focusObject = target;
-                }
+                if (const Ptr target = fixtureTarget(focusObject, resolver, activator); !target.isEmpty())
+                    focusObject = target;
                 break;
             }
         }
@@ -10761,20 +10783,43 @@ namespace MWWorld
             const osg::Vec3f cameraPosition = mRendering->getCamera()->getPosition();
             if (!inGui && mActivationDistanceOverride < 0)
             {
-                // Approximate Oblivion's activation sphere (fActivatePickSphereRadius = 16)
-                // along the crosshair ray. Use the extra reach only for a visible actor
-                // surface so nearby furniture and items retain their normal pick range.
+                // Reuse the actor pick for the open Cistern. Once the lid retracts the
+                // exposed surface is within reach of the player's feet, but beyond
+                // the normal eye ray from the rim. Keep the actor allowance unchanged.
                 constexpr float pickRadius = 16.f;
-                const auto actorHit = mRendering->castCameraToViewportRay(
-                    0.5f, 0.5f, maxDistance + pickRadius, ignorePlayer, false, ignoreTerrain);
-                const auto actor = actorHit.mHitObject.isEmpty() && actorHit.mHitRefnum.isSet()
-                    ? mWorldModel.getPtr(actorHit.mHitRefnum)
-                    : actorHit.mHitObject;
-                if (!actor.isEmpty() && actor.getClass().isActor() && actor.getClass().hasToolTip(actor))
+                const float actorReach = maxDistance + pickRadius;
+                const auto player = getPlayerConstPtr();
+                const auto feet = player.getRefData().getPosition().asVec3();
+                const float reach = maxDistance - camDist;
+                const bool checkPool = !rayToObject.mHit && ignorePlayer && player.isInCell()
+                    && player.getCell()->isExterior()
+                    && (mRendering->getCamera()->getOrient() * osg::Vec3f(0, 1, 0)).z() < 0;
+                const float rayLength = checkPool
+                    ? std::max(actorReach, std::hypot(reach, cameraPosition.z() - feet.z()) + camDist)
+                    : actorReach;
+                const auto hit = mRendering->castCameraToViewportRay(
+                    0.5f, 0.5f, rayLength, ignorePlayer, false, ignoreTerrain);
+                const auto object = hit.mHitObject.isEmpty() && hit.mHitRefnum.isSet()
+                    ? mWorldModel.getPtr(hit.mHitRefnum)
+                    : hit.mHitObject;
+                if (!object.isEmpty() && object.getClass().isActor() && object.getClass().hasToolTip(object))
                 {
-                    mDistanceToFocusObject
-                        = std::max(0.f, (actorHit.mHitPointWorld - cameraPosition).length() - camDist - pickRadius);
-                    return actor;
+                    const float distance = (hit.mHitPointWorld - cameraPosition).length();
+                    if (distance <= actorReach)
+                    {
+                        mDistanceToFocusObject = std::max(0.f, distance - camDist - pickRadius);
+                        return object;
+                    }
+                }
+                if (checkPool && !object.isEmpty() && object.getCellRef().getFormKey() == poolFlames
+                    && (hit.mHitPointWorld - feet).length() <= reach)
+                {
+                    const ESM::FormKeyResolver resolver(mContentFiles);
+                    if (const Ptr target = fixtureTarget(object, resolver, cistern); !target.isEmpty())
+                    {
+                        mDistanceToFocusObject = (hit.mHitPointWorld - feet).length();
+                        return target;
+                    }
                 }
             }
             const osg::Vec3f cameraForward

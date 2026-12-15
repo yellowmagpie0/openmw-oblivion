@@ -2745,6 +2745,28 @@ body parts, the four ingredients, and Relmyna's ceremony package.
 
 ## Starting the Gatekeeper ceremony and activating the Cistern
 
+On the Dementia route, Bendu waited two in-game hours at the statue
+and accepted Relmyna's invitation immediately. After the lid retracted,
+Activate from the south rim found nothing. Reloading the same save in
+537 reproduced the miss. Replaying the Mania save in 539 picked the
+unnamed flame effect `07a89d`. The earlier lid fix depended on which
+part of the animation was under the crosshair.
+
+The fork now checks the active Cistern behind either surface. It
+projects the view onto the pool plane to reject shallow views through
+the rising flames. A downward pick can reach the exposed pool at foot
+level while keeping the normal actor distance limit. This approximates
+the original game's shallow miss and downward hit from probe 353.
+
+Replays 544 and 545 loaded the Dementia and Mania rim saves respectively.
+Both rejected the shallow attempt and accepted the downward attempt
+after the lid opened. Each stage 105 save matched live state with the
+body parts consumed and four ingredients intact. Replay 546 started
+before Relmyna arrived and repeated the same two results without a
+reload during the ceremony. All 2,458 engine tests passed in
+`cistern-open-03/verification.json`. The runtime SHA-256 was
+`2bb7144185b9464ee90d2f305423f017fc44dd87de8832f98798c22891459e24`.
+
 Bendu reached the statue first and waited two in-game hours. Relmyna
 arrived and offered to start the ceremony. Bendu chose to delay it.
 Replay 352 cold-loaded that save, spoke to Relmyna again, and accepted.
