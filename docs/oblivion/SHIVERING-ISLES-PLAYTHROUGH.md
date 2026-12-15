@@ -13,7 +13,7 @@ The Mania course reached *The End of Order* stage 255, completed
 *The Prince of Madness* at stage 6, and crossed the Strange Door
 into Cyrodiil. `ShiveringIslesReturnedToCyrodiil504` is the final
 campaign checkpoint, confirmed by cold replay 507. The Dementia
-course tested each palace obelisk as the first shutdown.
+course shut down both palace obelisks in either order.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The Dementia course followed Anya through Syl's
@@ -25,7 +25,7 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoThadonLast589.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoBoth601.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
@@ -42,8 +42,7 @@ Haskill named Thadon as the suspected traitor. Bendu headed west
 first and cleansed both pools, killing Thadon last. He imbued the staff
 and heard Jansa's report. Thadon's replacement robe survived a cold
 load. Killing him before the final priest also cleared both pools,
-including after a mid-fight reload. Finish both shutdowns in one
-Dementia run and check the transition to Jyggalag.
+including after a mid-fight reload. Confront Jyggalag with the Staff.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3716,6 +3715,31 @@ Each decoded save matched the live snapshot.
   `072ca5ac9dddecb6812c94bd1862e93ac0c96913b0574c689a5880d38a71c41a`.
 - `ShiveringIslesUdicoRegroup599` has SHA-256
   `72662715d358062df8a921ca4aa8730fc03b2012ad5341dafc48287dbacb7da7`.
+
+### Defending the palace as Duke of Dementia
+
+Replay 600 continued from the rescue attempt in 598. Jansa and both
+guards fell while regrouping on the ramp. Bendu summoned a Flesh
+Atronach, recovered Hearts from the fallen Knights on the stairs and
+ramp, and fought the reinforcements until he had six. He used the
+Staff to hold back the next wave while placing three Hearts in the
+southern obelisk, then crossed the bridge and repeated this in the north.
+
+Replay 601 loaded the six-Heart save and crossed the bridge first.
+Bendu disabled the northern obelisk and healed on the way south.
+The last Heart triggered stage 23 after 24, then stage 25 immediately.
+Both logs show six individual removals of 04a863. Both stage 25 saves
+matched their live snapshots and contained both shutdown stages.
+Both encounters advanced through 35 and 38 to Jyggalag at stage 40.
+
+- `ShiveringIslesUdicoStairs600` has SHA-256
+  `ae363635d1d1cdab72ce369fc39c7bce40262a4893627e2d67491078bf878ca8`.
+- `ShiveringIslesUdicoSix600` has SHA-256
+  `7b13aa62d3c03927edb05e568074f35a87b9a181557084b58eb3db7bedda9436`.
+- `ShiveringIslesUdicoBoth600` has SHA-256
+  `df0a76f15a4f2ef653ef459b6893a76f3cec6d8470df3568c2baa3a2e4eafc04`.
+- `ShiveringIslesUdicoBoth601` has SHA-256
+  `622f915b80701d0393119600510c162129f56d4a103e82cd9f3e23ab8b27b660`.
 
 ## Entering Pinnacle Rock
 
