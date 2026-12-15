@@ -25,15 +25,15 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoHonorChime555.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoRejoined562.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
 to Xaselm and rebuilt the Gatekeeper with a different set of body parts.
 After the attack he reported to Sheogorath. The Golden Saint messenger
 sent him to Issmi. Both ways into the Hall of Honor
-brought all three Saints inside at stage 25. Continue north from the
-first chime to find Staada.
+brought all three Saints inside at stage 25. Continue through the
+Hall of Reverence to free Staada.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3154,6 +3154,22 @@ rested an hour. Activating `09492a` played the chime and enabled
 the linked path points. All three Saints survived to this save.
 `ShiveringIslesUdicoHonorChime555` matched live state with SHA-256
 `f3b97ba9a30dc7ce12e7376371cb42afa52b9f938fa56dadb218ccf65744242d`.
+
+### Following across the Hall of Reverence doorway
+
+Bendu defeated the Knight on the stairs and Issmi killed the Priest.
+Bendu opened the metal door and crossed trigger `054cdb`, then entered
+the Hall of Reverence through `01d08c`. In the entry save Issmi was
+already beside him. Both warriors were still in the Hall of Honor
+with active routes to Bendu. Both crossed and reached him in replay
+555. Cold replay 562 loaded the same split party. Without moving
+Bendu, both warriors crossed and all three Saints were alive within
+135 units of him in `010358`. Both saves matched live state.
+
+- `ShiveringIslesUdicoReverence555` has SHA-256
+  `f1d741a4d235b6c8f7166d2201124fd8f106979231b9a1c23b666e892c576634`.
+- `ShiveringIslesUdicoRejoined562` has SHA-256
+  `6b64c8d9dd0425fc52dd33008672f81721cb38be03e08eae6749aa96b3807513`.
 
 ## Entering Pinnacle Rock
 
