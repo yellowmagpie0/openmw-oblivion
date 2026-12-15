@@ -25,13 +25,13 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoOrderDefeated547.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoFrenziedCamp547.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
 to Xaselm and rebuilt the Gatekeeper with a different set of body parts.
-The rebuilt Gatekeeper defeated all five attackers. Return to
-Sheogorath for the Palace handoff.
+After the attack he reported to Sheogorath. The Golden Saint messenger
+sent him to Issmi. Follow the road north to Brellach at stage 15.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3026,6 +3026,32 @@ while he crossed the coastal ridge.
 All 2,454 engine tests passed in
 `flesh-atronach-checks-01/verification.json`. The gameplay runtime
 SHA-256 was `de1f2398e6b768181a1313e2a035a5526b1e289c2efea2e57218c8b3558e154e`.
+
+### The Golden Saint messenger
+
+Bendu left the Fringe after the axe Gatekeeper defeated the attackers
+in replay 547. He travelled to New Sheoth Palace and reported to
+Sheogorath. *Rebuilding the Gatekeeper* stopped at stage 200. Only
+the axe trophy `081db8` was enabled. The Golden Saint messenger
+`0164c0` ran up to the throne and exchanged voiced lines with
+Sheogorath. Bendu asked why Jyggalag had yet to attack, when the
+change would come, and whether he could prevent it.
+
+*The Helpless Army* advanced through stages 3, 4 and 5. Sheogorath
+marked Brellach `00da42` on the map. Bendu asked who sent the
+messenger, then asked about Brellach and Issmi. The Golden Saint
+briefing reached stage 15. The marker was visible, with fast travel
+still unavailable. Bendu travelled to Highcross for the journey on
+foot. Both Palace saves matched their live snapshots.
+
+- `ShiveringIslesUdicoPalaceReport547` has SHA-256
+  `42e2d8f7ebe32be4e7d1cfd9d32163ced818566ca04f60f390715ce14a3ec308`.
+- `ShiveringIslesUdicoBrellachBriefing547` has SHA-256
+  `e2a9338a53efc81b9c73d0a67611832f7b7849104bdcba191702aee90c49364c`.
+
+The road checkpoint `ShiveringIslesUdicoFrenziedCamp547` retained
+stage 15 and matched live state with SHA-256
+`279e88830350013e1a3d4df18115aae75ae673268c77013fbb09058222bae2e7`.
 
 ## Entering Pinnacle Rock
 
