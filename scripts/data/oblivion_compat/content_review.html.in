@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oblivion · Content dependencies</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f5ef;color:#1d3437;margin:0;font:15px/1.5 system-ui,sans-serif}
+main{width:min(1150px,94%);margin:auto;padding:24px 0 80px}
+h1{font:normal clamp(30px,5vw,50px) Georgia,serif;margin:8px 0;letter-spacing:-1px}
+h2{font-size:18px;margin:0 0 6px}p{margin:5px 0 12px}small,.meta{font-size:13px;color:#506767}
+b{font-weight:650}button,select,input,textarea{font:inherit;background:white;border:1px solid #abbab4;border-radius:6px;padding:8px;color:inherit;max-width:100%}
+button,select,summary{cursor:pointer}button:hover,summary:hover{background:#edf4eb}button.primary{background:#155f58;color:white}textarea{width:100%;min-height:66px}
+.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:170px}.panel,article{background:white;border:1px solid #d3ddd6;border-radius:10px;padding:15px;margin:9px 0}
+.panel{border-left:5px solid #ad7132}.tools{background:#f6f5ef;padding:10px 0;position:sticky;top:0;z-index:2;border-bottom:1px solid #becac0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}.tag{background:#e6efed;color:#205049;border-radius:4px;padding:3px 7px;font-size:12px;font-weight:bold}.Save,.Mixed{background:#faecd8;color:#79400c}.Fixed{background:#e3f1d8;color:#36581a}
+summary{padding:5px 0;font-weight:600}code,pre{font:13px/1.55 monospace}pre{padding:9px;background:#f3f6f4;overflow-wrap:anywhere;white-space:pre-wrap;margin:4px 0}
+article{scroll-margin-top:140px}article:target{border-color:#17786b}a{color:#11605c}
+@media(max-width:760px){.grid{display:block}.tools{position:static}.grow{min-width:100%}article{scroll-margin-top:10px}}
+@media print{.tools,button,header input,#files{display:none}article{break-inside:avoid}}
+</style>
+<main>
+<header>
+<div class="meta">OPENMW · OBLIVION &nbsp; / &nbsp; ENGINE REVIEW &nbsp; / &nbsp; 01 SEP – 15 DEC 2026</div>
+<h1>Content-specific engine rules</h1>
+<p><span id="totals"></span> · Source snapshot <code>BASE_HERE</code></p>
+<section class="panel">
+<h2>Start with save compatibility</h2>
+<p>Fourteen cases repair older states. I recommend a fresh campaign baseline and a separate, opt-in importer if old campaigns matter. A rewritten save can carry earlier damage under a current version. Preserve current save and reload behavior and plugin upgrades.</p>
+<label>Policy <select id="policy"><option>Undecided</option><option>Fresh baseline</option><option>Separate importer</option><option>Keep compatibility</option></select></label>
+<details><summary>How to decide and retest</summary>
+<p>Review the first eleven Shivering Isles repairs together. C11 can also fire during play. The 15 mixed cases combine recovery with behavior a fresh game may still need. Check those individually. Keep the existing behavior until a replacement passes the listed replay.</p>
+<p>For each replacement, start before the affected event on the new engine, try the listed branches and an unrelated record, then save and reload in a new process. Compare quest stages, inventory, actor state and effect expiry. For imports, also test an affected old save, a rewritten one and an unaffected modern save. For a cutoff, reject unsupported samples before mutating the world.</p>
+<p>Every location and excerpt is from the snapshot. Git hashes identify changes to the cited lines, sometimes later edits. Read the corresponding campaign playthrough in docs/oblivion or inspect the commit with git show. Record evidence in the notes and export the decisions for handoff.</p>
+</details>
+</section>
+</header>
+<div id="files" class="flex"><button class="primary" id="export">Export decisions</button><button id="import">Import JSON</button><input type="file" id="file" accept=".json" hidden><button id="queue">Export replay list</button><small id="memory"></small></div>
+<div class="tools">
+<div class="flex"><input id="q" class="grow" type="search" aria-label="Search cases" placeholder="Search quest, actor, file, ID or hash"><select id="course" aria-label="Campaign"><option value="">All areas</option></select>
+<select id="kind" aria-label="Case type"><option value="">All types</option><option value="Save">Save repairs</option><option value="Mixed">Mixed recovery</option><option value="Live">Live rules</option><option value="Geometry">Activation geometry</option><option value="Profile">Profile roles</option><option value="Fixed">Changed</option></select>
+<select id="status" aria-label="Decisions"><option value="">All decisions</option><option>Pending</option><option>Follow proposal</option><option>Keep</option><option>Defer</option><option>Other</option></select><button id="clear">Clear filters</button></div>
+<div class="flex"><small class="grow" id="count" aria-live="polite"></small><button id="batch">Accept visible pending proposals</button></div>
+</div>
+<section id="cards"></section>
+</main>
+<script id="data" type="application/json">
+DATA_HERE
+</script>
+<script>
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent), snapshot='BASE_HERE', key='openmw-review-'+snapshot
+const fixed=data.filter(d=>d.status==='Fixed').length
+$('totals').textContent=data.length+' cases across '+new Set(data.map(d=>d.course)).size+' areas · '+fixed+' changed · '+(data.length-fixed)+' decisions'
+const labels={Save:'Save repair',Mixed:'Mixed recovery',Profile:'Profile role',Live:'Live rule',Geometry:'Activation geometry',Fixed:'Changed'}
+const actions=Array.from($('status').options).slice(1).map(o=>o.text)
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let visible=[], notes={}, policy=$('policy')
+function load(obj){
+ if(obj.snapshot!==snapshot||!Array.isArray(obj.cases))throw Error('Expected decisions for '+snapshot)
+ const next={}
+ for(const c of obj.cases){
+  if(!data.some(d=>d.id===c.id&&d.title===c.title)||!actions.includes(c.decision)||typeof c.note!=='string')throw Error('Invalid case')
+  next[c.id]={decision:c.decision,note:c.note}
+ }
+ if(Object.keys(next).length!==data.length||![...policy.options].some(o=>o.value===obj.policy))throw Error('Incomplete review')
+ notes=next
+ policy.value=obj.policy
+}
+function decision(d){return notes[d.id]||{decision:'Pending',note:''}}
+function payload(){return {snapshot,policy:policy.value,cases:data.map(d=>({id:d.id,title:d.title,course:d.course,changed:d.status==='Fixed',...decision(d)}))}}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(payload()));$('memory').textContent='Saved locally. Export a copy before moving this file.'}
+ catch{$('memory').textContent='Storage unavailable. Export before closing.'}
+}
+try{const txt=localStorage.getItem(key);if(txt)load(JSON.parse(txt))}catch{}
+policy.onchange=save
+for(const name of new Set(data.map(d=>d.course)))$('course').add(new Option(name,name))
+function pending(d){return d.status!=='Fixed'&&decision(d).decision==='Pending'}
+function render(){
+ const q=$('q').value.trim().toLowerCase().split(/\s+/)
+ visible=data.filter(d=>(!$('kind').value||d.status===$('kind').value)&&(!$('course').value||d.course===$('course').value)&&(!$('status').value||d.status!=='Fixed'&&decision(d).decision===$('status').value)&&q.every(t=>(JSON.stringify(d)+decision(d).note).toLowerCase().includes(t)))
+ $('count').textContent=visible.length+' shown · '+data.filter(pending).length+' decisions pending overall'
+ $('batch').disabled=!visible.some(pending)
+ $('cards').innerHTML=visible.map(d=>`<article id="${d.id}">
+ <div class="flex"><b class="grow"><a href="#${d.id}">${d.id}</a> &nbsp; ${esc(d.title)}</b><small>${esc(d.course)}</small><span class="tag ${d.status}">${labels[d.status]}</span>
+ <select aria-label="Decision for ${d.id}" data-id="${d.id}" ${d.status==='Fixed'?'hidden':''}>${actions.map(a=>'<option'+(decision(d).decision===a?' selected':'')+'>'+a+'</option>').join('')}</select></div>
+ <div class="grid"><p>${esc(d.why)}</p><p><b>${d.status==='Fixed'?'Change':'Proposal'} · </b>${esc(d.fix)}</p></div>
+ <div><b>Replay · </b>${esc(d.check)}</div>
+ <div class="meta">${esc(d.evidence||'Unchanged · Replay required after implementation')}</div>
+ <details><summary>Source, history and notes · ${esc(Object.keys(d.hist)[0])}${decision(d).note?' · Note saved':''}</summary>
+ <textarea aria-label="Notes for ${d.id}" data-id="${d.id}" placeholder="Decision details or replay evidence">${esc(decision(d).note)}</textarea>
+ ${Object.entries(d.hist).map(([h,t])=>'<div><code>'+esc(h)+'</code> · '+esc(t)+'</div>').join('')}
+ ${d.src.map(([p,l,t])=>'<pre>'+esc(p)+':'+esc(l)+'\n'+esc(t)+'</pre>').join('')}</details></article>`).join('')||'<p>No matches. Try clearing the filters.</p>'
+}
+$('cards').onchange=e=>{if(e.target.tagName==='SELECT'){const id=e.target.dataset.id;notes[id]={...decision({id}),decision:e.target.value};save();render()}}
+$('cards').oninput=e=>{if(e.target.tagName==='TEXTAREA'){const id=e.target.dataset.id;notes[id]={...decision({id}),note:e.target.value};save()}}
+for(const n of ['course','kind','status','q'])$(n).oninput=render
+$('clear').onclick=()=>{for(const n of ['course','kind','status','q'])$(n).value='';render()}
+$('batch').onclick=()=>{const list=visible.filter(pending);if(confirm('Mark '+list.length+' visible proposals as accepted? This records decisions only.')){for(const d of list)notes[d.id]={...decision(d),decision:'Follow proposal'};save();render()}}
+function download(name,text){
+ const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),a=document.createElement('a')
+ a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)
+}
+$('export').onclick=()=>download('oblivion-decisions.json',JSON.stringify(payload(),null,2))
+$('queue').onclick=()=>download('oblivion-replays.md','# Visible replays · '+policy.value+'\n\n'+visible.map(d=>'- [ ] '+d.id+' · '+d.course+' · '+d.title+' ('+(d.status==='Fixed'?'Changed':decision(d).decision)+')\n  '+d.check+'\n  '+(d.evidence||'Retest after change')+'\n  '+decision(d).note).join('\n\n'))
+$('import').onclick=()=>$('file').click()
+$('file').onchange=async e=>{try{const f=e.target.files[0];if(f&&confirm('Replace this review with the imported decisions?')){load(JSON.parse(await f.text()));save();render()}}catch(err){alert(err.message)}finally{e.target.value=''}}
+render()
+if(location.hash)$(location.hash.slice(1))?.scrollIntoView()
+</script>
+</html>
