@@ -13,7 +13,7 @@ The Mania course reached *The End of Order* stage 255, completed
 *The Prince of Madness* at stage 6, and crossed the Strange Door
 into Cyrodiil. `ShiveringIslesReturnedToCyrodiil504` is the final
 campaign checkpoint, confirmed by cold replay 507. The Dementia
-course has started *The Roots of Madness*.
+course reached *The End of Order* stage 9.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The Dementia course followed Anya through Syl's
@@ -39,8 +39,9 @@ Bendu returned to New Sheoth Palace with all seven Saints alive.
 After accepting both trials from Dyus, Bendu took the Screaming Branch
 first. Both revolt outcomes yielded Ciirta's eye. Dyus made the staff.
 Haskill named Thadon as the suspected traitor. Bendu headed west
-first and cleansed both pools, killing Thadon last. Before returning
-to the Font, check his missing robe and the opposite combat order.
+first and cleansed both pools, killing Thadon last. He imbued the staff
+and heard Jansa's report. Check Thadon's missing robe and the opposite
+combat order before continuing the defense.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3570,6 +3571,29 @@ decoded save matched its live snapshot.
 The controller regression and all 2,464 engine tests passed in
 `combat585-engine/verification.json`. Thadon still had the Order
 Priest's Robe in inventory without wearing it in this run.
+
+### Returning to the Font and giving orders
+
+In replay 589 Bendu left by the Dementia shortcut, crossed the main
+passage and opened the first Root Door from inside. At the palace the
+Font removed the incomplete staff and granted one Staff of Sheogorath.
+Roots stopped at 200 and The End of Order started at 5.
+
+On both succession paths Bendu challenged the messenger's presumption.
+Both replies advanced to stage 6. The captains waited at opposite doors.
+Bendu told Autkendo Jansa that nothing was required of him. She explained
+the danger and left for the courtyard. No second conversation was
+needed. On a cold load of the Mania Font save from 482, Bendu asked
+Aurmazl Zudeh for her report and ordered an immediate attack. Both
+captains advanced the quest through 8 to 9. All three saves decoded
+identically to their live snapshots.
+
+- `ShiveringIslesUdicoFont589` has SHA-256
+  `826a670e5a87f32f734bdd48f56e4770d5236321078f2af392d783027cd3ac7c`.
+- `ShiveringIslesUdicoJansa589` has SHA-256
+  `64cc0b2dfafbe3585d1e247fb478eb38c42981c75e5e8d3c0db578d889a31090`.
+- `ShiveringIslesZudehAttack593` has SHA-256
+  `68fe302cc18b3fd9c6d9ae9b4b7b738243eb76afcf13be69056adb027ddc7919`.
 
 ## Entering Pinnacle Rock
 
