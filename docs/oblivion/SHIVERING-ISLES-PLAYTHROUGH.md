@@ -25,11 +25,11 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoAllGatekeeperComponents536.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoGardensExited536.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
-to enter the Gardens of Flesh and Bone. He has all four components in
-the Natatorium and is ready to return to Relmyna at stage 60.
+to enter the Gardens of Flesh and Bone. He returned to the Ordered
+Fringe with all four components and the stage 60 objective to find Relmyna.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -2678,6 +2678,17 @@ return to Relmyna. Its SHA-256 is
 `30f7320008e56867810a5c96268f8e649b4034550650ca8ab0f9db11a595889b`.
 
 ## Leaving the Gardens with the ingredients
+
+Replay 536 completed the return without reloading. Bendu approached
+the first return pod until it came into focus, pulled both pods, and
+crossed the original entrance roots. The exterior save matched the
+live snapshot at stage 60 with all four components. All three gates
+retained their fully open animation state and the corresponding pod
+as their last activator. From outside the Gardens the atlas offered
+Passwall, where the HUD still pointed to Relmyna.
+
+`ShiveringIslesUdicoGardensExited536` has SHA-256
+`54ffd29bc9c9b5d757a258e480158d8d7a8ee289f2e10e7b7484d7e5b03f5d54`.
 
 Bendu returned through the Natatorium door `0444f0`. In the Gardens
 he opened roots `045a20` and `04491a` using their return-side pull pods
