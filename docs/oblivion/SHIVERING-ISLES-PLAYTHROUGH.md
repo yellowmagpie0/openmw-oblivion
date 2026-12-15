@@ -25,15 +25,15 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoRejoined562.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoStaadaPrison565.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
 to Xaselm and rebuilt the Gatekeeper with a different set of body parts.
 After the attack he reported to Sheogorath. The Golden Saint messenger
 sent him to Issmi. Both ways into the Hall of Honor
-brought all three Saints inside at stage 25. Continue through the
-Hall of Reverence to free Staada.
+brought all three Saints inside at stage 25. Recheck Staada’s missing leveled
+armor before ringing the prison chime in the Hall of Reverence.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3170,6 +3170,45 @@ Bendu, both warriors crossed and all three Saints were alive within
   `f1d741a4d235b6c8f7166d2201124fd8f106979231b9a1c23b666e892c576634`.
 - `ShiveringIslesUdicoRejoined562` has SHA-256
   `6b64c8d9dd0425fc52dd33008672f81721cb38be03e08eae6749aa96b3807513`.
+
+### The prison gate and Duskfang Superior
+
+Bendu took the western passage in replay 555. He climbed the stairs
+and pressed button `048ab1` from the east. Gate `047f31` opened and
+enabled its linked path points. All three Saints reached the gate.
+Warrior `01745e` defeated the Knight beyond the next door.
+
+Dawnfang had counted twelve kills before dusk. Its replacement,
+Duskfang Superior, stopped dealing damage. Bendu died to the Knight
+on the prison stairs. In replay 564 the earlier Knight `048b3d` was
+visible, within reach and on level ground with Bendu. Across 21
+attack actions the player committed zero hits. The weapon effect
+resolver rejected the upgraded blade's third effect.
+
+Replay 565 repeated the same approach from the gate save. The three
+hits each applied physical damage, three frost damage and one point
+of magicka drain. Charge went from 750 to 705 and the script counted
+the kill. Bendu then defeated the Priest and the Knight on the stairs.
+Cold replay 566 resumed at 705 charge, spent 15 on the first hit and
+reached 630 after five more hits in total. Issmi killed the Priest
+in this run. The Knight on the stairs counted as Bendu's second kill.
+All four checkpoints matched live state.
+
+- `ShiveringIslesUdicoPrisonGate555` has SHA-256
+  `5bc750ebb475bdea58bd1b480d0a12ef694610751aca8ad02e08ddad5f97f671`.
+- `ShiveringIslesUdicoDuskfangSuperior565` has SHA-256
+  `daf2f33769273258b12b6f51c35cb5e76684187decb59e3c0ee6fcba267cc106`.
+- `ShiveringIslesUdicoDuskfangSecond566` has SHA-256
+  `738752dd6ecc512497130e599cc93a1629fc114d46295564cb7d2661fe035817`.
+- `ShiveringIslesUdicoStaadaPrison565` has SHA-256
+  `402be0dee14f0abb1deecde815833c17889f7502ec916f04cf3d37bb1875fefa`.
+
+The runtime comparison used binaries with SHA-256
+`78de7fe166dae58bb958568b7a7cc81e98f4bf6b208bcf832d231b5b8062b9ad`
+and `59b1f8d88edc160c22b1618dea0d34aa89d352266cd8c172c1f3426cf6035725`.
+The engine resolves the one-second absorb as a single transfer at
+contact. The headless test covers both health and magicka variants.
+Only Duskfang Superior has been verified in gameplay here.
 
 ## Entering Pinnacle Rock
 

@@ -1353,6 +1353,7 @@ namespace MWMechanics
                 result.mImmune = damage->mImmune;
                 result.mDamage = {damage->mHealth + damage->mEnchantmentHealth + damage->mPoisonHealth, 0};
                 deltas.mVictimMagicka = -damage->mEnchantmentMagicka;
+                deltas.mWeaponAbsorb = damage->mWeaponAbsorb;
                 deltas.mPoisonUse = damage->mPoisonUse;
                 deltas.mMeleeEnchantmentEffects = damage->mMeleeEnchantmentEffects;
                 instantWeaponEffect = damage->mInstantWeaponEffect;
@@ -2303,6 +2304,7 @@ namespace MWMechanics
             bool mActive = false;
             std::optional<OblivionMeleeEnchantmentEffects> mTimedEffects;
             std::optional<ESM::FormKey> mInstantWeaponEffect;
+            std::optional<OblivionWeaponAbsorb> mWeaponAbsorb;
         };
 
         std::optional<PreparedWeaponEnchantment> prepareWeaponEnchantment(MWBase::World& world,
@@ -2349,25 +2351,60 @@ namespace MWMechanics
                 return ESM4::difficultyDamage(magnitude, difficulty,
                     ESM4::buildDifficultyDamageMultiplier(settings), role);
             };
-            if (enchantment->mEffects.size() == 2)
+            // The superior blades add a one-second absorb to the scripted elemental hit.
+            // Dawnfang and Duskfang store the two nonscripted effects in opposite orders.
+            const auto& weaponEffects = enchantment->mEffects;
+            if (weaponEffects.size() == 3 || (weaponEffects.size() == 2
+                    && (weaponEffects[0].mId == ESM::fourCC("SEFF") || weaponEffects[1].mId == ESM::fourCC("SEFF"))))
             {
-                const auto& first = enchantment->mEffects[0];
-                const auto& second = enchantment->mEffects[1];
-                const bool firstScripted = first.mId == ESM::fourCC("SEFF");
-                const auto& scripted = firstScripted ? first : second;
-                if (scripted.mId == ESM::fourCC("SEFF"))
+                for (const auto& effect : weaponEffects)
                 {
-                    const auto health = instantElementalDamage(firstScripted ? second : first);
-                    constexpr unsigned hostile = 1u;
-                    if (!health || !scripts || !scripted.mScriptEffect || scripted.mRange != 1 || scripted.mArea
-                        || scripted.mDuration || scripted.mMagnitude || scripted.mScriptEffect->mVisualEffect.value_or(0)
-                        || (scripted.mScriptEffect->mFlags.value_or(0) & ~hostile)
-                        || !scripts->supportsInstantWeaponEffect(scripted.mScriptEffect->mScript))
-                        return std::nullopt;
-                    result.mHealth = *health;
-                    result.mInstantWeaponEffect = scripted.mScriptEffect->mScript;
-                    return result;
+                    if (effect.mId == ESM::fourCC("SEFF"))
+                    {
+                        constexpr unsigned hostile = 1u;
+                        if (result.mInstantWeaponEffect || !scripts || !effect.mScriptEffect || effect.mRange != 1
+                            || effect.mArea || effect.mDuration || effect.mMagnitude
+                            || effect.mScriptEffect->mVisualEffect.value_or(0)
+                            || (effect.mScriptEffect->mFlags.value_or(0) & ~hostile)
+                            || !scripts->supportsInstantWeaponEffect(effect.mScriptEffect->mScript))
+                            return std::nullopt;
+                        result.mInstantWeaponEffect = effect.mScriptEffect->mScript;
+                    }
+                    else if (effect.mId == ESM::fourCC("ABHE") || effect.mId == ESM::fourCC("ABSP"))
+                    {
+                        const std::uint8_t av = effect.mId == ESM::fourCC("ABHE") ? 8 : 9;
+                        const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
+                        if (result.mWeaponAbsorb || effect.mScriptEffect || effect.mRange != 1 || effect.mArea
+                            || effect.mDuration != 1 || effect.mActorValue != av || !setting || !setting->mData
+                            || setting->mData->mAssociatedData != av || setting->mData->mResistanceActorValue != 64)
+                            return std::nullopt;
+                        float amount = effect.mMagnitude * ESM4::nativeEffectResistanceMultiplier(value(64), 0);
+                        if (av == 8)
+                            amount = ESM4::difficultyDamage(amount, difficulty,
+                                ESM4::buildDifficultyDamageMultiplier(settings), role);
+                        amount = std::clamp(amount, 0.f, std::max(0.f, value(av)));
+                        result.mWeaponAbsorb = OblivionWeaponAbsorb{av, amount};
+                        if (av == 8)
+                            result.mHealth += amount;
+                        else
+                            result.mMagicka = amount;
+                    }
+                    else
+                    {
+                        const auto health = instantElementalDamage(effect);
+                        if (!health)
+                            return std::nullopt;
+                        result.mHealth += *health;
+                    }
                 }
+                if (!result.mInstantWeaponEffect || result.mWeaponAbsorb.has_value() != (weaponEffects.size() == 3))
+                    return std::nullopt;
+                return result;
+            }
+            if (weaponEffects.size() == 2)
+            {
+                const auto& first = weaponEffects[0];
+                const auto& second = weaponEffects[1];
                 const auto key = store.get<ESM4::Enchantment>().findFormKey(weapon.mEnchantment);
                 if (!key)
                     return std::nullopt;
@@ -2578,6 +2615,7 @@ namespace MWMechanics
         }
         result.mEnchantmentHealth = enchantment->mHealth;
         result.mEnchantmentMagicka = enchantment->mMagicka;
+        result.mWeaponAbsorb = enchantment->mWeaponAbsorb;
         result.mEnchantmentChargeChange = enchantment->mCharge;
         result.mMeleeEnchantmentEffects = enchantment->mTimedEffects;
         result.mInstantWeaponEffect = enchantment->mInstantWeaponEffect;

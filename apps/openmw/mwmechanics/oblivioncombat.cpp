@@ -3146,7 +3146,7 @@ namespace MWMechanics
         // permission to publish more effects for an arbitrary consumed ID.
         if (deltas.mAttackerFatigue != 0 || deltas.mVictimHealth != 0 || deltas.mVictimMagicka != 0 || deltas.mVictimFatigue != 0
             || deltas.mVictimBlockFatigue != 0 || !deltas.mConditionChanges.empty()
-            || deltas.mVictimDisease || deltas.mMeleeEnchantmentEffects
+            || deltas.mVictimDisease || deltas.mMeleeEnchantmentEffects || deltas.mWeaponAbsorb
             || deltas.mPoisonUse || !deltas.mEnchantmentChargeChanges.empty()
             || (deltas.mKnockback && mImpl->mKnockback) || deltas.mOrdinaryHitArguments
             || deltas.mVictimPhysicalHit)
@@ -3351,7 +3351,7 @@ namespace MWMechanics
                 || !deltas.mAttackerHeldSources.empty() || !deltas.mVictimHeldSources.empty()
                 || deltas.mAttackerHeldEquipment || deltas.mVictimHeldEquipment)
                 throw std::invalid_argument("native missed swing cannot start contact reactions");
-            if (deltas.mVictimHealth != 0 || deltas.mVictimMagicka != 0
+            if (deltas.mWeaponAbsorb || deltas.mVictimHealth != 0 || deltas.mVictimMagicka != 0
                 || deltas.mVictimFatigue != 0 || deltas.mVictimBlockFatigue != 0 || deltas.mMeleeEnchantmentEffects)
                 throw std::invalid_argument("native missed swing cannot change victim resources");
         }
@@ -3375,6 +3375,16 @@ namespace MWMechanics
                 diseaseOwner.preparePlayerPassiveGrants(*receiving, disease, playerBase,
                     victimEssential, recovery, playerGodMode);
                 receivingLife = *diseaseOwner.findActorLife(victimKey);
+            }
+            if (const auto& absorb = deltas.mWeaponAbsorb)
+            {
+                const auto av = absorb->mActorValue;
+                const float debit = av == 8 ? -deltas.mVictimHealth : -deltas.mVictimMagicka;
+                if ((av != 8 && av != 9) || deltas.mEnchantmentChargeChanges.empty()
+                    || !std::isfinite(absorb->mAmount) || absorb->mAmount < 0 || absorb->mAmount > debit)
+                    throw std::invalid_argument("invalid native weapon absorb transfer");
+                if (!(playerGodMode && receiving->mOwner == ESM4::ActorValueOwner::Player))
+                    change(attacking, attacker, av, absorb->mAmount);
             }
             spendFatigue(*receiving, victim, deltas.mVictimBlockFatigue);
             change(*receiving, victim, 8, deltas.mVictimHealth);

@@ -202,6 +202,7 @@ namespace MWMechanics
         bool mEnchantedSound = false;
         bool mImmune = false;
         std::optional<ESM::FormKey> mInstantWeaponEffect{};
+        std::optional<OblivionWeaponAbsorb> mWeaponAbsorb{};
     };
     // A physical arrow has already sampled damage and paid shot costs. Reuse
     // native mitigation/defender wear without sampling the current bow again.

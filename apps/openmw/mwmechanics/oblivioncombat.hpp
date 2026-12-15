@@ -374,6 +374,12 @@ namespace MWMechanics
         float mMagicWeaknessDuration = 0;
     };
 
+    struct OblivionWeaponAbsorb
+    {
+        std::uint8_t mActorValue;
+        float mAmount;
+    };
+
     struct OblivionPhysicalContactDeltas
     {
         float mAttackerFatigue = 0;
@@ -429,6 +435,8 @@ namespace MWMechanics
         // This is constructor input; the receiving actor saves applied ownership.
         std::shared_ptr<const ESM4::PassiveAbilityInput> mVictimDisease{};
         float mVictimMagicka = 0;
+        // The debit is included in victim damage. Credit only on publication of that same hit.
+        std::optional<OblivionWeaponAbsorb> mWeaponAbsorb{};
     };
 
     struct OblivionPassiveEffectIdentity

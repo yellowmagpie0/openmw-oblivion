@@ -8881,6 +8881,105 @@ namespace
         ASSERT_TRUE(god); EXPECT_FALSE(god->mConditionAfterWear);
     }
 
+    TEST(OblivionWorldTest, ScriptedElementalBladesTransferOneSecondAbsorbOnce)
+    {
+        const auto bytes = [](const auto& value) {
+            return std::string(reinterpret_cast<const char*>(&value), sizeof(value));
+        };
+        const auto sub = [&](std::string_view tag, const std::string& data) {
+            return std::string(tag) + bytes(static_cast<std::uint16_t>(data.size())) + data;
+        };
+        const auto script = sub("EDID", std::string("TestBlade\0", 10))
+            + sub("SCHR", bytes(ESM4::ScriptHeader{0, 0, 0, 0, 0x100, 1}))
+            + sub("SCTX", "scn TestBlade\nBegin ScriptEffectStart\nReturn\nEnd\n");
+        const auto record = "SCPT" + bytes(static_cast<std::uint32_t>(script.size()))
+            + bytes(0u) + bytes(0x981u) + bytes(0u) + script;
+        NativeWorldFixture fixture(false, false, false, {}, {}, record, 1);
+        auto& world = fixture.mWorld;
+        auto& store = world.getStore();
+        auto& service = *world.getOblivionCombatService();
+        MWClass::Weapon::registerSelf();
+        const auto attacker = addNativeNpc(fixture, 0x801), victim = addNativeNpc(fixture, 0x802);
+        ASSERT_TRUE(world.activateOblivionActor(attacker));
+        ASSERT_TRUE(world.activateOblivionActor(victim));
+        const auto key = [](unsigned id) { return ESM::FormKey::content("headless.esm", id); };
+        ESM4::SpellScriptEffect scriptEffect{};
+        scriptEffect.mScript = key(0x981);
+        ASSERT_TRUE(world.getOblivionScriptManager()->supportsInstantWeaponEffect(scriptEffect.mScript));
+        ESM4::Weapon weapon{};
+        weapon.mId = {0x940, 0};
+        weapon.mData.health = 100;
+        weapon.mData.damage = 7;
+        weapon.mData.speed = weapon.mData.reach = 1;
+        weapon.mEnchantment = {0x944, 0};
+        weapon.mEnchantmentPoints = 50;
+        store.getWritable<ESM4::Weapon>().insertStatic(weapon, key(0x940));
+        ESM::Weapon projected;
+        projected.blank();
+        projected.mId = ESM::RefId(weapon.mId);
+        projected.mData.mHealth = 100;
+        store.insertStatic(projected);
+        ESM4::RuntimeInventoryItem saved;
+        saved.mBase = key(0x940);
+        saved.mCount = 1;
+        saved.mCondition = 100;
+        saved.mEquippedSlots = ESM4::InventorySlotWeapon;
+        auto& inventory = attacker.getClass().getInventoryStore(attacker);
+        const auto prepared = MWWorld::OblivionProfileServices::prepareActorInventory(
+            store, ESM::FormKeyResolver({"headless.esm"}), {saved});
+        auto staged = MWWorld::OblivionProfileServices::stageActorInventory(prepared);
+        inventory.swapPreparedContents(*staged);
+        const auto item = *inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
+        for (const bool health : {true, false})
+        {
+            const std::uint8_t av = health ? 8 : 9;
+            const auto element = health ? ESM::fourCC("FIDG") : ESM::fourCC("FRDG");
+            const auto absorb = health ? ESM::fourCC("ABHE") : ESM::fourCC("ABSP");
+            ESM4::EffectSetting setting{};
+            setting.mId = {0x945, 0};
+            setting.mEffectCode = element;
+            setting.mData = ESM4::EffectSettingData{};
+            setting.mData->mAssociatedData = 8;
+            setting.mData->mResistanceActorValue = health ? 61 : 62;
+            store.getWritable<ESM4::EffectSetting>().insertStatic(setting, key(0x945));
+            setting.mId = {0x946, 0};
+            setting.mEffectCode = absorb;
+            setting.mData->mAssociatedData = av;
+            setting.mData->mResistanceActorValue = 64;
+            store.getWritable<ESM4::EffectSetting>().insertStatic(setting, key(0x946));
+            ESM4::Enchantment enchantment{};
+            enchantment.mId = weapon.mEnchantment;
+            enchantment.mData = ESM4::EnchantmentData{2, 5, 5, 1};
+            enchantment.mEffects = {{ESM::fourCC("SEFF"), 0, 0, 0, 1, 8, scriptEffect},
+                {absorb, 2, 0, 1, 1, av, {}}, {element, 3, 0, 0, 1, 8, {}}};
+            if (!health)
+                std::swap(enchantment.mEffects[1], enchantment.mEffects[2]);
+            store.getWritable<ESM4::Enchantment>().insertStatic(enchantment, key(0x944));
+            service.changeNonPlayerValue(attacker, av, ESM4::ActorValueModifier::Damage, -5.f);
+            service.changeNonPlayerValue(victim, av, ESM4::ActorValueModifier::Script, 20.f);
+            const auto before = service.getNonPlayerValue(attacker, av);
+            const auto target = service.getNonPlayerValue(victim, av);
+            const auto damage = MWMechanics::resolveOblivionOrdinaryWeaponContact(world, attacker, victim, item, 0, false);
+            ASSERT_TRUE(damage);
+            EXPECT_EQ(damage->mInstantWeaponEffect, scriptEffect.mScript);
+            EXPECT_FLOAT_EQ(damage->mEnchantmentHealth, health ? 5 : 3);
+            EXPECT_FLOAT_EQ(damage->mEnchantmentMagicka, health ? 0 : 2);
+            ASSERT_TRUE(damage->mWeaponAbsorb);
+            ASSERT_TRUE(damage->mEnchantmentChargeChange);
+            MWMechanics::OblivionPhysicalContactDeltas deltas{};
+            deltas.mVictimHealth = -damage->mEnchantmentHealth;
+            deltas.mVictimMagicka = -damage->mEnchantmentMagicka;
+            deltas.mWeaponAbsorb = damage->mWeaponAbsorb;
+            deltas.mEnchantmentChargeChanges.push_back(*damage->mEnchantmentChargeChange);
+            const auto id = world.beginOblivionPhysicalAction(attacker);
+            ASSERT_TRUE(world.commitOblivionPhysicalContact(id, attacker, victim, deltas));
+            EXPECT_FALSE(world.commitOblivionPhysicalContact(id, attacker, victim, deltas));
+            EXPECT_FLOAT_EQ(service.getNonPlayerValue(attacker, av), before + 2);
+            EXPECT_FLOAT_EQ(service.getNonPlayerValue(victim, av), target - (health ? 5 : 2));
+            EXPECT_FLOAT_EQ(item.getCellRef().getEnchantmentCharge(), health ? 45 : 40);
+        }
+    }
+
     TEST(OblivionWorldTest, NativeContactPublishesPreparedConditionsAtomicallyAndOnce)
     {
         NativeWorldFixture fixture;
