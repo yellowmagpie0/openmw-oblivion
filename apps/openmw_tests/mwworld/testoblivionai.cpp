@@ -18,6 +18,8 @@
 #include "apps/openmw/mwmechanics/mechanicsmanagerimp.hpp"
 #include "apps/openmw/mwworld/worldmodel.hpp"
 #include "apps/openmw/mwworld/cellstore.hpp"
+#include "apps/openmw/mwclass/esm4interactive.hpp"
+#include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadrace.hpp>
 #include <components/esm4/loadcell.hpp>
@@ -1861,4 +1863,29 @@ TEST(OblivionAiTest, StationaryEscortRecipientCanYieldWithoutChangingItsTravelPh
     ASSERT_TRUE(direction);
     EXPECT_GT((receiver + *direction * 32 - leader).length(), (receiver-leader).length());
     EXPECT_EQ(recipient.mPhase, ESM4::PackagePhase::Path);
+}
+
+TEST(OblivionAiTest, HorseClassificationUsesCreatureTypeRegardlessOfNames)
+{
+    TestingOpenMW::NativeWorldFixture fixture;
+    MWMechanics::OblivionAiService ai(fixture.mWorld);
+    MWClass::ESM4Creature::registerSelf();
+    ESM4::Creature base{};
+    base.mId = { 0x821, 0 };
+    base.mFormKey = ESM::FormKey::content("headless.esm", 0x821);
+    ESM4::ActorCreature placed{};
+    placed.mId = { 0x921, 0 };
+    placed.mFormKey = ESM::FormKey::content("headless.esm", 0x921);
+    placed.mBaseObj = base.mId;
+    placed.mBaseKey = base.mFormKey;
+    MWWorld::LiveCellRef<ESM4::Creature> live(placed, &base);
+    const MWWorld::Ptr actor(&live, nullptr);
+    base.mData.creatureType = 4;
+    base.mEditorId = "DAHircineUnicorn";
+    base.mFullName = "Unicorn";
+    EXPECT_TRUE(ai.isHorse(actor));
+    base.mData.creatureType = 0;
+    base.mEditorId = "ShadowmereFollower";
+    base.mFullName = "Horse Trainer";
+    EXPECT_FALSE(ai.isHorse(actor));
 }

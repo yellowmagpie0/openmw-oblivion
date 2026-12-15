@@ -1,4 +1,5 @@
 #include "oblivioncombatmagic.hpp"
+#include "oblivionhealthability.hpp"
 
 #include "esmstore.hpp"
 #include "../mwrender/animation.hpp"
@@ -574,6 +575,46 @@ namespace MWWorld
         return describeOblivionSpell(world.getStore(), spell, skills, combat->getPlayerIntegerValue(7));
     }
 
+    bool isOblivionNonPlayerPassiveAbility(const ESM4::Spell& spell)
+    {
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.empty())
+            return false;
+        if (const auto health = resolveOblivionHealthAbility(spell); health && health->mHasParalysisResistance)
+            return true;
+        const auto& first = spell.mEffects.front();
+        if (spell.mEffects.size() == 1 && !first.mRange && !first.mArea && !first.mDuration && !first.mScriptEffect
+            && ((first.mId == ESM::fourCC("WKFI") && first.mActorValue == 61)
+                || (first.mId == ESM::fourCC("FOSP") && first.mActorValue == 9)
+                || (first.mId == ESM::fourCC("RFLC") && first.mActorValue == 53)
+                || (first.mId == ESM::fourCC("REDG") && first.mActorValue == 59)
+                || (first.mId == ESM::fourCC("FISH") && first.mActorValue == 61)
+                || (first.mId == ESM::fourCC("FRSH") && first.mActorValue == 62)
+                || (first.mId == ESM::fourCC("LISH") && first.mActorValue == 68)))
+            return true;
+        if (spell.mEffects.size() == 1 && (first.mId == ESM::fourCC("CHML") || first.mId == ESM::fourCC("INVI")))
+            return true;
+        if (std::ranges::all_of(spell.mEffects, [](const ESM4::SpellEffect& effect) {
+                return !effect.mRange && !effect.mArea && !effect.mDuration && !effect.mScriptEffect
+                    && ((effect.mId == ESM::fourCC("RSMA") && effect.mActorValue == 64)
+                        || (effect.mId == ESM::fourCC("RSPA") && effect.mActorValue == 66));
+            }))
+            return true;
+        return std::ranges::all_of(spell.mEffects, [](const ESM4::SpellEffect& effect) {
+            return !effect.mRange && !effect.mArea && !effect.mDuration && !effect.mScriptEffect
+                && ((effect.mId == ESM::fourCC("FOAT") && effect.mActorValue < 8)
+                    || (effect.mId == ESM::fourCC("FOSK") && effect.mActorValue >= 12 && effect.mActorValue <= 32));
+        });
+    }
+
+    bool isOblivionFatigueDamageAbility(const ESM4::Spell& spell)
+    {
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.size() != 1)
+            return false;
+        const auto& effect = spell.mEffects.front();
+        return effect.mId == ESM::fourCC("DGFA") && effect.mActorValue == 10 && !effect.mRange
+            && !effect.mArea && !effect.mDuration && effect.mMagnitude && !effect.mScriptEffect;
+    }
+
     const ESM4::SpellEffect* resolveOblivionTouchRestoration(const ESM4::Spell& spell)
     {
         if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 3 || spell.mEffects.empty())
@@ -581,11 +622,8 @@ namespace MWWorld
         const auto& restore = spell.mEffects.back();
         if (restore.mRange != 1 || restore.mArea || restore.mDuration || !restore.mMagnitude || restore.mScriptEffect)
             return nullptr;
-        if (spell.mFormKey == ESM::FormKey::content("Knights.esp", 0xe06))
-        {
-            return spell.mEffects.size() == 1 && restore.mId == ESM::fourCC("REHE") && restore.mActorValue == 8
-                ? &restore : nullptr;
-        }
+        if (spell.mEffects.size() == 1)
+            return restore.mId == ESM::fourCC("REHE") && restore.mActorValue == 8 ? &restore : nullptr;
         if (spell.mFormKey != ESM::FormKey::content("Knights.esp", 0xe25) || spell.mEffects.size() != 2)
             return nullptr;
         const auto& script = spell.mEffects.front();
@@ -801,8 +839,7 @@ namespace MWWorld
         {
             const auto& effect = potion.mEffects.front();
             if (effect.mId != ESM::fourCC("FOAT") || effect.mActorValue != 6
-                || (effect.mMagnitude != 10 && effect.mMagnitude != 15 && effect.mMagnitude != 20)
-                || effect.mDuration != 30 || effect.mArea || effect.mRange || effect.mScriptEffect)
+                || !effect.mMagnitude || !effect.mDuration || effect.mArea || effect.mRange || effect.mScriptEffect)
                 return {};
             const auto* fortify = ingredientEffectDefinition(store, effect.mId);
             if (!fortify || !fortify->mData) return {};

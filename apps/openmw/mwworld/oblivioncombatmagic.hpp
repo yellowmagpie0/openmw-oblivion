@@ -142,6 +142,8 @@ namespace MWWorld
     std::optional<OblivionTargetDamage> resolveOblivionDementiaBlessing(
         const ESMStore& store, const ESM4::Spell& spell);
     bool supportsOblivionCaptivate(const ESMStore& store, const ESM4::Spell& spell);
+    bool isOblivionNonPlayerPassiveAbility(const ESM4::Spell& spell);
+    bool isOblivionFatigueDamageAbility(const ESM4::Spell& spell);
     const ESM4::SpellEffect* resolveOblivionTouchRestoration(const ESM4::Spell& spell);
     bool releaseOblivionTouchRestoration(World& world, const ESM4::Spell& spell, float cost, float power, Ptr& recipient);
     std::optional<OblivionCharm> readOblivionCharm(const ESM4::RuntimeReferenceState& reference);

@@ -1678,49 +1678,12 @@ namespace MWWorld
         return code == ESM::fourCC("FISH") || code == ESM::fourCC("FRSH") || code == ESM::fourCC("LISH");
     }
 
-    static bool isNonPlayerScriptedPassiveValueAbility(const ESM4::Spell& spell)
-    {
-        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.empty())
-            return false;
-        if (const auto health = resolveOblivionHealthAbility(spell); health && health->mHasParalysisResistance)
-            return true;
-        const auto& first = spell.mEffects.front();
-        if (spell.mEffects.size() == 1 && !first.mRange && !first.mArea && !first.mDuration && !first.mScriptEffect
-            && ((first.mId == ESM::fourCC("FOAT") && first.mActorValue < 8)
-                || (first.mId == ESM::fourCC("FOSP") && first.mActorValue == 9)
-                || (first.mId == ESM::fourCC("RFLC") && first.mActorValue == 53)
-                || (first.mId == ESM::fourCC("REDG") && first.mActorValue == 59)
-                || (first.mId == ESM::fourCC("FISH") && first.mActorValue == 61)
-                || (first.mId == ESM::fourCC("FRSH") && first.mActorValue == 62)
-                || (first.mId == ESM::fourCC("LISH") && first.mActorValue == 68)))
-            return true;
-        if (spell.mEffects.size() == 1 && (first.mId == ESM::fourCC("CHML") || first.mId == ESM::fourCC("INVI")))
-            return true;
-        if (std::ranges::all_of(spell.mEffects, [](const ESM4::SpellEffect& effect) {
-                return !effect.mRange && !effect.mArea && !effect.mDuration && !effect.mScriptEffect
-                    && ((effect.mId == ESM::fourCC("RSMA") && effect.mActorValue == 64)
-                        || (effect.mId == ESM::fourCC("RSPA") && effect.mActorValue == 66));
-            }))
-            return true;
-        if (spell.mFormKey == ESM::FormKey::content("Knights.esp", 0xe07))
-            return spell.mEffects.size() == 1 && first.mId == ESM::fourCC("WKFI");
-        return spell.mFormKey == ESM::FormKey::content("Knights.esp", 0xe02)
-            && std::ranges::all_of(spell.mEffects, [](const ESM4::SpellEffect& effect) {
-                   return (effect.mId == ESM::fourCC("FOAT") && effect.mActorValue < 8)
-                       || (effect.mId == ESM::fourCC("FOSK") && effect.mActorValue >= 12 && effect.mActorValue <= 32);
-               });
-    }
-
     bool OblivionScriptManager::supportsScriptedAbility(const ESM4::Spell& spell) const
     {
         if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.empty())
             return false;
-        if (spell.mFormKey == ESM::FormKey::content("Knights.esp", 0xe26))
-        {
-            const auto& effect = spell.mEffects.front();
-            return spell.mEffects.size() == 1 && effect.mId == ESM::fourCC("DGFA") && effect.mActorValue == 10
-                && !effect.mRange && !effect.mArea && !effect.mDuration && effect.mMagnitude && !effect.mScriptEffect;
-        }
+        if (isOblivionFatigueDamageAbility(spell))
+            return true;
         if (spell.mFormKey == sAgnonFlameSpell)
         {
             const auto& effect = spell.mEffects.front();
@@ -3978,7 +3941,7 @@ namespace MWWorld
             // An altar can grant abilities to a disabled creature before Enable.
             // Construct its low-process values without making the actor visible.
             if (name == "addspell" && !actor.isEmpty() && actor.getType() == ESM::REC_CREA4 && spell
-                && (isNonPlayerScriptedPassiveValueAbility(*spell) || resolveOblivionHealthAbility(*spell)))
+                && (isOblivionNonPlayerPassiveAbility(*spell) || resolveOblivionHealthAbility(*spell)))
                 ensureScriptActorValues(objectKey());
             const auto* current = combat ? combat->findActorValues(objectKey()) : nullptr;
             if (!actor.isEmpty() && actor == mWorld.getPlayerPtr() && spell && key->isContent()
@@ -4144,7 +4107,7 @@ namespace MWWorld
                 }
             }
             if (!actor.isEmpty() && current && current->mOwner == ESM4::ActorValueOwner::NonPlayer
-                && spell && isNonPlayerScriptedPassiveValueAbility(*spell))
+                && spell && isOblivionNonPlayerPassiveAbility(*spell))
             {
                 const std::array requested{*key};
                 const auto ability = resolveOblivionPassiveAbilityInputs(mStore, requested).front();

@@ -7346,7 +7346,7 @@ namespace MWWorld
                 for (const auto& spellKey : mOblivionScriptManager->playerScriptedAbilities())
                 {
                     const auto* spell = mStore.search<ESM4::Spell>(spellKey);
-                    if (!spell || spell->mEffects.size() != 1 || spell->mEffects.front().mId != ESM::fourCC("DGFA"))
+                    if (!spell || !isOblivionFatigueDamageAbility(*spell))
                         continue;
                     const float damage = spell->mEffects.front().mMagnitude * duration;
                     mOblivionCombat->changePlayerValue(*mPlayer, 10, ESM4::ActorValueModifier::Damage,

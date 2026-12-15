@@ -934,6 +934,20 @@ TEST(OblivionCombatMagicStore, OriginalPersonalityPotionsRequireTheWinningFortif
         EXPECT_FALSE(MWWorld::resolveOblivionPotionRestoration(fixture.mStore, potion));
     }
 
+    auto alternate = getPotion(fixture, forms.front());
+    auto& effect = alternate.mEffects.front();
+    effect.mMagnitude = 12;
+    effect.mDuration = 45;
+    const auto custom = MWWorld::resolveOblivionPotionAttributes(fixture.mStore, alternate);
+    ASSERT_TRUE(custom);
+    EXPECT_EQ(custom->mDuration, 45.f);
+    EXPECT_EQ(custom->mModifiers, (std::vector<ESM4::PotionAttributeModifier>{{6, 12.f}}));
+    effect.mDuration = 0;
+    EXPECT_FALSE(MWWorld::resolveOblivionPotionAttributes(fixture.mStore, alternate));
+    effect.mDuration = 45;
+    effect.mMagnitude = 0;
+    EXPECT_FALSE(MWWorld::resolveOblivionPotionAttributes(fixture.mStore, alternate));
+
     fixture.load("patch.esp", {"oblivion.esm"}, {record(ESM4::REC_MGEF, 0x1875, {}, true)});
     EXPECT_FALSE(MWWorld::resolveOblivionPotionAttributes(fixture.mStore, getPotion(fixture, forms.back())));
 }
@@ -1845,4 +1859,55 @@ TEST(OblivionCombatMagicStore, FleshAtronachRetainsItsLongerTimerWithoutExtendin
     EXPECT_THROW(index.summons(state), std::invalid_argument);
     reference.mCustomState["native.summon.remaining"] = 60.0;
     EXPECT_EQ(index.summons(state), (std::vector{actor}));
+}
+
+TEST(OblivionCombatMagicStore, ScriptGrantedAbilitiesFollowTheWinningEffects)
+{
+    ESM4::Spell ability{};
+    ability.mFormKey = ESM::FormKey::content("other.esp", 0x930);
+    ability.mData.emplace().mType = 4;
+    ability.mEffects = {{ESM::fourCC("FOSK"), 12, 0, 0, 0, 32, {}},
+        {ESM::fourCC("FOAT"), 20, 0, 0, 0, 7, {}}};
+    EXPECT_TRUE(MWWorld::isOblivionNonPlayerPassiveAbility(ability));
+    ability.mEffects.back().mActorValue = 8;
+    EXPECT_FALSE(MWWorld::isOblivionNonPlayerPassiveAbility(ability));
+    ability.mEffects.pop_back();
+    EXPECT_TRUE(MWWorld::isOblivionNonPlayerPassiveAbility(ability));
+    ability.mEffects.front().mActorValue = 11;
+    EXPECT_FALSE(MWWorld::isOblivionNonPlayerPassiveAbility(ability));
+
+    ability.mEffects = {{ESM::fourCC("WKFI"), 17, 0, 0, 0, 61, {}}};
+    EXPECT_TRUE(MWWorld::isOblivionNonPlayerPassiveAbility(ability));
+    ability.mEffects.front().mRange = 1;
+    EXPECT_FALSE(MWWorld::isOblivionNonPlayerPassiveAbility(ability));
+    ability.mFormKey = ESM::FormKey::content("Knights.esp", 0xe07);
+    ability.mEffects.front().mRange = 0;
+    ability.mEffects.front().mScriptEffect.emplace();
+    EXPECT_FALSE(MWWorld::isOblivionNonPlayerPassiveAbility(ability));
+
+    ability.mEffects = {{ESM::fourCC("DGFA"), 3, 0, 0, 0, 10, {}}};
+    EXPECT_TRUE(MWWorld::isOblivionFatigueDamageAbility(ability));
+    EXPECT_FALSE(MWWorld::isOblivionNonPlayerPassiveAbility(ability));
+    ability.mEffects.front().mDuration = 2;
+    EXPECT_FALSE(MWWorld::isOblivionFatigueDamageAbility(ability));
+    ability.mEffects.front().mDuration = 0;
+    ability.mData->mType = 0;
+    EXPECT_FALSE(MWWorld::isOblivionFatigueDamageAbility(ability));
+}
+
+TEST(OblivionCombatMagicStore, LesserPowerRestoresHealthOnlyOnImmediateTouch)
+{
+    ESM4::Spell power{};
+    power.mFormKey = ESM::FormKey::content("other.esp", 0x812);
+    power.mData.emplace().mType = 3;
+    power.mEffects = {{ESM::fourCC("REHE"), 23, 0, 0, 1, 8, {}}};
+    EXPECT_EQ(MWWorld::resolveOblivionTouchRestoration(power), &power.mEffects.front());
+    power.mEffects.front().mRange = 0;
+    EXPECT_EQ(MWWorld::resolveOblivionTouchRestoration(power), nullptr);
+    power.mEffects.front().mRange = 1;
+    power.mEffects.front().mScriptEffect.emplace();
+    EXPECT_EQ(MWWorld::resolveOblivionTouchRestoration(power), nullptr);
+    power.mEffects.front().mScriptEffect.reset();
+    power.mFlags |= ESM4::Rec_Deleted;
+    EXPECT_EQ(MWWorld::resolveOblivionTouchRestoration(power), nullptr);
 }

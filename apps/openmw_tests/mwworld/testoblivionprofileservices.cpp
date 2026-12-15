@@ -4,6 +4,7 @@
 
 #include <components/esm/records.hpp>
 #include <components/esm4/loadammo.hpp>
+#include <components/esm4/loadmisc.hpp>
 #include <components/esm4/loadlvli.hpp>
 #include <components/esm3/readerscache.hpp>
 #include "apps/openmw/mwbase/environment.hpp"
@@ -1003,4 +1004,20 @@ TEST(OblivionProfileServicesTest, CraftedPoisonBindsIncomingDefinitionAndRejects
     EXPECT_FALSE(MWWorld::OblivionProfileServices::isCraftedWeaponPoison(store, key, &incoming));
     EXPECT_FALSE(MWWorld::OblivionProfileServices::isCraftedWeaponPoison(
         store, ESM::FormKey::dynamic("native-reference", 1)));
+}
+
+TEST(OblivionProfileServicesTest, GoldLookupIgnoresSimilarEditorIds)
+{
+    MWWorld::ESMStore store;
+    const auto& gold = MWWorld::ContainerStore::sGoldId;
+    ESM4::MiscItem item{};
+    item.mId = { 0x803, 0 };
+    item.mEditorId = "FakeGold001";
+    store.getWritable<ESM4::MiscItem>().insertStatic(item, ESM::FormKey::content("other.esp", 0x803));
+    EXPECT_EQ(MWWorld::OblivionProfileServices::nativeItemId(store, gold), gold);
+    item.mId = { 0x804, 0 };
+    item.mEditorId = "gOLD001";
+    store.getWritable<ESM4::MiscItem>().insertStatic(item, ESM::FormKey::content("other.esp", 0x804));
+    EXPECT_EQ(MWWorld::OblivionProfileServices::nativeItemId(store, gold), ESM::RefId(item.mId));
+    EXPECT_EQ(MWWorld::OblivionProfileServices::sharedItemId(store, ESM::RefId(item.mId)), gold);
 }

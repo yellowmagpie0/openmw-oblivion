@@ -25,7 +25,6 @@
 
 #include <algorithm>
 #include <array>
-#include <cctype>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -877,26 +876,6 @@ namespace MWMechanics
             }
             result.push_back('"');
             return result;
-        }
-
-        bool containsInsensitive(std::string_view value, std::string_view needle)
-        {
-            if (needle.empty() || value.size() < needle.size())
-                return false;
-            for (std::size_t offset = 0; offset + needle.size() <= value.size(); ++offset)
-            {
-                bool matches = true;
-                for (std::size_t index = 0; index < needle.size(); ++index)
-                    if (std::tolower(static_cast<unsigned char>(value[offset + index]))
-                        != std::tolower(static_cast<unsigned char>(needle[index])))
-                    {
-                        matches = false;
-                        break;
-                    }
-                if (matches)
-                    return true;
-            }
-            return false;
         }
 
         ESM4::PackagePhaseState toPhaseState(
@@ -2344,14 +2323,10 @@ namespace MWMechanics
                         MWWorld::ContainerStore::sGoldId);
                     return value(gold.isEmpty() ? 0.0 : gold.getCellRef().getCount());
                 }
-                ESM::FormKey goldKey;
-                for (const ESM4::MiscItem& item : mWorld.mStore.get<ESM4::MiscItem>())
-                    if (containsInsensitive(item.mEditorId, "gold001"))
-                    {
-                        goldKey = resolver.toFormKey(item.mId);
-                        break;
-                    }
-                return value(staticInventoryCount(goldKey));
+                const auto gold = MWWorld::OblivionProfileServices::nativeItemId(
+                    mWorld.mStore, MWWorld::ContainerStore::sGoldId);
+                const auto* id = gold.getIf<ESM::FormId>();
+                return value(id ? staticInventoryCount(resolver.toFormKey(*id)) : 0);
             }
             if (function == "GetTalkedToPC")
             {
@@ -10105,9 +10080,7 @@ namespace MWMechanics
         const auto* reference = actor.get<ESM4::Creature>();
         if (reference == nullptr || reference->mBase == nullptr)
             return false;
-        const ESM4::Creature* base = reference->mBase;
-        return containsInsensitive(base->mEditorId, "horse") || containsInsensitive(base->mFullName, "horse")
-            || containsInsensitive(base->mEditorId, "shadowmere");
+        return reference->mBase->mData.creatureType == 4;
     }
 
     bool OblivionAiService::mountHorse(const MWWorld::Ptr& rider, const MWWorld::Ptr& horse)
