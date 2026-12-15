@@ -13,7 +13,8 @@ The Mania course reached *The End of Order* stage 255, completed
 *The Prince of Madness* at stage 6, and crossed the Strange Door
 into Cyrodiil. `ShiveringIslesReturnedToCyrodiil504` is the final
 campaign checkpoint, confirmed by cold replay 507. The Dementia
-course also reached stages 255 and 6. Bendu ordered aid for Fellmoor.
+course also reached stages 255 and 6. Cold replay 606 confirmed the
+return to Cyrodiil after Bendu defended Fellmoor without guards.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The Dementia course followed Anya through Syl's
@@ -24,9 +25,7 @@ accession. The joint route is at the Xirethard ladder in
 Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
-Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoCrown602.omwsave`
-in the Shivering Isles evidence directory. Bendu refused Shelden,
+Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
 to Xaselm and rebuilt the Gatekeeper with a different set of body parts.
@@ -43,7 +42,8 @@ first and cleansed both pools, killing Thadon last. He imbued the staff
 and heard Jansa's report. Thadon's replacement robe survived a cold
 load. Killing him before the final priest also cleared both pools,
 including after a mid-fight reload. Bendu defeated Jyggalag alone.
-Check on Fellmoor and return to Cyrodiil.
+Both Fellmoor tribute choices paid out. Check the defenders’ combat
+behavior and resume the joint route at Xirethard.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3797,6 +3797,36 @@ saves bracketing recovery matched the live snapshots.
   `4bb3f64d24b8be9ce3f856cb599b88120ac81e6ccf8820e4d56e0f6e0a9ef954`.
 - `ShiveringIslesFellmoorResumed603` has SHA-256
   `55d14c2b4a58966d77d9a54fea72d3430493c151d27a0d2f40484caba6ce8940`.
+
+### Tribute and the Dementia return
+
+In 604 Bendu declined guards. Kishashi killed one attacker and Bendu
+defeated four. In 605 Bendu resumed the guarded encounter from 603
+and killed all five himself. None of the four guards landed a hit.
+The Staff held the attackers back while Bendu healed. The fifth death
+triggered the all-clear on both routes. In 605 a separate Skinned
+Hound (050dc0) still blocked travel. It attacked Bendu in the water
+south of Fellmoor. After killing it he could rest and travel again.
+
+Haskill paid 1,000 gold for the unassisted assignment and 500 for
+sending guards. The balances were 1,002 and 502. Both saves reset
+SE14's attack and guard variables. On the first route Bendu used the
+Fringe marker and crossed the Strange Door into Niben Bay. Cold replay
+606 preserved the arrival position in 006622, 1,002 gold, both powers,
+SE13 stopped at 255 and SE14 at 6. The saves matched live snapshots.
+
+- `ShiveringIslesFellmoorSolo604` has SHA-256
+  `9c9c10abc74c7e54e431471c7c25d8fb7b3843a2556eb7ca8468222a7299ab0b`.
+- `ShiveringIslesTribute604` has SHA-256
+  `445e6aaec7592d25c1c37b2d9a12ba15fccf4f2e7456907f591c0eb9174c0772`.
+- `ShiveringIslesFellmoorGuard605` has SHA-256
+  `8ba7181dbbe274e163c1c6ac638dc949ca1afd0df6ce8074c5a04308367aa08d`.
+- `ShiveringIslesTribute605` has SHA-256
+  `b4b93bd721da7d27fd43bdc1309e854cf62812ae31e396e439652cb61e58042c`.
+- `ShiveringIslesUdicoCyrodiil604` has SHA-256
+  `44559d5bdb7b25fa3e67b201d42dcb566dbf4de30af16d7de872813c073337b5`.
+- `ShiveringIslesDementiaReturn606` has SHA-256
+  `1d1055881fd3ae8f1abcdb9a211d00d2824be40524fc825da1e058549552d39a`.
 
 ## Entering Pinnacle Rock
 
