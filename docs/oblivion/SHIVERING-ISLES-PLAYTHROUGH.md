@@ -3778,6 +3778,26 @@ and 05dd22 granted. Both saves matched their live snapshots.
 - `ShiveringIslesUdicoCrown602` has SHA-256
   `449fce7ec9df29373b62412132e8b95261081929c47265514fac603ec6b3814c`.
 
+### Defend the Realm at Fellmoor
+
+Haskill's report enabled travel to Fellmoor. On arrival in replay 602,
+SE14 tried to place five attackers every frame and failed before it
+could place the defenders. The attack list 0895ff and its Gnarl
+branch 046828 both name the same template 04682e. The engine now
+accepts that repetition and still rejects a replacement template.
+All 2,465 engine tests passed in `fellmoor-engine-603`.
+
+Cold replay 603 recovered the stalled save. It spawned five creatures
+from the attack list and four Dark Seducers (046836) from marker 04682a.
+Replay 604 took the other dialogue choice from the pre-audience save.
+The same settlement received five creatures and no guards. The two
+saves bracketing recovery matched the live snapshots.
+
+- `ShiveringIslesFellmoorBlocked602` has SHA-256
+  `4bb3f64d24b8be9ce3f856cb599b88120ac81e6ccf8820e4d56e0f6e0a9ef954`.
+- `ShiveringIslesFellmoorResumed603` has SHA-256
+  `55d14c2b4a58966d77d9a54fea72d3430493c151d27a0d2f40484caba6ce8940`.
+
 ## Entering Pinnacle Rock
 
 Bendu followed the southern road and crossed the coastal ridge with

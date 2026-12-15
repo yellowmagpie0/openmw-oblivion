@@ -268,8 +268,10 @@ namespace MWWorld
         std::set<ESM::FormId> path;
         std::function<bool(const ESM4::LevelledCreature&)> supported = [&](const ESM4::LevelledCreature& list) {
             Recursion guard(path, list.mId);
+            // The spawn owns the root template. A nested list can repeat it
+            // (e.g. the Gnarl branch of SE14) without changing that owner.
             if ((!list.mScriptId.isZeroOrUnset() && !(allowRootScript && &list == root))
-                || (!list.mTemplate.isZeroOrUnset() && &list != root)) return false;
+                || (!list.mTemplate.isZeroOrUnset() && list.mTemplate != root->mTemplate)) return false;
             if (list.chanceNone() == 100) return true;
             const auto pool = ESM4::levelledEntryPool(list.mLvlObject, checkedLevel(level),
                 list.calcAllLvlLessThanPlayer() ? 1 : 0, maxDifference, true);

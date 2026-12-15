@@ -1,6 +1,7 @@
 #include "apps/openmw/mwmechanics/oblivioncombat.hpp"
 #include "apps/openmw/mwworld/esmstore.hpp"
 #include "apps/openmw/mwworld/oblivioncombatmagic.hpp"
+#include "apps/openmw/mwworld/oblivionlevelled.hpp"
 #include "apps/openmw/mwworld/oblivionmiscconsumables.hpp"
 
 #include <components/esm4/common.hpp>
@@ -1777,6 +1778,23 @@ TEST(OblivionMagicContent, CairnDeletedWinningIngredientCannotAdmitOrRestoreHeal
     const auto previous = *fixture.mStore.search<ESM4::Ingredient>(key);
     fixture.load("patch.esp", {"oblivion.esm"}, {record(ESM4::REC_INGR, 0x6251e, {}, true)});
     EXPECT_FALSE(MWWorld::resolveOblivionIngredientHealthRestoration(fixture.mStore, previous));
+}
+
+TEST(OblivionLevelledActor, NestedAttackListCanRepeatButNotReplaceTheSpawnTemplate)
+{
+    Fixture fixture;
+    const auto list = [](unsigned id, unsigned actorTemplate, unsigned child) {
+        return record(ESM4::REC_LVLC, id,
+            sub(ESM::fourCC("LVLO"), bytes(1u) + bytes(child) + bytes(1u))
+            + sub(ESM::fourCC("TNAM"), bytes(actorTemplate)));
+    };
+    fixture.load("oblivion.esm", {}, {record(ESM4::REC_CREA, 0x4682e, {}), record(ESM4::REC_CREA, 0x12002, {}),
+        list(0x895ff, 0x4682e, 0x46828), list(0x46828, 0x4682e, 0x12002)});
+    const auto root = ESM::FormKey::content("oblivion.esm", 0x895ff);
+    EXPECT_FALSE(MWWorld::supportsOblivionLevelledActor(fixture.mStore, root, 1));
+    EXPECT_TRUE(MWWorld::supportsOblivionLevelledActor(fixture.mStore, root, 1, true));
+    fixture.load("patch.esp", {"oblivion.esm"}, {list(0x46828, 0x12002, 0x12002)});
+    EXPECT_FALSE(MWWorld::supportsOblivionLevelledActor(fixture.mStore, root, 1, true));
 }
 
 TEST(OblivionCombatMagicStore, FleshAtronachGreaterPowerRequiresItsWinningLeveledCreatureList)
