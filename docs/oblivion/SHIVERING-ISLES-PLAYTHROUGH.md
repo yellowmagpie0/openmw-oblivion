@@ -25,11 +25,11 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoGardensExited536.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoRitualArranged536.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
-to enter the Gardens of Flesh and Bone. He returned to the Ordered
-Fringe with all four components and the stage 60 objective to find Relmyna.
+to enter the Gardens of Flesh and Bone. He returned all four components
+to Xaselm and arranged the ceremony with a different set of body parts.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -2703,6 +2703,21 @@ and the three gates in their fully open positions. Its SHA-256 is
 `78de205d69cbef8f783077da25718748b792fa8091f68b648213c23fc1b9aa9a`.
 
 ## Relmyna's workshop and the ceremony handoff
+
+On the Dementia route, fast travel from the Gates of Madness was
+blocked by a Germinal Gnarl (`050c18`). Bendu defeated it with Flare
+and successfully retried from the same spot. He entered Xaselm through
+`01ae39` with Relmyna's key. She recognized all four components and
+opened the workshop after the Body Parts conversation.
+
+Bendu chose Frost Shielding, Nimbleness, Chopping, Breast of Magic,
+Wound Sharing, and Angry Mind. Switching from Slashing to Chopping
+restored the Slashing display and removed its item. The stage 75
+save matched the live inventory. Relmyna accepted the alternate set
+by the cages and selected package `014b02` for the ceremony.
+`ShiveringIslesUdicoRitualArranged536` matched live state at stage 80
+with all six selected parts and the four ingredients. Its SHA-256 is
+`d288f3c943b616fa3e8f0569495a0c08491d152e25aaccdc92cda71f5f48b9da`.
 
 Bendu used the Ordered Fringe atlas to reach Passwall, walked to the
 Dementia gate, and crossed into the Realm of Sheogorath. The atlas
