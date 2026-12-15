@@ -13,7 +13,7 @@ The Mania course reached *The End of Order* stage 255, completed
 *The Prince of Madness* at stage 6, and crossed the Strange Door
 into Cyrodiil. `ShiveringIslesReturnedToCyrodiil504` is the final
 campaign checkpoint, confirmed by cold replay 507. The Dementia
-course continues after Brellach.
+course has started *The Roots of Madness*.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The Dementia course followed Anya through Syl's
@@ -25,7 +25,7 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoEye581.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoStaff581.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
@@ -37,8 +37,8 @@ of Devotion. Bendu reached the Font of Rebirth alone. Both orders
 of clearing the chamber and ringing the chimes completed the quest.
 Bendu returned to New Sheoth Palace with all seven Saints alive.
 After accepting both trials from Dyus, Bendu took the Screaming Branch
-first. Both revolt outcomes yielded Ciirta's eye. Return to Dyus
-with the two ingredients.
+first. Both revolt outcomes yielded Ciirta's eye. Dyus made the staff.
+Return to the Palace and consult Haskill.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3472,6 +3472,26 @@ branch, no staff and no Apostle Daggers in Bendu's inventory.
   `16037cdb9b2be106b521f4c8de3f8c5a4cfebfd83c8db0cc60f6526de10f17d1`.
 - `ShiveringIslesUdicoEye582` has SHA-256
   `fe1716c25e6f9ded1c2217635717dd370c8f83f60f80b4f01e2c08c7e83094ae`.
+
+### Interrupting the staff handoff
+
+Back in Knifepoint Hollow, Bendu closed the conversation after Dyus
+recognized the ingredients. The Staff topic remained available when
+he spoke to Dyus again. After requesting the staff he saved during
+the animation at stage 195. Both ingredients were gone and he had
+no staff yet.
+
+Replay 581 continued uninterrupted. Cold replay 583 resumed creation
+without another conversation. Both awarded one unimbued staff, set
+*Symbols of Office* to 200, closed both trials at 100 and started
+*The Roots of Madness* at 5. Each save matched its own live snapshot.
+
+- `ShiveringIslesUdicoForging581` has SHA-256
+  `c5aac9e387779e53a420a7e533f43eab25f6eadb9794f27c9d9559c20e3afe49`.
+- `ShiveringIslesUdicoStaff581` has SHA-256
+  `64bbdcb05fbf9b014050d1e01f410109443a6da7602259065afdf95a969dc2af`.
+- `ShiveringIslesUdicoStaff583` has SHA-256
+  `34d4edeb26e66ef4703091c27bfb37daeeb3caf327ebd184323088ca0882f79f`.
 
 ## Entering Pinnacle Rock
 
