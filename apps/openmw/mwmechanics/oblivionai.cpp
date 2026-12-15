@@ -4113,12 +4113,16 @@ namespace MWMechanics
             if (wandersAtEditorLocation(record))
             {
                 const auto home = mUnloadedLocationByReference.find(live.mState.mActor);
+                if (home == mUnloadedLocationByReference.end() && record.mLocationData.mRadius == 0)
+                    return setCurrentDestination();
                 if (home != mUnloadedLocationByReference.end())
                 {
                     const auto& placement = mUnloadedLocations[home->second];
                     // Travel home before choosing a local wander point. The actor may have
                     // finished a quest package several doors away from its editor placement.
-                    if (placement.mCell != centreCell)
+                    // A zero radius holds the editor position even when the
+                    // actor and its home already share a pathgrid.
+                    if (placement.mCell != centreCell || record.mLocationData.mRadius == 0)
                     {
                         live.mDestinationCell = placement.mCell;
                         return placement.mPosition;
@@ -11048,6 +11052,21 @@ namespace MWMechanics
                     || (selected->mLocationData.mRadius == 0
                         && distanceSquared(saved.mDestinationPosition.asVec3(), saved.mLastValidPosition.asVec3())
                             > sArrivalTolerance * sArrivalTolerance));
+            // Older saves could select any node in the home cell for a
+            // zero-radius editor wander. Resolve the destination again
+            // without moving the actor or discarding its actual position.
+            bool retryEditorWander = false;
+            if (saved.mHasDestination && selected && wandersAtEditorLocation(*selected)
+                && selected->mLocationData.mRadius == 0)
+            {
+                if (const auto home = mUnloadedLocationByReference.find(saved.mActor);
+                    home != mUnloadedLocationByReference.end())
+                {
+                    const auto& placement = mUnloadedLocations[home->second];
+                    retryEditorWander = saved.mDestinationCell != placement.mCell
+                        || distanceSquared(saved.mDestinationPosition.asVec3(), placement.mPosition) > 1.f;
+                }
+            }
             const auto savedTarget = references.find(saved.mTarget);
             // A misplaced Find could finish in the seeker's starting cell before approaching its target.
             const bool retryFind = selected && saved.mPhase == ESM4::PackagePhase::Complete
@@ -11057,7 +11076,7 @@ namespace MWMechanics
                         && saved.mDestinationCell == saved.mCell && saved.mDestinationPosition == saved.mLastValidPosition
                         && savedTarget != references.end() && savedTarget->second->mEnabled
                         && !savedTarget->second->mDeleted && savedTarget->second->mCell != saved.mCell));
-            if (reanchorWander || retryFind)
+            if (reanchorWander || retryEditorWander || retryFind)
             {
                 live.mState.mPhase = ESM4::PackagePhase::Resolve;
                 live.mState.mBoundary = ESM4::PhaseBoundary::None;

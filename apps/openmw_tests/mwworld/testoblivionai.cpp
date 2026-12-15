@@ -1488,7 +1488,7 @@ TEST(OblivionAiTest, FindWithoutFixedLocationRoutesToReferenceCell)
     }
 }
 
-TEST(OblivionAiTest, ExteriorWanderFindsNearestPathgridPointWhenMarkerRadiusIsEmpty)
+static void checkExteriorWanderDestination(bool holdEditorPosition)
 {
     TestingOpenMW::NativeWorldFixture fixture;
     auto& world = fixture.mWorld;
@@ -1541,6 +1541,12 @@ TEST(OblivionAiTest, ExteriorWanderFindsNearestPathgridPointWhenMarkerRadiusIsEm
     wander.mLocationData.mKind = PackageLocationKind::NearReference;
     wander.mLocationData.mReferenceKey = anchor.mFormKey;
     wander.mLocationData.mRadius = 128;
+    if (holdEditorPosition)
+    {
+        wander.mLocationData.mKind = PackageLocationKind::EditorLocation;
+        wander.mLocationData.mReferenceKey = {};
+        wander.mLocationData.mRadius = 0;
+    }
     store.getWritable<ESM4::AIPackage>().insertStatic(wander, wander.mFormKey);
 
     ESM4::Race race{};
@@ -1557,9 +1563,9 @@ TEST(OblivionAiTest, ExteriorWanderFindsNearestPathgridPointWhenMarkerRadiusIsEm
     placed.mFormKey = stable(0x907);
     placed.mBaseObj = npc.mId;
     placed.mBaseKey = npc.mFormKey;
-    placed.mParent = interior.mId;
+    placed.mParent = holdEditorPosition ? exterior.mId : interior.mId;
     store.getWritable<ESM4::ActorCharacter>().insertStatic(placed, placed.mFormKey);
-    auto& cell = world.getWorldModel().getCell(interior.mId);
+    auto& cell = world.getWorldModel().getCell(placed.mParent);
     MWWorld::LiveCellRef<ESM4::Npc> live(placed, store.search<ESM4::Npc>(npc.mFormKey));
     const MWWorld::Ptr actor(cell.insert(&live), &cell);
     world.getWorldModel().registerPtr(actor);
@@ -1571,7 +1577,7 @@ TEST(OblivionAiTest, ExteriorWanderFindsNearestPathgridPointWhenMarkerRadiusIsEm
     const auto* fresh = ai.state(actor);
     ASSERT_NE(fresh, nullptr);
     EXPECT_EQ(fresh->mDestinationCell, exterior.mFormKey);
-    EXPECT_FLOAT_EQ(fresh->mDestinationPosition.pos[0], 300.f);
+    EXPECT_FLOAT_EQ(fresh->mDestinationPosition.pos[0], holdEditorPosition ? 0.f : 300.f);
 
     ESM4::RuntimeState saved;
     saved.mPlayer.mReference = ESM::FormKey::dynamic("player", 1);
@@ -1581,22 +1587,41 @@ TEST(OblivionAiTest, ExteriorWanderFindsNearestPathgridPointWhenMarkerRadiusIsEm
     ESM4::RuntimeReferenceState reference;
     reference.mKey = placed.mFormKey;
     reference.mBase = npc.mFormKey;
-    reference.mCell = interior.mFormKey;
+    reference.mCell = holdEditorPosition ? exterior.mFormKey : interior.mFormKey;
     saved.mReferences.push_back(reference);
     ai.capture(saved);
     const auto actorState = std::ranges::find(saved.mActorAi, placed.mFormKey, &ESM4::RuntimeActorAiState::mActor);
     ASSERT_NE(actorState, saved.mActorAi.end());
-    actorState->mPhase = ESM4::PackagePhase::Interrupted;
-    actorState->mInterruptionReason = "target-unresolved";
-    actorState->mHasDestination = false;
-    actorState->mDestinationCell = {};
+    if (holdEditorPosition)
+    {
+        actorState->mPhase = ESM4::PackagePhase::Wait;
+        actorState->mHasDestination = true;
+        actorState->mDestinationPosition.pos[0] = 700.f;
+    }
+    else
+    {
+        actorState->mPhase = ESM4::PackagePhase::Interrupted;
+        actorState->mInterruptionReason = "target-unresolved";
+        actorState->mHasDestination = false;
+        actorState->mDestinationCell = {};
+    }
     ai.restore(saved);
     ai.update(actor, .05f, true);
     const auto* current = ai.state(actor);
     ASSERT_NE(current, nullptr);
     EXPECT_EQ(current->mDestinationCell, exterior.mFormKey);
-    EXPECT_FLOAT_EQ(current->mDestinationPosition.pos[0], 300.f);
+    EXPECT_FLOAT_EQ(current->mDestinationPosition.pos[0], holdEditorPosition ? 0.f : 300.f);
     EXPECT_TRUE(current->mInterruptionReason.empty());
+}
+
+TEST(OblivionAiTest, ExteriorWanderFindsNearestPathgridPointWhenMarkerRadiusIsEmpty)
+{
+    checkExteriorWanderDestination(false);
+}
+
+TEST(OblivionAiTest, ZeroRadiusEditorWanderHoldsItsPostAndRejectsStaleWaypoints)
+{
+    checkExteriorWanderDestination(true);
 }
 
 // A CurrentLocation Travel package is a holding intent while an Escort

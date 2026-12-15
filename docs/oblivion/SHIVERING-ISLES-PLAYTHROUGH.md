@@ -25,7 +25,7 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoFrenziedCamp547.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoIssmiRoad555.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
@@ -3052,6 +3052,43 @@ foot. Both Palace saves matched their live snapshots.
 The road checkpoint `ShiveringIslesUdicoFrenziedCamp547` retained
 stage 15 and matched live state with SHA-256
 `279e88830350013e1a3d4df18115aae75ae673268c77013fbb09058222bae2e7`.
+
+## Issmi's post at Brellach
+
+In replay 547, Issmi and both escorts left their assigned posts
+before Bendu reached Brellach. The Frenzied Camp save still placed
+their references on the steps. Offscreen AI had already sent Issmi
+to (28160, 89344, -280) and both escorts followed. All three ran
+out of air when the area loaded. Both warriors drowned. Issmi kept
+losing consciousness as soon as she recovered.
+
+Issmi's package `01745a` specifies a zero-radius wander at her
+editor placement. The same-cell resolver treated that as permission
+to choose any waypoint. It now holds the assigned position. Loading
+an older save discards an incompatible destination and lets the
+actor return from its saved location.
+
+Replay 557 began after the Gatekeeper defeated the attackers on the
+uninterrupted course. Bendu asked if he could prevent the Greymarch
+before asking when it would start, then chose “What can I do?” with
+the messenger. This also reached stage 15. Issmi targeted her post
+at (26698, 86124, 896) and settled within 64 units of it. Her two
+escorts stopped nearby. The Palace saves matched live state.
+
+- `ShiveringIslesUdicoBrellachHelp557` has SHA-256
+  `f101b424ce748394b4fce98e20501e1cfe0739ab7f33b152712a0f9a2c43a265`.
+- `ShiveringIslesIssmiWaiting557` has SHA-256
+  `6ef73625ffe5c936ab82cf5743c38df6ceeae322342a9d01c4a57c64215b75e8`.
+
+All 2,460 engine tests passed in `issmi-post-01/verification.json`.
+Runtime SHA-256 was
+`877d29a8c2673d7e30bc6ac524799c84c3988df525af279a6e85432290e7f2d5`.
+
+Replay 555 loaded the old Frenzied Camp save. As Bendu followed the
+road Issmi returned to (26727, 86177, 893) and both escorts followed
+on dry ground. The stage 15 road save matched the live snapshot.
+`ShiveringIslesUdicoIssmiRoad555` has SHA-256
+`7e734df3ef5dd5c259058d71604ac25ae544650408d3633fa079052f3c7ea052`.
 
 ## Entering Pinnacle Rock
 
