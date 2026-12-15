@@ -25,7 +25,7 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoStaadaFell567.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoFontEntered570.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
@@ -33,8 +33,9 @@ to Xaselm and rebuilt the Gatekeeper with a different set of body parts.
 After the attack he reported to Sheogorath. The Golden Saint messenger
 sent him to Issmi. Both ways into the Hall of Honor
 brought all three Saints inside at stage 25. Staada led Bendu to the Hall
-of Devotion. Restore the Wellspring and verify the resurrection of
-all four Saints, including the warrior left in the previous hall.
+of Devotion. Bendu reached the Font of Rebirth alone. Restore the
+Wellspring and check all four escorts, including the warrior left in
+the Hall of Reverence, and the three warriors in the Font.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3247,6 +3248,27 @@ All 2,462 engine tests passed in `staada-engine-01/verification.json`,
 including both upgraded blade variants and the inventory repair.
 Replays 567 and 568 used runtime SHA-256
 `14c5fc13ff6b465c19498e3af5047c4a2bf676e6ee037d6184dcf00c22011b21`.
+
+### Crossing the Hall of Devotion
+
+In replay 567 Bendu rang the hall chime (05dbaf), crossed the bridge
+and descended the west stairs. Replay 569 confirmed the staircase
+Knight was within sword reach once Bendu closed the gap. A second
+Knight (081ba3) pursued Bendu from the first landing and killed him
+on the exit stairs.
+
+Cold replay 570 resumed on the west stairs, defeated the pursuer at
+the first landing and continued through the metal door. Bendu used
+button 04789c to lift gate 0471d6, fought through the eastern door
+and climbed to the Font of Rebirth. Duskfang Superior counted ten
+kills by the last stair. Door 01d76f led to cell 010348 at stage 45.
+The three warriors already in the Font died on entry. The following
+saves matched live state on the same build as replay 567.
+
+- `ShiveringIslesUdicoDevotionWest567` has SHA-256
+  `63ace2320e6a8260b7184a5cae65d8394dcaf54a6d7c580613118800d45aa369`.
+- `ShiveringIslesUdicoFontEntered570` has SHA-256
+  `eb22b7b3792e450de94b58e2f79dce756b7f86993dc8535e8112b74a46a0e7fd`.
 
 ## Entering Pinnacle Rock
 
