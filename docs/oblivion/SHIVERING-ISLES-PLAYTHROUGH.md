@@ -25,11 +25,11 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoEnteredNatatorium536.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoAllGatekeeperComponents536.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
-to enter the Gardens of Flesh and Bone. He reached the Natatorium at
-stage 55 with the Dermis Membrane, Osseous Marrow, and Essence of Breath.
+to enter the Gardens of Flesh and Bone. He has all four components in
+the Natatorium and is ready to return to Relmyna at stage 60.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -2648,6 +2648,16 @@ Runtime
 passed all 2,451 engine tests in `cavern-breath-focus-01/verification.json`.
 
 ## Blood Liqueur and the four components
+
+Replay 536 followed the outer passage, cleared the stairs, and used
+`07dfed` to open the metal door. A second press as the switch reset
+left the passage open. Bendu walked through, defeated the chamber
+guardian, and took the Blood Liqueur from the west side of the basin.
+The saved journal retains the collection order 45, 40, 55, 30 and the
+return objective at 60. The save matched the live snapshot with one
+each of `0523b5`, `08ebff`, `013578`, and `013577`.
+`ShiveringIslesUdicoAllGatekeeperComponents536` has SHA-256
+`48f0f7d6b0af4e19a85e0924c477b94b1f962f32bdb26501dc2a9d86c90dc68f`.
 
 On cold replay 348, passing the enabled exit trigger opened roots
 `0459d8`, and door `0459d7` took Bendu into the Natatorium. After
