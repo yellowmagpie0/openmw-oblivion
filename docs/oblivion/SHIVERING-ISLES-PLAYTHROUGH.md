@@ -25,7 +25,7 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoTones572.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoAllSaved576.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
@@ -33,9 +33,9 @@ to Xaselm and rebuilt the Gatekeeper with a different set of body parts.
 After the attack he reported to Sheogorath. The Golden Saint messenger
 sent him to Issmi. Both ways into the Hall of Honor
 brought all three Saints inside at stage 25. Staada led Bendu to the Hall
-of Devotion. Bendu reached the Font of Rebirth alone. All seven
-Saints revived at stage 54. Finish the fight and check the alternate
-order of clearing the chamber before ringing the chimes.
+of Devotion. Bendu reached the Font of Rebirth alone. Both orders
+of clearing the chamber and ringing the chimes completed the quest.
+Continue *Symbols of Office* with all seven Saints alive.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3318,6 +3318,36 @@ both attempts. These checkpoints matched their live snapshots.
   `b6ea3190635d51d1c39a02dbc98b6dbe0dd83b764f98f74d1b1e883e62d19305`.
 - `ShiveringIslesUdicoWellspring572` has SHA-256
   `8e4aa8d264de1af1df4db1415d16d70dd674d6cdac3f12c168585a54b8692b28`.
+
+### Staada’s reward in both orders of battle
+
+Replay 575 resumed from the fourth chime. Bendu drew the Knights
+past the revived Saints and up the stairs. Issmi killed three Knights
+and warrior 01745e killed two. Warrior 017460 died in the fight.
+The final kill advanced stage 54 to 55. Staada intercepted Bendu on
+his return. He asked about Thadon first and then the Saints' plans.
+He equipped her armor and helmet and cast Summon Golden Saint.
+The engine created a summoned actor with a 120-second duration.
+
+Replay 576 resumed from the entrance to the chamber in
+`ShiveringIslesUdicoLight572`. Bendu killed the five Knights before
+ringing the four chimes in 29.67 seconds. The quest advanced from
+53 directly to 55, with all seven Saints alive. Bendu asked about
+the Saints' plans first, then Thadon. Both orders awarded spell
+018dbc, armor 07eb15 and helmet 07eb1b once, completed *The Helpless
+Army* at 200 and started *Symbols of Office* at 5. Both replays used
+divided physics. These saves matched live state.
+
+- `ShiveringIslesUdicoDefended575` has SHA-256
+  `dee9da6603943796fee6a3b1f794771fe86490c207a382d5ebebe2cce8edf46e`.
+- `ShiveringIslesUdicoStaadaReward575` has SHA-256
+  `6aa48a84790e5a4fa6af4242afc4d6a58fa2aec5ebfd6789c20edc735598e4e7`.
+- `ShiveringIslesUdicoSummon575` has SHA-256
+  `573ada1479754740b13b9ee496321b988124c9d5aa385ce1185cb865840d93a8`.
+- `ShiveringIslesUdicoSevenSaints576` has SHA-256
+  `8ef2b7a0d9cb1ca36293ad5f10ce30f825924b0b05b1067ea57629923ee7d7d5`.
+- `ShiveringIslesUdicoAllSaved576` has SHA-256
+  `f440f42102069b79668e6f667add7b66225c3b66210c2f70c2c5fd510f17c076`.
 
 ## Entering Pinnacle Rock
 
