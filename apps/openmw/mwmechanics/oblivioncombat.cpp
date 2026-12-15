@@ -1,5 +1,6 @@
 #include <components/esm4/ingredientuse.hpp>
 #include "../mwworld/oblivionlevelled.hpp"
+#include "../mwworld/oblivionhealthability.hpp"
 #include <components/esm4/projectilerules.hpp>
 #include "oblivioncombat.hpp"
 #include "../mwworld/oblivioncombatmagic.hpp"
@@ -4600,9 +4601,10 @@ namespace MWMechanics
         if ((!oldValues || activate) && !values.mLeveledContactSpells && actor.getType() == ESM::REC_CREA4)
         {
             const auto sources = MWWorld::resolveOblivionCreatureContactSpellSources(store, baseKey);
-            // Older runtimes could never select from a multi-child disease list.
+            // Older runtimes rejected both multi-child lists and creatures with Baliwog Water Healing.
             // Initialize that missing selection once when an existing actor returns.
             if (sources && !sources->empty() && (!oldValues
+                    || MWWorld::hasOblivionBaliwogWaterHealing(store, *actor.get<ESM4::Creature>()->mBase)
                     || std::any_of(sources->begin(), sources->end(),
                         [](const auto& source) { return source.mList->mEntries.size() > 1; })))
             {

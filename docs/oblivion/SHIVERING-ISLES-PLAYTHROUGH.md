@@ -25,7 +25,7 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoAllSaved576.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoSymbols579.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
@@ -35,7 +35,8 @@ sent him to Issmi. Both ways into the Hall of Honor
 brought all three Saints inside at stage 25. Staada led Bendu to the Hall
 of Devotion. Bendu reached the Font of Rebirth alone. Both orders
 of clearing the chamber and ringing the chimes completed the quest.
-Continue *Symbols of Office* with all seven Saints alive.
+Bendu returned to New Sheoth Palace with all seven Saints alive.
+Report to Sheogorath for *Symbols of Office*.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3348,6 +3349,47 @@ divided physics. These saves matched live state.
   `8ef2b7a0d9cb1ca36293ad5f10ce30f825924b0b05b1067ea57629923ee7d7d5`.
 - `ShiveringIslesUdicoAllSaved576` has SHA-256
   `f440f42102069b79668e6f667add7b66225c3b66210c2f70c2c5fd510f17c076`.
+
+### Leaving Brellach and fighting the Young Baliwog
+
+Bendu wore Staada's gifts and opened the western gate with 04940c.
+Door 01d93b led back to the Hall of Honor. He opened the two shortcut
+gates with 049638 and 049621 and left through 01d091. Nearby enemies
+prevented fast travel. He summoned a Saint on the way down the steps.
+
+A Young Baliwog (052eaa) followed him along the road. Replay 576
+acquired it as a visible sword target without dealing damage. Cold
+replay 577 recorded 22 attack actions from the Baliwog and no hits.
+Its Water Healing script (05ec70) prevented resolution of the entire
+creature spell list, so both sides lost melee contact.
+
+The resident effect handler now runs the Baliwog's Water Healing.
+Activation initializes its missing disease selection once. Replays
+578 and 579 restored the same road save. In 579 the Baliwog hit the
+summoned Saint for 6.93 damage and Bendu landed the killing blow.
+The script ran its finish event. The dead creature retained Water
+Breathing and a recorded empty disease selection after cold reload
+580. The comparison is in `bali-contact-observations.json`. This
+road fight did not exercise regeneration while swimming.
+
+Bendu found clear ground, rested and travelled to New Sheoth Palace.
+All 2,463 engine tests passed in `bali-engine-02/verification.json`.
+Replays 578–580 used runtime SHA-256
+`95ffa14bd019967e20e0b9ffa004a8d4f9fb14ed6099f9cedbafffbc2ea14fce`.
+The saves below matched live state.
+
+- `ShiveringIslesUdicoShortcut576` has SHA-256
+  `1d236e352c9ebf2a1d04855a300bc6d8abb3cb9498241f138719d996fa2937f7`.
+- `ShiveringIslesUdicoBrellachSaved576` has SHA-256
+  `dadf133190489bffd05d57bcbc521d15cbdf4fa8d4ff05a8ea3260103b542acd`.
+- `ShiveringIslesUdicoRoad576` has SHA-256
+  `4b1725fdaa064283ae12623ef451b8d7a14c7affdf894483287865984871749f`.
+- `ShiveringIslesUdicoRoadClear579` has SHA-256
+  `84091b48f0d1cb2f44f5925d1a747264e178d5bdb09b814fa38623c7877d7334`.
+- `ShiveringIslesUdicoRoadReload580` has SHA-256
+  `b3f0f83f4f2d8855655429ce97f16faf136ea26975b0e3c27fca45ffbcc90069`.
+- `ShiveringIslesUdicoSymbols579` has SHA-256
+  `aff9e5f039b8afbe44cf6472a49ee47ac7583a11f87e29824bc5eb1313a803f2`.
 
 ## Entering Pinnacle Rock
 

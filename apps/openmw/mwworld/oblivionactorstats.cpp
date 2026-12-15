@@ -77,19 +77,33 @@ namespace MWWorld
         return {};
     }
 
-    std::optional<ESM::FormKey> resolveOblivionWaterHealingScript(const ESMStore& store, const ESM4::Spell& spell)
+    static const ESM4::Script* waterHealingScript(const ESMStore& store, const ESM4::Spell& spell)
     {
         if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.size() != 1)
-            return std::nullopt;
+            return nullptr;
         const auto& effect = spell.mEffects.front();
         if (effect.mId != ESM::fourCC("SEFF") || effect.mRange || effect.mArea || effect.mDuration || effect.mMagnitude
             || !effect.mScriptEffect)
-            return std::nullopt;
-        const auto& key = effect.mScriptEffect->mScript;
-        const auto* script = store.search<ESM4::Script>(key);
-        if (script && Misc::StringUtils::ciEqual(script->mEditorId, "SEAbGrummite1Script"))
-            return key;
+            return nullptr;
+        return store.search<ESM4::Script>(effect.mScriptEffect->mScript);
+    }
+
+    std::optional<ESM::FormKey> resolveOblivionWaterHealingScript(const ESMStore& store, const ESM4::Spell& spell)
+    {
+        const auto* script = waterHealingScript(store, spell);
+        if (script && (Misc::StringUtils::ciEqual(script->mEditorId, "SEAbGrummite1Script")
+                          || Misc::StringUtils::ciEqual(script->mEditorId, "SEAbBaliwogScript")))
+            return spell.mEffects.front().mScriptEffect->mScript;
         return std::nullopt;
+    }
+
+    bool hasOblivionBaliwogWaterHealing(const ESMStore& store, const ESM4::Creature& creature)
+    {
+        return std::ranges::any_of(creature.mSpell, [&](ESM::FormId id) {
+            const auto* spell = store.get<ESM4::Spell>().search(id);
+            const auto* script = spell ? waterHealingScript(store, *spell) : nullptr;
+            return script && Misc::StringUtils::ciEqual(script->mEditorId, "SEAbBaliwogScript");
+        });
     }
 
     std::optional<OblivionMagicWeaknessAbility> resolveOblivionMagicWeaknessAbility(const ESM4::Spell& spell)
