@@ -25,11 +25,11 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoConservatoriumDermis536.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoEnteredCaverns536.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
-to enter the Gardens of Flesh and Bone and collected the Dermis
-Membrane in the Conservatorium at stage 45.
+to enter the Gardens of Flesh and Bone. He reached the Caverns of
+Susurration with the Dermis Membrane and Osseous Marrow at stage 45.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -2584,6 +2584,15 @@ north passage, and activated `013582`. The save and live snapshot agree
 on stage 45 and one Dermis Membrane (`0523b5`).
 `ShiveringIslesUdicoConservatoriumDermis536` has SHA-256
 `c5bcdcfa69c356b8694128ea97238d33b295a842aaa79466129b53feaa999cde`.
+
+Bendu retraced the lower passage, defeated both archers on the rise,
+and took the Osseous Marrow from `013583`. The journal recorded stage
+40 after 45 and kept both entries. He fought past the skeleton at the
+west exit, rested, and opened `01b1e1` into the Caverns of Susurration.
+Both the Marrow save and the Caverns save matched their live snapshots.
+Each retained one of each ingredient (`0523b5`, `08ebff`) and current
+stage 45. `ShiveringIslesUdicoEnteredCaverns536` in cell `010a4b` has
+SHA-256 `792a6bdf7b0bafee8d375fb745460550d02a17e90c358c8c813fc8f8cb828a73`.
 
 On the Anya-only route, Kithlan met Bendu at the stairs after he
 investigated the decoy. The conversation advanced *Ritual of Dementia*
