@@ -25,7 +25,7 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoGnarl581.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoManiaReturned581.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
@@ -39,7 +39,7 @@ Bendu returned to New Sheoth Palace with all seven Saints alive.
 After accepting both trials from Dyus, Bendu took the Screaming Branch
 first. Both revolt outcomes yielded Ciirta's eye. Dyus made the staff.
 Haskill named Thadon as the suspected traitor. Bendu headed west
-first and passed the sealed Root Door. Continue to the Pool of Mania.
+first and cleansed the Pool of Mania. Head east to the Pool of Dementia.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3515,6 +3515,28 @@ replay 482. All three decoded saves matched their live snapshots.
   `7064f998b4dac20c8f83a470e46a80fb656ff2d0f0373e649bfa02a0b016250a`.
 - `ShiveringIslesUdicoGnarl581` has SHA-256
   `41ae5533f5352764374028ec009128d7414ea90b1b8f66e1900cec9f95f53d99`.
+
+### Cleansing Mania before Dementia
+
+Bendu opened 019ED8, descended to the pool and cast Summon Golden
+Saint from Brellach. Spell 018DBC summoned 0459A8 for 120 seconds.
+The mid-fight save shows the Saint alive, priests 0171CB and 0171C9
+dead and 0171C7 alive. Bendu circled the crystals to the north and
+defeated the last priest with Dawnfang. All three kills were Bendu's.
+
+0171C7 activated the Pool of Mania (01397F) on death. Stage 150 was
+the only major pool stage recorded, with the traitor encounter still
+ahead. Door 0199AE returned Bendu to the Fountainhead with one shard.
+He walked southwest along the upper ledge to (3220, 4826), then
+northeast off its edge to the lower passage near (3405, 5229).
+The three saves matched their respective live snapshots.
+
+- `ShiveringIslesUdicoSummoned581` has SHA-256
+  `1e4d9e5e9609bd9ca227aac2ad3419263e0e9b4ab1fe402e88c7c97215a53216`.
+- `ShiveringIslesUdicoMania581` has SHA-256
+  `52f950064b250c8b736bc0e42120db7412399cfc1800582b6e8ab34598a68a73`.
+- `ShiveringIslesUdicoManiaReturned581` has SHA-256
+  `055947b4cb85ff85f600c4042d4e0d9f0a53df8c35a21583fed725ed32e42928`.
 
 ## Entering Pinnacle Rock
 
