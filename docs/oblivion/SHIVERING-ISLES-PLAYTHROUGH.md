@@ -9,44 +9,38 @@ through player controls and saves checkpoints through the game menu.
 
 ## Current checkpoint
 
-The Mania course reached *The End of Order* stage 255, completed
-*The Prince of Madness* at stage 6, and crossed the Strange Door
-into Cyrodiil. `ShiveringIslesReturnedToCyrodiil504` is the final
-campaign checkpoint, confirmed by cold replay 507. The Dementia
-course also reached stages 255 and 6. Cold replay 606 confirmed the
-return to Cyrodiil after Bendu defended Fellmoor without guards.
+Both the Mania and Dementia courses returned to Niben Bay. Replays
+623 and 624 cold-loaded the two endings on the final build. Both
+retained *The End of Order* at 255, *The Prince of Madness* at 6,
+one Staff, Sheogorath's Protection and Manipulate Weather.
 
-Both succession endings reached *Retaking the Fringe* with all three
-Xeddefen resets queued. The Dementia course followed Anya through Syl's
-death and the Sacellum ceremony. The Kithlan-only route also completed
-accession. The joint route is at the Xirethard ladder in
-`ShiveringIslesJointEnteredXirethard335`.
+The Kithlan-only, Anya-only and joint routes all completed accession
+and reached *Retaking the Fringe*. Both command choices at Passwall
+and both stronghold rescues passed. Each rebuilt Gatekeeper retained
+the selected bonuses across reload. Both Fellmoor tribute choices
+paid out, and guards fought in clear weather, fog and a thunderstorm.
 
-Bendu's direct command of the Mazken cleared all three waves and reached
-Udico's stage 35 briefing in replay 276. Udico's commander-led route
-also cleared all three waves and reached her briefing in replay 515.
-Bendu refused Shelden,
-completed *Retaking the Fringe*, and received Relmyna's key. He used it
-to enter the Gardens of Flesh and Bone. He returned all four components
-to Xaselm and rebuilt the Gatekeeper with a different set of body parts.
-After the attack he reported to Sheogorath. The Golden Saint messenger
-sent him to Issmi. Both ways into the Hall of Honor
-brought all three Saints inside at stage 25. Staada led Bendu to the Hall
-of Devotion. Bendu reached the Font of Rebirth alone. Both orders
-of clearing the chamber and ringing the chimes completed the quest.
-Bendu returned to New Sheoth Palace with all seven Saints alive.
-After accepting both trials from Dyus, Bendu took the Screaming Branch
-first. Both revolt outcomes yielded Ciirta's eye. Dyus made the staff.
-Haskill named Thadon as the suspected traitor. Bendu headed west
-first and cleansed both pools, killing Thadon last. He imbued the staff
-and heard Jansa's report. Thadon's replacement robe survived a cold
-load. Killing him before the final priest also cleared both pools,
-including after a mid-fight reload. Bendu defeated Jyggalag alone.
-Both Fellmoor tribute choices paid out. Check the defenders’ combat
-behavior and resume the joint route at Xirethard.
+These are linked playthroughs with branches replayed to their shared
+quest state. Earlier sections record the failures seen on each build.
+The final checks below cover the saved endings and the last branch
+handoff. The outstanding waiting room and portal visual notes are
+separate from quest progression.
 
-Ulfri's Cylarne counterattack reached the torch handoff, saved in
-`ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
+## Final cold loads
+
+Runtime SHA-256
+`769a0a5cfc84e96de43ea900c1524279652508976bac71b24aaddcdd279f91d8`.
+
+Replay 623 loaded `ShiveringIslesReturnedToCyrodiil504` and replay
+624 loaded `ShiveringIslesUdicoCyrodiil604`. Both entered Tamriel
+cell `006622` at the Strange Door. The earlier saves also recovered
+the missing Gatekeeper abilities while Bendu was outside the Isles.
+Both new saves matched their complete live snapshots.
+
+- `ShiveringIslesColdEnding623` has SHA-256
+  `4de766a9d78ff2d82750270ab48fd133a3808e07f5bc98420e084a6da308d4d0`.
+- `ShiveringIslesColdEnding624` has SHA-256
+  `7b97c36f77855255b451e73387d4e3b1d03c85e4d0859def0119829b6dd433f2`.
 
 ## Playthrough milestones
 
@@ -137,10 +131,8 @@ shortsword and note, heard Muurine's confession, and reported to Syl.
 Both court quests and *Understanding Madness* reached stage 200.
 Bendu reported to Sheogorath, followed the northern road past the
 Order obelisk and discovered Cylarne. The main course received Vika's
-key and defended the main passage with Ulfri. The Altar of Despair
-battle remains in progress at Flame stage 105. Resume
-`ShiveringIslesSeducerAltarCounterattack` in
-`isles-ulfri-altar-assault-217` and defeat the remaining Saints.
+key and defended the main passage with Ulfri. Replays 252 and
+258 completed the Altar of Despair battle and lit the Dementia torch.
 On Kaneh's course, Bendu scouted both passages, took the Underdeep,
 and witnessed Kaneh kindle the flame. The repaired warm replay
 returned the last Dark Seducer to the altar while Bendu remained
@@ -395,8 +387,7 @@ removed. See `gatekeeper-ordinary-midscene.json` and
 evidence directory. The runtime SHA-256 is
 `62c88964b9b07128030cf80000edd0c8bcf4261792903b617e599d6f28097458`.
 The two broader engine build attempts stopped under memory pressure
-while compiling the tests. The retry and the initial cold stall
-remain open.
+while compiling the tests. Later engine runs passed. Replay 64 cleared the ledge case.
 
 ## The Gatekeeper's weaknesses
 
@@ -1968,8 +1959,8 @@ Independent save inspection confirmed all three exact reference
 identities and both equipment slots in the cold save. The first
 player-issued bow order reached the Golden Saint branch of `0179fb`,
 equipped the bow and 30 arrows, and exposed the following
-`SetCombatStyle` blocker before the package reevaluation. Orders and
-the later waves remain to be played through.
+`SetCombatStyle` blocker before the package reevaluation. Later replays covered
+orders and all three waves.
 
 Runtime SHA-256
 `d7a04d993827acd551c942bc3e4e854fb5b177c0809c90c689d4e92747f1f452`.
@@ -2363,8 +2354,8 @@ In a diagnostic copy of the court save with one supplied potion, Bendu
 drank it, used Voice of the Emperor, and reached disposition 62. Anya
 gave her authored agreement `013ffb` and offered to draw two guards
 away from Syl's wing. The campaign shopping route reached Falanu,
-whose current stock had no Personality potion. Ordinary acquisition
-and the independent and joint Anya playthroughs remain open.
+whose current stock had no Personality potion. Later replays covered
+ordinary acquisition and both the Anya-only and joint routes.
 
 Runtime `216150d161295e4e9944002bfa9d7fd8bfe31fed7689ff044f8d66e2b224be53`
 passed all 2,451 engine tests in
@@ -4029,9 +4020,8 @@ their life states, cell, inventory, and the restored water.
 - The replay used runtime SHA-256
   `5b598b1992195cf2d6b1a7d17cbdd151f11bdd4bce9bae6d42bbea287d55e3b7`.
 
-The recovered checkpoint is ready for the remaining Knights and Dylora's
-reward. The Brellach branch uses the same resurrection mechanism and
-still needs its own runtime pass.
+The recovered checkpoint led to the remaining Knights and Dylora's
+reward. The later Brellach course also exercised resurrection.
 
 ### The Mazken defend the player
 
@@ -4633,6 +4623,34 @@ The canonical save matched the live state. It contains the completed
 Ritual of Dementia at stage 200, the Dementia entry of Retaking the
 Fringe at stage 5, and all three queued Xeddefen resets. The evidence
 is in `anya-syl-heart-513.json` and `anya-dementia-accession-513.json`.
+
+### Both Anya and Kithlan help Bendu
+
+Replay 611 returned to `ShiveringIslesJointEnteredXirethard335`.
+Bendu rested at the entrance and in shelter after each dart corridor.
+He crossed the firing lanes without pausing to inspect the traps.
+He opened the lower metal door, fought the guards, passed the bridge
+and used both secret switches in the Depths. He defeated Syl and
+took just her Heart. After escaping through the Subterrane he returned
+to Crucible and placed the Heart on the altar.
+
+Arctus proclaimed Bendu Duke of Dementia at stage 40. After the
+conversation between Sheogorath and Thadon, Thadon finished travel
+package `0784c3` and stage 45 fired. Bendu accepted Sheogorath's
+charge. The save matched live state with accession at 200 and
+*Retaking the Fringe* running at 5 with journal entry 0. Bendu still
+held Kithlan's key, had learned Summon Dark Seducer and no longer
+carried the Heart. The pending resets were exactly `01032f`, `010354`
+and `010339`. This is the same handoff used by the Anya-only course.
+
+- `ShiveringIslesJointPastDarts611` has SHA-256
+  `7758b9556239a9ab5d2e4b32835a80cec84e80c605981abc196afed1ceee9ae9`.
+- `ShiveringIslesJointSylHeart611` has SHA-256
+  `5910a16b792c2cfe9f1751c0d4a56369507d389e8731389d61c6400e57d92885`.
+- `ShiveringIslesJointProclaimed611` has SHA-256
+  `6d952dbf427d9f35b37dd39cf4c28e8354e6740b3156b485293b8b50e232c157`.
+- `ShiveringIslesJointRetakingTheFringe611` has SHA-256
+  `d9939d9bbcd28feb742934be1ae1aecf00850604416a0b860be8ddbbf19004e7`.
 
 ## Udico leads the defense of Passwall
 
