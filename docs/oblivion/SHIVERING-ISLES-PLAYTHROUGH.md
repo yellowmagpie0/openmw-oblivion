@@ -13,7 +13,7 @@ The Mania course reached *The End of Order* stage 255, completed
 *The Prince of Madness* at stage 6, and crossed the Strange Door
 into Cyrodiil. `ShiveringIslesReturnedToCyrodiil504` is the final
 campaign checkpoint, confirmed by cold replay 507. The Dementia
-course reached the second palace obelisk in *The End of Order*.
+course disabled the southern obelisk in *The End of Order*.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The Dementia course followed Anya through Syl's
@@ -3674,6 +3674,27 @@ one Heart of Order. These saves matched their live snapshots.
   `b4160b66f92be5307759f4862fa96b344f256a69eb07c8b84267d88f8991037b`.
 - `ShiveringIslesUdicoBridge595` has SHA-256
   `9327cf5df5a9319a1658ae9ee6f64bea84173c3fda47df482e9621768c86e043`.
+
+### Jansa and the first obelisk
+
+Bendu stopped to recover the first Heart on the stairs. Knight 015640
+killed Jansa and both of her guards. Bendu killed that Knight, recovered
+its Heart, and fought through to the southern courtyard. He and the
+summoned Flesh Atronach defeated two more Knights. The four bodies
+each supplied one Heart. Bendu used three at 01563A. Stage 23 and
+one remaining Heart survived the loss of the captain.
+
+Replaying from the stairs in 597, Bendu went around the group on the
+south side and rushed to meet 015640 alongside Jansa. She killed the
+Knight. Jansa and both guards were alive at stage 20. All three saves
+matched the live snapshots.
+
+- `ShiveringIslesUdicoFour595` has SHA-256
+  `469930db5baf89b2f15b745b39485625ef3b30467f15b7836413d935c71c467a`.
+- `ShiveringIslesUdicoFirst595` has SHA-256
+  `6a7b3cc738d42ca1b2070f79d6d69563d38aed013c3b5506138efffb1b9c54eb`.
+- `ShiveringIslesUdicoJansa597` has SHA-256
+  `993b675ca7950ca450ea4957188b13e9934539c024332748d4a2d0485547d295`.
 
 ## Entering Pinnacle Rock
 
