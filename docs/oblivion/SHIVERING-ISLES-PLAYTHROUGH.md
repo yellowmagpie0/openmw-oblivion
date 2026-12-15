@@ -25,7 +25,7 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoDyus579.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoNexus581.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
@@ -36,8 +36,8 @@ brought all three Saints inside at stage 25. Staada led Bendu to the Hall
 of Devotion. Bendu reached the Font of Rebirth alone. Both orders
 of clearing the chamber and ringing the chimes completed the quest.
 Bendu returned to New Sheoth Palace with all seven Saints alive.
-Dyus commissioned both trials at Knifepoint Hollow. Seek the
-Screaming Branch in Milchar before taking Ciirta's eye.
+After accepting both trials from Dyus, Bendu took the Screaming Branch
+first. Leave Milchar and seek Ciirta's eye in Howling Halls.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3410,6 +3410,34 @@ order unlocked the final reply. Both trials started at stage 10.
 The decoded stage 50 save matched live state with the crystal gone
 and neither ingredient acquired. `ShiveringIslesUdicoDyus579` has SHA-256
 `14206e8c73cdc31f7544c181c05fb2be9282ca222ed71cee96ded684261e73db`.
+
+### Taking the Screaming Branch first
+
+Bendu followed the road from Cylarne. As on the Mania trip, the direct
+line between two pathgrid points led into a rock near (-24800, 47200).
+Walking around its west side brought him back to the road. Bendu entered
+Milchar on foot and rested in the Nexus. A Young Baliwog attacked
+near the Grove door. Bendu escaped into the Grove and healed.
+
+Replay 579 triggered the reflection and summoned a Golden Saint.
+Replay 581 cold-loaded the save before the stone and used Relmyna's
+Flesh Atronach instead. The two snapshots agreed on quests, player,
+inventory and script instances. The full digests differed in reference
+custom state and AI state, including pending door lock updates and
+last valid positions. In both runs the shadow equipped Shadowrend
+and attacked. In 581 Bendu fought with Duskfang, then fell back to
+heal. The atronach killed the shadow at stage 160.
+
+The tree gave one branch even after a second activation. The trial
+recorded stages 90 and 100. *Symbols of Office* reached stage 190.
+Bendu used the button and pad to return to the Nexus and defeated
+the Baliwog. Both decoded saves matched their live snapshots with
+one branch, no eye and no staff.
+
+- `ShiveringIslesUdicoBranch581` has SHA-256
+  `c5efe1a92e3be2a3eca09cd8ea3959b7e6cf365f48a7b45cab307e97f09f119c`.
+- `ShiveringIslesUdicoNexus581` has SHA-256
+  `904c11433d1eb720c0f3aaeb7ace40e4788599a6b97fe99585aba9d28afc4804`.
 
 ## Entering Pinnacle Rock
 
