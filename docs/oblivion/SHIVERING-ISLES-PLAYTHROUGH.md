@@ -13,7 +13,7 @@ The Mania course reached *The End of Order* stage 255, completed
 *The Prince of Madness* at stage 6, and crossed the Strange Door
 into Cyrodiil. `ShiveringIslesReturnedToCyrodiil504` is the final
 campaign checkpoint, confirmed by cold replay 507. The Dementia
-course shut down both palace obelisks in either order.
+course also reached stages 255 and 6. Bendu ordered aid for Fellmoor.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The Dementia course followed Anya through Syl's
@@ -25,7 +25,7 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoVictory602.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoCrown602.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
@@ -43,7 +43,7 @@ first and cleansed both pools, killing Thadon last. He imbued the staff
 and heard Jansa's report. Thadon's replacement robe survived a cold
 load. Killing him before the final priest also cleared both pools,
 including after a mid-fight reload. Bendu defeated Jyggalag alone.
-Return to Haskill for the succession.
+Check on Fellmoor and return to Cyrodiil.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3760,6 +3760,23 @@ journal entry 1. Both checkpoints matched their live states.
 
 All eight voiced lines played. Stage 195 and *The Prince of Madness*
 stage 5 followed together.
+
+### Returning directly to the throne room
+
+Bendu climbed the eastern stairs after the speech and entered through
+01302b. Inside, *The End of Order* was complete in the journal and
+still running at 200. Script 01564a waits for Bendu to leave the
+throne room before setting 255. Bendu spoke directly to Haskill
+(0133d4) in the aisle. The greeting set *The Prince of Madness* to
+stage 6. Bendu asked about Duties before Benefits and sent Dark
+Seducers to Fellmoor. He left through 01307c. The exterior save
+confirmed stage 255 with SE13 stopped, SE14 at 6, and both 04bd29
+and 05dd22 granted. Both saves matched their live snapshots.
+
+- `ShiveringIslesUdicoDirect602` has SHA-256
+  `18f0801c18953f73afe7b0e9d87353c073ee9566d0045726bb3d632232478a0c`.
+- `ShiveringIslesUdicoCrown602` has SHA-256
+  `449fce7ec9df29373b62412132e8b95261081929c47265514fac603ec6b3814c`.
 
 ## Entering Pinnacle Rock
 
