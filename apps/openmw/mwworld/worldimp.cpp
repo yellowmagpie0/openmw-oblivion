@@ -9451,6 +9451,23 @@ namespace MWWorld
         {
             reference.getRefData().enable();
 
+            // A script may have removed an NPC's outfit and supplied a replacement
+            // before disabling them. Restored inventories skip initial apparel
+            // selection, so dress an unequipped NPC before inserting the model.
+            if (mOblivionCombat && reference.getType() == ESM::REC_NPC_4)
+            {
+                const auto* life = mOblivionCombat->findActorLife(reference.getCellRef().getFormKey());
+                if (life && life->mPhase == ESM4::ActorLifePhase::Alive)
+                {
+                    auto& inventory = reference.getClass().getInventoryStore(reference);
+                    int slot = 0;
+                    while (slot < InventoryStore::Slot_CarriedRight && inventory.getSlot(slot) == inventory.end())
+                        ++slot;
+                    if (slot == InventoryStore::Slot_CarriedRight)
+                        OblivionProfileServices::equipNativeApparel(inventory, mStore);
+                }
+            }
+
             if (mWorldScene && mWorldScene->getActiveCells().find(reference.getCell()) != mWorldScene->getActiveCells().end()
                 && reference.getCellRef().getCount())
             {

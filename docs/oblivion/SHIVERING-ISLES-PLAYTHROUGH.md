@@ -40,8 +40,8 @@ After accepting both trials from Dyus, Bendu took the Screaming Branch
 first. Both revolt outcomes yielded Ciirta's eye. Dyus made the staff.
 Haskill named Thadon as the suspected traitor. Bendu headed west
 first and cleansed both pools, killing Thadon last. He imbued the staff
-and heard Jansa's report. Check Thadon's missing robe and the opposite
-combat order before continuing the defense.
+and heard Jansa's report. Thadon's replacement robe survived a cold
+load. Test killing him before the final priest.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3594,6 +3594,38 @@ identically to their live snapshots.
   `64cc0b2dfafbe3585d1e247fb478eb38c42981c75e5e8d3c0db578d889a31090`.
 - `ShiveringIslesZudehAttack593` has SHA-256
   `68fe302cc18b3fd9c6d9ae9b4b7b738243eb76afcf13be69056adb027ddc7919`.
+
+### Thadon's change of clothes
+
+Thadon returned in his underclothes in replays 581 and 589. His saved
+inventory included one Order Priest's Robe (044C45) with no equipped
+slots. In isolated original-game probe 588, the stock succession script
+gave him the robe and disabled him. GetEquipped was zero then and one
+when he returned in the Dementia pool at Roots stage 150. The probe
+used console setup separately from the campaign.
+
+Restored inventories skip initial outfit selection. On re-enabling a
+living NPC with empty apparel slots, the engine now selects apparel
+before inserting the model. Cold replay 591 resumed from the Golden
+Saint summon in Mania. Killing the last priest enabled Thadon and moved
+him to Dementia. His robe already had equipped mask 60 in the resulting
+stage 150 save, before Bendu left Mania. The decoded save matched the
+live state. All 2,464 engine tests passed in
+`robe591-engine/verification.json`.
+
+- `ShiveringIslesUdicoRobe591` has SHA-256
+  `69ec184611cae74f58f62b69d27575900147d9bdfd44483990dc3b6c35366168`.
+
+Bendu used the one shard he had kept from the western passage to
+open 019ECC. The save beyond the door and its cold replay both had no
+shards and all four opponents alive. The robe was visible on Thadon
+on the dais in replay 591 (`RobeVisible.jpg`) and remained equipped
+with the same mask on cold reload. Both saves matched live state.
+
+- `ShiveringIslesUdicoTraitor591` has SHA-256
+  `2ff802c3c2bc12f0c66f5e4bb3fd42776ca99e9feb6b89e89937751a7182e658`.
+- `ShiveringIslesUdicoCold592` has SHA-256
+  `2b564b258e24aec2db973ba49b042b8b1eb6548af77b93f5cfe81061a7a9804b`.
 
 ## Entering Pinnacle Rock
 
