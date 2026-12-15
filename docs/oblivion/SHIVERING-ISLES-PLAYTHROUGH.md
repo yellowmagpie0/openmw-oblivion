@@ -12,8 +12,8 @@ through player controls and saves checkpoints through the game menu.
 The Mania course reached *The End of Order* stage 255, completed
 *The Prince of Madness* at stage 6, and crossed the Strange Door
 into Cyrodiil. `ShiveringIslesReturnedToCyrodiil504` is the final
-campaign checkpoint, confirmed by cold replay 507. The Brellach
-course and the branches below remain open.
+campaign checkpoint, confirmed by cold replay 507. The Dementia
+course continues after Brellach.
 
 Both succession endings reached *Retaking the Fringe* with all three
 Xeddefen resets queued. The Dementia course followed Anya through Syl's
@@ -25,7 +25,7 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoSymbols579.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoDyus579.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
@@ -36,7 +36,8 @@ brought all three Saints inside at stage 25. Staada led Bendu to the Hall
 of Devotion. Bendu reached the Font of Rebirth alone. Both orders
 of clearing the chamber and ringing the chimes completed the quest.
 Bendu returned to New Sheoth Palace with all seven Saints alive.
-Report to Sheogorath for *Symbols of Office*.
+Dyus commissioned both trials at Knifepoint Hollow. Seek the
+Screaming Branch in Milchar before taking Ciirta's eye.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3390,6 +3391,25 @@ The saves below matched live state.
   `b3f0f83f4f2d8855655429ce97f16faf136ea26975b0e3c27fca45ffbcc90069`.
 - `ShiveringIslesUdicoSymbols579` has SHA-256
   `aff9e5f039b8afbe44cf6472a49ee47ac7583a11f87e29824bc5eb1313a803f2`.
+
+### Returning to the Palace and reaching Dyus as Duke of Dementia
+
+Replay 579 reached stage 20 of *Symbols of Office* after Sheogorath's
+farewell. A Starved Hunger killed Bendu near Knifepoint Hollow. On
+reloading the Palace save, Bendu left before stage 10. Returning
+allowed the scene to finish and Haskill gave him the crystal again.
+
+On the second trip from Flooded Camp, a Skinned Hound and an Elytra
+Hatchling caught Bendu together. After reloading the road save, he
+turned to face the hound first, defeated both with Duskfang and rested
+with 29 Health left. He entered the Hollow, opened the metal door
+and used the crystal on the Ancient Door. He crossed the debris and
+asked Dyus about the tree before the eye. Stages 45 and 40 in that
+order unlocked the final reply. Both trials started at stage 10.
+
+The decoded stage 50 save matched live state with the crystal gone
+and neither ingredient acquired. `ShiveringIslesUdicoDyus579` has SHA-256
+`14206e8c73cdc31f7544c181c05fb2be9282ca222ed71cee96ded684261e73db`.
 
 ## Entering Pinnacle Rock
 
