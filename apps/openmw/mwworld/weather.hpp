@@ -420,6 +420,8 @@ namespace MWWorld
 
         float getSunVisibility() const;
 
+        const osg::Vec4f& getAmbientColor() const { return mResult.mAmbientColor; }
+
         std::vector<Moon> getCurrentMoons(const TimeStamp& time) const;
 
         void write(ESM::ESMWriter& writer, Loading::Listener& progress);

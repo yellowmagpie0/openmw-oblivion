@@ -3828,6 +3828,31 @@ SE13 stopped at 255 and SE14 at 6. The saves matched live snapshots.
 - `ShiveringIslesDementiaReturn606` has SHA-256
   `1d1055881fd3ae8f1abcdb9a211d00d2824be40524fc825da1e058549552d39a`.
 
+## Defending Fellmoor at night
+
+The original game in isolated probe 607 showed a Dark Seducer and an
+Elytra targeting one another at 4 a.m. In replay 608 a hostile creature
+failed to detect a guard less than seven units away with clear sight.
+Exterior perception was reading interior cell lighting. It now includes
+the weather's blended ambient light.
+
+Replay 609 resumed the same encounter. Two attackers hit guards and
+received hits back before Bendu drew his sword. A guard killed one
+attacker, a resident another and Bendu the remaining three. The quest
+reported the settlement safe. Bendu clipped a guard on his last swing
+after the message, so this is combat evidence only. The decoded save
+matched the live state, including the cleared attack and pending tribute.
+`ShiveringIslesFellmoorAssisted609` has SHA-256
+`dbaa751aa612d28d2c91324bc3d5d2a6482253fcb35edfabb948548e452afbb1`.
+Replay 612 spawned a new group in clear weather and three guards hit
+attackers while Bendu stood back. All 2,465 engine tests passed.
+
+Fog remains a separate case. In replay 610 residents fought while the
+guards stayed idle. With weather `044f5a` confirmed at 4 a.m. in the
+original game, all four guards targeted creatures (isolated probe 613).
+The original probes used scratch saves and console setup. Campaign
+replays used player controls.
+
 ## Entering Pinnacle Rock
 
 Bendu followed the southern road and crossed the coastal ridge with

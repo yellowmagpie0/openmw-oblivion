@@ -10535,7 +10535,12 @@ namespace MWMechanics
         double illumination = 0;
         if (target.isInCell())
         {
-            illumination = luminance(target.getCell()->getCell()->getMood().mAmbiantColor);
+            // Exterior cells have no interior lighting record. Use the same
+            // time-of-day and weather blend as the outdoor renderer.
+            if (input.mExterior && mWorld.mWeatherManager)
+                illumination = mWorld.mWeatherManager->getAmbientColor() * osg::Vec4f(0.2126f, 0.7152f, 0.0722f, 0.f);
+            else
+                illumination = luminance(target.getCell()->getCell()->getMood().mAmbiantColor);
             const auto sample = targetPosition + osg::Vec3f(0, 0, 32);
             target.getCell()->forEachConst([&](const MWWorld::ConstPtr& light) {
                 if (light.getType() != ESM::REC_LIGH4 || !light.getRefData().isEnabled()
