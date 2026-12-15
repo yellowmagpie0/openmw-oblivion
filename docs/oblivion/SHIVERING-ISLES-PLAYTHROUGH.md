@@ -25,7 +25,7 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoBoth601.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoVictory602.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
@@ -42,7 +42,8 @@ Haskill named Thadon as the suspected traitor. Bendu headed west
 first and cleansed both pools, killing Thadon last. He imbued the staff
 and heard Jansa's report. Thadon's replacement robe survived a cold
 load. Killing him before the final priest also cleared both pools,
-including after a mid-fight reload. Confront Jyggalag with the Staff.
+including after a mid-fight reload. Bendu defeated Jyggalag alone.
+Return to Haskill for the succession.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3740,6 +3741,25 @@ Both encounters advanced through 35 and 38 to Jyggalag at stage 40.
   `df0a76f15a4f2ef653ef459b6893a76f3cec6d8470df3568c2baa3a2e4eafc04`.
 - `ShiveringIslesUdicoBoth601` has SHA-256
   `622f915b80701d0393119600510c162129f56d4a103e82cd9f3e23ab8b27b660`.
+
+### Facing Jyggalag without a summon
+
+Bendu tried to call a Golden Saint in 601. The daily limit held and
+Jyggalag killed him. Replay 602 cold-loaded the north-first stage 25
+save. The Knights and priests fell and Jyggalag appeared. Bendu healed
+by the southern obelisk and fired the Staff as Jyggalag approached.
+The hit removed ability `080d86`. Bendu switched to Dawnfang, exhausted
+its charge, and finished the fight with physical damage. He survived
+with 5.36 of 110 health. Jyggalag's death triggered stage 100 and
+journal entry 1. Both checkpoints matched their live states.
+
+- `ShiveringIslesUdicoPrince602` at stage 40 has SHA-256
+  `bf56b927242dc4a7b7d01c71fc0ed1e8de1eef14fb585fc31b21e9c1c0522af2`.
+- `ShiveringIslesUdicoVictory602` at stage 100 has SHA-256
+  `38915c730d13c27e5218bf95924c410c4580d4a126d8d9c9104f620129e0021b`.
+
+All eight voiced lines played. Stage 195 and *The Prince of Madness*
+stage 5 followed together.
 
 ## Entering Pinnacle Rock
 
