@@ -25,11 +25,11 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoEnteredCaverns536.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoEnteredNatatorium536.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
-to enter the Gardens of Flesh and Bone. He reached the Caverns of
-Susurration with the Dermis Membrane and Osseous Marrow at stage 45.
+to enter the Gardens of Flesh and Bone. He reached the Natatorium at
+stage 55 with the Dermis Membrane, Osseous Marrow, and Essence of Breath.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -2606,6 +2606,20 @@ House Dementia Key.
 `4c3ae84b5629d94165b9f666d343294374057c4a9107e5525b30a0f0d2630ae1`.
 
 ## Activating the Essence of Breath
+
+On the Dementia course in replay 536, Bendu defeated five Hungers and
+crossed four root gates. Each opened on approach and closed behind him.
+From the cavern floor at `(-2964, 336, -3630)`, Activate started the
+bottle animation. It reversed after 7.6 seconds. His next activation
+gave one Essence (`013578`) and advanced the quest to stage 55.
+Trigger `059bc7` opened the exit roots `0459d8`. Bendu walked through
+and took door `0459d7` into the Natatorium.
+
+`ShiveringIslesUdicoCavernsBreath536` and
+`ShiveringIslesUdicoEnteredNatatorium536` each matched the corresponding
+live snapshot with one of each of the first three ingredients. The
+Natatorium save in cell `010a6a` has SHA-256
+`0aed6e445c93935058ffb0f8574ded676a28e2e29c9842a8296065276435cc94`.
 
 Bendu followed the green trail through the Caverns of Susurration.
 The roots opened as he approached and closed behind him after he
