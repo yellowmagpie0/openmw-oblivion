@@ -405,6 +405,44 @@ TEST(OblivionDialogueMenu, FactionRankDifferenceUsesSecondActorAndZeroForMissing
     }
 }
 
+TEST(OblivionDialogueMenu, ScriptedElementalShieldOwnsDefenseAndResistanceOnce)
+{
+    MenuFixture fixture;
+    auto& world = fixture.mFixture.mWorld;
+    auto& store = world.getStore();
+    auto& scripts = *world.getOblivionScriptManager();
+    const auto file = fixture.mActor.get<ESM4::Npc>()->mBase->mId.mContentFile;
+    ObScript::RuntimeContext context;
+    context.mSelf = fixture.mActor.getCellRef().getFormKey();
+
+    ESM4::EffectSetting setting{};
+    setting.mId = {0xe20, file};
+    setting.mFormKey = key(0xe20);
+    setting.mEffectCode = ESM::fourCC("FRSH");
+    setting.mData.emplace();
+    setting.preparePassiveValueModifierDefinition(nullptr);
+    store.getWritable<ESM4::EffectSetting>().insertStatic(setting, setting.mFormKey);
+
+    ESM4::Spell shield{};
+    shield.mId = {0xe00, file};
+    shield.mFormKey = key(0xe00);
+    shield.mData = ESM4::SpellData{4, 0, 0, 0, {}};
+    shield.mEffects.push_back({ESM::fourCC("FRSH"), 20, 0, 0, 0, 62, {}});
+    store.getWritable<ESM4::Spell>().insertStatic(shield, shield.mFormKey);
+    const std::vector<ObScript::Value> grant{ObScript::ReferenceValue{shield.mFormKey, {}}};
+    const auto value = [&](int av) { return world.getOblivionScriptActorValue(context.mSelf, av, false).value(); };
+    const auto defense = value(43);
+    const auto frost = value(62);
+    scripts.call("AddSpell", {}, grant, context, {});
+    scripts.call("AddSpell", {}, grant, context, {});
+    EXPECT_EQ(value(43), defense + 20);
+    EXPECT_EQ(value(62), frost + 20);
+    scripts.call("RemoveSpell", {}, grant, context, {});
+    scripts.call("RemoveSpell", {}, grant, context, {});
+    EXPECT_EQ(value(43), defense);
+    EXPECT_EQ(value(62), frost);
+}
+
 TEST(OblivionDialogueMenu, ScriptedInvisibilityLastsUntilAQualifyingSelfDispel)
 {
     MenuFixture fixture;

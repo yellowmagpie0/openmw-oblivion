@@ -2864,6 +2864,42 @@ still deferred. The stage 170 saves matched their live snapshots.
 - `ShiveringIslesUdicoRebuiltLive546` has SHA-256
   `3566f3353767bde77e4ef8078a8a4ae6ceedaab8c924df6a494767ca9ad019ad`.
 
+### Restoring the five body-part abilities
+
+The Cistern calls AddSpell before enabling its chosen creature. The
+disabled reference had no actor values yet. Scripted grants now use
+the low-process constructor before applying the abilities. The original
+effect defaults for elemental shields and reflection are recorded in
+`M15-PASSIVE-ABILITY-DEFAULTS.json`. The shield also adds to physical
+defense. A focused test adds and removes a shield twice.
+
+Replays 617 and 618 repeated the two ceremonies from stage 145. Both
+reached 170. The helm and mace gave 20 each to Strength, Endurance,
+Reflect Spell, Shock Resistance and defense, and 50 to Health. The
+bare head and axe gave 20 each to Willpower, Agility, Reflect Damage,
+Frost Resistance and defense, and 50 to Magicka. This checks ability
+ownership and actor values. It does not measure reflected hits.
+
+Replays 619 and 620 loaded the old stage 170 saves from 357 and 544.
+Recovery checks the altar and quest references, the living creature
+and the five choices. Existing grants or removal markers suppress
+recovery. Cold loads 621 and 622 repeated no grants. Each of the six
+saves matched its live snapshot. Spell ownership and nonzero maximum
+modifiers agreed across each group of three. A missing modifier and
+an explicit zero were equivalent for this comparison.
+
+The `ShiveringIslesGatekeeperParts` checkpoints have these SHA-256
+digests by replay number.
+
+- 617 `742dddd9189f883480b37f258602f3efc77de1d01eaeb87b25408dc29219091b`
+- 619 `6d93aa74de280d76ef27dc4dbaffc7a928cabe5083a7c1b107a27f43b7095dec`
+- 621 `36ef7fa4c9a879ffc545ab49abad5a2786f2d19cb143fe4f29e05d38f938d476`
+- 618 `08399901b88f84a6dfe4a91339082b70dbf5961663b88ef5d0bc01e48effb9da`
+- 620 `774ce17b1b58c1dbe61c0e9857161dafa566db0e27915f08a8366729cc072dbc`
+- 622 `a6cce30b9f754a966848f0aec87a750c3240697b0ed3764fc0a18dfce86b768d`
+
+Integration passed 2,467 engine, 3,374 component and 650 Python tests.
+
 ## Felas and the Palace report
 
 Felas was alive when the rebuilt Gatekeeper reached stage 170. The

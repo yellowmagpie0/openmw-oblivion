@@ -4,8 +4,38 @@
   "initializer": "00417420",
   "creator_boundary": "00417220",
   "source_report_sha256": "74e29aba76f4901ada4cdd2e2957eea6c2e44b23f71be53eb1400df16088aae7",
-  "scope": "Compiled flag, data and resistance facts for original racial and birthsign passives, J'skar's Invisibility, Dog Witbane, Undead Bone Resistances, the Spectral Sailor's Resist Normal Weapons and the Savage Ogre's Weakness to Poison. Registry, factory and effect lifecycle evidence is recorded separately.",
+  "scope": "Compiled flag, data and resistance facts for original racial and birthsign passives, J'skar's Invisibility, Dog Witbane, Undead Bone Resistances, the Spectral Sailor's Resist Normal Weapons and the Savage Ogre's Weakness to Poison. Includes elemental shields and reflection for the rebuilt Gatekeeper. Registry, factory and effect lifecycle evidence is recorded separately.",
   "records": [
+    {
+      "code": "FISH",
+      "flags": 16777338,
+      "data": 61,
+      "resistance": 4294967295
+    },
+    {
+      "code": "FRSH",
+      "flags": 16777338,
+      "data": 62,
+      "resistance": 4294967295
+    },
+    {
+      "code": "LISH",
+      "flags": 16777338,
+      "data": 68,
+      "resistance": 4294967295
+    },
+    {
+      "code": "RFLC",
+      "flags": 16777338,
+      "data": 53,
+      "resistance": 4294967295
+    },
+    {
+      "code": "REDG",
+      "flags": 16777242,
+      "data": 59,
+      "resistance": 4294967295
+    },
     {
       "code": "INVI",
       "flags": 16777586,

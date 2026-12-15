@@ -1673,6 +1673,11 @@ namespace MWWorld
         });
     }
 
+    static bool isElementalShield(std::uint32_t code)
+    {
+        return code == ESM::fourCC("FISH") || code == ESM::fourCC("FRSH") || code == ESM::fourCC("LISH");
+    }
+
     static bool isNonPlayerScriptedPassiveValueAbility(const ESM4::Spell& spell)
     {
         if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.empty())
@@ -1680,6 +1685,15 @@ namespace MWWorld
         if (const auto health = resolveOblivionHealthAbility(spell); health && health->mHasParalysisResistance)
             return true;
         const auto& first = spell.mEffects.front();
+        if (spell.mEffects.size() == 1 && !first.mRange && !first.mArea && !first.mDuration && !first.mScriptEffect
+            && ((first.mId == ESM::fourCC("FOAT") && first.mActorValue < 8)
+                || (first.mId == ESM::fourCC("FOSP") && first.mActorValue == 9)
+                || (first.mId == ESM::fourCC("RFLC") && first.mActorValue == 53)
+                || (first.mId == ESM::fourCC("REDG") && first.mActorValue == 59)
+                || (first.mId == ESM::fourCC("FISH") && first.mActorValue == 61)
+                || (first.mId == ESM::fourCC("FRSH") && first.mActorValue == 62)
+                || (first.mId == ESM::fourCC("LISH") && first.mActorValue == 68)))
+            return true;
         if (spell.mEffects.size() == 1 && (first.mId == ESM::fourCC("CHML") || first.mId == ESM::fourCC("INVI")))
             return true;
         if (std::ranges::all_of(spell.mEffects, [](const ESM4::SpellEffect& effect) {
@@ -2740,6 +2754,43 @@ namespace MWWorld
     void OblivionScriptManager::resumeGatekeeperAssembly()
     {
         const auto quest = mQuests.find(sGatekeeperQuest);
+        // Older saves ran Enable after all five grants were deferred. Only
+        // repair an intact selection with no evidence of grants or removal.
+        if (quest != mQuests.end() && quest->second.mStage >= 155)
+        {
+            const auto actor = keyFromValue(loadScriptLocal(sGatekeeperQuest, "rebuiltGatekeeperRef"));
+            if (actor && *actor != sGatekeeperCistern
+                && keyFromValue(loadScriptLocal(sGatekeeperCistern, "GatekeeperRef")) == actor
+                && mWorld.getOblivionReferenceEnabled(*actor).value_or(false))
+            {
+                const auto* combat = mWorld.getOblivionCombatService();
+                const auto* values = combat ? combat->findActorValues(*actor) : nullptr;
+                const auto* life = combat ? combat->findActorLife(*actor) : nullptr;
+                const auto* saved = mWorld.findOblivionSavedReference(*actor);
+                if (!values || !values->mPassiveAbilities || !life || life->mPhase != ESM4::ActorLifePhase::Alive
+                    || !saved || !mStore.search<ESM4::Creature>(values->mBase))
+                    return;
+                std::vector<ESM::FormKey> grants;
+                for (const std::string part : { "Head", "Heart", "LeftArm", "Legs", "Torso" })
+                {
+                    const auto choice = numericScriptValue(loadScriptLocal(sGatekeeperQuest, "which" + part));
+                    if (!choice || (*choice != 1 && *choice != 2 && !(part == "LeftArm" && *choice == 3)))
+                        return;
+                    const auto spell = mStore.findEsm4FormKey("SE09AbGK" + part + std::to_string(int(*choice)));
+                    if (!spell || !mStore.search<ESM4::Spell>(*spell) || isActorSpellRemoved(*actor, *spell)
+                        || saved->mCustomState.contains(std::string(OblivionHealthAbilityPrefix) + spell->serialize())
+                        || std::ranges::find(*values->mPassiveAbilities, *spell, &ESM4::RuntimePassiveAbility::mSpell)
+                            != values->mPassiveAbilities->end())
+                        return;
+                    grants.push_back(*spell);
+                }
+                for (const auto& spell : grants)
+                    call("AddSpell", ObScript::ReferenceValue{ *actor, {} },
+                        { ObScript::ReferenceValue{ spell, {} } }, {}, {});
+                return;
+            }
+        }
+
         if (quest == mQuests.end() || !quest->second.mRunning || quest->second.mStage != 155
             || numericScriptValue(loadScriptLocal(sGatekeeperCistern, "createGatekeeper")) != 2
             || keyFromValue(loadScriptLocal(sGatekeeperCistern, "GatekeeperRef")) != sGatekeeperCistern
@@ -3565,7 +3616,7 @@ namespace MWWorld
             const auto base = mWorld.getOblivionReferenceBaseKey(key);
             return base && (mStore.search<ESM4::Npc>(*base) || mStore.search<ESM4::Creature>(*base));
         };
-        const auto ensureDispositionActor = [&](const ESM::FormKey& requested) {
+        const auto ensureScriptActorValues = [&](const ESM::FormKey& requested) {
             const auto key = ESM4::runtimeReferenceKey(requested);
             const auto* combat = mWorld.getOblivionCombatService();
             if (!combat || combat->findActorValues(key)) return;
@@ -3924,6 +3975,11 @@ namespace MWWorld
             const auto key = keyFromValue(argument(0));
             const auto* spell = key ? mStore.search<ESM4::Spell>(*key) : nullptr;
             auto* combat = mWorld.getOblivionCombatService();
+            // An altar can grant abilities to a disabled creature before Enable.
+            // Construct its low-process values without making the actor visible.
+            if (name == "addspell" && !actor.isEmpty() && actor.getType() == ESM::REC_CREA4 && spell
+                && (isNonPlayerScriptedPassiveValueAbility(*spell) || resolveOblivionHealthAbility(*spell)))
+                ensureScriptActorValues(objectKey());
             const auto* current = combat ? combat->findActorValues(objectKey()) : nullptr;
             if (!actor.isEmpty() && actor == mWorld.getPlayerPtr() && spell && key->isContent()
                 && isPlayerSpellbookEntry(*spell))
@@ -4130,13 +4186,20 @@ namespace MWWorld
                             const float magnitude = effect.mValues.mMagnitude;
                             const float delta = (effect.mFlags & 4) ? -magnitude : magnitude;
                             apply(av, delta);
+                            // Elemental shields also contribute to physical defense.
+                            if (isElementalShield(effect.mCode))
+                                apply(43, delta);
                             grant.mEffects.push_back({effect.mEffectIndex, effect.mCode, av, delta, magnitude});
                         }
                     }
                     else
                     {
                         for (const auto& effect : found->mEffects)
+                        {
                             apply(effect.mActorValue, -effect.mStoredMagnitude);
+                            if (isElementalShield(effect.mCode))
+                                apply(43, -effect.mStoredMagnitude);
+                        }
                         owned.erase(found);
                     }
                     combat->publishNonPlayerValues(actor, std::move(values));
@@ -5230,8 +5293,8 @@ namespace MWWorld
             if (delta < std::numeric_limits<std::int32_t>::min() || delta > std::numeric_limits<std::int32_t>::max())
                 throw ObScript::RuntimeError("OBSV117", "ModDisposition requires an int32 delta", name);
             if (!isDispositionActor(objectKey()) || !isDispositionActor(*other)) return std::int64_t(0);
-            ensureDispositionActor(objectKey());
-            ensureDispositionActor(*other);
+            ensureScriptActorValues(objectKey());
+            ensureScriptActorValues(*other);
             const auto value = mWorld.modifyOblivionDisposition(objectKey(), *other, static_cast<std::int32_t>(delta));
             if (!value)
                 throw ObScript::RuntimeError("OBSV117", "Native disposition inputs are not ready", name);
@@ -5249,8 +5312,8 @@ namespace MWWorld
             const auto other = keyFromValue(argument(0));
             if (!other) return std::int64_t(0);
             if (!isDispositionActor(objectKey()) || !isDispositionActor(*other)) return std::int64_t(0);
-            ensureDispositionActor(objectKey());
-            ensureDispositionActor(*other);
+            ensureScriptActorValues(objectKey());
+            ensureScriptActorValues(*other);
             const auto value = mWorld.getOblivionScriptDisposition(objectKey(), *other);
             if (!value)
                 throw ObScript::RuntimeError("OBSV117", "Native disposition inputs are not ready", name);
@@ -6209,7 +6272,7 @@ namespace MWWorld
             const Ptr actor = objectPtr();
             if (actor.isEmpty() || !actor.getClass().isActor())
                 return std::int64_t(0);
-            ensureDispositionActor(objectKey());
+            ensureScriptActorValues(objectKey());
             auto* combat = mWorld.getOblivionCombatService();
             const auto* current = combat ? combat->findActorValues(ESM4::runtimeReferenceKey(objectKey())) : nullptr;
             if (!current || !current->mBounty)
@@ -6238,7 +6301,7 @@ namespace MWWorld
             const Ptr actor = objectPtr();
             if (actor.isEmpty() || !actor.getClass().isActor())
                 return std::int64_t(0);
-            ensureDispositionActor(objectKey());
+            ensureScriptActorValues(objectKey());
             const auto* combat = mWorld.getOblivionCombatService();
             const auto bounty = combat ? combat->crimeBounty(objectKey()) : std::nullopt;
             if (!bounty)
