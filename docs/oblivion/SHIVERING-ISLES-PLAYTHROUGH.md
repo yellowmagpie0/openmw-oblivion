@@ -25,7 +25,7 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoNexus581.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoEye581.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
@@ -37,7 +37,8 @@ of Devotion. Bendu reached the Font of Rebirth alone. Both orders
 of clearing the chamber and ringing the chimes completed the quest.
 Bendu returned to New Sheoth Palace with all seven Saints alive.
 After accepting both trials from Dyus, Bendu took the Screaming Branch
-first. Leave Milchar and seek Ciirta's eye in Howling Halls.
+first. Both revolt outcomes yielded Ciirta's eye. Return to Dyus
+with the two ingredients.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3438,6 +3439,39 @@ one branch, no eye and no staff.
   `c5efe1a92e3be2a3eca09cd8ea3959b7e6cf365f48a7b45cab307e97f09f119c`.
 - `ShiveringIslesUdicoNexus581` has SHA-256
   `904c11433d1eb720c0f3aaeb7ace40e4788599a6b97fe99585aba9d28afc4804`.
+
+### Both revolt outcomes with the branch already acquired
+
+After defeating a Baliwog and an Elytra outside Milchar, Bendu could
+travel to New Sheoth Graveyard. He opened the metal gate and took the
+road to Howling Halls. The Narthex save recorded stage 101 while
+retaining 190. Bendu took the spare robes, defended himself from the
+Apostle who attacked before the disguise and recovered a dagger and
+the Howling Chamber Key. He passed two more hostile Apostles in the
+Narthex. The congregation let him pass.
+
+Bendu told Ra'kheran the truth about Sheogorath and accepted at once.
+The dagger on the cupboard and the one beyond the locked Antechamber
+door brought him to three and triggered stage 112. He handed them over
+on the first request. At stage 115 he followed the meeting and saved
+between the two transfers. The inventories of Ra'kheran, 014b70 and
+01a38d contained two, one and zero daggers respectively. Cold replay
+582 resumed with the second transfer. Each had one dagger afterward
+and in both final saves.
+
+All four confrontation lines ran in both replays. In 581 Ra'kheran
+killed Ciirta and spoke to Bendu about leading the Apostles. In 582
+Ciirta killed Ra'kheran (111), then 01a38d killed Ciirta. Both recorded
+140. Taking the eye via Ciirta's inventory triggered 191 then 195.
+Each decoded save matched its own live snapshot with one eye, one
+branch, no staff and no Apostle Daggers in Bendu's inventory.
+
+- `ShiveringIslesUdicoMeeting581` has SHA-256
+  `6bff16ee92e1014c4b3368b922713114b93c6f4e692da84d5fdb492b23f16757`.
+- `ShiveringIslesUdicoEye581` has SHA-256
+  `16037cdb9b2be106b521f4c8de3f8c5a4cfebfd83c8db0cc60f6526de10f17d1`.
+- `ShiveringIslesUdicoEye582` has SHA-256
+  `fe1716c25e6f9ded1c2217635717dd370c8f83f60f80b4f01e2c08c7e83094ae`.
 
 ## Entering Pinnacle Rock
 
