@@ -25,7 +25,7 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoStaff581.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoGnarl581.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
@@ -38,7 +38,8 @@ of clearing the chamber and ringing the chimes completed the quest.
 Bendu returned to New Sheoth Palace with all seven Saints alive.
 After accepting both trials from Dyus, Bendu took the Screaming Branch
 first. Both revolt outcomes yielded Ciirta's eye. Dyus made the staff.
-Return to the Palace and consult Haskill.
+Haskill named Thadon as the suspected traitor. Bendu headed west
+first and passed the sealed Root Door. Continue to the Pool of Mania.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3492,6 +3493,28 @@ without another conversation. Both awarded one unimbued staff, set
   `64bbdcb05fbf9b014050d1e01f410109443a6da7602259065afdf95a969dc2af`.
 - `ShiveringIslesUdicoStaff583` has SHA-256
   `34d4edeb26e66ef4703091c27bfb37daeeb3caf327ebd184323088ca0882f79f`.
+
+### Taking the western passage first
+
+In replay 581 Bendu consulted Haskill before touching the Font. He
+asked how to stop Jyggalag and about the Fountainhead. *Symbols of
+Office* completed at 205. Door 01307F admitted him at *Roots* stage
+20 with stages 5, 9 and 10 recorded. Gnarl 019CC7 opened 019D85 and
+the journal reached 30. Bendu went west, defeated priest 019D79 with
+Duskfang and took one Shard of Order at stage 50.
+
+Door 0199A9 led to the Pool of Mania passage. Gnarl 019EE9 activated
+the sealed door 019EDA and restored its path points before Bendu
+reached it. He crossed to (4329, 1357, -312) with the shard still in
+his inventory. The earlier eastern route used the shard here in
+replay 482. All three decoded saves matched their live snapshots.
+
+- `ShiveringIslesUdicoRoots581` has SHA-256
+  `8da9df5b3396e98dab01789fc26c13a04f5b79af92a12cb320265b9add3ac95e`.
+- `ShiveringIslesUdicoWest581` has SHA-256
+  `7064f998b4dac20c8f83a470e46a80fb656ff2d0f0373e649bfa02a0b016250a`.
+- `ShiveringIslesUdicoGnarl581` has SHA-256
+  `41ae5533f5352764374028ec009128d7414ea90b1b8f66e1900cec9f95f53d99`.
 
 ## Entering Pinnacle Rock
 
