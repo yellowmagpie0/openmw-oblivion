@@ -156,6 +156,15 @@ namespace MWWorld
         // Placed Seducers in Xirethard and its Depths can retain arrows or an equipped helmet.
         constexpr std::array xirethardGuards{ 0x07e20bu, 0x07e20cu, 0x07e210u, 0x07e225u, 0x07e226u, 0x07e230u,
             0x07e3d8u, 0x07e3d9u, 0x07e3dau, 0x07ea4eu, 0x07ea4fu, 0x07ec03u, 0x07ec05u };
+        // A rewritten sewer-exit save can retain Staada's direct sword without
+        // the guaranteed armor list. Only repair her untouched prison stock.
+        const auto army = ESM::FormKey::content("Oblivion.esm", 0x01354b);
+        const auto rescue = std::ranges::find(state.mQuests, army, &ESM4::RuntimeQuestState::mQuest);
+        const bool beforeRescue = rescue == state.mQuests.end() || rescue->mStage < 35;
+        const auto staada = ESM::FormKey::content("Oblivion.esm", 0x016b8f);
+        const auto staadaBase = ESM::FormKey::content("Oblivion.esm", 0x016b8e);
+        const auto prison = ESM::FormKey::content("Oblivion.esm", 0x010358);
+        const auto sword = ESM::FormKey::content("Oblivion.esm", 0x017d2f);
         const auto savedLevel = state.mPlayer.mActorValues.find("level");
         const double level = savedLevel == state.mPlayer.mActorValues.end() ? 1. : savedLevel->second;
         if (!(level >= 1. && level <= 32767.))
@@ -178,7 +187,11 @@ namespace MWWorld
             const bool xeddefen = state.mVersion < 130 && reference.mKey.mNamespace == xeddefenKnight.mNamespace
                 && (reference.mBase == xeddefenKnight || reference.mBase == xeddefenWimpyKnight)
                 && (reference.mCell == felles || reference.mCell == fales) && reference.mInventory.empty();
-            if (!originalLegacySave && !palace && !xirethard && !xeddefen)
+            const bool captive = beforeRescue && reference.mKey == staada && reference.mBase == staadaBase
+                && reference.mCell == prison && reference.mInventory.size() == 1
+                && reference.mInventory.front().mBase == sword && reference.mInventory.front().mCount == 1
+                && reference.mInventory.front().mEquippedSlots == 0;
+            if (!originalLegacySave && !palace && !xirethard && !xeddefen && !captive)
                 continue;
             const auto oldDeath = reference.mCustomState.find("obscript.dead");
             if (oldDeath != reference.mCustomState.end()
@@ -188,7 +201,7 @@ namespace MWWorld
             if (!npc || !npc->mIsTES4 || (npc->mFlags & ESM4::Rec_Deleted))
                 continue;
 
-            if ((palace || xirethard) && !originalLegacySave
+            if ((palace || xirethard || captive) && !originalLegacySave
                 && std::ranges::any_of(reference.mInventory, [&](const auto& entry) {
                     const auto id = resolver.toFormId(entry.mBase);
                     return (palace && entry.mEquippedSlots != 0) || !id

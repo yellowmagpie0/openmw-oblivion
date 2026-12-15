@@ -109,6 +109,39 @@ namespace
         MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, state);
         EXPECT_EQ(recovered.size(), 1u);
 
+        auto prison = modern;
+        auto commander = npc;
+        commander.mId = {0x016b8e, 0};
+        commander.mInventory = {{0x017d2f, 1}, {0x900, 1}};
+        store.getWritable<ESM4::Npc>().insertStatic(commander, key(0x016b8e));
+        auto& captive = prison.mReferences.emplace_back();
+        captive.mKey = key(0x016b8f);
+        captive.mBase = key(0x016b8e);
+        captive.mCell = key(0x010358);
+        captive.mInventory.push_back({key(0x017d2f), 1});
+        auto& rescue = prison.mQuests.emplace_back();
+        rescue.mQuest = key(0x01354b);
+        rescue.mStage = 25;
+        for (int scenario = 0; scenario < 3; ++scenario)
+        {
+            auto other = prison;
+            if (scenario == 0)
+                other.mQuests.back().mStage = 35;
+            else if (scenario == 1)
+                other.mReferences.back().mInventory.push_back({key(0x901), 1});
+            else
+                other.mNativeActorLife.push_back({captive.mKey, captive.mBase, ESM4::ActorLifePhase::Dead});
+            const auto expected = other.mReferences;
+            MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, other);
+            EXPECT_EQ(other.mReferences, expected);
+        }
+        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, prison);
+        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, prison);
+        ASSERT_EQ(captive.mInventory.size(), 2u);
+        EXPECT_EQ(captive.mInventory.front().mBase, key(0x017d2f));
+        EXPECT_EQ(captive.mInventory.back().mBase, key(0x902));
+        EXPECT_EQ(captive.mInventory.back().mEquippedSlots, ESM4::Armor::TES4_UpperBody);
+
         // A rewritten pre-battle save can still carry only direct stock for both courts.
         npc.mInventory.push_back({0x901, 1});
         auto palace = modern;

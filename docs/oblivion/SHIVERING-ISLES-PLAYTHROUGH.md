@@ -25,15 +25,16 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoStaadaPrison565.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoStaadaFell567.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
 to Xaselm and rebuilt the Gatekeeper with a different set of body parts.
 After the attack he reported to Sheogorath. The Golden Saint messenger
 sent him to Issmi. Both ways into the Hall of Honor
-brought all three Saints inside at stage 25. Recheck Staada’s missing leveled
-armor before ringing the prison chime in the Hall of Reverence.
+brought all three Saints inside at stage 25. Staada led Bendu to the Hall
+of Devotion. Restore the Wellspring and verify the resurrection of
+all four Saints, including the warrior left in the previous hall.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3209,6 +3210,43 @@ and `59b1f8d88edc160c22b1618dea0d34aa89d352266cd8c172c1f3426cf6035725`.
 The engine resolves the one-second absorb as a single transfer at
 contact. The headless test covers both health and magicka variants.
 Only Duskfang Superior has been verified in gameplay here.
+
+### Rescuing Staada and entering the Hall of Devotion
+
+In replay 565 Staada spoke to Bendu and followed him at stage 35
+with just her direct sword `017d2f`. Her guaranteed armor list
+`041509` was missing from the saved stock as early as Xirethard
+in replay 335. The campaign descends from the version 90 sewer save
+described under Cylarne. Dylora already had her armor in replay 382.
+
+The existing legacy stock repair now recognizes Staada in her prison
+before stage 35 with only the unequipped sword. Cold replay 567
+restored equipped armor `01a32b` and preserved the sword. Replay 568
+loaded the already freed Staada from 565 and left her inventory alone.
+Bendu rang chime `01e502` again in replay 567. Staada approached
+the door and greeted him as he climbed the stairs. Identifying himself
+as Duke of Dementia and asking about the Wellspring reached stage 35.
+Staada retained the armor and followed him past door `048735`.
+
+Staada, Issmi and warrior `017460` crossed door `01d2c6`.
+Warrior `01745e` was still in the Hall of Reverence when the
+quest killed the escort. Staada asked Bendu to restore the water
+and died, advancing the quest to stage 45. The saves matched live
+state.
+
+- `ShiveringIslesUdicoStaadaArmored567` has SHA-256
+  `2ac07ef3426b6fcba869058b86e45ee6d0f6807533b7c97160de58f57ca0899c`.
+- `ShiveringIslesUdicoStaadaPostRescue568` has SHA-256
+  `9ade8a550ee38c0a04aa6c4484262f0a1dce3f71d52364b42f18bd4c26f2f44a`.
+- `ShiveringIslesUdicoStaadaRescued567` has SHA-256
+  `daf182026a6fb3fcf6c297aeff6da52fbf1324741e182f7d9a4631f6c5f15e6d`.
+- `ShiveringIslesUdicoStaadaFell567` has SHA-256
+  `946c8b36745adbc098bf611291579b64ced51a0ce3d50040f1df12099cc3f956`.
+
+All 2,462 engine tests passed in `staada-engine-01/verification.json`,
+including both upgraded blade variants and the inventory repair.
+Replays 567 and 568 used runtime SHA-256
+`14c5fc13ff6b465c19498e3af5047c4a2bf676e6ee037d6184dcf00c22011b21`.
 
 ## Entering Pinnacle Rock
 
