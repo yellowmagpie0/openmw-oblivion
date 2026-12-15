@@ -25,14 +25,15 @@ Bendu's direct command of the Mazken cleared all three waves and reached
 Udico's stage 35 briefing in replay 276. Udico's commander-led route
 also cleared all three waves and reached her briefing in replay 515.
 Continue the Dementia course from
-`campaign-checkpoints/ShiveringIslesUdicoHallOfHonor555.omwsave`
+`campaign-checkpoints/ShiveringIslesUdicoHonorChime555.omwsave`
 in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
 to Xaselm and rebuilt the Gatekeeper with a different set of body parts.
 After the attack he reported to Sheogorath. The Golden Saint messenger
-sent him to Issmi. Continue through the Hall of Honor with Issmi and
-both escorts at stage 25. Also check entering after declining her offer.
+sent him to Issmi. Both ways into the Hall of Honor
+brought all three Saints inside at stage 25. Continue north from the
+first chime to find Staada.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -3137,6 +3138,22 @@ All three were alive in cell `01032c`. The saves matched live state.
   `1bca8c3db4c9f1c7d763c844d18ce2eb7474fa7ab94cd54ad7e6a700fb576321`.
 - `ShiveringIslesUdicoHallOfHonor555` has SHA-256
   `30583d4a4bf9439d337fc479b9970716c0d316cbcebca9c4726312d317f604ed`.
+
+In cold replay 561 Bendu walked around the warrior on the steps
+after declining Issmi's offer. He opened door `013164` without
+speaking to Issmi again. Entry advanced the quest to stage 25.
+All three Saints were alive within 135 units of Bendu inside the hall.
+`ShiveringIslesUdicoIssmiSkipped561` matched live state with SHA-256
+`4a9575c5cf09329a8924280137e96c9ab98e1c2584bf43ca103035b568cc94cf`.
+
+### Through the Hall of Honor
+
+In replay 555 Bendu and the Saints fought west through the hall.
+After defeating the Knight and Priest guarding the chime, Bendu
+rested an hour. Activating `09492a` played the chime and enabled
+the linked path points. All three Saints survived to this save.
+`ShiveringIslesUdicoHonorChime555` matched live state with SHA-256
+`f3b97ba9a30dc7ce12e7376371cb42afa52b9f938fa56dadb218ccf65744242d`.
 
 ## Entering Pinnacle Rock
 
