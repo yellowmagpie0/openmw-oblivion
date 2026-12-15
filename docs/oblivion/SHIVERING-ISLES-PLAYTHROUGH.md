@@ -30,8 +30,8 @@ in the Shivering Isles evidence directory. Bendu refused Shelden,
 completed *Retaking the Fringe*, and received Relmyna's key. He used it
 to enter the Gardens of Flesh and Bone. He returned all four components
 to Xaselm and rebuilt the Gatekeeper with a different set of body parts.
-The Knights crossed the ridge. Check Felas's separate stall in replay
-551 before continuing the Palace handoff.
+The rebuilt Gatekeeper defeated all five attackers. Return to
+Sheogorath for the Palace handoff.
 
 Ulfri's Cylarne counterattack reached the torch handoff, saved in
 `ShiveringIslesUlfriDementiaBrazierLit` in `isles-ulfri-torch-cold-258`.
@@ -2974,6 +2974,32 @@ Replay 551 began with the last ingredient in place and ran through
 the attack without a reload. All four Knights crossed the ridge and
 died fighting the Gatekeeper. Felas stalled off the road south of
 the boundary. Three saves showed him at (-36776, -4833, 907).
+
+The closest road point was about 507 units from Felas. Replay 552
+loaded the stranded save on the same build and found him still at
+the same coordinates after 55 seconds. Exterior combat now retries
+the start search at 512 units when the usual 384-unit search finds
+nothing in either the current or neighboring cells. This leaves the
+target search and interior tolerances unchanged.
+
+Replay 553 loaded the same save. Felas reached the Gatekeeper, who
+defeated him about 25 seconds after the first player observation.
+The stage 170 save matched live state.
+
+- `ShiveringIslesUdicoOrderRidge551` has SHA-256
+  `9f71ec23efd9901635fc04c1c8d3119d26863fc95b471f7f1870c3e51c77557d`.
+- `ShiveringIslesUdicoFelasDefeated553` has SHA-256
+  `2a613cf685cb3db504a7b88c6b2596d864674713612dfeb9b3f40b854f83ebaf`.
+
+All 2,459 engine tests passed in `ambush-offroad-01/verification.json`.
+Runtime SHA-256 was
+`5d1741fecdb93319d93a0b46fbb74a9c46bd9e90346631d1a30063ee4deefe08`.
+
+Replay 554 started at stage 145 and ran through the attack without
+reloading. The Gatekeeper defeated Felas and all four Knights. Bendu
+remained at 110 Health. The save matched the live snapshot.
+`ShiveringIslesUdicoOrderDefeated554` has SHA-256
+`b2a380461b1f074d682c35d2351fb6e5091a08c949a8df9453c64c01c739bc0d`.
 
 ## The Flesh Atronach reward
 

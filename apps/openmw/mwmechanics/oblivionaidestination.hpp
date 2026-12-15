@@ -187,23 +187,23 @@ namespace MWMechanics
         if (cell.isNull()) return std::nullopt;
         // Exterior grids are more widely spaced than room layouts.
         const float endpointTolerance = inExteriorWorld ? 384.f : 256.f;
-        const auto anchor = [&](const ESM::FormKey& endpointCell, const osg::Vec3f& point) {
+        const auto anchor = [&](const ESM::FormKey& endpointCell, const osg::Vec3f& point, float radius) {
             const ESM4::PathgridPoint world{point.x(), point.y(), point.z()};
             if (const auto* graph = service.graphForCell(endpointCell))
-                if (auto node = service.nearestEnabledNode(graph->pathgridKey(), world, endpointTolerance))
+                if (auto node = service.nearestEnabledNode(graph->pathgridKey(), world, radius))
                     return node;
 
             std::optional<ESM4::PathgridNodeKey> best;
             if (!inExteriorWorld || !nearbyExteriorCells)
                 return best;
             // A road may be just across a cell edge from an actor's feet.
-            float bestDistance = endpointTolerance * endpointTolerance;
-            for (const auto& candidate : nearbyExteriorCells(point, endpointTolerance))
+            float bestDistance = radius * radius;
+            for (const auto& candidate : nearbyExteriorCells(point, radius))
             {
                 const auto* graph = service.graphForCell(candidate);
                 if (!graph || candidate == endpointCell || !inExteriorWorld(candidate))
                     continue;
-                const auto node = service.nearestEnabledNode(graph->pathgridKey(), world, endpointTolerance);
+                const auto node = service.nearestEnabledNode(graph->pathgridKey(), world, radius);
                 if (!node)
                     continue;
                 const auto projected = graph->worldPoint(node->mNode);
@@ -216,8 +216,13 @@ namespace MWMechanics
             }
             return best;
         };
-        const auto start = anchor(cell, position);
-        const auto end = anchor(destinationCell.isNull() ? cell : destinationCell, destination);
+        auto start = anchor(cell, position, endpointTolerance);
+        // A pursuer can veer off a sparse exterior road while avoiding an
+        // obstacle. Try a wider start search only after checking both sides
+        // of the cell edge at normal range. Keep the target tolerance tight.
+        if (!start && inExteriorWorld)
+            start = anchor(cell, position, 512.f);
+        const auto end = anchor(destinationCell.isNull() ? cell : destinationCell, destination, endpointTolerance);
         if (!start || !end) return std::nullopt;
         const auto path = service.route(*start, *end);
         if (!path) return std::nullopt;

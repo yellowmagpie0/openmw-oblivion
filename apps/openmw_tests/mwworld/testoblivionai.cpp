@@ -1232,6 +1232,16 @@ TEST(OblivionAiTest, ExteriorTargetApproachCanFollowLinkedCellsInTheSameWorld)
     EXPECT_EQ(MWMechanics::shorterOblivionPathgridApproach(service, key(4), start, target, {}, key(5), exterior, nearby),
         route);
 
+    // The nearest enabled road point is about 507 units from the
+    // stranded pursuer, across the boundary. Only the start can recover.
+    const osg::Vec3f offRoad(-170, -469, 89);
+    EXPECT_EQ(MWMechanics::shorterOblivionPathgridApproach(
+        service, key(4), offRoad, target, {}, key(5), exterior, nearby), route);
+    EXPECT_FALSE(MWMechanics::shorterOblivionPathgridApproach(
+        service, key(4), {-520, 0, 0}, target, {}, key(5), exterior, nearby));
+    EXPECT_FALSE(MWMechanics::shorterOblivionPathgridApproach(
+        service, key(4), start, {1100, 0, 0}, {}, key(5), exterior, nearby));
+
     ASSERT_TRUE(service.setNodeEnabled({ first.mFormKey, 1 }, false));
     EXPECT_FALSE(MWMechanics::shorterOblivionPathgridApproach(service, key(1), start, target, {}, key(2), exterior));
 }
