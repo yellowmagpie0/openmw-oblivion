@@ -73,10 +73,10 @@ Only this target names both implementations.</div>
 <div class="box navy center"><small>Reusable OpenMW code · existing source locations</small>
 <h3>Engine • MWBase • World • ESMStore • scene • physics • resources</h3>
 Expose the existing engine sources as a library target. Keep the components target underneath it.</div>
-<figcaption>Arrows show compile-time dependencies. Neither base target includes, links to or registers Oblivion code. The combined entry point supplies implementations through base-owned interfaces. During play, a base manager can invoke an override through that interface.</figcaption>
+<figcaption>Arrows show compile-time dependencies. The target design keeps all Oblivion policy outside both base libraries. Some rules still reside in shared sources. The combined entry point supplies implementations through base-owned interfaces. During play, a base manager can invoke an override through that interface.</figcaption>
 </figure>
-<h2>Where merges hurt today</h2>
-<p>At the fork point, <code>ESMStore</code> already read ESM4 records. Keep that support. The new coupling runs deeper. <code>Engine</code> calls ObScript directly, <code>MWBase::World</code> exposes combat and save types, and character updates query the game profile.</p>
+<h2>Where the fork diverged</h2>
+<p>At the fork point, <code>ESMStore</code> already read ESM4 records. Keep that support. At the start of this migration, <code>Engine</code> called ObScript directly. <code>MWBase::World</code> still exposes combat and save types, and character updates still query the profile.</p>
 <figure>
 <div class="bar"><code>worldimp.cpp</code><i style="--w:100%"></i><b>+9,459</b></div>
 <div class="bar"><code>character.cpp</code><i style="--w:31.7%"></i><b>+2,995</b></div>
@@ -88,10 +88,10 @@ Expose the existing engine sources as a library target. Keep the components targ
 Keep <code>Engine</code> in charge of frame order and manager lifetimes, with <code>MWBase::Environment</code> providing existing lookups. Keep <code>MWWorld::World</code> final. Give the session narrow operations on the world, such as applying a prepared cell change. Move callers of game-specific methods into the module alongside their implementations.</div>
 <h2>Example · the script phase</h2>
 <div class="pair">
-<div class="box sand"><small>Today · engine.cpp</small>Engine → check profile → World::runOblivionScripts → script manager</div>
-<div class="box green"><small>Proposed · engine.cpp</small>Engine → ScriptPhase::run(dt)<br>Selected implementation calls its own script manager directly.</div>
+<div class="box sand"><small>Before · engine.cpp</small>Engine → check profile → World::runOblivionScripts → script manager</div>
+<div class="box green"><small>Implemented · engine.cpp</small>Engine → Session::runScripts(…)<br>Selected implementation calls its own script manager directly.</div>
 </div>
-<p class="note">The default implementation runs local then global scripts. The Oblivion implementation receives its world services at construction. Remove <code>runOblivionScripts</code> from the shared world interface.</p>
+<p class="note">The default implementation runs local then global scripts. The Oblivion session gets the script manager from the current world. The shared world interface no longer declares <code>runOblivionScripts</code>.</p>
 <footer><span>Local Git comparison · f38591bc73 → 9af2040337</span><span>git diff --numstat --no-renames</span></footer>
 </article>
 <article>
@@ -103,12 +103,12 @@ Keep <code>Engine</code> in charge of frame order and manager lifetimes, with <c
 <div class="box green"><small>Each frame</small>Run the chosen script and mechanics phases in engine order.</div>
 </div>
 <div class="pair">
-<div class="box navy"><small>Illustrative C++ · mechanics phase</small><pre>manager.update(dt, paused);  // virtual once
-
-// Inside OblivionMechanics::update
-for (auto&amp; actor : activeActors)
-    rules.tick(actor, dt, paused);   // typed</pre></div>
-<div class="box green"><h3>Two compiled implementations</h3>Content selects at runtime. Each manager compiles its own loop with concrete rules. For a shared hot loop, instantiate a small template in the owning module. Keep existing object dispatch. Avoid new per-actor or per-contact lookups.</div>
+<div class="box navy"><small>Implemented · actor batch</small><pre>MechanicsManager::update
+  ↓ one member function pointer
+Actors::updateFrame&lt;Frame&gt;
+  ↓ concrete calls per actor
+Frame::updateAi · Frame::Avoidance</pre></div>
+<div class="box green"><h3>Two compiled implementations</h3>The manager keeps <code>ActorRules</code> across save and restore. The default loop compiles in <code>mwmechanics/actors.cpp</code>. The other compiles in <code>games/oblivion/mechanics/actors.cpp</code>. Both retain existing object dispatch.</div>
 </div>
 <p class="note">Preserve pause and script-disable gates. For example, Oblivion frame preparation still precedes the script gate even when scripts are off. Let the selected physics phase submit batches with resolved parameters to shared workers.</p>
 <h2>Extraction map</h2>
@@ -119,7 +119,7 @@ for (auto&amp; actor : activeActors)
 <tr><td>worldimp, esmstore, mwstate</td><td>Records, cells, Ptr registry, save slots and a prepare/commit interface.</td><td><code>world/</code> Form identity, profile services, RuntimeState, save admission and restore.</td></tr>
 <tr><td>character, actors, mwclass, inventories</td><td>Existing class registration mechanism, object handles and container operations.</td><td><code>mechanics/</code> AI, combat, player stats, item rules and actor controllers.</td></tr>
 <tr><td>mwrender, mtphysics, NIF loaders</td><td>Reusable decoding, animation primitives, collision queries and scheduling.</td><td><code>scene/</code> Actor animation choices, ragdoll policy, weather and contact interpretation.</td></tr>
-<tr><td>Scripts, Lua, GUI, dialogue, input, sound</td><td>Phase timing, binding registration, widgets, input routing and playback.</td><td><code>scripts/</code> ObScript and bindings. <code>ui/</code> Menus, dialogue, controls, audio rules and resource overlays.</td></tr>
+<tr><td>Scripts, Lua, GUI, dialogue, input, sound</td><td>Phase timing, binding registration, widgets, input routing and playback.</td><td><code>scripts/</code> ObScript and bindings. <code>ui/</code> Menus, dialogue and controls. <code>audio/</code> Playlist and region rules.</td></tr>
 </tbody></table>
 <h2>How to make the next merge smaller</h2>
 <ol>
