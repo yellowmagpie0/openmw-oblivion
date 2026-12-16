@@ -141,11 +141,6 @@ namespace MWBase
 
         virtual void setRandomSeed(uint32_t seed) = 0;
         virtual ESM::GameProfile getGameProfile() const = 0;
-        // Publish completed native physics before capturing the save profile,
-        // reference records or native runtime state.
-        virtual void prepareSave() {}
-        // Complete scene-dependent continuation while load rollback is still available.
-        virtual void finishSaveLoad() {}
         virtual bool consumeOblivionPotion(const MWWorld::Ptr& item, const MWWorld::Ptr& actor) { return false; }
         virtual float getOblivionPlayerInventoryWeight() const { return 0.f; }
         virtual float getOblivionPlayerEncumbrance() const { return getOblivionPlayerInventoryWeight(); }

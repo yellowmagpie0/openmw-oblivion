@@ -39,6 +39,11 @@ namespace Oblivion
             [](const ESM4::RuntimeState& state) { state.validate(); }, &world.getStore());
     }
 
+    void StateManager::prepareSave(MWBase::World& world)
+    {
+        dynamic_cast<MWWorld::World&>(world).prepareSave();
+    }
+
     void StateManager::writeProfile(ESM::SavedGame& profile) const
     {
         profile.mRuntimeStateVersion = ESM4::CurrentRuntimeStateVersion;
@@ -256,6 +261,7 @@ namespace Oblivion
 
         void commit() override
         {
+            world.finishSaveLoad();
             if (preparedSpellLists)
             {
                 world.getStore().finishSpellListRestore();

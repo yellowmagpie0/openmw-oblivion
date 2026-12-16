@@ -38,6 +38,9 @@ namespace ESM4
 
 namespace MWWorld
 {
+    class Ptr;
+    ESM::FormKey nativeActorBase(const Ptr& actor);
+
     class ESMStore;
     class Player;
 

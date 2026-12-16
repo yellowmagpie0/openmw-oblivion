@@ -11,6 +11,7 @@ namespace Oblivion
         void openSave(ESM::ESMReader& reader, const std::filesystem::path& path) override;
         ESM::SavedGame preflight(ESM::ESMReader& reader, MWBase::World& world) override;
         std::unique_ptr<LoadPlan> prepareLoad(ESM::ESMReader& reader, MWBase::World& world) override;
+        void prepareSave(MWBase::World& world) override;
         void writeProfile(ESM::SavedGame& profile) const override;
         bool canQuickSave(const MWBase::World&) const override { return true; }
         void saveEvent(MWBase::World& world, std::string_view event, const std::filesystem::path& path) override;

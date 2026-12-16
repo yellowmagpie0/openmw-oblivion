@@ -266,6 +266,12 @@ namespace MWWorld
             const ESM4::RuntimeState& state, const ESMStore* incoming = nullptr) const;
         std::unique_ptr<ESM4::RuntimeState> mPendingOblivionRuntimeState;
         struct PreparedOblivionServices;
+        static std::optional<DoorState> savedDoorMotion(const ESMStore&, const ESM4::RuntimeReferenceState&);
+        static std::optional<float> savedNativeLightUsageTime(const ESMStore&, const ESM4::RuntimeReferenceState&);
+        static void validateNativeDropRelations(const ESM4::RuntimeState&, const ESMStore&,
+            const ESM::FormKeyResolver&, const ESMStore* incoming = nullptr);
+        static void validateOblivionSnapshotContent(const ESM4::RuntimeState&,
+            const std::vector<std::pair<std::string, std::string>>& identities);
         static void discardDisabledNativeCombatTargets(ESM4::RuntimeState& state);
         std::unique_ptr<PreparedOblivionServices> mPendingOblivionServices;
         bool mSharedDefinitionsPrepared = false;
@@ -777,8 +783,8 @@ namespace MWWorld
         size_t countSavedGameRecords() const override;
         size_t countSavedGameCells() const override;
 
-        void prepareSave() override;
-        void finishSaveLoad() override;
+        void prepareSave();
+        void finishSaveLoad();
         void write(ESM::ESMWriter& writer, Loading::Listener& progress) const override;
 
         void readRecord(ESM::ESMReader& reader, uint32_t type) override;

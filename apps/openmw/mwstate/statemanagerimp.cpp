@@ -319,7 +319,7 @@ void MWState::StateManager::saveGame(std::string_view description, const Slot* s
         const auto start = std::chrono::steady_clock::now();
 
         MWBase::World& world = *MWBase::Environment::get().getWorld();
-        world.prepareSave();
+        prepareSave(world);
         MWBase::Environment::get().getWindowManager()->asyncPrepareSaveMap();
 
         if (!character)
@@ -809,7 +809,6 @@ void MWState::StateManager::loadGame(const Character* character, const std::file
             if (mapped != actorIdConverter.mMappings.end())
                 MWBase::Environment::get().getMechanicsManager()->cleanupSummonedCreature(mapped->second);
         }
-        world.finishSaveLoad();
         if (plan)
             plan->commit();
         if (character)

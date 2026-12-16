@@ -54,6 +54,7 @@ namespace MWState
         virtual void openSave(ESM::ESMReader& reader, const std::filesystem::path& path);
         virtual ESM::SavedGame preflight(ESM::ESMReader& reader, MWBase::World& world);
         virtual std::unique_ptr<LoadPlan> prepareLoad(ESM::ESMReader&, MWBase::World&) { return {}; }
+        virtual void prepareSave(MWBase::World&) {}
         virtual void writeProfile(ESM::SavedGame&) const {}
         virtual bool canQuickSave(const MWBase::World& world) const;
         virtual void saveEvent(MWBase::World&, std::string_view, const std::filesystem::path&) {}
