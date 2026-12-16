@@ -56,6 +56,16 @@ without losing a running game. Check a busy scene for frame regressions.
   progression and stat bindings. Lua cache reads can run without a world.
   Deferred writes use the active world. A shared check rejects trailing
   save data when no companion format is selected.
+- Through `6ecfa29899`, the optional libraries own the ObScript compiler,
+  VM and host. The base uses a smaller interface for remaining event sources.
+- Through `0bd882b2ee`, the session creates a runtime for the loaded world
+  and owns AI implementation, character playback, save encoding, capture,
+  recovery, arrow flight and the frame callbacks. World holds the runtime
+  by a pointer with a module-supplied deleter. Its layout is still shared.
+- Through `2b632b31ad`, game mechanics owns spell execution, melee, bow
+  actions, contact transactions and character skill tracking. The host
+  handles equipment event ordering and script commands for actors and
+  factions. The shared script and package APIs lost 15 virtual operations.
 
 ## Local evidence
 
@@ -74,6 +84,8 @@ Paths below are relative to `build/oblivion-compat/module-boundary/`.
 | `de1bb08210` | 32 Lua checks with zero COLLADA failures, 14 Morrowind integrations, Balmora, crowd, truncated save recovery, healing (25 → 73.6 health and 100 → 87 magicka) | `game-02-console.log`, `game-02-*` |
 | `de1bb08210` | Isles quest persistence and lock cancellation, public and exterior audio, Dar-Ma greeting and reply, keyboard and controller jumps, new prison inventory and magic menu | `game-02-isles-*`, `game-02-public/`, `game-02-exterior/`, `extra-01-*` |
 | `2d05eb0f95` | Same 2,482 engine tests under normal and ASan/UBSan builds, plus the relinked Balmora crowd and Dar-Ma choice runs | `normal-engine-05/`, `asan-engine-06/`, `final-crowd/`, `final-01-*` |
+| `6ecfa29899` | Standalone link without VM or host symbols, rejection and both Balmora runs. Combined 3,373 components, 2,482 engine, 154 editor, 657 Python and 3,373 sanitized components | `host-01/`, `python-host-01/`, `sanitize-host-01/` |
+| `6ecfa29899` | Lua, Morrowind integrations, healing and save recovery, Isles restart and lock checks, music, Dar-Ma and prison start. The gamepad jump did not register movement on two runs | `host-game-01-*`, `host-extra-01-*` |
 
 All cases in the earlier `snap-01` and `editor-02` XML inventories were
 present in the final normal run. A diff against `9af2040337` adds eleven
@@ -131,11 +143,13 @@ delay and the engine test harness changed through this checkpoint.
 
 ## Remaining work
 
-The optional libraries can be omitted, but the shared libraries still
-compile title-specific code. The next large dependency is the script host
-and its world commands. Move the live state and services with their callers,
-preserving cold reloads and the failed-load rollback checks. The character
-controller, AI and combat services, rendering, physics, remaining menus
-and component rules also need extraction. See the amber column of the
-[map](MODULE-BOUNDARY.html). A standalone link alone cannot detect these
-dependencies.
+The standalone link at `0bd882b2ee` caught an equipment callback still
+invoked from inventory code. `2b632b31ad` moved queue draining to the
+script host. Verify that revision with the standalone and combined builds,
+including the equipment rollback tests and cold restart.
+
+Remaining shared policy includes actor values, spell queries, inventory and
+activation, animation selection, ragdoll and collision handling, menus and
+component rules. Move those with their consumers and retire the corresponding
+World methods. The [map](MODULE-BOUNDARY.html) tracks the boundary.
+A standalone link only detects dependencies on absent implementations.

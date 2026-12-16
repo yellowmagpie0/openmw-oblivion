@@ -68,7 +68,7 @@ The combined entry point supplies <code>makeSession</code>. The standalone build
 <div class="box blue"><small>Existing OpenMW path</small><h3>Default session</h3>Keep TES3 scripts, managers and game rules in <code>apps/openmw/</code>. The standalone entry point still starts here.</div>
 <div class="arrow"><strong>↓</strong> uses shared services</div></div>
 <div><div class="arrow"><strong>↓</strong> constructs for Oblivion</div>
-<div class="box green"><small>Optional library · games/oblivion/</small><h3>Oblivion session</h3>Select the managers, rules and save adapter. The next step is to transfer ownership of runtime state and ObScript from World.</div>
+<div class="box green"><small>Optional library · games/oblivion/</small><h3>Oblivion session</h3>Supply managers, AI, combat actions and ObScript. Create the runtime on content load and install its save adapter.</div>
 <div class="arrow"><strong>↓</strong> uses shared services</div></div>
 </div>
 <div class="box navy center"><small>Reusable OpenMW code · existing source locations</small>
@@ -77,7 +77,7 @@ The executable links <code>openmw-lib</code>, which uses <code>components</code>
 <figcaption>Arrows show compile-time dependencies. The target design keeps all Oblivion policy outside both base libraries. Some rules still reside in shared sources. The combined entry point supplies implementations through base-owned interfaces. During play, a base manager can invoke an override through that interface.</figcaption>
 </figure>
 <h2>Where the fork diverged</h2>
-<p>At the fork point, <code>ESMStore</code> already read ESM4 records. Keep that support. At the start of this migration, <code>Engine</code> called ObScript directly. <code>MWBase::World</code> still exposes combat and save types, and character updates still query the profile.</p>
+<p>At the fork point, <code>ESMStore</code> already read ESM4 records. Keep that support. At the start of this migration, <code>Engine</code> called ObScript directly. <code>MWBase::World</code> still exposes combat and save types, and some item and physics rules still branch on the game.</p>
 <figure>
 <div class="bar"><code>worldimp.cpp</code><i style="--w:100%"></i><b>+9,459</b></div>
 <div class="bar"><code>character.cpp</code><i style="--w:31.7%"></i><b>+2,995</b></div>
@@ -109,7 +109,7 @@ Keep <code>Engine</code> in charge of frame order and manager lifetimes, with <c
 Actors::updateFrame&lt;Frame&gt;
   ↓ concrete calls per actor
 Frame::updateAi · Frame::Avoidance</pre></div>
-<div class="box green"><h3>Two compiled implementations</h3>The manager keeps <code>ActorRules</code> across save and restore. The default loop compiles in <code>mwmechanics/actors.cpp</code>. The other compiles in <code>games/oblivion/mechanics/actors.cpp</code>. Both retain existing object dispatch.</div>
+<div class="box green"><h3>Two compiled implementations</h3>Each game compiles its own actor loop and character frame. The default controller calls its frame directly. The Oblivion controller enters through a virtual playback update, then uses concrete spell, attack and dodge calls.</div>
 </div>
 <p class="note">Preserve pause and script-disable gates. For example, Oblivion frame preparation still precedes the script gate even when scripts are off. Let the selected physics phase submit batches with resolved parameters to shared workers.</p>
 <h2>Where the code lives today</h2>
@@ -117,16 +117,16 @@ Frame::updateAi · Frame::Avoidance</pre></div>
 <thead><tr><th>Keep in OpenMW</th><th>Moved to games/oblivion/</th><th>Still in shared code</th></tr></thead>
 <tbody>
 <tr><td><b>Engine</b> · frame order, manager lifetimes and header detection</td><td><code>boot/</code> Archives, UI mount, HDR, intro and timing defaults</td><td>Game names and options in profile selection</td></tr>
-<tr><td><b>World</b> · cells, records, Ptr registry and save slots</td><td><code>world/</code> Setup, start, reset. <code>state/</code> Admission, retention and restore</td><td>World owns snapshots, runtime services and form identity</td></tr>
-<tr><td><b>Mechanics</b> · object handles, class registry and actor loop</td><td><code>mechanics/</code> Actor batch, perception, resources and breath</td><td>AI service, combat, character controller and item rules</td></tr>
+<tr><td><b>World</b> · cells, records, Ptr registry and save slots</td><td><code>world/</code> Runtime setup and phases. <code>state/</code> Save codec, capture and restore</td><td>World declares snapshot slots, service access and form identity</td></tr>
+<tr><td><b>Mechanics</b> · object handles, class registry and actor loop</td><td><code>mechanics/</code> Actor batch, AI, playback, melee, bows and casting</td><td>Actor values, combat state, item rules and spell queries</td></tr>
 <tr><td><b>Scene</b> · NIF decoding, collision queries and scheduling</td><td><code>scene/</code> Pathgrids, physical retention, NPC rotation and arrival policy</td><td>Animation selection, ragdoll policy and contact handling</td></tr>
-<tr><td><b>Scripts</b> · Lua registration, event queues and scripting phases</td><td><code>scripts/</code> ObScript phase, stat writes and local Lua save format</td><td>ObScript host and world commands</td></tr>
+<tr><td><b>Scripts</b> · Lua registration, event queues and scripting phases</td><td><code>scripts/</code> ObScript compiler, VM, host and commands. Lua save codec</td><td>Inventory and activation hooks used by the host</td></tr>
 <tr><td><b>Presentation</b> · widgets, input routing and playback</td><td><code>ui/</code> Dialogue, journal, locks. <code>input/</code> Controls. <code>audio/</code> Music and regions</td><td>Trading, other menus, weather and animation sounds</td></tr>
 </tbody></table>
 <h2>How to make the next merge smaller</h2>
 <ol>
 <li><b>Keep the factory outside the base.</b> Build with <code>OPENMW_WITH_OBLIVION=OFF</code> and tests disabled. CI checks the standalone link. The combined build runs both games.</li>
-<li><b>Move ownership together.</b> Stage incoming definitions and state before replacing live data. Preserve rollback, reordered content and old saves when moving the snapshots into the session.</li>
+<li><b>Move ownership together.</b> Keep incoming definitions and state together until a load commits. Narrow the world API as more consumers move. Test rollback, reordered content and old saves.</li>
 <li><b>Remove each old caller.</b> Migrate one row at a time. Delete the old getter or branch when the last caller moves. Compare gameplay and busy-scene timings on the same content.</li>
 </ol>
 <div class="box blue"><b>Merge gate.</b> Replay reusable fixes and small base interfaces first. Then bring the game modules back and review just the affected adapters. A successful standalone link cannot detect policy still compiled into shared sources.</div>
