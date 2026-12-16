@@ -32,11 +32,6 @@
 
 namespace MWWorld
 {
-    World::NativeRuntime::NativeRuntime()
-        : mCapture(&World::captureSessionState)
-    {
-    }
-
     ContentSetup World::oblivionContentSetup()
     {
         ContentSetup setup;

@@ -19,6 +19,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         audio/region.cpp
         audio/region.hpp
         world/contentsetup.cpp
+        world/phases.cpp
+        mechanics/recovery.cpp
         world/start.cpp
         world/start.hpp
         boot/session.cpp

@@ -321,6 +321,9 @@ namespace MWWorld
         struct NativeRuntime
         {
             NativeRuntime();
+            bool (*mBeginFrame)(World&, float duration, bool paused);
+            void (*mAfterMovement)(World&, float duration);
+            void (*mFastForward)(World&, float duration);
             ESM4::RuntimeState (World::*mCapture)() const;
             RuntimeSnapshots mSnapshots;
             std::unique_ptr<ScriptRuntime> mScriptRuntime;

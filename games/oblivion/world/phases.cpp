@@ -1,0 +1,201 @@
+#include <apps/openmw/mwworld/savedreference.hpp>
+#include <apps/openmw/mwmechanics/actorpackages.hpp>
+#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <components/debug/eventrecorder.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
+
+#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <apps/openmw/mwmechanics/obliviondoorstate.hpp>
+#include <apps/openmw/mwmechanics/npcstats.hpp>
+#include <apps/openmw/mwphysics/physicssystem.hpp>
+#include <apps/openmw/mwrender/renderingmanager.hpp>
+#include <apps/openmw/mwworld/cellstore.hpp>
+#include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/equipmentnotifications.hpp>
+#include <apps/openmw/mwworld/oblivionlevelled.hpp>
+#include <apps/openmw/mwworld/oblivionweapondrop.hpp>
+#include <apps/openmw/mwworld/player.hpp>
+#include <apps/openmw/mwworld/scene.hpp>
+#include <components/debug/debuglog.hpp>
+#include <components/esm4/loadachr.hpp>
+#include <components/esm4/runtimestate.hpp>
+
+namespace MWWorld
+{
+    World::NativeRuntime::NativeRuntime()
+        : mBeginFrame([](World& world, float duration, bool paused) {
+            if (!paused && duration > 0.f)
+                world.updateOblivionLevelledActors();
+            if (!world.dispatchOblivionEquipmentNotifications())
+                return false;
+            if (world.mRendering && world.mRendering->getWorkQueue())
+                world.updateOblivionPendingGetUpLoads(*world.mRendering->getWorkQueue());
+            return true;
+        })
+        , mAfterMovement([](World& world, float duration) {
+            synchronizeLooseWeaponPoses(world, *world.mPhysics);
+            world.synchronizeOblivionAnimatedReferencePoses();
+            world.processOblivionTrapContacts();
+            world.updateOblivionAccessionSummons(duration);
+            world.updateOblivionMagicProjectiles(duration);
+            world.updateOblivionArrowProjectiles(duration);
+            world.updateOblivionEnvironmentalFire(duration);
+        })
+        , mFastForward([](World& world, float duration) {
+            world.advanceOblivionBoundEquipment(duration);
+            world.updateOblivionAccessionSummons(duration);
+        })
+        , mCapture(&World::captureSessionState)
+    {
+    }
+
+    bool World::dispatchOblivionEquipmentNotifications()
+    {
+        auto* queue = mOblivionEquipmentNotifications.get();
+        if (!queue || queue->mDispatching) return true;
+        const std::weak_ptr<const char> worldIdentity = mOblivionRestoreIdentity;
+        const std::weak_ptr<const char> queueIdentity = queue->mIdentity;
+        const auto generation = mClearGeneration;
+        const auto current = [&] {
+            return !worldIdentity.expired() && !queueIdentity.expired()
+                && mClearGeneration == generation && mOblivionEquipmentNotifications.get() == queue;
+        };
+        struct ResetDispatch
+        {
+            OblivionEquipmentNotifications* mQueue;
+            std::weak_ptr<const char> mIdentity;
+            ~ResetDispatch() { if (!mIdentity.expired()) mQueue->mDispatching = false; }
+        } reset{queue, queueIdentity};
+        queue->mDispatching = true;
+        std::list<std::function<void()>> work;
+        work.splice(work.end(), queue->mPending);
+        try
+        {
+            while (!work.empty())
+            {
+                {
+                    auto callback = std::move(work.front());
+                    work.pop_front(); // A throwing observer cannot replay this event.
+                    callback();
+                } // Destroy captured payloads before checking World lifetime.
+                if (!current())
+                {
+                    // A detached simulation can still own this queue. Keep
+                    // its unfinished events for a later rollback/restore.
+                    if (!queueIdentity.expired()) queue->mPending.splice(queue->mPending.begin(), work);
+                    return false;
+                }
+            }
+        }
+        catch (...)
+        {
+            // Preserve older work with its original queue, including a live
+            // archive. A cleared/destroyed queue instead discards its events.
+            if (!queueIdentity.expired()) queue->mPending.splice(queue->mPending.begin(), work);
+            throw;
+        }
+        return true;
+    }
+
+    void World::updateOblivionLevelledActors()
+    {
+        if (mGameProfile != ESM::GameProfile::Oblivion || pendingSnapshot()
+            || !mPlayer || !mWorldScene || !getOblivionCombatService() || getPlayerPtr().isEmpty()) return;
+        const int level = getPlayerPtr().getClass().getCreatureStats(getPlayerPtr()).getLevel();
+        std::optional<MWMechanics::OblivionSavedReferenceIndex> enableStates;
+        const auto placementEnabled = [&](const ESM4::Reference& placed) {
+            // Unresolved leveled markers often have no save row. Share the
+            // lookup across their enable-parent chains for this update.
+            if (activeSnapshot() && (!enableStates || !enableStates->matches(activeSnapshot()->mReferences)))
+                enableStates.emplace(activeSnapshot()->mReferences);
+            return getOblivionReferenceEnabled(placed.mFormKey, enableStates ? &*enableStates : nullptr).value_or(false);
+        };
+        for (CellStore* cell : mWorldScene->getActiveCells())
+        {
+            const auto* cellId = cell->getCell()->getId().getIf<ESM::FormId>();
+            if (!cellId) continue;
+            for (const auto* original : mStore.get<ESM4::Reference>().getByCell(*cellId))
+            {
+                const auto* list = mStore.get<ESM4::LevelledCreature>().search(original->mBaseObj);
+                if (!list || (original->mFlags & ESM4::Rec_Deleted))
+                    continue;
+                const auto finishInventory = [&](ESM4::RuntimeReferenceState& saved, const Ptr& actor) {
+                    // A fresh choice is already durable in the cache, but its
+                    // inventory is not a saved empty store. Retry construction
+                    // after a failure without rolling another actor or list.
+                    actor.getClass().getInventoryStore(actor);
+                    saved.mInventory = captureOblivionInventory(actor);
+                    saved.mCustomState.erase("native.levelled_actor.inventory_pending");
+                };
+                // Low-process updates append rows between captures. Binary search on the
+                // whole vector can miss an already registered actor and reroll its list.
+                if (auto* found = findOblivionSavedReference(original->mFormKey);
+                    found && found->mCustomState.contains("native.levelled_actor.level"))
+                {
+                    if (found->mCustomState.contains("native.levelled_actor.inventory_pending"))
+                    {
+                        const Ptr actor = mWorldModel.getPtr(original->mId);
+                        finishInventory(*found, actor);
+                        mWorldScene->addObjectToScene(actor);
+                    }
+                    continue;
+                }
+                if (!placementEnabled(*original))
+                    continue;
+                if (!supportsOblivionLevelledActor(mStore, original->mBaseKey, level, true, true))
+                    continue;
+                auto random = getPrng();
+                const auto selected = selectOblivionLevelledActor(mStore, original->mBaseKey, level, random);
+                ESM4::RuntimeReferenceState saved;
+                saved.mKey = original->mFormKey;
+                saved.mBase = original->mBaseKey;
+                saved.mCell = original->mParentKey;
+                saved.mPosition = original->mPos;
+                saved.mEnabled = true;
+                saved.mCustomState["native.levelled_actor.level"] = std::int64_t(level);
+                saved.mCustomState["native.levelled_actor.empty"] = !selected;
+                std::unique_ptr<PreparedSavedNativeReference> prepared;
+                if (selected)
+                {
+                    ESM4::Reference placed = *original;
+                    placed.mBaseObj = *selected;
+                    placed.mBaseKey = ESM::FormKeyResolver(mContentFiles).toFormKey(*selected);
+                    saved.mBase = placed.mBaseKey;
+                    saved.mCustomState["native.levelled_actor.inventory_pending"] = true;
+                    prepared = prepareSavedNativeReference(mStore, *cell, placed);
+                    // The parent can have changed since the original cell was authored.
+                    prepared->get().getRefData().enable();
+                }
+                if (!activeSnapshot()) mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>();
+                activeSnapshot()->mReferences.reserve(activeSnapshot()->mReferences.size() + 1);
+                if (prepared)
+                {
+                    const std::array<Ptr, 1> inserted{prepared->get()};
+                    auto registry = mWorldModel.preparePtrReplacement({}, inserted);
+                    if (!prepared->isValid() || !registry.isValid())
+                        throw std::logic_error("stale native leveled placement preparation");
+                    prepared->commit();
+                    registry.commit();
+                }
+                auto& references = activeSnapshot()->mReferences;
+                // Reserve above may have moved the row created by Enable or Disable.
+                auto inserted = std::ranges::find(references, saved.mKey, &ESM4::RuntimeReferenceState::mKey);
+                if (inserted == references.end())
+                    inserted = references.insert(inserted, std::move(saved));
+                else
+                    *inserted = std::move(saved);
+                getPrng() = random;
+                if (prepared)
+                {
+                    const Ptr actor = prepared->get();
+                    finishInventory(*inserted, actor);
+                    mWorldScene->addObjectToScene(actor);
+                    Log(Debug::Info) << "Native leveled placement " << original->mFormKey.serialize()
+                        << " selected " << actor.getCellRef().getRefId() << " at Player level " << level;
+                }
+                else Log(Debug::Info) << "Native leveled placement " << original->mFormKey.serialize()
+                    << " selected none at Player level " << level;
+            }
+        }
+    }
+}
