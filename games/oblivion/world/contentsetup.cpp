@@ -99,7 +99,19 @@ namespace MWWorld
             std::sort(world.mOblivionContentIdentities.begin(), world.mOblivionContentIdentities.end());
         };
         setup.mBeforeGlobals = [](ESMStore& store) { OblivionProfileServices::install(store); };
+        // The tutorial has several generic headings, including one below the floor.
+        static constexpr std::pair<std::string_view, std::string_view> entryMarkers[] = {
+            { "ImperialDungeon01", "CGPlayerStartMarker" },
+        };
+        setup.mInteriorEntryMarkers = entryMarkers;
         setup.mAfterValidation = [](World& world) {
+            if (const auto key = world.mStore.findEsm4FormKey("Tamriel"))
+            {
+                const ESM::FormKeyResolver resolver(world.mContentFiles);
+                if (const auto id = resolver.toFormId(*key))
+                    world.mContentSetup.mExteriorWorldspace = ESM::RefId(*id);
+            }
+
             // The native configuration producers run even when VERSION blocks
             // file reads. Start from owned compiled settings; the OS/path
             // adapter supplies any separately resolved overrides later.

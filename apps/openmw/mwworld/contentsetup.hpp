@@ -2,6 +2,7 @@
 
 #include "../mwmechanics/characterplayback.hpp"
 #include <components/esm/gameprofile.hpp>
+#include <components/esm/refid.hpp>
 #include "globalvariablename.hpp"
 #include <memory>
 #include <span>
@@ -55,6 +56,8 @@ namespace MWWorld
         const BindingRules* mBindings = nullptr;
         const SceneRules* mScene = nullptr;
         NewGameRules mNewGame;
+        ESM::RefId mExteriorWorldspace;
+        std::span<const std::pair<std::string_view, std::string_view>> mInteriorEntryMarkers{};
         // Stable names owned by the selected game, in alias-to-canonical order.
         std::span<const std::pair<GlobalVariableName, GlobalVariableName>> mGlobalAliases{};
         GlobalVariableName canonicalGlobal(GlobalVariableName name) const;

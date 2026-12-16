@@ -4191,17 +4191,15 @@ namespace MWWorld
             return ESM::RefId();
         ESM::RefId cellId = cellStore->getCell()->getId();
 
-        // The Oblivion tutorial cell has many generic XMarkerHeading records. The
-        // authored player marker is the only deterministic, grounded entry point
-        // for the first interactive slice; choosing the first generic marker can
-        // place the compatibility player in another cell or below geometry.
-        if (mGameProfile == ESM::GameProfile::Oblivion && Misc::StringUtils::ciEqual(name, "ImperialDungeon01"))
+        for (const auto& [cell, marker] : mContentSetup.mInteriorEntryMarkers)
         {
-            if (std::optional<ESM::Position> destPos
-                = searchPlacedReferencePosition(*cellStore, "CGPlayerStartMarker"))
+            if (Misc::StringUtils::ciEqual(name, cell))
             {
-                pos = *destPos;
-                return cellId;
+                if (const auto destPos = searchPlacedReferencePosition(*cellStore, marker))
+                {
+                    pos = *destPos;
+                    return cellId;
+                }
             }
         }
 
@@ -4262,21 +4260,9 @@ namespace MWWorld
                     throw std::runtime_error("Cell coordinates out of range.");
                 else if (xResult.ec == std::errc{} && yResult.ec == std::errc{})
                 {
-                    ESM::RefId worldspace = ESM::Cell::sDefaultWorldspaceId;
-                    if (mGameProfile == ESM::GameProfile::Oblivion)
-                    {
-                        // Oblivion's ordinary exterior grid is the TES4
-                        // Tamriel worldspace, not the legacy TES3 default
-                        // worldspace used by the coordinate shorthand.
-                        // Keep the shorthand stable while selecting the real
-                        // ESM4 CELL/PGRD records behind it.
-                        if (const std::optional<ESM::FormKey> key = mStore.findEsm4FormKey("Tamriel"))
-                        {
-                            const ESM::FormKeyResolver resolver(mContentFiles);
-                            if (const std::optional<ESM::FormId> id = resolver.toFormId(*key))
-                                worldspace = ESM::RefId(*id);
-                        }
-                    }
+                    const auto& worldspace = mContentSetup.mExteriorWorldspace.empty()
+                        ? ESM::Cell::sDefaultWorldspaceId
+                        : mContentSetup.mExteriorWorldspace;
                     cellStore = &mWorldModel.getExterior(ESM::ExteriorCellLocation(x, y, worldspace));
                 }
                 // ignore std::errc::invalid_argument, as this means that name probably refers to a interior cell
