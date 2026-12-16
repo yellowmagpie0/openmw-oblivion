@@ -137,6 +137,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         scene/oblivionattachment.hpp
         classes/oblivionmiscconsumables.cpp
         classes/oblivionmiscconsumables.hpp
+        world/references.cpp
         world/inventory.cpp
         world/inventory.hpp
         world/oblivionmaptravel.cpp

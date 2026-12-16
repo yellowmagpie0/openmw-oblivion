@@ -119,7 +119,8 @@ namespace MWWorld
                 = std::make_unique<ESM4::PhysicalBlendProfilesConfiguration>(
                     ESM4::loadPhysicalBlendProfiles({}, 0, {}));
             world.mRuntime->mActorPackages = std::make_unique<MWMechanics::OblivionAiService>(world);
-            world.mRuntime->mOblivionCombat = std::make_unique<MWMechanics::OblivionCombatService>();
+            auto combat = std::make_unique<MWMechanics::OblivionCombatService>();
+            world.mRuntime->swapCombat(combat);
             world.mRuntime->mEventRecorder = ESM4::ObservationStream::fromEnvironment();
             world.mRuntime->mScriptRuntime = std::make_unique<OblivionScriptManager>(world, world.mStore, world.mContentFiles);
         };

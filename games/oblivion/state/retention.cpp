@@ -101,7 +101,7 @@ namespace MWWorld
         static_assert(std::is_nothrow_swappable_v<decltype(mOblivionDynamicReferenceIdentity)>);
         swap(mOblivionDynamicReferenceIdentity, data.mOblivionDynamicReferenceIdentity);
         static_assert(std::is_nothrow_swappable_v<decltype(mRuntime->mOblivionCombat)>);
-        swap(mRuntime->mOblivionCombat, data.mOblivionCombat);
+        mRuntime->swapCombat(data.mOblivionCombat);
         static_assert(std::is_nothrow_swappable_v<decltype(mOblivionEquipmentNotifications)>);
         swap(mOblivionEquipmentNotifications, data.mOblivionEquipmentNotifications);
         static_assert(std::is_nothrow_swappable_v<decltype(mLastOblivionScriptSeconds)>);
@@ -193,7 +193,10 @@ namespace MWWorld
         mOblivionGetUpLoads.reset();
         mOblivionIdleResourceCache.reset();
         mPlayer.reset();
-        mRuntime->mOblivionCombat.reset();
+        {
+            std::unique_ptr<MWMechanics::OblivionCombatService> previous;
+            mRuntime->swapCombat(previous);
+        }
     }
     World::RetainedSimulation::RetainedSimulation(std::unique_ptr<Data> data) : mData(std::move(data)) {}
     World::RetainedSimulation::~RetainedSimulation()

@@ -1,3 +1,6 @@
+#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
+#include <apps/openmw/mwworld/inventorystore.hpp>
+#include <components/esm4/runtimereferences.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <apps/openmw/mwworld/savedreference.hpp>
 #include <apps/openmw/mwmechanics/actorpackages.hpp>
@@ -54,8 +57,54 @@ namespace MWWorld
             world.advanceOblivionBoundEquipment(duration);
             world.updateOblivionAccessionSummons(duration);
         })
-        , mCapture(&World::captureSessionState)
+        , mBeforeInsertion([](World& world, const Ptr& reference) {
+            // A script may have removed an NPC's outfit and supplied a replacement
+            // before disabling them. Restored inventories skip initial apparel
+            // selection, so dress an unequipped NPC before inserting the model.
+            if (world.getOblivionCombatService() && reference.getType() == ESM::REC_NPC_4)
+            {
+                const auto* life = world.getOblivionCombatService()->findActorLife(reference.getCellRef().getFormKey());
+                if (life && life->mPhase == ESM4::ActorLifePhase::Alive)
+                {
+                    auto& inventory = reference.getClass().getInventoryStore(reference);
+                    int slot = 0;
+                    while (slot < InventoryStore::Slot_CarriedRight && inventory.getSlot(slot) == inventory.end())
+                        ++slot;
+                    if (slot == InventoryStore::Slot_CarriedRight)
+                        OblivionProfileServices::equipNativeApparel(inventory, world.mStore);
+                }
+            }
+        })
+        , mAfterDisable([](World& world, const Ptr& reference) {
+            if (world.getOblivionCombatService() && reference.getClass().isActor())
+            {
+                const auto key = ESM4::runtimeReferenceKey(reference.getCellRef().getFormKey());
+                world.getOblivionCombatService()->stopCombat(key);
+                world.getOblivionCombatService()->cancelActorActions(key);
+            }
+        })
+        , mEnabledChanged(&World::propagateOblivionEnableChange)
+        , mMerchantContainer(&World::getOblivionMerchantContainer)
+        , mInJail([](const World& world) {
+            if (world.getOblivionCombatService())
+                return std::any_of(world.getOblivionCombatService()->crimeContracts().mJails.begin(),
+                    world.getOblivionCombatService()->crimeContracts().mJails.end(), [&](const auto& jail) {
+                        return jail.mPhase == ESM4::JailPhase::Serving
+                            && (ESM4::runtimeReferenceKey(jail.mActor) == ESM::FormKey::dynamic("player", 1)
+                                || (world.activeSnapshot() && ESM4::runtimeReferenceKey(jail.mActor)
+                                    == ESM4::runtimeReferenceKey(world.activeSnapshot()->mPlayer.mReference)));
+                    });
+            return world.mPlayerInJail;
+        })
     {
+    }
+
+    void World::RuntimeBindings::swapCombat(std::unique_ptr<MWMechanics::OblivionCombatService>& service) noexcept
+    {
+        // Rebind the read-only flag on publication and rollback. LOS checks
+        // read it directly without looking up the service or dispatching.
+        mOblivionCombat.swap(service);
+        mUnrestrictedSight = mOblivionCombat ? &mOblivionCombat->visibilityOverride() : nullptr;
     }
 
     bool World::dispatchOblivionEquipmentNotifications()

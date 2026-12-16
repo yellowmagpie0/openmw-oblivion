@@ -139,7 +139,6 @@ namespace MWMechanics
     class ActorPackages;
     class OblivionAiService;
     class OblivionSavedReferenceIndex;
-    class OblivionSavedReferenceLookup;
     class OblivionCombatService;
 }
 
@@ -259,7 +258,6 @@ namespace MWWorld
         struct PreparedOblivionServices;
         // The load module supplies destruction along with the opaque service bundle.
         using PreparedServicesPtr = std::unique_ptr<PreparedOblivionServices, void (*)(PreparedOblivionServices*)>;
-        mutable std::unique_ptr<MWMechanics::OblivionSavedReferenceLookup> mOblivionReferenceLookup;
         const ESM4::RuntimeReferenceState* findOblivionSavedReference(const ESM::FormKey& key) const;
         ESM4::RuntimeReferenceState* findOblivionSavedReference(const ESM::FormKey& key);
         bool mUpdatingOblivionBoundEquipment = false;
@@ -337,7 +335,13 @@ namespace MWWorld
             bool (*mBeginFrame)(World&, float duration, bool paused);
             void (*mAfterMovement)(World&, float duration);
             void (*mFastForward)(World&, float duration);
-            ESM4::RuntimeState (World::*mCapture)() const;
+            void (*mBeforeInsertion)(World&, const Ptr&);
+            void (*mAfterDisable)(World&, const Ptr&);
+            void (World::*mEnabledChanged)(const ESM::FormKey&, bool);
+            Ptr (World::*mMerchantContainer)(const ConstPtr&);
+            bool (*mInJail)(const World&);
+            const bool* mUnrestrictedSight = nullptr;
+            void swapCombat(std::unique_ptr<MWMechanics::OblivionCombatService>& service) noexcept;
         };
         std::optional<RuntimeBindings> mRuntime;
 

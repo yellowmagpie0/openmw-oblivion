@@ -678,6 +678,7 @@ namespace MWMechanics
         bool syncActorRagdolls(const PhysicalPoseUpdates& updates);
         std::uint32_t combatRandomState() const noexcept { return mCombatRngState; }
         bool allReachable() const noexcept { return mAllReachable; }
+        const bool& visibilityOverride() const noexcept { return mAllVisible; }
         bool allVisible() const noexcept { return mAllVisible; }
         bool noAvoidance() const noexcept { return mNoAvoidance; }
         void setAllReachable(bool value) noexcept { mAllReachable = value; }

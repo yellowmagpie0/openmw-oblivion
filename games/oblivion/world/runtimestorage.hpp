@@ -1,5 +1,6 @@
 #pragma once
 
+#include <apps/openmw/mwmechanics/obliviondoorstate.hpp>
 #include "../mechanics/oblivioncombatmagic.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
 
@@ -17,6 +18,7 @@ namespace MWWorld
     struct World::RuntimeStorage
     {
         RuntimeSnapshots mSnapshots;
+        MWMechanics::OblivionSavedReferenceLookup mReferenceLookup;
         std::unique_ptr<OblivionReferenceEffectIndex> mReferenceEffects;
         std::unique_ptr<ScriptRuntime> mScriptRuntime;
         std::unique_ptr<MWMechanics::ActorPackages> mActorPackages;
