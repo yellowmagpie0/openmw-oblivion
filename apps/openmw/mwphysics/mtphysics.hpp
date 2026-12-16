@@ -88,13 +88,11 @@ namespace MWPhysics
         PhysicsTaskScheduler(float physicsDt, btCollisionWorld* collisionWorld, MWRender::DebugDrawer* debugDrawer);
         ~PhysicsTaskScheduler();
 
-        /// @brief move actors taking into account desired movements and collisions
-        /// @param numSteps how much simulation step to run
-        /// @param timeAccum accumulated time from previous run to interpolate movements
-        /// @param actorsData per actor data needed to compute new positions
-        /// @return new position of each actor
+        // Prepared frames carry their own substep plan. Otherwise the scheduler
+        // selects the steps and advances the caller's accumulator.
         void applyQueuedMovements(float& timeAccum, std::vector<Simulation>& simulations, osg::Timer_t frameStart,
-            unsigned int frameNumber, osg::Stats& stats, const WorldFrameData& worldData);
+            unsigned int frameNumber, osg::Stats& stats, const WorldFrameData& worldData,
+            const ESM4::PhysicalFrameResult* nativeFrame = nullptr);
 
         // Consume one frame prepared by the shared native clock. All movement
         // jobs and owned bodies use its exact substep count/duration. Retain

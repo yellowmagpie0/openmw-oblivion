@@ -6,6 +6,7 @@
 
 #include <components/nifbullet/actorragdollphysics.hpp>
 #include <components/nifbullet/nativecompoundcollision.hpp>
+#include <components/nifbullet/nativedynamicsworld.hpp>
 #include <components/nifbullet/ragdollbonepose.hpp>
 #include <components/nifbullet/ragdollvelocity.hpp>
 
@@ -16,6 +17,24 @@
 
 namespace MWPhysics
 {
+    class PhysicsTaskScheduler::NativeSceneBinding
+    {
+        NifBullet::NativeDynamicsWorld* mWorld;
+        const void* mIdentity;
+    public:
+        NativeSceneBinding(btCollisionWorld* world, const void* identity, std::function<void(float)> beforeSolve)
+            : mWorld(dynamic_cast<NifBullet::NativeDynamicsWorld*>(world)), mIdentity(identity)
+        {
+            if (mWorld)
+                mWorld->bindNativeSceneOwner(mIdentity, std::move(beforeSolve));
+        }
+        ~NativeSceneBinding()
+        {
+            if (mWorld)
+                mWorld->unbindNativeSceneOwner(mIdentity);
+        }
+    };
+
     class PhysicsTaskScheduler::LooseObject : public PtrHolder
     {
     public:
