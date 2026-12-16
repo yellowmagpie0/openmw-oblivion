@@ -1,6 +1,7 @@
 set(OPENMW_SOURCES
     engine.cpp
     options.cpp
+    mwrender/animationkeys.cpp
 )
 
 set(OPENMW_RESOURCES

@@ -1,3 +1,4 @@
+#include <games/oblivion/scene/idleresources.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/rules/nativesequencedeactivation.hpp>

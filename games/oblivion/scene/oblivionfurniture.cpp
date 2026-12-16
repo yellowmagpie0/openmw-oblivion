@@ -1,3 +1,4 @@
+#include <games/oblivion/scene/idleresources.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
@@ -17,7 +18,6 @@
 #include <components/esm4/loadpack.hpp>
 #include <apps/openmw/mwphysics/actor.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
-#include <apps/openmw/mwrender/animation.hpp>
 #include <apps/openmw/mwrender/camera.hpp>
 #include <apps/openmw/mwrender/renderingmanager.hpp>
 #include <components/debug/debuglog.hpp>

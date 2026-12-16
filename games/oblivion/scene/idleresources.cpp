@@ -1,3 +1,4 @@
+#include <games/oblivion/scene/idleresources.hpp>
 #include <apps/openmw/mwrender/sequenceplan.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 #include <components/nif/nativetransform.hpp>

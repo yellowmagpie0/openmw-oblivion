@@ -81,7 +81,6 @@ namespace MWRender
     class RotateController;
     class TransparencyUpdater;
     class NativeIdleResourceCache;
-    struct NativeIdleResourceCacheState;
 
     using ActiveControllersVector = std::vector<std::pair<osg::ref_ptr<osg::Node>, osg::ref_ptr<osg::Callback>>>;
 
@@ -135,7 +134,6 @@ namespace MWRender
     {
     public:
         class PreparedPhysicalPose;
-        class PreparedNativeIdleSources;
         using BlendMask = MWRender::BlendMask;
         using BoneGroup = MWRender::BoneGroup;
         using AnimPriority = MWRender::AnimPriority;
@@ -168,6 +166,42 @@ namespace MWRender
             // promotes on the second. These are renderer resource aliases.
             std::vector<std::string> mGroups;
         };
+
+        // Group-scoped bare TES4 keys use the same winning source as playback.
+        // Missing keys return -1; keys in another group/source never qualify.
+        float getTextKeyTimeInGroup(std::string_view group, std::string_view keyPrefix);
+        // Playing source wins; otherwise use the winning group source. Missing
+        // or ambiguous metadata never falls back to an older source.
+        const SceneUtil::ControllerSequenceMetadata* getControllerSequenceMetadata(std::string_view group);
+        // Classify root-directory KF resources by authored sequence name.
+        // Multiple variants require a known listing order from one archive
+        // and directory; ambiguous loose/overlay order is rejected.
+        const std::vector<NativeReactionResources>& getNativeReactionCatalog();
+        const std::vector<NativeReactionResources>& getNativeCounterCatalog();
+        // Loaded resource ownership is independent of a scene's source list.
+        // Native request construction acquires the file before sequence start.
+        class NativeIdleResource;
+        std::shared_ptr<const NativeIdleResource> acquireNativeIdleResource(std::string_view model) const;
+        static std::shared_ptr<const NativeIdleResource> acquireNativeIdleResource(
+            Resource::ResourceSystem& resources, std::string_view model);
+        class PreparedNativeIdleSources;
+        // Stage retained resources in caller order over one source snapshot.
+        // One guarded commit publishes every alias and the first sequence root.
+        // Duplicate aliases may share renderer sources; this does not merge
+        // caller-owned request/resource/sequence identities or clocks.
+        std::unique_ptr<PreparedNativeIdleSources> prepareNativeIdleSources(
+            std::span<const NativeIdleResource* const> resources);
+        class PreparedNativeIdleSource;
+        // Resolve the authored IDLE model path relative to meshes, independently of filename-stem
+        // aliases. Preparation changes no live source, playback or callbacks.
+        // Commit registers a resource alias; the physical owner owns slot5/time.
+        std::unique_ptr<PreparedNativeIdleSource> prepareNativeIdleSource(std::string_view model);
+        // Bind an already acquired resource over the current scene/source list.
+        // No KF lookup: cache eviction or replacement at the same path cannot
+        // change the file owned by a pending request. The result has fresh guards.
+        std::unique_ptr<PreparedNativeIdleSource> prepareNativeIdleSource(const NativeIdleResource& resource);
+        // Actual currently selected group for a renderer body mask; no loading.
+        std::string_view getActiveAnimationGroup(BoneGroup group) const;
 
         class TextKeyListener
         {
@@ -604,100 +638,6 @@ namespace MWRender
         /// Get the absolute position in the animation track of the text key
         float getTextKeyTime(std::string_view textKey) const;
 
-        // Group-scoped bare TES4 keys use the same winning source as playback.
-        // Missing keys return -1; keys in another group/source never qualify.
-        float getTextKeyTimeInGroup(std::string_view group, std::string_view keyPrefix);
-        // Playing source wins; otherwise use the winning group source. Missing
-        // or ambiguous metadata never falls back to an older source.
-        const SceneUtil::ControllerSequenceMetadata* getControllerSequenceMetadata(std::string_view group);
-        // Classify root-directory KF resources by authored sequence name.
-        // Multiple variants require a known listing order from one archive
-        // and directory; ambiguous loose/overlay order is rejected.
-        const std::vector<NativeReactionResources>& getNativeReactionCatalog();
-        const std::vector<NativeReactionResources>& getNativeCounterCatalog();
-        // Loaded resource ownership is independent of a scene's source list.
-        // Native request construction acquires the file before sequence start.
-        class NativeIdleResource
-        {
-            VFS::Path::Normalized mModel;
-            osg::ref_ptr<const SceneUtil::KeyframeHolder> mFrames;
-            std::weak_ptr<NativeIdleResourceCacheState> mCache;
-            std::string mCacheKey;
-            bool mCachePublished = false;
-            NativeIdleResource(VFS::Path::Normalized model,
-                osg::ref_ptr<const SceneUtil::KeyframeHolder> frames);
-            friend class Animation;
-            friend class NativeIdleResourceCache;
-        public:
-            ~NativeIdleResource();
-            NativeIdleResource(const NativeIdleResource&) = delete;
-            NativeIdleResource& operator=(const NativeIdleResource&) = delete;
-            const VFS::Path::Normalized& model() const;
-            const std::string& fileHash() const;
-            const SceneUtil::ControllerSequenceMetadata& metadata() const;
-            // Sample the retained KF's accumulation root in authored sequence
-            // coordinates, without starting playback or changing scene clocks.
-            std::optional<osg::Vec3f> rootTranslation(float frame) const;
-            // Keep the exact parsed KF for an NI source without extending the
-            // native loaded-info cache entry's lifetime. No backend lookup.
-            std::shared_ptr<const NativeIdleResource> retainSourceArtifact() const;
-        };
-        std::shared_ptr<const NativeIdleResource> acquireNativeIdleResource(std::string_view model) const;
-        static std::shared_ptr<const NativeIdleResource> acquireNativeIdleResource(
-            Resource::ResourceSystem& resources, std::string_view model);
-        class PreparedNativeIdleSources
-        {
-            struct Data;
-            std::unique_ptr<Data> mData;
-            explicit PreparedNativeIdleSources(std::unique_ptr<Data> data);
-            friend class Animation;
-        public:
-            ~PreparedNativeIdleSources();
-            PreparedNativeIdleSources(const PreparedNativeIdleSources&) = delete;
-            PreparedNativeIdleSources& operator=(const PreparedNativeIdleSources&) = delete;
-            bool isValid() const noexcept;
-            bool commit() noexcept;
-            std::size_t size() const noexcept;
-            const std::string& group(std::size_t index) const;
-            const VFS::Path::Normalized& model(std::size_t index) const;
-            const std::string& fileHash(std::size_t index) const;
-            const SceneUtil::ControllerSequenceMetadata& metadata(std::size_t index) const;
-        };
-        // Stage retained resources in caller order over one source snapshot.
-        // One guarded commit publishes every alias and the first sequence root.
-        // Duplicate aliases may share renderer sources; this does not merge
-        // caller-owned request/resource/sequence identities or clocks.
-        std::unique_ptr<PreparedNativeIdleSources> prepareNativeIdleSources(
-            std::span<const NativeIdleResource* const> resources);
-        class PreparedNativeIdleSource
-        {
-            struct Data;
-            std::unique_ptr<Data> mData;
-            explicit PreparedNativeIdleSource(std::unique_ptr<Data> data);
-            friend class Animation;
-        public:
-            ~PreparedNativeIdleSource();
-            PreparedNativeIdleSource(const PreparedNativeIdleSource&) = delete;
-            PreparedNativeIdleSource& operator=(const PreparedNativeIdleSource&) = delete;
-            bool isValid() const noexcept;
-            bool commit() noexcept;
-            const std::string& group() const;
-            const VFS::Path::Normalized& model() const;
-            const std::string& fileHash() const;
-            const SceneUtil::ControllerSequenceMetadata& metadata() const;
-        };
-        // Resolve the authored IDLE model path relative to meshes, independently of filename-stem
-        // aliases. Preparation changes no live source, playback or callbacks.
-        // Commit registers a resource alias; the physical owner owns slot5/time.
-        std::unique_ptr<PreparedNativeIdleSource> prepareNativeIdleSource(std::string_view model);
-        // Bind an already acquired resource over the current scene/source list.
-        // No KF lookup: cache eviction or replacement at the same path cannot
-        // change the file owned by a pending request. The result has fresh guards.
-        std::unique_ptr<PreparedNativeIdleSource> prepareNativeIdleSource(const NativeIdleResource& resource);
-        // Actual currently selected group for a renderer body mask; no loading.
-        std::string_view getActiveAnimationGroup(BoneGroup group) const;
-
-
         /// Get the current absolute position in the animation track for the animation that is currently playing from
         /// the given group.
         float getCurrentTime(std::string_view groupname) const;
@@ -957,33 +897,6 @@ namespace MWRender
     private:
         Animation(const Animation&);
         void operator=(Animation&);
-    };
-
-    // Native loaded-info identity belongs to the resource provider, across
-    // actor renderers. Backend VFS aliases and hashes are not this identity.
-    class NativeIdleResourceCache
-    {
-        std::shared_ptr<NativeIdleResourceCacheState> mState;
-        std::shared_ptr<const Animation::NativeIdleResource> insert(std::string key,
-            const Animation::NativeIdleResource& source);
-    public:
-        explicit NativeIdleResourceCache(Resource::ResourceSystem& resources);
-        ~NativeIdleResourceCache();
-        NativeIdleResourceCache(const NativeIdleResourceCache&) = delete;
-        NativeIdleResourceCache& operator=(const NativeIdleResourceCache&) = delete;
-        // Lookup never loads a file. Independent cold jobs publish their loaded
-        // candidates later; the first resident native key wins reconciliation.
-        std::shared_ptr<const Animation::NativeIdleResource> find(std::string_view model) const;
-        std::shared_ptr<const Animation::NativeIdleResource> publishLoaded(std::string_view model,
-            const Animation::NativeIdleResource& loaded);
-        // Convenience for the ready-resource profile; file loading occurs
-        // outside the registry lock, followed by the same reconciliation.
-        std::shared_ptr<const Animation::NativeIdleResource> acquire(std::string_view model);
-        // Readmission first validates current winning bytes independently.
-        // A conflicting resident info must not be silently replaced or reused.
-        std::shared_ptr<const Animation::NativeIdleResource> admit(std::string_view model,
-            const Animation::NativeIdleResource& validated);
-        std::size_t size() const;
     };
 
     class ObjectAnimation : public Animation

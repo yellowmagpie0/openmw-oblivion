@@ -213,6 +213,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         scene/camera.cpp
         scene/catalog.cpp
         scene/idleresources.cpp
+        scene/idleresources.hpp
         scene/oblivionfurniture.cpp
         scene/obliviondropplacement.cpp
         scene/obliviondropplacement.hpp

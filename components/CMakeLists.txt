@@ -142,6 +142,7 @@ add_component_dir (sceneutil
     lightmanager lightutil positionattitudetransform workqueue pathgridutil waterutil writescene serialize optimizer
     detourdebugdraw navmesh agentpath animblendrules shadow mwshadowtechnique recastmesh shadowsbin osgacontroller rtt
     screencapture depth color riggeometryosgaextension extradata unrefqueue lightcommon clearcolor
+    sequencemetadata
     cullsafeboundsvisitor keyframe nodecallback textkeymap glextensions postphysicsupdatevisitor
     )
 
