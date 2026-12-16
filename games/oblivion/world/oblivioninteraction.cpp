@@ -672,6 +672,21 @@ namespace MWWorld
         return count;
     }
 
+    void equipUnclothedOblivionNpc(World& world, const Ptr& actor)
+    {
+        const auto* combat = MWMechanics::combatService(world);
+        if (!combat || actor.getType() != ESM::REC_NPC_4)
+            return;
+        const auto* life = combat->findActorLife(actor.getCellRef().getFormKey());
+        if (!life || life->mPhase != ESM4::ActorLifePhase::Alive)
+            return;
+        auto& inventory = actor.getClass().getInventoryStore(actor);
+        for (int slot = 0; slot < InventoryStore::Slot_CarriedRight; ++slot)
+            if (inventory.getSlot(slot) != inventory.end())
+                return;
+        OblivionProfileServices::equipNativeApparel(inventory, world.getStore());
+    }
+
     int World::Game::removeNativeInventoryItem(World& gameWorld, const Ptr& actor, const ESM::FormKey& key, int count)
     {
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || actor.isEmpty() || key.isNull() || count <= 0
@@ -734,11 +749,18 @@ namespace MWWorld
                 MWMechanics::combatService(gameWorld)->clearMeleeInput(actorKey);
             }
         }
+        // A quest can strip an already enabled NPC's uniform before moving them
+        // to another cell. In that case there is no Enable to select civilian clothes.
+        const bool replaceOutfit = !player && removal->depletesEquipment()
+            && (definition->mType == ESM4::InventoryItemType::Armor
+                || definition->mType == ESM4::InventoryItemType::Clothing);
         if (!current() || !removal->commit()) return 0;
         retireRemovedOwners();
         std::exception_ptr observerFailure;
         try { removal->notify(); }
         catch (...) { observerFailure = std::current_exception(); }
+        if (replaceOutfit && current() && !observerFailure)
+            equipUnclothedOblivionNpc(gameWorld, actor);
         if (current())
         {
             try

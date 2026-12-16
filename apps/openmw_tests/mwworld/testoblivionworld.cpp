@@ -3603,6 +3603,59 @@ namespace
         inventory.setInvListener(nullptr);
     }
 
+    ESM::FormKey addOutfitItem(MWWorld::ESMStore& store, std::uint32_t id, int type, std::uint32_t mask)
+    {
+        ESM4::Clothing native{};
+        native.mId = {id, 0};
+        native.mClothingFlags = mask;
+        const auto key = ESM::FormKey::content("headless.esm", id);
+        store.getWritable<ESM4::Clothing>().insertStatic(native, key);
+        ESM::Clothing projected;
+        projected.blank();
+        projected.mId = ESM::RefId(native.mId);
+        projected.mData.mType = type;
+        store.insertStatic(projected);
+        return key;
+    }
+
+    TEST(OblivionWorldTest, RemovingLastWornNpcApparelSelectsExistingClothes)
+    {
+        NativeWorldFixture fixture;
+        auto& world = fixture.mWorld; auto& store = world.getStore();
+        const auto actor = addNativeNpc(fixture, 0x900);
+        world.getWorldModel().registerPtr(actor);
+        MWClass::Clothing::registerSelf();
+        const auto shirt = addOutfitItem(store, 0x940, ESM::Clothing::Shirt, ESM4::Armor::TES4_UpperBody);
+        const auto pants = addOutfitItem(store, 0x941, ESM::Clothing::Pants, ESM4::Armor::TES4_LowerBody);
+        const auto uniform = addOutfitItem(store, 0x942, ESM::Clothing::Robe, ESM4::Armor::TES4_UpperBody | ESM4::Armor::TES4_LowerBody);
+        const auto spare = addOutfitItem(store, 0x943, ESM::Clothing::Shirt, ESM4::Armor::TES4_UpperBody);
+        ASSERT_TRUE(MWWorld::Game::activateActor(world, actor));
+        ESM4::RuntimeInventoryItem item;
+        item.mCount = 1;
+        item.mBase = uniform;
+        item.mEquippedSlots = ESM4::Armor::TES4_UpperBody | ESM4::Armor::TES4_LowerBody;
+        std::vector<ESM4::RuntimeInventoryItem> items{item};
+        item.mEquippedSlots = 0;
+        for (const auto& key : {shirt, pants, spare})
+        {
+            item.mBase = key;
+            items.push_back(item);
+        }
+        installEquipmentInventory(fixture, actor, items);
+        ASSERT_EQ(MWWorld::Game::removeNativeInventoryItem(world, actor, spare, 1), 1);
+        const auto before = MWWorld::Game::captureInventory(world, actor);
+        EXPECT_EQ(std::ranges::count_if(before, [](const auto& it) { return it.mEquippedSlots != 0; }), 1);
+        ASSERT_EQ(MWWorld::Game::removeNativeInventoryItem(world, actor, uniform, 1), 1);
+        const auto after = MWWorld::Game::captureInventory(world, actor);
+        ASSERT_EQ(after.size(), 2u);
+        for (const auto& entry : after)
+        {
+            EXPECT_TRUE(entry.mBase == shirt || entry.mBase == pants);
+            EXPECT_EQ(entry.mCount, 1);
+            EXPECT_EQ(entry.mEquippedSlots, entry.mBase == shirt ? ESM4::Armor::TES4_UpperBody : ESM4::Armor::TES4_LowerBody);
+        }
+    }
+
     TEST(OblivionWorldTest, NativeEquipmentRingCopiesAndApparelOverlapConserveItems)
     {
         NativeWorldFixture fixture;
@@ -3610,16 +3663,9 @@ namespace
         const auto actor = addNativeNpc(fixture, 0x900);
         world.getWorldModel().registerPtr(actor);
         MWClass::Clothing::registerSelf();
-        const auto add = [&](std::uint32_t id, int type, std::uint32_t masks) {
-            ESM4::Clothing native{}; native.mId = {id, 0}; native.mClothingFlags = masks;
-            const auto key = ESM::FormKey::content("headless.esm", id);
-            store.getWritable<ESM4::Clothing>().insertStatic(native, key);
-            ESM::Clothing projected; projected.blank(); projected.mId = ESM::RefId(native.mId);
-            projected.mData.mType = type; store.insertStatic(projected); return key;
-        };
-        const auto ring = add(0x940, ESM::Clothing::Ring, ESM4::Armor::TES4_RightRing | ESM4::Armor::TES4_LeftRing);
-        const auto robe = add(0x941, ESM::Clothing::Robe, ESM4::Armor::TES4_UpperBody | ESM4::Armor::TES4_LowerBody);
-        const auto shirt = add(0x942, ESM::Clothing::Shirt, ESM4::Armor::TES4_UpperBody);
+        const auto ring = addOutfitItem(store, 0x940, ESM::Clothing::Ring, ESM4::Armor::TES4_RightRing | ESM4::Armor::TES4_LeftRing);
+        const auto robe = addOutfitItem(store, 0x941, ESM::Clothing::Robe, ESM4::Armor::TES4_UpperBody | ESM4::Armor::TES4_LowerBody);
+        const auto shirt = addOutfitItem(store, 0x942, ESM::Clothing::Shirt, ESM4::Armor::TES4_UpperBody);
         // Two existing physical copies: splitting a count2 stack calls the
         // real GUI inventory-update path, which this headless fixture lacks.
         // Real stacked script equipment remains a rendered acceptance case.

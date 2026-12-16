@@ -1,6 +1,6 @@
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
-#include "oblivionprofileservices.hpp"
+#include "oblivioninteraction.hpp"
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <games/oblivion/rules/runtimereferences.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
@@ -54,24 +54,7 @@ namespace MWWorld
             MWWorld::Game::advanceBoundEquipment(world, duration);
             MWWorld::Game::updateAccessionSummons(world, duration);
         })
-        , mBeforeInsertion([](World& world, const Ptr& reference) {
-            // A script may have removed an NPC's outfit and supplied a replacement
-            // before disabling them. Restored inventories skip initial apparel
-            // selection, so dress an unequipped NPC before inserting the model.
-            if (MWMechanics::combatService(world) && reference.getType() == ESM::REC_NPC_4)
-            {
-                const auto* life = MWMechanics::combatService(world)->findActorLife(reference.getCellRef().getFormKey());
-                if (life && life->mPhase == ESM4::ActorLifePhase::Alive)
-                {
-                    auto& inventory = reference.getClass().getInventoryStore(reference);
-                    int slot = 0;
-                    while (slot < InventoryStore::Slot_CarriedRight && inventory.getSlot(slot) == inventory.end())
-                        ++slot;
-                    if (slot == InventoryStore::Slot_CarriedRight)
-                        OblivionProfileServices::equipNativeApparel(inventory, world.mStore);
-                }
-            }
-        })
+        , mBeforeInsertion(&equipUnclothedOblivionNpc)
         , mPlaced([](World& world, const Ptr& actor) {
             if (auto* ai = MWMechanics::packageService(world))
                 ai->onExternalPlacement(actor);

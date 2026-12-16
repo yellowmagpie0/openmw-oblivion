@@ -49,4 +49,12 @@ Savlian announced the plaza victory. Bendu recruited Martin in the chapel (01e8d
 - verify_cloud_ruler_arrival.py passed on Apron. Cyrus opened the gates and stages 35, 36, 40–45 ran with six OneHandCheer calls. The Reception save request waited on Martin’s dialogue, so the stage 45 checkpoint and instrumented formation audit are not claimed. The save shows stage 100, including the intervening stages. Siege stage 95 fired late but its completed stage remained 100.
 - Bendu deferred Blades membership and asked Jauffre about the amulet. verify_path_of_dawn_briefing.py passed its save checks on martin01 Dawn and dawn01 DawnReload. Fresh load matched except for 494 pending lock flags. Both plaza03 and martin01 ended with zero errors, pending or unsupported events.
 
-Resume from martin01 Dawn (`5030926ce41feb0425e304a2b2dced006c8431a58a4e8ad2f2d32ee92fc434f7`). The Path of Dawn 01e727 is at 20. Find Baurus at Luther Broad’s in the Elven Gardens District. Local index.html has 45 scenes through the briefing.
+Resumed from martin01 Dawn (`5030926ce41feb0425e304a2b2dced006c8431a58a4e8ad2f2d32ee92fc434f7`). The Path of Dawn 01e727 is at 20. Find Baurus at Luther Broad’s in the Elven Gardens District. Local index.html has 45 scenes through the briefing.
+
+## Baurus at Luther Broad’s
+
+The briefing stripped five armor pieces from an already enabled Baurus (martin01 snapshots 17–18). His civilian clothes stayed unequipped through the fresh dawn01 load. Script removal of the last worn apparel now runs the same replacement check as enabling a living NPC.
+
+outfit01/verification.json passed 2,495 tests including native removal coverage on fingerprint `f13fa3224319fd382b52d0509b576ee699277becac2dfea2dc276f51695f5b4a`. Replayed the briefing from martin01 Reception. The briefing save checks passed again. Local verify_outfit.py confirmed matching item counts, equipped sword, shirt, trousers, boots and bracers in outfit02 Dawn and dawn02 Inn. Fresh load differed by seven pending lock flags. Visually confirmed civilian clothing in the inn.
+
+Resume at dawn02 Inn (`72f29de3ecec59fe140e737572459da921492be4f37c855e141cb717b0a660c8`) for surveillance.
