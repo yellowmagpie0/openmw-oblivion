@@ -704,7 +704,7 @@ namespace MWWorld
         mTimeSettings.mSunriseTransitions["Stars"] = starSetting;
 
         if (rules)
-            mUnderwaterFog = rules->mUnderwaterFog;
+            mConfigureUnderwaterFog = rules->mUnderwaterFog;
         if (rules && rules->mAvailable(store))
         {
             mClimate = rules;
@@ -980,8 +980,8 @@ namespace MWWorld
             rendering.configureFog(
                 mResult.mFogDepth, underwaterFog, mResult.mDLFogFactor, mResult.mDLFogOffset / 100.0f, mResult.mFogColor);
 
-        if (mUnderwaterFog)
-            mUnderwaterFog(mStore, rendering, player.getCell()->getCell()->getWaterType());
+        if (mConfigureUnderwaterFog)
+            mConfigureUnderwaterFog(mStore, rendering, player.getCell()->getCell()->getWaterType());
         rendering.setAmbientColour(mResult.mAmbientColor);
         auto sunlight = mResult.mSunColor;
         if (mClimate)

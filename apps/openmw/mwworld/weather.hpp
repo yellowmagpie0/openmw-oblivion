@@ -484,7 +484,7 @@ namespace MWWorld
         int mNextWeather;
         int mQueuedWeather;
         std::map<ESM::RefId, RegionWeather> mRegions;
-        decltype(ClimateRules::mUnderwaterFog) mUnderwaterFog = nullptr;
+        decltype(ClimateRules::mUnderwaterFog) mConfigureUnderwaterFog = nullptr;
         const ClimateRules* mClimate = nullptr;
         std::vector<ESM::FormKey> mWeatherIdentities;
         bool mWeatherOverride = false;
