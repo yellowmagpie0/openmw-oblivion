@@ -130,7 +130,7 @@ namespace MWMechanics
 
         // Construction only: install already calculated native values without
         // TES3 derived-stat recalculation or a gameplay death transition.
-        void initializeOblivionBaseStats(const std::array<std::uint8_t, 8>& attributes,
+        void initializeBaseStats(const std::array<std::uint8_t, 8>& attributes,
             const std::array<float, 3>& dynamic, int level);
 
         DrawState getDrawState() const;

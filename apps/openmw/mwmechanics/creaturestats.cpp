@@ -38,7 +38,7 @@ namespace MWMechanics
         }
     }
 
-    void CreatureStats::initializeOblivionBaseStats(const std::array<std::uint8_t, 8>& attributes,
+    void CreatureStats::initializeBaseStats(const std::array<std::uint8_t, 8>& attributes,
         const std::array<float, 3>& dynamic, int level)
     {
         if (mLevel != 0 || level < 1)

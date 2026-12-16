@@ -264,7 +264,7 @@ namespace MWClass
         {
             const auto calculated = MWWorld::resolveOblivionActorConstructionStats(*store, base->mId,
                 base->mBaseConfig.tes4.flags & ESM4::Creature::TES4_PCLevelOffset);
-            data->mCreatureStats.initializeOblivionBaseStats(calculated.mAttributes,
+            data->mCreatureStats.initializeBaseStats(calculated.mAttributes,
                 {float(calculated.mHealth), float(calculated.mMagicka), float(calculated.mFatigue)},
                 calculated.mLevel);
             data->mNativeSkills.emplace();

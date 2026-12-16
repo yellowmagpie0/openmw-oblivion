@@ -233,7 +233,7 @@ namespace
         EXPECT_FALSE(stats.isDead());
         EXPECT_EQ(&ptr.getClass().getCreatureStats(ptr), &stats);
         EXPECT_EQ(mStore.search<ESM4::Npc>(mActorKey)->mData.attribs.strength, 0);
-        EXPECT_THROW(stats.initializeOblivionBaseStats({}, {1, 2, 3}, 1), std::invalid_argument);
+        EXPECT_THROW(stats.initializeBaseStats({}, {1, 2, 3}, 1), std::invalid_argument);
         EXPECT_EQ(stats.getHealth().getCurrent(), 30);
         MWMechanics::OblivionActorProjectionInput projection;
         projection.mAttributes.fill({40, {10, 5, -2}});
@@ -3824,11 +3824,11 @@ namespace
         environment.setESMStore(mStore);
         MWMechanics::CreatureStats stats;
         const std::array<std::uint8_t, 8> attributes{1, 2, 3, 4, 5, 6, 7, 8};
-        EXPECT_THROW(stats.initializeOblivionBaseStats(attributes, {1, -1, 2}, 1), std::invalid_argument);
-        EXPECT_THROW(stats.initializeOblivionBaseStats(attributes, {1, 2, 3}, 0), std::invalid_argument);
+        EXPECT_THROW(stats.initializeBaseStats(attributes, {1, -1, 2}, 1), std::invalid_argument);
+        EXPECT_THROW(stats.initializeBaseStats(attributes, {1, 2, 3}, 0), std::invalid_argument);
         EXPECT_EQ(stats.getLevel(), 0);
         EXPECT_EQ(stats.getAttribute(ESM::Attribute::Strength).getBase(), 0);
-        stats.initializeOblivionBaseStats(attributes, {1, 2, 3}, 1);
+        stats.initializeBaseStats(attributes, {1, 2, 3}, 1);
         EXPECT_EQ(stats.getAttribute(ESM::Attribute::Intelligence).getBase(), 2);
         EXPECT_EQ(stats.getHealth().getCurrent(), 1);
         EXPECT_EQ(stats.getMagicka().getCurrent(), 2);
@@ -3886,7 +3886,7 @@ namespace
         MWBase::Environment environment;
         environment.setESMStore(mStore);
         MWMechanics::NpcStats stats;
-        stats.initializeOblivionBaseStats({1, 2, 3, 4, 5, 6, 7, 8}, {100, 50, 42}, 1);
+        stats.initializeBaseStats({1, 2, 3, 4, 5, 6, 7, 8}, {100, 50, 42}, 1);
         stats.getSkill(ESM::Skill::Athletics).setProgress(0.375f);
         MWMechanics::OblivionActorProjectionInput input;
         input.mAttributes.fill({40, {10, 5, -2}});
@@ -4055,7 +4055,7 @@ namespace
         MWBase::Environment environment;
         environment.setESMStore(mStore);
         MWMechanics::NpcStats stats;
-        stats.initializeOblivionBaseStats({1, 2, 3, 4, 5, 6, 7, 8}, {100, 50, 42}, 1);
+        stats.initializeBaseStats({1, 2, 3, 4, 5, 6, 7, 8}, {100, 50, 42}, 1);
         MWMechanics::AttributeValue attribute;
         attribute.setNativeProjection({90, {}}, ESM4::ActorValueOwner::NonPlayer,
             ESM4::ActorValueProcess::Active);
