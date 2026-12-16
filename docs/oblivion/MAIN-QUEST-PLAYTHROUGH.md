@@ -120,3 +120,11 @@ Jauffre briefed Bendu in the Great Hall and Steffan was on the ramparts. The sta
 Followed the switchbacks down to Hestra, waited three hours and accepted the stone's offer. Jearl attacked at sunset and Saveri after dark. The unmodified runestone verifier passed on spies01 Armed and Encounter, spies02 Resave and Expired. Both deaths counted once, both keys were recovered and the bounty was zero. Reload retained 3.08 seconds of the 6.27 seconds left on the boon after play resumed. The original equipment returned on expiry.
 
 Resume at spies02 Expired (`ba9693dac0d4cb1bed5fcca9681f02b88b94e17af0bb14d4be73398e88062325`). Seek Burd's authorization in Bruma, MQ07 stage 45.
+
+## Search and report
+
+Burd moved from the barracks into Castle Bruma's Great Hall before contact. The search of Jearl’s basement left zero bounty and a single copy of her orders. Fast travelled from outside her house to Cloud Ruler, waited until morning and reported in the Great Hall. Martin was seated at his desk. His briefing completed Spies, raised Fame to seven and began Blood of the Daedra. Read Modern Heretics and left it on the desk.
+
+Local hall_orders.py, hall_report.py and hall_lead.py adjusted the historical room and route checks to the two Great Halls and fast travel. They passed with spies02 Expired, Authorized, Evidence, spies03 Proof, Report, spies04 Reported, Briefed, ShrineLead and azura01 LeadReload. The report used spies03/console.log and the briefing used the consecutive spies03 and spies04 logs. Reload checks used the same private driver.
+
+Resume at spies04 ShrineLead (`02d7a9ae5eaa137ed34cee2e3ee9d67d7ca51ed5916d2fc7ae2953fc4f083abb`). Obtain glow dust and level up in Bruma before visiting Azura.
