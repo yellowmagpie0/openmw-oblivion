@@ -263,3 +263,47 @@ TEST(ESM4Reference, OpenByDefaultIsAnEmptyTes4MarkerAndResetsOnOverride)
         EXPECT_THROW(loadOwnership(malformed, compressed), std::runtime_error);
     }
 }
+
+TEST(ESM4Reference, FinalGroupStopsAtFileBoundaryWithOrWithoutARecord)
+{
+    for (bool empty : { true, false })
+    {
+        SCOPED_TRACE(empty);
+        std::vector<char> data;
+        std::vector<char> header;
+        std::vector<char> info;
+        append(info, 1.f);
+        append(info, std::int32_t{ empty ? 1 : 2 });
+        append(info, std::uint32_t{ 0x801 });
+        appendSubRecord(header, ESM::fourCC("HEDR"), info);
+        appendRecord(data, ESM4::REC_TES4, ESM4::Rec_ESM, 0, header);
+
+        std::vector<char> records;
+        if (!empty)
+        {
+            std::vector<char> fields;
+            appendSubRecord(fields, ESM::fourCC("EDID"), { 'A', 0 });
+            appendRecord(records, ESM4::REC_DOOR, 0, 0x800, fields);
+        }
+        constexpr std::uint32_t groupHeaderSize = 20;
+        append(data, std::uint32_t{ ESM4::REC_GRUP });
+        append(data, groupHeaderSize + static_cast<std::uint32_t>(records.size()));
+        append(data, std::uint32_t{ ESM4::REC_DOOR });
+        append(data, std::uint32_t{ ESM4::Grp_RecordType });
+        append(data, std::uint32_t{ 0 });
+        data.insert(data.end(), records.begin(), records.end());
+
+        auto stream = std::make_unique<std::istringstream>(std::string(data.begin(), data.end()));
+        const ToUTF8::StatelessUtf8Encoder encoder(ToUTF8::WINDOWS_1252);
+        ESM4::Reader reader(std::move(stream), "last.esm", nullptr, &encoder, true);
+        int seen = 0;
+        ESM4::ReaderUtils::readAll(reader, [&](ESM4::Reader& item) {
+            EXPECT_EQ(item.hdr().record.typeId, ESM4::REC_DOOR);
+            ++seen;
+            return false;
+        }, [](ESM4::Reader&) {});
+        EXPECT_EQ(seen, empty ? 0 : 1);
+        EXPECT_EQ(reader.getFileOffset(), reader.getFileSize());
+        EXPECT_FALSE(reader.hasMoreRecs());
+    }
+}
