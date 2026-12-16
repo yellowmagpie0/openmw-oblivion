@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/mechanics/oblivionquestguidance.hpp>
 #include <games/oblivion/world/oblivionactorstats.hpp>
 
@@ -76,7 +77,7 @@ namespace MWMechanics
             const auto& marker = mUnloadedLocations[index];
             if ((marker.mPosition - position).length2() >= radius * radius)
                 continue;
-            const auto* cell = mWorld.mStore.search<ESM4::Cell>(marker.mCell);
+            const auto* cell = mWorld.getStore().search<ESM4::Cell>(marker.mCell);
             if (cell && cell->isExterior() && cell->mParent == space)
                 result.push_back(marker.mReference);
         }

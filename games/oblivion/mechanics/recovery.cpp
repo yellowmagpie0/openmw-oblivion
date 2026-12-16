@@ -60,7 +60,7 @@ namespace MWWorld
         };
     }
 
-    struct World::OblivionGetUpLoads
+    struct OblivionGetUpLoads
     {
         struct CompletionOrder
         {
@@ -1170,7 +1170,7 @@ namespace MWWorld
         return std::unique_ptr<PreparedOblivionGetUpIdle>(new PreparedOblivionGetUpIdle(std::move(data)));
     }
 
-    std::shared_ptr<const World::OblivionGetUpResources> World::Game::prepareGetUpResources(const World& gameWorld,
+    std::shared_ptr<const OblivionGetUpResources> World::Game::prepareGetUpResources(const World& gameWorld,
         const ESM4::RuntimeState& state, const ESMStore* incoming)
     {
         if (state.mNativeGetUpIdles.empty() && state.mNativeGetUpPlayback.empty()) return {};

@@ -7,7 +7,7 @@
 
 namespace MWWorld
 {
-    struct World::OblivionEquipmentNotifications
+    struct OblivionEquipmentNotifications
     {
         std::shared_ptr<const char> mIdentity = std::make_shared<const char>();
         std::list<std::function<void()>> mPending;

@@ -10,7 +10,7 @@ namespace MWMechanics { class OblivionCombatService; }
 
 namespace MWWorld
 {
-    struct World::OblivionGetUpResources
+    struct OblivionGetUpResources
     {
         using Resource = std::shared_ptr<const MWRender::Animation::NativeIdleResource>;
         std::shared_ptr<MWRender::NativeIdleResourceCache> mCache;

@@ -3,12 +3,43 @@
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
+namespace Nif { struct NiTransform; }
+namespace NifBullet
+{
+    enum class RagdollNativeKnockdownBlendDisposition;
+    enum class RagdollNativeHitBlendDisposition;
+    struct ActorRagdollDefinition;
+    struct RagdollInternalCollisionFilter;
+    struct RagdollNativeGetUpNodeResult;
+}
+
+namespace MWMechanics
+{
+    struct OblivionPhysicalContactDeltas;
+    class OblivionSavedReferenceIndex;
+}
+
 namespace MWWorld
 {
+    struct OblivionVisualAbility;
+    struct OblivionPhysicalDownRequest;
+    struct OblivionPhysicalHitBlendRequest;
+    struct OblivionPhysicalHitVelocityRequest;
+    enum class OblivionInteractionKind;
+    struct EquippedWeaponDrop;
+    struct OblivionNativeIdleSelection;
+
     // The optional game supplies these operations. The caller passes the actual
     // world, including the detached world used during save validation.
     struct World::Game
     {
+        // The headless validation world can lack live scene services.
+        static MWPhysics::PhysicsSystem* physics(World& world) { return world.mPhysics.get(); }
+        static Scene* scene(World& world) { return world.mWorldScene.get(); }
+        static WeatherManager* weather(World& world) { return world.mWeatherManager.get(); }
+        static Globals& globals(World& world) { return world.mGlobalVariables; }
+        static Resource::ResourceSystem* resources(World& world) { return world.mResourceSystem; }
+
         class PreparedOblivionEquipmentNotification final : public EquipmentNotification
         {
             struct Data;

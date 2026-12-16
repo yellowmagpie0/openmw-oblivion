@@ -80,14 +80,14 @@ namespace MWWorld
             return;
 
         auto actor = MWWorld::Game::actorQuerySubject(mWorld, actorKey).value_or(Ptr{});
-        const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
+        const ESM::FormKeyResolver resolver(mWorld.getContentFiles());
         if (actor.isEmpty() && actorKey.isContent())
         {
             // A pending event can be restored before the corpse's cell is resident.
             const auto* record = mStore.getFormKeyIndex().resolve(actorKey);
             if (record && record->mParent)
                 if (const auto cell = resolver.toFormId(*record->mParent))
-                    static_cast<void>(mWorld.mWorldModel.getCell(ESM::RefId(*cell)));
+                    static_cast<void>(mWorld.getWorldModel().getCell(ESM::RefId(*cell)));
             actor = MWWorld::Game::actorQuerySubject(mWorld, actorKey).value_or(Ptr{});
         }
         if (actor.isEmpty())
@@ -95,7 +95,7 @@ namespace MWWorld
 
         const int level = actor.getClass().getCreatureStats(actor).getLevel();
         // INAM rolls at the dying actor's level. Scripted AddItem rolls at the player's level.
-        const auto items = expandOblivionLevelledItems(mStore, {{deathItem.toUint32(), 1}}, level, mWorld.mPrng);
+        const auto items = expandOblivionLevelledItems(mStore, {{deathItem.toUint32(), 1}}, level, mWorld.getPrng());
         for (const auto& item : items)
             MWWorld::Game::addNativeInventoryItem(mWorld, actor, resolver.toFormKey(ESM::FormId::fromUint32(item.item)), item.count);
     }
@@ -201,7 +201,7 @@ namespace MWWorld
             return (flags & ESM4::Rec_Persistent) && !(flags & ESM4::Rec_Deleted);
         };
         std::vector<Ptr> objects;
-        for (CellStore* cell : mWorld.mWorldScene->getActiveCells())
+        for (CellStore* cell : MWWorld::Game::scene(mWorld)->getActiveCells())
             cell->forEach([&](const Ptr& ptr) {
                 if (ptr.isEmpty() || ptr.mRef->isDeleted())
                     return true;
@@ -256,7 +256,7 @@ namespace MWWorld
                     continue;
                 // Snapshot actor contacts per event. A handler can move the actor
                 // or disable the volume before a second handler runs.
-                auto overlapping = mWorld.mPhysics->getTriggerActors(ptr);
+                auto overlapping = MWWorld::Game::physics(mWorld)->getTriggerActors(ptr);
                 std::sort(overlapping.begin(), overlapping.end(), [&](const Ptr& left, const Ptr& right) {
                     return keyFor(left) < keyFor(right);
                 });

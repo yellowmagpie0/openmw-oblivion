@@ -685,8 +685,8 @@ namespace MWWorld
     bool OblivionScriptManager::playSelectedIdle(const Ptr& actor, std::optional<unsigned> packageUses)
     {
         auto* ai = MWMechanics::packageService(mWorld);
-        if (actor.isEmpty() || !actor.getClass().isActor() || !ai || !mWorld.mRendering
-            || !mWorld.mRendering->getAnimation(actor)) return false;
+        if (actor.isEmpty() || !actor.getClass().isActor() || !ai || !mWorld.getRenderingManager()
+            || !mWorld.getRenderingManager()->getAnimation(actor)) return false;
         const auto& store = mStore.get<ESM4::IdleAnimation>();
         if (!mIdleTree)
         {
@@ -1184,14 +1184,14 @@ namespace MWWorld
         const std::optional<ESM::FormId> id = mResolver.toFormId(key);
         if (!id)
             return {};
-        Ptr ptr = mWorld.mWorldModel.getPtr(*id);
+        Ptr ptr = mWorld.getWorldModel().getPtr(*id);
         if (!ptr.isEmpty())
             return ptr;
         const ESM::FormRecordMetadata* metadata = mStore.getFormKeyIndex().resolve(key);
         if (metadata != nullptr && metadata->mParent)
             if (const std::optional<ESM::FormId> cell = mResolver.toFormId(*metadata->mParent))
-                static_cast<void>(mWorld.mWorldModel.getCell(ESM::RefId(*cell)));
-        return mWorld.mWorldModel.getPtr(*id);
+                static_cast<void>(mWorld.getWorldModel().getCell(ESM::RefId(*cell)));
+        return mWorld.getWorldModel().getPtr(*id);
     }
 
     std::shared_ptr<const ObScript::Program> OblivionScriptManager::scriptFor(const Ptr& ptr) const
@@ -1379,11 +1379,11 @@ namespace MWWorld
         if (key == ESM::FormKey::dynamic("player", 1))
             target = mWorld.getPlayerPtr();
         else if (const auto id = mResolver.toFormId(key))
-            target = mWorld.mWorldModel.getPtr(*id);
+            target = mWorld.getWorldModel().getPtr(*id);
         // Looking never loads a remote cell or resurrects a disabled target.
         if (target.isEmpty() || !target.getRefData().isEnabled() || target.mRef->isDeleted()
             || !target.isInCell() || !actor.isInCell()
-            || !mWorld.mWorldScene->getActiveCells().contains(target.getCell())
+            || !MWWorld::Game::scene(mWorld)->getActiveCells().contains(target.getCell())
             || (target.getCell() != actor.getCell()
                 && (!target.getCell()->isExterior() || !actor.getCell()->isExterior())))
             return Ptr{};
@@ -1453,7 +1453,7 @@ namespace MWWorld
             context.mSelf = self;
             context.mActionReference = actionReference;
             context.mEvent = requested;
-            context.mSecondsPassed = mWorld.mScriptsEnabled ? mWorld.runtimeStorage()->mLastOblivionScriptSeconds : 0;
+            context.mSecondsPassed = mWorld.getScriptsEnabled() ? mWorld.runtimeStorage()->mLastOblivionScriptSeconds : 0;
             context.mSequence = ++mSequence;
             context.mDepth = mDepth;
             if (requested != "gamemode" && requested != "menumode" && requested != "scripteffectupdate")
@@ -2449,7 +2449,7 @@ namespace MWWorld
                 continue;
             const auto actor = ptrFor(key);
             if (!actor.isEmpty() && actor.isInCell() && actor.getRefData().isEnabled()
-                && !actor.mRef->isDeleted() && !mWorld.mWorldScene->isCellActive(*actor.getCell()))
+                && !actor.mRef->isDeleted() && !MWWorld::Game::scene(mWorld)->isCellActive(*actor.getCell()))
                 dispatchObjectEvent(actor, "gamemode");
         }
     }
@@ -2637,7 +2637,7 @@ namespace MWWorld
             // the same live projection as saves/pickup, importing only this
             // reference so unrelated cached script state remains authoritative.
             // Private preparations and unavailable keys cannot create state.
-            if (mWorld.mWorldModel.getDynamicNativePtr(key).isEmpty())
+            if (mWorld.getWorldModel().getDynamicNativePtr(key).isEmpty())
                 return nullptr;
             auto live = MWWorld::Game::captureRuntimeState(mWorld);
             const auto current = std::find_if(live.mReferences.begin(), live.mReferences.end(),
@@ -2671,7 +2671,7 @@ namespace MWWorld
                 state.mEnabled = !(placed->mFlags & ESM4::Rec_Disabled);
                 state.mDeleted = (placed->mFlags & ESM4::Rec_Deleted) != 0;
             }
-            if (const Ptr ptr = marker ? mWorld.mWorldModel.getPtr(placed->mId) : ptrFor(key); !ptr.isEmpty())
+            if (const Ptr ptr = marker ? mWorld.getWorldModel().getPtr(placed->mId) : ptrFor(key); !ptr.isEmpty())
             {
                 state.mEnabled = ptr.getRefData().isEnabled();
                 state.mDeleted = ptr.mRef->isDeleted();
@@ -2793,19 +2793,19 @@ namespace MWWorld
 
     void OblivionScriptManager::updateEffectVisuals(double seconds)
     {
-        if (mEffectVisualSceneReset && mWorld.mRendering && mWorld.mWorldScene)
+        if (mEffectVisualSceneReset && mWorld.getRenderingManager() && MWWorld::Game::scene(mWorld))
         {
             // A direct/in-process restore may reuse an existing model. Clear
             // discarded visual instances once, outside the no-throw restore
             // commit, before reconstructing the incoming reference state.
-            for (CellStore* cell : mWorld.mWorldScene->getActiveCells())
+            for (CellStore* cell : MWWorld::Game::scene(mWorld)->getActiveCells())
                 cell->forEach([&](const Ptr& ptr) {
-                    if (auto* animation = mWorld.mRendering->getAnimation(ptr))
+                    if (auto* animation = mWorld.getRenderingManager()->getAnimation(ptr))
                         clearEffectVisuals(*animation);
                     return true;
                 });
             if (const Ptr player = mWorld.getPlayerPtr(); !player.isEmpty())
-                if (auto* animation = mWorld.mRendering->getAnimation(player))
+                if (auto* animation = mWorld.getRenderingManager()->getAnimation(player))
                     clearEffectVisuals(*animation);
             mEffectVisualSceneReset = false;
         }
@@ -2820,8 +2820,8 @@ namespace MWWorld
             }
             auto& visuals = player ? mPlayerModelVisuals : state->mCustomState;
             const Ptr ptr = liveEffectVisualOwner(mWorld, mResolver, *owner);
-            auto* animation = ptr.isEmpty() || !mWorld.mRendering
-                ? nullptr : mWorld.mRendering->getAnimation(ptr);
+            auto* animation = ptr.isEmpty() || !mWorld.getRenderingManager()
+                ? nullptr : mWorld.getRenderingManager()->getAnimation(ptr);
             auto* model = animation ? animation->getObjectRoot() : nullptr;
             bool active = false;
             for (auto entry = visuals.begin(); entry != visuals.end();)
@@ -2846,7 +2846,7 @@ namespace MWWorld
                     {
                         if (!ptr.getRefData().isEnabled())
                             animation->removeEffect(id);
-                        else if (mWorld.mRendering->getResourceSystem()->getVFS()->exists(path))
+                        else if (mWorld.getRenderingManager()->getResourceSystem()->getVFS()->exists(path))
                             animation->addEffect(path.value(), id, true, {}, {}, false, false);
                     }
                     active = true;
@@ -2870,7 +2870,7 @@ namespace MWWorld
                 if (model && ptr.getRefData().isEnabled() && !ptr.mRef->isDeleted())
                     MWRender::advanceOblivionParticleShader(*model, suffix,
                         *mStore.search<ESM4::EffectShader>(ESM::FormKey::deserialize(suffix)),
-                        *mWorld.mRendering->getResourceSystem(), elapsed, seconds);
+                        *mWorld.getRenderingManager()->getResourceSystem(), elapsed, seconds);
                 else if (model) MWRender::removeOblivionParticleShader(*model, suffix);
                 active = true;
                 ++entry;
@@ -3125,11 +3125,11 @@ namespace MWWorld
         else
             saved = ObScript::asInteger(value);
         mWorld.runtimeStorage()->mSnapshots.mActive->mGlobals[*key] = saved;
-        const ESM::Variant& global = mWorld.mGlobalVariables[GlobalVariableName(name)];
+        const ESM::Variant& global = MWWorld::Game::globals(mWorld)[GlobalVariableName(name)];
         if (global.getType() == ESM::VT_Float)
             mWorld.setGlobalFloat(GlobalVariableName(name), static_cast<float>(ObScript::asNumber(value)));
         else if (global.getType() == ESM::VT_String)
-            mWorld.mGlobalVariables[GlobalVariableName(name)].setString(ObScript::valueString(value));
+            MWWorld::Game::globals(mWorld)[GlobalVariableName(name)].setString(ObScript::valueString(value));
         else
             mWorld.setGlobalInt(GlobalVariableName(name), static_cast<int>(ObScript::asInteger(value)));
     }
@@ -3210,11 +3210,11 @@ namespace MWWorld
             bool played = false;
             if (!ptr.isEmpty() && scripted && (ptr.getType() == ESM::REC_ACTI4 || ptr.getType() == ESM::REC_STAT4)
                 && ptr.isInCell()
-                && mWorld.mWorldScene && !mWorld.getWorldScene().isCellActive(*ptr.getCell()))
+                && MWWorld::Game::scene(mWorld) && !mWorld.getWorldScene().isCellActive(*ptr.getCell()))
             {
                 // A linked switch can animate scenery in another cell. The object's
                 // controller picks up its saved animation when that cell becomes active.
-                if (auto pending = pendingOblivionSceneryAnimation(ptr, mWorld.mResourceSystem, group))
+                if (auto pending = pendingOblivionSceneryAnimation(ptr, MWWorld::Game::resources(mWorld), group))
                 {
                     ptr.getRefData().getAnimationState().mScriptedAnims = { std::move(*pending) };
                     played = true;
@@ -3315,8 +3315,8 @@ namespace MWWorld
                 return saved && oblivionMagicEffectModel(*saved) == path;
             });
             const Ptr ptr = objectPtr();
-            if ((!player || !play) && !ptr.isEmpty() && mWorld.mRendering)
-                if (auto* animation = mWorld.mRendering->getAnimation(ptr))
+            if ((!player || !play) && !ptr.isEmpty() && mWorld.getRenderingManager())
+                if (auto* animation = mWorld.getRenderingManager()->getAnimation(ptr))
                     animation->removeEffect(std::string(ModelEffectId) + path.value());
             if (play)
             {
@@ -3368,8 +3368,8 @@ namespace MWWorld
             }
             // Reissuing PMS restarts this shader without accumulating emitters.
             const Ptr ptr = objectPtr();
-            if (!ptr.isEmpty() && mWorld.mRendering)
-                if (auto* animation = mWorld.mRendering->getAnimation(ptr))
+            if (!ptr.isEmpty() && mWorld.getRenderingManager())
+                if (auto* animation = mWorld.getRenderingManager()->getAnimation(ptr))
                     if (auto* model = animation->getObjectRoot())
                         MWRender::removeOblivionParticleShader(*model, suffix);
             trace(name + " reference=" + objectKey().serialize() + " shader=" + suffix);
@@ -3510,7 +3510,7 @@ namespace MWWorld
         {
             const bool enabled = ObScript::asInteger(argument(0)) != 0;
             setOblivionCharacterGenerationTracking(mWorld, enabled);
-            mWorld.mGlobalVariables[Globals::sCharGenState].setInteger(enabled ? 1 : -1);
+            MWWorld::Game::globals(mWorld)[Globals::sCharGenState].setInteger(enabled ? 1 : -1);
             trace("setinchargen enabled=" + std::string(enabled ? "true" : "false"));
             return std::int64_t(0);
         }
@@ -3631,9 +3631,9 @@ namespace MWWorld
                         custom[visualKey] = identity;
                     else
                         custom.erase(existing);
-                    if (mWorld.mRendering)
+                    if (mWorld.getRenderingManager())
                         if (auto* animation
-                            = dynamic_cast<MWRender::ESM4EquipmentAnimation*>(mWorld.mRendering->getAnimation(actor)))
+                            = dynamic_cast<MWRender::ESM4EquipmentAnimation*>(mWorld.getRenderingManager()->getAnimation(actor)))
                             animation->refreshEquipment();
                     trace(name + " actor=" + owner.serialize() + " spell=" + key->serialize());
                     return std::int64_t(0);
@@ -3815,7 +3815,7 @@ namespace MWWorld
             if (level < 1 || level > std::numeric_limits<std::uint16_t>::max())
                 throw ObScript::RuntimeError("OBSV117", "SetClass requires a valid native player level", name);
             combat->setActorClass(*base, *actorClass, mStore, static_cast<std::uint16_t>(level),
-                mWorld.mWorldModel.getResidentPtrs());
+                mWorld.getWorldModel().getResidentPtrs());
             trace("setclass actor=" + actor.serialize() + " base=" + base->serialize()
                 + " class=" + actorClass->serialize());
             return std::int64_t(0);
@@ -3864,7 +3864,7 @@ namespace MWWorld
                     return std::int64_t(0);
                 }
                 combat->setActorLevel(*base, kind, level, mStore, static_cast<std::uint16_t>(playerLevel),
-                    mWorld.mWorldModel.getResidentPtrs());
+                    mWorld.getWorldModel().getResidentPtrs());
             }
             return std::int64_t(0);
         }
@@ -3915,7 +3915,7 @@ namespace MWWorld
             // not just the saved native flag that capture would overwrite.
             if (ptr.isEmpty())
                 if (const auto id = mResolver.toFormId(key))
-                    ptr = mWorld.mWorldModel.getResidentPtr(*id);
+                    ptr = mWorld.getWorldModel().getResidentPtr(*id);
             const bool enabled = name == "enable";
             const bool liveChanged = !ptr.isEmpty() && ptr.isInCell() && ptr.getRefData().isEnabled() != enabled;
             bool changed = liveChanged;
@@ -4001,7 +4001,7 @@ namespace MWWorld
                 const Ptr ptr = objectPtr();
                 const bool attached = !ptr.isEmpty() && ptr.getRefData().getBaseNode();
                 if (attached)
-                    mWorld.mWorldScene->removeObjectFromScene(ptr);
+                    MWWorld::Game::scene(mWorld)->removeObjectFromScene(ptr);
                 if (!ptr.isEmpty())
                     ptr.getRefData().getAnimationState().mScriptedAnims.clear();
                 if (auto* state = referenceState(key))
@@ -4010,12 +4010,12 @@ namespace MWWorld
                 auto& poses = mWorld.runtimeStorage()->mOblivionAnimatedReferenceStates;
                 if (poses && poses->contains(key))
                 {
-                    auto updated = std::make_shared<World::NativeAnimatedReferenceStates>(*poses);
+                    auto updated = std::make_shared<NativeAnimatedReferenceStates>(*poses);
                     updated->erase(key);
                     poses = std::move(updated);
                 }
                 if (attached)
-                    mWorld.mWorldScene->addObjectToScene(ptr);
+                    MWWorld::Game::scene(mWorld)->addObjectToScene(ptr);
                 trace("reset3dstate ref=" + key.serialize());
                 return std::int64_t(0);
             }
@@ -4034,8 +4034,8 @@ namespace MWWorld
         if (name == "triggerhitshader")
         {
             const float strength = arguments.empty() ? 1.f : static_cast<float>(ObScript::asNumber(argument(0)));
-            if (mWorld.mRendering && strength > 0.f)
-                mWorld.mRendering->getPostProcessor()->getStateUpdater()->triggerOblivionHitShader(strength);
+            if (mWorld.getRenderingManager() && strength > 0.f)
+                mWorld.getRenderingManager()->getPostProcessor()->getStateUpdater()->triggerOblivionHitShader(strength);
             trace("triggerhitshader strength=" + std::to_string(strength));
             return std::int64_t(0);
         }
@@ -4114,7 +4114,7 @@ namespace MWWorld
             const Ptr actor = objectPtr();
             if (!id || actor.isEmpty() || !actor.isInCell() || !actor.getClass().isActor())
                 return std::int64_t(0);
-            const auto itemId = OblivionProfileServices::sharedItemId(mWorld.mStore, ESM::RefId(*id));
+            const auto itemId = OblivionProfileServices::sharedItemId(mWorld.getStore(), ESM::RefId(*id));
             int remaining = boundedCount(argument(1));
             auto& inventory = actor.getClass().getInventoryStore(actor);
             while (remaining > 0)
@@ -4175,7 +4175,7 @@ namespace MWWorld
                         const Ptr player = mWorld.getPlayerPtr();
                         const int level = player.getClass().getCreatureStats(player).getLevel();
                         const auto rewards = expandOblivionLevelledItems(mStore, {{list->mId.toUint32(), count}},
-                            level, mWorld.mPrng);
+                            level, mWorld.getPrng());
                         for (const auto& reward : rewards)
                         {
                             const auto base = mResolver.toFormKey(ESM::FormId::fromUint32(reward.item));
@@ -4204,7 +4204,7 @@ namespace MWWorld
                 {
                     const auto id = mResolver.toFormId(*item);
                     const auto count = id ? oblivionInventoryItemCount(actor.getClass().getContainerStore(actor),
-                                                OblivionProfileServices::sharedItemId(mWorld.mStore, ESM::RefId(*id)))
+                                                OblivionProfileServices::sharedItemId(mWorld.getStore(), ESM::RefId(*id)))
                                           : std::int64_t(0);
                     return count;
                 }
@@ -4234,7 +4234,7 @@ namespace MWWorld
                         const auto player = mWorld.getPlayerPtr();
                         const int level = player.getClass().getCreatureStats(player).getLevel();
                         const auto rewards = expandOblivionLevelledItems(
-                            mStore, {{list->mId.toUint32(), count}}, level, mWorld.mPrng);
+                            mStore, {{list->mId.toUint32(), count}}, level, mWorld.getPrng());
                         for (const auto& reward : rewards)
                             add(mResolver.toFormKey(ESM::FormId::fromUint32(reward.item)), reward.count);
                     }
@@ -4274,7 +4274,7 @@ namespace MWWorld
                 added.mBase = *item;
                 added.mCount = count;
                 if (const std::optional<ESM::FormId> id = mResolver.toFormId(*item))
-                    if (auto definition = OblivionProfileServices::itemDefinition(mWorld.mStore, ESM::RefId(*id)))
+                    if (auto definition = OblivionProfileServices::itemDefinition(mWorld.getStore(), ESM::RefId(*id)))
                     {
                         added.mCondition = definition->mMaxCondition;
                         added.mCharge = definition->mMaxCharge;
@@ -4348,7 +4348,7 @@ namespace MWWorld
                 {
                     if (const std::optional<ESM::FormId> id = mResolver.toFormId(*item))
                         if (auto definition
-                            = OblivionProfileServices::itemDefinition(mWorld.mStore, ESM::RefId(*id)))
+                            = OblivionProfileServices::itemDefinition(mWorld.getStore(), ESM::RefId(*id)))
                         {
                             definition->mBase = *item;
                             const bool projected = ESM4::equipInventoryItem(state->mInventory, *definition);
@@ -4364,9 +4364,9 @@ namespace MWWorld
                 }
                 if (changed)
                 {
-                    if (!actor.isEmpty() && mWorld.mRendering != nullptr)
+                    if (!actor.isEmpty() && mWorld.getRenderingManager() != nullptr)
                         if (auto* animation
-                            = dynamic_cast<MWRender::ESM4EquipmentAnimation*>(mWorld.mRendering->getAnimation(actor)))
+                            = dynamic_cast<MWRender::ESM4EquipmentAnimation*>(mWorld.getRenderingManager()->getAnimation(actor)))
                             animation->refreshEquipment();
                 }
             }
@@ -4812,7 +4812,7 @@ namespace MWWorld
                 throw ObScript::RuntimeError("OBSV117", "SetAlert requires an int32 value", name);
             const bool applied = MWWorld::Game::setAlerted(mWorld, key, static_cast<std::int32_t>(value));
             const auto id = mResolver.toFormId(key);
-            const auto actor = id ? mWorld.mWorldModel.getPtr(*id) : Ptr{};
+            const auto actor = id ? mWorld.getWorldModel().getPtr(*id) : Ptr{};
             if (applied && !actor.isEmpty() && actor.getType() == ESM::REC_NPC_4 && actor != mWorld.getPlayerPtr()
                 && actor.getRefData().getBaseNode() && !MWWorld::Game::hasCombatController(mWorld, key).value_or(false))
             {
@@ -5185,7 +5185,7 @@ namespace MWWorld
         if (name == "resetfalldamagetimer")
         {
             const Ptr actor = objectPtr();
-            if (!actor.isEmpty() && actor.getClass().isActor() && mWorld.mPhysics && mWorld.mPhysics->getActor(actor))
+            if (!actor.isEmpty() && actor.getClass().isActor() && MWWorld::Game::physics(mWorld) && MWWorld::Game::physics(mWorld)->getActor(actor))
             {
                 // Clear the accumulated fall without ending the jump or changing velocity.
                 const float height = actor.getClass().getCreatureStats(actor).land();
@@ -5732,7 +5732,7 @@ namespace MWWorld
             // Original5051D0 ->402C40 truncates GameDaysPassed and takes the
             // unsigned low32 remainder. The world owns this integer counter.
             return std::int64_t(static_cast<std::uint32_t>(
-                mWorld.mGlobalVariables[Globals::sDaysPassed].getInteger()) % 7);
+                MWWorld::Game::globals(mWorld)[Globals::sDaysPassed].getInteger()) % 7);
         }
         if (name == "addachievement")
         {
@@ -6145,7 +6145,7 @@ namespace MWWorld
         {
             const auto weather = keyFromValue(argument(0));
             const auto id = weather ? mResolver.toFormId(*weather) : std::nullopt;
-            auto* manager = mWorld.mWeatherManager.get();
+            auto* manager = MWWorld::Game::weather(mWorld);
             const auto* next = manager->getNextWeather();
             // Native scripts see the incoming identity once its fade starts,
             // even while the outgoing weather still dominates the sky.
@@ -6158,7 +6158,7 @@ namespace MWWorld
             const auto weather = keyFromValue(argument(0));
             const auto id = weather ? mResolver.toFormId(*weather) : std::nullopt;
             const bool persistent = arguments.size() >= 2 && ObScript::asInteger(argument(1)) != 0;
-            const bool changed = id && mWorld.mWeatherManager->transitionWeatherOverride(ESM::RefId(*id), persistent);
+            const bool changed = id && MWWorld::Game::weather(mWorld)->transitionWeatherOverride(ESM::RefId(*id), persistent);
             trace("setweather weather=" + (weather ? weather->serialize() : std::string("null"))
                 + " override=" + (persistent ? "true" : "false")
                 + " applied=" + (changed ? "true" : "false"));
@@ -6169,7 +6169,7 @@ namespace MWWorld
             const auto weather = keyFromValue(argument(0));
             const auto id = weather ? mResolver.toFormId(*weather) : std::nullopt;
             const bool persistent = arguments.size() >= 2 && ObScript::asInteger(argument(1)) != 0;
-            const bool changed = id && mWorld.mWeatherManager->forceWeatherOverride(ESM::RefId(*id), persistent);
+            const bool changed = id && MWWorld::Game::weather(mWorld)->forceWeatherOverride(ESM::RefId(*id), persistent);
             trace("forceweather weather=" + (weather ? weather->serialize() : std::string("null"))
                 + " override=" + (persistent ? "true" : "false")
                 + " applied=" + (changed ? "true" : "false"));
@@ -6177,7 +6177,7 @@ namespace MWWorld
         }
         if (name == "releaseweatheroverride")
         {
-            mWorld.mWeatherManager->releaseWeatherOverride();
+            MWWorld::Game::weather(mWorld)->releaseWeatherOverride();
             trace("releaseweatheroverride");
             return std::int64_t(0);
         }
@@ -6957,7 +6957,7 @@ namespace MWWorld
             const auto* state = referenceState(owner);
             if (!state) continue;
             const Ptr ptr = liveEffectVisualOwner(mWorld, mResolver, owner);
-            const auto* animation = ptr.isEmpty() || !mWorld.mRendering ? nullptr : mWorld.mRendering->getAnimation(ptr);
+            const auto* animation = ptr.isEmpty() || !mWorld.getRenderingManager() ? nullptr : mWorld.getRenderingManager()->getAnimation(ptr);
             const auto* model = animation ? animation->getObjectRoot() : nullptr;
             for (const auto& [name, value] : state->mCustomState)
             {

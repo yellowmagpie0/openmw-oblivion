@@ -37,17 +37,6 @@
 #include "scene.hpp"
 #include "timestamp.hpp"
 #include "worldmodel.hpp"
-namespace MWWorld { struct OblivionVisualAbility; }
-
-namespace Nif { struct NiTransform; }
-namespace NifBullet
-{
-    enum class RagdollNativeKnockdownBlendDisposition;
-    enum class RagdollNativeHitBlendDisposition;
-    struct ActorRagdollDefinition;
-    struct RagdollInternalCollisionFilter;
-    struct RagdollNativeGetUpNodeResult;
-}
 
 namespace osg
 {
@@ -116,7 +105,6 @@ namespace MWRender
 {
     class SkyManager;
     class Animation;
-    class NativeIdleResourceCache;
     class Camera;
     class PostProcessor;
     class Objects;
@@ -133,37 +121,18 @@ namespace MWPhysics
     class PhysicsSystem;
 }
 
-namespace MWMechanics
-{
-    struct OblivionPhysicalContactDeltas;
-    class OblivionAiService;
-    class OblivionSavedReferenceIndex;
-}
-
 namespace MWWorld
 {
-    struct OblivionPhysicalDownRequest;
-    struct OblivionPhysicalHitBlendRequest;
-    struct OblivionPhysicalHitVelocityRequest;
-    struct OblivionFurnitureResources;
-    struct LockpickRequest;
-    struct LockpickResult;
-    enum class OblivionInteractionKind;
     class DateTimeManager;
     class InventoryStore;
     class WeatherManager;
     class Player;
     class ProjectileManager;
-    struct EquippedWeaponDrop;
-    struct OblivionNativeIdleSelection;
 
     /// \brief The game world and its visual representation
 
     class World final : public MWBase::World
     {
-        friend class OblivionScriptManager;
-        friend class MWMechanics::OblivionAiService;
-        friend bool oblivionPlayerHasDoorOwnershipClaim(World& world, const ConstPtr& door, const Ptr& actor);
     public:
         struct Game;
 
@@ -253,14 +222,6 @@ namespace MWWorld
         ContentSetup mContentSetup;
         ESM::GameProfile mRequestedGameProfile;
         ESM::GameProfile mGameProfile = ESM::GameProfile::Auto;
-        struct PreparedOblivionServices;
-        // The load module supplies destruction along with the opaque service bundle.
-        using PreparedServicesPtr = std::unique_ptr<PreparedOblivionServices, void (*)(PreparedOblivionServices*)>;
-        using EnableChildren = std::map<ESM::FormKey, std::vector<std::pair<ESM::FormKey, bool>>>;
-        using NativeAnimatedReferenceStates = std::map<ESM::FormKey, ESM4::RuntimeActorRagdoll>;
-        using NativeLooseWeaponStates = std::map<ESM::FormKey, ESM4::RuntimeLooseWeapon>;
-        struct OblivionGetUpResources;
-        struct OblivionGetUpLoads;
         static std::optional<DoorState> savedDoorMotion(const ESMStore&, const ESM4::RuntimeReferenceState&);
         static std::optional<float> savedNativeLightUsageTime(const ESMStore&, const ESM4::RuntimeReferenceState&);
         static void validateNativeDropRelations(const ESM4::RuntimeState&, const ESMStore&,
@@ -298,7 +259,6 @@ namespace MWWorld
         };
         std::optional<RuntimeBindings> mRuntime;
 
-        struct OblivionEquipmentNotifications;
 
         std::string mCurrentWorldSpace;
 

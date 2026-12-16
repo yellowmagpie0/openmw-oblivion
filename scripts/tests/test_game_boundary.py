@@ -11,6 +11,11 @@ INCLUDE = re.compile(r'^\s*#\s*include\s*[<"]([^">]+)', re.MULTILINE)
 
 
 class GameBoundaryTest(unittest.TestCase):
+    def test_world_keeps_game_operations_in_the_session(self):
+        for source in ("worldimp.cpp", "worldimp.hpp"):
+            path = BASE[0] / "mwworld" / source
+            self.assertNotRegex(path.read_text(), r"(?i)oblivion|obscript::", str(path))
+
     def test_game_selection_stays_out_of_openmw(self):
         for path in BASE[0].rglob("*"):
             if path.suffix in {".cpp", ".hpp", ".inl", ".h"}:

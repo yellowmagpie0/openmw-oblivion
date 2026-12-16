@@ -1103,11 +1103,11 @@ namespace MWMechanics
             const ESM::ExteriorCellLocation location = ESM::positionToExteriorCellLocation(
                 actor.getRefData().getPosition().pos[0], actor.getRefData().getPosition().pos[1],
                 actor.getCell()->getCell()->getWorldSpace());
-            if (const ESM4::Cell* cell = mWorld.mStore.get<ESM4::Cell>().searchExterior(location))
+            if (const ESM4::Cell* cell = mWorld.getStore().get<ESM4::Cell>().searchExterior(location))
                 return cell->mFormKey;
         }
         if (const ESM::FormId* id = actor.getCell()->getCell()->getId().getIf<ESM::FormId>())
-            return ESM::FormKeyResolver(mWorld.mContentFiles).toFormKey(*id);
+            return ESM::FormKeyResolver(mWorld.getContentFiles()).toFormKey(*id);
         if (actor.getCell()->getCell()->isEsm4())
             return actor.getCell()->getCell()->getEsm4().mFormKey;
         return {};
@@ -1119,10 +1119,10 @@ namespace MWMechanics
         // those before looking through resident cells for a placed instance.
         if (!key.isDynamic())
         {
-            const auto* ref = mWorld.mStore.search<ESM4::Reference>(key);
+            const auto* ref = mWorld.getStore().search<ESM4::Reference>(key);
             const auto& base = ref ? ref->mBaseKey : key;
-            if (!mWorld.mStore.search<ESM4::Activator>(base)
-                && !(ref && ref->mDoor.destDoor.isZeroOrUnset() && mWorld.mStore.search<ESM4::Door>(base)))
+            if (!mWorld.getStore().search<ESM4::Activator>(base)
+                && !(ref && ref->mDoor.destDoor.isZeroOrUnset() && mWorld.getStore().search<ESM4::Door>(base)))
                 return {};
         }
         const auto ptr = loadedPtrFor(key);
@@ -1137,20 +1137,20 @@ namespace MWMechanics
             return mWorld.getPlayerPtr();
 
         if (key.isDynamic())
-            return mWorld.mWorldModel.getDynamicNativePtr(key);
+            return mWorld.getWorldModel().getDynamicNativePtr(key);
 
         // Native actor records carry the same RefNum that the world model
         // registers for resident references. Resolve those through the
         // registry first; scanning every resident cell for every actor would
         // make the low-process pass quadratic in a content-sized world.
-        if (const ESM4::ActorCharacter* reference = mWorld.mStore.get<ESM4::ActorCharacter>().search(key))
-            return mWorld.mWorldModel.getPtr(reference->mId);
-        if (const ESM4::ActorCreature* reference = mWorld.mStore.get<ESM4::ActorCreature>().search(key))
-            return mWorld.mWorldModel.getPtr(reference->mId);
-        if (const ESM4::Reference* reference = mWorld.mStore.get<ESM4::Reference>().search(key))
-            return mWorld.mWorldModel.getPtr(reference->mId);
+        if (const ESM4::ActorCharacter* reference = mWorld.getStore().get<ESM4::ActorCharacter>().search(key))
+            return mWorld.getWorldModel().getPtr(reference->mId);
+        if (const ESM4::ActorCreature* reference = mWorld.getStore().get<ESM4::ActorCreature>().search(key))
+            return mWorld.getWorldModel().getPtr(reference->mId);
+        if (const ESM4::Reference* reference = mWorld.getStore().get<ESM4::Reference>().search(key))
+            return mWorld.getWorldModel().getPtr(reference->mId);
 
-        const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
+        const ESM::FormKeyResolver resolver(mWorld.getContentFiles());
         const std::optional<ESM::FormId> id = resolver.toFormId(key);
         if (!id)
             return {};
@@ -1162,7 +1162,7 @@ namespace MWMechanics
         // only stores that are already resident; ptrFor() remains the explicit
         // force-load path for a destination or an interaction target.
         MWWorld::Ptr result;
-        mWorld.mWorldModel.forEachLoadedCellStore([&](MWWorld::CellStore& cell) {
+        mWorld.getWorldModel().forEachLoadedCellStore([&](MWWorld::CellStore& cell) {
             if (!result.isEmpty() || cell.getState() != MWWorld::CellStore::State_Loaded)
                 return;
             result = cell.search(ESM::RefId(*id));
@@ -1173,7 +1173,7 @@ namespace MWMechanics
     void OblivionAiService::ensureDoorRegionIndex()
     {
         if (mDoorQueryBatch && mDoorRegionIndexValid) return;
-        const auto& service = mWorld.mStore.getOblivionPathgridService();
+        const auto& service = mWorld.getStore().getOblivionPathgridService();
         if (mDoorRegionIndexValid && std::equal(service.graphs().begin(), service.graphs().end(),
                 mDoorGraphGenerations.begin(), mDoorGraphGenerations.end(),
                 [](const auto& graph, const auto& saved) {
@@ -1301,7 +1301,7 @@ namespace MWMechanics
             if (marker == mUnloadedLocationByReference.end()) continue;
             const auto* source = service.graphForCell(door.mCell);
             const auto* destination = service.graphForCell(
-                doorLandingCell(mWorld.mStore, mUnloadedLocations[marker->second].mCell, door.mTeleportPosition));
+                doorLandingCell(mWorld.getStore(), mUnloadedLocations[marker->second].mCell, door.mTeleportPosition));
             if (!source || !destination) continue;
             const auto from = service.nearestEnabledNode(source->pathgridKey(),
                 {door.mPosition.x(), door.mPosition.y(), door.mPosition.z()}, 4096.f);
@@ -1335,8 +1335,8 @@ namespace MWMechanics
                                 mQuestPackageBases[condition.mParameter1.mReferenceKey].insert(base.mFormKey);
                         }
         };
-        indexQuestPackages(mWorld.mStore.get<ESM4::Npc>());
-        indexQuestPackages(mWorld.mStore.get<ESM4::Creature>());
+        indexQuestPackages(mWorld.getStore().get<ESM4::Npc>());
+        indexQuestPackages(mWorld.getStore().get<ESM4::Creature>());
         mUnloadedLocationsByBase.clear();
         mUnloadedLocationsByType.clear();
         mBedsByCell.clear();
@@ -1344,17 +1344,17 @@ namespace MWMechanics
         mUnloadedDoorsByDestinationCell.clear();
         mExteriorGatesByDestination.clear();
 
-        const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
+        const ESM::FormKeyResolver resolver(mWorld.getContentFiles());
         const auto ownerKey = [resolver](const ESM::RefId& owner) {
             if (const ESM::FormId* id = owner.getIf<ESM::FormId>())
                 return resolver.toFormKey(*id);
             return ESM::FormKey{};
         };
         const auto cellForParent = [this](const ESM::RefId& parent, const ESM::FormKey& fallback) {
-            if (const ESM4::Cell* cell = mWorld.mStore.get<ESM4::Cell>().search(parent))
+            if (const ESM4::Cell* cell = mWorld.getStore().get<ESM4::Cell>().search(parent))
                 return cell->mFormKey;
             if (!fallback.isNull())
-                if (const ESM4::Cell* cell = mWorld.mStore.get<ESM4::Cell>().search(fallback))
+                if (const ESM4::Cell* cell = mWorld.getStore().get<ESM4::Cell>().search(fallback))
                     return cell->mFormKey;
             return ESM::FormKey{};
         };
@@ -1371,7 +1371,7 @@ namespace MWMechanics
                     mUnloadedLocationsByType[objectType].push_back(index);
             const auto& placed = mUnloadedLocations.back();
             if (placed.mType == ESM::REC_FURN4)
-                if (const auto* base = mWorld.mStore.search<ESM4::Furniture>(placed.mBase);
+                if (const auto* base = mWorld.getStore().search<ESM4::Furniture>(placed.mBase);
                     base && (base->mActiveMarkerFlags & 0x80000000u))
                     mBedsByCell[placed.mCell].push_back(index);
             if (mUnloadedLocations.back().mType == ESM::REC_DOOR4
@@ -1380,32 +1380,32 @@ namespace MWMechanics
                 mUnloadedDoorsByCell[mUnloadedLocations.back().mCell].push_back(index);
         };
 
-        for (const ESM4::Reference& reference : mWorld.mStore.get<ESM4::Reference>())
+        for (const ESM4::Reference& reference : mWorld.getStore().get<ESM4::Reference>())
         {
             if (reference.mIsMapMarker && !reference.mFullName.empty() && !reference.mFormKey.isNull()
                 && !(reference.mFlags & ESM4::Rec_Deleted))
                 mNamedMapMarkers.push_back(mUnloadedLocations.size());
             UnloadedLocation location{ reference.mFormKey, resolver.toFormKey(reference.mBaseObj),
                 cellForParent(reference.mParent, reference.mParentKey), reference.mPos.asVec3(),
-                static_cast<ESM::RecNameInts>(mWorld.mStore.find(reference.mBaseObj)),
+                static_cast<ESM::RecNameInts>(mWorld.getStore().find(reference.mBaseObj)),
                 (reference.mFlags & (ESM4::Rec_Disabled | ESM4::Rec_Deleted)) == 0, reference.mIsLocked,
                 resolver.toFormKey(reference.mOwner), ESM::RefId(reference.mKey), {}, {} };
             if (location.mType == ESM::REC_DOOR4)
-                location.mKey = MWWorld::oblivionDoorLockKey(mWorld.mStore, reference);
+                location.mKey = MWWorld::oblivionDoorLockKey(mWorld.getStore(), reference);
             location.mTeleportDoor = resolver.toFormKey(reference.mDoor.destDoor);
             location.mTeleportPosition = reference.mDoor.destPos.asVec3();
             location.mRuntimeId = reference.mId;
             location.mOpenByDefault = reference.mOpenByDefault;
             add(std::move(location));
         }
-        for (const ESM4::ActorCharacter& reference : mWorld.mStore.get<ESM4::ActorCharacter>())
+        for (const ESM4::ActorCharacter& reference : mWorld.getStore().get<ESM4::ActorCharacter>())
         {
             add(UnloadedLocation{ reference.mFormKey, resolver.toFormKey(reference.mBaseObj),
                 cellForParent(reference.mParent, reference.mParentKey), reference.mPos.asVec3(), ESM::REC_ACHR4,
                 (reference.mFlags & (ESM4::Rec_Disabled | ESM4::Rec_Deleted)) == 0, false,
                 resolver.toFormKey(reference.mOwner), {}, {}, {} });
         }
-        for (const ESM4::ActorCreature& reference : mWorld.mStore.get<ESM4::ActorCreature>())
+        for (const ESM4::ActorCreature& reference : mWorld.getStore().get<ESM4::ActorCreature>())
         {
             add(UnloadedLocation{ reference.mFormKey, resolver.toFormKey(reference.mBaseObj),
                 cellForParent(reference.mParent, reference.mParentKey), reference.mPos.asVec3(), ESM::REC_ACRE4,
@@ -1429,8 +1429,8 @@ namespace MWMechanics
                 if (marker.mCell.isNull())
                     continue;
                 mUnloadedDoorsByDestinationCell[marker.mCell].push_back(index);
-                const auto* from = mWorld.mStore.search<ESM4::Cell>(door.mCell);
-                const auto* to = mWorld.mStore.search<ESM4::Cell>(marker.mCell);
+                const auto* from = mWorld.getStore().search<ESM4::Cell>(door.mCell);
+                const auto* to = mWorld.getStore().search<ESM4::Cell>(marker.mCell);
                 if (from && to && from->isExterior() && to->isExterior() && from->mParent != to->mParent)
                     mExteriorGatesByDestination[to->mParent].push_back(index);
             }
@@ -1451,18 +1451,18 @@ namespace MWMechanics
     void OblivionAiService::seedActors(std::map<ESM::FormKey, LiveActor>& actors)
     {
         const ESM::FormKey playerKey = ESM::FormKey::dynamic("player", 1);
-        const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
+        const ESM::FormKeyResolver resolver(mWorld.getContentFiles());
         const auto add = [&](const ESM4::ActorCharacter& reference) {
             if (reference.mFormKey.isNull() || reference.mFormKey == playerKey)
                 return;
 
             const ESM::FormKey base = resolver.toFormKey(reference.mBaseObj);
-            const ESM4::Npc* npc = base.isNull() ? nullptr : mWorld.mStore.search<ESM4::Npc>(base);
-            const ESM4::Creature* creature = base.isNull() ? nullptr : mWorld.mStore.search<ESM4::Creature>(base);
+            const ESM4::Npc* npc = base.isNull() ? nullptr : mWorld.getStore().search<ESM4::Npc>(base);
+            const ESM4::Creature* creature = base.isNull() ? nullptr : mWorld.getStore().search<ESM4::Creature>(base);
             if (npc == nullptr && creature == nullptr)
                 return;
 
-            const ESM4::Cell* cell = mWorld.mStore.get<ESM4::Cell>().search(reference.mParent);
+            const ESM4::Cell* cell = mWorld.getStore().get<ESM4::Cell>().search(reference.mParent);
             if (cell == nullptr || cell->mFormKey.isNull())
                 return;
 
@@ -1494,9 +1494,9 @@ namespace MWMechanics
                 placed.mRootEnabledByDefault = (reference.mFlags & ESM4::Rec_Disabled) == 0;
         };
 
-        for (const ESM4::ActorCharacter& reference : mWorld.mStore.get<ESM4::ActorCharacter>())
+        for (const ESM4::ActorCharacter& reference : mWorld.getStore().get<ESM4::ActorCharacter>())
             add(reference);
-        for (const ESM4::ActorCreature& reference : mWorld.mStore.get<ESM4::ActorCreature>())
+        for (const ESM4::ActorCreature& reference : mWorld.getStore().get<ESM4::ActorCreature>())
             add(reference);
     }
 
@@ -1560,10 +1560,10 @@ namespace MWMechanics
         // the reciprocal runtime relation instead.
         ESM::FormKey persistedLastRiddenHorse;
         const ESM::RefNum refNum = actor.getCellRef().getRefNum();
-        if (const ESM4::ActorCharacter* reference = mWorld.mStore.get<ESM4::ActorCharacter>().search(refNum))
+        if (const ESM4::ActorCharacter* reference = mWorld.getStore().get<ESM4::ActorCharacter>().search(refNum))
             persistedLastRiddenHorse = reference->mHorseKey;
         if (persistedLastRiddenHorse.isNull())
-            if (const ESM4::ActorCreature* reference = mWorld.mStore.get<ESM4::ActorCreature>().search(refNum))
+            if (const ESM4::ActorCreature* reference = mWorld.getStore().get<ESM4::ActorCreature>().search(refNum))
                 persistedLastRiddenHorse = reference->mHorseKey;
         // XHRS is the serialized fallback.  A native mount/dismount can be
         // newer than the reference record during the current session, so a
@@ -1642,7 +1642,7 @@ namespace MWMechanics
 
     const ESM4::AIPackage* OblivionAiService::package(const ESM::FormKey& key) const
     {
-        return key.isNull() ? nullptr : mWorld.mStore.search<ESM4::AIPackage>(key);
+        return key.isNull() ? nullptr : mWorld.getStore().search<ESM4::AIPackage>(key);
     }
 
     std::optional<ESM4::PackageCandidate> OblivionAiService::packageCandidate(
@@ -1708,9 +1708,9 @@ namespace MWMechanics
     {
         std::vector<ESM4::PackageCandidate> result;
         std::span<const ESM::FormKey> keys;
-        if (const ESM4::Npc* npc = mWorld.mStore.search<ESM4::Npc>(base))
+        if (const ESM4::Npc* npc = mWorld.getStore().search<ESM4::Npc>(base))
             keys = npc->mAIPackageKeys;
-        else if (const ESM4::Creature* creature = mWorld.mStore.search<ESM4::Creature>(base))
+        else if (const ESM4::Creature* creature = mWorld.getStore().search<ESM4::Creature>(base))
             keys = creature->mAIPackageKeys;
 
         result.reserve(keys.size());
@@ -1739,12 +1739,12 @@ namespace MWMechanics
         ESM4::RuntimeActorAiState snapshot = live.mState;
         if (!boundTarget.isNull())
             snapshot.mTarget = ESM4::runtimeReferenceKey(boundTarget);
-        const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
+        const ESM::FormKeyResolver resolver(mWorld.getContentFiles());
         const auto cellForParent = [this](const ESM::RefId& parent, const ESM::FormKey& fallback) {
-            if (const ESM4::Cell* cell = mWorld.mStore.get<ESM4::Cell>().search(parent))
+            if (const ESM4::Cell* cell = mWorld.getStore().get<ESM4::Cell>().search(parent))
                 return cell->mFormKey;
             if (!fallback.isNull())
-                if (const ESM4::Cell* cell = mWorld.mStore.get<ESM4::Cell>().search(fallback))
+                if (const ESM4::Cell* cell = mWorld.getStore().get<ESM4::Cell>().search(fallback))
                     return cell->mFormKey;
             return ESM::FormKey{};
         };
@@ -1759,7 +1759,7 @@ namespace MWMechanics
                                                                    : found->second.mState.mLastValidCell,
                     found->second.mState.mLastValidPosition.asVec3(),
                     found->second.mState.mBase.isNull() ? ESM::REC_REFR4
-                                                        : mWorld.mStore.search<ESM4::Creature>(found->second.mState.mBase)
+                                                        : mWorld.getStore().search<ESM4::Creature>(found->second.mState.mBase)
                             != nullptr
                         ? ESM::REC_ACRE4
                         : ESM::REC_ACHR4 };
@@ -1774,23 +1774,23 @@ namespace MWMechanics
                 return StableLocation{ actorKey(loaded), baseKey(loaded), cellKey(loaded), loaded.getRefData().getPosition().asVec3(),
                     static_cast<ESM::RecNameInts>(loaded.getClass().getType()) };
 
-            if (const ESM4::ActorCharacter* reference = mWorld.mStore.get<ESM4::ActorCharacter>().search(key))
+            if (const ESM4::ActorCharacter* reference = mWorld.getStore().get<ESM4::ActorCharacter>().search(key))
             {
                 const ESM::FormKey base = resolver.toFormKey(reference->mBaseObj);
                 return StableLocation{ key, base, cellForParent(reference->mParent, reference->mParentKey),
                     reference->mPos.asVec3(), ESM::REC_ACHR4 };
             }
-            if (const ESM4::ActorCreature* reference = mWorld.mStore.get<ESM4::ActorCreature>().search(key))
+            if (const ESM4::ActorCreature* reference = mWorld.getStore().get<ESM4::ActorCreature>().search(key))
             {
                 const ESM::FormKey base = resolver.toFormKey(reference->mBaseObj);
                 return StableLocation{ key, base, cellForParent(reference->mParent, reference->mParentKey),
                     reference->mPos.asVec3(), ESM::REC_ACRE4 };
             }
-            if (const ESM4::Reference* reference = mWorld.mStore.get<ESM4::Reference>().search(key))
+            if (const ESM4::Reference* reference = mWorld.getStore().get<ESM4::Reference>().search(key))
             {
                 const ESM::FormKey base = resolver.toFormKey(reference->mBaseObj);
                 return StableLocation{ key, base, cellForParent(reference->mParent, reference->mParentKey),
-                    reference->mPos.asVec3(), static_cast<ESM::RecNameInts>(mWorld.mStore.find(reference->mBaseObj)) };
+                    reference->mPos.asVec3(), static_cast<ESM::RecNameInts>(mWorld.getStore().find(reference->mBaseObj)) };
             }
             return std::nullopt;
         };
@@ -1800,13 +1800,13 @@ namespace MWMechanics
         context.mHasReference = true;
         context.mHasPlayer = !mWorld.getPlayerPtr().isEmpty();
         context.mResolveGlobal = [this](const ESM::FormKey& key) -> std::optional<double> {
-            const ESM4::GlobalVariable* global = mWorld.mStore.search<ESM4::GlobalVariable>(key);
+            const ESM4::GlobalVariable* global = mWorld.getStore().search<ESM4::GlobalVariable>(key);
             if (global == nullptr || global->mEditorId.empty())
                 return std::nullopt;
             // Native GetGlobalValue reads the fractional clock for GameHour.
             if (Misc::StringUtils::ciEqual(global->mEditorId, "GameHour"))
                 return now().mHour;
-            return static_cast<double>(mWorld.mGlobalVariables[MWWorld::GlobalVariableName(global->mEditorId)].getFloat());
+            return static_cast<double>(MWWorld::Game::globals(mWorld)[MWWorld::GlobalVariableName(global->mEditorId)].getFloat());
         };
         const std::function<std::optional<double>(const ESM::FormKey&)> resolveGlobal = context.mResolveGlobal;
         context.mResolve = [this, snapshot, resolver, locationFor, resolveGlobal](const ESM4::PackageCondition& condition,
@@ -1880,8 +1880,8 @@ namespace MWMechanics
             const auto comparisonLocation = [&]() -> std::optional<StableLocation> {
                 return locationFor(comparisonKey);
             };
-            const ESM4::Npc* npc = mWorld.mStore.search<ESM4::Npc>(subjectLocation->mBase);
-            const ESM4::Creature* creature = mWorld.mStore.search<ESM4::Creature>(subjectLocation->mBase);
+            const ESM4::Npc* npc = mWorld.getStore().search<ESM4::Npc>(subjectLocation->mBase);
+            const ESM4::Creature* creature = mWorld.getStore().search<ESM4::Creature>(subjectLocation->mBase);
             const auto actorValue = [&]() -> ESM4::ConditionValue {
                 if (parameter.mNumber < 0 || parameter.mNumber >= 72)
                     return ESM4::ConditionValue::unsupported();
@@ -1929,7 +1929,7 @@ namespace MWMechanics
                         {
                             const ESM::FormId id = ESM::FormId::fromUint32(item.item);
                             if (const auto definition = MWWorld::OblivionProfileServices::itemDefinition(
-                                    mWorld.mStore, ESM::RefId(id), &mWorld))
+                                    mWorld.getStore(), ESM::RefId(id), &mWorld))
                                 encumbrance += definition->mWeight * ESM4::inventoryItemCount(item);
                         }
                     };
@@ -1991,7 +1991,7 @@ namespace MWMechanics
                 if (itemKey.isNull())
                     return std::optional<ESM4::InventoryItemDefinition>{};
                 const std::optional<ESM::FormId> id = resolver.toFormId(itemKey);
-                return id ? MWWorld::OblivionProfileServices::itemDefinition(mWorld.mStore, ESM::RefId(*id))
+                return id ? MWWorld::OblivionProfileServices::itemDefinition(mWorld.getStore(), ESM::RefId(*id))
                            : std::optional<ESM4::InventoryItemDefinition>{};
             };
             const auto staticIsEquipped = [&](const ESM::FormKey& itemKey) {
@@ -2042,7 +2042,7 @@ namespace MWMechanics
                     const std::optional<ESM::FormId> id = resolver.toFormId(item.mBase);
                     if (!id)
                         continue;
-                    if (const ESM4::Armor* armor = mWorld.mStore.get<ESM4::Armor>().search(ESM::RefId(*id)))
+                    if (const ESM4::Armor* armor = mWorld.getStore().get<ESM4::Armor>().search(ESM::RefId(*id)))
                         result += armor->mData.armor;
                 }
                 return result;
@@ -2061,7 +2061,7 @@ namespace MWMechanics
                 const auto comparison = comparisonLocation();
                 if (!comparison)
                     return ESM4::ConditionValue::missing();
-                if (!sameCoordinateSpace(mWorld.mStore, subjectLocation->mCell, comparison->mCell))
+                if (!sameCoordinateSpace(mWorld.getStore(), subjectLocation->mCell, comparison->mCell))
                     return value(std::numeric_limits<float>::max());
                 return value((subjectLocation->mPosition - comparison->mPosition).length());
             }
@@ -2139,8 +2139,8 @@ namespace MWMechanics
                 return value(!comparisonKey.isNull()
                     && subjectLocation->mReference == ESM4::runtimeReferenceKey(comparisonKey) ? 1.0 : 0.0);
             if (function == "GetInCell")
-                return value(ESM4::cellConditionMatches(mWorld.mStore.get<ESM4::Cell>().search(subjectLocation->mCell),
-                    mWorld.mStore.get<ESM4::Cell>().search(parameterKey)) ? 1.0 : 0.0);
+                return value(ESM4::cellConditionMatches(mWorld.getStore().get<ESM4::Cell>().search(subjectLocation->mCell),
+                    mWorld.getStore().get<ESM4::Cell>().search(parameterKey)) ? 1.0 : 0.0);
             if (function == "GetIsCreature")
                 return value(subjectLocation->mType == ESM::REC_ACRE4 ? 1.0 : 0.0);
             if (function == "IsActor")
@@ -2185,7 +2185,7 @@ namespace MWMechanics
             {
                 if (const MWWorld::Ptr loaded = loadedPtrFor(subjectKey); !loaded.isEmpty())
                     return value(loaded.getCellRef().isLocked() ? 1.0 : 0.0);
-                if (const ESM4::Reference* reference = mWorld.mStore.get<ESM4::Reference>().search(subjectKey))
+                if (const ESM4::Reference* reference = mWorld.getStore().get<ESM4::Reference>().search(subjectKey))
                     return value(reference->mIsLocked ? 1.0 : 0.0);
                 return value(0.0);
             }
@@ -2227,7 +2227,7 @@ namespace MWMechanics
                     return value(gold.isEmpty() ? 0.0 : gold.getCellRef().getCount());
                 }
                 const auto gold = MWWorld::OblivionProfileServices::nativeItemId(
-                    mWorld.mStore, MWWorld::ContainerStore::sGoldId);
+                    mWorld.getStore(), MWWorld::ContainerStore::sGoldId);
                 const auto* id = gold.getIf<ESM::FormId>();
                 return value(id ? staticInventoryCount(resolver.toFormKey(*id)) : 0);
             }
@@ -2403,7 +2403,7 @@ namespace MWMechanics
             }
             if (function == "IsInInterior")
             {
-                const ESM4::Cell* cell = mWorld.mStore.search<ESM4::Cell>(subjectLocation->mCell);
+                const ESM4::Cell* cell = mWorld.getStore().search<ESM4::Cell>(subjectLocation->mCell);
                 return value(cell != nullptr && (cell->mCellFlags & ESM4::CELL_Interior) != 0 ? 1.0 : 0.0);
             }
             if (function == "IsInCombat")
@@ -2455,7 +2455,7 @@ namespace MWMechanics
                 const ESM::FormKey factionKey = condition.mParameter2.mReferenceKey;
                 const ESM4::Cell* cell = parameterKey.isNull()
                     ? nullptr
-                    : mWorld.mStore.search<ESM4::Cell>(parameterKey);
+                    : mWorld.getStore().search<ESM4::Cell>(parameterKey);
                 const std::optional<ESM::FormId> factionId = resolver.toFormId(factionKey);
                 return value(cell != nullptr && factionId && subjectLocation->mCell == parameterKey
                         && MWWorld::Game::getCellOwner(mWorld, *cell) == *factionId
@@ -2466,7 +2466,7 @@ namespace MWMechanics
             {
                 if (!parameter.mIsFormId)
                     return value(0.0);
-                const ESM4::Cell* cell = mWorld.mStore.search<ESM4::Cell>(subjectLocation->mCell);
+                const ESM4::Cell* cell = mWorld.getStore().search<ESM4::Cell>(subjectLocation->mCell);
                 return value(cell != nullptr && cell->mParentKey == parameterKey ? 1.0 : 0.0);
             }
             if (function == "IsPlayersLastRiddenHorse")
@@ -2486,7 +2486,7 @@ namespace MWMechanics
     {
         if (mSimulationNow)
             return *mSimulationNow;
-        const ESM::EpochTimeStamp stamp = mWorld.mTimeManager->getEpochTimeStamp();
+        const ESM::EpochTimeStamp stamp = mWorld.getTimeManager()->getEpochTimeStamp();
         return { stamp.mYear, stamp.mMonth, stamp.mDay, stamp.mGameHour };
     }
 
@@ -2534,7 +2534,7 @@ namespace MWMechanics
             return {};
         if (MWWorld::Ptr result = loadedPtrFor(key); !result.isEmpty())
             return result;
-        const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
+        const ESM::FormKeyResolver resolver(mWorld.getContentFiles());
         const std::optional<ESM::FormId> id = resolver.toFormId(key);
         if (!id)
             return {};
@@ -2553,23 +2553,23 @@ namespace MWMechanics
         // authored dummy group into the actual runtime cell. Metadata retains
         // the authored group for provenance; force-load the resolved parent.
         ESM::RefId resolvedParent;
-        if (const auto* reference = mWorld.mStore.get<ESM4::ActorCharacter>().search(key))
+        if (const auto* reference = mWorld.getStore().get<ESM4::ActorCharacter>().search(key))
             resolvedParent = reference->mParent;
-        else if (const auto* creature = mWorld.mStore.get<ESM4::ActorCreature>().search(key))
+        else if (const auto* creature = mWorld.getStore().get<ESM4::ActorCreature>().search(key))
             resolvedParent = creature->mParent;
-        else if (const auto* object = mWorld.mStore.get<ESM4::Reference>().search(key))
+        else if (const auto* object = mWorld.getStore().get<ESM4::Reference>().search(key))
             resolvedParent = object->mParent;
         if (!resolvedParent.empty())
         {
-            auto& cell = mWorld.mWorldModel.getCell(resolvedParent);
+            auto& cell = mWorld.getWorldModel().getCell(resolvedParent);
             if (const MWWorld::Ptr result = findPlacedReference(cell); !result.isEmpty())
                 return result;
         }
-        const ESM::FormRecordMetadata* metadata = mWorld.mStore.getFormKeyIndex().resolve(key);
+        const ESM::FormRecordMetadata* metadata = mWorld.getStore().getFormKeyIndex().resolve(key);
         if (metadata != nullptr && metadata->mParent)
             if (const std::optional<ESM::FormId> parent = resolver.toFormId(*metadata->mParent))
             {
-                MWWorld::CellStore& cell = mWorld.mWorldModel.getCell(ESM::RefId(*parent));
+                MWWorld::CellStore& cell = mWorld.getWorldModel().getCell(ESM::RefId(*parent));
                 return findPlacedReference(cell);
             }
         return {};
@@ -2596,7 +2596,7 @@ namespace MWMechanics
 
         std::vector<MWWorld::ConstPtr> candidates;
         const osg::Vec3f origin = actor.getRefData().getPosition().asVec3();
-        const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
+        const ESM::FormKeyResolver resolver(mWorld.getContentFiles());
         const auto baseOf = [&resolver](const MWWorld::ConstPtr& candidate) {
             const ESM::RefId baseId = candidate.getCellRef().getRefId();
             const ESM::FormId* id = baseId.getIf<ESM::FormId>();
@@ -2622,13 +2622,13 @@ namespace MWMechanics
         if (actor.isInCell())
         {
             collect(*actor.getCell());
-            mWorld.mWorldModel.forEachLoadedCellStore([&](MWWorld::CellStore& cell) {
+            mWorld.getWorldModel().forEachLoadedCellStore([&](MWWorld::CellStore& cell) {
                 if (&cell != actor.getCell())
                     collect(cell);
             });
         }
         else
-            mWorld.mWorldModel.forEachLoadedCellStore([&](MWWorld::CellStore& cell) { collect(cell); });
+            mWorld.getWorldModel().forEachLoadedCellStore([&](MWWorld::CellStore& cell) { collect(cell); });
 
         std::sort(candidates.begin(), candidates.end(), [&](const MWWorld::ConstPtr& left,
                                                                 const MWWorld::ConstPtr& right) {
@@ -2909,12 +2909,12 @@ namespace MWMechanics
         else
         {
             const ESM4::Npc* npc = !actor.isEmpty() && actor.getClass().getType() == ESM::REC_NPC_4
-                ? actor.get<ESM4::Npc>()->mBase : mWorld.mStore.search<ESM4::Npc>(base);
+                ? actor.get<ESM4::Npc>()->mBase : mWorld.getStore().search<ESM4::Npc>(base);
             if (npc == nullptr)
                 return false;
             race = ESM::RefId(npc->mRace);
         }
-        const auto* definition = mWorld.mStore.get<ESM4::Race>().search(race);
+        const auto* definition = mWorld.getStore().get<ESM4::Race>().search(race);
         return definition && (definition->mRaceFlags & 1) != 0;
     }
 
@@ -2935,12 +2935,12 @@ namespace MWMechanics
         context.mHasReference = true;
         context.mHasPlayer = !mWorld.getPlayerPtr().isEmpty();
         context.mResolveGlobal = [this](const ESM::FormKey& key) -> std::optional<double> {
-            const ESM4::GlobalVariable* global = mWorld.mStore.search<ESM4::GlobalVariable>(key);
+            const ESM4::GlobalVariable* global = mWorld.getStore().search<ESM4::GlobalVariable>(key);
             if (global == nullptr || global->mEditorId.empty())
                 return std::nullopt;
             if (Misc::StringUtils::ciEqual(global->mEditorId, "GameHour"))
                 return now().mHour;
-            return static_cast<double>(mWorld.mGlobalVariables[MWWorld::GlobalVariableName(global->mEditorId)].getFloat());
+            return static_cast<double>(MWWorld::Game::globals(mWorld)[MWWorld::GlobalVariableName(global->mEditorId)].getFloat());
         };
         const auto resolveGlobal = context.mResolveGlobal;
         context.mResolve = [this, actor, target, &live, resolveGlobal, dialogue](const ESM4::PackageCondition& condition,
@@ -3126,7 +3126,7 @@ namespace MWMechanics
             if (function == "IsInDangerousWater")
                 return value(MWWorld::oblivionActorInDangerousWater(mWorld, subjectPtr));
             if (function == "IsSwimming")
-                return mWorld.mPhysics ? value(mWorld.isSwimming(subjectPtr)) : ESM4::ConditionValue::missing();
+                return MWWorld::Game::physics(mWorld) ? value(mWorld.isSwimming(subjectPtr)) : ESM4::ConditionValue::missing();
             if (function == "GetDead")
                 return value(nativeStats().isDead() ? 1.0 : 0.0);
             if (function == "GetIsCreature")
@@ -3259,7 +3259,7 @@ namespace MWMechanics
                 if (parameterKey.isNull())
                     return value(0.0);
                 std::int32_t count = 0;
-                mWorld.mWorldModel.forEachLoadedCellStore([&](MWWorld::CellStore& cell) {
+                mWorld.getWorldModel().forEachLoadedCellStore([&](MWWorld::CellStore& cell) {
                     cell.forEachConst([&](const MWWorld::ConstPtr& candidate) {
                         if (!nativeActor(candidate) || baseKey(candidate) != parameterKey)
                             return true;
@@ -3399,8 +3399,8 @@ namespace MWMechanics
                     && actorKey(subjectPtr) == ESM4::runtimeReferenceKey(comparisonKey) ? 1.0 : 0.0);
             }
             if (function == "GetInCell")
-                return value(ESM4::cellConditionMatches(mWorld.mStore.get<ESM4::Cell>().search(cellKey(subjectPtr)),
-                    mWorld.mStore.get<ESM4::Cell>().search(parameterKey)) ? 1.0 : 0.0);
+                return value(ESM4::cellConditionMatches(mWorld.getStore().get<ESM4::Cell>().search(cellKey(subjectPtr)),
+                    mWorld.getStore().get<ESM4::Cell>().search(parameterKey)) ? 1.0 : 0.0);
             if (function == "GetDayofWeek")
                 return value(ESM4::calendarDayOfWeek(now()));
             if (function == "IsPlayerInJail")
@@ -3441,11 +3441,11 @@ namespace MWMechanics
             {
                 const ESM::FormKey factionKey = condition.mParameter2.mReferenceKey;
                 const ESM::FormKey currentCell = cellKey(subjectPtr);
-                const ESM4::Cell* cell = parameterKey.isNull() ? nullptr : mWorld.mStore.search<ESM4::Cell>(parameterKey);
+                const ESM4::Cell* cell = parameterKey.isNull() ? nullptr : mWorld.getStore().search<ESM4::Cell>(parameterKey);
                 if (cell == nullptr || factionKey.isNull() || currentCell != parameterKey)
                     return value(0.0);
                 const std::optional<ESM::FormId> factionId
-                    = ESM::FormKeyResolver(mWorld.mContentFiles).toFormId(factionKey);
+                    = ESM::FormKeyResolver(mWorld.getContentFiles()).toFormId(factionKey);
                 return value(factionId && MWWorld::Game::getCellOwner(mWorld, *cell) == *factionId ? 1.0 : 0.0);
             }
             if (function == "GetInWorldspace")
@@ -3603,10 +3603,10 @@ namespace MWMechanics
             || record.mLocationData.mReferenceKey != record.mTargetData.mReferenceKey)
             return false;
         const auto& key = record.mTargetData.mReferenceKey;
-        const auto* ref = mWorld.mStore.search<ESM4::Reference>(key);
+        const auto* ref = mWorld.getStore().search<ESM4::Reference>(key);
         if (!ref || (ref->mFlags & (ESM4::Rec_Disabled | ESM4::Rec_Deleted)) != ESM4::Rec_Disabled)
             return false;
-        const auto* activator = mWorld.mStore.search<ESM4::Activator>(ref->mBaseKey);
+        const auto* activator = mWorld.getStore().search<ESM4::Activator>(ref->mBaseKey);
         if (!activator || (activator->mFlags & ESM4::Rec_Deleted) || !activator->mScriptId.isZeroOrUnset())
             return false;
         if (const auto* saved = savedReferenceState(key); saved && saved->mDeleted)
@@ -3622,8 +3622,8 @@ namespace MWMechanics
         const auto* current = package(live.mState.mPackage);
         if (!current)
             return;
-        if (!searchesForCreatureGroup(mWorld.mStore, *current)
-            && !wandersNearPositionMarker(mWorld.mStore, *current))
+        if (!searchesForCreatureGroup(mWorld.getStore(), *current)
+            && !wandersNearPositionMarker(mWorld.getStore(), *current))
         {
             if (current->mLocationData.mKind != ESM4::PackageLocationKind::NearReference)
                 return;
@@ -3648,7 +3648,7 @@ namespace MWMechanics
     {
         using StableLocation = UnloadedLocation;
 
-        const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
+        const ESM::FormKeyResolver resolver(mWorld.getContentFiles());
         const auto ownerKey = [resolver](const ESM::RefId& owner) {
             if (const ESM::FormId* id = owner.getIf<ESM::FormId>())
                 return resolver.toFormKey(*id);
@@ -3662,7 +3662,7 @@ namespace MWMechanics
                 return StableLocation{ key, found->second.mState.mBase,
                     found->second.mState.mCell, found->second.mState.mLastValidPosition.asVec3(),
                     found->second.mState.mBase.isNull() ? ESM::REC_REFR4
-                                                        : mWorld.mStore.search<ESM4::Creature>(found->second.mState.mBase)
+                                                        : mWorld.getStore().search<ESM4::Creature>(found->second.mState.mBase)
                             != nullptr
                         ? ESM::REC_ACRE4
                         : ESM::REC_ACHR4,
@@ -3677,7 +3677,7 @@ namespace MWMechanics
                 return mUnloadedLocations[found->second];
             return std::nullopt;
         };
-        const bool searchForLivingCreatures = searchesForCreatureGroup(mWorld.mStore, record);
+        const bool searchForLivingCreatures = searchesForCreatureGroup(mWorld.getStore(), record);
         const auto findObject = [&](const ESM::FormKey& base, std::optional<std::uint32_t> objectType)
             -> std::optional<StableLocation> {
             const auto matches = [&](const StableLocation& candidate) {
@@ -3801,7 +3801,7 @@ namespace MWMechanics
                 return std::nullopt;
             // Barracks shifts can specify a room marker with no search radius.
             // The room bounds the search in that case.
-            const auto* cell = mWorld.mStore.search<ESM4::Cell>(centre.mCell);
+            const auto* cell = mWorld.getStore().search<ESM4::Cell>(centre.mCell);
             if (radius < 0.f || (radius == 0.f && (!cell || cell->isExterior())))
                 return std::nullopt;
             std::set<ESM::FormKey> occupied;
@@ -3840,7 +3840,7 @@ namespace MWMechanics
             || record.mPackageType == ESM4::AIPackageType::Accompany
             || record.mPackageType == ESM4::AIPackageType::Pursue;
         const bool escort = record.mPackageType == ESM4::AIPackageType::Escort
-            && !carriesEscortDelivery(mWorld.mStore, record);
+            && !carriesEscortDelivery(mWorld.getStore(), record);
         // A target names a threat to flee from. Location-only flee packages
         // instead name a place of safety and use the normal location route.
         const bool flee = record.mPackageType == ESM4::AIPackageType::FleeNotCombat
@@ -3850,7 +3850,7 @@ namespace MWMechanics
         std::optional<StableLocation> target;
         if (followLike || escort || flee || targetFallback)
             target = targetFor(record.mTargetData);
-        if (!target && !live.mState.mTarget.isNull() && !carriesEscortDelivery(mWorld.mStore, record))
+        if (!target && !live.mState.mTarget.isNull() && !carriesEscortDelivery(mWorld.getStore(), record))
             target = locationFor(live.mState.mTarget);
         if (target)
         {
@@ -3877,7 +3877,7 @@ namespace MWMechanics
         };
         const auto graphDestination = [&](const ESM::FormKey& cell, std::uint64_t generation)
             -> std::optional<osg::Vec3f> {
-            const ESM4::PathgridService& service = mWorld.mStore.getOblivionPathgridService();
+            const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
             const ESM4::PathgridGraph* graph = service.graphForCell(cell);
             if (graph == nullptr || graph->nodeCount() == 0)
                 return std::nullopt;
@@ -3927,7 +3927,7 @@ namespace MWMechanics
         {
             if (!target)
                 return std::nullopt;
-            const ESM4::PathgridService& service = mWorld.mStore.getOblivionPathgridService();
+            const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
             const ESM4::PathgridGraph* graph = service.graphForCell(live.mState.mCell);
             if (graph == nullptr)
                 return std::nullopt;
@@ -4018,7 +4018,7 @@ namespace MWMechanics
                     return origin;
                 }
             }
-            const ESM4::PathgridGraph* graph = mWorld.mStore.getOblivionPathgridService().graphForCell(centreCell);
+            const ESM4::PathgridGraph* graph = mWorld.getStore().getOblivionPathgridService().graphForCell(centreCell);
             if (graph == nullptr)
             {
                 const bool implicitEditorLocation = record.mLocationData.mKind == ESM4::PackageLocationKind::EditorLocation
@@ -4041,13 +4041,13 @@ namespace MWMechanics
                 if (radius <= 0.f || distanceSquared(origin, { point.mX, point.mY, point.mZ }) <= radius * radius)
                     candidates.push_back(node);
             }
-            restrictWanderToReferenceRoom(mWorld.mStore, record.mLocationData, *graph, origin, candidates);
+            restrictWanderToReferenceRoom(mWorld.getStore(), record.mLocationData, *graph, origin, candidates);
             if (candidates.empty())
             {
                 // Sparse exterior grids may omit the small area around a marker.
                 // Use the closest enabled point so the actor can still travel there.
-                const auto* cell = mWorld.mStore.get<ESM4::Cell>().search(centreCell);
-                if (cell && cell->isExterior() && wandersNearPositionMarker(mWorld.mStore, record))
+                const auto* cell = mWorld.getStore().get<ESM4::Cell>().search(centreCell);
+                if (cell && cell->isExterior() && wandersNearPositionMarker(mWorld.getStore(), record))
                     if (const auto nearest = graph->nearestEnabledNode({ origin.x(), origin.y(), origin.z() }))
                         candidates.push_back(*nearest);
             }
@@ -4134,7 +4134,7 @@ namespace MWMechanics
                         live.mState.mTarget = reference->mReference;
                         live.mState.mTargetBase = reference->mBase;
                     }
-                    if (const auto landing = escortDoorLanding(mWorld.mStore, resolver, record, live.mDestinationCell))
+                    if (const auto landing = escortDoorLanding(mWorld.getStore(), resolver, record, live.mDestinationCell))
                         return landing;
                     return reference->mPosition;
                 }
@@ -4323,7 +4323,7 @@ namespace MWMechanics
         // A package completion script may reveal its target after the actor approaches it.
         if (approachesDisabledActivator(record))
             return resolveUnloadedDestination(record, live);
-        if (findsReferenceWithoutFixedLocation(record) || searchesForCreatureGroup(mWorld.mStore, record))
+        if (findsReferenceWithoutFixedLocation(record) || searchesForCreatureGroup(mWorld.getStore(), record))
         {
             const auto destination = resolveUnloadedDestination(record, live);
             targetKey = live.mState.mTarget;
@@ -4335,7 +4335,7 @@ namespace MWMechanics
         {
             // Walk the normal package route to a floor node within reach of the cupboard.
             const auto position = source.getRefData().getPosition().asVec3();
-            const auto* graph = mWorld.mStore.getOblivionPathgridService().graphForCell(live.mState.mCell);
+            const auto* graph = mWorld.getStore().getOblivionPathgridService().graphForCell(live.mState.mCell);
             const auto node = graph->nearestEnabledNode({position.x(), position.y(), position.z()}, mWorld.getMaxActivationDistance());
             const auto point = graph->worldPoint(*node);
             targetKey = source.getCellRef().getFormKey();
@@ -4346,7 +4346,7 @@ namespace MWMechanics
             || record.mPackageType == ESM4::AIPackageType::Accompany
             || record.mPackageType == ESM4::AIPackageType::Pursue;
         const bool escort = record.mPackageType == ESM4::AIPackageType::Escort
-            && !carriesEscortDelivery(mWorld.mStore, record);
+            && !carriesEscortDelivery(mWorld.getStore(), record);
         const bool flee = record.mPackageType == ESM4::AIPackageType::FleeNotCombat
             && record.mTargetData.mKind != ESM4::PackageTargetKind::None;
         const bool targetFallback = record.mPackageType == ESM4::AIPackageType::Find
@@ -4361,7 +4361,7 @@ namespace MWMechanics
             if (owner.empty())
                 return true;
 
-            const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
+            const ESM::FormKeyResolver resolver(mWorld.getContentFiles());
             const ESM::FormKey ownerKey = owner.getIf<ESM::FormId>() != nullptr
                 ? resolver.toFormKey(*owner.getIf<ESM::FormId>())
                 : ESM::FormKey{};
@@ -4417,7 +4417,7 @@ namespace MWMechanics
             -> std::optional<osg::Vec3f> {
             if (destinationCell.isNull())
                 return std::nullopt;
-            const ESM4::PathgridService& service = mWorld.mStore.getOblivionPathgridService();
+            const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
             const ESM4::PathgridGraph* graph = service.graphForCell(destinationCell);
             if (graph == nullptr || graph->nodeCount() == 0)
                 return std::nullopt;
@@ -4479,7 +4479,7 @@ namespace MWMechanics
             const MWWorld::Ptr threat = ptrFor(targetKey);
             if (threat.isEmpty())
                 return std::nullopt;
-            const ESM4::PathgridService& service = mWorld.mStore.getOblivionPathgridService();
+            const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
             const ESM4::PathgridGraph* graph = service.graphForCell(live.mState.mCell);
             if (graph == nullptr)
                 return std::nullopt;
@@ -4547,7 +4547,7 @@ namespace MWMechanics
             if (const auto node = chooseWanderNode(actor, record, live))
             {
                 const ESM4::PathgridGraph* graph
-                    = mWorld.mStore.getOblivionPathgridService().graph(node->mPathgrid);
+                    = mWorld.getStore().getOblivionPathgridService().graph(node->mPathgrid);
                 if (graph != nullptr)
                 {
                     live.mDestinationCell = graph->cellKey();
@@ -4555,7 +4555,7 @@ namespace MWMechanics
                     return osg::Vec3f(point.mX, point.mY, point.mZ);
                 }
             }
-            if (wandersNearPositionMarker(mWorld.mStore, record))
+            if (wandersNearPositionMarker(mWorld.getStore(), record))
                 return resolveUnloadedDestination(record, live);
             // A cell without a native graph is a valid idle wander state only
             // when the package has no external centre. An explicit, unresolved
@@ -4627,8 +4627,8 @@ namespace MWMechanics
                         live.mState.mTargetBase = baseKey(*reference);
                     }
                     if (escort)
-                        if (const auto landing = escortDoorLanding(mWorld.mStore,
-                                ESM::FormKeyResolver(mWorld.mContentFiles), record, live.mDestinationCell))
+                        if (const auto landing = escortDoorLanding(mWorld.getStore(),
+                                ESM::FormKeyResolver(mWorld.getContentFiles()), record, live.mDestinationCell))
                             return landing;
                     return reference->getRefData().getPosition().asVec3();
                 }
@@ -4718,7 +4718,7 @@ namespace MWMechanics
     bool OblivionAiService::prepareDoorRoute(LiveActor& live, const ESM4::PathgridNodeKey& start,
         const ESM::FormKey& destinationCell, const MWWorld::Ptr* actor)
     {
-        const auto& service = mWorld.mStore.getOblivionPathgridService();
+        const auto& service = mWorld.getStore().getOblivionPathgridService();
         const auto* source = service.graph(start.mPathgrid);
         const auto* destination = service.graphForCell(destinationCell);
         if (!source || source->cellKey() != live.mState.mCell || !source->contains(start.mNode)
@@ -4952,7 +4952,7 @@ namespace MWMechanics
                 || ((live.mState.mPackageType == ESM4::AIPackageType::Follow
                         || live.mState.mPackageType == ESM4::AIPackageType::Accompany)
                     && !loadedPtrFor(live.mState.mTarget).isEmpty()))
-            && sameCoordinateSpace(mWorld.mStore, live.mState.mCell, destinationCell)
+            && sameCoordinateSpace(mWorld.getStore(), live.mState.mCell, destinationCell)
             && prepareContinuousRoute(destination, {}))
         {
             // The resident navmesh can span an exterior grid line even
@@ -4967,7 +4967,7 @@ namespace MWMechanics
             return true;
         }
 
-        const ESM4::PathgridService& service = mWorld.mStore.getOblivionPathgridService();
+        const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
         const ESM4::PathgridGraph* graph = service.graphForCell(live.mState.mCell);
         if (graph == nullptr)
             return hasContinuousRoute || ((destinationCell.isNull() || destinationCell == live.mState.mCell)
@@ -4976,7 +4976,7 @@ namespace MWMechanics
         const auto origin = actor.getRefData().getPosition().asVec3();
         auto start = service.nearestEnabledNode(graph->pathgridKey(), { origin.x(), origin.y(), origin.z() }, 2048.f);
         if (start && sameCell && !hasContinuousRoute && !actor.getCell()->isExterior()
-            && live.mState.mPackageType == ESM4::AIPackageType::Travel && mWorld.mPhysics->isOnGround(actor))
+            && live.mState.mPackageType == ESM4::AIPackageType::Travel && MWWorld::Game::physics(mWorld)->isOnGround(actor))
         {
             const auto entry = graph->worldPoint(start->mNode);
             const osg::Vec3f waypoint(entry.mX, entry.mY, entry.mZ);
@@ -4994,7 +4994,7 @@ namespace MWMechanics
                     && distanceSquared(*surface, waypoint) <= sArrivalTolerance * sArrivalTolerance)
                 {
                     const osg::Vec3f padding(0.f, 0.f, 32.f);
-                    const auto floor = mWorld.mPhysics->castRay(
+                    const auto floor = MWWorld::Game::physics(mWorld)->castRay(
                         *surface + padding, *surface - padding, MWPhysics::CollisionType_World);
                     if (floor.mHit && MWPhysics::isWalkableSlope(floor.mHitNormal))
                     {
@@ -5002,7 +5002,7 @@ namespace MWMechanics
                         for (const float clearance : { 8.f, 16.f, 32.f })
                         {
                             const auto ground = floor.mHitPos + osg::Vec3f(0.f, 0.f, clearance);
-                            if (!mWorld.mPhysics->isActorPlacementClear(actor, ground, ground, halfExtents))
+                            if (!MWWorld::Game::physics(mWorld)->isActorPlacementClear(actor, ground, ground, halfExtents))
                                 continue;
                             mWorld.moveObject(actor, ground);
                             synchronizeIdentity(live, actor);
@@ -5243,7 +5243,7 @@ namespace MWMechanics
             return false;
         }
 
-        const ESM4::PathgridService& service = mWorld.mStore.getOblivionPathgridService();
+        const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
         const osg::Vec3f position = live.mState.mLastValidPosition.asVec3();
         const ESM4::PathgridGraph* graph = service.graphForCell(live.mState.mCell);
         const ESM::FormKey destinationCell
@@ -5320,7 +5320,7 @@ namespace MWMechanics
         const bool findMovingReference = findsReferenceWithoutFixedLocation(current);
         if (type != ESM4::AIPackageType::Follow && type != ESM4::AIPackageType::Accompany
             && type != ESM4::AIPackageType::Pursue && type != ESM4::AIPackageType::Escort && !travelToReference
-            && !wandersAtReference(current) && !findMovingReference && !searchesForCreatureGroup(mWorld.mStore, current))
+            && !wandersAtReference(current) && !findMovingReference && !searchesForCreatureGroup(mWorld.getStore(), current))
             return false;
         const bool followBlockedAtDoor = type == ESM4::AIPackageType::Follow && isOblivionDoorInterruption(live.mState);
         // Finish an ongoing transition. Find can abandon an approach, and a
@@ -5401,7 +5401,7 @@ namespace MWMechanics
         {
             // A delivery's authored point can be offset from the courier's feet.
             const auto* current = package(live.mState.mPackage);
-            return current && carriesEscortDelivery(mWorld.mStore, *current) ? sArrivalTolerance : 0.f;
+            return current && carriesEscortDelivery(mWorld.getStore(), *current) ? sArrivalTolerance : 0.f;
         }
         if (live.mState.mPackageType == ESM4::AIPackageType::Eat)
         {
@@ -5422,8 +5422,8 @@ namespace MWMechanics
                 return 128.f;
             // A chair origin can be above the floor and inside its collision mesh.
             // Let the chair's entry animation take over from within activation range.
-            const auto* ref = mWorld.mStore.search<ESM4::Reference>(current->mLocationData.mReferenceKey);
-            const auto* chair = ref ? mWorld.mStore.search<ESM4::Furniture>(ref->mBaseKey) : nullptr;
+            const auto* ref = mWorld.getStore().search<ESM4::Reference>(current->mLocationData.mReferenceKey);
+            const auto* chair = ref ? mWorld.getStore().search<ESM4::Furniture>(ref->mBaseKey) : nullptr;
             return chair && (chair->mActiveMarkerFlags & 0x40000000u) ? sArrivalTolerance : 0.f;
         }
         return current && live.mState.mPackageType == ESM4::AIPackageType::Travel
@@ -5436,7 +5436,7 @@ namespace MWMechanics
         // Offscreen diners can share a pathgrid node. Keep the package and its
         // action state when placing them back in the occupied dining area.
         if (live.mState.mPackageType != ESM4::AIPackageType::Eat || !live.mState.mHasDestination
-            || actor.getType() != ESM::REC_NPC_4 || !mWorld.mPhysics)
+            || actor.getType() != ESM::REC_NPC_4 || !MWWorld::Game::physics(mWorld))
             return position;
         const float radius = travelArrivalRadius(live);
         const auto inArea = [&](const osg::Vec3f& feet) {
@@ -5450,7 +5450,7 @@ namespace MWMechanics
             return position;
         // Placement adjusts a resident transform. Cell transitions belong to
         // the package route and cannot run inside the actor update iteration.
-        const auto* cell = mWorld.mStore.search<ESM4::Cell>(live.mState.mCell);
+        const auto* cell = mWorld.getStore().search<ESM4::Cell>(live.mState.mCell);
         if (!cell)
             return position;
         if (cell->isExterior())
@@ -5468,8 +5468,8 @@ namespace MWMechanics
         if (live.mState.mPackageType != ESM4::AIPackageType::Follow
             && live.mState.mPackageType != ESM4::AIPackageType::Accompany)
             return position;
-        if (!actor.isInCell() || !actor.getClass().isNpc() || !mWorld.mPhysics
-            || !mWorld.mWorldScene->isCellActive(*actor.getCell()))
+        if (!actor.isInCell() || !actor.getClass().isNpc() || !MWWorld::Game::physics(mWorld)
+            || !MWWorld::Game::scene(mWorld)->isCellActive(*actor.getCell()))
             return position;
 
         // Waiting can bring several followers to the same pathgrid node.
@@ -5486,9 +5486,9 @@ namespace MWMechanics
 
     float OblivionAiService::unloadedMovementSpeed(const LiveActor& live) const
     {
-        const ESM4::Npc* npc = mWorld.mStore.search<ESM4::Npc>(live.mState.mBase);
+        const ESM4::Npc* npc = mWorld.getStore().search<ESM4::Npc>(live.mState.mBase);
         const ESM4::Creature* creature = npc == nullptr
-            ? mWorld.mStore.search<ESM4::Creature>(live.mState.mBase)
+            ? mWorld.getStore().search<ESM4::Creature>(live.mState.mBase)
             : nullptr;
         if (npc == nullptr && creature == nullptr)
             return 0.f;
@@ -5503,7 +5503,7 @@ namespace MWMechanics
                     continue;
                 const ESM::FormId id = ESM::FormId::fromUint32(item.item);
                 const auto definition = MWWorld::OblivionProfileServices::itemDefinition(
-                    mWorld.mStore, ESM::RefId(id), &mWorld);
+                    mWorld.getStore(), ESM::RefId(id), &mWorld);
                 if (definition)
                     encumbrance += definition->mWeight * static_cast<float>(ESM4::inventoryItemCount(item));
             }
@@ -5538,7 +5538,7 @@ namespace MWMechanics
             return false;
         const auto playerCell = cellKey(player);
         const auto sameSpace = [&](const ESM::FormKey& left, const ESM::FormKey& right) {
-            return sameCoordinateSpace(mWorld.mStore, left, right);
+            return sameCoordinateSpace(mWorld.getStore(), left, right);
         };
         if (sameSpace(state.mCell, playerCell))
         {
@@ -5580,7 +5580,7 @@ namespace MWMechanics
         if (live.mRoute.empty() && !live.mRouteDoor && !live.mLastRouteFailure.empty())
             return false;
 
-        const ESM4::PathgridService& service = mWorld.mStore.getOblivionPathgridService();
+        const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
         const float speed = movementSpeed ? *movementSpeed : unloadedMovementSpeed(live);
         float remaining = std::max(0.f, duration) * speed;
         auto moveToward = [&](const osg::Vec3f& destination) {
@@ -5724,8 +5724,8 @@ namespace MWMechanics
 
     bool OblivionAiService::prepareEscortCompletion(LiveActor& live, const ESM4::AIPackage& package, bool arrived)
     {
-        const bool groundDelivery = dropsIngredientAtMarker(mWorld.mStore, package);
-        if (!groundDelivery && !deliversToContainer(mWorld.mStore, package))
+        const bool groundDelivery = dropsIngredientAtMarker(mWorld.getStore(), package);
+        if (!groundDelivery && !deliversToContainer(mWorld.getStore(), package))
             return true;
         if (!arrived)
         {
@@ -5786,7 +5786,7 @@ namespace MWMechanics
     {
         auto& state = live.mState;
         if (state.mTarget.isNull() || state.mPhase == ESM4::PackagePhase::Door
-            || !searchesForCreatureGroup(mWorld.mStore, record))
+            || !searchesForCreatureGroup(mWorld.getStore(), record))
             return;
         const bool defeated = actorIncapacitated(
             MWMechanics::combatService(mWorld), state.mTarget, loadedPtrFor(state.mTarget));
@@ -5856,7 +5856,7 @@ namespace MWMechanics
                                       || live.mState.mPhase == ESM4::PackagePhase::Stalled)
             && !live.mState.mPathgrid.isNull()
             && live.mState.mRouteGeneration
-                != mWorld.mStore.getOblivionPathgridService().generation(live.mState.mPathgrid));
+                != mWorld.getStore().getOblivionPathgridService().generation(live.mState.mPathgrid));
         const bool doorRestored = live.mSelectionCheckTimer <= 0.f && doorInterruptionResolved(live);
         if (doorRestored)
             logEvent("door-access-restored", live, "door=" + live.mState.mDoor.serialize());
@@ -5937,7 +5937,7 @@ namespace MWMechanics
                 true });
             return;
         }
-        if (reachedExteriorTravelRadius(mWorld.mStore, live.mState,
+        if (reachedExteriorTravelRadius(mWorld.getStore(), live.mState,
                 live.mState.mLastValidPosition.asVec3(), static_cast<float>(current->mLocationData.mRadius)))
         {
             live.mState.mInterruptionReason.clear();
@@ -6023,7 +6023,7 @@ namespace MWMechanics
             }
             live.mState.mLastTransitionDoor = live.mState.mDoor;
             live.mState.mDoorCooldown = 2.f;
-            live.mState.mCell = doorLandingCell(mWorld.mStore, marker.mCell, door.mTeleportPosition);
+            live.mState.mCell = doorLandingCell(mWorld.getStore(), marker.mCell, door.mTeleportPosition);
             live.mState.mLastValidCell = live.mState.mCell;
             live.mState.mLastValidPosition.pos[0] = door.mTeleportPosition.x();
             live.mState.mLastValidPosition.pos[1] = door.mTeleportPosition.y();
@@ -6048,12 +6048,12 @@ namespace MWMechanics
         {
             if (returnsToEditorLocation(*current))
             {
-                if (const auto* npc = mWorld.mStore.search<ESM4::ActorCharacter>(live.mState.mActor))
+                if (const auto* npc = mWorld.getStore().search<ESM4::ActorCharacter>(live.mState.mActor))
                     live.mState.mLastValidPosition.rot[2] = npc->mPos.rot[2];
-                else if (const auto* creature = mWorld.mStore.search<ESM4::ActorCreature>(live.mState.mActor))
+                else if (const auto* creature = mWorld.getStore().search<ESM4::ActorCreature>(live.mState.mActor))
                     live.mState.mLastValidPosition.rot[2] = creature->mPos.rot[2];
             }
-            else if (const auto heading = travelMarkerHeading(mWorld.mStore, *current))
+            else if (const auto heading = travelMarkerHeading(mWorld.getStore(), *current))
                 live.mState.mLastValidPosition.rot[2] = *heading;
             transitionUnloaded(live, { duration, true, true, true, false, true, false, false, false,
                 live.mState.mPackageType == ESM4::AIPackageType::CastMagic, false, true });
@@ -6061,14 +6061,14 @@ namespace MWMechanics
         }
         if (live.mState.mPhase == ESM4::PackagePhase::Act)
         {
-            if (searchesForCreatureGroup(mWorld.mStore, *current))
+            if (searchesForCreatureGroup(mWorld.getStore(), *current))
             {
                 if (refreshMovingTargetRoute(live, *current))
                     setPhase(live, ESM4::PackagePhase::Path);
                 return;
             }
             // The cast gesture and its release need the resident caster.
-            if (useIdleAtLocation(*current) || packageSelfWeakness(mWorld.mStore, *current)
+            if (useIdleAtLocation(*current) || packageSelfWeakness(mWorld.getStore(), *current)
                 || findsPlayerInCurrentCell(*current))
                 return;
             // Keep resident activation and conversation actions pending. An ordinary
@@ -6076,9 +6076,9 @@ namespace MWMechanics
             if (live.mState.mPackageType == ESM4::AIPackageType::Find
                 && current->mTargetData.hasReference())
             {
-                const auto* reference = mWorld.mStore.get<ESM4::Reference>().search(live.mState.mTarget);
-                if ((reference && mWorld.mStore.search<ESM4::Activator>(reference->mBaseKey))
-                    || (mWorld.mStore.get<ESM4::ActorCharacter>().search(live.mState.mTarget)
+                const auto* reference = mWorld.getStore().get<ESM4::Reference>().search(live.mState.mTarget);
+                if ((reference && mWorld.getStore().search<ESM4::Activator>(reference->mBaseKey))
+                    || (mWorld.getStore().get<ESM4::ActorCharacter>().search(live.mState.mTarget)
                         && !hasExpiredOffscreenVisit(live, *current)))
                     return;
             }
@@ -6093,7 +6093,7 @@ namespace MWMechanics
                     const ESM::FormKey requested = current->mTargetData.hasReference()
                         ? current->mTargetData.mReferenceKey
                         : ESM::FormKey{};
-                    const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
+                    const ESM::FormKeyResolver resolver(mWorld.getContentFiles());
                     const auto chooseItem = [&](const auto* base) {
                         if (base == nullptr)
                             return ESM::FormKey{};
@@ -6103,21 +6103,21 @@ namespace MWMechanics
                             if (!requested.isNull() && requested != itemKey)
                                 continue;
                             const auto definition = MWWorld::OblivionProfileServices::itemDefinition(
-                                mWorld.mStore, ESM::RefId(ESM::FormId::fromUint32(item.item)));
+                                mWorld.getStore(), ESM::RefId(ESM::FormId::fromUint32(item.item)));
                             if (!definition || (live.mState.mPackageType == ESM4::AIPackageType::Eat
                                     && definition->mType != ESM4::InventoryItemType::Ingredient && !definition->mFood)
                                 || (live.mState.mPackageType == ESM4::AIPackageType::UseItemAt
-                                    && !packageCanUseItem(mWorld.mStore, *current, ESM::RefId(ESM::FormId::fromUint32(item.item)), *definition)))
+                                    && !packageCanUseItem(mWorld.getStore(), *current, ESM::RefId(ESM::FormId::fromUint32(item.item)), *definition)))
                                 continue;
                             return itemKey;
                         }
                         return ESM::FormKey{};
                     };
-                    live.mState.mActionItem = chooseItem(mWorld.mStore.search<ESM4::Npc>(live.mState.mBase));
+                    live.mState.mActionItem = chooseItem(mWorld.getStore().search<ESM4::Npc>(live.mState.mBase));
                     if (live.mState.mActionItem.isNull() && canReadPlacedBook(live, *current))
                         live.mState.mActionItem = requested;
                     if (live.mState.mActionItem.isNull())
-                        live.mState.mActionItem = chooseItem(mWorld.mStore.search<ESM4::Creature>(live.mState.mBase));
+                        live.mState.mActionItem = chooseItem(mWorld.getStore().search<ESM4::Creature>(live.mState.mBase));
                     if (live.mState.mActionItem.isNull())
                     {
                         live.mState.mInterruptionReason = "action-target-unresolved";
@@ -6248,30 +6248,30 @@ namespace MWMechanics
             mLowProcessReferenceIndex = references ? &*references : nullptr;
         };
         std::set<ESM::FormKey> visibleCells;
-        if (mWorld.mWorldScene)
-            for (const auto* cell : mWorld.mWorldScene->getActiveCells())
+        if (MWWorld::Game::scene(mWorld))
+            for (const auto* cell : MWWorld::Game::scene(mWorld)->getActiveCells())
                 if (cell->getCell()->isEsm4())
                     visibleCells.insert(cell->getCell()->getEsm4().mFormKey);
         const float elapsed = std::clamp(duration, 0.f, 5.f);
         for (auto& [_, live] : mActors)
         {
-            if (skipsLowProcess(mWorld.mStore, live.mState.mBase))
+            if (skipsLowProcess(mWorld.getStore(), live.mState.mBase))
                 continue;
             const auto* saved = savedReferenceState(live.mState.mActor);
             if (saved && saved->mCustomState.contains(MWWorld::OblivionScriptManager::ActorAiDisabledKey))
                 continue;
             const auto loaded = live.mPlacedActorId.isZeroOrUnset() ? loadedPtrFor(live.mState.mActor)
-                : mWorld.mWorldModel.getPtr(live.mPlacedActorId);
+                : mWorld.getWorldModel().getPtr(live.mPlacedActorId);
             if (actorIncapacitated(MWMechanics::combatService(mWorld), live.mState.mActor, loaded,
-                    mWorld.mStore.search<ESM4::Npc>(live.mState.mBase)))
+                    mWorld.getStore().search<ESM4::Npc>(live.mState.mBase)))
                 continue;
             if (!loaded.isEmpty())
             {
                 // A CellStore can remain registered after an NPC exits the
                 // active scene. It no longer has an Actors update owner; hand
                 // noncombat package continuation to the abstract executor.
-                if (!mWorld.mWorldScene || !loaded.isInCell()
-                    || mWorld.mWorldScene->isCellActive(*loaded.getCell())) continue;
+                if (!MWWorld::Game::scene(mWorld) || !loaded.isInCell()
+                    || MWWorld::Game::scene(mWorld)->isCellActive(*loaded.getCell())) continue;
                 if (MWWorld::Game::hasCombatController(mWorld, live.mState.mActor).value_or(false))
                 {
                     // Inactive CellStores have no combat update to retire
@@ -6393,10 +6393,10 @@ namespace MWMechanics
             // resolved base record. Keep the stable-base check as a guard for
             // references loaded during a cell transition, where the pointer
             // can briefly still expose the generic placed-reference class.
-            const ESM4::Reference* reference = mWorld.mStore.get<ESM4::Reference>().search(key);
-            return reference != nullptr && mWorld.mStore.search<ESM4::Door>(reference->mBaseKey) != nullptr;
+            const ESM4::Reference* reference = mWorld.getStore().get<ESM4::Reference>().search(key);
+            return reference != nullptr && mWorld.getStore().search<ESM4::Door>(reference->mBaseKey) != nullptr;
         };
-        const ESM4::PathgridService& service = mWorld.mStore.getOblivionPathgridService();
+        const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
         const ESM4::PathgridGraph* graph = service.graph(source.mPathgrid);
         if (graph == nullptr)
             return std::nullopt;
@@ -6431,9 +6431,9 @@ namespace MWMechanics
                     else
                     {
                         const ESM4::Reference* reference
-                            = mWorld.mStore.get<ESM4::Reference>().search(object.mObject);
+                            = mWorld.getStore().get<ESM4::Reference>().search(object.mObject);
                         if (reference == nullptr
-                            || static_cast<ESM::RecNameInts>(mWorld.mStore.find(reference->mBaseObj))
+                            || static_cast<ESM::RecNameInts>(mWorld.getStore().find(reference->mBaseObj))
                                 != ESM::REC_DOOR4)
                             continue;
                     }
@@ -6459,16 +6459,16 @@ namespace MWMechanics
         const MWWorld::Ptr door = loadedPtrFor(doorKey);
         ESM::RefId key;
         ESM::FormKey owner;
-        const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
+        const ESM::FormKeyResolver resolver(mWorld.getContentFiles());
         if (door.isEmpty())
         {
             return false;
         }
         else
         {
-            const ESM4::Reference* reference = mWorld.mStore.get<ESM4::Reference>().search(doorKey);
+            const ESM4::Reference* reference = mWorld.getStore().get<ESM4::Reference>().search(doorKey);
             const bool isDoor = door.getClass().isDoor()
-                || (reference != nullptr && mWorld.mStore.search<ESM4::Door>(reference->mBaseKey) != nullptr);
+                || (reference != nullptr && mWorld.getStore().search<ESM4::Door>(reference->mBaseKey) != nullptr);
             if (!isDoor || !door.getRefData().isEnabled() || door.mRef->isDeleted())
                 return false;
             if (!door.getCellRef().getTeleport()
@@ -6513,23 +6513,23 @@ namespace MWMechanics
         // other scheduled AI boundaries use it on locked doors, so native
         // actors may traverse those routes without silently generalizing the
         // exception to arbitrary owned locks.
-        if (owner == MWWorld::OblivionRole::GenericOwner && mWorld.mStore.search<ESM4::Faction>(owner)
-            && (mWorld.mStore.search<ESM4::Npc>(live.mState.mBase) != nullptr
-                || mWorld.mStore.search<ESM4::Creature>(live.mState.mBase) != nullptr))
+        if (owner == MWWorld::OblivionRole::GenericOwner && mWorld.getStore().search<ESM4::Faction>(owner)
+            && (mWorld.getStore().search<ESM4::Npc>(live.mState.mBase) != nullptr
+                || mWorld.getStore().search<ESM4::Creature>(live.mState.mBase) != nullptr))
             return true;
 
         const auto matchesFaction = [&](ESM::FormId value) {
             if (value.isZeroOrUnset() || !value.hasContentFile())
                 return false;
             std::size_t contentFile = static_cast<std::size_t>(value.mContentFile);
-            if (contentFile >= mWorld.mContentFiles.size())
+            if (contentFile >= mWorld.getContentFiles().size())
             {
                 // Loaded TES4 references use the file-collection index, which
                 // includes the builtin script slot that World::mContentFiles omits.
-                if (contentFile == 0 || --contentFile >= mWorld.mContentFiles.size())
+                if (contentFile == 0 || --contentFile >= mWorld.getContentFiles().size())
                     return false;
             }
-            return ESM::FormKey::content(mWorld.mContentFiles[contentFile], value.mIndex) == owner;
+            return ESM::FormKey::content(mWorld.getContentFiles()[contentFile], value.mIndex) == owner;
         };
         const auto key = actor && !actor->isEmpty() ? actorKey(*actor) : live.mState.mActor;
         std::optional<std::vector<ESM4::ActorFaction>> local;
@@ -6546,10 +6546,10 @@ namespace MWMechanics
     {
         if (cell.isNull())
             return false;
-        const ESM4::Cell* record = mWorld.mStore.search<ESM4::Cell>(cell);
+        const ESM4::Cell* record = mWorld.getStore().search<ESM4::Cell>(cell);
         if (record == nullptr)
             return false;
-        const ESM::FormKey owner = ESM::FormKeyResolver(mWorld.mContentFiles).toFormKey(MWWorld::Game::getCellOwner(mWorld, *record));
+        const ESM::FormKey owner = ESM::FormKeyResolver(mWorld.getContentFiles()).toFormKey(MWWorld::Game::getCellOwner(mWorld, *record));
         return hasDoorOwnershipPermission(live, owner, actor, cache);
     }
 
@@ -6570,7 +6570,7 @@ namespace MWMechanics
             return; // Neither requested, or contradictory authored flags.
         // Low-process travel owns a cell independently of its last resident Ptr.
         const auto& cellKey = live.mState.mCell;
-        const auto* cell = mWorld.mStore.search<ESM4::Cell>(cellKey);
+        const auto* cell = mWorld.getStore().search<ESM4::Cell>(cellKey);
         if (!cell || !(cell->mCellFlags & ESM4::CELL_Interior)
             || !hasCellOwnershipPermission(live, cellKey))
             return;
@@ -6591,7 +6591,7 @@ namespace MWMechanics
             const auto& pairedDoor = mUnloadedLocations[opposite->second];
             if (pairedDoor.mType != ESM::REC_DOOR4)
                 continue;
-            const auto* record = mWorld.mStore.search<ESM4::Reference>(door.mReference);
+            const auto* record = mWorld.getStore().search<ESM4::Reference>(door.mReference);
             if (!record)
                 continue;
             const auto state = currentDoorState(door);
@@ -6605,11 +6605,11 @@ namespace MWMechanics
                 && level == 0 && !state.mLocked)
             {
                 // A building's inside door can supply the scheduled lock for its exterior half.
-                const auto* doorCell = mWorld.mStore.search<ESM4::Cell>(door.mCell);
+                const auto* doorCell = mWorld.getStore().search<ESM4::Cell>(door.mCell);
                 if (!lock || !doorCell || (doorCell->mCellFlags & ESM4::CELL_Interior)
                     || pairedDoor.mCell != cellKey || pairedDoor.mTeleportDoor != door.mReference)
                     continue;
-                const auto* inside = mWorld.mStore.search<ESM4::Reference>(pairedDoor.mReference);
+                const auto* inside = mWorld.getStore().search<ESM4::Reference>(pairedDoor.mReference);
                 if (!inside || !inside->mIsLocked)
                     continue;
                 const auto insidePtr = loadedPtrFor(pairedDoor.mReference);
@@ -6634,7 +6634,7 @@ namespace MWMechanics
                 reference.mPosition = record->mPos;
                 if (!door.mOwner.isNull()) reference.mOwner = door.mOwner;
                 reference.mOwnershipRank = record->mFactionRank;
-                reference.mOwnershipGlobal = ESM::FormKeyResolver(mWorld.mContentFiles).toFormKey(record->mGlobal);
+                reference.mOwnershipGlobal = ESM::FormKeyResolver(mWorld.getContentFiles()).toFormKey(record->mGlobal);
                 reference.mCustomState["record_type"] = std::int64_t(ESM::REC_DOOR4);
                 reference.mCustomState["count"] = std::int64_t(record->mCount);
                 reference.mCustomState["scale"] = double(record->mScale);
@@ -6729,7 +6729,7 @@ namespace MWMechanics
         OblivionDoorState authored{ door.mEnabled, door.mLocked, door.mKey, door.mOwner };
         authored.mOpen = door.mOpenByDefault && door.mTeleportDoor.isNull();
         const MWWorld::Ptr loadedDoor = !door.mRuntimeId.isZeroOrUnset()
-            ? mWorld.mWorldModel.getPtr(door.mRuntimeId) : loadedPtrFor(door.mReference);
+            ? mWorld.getWorldModel().getPtr(door.mRuntimeId) : loadedPtrFor(door.mReference);
         if (!loadedDoor.isEmpty())
         {
             const auto residentKey = loadedDoor.getCellRef().getKey();
@@ -6741,11 +6741,11 @@ namespace MWMechanics
             if (const ESM::FormId* id = owner.getIf<ESM::FormId>())
             {
                 std::size_t contentFile = static_cast<std::size_t>(id->mContentFile);
-                if (contentFile >= mWorld.mContentFiles.size() && contentFile > 0)
+                if (contentFile >= mWorld.getContentFiles().size() && contentFile > 0)
                     --contentFile;
-                if (contentFile < mWorld.mContentFiles.size())
+                if (contentFile < mWorld.getContentFiles().size())
                     resident.mOwner = ESM::FormKey::content(
-                        mWorld.mContentFiles[contentFile], id->mIndex);
+                        mWorld.getContentFiles()[contentFile], id->mIndex);
             }
             return resolveOblivionDoorState(authored, nullptr, resident);
         }
@@ -6790,7 +6790,7 @@ namespace MWMechanics
             locked = true;
             return false;
         }
-        const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
+        const ESM::FormKeyResolver resolver(mWorld.getContentFiles());
         const ESM::FormKey key = resolver.toFormKey(*keyId);
         if (key.isNull())
         {
@@ -6820,14 +6820,14 @@ namespace MWMechanics
             return hasKey;
         }
 
-        if (const ESM4::Npc* npc = mWorld.mStore.search<ESM4::Npc>(live.mState.mBase))
+        if (const ESM4::Npc* npc = mWorld.getStore().search<ESM4::Npc>(live.mState.mBase))
         {
             if (std::any_of(npc->mInventory.begin(), npc->mInventory.end(), [key, &resolver](const auto& item) {
                     return ESM4::inventoryItemCount(item) > 0 && resolver.toFormKey(ESM::FormId::fromUint32(item.item)) == key;
                 }))
                 return true;
         }
-        if (const ESM4::Creature* creature = mWorld.mStore.search<ESM4::Creature>(live.mState.mBase))
+        if (const ESM4::Creature* creature = mWorld.getStore().search<ESM4::Creature>(live.mState.mBase))
         {
             if (std::any_of(creature->mInventory.begin(), creature->mInventory.end(), [key, &resolver](const auto& item) {
                     return ESM4::inventoryItemCount(item) > 0 && resolver.toFormKey(ESM::FormId::fromUint32(item.item)) == key;
@@ -6870,14 +6870,14 @@ namespace MWMechanics
         const auto& requested = record.mTargetData.mReferenceKey;
         if (!mealItem(mWorld, actor, requested).isNull())
             return {};
-        const auto* cell = mWorld.mStore.search<ESM4::Cell>(live.mState.mCell);
+        const auto* cell = mWorld.getStore().search<ESM4::Cell>(live.mState.mCell);
         if (!cell)
             return {};
         const bool sharedCell = MWWorld::Game::getCellOwner(mWorld, *cell).isZeroOrUnset()
             || hasCellOwnershipPermission(live, live.mState.mCell, &actor);
-        const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
+        const ESM::FormKeyResolver resolver(mWorld.getContentFiles());
         const auto origin = actor.getRefData().getPosition().asVec3();
-        const auto& paths = mWorld.mStore.getOblivionPathgridService();
+        const auto& paths = mWorld.getStore().getOblivionPathgridService();
         const auto* graph = paths.graphForCell(live.mState.mCell);
         if (!graph)
             return {};
@@ -6918,7 +6918,7 @@ namespace MWMechanics
     bool OblivionAiService::hasMealEvent(const LiveActor& live) const
     {
         const auto* scripts = MWWorld::scriptHost(mWorld);
-        return live.mState.mPackageType == ESM4::AIPackageType::Eat && scripts && mWorld.mScriptsEnabled
+        return live.mState.mPackageType == ESM4::AIPackageType::Eat && scripts && mWorld.getScriptsEnabled()
             && scripts->hasActorPackageEvent(live.mState.mActor, live.mState.mBase, "onactorequip");
     }
 
@@ -6957,13 +6957,13 @@ namespace MWMechanics
             logEvent("action-reserve", live, "item=" + item.serialize());
             return true;
         }
-        if (const auto* spell = packageSelfWeakness(mWorld.mStore, record))
+        if (const auto* spell = packageSelfWeakness(mWorld.getStore(), record))
         {
             if (live.mState.mTier != ESM4::ProcessTier::High) return false;
             live.mState.mActionItem = requested;
             const auto mechanics = MWBase::Environment::get().getMechanicsManager();
             const bool played = mechanics->playAnimationGroup(actor, "castself", 1, 1, true);
-            MWWorld::playOblivionSelfCastEffect(mWorld, actor, *MWWorld::resolveOblivionSelfFireWeakness(mWorld.mStore, *spell));
+            MWWorld::playOblivionSelfCastEffect(mWorld, actor, *MWWorld::resolveOblivionSelfFireWeakness(mWorld.getStore(), *spell));
             logEvent("action-reserve", live, "spell=" + requested.serialize() + " castself=" + (played ? "true" : "false"));
             return true;
         }
@@ -6982,24 +6982,24 @@ namespace MWMechanics
             logEvent("action-reserve", live, "activator=" + requested.serialize());
             return true;
         }
-        const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
+        const ESM::FormKeyResolver resolver(mWorld.getContentFiles());
         std::vector<std::pair<ESM::FormKey, MWWorld::Ptr>> candidates;
         MWWorld::ContainerStore& inventory = actor.getClass().getContainerStore(actor);
         for (MWWorld::ContainerStoreIterator iterator = inventory.begin(); iterator != inventory.end(); ++iterator)
         {
             const MWWorld::Ptr item = *iterator;
             const ESM::RefId nativeId
-                = MWWorld::OblivionProfileServices::nativeItemId(mWorld.mStore, item.getCellRef().getRefId());
+                = MWWorld::OblivionProfileServices::nativeItemId(mWorld.getStore(), item.getCellRef().getRefId());
             const ESM::FormId* formId = nativeId.getIf<ESM::FormId>();
             if (formId == nullptr)
                 continue;
             const ESM::FormKey key = resolver.toFormKey(*formId);
             if (!requested.isNull() && key != requested)
                 continue;
-            const auto definition = MWWorld::OblivionProfileServices::itemDefinition(mWorld.mStore, nativeId);
+            const auto definition = MWWorld::OblivionProfileServices::itemDefinition(mWorld.getStore(), nativeId);
             if (!definition)
                 continue;
-            if (!packageCanUseItem(mWorld.mStore, record, nativeId, *definition))
+            if (!packageCanUseItem(mWorld.getStore(), record, nativeId, *definition))
                 continue;
             if (item.getCellRef().getCount() <= 0)
                 continue;
@@ -7022,7 +7022,7 @@ namespace MWMechanics
         const ESM::FormKey itemKey = live.mState.mActionItem;
         if (const auto* current = package(live.mState.mPackage); current && current->mTargetData.mReferenceKey == itemKey)
         {
-            if (const auto* spell = packageSelfWeakness(mWorld.mStore, *current))
+            if (const auto* spell = packageSelfWeakness(mWorld.getStore(), *current))
             {
                 auto* combat = MWMechanics::combatService(mWorld);
                 const auto* values = combat ? combat->findActorValues(live.mState.mActor) : nullptr;
@@ -7056,11 +7056,11 @@ namespace MWMechanics
             live.mState.mActionItem = {};
             return true;
         }
-        const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
+        const ESM::FormKeyResolver resolver(mWorld.getContentFiles());
         const std::optional<ESM::FormId> nativeId = resolver.toFormId(itemKey);
         if (!nativeId)
             return false;
-        const ESM::RefId sharedId = MWWorld::OblivionProfileServices::sharedItemId(mWorld.mStore, ESM::RefId(*nativeId));
+        const ESM::RefId sharedId = MWWorld::OblivionProfileServices::sharedItemId(mWorld.getStore(), ESM::RefId(*nativeId));
         const MWWorld::Ptr item = actor.getClass().getContainerStore(actor).search(sharedId);
         if (item.isEmpty())
             return false;
@@ -7077,7 +7077,7 @@ namespace MWMechanics
             live.mState.mActionItem = {};
             return true;
         }
-        const auto definition = MWWorld::OblivionProfileServices::itemDefinition(mWorld.mStore, ESM::RefId(*nativeId));
+        const auto definition = MWWorld::OblivionProfileServices::itemDefinition(mWorld.getStore(), ESM::RefId(*nativeId));
         if (definition && definition->mType == ESM4::InventoryItemType::Book)
         {
             // NPC reading leaves the book in its stack and does not open the Player's book menu.
@@ -7101,7 +7101,7 @@ namespace MWMechanics
 
         const osg::Vec3f abstractPosition = live.mState.mLastValidPosition.asVec3();
         const ESM::FormKey currentCell = cellKey(actor);
-        const ESM4::PathgridService& service = mWorld.mStore.getOblivionPathgridService();
+        const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
         bool valid = actor.isInCell() && live.mState.mLastValidCell == live.mState.mCell;
 
         // An intermediate XTEL landing has no remaining source route and is
@@ -7117,13 +7117,13 @@ namespace MWMechanics
                 const bool authored = distanceSquared(abstractPosition, door.mTeleportPosition) <= 128.f * 128.f;
                 // A saved, already realized clearance position is owned by
                 // the resident reference. Do not mistake it for a new warp.
-                const float bound = actor.getClass().isNpc() && mWorld.mPhysics
+                const float bound = actor.getClass().isNpc() && MWWorld::Game::physics(mWorld)
                     ? mWorld.getDoorArrivalSearchRadius(actor) : 128.f;
                 const bool resident = currentCell == live.mState.mCell
                     && distanceSquared(abstractPosition, actor.getRefData().getPosition().asVec3()) <= 1.f
                     && distanceSquared(abstractPosition, door.mTeleportPosition) <= bound * bound;
                 doorLanding = door.mType == ESM::REC_DOOR4 && marker != mUnloadedLocationByReference.end()
-                    && doorLandingCell(mWorld.mStore, mUnloadedLocations[marker->second].mCell,
+                    && doorLandingCell(mWorld.getStore(), mUnloadedLocations[marker->second].mCell,
                            door.mTeleportPosition) == live.mState.mCell
                     && (authored || resident);
             }
@@ -7201,7 +7201,7 @@ namespace MWMechanics
                 // position can still be checked against an enabled node in its cell.
                 const bool selecting = !live.mState.mPackage.isNull() && live.mState.mSelectionGeneration > 1
                     && (live.mState.mPhase == ESM4::PackagePhase::Select || live.mState.mPhase == ESM4::PackagePhase::Resolve);
-                const auto* graph = mWorld.mWorldScene && (retiredArrival || selecting)
+                const auto* graph = MWWorld::Game::scene(mWorld) && (retiredArrival || selecting)
                     ? service.graphForCell(live.mState.mLastValidCell) : nullptr;
                 valid = graph && graph->nearestEnabledNode(
                     { abstractPosition.x(), abstractPosition.y(), abstractPosition.z() }, validationTolerance).has_value();
@@ -7240,13 +7240,13 @@ namespace MWMechanics
 
         try
         {
-            const auto destinationId = ESM::FormKeyResolver(mWorld.mContentFiles).toFormId(live.mState.mCell);
+            const auto destinationId = ESM::FormKeyResolver(mWorld.getContentFiles()).toFormId(live.mState.mCell);
             if (!destinationId)
                 throw std::runtime_error("abstract destination cell is not a native cell");
-            MWWorld::CellStore& destinationCell = mWorld.mWorldModel.getCell(ESM::RefId(*destinationId));
+            MWWorld::CellStore& destinationCell = mWorld.getWorldModel().getCell(ESM::RefId(*destinationId));
             auto position = abstractPosition;
-            if (doorLanding && actor.getClass().isNpc() && mWorld.mPhysics
-                && mWorld.mWorldScene->isCellActive(destinationCell))
+            if (doorLanding && actor.getClass().isNpc() && MWWorld::Game::physics(mWorld)
+                && MWWorld::Game::scene(mWorld)->isCellActive(destinationCell))
             {
                 const auto clear = mWorld.findClearDoorArrival(actor, abstractPosition);
                 if (!clear)
@@ -7263,7 +7263,7 @@ namespace MWMechanics
                     logEvent("door-arrival-clearance", live,
                         "door=" + live.mState.mLastTransitionDoor.serialize());
             }
-            if (!doorLanding && mWorld.mWorldScene && mWorld.mWorldScene->isCellActive(destinationCell))
+            if (!doorLanding && MWWorld::Game::scene(mWorld) && MWWorld::Game::scene(mWorld)->isCellActive(destinationCell))
             {
                 if (currentCell == live.mState.mCell)
                     position = clearFollowerPosition(actor, live, position);
@@ -7281,7 +7281,7 @@ namespace MWMechanics
                         <= sArrivalTolerance * sArrivalTolerance)
                     faceHeading(mWorld, moved, moved.getCellRef().getPosition().rot[2]);
                 else if (current)
-                    if (const auto heading = travelMarkerHeading(mWorld.mStore, *current))
+                    if (const auto heading = travelMarkerHeading(mWorld.getStore(), *current))
                         faceHeading(mWorld, moved, *heading);
             }
             live.mState.mLastValidPosition = moved.getRefData().getPosition();
@@ -7322,8 +7322,8 @@ namespace MWMechanics
 
     bool OblivionAiService::updateMountedAttachment(const MWWorld::Ptr& rider, LiveActor& live, bool highProcess)
     {
-        if (mWorld.mPhysics)
-            mWorld.mPhysics->setActorMovementSuspended(rider, !live.mState.mMount.isNull()
+        if (MWWorld::Game::physics(mWorld))
+            MWWorld::Game::physics(mWorld)->setActorMovementSuspended(rider, !live.mState.mMount.isNull()
                 || (rider == mWorld.getPlayerPtr() && MWWorld::Game::getPlayerSitting(mWorld)));
         if (live.mState.mMount.isNull())
             return false;
@@ -7402,7 +7402,7 @@ namespace MWMechanics
         // it clears the doorway. Its look-ahead ray must use the same pair.
         const auto traversed = live.mIgnoredPhysicalDoor.isNull()
             ? MWWorld::Ptr{} : loadedPtrFor(live.mIgnoredPhysicalDoor);
-        const MWWorld::Ptr door = findBlockingOblivionDoor(actor, *mWorld.mPhysics, target, 192.f, traversed);
+        const MWWorld::Ptr door = findBlockingOblivionDoor(actor, *MWWorld::Game::physics(mWorld), target, 192.f, traversed);
         if (door.isEmpty())
             return false;
         live.mState.mDoor = actorKey(door);
@@ -7424,7 +7424,7 @@ namespace MWMechanics
         if (!live.mDestination)
             return false;
 
-        const ESM4::PathgridService& service = mWorld.mStore.getOblivionPathgridService();
+        const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
         osg::Vec3f destination = *live.mDestination;
         osg::Vec3f position = highProcess
             ? actor.getRefData().getPosition().asVec3()
@@ -7529,7 +7529,7 @@ namespace MWMechanics
             return true;
         }
 
-        const bool swimming = actor.getCell()->isExterior() && mWorld.mPhysics && mWorld.isUnderwater(actor, .5f);
+        const bool swimming = actor.getCell()->isExterior() && MWWorld::Game::physics(mWorld) && mWorld.isUnderwater(actor, .5f);
         if (!live.mContinuousRoute.empty())
         {
             while (live.mContinuousRouteCursor < live.mContinuousRoute.size())
@@ -7748,7 +7748,7 @@ namespace MWMechanics
                 if (std::abs(waypoint.z() - position.z()) <= sOblivionPathgridVerticalTolerance
                     && distanceSquared(position, waypoint) <= 320.f * 320.f
                     && bounds.z() >= std::max(bounds.x(), bounds.y()) && bounds.x() > 0.f && bounds.y() > 0.f
-                    && mWorld.mPhysics->isActorPlacementClear(actor, position + clearance,
+                    && MWWorld::Game::physics(mWorld)->isActorPlacementClear(actor, position + clearance,
                         waypoint + clearance, bounds))
                 {
                     ++live.mRouteCursor;
@@ -7820,7 +7820,7 @@ namespace MWMechanics
             return;
         const MWWorld::Ptr door = loadedPtrFor(live.mIgnoredPhysicalDoor);
         if (!actor.isEmpty() && !door.isEmpty())
-            mWorld.mPhysics->setIgnoreCollision(actor, door, false);
+            MWWorld::Game::physics(mWorld)->setIgnoreCollision(actor, door, false);
         live.mIgnoredPhysicalDoor = {};
     }
 
@@ -7968,7 +7968,7 @@ namespace MWMechanics
                 {
                     const auto worldspace = actor.getCell()->getCell()->getWorldSpace();
                     inExteriorWorld = [this, worldspace](const ESM::FormKey& key) {
-                        const auto* cell = mWorld.mStore.search<ESM4::Cell>(key);
+                        const auto* cell = mWorld.getStore().search<ESM4::Cell>(key);
                         return cell && cell->isExterior() && cell->mParent == worldspace;
                     };
                     nearbyExteriorCells = [this, worldspace](const osg::Vec3f& point, float radius) {
@@ -7977,7 +7977,7 @@ namespace MWMechanics
                         const auto last = ESM::positionToExteriorCellLocation(
                             point.x() + radius, point.y() + radius, worldspace);
                         std::vector<ESM::FormKey> result;
-                        const auto& cells = mWorld.mStore.get<ESM4::Cell>();
+                        const auto& cells = mWorld.getStore().get<ESM4::Cell>();
                         for (int x = first.mX; x <= last.mX; ++x)
                             for (int y = first.mY; y <= last.mY; ++y)
                                 if (const auto* cell = cells.searchExterior({x, y, worldspace}))
@@ -7986,7 +7986,7 @@ namespace MWMechanics
                     };
                 }
                 if (auto authored = shorterOblivionPathgridApproach(
-                        mWorld.mStore.getOblivionPathgridService(), cellKey(actor),
+                        mWorld.getStore().getOblivionPathgridService(), cellKey(actor),
                         position, destination, comparison,
                         useExteriorPathgrid ? cellKey(target) : ESM::FormKey{}, inExteriorWorld, nearbyExteriorCells))
                 {
@@ -8025,11 +8025,11 @@ namespace MWMechanics
             {
                 // Combat owns its route independently of the interrupted package.
                 // A pursuer with passage rights can open a blocking leaf on this route.
-                if (repath && mWorld.mPhysics)
+                if (repath && MWWorld::Game::physics(mWorld))
                 {
                     const osg::Vec3f& ahead = distanceSquared(position, destination) < 128.f * 128.f
                         ? destination : *next;
-                    const auto door = findBlockingOblivionDoor(actor, *mWorld.mPhysics, ahead, 128.f, {});
+                    const auto door = findBlockingOblivionDoor(actor, *MWWorld::Game::physics(mWorld), ahead, 128.f, {});
                     if (!door.isEmpty())
                     {
                         const auto pose = MWWorld::oblivionAnimatedDoorState(mWorld, door);
@@ -8254,7 +8254,7 @@ namespace MWMechanics
             if (!zTurn(actor, std::atan2(delta.x(), delta.y()), osg::DegreesToRadians(5.f))) return true;
         }
         if (!live.mConversation)
-            if (const auto hello = mWorld.mStore.findEsm4FormKey("HELLO"))
+            if (const auto hello = mWorld.getStore().findEsm4FormKey("HELLO"))
                 next = scripts->selectNativeDialogueInfo(*hello, actor, target);
         if (!next)
         {
@@ -8339,7 +8339,7 @@ namespace MWMechanics
 
         const CreatureStats& actorStats = actor.getClass().getCreatureStats(actor);
         const CreatureStats& playerStats = player.getClass().getCreatureStats(player);
-        const auto& settings = mWorld.mStore.get<ESM::GameSetting>();
+        const auto& settings = mWorld.getStore().get<ESM::GameSetting>();
         const int multiplier = settings.find("iGreetDistanceMultiplier")->mValue.getInteger();
         const float resetDistance = settings.find("fGreetDistanceReset")->mValue.getFloat();
         const float helloDistance
@@ -8397,7 +8397,7 @@ namespace MWMechanics
         // Resolve the registered Ptr before reading its CellStore again.
         const MWWorld::Ptr registeredActor = loadedPtrFor(live.mState.mActor);
         const MWWorld::Ptr& actor = registeredActor.isEmpty() ? sourceActor : registeredActor;
-        if (!highProcess && skipsLowProcess(mWorld.mStore, live.mState.mBase))
+        if (!highProcess && skipsLowProcess(mWorld.getStore(), live.mState.mBase))
         {
             stopMovement(actor);
             return false;
@@ -8461,7 +8461,7 @@ namespace MWMechanics
                 && distanceSquared(live.mState.mLastValidPosition.asVec3(), player.getRefData().getPosition().asVec3())
                     <= range * range)
             {
-                const auto* cell = mWorld.mStore.search<ESM4::Cell>(live.mState.mLastValidCell);
+                const auto* cell = mWorld.getStore().search<ESM4::Cell>(live.mState.mLastValidCell);
                 if (cell && (cell->mFormKey == cellKey(player) || (cell->isExterior() && player.getCell()->isExterior()
                         && cell->mParent == player.getCell()->getCell()->getWorldSpace())))
                     live.mPendingRealization = true;
@@ -8660,7 +8660,7 @@ namespace MWMechanics
             if (!foreignBoundary && live.mRouteCursor < live.mRoute.size())
             {
                 const ESM4::PathgridGraph* nextGraph
-                    = mWorld.mStore.getOblivionPathgridService().graph(live.mRoute[live.mRouteCursor].mPathgrid);
+                    = mWorld.getStore().getOblivionPathgridService().graph(live.mRoute[live.mRouteCursor].mPathgrid);
                 foreignBoundary = nextGraph != nullptr && nextGraph->cellKey() != live.mState.mCell;
             }
             if (foreignBoundary || live.mState.mPhase == ESM4::PackagePhase::Door)
@@ -8679,7 +8679,7 @@ namespace MWMechanics
                                              || live.mState.mPhase == ESM4::PackagePhase::Interrupted)
             && !live.mState.mPathgrid.isNull()
             && live.mState.mRouteGeneration
-                != mWorld.mStore.getOblivionPathgridService().generation(live.mState.mPathgrid));
+                != mWorld.getStore().getOblivionPathgridService().generation(live.mState.mPathgrid));
         const bool doorRestored = live.mSelectionCheckTimer <= 0.f && doorInterruptionResolved(live, &actor);
         if (doorRestored)
             logEvent("door-access-restored", live, "door=" + live.mState.mDoor.serialize());
@@ -8689,7 +8689,7 @@ namespace MWMechanics
         if (!doorRestored && live.mSelectionCheckTimer <= 0.f && waitingPackage && isOblivionDoorInterruption(live.mState)
             && live.mState.mPackageType == ESM4::AIPackageType::Follow)
             refreshMovingTargetRoute(live, *waitingPackage, highProcess ? actor : MWWorld::Ptr{});
-        const auto* sourceGraph = mWorld.mStore.getOblivionPathgridService().graph(live.mState.mPathgrid);
+        const auto* sourceGraph = mWorld.getStore().getOblivionPathgridService().graph(live.mState.mPathgrid);
         const bool sourceCellChanged = sourceGraph && sourceGraph->cellKey() != live.mState.mCell;
         const bool staleSource = live.mState.mPhase == ESM4::PackagePhase::Stalled && sourceCellChanged;
         // Exhausting the retry budget for one location does not make the
@@ -8720,7 +8720,7 @@ namespace MWMechanics
             && interruptedPackage && interruptedPackage->mPackageType == ESM4::AIPackageType::UseItemAt
             && ((interruptedPackage->mTargetData.hasReference()
                     && canActivatePlacedObject(mWorld, actor, loadedPtrFor(interruptedPackage->mTargetData.mReferenceKey)))
-                || (highProcess && packageSelfWeakness(mWorld.mStore, *interruptedPackage))
+                || (highProcess && packageSelfWeakness(mWorld.getStore(), *interruptedPackage))
                 || canReadPlacedBook(live, *interruptedPackage)
                 || (interruptedPackage->mTargetData.isObjectType() && reserveAction(actor, live, *interruptedPackage)));
         const bool mealRestored = highProcess && live.mSelectionCheckTimer <= 0.f
@@ -8842,7 +8842,7 @@ namespace MWMechanics
             return true;
         }
 
-        if (reachedExteriorTravelRadius(mWorld.mStore, live.mState,
+        if (reachedExteriorTravelRadius(mWorld.getStore(), live.mState,
                 highProcess ? actor.getRefData().getPosition().asVec3() : live.mState.mLastValidPosition.asVec3(),
                 static_cast<float>(current->mLocationData.mRadius)))
         {
@@ -8868,8 +8868,8 @@ namespace MWMechanics
                 const bool usableActivator = canActivatePlacedObject(mWorld, actor, target);
                 // A scripted search can reach the outside of a cupboard while its origin
                 // remains inside the collision mesh. The package-end result owns the search.
-                const bool reachedContainer = current->mTargetData.mDistance == 0 && mWorld.mPhysics
-                    && canReachFindContainer(actor, target, *mWorld.mPhysics, mWorld.getMaxActivationDistance());
+                const bool reachedContainer = current->mTargetData.mDistance == 0 && MWWorld::Game::physics(mWorld)
+                    && canReachFindContainer(actor, target, *MWWorld::Game::physics(mWorld), mWorld.getMaxActivationDistance());
                 if (reachedContainer || (!target.isEmpty() && target != actor
                     && (usableActivator || ((target == mWorld.getPlayerPtr() || target.getType() == ESM::REC_NPC_4)
                         && getLOS(actor, target)))
@@ -8906,7 +8906,7 @@ namespace MWMechanics
                     : prepareUnloadedRoute(live);
                 if (!prepared)
                 {
-                    const auto& grids = mWorld.mStore.getOblivionPathgridService();
+                    const auto& grids = mWorld.getStore().getOblivionPathgridService();
                     const auto* source = grids.graphForCell(live.mState.mCell);
                     const auto* target = grids.graphForCell(live.mDestinationCell);
                     logEvent("route-preparation-failed", live, live.mLastRouteFailure
@@ -8962,7 +8962,7 @@ namespace MWMechanics
         {
             if (returnsToEditorLocation(*current) && actor.getCellRef().hasContentFile())
                 faceHeading(mWorld, actor, actor.getCellRef().getPosition().rot[2]);
-            else if (const auto heading = travelMarkerHeading(mWorld.mStore, *current))
+            else if (const auto heading = travelMarkerHeading(mWorld.getStore(), *current))
                 faceHeading(mWorld, actor, *heading);
             transitionPackage(actor, live,
                 { duration, true, true, true, false, true, false, false, false,
@@ -8971,7 +8971,7 @@ namespace MWMechanics
         }
         if (live.mState.mPhase == ESM4::PackagePhase::Act)
         {
-            if (searchesForCreatureGroup(mWorld.mStore, *current))
+            if (searchesForCreatureGroup(mWorld.getStore(), *current))
             {
                 if (refreshMovingTargetRoute(live, *current, highProcess ? actor : MWWorld::Ptr{}))
                     setPhase(live, ESM4::PackagePhase::Path);
@@ -9009,7 +9009,7 @@ namespace MWMechanics
                 const auto target = loadedPtrFor(live.mState.mTarget);
                 if ((!target.isEmpty() && target == mWorld.getPlayerPtr()) || packageActivationTarget(target))
                     return false; // Commit after actor iteration, including after restore.
-                const bool npcTarget = mWorld.mStore.search<ESM4::ActorCharacter>(live.mState.mTarget) != nullptr;
+                const bool npcTarget = mWorld.getStore().search<ESM4::ActorCharacter>(live.mState.mTarget) != nullptr;
                 if (!highProcess && npcTarget)
                 {
                     if (!hasExpiredOffscreenVisit(live, *current))
@@ -9192,8 +9192,8 @@ namespace MWMechanics
                         const auto worn = inventory.getSlot(slot);
                         if (worn == inventory.end())
                             continue;
-                        const auto id = MWWorld::OblivionProfileServices::nativeItemId(mWorld.mStore, worn->getCellRef().getRefId());
-                        if (mWorld.mStore.get<ESM4::Armor>().search(id))
+                        const auto id = MWWorld::OblivionProfileServices::nativeItemId(mWorld.getStore(), worn->getCellRef().getRefId());
+                        if (mWorld.getStore().get<ESM4::Armor>().search(id))
                         {
                             inventory.unequipSlot(slot);
                             live.mPendingArmorEquip = true;
@@ -9203,7 +9203,7 @@ namespace MWMechanics
             }
             else if (live.mPendingArmorEquip && selected && selected->mPackageType != ESM4::AIPackageType::Sleep)
             {
-                MWWorld::OblivionProfileServices::equipNativeApparel(actor.getClass().getInventoryStore(actor), mWorld.mStore, true);
+                MWWorld::OblivionProfileServices::equipNativeApparel(actor.getClass().getInventoryStore(actor), mWorld.getStore(), true);
                 live.mPendingArmorEquip = false;
             }
             live.mLastApparelPackage = live.mState.mPackage;
@@ -9388,10 +9388,10 @@ namespace MWMechanics
                                 releasePhysicalDoorCollision(actor, live);
                             // An animated collision shape already moves its leaf out of the
                             // passage. Keep its fixed sill available to the movement solver.
-                            const auto* collision = mWorld.mPhysics->getObject(door);
+                            const auto* collision = MWWorld::Game::physics(mWorld)->getObject(door);
                             if (!collision || !collision->isAnimated()
                                 || MWWorld::oblivionAnimatedDoorState(mWorld, door) != 1)
-                                mWorld.mPhysics->setIgnoreCollision(actor, door, true);
+                                MWWorld::Game::physics(mWorld)->setIgnoreCollision(actor, door, true);
                             live.mIgnoredPhysicalDoor = doorKey;
                             live.mPhysicalDoorOpened = true;
                             live.mState.mDoorCooldown = 1.f;
@@ -9488,7 +9488,7 @@ namespace MWMechanics
             if (cellKey(actor) != cellKey(target)
                 || distanceSquared(actor.getRefData().getPosition().asVec3(),
                        target.getRefData().getPosition().asVec3()) > range * range
-                || !mWorld.mScriptsEnabled || !MWWorld::scriptHost(mWorld)
+                || !mWorld.getScriptsEnabled() || !MWWorld::scriptHost(mWorld)
                 || MWWorld::Game::hasCombatController(mWorld, expected.mActor).value_or(false)
                 || MWWorld::Game::hasCombatController(mWorld, expected.mTarget).value_or(false)
                 || !getLOS(actor, target)) continue;
@@ -9597,7 +9597,7 @@ namespace MWMechanics
     {
         requireMutableRuntime();
         MWWorld::OblivionScriptManager* scripts = MWWorld::scriptHost(mWorld);
-        if (scripts == nullptr || !mWorld.mScriptsEnabled)
+        if (scripts == nullptr || !mWorld.getScriptsEnabled())
             return;
         // Work only on the FIFO present on entry. Script callbacks can change
         // packages, move/delete actors or request saves. No actor-map iterator
@@ -9656,11 +9656,11 @@ namespace MWMechanics
         };
         for (auto& [_, live] : mActors)
         {
-            if (skipsLowProcess(mWorld.mStore, live.mState.mBase))
+            if (skipsLowProcess(mWorld.getStore(), live.mState.mBase))
                 continue;
             const MWWorld::Ptr actor = loadedPtrFor(live.mState.mActor);
             if (actorIncapacitated(MWMechanics::combatService(mWorld), live.mState.mActor, actor,
-                    mWorld.mStore.search<ESM4::Npc>(live.mState.mBase))
+                    mWorld.getStore().search<ESM4::Npc>(live.mState.mBase))
                 || !MWWorld::Game::getReferenceEnabled(mWorld, live.mState.mActor, currentReferences()).value_or(false))
                 continue;
             if (!actor.isEmpty())
@@ -9822,7 +9822,7 @@ namespace MWMechanics
         if (live.mState.mPhase == ESM4::PackagePhase::Stalled
             && live.mState.mInterruptionReason == "bounded-repath-exhausted")
         {
-            const auto& service = mWorld.mStore.getOblivionPathgridService();
+            const auto& service = mWorld.getStore().getOblivionPathgridService();
             if (const auto* graph = service.graphForCell(live.mState.mCell); graph && travelDoorLink(*graph, live.mState))
                 live.mStalledRouteRetryPending = true;
         }
@@ -10026,8 +10026,8 @@ namespace MWMechanics
         if (player.isEmpty())
             return false;
         const auto found = mActors.find(actorKey(player));
-        if (mWorld.mPhysics && (found == mActors.end() || found->second.mState.mMount.isNull()))
-            mWorld.mPhysics->setActorMovementSuspended(player, false);
+        if (MWWorld::Game::physics(mWorld) && (found == mActors.end() || found->second.mState.mMount.isNull()))
+            MWWorld::Game::physics(mWorld)->setActorMovementSuspended(player, false);
         if (found == mActors.end() || found->second.mState.mMount.isNull()
             || player.getClass().getCreatureStats(player).isDead())
             return false;
@@ -10047,8 +10047,8 @@ namespace MWMechanics
         if (horseKey.isNull())
             return false;
 
-        if (mWorld.mPhysics)
-            mWorld.mPhysics->setActorMovementSuspended(rider, false);
+        if (MWWorld::Game::physics(mWorld))
+            MWWorld::Game::physics(mWorld)->setActorMovementSuspended(rider, false);
 
         const MWWorld::Ptr horse = ptrFor(horseKey);
         if (!horse.isEmpty() && horse.isInCell() && rider.isInCell() && cellKey(horse) == cellKey(rider))
@@ -10093,7 +10093,7 @@ namespace MWMechanics
     void OblivionAiService::invalidateOverlayRoutes(const std::set<ESM::FormKey>& changedPathgrids)
     {
         mDoorRegionIndexValid = false;
-        const auto& paths = mWorld.mStore.getOblivionPathgridService();
+        const auto& paths = mWorld.getStore().getOblivionPathgridService();
         for (auto& [_, live] : mActors)
         {
             // A failed cross-cell search never assigned a route cursor. Use
@@ -10122,12 +10122,12 @@ namespace MWMechanics
     bool OblivionAiService::setPathPoint(const ESM::FormKey& pathgrid, std::uint32_t node, bool enabled)
     {
         requireMutableRuntime();
-        const bool changed = mWorld.mStore.getOblivionPathgridService().setNodeEnabled({ pathgrid, node }, enabled);
+        const bool changed = mWorld.getStore().getOblivionPathgridService().setNodeEnabled({ pathgrid, node }, enabled);
         if (changed)
         {
             invalidateOverlayRoutes({ pathgrid });
-            if (mWorld.mWorldScene)
-                mWorld.mWorldScene->refreshPathgrid(pathgrid);
+            if (MWWorld::Game::scene(mWorld))
+                MWWorld::Game::scene(mWorld)->refreshPathgrid(pathgrid);
         }
         return changed;
     }
@@ -10136,7 +10136,7 @@ namespace MWMechanics
     {
         if (object.isNull())
             return false;
-        const ESM4::PathgridService& service = mWorld.mStore.getOblivionPathgridService();
+        const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
         for (const auto& [_, graph] : service.graphs())
             for (const ESM4::PathgridObjectLink& link : graph.objectLinks())
                 if (link.mObject == object && !link.mNodes.empty())
@@ -10149,7 +10149,7 @@ namespace MWMechanics
         requireMutableRuntime();
         if (object.isNull())
             return false;
-        ESM4::PathgridService& service = mWorld.mStore.getOblivionPathgridService();
+        ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
         bool changed = false;
         std::set<ESM::FormKey> changedPathgrids;
         for (const auto& [pathgrid, graph] : service.graphs())
@@ -10169,9 +10169,9 @@ namespace MWMechanics
         }
         if (changed)
             invalidateOverlayRoutes(changedPathgrids);
-        if (mWorld.mWorldScene)
+        if (MWWorld::Game::scene(mWorld))
             for (const ESM::FormKey& pathgrid : changedPathgrids)
-                mWorld.mWorldScene->refreshPathgrid(pathgrid);
+                MWWorld::Game::scene(mWorld)->refreshPathgrid(pathgrid);
         return changed;
     }
 
@@ -10229,10 +10229,10 @@ namespace MWMechanics
             found != mActors.end() && !found->second.mLastRiddenHorse.isNull())
             return found->second.mLastRiddenHorse == horse;
         const auto playerRef = player.getCellRef().getRefNum();
-        if (const auto* reference = mWorld.mStore.get<ESM4::ActorCharacter>().search(playerRef);
+        if (const auto* reference = mWorld.getStore().get<ESM4::ActorCharacter>().search(playerRef);
             reference && !reference->mHorseKey.isNull())
             return reference->mHorseKey == horse;
-        if (const auto* reference = mWorld.mStore.get<ESM4::ActorCreature>().search(playerRef))
+        if (const auto* reference = mWorld.getStore().get<ESM4::ActorCreature>().search(playerRef))
             return reference->mHorseKey == horse;
         return false;
     }
@@ -10321,9 +10321,9 @@ namespace MWMechanics
             return {0.0, false, false};
         std::vector<const ESM4::GameSetting*> settings;
         std::set<ESM::FormId> seen;
-        for (const auto& setting : mWorld.mStore.get<ESM4::GameSetting>())
+        for (const auto& setting : mWorld.getStore().get<ESM4::GameSetting>())
             if (seen.insert(setting.mId).second)
-                settings.push_back(mWorld.mStore.get<ESM4::GameSetting>().search(setting.mId));
+                settings.push_back(mWorld.getStore().get<ESM4::GameSetting>().search(setting.mId));
         const auto physical = ESM4::buildPhysicalCombatSettings(settings);
         const auto value = [&](const ESM::FormKey& key, std::uint8_t index, bool base = false) {
             return static_cast<std::int32_t>(std::clamp(
@@ -10339,7 +10339,7 @@ namespace MWMechanics
         const auto& observerStats = mutableObserver.getClass().getCreatureStats(mutableObserver);
         const auto& targetStats = mutableTarget.getClass().getCreatureStats(mutableTarget);
         const auto& movement = mutableTarget.getClass().getMovementSettings(mutableTarget);
-        input.mTargetSneaking = targetStats.getStance(CreatureStats::Stance_Sneak) && !(mWorld.mPhysics && mWorld.isSwimming(target));
+        input.mTargetSneaking = targetStats.getStance(CreatureStats::Stance_Sneak) && !(MWWorld::Game::physics(mWorld) && mWorld.isSwimming(target));
         // CharacterController consumes and clears mPosition before this query
         // in ordinary actor processing. Keep its completed movement observable.
         input.mTargetMoving = movement.mIsMoving
@@ -10347,7 +10347,7 @@ namespace MWMechanics
         input.mTargetRunning = input.mTargetMoving && targetStats.getStance(CreatureStats::Stance_Run);
         input.mTargetAttacking = targetStats.getAttackingOrSpell();
         input.mTargetInCombat = MWWorld::Game::isInCombat(mWorld, targetKey).value_or(false);
-        input.mObserverUnderwater = mWorld.mPhysics && observer.isInCell() && mWorld.isUnderwater(observer, .75f);
+        input.mObserverUnderwater = MWWorld::Game::physics(mWorld) && observer.isInCell() && mWorld.isUnderwater(observer, .75f);
         if (const auto* current = state(observerKey))
             input.mObserverSleeping = current->mPackageType == ESM4::AIPackageType::Sleep
                 && (current->mPhase == ESM4::PackagePhase::Act || current->mPhase == ESM4::PackagePhase::Wait);
@@ -10387,8 +10387,8 @@ namespace MWMechanics
         {
             // Exterior cells have no interior lighting record. Use the same
             // time-of-day and weather blend as the outdoor renderer.
-            if (input.mExterior && mWorld.mWeatherManager)
-                illumination = mWorld.mWeatherManager->getOblivionExteriorIllumination();
+            if (input.mExterior && MWWorld::Game::weather(mWorld))
+                illumination = MWWorld::Game::weather(mWorld)->getOblivionExteriorIllumination();
             else
                 illumination = luminance(target.getCell()->getCell()->getMood().mAmbiantColor);
             const auto sample = targetPosition + osg::Vec3f(0, 0, 32);
@@ -10401,7 +10401,7 @@ namespace MWMechanics
                     return true;
                 const auto position = light.getRefData().getPosition().asVec3();
                 const double attenuation = std::max(0.0, 1.0 - (position - sample).length() / double(data.radius));
-                if (attenuation <= 0 || (mWorld.mPhysics && mWorld.mPhysics->castRay(sample, position,
+                if (attenuation <= 0 || (MWWorld::Game::physics(mWorld) && MWWorld::Game::physics(mWorld)->castRay(sample, position,
                         {mutableTarget}, {}, MWPhysics::CollisionType_World | MWPhysics::CollisionType_Door).mHit))
                     return true;
                 illumination += (data.flags & ESM4::Light::Negative ? -1 : 1)
@@ -10456,7 +10456,7 @@ namespace MWMechanics
                 && !actorIncapacitated(MWMechanics::combatService(mWorld), actor->first, reference))
             {
                 const auto& state = actor->second.mState;
-                const auto* cell = mWorld.mStore.search<ESM4::Cell>(state.mLastValidCell);
+                const auto* cell = mWorld.getStore().search<ESM4::Cell>(state.mLastValidCell);
                 if (cell)
                     return std::pair{ cell->isExterior() ? cell->mParent : cell->mId, state.mLastValidPosition.asVec3() };
             }
@@ -10514,11 +10514,11 @@ namespace MWMechanics
             }
         }
         const ESM4::PathgridGraph* graph
-            = mWorld.mStore.getOblivionPathgridService().graphForCell(centreCell);
+            = mWorld.getStore().getOblivionPathgridService().graphForCell(centreCell);
         if (graph == nullptr || graph->nodeCount() == 0)
             return std::nullopt;
         std::set<ESM4::PathgridNodeKey> reachable;
-        const ESM4::PathgridService& service = mWorld.mStore.getOblivionPathgridService();
+        const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
         // A wander location in another cell is resolved by the package's
         // cross-cell route, not by intersecting that cell's candidates with
         // the actor's current connected component. Applying the latter to a
@@ -10542,7 +10542,7 @@ namespace MWMechanics
             if (radius <= 0.f || distanceSquared(origin, position) <= radius * radius)
                 candidates.push_back(node);
         }
-        restrictWanderToReferenceRoom(mWorld.mStore, location, *graph, origin, candidates);
+        restrictWanderToReferenceRoom(mWorld.getStore(), location, *graph, origin, candidates);
         if (candidates.empty())
             return std::nullopt;
         const std::size_t index = stableChoice(actorKey(actor), live.mState.mSelectionGeneration)
@@ -10625,15 +10625,15 @@ namespace MWMechanics
             ESM::FormKey owner;
             ESM::FormId ownerId;
             if (const ESM4::ActorCharacter* characterReference
-                = mWorld.mStore.get<ESM4::ActorCharacter>().search(actorKeyValue))
+                = mWorld.getStore().get<ESM4::ActorCharacter>().search(actorKeyValue))
             {
                 ownerId = characterReference->mOwner;
             }
             else if (const ESM4::ActorCreature* creatureReference
-                = mWorld.mStore.get<ESM4::ActorCreature>().search(actorKeyValue))
+                = mWorld.getStore().get<ESM4::ActorCreature>().search(actorKeyValue))
                 ownerId = creatureReference->mOwner;
             if (!ownerId.isZeroOrUnset())
-                owner = ESM::FormKeyResolver(mWorld.mContentFiles).toFormKey(ownerId);
+                owner = ESM::FormKeyResolver(mWorld.getContentFiles()).toFormKey(ownerId);
             if (!live.mState.mMount.isNull() && mountPairs.emplace(live.mState.mMount, actorKeyValue).second)
                 state.mMounts.push_back({ live.mState.mMount, actorKeyValue, owner,
                     live.mLastRiddenHorse, true });
@@ -10663,7 +10663,7 @@ namespace MWMechanics
             }
         }
         state.mPathPoints.clear();
-        for (const ESM4::PathgridNodeKey& node : mWorld.mStore.getOblivionPathgridService().disabledNodes())
+        for (const ESM4::PathgridNodeKey& node : mWorld.getStore().getOblivionPathgridService().disabledNodes())
             state.mPathPoints.push_back({ node.mPathgrid, node.mNode, false });
     }
 
@@ -10696,7 +10696,7 @@ namespace MWMechanics
         // Removing an existing ignored pair uses erase and Bullet removal,
         // neither insertion nor allocation. Registrations are borrowed until commit.
         for (const auto& [actor, door] : mImpl->mCollisionExceptions)
-            target.mWorld.mPhysics->setIgnoreCollision(actor, door, false);
+            MWWorld::Game::physics(target.mWorld)->setIgnoreCollision(actor, door, false);
         mImpl->mPathgrids->commit();
         target.mDoorRegionIndexValid = false;
         target.mActors.swap(mImpl->mActors);
@@ -10722,10 +10722,10 @@ namespace MWMechanics
                 throw std::invalid_argument("native package door projection flag must be boolean");
             if (!*value) continue;
             const auto locked = reference.mCustomState.find("locked");
-            const auto* placed = mWorld.mStore.search<ESM4::Reference>(reference.mKey);
+            const auto* placed = mWorld.getStore().search<ESM4::Reference>(reference.mKey);
             if (locked == reference.mCustomState.end() || !std::holds_alternative<bool>(locked->second)
                 || !placed || placed->mDoor.destDoor.isZeroOrUnset()
-                || mWorld.mStore.find(placed->mBaseObj) != ESM::REC_DOOR4)
+                || mWorld.getStore().find(placed->mBaseObj) != ESM::REC_DOOR4)
                 throw std::invalid_argument("native package door projection requires a teleport lock binding");
         }
         auto plan = std::make_unique<PreparedRestore::Impl>();
@@ -10755,7 +10755,7 @@ namespace MWMechanics
             {
                 const auto info = ESM::FormKey::deserialize(std::get<std::string>(entry->second));
                 const auto turns = std::get<std::int64_t>(custom.at("native.package.dialogue_turns"));
-                if (turns < 1 || turns > 64 || !mWorld.mStore.search<ESM4::DialogInfo>(info))
+                if (turns < 1 || turns > 64 || !mWorld.getStore().search<ESM4::DialogInfo>(info))
                     throw std::invalid_argument("Invalid TES4 package dialogue cursor");
                 conversations.emplace(reference.mKey, LiveActor::Conversation{ info,
                     std::get<bool>(custom.at("native.package.dialogue_target_speaking")), static_cast<unsigned>(turns) });
@@ -10766,17 +10766,17 @@ namespace MWMechanics
                 return ESM::FormKey::dynamic("player-base", 1);
             if (const auto found = references.find(key); found != references.end())
                 return found->second->mBase;
-            if (const auto* reference = mWorld.mStore.search<ESM4::ActorCharacter>(key))
+            if (const auto* reference = mWorld.getStore().search<ESM4::ActorCharacter>(key))
                 return reference->mBaseKey;
-            if (const auto* reference = mWorld.mStore.search<ESM4::ActorCreature>(key))
+            if (const auto* reference = mWorld.getStore().search<ESM4::ActorCreature>(key))
                 return reference->mBaseKey;
-            if (const auto* reference = mWorld.mStore.search<ESM4::Reference>(key))
+            if (const auto* reference = mWorld.getStore().search<ESM4::Reference>(key))
                 return reference->mBaseKey;
             return ESM::FormKey{};
         };
         const auto actorBase = [&](const ESM::FormKey& key) {
-            const auto* npc = mWorld.mStore.search<ESM4::Npc>(key);
-            const auto* creature = mWorld.mStore.search<ESM4::Creature>(key);
+            const auto* npc = mWorld.getStore().search<ESM4::Npc>(key);
+            const auto* creature = mWorld.getStore().search<ESM4::Creature>(key);
             return (npc && npc->mIsTES4) || (creature && creature->mAttackReach);
         };
         const auto validatePackage = [&](const ESM::FormKey& key) {
@@ -10804,7 +10804,7 @@ namespace MWMechanics
                 throw std::invalid_argument("TES4 restored AI actor requires a winning NPC/CREA base");
             if (restoredBase(saved.mActor) != saved.mBase)
                 throw std::invalid_argument("TES4 restored AI actor/base binding disagrees with saved reference");
-            const auto* savedCell = mWorld.mStore.search<ESM4::Cell>(saved.mCell);
+            const auto* savedCell = mWorld.getStore().search<ESM4::Cell>(saved.mCell);
             if (!savedCell)
                 throw std::invalid_argument("TES4 restored AI actor cell is not a winning CELL");
             validatePackage(saved.mPackage);
@@ -10841,7 +10841,7 @@ namespace MWMechanics
                 && (saved.mDestinationCell.isNull() || saved.mDestinationCell == saved.mCell)
                 && saved.mLastValidCell == saved.mCell && !savedCell->isExterior())
             {
-                const auto& service = mWorld.mStore.getOblivionPathgridService();
+                const auto& service = mWorld.getStore().getOblivionPathgridService();
                 // The old route may have stalled at a different floor or
                 // chosen the unreachable side of a scripted door.
                 if (const auto* graph = service.graphForCell(saved.mCell))
@@ -10915,8 +10915,8 @@ namespace MWMechanics
                     saved.mDestinationPosition.pos[1], saved.mDestinationPosition.pos[2]);
                 live.mDestinationCell = saved.mDestinationCell;
                 if (selected && saved.mPackageType == ESM4::AIPackageType::Escort)
-                    if (const auto landing = escortDoorLanding(mWorld.mStore,
-                            ESM::FormKeyResolver(mWorld.mContentFiles), *selected, saved.mDestinationCell);
+                    if (const auto landing = escortDoorLanding(mWorld.getStore(),
+                            ESM::FormKeyResolver(mWorld.getContentFiles()), *selected, saved.mDestinationCell);
                         landing && *landing != *live.mDestination)
                     {
                         live.mDestination = landing;
@@ -10929,7 +10929,7 @@ namespace MWMechanics
             live.mAbstractPositionDirty = saved.mTier == ESM4::ProcessTier::Low
                 && !saved.mLastValidCell.isNull() && !saved.mCell.isNull()
                 && saved.mLastValidCell == saved.mCell;
-            if (live.mAbstractPositionDirty && skipsLowProcess(mWorld.mStore, saved.mBase))
+            if (live.mAbstractPositionDirty && skipsLowProcess(mWorld.getStore(), saved.mBase))
             {
                 if (const auto ref = references.find(saved.mActor); ref != references.end())
                 {
@@ -11014,10 +11014,10 @@ namespace MWMechanics
         overlays.reserve(state.mPathPoints.size());
         for (const auto& point : state.mPathPoints)
             overlays.push_back({{point.mPathgrid, point.mNode}, point.mEnabled});
-        plan->mPathgrids.emplace(mWorld.mStore.getOblivionPathgridService().prepareOverlayRestore(overlays, afterWorldClear));
+        plan->mPathgrids.emplace(mWorld.getStore().getOblivionPathgridService().prepareOverlayRestore(overlays, afterWorldClear));
         // World::clear() retires outgoing exceptions and destroys their cells.
         // A plan retained across that clear must not borrow their Ptrs.
-        if (!afterWorldClear && mWorld.mPhysics)
+        if (!afterWorldClear && MWWorld::Game::physics(mWorld))
             for (const auto& [_, live] : mActors)
                 if (!live.mIgnoredPhysicalDoor.isNull())
                 {

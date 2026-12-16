@@ -6,8 +6,23 @@
 
 namespace MWMechanics { class OblivionAiService; class OblivionCombatService; }
 
+namespace MWRender { class NativeIdleResourceCache; }
+
 namespace MWWorld
 {
+    struct LockpickRequest;
+    struct LockpickResult;
+    struct OblivionFurnitureResources;
+    struct OblivionEquipmentNotifications;
+    struct PreparedOblivionServices;
+    // The load module supplies destruction along with the opaque service bundle.
+    using PreparedServicesPtr = std::unique_ptr<PreparedOblivionServices, void (*)(PreparedOblivionServices*)>;
+    using EnableChildren = std::map<ESM::FormKey, std::vector<std::pair<ESM::FormKey, bool>>>;
+    using NativeAnimatedReferenceStates = std::map<ESM::FormKey, ESM4::RuntimeActorRagdoll>;
+    using NativeLooseWeaponStates = std::map<ESM::FormKey, ESM4::RuntimeLooseWeapon>;
+    struct OblivionGetUpResources;
+    struct OblivionGetUpLoads;
+
     class OblivionScriptManager;
     // Exchange the staged snapshot and its prepared services together with the
     // active snapshot. A rollback must never pair services with a different save.

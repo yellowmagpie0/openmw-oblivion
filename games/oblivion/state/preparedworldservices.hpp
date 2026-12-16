@@ -10,13 +10,13 @@
 
 namespace MWWorld
 {
-    struct World::PreparedOblivionServices
+    struct PreparedOblivionServices
     {
         std::optional<MWMechanics::OblivionCombatService> mCombat;
-        decltype(RuntimeStorage::mOblivionLooseWeaponStates) mLooseWeapons;
-        decltype(RuntimeStorage::mOblivionAnimatedReferenceStates) mAnimatedReferences;
-        decltype(RuntimeStorage::mOblivionFurnitureResources) mFurnitureResources;
-        decltype(RuntimeStorage::mOblivionGetUpResources) mGetUpResources;
+        std::shared_ptr<const NativeLooseWeaponStates> mLooseWeapons;
+        std::shared_ptr<const NativeAnimatedReferenceStates> mAnimatedReferences;
+        std::shared_ptr<const OblivionFurnitureResources> mFurnitureResources;
+        std::shared_ptr<const OblivionGetUpResources> mGetUpResources;
         std::optional<OblivionScriptManager::PreparedRestore> mScripts;
         std::optional<MWMechanics::OblivionAiService::PreparedRestore> mAi;
         std::optional<ESMStore::PreparedDynamicRecords> mDefinitions;
