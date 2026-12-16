@@ -17,10 +17,6 @@
 #include <components/esm3/loadfact.hpp>
 #include <components/esm3/loadinfo.hpp>
 #include <components/esm3/loadmgef.hpp>
-#include <components/esm4/common.hpp>
-#include <components/esm4/dialogue.hpp>
-#include <components/esm4/loaddial.hpp>
-#include <components/esm4/loadinfo.hpp>
 
 #include <components/compiler/errorhandler.hpp>
 #include <components/compiler/exception.hpp>
@@ -48,8 +44,6 @@
 #include "../mwworld/class.hpp"
 #include "../mwworld/containerstore.hpp"
 #include "../mwworld/esmstore.hpp"
-#include "../mwworld/worldimp.hpp"
-#include "../mwworld/oblivionscriptmanager.hpp"
 
 #include "../mwscript/compilercontext.hpp"
 #include "../mwscript/extensions.hpp"
@@ -64,23 +58,6 @@
 
 namespace MWDialogue
 {
-    namespace
-    {
-        const ESM4::Dialogue* nativeKnownTopic(const MWWorld::ESMStore& store, const ESM::RefId& id)
-        {
-            if (!id.getIf<ESM::FormId>()) return nullptr;
-            const auto* topic = store.get<ESM4::Dialogue>().search(id);
-            return topic && !(topic->mFlags & ESM4::Rec_Deleted) ? topic : nullptr;
-        }
-
-        struct RuntimeCall
-        {
-            unsigned& mDepth;
-            explicit RuntimeCall(unsigned& depth) : mDepth(depth) { ++mDepth; }
-            ~RuntimeCall() { --mDepth; }
-        };
-    }
-
     struct DialogueManager::RetainedRuntime::Data
     {
         DialogueManager* mOwner;
@@ -98,9 +75,9 @@ namespace MWDialogue
         decltype(DialogueManager::mIsInChoice) mIsInChoice{};
         decltype(DialogueManager::mGoodbye) mGoodbye{};
         decltype(DialogueManager::mChoices) mChoices{};
-        decltype(DialogueManager::mNativeDialogue) mNativeDialogue{};
-        decltype(DialogueManager::mNativeChoiceSerial) mNativeChoiceSerial{};
-        decltype(DialogueManager::mNativeChoiceInfos) mNativeChoiceInfos{};
+        decltype(DialogueManager::mLinkedDialogue) mLinkedDialogue{};
+        decltype(DialogueManager::mLinkedChoiceSerial) mLinkedChoiceSerial{};
+        decltype(DialogueManager::mLinkedChoiceInfos) mLinkedChoiceInfos{};
         decltype(DialogueManager::mOriginalDisposition) mOriginalDisposition{};
         decltype(DialogueManager::mCurrentDisposition) mCurrentDisposition{};
         decltype(DialogueManager::mPermanentDispositionChange) mPermanentDispositionChange{};
@@ -138,10 +115,10 @@ namespace MWDialogue
             swap(mOwner->mGoodbye, mGoodbye);
             static_assert(std::is_nothrow_swappable_v<decltype(mChoices)>);
             swap(mOwner->mChoices, mChoices);
-            swap(mOwner->mNativeDialogue, mNativeDialogue);
-            swap(mOwner->mNativeChoiceSerial, mNativeChoiceSerial);
-            static_assert(std::is_nothrow_swappable_v<decltype(mNativeChoiceInfos)>);
-            swap(mOwner->mNativeChoiceInfos, mNativeChoiceInfos);
+            swap(mOwner->mLinkedDialogue, mLinkedDialogue);
+            swap(mOwner->mLinkedChoiceSerial, mLinkedChoiceSerial);
+            static_assert(std::is_nothrow_swappable_v<decltype(mLinkedChoiceInfos)>);
+            swap(mOwner->mLinkedChoiceInfos, mLinkedChoiceInfos);
             static_assert(std::is_nothrow_swappable_v<decltype(mOriginalDisposition)>);
             swap(mOwner->mOriginalDisposition, mOriginalDisposition);
             static_assert(std::is_nothrow_swappable_v<decltype(mCurrentDisposition)>);
@@ -241,14 +218,14 @@ namespace MWDialogue
     {
         requireMutableRuntime();
         ++mRestoreEpoch;
-        if (mNativeDialogue)
+        if (mLinkedDialogue)
         {
             mChoices.clear();
             mIsInChoice = false;
             mGoodbye = false;
         }
-        mNativeDialogue = false;
-        mNativeChoiceInfos.clear();
+        mLinkedDialogue = false;
+        mLinkedChoiceInfos.clear();
         mKnownTopics.clear();
         mTalkedTo = false;
         mOriginalDisposition = 0;
@@ -319,35 +296,8 @@ namespace MWDialogue
         }
     }
 
-    bool DialogueManager::startScriptedDialogue(const MWWorld::Ptr& actor, const ESM::FormKey& topic)
+    bool DialogueManager::prepareDialogue(const MWWorld::Ptr& actor)
     {
-        requireMutableRuntime();
-        const RuntimeCall call(mActiveCalls);
-        auto* world = dynamic_cast<MWWorld::World*>(
-            static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-        auto* scripts = world ? world->getOblivionScriptManager() : nullptr;
-        if (!scripts || world->getGameProfile() != ESM::GameProfile::Oblivion
-            || actor.isEmpty() || actor.getClass().getCreatureStats(actor).isDead() || mScriptedStart
-            || !scripts->selectNativeDialogueInfo(topic, actor, world->getPlayerPtr()))
-            return false;
-        mScriptedStart.emplace(actor, topic);
-        struct Reset
-        {
-            decltype(mScriptedStart)& mPending;
-            ~Reset() { mPending.reset(); }
-        } reset{mScriptedStart};
-        MWBase::Environment::get().getWindowManager()->pushGuiMode(MWGui::GM_Dialogue, actor);
-        return true;
-    }
-
-    bool DialogueManager::startDialogue(const MWWorld::Ptr& actor, ResponseCallback* callback)
-    {
-        requireMutableRuntime();
-        const RuntimeCall call(mActiveCalls);
-        const auto scriptedStart = std::exchange(mScriptedStart, std::nullopt);
-        const bool native = MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion;
-        if (!native) updateGlobals();
-
         // Dialogue with dead actor (e.g. through script) should not be allowed.
         if (actor.getClass().getCreatureStats(actor).isDead())
             return false;
@@ -359,8 +309,8 @@ namespace MWDialogue
         mIsInChoice = false;
         mGoodbye = false;
         mChoices.clear();
-        mNativeDialogue = false;
-        mNativeChoiceInfos.clear();
+        mLinkedDialogue = false;
+        mLinkedChoiceInfos.clear();
 
         mActor = actor;
 
@@ -369,26 +319,16 @@ namespace MWDialogue
 
         mActorKnownTopics.clear();
 
-        if (native)
-        {
-            auto* world = dynamic_cast<MWWorld::World*>(
-                static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-            auto* scripts = world ? world->getOblivionScriptManager() : nullptr;
-            const auto greeting = scriptedStart && scriptedStart->first == actor
-                ? std::optional(scriptedStart->second)
-                : world ? world->getStore().findEsm4FormKey("GREETING") : std::nullopt;
-            const auto info = scripts && greeting
-                ? scripts->selectNativeDialogueInfo(*greeting, actor, world->getPlayerPtr()) : std::nullopt;
-            if (!info) return false;
-            mNativeDialogue = true;
-            if (!executeNativeDialogue(*info, callback))
-            {
-                mNativeDialogue = false;
-                return false;
-            }
-            scripts->markTalkedToPlayer(actor.getCellRef().getFormKey());
-            return true;
-        }
+        return true;
+    }
+
+    bool DialogueManager::startDialogue(const MWWorld::Ptr& actor, ResponseCallback* callback)
+    {
+        requireMutableRuntime();
+        const RuntimeCall call(mActiveCalls);
+        updateGlobals();
+        if (!prepareDialogue(actor))
+            return false;
 
         // greeting
         const MWWorld::Store<ESM::Dialogue>& dialogs = MWBase::Environment::get().getESMStore()->get<ESM::Dialogue>();
@@ -402,7 +342,7 @@ namespace MWDialogue
                 // Search a response (we do not accept a fallback to "Info refusal" here)
                 if (const ESM::DialInfo* info = filter.search(dialogue, false).second)
                 {
-                    creatureStats.talkedToPlayer();
+                    actor.getClass().getCreatureStats(actor).talkedToPlayer();
 
                     if (!info->mSound.empty())
                     {
@@ -422,92 +362,6 @@ namespace MWDialogue
             }
         }
         return false;
-    }
-
-    bool DialogueManager::executeNativeDialogue(const ESM::FormKey& key, ResponseCallback* callback)
-    {
-        auto* world = dynamic_cast<MWWorld::World*>(
-            static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-        auto* scripts = world ? world->getOblivionScriptManager() : nullptr;
-        const auto* info = world ? world->getStore().search<ESM4::DialogInfo>(key) : nullptr;
-        if (!mNativeDialogue || !callback || !scripts || !info || mActor.isEmpty()) return false;
-        // Explicit linked choices remain forced questions. Ordinary responses
-        // return to the learned-topic list and permit leaving the conversation.
-        const auto responses = info->mResponses;
-        const auto flags = info->mInfoFlags;
-        const auto links = info->mChoiceTopics;
-        const auto addedTopics = info->mAddedTopics;
-        const auto speaker = mActor;
-        const auto epoch = mRestoreEpoch;
-        const auto unchanged = [&] { return mRestoreEpoch == epoch && mNativeDialogue && mActor == speaker; };
-        const bool immediate = flags & ESM4::INFO_RunImmediately;
-        if (immediate)
-        {
-            if (world->getScriptsEnabled()) scripts->dispatchDialogueResult(key, 0, speaker);
-            if (!unchanged()) return false;
-            if (!(flags & ESM4::INFO_InfoRefusal)) scripts->markSpokenDialogueInfo(key);
-        }
-        for (const auto& response : responses)
-        {
-            callback->addResponse({}, response.mText);
-            if (!unchanged()) return false;
-        }
-        if (!immediate)
-        {
-            scripts->dispatchDialogueResponseResult(key, speaker);
-            if (!unchanged()) return false;
-        }
-        // INFO NAME entries teach the Player subjects independently of a
-        // result script's AddTopic commands. Use the same knowledge owner and
-        // DIAS persistence as scripted topics; do not attach knowledge to the
-        // speaker or treat it as another forced choice. Resolve every winning
-        // record before changing knowledge.
-        std::vector<std::pair<ESM::FormKey, ESM::RefId>> learnedTopics;
-        learnedTopics.reserve(addedTopics.size());
-        for (const auto& topicKey : addedTopics)
-        {
-            const auto* topic = world->getStore().search<ESM4::Dialogue>(topicKey);
-            if (!topic || (topic->mFlags & ESM4::Rec_Deleted))
-                throw std::runtime_error("Native dialogue added topic has no winning record: " + topicKey.serialize());
-            learnedTopics.emplace_back(topicKey, ESM::RefId(topic->mId));
-        }
-        for (const auto& [topicKey, id] : learnedTopics)
-        {
-            const bool newlyKnown = !mKnownTopics.contains(id);
-            addTopic(id);
-            Log(Debug::Info) << "Native dialogue added topic: info=" << key.serialize()
-                << " topic=" << topicKey.serialize() << " new=" << int(newlyKnown);
-        }
-        // Result scripts can change the conditions of the next offered topics.
-        // Resolve them once, after the result, and retain each selected INFO.
-        std::vector<std::pair<std::string, int>> choices;
-        std::map<int, ESM::FormKey> infos;
-        int serial = mNativeChoiceSerial;
-        if (!(flags & ESM4::INFO_Goodbye))
-            for (const auto& topicKey : links)
-            {
-                const auto* topic = world->getStore().search<ESM4::Dialogue>(topicKey);
-                if (!topic || topic->mTopicName.empty())
-                    throw std::runtime_error("Native dialogue choice has no topic text: " + topicKey.serialize());
-                const auto selected = scripts->selectNativeDialogueInfo(topicKey, speaker, world->getPlayerPtr());
-                if (!selected) continue;
-                if (serial == std::numeric_limits<int>::max())
-                    throw std::length_error("Native dialogue choice ID limit reached");
-                const int id = ++serial;
-                choices.emplace_back(topic->mTopicName, id);
-                infos.emplace(id, *selected);
-            }
-        // The response can exhaust all its linked choices when their conditions change.
-        // Publish the empty choice list so the menu returns to ordinary dialogue.
-        mChoices.swap(choices);
-        mNativeChoiceInfos.swap(infos);
-        mNativeChoiceSerial = serial;
-        mGoodbye = flags & ESM4::INFO_Goodbye;
-        mIsInChoice = !mChoices.empty();
-        callback->setVoiceFiles(scripts->menuVoiceFiles(key, speaker));
-        Log(Debug::Info) << "Native dialogue menu: actor=" << speaker.getCellRef().getFormKey().serialize()
-            << " info=" << key.serialize() << " choices=" << mChoices.size() << " goodbye=" << mGoodbye;
-        return true;
     }
 
     std::optional<Interpreter::Program> DialogueManager::compile(const std::string& cmd, const MWWorld::Ptr& actor)
@@ -719,23 +573,6 @@ namespace MWDialogue
     std::list<std::string> DialogueManager::getAvailableTopics()
     {
         requireMutableRuntime();
-        if (mNativeDialogue)
-        {
-            std::list<std::string> topics;
-            if (mIsInChoice || mGoodbye || mActor.isEmpty()) return topics;
-            auto* world = dynamic_cast<MWWorld::World*>(
-                static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-            auto* scripts = world ? world->getOblivionScriptManager() : nullptr;
-            if (!scripts) return topics;
-            const ESM::FormKeyResolver resolver(world->getContentFiles());
-            for (const auto& id : mKnownTopics)
-                if (const auto* topic = nativeKnownTopic(world->getStore(), id);
-                    topic && topic->mDialType == ESM4::DTYP_Topic && !topic->mTopicName.empty()
-                    && scripts->selectNativeDialogueInfo(resolver.toFormKey(topic->mId), mActor, world->getPlayerPtr()))
-                    topics.push_back(topic->mTopicName);
-            topics.sort(Misc::StringUtils::ciLess);
-            return topics;
-        }
         updateActorKnownTopics();
 
         std::list<std::string> keywordList;
@@ -764,26 +601,6 @@ namespace MWDialogue
     {
         requireMutableRuntime();
         const RuntimeCall call(mActiveCalls);
-        if (mNativeDialogue)
-        {
-            if (mIsInChoice || mGoodbye || mActor.isEmpty()) return;
-            auto* world = dynamic_cast<MWWorld::World*>(
-                static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-            auto* scripts = world ? world->getOblivionScriptManager() : nullptr;
-            if (!scripts) return;
-            const ESM::FormKeyResolver resolver(world->getContentFiles());
-            for (const auto& id : mKnownTopics)
-                if (const auto* topic = nativeKnownTopic(world->getStore(), id);
-                    topic && topic->mDialType == ESM4::DTYP_Topic
-                    && Misc::StringUtils::ciEqual(topic->mTopicName, keyword))
-                    if (const auto info = scripts->selectNativeDialogueInfo(
-                            resolver.toFormKey(topic->mId), mActor, world->getPlayerPtr()))
-                    {
-                        executeNativeDialogue(*info, callback);
-                        return;
-                    }
-            return;
-        }
         if (!mIsInChoice)
         {
             const ESM::Dialogue* dialogue = searchDialogue(ESM::RefId::stringRefId(keyword));
@@ -803,12 +620,12 @@ namespace MWDialogue
     {
         requireMutableRuntime();
         const RuntimeCall call(mActiveCalls);
-        if (mNativeDialogue)
+        if (mLinkedDialogue)
         {
-            mNativeChoiceInfos.clear();
+            mLinkedChoiceInfos.clear();
             mChoices.clear();
             mIsInChoice = false;
-            mNativeDialogue = false;
+            mLinkedDialogue = false;
             return;
         }
         // Apply disposition change to NPC's base disposition if we **think** we need to change something
@@ -836,17 +653,6 @@ namespace MWDialogue
     {
         requireMutableRuntime();
         const RuntimeCall call(mActiveCalls);
-        if (mNativeDialogue)
-        {
-            const auto found = mNativeChoiceInfos.find(answer);
-            if (found == mNativeChoiceInfos.end()) return;
-            const auto info = found->second;
-            mNativeChoiceInfos.clear();
-            mChoices.clear();
-            mIsInChoice = false;
-            executeNativeDialogue(info, callback);
-            return;
-        }
         mChoice = answer;
 
         const ESM::Dialogue* dialogue = searchDialogue(mLastTopic);
@@ -980,24 +786,6 @@ namespace MWDialogue
 
     bool DialogueManager::checkServiceRefused(ResponseCallback* callback, ServiceType service)
     {
-        if (mNativeDialogue)
-        {
-            if (service != Barter)
-                return false;
-            requireMutableRuntime();
-            const RuntimeCall call(mActiveCalls);
-            auto* world = dynamic_cast<MWWorld::World*>(
-                static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-            auto* scripts = world ? world->getOblivionScriptManager() : nullptr;
-            const auto topic = world ? world->getStore().findEsm4FormKey("ServiceRefusal") : std::nullopt;
-            constexpr int barterMenu = 0;
-            const auto info = scripts && topic
-                ? scripts->selectNativeDialogueInfo(*topic, mActor, world->getPlayerPtr(), barterMenu) : std::nullopt;
-            if (!info)
-                return false;
-            executeNativeDialogue(*info, callback);
-            return true;
-        }
 
         Filter filter(mActor, service, mTalkedTo);
 
@@ -1098,7 +886,7 @@ namespace MWDialogue
             state.load(reader);
 
             for (const auto& knownTopic : state.mKnownTopics)
-                if (store.get<ESM::Dialogue>().search(knownTopic) || nativeKnownTopic(store, knownTopic))
+                if (store.get<ESM::Dialogue>().search(knownTopic) || acceptsTopic(store, knownTopic))
                     mKnownTopics.insert(knownTopic);
 
             mChangedFactionReaction = state.mChangedFactionReaction;
@@ -1123,7 +911,7 @@ namespace MWDialogue
         // This specialized store contains content dialogues only; saved
         // dynamic definitions do not include DIAL records.
         for (const auto& topic : state.mKnownTopics)
-            if (store.get<ESM::Dialogue>().search(topic) || nativeKnownTopic(store, topic))
+            if (store.get<ESM::Dialogue>().search(topic) || acceptsTopic(store, topic))
                 plan->mTopics.insert(topic);
         plan->mReactions = std::move(state.mChangedFactionReaction);
         plan->mLifetime = mRestoreLifetime;

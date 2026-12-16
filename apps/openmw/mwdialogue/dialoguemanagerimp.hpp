@@ -51,23 +51,39 @@ namespace MWDialogue
         ~DialogueManager() override;
     private:
         RetainedRuntime::Data* mRetainedRuntime = nullptr;
+    protected:
+        struct RuntimeCall
+        {
+            unsigned& mDepth;
+            explicit RuntimeCall(unsigned& depth) : mDepth(depth) { ++mDepth; }
+            ~RuntimeCall() { --mDepth; }
+        };
+
+        bool prepareDialogue(const MWWorld::Ptr& actor);
+        virtual bool acceptsTopic(const MWWorld::ESMStore&, const ESM::RefId&) const { return false; }
+
         unsigned mActiveCalls = 0;
         void requireMutableRuntime() const;
 
+    private:
         struct ActorKnownTopicInfo
         {
             int mFlags;
             const ESM::DialInfo* mInfo;
         };
 
+    protected:
         std::set<ESM::RefId> mKnownTopics; // Those are the topics the player knows.
 
+    private:
         // Modified faction reactions. <Faction1, <Faction2, Difference> >
         typedef std::map<ESM::RefId, std::map<ESM::RefId, int>> ModFactionReactionMap;
         ModFactionReactionMap mChangedFactionReaction;
         std::shared_ptr<const char> mRestoreLifetime = std::make_shared<const char>();
+    protected:
         std::uint64_t mRestoreEpoch = 0;
 
+    private:
         std::map<ESM::RefId, ActorKnownTopicInfo> mActorKnownTopics;
 
         Translation::Storage& mTranslationDataStorage;
@@ -77,6 +93,7 @@ namespace MWDialogue
         MWScript::CompilerContext mCompilerContext;
         Compiler::StreamErrorHandler mErrorHandler;
 
+    protected:
         MWWorld::Ptr mActor;
         bool mTalkedTo;
 
@@ -87,14 +104,13 @@ namespace MWDialogue
 
         std::vector<std::pair<std::string, int>> mChoices;
 
-        bool mNativeDialogue = false;
-        // Scoped to the synchronous GUI opening; consumed by startDialogue.
-        std::optional<std::pair<MWWorld::Ptr, ESM::FormKey>> mScriptedStart;
+        bool mLinkedDialogue = false;
         // IDs are never reused within a live UI runtime, so a stale choice
         // callback cannot select the next response or replay its result.
-        int mNativeChoiceSerial = 0;
-        std::map<int, ESM::FormKey> mNativeChoiceInfos;
-        bool executeNativeDialogue(const ESM::FormKey& info, ResponseCallback* callback);
+        int mLinkedChoiceSerial = 0;
+        std::map<int, ESM::FormKey> mLinkedChoiceInfos;
+
+    private:
 
         int mOriginalDisposition;
         int mCurrentDisposition;
@@ -125,7 +141,6 @@ namespace MWDialogue
         bool isInChoice() const override;
 
         bool startDialogue(const MWWorld::Ptr& actor, ResponseCallback* callback) override;
-        bool startScriptedDialogue(const MWWorld::Ptr& actor, const ESM::FormKey& topic) override;
 
         std::list<std::string> getAvailableTopics() override;
         int getTopicFlag(const ESM::RefId& topicId) const override;

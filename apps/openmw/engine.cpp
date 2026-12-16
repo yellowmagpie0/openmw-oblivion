@@ -194,6 +194,12 @@ std::unique_ptr<MWMechanics::MechanicsManager> OMW::Session::createMechanicsMana
     return std::make_unique<MWMechanics::MechanicsManager>();
 }
 
+std::unique_ptr<MWDialogue::DialogueManager> OMW::Session::createDialogueManager(
+    const Compiler::Extensions& extensions, Translation::Storage& translation)
+{
+    return std::make_unique<MWDialogue::DialogueManager>(extensions, translation);
+}
+
 MWWorld::ContentSetup OMW::Session::contentSetup() const
 {
     return {};
@@ -964,7 +970,7 @@ void OMW::Engine::prepareEngine()
     mJournal = std::make_unique<MWDialogue::Journal>();
     mEnvironment.setJournal(*mJournal);
 
-    mDialogueManager = std::make_unique<MWDialogue::DialogueManager>(mExtensions, mTranslationDataStorage);
+    mDialogueManager = mSession->createDialogueManager(mExtensions, mTranslationDataStorage);
     mEnvironment.setDialogueManager(*mDialogueManager);
 
     mLuaManager->loadPermanentStorage(mCfgMgr.getUserConfigPath());

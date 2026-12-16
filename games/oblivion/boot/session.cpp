@@ -1,3 +1,5 @@
+#include "../ui/dialogue.hpp"
+#include <apps/openmw/mwdialogue/dialoguemanagerimp.hpp>
 #include "session.hpp"
 #include <apps/openmw/mwworld/contentsetup.hpp>
 #include "../input/controls.hpp"
@@ -100,6 +102,12 @@ namespace Oblivion
                 if (vfs.exists(video))
                     window.playVideo(video.filename().value(), true);
             }
+        }
+
+        std::unique_ptr<MWDialogue::DialogueManager> createDialogueManager(
+            const Compiler::Extensions& extensions, Translation::Storage& translation) override
+        {
+            return Oblivion::createDialogueManager(extensions, translation);
         }
 
         MWWorld::ContentSetup contentSetup() const override { return MWWorld::World::oblivionContentSetup(); }

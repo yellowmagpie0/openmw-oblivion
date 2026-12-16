@@ -9,6 +9,9 @@
 #include <components/esm/gameprofile.hpp>
 #include <components/settings/categories.hpp>
 
+namespace Compiler { class Extensions; }
+namespace Translation { class Storage; }
+namespace MWDialogue { class DialogueManager; }
 namespace Files { class Collections; }
 namespace osg { class Stats; }
 namespace osgViewer { class Viewer; }
@@ -42,6 +45,8 @@ namespace OMW
         virtual std::unique_ptr<MWState::StateManager> createStateManager(
             const std::filesystem::path& saves, const std::vector<std::string>& content);
         virtual std::unique_ptr<MWMechanics::MechanicsManager> createMechanicsManager();
+        virtual std::unique_ptr<MWDialogue::DialogueManager> createDialogueManager(
+            const Compiler::Extensions& extensions, Translation::Storage& translation);
         virtual MWWorld::ContentSetup contentSetup() const;
         virtual MWInput::InputRules controls() const;
         virtual MWSound::AudioSettings audio(const VFS::Manager& vfs) const;
