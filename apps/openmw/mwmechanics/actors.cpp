@@ -1361,33 +1361,38 @@ namespace MWMechanics
                 luaControls->mJump = false;
         }
 
-        for (auto it = mActors.begin(); it != mActors.end();)
+        // Updating the player can unload the current cell. Skip both actor passes
+        // for an empty scene, but still refresh the sneak indicator below.
+        if (!mActors.empty())
         {
-            if (it->isInvalid())
+            for (auto it = mActors.begin(); it != mActors.end();)
             {
-                it = mActors.erase(it);
-                continue;
-            }
-            const Actor& actor = *it;
-            it++;
-            const MWWorld::Class& cls = actor.getPtr().getClass();
-            CreatureStats& stats = cls.getCreatureStats(actor.getPtr());
+                if (it->isInvalid())
+                {
+                    it = mActors.erase(it);
+                    continue;
+                }
+                const Actor& actor = *it;
+                it++;
+                const MWWorld::Class& cls = actor.getPtr().getClass();
+                CreatureStats& stats = cls.getCreatureStats(actor.getPtr());
 
-            // KnockedOutOneFrameLogic
-            // Used for "OnKnockedOut" command
-            // Put here to ensure that it's run for PRECISELY one frame.
-            if (stats.getKnockedDown() && !stats.getKnockedDownOneFrame() && !stats.getKnockedDownOverOneFrame())
-            { // Start it for one frame if necessary
-                stats.setKnockedDownOneFrame(true);
+                // KnockedOutOneFrameLogic
+                // Used for "OnKnockedOut" command
+                // Put here to ensure that it's run for PRECISELY one frame.
+                if (stats.getKnockedDown() && !stats.getKnockedDownOneFrame() && !stats.getKnockedDownOverOneFrame())
+                { // Start it for one frame if necessary
+                    stats.setKnockedDownOneFrame(true);
+                }
+                else if (stats.getKnockedDownOneFrame() && !stats.getKnockedDownOverOneFrame())
+                { // Turn off KnockedOutOneframe
+                    stats.setKnockedDownOneFrame(false);
+                    stats.setKnockedDownOverOneFrame(true);
+                }
             }
-            else if (stats.getKnockedDownOneFrame() && !stats.getKnockedDownOverOneFrame())
-            { // Turn off KnockedOutOneframe
-                stats.setKnockedDownOneFrame(false);
-                stats.setKnockedDownOverOneFrame(true);
-            }
+
+            killDeadActors(hasDyingWords);
         }
-
-        killDeadActors(hasDyingWords);
         updateSneaking(playerCharacter, duration);
     }
 
