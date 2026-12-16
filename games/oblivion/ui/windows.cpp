@@ -26,6 +26,7 @@ namespace Oblivion
         ui.mCreateJournal = []() -> std::unique_ptr<MWGui::GameJournal> {
             return std::make_unique<MWGui::OblivionJournalWindow>();
         };
+        ui.mBreath = [&world](const MWWorld::Ptr& ptr) { return world.getOblivionBreath(ptr); };
         ui.mScriptedMenuUnlock = false;
         ui.mRestRequiresChargen = false;
         ui.mEncumbranceMessage = "#{sOverEncumbered}";

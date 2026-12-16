@@ -446,7 +446,7 @@ namespace MWGui
         mRuntime->mVideoWidget->setNeedKeyFocus(true);
         mRuntime->mVideoWidget->setVFS(mResourceSystem->getVFS());
 
-        mRuntime->mStatsWatcher = std::make_unique<StatsWatcher>();
+        mRuntime->mStatsWatcher = std::make_unique<StatsWatcher>(mGameWindows.mBreath);
     }
 
     void WindowManager::initUI()

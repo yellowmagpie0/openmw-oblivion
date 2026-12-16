@@ -485,7 +485,7 @@ namespace MWWorld
         float getOblivionPlayerInventoryWeight() const;
         float getOblivionPlayerEncumbrance() const override;
         bool updateOblivionBreath(const Ptr& actor, float duration) override;
-        std::optional<std::pair<float, float>> getOblivionBreath(const Ptr& actor) const override;
+        std::optional<std::pair<float, float>> getOblivionBreath(const Ptr& actor) const;
         bool consumeOblivionPotion(const Ptr& item, const Ptr& actor) override;
         bool requestOblivionResourceCurrent(const Ptr& actor, std::uint8_t value, float requested) override;
         bool requestOblivionStatModifier(const Ptr& actor, std::uint8_t value, bool damage, float requested) override;

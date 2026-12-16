@@ -20,10 +20,11 @@ namespace MWGui
 {
     // mWatchedTimeToStartDrowning = -1 for correct drowning state check,
     // if stats.getTimeToStartDrowning() == 0 already on game start
-    StatsWatcher::StatsWatcher()
+    StatsWatcher::StatsWatcher(Breath breath)
         : mWatchedLevel(-1)
         , mWatchedTimeToStartDrowning(-1)
         , mWatchedStatsEmpty(true)
+        , mBreath(std::move(breath))
     {
     }
 
@@ -71,9 +72,9 @@ namespace MWGui
 
         float timeToDrown = stats.getTimeToStartDrowning();
 
-        if (stats.getHealth().isNativeProjection())
+        if (mBreath && stats.getHealth().isNativeProjection())
         {
-            const auto breath = MWBase::Environment::get().getWorld()->getOblivionBreath(mWatched);
+            const auto breath = mBreath(mWatched);
             const bool visible = breath && breath->second > 0.f && breath->first < breath->second;
             winMgr->setDrowningBarVisibility(visible);
             if (visible)

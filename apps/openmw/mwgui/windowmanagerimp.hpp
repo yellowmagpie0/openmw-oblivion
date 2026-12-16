@@ -141,6 +141,7 @@ namespace MWGui
         {
             std::unique_ptr<GameJournal> (*mCreateJournal)() = nullptr;
             QuickKeyBindings mQuickKeys;
+            StatsWatcher::Breath mBreath;
             bool mScriptedMenuUnlock = true;
             bool mRestRequiresChargen = true;
             std::string_view mEncumbranceMessage = "#{sNotifyMessage59}";

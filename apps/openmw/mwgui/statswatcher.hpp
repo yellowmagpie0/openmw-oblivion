@@ -1,6 +1,7 @@
 #ifndef MWGUI_STATSWATCHER_H
 #define MWGUI_STATSWATCHER_H
 
+#include <functional>
 #include <map>
 #include <optional>
 #include <set>
@@ -30,6 +31,10 @@ namespace MWGui
 
     class StatsWatcher
     {
+    public:
+        using Breath = std::function<std::optional<std::pair<float, float>>(const MWWorld::Ptr&)>;
+
+    private:
         MWWorld::Ptr mWatched;
 
         std::map<ESM::RefId, MWMechanics::AttributeValue> mWatchedAttributes;
@@ -48,6 +53,7 @@ namespace MWGui
         float mWatchedTimeToStartDrowning;
 
         bool mWatchedStatsEmpty;
+        Breath mBreath;
 
         std::set<StatsListener*> mListeners;
 
@@ -59,7 +65,7 @@ namespace MWGui
         void configureSkills(const std::vector<ESM::RefId>& major, const std::vector<ESM::RefId>& minor);
 
     public:
-        StatsWatcher();
+        explicit StatsWatcher(Breath breath = {});
 
         void update();
         void addListener(StatsListener* listener);

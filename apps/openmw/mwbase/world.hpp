@@ -151,9 +151,6 @@ namespace MWBase
             const MWWorld::Ptr& actor, std::uint8_t value, float requested) { return false; }
         virtual bool updateOblivionFrameResources(const MWWorld::Ptr& actor, float duration, bool running) { return false; }
         virtual bool updateOblivionBreath(const MWWorld::Ptr& actor, float duration) { return false; }
-        // Remaining and maximum native breath; absent before process adoption.
-        virtual std::optional<std::pair<float, float>> getOblivionBreath(const MWWorld::Ptr& actor) const
-        { return std::nullopt; }
         virtual bool spendOblivionJumpFatigue(const MWWorld::Ptr& actor) { return false; }
         // Nullopt selects the legacy authority. Native false must not fall
         // through to AiSequence or TES3 aggression/disposition rules.
