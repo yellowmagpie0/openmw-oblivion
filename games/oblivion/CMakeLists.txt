@@ -12,6 +12,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         scripts/phase.cpp
         ui/oblivionjournalwindow.cpp
         ui/questguidance.cpp
+        ui/windows.cpp
         ui/oblivionlockpick.cpp
         state/apply.cpp
         state/movement.cpp

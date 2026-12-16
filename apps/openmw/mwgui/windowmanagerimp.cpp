@@ -579,7 +579,7 @@ namespace MWGui
         mRuntime->mGuiModeStates[GM_Alchemy] = GuiModeState(alchemyWindow.get());
         mRuntime->mWindows.push_back(std::move(alchemyWindow));
 
-        auto quickKeysMenu = std::make_unique<QuickKeysMenu>();
+        auto quickKeysMenu = std::make_unique<QuickKeysMenu>(mGameWindows.mQuickKeys);
         mRuntime->mQuickKeysMenu = quickKeysMenu.get();
         mRuntime->mWindows.push_back(std::move(quickKeysMenu));
         mRuntime->mGuiModeStates[GM_QuickKeysMenu] = GuiModeState(mRuntime->mQuickKeysMenu);

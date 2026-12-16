@@ -27,6 +27,7 @@
 #include "charactercreation.hpp"
 #include "draganddrop.hpp"
 #include "mapwindow.hpp"
+#include "quickkeybindings.hpp"
 #include "messagebox.hpp"
 #include "settings.hpp"
 #include "soulgemdialog.hpp"
@@ -139,6 +140,7 @@ namespace MWGui
         struct GameWindows
         {
             std::unique_ptr<GameJournal> (*mCreateJournal)() = nullptr;
+            QuickKeyBindings mQuickKeys;
             bool mScriptedMenuUnlock = true;
             bool mRestRequiresChargen = true;
             std::string_view mEncumbranceMessage = "#{sNotifyMessage59}";
@@ -147,7 +149,7 @@ namespace MWGui
             bool (*mHasSpell)(const MWWorld::ESMStore&, const ESM::RefId&) = nullptr;
             int (*mItemCharge)(const MWWorld::ESMStore&, const MWWorld::Ptr&) = nullptr;
         };
-        void configure(GameWindows windows) { mGameWindows = windows; }
+        void configure(GameWindows windows) { mGameWindows = std::move(windows); }
 
         class RetainedRuntime
         {

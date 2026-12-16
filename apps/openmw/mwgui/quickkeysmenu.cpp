@@ -19,7 +19,7 @@
 #include "../mwworld/class.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/inventorystore.hpp"
-#include "../mwworld/worldimp.hpp"
+#include "../mwbase/world.hpp"
 #include "../mwworld/player.hpp"
 
 #include "../mwbase/environment.hpp"
@@ -55,20 +55,21 @@ namespace
 namespace MWGui
 {
 
-    QuickKeysMenu::QuickKeysMenu()
+    QuickKeysMenu::QuickKeysMenu(const QuickKeyBindings& bindings)
         : WindowBase("openmw_quickkeys_menu.layout")
+        , mBindings(bindings)
         , mKey(std::vector<keyData>(10))
         , mSelected(nullptr)
         , mActivated(nullptr)
     {
         getWidget(mOkButton, "OKButton");
         getWidget(mInstructionLabel, "InstructionLabel");
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (!mBindings.mTitle.empty())
         {
             MyGUI::TextBox* title;
             getWidget(title, "Title");
-            title->setCaptionWithReplacing("#{Interface:Hotkeys}");
-            mInstructionLabel->setCaptionWithReplacing("#{Interface:HotkeyInstructions}");
+            title->setCaptionWithReplacing(mBindings.mTitle);
+            mInstructionLabel->setCaptionWithReplacing(mBindings.mInstructions);
         }
 
         mMainWidget->setSize(mMainWidget->getWidth(),
@@ -137,7 +138,7 @@ namespace MWGui
     void QuickKeysMenu::onOpen()
     {
         WindowBase::onOpen();
-        synchronizeNativeItemHotkeys();
+        synchronizeItemHotkeys();
 
         // Quick key index
         for (int index = 0; index < 10; ++index)
@@ -165,12 +166,11 @@ namespace MWGui
             mMagicSelectionDialog->setVisible(false);
     }
 
-    void QuickKeysMenu::unassign(keyData* key, bool clearNative)
+    void QuickKeysMenu::unassign(keyData* key, bool clearBinding)
     {
-        if (clearNative && !mRestoringNativeKeys && MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
-            && key->index >= 1 && key->index <= 8 && !key->id.empty())
-            static_cast<MWWorld::World*>(static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()))
-                ->oblivionSetPlayerHotkey({}, key->index - 1);
+        if (clearBinding && !mRestoringKeys && mBindings.mAssignItem && key->index >= 1
+            && key->index <= mBindings.mKeyCount && !key->id.empty())
+            mBindings.mAssignItem({}, key->index - 1);
         if (mActivated == key)
             mActivated = nullptr;
         key->button->clearUserStrings();
@@ -224,8 +224,7 @@ namespace MWGui
 
         mSelected = &mKey[index];
 
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
-            && mSelected->index > 8)
+        if (mSelected->index > mBindings.mKeyCount)
             return;
 
         // prevent reallocation of zero key from ESM::QuickKeys::Type::HandToHand
@@ -248,9 +247,7 @@ namespace MWGui
     {
         if (!mItemSelectionDialog)
         {
-            mItemSelectionDialog = std::make_unique<ItemSelectionDialog>(
-                MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
-                    ? "#{Interface:ChooseItem}" : "#{sQuickMenu6}");
+            mItemSelectionDialog = std::make_unique<ItemSelectionDialog>(mBindings.mChooseItem);
             mItemSelectionDialog->eventItemSelected += MyGUI::newDelegate(this, &QuickKeysMenu::onAssignItem);
             mItemSelectionDialog->eventDialogCanceled += MyGUI::newDelegate(this, &QuickKeysMenu::onAssignItemCancel);
         }
@@ -284,16 +281,15 @@ namespace MWGui
         mAssignDialog->setVisible(false);
     }
 
-    bool QuickKeysMenu::assignNativeItemHotkey(const ESM::RefId& id)
+    bool QuickKeysMenu::assignItemHotkey(const ESM::RefId& id)
     {
-        MWBase::World* world = MWBase::Environment::get().getWorld();
-        if (mRestoringNativeKeys || world->getGameProfile() != ESM::GameProfile::Oblivion)
+        if (mRestoringKeys || !mBindings.mAssignItem)
             return true;
-        if (!static_cast<MWWorld::World*>(world)->oblivionSetPlayerHotkey(id, mSelected->index - 1))
+        if (!mBindings.mAssignItem(id, mSelected->index - 1))
             return false;
 
-        // The native inventory owns one slot per base item. Clear obsolete GUI
-        // bindings without making a second native mutation from their stale slots.
+        // Inventory-owned bindings allow one slot per item. Clear stale views
+        // without writing through to the inventory a second time.
         for (auto& key : mKey)
             if (&key != mSelected && key.id == id
                 && (key.type == ESM::QuickKeys::Type::Item || key.type == ESM::QuickKeys::Type::MagicItem))
@@ -304,7 +300,7 @@ namespace MWGui
     void QuickKeysMenu::assignItem(MWWorld::Ptr item)
     {
         assert(mSelected);
-        if (!assignNativeItemHotkey(item.getCellRef().getRefId()))
+        if (!assignItemHotkey(item.getCellRef().getRefId()))
             return;
 
         while (mSelected->button->getChildCount()) // Destroy number label
@@ -336,7 +332,7 @@ namespace MWGui
     void QuickKeysMenu::onAssignMagicItem(MWWorld::Ptr item)
     {
         assert(mSelected);
-        if (!assignNativeItemHotkey(item.getCellRef().getRefId()))
+        if (!assignItemHotkey(item.getCellRef().getRefId()))
             return;
 
         while (mSelected->button->getChildCount()) // Destroy number label
@@ -359,11 +355,9 @@ namespace MWGui
     void QuickKeysMenu::onAssignMagic(const ESM::RefId& spellId)
     {
         assert(mSelected);
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (!mBindings.mSpellUnavailable.empty())
         {
-            // Native spell hotkey ownership is not yet persisted by the inventory hotkey service.
-            MWBase::Environment::get().getWindowManager()->messageBox(
-                "Spell hotkeys are not available yet. Select this spell from the magic menu.");
+            MWBase::Environment::get().getWindowManager()->messageBox(mBindings.mSpellUnavailable);
             return;
         }
         while (mSelected->button->getChildCount()) // Destroy number label
@@ -371,10 +365,6 @@ namespace MWGui
 
         const MWWorld::ESMStore& esmStore = *MWBase::Environment::get().getESMStore();
         const ESM::Spell* spell = esmStore.get<ESM::Spell>().find(spellId);
-        if (!mRestoringNativeKeys
-            && MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-            static_cast<MWWorld::World*>(static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()))
-                ->oblivionSetPlayerHotkey({}, mSelected->index - 1);
 
         mSelected->type = ESM::QuickKeys::Type::Magic;
         mSelected->id = spellId;
@@ -416,7 +406,7 @@ namespace MWGui
     {
         assert(index >= 1 && index <= 10);
 
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion && index > 8)
+        if (index > mBindings.mKeyCount)
             return;
 
         keyData* key = &mKey[index - 1];
@@ -570,12 +560,12 @@ namespace MWGui
         getWidget(mMagicButton, "MagicButton");
         getWidget(mUnassignButton, "UnassignButton");
         getWidget(mCancelButton, "CancelButton");
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (!parent->mBindings.mAssign.empty())
         {
-            mLabel->setCaptionWithReplacing("#{Interface:AssignHotkey}");
-            mItemButton->setCaptionWithReplacing("#{Interface:Item}");
-            mMagicButton->setCaptionWithReplacing("#{Interface:Magic}");
-            mUnassignButton->setCaptionWithReplacing("#{Interface:Unassign}");
+            mLabel->setCaptionWithReplacing(parent->mBindings.mAssign);
+            mItemButton->setCaptionWithReplacing(parent->mBindings.mItem);
+            mMagicButton->setCaptionWithReplacing(parent->mBindings.mMagic);
+            mUnassignButton->setCaptionWithReplacing(parent->mBindings.mUnassign);
         }
 
         mItemButton->eventMouseButtonClick += MyGUI::newDelegate(mParent, &QuickKeysMenu::onItemButtonClicked);
@@ -642,7 +632,7 @@ namespace MWGui
 
     void QuickKeysMenu::write(ESM::ESMWriter& writer)
     {
-        synchronizeNativeItemHotkeys();
+        synchronizeItemHotkeys();
         writer.startRecord(ESM::REC_KEYS);
 
         ESM::QuickKeys keys;
@@ -682,47 +672,14 @@ namespace MWGui
         writer.endRecord(ESM::REC_KEYS);
     }
 
-    bool QuickKeysMenu::reconcileNativeItemHotkeys(ESM::QuickKeys& keys) const
+    void QuickKeysMenu::synchronizeItemHotkeys()
     {
-        const auto native = static_cast<MWWorld::World*>(
-            static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()))->oblivionPlayerItemHotkeys();
-        if (!native)
-            return false;
-        const auto original = keys.mKeys;
-        keys.mKeys.resize(9, {ESM::QuickKeys::Type::Unassigned, {}});
-        const auto isItem = [](ESM::QuickKeys::Type type) {
-            return type == ESM::QuickKeys::Type::Item || type == ESM::QuickKeys::Type::MagicItem;
-        };
-        for (std::size_t i = 0; i < keys.mKeys.size(); ++i)
-        {
-            auto& key = keys.mKeys[i];
-            if (i == native->size() || (*native)[i].empty())
-            {
-                if (isItem(key.mType))
-                    key = {ESM::QuickKeys::Type::Unassigned, {}};
-                continue;
-            }
-            if (isItem(key.mType) && key.mId == (*native)[i])
-                continue;
-            const auto previous = std::find_if(original.begin(), original.end(), [&](const auto& candidate) {
-                return isItem(candidate.mType) && candidate.mId == (*native)[i];
-            });
-            key = {previous == original.end() ? ESM::QuickKeys::Type::Item : previous->mType, (*native)[i]};
-        }
-        if (keys.mKeys.size() != original.size())
-            return true;
-        for (std::size_t i = 0; i < original.size(); ++i)
-            if (keys.mKeys[i].mType != original[i].mType || keys.mKeys[i].mId != original[i].mId)
-                return true;
-        return false;
-    }
-
-    void QuickKeysMenu::synchronizeNativeItemHotkeys()
-    {
+        if (!mBindings.mReconcile)
+            return;
         ESM::QuickKeys keys;
         for (int i = 0; i < 9; ++i)
             keys.mKeys.push_back({mKey[i].type, mKey[i].id});
-        if (reconcileNativeItemHotkeys(keys))
+        if (mBindings.mReconcile(keys) == KeySync::Changed)
             restoreKeys(std::move(keys));
     }
 
@@ -738,15 +695,14 @@ namespace MWGui
 
     void QuickKeysMenu::restoreKeys(ESM::QuickKeys keys)
     {
-        reconcileNativeItemHotkeys(keys);
+        const auto sync = mBindings.mReconcile ? mBindings.mReconcile(keys) : KeySync::Unavailable;
         struct ResetFlag
         {
             bool& mFlag;
             bool mPrevious;
             ~ResetFlag() { mFlag = mPrevious; }
-        } reset{mRestoringNativeKeys, mRestoringNativeKeys};
-        mRestoringNativeKeys = static_cast<MWWorld::World*>(
-            static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()))->oblivionPlayerItemHotkeys().has_value();
+        } reset{mRestoringKeys, mRestoringKeys};
+        mRestoringKeys = sync != KeySync::Unavailable;
 
         MWWorld::Ptr player = MWMechanics::getPlayer();
         MWWorld::InventoryStore& store = player.getClass().getInventoryStore(player);

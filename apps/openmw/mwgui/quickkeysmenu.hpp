@@ -9,6 +9,7 @@
 
 #include "itemselection.hpp"
 #include "spellmodel.hpp"
+#include "quickkeybindings.hpp"
 #include "windowbase.hpp"
 
 namespace MWGui
@@ -22,7 +23,7 @@ namespace MWGui
     class QuickKeysMenu : public WindowBase
     {
     public:
-        QuickKeysMenu();
+        explicit QuickKeysMenu(const QuickKeyBindings& bindings);
 
         void onResChange(int, int) override { center(); }
 
@@ -49,6 +50,8 @@ namespace MWGui
         std::string_view getWindowIdForLua() const override { return "QuickKeys"; }
 
     private:
+        friend class QuickKeysMenuAssign;
+        const QuickKeyBindings& mBindings;
         struct keyData
         {
             int index = -1;
@@ -74,12 +77,11 @@ namespace MWGui
         void onOkButtonClicked(MyGUI::Widget* sender);
         // Check if quick key is still valid
         inline void validate(int index);
-        void unassign(keyData* key, bool clearNative = true);
-        bool assignNativeItemHotkey(const ESM::RefId& id);
-        bool reconcileNativeItemHotkeys(ESM::QuickKeys& keys) const;
-        void synchronizeNativeItemHotkeys();
+        void unassign(keyData* key, bool clearBinding = true);
+        bool assignItemHotkey(const ESM::RefId& id);
+        void synchronizeItemHotkeys();
         void restoreKeys(ESM::QuickKeys keys);
-        bool mRestoringNativeKeys = false;
+        bool mRestoringKeys = false;
         void assignItem(MWWorld::Ptr item);
 
         bool onControllerButtonEvent(const SDL_ControllerButtonEvent& arg) override;
