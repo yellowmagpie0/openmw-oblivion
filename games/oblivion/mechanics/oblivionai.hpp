@@ -130,7 +130,7 @@ namespace MWMechanics
         ESM4::PackageProcedure currentProcedure(const MWWorld::ConstPtr& actor) const;
         bool isCurrentPackage(const MWWorld::ConstPtr& actor, const ESM::FormKey& package) const;
         bool isRestrained(const MWWorld::ConstPtr& actor) const;
-        bool isRidingHorse(const MWWorld::ConstPtr& actor) const override;
+        bool isRidingHorse(const MWWorld::ConstPtr& actor) const;
         // Derived from the current package graph; no extra saved idle/phase flag.
         bool isEscortRecipient(const MWWorld::ConstPtr& actor) const;
 

@@ -101,7 +101,7 @@ namespace Oblivion
                 const auto player = world->getPlayerPtr();
                 const auto it = index.find(player.mRef);
                 if (it != index.end())
-                    it->second->getCharacterController().cancelOblivionCombatInput();
+                    it->second->getCharacterController().cancelCombatInput();
                 if (auto* nativeWorld = dynamic_cast<MWWorld::World*>(world))
                     if (auto* combat = nativeWorld->getOblivionCombatService())
                         for (auto& actor : actors)
@@ -114,7 +114,7 @@ namespace Oblivion
                             if (melee && melee->mAiIntent)
                             {
                                 ptr.getClass().getCreatureStats(ptr).setAttackingOrSpell(false);
-                                actor.getCharacterController().cancelOblivionCombatInput();
+                                actor.getCharacterController().cancelCombatInput();
                             }
                         }
             }
@@ -218,7 +218,7 @@ namespace Oblivion
                 {
                     // Release intent before importing explicit Lua input.
                     ptr.getClass().getCreatureStats(ptr).setAttackingOrSpell(false);
-                    ctrl.cancelOblivionCombatInput();
+                    ctrl.cancelCombatInput();
                 }
             }
 

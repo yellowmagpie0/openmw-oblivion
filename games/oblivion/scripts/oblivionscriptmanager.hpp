@@ -136,7 +136,7 @@ namespace MWWorld
         bool isUnconscious(const ESM::FormKey& actor) const override;
         bool isGhost(const ESM::FormKey& actor) const override;
         bool isActorAiDisabled(const ESM::FormKey& actor) const;
-        float scriptedActorAlpha(const ESM::FormKey& actor) const override;
+        float scriptedActorAlpha(const ESM::FormKey& actor) const;
         bool isScriptActivating(const ESM::FormKey& key) const override { return mSuppressedActivations.contains(key); }
         std::int64_t playerInfamy() const;
         // Admission/classification belongs to the caller, as at Original600949.
@@ -155,7 +155,7 @@ namespace MWWorld
         std::optional<ESM::FormKey> nextConversationInfo(const ESM::FormKey& previous,
             Ptr& speaker, Ptr& listener) const;
         bool playSelectedIdle(const Ptr& actor, std::optional<unsigned> packageUses);
-        std::string_view selectedIdleAnimation(const Ptr& actor) const override;
+        std::string_view selectedIdleAnimation(const Ptr& actor) const;
         double playPackageDialogue(const ESM::FormKey& info, const Ptr& speaker, const Ptr& listener);
         void dispatchDialogueResult(const ESM::FormKey& info, std::uint32_t ordinal, const Ptr& actor = {});
         void dispatchEffect(

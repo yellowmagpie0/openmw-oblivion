@@ -21,14 +21,8 @@
 #include "character.hpp"
 #include "../mwworld/timestamp.hpp"
 
-#include "../mwworld/oblivioncombatdata.hpp"
 
-#include <components/esm4/loadarmo.hpp>
-#include <components/esm4/loadligh.hpp>
 
-#include <components/esm4/loadsoun.hpp>
-#include <components/esm4/physicalcombat.hpp>
-#include <components/esm4/animationblend.hpp>
 
 #include <array>
 #include <bit>
@@ -63,18 +57,9 @@
 #include "../mwworld/spellcaststate.hpp"
 
 #include "actorutil.hpp"
-#include "oblivioncombat.hpp"
-#include <components/esm4/loadspel.hpp>
-#include <components/esm4/loadbook.hpp>
 #include <set>
 #include "../mwworld/worldimp.hpp"
-#include "../mwworld/scriptruntime.hpp"
-#include "../mwworld/oblivionprofileservices.hpp"
-#include "../mwworld/oblivionactorstats.hpp"
 #include "../mwlua/localscripts.hpp"
-#include <components/esm4/combatsettings.hpp>
-#include <components/esm4/loadweap.hpp>
-#include <components/esm4/loadcrea.hpp>
 #include "aicombataction.hpp"
 #include "creaturestats.hpp"
 #include "movement.hpp"
@@ -85,15 +70,6 @@
 
 namespace
 {
-    bool nativeObjectSequenceLoops(const MWWorld::Ptr& object, MWRender::Animation& animation, std::string_view group)
-    {
-        if (!ESM::isESM4Rec(static_cast<ESM::RecNameInts>(object.getType())) || object.getClass().isActor())
-            return false;
-        const auto* sequence = animation.getControllerSequenceMetadata(group);
-        return sequence && sequence->mCycleType == 0;
-    }
-
-
     std::string_view getBestAttack(const ESM::Weapon* weapon)
     {
         int slash = weapon->mData.mSlash[0] + weapon->mData.mSlash[1];
@@ -778,28 +754,15 @@ namespace MWMechanics
             return;
         }
 
-        std::string nativeIdle;
-        if (idle == CharState_Idle && mPtr.getClass().isNpc()
-            && MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-        {
-            switch (mWeaponType)
-            {
-                case ESM::Weapon::HandToHand: nativeIdle = "handtohandidle"; break;
-                case ESM::Weapon::LongBladeOneHand: nativeIdle = "onehandidle"; break;
-                case ESM::Weapon::LongBladeTwoHand: nativeIdle = "twohandidle"; break;
-                default: nativeIdle = "idle"; break;
-            }
-            const auto* metadata = mAnimation->getControllerSequenceMetadata(nativeIdle);
-            if (!metadata || metadata->mCycleType != 0 || !mAnimation->hasAnimation(nativeIdle))
-                nativeIdle.clear();
-        }
+        const std::string idleOverride = mPlayback && idle == CharState_Idle && mPtr.getClass().isNpc()
+            ? mPlayback->idleGroup() : std::string{};
         if (!force && idle == mIdleState && (mAnimation->isPlaying(mCurrentIdle) || !mAnimQueue.empty())
-            && (nativeIdle.empty() || nativeIdle == mCurrentIdle))
+            && (idleOverride.empty() || idleOverride == mCurrentIdle))
             return;
 
         mIdleState = idle;
 
-        std::string idleGroup = nativeIdle.empty() ? idleStateToAnimGroup(mIdleState) : nativeIdle;
+        std::string idleGroup = idleOverride.empty() ? idleStateToAnimGroup(mIdleState) : idleOverride;
         if (idleGroup.empty())
         {
             resetCurrentIdleState();
@@ -818,7 +781,7 @@ namespace MWMechanics
             idleGroup = idleStateToAnimGroup(CharState_Idle);
         }
 
-        if (nativeIdle.empty() && (fallback || mIdleState == CharState_Idle || mIdleState == CharState_SpecialIdle))
+        if (idleOverride.empty() && (fallback || mIdleState == CharState_Idle || mIdleState == CharState_SpecialIdle))
         {
             std::string_view weapShortGroup = getWeaponShortGroup(mWeaponType);
             if (!weapShortGroup.empty())
@@ -2000,6 +1963,7 @@ namespace MWMechanics
     {
         CharacterController& mController;
         static constexpr bool sVerticalLaunch = false;
+        void setLight(float light) { mController.mAnimation->setLightEffect(light); }
         void beginFrame() {}
         bool updatePose(MWBase::World&, const MWWorld::Class&, float, bool&) { return false; }
         bool consumeJump(MWBase::World&) { return false; }
@@ -2025,7 +1989,7 @@ namespace MWMechanics
         }
     }
 
-    void CharacterController::cancelOblivionCombatInput()
+    void CharacterController::cancelCombatInput()
     {
         if (mPlayback)
             mPlayback->cancel();
@@ -2072,10 +2036,7 @@ namespace MWMechanics
         if (!state.mScriptedAnims.empty())
         {
             clearAnimQueue();
-            std::string_view selectedIdle;
-            if (const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull()))
-                if (const auto* scripts = world->getScriptRuntime(); scripts && mPtr.getClass().isActor())
-                    selectedIdle = scripts->selectedIdleAnimation(mPtr);
+            const std::string_view selectedIdle = mPlayback ? mPlayback->selectedIdle() : std::string_view{};
             for (const ESM::AnimationState::ScriptedAnimation& animation : state.mScriptedAnims)
             {
                 const bool finiteIdle = !selectedIdle.empty() && Misc::StringUtils::ciEqual(selectedIdle, animation.mGroup);
@@ -2086,7 +2047,7 @@ namespace MWMechanics
                 entry.mLoopCount = static_cast<uint32_t>(
                     std::min<uint64_t>(animation.mLoopCount, std::numeric_limits<uint32_t>::max()));
                 entry.mLooping = finiteIdle || mAnimation->isLoopingAnimation(entry.mGroup)
-                    || nativeObjectSequenceLoops(mPtr, *mAnimation, entry.mGroup);
+                    || (mPlayback && mPlayback->loops(entry.mGroup));
                 entry.mScripted = true;
                 entry.mStartKey = "start";
                 entry.mStopKey = "stop";
@@ -2128,8 +2089,8 @@ namespace MWMechanics
         if (isScriptedAnimPlaying() && !scripted)
             return true;
 
-        const bool nativeLoop = scripted && nativeObjectSequenceLoops(mPtr, *mAnimation, groupname);
-        const bool looping = nativeLoop || mAnimation->isLoopingAnimation(groupname);
+        const bool forcedLoop = scripted && mPlayback && mPlayback->loops(groupname);
+        const bool looping = forcedLoop || mAnimation->isLoopingAnimation(groupname);
 
         // If this animation is a looped animation that is already playing
         // and has not yet reached the end of the loop, allow it to continue animating with its existing loop count
@@ -2160,8 +2121,8 @@ namespace MWMechanics
 
         AnimationQueueEntry entry;
         entry.mGroup = groupname;
-        // A TES4 object sequence marked Cycle loops until another group takes over.
-        entry.mLoopCount = nativeLoop ? std::numeric_limits<uint32_t>::max() : count;
+        // A forced loop runs until another group takes over.
+        entry.mLoopCount = forcedLoop ? std::numeric_limits<uint32_t>::max() : count;
         entry.mTime = 0.f;
         // "PlayGroup idle" is a special case, used to remove to stop scripted animations playing
         entry.mScripted = (scripted && groupname != "idle");
@@ -2369,48 +2330,6 @@ namespace MWMechanics
         }
     }
 
-    void CharacterController::updateMagicEffects() const
-    {
-        if (!mPtr.getClass().isActor())
-            return;
-
-        float light = mPtr.getClass()
-                          .getCreatureStats(mPtr)
-                          .getMagicEffects()
-                          .getOrDefault(ESM::MagicEffect::Light)
-                          .getMagnitude();
-        const ESM4::Light* lightDefinition = nullptr;
-        if (mPtr == getPlayer())
-            if (auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
-                world && world->getGameProfile() == ESM::GameProfile::Oblivion)
-            {
-                const auto* combat = world->getOblivionCombatService();
-                const auto* values = combat ? combat->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
-                if (values && !values->mPotionLightEffects.empty())
-                {
-                    const auto& strongest = *std::max_element(values->mPotionLightEffects.begin(),
-                        values->mPotionLightEffects.end(),
-                        [](const auto& a, const auto& b) { return a.mMagnitude < b.mMagnitude; });
-                    lightDefinition = world->getStore().get<ESM4::Light>().search(strongest.mLight);
-                    if (lightDefinition)
-                        light = strongest.mMagnitude;
-                }
-            }
-        mAnimation->setLightEffect(light, lightDefinition);
-
-        // If you're dead you don't care about whether you've started/stopped being a vampire or not
-        if (mPtr.getClass().getCreatureStats(mPtr).isDead())
-            return;
-
-        bool vampire = mPtr.getClass()
-                           .getCreatureStats(mPtr)
-                           .getMagicEffects()
-                           .getOrDefault(ESM::MagicEffect::Vampirism)
-                           .getMagnitude()
-            > 0.0f;
-        mAnimation->setVampire(vampire);
-    }
-
     void CharacterController::setVisibility(float visibility) const
     {
         if (!mAnimation)
@@ -2435,29 +2354,12 @@ namespace MWMechanics
                                   .getMagicEffects()
                                   .getOrDefault(ESM::MagicEffect::Chameleon)
                                   .getMagnitude();
-            const auto world = MWBase::Environment::get().getWorld();
-            const bool native = world->getGameProfile() == ESM::GameProfile::Oblivion;
-            if (native)
-            {
-                const auto key = mPtr == getPlayer() ? ESM::FormKey::dynamic("player", 1)
-                    : mPtr.getCellRef().getFormKey();
-                auto* implementation = dynamic_cast<MWWorld::World*>(static_cast<MWBase::World*>(world));
-                const auto* combat = implementation ? implementation->getOblivionCombatService() : nullptr;
-                const auto* values = combat ? combat->findActorValues(key) : nullptr;
-                if (values && ESM4::composeActorValue(values->mValues[47], values->mOwner, values->mProcess) > 0.f)
-                    alpha = mPtr == getPlayer() ? 0.25f : 0.f;
-                chameleon = values ? std::clamp(ESM4::composeActorValue(values->mValues[46],
-                    values->mOwner, values->mProcess), 0.f, 100.f) : 0.f;
-                if (const auto* scripts = implementation ? implementation->getScriptRuntime() : nullptr)
-                    visibility = std::min(visibility, scripts->scriptedActorAlpha(key));
-            }
+            if (mPlayback)
+                mPlayback->adjustVisibility(visibility, alpha, chameleon);
             if (chameleon)
             {
                 alpha *= std::clamp(1.f - chameleon / 100.f, 0.25f, 0.75f);
             }
-
-            if (native && chameleon > 0 && mPtr == getPlayer())
-                Log(Debug::Verbose) << "M16 Chameleon visibility: magnitude=" << chameleon << " alpha=" << alpha;
 
             visibility = std::min(visibility, alpha);
         }
@@ -2484,20 +2386,8 @@ namespace MWMechanics
 
     bool CharacterController::isAttackPreparing() const
     {
-        auto* world = dynamic_cast<MWWorld::World*>(
-            MWBase::Environment::get().getWorld().operator MWBase::World*());
-        auto* service = world && world->getGameProfile() == ESM::GameProfile::Oblivion
-            ? world->getOblivionCombatService() : nullptr;
-        if (service)
-        {
-            const auto actor = mPtr == world->getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
-                : mPtr.getCellRef().getFormKey();
-            const auto* state = service->findMeleeState(actor);
-            if (state && state->mStrike
-                && state->mStrike->mKind <= ESM4::MeleeStrikeKind::Right)
-                return state->mStrike->mOrdinaryPhase == ESM4::OrdinaryMeleePhase::Start;
-        }
-        return mUpperBodyState == UpperBodyState::AttackWindUp;
+        const bool windUp = mUpperBodyState == UpperBodyState::AttackWindUp;
+        return mPlayback ? mPlayback->attackPreparing(windUp) : windUp;
     }
 
     bool CharacterController::isCastingSpell() const

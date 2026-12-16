@@ -62,6 +62,32 @@ namespace MWMechanics
     }
 
     template <class Playback>
+    void CharacterController::updateMagicEffects(Playback& playback) const
+    {
+        if (!mPtr.getClass().isActor())
+            return;
+
+        float light = mPtr.getClass()
+                          .getCreatureStats(mPtr)
+                          .getMagicEffects()
+                          .getOrDefault(ESM::MagicEffect::Light)
+                          .getMagnitude();
+        playback.setLight(light);
+
+        // If you're dead you don't care about whether you've started/stopped being a vampire or not
+        if (mPtr.getClass().getCreatureStats(mPtr).isDead())
+            return;
+
+        bool vampire = mPtr.getClass()
+                           .getCreatureStats(mPtr)
+                           .getMagicEffects()
+                           .getOrDefault(ESM::MagicEffect::Vampirism)
+                           .getMagnitude()
+            > 0.0f;
+        mAnimation->setVampire(vampire);
+    }
+
+    template <class Playback>
     void CharacterController::updateFrame(Playback& playback, float duration)
     {
         playback.beginFrame();
@@ -76,7 +102,7 @@ namespace MWMechanics
         bool isMoving = false;
         float speed = 0.f;
 
-        updateMagicEffects();
+        updateMagicEffects(playback);
 
         bool nativeRecovery = false;
         if (playback.updatePose(*world, cls, duration, nativeRecovery))

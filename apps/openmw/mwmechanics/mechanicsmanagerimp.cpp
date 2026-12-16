@@ -965,7 +965,7 @@ namespace MWMechanics
         auto* controller = mActors.findController(ptr);
         if (!controller)
             return false;
-        controller->cancelOblivionCombatInput();
+        controller->cancelCombatInput();
         return true;
     }
 

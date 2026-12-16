@@ -236,6 +236,100 @@ namespace MWMechanics
             finishOblivionMeleePlayback();
         }
 
+        std::string idleGroup() const override
+        {
+            std::string nativeIdle;
+            switch (mController.mWeaponType)
+            {
+                case ESM::Weapon::HandToHand: nativeIdle = "handtohandidle"; break;
+                case ESM::Weapon::LongBladeOneHand: nativeIdle = "onehandidle"; break;
+                case ESM::Weapon::LongBladeTwoHand: nativeIdle = "twohandidle"; break;
+                default: nativeIdle = "idle"; break;
+            }
+            const auto* metadata = mController.mAnimation->getControllerSequenceMetadata(nativeIdle);
+            if (!metadata || metadata->mCycleType != 0 || !mController.mAnimation->hasAnimation(nativeIdle))
+                nativeIdle.clear();
+            return nativeIdle;
+        }
+
+        std::string_view selectedIdle() const override
+        {
+            if (const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull()))
+                if (const auto* scripts = MWWorld::scriptHost(*world); scripts && mController.mPtr.getClass().isActor())
+                    return scripts->selectedIdleAnimation(mController.mPtr);
+            return {};
+        }
+
+        bool loops(std::string_view group) const override
+        {
+            const auto& object = mController.mPtr;
+            if (!ESM::isESM4Rec(static_cast<ESM::RecNameInts>(object.getType())) || object.getClass().isActor())
+                return false;
+            const auto* sequence = mController.mAnimation->getControllerSequenceMetadata(group);
+            return sequence && sequence->mCycleType == 0;
+        }
+
+        bool attackPreparing(bool fallback) const override
+        {
+            auto* world = dynamic_cast<MWWorld::World*>(
+                MWBase::Environment::get().getWorld().operator MWBase::World*());
+            auto* service = world && world->getGameProfile() == ESM::GameProfile::Oblivion
+                ? world->getOblivionCombatService() : nullptr;
+            if (service)
+            {
+                const auto actor = mController.mPtr == world->getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
+                    : mController.mPtr.getCellRef().getFormKey();
+                const auto* state = service->findMeleeState(actor);
+                if (state && state->mStrike
+                    && state->mStrike->mKind <= ESM4::MeleeStrikeKind::Right)
+                    return state->mStrike->mOrdinaryPhase == ESM4::OrdinaryMeleePhase::Start;
+            }
+            return fallback;
+        }
+
+        void setLight(float light)
+        {
+            const ESM4::Light* lightDefinition = nullptr;
+            if (mController.mPtr == getPlayer())
+                if (auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
+                    world && world->getGameProfile() == ESM::GameProfile::Oblivion)
+                {
+                    const auto* combat = world->getOblivionCombatService();
+                    const auto* values = combat ? combat->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
+                    if (values && !values->mPotionLightEffects.empty())
+                    {
+                        const auto& strongest = *std::max_element(values->mPotionLightEffects.begin(),
+                            values->mPotionLightEffects.end(),
+                            [](const auto& a, const auto& b) { return a.mMagnitude < b.mMagnitude; });
+                        lightDefinition = world->getStore().get<ESM4::Light>().search(strongest.mLight);
+                        if (lightDefinition)
+                            light = strongest.mMagnitude;
+                    }
+                }
+            mController.mAnimation->setLightEffect(light, lightDefinition);
+        }
+
+        void adjustVisibility(float& visibility, float& alpha, float& chameleon) const override
+        {
+            const auto world = MWBase::Environment::get().getWorld();
+            const auto key = mController.mPtr == getPlayer() ? ESM::FormKey::dynamic("player", 1)
+                : mController.mPtr.getCellRef().getFormKey();
+            auto* implementation = dynamic_cast<MWWorld::World*>(static_cast<MWBase::World*>(world));
+            const auto* combat = implementation ? implementation->getOblivionCombatService() : nullptr;
+            const auto* values = combat ? combat->findActorValues(key) : nullptr;
+            if (values && ESM4::composeActorValue(values->mValues[47], values->mOwner, values->mProcess) > 0.f)
+                alpha = mController.mPtr == getPlayer() ? 0.25f : 0.f;
+            chameleon = values ? std::clamp(ESM4::composeActorValue(values->mValues[46],
+                values->mOwner, values->mProcess), 0.f, 100.f) : 0.f;
+            if (const auto* scripts = implementation ? MWWorld::scriptHost(*implementation) : nullptr)
+                visibility = std::min(visibility, scripts->scriptedActorAlpha(key));
+            if (chameleon > 0 && mController.mPtr == getPlayer())
+            {
+                const float projected = alpha * std::clamp(1.f - chameleon / 100.f, 0.25f, 0.75f);
+                Log(Debug::Verbose) << "M16 Chameleon visibility: magnitude=" << chameleon << " alpha=" << projected;
+            }
+        }
+
         bool consumeTextKey(std::string_view groupname, std::string_view evt) override
         {
             if (evt == "hit" || evt.starts_with("a:") || evt == std::string(groupname) + ": hit")

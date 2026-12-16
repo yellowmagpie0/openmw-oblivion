@@ -241,7 +241,8 @@ namespace MWMechanics
 
         void updateHeadTracking(float duration);
 
-        void updateMagicEffects() const;
+        template <class Playback>
+        void updateMagicEffects(Playback& playback) const;
 
         void playDeath(float startpoint, CharacterState death);
         CharacterState chooseRandomDeathState() const;
@@ -296,7 +297,7 @@ namespace MWMechanics
 
         void update(float duration);
         // Menu/pause cancellation without advancing simulation or NPC clocks.
-        void cancelOblivionCombatInput();
+        void cancelCombatInput();
 
         bool onOpen() const;
         void onClose() const;

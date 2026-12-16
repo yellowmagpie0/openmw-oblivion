@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <string>
 #include <string_view>
 
 namespace MWMechanics
@@ -12,6 +13,11 @@ namespace MWMechanics
     struct CharacterPlayback
     {
         virtual ~CharacterPlayback() = default;
+        virtual std::string idleGroup() const = 0;
+        virtual std::string_view selectedIdle() const = 0;
+        virtual bool loops(std::string_view group) const = 0;
+        virtual bool attackPreparing(bool fallback) const = 0;
+        virtual void adjustVisibility(float& visibility, float& alpha, float& chameleon) const = 0;
         virtual void update(float duration) = 0;
         virtual void cancel() = 0;
         virtual void persist() const = 0;

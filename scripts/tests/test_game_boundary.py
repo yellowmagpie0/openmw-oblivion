@@ -29,10 +29,11 @@ class GameBoundaryTest(unittest.TestCase):
                 if path.suffix not in {'.cpp', '.hpp', '.inl'}:
                     continue
                 source = path.read_text(encoding='utf-8', errors='replace')
-                self.assertNotRegex(source, r'ObScript::|OblivionScriptManager::|getOblivionScriptManager', str(path))
+                self.assertNotRegex(source, r'ObScript::|OblivionScriptManager::|getOblivionScriptManager|OblivionAiService::|getOblivionAiService', str(path))
 
     def test_extracted_entry_points_do_not_select_oblivion(self):
-        for name in ('main.cpp', 'engine.cpp', 'engine.hpp', 'session.hpp', 'defaultsession.cpp',
+        for name in ('mwmechanics/character.cpp', 'mwmechanics/character.hpp', 'mwmechanics/characterframe.hpp',
+                     'mwmechanics/characterplayback.hpp', 'main.cpp', 'engine.cpp', 'engine.hpp', 'session.hpp', 'defaultsession.cpp',
                      'mwworld/contentsetup.hpp', 'mwdialogue/dialoguemanagerimp.cpp',
                      'mwdialogue/dialoguemanagerimp.hpp', 'mwbase/luamanager.hpp', 'mwlua/luarules.hpp',
                      'mwlua/luamanagerimp.cpp', 'mwlua/luamanagerimp.hpp',
