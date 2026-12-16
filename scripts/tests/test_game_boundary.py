@@ -23,6 +23,14 @@ class GameBoundaryTest(unittest.TestCase):
                         violations.append(f'{path.relative_to(ROOT)} includes {name}')
         self.assertEqual(violations, [])
 
+    def test_script_vm_and_concrete_host_stay_out_of_base(self):
+        for base in BASE:
+            for path in base.rglob('*'):
+                if path.suffix not in {'.cpp', '.hpp', '.inl'}:
+                    continue
+                source = path.read_text(encoding='utf-8', errors='replace')
+                self.assertNotRegex(source, r'ObScript::|OblivionScriptManager::|getOblivionScriptManager', str(path))
+
     def test_extracted_entry_points_do_not_select_oblivion(self):
         for name in ('main.cpp', 'engine.cpp', 'engine.hpp', 'session.hpp', 'defaultsession.cpp',
                      'mwworld/contentsetup.hpp', 'mwdialogue/dialoguemanagerimp.cpp',
