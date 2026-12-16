@@ -771,9 +771,15 @@ void OMW::Engine::setWindowIcon()
     }
 }
 
+std::unique_ptr<MWState::StateManager> OMW::Session::createStateManager(
+    const std::filesystem::path& saves, const std::vector<std::string>& content)
+{
+    return std::make_unique<MWState::StateManager>(saves, content);
+}
+
 void OMW::Engine::prepareEngine()
 {
-    mStateManager = std::make_unique<MWState::StateManager>(mCfgMgr.getUserDataPath() / "saves", mContentFiles);
+    mStateManager = mSession->createStateManager(mCfgMgr.getUserDataPath() / "saves", mContentFiles);
     mEnvironment.setStateManager(*mStateManager);
 
     const bool stereoEnabled = Settings::stereo().mStereoEnabled || osg::DisplaySettings::instance().get()->getStereo();

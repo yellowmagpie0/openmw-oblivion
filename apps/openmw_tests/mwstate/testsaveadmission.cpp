@@ -2,7 +2,7 @@
 #include <gtest/gtest.h>
 #include <fstream>
 #include <components/testing/util.hpp>
-#include <apps/openmw/mwstate/saveinput.hpp>
+#include <games/oblivion/state/saveinput.hpp>
 
 #include <osg/Image>
 #include <osgDB/Registry>
@@ -65,7 +65,8 @@
 #include <components/esm4/inventorymechanics.hpp>
 #include <components/esm4/runtimestate.hpp>
 
-#include "apps/openmw/mwstate/saveadmission.hpp"
+#include "apps/openmw/mwstate/saveheader.hpp"
+#include "games/oblivion/state/saveadmission.hpp"
 #include "apps/openmw/mwclass/weapon.hpp"
 #include "apps/openmw/mwworld/esmstore.hpp"
 #include "apps/openmw/mwworld/inventorystore.hpp"
@@ -1122,6 +1123,23 @@ TEST(SaveAdmissionTest, EverySupportedNativeVersionIsValidatedAndReaderIsRewound
         EXPECT_EQ(reader.getFileOffset(), start);
         EXPECT_EQ(reader.getRecName(), ESM::REC_SAVE);
     }
+}
+
+TEST(SaveAdmissionTest, SharedPreflightRestoresTheReaderAndRejectsForeignState)
+{
+    ESM::ESMReader legacy;
+    openBytes(legacy, saveBytes(ESM::GameProfile::Morrowind, 1, 1, 0));
+    const auto header = MWState::inspectSave(legacy, ESM::GameProfile::Morrowind);
+    EXPECT_EQ(header.mProfile.mGameProfile, ESM::GameProfile::Morrowind);
+    EXPECT_FALSE(header.mExtension);
+    EXPECT_EQ(legacy.getRecName(), ESM::REC_SAVE);
+
+    ESM::ESMReader foreign;
+    openBytes(foreign, saveBytes(ESM::GameProfile::Morrowind));
+    const auto start = foreign.getFileOffset();
+    EXPECT_THROW(MWState::inspectSave(foreign, ESM::GameProfile::Morrowind), std::runtime_error);
+    EXPECT_EQ(foreign.getFileOffset(), start);
+    EXPECT_EQ(foreign.getRecName(), ESM::REC_SAVE);
 }
 
 TEST(SaveAdmissionTest, LegacyNativeAndMorrowindWithoutT4stRemainDeliberatelyReadable)

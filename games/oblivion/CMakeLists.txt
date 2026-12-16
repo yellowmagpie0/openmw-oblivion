@@ -10,6 +10,9 @@ if (BUILD_OPENMW OR BUILD_OPENMW_TESTS)
     add_library(oblivion-session STATIC
         boot/session.cpp
         scripts/phase.cpp
+        state/nativeloadtransaction.cpp
+        state/saveadmission.cpp
+        state/statemanager.cpp
         boot/session.hpp
         boot/nativeframeclock.hpp
     )

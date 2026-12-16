@@ -1,5 +1,6 @@
 #include "saveadmission.hpp"
-#include "../mwworld/preparedsaverecords.hpp"
+#include <apps/openmw/mwstate/saveheader.hpp>
+#include <apps/openmw/mwworld/preparedsaverecords.hpp>
 
 #include <algorithm>
 #include <optional>
@@ -44,15 +45,15 @@
 #include <components/misc/strings/algorithm.hpp>
 #include <components/misc/rng.hpp>
 
-#include "../mwworld/esmstore.hpp"
-#include "../mwworld/savedreference.hpp"
-#include "../mwworld/manualref.hpp"
-#include "../mwworld/class.hpp"
-#include "../mwworld/containerstore.hpp"
-#include "../mwworld/oblivioninventoryidentity.hpp"
-#include "../mwmechanics/drawstate.hpp"
-#include "../mwlua/userdataserializer.hpp"
-#include "../mwrender/globalmap.hpp"
+#include <apps/openmw/mwworld/esmstore.hpp>
+#include <apps/openmw/mwworld/savedreference.hpp>
+#include <apps/openmw/mwworld/manualref.hpp>
+#include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/containerstore.hpp>
+#include <apps/openmw/mwworld/oblivioninventoryidentity.hpp>
+#include <apps/openmw/mwmechanics/drawstate.hpp>
+#include <apps/openmw/mwlua/userdataserializer.hpp>
+#include <apps/openmw/mwrender/globalmap.hpp>
 
 namespace
 {
@@ -582,54 +583,7 @@ namespace MWState
         const auto start = reader.getContext();
         try
         {
-            std::optional<ESM::ESM_Context> profileRecord;
-            std::optional<ESM::ESM_Context> nativeRecord;
-            while (reader.hasMoreRecs())
-            {
-                if (reader.getContext().leftFile < 16)
-                    throw std::runtime_error("Saved game contains a truncated record header");
-                const auto type = reader.getRecName();
-                reader.getRecHeader();
-                const auto record = reader.getContext();
-                if (type == ESM::REC_SAVE)
-                {
-                    if (profileRecord)
-                        throw std::runtime_error("Saved game contains duplicate SAVE records");
-                    profileRecord = record;
-                }
-                else if (type == ESM::REC_T4ST)
-                {
-                    if (nativeRecord)
-                        throw std::runtime_error("Saved game contains duplicate T4ST records");
-                    nativeRecord = record;
-                }
-                // ESMReader supports legacy readers crossing subrecord bounds.
-                // Admission must instead reject every incomplete or oversized
-                // subrecord, including records later ignored by restoration.
-                while (reader.hasMoreSubs())
-                {
-                    if (reader.getContext().leftRec < 8)
-                        throw std::runtime_error("Saved game contains a truncated subrecord header");
-                    reader.getSubName();
-                    reader.getSubHeader();
-                    if (reader.getContext().leftRec < 0)
-                        throw std::runtime_error("Saved game subrecord exceeds its record bounds");
-                    if (type == ESM::REC_CSTA && reader.retSubName() == ESM::NAME("FTEX")
-                        && reader.getSubSize() < sizeof(std::int32_t) * 2)
-                        throw std::runtime_error("Saved game fog texture is missing its coordinates");
-                    reader.skip(reader.getSubSize());
-                }
-            }
-            if (!profileRecord)
-                throw std::runtime_error("Saved game has no SAVE profile record");
-            reader.restoreContext(*profileRecord);
-            ESM::SavedGame profile;
-            profile.load(reader);
-            if (reader.hasMoreSubs())
-                throw std::runtime_error("Saved game profile contains unexpected trailing data");
-            if (profile.mGameProfile != activeProfile)
-                throw std::runtime_error("Saved game profile '" + std::string(ESM::toString(profile.mGameProfile))
-                    + "' cannot be loaded by active profile '" + std::string(ESM::toString(activeProfile)) + "'");
+            auto [profile, nativeRecord] = inspectSave(reader, activeProfile);
             if (profile.mGameProfile == ESM::GameProfile::Oblivion
                 && profile.mRuntimeStateVersion > ESM4::CurrentRuntimeStateVersion)
                 throw std::runtime_error("Saved game declares an unsupported TES4 runtime-state version");

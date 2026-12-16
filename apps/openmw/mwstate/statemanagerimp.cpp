@@ -1,8 +1,6 @@
 #include "statemanagerimp.hpp"
 
-#include "saveinput.hpp"
-#include "nativeloadtransaction.hpp"
-#include "../mwworld/worldimp.hpp"
+#include "saveheader.hpp"
 
 #include <filesystem>
 #include <stdexcept>
@@ -24,7 +22,6 @@
 #include <components/esm3/globalscript.hpp>
 #include <components/esm3/npcstate.hpp>
 #include <components/esm3/creaturestate.hpp>
-#include <components/esm4/runtimestate.hpp>
 
 #include <components/l10n/manager.hpp>
 
@@ -52,24 +49,20 @@
 #include "../mwgui/mainmenu.hpp"
 
 #include "../mwworld/cellstore.hpp"
-#include "../mwworld/preparedsaverecords.hpp"
 #include "../mwworld/containerstore.hpp"
 #include "../mwworld/class.hpp"
 #include "../mwworld/datetimemanager.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/globals.hpp"
 #include "../mwworld/scene.hpp"
-#include "../mwworld/sharedactorinitialization.hpp"
 #include "../mwworld/worldmodel.hpp"
 
 #include "../mwmechanics/actorutil.hpp"
 #include "../mwmechanics/npcstats.hpp"
-#include "../mwmechanics/creaturestatsrestore.hpp"
 
 #include "../mwscript/globalscripts.hpp"
 
 #include "quicksavemanager.hpp"
-#include "saveadmission.hpp"
 
 struct MWState::StateManager::RetainedRuntime::Data
 {
@@ -363,8 +356,7 @@ void MWState::StateManager::saveGame(std::string_view description, const Slot* s
         profile.mCurrentHealth = stats.getHealth().getCurrent();
         profile.mMaximumHealth = stats.getHealth().getModified();
         profile.mGameProfile = world.getGameProfile();
-        if (profile.mGameProfile == ESM::GameProfile::Oblivion)
-            profile.mRuntimeStateVersion = ESM4::CurrentRuntimeStateVersion;
+        writeProfile(profile);
 
         Log(Debug::Info) << "Making a screenshot for saved game '" << description << "'";
         writeScreenshot(profile.mScreenshot);
@@ -452,7 +444,7 @@ void MWState::StateManager::saveGame(std::string_view description, const Slot* s
         filestream.close();
         if (filestream.fail())
             throw std::runtime_error("Closing saved game failed: " + std::generic_category().message(errno));
-        world.observeOblivionState("save-complete", slot->mPath);
+        saveEvent(world, "save-complete", slot->mPath);
 
         Settings::saves().mCharacter.set(Files::pathToUnicodeString(slot->mPath.parent_path().filename()));
         mLastSavegame = slot->mPath;
@@ -489,14 +481,28 @@ void MWState::StateManager::requestAutosave()
         mAutosaveRequested = true;
 }
 
+bool MWState::StateManager::canQuickSave(const MWBase::World& world) const
+{
+    return world.getGlobalInt(MWWorld::Globals::sCharGenState) == -1;
+}
+
+void MWState::StateManager::openSave(ESM::ESMReader& reader, const std::filesystem::path& path)
+{
+    reader.open(path);
+}
+
+ESM::SavedGame MWState::StateManager::preflight(ESM::ESMReader& reader, MWBase::World& world)
+{
+    return inspectSave(reader, world.getGameProfile()).mProfile;
+}
+
 void MWState::StateManager::quickSave(std::string name)
 {
     const MWBase::World* world = MWBase::Environment::get().getWorld();
     // No game's globals are available at the main menu. Keep this guard
     // ahead of profile/global queries, as well as the actual save operation.
     if (!(mState == State_Running
-            && (world->getGameProfile() == ESM::GameProfile::Oblivion
-                || world->getGlobalInt(MWWorld::Globals::sCharGenState) == -1)
+            && canQuickSave(*world)
             && MWBase::Environment::get().getWindowManager()->isSavingAllowed()))
     {
         // You can not save your game right now
@@ -576,25 +582,13 @@ struct SaveVersionTooNewError : SaveFormatVersionError
 void MWState::StateManager::loadGame(const Character* character, const std::filesystem::path& filepath)
 {
     bool restorationStarted = false;
-    std::unique_ptr<NativeLoadTransaction> transaction;
-    const auto rollback = [&] {
-        if (transaction)
-        {
-            transaction->rollback();
-            transaction.reset();
-            restorationStarted = false;
-        }
-    };
     try
     {
         Log(Debug::Info) << "Reading save file " << filepath.filename();
 
         auto& world = *MWBase::Environment::get().getWorld();
         ESM::ESMReader reader;
-        if (world.getGameProfile() == ESM::GameProfile::Oblivion)
-            reader.open(openSaveSnapshot(filepath), filepath);
-        else
-            reader.open(filepath);
+        openSave(reader, filepath);
 
         ESM::FormatVersion version = reader.getFormatVersion();
         if (version > ESM::CurrentSaveGameFormatVersion)
@@ -604,131 +598,18 @@ void MWState::StateManager::loadGame(const Character* character, const std::file
 
         std::map<int, int> contentFileMap = buildContentFileIndexMap(reader);
         reader.setContentFileMapping(&contentFileMap);
-        if (world.getGameProfile() == ESM::GameProfile::Oblivion)
-        {
-            // Confirm content changes against the live frontend. Admission has
-            // no publication callbacks here; real plans target incoming owners.
-            const auto preflight = admitSave(reader, world.getGameProfile(),
-                [](const ESM4::RuntimeState& native) { native.validate(); }, &world.getStore());
-            const auto missing = preflight.getMissingContentFiles(world.getContentFiles());
-            if (!missing.empty() && !confirmLoading(missing)) return;
-            auto* nativeWorld = dynamic_cast<MWWorld::World*>(&world);
-            if (!nativeWorld) throw std::logic_error("Native load requires the native World implementation");
-            transaction = std::make_unique<NativeLoadTransaction>(*this, *nativeWorld);
-        }
-        std::unique_ptr<MWBase::World::PreparedOblivionSaveState> preparedNative;
-        std::function<void()> preparedGlobalMap;
-        std::function<bool()> preparedWeather;
-        std::function<bool()> preparedProjectiles;
-        std::function<bool()> preparedDialogue;
-        std::function<bool()> preparedStolen;
-        std::function<bool()> preparedDeaths;
-        std::vector<std::function<bool()>> preparedGlobalScripts;
-        std::size_t nextPreparedGlobalScript = 0;
-        std::map<ESM::RefId, std::unique_ptr<ESM::FogState>> preparedFog;
-        MWWorld::WorldModel::PreparedInventoryStates preparedInventories;
-        MWWorld::WorldModel::PreparedCellReferences preparedCellReferences;
-        std::unique_ptr<MWWorld::LiveCellRefBase::PreparedState> preparedPlayerReference;
-        std::unique_ptr<MWWorld::PreparedSaveRecords> decodedRecords;
-        if (world.getGameProfile() == ESM::GameProfile::Oblivion)
-            decodedRecords = std::make_unique<MWWorld::PreparedSaveRecords>(reader);
-        MWWorld::WorldModel::PreparedNpcStates preparedNpcStats;
-        MWWorld::WorldModel::PreparedCreatureStates preparedCreatureStats;
-        MWWorld::SharedActorInitialization preparedActorCustomData(
-            *MWBase::Environment::get().getWorldModel(), world.getStore());
-        std::optional<ESM::NPC> canonicalPlayer;
-        std::optional<MWWorld::ESMStore::PreparedSpellLists> preparedSpellLists;
-        std::optional<ESM::ESM_Context> deferredQuickKeys;
-        const auto admittedProfile = admitSave(reader, world.getGameProfile(), {}, &world.getStore(),
-            [&](const ESM4::RuntimeState& native, std::unique_ptr<MWWorld::ESMStore> definitions) {
-                preparedNative = world.prepareOblivionSaveState(native, std::move(definitions));
-            }, [&](const ESM::GlobalMap& map) {
-                preparedGlobalMap = MWBase::Environment::get().getWindowManager()->prepareGlobalMap(map);
-            }, [&](const ESM::WeatherState& state) {
-                preparedWeather = world.prepareWeather(state);
-            }, [&](const auto& projectiles, const auto& bolts, const auto& incoming) {
-                preparedProjectiles = world.prepareProjectiles(projectiles, bolts, incoming);
-            }, [&](const ESM::RefId& cell, ESM::FogState fog) {
-                preparedFog.emplace(cell, std::make_unique<ESM::FogState>(std::move(fog)));
-            }, [&](const ESM::QuickKeys& keys, const MWWorld::ESMStore& incoming, const ESM4::RuntimeState* native) {
-                MWBase::Environment::get().getWindowManager()->prepareQuickKeys(keys, incoming, native);
-            }, [&](ESM::ObjectState& owner, const MWWorld::ESMStore& incoming, const ESM4::RuntimeState* native) {
-                if (owner.mRef.mRefID != "Player" && !reader.applyContentFileMapping(owner.mRef.mRefNum))
-                    return; // Same removed-owner path as CellStore.
-                auto& model = *MWBase::Environment::get().getWorldModel();
-                if (native && !canonicalPlayer)
-                    canonicalPlayer = world.getStore().prepareRestoredPlayerMetadata(
-                        *native, incoming, world.getContentFiles());
-                preparedActorCustomData.prepare(owner, incoming, canonicalPlayer ? &*canonicalPlayer : nullptr);
-                auto core = model.prepareCreatureState(owner, &incoming);
-                if (core && !preparedCreatureStats.emplace(model.preparedInventoryKey(owner), std::move(core)).second)
-                    throw std::runtime_error("Duplicate shared creature stats owner");
-                auto stats = model.prepareNpcState(owner, incoming);
-                if (stats && !preparedNpcStats.emplace(model.preparedInventoryKey(owner), std::move(stats)).second)
-                    throw std::runtime_error("Duplicate shared NPC stats owner");
-                auto inventory = model.prepareInventoryState(owner, incoming);
-                if (inventory && !preparedInventories.emplace(
-                    MWWorld::WorldModel::preparedInventoryKey(owner), std::move(inventory)).second)
-                    throw std::runtime_error("Duplicate shared inventory owner");
-            }, [&](std::unique_ptr<MWWorld::ESMStore> incoming) {
-                preparedNative = world.prepareOblivionSharedDefinitions(std::move(incoming));
-                if (!preparedNative)
-                    throw std::runtime_error("World cannot prepare native-profile shared definitions");
-            }, [&](const ESM::RefId& cell) {
-                return MWBase::Environment::get().getWorldModel()->canRestoreCell(cell);
-            }, [&](const ESM::ObjectState& state, const MWWorld::ESMStore& incoming) {
-                auto ref = state.mRef;
-                if (!reader.applyContentFileMapping(ref.mRefNum)) return;
-                auto& model = *MWBase::Environment::get().getWorldModel();
-                auto prepared = model.prepareCellReference(state, incoming);
-                if (prepared)
-                    preparedCellReferences.emplace(
-                        MWWorld::WorldModel::PreparedInventoryKey{ref.mRefNum, ref.mRefID}, std::move(prepared));
-            }, [&](const ESM::ObjectState& state) {
-                preparedPlayerReference = std::make_unique<MWWorld::LiveCellRefBase::PreparedState>(state);
-            }, decodedRecords.get(), [&](ESM::DialogueState&& state, const MWWorld::ESMStore& incoming) {
-                preparedDialogue = MWBase::Environment::get().getDialogueManager()->prepareDialogueState(
-                    std::move(state), incoming);
-                if (!preparedDialogue) throw std::runtime_error("Dialogue manager cannot prepare saved state");
-            }, [&](ESM::StolenItems&& state) {
-                preparedStolen = MWBase::Environment::get().getMechanicsManager()->prepareStolenItems(std::move(state));
-                if (!preparedStolen) throw std::runtime_error("Mechanics manager cannot prepare stolen items");
-            }, [&](std::map<ESM::RefId, int>&& state, const MWWorld::ESMStore& incoming) {
-                preparedDeaths = MWBase::Environment::get().getMechanicsManager()->prepareDeathCounts(
-                    std::move(state), incoming);
-                if (!preparedDeaths) throw std::runtime_error("Mechanics manager cannot prepare death counts");
-            }, [&](ESM::GlobalScript&& state) {
-                preparedGlobalScripts.push_back(
-                    MWBase::Environment::get().getScriptManager()->getGlobalScripts().prepareRecord(std::move(state)));
-            });
-        if (world.getGameProfile() == ESM::GameProfile::Oblivion)
-            preparedSpellLists.emplace(world.getStore().prepareSpellLists(preparedActorCustomData.spellListRequests()));
-        const auto missingFiles = admittedProfile.getMissingContentFiles(world.getContentFiles());
-        if (!transaction && !missingFiles.empty() && !confirmLoading(missingFiles))
+        const auto admittedProfile = preflight(reader, world);
+        const auto missing = admittedProfile.getMissingContentFiles(world.getContentFiles());
+        if (!missing.empty() && !confirmLoading(missing))
             return;
 
-        // Native restoration only clears the detached incoming domain. The
-        // complete outgoing game remains owned until the final commit.
-        restorationStarted = true;
-        // Prepared native and weather plans require one reset for both initial
-        // menu loads and in-game loads. Other shared-only loads retain their lifecycle.
-        cleanup(preparedNative != nullptr || bool(preparedWeather) || bool(preparedProjectiles) || bool(preparedSpellLists)
-            || !preparedGlobalScripts.empty());
-        if (transaction) transaction->startIncomingScripts();
-        if (preparedNative && !preparedNative->install())
-            throw std::runtime_error("TES4 prepared save no longer matches the cleared World");
-        if (preparedSpellLists && !preparedSpellLists->install(world.getStore()))
-            throw std::runtime_error("Shared spell lists no longer match the cleared World");
-        MWBase::Environment::get().getWorldModel()->setPreparedFogStates(std::move(preparedFog));
-        MWBase::Environment::get().getWorldModel()->setPreparedInventoryStates(std::move(preparedInventories));
-        MWBase::Environment::get().getWorldModel()->setPreparedCellReferences(std::move(preparedCellReferences));
-        MWBase::Environment::get().getWorldModel()->setPreparedSaveRecords(std::move(decodedRecords));
-        MWBase::Environment::get().getWorldModel()->setPreparedPlayerState(
-            std::move(preparedPlayerReference), world.getPlayerPtr());
-        MWBase::Environment::get().getWorldModel()->setPreparedNpcStates(std::move(preparedNpcStats));
-        MWBase::Environment::get().getWorldModel()->setPreparedCreatureStates(std::move(preparedCreatureStats));
-        if (world.getGameProfile() == ESM::GameProfile::Oblivion)
-            preparedActorCustomData.install(world.getPlayerPtr());
+        auto plan = prepareLoad(reader, world);
+        // Staged loads restore the outgoing game on unwinding. Only a
+        // destructive, in-place load needs cleanup from the error handler.
+        restorationStarted = !plan;
+        cleanup(bool(plan));
+        if (plan)
+            plan->install();
 
         MWBase::Environment::get().getLuaManager()->setContentFileMapping(contentFileMap);
 
@@ -752,176 +633,108 @@ void MWState::StateManager::loadGame(const Character* character, const std::file
             ESM::NAME n = reader.getRecName();
             reader.getRecHeader();
 
-            switch (n.toInt())
+            if (!plan || !plan->readRecord(reader, n.toInt()))
             {
-                case ESM::REC_SAVE:
+                switch (n.toInt())
                 {
-                    ESM::SavedGame profile;
-                    profile.load(reader);
-                    const ESM::GameProfile activeProfile
-                        = MWBase::Environment::get().getWorld()->getGameProfile();
-                    if (profile.mGameProfile != activeProfile)
-                        throw std::runtime_error("Saved game profile '" + std::string(ESM::toString(profile.mGameProfile))
-                            + "' cannot be loaded by active profile '" + std::string(ESM::toString(activeProfile))
-                            + "'");
-                    mTimePlayed = profile.mTimePlayed;
-                    Log(Debug::Info) << "Loading saved game '" << profile.mDescription << "' for character '"
-                                     << profile.mPlayerName << "'";
+                    case ESM::REC_SAVE:
+                    {
+                        ESM::SavedGame profile;
+                        profile.load(reader);
+                        const ESM::GameProfile activeProfile
+                            = MWBase::Environment::get().getWorld()->getGameProfile();
+                        if (profile.mGameProfile != activeProfile)
+                            throw std::runtime_error("Saved game profile '" + std::string(ESM::toString(profile.mGameProfile))
+                                + "' cannot be loaded by active profile '" + std::string(ESM::toString(activeProfile))
+                                + "'");
+                        mTimePlayed = profile.mTimePlayed;
+                        Log(Debug::Info) << "Loading saved game '" << profile.mDescription << "' for character '"
+                                         << profile.mPlayerName << "'";
+                    }
+                    break;
+
+                    case ESM::REC_JOUR:
+                    case ESM::REC_QUES:
+
+                        MWBase::Environment::get().getJournal()->readRecord(reader, n.toInt());
+                        break;
+
+                    case ESM::REC_DIAS:
+                        MWBase::Environment::get().getDialogueManager()->readRecord(reader, n.toInt());
+                        break;
+
+                    case ESM::REC_ALCH:
+                    case ESM::REC_MISC:
+                    case ESM::REC_ACTI:
+                    case ESM::REC_ARMO:
+                    case ESM::REC_BOOK:
+                    case ESM::REC_CLAS:
+                    case ESM::REC_CLOT:
+                    case ESM::REC_ENCH:
+                    case ESM::REC_NPC_:
+                    case ESM::REC_SPEL:
+                    case ESM::REC_WEAP:
+                    case ESM::REC_GLOB:
+                    case ESM::REC_PLAY:
+                    case ESM::REC_CSTA:
+                    case ESM::REC_DYNA:
+                    case ESM::REC_ACTC:
+                    case ESM::REC_ENAB:
+                    case ESM::REC_LEVC:
+                    case ESM::REC_LEVI:
+                    case ESM::REC_LIGH:
+                    case ESM::REC_CREA:
+                    case ESM::REC_CONT:
+                    case ESM::REC_RAND:
+                    case ESM::REC_STAT:
+                    case ESM::REC_DOOR:
+                    case ESM::REC_PROB:
+                    case ESM::REC_INGR:
+                        MWBase::Environment::get().getWorld()->readRecord(reader, n.toInt());
+                        break;
+
+                    case ESM::REC_CAM_:
+                        reader.getHNT(firstPersonCam, "FIRS");
+                        break;
+
+                    case ESM::REC_GSCR:
+                        MWBase::Environment::get().getScriptManager()->getGlobalScripts().readRecord(reader, n.toInt());
+                        break;
+
+                    case ESM::REC_PROJ:
+                    case ESM::REC_MPRJ:
+                    case ESM::REC_WTHR:
+                        world.readRecord(reader, n.toInt());
+                        break;
+
+                    case ESM::REC_GMAP:
+                    case ESM::REC_KEYS:
+                    case ESM::REC_ASPL:
+                    case ESM::TrackedQuest::sRecordId:
+                    case ESM::REC_MARK:
+
+                        MWBase::Environment::get().getWindowManager()->readRecord(reader, n.toInt());
+                        break;
+
+                    case ESM::REC_DCOU:
+                    case ESM::REC_STLN:
+                        MWBase::Environment::get().getMechanicsManager()->readRecord(reader, n.toInt());
+                        break;
+
+                    case ESM::REC_INPU:
+                        MWBase::Environment::get().getInputManager()->readRecord(reader, n.toInt());
+                        break;
+
+                    case ESM::REC_LUAM:
+                        MWBase::Environment::get().getLuaManager()->readRecord(reader, n.toInt());
+                        break;
+
+                    default:
+
+                        // ignore invalid records
+                        Log(Debug::Warning) << "Warning: Ignoring unknown record: " << n.toStringView();
+                        reader.skipRecord();
                 }
-                break;
-
-                case ESM::REC_JOUR:
-                case ESM::REC_QUES:
-
-                    MWBase::Environment::get().getJournal()->readRecord(reader, n.toInt());
-                    break;
-
-                case ESM::REC_DIAS:
-                    if (preparedDialogue)
-                    {
-                        reader.skipRecord();
-                        auto apply = std::move(preparedDialogue);
-                        if (!apply()) throw std::runtime_error("Prepared dialogue no longer matches cleared manager");
-                    }
-                    else MWBase::Environment::get().getDialogueManager()->readRecord(reader, n.toInt());
-                    break;
-
-                case ESM::REC_ALCH:
-                case ESM::REC_MISC:
-                case ESM::REC_ACTI:
-                case ESM::REC_ARMO:
-                case ESM::REC_BOOK:
-                case ESM::REC_CLAS:
-                case ESM::REC_CLOT:
-                case ESM::REC_ENCH:
-                case ESM::REC_NPC_:
-                case ESM::REC_SPEL:
-                case ESM::REC_WEAP:
-                case ESM::REC_GLOB:
-                case ESM::REC_PLAY:
-                case ESM::REC_CSTA:
-                case ESM::REC_DYNA:
-                case ESM::REC_ACTC:
-                case ESM::REC_ENAB:
-                case ESM::REC_LEVC:
-                case ESM::REC_LEVI:
-                case ESM::REC_LIGH:
-                case ESM::REC_CREA:
-                case ESM::REC_CONT:
-                case ESM::REC_RAND:
-                case ESM::REC_STAT:
-                case ESM::REC_DOOR:
-                case ESM::REC_PROB:
-                case ESM::REC_INGR:
-                    MWBase::Environment::get().getWorld()->readRecord(reader, n.toInt());
-                    break;
-
-                case ESM::REC_T4ST:
-                    if (preparedNative)
-                        reader.skipRecord(); // The admitted DTO and service plans are already pending.
-                    else
-                        world.readRecord(reader, n.toInt());
-                    break;
-
-                case ESM::REC_CAM_:
-                    reader.getHNT(firstPersonCam, "FIRS");
-                    break;
-
-                case ESM::REC_GSCR:
-
-                    if (world.getGameProfile() == ESM::GameProfile::Oblivion)
-                    {
-                        reader.skipRecord();
-                        if (nextPreparedGlobalScript >= preparedGlobalScripts.size())
-                            throw std::runtime_error("Global script record has no admitted plan");
-                        auto apply = std::move(preparedGlobalScripts[nextPreparedGlobalScript++]);
-                        if (!apply()) throw std::runtime_error("Prepared global script no longer matches cleared manager");
-                    }
-                    else MWBase::Environment::get().getScriptManager()->getGlobalScripts().readRecord(reader, n.toInt());
-                    break;
-
-                case ESM::REC_PROJ:
-                case ESM::REC_MPRJ:
-                    if (preparedProjectiles)
-                        reader.skipRecord();
-                    else
-                        world.readRecord(reader, n.toInt());
-                    break;
-
-                case ESM::REC_WTHR:
-                    if (preparedWeather)
-                    {
-                        reader.skipRecord();
-                        auto apply = std::move(preparedWeather);
-                        if (!apply())
-                            throw std::runtime_error("Prepared weather no longer matches the cleared World");
-                    }
-                    else
-                        world.readRecord(reader, n.toInt());
-                    break;
-
-                case ESM::REC_GMAP:
-                    if (preparedGlobalMap)
-                    {
-                        reader.skipRecord();
-                        auto apply = std::move(preparedGlobalMap);
-                        apply();
-                        break;
-                    }
-                    MWBase::Environment::get().getWindowManager()->readRecord(reader, n.toInt());
-                    break;
-                case ESM::REC_KEYS:
-                    if (world.getGameProfile() == ESM::GameProfile::Oblivion)
-                    {
-                        // Native apply replaces the Player inventory after the
-                        // record loop. Bind GUI item handles only to the final
-                        // restored inventory, and publish its hotkeys there.
-                        deferredQuickKeys = reader.getContext();
-                        reader.skipRecord();
-                        break;
-                    }
-                    MWBase::Environment::get().getWindowManager()->readRecord(reader, n.toInt());
-                    break;
-                case ESM::REC_ASPL:
-                case ESM::TrackedQuest::sRecordId:
-                case ESM::REC_MARK:
-
-                    MWBase::Environment::get().getWindowManager()->readRecord(reader, n.toInt());
-                    break;
-
-                case ESM::REC_DCOU:
-                    if (preparedDeaths)
-                    {
-                        reader.skipRecord();
-                        auto apply = std::move(preparedDeaths);
-                        if (!apply()) throw std::runtime_error("Prepared deaths no longer match cleared manager");
-                        break;
-                    }
-                    MWBase::Environment::get().getMechanicsManager()->readRecord(reader, n.toInt());
-                    break;
-                case ESM::REC_STLN:
-                    if (preparedStolen)
-                    {
-                        reader.skipRecord();
-                        auto apply = std::move(preparedStolen);
-                        if (!apply()) throw std::runtime_error("Prepared stolen items no longer match cleared manager");
-                    }
-                    else MWBase::Environment::get().getMechanicsManager()->readRecord(reader, n.toInt());
-                    break;
-
-                case ESM::REC_INPU:
-                    MWBase::Environment::get().getInputManager()->readRecord(reader, n.toInt());
-                    break;
-
-                case ESM::REC_LUAM:
-                    MWBase::Environment::get().getLuaManager()->readRecord(reader, n.toInt());
-                    break;
-
-                default:
-
-                    // ignore invalid records
-                    Log(Debug::Warning) << "Warning: Ignoring unknown record: " << n.toStringView();
-                    reader.skipRecord();
             }
             int progressPercent = static_cast<int>(float(reader.getFileOffset()) / total * 100);
             if (progressPercent > currentPercent)
@@ -937,12 +750,8 @@ void MWState::StateManager::loadGame(const Character* character, const std::file
         mLastSavegame = filepath;
 
         MWBase::Environment::get().getWindowManager()->setNewGame(false);
-        if (preparedProjectiles)
-        {
-            auto apply = std::move(preparedProjectiles);
-            if (!apply())
-                throw std::runtime_error("Prepared projectiles no longer match the cleared World");
-        }
+        if (plan)
+            plan->finishRecords();
         MWBase::Environment::get().getWorld()->saveLoaded(reader);
         actorIdConverter.apply();
         MWBase::Environment::get().getWorld()->setupPlayer();
@@ -982,13 +791,8 @@ void MWState::StateManager::loadGame(const Character* character, const std::file
 
         MWBase::Environment::get().getWorld()->updateProjectilesCasters();
 
-        if (deferredQuickKeys)
-        {
-            const auto end = reader.getContext();
-            reader.restoreContext(*deferredQuickKeys);
-            MWBase::Environment::get().getWindowManager()->readRecord(reader, ESM::REC_KEYS);
-            reader.restoreContext(end);
-        }
+        if (plan)
+            plan->playerRestored(reader);
 
         // Vanilla MW will restart startup scripts when a save game is loaded. This is unintuitive,
         // but some mods may be using it as a reload detector.
@@ -1006,33 +810,19 @@ void MWState::StateManager::loadGame(const Character* character, const std::file
                 MWBase::Environment::get().getMechanicsManager()->cleanupSummonedCreature(mapped->second);
         }
         world.finishSaveLoad();
-        if (preparedSpellLists)
-        {
-            world.getStore().finishSpellListRestore();
-            MWBase::Environment::get().getWorldModel()->finishActorCustomDataRestore();
-            MWBase::Environment::get().getWorldModel()->finishCellReferenceRestore();
-        }
-        if (transaction)
-        {
-            transaction->commit();
-            // Once published, later reporting/preference failures must not
-            // clear the newly committed game as if installation had failed.
-            restorationStarted = false;
-            transaction.reset();
-        }
+        if (plan)
+            plan->commit();
         if (character)
             Settings::saves().mCharacter.set(Files::pathToUnicodeString(character->getPath().filename()));
-        MWBase::Environment::get().getWorld()->observeOblivionState("load-complete", filepath);
+        saveEvent(*MWBase::Environment::get().getWorld(), "load-complete", filepath);
     }
     catch (const SaveVersionTooNewError& e)
     {
-        rollback();
         std::string error = "#{OMWEngine:LoadingRequiresNewVersionError}";
         printSavegameFormatError(e.what(), error, restorationStarted);
     }
     catch (const SaveVersionTooOldError& e)
     {
-        rollback();
         const char* release;
         // Report the last version still capable of reading this save
         if (e.getFormatVersion() < ESM::OpenMW0_49MinSaveGameFormatVersion)
@@ -1049,7 +839,6 @@ void MWState::StateManager::loadGame(const Character* character, const std::file
     }
     catch (const std::exception& e)
     {
-        rollback();
         std::string error = "#{OMWEngine:LoadingFailed}: " + std::string(e.what());
         printSavegameFormatError(e.what(), error, restorationStarted);
     }

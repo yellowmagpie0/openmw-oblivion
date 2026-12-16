@@ -10,6 +10,9 @@
 
 #include "charactermanager.hpp"
 
+namespace ESM { struct SavedGame; }
+namespace MWBase { class World; }
+
 namespace MWState
 {
     class StateManager : public MWBase::StateManager
@@ -34,6 +37,26 @@ namespace MWState
             void discard() noexcept;
         };
         RetainedRuntime retainRuntime();
+
+    protected:
+        // A staged load owns the outgoing game until commit. On exceptions
+        // release incoming plans before rolling back the retained services.
+        struct LoadPlan
+        {
+            virtual ~LoadPlan() = default;
+            virtual void install() = 0;
+            virtual bool readRecord(ESM::ESMReader& reader, std::uint32_t type) = 0;
+            virtual void finishRecords() = 0;
+            virtual void playerRestored(ESM::ESMReader& reader) = 0;
+            virtual void commit() = 0;
+        };
+
+        virtual void openSave(ESM::ESMReader& reader, const std::filesystem::path& path);
+        virtual ESM::SavedGame preflight(ESM::ESMReader& reader, MWBase::World& world);
+        virtual std::unique_ptr<LoadPlan> prepareLoad(ESM::ESMReader&, MWBase::World&) { return {}; }
+        virtual void writeProfile(ESM::SavedGame&) const {}
+        virtual bool canQuickSave(const MWBase::World& world) const;
+        virtual void saveEvent(MWBase::World&, std::string_view, const std::filesystem::path&) {}
 
     private:
         RetainedRuntime::Data* mRetainedRuntime = nullptr;

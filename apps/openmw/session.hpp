@@ -1,6 +1,7 @@
 #ifndef OPENMW_SESSION_H
 #define OPENMW_SESSION_H
 
+#include <filesystem>
 #include <memory>
 #include <string>
 #include <vector>
@@ -13,6 +14,7 @@ namespace osg { class Stats; }
 namespace osgViewer { class Viewer; }
 namespace MWBase { class Environment; class WindowManager; class SoundManager; }
 namespace MWInput { class InputManager; }
+namespace MWState { class StateManager; }
 namespace MWScript { class ScriptManager; }
 namespace MWWorld { class World; }
 namespace VFS { class Manager; }
@@ -34,6 +36,8 @@ namespace OMW
     public:
         virtual ~Session() = default;
         virtual Settings::CategorySettingValueMap defaults() const { return {}; }
+        virtual std::unique_ptr<MWState::StateManager> createStateManager(
+            const std::filesystem::path& saves, const std::vector<std::string>& content);
         virtual void configureViewer(osgViewer::Viewer&) {}
         virtual void prepareResources(VFS::Manager&) {}
         virtual std::vector<std::string> defaultArchives(

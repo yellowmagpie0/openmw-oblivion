@@ -1,5 +1,6 @@
 #include "session.hpp"
 #include "archives.hpp"
+#include "../state/statemanager.hpp"
 
 #include <optional>
 #include <SDL.h>
@@ -42,6 +43,12 @@ namespace Oblivion
                 { { "Shadows", "object shadows" }, "true" }, { { "Shadows", "actor shadows" }, "true" },
                 { { "Shadows", "enable indoor shadows" }, "false" }, { { "Shadows", "number of shadow maps" }, "1" },
                 { { "Shadows", "maximum shadow map distance" }, "4096" }, { { "Shadows", "shadow fade start" }, "0.65" } };
+        }
+
+        std::unique_ptr<MWState::StateManager> createStateManager(
+            const std::filesystem::path& saves, const std::vector<std::string>& content) override
+        {
+            return std::make_unique<StateManager>(saves, content);
         }
 
         void configureViewer(osgViewer::Viewer& viewer) override

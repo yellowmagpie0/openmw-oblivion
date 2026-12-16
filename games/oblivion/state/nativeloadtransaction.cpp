@@ -1,20 +1,20 @@
 #include "nativeloadtransaction.hpp"
-#include "statemanagerimp.hpp"
+#include <apps/openmw/mwstate/statemanagerimp.hpp>
 
 #include <optional>
 #include <stdexcept>
 #include <osgViewer/Viewer>
 
-#include "../mwbase/environment.hpp"
-#include "../mwdialogue/journalimp.hpp"
-#include "../mwdialogue/dialoguemanagerimp.hpp"
-#include "../mwgui/windowmanagerimp.hpp"
-#include "../mwinput/inputmanagerimp.hpp"
-#include "../mwlua/luamanagerimp.hpp"
-#include "../mwmechanics/mechanicsmanagerimp.hpp"
-#include "../mwscript/scriptmanagerimp.hpp"
-#include "../mwsound/soundmanagerimp.hpp"
-#include "../mwworld/worldimp.hpp"
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwdialogue/journalimp.hpp>
+#include <apps/openmw/mwdialogue/dialoguemanagerimp.hpp>
+#include <apps/openmw/mwgui/windowmanagerimp.hpp>
+#include <apps/openmw/mwinput/inputmanagerimp.hpp>
+#include <apps/openmw/mwlua/luamanagerimp.hpp>
+#include <apps/openmw/mwmechanics/mechanicsmanagerimp.hpp>
+#include <apps/openmw/mwscript/scriptmanagerimp.hpp>
+#include <apps/openmw/mwsound/soundmanagerimp.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
 
 namespace MWState
 {

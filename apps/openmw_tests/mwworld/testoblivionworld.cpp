@@ -161,7 +161,7 @@
 #include "apps/openmw/mwworld/oblivionscriptmanager.hpp"
 #include "apps/openmw/mwworld/oblivionactorstats.hpp"
 #include "apps/openmw/mwworld/timestamp.hpp"
-#include "apps/openmw/mwstate/saveadmission.hpp"
+#include "games/oblivion/state/saveadmission.hpp"
 
 #include "oblivionworldfixture.hpp"
 #include <components/esm4/factionrules.hpp>

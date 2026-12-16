@@ -109,7 +109,7 @@ add_openmw_dir (mwmechanics
     )
 
 add_openmw_dir (mwstate
-    statemanagerimp charactermanager character quicksavemanager saveadmission nativeloadtransaction
+    statemanagerimp charactermanager character quicksavemanager saveheader
     )
 
 add_openmw_dir (mwbase
