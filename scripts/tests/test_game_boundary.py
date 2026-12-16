@@ -51,6 +51,7 @@ class GameBoundaryTest(unittest.TestCase):
                      'mwgui/dialogue.cpp', 'mwgui/dialogue.hpp', 'mwgui/dialoguerules.hpp',
                      'mwgui/container.cpp', 'mwgui/container.hpp', 'mwgui/pickpocketitemmodel.cpp', 'mwgui/pickpocketitemmodel.hpp',
                      'mwgui/charactercreation.cpp', 'mwgui/charactercreation.hpp',
+                     'mwrender/camera.cpp', 'mwrender/camera.hpp',
                      'mwclass/actor.cpp', 'mwclass/npc.cpp', 'mwclass/actorrules.hpp',
                      'mwgui/waitdialog.cpp', 'mwgui/waitdialog.hpp', 'mwgui/restrules.hpp',
                      'mwgui/levelupdialog.cpp', 'mwgui/leveluprules.hpp',

@@ -118,7 +118,13 @@ namespace MWRender
             return mMode;
         }
         void setNativeRecoveryView(bool active);
-        void updateNativeRecoveryView();
+        using TrackingOverride = const char* (*)(const MWWorld::Ptr&);
+        // Node names have static storage. The override is sampled once per view query.
+        void setTrackingNodes(const char* preferred, TrackingOverride overrideNode)
+        {
+            mPreferredNode = preferred;
+            mTrackingOverride = overrideNode;
+        }
         std::optional<Mode> getQueuedMode() const { return mQueuedMode; }
         void setMode(Mode mode, bool force = true);
 
@@ -135,6 +141,8 @@ namespace MWRender
 
     private:
         MWWorld::Ptr mTrackingPtr;
+        const char* mPreferredNode = nullptr;
+        TrackingOverride mTrackingOverride = nullptr;
         osg::ref_ptr<const osg::Node> mTrackingNode;
         osg::Vec3d mTrackedPosition;
         float mHeightScale;

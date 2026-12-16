@@ -14,7 +14,6 @@
 #include "../mwbase/world.hpp"
 
 #include "../mwworld/class.hpp"
-#include "../mwworld/worldimp.hpp"
 #include "../mwworld/ptr.hpp"
 #include "../mwworld/refdata.hpp"
 
@@ -95,14 +94,10 @@ namespace MWRender
         if (mTrackingNode)
             nodepaths = mTrackingNode->getParentalNodePaths();
 
-        if (mMode == Mode::FirstPerson && mAnimation && !mTrackingPtr.isEmpty())
-        {
-            const auto* world = dynamic_cast<const MWWorld::World*>(
-                static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-            if (world && mTrackingPtr == world->getPlayerConstPtr() && world->getOblivionPlayerSitting())
-                if (const osg::Node* head = mAnimation->getNode("Bip01 Head"))
-                    nodepaths = head->getParentalNodePaths();
-        }
+        if (mTrackingOverride && mMode == Mode::FirstPerson && mAnimation && !mTrackingPtr.isEmpty())
+            if (const char* node = mTrackingOverride(mTrackingPtr))
+                if (const osg::Node* tracked = mAnimation->getNode(node))
+                    nodepaths = tracked->getParentalNodePaths();
 
         // Unsupported or incomplete actor skeletons can expose a Camera/Head
         // node without attaching it to the rendered hierarchy. Keep the
@@ -158,44 +153,6 @@ namespace MWRender
             cam->setViewMatrixAsLookAt(pos, pos + forward, up);
         mViewMatrix = cam->getViewMatrix();
         mProjectionMatrix = cam->getProjectionMatrix();
-    }
-
-    void Camera::frameSeatedSpeaker(const MWWorld::Ptr& speaker, const osg::Vec3f& head)
-    {
-        clearDialogueView();
-        const auto& position = speaker.getRefData().getPosition();
-        const float yaw = position.rot[2];
-        const osg::Vec3f front(std::sin(yaw), std::cos(yaw), 0.f);
-        osg::Vec3f toPlayer = mPosition - head;
-        const float eyeHeightDifference = std::abs(toPlayer.z());
-        toPlayer.z() = 0.f;
-        const float horizontalDistance = toPlayer.normalize();
-        // A standing player can face a seated speaker from above the desk.
-        // Keep the player's viewpoint only if it also gives a clear angle on the face.
-        if (front * toPlayer > 0.65f && eyeHeightDifference < horizontalDistance * 0.55f)
-            return;
-
-        // A bench fixes the actor's heading. Find room for a view of the face
-        // without moving either participant or rotating the seat.
-        const auto* physics = MWBase::Environment::get().getWorld()->getRayCasting();
-        const float distance = std::clamp((head.z() - position.pos[2]) * 0.95f, 38.f, 60.f);
-        const osg::Vec3f side(front.y(), -front.x(), 0.f);
-        const float nearSide = side * toPlayer >= 0.f ? 1.f : -1.f;
-        for (const float angle : { 0.f, nearSide * 0.65f, -nearSide * 0.65f })
-        {
-            const osg::Vec3f direction = front * std::cos(angle) + side * std::sin(angle);
-            osg::Vec3f eye = head + direction * distance + osg::Vec3f(0.f, 0.f, 5.f);
-            const auto obstacle = physics->castSphere(head, eye, 5.f, mCollisionType);
-            if (obstacle.mHit)
-                eye = obstacle.mHitPos + obstacle.mHitNormal * 5.f;
-            if ((eye - head) * direction < distance * 0.6f
-                || physics->castRay(head, eye, { speaker, mTrackingPtr }, {}, MWPhysics::CollisionType_Actor).mHit)
-                continue;
-            // Leave the lower half of the frame for the response pane.
-            const osg::Vec3f focus = head - osg::Vec3f(0.f, 0.f, (eye - head).length() * 0.30f);
-            mDialogueView = osg::Matrixf::lookAt(eye, focus, osg::Vec3f(0.f, 0.f, 1.f));
-            return;
-        }
     }
 
     void Camera::update(float duration, bool paused)
@@ -369,19 +326,6 @@ namespace MWRender
         setMode(mFirstPersonView ? Mode::ThirdPerson : Mode::FirstPerson, force);
     }
 
-    void Camera::updateNativeRecoveryView()
-    {
-        MWBase::World* world = MWBase::Environment::get().getWorld();
-        bool active = false;
-        if (world->getGameProfile() == ESM::GameProfile::Oblivion && !mTrackingPtr.isEmpty()
-            && mTrackingPtr == world->getPlayerPtr())
-        {
-            const auto& stats = mTrackingPtr.getClass().getCreatureStats(mTrackingPtr);
-            active = !stats.isDead() && stats.getKnockedDown();
-        }
-        setNativeRecoveryView(active);
-    }
-
     void Camera::setNativeRecoveryView(bool active)
     {
         if (active)
@@ -464,9 +408,9 @@ namespace MWRender
             auto* view = mFirstPersonAnimation ? mFirstPersonAnimation : mAnimation;
             if (!mFirstPersonAnimation) view->setViewMode(NpcAnimation::VM_FirstPerson);
             mTrackingNode = view->getNode("Camera");
-            if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-                if (const osg::Node* nativeCamera = view->getNode("Camera01"))
-                    mTrackingNode = nativeCamera;
+            if (mPreferredNode)
+                if (const osg::Node* preferred = view->getNode(mPreferredNode))
+                    mTrackingNode = preferred;
             if (!mTrackingNode)
                 mTrackingNode = view->getNode("Head");
             mHeightScale = 1.f;

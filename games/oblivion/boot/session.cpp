@@ -9,6 +9,7 @@
 #include "../mechanics/actors.hpp"
 #include <apps/openmw/mwmechanics/mechanicsmanagerimp.hpp>
 #include "../ui/windows.hpp"
+#include "../scene/rules.hpp"
 #include "archives.hpp"
 #include "../state/statemanager.hpp"
 
@@ -165,7 +166,7 @@ namespace Oblivion
         void beforeLua(MWWorld::World& world) override
         {
             // Lua needs the recovery camera mode before it positions the camera.
-            world.getCamera()->updateNativeRecoveryView();
+            updateRecoveryView(world);
         }
 
         void beforeScripts(MWWorld::World& world, bool paused, bool inGame) override

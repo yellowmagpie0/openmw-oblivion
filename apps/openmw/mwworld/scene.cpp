@@ -1,5 +1,6 @@
 #include "scene.hpp"
 #include "scenerules.hpp"
+#include "../mwrender/camera.hpp"
 
 #include <atomic>
 #include <chrono>
@@ -988,6 +989,8 @@ namespace MWWorld
         , mPredictionTime(Settings::cells().mPredictionTime)
         , mLowestPoint(std::numeric_limits<float>::max())
     {
+        if (mRules && mRules->mConfigureCamera)
+            mRules->mConfigureCamera(*rendering.getCamera());
         mPreloader = std::make_unique<CellPreloader>(rendering.getResourceSystem(), physics->getShapeManager(),
             rendering.getTerrain(), rendering.getLandManager());
         mPreloader->setWorkQueue(mRendering.getWorkQueue());

@@ -8,7 +8,7 @@
 #include <components/vfs/pathutil.hpp>
 
 namespace ESM4 { struct Cell; }
-namespace MWRender { class Objects; }
+namespace MWRender { class Camera; class Objects; }
 
 namespace MWWorld
 {
@@ -27,6 +27,7 @@ namespace MWWorld
     // policy. Each call uses the world, navigator and cell of that scene.
     struct SceneRules
     {
+        void (*mConfigureCamera)(MWRender::Camera&) = nullptr;
         osg::Quat (*mActorRotation)(const ConstPtr&) = nullptr;
         bool (*mRestoreObject)(const World&, const Ptr&, MWRender::Objects&, MWPhysics::PhysicsSystem&,
             const VFS::Path::Normalized&, const osg::Quat&) = nullptr;
