@@ -88,7 +88,6 @@ namespace MWRender
 namespace MWMechanics
 {
     struct Movement;
-    struct OblivionPhysicalContactDeltas;
 }
 
 namespace DetourNavigator
@@ -139,8 +138,7 @@ namespace MWBase
         virtual void setRandomSeed(uint32_t seed) = 0;
         virtual ESM::GameProfile getGameProfile() const = 0;
         virtual bool consumeOblivionPotion(const MWWorld::Ptr& item, const MWWorld::Ptr& actor) { return false; }
-        virtual float getOblivionPlayerInventoryWeight() const { return 0.f; }
-        virtual float getOblivionPlayerEncumbrance() const { return getOblivionPlayerInventoryWeight(); }
+        virtual float getOblivionPlayerEncumbrance() const { return 0.f; }
         // True means a registered native actor handled the request, including
         // native policy suppression. False permits the legacy stat adapter.
         virtual bool requestOblivionResourceCurrent(const MWWorld::Ptr& actor, std::uint8_t value, float requested)
@@ -188,13 +186,6 @@ namespace MWBase
         virtual bool setOblivionPlayerCrimeLevel(int) { return false; }
         virtual bool requestOblivionReputation(const MWWorld::Ptr&, int) { return false; }
 
-        // Native physical intent/contact publication boundary. The controller
-        // owns motion, geometry and resolved deltas; zero/false means this
-        // world or actor does not support the requested native transition.
-        virtual std::uint64_t beginOblivionPhysicalAction(const MWWorld::Ptr&) { return 0; }
-        virtual bool cancelOblivionPhysicalAction(std::uint64_t, const MWWorld::Ptr&) { return false; }
-        virtual bool commitOblivionPhysicalContact(std::uint64_t, const MWWorld::Ptr&, const MWWorld::Ptr&,
-            const MWMechanics::OblivionPhysicalContactDeltas&) { return false; }
         virtual bool getOblivionKnockback(const MWWorld::Ptr&, ESM4::TimedKnockbackState&) const { return false; }
         virtual void syncOblivionKnockback(const MWWorld::Ptr&, const ESM4::TimedKnockbackState&,
             const ESM4::TimedKnockbackState&) {}

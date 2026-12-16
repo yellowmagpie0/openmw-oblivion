@@ -117,6 +117,7 @@ namespace MWPhysics
 
 namespace MWMechanics
 {
+    struct OblivionPhysicalContactDeltas;
     class OblivionAiService;
     class OblivionSavedReferenceIndex;
     class OblivionSavedReferenceLookup;
@@ -478,7 +479,7 @@ namespace MWWorld
         std::unique_ptr<PreparedOblivionSaveState> prepareOblivionSharedDefinitions(
             std::unique_ptr<ESMStore> definitions);
         ESM4::ObservationStream* getOblivionObservation() const { return mOblivionObservation.get(); }
-        float getOblivionPlayerInventoryWeight() const override;
+        float getOblivionPlayerInventoryWeight() const;
         float getOblivionPlayerEncumbrance() const override;
         bool updateOblivionBreath(const Ptr& actor, float duration) override;
         std::optional<std::pair<float, float>> getOblivionBreath(const Ptr& actor) const override;
@@ -662,8 +663,8 @@ namespace MWWorld
         bool pushOblivionActorAway(const Ptr& source, const Ptr& actor, std::int32_t magnitude);
         bool killOblivionActor(const Ptr& actor, const ESM::FormKey& killer);
         bool resurrectOblivionActor(const Ptr& actor, bool preserveState);
-        std::uint64_t beginOblivionPhysicalAction(const Ptr& actor) override;
-        bool cancelOblivionPhysicalAction(std::uint64_t id, const Ptr& actor) override;
+        std::uint64_t beginOblivionPhysicalAction(const Ptr& actor);
+        bool cancelOblivionPhysicalAction(std::uint64_t id, const Ptr& actor);
         // Player power-input selection precedes animation admission, including
         // failed starts. Playback is a separate successful-start continuation.
         bool rollOblivionPlayerPowerAttackSpeech();
@@ -730,7 +731,7 @@ namespace MWWorld
             const MWMechanics::OblivionPhysicalContactDeltas& deltas, MWRender::Objects& objects,
             MWPhysics::PhysicsSystem& physics, std::span<const EquippedWeaponDrop> drops);
         bool commitOblivionPhysicalContact(std::uint64_t id, const Ptr& attacker, const Ptr& victim,
-            const MWMechanics::OblivionPhysicalContactDeltas& deltas) override;
+            const MWMechanics::OblivionPhysicalContactDeltas& deltas);
         bool getOblivionKnockback(const Ptr& actor, ESM4::TimedKnockbackState& state) const override;
         void syncOblivionKnockback(const Ptr& actor, const ESM4::TimedKnockbackState& expected,
             const ESM4::TimedKnockbackState& updated) override;
