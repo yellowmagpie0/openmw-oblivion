@@ -13,6 +13,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v6
+    - name: Check game module dependencies
+      run: python3 -m unittest scripts.tests.test_game_boundary
 
     - name: Add OpenMW PPA Dependencies
       run: sudo add-apt-repository ppa:openmw/openmw; sudo apt-get update

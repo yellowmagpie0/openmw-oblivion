@@ -1,0 +1,44 @@
+"""Enforce the extracted game boundary while remaining subsystems migrate."""
+
+from pathlib import Path
+import re
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[2]
+BASE = (ROOT / 'apps/openmw', ROOT / 'components')
+INCLUDE = re.compile(r'^\s*#\s*include\s*[<"]([^">]+)', re.MULTILINE)
+
+
+class GameBoundaryTest(unittest.TestCase):
+    def test_base_does_not_include_game_or_composition_sources(self):
+        violations = []
+        for base in BASE:
+            for path in base.rglob('*'):
+                if path.suffix not in {'.cpp', '.hpp', '.h', '.inl', '.c'}:
+                    continue
+                for name in INCLUDE.findall(path.read_text(encoding='utf-8', errors='replace')):
+                    parts = Path(name.replace('\\', '/')).parts
+                    if 'games' in parts or 'combined' in parts:
+                        violations.append(f'{path.relative_to(ROOT)} includes {name}')
+        self.assertEqual(violations, [])
+
+    def test_extracted_entry_points_do_not_select_oblivion(self):
+        for name in ('main.cpp', 'engine.cpp', 'engine.hpp', 'session.hpp',
+                     'mwstate/statemanagerimp.cpp', 'mwstate/statemanagerimp.hpp'):
+            with self.subTest(source=name):
+                source = (BASE[0] / name).read_text(encoding='utf-8')
+                self.assertNotRegex(source, r'(?i)oblivion|ESM4::|REC_T4ST|ObScript')
+
+    def test_base_targets_do_not_link_game_libraries(self):
+        # Check declarations in the root too, where the executable is wired.
+        link = re.compile(r'target_link_libraries\s*\(\s*(components|openmw-lib)\s+([^)]*)\)', re.I)
+        files = [ROOT / 'CMakeLists.txt']
+        for directory in ('apps', 'games', 'components'):
+            files.extend((ROOT / directory).rglob('CMakeLists.txt'))
+        checked = set()
+        for path in files:
+            for target, dependencies in link.findall(path.read_text(encoding='utf-8')):
+                checked.add(target)
+                self.assertNotRegex(dependencies, r'(?i)oblivion-|combined-session', str(path))
+        self.assertEqual(checked, {'components', 'openmw-lib'})
