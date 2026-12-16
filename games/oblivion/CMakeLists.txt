@@ -90,6 +90,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         scene/rules.cpp
         scene/focus.cpp
         scene/physicalanimation.cpp
+        scene/physicalcontrollers.cpp
+        scene/physicalsimulation.cpp
         scene/obliviondooranimation.cpp
         scene/obliviondooranimation.hpp
         scene/rules.hpp
