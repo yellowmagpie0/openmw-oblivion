@@ -12,6 +12,17 @@ namespace MWRender { class Objects; }
 
 namespace MWWorld
 {
+    struct FocusQuery
+    {
+        float mMaxDistance;
+        float mCameraDistance;
+        bool mInGui;
+        bool mIgnorePlayer;
+        bool mIgnoreTerrain;
+        bool mHitSurface;
+        bool mUseDefaultReach;
+    };
+
     // Static lifetime. The live scene and any staged replacement share only
     // policy. Each call uses the world, navigator and cell of that scene.
     struct SceneRules
@@ -29,6 +40,7 @@ namespace MWWorld
         void (*mRefreshPathgrid)(World&, DetourNavigator::Navigator&, const Scene::CellStoreCollection&,
             const ESM::FormKey&) = nullptr;
         bool (*mAnimateDoor)(World&, const Ptr&, std::optional<DoorState>) = nullptr;
+        Ptr (*mRefineFocus)(World&, MWPhysics::PhysicsSystem*, const FocusQuery&, Ptr, float& distance) = nullptr;
         bool mLimitInteriorDrop = false;
     };
 }

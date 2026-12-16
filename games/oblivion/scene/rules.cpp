@@ -170,6 +170,7 @@ namespace Oblivion
                 }
                 return playOblivionDoorAnimation(world, door, *state);
             },
+            .mRefineFocus = &refineFocus,
             .mLimitInteriorDrop = true,
         };
         return rules;

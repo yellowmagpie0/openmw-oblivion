@@ -79,6 +79,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/resources.cpp
         mechanics/actors.hpp
         scene/rules.cpp
+        scene/focus.cpp
         scene/obliviondooranimation.cpp
         scene/obliviondooranimation.hpp
         scene/rules.hpp
