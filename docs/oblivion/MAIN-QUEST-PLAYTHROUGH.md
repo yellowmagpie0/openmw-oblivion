@@ -156,3 +156,9 @@ Resume at azura04 Cleared (`d402be274a701443f184bb790a40e84d4b4605e25d03dff607df
 Walked back after the encounter outside the mine. Azura granted one Star at sunset. Fame reached eight and the objective switched to Martin. The working-tree verify_azuras_star.py --joined (pre-existing local edits) passed on azura04 Cleared, azura05 Star, azura06 StarReload and the azura05 road and reward log. Both journals, memorial, crime state, Mels and the artifact survived reload.
 
 Resume at azura05 Star (`502e2efcde316b0515ae43bb574693d8ba5ddb0c8c6b5acff1d3cf621ece6c98`). Give the Star to Martin at Cloud Ruler.
+
+## Blood of the Daedra complete
+
+Fast travelled to Cloud Ruler Temple, walked to the Great Hall and gave Martin the Star. Asked what else he needed. The unmodified verify_martin_artifact.py passed with azura05 Star, azura06 BeforeMartin, Delivered, burd01 Reload and the azura06 log. The single removal, ritual journal, disabled wisps and Bruma Gate stage 10 persisted.
+
+Resume at azura06 Delivered (`1039f4496af2cd8d84bfae75cd82715f7926a9c430369cfc370dc4f4528055d5`). Find Jauffre, brief Burd and close the Bruma gate.
