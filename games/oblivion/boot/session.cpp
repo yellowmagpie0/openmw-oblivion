@@ -1,3 +1,4 @@
+#include <games/oblivion/scripts/luarules.hpp>
 #include "../ui/dialogue.hpp"
 #include <apps/openmw/mwdialogue/dialoguemanagerimp.hpp>
 #include "session.hpp"
@@ -110,6 +111,7 @@ namespace Oblivion
             return Oblivion::createDialogueManager(extensions, translation);
         }
 
+        MWLua::LuaRules luaRules() const override { return Oblivion::luaRules(); }
         MWWorld::ContentSetup contentSetup() const override { return MWWorld::World::oblivionContentSetup(); }
 
         MWInput::InputRules controls() const override { return Oblivion::controls(); }

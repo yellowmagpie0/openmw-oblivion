@@ -23,6 +23,7 @@
 #include "loadscripts.hpp"
 #include "localscripts.hpp"
 #include "luaevents.hpp"
+#include "luarules.hpp"
 #include "menuscripts.hpp"
 #include "object.hpp"
 #include "objectlists.hpp"
@@ -58,7 +59,7 @@ namespace MWLua
         // Use retainAdapters=false when a separate native frontend owns/parks adapters.
         RetainedRuntime retainRuntime(bool retainAdapters = true);
         void startPreparedRuntime();
-        LuaManager(const VFS::Manager* vfs, const std::filesystem::path& libsDir);
+        LuaManager(const VFS::Manager* vfs, const std::filesystem::path& libsDir, LuaRules rules = {});
         LuaManager(const LuaManager&) = delete;
         LuaManager(LuaManager&&) = delete;
         ~LuaManager();
@@ -178,7 +179,7 @@ namespace MWLua
         void write(ESM::ESMWriter& writer, Loading::Listener& progress) override;
         void saveLocalScripts(const MWWorld::Ptr& ptr, ESM::LuaScripts& data) override;
 
-        void validateNativeState(const ESM4::RuntimeState& state) const override;
+        const LocalScriptMap& pendingLocalScripts() const { return mPendingNativeScripts; }
 
         // Loading from a save
         void readRecord(ESM::ESMReader& reader, uint32_t type) override;
@@ -253,6 +254,7 @@ namespace MWLua
         bool mNewGameStarted = false;
         bool mReloadAllScriptsRequested = false;
         bool mRunningSynchronizedUpdates = false;
+        const LuaRules mRules;
         LuaUtil::ScriptsConfiguration mConfiguration;
         LuaUtil::LuaState mLua;
         LuaUi::ResourceManager mUiResourceManager;

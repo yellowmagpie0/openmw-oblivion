@@ -1,5 +1,5 @@
-#ifndef OPENMW_COMPONENTS_ESM4_LOCALLUASCRIPTS_H
-#define OPENMW_COMPONENTS_ESM4_LOCALLUASCRIPTS_H
+#ifndef OPENMW_OBLIVION_LOCALLUASCRIPTS_H
+#define OPENMW_OBLIVION_LOCALLUASCRIPTS_H
 
 #include <components/esm/formkey.hpp>
 #include <components/esm/luascripts.hpp>

@@ -3,7 +3,8 @@
 
 #include <map>
 #include <memory>
-#include <components/esm4/localluascripts.hpp>
+
+#include "luarules.hpp"
 
 namespace LuaUtil
 {
@@ -21,10 +22,13 @@ namespace MWLua
     std::unique_ptr<LuaUtil::UserdataSerializer> createUserdataSerializer(
         bool local, std::map<int, int>* contentFileMapping = nullptr);
 
+    // Both live restore and admission must consume the entire LUAM record.
+    LocalScriptMap readLocalScriptRecord(ESM::ESMReader& reader, ReadLocalScripts readLocal);
+
     // Decode saved Lua state in an isolated VM, without running scripts or
     // touching the live manager. The caller validates the returned owners.
-    ESM4::LocalLuaScripts validateSavedLuaRecord(ESM::ESMReader& reader, const ESM::LuaScriptsCfg& scripts,
-        LuaUtil::ScriptsConfiguration* savedConfiguration = nullptr);
+    LocalScriptMap validateSavedLuaRecord(ESM::ESMReader& reader, const ESM::LuaScriptsCfg& scripts,
+        ReadLocalScripts readLocal, LuaUtil::ScriptsConfiguration* savedConfiguration = nullptr);
     void validateSavedLocalLuaScripts(const std::vector<ESM::LuaScripts>& scripts,
         const LuaUtil::ScriptsConfiguration& configuration, std::uint32_t formatVersion);
 }

@@ -1,6 +1,3 @@
-#include "../mwworld/oblivioncharactergen.hpp"
-#include "../mwworld/oblivionactorstats.hpp"
-#include "../mwworld/worldimp.hpp"
 #include "luamanagerimp.hpp"
 
 #include <algorithm>
@@ -16,7 +13,6 @@
 #include <components/debug/debuglog.hpp>
 
 #include <components/esm/luascripts.hpp>
-#include <components/esm4/localluascripts.hpp>
 #include <components/esm3/esmreader.hpp>
 #include <components/esm3/esmwriter.hpp>
 
@@ -350,8 +346,9 @@ namespace MWLua
             .mLogMemoryUsage = Settings::lua().mLogMemoryUsage };
     }
 
-    LuaManager::LuaManager(const VFS::Manager* vfs, const std::filesystem::path& libsDir)
-        : mLua(vfs, &mConfiguration, createLuaStateSettings())
+    LuaManager::LuaManager(const VFS::Manager* vfs, const std::filesystem::path& libsDir, LuaRules rules)
+        : mRules(rules)
+        , mLua(vfs, &mConfiguration, createLuaStateSettings())
     {
         Log(Debug::Info) << "Lua version: " << LuaUtil::getLuaVersion();
         mLua.addInternalLibSearchPath(libsDir);
@@ -933,22 +930,8 @@ namespace MWLua
     void LuaManager::skillUse(const MWWorld::Ptr& actor, ESM::RefId skillId, int useType, float scale)
     {
         requireMutableRuntime();
-        MWWorld::recordOblivionCharacterGenerationSkillUse(actor, skillId, useType, scale);
-        MWBase::World* activeWorld = MWBase::Environment::get().getWorld();
-        if (auto* world = dynamic_cast<MWWorld::World*>(activeWorld);
-            world && world->getGameProfile() == ESM::GameProfile::Oblivion)
-        {
-            if (actor == world->getPlayerPtr())
-            {
-                const auto& ids = MWWorld::oblivionSkillIds();
-                const auto found = std::find(ids.begin(), ids.end(), skillId);
-                if (found != ids.end())
-                    world->useOblivionPlayerSkill(12 + static_cast<unsigned>(found - ids.begin()), useType, scale);
-            }
-            // Native skills are authority-owned projections. Do not also
-            // enqueue a Morrowind handler that writes their shared facade.
-            return;
-        }
+        if (mRules.mSkillUse)
+            return mRules.mSkillUse(actor, skillId, useType, scale);
         mEngineEvents.addToQueue(EngineEvents::OnSkillUse{ getId(actor), skillId.serializeText(), useType, scale });
     }
 
@@ -1249,7 +1232,7 @@ namespace MWLua
     void LuaManager::inputEvent(const InputEvent& event)
     {
         requireMutableRuntime();
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
+        if (mRules.mTraceInput
             && (event.mType == InputEvent::Action || event.mType == InputEvent::ControllerPressed
                 || event.mType == InputEvent::KeyPressed))
         {
@@ -1344,7 +1327,7 @@ namespace MWLua
         globalScripts.save(writer);
         mLuaEvents.save(writer);
 
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (mRules.mWrite)
         {
             auto nativeScripts = mPendingNativeScripts;
             // Snapshot the registry before calling user onSave handlers.
@@ -1355,15 +1338,10 @@ namespace MWLua
             for (const auto& ptr : references)
                 if (auto* scripts = ptr.getRefData().getLuaScripts())
                     scripts->save(nativeScripts[ptr.getCellRef().getFormKey()]);
-            ESM4::saveLocalLuaScripts(writer, nativeScripts);
+            mRules.mWrite(writer, nativeScripts);
         }
 
         writer.endRecord(ESM::REC_LUAM);
-    }
-
-    void LuaManager::validateNativeState(const ESM4::RuntimeState& state) const
-    {
-        ESM4::validateLocalLuaScriptOwners(mPendingNativeScripts, state);
     }
 
     void LuaManager::readRecord(ESM::ESMReader& reader, uint32_t type)
@@ -1392,21 +1370,17 @@ namespace MWLua
             mLuaEvents.load(view.sol(), reader, mContentFileMapping, mGlobalLoader.get());
         });
 
-        if (reader.peekNextSub("NLSV")
-            && MWBase::Environment::get().getWorld()->getGameProfile() != ESM::GameProfile::Oblivion)
-            throw std::runtime_error("Native local Lua state in a non-Oblivion save");
-        auto nativeScripts = ESM4::loadLocalLuaScripts(reader);
-        ESM4::validateLocalLuaScriptContent(
-            nativeScripts, MWBase::Environment::get().getWorld()->getStore().getFormKeyIndex());
-        normalizeNativeScripts(nativeScripts, true);
-        mPendingNativeScripts.swap(nativeScripts);
+        auto scripts = readLocalScriptRecord(reader, mRules.mRead);
+        if (!scripts.empty())
+            normalizeNativeScripts(scripts, true);
+        mPendingNativeScripts.swap(scripts);
 
         mGlobalScripts.setSavedDataDeserializer(mGlobalLoader.get());
         mGlobalScripts.load(globalScripts);
         mGlobalScriptsStarted = true;
     }
 
-    void LuaManager::normalizeNativeScripts(ESM4::LocalLuaScripts& scripts, bool savedContentIds)
+    void LuaManager::normalizeNativeScripts(LocalScriptMap& scripts, bool savedContentIds)
     {
         // Pending references may be saved again before activation. Normalize
         // script IDs and serialized object IDs now, not when onLoad finally runs.

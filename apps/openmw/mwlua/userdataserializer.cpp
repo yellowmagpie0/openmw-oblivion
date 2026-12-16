@@ -156,8 +156,16 @@ namespace MWLua
         });
     }
 
-    ESM4::LocalLuaScripts validateSavedLuaRecord(ESM::ESMReader& reader, const ESM::LuaScriptsCfg& scripts,
-        LuaUtil::ScriptsConfiguration* savedConfiguration)
+    LocalScriptMap readLocalScriptRecord(ESM::ESMReader& reader, ReadLocalScripts readLocal)
+    {
+        auto scripts = readLocal ? readLocal(reader) : LocalScriptMap{};
+        if (reader.hasMoreSubs())
+            throw std::runtime_error("Unexpected local Lua data for this game");
+        return scripts;
+    }
+
+    LocalScriptMap validateSavedLuaRecord(ESM::ESMReader& reader, const ESM::LuaScriptsCfg& scripts,
+        ReadLocalScripts readLocal, LuaUtil::ScriptsConfiguration* savedConfiguration)
     {
         double simulationTime;
         reader.getHNT(simulationTime, "LUAW");
@@ -181,7 +189,7 @@ namespace MWLua
         sol::state lua;
         const auto globalSerializer = createUserdataSerializer(false);
         const auto localSerializer = createUserdataSerializer(true);
-        ESM4::LocalLuaScripts native;
+        LocalScriptMap native;
         LuaUtil::protectedCall(lua.lua_state(), [&](LuaUtil::LuaView& view) {
             validateScripts(view, globals, configuration, reader.getFormatVersion(), globalSerializer.get());
             while (reader.isNextSub("LUAE"))
@@ -190,7 +198,7 @@ namespace MWLua
                 static_cast<void>(reader.getFormId(true));
                 static_cast<void>(LuaUtil::deserialize(view.sol(), ESM::loadLuaBinaryData(reader), globalSerializer.get()));
             }
-            native = ESM4::loadLocalLuaScripts(reader);
+            native = readLocalScriptRecord(reader, readLocal);
             for (const auto& [key, data] : native)
                 validateScripts(view, data, configuration, reader.getFormatVersion(), localSerializer.get());
         });

@@ -1,4 +1,4 @@
-#include <components/esm4/localluascripts.hpp>
+#include <games/oblivion/scripts/localluascripts.hpp>
 #include <components/esm4/common.hpp>
 #include <components/esm4/runtimestate.hpp>
 #include <components/esm3/esmreader.hpp>

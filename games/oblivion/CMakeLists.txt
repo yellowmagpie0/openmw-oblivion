@@ -1,4 +1,6 @@
 add_library(oblivion-resources STATIC
+    scripts/localluascripts.cpp
+    scripts/localluascripts.hpp
     boot/archives.cpp
     boot/archives.hpp
     ui/oblivionui.cpp
@@ -23,6 +25,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/actors.hpp
         scene/rules.cpp
         scene/rules.hpp
+        scripts/luarules.cpp
+        scripts/luarules.hpp
         scripts/phase.cpp
         ui/oblivionjournalwindow.cpp
         ui/questguidance.cpp

@@ -1,3 +1,4 @@
+#include <games/oblivion/scripts/localluascripts.hpp>
 #include "saveadmission.hpp"
 #include <apps/openmw/mwstate/saveheader.hpp>
 #include <apps/openmw/mwworld/preparedsaverecords.hpp>
@@ -712,7 +713,8 @@ namespace MWState
                         throw std::runtime_error("Saved game contains duplicate LUAM records");
                     hasLua = true;
                     reader.restoreContext(context);
-                    nativeScripts = MWLua::validateSavedLuaRecord(reader, scripts, &luaConfiguration);
+                    nativeScripts = MWLua::validateSavedLuaRecord(
+                        reader, scripts, &ESM4::loadLocalLuaScripts, &luaConfiguration);
                     if (content)
                         ESM4::validateLocalLuaScriptContent(nativeScripts, content->getFormKeyIndex());
                 }

@@ -18,6 +18,7 @@ namespace osgViewer { class Viewer; }
 namespace MWBase { class Environment; class WindowManager; class SoundManager; }
 namespace MWMechanics { class MechanicsManager; }
 namespace MWGui { class WindowManager; }
+namespace MWLua { struct LuaRules; }
 namespace MWInput { class InputManager; struct InputRules; }
 namespace MWState { class StateManager; }
 namespace MWScript { class ScriptManager; }
@@ -48,6 +49,7 @@ namespace OMW
         virtual std::unique_ptr<MWDialogue::DialogueManager> createDialogueManager(
             const Compiler::Extensions& extensions, Translation::Storage& translation);
         virtual MWWorld::ContentSetup contentSetup() const;
+        virtual MWLua::LuaRules luaRules() const;
         virtual MWInput::InputRules controls() const;
         virtual MWSound::AudioSettings audio(const VFS::Manager& vfs) const;
         virtual void connect(MWWorld::World&, MWGui::WindowManager&) {}

@@ -205,6 +205,11 @@ MWWorld::ContentSetup OMW::Session::contentSetup() const
     return {};
 }
 
+MWLua::LuaRules OMW::Session::luaRules() const
+{
+    return {};
+}
+
 MWInput::InputRules OMW::Session::controls() const
 {
     return {};
@@ -859,7 +864,7 @@ void OMW::Engine::prepareEngine()
         mSession->useGameStrings() && Settings::general().mGmstOverridesL10n);
     mEnvironment.setL10nManager(*mL10nManager);
 
-    mLuaManager = std::make_unique<MWLua::LuaManager>(mVFS.get(), mResDir / "lua_libs");
+    mLuaManager = std::make_unique<MWLua::LuaManager>(mVFS.get(), mResDir / "lua_libs", mSession->luaRules());
     mEnvironment.setLuaManager(*mLuaManager);
 
     // Create input and UI first to set up a bootstrapping environment for

@@ -1,3 +1,4 @@
+#include <games/oblivion/scripts/luarules.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwclass/esm4interactive.hpp>
@@ -94,7 +95,7 @@ namespace MWWorld
                 return; // An accepted snapshot must never be replayed by a second apply.
             // A legacy save may omit T4ST, but cannot then declare owners in
             // the native Lua companion. Do not silently orphan those scripts.
-            MWBase::Environment::get().getLuaManager()->validateNativeState({});
+            Oblivion::validateScriptOwners({});
             return;
         }
         normalizeOblivionEnableParents(*mSnapshots.mPending);
@@ -123,7 +124,7 @@ namespace MWWorld
             throw std::runtime_error("TES4 runtime-state apply requires ready Player data");
         // Native actor bindings and service allocation must fail before any
         // globals, inventories, serials or projected player stats are changed.
-        MWBase::Environment::get().getLuaManager()->validateNativeState(state);
+        Oblivion::validateScriptOwners(state);
         std::optional<MWMechanics::OblivionCombatService> preparedCombat;
         std::optional<OblivionScriptManager::PreparedRestore> preparedScripts;
         std::optional<MWMechanics::OblivionAiService::PreparedRestore> preparedAi;

@@ -1,3 +1,4 @@
+#include <games/oblivion/scripts/luarules.hpp>
 #include <apps/openmw/mwworld/contentsetup.hpp>
 #include "oblivionworldfixture.hpp"
 
@@ -35,7 +36,7 @@ namespace TestingOpenMW
         mEnvironment.setWorld(mWorld);
         mEnvironment.setWorldModel(mWorld.getWorldModel());
         mEnvironment.setESMStore(mWorld.getStore());
-        mLuaManager = std::make_unique<MWLua::LuaManager>(&mVfs, luaLibs);
+        mLuaManager = std::make_unique<MWLua::LuaManager>(&mVfs, luaLibs, Oblivion::luaRules());
         mEnvironment.setLuaManager(*mLuaManager);
         mSoundManager = std::make_unique<MWSound::SoundManager>(&mVfs, false);
         mEnvironment.setSoundManager(*mSoundManager);

@@ -1,3 +1,4 @@
+#include <games/oblivion/scripts/localluascripts.hpp>
 #include "apps/openmw/mwworld/preparedsaverecords.hpp"
 #include <gtest/gtest.h>
 #include <fstream>
@@ -1712,10 +1713,33 @@ TEST(SaveAdmissionTest, IsolatedLuaDecodeChecksPayloadsTimersAndIdsWithoutCallba
         LuaUtil::ScriptsConfiguration previous;
         reader.mScriptsConfiguration = &previous;
         if (failure == -1)
-            EXPECT_TRUE(MWLua::validateSavedLuaRecord(reader, configuration).empty());
+            EXPECT_TRUE(MWLua::validateSavedLuaRecord(reader, configuration, &ESM4::loadLocalLuaScripts).empty());
         else
-            EXPECT_THROW(MWLua::validateSavedLuaRecord(reader, configuration), std::exception);
+            EXPECT_THROW(MWLua::validateSavedLuaRecord(reader, configuration, &ESM4::loadLocalLuaScripts), std::exception);
         EXPECT_EQ(reader.mScriptsConfiguration, &previous);
+    }
+}
+
+TEST(SaveAdmissionTest, DefaultLuaReaderAcceptsPlainRecordsAndRejectsOtherGameData)
+{
+    for (bool extra : { false, true })
+    {
+        std::ostringstream stream;
+        ESM::ESMWriter writer;
+        writer.setFormatVersion(ESM::CurrentSaveGameFormatVersion);
+        writer.save(stream);
+        writer.startRecord(ESM::REC_LUAM);
+        if (extra)
+            ESM4::saveLocalLuaScripts(writer, {{ ESM::FormKey::dynamic("native-reference", 19), {} }});
+        writer.endRecord(ESM::REC_LUAM);
+        ESM::ESMReader reader;
+        openBytes(reader, stream.str());
+        reader.getRecName();
+        reader.getRecHeader();
+        if (extra)
+            EXPECT_THROW(MWLua::readLocalScriptRecord(reader, nullptr), std::runtime_error);
+        else
+            EXPECT_TRUE(MWLua::readLocalScriptRecord(reader, nullptr).empty());
     }
 }
 
@@ -1756,7 +1780,7 @@ TEST(SaveAdmissionTest, IsolatedLuaDecodeAcceptsObjectListsAndDeliberatelyRemove
     openBytes(reader, stream.str());
     reader.getRecName();
     reader.getRecHeader();
-    const auto decoded = MWLua::validateSavedLuaRecord(reader, configuration);
+    const auto decoded = MWLua::validateSavedLuaRecord(reader, configuration, &ESM4::loadLocalLuaScripts);
     ASSERT_EQ(decoded.size(), 1);
     EXPECT_EQ(decoded.at(key).mScripts.front().mData, data.mScripts.front().mData);
     EXPECT_FALSE(reader.hasMoreSubs());
