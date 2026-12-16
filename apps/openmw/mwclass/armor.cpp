@@ -433,10 +433,8 @@ namespace MWClass
         if (slots.first.empty())
             return { 0, {} };
 
-        // Oblivion actors use the shared TES3 inventory item facades, but
-        // their live reference is an ESM4 NPC. Only the TES3 branch may read
-        // the TES3 NPC race record here; the common slot/health checks above
-        // are valid for both profiles.
+        // Shared item records can be worn by ESM4 NPCs. Only a TES3 NPC
+        // carries the race record used below.
         if (npc.getClass().isNpc() && npc.getType() == ESM::REC_NPC_)
         {
             const ESM::RefId& npcRace = npc.get<ESM::NPC>()->mBase->mRace;

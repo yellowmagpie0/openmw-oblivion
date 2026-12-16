@@ -76,6 +76,10 @@ class GameBoundaryTest(unittest.TestCase):
             self.assertNotRegex(source, r'(?i)oblivion|GameProfile|ObScript')
 
     def test_default_class_registry_keeps_generic_record_handlers(self):
+        for name in ("esm4base", "esm4npc", "light4"):
+            for suffix in (".cpp", ".hpp"):
+                path = BASE[0] / "mwclass" / (name + suffix)
+                self.assertNotRegex(path.read_text(encoding="utf-8"), r"(?i)oblivion|GameProfile|ObScript")
         source = (BASE[0] / 'mwclass/classes.cpp').read_text(encoding='utf-8')
         for record in ('Activator', 'Book', 'Creature', 'Container', 'Door', 'Flora', 'Furniture', 'Weapon'):
             with self.subTest(record=record):

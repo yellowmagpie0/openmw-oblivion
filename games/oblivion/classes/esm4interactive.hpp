@@ -54,6 +54,12 @@ namespace MWClass
         bool hasToolTip(const MWWorld::ConstPtr& ptr) const override { return !getName(ptr).empty(); }
     };
 
+    namespace ESM4Impl
+    {
+        std::optional<VFS::Path::NormalizedView> nativeBipedWorldModel(const MWWorld::ConstPtr& ptr,
+            const ESM::Path& male, const ESM::Path& female);
+    }
+
     template <class Record>
     class ESM4Takeable final : public ESM4InteractiveBase<ESM4Takeable<Record>, Record>
     {
@@ -65,6 +71,21 @@ namespace MWClass
         }
 
     public:
+        VFS::Path::NormalizedView getModel(const MWWorld::ConstPtr& ptr) const override
+        {
+            if constexpr (std::is_same_v<Record, ESM4::Armor> || std::is_same_v<Record, ESM4::Clothing>)
+            {
+                const auto* base = ptr.get<Record>()->mBase;
+                if (auto model = ESM4Impl::nativeBipedWorldModel(ptr, base->mModelMaleWorld, base->mModelFemaleWorld))
+                {
+                    if (ESM4Impl::isMarkerModel(model->value()) || ESM4Impl::isLodModel(model->value()))
+                        return {};
+                    return *model;
+                }
+            }
+            return ESM4Base<Record>::getModel(ptr);
+        }
+
         bool isItem(const MWWorld::ConstPtr&) const override { return true; }
 
         std::pair<MWWorld::Class::EquipmentSlots, bool> getEquipmentSlots(const MWWorld::ConstPtr& ptr) const override
