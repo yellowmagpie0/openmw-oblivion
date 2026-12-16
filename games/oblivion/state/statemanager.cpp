@@ -1,3 +1,4 @@
+#include <games/oblivion/state/weatherstate.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/state/playermetadata.hpp>
 #include "quickkeys.hpp"
@@ -110,8 +111,8 @@ namespace Oblivion
                     preparedNative = MWWorld::Game::prepareSaveState(world, native, std::move(definitions));
                 }, [&](const ESM::GlobalMap& map) {
                     preparedGlobalMap = MWBase::Environment::get().getWindowManager()->prepareGlobalMap(map);
-                }, [&](const ESM::WeatherState& state) {
-                    preparedWeather = world.prepareWeather(state);
+                }, [&](const ESM4::WeatherState& state) {
+                    preparedWeather = MWWorld::Game::prepareWeather(world, state);
                 }, [&](const auto& projectiles, const auto& bolts, const auto& incoming) {
                     preparedProjectiles = world.prepareProjectiles(projectiles, bolts, incoming);
                 }, [&](const ESM::RefId& cell, ESM::FogState fog) {

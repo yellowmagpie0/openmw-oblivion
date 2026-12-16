@@ -1,3 +1,4 @@
+#include <games/oblivion/state/weatherrestore.hpp>
 #include "climate.hpp"
 
 #include <components/esm/stringrefid.hpp>
@@ -200,7 +201,7 @@ namespace MWWorld
                     throw std::runtime_error("Native weather lacks a stable content identity");
                 self.mWeatherIdentities.push_back(*key);
             }
-            ESM::validateWeatherIdentityCatalog(self.mWeatherIdentities);
+            ESM4::validateWeatherIdentityCatalog(self.mWeatherIdentities);
             self.importRegions();
             // A climate is selected once the player enters a cell. Record iteration order is not a
             // meaningful default (the base master happens to begin with a Shivering Isles test climate).
@@ -334,7 +335,7 @@ namespace MWWorld
         static const ClimateRules rules{ Game::available, Game::initialize, Game::regions, Game::configure,
             Game::environment, Game::lighting, [](const Weather& weather) {
                 Log(Debug::Info) << "M10 weather active: " << weather.mName;
-            } };
+            }, WeatherManager::Persistence::write, WeatherManager::Persistence::read };
         return rules;
     }
 }

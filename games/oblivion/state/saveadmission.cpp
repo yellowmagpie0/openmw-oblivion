@@ -1,3 +1,4 @@
+#include <games/oblivion/state/weatherstate.hpp>
 #include <games/oblivion/scripts/localluascripts.hpp>
 #include "saveadmission.hpp"
 #include <apps/openmw/mwstate/saveheader.hpp>
@@ -278,7 +279,7 @@ namespace
     bool validateAuxiliaryRecord(ESM::ESMReader& reader, std::uint32_t type,
         std::set<std::uint32_t>& singletons,
         const std::function<void(const ESM::GlobalMap&)>& prepareGlobalMap,
-        const std::function<void(const ESM::WeatherState&)>& prepareWeather,
+        const std::function<void(const ESM4::WeatherState&)>& prepareWeather,
         std::vector<ESM::RefId>& quickkeySpells, std::vector<ESM::RefId>& quickkeyItems, ESM::QuickKeys& quickkeys,
         std::vector<ESM::ProjectileState>& projectiles, std::vector<ESM::MagicBoltState>& bolts,
         std::optional<ESM::DialogueState>& dialogue, std::optional<ESM::StolenItems>& stolen,
@@ -432,7 +433,7 @@ namespace
             case ESM::REC_WTHR:
             {
                 singleton();
-                ESM::WeatherState state{};
+                ESM4::WeatherState state{};
                 state.load(reader, true);
                 finite(state.mTimePassed);
                 finite(state.mWeatherUpdateTime);
@@ -563,7 +564,7 @@ namespace MWState
         const MWWorld::ESMStore* content,
         const std::function<void(const ESM4::RuntimeState&, std::unique_ptr<MWWorld::ESMStore>)>& prepareNative,
         const std::function<void(const ESM::GlobalMap&)>& prepareGlobalMap,
-        const std::function<void(const ESM::WeatherState&)>& prepareWeather,
+        const std::function<void(const ESM4::WeatherState&)>& prepareWeather,
         const std::function<void(const std::vector<ESM::ProjectileState>&,
             const std::vector<ESM::MagicBoltState>&, const MWWorld::ESMStore&)>& prepareProjectiles,
         const std::function<void(const ESM::RefId&, ESM::FogState)>& prepareFog,

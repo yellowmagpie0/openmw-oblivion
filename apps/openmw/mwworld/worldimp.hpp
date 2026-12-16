@@ -69,7 +69,6 @@ namespace ESM
 
 namespace ESM
 {
-    struct WeatherState;
     struct ProjectileState;
     struct MagicBoltState;
 }
@@ -415,7 +414,6 @@ namespace MWWorld
         void write(ESM::ESMWriter& writer, Loading::Listener& progress) const override;
 
         void readRecord(ESM::ESMReader& reader, uint32_t type) override;
-        std::function<bool()> prepareWeather(const ESM::WeatherState& state);
         std::function<bool()> prepareProjectiles(const std::vector<ESM::ProjectileState>& projectiles,
             const std::vector<ESM::MagicBoltState>& bolts, const ESMStore& incoming);
 

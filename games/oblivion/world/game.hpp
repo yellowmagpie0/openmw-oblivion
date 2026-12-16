@@ -3,6 +3,8 @@
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
+namespace ESM4 { struct WeatherState; }
+
 namespace Nif { struct NiTransform; }
 namespace NifBullet
 {
@@ -37,6 +39,7 @@ namespace MWWorld
         static void publishInventory(const Ptr& actor, ContainerStore& target, InventoryStore& staged);
         static MWPhysics::PhysicsSystem* physics(World& world) { return world.mPhysics.get(); }
         static Scene* scene(World& world) { return world.mWorldScene.get(); }
+        static std::function<bool()> prepareWeather(World& world, const ESM4::WeatherState& state);
         static WeatherManager* weather(World& world) { return world.mWeatherManager.get(); }
         static Globals& globals(World& world) { return world.mGlobalVariables; }
         static Resource::ResourceSystem* resources(World& world) { return world.mResourceSystem; }

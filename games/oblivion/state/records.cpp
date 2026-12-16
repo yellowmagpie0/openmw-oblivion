@@ -1,3 +1,4 @@
+#include <games/oblivion/state/weatherrestore.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include "statemanager.hpp"
@@ -48,10 +49,10 @@ namespace MWWorld
         return mProjectileManager->prepareRead(projectiles, bolts, mStore, incoming);
     }
 
-    std::function<bool()> World::prepareWeather(const ESM::WeatherState& state)
+    std::function<bool()> World::Game::prepareWeather(World& world, const ESM4::WeatherState& state)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !mWeatherManager)
+        if (world.mGameProfile != ESM::GameProfile::Oblivion || !world.mWeatherManager)
             throw std::runtime_error("Native weather preparation requires an initialized Oblivion World");
-        return mWeatherManager->prepareRead(state);
+        return WeatherManager::Persistence::prepare(*world.mWeatherManager, state);
     }
 }

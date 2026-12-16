@@ -1,3 +1,4 @@
+#include <games/oblivion/state/weatherrestore.hpp>
 #include <games/oblivion/scripts/localluascripts.hpp>
 #include "apps/openmw/mwworld/preparedsaverecords.hpp"
 #include <gtest/gtest.h>
@@ -2257,7 +2258,7 @@ namespace
                         break;
                     case ESM::REC_WTHR:
                     {
-                        ESM::WeatherState weather{};
+                        ESM4::WeatherState weather{};
                         weather.mNextWeather = weather.mQueuedWeather = -1;
                         weather.mTimePassed = fault == 3 ? std::numeric_limits<float>::quiet_NaN() : 0.f;
                         weather.save(writer);
@@ -2507,7 +2508,7 @@ TEST(SaveAdmissionTest, WeatherResourcesPrepareBeforeNativeStateAndRestoreReader
         SCOPED_TRACE(version);
         SCOPED_TRACE(corrupt);
         SCOPED_TRACE(nativeFirst);
-        ESM::WeatherState weather{};
+        ESM4::WeatherState weather{};
         weather.mCurrentWeather = corrupt ? 3 : 2;
         weather.mNextWeather = weather.mQueuedWeather = -1;
         const auto records = worldRecords([&](ESM::ESMWriter& writer) {
@@ -2526,7 +2527,7 @@ TEST(SaveAdmissionTest, WeatherResourcesPrepareBeforeNativeStateAndRestoreReader
         const auto offset = reader.getFileOffset();
         int nativeCalls = 0, weatherCalls = 0;
         std::optional<MWWorld::PreparedWeatherRestore> retained;
-        auto prepare = [&](const ESM::WeatherState& saved) {
+        auto prepare = [&](const ESM4::WeatherState& saved) {
             ++weatherCalls;
             retained = MWWorld::prepareWeatherRestore(saved, 3, {});
         };
@@ -2555,7 +2556,7 @@ TEST(SaveAdmissionTest, WeatherDuplicateRegionsRejectBeforePreparationAcrossEver
         SCOPED_TRACE(version);
         SCOPED_TRACE(fault);
         SCOPED_TRACE(nativeFirst);
-        ESM::WeatherState weather{};
+        ESM4::WeatherState weather{};
         weather.mCurrentWeather = 0;
         weather.mNextWeather = weather.mQueuedWeather = -1;
         const auto id = ESM::RefId::stringRefId("removed-region");
@@ -2578,7 +2579,7 @@ TEST(SaveAdmissionTest, WeatherDuplicateRegionsRejectBeforePreparationAcrossEver
         const auto offset = reader.getFileOffset();
         int nativeCalls = 0, weatherCalls = 0;
         const auto native = [&](const auto&, auto) { ++nativeCalls; };
-        const auto prepare = [&](const ESM::WeatherState& saved) {
+        const auto prepare = [&](const ESM4::WeatherState& saved) {
             ++weatherCalls;
             EXPECT_EQ(saved.mRegions.size(), 2u);
             // Even deliberately removed regions must have unambiguous saved
@@ -2604,7 +2605,7 @@ TEST(SaveAdmissionTest, WeatherDuplicateRegionsRejectBeforePreparationAcrossEver
         {
             const auto type = legacy.getRecName(); legacy.getRecHeader();
             if (type != ESM::REC_WTHR) { legacy.skipRecord(); continue; }
-            ESM::WeatherState decoded;
+            ESM4::WeatherState decoded;
             EXPECT_NO_THROW(decoded.load(legacy));
             EXPECT_EQ(decoded.mRegions.size(), fault ? 1u : 2u);
             EXPECT_EQ(decoded.mRegions.at(id).mWeather, 0);
@@ -2626,7 +2627,7 @@ TEST(SaveAdmissionTest, WeatherIdentityCatalogAdmitsBeforeNativePreparationAcros
         SCOPED_TRACE(fault);
         SCOPED_TRACE(nativeFirst);
         const auto records = worldRecords([&](ESM::ESMWriter& writer) {
-            ESM::WeatherState weather{};
+            ESM4::WeatherState weather{};
             weather.mCurrentWeather = 0; weather.mNextWeather = 1; weather.mQueuedWeather = -1;
             writer.startRecord(ESM::REC_WTHR); weather.save(writer);
             writer.writeHNT("WXVR", uint32_t{fault == 2 ? 2u : 1u});
@@ -2651,7 +2652,7 @@ TEST(SaveAdmissionTest, WeatherIdentityCatalogAdmitsBeforeNativePreparationAcros
         int weatherCalls = 0, nativeCalls = 0;
         std::optional<MWWorld::PreparedWeatherRestore> retained;
         const std::vector<ESM::FormKey> current{b, fault == 1 ? c : a};
-        const auto prepare = [&](const ESM::WeatherState& state) {
+        const auto prepare = [&](const ESM4::WeatherState& state) {
             ++weatherCalls;
             std::map<ESM::RefId, MWWorld::RegionWeather> defaults;
             defaults.emplace(region, MWWorld::RegionWeather(std::vector<uint8_t>{100}));
@@ -2677,7 +2678,7 @@ TEST(SaveAdmissionTest, WeatherIdentityCatalogAdmitsBeforeNativePreparationAcros
 
 TEST(SaveAdmissionTest, WeatherPreparationDoesNotChangeMorrowindAdmission)
 {
-    ESM::WeatherState weather{};
+    ESM4::WeatherState weather{};
     weather.mCurrentWeather = std::numeric_limits<int>::max();
     const auto records = worldRecords([&](ESM::ESMWriter& writer) {
         writer.startRecord(ESM::REC_WTHR); weather.save(writer); writer.endRecord(ESM::REC_WTHR);
@@ -2701,7 +2702,7 @@ TEST(SaveAdmissionTest, WeatherRemovedRegionsUseOriginalIdentitiesBeforeRemappin
         SCOPED_TRACE(fault);
         SCOPED_TRACE(removed);
         SCOPED_TRACE(nativeFirst);
-        ESM::WeatherState weather{};
+        ESM4::WeatherState weather{};
         weather.mCurrentWeather = 0;
         weather.mNextWeather = weather.mQueuedWeather = -1;
         const auto first = ESM::RefId(ESM::FormId{0x881, 0});
@@ -2726,7 +2727,7 @@ TEST(SaveAdmissionTest, WeatherRemovedRegionsUseOriginalIdentitiesBeforeRemappin
         const auto offset = reader.getFileOffset();
         int nativeCalls = 0, weatherCalls = 0;
         const auto native = [&](const auto&, auto) { ++nativeCalls; };
-        const auto prepare = [&](const ESM::WeatherState& saved) {
+        const auto prepare = [&](const ESM4::WeatherState& saved) {
             ++weatherCalls;
             if (removed)
             {

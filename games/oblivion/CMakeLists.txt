@@ -90,6 +90,8 @@ add_library(oblivion-resources STATIC
     rules/referenceplacement.hpp
     rules/trapdamage.cpp
     rules/trapdamage.hpp
+    state/weatherstate.cpp
+    state/weatherstate.hpp
     state/runtimestate.cpp
     state/runtimestate.hpp
     state/playerfencing.hpp
@@ -317,6 +319,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         state/validation.cpp
         state/preparedsave.cpp
         state/quickkeys.cpp
+        state/weatherrestore.cpp
+        state/weatherrestore.hpp
         state/records.cpp
         state/retention.cpp
         state/saveadmission.cpp

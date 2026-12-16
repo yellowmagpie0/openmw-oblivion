@@ -1,3 +1,4 @@
+#include <games/oblivion/state/weatherrestore.hpp>
 #include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -11259,7 +11260,7 @@ namespace
             ESM::FormKey::content("b.esp", 4)};
         const std::vector<ESM::FormKey> firstKeys{original[3], original[2], original[0], original[1]};
         const std::vector<ESM::FormKey> secondKeys{original[1], original[0], original[3], original[2]};
-        ESM::WeatherState saved{};
+        ESM4::WeatherState saved{};
         saved.mWeatherIdentities = original;
         saved.mCurrentWeather = 0; saved.mNextWeather = 2; saved.mQueuedWeather = 1;
         saved.mRegions[region] = {-1, {10, 0, 25, 0}};

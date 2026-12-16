@@ -1,3 +1,4 @@
+#include <games/oblivion/state/weatherstate.hpp>
 #include <components/esm3/esmreader.hpp>
 #include <components/esm3/esmwriter.hpp>
 #include <components/esm3/weatherstate.hpp>
@@ -28,27 +29,40 @@ namespace
         return output.str();
     }
 
-    ESM::WeatherState readWeather(const std::string& bytes)
+    ESM4::WeatherState readWeather(const std::string& bytes)
     {
         ESM::ESMReader reader;
         reader.open(std::make_unique<std::stringstream>(bytes), "weather-identity-fixture");
         reader.getRecName(); reader.getRecHeader();
         const std::map<int, int> removedContent{};
         reader.setContentFileMapping(&removedContent);
-        ESM::WeatherState state{};
+        ESM4::WeatherState state{};
         state.load(reader, true);
         if (reader.hasMoreSubs())
             throw std::runtime_error("unexpected weather subrecords");
         return state;
     }
 
-    ESM::WeatherState legacyWeather()
+    ESM4::WeatherState legacyWeather()
     {
-        ESM::WeatherState state{};
+        ESM4::WeatherState state{};
         state.mCurrentWeather = 0;
         state.mNextWeather = state.mQueuedWeather = -1;
         return state;
     }
+}
+
+TEST(Esm3WeatherStateTest, LegacyRegionBytesMatchAcrossGames)
+{
+    const auto region = ESM::RefId::stringRefId("West Gash");
+    auto native = legacyWeather();
+    ESM::WeatherState shared{};
+    shared.mNextWeather = shared.mQueuedWeather = -1;
+    shared.mCurrentRegion = native.mCurrentRegion = region;
+    shared.mRegions[region] = { -1, { 20, 30, 50 } };
+    native.mRegions[region] = { -1, { 20, 30, 50 } };
+    EXPECT_EQ(weatherBytes([&](auto& writer) { shared.save(writer); }),
+        weatherBytes([&](auto& writer) { native.save(writer); }));
 }
 
 TEST(Esm3WeatherStateTest, NativeIdentityCatalogAndSelectionOrderRoundTripWithoutContentRemapping)

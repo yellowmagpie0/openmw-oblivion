@@ -1,3 +1,4 @@
+#include <games/oblivion/state/weatherrestore.hpp>
 #include <games/oblivion/scene/climate.hpp>
 #include <gtest/gtest.h>
 
@@ -89,17 +90,17 @@ namespace MWWorld
                 return output.str();
             }
 
-            ESM::WeatherState decode(const std::string& bytes)
+            ESM4::WeatherState decode(const std::string& bytes)
             {
                 ESM::ESMReader reader;
                 reader.open(std::make_unique<std::stringstream>(bytes), "manager-weather");
                 reader.getRecName(); reader.getRecHeader();
-                ESM::WeatherState state{};
+                ESM4::WeatherState state{};
                 state.load(reader, true);
                 return state;
             }
 
-            ESM::WeatherState incoming(WeatherManager& manager)
+            ESM4::WeatherState incoming(WeatherManager& manager)
             {
                 auto state = decode(capture(manager));
                 std::reverse(state.mWeatherIdentities->begin(), state.mWeatherIdentities->end());
@@ -147,7 +148,7 @@ namespace MWWorld
             WeatherManager manager(fixture.mStore, &climateRules());
             const auto before = fixture.capture(manager);
             auto incoming = fixture.incoming(manager);
-            auto install = manager.prepareRead(incoming);
+            auto install = WeatherManager::Persistence::prepare(manager, incoming);
             auto copy = install;
             incoming.mRegions.clear();
             incoming.mCurrentWeather = 99;
@@ -177,7 +178,7 @@ namespace MWWorld
             auto incoming = fixture.incoming(manager);
             incoming.mCurrentRegion = region;
             incoming.mWeatherOverride = false;
-            auto restore = manager.prepareRead(incoming);
+            auto restore = WeatherManager::Persistence::prepare(manager, incoming);
             manager.clear();
             ASSERT_TRUE(restore());
             const auto saved = fixture.capture(manager);
@@ -191,13 +192,13 @@ namespace MWWorld
             WeatherManagerFixture fixture;
             WeatherManager manager(fixture.mStore, &climateRules());
             const auto before = fixture.capture(manager);
-            { auto cancelled = manager.prepareRead(fixture.incoming(manager)); }
+            { auto cancelled = WeatherManager::Persistence::prepare(manager, fixture.incoming(manager)); }
             EXPECT_EQ(fixture.capture(manager), before);
             auto invalid = fixture.incoming(manager);
             invalid.mCurrentWeather = 2;
-            EXPECT_THROW(manager.prepareRead(invalid), std::runtime_error);
+            EXPECT_THROW(WeatherManager::Persistence::prepare(manager, invalid), std::runtime_error);
             EXPECT_EQ(fixture.capture(manager), before);
-            auto valid = manager.prepareRead(fixture.incoming(manager));
+            auto valid = WeatherManager::Persistence::prepare(manager, fixture.incoming(manager));
             manager.clear();
             EXPECT_TRUE(valid());
             fixture.expectInstalled(manager);
@@ -207,14 +208,14 @@ namespace MWWorld
         {
             WeatherManagerFixture fixture;
             WeatherManager manager(fixture.mStore, &climateRules());
-            auto stale = manager.prepareRead(fixture.incoming(manager));
+            auto stale = WeatherManager::Persistence::prepare(manager, fixture.incoming(manager));
             auto staleCopy = stale;
             manager.clear(); manager.clear();
             const auto cleared = fixture.capture(manager);
             EXPECT_FALSE(stale()); EXPECT_FALSE(staleCopy());
             EXPECT_EQ(fixture.capture(manager), cleared);
-            auto selected = manager.prepareRead(fixture.incoming(manager));
-            auto competing = manager.prepareRead(fixture.decode(cleared));
+            auto selected = WeatherManager::Persistence::prepare(manager, fixture.incoming(manager));
+            auto competing = WeatherManager::Persistence::prepare(manager, fixture.decode(cleared));
             manager.clear();
             EXPECT_TRUE(selected());
             const auto installed = fixture.capture(manager);
@@ -231,7 +232,7 @@ namespace MWWorld
             static_assert(!std::is_move_assignable_v<WeatherManager>);
             WeatherManagerFixture fixture;
             auto manager = std::make_unique<WeatherManager>(fixture.mStore, &climateRules());
-            auto install = manager->prepareRead(fixture.incoming(*manager));
+            auto install = WeatherManager::Persistence::prepare(*manager, fixture.incoming(*manager));
             auto copy = install;
             manager->clear();
             manager.reset();
@@ -248,7 +249,7 @@ namespace MWWorld
             WeatherManagerFixture fixture;
             WeatherManager manager(fixture.mStore, &climateRules());
             auto incoming = fixture.incoming(manager);
-            auto stale = manager.prepareRead(incoming);
+            auto stale = WeatherManager::Persistence::prepare(manager, incoming);
             // A direct restore must invalidate this handle without acting as its requested clear.
             std::stringstream stream;
             ESM::ESMWriter writer; writer.setFormatVersion(ESM::CurrentSaveGameFormatVersion); writer.save(stream);
@@ -268,11 +269,11 @@ namespace MWWorld
         {
             WeatherManagerFixture fixture;
             WeatherManager manager(fixture.mStore, &climateRules());
-            auto selected = manager.prepareRead(fixture.incoming(manager));
+            auto selected = WeatherManager::Persistence::prepare(manager, fixture.incoming(manager));
             manager.clear();
             auto incoming = fixture.incoming(manager);
             incoming.mTimePassed = 123.f;
-            auto waitingForNextClear = manager.prepareRead(incoming);
+            auto waitingForNextClear = WeatherManager::Persistence::prepare(manager, incoming);
             ASSERT_TRUE(selected());
             const auto installed = fixture.capture(manager);
             EXPECT_FALSE(waitingForNextClear());
@@ -431,7 +432,7 @@ namespace MWWorld
                 SCOPED_TRACE(count);
                 SCOPED_TRACE(field);
                 SCOPED_TRACE(index);
-                ESM::WeatherState state{};
+                ESM4::WeatherState state{};
                 state.mNextWeather = state.mQueuedWeather = -1;
                 state.mRegions[known] = {-1, {100}};
                 // Removed data is ignored even when its values cannot be consumed.
@@ -469,7 +470,7 @@ namespace MWWorld
             const auto region = ESM::RefId::stringRefId("climate");
             std::map<ESM::RefId, RegionWeather> defaults;
             defaults.emplace(region, RegionWeather(std::vector<uint8_t>{100}));
-            ESM::WeatherState state{};
+            ESM4::WeatherState state{};
             state.mNextWeather = state.mQueuedWeather = -1;
             state.mTimePassed = -3.f;
             state.mWeatherUpdateTime = -7.f;
@@ -511,7 +512,7 @@ namespace MWWorld
             const std::vector<ESM::FormKey> loaded{old[2], old[0]};
             std::map<ESM::RefId, RegionWeather> defaults;
             defaults.emplace(region, RegionWeather(std::vector<uint8_t>{100}));
-            ESM::WeatherState state{};
+            ESM4::WeatherState state{};
             state.mWeatherIdentities = old;
             state.mCurrentWeather = 0; state.mNextWeather = 2; state.mQueuedWeather = -1;
             state.mRegions[region] = {-1, {10, 0, 25, 0}};
@@ -554,7 +555,7 @@ namespace MWWorld
         {
             const auto region = ESM::RefId::stringRefId("climate");
             const std::vector<ESM::FormKey> keys{ESM::FormKey::content("weather.esm", 1)};
-            ESM::WeatherState state{};
+            ESM4::WeatherState state{};
             state.mWeatherIdentities = keys;
             state.mNextWeather = state.mQueuedWeather = -1;
             state.mRegions[region] = {-1, {100, 255}};

@@ -13,6 +13,7 @@
 #include <osg/Vec4f>
 
 #include <components/esm/refid.hpp>
+#include <components/esm/formkey.hpp>
 #include <components/esm3/weatherstate.hpp>
 #include <components/fallback/fallback.hpp>
 
@@ -275,6 +276,12 @@ namespace MWWorld
         explicit RegionWeather(const ESM::Region& region);
         explicit RegionWeather(const ESM::RegionWeatherState& state);
         explicit RegionWeather(std::vector<uint8_t> chances);
+        RegionWeather(int weather, std::vector<uint8_t> chances, std::vector<int32_t> order, int fallback);
+        // Snapshot without rolling a new selection or projecting into catalog order.
+        int savedWeather() const { return mWeather; }
+        const std::vector<uint8_t>& orderedChances() const { return mChances; }
+        const std::vector<int32_t>& selectionOrder() const { return mSelectionOrder; }
+        int fallbackWeather() const { return mFallbackWeather; }
 
         operator ESM::RegionWeatherState() const;
 
@@ -331,18 +338,6 @@ namespace MWWorld
         float earlyMoonShadowAlpha(float angle) const;
     };
 
-    // Detached restore data: static region defaults plus accepted saved overlays.
-    // Preparation does not roll weather, publish sound, or borrow outgoing regions.
-    struct PreparedWeatherRestore
-    {
-        ESM::WeatherState mState;
-        std::map<ESM::RefId, RegionWeather> mRegions;
-    };
-
-    PreparedWeatherRestore prepareWeatherRestore(const ESM::WeatherState& state,
-        std::size_t weatherCount, std::map<ESM::RefId, RegionWeather> regions,
-        std::span<const ESM::FormKey> identities = {});
-
     class WeatherManager;
     struct ClimateRules
     {
@@ -353,6 +348,8 @@ namespace MWWorld
         ESM::RefId (*mEnvironment)(const WeatherManager&);
         osg::Vec4f (*mLighting)(const MWRender::WeatherResult&, MWRender::RenderingManager&);
         void (*mActive)(const Weather&);
+        void (*mWrite)(const WeatherManager&, ESM::ESMWriter&);
+        void (*mRead)(WeatherManager&, ESM::ESMReader&);
     };
 
     /// Interface for weather settings
@@ -360,6 +357,7 @@ namespace MWWorld
     {
     public:
         struct Game;
+        struct Persistence;
         // Have to pass fallback and Store, can't use singleton since World isn't fully constructed yet at the time
         WeatherManager(MWRender::RenderingManager& rendering, MWWorld::ESMStore& store, const ClimateRules* rules = nullptr);
         // State preparation, installation and persistence need no scene renderer.
@@ -441,10 +439,6 @@ namespace MWWorld
 
         bool readRecord(ESM::ESMReader& reader, uint32_t type);
 
-        // Install once after the next clear; discarded, stale and copied handles
-        // cannot publish state or replay effects.
-        std::function<bool()> prepareRead(const ESM::WeatherState& state);
-
         void clear();
 
     private:
@@ -506,7 +500,6 @@ namespace MWWorld
 
         std::map<ESM::RefId, RegionWeather> makeRegions() const;
         void importRegions();
-        void applyRestore(PreparedWeatherRestore& prepared);
         const std::shared_ptr<const char> mRestoreIdentity = std::make_shared<const char>();
         std::uint64_t mRestoreGeneration = 0;
 

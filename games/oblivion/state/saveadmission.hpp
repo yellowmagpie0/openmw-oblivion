@@ -9,8 +9,8 @@
 #include <components/esm/gameprofile.hpp>
 #include <components/esm3/savedgame.hpp>
 
-namespace ESM { class ESMReader; class RefId; struct ObjectState; struct QuickKeys; struct FogState; struct GlobalMap; struct WeatherState; struct ProjectileState; struct MagicBoltState; struct DialogueState; struct StolenItems; struct GlobalScript; }
-namespace ESM4 { struct RuntimeState; }
+namespace ESM { class ESMReader; class RefId; struct ObjectState; struct QuickKeys; struct FogState; struct GlobalMap; struct ProjectileState; struct MagicBoltState; struct DialogueState; struct StolenItems; struct GlobalScript; }
+namespace ESM4 { struct WeatherState; struct RuntimeState; }
 namespace MWWorld { class ESMStore; class PreparedSaveRecords; }
 
 namespace MWState
@@ -28,7 +28,7 @@ namespace MWState
         const MWWorld::ESMStore* content = nullptr,
         const std::function<void(const ESM4::RuntimeState&, std::unique_ptr<MWWorld::ESMStore>)>& prepareNative = {},
         const std::function<void(const ESM::GlobalMap&)>& prepareGlobalMap = {},
-        const std::function<void(const ESM::WeatherState&)>& prepareWeather = {},
+        const std::function<void(const ESM4::WeatherState&)>& prepareWeather = {},
         const std::function<void(const std::vector<ESM::ProjectileState>&,
             const std::vector<ESM::MagicBoltState>&, const MWWorld::ESMStore&)>& prepareProjectiles = {},
         const std::function<void(const ESM::RefId&, ESM::FogState)>& prepareFog = {},

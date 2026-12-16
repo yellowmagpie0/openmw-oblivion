@@ -300,8 +300,14 @@ namespace MWWorld
     RegionWeather::RegionWeather(const ESM::RegionWeatherState& state)
         : mWeather(state.mWeather)
         , mChances(state.mChances)
-        , mSelectionOrder(state.mSelectionOrder)
-        , mFallbackWeather(state.mFallbackWeather)
+    {
+    }
+
+    RegionWeather::RegionWeather(int weather, std::vector<uint8_t> chances, std::vector<int32_t> order, int fallback)
+        : mWeather(weather)
+        , mChances(std::move(chances))
+        , mSelectionOrder(std::move(order))
+        , mFallbackWeather(fallback)
     {
         if (!mSelectionOrder.empty())
         {
@@ -326,7 +332,7 @@ namespace MWWorld
 
     RegionWeather::operator ESM::RegionWeatherState() const
     {
-        ESM::RegionWeatherState state = { mWeather, mChances, mSelectionOrder, mFallbackWeather };
+        ESM::RegionWeatherState state = { mWeather, mChances };
 
         return state;
     }
@@ -1168,6 +1174,9 @@ namespace MWWorld
 
     void WeatherManager::write(ESM::ESMWriter& writer, Loading::Listener& progress)
     {
+        if (mClimate)
+            return mClimate->mWrite(*this, writer);
+
         ESM::WeatherState state;
         state.mCurrentRegion = mCurrentRegion;
         state.mTimePassed = mTimePassed;
@@ -1177,9 +1186,6 @@ namespace MWWorld
         state.mCurrentWeather = mCurrentWeather;
         state.mNextWeather = mNextWeather;
         state.mQueuedWeather = mQueuedWeather;
-        state.mWeatherOverride = mWeatherOverride;
-        if (mClimate)
-            state.mWeatherIdentities = mWeatherIdentities;
 
         auto it = mRegions.begin();
         for (; it != mRegions.end(); ++it)
@@ -1196,21 +1202,36 @@ namespace MWWorld
     {
         if (ESM::REC_WTHR == type)
         {
+            if (mClimate)
+            {
+                mClimate->mRead(*this, reader);
+                return true;
+            }
             ESM::WeatherState state;
             state.load(reader);
 
-            auto prepared = mClimate
-                ? prepareWeatherRestore(state, mWeatherSettings.size(), makeRegions(), mWeatherIdentities)
-                : PreparedWeatherRestore{ state, makeRegions() };
-            if (!mClimate)
-                for (const auto& [id, region] : state.mRegions)
-                    if (auto found = prepared.mRegions.find(id); found != prepared.mRegions.end())
-                        found->second = RegionWeather(region);
-            applyRestore(prepared);
-            // Only clear() may advance to the generation a prepared handle awaits.
-            // Publication skips it so direct reads cannot impersonate a clear.
-            mRestoreGeneration += 2;
+            std::swap(mCurrentRegion, state.mCurrentRegion);
+            mTimePassed = state.mTimePassed;
+            mFastForward = state.mFastForward;
+            mWeatherUpdateTime = state.mWeatherUpdateTime;
+            mTransitionFactor = state.mTransitionFactor;
+            mCurrentWeather = state.mCurrentWeather;
+            mNextWeather = state.mNextWeather;
+            mQueuedWeather = state.mQueuedWeather;
 
+            mRegions.clear();
+            importRegions();
+
+            for (auto it = state.mRegions.begin(); it != state.mRegions.end(); ++it)
+            {
+                auto found = mRegions.find(it->first);
+                if (found != mRegions.end())
+                {
+                    found->second = RegionWeather(it->second);
+                }
+            }
+
+            mRestoreGeneration += 2;
             return true;
         }
 
@@ -1258,144 +1279,6 @@ namespace MWWorld
     void WeatherManager::importRegions()
     {
         mRegions = makeRegions();
-    }
-
-    PreparedWeatherRestore prepareWeatherRestore(const ESM::WeatherState& state,
-        std::size_t weatherCount, std::map<ESM::RefId, RegionWeather> regions,
-        std::span<const ESM::FormKey> identities)
-    {
-        const auto valid = [weatherCount](int id, bool optional) {
-            if ((optional && id == invalidWeatherID) || (id >= 0 && std::size_t(id) < weatherCount))
-                return;
-            throw std::runtime_error("Saved game weather index is outside loaded weather settings");
-        };
-        if (!std::isfinite(state.mTimePassed) || !std::isfinite(state.mWeatherUpdateTime)
-            || !std::isfinite(state.mTransitionFactor))
-            throw std::runtime_error("Saved game weather contains a nonfinite timer or transition");
-        ESM::WeatherState prepared = state;
-        std::map<ESM::FormKey, int32_t> indices;
-        if (state.mWeatherIdentities)
-        {
-            ESM::validateWeatherIdentityCatalog(*state.mWeatherIdentities);
-            ESM::validateWeatherIdentityCatalog(identities);
-            if (identities.size() != weatherCount)
-                throw std::runtime_error("Loaded weather identity catalog has an invalid size");
-            for (std::size_t i = 0; i < identities.size(); ++i)
-                indices.emplace(identities[i], static_cast<int32_t>(i));
-            prepared.mWeatherIdentities = std::vector<ESM::FormKey>(identities.begin(), identities.end());
-        }
-        const auto remap = [&](int32_t index, bool optional) -> int32_t {
-            if (!state.mWeatherIdentities)
-            {
-                valid(index, optional);
-                return index;
-            }
-            if (optional && index == invalidWeatherID)
-                return index;
-            if (index < 0 || std::size_t(index) >= state.mWeatherIdentities->size())
-                throw std::runtime_error("Saved game weather index is outside saved identity catalog");
-            const auto found = indices.find((*state.mWeatherIdentities)[index]);
-            if (found == indices.end())
-                throw std::runtime_error("Saved game uses a weather identity missing from loaded content");
-            return found->second;
-        };
-        prepared.mCurrentWeather = remap(state.mCurrentWeather, false);
-        prepared.mNextWeather = remap(state.mNextWeather, true);
-        prepared.mQueuedWeather = remap(state.mQueuedWeather, true);
-        if (state.mWeatherIdentities)
-            std::erase_if(prepared.mRegions, [&](const auto& entry) { return !regions.contains(entry.first); });
-        for (auto& [id, saved] : prepared.mRegions)
-        {
-            auto found = regions.find(id);
-            if (found == regions.end())
-                continue; // Removed regions have always been skipped by the consumer.
-            saved.mWeather = remap(saved.mWeather, true);
-            if (!saved.mSelectionOrder.empty() && saved.mSelectionOrder.size() != saved.mChances.size())
-                throw std::runtime_error("Saved weather selection order is incomplete");
-            if (!state.mWeatherIdentities && (!saved.mSelectionOrder.empty() || saved.mFallbackWeather != 0))
-                throw std::runtime_error("Saved weather selection identities require a catalog");
-            if (state.mWeatherIdentities && (saved.mFallbackWeather < 0
-                    || std::size_t(saved.mFallbackWeather) >= state.mWeatherIdentities->size()))
-                throw std::runtime_error("Saved weather fallback is outside saved identity catalog");
-            // Only a bucket reachable by the 1..100 roll can select an index.
-            // Preserve zero tails and unreachable probabilities from older saves.
-            unsigned int sum = 0;
-            std::vector<int32_t> order;
-            if (state.mWeatherIdentities)
-                order.assign(saved.mChances.size(), invalidWeatherID);
-            std::set<int64_t> selections;
-            for (std::size_t i = 0; i < saved.mChances.size(); ++i)
-            {
-                if (!state.mWeatherIdentities && sum >= 100)
-                    break;
-                const bool reachable = saved.mChances[i] != 0 && sum < 100;
-                if (state.mWeatherIdentities)
-                {
-                    const auto old = saved.mSelectionOrder.empty() ? static_cast<int64_t>(i) : saved.mSelectionOrder[i];
-                    if (!saved.mSelectionOrder.empty()
-                        && (old < -1 || (old >= 0 && std::size_t(old) >= state.mWeatherIdentities->size())))
-                        throw std::runtime_error("Saved weather selection index is outside saved identity catalog");
-                    if (!saved.mSelectionOrder.empty() && old >= 0 && !selections.insert(old).second)
-                        throw std::runtime_error("Saved weather selection order contains duplicate identities");
-                    if (reachable)
-                    {
-                        if (old < 0 || std::size_t(old) >= state.mWeatherIdentities->size())
-                            throw std::runtime_error("Saved weather selection index is outside saved identity catalog");
-                        order[i] = remap(static_cast<int32_t>(old), false);
-                    }
-                    else if (old >= 0 && std::size_t(old) < state.mWeatherIdentities->size())
-                        if (auto entry = indices.find((*state.mWeatherIdentities)[old]); entry != indices.end())
-                            order[i] = entry->second;
-                }
-                else if (reachable && i >= weatherCount)
-                    throw std::runtime_error("Saved game regional weather can select an unavailable weather");
-                if (sum < 100)
-                    sum += saved.mChances[i];
-            }
-            if (state.mWeatherIdentities)
-            {
-                if (sum < 100)
-                    saved.mFallbackWeather = remap(saved.mFallbackWeather, false);
-                else
-                    saved.mFallbackWeather = 0;
-                saved.mSelectionOrder = std::move(order);
-            }
-            found->second = RegionWeather(saved);
-        }
-        return { std::move(prepared), std::move(regions) };
-    }
-
-    void WeatherManager::applyRestore(PreparedWeatherRestore& prepared)
-    {
-        auto& state = prepared.mState;
-        std::swap(mCurrentRegion, state.mCurrentRegion);
-        mTimePassed = state.mTimePassed;
-        mFastForward = state.mFastForward;
-        mWeatherUpdateTime = state.mWeatherUpdateTime;
-        mTransitionFactor = state.mTransitionFactor;
-        mCurrentWeather = state.mCurrentWeather;
-        mNextWeather = state.mNextWeather;
-        mQueuedWeather = state.mQueuedWeather;
-        mWeatherOverride = state.mWeatherOverride;
-        mRegions.swap(prepared.mRegions);
-    }
-
-    std::function<bool()> WeatherManager::prepareRead(const ESM::WeatherState& state)
-    {
-        auto prepared = std::make_shared<PreparedWeatherRestore>(
-            prepareWeatherRestore(state, mWeatherSettings.size(), makeRegions(), mWeatherIdentities));
-        const std::weak_ptr<const char> identity = mRestoreIdentity;
-        const auto generation = mRestoreGeneration + 1;
-        return [this, identity, generation, prepared = std::move(prepared)]() mutable {
-            if (!prepared || identity.expired() || mRestoreGeneration != generation)
-                return false;
-            applyRestore(*prepared);
-            // Consume this and competing plans without enabling a plan that was
-            // prepared after the last clear and still awaits the next one.
-            mRestoreGeneration += 2;
-            prepared.reset();
-            return true;
-        };
     }
 
     inline void WeatherManager::regionalWeatherChanged(const ESM::RefId& regionID, RegionWeather& region)
