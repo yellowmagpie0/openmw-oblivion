@@ -1,3 +1,4 @@
+#include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 
 #include <games/oblivion/mechanics/oblivionmelee.hpp>
@@ -7016,10 +7017,12 @@ namespace MWWorld
 
 MWWorld::OblivionScriptManager* MWWorld::scriptHost(World& world)
 {
-    return static_cast<OblivionScriptManager*>(world.getScriptRuntime());
+    const auto* storage = world.runtimeStorage();
+    return storage ? storage->mScriptRuntime.get() : nullptr;
 }
 
 const MWWorld::OblivionScriptManager* MWWorld::scriptHost(const World& world)
 {
-    return static_cast<const OblivionScriptManager*>(world.getScriptRuntime());
+    const auto* storage = world.runtimeStorage();
+    return storage ? storage->mScriptRuntime.get() : nullptr;
 }

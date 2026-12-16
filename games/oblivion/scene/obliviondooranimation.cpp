@@ -2,7 +2,7 @@
 
 #include "apps/openmw/mwworld/worldimp.hpp"
 #include "apps/openmw/mwworld/class.hpp"
-#include "apps/openmw/mwworld/scriptruntime.hpp"
+#include "games/oblivion/scripts/oblivionscriptmanager.hpp"
 #include "apps/openmw/mwbase/environment.hpp"
 #include "apps/openmw/mwbase/mechanicsmanager.hpp"
 #include "apps/openmw/mwrender/animation.hpp"
@@ -71,7 +71,7 @@ namespace MWWorld
         MWBase::MechanicsManager* mechanics = MWBase::Environment::get().getMechanicsManager();
         const std::string group = transition == DoorState::Opening ? "open" : "close";
         if (!mechanics || !mechanics->playAnimationGroup(door, group, 1, 0, true)) return false;
-        if (auto* scripts = world.getScriptRuntime())
+        if (auto* scripts = MWWorld::scriptHost(world))
             scripts->persistAnimationState(door.getCellRef().getFormKey(), group, 1, true, true);
         return true;
     }

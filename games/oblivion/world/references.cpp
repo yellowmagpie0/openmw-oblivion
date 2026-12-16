@@ -58,7 +58,7 @@
 #include "oblivionhealthability.hpp"
 #include "oblivionspelloverrides.hpp"
 #include <apps/openmw/mwmechanics/npcstats.hpp>
-#include <apps/openmw/mwmechanics/actorpackages.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <games/oblivion/mechanics/obliviondoorstate.hpp>
 #include <components/esm4/physicalframe.hpp>
@@ -66,7 +66,7 @@
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include "oblivionprofileservices.hpp"
 #include "oblivioninventoryidentity.hpp"
-#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 
 namespace MWWorld
@@ -815,8 +815,8 @@ namespace MWWorld
 
     bool World::dispatchOblivionActivation(const Ptr& ptr, const Ptr& actor)
     {
-        return mGameProfile == ESM::GameProfile::Oblivion && getScriptRuntime()
-            && getScriptRuntime()->dispatchActivation(ptr, actor);
+        return mGameProfile == ESM::GameProfile::Oblivion && MWWorld::scriptHost(*this)
+            && MWWorld::scriptHost(*this)->dispatchActivation(ptr, actor);
     }
 
     void World::activateOblivionReferenceDefault(const Ptr& ptr, const Ptr& actor)

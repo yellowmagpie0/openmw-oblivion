@@ -26,7 +26,7 @@
 #include "oblivioncombat.hpp"
 
 #include <apps/openmw/mwworld/class.hpp>
-#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <games/oblivion/world/obliviontrespass.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/worldspaceutils.hpp>

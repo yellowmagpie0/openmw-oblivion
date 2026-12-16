@@ -25,11 +25,11 @@
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
 #include <apps/openmw/mwworld/projectilemanager.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
-#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <games/oblivion/world/oblivionactorstats.hpp>
 #include <apps/openmw/mwbase/world.hpp>
 #include "oblivioncombat.hpp"
-#include <apps/openmw/mwmechanics/actorpackages.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include "oblivionmelee.hpp"
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>

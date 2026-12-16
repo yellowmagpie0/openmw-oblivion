@@ -9,7 +9,7 @@
 #include "oblivionlevelled.hpp"
 #include "oblivionprofileservices.hpp"
 #include "oblivionspawn.hpp"
-#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/ptr.hpp>
 #include <apps/openmw/mwworld/savedreference.hpp>
 #include <apps/openmw/mwworld/scene.hpp>
@@ -368,8 +368,8 @@ namespace MWWorld
         if (mWorldScene->isCellActive(cell))
         {
             mWorldScene->addObjectToScene(item);
-            if (getScriptRuntime())
-                getScriptRuntime()->dispatchObjectEvent(item, "onload");
+            if (MWWorld::scriptHost(*this))
+                MWWorld::scriptHost(*this)->dispatchObjectEvent(item, "onload");
         }
         Log(Debug::Info) << "Native PlaceAtMe item=" << key.serialize() << " base=" << base.serialize()
                          << " cell=" << placed.mParentKey.serialize();
@@ -531,8 +531,8 @@ namespace MWWorld
         if (copiedValues)
             getOblivionCombatService()->publishNonPlayerValues(actor, std::move(*copiedValues));
         mWorldScene->addObjectToScene(actor);
-        if (getScriptRuntime())
-            getScriptRuntime()->dispatchObjectEvent(actor, "onload");
+        if (MWWorld::scriptHost(*this))
+            MWWorld::scriptHost(*this)->dispatchObjectEvent(actor, "onload");
         Log(Debug::Info) << "Native PlaceAtMe actor=" << key.serialize()
                          << " base=" << placed.mBaseKey.serialize()
                          << " requested=" << base.serialize()

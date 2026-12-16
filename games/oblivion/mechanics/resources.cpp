@@ -1,3 +1,4 @@
+#include <games/oblivion/world/runtimestorage.hpp>
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/soundmanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
@@ -176,7 +177,7 @@ namespace MWWorld
                         auto& combatMovement = actor.getClass().getMovementSettings(actor);
                         std::fill(std::begin(combatMovement.mPosition), std::end(combatMovement.mPosition), 0.f);
                         std::fill(std::begin(combatMovement.mRotation), std::end(combatMovement.mRotation), 0.f);
-                        if (mRuntime->mActorPackages) MWMechanics::packageService(*this)->clearCombatRoute(actor);
+                        if (mRuntime->mStorage->mActorPackages) MWMechanics::packageService(*this)->clearCombatRoute(actor);
                     }
                     Log(Debug::Info) << "M15 terminal combat targets retired: actor=" << key.serialize()
                                      << " remaining=" << (getOblivionCombatTarget(key).has_value()
@@ -191,7 +192,7 @@ namespace MWWorld
             {
                 const auto* activeLife = mRuntime->mOblivionCombat->findActorLife(key);
                 const bool alive = activeLife && activeLife->mPhase == ESM4::ActorLifePhase::Alive;
-                if (mRuntime->mScriptRuntime)
+                if (mRuntime->mStorage->mScriptRuntime)
                     MWWorld::scriptHost(*this)->updateCreatureWaterHealing(actor, alive);
                 const auto* state = mRuntime->mOblivionCombat->findActorValues(key);
                 const auto damage = static_cast<std::size_t>(ESM4::ActorValueModifier::Damage);
@@ -240,7 +241,7 @@ namespace MWWorld
                 }
             }
             if (player && !getGodModeState() && !actor.getClass().getCreatureStats(actor).isDead()
-                && duration > 0 && mRuntime->mScriptRuntime)
+                && duration > 0 && mRuntime->mStorage->mScriptRuntime)
             {
                 for (const auto& spellKey : MWWorld::scriptHost(*this)->playerScriptedAbilities())
                 {

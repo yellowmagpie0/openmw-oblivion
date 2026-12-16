@@ -108,7 +108,6 @@
 #include "../mwmechanics/creaturestats.hpp"
 #include "../mwmechanics/levelledlist.hpp"
 #include "../mwmechanics/npcstats.hpp"
-#include "../mwmechanics/actorpackages.hpp"
 #include <components/debug/eventrecorder.hpp>
 #include "../mwmechanics/spellcasting.hpp"
 #include "../mwmechanics/spellutil.hpp"
@@ -141,7 +140,6 @@
 #include "datetimemanager.hpp"
 #include "inventorystore.hpp"
 #include "manualref.hpp"
-#include "scriptruntime.hpp"
 #include "player.hpp"
 #include "projectilemanager.hpp"
 #include "weather.hpp"
@@ -886,8 +884,8 @@ namespace MWWorld
             if (mWorldScene && mWorldScene->getActiveCells().find(reference.getCell()) != mWorldScene->getActiveCells().end()
                 && reference.getCellRef().getCount())
             {
-                if (getActorPackages() && reference.getClass().isActor())
-                    getActorPackages()->onExternalPlacement(reference);
+                if (mRuntime && reference.getClass().isActor())
+                    mRuntime->mPlaced(*this, reference);
                 mWorldScene->addObjectToScene(reference);
             }
 

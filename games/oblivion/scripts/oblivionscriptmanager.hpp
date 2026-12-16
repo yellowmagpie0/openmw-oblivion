@@ -19,7 +19,7 @@
 #include <vector>
 
 #include <games/oblivion/mechanics/obliviondoorstate.hpp>
-#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <apps/openmw/mwworld/ptr.hpp>
 #include <games/oblivion/world/oblivionmaptravel.hpp>
 
 namespace ESM4 { class IdleTree; struct Ingredient; struct Potion; struct Reference; struct Spell; struct SpellEffect; }
@@ -31,7 +31,7 @@ namespace MWWorld
 
     // Main-thread host for the portable M6 ObScript Program. Commands mutate
     // the native TES4 world immediately; dispatch is synchronous and bounded.
-    class OblivionScriptManager final : public ScriptRuntime, public ObScript::RuntimeHost
+    class OblivionScriptManager final : public ObScript::RuntimeHost
     {
     public:
         OblivionScriptManager(World& world, ESMStore& store, const std::vector<std::string>& contentFiles);
@@ -84,27 +84,38 @@ namespace MWWorld
         // Full script phase including bound equipment and queued death callbacks.
         void runPhase(double secondsPassed);
         void update(double secondsPassed);
-        bool dispatchObjectEvent(const Ptr& self, std::string_view event, const Ptr& actionReference = {}) override;
+        class PreparedItemScriptTransfer
+        {
+        public:
+            virtual ~PreparedItemScriptTransfer() = default;
+            virtual bool isValid() const noexcept = 0;
+            virtual bool commit() noexcept = 0;
+        };
+
+        static constexpr char NoRumorsKey[] = "obscript.no_rumors";
+        static constexpr char ActorAiDisabledKey[] = "obscript.actor_ai_disabled";
+        static constexpr char ActorAlphaKey[] = "obscript.actor_alpha";
+        bool dispatchObjectEvent(const Ptr& self, std::string_view event, const Ptr& actionReference = {});
         bool dispatchObjectEvent(const ESM::FormKey& self, std::string_view event,
-            const ESM::FormKey& actionReference = {}, const ESM::FormKey& filter = {}) override;
+            const ESM::FormKey& actionReference = {}, const ESM::FormKey& filter = {});
         void dispatchWeaponHit(const Ptr& victim, const Ptr& attacker, const ESM::FormKey& weapon);
-        bool dispatchActivation(const Ptr& self, const Ptr& actionReference) override;
-        Ptr dispatchLootedItem(const Ptr& source, const Ptr& item) override;
-        void notifyPlayerEquip(const Ptr& item) override;
+        bool dispatchActivation(const Ptr& self, const Ptr& actionReference);
+        Ptr dispatchLootedItem(const Ptr& source, const Ptr& item);
+        void notifyPlayerEquip(const Ptr& item);
         bool dispatchInventoryEquip(const Ptr& actor, const Ptr& item);
-        std::function<void()> prepareInventoryUnequip(const Ptr& actor, const Ptr& item) override;
+        std::function<void()> prepareInventoryUnequip(const Ptr& actor, const Ptr& item);
         bool deliverPackageItem(const Ptr& source, const Ptr& destination, const ESM::FormKey& item, int count);
         bool hasActorPackageEvent(const ESM::FormKey& actor, const ESM::FormKey& base, std::string_view event) const;
-        const std::set<ESM::FormKey>& playerScriptedAbilities() const override;
+        const std::set<ESM::FormKey>& playerScriptedAbilities() const;
         bool supportsScriptedAbility(const ESM4::Spell& spell) const;
-        bool hasInventoryAddEvent(const ESM::FormKey& base) const override;
-        bool hasMiscInventoryFrameEvent(const ESM::FormKey& base) const override;
-        bool hasOnlyInventoryEvents(const ESM::FormKey& base) const override;
-        bool hasStatelessInventoryEvents(const ESM::FormKey& base) const override;
-        bool dispatchInventoryAdd(const Ptr& actor, const Ptr& item) override;
-        bool canRetireConsumedInventoryOwner() const override { return !mDepth && !mRetainedRuntime; }
+        bool hasInventoryAddEvent(const ESM::FormKey& base) const;
+        bool hasMiscInventoryFrameEvent(const ESM::FormKey& base) const;
+        bool hasOnlyInventoryEvents(const ESM::FormKey& base) const;
+        bool hasStatelessInventoryEvents(const ESM::FormKey& base) const;
+        bool dispatchInventoryAdd(const Ptr& actor, const Ptr& item);
+        bool canRetireConsumedInventoryOwner() const { return !mDepth && !mRetainedRuntime; }
         // Caller validates idle admission before publishing its inventory debit.
-        void retireConsumedInventoryOwner(const ESM::FormKey& owner) override;
+        void retireConsumedInventoryOwner(const ESM::FormKey& owner);
         // Move existing item locals between inventory and native world identity.
         // Preparation allocates; publication neither dispatches nor allocates.
         // Explicit initialization requires a null source and a supported
@@ -122,9 +133,9 @@ namespace MWWorld
         };
         std::unique_ptr<PreparedItemScriptTransfer> prepareItemScriptTransfer(
             const ESM::FormKey& base, const ESM::FormKey& from, const ESM::FormKey& to,
-            bool initializeStateless = false) override;
+            bool initializeStateless = false);
         void setStage(const ESM::FormKey& quest, std::int32_t stage);
-        MapMarkerReveals revealedMapMarkers() const override;
+        MapMarkerReveals revealedMapMarkers() const;
         std::vector<std::string> menuVoiceFiles(const ESM::FormKey& info, const Ptr& actor) const;
         bool hasSpokenDialogueInfo(const ESM::FormKey& info) const;
         void markSpokenDialogueInfo(const ESM::FormKey& info);
@@ -133,12 +144,12 @@ namespace MWWorld
         std::uint32_t playerMiscStat(std::int64_t index) const;
         bool playerIsMurderer() const;
         bool hasNoRumors(const ESM::FormKey& actor) const;
-        const ESM4::Reference* resolveRandomOblivionGate(const ESM4::Reference& entrance) override;
+        const ESM4::Reference* resolveRandomOblivionGate(const ESM4::Reference& entrance);
         bool isUnconscious(const ESM::FormKey& actor) const;
         bool isGhost(const ESM::FormKey& actor) const;
         bool isActorAiDisabled(const ESM::FormKey& actor) const;
         float scriptedActorAlpha(const ESM::FormKey& actor) const;
-        bool isScriptActivating(const ESM::FormKey& key) const override { return mSuppressedActivations.contains(key); }
+        bool isScriptActivating(const ESM::FormKey& key) const { return mSuppressedActivations.contains(key); }
         std::int64_t playerInfamy() const;
         // Admission/classification belongs to the caller, as at Original600949.
         void notifyPlayerMurder();
@@ -164,8 +175,8 @@ namespace MWWorld
         bool supportsInstantWeaponEffect(const ESM::FormKey& script) const;
         void dispatchInstantWeaponEffect(const ESM::FormKey& script, const Ptr& target, const Ptr& caster);
         bool supportsUpdatingEffect(const ESM::FormKey& script) const;
-        bool supportsStartFinishEffect(const ESM::FormKey& script) const override;
-        bool supportsStartEffect(const ESM::FormKey& script) const override;
+        bool supportsStartFinishEffect(const ESM::FormKey& script) const;
+        bool supportsStartEffect(const ESM::FormKey& script) const;
         bool supportsFinishEffect(const ESM::FormKey& script) const;
         void dispatchSelfEffect(const ESM::FormKey& source, const ESM4::SpellEffect& effect);
         bool dispatchTimedEffect(const ESM::FormKey& source, const ESM::FormKey& caster,
@@ -176,7 +187,7 @@ namespace MWWorld
         void dispatchScriptedWeaponPoison(const ESM::FormKey& poison, const Ptr& target, const Ptr& caster);
         bool isActorSpellRemoved(const ESM::FormKey& actor, const ESM::FormKey& spell) const;
         bool consumeInstantScriptedPotion(const Ptr& item, const Ptr& actor, const ESM4::Potion& potion);
-        bool consumeInstantScriptedIngredient(const Ptr& item, const Ptr& actor, const ESM4::Ingredient& ingredient) override;
+        bool consumeInstantScriptedIngredient(const Ptr& item, const Ptr& actor, const ESM4::Ingredient& ingredient);
 
         void capture(ESM4::RuntimeState& state) const;
         class PreparedRestore
@@ -200,7 +211,7 @@ namespace MWWorld
         void restore(const ESM4::RuntimeState& state);
         void writeRuntimeReport() const;
 
-        const ESM4::RuntimeQuestState* findQuestState(const ESM::FormKey& quest) const override;
+        const ESM4::RuntimeQuestState* findQuestState(const ESM::FormKey& quest) const;
         struct QuestStageSource
         {
             ObScript::ScriptUnitId mUnit;
@@ -210,14 +221,14 @@ namespace MWWorld
             std::vector<std::uint32_t> mGuardLines;
         };
         std::vector<QuestStageSource> findQuestStageSources(const ESM::FormKey& quest) const;
-        std::optional<double> scriptVariable(const ESM::FormKey& target, std::int32_t index) const override;
+        std::optional<double> scriptVariable(const ESM::FormKey& target, std::int32_t index) const;
         std::optional<double> scriptVariable(const Ptr& target, std::string_view name) const;
-        std::optional<double> questVariable(const ESM::FormKey& quest, std::int32_t index) const override;
+        std::optional<double> questVariable(const ESM::FormKey& quest, std::int32_t index) const;
         // nullopt permits normal head tracking; an empty Ptr retains an
         // explicit Look whose target is currently unavailable.
         std::optional<Ptr> scriptedLookTarget(const Ptr& actor) const;
         void persistAnimationState(const ESM::FormKey& reference, std::string_view group,
-            int mode, bool playing, bool scripted) override;
+            int mode, bool playing, bool scripted);
 
         ObScript::Value resolveName(std::string_view name, const ObScript::RuntimeContext& context) override;
         ObScript::Value loadMember(const ObScript::Value& target, std::string_view name,

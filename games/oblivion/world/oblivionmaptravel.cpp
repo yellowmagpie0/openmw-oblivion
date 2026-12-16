@@ -15,7 +15,7 @@
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
-#include <apps/openmw/mwmechanics/actorpackages.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 
 #include <apps/openmw/mwworld/actionteleport.hpp>
@@ -23,10 +23,9 @@
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/datetimemanager.hpp>
 #include "oblivionactorstats.hpp"
-#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
-#include <apps/openmw/mwworld/worldspaceutils.hpp>
 
 namespace MWWorld
 {
@@ -39,7 +38,7 @@ namespace MWWorld
     std::string_view travelToOblivionMapMarker(World& world, const ESM4::Reference& marker)
     {
         const auto& store = world.getStore();
-        const auto* scripts = world.getScriptRuntime();
+        const auto* scripts = MWWorld::scriptHost(world);
         const auto flags = scripts ? oblivionMapMarkerFlags(marker, scripts->revealedMapMarkers()) : marker.mMapMarkerFlags;
         if (!marker.mIsMapMarker || (flags & 3) != 3
             || (marker.mFlags & ESM4::Rec_Deleted)
@@ -83,7 +82,7 @@ namespace MWWorld
         World& world, const ESM::RefId& cellId, const ESM::Position& position, ESM::FormId destinationDoor)
     {
         const auto player = world.getPlayerPtr();
-        auto* ai = world.getActorPackages();
+        auto* ai = MWMechanics::packageService(world);
         // Resolve the whole party before moving its leaders out of the source
         // scene. Follow distance is measured to the actor each package follows.
         using PartyMember = std::pair<ESM::FormKey, MWWorld::Ptr>;
@@ -143,7 +142,7 @@ namespace MWWorld
             return {};
 
         auto& world = static_cast<World&>(base);
-        const auto* scripts = world.getScriptRuntime();
+        const auto* scripts = MWWorld::scriptHost(world);
         const auto reveals = scripts ? scripts->revealedMapMarkers() : MWWorld::MapMarkerReveals{};
         for (const ESM4::Reference& ref : store.get<ESM4::Reference>())
         {

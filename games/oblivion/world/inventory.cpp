@@ -4,7 +4,7 @@
 #include <apps/openmw/mwworld/inventoryrules.hpp>
 #include <games/oblivion/world/oblivioninteraction.hpp>
 #include "oblivionprofileservices.hpp"
-#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/esm4/loadench.hpp>
 
@@ -68,7 +68,7 @@ namespace Oblivion
         {
             if (item.getCellRef().getNativeScriptOwner().isNull()) return {};
             auto* world = dynamic_cast<MWWorld::World*>(static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-            auto* scripts = world ? world->getScriptRuntime() : nullptr;
+            auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr;
             if (!scripts) return {};
             auto event = scripts->prepareInventoryUnequip(actor, item);
             if (!event) return {};

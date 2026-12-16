@@ -31,7 +31,9 @@
 #include <games/oblivion/state/runtimestate.hpp>
 
 #include <apps/openmw/mwworld/ptr.hpp>
-#include <apps/openmw/mwmechanics/actorpackages.hpp>
+#include <components/esm4/detection.hpp>
+#include <components/esm4/aiconditions.hpp>
+#include <apps/openmw/mwworld/ptr.hpp>
 #include <apps/openmw/mwmechanics/obstacle.hpp>
 #include <games/oblivion/mechanics/oblivionpackageevents.hpp>
 #include "obliviondoorstate.hpp"
@@ -50,11 +52,21 @@ namespace MWMechanics
     /// active package and phase.  Ptrs, controller paths, and navmesh handles
     /// remain ephemeral; the maps below contain only stable state and the
     /// small amount of high-process intent needed for the current frame.
-    class OblivionAiService final : public ActorPackages
+    class OblivionAiService final
     {
     public:
         explicit OblivionAiService(MWWorld::World& world);
-        ~OblivionAiService() override;
+        struct DialogueConditionInputs
+        {
+            // Original raw CRT sample, before modulo100. A supplied context
+            // without a draw provider rejects a reached random condition.
+            std::function<unsigned()> mRandomDraw;
+            // nullopt uses the normal native query. A supplied MissingContext
+            // rejects an expired projection instead of reading pre-hit state.
+            std::function<std::optional<ESM4::ConditionValue>(const MWWorld::Ptr&, std::uint8_t)> mActorValue;
+        };
+
+        ~OblivionAiService();
 
         // Retain actual live actors/routes and event FIFO while World retains
         // their original cells, pathgrid runtime and physics graph. No callbacks or collision
@@ -82,36 +94,36 @@ namespace MWMechanics
 
         void clear();
 
-        bool handles(const MWWorld::ConstPtr& actor) const override;
+        bool handles(const MWWorld::ConstPtr& actor) const;
         void update(const MWWorld::Ptr& actor, float duration, bool highProcess);
-        void onExternalPlacement(const MWWorld::Ptr& actor) override;
+        void onExternalPlacement(const MWWorld::Ptr& actor);
         // Advance actors whose CellStore is not resident.  This is a state-
         // only low-process pass; promotion to high process resumes the same
         // stable package/route intent through update().
         void updateUnloaded(float duration);
         // Publish a deferred lock into a newly materialized native door.
-        void applyPendingDoorLockProjection(const MWWorld::Ptr& door) override;
+        void applyPendingDoorLockProjection(const MWWorld::Ptr& door);
         // Door activation can move an actor between CellStores.  The actor
         // list commits those transitions after its iteration has finished.
         void commitPendingTransitions();
         void fastForward(float gameHours);
 
-        bool evaluatePackage(const MWWorld::Ptr& actor) override;
+        bool evaluatePackage(const MWWorld::Ptr& actor);
         void questStageChanged(const ESM::FormKey& quest);
         bool addScriptPackage(const MWWorld::Ptr& actor, const ESM::FormKey& package);
         bool removeScriptPackage(const MWWorld::Ptr& actor);
         bool setPackageWaiting(const MWWorld::Ptr& actor, const ESM::FormKey& package, bool waiting);
-        bool isPackageWaiting(const ESM::FormKey& package) const override;
+        bool isPackageWaiting(const ESM::FormKey& package) const;
         bool forceFlee(const MWWorld::Ptr& actor, const ESM::FormKey& threat, float durationHours);
         bool setRestrained(const MWWorld::Ptr& actor, bool restrained);
 
         // Horse interaction is kept in the native coordinator so mounted
         // state, rider reciprocity, attachment, and persistence share one
         // authority. The class layer only creates the interaction action.
-        bool isHorse(const MWWorld::ConstPtr& actor) const override;
+        bool isHorse(const MWWorld::ConstPtr& actor) const;
         bool isPlayersLastRiddenHorse(const ESM::FormKey& horse) const;
-        bool mountHorse(const MWWorld::Ptr& rider, const MWWorld::Ptr& horse) override;
-        bool dismountHorse(const MWWorld::Ptr& rider) override;
+        bool mountHorse(const MWWorld::Ptr& rider, const MWWorld::Ptr& horse);
+        bool dismountHorse(const MWWorld::Ptr& rider);
         // Player movement does not run package AI, but must still project an
         // existing rider relationship through the same attachment owner.
         bool updatePlayerMountedAttachment();
@@ -120,10 +132,10 @@ namespace MWMechanics
         bool hasLinkedPathPoints(const ESM::FormKey& object) const;
         bool setLinkedPathPoints(const ESM::FormKey& object, bool enabled);
 
-        const ESM4::RuntimeActorAiState* state(const MWWorld::ConstPtr& actor) const override;
-        const ESM4::RuntimeActorAiState* state(const ESM::FormKey& actor) const override;
+        const ESM4::RuntimeActorAiState* state(const MWWorld::ConstPtr& actor) const;
+        const ESM4::RuntimeActorAiState* state(const ESM::FormKey& actor) const;
         MWWorld::QuestDestination questDestination(const ESM::FormKey& reference, const MWWorld::Ptr& player) const;
-        bool referenceInCell(const ESM::FormKey& reference, const ESM::FormKey& cell) const override;
+        bool referenceInCell(const ESM::FormKey& reference, const ESM::FormKey& cell) const;
         float referenceDistance(const MWWorld::Ptr& left, const MWWorld::Ptr& right) const;
         std::vector<ESM::FormKey> nearbyMapMarkers(const MWWorld::Ptr& player, float radius) const;
         std::optional<ESM::FormKey> currentPackage(const MWWorld::ConstPtr& actor) const;
@@ -141,13 +153,13 @@ namespace MWMechanics
         // Native IDLE conditions have a genuinely nullable opposite context.
         // Random draws, when reached, belong to the caller's preparation.
         ESM4::ConditionResult evaluateNativeIdleConditions(const MWWorld::Ptr& actor,
-            std::span<const ESM4::PackageCondition> conditions, const DialogueConditionInputs& inputs) const override;
-        ESM4::DetectionResult detection(const MWWorld::ConstPtr& observer, const MWWorld::ConstPtr& target) const override;
+            std::span<const ESM4::PackageCondition> conditions, const DialogueConditionInputs& inputs) const;
+        ESM4::DetectionResult detection(const MWWorld::ConstPtr& observer, const MWWorld::ConstPtr& target) const;
 
         // Resolve a stable TES4 reference through the native actor/reference
         // registry. ObScript queries and AI must use the same bridge so that
         // loaded ESM4 actors are addressable by their FormKey.
-        MWWorld::Ptr resolveReference(const ESM::FormKey& key) const override;
+        MWWorld::Ptr resolveReference(const ESM::FormKey& key) const;
 
         // Ephemeral resident combat navigation. It never replaces or advances
         // the authored package/route; save restoration rebuilds it from the

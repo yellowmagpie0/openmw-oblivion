@@ -12,14 +12,14 @@
 #include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <games/oblivion/world/oblivioncombatdata.hpp>
-#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/projectilemanager.hpp>
 #include <apps/openmw/mwworld/scene.hpp>
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include "oblivioncombat.hpp"
-#include <apps/openmw/mwmechanics/actorpackages.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadnpc.hpp>

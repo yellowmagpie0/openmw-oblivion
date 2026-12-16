@@ -4,7 +4,7 @@
 #include "oblivionmelee.hpp"
 
 #include "oblivioncombat.hpp"
-#include <apps/openmw/mwmechanics/actorpackages.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwmechanics/movement.hpp>
 #include <apps/openmw/mwmechanics/steering.hpp>
@@ -15,7 +15,6 @@
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
-#include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/soundmanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwsound/nativeaudioutils.hpp>
@@ -25,8 +24,7 @@
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
-#include <games/oblivion/world/oblivionprofileservices.hpp>
-#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <components/esm3/loadarmo.hpp>
 #include <components/esm4/ability.hpp>
 #include <components/esm4/loadarmo.hpp>

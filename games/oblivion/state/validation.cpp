@@ -1,3 +1,4 @@
+#include <games/oblivion/world/runtimestorage.hpp>
 #include "../world/oblivionmaptravel.hpp"
 #include "preparedworldservices.hpp"
 #include <games/oblivion/mechanics/oblivionbounditems.hpp>
@@ -451,15 +452,15 @@ namespace MWWorld
         }
         if (prepared && mRuntime->mOblivionCombat)
             prepared->mCombat.emplace(std::move(combat));
-        if (mRuntime->mScriptRuntime)
+        if (mRuntime->mStorage->mScriptRuntime)
         {
-            auto scripts = static_cast<OblivionScriptManager&>(*mRuntime->mScriptRuntime).prepareRestore(state);
+            auto scripts = mRuntime->mStorage->mScriptRuntime->prepareRestore(state);
             if (prepared)
                 prepared->mScripts.emplace(std::move(scripts));
         }
-        if (mRuntime->mActorPackages)
+        if (mRuntime->mStorage->mActorPackages)
         {
-            auto ai = static_cast<MWMechanics::OblivionAiService&>(*mRuntime->mActorPackages).prepareRestore(state, prepared != nullptr);
+            auto ai = mRuntime->mStorage->mActorPackages->prepareRestore(state, prepared != nullptr);
             if (prepared)
                 prepared->mAi.emplace(std::move(ai));
         }

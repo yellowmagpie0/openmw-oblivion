@@ -1,5 +1,5 @@
 #include "oblivionenablestate.hpp"
-#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <games/oblivion/mechanics/obliviondoorstate.hpp>
 #include <algorithm>
@@ -129,7 +129,7 @@ namespace MWWorld
         // Re-enabling rebuilds the actor's visibility. Repeated Enable calls
         // on an already enabled actor preserve scripted opacity.
         if (enabled && !reference.mEnabled)
-            reference.mCustomState.erase(ScriptRuntime::ActorAlphaKey);
+            reference.mCustomState.erase(OblivionScriptManager::ActorAlphaKey);
         reference.mEnabled = enabled;
     }
 

@@ -76,9 +76,9 @@
 #include <components/esm4/loadbook.hpp>
 #include "oblivionmelee.hpp"
 #include <set>
-#include <apps/openmw/mwmechanics/actorpackages.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
-#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <games/oblivion/world/oblivionactorstats.hpp>
 #include <apps/openmw/mwlua/localscripts.hpp>

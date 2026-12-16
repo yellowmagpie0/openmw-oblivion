@@ -136,7 +136,6 @@ namespace MWPhysics
 namespace MWMechanics
 {
     struct OblivionPhysicalContactDeltas;
-    class ActorPackages;
     class OblivionAiService;
     class OblivionSavedReferenceIndex;
     class OblivionCombatService;
@@ -156,7 +155,6 @@ namespace MWWorld
     class WeatherManager;
     class Player;
     class ProjectileManager;
-    class ScriptRuntime;
     struct EquippedWeaponDrop;
     struct OblivionNativeIdleSelection;
 
@@ -327,8 +325,6 @@ namespace MWWorld
             std::unique_ptr<RuntimeStorage, void (*)(RuntimeStorage*)> mStorage;
             std::unique_ptr<ESM4::RuntimeState>& mActive;
             std::unique_ptr<ESM4::RuntimeState>& mPending;
-            std::unique_ptr<ScriptRuntime>& mScriptRuntime;
-            std::unique_ptr<MWMechanics::ActorPackages>& mActorPackages;
             std::unique_ptr<MWMechanics::OblivionCombatService>& mOblivionCombat;
             std::unique_ptr<Debug::EventRecorder>& mEventRecorder;
             void (World::*mUpdateCollisionShape)(const Ptr&);
@@ -336,6 +332,10 @@ namespace MWWorld
             void (*mAfterMovement)(World&, float duration);
             void (*mFastForward)(World&, float duration);
             void (*mBeforeInsertion)(World&, const Ptr&);
+            void (*mPlaced)(World&, const Ptr&);
+            void (*mRegisteredDoor)(World&, const Ptr&);
+            Ptr (*mLootedItem)(World&, const Ptr&, const Ptr&);
+            std::optional<bool> (*mDetectActor)(World&, const Ptr&, const Ptr&);
             void (*mAfterDisable)(World&, const Ptr&);
             void (World::*mEnabledChanged)(const ESM::FormKey&, bool);
             Ptr (World::*mMerchantContainer)(const ConstPtr&);
@@ -530,6 +530,21 @@ namespace MWWorld
             const ESM4::RuntimeState& state, std::unique_ptr<ESMStore> definitions = {});
         std::unique_ptr<PreparedOblivionSaveState> prepareOblivionSharedDefinitions(
             std::unique_ptr<ESMStore> definitions);
+        RuntimeStorage* runtimeStorage() noexcept { return mRuntime ? mRuntime->mStorage.get() : nullptr; }
+        const RuntimeStorage* runtimeStorage() const noexcept { return mRuntime ? mRuntime->mStorage.get() : nullptr; }
+        void registeredDoor(const Ptr& ptr)
+        {
+            if (mRuntime)
+                mRuntime->mRegisteredDoor(*this, ptr);
+        }
+        Ptr lootedItem(const Ptr& source, const Ptr& item)
+        {
+            return mRuntime ? mRuntime->mLootedItem(*this, source, item) : item;
+        }
+        std::optional<bool> detectActor(const Ptr& observer, const Ptr& target)
+        {
+            return mRuntime ? mRuntime->mDetectActor(*this, observer, target) : std::nullopt;
+        }
         Debug::EventRecorder* eventRecorder() const { return mRuntime ? mRuntime->mEventRecorder.get() : nullptr; }
         float getOblivionPlayerInventoryWeight() const;
         float getOblivionPlayerEncumbrance() const;
@@ -567,7 +582,6 @@ namespace MWWorld
         }
         bool isOblivionDefaultActivation() const { return mOblivionDefaultActivation; }
         bool dispatchOblivionActivation(const Ptr& ptr, const Ptr& actor);
-        MWMechanics::ActorPackages* getActorPackages() { return mRuntime ? mRuntime->mActorPackages.get() : nullptr; }
         MWMechanics::OblivionCombatService* getOblivionCombatService() { return mRuntime ? mRuntime->mOblivionCombat.get() : nullptr; }
         const MWMechanics::OblivionCombatService* getOblivionCombatService() const { return mRuntime ? mRuntime->mOblivionCombat.get() : nullptr; }
         bool castOblivionScriptedUtilitySpell(const Ptr& source, const ESM::FormKey& spell, const Ptr& target);
@@ -799,9 +813,6 @@ namespace MWWorld
             const ESM::FormKey& skillBook = {});
         bool readOblivionSkillBook(const Ptr& book);
 
-        const MWMechanics::ActorPackages* getActorPackages() const { return mRuntime ? mRuntime->mActorPackages.get() : nullptr; }
-        ScriptRuntime* getScriptRuntime() { return mRuntime ? mRuntime->mScriptRuntime.get() : nullptr; }
-        const ScriptRuntime* getScriptRuntime() const { return mRuntime ? mRuntime->mScriptRuntime.get() : nullptr; }
         bool oblivionPlayerHasItem(const ESM::RefId& id);
         int oblivionPlayerItemCount(const ESM::FormKey& key);
         int oblivionChangePlayerInventory(

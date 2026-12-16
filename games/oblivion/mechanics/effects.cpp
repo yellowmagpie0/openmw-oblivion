@@ -25,11 +25,11 @@
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
 #include <apps/openmw/mwworld/projectilemanager.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
-#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <games/oblivion/world/oblivionactorstats.hpp>
 #include <apps/openmw/mwbase/world.hpp>
 #include "oblivioncombat.hpp"
-#include <apps/openmw/mwmechanics/actorpackages.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include "oblivionmelee.hpp"
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
@@ -201,7 +201,7 @@ namespace MWWorld
         if (item.getContainerStore() != &inventory) return false;
         const auto& store = world.getStore();
         const auto* ingredient = store.get<ESM4::Ingredient>().search(item.getCellRef().getRefId());
-        auto* scripts = native->getScriptRuntime();
+        auto* scripts = MWWorld::scriptHost(*native);
         if (ingredient && scripts && scripts->consumeInstantScriptedIngredient(item, actor, *ingredient))
             return true;
         const bool attributeRestoration = ingredient && supportsEnduranceFood(store, *ingredient);
@@ -317,8 +317,8 @@ namespace MWWorld
         auto* combat = world.getOblivionCombatService();
         const auto* cast = combat ? combat->findSpellCast(ESM::FormKey::dynamic("player", 1)) : nullptr;
         if (!presentation || !cast || cast->mSpell != spell.mFormKey || cast->mReleased || cast->mCost != 0.f
-            || !world.getScriptRuntime()
-            || !world.getScriptRuntime()->supportsStartEffect(spell.mEffects.front().mScriptEffect->mScript))
+            || !MWWorld::scriptHost(world)
+            || !MWWorld::scriptHost(world)->supportsStartEffect(spell.mEffects.front().mScriptEffect->mScript))
             return false;
 
         std::vector<ESM4::RuntimeFortifyEffect> effects(spell.mEffects.size() - 1);
@@ -1090,7 +1090,7 @@ namespace MWWorld
     }
 
     std::optional<OblivionTargetDamage> SpellRules::resolveStaffProjectile(
-        const ESMStore& store, const ESM4::Enchantment& enchantment, const ScriptRuntime* scripts)
+        const ESMStore& store, const ESM4::Enchantment& enchantment, const OblivionScriptManager* scripts)
     {
         if (const auto* effect = resolveOblivionVoiceOfSheogorath(enchantment))
         {
@@ -1103,7 +1103,7 @@ namespace MWWorld
     }
 
     std::optional<OblivionStaffCastInputs> resolveOblivionStaffCastInputs(
-        const ESMStore& store, const ESM4::Weapon& weapon, const ScriptRuntime* scripts)
+        const ESMStore& store, const ESM4::Weapon& weapon, const OblivionScriptManager* scripts)
     {
         if ((weapon.mFlags & ESM4::Rec_Deleted) || weapon.mData.type != 4) return {};
         // Inventory-only acquisition and equip events do not own the attack.

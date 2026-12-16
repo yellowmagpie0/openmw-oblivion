@@ -46,7 +46,6 @@
 #include "autocalcspell.hpp"
 #include "combat.hpp"
 #include "npcstats.hpp"
-#include "actorpackages.hpp"
 #include "spellutil.hpp"
 
 namespace
@@ -1817,9 +1816,8 @@ namespace MWMechanics
         auto* world = dynamic_cast<MWWorld::World*>(
             static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
         if (world != nullptr)
-            if (ActorPackages* packages = world->getActorPackages();
-                packages != nullptr && packages->handles(observer))
-                return packages->detection(observer, ptr).mDetected;
+            if (const auto detected = world->detectActor(observer, ptr))
+                return *detected;
 
         const MWWorld::Store<ESM::GameSetting>& store
             = MWBase::Environment::get().getESMStore()->get<ESM::GameSetting>();

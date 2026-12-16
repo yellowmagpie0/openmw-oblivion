@@ -9,7 +9,7 @@
 #include <apps/openmw/mwworld/refdata.hpp>
 #include <apps/openmw/mwworld/worldmodel.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
-#include <apps/openmw/mwmechanics/actorpackages.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <games/oblivion/mechanics/oblivionaidestination.hpp>
 #include <games/oblivion/scene/oblivionnpcanimation.hpp>
 #include <components/esm4/loadpack.hpp>
@@ -403,7 +403,7 @@ namespace MWWorld
             const auto* base = mStore.search<ESM4::Furniture>(view->mPackageSeat->mResources->mIdentity.mBase);
             return base && (base->mActiveMarkerFlags & 0x80000000u) ? view->mPackageSeat->mPhase : 0;
         }
-        const auto* ai = getActorPackages() ? getActorPackages()->state(actor) : nullptr;
+        const auto* ai = MWMechanics::packageService(*this) ? MWMechanics::packageService(*this)->state(actor) : nullptr;
         if (ai && ai->mPackageType == ESM4::AIPackageType::Sleep
             && (ai->mPhase == ESM4::PackagePhase::Act || ai->mPhase == ESM4::PackagePhase::Wait))
             return 3;
@@ -421,7 +421,7 @@ namespace MWWorld
             const auto* base = mStore.search<ESM4::Furniture>(view->mPackageSeat->mResources->mIdentity.mBase);
             return base && (base->mActiveMarkerFlags & 0x80000000u) ? 1 : view->mPackageSeat->mPhase;
         }
-        const auto* ai = getActorPackages() ? getActorPackages()->state(actor) : nullptr;
+        const auto* ai = MWMechanics::packageService(*this) ? MWMechanics::packageService(*this)->state(actor) : nullptr;
         if (!ai || (ai->mPhase != ESM4::PackagePhase::Act && ai->mPhase != ESM4::PackagePhase::Wait
             && ai->mPhase != ESM4::PackagePhase::Complete))
             return 0;
@@ -436,12 +436,12 @@ namespace MWWorld
     bool World::updateOblivionNpcFurniture(MWRender::Animation& animation, const Ptr& actor, float duration,
         bool interrupted)
     {
-        if (actor.getType() != ESM::REC_NPC_4 || !getActorPackages())
+        if (actor.getType() != ESM::REC_NPC_4 || !MWMechanics::packageService(*this))
             return false;
         auto* view = dynamic_cast<MWRender::OblivionNpcAnimation*>(&animation);
         if (!view) return false;
         auto& seat = view->mPackageSeat;
-        const auto* ai = getActorPackages()->state(actor);
+        const auto* ai = MWMechanics::packageService(*this)->state(actor);
         const bool atLocation = ai && (usesLocationChair(ai->mPackageType) || ai->mPackageType == ESM4::AIPackageType::Sleep)
             && (ai->mPhase == ESM4::PackagePhase::Arrive || ai->mPhase == ESM4::PackagePhase::Act
                 || ai->mPhase == ESM4::PackagePhase::Wait || ai->mPhase == ESM4::PackagePhase::Complete);

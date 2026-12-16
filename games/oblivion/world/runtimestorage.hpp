@@ -4,8 +4,11 @@
 #include "../mechanics/oblivioncombatmagic.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
 
+namespace MWMechanics { class OblivionAiService; }
+
 namespace MWWorld
 {
+    class OblivionScriptManager;
     // Exchange the staged snapshot and its prepared services together with the
     // active snapshot. A rollback must never pair services with a different save.
     struct World::RuntimeSnapshots
@@ -20,8 +23,8 @@ namespace MWWorld
         RuntimeSnapshots mSnapshots;
         MWMechanics::OblivionSavedReferenceLookup mReferenceLookup;
         std::unique_ptr<OblivionReferenceEffectIndex> mReferenceEffects;
-        std::unique_ptr<ScriptRuntime> mScriptRuntime;
-        std::unique_ptr<MWMechanics::ActorPackages> mActorPackages;
+        std::unique_ptr<OblivionScriptManager> mScriptRuntime;
+        std::unique_ptr<MWMechanics::OblivionAiService> mActorPackages;
         std::unique_ptr<MWMechanics::OblivionCombatService> mOblivionCombat;
         std::unique_ptr<Debug::EventRecorder> mEventRecorder;
     };

@@ -28,7 +28,7 @@
 #include <apps/openmw/mwbase/world.hpp>
 
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
-#include <apps/openmw/mwmechanics/actorpackages.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <apps/openmw/mwworld/actionopen.hpp>
 #include <games/oblivion/classes/actionhorse.hpp>
 #include <apps/openmw/mwworld/actiontalk.hpp>
@@ -46,7 +46,7 @@
 #include <games/oblivion/world/obliviongate.hpp>
 #include <games/oblivion/world/oblivionlevelled.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
-#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <games/oblivion/world/oblivionownership.hpp>
 #include <games/oblivion/world/obliviontrespass.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
@@ -77,7 +77,7 @@ namespace MWClass
         bool canUseScriptedPortal(MWWorld::World& world, const MWWorld::Ptr& door, const MWWorld::Ptr& actor)
         {
             const auto& ref = door.getCellRef();
-            const auto* scripts = world.getScriptRuntime();
+            const auto* scripts = MWWorld::scriptHost(world);
             if (!ref.getTeleport() || !scripts || !scripts->isScriptActivating(ref.getFormKey())
                 || actor.isEmpty() || actor == world.getPlayerPtr() || ref.getOwner().empty())
                 return false;
@@ -537,8 +537,8 @@ namespace MWClass
             return std::make_unique<MWWorld::ActionOpen>(ptr);
         auto* world = dynamic_cast<MWWorld::World*>(
             static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-        if (world != nullptr && world->getActorPackages() != nullptr
-            && world->getActorPackages()->isHorse(ptr))
+        if (world != nullptr && MWMechanics::packageService(*world) != nullptr
+            && MWMechanics::packageService(*world)->isHorse(ptr))
             return std::make_unique<MWWorld::ActionHorse>(ptr);
         if (!stats.getKnockedDown())
             return std::make_unique<MWWorld::ActionTalk>(ptr);
@@ -684,7 +684,7 @@ namespace MWClass
         if (!door->mRandomTeleportDestinations.empty())
         {
             const auto* source = world->getStore().search<ESM4::Reference>(ptr.getCellRef().getFormKey());
-            auto* scripts = world->getScriptRuntime();
+            auto* scripts = MWWorld::scriptHost(*world);
             if (const auto* marker = source && scripts ? scripts->resolveRandomOblivionGate(*source) : nullptr)
             {
                 auto cell = MWWorld::oblivionGateLandingCell(*world, *marker);

@@ -159,9 +159,9 @@ namespace MWWorld
             }
             else
                 state.validate();
-            if (mRuntime->mScriptRuntime)
+            if (mRuntime->mStorage->mScriptRuntime)
                 preparedScripts.emplace(MWWorld::scriptHost(*this)->prepareRestore(state));
-            if (mRuntime->mActorPackages)
+            if (mRuntime->mStorage->mActorPackages)
                 preparedAi.emplace(MWMechanics::packageService(*this)->prepareRestore(state));
         }
         const bool nativePlayerValues = preparedCombat
@@ -873,7 +873,7 @@ namespace MWWorld
             }
             if (binding.mLocked)
                 ptr.getCellRef().setLocked(*binding.mLocked);
-            if (mRuntime->mActorPackages && reference.mCustomState.contains("native.package.lock_projection_pending"))
+            if (mRuntime->mStorage->mActorPackages && reference.mCustomState.contains("native.package.lock_projection_pending"))
                 MWMechanics::packageService(*this)->applyPendingDoorLockProjection(ptr);
             int count = reference.mDeleted ? 0 : 1;
             if (const auto savedCount = reference.mCustomState.find("count");

@@ -1,3 +1,5 @@
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include "preparedworldservices.hpp"
 #include <apps/openmw/mwworld/equipmentnotifications.hpp>
@@ -216,7 +218,7 @@ namespace MWWorld
     World::RetainedSimulation World::retainSimulation()
     {
         if (mRetainedSimulation || mPreparedBackend || mGameProfile != ESM::GameProfile::Oblivion || !mPlayer
-            || !getScriptRuntime() || !getActorPackages() || mDispatchingOblivionDeathEvents)
+            || !MWWorld::scriptHost(*this) || !MWMechanics::packageService(*this) || mDispatchingOblivionDeathEvents)
             throw std::logic_error("World simulation retention is unavailable or active");
         const bool hasBackend = mRendering || mPhysics || mWorldScene || mNavigator
             || mWeatherManager || mProjectileManager;

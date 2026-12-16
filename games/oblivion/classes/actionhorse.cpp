@@ -12,7 +12,7 @@
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/world.hpp>
-#include <apps/openmw/mwmechanics/actorpackages.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
 namespace MWWorld
@@ -27,7 +27,7 @@ namespace MWWorld
         auto* world = dynamic_cast<World*>(static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
         if (world == nullptr)
             return;
-        MWMechanics::ActorPackages* const ai = world->getActorPackages();
+        MWMechanics::OblivionAiService* const ai = MWMechanics::packageService(*world);
         if (ai == nullptr || !ai->isHorse(getTarget()))
             return;
         const ESM::FormKey horse = getTarget().getCellRef().getFormKey();

@@ -4,7 +4,6 @@
 #include "../mwworld/class.hpp"
 #include "../mwworld/containerstore.hpp"
 #include "../mwclass/actorrules.hpp"
-#include "../mwworld/scriptruntime.hpp"
 #include "../mwworld/worldimp.hpp"
 
 #include "../mwbase/environment.hpp"
@@ -87,8 +86,7 @@ namespace MWGui
         if (!source.isEmpty() && !added.isEmpty() && added.getContainerStore() && added.getContainerStore() != sourceStore)
             if (auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
                 world)
-                if (auto* scripts = world->getScriptRuntime())
-                    return scripts->dispatchLootedItem(source, added);
+                return world->lootedItem(source, added);
         return added;
     }
 

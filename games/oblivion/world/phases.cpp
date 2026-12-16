@@ -3,8 +3,8 @@
 #include <components/esm4/runtimereferences.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <apps/openmw/mwworld/savedreference.hpp>
-#include <apps/openmw/mwmechanics/actorpackages.hpp>
-#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <components/debug/eventrecorder.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
@@ -30,8 +30,6 @@ namespace MWWorld
         : mStorage(new RuntimeStorage, [](RuntimeStorage* storage) { delete storage; })
         , mActive(mStorage->mSnapshots.mActive)
         , mPending(mStorage->mSnapshots.mPending)
-        , mScriptRuntime(mStorage->mScriptRuntime)
-        , mActorPackages(mStorage->mActorPackages)
         , mOblivionCombat(mStorage->mOblivionCombat)
         , mEventRecorder(mStorage->mEventRecorder)
         , mUpdateCollisionShape(&World::updateOblivionAnimatedReference)
@@ -74,6 +72,23 @@ namespace MWWorld
                         OblivionProfileServices::equipNativeApparel(inventory, world.mStore);
                 }
             }
+        })
+        , mPlaced([](World& world, const Ptr& actor) {
+            if (auto* ai = MWMechanics::packageService(world))
+                ai->onExternalPlacement(actor);
+        })
+        , mRegisteredDoor([](World& world, const Ptr& door) {
+            if (auto* ai = MWMechanics::packageService(world))
+                ai->applyPendingDoorLockProjection(door);
+        })
+        , mLootedItem([](World& world, const Ptr& source, const Ptr& item) {
+            auto* scripts = scriptHost(world);
+            return scripts ? scripts->dispatchLootedItem(source, item) : item;
+        })
+        , mDetectActor([](World& world, const Ptr& observer, const Ptr& target) -> std::optional<bool> {
+            if (auto* ai = MWMechanics::packageService(world); ai && ai->handles(observer))
+                return ai->detection(observer, target).mDetected;
+            return {};
         })
         , mAfterDisable([](World& world, const Ptr& reference) {
             if (world.getOblivionCombatService() && reference.getClass().isActor())

@@ -150,11 +150,11 @@ namespace MWWorld
             world.mOblivionPhysicalBlendConfiguration
                 = std::make_unique<ESM4::PhysicalBlendProfilesConfiguration>(
                     ESM4::loadPhysicalBlendProfiles({}, 0, {}));
-            world.mRuntime->mActorPackages = std::make_unique<MWMechanics::OblivionAiService>(world);
+            world.mRuntime->mStorage->mActorPackages = std::make_unique<MWMechanics::OblivionAiService>(world);
             auto combat = std::make_unique<MWMechanics::OblivionCombatService>();
             world.mRuntime->swapCombat(combat);
             world.mRuntime->mEventRecorder = ESM4::ObservationStream::fromEnvironment();
-            world.mRuntime->mScriptRuntime = std::make_unique<OblivionScriptManager>(world, world.mStore, world.mContentFiles);
+            world.mRuntime->mStorage->mScriptRuntime = std::make_unique<OblivionScriptManager>(world, world.mStore, world.mContentFiles);
         };
         setup.mGlobalAliases = calendarAliases;
         setup.mAfterGlobals = &synchronizeOblivionCalendarGlobals;
@@ -185,11 +185,11 @@ namespace MWWorld
                     mPathgrids.commit();
                     if (owner.mRuntime->mOblivionCombat)
                         owner.mRuntime->mOblivionCombat->clear();
-                    if (owner.mRuntime->mActorPackages)
+                    if (owner.mRuntime->mStorage->mActorPackages)
                         MWMechanics::packageService(owner)->clear();
                     owner.mNextOblivionDynamicSerial = 1;
                     owner.mLastOblivionScriptSeconds = 0;
-                    if (owner.mRuntime->mScriptRuntime)
+                    if (owner.mRuntime->mStorage->mScriptRuntime)
                         MWWorld::scriptHost(owner)->clear();
                 }
             };
@@ -201,14 +201,14 @@ namespace MWWorld
         setup.mNewGame.mBegin = [](World& world, bool bypass) {
             if (world.mRuntime->mOblivionCombat)
                 world.mRuntime->mOblivionCombat->clear();
-            if (world.mRuntime->mScriptRuntime)
+            if (world.mRuntime->mStorage->mScriptRuntime)
             {
                 if (bypass)
                     MWWorld::scriptHost(world)->clear();
                 else
                     MWWorld::scriptHost(world)->startNewGame();
             }
-            if (world.mRuntime->mActorPackages)
+            if (world.mRuntime->mStorage->mActorPackages)
                 MWMechanics::packageService(world)->clear();
         };
         setup.mNewGame.mBeforeRender = [](World& world) {

@@ -1,3 +1,4 @@
+#include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
 #include <games/oblivion/world/obliviontrespass.hpp>
 /*
@@ -115,7 +116,6 @@
 
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
-#include <games/oblivion/world/oblivionownership.hpp>
 #include <games/oblivion/mechanics/oblivioncharactergen.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/weather.hpp>
@@ -11042,10 +11042,12 @@ namespace MWMechanics
 
 MWMechanics::OblivionAiService* MWMechanics::packageService(MWWorld::World& world)
 {
-    return static_cast<OblivionAiService*>(world.getActorPackages());
+    const auto* storage = world.runtimeStorage();
+    return storage ? storage->mActorPackages.get() : nullptr;
 }
 
 const MWMechanics::OblivionAiService* MWMechanics::packageService(const MWWorld::World& world)
 {
-    return static_cast<const OblivionAiService*>(world.getActorPackages());
+    const auto* storage = world.runtimeStorage();
+    return storage ? storage->mActorPackages.get() : nullptr;
 }

@@ -9,7 +9,7 @@
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
-#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/esm4/loadbook.hpp>
 #include <components/esm4/loadench.hpp>
@@ -102,7 +102,7 @@ namespace Oblivion
                 if (const auto* spell = base.getStore().search<ESM4::Spell>(key))
                     result.push_back({ ESM::RefId(spell->mId), spell->mFullName, remaining });
             };
-            if (const auto* scripts = world ? world->getScriptRuntime() : nullptr)
+            if (const auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr)
                 for (const auto& key : scripts->playerScriptedAbilities())
                     showNativeSpell(key, {});
             if (const auto* combat = world ? world->getOblivionCombatService() : nullptr)

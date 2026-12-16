@@ -22,11 +22,11 @@
 #include <components/esm4/runtimereferences.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>
-#include <apps/openmw/mwmechanics/actorpackages.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include "oblivioncombat.hpp"
 
 #include <apps/openmw/mwworld/class.hpp>
-#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <games/oblivion/world/obliviontrespass.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/worldspaceutils.hpp>
@@ -53,7 +53,7 @@ namespace MWWorld
         }
 
         ESM4::NativeConditionEvaluationContext questConditionContext(
-            const MWBase::World& world, const ScriptRuntime& scripts)
+            const MWBase::World& world, const OblivionScriptManager& scripts)
         {
             ESM4::NativeConditionEvaluationContext context;
             const auto player = world.getPlayerConstPtr();
@@ -100,8 +100,8 @@ namespace MWWorld
                         const auto reference = condition.mFunction == ESM4::FUN_GetInCellParam
                             && !condition.mParameter2.mReferenceKey.isNull() ? condition.mParameter2.mReferenceKey
                             : ESM::FormKey::dynamic("player", 1);
-                        if (const auto* native = getNativeWorld(world); native && native->getActorPackages())
-                            return Value::value(native->getActorPackages()->referenceInCell(reference, key));
+                        if (const auto* native = getNativeWorld(world); native && MWMechanics::packageService(*native))
+                            return Value::value(MWMechanics::packageService(*native)->referenceInCell(reference, key));
                         return Value::missing();
                     }
                     default:
@@ -177,17 +177,17 @@ namespace MWWorld
 
     using namespace QuestProjection;
 
-    bool isOblivionQuestFinished(const World& world, const ScriptRuntime& scripts,
+    bool isOblivionQuestFinished(const World& world, const OblivionScriptManager& scripts,
         const ESM4::Quest& quest, const ESM4::RuntimeQuestState& state)
     {
         return projectQuest(quest, state, questConditionContext(world, scripts)).mFinished;
     }
 
     std::optional<ESM4::RuntimeQuestJournalStage> evaluateOblivionStageEntries(World& world,
-        const ScriptRuntime& scripts, const ESM4::Quest& quest, int stage, std::vector<std::uint32_t>& eligible)
+        const OblivionScriptManager& scripts, const ESM4::Quest& quest, int stage, std::vector<std::uint32_t>& eligible)
     {
         const auto context = questConditionContext(world, scripts);
-        const auto* ai = world.getActorPackages();
+        const auto* ai = MWMechanics::packageService(world);
         const auto player = world.getPlayerPtr();
         ESM4::RuntimeQuestJournalStage update;
         update.mStage = stage;
