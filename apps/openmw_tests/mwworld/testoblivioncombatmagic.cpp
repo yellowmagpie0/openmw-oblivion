@@ -8,6 +8,7 @@
 #include <components/esm4/ability.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/reader.hpp>
+#include <components/esm4/loadrefr.hpp>
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/loadingr.hpp>
 #include <components/esm4/loadweap.hpp>
@@ -1801,6 +1802,42 @@ TEST(OblivionMagicContent, CairnDeletedWinningIngredientCannotAdmitOrRestoreHeal
     const auto previous = *fixture.mStore.search<ESM4::Ingredient>(key);
     fixture.load("patch.esp", {"oblivion.esm"}, {record(ESM4::REC_INGR, 0x6251e, {}, true)});
     EXPECT_FALSE(MWWorld::resolveOblivionIngredientHealthRestoration(fixture.mStore, previous));
+}
+
+TEST(OblivionLevelledActor, PlacedCreatureTemplateAdmitsNestedNpcWithoutChangingDynamicSpawns)
+{
+    Fixture fixture;
+    const auto entry = [](unsigned child) {
+        return sub(ESM::fourCC("LVLO"), bytes(1u) + bytes(child) + bytes(1u));
+    };
+    fixture.load("oblivion.esm", {}, {record(ESM4::REC_CREA, 0x90ab7, {}),
+        record(ESM4::REC_NPC_, 0x92da5, {}), record(ESM4::REC_NPC_, 0x92da6, {}),
+        record(ESM4::REC_LVLC, 0x88b48, entry(0x92da5)),
+        record(ESM4::REC_LVLC, 0x1896b1, entry(0x88b48) + sub(ESM::fourCC("TNAM"), bytes(0x90ab7u)))});
+    auto& store = fixture.mStore;
+    ESM4::Reference ref{};
+    ref.mId = {0x7200e, 1};
+    ref.mFormKey = ESM::FormKey::content("oblivion.esm", 0x7200e);
+    ref.mBaseObj = {0x1896b1, 1};
+    ref.mBaseKey = ESM::FormKey::content("oblivion.esm", 0x1896b1);
+    store.getWritable<ESM4::Reference>().insertStatic(ref, ref.mFormKey);
+    EXPECT_TRUE(MWWorld::supportsOblivionLevelledPlacement(store, ref.mBaseKey, 1));
+    EXPECT_FALSE(MWWorld::supportsOblivionLevelledActor(store, ref.mBaseKey, 1, true, true));
+
+    ESM4::RuntimeReferenceState saved;
+    saved.mKey = ref.mFormKey;
+    saved.mBase = ESM::FormKey::content("oblivion.esm", 0x92da5);
+    saved.mCustomState["native.levelled_actor.level"] = std::int64_t(1);
+    saved.mCustomState["native.levelled_actor.empty"] = false;
+    EXPECT_FALSE(MWWorld::oblivionLevelledActorListContains(store, ref.mBaseKey, saved.mBase, 1));
+    EXPECT_TRUE(MWWorld::validateOblivionLevelledActor(store, saved));
+    auto unrelated = saved;
+    unrelated.mBase = ESM::FormKey::content("oblivion.esm", 0x92da6);
+    EXPECT_THROW(MWWorld::validateOblivionLevelledActor(store, unrelated), std::invalid_argument);
+
+    fixture.load("patch.esp", {"oblivion.esm"}, {record(ESM4::REC_CREA, 0x90ab7, {}, true)});
+    EXPECT_FALSE(MWWorld::supportsOblivionLevelledPlacement(store, ref.mBaseKey, 1));
+    EXPECT_THROW(MWWorld::validateOblivionLevelledActor(store, saved), std::invalid_argument);
 }
 
 TEST(OblivionLevelledActor, NestedAttackListCanRepeatButNotReplaceTheSpawnTemplate)

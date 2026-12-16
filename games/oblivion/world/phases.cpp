@@ -216,7 +216,7 @@ namespace MWWorld
                 }
                 if (!placementEnabled(*original))
                     continue;
-                if (!supportsOblivionLevelledActor(gameWorld.mStore, original->mBaseKey, level, true, true))
+                if (!supportsOblivionLevelledPlacement(gameWorld.mStore, original->mBaseKey, level))
                     continue;
                 auto random = gameWorld.getPrng();
                 const auto selected = selectOblivionLevelledActor(gameWorld.mStore, original->mBaseKey, level, random);

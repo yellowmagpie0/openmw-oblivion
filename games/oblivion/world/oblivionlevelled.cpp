@@ -21,6 +21,7 @@ namespace MWWorld
     namespace
     {
         enum class ActorType { Npc, Creature };
+        enum class TemplatePolicy { Disallow, Dynamic, Placed };
 
         template <class Id>
         std::optional<ActorType> actorType(const ESMStore& store, const Id& id)
@@ -133,7 +134,8 @@ namespace MWWorld
         return result;
     }
 
-    bool supportsOblivionLevelledActor(const ESMStore& store, const ESM::FormKey& key, int level, bool allowRootTemplate, bool allowRootScript)
+    static bool supportsActorList(const ESMStore& store, const ESM::FormKey& key, int level,
+        TemplatePolicy policy, bool allowRootScript)
     {
         checkedLevel(level);
         const auto* root = store.get<ESM4::LevelledCreature>().search(key);
@@ -141,9 +143,12 @@ namespace MWWorld
         std::optional<ActorType> requiredType;
         if (!root->mTemplate.isZeroOrUnset())
         {
-            if (!allowRootTemplate) return false;
-            requiredType = actorType(store, root->mTemplate);
-            if (!requiredType) return false;
+            if (policy == TemplatePolicy::Disallow) return false;
+            const auto type = actorType(store, root->mTemplate);
+            if (!type) return false;
+            // For a placed reference TNAM supplies the script and factions. The selected
+            // leaf supplies the actor class (Kvatch uses a creature template for an NPC).
+            if (policy == TemplatePolicy::Dynamic) requiredType = type;
         }
         const auto maxDifference = difference(store, true);
         std::set<ESM::FormId> path;
@@ -177,6 +182,18 @@ namespace MWWorld
         return supported(*root);
     }
 
+    bool supportsOblivionLevelledPlacement(const ESMStore& store, const ESM::FormKey& list, int level)
+    {
+        return supportsActorList(store, list, level, TemplatePolicy::Placed, true);
+    }
+
+    bool supportsOblivionLevelledActor(const ESMStore& store, const ESM::FormKey& list, int level,
+        bool allowRootTemplate, bool allowRootScript)
+    {
+        return supportsActorList(store, list, level,
+            allowRootTemplate ? TemplatePolicy::Dynamic : TemplatePolicy::Disallow, allowRootScript);
+    }
+
     std::optional<ESM::FormId> selectOblivionLevelledActor(const ESMStore& store,
         const ESM::FormKey& key, int level, Misc::Rng::Generator& random)
     {
@@ -203,21 +220,18 @@ namespace MWWorld
         return select(*list);
     }
 
-    bool oblivionLevelledActorContains(const ESMStore& store, const ESM::FormKey& reference,
-        const ESM::FormKey& base, std::optional<int> level)
-    {
-        const auto* placed = store.get<ESM4::Reference>().search(reference);
-        return placed && oblivionLevelledActorListContains(store, placed->mBaseKey, base, level);
-    }
-
-    bool oblivionLevelledActorListContains(const ESMStore& store, const ESM::FormKey& key,
-        const ESM::FormKey& base, std::optional<int> level)
+    static bool actorListContains(const ESMStore& store, const ESM::FormKey& key,
+        const ESM::FormKey& base, std::optional<int> level, TemplatePolicy policy)
     {
         const auto* root = store.get<ESM4::LevelledCreature>().search(key);
         if (!root) return false;
         const auto leafType = actorType(store, base);
-        if (!leafType || (!root->mTemplate.isZeroOrUnset() && leafType != actorType(store, root->mTemplate)))
-            return false;
+        if (!leafType) return false;
+        if (!root->mTemplate.isZeroOrUnset())
+        {
+            const auto type = actorType(store, root->mTemplate);
+            if (!type || (policy == TemplatePolicy::Dynamic && type != leafType)) return false;
+        }
         const auto maxDifference = level ? difference(store, true) : 0;
         std::set<ESM::FormId> path;
         std::function<bool(const ESM4::LevelledCreature&)> contains = [&](const ESM4::LevelledCreature& list) {
@@ -240,6 +254,19 @@ namespace MWWorld
             return false;
         };
         return contains(*root);
+    }
+
+    bool oblivionLevelledActorContains(const ESMStore& store, const ESM::FormKey& reference,
+        const ESM::FormKey& base, std::optional<int> level)
+    {
+        const auto* placed = store.get<ESM4::Reference>().search(reference);
+        return placed && actorListContains(store, placed->mBaseKey, base, level, TemplatePolicy::Placed);
+    }
+
+    bool oblivionLevelledActorListContains(const ESMStore& store, const ESM::FormKey& key,
+        const ESM::FormKey& base, std::optional<int> level)
+    {
+        return actorListContains(store, key, base, level, TemplatePolicy::Dynamic);
     }
 
     bool isUnresolvedOblivionLevelledPlacement(const ESMStore& store, const ESM4::RuntimeReferenceState& reference)

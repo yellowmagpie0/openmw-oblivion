@@ -32,4 +32,12 @@ At the top of the Blood Feast, heir07 AtSigilStone (SHA-256 `ef3340616fe6348af94
 
 On the patched build, sigil01/verification.json passed all 2,493 engine tests (source fingerprint `42cf2df6703dafb12a3808dcd9800966815962f6883f7555a6aa5f25f9287356`). Reloading AtSigilStone preserved player and quests with 219 added references and 461 pending lock differences. Keyboard activation in sigil02 closed 01e8a3 once, returned Bendu outside Kvatch and ended with zero errors, pending or unsupported events. Local verify_gate.py checked the committed GateClosed and fresh siege01 GateReloaded saves for one 041fd5, fame 2, stage 50, gate destruction, script completion, released key and no replay. Ilend remained dead, so this does not certify the allied Ilend route. Player and quests matched the fresh load with 14 pending lock differences and two changed AI routes.
 
-Resume from sigil02 GateClosed (SHA-256 `c5c1dacdc5e81608f4bdd405100d0a7a8e496ff3ee666169a86f25b804ae9936`). Report to Savlian and reach the chapel.
+Resumed from sigil02 GateClosed (SHA-256 `c5c1dacdc5e81608f4bdd405100d0a7a8e496ff3ee666169a86f25b804ae9936`).
+
+## Southern plaza
+
+Savlian led the counterattack to stage 70. At siege01 WestRoof (`386e906261b78a9a55ab7b7af75d1ee14860a8fd93f8abb293918983329d479c`), five attackers had died but the sixth could never appear. Placement 07200e uses creature template 090ab7 for the script and factions while list 1896b1 selects NPC 092da5 through 088b48 at level one. The class match required for dynamic spawns was incorrectly imposed on placed references. Selection and save validation now distinguish them.
+
+plaza01/verification.json passed 2,494 engine tests on fingerprint `dee7930ca4cc3334b352ffbbb3c45235ba7c8f4c57293747ee2a8efdf86536df`. The patched plaza02 load differed from WestRoof by 21 pending lock flags. The Sixth save then had one living 07200e and five dead attackers. Bendu climbed the west ramp and defeated the Dremora, advancing to 80 once. Zero errors, pending or unsupported events. Local verify_plaza.py checked all six deaths, stage persistence and no reselection or repeated event in plaza03 ClearReload. The Cleared and fresh load snapshots matched with references compared by key.
+
+Resume from plaza02 Cleared (`49b83007ecc362331f956eaefcc85cd181333748bf28b7cd873fd7bd68535764`). Speak to Savlian and enter the chapel for Martin.
