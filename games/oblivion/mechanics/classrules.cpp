@@ -1,3 +1,5 @@
+#include <games/oblivion/world/playerstate.hpp>
+#include <apps/openmw/mwworld/legacydeathmarker.hpp>
 #include "classrules.hpp"
 #include "../scripts/oblivionscriptmanager.hpp"
 
@@ -27,6 +29,18 @@ namespace Oblivion
     const MWClass::ActorRules& classRules()
     {
         static const MWClass::ActorRules rules{
+            .mRebuild = [](MWBase::World& world, const ESM::NPC& npc, const ESM::RefId& sign,
+                            const ESM::Class* custom, MWClass::CharacterChange change) {
+                std::uint8_t flags = 0;
+                switch (change)
+                {
+                    case MWClass::CharacterChange::Rebuild: break;
+                    case MWClass::CharacterChange::Race: flags = 0x02; break;
+                    case MWClass::CharacterChange::Class: flags = 0x04; break;
+                    case MWClass::CharacterChange::BirthSign: flags = 0x08; break;
+                }
+                static_cast<MWWorld::World&>(world).replaceOblivionPlayerCharacter(npc, sign, custom, flags);
+            },
             .mWalkSpeed = &ESM4::playerWalkSpeed,
             .mRunSpeed = &ESM4::playerRunSpeed,
             .mJumpVelocity = [](float skill, float encumbrance, float capacity, float fatigue) {
@@ -55,6 +69,60 @@ namespace Oblivion
 
 namespace MWWorld
 {
+    bool World::replaceOblivionPlayerCharacter(const ESM::NPC& candidate, const ESM::RefId& birthSign,
+        const ESM::Class* customClass, std::uint8_t characterGenerationFlags)
+    {
+        if (!getOblivionCombatService() || !mPlayer)
+            return false;
+        if (characterGenerationFlags & ~0x0f)
+            throw std::invalid_argument("invalid native Player character-generation flags");
+        static_assert(std::is_nothrow_copy_assignable_v<ESM::RefId>);
+        auto metadata = mStore.preparePlayerRecord(candidate, customClass);
+        const auto& proposed = metadata.player();
+        const auto stats = resolveOblivionPlayerCharacterBaseStats(mStore, proposed.mRace, proposed.mClass,
+            !proposed.isMale(), proposed.mNpdt.mLevel, metadata.customClass());
+        const auto spells = resolveOblivionPlayerSpellInputs(mStore, proposed.mRace, birthSign);
+        std::vector<MWMechanics::OblivionPassiveEffectIdentity> removalOrder;
+        const auto actor = ESM::FormKey::dynamic("player", 1);
+        if (const auto* previous = getOblivionCombatService()->findActorValues(actor))
+        {
+            if (!previous->mPassiveAbilities)
+                throw std::invalid_argument("unknown native Player passive ownership during character choice");
+            removalOrder = resolveOblivionPlayerPassiveRemovalOrder(mStore, *previous->mPassiveAbilities);
+        }
+        const auto settings = resolveOblivionPlayerDynamicBaseSettings(mStore);
+        const bool essential = (proposed.mFlags & ESM::NPC::Essential) != 0;
+        const auto recovery = essential
+            ? resolveOblivionEssentialRecoverySettings(mStore) : ESM4::EssentialRecoverySettings{};
+        ESM4::RuntimeReferenceState* reference = nullptr;
+        if (activeSnapshot())
+            for (auto& saved : activeSnapshot()->mReferences)
+                if (saved.mKey == actor)
+                {
+                    reference = &saved;
+                    break;
+                }
+        const auto marker = findLegacyDeathMarker(reference);
+        std::optional<bool> legacyDead;
+        if (marker)
+        {
+            const auto* dead = std::get_if<bool>(&(*marker)->second);
+            if (!dead)
+                throw std::invalid_argument("invalid legacy native Player death marker");
+            legacyDead = *dead;
+        }
+        getOblivionCombatService()->initializePlayerCharacter(*mPlayer, mStore, stats, spells.mPassiveAbilities,
+            removalOrder, settings, essential, recovery, getGodModeState(), legacyDead);
+        // All allocating/validating work is finished. Publish metadata before
+        // returning to any rendering, scripts, UI or actor-update callbacks.
+        mPlayer->set(metadata.commit());
+        mPlayer->setBirthSign(birthSign);
+        Oblivion::playerState(*mPlayer).markCharacterGeneration(characterGenerationFlags);
+        if (marker)
+            reference->mCustomState.erase(*marker);
+        return true;
+    }
+
     bool World::consumeOblivionPotion(const Ptr& item, const Ptr& actor)
     {
         if (!getOblivionCombatService() || actor.isEmpty() || item.isEmpty() || item.getCellRef().getCount() < 1

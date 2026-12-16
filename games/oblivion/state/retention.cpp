@@ -61,7 +61,8 @@ namespace MWWorld
             mLevitationEnabled = true;
             mNextOblivionDynamicSerial = 1;
             mDistanceToFocusObject = -1;
-            mPlayer = std::make_unique<Player>(world.mStore.get<ESM::NPC>().find(ESM::RefId::stringRefId("Player")));
+            mPlayer = std::make_unique<Player>(world.mStore.get<ESM::NPC>().find(ESM::RefId::stringRefId("Player")),
+                world.mContentSetup.mCreatePlayerSession());
             if (world.getOblivionCombatService()) mOblivionCombat = std::make_unique<MWMechanics::OblivionCombatService>();
             for (const auto& [cell, _] : mPathgrids.cells())
                 mPathgrids.cellUnloaded(cell);

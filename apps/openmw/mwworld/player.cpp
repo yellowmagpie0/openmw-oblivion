@@ -50,7 +50,7 @@ namespace MWWorld
         }
     }
 
-    Player::Player(const ESM::NPC* player)
+    Player::Player(const ESM::NPC* player, std::unique_ptr<PlayerSession> session)
         : mPlayer(makePlayerCellRef(), player)
         , mCellStore(nullptr)
         , mLastKnownExteriorPosition(0, 0, 0)
@@ -60,6 +60,7 @@ namespace MWWorld
         , mCurrentCrimeId(-1)
         , mPaidCrimeId(-1)
         , mJumping(false)
+        , mSession(std::move(session))
     {
         ESM::Position playerPos = mPlayer.mData.getPosition();
         playerPos.pos[0] = playerPos.pos[1] = playerPos.pos[2] = 0;
@@ -273,10 +274,8 @@ namespace MWWorld
         mMarkedCell = nullptr;
         mTeleported = false;
         mJumping = false;
-        mOblivionJumpRequested = false;
-        mOblivionCastRequested = false;
-        mOblivionCharacterGenerationFlags = 0;
-        mOblivionCharacterGeneration.reset();
+        if (mSession)
+            mSession->clear();
         mCurrentCrimeId = -1;
         mPaidCrimeId = -1;
         mPreviousItems.clear();

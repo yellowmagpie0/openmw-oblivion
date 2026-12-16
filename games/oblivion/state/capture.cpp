@@ -1,3 +1,4 @@
+#include <games/oblivion/world/playerstate.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
 #include "../mechanics/oblivionai.hpp"
@@ -276,8 +277,8 @@ namespace MWWorld
         if (const ESM::FormId* sign = birthSign.getIf<ESM::FormId>())
             state.mPlayer.mBirthSign = resolver.toFormKey(*sign);
         state.mPlayer.mFemale = !playerBase->isMale();
-        state.mPlayer.mCharacterGenerationFlags = mPlayer->getOblivionCharacterGenerationFlags();
-        state.mPlayer.mCharacterGeneration = mPlayer->getOblivionCharacterGenerationState();
+        state.mPlayer.mCharacterGenerationFlags = Oblivion::playerState(*mPlayer).getCharacterGenerationFlags();
+        state.mPlayer.mCharacterGeneration = Oblivion::playerState(*mPlayer).getCharacterGenerationState();
 
         // Player and native actor transactions serialize the same live
         // metadata; preserve Player-only hotkey assignments in that adapter.

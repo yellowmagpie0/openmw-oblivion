@@ -1,3 +1,4 @@
+#include <games/oblivion/world/playerstate.hpp>
 #include <apps/openmw/session.hpp>
 #include <games/oblivion/mechanics/actors.hpp>
 #include <games/oblivion/ui/questguidance.hpp>
@@ -1511,13 +1512,13 @@ TEST(OblivionDialogueMenu, ClassDefaultQueryTracksUsesAndRetainsRealClassIdentit
         scripts->call("SetInCharGen", {}, enabled, context, {});
         EXPECT_TRUE(MWWorld::oblivionIsClassDefault(world, key(0x821)));
         EXPECT_EQ(MWWorld::oblivionClassDefaultMatch(world), 0u);
-        ASSERT_TRUE(world.getPlayer().getOblivionCharacterGenerationState());
-        EXPECT_EQ(world.getPlayer().getOblivionCharacterGenerationState()->mRecommendedClass, key(0x821));
+        ASSERT_TRUE(Oblivion::playerState(world.getPlayer()).getCharacterGenerationState());
+        EXPECT_EQ(Oblivion::playerState(world.getPlayer()).getCharacterGenerationState()->mRecommendedClass, key(0x821));
         MWWorld::recordOblivionCharacterGenerationSkillUse(world.getPlayerPtr(), ESM::Skill::HandToHand, 0, 3.f);
-        EXPECT_EQ((*world.getPlayer().getOblivionCharacterGenerationState()->mSkillUses)[5], 3);
+        EXPECT_EQ((*Oblivion::playerState(world.getPlayer()).getCharacterGenerationState()->mSkillUses)[5], 3);
         EXPECT_TRUE(MWWorld::oblivionIsClassDefault(world, key(0x822)));
         EXPECT_EQ(MWWorld::oblivionClassDefaultMatch(world), 1u);
-        EXPECT_EQ(world.getPlayer().getOblivionCharacterGenerationState()->mRecommendedClass, key(0x822));
+        EXPECT_EQ(Oblivion::playerState(world.getPlayer()).getCharacterGenerationState()->mRecommendedClass, key(0x822));
         selectClass(0x822);
         EXPECT_EQ(ObScript::asInteger(scripts->call("GetClassDefaultMatch", {}, {}, context, {})), 2);
         selectClass(0x823);
@@ -1550,12 +1551,12 @@ TEST(OblivionDialogueMenu, ClassDefaultQueryTracksUsesAndRetainsRealClassIdentit
             f.mActor, world.getPlayerPtr(), std::span(&condition, 1)), ESM4::ConditionResult::True);
         const std::vector<ObScript::Value> disabled{std::int64_t(0)};
         scripts->call("SetInCharGen", {}, disabled, context, {});
-        const auto saved = world.getPlayer().getOblivionCharacterGenerationState();
+        const auto saved = Oblivion::playerState(world.getPlayer()).getCharacterGenerationState();
         EXPECT_FALSE(saved->mSkillUses);
         EXPECT_EQ(saved->mRecommendedClass, key(0x822));
         EXPECT_EQ(MWWorld::oblivionClassDefaultMatch(world), 1u);
         MWWorld::recordOblivionCharacterGenerationSkillUse(world.getPlayerPtr(), ESM::Skill::HandToHand, 0, 10.f);
-        EXPECT_EQ(world.getPlayer().getOblivionCharacterGenerationState(), saved);
+        EXPECT_EQ(Oblivion::playerState(world.getPlayer()).getCharacterGenerationState(), saved);
 
     }
 }
@@ -1928,9 +1929,9 @@ TEST(OblivionDialogueMenu, CharacterGenerationHistoryClearsWithPlayer)
     ESM4::CharacterGenerationState state;
     state.mTracking = true;
     state.mRecommendedClass = key(0x822);
-    player.setOblivionCharacterGenerationState(state);
+    Oblivion::playerState(player).setCharacterGenerationState(state);
     player.clear();
-    EXPECT_FALSE(player.getOblivionCharacterGenerationState());
+    EXPECT_FALSE(Oblivion::playerState(player).getCharacterGenerationState());
 }
 
 namespace

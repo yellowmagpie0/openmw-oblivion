@@ -1,3 +1,4 @@
+#include "../mwclass/actorrules.hpp"
 #include "mechanicsmanagerimp.hpp"
 
 #include <algorithm>
@@ -123,10 +124,10 @@ namespace MWMechanics
         requireMutableRuntime();
         MWWorld::Ptr ptr = getPlayer();
         MWBase::World* world = MWBase::Environment::get().getWorld();
-        if (world->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (const auto* rules = world->classRules())
         {
-            auto& nativeWorld = dynamic_cast<MWWorld::World&>(*world);
-            nativeWorld.replaceOblivionPlayerCharacter(*ptr.get<ESM::NPC>()->mBase, world->getPlayer().getBirthSign());
+            rules->mRebuild(*world, *ptr.get<ESM::NPC>()->mBase, world->getPlayer().getBirthSign(), nullptr,
+                MWClass::CharacterChange::Rebuild);
             return;
         }
 
@@ -552,8 +553,8 @@ namespace MWMechanics
 
         world->getStore().insert(player);
 
-        if (world->getGameProfile() == ESM::GameProfile::Oblivion)
-            world->getPlayer().markOblivionCharacterGeneration(0x01);
+        if (auto* session = world->getPlayer().session())
+            session->nameChanged();
 
         mUpdatePlayer = true;
     }
@@ -565,7 +566,7 @@ namespace MWMechanics
 
         ESM::NPC player = *world->getPlayerPtr().get<ESM::NPC>()->mBase;
 
-        if (world->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (const auto* rules = world->classRules())
         {
             const bool render = player.mRace != race || player.mHead != head || player.mHair != hair
                 || player.isMale() != male;
@@ -573,8 +574,8 @@ namespace MWMechanics
             player.mHead = head;
             player.mHair = hair;
             player.setIsMale(male);
-            auto& nativeWorld = dynamic_cast<MWWorld::World&>(*world);
-            nativeWorld.replaceOblivionPlayerCharacter(player, world->getPlayer().getBirthSign(), nullptr, 0x02);
+            rules->mRebuild(*world, player, world->getPlayer().getBirthSign(), nullptr,
+                MWClass::CharacterChange::Race);
             mRaceSelected = true;
             mUpdatePlayer = true;
             if (render)
@@ -602,11 +603,10 @@ namespace MWMechanics
     void MechanicsManager::setPlayerBirthsign(const ESM::RefId& id)
     {
         MWBase::World* world = MWBase::Environment::get().getWorld();
-        if (world->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (const auto* rules = world->classRules())
         {
-            auto& nativeWorld = dynamic_cast<MWWorld::World&>(*world);
-            nativeWorld.replaceOblivionPlayerCharacter(*world->getPlayerPtr().get<ESM::NPC>()->mBase,
-                id, nullptr, 0x08);
+            rules->mRebuild(*world, *world->getPlayerPtr().get<ESM::NPC>()->mBase, id, nullptr,
+                MWClass::CharacterChange::BirthSign);
             mUpdatePlayer = true;
             return;
         }
@@ -622,10 +622,10 @@ namespace MWMechanics
         ESM::NPC player = *world->getPlayerPtr().get<ESM::NPC>()->mBase;
         player.mClass = id;
 
-        if (world->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (const auto* rules = world->classRules())
         {
-            auto& nativeWorld = dynamic_cast<MWWorld::World&>(*world);
-            nativeWorld.replaceOblivionPlayerCharacter(player, world->getPlayer().getBirthSign(), nullptr, 0x04);
+            rules->mRebuild(*world, player, world->getPlayer().getBirthSign(), nullptr,
+                MWClass::CharacterChange::Class);
             mClassSelected = true;
             mUpdatePlayer = true;
             return;
@@ -643,11 +643,10 @@ namespace MWMechanics
     {
         MWBase::World* world = MWBase::Environment::get().getWorld();
 
-        if (world->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (const auto* rules = world->classRules())
         {
-            auto& nativeWorld = dynamic_cast<MWWorld::World&>(*world);
-            nativeWorld.replaceOblivionPlayerCharacter(*world->getPlayerPtr().get<ESM::NPC>()->mBase,
-                world->getPlayer().getBirthSign(), &value, 0x04);
+            rules->mRebuild(*world, *world->getPlayerPtr().get<ESM::NPC>()->mBase, world->getPlayer().getBirthSign(), &value,
+                MWClass::CharacterChange::Class);
             mClassSelected = true;
             mUpdatePlayer = true;
             return;

@@ -1,0 +1,81 @@
+#pragma once
+
+#include <apps/openmw/mwworld/player.hpp>
+#include <components/esm4/charactergenstate.hpp>
+
+#include <cassert>
+#include <optional>
+#include <type_traits>
+
+namespace Oblivion
+{
+    class PlayerState final : public MWWorld::PlayerSession
+    {
+        bool mJumpRequested = false;
+        bool mCastRequested = false;
+        std::uint8_t mCharacterGenerationFlags = 0;
+        std::optional<ESM4::CharacterGenerationState> mCharacterGeneration;
+
+    public:
+        void clear() noexcept override
+        {
+            discardRequests();
+            mCharacterGenerationFlags = 0;
+            mCharacterGeneration.reset();
+        }
+
+        void discardRequests() noexcept override
+        {
+            mJumpRequested = false;
+            mCastRequested = false;
+        }
+
+        void nameChanged() noexcept override { markCharacterGeneration(0x01); }
+        void reviewCompleted() noexcept override { markCharacterGeneration(0x10); }
+
+        void markCharacterGeneration(std::uint8_t flag) { mCharacterGenerationFlags |= flag; }
+        void setCharacterGenerationFlags(std::uint8_t flags) { mCharacterGenerationFlags = flags; }
+        std::uint8_t getCharacterGenerationFlags() const { return mCharacterGenerationFlags; }
+
+        const std::optional<ESM4::CharacterGenerationState>& getCharacterGenerationState() const
+        { return mCharacterGeneration; }
+        void setCharacterGenerationState(std::optional<ESM4::CharacterGenerationState> state)
+        {
+            if (state) state->validate();
+            mCharacterGeneration.swap(state);
+        }
+        void swapCharacterGenerationState(std::optional<ESM4::CharacterGenerationState>& state) noexcept
+        {
+            static_assert(std::is_nothrow_swappable_v<std::optional<ESM4::CharacterGenerationState>>);
+            mCharacterGeneration.swap(state);
+        }
+
+        void requestCast() { mCastRequested = true; }
+        bool consumeCastRequest()
+        {
+            const bool requested = mCastRequested;
+            mCastRequested = false;
+            return requested;
+        }
+
+        void requestJump() { mJumpRequested = true; }
+        bool consumeJumpRequest()
+        {
+            const bool requested = mJumpRequested;
+            mJumpRequested = false;
+            return requested;
+        }
+    };
+
+    inline PlayerState& playerState(MWWorld::Player& player) noexcept
+    {
+        assert(dynamic_cast<PlayerState*>(player.session()));
+        return *static_cast<PlayerState*>(player.session());
+    }
+
+    inline const PlayerState& playerState(const MWWorld::Player& player) noexcept
+    {
+        assert(dynamic_cast<const PlayerState*>(player.session()));
+        return *static_cast<const PlayerState*>(player.session());
+    }
+}

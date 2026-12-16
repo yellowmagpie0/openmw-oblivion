@@ -1,3 +1,4 @@
+#include <games/oblivion/world/playerstate.hpp>
 /*
  * OpenMW - The completely unofficial reimplementation of Morrowind
  *
@@ -346,7 +347,7 @@ namespace MWMechanics
         bool consumeJump(MWBase::World& world)
         {
             // Read after Lua player control so a queued jump survives until physics consumes it.
-            return world.getPlayer().consumeOblivionJumpRequest();
+            return Oblivion::playerState(world.getPlayer()).consumeJumpRequest();
         }
 
         void athleticsTick(const MWWorld::Class&, int usage)
@@ -1454,10 +1455,10 @@ namespace MWMechanics
         if (const auto* cast = service->findSpellCast(actor);
             cast && world->getStore().get<ESM4::Enchantment>().search(cast->mSpell))
         {
-            if (duration > 0) world->getPlayer().consumeOblivionCastRequest();
+            if (duration > 0) Oblivion::playerState(world->getPlayer()).consumeCastRequest();
             return false;
         }
-        const bool requested = duration > 0 && world->getPlayer().consumeOblivionCastRequest();
+        const bool requested = duration > 0 && Oblivion::playerState(world->getPlayer()).consumeCastRequest();
         const auto stop = [&] {
             service->cancelSpellCast(actor);
             if (!mOblivionCastGroup.empty()) mController.mAnimation->disable(std::exchange(mOblivionCastGroup, {}));
@@ -1682,7 +1683,7 @@ namespace MWMechanics
                     MWWorld::resolveOblivionPlayerDynamicBaseSettings(store));
             if (update && update->mReleased)
             {
-                if (update->mApplied && skillUse) world->getPlayer().swapOblivionCharacterGenerationState(skillUse);
+                if (update->mApplied && skillUse) Oblivion::playerState(world->getPlayer()).swapCharacterGenerationState(skillUse);
                 // Successful ordinary self-restoration uses SKIL's spellcast
                 // slot, after the saved release owner commits. Powers, scrolls
                 // and rejected releases do not train Restoration here.

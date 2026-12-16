@@ -1,3 +1,4 @@
+#include <games/oblivion/world/playerstate.hpp>
 #include "oblivioncharactergen.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/player.hpp>
@@ -24,7 +25,7 @@ namespace MWWorld
     {
         ESM4::CharacterGenerationState currentState(World& world)
         {
-            if (const auto& owned = world.getPlayer().getOblivionCharacterGenerationState()) return *owned;
+            if (const auto& owned = Oblivion::playerState(world.getPlayer()).getCharacterGenerationState()) return *owned;
             // Pre-v80 fork saves had no tutorial-use owner. Start at adoption;
             // never reconstruct historic uses from skill levels or XP progress.
             ESM4::CharacterGenerationState result;
@@ -66,7 +67,7 @@ namespace MWWorld
 
     void setOblivionCharacterGenerationTracking(World& world, bool enabled)
     {
-        world.getPlayer().setOblivionCharacterGenerationState(
+        Oblivion::playerState(world.getPlayer()).setCharacterGenerationState(
             ESM4::setCharacterGenerationTracking(currentState(world), enabled));
     }
 
@@ -101,12 +102,12 @@ namespace MWWorld
                 if (world.getStore().search<ESM4::Class>(key)) state.mRecommendedClass = key;
             }
         }
-        if (!world.getPlayer().getOblivionCharacterGenerationState())
+        if (!Oblivion::playerState(world.getPlayer()).getCharacterGenerationState())
             Log(Debug::Info) << "Native chargen history adopted: tracking=" << state.mTracking;
         const auto result = state.mRecommendedClass;
         if (!result.isNull() && !world.getStore().search<ESM4::Class>(result))
             throw std::invalid_argument("native cached class is unresolved");
-        world.getPlayer().setOblivionCharacterGenerationState(std::move(state));
+        Oblivion::playerState(world.getPlayer()).setCharacterGenerationState(std::move(state));
         return result;
     }
 
@@ -161,6 +162,6 @@ namespace MWWorld
         if (found == ids.end()) return; // A TES3-only skill has no native use slot.
         if (const auto next = prepareOblivionCharacterGenerationSkillUse(*world,
                 12 + static_cast<unsigned>(found - ids.begin()), usage, factor))
-            world->getPlayer().setOblivionCharacterGenerationState(*next);
+            Oblivion::playerState(world->getPlayer()).setCharacterGenerationState(*next);
     }
 }

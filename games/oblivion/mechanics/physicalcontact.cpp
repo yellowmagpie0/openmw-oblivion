@@ -1,3 +1,4 @@
+#include <games/oblivion/world/playerstate.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <components/debug/eventrecorder.hpp>
 
@@ -926,7 +927,7 @@ namespace MWWorld
             && world.mPhysics.get() == mData->mPhysics && world.mWorldScene.get() == mData->mScene
             && world.getGodModeState() == mData->mGodMode
             && (!mData->mHasCharacterGenerationChange
-                || mData->mPlayer->getOblivionCharacterGenerationState() == mData->mCharacterGenerationBefore)
+                || Oblivion::playerState(*mData->mPlayer).getCharacterGenerationState() == mData->mCharacterGenerationBefore)
             && (!mData->mEquipmentFirstPerson || world.isFirstPerson() == *mData->mEquipmentFirstPerson)
             && (!world.mRetainedSimulation || world.mRetainedSimulation->mDetached);
     }
@@ -1017,7 +1018,7 @@ namespace MWWorld
             auto& data = *static_cast<PreparedOblivionPhysicalContact*>(context)->mData;
             if (!data.mContact->commit()) std::terminate();
             if (data.mHasCharacterGenerationChange)
-                data.mPlayer->swapOblivionCharacterGenerationState(data.mCharacterGenerationAfter);
+                Oblivion::playerState(*data.mPlayer).swapCharacterGenerationState(data.mCharacterGenerationAfter);
             for (auto& notification : data.mNotifications)
                 if (!notification->commit()) std::terminate();
             data.mCommitted = true;
@@ -1498,7 +1499,7 @@ namespace MWWorld
                 if (auto next = prepareOblivionCharacterGenerationSkillUse(*this, skill, 0, 1.f))
                 {
                     data->mHasCharacterGenerationChange = true;
-                    data->mCharacterGenerationBefore = mPlayer->getOblivionCharacterGenerationState();
+                    data->mCharacterGenerationBefore = Oblivion::playerState(*mPlayer).getCharacterGenerationState();
                     data->mCharacterGenerationAfter = std::move(next);
                 }
         }

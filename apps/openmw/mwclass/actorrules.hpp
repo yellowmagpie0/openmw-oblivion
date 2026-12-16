@@ -1,5 +1,6 @@
 #pragma once
 
+namespace ESM { struct NPC; class RefId; struct Class; }
 namespace MWBase { class World; }
 namespace MWWorld { class Ptr; }
 
@@ -7,8 +8,11 @@ namespace MWClass
 {
     // Immutable across save changes. The class registry is process-wide,
     // so the selected rules belong to the world rather than the NPC class.
+    enum class CharacterChange { Rebuild, Race, Class, BirthSign };
+
     struct ActorRules
     {
+        void (*mRebuild)(MWBase::World&, const ESM::NPC&, const ESM::RefId&, const ESM::Class*, CharacterChange);
         float (*mWalkSpeed)(float speed, float encumbrance, float capacity, bool sneaking);
         float (*mRunSpeed)(float speed, float encumbrance, float capacity);
         float (*mJumpVelocity)(float skill, float encumbrance, float capacity, float fatigueTerm);

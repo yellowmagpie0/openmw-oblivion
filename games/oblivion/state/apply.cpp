@@ -1,3 +1,4 @@
+#include <games/oblivion/world/playerstate.hpp>
 #include <games/oblivion/scripts/luarules.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
@@ -782,10 +783,10 @@ namespace MWWorld
             if (preparedPlayerRecord)
                 mPlayer->set(preparedPlayerRecord->commit());
             mPlayer->setBirthSign(preparedBirthSign);
-            mPlayer->setOblivionCharacterGenerationFlags(state.mPlayer.mCharacterGenerationFlags);
+            Oblivion::playerState(*mPlayer).setCharacterGenerationFlags(state.mPlayer.mCharacterGenerationFlags);
         }
 
-        mPlayer->swapOblivionCharacterGenerationState(preparedCharacterGeneration);
+        Oblivion::playerState(*mPlayer).swapCharacterGenerationState(preparedCharacterGeneration);
         mPlayer->setCell(&playerCell);
         const Ptr player = getPlayerPtr();
         player.getRefData().setPosition(state.mPlayer.mPosition);

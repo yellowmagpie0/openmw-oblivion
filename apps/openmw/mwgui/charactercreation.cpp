@@ -340,8 +340,8 @@ namespace MWGui
 
     void CharacterCreation::onReviewDialogDone(WindowBase* parWindow)
     {
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-            MWBase::Environment::get().getWorld()->getPlayer().markOblivionCharacterGeneration(0x10);
+        if (auto* session = MWBase::Environment::get().getWorld()->getPlayer().session())
+            session->reviewCompleted();
         MWBase::Environment::get().getWindowManager()->removeDialog(std::move(mReviewDialog));
         MWBase::Environment::get().getWindowManager()->popGuiMode();
     }

@@ -39,11 +39,13 @@ namespace MWWorld
     struct SceneRules;
     struct BindingRules;
     struct VisualAbilityRules;
+    struct PlayerSession;
     struct PlayerActions;
     struct ContentSetup
     {
         MWPhysics::KnockbackView (*mKnockback)(World&) = nullptr;
         const MWClass::ActorRules* mClassRules = nullptr;
+        std::unique_ptr<PlayerSession> (*mCreatePlayerSession)() = nullptr;
         const PlayerActions* mPlayerActions = nullptr;
         MWMechanics::PlaybackFactory mPlayback = nullptr;
         const VisualAbilityRules* mVisualAbilities = nullptr;

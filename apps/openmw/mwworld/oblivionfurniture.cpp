@@ -373,7 +373,8 @@ namespace MWWorld
         const auto pitch = actor.getRefData().getPosition().rot[0] + look.x();
         const float entryYaw = index == 1 ? resources.mIdleYaw : resources.mEntryYaw;
         rotateObject(actor, osg::Vec3f(pitch, 0, seat.mPlacement.rot[2] + entryYaw + (finished ? osg::PIf : 0)));
-        mPlayer->consumeOblivionJumpRequest(); mPlayer->consumeOblivionCastRequest();
+        if (auto* session = mPlayer->session())
+            session->discardRequests();
         if (finished)
         {
             activeSnapshot()->mNativePlayerFurniture.reset(); mOblivionFurnitureResources.reset();

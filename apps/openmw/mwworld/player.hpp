@@ -2,7 +2,7 @@
 #define GAME_MWWORLD_PLAYER_H
 
 #include <map>
-#include <type_traits>
+#include <memory>
 
 #include "../mwworld/livecellref.hpp"
 
@@ -10,7 +10,6 @@
 
 #include <components/esm/attr.hpp>
 #include <components/esm/refid.hpp>
-#include <components/esm4/charactergenstate.hpp>
 #include <components/esm3/loadnpc.hpp>
 #include <components/esm3/loadskil.hpp>
 
@@ -27,6 +26,17 @@ namespace Loading
 
 namespace MWWorld
 {
+    // Owned by the player so that replacing the player during a staged load
+    // also replaces its private state. No session allocation for TES3.
+    struct PlayerSession
+    {
+        virtual ~PlayerSession() = default;
+        virtual void clear() noexcept = 0;
+        virtual void discardRequests() noexcept = 0;
+        virtual void nameChanged() noexcept = 0;
+        virtual void reviewCompleted() noexcept = 0;
+    };
+
     class CellStore;
     class ConstPtr;
 
@@ -56,13 +66,13 @@ namespace MWWorld
         std::map<ESM::RefId, float> mSaveAttributes;
 
         bool mJumping;
-        bool mOblivionJumpRequested = false;
-        bool mOblivionCastRequested = false;
-        std::uint8_t mOblivionCharacterGenerationFlags = 0;
-        std::optional<ESM4::CharacterGenerationState> mOblivionCharacterGeneration;
+        std::unique_ptr<PlayerSession> mSession;
 
     public:
-        Player(const ESM::NPC* player);
+        Player(const ESM::NPC* player, std::unique_ptr<PlayerSession> session = {});
+
+        PlayerSession* session() noexcept { return mSession.get(); }
+        const PlayerSession* session() const noexcept { return mSession.get(); }
 
         void saveStats();
         void restoreStats();
@@ -87,23 +97,6 @@ namespace MWWorld
 
         void setBirthSign(const ESM::RefId& sign);
         const ESM::RefId& getBirthSign() const;
-        void markOblivionCharacterGeneration(std::uint8_t flag) { mOblivionCharacterGenerationFlags |= flag; }
-        void setOblivionCharacterGenerationFlags(std::uint8_t flags) { mOblivionCharacterGenerationFlags = flags; }
-        std::uint8_t getOblivionCharacterGenerationFlags() const { return mOblivionCharacterGenerationFlags; }
-
-        const std::optional<ESM4::CharacterGenerationState>& getOblivionCharacterGenerationState() const
-        { return mOblivionCharacterGeneration; }
-        void setOblivionCharacterGenerationState(std::optional<ESM4::CharacterGenerationState> state)
-        {
-            if (state) state->validate();
-            mOblivionCharacterGeneration.swap(state);
-        }
-        void swapOblivionCharacterGenerationState(std::optional<ESM4::CharacterGenerationState>& state) noexcept
-        {
-            static_assert(std::is_nothrow_swappable_v<std::optional<ESM4::CharacterGenerationState>>);
-            mOblivionCharacterGeneration.swap(state);
-        }
-
         void setDrawState(MWMechanics::DrawState state);
         MWMechanics::DrawState getDrawState(); /// \todo constness
 
@@ -119,22 +112,6 @@ namespace MWWorld
 
         void setJumping(bool jumping);
         bool getJumping() const;
-
-        void requestOblivionCast() { mOblivionCastRequested = true; }
-        bool consumeOblivionCastRequest()
-        {
-            const bool requested = mOblivionCastRequested;
-            mOblivionCastRequested = false;
-            return requested;
-        }
-
-        void requestOblivionJump() { mOblivionJumpRequested = true; }
-        bool consumeOblivionJumpRequest()
-        {
-            const bool requested = mOblivionJumpRequested;
-            mOblivionJumpRequested = false;
-            return requested;
-        }
 
         /// Checks all nearby actors to see if anyone has an aipackage against you
         bool isInCombat();

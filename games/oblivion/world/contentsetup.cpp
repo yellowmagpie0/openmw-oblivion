@@ -1,3 +1,4 @@
+#include "playerstate.hpp"
 #include "../mechanics/classrules.hpp"
 #include <apps/openmw/mwphysics/knockbackview.hpp>
 #include "../input/playeractions.hpp"
@@ -50,6 +51,9 @@ namespace MWWorld
             return service ? service->knockbackView(world.getPlayerPtr()) : MWPhysics::KnockbackView{};
         };
         setup.mClassRules = &Oblivion::classRules();
+        setup.mCreatePlayerSession = []() -> std::unique_ptr<PlayerSession> {
+            return std::make_unique<Oblivion::PlayerState>();
+        };
         setup.mPlayerActions = &Oblivion::playerActions();
         setup.mPlayback = &Oblivion::makePlayback;
         setup.mVisualAbilities = &scriptedVisualAbilities();

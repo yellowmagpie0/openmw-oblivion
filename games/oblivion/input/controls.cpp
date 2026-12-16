@@ -1,3 +1,4 @@
+#include <games/oblivion/world/playerstate.hpp>
 #include "controls.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -29,11 +30,11 @@ namespace Oblivion
         rules.mBlockLabel = "#{OMWControls:Block_name}";
         rules.mImmediate[MWInput::A_Jump] = [] {
             if (enabled("playerjumping"))
-                MWBase::Environment::get().getWorld()->getPlayer().requestOblivionJump();
+                Oblivion::playerState(MWBase::Environment::get().getWorld()->getPlayer()).requestJump();
         };
         rules.mImmediate[MWInput::A_ToggleSpell] = [] {
             if (enabled("playermagic"))
-                MWBase::Environment::get().getWorld()->getPlayer().requestOblivionCast();
+                Oblivion::playerState(MWBase::Environment::get().getWorld()->getPlayer()).requestCast();
         };
         rules.mTrace[MWInput::A_Jump] = [](float previous, float current) {
             const auto input = MWBase::Environment::get().getInputManager();

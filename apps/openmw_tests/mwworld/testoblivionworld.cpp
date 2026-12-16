@@ -1,3 +1,4 @@
+#include <games/oblivion/world/playerstate.hpp>
 #include <games/oblivion/scene/rules.hpp>
 #include <games/oblivion/input/controls.hpp>
 #include <games/oblivion/mechanics/actors.hpp>
@@ -5410,12 +5411,12 @@ namespace
         EXPECT_THROW(world.replaceOblivionPlayerCharacter(invalid, {}, nullptr, 2), std::invalid_argument);
         EXPECT_THROW(world.replaceOblivionPlayerCharacter(proposed, {}, nullptr, 0x80), std::invalid_argument);
         EXPECT_EQ(world.getPlayerPtr().get<ESM::NPC>()->mBase->mRace, beforeMetadata.mRace);
-        EXPECT_EQ(world.getPlayer().getOblivionCharacterGenerationFlags(), 0);
+        EXPECT_EQ(Oblivion::playerState(world.getPlayer()).getCharacterGenerationFlags(), 0);
         EXPECT_EQ(service.findActorValues(actor), nullptr);
         EXPECT_EQ(service.findActorLife(actor), nullptr);
         ASSERT_TRUE(world.replaceOblivionPlayerCharacter(proposed, {}, nullptr, 2));
         EXPECT_EQ(world.getPlayerPtr().get<ESM::NPC>()->mBase->mRace, proposed.mRace);
-        EXPECT_EQ(world.getPlayer().getOblivionCharacterGenerationFlags(), 2);
+        EXPECT_EQ(Oblivion::playerState(world.getPlayer()).getCharacterGenerationFlags(), 2);
         EXPECT_EQ(service.getPlayerValue(8), 90);
         EXPECT_EQ(service.getPlayerValue(9), 60);
         EXPECT_EQ(service.getPlayerValue(10), 170);
@@ -5432,7 +5433,7 @@ namespace
         store.getWritable<ESM4::BirthSign>().insertStatic(sign, ESM::FormKey::content("headless.esm", 0x814));
         ASSERT_TRUE(world.replaceOblivionPlayerCharacter(proposed, sign.mId, nullptr, 8));
         EXPECT_EQ(world.getPlayer().getBirthSign(), ESM::RefId(sign.mId));
-        EXPECT_EQ(world.getPlayer().getOblivionCharacterGenerationFlags(), 10);
+        EXPECT_EQ(Oblivion::playerState(world.getPlayer()).getCharacterGenerationFlags(), 10);
         EXPECT_EQ(service.getPlayerValue(5), 70);
         EXPECT_EQ(service.getPlayerValue(8), 130); // Existing Health damage survives.
         EXPECT_EQ(service.getPlayerValue(10), 195);
@@ -5444,7 +5445,7 @@ namespace
         EXPECT_EQ(*service.findActorValues(actor), before);
         EXPECT_EQ(world.getPlayerPtr().get<ESM::NPC>()->mBase, record);
         EXPECT_EQ(world.getPlayer().getBirthSign(), ESM::RefId(sign.mId));
-        EXPECT_EQ(world.getPlayer().getOblivionCharacterGenerationFlags(), 10);
+        EXPECT_EQ(Oblivion::playerState(world.getPlayer()).getCharacterGenerationFlags(), 10);
         ASSERT_TRUE(world.replaceOblivionPlayerCharacter(proposed, sign.mId, nullptr, 0));
         EXPECT_EQ(*service.findActorValues(actor), before); // No duplicated grant.
         ASSERT_TRUE(world.replaceOblivionPlayerCharacter(proposed, {}, nullptr, 0));
@@ -5489,11 +5490,11 @@ namespace
         EXPECT_THROW(world.replaceOblivionPlayerCharacter(proposed, {}, &malformed, 4), std::invalid_argument);
         EXPECT_EQ(*service.findActorValues(actor), beforeCustom);
         EXPECT_EQ(store.get<ESM::Class>().search(nextClass), nullptr);
-        EXPECT_EQ(world.getPlayer().getOblivionCharacterGenerationFlags(), 10);
+        EXPECT_EQ(Oblivion::playerState(world.getPlayer()).getCharacterGenerationFlags(), 10);
         ASSERT_TRUE(world.replaceOblivionPlayerCharacter(proposed, {}, &custom, 4));
         EXPECT_EQ(world.getPlayerPtr().get<ESM::NPC>()->mBase->mClass, nextClass);
         ASSERT_NE(store.get<ESM::Class>().search(nextClass), nullptr);
-        EXPECT_EQ(world.getPlayer().getOblivionCharacterGenerationFlags(), 14);
+        EXPECT_EQ(Oblivion::playerState(world.getPlayer()).getCharacterGenerationFlags(), 14);
         EXPECT_EQ(service.getPlayerValue(8), 80);
         EXPECT_FALSE(service.takeNextDeathEvent());
         MWWorld::World legacy(nullptr, -1, "", {}, ESM::GameProfile::Morrowind);
@@ -5696,7 +5697,7 @@ namespace
         ASSERT_EQ(service.findActorValues(actor)->mPassiveAbilities->size(), 1);
         EXPECT_EQ(service.getPlayerValue(8), 90);
         EXPECT_EQ(service.getPlayerValue(9), 85);
-        EXPECT_EQ(world.getPlayer().getOblivionCharacterGenerationFlags(), 0);
+        EXPECT_EQ(Oblivion::playerState(world.getPlayer()).getCharacterGenerationFlags(), 0);
         ASSERT_TRUE(world.requestOblivionResourceCurrent(world.getPlayerPtr(), 9, 55));
         const auto values = *service.findActorValues(actor);
         ASSERT_NO_THROW(actors.addActor(world.getPlayerPtr(), Oblivion::actorRules()));
