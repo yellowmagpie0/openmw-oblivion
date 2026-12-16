@@ -11,4 +11,4 @@ add_library(oblivion-obscript STATIC
     scda.cpp scda.hpp
     vm.cpp vm.hpp
 )
-target_link_libraries(oblivion-obscript PUBLIC components)
+target_link_libraries(oblivion-obscript PUBLIC components oblivion-conditions)

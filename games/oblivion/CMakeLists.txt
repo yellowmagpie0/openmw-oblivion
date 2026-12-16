@@ -1,7 +1,6 @@
 add_library(oblivion-resources STATIC
     rules/actorclock.cpp
     rules/actorclock.hpp
-    rules/aiconditions.cpp
     rules/combatmagicprofile.cpp
     rules/combatmagicprofile.hpp
     rules/aiselection.cpp
@@ -27,7 +26,7 @@ add_library(oblivion-resources STATIC
     ui/oblivionui.cpp
     ui/oblivionui.hpp
 )
-target_link_libraries(oblivion-resources PUBLIC components)
+target_link_libraries(oblivion-resources PUBLIC components oblivion-conditions)
 
 if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
     add_library(oblivion-session STATIC

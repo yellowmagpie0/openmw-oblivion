@@ -684,6 +684,7 @@ if (BUILD_OPENMW OR BUILD_OPENMW_TESTS)
 endif()
 
 if (BUILD_ESMTOOL OR (BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS OR BUILD_COMPONENTS_TESTS)
+    add_subdirectory(games/oblivion/rules)
     add_subdirectory(games/oblivion/obscript)
 endif()
 
