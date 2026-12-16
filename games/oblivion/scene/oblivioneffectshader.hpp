@@ -15,6 +15,9 @@ namespace MWRender
     // membrane shaders explicitly rather than substituting an actor glow.
     void validateOblivionParticleShader(const ESM4::EffectShader& shader);
 
+    // Player PMS extracts only the particle layer. False means there is no layer to schedule.
+    [[nodiscard]] bool validateOblivionPlayerParticles(const ESM4::EffectShader& shader);
+
     // One instance per model and stable shader identity. Simulation time comes
     // from the world, never the render clock (menus must pause the effect).
     // Recreated models reconstruct the emitter from its saved elapsed time.

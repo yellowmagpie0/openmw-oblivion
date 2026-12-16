@@ -285,6 +285,18 @@ namespace MWRender
         validateParticleData(shader);
     }
 
+    bool validateOblivionPlayerParticles(const ESM4::EffectShader& shader)
+    {
+        // Some membrane effects (e.g. effectFireShield at Kvatch) include the
+        // particle fields but leave ICO2 empty without setting NoParticles.
+        if (shader.mData && ((shader.mData->mFlags & ESM4::EffectShaderData::NoParticles)
+            || (!(shader.mData->mFlags & ESM4::EffectShaderData::NoMembrane)
+                && (!shader.mData->mParticles || shader.mParticleTexture.empty()))))
+            return false;
+        validateParticleData(shader);
+        return true;
+    }
+
     static void advanceParticles(osg::Group& model, std::string_view identity, const ESM4::EffectShader& shader,
         Resource::ResourceSystem& resources, double elapsed, double seconds)
     {

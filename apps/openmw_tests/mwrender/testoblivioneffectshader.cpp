@@ -287,6 +287,25 @@ namespace
         EXPECT_TRUE(traversal.isValid());
     }
 
+    TEST(OblivionEffectShader, PlayerSkipsMembraneWithoutParticleTextureButValidatesEmitters)
+    {
+        auto shader = fire();
+        shader.mData->mFlags = 0;
+        EXPECT_TRUE(MWRender::validateOblivionPlayerParticles(shader));
+        shader.mParticleTexture.clear();
+        EXPECT_FALSE(MWRender::validateOblivionPlayerParticles(shader));
+        EXPECT_THROW(MWRender::validateOblivionParticleShader(shader), std::invalid_argument);
+        shader.mData->mFlags = ESM4::EffectShaderData::NoMembrane;
+        EXPECT_THROW((void)MWRender::validateOblivionPlayerParticles(shader), std::invalid_argument);
+
+        shader = fire();
+        shader.mData->mFlags = 0;
+        shader.mData->mParticles->mLifetime = 0;
+        EXPECT_THROW((void)MWRender::validateOblivionPlayerParticles(shader), std::invalid_argument);
+        shader.mData->mParticles.reset();
+        EXPECT_FALSE(MWRender::validateOblivionPlayerParticles(shader));
+    }
+
     TEST(OblivionEffectShader, RejectsUnsupportedVisualsAndInvalidNumericalDataBeforeAttachment)
     {
         auto shader = fire(); EXPECT_NO_THROW(MWRender::validateOblivionParticleShader(shader));

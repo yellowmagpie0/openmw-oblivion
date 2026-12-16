@@ -3349,11 +3349,10 @@ namespace MWWorld
             }
             else
             {
-                if (player && record->mData)
+                if (player)
                 {
-                    auto particles = *record;
-                    particles.mData->mFlags |= ESM4::EffectShaderData::NoMembrane;
-                    MWRender::validateOblivionParticleShader(particles);
+                    if (!MWRender::validateOblivionPlayerParticles(*record))
+                        return std::int64_t(0);
                 }
                 else
                     MWRender::validateOblivionParticleShader(*record);
