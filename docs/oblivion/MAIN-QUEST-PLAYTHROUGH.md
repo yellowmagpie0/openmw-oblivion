@@ -176,3 +176,11 @@ Saved on Burd’s second line. Lost one advancing guard in burd02 and another in
 The standard entry verifier passed all save checks but expected a crossing in the abandoned first attempt. Local party.py checked burd02 through the six lines, replies and spawn, and burd05 from line three through the replies, spawn, gate and stage 35. Saves were burd01 Muster, burd02 Speech, burd05 Party and burd06 Returned. All six NPCs remained alive, three on each side.
 
 Resume at burd05 Party (`4e81271a4b5f9e4eecb902c29589bf6118445c61455ef01faa4b43c9f2919507`). Cross the broken bridge and reach the Fury Spike.
+
+## Fury Spike
+
+Retried after guard losses at the bridge. Waiting restored the escorts’ health. Followed them down to the scamp below the bridge, then crossed to the ridge. Seven deferred Spiddal plant casts in burd10, the same gap as Kvatch. A turret projectile saved in flight hit terrain after restart. That branch lost guards. Resumed from burd10 Turret before the shot and kept all three alive on the climb into the tower.
+
+The standard verify_bruma_gate_tower.py passed on burd05 Party, burd10 Turn and Flight, burd11 log, burd12 Tower and burd13 TowerReload. The projectile test was a separate branch. All four bridge enemies died, the rear guard stayed behind and three companions entered the tower at distinct positions.
+
+Resume at burd12 Tower (`33821b25874a5b2999e33bda38390cb4c6a937959bf28fc551443c9c22afd315`). Clear the lower chamber and take the north door into the Rending Halls.
