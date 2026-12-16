@@ -24,7 +24,7 @@
 #include <components/esm4/physicalcombat.hpp>
 #include <components/esm4/physicalblendsettings.hpp>
 #include <components/esm/formkey.hpp>
-#include <components/esm/gameprofile.hpp>
+#include "actorgeometry.hpp"
 #include <components/misc/constants.hpp>
 #include <components/nif/niftypes.hpp>
 
@@ -329,7 +329,7 @@ namespace MWPhysics
     {
     public:
         PhysicsSystem(Resource::ResourceSystem* resourceSystem, osg::ref_ptr<osg::Group> parentNode,
-            ESM::GameProfile profile = ESM::GameProfile::Morrowind);
+            ActorGeometry geometry = {});
         virtual ~PhysicsSystem();
 
         Resource::BulletShapeManager* getShapeManager();
@@ -712,6 +712,7 @@ namespace MWPhysics
         void reportStats(unsigned int frameNumber, osg::Stats& stats) const;
         void reportCollision(const btVector3& position, const btVector3& normal);
 
+        const ActorGeometry mActorGeometry;
         float mPhysicsDt;
         float mMinimumSlopeNormalZ;
 

@@ -211,12 +211,18 @@ TEST(GameSession, PlayerRequestsAndCharacterChoicesBelongToOneSimulation)
     const auto base = OMW::makeSession(ESM::GameProfile::Morrowind)->contentSetup();
     EXPECT_EQ(base.mClassRules, nullptr);
     EXPECT_EQ(base.mPlayerActions, nullptr);
+    EXPECT_FALSE(base.mSupportsBackendStaging);
+    EXPECT_EQ(base.mActorGeometry.mMaxSlope, Constants::sMaxSlope);
+    EXPECT_EQ(base.mActorGeometry.mFallbackNpcRadius, 0.f);
     EXPECT_EQ(base.mKnockback, nullptr);
     EXPECT_EQ(base.mCreatePlayerSession, nullptr);
 
     const auto game = OMW::makeSession(ESM::GameProfile::Oblivion)->contentSetup();
     ASSERT_NE(game.mClassRules, nullptr);
     ASSERT_NE(game.mPlayerActions, nullptr);
+    EXPECT_TRUE(game.mSupportsBackendStaging);
+    EXPECT_EQ(game.mActorGeometry.mMaxSlope, 50.f);
+    EXPECT_EQ(game.mActorGeometry.mFallbackNpcRadius, 23.f);
     ASSERT_NE(game.mKnockback, nullptr);
     ASSERT_NE(game.mCreatePlayerSession, nullptr);
     auto retained = game.mCreatePlayerSession();

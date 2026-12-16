@@ -188,11 +188,10 @@ namespace
 namespace MWPhysics
 {
     PhysicsSystem::PhysicsSystem(Resource::ResourceSystem* resourceSystem, osg::ref_ptr<osg::Group> parentNode,
-        ESM::GameProfile profile)
-        : mPhysicsDt(1.f / 60.f)
-        // The Oblivion shrine stairs include walkable faces above the TES3 limit.
-        , mMinimumSlopeNormalZ(
-              std::cos(osg::DegreesToRadians(profile == ESM::GameProfile::Oblivion ? 50.f : Constants::sMaxSlope)))
+        ActorGeometry geometry)
+        : mActorGeometry(geometry)
+        , mPhysicsDt(1.f / 60.f)
+        , mMinimumSlopeNormalZ(std::cos(osg::DegreesToRadians(geometry.mMaxSlope)))
         , mShapeManager(std::make_unique<Resource::BulletShapeManager>(resourceSystem->getVFS(),
               resourceSystem->getSceneManager(), resourceSystem->getNifFileManager(),
               Settings::cells().mCacheExpiryDelay))
@@ -205,7 +204,7 @@ namespace MWPhysics
         , mParentNode(std::move(parentNode))
     {
         if (std::getenv("OPENMW_TRACE_PLAYER_OBSTACLES"))
-            Log(Debug::Info) << "Character grounding profile: " << ESM::toString(profile)
+            Log(Debug::Info) << "Character grounding max_slope=" << geometry.mMaxSlope
                              << " minimum_slope_normal_z=" << mMinimumSlopeNormalZ;
         mResourceSystem->addResourceManager(mShapeManager.get());
 
@@ -910,11 +909,11 @@ namespace MWPhysics
         const VFS::Path::Normalized animationMesh
             = Misc::ResourceHelpers::correctActorModelPath(mesh, mResourceSystem->getVFS());
         osg::ref_ptr<const Resource::BulletShape> shape = mShapeManager->getShape(animationMesh);
-        const bool oblivion = MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion;
+        const bool allowFallback = mActorGeometry.mFallbackNpcRadius > 0.f;
 
         // Try to get shape from basic model as fallback for creatures
         if (!ptr.getClass().isNpc() && shape && shape->mCollisionBox.mExtents.length2() == 0
-            && (!oblivion || shape->mActorBounds.mExtents.length2() == 0))
+            && (!allowFallback || shape->mActorBounds.mExtents.length2() == 0))
         {
             if (animationMesh != mesh)
             {
@@ -928,11 +927,10 @@ namespace MWPhysics
         // check if Actor should spawn above water
         const bool canWaterWalk = MWMechanics::hasWaterWalking(ptr);
 
-        osg::Vec3f fallbackHalfExtents = oblivion ? Settings::game().mDefaultActorPathfindHalfExtents : osg::Vec3f{};
-        if (oblivion && ptr.getClass().isNpc())
+        osg::Vec3f fallbackHalfExtents = allowFallback ? Settings::game().mDefaultActorPathfindHalfExtents : osg::Vec3f{};
+        if (allowFallback && ptr.getClass().isNpc())
         {
-            // Oblivion humanoids can pass each other with about 46 units of lateral clearance.
-            constexpr float humanoidRadius = 23.f;
+            const float humanoidRadius = mActorGeometry.mFallbackNpcRadius;
             fallbackHalfExtents.x() = std::min(fallbackHalfExtents.x(), humanoidRadius);
             fallbackHalfExtents.y() = std::min(fallbackHalfExtents.y(), humanoidRadius);
         }

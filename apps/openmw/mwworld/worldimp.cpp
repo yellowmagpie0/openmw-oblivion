@@ -309,7 +309,7 @@ namespace MWWorld
     {
         if (mPhysics)
             throw std::logic_error("World physics is already initialized");
-        auto physics = std::make_unique<MWPhysics::PhysicsSystem>(mResourceSystem, rootNode, mGameProfile);
+        auto physics = std::make_unique<MWPhysics::PhysicsSystem>(mResourceSystem, rootNode, mContentSetup.mActorGeometry);
         if (mContentSetup.mPreparePhysics)
             mContentSetup.mPreparePhysics(*this, *physics);
         mPhysics = std::move(physics);

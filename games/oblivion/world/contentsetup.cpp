@@ -68,6 +68,10 @@ namespace MWWorld
     ContentSetup World::oblivionContentSetup()
     {
         ContentSetup setup;
+        // Shrine stairs exceed the TES3 slope limit. Humanoids need about
+        // 46 units of lateral clearance to pass one another.
+        setup.mActorGeometry = { 50.f, 23.f };
+        setup.mSupportsBackendStaging = true;
         setup.mKnockback = [](World& world) {
             auto* service = world.getOblivionCombatService();
             return service ? service->knockbackView(world.getPlayerPtr()) : MWPhysics::KnockbackView{};

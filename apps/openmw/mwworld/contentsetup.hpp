@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../mwmechanics/characterplayback.hpp"
+#include "../mwphysics/actorgeometry.hpp"
 #include <components/esm/gameprofile.hpp>
 #include <components/esm/refid.hpp>
 #include "globalvariablename.hpp"
@@ -47,6 +48,8 @@ namespace MWWorld
     struct PlayerActions;
     struct ContentSetup
     {
+        MWPhysics::ActorGeometry mActorGeometry;
+        bool mSupportsBackendStaging = false;
         MWPhysics::KnockbackView (*mKnockback)(World&) = nullptr;
         const MWClass::ActorRules* mClassRules = nullptr;
         std::unique_ptr<PlayerSession> (*mCreatePlayerSession)() = nullptr;

@@ -79,7 +79,7 @@ namespace MWWorld
                 if (config.mRoot->getChild(i)->getNodeMask() == MWRender::Mask_GUI)
                     mRoot->addChild(config.mRoot->getChild(i));
 
-            mPhysics = std::make_unique<MWPhysics::PhysicsSystem>(owner.mResourceSystem, mRoot, owner.mGameProfile);
+            mPhysics = std::make_unique<MWPhysics::PhysicsSystem>(owner.mResourceSystem, mRoot, owner.mContentSetup.mActorGeometry);
             mNavigator = config.mNavigatorSettings
                 ? DetourNavigator::makeNavigator(*config.mNavigatorSettings, owner.mUserDataPath)
                 : DetourNavigator::makeNavigatorStub();
@@ -175,7 +175,7 @@ namespace MWWorld
 
     World::PreparedBackend World::prepareBackend()
     {
-        if (mPreparedBackend || mRetainedSimulation || mGameProfile != ESM::GameProfile::Oblivion
+        if (mPreparedBackend || mRetainedSimulation || !mContentSetup.mSupportsBackendStaging
             || !mBackendConfiguration || !mPhysics || !mNavigator || !mRendering || !mProjectileManager
             || !mWeatherManager || !mWorldScene
             || !dynamic_cast<MWRender::RuntimeViewer*>(mBackendConfiguration->mViewer.get())
