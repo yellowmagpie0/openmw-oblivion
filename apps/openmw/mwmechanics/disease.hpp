@@ -8,6 +8,7 @@
 #include "../mwbase/environment.hpp"
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
+#include "../mwclass/actorrules.hpp"
 
 #include "../mwworld/class.hpp"
 #include "../mwworld/esmstore.hpp"
@@ -27,7 +28,7 @@ namespace MWMechanics
     {
         // This routine consumes TES3 disease spells, resistances and GMSTs.
         // Shared container activation must not run it against TES4 content.
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (const auto* rules = MWBase::Environment::get().getWorld()->classRules(); rules && rules->mSeparateMagic)
             return;
 
         if (!carrier.getClass().isActor() || carrier == getPlayer())
