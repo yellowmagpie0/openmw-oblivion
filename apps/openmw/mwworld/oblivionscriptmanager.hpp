@@ -260,6 +260,10 @@ namespace MWWorld
             bool mExecuted = false;
         };
 
+        static constexpr std::string_view sScriptEffectUpdate = "scripteffectupdate";
+        void addDeathItems(const ESM::FormKey& actor);
+        bool isPlayerMurder(const ESM4::RuntimeActorDeathEvent& event);
+
         World& mWorld;
         ESMStore& mStore;
         ScopedReferenceQueries* mReferenceQueries = nullptr;

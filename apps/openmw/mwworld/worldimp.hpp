@@ -1368,8 +1368,6 @@ namespace MWWorld
 
         void setActorActive(const MWWorld::Ptr& ptr, bool value) override;
     private:
-        void addOblivionDeathItems(const ESM::FormKey& actor);
-        bool isOblivionPlayerMurder(const ESM4::RuntimeActorDeathEvent& event);
         // Engaged empty Ptr means a known actor without a resident scene.
         std::optional<Ptr> oblivionActorQuerySubject(const ESM::FormKey& actor) const;
         std::optional<double> oblivionScriptSpineUp(const ESM::FormKey& actor, bool facing) const;

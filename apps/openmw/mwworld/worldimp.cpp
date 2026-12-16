@@ -6958,64 +6958,6 @@ namespace MWWorld
         return values && values->mBuoyancy ? std::max(0.f, weight - values->mBuoyancy->mMagnitude) : weight;
     }
 
-    void World::addOblivionDeathItems(const ESM::FormKey& actorKey)
-    {
-        if (actorKey == ESM::FormKey::dynamic("player", 1))
-            return;
-        const auto* life = mOblivionCombat->findActorLife(actorKey);
-        if (!life || life->mPhase != ESM4::ActorLifePhase::Dead)
-            return;
-        ESM::FormId deathItem;
-        if (const auto* npc = mStore.search<ESM4::Npc>(life->mBase))
-            deathItem = npc->mDeathItem;
-        else if (const auto* creature = mStore.search<ESM4::Creature>(life->mBase))
-            deathItem = creature->mDeathItem;
-        if (deathItem.isZeroOrUnset())
-            return;
-
-        auto actor = oblivionActorQuerySubject(actorKey).value_or(Ptr{});
-        const ESM::FormKeyResolver resolver(mContentFiles);
-        if (actor.isEmpty() && actorKey.isContent())
-        {
-            // A pending event can be restored before the corpse's cell is resident.
-            const auto* record = mStore.getFormKeyIndex().resolve(actorKey);
-            if (record && record->mParent)
-                if (const auto cell = resolver.toFormId(*record->mParent))
-                    static_cast<void>(mWorldModel.getCell(ESM::RefId(*cell)));
-            actor = oblivionActorQuerySubject(actorKey).value_or(Ptr{});
-        }
-        if (actor.isEmpty())
-            return;
-
-        const int level = actor.getClass().getCreatureStats(actor).getLevel();
-        // INAM rolls at the dying actor's level. Scripted AddItem rolls at the player's level.
-        const auto items = expandOblivionLevelledItems(mStore, {{deathItem.toUint32(), 1}}, level, mPrng);
-        for (const auto& item : items)
-            oblivionAddNativeInventoryItem(actor, resolver.toFormKey(ESM::FormId::fromUint32(item.item)), item.count);
-    }
-
-    bool World::isOblivionPlayerMurder(const ESM4::RuntimeActorDeathEvent& event)
-    {
-        const auto player = ESM::FormKey::dynamic("player", 1);
-        if (event.mKiller != player || event.mActor == player
-            || isOblivionCombatTarget(event.mActor, player).value_or(false))
-            return false;
-        const auto base = getOblivionReferenceBaseKey(event.mActor);
-        if (!base || !mStore.search<ESM4::Npc>(*base))
-            return false;
-        const auto factions = getOblivionReferenceFactions(event.mActor);
-        if (!factions.empty() && std::ranges::all_of(factions, [&](const auto& entry) {
-                const auto* faction = mStore.get<ESM4::Faction>().search(ESM::FormId::fromUint32(entry.faction));
-                return faction && faction->has(ESM4::FactionFlag::Evil);
-            }))
-            return false;
-        const auto victim = oblivionActorQuerySubject(event.mActor);
-        if (!victim || victim->isEmpty())
-            return false;
-        const auto score = MWMechanics::oblivionPlayerFightScore(*this, *victim);
-        return score && *score <= 0;
-    }
-
     bool World::dispatchOblivionActivation(const Ptr& ptr, const Ptr& actor)
     {
         return mGameProfile == ESM::GameProfile::Oblivion && mOblivionScriptManager

@@ -1,6 +1,23 @@
 #include <apps/openmw/mwworld/oblivionscriptmanager.hpp>
 
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/mechanicsmanager.hpp>
+#include <apps/openmw/mwbase/soundmanager.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
+#include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <apps/openmw/mwmechanics/oblivionplayerhostility.hpp>
+#include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/inventorystore.hpp>
+#include <apps/openmw/mwworld/obliviongate.hpp>
+#include <apps/openmw/mwworld/oblivionlevelled.hpp>
+#include <apps/openmw/mwworld/scene.hpp>
+#include <apps/openmw/mwphysics/physicssystem.hpp>
+#include <components/esm4/loadcrea.hpp>
+#include <components/esm4/loadnpc.hpp>
+#include <components/esm4/loaddoor.hpp>
+#include <components/esm4/loadspel.hpp>
+#include <components/esm4/referenceflags.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm4/loadfact.hpp>
@@ -25,10 +42,10 @@ namespace MWWorld
                 // Consumption precedes loot and callback execution. Callback-created
                 // deaths append behind existing work; callback saves cannot
                 // replay this event after a restart.
-                mWorld.addOblivionDeathItems(event->mActor);
+                addDeathItems(event->mActor);
                 if (event->mKiller == ESM::FormKey::dynamic("player", 1) && event->mKiller != event->mActor)
                     mWorld.recordOblivionPlayerFactionOffense(event->mActor, ESM4::FactionFlag::PlayerMurder);
-                if (mWorld.isOblivionPlayerMurder(*event))
+                if (isPlayerMurder(*event))
                     notifyPlayerMurder();
                 const bool handled = dispatchObjectEvent(
                     event->mActor, "ondeath", event->mKiller);
@@ -43,5 +60,241 @@ namespace MWWorld
             throw;
         }
         mWorld.mDispatchingOblivionDeathEvents = false;
+    }
+
+    void OblivionScriptManager::addDeathItems(const ESM::FormKey& actorKey)
+    {
+        if (actorKey == ESM::FormKey::dynamic("player", 1))
+            return;
+        const auto* life = mWorld.mOblivionCombat->findActorLife(actorKey);
+        if (!life || life->mPhase != ESM4::ActorLifePhase::Dead)
+            return;
+        ESM::FormId deathItem;
+        if (const auto* npc = mStore.search<ESM4::Npc>(life->mBase))
+            deathItem = npc->mDeathItem;
+        else if (const auto* creature = mStore.search<ESM4::Creature>(life->mBase))
+            deathItem = creature->mDeathItem;
+        if (deathItem.isZeroOrUnset())
+            return;
+
+        auto actor = mWorld.oblivionActorQuerySubject(actorKey).value_or(Ptr{});
+        const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
+        if (actor.isEmpty() && actorKey.isContent())
+        {
+            // A pending event can be restored before the corpse's cell is resident.
+            const auto* record = mStore.getFormKeyIndex().resolve(actorKey);
+            if (record && record->mParent)
+                if (const auto cell = resolver.toFormId(*record->mParent))
+                    static_cast<void>(mWorld.mWorldModel.getCell(ESM::RefId(*cell)));
+            actor = mWorld.oblivionActorQuerySubject(actorKey).value_or(Ptr{});
+        }
+        if (actor.isEmpty())
+            return;
+
+        const int level = actor.getClass().getCreatureStats(actor).getLevel();
+        // INAM rolls at the dying actor's level. Scripted AddItem rolls at the player's level.
+        const auto items = expandOblivionLevelledItems(mStore, {{deathItem.toUint32(), 1}}, level, mWorld.mPrng);
+        for (const auto& item : items)
+            mWorld.oblivionAddNativeInventoryItem(actor, resolver.toFormKey(ESM::FormId::fromUint32(item.item)), item.count);
+    }
+
+    bool OblivionScriptManager::isPlayerMurder(const ESM4::RuntimeActorDeathEvent& event)
+    {
+        const auto player = ESM::FormKey::dynamic("player", 1);
+        if (event.mKiller != player || event.mActor == player
+            || mWorld.isOblivionCombatTarget(event.mActor, player).value_or(false))
+            return false;
+        const auto base = mWorld.getOblivionReferenceBaseKey(event.mActor);
+        if (!base || !mStore.search<ESM4::Npc>(*base))
+            return false;
+        const auto factions = mWorld.getOblivionReferenceFactions(event.mActor);
+        if (!factions.empty() && std::ranges::all_of(factions, [&](const auto& entry) {
+                const auto* faction = mStore.get<ESM4::Faction>().search(ESM::FormId::fromUint32(entry.faction));
+                return faction && faction->has(ESM4::FactionFlag::Evil);
+            }))
+            return false;
+        const auto victim = mWorld.oblivionActorQuerySubject(event.mActor);
+        if (!victim || victim->isEmpty())
+            return false;
+        const auto score = MWMechanics::oblivionPlayerFightScore(mWorld, *victim);
+        return score && *score <= 0;
+    }
+
+    void OblivionScriptManager::update(double secondsPassed)
+    {
+        requireMutableRuntime();
+        if (!mWorld.mSnapshots.mActive)
+        {
+            try
+            {
+                mWorld.mSnapshots.mActive
+                    = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+            }
+            catch (const std::exception& error)
+            {
+                Log(Debug::Error) << "TES4 runtime-state capture failed during script update: " << error.what();
+                throw;
+            }
+        }
+        // Script commands keep reference identities immutable; insertion and
+        // save/restore can replace their vector. Every consumer validates the
+        // borrowed view before use, just like the low-process AI batch.
+        ScopedReferenceQueries queries(*this);
+        updateEffectVisuals(std::max(0.0, secondsPassed));
+        mWorld.mLastOblivionScriptSeconds = secondsPassed;
+        if (secondsPassed > 0 && (mElapsed == 0 || std::floor(mElapsed * 4) != std::floor((mElapsed + secondsPassed) * 4)))
+            discoverMapMarkers();
+        mElapsed += secondsPassed;
+        for (auto speech = mNativeSpeech.begin(); speech != mNativeSpeech.end();)
+        {
+            NativeSpeech& current = speech->second;
+            current.mRemaining -= std::max(0.0, secondsPassed);
+            if (current.mRemaining > 0)
+            {
+                ++speech;
+                continue;
+            }
+            const Ptr speaker = ptrFor(speech->first);
+            if (++current.mIndex >= current.mResponses.size() || speaker.isEmpty())
+            {
+                speech = mNativeSpeech.erase(speech);
+                continue;
+            }
+            const auto& [file, duration] = current.mResponses[current.mIndex];
+            current.mRemaining = duration;
+            MWBase::Environment::get().getSoundManager()->say(speaker, VFS::Path::Normalized(file));
+            showSpeechSubtitle(current.mInfo, current.mIndex, speaker);
+            ++speech;
+        }
+        ++mObjectUpdate;
+        updateConversations();
+        runScheduledEvents();
+
+        const auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
+        const bool gameMode = !windows || !windows->isGuiMode();
+        if (gameMode && secondsPassed > 0)
+        {
+            const auto abilities = playerScriptedAbilities();
+            for (const auto& key : abilities)
+            {
+                const auto* ability = mStore.search<ESM4::Spell>(key);
+                if (!ability || ability->mEffects.size() != 1 || !ability->mEffects.front().mScriptEffect)
+                    continue;
+                const auto& script = ability->mEffects.front().mScriptEffect->mScript;
+                if (supportsUpdatingEffect(script))
+                {
+                    const auto player = keyFor(mWorld.getPlayerPtr());
+                    execute(mScripts.at(script), player, player, sScriptEffectUpdate, player);
+                }
+            }
+            updateTimedEffects(secondsPassed);
+            updateInactiveQuestActors();
+        }
+        const auto frameEvent = gameMode ? "gamemode" : "menumode";
+        const auto persistentReference = [](const Ptr& ptr) {
+            const auto& ref = ptr.getCellRef();
+            const auto* placed = ref.getNativeReference();
+            const auto* actor = ref.getNativeActor();
+            const auto flags = placed ? placed->mFlags : actor ? actor->mFlags : 0;
+            return (flags & ESM4::Rec_Persistent) && !(flags & ESM4::Rec_Deleted);
+        };
+        std::vector<Ptr> objects;
+        for (CellStore* cell : mWorld.mWorldScene->getActiveCells())
+            cell->forEach([&](const Ptr& ptr) {
+                if (ptr.isEmpty() || ptr.mRef->isDeleted())
+                    return true;
+                if ((ptr.getRefData().isEnabled() || (gameMode && persistentReference(ptr)))
+                    && (scriptFor(ptr) || (ptr.getClass().isActor() && levelledPlacementScript(keyFor(ptr)))))
+                    objects.push_back(ptr);
+                return true;
+            });
+        std::sort(objects.begin(), objects.end(), [&](const Ptr& left, const Ptr& right) {
+            return keyFor(left) < keyFor(right);
+        });
+        for (const Ptr& ptr : objects)
+        {
+            if (ptr.mRef->isDeleted())
+                continue;
+            if (!ptr.getRefData().isEnabled())
+            {
+                // Persistent references can enable themselves from GameMode before joining the scene.
+                if (gameMode && persistentReference(ptr))
+                    dispatchObjectEvent(ptr, frameEvent);
+                continue;
+            }
+            if (ptr.getType() == ESM::REC_DOOR4
+                && (ptr.get<ESM4::Door>()->mBase->mDoorFlags & ESM4::Door::Flag_OblivionGate))
+            {
+                const auto gate = keyFor(ptr);
+                const auto* state = std::as_const(*this).referenceState(gate);
+                if (state && needsOblivionGateCollapse(*state))
+                {
+                    // The gate's Unequip sequence owns the collapse and its sound key.
+                    const bool played = MWBase::Environment::get().getMechanicsManager()->playAnimationGroup(
+                        ptr, "unequip", 1, 1, true);
+                    persistAnimationState(gate, "unequip", 1, played, true);
+                    trace("gate-collapse ref=" + gate.serialize() + " played=" + (played ? "true" : "false"));
+                }
+            }
+            dispatchObjectEvent(ptr, "onload");
+            if (!ptr.getRefData().isEnabled() || ptr.mRef->isDeleted())
+                continue;
+            dispatchObjectEvent(ptr, frameEvent);
+            if (!ptr.getRefData().isEnabled() || ptr.mRef->isDeleted())
+                continue;
+            const auto program = scriptFor(ptr);
+            if (!program)
+                continue;
+            for (std::string_view event : { "ontrigger", "ontriggeractor" })
+            {
+                if (!ptr.getRefData().isEnabled() || ptr.mRef->isDeleted())
+                    break;
+                if (std::none_of(program->mEntryPoints.begin(), program->mEntryPoints.end(),
+                        [&](const auto& entry) { return Misc::StringUtils::ciEqual(entry.mEvent, event); }))
+                    continue;
+                // Snapshot actor contacts per event. A handler can move the actor
+                // or disable the volume before a second handler runs.
+                auto overlapping = mWorld.mPhysics->getTriggerActors(ptr);
+                std::sort(overlapping.begin(), overlapping.end(), [&](const Ptr& left, const Ptr& right) {
+                    return keyFor(left) < keyFor(right);
+                });
+                for (const Ptr& actor : overlapping)
+                {
+                    if (!ptr.getRefData().isEnabled() || ptr.mRef->isDeleted())
+                        break;
+                    if (!actor.isEmpty() && actor.isInCell() && actor.getRefData().isEnabled() && !actor.mRef->isDeleted())
+                        dispatchObjectEvent(ptr, event, actor);
+                }
+            }
+        }
+        // Object scripts publish their targets before quest scripts inspect them.
+        for (const auto& [questKey, scriptKey] : mQuestScripts)
+        {
+            const auto quest = mQuests.find(questKey);
+            const auto program = mScripts.find(scriptKey);
+            if (quest != mQuests.end() && quest->second.mRunning && program != mScripts.end())
+                execute(program->second, questKey, questKey, frameEvent);
+        }
+
+        const Ptr player = mWorld.getPlayerPtr();
+        if (!player.isEmpty())
+        {
+            // Inventory scripts run under the same physical item's identity
+            // after pickup. A callback may remove a later item in this list.
+            std::vector<ESM::FormKey> owners;
+            for (const auto& item : player.getClass().getInventoryStore(player))
+            {
+                if (const auto& owner = item.getCellRef().getNativeScriptOwner(); !owner.isNull())
+                    owners.push_back(owner);
+            }
+            std::sort(owners.begin(), owners.end());
+            for (const auto& owner : owners)
+                dispatchInventoryEvent(player, ptrFor(owner), frameEvent, {});
+        }
+        // Instantaneous hits are observable through this script frame only.
+        if (gameMode && mWorld.mSnapshots.mActive)
+            for (auto& reference : mWorld.mSnapshots.mActive->mReferences)
+                std::erase_if(reference.mCustomState, [](const auto& item) { return item.first.starts_with("obscript.hit."); });
+        writeRuntimeReport();
     }
 }
