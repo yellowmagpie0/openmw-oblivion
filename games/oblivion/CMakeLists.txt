@@ -72,6 +72,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/combatselection.cpp
         mechanics/combatselection.hpp
         mechanics/physicalcontact.cpp
+        mechanics/services.cpp
+        mechanics/services.hpp
         mechanics/brewing.cpp
         mechanics/brewing.hpp
         mechanics/classrules.cpp

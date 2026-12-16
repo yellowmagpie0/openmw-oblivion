@@ -1,7 +1,7 @@
 #include "merchantrepair.hpp"
 
 #include <components/esm3/loadgmst.hpp>
-#include <components/esm4/inventorymechanics.hpp>
+#include "../mwmechanics/servicerules.hpp"
 #include <components/settings/values.hpp>
 
 #include <MyGUI_Button.h>
@@ -59,6 +59,7 @@ namespace MWGui
         int categories = MWWorld::ContainerStore::Type_Weapon | MWWorld::ContainerStore::Type_Armor;
         std::vector<std::tuple<std::string, int, MWWorld::Ptr>> items;
 
+        const auto* services = MWClass::itemRules().mServices;
         for (MWWorld::ContainerStoreIterator iter(store.begin(categories)); iter != store.end(); ++iter)
         {
             if (iter->getClass().hasItemHealth(*iter))
@@ -69,19 +70,21 @@ namespace MWGui
                     continue;
 
                 int basePrice = iter->getClass().getValue(*iter);
-                float fRepairMult = MWBase::Environment::get()
-                                        .getESMStore()
-                                        ->get<ESM::GameSetting>()
-                                        .find("fRepairMult")
-                                        ->mValue.getFloat();
+                int x;
+                if (services)
+                    x = services->mRepairCost(basePrice, durability, maxDurability);
+                else
+                {
+                    float fRepairMult = MWBase::Environment::get()
+                                            .getESMStore()
+                                            ->get<ESM::GameSetting>()
+                                            .find("fRepairMult")
+                                            ->mValue.getFloat();
 
-                float p = static_cast<float>(std::max(1, basePrice));
-                float r = static_cast<float>(std::max(1, static_cast<int>(maxDurability / p)));
-
-                int x = MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
-                    ? ESM4::repairCost(basePrice, durability, maxDurability)
-                    : std::max(1, static_cast<int>(fRepairMult * ((maxDurability - durability) / r)));
-
+                    float p = static_cast<float>(std::max(1, basePrice));
+                    float r = static_cast<float>(std::max(1, static_cast<int>(maxDurability / p)));
+                    x = std::max(1, static_cast<int>(fRepairMult * ((maxDurability - durability) / r)));
+                }
                 int price = MWBase::Environment::get().getMechanicsManager()->getBarterOffer(mActor, x, true);
 
                 std::string name{ iter->getClass().getName(*iter) };

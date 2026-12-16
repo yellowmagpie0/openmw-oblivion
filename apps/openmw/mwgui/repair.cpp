@@ -1,3 +1,4 @@
+#include "../mwclass/itemrules.hpp"
 #include "repair.hpp"
 
 #include <iomanip>
@@ -90,8 +91,8 @@ namespace MWGui
         std::stringstream qualityStr;
         qualityStr << std::setprecision(3) << quality;
 
-        const bool native = MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion;
-        if (native)
+        const bool stackableTool = MWClass::itemRules().mServices != nullptr;
+        if (stackableTool)
         {
             MyGUI::TextBox* title;
             getWidget(title, "Label");
@@ -108,8 +109,8 @@ namespace MWGui
             mUsesLabel->setCaptionWithReplacing("#{sUses} " + MyGUI::utility::toString(uses));
             mQualityLabel->setCaptionWithReplacing("#{sQuality} " + qualityStr.str());
         }
-        mQualityLabel->setVisible(!native);
-        mQualityLabel->setUserString("Hidden", native ? "true" : "false");
+        mQualityLabel->setVisible(!stackableTool);
+        mQualityLabel->setUserString("Hidden", stackableTool ? "true" : "false");
 
         bool toolBoxVisible = (mRepair.getTool().getCellRef().getCount() != 0);
         mToolBox->setVisible(toolBoxVisible);

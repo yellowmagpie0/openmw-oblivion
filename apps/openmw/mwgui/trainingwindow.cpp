@@ -18,13 +18,22 @@
 #include "../mwmechanics/npcstats.hpp"
 
 #include <components/esm3/loadclas.hpp>
-#include <components/esm4/inventorymechanics.hpp>
+#include "../mwmechanics/servicerules.hpp"
 #include <components/settings/values.hpp>
 
 #include "tooltips.hpp"
 
 namespace MWGui
 {
+
+    static int trainingPrice(const MWWorld::Ptr& trainer, float skill)
+    {
+        if (const auto* rules = MWClass::itemRules().mServices)
+            return std::max(1, rules->mTrainingCost(static_cast<int>(skill)));
+        const auto& env = MWBase::Environment::get();
+        const auto multiplier = env.getESMStore()->get<ESM::GameSetting>().find("iTrainingMod")->mValue.getInteger();
+        return env.getMechanicsManager()->getBarterOffer(trainer, std::max(1, static_cast<int>(skill * multiplier)), true);
+    }
 
     TrainingWindow::TrainingWindow()
         : WindowBase("openmw_trainingwindow.layout")
@@ -70,9 +79,7 @@ namespace MWGui
 
         mPlayerGold->setCaptionWithReplacing("#{sGold}: " + MyGUI::utility::toString(playerGold));
 
-        const auto& store = MWBase::Environment::get().getESMStore();
-        const MWWorld::Store<ESM::GameSetting>& gmst = store->get<ESM::GameSetting>();
-        const MWWorld::Store<ESM::Skill>& skillStore = store->get<ESM::Skill>();
+        const MWWorld::Store<ESM::Skill>& skillStore = MWBase::Environment::get().getESMStore()->get<ESM::Skill>();
 
         // NPC can train you in their best 3 skills
         constexpr size_t maxSkills = 3;
@@ -116,16 +123,7 @@ namespace MWGui
         for (size_t i = 0; i < skills.size(); ++i)
         {
             const ESM::Skill* skill = skills[i].first;
-            const bool isOblivion
-                = MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion;
-            int price = isOblivion ? ESM4::trainingCost(static_cast<int>(pcStats.getSkill(skill->mId).getBase()))
-                                   : static_cast<int>(pcStats.getSkill(skill->mId).getBase()
-                                       * gmst.find("iTrainingMod")->mValue.getInteger());
-            price = std::max(1, price);
-            // Oblivion training is a fixed skill * fTrainingCostMult service price.
-            // Morrowind's training price continues to use its barter adjustment.
-            if (!isOblivion)
-                price = MWBase::Environment::get().getMechanicsManager()->getBarterOffer(mPtr, price, true);
+            const int price = trainingPrice(mPtr, pcStats.getSkill(skill->mId).getBase());
 
             MyGUI::Button* button = mTrainingOptions->createWidget<MyGUI::Button>(price <= playerGold
                     ? "SandTextButton"
@@ -174,16 +172,8 @@ namespace MWGui
         MWWorld::Ptr player = MWBase::Environment::get().getWorld()->getPlayerPtr();
         MWMechanics::NpcStats& pcStats = player.getClass().getNpcStats(player);
 
-        const MWWorld::ESMStore& store = *MWBase::Environment::get().getESMStore();
 
-        const bool isOblivion
-            = MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion;
-        int price = isOblivion ? ESM4::trainingCost(static_cast<int>(pcStats.getSkill(skill->mId).getBase()))
-                               : static_cast<int>(pcStats.getSkill(skill->mId).getBase()
-                                   * store.get<ESM::GameSetting>().find("iTrainingMod")->mValue.getInteger());
-        price = std::max(1, price);
-        if (!isOblivion)
-            price = MWBase::Environment::get().getMechanicsManager()->getBarterOffer(mPtr, price, true);
+        const int price = trainingPrice(mPtr, pcStats.getSkill(skill->mId).getBase());
 
         if (price > player.getClass().getContainerStore(player).count(MWWorld::ContainerStore::sGoldId))
             return;

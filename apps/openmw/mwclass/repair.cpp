@@ -1,3 +1,4 @@
+#include "../mwclass/itemrules.hpp"
 #include "repair.hpp"
 
 #include <MyGUI_TextIterator.h>
@@ -107,7 +108,7 @@ namespace MWClass
         info.caption = MyGUI::TextIterator::toTagsString(MyGUI::UString(name)) + MWGui::ToolTips::getCountString(count);
         info.icon = ref->mBase->mIcon.getOriginal();
 
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (MWClass::itemRules().mServices != nullptr)
         {
             info.text = MWGui::ToolTips::getWeightString(ref->mBase->mData.mWeight, "#{Interface:Weight}")
                 + MWGui::ToolTips::getValueString(ref->mBase->mData.mValue, "#{Interface:Value}");

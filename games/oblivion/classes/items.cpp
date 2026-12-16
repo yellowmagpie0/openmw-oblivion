@@ -1,3 +1,4 @@
+#include "../mechanics/services.hpp"
 #include "../mechanics/brewing.hpp"
 #include "items.hpp"
 
@@ -88,6 +89,7 @@ namespace Oblivion
             },
             .mIngredient = MWWorld::describeOblivionIngredient,
             .mBrewing = &brewingRules(),
+            .mServices = &services(),
             .mRequireIngredientEffect = false,
             .mFallbackLabels = true,
         };

@@ -31,8 +31,7 @@
 #include "../mwworld/class.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/player.hpp"
-#include "../mwworld/oblivionactorstats.hpp"
-#include "../mwworld/oblivionskilltraining.hpp"
+#include "../mwmechanics/servicerules.hpp"
 
 #include "../mwmechanics/actorutil.hpp"
 #include "../mwmechanics/npcstats.hpp"
@@ -244,14 +243,8 @@ namespace MWGui
 
         const auto& stats = player.getClass().getNpcStats(player);
         float progressRequirement;
-        if (stats.getSkill(skillId).isNativeProjection())
-        {
-            const auto& ids = MWWorld::oblivionSkillIds();
-            const auto found = std::find(ids.begin(), ids.end(), skillId);
-            if (found == ids.end()) throw std::invalid_argument("unknown native Player skill");
-            progressRequirement = MWWorld::oblivionPlayerSkillProgressRequirement(
-                esmStore, player, 12 + (found - ids.begin()));
-        }
+        if (const auto* rules = MWClass::itemRules().mServices; rules && stats.getSkill(skillId).isNativeProjection())
+            progressRequirement = rules->mSkillProgress(player, skillId);
         else
             progressRequirement = stats.getSkillProgressRequirement(
                 skillId, *esmStore.get<ESM::Class>().find(player.get<ESM::NPC>()->mBase->mClass));
