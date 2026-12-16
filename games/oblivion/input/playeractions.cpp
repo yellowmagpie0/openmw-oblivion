@@ -142,6 +142,12 @@ namespace Oblivion
     const MWWorld::PlayerActions& playerActions()
     {
         static const MWWorld::PlayerActions actions{
+            .mDrop = [](MWWorld::World& world, const MWWorld::Ptr& actor, const MWWorld::Ptr& item,
+                         std::size_t count, float x, float y) {
+                if (auto dropped = world.dropOblivionInventoryLooseItem(actor, item, count, x, y))
+                    return dropped;
+                return world.dropOblivionInventoryIngredient(actor, item, count, x, y);
+            },
             .mYaw = [](MWWorld::World& world, float yaw) { return world.rotateOblivionFurnitureView(yaw); },
             .mCanActivate = &canActivate,
             .mInCombat = [](const MWWorld::World& world, const MWWorld::Ptr& actor) {

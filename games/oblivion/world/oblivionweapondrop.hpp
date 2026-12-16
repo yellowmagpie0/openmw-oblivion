@@ -1,8 +1,8 @@
 #ifndef OPENMW_MWWORLD_OBLIVIONWEAPONDROP_H
 #define OPENMW_MWWORLD_OBLIVIONWEAPONDROP_H
 
-#include "ptr.hpp"
-#include "worldmodel.hpp"
+#include <apps/openmw/mwworld/ptr.hpp>
+#include <apps/openmw/mwworld/worldmodel.hpp>
 #include <memory>
 #include <optional>
 #include <span>

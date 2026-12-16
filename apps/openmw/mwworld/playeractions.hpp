@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <optional>
 
 namespace MWWorld
@@ -11,6 +12,9 @@ namespace MWWorld
     // event or a jump that reached physics, never for each physics step.
     struct PlayerActions
     {
+        // A missing result delegates to the ordinary stack move. A handled
+        // drop (including a refusal) must not debit the source a second time.
+        std::optional<Ptr> (*mDrop)(World&, const Ptr&, const Ptr&, std::size_t, float, float);
         bool (*mYaw)(World&, float);
         bool (*mCanActivate)(World&, const Ptr& player, const Ptr& target);
         // No answer leaves combat status to the default mechanics manager.

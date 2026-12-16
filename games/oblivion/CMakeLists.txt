@@ -81,6 +81,10 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/actors.hpp
         mechanics/oblivionquestguidance.cpp
         mechanics/oblivionquestguidance.hpp
+        world/oblivioningredientdrop.cpp
+        world/oblivionlooseweapon.cpp
+        world/oblivionweapondrop.cpp
+        world/oblivionweapondrop.hpp
         scene/rules.cpp
         scene/focus.cpp
         scene/obliviondooranimation.cpp

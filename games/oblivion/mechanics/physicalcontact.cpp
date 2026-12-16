@@ -15,7 +15,7 @@
 #include <components/esm4/weaponpoison.hpp>
 #include <components/esm4/nativeclampframe.hpp>
 #include <components/esm4/nativesequencedeactivation.hpp>
-#include <apps/openmw/mwworld/oblivionweapondrop.hpp>
+#include <games/oblivion/world/oblivionweapondrop.hpp>
 #include <games/oblivion/mechanics/oblivioncharactergen.hpp>
 #include <apps/openmw/mwworld/oblivioncombatdata.hpp>
 #include <apps/openmw/mwworld/savedreference.hpp>

@@ -26,7 +26,6 @@
 #include "../mwclass/esm4npc.hpp"
 #include "../mwclass/light4.hpp"
 #include "customdata.hpp"
-#include "oblivionweapondrop.hpp"
 #include "oblivionownership.hpp"
 #include "scenerules.hpp"
 #include "oblivionlevelled.hpp"

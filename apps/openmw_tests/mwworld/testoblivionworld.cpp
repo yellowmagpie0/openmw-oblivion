@@ -15,7 +15,7 @@
 #include "apps/openmw/mwinput/inputmanagerimp.hpp"
 #include <SDL.h>
 #include <osgViewer/Viewer>
-#include "apps/openmw/mwworld/oblivionweapondrop.hpp"
+#include "games/oblivion/world/oblivionweapondrop.hpp"
 #include "apps/openmw/mwdialogue/journalimp.hpp"
 #include "apps/openmw/mwscript/interpretercontext.hpp"
 #include <components/esm3/queststate.hpp>

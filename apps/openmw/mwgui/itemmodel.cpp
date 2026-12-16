@@ -3,7 +3,7 @@
 
 #include "../mwworld/class.hpp"
 #include "../mwworld/containerstore.hpp"
-#include "../mwworld/oblivionprofileservices.hpp"
+#include "../mwclass/actorrules.hpp"
 #include "../mwworld/scriptruntime.hpp"
 #include "../mwworld/worldimp.hpp"
 
@@ -28,17 +28,8 @@ namespace MWGui
             mFlags |= Flag_Bound;
 
         auto* world = MWBase::Environment::get().getWorldOrNull();
-        if (world && world->getGameProfile() == ESM::GameProfile::Oblivion
-            && base.getContainerStore()
-            == &world->getPlayerPtr().getClass().getContainerStore(world->getPlayerPtr()))
-        {
-            const auto& store = world->getStore();
-            const auto definition = MWWorld::OblivionProfileServices::itemDefinition(
-                store, MWWorld::OblivionProfileServices::nativeItemId(store, base.getCellRef().getRefId()),
-                dynamic_cast<const MWWorld::World*>(world));
-            if (definition && definition->mQuestItem)
-                mFlags |= Flag_Quest;
-        }
+        if (world && world->classRules() && world->classRules()->mQuestItem(*world, base))
+            mFlags |= Flag_Quest;
     }
 
     ItemStack::ItemStack()
@@ -80,10 +71,10 @@ namespace MWGui
             MWBase::Environment::get().getWindowManager()->messageBox("#{Interface:QuestItemRemovalDenied}");
             return {};
         }
-        // Inventory GUI wrappers also enter here directly. Prepare native
+        // Inventory GUI wrappers also enter here directly. Prepare
         // ownership before any wrapper can debit the selected source stack.
         if (auto* world = dynamic_cast<WorldItemModel*>(otherModel))
-            if (auto moved = world->tryMoveNativeInventoryItem(
+            if (auto moved = world->tryMoveInventoryItem(
                     MWBase::Environment::get().getWorld()->getPlayerPtr(), item, count))
                 return *moved;
         const auto* sourceStore = item.mBase.getContainerStore();
@@ -95,7 +86,7 @@ namespace MWGui
             : otherModel->copyItem(item, count, allowAutoEquip);
         if (!source.isEmpty() && !added.isEmpty() && added.getContainerStore() && added.getContainerStore() != sourceStore)
             if (auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
-                world && world->getGameProfile() == ESM::GameProfile::Oblivion)
+                world)
                 if (auto* scripts = world->getScriptRuntime())
                     return scripts->dispatchLootedItem(source, added);
         return added;

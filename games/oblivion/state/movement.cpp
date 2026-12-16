@@ -6,7 +6,7 @@
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <apps/openmw/mwphysics/actor.hpp>
-#include <apps/openmw/mwworld/oblivionweapondrop.hpp>
+#include <games/oblivion/world/oblivionweapondrop.hpp>
 #include <apps/openmw/mwworld/scene.hpp>
 #include <components/esm4/runtimestate.hpp>
 

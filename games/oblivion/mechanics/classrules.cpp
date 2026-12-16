@@ -72,6 +72,16 @@ namespace Oblivion
                 return static_cast<MWWorld::World&>(world).getOblivionPlayerEncumbrance();
             },
             .mPlayerArmor = &MWMechanics::oblivionArmorRating,
+            .mQuestItem = [](MWBase::World& world, const MWWorld::Ptr& item) {
+                const auto player = world.getPlayerPtr();
+                if (item.getContainerStore() != &player.getClass().getContainerStore(player))
+                    return false;
+                const auto& store = world.getStore();
+                const auto definition = MWWorld::OblivionProfileServices::itemDefinition(
+                    store, MWWorld::OblivionProfileServices::nativeItemId(store, item.getCellRef().getRefId()),
+                    &static_cast<MWWorld::World&>(world));
+                return definition && definition->mQuestItem;
+            },
             .mConsume = [](MWBase::World& world, const MWWorld::Ptr& item, const MWWorld::Ptr& actor) {
                 if (!item.isEmpty() && item.getClass().getType() == ESM::REC_INGR)
                     return MWWorld::consumeOblivionIngredient(world, item, actor);

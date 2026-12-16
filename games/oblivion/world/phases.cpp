@@ -14,7 +14,7 @@
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/equipmentnotifications.hpp>
 #include <apps/openmw/mwworld/oblivionlevelled.hpp>
-#include <apps/openmw/mwworld/oblivionweapondrop.hpp>
+#include <games/oblivion/world/oblivionweapondrop.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/scene.hpp>
 #include <components/debug/debuglog.hpp>

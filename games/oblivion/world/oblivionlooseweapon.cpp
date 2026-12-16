@@ -1,8 +1,8 @@
-#include "worldmodel.hpp"
-#include "esmstore.hpp"
+#include <apps/openmw/mwworld/worldmodel.hpp>
+#include <apps/openmw/mwworld/esmstore.hpp>
 
-#include "../mwphysics/physicssystem.hpp"
-#include "../mwrender/objects.hpp"
+#include <apps/openmw/mwphysics/physicssystem.hpp>
+#include <apps/openmw/mwrender/objects.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadbook.hpp>

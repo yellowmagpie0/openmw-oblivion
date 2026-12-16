@@ -26,6 +26,7 @@ namespace MWClass
         float (*mInventoryWeight)(MWBase::World&, const MWWorld::Ptr&, float defaultWeight);
         float (*mPlayerEncumbrance)(MWBase::World&);
         float (*mPlayerArmor)(MWBase::World&, const MWWorld::Ptr&);
+        bool (*mQuestItem)(MWBase::World&, const MWWorld::Ptr&);
         bool (*mConsume)(MWBase::World&, const MWWorld::Ptr& item, const MWWorld::Ptr& actor);
     };
 }
