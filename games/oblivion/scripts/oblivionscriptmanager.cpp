@@ -559,7 +559,7 @@ namespace MWWorld
         if (!mStore.search<ESM4::Dialogue>(topic))
             return std::nullopt;
         const bool diagnose = mDiagnosedVoiceTopics.emplace(topic, keyFor(actor)).second;
-        const auto groups = mStore.getOblivionDialogueTopics().ordered(topic, [&](const ESM::FormKey& key) {
+        const auto groups = mStore.getEsm4DialogueTopics().ordered(topic, [&](const ESM::FormKey& key) {
             const auto* quest = mStore.search<ESM4::Quest>(key);
             return quest ? int(quest->mData.priority) : -1;
         });
@@ -6744,7 +6744,7 @@ namespace MWWorld
                     });
                     if (previous != history->rend() && !previous->mDeleted)
                     {
-                        if (const auto* script = mStore.findOverriddenOblivionScript(key, previous->mWinningPlugin))
+                        if (const auto* script = mStore.findOverriddenEsm4Script(key, previous->mWinningPlugin))
                         {
                             ObScript::Corpus corpus;
                             corpus.add(*script, previous->mWinningPlugin);

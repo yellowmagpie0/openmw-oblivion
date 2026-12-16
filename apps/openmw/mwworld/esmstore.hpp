@@ -257,7 +257,7 @@ namespace MWWorld
         std::vector<DynamicStore*> mDynamicStores;
 
         ESM::FormKeyIndex mFormKeyIndex;
-        ESM4::DialogueTopicIndex mOblivionDialogueTopics;
+        ESM4::DialogueTopicIndex mEsm4DialogueTopics;
         std::map<std::string, ESM::FormKey, std::less<>> mEsm4EditorIds;
 
         uint64_t mDynamicCount;
@@ -394,10 +394,10 @@ namespace MWWorld
         void loadESM4(ESM4::Reader& esm, Loading::Listener* listener);
 
         const ESM::FormKeyIndex& getFormKeyIndex() const { return mFormKeyIndex; }
-        const ESM4::Script* findOverriddenOblivionScript(
+        const ESM4::Script* findOverriddenEsm4Script(
             const ESM::FormKey& key, const std::string& plugin) const;
         const std::vector<IdleLoadEvent>& getIdleLoadEvents() const;
-        const ESM4::DialogueTopicIndex& getOblivionDialogueTopics() const { return mOblivionDialogueTopics; }
+        const ESM4::DialogueTopicIndex& getEsm4DialogueTopics() const { return mEsm4DialogueTopics; }
         std::optional<ESM::FormKey> findEsm4FormKey(std::string_view editorId) const;
         // Native integer FormIDs count TES4 plugins, excluding Lua/TES3 files.
         // Return the corresponding resolved fork ID, or no ID for null/missing

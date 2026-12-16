@@ -2198,8 +2198,8 @@ TEST(MWWorldStoreTest, tes4DialogueTopicIndexReplaysMasterRemappingOverridesAndD
     load("patch.esp",masters,0x01000801,0x01000800,std::nullopt,false);
     const auto topic=ESM::FormKey::content("base.esm",0x900);
     const auto a=ESM::FormKey::content("base.esm",0x801),b=ESM::FormKey::content("base.esm",0x802);
-    ASSERT_NE(store.getOblivionDialogueTopics().find(topic),nullptr);
-    const auto& groups=*store.getOblivionDialogueTopics().find(topic);
+    ASSERT_NE(store.getEsm4DialogueTopics().find(topic),nullptr);
+    const auto& groups=*store.getEsm4DialogueTopics().find(topic);
     ASSERT_EQ(groups.size(),1u);
     EXPECT_EQ(groups[0].mQuest,ESM::FormKey::content("base.esm",0x800));
     EXPECT_EQ(groups[0].mInfos,(std::vector<ESM::FormKey>{b,a}));

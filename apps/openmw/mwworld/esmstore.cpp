@@ -347,7 +347,7 @@ namespace MWWorld
                         {
                             if (!deleted && metadata.mParent)
                             {
-                                stores.mOblivionDialogueTopics.insert(*metadata.mParent,
+                                stores.mEsm4DialogueTopics.insert(*metadata.mParent,
                                     value.mQuestKey, key, value.mPreviousInfoKey);
                             }
                         }
@@ -1297,7 +1297,7 @@ namespace MWWorld
         ESM4::ReaderUtils::readAll(reader, visitorRec, [](ESM4::Reader&) {});
     }
 
-    const ESM4::Script* ESMStore::findOverriddenOblivionScript(
+    const ESM4::Script* ESMStore::findOverriddenEsm4Script(
         const ESM::FormKey& key, const std::string& plugin) const
     {
         const auto found = mStoreImp->mOverriddenScripts.find({ key, plugin });
