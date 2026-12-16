@@ -48,7 +48,7 @@
 #include <components/esm4/loadclot.hpp>
 #include <components/esm4/loadligh.hpp>
 #include <components/esm4/loadspel.hpp>
-#include <components/esm4/combatsettings.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadcrea.hpp>

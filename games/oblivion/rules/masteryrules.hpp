@@ -1,7 +1,7 @@
 #ifndef OPENMW_ESM4_MASTERYRULES_H
 #define OPENMW_ESM4_MASTERYRULES_H
 
-#include "physicalcombat.hpp"
+#include <components/esm4/physicalcombat.hpp>
 
 namespace ESM4
 {

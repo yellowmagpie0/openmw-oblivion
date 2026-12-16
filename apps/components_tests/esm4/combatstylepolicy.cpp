@@ -1,4 +1,4 @@
-#include <components/esm4/combatstylepolicy.hpp>
+#include <games/oblivion/rules/combatstylepolicy.hpp>
 #include <gtest/gtest.h>
 #include <cmath>
 #include <limits>

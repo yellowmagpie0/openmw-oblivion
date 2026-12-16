@@ -82,7 +82,7 @@
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <games/oblivion/world/oblivionactorstats.hpp>
 #include <apps/openmw/mwlua/localscripts.hpp>
-#include <components/esm4/combatsettings.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <components/esm4/loadcrea.hpp>
 #include <apps/openmw/mwmechanics/aicombataction.hpp>

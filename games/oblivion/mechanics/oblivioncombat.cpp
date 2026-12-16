@@ -7,7 +7,7 @@
 
 #include <components/esm4/loadlvsp.hpp>
 
-#include <components/esm4/masteryrules.hpp>
+#include <games/oblivion/rules/masteryrules.hpp>
 #include "oblivionmelee.hpp"
 #include <components/esm4/loadcrea.hpp>
 #include <apps/openmw/mwbase/environment.hpp>

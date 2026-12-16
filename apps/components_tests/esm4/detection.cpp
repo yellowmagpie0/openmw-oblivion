@@ -5,7 +5,7 @@
 #include <cmath>
 #include <stdexcept>
 #include <utility>
-#include <components/esm4/combatsettings.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/loadgmst.hpp>
 
 #include <components/esm4/detection.hpp>

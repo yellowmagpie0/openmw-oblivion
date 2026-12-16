@@ -1,18 +1,18 @@
 #ifndef OPENMW_ESM4_COMBATSETTINGS_H
 #define OPENMW_ESM4_COMBATSETTINGS_H
 
-#include "loadcsty.hpp"
-#include "physicalcombat.hpp"
-#include "projectilerules.hpp"
+#include <components/esm4/loadcsty.hpp>
+#include <components/esm4/physicalcombat.hpp>
+#include <components/esm4/projectilerules.hpp>
 #include "masteryrules.hpp"
 #include "stealthrules.hpp"
-#include "detection.hpp"
-#include "crimerules.hpp"
+#include <components/esm4/detection.hpp>
+#include <components/esm4/crimerules.hpp>
 #include "combatairules.hpp"
-#include "actorstats.hpp"
-#include "actorvalues.hpp"
-#include "magiccaster.hpp"
-#include "ability.hpp"
+#include <components/esm4/actorstats.hpp>
+#include <components/esm4/actorvalues.hpp>
+#include <components/esm4/magiccaster.hpp>
+#include <components/esm4/ability.hpp>
 #include <span>
 
 namespace ESM4

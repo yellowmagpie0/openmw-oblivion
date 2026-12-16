@@ -1,6 +1,6 @@
 #include "combatsettings.hpp"
 #include "combatstylepolicy.hpp"
-#include "loadgmst.hpp"
+#include <components/esm4/loadgmst.hpp>
 
 #include <bit>
 #include <cmath>

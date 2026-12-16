@@ -18,7 +18,7 @@
 #include <components/esm4/playerfencing.hpp>
 #include <components/esm4/playermiscstats.hpp>
 #include <components/esm4/playermurderstate.hpp>
-#include <components/esm4/combatsettings.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
 #include <components/misc/strings/algorithm.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/legacydeathmarker.hpp>

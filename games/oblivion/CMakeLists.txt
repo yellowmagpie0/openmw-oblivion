@@ -5,6 +5,16 @@ add_library(oblivion-resources STATIC
     rules/playermechanics.hpp
     rules/weaponenchantment.cpp
     rules/weaponenchantment.hpp
+    rules/combatsettings.cpp
+    rules/combatsettings.hpp
+    rules/combatstylepolicy.cpp
+    rules/combatstylepolicy.hpp
+    rules/stealthrules.cpp
+    rules/stealthrules.hpp
+    rules/masteryrules.cpp
+    rules/masteryrules.hpp
+    rules/combatairules.cpp
+    rules/combatairules.hpp
     rules/actorclock.cpp
     rules/actorclock.hpp
     rules/combatmagicprofile.cpp

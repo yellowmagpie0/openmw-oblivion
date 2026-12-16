@@ -16,7 +16,7 @@
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 
 #include <components/esm/records.hpp>
-#include <components/esm4/combatsettings.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/loadbsgn.hpp>
 #include <components/esm4/loadefsh.hpp>
 #include <components/esm4/runtimereferences.hpp>

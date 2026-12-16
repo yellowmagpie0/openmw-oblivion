@@ -5,7 +5,7 @@
 #include <components/esm4/physicalblendsettings.hpp>
 #include <components/esm4/physicalblenddispatch.hpp>
 #include <components/esm4/physicalframe.hpp>
-#include <components/esm4/combatsettings.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <components/nif/nativetransform.hpp>
 #include <array>

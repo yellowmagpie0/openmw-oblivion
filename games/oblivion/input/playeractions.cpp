@@ -16,7 +16,7 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm3/loadmgef.hpp>
-#include <components/esm4/combatsettings.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/runtimereferences.hpp>
 
 namespace MWWorld

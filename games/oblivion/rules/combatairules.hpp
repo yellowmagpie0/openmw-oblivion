@@ -1,7 +1,7 @@
 #ifndef OPENMW_ESM4_COMBATAIRULES_H
 #define OPENMW_ESM4_COMBATAIRULES_H
 
-#include "actorvalues.hpp"
+#include <components/esm4/actorvalues.hpp>
 
 #include <cstdint>
 #include <optional>

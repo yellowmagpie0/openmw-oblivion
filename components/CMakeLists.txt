@@ -258,8 +258,6 @@ add_component_dir (esm4
     ability
     magiccaster
     potionattributes
-    combatstylepolicy
-    combatsettings
     physicalcombat
     nativeclampsequence
     nativeclampframe
@@ -276,12 +274,9 @@ add_component_dir (esm4
     actorvalues
     actionledger
     projectilerules
-    masteryrules
     nativeidle
-    stealthrules
     crimerules
     crimecontracts
-    combatairules
     friendhit.hpp
     combatcontroller
     loaddial

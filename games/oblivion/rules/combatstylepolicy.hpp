@@ -1,7 +1,7 @@
 #ifndef OPENMW_ESM4_COMBATSTYLEPOLICY_H
 #define OPENMW_ESM4_COMBATSTYLEPOLICY_H
 
-#include "loadcsty.hpp"
+#include <components/esm4/loadcsty.hpp>
 
 namespace ESM4
 {

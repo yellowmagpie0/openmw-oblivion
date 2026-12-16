@@ -8,7 +8,7 @@
 #include <components/esm4/playerfencing.hpp>
 #include <components/esm4/playermiscstats.hpp>
 #include <components/esm4/playermurderstate.hpp>
-#include <components/esm4/combatsettings.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/loadfact.hpp>
 #include <components/esm4/factionrules.hpp>
 #include <components/esm4/loadgmst.hpp>

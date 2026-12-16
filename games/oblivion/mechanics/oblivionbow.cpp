@@ -9,7 +9,7 @@
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <games/oblivion/world/oblivionactorstats.hpp>
 #include <games/oblivion/mechanics/oblivionarrowrecovery.hpp>
-#include <components/esm4/combatsettings.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <games/oblivion/world/oblivioncombatdata.hpp>
 #include <apps/openmw/mwworld/scriptruntime.hpp>

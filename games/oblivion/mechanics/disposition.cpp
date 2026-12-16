@@ -6,7 +6,7 @@
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
-#include <components/esm4/combatsettings.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/factionrules.hpp>
 #include <components/esm4/loadachr.hpp>
 #include <components/esm4/loadcrea.hpp>

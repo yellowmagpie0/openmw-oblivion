@@ -8,7 +8,7 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 
 #include <components/esm/records.hpp>
-#include <components/esm4/combatsettings.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadgmst.hpp>
 

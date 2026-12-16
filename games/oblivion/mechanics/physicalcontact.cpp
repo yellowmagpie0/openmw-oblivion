@@ -6,7 +6,7 @@
 #include <games/oblivion/world/oblivionroles.hpp>
 #include <stdexcept>
 #include <components/esm4/referenceflags.hpp>
-#include <components/esm4/combatsettings.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <components/misc/strings/conversion.hpp>
 #include <components/misc/strings/format.hpp>

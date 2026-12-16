@@ -19,7 +19,7 @@
 #include <components/esm3/loadarmo.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadgmst.hpp>
-#include <components/esm4/combatsettings.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/physicalcombat.hpp>
 #include <cmath>
 #include <limits>

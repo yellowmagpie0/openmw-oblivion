@@ -10,7 +10,7 @@
 #include <components/esm3/esmwriter.hpp>
 #include <components/loadinglistener/loadinglistener.hpp>
 
-#include <components/esm4/combatsettings.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/loadclmt.hpp>
 #include <components/esm4/loadwthr.hpp>
 

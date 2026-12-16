@@ -9,7 +9,7 @@
 
 #include <components/esm4/ability.hpp>
 #include <games/oblivion/rules/actorclock.hpp>
-#include <components/esm4/masteryrules.hpp>
+#include <games/oblivion/rules/masteryrules.hpp>
 #include <components/esm4/runtimereferences.hpp>
 
 #include <algorithm>

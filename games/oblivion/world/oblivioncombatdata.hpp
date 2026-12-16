@@ -3,7 +3,7 @@
 
 #include <components/esm/formkey.hpp>
 #include <components/esm/gameprofile.hpp>
-#include <components/esm4/combatsettings.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
 
 namespace ESM4
 {

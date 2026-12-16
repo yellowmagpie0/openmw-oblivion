@@ -467,12 +467,12 @@
     "fEssentialDeathTime": {
       "name": "fEssentialDeathTime",
       "value": 10.0,
-      "compiled_default": "components/esm4/combatsettings.cpp::buildEssentialRecoverySettings"
+      "compiled_default": "games/oblivion/rules/combatsettings.cpp::buildEssentialRecoverySettings"
     },
     "fEssentialHealthPercentReGain": {
       "name": "fEssentialHealthPercentReGain",
       "value": 0.3,
-      "compiled_default": "components/esm4/combatsettings.cpp::buildEssentialRecoverySettings"
+      "compiled_default": "games/oblivion/rules/combatsettings.cpp::buildEssentialRecoverySettings"
     }
   },
   "endpoint_observer_samples_after_return": 120,

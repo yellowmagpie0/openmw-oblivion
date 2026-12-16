@@ -9,7 +9,7 @@
 
 #include <components/esm4/loadlvsp.hpp>
 
-#include <components/esm4/masteryrules.hpp>
+#include <games/oblivion/rules/masteryrules.hpp>
 #include <games/oblivion/mechanics/oblivionranged.hpp>
 #include "oblivionmelee.hpp"
 #include <apps/openmw/mwbase/world.hpp>

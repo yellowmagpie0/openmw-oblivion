@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <components/esm4/combatsettings.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/factionrules.hpp>
 #include <components/esm4/loadgmst.hpp>
 

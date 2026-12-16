@@ -1,10 +1,10 @@
 #include "windows.hpp"
 #include <apps/openmw/mwgui/container.hpp>
-#include <components/esm4/stealthrules.hpp>
+#include <games/oblivion/rules/stealthrules.hpp>
 
 #include <set>
 
-#include <components/esm4/combatsettings.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadfact.hpp>

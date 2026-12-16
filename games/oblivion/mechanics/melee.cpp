@@ -38,14 +38,14 @@
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/loadlvsp.hpp>
 #include <components/esm4/runtimereferences.hpp>
-#include <components/esm4/stealthrules.hpp>
+#include <games/oblivion/rules/stealthrules.hpp>
 #include <games/oblivion/rules/weaponenchantment.hpp>
 #include <components/esm4/weaponpoison.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwrender/animation.hpp>
 #include <components/sceneutil/keyframe.hpp>
 #include <components/esm/records.hpp>
-#include <components/esm4/combatsettings.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
 #include <components/misc/strings/algorithm.hpp>
 
 #include <algorithm>

@@ -1,7 +1,7 @@
 #ifndef OPENMW_ESM4_STEALTHRULES_H
 #define OPENMW_ESM4_STEALTHRULES_H
 
-#include "physicalcombat.hpp"
+#include <components/esm4/physicalcombat.hpp>
 
 #include <optional>
 
