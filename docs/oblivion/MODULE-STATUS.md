@@ -73,6 +73,7 @@ Paths below are relative to `build/oblivion-compat/module-boundary/`.
 | `de1bb08210` | 3,373 component tests with ASan and UBSan | `sanitize-script-01/` |
 | `de1bb08210` | 32 Lua checks with zero COLLADA failures, 14 Morrowind integrations, Balmora, crowd, truncated save recovery, healing (25 → 73.6 health and 100 → 87 magicka) | `game-02-console.log`, `game-02-*` |
 | `de1bb08210` | Isles quest persistence and lock cancellation, public and exterior audio, Dar-Ma greeting and reply, keyboard and controller jumps, new prison inventory and magic menu | `game-02-isles-*`, `game-02-public/`, `game-02-exterior/`, `extra-01-*` |
+| `2d05eb0f95` | Same 2,482 engine tests under normal and ASan/UBSan builds, plus the relinked Balmora crowd and Dar-Ma choice runs | `normal-engine-05/`, `asan-engine-06/`, `final-crowd/`, `final-01-*` |
 
 All cases in the earlier `snap-01` and `editor-02` XML inventories were
 present in the final normal run. A diff against `9af2040337` adds eleven
@@ -99,6 +100,34 @@ directories to `scripts/verify_isles_roundtrip.py --tracked-quest content:oblivi
 For `oblivion_isles_lock_cancel.json` use `--lock-cancel` and the doorstep
 checkpoint. The verifier checks process identity, input hashes and the
 decoded output against the observed live state.
+
+## Sanitizer environment
+
+The first full debug run hit Bullet’s process-wide thread limit after 2,228
+passes. The engine test runner now registers the main thread first. The
+scheduler fixture releases Bullet’s thread indices after all local schedulers
+join. No physics assertions or test cases were disabled.
+
+On the desktop, all 2,482 engine tests passed but LeakSanitizer
+reported 19,942 bytes in 372 allocations (`asan-engine-05/`). One stack
+entered D-Bus through SDL. Other stacks ended in unloaded libraries and
+remain unattributed. The clean run used a private X11 display and isolated
+the desktop buses. It does not clear the desktop-specific report.
+
+```sh
+ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 \
+UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
+SDL_VIDEODRIVER=x11 SDL_VIDEO_DRIVER=x11 \
+DBUS_SESSION_BUS_ADDRESS=disabled: DBUS_SYSTEM_BUS_ADDRESS=disabled: \
+xvfb-run -a --server-args="-screen 0 1280x720x24" \
+python3 .codex/skills/openmw-build-test/scripts/run_checks.py \
+  --repo "$PWD" --build-dir build/m15-sanitize --mode engine --jobs 2 \
+  --timeout 21600 --output build/oblivion-compat/module-boundary/asan-engine-06
+```
+
+Use a fresh output directory for a repeat. The earlier runs retain their
+original revisions. After `de1bb08210` only documentation, a screenshot
+delay and the engine test harness changed through this checkpoint.
 
 ## Remaining work
 
