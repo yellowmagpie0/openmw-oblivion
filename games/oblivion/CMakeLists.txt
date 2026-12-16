@@ -11,6 +11,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         boot/session.cpp
         scripts/phase.cpp
         ui/oblivionjournalwindow.cpp
+        ui/questguidance.cpp
         state/apply.cpp
         state/movement.cpp
         state/nativeloadtransaction.cpp

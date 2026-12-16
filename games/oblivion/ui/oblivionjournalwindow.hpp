@@ -1,7 +1,7 @@
 #ifndef OPENMW_MWGUI_OBLIVIONJOURNALWINDOW_H
 #define OPENMW_MWGUI_OBLIVIONJOURNALWINDOW_H
 
-#include <apps/openmw/mwworld/oblivionquestguidance.hpp>
+#include "questguidance.hpp"
 #include <apps/openmw/mwgui/gamejournal.hpp>
 
 namespace MWGui

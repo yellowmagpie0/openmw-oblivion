@@ -1,3 +1,4 @@
+#include <games/oblivion/ui/questguidance.hpp>
 #include "apps/openmw/mwlua/localscripts.hpp"
 #include "apps/openmw/mwgui/tooltips.hpp"
 #include "apps/openmw/mwworld/oblivionactorstats.hpp"
