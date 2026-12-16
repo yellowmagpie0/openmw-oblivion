@@ -15,7 +15,7 @@
 
 #include "../mwworld/actiontake.hpp"
 #include "../mwworld/class.hpp"
-#include "../mwworld/oblivioninteraction.hpp"
+#include "bookrules.hpp"
 
 #include "formatting.hpp"
 
@@ -65,11 +65,9 @@ namespace MWGui
             text = &scroll.get<ESM::Book>()->mBase->mText;
         else
             text = &scroll.get<ESM4::Book>()->mBase->mText;
-        const bool oblivion = scroll.getType() == ESM::REC_BOOK4
-            || MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion;
-
-        Formatting::BookFormatter formatter(oblivion);
-        formatter.markupToWidget(mTextView, *text, 390, mTextView->getHeight(), !oblivion);
+        const auto* rules = MWClass::itemRules().mBooks;
+        Formatting::BookFormatter formatter(rules);
+        formatter.markupToWidget(mTextView, *text, 390, mTextView->getHeight(), !rules && scroll.getType() == ESM::REC_BOOK);
         MyGUI::IntSize size = mTextView->getChildAt(0)->getSize();
 
         // Canvas size must be expressed with VScroll disabled, otherwise MyGUI would expand the scroll area when the
@@ -124,11 +122,8 @@ namespace MWGui
             return;
         MWBase::Environment::get().getWindowManager()->playSound(ESM::RefId::stringRefId("Item Book Up"));
 
-        if (mScroll.getType() == ESM::REC_BOOK4)
-        {
-            MWWorld::OblivionInteractionAction take(mScroll, MWWorld::OblivionInteractionKind::TakeBook);
-            take.execute(MWMechanics::getPlayer());
-        }
+        if (const auto* rules = MWClass::itemRules().mBooks; rules && mScroll.getType() == ESM::REC_BOOK4)
+            rules->mTake(MWMechanics::getPlayer(), mScroll);
         else
         {
             MWWorld::ActionTake take(mScroll);

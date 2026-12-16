@@ -53,6 +53,7 @@ class GameBoundaryTest(unittest.TestCase):
                      'mwgui/charactercreation.cpp', 'mwgui/charactercreation.hpp',
                      'mwrender/characterpreview.cpp', 'mwrender/npcanimation.cpp', 'mwrender/npcanimation.hpp',
                      'mwrender/camera.cpp', 'mwrender/camera.hpp',
+                     'mwgui/bookwindow.cpp', 'mwgui/scrollwindow.cpp', 'mwgui/formatting.cpp', 'mwworld/actionread.cpp',
                      'mwclass/repair.cpp', 'mwgui/merchantrepair.cpp', 'mwgui/repair.cpp', 'mwgui/trainingwindow.cpp',
                      'mwgui/statswindow.cpp', 'mwmechanics/repair.cpp', 'mwmechanics/servicerules.hpp',
                      'mwmechanics/alchemy.cpp', 'mwmechanics/brewingrules.hpp', 'mwgui/alchemywindow.cpp',

@@ -15,7 +15,7 @@
 
 #include "../mwworld/actiontake.hpp"
 #include "../mwworld/class.hpp"
-#include "../mwworld/oblivioninteraction.hpp"
+#include "bookrules.hpp"
 
 #include "formatting.hpp"
 
@@ -110,9 +110,9 @@ namespace MWGui
         else
             text = &book.get<ESM4::Book>()->mBase->mText;
         bool shrinkTextAtLastTag = book.getType() == ESM::REC_BOOK
-            && MWBase::Environment::get().getWorld()->getGameProfile() != ESM::GameProfile::Oblivion;
+            && !MWClass::itemRules().mBooks;
 
-        Formatting::BookFormatter formatter(book.getType() == ESM::REC_BOOK4);
+        Formatting::BookFormatter formatter(book.getType() == ESM::REC_BOOK4 ? MWClass::itemRules().mBooks : nullptr);
         mPages = formatter.markupToWidget(mLeftPage, *text, shrinkTextAtLastTag);
         formatter.markupToWidget(mRightPage, *text, shrinkTextAtLastTag);
 
@@ -155,11 +155,8 @@ namespace MWGui
             return;
         MWBase::Environment::get().getWindowManager()->playSound(ESM::RefId::stringRefId("Item Book Up"));
 
-        if (mBook.getType() == ESM::REC_BOOK4)
-        {
-            MWWorld::OblivionInteractionAction take(mBook, MWWorld::OblivionInteractionKind::TakeBook);
-            take.execute(MWMechanics::getPlayer());
-        }
+        if (const auto* rules = MWClass::itemRules().mBooks; rules && mBook.getType() == ESM::REC_BOOK4)
+            rules->mTake(MWMechanics::getPlayer(), mBook);
         else
         {
             MWWorld::ActionTake take(mBook);
@@ -198,9 +195,8 @@ namespace MWGui
         if (mPages.empty())
             return;
 
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-            Log(Debug::Info) << "M13 native book page: base=" << mBook.getCellRef().getRefId()
-                << " first=" << mCurrentPage * 2 + 1 << " pages=" << mPages.size();
+        if (const auto* rules = MWClass::itemRules().mBooks)
+            rules->mPage(mBook, mCurrentPage * 2 + 1, mPages.size());
 
         MyGUI::Widget* paper;
 

@@ -1,4 +1,5 @@
 #include "formatting.hpp"
+#include "bookrules.hpp"
 
 #include <charconv>
 #include <system_error>
@@ -24,7 +25,7 @@
 namespace MWGui::Formatting
 {
     /* BookTextParser */
-    BookTextParser::BookTextParser(const std::string& text, bool shrinkTextAtLastTag, bool oblivion)
+    BookTextParser::BookTextParser(const std::string& text, bool shrinkTextAtLastTag, bool horizontalPageBreak)
         : mIndex(0)
         , mText(text)
         , mIgnoreNewlineTags(true)
@@ -57,7 +58,7 @@ namespace MWGui::Formatting
         else
             mPlainTextEnd = mText.size();
 
-        if (oblivion)
+        if (horizontalPageBreak)
             registerTag("hr", Event_PageBreak);
         registerTag("br", Event_BrTag);
         registerTag("p", Event_PTag);
@@ -246,7 +247,7 @@ namespace MWGui::Formatting
             MyGUI::IntCoord(0, 0, pag.getPageWidth(), pag.getPageHeight()), MyGUI::Align::Left | MyGUI::Align::Top);
         paper->setNeedMouseFocus(false);
 
-        BookTextParser parser(markup, shrinkTextAtLastTag, mOblivion);
+        BookTextParser parser(markup, shrinkTextAtLastTag, mRules && mRules->mHorizontalPageBreak);
 
         bool brBeforeLastTag = false;
         bool isPrevImg = false;
@@ -278,7 +279,7 @@ namespace MWGui::Formatting
             }
 
             // TES4 image pages often have whitespace between the picture and its page break.
-            if (mOblivion && (isPrevImg || event == BookTextParser::Event_ImgTag)
+            if (mRules && mRules->mTrimImageWhitespace && (isPrevImg || event == BookTextParser::Event_ImgTag)
                 && plainText.find_first_not_of(" \t\n") == std::string::npos)
                 plainText.clear();
 
@@ -362,13 +363,13 @@ namespace MWGui::Formatting
                         if (width <= 0 || height <= 0)
                             continue;
                         const auto image = VFS::Path::toNormalized(src);
-                        if (mOblivion)
-                            correctedSrc = VFS::Path::NormalizedView("textures/menus") / image;
-                        if (mOblivion && vfs->exists(correctedSrc))
+                        if (mRules)
+                            correctedSrc = mRules->mImageRoot / image;
+                        if (mRules && vfs->exists(correctedSrc))
                             sourceSize = { width, height };
                         else
                             correctedSrc = Misc::ResourceHelpers::correctBookartPath(image, width, height, *vfs);
-                        if (mOblivion && (width > pageWidth || height > pageHeight) && pageWidth > 0 && pageHeight > 0)
+                        if (mRules && mRules->mFitImages && (width > pageWidth || height > pageHeight) && pageWidth > 0 && pageHeight > 0)
                         {
                             const double scale = std::min(double(pageWidth) / width, double(pageHeight) / height);
                             width = std::max(1, static_cast<int>(width * scale));

@@ -8,6 +8,8 @@
 
 namespace MWGui
 {
+    struct BookRules;
+
     namespace Formatting
     {
         struct TextStyle
@@ -50,7 +52,7 @@ namespace MWGui
                 Event_PageBreak,
             };
 
-            BookTextParser(const std::string& text, bool shrinkTextAtLastTag, bool oblivion);
+            BookTextParser(const std::string& text, bool shrinkTextAtLastTag, bool horizontalPageBreak);
 
             Events next();
 
@@ -121,14 +123,14 @@ namespace MWGui
         class BookFormatter
         {
         public:
-            explicit BookFormatter(bool oblivion) : mOblivion(oblivion) {}
+            explicit BookFormatter(const BookRules* rules) : mRules(rules) {}
 
             Paginator::Pages markupToWidget(MyGUI::Widget* parent, const std::string& markup, const int pageWidth,
                 const int pageHeight, bool shrinkTextAtLastTag);
             Paginator::Pages markupToWidget(MyGUI::Widget* parent, const std::string& markup, bool shrinkTextAtLastTag);
 
         private:
-            bool mOblivion;
+            const BookRules* mRules;
             void resetFontProperties();
 
             void handleDiv(const BookTextParser::Attributes& attr);

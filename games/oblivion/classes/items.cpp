@@ -1,6 +1,9 @@
 #include "../mechanics/services.hpp"
 #include "../mechanics/brewing.hpp"
 #include "items.hpp"
+#include <apps/openmw/mwgui/bookrules.hpp>
+#include <apps/openmw/mwworld/class.hpp>
+#include <components/debug/debuglog.hpp>
 
 #include <apps/openmw/mwclass/itemrules.hpp>
 #include <apps/openmw/mwgui/tooltips.hpp>
@@ -80,6 +83,26 @@ namespace Oblivion
 
     const MWClass::ItemRules& itemRules()
     {
+        static constexpr MWGui::BookRules books{
+            .mImageRoot = VFS::Path::NormalizedView("textures/menus"),
+            .mFitImages = true,
+            .mTrimImageWhitespace = true,
+            .mHorizontalPageBreak = true,
+            .mRead = [](const MWWorld::Ptr& player, const MWWorld::Ptr& book) {
+                auto& world = currentWorld();
+                world.readOblivionSkillBook(book);
+                if (book.getContainerStore() == &player.getClass().getContainerStore(player))
+                    world.notifyOblivionItemEquipped(player, book);
+            },
+            .mTake = [](const MWWorld::Ptr& player, const MWWorld::Ptr& book) {
+                MWWorld::OblivionInteractionAction take(book, MWWorld::OblivionInteractionKind::TakeBook);
+                take.execute(player);
+            },
+            .mPage = [](const MWWorld::Ptr& book, size_t first, size_t count) {
+                Log(Debug::Info) << "M13 native book page: base=" << book.getCellRef().getRefId()
+                                 << " first=" << first << " pages=" << count;
+            },
+        };
         static const MWClass::ItemRules rules{
             .mWeight = weight,
             .mUse = useItem,
@@ -90,6 +113,7 @@ namespace Oblivion
             .mIngredient = MWWorld::describeOblivionIngredient,
             .mBrewing = &brewingRules(),
             .mServices = &services(),
+            .mBooks = &books,
             .mRequireIngredientEffect = false,
             .mFallbackLabels = true,
         };
