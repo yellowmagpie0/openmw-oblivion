@@ -4,7 +4,7 @@
 #include <apps/openmw/mwrender/animation.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include "tes4facegen.hpp"
-#include <apps/openmw/mwrender/util.hpp>
+#include <games/oblivion/scene/attachments.hpp>
 #include "obliviondropplacement.hpp"
 
 #include <cstdint>

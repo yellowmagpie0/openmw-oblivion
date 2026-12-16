@@ -1,7 +1,7 @@
 #ifndef OPENMW_MWRENDER_OBLIVIONDROPPLACEMENT_HPP
 #define OPENMW_MWRENDER_OBLIVIONDROPPLACEMENT_HPP
 
-#include <apps/openmw/mwrender/util.hpp>
+#include <games/oblivion/scene/attachments.hpp>
 #include <games/oblivion/rules/dropplacement.hpp>
 #include <components/nif/niftypes.hpp>
 #include <optional>

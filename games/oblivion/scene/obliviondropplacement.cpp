@@ -1,3 +1,4 @@
+#include <games/oblivion/scene/attachments.hpp>
 #include "obliviondropplacement.hpp"
 
 #include <games/oblivion/classes/oblivionnpc.hpp>

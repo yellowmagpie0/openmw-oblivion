@@ -1,3 +1,4 @@
+#include <games/oblivion/scene/attachments.hpp>
 #include <games/oblivion/scene/obliviondropplacement.hpp>
 #include <components/nifosg/matrixtransform.hpp>
 #include <components/sceneutil/positionattitudetransform.hpp>

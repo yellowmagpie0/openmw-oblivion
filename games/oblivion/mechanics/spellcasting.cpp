@@ -1,3 +1,4 @@
+#include "../scene/projectiles.hpp"
 #include "../world/runtimestorage.hpp"
 #include <games/oblivion/mechanics/spellrules.hpp>
 #include <components/esm4/loadcont.hpp>
@@ -1301,7 +1302,7 @@ namespace MWWorld
         auto& projectiles = activeSnapshot()->mNativeMagicProjectiles;
         if (projectiles.empty() || duration == 0)
         {
-            mProjectileManager->syncOblivionMagicProjectiles(projectiles);
+            Oblivion::syncMagic(*mProjectileManager, projectiles);
             return;
         }
         const auto player = getPlayerPtr();
@@ -1995,7 +1996,7 @@ namespace MWWorld
             useOblivionPlayerSkill(22, 1);
         for (std::size_t i = 0; i < alterationUses; ++i)
             useOblivionPlayerSkill(20, 1);
-        mProjectileManager->syncOblivionMagicProjectiles(projectiles);
+        Oblivion::syncMagic(*mProjectileManager, projectiles);
     }
 
     void World::validateOblivionMagicProjectiles(const ESM4::RuntimeState& state) const

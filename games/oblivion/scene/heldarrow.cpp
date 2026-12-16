@@ -1,3 +1,4 @@
+#include <games/oblivion/scene/attachments.hpp>
 #include "heldarrow.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>

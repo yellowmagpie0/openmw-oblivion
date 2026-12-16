@@ -1,3 +1,4 @@
+#include "../scene/projectiles.hpp"
 #include <games/oblivion/scene/heldarrow.hpp>
 #include "oblivionai.hpp"
 #include "../scripts/oblivionscriptmanager.hpp"
@@ -404,7 +405,7 @@ namespace MWWorld
         std::map<std::uint64_t, ESM4::ArrowProjectileState> visible;
         for (const auto& [id, projectile] : projectiles)
             if (active(projectile.mCell)) visible.emplace(id, projectile);
-        mProjectileManager->syncOblivionArrowProjectiles(visible);
+        Oblivion::syncArrows(*mProjectileManager, visible);
     }
 
     void World::validateOblivionArrowProjectiles(const ESM4::RuntimeState& state) const

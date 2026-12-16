@@ -1,3 +1,4 @@
+#include <games/oblivion/scene/attachments.hpp>
 #include <games/oblivion/scene/heldarrow.hpp>
 #include <games/oblivion/world/playerstate.hpp>
 #include <games/oblivion/scene/rules.hpp>

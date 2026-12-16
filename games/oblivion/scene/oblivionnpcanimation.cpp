@@ -1,3 +1,4 @@
+#include <games/oblivion/scene/attachments.hpp>
 #include <games/oblivion/scene/heldarrow.hpp>
 #include "rules.hpp"
 #include <apps/openmw/mwrender/objects.hpp>

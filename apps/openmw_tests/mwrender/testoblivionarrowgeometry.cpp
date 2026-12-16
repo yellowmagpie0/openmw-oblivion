@@ -1,3 +1,4 @@
+#include <games/oblivion/scene/attachments.hpp>
 #include <apps/openmw/mwrender/animation.hpp>
 #include <apps/openmw/mwrender/util.hpp>
 #include <components/nif/niftypes.hpp>

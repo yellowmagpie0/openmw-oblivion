@@ -1,6 +1,8 @@
 #ifndef OPENMW_MWWORLD_PROJECTILEMANAGER_H
 #define OPENMW_MWWORLD_PROJECTILEMANAGER_H
 
+#include <array>
+#include <stdexcept>
 #include <string>
 #include <functional>
 #include <map>
@@ -20,7 +22,6 @@ namespace MWPhysics
 {
     class PhysicsSystem;
 }
-namespace ESM4 { struct MagicProjectileState; struct ArrowProjectileState; }
 
 namespace Loading
 {
@@ -66,9 +67,48 @@ namespace MWWorld
         void update(float dt);
 
         void processHits();
-        // Native flight lives in RuntimeState; these are disposable visual projections.
-        void syncOblivionMagicProjectiles(const std::map<std::uint64_t, ESM4::MagicProjectileState>& projectiles);
-        void syncOblivionArrowProjectiles(const std::map<std::uint64_t, ESM4::ArrowProjectileState>& projectiles);
+        // External simulations own flight and persistence. Keep only the
+        // disposable scene nodes here so clear() also removes these views.
+        enum class Layer { Magic, Physical };
+        struct Visual
+        {
+            osg::ref_ptr<osg::PositionAttitudeTransform> mNode;
+            std::shared_ptr<MWRender::EffectAnimationTime> mClock;
+        };
+        static osg::Quat flightOrientation(const osg::Vec3f& velocity);
+        Visual createEffect(VFS::Path::NormalizedView model, const osg::Vec3f& position,
+            const osg::Quat& orientation, const osg::Vec4& color);
+
+        template<class Flights, class Create, class Update>
+        void syncVisuals(Layer layer, const Flights& flights, Create create, Update update)
+        {
+            auto& views = mVisuals[static_cast<size_t>(layer)];
+            for (auto it = views.begin(); it != views.end();)
+            {
+                if (flights.contains(it->first))
+                    ++it;
+                else
+                {
+                    mParent->removeChild(it->second.mNode);
+                    it = views.erase(it);
+                }
+            }
+            for (const auto& [id, flight] : flights)
+            {
+                auto it = views.find(id);
+                if (it == views.end())
+                {
+                    // Retain the node before publishing it to the scene.
+                    it = views.emplace(id, create(*mResourceSystem, flight)).first;
+                    if (!mParent->addChild(it->second.mNode))
+                    {
+                        views.erase(it);
+                        throw std::runtime_error("projectile scene publication rejected");
+                    }
+                }
+                update(it->second, *mResourceSystem, flight);
+            }
+        }
 
         /// Removes all current projectiles. Should be called when switching to a new worldspace.
         void clear();
@@ -138,8 +178,7 @@ namespace MWWorld
         };
 
         std::vector<MagicBoltState> mMagicBolts;
-        std::map<std::uint64_t, State> mOblivionMagicModels;
-        std::map<std::uint64_t, State> mOblivionArrowModels;
+        std::array<std::map<std::uint64_t, Visual>, 2> mVisuals;
         std::vector<ProjectileState> mProjectiles;
 
         void cleanupProjectile(ProjectileState& state);

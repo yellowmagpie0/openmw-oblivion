@@ -184,6 +184,10 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         world/oblivioninteraction.hpp
         world/oblivionskilltraining.cpp
         world/oblivionskilltraining.hpp
+        scene/attachments.cpp
+        scene/attachments.hpp
+        scene/projectiles.cpp
+        scene/projectiles.hpp
         scene/rules.cpp
         scene/focus.cpp
         scene/oblivionragdoll.cpp
