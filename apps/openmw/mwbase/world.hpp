@@ -25,8 +25,6 @@
 
 #include "../mwrender/rendermode.hpp"
 
-namespace ESM4 { struct TimedKnockbackState; }
-
 namespace osg
 {
     class Vec3f;
@@ -40,10 +38,6 @@ namespace osg
 namespace Loading
 {
     class Listener;
-}
-
-namespace ESM4
-{
 }
 
 namespace ESM
@@ -163,11 +157,6 @@ namespace MWBase
         virtual bool toggleBorders() = 0;
 
         virtual MWWorld::Player& getPlayer() = 0;
-        // Integer Lua crime-level adapter; native storage and view publish together.
-
-        virtual bool getOblivionKnockback(const MWWorld::Ptr&, ESM4::TimedKnockbackState&) const { return false; }
-        virtual void syncOblivionKnockback(const MWWorld::Ptr&, const ESM4::TimedKnockbackState&,
-            const ESM4::TimedKnockbackState&) {}
         virtual MWWorld::Ptr getPlayerPtr() = 0;
         virtual MWWorld::ConstPtr getPlayerConstPtr() const = 0;
 

@@ -26,6 +26,7 @@ namespace ESM4
 }
 
 namespace MWBase { class World; }
+namespace MWPhysics { class KnockbackView; }
 
 namespace MWWorld
 {
@@ -635,6 +636,7 @@ namespace MWMechanics
         // between separate commits. Cleared graphs retain their ID frontier.
         std::unique_ptr<PreparedGetUpPlayback> prepareGetUpPlayback(const ESM::FormKey& actor,
             GetUpPlaybackUpdate update, std::unique_ptr<PreparedMeleeReactionFrame> melee = {});
+        MWPhysics::KnockbackView knockbackView(const MWWorld::Ptr& player);
         std::optional<ESM4::TimedKnockbackState> actorKnockback(const ESM::FormKey& actor) const;
         bool applyTimedKnockback(const ESM::FormKey& actor, const std::array<float, 3>& worldVector, float duration);
         // Physics snapshots state on the main thread. A newer hit prevents an

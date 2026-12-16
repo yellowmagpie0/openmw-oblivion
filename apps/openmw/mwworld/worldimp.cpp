@@ -1,3 +1,4 @@
+#include "../mwphysics/knockbackview.hpp"
 #include "legacydeathmarker.hpp"
 #include "oblivionroles.hpp"
 #include <stdexcept>
@@ -1998,27 +1999,9 @@ namespace MWWorld
         return reference;
     }
 
-    bool World::getOblivionKnockback(const Ptr& actor, ESM4::TimedKnockbackState& state) const
+    MWPhysics::KnockbackView World::knockbackView()
     {
-        if (!getOblivionCombatService() || actor.isEmpty())
-            return false;
-        const auto key = actor == getPlayerConstPtr() ? ESM::FormKey::dynamic("player", 1)
-            : actor.getCellRef().getFormKey();
-        const auto pulse = getOblivionCombatService()->actorKnockback(key);
-        if (!pulse)
-            return false;
-        state = *pulse;
-        return true;
-    }
-
-    void World::syncOblivionKnockback(const Ptr& actor, const ESM4::TimedKnockbackState& expected,
-        const ESM4::TimedKnockbackState& updated)
-    {
-        if (!getOblivionCombatService() || actor.isEmpty())
-            return;
-        const auto key = actor == getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
-            : actor.getCellRef().getFormKey();
-        getOblivionCombatService()->syncActorKnockback(key, expected, updated);
+        return mContentSetup.mKnockback ? mContentSetup.mKnockback(*this) : MWPhysics::KnockbackView{};
     }
 
     bool World::executeOblivionActorValueCommand(const Ptr& actor, std::uint8_t value,

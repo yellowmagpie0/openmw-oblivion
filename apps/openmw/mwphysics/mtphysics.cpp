@@ -1,4 +1,6 @@
 #include "mtphysics.hpp"
+#include "knockbackview.hpp"
+#include "../mwworld/worldimp.hpp"
 
 #include <components/nifbullet/nativecompoundcollision.hpp>
 
@@ -183,9 +185,27 @@ namespace
             }
         };
 
+        // Projectile-only and empty batches can run without an Environment.
+        // Resolve the view on the first live actor in each main-thread pass.
+        struct KnockbackBatch
+        {
+            mutable std::optional<MWPhysics::KnockbackView> mView;
+
+            const MWPhysics::KnockbackView& get() const
+            {
+                if (!mView)
+                {
+                    auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
+                    mView.emplace(world ? world->knockbackView() : MWPhysics::KnockbackView{});
+                }
+                return *mView;
+            }
+        };
+
         struct InitPosition
         {
             const btCollisionWorld* mCollisionWorld;
+            KnockbackBatch mKnockback{};
             void operator()(MWPhysics::ActorSimulation& sim) const
             {
                 auto locked = sim.lock();
@@ -206,9 +226,7 @@ namespace
                 const auto rotation = actor->getPtr().getRefData().getPosition().asRotationVec3();
                 frameData.mRotation = osg::Vec2f(rotation.x(), rotation.z());
                 frameData.mInertia = actor->getInertialForce();
-                ESM4::TimedKnockbackState pulse;
-                frameData.mNativeKnockback = MWBase::Environment::get().getWorld()
-                    ->getOblivionKnockback(actor->getPtr(), pulse) ? std::optional(pulse) : std::nullopt;
+                frameData.mNativeKnockback = mKnockback.get().read(actor->getPtr());
                 frameData.mInitialNativeKnockback = frameData.mNativeKnockback;
                 frameData.mStuckFrames = actor->getStuckFrames();
                 frameData.mLastStuckPosition = actor->getLastStuckPosition();
@@ -272,6 +290,7 @@ namespace
             const float mTimeAccum;
             const float mPhysicsDt;
             const MWPhysics::PhysicsTaskScheduler* scheduler;
+            KnockbackBatch mKnockback{};
             void operator()(MWPhysics::ActorSimulation& sim) const
             {
                 auto locked = sim.lock();
@@ -312,7 +331,7 @@ namespace
                     actor->setWalkingOnWater(frameData.mWalkingOnWater);
                     actor->setInertialForce(frameData.mInertia);
                     if (frameData.mInitialNativeKnockback && frameData.mNativeKnockback)
-                        MWBase::Environment::get().getWorld()->syncOblivionKnockback(ptr,
+                        mKnockback.get().publish(ptr,
                             *frameData.mInitialNativeKnockback, *frameData.mNativeKnockback);
                 }
             }

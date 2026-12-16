@@ -469,6 +469,7 @@ namespace MWWorld
         World(Resource::ResourceSystem* resourceSystem, int activationDistanceOverride, const std::string& startCell,
             const std::filesystem::path& userDataPath, ESM::GameProfile requestedGameProfile);
 
+        MWPhysics::KnockbackView knockbackView();
         const PlayerActions* playerActions() const { return mContentSetup.mPlayerActions; }
         MWMechanics::PlaybackFactory playbackFactory() const { return mContentSetup.mPlayback; }
         const BindingRules* bindingRules() const override { return mContentSetup.mBindings; }
@@ -774,9 +775,6 @@ namespace MWWorld
             MWPhysics::PhysicsSystem& physics, std::span<const EquippedWeaponDrop> drops);
         bool commitOblivionPhysicalContact(std::uint64_t id, const Ptr& attacker, const Ptr& victim,
             const MWMechanics::OblivionPhysicalContactDeltas& deltas);
-        bool getOblivionKnockback(const Ptr& actor, ESM4::TimedKnockbackState& state) const override;
-        void syncOblivionKnockback(const Ptr& actor, const ESM4::TimedKnockbackState& expected,
-            const ESM4::TimedKnockbackState& updated) override;
         bool executeOblivionActorValueCommand(const ESM::FormKey& actor, std::uint8_t value,
             ESM4::ActorValueCommand command, ESM4::ActorValueCommandSource source, std::int32_t requested);
         bool executeOblivionActorValueCommand(const Ptr& actor, std::uint8_t value,

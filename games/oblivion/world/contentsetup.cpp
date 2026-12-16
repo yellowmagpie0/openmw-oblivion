@@ -1,3 +1,4 @@
+#include <apps/openmw/mwphysics/knockbackview.hpp>
 #include "../input/playeractions.hpp"
 #include "start.hpp"
 #include "../mechanics/playback.hpp"
@@ -31,11 +32,22 @@
 
 #include <algorithm>
 
+MWPhysics::KnockbackView MWMechanics::OblivionCombatService::knockbackView(const MWWorld::Ptr& player)
+{
+    if (mActorKnockback.empty())
+        return {};
+    return { mActorKnockback, player, ESM::FormKey::dynamic("player", 1) };
+}
+
 namespace MWWorld
 {
     ContentSetup World::oblivionContentSetup()
     {
         ContentSetup setup;
+        setup.mKnockback = [](World& world) {
+            auto* service = world.getOblivionCombatService();
+            return service ? service->knockbackView(world.getPlayerPtr()) : MWPhysics::KnockbackView{};
+        };
         setup.mPlayerActions = &Oblivion::playerActions();
         setup.mPlayback = &Oblivion::makePlayback;
         setup.mVisualAbilities = &scriptedVisualAbilities();

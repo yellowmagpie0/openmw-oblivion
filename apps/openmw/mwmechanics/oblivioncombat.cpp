@@ -1,3 +1,4 @@
+#include "../mwphysics/knockbackview.hpp"
 #include <components/esm4/ingredientuse.hpp>
 #include "../mwworld/oblivionlevelled.hpp"
 #include "../mwworld/oblivionhealthability.hpp"
@@ -4021,17 +4022,7 @@ namespace MWMechanics
     bool OblivionCombatService::syncActorKnockback(const ESM::FormKey& actor,
         const ESM4::TimedKnockbackState& expected, const ESM4::TimedKnockbackState& updated)
     {
-        const auto found = mActorKnockback.find(actor);
-        if (found == mActorKnockback.end() || found->second != expected)
-            return false;
-        // Validate before publication without modifying either input.
-        auto checked = updated;
-        ESM4::advanceNativeKnockback(checked, 0);
-        if (updated.mRemaining == 0 && updated.mAcceleration == std::array<float, 3>{})
-            mActorKnockback.erase(found);
-        else
-            found->second = updated;
-        return true;
+        return MWPhysics::KnockbackView::commit(mActorKnockback, actor, expected, updated);
     }
 
     std::optional<ESM4::RuntimeActorRagdoll> OblivionCombatService::actorRagdoll(const ESM::FormKey& actor) const
