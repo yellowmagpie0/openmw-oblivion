@@ -3,6 +3,7 @@
 #include <apps/openmw/mwmechanics/actorupdate.hpp>
 #include <apps/openmw/mwmechanics/mechanicsmanagerimp.hpp>
 #include <apps/openmw/mwmechanics/oblivionai.hpp>
+#include <apps/openmw/mwmechanics/oblivionaigait.hpp>
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwmechanics/oblivionmelee.hpp>
 #include <apps/openmw/mwworld/oblivionactorupdatesettings.hpp>
@@ -16,6 +17,7 @@ namespace Oblivion
     {
         struct ActorFrame
         {
+            struct Avoidance;
             static constexpr bool sAlwaysAvoidCollisions = true;
             // Physical Down/GetUp needs frame time even while paralyzed.
             static constexpr bool sFreezeParalysis = false;
@@ -126,6 +128,89 @@ namespace Oblivion
             {
                 if (auto* ai = mWorld.getOblivionAiService())
                     ai->updatePlayerMountedAttachment();
+            }
+        };
+
+        // One instance per observer. No policy lookup inside the pair loop.
+        struct ActorFrame::Avoidance
+        {
+            const MWWorld::Ptr& mActor;
+            const MWMechanics::OblivionAiService* mAi;
+            const ESM4::RuntimeActorAiState* mState;
+            std::optional<ESM::FormKey> mCombatTarget;
+            std::optional<osg::Vec3f> mNearby;
+            std::optional<osg::Vec3f> mDestination;
+            float mDistance = std::numeric_limits<float>::max();
+
+            Avoidance(const ActorFrame& frame, const MWWorld::Ptr& ptr)
+                : mActor(ptr)
+                , mAi(frame.mWorld.getOblivionAiService())
+                , mState(mAi && mAi->handles(ptr) ? mAi->state(ptr) : nullptr)
+                , mCombatTarget(frame.mWorld.getOblivionCombatTarget(ptr.getCellRef().getFormKey()))
+            {
+            }
+
+            void configure(const MWWorld::Ptr& player, bool moving, MWWorld::Ptr& target, bool& giveWay, bool& turn) const
+            {
+                if (mCombatTarget)
+                {
+                    target = *mCombatTarget == ESM::FormKey::dynamic("player", 1) ? player
+                        : mAi ? mAi->resolveReference(*mCombatTarget) : MWWorld::Ptr{};
+                    giveWay = false;
+                    turn = false;
+                }
+                else if (!moving && mState
+                    && MWMechanics::oblivionActorCanProactivelyYield(*mState, mAi->isEscortRecipient(mActor)))
+                    giveWay = true;
+            }
+
+            bool follows(const MWWorld::Ptr& other, const MWWorld::Ptr& player) const
+            {
+                return !mCombatTarget && mState && mState->mPhase != ESM4::PackagePhase::Complete
+                    && !mState->mTarget.isNull()
+                    && ((other == player && mState->mTarget == ESM::FormKey::dynamic("player", 1))
+                        || other.getCellRef().getFormKey() == mState->mTarget);
+            }
+
+            void consider(const MWWorld::Ptr& other, MWMechanics::Movement& movement, float distance,
+                const osg::Vec3f& delta)
+            {
+                if (!mState || distance >= mDistance)
+                    return;
+                const auto* state = mAi->handles(other) ? mAi->state(other) : nullptr;
+                if ((movement.asVec3().length2() > 0.01f || (state && MWMechanics::oblivionActorHasMovingIntent(*state)))
+                    && other.getRefData().isEnabled() && !other.mRef->isDeleted()
+                    && !other.getClass().getCreatureStats(other).isDead() && mAi->getLOS(other, mActor))
+                {
+                    mNearby = delta;
+                    mDestination = state && state->mDestinationCell == state->mCell
+                        ? std::optional<osg::Vec3f>(state->mDestinationPosition.asVec3()) : std::nullopt;
+                    mDistance = distance;
+                }
+            }
+
+            bool detects(const MWWorld::Ptr& other, const MWWorld::Ptr& ptr) const
+            {
+                if (mAi && (mAi->handles(ptr) || mAi->handles(other)))
+                    return mAi->getLOS(other, ptr);
+                return MWMechanics::ActorFrame::DefaultAvoidance::detects(other, ptr);
+            }
+
+            bool yield(const osg::Vec3f& base, MWMechanics::Movement& movement) const
+            {
+                if (!mNearby)
+                    return false;
+                const auto idle = mState->mHasDestination && mState->mDestinationCell == mState->mCell
+                    ? std::optional<osg::Vec3f>(mState->mDestinationPosition.asVec3()) : std::nullopt;
+                const auto direction = MWMechanics::oblivionProactiveYieldDirection(base, base + *mNearby, mDestination, idle);
+                if (!direction)
+                    return false;
+                const float desired = std::atan2(direction->x(), direction->y());
+                MWMechanics::zTurn(mActor, desired);
+                const float relative = desired - mActor.getRefData().getPosition().rot[2];
+                movement.mPosition[0] = std::sin(relative);
+                movement.mPosition[1] = std::max(std::cos(relative), 0.f);
+                return true;
             }
         };
     }

@@ -217,7 +217,8 @@ namespace MWMechanics
 
         void purgeSpellEffects(ESM::RefNum creature) const;
 
-        void predictAndAvoidCollisions(float duration) const;
+        template <class Frame>
+        void predictAndAvoidCollisions(float duration, const Frame& frame) const;
 
         /** Start combat between two actors
             @Notes: If againstPlayer = true then actor2 should be the Player.

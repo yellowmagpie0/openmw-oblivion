@@ -1,6 +1,6 @@
 #pragma once
 
-#include "actors.hpp"
+#include "actoravoidance.hpp"
 #include "actorutil.hpp"
 #include "aipackage.hpp"
 #include "character.hpp"
@@ -200,7 +200,7 @@ namespace MWMechanics
         }
         frame.finishAi();
         if (Settings::game().mNPCsAvoidCollisions || Frame::sAlwaysAvoidCollisions)
-            predictAndAvoidCollisions(duration);
+            predictAndAvoidCollisions(duration, frame);
 
         mTimerUpdateHeadTrack += duration;
         mTimerUpdateEquippedLight += duration;
