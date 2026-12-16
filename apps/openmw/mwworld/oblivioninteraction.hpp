@@ -4,6 +4,7 @@
 #include "action.hpp"
 
 #include <cstdint>
+#include <string_view>
 
 namespace ESM
 {
@@ -28,6 +29,23 @@ namespace MWWorld
 
     // Native script count over physical stacks, including signed int32 wrap.
     std::int32_t oblivionInventoryItemCount(const ContainerStore& inventory, const ESM::RefId& item);
+
+    struct LockpickRequest
+    {
+        std::string_view mName;
+        int mLevel;
+        int mTumblers;
+        int mSecurity;
+        int mPicks;
+        unsigned mSetTumblers;
+    };
+
+    enum class LockpickAction { Cancel, AutoAttempt, Picked, Broken };
+    struct LockpickResult
+    {
+        LockpickAction mAction = LockpickAction::Cancel;
+        unsigned mSetTumblers = 0;
+    };
 
     enum class OblivionInteractionKind
     {

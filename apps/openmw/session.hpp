@@ -39,7 +39,7 @@ namespace OMW
         virtual Settings::CategorySettingValueMap defaults() const { return {}; }
         virtual std::unique_ptr<MWState::StateManager> createStateManager(
             const std::filesystem::path& saves, const std::vector<std::string>& content);
-        virtual void configureWindows(MWGui::WindowManager&) {}
+        virtual void connect(MWWorld::World&, MWGui::WindowManager&) {}
         virtual void configureViewer(osgViewer::Viewer&) {}
         virtual void prepareResources(VFS::Manager&) {}
         virtual std::vector<std::string> defaultArchives(

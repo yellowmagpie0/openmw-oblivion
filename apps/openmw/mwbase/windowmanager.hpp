@@ -274,16 +274,6 @@ namespace MWBase
         /// (->MessageBoxmanager->InteractiveMessageBox)
         virtual int readPressedButton() = 0;
 
-        enum class OblivionLockpickAction { Cancel, AutoAttempt, Picked, Broken };
-        struct OblivionLockpickResult
-        {
-            OblivionLockpickAction mAction = OblivionLockpickAction::Cancel;
-            unsigned mSetTumblers = 0;
-        };
-
-        virtual OblivionLockpickResult pickOblivionLock(std::string_view name, int level, int tumblers,
-            int security, int picks, unsigned setTumblers) = 0;
-
         virtual void updateConsoleObjectPtr(const MWWorld::Ptr& currentPtr, const MWWorld::Ptr& newPtr) = 0;
 
         /**

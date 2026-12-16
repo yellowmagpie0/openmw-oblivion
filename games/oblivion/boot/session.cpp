@@ -1,5 +1,6 @@
 #include "session.hpp"
 #include "../ui/oblivionjournalwindow.hpp"
+#include "../ui/oblivionlockpick.hpp"
 #include <apps/openmw/mwgui/windowmanagerimp.hpp>
 #include "archives.hpp"
 #include "../state/statemanager.hpp"
@@ -53,8 +54,14 @@ namespace Oblivion
             return std::make_unique<StateManager>(saves, content);
         }
 
-        void configureWindows(MWGui::WindowManager& windows) override
+        void connect(MWWorld::World& world, MWGui::WindowManager& windows) override
         {
+            world.setLockpickPrompt([&windows](const MWWorld::LockpickRequest& request) {
+                MWGui::OblivionLockpickDialog dialog(request.mName, request.mLevel, request.mTumblers,
+                    request.mSecurity, request.mPicks, request.mSetTumblers);
+                windows.showBlockingModal(dialog, [&] { return !dialog.result(); });
+                return dialog.result().value_or(MWWorld::LockpickResult{});
+            });
             windows.setJournalFactory([]() -> std::unique_ptr<MWGui::GameJournal> {
                 return std::make_unique<MWGui::OblivionJournalWindow>();
             });

@@ -1719,7 +1719,8 @@ namespace MWWorld
                     // Activation offers a choice before any random draw or inventory debit.
                     // The blocking modal renders and handles input without advancing the
                     // world, including breath and damage while picking submerged locks.
-                    auto windows = MWBase::Environment::get().getWindowManager();
+                    if (!mLockpickPrompt)
+                        throw std::logic_error("No lockpick dialog configured");
                     if (!mOblivionDynamicReferenceIdentity)
                         mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
                     const std::weak_ptr<const char> worldIdentity = mOblivionDynamicReferenceIdentity;
@@ -1742,9 +1743,9 @@ namespace MWWorld
                     const auto tumblers = static_cast<std::int32_t>(category - lockThresholds.begin() + 1);
                     const auto security = static_cast<int>(player.getClass().getSkill(player, ESM::Skill::Security));
                     report("lockpick_prompt");
-                    const auto choice = windows->pickOblivionLock(ptr.getClass().getName(ptr),
+                    const auto choice = mLockpickPrompt({ ptr.getClass().getName(ptr),
                         std::max(0, ptr.getCellRef().getLockLevel()), tumblers, security,
-                        oblivionPlayerItemCount(*lockpick), setTumblers);
+                        oblivionPlayerItemCount(*lockpick), setTumblers });
 
                     // Input callbacks may replace the world while the lock is open.
                     if (worldIdentity.expired() || getPlayerPtr() != player
@@ -1756,7 +1757,6 @@ namespace MWWorld
                     if (current == mSnapshots.mActive->mReferences.end() || &*current != referenceOwner)
                         return;
 
-                    using LockpickAction = MWBase::WindowManager::OblivionLockpickAction;
                     if (choice.mAction == LockpickAction::Cancel)
                     {
                         report("lockpick_cancelled");

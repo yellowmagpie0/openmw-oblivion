@@ -10,8 +10,8 @@ namespace MWGui
 {
     namespace
     {
-        using Action = MWBase::WindowManager::OblivionLockpickAction;
-        using Result = MWBase::WindowManager::OblivionLockpickResult;
+        using Action = MWWorld::LockpickAction;
+        using Result = MWWorld::LockpickResult;
         constexpr int sTop = 6;
         constexpr int sBottom = 68;
     }

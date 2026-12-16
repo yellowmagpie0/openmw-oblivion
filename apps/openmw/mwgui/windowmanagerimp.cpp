@@ -107,7 +107,6 @@
 #include "journalviewmodel.hpp"
 #include "journalwindow.hpp"
 #include "gamejournal.hpp"
-#include "oblivionlockpick.hpp"
 #include "keyboardnavigation.hpp"
 #include "levelupdialog.hpp"
 #include "loadingscreen.hpp"
@@ -975,18 +974,26 @@ namespace MWGui
         }
     }
 
-    WindowManager::OblivionLockpickResult WindowManager::pickOblivionLock(
-        std::string_view name, int level, int tumblers, int security, int picks, unsigned setTumblers)
+    void WindowManager::showBlockingModal(WindowModal& dialog, const std::function<bool()>& pending)
     {
-        OblivionLockpickDialog dialog(name, level, tumblers, security, picks, setTumblers);
-        mRuntime->mPickingOblivionLock = true;
-        dialog.setVisible(true);
-        updateVisible();
-        runBlockingModal([&] { return !dialog.result(); }, [&](float dt) { dialog.onFrame(dt); });
+        const bool previous = mRuntime->mShowingBlockingModal;
+        mRuntime->mShowingBlockingModal = true;
+        try
+        {
+            dialog.setVisible(true);
+            updateVisible();
+            runBlockingModal(pending, [&](float dt) { dialog.onFrame(dt); });
+        }
+        catch (...)
+        {
+            mRuntime->mShowingBlockingModal = previous;
+            dialog.setVisible(false);
+            updateVisible();
+            throw;
+        }
         dialog.setVisible(false);
-        mRuntime->mPickingOblivionLock = false;
+        mRuntime->mShowingBlockingModal = previous;
         updateVisible();
-        return dialog.result().value_or(OblivionLockpickResult{});
     }
 
     void WindowManager::showHudEvent(HudEventKind kind, std::string text)
@@ -1955,7 +1962,7 @@ namespace MWGui
     bool WindowManager::isGuiMode() const
     {
         return !mRuntime->mGuiModes.empty() || isConsoleMode() || isPostProcessorHudVisible()
-            || isInteractiveMessageBoxActive() || mRuntime->mPickingOblivionLock;
+            || isInteractiveMessageBoxActive() || mRuntime->mShowingBlockingModal;
     }
 
     bool WindowManager::isConsoleMode() const

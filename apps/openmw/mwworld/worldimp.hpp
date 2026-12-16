@@ -127,6 +127,8 @@ namespace MWMechanics
 namespace MWWorld
 {
     struct OblivionFurnitureResources;
+    struct LockpickRequest;
+    struct LockpickResult;
     enum class OblivionInteractionKind;
     class DateTimeManager;
     class InventoryStore;
@@ -313,6 +315,7 @@ namespace MWWorld
         std::unique_ptr<ESM4::ObservationStream> mOblivionObservation;
         std::unique_ptr<ESM4::PhysicalBlendProfilesConfiguration> mOblivionPhysicalBlendConfiguration;
         double mLastOblivionScriptSeconds = 0;
+        std::function<LockpickResult(const LockpickRequest&)> mLockpickPrompt;
         bool mOblivionDefaultActivation = false;
         void takeOblivionReference(const Ptr& ptr);
         struct OblivionEquipmentNotifications;
@@ -509,6 +512,10 @@ namespace MWWorld
         // Bounded native interaction surface for the M5 prison slice.
         void interactWithOblivionReference(const Ptr& ptr, OblivionInteractionKind kind, const Ptr& actor = {});
         void activateOblivionReferenceDefault(const Ptr& ptr, const Ptr& actor);
+        void setLockpickPrompt(std::function<LockpickResult(const LockpickRequest&)> prompt)
+        {
+            mLockpickPrompt = std::move(prompt);
+        }
         bool isOblivionDefaultActivation() const { return mOblivionDefaultActivation; }
         bool dispatchOblivionActivation(const Ptr& ptr, const Ptr& actor);
         MWMechanics::OblivionAiService* getOblivionAiService() { return mOblivionAi.get(); }

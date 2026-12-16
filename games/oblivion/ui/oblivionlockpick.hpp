@@ -4,9 +4,9 @@
 #include <array>
 #include <optional>
 
-#include "../mwbase/windowmanager.hpp"
+#include <apps/openmw/mwworld/oblivioninteraction.hpp>
 
-#include "windowbase.hpp"
+#include <apps/openmw/mwgui/windowbase.hpp>
 
 namespace MyGUI
 {
@@ -42,7 +42,7 @@ namespace MWGui
         float mElapsed = 0.f;
         float mRise = 0.f;
         float mAtTop = 0.f;
-        std::optional<MWBase::WindowManager::OblivionLockpickResult> mResult;
+        std::optional<MWWorld::LockpickResult> mResult;
     };
 }
 
