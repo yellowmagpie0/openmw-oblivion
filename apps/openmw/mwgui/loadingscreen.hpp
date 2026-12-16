@@ -28,13 +28,15 @@ namespace Resource
 
 namespace MWGui
 {
+    struct MenuAssets;
     class BackgroundImage;
     class CopyFramebufferToTextureCallback;
 
     class LoadingScreen : public WindowBase, public Loading::Listener
     {
     public:
-        LoadingScreen(Resource::ResourceSystem* resourceSystem, osgViewer::Viewer* viewer);
+        LoadingScreen(Resource::ResourceSystem* resourceSystem, osgViewer::Viewer* viewer,
+            const MenuAssets* assets = nullptr);
         virtual ~LoadingScreen();
 
         /// Overridden from Loading::Listener, see the Loading::Listener documentation for usage details
@@ -50,7 +52,7 @@ namespace MWGui
         double getTargetFrameRate() const;
 
     private:
-        void findSplashScreens();
+        void findSplashScreens(const MenuAssets* assets);
         bool needToDrawLoadingScreen();
 
         void setupCopyFramebufferToTextureCallback();

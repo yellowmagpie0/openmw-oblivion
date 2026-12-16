@@ -9,6 +9,8 @@
 #include "../mechanics/actors.hpp"
 #include <apps/openmw/mwmechanics/mechanicsmanagerimp.hpp>
 #include "../ui/windows.hpp"
+#include <apps/openmw/mwgui/menuassets.hpp>
+#include <components/debug/debuglog.hpp>
 #include "../scene/rules.hpp"
 #include "archives.hpp"
 #include "../state/statemanager.hpp"
@@ -67,6 +69,16 @@ namespace Oblivion
         std::unique_ptr<MWMechanics::MechanicsManager> createMechanicsManager() override
         {
             return std::make_unique<MWMechanics::MechanicsManager>(actorRules());
+        }
+
+        const MWGui::MenuAssets* menuAssets() const override
+        {
+            static constexpr MWGui::MenuAssets assets{
+                VFS::Path::NormalizedView("video/map loop.bik"),
+                VFS::Path::NormalizedView("textures/menus/loading/"),
+                [](std::size_t count) { Log(Debug::Info) << "M10 native loading media: images=" << count; },
+            };
+            return &assets;
         }
 
         void connect(MWWorld::World& world, MWGui::WindowManager& windows) override

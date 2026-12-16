@@ -11,6 +11,10 @@ INCLUDE = re.compile(r'^\s*#\s*include\s*[<"]([^">]+)', re.MULTILINE)
 
 
 class GameBoundaryTest(unittest.TestCase):
+    def test_gui_uses_selected_rules(self):
+        for source in (BASE[0] / "mwgui").glob("*.cpp"):
+            self.assertNotRegex(source.read_text(), r"(?i)oblivion|obscript::", str(source))
+
     def test_base_does_not_include_game_or_composition_sources(self):
         violations = []
         for base in BASE:

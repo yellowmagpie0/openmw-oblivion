@@ -97,6 +97,7 @@ namespace MWGui
     class MapWindow;
     class GameJournal;
     struct ContainerRules;
+    struct MenuAssets;
     struct ConsoleRules;
     struct DialogueRules;
     class MainMenu;
@@ -139,7 +140,7 @@ namespace MWGui
             Resource::ResourceSystem* resourceSystem, SceneUtil::WorkQueue* workQueue,
             const std::filesystem::path& logpath, bool consoleOnlyScripts, Translation::Storage& translationDataStorage,
             ToUTF8::FromType encoding, bool exportFonts, const std::string& versionDescription,
-            Files::ConfigurationManager& cfgMgr);
+            Files::ConfigurationManager& cfgMgr, const MenuAssets* assets = nullptr);
         virtual ~WindowManager();
 
         struct GameWindows
@@ -614,6 +615,7 @@ namespace MWGui
         ToUTF8::FromType mEncoding;
 
         std::string mVersionDescription;
+        const MenuAssets* mMenuAssets;
 
         bool mWindowVisible;
 

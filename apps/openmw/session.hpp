@@ -17,7 +17,7 @@ namespace osg { class Stats; }
 namespace osgViewer { class Viewer; }
 namespace MWBase { class Environment; class WindowManager; class SoundManager; }
 namespace MWMechanics { class MechanicsManager; }
-namespace MWGui { class WindowManager; }
+namespace MWGui { class WindowManager; struct MenuAssets; }
 namespace MWLua { struct LuaRules; }
 namespace MWInput { class InputManager; struct InputRules; }
 namespace MWState { class StateManager; }
@@ -52,6 +52,7 @@ namespace OMW
         virtual MWLua::LuaRules luaRules() const;
         virtual MWInput::InputRules controls() const;
         virtual MWSound::AudioSettings audio(const VFS::Manager& vfs) const;
+        virtual const MWGui::MenuAssets* menuAssets() const { return nullptr; }
         virtual void connect(MWWorld::World&, MWGui::WindowManager&) {}
         virtual void registerClasses();
         virtual void configureViewer(osgViewer::Viewer&) {}

@@ -1,4 +1,5 @@
 #include "mainmenu.hpp"
+#include "menuassets.hpp"
 
 #include <MyGUI_Gui.h>
 #include <MyGUI_InputManager.h>
@@ -100,7 +101,8 @@ namespace MWGui
         }
     }
 
-    MainMenu::MainMenu(int w, int h, const VFS::Manager* vfs, const std::string& versionDescription)
+    MainMenu::MainMenu(int w, int h, const VFS::Manager* vfs, const std::string& versionDescription,
+        const MenuAssets* assets)
         : WindowBase("openmw_mainmenu.layout")
         , mWidth(w)
         , mHeight(h)
@@ -112,9 +114,11 @@ namespace MWGui
         mVersionText->setCaption(versionDescription);
 
         constexpr VFS::Path::NormalizedView menuBackgroundVideo("video/menu_background.bik");
-        constexpr VFS::Path::NormalizedView oblivionMenuVideo("video/map loop.bik");
-
-        mHasAnimatedMenu = mVFS->exists(menuBackgroundVideo) || mVFS->exists(oblivionMenuVideo);
+        mUseTextButtons = assets && mVFS->exists(assets->mAlternateVideo);
+        if (mVFS->exists(menuBackgroundVideo))
+            mVideoPath = menuBackgroundVideo;
+        else if (mUseTextButtons)
+            mVideoPath = assets->mAlternateVideo;
         mDisableGamepadCursor = Settings::gui().mControllerMenus;
 
         updateMenu();
@@ -266,14 +270,11 @@ namespace MWGui
 
         const bool stretch = Settings::gui().mStretchMenuBackground;
 
-        if (mHasAnimatedMenu)
+        if (!mVideoPath.value().empty())
         {
             if (!mVideo)
             {
-                constexpr VFS::Path::NormalizedView menuBackgroundVideo("video/menu_background.bik");
-                constexpr VFS::Path::NormalizedView oblivionMenuVideo("video/map loop.bik");
-                mVideo.emplace(mVFS, VFS::Path::Normalized(
-                                         mVFS->exists(menuBackgroundVideo) ? menuBackgroundVideo : oblivionMenuVideo));
+                mVideo.emplace(mVFS, VFS::Path::Normalized(mVideoPath));
             }
 
             const auto& viewSize = MyGUI::RenderManager::getInstance().getViewSize();
@@ -348,13 +349,12 @@ namespace MWGui
         buttons.emplace_back("exitgame");
 
         // Create new buttons if needed
-        const bool nativeOblivionMenu = mVFS->exists(VFS::Path::NormalizedView("video/map loop.bik"));
         for (std::string_view id : { "return", "newgame", "savegame", "loadgame", "options", "credits", "exitgame" })
         {
             if (mButtons.find(id) == mButtons.end())
             {
                 MyGUI::Widget* button = nullptr;
-                if (nativeOblivionMenu)
+                if (mUseTextButtons)
                 {
                     auto* textButton = mButtonBox->createWidget<MyGUI::Button>(
                         "SandTextButton", MyGUI::IntCoord(0, curH, 240, 34), MyGUI::Align::Default);
@@ -396,7 +396,7 @@ namespace MWGui
         for (const auto& buttonPair : mButtons)
         {
             buttonPair.second->setVisible(false);
-            MyGUI::IntSize requested = nativeOblivionMenu
+            MyGUI::IntSize requested = mUseTextButtons
                 ? MyGUI::IntSize(240, 34)
                 : static_cast<Gui::ImageButton*>(buttonPair.second)->getRequestedSize();
             if (requested.width > maxwidth)
@@ -411,7 +411,7 @@ namespace MWGui
             MyGUI::Widget* button = it->second;
             button->setVisible(true);
 
-            if (nativeOblivionMenu)
+            if (mUseTextButtons)
             {
                 button->setCoord(0, curH, maxwidth, 34);
                 curH += 36;

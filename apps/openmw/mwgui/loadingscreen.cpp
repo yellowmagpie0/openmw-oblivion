@@ -1,4 +1,5 @@
 #include "loadingscreen.hpp"
+#include "menuassets.hpp"
 
 #include <array>
 
@@ -30,7 +31,8 @@
 namespace MWGui
 {
 
-    LoadingScreen::LoadingScreen(Resource::ResourceSystem* resourceSystem, osgViewer::Viewer* viewer)
+    LoadingScreen::LoadingScreen(Resource::ResourceSystem* resourceSystem, osgViewer::Viewer* viewer,
+        const MenuAssets* assets)
         : WindowBase("openmw_loading_screen.layout")
         , mResourceSystem(resourceSystem)
         , mViewer(viewer)
@@ -51,12 +53,12 @@ namespace MWGui
 
         mProgressBar->setScrollViewPage(1);
 
-        findSplashScreens();
+        findSplashScreens(assets);
     }
 
     LoadingScreen::~LoadingScreen() {}
 
-    void LoadingScreen::findSplashScreens()
+    void LoadingScreen::findSplashScreens(const MenuAssets* assets)
     {
         auto isSupportedExtension = [](const std::string_view& ext) {
             static const std::array<std::string, 7> supportedExtensions{ { "tga", "dds", "ktx", "png", "bmp", "jpeg",
@@ -71,17 +73,13 @@ namespace MWGui
             if (isSupportedExtension(Misc::getFileExtension(name)))
                 mSplashScreens.push_back(name);
         }
-        if (mSplashScreens.empty())
+        if (mSplashScreens.empty() && assets)
         {
-            constexpr VFS::Path::NormalizedView oblivionLoading("textures/menus/loading/");
-            for (const auto& name
-                : mResourceSystem->getVFS()->getRecursiveDirectoryIterator(oblivionLoading))
-            {
+            for (const auto& name : mResourceSystem->getVFS()->getRecursiveDirectoryIterator(assets->mFallbackScreens))
                 if (isSupportedExtension(Misc::getFileExtension(name)))
                     mSplashScreens.push_back(name);
-            }
-            if (!mSplashScreens.empty())
-                Log(Debug::Info) << "M10 native loading media: images=" << mSplashScreens.size();
+            if (!mSplashScreens.empty() && assets->mReportScreens)
+                assets->mReportScreens(mSplashScreens.size());
         }
         if (mSplashScreens.empty())
             Log(Debug::Warning) << "Warning: no splash screens found!";

@@ -1,3 +1,4 @@
+#include <apps/openmw/mwgui/menuassets.hpp>
 #include <games/oblivion/world/playerstate.hpp>
 #include <apps/openmw/mwlua/luarules.hpp>
 #include <apps/openmw/mwworld/contentsetup.hpp>
@@ -27,6 +28,16 @@ TEST(GameSession, DefaultSessionKeepsMorrowindSettings)
     EXPECT_FALSE(session->controlsFrameTime());
     EXPECT_TRUE(session->useGameStrings());
     EXPECT_TRUE(session->defaults().empty());
+}
+
+TEST(GameSession, MenuAssetsFollowLoadedContent)
+{
+    EXPECT_EQ(OMW::makeSession(ESM::GameProfile::Morrowind)->menuAssets(), nullptr);
+    const auto session = OMW::makeSession(ESM::GameProfile::Oblivion);
+    const auto* assets = session->menuAssets();
+    ASSERT_NE(assets, nullptr);
+    EXPECT_EQ(assets->mAlternateVideo.value(), "video/map loop.bik");
+    EXPECT_EQ(assets->mFallbackScreens.value(), "textures/menus/loading/");
 }
 
 TEST(GameSession, SharedMusicFilesDoNotSelectGameRules)

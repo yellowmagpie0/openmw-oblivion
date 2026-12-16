@@ -325,7 +325,8 @@ namespace MWGui
     WindowManager::WindowManager(SDL_Window* window, osgViewer::Viewer* viewer, osg::Group* guiRoot,
         Resource::ResourceSystem* resourceSystem, SceneUtil::WorkQueue* workQueue, const std::filesystem::path& logpath,
         bool consoleOnlyScripts, Translation::Storage& translationDataStorage, ToUTF8::FromType encoding,
-        bool exportFonts, const std::string& versionDescription, Files::ConfigurationManager& cfgMgr)
+        bool exportFonts, const std::string& versionDescription, Files::ConfigurationManager& cfgMgr,
+        const MenuAssets* assets)
         : mRuntime(std::make_unique<Runtime>())
         , mStore(nullptr)
         , mResourceSystem(resourceSystem)
@@ -335,6 +336,7 @@ namespace MWGui
         , mTranslationDataStorage(translationDataStorage)
         , mEncoding(encoding)
         , mVersionDescription(versionDescription)
+        , mMenuAssets(assets)
         , mWindowVisible(true)
         , mCfgMgr(cfgMgr)
     {
@@ -430,7 +432,7 @@ namespace MWGui
         mRuntime->mKeyboardNavigation->setEnabled(keyboardNav);
         Gui::ImageButton::setDefaultNeedKeyFocus(keyboardNav);
 
-        auto loadingScreen = std::make_unique<LoadingScreen>(mResourceSystem, mViewer);
+        auto loadingScreen = std::make_unique<LoadingScreen>(mResourceSystem, mViewer, mMenuAssets);
         mRuntime->mLoadingScreen = loadingScreen.get();
         mRuntime->mWindows.push_back(std::move(loadingScreen));
 
@@ -465,7 +467,7 @@ namespace MWGui
         mRuntime->mGuiModeStates[GM_Recharge] = GuiModeState(recharge.get());
         mRuntime->mWindows.push_back(std::move(recharge));
 
-        auto menu = std::make_unique<MainMenu>(w, h, mResourceSystem->getVFS(), mVersionDescription);
+        auto menu = std::make_unique<MainMenu>(w, h, mResourceSystem->getVFS(), mVersionDescription, mMenuAssets);
         mRuntime->mGuiModeStates[GM_MainMenu] = GuiModeState(menu.get());
         mRuntime->mWindows.push_back(std::move(menu));
 

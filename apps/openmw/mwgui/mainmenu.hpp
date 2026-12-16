@@ -22,6 +22,7 @@ namespace VFS
 
 namespace MWGui
 {
+    struct MenuAssets;
 
     class BackgroundImage;
     class VideoWidget;
@@ -47,10 +48,12 @@ namespace MWGui
         int mWidth;
         int mHeight;
 
-        bool mHasAnimatedMenu;
+        VFS::Path::NormalizedView mVideoPath;
+        bool mUseTextButtons = false;
 
     public:
-        MainMenu(int w, int h, const VFS::Manager* vfs, const std::string& versionDescription);
+        MainMenu(int w, int h, const VFS::Manager* vfs, const std::string& versionDescription,
+            const MenuAssets* assets = nullptr);
 
         void onResChange(int w, int h) override;
         bool onControllerButtonEvent(const SDL_ControllerButtonEvent& arg) override;
