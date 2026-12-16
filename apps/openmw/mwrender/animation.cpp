@@ -54,7 +54,6 @@
 #include <components/esm4/loadammo.hpp>
 #include <components/esm4/loadweap.hpp>
 #include "../mwworld/inventorystore.hpp"
-#include "../mwworld/oblivionprofileservices.hpp"
 
 #include <components/misc/constants.hpp>
 #include <components/misc/pathhelpers.hpp>
@@ -1517,59 +1516,16 @@ namespace MWRender
         return mNodeMap;
     }
 
-    bool Animation::attachOblivionArrow()
+    bool Animation::bindHeldProjectile(std::string_view bone, osg::ref_ptr<osg::Node> geometry)
     {
-        const auto* world = MWBase::Environment::get().getWorld().operator MWBase::World*();
-        if (!world || world->getGameProfile() != ESM::GameProfile::Oblivion
-            || mPtr.isEmpty() || !mPtr.getClass().hasInventoryStore(mPtr) || !mResourceSystem)
-            return false;
-        const auto target = getNodeMap().find("ArrowBone");
-        if (target == getNodeMap().end())
-            return false;
-        const auto& inventory = mPtr.getClass().getInventoryStore(mPtr);
-        const auto bow = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
-        const auto ammo = inventory.getSlot(MWWorld::InventoryStore::Slot_Ammunition);
-        if (bow == inventory.end() || ammo == inventory.end()
-            || bow->getCellRef().getCount() <= 0 || ammo->getCellRef().getCount() <= 0)
-            return false;
-        const auto& store = world->getStore();
-        const auto bowId = MWWorld::OblivionProfileServices::nativeItemId(store, bow->getCellRef().getRefId());
-        const auto ammoId = MWWorld::OblivionProfileServices::nativeItemId(store, ammo->getCellRef().getRefId());
-        const auto* weapon = store.get<ESM4::Weapon>().search(bowId);
-        const auto* arrow = store.get<ESM4::Ammunition>().search(ammoId);
-        if (!weapon || weapon->mData.type != 5 || !arrow || arrow->mModel.empty())
-            return false;
-        const auto path = Misc::ResourceHelpers::correctMeshPath(arrow->mModel.getNormalized());
-        auto* scene = mResourceSystem->getSceneManager();
-        const auto model = scene->getTemplate(path);
-        auto geometry = cloneOblivionArrowGeometry(*model, *scene);
-        if (!geometry)
+        const auto target = getNodeMap().find(bone);
+        if (!geometry || target == getNodeMap().end())
             return false;
         auto prepared = std::make_unique<PartHolder>(geometry);
         if (!target->second->addChild(geometry))
             return false;
-        mOblivionHeldArrow.swap(prepared);
+        mHeldProjectile.swap(prepared);
         return true;
-    }
-
-    void Animation::detachOblivionArrow() noexcept
-    {
-        mOblivionHeldArrow.reset();
-    }
-
-    std::optional<osg::Vec3f> Animation::getOblivionHeldArrowPosition() const
-    {
-        if (!mOblivionHeldArrow || mPtr.isEmpty()) return {};
-        auto* placement = mPtr.getRefData().getBaseNode();
-        if (!placement) return {};
-        // The renderer has several camera/shadow paths above the actor. The
-        // actor placement owns the physical pose; require an unambiguous path
-        // only between that placement and the attached arrow.
-        const auto pose = OblivionAttachedWeaponPose::capture(*placement, *mOblivionHeldArrow->getNode());
-        if (!pose) return {};
-        const auto position = pose->getWorldMatrix().getTrans();
-        if (!std::isfinite(position.x()) || !std::isfinite(position.y()) || !std::isfinite(position.z())) return {};
-        return position;
     }
 
     void Animation::refreshAnimationBindings()
@@ -2514,7 +2470,7 @@ namespace MWRender
     void Animation::setObjectRoot(const std::string& model, bool forceskeleton, bool baseonly, bool isCreature)
     {
         endNativeScene();
-        detachOblivionArrow();
+        clearHeldProjectile();
         mNativeReactionNodeRecords.clear();
         mNativeReactionModelRootName.clear();
         mNativeReactionRootRecord.reset();
@@ -3019,7 +2975,7 @@ namespace MWRender
     void Animation::removeFromSceneImpl()
     {
         if (mNativeScene) { mNativeScene->close(); mNativeScene.reset(); }
-        detachOblivionArrow();
+        clearHeldProjectile();
         mNativeReactionNodeRecords.clear();
         mNativeReactionModelRootName.clear();
         mNativeReactionRootRecord.reset();

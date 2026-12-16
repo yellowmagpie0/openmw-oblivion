@@ -1,3 +1,4 @@
+#include <games/oblivion/scene/heldarrow.hpp>
 #include <games/oblivion/world/playerstate.hpp>
 #include <games/oblivion/scene/rules.hpp>
 #include <games/oblivion/input/controls.hpp>
@@ -11174,8 +11175,6 @@ namespace
         {
         public:
             using Animation::Animation;
-            using Animation::attachOblivionArrow;
-            using Animation::detachOblivionArrow;
             osg::ref_ptr<NifOsg::MatrixTransform> mBone;
             void root()
             {
@@ -11199,28 +11198,28 @@ namespace
             inventory.swapPreparedContents(*staged);
             const auto equipped = inventory.getSlot(MWWorld::InventoryStore::Slot_Ammunition);
             osg::ref_ptr<ArrowAnimation> animation = new ArrowAnimation(actor, new osg::Group, &fixture.mResources);
-            EXPECT_FALSE(animation->attachOblivionArrow()); // No ArrowBone.
+            EXPECT_FALSE(Oblivion::attachHeldArrow(*animation)); // No ArrowBone.
             animation->root();
             equipped->getCellRef().setCount(0);
-            EXPECT_FALSE(animation->attachOblivionArrow()); // No ammunition to nock.
-            EXPECT_FALSE(animation->hasOblivionHeldArrow());
+            EXPECT_FALSE(Oblivion::attachHeldArrow(*animation)); // No ammunition to nock.
+            EXPECT_FALSE(animation->heldProjectile());
             EXPECT_EQ(animation->mBone->getNumChildren(), 0u);
             equipped->getCellRef().setCount(3);
             bow.mData.type = 3;
             store.getWritable<ESM4::Weapon>().insertStatic(bow, bowKey);
-            EXPECT_FALSE(animation->attachOblivionArrow()); // Shared crossbow type cannot override native WEAP.
-            EXPECT_FALSE(animation->hasOblivionHeldArrow());
+            EXPECT_FALSE(Oblivion::attachHeldArrow(*animation)); // Shared crossbow type cannot override native WEAP.
+            EXPECT_FALSE(animation->heldProjectile());
             bow.mData.type = 5;
             store.getWritable<ESM4::Weapon>().insertStatic(bow, bowKey);
-            ASSERT_TRUE(animation->attachOblivionArrow());
-            ASSERT_TRUE(animation->hasOblivionHeldArrow());
+            ASSERT_TRUE(Oblivion::attachHeldArrow(*animation));
+            ASSERT_TRUE(animation->heldProjectile());
             ASSERT_EQ(animation->mBone->getNumChildren(), 1u);
             osg::ref_ptr<osg::Node> old = animation->mBone->getChild(0);
             EXPECT_EQ(old->getName(), "Arrow:0");
             std::string marker; ASSERT_TRUE(old->getUserValue("fixture", marker)); EXPECT_EQ(marker, "first-arrow");
             ammo.mModel = "second.osgt";
             store.getWritable<ESM4::Ammunition>().insertStatic(ammo, ammoKey);
-            ASSERT_TRUE(animation->attachOblivionArrow());
+            ASSERT_TRUE(Oblivion::attachHeldArrow(*animation));
             EXPECT_EQ(old->getNumParents(), 0u);
             ASSERT_EQ(animation->mBone->getNumChildren(), 1u);
             ASSERT_TRUE(animation->mBone->getChild(0)->getUserValue("fixture", marker));
@@ -11228,19 +11227,19 @@ namespace
             EXPECT_EQ(equipped->getCellRef().getCount(), 3);
             ammo.mModel = "missing.osgt";
             store.getWritable<ESM4::Ammunition>().insertStatic(ammo, ammoKey);
-            EXPECT_FALSE(animation->attachOblivionArrow());
-            EXPECT_TRUE(animation->hasOblivionHeldArrow());
+            EXPECT_FALSE(Oblivion::attachHeldArrow(*animation));
+            EXPECT_TRUE(animation->heldProjectile());
             EXPECT_EQ(animation->mBone->getNumChildren(), 1u);
             EXPECT_EQ(equipped->getCellRef().getCount(), 3);
-            animation->detachOblivionArrow();
-            animation->detachOblivionArrow(); // Repeated cancellation is harmless.
-            EXPECT_FALSE(animation->hasOblivionHeldArrow());
+            animation->clearHeldProjectile();
+            animation->clearHeldProjectile(); // Repeated cancellation is harmless.
+            EXPECT_FALSE(animation->heldProjectile());
             EXPECT_EQ(animation->mBone->getNumChildren(), 0u);
             ammo.mModel = "second.osgt";
             store.getWritable<ESM4::Ammunition>().insertStatic(ammo, ammoKey);
-            ASSERT_TRUE(animation->attachOblivionArrow());
+            ASSERT_TRUE(Oblivion::attachHeldArrow(*animation));
             animation->removeFromScene();
-            EXPECT_FALSE(animation->hasOblivionHeldArrow());
+            EXPECT_FALSE(animation->heldProjectile());
             EXPECT_EQ(animation->mBone->getNumChildren(), 0u);
             EXPECT_EQ(equipped->getCellRef().getCount(), 3);
         }

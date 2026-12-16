@@ -1,3 +1,4 @@
+#include <games/oblivion/scene/heldarrow.hpp>
 #include "rules.hpp"
 #include <apps/openmw/mwrender/objects.hpp>
 #include <apps/openmw/mwrender/vismask.hpp>
@@ -196,17 +197,17 @@ namespace MWRender
 
     void ESM4EquipmentAnimation::attachArrow()
     {
-        attachOblivionArrow();
+        Oblivion::attachHeldArrow(*this);
     }
 
     void ESM4EquipmentAnimation::detachArrow()
     {
-        detachOblivionArrow();
+        clearHeldProjectile();
     }
 
     void ESM4EquipmentAnimation::updateWeapon()
     {
-        detachOblivionArrow();
+        clearHeldProjectile();
         mWeaponBindingIdentity.reset();
         mCarriedWeapon = MWWorld::ConstPtr();
         mCarriedWeaponModel = VFS::Path::Normalized();

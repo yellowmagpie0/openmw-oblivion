@@ -1,3 +1,4 @@
+#include <games/oblivion/scene/heldarrow.hpp>
 #include "oblivionai.hpp"
 #include "../scripts/oblivionscriptmanager.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
@@ -74,11 +75,11 @@ namespace MWWorld
             Log(Debug::Info) << "M15 Player arrow release rejected: source/owner";
             return false;
         }
-        const auto position = animation.getOblivionHeldArrowPosition();
-        if (!position || !animation.hasOblivionHeldArrow())
+        const auto position = Oblivion::heldArrowPosition(animation);
+        if (!position || !animation.heldProjectile())
         {
             Log(Debug::Info) << "M15 Player arrow release rejected: held position=" << bool(position)
-                << " attached=" << animation.hasOblivionHeldArrow();
+                << " attached=" << bool(animation.heldProjectile());
             return false;
         }
         if (!activeSnapshot()) mRuntime->mActive = std::make_unique<ESM4::RuntimeState>();

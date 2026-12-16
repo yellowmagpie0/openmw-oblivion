@@ -999,7 +999,7 @@ namespace MWRender
     void NpcAnimation::showWeapons(bool showWeapon)
     {
         if (mPlaybackPeer) mPlaybackPeer->showWeapons(showWeapon);
-        detachOblivionArrow();
+        clearHeldProjectile();
         mShowWeapons = showWeapon;
         mAmmunition.reset();
         if (showWeapon)
@@ -1132,7 +1132,7 @@ namespace MWRender
         if (mPlaybackPeer) mPlaybackPeer->detachArrow();
         if (mRig)
         {
-            detachOblivionArrow();
+            clearHeldProjectile();
             return;
         }
         WeaponAnimation::detachArrow(mPtr);

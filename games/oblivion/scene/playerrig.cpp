@@ -1,3 +1,4 @@
+#include <games/oblivion/scene/heldarrow.hpp>
 #include "rules.hpp"
 #include <apps/openmw/mwrender/objects.hpp>
 #include <apps/openmw/mwrender/tes4facegen.hpp>
@@ -94,7 +95,7 @@ namespace MWRender
             node.setUserValue("openmwNativeActorAttachment", true);
             if (weapon) hideOblivionWeaponScabbard(node);
         }
-        void attachArrow() override { mView.attachOblivionArrow(); }
+        void attachArrow() override { Oblivion::attachHeldArrow(mView); }
     };
 
     namespace

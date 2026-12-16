@@ -99,6 +99,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         classes/esm4furniture.hpp
         classes/esm4interactive.cpp
         classes/esm4interactive.hpp
+        scene/heldarrow.cpp
+        scene/heldarrow.hpp
         scene/playerrig.cpp
         scene/oblivionnpcanimation.cpp
         scene/oblivionnpcanimation.hpp

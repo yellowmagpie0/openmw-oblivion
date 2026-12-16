@@ -2097,12 +2097,12 @@ namespace MWMechanics
             // Reconstruct held geometry after loading without acknowledging a
             // second attachment or spending ammunition.
             if (!state.mReleaseCommitted && state.mProgress.mPhase >= ESM4::BowAnimationPhase::Attach
-                && !mController.mAnimation->hasOblivionHeldArrow()) mController.mAnimation->attachArrow();
+                && !mController.mAnimation->heldProjectile()) mController.mAnimation->attachArrow();
             const auto event = service->pendingBowEvent(actor, true, true);
             if (event == ESM4::BowActionEvent::Attach)
             {
-                if (!mController.mAnimation->hasOblivionHeldArrow()
-                    || (mController.mAnimation->getPlaybackPeer() && !mController.mAnimation->getPlaybackPeer()->hasOblivionHeldArrow())
+                if (!mController.mAnimation->heldProjectile()
+                    || (mController.mAnimation->getPlaybackPeer() && !mController.mAnimation->getPlaybackPeer()->heldProjectile())
                     || !service->confirmBowAttachment(id, actor))
                     throw std::invalid_argument("native held arrow could not be attached");
                 Log(Debug::Info) << (player ? "M15 Player bow attached: id=" : "M15 actor bow attached: id=")
