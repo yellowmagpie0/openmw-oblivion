@@ -41,14 +41,15 @@ pre{margin:12px 0 0;white-space:pre-wrap}
 table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}
 th,td{padding:10px 8px;vertical-align:top;border-bottom:1px solid #ccd7da}
 th{background:#edf2f3}
-td:first-child{font-weight:650;width:24%}
-td:last-child{width:39%;color:#10564f;background:#f1f9f6}
+td:first-child{width:32%;background:#edf4fb;color:#214d77}
+td:nth-child(2){color:#10564f;background:#f1f9f6}
+td:last-child{width:29%;color:#783d16;background:#fff5e9}
 ol{padding:0;list-style:none;counter-reset:s}
 li{position:relative;padding:0 0 12px 42px;font-size:15px}
 li:before{counter-increment:s;content:counter(s);position:absolute;left:0;text-align:center;color:white;background:#12685e;border-radius:50%;width:28px;line-height:28px}
 @media screen and (max-width:650px){
 article{margin:0 0 10px;padding:22px 16px}.pair{grid-template-columns:1fr}.flow{flex-direction:column}.flow .box{width:100%}.flow span{transform:rotate(90deg)}
-table,tbody,tr,td{display:block}thead{display:none}td:first-child,td:last-child{width:auto}td:first-child{background:#edf2f3}td:nth-child(2):before{content:"Base · ";font-weight:bold}td:last-child:before{content:"Oblivion · ";font-weight:bold}
+table,tbody,tr,td{display:block}thead{display:none}td:first-child,td:last-child{width:auto}td:first-child:before{content:"Base · ";font-weight:bold}td:nth-child(2):before{content:"Moved · ";font-weight:bold}td:last-child:before{content:"Remaining · ";font-weight:bold}
 header,footer{font-size:10px}.bar{grid-template-columns:8em 1fr 3em}}
 @page{size:A4;margin:12mm}
 @media print{body{background:white;print-color-adjust:exact;zoom:.76}article{margin:0;padding:0;box-shadow:none;break-after:page}article:last-child{break-after:auto}}
@@ -61,18 +62,18 @@ header,footer{font-size:10px}.bar{grid-template-columns:8em 1fr 3em}}
 <figure aria-label="Proposed source dependencies">
 <div class="box navy center"><small>Combined executable · apps/combined/</small>
 <h3>Launch options + content headers → choose one session</h3>
-Only this target names both implementations.</div>
+The combined entry point supplies <code>makeSession</code>. The standalone build supplies its own factory.</div>
 <div class="pair">
 <div><div class="arrow"><strong>↓</strong> constructs for Morrowind</div>
 <div class="box blue"><small>Existing OpenMW path</small><h3>Default session</h3>Keep TES3 scripts, managers and game rules in <code>apps/openmw/</code>. The standalone entry point still starts here.</div>
 <div class="arrow"><strong>↓</strong> uses shared services</div></div>
 <div><div class="arrow"><strong>↓</strong> constructs for Oblivion</div>
-<div class="box green"><small>Optional library · games/oblivion/</small><h3>Oblivion session</h3>Own the runtime state, ObScript, rules, presentation and save adapter. Inject references between these services directly.</div>
+<div class="box green"><small>Optional library · games/oblivion/</small><h3>Oblivion session</h3>Select the managers, rules and save adapter. The next step is to transfer ownership of runtime state and ObScript from World.</div>
 <div class="arrow"><strong>↓</strong> uses shared services</div></div>
 </div>
 <div class="box navy center"><small>Reusable OpenMW code · existing source locations</small>
 <h3>Engine • MWBase • World • ESMStore • scene • physics • resources</h3>
-Expose the existing engine sources as a library target. Keep the components target underneath it.</div>
+The executable links <code>openmw-lib</code>, which uses <code>components</code>. Both build without the optional libraries.</div>
 <figcaption>Arrows show compile-time dependencies. The target design keeps all Oblivion policy outside both base libraries. Some rules still reside in shared sources. The combined entry point supplies implementations through base-owned interfaces. During play, a base manager can invoke an override through that interface.</figcaption>
 </figure>
 <h2>Where the fork diverged</h2>
@@ -111,23 +112,24 @@ Frame::updateAi · Frame::Avoidance</pre></div>
 <div class="box green"><h3>Two compiled implementations</h3>The manager keeps <code>ActorRules</code> across save and restore. The default loop compiles in <code>mwmechanics/actors.cpp</code>. The other compiles in <code>games/oblivion/mechanics/actors.cpp</code>. Both retain existing object dispatch.</div>
 </div>
 <p class="note">Preserve pause and script-disable gates. For example, Oblivion frame preparation still precedes the script gate even when scripts are off. Let the selected physics phase submit batches with resolved parameters to shared workers.</p>
-<h2>Extraction map</h2>
+<h2>Where the code lives today</h2>
 <table>
-<thead><tr><th>Current source</th><th>Keep or expose in OpenMW</th><th>Move to games/oblivion/</th></tr></thead>
+<thead><tr><th>Keep in OpenMW</th><th>Moved to games/oblivion/</th><th>Still in shared code</th></tr></thead>
 <tbody>
-<tr><td>main, engine, gameprofile</td><td>Accept startup data and a session factory. Keep format detection generic.</td><td><code>boot/</code> Archive list, UI mount, HDR, intro, music and timing defaults.</td></tr>
-<tr><td>worldimp, esmstore, mwstate</td><td>Records, cells, Ptr registry, save slots and a prepare/commit interface.</td><td><code>world/</code> Form identity, profile services, RuntimeState, save admission and restore.</td></tr>
-<tr><td>character, actors, mwclass, inventories</td><td>Existing class registration mechanism, object handles and container operations.</td><td><code>mechanics/</code> AI, combat, player stats, item rules and actor controllers.</td></tr>
-<tr><td>mwrender, mtphysics, NIF loaders</td><td>Reusable decoding, animation primitives, collision queries and scheduling.</td><td><code>scene/</code> Actor animation choices, ragdoll policy, weather and contact interpretation.</td></tr>
-<tr><td>Scripts, Lua, GUI, dialogue, input, sound</td><td>Phase timing, binding registration, widgets, input routing and playback.</td><td><code>scripts/</code> ObScript and bindings. <code>ui/</code> Menus, dialogue and controls. <code>audio/</code> Playlist and region rules.</td></tr>
+<tr><td><b>Engine</b> · frame order, manager lifetimes and header detection</td><td><code>boot/</code> Archives, UI mount, HDR, intro and timing defaults</td><td>Game names and options in profile selection</td></tr>
+<tr><td><b>World</b> · cells, records, Ptr registry and save slots</td><td><code>world/</code> Setup, start, reset. <code>state/</code> Admission, retention and restore</td><td>World owns snapshots, runtime services and form identity</td></tr>
+<tr><td><b>Mechanics</b> · object handles, class registry and actor loop</td><td><code>mechanics/</code> Actor batch, perception, resources and breath</td><td>AI service, combat, character controller and item rules</td></tr>
+<tr><td><b>Scene</b> · NIF decoding, collision queries and scheduling</td><td><code>scene/</code> Pathgrids, physical retention, NPC rotation and arrival policy</td><td>Animation selection, ragdoll policy and contact handling</td></tr>
+<tr><td><b>Scripts</b> · Lua registration, event queues and scripting phases</td><td><code>scripts/</code> ObScript phase, stat writes and local Lua save format</td><td>ObScript host and world commands</td></tr>
+<tr><td><b>Presentation</b> · widgets, input routing and playback</td><td><code>ui/</code> Dialogue, journal, locks. <code>input/</code> Controls. <code>audio/</code> Music and regions</td><td>Trading, other menus, weather and animation sounds</td></tr>
 </tbody></table>
 <h2>How to make the next merge smaller</h2>
 <ol>
-<li><b>Start with startup.</b> Split the CMake entry points and move profile selection and resource defaults together. Compare explicit and automatic launches, mixed-content rejection and Morrowind startup. Track remaining reverse dependencies during extraction.</li>
-<li><b>Move state as one unit.</b> Give the session one authoritative RuntimeState. Stage incoming definitions and state together, validate before replacing live data, then rebuild derived views. Check failed loads, reordered content and cold reloads with existing saves.</li>
-<li><b>Extract one phase at a time.</b> Start with ObScript, then actors, physics and presentation. Delete each old branch and getter as its last caller moves. Compare frame traces, gameplay and busy-scene timings against this fork.</li>
+<li><b>Keep the factory outside the base.</b> Build with <code>OPENMW_WITH_OBLIVION=OFF</code> and tests disabled. CI checks the standalone link. The combined build runs both games.</li>
+<li><b>Move ownership together.</b> Stage incoming definitions and state before replacing live data. Preserve rollback, reordered content and old saves when moving the snapshots into the session.</li>
+<li><b>Remove each old caller.</b> Migrate one row at a time. Delete the old getter or branch when the last caller moves. Compare gameplay and busy-scene timings on the same content.</li>
 </ol>
-<div class="box blue"><b>Merge gate.</b> Build and test base alone with the module absent. Check include and link dependencies in CI. Run both games in the combined build. Keep reusable fixes and small interface changes in separate commits so a rebase can replay them first. Shared interface changes still require adapter review.</div>
+<div class="box blue"><b>Merge gate.</b> Replay reusable fixes and small base interfaces first. Then bring the game modules back and review just the affected adapters. A successful standalone link cannot detect policy still compiled into shared sources.</div>
 <footer><span><a href="MODULE-STATUS.md">Implementation status and checks</a></span><span>Local fork only</span></footer>
 </article>
 </main>
