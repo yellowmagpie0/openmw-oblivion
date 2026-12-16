@@ -2595,13 +2595,33 @@ namespace MWRender
     {
         // Both Player views collect lights on update, including the view hidden during cull.
         if (mPlaybackPeer) mPlaybackPeer->setLightEffect(definition ? 0.f : effect);
+        if (mGlowLight && definition != mGlowLightDefinition)
+        {
+            mInsert->removeChild(mGlowLight);
+            mGlowLight = nullptr;
+        }
+        mGlowLightDefinition = effect == 0 ? nullptr : definition;
+        if (mGlowLightDefinition)
+        {
+            const float radius = effect * std::ceil(Constants::UnitsPerFoot);
+            if (mGlowLight && radius == mGlowLight->getRadius())
+                return;
+            if (mGlowLight)
+                mInsert->removeChild(mGlowLight);
+            auto appearance = sceneLight(*definition);
+            appearance.mRadius = radius;
+            const bool exterior = mPtr.isInCell() && mPtr.getCell()->getCell()->isExterior();
+            mGlowLight = SceneUtil::createLightSource(appearance, Mask_Lighting, exterior, osg::Vec4f());
+            mInsert->addChild(mGlowLight);
+            return;
+        }
+
         if (effect == 0)
         {
             if (mGlowLight)
             {
                 mInsert->removeChild(mGlowLight);
                 mGlowLight = nullptr;
-                mGlowLightDefinition = nullptr;
             }
         }
         else
@@ -2609,9 +2629,9 @@ namespace MWRender
             // 1 pt of Light magnitude corresponds to 1 foot of radius
             float radius = effect * std::ceil(Constants::UnitsPerFoot);
             // Arbitrary multiplier used to make the obvious cut-off less obvious
-            const float cutoffMult = definition ? 1.f : 3.f;
+            float cutoffMult = 3;
 
-            if (!mGlowLight || (radius * cutoffMult) != mGlowLight->getRadius() || definition != mGlowLightDefinition)
+            if (!mGlowLight || (radius * cutoffMult) != mGlowLight->getRadius())
             {
                 if (mGlowLight)
                 {
@@ -2619,23 +2639,13 @@ namespace MWRender
                     mGlowLight = nullptr;
                 }
 
-                const bool exterior = mPtr.isInCell() && mPtr.getCell()->getCell()->isExterior();
-                mGlowLightDefinition = definition;
-                if (definition)
-                {
-                    auto appearance = sceneLight(*definition);
-                    appearance.mRadius = radius;
-                    mGlowLight = SceneUtil::createLightSource(appearance, Mask_Lighting, exterior, osg::Vec4f());
-                    mInsert->addChild(mGlowLight);
-                    return;
-                }
-
                 osg::ref_ptr<SceneUtil::Light> light(new SceneUtil::Light);
                 light->setDiffuse(osg::Vec4f(0, 0, 0, 0));
                 light->setSpecular(osg::Vec4f(0, 0, 0, 0));
                 light->setAmbient(osg::Vec4f(1.5f, 1.5f, 1.5f, 1.f));
 
-                SceneUtil::configureLight(light, radius, exterior);
+                bool isExterior = mPtr.isInCell() && mPtr.getCell()->getCell()->isExterior();
+                SceneUtil::configureLight(light, radius, isExterior);
 
                 mGlowLight = new SceneUtil::LightSource;
                 mGlowLight->setNodeMask(Mask_Lighting);
