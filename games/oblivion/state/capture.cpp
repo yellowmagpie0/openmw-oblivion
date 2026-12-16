@@ -191,8 +191,8 @@ namespace MWWorld
             state.mFriendHitCounters = activeSnapshot(*this)->mFriendHitCounters;
             state.mCombatControllers = activeSnapshot(*this)->mCombatControllers;
         }
-        state.mNextDynamicSerial = mNextOblivionDynamicSerial;
-        for (const auto& [plugin, fingerprint] : mOblivionContentIdentities)
+        state.mNextDynamicSerial = runtimeStorage()->mNextOblivionDynamicSerial;
+        for (const auto& [plugin, fingerprint] : runtimeStorage()->mOblivionContentIdentities)
             state.mContent.push_back({ plugin, fingerprint });
 
         const ESM::EpochTimeStamp epoch = mTimeManager->getEpochTimeStamp();

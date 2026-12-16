@@ -13,7 +13,7 @@
 #include <components/misc/strings/conversion.hpp>
 #include <components/misc/strings/format.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
-#include <apps/openmw/mwworld/equipmentnotifications.hpp>
+#include <games/oblivion/world/equipmentnotifications.hpp>
 #include <components/esm4/weaponpoison.hpp>
 #include <components/esm4/nativeclampframe.hpp>
 #include <components/esm4/nativesequencedeactivation.hpp>

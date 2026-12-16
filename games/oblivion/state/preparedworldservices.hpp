@@ -1,5 +1,6 @@
 #ifndef OPENMW_OBLIVION_PREPAREDWORLDSERVICES_H
 #define OPENMW_OBLIVION_PREPAREDWORLDSERVICES_H
+#include <games/oblivion/world/runtimestorage.hpp>
 
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
@@ -12,10 +13,10 @@ namespace MWWorld
     struct World::PreparedOblivionServices
     {
         std::optional<MWMechanics::OblivionCombatService> mCombat;
-        decltype(World::mOblivionLooseWeaponStates) mLooseWeapons;
-        decltype(World::mOblivionAnimatedReferenceStates) mAnimatedReferences;
-        decltype(World::mOblivionFurnitureResources) mFurnitureResources;
-        decltype(World::mOblivionGetUpResources) mGetUpResources;
+        decltype(RuntimeStorage::mOblivionLooseWeaponStates) mLooseWeapons;
+        decltype(RuntimeStorage::mOblivionAnimatedReferenceStates) mAnimatedReferences;
+        decltype(RuntimeStorage::mOblivionFurnitureResources) mFurnitureResources;
+        decltype(RuntimeStorage::mOblivionGetUpResources) mGetUpResources;
         std::optional<OblivionScriptManager::PreparedRestore> mScripts;
         std::optional<MWMechanics::OblivionAiService::PreparedRestore> mAi;
         std::optional<ESMStore::PreparedDynamicRecords> mDefinitions;

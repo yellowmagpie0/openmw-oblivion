@@ -754,19 +754,19 @@ namespace MWWorld
             throw std::logic_error("native cell movement preparation is stale");
         gameWorld.runtimeStorage()->mSnapshots.mActive = std::move(gameWorld.runtimeStorage()->mSnapshots.mPending);
         gameWorld.mRuntime->mStorage->mReferenceEffects.reset();
-        gameWorld.mOblivionLooseWeaponStates = std::move(preparedLooseWeapons);
-        gameWorld.mOblivionAnimatedReferenceStates = std::move(preparedAnimatedReferences);
-        gameWorld.mOblivionIdleResourceCache = preparedGetUpResources ? preparedGetUpResources->mCache : nullptr;
-        gameWorld.mOblivionFurnitureResources = std::move(preparedFurnitureResources);
-        gameWorld.mOblivionGetUpResources = std::move(preparedGetUpResources);
-        gameWorld.mOblivionGetUpLoads.reset();
+        gameWorld.runtimeStorage()->mOblivionLooseWeaponStates = std::move(preparedLooseWeapons);
+        gameWorld.runtimeStorage()->mOblivionAnimatedReferenceStates = std::move(preparedAnimatedReferences);
+        gameWorld.runtimeStorage()->mOblivionIdleResourceCache = preparedGetUpResources ? preparedGetUpResources->mCache : nullptr;
+        gameWorld.runtimeStorage()->mOblivionFurnitureResources = std::move(preparedFurnitureResources);
+        gameWorld.runtimeStorage()->mOblivionGetUpResources = std::move(preparedGetUpResources);
+        gameWorld.runtimeStorage()->mOblivionGetUpLoads.reset();
         preparedRegistry.commit();
         for (auto& reference : reconstructed)
             reference->commit();
         for (auto& inventory : inventories)
             inventory.mTarget->swapPreparedContents(*inventory.mContents);
-        gameWorld.mOblivionDynamicReferenceIdentity.reset();
-        gameWorld.mNextOblivionDynamicSerial = state.mNextDynamicSerial;
+        gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity.reset();
+        gameWorld.runtimeStorage()->mNextOblivionDynamicSerial = state.mNextDynamicSerial;
         for (auto& [target, prepared] : preparedGlobals)
             *target = std::move(prepared);
         gameWorld.mGlobalVariables[Globals::sYear].setInteger(state.mClock.mYear);

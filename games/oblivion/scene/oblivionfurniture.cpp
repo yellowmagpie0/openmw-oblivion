@@ -301,7 +301,7 @@ namespace MWWorld
         if (!activeSnapshot(gameWorld)) gameWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>();
         activeSnapshot(gameWorld)->mVersion = ESM4::CurrentRuntimeStateVersion;
         activeSnapshot(gameWorld)->mNativePlayerFurniture = resources->mIdentity;
-        gameWorld.mOblivionFurnitureResources = std::move(resources);
+        gameWorld.runtimeStorage()->mOblivionFurnitureResources = std::move(resources);
         Log(Debug::Info) << "Native Player furniture: phase=2 ref=" << furniture.getCellRef().getFormKey().serialize();
         return true;
     }
@@ -339,18 +339,18 @@ namespace MWWorld
             || seat.mScale != furniture.getCellRef().getScale();
         if (invalid)
         {
-            activeSnapshot(gameWorld)->mNativePlayerFurniture.reset(); gameWorld.mOblivionFurnitureResources.reset();
+            activeSnapshot(gameWorld)->mNativePlayerFurniture.reset(); gameWorld.runtimeStorage()->mOblivionFurnitureResources.reset();
             if (!interrupted) animation.setNativeSequenceLayersForViews({}, {});
             gameWorld.mRendering->getCamera()->setNativeFurnitureYaw(0);
             gameWorld.mPhysics->setActorMovementSuspended(actor, false);
             Log(Debug::Info) << "Native Player furniture: cancelled";
             return false;
         }
-        if (!gameWorld.mOblivionFurnitureResources
-            || gameWorld.mOblivionFurnitureResources->mIdentity.mReference != seat.mReference
-            || gameWorld.mOblivionFurnitureResources->mIdentity.mClipHashes != seat.mClipHashes)
-            gameWorld.mOblivionFurnitureResources = MWWorld::Game::prepareFurnitureResources(gameWorld, seat, true);
-        const auto& resources = *gameWorld.mOblivionFurnitureResources;
+        if (!gameWorld.runtimeStorage()->mOblivionFurnitureResources
+            || gameWorld.runtimeStorage()->mOblivionFurnitureResources->mIdentity.mReference != seat.mReference
+            || gameWorld.runtimeStorage()->mOblivionFurnitureResources->mIdentity.mClipHashes != seat.mClipHashes)
+            gameWorld.runtimeStorage()->mOblivionFurnitureResources = MWWorld::Game::prepareFurnitureResources(gameWorld, seat, true);
+        const auto& resources = *gameWorld.runtimeStorage()->mOblivionFurnitureResources;
         unsigned index = seat.mPhase - 2;
         seat.mElapsed += duration;
         bool finished = false;
@@ -379,7 +379,7 @@ namespace MWWorld
             session->discardRequests();
         if (finished)
         {
-            activeSnapshot(gameWorld)->mNativePlayerFurniture.reset(); gameWorld.mOblivionFurnitureResources.reset();
+            activeSnapshot(gameWorld)->mNativePlayerFurniture.reset(); gameWorld.runtimeStorage()->mOblivionFurnitureResources.reset();
             animation.setNativeSequenceLayersForViews({}, {});
             gameWorld.mRendering->getCamera()->setNativeFurnitureYaw(0);
             gameWorld.mPhysics->setActorMovementSuspended(actor, false);

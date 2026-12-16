@@ -48,8 +48,8 @@ namespace MWWorld
         // zero lanes, before releasing any bodies. Other retained actors survive.
         if (!MWMechanics::combatService(gameWorld)->syncActorRagdolls(updates))
             throw std::runtime_error("native physical authority changed during scene retention");
-        gameWorld.mOblivionLooseWeaponStates = std::move(looseWeapons);
-        gameWorld.mOblivionAnimatedReferenceStates = std::move(animatedReferences);
+        gameWorld.runtimeStorage()->mOblivionLooseWeaponStates = std::move(looseWeapons);
+        gameWorld.runtimeStorage()->mOblivionAnimatedReferenceStates = std::move(animatedReferences);
     }
 }
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <games/oblivion/world/runtimestorage.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
 namespace MWWorld
@@ -89,7 +90,11 @@ namespace MWWorld
         // Bounded native interaction surface for the M5 prison slice.
         static void interactWithReference(World& gameWorld, const Ptr& ptr, OblivionInteractionKind kind, const Ptr& actor = {});
         static void activateReferenceDefault(World& gameWorld, const Ptr& ptr, const Ptr& actor);
-        static bool isDefaultActivation(const World& gameWorld) { return gameWorld.mOblivionDefaultActivation; }
+        static void setLockpickPrompt(World& world, std::function<LockpickResult(const LockpickRequest&)> prompt);
+        static bool isDefaultActivation(const World& gameWorld)
+        {
+            return gameWorld.runtimeStorage() && gameWorld.runtimeStorage()->mOblivionDefaultActivation;
+        }
         static bool dispatchActivation(World& gameWorld, const Ptr& ptr, const Ptr& actor);
         static bool castScriptedUtilitySpell(World& gameWorld, const Ptr& source, const ESM::FormKey& spell, const Ptr& target);
         static bool releaseCreatureSpell(World& gameWorld, const Ptr& actor, const ESM::FormKey& spell);

@@ -31,7 +31,7 @@ namespace MWWorld
         state->load(reader);
         // Shared records are still being restored here. Admission already
         // checked immutable bindings; direct readers retain schema/content validation.
-        MWWorld::Game::validateSnapshotContent(*state, gameWorld.mOblivionContentIdentities);
+        MWWorld::Game::validateSnapshotContent(*state, gameWorld.runtimeStorage()->mOblivionContentIdentities);
         MWWorld::Game::discardReplacedReferences(gameWorld, *state);
         gameWorld.mRuntime->mStorage->mSnapshots.mPrepared.reset();
         gameWorld.mSharedDefinitionsPrepared = false;

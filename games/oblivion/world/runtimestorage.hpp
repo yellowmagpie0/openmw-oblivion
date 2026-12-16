@@ -23,6 +23,28 @@ namespace MWWorld
         static void swapCombat(World& world, std::unique_ptr<MWMechanics::OblivionCombatService>& service) noexcept;
 
         RuntimeSnapshots mSnapshots;
+        bool mUpdatingOblivionBoundEquipment = false;
+        bool mSynchronizingOblivionEnableParents = false;
+        std::optional<EnableChildren> mOblivionEnableChildren;
+        std::shared_ptr<const NativeAnimatedReferenceStates> mOblivionAnimatedReferenceStates;
+        // Immutable retained projection also identifies the cache version to
+        // detached scene admissions across reentrant callbacks.
+        std::shared_ptr<const NativeLooseWeaponStates> mOblivionLooseWeaponStates;
+        std::shared_ptr<const OblivionFurnitureResources> mOblivionFurnitureResources;
+        std::shared_ptr<const OblivionGetUpResources> mOblivionGetUpResources;
+        std::shared_ptr<OblivionGetUpLoads> mOblivionGetUpLoads;
+        float mOblivionPhysicalFrameSeconds = 0;
+        mutable std::shared_ptr<MWRender::NativeIdleResourceCache> mOblivionIdleResourceCache;
+        std::vector<std::pair<std::string, std::string>> mOblivionContentIdentities;
+        std::uint64_t mNextOblivionDynamicSerial = 1;
+        std::shared_ptr<const char> mOblivionDynamicReferenceIdentity;
+        std::unique_ptr<ESM4::PhysicalBlendProfilesConfiguration> mOblivionPhysicalBlendConfiguration;
+        double mLastOblivionScriptSeconds = 0;
+        std::function<LockpickResult(const LockpickRequest&)> mLockpickPrompt;
+        bool mOblivionDefaultActivation = false;
+        std::unique_ptr<OblivionEquipmentNotifications> mOblivionEquipmentNotifications;
+        bool mDispatchingOblivionDeathEvents = false;
+
         MWMechanics::OblivionSavedReferenceLookup mReferenceLookup;
         std::unique_ptr<OblivionReferenceEffectIndex> mReferenceEffects;
         std::unique_ptr<OblivionScriptManager> mScriptRuntime;

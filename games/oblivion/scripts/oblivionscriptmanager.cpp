@@ -1453,7 +1453,7 @@ namespace MWWorld
             context.mSelf = self;
             context.mActionReference = actionReference;
             context.mEvent = requested;
-            context.mSecondsPassed = mWorld.mScriptsEnabled ? mWorld.mLastOblivionScriptSeconds : 0;
+            context.mSecondsPassed = mWorld.mScriptsEnabled ? mWorld.runtimeStorage()->mLastOblivionScriptSeconds : 0;
             context.mSequence = ++mSequence;
             context.mDepth = mDepth;
             if (requested != "gamemode" && requested != "menumode" && requested != "scripteffectupdate")
@@ -1815,12 +1815,12 @@ namespace MWWorld
         auto key = item.getCellRef().getNativeScriptOwner();
         if (key.isNull())
         {
-            if (!mWorld.mNextOblivionDynamicSerial
-                || mWorld.mNextOblivionDynamicSerial == std::numeric_limits<std::uint64_t>::max())
+            if (!mWorld.runtimeStorage()->mNextOblivionDynamicSerial
+                || mWorld.runtimeStorage()->mNextOblivionDynamicSerial == std::numeric_limits<std::uint64_t>::max())
                 throw std::runtime_error("Native inventory script identity exhausted");
-            key = ESM::FormKey::dynamic("inventory-script", mWorld.mNextOblivionDynamicSerial);
+            key = ESM::FormKey::dynamic("inventory-script", mWorld.runtimeStorage()->mNextOblivionDynamicSerial);
             item.getCellRef().setNativeScriptOwner(key);
-            ++mWorld.mNextOblivionDynamicSerial;
+            ++mWorld.runtimeStorage()->mNextOblivionDynamicSerial;
         }
         if (event != "gamemode" && event != "menumode")
             Log(Debug::Info) << "M7 inventory " << event.substr(2)
@@ -4007,7 +4007,7 @@ namespace MWWorld
                 if (auto* state = referenceState(key))
                     std::erase_if(state->mCustomState,
                         [](const auto& entry) { return entry.first.starts_with("obscript.animation_"); });
-                auto& poses = mWorld.mOblivionAnimatedReferenceStates;
+                auto& poses = mWorld.runtimeStorage()->mOblivionAnimatedReferenceStates;
                 if (poses && poses->contains(key))
                 {
                     auto updated = std::make_shared<World::NativeAnimatedReferenceStates>(*poses);

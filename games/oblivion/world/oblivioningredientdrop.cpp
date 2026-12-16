@@ -86,7 +86,7 @@ namespace MWWorld
         if (removal->getCount() != count || removal->depletesEquipment()) return std::nullopt;
         std::unique_ptr<OblivionScriptManager::PreparedItemScriptTransfer> transfer;
         if (scripted) transfer = MWWorld::scriptHost(gameWorld)->prepareItemScriptTransfer(*base, scriptOwner, key);
-        const std::weak_ptr<const char> identity = gameWorld.mOblivionDynamicReferenceIdentity;
+        const std::weak_ptr<const char> identity = gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity;
         auto& luaManager = *MWBase::Environment::get().getLuaManager();
         const bool visible = playerSource || (gameWorld.mWorldScene && gameWorld.mWorldScene->isCellActive(destination));
         auto lua = visible ? luaManager.prepareSceneAdditions(inserted) : nullptr;

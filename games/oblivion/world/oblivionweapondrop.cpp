@@ -214,7 +214,7 @@ namespace MWWorld
 
     void World::Game::captureLooseWeaponState(const World& gameWorld, ESM4::RuntimeState& state)
     {
-        state.mNativeLooseWeapons = gameWorld.mOblivionLooseWeaponStates ? *gameWorld.mOblivionLooseWeaponStates : NativeLooseWeaponStates{};
+        state.mNativeLooseWeapons = gameWorld.runtimeStorage()->mOblivionLooseWeaponStates ? *gameWorld.runtimeStorage()->mOblivionLooseWeaponStates : NativeLooseWeaponStates{};
         if (!gameWorld.mPhysics) return;
         for (const auto& ptr : gameWorld.mPhysics->looseObjectOwners())
         {
@@ -250,7 +250,7 @@ namespace MWWorld
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !looseEquipmentBase(ptr))
             return false;
         const auto key = ptr.getCellRef().getFormKey();
-        const auto retained = gameWorld.mOblivionLooseWeaponStates;
+        const auto retained = gameWorld.runtimeStorage()->mOblivionLooseWeaponStates;
         const ESM4::RuntimeLooseWeapon* saved = nullptr;
         if (retained)
             if (const auto found = retained->find(key); found != retained->end()) saved = &found->second;
@@ -283,7 +283,7 @@ namespace MWWorld
             // Check World/cache/registry ownership before touching a borrowed
             // reference that a scene callback might have retired.
             return !identity.expired() && gameWorld.mClearGeneration == generation
-                && gameWorld.mOblivionLooseWeaponStates == retained && gameWorld.mPhysics.get() == &physics
+                && gameWorld.runtimeStorage()->mOblivionLooseWeaponStates == retained && gameWorld.mPhysics.get() == &physics
                 && gameWorld.mWorldModel.getPtrRegistryRevision() == revision
                 && referenceValid()
                 && looseEquipmentBase(ptr) == base && looseEquipmentBaseKey(gameWorld.mStore,ptr) == baseKey
@@ -803,7 +803,7 @@ namespace MWWorld
             if (removal->getCount() != dropCount || removal->depletesEquipment())
                 throw std::invalid_argument("native inventory loose item drop requires an unequipped source");
             auto keys = MWWorld::Game::prepareDynamicReferenceKey(gameWorld);
-            const std::weak_ptr<const char> identity = gameWorld.mOblivionDynamicReferenceIdentity;
+            const std::weak_ptr<const char> identity = gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity;
             const CellRef sourceBefore = item.getCellRef();
             std::unique_ptr<OblivionScriptManager::PreparedItemScriptTransfer> scriptTransfer;
             if (transferScript)

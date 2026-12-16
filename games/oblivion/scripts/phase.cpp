@@ -30,9 +30,9 @@ namespace MWWorld
     {
         MWWorld::Game::advanceBoundEquipment(mWorld, secondsPassed);
         update(secondsPassed);
-        if (mWorld.mDispatchingOblivionDeathEvents)
+        if (mWorld.runtimeStorage()->mDispatchingOblivionDeathEvents)
             return;
-        mWorld.mDispatchingOblivionDeathEvents = true;
+        mWorld.runtimeStorage()->mDispatchingOblivionDeathEvents = true;
         try
         {
             while (MWMechanics::combatService(mWorld))
@@ -58,10 +58,10 @@ namespace MWWorld
         }
         catch (...)
         {
-            mWorld.mDispatchingOblivionDeathEvents = false;
+            mWorld.runtimeStorage()->mDispatchingOblivionDeathEvents = false;
             throw;
         }
-        mWorld.mDispatchingOblivionDeathEvents = false;
+        mWorld.runtimeStorage()->mDispatchingOblivionDeathEvents = false;
     }
 
     void OblivionScriptManager::addDeathItems(const ESM::FormKey& actorKey)
@@ -143,7 +143,7 @@ namespace MWWorld
         // borrowed view before use, just like the low-process AI batch.
         ScopedReferenceQueries queries(*this);
         updateEffectVisuals(std::max(0.0, secondsPassed));
-        mWorld.mLastOblivionScriptSeconds = secondsPassed;
+        mWorld.runtimeStorage()->mLastOblivionScriptSeconds = secondsPassed;
         if (secondsPassed > 0 && (mElapsed == 0 || std::floor(mElapsed * 4) != std::floor((mElapsed + secondsPassed) * 4)))
             discoverMapMarkers();
         mElapsed += secondsPassed;

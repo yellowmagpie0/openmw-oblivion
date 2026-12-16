@@ -362,9 +362,9 @@ namespace MWWorld
             && MWWorld::scriptHost(gameWorld) && MWWorld::scriptHost(gameWorld)->hasInventoryAddEvent(item.mBase);
         if (newScriptOwner)
         {
-            if (!gameWorld.mNextOblivionDynamicSerial || gameWorld.mNextOblivionDynamicSerial == std::numeric_limits<std::uint64_t>::max())
+            if (!gameWorld.runtimeStorage()->mNextOblivionDynamicSerial || gameWorld.runtimeStorage()->mNextOblivionDynamicSerial == std::numeric_limits<std::uint64_t>::max())
                 throw std::runtime_error("Native inventory script identity exhausted");
-            item.mScriptOwner = ESM::FormKey::dynamic("inventory-script", gameWorld.mNextOblivionDynamicSerial);
+            item.mScriptOwner = ESM::FormKey::dynamic("inventory-script", gameWorld.runtimeStorage()->mNextOblivionDynamicSerial);
         }
         // Resolve every field and allocate the projected item before publishing
         // either inventory counts or registry identity.
@@ -380,13 +380,13 @@ namespace MWWorld
         }
         if (!addition->isValid() || (registration && !registration->isValid()))
             return 0;
-        if (!gameWorld.mOblivionDynamicReferenceIdentity)
-            gameWorld.mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
-        const std::weak_ptr<const char> worldIdentity = gameWorld.mOblivionDynamicReferenceIdentity;
+        if (!gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity)
+            gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
+        const std::weak_ptr<const char> worldIdentity = gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity;
         const Ptr published = addition->commit();
         if (published.isEmpty()) return 0;
         if (registration) registration->commit();
-        if (newScriptOwner) ++gameWorld.mNextOblivionDynamicSerial;
+        if (newScriptOwner) ++gameWorld.runtimeStorage()->mNextOblivionDynamicSerial;
         std::exception_ptr observerFailure;
         try { addition->notify(); }
         catch (...) { observerFailure = std::current_exception(); }
@@ -709,9 +709,9 @@ namespace MWWorld
         auto removal = inventory.prepareItemRemoval(shared, count);
         const int removed = removal->getCount();
         if (!removed) return 0;
-        if (!gameWorld.mOblivionDynamicReferenceIdentity)
-            gameWorld.mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
-        const std::weak_ptr<const char> worldIdentity = gameWorld.mOblivionDynamicReferenceIdentity;
+        if (!gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity)
+            gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
+        const std::weak_ptr<const char> worldIdentity = gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity;
         const auto actorRefNum = actor.getCellRef().getRefNum();
         const auto actorKey = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
         const auto current = [&] {
@@ -1124,7 +1124,7 @@ namespace MWWorld
             && MWWorld::scriptHost(gameWorld) && (MWWorld::scriptHost(gameWorld)->hasInventoryAddEvent(item.mBase)
                 || MWWorld::scriptHost(gameWorld)->hasMiscInventoryFrameEvent(item.mBase));
         std::unique_ptr<OblivionScriptManager::PreparedItemScriptTransfer> scriptTransfer;
-        const auto scriptSerial = gameWorld.mNextOblivionDynamicSerial;
+        const auto scriptSerial = gameWorld.runtimeStorage()->mNextOblivionDynamicSerial;
         if (transferredIngredient || transferredItem || initializeInventoryScript || transferPlacedScript)
         {
             if (item.mCount != 1 || !scriptSerial || scriptSerial == std::numeric_limits<std::uint64_t>::max())
@@ -1143,9 +1143,9 @@ namespace MWWorld
             const std::array inserted{addition->getItem()};
             registration.emplace(gameWorld.mWorldModel.preparePtrReplacement({}, inserted));
         }
-        if (!gameWorld.mOblivionDynamicReferenceIdentity)
-            gameWorld.mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
-        const std::weak_ptr<const char> worldIdentity = gameWorld.mOblivionDynamicReferenceIdentity;
+        if (!gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity)
+            gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
+        const std::weak_ptr<const char> worldIdentity = gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity;
         PreparedDropperListRemoval dropper(gameWorld, *activeSnapshot(gameWorld), sourceRelations, key, resolver);
         std::unique_ptr<Scene::PreparedItemRemoval> scene;
         if (gameWorld.mWorldScene)
@@ -1161,7 +1161,7 @@ namespace MWWorld
             || ptr.getCellRef().getNativeDropRelations() != sourceRelations
             || cached->mDropRelations != cachedRelations || !dropper.isValid()
             || gameWorld.mWorldModel.getPtr(ptr.getCellRef().getRefNum()) != ptr
-            || (scriptTransfer && (gameWorld.mNextOblivionDynamicSerial != scriptSerial || !scriptTransfer->isValid()))
+            || (scriptTransfer && (gameWorld.runtimeStorage()->mNextOblivionDynamicSerial != scriptSerial || !scriptTransfer->isValid()))
             || !addition->isValid() || (registration && !registration->isValid())
             || (scene && !scene->isValid()))
             throw std::invalid_argument("native pickup preparation became stale");
@@ -1172,7 +1172,7 @@ namespace MWWorld
         {
             if (!scriptTransfer->commit())
                 throw std::logic_error("validated native item script transfer rejected");
-            ++gameWorld.mNextOblivionDynamicSerial;
+            ++gameWorld.runtimeStorage()->mNextOblivionDynamicSerial;
         }
         ptr.getCellRef().setCount(0);
         const Ptr published = addition->commit();
@@ -1414,9 +1414,9 @@ namespace MWWorld
         if (!registration.isValid() || !debit->isValid() || !addition->isValid()
             || gameWorld.getPlayerPtr() != player || MWWorld::Game::getMerchantContainer(gameWorld, merchant) != chest
             || MWWorld::Game::captureInventory(gameWorld, chest) != before) return false;
-        if (!gameWorld.mOblivionDynamicReferenceIdentity)
-            gameWorld.mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
-        const std::weak_ptr<const char> worldIdentity = gameWorld.mOblivionDynamicReferenceIdentity;
+        if (!gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity)
+            gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
+        const std::weak_ptr<const char> worldIdentity = gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity;
         // No callbacks occur between these prepared publications. Gold and
         // the purchased stack are different item bases in the same store.
         if (!debit->commit()) return false;
@@ -1685,11 +1685,11 @@ namespace MWWorld
                     // Activation offers a choice before any random draw or inventory debit.
                     // The blocking modal renders and handles input without advancing the
                     // world, including breath and damage while picking submerged locks.
-                    if (!gameWorld.mLockpickPrompt)
+                    if (!gameWorld.runtimeStorage()->mLockpickPrompt)
                         throw std::logic_error("No lockpick dialog configured");
-                    if (!gameWorld.mOblivionDynamicReferenceIdentity)
-                        gameWorld.mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
-                    const std::weak_ptr<const char> worldIdentity = gameWorld.mOblivionDynamicReferenceIdentity;
+                    if (!gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity)
+                        gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
+                    const std::weak_ptr<const char> worldIdentity = gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity;
                     const auto* cacheOwner = activeSnapshot(gameWorld);
                     const auto* referenceOwner = &state;
                     const Ptr player = gameWorld.getPlayerPtr();
@@ -1709,7 +1709,7 @@ namespace MWWorld
                     const auto tumblers = static_cast<std::int32_t>(category - lockThresholds.begin() + 1);
                     const auto security = static_cast<int>(player.getClass().getSkill(player, ESM::Skill::Security));
                     report("lockpick_prompt");
-                    const auto choice = gameWorld.mLockpickPrompt({ ptr.getClass().getName(ptr),
+                    const auto choice = gameWorld.runtimeStorage()->mLockpickPrompt({ ptr.getClass().getName(ptr),
                         std::max(0, ptr.getCellRef().getLockLevel()), tumblers, security,
                         MWWorld::Game::playerItemCount(gameWorld, *lockpick), setTumblers });
 

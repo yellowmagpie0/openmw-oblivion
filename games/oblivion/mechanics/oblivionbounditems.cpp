@@ -260,7 +260,7 @@ namespace MWWorld
     void World::Game::updateBoundEquipment(World& gameWorld, const Ptr& actor, bool castPower, bool expirePower)
     {
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(gameWorld) || actor.isEmpty()
-            || actor.getType() != ESM::REC_NPC_4 || gameWorld.mUpdatingOblivionBoundEquipment
+            || actor.getType() != ESM::REC_NPC_4 || gameWorld.runtimeStorage()->mUpdatingOblivionBoundEquipment
             || pendingSnapshot(gameWorld))
             return;
         // Initial cell insertion precedes Player placement. The first owner
@@ -288,7 +288,7 @@ namespace MWWorld
             bool& mFlag;
             explicit Guard(bool& flag) : mFlag(flag) { mFlag = true; }
             ~Guard() { mFlag = false; }
-        } guard(gameWorld.mUpdatingOblivionBoundEquipment);
+        } guard(gameWorld.runtimeStorage()->mUpdatingOblivionBoundEquipment);
         const auto inventory = MWWorld::Game::captureInventory(gameWorld, actor);
         auto update = ESM4::prepareBoundEquipmentUpdate(inventory, owners, grants, dead);
         if (update.mInventory == inventory && update.mAbilities == owners)

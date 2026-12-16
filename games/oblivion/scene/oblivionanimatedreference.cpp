@@ -181,9 +181,9 @@ namespace MWWorld
 
     bool World::Game::restoreAnimatedReferenceScene(const World& gameWorld, const Ptr& ptr)
     {
-        if (!gameWorld.mOblivionAnimatedReferenceStates) return false;
-        const auto found = gameWorld.mOblivionAnimatedReferenceStates->find(ptr.getCellRef().getFormKey());
-        if (found == gameWorld.mOblivionAnimatedReferenceStates->end()) return false;
+        if (!gameWorld.runtimeStorage()->mOblivionAnimatedReferenceStates) return false;
+        const auto found = gameWorld.runtimeStorage()->mOblivionAnimatedReferenceStates->find(ptr.getCellRef().getFormKey());
+        if (found == gameWorld.runtimeStorage()->mOblivionAnimatedReferenceStates->end()) return false;
         auto* animation = const_cast<World*>(&gameWorld)->getAnimation(ptr);
         if (!animation) throw std::runtime_error("saved animated reference has no renderer");
         const auto file = gameWorld.mResourceSystem->getNifFileManager()->get(ptr.getClass().getCorrectedModel(ptr));
@@ -286,8 +286,8 @@ namespace MWWorld
 
     void World::Game::captureAnimatedReferenceState(const World& gameWorld, ESM4::RuntimeState& state)
     {
-        state.mNativeAnimatedReferences = gameWorld.mOblivionAnimatedReferenceStates
-            ? *gameWorld.mOblivionAnimatedReferenceStates : NativeAnimatedReferenceStates{};
+        state.mNativeAnimatedReferences = gameWorld.runtimeStorage()->mOblivionAnimatedReferenceStates
+            ? *gameWorld.runtimeStorage()->mOblivionAnimatedReferenceStates : NativeAnimatedReferenceStates{};
         if (!gameWorld.mPhysics) return;
         std::erase_if(state.mNativeTrapContacts, [&](const auto& contact) {
             if (state.mNativeAnimatedReferences.contains(contact.mReference)) return false;

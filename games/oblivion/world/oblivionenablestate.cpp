@@ -152,7 +152,7 @@ namespace MWWorld
 
     void World::Game::propagateEnableChange(World& gameWorld, const ESM::FormKey& root, bool value)
     {
-        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || gameWorld.mSynchronizingOblivionEnableParents || root.isNull())
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || gameWorld.runtimeStorage()->mSynchronizingOblivionEnableParents || root.isNull())
             return;
         const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         if (const auto node = authoredEnableReference(gameWorld.mStore, resolver, root); node && !node->mParent.isNull())
@@ -172,7 +172,7 @@ namespace MWWorld
             MWWorld::Game::synchronizeEnableParents(gameWorld);
             return;
         }
-        if (!gameWorld.mOblivionEnableChildren)
+        if (!gameWorld.runtimeStorage()->mOblivionEnableChildren)
         {
             EnableChildren children;
             const auto index = [&](const auto& records) {
@@ -184,9 +184,9 @@ namespace MWWorld
             index(gameWorld.mStore.get<ESM4::Reference>());
             index(gameWorld.mStore.get<ESM4::ActorCharacter>());
             index(gameWorld.mStore.get<ESM4::ActorCreature>());
-            gameWorld.mOblivionEnableChildren.emplace(std::move(children));
+            gameWorld.runtimeStorage()->mOblivionEnableChildren.emplace(std::move(children));
         }
-        if (!gameWorld.mOblivionEnableChildren->contains(root))
+        if (!gameWorld.runtimeStorage()->mOblivionEnableChildren->contains(root))
         {
             if (auto* saved = MWWorld::Game::findSavedReference(gameWorld, root))
                 MWWorld::Game::setSavedReferenceEnabled(*saved, value);
@@ -202,13 +202,13 @@ namespace MWWorld
             const auto [key, parentEnabled] = pending[i];
             if (!flags.emplace(key, parentEnabled).second)
                 continue;
-            const auto children = gameWorld.mOblivionEnableChildren->find(key);
-            if (children != gameWorld.mOblivionEnableChildren->end())
+            const auto children = gameWorld.runtimeStorage()->mOblivionEnableChildren->find(key);
+            if (children != gameWorld.runtimeStorage()->mOblivionEnableChildren->end())
                 for (const auto& [child, inverted] : children->second)
                     pending.emplace_back(child, parentEnabled != inverted);
         }
-        gameWorld.mSynchronizingOblivionEnableParents = true;
-        struct Reset { bool& flag; ~Reset() { flag = false; } } reset{gameWorld.mSynchronizingOblivionEnableParents};
+        gameWorld.runtimeStorage()->mSynchronizingOblivionEnableParents = true;
+        struct Reset { bool& flag; ~Reset() { flag = false; } } reset{gameWorld.runtimeStorage()->mSynchronizingOblivionEnableParents};
         for (const auto& ptr : gameWorld.mWorldModel.getResidentPtrs())
         {
             const auto& key = ptr.getCellRef().getFormKey();
@@ -236,7 +236,7 @@ namespace MWWorld
 
     void World::Game::synchronizeEnableParents(World& gameWorld, CellStore* loadingCell)
     {
-        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || gameWorld.mSynchronizingOblivionEnableParents) return;
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || gameWorld.runtimeStorage()->mSynchronizingOblivionEnableParents) return;
         if (loadingCell)
         {
             // Streaming a cell with only roots at their already-authoritative
@@ -255,8 +255,8 @@ namespace MWWorld
             }, true);
             if (!needsSync) return;
         }
-        gameWorld.mSynchronizingOblivionEnableParents = true;
-        struct Reset { bool& flag; ~Reset() { flag = false; } } reset{gameWorld.mSynchronizingOblivionEnableParents};
+        gameWorld.runtimeStorage()->mSynchronizingOblivionEnableParents = true;
+        struct Reset { bool& flag; ~Reset() { flag = false; } } reset{gameWorld.runtimeStorage()->mSynchronizingOblivionEnableParents};
         const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         auto residents = gameWorld.mWorldModel.getResidentPtrs();
         if (loadingCell)

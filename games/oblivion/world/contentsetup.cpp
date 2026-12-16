@@ -17,7 +17,7 @@
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/contentsetup.hpp>
-#include <apps/openmw/mwworld/equipmentnotifications.hpp>
+#include <games/oblivion/world/equipmentnotifications.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include "oblivionprofileservices.hpp"
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
@@ -67,6 +67,14 @@ namespace MWWorld
                 globals[alias] = globals[canonical];
     }
 
+    void World::Game::setLockpickPrompt(World& world, std::function<LockpickResult(const LockpickRequest&)> prompt)
+    {
+        // Interactive sessions connect windows before the loading thread starts.
+        if (!world.mRuntime)
+            world.mRuntime.emplace();
+        world.runtimeStorage()->mLockpickPrompt = std::move(prompt);
+    }
+
     ContentSetup World::Game::contentSetup()
     {
         ContentSetup setup;
@@ -103,7 +111,7 @@ namespace MWWorld
                 physics.restoreNativeBlendTimeCache(*state->mNativePhysicalBlendTimeCache);
         };
         setup.mBeforePhysics = [](World& world, float seconds) {
-            world.mOblivionPhysicalFrameSeconds = seconds;
+            world.runtimeStorage()->mOblivionPhysicalFrameSeconds = seconds;
             if (world.mRendering)
                 world.mRendering->updateNativeScenesBeforePhysics();
         };
@@ -115,11 +123,12 @@ namespace MWWorld
         setup.mBeforeJail = [] { throw std::logic_error("TES4 custody cannot use the TES3 jail transition"); };
         setup.mProfile = ESM::GameProfile::Oblivion;
         setup.mBegin = [](World& world) {
-            world.mRuntime.emplace();
-            world.mOblivionEnableChildren.reset();
+            if (!world.mRuntime)
+                world.mRuntime.emplace();
+            world.runtimeStorage()->mOblivionEnableChildren.reset();
         };
         setup.mAfterContent = [](World& world, const Files::Collections& fileCollections) {
-            world.mOblivionContentIdentities.clear();
+            world.runtimeStorage()->mOblivionContentIdentities.clear();
             for (const std::string& contentFile : world.mContentFiles)
             {
                 if (Misc::StringUtils::ciEqual(contentFile, "builtin.omwscripts"))
@@ -127,10 +136,10 @@ namespace MWWorld
                 const std::filesystem::path path = fileCollections.getPath(contentFile);
                 const std::string pathName = Files::pathToUnicodeString(path);
                 const auto stream = Files::openBinaryInputFileStream(path);
-                world.mOblivionContentIdentities.emplace_back(
+                world.runtimeStorage()->mOblivionContentIdentities.emplace_back(
                     ESM::normalizePluginName(contentFile), "sha256:" + Files::getSha256(pathName, *stream));
             }
-            std::sort(world.mOblivionContentIdentities.begin(), world.mOblivionContentIdentities.end());
+            std::sort(world.runtimeStorage()->mOblivionContentIdentities.begin(), world.runtimeStorage()->mOblivionContentIdentities.end());
         };
         setup.mBeforeGlobals = [](ESMStore& store) { OblivionProfileServices::install(store); };
         // The tutorial has several generic headings, including one below the floor.
@@ -149,7 +158,7 @@ namespace MWWorld
             // The native configuration producers run even when VERSION blocks
             // file reads. Start from owned compiled settings; the OS/path
             // adapter supplies any separately resolved overrides later.
-            world.mOblivionPhysicalBlendConfiguration
+            world.runtimeStorage()->mOblivionPhysicalBlendConfiguration
                 = std::make_unique<ESM4::PhysicalBlendProfilesConfiguration>(
                     ESM4::loadPhysicalBlendProfiles({}, 0, {}));
             world.mRuntime->mStorage->mActorPackages = std::make_unique<MWMechanics::OblivionAiService>(world);
@@ -176,12 +185,12 @@ namespace MWWorld
                 {
                     owner.runtimeStorage()->mSnapshots.mActive.reset();
                     owner.mRuntime->mStorage->mReferenceEffects.reset();
-                    owner.mOblivionLooseWeaponStates.reset();
-                    owner.mOblivionAnimatedReferenceStates.reset();
-                    owner.mOblivionFurnitureResources.reset();
-                    owner.mOblivionGetUpResources.reset();
-                    owner.mOblivionGetUpLoads.reset();
-                    owner.mOblivionIdleResourceCache.reset();
+                    owner.runtimeStorage()->mOblivionLooseWeaponStates.reset();
+                    owner.runtimeStorage()->mOblivionAnimatedReferenceStates.reset();
+                    owner.runtimeStorage()->mOblivionFurnitureResources.reset();
+                    owner.runtimeStorage()->mOblivionGetUpResources.reset();
+                    owner.runtimeStorage()->mOblivionGetUpLoads.reset();
+                    owner.runtimeStorage()->mOblivionIdleResourceCache.reset();
                     owner.runtimeStorage()->mSnapshots.mPending.reset();
                     owner.mRuntime->mStorage->mSnapshots.mPrepared.reset();
                     mPathgrids.commit();
@@ -189,15 +198,15 @@ namespace MWWorld
                         MWMechanics::combatService(owner)->clear();
                     if (owner.mRuntime->mStorage->mActorPackages)
                         MWMechanics::packageService(owner)->clear();
-                    owner.mNextOblivionDynamicSerial = 1;
-                    owner.mLastOblivionScriptSeconds = 0;
+                    owner.runtimeStorage()->mNextOblivionDynamicSerial = 1;
+                    owner.runtimeStorage()->mLastOblivionScriptSeconds = 0;
                     if (owner.mRuntime->mStorage->mScriptRuntime)
                         MWWorld::scriptHost(owner)->clear();
                 }
             };
             auto reset = std::make_unique<Reset>(world);
-            world.mOblivionEquipmentNotifications.reset();
-            world.mOblivionDynamicReferenceIdentity.reset();
+            world.runtimeStorage()->mOblivionEquipmentNotifications.reset();
+            world.runtimeStorage()->mOblivionDynamicReferenceIdentity.reset();
             return reset;
         };
         setup.mNewGame.mBegin = [](World& world, bool bypass) {

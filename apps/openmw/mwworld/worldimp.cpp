@@ -4,7 +4,6 @@
 #include <components/misc/strings/conversion.hpp>
 #include <components/misc/strings/format.hpp>
 #include "worldimp.hpp"
-#include "equipmentnotifications.hpp"
 #include <components/resource/niffilemanager.hpp>
 #include "../mwclass/esm4npc.hpp"
 #include "../mwclass/light4.hpp"

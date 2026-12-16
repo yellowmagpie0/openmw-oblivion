@@ -197,6 +197,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/oblivionscriptlos.hpp
         classes/esm4creaturedata.hpp
         world/game.hpp
+        world/equipmentnotifications.hpp
         world/combatservice.hpp
         world/references.cpp
         world/inventory.cpp

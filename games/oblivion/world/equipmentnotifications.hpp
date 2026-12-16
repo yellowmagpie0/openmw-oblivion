@@ -3,7 +3,7 @@
 
 #include <list>
 
-#include "worldimp.hpp"
+#include <apps/openmw/mwworld/worldimp.hpp>
 
 namespace MWWorld
 {

@@ -137,9 +137,9 @@ namespace MWWorld
 
     const ESM4::PhysicalBlendProfilesConfiguration& World::Game::getPhysicalBlendConfiguration(const World& gameWorld)
     {
-        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !gameWorld.mOblivionPhysicalBlendConfiguration)
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !gameWorld.runtimeStorage()->mOblivionPhysicalBlendConfiguration)
             throw std::logic_error("native physical configuration requires a loaded Oblivion world");
-        return *gameWorld.mOblivionPhysicalBlendConfiguration;
+        return *gameWorld.runtimeStorage()->mOblivionPhysicalBlendConfiguration;
     }
 
     void World::Game::loadPhysicalBlendConfiguration(World& gameWorld,
@@ -147,7 +147,7 @@ namespace MWWorld
     {
         auto candidate = std::make_unique<ESM4::PhysicalBlendProfilesConfiguration>(
             ESM4::loadPhysicalBlendProfiles(MWWorld::Game::getPhysicalBlendConfiguration(gameWorld), version, processedValues));
-        gameWorld.mOblivionPhysicalBlendConfiguration.swap(candidate);
+        gameWorld.runtimeStorage()->mOblivionPhysicalBlendConfiguration.swap(candidate);
     }
 
     void World::Game::beginActorPhysicalPose(World& gameWorld, MWRender::Animation& animation, const Ptr& actor,

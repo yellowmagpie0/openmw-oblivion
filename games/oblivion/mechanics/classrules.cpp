@@ -401,9 +401,9 @@ namespace MWWorld
             // Validate and allocate before the modal callback boundary and final publication.
             auto staged = weapon.getCellRef();
             staged.setNativeWeaponPoison(coating);
-            if (!gameWorld.mOblivionDynamicReferenceIdentity)
-                gameWorld.mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
-            const std::weak_ptr<const char> identity = gameWorld.mOblivionDynamicReferenceIdentity;
+            if (!gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity)
+                gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
+            const std::weak_ptr<const char> identity = gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity;
             const auto* stateOwner = activeSnapshot(gameWorld);
             auto windows = MWBase::Environment::get().getWindowManager();
             const auto prompt = definition->mData.type == 5 ? "Poison your next shot with " : "Apply poison to ";

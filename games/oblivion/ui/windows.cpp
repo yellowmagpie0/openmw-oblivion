@@ -1,4 +1,5 @@
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/game.hpp>
 #include "windows.hpp"
 #include "../audio/music.hpp"
 #include "hotkeys.hpp"
@@ -21,7 +22,7 @@ namespace Oblivion
 {
     void connectWindows(MWWorld::World& world, MWGui::WindowManager& windows)
     {
-        world.setLockpickPrompt([&windows](const MWWorld::LockpickRequest& request) {
+        MWWorld::Game::setLockpickPrompt(world, [&windows](const MWWorld::LockpickRequest& request) {
             MWGui::OblivionLockpickDialog dialog(request.mName, request.mLevel, request.mTumblers,
                 request.mSecurity, request.mPicks, request.mSetTumblers);
             windows.showBlockingModal(dialog, [&] { return !dialog.result(); });

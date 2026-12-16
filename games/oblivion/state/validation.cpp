@@ -84,7 +84,7 @@ namespace MWWorld
     {
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion)
             throw std::runtime_error("TES4 runtime state encountered while the Morrowind profile is active");
-        MWWorld::Game::validateSnapshotContent(state, gameWorld.mOblivionContentIdentities);
+        MWWorld::Game::validateSnapshotContent(state, gameWorld.runtimeStorage()->mOblivionContentIdentities);
         ESM4::validatePlayerMiscStats(state.mPlayer.mActorValues);
         ESM4::playerAmountSoldStolen(&state);
         if (const auto flag = state.mPlayer.mActorValues.find(std::string(ESM4::PlayerMurdererKey));

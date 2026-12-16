@@ -3,7 +3,7 @@
 #include <games/oblivion/mechanics/oblivionai.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include "preparedworldservices.hpp"
-#include <apps/openmw/mwworld/equipmentnotifications.hpp>
+#include <games/oblivion/world/equipmentnotifications.hpp>
 
 #include <apps/openmw/mwworld/datetimemanager.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
@@ -21,21 +21,21 @@ namespace MWWorld
         ESM4::PathgridService mPathgrids;
         decltype(World::mPrng) mPrng{};
         RuntimeSnapshots mSnapshots{};
-        decltype(World::mOblivionLooseWeaponStates) mOblivionLooseWeaponStates{};
-        decltype(World::mOblivionAnimatedReferenceStates) mOblivionAnimatedReferenceStates{};
-        decltype(World::mOblivionFurnitureResources) mOblivionFurnitureResources{};
-        decltype(World::mOblivionGetUpResources) mOblivionGetUpResources{};
-        decltype(World::mOblivionGetUpLoads) mOblivionGetUpLoads{};
-        decltype(World::mOblivionIdleResourceCache) mOblivionIdleResourceCache{};
+        decltype(RuntimeStorage::mOblivionLooseWeaponStates) mOblivionLooseWeaponStates{};
+        decltype(RuntimeStorage::mOblivionAnimatedReferenceStates) mOblivionAnimatedReferenceStates{};
+        decltype(RuntimeStorage::mOblivionFurnitureResources) mOblivionFurnitureResources{};
+        decltype(RuntimeStorage::mOblivionGetUpResources) mOblivionGetUpResources{};
+        decltype(RuntimeStorage::mOblivionGetUpLoads) mOblivionGetUpLoads{};
+        decltype(RuntimeStorage::mOblivionIdleResourceCache) mOblivionIdleResourceCache{};
         decltype(World::mSharedDefinitionsPrepared) mSharedDefinitionsPrepared{};
         decltype(World::mClearGeneration) mClearGeneration{};
-        decltype(World::mNextOblivionDynamicSerial) mNextOblivionDynamicSerial{};
-        decltype(World::mOblivionDynamicReferenceIdentity) mOblivionDynamicReferenceIdentity{};
+        decltype(RuntimeStorage::mNextOblivionDynamicSerial) mNextOblivionDynamicSerial{};
+        decltype(RuntimeStorage::mOblivionDynamicReferenceIdentity) mOblivionDynamicReferenceIdentity{};
         decltype(RuntimeStorage::mOblivionCombat) mOblivionCombat{};
-        decltype(World::mOblivionEquipmentNotifications) mOblivionEquipmentNotifications{};
-        decltype(World::mLastOblivionScriptSeconds) mLastOblivionScriptSeconds{};
-        decltype(World::mOblivionDefaultActivation) mOblivionDefaultActivation{};
-        decltype(World::mDispatchingOblivionDeathEvents) mDispatchingOblivionDeathEvents{};
+        decltype(RuntimeStorage::mOblivionEquipmentNotifications) mOblivionEquipmentNotifications{};
+        decltype(RuntimeStorage::mLastOblivionScriptSeconds) mLastOblivionScriptSeconds{};
+        decltype(RuntimeStorage::mOblivionDefaultActivation) mOblivionDefaultActivation{};
+        decltype(RuntimeStorage::mDispatchingOblivionDeathEvents) mDispatchingOblivionDeathEvents{};
         decltype(World::mCurrentWorldSpace) mCurrentWorldSpace{};
         decltype(World::mPlayer) mPlayer{};
         decltype(World::mSky) mSky{};
@@ -88,31 +88,31 @@ namespace MWWorld
         static_assert(std::is_nothrow_swappable_v<decltype(mRuntime->mStorage->mSnapshots)>);
         swap(mRuntime->mStorage->mSnapshots, data.mSnapshots);
         mRuntime->mStorage->mReferenceEffects.reset();
-        static_assert(std::is_nothrow_swappable_v<decltype(mOblivionLooseWeaponStates)>);
-        swap(mOblivionLooseWeaponStates, data.mOblivionLooseWeaponStates);
-        swap(mOblivionAnimatedReferenceStates, data.mOblivionAnimatedReferenceStates);
-        swap(mOblivionFurnitureResources, data.mOblivionFurnitureResources);
-        swap(mOblivionGetUpResources, data.mOblivionGetUpResources);
-        swap(mOblivionGetUpLoads, data.mOblivionGetUpLoads);
-        swap(mOblivionIdleResourceCache, data.mOblivionIdleResourceCache);
+        static_assert(std::is_nothrow_swappable_v<decltype(runtimeStorage()->mOblivionLooseWeaponStates)>);
+        swap(runtimeStorage()->mOblivionLooseWeaponStates, data.mOblivionLooseWeaponStates);
+        swap(runtimeStorage()->mOblivionAnimatedReferenceStates, data.mOblivionAnimatedReferenceStates);
+        swap(runtimeStorage()->mOblivionFurnitureResources, data.mOblivionFurnitureResources);
+        swap(runtimeStorage()->mOblivionGetUpResources, data.mOblivionGetUpResources);
+        swap(runtimeStorage()->mOblivionGetUpLoads, data.mOblivionGetUpLoads);
+        swap(runtimeStorage()->mOblivionIdleResourceCache, data.mOblivionIdleResourceCache);
         static_assert(std::is_nothrow_swappable_v<decltype(mSharedDefinitionsPrepared)>);
         swap(mSharedDefinitionsPrepared, data.mSharedDefinitionsPrepared);
         static_assert(std::is_nothrow_swappable_v<decltype(mClearGeneration)>);
         swap(mClearGeneration, data.mClearGeneration);
-        static_assert(std::is_nothrow_swappable_v<decltype(mNextOblivionDynamicSerial)>);
-        swap(mNextOblivionDynamicSerial, data.mNextOblivionDynamicSerial);
-        static_assert(std::is_nothrow_swappable_v<decltype(mOblivionDynamicReferenceIdentity)>);
-        swap(mOblivionDynamicReferenceIdentity, data.mOblivionDynamicReferenceIdentity);
+        static_assert(std::is_nothrow_swappable_v<decltype(runtimeStorage()->mNextOblivionDynamicSerial)>);
+        swap(runtimeStorage()->mNextOblivionDynamicSerial, data.mNextOblivionDynamicSerial);
+        static_assert(std::is_nothrow_swappable_v<decltype(runtimeStorage()->mOblivionDynamicReferenceIdentity)>);
+        swap(runtimeStorage()->mOblivionDynamicReferenceIdentity, data.mOblivionDynamicReferenceIdentity);
         static_assert(std::is_nothrow_swappable_v<decltype(RuntimeStorage::mOblivionCombat)>);
         RuntimeStorage::swapCombat(*this, data.mOblivionCombat);
-        static_assert(std::is_nothrow_swappable_v<decltype(mOblivionEquipmentNotifications)>);
-        swap(mOblivionEquipmentNotifications, data.mOblivionEquipmentNotifications);
-        static_assert(std::is_nothrow_swappable_v<decltype(mLastOblivionScriptSeconds)>);
-        swap(mLastOblivionScriptSeconds, data.mLastOblivionScriptSeconds);
-        static_assert(std::is_nothrow_swappable_v<decltype(mOblivionDefaultActivation)>);
-        swap(mOblivionDefaultActivation, data.mOblivionDefaultActivation);
-        static_assert(std::is_nothrow_swappable_v<decltype(mDispatchingOblivionDeathEvents)>);
-        swap(mDispatchingOblivionDeathEvents, data.mDispatchingOblivionDeathEvents);
+        static_assert(std::is_nothrow_swappable_v<decltype(runtimeStorage()->mOblivionEquipmentNotifications)>);
+        swap(runtimeStorage()->mOblivionEquipmentNotifications, data.mOblivionEquipmentNotifications);
+        static_assert(std::is_nothrow_swappable_v<decltype(runtimeStorage()->mLastOblivionScriptSeconds)>);
+        swap(runtimeStorage()->mLastOblivionScriptSeconds, data.mLastOblivionScriptSeconds);
+        static_assert(std::is_nothrow_swappable_v<decltype(runtimeStorage()->mOblivionDefaultActivation)>);
+        swap(runtimeStorage()->mOblivionDefaultActivation, data.mOblivionDefaultActivation);
+        static_assert(std::is_nothrow_swappable_v<decltype(runtimeStorage()->mDispatchingOblivionDeathEvents)>);
+        swap(runtimeStorage()->mDispatchingOblivionDeathEvents, data.mDispatchingOblivionDeathEvents);
         static_assert(std::is_nothrow_swappable_v<decltype(mCurrentWorldSpace)>);
         swap(mCurrentWorldSpace, data.mCurrentWorldSpace);
         static_assert(std::is_nothrow_swappable_v<decltype(mPlayer)>);
@@ -189,12 +189,12 @@ namespace MWWorld
         runtimeStorage()->mSnapshots.mPending.reset();
         runtimeStorage()->mSnapshots.mActive.reset();
         mRuntime->mStorage->mReferenceEffects.reset();
-        mOblivionLooseWeaponStates.reset();
-        mOblivionAnimatedReferenceStates.reset();
-        mOblivionFurnitureResources.reset();
-        mOblivionGetUpResources.reset();
-        mOblivionGetUpLoads.reset();
-        mOblivionIdleResourceCache.reset();
+        runtimeStorage()->mOblivionLooseWeaponStates.reset();
+        runtimeStorage()->mOblivionAnimatedReferenceStates.reset();
+        runtimeStorage()->mOblivionFurnitureResources.reset();
+        runtimeStorage()->mOblivionGetUpResources.reset();
+        runtimeStorage()->mOblivionGetUpLoads.reset();
+        runtimeStorage()->mOblivionIdleResourceCache.reset();
         mPlayer.reset();
         {
             std::unique_ptr<MWMechanics::OblivionCombatService> previous;
@@ -219,7 +219,7 @@ namespace MWWorld
     World::RetainedSimulation World::retainSimulation()
     {
         if (mRetainedSimulation || mPreparedBackend || mGameProfile != ESM::GameProfile::Oblivion || !mPlayer
-            || !MWWorld::scriptHost(*this) || !MWMechanics::packageService(*this) || mDispatchingOblivionDeathEvents)
+            || !MWWorld::scriptHost(*this) || !MWMechanics::packageService(*this) || runtimeStorage()->mDispatchingOblivionDeathEvents)
             throw std::logic_error("World simulation retention is unavailable or active");
         const bool hasBackend = mRendering || mPhysics || mWorldScene || mNavigator
             || mWeatherManager || mProjectileManager;

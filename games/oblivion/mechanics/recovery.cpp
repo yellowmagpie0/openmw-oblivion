@@ -324,9 +324,9 @@ namespace MWWorld
     MWRender::NativeIdleResourceCache& World::Game::idleResourceCache(const World& gameWorld)
     {
         if (!gameWorld.mResourceSystem) throw std::invalid_argument("Native idle cache requires its resource service");
-        if (!gameWorld.mOblivionIdleResourceCache)
-            gameWorld.mOblivionIdleResourceCache = std::make_shared<MWRender::NativeIdleResourceCache>(*gameWorld.mResourceSystem);
-        return *gameWorld.mOblivionIdleResourceCache;
+        if (!gameWorld.runtimeStorage()->mOblivionIdleResourceCache)
+            gameWorld.runtimeStorage()->mOblivionIdleResourceCache = std::make_shared<MWRender::NativeIdleResourceCache>(*gameWorld.mResourceSystem);
+        return *gameWorld.runtimeStorage()->mOblivionIdleResourceCache;
     }
 
     std::size_t World::Game::updatePendingGetUpLoads(World& gameWorld, SceneUtil::WorkQueue& queue)
@@ -334,13 +334,13 @@ namespace MWWorld
         if (!MWMechanics::combatService(gameWorld) || !gameWorld.mResourceSystem
             || (gameWorld.mRetainedSimulation && !gameWorld.mRetainedSimulation->mDetached)) return 0;
         const auto identity = MWMechanics::combatService(gameWorld)->getUpLoadIdentity().lock();
-        if (!gameWorld.mOblivionGetUpLoads || gameWorld.mOblivionGetUpLoads->mIdentity.lock() != identity)
+        if (!gameWorld.runtimeStorage()->mOblivionGetUpLoads || gameWorld.runtimeStorage()->mOblivionGetUpLoads->mIdentity.lock() != identity)
         {
             auto loads = std::make_shared<OblivionGetUpLoads>();
             loads->mIdentity = identity;
-            gameWorld.mOblivionGetUpLoads = std::move(loads);
+            gameWorld.runtimeStorage()->mOblivionGetUpLoads = std::move(loads);
         }
-        auto& jobs = gameWorld.mOblivionGetUpLoads->mJobs;
+        auto& jobs = gameWorld.runtimeStorage()->mOblivionGetUpLoads->mJobs;
         for (auto it = jobs.begin(); it != jobs.end();)
         {
             const auto graph = MWMechanics::combatService(gameWorld)->getUpPlaybacks().find(it->first.first);
@@ -361,7 +361,7 @@ namespace MWWorld
                 const OblivionGetUpLoads::Key key{actor, request};
                 if (!pending.mLoadPending || jobs.contains(key)) continue;
                 osg::ref_ptr<OblivionGetUpLoads::Job> job = new OblivionGetUpLoads::Job(
-                    *gameWorld.mResourceSystem, pending, gameWorld.mOblivionGetUpLoads->mCompletion);
+                    *gameWorld.mResourceSystem, pending, gameWorld.runtimeStorage()->mOblivionGetUpLoads->mCompletion);
                 jobs.emplace(key, job);
                 try { queue.addWorkItem(job); }
                 catch (...) { jobs.erase(key); throw; }
@@ -373,7 +373,7 @@ namespace MWWorld
         // results; actor/request IDs never define cache reconciliation order.
         std::vector<decltype(jobs.begin())> completed;
         {
-            const std::lock_guard lock(gameWorld.mOblivionGetUpLoads->mCompletion->mMutex);
+            const std::lock_guard lock(gameWorld.runtimeStorage()->mOblivionGetUpLoads->mCompletion->mMutex);
             for (auto it = jobs.begin(); it != jobs.end(); ++it)
                 if (it->second->mOrder != std::numeric_limits<std::uint64_t>::max()) completed.push_back(it);
             std::sort(completed.begin(), completed.end(), [](const auto& a, const auto& b) {
@@ -396,13 +396,13 @@ namespace MWWorld
             const auto random = MWMechanics::combatService(gameWorld)->combatRandomState();
             next.mRandom = {random, random, 0};
             auto& graph = next.mPlayback;
-            std::shared_ptr<const OblivionGetUpResources> resources = gameWorld.mOblivionGetUpResources;
+            std::shared_ptr<const OblivionGetUpResources> resources = gameWorld.runtimeStorage()->mOblivionGetUpResources;
             if (job.mResult)
             {
                 auto loaded = MWWorld::Game::idleResourceCache(gameWorld).publishLoaded(job.mSource.mModel, *job.mResult);
                 auto staged = resources ? std::make_shared<OblivionGetUpResources>(*resources)
                                         : std::make_shared<OblivionGetUpResources>();
-                staged->mCache = gameWorld.mOblivionIdleResourceCache;
+                staged->mCache = gameWorld.runtimeStorage()->mOblivionIdleResourceCache;
                 auto& infos = staged->mLoadedInfos[actor];
                 std::uint64_t resource = 0;
                 for (const auto& [id, info] : infos)
@@ -451,7 +451,7 @@ namespace MWWorld
             // A failed preparation/publication retains the completed job; it
             // must not resubmit IO or clear outstanding ownership for a retry.
             if (!state || !state->commit()) break;
-            gameWorld.mOblivionGetUpResources.swap(resources);
+            gameWorld.runtimeStorage()->mOblivionGetUpResources.swap(resources);
             jobs.erase(it);
             ++admitted;
         }
@@ -511,7 +511,7 @@ namespace MWWorld
             const auto random = service.combatRandomState(); stopped.mRandom = {random, random, 0};
             auto state = service.prepareGetUpPlayback(key, std::move(stopped));
             auto scene = animation.prepareNativeSequenceLayers({});
-            auto resources = gameWorld.mOblivionGetUpResources ? std::make_shared<OblivionGetUpResources>(*gameWorld.mOblivionGetUpResources)
+            auto resources = gameWorld.runtimeStorage()->mOblivionGetUpResources ? std::make_shared<OblivionGetUpResources>(*gameWorld.runtimeStorage()->mOblivionGetUpResources)
                                                    : std::make_shared<OblivionGetUpResources>();
             resources->mActors.erase(key); resources->mGraphs.erase(key); resources->mLoadedInfos.erase(key);
             if (!state || !scene || !state->isValid() || !scene->isValid())
@@ -524,7 +524,7 @@ namespace MWWorld
                 gameWorld.mPhysics->prepareActorRagdollKnockdownControllerSetup(actor, down, {0, .1f});
             }
             if (!state->commit() || !scene->commit()) throw std::logic_error("recovery death cleanup publication changed");
-            gameWorld.mOblivionGetUpResources = std::move(resources);
+            gameWorld.runtimeStorage()->mOblivionGetUpResources = std::move(resources);
             values = service.findActorValues(key); life = service.findActorLife(key);
             if (!values || !life) throw std::logic_error("death cleanup lost actor authority");
         }
@@ -586,7 +586,7 @@ namespace MWWorld
                     if (frame.mPlacement.mScale != placement.mScale)
                         throw std::invalid_argument("physical recovery actor scale changed");
                     const auto time = MWMechanics::combatService(gameWorld)->actorManagerTime();
-                    const auto dt = gameWorld.mOblivionPhysicalFrameSeconds;
+                    const auto dt = gameWorld.runtimeStorage()->mOblivionPhysicalFrameSeconds;
                     const auto bodies = gameWorld.mPhysics->captureActorRagdoll(owner);
                     const auto blends = gameWorld.mPhysics->captureActorRagdollBlendStates(owner);
                     frame.mCollision = [&gameWorld, owner, definition, bodies, blends, time, dt](std::uint32_t node,
@@ -825,9 +825,9 @@ namespace MWWorld
                                   : service.findAnimationClock(key);
         const auto seed = service.combatRandomState(); next.mRandom = {seed, seed, 0};
         auto& graph = next.mPlayback;
-        auto resources = gameWorld.mOblivionGetUpResources ? std::make_shared<OblivionGetUpResources>(*gameWorld.mOblivionGetUpResources)
+        auto resources = gameWorld.runtimeStorage()->mOblivionGetUpResources ? std::make_shared<OblivionGetUpResources>(*gameWorld.runtimeStorage()->mOblivionGetUpResources)
                                                : std::make_shared<OblivionGetUpResources>();
-        resources->mCache = gameWorld.mOblivionIdleResourceCache;
+        resources->mCache = gameWorld.runtimeStorage()->mOblivionIdleResourceCache;
         const auto allocate = [&]() {
             if (graph.mNextIdentity == std::numeric_limits<std::uint64_t>::max())
                 throw std::overflow_error("GetUp identity exhausted");
@@ -893,7 +893,7 @@ namespace MWWorld
                     graph.mPendingRequests.erase(effect.mRequest.mIdentity);
                 }
                 graph.mRequests = std::move(change.mSlots);
-                const auto info = gameWorld.mOblivionIdleResourceCache ? gameWorld.mOblivionIdleResourceCache->find(selected.mModel) : nullptr;
+                const auto info = gameWorld.runtimeStorage()->mOblivionIdleResourceCache ? gameWorld.runtimeStorage()->mOblivionIdleResourceCache->find(selected.mModel) : nullptr;
                 if (info)
                 {
                     std::uint64_t resource = 0;
@@ -1047,7 +1047,7 @@ namespace MWWorld
             if (!state->commit() || !scene->commit()) throw std::logic_error("GetUp publication lost its prepared owner");
             if (first && !first->commit()) throw std::logic_error("GetUp first-person reset changed");
             std::shared_ptr<const OblivionGetUpResources> published = resources;
-            gameWorld.mOblivionGetUpResources.swap(published);
+            gameWorld.runtimeStorage()->mOblivionGetUpResources.swap(published);
         };
         if (startPhysical)
         {
@@ -1103,7 +1103,7 @@ namespace MWWorld
         const auto& world = *data->mWorld;
         if (data->mIdentity.lock() != world.mWorldLifetime
             || data->mClearGeneration != world.mClearGeneration
-            || data->mExpected != world.mOblivionGetUpResources
+            || data->mExpected != world.runtimeStorage()->mOblivionGetUpResources
             || (world.mRetainedSimulation && !world.mRetainedSimulation->mDetached)
             || !data->mState->isValid() || !data->mBinding->isValid()) return false;
         try
@@ -1129,7 +1129,7 @@ namespace MWWorld
     bool World::PreparedOblivionGetUpIdle::commit() noexcept
     {
         if (!isValid() || !mData->mState->commit()) return false;
-        mData->mWorld->mOblivionGetUpResources.swap(mData->mNext);
+        mData->mWorld->runtimeStorage()->mOblivionGetUpResources.swap(mData->mNext);
         mData->mConsumed = true;
         return true;
     }
@@ -1158,10 +1158,10 @@ namespace MWWorld
             data->mState = MWMechanics::combatService(gameWorld)->prepareGetUpIdle(selected.mActor, idle,
                 {selected.mExpectedRandomState, selected.mNextRandomState, selected.mRandomDraws});
             if (!data->mState) throw std::logic_error("GetUp selection became stale during preparation");
-            data->mExpected = gameWorld.mOblivionGetUpResources;
+            data->mExpected = gameWorld.runtimeStorage()->mOblivionGetUpResources;
             auto next = data->mExpected ? std::make_shared<OblivionGetUpResources>(*data->mExpected)
                                       : std::make_shared<OblivionGetUpResources>();
-            next->mCache = gameWorld.mOblivionIdleResourceCache;
+            next->mCache = gameWorld.runtimeStorage()->mOblivionIdleResourceCache;
             next->mActors.insert_or_assign(selected.mActor, std::pair{std::move(idle), resource});
             data->mNext = std::move(next);
         }

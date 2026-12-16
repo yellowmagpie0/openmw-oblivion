@@ -256,23 +256,11 @@ namespace MWWorld
         struct PreparedOblivionServices;
         // The load module supplies destruction along with the opaque service bundle.
         using PreparedServicesPtr = std::unique_ptr<PreparedOblivionServices, void (*)(PreparedOblivionServices*)>;
-        bool mUpdatingOblivionBoundEquipment = false;
-        bool mSynchronizingOblivionEnableParents = false;
         using EnableChildren = std::map<ESM::FormKey, std::vector<std::pair<ESM::FormKey, bool>>>;
-        std::optional<EnableChildren> mOblivionEnableChildren;
         using NativeAnimatedReferenceStates = std::map<ESM::FormKey, ESM4::RuntimeActorRagdoll>;
-        std::shared_ptr<const NativeAnimatedReferenceStates> mOblivionAnimatedReferenceStates;
         using NativeLooseWeaponStates = std::map<ESM::FormKey, ESM4::RuntimeLooseWeapon>;
-        // Immutable retained projection also identifies the cache version to
-        // detached scene admissions across reentrant callbacks.
-        std::shared_ptr<const NativeLooseWeaponStates> mOblivionLooseWeaponStates;
-        std::shared_ptr<const OblivionFurnitureResources> mOblivionFurnitureResources;
         struct OblivionGetUpResources;
-        std::shared_ptr<const OblivionGetUpResources> mOblivionGetUpResources;
         struct OblivionGetUpLoads;
-        std::shared_ptr<OblivionGetUpLoads> mOblivionGetUpLoads;
-        float mOblivionPhysicalFrameSeconds = 0;
-        mutable std::shared_ptr<MWRender::NativeIdleResourceCache> mOblivionIdleResourceCache;
         static std::optional<DoorState> savedDoorMotion(const ESMStore&, const ESM4::RuntimeReferenceState&);
         static std::optional<float> savedNativeLightUsageTime(const ESMStore&, const ESM4::RuntimeReferenceState&);
         static void validateNativeDropRelations(const ESM4::RuntimeState&, const ESMStore&,
@@ -281,9 +269,6 @@ namespace MWWorld
         bool mSharedDefinitionsPrepared = false;
         std::shared_ptr<const char> mWorldLifetime = std::make_shared<const char>();
         std::uint64_t mClearGeneration = 0;
-        std::vector<std::pair<std::string, std::string>> mOblivionContentIdentities;
-        std::uint64_t mNextOblivionDynamicSerial = 1;
-        std::shared_ptr<const char> mOblivionDynamicReferenceIdentity;
         ESM4::RuntimeState captureSessionState() const;
         void ensureActiveSnapshot();
         struct RuntimeSnapshots;
@@ -313,13 +298,7 @@ namespace MWWorld
         };
         std::optional<RuntimeBindings> mRuntime;
 
-        std::unique_ptr<ESM4::PhysicalBlendProfilesConfiguration> mOblivionPhysicalBlendConfiguration;
-        double mLastOblivionScriptSeconds = 0;
-        std::function<LockpickResult(const LockpickRequest&)> mLockpickPrompt;
-        bool mOblivionDefaultActivation = false;
         struct OblivionEquipmentNotifications;
-        std::unique_ptr<OblivionEquipmentNotifications> mOblivionEquipmentNotifications;
-        bool mDispatchingOblivionDeathEvents = false;
 
         std::string mCurrentWorldSpace;
 
@@ -476,10 +455,6 @@ namespace MWWorld
         }
         Debug::EventRecorder* eventRecorder() const { return mRuntime ? mRuntime->mEventRecorder.get() : nullptr; }
 
-        void setLockpickPrompt(std::function<LockpickResult(const LockpickRequest&)> prompt)
-        {
-            mLockpickPrompt = std::move(prompt);
-        }
         class PreparedOblivionGetUpIdle
         {
             struct Data;

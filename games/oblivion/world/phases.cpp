@@ -17,7 +17,7 @@
 #include <apps/openmw/mwrender/renderingmanager.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/class.hpp>
-#include <apps/openmw/mwworld/equipmentnotifications.hpp>
+#include <games/oblivion/world/equipmentnotifications.hpp>
 #include "oblivionlevelled.hpp"
 #include <games/oblivion/world/oblivionweapondrop.hpp>
 #include <apps/openmw/mwworld/player.hpp>
@@ -125,14 +125,14 @@ namespace MWWorld
 
     bool World::Game::dispatchEquipmentNotifications(World& gameWorld)
     {
-        auto* queue = gameWorld.mOblivionEquipmentNotifications.get();
+        auto* queue = gameWorld.runtimeStorage()->mOblivionEquipmentNotifications.get();
         if (!queue || queue->mDispatching) return true;
         const std::weak_ptr<const char> worldIdentity = gameWorld.mWorldLifetime;
         const std::weak_ptr<const char> queueIdentity = queue->mIdentity;
         const auto generation = gameWorld.mClearGeneration;
         const auto current = [&] {
             return !worldIdentity.expired() && !queueIdentity.expired()
-                && gameWorld.mClearGeneration == generation && gameWorld.mOblivionEquipmentNotifications.get() == queue;
+                && gameWorld.mClearGeneration == generation && gameWorld.runtimeStorage()->mOblivionEquipmentNotifications.get() == queue;
         };
         struct ResetDispatch
         {

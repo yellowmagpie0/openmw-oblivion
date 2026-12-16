@@ -1,7 +1,7 @@
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "runtimestorage.hpp"
-#include <apps/openmw/mwworld/equipmentnotifications.hpp>
+#include <games/oblivion/world/equipmentnotifications.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/action.hpp>
 #include <games/oblivion/state/legacydeathmarker.hpp>
@@ -140,7 +140,7 @@ namespace MWWorld
         return mData && !mData->mNode.empty() && !mData->mWorldIdentity.expired()
             && !mData->mQueueIdentity.expired()
             && mData->mWorld->mClearGeneration == mData->mClearGeneration
-            && mData->mWorld->mOblivionEquipmentNotifications.get() == mData->mQueue;
+            && mData->mWorld->runtimeStorage()->mOblivionEquipmentNotifications.get() == mData->mQueue;
     }
 
     bool World::PreparedOblivionEquipmentNotification::commit() noexcept
@@ -155,13 +155,13 @@ namespace MWWorld
     {
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !notification)
             throw std::invalid_argument("native equipment notification requires native World and callback");
-        if (!gameWorld.mOblivionEquipmentNotifications)
-            gameWorld.mOblivionEquipmentNotifications = std::make_unique<OblivionEquipmentNotifications>();
+        if (!gameWorld.runtimeStorage()->mOblivionEquipmentNotifications)
+            gameWorld.runtimeStorage()->mOblivionEquipmentNotifications = std::make_unique<OblivionEquipmentNotifications>();
         auto data = std::make_unique<PreparedOblivionEquipmentNotification::Data>();
         data->mWorld = &gameWorld;
-        data->mQueue = gameWorld.mOblivionEquipmentNotifications.get();
+        data->mQueue = gameWorld.runtimeStorage()->mOblivionEquipmentNotifications.get();
         data->mWorldIdentity = gameWorld.mWorldLifetime;
-        data->mQueueIdentity = gameWorld.mOblivionEquipmentNotifications->mIdentity;
+        data->mQueueIdentity = gameWorld.runtimeStorage()->mOblivionEquipmentNotifications->mIdentity;
         data->mClearGeneration = gameWorld.mClearGeneration;
         data->mNode.emplace_back(std::move(notification));
         return std::unique_ptr<PreparedOblivionEquipmentNotification>(
@@ -823,18 +823,18 @@ namespace MWWorld
 
     void World::Game::activateReferenceDefault(World& gameWorld, const Ptr& ptr, const Ptr& actor)
     {
-        const bool previous = gameWorld.mOblivionDefaultActivation;
-        gameWorld.mOblivionDefaultActivation = true;
+        const bool previous = gameWorld.runtimeStorage()->mOblivionDefaultActivation;
+        gameWorld.runtimeStorage()->mOblivionDefaultActivation = true;
         try
         {
             std::unique_ptr<Action> action = ptr.getClass().activate(ptr, actor);
-            gameWorld.mOblivionDefaultActivation = previous;
+            gameWorld.runtimeStorage()->mOblivionDefaultActivation = previous;
             if (action)
                 action->execute(actor, true);
         }
         catch (...)
         {
-            gameWorld.mOblivionDefaultActivation = previous;
+            gameWorld.runtimeStorage()->mOblivionDefaultActivation = previous;
             throw;
         }
     }
