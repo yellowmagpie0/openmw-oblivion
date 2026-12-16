@@ -848,7 +848,10 @@ namespace MWWorld
                 }
             }
 
+            const int previousWeather = mCurrentWeather;
             updateWeatherTransitions(duration);
+            if (mClimate && mCurrentWeather != previousWeather)
+                mClimate->mActive(mWeatherSettings[mCurrentWeather]);
         }
 
         bool isDay = time.getHour() >= mSunriseTime && time.getHour() <= mTimeSettings.mNightStart;
@@ -1147,9 +1150,9 @@ namespace MWWorld
 
         mCurrentRegion = ESM::RefId();
         mConfiguredClimate = ESM::RefId();
+        mWeatherOverride = false;
         mTimePassed = 0.0f;
         mWeatherUpdateTime = 0.0f;
-        mWeatherOverride = false;
         forceWeather(0);
         mRegions.clear();
         importRegions();
@@ -1245,8 +1248,6 @@ namespace MWWorld
             if (mTransitionFactor <= 0.0f)
             {
                 mCurrentWeather = mNextWeather;
-                if (mClimate)
-                    mClimate->mActive(mWeatherSettings[mCurrentWeather]);
                 mNextWeather = mQueuedWeather;
                 mQueuedWeather = invalidWeatherID;
 
@@ -1266,7 +1267,6 @@ namespace MWWorld
         }
         else
         {
-            const int previousWeather = mCurrentWeather;
             if (mQueuedWeather != invalidWeatherID)
             {
                 mCurrentWeather = mQueuedWeather;
@@ -1279,8 +1279,6 @@ namespace MWWorld
             mNextWeather = invalidWeatherID;
             mQueuedWeather = invalidWeatherID;
             mFastForward = false;
-            if (mClimate && mCurrentWeather != previousWeather)
-                mClimate->mActive(mWeatherSettings[mCurrentWeather]);
         }
     }
 
