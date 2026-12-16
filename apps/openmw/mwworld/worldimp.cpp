@@ -1340,7 +1340,7 @@ namespace MWWorld
         if (!activeSnapshot())
         {
             auto snapshot = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
-            mRuntime->mSnapshots.mActive = std::move(snapshot);
+            mRuntime->mActive = std::move(snapshot);
         }
     }
 

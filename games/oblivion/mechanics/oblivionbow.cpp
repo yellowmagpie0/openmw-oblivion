@@ -81,7 +81,7 @@ namespace MWWorld
                 << " attached=" << animation.hasOblivionHeldArrow();
             return false;
         }
-        if (!activeSnapshot()) mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>();
+        if (!activeSnapshot()) mRuntime->mActive = std::make_unique<ESM4::RuntimeState>();
         const auto serial = activeSnapshot()->mNextArrowProjectile;
         if (!serial || serial == std::numeric_limits<std::uint64_t>::max())
             throw std::runtime_error("native arrow projectile serial exhausted");

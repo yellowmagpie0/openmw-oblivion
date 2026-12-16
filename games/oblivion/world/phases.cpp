@@ -1,3 +1,4 @@
+#include <games/oblivion/world/runtimestorage.hpp>
 #include <apps/openmw/mwworld/savedreference.hpp>
 #include <apps/openmw/mwmechanics/actorpackages.hpp>
 #include <apps/openmw/mwworld/scriptruntime.hpp>
@@ -22,8 +23,15 @@
 
 namespace MWWorld
 {
-    World::NativeRuntime::NativeRuntime()
-        : mUpdateCollisionShape(&World::updateOblivionAnimatedReference)
+    World::RuntimeBindings::RuntimeBindings()
+        : mStorage(new RuntimeStorage, [](RuntimeStorage* storage) { delete storage; })
+        , mActive(mStorage->mSnapshots.mActive)
+        , mPending(mStorage->mSnapshots.mPending)
+        , mScriptRuntime(mStorage->mScriptRuntime)
+        , mActorPackages(mStorage->mActorPackages)
+        , mOblivionCombat(mStorage->mOblivionCombat)
+        , mEventRecorder(mStorage->mEventRecorder)
+        , mUpdateCollisionShape(&World::updateOblivionAnimatedReference)
         , mBeginFrame([](World& world, float duration, bool paused) {
             if (!paused && duration > 0.f)
                 world.updateOblivionLevelledActors();
@@ -167,7 +175,7 @@ namespace MWWorld
                     // The parent can have changed since the original cell was authored.
                     prepared->get().getRefData().enable();
                 }
-                if (!activeSnapshot()) mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>();
+                if (!activeSnapshot()) mRuntime->mActive = std::make_unique<ESM4::RuntimeState>();
                 activeSnapshot()->mReferences.reserve(activeSnapshot()->mReferences.size() + 1);
                 if (prepared)
                 {

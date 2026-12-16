@@ -325,7 +325,7 @@ namespace MWWorld
         reference->mInventory.swap(update.mInventory);
         reference->mCustomState.swap(custom);
         state.mNativeBoundAbilities.swap(abilities);
-        if (initial) mRuntime->mSnapshots.mActive.swap(initial);
+        if (initial) mRuntime->mActive.swap(initial);
         MWClass::ESM4Npc::refreshNativeEquipment(actor);
         actor.getClass().getInventoryStore(actor).notifyPreparedEquipmentChange();
     }

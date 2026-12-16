@@ -304,7 +304,7 @@ namespace MWWorld
             getOblivionCombatService()->drawNativeRandom();
             getOblivionCombatService()->drawNativeRandom();
         }
-        if (initial) mRuntime->mSnapshots.mActive.swap(initial);
+        if (initial) mRuntime->mActive.swap(initial);
         activeSnapshot()->mCombatControllers.swap(controllers);
         if (!current && admitted && !player)
         {
@@ -482,7 +482,7 @@ namespace MWWorld
         auto prepared = std::make_unique<ESM4::RuntimeState>(
             activeSnapshot() ? *activeSnapshot() : captureOblivionRuntimeState());
         prepared->mFactionReactions.insert_or_assign({from, to}, value);
-        mRuntime->mSnapshots.mActive.swap(prepared);
+        mRuntime->mActive.swap(prepared);
         return true;
     }
 
@@ -542,7 +542,7 @@ namespace MWWorld
         // Allocate the new cache pair before the no-throw authority swap.
         // A failed preparation cannot publish only part of the command.
         if (scriptResult && !cached) getOblivionCombatService()->cacheScriptDisposition(source, destination, result);
-        mRuntime->mSnapshots.mActive.swap(prepared);
+        mRuntime->mActive.swap(prepared);
         return result;
     }
 
@@ -581,7 +581,7 @@ namespace MWWorld
         {
             auto state = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
             state->mIgnoreFriendlyHits.emplace(key, ESM4::ignoresFriendlyHits(*flags));
-            mRuntime->mSnapshots.mActive = std::move(state);
+            mRuntime->mActive = std::move(state);
         }
         else
             activeSnapshot()->mIgnoreFriendlyHits.insert_or_assign(key, ESM4::ignoresFriendlyHits(*flags));

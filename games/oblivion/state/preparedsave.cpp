@@ -1,3 +1,4 @@
+#include <games/oblivion/world/runtimestorage.hpp>
 #include "preparedworldservices.hpp"
 #include <apps/openmw/mwworld/player.hpp>
 #include <components/esm/formkey.hpp>
@@ -62,7 +63,7 @@ namespace MWWorld
             return false;
         auto& world = *mWorld;
         if (world.mClearGeneration != mClearGeneration
-            || world.mRuntime->mSnapshots.mPending || world.mRuntime->mSnapshots.mActive
+            || world.mRuntime->mPending || world.mRuntime->mActive
             || world.mGameProfile != ESM::GameProfile::Oblivion)
             return false;
         if (mServices->mDefinitions)
@@ -77,8 +78,8 @@ namespace MWWorld
         }
         if (mState)
         {
-            world.mRuntime->mSnapshots.mPending = std::move(mState);
-            world.mRuntime->mSnapshots.mPrepared = std::move(mServices);
+            world.mRuntime->mPending = std::move(mState);
+            world.mRuntime->mStorage->mSnapshots.mPrepared = std::move(mServices);
         }
         else
             mServices.reset(); // Shared-only saves publish no native DTO/services.

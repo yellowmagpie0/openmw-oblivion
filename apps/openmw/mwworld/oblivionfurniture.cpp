@@ -296,7 +296,7 @@ namespace MWWorld
         bool occupied = false;
         const auto resources = chooseOblivionChairMarker(furniture, actor, playerBase->mModel.getOriginal(), occupied);
         if (!resources) return false;
-        if (!activeSnapshot()) mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>();
+        if (!activeSnapshot()) mRuntime->mActive = std::make_unique<ESM4::RuntimeState>();
         activeSnapshot()->mVersion = ESM4::CurrentRuntimeStateVersion;
         activeSnapshot()->mNativePlayerFurniture = resources->mIdentity;
         mOblivionFurnitureResources = std::move(resources);

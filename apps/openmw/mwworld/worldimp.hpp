@@ -299,52 +299,44 @@ namespace MWWorld
         std::vector<std::pair<std::string, std::string>> mOblivionContentIdentities;
         std::uint64_t mNextOblivionDynamicSerial = 1;
         std::shared_ptr<const char> mOblivionDynamicReferenceIdentity;
-        // Exchange the staged snapshot and its prepared services together with the
-        // active snapshot. A rollback must never pair services with a different save.
-        struct RuntimeSnapshots
-        {
-            std::unique_ptr<ESM4::RuntimeState> mActive;
-            std::unique_ptr<ESM4::RuntimeState> mPending;
-            PreparedServicesPtr mPrepared{ nullptr, nullptr };
-
-            const ESM4::RuntimeState* incomingOrActive() const noexcept
-            {
-                return mPending ? mPending.get() : mActive.get();
-            }
-        };
-
-        // A session owns the live services and both sides of a staged load.
-        // The module installs the matching deleter. A default world allocates
-        // none of these objects and never links their concrete destructors.
         ESM4::RuntimeState captureSessionState() const;
         void ensureActiveSnapshot();
-        struct NativeRuntime
+        struct RuntimeSnapshots;
+        struct RuntimeStorage;
+
+        // The session allocates the storage and provides its deleter. Bind
+        // slots, not pointees: rollback exchanges the contents of each slot.
+        struct RuntimeBindings
         {
-            NativeRuntime();
+            RuntimeBindings();
+            std::unique_ptr<RuntimeStorage, void (*)(RuntimeStorage*)> mStorage;
+            std::unique_ptr<ESM4::RuntimeState>& mActive;
+            std::unique_ptr<ESM4::RuntimeState>& mPending;
+            std::unique_ptr<ScriptRuntime>& mScriptRuntime;
+            std::unique_ptr<MWMechanics::ActorPackages>& mActorPackages;
+            std::unique_ptr<MWMechanics::OblivionCombatService>& mOblivionCombat;
+            std::unique_ptr<Debug::EventRecorder>& mEventRecorder;
             void (World::*mUpdateCollisionShape)(const Ptr&);
             bool (*mBeginFrame)(World&, float duration, bool paused);
             void (*mAfterMovement)(World&, float duration);
             void (*mFastForward)(World&, float duration);
             ESM4::RuntimeState (World::*mCapture)() const;
-            RuntimeSnapshots mSnapshots;
-            std::unique_ptr<ScriptRuntime> mScriptRuntime;
-            std::unique_ptr<MWMechanics::ActorPackages> mActorPackages;
-            std::unique_ptr<MWMechanics::OblivionCombatService> mOblivionCombat;
-            std::unique_ptr<Debug::EventRecorder> mEventRecorder;
         };
-        std::unique_ptr<NativeRuntime, void (*)(NativeRuntime*)> mRuntime{ nullptr, nullptr };
+        std::optional<RuntimeBindings> mRuntime;
 
         ESM4::RuntimeState* activeSnapshot() const noexcept
         {
-            return mRuntime ? mRuntime->mSnapshots.mActive.get() : nullptr;
+            return mRuntime ? mRuntime->mActive.get() : nullptr;
         }
         ESM4::RuntimeState* pendingSnapshot() const noexcept
         {
-            return mRuntime ? mRuntime->mSnapshots.mPending.get() : nullptr;
+            return mRuntime ? mRuntime->mPending.get() : nullptr;
         }
         const ESM4::RuntimeState* incomingOrActive() const noexcept
         {
-            return mRuntime ? mRuntime->mSnapshots.incomingOrActive() : nullptr;
+            if (const auto* pending = pendingSnapshot())
+                return pending;
+            return activeSnapshot();
         }
         std::unique_ptr<ESM4::PhysicalBlendProfilesConfiguration> mOblivionPhysicalBlendConfiguration;
         double mLastOblivionScriptSeconds = 0;

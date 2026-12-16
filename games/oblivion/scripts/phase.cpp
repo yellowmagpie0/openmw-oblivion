@@ -123,11 +123,11 @@ namespace MWWorld
     void OblivionScriptManager::update(double secondsPassed)
     {
         requireMutableRuntime();
-        if (!mWorld.mRuntime->mSnapshots.mActive)
+        if (!mWorld.mRuntime->mActive)
         {
             try
             {
-                mWorld.mRuntime->mSnapshots.mActive
+                mWorld.mRuntime->mActive
                     = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
             }
             catch (const std::exception& error)
@@ -292,8 +292,8 @@ namespace MWWorld
                 dispatchInventoryEvent(player, ptrFor(owner), frameEvent, {});
         }
         // Instantaneous hits are observable through this script frame only.
-        if (gameMode && mWorld.mRuntime->mSnapshots.mActive)
-            for (auto& reference : mWorld.mRuntime->mSnapshots.mActive->mReferences)
+        if (gameMode && mWorld.mRuntime->mActive)
+            for (auto& reference : mWorld.mRuntime->mActive->mReferences)
                 std::erase_if(reference.mCustomState, [](const auto& item) { return item.first.starts_with("obscript.hit."); });
         writeRuntimeReport();
     }

@@ -1,3 +1,4 @@
+#include <games/oblivion/world/runtimestorage.hpp>
 #include "playerstate.hpp"
 #include "../mechanics/classrules.hpp"
 #include <apps/openmw/mwphysics/knockbackview.hpp>
@@ -61,7 +62,7 @@ namespace MWWorld
         setup.mScene = &Oblivion::sceneRules();
         setup.mProfile = ESM::GameProfile::Oblivion;
         setup.mBegin = [](World& world) {
-            world.mRuntime = { new NativeRuntime, [](NativeRuntime* runtime) { delete runtime; } };
+            world.mRuntime.emplace();
             world.mOblivionEnableChildren.reset();
         };
         setup.mAfterContent = [](World& world, const Files::Collections& fileCollections) {
@@ -106,7 +107,7 @@ namespace MWWorld
 
                 void commit(World& owner) override
                 {
-                    owner.mRuntime->mSnapshots.mActive.reset();
+                    owner.mRuntime->mActive.reset();
                     owner.mOblivionReferenceEffects.reset();
                     owner.mOblivionLooseWeaponStates.reset();
                     owner.mOblivionAnimatedReferenceStates.reset();
@@ -114,8 +115,8 @@ namespace MWWorld
                     owner.mOblivionGetUpResources.reset();
                     owner.mOblivionGetUpLoads.reset();
                     owner.mOblivionIdleResourceCache.reset();
-                    owner.mRuntime->mSnapshots.mPending.reset();
-                    owner.mRuntime->mSnapshots.mPrepared.reset();
+                    owner.mRuntime->mPending.reset();
+                    owner.mRuntime->mStorage->mSnapshots.mPrepared.reset();
                     mPathgrids.commit();
                     if (owner.mRuntime->mOblivionCombat)
                         owner.mRuntime->mOblivionCombat->clear();

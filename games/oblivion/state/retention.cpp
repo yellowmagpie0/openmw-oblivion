@@ -1,3 +1,4 @@
+#include <games/oblivion/world/runtimestorage.hpp>
 #include "preparedworldservices.hpp"
 #include <apps/openmw/mwworld/equipmentnotifications.hpp>
 
@@ -27,7 +28,7 @@ namespace MWWorld
         decltype(World::mClearGeneration) mClearGeneration{};
         decltype(World::mNextOblivionDynamicSerial) mNextOblivionDynamicSerial{};
         decltype(World::mOblivionDynamicReferenceIdentity) mOblivionDynamicReferenceIdentity{};
-        decltype(NativeRuntime::mOblivionCombat) mOblivionCombat{};
+        decltype(RuntimeStorage::mOblivionCombat) mOblivionCombat{};
         decltype(World::mOblivionEquipmentNotifications) mOblivionEquipmentNotifications{};
         decltype(World::mLastOblivionScriptSeconds) mLastOblivionScriptSeconds{};
         decltype(World::mOblivionDefaultActivation) mOblivionDefaultActivation{};
@@ -81,8 +82,8 @@ namespace MWWorld
         swap(mStore.getOblivionPathgridService(), data.mPathgrids);
         static_assert(std::is_nothrow_swappable_v<decltype(mPrng)>);
         swap(mPrng, data.mPrng);
-        static_assert(std::is_nothrow_swappable_v<decltype(mRuntime->mSnapshots)>);
-        swap(mRuntime->mSnapshots, data.mSnapshots);
+        static_assert(std::is_nothrow_swappable_v<decltype(mRuntime->mStorage->mSnapshots)>);
+        swap(mRuntime->mStorage->mSnapshots, data.mSnapshots);
         mOblivionReferenceEffects.reset();
         static_assert(std::is_nothrow_swappable_v<decltype(mOblivionLooseWeaponStates)>);
         swap(mOblivionLooseWeaponStates, data.mOblivionLooseWeaponStates);
@@ -181,9 +182,9 @@ namespace MWWorld
     void World::releaseSimulationUsers() noexcept
     {
         mLocalScripts.clear();
-        mRuntime->mSnapshots.mPrepared.reset();
-        mRuntime->mSnapshots.mPending.reset();
-        mRuntime->mSnapshots.mActive.reset();
+        mRuntime->mStorage->mSnapshots.mPrepared.reset();
+        mRuntime->mPending.reset();
+        mRuntime->mActive.reset();
         mOblivionReferenceEffects.reset();
         mOblivionLooseWeaponStates.reset();
         mOblivionAnimatedReferenceStates.reset();

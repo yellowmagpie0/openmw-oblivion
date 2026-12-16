@@ -1,3 +1,4 @@
+#include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/world/playerstate.hpp>
 #include <games/oblivion/scripts/luarules.hpp>
 #include <apps/openmw/mwworld/class.hpp>
@@ -90,18 +91,18 @@ namespace MWWorld
     void World::applyOblivionRuntimeState()
     {
         mSharedDefinitionsPrepared = false;
-        if (!mRuntime->mSnapshots.mPending)
+        if (!mRuntime->mPending)
         {
-            if (mRuntime->mSnapshots.mActive)
+            if (mRuntime->mActive)
                 return; // An accepted snapshot must never be replayed by a second apply.
             // A legacy save may omit T4ST, but cannot then declare owners in
             // the native Lua companion. Do not silently orphan those scripts.
             Oblivion::validateScriptOwners({});
             return;
         }
-        normalizeOblivionEnableParents(*mRuntime->mSnapshots.mPending);
-        discardDisabledNativeCombatTargets(*mRuntime->mSnapshots.mPending);
-        const ESM4::RuntimeState& state = *mRuntime->mSnapshots.mPending;
+        normalizeOblivionEnableParents(*mRuntime->mPending);
+        discardDisabledNativeCombatTargets(*mRuntime->mPending);
+        const ESM4::RuntimeState& state = *mRuntime->mPending;
         // A live loose model/body is replaced through scene readmission. Reject
         // direct application before changing references or any native authority.
         if (mPhysics)
@@ -129,7 +130,7 @@ namespace MWWorld
         std::optional<MWMechanics::OblivionCombatService> preparedCombat;
         std::optional<OblivionScriptManager::PreparedRestore> preparedScripts;
         std::optional<MWMechanics::OblivionAiService::PreparedRestore> preparedAi;
-        auto retained = std::move(mRuntime->mSnapshots.mPrepared);
+        auto retained = std::move(mRuntime->mStorage->mSnapshots.mPrepared);
         auto preparedFurnitureResources = retained ? retained->mFurnitureResources : prepareOblivionFurnitureState(state);
         auto preparedGetUpResources = retained && retained->mGetUpResources ? retained->mGetUpResources
             : prepareOblivionGetUpResources(state);
@@ -748,7 +749,7 @@ namespace MWWorld
             throw std::logic_error("native reference publication preparation is stale");
         if (!preparedCellMoves.commit())
             throw std::logic_error("native cell movement preparation is stale");
-        mRuntime->mSnapshots.mActive = std::move(mRuntime->mSnapshots.mPending);
+        mRuntime->mActive = std::move(mRuntime->mPending);
         mOblivionReferenceEffects.reset();
         mOblivionLooseWeaponStates = std::move(preparedLooseWeapons);
         mOblivionAnimatedReferenceStates = std::move(preparedAnimatedReferences);

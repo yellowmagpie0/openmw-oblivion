@@ -1,3 +1,4 @@
+#include <games/oblivion/world/runtimestorage.hpp>
 #include "statemanager.hpp"
 
 #include "preparedworldservices.hpp"
@@ -31,9 +32,9 @@ namespace MWWorld
         // checked immutable bindings; direct readers retain schema/content validation.
         validateOblivionSnapshotContent(*state, mOblivionContentIdentities);
         discardReplacedOblivionReferences(*state);
-        mRuntime->mSnapshots.mPrepared.reset();
+        mRuntime->mStorage->mSnapshots.mPrepared.reset();
         mSharedDefinitionsPrepared = false;
-        mRuntime->mSnapshots.mPending = std::move(state);
+        mRuntime->mPending = std::move(state);
     }
 
     std::function<bool()> World::prepareProjectiles(const std::vector<ESM::ProjectileState>& projectiles,
