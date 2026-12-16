@@ -319,6 +319,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         state/validation.cpp
         state/preparedsave.cpp
         state/quickkeys.cpp
+        state/fogrestore.cpp
+        state/fogrestore.hpp
         state/weatherrestore.cpp
         state/weatherrestore.hpp
         state/records.cpp

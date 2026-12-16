@@ -24,7 +24,7 @@
 #include <components/esm3/loadacti.hpp>
 #include <components/esm3/loadlevlist.hpp>
 #include <components/esm3/cellstate.hpp>
-#include <components/esm3/fogstate.hpp>
+#include <games/oblivion/state/fogrestore.hpp>
 #include <components/esm3/player.hpp>
 #include <components/esm3/containerstate.hpp>
 #include <components/esm3/creaturestate.hpp>
@@ -809,7 +809,7 @@ namespace MWState
                                 || reader.peekNextSub("ANGL") || reader.peekNextSub("CNTR");
                             ESM::FogState fog{};
                             fog.load(reader);
-                            auto prepared = ESM::prepareFogState(fog, hasInteriorMetadata);
+                            auto prepared = ESM4::prepareFogState(fog, hasInteriorMetadata);
                             if (prepareFog) prepareFog(cell.mId, std::move(prepared));
                         }
                         while (reader.isNextSub("OBJE"))

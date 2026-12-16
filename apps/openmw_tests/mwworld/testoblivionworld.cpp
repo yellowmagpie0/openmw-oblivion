@@ -71,7 +71,7 @@
 #include <components/esm3/loadcrea.hpp>
 #include <components/esm3/loadcont.hpp>
 #include <components/esm3/cellstate.hpp>
-#include <components/esm3/fogstate.hpp>
+#include <games/oblivion/state/fogrestore.hpp>
 #include <bit>
 #include <tuple>
 #include <cstddef>
@@ -15539,7 +15539,7 @@ TEST(OblivionWorldTest, PreparedLocalFogInstallsOnceWithoutDecodingWireImagesAnd
     const auto png = encoded.str();
     ESM::FogState fog{}; fog.mBounds = {0, 0, 512, 512}; fog.mCenterX = fog.mCenterY = 256;
     fog.mFogTextures.push_back({0, 0, {png.begin(), png.end()}});
-    auto prepared = std::make_unique<ESM::FogState>(ESM::prepareFogState(fog, true));
+    auto prepared = std::make_unique<ESM::FogState>(ESM4::prepareFogState(fog, true));
     auto pinned = prepared->mFogTextures.at(0).mPreparedImage;
     ASSERT_TRUE(pinned); EXPECT_TRUE(ESM::isUsableFogImage(*pinned));
     EXPECT_EQ(prepared->mFogTextures.at(0).mImageData, fog.mFogTextures.at(0).mImageData);
@@ -15569,7 +15569,7 @@ TEST(OblivionWorldTest, PreparedLocalFogInstallsOnceWithoutDecodingWireImagesAnd
     EXPECT_EQ(restored->mFogTextures.at(0).mImageData, std::vector<char>(png.begin(), png.end()));
     read(); // The plan is consumed; ordinary rereading does not reuse its image.
     EXPECT_FALSE(world.getWorldModel().getCell(cell.mId).getFog()->mFogTextures.at(0).mPrepared);
-    states.emplace(cell.mId, std::make_unique<ESM::FogState>(ESM::prepareFogState(
+    states.emplace(cell.mId, std::make_unique<ESM::FogState>(ESM4::prepareFogState(
         ESM::FogState{}, true)));
     world.getWorldModel().setPreparedFogStates(std::move(states));
     world.getWorldModel().clear();

@@ -42,8 +42,12 @@ namespace ESM
         void save(ESMWriter& esm, bool interiorCell) const;
     };
 
-    FogState prepareFogState(const FogState& state, bool interior);
-    bool isUsableFogImage(const osg::Image& image);
+    inline bool isUsableFogImage(const osg::Image& image)
+    {
+        return image.s() == FogTexture::Resolution && image.t() == FogTexture::Resolution && image.r() == 1
+            && image.getPixelFormat() == GL_RGBA && image.getDataType() == GL_UNSIGNED_BYTE
+            && image.isDataContiguous() && image.getTotalSizeInBytes() == FogTexture::Resolution * FogTexture::Resolution * 4;
+    }
 }
 
 #endif

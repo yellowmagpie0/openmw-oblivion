@@ -23,7 +23,7 @@
 #include <components/esm3/custommarkerstate.hpp>
 #include <components/esm3/dialoguestate.hpp>
 #include <components/esm3/globalmap.hpp>
-#include <components/esm3/fogstate.hpp>
+#include <games/oblivion/state/fogrestore.hpp>
 #include <components/esm3/globalscript.hpp>
 #include <components/esm3/journalentry.hpp>
 #include <components/esm3/projectilestate.hpp>
@@ -759,22 +759,22 @@ TEST(SaveAdmissionTest, LocalFogGridUsesRepresentableIntegerBoundariesWithoutAnA
     const float negativeInside = -positiveOutside;
     fog.mCenterX = positiveInside;
     fog.mCenterY = negativeInside;
-    EXPECT_NO_THROW(ESM::prepareFogState(fog, true));
+    EXPECT_NO_THROW(ESM4::prepareFogState(fog, true));
     fog.mCenterX = positiveOutside;
-    EXPECT_THROW(ESM::prepareFogState(fog, true), std::runtime_error);
+    EXPECT_THROW(ESM4::prepareFogState(fog, true), std::runtime_error);
     fog.mCenterX = positiveInside;
     fog.mCenterY = std::nextafter(negativeInside, -std::numeric_limits<float>::infinity());
-    EXPECT_THROW(ESM::prepareFogState(fog, true), std::runtime_error);
+    EXPECT_THROW(ESM4::prepareFogState(fog, true), std::runtime_error);
     fog.mCenterY = 0;
     fog.mBounds.mMaxX = positiveInside;
-    EXPECT_NO_THROW(ESM::prepareFogState(fog, true));
+    EXPECT_NO_THROW(ESM4::prepareFogState(fog, true));
     fog.mBounds.mMinX = negativeInside; // Each endpoint fits, but their span does not.
-    EXPECT_THROW(ESM::prepareFogState(fog, true), std::runtime_error);
+    EXPECT_THROW(ESM4::prepareFogState(fog, true), std::runtime_error);
     fog.mBounds = {0, 0, 0, 0};
-    EXPECT_NO_THROW(ESM::prepareFogState(fog, true));
+    EXPECT_NO_THROW(ESM4::prepareFogState(fog, true));
     // Exterior records do not consume interior geometry.
     fog.mCenterX = std::numeric_limits<float>::max();
-    EXPECT_NO_THROW(ESM::prepareFogState(fog, false));
+    EXPECT_NO_THROW(ESM4::prepareFogState(fog, false));
 }
 
 TEST(SaveAdmissionTest, GlobalMapResourcePreparesBeforeNativeStateForEveryAcceptedVersion)
