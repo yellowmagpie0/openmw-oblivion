@@ -21,6 +21,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/actors.cpp
         mechanics/resources.cpp
         mechanics/actors.hpp
+        scene/rules.cpp
+        scene/rules.hpp
         scripts/phase.cpp
         ui/oblivionjournalwindow.cpp
         ui/questguidance.cpp

@@ -1,3 +1,4 @@
+#include <games/oblivion/scene/rules.hpp>
 #include <games/oblivion/input/controls.hpp>
 #include <games/oblivion/mechanics/actors.hpp>
 #include "staggerprefixoracle.hpp"
@@ -14175,7 +14176,7 @@ TEST(OblivionWorldTest, NativeNpcSceneYawMatchesOriginalHardwareAndPreservesOthe
         SCOPED_TRACE(sample.yaw);
         position.rot[2] = sample.yaw;
         actor.getRefData().setPosition(position);
-        const auto matrix = osg::Matrixd::rotate(MWWorld::makeActorNodeRotation(actor));
+        const auto matrix = osg::Matrixd::rotate(Oblivion::makeActorNodeRotation(actor));
         const double cosine = std::bit_cast<float>(sample.cosine), sine = std::bit_cast<float>(sample.sine);
         EXPECT_NEAR(matrix(0,0), cosine, 1e-6); EXPECT_NEAR(matrix(1,1), cosine, 1e-6);
         EXPECT_NEAR(matrix(0,1), -sine, 1e-6); EXPECT_NEAR(matrix(1,0), sine, 1e-6);
@@ -14185,7 +14186,7 @@ TEST(OblivionWorldTest, NativeNpcSceneYawMatchesOriginalHardwareAndPreservesOthe
     auto base = *actor.get<ESM4::Npc>()->mBase;
     base.mIsTES4 = false;
     fixture.mWorld.getStore().getWritable<ESM4::Npc>().insertStatic(base, base.mFormKey);
-    EXPECT_EQ(MWWorld::makeActorNodeRotation(actor), osg::Quat(position.rot[2], osg::Vec3(0,0,-1)));
+    EXPECT_EQ(Oblivion::makeActorNodeRotation(actor), osg::Quat(position.rot[2], osg::Vec3(0,0,-1)));
 }
 
 TEST(OblivionWorldTest, NativeNpcDropPlacementUsesWinningRaceSexAndRejectsColdOrStaleCaches)
@@ -14418,13 +14419,13 @@ TEST(OblivionWorldTest, NativeCarriedWeaponPoseUsesTheLiveRenderedItemAndRejects
                     actor.getRefData().setPosition(actorPosition);
                     placement->setAttitude(osg::Quat(yaw, osg::Vec3(0,0,-1)));
                     EXPECT_FALSE(animation.captureCarriedWeaponDrop(item, store));
-                    placement->setAttitude(MWWorld::makeActorNodeRotation(actor));
+                    placement->setAttitude(Oblivion::makeActorNodeRotation(actor));
                     auto nativeYawDrop = animation.captureCarriedWeaponDrop(item, store);
                     ASSERT_TRUE(nativeYawDrop);
                     EXPECT_TRUE(animation.isCurrentCarriedWeaponDrop(*nativeYawDrop, store));
                 }
                 actorPosition.rot[2] = 0; actor.getRefData().setPosition(actorPosition);
-                placement->setAttitude(MWWorld::makeActorNodeRotation(actor));
+                placement->setAttitude(Oblivion::makeActorNodeRotation(actor));
                 EXPECT_TRUE(animation.isCurrentCarriedWeaponDrop(*resolvedDrop, store));
                 animation.setNodeMapPrepared(false);
                 EXPECT_FALSE(animation.isCurrentCarriedWeaponDrop(*drop, nativePlacement));

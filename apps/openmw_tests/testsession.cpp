@@ -1,4 +1,5 @@
 #include <apps/openmw/mwworld/contentsetup.hpp>
+#include <apps/openmw/mwworld/scenerules.hpp>
 #include <apps/openmw/mwinput/inputrules.hpp>
 #include <apps/openmw/mwsound/constants.hpp>
 #include <components/testing/util.hpp>
@@ -89,4 +90,21 @@ TEST(GameSession, BindsContentServicesToTheSelectedProfile)
     EXPECT_NE(game.mNewGame.mStartAtReference, nullptr);
     EXPECT_NE(game.mNewGame.mDefaultStart, nullptr);
     EXPECT_NE(game.mNewGame.mAfterPlacement, nullptr);
+}
+
+TEST(GameSession, ScenePolicySurvivesReplacementWithoutBindingSceneObjects)
+{
+    const auto base = OMW::makeSession(ESM::GameProfile::Morrowind)->contentSetup();
+    EXPECT_EQ(base.mScene, nullptr);
+    const auto game = OMW::makeSession(ESM::GameProfile::Oblivion)->contentSetup();
+    ASSERT_NE(game.mScene, nullptr);
+    EXPECT_EQ(game.mScene, OMW::makeSession(ESM::GameProfile::Oblivion)->contentSetup().mScene);
+    EXPECT_NE(game.mScene->mRetain, nullptr);
+    EXPECT_NE(game.mScene->mLoadPathgrid, nullptr);
+    EXPECT_NE(game.mScene->mUnloadPathgrid, nullptr);
+    EXPECT_NE(game.mScene->mRefreshPathgrid, nullptr);
+    EXPECT_NE(game.mScene->mActorRotation, nullptr);
+    EXPECT_NE(game.mScene->mRestoreObject, nullptr);
+    EXPECT_NE(game.mScene->mAfterInsert, nullptr);
+    EXPECT_TRUE(game.mScene->mLimitInteriorDrop);
 }

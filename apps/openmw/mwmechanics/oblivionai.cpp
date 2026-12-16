@@ -10127,7 +10127,7 @@ namespace MWMechanics
         {
             invalidateOverlayRoutes({ pathgrid });
             if (mWorld.mWorldScene)
-                mWorld.mWorldScene->refreshOblivionPathgrid(pathgrid);
+                mWorld.mWorldScene->refreshPathgrid(pathgrid);
         }
         return changed;
     }
@@ -10171,7 +10171,7 @@ namespace MWMechanics
             invalidateOverlayRoutes(changedPathgrids);
         if (mWorld.mWorldScene)
             for (const ESM::FormKey& pathgrid : changedPathgrids)
-                mWorld.mWorldScene->refreshOblivionPathgrid(pathgrid);
+                mWorld.mWorldScene->refreshPathgrid(pathgrid);
         return changed;
     }
 

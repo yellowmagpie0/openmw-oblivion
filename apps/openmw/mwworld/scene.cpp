@@ -1,4 +1,5 @@
 #include "scene.hpp"
+#include "scenerules.hpp"
 
 #include <atomic>
 #include <chrono>
@@ -16,7 +17,6 @@
 #include <components/esm/esmterrain.hpp>
 #include <components/esm/records.hpp>
 #include <components/esm3/loadcell.hpp>
-#include <components/esm4/npcplacement.hpp>
 #include <components/loadinglistener/loadinglistener.hpp>
 #include <components/misc/convert.hpp>
 #include <components/misc/resourcehelpers.hpp>
@@ -57,25 +57,6 @@
 #include "player.hpp"
 #include "worldimp.hpp"
 
-namespace MWWorld
-{
-    osg::Quat makeActorNodeRotation(const ConstPtr& actor)
-    {
-        const float yaw = actor.getRefData().getPosition().rot[2];
-        if (actor.getType() == ESM::REC_NPC_4 && actor.get<ESM4::Npc>()->mBase->mIsTES4)
-        {
-            ESM::Position position{};
-            position.rot[2] = yaw;
-            if (const auto native = ESM4::npcPlacementRoot(position, 1, std::nullopt))
-            {
-                const auto& matrix = native->mRotation.mValues;
-                return osg::Quat(std::atan2(double(matrix[0][1]), double(matrix[0][0])), osg::Vec3(0, 0, -1));
-            }
-        }
-        return osg::Quat(yaw, osg::Vec3(0, 0, -1));
-    }
-}
-
 namespace
 {
     using MWWorld::RotationOrder;
@@ -90,37 +71,30 @@ namespace
             * osg::Quat(zr, osg::Vec3(0, 0, -1));
     }
 
-    osg::Quat makeInverseNodeRotation(const MWWorld::Ptr& ptr)
+    osg::Quat actorRotation(const MWWorld::Ptr& ptr, const MWWorld::SceneRules* rules)
+    {
+        if (rules && rules->mActorRotation)
+            return rules->mActorRotation(ptr);
+        return osg::Quat(ptr.getRefData().getPosition().rot[2], osg::Vec3(0, 0, -1));
+    }
+
+    osg::Quat makeInverseNodeRotation(const MWWorld::SceneRules* rules, const MWWorld::Ptr& ptr)
     {
         const auto& pos = ptr.getRefData().getPosition();
-        return ptr.getClass().isActor() ? MWWorld::makeActorNodeRotation(ptr) : makeInversedOrderObjectOsgQuat(pos);
+        return ptr.getClass().isActor() ? actorRotation(ptr, rules) : makeInversedOrderObjectOsgQuat(pos);
     }
 
-    osg::Quat makeDirectNodeRotation(const MWWorld::Ptr& ptr)
+    osg::Quat makeDirectNodeRotation(const MWWorld::SceneRules* rules, const MWWorld::Ptr& ptr)
     {
         const auto& pos = ptr.getRefData().getPosition();
-        return ptr.getClass().isActor() ? MWWorld::makeActorNodeRotation(ptr) : Misc::Convert::makeOsgQuat(pos);
+        return ptr.getClass().isActor() ? actorRotation(ptr, rules) : Misc::Convert::makeOsgQuat(pos);
     }
 
-    // Detour's pathgrid adapter still consumes ESM3's cell wrapper. The
-    // native TES4 graph remains owned by PathgridService; this short-lived
-    // cell view only supplies coordinate-conversion policy for the call.
-    ESM::Cell makeNavigatorCell(const ESM4::Cell& cell)
-    {
-        ESM::Cell result;
-        result.mId = cell.mId;
-        result.mName = cell.mEditorId;
-        result.mData.mFlags = cell.isExterior() ? 0 : ESM::Cell::Interior;
-        result.mData.mX = cell.mX;
-        result.mData.mY = cell.mY;
-        return result;
-    }
-
-    osg::Quat makeNodeRotation(const MWWorld::Ptr& ptr, RotationOrder order)
+    osg::Quat makeNodeRotation(const MWWorld::SceneRules* rules, const MWWorld::Ptr& ptr, RotationOrder order)
     {
         if (order == RotationOrder::inverse)
-            return makeInverseNodeRotation(ptr);
-        return makeDirectNodeRotation(ptr);
+            return makeInverseNodeRotation(rules, ptr);
+        return makeDirectNodeRotation(rules, ptr);
     }
 
     void setNodeRotation(const MWWorld::Ptr& ptr, MWRender::RenderingManager& rendering, const osg::Quat& rotation)
@@ -140,7 +114,8 @@ namespace
     // TODO: find a more clever way to make paging exclusion more reliable?
     static osg::ref_ptr<SceneUtil::PositionAttitudeTransform> pagedNode = new SceneUtil::PositionAttitudeTransform;
 
-    void addObject(const MWWorld::Ptr& ptr, const MWWorld::World& world, const std::vector<ESM::RefNum>& pagedRefs,
+    void addObject(const MWWorld::Ptr& ptr, const MWWorld::World& world, const MWWorld::SceneRules* rules,
+        const std::vector<ESM::RefNum>& pagedRefs,
         MWPhysics::PhysicsSystem& physics, MWRender::RenderingManager& rendering)
     {
         if (ptr.getRefData().getBaseNode() || physics.getActor(ptr))
@@ -150,11 +125,11 @@ namespace
         }
 
         const VFS::Path::Normalized model = getModel(ptr);
-        const auto rotation = makeDirectNodeRotation(ptr);
+        const auto rotation = makeDirectNodeRotation(rules, ptr);
 
-        const bool looseWeapon = world.restoreOblivionLooseWeaponScene(
-            ptr, rendering.getObjects(), physics, model, rotation);
-        if (!looseWeapon)
+        const bool restored = rules && rules->mRestoreObject
+            && rules->mRestoreObject(world, ptr, rendering.getObjects(), physics, model, rotation);
+        if (!restored)
         {
             ESM::RefNum refnum = ptr.getCellRef().getRefNum();
             if (!refnum.hasContentFile() || !std::binary_search(pagedRefs.begin(), pagedRefs.end(), refnum))
@@ -175,11 +150,12 @@ namespace
         // Restore effect particles
         world.applyLoopingParticles(ptr);
 
-        if (!model.empty() && !looseWeapon)
+        if (!model.empty() && !restored)
         {
             ptr.getClass().insertObject(ptr, model, rotation, physics);
             // Restored animated bodies replace the solid object and retain its separate trigger.
-            world.restoreOblivionAnimatedReferenceScene(ptr);
+            if (rules && rules->mAfterInsert)
+                rules->mAfterInsert(world, ptr);
         }
 
         MWBase::Environment::get().getLuaManager()->objectAddedToScene(ptr);
@@ -365,7 +341,7 @@ namespace MWWorld
             if (!ptr.getRefData().getBaseNode())
                 return;
             ptr.getClass().insertObjectRendering(ptr, getModel(ptr), mRendering);
-            setNodeRotation(ptr, mRendering, makeNodeRotation(ptr, RotationOrder::direct));
+            setNodeRotation(ptr, mRendering, makeNodeRotation(mRules, ptr, RotationOrder::direct));
             reloadTerrain();
         }
     }
@@ -377,7 +353,7 @@ namespace MWWorld
 
     void Scene::updateObjectRotation(const Ptr& ptr, RotationOrder order)
     {
-        const auto rot = makeNodeRotation(ptr, order);
+        const auto rot = makeNodeRotation(mRules, ptr, order);
         setNodeRotation(ptr, mRendering, rot);
         mPhysics->updateRotation(ptr, rot);
     }
@@ -413,8 +389,8 @@ namespace MWWorld
 
         // Retain before the visitor clears renderer nodes or any physical owner
         // is removed. A rejected binding leaves the current scene intact.
-        if (retainPhysicalState)
-            mWorld.retainOblivionPhysicalState();
+        if (retainPhysicalState && mRules && mRules->mRetain)
+            mRules->mRetain(mWorld);
         ListAndResetObjectsVisitor visitor;
 
         cell->forEach(visitor, true); // Include objects being teleported by Lua
@@ -460,16 +436,8 @@ namespace MWWorld
                                mNavigator.removeObject(DetourNavigator::ObjectId(pathgrid), navigatorUpdateGuard);
                        },
                        [&](const ESM4::Cell& c) {
-                           if (c.mFormKey.isNull())
-                               Log(Debug::Warning) << "Cannot unload TES4 pathgrid for a cell without a stable key";
-                           else
-                           {
-                               ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
-                               if (const ESM4::PathgridGraph* graph = service.graphForCell(c.mFormKey))
-                                   if (const ESM::Pathgrid* pathgrid = service.navigatorPathgrid(graph->pathgridKey()))
-                                       mNavigator.removeObject(DetourNavigator::ObjectId(pathgrid), navigatorUpdateGuard);
-                               service.cellUnloaded(c.mFormKey);
-                           }
+                           if (mRules && mRules->mUnloadPathgrid)
+                               mRules->mUnloadPathgrid(mWorld, mNavigator, c, navigatorUpdateGuard);
                        },
                    },
             *cell->getCell());
@@ -494,7 +462,8 @@ namespace MWWorld
         using DetourNavigator::HeightfieldShape;
 
         assert(mActiveCells.find(&cell) == mActiveCells.end());
-        mWorld.applyOblivionInteriorReset(cell);
+        if (mRules && mRules->mResetCell)
+            mRules->mResetCell(mWorld, cell);
         mActiveCells.insert(&cell);
 
         Log(Debug::Info) << "Loading cell " << cell.getCell()->getDescription();
@@ -551,16 +520,8 @@ namespace MWWorld
                                mNavigator.addPathgrid(c, *pathgrid);
                        },
                        [&](const ESM4::Cell& c) {
-                           if (c.mFormKey.isNull())
-                               Log(Debug::Warning) << "Cannot load TES4 pathgrid for a cell without a stable key";
-                           else
-                           {
-                               ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
-                               service.cellLoaded(c.mFormKey);
-                               if (const ESM4::PathgridGraph* graph = service.graphForCell(c.mFormKey))
-                                   if (const ESM::Pathgrid* pathgrid = service.navigatorPathgrid(graph->pathgridKey()))
-                                       mNavigator.addPathgrid(makeNavigatorCell(c), *pathgrid);
-                           }
+                           if (mRules && mRules->mLoadPathgrid)
+                               mRules->mLoadPathgrid(mWorld, mNavigator, c);
                        },
                    },
             *cell.getCell());
@@ -574,7 +535,8 @@ namespace MWWorld
 
         // Parent flags must reach RefData before insertion decides which
         // references receive rendering, physics and mechanics owners.
-        mWorld.synchronizeOblivionEnableParents(&cell);
+        if (mRules && mRules->mBeforeInsertCell)
+            mRules->mBeforeInsertCell(mWorld, cell);
         insertCell(cell, loadingListener, navigatorUpdateGuard);
 
         mRendering.addCell(&cell);
@@ -829,7 +791,7 @@ namespace MWWorld
                         const VFS::Path::Normalized model = getModel(ptr);
                         if (!model.empty())
                         {
-                            const auto rotation = makeNodeRotation(ptr, RotationOrder::direct);
+                            const auto rotation = makeNodeRotation(mRules, ptr, RotationOrder::direct);
                             ptr.getClass().insertObjectPhysics(ptr, model, rotation, *mPhysics);
                         }
                     }
@@ -986,7 +948,7 @@ namespace MWWorld
             mWorld.moveObject(player, pos.asVec3());
             mWorld.rotateObject(player, pos.asRotationVec3());
 
-            if (cell.getCell()->isEsm4() && !cell.isExterior())
+            if (mRules && mRules->mLimitInteriorDrop && !cell.isExterior())
             {
                 // Native arrivals can be above a scripted drop. Resolve only nearby ground.
                 const osg::Vec3f probe = pos.asVec3() + osg::Vec3f(0.f, 0.f, 20.f);
@@ -1009,10 +971,11 @@ namespace MWWorld
     }
 
     Scene::Scene(MWWorld::World& world, MWRender::RenderingManager& rendering, MWPhysics::PhysicsSystem* physics,
-        DetourNavigator::Navigator& navigator)
+        DetourNavigator::Navigator& navigator, const SceneRules* rules)
         : mCurrentCell(nullptr)
         , mCellChanged(false)
         , mWorld(world)
+        , mRules(rules)
         , mPhysics(physics)
         , mRendering(rendering)
         , mNavigator(navigator)
@@ -1181,7 +1144,7 @@ namespace MWWorld
         InsertVisitor insertVisitor(cell, loadingListener);
         cell.forEach(insertVisitor);
         insertVisitor.insert(
-            [&](const MWWorld::Ptr& ptr) { addObject(ptr, mWorld, mPagedRefs, *mPhysics, mRendering); });
+            [&](const MWWorld::Ptr& ptr) { addObject(ptr, mWorld, mRules, mPagedRefs, *mPhysics, mRendering); });
         insertVisitor.insert([&](const MWWorld::Ptr& ptr) {
             addObject(ptr, mWorld, *mPhysics, mLowestPoint, isInterior, mNavigator, navigatorUpdateGuard);
         });
@@ -1192,7 +1155,7 @@ namespace MWWorld
         const bool isInterior = mCurrentCell && !mCurrentCell->isExterior();
         try
         {
-            addObject(ptr, mWorld, mPagedRefs, *mPhysics, mRendering);
+            addObject(ptr, mWorld, mRules, mPagedRefs, *mPhysics, mRendering);
             addObject(ptr, mWorld, *mPhysics, mLowestPoint, isInterior, mNavigator);
             mWorld.scaleObject(ptr, ptr.getCellRef().getScale());
         }
@@ -1263,8 +1226,9 @@ namespace MWWorld
 
     void Scene::removeObjectFromScene(const Ptr& ptr, bool keepActive)
     {
-        if (mPhysics->hasActorRagdoll(ptr) || mPhysics->hasLooseObject(ptr) || mPhysics->hasAnimatedReferenceBodies(ptr))
-            mWorld.retainOblivionPhysicalState();
+        if (mRules && mRules->mRetain
+            && (mPhysics->hasActorRagdoll(ptr) || mPhysics->hasLooseObject(ptr) || mPhysics->hasAnimatedReferenceBodies(ptr)))
+            mRules->mRetain(mWorld);
         MWBase::Environment::get().getMechanicsManager()->remove(ptr, keepActive);
         // You'd expect the sounds attached to the object to be stopped here
         // because the object is nowhere to be heard, but in Morrowind, they're not.
@@ -1293,29 +1257,10 @@ namespace MWWorld
         return mActiveCells.contains(&cell);
     }
 
-    void Scene::refreshOblivionPathgrid(const ESM::FormKey& pathgrid)
+    void Scene::refreshPathgrid(const ESM::FormKey& pathgrid)
     {
-        ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
-        const ESM4::PathgridGraph* graph = service.graph(pathgrid);
-        const ESM::Pathgrid* nativeView = service.navigatorPathgrid(pathgrid);
-        if (graph == nullptr || nativeView == nullptr)
-            return;
-
-        for (CellStore* cell : mActiveCells)
-        {
-            if (cell == nullptr)
-                continue;
-            ESM::visit(ESM::VisitOverload{
-                           [&](const ESM::Cell&) {},
-                           [&](const ESM4::Cell& value) {
-                               if (value.mFormKey != graph->cellKey())
-                                   return;
-                               mNavigator.removePathgrid(*nativeView);
-                               mNavigator.addPathgrid(makeNavigatorCell(value), *nativeView);
-                           },
-                       },
-                *cell->getCell());
-        }
+        if (mRules && mRules->mRefreshPathgrid)
+            mRules->mRefreshPathgrid(mWorld, mNavigator, mActiveCells, pathgrid);
     }
 
     class PreloadMeshItem : public SceneUtil::WorkItem

@@ -74,9 +74,7 @@ namespace MWWorld
         inverse
     };
 
-    // Actor root rotation shared by scene insertion and updates. TES4 NPCs
-    // retain the original x87 yaw reduction before conversion to an OSG pose.
-    osg::Quat makeActorNodeRotation(const ConstPtr& actor);
+    struct SceneRules;
 
     class Scene
     {
@@ -96,6 +94,7 @@ namespace MWWorld
         bool mCellChanged;
         bool mCellLoaded = false;
         MWWorld::World& mWorld;
+        const SceneRules* const mRules;
         MWPhysics::PhysicsSystem* mPhysics;
         MWRender::RenderingManager& mRendering;
         DetourNavigator::Navigator& mNavigator;
@@ -149,7 +148,7 @@ namespace MWWorld
 
     public:
         Scene(MWWorld::World& world, MWRender::RenderingManager& rendering, MWPhysics::PhysicsSystem* physics,
-            DetourNavigator::Navigator& navigator);
+            DetourNavigator::Navigator& navigator, const SceneRules* rules);
 
         ~Scene();
 
@@ -228,9 +227,7 @@ namespace MWWorld
 
         bool isCellActive(const CellStore& cell);
 
-        // Rebuild the Detour off-mesh view for a native TES4 pathgrid after
-        // an ObScript path-point overlay changes its enabled nodes.
-        void refreshOblivionPathgrid(const ESM::FormKey& pathgrid);
+        void refreshPathgrid(const ESM::FormKey& pathgrid);
 
         void preload(const std::string& mesh, bool useAnim = false);
 

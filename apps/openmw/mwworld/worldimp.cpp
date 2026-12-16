@@ -726,7 +726,7 @@ namespace MWWorld
 
         mWeatherManager = std::make_unique<MWWorld::WeatherManager>(*mRendering, mStore);
 
-        mWorldScene = std::make_unique<Scene>(*this, *mRendering.get(), mPhysics.get(), *mNavigator);
+        mWorldScene = std::make_unique<Scene>(*this, *mRendering.get(), mPhysics.get(), *mNavigator, mContentSetup.mScene);
         rememberBackendConfiguration(maxRecastLogLevel, viewer, rootNode, workQueue, unrefQueue);
     }
 
@@ -1354,41 +1354,6 @@ namespace MWWorld
         for (const auto& [key, pose] : physical.mActors)
             state.mNativeActorRagdolls.at(key) = pose;
         state.mNativePhysicalBlendTimeCache = physical.mTimeCache;
-    }
-
-    void World::retainOblivionPhysicalState()
-    {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !mPhysics)
-            return;
-        const auto owners = mPhysics->actorRagdollOwners();
-        if (owners.empty() && mPhysics->looseObjectOwners().empty() && mPhysics->animatedReferenceOwners().empty())
-            return;
-        if (!mOblivionCombat)
-            throw std::logic_error("native physical retention requires combat authority");
-        ESM4::RuntimeState state;
-        mOblivionCombat->capture(state);
-        const auto previous = state.mNativeActorRagdolls;
-        const auto player = getPlayerPtr();
-        // Capture validates every current asset/body binding before replacing
-        // local projections. No authority or scene ownership changes on failure.
-        normalizeOblivionEnableParents(state);
-        captureOblivionPhysicalState(state, player);
-        auto looseWeapons = std::make_shared<const NativeLooseWeaponStates>(std::move(state.mNativeLooseWeapons));
-        auto animatedReferences = std::make_shared<const NativeAnimatedReferenceStates>(std::move(state.mNativeAnimatedReferences));
-        MWMechanics::OblivionCombatService::PhysicalPoseUpdates updates;
-        for (const auto& owner : owners)
-        {
-            const auto key = owner == player ? ESM::FormKey::dynamic("player", 1)
-                                             : owner.getCellRef().getFormKey();
-            updates.emplace(key, std::make_pair(
-                std::optional(previous.at(key)), std::optional(state.mNativeActorRagdolls.at(key))));
-        }
-        // Publish every loaded projection, including numerically equal signed
-        // zero lanes, before releasing any bodies. Other retained actors survive.
-        if (!mOblivionCombat->syncActorRagdolls(updates))
-            throw std::runtime_error("native physical authority changed during scene retention");
-        mOblivionLooseWeaponStates = std::move(looseWeapons);
-        mOblivionAnimatedReferenceStates = std::move(animatedReferences);
     }
 
     ESM4::RuntimeReferenceState World::captureOblivionLiveReference(const ConstPtr& ptr,

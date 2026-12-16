@@ -1,0 +1,30 @@
+#pragma once
+
+#include "scene.hpp"
+
+#include <components/vfs/pathutil.hpp>
+
+namespace ESM4 { struct Cell; }
+namespace MWRender { class Objects; }
+
+namespace MWWorld
+{
+    // Static lifetime. The live scene and any staged replacement share only
+    // policy. Each call uses the world, navigator and cell of that scene.
+    struct SceneRules
+    {
+        osg::Quat (*mActorRotation)(const ConstPtr&) = nullptr;
+        bool (*mRestoreObject)(const World&, const Ptr&, MWRender::Objects&, MWPhysics::PhysicsSystem&,
+            const VFS::Path::Normalized&, const osg::Quat&) = nullptr;
+        void (*mAfterInsert)(const World&, const Ptr&) = nullptr;
+        void (*mRetain)(World&) = nullptr;
+        void (*mResetCell)(World&, CellStore&) = nullptr;
+        void (*mBeforeInsertCell)(World&, CellStore&) = nullptr;
+        void (*mLoadPathgrid)(World&, DetourNavigator::Navigator&, const ESM4::Cell&) = nullptr;
+        void (*mUnloadPathgrid)(World&, DetourNavigator::Navigator&, const ESM4::Cell&,
+            const DetourNavigator::UpdateGuard*) = nullptr;
+        void (*mRefreshPathgrid)(World&, DetourNavigator::Navigator&, const Scene::CellStoreCollection&,
+            const ESM::FormKey&) = nullptr;
+        bool mLimitInteriorDrop = false;
+    };
+}

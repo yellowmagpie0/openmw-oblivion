@@ -40,6 +40,12 @@ class GameBoundaryTest(unittest.TestCase):
                 source = (BASE[0] / name).read_text(encoding='utf-8')
                 self.assertNotRegex(source, r'(?i)oblivion|ESM4::|REC_T4ST|ObScript')
 
+    def test_scene_uses_format_records_without_game_services(self):
+        for name in ('scene.cpp', 'scene.hpp', 'scenerules.hpp'):
+            with self.subTest(source=name):
+                source = (BASE[0] / 'mwworld' / name).read_text(encoding='utf-8')
+                self.assertNotRegex(source, r'(?i)oblivion|ObScript|PathgridService|mIsTES4|GameProfile::')
+
     def test_shared_world_lifecycle_uses_session_rules(self):
         source = (BASE[0] / 'mwworld/worldimp.cpp').read_text(encoding='utf-8')
         for method in ('loadData', 'fillGlobalVariables', 'startNewGame', 'clear'):

@@ -1,4 +1,5 @@
 #include "start.hpp"
+#include "../scene/rules.hpp"
 
 #include <apps/openmw/mwmechanics/oblivionai.hpp>
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
@@ -31,6 +32,7 @@ namespace MWWorld
     ContentSetup World::oblivionContentSetup()
     {
         ContentSetup setup;
+        setup.mScene = &Oblivion::sceneRules();
         setup.mProfile = ESM::GameProfile::Oblivion;
         setup.mBegin = [](World& world) { world.mOblivionEnableChildren.reset(); };
         setup.mAfterContent = [](World& world, const Files::Collections& fileCollections) {
