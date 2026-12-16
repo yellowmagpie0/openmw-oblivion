@@ -4780,6 +4780,39 @@ namespace MWMechanics
                     relax(from, hops + 1, false);
             }
         }
+        // A same-cell teleport can land on a balcony disconnected from the
+        // floor below (Imperial Prison). Only extend a failed resident plan.
+        // Keep the normal door access checks and let physics perform the drop.
+        if (remaining[startRegion] == invalid && actor && source == destination && !actor->getCell()->isExterior())
+        {
+            const auto* travel = package(live.mState.mPackage);
+            const auto* physics = MWWorld::Game::physics(mWorld);
+            if (travel && physics)
+            {
+                const auto& regions = mDoorNodeRegions.at(source->pathgridKey());
+                const osg::Vec3f height(0.f, 0.f, sArrivalTolerance);
+                for (const auto index : mDoorRegions[startRegion].mOutgoingDoors)
+                {
+                    const auto& landing = mDoorEndpoints[index]->second;
+                    if (landing.mPathgrid != start.mPathgrid || regionFor(landing) == startRegion || !available(index))
+                        continue;
+                    for (std::uint32_t i = 0; i < source->nodeCount(); ++i)
+                    {
+                        if (regions[i] != regionFor(landing))
+                            continue;
+                        const auto point = source->worldPoint(i);
+                        const osg::Vec3f platform(point.mX, point.mY, point.mZ);
+                        if (!oblivionTravelDropApproach(*travel, platform, *live.mDestination, sRouteTailApproachDistance)
+                            || physics->castRay(platform + height, *live.mDestination + height,
+                                MWPhysics::CollisionType_World).mHit)
+                            continue;
+                        remaining[regionFor(landing)] = 0;
+                        remaining[startRegion] = 1;
+                        break;
+                    }
+                }
+            }
+        }
         if (remaining[startRegion] == invalid || remaining[startRegion] == 0)
         {
             live.mLastRouteFailure = "door-route-no-connected-exit";

@@ -11,12 +11,28 @@
 
 #include <osg/Vec3f>
 
+#include <components/esm4/loadpack.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 #include <games/oblivion/rules/pathgriddata.hpp>
 
 namespace MWMechanics
 {
     inline constexpr float sOblivionFurnitureUseDistance = 128.f;
+
+    // A one-way descent is not a walking edge. Only consider a nearby
+    // platform above this particular Travel goal, never the reverse trip.
+    inline bool oblivionTravelDropApproach(const ESM4::AIPackage& package, const osg::Vec3f& platform,
+        const osg::Vec3f& goal, float approachDistance)
+    {
+        const auto delta = platform - goal;
+        // Approach the edge of the authored arrival area. Its radius does
+        // not increase the height of a drop the planner may consider.
+        const float reach = approachDistance + std::max(0, package.mLocationData.mRadius);
+        return package.mPackageType == ESM4::AIPackageType::Travel
+            && package.mPackageFlags.has(ESM4::PackageFlag::AllowFalls)
+            && delta.z() > 64.f && delta.z() <= approachDistance
+            && delta.x() * delta.x() + delta.y() * delta.y() <= reach * reach;
+    }
 
     inline bool oblivionAmbushGreetingInRange(
         const osg::Vec3f& target, const std::optional<osg::Vec3f>& location, std::int32_t radius)

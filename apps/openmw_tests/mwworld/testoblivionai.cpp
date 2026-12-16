@@ -66,6 +66,29 @@ namespace
         EXPECT_TRUE(MWMechanics::oblivionAmbushGreetingInRange(beforeGate, location, 0));
     }
 
+    TEST(OblivionAiTest, TravelDoorCanApproachNearbyDropOnlyWithFallPermission)
+    {
+        ESM4::AIPackage travel;
+        travel.mPackageType = ESM4::AIPackageType::Travel;
+        const osg::Vec3f platform(-373.f, 3156.f, -640.f);
+        const osg::Vec3f floor(-246.f, 3129.f, -832.f);
+        using MWMechanics::oblivionTravelDropApproach;
+        EXPECT_FALSE(oblivionTravelDropApproach(travel, platform, floor, 256.f));
+        travel.mPackageFlags = ESM4::decodePackageFlags(0x483004);
+        EXPECT_TRUE(oblivionTravelDropApproach(travel, platform, floor, 256.f));
+        EXPECT_FALSE(oblivionTravelDropApproach(travel, floor, platform, 256.f));
+        EXPECT_FALSE(oblivionTravelDropApproach(travel, platform, platform, 256.f));
+        EXPECT_FALSE(oblivionTravelDropApproach(travel, platform, floor, 128.f));
+        const osg::Vec3f farMarker(-14.f, 3213.f, -832.f);
+        EXPECT_FALSE(oblivionTravelDropApproach(travel, platform, farMarker, 256.f));
+        travel.mLocationData.mRadius = 150;
+        EXPECT_TRUE(oblivionTravelDropApproach(travel, platform, farMarker, 256.f));
+        EXPECT_FALSE(oblivionTravelDropApproach(travel, platform, farMarker, 128.f));
+        EXPECT_FALSE(oblivionTravelDropApproach(travel, platform, { 100.f, 3156.f, -832.f }, 256.f));
+        travel.mPackageType = ESM4::AIPackageType::Follow;
+        EXPECT_FALSE(oblivionTravelDropApproach(travel, platform, floor, 256.f));
+    }
+
     TEST(OblivionAiTest, AllowFallsPursuesBelowAnIsolatedPlatformWithoutNavigationPoints)
     {
         // Actual sanitized sewer standoff: assassin01774a on a disconnected
