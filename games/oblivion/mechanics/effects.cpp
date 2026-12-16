@@ -2,8 +2,8 @@
 #include <apps/openmw/mwworld/oblivionroles.hpp>
 #include <apps/openmw/mwworld/oblivioncombatdata.hpp>
 #include <components/esm4/loadstat.hpp>
-#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
-#include <apps/openmw/mwworld/spellrules.hpp>
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/spellrules.hpp>
 #include <apps/openmw/mwworld/oblivionhealthability.hpp>
 
 #include <apps/openmw/mwworld/esmstore.hpp>

@@ -157,7 +157,6 @@ namespace MWWorld
     class Player;
     class ProjectileManager;
     class ScriptRuntime;
-    class OblivionReferenceEffectIndex;
     struct EquippedWeaponDrop;
     struct OblivionNativeIdleSelection;
 
@@ -260,7 +259,6 @@ namespace MWWorld
         // The load module supplies destruction along with the opaque service bundle.
         using PreparedServicesPtr = std::unique_ptr<PreparedOblivionServices, void (*)(PreparedOblivionServices*)>;
         mutable std::unique_ptr<MWMechanics::OblivionSavedReferenceLookup> mOblivionReferenceLookup;
-        std::unique_ptr<OblivionReferenceEffectIndex> mOblivionReferenceEffects;
         const ESM4::RuntimeReferenceState* findOblivionSavedReference(const ESM::FormKey& key) const;
         ESM4::RuntimeReferenceState* findOblivionSavedReference(const ESM::FormKey& key);
         bool mUpdatingOblivionBoundEquipment = false;

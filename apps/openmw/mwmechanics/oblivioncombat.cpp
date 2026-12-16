@@ -3,7 +3,6 @@
 #include "../mwworld/oblivionhealthability.hpp"
 #include <components/esm4/projectilerules.hpp>
 #include "combatprojection.hpp"
-#include "../mwworld/oblivioncombatmagic.hpp"
 #include <components/esm4/loadspel.hpp>
 
 #include <components/esm4/loadlvsp.hpp>

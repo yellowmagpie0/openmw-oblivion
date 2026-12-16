@@ -3,7 +3,7 @@
 #include <games/oblivion/world/playerstate.hpp>
 #include <games/oblivion/scripts/luarules.hpp>
 #include <apps/openmw/mwworld/class.hpp>
-#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <games/oblivion/classes/esm4interactive.hpp>
 #include <apps/openmw/mwclass/esm4npc.hpp>
 #include <apps/openmw/mwclass/light4.hpp>
@@ -751,7 +751,7 @@ namespace MWWorld
         if (!preparedCellMoves.commit())
             throw std::logic_error("native cell movement preparation is stale");
         mRuntime->mActive = std::move(mRuntime->mPending);
-        mOblivionReferenceEffects.reset();
+        mRuntime->mStorage->mReferenceEffects.reset();
         mOblivionLooseWeaponStates = std::move(preparedLooseWeapons);
         mOblivionAnimatedReferenceStates = std::move(preparedAnimatedReferences);
         mOblivionIdleResourceCache = preparedGetUpResources ? preparedGetUpResources->mCache : nullptr;

@@ -4,7 +4,7 @@
 #include <apps/openmw/mwworld/oblivionhealthability.hpp>
 #include <components/esm4/projectilerules.hpp>
 #include <apps/openmw/mwmechanics/combatprojection.hpp>
-#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <components/esm4/loadspel.hpp>
 
 #include <components/esm4/loadlvsp.hpp>

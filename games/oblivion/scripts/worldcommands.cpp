@@ -1,6 +1,6 @@
 #include <components/esm3/loadmgef.hpp>
 #include <components/esm4/loadachr.hpp>
-#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include "oblivionscriptmanager.hpp"
 #include "../mechanics/oblivionai.hpp"
 

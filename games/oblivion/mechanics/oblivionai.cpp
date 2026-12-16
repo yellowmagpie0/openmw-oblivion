@@ -96,7 +96,7 @@
 #include <apps/openmw/mwworld/datetimemanager.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwworld/oblivionactorstats.hpp>
-#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/globalvariablename.hpp>
 #include <apps/openmw/mwworld/action.hpp>
 #include <apps/openmw/mwworld/actionteleport.hpp>

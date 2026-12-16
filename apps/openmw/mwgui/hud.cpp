@@ -16,9 +16,7 @@
 
 #include <components/esm3/loadgmst.hpp>
 #include <components/esm3/loadmgef.hpp>
-#include <components/esm4/loadgmst.hpp>
-#include <components/esm4/loadspel.hpp>
-#include "../mwworld/oblivioncombatmagic.hpp"
+#include "presentationrules.hpp"
 #include "tooltips.hpp"
 #include <components/misc/resourcehelpers.hpp>
 #include <components/misc/strings/algorithm.hpp>
@@ -502,21 +500,20 @@ namespace MWGui
     void HUD::setSelectedSpell(const ESM::RefId& spellId, int successChancePercent)
     {
         auto& world = *MWBase::Environment::get().getWorld();
-        if (world.getGameProfile() == ESM::GameProfile::Oblivion)
+        if (const auto* rules = presentationRules(world))
         {
-            const auto* spell = world.getStore().get<ESM4::Spell>().find(spellId);
-            const auto presentation = MWWorld::describeOblivionPlayerSpell(world, *spell);
-            if (spell->mFullName != mSpellName && mSpellVisible)
+            const auto presentation = rules->mDisplay(world, spellId);
+            if (presentation.mName != mSpellName && mSpellVisible)
             {
                 mWeaponSpellTimer = 5.f;
-                mSpellName = spell->mFullName;
+                mSpellName = presentation.mName;
                 mWeaponSpellBox->setCaption(mSpellName);
                 mWeaponSpellBox->setVisible(true);
             }
             mSpellStatus->setProgressRange(100);
             mSpellStatus->setProgressPosition(successChancePercent);
             ToolTipInfo info;
-            info.caption = spell->mFullName;
+            info.caption = presentation.mName;
             info.text = presentation.mDescription;
             mSpellBox->setUserString("ToolTipType", "ToolTipInfo");
             mSpellBox->setUserData(info);
@@ -766,7 +763,7 @@ namespace MWGui
         // Therefore any value < 1 should show as an empty health bar. We do the same in statswindow :)
         mEnemyHealth->setProgressPosition(static_cast<size_t>(stats.getHealth().getRatio() * 100));
 
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (const auto* rules = presentationRules(*MWBase::Environment::get().getWorld()); rules && !rules->mFade)
         {
             mEnemyHealth->setAlpha(1.f);
             return;
@@ -784,20 +781,8 @@ namespace MWGui
     {
         mEnemyActor = enemy.getCellRef().getRefNum();
         const auto& environment = MWBase::Environment::get();
-        if (environment.getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-        {
-            // Original9E9E3F initializes fEnemyHealthBarTimer/B37120 to2.5.
-            // The shared HUD layout uses this native lifetime, with no TES3
-            // fNPCHealthBarTime/Fade dependency in the Oblivion profile.
-            mEnemyHealthTimer = 2.5f;
-            for (const auto& setting : environment.getESMStore()->get<ESM4::GameSetting>())
-                if (Misc::StringUtils::ciEqual(setting.mEditorId, "fEnemyHealthBarTimer"))
-                {
-                    if (const auto* value = std::get_if<float>(&setting.mData))
-                        mEnemyHealthTimer = *value;
-                    break;
-                }
-        }
+        if (const auto* rules = presentationRules(*environment.getWorld()))
+            mEnemyHealthTimer = rules->mHealthBarTime(*environment.getWorld());
         else
             mEnemyHealthTimer = environment.getESMStore()->get<ESM::GameSetting>()
                                    .find("fNPCHealthBarTime")->mValue.getFloat();

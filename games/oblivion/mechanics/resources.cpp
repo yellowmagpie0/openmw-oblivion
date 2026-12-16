@@ -9,7 +9,7 @@
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/oblivionactorstats.hpp>
-#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/oblivionhealthability.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/oblivionspelloverrides.hpp>

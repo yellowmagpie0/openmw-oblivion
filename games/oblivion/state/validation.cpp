@@ -1,7 +1,7 @@
 #include "../world/oblivionmaptravel.hpp"
 #include "preparedworldservices.hpp"
 #include <games/oblivion/mechanics/oblivionbounditems.hpp>
-#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/oblivionlevelled.hpp>
 #include <apps/openmw/mwworld/oblivionskilltraining.hpp>
 

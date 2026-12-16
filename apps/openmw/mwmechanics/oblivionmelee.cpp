@@ -9,7 +9,6 @@
 #include "../mwworld/oblivioncombatdata.hpp"
 #include "../mwworld/oblivionactorstats.hpp"
 #include "../mwworld/oblivionactorupdatesettings.hpp"
-#include "../mwworld/oblivioncombatmagic.hpp"
 #include "../mwworld/oblivionprofileservices.hpp"
 #include "../mwbase/environment.hpp"
 #include "../mwbase/mechanicsmanager.hpp"

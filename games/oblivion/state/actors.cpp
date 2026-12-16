@@ -5,7 +5,7 @@
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwworld/oblivioncombatdata.hpp>
-#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/oblivionlevelled.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <components/esm4/loadclas.hpp>

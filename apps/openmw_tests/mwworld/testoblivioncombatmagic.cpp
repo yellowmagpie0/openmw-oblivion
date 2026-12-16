@@ -1,6 +1,6 @@
 #include "apps/openmw/mwmechanics/oblivioncombat.hpp"
 #include "apps/openmw/mwworld/esmstore.hpp"
-#include "apps/openmw/mwworld/oblivioncombatmagic.hpp"
+#include "games/oblivion/mechanics/oblivioncombatmagic.hpp"
 #include "apps/openmw/mwworld/oblivionlevelled.hpp"
 #include "games/oblivion/classes/oblivionmiscconsumables.hpp"
 

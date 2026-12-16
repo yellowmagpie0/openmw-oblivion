@@ -1,0 +1,40 @@
+#pragma once
+
+#include "../mwbase/world.hpp"
+#include "../mwclass/actorrules.hpp"
+
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace MWGui
+{
+    struct Spell;
+
+    struct SpellDisplay
+    {
+        std::string mName, mDescription, mIcon;
+    };
+
+    struct ActiveIcon
+    {
+        ESM::RefId mId;
+        std::string_view mName; // Record storage, valid for the current update.
+        std::optional<float> mRemaining;
+    };
+
+    struct PresentationRules
+    {
+        void (*mList)(MWBase::World&, const MWWorld::Ptr&, const std::string&, std::vector<Spell>&);
+        SpellDisplay (*mDisplay)(MWBase::World&, const ESM::RefId&);
+        std::vector<ActiveIcon> (*mActive)(MWBase::World&);
+        float (*mHealthBarTime)(const MWBase::World&);
+        bool mFade;
+    };
+
+    inline const PresentationRules* presentationRules(const MWBase::World& world)
+    {
+        const auto* rules = world.classRules();
+        return rules ? rules->mPresentation : nullptr;
+    }
+}

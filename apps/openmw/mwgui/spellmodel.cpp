@@ -1,6 +1,4 @@
 #include "spellmodel.hpp"
-#include <components/esm4/loadbook.hpp>
-#include <components/esm4/loadench.hpp>
 
 #include <components/debug/debuglog.hpp>
 #include <components/misc/utf8stream.hpp>
@@ -12,9 +10,7 @@
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
 #include "../mwworld/player.hpp"
-#include "../mwworld/oblivioncombatmagic.hpp"
-#include "../mwworld/worldimp.hpp"
-#include <components/esm4/loadspel.hpp>
+#include "presentationrules.hpp"
 #include <cmath>
 #include <sstream>
 
@@ -82,64 +78,9 @@ namespace MWGui
         mSpells.clear();
 
         auto& world = *MWBase::Environment::get().getWorld();
-        if (world.getGameProfile() == ESM::GameProfile::Oblivion)
+        if (const auto* rules = presentationRules(world))
         {
-            const auto* native = dynamic_cast<const MWWorld::World*>(&world);
-            if (!native || mActor != world.getPlayerPtr()) return;
-            const auto& store = world.getStore();
-            const auto filter = Utf8Stream::lowerCaseUtf8(mFilter);
-            for (const auto& key : native->getOblivionPlayerKnownSpells())
-            {
-                const auto* spell = store.get<ESM4::Spell>().search(key);
-                if (!spell || !spell->mData || (spell->mData->mType != ESM4::SpellData::Spell
-                        && spell->mData->mType != ESM4::SpellData::Power && spell->mData->mType != ESM4::SpellData::LesserPower)) continue;
-                const auto presentation = MWWorld::describeOblivionPlayerSpell(world, *spell);
-                if (Utf8Stream::lowerCaseUtf8(spell->mFullName + " " + presentation.mDescription).find(filter)
-                    == std::string::npos) continue;
-                Spell entry;
-                entry.mNative = true;
-                entry.mNativeDescription = presentation.mDescription;
-                entry.mName = spell->mFullName;
-                entry.mId = ESM::RefId(spell->mId);
-                entry.mType = spell->mData->mType == ESM4::SpellData::Spell ? Spell::Type_Spell : Spell::Type_Power;
-                if (presentation.mCost)
-                {
-                    std::ostringstream cost;
-                    cost << std::floor(*presentation.mCost);
-                    entry.mCostColumn = cost.str();
-                }
-                entry.mSelected = MWBase::Environment::get().getWindowManager()->getSelectedSpell() == entry.mId;
-                entry.mActive = true;
-                entry.mCount = 1;
-                mSpells.push_back(std::move(entry));
-            }
-            auto& inventory = mActor.getClass().getInventoryStore(mActor);
-            for (auto it = inventory.begin(); it != inventory.end(); ++it)
-            {
-                const auto* book = store.get<ESM4::Book>().search(it->getCellRef().getRefId());
-                if (!book) continue;
-                const auto description = MWWorld::describeOblivionScroll(world, *it);
-                if (description.empty()) continue;
-                const auto projectile = MWWorld::resolveOblivionScrollProjectile(store, *book);
-                const bool frostShell = MWWorld::supportsOblivionFrostShell(store, *book);
-                const auto name = std::string(it->getClass().getName(*it));
-                if (Utf8Stream::lowerCaseUtf8(name + " " + description).find(filter) == std::string::npos) continue;
-                Spell entry;
-                entry.mNative = true;
-                entry.mNativeDescription = description;
-                entry.mType = Spell::Type_EnchantedItem;
-                entry.mItem = *it;
-                entry.mId = it->getCellRef().getRefId();
-                entry.mName = name;
-                entry.mCount = it->getCellRef().getCount();
-                entry.mSelected = inventory.getSelectedEnchantItem() == it;
-                if (frostShell || (projectile && projectile->mEffectCode == ESM::fourCC("CHRM")))
-                    entry.mCostColumn = "0";
-                else if (const auto* enchantment = store.get<ESM4::Enchantment>().search(book->mEnchantment);
-                    enchantment && enchantment->mData)
-                    entry.mCostColumn = std::to_string(enchantment->mData->mCost);
-                mSpells.push_back(std::move(entry));
-            }
+            rules->mList(world, mActor, mFilter, mSpells);
             std::sort(mSpells.begin(), mSpells.end(), sortSpells);
             return;
         }

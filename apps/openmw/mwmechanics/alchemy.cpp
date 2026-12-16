@@ -25,7 +25,7 @@
 #include "../mwworld/containerstore.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/worldimp.hpp"
-#include "../mwworld/oblivioncombatmagic.hpp"
+#include "../mwclass/itemrules.hpp"
 
 #include "creaturestats.hpp"
 #include "magiceffects.hpp"
@@ -704,9 +704,9 @@ std::vector<std::string> MWMechanics::Alchemy::effectsDescription(
     std::vector<std::string> effects;
 
     auto& world = *MWBase::Environment::get().getWorld();
-    if (world.getGameProfile() == ESM::GameProfile::Oblivion)
+    if (const auto describe = MWClass::itemRules().mIngredient)
     {
-        std::istringstream description(MWWorld::describeOblivionIngredient(world, ptr));
+        std::istringstream description(describe(world, ptr));
         for (std::string effect; std::getline(description, effect);)
             if (!effect.empty()) effects.push_back(std::move(effect));
         return effects;

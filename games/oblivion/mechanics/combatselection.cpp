@@ -10,7 +10,7 @@
 #include <apps/openmw/mwworld/oblivioncombatdata.hpp>
 #include <apps/openmw/mwworld/oblivionactorstats.hpp>
 #include <apps/openmw/mwworld/oblivionactorupdatesettings.hpp>
-#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/oblivionprofileservices.hpp>
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>

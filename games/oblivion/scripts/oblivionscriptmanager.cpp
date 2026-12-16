@@ -32,7 +32,7 @@
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadskil.hpp>
 #include <components/misc/resourcehelpers.hpp>
-#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/oblivionspelloverrides.hpp>
 
 #include <algorithm>

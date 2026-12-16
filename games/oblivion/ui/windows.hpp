@@ -3,12 +3,13 @@
 
 #include <components/vfs/pathutil.hpp>
 
-namespace MWGui { class WindowManager; struct ContainerRules; struct DialogueRules; }
+namespace MWGui { class WindowManager; struct ContainerRules; struct PresentationRules; struct DialogueRules; }
 namespace MWWorld { class World; }
 
 namespace Oblivion
 {
     inline constexpr VFS::Path::NormalizedView sItemFrameFallback("textures/omw_menu_icon_active.dds");
+    const MWGui::PresentationRules& presentationRules();
     const MWGui::ContainerRules& containerRules();
     const MWGui::DialogueRules& dialogueRules();
     void connectWindows(MWWorld::World& world, MWGui::WindowManager& windows);

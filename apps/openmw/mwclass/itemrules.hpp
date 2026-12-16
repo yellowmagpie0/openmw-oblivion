@@ -20,6 +20,7 @@ namespace MWClass
         std::unique_ptr<MWWorld::Action> (*mUse)(const MWWorld::Ptr&) = nullptr;
         std::optional<std::string> (*mText)(const MWWorld::ConstPtr&, float, int) = nullptr;
         bool (*mUseInterfaceLabels)(const MWWorld::ConstPtr&) = nullptr;
+        std::string (*mIngredient)(MWBase::World&, const MWWorld::ConstPtr&) = nullptr;
         bool mRequireIngredientEffect = true;
         bool mFallbackLabels = false;
     };

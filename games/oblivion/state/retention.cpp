@@ -3,7 +3,7 @@
 #include <apps/openmw/mwworld/equipmentnotifications.hpp>
 
 #include <apps/openmw/mwworld/datetimemanager.hpp>
-#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/scene.hpp>
 #include <components/esm4/runtimestate.hpp>
@@ -84,7 +84,7 @@ namespace MWWorld
         swap(mPrng, data.mPrng);
         static_assert(std::is_nothrow_swappable_v<decltype(mRuntime->mStorage->mSnapshots)>);
         swap(mRuntime->mStorage->mSnapshots, data.mSnapshots);
-        mOblivionReferenceEffects.reset();
+        mRuntime->mStorage->mReferenceEffects.reset();
         static_assert(std::is_nothrow_swappable_v<decltype(mOblivionLooseWeaponStates)>);
         swap(mOblivionLooseWeaponStates, data.mOblivionLooseWeaponStates);
         swap(mOblivionAnimatedReferenceStates, data.mOblivionAnimatedReferenceStates);
@@ -185,7 +185,7 @@ namespace MWWorld
         mRuntime->mStorage->mSnapshots.mPrepared.reset();
         mRuntime->mPending.reset();
         mRuntime->mActive.reset();
-        mOblivionReferenceEffects.reset();
+        mRuntime->mStorage->mReferenceEffects.reset();
         mOblivionLooseWeaponStates.reset();
         mOblivionAnimatedReferenceStates.reset();
         mOblivionFurnitureResources.reset();

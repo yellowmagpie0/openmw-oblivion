@@ -1,9 +1,10 @@
-#include <apps/openmw/mwworld/spellrules.hpp>
+#include "../world/runtimestorage.hpp"
+#include <games/oblivion/mechanics/spellrules.hpp>
 #include <components/esm4/loadcont.hpp>
 #include <apps/openmw/mwworld/oblivionroles.hpp>
 #include <apps/openmw/mwworld/oblivioncombatdata.hpp>
 #include <components/esm4/loadstat.hpp>
-#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/oblivionhealthability.hpp>
 
 #include <apps/openmw/mwworld/esmstore.hpp>
@@ -152,7 +153,7 @@ namespace MWWorld
         if (recipient.getClass().getCreatureStats(recipient).isDead()) return true;
         ensureActiveSnapshot();
         writeOblivionEnvironmentalFire(fireEffectOwner(*this, *activeSnapshot(), key), effect);
-        if (mOblivionReferenceEffects) mOblivionReferenceEffects->invalidate();
+        if (mRuntime->mStorage->mReferenceEffects) mRuntime->mStorage->mReferenceEffects->invalidate();
         Log(Debug::Info) << "TES4 environmental fire cast: source=" << key.serialize()
             << " spell=" << spell.serialize() << " magnitude=" << effect->mMagnitude << " duration=" << effect->mDuration;
         return true;
@@ -231,9 +232,9 @@ namespace MWWorld
         if (mGameProfile != ESM::GameProfile::Oblivion || !activeSnapshot() || !getOblivionCombatService()) return;
         if (!std::isfinite(duration) || duration < 0) throw std::invalid_argument("invalid environmental fire frame");
         if (duration == 0) return;
-        if (!mOblivionReferenceEffects)
-            mOblivionReferenceEffects = std::make_unique<OblivionReferenceEffectIndex>();
-        const auto sources = mOblivionReferenceEffects->fire(*activeSnapshot());
+        if (!mRuntime->mStorage->mReferenceEffects)
+            mRuntime->mStorage->mReferenceEffects = std::make_unique<OblivionReferenceEffectIndex>();
+        const auto sources = mRuntime->mStorage->mReferenceEffects->fire(*activeSnapshot());
         if (sources.empty()) return;
         const auto player = getPlayerPtr();
         const auto playerKey = ESM::FormKey::dynamic("player", 1);
@@ -248,7 +249,7 @@ namespace MWWorld
             const auto current = owner ? readOblivionEnvironmentalFire(*owner) : std::nullopt;
             if (!current)
             {
-                mOblivionReferenceEffects->forgetFire(source);
+                mRuntime->mStorage->mReferenceEffects->forgetFire(source);
                 continue;
             }
             auto effect = *current;
@@ -284,7 +285,7 @@ namespace MWWorld
                             getOblivionCombatService()->changeNonPlayerHealth(actor, -damage, caster, essential, recovery);
                     }
                     findOwner()->mCustomState.swap(next.mCustomState);
-                    if (finished) mOblivionReferenceEffects->forgetFire(source);
+                    if (finished) mRuntime->mStorage->mReferenceEffects->forgetFire(source);
                 }
                 continue;
             }
@@ -313,7 +314,7 @@ namespace MWWorld
             // write. Re-find after it: lifecycle preparation may grow references.
             findOwner()->mCustomState.swap(next.mCustomState);
             if (!pending || player.getClass().getCreatureStats(player).isDead())
-                mOblivionReferenceEffects->forgetFire(source);
+                mRuntime->mStorage->mReferenceEffects->forgetFire(source);
             Log(Debug::Verbose) << "TES4 environmental fire tick: source=" << source.serialize()
                 << " damage=" << (getGodModeState() ? 0.f : damage) << " elapsed=" << elapsed
                 << " health=" << getOblivionCombatService()->getPlayerValue(8);
@@ -430,8 +431,8 @@ namespace MWWorld
         reference->mCustomState.emplace(sSummonSpell, spell.mFormKey.serialize());
         const auto duration = spell.mEffects.front().mDuration;
         reference->mCustomState.emplace(sSummonRemaining, double(duration));
-        if (mOblivionReferenceEffects)
-            mOblivionReferenceEffects->invalidate();
+        if (mRuntime->mStorage->mReferenceEffects)
+            mRuntime->mStorage->mReferenceEffects->invalidate();
         getOblivionCombatService()->publishPlayerValues(
             *mPlayer, std::move(candidate), resolveOblivionPlayerDynamicBaseSettings(mStore));
         if (const auto summoned = mWorldModel.getDynamicNativePtr(actor); !summoned.isEmpty())
@@ -445,9 +446,9 @@ namespace MWWorld
     {
         if (!activeSnapshot() || !getOblivionCombatService() || duration <= 0)
             return;
-        if (!mOblivionReferenceEffects)
-            mOblivionReferenceEffects = std::make_unique<OblivionReferenceEffectIndex>();
-        const auto summons = mOblivionReferenceEffects->summons(*activeSnapshot());
+        if (!mRuntime->mStorage->mReferenceEffects)
+            mRuntime->mStorage->mReferenceEffects = std::make_unique<OblivionReferenceEffectIndex>();
+        const auto summons = mRuntime->mStorage->mReferenceEffects->summons(*activeSnapshot());
         const auto* owner = getOblivionCombatService()->findActorLife(ESM::FormKey::dynamic("player", 1));
         for (const auto& key : summons)
         {
@@ -455,7 +456,7 @@ namespace MWWorld
             const auto effect = reference ? readAccessionSummon(*reference) : std::nullopt;
             if (!effect)
             {
-                mOblivionReferenceEffects->forgetSummon(key);
+                mRuntime->mStorage->mReferenceEffects->forgetSummon(key);
                 continue;
             }
             const auto* life = getOblivionCombatService()->findActorLife(key);
@@ -468,7 +469,7 @@ namespace MWWorld
             reference->mCustomState.erase(reference->mCustomState.find(sSummonSpell));
             reference->mCustomState.erase(reference->mCustomState.find(sSummonRemaining));
             reference->mEnabled = false;
-            mOblivionReferenceEffects->forgetSummon(key);
+            mRuntime->mStorage->mReferenceEffects->forgetSummon(key);
             if (const auto actor = mWorldModel.getDynamicNativePtr(key); !actor.isEmpty())
             {
                 executeOblivionStopCombat(actor);
@@ -757,7 +758,7 @@ namespace MWWorld
         if (references)
         {
             activeSnapshot()->mReferences.swap(*references);
-            if (mOblivionReferenceEffects) mOblivionReferenceEffects->invalidate();
+            if (mRuntime->mStorage->mReferenceEffects) mRuntime->mStorage->mReferenceEffects->invalidate();
             applied = true;
         }
         Log(Debug::Info) << "M16 Captivate released: target=" << target.serialize() << " magnitude=" << magnitude
@@ -1116,8 +1117,8 @@ namespace MWWorld
                     const OblivionEnvironmentalFire fire{spellKey, static_cast<float>(effect.mMagnitude),
                         static_cast<float>(effect.mDuration), 0.f, {{caster, {scale, 0.f}}}};
                     writeOblivionEnvironmentalFire(fireEffectOwner(*this, *activeSnapshot(), caster), fire);
-                    if (mOblivionReferenceEffects)
-                        mOblivionReferenceEffects->invalidate();
+                    if (mRuntime->mStorage->mReferenceEffects)
+                        mRuntime->mStorage->mReferenceEffects->invalidate();
                 }
                 // FIDG's model is projectile art. This cast applies directly to its caster.
                 if (definition->mData->mCastSound)
@@ -1246,9 +1247,9 @@ namespace MWWorld
         if (!std::isfinite(duration) || duration < 0) throw std::invalid_argument("invalid native magic frame");
         if (duration > 0)
         {
-            if (!mOblivionReferenceEffects)
-                mOblivionReferenceEffects = std::make_unique<OblivionReferenceEffectIndex>();
-            const auto recipients = mOblivionReferenceEffects->charm(*activeSnapshot());
+            if (!mRuntime->mStorage->mReferenceEffects)
+                mRuntime->mStorage->mReferenceEffects = std::make_unique<OblivionReferenceEffectIndex>();
+            const auto recipients = mRuntime->mStorage->mReferenceEffects->charm(*activeSnapshot());
             for (const auto& key : recipients)
             {
                 auto* reference = findOblivionSavedReference(key);
@@ -1272,9 +1273,9 @@ namespace MWWorld
                         active = true;
                     }
                 }
-                if (!active) mOblivionReferenceEffects->forgetCharm(key);
+                if (!active) mRuntime->mStorage->mReferenceEffects->forgetCharm(key);
             }
-            const auto demoralized = mOblivionReferenceEffects->demoralized(*activeSnapshot());
+            const auto demoralized = mRuntime->mStorage->mReferenceEffects->demoralized(*activeSnapshot());
             for (const auto& key : demoralized)
             {
                 auto* reference = findOblivionSavedReference(key);
@@ -1294,7 +1295,7 @@ namespace MWWorld
                     }
                 }
                 if (!reference || !hasDemoralize(*reference))
-                    mOblivionReferenceEffects->forgetDemoralized(key);
+                    mRuntime->mStorage->mReferenceEffects->forgetDemoralized(key);
             }
         }
         auto& projectiles = activeSnapshot()->mNativeMagicProjectiles;
@@ -1607,7 +1608,7 @@ namespace MWWorld
                         saved->mCustomState.insert_or_assign(
                             std::string(sDemoralizedPrefix) + flight.mSource.serialize(),
                             double(spell->mEffects.front().mDuration));
-                        mOblivionReferenceEffects->invalidate();
+                        mRuntime->mStorage->mReferenceEffects->invalidate();
                         Log(Debug::Info) << "M16 Blessing of Dementia applied: target=" << key.serialize();
                     }
                     continue;
@@ -1764,7 +1765,7 @@ namespace MWWorld
                     if (owner && !target.getClass().getCreatureStats(target).isDead())
                     {
                         findOblivionSavedReference(flight.mCaster)->mCustomState.swap(owner->mCustomState);
-                        if (mOblivionReferenceEffects) mOblivionReferenceEffects->invalidate();
+                        if (mRuntime->mStorage->mReferenceEffects) mRuntime->mStorage->mReferenceEffects->invalidate();
                     }
                     if (frost + shock > 0 || fireScale > 0)
                     {
@@ -1809,7 +1810,7 @@ namespace MWWorld
                         adoption.commit();
                         if (caster == player)
                             recordOblivionPlayerFactionOffense(key, ESM4::FactionFlag::PlayerAttack);
-                        if (mOblivionReferenceEffects) mOblivionReferenceEffects->invalidate();
+                        if (mRuntime->mStorage->mReferenceEffects) mRuntime->mStorage->mReferenceEffects->invalidate();
                         applied = true;
                         Log(Debug::Info) << "TES4 Weak Fireball impact: target=" << key.serialize()
                             << " damage_per_second=" << burn.mMagnitude * scale << " duration=" << burn.mDuration;
@@ -1858,7 +1859,7 @@ namespace MWWorld
                             getOblivionCombatService()->changeNonPlayerHealth(recipient, -damage, flight.mCaster, essential, recovery);
                         adoption.commit();
                         findOblivionSavedReference(flight.mCaster)->mCustomState.swap(saved.mCustomState);
-                        if (mOblivionReferenceEffects) mOblivionReferenceEffects->invalidate();
+                        if (mRuntime->mStorage->mReferenceEffects) mRuntime->mStorage->mReferenceEffects->invalidate();
                         appliedDamage += damage;
                         Log(Debug::Info) << "TES4 area fire impact: id=" << serial << " target=" << key.serialize()
                             << " damage=" << damage << " burn=" << burn.mMagnitude * scale
@@ -1926,7 +1927,7 @@ namespace MWWorld
                                 [&] { return captureOblivionRuntimeState(); });
                             appliedCharm.emplace(key, magnitude);
                             activeSnapshot()->mReferences.swap(references);
-                            if (mOblivionReferenceEffects) mOblivionReferenceEffects->invalidate();
+                            if (mRuntime->mStorage->mReferenceEffects) mRuntime->mStorage->mReferenceEffects->invalidate();
                         }
                     }
                     else

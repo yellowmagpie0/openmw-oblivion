@@ -8,7 +8,7 @@
 #include <components/debug/debuglog.hpp>
 #include <components/l10n/manager.hpp>
 #include <apps/openmw/mwgui/windowmanagerimp.hpp>
-#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/oblivionskilltraining.hpp>
 #include <components/esm3/loadnpc.hpp>

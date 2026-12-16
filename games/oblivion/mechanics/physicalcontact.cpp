@@ -51,7 +51,7 @@
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwmechanics/oblivionmelee.hpp>
 #include <games/oblivion/mechanics/oblivionmagiccaster.hpp>
-#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/oblivionactorstats.hpp>
 #include <apps/openmw/mwworld/oblivionhealthability.hpp>
 #include <apps/openmw/mwworld/oblivionspelloverrides.hpp>

@@ -14,7 +14,7 @@
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/contentsetup.hpp>
 #include <apps/openmw/mwworld/equipmentnotifications.hpp>
-#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/oblivionprofileservices.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/restorebindings.hpp>
@@ -140,7 +140,7 @@ namespace MWWorld
                 void commit(World& owner) override
                 {
                     owner.mRuntime->mActive.reset();
-                    owner.mOblivionReferenceEffects.reset();
+                    owner.mRuntime->mStorage->mReferenceEffects.reset();
                     owner.mOblivionLooseWeaponStates.reset();
                     owner.mOblivionAnimatedReferenceStates.reset();
                     owner.mOblivionFurnitureResources.reset();

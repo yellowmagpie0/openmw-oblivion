@@ -1,3 +1,4 @@
+#include "../ui/windows.hpp"
 #include <games/oblivion/world/oblivionmaptravel.hpp>
 #include "../classes/items.hpp"
 #include <games/oblivion/world/playerstate.hpp>
@@ -14,7 +15,7 @@
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <apps/openmw/mwworld/oblivionactorstats.hpp>
-#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/oblivioninventoryidentity.hpp>
 #include <apps/openmw/mwworld/oblivionprofileservices.hpp>
 #include <apps/openmw/mwworld/player.hpp>
@@ -85,6 +86,7 @@ namespace Oblivion
                 return definition && definition->mQuestItem;
             },
             .mTravel = &MWWorld::partyTravelRules(),
+            .mPresentation = &Oblivion::presentationRules(),
             .mItems = &Oblivion::itemRules(),
             .mConsume = [](MWBase::World& world, const MWWorld::Ptr& item, const MWWorld::Ptr& actor) {
                 if (!item.isEmpty() && item.getClass().getType() == ESM::REC_INGR)

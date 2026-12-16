@@ -4,7 +4,7 @@
 #include <games/oblivion/input/controls.hpp>
 #include <games/oblivion/mechanics/actors.hpp>
 #include "staggerprefixoracle.hpp"
-#include "apps/openmw/mwworld/oblivioncombatmagic.hpp"
+#include "games/oblivion/mechanics/oblivioncombatmagic.hpp"
 #include <components/esm4/loadspel.hpp>
 #include <apps/openmw/mwrender/looseobjectscenebinding.hpp>
 #include <components/sceneutil/actorragdollpose.hpp>

@@ -150,7 +150,6 @@
 #include "../mwmechanics/combat.hpp"
 #include "../mwmechanics/creaturestats.hpp"
 #include "../mwmechanics/oblivionmelee.hpp"
-#include "oblivioncombatmagic.hpp"
 #include "oblivionactorstats.hpp"
 #include "oblivionhealthability.hpp"
 #include "oblivionspelloverrides.hpp"

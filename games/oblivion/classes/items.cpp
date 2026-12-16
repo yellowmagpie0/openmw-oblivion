@@ -4,7 +4,7 @@
 #include <apps/openmw/mwgui/tooltips.hpp>
 #include <apps/openmw/mwworld/actionread.hpp>
 #include <apps/openmw/mwworld/failedaction.hpp>
-#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/oblivioninteraction.hpp>
 #include "oblivionmiscconsumables.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
@@ -85,6 +85,7 @@ namespace Oblivion
             .mUseInterfaceLabels = [](const MWWorld::ConstPtr& item) {
                 return MWWorld::isOblivionWelkyndItem(currentWorld(), item);
             },
+            .mIngredient = MWWorld::describeOblivionIngredient,
             .mRequireIngredientEffect = false,
             .mFallbackLabels = true,
         };
