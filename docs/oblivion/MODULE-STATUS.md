@@ -49,6 +49,14 @@ without losing a running game. Check a busy scene for frame regressions.
   stages the pathgrid reset before teardown. Session callbacks must refer
   to the current world after reload.
 
+- Scene construction and staged replacements now receive the same immutable
+  rules. They preserve per-scene pathgrid registration, physical state,
+  reference insertion and NPC rotation.
+- The game supplies the local Lua save codec, script owner checks, skill
+  progression and stat bindings. Lua cache reads can run without a world.
+  Deferred writes use the active world. A shared check rejects trailing
+  save data when no companion format is selected.
+
 ## Local evidence
 
 Paths below are relative to `build/oblivion-compat/module-boundary/`.
@@ -61,6 +69,19 @@ Paths below are relative to `build/oblivion-compat/module-boundary/`.
 | `c29823cbc1` | Track Deliver the Amulet at Niben Bay, restart, compare saved state to live, cancel the level 99 lock and keep ten picks | `snap-course-01-{quest,lock}-verification.log` |
 | `ba3ebded28` | Standalone link, explicit Oblivion rejection, Balmora default and crowd F5/F9, 3,373 sanitized component tests | `actor-01/`, `sanitize-actor-01/` |
 | `053aa29608` | All prior tests retained, 3,373 components, 2,477 engine, 154 editor, 14 Morrowind integration, both Balmora runs, recovery, healing, both music captures and both Isles checks | `combined-02/`, `editor-02/`, `game-01-*` |
+| `de1bb08210` | Standalone link and content rejection, both Balmora save/load courses, 3,373 components, 2,482 engine, 154 editor and 656 Python tests | `script-03/`, `python-script-01/` |
+| `de1bb08210` | 3,373 component tests with ASan and UBSan | `sanitize-script-01/` |
+| `de1bb08210` | 32 Lua checks with zero COLLADA failures, 14 Morrowind integrations, Balmora, crowd, truncated save recovery, healing (25 → 73.6 health and 100 → 87 magicka) | `game-02-console.log`, `game-02-*` |
+| `de1bb08210` | Isles quest persistence and lock cancellation, public and exterior audio, Dar-Ma greeting and reply, keyboard and controller jumps, new prison inventory and magic menu | `game-02-isles-*`, `game-02-public/`, `game-02-exterior/`, `extra-01-*` |
+
+All cases in the earlier `snap-01` and `editor-02` XML inventories were
+present in the final normal run. A diff against `9af2040337` adds eleven
+GoogleTest and five Python test declarations without removing any.
+Seven dialogue tests failed on `300d705722` because their fixture created
+the default manager. Switching it to the production factory fixed all seven.
+The greeting can be selected while navigation is still loading. With the
+longer capture delay in `752e60a642`, the same binary showed both reply
+options before the controller chose the friendly response (`extra-02-*`).
 
 The Lua suite on `053aa29608` intermittently failed two to four navigation
 checks. A standalone OSG reader failed 6 of 40 reads of the same barrel.
@@ -79,12 +100,13 @@ For `oblivion_isles_lock_cancel.json` use `--lock-cancel` and the doorstep
 checkpoint. The verifier checks process identity, input hashes and the
 decoded output against the observed live state.
 
-## Next
+## Remaining work
 
-Verify the integrated revision on both build configurations. Exercise a
-fresh prison start, keyboard and gamepad jumps and Darma’s dialogue choices.
-The concrete world still owns snapshots and game services. The script host,
-character controller, scene, physics, Lua, remaining menus and component
-rules retain game dependencies. The standalone link cannot detect game
-logic still compiled into shared sources. Remove each base caller as its
-implementation moves.
+The optional libraries can be omitted, but the shared libraries still
+compile title-specific code. The next large dependency is the script host
+and its world commands. Move the live state and services with their callers,
+preserving cold reloads and the failed-load rollback checks. The character
+controller, AI and combat services, rendering, physics, remaining menus
+and component rules also need extraction. See the amber column of the
+[map](MODULE-BOUNDARY.html). A standalone link alone cannot detect these
+dependencies.
