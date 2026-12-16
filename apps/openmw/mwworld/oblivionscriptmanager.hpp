@@ -81,6 +81,8 @@ namespace MWWorld
 
         void clear();
         void startNewGame();
+        // Full script phase including bound equipment and queued death callbacks.
+        void runPhase(double secondsPassed);
         void update(double secondsPassed);
         bool dispatchObjectEvent(const Ptr& self, std::string_view event, const Ptr& actionReference = {});
         bool dispatchObjectEvent(const ESM::FormKey& self, std::string_view event,

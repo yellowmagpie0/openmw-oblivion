@@ -9,6 +9,7 @@ target_link_libraries(oblivion-resources PUBLIC components)
 if (BUILD_OPENMW OR BUILD_OPENMW_TESTS)
     add_library(oblivion-session STATIC
         boot/session.cpp
+        scripts/phase.cpp
         boot/session.hpp
         boot/nativeframeclock.hpp
     )
