@@ -9,7 +9,10 @@
 #include <array>
 #include <functional>
 #include <map>
+#include <memory>
 #include <optional>
+#include <span>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -17,6 +20,7 @@
 #include <components/esm3/readerscache.hpp>
 #include <components/esm/gameprofile.hpp>
 #include <components/esm4/actorvalues.hpp>
+#include <components/esm4/physicalblendsettings.hpp>
 #include <components/misc/rng.hpp>
 #include <components/settings/settings.hpp>
 #include <components/vfs/pathutil.hpp>
@@ -24,7 +28,6 @@
 #include "../mwbase/world.hpp"
 
 #include "contentloader.hpp"
-#include "oblivionphysicalpose.hpp"
 #include "esmstore.hpp"
 #include "globals.hpp"
 #include "groundcoverstore.hpp"
@@ -34,6 +37,16 @@
 #include "timestamp.hpp"
 #include "worldmodel.hpp"
 #include "oblivionvisualability.hpp"
+
+namespace Nif { struct NiTransform; }
+namespace NifBullet
+{
+    enum class RagdollNativeKnockdownBlendDisposition;
+    enum class RagdollNativeHitBlendDisposition;
+    struct ActorRagdollDefinition;
+    struct RagdollInternalCollisionFilter;
+    struct RagdollNativeGetUpNodeResult;
+}
 
 namespace osg
 {
@@ -129,6 +142,9 @@ namespace MWMechanics
 
 namespace MWWorld
 {
+    struct OblivionPhysicalDownRequest;
+    struct OblivionPhysicalHitBlendRequest;
+    struct OblivionPhysicalHitVelocityRequest;
     struct OblivionFurnitureResources;
     struct LockpickRequest;
     struct LockpickResult;

@@ -24,6 +24,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/oblivionnativeidle.cpp
         mechanics/oblivionnativeidle.hpp
         scene/oblivionanimatedreference.cpp
+        scene/oblivionphysicalpose.cpp
+        scene/oblivionphysicalpose.hpp
         scene/oblivionanimatedreference.hpp
         world/contentsetup.cpp
         world/runtimestorage.hpp

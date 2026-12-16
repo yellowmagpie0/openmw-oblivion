@@ -102,7 +102,7 @@
 #include <BulletCollision/BroadphaseCollision/btBroadphaseProxy.h>
 #include <BulletCollision/CollisionShapes/btCollisionShape.h>
 #include "apps/openmw/mwphysics/oblivionragdoll.hpp"
-#include "apps/openmw/mwworld/oblivionphysicalpose.hpp"
+#include "games/oblivion/scene/oblivionphysicalpose.hpp"
 #include <components/sceneutil/skeleton.hpp>
 #include <components/nifosg/matrixtransform.hpp>
 #include <components/misc/osguservalues.hpp>
