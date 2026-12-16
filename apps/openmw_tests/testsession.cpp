@@ -70,9 +70,23 @@ TEST(GameSession, BindsContentServicesToTheSelectedProfile)
     EXPECT_EQ(base.mAfterContent, nullptr);
     EXPECT_EQ(base.mBeforeGlobals, nullptr);
     EXPECT_EQ(base.mAfterValidation, nullptr);
+    EXPECT_EQ(base.mAfterGlobals, nullptr);
+    EXPECT_EQ(base.mPrepareClear, nullptr);
+    EXPECT_EQ(base.mNewGame.mBegin, nullptr);
+    EXPECT_EQ(base.mNewGame.mBeforeRender, nullptr);
+    EXPECT_EQ(base.mNewGame.mStartAtReference, nullptr);
+    EXPECT_EQ(base.mNewGame.mDefaultStart, nullptr);
+    EXPECT_EQ(base.mNewGame.mAfterPlacement, nullptr);
     const auto game = OMW::makeSession(ESM::GameProfile::Oblivion)->contentSetup();
     EXPECT_EQ(game.mProfile, ESM::GameProfile::Oblivion);
     EXPECT_NE(game.mAfterContent, nullptr);
     EXPECT_NE(game.mBeforeGlobals, nullptr);
     EXPECT_NE(game.mAfterValidation, nullptr);
+    EXPECT_NE(game.mAfterGlobals, nullptr);
+    EXPECT_NE(game.mPrepareClear, nullptr);
+    EXPECT_NE(game.mNewGame.mBegin, nullptr);
+    EXPECT_NE(game.mNewGame.mBeforeRender, nullptr);
+    EXPECT_NE(game.mNewGame.mStartAtReference, nullptr);
+    EXPECT_NE(game.mNewGame.mDefaultStart, nullptr);
+    EXPECT_NE(game.mNewGame.mAfterPlacement, nullptr);
 }

@@ -25,6 +25,7 @@ class GameBoundaryTest(unittest.TestCase):
 
     def test_extracted_entry_points_do_not_select_oblivion(self):
         for name in ('main.cpp', 'engine.cpp', 'engine.hpp', 'session.hpp', 'defaultsession.cpp',
+                     'mwworld/contentsetup.hpp',
                      'mwinput/actionmanager.cpp', 'mwinput/bindingsmanager.cpp', 'mwinput/inputrules.hpp',
                      'mwsound/regionsoundselector.cpp', 'mwsound/regionsoundselector.hpp',
                      'mwsound/constants.hpp', 'mwsound/soundmanagerimp.cpp', 'mwsound/soundmanagerimp.hpp',
@@ -37,6 +38,14 @@ class GameBoundaryTest(unittest.TestCase):
             with self.subTest(source=name):
                 source = (BASE[0] / name).read_text(encoding='utf-8')
                 self.assertNotRegex(source, r'(?i)oblivion|ESM4::|REC_T4ST|ObScript')
+
+    def test_shared_world_lifecycle_uses_session_rules(self):
+        source = (BASE[0] / 'mwworld/worldimp.cpp').read_text(encoding='utf-8')
+        for method in ('loadData', 'fillGlobalVariables', 'startNewGame', 'clear'):
+            with self.subTest(method=method):
+                start = source.index(f'void World::{method}(')
+                end = source.index('\n    }', start)
+                self.assertNotRegex(source[start:end], r'(?i)oblivion|ESM4::|REC_T4ST|ObScript')
 
     def test_base_targets_do_not_link_game_libraries(self):
         # Check declarations in the root too, where the executable is wired.
