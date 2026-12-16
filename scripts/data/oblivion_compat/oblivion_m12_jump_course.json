@@ -15,7 +15,7 @@
     {"type": "sleep", "seconds": 80},
     {"type": "focus_window", "name": "OpenMW"},
     {"type": "key_held", "value": "e"},
-    {"type": "sleep", "seconds": 2},
+    {"type": "sleep", "seconds": 6},
     {"type": "gamepad_axis", "axis": "left_trigger", "value": 1},
     {"type": "sleep", "seconds": 0.2},
     {"type": "gamepad_axis", "axis": "left_trigger", "value": 0},
