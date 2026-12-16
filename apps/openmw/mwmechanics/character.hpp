@@ -1,6 +1,7 @@
 #ifndef GAME_MWMECHANICS_CHARACTER_HPP
 #define GAME_MWMECHANICS_CHARACTER_HPP
 
+#include "characterplayback.hpp"
 #include <deque>
 
 #include <components/esm3/loadweap.hpp>
@@ -219,44 +220,15 @@ namespace MWMechanics
         void refreshIdleAnims(CharacterState idle, bool force = false);
 
         bool updateWeaponState(float duration);
-        bool updateOblivionWeaponState(float duration);
-        bool updateOblivionSpellCast(float duration);
-        bool updateOblivionCreatureSpellCast(MWWorld::World& world, float duration);
-        bool updateOblivionStaffCast(float duration);
-        bool updateOblivionBow(float duration);
-        std::string mOblivionBowGroup;
-        std::uint64_t mOblivionRenderedBow = 0;
-        bool mOblivionBowOwnsFrameClock = false;
-        std::string mOblivionCastGroup; // Renderer binding only; service owns pending cast.
-        void persistOblivionMeleeProgress() const;
-        void dispatchOblivionMeleeContact();
-        bool tryOblivionBlockingDodge(unsigned movementFlags);
-        void bindOblivionBlockingDodge();
-        void advanceOblivionMeleePlayback(float duration);
-        bool bindOblivionMeleeReaction();
-        bool advanceOblivionMeleeReactionFrame(float duration);
-        void bindOblivionHeldBlock();
-        void finishOblivionMeleePlayback();
-        std::string mOblivionBlockGroup; // Render binding; held input is not saved.
-        std::uint64_t mOblivionRenderedDodge = 0;
-        std::string mOblivionDodgeGroup;
-        std::uint64_t mOblivionRenderedStrike = 0; // Render binding only; service owns the strike.
-        std::uint64_t mOblivionRenderedReaction = 0;
-        std::string mOblivionReactionGroup;
-        std::shared_ptr<const ESM4::RuntimeMeleePoseSnapshot> mOblivionPoseSnapshot;
-        std::shared_ptr<const ESM4::RuntimeMeleePoseSnapshot> mOblivionPassivePoseSnapshot;
-        std::vector<std::shared_ptr<const ESM4::RuntimeMeleePoseSnapshot>> mOblivionHeldPoseBindings;
-        std::vector<std::shared_ptr<const ESM4::RuntimeMeleePoseSnapshot>> mOblivionFirstPersonHeldPoseBindings;
-        bool mOblivionMeleeProjection = false;
-        bool mOblivionRecoveryActive = false;
-        bool mOblivionFurnitureActive = false;
-        std::uint64_t mOblivionFirstPersonRenderedReaction = 0;
-        std::string mOblivionFirstPersonReactionGroup;
-        std::shared_ptr<const ESM4::RuntimeMeleePoseSnapshot> mOblivionFirstPersonPoseSnapshot;
-        std::shared_ptr<const ESM4::RuntimeMeleePoseSnapshot> mOblivionFirstPersonPassivePoseSnapshot;
-        bool mOblivionFirstPersonMeleeProjection = false;
-        std::uint64_t mOblivionFirstPersonRenderedStrike = 0;
-        std::string mOblivionFirstPersonStrikeGroup;
+
+        struct DefaultPlayback;
+        std::unique_ptr<CharacterPlayback> mPlayback;
+        std::uint64_t mDodgeAction = 0;
+        bool mRecovering = false;
+
+        template <class Playback>
+        void updateFrame(Playback& playback, float duration);
+
         void updateIdleStormState(bool inwater) const;
 
         std::string chooseRandomAttackAnimation() const;
@@ -301,6 +273,7 @@ namespace MWMechanics
             uint32_t loops, bool loopfallback = false) const;
 
     public:
+        class SessionPlayback;
         CharacterController(const MWWorld::Ptr& ptr, MWRender::Animation& anim);
         virtual ~CharacterController();
 

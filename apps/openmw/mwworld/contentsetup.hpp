@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../mwmechanics/characterplayback.hpp"
 #include <components/esm/gameprofile.hpp>
 #include <memory>
 #include <string_view>
@@ -38,6 +39,7 @@ namespace MWWorld
     struct VisualAbilityRules;
     struct ContentSetup
     {
+        MWMechanics::PlaybackFactory mPlayback = nullptr;
         const VisualAbilityRules* mVisualAbilities = nullptr;
         const BindingRules* mBindings = nullptr;
         const SceneRules* mScene = nullptr;

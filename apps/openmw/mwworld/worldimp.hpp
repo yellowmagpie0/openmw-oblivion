@@ -439,6 +439,7 @@ namespace MWWorld
         World(Resource::ResourceSystem* resourceSystem, int activationDistanceOverride, const std::string& startCell,
             const std::filesystem::path& userDataPath, ESM::GameProfile requestedGameProfile);
 
+        MWMechanics::PlaybackFactory playbackFactory() const { return mContentSetup.mPlayback; }
         const BindingRules* bindingRules() const override { return mContentSetup.mBindings; }
         ESM::GameProfile getGameProfile() const override { return mGameProfile; }
         class PreparedOblivionEquipmentNotification
