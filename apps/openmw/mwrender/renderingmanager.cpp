@@ -1284,20 +1284,20 @@ namespace MWRender
                 if (mFirst) mParent.removeChild(mFirst);
             }
         } pending{*mPlayerNode, bodyNode, firstPersonNode};
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (const auto rig = mObjects->rigFactory())
         {
             bodyNode = new osg::Group;
-            bodyNode->setName("Oblivion Player body view");
+            bodyNode->setName("Player body view");
             firstPersonNode = new osg::Group;
-            firstPersonNode->setName("Oblivion Player first-person view");
+            firstPersonNode->setName("Player first-person view");
             // Unpublished roots must not update or draw during resource loads.
             bodyNode->setNodeMask(0); firstPersonNode->setNodeMask(0);
             mPlayerNode->addChild(bodyNode);
             mPlayerNode->addChild(firstPersonNode);
             body = new NpcAnimation(player, bodyNode, mResourceSystem, false,
-                NpcAnimation::VM_Normal, mFirstPersonFieldOfView);
+                NpcAnimation::VM_Normal, mFirstPersonFieldOfView, false, rig);
             firstPerson = new NpcAnimation(player, firstPersonNode, mResourceSystem, true,
-                NpcAnimation::VM_FirstPerson, mFirstPersonFieldOfView, true);
+                NpcAnimation::VM_FirstPerson, mFirstPersonFieldOfView, true, rig);
             // Resolve the authored reaction inventories while these roots are
             // unpublished, rather than making the first contact load them.
             body->getNativeReactionCatalog();

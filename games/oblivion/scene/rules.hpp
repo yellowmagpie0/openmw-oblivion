@@ -5,6 +5,7 @@
 namespace Oblivion
 {
     const MWWorld::SceneRules& sceneRules();
+    void configurePlayerRig(MWRender::Objects& objects);
     void configureObjects(MWRender::Objects& objects);
     void configureCamera(MWRender::Camera& camera);
     void updateRecoveryView(MWWorld::World& world);

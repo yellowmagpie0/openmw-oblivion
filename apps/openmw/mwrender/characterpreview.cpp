@@ -14,7 +14,8 @@
 #include <osgUtil/LineSegmentIntersector>
 
 #include <components/debug/debuglog.hpp>
-#include <components/esm4/loadweap.hpp>
+#include "renderingmanager.hpp"
+#include "objects.hpp"
 #include <components/fallback/fallback.hpp>
 #include <components/resource/resourcesystem.hpp>
 #include <components/resource/scenemanager.hpp>
@@ -347,8 +348,10 @@ namespace MWRender
     {
         mAnimation = nullptr;
 
+        auto* rendering = MWBase::Environment::get().getWorld()->getRenderingManager();
         mAnimation = new NpcAnimation(mCharacter, mNode, mResourceSystem, true,
-            (renderHeadOnly() ? NpcAnimation::VM_HeadOnly : NpcAnimation::VM_Normal));
+            (renderHeadOnly() ? NpcAnimation::VM_HeadOnly : NpcAnimation::VM_Normal), 55.f, false,
+            rendering ? rendering->getObjects().rigFactory() : nullptr);
 
         onSetup();
 
@@ -396,22 +399,8 @@ namespace MWRender
         MWWorld::ContainerStoreIterator iter = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
         std::string groupname = "inventoryhandtohand";
         bool showCarriedLeft = true;
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-        {
-            mAnimation->refreshOblivionPlayerParts();
-            groupname = "idle";
-            if (iter != inv.end())
-            {
-                const auto& store = *MWBase::Environment::get().getESMStore();
-                const auto* weapon = store.get<ESM4::Weapon>().search(iter->getCellRef().getRefId());
-                // TES4 WEAP types distinguish staves from two-handed blunt weapons.
-                constexpr std::array poses{ "onehandidle", "twohandidle", "onehandidle", "twohandidle",
-                    "staffidle", "bowidle" };
-                if (weapon && weapon->mData.type < poses.size() && mAnimation->hasAnimation(poses[weapon->mData.type]))
-                    groupname = poses[weapon->mData.type];
-                showCarriedLeft = !MWMechanics::hasTwoHandedWeaponEquipped(inv);
-            }
-        }
+        if (auto* rig = mAnimation->rig())
+            rig->preview(groupname, showCarriedLeft);
         else if (iter != inv.end())
         {
             groupname = "inventoryweapononehand";

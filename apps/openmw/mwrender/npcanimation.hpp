@@ -3,7 +3,7 @@
 
 #include "actoranimation.hpp"
 #include "animation.hpp"
-#include "tes4facegen.hpp"
+#include "npcrig.hpp"
 #include "weaponanimation.hpp"
 
 #include <components/vfs/pathutil.hpp>
@@ -51,11 +51,8 @@ namespace MWRender
 
         // Bounded Parts
         PartHolderPtr mObjectParts[ESM::PRT_Count];
-        // The Oblivion player is projected into an ESM3 NPC for the existing
-        // player/mechanics pipeline, but its visual records remain native ESM4.
-        std::vector<PartHolderPtr> mOblivionParts;
-        std::vector<Tes4FaceMorph> mOblivionFaceMorphs;
-        float mOblivionFaceAnimationTime = 0.f;
+        std::unique_ptr<NpcRig> mRig;
+        void updateHeadTime(float elapsed);
         std::array<MWSound::Sound*, ESM::PRT_Count> mSounds;
 
         const ESM::NPC* mNpc;
@@ -89,7 +86,6 @@ namespace MWRender
         float mAimingFactor;
 
         void updateNpcBase();
-        void updateOblivionPlayerParts();
 
         NpcType getNpcType() const;
 
@@ -109,13 +105,6 @@ namespace MWRender
         void setRenderBin();
 
         osg::ref_ptr<RotateController> mFirstPersonNeckController;
-        osg::ref_ptr<osg::MatrixTransform> mOblivionFirstPersonRoot;
-        float mOblivionFirstPersonHeight = 0.f;
-        float mOblivionFirstPersonFollow = 1.f;
-
-        void removeOblivionFirstPersonRoot();
-        void updateOblivionFirstPersonRoot(float elapsed);
-
         static bool isFemalePart(const ESM::BodyPart* bodypart);
         static NpcType getNpcType(const MWWorld::Ptr& ptr);
 
@@ -136,7 +125,7 @@ namespace MWRender
          */
         NpcAnimation(const MWWorld::Ptr& ptr, osg::ref_ptr<osg::Group> parentNode,
             Resource::ResourceSystem* resourceSystem, bool disableSounds = false, ViewMode viewMode = VM_Normal,
-            float firstPersonFieldOfView = 55.f, bool passivePlayback = false);
+            float firstPersonFieldOfView = 55.f, bool passivePlayback = false, NpcRigFactory createRig = nullptr);
         virtual ~NpcAnimation();
         void removeFromScene() override;
 
@@ -175,7 +164,8 @@ namespace MWRender
         void setViewMode(ViewMode viewMode);
 
         void updateParts();
-        void refreshOblivionPlayerParts();
+        class RigAdapter;
+        NpcRig* rig() { return mRig.get(); }
 
         /// Rebuilds the NPC, updating their root model, animation sources, and equipment.
         void rebuild();

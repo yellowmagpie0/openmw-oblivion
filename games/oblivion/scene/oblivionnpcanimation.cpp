@@ -5,7 +5,7 @@
 
 #include <apps/openmw/mwmechanics/character.hpp>
 #include <apps/openmw/mwrender/tes4hair.hpp>
-#include <apps/openmw/mwrender/oblivionattachment.hpp>
+#include <games/oblivion/scene/oblivionattachment.hpp>
 #include "oblivioneffectshader.hpp"
 #include <apps/openmw/mwworld/oblivionvisualability.hpp>
 
@@ -1726,6 +1726,7 @@ namespace Oblivion
 {
     void configureObjects(MWRender::Objects& objects)
     {
+        configurePlayerRig(objects);
         objects.setNpcFactory([](const MWWorld::Ptr& ptr, osg::ref_ptr<osg::Group> node,
                                   Resource::ResourceSystem* resources) -> osg::ref_ptr<MWRender::Animation> {
             return new MWRender::OblivionNpcAnimation(ptr, std::move(node), resources);

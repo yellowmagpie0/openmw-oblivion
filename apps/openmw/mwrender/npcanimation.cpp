@@ -1,6 +1,4 @@
-#include "tes4hair.hpp"
 #include "npcanimation.hpp"
-#include "oblivionattachment.hpp"
 
 #include <osg/Depth>
 #include <osg/Material>
@@ -11,7 +9,6 @@
 #include <osgUtil/RenderBin>
 
 #include <components/debug/debuglog.hpp>
-#include <components/esm/gameprofile.hpp>
 
 #include <components/misc/rng.hpp>
 
@@ -20,14 +17,6 @@
 #include <components/esm3/loadbody.hpp>
 #include <components/esm3/loadmgef.hpp>
 #include <components/esm3/loadrace.hpp>
-#include <components/esm4/loadarmo.hpp>
-#include <components/esm4/loadclot.hpp>
-#include <components/esm4/loadeyes.hpp>
-#include <components/esm4/loadhair.hpp>
-#include <components/esm4/loadnpc.hpp>
-#include <components/esm4/loadrace.hpp>
-#include <components/esm4/loadgmst.hpp>
-#include <components/esm4/firstpersonview.hpp>
 #include <components/misc/strings/lower.hpp>
 #include <components/resource/resourcesystem.hpp>
 #include <components/resource/scenemanager.hpp>
@@ -43,11 +32,9 @@
 #include "../mwworld/class.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/inventorystore.hpp"
-#include "../mwworld/worldimp.hpp"
 
 #include "../mwmechanics/actorutil.hpp"
 #include "../mwmechanics/npcstats.hpp"
-#include "../mwmechanics/oblivionmelee.hpp"
 #include "../mwmechanics/weapontype.hpp"
 
 #include "../mwbase/environment.hpp"
@@ -281,18 +268,18 @@ namespace MWRender
     NpcAnimation::~NpcAnimation()
     {
         mAmmunition.reset();
-        removeOblivionFirstPersonRoot();
+        if (mRig) mRig->releaseRoot();
     }
 
     void NpcAnimation::removeFromScene()
     {
-        removeOblivionFirstPersonRoot();
+        if (mRig) mRig->releaseRoot();
         Animation::removeFromScene();
     }
 
     NpcAnimation::NpcAnimation(const MWWorld::Ptr& ptr, osg::ref_ptr<osg::Group> parentNode,
         Resource::ResourceSystem* resourceSystem, bool disableSounds, ViewMode viewMode, float firstPersonFieldOfView,
-        bool passivePlayback)
+        bool passivePlayback, NpcRigFactory createRig)
         : ActorAnimation(ptr, std::move(parentNode), resourceSystem)
         , mViewMode(viewMode)
         , mShowWeapons(false)
@@ -306,6 +293,7 @@ namespace MWRender
         mNpc = mPtr.get<ESM::NPC>()->mBase;
 
         mPassivePlayback = passivePlayback;
+        if (createRig) mRig = createRig(*this);
         mHeadAnimationTime = std::make_shared<HeadAnimationTime>(mPtr, !passivePlayback);
         mWeaponAnimationTime = std::make_shared<WeaponAnimationTime>(this);
 
@@ -494,9 +482,7 @@ namespace MWRender
     void NpcAnimation::updateNpcBase()
     {
         clearAnimSources();
-        mOblivionParts.clear();
-        mOblivionFaceMorphs.clear();
-        mOblivionFaceAnimationTime = 0.f;
+        if (mRig) mRig->clearParts();
         for (size_t i = 0; i < ESM::PRT_Count; i++)
             removeIndividualPart((ESM::PartReferenceType)i);
 
@@ -560,34 +546,13 @@ namespace MWRender
             smodel = Misc::ResourceHelpers::correctActorModelPath(model, mResourceSystem->getVFS());
         }
 
-        removeOblivionFirstPersonRoot();
+        if (mRig) mRig->releaseRoot();
         setObjectRoot(smodel, true, true, false);
 
-        if (is1stPerson && MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-        {
-            if (const osg::Node* camera = getNode("Camera01"))
-            {
-                const auto paths = camera->getParentalNodePaths(mObjectRoot.get());
-                if (!paths.empty())
-                {
-                    // Original667D60 caches authored camera Z before animation,
-                    // then offsets the loaded skeleton by -height. Only Z is
-                    // the pivot: Camera01's authored Y offset is preserved.
-                    mOblivionFirstPersonHeight = osg::computeLocalToWorld(paths.front()).getTrans().z();
-                    mOblivionFirstPersonRoot = new osg::MatrixTransform;
-                    mOblivionFirstPersonRoot->setName("Oblivion first-person eye pivot");
-                    mInsert->removeChild(mObjectRoot);
-                    mOblivionFirstPersonRoot->addChild(mObjectRoot);
-                    mInsert->addChild(mOblivionFirstPersonRoot);
-                    updateOblivionFirstPersonRoot(0.f);
-                    Log(Debug::Verbose) << "M15 first-person eye pivot: height=" << mOblivionFirstPersonHeight;
-                }
-            }
-        }
+        if (mRig) mRig->mountRoot();
 
         updateParts();
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-            updateOblivionPlayerParts();
+        if (mRig) mRig->assemble();
 
         if (!base.empty())
             addAnimSource(base, smodel);
@@ -602,7 +567,7 @@ namespace MWRender
         if (customArgonianSwim)
             addAnimSource(Settings::models().mXargonianswimkna.get().value(), smodel);
 
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (mRig)
             addAnimDirectory(VFS::Path::Normalized(smodel).parent());
 
         if (is1stPerson)
@@ -613,225 +578,6 @@ namespace MWRender
         }
 
         mWeaponAnimationTime->updateStartTime();
-    }
-
-    namespace
-    {
-        const ESM4::Npc* findOblivionPlayer(const MWWorld::ESMStore& store)
-        {
-            for (const ESM4::Npc& npc : store.get<ESM4::Npc>())
-                if (Misc::StringUtils::ciEqual(npc.mEditorId, "Player"))
-                    return &npc;
-            return nullptr;
-        }
-
-        template <class Record>
-        std::string_view oblivionEquipmentModel(const Record& record, bool female)
-        {
-            if (female && !record.mModelFemale.empty())
-                return record.mModelFemale.getOriginal();
-            if (!record.mModelMale.empty())
-                return record.mModelMale.getOriginal();
-            if (!record.mModelFemale.empty())
-                return record.mModelFemale.getOriginal();
-            return record.mModel.getOriginal();
-        }
-
-        std::string_view oblivionBodyMesh(std::size_t part, bool female)
-        {
-            switch (part)
-            {
-                case ESM4::Race::UpperBody:
-                    return female ? "characters/_male/femaleupperbody.nif" : "characters/_male/upperbody.nif";
-                case ESM4::Race::LowerBody:
-                    return female ? "characters/_male/femalelowerbody.nif" : "characters/_male/lowerbody.nif";
-                case ESM4::Race::Hands:
-                    return "characters/_male/hand.nif";
-                case ESM4::Race::Feet:
-                    return "characters/_male/foot.nif";
-                default:
-                    return {};
-            }
-        }
-    }
-
-    void NpcAnimation::updateOblivionPlayerParts()
-    {
-        if (mObjectRoot == nullptr)
-            return;
-        const MWWorld::ESMStore& store = *MWBase::Environment::get().getESMStore();
-        const ESM4::Npc* player = findOblivionPlayer(store);
-        if (player == nullptr)
-            return;
-        const ESM::RefId selectedRace = mNpc != nullptr ? mNpc->mRace : ESM::RefId(player->mRace);
-        const ESM4::Race* race = store.get<ESM4::Race>().search(selectedRace);
-        if (race == nullptr)
-            race = store.get<ESM4::Race>().search(ESM::RefId(player->mRace));
-        if (race == nullptr)
-            return;
-
-        const bool female = mNpc != nullptr ? !mNpc->isMale()
-                                           : (player->mBaseConfig.tes4.flags & ESM4::Npc::TES4_Female) != 0;
-        std::uint32_t covered = 0;
-        std::set<std::string, std::less<>> attachedModels;
-        const auto attachPart = [&](std::string_view model, std::string_view bone, std::string_view texture = {},
-                                    Tes4FaceGenPart faceGen = Tes4FaceGenPart::None,
-                                    bool correctHeadPartOrientation = true) -> osg::ref_ptr<osg::Node> {
-            if (model.empty())
-                return {};
-            const VFS::Path::Normalized path
-                = Misc::ResourceHelpers::correctMeshPath(VFS::Path::Normalized(model));
-            if (!attachedModels.emplace(path.value()).second)
-                return {};
-            try
-            {
-                osg::Quat headPartCorrection;
-                const osg::Quat* attitude = nullptr;
-                if (correctHeadPartOrientation && Misc::StringUtils::ciEqual(bone, "Bip01 Head"))
-                {
-                    const NodeMap& nodes = getNodeMap();
-                    const auto found = nodes.find(Misc::StringUtils::lowerCase(bone));
-                    if (found != nodes.end() && found->second != nullptr)
-                    {
-                        const osg::MatrixList matrices = found->second->getWorldMatrices(mObjectRoot);
-                        if (!matrices.empty())
-                        {
-                            headPartCorrection = getTes4HeadPartCorrection(matrices.front());
-                            attitude = &headPartCorrection;
-                        }
-                    }
-                }
-                osg::ref_ptr<osg::Node> node = bone.empty()
-                    ? attachOblivionRigidPart(*mResourceSystem, path, *mObjectRoot)
-                    : attach(path, bone, {}, false, attitude);
-                // Match native NPC parts: independently loaded geometry and
-                // head-correction wrappers follow the rig, but are not its
-                // physical nodes when the Player falls or gets up.
-                node->setUserValue("openmwNativeActorAttachment", true);
-                isolateTes4ActorGeometry(*node);
-                filterOblivionBodyParts(*node, mViewMode == VM_FirstPerson);
-                if (!texture.empty())
-                    overrideAllTextures(VFS::Path::Normalized(texture), mResourceSystem, *node);
-                if (faceGen == Tes4FaceGenPart::None && texture.empty())
-                    applyTes4ClothingSkin(*node, *player, *race, female, *mResourceSystem);
-                if (faceGen != Tes4FaceGenPart::None)
-                    applyTes4FaceGen(path.value(), *node, *player, *race, female, texture, faceGen,
-                        mResourceSystem, mOblivionFaceMorphs);
-                mOblivionParts.emplace_back(std::make_unique<PartHolder>(node));
-                return node;
-            }
-            catch (const std::exception& e)
-            {
-                Log(Debug::Warning) << "Unable to attach Oblivion player part " << path << ": " << e.what();
-                return {};
-            }
-        };
-
-        if (mViewMode != VM_HeadOnly)
-        {
-            const auto visibleInView = [&](std::uint32_t slots) {
-                return mViewMode != VM_FirstPerson
-                    || (slots & (ESM4::Armor::TES4_UpperBody | ESM4::Armor::TES4_Hands | ESM4::Armor::TES4_Shield)) != 0;
-            };
-            MWWorld::InventoryStore& inventory = mPtr.getClass().getInventoryStore(mPtr);
-            for (auto iterator = inventory.begin(); iterator != inventory.end(); ++iterator)
-            {
-                const MWWorld::Ptr item = *iterator;
-                int equippedSlot = 0;
-                while (equippedSlot < MWWorld::InventoryStore::Slots && inventory.getSlot(equippedSlot) != iterator)
-                    ++equippedSlot;
-                if (equippedSlot == MWWorld::InventoryStore::Slots)
-                    continue;
-                const ESM::RefId refId = item.getCellRef().getRefId();
-                const ESM::FormId* id = refId.getIf<ESM::FormId>();
-                if (id == nullptr)
-                    continue;
-                if (const ESM4::Armor* armor = store.get<ESM4::Armor>().search(*id))
-                {
-                    const std::uint32_t slots = armor->mArmorFlags & 0xffffu;
-                    if ((slots & ESM4::Armor::TES4_Shield) && MWMechanics::hasTwoHandedWeaponEquipped(inventory))
-                        continue;
-                    if (visibleInView(slots) && (slots == 0 || (slots & ~covered) != 0))
-                    {
-                        const auto bone = (slots & ESM4::Armor::TES4_Shield) ? std::string_view{}
-                            : (slots & (ESM4::Armor::TES4_Head | ESM4::Armor::TES4_Hair)) ? "Bip01 Head" : "Bip01";
-                        const auto node = attachPart(oblivionEquipmentModel(*armor, female), bone);
-                        if (node)
-                            node->setUserValue(sInventorySlotKey, equippedSlot);
-                        if (node && (slots & ESM4::Armor::TES4_Shield))
-                            Log(Debug::Info) << "M15 carried shield attached: ref=" << mPtr.getCellRef().getRefId()
-                                             << " view=" << (mViewMode == VM_FirstPerson ? "first" : "third");
-                        covered |= slots;
-                    }
-                }
-                else if (const ESM4::Clothing* clothing = store.get<ESM4::Clothing>().search(*id))
-                {
-                    const std::uint32_t slots = clothing->mClothingFlags & 0xffffu;
-                    if (visibleInView(slots) && (slots == 0 || (slots & ~covered) != 0))
-                    {
-                        const auto node = attachPart(oblivionEquipmentModel(*clothing, female),
-                            slots & (ESM4::Armor::TES4_Head | ESM4::Armor::TES4_Hair) ? "Bip01 Head" : "Bip01");
-                        if (node)
-                            node->setUserValue(sInventorySlotKey, equippedSlot);
-                        covered |= slots;
-                    }
-                }
-            }
-
-            static constexpr std::array<std::uint32_t, ESM4::Race::NumBodyParts> bodySlots = {
-                ESM4::Armor::TES4_UpperBody, ESM4::Armor::TES4_LowerBody, ESM4::Armor::TES4_Hands,
-                ESM4::Armor::TES4_Feet, ESM4::Armor::TES4_Tail
-            };
-            const auto& body = female ? race->mBodyPartsFemale : race->mBodyPartsMale;
-            for (std::size_t i = 0; i < body.size() && i < bodySlots.size(); ++i)
-            {
-                if ((covered & bodySlots[i]) == 0 && (mViewMode != VM_FirstPerson
-                                                        || (bodySlots[i]
-                                                            & (ESM4::Armor::TES4_UpperBody
-                                                                | ESM4::Armor::TES4_Hands))))
-                {
-                    const std::string_view model
-                        = body[i].mesh.empty() ? oblivionBodyMesh(i, female) : body[i].mesh;
-                    attachPart(model, "Bip01", body[i].texture, Tes4FaceGenPart::Body);
-                }
-            }
-        }
-
-        if (mViewMode != VM_FirstPerson && (covered & ESM4::Armor::TES4_Head) == 0)
-        {
-            const auto& head
-                = female && !race->mHeadPartsFemale.empty() ? race->mHeadPartsFemale : race->mHeadParts;
-            for (std::size_t i = 0; i < head.size(); ++i)
-            {
-                if ((i == ESM4::Race::EarMale && female) || (i == ESM4::Race::EarFemale && !female))
-                    continue;
-                std::string_view texture = head[i].texture;
-                if ((i == ESM4::Race::EyeLeft || i == ESM4::Race::EyeRight) && !player->mEyes.isZeroOrUnset())
-                    if (const ESM4::Eyes* eyes = store.get<ESM4::Eyes>().search(player->mEyes))
-                        texture = eyes->mIcon;
-                if (auto node = attachPart(head[i].mesh, "Bip01 Head", texture,
-                        i == ESM4::Race::Head ? Tes4FaceGenPart::Head : Tes4FaceGenPart::Other,
-                        shouldCorrectTes4HeadPartOrientation(i)))
-                    configureTes4HeadPartLighting(*node, i);
-            }
-            const ESM::FormId hairId
-                = player->mHair.isZeroOrUnset() ? race->mDefaultHair[female ? 1 : 0] : player->mHair;
-            if ((covered & ESM4::Armor::TES4_Hair) == 0 && !hairId.isZeroOrUnset())
-                if (const ESM4::Hair* hair = store.get<ESM4::Hair>().search(hairId))
-                    if (const osg::ref_ptr<osg::Node> node
-                        = attachPart(hair->mModel.getOriginal(), "Bip01 Head", hair->mIcon, Tes4FaceGenPart::Other))
-                    {
-                        const osg::Vec4f color(player->mHairColour.red / 255.f, player->mHairColour.green / 255.f,
-                            player->mHairColour.blue / 255.f, 1.f);
-                        applyTes4HairTint(*node, color, *mResourceSystem->getSceneManager());
-                    }
-        }
-
-        Log(Debug::Info) << "M11 player assembled: sex=" << (female ? "female" : "male")
-                         << " view=" << (mViewMode == VM_FirstPerson ? "first" : "third")
-                         << " parts=" << mOblivionParts.size()
-                         << " face_morph_meshes=" << mOblivionFaceMorphs.size() << " covered_slots=0x" << std::hex
-                         << covered << std::dec << " animation_groups=" << mSupportedAnimations.size();
     }
 
     std::string NpcAnimation::getSheathedShieldMesh(const MWWorld::ConstPtr& shield) const
@@ -988,100 +734,19 @@ namespace MWRender
         return std::make_unique<PartHolder>(std::move(attached));
     }
 
-    void NpcAnimation::removeOblivionFirstPersonRoot()
+    void NpcAnimation::updateHeadTime(float elapsed)
     {
-        if (!mOblivionFirstPersonRoot)
-            return;
-        // Restore Animation's direct-child invariant before setObjectRoot or
-        // base destruction removes the model. No wrapper survives a rebuild.
-        mOblivionFirstPersonRoot->removeChild(mObjectRoot);
-        mInsert->addChild(mObjectRoot);
-        mInsert->removeChild(mOblivionFirstPersonRoot);
-        mOblivionFirstPersonRoot = nullptr;
-    }
-
-    void NpcAnimation::updateOblivionFirstPersonRoot(float elapsed)
-    {
-        if (!mOblivionFirstPersonRoot)
-            return;
-        auto& world = *MWBase::Environment::get().getWorld();
-        ESM4::FirstPersonViewSettings settings;
-        for (const auto& setting : MWBase::Environment::get().getESMStore()->get<ESM4::GameSetting>())
-        {
-            float* target = nullptr;
-            if (Misc::StringUtils::ciEqual(setting.mEditorId, "fFirstPersonHandFollowMult"))
-                target = &settings.mHandFollowMultiplier;
-            else if (Misc::StringUtils::ciEqual(setting.mEditorId, "fFirstPersonScaleSeconds"))
-                target = &settings.mScaleSeconds;
-            if (target)
-                if (const auto* value = std::get_if<float>(&setting.mData))
-                    *target = *value;
-        }
-        const auto groupId = [](std::string_view group) -> std::uint16_t {
-            // Native B102E0, stride36, group IDs17..26 and34..39.
-            // Runtime groups are authoritative KF filename stems with a weapon
-            // prefix, not authored sequence labels such as IdleK.
-            constexpr std::array<std::pair<std::string_view, std::uint16_t>, 17> suffixes{{
-                {"unequip", 18}, {"equip", 17}, {"attackbow", 19}, {"bowattack", 19},
-                {"attackleft", 20}, {"attackright", 21}, {"attackpower", 22},
-                {"attackforwardpower", 23}, {"attackbackpower", 24},
-                {"attackleftpower", 25}, {"attackrightpower", 26},
-                {"castself", 34}, {"casttouch", 35}, {"casttarget", 36},
-                {"castselfalt", 37}, {"casttouchalt", 38}, {"casttargetalt", 39}
-            }};
-            for (const auto& [suffix, id] : suffixes)
-                if (group.ends_with(suffix))
-                    return id;
-            return 0xffff;
-        };
-        const auto& position = mPtr.getRefData().getPosition();
-        ESM4::FirstPersonRootInput input;
-        input.mPreviousFollow = mOblivionFirstPersonFollow;
-        input.mElapsed = elapsed;
-        input.mPitch = position.rot[0];
-        input.mYaw = position.rot[2];
-        input.mGroup1 = groupId(getActiveAnimationGroup(BoneGroup_Torso));
-        input.mGroup3 = groupId(getActiveAnimationGroup(BoneGroup_RightArm));
-        if (mPtr == world.getPlayerPtr())
-            input.mProcessAction = MWMechanics::oblivionProcessAction(world, mPtr);
-        const auto result = ESM4::updateFirstPersonRootRotation(input, settings);
-        if (!result)
-            return;
-        const auto paths = mInsert->getParentalNodePaths();
-        osg::Matrix inverseParent;
-        if (paths.empty() || !inverseParent.invert(osg::computeLocalToWorld(paths.front())))
-            return;
-        mOblivionFirstPersonFollow = result->mFollow;
-        osg::Vec3f scale(std::abs(mPtr.getCellRef().getScale()),
-            std::abs(mPtr.getCellRef().getScale()), std::abs(mPtr.getCellRef().getScale()));
-        // This root remains first-person even while the camera shows the body.
-        // Its hand proportions depend on race height, never race weight or POV.
-        const auto* race = MWBase::Environment::get().getESMStore()->get<ESM::Race>().find(mNpc->mRace);
-        scale *= mNpc->isMale() ? race->mData.mMaleHeight : race->mData.mFemaleHeight;
-        osg::Vec3d origin(position.pos[0], position.pos[1], position.pos[2] + mOblivionFirstPersonHeight);
-        // Keep a relative transform so OSG retains the view matrix and actor
-        // state inheritance. Cancel the existing actor placement before giving
-        // this model its separate native world placement and unscaled eye offset.
-        mOblivionFirstPersonRoot->setMatrix(
-            osg::Matrix::translate(0., 0., -double(mOblivionFirstPersonHeight))
-            * osg::Matrix::scale(scale) * osg::Matrix(result->mRotation.toMatrix())
-            * osg::Matrix::translate(origin) * inverseParent);
+        mHeadAnimationTime->update(elapsed);
     }
 
     osg::Vec3f NpcAnimation::runAnimation(float timepassed)
     {
         osg::Vec3f ret = Animation::runAnimation(timepassed);
 
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-        {
-            mOblivionFaceAnimationTime += timepassed;
-            animateTes4FaceGen(
-                mOblivionFaceMorphs, mOblivionFaceAnimationTime, false, false, 0.f, mOblivionFaceAnimationTime);
-        }
-
-        mHeadAnimationTime->update(timepassed);
-
-        updateOblivionFirstPersonRoot(timepassed);
+        if (mRig)
+            mRig->update(timepassed);
+        else
+            updateHeadTime(timepassed);
 
         if (mFirstPersonNeckController)
         {
@@ -1151,12 +816,10 @@ namespace MWRender
         try
         {
             std::string_view bonename = sPartList.at(type);
-            const bool oblivion
-                = MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion;
-            if (oblivion && type == ESM::PRT_Shield)
-                bonename = "Torch";
-            else if (oblivion && type == ESM::PRT_Weapon)
-                bonename = "Weapon";
+            if (mRig && type == ESM::PRT_Shield)
+                bonename = mRig->mShieldBone;
+            else if (mRig && type == ESM::PRT_Weapon)
+                bonename = mRig->mWeaponBone;
             else if (type == ESM::PRT_Weapon)
             {
                 const MWWorld::InventoryStore& inv = mPtr.getClass().getInventoryStore(mPtr);
@@ -1180,13 +843,8 @@ namespace MWRender
             // attachment bone
             const std::string_view bonefilter = (type == ESM::PRT_Hair) ? std::string_view{ "hair" } : bonename;
             mObjectParts[type] = insertBoundedPart(mesh, bonename, bonefilter, enchantedGlow, glowColor, isLight);
-            if (oblivion && mObjectParts[type])
-            {
-                osg::Node* part = mObjectParts[type]->getNode().get();
-                part->setUserValue("openmwNativeActorAttachment", true);
-                if (type == ESM::PRT_Weapon)
-                    hideOblivionWeaponScabbard(*part);
-            }
+            if (mRig && mObjectParts[type])
+                mRig->bindPart(*mObjectParts[type]->getNode(), type == ESM::PRT_Weapon);
         }
         catch (std::exception& e)
         {
@@ -1316,7 +974,7 @@ namespace MWRender
         WeaponAnimation::deleteControllers();
 
         if (mViewMode == VM_FirstPerson
-            && MWBase::Environment::get().getWorld()->getGameProfile() != ESM::GameProfile::Oblivion)
+            && !mRig)
         {
             // If there is no active animation, then the bip01 neck node will not be updated each frame, and the
             // RotateController will accumulate rotations.
@@ -1376,7 +1034,7 @@ namespace MWRender
 
         updateHolsteredWeapon(!mShowWeapons);
         updateQuiver();
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (mRig)
             refreshAnimationBindings();
     }
 
@@ -1411,7 +1069,7 @@ namespace MWRender
         mShowCarriedLeft = show;
         const MWWorld::InventoryStore& inv = mPtr.getClass().getInventoryStore(mPtr);
         MWWorld::ConstContainerStoreIterator iter = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
+        if (mRig
             && iter != inv.end() && iter->getType() == ESM::Armor::sRecordId)
         {
             // Native worn shields belong to the authored body-part binding.
@@ -1449,9 +1107,9 @@ namespace MWRender
     void NpcAnimation::attachArrow()
     {
         if (mPlaybackPeer) mPlaybackPeer->attachArrow();
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (mRig)
         {
-            attachOblivionArrow();
+            mRig->attachArrow();
             return;
         }
         WeaponAnimation::attachArrow(mPtr);
@@ -1472,7 +1130,7 @@ namespace MWRender
     void NpcAnimation::detachArrow()
     {
         if (mPlaybackPeer) mPlaybackPeer->detachArrow();
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (mRig)
         {
             detachOblivionArrow();
             return;
@@ -1549,24 +1207,7 @@ namespace MWRender
         }
 
         updateParts();
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
-            && mPtr == MWMechanics::getPlayer())
-        {
-            if (!mPassivePlayback)
-                static_cast<MWWorld::World*>(static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()))
-                    ->oblivionPlayerEquipmentChanged();
-            refreshOblivionPlayerParts();
-        }
-    }
-
-    void NpcAnimation::refreshOblivionPlayerParts()
-    {
-        mOblivionParts.clear();
-        mNodeMap.clear();
-        mNodeMapCreated = false;
-        mOblivionFaceMorphs.clear();
-        updateOblivionPlayerParts();
-        refreshAnimationBindings();
+        if (mRig) mRig->equipmentChanged();
     }
 
     void NpcAnimation::itemAdded(const MWWorld::ConstPtr& item, int count)

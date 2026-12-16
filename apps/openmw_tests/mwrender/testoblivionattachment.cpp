@@ -1,4 +1,4 @@
-#include <apps/openmw/mwrender/oblivionattachment.hpp>
+#include <games/oblivion/scene/oblivionattachment.hpp>
 #include <apps/openmw/mwrender/animation.hpp>
 #include <apps/openmw/mwrender/util.hpp>
 #include <components/misc/osguservalues.hpp>
