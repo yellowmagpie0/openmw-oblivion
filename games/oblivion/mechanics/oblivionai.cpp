@@ -1,3 +1,4 @@
+#include <games/oblivion/scene/climate.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
@@ -10388,7 +10389,7 @@ namespace MWMechanics
             // Exterior cells have no interior lighting record. Use the same
             // time-of-day and weather blend as the outdoor renderer.
             if (input.mExterior && MWWorld::Game::weather(mWorld))
-                illumination = MWWorld::Game::weather(mWorld)->getOblivionExteriorIllumination();
+                illumination = MWWorld::oblivionExteriorIllumination(MWWorld::Game::weather(mWorld)->result());
             else
                 illumination = luminance(target.getCell()->getCell()->getMood().mAmbiantColor);
             const auto sample = targetPosition + osg::Vec3f(0, 0, 32);

@@ -10,9 +10,7 @@
 #include <components/esm3/esmwriter.hpp>
 #include <components/esm3/loadregn.hpp>
 #include <components/esm3/weatherstate.hpp>
-#include <components/esm4/loadclmt.hpp>
 #include <components/esm4/loadwatr.hpp>
-#include <components/esm4/loadwthr.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/sceneutil/util.hpp>
 #include <components/settings/values.hpp>
@@ -229,121 +227,6 @@ namespace MWWorld
             = ESM::RefId::stringRefId(Fallback::Map::getString("Weather_" + name + "_Ambient_Loop_Sound_ID"));
         if (mAmbientLoopSoundID == "None")
             mAmbientLoopSoundID = ESM::RefId();
-    }
-
-    namespace
-    {
-        TimeOfDayInterpolator<osg::Vec4f> skyColors(const ESM4::Weather& weather, ESM4::Weather::ColorType type)
-        {
-            const auto& colors = weather.mColors[type];
-            return { SceneUtil::colourFromRGBA(colors[0]), SceneUtil::colourFromRGBA(colors[1]),
-                SceneUtil::colourFromRGBA(colors[2]), SceneUtil::colourFromRGBA(colors[3]) };
-        }
-
-        std::string cloudTexturePath(const std::string& texture)
-        {
-            if (texture.empty() || VFS::Path::toNormalized(texture).view().starts_with("textures/"))
-                return texture;
-            return "textures/" + texture;
-        }
-    }
-
-    Weather::Weather(const ESM4::Weather& weather, int scriptId)
-        : mId(weather.mId)
-        , mScriptId(scriptId)
-        , mName(weather.mEditorId.empty() ? weather.mId.toString() : weather.mEditorId)
-        , mCloudTexture(cloudTexturePath(
-              weather.mLowerCloudTexture.empty() ? weather.mUpperCloudTexture : weather.mLowerCloudTexture))
-        , mUpperCloudTexture(
-              weather.mLowerCloudTexture.empty() ? std::string{} : cloudTexturePath(weather.mUpperCloudTexture))
-        , mUpperCloudSpeed(static_cast<float>(weather.mData.mUpperCloudSpeed) / 255.f)
-        , mCloudColor(skyColors(weather,
-              weather.mLowerCloudTexture.empty() ? ESM4::Weather::Color_CloudsUpper : ESM4::Weather::Color_CloudsLower))
-        , mUpperCloudColor(skyColors(weather, ESM4::Weather::Color_CloudsUpper))
-        , mLowerSkyColor(skyColors(weather, ESM4::Weather::Color_SkyLower))
-        , mHorizonColor(skyColors(weather, ESM4::Weather::Color_Horizon))
-        , mSkyColor(skyColors(weather, ESM4::Weather::Color_SkyUpper))
-        , mFogColor(skyColors(weather, ESM4::Weather::Color_Fog))
-        , mAmbientColor(skyColors(weather, ESM4::Weather::Color_Ambient))
-        , mSunColor(skyColors(weather, ESM4::Weather::Color_Sunlight))
-        , mLandFogDepth(weather.mFog.mDayFar > 0.f
-                  ? std::clamp(1.f - weather.mFog.mDayNear / weather.mFog.mDayFar, 0.f, 1.f)
-                  : 0.f,
-              weather.mFog.mDayFar > 0.f
-                  ? std::clamp(1.f - weather.mFog.mDayNear / weather.mFog.mDayFar, 0.f, 1.f)
-                  : 0.f,
-              weather.mFog.mNightFar > 0.f
-                  ? std::clamp(1.f - weather.mFog.mNightNear / weather.mFog.mNightFar, 0.f, 1.f)
-                  : 0.f,
-              weather.mFog.mNightFar > 0.f
-                  ? std::clamp(1.f - weather.mFog.mNightNear / weather.mFog.mNightFar, 0.f, 1.f)
-                  : 0.f)
-        , mFogNear(weather.mFog.mDayNear, weather.mFog.mDayNear, weather.mFog.mNightNear, weather.mFog.mNightNear)
-        , mFogFar(weather.mFog.mDayFar, weather.mFog.mDayFar, weather.mFog.mNightFar, weather.mFog.mNightFar)
-        , mUseExactFog(true)
-        , mSunDiscSunsetColor(SceneUtil::colourFromRGBA(weather.mColors[ESM4::Weather::Color_Sun][2]))
-        , mWindSpeed(static_cast<float>(weather.mData.mWindSpeed) / 255.f)
-        , mCloudSpeed(static_cast<float>(weather.mLowerCloudTexture.empty() ? weather.mData.mUpperCloudSpeed
-                                                                           : weather.mData.mLowerCloudSpeed)
-              / 255.f)
-        , mGlareView(static_cast<float>(weather.mData.mSunGlare) / 255.f)
-        , mIsStorm(weather.mData.mWindSpeed >= 128)
-        , mRainSpeed(1000.f)
-        , mRainEntranceSpeed(0.1f)
-        , mRainMaxRaindrops(750)
-        , mRainDiameter(1200.f)
-        , mRainThreshold(static_cast<float>(weather.mData.mPrecipitationBeginFadeIn) / 255.f)
-        , mRainMinHeight(200.f)
-        , mRainMaxHeight(700.f)
-        , mParticleEffect((weather.mData.mClassification & ESM4::Weather::Classification_Snow) != 0
-                  ? Misc::ResourceHelpers::correctMeshPath(weather.mModel.empty()
-                            ? VFS::Path::Normalized(Settings::models().mWeathersnow.get().value())
-                            : weather.mModel.getNormalized())
-                        .value()
-                  : "")
-        , mRainEffect((weather.mData.mClassification & ESM4::Weather::Classification_Rainy) != 0 ? "native" : "")
-        , mStormDirection(Weather::defaultDirection())
-        , mCloudsMaximumPercent(1.f)
-        , mTransitionDelta(std::max(0.005f, static_cast<float>(weather.mData.mTransitionDelta) / 255.f))
-        , mThunderStrikesPerSecond(0.f)
-        , mThunderThreshold(0.999f * weather.mData.mLightningBeginFadeIn / 255.f)
-        , mThunderFadeOutThreshold(0.999f * (255 - weather.mData.mLightningEndFadeOut) / 255.f)
-        , mFlashDecrement(4.f)
-        , mFlashBrightness(0.f)
-    {
-        const auto& hdr = weather.mHdr.mValues;
-        if (hdr[4] > 0.f) // Older or incomplete records may have no HNAM.
-        {
-            mOblivionLighting.mBloom.set(hdr[7], hdr[6], hdr[1], hdr[2]);
-            mOblivionLighting.mExposure.set(hdr[4], hdr[5], hdr[0], hdr[11]);
-        }
-        mNativeClassification = weather.mData.mClassification;
-        const float defaultEnd = std::max(1.f, Settings::fog().mDistantLandFogEnd.get());
-        const float defaultStart = Settings::fog().mDistantLandFogStart.get();
-        const float start = weather.mFog.mDayNear;
-        const float end = weather.mFog.mDayFar;
-        const float denominator = std::max(0.01f, 1.f - defaultStart / defaultEnd);
-        mDL.FogFactor = std::max(0.01f, ((end - start) / defaultEnd) / denominator);
-        mDL.FogOffset = 100.f * (1.f - end / (mDL.FogFactor * defaultEnd));
-
-        for (const ESM4::Weather::Sound& sound : weather.mSounds)
-        {
-            const ESM::RefId id(sound.mSound);
-            if (sound.mType == 1)
-                mRainLoopSoundID = id;
-            else if (sound.mType == 3)
-            {
-                if (!id.empty())
-                    mThunderSoundID.push_back(id);
-            }
-            else
-                mAmbientLoopSoundID = id;
-        }
-
-        // TES4 rolls for lightning through its thunder sound entries. The frequency byte is a
-        // divisor for attempts spaced at least 30 ms apart, even Clear has it set to 255.
-        if (!mThunderSoundID.empty() && weather.mData.mLightningFrequency != 0)
-            mThunderStrikesPerSecond = 1.f / (0.030f * weather.mData.mLightningFrequency);
     }
 
     float Weather::transitionDelta() const
@@ -761,17 +644,17 @@ namespace MWWorld
         return { makeMoon("Masser", mMasser, time), makeMoon("Secunda", mSecunda, time) };
     }
 
-    WeatherManager::WeatherManager(MWRender::RenderingManager& rendering, MWWorld::ESMStore& store)
-        : WeatherManager(store, &rendering)
+    WeatherManager::WeatherManager(MWRender::RenderingManager& rendering, MWWorld::ESMStore& store, const ClimateRules* rules)
+        : WeatherManager(store, &rendering, rules)
     {
     }
 
-    WeatherManager::WeatherManager(MWWorld::ESMStore& store)
-        : WeatherManager(store, nullptr)
+    WeatherManager::WeatherManager(MWWorld::ESMStore& store, const ClimateRules* rules)
+        : WeatherManager(store, nullptr, rules)
     {
     }
 
-    WeatherManager::WeatherManager(MWWorld::ESMStore& store, MWRender::RenderingManager* rendering)
+    WeatherManager::WeatherManager(MWWorld::ESMStore& store, MWRender::RenderingManager* rendering, const ClimateRules* rules)
         : mStore(store)
         , mRendering(rendering)
         , mSunriseTime(Fallback::Map::getFloat("Weather_Sunrise_Time"))
@@ -828,30 +711,13 @@ namespace MWWorld
 
         mTimeSettings.mSunriseTransitions["Stars"] = starSetting;
 
-        mNativeWeather = store.get<ESM4::Weather>().getSize() != 0 && store.get<ESM4::Climate>().getSize() != 0;
-        mWeatherSettings.reserve(mNativeWeather ? store.get<ESM4::Weather>().getSize() : 10);
-        if (mNativeWeather)
+        if (rules && rules->mAvailable(store))
         {
-            for (const ESM4::Weather& weather : store.get<ESM4::Weather>())
-            {
-                mWeatherSettings.emplace_back(weather, static_cast<int>(mWeatherSettings.size()));
-                const auto key = store.get<ESM4::Weather>().findFormKey(ESM::RefId(weather.mId));
-                if (!key)
-                    throw std::runtime_error("Native weather lacks a stable content identity");
-                mWeatherIdentities.push_back(*key);
-            }
-            ESM::validateWeatherIdentityCatalog(mWeatherIdentities);
-            importRegions();
-            // A climate is selected once the player enters a cell. Record iteration order is not a
-            // meaningful default (the base master happens to begin with a Shivering Isles test climate).
-            Log(Debug::Info) << "M10 native environment: climates=" << store.get<ESM4::Climate>().getSize()
-                             << " weather=" << mWeatherSettings.size() << " regions="
-                             << store.get<ESM4::Region>().getSize() << " water=" << store.get<ESM4::Water>().getSize();
-            const auto clear = std::find_if(mWeatherSettings.begin(), mWeatherSettings.end(),
-                [](const Weather& weather) { return Misc::StringUtils::ciEqual(weather.mName, "clear"); });
-            forceWeather(clear == mWeatherSettings.end() ? 0 : clear->mScriptId);
+            mClimate = rules;
+            mClimate->mInitialize(*this);
             return;
         }
+        mWeatherSettings.reserve(10);
 
         // These distant land fog factor and offset values are the defaults MGE XE provides. Should be
         // provided by settings somewhere?
@@ -907,14 +773,14 @@ namespace MWWorld
         if (wIt != mWeatherSettings.end())
         {
             ESM::RefId environment = regionID;
-            if (mNativeWeather && environment.empty())
-                environment = getPlayerEnvironment();
+            if (mClimate && environment.empty())
+                environment = mClimate->mEnvironment(*this);
             auto rIt = mRegions.find(environment);
             if (rIt != mRegions.end())
             {
                 rIt->second.setWeather(wIt->mScriptId);
                 regionalWeatherChanged(rIt->first, rIt->second);
-                if (mNativeWeather)
+                if (mClimate)
                     Log(Debug::Info) << "M10 weather requested: " << wIt->mName << " environment=" << environment;
             }
         }
@@ -934,8 +800,8 @@ namespace MWWorld
         if (weatherID < mWeatherSettings.size())
         {
             ESM::RefId environment = regionID;
-            if (mNativeWeather && environment.empty())
-                environment = getPlayerEnvironment();
+            if (mClimate && environment.empty())
+                environment = mClimate->mEnvironment(*this);
             auto it = mRegions.find(environment);
             if (it != mRegions.end())
             {
@@ -1028,7 +894,7 @@ namespace MWWorld
         // If the player teleports to an outdoors cell in a new region (for instance, by travelling), the weather needs
         // to be changed immediately, and any transitions for the previous region discarded.
         {
-            const ESM::RefId environment = mNativeWeather && isExterior ? getPlayerEnvironment() : playerRegion;
+            const ESM::RefId environment = mClimate && isExterior ? mClimate->mEnvironment(*this) : playerRegion;
             auto it = mRegions.find(environment);
             if (it != mRegions.end() && updateWeatherRegion(environment) && !mWeatherOverride)
                 forceWeather(it->second.getWeather());
@@ -1061,7 +927,7 @@ namespace MWWorld
         if (!paused || mFastForward)
         {
             // Add new transitions when either the player's current external region changes.
-            const ESM::RefId environment = mNativeWeather ? getPlayerEnvironment() : player.getCell()->getCell()->getRegion();
+            const ESM::RefId environment = mClimate ? mClimate->mEnvironment(*this) : player.getCell()->getCell()->getRegion();
             if (updateWeatherTime() || updateWeatherRegion(environment))
             {
                 auto it = mRegions.find(mCurrentRegion);
@@ -1178,23 +1044,8 @@ namespace MWWorld
                 SceneUtil::colourFromRGBA(water->mData.mDeepColor));
         rendering.setAmbientColour(mResult.mAmbientColor);
         auto sunlight = mResult.mSunColor;
-        if (mNativeWeather)
-        {
-            const auto& hdr = mResult.mOblivionLighting;
-            const float cloudCover = lerp(mResult.mCloudTexture.empty() ? 0.f : 1.f,
-                mResult.mNextCloudTexture.empty() ? 0.f : 1.f, std::clamp(mResult.mCloudBlendFactor, 0.f, 1.f));
-            const auto windowSky = lerp(mResult.mLowerSkyColor, mResult.mCloudColor, 0.5f * cloudCover);
-            sunlight *= hdr.mExposure.w();
-            sunlight.a() = mResult.mSunColor.a();
-
-            // Approximate daylight reflected into shade. The weather supplies both the sky fill
-            // and the illuminant, so overcast days and moonlit nights retain their own palettes.
-            const osg::Vec4f luminance(0.2126f, 0.7152f, 0.0722f, 0.f);
-            const float skyLevel = mResult.mAmbientColor * luminance;
-            const float sunLevel = sunlight * luminance;
-            const auto bounce = lerp(sunlight, osg::Vec4f(sunLevel, sunLevel, sunLevel, 0.f), 0.35f) * (1.4f * skyLevel);
-            rendering.setOblivionLighting(hdr.mBloom, hdr.mExposure, windowSky, { bounce.r(), bounce.g(), bounce.b() });
-        }
+        if (mClimate)
+            sunlight = mClimate->mLighting(mResult, rendering);
         rendering.setSunColour(sunlight, sunlight, mResult.mGlareView * glareFade);
 
         rendering.getSkyManager()->setWeather(mResult);
@@ -1304,16 +1155,6 @@ namespace MWWorld
         return 1.f;
     }
 
-    float oblivionExteriorIllumination(const MWRender::WeatherResult& weather)
-    {
-        // Estimate the lit side of an actor without a GPU readback. The mean
-        // cosine over a lit hemisphere is 1/2. The directional light also
-        // supplies moonlight at night. Match the renderer's sunlight dimmer.
-        const osg::Vec4f luminance(0.2126f, 0.7152f, 0.0722f, 0.f);
-        return weather.mAmbientColor * luminance
-            + 0.5f * weather.mOblivionLighting.mExposure.w() * (weather.mSunColor * luminance);
-    }
-
     float WeatherManager::getSunVisibility() const
     {
         if (inTransition() && mTransitionFactor < mWeatherSettings[mNextWeather].mCloudsMaximumPercent)
@@ -1337,7 +1178,7 @@ namespace MWWorld
         state.mNextWeather = mNextWeather;
         state.mQueuedWeather = mQueuedWeather;
         state.mWeatherOverride = mWeatherOverride;
-        if (mNativeWeather)
+        if (mClimate)
             state.mWeatherIdentities = mWeatherIdentities;
 
         auto it = mRegions.begin();
@@ -1358,10 +1199,10 @@ namespace MWWorld
             ESM::WeatherState state;
             state.load(reader);
 
-            auto prepared = mNativeWeather
+            auto prepared = mClimate
                 ? prepareWeatherRestore(state, mWeatherSettings.size(), makeRegions(), mWeatherIdentities)
                 : PreparedWeatherRestore{ state, makeRegions() };
-            if (!mNativeWeather)
+            if (!mClimate)
                 for (const auto& [id, region] : state.mRegions)
                     if (auto found = prepared.mRegions.find(id); found != prepared.mRegions.end())
                         found->second = RegionWeather(region);
@@ -1405,35 +1246,8 @@ namespace MWWorld
     std::map<ESM::RefId, RegionWeather> WeatherManager::makeRegions() const
     {
         std::map<ESM::RefId, RegionWeather> regions;
-        if (mNativeWeather)
-        {
-            std::map<ESM::RefId, std::size_t> weatherIndices;
-            for (std::size_t i = 0; i < mWeatherSettings.size(); ++i)
-                weatherIndices[mWeatherSettings[i].mId] = i;
-            for (const ESM4::Climate& climate : mStore.get<ESM4::Climate>())
-            {
-                std::vector<std::uint8_t> chances(mWeatherSettings.size(), 0);
-                int total = 0;
-                for (const auto& value : climate.mWeather)
-                    total += std::max(0, value.mChance);
-                int assigned = 0;
-                std::size_t last = 0;
-                for (const auto& value : climate.mWeather)
-                {
-                    const auto found = weatherIndices.find(ESM::RefId(value.mWeather));
-                    if (found == weatherIndices.end() || total <= 0)
-                        continue;
-                    last = found->second;
-                    const int chance = std::clamp(value.mChance * 100 / total, 0, 100 - assigned);
-                    chances[last] = static_cast<std::uint8_t>(chance);
-                    assigned += chance;
-                }
-                if (assigned < 100 && !chances.empty())
-                    chances[last] = static_cast<std::uint8_t>(chances[last] + 100 - assigned);
-                regions.emplace(ESM::RefId(climate.mId), RegionWeather(std::move(chances)));
-            }
-            return regions;
-        }
+        if (mClimate)
+            return mClimate->mRegions(*this);
         for (const ESM::Region& region : mStore.get<ESM::Region>())
         {
             regions.insert(std::make_pair(region.mId, RegionWeather(region)));
@@ -1584,70 +1398,6 @@ namespace MWWorld
         };
     }
 
-    void WeatherManager::configureClimate(const ESM::RefId& climateId)
-    {
-        const ESM4::Climate* climate = mStore.get<ESM4::Climate>().search(climateId);
-        if (climate == nullptr)
-            return;
-        mSunriseTime = ESM4::Climate::decodeTime(climate->mTiming.mSunriseBegin);
-        mSunsetTime = ESM4::Climate::decodeTime(climate->mTiming.mSunsetBegin);
-        mSunriseDuration = ESM4::Climate::decodeTime(climate->mTiming.mSunriseEnd)
-            - ESM4::Climate::decodeTime(climate->mTiming.mSunriseBegin);
-        mSunsetDuration = ESM4::Climate::decodeTime(climate->mTiming.mSunsetEnd)
-            - ESM4::Climate::decodeTime(climate->mTiming.mSunsetBegin);
-        mTimeSettings.mNightEnd = mSunriseTime;
-        mTimeSettings.mDayStart = mSunriseTime + mSunriseDuration;
-        mTimeSettings.mDayEnd = mSunsetTime;
-        mTimeSettings.mNightStart = mSunsetTime + mSunsetDuration;
-        const WeatherSetting exact{ 0.f, 0.f, 0.f, 0.f };
-        for (const char* key : { "Sky", "Ambient", "Fog", "Sun" })
-            mTimeSettings.mSunriseTransitions[key] = exact;
-
-        auto correctTexture = [](std::string_view value) {
-            if (value.empty())
-                return VFS::Path::Normalized();
-            std::string path(value);
-            if (!VFS::Path::toNormalized(path).view().starts_with("textures/"))
-                path = "textures/" + path;
-            return VFS::Path::Normalized(std::move(path));
-        };
-        const VFS::Path::Normalized sun = correctTexture(climate->mSunTexture);
-        const VFS::Path::Normalized glare = correctTexture(climate->mSunGlareTexture);
-        const VFS::Path::Normalized stars = climate->mModel.empty()
-            ? VFS::Path::Normalized("meshes/sky/stars.nif")
-            : Misc::ResourceHelpers::correctMeshPath(climate->mModel.getNormalized());
-        if (mRendering)
-            mRendering->getSkyManager()->setNativeClimate(sun, glare, stars, climate->hasMasser(), climate->hasSecunda());
-        mMasser.setPhaseLength(climate->phaseLength());
-        mSecunda.setPhaseLength(climate->phaseLength());
-
-        Log(Debug::Info) << "M10 climate " << climate->mEditorId << ": sunrise=" << mSunriseTime << '-'
-                         << mTimeSettings.mDayStart << " sunset=" << mSunsetTime << '-'
-                         << mTimeSettings.mNightStart << " phase-days=" << climate->phaseLength() << " sun=" << sun
-                         << " glare=" << glare << " stars=" << stars << " moons=" << climate->hasMasser() << '/'
-                         << climate->hasSecunda();
-    }
-
-    ESM::RefId WeatherManager::getPlayerEnvironment() const
-    {
-        const MWWorld::ConstPtr player = MWMechanics::getPlayer();
-        if (!player.isInCell())
-            return {};
-        ESM::RefId climate = player.getCell()->getCell()->getClimate();
-        if (climate.empty())
-        {
-            const auto& climates = mStore.get<ESM4::Climate>();
-            const auto found = std::find_if(climates.begin(), climates.end(), [](const ESM4::Climate& value) {
-                return Misc::StringUtils::ciEqual(value.mEditorId, "DefaultClimate");
-            });
-            if (found != climates.end())
-                climate = ESM::RefId(found->mId);
-        }
-        if (!climate.empty() && !mRegions.contains(climate))
-            Log(Debug::Warning) << "M10 climate " << climate << " is not present in the imported climate map";
-        return mRegions.contains(climate) ? climate : ESM::RefId();
-    }
-
     inline void WeatherManager::regionalWeatherChanged(const ESM::RefId& regionID, RegionWeather& region)
     {
         // If the region is current, then add a weather transition for it.
@@ -1688,9 +1438,9 @@ namespace MWWorld
             return false;
         // A save restores the current region and its weather transition. Sky assets and
         // daylight timings still need to be configured when the player enters that region.
-        if (mNativeWeather && playerRegion != mConfiguredClimate)
+        if (mClimate && playerRegion != mConfiguredClimate)
         {
-            configureClimate(playerRegion);
+            mClimate->mConfigure(*this, playerRegion);
             mConfiguredClimate = playerRegion;
         }
         if (playerRegion == mCurrentRegion)
@@ -1710,8 +1460,8 @@ namespace MWWorld
             if (mTransitionFactor <= 0.0f)
             {
                 mCurrentWeather = mNextWeather;
-                if (mNativeWeather)
-                    Log(Debug::Info) << "M10 weather active: " << mWeatherSettings[mCurrentWeather].mName;
+                if (mClimate)
+                    mClimate->mActive(mWeatherSettings[mCurrentWeather]);
                 mNextWeather = mQueuedWeather;
                 mQueuedWeather = invalidWeatherID;
 
@@ -1744,19 +1494,19 @@ namespace MWWorld
             mNextWeather = invalidWeatherID;
             mQueuedWeather = invalidWeatherID;
             mFastForward = false;
-            if (mNativeWeather && mCurrentWeather != previousWeather)
-                Log(Debug::Info) << "M10 weather active: " << mWeatherSettings[mCurrentWeather].mName;
+            if (mClimate && mCurrentWeather != previousWeather)
+                mClimate->mActive(mWeatherSettings[mCurrentWeather]);
         }
     }
 
-    inline void WeatherManager::forceWeather(const int weatherID)
+    void WeatherManager::forceWeather(const int weatherID)
     {
         mTransitionFactor = 0.0f;
         mCurrentWeather = weatherID;
         mNextWeather = invalidWeatherID;
         mQueuedWeather = invalidWeatherID;
-        if (mNativeWeather && weatherID >= 0 && static_cast<std::size_t>(weatherID) < mWeatherSettings.size())
-            Log(Debug::Info) << "M10 weather active: " << mWeatherSettings[weatherID].mName;
+        if (mClimate && weatherID >= 0 && static_cast<std::size_t>(weatherID) < mWeatherSettings.size())
+            mClimate->mActive(mWeatherSettings[weatherID]);
     }
 
     inline bool WeatherManager::inTransition() const
@@ -1851,7 +1601,7 @@ namespace MWWorld
         mResult.mFogColor = current.mFogColor.getValue(gameHour, mTimeSettings, "Fog");
         mResult.mAmbientColor = current.mAmbientColor.getValue(gameHour, mTimeSettings, "Ambient");
         mResult.mSunColor = current.mSunColor.getValue(gameHour, mTimeSettings, "Sun");
-        if (mNativeWeather)
+        if (mClimate)
         {
             mResult.mCloudColor = current.mCloudColor.getValue(gameHour, mTimeSettings, "Sky");
             mResult.mUpperCloudColor = current.mUpperCloudColor.getValue(gameHour, mTimeSettings, "Sky");

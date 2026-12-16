@@ -95,6 +95,7 @@ TEST(GameSession, BindsContentServicesToTheSelectedProfile)
 {
     const auto base = OMW::makeSession(ESM::GameProfile::Morrowind)->contentSetup();
     EXPECT_EQ(base.mProfile, ESM::GameProfile::Morrowind);
+    EXPECT_EQ(base.mClimate, nullptr);
     EXPECT_EQ(base.mAfterContent, nullptr);
     EXPECT_EQ(base.mBeforeGlobals, nullptr);
     EXPECT_EQ(base.mAfterValidation, nullptr);
@@ -107,6 +108,7 @@ TEST(GameSession, BindsContentServicesToTheSelectedProfile)
     EXPECT_EQ(base.mNewGame.mAfterPlacement, nullptr);
     const auto game = OMW::makeSession(ESM::GameProfile::Oblivion)->contentSetup();
     EXPECT_EQ(game.mProfile, ESM::GameProfile::Oblivion);
+    EXPECT_NE(game.mClimate, nullptr);
     EXPECT_NE(game.mAfterContent, nullptr);
     EXPECT_NE(game.mBeforeGlobals, nullptr);
     EXPECT_NE(game.mAfterValidation, nullptr);

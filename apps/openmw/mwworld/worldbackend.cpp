@@ -91,7 +91,7 @@ namespace MWWorld
                 MWRender::RenderingManager::ResourceConfiguration::Reuse);
             mProjectiles = std::make_unique<ProjectileManager>(mRendering->getLightRoot()->asGroup(),
                 owner.mResourceSystem, mRendering.get(), mPhysics.get());
-            mWeather = std::make_unique<WeatherManager>(*mRendering, owner.mStore);
+            mWeather = std::make_unique<WeatherManager>(*mRendering, owner.mStore, owner.mContentSetup.mClimate);
             mScene = std::make_unique<Scene>(owner, *mRendering, mPhysics.get(), *mNavigator, owner.mContentSetup.mScene);
             mCandidateBindings.emplace(mViewer->captureBindings());
             restoreSelection();

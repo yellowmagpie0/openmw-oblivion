@@ -173,6 +173,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         scene/tes4hair.hpp
         scene/oblivionnpcanimation.cpp
         scene/oblivionnpcanimation.hpp
+        scene/climate.cpp
+        scene/climate.hpp
         scene/camera.cpp
         scene/catalog.cpp
         scene/idleresources.cpp

@@ -42,6 +42,7 @@ namespace MWWorld
 
     // Load stages run on the loading thread. Keep the session's new-game,
     // global initialization and reset policies for the lifetime of the world.
+    struct ClimateRules;
     struct SceneRules;
     struct BindingRules;
     struct VisualAbilityRules;
@@ -59,6 +60,7 @@ namespace MWWorld
         MWMechanics::PlaybackFactory mPlayback = nullptr;
         const VisualAbilityRules* mVisualAbilities = nullptr;
         const BindingRules* mBindings = nullptr;
+        const ClimateRules* mClimate = nullptr;
         const SceneRules* mScene = nullptr;
         bool mInitializeClimateBeforeSky = false;
         void (*mPreparePhysics)(World&, MWPhysics::PhysicsSystem&) = nullptr;

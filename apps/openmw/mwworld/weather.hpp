@@ -343,17 +343,28 @@ namespace MWWorld
         std::size_t weatherCount, std::map<ESM::RefId, RegionWeather> regions,
         std::span<const ESM::FormKey> identities = {});
 
-    float oblivionExteriorIllumination(const MWRender::WeatherResult& weather);
+    class WeatherManager;
+    struct ClimateRules
+    {
+        bool (*mAvailable)(const ESMStore&);
+        void (*mInitialize)(WeatherManager&);
+        std::map<ESM::RefId, RegionWeather> (*mRegions)(const WeatherManager&);
+        void (*mConfigure)(WeatherManager&, const ESM::RefId&);
+        ESM::RefId (*mEnvironment)(const WeatherManager&);
+        osg::Vec4f (*mLighting)(const MWRender::WeatherResult&, MWRender::RenderingManager&);
+        void (*mActive)(const Weather&);
+    };
 
     /// Interface for weather settings
     class WeatherManager
     {
     public:
+        struct Game;
         // Have to pass fallback and Store, can't use singleton since World isn't fully constructed yet at the time
-        WeatherManager(MWRender::RenderingManager& rendering, MWWorld::ESMStore& store);
+        WeatherManager(MWRender::RenderingManager& rendering, MWWorld::ESMStore& store, const ClimateRules* rules = nullptr);
         // State preparation, installation and persistence need no scene renderer.
         // Frame updates still require the rendering constructor above.
-        explicit WeatherManager(MWWorld::ESMStore& store);
+        explicit WeatherManager(MWWorld::ESMStore& store, const ClimateRules* rules = nullptr);
         ~WeatherManager();
         // Prepared callbacks retain this owner's address and lifetime identity.
         WeatherManager(const WeatherManager&) = delete;
@@ -422,7 +433,7 @@ namespace MWWorld
 
         float getSunVisibility() const;
 
-        float getOblivionExteriorIllumination() const { return oblivionExteriorIllumination(mResult); }
+        const MWRender::WeatherResult& result() const { return mResult; }
 
         std::vector<Moon> getCurrentMoons(const TimeStamp& time) const;
 
@@ -438,7 +449,7 @@ namespace MWWorld
 
     private:
         MWWorld::ESMStore& mStore;
-        WeatherManager(MWWorld::ESMStore& store, MWRender::RenderingManager* rendering);
+        WeatherManager(MWWorld::ESMStore& store, MWRender::RenderingManager* rendering, const ClimateRules* rules);
 
         MWRender::RenderingManager* mRendering;
         float mSunriseTime;
@@ -480,7 +491,7 @@ namespace MWWorld
         int mNextWeather;
         int mQueuedWeather;
         std::map<ESM::RefId, RegionWeather> mRegions;
-        bool mNativeWeather = false;
+        const ClimateRules* mClimate = nullptr;
         std::vector<ESM::FormKey> mWeatherIdentities;
         bool mWeatherOverride = false;
         MWRender::WeatherResult mResult;
@@ -498,8 +509,6 @@ namespace MWWorld
         void applyRestore(PreparedWeatherRestore& prepared);
         const std::shared_ptr<const char> mRestoreIdentity = std::make_shared<const char>();
         std::uint64_t mRestoreGeneration = 0;
-        void configureClimate(const ESM::RefId& climateId);
-        ESM::RefId getPlayerEnvironment() const;
 
         void regionalWeatherChanged(const ESM::RefId& regionID, RegionWeather& region);
         bool updateWeatherTime();

@@ -1,3 +1,4 @@
+#include <games/oblivion/scene/climate.hpp>
 #include <gtest/gtest.h>
 
 #include <cmath>
@@ -143,7 +144,7 @@ namespace MWWorld
         TEST(MWWorldWeatherTest, managerPreparedRestoreOwnsStateAndCopiedHandlesInstallOnceAfterExactlyOneClear)
         {
             WeatherManagerFixture fixture;
-            WeatherManager manager(fixture.mStore);
+            WeatherManager manager(fixture.mStore, &climateRules());
             const auto before = fixture.capture(manager);
             auto incoming = fixture.incoming(manager);
             auto install = manager.prepareRead(incoming);
@@ -172,7 +173,7 @@ namespace MWWorld
             fixture.mStore.getWritable<ESM4::Climate>().insertStatic(
                 climate, ESM::FormKey::content("weather.esm", 0x301));
             const ESM::RefId region(climate.mId);
-            WeatherManager manager(fixture.mStore);
+            WeatherManager manager(fixture.mStore, &climateRules());
             auto incoming = fixture.incoming(manager);
             incoming.mCurrentRegion = region;
             incoming.mWeatherOverride = false;
@@ -188,7 +189,7 @@ namespace MWWorld
         TEST(MWWorldWeatherTest, managerDiscardedAndRejectedPreparationLeaveOutgoingStateUntouched)
         {
             WeatherManagerFixture fixture;
-            WeatherManager manager(fixture.mStore);
+            WeatherManager manager(fixture.mStore, &climateRules());
             const auto before = fixture.capture(manager);
             { auto cancelled = manager.prepareRead(fixture.incoming(manager)); }
             EXPECT_EQ(fixture.capture(manager), before);
@@ -205,7 +206,7 @@ namespace MWWorld
         TEST(MWWorldWeatherTest, managerExtraClearAndCompetingPlansCannotReplayOrOverwriteInstalledState)
         {
             WeatherManagerFixture fixture;
-            WeatherManager manager(fixture.mStore);
+            WeatherManager manager(fixture.mStore, &climateRules());
             auto stale = manager.prepareRead(fixture.incoming(manager));
             auto staleCopy = stale;
             manager.clear(); manager.clear();
@@ -229,13 +230,13 @@ namespace MWWorld
             static_assert(!std::is_move_constructible_v<WeatherManager>);
             static_assert(!std::is_move_assignable_v<WeatherManager>);
             WeatherManagerFixture fixture;
-            auto manager = std::make_unique<WeatherManager>(fixture.mStore);
+            auto manager = std::make_unique<WeatherManager>(fixture.mStore, &climateRules());
             auto install = manager->prepareRead(fixture.incoming(*manager));
             auto copy = install;
             manager->clear();
             manager.reset();
             EXPECT_FALSE(install()); EXPECT_FALSE(copy());
-            manager = std::make_unique<WeatherManager>(fixture.mStore);
+            manager = std::make_unique<WeatherManager>(fixture.mStore, &climateRules());
             manager->clear();
             const auto before = fixture.capture(*manager);
             EXPECT_FALSE(install()); EXPECT_FALSE(copy());
@@ -245,7 +246,7 @@ namespace MWWorld
         TEST(MWWorldWeatherTest, managerDirectRecordRestoreInvalidatesPreparedHandlesAndRequiresRendererForFrames)
         {
             WeatherManagerFixture fixture;
-            WeatherManager manager(fixture.mStore);
+            WeatherManager manager(fixture.mStore, &climateRules());
             auto incoming = fixture.incoming(manager);
             auto stale = manager.prepareRead(incoming);
             // A direct restore must invalidate this handle without acting as its requested clear.
@@ -266,7 +267,7 @@ namespace MWWorld
         TEST(MWWorldWeatherTest, managerPublicationCannotActAsTheClearRequestedByANewerPreparedPlan)
         {
             WeatherManagerFixture fixture;
-            WeatherManager manager(fixture.mStore);
+            WeatherManager manager(fixture.mStore, &climateRules());
             auto selected = manager.prepareRead(fixture.incoming(manager));
             manager.clear();
             auto incoming = fixture.incoming(manager);

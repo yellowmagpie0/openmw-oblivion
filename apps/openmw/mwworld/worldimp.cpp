@@ -342,7 +342,7 @@ namespace MWWorld
             mRendering->getLightRoot()->asGroup(), mResourceSystem, mRendering.get(), mPhysics.get());
         mRendering->preloadCommonAssets();
 
-        mWeatherManager = std::make_unique<MWWorld::WeatherManager>(*mRendering, mStore);
+        mWeatherManager = std::make_unique<MWWorld::WeatherManager>(*mRendering, mStore, mContentSetup.mClimate);
 
         mWorldScene = std::make_unique<Scene>(*this, *mRendering.get(), mPhysics.get(), *mNavigator, mContentSetup.mScene);
         rememberBackendConfiguration(maxRecastLogLevel, viewer, rootNode, workQueue, unrefQueue);
@@ -380,7 +380,7 @@ namespace MWWorld
         // we don't want old weather to persist on a new game
         // Note that if reset later, the initial ChangeWeather that the chargen script calls will be lost.
         mWeatherManager.reset();
-        mWeatherManager = std::make_unique<MWWorld::WeatherManager>(*mRendering.get(), mStore);
+        mWeatherManager = std::make_unique<MWWorld::WeatherManager>(*mRendering.get(), mStore, mContentSetup.mClimate);
 
         if (!bypass)
         {
