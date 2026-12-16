@@ -183,7 +183,7 @@ namespace MWWorld
         // supplies moonlight at night. Match the renderer's sunlight dimmer.
         const osg::Vec4f luminance(0.2126f, 0.7152f, 0.0722f, 0.f);
         return weather.mAmbientColor * luminance
-            + 0.5f * weather.mHdrLighting.mExposure.w() * (weather.mSunColor * luminance);
+            + 0.5f * weather.mAtmosphere.mHdrLighting.mExposure.w() * (weather.mSunColor * luminance);
     }
 
     bool WeatherManager::Overrides::forceWeatherOverride(
@@ -234,6 +234,36 @@ namespace MWWorld
         if (found != mManager.mRegions.end())
             mManager.addWeatherTransition(found->second.getWeather());
         Log(Debug::Info) << "M10 weather override released: environment=" << mManager.mCurrentRegion;
+    }
+
+    void sampleAtmosphere(MWRender::Atmosphere& result, const Weather& current, const Weather* next, float factor,
+        float hour, const TimeOfDaySettings& settings)
+    {
+        const auto sample = [&](auto field, const std::string& type) {
+            const auto value = (current.*field).getValue(hour, settings, type);
+            return next ? lerp(value, (next->*field).getValue(hour, settings, type), factor) : value;
+        };
+        result.mCloudColor = sample(&Weather::mCloudColor, "Sky");
+        result.mUpperCloudColor = sample(&Weather::mUpperCloudColor, "Sky");
+        result.mLowerSkyColor = sample(&Weather::mLowerSkyColor, "Sky");
+        result.mHorizonColor = sample(&Weather::mHorizonColor, "Sky");
+        result.mFogNear = sample(&Weather::mFogNear, "Fog");
+        result.mFogFar = sample(&Weather::mFogFar, "Fog");
+        result.mUseExactFog = current.mUseExactFog && (!next || next->mUseExactFog);
+        result.mUpperCloudTexture = current.mUpperCloudTexture;
+        if (next)
+        {
+            result.mNextUpperCloudTexture = next->mUpperCloudTexture;
+            result.mUpperCloudSpeed = lerp(current.mUpperCloudSpeed, next->mUpperCloudSpeed, factor);
+            result.mHdrLighting.mBloom = lerp(current.mHdrLighting.mBloom, next->mHdrLighting.mBloom, factor);
+            result.mHdrLighting.mExposure = lerp(current.mHdrLighting.mExposure, next->mHdrLighting.mExposure, factor);
+        }
+        else
+        {
+            result.mNextUpperCloudTexture.clear();
+            result.mUpperCloudSpeed = current.mUpperCloudSpeed;
+            result.mHdrLighting = current.mHdrLighting;
+        }
     }
 
     struct WeatherManager::Game
@@ -369,13 +399,16 @@ namespace MWWorld
                     SceneUtil::colourFromRGBA(water->mData.mDeepColor));
         }
 
-        static osg::Vec4f lighting(const MWRender::WeatherResult& result, MWRender::RenderingManager& rendering)
+        static osg::Vec4f lighting(WeatherManager& self, float hour, MWRender::RenderingManager& rendering)
         {
+            auto& result = self.mResult;
+            sampleAtmosphere(result.mAtmosphere, self.getWeather(), self.getNextWeather(),
+                1.f - self.getTransitionFactor(), hour, self.mTimeSettings);
             auto sunlight = result.mSunColor;
-            const auto& hdr = result.mHdrLighting;
+            const auto& hdr = result.mAtmosphere.mHdrLighting;
             const float cloudCover = lerp(result.mCloudTexture.empty() ? 0.f : 1.f,
                 result.mNextCloudTexture.empty() ? 0.f : 1.f, std::clamp(result.mCloudBlendFactor, 0.f, 1.f));
-            const auto windowSky = lerp(result.mLowerSkyColor, result.mCloudColor, 0.5f * cloudCover);
+            const auto windowSky = lerp(result.mAtmosphere.mLowerSkyColor, result.mAtmosphere.mCloudColor, 0.5f * cloudCover);
             sunlight *= hdr.mExposure.w();
             sunlight.a() = result.mSunColor.a();
 

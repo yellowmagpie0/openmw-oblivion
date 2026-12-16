@@ -974,8 +974,10 @@ namespace MWWorld
         rendering.getSkyManager()->setMasserState(mMasser.calculateState(time));
         rendering.getSkyManager()->setSecundaState(mSecunda.calculateState(time));
 
-        if (mResult.mUseExactFog)
-            rendering.configureFogExact(mResult.mFogNear, mResult.mFogFar, mResult.mFogColor);
+        const auto sunlight = mClimate ? mClimate->mLighting(*this, time.getHour(), rendering) : mResult.mSunColor;
+        const auto& atmosphere = mResult.mAtmosphere;
+        if (atmosphere.mUseExactFog)
+            rendering.configureFogExact(atmosphere.mFogNear, atmosphere.mFogFar, mResult.mFogColor);
         else
             rendering.configureFog(
                 mResult.mFogDepth, underwaterFog, mResult.mDLFogFactor, mResult.mDLFogOffset / 100.0f, mResult.mFogColor);
@@ -983,9 +985,6 @@ namespace MWWorld
         if (mConfigureUnderwaterFog)
             mConfigureUnderwaterFog(mStore, rendering, player.getCell()->getCell()->getWaterType());
         rendering.setAmbientColour(mResult.mAmbientColor);
-        auto sunlight = mResult.mSunColor;
-        if (mClimate)
-            sunlight = mClimate->mLighting(mResult, rendering);
         rendering.setSunColour(sunlight, sunlight, mResult.mGlareView * glareFade);
 
         rendering.getSkyManager()->setWeather(mResult);
@@ -1379,16 +1378,12 @@ namespace MWWorld
         const Weather& current = mWeatherSettings[weatherID];
 
         mResult.mCloudTexture = current.mCloudTexture;
-        mResult.mUpperCloudTexture = current.mUpperCloudTexture;
-        mResult.mNextUpperCloudTexture.clear();
-        mResult.mUpperCloudSpeed = current.mUpperCloudSpeed;
         mResult.mCloudBlendFactor = 0;
         mResult.mNextWindSpeed = 0;
         mResult.mWindSpeed = mResult.mCurrentWindSpeed = calculateWindSpeed(weatherID, mWindSpeed);
         mResult.mBaseWindSpeed = mWeatherSettings[weatherID].mWindSpeed;
 
         mResult.mCloudSpeed = current.mCloudSpeed;
-        mResult.mHdrLighting = current.mHdrLighting;
         mResult.mGlareView = current.mGlareView;
         mResult.mAmbientLoopSoundID = current.mAmbientLoopSoundID;
         mResult.mRainLoopSoundID = current.mRainLoopSoundID;
@@ -1412,19 +1407,9 @@ namespace MWWorld
                 > mTimeSettings.mNightStart + mTimeSettings.mStarsPostSunsetStart - mTimeSettings.mStarsFadingDuration);
 
         mResult.mFogDepth = current.mLandFogDepth.getValue(gameHour, mTimeSettings, "Fog");
-        mResult.mFogNear = current.mFogNear.getValue(gameHour, mTimeSettings, "Fog");
-        mResult.mFogFar = current.mFogFar.getValue(gameHour, mTimeSettings, "Fog");
-        mResult.mUseExactFog = current.mUseExactFog;
         mResult.mFogColor = current.mFogColor.getValue(gameHour, mTimeSettings, "Fog");
         mResult.mAmbientColor = current.mAmbientColor.getValue(gameHour, mTimeSettings, "Ambient");
         mResult.mSunColor = current.mSunColor.getValue(gameHour, mTimeSettings, "Sun");
-        if (mClimate)
-        {
-            mResult.mCloudColor = current.mCloudColor.getValue(gameHour, mTimeSettings, "Sky");
-            mResult.mUpperCloudColor = current.mUpperCloudColor.getValue(gameHour, mTimeSettings, "Sky");
-            mResult.mLowerSkyColor = current.mLowerSkyColor.getValue(gameHour, mTimeSettings, "Sky");
-            mResult.mHorizonColor = current.mHorizonColor.getValue(gameHour, mTimeSettings, "Sky");
-        }
         mResult.mSkyColor = current.mSkyColor.getValue(gameHour, mTimeSettings, "Sky");
         mResult.mNightFade = mNightFade.getValue(gameHour, mTimeSettings, "Stars");
         mResult.mDLFogFactor = current.mDL.FogFactor;
@@ -1484,13 +1469,6 @@ namespace MWWorld
 
         mResult.mCloudTexture = current.mCloudTexture;
         mResult.mNextCloudTexture = other.mCloudTexture;
-        mResult.mUpperCloudTexture = current.mUpperCloudTexture;
-        mResult.mNextUpperCloudTexture = other.mUpperCloudTexture;
-        mResult.mUpperCloudSpeed = lerp(current.mUpperCloudSpeed, other.mUpperCloudSpeed, factor);
-        mResult.mCloudColor = lerp(current.mCloudColor, other.mCloudColor, factor);
-        mResult.mUpperCloudColor = lerp(current.mUpperCloudColor, other.mUpperCloudColor, factor);
-        mResult.mLowerSkyColor = lerp(current.mLowerSkyColor, other.mLowerSkyColor, factor);
-        mResult.mHorizonColor = lerp(current.mHorizonColor, other.mHorizonColor, factor);
         mResult.mCloudBlendFactor = mWeatherSettings[mNextWeather].cloudBlendFactor(factor);
 
         mResult.mFogColor = lerp(current.mFogColor, other.mFogColor, factor);
@@ -1500,9 +1478,6 @@ namespace MWWorld
         mResult.mAmbientColor = lerp(current.mAmbientColor, other.mAmbientColor, factor);
         mResult.mSunDiscColor = lerp(current.mSunDiscColor, other.mSunDiscColor, factor);
         mResult.mFogDepth = lerp(current.mFogDepth, other.mFogDepth, factor);
-        mResult.mFogNear = lerp(current.mFogNear, other.mFogNear, factor);
-        mResult.mFogFar = lerp(current.mFogFar, other.mFogFar, factor);
-        mResult.mUseExactFog = current.mUseExactFog && other.mUseExactFog;
         mResult.mDLFogFactor = lerp(current.mDLFogFactor, other.mDLFogFactor, factor);
         mResult.mDLFogOffset = lerp(current.mDLFogOffset, other.mDLFogOffset, factor);
 
@@ -1512,10 +1487,6 @@ namespace MWWorld
 
         mResult.mWindSpeed = lerp(mResult.mCurrentWindSpeed, mResult.mNextWindSpeed, factor);
         mResult.mCloudSpeed = lerp(current.mCloudSpeed, other.mCloudSpeed, factor);
-        mResult.mHdrLighting.mBloom
-            = lerp(current.mHdrLighting.mBloom, other.mHdrLighting.mBloom, factor);
-        mResult.mHdrLighting.mExposure
-            = lerp(current.mHdrLighting.mExposure, other.mHdrLighting.mExposure, factor);
         mResult.mGlareView = lerp(current.mGlareView, other.mGlareView, factor);
         mResult.mNightFade = lerp(current.mNightFade, other.mNightFade, factor);
 

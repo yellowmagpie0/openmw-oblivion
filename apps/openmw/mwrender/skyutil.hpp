@@ -34,14 +34,24 @@ namespace MWRender
         osg::Vec4f mExposure{}; // target, upper clamp, adaptation speed, sunlight dimmer
     };
 
-    struct WeatherResult
+    // Optional layered sky and distance-based fog, sampled by the content profile.
+    struct Atmosphere
     {
-        std::string mCloudTexture;
-        std::string mNextCloudTexture;
         std::string mUpperCloudTexture;
         std::string mNextUpperCloudTexture;
         float mUpperCloudSpeed = 0.f;
         osg::Vec4f mCloudColor, mUpperCloudColor, mLowerSkyColor, mHorizonColor;
+        float mFogNear = 0.f;
+        float mFogFar = 0.f;
+        bool mUseExactFog = false;
+
+        HdrLighting mHdrLighting;
+    };
+
+    struct WeatherResult
+    {
+        std::string mCloudTexture;
+        std::string mNextCloudTexture;
         float mCloudBlendFactor;
 
         osg::Vec4f mFogColor;
@@ -57,9 +67,6 @@ namespace MWRender
         osg::Vec4f mSunDiscColor;
 
         float mFogDepth;
-        float mFogNear = 0.f;
-        float mFogFar = 0.f;
-        bool mUseExactFog = false;
 
         float mDLFogFactor;
         float mDLFogOffset;
@@ -71,7 +78,6 @@ namespace MWRender
 
         float mCloudSpeed;
 
-        HdrLighting mHdrLighting;
         float mGlareView;
 
         bool mNight; // use night skybox
@@ -96,6 +102,7 @@ namespace MWRender
 
         osg::Vec3f mStormDirection;
         osg::Vec3f mNextStormDirection;
+        Atmosphere mAtmosphere;
     };
 
     struct MoonState

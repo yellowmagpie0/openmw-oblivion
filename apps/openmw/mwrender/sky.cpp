@@ -855,16 +855,16 @@ namespace MWRender
         mNextCloudMesh->setNodeMask(mCloudBlendFactor > 0.f ? ~0u : 0);
         if (mUpperCloudUpdater)
         {
-            updateCloud(mUpperClouds, weather.mUpperCloudTexture, *mUpperCloudUpdater);
-            updateCloud(mNextUpperClouds, weather.mNextUpperCloudTexture, *mNextUpperCloudUpdater);
+            updateCloud(mUpperClouds, weather.mAtmosphere.mUpperCloudTexture, *mUpperCloudUpdater);
+            updateCloud(mNextUpperClouds, weather.mAtmosphere.mNextUpperCloudTexture, *mNextUpperCloudUpdater);
             mUpperCloudUpdater->setOpacity(mUpperClouds.empty() ? 0.f : 1.f - mCloudBlendFactor);
             mNextUpperCloudUpdater->setOpacity(mNextUpperClouds.empty() ? 0.f : mCloudBlendFactor);
-            mUpperCloudUpdater->setEmissionColor(weather.mUpperCloudColor);
-            mNextUpperCloudUpdater->setEmissionColor(weather.mUpperCloudColor);
-            mCloudUpdater->setEmissionColor(weather.mCloudColor);
-            mNextCloudUpdater->setEmissionColor(weather.mCloudColor);
-            mAtmosphereUpdater->setSkyGradient(weather.mLowerSkyColor, weather.mHorizonColor);
-            mUpperCloudSpeed = weather.mUpperCloudSpeed;
+            mUpperCloudUpdater->setEmissionColor(weather.mAtmosphere.mUpperCloudColor);
+            mNextUpperCloudUpdater->setEmissionColor(weather.mAtmosphere.mUpperCloudColor);
+            mCloudUpdater->setEmissionColor(weather.mAtmosphere.mCloudColor);
+            mNextCloudUpdater->setEmissionColor(weather.mAtmosphere.mCloudColor);
+            mAtmosphereUpdater->setSkyGradient(weather.mAtmosphere.mLowerSkyColor, weather.mAtmosphere.mHorizonColor);
+            mUpperCloudSpeed = weather.mAtmosphere.mUpperCloudSpeed;
         }
         else if (mCloudColour != weather.mFogColor)
         {

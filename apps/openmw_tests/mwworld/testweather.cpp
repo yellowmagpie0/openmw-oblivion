@@ -35,7 +35,7 @@ namespace MWWorld
             MWRender::WeatherResult weather{};
             weather.mAmbientColor = osg::Vec4f(26, 31, 49, 255) / 255.f;
             weather.mSunColor = osg::Vec4f(53, 70, 96, 255) / 255.f;
-            weather.mHdrLighting.mExposure.w() = 1.3f;
+            weather.mAtmosphere.mHdrLighting.mExposure.w() = 1.3f;
             ESM4::NativeDetectionInput input{};
             input.mExterior = true;
             input.mLineOfSight = true;
@@ -49,7 +49,7 @@ namespace MWWorld
             input.mLineOfSight = false;
             EXPECT_LE(awareness(), 0);
             input.mLineOfSight = true;
-            weather.mHdrLighting.mExposure.w() = 0;
+            weather.mAtmosphere.mHdrLighting.mExposure.w() = 0;
             EXPECT_LE(awareness(), 0);
         }
 
@@ -418,6 +418,31 @@ namespace MWWorld
             const Weather rainy(native, 1);
             EXPECT_EQ(rainy.mHdrLighting.mBloom, osg::Vec4f(0.275f, 2.f, 8.f, 3.f));
             EXPECT_EQ(rainy.mHdrLighting.mExposure, osg::Vec4f(1.2f, 1.1f, 0.5f, 0.6f));
+        }
+
+        TEST(MWWorldWeatherTest, atmosphereBlendsFogAndLightingAndClearsTheSecondLayer)
+        {
+            ESM4::Weather record{};
+            Weather first(record, 0);
+            Weather second(record, 1);
+            first.mFogNear = { 100.f, 100.f, 100.f, 100.f };
+            second.mFogNear = { 300.f, 300.f, 300.f, 300.f };
+            first.mUpperCloudTexture = "a";
+            second.mUpperCloudTexture = "b";
+            first.mHdrLighting.mBloom.x() = 1.f;
+            second.mHdrLighting.mBloom.x() = 3.f;
+            TimeOfDaySettings settings{};
+            MWRender::Atmosphere result;
+            sampleAtmosphere(result, first, &second, 0.25f, 12.f, settings);
+            EXPECT_EQ(result.mUpperCloudTexture, "a");
+            EXPECT_EQ(result.mNextUpperCloudTexture, "b");
+            EXPECT_FLOAT_EQ(result.mFogNear, 150.f);
+            EXPECT_FLOAT_EQ(result.mHdrLighting.mBloom.x(), 1.5f);
+            sampleAtmosphere(result, second, nullptr, 0.f, 12.f, settings);
+            EXPECT_EQ(result.mUpperCloudTexture, "b");
+            EXPECT_TRUE(result.mNextUpperCloudTexture.empty());
+            EXPECT_FLOAT_EQ(result.mFogNear, 300.f);
+            EXPECT_FLOAT_EQ(result.mHdrLighting.mBloom.x(), 3.f);
         }
 
         TEST(MWWorldWeatherTest, nativeWeatherRestoreStagesFreshRegionsAndChecksConsumedIndexDomains)

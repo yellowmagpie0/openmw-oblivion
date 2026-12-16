@@ -13,6 +13,8 @@ namespace MWWorld
         void releaseWeatherOverride();
     };
 
+    void sampleAtmosphere(MWRender::Atmosphere& result, const Weather& current, const Weather* next, float factor,
+        float hour, const TimeOfDaySettings& settings);
     const ClimateRules& climateRules();
     float oblivionExteriorIllumination(const MWRender::WeatherResult& weather);
 }
