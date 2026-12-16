@@ -5586,6 +5586,11 @@ namespace MWMechanics
         if (from == mUnloadedLocationByReference.end())
             return false;
         const auto& door = mUnloadedLocations[from->second];
+        // An earlier package may have brought the escort through this
+        // same pair to meet the player. On the return trip the player
+        // on the other side is ahead, so let the planned crossing run.
+        if (!state.mDoor.isNull() && state.mDoor == door.mTeleportDoor)
+            return false;
         const auto to = mUnloadedLocationByReference.find(door.mTeleportDoor);
         return to != mUnloadedLocationByReference.end() && sameSpace(door.mCell, playerCell)
             && sameSpace(mUnloadedLocations[to->second].mCell, state.mCell);

@@ -4986,6 +4986,48 @@ TEST(OblivionConversation, FindStopsWithinAuthoredRangeBeforeWalkingIntoMovingPa
     }
 }
 
+TEST(OblivionTutorialDoor, EscortReturnsThroughPreviousDoorWhenPlayerCrossesFirst)
+{
+    MWClass::ESM4Door::registerSelf();
+    const auto escort = record(ESM4::REC_PACK, 0xd60,
+        sub(ESM::fourCC("PKDT"), bytes(4u) + std::string{char(2), char(0), char(0), char(0)})
+        + sub(ESM::fourCC("PSDT"), std::string{char(0xff), char(0xff), char(0), char(0xff)} + bytes(0u))
+        + sub(ESM::fourCC("PLDT"), bytes(0u) + bytes(0xd03u) + bytes(0u))
+        + sub(ESM::fourCC("PTDT"), bytes(0u) + bytes(0x14u) + bytes(350u)));
+    SwitchFixture f(true, false, sameCellTeleportRecords(true, true) + escort, 9, false);
+    auto& world = f.mFixture.mWorld;
+    auto pack = *world.getStore().search<ESM4::AIPackage>(key(0xd60));
+    pack.mTargetData.mReferenceKey = ESM::FormKey::dynamic("player", 1);
+    world.getStore().getWritable<ESM4::AIPackage>().insertStatic(pack, key(0xd60));
+    auto& ai = *MWMechanics::packageService(world);
+    const auto actor = f.mActor.getCellRef().getFormKey();
+    ASSERT_TRUE(ai.addScriptPackage(f.mActor, key(0xd60)));
+    world.getWorldModel().deregisterLiveCellRef(*f.mActor.mRef);
+    for (int i = 0; i < 8 && ai.state(actor)->mPhase != ESM4::PackagePhase::Path; ++i)
+        ai.updateUnloaded(.25f);
+    ASSERT_EQ(ai.state(actor)->mDoor, key(0xd01));
+    // The previous package brought the escort into the starting room.
+    auto saved = f.capture();
+    auto row = std::ranges::find(saved.mActorAi, actor, &ESM4::RuntimeActorAiState::mActor);
+    ASSERT_NE(row, saved.mActorAi.end());
+    row->mLastTransitionDoor = key(0xd02);
+    row->mTransitionGeneration = 1;
+    const ESM::FormKeyResolver ids(world.getContentFiles());
+    world.getPlayer().setCell(&world.getWorldModel().getCell(ESM::RefId(*ids.toFormId(key(0xd06)))));
+    ai.restore(ESM4::RuntimeState::deserializeBinary(saved.serializeBinary()));
+    for (int i = 0; i < 80 && ai.state(actor)->mCell == key(0xb04); ++i)
+        ai.updateUnloaded(.25f);
+    ASSERT_EQ(ai.state(actor)->mCell, key(0xd06));
+    EXPECT_EQ(ai.state(actor)->mLastTransitionDoor, key(0xd01));
+
+    // When the player is behind, the escort must still wait at the landing.
+    world.getPlayer().setCell(f.mSwitch.getCell());
+    for (int i = 0; i < 12; ++i)
+        ai.updateUnloaded(.25f);
+    EXPECT_FLOAT_EQ(ai.state(actor)->mLastValidPosition.pos[0], 1024);
+    EXPECT_TRUE(f.capture().mPendingPackageDone.empty());
+}
+
 TEST(OblivionTutorialDoor, ForeignCellTeleportUsesFloorApproachAndFinishesOnlyAtDestinationAfterRestore)
 {
     for (bool shifted : {false,true})

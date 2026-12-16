@@ -90,3 +90,11 @@ Resumed from wheel02 Fourth (`aeb4d9d71bcf1e5d93d574f21506a22b6406230f8eedbeb590
 Bendu left through Fathis Ules’s basement and returned to the University. The cipher verifier passed with Hint, Cipher and the route log covering both 24-hour waits. The intermediate stage 92 check passed on HintTwo. At the palace an early activation left the quest at 93. After a ten-hour wait and the remaining minutes in real time, the map lit up. The noon verifier passed on Night, Glowing, Shrine and the route log. Reading it advanced 95 and 100 once, raised Fame to 5 and started Dagon Shrine. Local index.html includes both views of the inscription.
 
 Resume at wheel02 Shrine (`fe3101409ce62ad6046dc2859702f052c42a46a3bf3ceda0245c8d6dc86ba7e0`). Travel via Cheydinhal to Lake Arrius, MQ06 stage 10.
+
+## Lake Arrius and Harrow
+
+Travelled via Cheydinhal, climbed to the lake and gave the password. The passage verifier passed with wheel02 BeforeLake, Password, Harrow and the journey and gate log. After surrendering the gear, Bendu passed through door 090871 first. Harrow waited indefinitely with the gear behind a locked return door. The greeting package had brought him through 022c69 in the opposite direction. Reloading wheel02 Missing on the old build in harrow01 reproduced the stall.
+
+When the active route returns through the previous door pair, let the escort follow. The two-room regression failed in the original door suite and passed after the change, including waiting at the landing when the player is behind. All 2,497 engine tests passed in harrowfix01. On the same Missing save Harrow crossed and the transfer check passed in harrow02 Recovered. Replaying from before surrender in harrow03, Bendu again crossed both doors first. Harrow followed after 18 and 48 seconds respectively. The escort verifier passed with wheel02 Harrow, harrow03 Initiate, Escort and console.log.
+
+Resume at harrow03 Escort (`3e97ebfcfadedc9bc7617364e0eb3caedf709f27da94313030b7dcd93c08b168`) in the shrine at stage 40. Follow Harrow to the sermon.
