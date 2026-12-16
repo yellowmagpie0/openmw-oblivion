@@ -169,6 +169,33 @@ namespace MWWorld
             OblivionProfileServices::prepareActorInventory(mStore, resolver, inventory));
     }
 
+    bool World::initializeOblivionPlayerActor()
+    {
+        if (!getOblivionCombatService() || !mPlayer)
+            return false;
+        ESM4::RuntimeReferenceState* reference = nullptr;
+        if (activeSnapshot())
+            for (auto& saved : activeSnapshot()->mReferences)
+                if (saved.mKey == ESM::FormKey::dynamic("player", 1))
+                {
+                    reference = &saved;
+                    break;
+                }
+        const auto marker = findLegacyDeathMarker(reference);
+        std::optional<bool> legacyDead;
+        if (marker)
+        {
+            const auto* dead = std::get_if<bool>(&(*marker)->second);
+            if (!dead)
+                throw std::invalid_argument("invalid legacy native Player death marker");
+            legacyDead = *dead;
+        }
+        getOblivionCombatService()->initializePlayerActor(*mPlayer, mStore, legacyDead);
+        if (marker)
+            reference->mCustomState.erase(*marker);
+        return true;
+    }
+
     bool World::initializeOblivionNonPlayerActor(const Ptr& actor, ESM4::ActorValueProcess process, bool activate)
     {
         if (!getOblivionCombatService() || actor.isEmpty())
