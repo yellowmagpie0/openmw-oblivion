@@ -1,7 +1,7 @@
 #ifndef OPENMW_MWWORLD_SCRIPTRUNTIME_H
 #define OPENMW_MWWORLD_SCRIPTRUNTIME_H
 
-#include "oblivionmaptravel.hpp"
+#include <map>
 #include "ptr.hpp"
 
 #include <components/esm4/runtimestate.hpp>
@@ -57,7 +57,7 @@ namespace MWWorld
         virtual std::unique_ptr<PreparedItemScriptTransfer> prepareItemScriptTransfer(
             const ESM::FormKey& base, const ESM::FormKey& from, const ESM::FormKey& to,
             bool initializeStateless = false) = 0;
-        virtual MapMarkerReveals revealedMapMarkers() const = 0;
+        virtual std::map<ESM::FormKey, std::uint8_t> revealedMapMarkers() const = 0;
         virtual const ESM4::Reference* resolveRandomOblivionGate(const ESM4::Reference& entrance) = 0;
         virtual bool isScriptActivating(const ESM::FormKey& key) const = 0;
         virtual bool supportsStartFinishEffect(const ESM::FormKey& script) const = 0;

@@ -38,8 +38,7 @@
 
 #include "../mwmechanics/oblivioncombat.hpp"
 
-#include "../mwworld/oblivionmaptravel.hpp"
-#include "../mwworld/scriptruntime.hpp"
+#include "../mwworld/travelrules.hpp"
 #include "../mwworld/worldimp.hpp"
 #include "../mwworld/cellstore.hpp"
 #include "../mwworld/esmstore.hpp"
@@ -1312,42 +1311,17 @@ namespace MWGui
         mSelectedPlace = nullptr;
         mPlaces->removeAllItems();
 
-        const MWWorld::ESMStore& store = *MWBase::Environment::get().getESMStore();
-        const ESM::RefId mapWorldspace = globalMapWorldspace();
-        if (!ESM::isEsm4Ext(mapWorldspace))
+        auto& world = *MWBase::Environment::get().getWorld();
+        const auto* rules = MWWorld::travelRules(world);
+        if (!rules)
             return;
-
-        auto& world = static_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
-        const auto* scripts = world.getScriptRuntime();
-        const auto reveals = scripts ? scripts->revealedMapMarkers() : MWWorld::MapMarkerReveals{};
-        for (const ESM4::Reference& ref : store.get<ESM4::Reference>())
+        for (const auto& marker : rules->mMarkers(world, globalMapWorldspace()))
         {
-            if (!ref.mIsMapMarker)
-                continue;
-            const auto flags = MWWorld::oblivionMapMarkerFlags(ref, reveals);
-            constexpr std::uint8_t visibleOnMap = 0x01;
-            if (!(flags & visibleOnMap)
-                || (ref.mFlags & ESM4::Rec_Deleted) || ref.mFullName.empty()
-                || !world.getOblivionReferenceEnabled(ref.mFormKey).value_or(!(ref.mFlags & ESM4::Rec_Disabled)))
-                continue;
-
-            const ESM4::Cell* cell = store.get<ESM4::Cell>().search(ref.mParent);
-            if (cell == nullptr || !cell->isExterior())
-                continue;
-            const ESM::RefId markerWorldspace = MWWorld::resolveWorldspaceInheritance(
-                store.get<ESM4::World>(), cell->mParent, ESM4::World::UseFlag_Map);
-            if (markerWorldspace != mapWorldspace)
-                continue;
-
-            const osg::Vec2f position(ref.mPos.pos[0], ref.mPos.pos[1]);
+            const osg::Vec2f position(marker.mX, marker.mY);
             auto* widget = mGlobalMap->createWidget<MyGUI::ImageBox>(
                 "ImageBox", createNativeMarkerCoords(position.x(), position.y()), MyGUI::Align::Default);
-            constexpr std::string_view icons[] = { "door", "camp", "cave", "city", "elven_ruin", "fort_ruin",
-                "mine", "mountain_peak", "tavern", "settlement", "daedric_shrine", "door" };
-            const auto icon = ref.mMapMarker < std::size(icons) ? icons[ref.mMapMarker] : icons[0];
-            widget->setImageTexture("textures/menus/map/world/world_map_icon_" + std::string(icon)
-                + (flags & 2 ? ".dds" : "_inactive.dds"));
-            widget->setUserString("Caption_TextOneLine", ref.mFullName);
+            widget->setImageTexture(marker.mTexture);
+            widget->setUserString("Caption_TextOneLine", marker.mName);
             widget->setUserString("ToolTipLayout", "TextToolTipOneLine");
             widget->setUserString("ToolTipType", "Layout");
             widget->setNeedMouseFocus(true);
@@ -1356,8 +1330,8 @@ namespace MWGui
             if (Settings::map().mAllowZooming || mNativeAtlas)
                 widget->eventMouseWheel += MyGUI::newDelegate(this, &MapWindow::onMapZoomed);
             widget->eventMouseButtonPressed += MyGUI::newDelegate(this, &MapWindow::onDragStart);
-            widget->setUserString("TravelEnabled", flags & 2 ? "true" : "false");
-            widget->setUserData(ref.mId);
+            widget->setUserString("TravelEnabled", marker.mEnabled ? "true" : "false");
+            widget->setUserData(marker.mId);
             widget->eventMouseButtonClick += MyGUI::newDelegate(this, &MapWindow::onNativeMarkerClicked);
             mNativeGlobalMapMarkers.push_back({ position, widget });
         }
@@ -1464,7 +1438,6 @@ namespace MWGui
         if (mMapDragged)
             return;
         mTravelMarker = *sender->getUserData<ESM::FormId>();
-        const auto& marker = *MWBase::Environment::get().getESMStore()->get<ESM4::Reference>().find(mTravelMarker);
         auto windows = MWBase::Environment::get().getWindowManager();
         if (sender->getUserString("TravelEnabled") != "true")
         {
@@ -1472,7 +1445,7 @@ namespace MWGui
             return;
         }
         auto* dialog = windows->getConfirmationDialog();
-        dialog->askForConfirmation("Fast travel to " + marker.mFullName + "?");
+        dialog->askForConfirmation("Fast travel to " + std::string(sender->getUserString("Caption_TextOneLine")) + "?");
         dialog->eventCancelClicked.clear();
         dialog->eventOkClicked.clear();
         dialog->eventOkClicked += MyGUI::newDelegate(this, &MapWindow::onTravelConfirmed);
@@ -1481,15 +1454,17 @@ namespace MWGui
     void MapWindow::onTravelConfirmed()
     {
         auto& env = MWBase::Environment::get();
-        auto& world = static_cast<MWWorld::World&>(*env.getWorld());
-        const auto* marker = world.getStore().get<ESM4::Reference>().search(mTravelMarker);
-        if (!marker)
+        auto& world = *env.getWorld();
+        const auto* rules = MWWorld::travelRules(world);
+        if (!rules)
             return;
-        const auto reason = MWWorld::travelToOblivionMapMarker(world, *marker);
-        if (reason.empty())
+        const auto reason = rules->mTravel(world, mTravelMarker);
+        if (!reason)
+            return;
+        if (reason->empty())
             env.getWindowManager()->exitCurrentGuiMode();
         else
-            env.getWindowManager()->messageBox(std::string(reason));
+            env.getWindowManager()->messageBox(std::string(*reason));
     }
 
     void MapWindow::addVisitedLocation(const std::string& name, int x, int y)

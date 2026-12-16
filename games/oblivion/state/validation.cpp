@@ -1,3 +1,4 @@
+#include "../world/oblivionmaptravel.hpp"
 #include "preparedworldservices.hpp"
 #include <games/oblivion/mechanics/oblivionbounditems.hpp>
 #include <apps/openmw/mwworld/oblivioncombatmagic.hpp>

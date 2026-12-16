@@ -1,3 +1,4 @@
+#include <games/oblivion/world/oblivionmaptravel.hpp>
 #include "../classes/items.hpp"
 #include <games/oblivion/world/playerstate.hpp>
 #include <apps/openmw/mwworld/legacydeathmarker.hpp>
@@ -83,6 +84,7 @@ namespace Oblivion
                     &static_cast<MWWorld::World&>(world));
                 return definition && definition->mQuestItem;
             },
+            .mTravel = &MWWorld::partyTravelRules(),
             .mItems = &Oblivion::itemRules(),
             .mConsume = [](MWBase::World& world, const MWWorld::Ptr& item, const MWWorld::Ptr& actor) {
                 if (!item.isEmpty() && item.getClass().getType() == ESM::REC_INGR)

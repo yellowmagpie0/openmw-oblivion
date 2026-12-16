@@ -194,7 +194,6 @@
 #include "manualref.hpp"
 #include "oblivionprofileservices.hpp"
 #include "oblivioninventoryidentity.hpp"
-#include "oblivionmaptravel.hpp"
 #include "scriptruntime.hpp"
 #include "player.hpp"
 #include "projectilemanager.hpp"

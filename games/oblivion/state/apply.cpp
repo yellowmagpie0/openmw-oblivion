@@ -1,3 +1,4 @@
+#include "../world/oblivionmaptravel.hpp"
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/world/playerstate.hpp>
 #include <games/oblivion/scripts/luarules.hpp>

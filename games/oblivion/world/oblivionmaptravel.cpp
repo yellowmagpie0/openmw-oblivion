@@ -1,3 +1,5 @@
+#include <apps/openmw/mwworld/travelrules.hpp>
+#include <apps/openmw/mwworld/worldspaceutils.hpp>
 #include "oblivionmaptravel.hpp"
 
 #include <algorithm>
@@ -10,21 +12,21 @@
 #include <components/esm4/loadwrld.hpp>
 #include <components/esm4/runtimereferences.hpp>
 
-#include "../mwbase/environment.hpp"
-#include "../mwbase/mechanicsmanager.hpp"
-#include "../mwmechanics/creaturestats.hpp"
-#include "../mwmechanics/actorpackages.hpp"
-#include "../mwmechanics/oblivioncombat.hpp"
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/mechanicsmanager.hpp>
+#include <apps/openmw/mwmechanics/creaturestats.hpp>
+#include <apps/openmw/mwmechanics/actorpackages.hpp>
+#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 
-#include "actionteleport.hpp"
-#include "cellstore.hpp"
-#include "class.hpp"
-#include "datetimemanager.hpp"
-#include "oblivionactorstats.hpp"
-#include "scriptruntime.hpp"
-#include "player.hpp"
-#include "worldimp.hpp"
-#include "worldspaceutils.hpp"
+#include <apps/openmw/mwworld/actionteleport.hpp>
+#include <apps/openmw/mwworld/cellstore.hpp>
+#include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/datetimemanager.hpp>
+#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <apps/openmw/mwworld/player.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
+#include <apps/openmw/mwworld/worldspaceutils.hpp>
 
 namespace MWWorld
 {
@@ -127,5 +129,89 @@ namespace MWWorld
                 actor = world.moveObject(actor, *clear);
             ai->evaluatePackage(actor);
         }
+    }
+}
+
+namespace MWWorld
+{
+    static std::vector<TravelMarker> listMarkers(MWBase::World& base, const ESM::RefId& mapWorldspace)
+    {
+        std::vector<TravelMarker> result;
+        const MWWorld::ESMStore& store = *MWBase::Environment::get().getESMStore();
+
+        if (!ESM::isEsm4Ext(mapWorldspace))
+            return {};
+
+        auto& world = static_cast<World&>(base);
+        const auto* scripts = world.getScriptRuntime();
+        const auto reveals = scripts ? scripts->revealedMapMarkers() : MWWorld::MapMarkerReveals{};
+        for (const ESM4::Reference& ref : store.get<ESM4::Reference>())
+        {
+            if (!ref.mIsMapMarker)
+                continue;
+            const auto flags = MWWorld::oblivionMapMarkerFlags(ref, reveals);
+            constexpr std::uint8_t visibleOnMap = 0x01;
+            if (!(flags & visibleOnMap)
+                || (ref.mFlags & ESM4::Rec_Deleted) || ref.mFullName.empty()
+                || !world.getOblivionReferenceEnabled(ref.mFormKey).value_or(!(ref.mFlags & ESM4::Rec_Disabled)))
+                continue;
+
+            const ESM4::Cell* cell = store.get<ESM4::Cell>().search(ref.mParent);
+            if (cell == nullptr || !cell->isExterior())
+                continue;
+            const ESM::RefId markerWorldspace = MWWorld::resolveWorldspaceInheritance(
+                store.get<ESM4::World>(), cell->mParent, ESM4::World::UseFlag_Map);
+            if (markerWorldspace != mapWorldspace)
+                continue;
+
+            constexpr std::string_view icons[] = { "door", "camp", "cave", "city", "elven_ruin", "fort_ruin",
+                "mine", "mountain_peak", "tavern", "settlement", "daedric_shrine", "door" };
+            const auto icon = ref.mMapMarker < std::size(icons) ? icons[ref.mMapMarker] : icons[0];
+            result.push_back({ ref.mId, ref.mPos.pos[0], ref.mPos.pos[1], ref.mFullName,
+                "textures/menus/map/world/world_map_icon_" + std::string(icon)
+                + (flags & 2 ? ".dds" : "_inactive.dds"), bool(flags & 2) });
+        }
+        return result;
+    }
+
+    static Ptr placePlayer(MWBase::World& base, const Ptr& actor, const ESM::RefId& cellId,
+        const ESM::Position& position, ESM::FormId door)
+    {
+        auto* world = &base;
+        // A native interior can have multiple landings sharing the same
+        // horizontal coordinates. Keep the authored height for same-cell
+        // teleports instead of tracing down through the entire tower.
+        const bool sameOblivionInterior = actor.isInCell() && !actor.getCell()->isExterior() && actor.getCell()->getCell()->getId() == cellId;
+        world->changeToCell(cellId, position, !sameOblivionInterior);
+        auto teleported = world->getPlayerPtr();
+        {
+            auto& nativeWorld = static_cast<World&>(*world);
+            const auto feet = teleported.getRefData().getPosition().asVec3();
+            const auto clear = nativeWorld.findClearDoorArrival(teleported, feet, door);
+            if (clear && *clear != feet)
+            {
+                teleported = world->moveObject(teleported, *clear);
+                Log(Debug::Verbose) << "Placed player beside occupied door arrival in " << cellId;
+            }
+        }
+        return teleported;
+    }
+
+    const TravelRules& partyTravelRules()
+    {
+        static const TravelRules rules{
+            &listMarkers,
+            [](MWBase::World& base, ESM::FormId id) -> std::optional<std::string_view> {
+                const auto* marker = base.getStore().get<ESM4::Reference>().search(id);
+                if (!marker)
+                    return {};
+                return travelToOblivionMapMarker(static_cast<World&>(base), *marker);
+            },
+            [](MWBase::World& base, const ESM::RefId& cell, const ESM::Position& pos, ESM::FormId door) {
+                teleportOblivionParty(static_cast<World&>(base), cell, pos, door);
+            },
+            &placePlayer,
+        };
+        return rules;
     }
 }

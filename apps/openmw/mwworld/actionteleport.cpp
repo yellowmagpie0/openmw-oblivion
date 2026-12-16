@@ -17,30 +17,29 @@
 #include "../mwworld/worldmodel.hpp"
 
 #include "player.hpp"
-#include "oblivionmaptravel.hpp"
-#include "worldimp.hpp"
+#include "travelrules.hpp"
 
 namespace MWWorld
 {
     ActionTeleport::ActionTeleport(ESM::RefId cellId, const ESM::Position& position, bool teleportFollowers,
-        ESM::FormId destinationDoor, bool teleportOblivionParty)
+        ESM::FormId destinationDoor, bool teleportParty)
         : Action(true)
         , mCellId(cellId)
         , mPosition(position)
         , mTeleportFollowers(teleportFollowers)
         , mDestinationDoor(destinationDoor)
-        , mTeleportOblivionParty(teleportOblivionParty)
+        , mTeleportParty(teleportParty)
     {
     }
 
     void ActionTeleport::executeImp(const Ptr& actor)
     {
-        if (mTeleportOblivionParty)
+        if (mTeleportParty)
         {
-            auto& world = static_cast<World&>(*MWBase::Environment::get().getWorld());
-            if (actor == world.getPlayerPtr())
+            auto& world = *MWBase::Environment::get().getWorld();
+            if (const auto* rules = travelRules(world); rules && actor == world.getPlayerPtr())
             {
-                teleportOblivionParty(world, mCellId, mPosition, mDestinationDoor);
+                rules->mParty(world, mCellId, mPosition, mDestinationDoor);
                 return;
             }
         }
@@ -71,23 +70,12 @@ namespace MWWorld
         if (actor == world->getPlayerPtr())
         {
             world->getPlayer().setTeleported(true);
-            // A native interior can have multiple landings sharing the same
-            // horizontal coordinates. Keep the authored height for same-cell
-            // teleports instead of tracing down through the entire tower.
-            const bool sameOblivionInterior = world->getGameProfile() == ESM::GameProfile::Oblivion
-                && actor.isInCell() && !actor.getCell()->isExterior() && actor.getCell()->getCell()->getId() == mCellId;
-            world->changeToCell(mCellId, mPosition, !sameOblivionInterior);
-            teleported = world->getPlayerPtr();
-            if (world->getGameProfile() == ESM::GameProfile::Oblivion)
+            if (const auto* rules = travelRules(*world))
+                teleported = rules->mPlayer(*world, actor, mCellId, mPosition, mDestinationDoor);
+            else
             {
-                auto& nativeWorld = static_cast<World&>(*world);
-                const auto feet = teleported.getRefData().getPosition().asVec3();
-                const auto clear = nativeWorld.findClearDoorArrival(teleported, feet, mDestinationDoor);
-                if (clear && *clear != feet)
-                {
-                    teleported = world->moveObject(teleported, *clear);
-                    Log(Debug::Verbose) << "Placed player beside occupied door arrival in " << mCellId;
-                }
+                world->changeToCell(mCellId, mPosition, true);
+                teleported = world->getPlayerPtr();
             }
         }
         else

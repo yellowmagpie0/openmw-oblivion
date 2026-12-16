@@ -1,3 +1,4 @@
+#include "../world/oblivionmaptravel.hpp"
 #include <games/oblivion/world/playerstate.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 

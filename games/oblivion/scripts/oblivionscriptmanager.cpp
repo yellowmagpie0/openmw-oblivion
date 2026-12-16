@@ -15,7 +15,7 @@
 #include <apps/openmw/mwworld/oblivioninteraction.hpp>
 #include <apps/openmw/mwworld/oblivionlevelled.hpp>
 #include <apps/openmw/mwworld/obliviongate.hpp>
-#include <apps/openmw/mwworld/oblivionmaptravel.hpp>
+#include <games/oblivion/world/oblivionmaptravel.hpp>
 #include <components/esm4/loadlvli.hpp>
 #include <games/oblivion/mechanics/oblivioncharactergen.hpp>
 #include <games/oblivion/scene/obliviondooranimation.hpp>

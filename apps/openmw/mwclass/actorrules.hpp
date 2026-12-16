@@ -4,7 +4,7 @@
 
 namespace ESM { struct NPC; class RefId; struct Class; }
 namespace MWBase { class World; }
-namespace MWWorld { class Ptr; class World; class InventoryStore; }
+namespace MWWorld { class Ptr; class World; class InventoryStore; struct TravelRules; }
 
 namespace MWClass
 {
@@ -29,6 +29,7 @@ namespace MWClass
         float (*mPlayerEncumbrance)(MWBase::World&);
         float (*mPlayerArmor)(MWBase::World&, const MWWorld::Ptr&);
         bool (*mQuestItem)(MWBase::World&, const MWWorld::Ptr&);
+        const MWWorld::TravelRules* mTravel = nullptr;
         const ItemRules* mItems = nullptr;
         bool (*mConsume)(MWBase::World&, const MWWorld::Ptr& item, const MWWorld::Ptr& actor);
     };

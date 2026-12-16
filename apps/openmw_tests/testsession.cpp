@@ -150,6 +150,7 @@ TEST(GameSession, PlayerViewsAndItemRulesAreSelectedWithContent)
     EXPECT_NE(game.mScene->mConfigureObjects, nullptr);
     EXPECT_NE(game.mScene->mConfigureCamera, nullptr);
     ASSERT_NE(game.mClassRules, nullptr);
+    EXPECT_NE(game.mClassRules->mTravel, nullptr);
     ASSERT_NE(game.mClassRules->mItems, nullptr);
     const auto& items = *game.mClassRules->mItems;
     EXPECT_NE(items.mText, nullptr);

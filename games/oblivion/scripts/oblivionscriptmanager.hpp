@@ -20,7 +20,7 @@
 
 #include <apps/openmw/mwmechanics/obliviondoorstate.hpp>
 #include <apps/openmw/mwworld/scriptruntime.hpp>
-#include <apps/openmw/mwworld/oblivionmaptravel.hpp>
+#include <games/oblivion/world/oblivionmaptravel.hpp>
 
 namespace ESM4 { class IdleTree; struct Ingredient; struct Potion; struct Reference; struct Spell; struct SpellEffect; }
 

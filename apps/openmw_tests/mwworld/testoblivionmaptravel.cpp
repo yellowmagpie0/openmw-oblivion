@@ -2,7 +2,7 @@
 
 #include <components/esm4/loadrefr.hpp>
 
-#include "apps/openmw/mwworld/oblivionmaptravel.hpp"
+#include "games/oblivion/world/oblivionmaptravel.hpp"
 #include "apps/openmw/mwgui/worldmapprojection.hpp"
 
 #include <gtest/gtest.h>

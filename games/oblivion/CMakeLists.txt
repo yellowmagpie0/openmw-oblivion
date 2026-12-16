@@ -129,6 +129,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         scene/oblivionattachment.hpp
         classes/oblivionmiscconsumables.cpp
         classes/oblivionmiscconsumables.hpp
+        world/oblivionmaptravel.cpp
+        world/oblivionmaptravel.hpp
         scene/rules.cpp
         scene/focus.cpp
         scene/oblivionragdoll.cpp
