@@ -1,4 +1,5 @@
 #include "luarules.hpp"
+#include "bindings.hpp"
 #include "localluascripts.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -38,7 +39,7 @@ namespace Oblivion
     MWLua::LuaRules luaRules()
     {
         // Skill progression has one writer. Never enqueue a second Lua event.
-        return { &skillUse, &readScripts, &ESM4::saveLocalLuaScripts, true };
+        return { &skillUse, &readScripts, &ESM4::saveLocalLuaScripts, true, &bindingRules() };
     }
 
     void validateScriptOwners(const ESM4::RuntimeState& state)

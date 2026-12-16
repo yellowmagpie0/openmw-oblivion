@@ -14,7 +14,7 @@
 #include "apps/openmw/mwmechanics/actorutil.hpp"
 #include "apps/openmw/mwmechanics/creaturestats.hpp"
 #include "apps/openmw/mwmechanics/drawstate.hpp"
-#include "apps/openmw/mwmechanics/oblivionmelee.hpp"
+#include <apps/openmw/mwworld/bindingrules.hpp>
 #include "apps/openmw/mwworld/class.hpp"
 #include "apps/openmw/mwworld/inventorystore.hpp"
 #include "apps/openmw/mwworld/worldmodel.hpp"
@@ -292,8 +292,8 @@ namespace MWLua
             if (!cls.isActor())
                 return false;
             const auto world = MWBase::Environment::get().getWorld();
-            if (world->getGameProfile() == ESM::GameProfile::Oblivion)
-                return MWMechanics::oblivionParalyzed(*world, ptr);
+            if (const auto* rules = world->bindingRules())
+                return rules->mParalyzed(*world, ptr);
             return cls.getCreatureStats(ptr).isParalyzed();
         };
         actor["canMove"] = [](const Object& o) {

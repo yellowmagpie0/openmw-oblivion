@@ -1,3 +1,4 @@
+#include <games/oblivion/scripts/luarules.hpp>
 #include <gtest/gtest.h>
 #include <bit>
 #include <limits>
@@ -4271,7 +4272,7 @@ namespace
         VFS::Manager vfs;
         LuaUtil::ScriptsConfiguration configuration;
         LuaUtil::LuaState luaState(&vfs, &configuration);
-        MWLua::LuaManager manager(&vfs, {});
+        MWLua::LuaManager manager(&vfs, {}, Oblivion::luaRules());
         MWLua::Context context{MWLua::Context::Local};
         context.mLuaManager = &manager;
         context.mLua = &luaState;

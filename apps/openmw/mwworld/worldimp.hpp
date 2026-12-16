@@ -438,6 +438,7 @@ namespace MWWorld
         World(Resource::ResourceSystem* resourceSystem, int activationDistanceOverride, const std::string& startCell,
             const std::filesystem::path& userDataPath, ESM::GameProfile requestedGameProfile);
 
+        const BindingRules* bindingRules() const override { return mContentSetup.mBindings; }
         ESM::GameProfile getGameProfile() const override { return mGameProfile; }
         class PreparedOblivionEquipmentNotification
         {
@@ -488,9 +489,9 @@ namespace MWWorld
         bool updateOblivionBreath(const Ptr& actor, float duration);
         std::optional<std::pair<float, float>> getOblivionBreath(const Ptr& actor) const;
         bool consumeOblivionPotion(const Ptr& item, const Ptr& actor) override;
-        bool requestOblivionResourceCurrent(const Ptr& actor, std::uint8_t value, float requested) override;
-        bool requestOblivionStatModifier(const Ptr& actor, std::uint8_t value, bool damage, float requested) override;
-        bool requestOblivionStatBase(const Ptr& actor, std::uint8_t value, float requested) override;
+        bool requestOblivionResourceCurrent(const Ptr& actor, std::uint8_t value, float requested);
+        bool requestOblivionStatModifier(const Ptr& actor, std::uint8_t value, bool damage, float requested);
+        bool requestOblivionStatBase(const Ptr& actor, std::uint8_t value, float requested);
         bool initializeOblivionNonPlayerActor(const Ptr& actor, ESM4::ActorValueProcess process, bool activate = false);
         // Scene admission precedes controller replacement. Restored values win;
         // fresh Player construction includes the selected character passives.
@@ -662,8 +663,8 @@ namespace MWWorld
             const Nif::NiTransform& placement) const;
         double getOblivionActorIsFacingUp(const Ptr& actor, const MWRender::Animation& animation,
             const Nif::NiTransform& placement) const;
-        bool setOblivionPlayerCrimeLevel(int amount) override;
-        bool requestOblivionReputation(const Ptr& actor, int amount) override;
+        bool setOblivionPlayerCrimeLevel(int amount);
+        bool requestOblivionReputation(const Ptr& actor, int amount);
         std::optional<std::int32_t> getOblivionPlayerInfamy() const;
         bool modifyOblivionPlayerInfamy(std::int32_t delta);
         bool modifyOblivionPlayerFame(std::int32_t delta);

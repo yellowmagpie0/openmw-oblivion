@@ -3,7 +3,7 @@
 #include <components/esm/formkey.hpp>
 #include <components/esm/luascripts.hpp>
 
-namespace MWWorld { class Ptr; }
+namespace MWWorld { class Ptr; struct BindingRules; }
 
 namespace MWLua
 {
@@ -16,5 +16,7 @@ namespace MWLua
         ReadLocalScripts mRead = nullptr;
         void (*mWrite)(ESM::ESMWriter&, const LocalScriptMap&) = nullptr;
         bool mTraceInput = false;
+        // Conversion for cached reads does not require a live world.
+        const MWWorld::BindingRules* mBindings = nullptr;
     };
 }

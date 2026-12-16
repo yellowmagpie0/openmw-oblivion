@@ -1,3 +1,4 @@
+#include <apps/openmw/mwlua/luarules.hpp>
 #include <apps/openmw/mwworld/contentsetup.hpp>
 #include <apps/openmw/mwworld/scenerules.hpp>
 #include <apps/openmw/mwinput/inputrules.hpp>
@@ -107,4 +108,14 @@ TEST(GameSession, ScenePolicySurvivesReplacementWithoutBindingSceneObjects)
     EXPECT_NE(game.mScene->mRestoreObject, nullptr);
     EXPECT_NE(game.mScene->mAfterInsert, nullptr);
     EXPECT_TRUE(game.mScene->mLimitInteriorDrop);
+}
+
+TEST(GameSession, LuaCacheAndWorldUseTheSameStatBindings)
+{
+    const auto base = OMW::makeSession(ESM::GameProfile::Morrowind);
+    EXPECT_EQ(base->luaRules().mBindings, nullptr);
+    EXPECT_EQ(base->contentSetup().mBindings, nullptr);
+    const auto game = OMW::makeSession(ESM::GameProfile::Oblivion);
+    ASSERT_NE(game->luaRules().mBindings, nullptr);
+    EXPECT_EQ(game->luaRules().mBindings, game->contentSetup().mBindings);
 }

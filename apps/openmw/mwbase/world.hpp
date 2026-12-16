@@ -98,6 +98,7 @@ namespace DetourNavigator
 
 namespace MWWorld
 {
+    struct BindingRules;
     class CellStore;
     class Player;
     class LocalScripts;
@@ -139,16 +140,7 @@ namespace MWBase
         virtual ESM::GameProfile getGameProfile() const = 0;
         virtual bool consumeOblivionPotion(const MWWorld::Ptr& item, const MWWorld::Ptr& actor) { return false; }
         virtual float getOblivionPlayerEncumbrance() const { return 0.f; }
-        // True means a registered native actor handled the request, including
-        // native policy suppression. False permits the legacy stat adapter.
-        virtual bool requestOblivionResourceCurrent(const MWWorld::Ptr& actor, std::uint8_t value, float requested)
-        {
-            return false;
-        }
-        virtual bool requestOblivionStatModifier(
-            const MWWorld::Ptr& actor, std::uint8_t value, bool damage, float requested) { return false; }
-        virtual bool requestOblivionStatBase(
-            const MWWorld::Ptr& actor, std::uint8_t value, float requested) { return false; }
+        virtual const MWWorld::BindingRules* bindingRules() const { return nullptr; }
         virtual bool spendOblivionJumpFatigue(const MWWorld::Ptr& actor) { return false; }
         // Nullopt selects the legacy authority. Native false must not fall
         // through to AiSequence or TES3 aggression/disposition rules.
@@ -178,8 +170,6 @@ namespace MWBase
 
         virtual MWWorld::Player& getPlayer() = 0;
         // Integer Lua crime-level adapter; native storage and view publish together.
-        virtual bool setOblivionPlayerCrimeLevel(int) { return false; }
-        virtual bool requestOblivionReputation(const MWWorld::Ptr&, int) { return false; }
 
         virtual bool getOblivionKnockback(const MWWorld::Ptr&, ESM4::TimedKnockbackState&) const { return false; }
         virtual void syncOblivionKnockback(const MWWorld::Ptr&, const ESM4::TimedKnockbackState&,

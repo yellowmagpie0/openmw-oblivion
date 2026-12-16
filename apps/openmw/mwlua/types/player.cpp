@@ -1,6 +1,6 @@
 #include "types.hpp"
 
-#include <components/esm/gameprofile.hpp>
+#include <apps/openmw/mwworld/bindingrules.hpp>
 #include <components/esm3/loadbsgn.hpp>
 #include <components/esm3/loadfact.hpp>
 #include <components/lua/util.hpp>
@@ -295,11 +295,8 @@ namespace MWLua
                 throw std::runtime_error("Only global scripts can change crime level");
             const MWWorld::Class& cls = o.ptr().getClass();
             auto world = MWBase::Environment::get().getWorld();
-            if (world->getGameProfile() == ESM::GameProfile::Oblivion)
-            {
-                if (!world->setOblivionPlayerCrimeLevel(amount))
-                    throw std::runtime_error("Native Player crime level is not ready");
-            }
+            if (const auto* rules = world->bindingRules())
+                rules->mCrime(amount);
             else
                 cls.getNpcStats(o.ptr()).setBounty(amount);
             if (amount == 0)

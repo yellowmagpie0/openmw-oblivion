@@ -9,7 +9,6 @@
 #include <variant>
 
 #include <components/esm3/loadclas.hpp>
-#include <components/esm4/actorvalues.hpp>
 #include <components/lua/luastate.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <components/resource/resourcesystem.hpp>
@@ -24,8 +23,7 @@
 #include "../mwmechanics/npcstats.hpp"
 #include "../mwworld/class.hpp"
 #include "../mwworld/esmstore.hpp"
-#include "../mwworld/oblivionactorstats.hpp"
-#include "../mwworld/oblivionskilltraining.hpp"
+#include "../mwworld/bindingrules.hpp"
 
 #include "objectvariant.hpp"
 #include "recordstore.hpp"
@@ -36,15 +34,23 @@ namespace
     using ObjectVariant = MWLua::ObjectVariant;
     using Index = const SelfObject::CachedStat::Index&;
 
-    sol::object nativeBaseCacheValue(const MWLua::Context& context, const MWWorld::Ptr& ptr,
-        std::uint8_t av, const sol::object& value)
+    using MWWorld::StatKey;
+
+    const MWWorld::BindingRules& projection()
     {
-        const auto kind = ptr.getType() == ESM::REC_CREA4 ? ESM4::ActorBaseKind::Creature : ESM4::ActorBaseKind::Npc;
-        const auto prepared = ESM4::prepareActorBaseValueFloatSet(kind, av, LuaUtil::cast<float>(value),
-            ESM4::ActorValueConversionMode::Sse);
-        if (!prepared || !std::holds_alternative<std::int32_t>(prepared->mValue))
-            throw std::invalid_argument("native attribute/skill base request requires integer field storage");
-        return sol::make_object(context.mLua->unsafeState(), static_cast<float>(std::get<std::int32_t>(prepared->mValue)));
+        const auto* rules = MWBase::Environment::get().getWorld()->bindingRules();
+        if (!rules)
+            throw std::logic_error("Projected actor stat has no game bindings");
+        return *rules;
+    }
+
+    sol::object projectedBase(const MWLua::Context& context, const MWWorld::Ptr& ptr,
+        StatKey key, const sol::object& value)
+    {
+        const auto* rules = context.mLuaManager->bindingRules();
+        if (!rules)
+            throw std::logic_error("Projected actor stat has no Lua bindings");
+        return sol::make_object(context.mLua->unsafeState(), rules->mCacheBase(ptr, key, LuaUtil::cast<float>(value)));
     }
 
     template <class T>
@@ -270,9 +276,7 @@ namespace MWLua
                 float floatValue = LuaUtil::cast<float>(value);
                 if (prop == "current" && stat.isNativeProjection())
                 {
-                    if (!MWBase::Environment::get().getWorld()->requestOblivionResourceCurrent(
-                            ptr, static_cast<std::uint8_t>(8 + index), floatValue))
-                        throw std::logic_error("native resource view has no registered actor authority");
+                    projection().mWrite(ptr, { StatKey::Resource, index }, prop, floatValue);
                     return;
                 }
                 if (prop == "base")
@@ -332,7 +336,7 @@ namespace MWLua
                 if (prop == "base" && ptr.getClass().getCreatureStats(ptr).getAttribute(mId).isNativeProjection())
                 {
                     obj->cacheStat(*context.mLuaManager, SelfObject::CachedStat{ &AttributeStat::setValue, mId, prop },
-                        nativeBaseCacheValue(context, ptr, ESM::Attribute::refIdToIndex(mId), value));
+                        projectedBase(context, ptr, { StatKey::Attribute, ESM::Attribute::refIdToIndex(mId) }, value));
                     return;
                 }
                 obj->cacheStat(
@@ -345,21 +349,9 @@ namespace MWLua
                 auto& stats = ptr.getClass().getCreatureStats(ptr);
                 auto stat = stats.getAttribute(id);
                 float floatValue = LuaUtil::cast<float>(value);
-                if (stat.isNativeProjection() && prop == "base")
+                if (stat.isNativeProjection() && (prop == "base" || prop == "modifier" || prop == "damage"))
                 {
-                    if (!MWBase::Environment::get().getWorld()->requestOblivionStatBase(
-                            ptr, ESM::Attribute::refIdToIndex(id), floatValue))
-                        throw std::logic_error("native stat view has no registered actor authority");
-                    return;
-                }
-                if (stat.isNativeProjection() && (prop == "modifier" || prop == "damage"))
-                {
-                    const int av = ESM::Attribute::refIdToIndex(id);
-                    if (av < 0 || av >= 8)
-                        throw std::invalid_argument("unknown native attribute");
-                    if (!MWBase::Environment::get().getWorld()->requestOblivionStatModifier(
-                            ptr, static_cast<std::uint8_t>(av), prop == "damage", floatValue))
-                        throw std::logic_error("native stat view has no registered actor authority");
+                    projection().mWrite(ptr, { StatKey::Attribute, ESM::Attribute::refIdToIndex(id) }, prop, floatValue);
                     return;
                 }
                 if (prop == "base")
@@ -399,10 +391,7 @@ namespace MWLua
                 const auto& store = *MWBase::Environment::get().getESMStore();
                 if (stat.isNativeProjection() && ptr == MWBase::Environment::get().getWorld()->getPlayerPtr())
                 {
-                    const auto& ids = MWWorld::oblivionSkillIds();
-                    const auto found = std::find(ids.begin(), ids.end(), id);
-                    if (found == ids.end()) throw std::invalid_argument("unknown native Player skill");
-                    return MWWorld::oblivionPlayerSkillProgressRequirement(store, ptr, 12 + (found - ids.begin()));
+                    return projection().mSkillRequirement(ptr, id);
                 }
                 const auto cl = store.get<ESM::Class>().find(ptr.get<ESM::NPC>()->mBase->mClass);
                 return ptr.getClass().getNpcStats(ptr).getSkillProgressRequirement(id, *cl);
@@ -450,12 +439,8 @@ namespace MWLua
                 const auto& ptr = mObject.ptr();
                 if (prop == "base" && ptr.getClass().getNpcStats(ptr).getSkill(mId).isNativeProjection())
                 {
-                    const auto& ids = MWWorld::oblivionSkillIds();
-                    const auto found = std::find(ids.begin(), ids.end(), mId);
-                    if (found == ids.end())
-                        throw std::invalid_argument("unknown native skill");
                     obj->cacheStat(*context.mLuaManager, SelfObject::CachedStat{ &SkillStat::setValue, mId, prop },
-                        nativeBaseCacheValue(context, ptr, 12 + static_cast<int>(found - ids.begin()), value));
+                        projectedBase(context, ptr, { StatKey::Skill, 0, mId }, value));
                     return;
                 }
                 obj->cacheStat(*context.mLuaManager, SelfObject::CachedStat{ &SkillStat::setValue, mId, prop }, value);
@@ -467,27 +452,9 @@ namespace MWLua
                 auto& stats = ptr.getClass().getNpcStats(ptr);
                 auto stat = stats.getSkill(id);
                 float floatValue = LuaUtil::cast<float>(value);
-                if (stat.isNativeProjection() && prop == "base")
+                if (stat.isNativeProjection() && (prop == "base" || prop == "modifier" || prop == "damage"))
                 {
-                    const auto& ids = MWWorld::oblivionSkillIds();
-                    const auto found = std::find(ids.begin(), ids.end(), id);
-                    if (found == ids.end())
-                        throw std::invalid_argument("unknown native skill");
-                    if (!MWBase::Environment::get().getWorld()->requestOblivionStatBase(
-                            ptr, 12 + static_cast<int>(found - ids.begin()), floatValue))
-                        throw std::logic_error("native stat view has no registered actor authority");
-                    return;
-                }
-                if (stat.isNativeProjection() && (prop == "modifier" || prop == "damage"))
-                {
-                    const auto& ids = MWWorld::oblivionSkillIds();
-                    const auto found = std::find(ids.begin(), ids.end(), id);
-                    if (found == ids.end())
-                        throw std::invalid_argument("unknown native skill");
-                    const int av = 12 + static_cast<int>(found - ids.begin());
-                    if (!MWBase::Environment::get().getWorld()->requestOblivionStatModifier(
-                            ptr, static_cast<std::uint8_t>(av), prop == "damage", floatValue))
-                        throw std::logic_error("native stat view has no registered actor authority");
+                    projection().mWrite(ptr, { StatKey::Skill, 0, id }, prop, floatValue);
                     return;
                 }
                 if (prop == "base")
@@ -509,12 +476,6 @@ namespace MWLua
         {
             ObjectVariant mObject;
             MWMechanics::AiSetting mIndex;
-
-            static std::uint8_t actorValue(MWMechanics::AiSetting index)
-            {
-                constexpr std::array<std::uint8_t, 4> values{35, 33, 34, 36};
-                return values.at(static_cast<std::size_t>(index));
-            }
 
             AIStat(ObjectVariant object, MWMechanics::AiSetting index)
                 : mObject(std::move(object))
@@ -574,7 +535,7 @@ namespace MWLua
                 {
                     obj->cacheStat(*context.mLuaManager,
                         SelfObject::CachedStat{&AIStat::setValue, static_cast<int>(mIndex), prop},
-                        nativeBaseCacheValue(context, mObject.ptr(), actorValue(mIndex), value));
+                        projectedBase(context, mObject.ptr(), { StatKey::Ai, static_cast<int>(mIndex) }, value));
                     return;
                 }
                 obj->cacheStat(*context.mLuaManager,
@@ -589,12 +550,7 @@ namespace MWLua
                 if (stat.isNativeProjection())
                 {
                     const auto requested = LuaUtil::cast<float>(value);
-                    MWBase::World* world = MWBase::Environment::get().getWorld();
-                    const bool accepted = prop == "base"
-                        ? world->requestOblivionStatBase(ptr, actorValue(index), requested)
-                        : world->requestOblivionStatModifier(ptr, actorValue(index), false, requested);
-                    if (!accepted)
-                        throw std::logic_error("native AI view has no registered actor authority");
+                    projection().mWrite(ptr, { StatKey::Ai, static_cast<int>(index) }, prop, requested);
                     return;
                 }
                 int intValue = LuaUtil::cast<int>(value);
@@ -642,12 +598,8 @@ namespace MWLua
                 MWMechanics::NpcStats& stats = ptr.getClass().getNpcStats(ptr);
                 int intValue = LuaUtil::cast<int>(value);
                 auto world = MWBase::Environment::get().getWorld();
-                if (world->getGameProfile() == ESM::GameProfile::Oblivion)
-                {
-                    if (!world->requestOblivionReputation(ptr, intValue))
-                        throw std::runtime_error("Native Fame is not ready");
-                    return;
-                }
+                if (const auto* rules = world->bindingRules())
+                    return rules->mReputation(ptr, intValue);
                 stats.setReputation(intValue);
             }
         };

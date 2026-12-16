@@ -1,0 +1,110 @@
+#include "bindings.hpp"
+
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwmechanics/oblivionmelee.hpp>
+#include <apps/openmw/mwworld/bindingrules.hpp>
+#include <apps/openmw/mwworld/cellstore.hpp>
+#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <apps/openmw/mwworld/oblivionskilltraining.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
+
+#include <components/esm4/actorvalues.hpp>
+
+#include <algorithm>
+#include <array>
+
+namespace Oblivion
+{
+    namespace
+    {
+        using MWWorld::Ptr;
+        using MWWorld::StatKey;
+
+        MWWorld::World& world()
+        {
+            return dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
+        }
+
+        std::uint8_t skillValue(const ESM::RefId& id)
+        {
+            const auto& ids = MWWorld::oblivionSkillIds();
+            const auto found = std::find(ids.begin(), ids.end(), id);
+            if (found == ids.end())
+                throw std::invalid_argument("unknown native skill");
+            return static_cast<std::uint8_t>(12 + (found - ids.begin()));
+        }
+
+        std::uint8_t actorValue(const StatKey& key)
+        {
+            switch (key.mKind)
+            {
+                case StatKey::Resource:
+                    return static_cast<std::uint8_t>(8 + key.mIndex);
+                case StatKey::Skill:
+                    return skillValue(key.mSkill);
+                case StatKey::Attribute:
+                    if (key.mIndex < 0 || key.mIndex >= 8)
+                        throw std::invalid_argument("unknown native attribute");
+                    return static_cast<std::uint8_t>(key.mIndex);
+                case StatKey::Ai:
+                    constexpr std::array<std::uint8_t, 4> values{ 35, 33, 34, 36 };
+                    return values.at(static_cast<std::size_t>(key.mIndex));
+            }
+            throw std::invalid_argument("unknown actor value");
+        }
+
+        float cacheBase(const Ptr& ptr, StatKey key, float value)
+        {
+            const auto kind = ptr.getType() == ESM::REC_CREA4 ? ESM4::ActorBaseKind::Creature : ESM4::ActorBaseKind::Npc;
+            const auto prepared = ESM4::prepareActorBaseValueFloatSet(
+                kind, actorValue(key), value, ESM4::ActorValueConversionMode::Sse);
+            if (!prepared || !std::holds_alternative<std::int32_t>(prepared->mValue))
+                throw std::invalid_argument("native attribute/skill base request requires integer field storage");
+            return static_cast<float>(std::get<std::int32_t>(prepared->mValue));
+        }
+
+        void write(const Ptr& ptr, StatKey key, std::string_view property, float requested)
+        {
+            const auto id = actorValue(key);
+            const bool accepted = key.mKind == StatKey::Resource
+                ? world().requestOblivionResourceCurrent(ptr, id, requested)
+                : property == "base" ? world().requestOblivionStatBase(ptr, id, requested)
+                                     : world().requestOblivionStatModifier(ptr, id, property == "damage", requested);
+            if (!accepted)
+                throw std::logic_error("native stat view has no registered actor authority");
+        }
+
+        float skillRequirement(const Ptr& ptr, const ESM::RefId& id)
+        {
+            return MWWorld::oblivionPlayerSkillProgressRequirement(
+                *MWBase::Environment::get().getESMStore(), ptr, skillValue(id));
+        }
+
+        void reputation(const Ptr& ptr, int amount)
+        {
+            if (!world().requestOblivionReputation(ptr, amount))
+                throw std::runtime_error("Native Fame is not ready");
+        }
+
+        void crime(int amount)
+        {
+            if (!world().setOblivionPlayerCrimeLevel(amount))
+                throw std::runtime_error("Native Player crime level is not ready");
+        }
+
+        ESM::RefId weatherRegion(MWBase::World& owner)
+        {
+            const Ptr player = owner.getPlayerPtr();
+            if (!player.isInCell())
+                throw std::runtime_error("Cannot change weather before the player enters a cell");
+            return player.getCell()->getCell()->getClimate();
+        }
+    }
+
+    const MWWorld::BindingRules& bindingRules()
+    {
+        static const MWWorld::BindingRules rules{ &cacheBase, &write, &skillRequirement, &reputation, &crime,
+            &MWMechanics::oblivionParalyzed, &weatherRegion };
+        return rules;
+    }
+}

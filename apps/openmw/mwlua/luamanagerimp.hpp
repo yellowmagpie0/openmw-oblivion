@@ -179,6 +179,7 @@ namespace MWLua
         void write(ESM::ESMWriter& writer, Loading::Listener& progress) override;
         void saveLocalScripts(const MWWorld::Ptr& ptr, ESM::LuaScripts& data) override;
 
+        const MWWorld::BindingRules* bindingRules() const { return mRules.mBindings; }
         const LocalScriptMap& pendingLocalScripts() const { return mPendingNativeScripts; }
 
         // Loading from a save

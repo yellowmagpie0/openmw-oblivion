@@ -6,7 +6,7 @@
 #include <osg/Vec4f>
 
 #include <components/esm3/loadregn.hpp>
-#include <components/esm/gameprofile.hpp>
+#include <apps/openmw/mwworld/bindingrules.hpp>
 #include <components/lua/util.hpp>
 #include <components/misc/color.hpp>
 #include <components/misc/finitevalues.hpp>
@@ -243,13 +243,8 @@ namespace MWLua
         api["changeWeather"] = [](std::string_view regionId, const MWWorld::Weather& weather) {
             ESM::RefId region = ESM::RefId::deserializeText(regionId);
             MWBase::World* world = MWBase::Environment::get().getWorld();
-            if (world->getGameProfile() == ESM::GameProfile::Oblivion)
-            {
-                const MWWorld::Ptr player = world->getPlayerPtr();
-                if (!player.isInCell())
-                    throw std::runtime_error("Cannot change weather before the player enters a cell");
-                region = player.getCell()->getCell()->getClimate();
-            }
+            if (const auto* rules = world->bindingRules())
+                region = rules->mWeatherRegion(*world);
             else
                 MWBase::Environment::get().getESMStore()->get<ESM::Region>().find(region);
             world->changeWeather(region, weather.mId);

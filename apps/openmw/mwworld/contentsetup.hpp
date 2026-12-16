@@ -34,8 +34,10 @@ namespace MWWorld
     // Load stages run on the loading thread. Keep the session's new-game,
     // global initialization and reset policies for the lifetime of the world.
     struct SceneRules;
+    struct BindingRules;
     struct ContentSetup
     {
+        const BindingRules* mBindings = nullptr;
         const SceneRules* mScene = nullptr;
         NewGameRules mNewGame;
         void (*mAfterGlobals)(Globals&) = nullptr;

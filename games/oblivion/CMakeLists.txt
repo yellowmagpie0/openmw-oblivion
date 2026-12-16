@@ -25,6 +25,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/actors.hpp
         scene/rules.cpp
         scene/rules.hpp
+        scripts/bindings.cpp
+        scripts/bindings.hpp
         scripts/luarules.cpp
         scripts/luarules.hpp
         scripts/phase.cpp
