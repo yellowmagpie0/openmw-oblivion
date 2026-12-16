@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <components/esm4/charactergen.hpp>
+#include <games/oblivion/rules/charactergen.hpp>
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
 #include <filesystem>
@@ -63,7 +63,7 @@ TEST(ESM4CharacterGeneration, RejectsInvalidUseAndClassInputs)
     EXPECT_THROW(ESM4::characterClassDefaultMatch(false, 0, 3), std::invalid_argument);
 }
 
-#include <components/esm4/charactergenstate.hpp>
+#include <games/oblivion/rules/charactergenstate.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 
 TEST(ESM4CharacterGeneration, TrackingOwnsHistoryAndPreservesCachedIdentityWhenDisabled)

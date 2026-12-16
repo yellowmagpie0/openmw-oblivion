@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <components/esm4/aiselection.hpp>
+#include <games/oblivion/rules/aiselection.hpp>
 
 #include <cstdint>
 

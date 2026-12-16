@@ -19,7 +19,7 @@
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loaddoor.hpp>
 #include <components/esm4/loadspel.hpp>
-#include <components/esm4/referenceflags.hpp>
+#include <games/oblivion/rules/referenceflags.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm4/loadfact.hpp>

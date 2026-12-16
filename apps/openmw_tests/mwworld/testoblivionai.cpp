@@ -41,8 +41,8 @@
 
 #include <components/esm4/aipackagedata.hpp>
 #include <games/oblivion/rules/aiphase.hpp>
-#include <components/esm4/aiselection.hpp>
-#include <components/esm4/runtimereferences.hpp>
+#include <games/oblivion/rules/aiselection.hpp>
+#include <games/oblivion/rules/runtimereferences.hpp>
 
 #include <games/oblivion/mechanics/oblivionaidestination.hpp>
 #include <games/oblivion/mechanics/oblivionaigait.hpp>

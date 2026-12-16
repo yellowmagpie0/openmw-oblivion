@@ -21,8 +21,8 @@
 #include <components/esm/position.hpp>
 
 #include <games/oblivion/rules/aiphase.hpp>
-#include <components/esm4/weaponpoison.hpp>
-#include <components/esm4/charactergenstate.hpp>
+#include <games/oblivion/rules/weaponpoison.hpp>
+#include <games/oblivion/rules/charactergenstate.hpp>
 #include <components/esm4/ability.hpp>
 #include <components/esm4/actormovementstate.hpp>
 #include <components/esm4/posesnapshot.hpp>
@@ -31,11 +31,11 @@
 #include <games/oblivion/rules/actorvalues.hpp>
 #include <games/oblivion/rules/physicalcombat.hpp>
 #include <games/oblivion/rules/nativeclampsequence.hpp>
-#include <components/esm4/nativeidlerequest.hpp>
+#include <games/oblivion/rules/nativeidlerequest.hpp>
 #include <games/oblivion/rules/projectilerules.hpp>
 #include <components/esm4/physicalblendsettings.hpp>
 #include <components/esm4/droprelations.hpp>
-#include <components/esm4/friendhit.hpp>
+#include <games/oblivion/rules/friendhit.hpp>
 #include <games/oblivion/rules/combatcontroller.hpp>
 #include <components/esm4/physicalvelocitycontroller.hpp>
 #include <components/esm4/physicalsceneworld.hpp>

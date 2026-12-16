@@ -1,7 +1,7 @@
 #ifndef OPENMW_COMPONENTS_ESM4_CELLCONDITION_H
 #define OPENMW_COMPONENTS_ESM4_CELLCONDITION_H
 
-#include "loadcell.hpp"
+#include <components/esm4/loadcell.hpp>
 
 namespace ESM4
 {

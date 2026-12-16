@@ -1,4 +1,4 @@
-#include <components/esm4/friendhit.hpp>
+#include <games/oblivion/rules/friendhit.hpp>
 
 #include <gtest/gtest.h>
 

@@ -1,11 +1,11 @@
 #include <games/oblivion/state/runtimestate.hpp>
-#include <components/esm4/ingredientuse.hpp>
+#include <games/oblivion/rules/ingredientuse.hpp>
 
 #include <components/esm4/ability.hpp>
 #include <components/esm4/nativeidle.hpp>
 #include <games/oblivion/rules/nativesequencedeactivation.hpp>
 #include <components/esm4/runtimelimits.hpp>
-#include <components/esm4/runtimereferences.hpp>
+#include <games/oblivion/rules/runtimereferences.hpp>
 
 #include <algorithm>
 #include <bit>

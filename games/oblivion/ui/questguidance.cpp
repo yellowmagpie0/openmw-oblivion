@@ -13,7 +13,7 @@
 #include <tuple>
 
 #include <components/esm4/aiconditions.hpp>
-#include <components/esm4/cellcondition.hpp>
+#include <games/oblivion/rules/cellcondition.hpp>
 #include <games/oblivion/rules/crimerules.hpp>
 #include <components/esm4/loadacti.hpp>
 #include <components/esm4/loadglob.hpp>
@@ -22,7 +22,7 @@
 #include <components/esm/util.hpp>
 #include <components/esm4/loadscpt.hpp>
 #include <components/esm4/loadwrld.hpp>
-#include <components/esm4/runtimereferences.hpp>
+#include <games/oblivion/rules/runtimereferences.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <games/oblivion/mechanics/oblivionai.hpp>

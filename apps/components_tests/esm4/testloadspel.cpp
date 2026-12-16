@@ -1,7 +1,7 @@
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/loadalch.hpp>
 #include <components/esm4/loadingr.hpp>
-#include <components/esm4/ingredientuse.hpp>
+#include <games/oblivion/rules/ingredientuse.hpp>
 #include <components/esm4/loadench.hpp>
 #include <games/oblivion/rules/weaponenchantment.hpp>
 #include <components/esm4/loadgmst.hpp>

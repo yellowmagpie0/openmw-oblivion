@@ -1,4 +1,4 @@
-#include <components/esm4/nativeidlerequest.hpp>
+#include <games/oblivion/rules/nativeidlerequest.hpp>
 
 #include <gtest/gtest.h>
 

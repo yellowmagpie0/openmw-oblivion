@@ -16,7 +16,7 @@
 #include <components/esm/formkey.hpp>
 
 #include <components/esm4/aipackagedata.hpp>
-#include <components/esm4/aiselection.hpp>
+#include <games/oblivion/rules/aiselection.hpp>
 
 namespace ESM4
 {

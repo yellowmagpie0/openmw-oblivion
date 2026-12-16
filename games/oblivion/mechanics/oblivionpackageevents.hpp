@@ -15,7 +15,7 @@
 #include <span>
 #include <vector>
 
-#include <components/esm4/aiselection.hpp>
+#include <games/oblivion/rules/aiselection.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 
 namespace MWMechanics

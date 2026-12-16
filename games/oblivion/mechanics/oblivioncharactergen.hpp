@@ -1,7 +1,7 @@
 #ifndef OPENMW_MWWORLD_OBLIVIONCHARACTERGEN_HPP
 #define OPENMW_MWWORLD_OBLIVIONCHARACTERGEN_HPP
 #include <components/esm/refid.hpp>
-#include <components/esm4/charactergenstate.hpp>
+#include <games/oblivion/rules/charactergenstate.hpp>
 #include <optional>
 namespace MWWorld
 {

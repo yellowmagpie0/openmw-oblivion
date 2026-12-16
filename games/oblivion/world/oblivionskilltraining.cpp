@@ -13,10 +13,10 @@
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadskil.hpp>
 #include <components/esm4/loadbook.hpp>
-#include <components/esm4/playermiscstats.hpp>
+#include <games/oblivion/rules/playermiscstats.hpp>
 #include <components/debug/debuglog.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
-#include <components/esm4/skilltraining.hpp>
+#include <games/oblivion/rules/skilltraining.hpp>
 #include <components/misc/strings/algorithm.hpp>
 #include <algorithm>
 #include <array>

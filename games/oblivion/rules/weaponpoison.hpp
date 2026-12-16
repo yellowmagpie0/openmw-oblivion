@@ -1,7 +1,7 @@
 #ifndef OPENMW_COMPONENTS_ESM4_WEAPONPOISON_H
 #define OPENMW_COMPONENTS_ESM4_WEAPONPOISON_H
 
-#include "loadalch.hpp"
+#include <components/esm4/loadalch.hpp>
 #include <components/esm3/loadalch.hpp>
 #include <components/esm3/loadmgef.hpp>
 #include <algorithm>

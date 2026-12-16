@@ -36,7 +36,7 @@
 #include <components/esm4/loadmisc.hpp>
 #include <components/esm4/reader.hpp>
 #include <components/esm4/readerutils.hpp>
-#include <components/esm4/idletree.hpp>
+#include <games/oblivion/rules/idletree.hpp>
 #include <components/files/configurationmanager.hpp>
 #include <components/files/conversion.hpp>
 #include <components/loadinglistener/loadinglistener.hpp>

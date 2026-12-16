@@ -17,7 +17,7 @@
 #include <map>
 #include <vector>
 
-#include "aiconditions.hpp"
+#include <components/esm4/aiconditions.hpp>
 
 namespace ESM4
 {

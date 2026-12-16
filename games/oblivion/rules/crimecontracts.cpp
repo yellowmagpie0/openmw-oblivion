@@ -1,5 +1,5 @@
 #include "crimecontracts.hpp"
-#include <components/esm4/runtimereferences.hpp>
+#include <games/oblivion/rules/runtimereferences.hpp>
 
 #include <cmath>
 #include <map>

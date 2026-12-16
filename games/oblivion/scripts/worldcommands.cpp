@@ -8,18 +8,18 @@
 
 #include <components/debug/eventrecorder.hpp>
 #include <components/debug/debuglog.hpp>
-#include <components/esm4/runtimereferences.hpp>
+#include <games/oblivion/rules/runtimereferences.hpp>
 #include <components/esm4/loadfact.hpp>
 #include <components/esm4/loadgmst.hpp>
-#include <components/esm4/referenceflags.hpp>
+#include <games/oblivion/rules/referenceflags.hpp>
 #include <games/oblivion/world/oblivionspawn.hpp>
 #include <apps/openmw/mwrender/animation.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadcrea.hpp>
-#include <components/esm4/factionrules.hpp>
+#include <games/oblivion/rules/factionrules.hpp>
 #include <games/oblivion/state/playerfencing.hpp>
-#include <components/esm4/playermiscstats.hpp>
-#include <components/esm4/playermurderstate.hpp>
+#include <games/oblivion/rules/playermiscstats.hpp>
+#include <games/oblivion/rules/playermurderstate.hpp>
 #include <games/oblivion/rules/combatsettings.hpp>
 #include <components/misc/strings/algorithm.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>

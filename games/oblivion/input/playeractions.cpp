@@ -19,7 +19,7 @@
 #include <components/debug/debuglog.hpp>
 #include <components/esm3/loadmgef.hpp>
 #include <games/oblivion/rules/combatsettings.hpp>
-#include <components/esm4/runtimereferences.hpp>
+#include <games/oblivion/rules/runtimereferences.hpp>
 
 namespace MWWorld
 {

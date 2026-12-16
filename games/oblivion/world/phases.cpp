@@ -2,7 +2,7 @@
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionprofileservices.hpp"
 #include <apps/openmw/mwworld/inventorystore.hpp>
-#include <components/esm4/runtimereferences.hpp>
+#include <games/oblivion/rules/runtimereferences.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <apps/openmw/mwworld/savedreference.hpp>
 #include <games/oblivion/mechanics/oblivionai.hpp>

@@ -25,7 +25,7 @@
 #include <components/esm4/loadalch.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <games/oblivion/rules/playermechanics.hpp>
-#include <components/esm4/weaponpoison.hpp>
+#include <games/oblivion/rules/weaponpoison.hpp>
 
 #include <games/oblivion/state/restorebindings.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>

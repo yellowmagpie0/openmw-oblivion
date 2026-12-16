@@ -3,7 +3,7 @@
 #include <components/esm4/loadqust.hpp>
 #include <components/esm4/reader.hpp>
 #include <components/esm4/readerutils.hpp>
-#include <components/esm4/scriptreferenceangle.hpp>
+#include <games/oblivion/rules/scriptreferenceangle.hpp>
 #include <components/files/istreamptr.hpp>
 #include <games/oblivion/obscript/compiler.hpp>
 #include <games/oblivion/obscript/builtinreferences.hpp>

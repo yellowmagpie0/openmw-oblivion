@@ -18,7 +18,7 @@
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/magiceffectid.hpp>
-#include <components/esm4/referenceflags.hpp>
+#include <games/oblivion/rules/referenceflags.hpp>
 #include <set>
 #include <stdexcept>
 

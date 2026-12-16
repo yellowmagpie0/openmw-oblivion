@@ -210,10 +210,8 @@ add_component_dir (esmterrain
     )
 
 add_component_dir (esm4
-    bipedmodel
     aiconditions.hpp
     aipackagedata
-    aiselection.hpp
     actor
     cellgrid
     common
@@ -255,7 +253,6 @@ add_component_dir (esm4
     loadfact
     ability
     physicalmotion
-    nativeidlerequest.hpp
     animationblend
     physicalblendsettings
     physicalvelocitycontroller
@@ -264,7 +261,6 @@ add_component_dir (esm4
     physicalregistration
     physicalframe.hpp
     nativeidle
-    friendhit.hpp
     loaddial
     loaddobj
     loaddoor

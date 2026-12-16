@@ -29,7 +29,7 @@
 #include <apps/openmw/mwbase/luamanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
-#include <components/esm4/weaponpoison.hpp>
+#include <games/oblivion/rules/weaponpoison.hpp>
 #include <components/resource/resourcesystem.hpp>
 
 namespace MWWorld

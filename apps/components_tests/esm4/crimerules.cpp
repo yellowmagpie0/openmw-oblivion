@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <games/oblivion/rules/combatsettings.hpp>
-#include <components/esm4/factionrules.hpp>
+#include <games/oblivion/rules/factionrules.hpp>
 #include <components/esm4/loadgmst.hpp>
 
 #include <array>

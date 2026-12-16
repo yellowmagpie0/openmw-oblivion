@@ -1,4 +1,4 @@
-#include <components/esm4/referenceflags.hpp>
+#include <games/oblivion/rules/referenceflags.hpp>
 #include <gtest/gtest.h>
 #include <array>
 #include <limits>

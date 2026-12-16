@@ -52,7 +52,7 @@
 #include <games/oblivion/world/obliviontrespass.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
-#include <components/esm4/bipedmodel.hpp>
+#include <games/oblivion/rules/bipedmodel.hpp>
 #include <components/esm4/loadnpc.hpp>
 
 namespace MWClass

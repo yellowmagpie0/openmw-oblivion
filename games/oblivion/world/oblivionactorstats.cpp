@@ -20,7 +20,7 @@
 #include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/loadbsgn.hpp>
 #include <components/esm4/loadefsh.hpp>
-#include <components/esm4/runtimereferences.hpp>
+#include <games/oblivion/rules/runtimereferences.hpp>
 #include <components/esm4/loadlvsp.hpp>
 #include <components/misc/strings/algorithm.hpp>
 

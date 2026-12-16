@@ -1,7 +1,7 @@
 #ifndef OPENMW_COMPONENTS_ESM4_IDLETREE_H
 #define OPENMW_COMPONENTS_ESM4_IDLETREE_H
 
-#include "loadidle.hpp"
+#include <components/esm4/loadidle.hpp>
 
 #include <map>
 #include <set>

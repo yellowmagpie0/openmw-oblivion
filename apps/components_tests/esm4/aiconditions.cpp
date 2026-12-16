@@ -1,4 +1,4 @@
-#include <components/esm4/cellcondition.hpp>
+#include <games/oblivion/rules/cellcondition.hpp>
 #include <tuple>
 #include <gtest/gtest.h>
 #include <array>

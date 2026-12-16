@@ -36,7 +36,7 @@
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadrace.hpp>
 #include <games/oblivion/rules/facegen.hpp>
-#include <components/esm4/bipedmodel.hpp>
+#include <games/oblivion/rules/bipedmodel.hpp>
 
 #include <components/misc/resourcehelpers.hpp>
 #include <components/misc/osguservalues.hpp>

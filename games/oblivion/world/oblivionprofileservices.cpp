@@ -3,7 +3,7 @@
 #include "oblivionroles.hpp"
 #include "oblivionprofileservices.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
-#include <components/esm4/weaponpoison.hpp>
+#include <games/oblivion/rules/weaponpoison.hpp>
 #include <components/esm4/loadweap.hpp>
 
 #include <algorithm>

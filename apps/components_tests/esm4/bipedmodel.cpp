@@ -1,4 +1,4 @@
-#include <components/esm4/bipedmodel.hpp>
+#include <games/oblivion/rules/bipedmodel.hpp>
 #include <games/oblivion/rules/crimerules.hpp>
 #include <gtest/gtest.h>
 #include <stdexcept>

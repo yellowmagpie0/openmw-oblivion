@@ -24,10 +24,10 @@
 #include <games/oblivion/state/restorebindings.hpp>
 #include <components/esm/util.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
-#include <components/esm4/playermurderstate.hpp>
+#include <games/oblivion/rules/playermurderstate.hpp>
 #include <components/esm4/loadcell.hpp>
 #include <components/esm4/loadglob.hpp>
-#include <components/esm4/runtimereferences.hpp>
+#include <games/oblivion/rules/runtimereferences.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <components/misc/strings/algorithm.hpp>
 #include <components/resource/resourcesystem.hpp>

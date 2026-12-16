@@ -47,6 +47,24 @@ add_library(oblivion-resources STATIC
     rules/nativesequencedeactivation.hpp
     rules/pathgriddata.cpp
     rules/pathgriddata.hpp
+    rules/aiselection.hpp
+    rules/bipedmodel.hpp
+    rules/cellcondition.hpp
+    rules/charactergen.hpp
+    rules/charactergenstate.hpp
+    rules/dialoguevoices.hpp
+    rules/factionrules.hpp
+    rules/friendhit.hpp
+    rules/idletree.hpp
+    rules/ingredientuse.hpp
+    rules/nativeidlerequest.hpp
+    rules/playermiscstats.hpp
+    rules/playermurderstate.hpp
+    rules/referenceflags.hpp
+    rules/runtimereferences.hpp
+    rules/scriptreferenceangle.hpp
+    rules/skilltraining.hpp
+    rules/weaponpoison.hpp
     rules/actorclock.cpp
     rules/actorclock.hpp
     rules/combatmagicprofile.cpp

@@ -9,7 +9,7 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 
 #include <games/oblivion/rules/combatsettings.hpp>
-#include <components/esm4/factionrules.hpp>
+#include <games/oblivion/rules/factionrules.hpp>
 #include <components/esm4/loadachr.hpp>
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadfact.hpp>
@@ -17,9 +17,9 @@
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadrace.hpp>
 #include <components/esm4/loadrefr.hpp>
-#include <components/esm4/playermiscstats.hpp>
-#include <components/esm4/referenceflags.hpp>
-#include <components/esm4/runtimereferences.hpp>
+#include <games/oblivion/rules/playermiscstats.hpp>
+#include <games/oblivion/rules/referenceflags.hpp>
+#include <games/oblivion/rules/runtimereferences.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 
 #include <algorithm>

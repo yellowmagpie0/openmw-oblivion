@@ -13,7 +13,7 @@
 #include <components/esm4/loadidle.hpp>
 #include <components/esm4/loadrefr.hpp>
 #include <components/esm4/loadspel.hpp>
-#include <components/esm4/runtimereferences.hpp>
+#include <games/oblivion/rules/runtimereferences.hpp>
 #include <algorithm>
 #include <list>
 #include <stdexcept>

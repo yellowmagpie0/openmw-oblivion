@@ -3,8 +3,8 @@
 #include <components/esm4/loadpack.hpp>
 #include <components/esm4/loadinfo.hpp>
 #include <components/esm4/loadidle.hpp>
-#include <components/esm4/idletree.hpp>
-#include <components/esm4/dialoguevoices.hpp>
+#include <games/oblivion/rules/idletree.hpp>
+#include <games/oblivion/rules/dialoguevoices.hpp>
 #include <components/esm4/dialoguetopics.hpp>
 #include <components/esm4/aiconditions.hpp>
 #include <components/esm4/reader.hpp>

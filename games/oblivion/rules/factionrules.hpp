@@ -6,8 +6,8 @@
 #include <span>
 #include <string_view>
 
-#include "actor.hpp"
-#include "loadfact.hpp"
+#include <components/esm4/actor.hpp>
+#include <components/esm4/loadfact.hpp>
 
 namespace ESM4
 {

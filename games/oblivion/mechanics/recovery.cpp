@@ -29,7 +29,7 @@
 #include <components/esm4/loadrace.hpp>
 #include <games/oblivion/rules/nativeclampframe.hpp>
 #include <games/oblivion/rules/nativesequencedeactivation.hpp>
-#include <components/esm4/runtimereferences.hpp>
+#include <games/oblivion/rules/runtimereferences.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <components/misc/strings/algorithm.hpp>
 #include <components/misc/strings/conversion.hpp>

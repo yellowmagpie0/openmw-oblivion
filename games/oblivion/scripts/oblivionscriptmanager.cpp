@@ -10,7 +10,7 @@
 
 #include <components/settings/values.hpp>
 #include <components/esm4/aiconditions.hpp>
-#include <components/esm4/cellcondition.hpp>
+#include <games/oblivion/rules/cellcondition.hpp>
 #include <games/oblivion/world/oblivionactorstats.hpp>
 #include <games/oblivion/world/oblivionhealthability.hpp>
 
@@ -24,12 +24,12 @@
 #include <games/oblivion/mechanics/oblivioncharactergen.hpp>
 #include <games/oblivion/scene/obliviondooranimation.hpp>
 #include <games/oblivion/state/observation.hpp>
-#include <components/esm4/scriptreferenceangle.hpp>
+#include <games/oblivion/rules/scriptreferenceangle.hpp>
 #include <games/oblivion/state/playerfencing.hpp>
-#include <components/esm4/playermiscstats.hpp>
-#include <components/esm4/playermurderstate.hpp>
+#include <games/oblivion/rules/playermiscstats.hpp>
+#include <games/oblivion/rules/playermurderstate.hpp>
 #include <games/oblivion/rules/dropplacement.hpp>
-#include <components/esm4/skilltraining.hpp>
+#include <games/oblivion/rules/skilltraining.hpp>
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadefsh.hpp>
 #include <components/esm4/loadgmst.hpp>
@@ -56,13 +56,13 @@
 #include <type_traits>
 
 #include <components/debug/debuglog.hpp>
-#include <components/esm4/dialoguevoices.hpp>
-#include <components/esm4/idletree.hpp>
-#include <components/esm4/runtimereferences.hpp>
+#include <games/oblivion/rules/dialoguevoices.hpp>
+#include <games/oblivion/rules/idletree.hpp>
+#include <games/oblivion/rules/runtimereferences.hpp>
 #include <components/esm4/loadacti.hpp>
 #include <components/esm4/loadachr.hpp>
 #include <components/esm4/loadalch.hpp>
-#include <components/esm4/weaponpoison.hpp>
+#include <games/oblivion/rules/weaponpoison.hpp>
 #include <components/esm4/loadappa.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadbook.hpp>

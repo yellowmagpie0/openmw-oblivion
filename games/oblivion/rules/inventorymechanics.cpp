@@ -1,5 +1,5 @@
 #include "inventorymechanics.hpp"
-#include <components/esm4/weaponpoison.hpp>
+#include <games/oblivion/rules/weaponpoison.hpp>
 
 #include <algorithm>
 #include <bit>

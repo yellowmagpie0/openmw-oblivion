@@ -37,10 +37,10 @@
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/loadlvsp.hpp>
-#include <components/esm4/runtimereferences.hpp>
+#include <games/oblivion/rules/runtimereferences.hpp>
 #include <games/oblivion/rules/stealthrules.hpp>
 #include <games/oblivion/rules/weaponenchantment.hpp>
-#include <components/esm4/weaponpoison.hpp>
+#include <games/oblivion/rules/weaponpoison.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwrender/animation.hpp>
 #include <components/sceneutil/keyframe.hpp>

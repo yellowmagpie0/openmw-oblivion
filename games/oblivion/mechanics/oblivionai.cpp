@@ -17,7 +17,7 @@
 #include "oblivionai.hpp"
 #include "../scripts/oblivionscriptmanager.hpp"
 
-#include <components/esm4/cellcondition.hpp>
+#include <games/oblivion/rules/cellcondition.hpp>
 #include <components/settings/values.hpp>
 #include "oblivioncombat.hpp"
 #include "oblivionaidestination.hpp"
@@ -77,12 +77,12 @@
 #include <components/esm4/loadmisc.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadfact.hpp>
-#include <components/esm4/factionrules.hpp>
+#include <games/oblivion/rules/factionrules.hpp>
 #include <components/esm4/loadrefr.hpp>
 #include <components/esm4/loadrace.hpp>
 #include <games/oblivion/state/playerfencing.hpp>
 #include <games/oblivion/rules/playermechanics.hpp>
-#include <components/esm4/runtimereferences.hpp>
+#include <games/oblivion/rules/runtimereferences.hpp>
 #include <components/esm4/loadwthr.hpp>
 
 #include <games/oblivion/scene/obliviondooranimation.hpp>

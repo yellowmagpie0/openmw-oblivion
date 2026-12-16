@@ -23,9 +23,9 @@
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadrefr.hpp>
 #include <games/oblivion/state/playerfencing.hpp>
-#include <components/esm4/playermiscstats.hpp>
-#include <components/esm4/playermurderstate.hpp>
-#include <components/esm4/runtimereferences.hpp>
+#include <games/oblivion/rules/playermiscstats.hpp>
+#include <games/oblivion/rules/playermurderstate.hpp>
+#include <games/oblivion/rules/runtimereferences.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 
 namespace MWWorld

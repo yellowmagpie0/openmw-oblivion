@@ -7,7 +7,7 @@
   terms of the GNU General Public License version 3, or (at your option) any
   later version.
 */
-#include <components/esm4/aiselection.hpp>
+#include <games/oblivion/rules/aiselection.hpp>
 
 #include <utility>
 

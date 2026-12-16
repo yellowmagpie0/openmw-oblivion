@@ -7,14 +7,14 @@
 #include "../scripts/oblivionscriptmanager.hpp"
 #include <games/oblivion/world/oblivionroles.hpp>
 #include <stdexcept>
-#include <components/esm4/referenceflags.hpp>
+#include <games/oblivion/rules/referenceflags.hpp>
 #include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <components/misc/strings/conversion.hpp>
 #include <components/misc/strings/format.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <games/oblivion/world/equipmentnotifications.hpp>
-#include <components/esm4/weaponpoison.hpp>
+#include <games/oblivion/rules/weaponpoison.hpp>
 #include <games/oblivion/rules/nativeclampframe.hpp>
 #include <games/oblivion/rules/nativesequencedeactivation.hpp>
 #include <games/oblivion/world/oblivionweapondrop.hpp>
@@ -43,7 +43,7 @@
 #include <components/esm4/loadweap.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 #include <games/oblivion/rules/physicalcombat.hpp>
-#include <components/esm4/runtimereferences.hpp>
+#include <games/oblivion/rules/runtimereferences.hpp>
 #include <components/files/conversion.hpp>
 #include <components/esm3/loadnpc.hpp>
 #include <apps/openmw/mwbase/environment.hpp>

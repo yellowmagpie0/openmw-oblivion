@@ -8,7 +8,7 @@
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <apps/openmw/mwbase/environment.hpp>
 #include "oblivioncombat.hpp"
-#include <components/esm4/charactergen.hpp>
+#include <games/oblivion/rules/charactergen.hpp>
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadskil.hpp>

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <apps/openmw/mwworld/player.hpp>
-#include <components/esm4/charactergenstate.hpp>
+#include <games/oblivion/rules/charactergenstate.hpp>
 
 #include <cassert>
 #include <optional>

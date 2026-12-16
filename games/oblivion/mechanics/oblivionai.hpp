@@ -23,7 +23,7 @@
 #include <osg/Vec3f>
 
 #include <components/esm4/actor.hpp>
-#include <components/esm4/aiselection.hpp>
+#include <games/oblivion/rules/aiselection.hpp>
 #include <games/oblivion/rules/aiphase.hpp>
 #include <games/oblivion/rules/detection.hpp>
 #include <components/esm4/loadpack.hpp>

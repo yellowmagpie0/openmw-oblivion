@@ -9,9 +9,9 @@
 #include <stdexcept>
 #include <type_traits>
 
-#include "loadinfo.hpp"
-#include "loadqust.hpp"
-#include "loadrace.hpp"
+#include <components/esm4/loadinfo.hpp>
+#include <components/esm4/loadqust.hpp>
+#include <components/esm4/loadrace.hpp>
 
 namespace ESM4
 {

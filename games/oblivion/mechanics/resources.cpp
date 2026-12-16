@@ -23,7 +23,7 @@
 #include <components/esm4/loadsoun.hpp>
 #include <components/esm4/loadspel.hpp>
 #include <games/oblivion/rules/physicalcombat.hpp>
-#include <components/esm4/runtimereferences.hpp>
+#include <games/oblivion/rules/runtimereferences.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 
 namespace MWWorld

@@ -6,11 +6,11 @@
 #include <games/oblivion/mechanics/obliviondoorstate.hpp>
 #include <algorithm>
 #include <span>
-#include <components/esm4/referenceflags.hpp>
+#include <games/oblivion/rules/referenceflags.hpp>
 #include <components/esm4/loadachr.hpp>
 #include <components/esm4/loadlvlc.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
-#include <components/esm4/runtimereferences.hpp>
+#include <games/oblivion/rules/runtimereferences.hpp>
 
 namespace MWWorld
 {

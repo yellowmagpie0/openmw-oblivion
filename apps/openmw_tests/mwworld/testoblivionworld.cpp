@@ -175,7 +175,7 @@
 #include "games/oblivion/state/saveadmission.hpp"
 
 #include "oblivionworldfixture.hpp"
-#include <components/esm4/factionrules.hpp>
+#include <games/oblivion/rules/factionrules.hpp>
 #include <components/esm4/loadlvsp.hpp>
 
 namespace
