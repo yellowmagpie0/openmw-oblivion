@@ -308,6 +308,12 @@ namespace MWWorld
             });
     }
 
+    ESM4::DispositionSettings resolveOblivionDispositionSettings(const ESMStore& store)
+    {
+        return ScopedOblivionActorSettings::resolve(store, &ScopedOblivionActorSettings::mDisposition,
+            ESM4::buildDispositionSettings);
+    }
+
     float resolveOblivionFriendHitTimer(const ESMStore& store)
     {
         return ESM4::buildFriendHitTimer(winningRecords<ESM4::GameSetting>(store));

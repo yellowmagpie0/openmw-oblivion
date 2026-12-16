@@ -4,16 +4,15 @@
 #include "oblivioncombat.hpp"
 #include <apps/openmw/mwworld/class.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
+#include <games/oblivion/world/oblivionactorupdatesettings.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
-#include <games/oblivion/rules/combatsettings.hpp>
 #include <games/oblivion/rules/factionrules.hpp>
 #include <components/esm4/loadachr.hpp>
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadfact.hpp>
-#include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadrace.hpp>
 #include <components/esm4/loadrefr.hpp>
@@ -24,7 +23,6 @@
 
 #include <algorithm>
 #include <limits>
-#include <set>
 
 namespace MWWorld
 {
@@ -169,19 +167,14 @@ namespace MWWorld
         if (activeSnapshot(gameWorld))
             if (const auto found = activeSnapshot(gameWorld)->mDispositionModifiers.find({source, destination});
                 found != activeSnapshot(gameWorld)->mDispositionModifiers.end()) modifier = found->second;
-        std::vector<const ESM4::GameSetting*> settings;
-        std::set<ESM::FormId> seen;
-        for (const auto& record : gameWorld.mStore.get<ESM4::GameSetting>())
-            if (seen.insert(record.mId).second)
-                settings.push_back(gameWorld.mStore.get<ESM4::GameSetting>().search(record.mId));
-        const auto charm = activeSnapshot(gameWorld) ? oblivionCharmModifier(*activeSnapshot(gameWorld), source, destination) : 0;
+        const auto charm = oblivionCharmModifier(saved(source), destination);
         const auto totalModifier = std::clamp<std::int64_t>(std::int64_t(modifierOverride.value_or(modifier)) + charm,
             std::numeric_limits<std::int32_t>::min(), std::numeric_limits<std::int32_t>::max());
         const ESM4::DispositionInput input{integerValue(source, 6), integerValue(destination, 6), integerValue(source, 36),
             reputation ? reputation->mFame : 0, reputation ? reputation->mInfamy : 0, bounty,
             raceReaction, factionReaction, rank, *drawn == ESM4::ActorDrawState::Weapon, false, static_cast<std::int32_t>(totalModifier),
             sourceCreature != nullptr};
-        return std::clamp(ESM4::dispositionScore(input, ESM4::buildDispositionSettings(settings),
+        return std::clamp(ESM4::dispositionScore(input, resolveOblivionDispositionSettings(gameWorld.mStore),
             ESM4::ActorValueConversionMode::Sse), 0, 100);
     }
 

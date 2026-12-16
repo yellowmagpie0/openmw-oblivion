@@ -1278,7 +1278,7 @@ TEST(OblivionMagicContent, BeguileCharmKeepsTheScrollSourceAndUsesItsOwnExpirati
     EXPECT_EQ(MWWorld::readOblivionCharms(recipient), std::vector{charm});
     ESM4::RuntimeState state;
     state.mReferences.push_back(recipient);
-    EXPECT_EQ(MWWorld::oblivionCharmModifier(state, recipient.mKey, charm.mCaster), 24);
+    EXPECT_EQ(MWWorld::oblivionCharmModifier(&state.mReferences.front(), charm.mCaster), 24);
     auto other = charm;
     other.mSource = ESM::FormKey::content("alternate.esp", 0x200);
     other.mMagnitude = 10;
@@ -1286,7 +1286,7 @@ TEST(OblivionMagicContent, BeguileCharmKeepsTheScrollSourceAndUsesItsOwnExpirati
     charm.mElapsed = 0;
     MWWorld::writeOblivionCharm(state.mReferences.front(), charm);
     EXPECT_EQ(MWWorld::readOblivionCharms(state.mReferences.front()).size(), 2u);
-    EXPECT_EQ(MWWorld::oblivionCharmModifier(state, recipient.mKey, charm.mCaster), 34);
+    EXPECT_EQ(MWWorld::oblivionCharmModifier(&state.mReferences.front(), charm.mCaster), 34);
 }
 
 TEST(OblivionMagicContent, CaptivateUsesTheWinningTouchSpellAndManualCost)
@@ -1612,7 +1612,6 @@ TEST(OblivionMagicContent, BuoyancyLoadsBothEffectsAndOneManualMagickaCost)
 
 TEST(OblivionMagicContent, CharmBelongsOnlyToRecipientAndCasterAndRejectsPartialOrExpiredOwnership)
 {
-    ESM4::RuntimeState state;
     ESM4::RuntimeReferenceState reference;
     reference.mKey = ESM::FormKey::content("oblivion.esm", 0x4bb63);
     reference.mCustomState["unrelated"] = std::int64_t(7);
@@ -1620,10 +1619,9 @@ TEST(OblivionMagicContent, CharmBelongsOnlyToRecipientAndCasterAndRejectsPartial
         ESM::FormKey::dynamic("player", 1), 30, 10};
     MWWorld::writeOblivionCharm(reference, effect);
     EXPECT_EQ(MWWorld::readOblivionCharms(reference), std::vector{effect});
-    state.mReferences.push_back(reference);
-    EXPECT_EQ(MWWorld::oblivionCharmModifier(state, reference.mKey, effect.mCaster), 30);
-    EXPECT_EQ(MWWorld::oblivionCharmModifier(state, reference.mKey, reference.mKey), 0);
-    EXPECT_EQ(MWWorld::oblivionCharmModifier(state, effect.mCaster, reference.mKey), 0);
+    EXPECT_EQ(MWWorld::oblivionCharmModifier(&reference, effect.mCaster), 30);
+    EXPECT_EQ(MWWorld::oblivionCharmModifier(&reference, reference.mKey), 0);
+    EXPECT_EQ(MWWorld::oblivionCharmModifier(nullptr, effect.mCaster), 0);
     for (const auto* suffix : {".elapsed", ".magnitude"})
     {
         auto partial = reference;

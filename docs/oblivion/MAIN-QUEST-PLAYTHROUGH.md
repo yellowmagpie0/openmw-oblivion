@@ -65,4 +65,14 @@ In dawn02, Bendu sat beside Baurus and agreed to follow the watcher. Activate wh
 
 The surveillance, basement and Tar-Meena briefing save checks passed on Standing, Lead and Scholar respectively. The First Edition verifier passed with both the Sponsor save and dawn02/console.log, including the purchase dialogue and inventory transfer.
 
-Resume at dawn02 Sponsor (`691597710c01ae2a495fde1e44acb1624fd46197c312bb966dd6820e45d53a64`), MQ05 stage 72. Return to Baurus in the Elven Gardens for the sewer meeting.
+Resumed at dawn02 Sponsor (`691597710c01ae2a495fde1e44acb1624fd46197c312bb966dd6820e45d53a64`), MQ05 stage 72. Return to Baurus in the Elven Gardens for the sewer meeting.
+
+## Elven Garden Sewers
+
+Baurus met Bendu on the Market side of the gate. The stage 75 escort paused when Bendu got too far ahead and resumed when he returned. The sewer escort verifier passed on dawn02 Drain with sewer01 Following as the post-restart walking check. The restart differed by 455 pending lock flags. Baurus operated the wheel. A mudcrab killed Bendu near the passage door during performance investigation.
+
+Eight of 22 sampled main-thread stacks in sewer01/profile.txt included the linear Charm lookup. Disposition now uses the saved-reference index and reuses winning disposition settings during one actor pass. disposition01/verification.json passed 2,496 tests on fingerprint `da48c117509fcd78e5ecff8d1c03fdff8d891df08bc79218597036fd4de4c792`.
+
+Local measure.py replayed sewer01 Following (`2b17d5bf9b45b358f74f5b8d6646f9189d45967b9542295090fa68135c70f855`) with matching load snapshots. beforewheel took 26.3 seconds to reach the wheel and logged 205 ticks across a 25-second wait between saves. afterwheel took 22.5 seconds with 280 ticks but one rat survived. wheel02 took 18.0 seconds with 293 ticks. Both defense scores remained 81 on this matched replay. Local verify_wheel.py checked both rat deaths, Baurus’s survival and next package, wheel and gate animations, player health, inventory counts, equipment and quests. These are single-route timings with variable AI behavior.
+
+Resume from wheel02 Gate (`9328cbeea531229c60011e0e0b2ba2474c622f64cd901a551e4634207ee81b93`). Follow Baurus through the passage to the Lower Hall.

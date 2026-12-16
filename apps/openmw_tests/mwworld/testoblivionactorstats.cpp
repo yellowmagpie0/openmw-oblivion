@@ -5296,6 +5296,31 @@ namespace
         EXPECT_THROW(MWWorld::resolveOblivionFrameSettings(mStore), std::invalid_argument);
     }
 
+    TEST_F(OblivionActorStatsTest, dispositionSettingsRespectWinningOverridesAndActorPassLifetime)
+    {
+        auto& settings = mStore.getWritable<ESM4::GameSetting>();
+        ESM4::GameSetting penalty{};
+        penalty.mId = {0x981, 3};
+        penalty.mEditorId = "fDispTargetWeaponBase";
+        penalty.mData = -5.f;
+        settings.insertStatic(penalty);
+        MWWorld::ESMStore other;
+        {
+            MWWorld::ScopedOblivionActorSettings pass(mStore);
+            EXPECT_EQ(MWWorld::resolveOblivionDispositionSettings(mStore).mWeaponPenalty, -5.f);
+            EXPECT_EQ(MWWorld::resolveOblivionDispositionSettings(other).mWeaponPenalty, -10.f);
+            EXPECT_EQ(MWWorld::resolveOblivionDispositionSettings(mStore).mWeaponPenalty, -5.f);
+        }
+        penalty.mData = -15.f;
+        settings.insert(penalty);
+        {
+            MWWorld::ScopedOblivionActorSettings pass(mStore);
+            EXPECT_EQ(MWWorld::resolveOblivionDispositionSettings(mStore).mWeaponPenalty, -15.f);
+        }
+        settings.clearDynamic();
+        EXPECT_EQ(MWWorld::resolveOblivionDispositionSettings(mStore).mWeaponPenalty, -5.f);
+    }
+
     TEST_F(OblivionActorStatsTest, actorUpdateSettingsRespectWorldAndPassLifetime)
     {
         auto& settings = mStore.getWritable<ESM4::GameSetting>();

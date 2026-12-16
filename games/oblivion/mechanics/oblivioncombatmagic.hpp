@@ -167,8 +167,8 @@ namespace MWWorld
         void forgetDemoralized(const ESM::FormKey& key);
         void forgetSummon(const ESM::FormKey& key);
     };
-    std::int32_t oblivionCharmModifier(const ESM4::RuntimeState& state,
-        const ESM::FormKey& actor, const ESM::FormKey& viewer);
+    std::int32_t oblivionCharmModifier(
+        const ESM4::RuntimeReferenceState* owner, const ESM::FormKey& viewer);
 
     struct OblivionStaffCastInputs
     {

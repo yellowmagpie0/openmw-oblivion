@@ -868,12 +868,11 @@ namespace MWWorld
         return effects;
     }
 
-    std::int32_t oblivionCharmModifier(const ESM4::RuntimeState& state,
-        const ESM::FormKey& actor, const ESM::FormKey& viewer)
+    std::int32_t oblivionCharmModifier(
+        const ESM4::RuntimeReferenceState* owner, const ESM::FormKey& viewer)
     {
-        const auto owner = std::find_if(state.mReferences.begin(), state.mReferences.end(),
-            [&](const auto& ref) { return ref.mKey == actor; });
-        if (owner == state.mReferences.end()) return 0;
+        if (!owner)
+            return 0;
         double total = 0;
         for (const auto& effect : readOblivionCharms(*owner))
             if (effect.mCaster == viewer)
