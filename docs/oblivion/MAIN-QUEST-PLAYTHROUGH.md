@@ -10,4 +10,12 @@ The route from the holding room through door 04f7a2 ends on a balcony. All four 
 
 **Open reload discrepancy.** The strict course audit failed on the reference count. Both original and patched processes produced byte-identical load snapshots (`live-3-2.json`), adding 6,516 references and changing 117 custom states, 55 enabled flags and two AI positions relative to the source. No quest or player difference was observed. Keep this separate from the routing result.
 
-Continue from `drop02/course/retained-saves/3-0004-Quicksave.omwsave` at stage 26. Verify escape and the outdoor reload before proceeding to Weynon Priory.
+## Escape and delivery
+
+The stage 26 save from `drop02` matched the fresh `tunnels` snapshot. Bendu continued through the Substructure, Natural Caverns, Subterrane and Sanctum on e458f710f6. The course used SDL and manual input, then a Lua player controller and keyboard/mouse input from `lower01` onward. This was a continuous character with restarts after deaths and navigation failures. The existing unattended regression and walking-route gates remain separate.
+
+- `cave01` reached the second ambush and the Warrior birthsign menu. The constellation appeared without an explanation of its effects. After a death in the third ambush, `escort01` resumed from the earlier Escort save. Baurus caught up after the player entered the Sanctum. The Emperor handed over one 0250a0. Bendu chose the Warrior class and used Baurus’s key.
+- `escort01` Shore save SHA-256 `ace417c2527c9e872eb7e3e0442aee656b53bb26c839664579e3a6368fc4f9ed` reached tutorial 01e723 stage 100 and delivery 01e724 stage 20. The player and all quests matched on fresh load in `shore01`. Full state differed by 567 added references and 359 pending lock projection flags. The earlier FirstGoblin reload differed by 25 of those flags and one AI last valid position.
+- Bendu used world map fast travel to Weynon Priory and offered Jauffre the amulet directly. The BeforeJauffre and Delivered files show one amulet then zero, delivery 40 then 100, and Find the Heir 01e725 at 10 with Martin’s location heard. Fresh load in `heir01` matched all player and quest data, with 61 added references and 311 pending lock flag changes elsewhere. This dialogue path omitted 42. The historical walking verifier expects a different path and was not used as a pass. Both the shore and delivery sessions ended with zero errors, pending or unsupported events.
+
+Resume Find the Heir from `shore01/user/saves/Bendu_Olo/Delivered.omwsave` (SHA-256 `b1934a398eb0c37df1ed2291d9eadbab1d0672418cb1075b3c540a7658b0f432`). Next reach Kvatch and rescue Martin. See local `index.html`, `checkshore.py`, `verify_delivery.py` and the session logs.
