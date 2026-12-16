@@ -1,7 +1,10 @@
 #ifndef OPENW_MWORLD_CELL
 #define OPENW_MWORLD_CELL
 
+#include <optional>
+
 #include <osg/Vec2i>
+#include <osg/Vec4f>
 
 #include <components/esm/esmbridge.hpp>
 #include <components/esm/exteriorcelllocation.hpp>
@@ -31,6 +34,7 @@ namespace MWWorld
             float mFogDensity;
             float mFogNear;
             float mFogFar;
+            std::optional<osg::Vec4f> mSunDirection = std::nullopt;
         };
 
     public:

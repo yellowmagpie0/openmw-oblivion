@@ -10,6 +10,8 @@
 #include <components/esm4/loadwrld.hpp>
 #include <components/misc/algorithm.hpp>
 
+#include <cmath>
+#include <osg/Math>
 #include <stdexcept>
 #include <string>
 
@@ -77,6 +79,13 @@ namespace MWWorld
             if (const ESM4::World* waterWorld
                 = getWorldspaceFeature(worlds, mParent, ESM4::World::UseFlag_Water))
                 mWaterHeight = waterWorld->mWaterLevel;
+        }
+        else if (!isQuasiExterior())
+        {
+            const float azimuth = osg::DegreesToRadians(static_cast<float>(cell.mLighting.rotationXY));
+            const float elevation = osg::DegreesToRadians(static_cast<float>(cell.mLighting.rotationZ));
+            mMood.mSunDirection.emplace(std::sin(azimuth) * std::cos(elevation), std::cos(azimuth) * std::cos(elevation),
+                std::sin(elevation), 0.f);
         }
         mDescription = getCellDescription(cell, world);
     }

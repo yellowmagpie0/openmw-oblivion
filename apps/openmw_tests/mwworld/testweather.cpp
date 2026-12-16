@@ -18,6 +18,9 @@
 
 #include "apps/openmw/mwworld/timestamp.hpp"
 #include "apps/openmw/mwworld/weather.hpp"
+#include "apps/openmw/mwworld/cell.hpp"
+#include <components/esm4/loadcell.hpp>
+#include <components/esm3/loadcell.hpp>
 #include "apps/openmw/mwworld/esmstore.hpp"
 #include "apps/openmw/mwbase/environment.hpp"
 #include "apps/openmw/mwsound/soundmanagerimp.hpp"
@@ -418,6 +421,29 @@ namespace MWWorld
             const Weather rainy(Weather::Source{ native }, 1);
             EXPECT_EQ(rainy.mClimate->mHdrLighting.mBloom, osg::Vec4f(0.275f, 2.f, 8.f, 3.f));
             EXPECT_EQ(rainy.mClimate->mHdrLighting.mExposure, osg::Vec4f(1.2f, 1.1f, 0.5f, 0.6f));
+        }
+
+        TEST(MWWorldWeatherTest, interiorDirectionIsResolvedOnlyForAuthoredInteriors)
+        {
+            MWWorld::ESMStore store;
+            MWBase::Environment environment;
+            environment.setESMStore(store);
+            ESM4::Cell room{};
+            room.mCellFlags = ESM4::CELL_Interior;
+            room.mLighting.rotationXY = 90;
+            room.mLighting.rotationZ = 30;
+            const MWWorld::Cell cell(room);
+            const auto& direction = cell.getMood().mSunDirection;
+            ASSERT_TRUE(direction);
+            EXPECT_NEAR(direction->x(), 0.8660254f, 1e-6f);
+            EXPECT_NEAR(direction->y(), 0.f, 1e-6f);
+            EXPECT_NEAR(direction->z(), 0.5f, 1e-6f);
+            EXPECT_EQ(direction->w(), 0.f);
+            room.mCellFlags |= ESM4::CELL_QuasiExt;
+            EXPECT_FALSE(MWWorld::Cell(room).getMood().mSunDirection);
+            ESM::Cell legacy{};
+            legacy.mData.mFlags = ESM::Cell::Interior;
+            EXPECT_FALSE(MWWorld::Cell(legacy).getMood().mSunDirection);
         }
 
         TEST(MWWorldWeatherTest, atmosphereBlendsFogAndLightingAndClearsTheSecondLayer)

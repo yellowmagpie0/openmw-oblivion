@@ -594,20 +594,16 @@ namespace MWRender
         osg::Vec4f diffuse = SceneUtil::colourFromRGB(cell.getMood().mDirectionalColor);
 
         setSunColour(diffuse, diffuse, 1.f);
-        osg::Vec4f interiorSunPos(-1.f, osg::DegreesToRadians(45.f), osg::DegreesToRadians(45.f), 0.f);
-        if (cell.isEsm4() && isInterior)
-        {
-            const auto& light = cell.getEsm4().mLighting;
-            const float azimuth = osg::DegreesToRadians(static_cast<float>(light.rotationXY));
-            const float elevation = osg::DegreesToRadians(static_cast<float>(light.rotationZ));
-            interiorSunPos.set(std::sin(azimuth) * std::cos(elevation), std::cos(azimuth) * std::cos(elevation),
-                std::sin(elevation), 0.f);
-            if (mRules.mUseHdrLighting)
-                setHdrLighting(mRules.mInteriorBloom, mRules.mInteriorExposure);
-        }
-        mPostProcessor->getStateUpdater()->setSunPos(interiorSunPos, false);
-        mPostProcessor->getStateUpdater()->setSunVec(-interiorSunPos);
-        mSunLight->setPosition(interiorSunPos);
+        // This is total nonsense but it's what Morrowind uses
+        static const osg::Vec4f interiorSunPos
+            = osg::Vec4f(-1.f, osg::DegreesToRadians(45.f), osg::DegreesToRadians(45.f), 0.f);
+        const auto& direction = cell.getMood().mSunDirection;
+        if (direction && mRules.mUseHdrLighting)
+            setHdrLighting(mRules.mInteriorBloom, mRules.mInteriorExposure);
+        const auto& position = direction ? *direction : interiorSunPos;
+        mPostProcessor->getStateUpdater()->setSunPos(position, false);
+        mPostProcessor->getStateUpdater()->setSunVec(-position);
+        mSunLight->setPosition(position);
     }
 
     void RenderingManager::setSunColour(const osg::Vec4f& diffuse, const osg::Vec4f& specular, float sunVis)
