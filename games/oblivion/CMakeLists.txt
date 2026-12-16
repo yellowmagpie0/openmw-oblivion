@@ -19,6 +19,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         input/controls.cpp
         input/controls.hpp
         mechanics/actors.cpp
+        mechanics/resources.cpp
         mechanics/actors.hpp
         scripts/phase.cpp
         ui/oblivionjournalwindow.cpp
