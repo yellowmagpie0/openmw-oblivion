@@ -1,6 +1,7 @@
 #ifndef GAME_MWWORLD_WORLDIMP_H
 #define GAME_MWWORLD_WORLDIMP_H
 
+#include "contentsetup.hpp"
 #include <osg/Timer>
 #include <osg/Vec2f>
 #include <osg/ref_ptr>
@@ -142,8 +143,6 @@ namespace MWWorld
 
     /// \brief The game world and its visual representation
 
-    struct ContentSetup;
-
     class World final : public MWBase::World
     {
         friend class OblivionScriptManager;
@@ -234,6 +233,7 @@ namespace MWWorld
         Misc::Rng::Generator mPrng;
         WorldModel mWorldModel;
         std::vector<int> mESMVersions; // the versions of esm files
+        NewGameRules mNewGameRules;
         ESM::GameProfile mRequestedGameProfile;
         ESM::GameProfile mGameProfile = ESM::GameProfile::Auto;
         struct PreparedOblivionServices;

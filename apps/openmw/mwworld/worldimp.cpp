@@ -586,6 +586,7 @@ namespace MWWorld
         loadContentFiles(fileCollections, contentFiles, encoder, listener);
         if (mGameProfile != setup.mProfile)
             throw std::runtime_error("Loaded game profile differs from the selected session");
+        mNewGameRules = setup.mNewGame;
         if (setup.mAfterContent)
             setup.mAfterContent(*this, fileCollections);
         loadGroundcoverFiles(fileCollections, groundcoverFiles, encoder, listener);
@@ -739,17 +740,8 @@ namespace MWWorld
 
     void World::startNewGame(bool bypass)
     {
-        if (mOblivionCombat)
-            mOblivionCombat->clear();
-        if (mOblivionScriptManager)
-        {
-            if (bypass)
-                mOblivionScriptManager->clear();
-            else
-                mOblivionScriptManager->startNewGame();
-        }
-        if (mOblivionAi)
-            mOblivionAi->clear();
+        if (mNewGameRules.mBegin)
+            mNewGameRules.mBegin(*this, bypass);
         mGoToJail = false;
         mLevitationEnabled = true;
         mTeleportEnabled = true;
@@ -760,10 +752,8 @@ namespace MWWorld
 
         // Rebuild player
         setupPlayer();
-        // First-person construction queries the native process action before
-        // rendering adds the Player to the mechanics actor registry.
-        if (mOblivionCombat)
-            activateOblivionActor(getPlayerPtr());
+        if (mNewGameRules.mBeforeRender)
+            mNewGameRules.mBeforeRender(*this);
 
         renderPlayer();
         mRendering->getCamera()->reset();
@@ -785,199 +775,19 @@ namespace MWWorld
 
         if (bypass && !mStartCell.empty())
         {
-            std::string_view startCell = mStartCell;
-            std::optional<std::uint32_t> startReference;
-            osg::Vec2f startReferenceOffset(-40.f, 0.f);
-            float startReferenceYaw = osg::PIf * 0.5f;
-            if (mGameProfile == ESM::GameProfile::Oblivion)
+            if (!mNewGameRules.mStartAtReference || !mNewGameRules.mStartAtReference(*this, mStartCell))
             {
-                constexpr std::string_view separator = "::ref=";
-                if (const std::size_t offset = startCell.find(separator); offset != std::string_view::npos)
-                {
-                    std::string_view referenceText = startCell.substr(offset + separator.size());
-                    startCell = startCell.substr(0, offset);
-                    const auto selectSide = [&](std::string_view suffix, const osg::Vec2f& sideOffset, float yaw) {
-                        if (!referenceText.ends_with(suffix))
-                            return false;
-                        referenceText.remove_suffix(suffix.size());
-                        startReferenceOffset = sideOffset;
-                        startReferenceYaw = yaw;
-                        return true;
-                    };
-                    if (!selectSide("::side=east", osg::Vec2f(40.f, 0.f), -osg::PIf * 0.5f)
-                        && !selectSide("::side=north", osg::Vec2f(0.f, 40.f), osg::PIf))
-                    {
-                        selectSide("::side=south", osg::Vec2f(0.f, -40.f), 0.f);
-                    }
-                    std::uint32_t value = 0;
-                    const char* begin = referenceText.data();
-                    if (referenceText.starts_with("0x"))
-                        begin += 2;
-                    const std::from_chars_result parsed
-                        = std::from_chars(begin, referenceText.data() + referenceText.size(), value, 16);
-                    if (parsed.ec != std::errc{} || parsed.ptr != referenceText.data() + referenceText.size())
-                        throw std::runtime_error("Invalid TES4 start reference: " + std::string(referenceText));
-                    startReference = value;
-                }
-            }
-            ESM::Position pos;
-            ESM::RefId cellId = findExteriorPosition(startCell, pos);
-            if (!cellId.empty())
-            {
-                if (startReference)
-                {
-                    const CellStore* cell = mWorldModel.findCell(cellId);
-                    std::optional<ESM::Position> target;
-                    if (cell)
-                        cell->forEachConst(
-                            [&](const ConstPtr& ptr) {
-                                // TES4 references in a loaded content file carry the runtime content-file
-                                // index in RefNum::mIndex (for example 0x200000 + the on-disk FormID),
-                                // while the deterministic start syntax intentionally uses the raw FormID.
-                                // Compare the load-order-independent key as well so exterior ACHR/ACRE
-                                // references remain addressable without changing the public start syntax.
-                                if (ptr.getCellRef().getRefNum().mIndex == *startReference
-                                    || (ptr.getCellRef().getFormKey().isContent()
-                                        && ptr.getCellRef().getFormKey().localId() == *startReference))
-                                {
-                                    target = ptr.getCellRef().getPosition();
-                                    return false;
-                                }
-                                return true;
-                            },
-                            true);
-                    if (!target)
-                    {
-                        // Persistent TES4 ACHR/ACRE references are stored under the world's
-                        // persistent-cell group rather than the exterior grid cell selected above.
-                        // The normal cell-local scan therefore cannot see a stable horse or rider
-                        // even though the reference is valid and its position belongs to that grid.
-                        // Resolve the native record first, then ask its post-processed owning cell
-                        // to materialize the live reference. WorldModel::getPtrByRefId is not a
-                        // suitable fallback here: its preloaded-cell fast path indexes base IDs,
-                        // while a start reference is a placed-reference ID.
-                        const auto findPersistentReference = [&](const auto& store, const ESM::FormKey& referenceKey) {
-                            const auto* nativeReference = store.search(referenceKey);
-                            if (nativeReference == nullptr)
-                                return;
-                            const CellStore* owningCell = mWorldModel.findCell(nativeReference->mParent);
-                            if (owningCell == nullptr)
-                                return;
-                            owningCell->forEachConst(
-                                [&](const ConstPtr& ptr) {
-                                    if (ptr.getCellRef().getFormKey() == referenceKey)
-                                    {
-                                        target = ptr.getCellRef().getPosition();
-                                        return false;
-                                    }
-                                    return true;
-                                },
-                                true);
-                        };
-                        // FormID 0 belongs to the master file in TES4. The runtime
-                        // content list also contains builtin.omwscripts, so using
-                        // FormKeyResolver::toFormKey on a raw master FormID would
-                        // incorrectly choose that synthetic file. Try every loaded
-                        // content identity and retain only an actually indexed ref.
-                        for (const std::string& contentFile : mContentFiles)
-                        {
-                            const ESM::FormKey referenceKey = ESM::FormKey::content(contentFile, *startReference);
-                            findPersistentReference(mStore.get<ESM4::ActorCharacter>(), referenceKey);
-                            if (!target)
-                                findPersistentReference(mStore.get<ESM4::ActorCreature>(), referenceKey);
-                            if (!target)
-                                findPersistentReference(mStore.get<ESM4::Reference>(), referenceKey);
-                            if (target)
-                                break;
-                        }
-                    }
-                    if (!target)
-                        throw std::runtime_error("TES4 start reference is not present in exterior cell: 0x"
-                            + std::to_string(*startReference));
-                    const osg::Vec3f startLookTarget = target->asVec3();
-                    pos = *target;
-                    pos.pos[0] += startReferenceOffset.x();
-                    pos.pos[1] += startReferenceOffset.y();
-                    pos.pos[2] += 16.f;
-                    pos.rot[0] = pos.rot[1] = 0.f;
-                    pos.rot[2] = startReferenceYaw;
-                    Log(Debug::Info) << "M12 exterior start target: cell=" << startCell << " ref=0x" << std::hex
-                                     << *startReference << std::dec << " position=" << pos.pos[0] << ','
-                                     << pos.pos[1] << ',' << pos.pos[2];
-                    // Exact reference-relative starts are used by deterministic movement courses, including starts
-                    // below a water surface. Change the cell without grounding first, then apply the exact global
-                    // position through the normal movement path so rendering, physics, and the player cell grid all
-                    // see the same coordinates.
-                    changeToCell(cellId, pos, true);
-                    moveObject(getPlayerPtr(), pos.asVec3(), true, false);
-                    // The camera is attached during changeToCell, before the exact position restore. Reapply the
-                    // reference-facing view explicitly so a persistent exterior start points at its target even
-                    // when no input frame has yet supplied a look delta.
-                    mRendering->getCamera()->setPitch(-pos.rot[0]);
-                    mRendering->getCamera()->setYaw(-pos.rot[2]);
-                    mRendering->getCamera()->update(0.001f, true);
-                    const osg::Vec3d cameraPosition = mRendering->getCamera()->getPosition();
-                    const osg::Vec3f lookDelta = startLookTarget - osg::Vec3f(
-                        static_cast<float>(cameraPosition.x()), static_cast<float>(cameraPosition.y()),
-                        static_cast<float>(cameraPosition.z()));
-                    const float horizontalDistance = std::hypot(lookDelta.x(), lookDelta.y());
-                    if (horizontalDistance > 0.001f)
-                    {
-                        mRendering->getCamera()->setYaw(std::atan2(-lookDelta.x(), lookDelta.y()));
-                        mRendering->getCamera()->setPitch(
-                            std::atan2(lookDelta.z(), horizontalDistance));
-                    }
-                }
-                else
+                ESM::Position pos;
+                ESM::RefId cellId = findExteriorPosition(mStartCell, pos);
+                if (!cellId.empty())
                 {
                     changeToCell(cellId, pos, true);
                     adjustPosition(getPlayerPtr(), false);
                 }
-            }
-            else
-            {
-                findInteriorPosition(startCell, pos);
-                if (startReference)
+                else
                 {
-                    const CellStore* cell = mWorldModel.findInterior(startCell);
-                    std::optional<ESM::Position> target;
-                    if (cell)
-                        cell->forEachConst(
-                            [&](const ConstPtr& ptr) {
-                                if (ptr.getCellRef().getRefNum().mIndex == *startReference
-                                    || (ptr.getCellRef().getFormKey().isContent()
-                                        && ptr.getCellRef().getFormKey().localId() == *startReference))
-                                {
-                                    target = ptr.getCellRef().getPosition();
-                                    return false;
-                                }
-                                return true;
-                            },
-                            true);
-                    if (!target)
-                        throw std::runtime_error("TES4 start reference is not present in cell: 0x"
-                            + std::to_string(*startReference));
-                    pos = *target;
-                    // Keep deterministic interaction probes close enough that an unrelated
-                    // piece of cell architecture cannot occlude the selected reference.
-                    // Forty units is outside the player capsule for the small prison props
-                    // used by M5 while still exercising the normal activation ray.
-                    pos.pos[0] += startReferenceOffset.x();
-                    pos.pos[1] += startReferenceOffset.y();
-                    pos.pos[2] += 16.f;
-                    pos.rot[0] = pos.rot[1] = 0.f;
-                    pos.rot[2] = startReferenceYaw;
-                    Log(Debug::Info) << "M5 start target: cell=" << startCell << " ref=0x" << std::hex
-                                     << *startReference << std::dec << " position=" << pos.pos[0] << ','
-                                     << pos.pos[1] << ',' << pos.pos[2];
-                }
-                changeToInteriorCell(startCell, pos, true);
-                if (startReference)
-                {
-                    const Ptr player = getPlayerPtr();
-                    const ESM::Position& actual = player.getRefData().getPosition();
-                    Log(Debug::Info) << "M5 start target applied: player=" << actual.pos[0] << ',' << actual.pos[1]
-                                     << ',' << actual.pos[2];
+                    findInteriorPosition(mStartCell, pos);
+                    changeToInteriorCell(mStartCell, pos, true);
                 }
             }
         }
@@ -988,13 +798,8 @@ namespace MWWorld
             if (!getPlayerPtr().isInCell())
             {
                 ESM::Position pos;
-                if (mGameProfile == ESM::GameProfile::Oblivion)
-                {
-                    constexpr std::string_view nativeStartCell = "ImperialDungeon01";
-                    findInteriorPosition(nativeStartCell, pos);
-                    changeToInteriorCell(nativeStartCell, pos, true);
-                    Log(Debug::Info) << "M10 native new-game start: " << nativeStartCell;
-                }
+                if (mNewGameRules.mDefaultStart)
+                    mNewGameRules.mDefaultStart(*this);
                 else
                 {
                     const int cellSize = Constants::CellSizeInUnits;
@@ -1013,21 +818,13 @@ namespace MWWorld
             }
         }
 
-        // Actor insertion during the first cell load cannot publish bound
-        // inventory snapshots until changePlayerCell has placed the Player.
-        if (mGameProfile == ESM::GameProfile::Oblivion)
-            for (CellStore* cell : mWorldScene->getActiveCells())
-                cell->forEach([&](const Ptr& actor) {
-                    if (!actor.mRef->isDeleted() && actor.getRefData().isEnabled())
-                        updateOblivionBoundEquipment(actor);
-                    return true;
-                });
+        if (mNewGameRules.mAfterPlacement)
+            mNewGameRules.mAfterPlacement(*this);
 
         if (!bypass)
         {
-            const std::string_view video = mGameProfile == ESM::GameProfile::Oblivion
-                ? std::string_view("OblivionIntro.bik")
-                : Fallback::Map::getString("Movies_New_Game");
+            const std::string_view video = mNewGameRules.mIntro.empty()
+                ? Fallback::Map::getString("Movies_New_Game") : mNewGameRules.mIntro;
             if (!video.empty())
             {
                 // Make sure that we do not continue to play a Title music after a new game video.

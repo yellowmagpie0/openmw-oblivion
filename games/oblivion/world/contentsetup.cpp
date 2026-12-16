@@ -1,4 +1,8 @@
+#include "start.hpp"
 #include <apps/openmw/mwworld/contentsetup.hpp>
+#include <apps/openmw/mwworld/scene.hpp>
+#include <apps/openmw/mwworld/cellstore.hpp>
+#include <components/debug/debuglog.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/oblivionprofileservices.hpp>
 #include <apps/openmw/mwworld/oblivionscriptmanager.hpp>
@@ -50,6 +54,42 @@ namespace MWWorld
             world.mOblivionObservation = ESM4::ObservationStream::fromEnvironment();
             world.mOblivionScriptManager = std::make_unique<OblivionScriptManager>(world, world.mStore, world.mContentFiles);
         };
+        setup.mNewGame.mBegin = [](World& world, bool bypass) {
+            if (world.mOblivionCombat)
+                world.mOblivionCombat->clear();
+            if (world.mOblivionScriptManager)
+            {
+                if (bypass)
+                    world.mOblivionScriptManager->clear();
+                else
+                    world.mOblivionScriptManager->startNewGame();
+            }
+            if (world.mOblivionAi)
+                world.mOblivionAi->clear();
+        };
+        setup.mNewGame.mBeforeRender = [](World& world) {
+            // The first-person controller queries the process before actor registration.
+            if (world.mOblivionCombat)
+                world.activateOblivionActor(world.getPlayerPtr());
+        };
+        setup.mNewGame.mStartAtReference = &Oblivion::startAtReference;
+        setup.mNewGame.mDefaultStart = [](World& world) {
+            constexpr std::string_view cell = "ImperialDungeon01";
+            ESM::Position pos;
+            world.findInteriorPosition(cell, pos);
+            world.changeToInteriorCell(cell, pos, true);
+            Log(Debug::Info) << "M10 native new-game start: " << cell;
+        };
+        setup.mNewGame.mAfterPlacement = [](World& world) {
+            // Bound equipment requires the player to have entered the cell.
+            for (CellStore* cell : world.mWorldScene->getActiveCells())
+                cell->forEach([&](const Ptr& actor) {
+                    if (!actor.mRef->isDeleted() && actor.getRefData().isEnabled())
+                        world.updateOblivionBoundEquipment(actor);
+                    return true;
+                });
+        };
+        setup.mNewGame.mIntro = "OblivionIntro.bik";
         return setup;
     }
 }
