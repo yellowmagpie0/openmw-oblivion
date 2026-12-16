@@ -114,6 +114,7 @@ Frame::updateAi · Frame::Avoidance</pre></div>
 <div class="box green"><h3>What still dispatches at runtime</h3>Content chooses between two compiled loops. Morrowind calls its character frame directly. Oblivion uses a virtual playback update per controller and a rig update per player view. Combat and AI calls inside the loop are concrete.</div>
 </div>
 <p class="note">Preserve pause and script-disable gates. For example, Oblivion frame preparation still precedes the script gate even when scripts are off. Physics binds knockback data once per pass. Workers advance copies. The main thread rejects stale results.</p>
+<p class="note"><b>Balmora crowd check</b> · Across six runs, median mechanics time was 0.652 ms standalone and 0.650 ms combined. The 95th percentiles were 0.854 and 0.832 ms. This measures one scene with both builds on the same revision.</p>
 <h2>Where the code lives today</h2>
 <table>
 <thead><tr><th>Keep in OpenMW</th><th>Owned by games/oblivion/</th><th>Review on merge</th></tr></thead>

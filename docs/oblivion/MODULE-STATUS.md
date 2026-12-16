@@ -43,25 +43,36 @@ suite and name with the earlier `snap-01` and `editor-02` runs. Relative to
 declarations and removes none. See the [test workflow](../../.codex/skills/openmw-build-test/SKILL.md)
 for inventory, environment and binary checks.
 
-### Checkpoints
+### Verified revision `049a124268`
 
 Evidence paths are relative to `build/oblivion-compat/module-boundary/`.
-The local logs, commercial data and player saves stay outside Git.
+Only documentation changed after the tested revision. The main checkout
+retained an unrelated local change in `scripts/verify_azuras_star.py`.
+The isolated build and playthrough checkout was clean.
 
-| Revision | Result | Evidence |
+| Check | Passed | Local evidence |
 | --- | --- | --- |
-| `6de37fa6e1` | 3,373 components, 2,488 engine and 154 editor tests passed with no loss against the earlier XML inventories. | `frame-evidence/frame-10/{combined-02,editor}` |
-| `4a45421067` | ASan and UBSan passed 3,373 component and 2,485 engine tests. | `sanitize-frame-08`, `asan-frame-08b` |
-| `049a124268` | 664 Python tests passed, including 13 boundary tests. | `python-frame-11b` |
+| Standalone | Separate link and symbol check, profile rejection, Balmora and crowd save/load | `frame-evidence/frame-11/` |
+| Combined | 3,373 components, 2,488 engine and 154 editor tests, no skips or missing cases in either build | `frame-main-11/`, `frame-main-editor-11/`, `frame-evidence/frame-11/{combined,editor}/` |
+| ASan and UBSan | Same 3,373 component and 2,488 engine cases | `sanitize-frame-12/`, `asan-frame-12/` |
+| Python | 664 tests including 13 boundary checks | `python-frame-11b/` |
+| Lua | 32 example and 14 Steam Morrowind tests | `frame-evidence/frame-11-game-*` |
+| Inspector | 9,992 Oblivion.esm units, zero frontend failures | `frame-evidence/frame-11/inspector-audit.json` |
 
-### Runtime checks
+### Playthroughs
 
-The previous full course at `e40fb9b173` passed the 32 example Lua tests
-and 14 Steam Morrowind tests, Balmora save/load under normal and crowded
-conditions, truncated-save recovery, healing and waiting. Oblivion covered
-the sewer start, character menus, jumping, activation, a Dar-Ma dialogue
-choice, a one-hour wait, public and exterior audio and the two save checks
-below. These runs cover selected scenarios.
+All 18 scenario reports passed, including the two standalone runs. See
+`frame-evidence/frame-11-{course.log,game-*,extra-*,wait,isles-wait}`.
+These runs cover selected gameplay and recovery paths.
+
+- Morrowind loaded Balmora, saved and reloaded with nearby actors, and
+  recovered from a truncated save. After healing, saved health rose from
+  25 to 83.8 and magicka fell from 100 to 87. A one-hour wait advanced
+  the saved hour from 9.18 to 10.21.
+- Oblivion covered the sewer start, character menus, activation, Dar-Ma's
+  dialogue, public and exterior audio, and a Shivering Isles wait and save.
+  Keyboard and gamepad jumps each reduced fatigue from 140 to 110.
+  Quest tracking survived a new process. Cancelling the lock kept ten picks.
 
 Use the CI example suite at `a1ba6fc9d7315c2158ef4c60349fc4e71b7ca343`.
 For [Shivering Isles](SHIVERING-ISLES-PLAYTHROUGH.md), use copies of checkpoint
@@ -69,6 +80,22 @@ For [Shivering Isles](SHIVERING-ISLES-PLAYTHROUGH.md), use copies of checkpoint
 Use doorstep 337 to cancel a level 99 lock with ten picks remaining.
 `scripts/verify_isles_roundtrip.py` checks process identity, input hashes
 and decoded saves against observations from the running game.
+
+### Busy-scene check
+
+In the first pair, the 95th percentile varied during compilation. Both
+binaries showed similar spikes when interleaved under load. After compilation
+and testing stopped, six interleaved Balmora runs used the same 60 FPS cap,
+collision avoidance, F5 and F9. The table pools `mechanics_time_taken` samples
+from three runs per binary in `frame-evidence/frame-11-perf-idle-*.stats`.
+
+| Morrowind executable | Frames | Median ms | 95th percentile ms |
+| --- | ---: | ---: | ---: |
+| Standalone | 2,642 | 0.652 | 0.854 |
+| Combined | 2,671 | 0.650 | 0.832 |
+
+This compares the cost of linking both paths in one scene. It does not
+measure total frame time or establish parity with a pre-fork executable.
 
 ### Regressions found along the way
 
