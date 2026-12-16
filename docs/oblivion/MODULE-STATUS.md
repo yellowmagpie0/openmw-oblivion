@@ -61,11 +61,20 @@ without losing a running game. Check a busy scene for frame regressions.
 - Through `0bd882b2ee`, the session creates a runtime for the loaded world
   and owns AI implementation, character playback, save encoding, capture,
   recovery, arrow flight and the frame callbacks. World holds the runtime
-  by a pointer with a module-supplied deleter. Its layout is still shared.
+  by a pointer with a module-supplied deleter. Its layout was still shared at this point.
 - Through `2b632b31ad`, game mechanics owns spell execution, melee, bow
   actions, contact transactions and character skill tracking. The host
   handles equipment event ordering and script commands for actors and
   factions. The shared script and package APIs lost 15 virtual operations.
+
+- Through `3ddadca5d1`, the module owns runtime storage, player input and
+  character history. World binds references to the slots that stay valid
+  when live and retained states swap. A pass over physics actors looks up
+  knockback storage once and rejects stale results on publication.
+- The selected rules handle character creation, NPC movement, consumption,
+  waiting, barter and theft. The default implementations stay in their
+  original managers. Seven dependency checks passed, including the full
+  `mwbase` header directory (`985495eaa9`).
 
 ## Local evidence
 
@@ -86,6 +95,8 @@ Paths below are relative to `build/oblivion-compat/module-boundary/`.
 | `2d05eb0f95` | Same 2,482 engine tests under normal and ASan/UBSan builds, plus the relinked Balmora crowd and Dar-Ma choice runs | `normal-engine-05/`, `asan-engine-06/`, `final-crowd/`, `final-01-*` |
 | `6ecfa29899` | Standalone link without VM or host symbols, rejection and both Balmora runs. Combined 3,373 components, 2,482 engine, 154 editor, 657 Python and 3,373 sanitized components | `host-01/`, `python-host-01/`, `sanitize-host-01/` |
 | `6ecfa29899` | Lua, Morrowind integrations, healing and save recovery, Isles restart and lock checks, music, Dar-Ma and prison start. The gamepad jump did not register movement on two runs | `host-game-01-*`, `host-extra-01-*` |
+| `6ecfa29899` | Both jumps and both 30-point fatigue debits on two runs with six seconds between jumps. Same binary and assertions, scenario change recorded in `2cb8b38d36` | `host-gap-0{1,2}-*` |
+| `2b632b31ad` | Standalone rejection and both Balmora saves. Combined 3,373 components and 2,482 engine tests with the same inventories as `host-01` | `state-work/build/oblivion-compat/module-boundary/frame-02/combined-02/` |
 
 All cases in the earlier `snap-01` and `editor-02` XML inventories were
 present in the final normal run. A diff against `9af2040337` adds eleven
@@ -145,8 +156,9 @@ delay and the engine test harness changed through this checkpoint.
 
 The standalone link at `0bd882b2ee` caught an equipment callback still
 invoked from inventory code. `2b632b31ad` moved queue draining to the
-script host. Verify that revision with the standalone and combined builds,
-including the equipment rollback tests and cold restart.
+script host. The standalone link and all combined engine tests passed
+after that correction. Repeat the suites and playthroughs after the
+player and runtime changes.
 
 Remaining shared policy includes actor values, spell queries, inventory and
 activation, animation selection, ragdoll and collision handling, menus and

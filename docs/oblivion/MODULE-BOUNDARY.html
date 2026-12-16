@@ -31,9 +31,11 @@ figure{margin:18px 0 12px}
 .arrow strong{font-size:20px;vertical-align:middle}
 small{display:block;margin-bottom:5px}
 figcaption,.note{font-size:14px;color:#455c67;margin-top:10px}
-.bar{font-size:13px;margin:7px 0;display:grid;grid-template-columns:9em 1fr 4em}
-.bar i{height:10px;background:#dce6e9;border-radius:2px}
-i:before{content:"";display:block;background:#237d72;height:100%;width:var(--w)}
+.bar{font-size:13px;margin:7px 0;display:grid;grid-template-columns:9em 1fr 9em}
+.bar i{height:13px;background:#edf2f4;border-radius:2px}
+.bar i:before,.bar i:after{content:"";display:block;height:5px}
+.bar i:before{background:#778a9a;width:var(--w);margin-bottom:3px}
+.bar i:after{background:#237d72;width:var(--now)}
 .bar b{text-align:right;font-variant-numeric:tabular-nums}
 pre{margin:12px 0 0;white-space:pre-wrap}
 .flow{display:flex;align-items:center;gap:9px;margin:14px 0}
@@ -50,7 +52,7 @@ li:before{counter-increment:s;content:counter(s);position:absolute;left:0;text-a
 @media screen and (max-width:650px){
 article{margin:0 0 10px;padding:22px 16px}.pair{grid-template-columns:1fr}.flow{flex-direction:column}.flow .box{width:100%}.flow span{transform:rotate(90deg)}
 table,tbody,tr,td{display:block}thead{display:none}td:first-child,td:last-child{width:auto}td:first-child:before{content:"Base · ";font-weight:bold}td:nth-child(2):before{content:"Moved · ";font-weight:bold}td:last-child:before{content:"Remaining · ";font-weight:bold}
-header,footer{font-size:10px}.bar{grid-template-columns:8em 1fr 3em}}
+header,footer{font-size:10px}.bar{grid-template-columns:8em 1fr 8em}}
 @page{size:A4;margin:12mm}
 @media print{body{background:white;print-color-adjust:exact;zoom:.76}article{margin:0;padding:0;box-shadow:none;break-after:page}article:last-child{break-after:auto}}
 </style>
@@ -77,13 +79,13 @@ The executable links <code>openmw-lib</code>, which uses <code>components</code>
 <figcaption>Arrows show compile-time dependencies. The target design keeps all Oblivion policy outside both base libraries. Some rules still reside in shared sources. The combined entry point supplies implementations through base-owned interfaces. During play, a base manager can invoke an override through that interface.</figcaption>
 </figure>
 <h2>Where the fork diverged</h2>
-<p>At the fork point, <code>ESMStore</code> already read ESM4 records. Keep that support. At the start of this migration, <code>Engine</code> called ObScript directly. <code>MWBase::World</code> still exposes combat and save types, and some item and physics rules still branch on the game.</p>
+<p>At the fork point, <code>ESMStore</code> already read ESM4 records. Keep that support. At the start of this migration, <code>Engine</code> called ObScript directly. The shared <code>MWBase</code> interfaces now omit Oblivion services. The concrete world, renderer and physics still contain game rules.</p>
 <figure>
-<div class="bar"><code>worldimp.cpp</code><i style="--w:100%"></i><b>+9,459</b></div>
-<div class="bar"><code>character.cpp</code><i style="--w:31.7%"></i><b>+2,995</b></div>
-<div class="bar"><code>animation.cpp</code><i style="--w:29.6%"></i><b>+2,801</b></div>
-<div class="bar"><code>mtphysics.cpp</code><i style="--w:23.4%"></i><b>+2,210</b></div>
-<figcaption>Selected existing files, lines added. Across <code>apps/openmw</code> and <code>components</code>, 519 files changed in place and 343 were added. These totals include unrelated edits and reusable improvements.</figcaption>
+<div class="bar"><code>worldimp.cpp</code><i style="--w:100%;--now:23.4%"></i><b>9,459 → 2,215</b></div>
+<div class="bar"><code>character.cpp</code><i style="--w:31.7%;--now:1.05%"></i><b>2,995 → 99</b></div>
+<div class="bar"><code>animation.cpp</code><i style="--w:29.6%;--now:29.6%"></i><b>2,801 → 2,801</b></div>
+<div class="bar"><code>mtphysics.cpp</code><i style="--w:23.4%;--now:23.5%"></i><b>2,210 → 2,226</b></div>
+<figcaption>Added lines per file relative to the fork. Gray shows the starting revision, green the extraction checkpoint. Moving code out of a file can reduce merge conflicts even when the code still exists elsewhere.</figcaption>
 </figure>
 <div class="box sand"><h3>Keep the existing ownership model</h3>
 Keep <code>Engine</code> in charge of frame order and manager lifetimes, with <code>MWBase::Environment</code> providing existing lookups. Keep <code>MWWorld::World</code> final. Give the session narrow operations on the world, such as applying a prepared cell change. Move callers of game-specific methods into the module alongside their implementations.</div>
@@ -93,7 +95,7 @@ Keep <code>Engine</code> in charge of frame order and manager lifetimes, with <c
 <div class="box green"><small>Implemented · engine.cpp</small>Engine → Session::runScripts(…)<br>Selected implementation calls its own script manager directly.</div>
 </div>
 <p class="note">The default implementation runs local then global scripts. The Oblivion session gets the script manager from the current world. The shared world interface no longer declares <code>runOblivionScripts</code>.</p>
-<footer><span>Local Git comparison · f38591bc73 → 9af2040337</span><span>git diff --numstat --no-renames</span></footer>
+<footer><span>Base f38591bc73 · 9af2040337 → 3ddadca5d1</span><span>git diff --numstat --no-renames</span></footer>
 </article>
 <article>
 <header><span>OpenMW / Architecture proposal</span><span>02 &nbsp; Runtime and migration</span></header>
@@ -111,17 +113,17 @@ Actors::updateFrame&lt;Frame&gt;
 Frame::updateAi · Frame::Avoidance</pre></div>
 <div class="box green"><h3>Two compiled implementations</h3>Each game compiles its own actor loop and character frame. The default controller calls its frame directly. The Oblivion controller enters through a virtual playback update, then uses concrete spell, attack and dodge calls.</div>
 </div>
-<p class="note">Preserve pause and script-disable gates. For example, Oblivion frame preparation still precedes the script gate even when scripts are off. Let the selected physics phase submit batches with resolved parameters to shared workers.</p>
+<p class="note">Preserve pause and script-disable gates. For example, Oblivion frame preparation still precedes the script gate even when scripts are off. Physics binds knockback data once per pass. Workers advance copies. The main thread rejects stale results.</p>
 <h2>Where the code lives today</h2>
 <table>
 <thead><tr><th>Keep in OpenMW</th><th>Moved to games/oblivion/</th><th>Still in shared code</th></tr></thead>
 <tbody>
 <tr><td><b>Engine</b> · frame order, manager lifetimes and header detection</td><td><code>boot/</code> Archives, UI mount, HDR, intro and timing defaults</td><td>Game names and options in profile selection</td></tr>
-<tr><td><b>World</b> · cells, records, Ptr registry and save slots</td><td><code>world/</code> Runtime setup and phases. <code>state/</code> Save codec, capture and restore</td><td>World declares snapshot slots, service access and form identity</td></tr>
-<tr><td><b>Mechanics</b> · object handles, class registry and actor loop</td><td><code>mechanics/</code> Actor batch, AI, playback, melee, bows and casting</td><td>Actor values, combat state, item rules and spell queries</td></tr>
+<tr><td><b>World</b> · cells, records, Ptr registry and save slots</td><td><code>world/</code> Runtime storage, player and phases. <code>state/</code> Save codec, capture and restore</td><td>Concrete World exposes service access and form identity</td></tr>
+<tr><td><b>Mechanics</b> · object handles, class registry and actor loop</td><td><code>mechanics/</code> Actor loop, NPC rules, AI, playback, attacks and rest</td><td>Actor values, combat state, item rules and spell queries</td></tr>
 <tr><td><b>Scene</b> · NIF decoding, collision queries and scheduling</td><td><code>scene/</code> Pathgrids, physical retention, NPC rotation and arrival policy</td><td>Animation selection, ragdoll policy and contact handling</td></tr>
 <tr><td><b>Scripts</b> · Lua registration, event queues and scripting phases</td><td><code>scripts/</code> ObScript compiler, VM, host and commands. Lua save codec</td><td>Inventory and activation hooks used by the host</td></tr>
-<tr><td><b>Presentation</b> · widgets, input routing and playback</td><td><code>ui/</code> Dialogue, journal, locks. <code>input/</code> Controls. <code>audio/</code> Music and regions</td><td>Trading, other menus, weather and animation sounds</td></tr>
+<tr><td><b>Presentation</b> · widgets, input routing and playback</td><td><code>ui/</code> Dialogue, journal, locks, wait rules. <code>input/</code> Controls. <code>audio/</code> Music and regions</td><td>Trading, other menus, weather and animation sounds</td></tr>
 </tbody></table>
 <h2>How to make the next merge smaller</h2>
 <ol>
