@@ -429,6 +429,8 @@ namespace MWWorld
         static const ClimateRules rules{ Game::available, Game::initialize, Game::regions, Game::configure,
             Game::environment, Game::underwaterFog, Game::lighting, [](const Weather& weather) {
                 Log(Debug::Info) << "M10 weather active: " << weather.mName;
+            }, [](const Weather& weather, const ESM::RefId& environment) {
+                Log(Debug::Info) << "M10 weather requested: " << weather.mName << " environment=" << environment;
             }, WeatherManager::Persistence::write, WeatherManager::Persistence::read };
         return rules;
     }

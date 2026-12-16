@@ -743,23 +743,8 @@ namespace MWWorld
 
     void WeatherManager::changeWeather(const ESM::RefId& regionID, const ESM::RefId& weatherID)
     {
-        auto wIt = std::find_if(mWeatherSettings.begin(), mWeatherSettings.end(),
-            [weatherID](const auto& weather) { return weather.mId == weatherID; });
-
-        if (wIt != mWeatherSettings.end())
-        {
-            ESM::RefId environment = regionID;
-            if (mClimate && environment.empty())
-                environment = mClimate->mEnvironment(*this);
-            auto rIt = mRegions.find(environment);
-            if (rIt != mRegions.end())
-            {
-                rIt->second.setWeather(wIt->mScriptId);
-                regionalWeatherChanged(rIt->first, rIt->second);
-                if (mClimate)
-                    Log(Debug::Info) << "M10 weather requested: " << wIt->mName << " environment=" << environment;
-            }
-        }
+        if (const Weather* weather = getWeather(weatherID))
+            changeWeather(regionID, static_cast<unsigned int>(weather->mScriptId));
     }
 
     void WeatherManager::changeWeather(const ESM::RefId& regionID, const unsigned int weatherID)
@@ -783,6 +768,8 @@ namespace MWWorld
             {
                 it->second.setWeather(weatherID);
                 regionalWeatherChanged(it->first, it->second);
+                if (mClimate)
+                    mClimate->mRequested(mWeatherSettings[weatherID], environment);
             }
         }
     }

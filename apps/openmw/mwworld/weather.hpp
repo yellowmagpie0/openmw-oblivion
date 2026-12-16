@@ -354,6 +354,7 @@ namespace MWWorld
         void (*mUnderwaterFog)(const ESMStore&, MWRender::RenderingManager&, const ESM::RefId&);
         osg::Vec4f (*mLighting)(WeatherManager&, float, MWRender::RenderingManager&);
         void (*mActive)(const Weather&);
+        void (*mRequested)(const Weather&, const ESM::RefId&);
         void (*mWrite)(const WeatherManager&, ESM::ESMWriter&);
         void (*mRead)(WeatherManager&, ESM::ESMReader&);
     };
