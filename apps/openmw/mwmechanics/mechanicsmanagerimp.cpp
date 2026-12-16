@@ -491,7 +491,7 @@ namespace MWMechanics
 
     bool MechanicsManager::isActorDetected(const MWWorld::Ptr& actor, const MWWorld::Ptr& observer)
     {
-        return mActors.isActorDetected(actor, observer);
+        return (mActors.*mActorRules.mDetect)(actor, observer);
     }
 
     bool MechanicsManager::isAttackPreparing(const MWWorld::Ptr& ptr)
@@ -530,7 +530,7 @@ namespace MWMechanics
         if (sleep)
             MWBase::Environment::get().getWorld()->rest(hours);
 
-        mActors.rest(hours, sleep);
+        mActors.rest(hours, sleep, mActorRules);
     }
 
     void MechanicsManager::restoreDynamicStats(const MWWorld::Ptr& actor, double hours, bool sleep)
@@ -960,7 +960,13 @@ namespace MWMechanics
 
     bool MechanicsManager::cancelOblivionCombatInput(const MWWorld::Ptr& ptr)
     {
-        return !ptr.isEmpty() && ptr.getClass().isActor() && mActors.cancelOblivionCombatInput(ptr);
+        if (ptr.isEmpty() || !ptr.getClass().isActor())
+            return false;
+        auto* controller = mActors.findController(ptr);
+        if (!controller)
+            return false;
+        controller->cancelOblivionCombatInput();
+        return true;
     }
 
     void MechanicsManager::forceStateUpdate(const MWWorld::Ptr& ptr)
@@ -2019,7 +2025,7 @@ namespace MWMechanics
 
     std::vector<MWWorld::Ptr> MechanicsManager::getActorsFollowing(const MWWorld::Ptr& actor)
     {
-        return mActors.getActorsFollowing(actor);
+        return mActors.getActorsFollowing(actor, mActorRules);
     }
 
     std::vector<int> MechanicsManager::getActorsFollowingIndices(const MWWorld::Ptr& actor)
@@ -2034,17 +2040,17 @@ namespace MWMechanics
 
     std::vector<MWWorld::Ptr> MechanicsManager::getActorsFighting(const MWWorld::Ptr& actor)
     {
-        return mActors.getActorsFighting(actor);
+        return (mActors.*mActorRules.mFighting)(actor);
     }
 
     std::vector<MWWorld::Ptr> MechanicsManager::getEnemiesNearby(const MWWorld::Ptr& actor)
     {
-        return mActors.getEnemiesNearby(actor);
+        return mActors.getEnemiesNearby(actor, mActorRules);
     }
 
     void MechanicsManager::getActorsFollowing(const MWWorld::Ptr& actor, std::set<MWWorld::Ptr>& out)
     {
-        mActors.getActorsFollowing(actor, out);
+        mActors.getActorsFollowing(actor, out, mActorRules);
     }
 
     void MechanicsManager::getActorsSidingWith(const MWWorld::Ptr& actor, std::set<MWWorld::Ptr>& out)
@@ -2308,6 +2314,6 @@ namespace MWMechanics
 
     void MechanicsManager::fastForwardAi() const
     {
-        mActors.fastForwardAi();
+        (mActors.*mActorRules.mFastForward)(0.0);
     }
 }

@@ -1,4 +1,5 @@
 #include "actorupdate.hpp"
+#include "actorqueries.hpp"
 
 #include <array>
 #include <optional>
@@ -26,7 +27,6 @@
 #include "../mwworld/player.hpp"
 #include "../mwworld/scene.hpp"
 #include "../mwworld/worldmodel.hpp"
-#include "../mwworld/worldimp.hpp"
 
 #include "../mwbase/dialoguemanager.hpp"
 #include "../mwbase/environment.hpp"
@@ -39,7 +39,6 @@
 
 #include "../mwmechanics/aibreathe.hpp"
 
-#include "oblivionai.hpp"
 
 #include "../mwrender/vismask.hpp"
 
@@ -1270,55 +1269,6 @@ namespace MWMechanics
             iter->second->getCharacterController().castSpell(spellId, scriptedSpell);
     }
 
-    bool Actors::isActorDetected(const MWWorld::Ptr& actor, const MWWorld::Ptr& observer) const
-    {
-        if (!actor.getClass().isActor())
-            return false;
-
-        MWBase::World* const baseWorld = MWBase::Environment::get().getWorld();
-        MWWorld::World* const nativeWorld = dynamic_cast<MWWorld::World*>(baseWorld);
-        MWMechanics::OblivionAiService* const oblivionAi
-            = nativeWorld == nullptr ? nullptr : nativeWorld->getOblivionAiService();
-
-        // Native TES4 perception is observer-owned. Keep the legacy awareness
-        // path for Morrowind actors, but do not reduce a native observer to the
-        // old binary LOS/awareness check.
-        if (oblivionAi != nullptr && !observer.isEmpty() && oblivionAi->handles(observer))
-            return oblivionAi->detection(observer, actor).mDetected;
-
-        // If an observer is NPC, check if he detected an actor
-        if (!observer.isEmpty() && observer.getClass().isNpc())
-        {
-            return MWBase::Environment::get().getWorld()->getLOS(observer, actor)
-                && MWBase::Environment::get().getMechanicsManager()->awarenessCheck(actor, observer);
-        }
-
-        // Otherwise check if any actor in AI processing range sees the target actor
-        std::vector<MWWorld::Ptr> neighbors;
-        osg::Vec3f position(actor.getRefData().getPosition().asVec3());
-        getObjectsInRange(position, static_cast<float>(Settings::game().mActorsProcessingRange), neighbors);
-        for (const MWWorld::Ptr& neighbor : neighbors)
-        {
-            if (neighbor == actor)
-                continue;
-
-            if (oblivionAi != nullptr && oblivionAi->handles(neighbor))
-            {
-                if (oblivionAi->detection(neighbor, actor).mDetected)
-                    return true;
-                continue;
-            }
-
-            const bool result = MWBase::Environment::get().getWorld()->getLOS(neighbor, actor)
-                && MWBase::Environment::get().getMechanicsManager()->awarenessCheck(actor, neighbor);
-
-            if (result)
-                return true;
-        }
-
-        return false;
-    }
-
     std::optional<bool> Actors::positionAdjusted(const MWWorld::Ptr& ptr) const
     {
         const auto found = mIndex.find(ptr.mRef);
@@ -1387,6 +1337,10 @@ namespace MWMechanics
             void beforePlayer() {}
         };
     }
+
+    template bool Actors::isActorDetected<DefaultActorQueries>(const MWWorld::Ptr&, const MWWorld::Ptr&) const;
+    template void Actors::fastForwardAi<DefaultActorQueries>(double) const;
+    template std::vector<MWWorld::Ptr> Actors::getActorsFighting<DefaultActorQueries>(const MWWorld::Ptr&) const;
 
     void Actors::update(float duration, bool paused)
     {
@@ -1511,7 +1465,7 @@ namespace MWMechanics
         }
     }
 
-    void Actors::rest(double hours, bool sleep) const
+    void Actors::rest(double hours, bool sleep, const ActorRules& rules) const
     {
         float duration = static_cast<float>(hours * 3600);
         const float timeScale = MWBase::Environment::get().getWorld()->getTimeManager()->getGameTimeScale();
@@ -1553,7 +1507,7 @@ namespace MWMechanics
             }
         }
 
-        fastForwardAi(hours);
+        (this->*rules.mFastForward)(hours);
     }
 
     void Actors::updateSneaking(CharacterController* ctrl, float duration)
@@ -1657,13 +1611,10 @@ namespace MWMechanics
         return 0;
     }
 
-    bool Actors::cancelOblivionCombatInput(const MWWorld::Ptr& ptr) const
+    CharacterController* Actors::findController(const MWWorld::Ptr& ptr) const
     {
         const auto found = mIndex.find(ptr.mRef);
-        if (found == mIndex.end())
-            return false;
-        found->second->getCharacterController().cancelOblivionCombatInput();
-        return true;
+        return found == mIndex.end() ? nullptr : &found->second->getCharacterController();
     }
 
     void Actors::forceStateUpdate(const MWWorld::Ptr& ptr) const
@@ -1827,22 +1778,12 @@ namespace MWMechanics
         return list;
     }
 
-    std::vector<MWWorld::Ptr> Actors::getActorsFollowing(const MWWorld::Ptr& actorPtr) const
+    std::vector<MWWorld::Ptr> Actors::getActorsFollowing(
+        const MWWorld::Ptr& actorPtr, const ActorRules& rules) const
     {
         std::vector<MWWorld::Ptr> list;
-        if (actorPtr == getPlayer())
-            if (const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
-                world && world->getGameProfile() == ESM::GameProfile::Oblivion)
-                for (const auto& actor : mActors)
-                {
-                    if (actor.isInvalid())
-                        continue;
-                    const auto& follower = actor.getPtr();
-                    if (follower.isInCell() && follower.getRefData().isEnabled()
-                        && world->isOblivionPlayerSummon(follower.getCellRef().getFormKey())
-                        && !follower.getClass().getCreatureStats(follower).isDead())
-                        list.push_back(follower);
-                }
+        if (rules.mPlayerFollowers && actorPtr == getPlayer())
+            rules.mPlayerFollowers(*this, list);
         forEachFollowingPackage(
             mActors, actorPtr, getPlayer(), [&](const Actor& actor, const std::shared_ptr<AiPackage>& package) {
                 if (package->followTargetThroughDoors() && package->targetIs(actorPtr))
@@ -1855,12 +1796,13 @@ namespace MWMechanics
         return list;
     }
 
-    void Actors::getActorsFollowing(const MWWorld::Ptr& actor, std::set<MWWorld::Ptr>& out) const
+    void Actors::getActorsFollowing(
+        const MWWorld::Ptr& actor, std::set<MWWorld::Ptr>& out, const ActorRules& rules) const
     {
-        auto followers = getActorsFollowing(actor);
+        auto followers = getActorsFollowing(actor, rules);
         for (const MWWorld::Ptr& follower : followers)
             if (out.insert(follower).second)
-                getActorsFollowing(follower, out);
+                getActorsFollowing(follower, out, rules);
     }
 
     void Actors::getActorsSidingWith(
@@ -1909,48 +1851,17 @@ namespace MWMechanics
         return map;
     }
 
-    std::vector<MWWorld::Ptr> Actors::getActorsFighting(const MWWorld::Ptr& actor) const
+    std::vector<MWWorld::Ptr> Actors::getEnemiesNearby(const MWWorld::Ptr& actor, const ActorRules& rules) const
     {
-        const auto world = MWBase::Environment::get().getWorld();
-        std::vector<MWWorld::Ptr> list;
-        std::vector<MWWorld::Ptr> neighbors;
-        const osg::Vec3f position(actor.getRefData().getPosition().asVec3());
-        getObjectsInRange(position, static_cast<float>(Settings::game().mActorsProcessingRange), neighbors);
-        for (const MWWorld::Ptr& neighbor : neighbors)
-        {
-            if (neighbor == actor)
-                continue;
-
-            if (const auto native = world->isOblivionInCombatWith(neighbor, actor))
-            {
-                if (*native)
-                    list.push_back(neighbor);
-                continue;
-            }
-
-            const CreatureStats& stats = neighbor.getClass().getCreatureStats(neighbor);
-            if (stats.isDead())
-                continue;
-
-            if (stats.getAiSequence().isInCombat(actor))
-                list.push_back(neighbor);
-        }
-        return list;
-    }
-
-    std::vector<MWWorld::Ptr> Actors::getEnemiesNearby(const MWWorld::Ptr& actor) const
-    {
-        // Native engagement owns active opponents. Unengaged hostility belongs
-        // to native AI; the TES3 Fight/disposition calculation cannot read NPC_4.
-        if (MWBase::Environment::get().getWorld()->isOblivionInCombat(actor).has_value())
-            return getActorsFighting(actor);
+        if (rules.mEngagedOnly && rules.mEngagedOnly(actor))
+            return (this->*rules.mFighting)(actor);
         std::vector<MWWorld::Ptr> list;
         std::vector<MWWorld::Ptr> neighbors;
         osg::Vec3f position(actor.getRefData().getPosition().asVec3());
         getObjectsInRange(position, static_cast<float>(Settings::game().mActorsProcessingRange), neighbors);
 
         std::set<MWWorld::Ptr> followers;
-        getActorsFollowing(actor, followers);
+        getActorsFollowing(actor, followers, rules);
         for (const MWWorld::Ptr& neighbor : neighbors)
         {
             const CreatureStats& stats = neighbor.getClass().getCreatureStats(neighbor);
@@ -2068,32 +1979,6 @@ namespace MWMechanics
             return GreetingState::None;
 
         return it->second->getGreetingState();
-    }
-
-    void Actors::fastForwardAi(double hours) const
-    {
-        if (!MWBase::Environment::get().getMechanicsManager()->isAIActive())
-            return;
-
-        MWBase::World* const baseWorld = MWBase::Environment::get().getWorld();
-        MWWorld::World* const nativeWorld = dynamic_cast<MWWorld::World*>(baseWorld);
-        MWMechanics::OblivionAiService* const oblivionAi
-            = nativeWorld == nullptr ? nullptr : nativeWorld->getOblivionAiService();
-        if (oblivionAi != nullptr)
-            oblivionAi->fastForward(static_cast<float>(std::max(0.0, hours)));
-
-        for (const Actor& actor : mActors)
-        {
-            if (actor.isInvalid())
-                continue;
-            const MWWorld::Ptr ptr = actor.getPtr();
-            if (ptr == getPlayer() || !ActorFrame::isConscious(ptr) || ptr.getClass().getCreatureStats(ptr).isParalyzed())
-                continue;
-            if (oblivionAi != nullptr && oblivionAi->handles(ptr))
-                continue;
-            MWMechanics::AiSequence& seq = ptr.getClass().getCreatureStats(ptr).getAiSequence();
-            seq.fastForward(ptr);
-        }
     }
 
     const std::set<MWWorld::Ptr>& SidingCache::getActorsSidingWith(const MWWorld::Ptr& actor)

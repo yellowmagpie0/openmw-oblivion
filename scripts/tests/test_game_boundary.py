@@ -25,6 +25,7 @@ class GameBoundaryTest(unittest.TestCase):
 
     def test_extracted_entry_points_do_not_select_oblivion(self):
         for name in ('main.cpp', 'engine.cpp', 'engine.hpp', 'session.hpp', 'defaultsession.cpp',
+                     'mwmechanics/actors.cpp', 'mwmechanics/actors.hpp', 'mwmechanics/actorqueries.hpp',
                      'mwmechanics/actorupdate.hpp', 'mwmechanics/actoravoidance.hpp',
                      'mwgui/statswatcher.cpp', 'mwgui/quickkeyresources.hpp', 'mwgui/quickkeysmenu.cpp', 'mwgui/itemwidget.cpp',
                      'mwbase/windowmanager.hpp', 'mwgui/windowmanagerimp.cpp', 'mwgui/windowmanagerimp.hpp',

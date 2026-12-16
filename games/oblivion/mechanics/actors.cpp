@@ -1,6 +1,7 @@
 #include "actors.hpp"
 
 #include <apps/openmw/mwmechanics/actorupdate.hpp>
+#include <apps/openmw/mwmechanics/actorqueries.hpp>
 #include <apps/openmw/mwmechanics/mechanicsmanagerimp.hpp>
 #include <apps/openmw/mwmechanics/oblivionai.hpp>
 #include <apps/openmw/mwmechanics/oblivionaigait.hpp>
@@ -15,6 +16,53 @@ namespace Oblivion
 {
     namespace
     {
+        struct ActorQueries
+        {
+            MWWorld::World& mWorld = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
+            MWMechanics::OblivionAiService* mAi = mWorld.getOblivionAiService();
+
+            bool handles(const MWWorld::Ptr& ptr) const { return mAi && mAi->handles(ptr); }
+
+            std::optional<bool> detected(const MWWorld::Ptr& observer, const MWWorld::Ptr& actor) const
+            {
+                if (handles(observer))
+                    return mAi->detection(observer, actor).mDetected;
+                return std::nullopt;
+            }
+
+            std::optional<bool> fighting(const MWWorld::Ptr& actor, const MWWorld::Ptr& opponent) const
+            {
+                return mWorld.isOblivionInCombatWith(actor, opponent);
+            }
+
+            void fastForward(double hours)
+            {
+                if (mAi)
+                    mAi->fastForward(static_cast<float>(std::max(0.0, hours)));
+            }
+
+            static void playerFollowers(const MWMechanics::Actors& actors, std::vector<MWWorld::Ptr>& list)
+            {
+                const auto& world = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
+                for (const auto& actor : actors)
+                {
+                    if (actor.isInvalid())
+                        continue;
+                    const auto& follower = actor.getPtr();
+                    if (follower.isInCell() && follower.getRefData().isEnabled()
+                        && world.isOblivionPlayerSummon(follower.getCellRef().getFormKey())
+                        && !follower.getClass().getCreatureStats(follower).isDead())
+                        list.push_back(follower);
+                }
+            }
+
+            static bool engagedOnly(const MWWorld::Ptr& actor)
+            {
+                // The TES3 Fight calculation cannot interpret a native actor's disposition.
+                return MWBase::Environment::get().getWorld()->isOblivionInCombat(actor).has_value();
+            }
+        };
+
         struct ActorFrame
         {
             struct Avoidance;
@@ -293,6 +341,11 @@ namespace Oblivion
             .mRefresh = &ActorFrame::refresh,
             .mActivate = &ActorFrame::activate,
             .mBeforeController = &ActorFrame::beforeController,
+            .mDetect = &MWMechanics::Actors::isActorDetected<ActorQueries>,
+            .mFastForward = &MWMechanics::Actors::fastForwardAi<ActorQueries>,
+            .mFighting = &MWMechanics::Actors::getActorsFighting<ActorQueries>,
+            .mPlayerFollowers = &ActorQueries::playerFollowers,
+            .mEngagedOnly = &ActorQueries::engagedOnly,
         };
     }
 }
