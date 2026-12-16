@@ -1,4 +1,6 @@
 #include "esm4interactive.hpp"
+
+#include "actorrules.hpp"
 #include "container.hpp"
 
 #include <algorithm>
@@ -236,7 +238,8 @@ namespace MWClass
         auto data = std::make_unique<ESM4CreatureCustomData>();
         const ESM4::Creature* base = ptr.get<ESM4::Creature>()->mBase;
         auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
-        auto savedInventory = world ? world->prepareOblivionSavedActorInventory(ptr) : nullptr;
+        const auto* rules = world ? world->classRules() : nullptr;
+        auto savedInventory = rules ? rules->mSavedInventory(*world, ptr) : nullptr;
         const MWWorld::ESMStore* store = MWBase::Environment::get().getESMStore();
         if (base->mAttackReach)
         {
@@ -283,14 +286,8 @@ namespace MWClass
         if (!savedInventory)
             MWWorld::OblivionProfileServices::equipNativeApparel(initialized.mInventoryStore, *store);
         initialized.mInventoryStore.setPtr(ptr);
-        if (world)
-        {
-            world->restoreOblivionActorDrawState(ptr);
-            if (auto* combat = world->getOblivionCombatService())
-                if (const auto* values = combat->findActorValues(ptr.getCellRef().getFormKey());
-                    values && combat->findActorLife(values->mActor))
-                    world->initializeOblivionNonPlayerActor(ptr, values->mProcess);
-        }
+        if (rules)
+            rules->mAfterActorCreated(*world, ptr);
     }
 
     MWWorld::Ptr ESM4Creature::copyToCellImpl(const MWWorld::ConstPtr& ptr, MWWorld::CellStore& cell) const

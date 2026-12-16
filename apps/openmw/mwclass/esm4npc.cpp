@@ -1,5 +1,7 @@
 #include "esm4npc.hpp"
 
+#include "actorrules.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -178,7 +180,8 @@ namespace MWClass
         const MWWorld::ESMStore* store = MWBase::Environment::get().getESMStore();
         const ESM4::Npc* const base = ptr.get<ESM4::Npc>()->mBase;
         auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
-        auto savedInventory = world ? world->prepareOblivionSavedActorInventory(mutablePtr) : nullptr;
+        const auto* rules = world ? world->classRules() : nullptr;
+        auto savedInventory = rules ? rules->mSavedInventory(*world, mutablePtr) : nullptr;
         auto copied = world ? world->getOblivionActorCopyIdentity(ptr.getCellRef().getFormKey()) : std::nullopt;
         auto npcRecs = withBaseTemplates<ESM4::LevelledNpc, ESM4::Npc>(base);
 
@@ -288,14 +291,8 @@ namespace MWClass
         cacheEquipment(res, *store);
         // Rebuild the view of already restored authority after lazy class
         // construction. Fresh actors still await explicit initialization.
-        if (world)
-        {
-            world->restoreOblivionActorDrawState(mutablePtr);
-            if (auto* combat = world->getOblivionCombatService())
-                if (const auto* values = combat->findActorValues(mutablePtr.getCellRef().getFormKey());
-                    values && combat->findActorLife(values->mActor))
-                    world->initializeOblivionNonPlayerActor(mutablePtr, values->mProcess);
-        }
+        if (rules)
+            rules->mAfterActorCreated(*world, mutablePtr);
         return res;
     }
 

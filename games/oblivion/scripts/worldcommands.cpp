@@ -34,7 +34,7 @@
 #include <apps/openmw/mwworld/oblivionprofileservices.hpp>
 #include <apps/openmw/mwworld/oblivioncombatdata.hpp>
 #include <apps/openmw/mwworld/oblivionlevelled.hpp>
-#include <apps/openmw/mwworld/oblivionbounditems.hpp>
+#include <games/oblivion/mechanics/oblivionbounditems.hpp>
 #include <apps/openmw/mwworld/oblivionownership.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>

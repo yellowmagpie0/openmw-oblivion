@@ -1,5 +1,5 @@
 #include "preparedworldservices.hpp"
-#include <apps/openmw/mwworld/oblivionbounditems.hpp>
+#include <games/oblivion/mechanics/oblivionbounditems.hpp>
 #include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/oblivionlevelled.hpp>
 #include <apps/openmw/mwworld/oblivionskilltraining.hpp>

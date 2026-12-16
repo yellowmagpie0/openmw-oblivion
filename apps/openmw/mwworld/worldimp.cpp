@@ -29,7 +29,6 @@
 #include "oblivionweapondrop.hpp"
 #include "oblivionownership.hpp"
 #include "obliviondooranimation.hpp"
-#include "oblivionbounditems.hpp"
 #include "oblivionlevelled.hpp"
 #include "oblivionspawn.hpp"
 #include <components/esm4/loadlvlc.hpp>
@@ -749,91 +748,6 @@ namespace MWWorld
             case MWMechanics::DrawState::Spell: return ESM4::ActorDrawState::Spell;
         }
         throw std::invalid_argument("native actor draw capture has an invalid view state");
-    }
-
-    std::optional<ESM4::ActorDrawState> savedActorDrawState(
-        const ESMStore& store, const Ptr& actor, const ESM4::RuntimeState& state)
-    {
-        if (actor.isEmpty())
-            return std::nullopt;
-        const auto key = actor.getCellRef().getFormKey();
-        const auto saved = std::find_if(state.mReferences.begin(),
-            state.mReferences.end(), [&](const auto& reference) { return reference.mKey == key; });
-        if (saved == state.mReferences.end() || !saved->mActorDrawState)
-            return std::nullopt;
-        const auto base = nativeActorBase(actor);
-        const auto* npc = store.search<ESM4::Npc>(saved->mBase);
-        const auto* creature = store.search<ESM4::Creature>(saved->mBase);
-        if (base.isNull() || base != saved->mBase || (npc != nullptr) == (creature != nullptr)
-            || (npc && (!npc->mIsTES4 || actor.getType() != ESM::REC_NPC_4))
-            || (creature && (!creature->mAttackReach || actor.getType() != ESM::REC_CREA4)))
-            throw std::invalid_argument("native actor draw restore has an invalid class/base binding");
-        return saved->mActorDrawState;
-    }
-
-    std::optional<ESM4::ActorDrawState> World::oblivionSavedActorDrawState(const Ptr& actor) const
-    {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !activeSnapshot())
-            return std::nullopt;
-        return savedActorDrawState(mStore, actor, *activeSnapshot());
-    }
-
-    bool World::restoreOblivionActorDrawState(const Ptr& actor) const
-    {
-        const auto saved = oblivionSavedActorDrawState(actor);
-        if (!saved)
-            return false;
-        MWMechanics::DrawState draw;
-        switch (*saved)
-        {
-            case ESM4::ActorDrawState::Nothing: draw = MWMechanics::DrawState::Nothing; break;
-            case ESM4::ActorDrawState::Weapon: draw = MWMechanics::DrawState::Weapon; break;
-            case ESM4::ActorDrawState::Spell: draw = MWMechanics::DrawState::Spell; break;
-            default: throw std::invalid_argument("native actor draw restore has an invalid state");
-        }
-        // Native class constructors call this only after publishing their
-        // custom-data cache, so this access cannot recurse into construction.
-        actor.getClass().getCreatureStats(actor).setDrawState(draw);
-        return true;
-    }
-
-    std::unique_ptr<InventoryStore> World::prepareOblivionSavedActorInventory(const Ptr& actor) const
-    {
-        if (mGameProfile != ESM::GameProfile::Oblivion || actor.isEmpty())
-            return nullptr;
-        const auto base = nativeActorBase(actor);
-        if (base.isNull())
-            return nullptr;
-        const auto key = actor.getCellRef().getFormKey();
-        const ESM4::RuntimeState* snapshot = activeSnapshot();
-        if (pendingSnapshot())
-            for (const auto& reference : pendingSnapshot()->mReferences)
-                if (reference.mKey == key && reference.mCustomState.contains("native.levelled_actor.level"))
-                {
-                    snapshot = pendingSnapshot();
-                    break;
-                }
-        if (!snapshot) return nullptr;
-        const auto saved = std::find_if(snapshot->mReferences.begin(),
-            snapshot->mReferences.end(), [&](const auto& reference) { return reference.mKey == key; });
-        if (saved == snapshot->mReferences.end()
-            || saved->mCustomState.contains("native.levelled_actor.inventory_pending")
-            || saved->mCustomState.contains("native.spawn.inventory_pending"))
-            return nullptr;
-        const auto* npc = mStore.search<ESM4::Npc>(saved->mBase);
-        const auto* creature = mStore.search<ESM4::Creature>(saved->mBase);
-        if (base != saved->mBase || (npc != nullptr) == (creature != nullptr)
-            || (npc && (!npc->mIsTES4 || actor.getType() != ESM::REC_NPC_4))
-            || (creature && (!creature->mAttackReach || actor.getType() != ESM::REC_CREA4)))
-            throw std::invalid_argument("native actor inventory restore has an invalid class/base binding");
-        // A non-null empty store is an authoritative saved empty inventory.
-        // Validate and stage before the caller publishes its new class cache.
-        // This reads existing save data without creating resource/life authority
-        // or invoking live add/equip observers during lazy reconstruction.
-        const ESM::FormKeyResolver resolver(mContentFiles);
-        const auto& inventory = saved->mInventory;
-        return OblivionProfileServices::stageActorInventory(
-            OblivionProfileServices::prepareActorInventory(mStore, resolver, inventory));
     }
 
     std::optional<ESM4::RuntimeInventoryItem> OblivionInventory::captureStack(const ESMStore& store,
@@ -1606,79 +1520,6 @@ namespace MWWorld
         if (!getOblivionCombatService() || !getOblivionCombatService()->findActorValues(key))
             return std::nullopt;
         return ESM4::nativeScriptKnockedState(getOblivionCombatService()->getProcessKnockedState(key)) ? 1.0 : 0.0;
-    }
-
-    bool World::initializeOblivionNonPlayerActor(const Ptr& actor, ESM4::ActorValueProcess process, bool activate)
-    {
-        if (!getOblivionCombatService() || actor.isEmpty())
-            return false;
-        bool scaled;
-        ESM::FormKey actorBase;
-        if (actor.getType() == ESM::REC_NPC_4)
-        {
-            const auto* base = actor.get<ESM4::Npc>()->mBase;
-            if (!base || !base->mIsTES4)
-                return false;
-            actorBase = base->mFormKey;
-            scaled = (base->mBaseConfig.tes4.flags & ESM4::Npc::TES4_PCLevelOffset) != 0;
-        }
-        else if (actor.getType() == ESM::REC_CREA4)
-        {
-            const auto* base = actor.get<ESM4::Creature>()->mBase;
-            if (!base || !base->mAttackReach)
-                return false;
-            actorBase = base->mFormKey;
-            scaled = (base->mBaseConfig.tes4.flags & ESM4::Creature::TES4_PCLevelOffset) != 0;
-        }
-        else
-            return false;
-        const auto key = actor.getCellRef().getFormKey();
-        std::optional<std::uint16_t> playerLevel;
-        const auto* baseOverride = getOblivionCombatService()->findActorBase(actorBase);
-        const bool levelOverride = baseOverride && baseOverride->mLevel;
-        if (levelOverride)
-            scaled = baseOverride->mLevel->mScaled;
-        if (scaled && (levelOverride || !getOblivionCombatService()->findActorValues(key)))
-        {
-            const auto player = getPlayerPtr();
-            if (player.isEmpty())
-                throw std::invalid_argument("native scaled actor construction requires the player");
-            const int level = player.getClass().getCreatureStats(player).getLevel();
-            if (level < 1 || level > std::numeric_limits<std::uint16_t>::max())
-                throw std::invalid_argument("invalid native construction player level");
-            playerLevel = static_cast<std::uint16_t>(level);
-        }
-        ESM4::RuntimeReferenceState* reference = nullptr;
-        if (activeSnapshot())
-            for (auto& saved : activeSnapshot()->mReferences)
-                if (saved.mKey == key)
-                {
-                    reference = &saved;
-                    break;
-                }
-        const auto marker = findLegacyDeathMarker(reference);
-        std::optional<bool> legacyDead;
-        if (marker)
-        {
-            const auto* dead = std::get_if<bool>(&(*marker)->second);
-            if (!dead)
-                throw std::invalid_argument("invalid legacy native death marker");
-            legacyDead = *dead;
-        }
-        getOblivionCombatService()->initializeNonPlayerActor(actor, mStore, playerLevel, process, legacyDead, activate, reference);
-        const auto savedFlag = [reference](const char* name) {
-            if (!reference)
-                return false;
-            const auto saved = reference->mCustomState.find(name);
-            return saved != reference->mCustomState.end() && saved->second == ESM4::RuntimeValue(true);
-        };
-        auto& stats = actor.getClass().getCreatureStats(actor);
-        stats.setMovementFlag(MWMechanics::CreatureStats::Flag_ForceRun, savedFlag("obscript.force_run"));
-        stats.setMovementFlag(MWMechanics::CreatureStats::Flag_ForceSneak, savedFlag("obscript.force_sneak"));
-        if (marker)
-            reference->mCustomState.erase(*marker);
-        updateOblivionBoundEquipment(actor);
-        return true;
     }
 
     std::vector<ESM::FormKey> World::getOblivionPlayerKnownSpells() const

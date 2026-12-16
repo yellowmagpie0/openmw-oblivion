@@ -1,8 +1,10 @@
 #pragma once
 
+#include <memory>
+
 namespace ESM { struct NPC; class RefId; struct Class; }
 namespace MWBase { class World; }
-namespace MWWorld { class Ptr; }
+namespace MWWorld { class Ptr; class World; class InventoryStore; }
 
 namespace MWClass
 {
@@ -12,6 +14,10 @@ namespace MWClass
 
     struct ActorRules
     {
+        // Stage before publishing custom data. Restore the actor view only once
+        // the inventory and stats can be accessed without recursive construction.
+        std::unique_ptr<MWWorld::InventoryStore> (*mSavedInventory)(const MWWorld::World&, const MWWorld::Ptr&);
+        void (*mAfterActorCreated)(MWWorld::World&, const MWWorld::Ptr&);
         void (*mRebuild)(MWBase::World&, const ESM::NPC&, const ESM::RefId&, const ESM::Class*, CharacterChange);
         float (*mWalkSpeed)(float speed, float encumbrance, float capacity, bool sneaking);
         float (*mRunSpeed)(float speed, float encumbrance, float capacity);

@@ -64,7 +64,7 @@
 #include <components/esm4/loadwrld.hpp>
 #include <components/esm4/loaddoor.hpp>
 #include "apps/openmw/mwworld/oblivionenablestate.hpp"
-#include "apps/openmw/mwworld/oblivionbounditems.hpp"
+#include "games/oblivion/mechanics/oblivionbounditems.hpp"
 #include "apps/openmw/mwworld/oblivionprofileservices.hpp"
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadspel.hpp>
