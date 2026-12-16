@@ -108,7 +108,7 @@
 #include "apps/openmw/mwmechanics/oblivionmelee.hpp"
 #include <games/oblivion/mechanics/combatselection.hpp>
 #include "games/oblivion/mechanics/oblivionmagiccaster.hpp"
-#include "apps/openmw/mwmechanics/oblivionranged.hpp"
+#include "games/oblivion/mechanics/oblivionranged.hpp"
 #include <components/esm4/loadammo.hpp>
 #include <components/esm4/loadbsgn.hpp>
 #include "apps/openmw/mwworld/player.hpp"

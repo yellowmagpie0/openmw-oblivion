@@ -1,12 +1,12 @@
 #include "oblivionranged.hpp"
 
-#include "oblivioncombat.hpp"
-#include "../mwbase/world.hpp"
-#include "../mwworld/class.hpp"
-#include "../mwworld/esmstore.hpp"
-#include "../mwworld/inventorystore.hpp"
-#include "../mwworld/oblivionprofileservices.hpp"
-#include "../mwworld/worldimp.hpp"
+#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <apps/openmw/mwbase/world.hpp>
+#include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/esmstore.hpp>
+#include <apps/openmw/mwworld/inventorystore.hpp>
+#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/esm4/loadammo.hpp>
 #include <components/esm4/loadweap.hpp>
 
