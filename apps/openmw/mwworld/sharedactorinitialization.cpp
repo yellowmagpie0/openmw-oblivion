@@ -9,6 +9,7 @@
 #include <components/esm3/npcstate.hpp>
 
 #include "../mwclass/npc.hpp"
+#include "../mwmechanics/spelllist.hpp"
 #include "customdata.hpp"
 
 namespace MWWorld
@@ -20,6 +21,42 @@ namespace MWWorld
     }
 
     SharedActorInitialization::~SharedActorInitialization() = default;
+
+    ESMStore::PreparedSpellLists ESMStore::prepareSpellLists(const SpellListRequests& requests) const
+    {
+        PreparedSpellLists prepared;
+        prepared.mIdentity = mDynamicRestoreIdentity;
+        prepared.mExpectedClear = mDynamicClearGeneration + 1;
+        prepared.mCache.reserve(requests.size());
+        prepared.mPins.reserve(requests.size());
+        for (const auto& [id, request] : requests)
+        {
+            const auto [type, count] = request;
+            if (id.empty() || (type != ESM::REC_NPC_ && type != ESM::REC_CREA) || count == 0)
+                throw std::invalid_argument("Invalid prepared shared spell-list request");
+            auto list = std::make_shared<MWMechanics::SpellList>(id, type);
+            list->reserveListeners(count);
+            prepared.mCache.emplace(id, SpellListCacheEntry{list, true});
+            prepared.mPins.push_back(std::move(list));
+        }
+        return prepared;
+    }
+
+    bool ESMStore::PreparedSpellLists::install(ESMStore& store)
+    {
+        if (mConsumed || mIdentity.lock() != store.mDynamicRestoreIdentity
+            || mExpectedClear != store.mDynamicClearGeneration)
+            return false;
+        store.mSpellListCache.swap(mCache);
+        store.mPreparedSpellListPins.swap(mPins);
+        mConsumed = true;
+        return true;
+    }
+
+    void ESMStore::finishSpellListRestore()
+    {
+        mPreparedSpellListPins.clear();
+    }
 
     void SharedActorInitialization::requestSpells(const ESM::RefId& id, int type)
     {

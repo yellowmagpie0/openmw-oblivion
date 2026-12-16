@@ -363,6 +363,27 @@ namespace MWWorld
 
         ESM::RefId generateId() { requireMutableRuntime(); return ESM::RefId::generated(mDynamicCount++); }
 
+        using SpellListRequests = std::map<ESM::RefId, std::pair<int, std::size_t>>;
+        class PreparedSpellLists
+        {
+            friend class ESMStore;
+            std::weak_ptr<const char> mIdentity;
+            std::uint64_t mExpectedClear = 0;
+            SpellListCache mCache;
+            std::vector<std::shared_ptr<MWMechanics::SpellList>> mPins;
+            bool mConsumed = false;
+            PreparedSpellLists() = default;
+
+        public:
+            PreparedSpellLists(const PreparedSpellLists&) = delete;
+            PreparedSpellLists& operator=(const PreparedSpellLists&) = delete;
+            PreparedSpellLists(PreparedSpellLists&&) = default;
+            PreparedSpellLists& operator=(PreparedSpellLists&&) = default;
+            bool install(ESMStore& store);
+        };
+        PreparedSpellLists prepareSpellLists(const SpellListRequests& requests) const;
+        void finishSpellListRestore();
+
         class PreparedPlayerRecord
         {
             friend class ESMStore;
@@ -494,27 +515,6 @@ namespace MWWorld
         /// Actors with the same ID share spells, abilities, etc.
         /// @return The shared spell list to use for this actor and whether or not it has already been initialized.
         std::pair<std::shared_ptr<MWMechanics::SpellList>, bool> getSpellList(const ESM::RefId& id) const;
-
-        using SpellListRequests = std::map<ESM::RefId, std::pair<int, std::size_t>>;
-        class PreparedSpellLists
-        {
-            friend class ESMStore;
-            std::weak_ptr<const char> mIdentity;
-            std::uint64_t mExpectedClear = 0;
-            SpellListCache mCache;
-            std::vector<std::shared_ptr<MWMechanics::SpellList>> mPins;
-            bool mConsumed = false;
-            PreparedSpellLists() = default;
-
-        public:
-            PreparedSpellLists(const PreparedSpellLists&) = delete;
-            PreparedSpellLists& operator=(const PreparedSpellLists&) = delete;
-            PreparedSpellLists(PreparedSpellLists&&) = default;
-            PreparedSpellLists& operator=(PreparedSpellLists&&) = default;
-            bool install(ESMStore& store);
-        };
-        PreparedSpellLists prepareSpellLists(const SpellListRequests& requests) const;
-        void finishSpellListRestore();
     };
     template <>
     const ESM::Cell* ESMStore::insert<ESM::Cell>(const ESM::Cell& cell);
