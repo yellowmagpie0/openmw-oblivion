@@ -6,7 +6,7 @@
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
-#include <apps/openmw/mwmechanics/oblivionplayerhostility.hpp>
+#include <games/oblivion/mechanics/combatselection.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <apps/openmw/mwworld/obliviongate.hpp>

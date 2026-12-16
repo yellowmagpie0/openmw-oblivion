@@ -41,14 +41,11 @@ namespace MWMechanics
         virtual const ESM4::RuntimeActorAiState* state(const MWWorld::ConstPtr& actor) const = 0;
         virtual const ESM4::RuntimeActorAiState* state(const ESM::FormKey& actor) const = 0;
         virtual bool referenceInCell(const ESM::FormKey& reference, const ESM::FormKey& cell) const = 0;
-        virtual bool isRestrained(const MWWorld::ConstPtr& actor) const = 0;
         virtual bool isRidingHorse(const MWWorld::ConstPtr& actor) const = 0;
         virtual ESM4::ConditionResult evaluateNativeIdleConditions(const MWWorld::Ptr& actor,
             std::span<const ESM4::PackageCondition> conditions, const DialogueConditionInputs& inputs) const = 0;
         virtual ESM4::DetectionResult detection(const MWWorld::ConstPtr& observer, const MWWorld::ConstPtr& target) const = 0;
         virtual MWWorld::Ptr resolveReference(const ESM::FormKey& key) const = 0;
-        virtual void approachCombatTarget(const MWWorld::Ptr& actor, const MWWorld::Ptr& target, float duration) = 0;
-        virtual void retreatFromCombatTarget(const MWWorld::Ptr& actor, const MWWorld::Ptr& target, float duration) = 0;
         virtual void clearCombatRoute(const MWWorld::Ptr& actor) = 0;
         virtual void capture(ESM4::RuntimeState& state) const = 0;
     };

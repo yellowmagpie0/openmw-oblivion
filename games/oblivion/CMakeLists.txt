@@ -23,6 +23,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/oblivionai.cpp
         mechanics/oblivionai.hpp
         mechanics/questlocations.cpp
+        mechanics/combatselection.cpp
+        mechanics/combatselection.hpp
         mechanics/actors.cpp
         mechanics/resources.cpp
         mechanics/actors.hpp

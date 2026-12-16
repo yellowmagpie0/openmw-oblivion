@@ -18,7 +18,7 @@
 #include <apps/openmw/mwmechanics/oblivionaidestination.hpp>
 #include <apps/openmw/mwmechanics/oblivionaigait.hpp>
 #include <apps/openmw/mwmechanics/oblivionmelee.hpp>
-#include <apps/openmw/mwmechanics/oblivionplayerhostility.hpp>
+#include <games/oblivion/mechanics/combatselection.hpp>
 #include <apps/openmw/mwmechanics/oblivionscriptlos.hpp>
 
 #include <components/esm4/loadacti.hpp>

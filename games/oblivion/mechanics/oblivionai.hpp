@@ -129,7 +129,7 @@ namespace MWMechanics
         std::optional<ESM::FormKey> currentPackage(const MWWorld::ConstPtr& actor) const;
         ESM4::PackageProcedure currentProcedure(const MWWorld::ConstPtr& actor) const;
         bool isCurrentPackage(const MWWorld::ConstPtr& actor, const ESM::FormKey& package) const;
-        bool isRestrained(const MWWorld::ConstPtr& actor) const override;
+        bool isRestrained(const MWWorld::ConstPtr& actor) const;
         bool isRidingHorse(const MWWorld::ConstPtr& actor) const override;
         // Derived from the current package graph; no extra saved idle/phase flag.
         bool isEscortRecipient(const MWWorld::ConstPtr& actor) const;
@@ -152,8 +152,8 @@ namespace MWMechanics
         // Ephemeral resident combat navigation. It never replaces or advances
         // the authored package/route; save restoration rebuilds it from the
         // persisted combat target and current physical positions.
-        void approachCombatTarget(const MWWorld::Ptr& actor, const MWWorld::Ptr& target, float duration) override;
-        void retreatFromCombatTarget(const MWWorld::Ptr& actor, const MWWorld::Ptr& target, float duration) override;
+        void approachCombatTarget(const MWWorld::Ptr& actor, const MWWorld::Ptr& target, float duration);
+        void retreatFromCombatTarget(const MWWorld::Ptr& actor, const MWWorld::Ptr& target, float duration);
         void clearCombatRoute(const MWWorld::Ptr& actor) override;
 
         void capture(ESM4::RuntimeState& state) const override;

@@ -48,23 +48,13 @@ namespace MWMechanics
     // Readiness uses the same selected-target collision/LOS query without
     // allocating an action or publishing a contact.
     bool canReachOblivionMeleeTarget(MWBase::World& world, const MWWorld::Ptr& attacker,
-        const MWWorld::Ptr& target, float reach);
+        const MWWorld::Ptr& target, float reach, bool requireFacing = true);
     bool isOblivionStationaryMeleeStyle(const ESM4::CombatStyleStandard& style);
     ESM4::MeleeStrikeKind selectOblivionStationaryMeleeStrike(
         const ESM4::CombatStyleStandard& style, bool preferLeft);
 
-    // Directed combat owns controls while engaged. Ordinary styles approach
-    // through native navigation; S4's deterministic profiles remain stationary.
-    // Tactical block/dodge/power choice and general target selection remain S7.
-    bool updateOblivionMeleeAi(MWBase::World& world, const MWWorld::Ptr& actor, bool enabled, float duration = 0.f);
-
-    // Ordinary active actors can acquire a detected hostile Player without a
-    // script StartCombat. Existing directed controllers retain their targets.
-    bool acquireOblivionPlayerCombat(MWBase::World& world, const MWWorld::Ptr& actor);
-    // Scan resident native actors using the same disposition/fight/detection gates.
-    // Existing controllers keep their targets; nearest positive candidate wins.
-    bool acquireOblivionCombat(MWBase::World& world, const MWWorld::Ptr& actor,
-        std::span<const MWWorld::Ptr> candidates);
+    MWWorld::Ptr selectUsablePhysicalWeapon(MWBase::World& world, const MWWorld::Ptr& actor,
+        const MWWorld::Ptr& removed, std::uint32_t maximumType);
 
     struct OblivionOrdinaryContactResult
     {

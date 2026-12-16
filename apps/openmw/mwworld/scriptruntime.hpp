@@ -64,7 +64,6 @@ namespace MWWorld
         virtual const ESM4::Reference* resolveRandomOblivionGate(const ESM4::Reference& entrance) = 0;
         virtual bool isUnconscious(const ESM::FormKey& actor) const = 0;
         virtual bool isGhost(const ESM::FormKey& actor) const = 0;
-        virtual bool isActorAiDisabled(const ESM::FormKey& actor) const = 0;
         virtual float scriptedActorAlpha(const ESM::FormKey& actor) const = 0;
         virtual bool isScriptActivating(const ESM::FormKey& key) const = 0;
         virtual void dispatchAutomaticDialogueResponse(const ESM::FormKey& topic, const Ptr& actor, const Ptr& target) = 0;

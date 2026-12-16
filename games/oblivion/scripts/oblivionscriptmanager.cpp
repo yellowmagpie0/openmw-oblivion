@@ -1,7 +1,7 @@
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 
 #include <apps/openmw/mwmechanics/oblivionmelee.hpp>
-#include <apps/openmw/mwmechanics/oblivionplayerhostility.hpp>
+#include <games/oblivion/mechanics/combatselection.hpp>
 #include <apps/openmw/mwworld/oblivionquestguidance.hpp>
 
 #include <components/settings/values.hpp>

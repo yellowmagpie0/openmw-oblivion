@@ -135,7 +135,7 @@ namespace MWWorld
         const ESM4::Reference* resolveRandomOblivionGate(const ESM4::Reference& entrance) override;
         bool isUnconscious(const ESM::FormKey& actor) const override;
         bool isGhost(const ESM::FormKey& actor) const override;
-        bool isActorAiDisabled(const ESM::FormKey& actor) const override;
+        bool isActorAiDisabled(const ESM::FormKey& actor) const;
         float scriptedActorAlpha(const ESM::FormKey& actor) const override;
         bool isScriptActivating(const ESM::FormKey& key) const override { return mSuppressedActivations.contains(key); }
         std::int64_t playerInfamy() const;

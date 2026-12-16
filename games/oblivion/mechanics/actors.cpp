@@ -7,6 +7,7 @@
 #include <apps/openmw/mwmechanics/oblivionaigait.hpp>
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwmechanics/oblivionmelee.hpp>
+#include <games/oblivion/mechanics/combatselection.hpp>
 #include <apps/openmw/mwworld/oblivionactorupdatesettings.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>

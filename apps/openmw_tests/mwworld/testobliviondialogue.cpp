@@ -4,7 +4,7 @@
 #include "apps/openmw/mwlua/localscripts.hpp"
 #include "apps/openmw/mwgui/tooltips.hpp"
 #include "apps/openmw/mwworld/oblivionactorstats.hpp"
-#include "apps/openmw/mwmechanics/oblivionplayerhostility.hpp"
+#include "games/oblivion/mechanics/combatselection.hpp"
 #include <components/esm4/loadbsgn.hpp>
 #include <utility>
 #include "oblivionworldfixture.hpp"
