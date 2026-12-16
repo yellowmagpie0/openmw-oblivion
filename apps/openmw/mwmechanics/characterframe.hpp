@@ -27,38 +27,7 @@ namespace MWMechanics
     {
         inline const ESM::RefId wolfRun = ESM::RefId::stringRefId("WolfRun");
 
-        inline float getFallDamage(const MWWorld::Ptr& ptr, float fallHeight)
-        {
-            MWBase::World* world = MWBase::Environment::get().getWorld();
-            const MWWorld::Store<ESM::GameSetting>& store = world->getStore().get<ESM::GameSetting>();
-
-            const float fallDistanceMin = store.find("fFallDamageDistanceMin")->mValue.getFloat();
-
-            if (fallHeight >= fallDistanceMin)
-            {
-                const float acrobaticsSkill = static_cast<float>(ptr.getClass().getSkill(ptr, ESM::Skill::Acrobatics));
-                const float jumpSpellBonus = ptr.getClass()
-                                                 .getCreatureStats(ptr)
-                                                 .getMagicEffects()
-                                                 .getOrDefault(ESM::MagicEffect::Jump)
-                                                 .getMagnitude();
-                const float fallAcroBase = store.find("fFallAcroBase")->mValue.getFloat();
-                const float fallAcroMult = store.find("fFallAcroMult")->mValue.getFloat();
-                const float fallDistanceBase = store.find("fFallDistanceBase")->mValue.getFloat();
-                const float fallDistanceMult = store.find("fFallDistanceMult")->mValue.getFloat();
-
-                float x = fallHeight - fallDistanceMin;
-                x -= (1.5f * acrobaticsSkill) + jumpSpellBonus;
-                x = std::max(0.0f, x);
-
-                float a = fallAcroBase + fallAcroMult * (100 - acrobaticsSkill);
-                x = fallDistanceBase + fallDistanceMult * x;
-                x *= a;
-
-                return x;
-            }
-            return 0.f;
-        }
+        float getFallDamage(const MWWorld::Ptr& ptr, float fallHeight);
     }
 
     template <class Playback>
