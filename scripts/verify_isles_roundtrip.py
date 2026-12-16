@@ -5,11 +5,19 @@ import hashlib
 import json
 from pathlib import Path
 
-from tes4_runtime_state import load_save
+from tes4_runtime_state import _save_records, load_save
 
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def check_tracking(path, expected):
+    data = path.read_bytes()
+    records = [subs for _, _, tag, subs in _save_records(data) if tag == b'TQST']
+    assert len(records) == 1, f'{path} contains {len(records)} tracked quest records'
+    [(name, start, end)] = records[0]
+    assert name == b'ID__' and data[start + 8:end] == expected.encode('ascii'), path
 
 
 def check_ending(state):
@@ -52,6 +60,7 @@ def verify(run, expected_input):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--tracked-quest', help='Require this FormKey in every output save, including cold restarts')
     parser.add_argument('initial', type=Path)
     parser.add_argument('runs', type=Path, nargs='+')
     args = parser.parse_args()
@@ -60,6 +69,8 @@ def main():
     for run in args.runs:
         pid, previous = verify(run, previous)
         assert pid not in processes, 'Expected a fresh game process'
+        if args.tracked_quest:
+            check_tracking(previous, args.tracked_quest)
         processes.add(pid)
         print(run, pid, digest(previous))
 
