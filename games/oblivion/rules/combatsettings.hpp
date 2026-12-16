@@ -2,7 +2,7 @@
 #define OPENMW_ESM4_COMBATSETTINGS_H
 
 #include <components/esm4/loadcsty.hpp>
-#include <components/esm4/physicalcombat.hpp>
+#include <games/oblivion/rules/physicalcombat.hpp>
 #include <games/oblivion/rules/projectilerules.hpp>
 #include "masteryrules.hpp"
 #include "stealthrules.hpp"

@@ -27,8 +27,8 @@
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadrace.hpp>
-#include <components/esm4/nativeclampframe.hpp>
-#include <components/esm4/nativesequencedeactivation.hpp>
+#include <games/oblivion/rules/nativeclampframe.hpp>
+#include <games/oblivion/rules/nativesequencedeactivation.hpp>
 #include <components/esm4/runtimereferences.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <components/misc/strings/algorithm.hpp>

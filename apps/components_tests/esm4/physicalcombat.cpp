@@ -1,6 +1,6 @@
 #include <components/esm4/physicalsceneworld.hpp>
 #include <components/esm4/physicalvelocitycontroller.hpp>
-#include <components/esm4/physicalcombat.hpp>
+#include <games/oblivion/rules/physicalcombat.hpp>
 #include <games/oblivion/rules/fatigueexpenditure.hpp>
 #include <components/esm4/physicalblendsettings.hpp>
 #include <components/esm4/physicalblenddispatch.hpp>

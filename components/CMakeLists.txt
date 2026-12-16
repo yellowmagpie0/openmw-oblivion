@@ -254,10 +254,7 @@ add_component_dir (esm4
     loadskil
     loadfact
     ability
-    physicalcombat
-    nativeclampsequence
-    nativeclampframe
-    nativesequencedeactivation
+    physicalmotion
     nativeidlerequest.hpp
     animationblend
     physicalblendsettings

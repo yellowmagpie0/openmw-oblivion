@@ -33,7 +33,7 @@
 
 #include <apps/openmw/mwsound/nativeaudioutils.hpp>
 #include <components/esm4/loadsoun.hpp>
-#include <components/esm4/physicalcombat.hpp>
+#include <games/oblivion/rules/physicalcombat.hpp>
 #include <components/esm4/animationblend.hpp>
 
 #include <array>

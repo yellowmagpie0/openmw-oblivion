@@ -29,8 +29,8 @@
 
 #include <games/oblivion/state/runtimestate.hpp>
 #include <components/esm4/runtimereferences.hpp>
-#include <components/esm4/nativeclampsequence.hpp>
-#include <components/esm4/nativesequencedeactivation.hpp>
+#include <games/oblivion/rules/nativeclampsequence.hpp>
+#include <games/oblivion/rules/nativesequencedeactivation.hpp>
 #include <components/misc/strings/algorithm.hpp>
 
 #include <algorithm>
@@ -45,7 +45,7 @@
 
 #include <games/oblivion/classes/esm4creaturedata.hpp>
 
-#include <components/esm4/physicalcombat.hpp>
+#include <games/oblivion/rules/physicalcombat.hpp>
 #include <components/esm4/ability.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadclas.hpp>

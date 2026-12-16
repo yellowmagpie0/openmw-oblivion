@@ -21,7 +21,7 @@
 #include <osg/ref_ptr>
 
 #include <components/vfs/pathutil.hpp>
-#include <components/esm4/physicalcombat.hpp>
+#include <components/esm4/physicalmotion.hpp>
 #include <components/esm4/physicalblendsettings.hpp>
 #include <components/esm/formkey.hpp>
 #include "actorgeometry.hpp"

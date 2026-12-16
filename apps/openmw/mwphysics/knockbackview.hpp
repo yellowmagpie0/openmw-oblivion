@@ -3,7 +3,7 @@
 #include "../mwworld/ptr.hpp"
 
 #include <components/esm/formkey.hpp>
-#include <components/esm4/physicalcombat.hpp>
+#include <components/esm4/physicalmotion.hpp>
 
 #include <map>
 #include <optional>

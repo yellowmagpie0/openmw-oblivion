@@ -1,5 +1,5 @@
 #include <components/esm4/animationblend.hpp>
-#include <components/esm4/physicalcombat.hpp>
+#include <games/oblivion/rules/physicalcombat.hpp>
 
 #include <boost/property_tree/json_parser.hpp>
 #include <gtest/gtest.h>

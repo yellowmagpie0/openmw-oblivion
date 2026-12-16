@@ -39,6 +39,12 @@ add_library(oblivion-resources STATIC
     rules/actorvalues.hpp
     rules/creaturecollision.cpp
     rules/creaturecollision.hpp
+    rules/physicalcombat.cpp
+    rules/physicalcombat.hpp
+    rules/nativeclampsequence.cpp
+    rules/nativeclampsequence.hpp
+    rules/nativeclampframe.hpp
+    rules/nativesequencedeactivation.hpp
     rules/actorclock.cpp
     rules/actorclock.hpp
     rules/combatmagicprofile.cpp

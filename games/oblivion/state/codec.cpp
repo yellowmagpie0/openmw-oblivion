@@ -3,7 +3,7 @@
 
 #include <components/esm4/ability.hpp>
 #include <components/esm4/nativeidle.hpp>
-#include <components/esm4/nativesequencedeactivation.hpp>
+#include <games/oblivion/rules/nativesequencedeactivation.hpp>
 #include "crimecontractsio.hpp"
 #include <components/esm4/runtimelimits.hpp>
 #include <components/esm4/runtimereferences.hpp>

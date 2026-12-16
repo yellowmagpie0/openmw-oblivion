@@ -3,7 +3,7 @@
 
 #include <games/oblivion/state/runtimestate.hpp>
 #include <games/oblivion/rules/actorvalues.hpp>
-#include <components/esm4/physicalcombat.hpp>
+#include <games/oblivion/rules/physicalcombat.hpp>
 #include <components/esm/refid.hpp>
 
 #include <apps/openmw/mwmechanics/stat.hpp>

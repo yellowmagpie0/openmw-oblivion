@@ -3,7 +3,7 @@
 
 #include <cstdint>
 #include <optional>
-#include <components/esm4/physicalcombat.hpp>
+#include <games/oblivion/rules/physicalcombat.hpp>
 #include <apps/openmw/mwworld/ptr.hpp>
 #include "oblivioncombat.hpp"
 

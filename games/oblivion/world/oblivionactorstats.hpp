@@ -6,7 +6,7 @@
 #include <games/oblivion/rules/actorvalues.hpp>
 #include <games/oblivion/rules/actorstats.hpp>
 #include <components/esm4/ability.hpp>
-#include <components/esm4/physicalcombat.hpp>
+#include <games/oblivion/rules/physicalcombat.hpp>
 
 #include <array>
 #include <cstdint>

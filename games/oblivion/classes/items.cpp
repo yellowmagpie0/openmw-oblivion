@@ -21,7 +21,7 @@
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <games/oblivion/rules/combatsettings.hpp>
-#include <components/esm4/physicalcombat.hpp>
+#include <games/oblivion/rules/physicalcombat.hpp>
 #include <cmath>
 #include <limits>
 #include <set>

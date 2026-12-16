@@ -1,7 +1,7 @@
 #include <apps/openmw/mwrender/animation.hpp>
 #include <apps/openmw/mwworld/ptr.hpp>
 
-#include <components/esm4/physicalcombat.hpp>
+#include <games/oblivion/rules/physicalcombat.hpp>
 #include <components/resource/keyframemanager.hpp>
 #include <components/resource/resourcesystem.hpp>
 #include <components/sceneutil/keyframe.hpp>

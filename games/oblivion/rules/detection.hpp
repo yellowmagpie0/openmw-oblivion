@@ -12,7 +12,7 @@
 
 #include <cstdint>
 #include <optional>
-#include <components/esm4/physicalcombat.hpp>
+#include <games/oblivion/rules/physicalcombat.hpp>
 
 namespace ESM4
 {

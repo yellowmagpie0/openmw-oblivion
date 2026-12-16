@@ -1,7 +1,7 @@
 #ifndef OPENMW_ESM4_PHYSICALBLENDSETTINGS_H
 #define OPENMW_ESM4_PHYSICALBLENDSETTINGS_H
 
-#include "physicalcombat.hpp"
+#include "physicalmotion.hpp"
 
 #include <array>
 #include <cstddef>

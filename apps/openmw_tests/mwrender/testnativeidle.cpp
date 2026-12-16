@@ -1,6 +1,6 @@
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
-#include <components/esm4/nativesequencedeactivation.hpp>
+#include <games/oblivion/rules/nativesequencedeactivation.hpp>
 #include "apps/openmw_tests/mwworld/oblivionworldfixture.hpp"
 #include "apps/openmw/mwclass/npc.hpp"
 #include "games/oblivion/classes/oblivionnpc.hpp"

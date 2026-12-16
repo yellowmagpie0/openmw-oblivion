@@ -19,7 +19,7 @@
 #include <components/nifosg/nifloader.hpp>
 
 #include <components/debug/debuglog.hpp>
-#include <components/esm4/physicalcombat.hpp>
+#include <components/esm4/physicalmotion.hpp>
 
 #include <components/stereo/multiview.hpp>
 #include <components/stereo/stereomanager.hpp>

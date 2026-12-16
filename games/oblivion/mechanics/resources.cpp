@@ -22,7 +22,7 @@
 #include <components/debug/debuglog.hpp>
 #include <components/esm4/loadsoun.hpp>
 #include <components/esm4/loadspel.hpp>
-#include <components/esm4/physicalcombat.hpp>
+#include <games/oblivion/rules/physicalcombat.hpp>
 #include <components/esm4/runtimereferences.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 

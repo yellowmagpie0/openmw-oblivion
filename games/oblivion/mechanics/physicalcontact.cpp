@@ -15,8 +15,8 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <games/oblivion/world/equipmentnotifications.hpp>
 #include <components/esm4/weaponpoison.hpp>
-#include <components/esm4/nativeclampframe.hpp>
-#include <components/esm4/nativesequencedeactivation.hpp>
+#include <games/oblivion/rules/nativeclampframe.hpp>
+#include <games/oblivion/rules/nativesequencedeactivation.hpp>
 #include <games/oblivion/world/oblivionweapondrop.hpp>
 #include <games/oblivion/mechanics/oblivioncharactergen.hpp>
 #include <games/oblivion/world/oblivioncombatdata.hpp>
@@ -42,7 +42,7 @@
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
-#include <components/esm4/physicalcombat.hpp>
+#include <games/oblivion/rules/physicalcombat.hpp>
 #include <components/esm4/runtimereferences.hpp>
 #include <components/files/conversion.hpp>
 #include <components/esm3/loadnpc.hpp>

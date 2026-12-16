@@ -1,4 +1,4 @@
-#include <components/esm4/nativesequencedeactivation.hpp>
+#include <games/oblivion/rules/nativesequencedeactivation.hpp>
 #include "crimefixture.hpp"
 
 #include <components/esm4/loadrefr.hpp>

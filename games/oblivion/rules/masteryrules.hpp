@@ -1,7 +1,7 @@
 #ifndef OPENMW_ESM4_MASTERYRULES_H
 #define OPENMW_ESM4_MASTERYRULES_H
 
-#include <components/esm4/physicalcombat.hpp>
+#include <games/oblivion/rules/physicalcombat.hpp>
 
 namespace ESM4
 {

@@ -29,8 +29,8 @@
 #include <games/oblivion/rules/actionledger.hpp>
 #include <games/oblivion/rules/crimecontracts.hpp>
 #include <games/oblivion/rules/actorvalues.hpp>
-#include <components/esm4/physicalcombat.hpp>
-#include <components/esm4/nativeclampsequence.hpp>
+#include <games/oblivion/rules/physicalcombat.hpp>
+#include <games/oblivion/rules/nativeclampsequence.hpp>
 #include <components/esm4/nativeidlerequest.hpp>
 #include <games/oblivion/rules/projectilerules.hpp>
 #include <components/esm4/physicalblendsettings.hpp>

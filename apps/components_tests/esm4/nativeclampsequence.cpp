@@ -1,6 +1,6 @@
-#include <components/esm4/nativesequencedeactivation.hpp>
-#include <components/esm4/nativeclampsequence.hpp>
-#include <components/esm4/nativeclampframe.hpp>
+#include <games/oblivion/rules/nativesequencedeactivation.hpp>
+#include <games/oblivion/rules/nativeclampsequence.hpp>
+#include <games/oblivion/rules/nativeclampframe.hpp>
 
 #include <gtest/gtest.h>
 

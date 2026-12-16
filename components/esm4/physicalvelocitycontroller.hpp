@@ -1,7 +1,7 @@
 #ifndef OPENMW_ESM4_PHYSICALVELOCITYCONTROLLER_H
 #define OPENMW_ESM4_PHYSICALVELOCITYCONTROLLER_H
 
-#include "physicalcombat.hpp"
+#include "physicalmotion.hpp"
 
 #include <array>
 #include <optional>
