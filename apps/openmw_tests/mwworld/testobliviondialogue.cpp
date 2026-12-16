@@ -1,3 +1,4 @@
+#include <apps/openmw/session.hpp>
 #include <games/oblivion/mechanics/actors.hpp>
 #include <games/oblivion/ui/questguidance.hpp>
 #include "apps/openmw/mwlua/localscripts.hpp"
@@ -210,7 +211,9 @@ namespace
         TestingOpenMW::NativeWorldFixture mFixture;
         Compiler::Extensions mExtensions;
         Translation::Storage mTranslation;
-        MWDialogue::DialogueManager mMenu{mExtensions, mTranslation};
+        std::unique_ptr<MWDialogue::DialogueManager> mMenuOwner
+            = OMW::makeSession(ESM::GameProfile::Oblivion)->createDialogueManager(mExtensions, mTranslation);
+        MWDialogue::DialogueManager& mMenu = *mMenuOwner;
         MWWorld::Ptr mActor;
         explicit MenuFixture(unsigned char flags = ESM4::INFO_SayOnce, bool shifted = false,
             const std::string& hitScript = {})
