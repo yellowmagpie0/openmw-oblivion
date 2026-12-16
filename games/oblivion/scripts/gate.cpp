@@ -1,6 +1,6 @@
 #include <apps/openmw/mwworld/gatelinks.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
-#include <apps/openmw/mwworld/oblivionscriptmanager.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
 #include <components/esm/util.hpp>

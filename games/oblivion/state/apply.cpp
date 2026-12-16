@@ -156,8 +156,8 @@ namespace MWWorld
             }
             else
                 state.validate();
-            if (mOblivionScriptManager)
-                preparedScripts.emplace(mOblivionScriptManager->prepareRestore(state));
+            if (mScriptRuntime)
+                preparedScripts.emplace(MWWorld::scriptHost(*this)->prepareRestore(state));
             if (mOblivionAi)
                 preparedAi.emplace(mOblivionAi->prepareRestore(state));
         }

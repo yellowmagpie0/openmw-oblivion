@@ -39,7 +39,7 @@
 #include "../mwmechanics/oblivioncombat.hpp"
 
 #include "../mwworld/oblivionmaptravel.hpp"
-#include "../mwworld/oblivionscriptmanager.hpp"
+#include "../mwworld/scriptruntime.hpp"
 #include "../mwworld/worldimp.hpp"
 #include "../mwworld/cellstore.hpp"
 #include "../mwworld/esmstore.hpp"
@@ -1318,7 +1318,7 @@ namespace MWGui
             return;
 
         auto& world = static_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
-        const auto* scripts = world.getOblivionScriptManager();
+        const auto* scripts = world.getScriptRuntime();
         const auto reveals = scripts ? scripts->revealedMapMarkers() : MWWorld::MapMarkerReveals{};
         for (const ESM4::Reference& ref : store.get<ESM4::Reference>())
         {

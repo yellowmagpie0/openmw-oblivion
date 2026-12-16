@@ -4,7 +4,7 @@
 #include "../mwworld/class.hpp"
 #include "../mwworld/containerstore.hpp"
 #include "../mwworld/oblivionprofileservices.hpp"
-#include "../mwworld/oblivionscriptmanager.hpp"
+#include "../mwworld/scriptruntime.hpp"
 #include "../mwworld/worldimp.hpp"
 
 #include "../mwbase/environment.hpp"
@@ -96,7 +96,7 @@ namespace MWGui
         if (!source.isEmpty() && !added.isEmpty() && added.getContainerStore() && added.getContainerStore() != sourceStore)
             if (auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
                 world && world->getGameProfile() == ESM::GameProfile::Oblivion)
-                if (auto* scripts = world->getOblivionScriptManager())
+                if (auto* scripts = world->getScriptRuntime())
                     return scripts->dispatchLootedItem(source, added);
         return added;
     }

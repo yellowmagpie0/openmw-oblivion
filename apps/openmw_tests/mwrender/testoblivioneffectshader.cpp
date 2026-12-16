@@ -1,6 +1,6 @@
 #include <apps/openmw/mwrender/oblivioneffectshader.hpp>
 #include <apps/openmw/mwrender/util.hpp>
-#include <apps/openmw/mwworld/oblivionscriptmanager.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include "../mwworld/oblivionworldfixture.hpp"
 #include <components/esm4/loadefsh.hpp>

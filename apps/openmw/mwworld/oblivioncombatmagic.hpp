@@ -20,7 +20,7 @@ namespace MWWorld
     class Ptr;
     class ConstPtr;
     class World;
-    class OblivionScriptManager;
+    class ScriptRuntime;
 
     VFS::Path::Normalized oblivionMagicEffectModel(const ESM4::EffectSetting& effect);
     const ESM4::EffectSetting* resolveOblivionSelfFireWeakness(const ESMStore& store, const ESM4::Spell& spell);
@@ -196,7 +196,7 @@ namespace MWWorld
     std::optional<OblivionTargetDamage> resolveOblivionScriptedUtilitySpell(
         const ESMStore& store, const ESM4::Spell& spell);
     std::optional<OblivionStaffCastInputs> resolveOblivionStaffCastInputs(
-        const ESMStore& store, const ESM4::Weapon& weapon, const OblivionScriptManager* scripts = nullptr);
+        const ESMStore& store, const ESM4::Weapon& weapon, const ScriptRuntime* scripts = nullptr);
     const ESM4::SpellEffect* resolveOblivionVoiceOfSheogorath(const ESM4::Enchantment& enchantment);
 
     // Audited single-use BOOK/ENCH effects. Item selection is

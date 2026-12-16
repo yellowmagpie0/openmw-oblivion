@@ -34,7 +34,7 @@
 #include "apps/openmw/mwphysics/physicssystem.hpp"
 #include "apps/openmw/mwworld/cellstore.hpp"
 #include "apps/openmw/mwworld/esmstore.hpp"
-#include "apps/openmw/mwworld/oblivionscriptmanager.hpp"
+#include "games/oblivion/scripts/oblivionscriptmanager.hpp"
 #include "apps/openmw/mwworld/globals.hpp"
 #include "apps/openmw/mwstate/statemanagerimp.hpp"
 #include <components/settings/values.hpp>
@@ -261,7 +261,7 @@ namespace
         int stage() const
         {
             ESM4::RuntimeState state;
-            mFixture.mWorld.getOblivionScriptManager()->capture(state);
+            MWWorld::scriptHost(mFixture.mWorld)->capture(state);
             for (const auto& quest : state.mQuests)
                 if (quest.mQuest == key(0x900)) return quest.mStage;
             return -1;
@@ -269,7 +269,7 @@ namespace
         std::uint64_t sequence() const
         {
             ESM4::RuntimeState state;
-            mFixture.mWorld.getOblivionScriptManager()->capture(state);
+            MWWorld::scriptHost(mFixture.mWorld)->capture(state);
             return state.mScriptEventSequence;
         }
     };
@@ -317,7 +317,7 @@ TEST(OblivionDialogueMenu, ScriptCrimeGoldCommandsRouteActorBountyAndPreserveFra
         auto& world = f.mFixture.mWorld;
         auto& store = world.getStore();
         auto& combat = *world.getOblivionCombatService();
-        auto& scripts = *world.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(world);
         const auto settings = MWWorld::resolveOblivionPlayerDynamicBaseSettings(store);
         for (int scenario : {0, 1, 2}) // NPC, Player normal realm, Player alternate realm.
         {
@@ -382,7 +382,7 @@ TEST(OblivionDialogueMenu, FactionRankDifferenceUsesSecondActorAndZeroForMissing
         placed.mId = {0xd03, base.mId.mContentFile}; placed.mFormKey = key(0xd03);
         placed.mBaseObj = peer.mId; placed.mBaseKey = peer.mFormKey;
         store.getWritable<ESM4::ActorCharacter>().insertStatic(placed, placed.mFormKey);
-        auto& scripts = *world.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(world);
         ObScript::RuntimeContext context; context.mSelf = f.mActor.getCellRef().getFormKey();
         ESM4::PackageCondition condition{};
         condition.mFunction = 60;
@@ -415,7 +415,7 @@ TEST(OblivionDialogueMenu, ScriptedElementalShieldOwnsDefenseAndResistanceOnce)
     MenuFixture fixture;
     auto& world = fixture.mFixture.mWorld;
     auto& store = world.getStore();
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     const auto file = fixture.mActor.get<ESM4::Npc>()->mBase->mId.mContentFile;
     ObScript::RuntimeContext context;
     context.mSelf = fixture.mActor.getCellRef().getFormKey();
@@ -453,7 +453,7 @@ TEST(OblivionDialogueMenu, ScriptedInvisibilityLastsUntilAQualifyingSelfDispel)
     MenuFixture fixture;
     auto& world = fixture.mFixture.mWorld;
     auto& store = world.getStore();
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     const auto file = fixture.mActor.get<ESM4::Npc>()->mBase->mId.mContentFile;
     ObScript::RuntimeContext context;
     context.mSelf = fixture.mActor.getCellRef().getFormKey();
@@ -513,7 +513,7 @@ TEST(OblivionDialogueMenu, ScriptFactionRankSharesBaseAndRestoresMembershipWitho
         auto& world = f.mFixture.mWorld;
         auto& store = world.getStore();
         auto& combat = *world.getOblivionCombatService();
-        auto& scripts = *world.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(world);
         auto base = *f.mActor.get<ESM4::Npc>()->mBase;
         ESM4::Faction existing{};
         existing.mId = {0xd04, base.mId.mContentFile}; existing.mFormKey = key(0xd04);
@@ -606,7 +606,7 @@ TEST(OblivionDialogueMenu, ScriptGetPCExpelledReadsPlayerFactionState)
         faction.mFormKey = key(0xd00);
         world.getStore().getWritable<ESM4::Faction>().insertStatic(faction, faction.mFormKey);
 
-        auto& scripts = *world.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(world);
         ObScript::RuntimeContext context;
         context.mSelf = f.mActor.getCellRef().getFormKey();
         const ObScript::Value fact = ObScript::ReferenceValue{faction.mFormKey, {}};
@@ -659,7 +659,7 @@ TEST(OblivionDialogueMenu, ActualLoaderResolvesChoicesAfterResultsAndRejectsStal
         EXPECT_EQ(callback.mResponses.size(), 3u);
         EXPECT_EQ(f.stage(), 30);
         EXPECT_EQ(f.sequence(), sequence);
-        const auto* scripts = f.mFixture.mWorld.getOblivionScriptManager();
+        const auto* scripts = MWWorld::scriptHost(f.mFixture.mWorld);
         EXPECT_TRUE(scripts->hasSpokenDialogueInfo(key(0x902)));
         EXPECT_TRUE(scripts->hasSpokenDialogueInfo(key(0x904)));
         EXPECT_FALSE(scripts->hasSpokenDialogueInfo(key(0x906)));
@@ -688,7 +688,7 @@ TEST(OblivionDialogueMenu, RetainsActualPendingChoicesAndDoesNotReuseIdsAcrossMe
     f.mMenu.goodbyeSelected();
     // Start a separate fixture quest run without resetting the menu's ID
     // allocator. Native SetStage cannot rewind a completed stage30 to20.
-    auto* scripts = f.mFixture.mWorld.getOblivionScriptManager();
+    auto* scripts = MWWorld::scriptHost(f.mFixture.mWorld);
     ESM4::RuntimeState reset;
     scripts->capture(reset);
     for (auto& quest : reset.mQuests)
@@ -715,7 +715,7 @@ TEST(OblivionDialogueMenu, CallbackClearCannotContinueOrRunANonImmediateResult)
     callback.mObserver = [&] { f.mMenu.clear(); };
     EXPECT_FALSE(f.mMenu.startDialogue(f.mActor, &callback));
     EXPECT_EQ(f.stage(), 0);
-    EXPECT_FALSE(f.mFixture.mWorld.getOblivionScriptManager()->hasSpokenDialogueInfo(key(0x902)));
+    EXPECT_FALSE(MWWorld::scriptHost(f.mFixture.mWorld)->hasSpokenDialogueInfo(key(0x902)));
     EXPECT_TRUE(f.mMenu.getChoices().empty());
     callback.mObserver = {};
     EXPECT_TRUE(f.mMenu.startDialogue(f.mActor, &callback));
@@ -731,7 +731,7 @@ TEST(OblivionDialogueMenu, ImmediateAndResponseResultsExecuteAtTheirOwnPresentat
         callback.mObserver = [&] { EXPECT_EQ(f.stage(), immediate ? 20 : 0); };
         ASSERT_TRUE(f.mMenu.startDialogue(f.mActor, &callback));
         EXPECT_EQ(f.stage(), 20);
-        EXPECT_TRUE(f.mFixture.mWorld.getOblivionScriptManager()->hasSpokenDialogueInfo(key(0x902)));
+        EXPECT_TRUE(MWWorld::scriptHost(f.mFixture.mWorld)->hasSpokenDialogueInfo(key(0x902)));
     }
 }
 
@@ -958,7 +958,7 @@ TEST(OblivionDialogueMenu, TurnArrestConditionAndCommandConsumeTheSameOneShotSig
     combat.beginScriptActorFrame(); // This global is not the per-frame SceneIsComplex flag.
     EXPECT_EQ(query(), ESM4::ConditionResult::True);
     EXPECT_EQ(query(), ESM4::ConditionResult::False);
-    auto* scripts = world.getOblivionScriptManager();
+    auto* scripts = MWWorld::scriptHost(world);
     ObScript::RuntimeContext context;
     context.mSelf = f.mActor.getCellRef().getFormKey();
     combat.requestTurnArrest();
@@ -979,7 +979,7 @@ TEST(OblivionDialogueMenu, CrimeGoldQueriesUseSubjectLegalBountyAndLiveInventory
     auto& world = f.mFixture.mWorld;
     auto& combat = *world.getOblivionCombatService();
     auto& inventory = f.mActor.getClass().getContainerStore(f.mActor);
-    auto* scripts = world.getOblivionScriptManager();
+    auto* scripts = MWWorld::scriptHost(world);
     ObScript::RuntimeContext context;
     context.mSelf = f.mActor.getCellRef().getFormKey();
     const auto check = [&](float storedBounty, double expectedBounty, bool canPay) {
@@ -1062,7 +1062,7 @@ TEST(OblivionDialogueMenu, PlayerMiscStatsShareUnsignedScriptConditionAndSavedSt
     {
         MenuFixture f(ESM4::INFO_SayOnce, shifted);
         auto& world = f.mFixture.mWorld;
-        auto& scripts = *world.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(world);
         const auto read = [&](int index) {
             return ObScript::asInteger(scripts.call("GetPCMiscStat", {}, {std::int64_t(index)}, {}, {}));
         };
@@ -1118,7 +1118,7 @@ TEST(OblivionDialogueMenu, MurdererFlagIsPlayerOwnedIndependentOfCounterAndResto
     {
         MenuFixture f(ESM4::INFO_SayOnce, shifted);
         auto& world = f.mFixture.mWorld;
-        auto& scripts = *world.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(world);
         auto& ai = *world.getOblivionAiService();
         ESM4::PackageCondition condition{};
         condition.mFunction = 176;
@@ -1194,7 +1194,7 @@ TEST(OblivionDialogueMenu, InfamyConditionSharesReadOnlyPlayerAuthorityWithScrip
 {
     MenuFixture f;
     auto& world = f.mFixture.mWorld;
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     auto& ai = *world.getOblivionAiService();
     ESM4::PackageCondition condition{};
     condition.mFunction = 251;
@@ -1504,7 +1504,7 @@ TEST(OblivionDialogueMenu, ClassDefaultQueryTracksUsesAndRetainsRealClassIdentit
         };
         selectClass(0x820);
         ASSERT_TRUE(world.initializeOblivionPlayerActor());
-        auto* scripts = world.getOblivionScriptManager();
+        auto* scripts = MWWorld::scriptHost(world);
         ObScript::RuntimeContext context;
         context.mSelf = f.mActor.getCellRef().getFormKey();
         const std::vector<ObScript::Value> enabled{std::int64_t(1)};
@@ -1577,7 +1577,7 @@ TEST(OblivionDialogueMenu, LearnedNativeTopicsUseConditionsAndPersistAcrossConte
         EXPECT_FALSE(f.mMenu.isGoodbye());
         EXPECT_TRUE(f.mMenu.getChoices().empty());
         EXPECT_TRUE(f.mMenu.getAvailableTopics().empty());
-        auto& scripts = *f.mFixture.mWorld.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(f.mFixture.mWorld);
         ObScript::RuntimeContext context;
         context.mSelf = f.mActor.getCellRef().getFormKey();
         if (!shifted)
@@ -1652,7 +1652,7 @@ TEST(OblivionDialogueMenu, ScriptedPlayerConversationUsesGreetingResultsAndActor
             EXPECT_EQ(actor, f.mActor);
             EXPECT_TRUE(f.mMenu.startDialogue(actor, &callback));
         };
-        auto& scripts = *world.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(world);
         ObScript::RuntimeContext context;
         context.mSelf = f.mActor.getCellRef().getFormKey();
         const ObScript::Value player = ObScript::ReferenceValue{ESM::FormKey::dynamic("player", 1), {}};
@@ -1704,7 +1704,7 @@ TEST(OblivionDialogueMenu, ScriptedPlayerTopicBypassesGreetingAndUsesOriginalRes
         f.mFixture.mEnvironment.setDialogueManager(f.mMenu);
         Callback callback;
         windows.mOpen = [&](const auto& actor) { EXPECT_TRUE(f.mMenu.startDialogue(actor, &callback)); };
-        auto& scripts = *f.mFixture.mWorld.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(f.mFixture.mWorld);
         ObScript::RuntimeContext context;
         context.mSelf = f.mActor.getCellRef().getFormKey();
         const ObScript::Value player = ObScript::ReferenceValue{ESM::FormKey::dynamic("player", 1), {}};
@@ -1774,7 +1774,7 @@ TEST(OblivionDialogueMenu, NativeMessageBoxRetainsButtonsAfterFormatArgumentsAnd
         Windows windows;
         MenuFixture f(ESM4::INFO_SayOnce, shifted);
         f.mFixture.mEnvironment.setWindowManager(windows);
-        auto& scripts = *f.mFixture.mWorld.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(f.mFixture.mWorld);
         ObScript::RuntimeContext context;
         context.mSelf = f.mActor.getCellRef().getFormKey();
         const std::vector<ObScript::Value> exit{
@@ -1843,7 +1843,7 @@ TEST(OblivionDialogueMenu, NativeWeekdayUsesElapsedDaysAndPcAchievementHasNoSide
     {
         MenuFixture f(ESM4::INFO_SayOnce, shifted);
         auto& world = f.mFixture.mWorld;
-        auto& scripts = *world.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(world);
         ObScript::RuntimeContext context;
         context.mSelf = f.mActor.getCellRef().getFormKey();
         for (const auto [days, expected] : std::vector<std::pair<int, int>>{
@@ -1883,7 +1883,7 @@ TEST(OblivionDialogueMenu, ScriptAutosaveWaitsForSaveableUiAndRetainsTheOwningGa
         void quickSave(std::string name) override { mSaves.push_back(std::move(name)); }
     } saver(f.mFixture.mDirectory / "autosave-test", {"headless.esm"});
     f.mFixture.mEnvironment.setStateManager(saver);
-    auto& scripts = *f.mFixture.mWorld.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(f.mFixture.mWorld);
     ObScript::RuntimeContext context;
     saver.resumeGame();
     scripts.call("Autosave", {}, {}, context, {});
@@ -2056,7 +2056,7 @@ namespace
         }
         int calls()
         {
-            return mFixture.mWorld.getOblivionScriptManager()->scriptVariable(key(0xb02), 1).value_or(0);
+            return MWWorld::scriptHost(mFixture.mWorld)->scriptVariable(key(0xb02), 1).value_or(0);
         }
         void ready()
         {
@@ -2070,7 +2070,7 @@ TEST(OblivionTutorialAction, ScriptCanPlayAndStopAMagicEffectVisualOnThePlayer)
 {
     SwitchFixture f(false, false, {}, 0, false);
     auto& world = f.mFixture.mWorld;
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     const auto player = ESM::FormKey::dynamic("player", 1);
     const ObScript::Value target = ObScript::ReferenceValue{player, "Player"};
     constexpr auto shieldCode = ESM::fourCC("SHLD");
@@ -2099,7 +2099,7 @@ TEST(OblivionTutorialAction, GetDistanceOnlyTriggersInsideTheMarkersCoordinateSp
         "scn TestSwitchScript\nshort calls\nbegin onActivate\n"
         "if GetDistance player <= 700\nset calls to calls + 1\nendif\nend\n");
     auto& world = f.mFixture.mWorld;
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     const auto player = world.getPlayerPtr();
     player.getRefData().setPosition(f.mSwitch.getRefData().getPosition());
     ASSERT_TRUE(scripts.dispatchObjectEvent(f.mSwitch, "onactivate", player));
@@ -2124,7 +2124,7 @@ TEST(OblivionTutorialAction, GetDistanceUsesTheOffscreenActorsSimulatedPositionA
         "if GetDistance TutorialUserRef < 300\nset calls to calls + 1\nendif\nend\n");
     auto& world = f.mFixture.mWorld;
     auto& ai = *world.getOblivionAiService();
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     auto saved = f.capture();
     const auto actor = std::ranges::find(saved.mActorAi, key(0xa00), &ESM4::RuntimeActorAiState::mActor);
     ASSERT_NE(actor, saved.mActorAi.end());
@@ -2213,7 +2213,7 @@ TEST(OblivionTutorialAction, ScriptedActivationHonorsActivatorAndRunScriptArgume
     for (bool shifted : {false, true})
     {
         SwitchFixture f(shifted, false, {}, 0, false);
-        auto& scripts = *f.mFixture.mWorld.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(f.mFixture.mWorld);
         ObScript::RuntimeContext context;
         context.mSelf = key(0xb02);
         context.mActionReference = ESM::FormKey::dynamic("player", 1);
@@ -2240,7 +2240,7 @@ TEST(OblivionTutorialAction, ScriptedTrapActivatorCanBeANonActorAndDefaultActiva
             "scn TestSwitchScript\nshort calls\nbegin onActivate\n"
             "if IsActionRef TestSwitchRef == 1\nset calls to calls + 1\nendif\n"
             "Activate\nend\n");
-        auto& scripts = *f.mFixture.mWorld.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(f.mFixture.mWorld);
         ObScript::RuntimeContext context;
         context.mSelf = key(0xa00);
         context.mActionReference = ESM::FormKey::dynamic("player", 1);
@@ -2264,7 +2264,7 @@ TEST(OblivionTutorialAction, DefaultPlayerActivationInsideOnActivateDoesNotReent
             "set calls to calls + 1\nActivate\nend\n");
         f.mFixture.mEnvironment.setWindowManager(windows);
         f.mFixture.mWorld.initializePhysics(new osg::Group);
-        auto& scripts = *f.mFixture.mWorld.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(f.mFixture.mWorld);
         ObScript::RuntimeContext context;
         context.mSelf = key(0xb02);
         const ObScript::ReferenceValue player{ESM::FormKey::dynamic("player", 1), "player"};
@@ -2403,7 +2403,7 @@ TEST(OblivionTutorialAction, UngroupedAnimationPollTracksLivePlayGroupCompletion
     } playback;
     SwitchFixture fixture;
     fixture.mFixture.mEnvironment.setMechanicsManager(playback);
-    auto& scripts = *fixture.mFixture.mWorld.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(fixture.mFixture.mWorld);
     ObScript::RuntimeContext context;
     context.mSelf = fixture.mSwitch.getCellRef().getFormKey();
     const auto poll = [&] { return ObScript::asInteger(scripts.call("IsAnimPlaying", {}, {}, context, {})); };
@@ -2429,7 +2429,7 @@ TEST(OblivionTutorialAction, IdlePollTracksSelectedIdlePlayback)
     SwitchFixture f(false, false, {}, 0, false);
     f.mFixture.mEnvironment.setMechanicsManager(playback);
     auto& world = f.mFixture.mWorld;
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     ObScript::RuntimeContext context;
     context.mSelf = f.mActor.getCellRef().getFormKey();
     const auto poll = [&] { return ObScript::asInteger(scripts.call("IsIdlePlaying", {}, {}, context, {})); };
@@ -2463,7 +2463,7 @@ TEST(OblivionTutorialAction, MagicEffectHitReturnStopsTheLaterCatchAllBlock)
         "scn TestSwitchScript\nshort calls\nbegin OnMagicEffectHit FIDG\n"
         "set calls to calls + 1\nreturn\nend\nbegin OnMagicEffectHit\n"
         "set calls to calls + 10\nend\n");
-    auto& scripts = *fixture.mFixture.mWorld.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(fixture.mFixture.mWorld);
     const auto target = fixture.mSwitch.getCellRef().getFormKey();
     const auto caster = ESM::FormKey::dynamic("player", 1);
     ASSERT_TRUE(scripts.dispatchObjectEvent(target, "onmagiceffecthit", caster, key(0xe45)));
@@ -2550,7 +2550,7 @@ TEST(OblivionTutorialAction, EnableSelectsTheActorsPackageBeforeTheScriptContinu
     npc.mAIPackageKeys = {package.mFormKey};
     store.getWritable<ESM4::Npc>().insertStatic(npc, key(0x800));
 
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     auto& ai = *world.getOblivionAiService();
     ObScript::RuntimeContext context;
     context.mSelf = f.mActor.getCellRef().getFormKey();
@@ -2663,7 +2663,7 @@ TEST(OblivionTutorialAction, RemoveScriptPackageResumesAuthoredListAndContinuesO
             ASSERT_EQ(ai.state(f.mActor)->mScriptPackage, key(0xd60));
             auto saved = f.capture();
             ai.restore(saved); // An override restored from a save is removable too.
-            auto& scripts = *world.getOblivionScriptManager();
+            auto& scripts = *MWWorld::scriptHost(world);
             ASSERT_TRUE(scripts.dispatchObjectEvent(f.mActor, "onactivate"));
             EXPECT_EQ(scripts.scriptVariable(f.mActor.getCellRef().getFormKey(), 1), 1.f);
             ASSERT_TRUE(ai.state(f.mActor)->mScriptPackage.isNull());
@@ -2857,7 +2857,7 @@ namespace
         {
             ObScript::RuntimeContext context;
             context.mSelf = key(0xc01);
-            return ObScript::asInteger(mFixture.mWorld.getOblivionScriptManager()->call(
+            return ObScript::asInteger(MWWorld::scriptHost(mFixture.mWorld)->call(
                 "GetOpenState", {}, {}, context, {}));
         }
     };
@@ -2902,7 +2902,7 @@ TEST(OblivionTutorialDoor, ScriptDefaultOpenOverridesAuthoredDefaultIndependentl
 {
     AnimatedDoorFixture fixture(true);
     auto& world = fixture.mFixture.mWorld;
-    auto* scripts = world.getOblivionScriptManager();
+    auto* scripts = MWWorld::scriptHost(world);
     ObScript::RuntimeContext context;
     context.mSelf = key(0xc01);
     const auto query = [&] { return ObScript::asInteger(scripts->call("GetDefaultOpen", {}, {}, context, {})); };
@@ -2924,7 +2924,7 @@ TEST(OblivionTutorialDoor, PendingOffscreenDoorMotionSurvivesSaveIndependentlyOf
     auto& world = f.mFixture.mWorld;
     ObScript::RuntimeContext context;
     context.mSelf = key(0xc01);
-    auto* scripts = world.getOblivionScriptManager();
+    auto* scripts = MWWorld::scriptHost(world);
     scripts->call("SetDoorDefaultOpen", {}, { std::int64_t(1) }, context, {});
 
     const auto restore = [&](const ESM4::RuntimeState& snapshot) {
@@ -2961,7 +2961,7 @@ TEST(OblivionMapTravel, ShowMapPersistsVisibilityAndTravelWithoutClearingAuthore
     marker.mIsMapMarker = true;
     marker.mMapMarkerFlags = 4;
     store.getWritable<ESM4::Reference>().insertStatic(marker, marker.mFormKey);
-    auto* scripts = world.getOblivionScriptManager();
+    auto* scripts = MWWorld::scriptHost(world);
     const ObScript::ReferenceValue target{ marker.mFormKey, {} };
     ObScript::RuntimeContext context;
     const auto flags = [&] { return MWWorld::oblivionMapMarkerFlags(marker, scripts->revealedMapMarkers()); };
@@ -2991,7 +2991,7 @@ TEST(OblivionMapTravel, ShowMapRestoresAnUnvisitedLandmark)
     SwitchFixture fixture(false, false, cellGroup(0, ESM4::REC_CELL, room)
         + cellGroup(6, 0xe40, cellGroup(9, 0xe40, marker)), 2);
     auto& world = fixture.mFixture.mWorld;
-    auto* scripts = world.getOblivionScriptManager();
+    auto* scripts = MWWorld::scriptHost(world);
     const auto* placed = world.getStore().search<ESM4::Reference>(key(0xe41));
     ASSERT_NE(placed, nullptr);
     ASSERT_TRUE(world.getWorldModel().getPtr(placed->mId).isEmpty());
@@ -3072,7 +3072,7 @@ TEST(OblivionDialogueMenu, FactionReactionCommandChangesOnlyTheDirectedWinningPa
         b.mRelationships = {{a.mFormKey, 17}};
         world.getStore().getWritable<ESM4::Faction>().insertStatic(a,a.mFormKey);
         world.getStore().getWritable<ESM4::Faction>().insertStatic(b,b.mFormKey);
-        auto* scripts = world.getOblivionScriptManager();
+        auto* scripts = MWWorld::scriptHost(world);
         ObScript::RuntimeContext context;
         std::vector<ObScript::Value> args{ObScript::ReferenceValue{a.mFormKey,{}},ObScript::ReferenceValue{b.mFormKey,{}},std::int64_t(30)};
         EXPECT_EQ(world.getOblivionFactionReaction(a.mFormKey,b.mFormKey), -40);
@@ -3106,7 +3106,7 @@ TEST(OblivionDialogueMenu, ProcessAlertCommandAndConditionShareSavedStateWithout
         SwitchFixture f(shifted);
         auto& world = f.mFixture.mWorld;
         auto& combat = *world.getOblivionCombatService();
-        auto* scripts = world.getOblivionScriptManager();
+        auto* scripts = MWWorld::scriptHost(world);
         ObScript::RuntimeContext context; context.mSelf = f.mActor.getCellRef().getFormKey();
         auto& stats = f.mActor.getClass().getCreatureStats(f.mActor);
         stats.setAlarmed(true);
@@ -3174,7 +3174,7 @@ TEST(OblivionEnableParent, GetParentRefReturnsImmediateEnableParentRatherThanOwn
     for (bool shifted : {false, true})
     {
         SwitchFixture f(shifted, true);
-        auto& scripts = *f.mFixture.mWorld.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(f.mFixture.mWorld);
         const auto query = [&](unsigned reference) {
             ObScript::RuntimeContext context;
             context.mSelf = key(reference);
@@ -3223,7 +3223,7 @@ TEST(OblivionEnableParent, LoadedLinksScriptQueriesAndSavedFlagsFollowRootChange
             {
                 const auto k = ptr.getCellRef().getFormKey();
                 ObScript::RuntimeContext context; context.mSelf = k;
-                EXPECT_EQ(ObScript::asInteger(world.getOblivionScriptManager()->call(
+                EXPECT_EQ(ObScript::asInteger(MWWorld::scriptHost(world)->call(
                     "GetDisabled", {}, {}, context, {})), !ptr.getRefData().isEnabled());
                 const auto found = std::find_if(saved.mReferences.begin(), saved.mReferences.end(),
                     [&](const auto& row) { return row.mKey == k; });
@@ -3234,12 +3234,12 @@ TEST(OblivionEnableParent, LoadedLinksScriptQueriesAndSavedFlagsFollowRootChange
         };
         check(true);
         ObScript::RuntimeContext root; root.mSelf = f.mActor.getCellRef().getFormKey();
-        world.getOblivionScriptManager()->call("Disable", {}, {}, root, {});
+        MWWorld::scriptHost(world)->call("Disable", {}, {}, root, {});
         check(false);
         // Original GameMode scripts repeat the same command on every frame.
         // No-op writes must retain root/child/inverted-child saved flags.
         for (int repeat = 0; repeat < 3; ++repeat)
-            world.getOblivionScriptManager()->call("Disable", {}, {}, root, {});
+            MWWorld::scriptHost(world)->call("Disable", {}, {}, root, {});
         check(false);
         auto& ai = *world.getOblivionAiService();
         world.getWorldModel().deregisterLiveCellRef(*f.mActor.mRef);
@@ -3250,10 +3250,10 @@ TEST(OblivionEnableParent, LoadedLinksScriptQueriesAndSavedFlagsFollowRootChange
         EXPECT_EQ(after.mNextLowProcessTick, before.mNextLowProcessTick);
         EXPECT_EQ(after.mSelectionGeneration, before.mSelectionGeneration);
         EXPECT_EQ(after.mActionTimer, before.mActionTimer);
-        world.getOblivionScriptManager()->call("Enable", {}, {}, root, {});
+        MWWorld::scriptHost(world)->call("Enable", {}, {}, root, {});
         check(true);
         for (int repeat = 0; repeat < 3; ++repeat)
-            world.getOblivionScriptManager()->call("Enable", {}, {}, root, {});
+            MWWorld::scriptHost(world)->call("Enable", {}, {}, root, {});
         check(true);
     }
 }
@@ -3275,7 +3275,7 @@ TEST(OblivionEnableParent, DirectDisableKeepsAnEnabledChildAndItsActorState)
     world.getWorldModel().registerPtr(childPtr);
     world.synchronizeOblivionEnableParents(&cell);
     ASSERT_TRUE(childPtr.getRefData().isEnabled());
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     ObScript::RuntimeContext context;
     context.mSelf = child;
     scripts.call("SetActorAlpha", {}, {0.5}, context, {});
@@ -3375,7 +3375,7 @@ TEST(OblivionQuestGuidance, LoadedQuestDrivesTheTargetAndDoorAfterRestore)
         MWClass::ESM4Door::registerSelf();
         SwitchFixture fixture(shifted, false, sameCellTeleportRecords(true, true) + quest, 9, false);
         auto& world = fixture.mFixture.mWorld;
-        auto& scripts = *world.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(world);
         const auto* definition = world.getStore().search<ESM4::Quest>(key(0xe00));
         ASSERT_NE(definition, nullptr);
         ASSERT_EQ(definition->mTargets.size(), 2u);
@@ -3458,7 +3458,7 @@ TEST(OblivionQuestGuidance, PrefersTrackedThenDestinationsThenTextAndBreaksPrior
         + quest(0xe13, 70, true, true)
         + quest(0xe14, 100, true, false, ESM4::Quest::Flag_StartGameEnabled), 12, false);
     auto& world = fixture.mFixture.mWorld;
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     const auto* background = scripts.findQuestState(key(0xe14));
     ASSERT_TRUE(background);
     ASSERT_TRUE(background->mRunning);
@@ -3500,7 +3500,7 @@ TEST(OblivionQuestGuidance, EnteringQuestDoorKeepsNewExplorationStageAheadOfAnUn
     MWClass::ESM4Door::registerSelf();
     SwitchFixture fixture(false, false, sameCellTeleportRecords(true, true) + exploration + other, 10, false);
     auto& world = fixture.mFixture.mWorld;
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     scripts.setStage(key(0xe11), 10);
     scripts.setStage(key(0xe10), 10);
     const ESM::FormKeyResolver ids(world.getContentFiles());
@@ -3571,7 +3571,7 @@ TEST(OblivionQuestGuidance, SwitchesTargetsUsingAnAuthoredCellCondition)
     MWClass::ESM4Door::registerSelf();
     SwitchFixture fixture(true, false, sameCellTeleportRecords(true, true) + quest, 9, false);
     auto& world = fixture.mFixture.mWorld;
-    world.getOblivionScriptManager()->setStage(key(0xe00), 10);
+    MWWorld::scriptHost(world)->setStage(key(0xe00), 10);
     const auto expectMarker = [&](float x) {
         const auto objective = MWWorld::getOblivionQuestObjective(world, key(0xe00));
         ASSERT_TRUE(objective);
@@ -3604,7 +3604,7 @@ TEST(OblivionQuestGuidance, CellParamTestsThePlacedReferenceAgainstTheCellNamePr
     MWClass::ESM4Door::registerSelf();
     SwitchFixture fixture(true, false, sameCellTeleportRecords(true, true) + prefix + quest, 10, false);
     auto& world = fixture.mFixture.mWorld;
-    world.getOblivionScriptManager()->setStage(key(0xe00), 15);
+    MWWorld::scriptHost(world)->setStage(key(0xe00), 15);
     const auto objective = MWWorld::getOblivionQuestObjective(world, key(0xe00));
     ASSERT_TRUE(objective);
     ASSERT_EQ(objective->mDestinations.size(), 1u);
@@ -3647,7 +3647,7 @@ TEST(OblivionQuestGuidance, TracesThroughACityWorldspaceToTheApproachGate)
     MWClass::ESM4Door::registerSelf();
     SwitchFixture fixture(false, false, sameCellTeleportRecords(true, true) + worlds + room + quest, 18, false);
     auto& world = fixture.mFixture.mWorld;
-    world.getOblivionScriptManager()->setStage(key(0xe40), 10);
+    MWWorld::scriptHost(world)->setStage(key(0xe40), 10);
     const ESM::FormKeyResolver ids(world.getContentFiles());
     const auto checkMarker = [&](unsigned cell, unsigned space, float x, unsigned mapSpace, float mapX) {
         world.getPlayer().setCell(&world.getWorldModel().getCell(ESM::RefId(*ids.toFormId(key(cell)))));
@@ -3656,7 +3656,7 @@ TEST(OblivionQuestGuidance, TracesThroughACityWorldspaceToTheApproachGate)
         for (const unsigned candidate : {0xe20u, 0xe30u})
         {
             const ObScript::Value argument = ObScript::ReferenceValue{key(candidate), {}};
-            EXPECT_EQ(ObScript::asInteger(world.getOblivionScriptManager()->call(
+            EXPECT_EQ(ObScript::asInteger(MWWorld::scriptHost(world)->call(
                           "GetInWorldspace", {}, {argument}, context, {})), candidate == space);
         }
         const auto objective = MWWorld::getOblivionQuestObjective(world, key(0xe40));
@@ -3696,7 +3696,7 @@ TEST(OblivionQuestGuidance, JournalKeepsEarnedBranchAndOrderAcrossSaveAndRestore
         + stage(40) + sub(ESM::fourCC("QSDT"), std::string(1, '\0')));
     SwitchFixture fixture(false, false, quest, 9, false);
     auto& world = fixture.mFixture.mWorld;
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     scripts.setStage(key(0xe00), 20);
     scripts.setStage(key(0xe00), 10);
     scripts.setStage(key(0xe00), 10);
@@ -4128,7 +4128,7 @@ TEST(OblivionMeleeScripts, OnHitWithFiltersTheWeaponAndKeepsTheAttackingReferenc
         "scn ActivationReceiver\nshort calls\nBegin OnHitWith TestBlade\n"
         "if IsActionRef player\nset calls to calls + 1\nendif\nEnd\n");
     auto& world = f.mFixture.mWorld;
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     ASSERT_EQ(world.getStore().findEsm4FormKey("TestBlade"), key(0xb21));
     const auto victim = f.mActor.getCellRef().getFormKey();
     scripts.dispatchWeaponHit(f.mActor, world.getPlayerPtr(), {});
@@ -4160,7 +4160,7 @@ TEST(OblivionMeleeScripts, AcquiredHitPublishesDamageBeforeFilteredCallbackAndCa
         auto& world = fixture.mWorld;
         auto& store = world.getStore();
         auto& combat = *world.getOblivionCombatService();
-        auto& scripts = *world.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(world);
         const auto* base = f.mActor.get<ESM4::Npc>()->mBase;
         auto& cell = world.getWorldModel().getCell(ESM::RefId(ESM::FormId{0xb20, base->mId.mContentFile}));
         MWWorld::Ptr attacker = cell.getPtr(ESM::RefId(base->mId));
@@ -4348,7 +4348,7 @@ TEST(OblivionTutorialAction, NativeResurrectionRestoresBaseInventoryAndPreserves
         SwitchFixture f(shifted, false, gold, 1, false);
         auto& world = f.mFixture.mWorld;
         auto& combat = *world.getOblivionCombatService();
-        auto& scripts = *world.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(world);
         auto& store = world.getStore();
         MWClass::Miscellaneous::registerSelf();
         auto npc = *store.search<ESM4::Npc>(key(0x800));
@@ -4407,7 +4407,7 @@ TEST(OblivionEssential, ScriptBaseFlagAppliesToCachedAndNewReferencesAndSurvives
         SwitchFixture f(shifted);
         auto& world = f.mFixture.mWorld;
         auto& combat = *world.getOblivionCombatService();
-        auto* scripts = world.getOblivionScriptManager();
+        auto* scripts = MWWorld::scriptHost(world);
         auto& store = world.getStore();
         ObScript::RuntimeContext context;
         context.mSelf = f.mActor.getCellRef().getFormKey();
@@ -4479,7 +4479,7 @@ TEST(OblivionQuestStages, NestedPrerequisitesCannotLowerStageOrReplayUnrepeatabl
             + stage(30, "setstage StageFlow 20\n"));
         SwitchFixture f(shifted, false, quest, 1);
         auto& world = f.mFixture.mWorld;
-        auto* scripts = world.getOblivionScriptManager();
+        auto* scripts = MWWorld::scriptHost(world);
         ObScript::RuntimeContext context;
         const auto set = [&](int value) {
             const std::vector<ObScript::Value> args{ObScript::ReferenceValue{key(0xd10), {}}, std::int64_t(value)};
@@ -4532,7 +4532,7 @@ TEST(OblivionQuestStages, ResultScriptsUseTheirOwningEntryConditionsBeforeNested
         + entry("setstage StageFlow 20\n", 10, true)
         + entry("setstage StageFlow 30\n", 10, false));
     SwitchFixture f(false, false, quest, 1);
-    auto* scripts = f.mFixture.mWorld.getOblivionScriptManager();
+    auto* scripts = MWWorld::scriptHost(f.mFixture.mWorld);
     ObScript::RuntimeContext context;
     const std::vector<ObScript::Value> args{ObScript::ReferenceValue{key(0xd10), {}}, std::int64_t(40)};
     scripts->call("SetStage", {}, args, context, {});
@@ -4628,7 +4628,7 @@ TEST(OblivionConversation, LinkedNpcResponsesUseSpeakerTargetConditionsResultsAn
         SCOPED_TRACE(nextSpeaker);
         SwitchFixture f(shifted,false,conversationRecords(nextSpeaker),9);
         const auto listener = conversationPartner(f);
-        auto* scripts = f.mFixture.mWorld.getOblivionScriptManager();
+        auto* scripts = MWWorld::scriptHost(f.mFixture.mWorld);
         ObScript::RuntimeContext context;
         context.mSelf = key(0xa00);
         const auto start = [&](const ESM::FormKey& target) {
@@ -4655,7 +4655,7 @@ TEST(OblivionConversation, LinkedCycleStopsWithoutReplayingAResponse)
 {
     SwitchFixture f(false,false,conversationRecords(0,true),9);
     const auto listener = conversationPartner(f);
-    auto* scripts = f.mFixture.mWorld.getOblivionScriptManager();
+    auto* scripts = MWWorld::scriptHost(f.mFixture.mWorld);
     ObScript::RuntimeContext context;
     context.mSelf = key(0xa00);
     const std::vector<ObScript::Value> args{ObScript::ReferenceValue{listener.getCellRef().getFormKey(),{}}};
@@ -4665,7 +4665,7 @@ TEST(OblivionConversation, LinkedCycleStopsWithoutReplayingAResponse)
 TEST(OblivionConversation, ExplicitTopicRunsLinkedSpeechWithTheSpeakerAsListener)
 {
     SwitchFixture f(false, false, conversationRecords(1, false, true), 9);
-    auto* scripts = f.mFixture.mWorld.getOblivionScriptManager();
+    auto* scripts = MWWorld::scriptHost(f.mFixture.mWorld);
     ObScript::RuntimeContext context;
     context.mSelf = key(0xa00);
     const ObScript::ReferenceValue speaker{context.mSelf, {}};
@@ -4715,7 +4715,7 @@ TEST(OblivionConversation, FindNpcActionWaitsForResidentLineOfSightAcrossRestore
         ASSERT_NE(actor,after.mActorAi.end());
         EXPECT_EQ(actor->mPhase,ESM4::PackagePhase::Act);
         EXPECT_EQ(actor->mPackage,key(0xd60));
-        EXPECT_FALSE(f.mFixture.mWorld.getOblivionScriptManager()->hasSpokenDialogueInfo(key(0xd21)));
+        EXPECT_FALSE(MWWorld::scriptHost(f.mFixture.mWorld)->hasSpokenDialogueInfo(key(0xd21)));
         ai.restore(after);
         ai.commitPendingTransitions();
         after = f.capture();
@@ -4770,7 +4770,7 @@ TEST(OblivionConversation, ExpiredBaseVisitCompletesOffscreenAcrossRestore)
             ESM4::calendarAddHours(now, -25), ESM4::calendarAddHours(now, -1), 24 };
         step();
         EXPECT_EQ(ai.state(actor)->mPhase, ESM4::PackagePhase::Complete);
-        EXPECT_FALSE(world.getOblivionScriptManager()->hasSpokenDialogueInfo(key(0xd21)));
+        EXPECT_FALSE(MWWorld::scriptHost(world)->hasSpokenDialogueInfo(key(0xd21)));
 
         row->mSource = ESM4::PackageSource::Script;
         row->mScriptPackage = key(0xd60);
@@ -4959,7 +4959,7 @@ TEST(OblivionConversation, FindStopsWithinAuthoredRangeBeforeWalkingIntoMovingPa
         // Restore before commit: speech and package completion occur once.
         ai.restore(ESM4::RuntimeState::deserializeBinary(f.capture().serializeBinary()));
         ai.commitPendingTransitions();
-        const auto* scripts = world.getOblivionScriptManager();
+        const auto* scripts = MWWorld::scriptHost(world);
         EXPECT_EQ(ai.state(key(0xa00))->mPhase,ESM4::PackagePhase::Act);
         EXPECT_TRUE(scripts->hasSpokenDialogueInfo(key(0xd21)));
         EXPECT_FALSE(scripts->hasSpokenDialogueInfo(key(0xd41)));
@@ -5328,7 +5328,7 @@ TEST(OblivionTutorialAction, InstantScriptedPotionConsumesOneDoseWithFreshEffect
     store.insertStatic(shared);
     MWClass::Potion::registerSelf();
     const auto item = *inventory.add(shared.mId, 2, false);
-    const auto* scripts = world.getOblivionScriptManager();
+    const auto* scripts = MWWorld::scriptHost(world);
     const auto* quest = scripts->findQuestState(key(0xd10));
     ASSERT_NE(quest, nullptr);
 
@@ -5450,7 +5450,7 @@ TEST(OblivionTutorialAction, PackageDoneActorValueNameDoesNotResolveDialogueTopi
             "setav confidence 50\nset calls to GetAV confidence\nend\n");
         auto& world = f.mFixture.mWorld;
         ASSERT_EQ(world.getStore().findEsm4FormKey("Confidence"), key(0xc20));
-        auto& scripts = *world.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(world);
         ASSERT_TRUE(scripts.dispatchObjectEvent(f.mActor, "onpackagedone"));
         EXPECT_EQ(world.getOblivionCombatService()->getNonPlayerValue(f.mActor, 34), 50.f);
         EXPECT_EQ(scripts.scriptVariable(f.mActor.getCellRef().getFormKey(), 1), 50.f);
@@ -5462,7 +5462,7 @@ TEST(OblivionTutorialAction, PackageEndAliasUsesTheCompletedPackageAsItsFilter)
     SwitchFixture f(true, false, {}, 0, false,
         "scn ActivationReceiver\nshort calls\n"
         "begin OnPackageEnd UseSwitch\nset calls to calls + 1\nend\n");
-    auto& scripts = *f.mFixture.mWorld.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(f.mFixture.mWorld);
     const auto actor = f.mActor.getCellRef().getFormKey();
     EXPECT_FALSE(scripts.dispatchObjectEvent(actor, "onpackagechange", key(0xb03)));
     EXPECT_FALSE(scripts.dispatchObjectEvent(actor, "onpackagedone", key(0xb02)));
@@ -5547,7 +5547,7 @@ TEST(OblivionTutorialDoor, DefaultOpenPoseRetainsLockAndSavedCloseOverridesAutho
     auto& pose = f.mDoor.getRefData().getAnimationState().mScriptedAnims.front();
     pose.mGroup = "close";
     pose.mTime = 1.f;
-    world.getOblivionScriptManager()->persistAnimationState(key(0xc01), "close", 1, false, true);
+    MWWorld::scriptHost(world)->persistAnimationState(key(0xc01), "close", 1, false, true);
     EXPECT_EQ(f.query(), 3);
     snapshot = world.captureOblivionRuntimeState();
     EXPECT_EQ(std::get<std::string>(findDoor(snapshot).mCustomState.at("obscript.animation_group")), "close");
@@ -5617,7 +5617,7 @@ TEST(OblivionTutorialAction, PackageWaitPersistsAndStopWaitingResumesWithoutRepl
             pack.mTargetData.mReferenceKey = ESM::FormKey::dynamic("player", 1);
             world.getStore().getWritable<ESM4::AIPackage>().insertStatic(pack, key(0xd60));
             auto& ai = *world.getOblivionAiService();
-            auto& scripts = *world.getOblivionScriptManager();
+            auto& scripts = *MWWorld::scriptHost(world);
             ObScript::RuntimeContext context; context.mSelf = f.mActor.getCellRef().getFormKey();
             const auto command = [&](const char* name, unsigned id) {
                 return ObScript::asInteger(scripts.call(name, {}, {ObScript::ReferenceValue{key(id), {}}}, context, {}));
@@ -5712,7 +5712,7 @@ TEST(OblivionTutorialAction, ScopedScriptReferenceQueriesSeeFlagWritesAndNewRefe
             + sub(ESM::fourCC("DATA"), bytes(std::array<float, 6>{})))));
     SwitchFixture f(false, false, extra, 2, false);
     auto& world = f.mFixture.mWorld;
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     const auto setUnconscious = [&](const ESM::FormKey& actor, bool value) {
         ObScript::RuntimeContext context;
         context.mSelf = actor;
@@ -5877,7 +5877,7 @@ TEST(OblivionTutorialAction, QuestStageCanReplaceInterruptibleTravelBeforeArriva
             travel.mPackageFlags = {};
         store.getWritable<ESM4::AIPackage>().insertStatic(travel, key(0xd05));
         auto& ai = *world.getOblivionAiService();
-        auto& scripts = *world.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(world);
         scripts.setStage(key(0xe00), 25);
         ASSERT_TRUE(ai.evaluatePackage(f.mActor));
         ASSERT_EQ(ai.state(f.mActor)->mPackage, key(0xd05));

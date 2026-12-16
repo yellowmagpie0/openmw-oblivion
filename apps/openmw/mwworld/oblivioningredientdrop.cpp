@@ -1,7 +1,7 @@
 #include "worldimp.hpp"
 #include "class.hpp"
 #include "inventorystore.hpp"
-#include "oblivionscriptmanager.hpp"
+#include "scriptruntime.hpp"
 #include "scene.hpp"
 #include "../mwbase/environment.hpp"
 #include "../mwbase/luamanager.hpp"
@@ -39,7 +39,7 @@ namespace MWWorld
             return std::nullopt;
         if (!actor.isInCell() || count <= 0 || item.getCellRef().getCount() < count
             || (playerSource && (count != 1 || item.getCellRef().getCount() != 1))
-            || (scripted && (!mOblivionScriptManager || item.getCellRef().getNativeScriptOwner().isNull()))
+            || (scripted && (!mScriptRuntime || item.getCellRef().getNativeScriptOwner().isNull()))
             || (!scripted && !item.getCellRef().getNativeScriptOwner().isNull())
             || item.getCellRef().getNativeBoundSource()
             || item.getCellRef().getNativeItemScale()
@@ -82,8 +82,8 @@ namespace MWWorld
         auto& inventory = actor.getClass().getInventoryStore(actor);
         auto removal = inventory.prepareItemRemoval(item, count);
         if (removal->getCount() != count || removal->depletesEquipment()) return std::nullopt;
-        std::unique_ptr<OblivionScriptManager::PreparedItemScriptTransfer> transfer;
-        if (scripted) transfer = mOblivionScriptManager->prepareItemScriptTransfer(*base, scriptOwner, key);
+        std::unique_ptr<ScriptRuntime::PreparedItemScriptTransfer> transfer;
+        if (scripted) transfer = mScriptRuntime->prepareItemScriptTransfer(*base, scriptOwner, key);
         const std::weak_ptr<const char> identity = mOblivionDynamicReferenceIdentity;
         auto& luaManager = *MWBase::Environment::get().getLuaManager();
         const bool visible = playerSource || (mWorldScene && mWorldScene->isCellActive(destination));

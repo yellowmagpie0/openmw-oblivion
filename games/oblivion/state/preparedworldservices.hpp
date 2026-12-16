@@ -3,7 +3,7 @@
 
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
-#include <apps/openmw/mwworld/oblivionscriptmanager.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwmechanics/oblivionai.hpp>
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 

@@ -136,7 +136,7 @@ namespace MWWorld
     class WeatherManager;
     class Player;
     class ProjectileManager;
-    class OblivionScriptManager;
+    class ScriptRuntime;
     class OblivionReferenceEffectIndex;
     struct EquippedWeaponDrop;
     struct OblivionNativeIdleSelection;
@@ -311,7 +311,7 @@ namespace MWWorld
         std::vector<std::pair<std::string, std::string>> mOblivionContentIdentities;
         std::uint64_t mNextOblivionDynamicSerial = 1;
         std::shared_ptr<const char> mOblivionDynamicReferenceIdentity;
-        std::unique_ptr<OblivionScriptManager> mOblivionScriptManager;
+        std::unique_ptr<ScriptRuntime> mScriptRuntime;
         std::unique_ptr<MWMechanics::OblivionAiService> mOblivionAi;
         std::unique_ptr<MWMechanics::OblivionCombatService> mOblivionCombat;
         std::unique_ptr<ESM4::ObservationStream> mOblivionObservation;
@@ -756,8 +756,8 @@ namespace MWWorld
         bool readOblivionSkillBook(const Ptr& book);
 
         const MWMechanics::OblivionAiService* getOblivionAiService() const { return mOblivionAi.get(); }
-        OblivionScriptManager* getOblivionScriptManager() { return mOblivionScriptManager.get(); }
-        const OblivionScriptManager* getOblivionScriptManager() const { return mOblivionScriptManager.get(); }
+        ScriptRuntime* getScriptRuntime() { return mScriptRuntime.get(); }
+        const ScriptRuntime* getScriptRuntime() const { return mScriptRuntime.get(); }
         bool oblivionPlayerHasItem(const ESM::RefId& id);
         int oblivionPlayerItemCount(const ESM::FormKey& key);
         int oblivionChangePlayerInventory(

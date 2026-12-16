@@ -4,7 +4,7 @@
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
-#include <apps/openmw/mwworld/oblivionscriptmanager.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm4/common.hpp>
@@ -59,7 +59,7 @@ namespace Oblivion
         const RuntimeCall call(mActiveCalls);
         auto* world = dynamic_cast<MWWorld::World*>(
             static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-        auto* scripts = world ? world->getOblivionScriptManager() : nullptr;
+        auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr;
         if (!scripts
             || actor.isEmpty() || actor.getClass().getCreatureStats(actor).isDead() || mScriptedStart
             || !scripts->selectNativeDialogueInfo(topic, actor, world->getPlayerPtr()))
@@ -83,7 +83,7 @@ namespace Oblivion
             return false;
         auto* world = dynamic_cast<MWWorld::World*>(
             static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-        auto* scripts = world ? world->getOblivionScriptManager() : nullptr;
+        auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr;
         const auto greeting = scriptedStart && scriptedStart->first == actor
             ? std::optional(scriptedStart->second)
             : world ? world->getStore().findEsm4FormKey("GREETING") : std::nullopt;
@@ -104,7 +104,7 @@ namespace Oblivion
     {
         auto* world = dynamic_cast<MWWorld::World*>(
             static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-        auto* scripts = world ? world->getOblivionScriptManager() : nullptr;
+        auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr;
         const auto* info = world ? world->getStore().search<ESM4::DialogInfo>(key) : nullptr;
         if (!mLinkedDialogue || !callback || !scripts || !info || mActor.isEmpty()) return false;
         // Explicit linked choices remain forced questions. Ordinary responses
@@ -195,7 +195,7 @@ namespace Oblivion
         if (mIsInChoice || mGoodbye || mActor.isEmpty()) return topics;
         auto* world = dynamic_cast<MWWorld::World*>(
             static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-        auto* scripts = world ? world->getOblivionScriptManager() : nullptr;
+        auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr;
         if (!scripts) return topics;
         const ESM::FormKeyResolver resolver(world->getContentFiles());
         for (const auto& id : mKnownTopics)
@@ -216,7 +216,7 @@ namespace Oblivion
         if (mIsInChoice || mGoodbye || mActor.isEmpty()) return;
         auto* world = dynamic_cast<MWWorld::World*>(
             static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-        auto* scripts = world ? world->getOblivionScriptManager() : nullptr;
+        auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr;
         if (!scripts) return;
         const ESM::FormKeyResolver resolver(world->getContentFiles());
         for (const auto& id : mKnownTopics)
@@ -258,7 +258,7 @@ namespace Oblivion
         const RuntimeCall call(mActiveCalls);
         auto* world = dynamic_cast<MWWorld::World*>(
             static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-        auto* scripts = world ? world->getOblivionScriptManager() : nullptr;
+        auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr;
         const auto topic = world ? world->getStore().findEsm4FormKey("ServiceRefusal") : std::nullopt;
         constexpr int barterMenu = 0;
         const auto info = scripts && topic

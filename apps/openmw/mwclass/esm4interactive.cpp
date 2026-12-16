@@ -44,7 +44,7 @@
 #include "../mwworld/obliviongate.hpp"
 #include "../mwworld/oblivionlevelled.hpp"
 #include "../mwworld/oblivionprofileservices.hpp"
-#include "../mwworld/oblivionscriptmanager.hpp"
+#include "../mwworld/scriptruntime.hpp"
 #include "../mwworld/oblivionownership.hpp"
 #include "../mwworld/obliviontrespass.hpp"
 #include "../mwworld/worldimp.hpp"
@@ -56,7 +56,7 @@ namespace MWClass
         bool canUseScriptedPortal(MWWorld::World& world, const MWWorld::Ptr& door, const MWWorld::Ptr& actor)
         {
             const auto& ref = door.getCellRef();
-            const auto* scripts = world.getOblivionScriptManager();
+            const auto* scripts = world.getScriptRuntime();
             if (!ref.getTeleport() || !scripts || !scripts->isScriptActivating(ref.getFormKey())
                 || actor.isEmpty() || actor == world.getPlayerPtr() || ref.getOwner().empty())
                 return false;
@@ -668,7 +668,7 @@ namespace MWClass
         if (!door->mRandomTeleportDestinations.empty())
         {
             const auto* source = world->getStore().search<ESM4::Reference>(ptr.getCellRef().getFormKey());
-            auto* scripts = world->getOblivionScriptManager();
+            auto* scripts = world->getScriptRuntime();
             if (const auto* marker = source && scripts ? scripts->resolveRandomOblivionGate(*source) : nullptr)
             {
                 auto cell = MWWorld::oblivionGateLandingCell(*world, *marker);

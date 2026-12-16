@@ -21,7 +21,7 @@
 #include "class.hpp"
 #include "datetimemanager.hpp"
 #include "oblivionactorstats.hpp"
-#include "oblivionscriptmanager.hpp"
+#include "scriptruntime.hpp"
 #include "player.hpp"
 #include "worldimp.hpp"
 #include "worldspaceutils.hpp"
@@ -37,7 +37,7 @@ namespace MWWorld
     std::string_view travelToOblivionMapMarker(World& world, const ESM4::Reference& marker)
     {
         const auto& store = world.getStore();
-        const auto* scripts = world.getOblivionScriptManager();
+        const auto* scripts = world.getScriptRuntime();
         const auto flags = scripts ? oblivionMapMarkerFlags(marker, scripts->revealedMapMarkers()) : marker.mMapMarkerFlags;
         if (!marker.mIsMapMarker || (flags & 3) != 3
             || (marker.mFlags & ESM4::Rec_Deleted)

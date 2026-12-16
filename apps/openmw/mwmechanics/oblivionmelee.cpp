@@ -25,7 +25,7 @@
 #include "../mwworld/class.hpp"
 #include "../mwworld/inventorystore.hpp"
 #include "../mwworld/oblivionprofileservices.hpp"
-#include "../mwworld/oblivionscriptmanager.hpp"
+#include "../mwworld/scriptruntime.hpp"
 #include <components/esm3/loadarmo.hpp>
 #include <components/esm4/ability.hpp>
 #include <components/esm4/loadarmo.hpp>
@@ -400,7 +400,7 @@ namespace MWMechanics
                 attacker.getRefData().getPosition().asVec3(), std::numeric_limits<float>::max(), actors);
         std::vector<ESM4::MeleeContactCandidate> candidates;
         candidates.reserve(actors.size());
-        const auto* scripts = actionId ? nativeWorld->getOblivionScriptManager() : nullptr;
+        const auto* scripts = actionId ? nativeWorld->getScriptRuntime() : nullptr;
         for (const auto& target : actors)
         {
             ESM4::MeleeContactCandidate candidate{std::numeric_limits<float>::max(), 0, false, false};
@@ -516,7 +516,7 @@ namespace MWMechanics
             || actor == world.getPlayerPtr())
             return false;
         const auto key = actor.getCellRef().getFormKey();
-        if (const auto* scripts = nativeWorld->getOblivionScriptManager(); scripts && scripts->isActorAiDisabled(key))
+        if (const auto* scripts = nativeWorld->getScriptRuntime(); scripts && scripts->isActorAiDisabled(key))
             return false;
         if (nativeWorld->hasOblivionCombatController(key).value_or(false))
             return false;
@@ -690,7 +690,7 @@ namespace MWMechanics
             std::fill(std::begin(movement.mRotation), std::end(movement.mRotation), 0.f);
         }
         const auto* life = combat->findActorLife(key);
-        const auto* scripts = nativeWorld->getOblivionScriptManager();
+        const auto* scripts = nativeWorld->getScriptRuntime();
         if (!enabled || (!engaged && !retreating) || !values || !life || life->mPhase != ESM4::ActorLifePhase::Alive
             || values->mProcess != ESM4::ActorValueProcess::Active || ai->isRestrained(actor)
             || (scripts && scripts->isActorAiDisabled(key))
@@ -752,7 +752,7 @@ namespace MWMechanics
             const auto* weapon = world.getStore().get<ESM4::Weapon>().search(id);
             if (!weapon || item.getCellRef().getItemCondition(weapon->mData.health) <= 0) return {};
             return MWWorld::resolveOblivionStaffCastInputs(
-                world.getStore(), *weapon, nativeWorld->getOblivionScriptManager());
+                world.getStore(), *weapon, nativeWorld->getScriptRuntime());
         };
         if (staffItem == staffInventory.end() && !combat->findSpellCast(key)
             && (!priorMelee || (!priorMelee->mStrike && !priorMelee->mReaction)))
@@ -1165,7 +1165,7 @@ namespace MWMechanics
                                          << " target=" << source.serialize();
                 }
             }
-            if (auto* scripts = world.getOblivionScriptManager())
+            if (auto* scripts = world.getScriptRuntime())
                 scripts->dispatchWeaponHit(victim, attacker, weapon);
             if (provokedIdleCreature) return; // Keep the script's resulting controller state.
 
@@ -1525,11 +1525,11 @@ namespace MWMechanics
             if (trainedBlock) nativeWorld->useOblivionPlayerSkill(15, 0);
             if (trainedArmor >= 0) nativeWorld->useOblivionPlayerSkill(trainedArmor, 0);
             if (instantWeaponEffect)
-                if (auto* scripts = nativeWorld->getOblivionScriptManager())
+                if (auto* scripts = nativeWorld->getScriptRuntime())
                     scripts->dispatchInstantWeaponEffect(*instantWeaponEffect, *contact, attacker);
             if (deltas.mPoisonUse)
             {
-                if (auto* scripts = nativeWorld->getOblivionScriptManager())
+                if (auto* scripts = nativeWorld->getScriptRuntime())
                     scripts->dispatchScriptedWeaponPoison(deltas.mPoisonUse->mExpectedPoison, *contact, attacker);
                 Log(Debug::Info) << "TES4 weapon poison contact committed: poison="
                     << deltas.mPoisonUse->mExpectedPoison.serialize()
@@ -1754,7 +1754,7 @@ namespace MWMechanics
             if (!sources) return true;
             const auto abilities = MWWorld::resolveOblivionCreaturePassiveAbilityInputs(store, values->mBase);
             if (!abilities) return true;
-            const auto* scripts = world.getOblivionScriptManager();
+            const auto* scripts = world.getScriptRuntime();
             for (const auto& ability : *abilities)
             {
                 if (scripts && scripts->isActorSpellRemoved(key, ability.mSpell))
@@ -2311,7 +2311,7 @@ namespace MWMechanics
         std::optional<PreparedWeaponEnchantment> prepareWeaponEnchantment(MWBase::World& world,
             OblivionCombatService& service, const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim,
             const MWWorld::Ptr& item, const ESM4::Weapon& weapon, float difficulty,
-            std::span<const ESM4::GameSetting* const> settings, const MWWorld::OblivionScriptManager* scripts)
+            std::span<const ESM4::GameSetting* const> settings, const MWWorld::ScriptRuntime* scripts)
         {
             if (weapon.mEnchantment.isZeroOrUnset()) return PreparedWeaponEnchantment{};
             const auto& store = world.getStore();
@@ -2543,7 +2543,7 @@ namespace MWMechanics
         const auto id = MWWorld::OblivionProfileServices::nativeItemId(world.getStore(), item.getCellRef().getRefId());
         const auto* weapon = world.getStore().get<ESM4::Weapon>().search(*id.getIf<ESM::FormId>());
         const auto enchantment = prepareWeaponEnchantment(world, *service, attacker, victim, item,
-            *weapon, normalizedDifficulty, settings, nativeWorld->getOblivionScriptManager());
+            *weapon, normalizedDifficulty, settings, nativeWorld->getScriptRuntime());
         if (!enchantment) return std::nullopt;
         // Original5FF108 uses WEAP DATA bit0 (silver).5E46C0 returns true
         // even after insufficient charge clears the selected ENCH effect:
@@ -2600,7 +2600,7 @@ namespace MWMechanics
             const auto* poison = world.getStore().get<ESM4::Potion>().search(coating);
             const auto* winner = world.getStore().getFormKeyIndex().winner(coating);
             const auto poisonDamage = poison ? ESM4::instantWeaponPoisonDamage(*poison) : std::nullopt;
-            const auto* scripts = nativeWorld->getOblivionScriptManager();
+            const auto* scripts = nativeWorld->getScriptRuntime();
             const bool scripted = attacker == player && poison && scripts && scripts->supportsScriptedWeaponPoison(*poison);
             const bool crafted = attacker == player
                 && MWWorld::OblivionProfileServices::isCraftedWeaponPoison(world.getStore(), coating);

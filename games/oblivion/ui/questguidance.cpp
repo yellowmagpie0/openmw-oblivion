@@ -26,7 +26,7 @@
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 
 #include <apps/openmw/mwworld/class.hpp>
-#include <apps/openmw/mwworld/oblivionscriptmanager.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/obliviontrespass.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/worldspaceutils.hpp>
@@ -476,7 +476,7 @@ namespace MWWorld
     {
         std::vector<OblivionJournalQuest> result;
         const auto* native = getNativeWorld(world);
-        const auto* scripts = native ? native->getOblivionScriptManager() : nullptr;
+        const auto* scripts = native ? MWWorld::scriptHost(*native) : nullptr;
         if (!scripts)
             return result;
 
@@ -500,7 +500,7 @@ namespace MWWorld
     std::string getOblivionJournalDebug(const MWBase::World& world, const ESM::FormKey& key)
     {
         const auto* native = getNativeWorld(world);
-        const auto* scripts = native ? native->getOblivionScriptManager() : nullptr;
+        const auto* scripts = native ? MWWorld::scriptHost(*native) : nullptr;
         const auto& store = world.getStore();
         const auto* quest = scripts ? store.search<ESM4::Quest>(key) : nullptr;
         const auto* state = quest ? scripts->findQuestState(key) : nullptr;
@@ -577,7 +577,7 @@ namespace MWWorld
     std::optional<QuestObjective> getOblivionQuestObjective(MWBase::World& world, const ESM::FormKey& tracked)
     {
         const auto* native = getNativeWorld(world);
-        const auto* scripts = native ? native->getOblivionScriptManager() : nullptr;
+        const auto* scripts = native ? MWWorld::scriptHost(*native) : nullptr;
         const auto* ai = native ? native->getOblivionAiService() : nullptr;
         if (!scripts || !ai)
             return std::nullopt;

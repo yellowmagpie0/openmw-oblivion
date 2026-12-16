@@ -1,7 +1,7 @@
 #include "oblivionroles.hpp"
 #include "oblivioninteraction.hpp"
 #include "obliviongate.hpp"
-#include "oblivionscriptmanager.hpp"
+#include "scriptruntime.hpp"
 #include "oblivionownership.hpp"
 #include "obliviontrespass.hpp"
 
@@ -358,7 +358,7 @@ namespace MWWorld
         item.mEquippedSlots = 0;
         item.mHotkey = -1;
         const bool newScriptOwner = dispatchAddEvent && item.mCount == 1 && item.mScriptOwner.isNull()
-            && mOblivionScriptManager && mOblivionScriptManager->hasInventoryAddEvent(item.mBase);
+            && mScriptRuntime && mScriptRuntime->hasInventoryAddEvent(item.mBase);
         if (newScriptOwner)
         {
             if (!mNextOblivionDynamicSerial || mNextOblivionDynamicSerial == std::numeric_limits<std::uint64_t>::max())
@@ -413,7 +413,7 @@ namespace MWWorld
         }
         if (mSnapshots.mActive)
             mSnapshots.mActive->mPlayer.mInventory = captureOblivionInventory(getPlayerPtr());
-        if (dispatchAddEvent && item.mCount == 1 && !item.mScriptOwner.isNull() && mOblivionScriptManager)
+        if (dispatchAddEvent && item.mCount == 1 && !item.mScriptOwner.isNull() && mScriptRuntime)
         {
             // Notification may have replaced the inventory or removed the item.
             // Locate the committed owner again; keep no iterator across script.
@@ -425,7 +425,7 @@ namespace MWWorld
                     added = *it;
                     break;
                 }
-            try { if (!added.isEmpty()) mOblivionScriptManager->dispatchInventoryAdd(player, added); }
+            try { if (!added.isEmpty()) mScriptRuntime->dispatchInventoryAdd(player, added); }
             catch (...) { if (!observerFailure) observerFailure = std::current_exception(); }
             if (!worldIdentity.expired() && getPlayerPtr() == player && mSnapshots.mActive)
                 mSnapshots.mActive->mPlayer.mInventory = captureOblivionInventory(getPlayerPtr());
@@ -436,12 +436,12 @@ namespace MWWorld
 
     void World::notifyOblivionItemEquipped(const Ptr& actor, const Ptr& item)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !mOblivionScriptManager || actor != getPlayerPtr())
+        if (mGameProfile != ESM::GameProfile::Oblivion || !mScriptRuntime || actor != getPlayerPtr())
             return;
         const SafePtr equipped(item);
         // Restore the old item's scripted state before the new item's OnEquip.
         if (dispatchOblivionEquipmentNotifications())
-            mOblivionScriptManager->dispatchInventoryEquip(getPlayerPtr(), equipped.ptrOrEmpty());
+            mScriptRuntime->dispatchInventoryEquip(getPlayerPtr(), equipped.ptrOrEmpty());
     }
 
     bool World::oblivionEquipPlayerItem(const ESM::FormKey& key, bool equip)
@@ -716,7 +716,7 @@ namespace MWWorld
         // destructive removal retires only owners whose stacks actually left.
         auto& store = actor.getClass().getContainerStore(actor);
         std::vector<ESM::FormKey> scriptOwners;
-        if (mOblivionScriptManager)
+        if (mScriptRuntime)
             for (auto it = store.begin(); it != store.end(); ++it)
                 if (it->getCellRef().getRefId() == shared && !it->getCellRef().getNativeScriptOwner().isNull())
                     scriptOwners.push_back(it->getCellRef().getNativeScriptOwner());
@@ -725,7 +725,7 @@ namespace MWWorld
                 if (std::none_of(store.begin(), store.end(), [&](const Ptr& stack) {
                     return stack.getCellRef().getNativeScriptOwner() == owner;
                 }))
-                    mOblivionScriptManager->retireConsumedInventoryOwner(owner);
+                    mScriptRuntime->retireConsumedInventoryOwner(owner);
         };
         if (actor.getType() == ESM::REC_CONT4)
         {
@@ -1135,32 +1135,32 @@ namespace MWWorld
         if (!owner.empty()) custom["ownership_checked"] = true;
         const bool transferredIngredient = ptr.getType() == ESM::REC_INGR4
             && !ptr.get<ESM4::Ingredient>()->mBase->mScriptId.isZeroOrUnset()
-            && key.isDynamic() && mOblivionScriptManager;
+            && key.isDynamic() && mScriptRuntime;
         const bool transferredItem = (ptr.getType() == ESM::REC_ARMO4 || ptr.getType() == ESM::REC_WEAP4
                 || ptr.getType() == ESM::REC_BOOK4)
             && key.isDynamic()
             && sourceRelations.mDropper && !sourceRelations.mDropper->isNull()
-            && mOblivionScriptManager && mOblivionScriptManager->hasStatelessInventoryEvents(item.mBase);
+            && mScriptRuntime && mScriptRuntime->hasStatelessInventoryEvents(item.mBase);
         // Placed books and apparatus can first acquire an inventory script owner on pickup.
         const bool initializeInventoryScript = key.isContent()
             && (ptr.getType() == ESM::REC_APPA4 || (ptr.getType() == ESM::REC_BOOK4 && item.mCount == 1))
-            && mOblivionScriptManager && mOblivionScriptManager->hasStatelessInventoryEvents(item.mBase);
+            && mScriptRuntime && mScriptRuntime->hasStatelessInventoryEvents(item.mBase);
         const bool droppedMiscScript = key.isDynamic() && ptr.getType() == ESM::REC_MISC4
             && sourceRelations.mDropper && !sourceRelations.mDropper->isNull();
         const bool transferPlacedScript = (key.isContent() || droppedMiscScript) && item.mCount == 1
             && !initializeInventoryScript
             && (ptr.getType() == ESM::REC_ARMO4 || ptr.getType() == ESM::REC_BOOK4
                 || ptr.getType() == ESM::REC_MISC4 || ptr.getType() == ESM::REC_WEAP4)
-            && mOblivionScriptManager && (mOblivionScriptManager->hasInventoryAddEvent(item.mBase)
-                || mOblivionScriptManager->hasMiscInventoryFrameEvent(item.mBase));
-        std::unique_ptr<OblivionScriptManager::PreparedItemScriptTransfer> scriptTransfer;
+            && mScriptRuntime && (mScriptRuntime->hasInventoryAddEvent(item.mBase)
+                || mScriptRuntime->hasMiscInventoryFrameEvent(item.mBase));
+        std::unique_ptr<ScriptRuntime::PreparedItemScriptTransfer> scriptTransfer;
         const auto scriptSerial = mNextOblivionDynamicSerial;
         if (transferredIngredient || transferredItem || initializeInventoryScript || transferPlacedScript)
         {
             if (item.mCount != 1 || !scriptSerial || scriptSerial == std::numeric_limits<std::uint64_t>::max())
                 throw std::invalid_argument("scripted native pickup requires a singleton identity");
             item.mScriptOwner = ESM::FormKey::dynamic("inventory-script", scriptSerial);
-            scriptTransfer = mOblivionScriptManager->prepareItemScriptTransfer(item.mBase,
+            scriptTransfer = mScriptRuntime->prepareItemScriptTransfer(item.mBase,
                 initializeInventoryScript ? ESM::FormKey{} : key, item.mScriptOwner, initializeInventoryScript);
         }
         auto sources = OblivionProfileServices::prepareActorInventory(mStore, resolver, {item});
@@ -1281,7 +1281,7 @@ namespace MWWorld
             for (auto it = current.begin(); it != current.end(); ++it)
                 if (it->getCellRef().getNativeScriptOwner() == item.mScriptOwner)
                 { added = *it; break; }
-            try { if (!added.isEmpty()) mOblivionScriptManager->dispatchInventoryAdd(player, added); }
+            try { if (!added.isEmpty()) mScriptRuntime->dispatchInventoryAdd(player, added); }
             catch (...) { if (!failure) failure = std::current_exception(); }
         }
         if (failure) std::rethrow_exception(failure);
@@ -1568,9 +1568,9 @@ namespace MWWorld
             change.mSaved->mCustomState.erase("opened");
         }
         resets.erase(key);
-        if (mOblivionScriptManager)
+        if (mScriptRuntime)
             for (const auto& owner : discardedScripts)
-                mOblivionScriptManager->retireConsumedInventoryOwner(owner);
+                mScriptRuntime->retireConsumedInventoryOwner(owner);
         Log(Debug::Info) << "M7 ObScript: interior reset applied cell=" << key.serialize()
                          << " containers=" << containers.size();
     }

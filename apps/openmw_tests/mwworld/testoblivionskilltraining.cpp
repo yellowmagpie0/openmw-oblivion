@@ -12,7 +12,7 @@
 #include "apps/openmw/mwworld/esmstore.hpp"
 #include "apps/openmw/mwworld/oblivionactorstats.hpp"
 #include "apps/openmw/mwworld/oblivionskilltraining.hpp"
-#include "apps/openmw/mwworld/oblivionscriptmanager.hpp"
+#include "games/oblivion/scripts/oblivionscriptmanager.hpp"
 #include "apps/openmw/mwworld/player.hpp"
 #include "apps/openmw/mwworld/worldmodel.hpp"
 

@@ -3,7 +3,7 @@
 #include "class.hpp"
 #include "player.hpp"
 #include "oblivionactorstats.hpp"
-#include "oblivionscriptmanager.hpp"
+#include "scriptruntime.hpp"
 #include "../mwmechanics/oblivioncombat.hpp"
 #include "../mwmechanics/creaturestats.hpp"
 #include "../mwphysics/physicssystem.hpp"
@@ -202,7 +202,7 @@ namespace MWWorld
 
     void World::processOblivionTrapContacts()
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !mOblivionCombat || !mOblivionScriptManager) return;
+        if (mGameProfile != ESM::GameProfile::Oblivion || !mOblivionCombat || !mScriptRuntime) return;
         const auto steps = mPhysics->takeAnimatedReferenceContacts();
         if (steps.empty()) return; // No physics step is not a separation event.
         if (!mSnapshots.mActive)
@@ -219,9 +219,9 @@ namespace MWWorld
                     || !trap.getRefData().isEnabled() || !actor.getRefData().isEnabled()
                     || actor.getClass().getCreatureStats(actor).isDead()) continue;
                 const auto variable = [&](std::string_view name) {
-                    return mOblivionScriptManager->scriptVariable(trap, name).value_or(0.0);
+                    return mScriptRuntime->scriptVariable(trap, name).value_or(0.0);
                 };
-                if (!mOblivionScriptManager->scriptVariable(trap, "fTrapDamage")) continue;
+                if (!mScriptRuntime->scriptVariable(trap, "fTrapDamage")) continue;
                 const bool continuous = variable("bTrapContinuous") != 0;
                 const bool player = actor == getPlayerPtr();
                 const auto actorKey = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();

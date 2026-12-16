@@ -19,7 +19,7 @@ namespace ESM4
 namespace MWWorld
 {
     class World;
-    class OblivionScriptManager;
+    class ScriptRuntime;
     struct OblivionJournalStep
     {
         int mStage;
@@ -39,16 +39,16 @@ namespace MWWorld
     {
         const World* getNativeWorld(const MWBase::World& world);
         ESM4::NativeConditionEvaluationContext questConditionContext(
-            const MWBase::World& world, const OblivionScriptManager& scripts);
+            const MWBase::World& world, const ScriptRuntime& scripts);
         bool reached(const ESM4::RuntimeQuestState& state, int stage);
         OblivionJournalQuest projectQuest(const ESM4::Quest& quest, const ESM4::RuntimeQuestState& state,
             const ESM4::NativeConditionEvaluationContext& context);
     }
 
-    bool isOblivionQuestFinished(const World& world, const OblivionScriptManager& scripts,
+    bool isOblivionQuestFinished(const World& world, const ScriptRuntime& scripts,
         const ESM4::Quest& quest, const ESM4::RuntimeQuestState& state);
     std::optional<ESM4::RuntimeQuestJournalStage> evaluateOblivionStageEntries(World& world,
-        const OblivionScriptManager& scripts, const ESM4::Quest& quest, int stage, std::vector<std::uint32_t>& eligible);
+        const ScriptRuntime& scripts, const ESM4::Quest& quest, int stage, std::vector<std::uint32_t>& eligible);
 }
 
 #endif

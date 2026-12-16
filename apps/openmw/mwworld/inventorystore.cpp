@@ -23,7 +23,7 @@
 #include "../mwmechanics/oblivioncombat.hpp"
 
 #include "class.hpp"
-#include "oblivionscriptmanager.hpp"
+#include "scriptruntime.hpp"
 #include "preparedinitialinventory.hpp"
 #include "worldimp.hpp"
 
@@ -34,7 +34,7 @@ namespace
     {
         if (item.getCellRef().getNativeScriptOwner().isNull()) return {};
         auto* world = dynamic_cast<MWWorld::World*>(static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-        auto* scripts = world ? world->getOblivionScriptManager() : nullptr;
+        auto* scripts = world ? world->getScriptRuntime() : nullptr;
         if (!scripts) return {};
         auto event = scripts->prepareInventoryUnequip(actor, item);
         if (!event) return {};

@@ -206,7 +206,7 @@
 #include "oblivionprofileservices.hpp"
 #include "oblivioninventoryidentity.hpp"
 #include "oblivionmaptravel.hpp"
-#include "oblivionscriptmanager.hpp"
+#include "scriptruntime.hpp"
 #include "player.hpp"
 #include "projectilemanager.hpp"
 #include "weather.hpp"
@@ -1775,8 +1775,8 @@ namespace MWWorld
                         || reference.mCustomState.contains("native.fire.spell")
                         || !readOblivionCharms(reference).empty()
                         || reference.mCustomState.contains("native.package.lock_projection_pending")
-                        || reference.mCustomState.contains(OblivionScriptManager::NoRumorsKey)
-                        || reference.mCustomState.contains(OblivionScriptManager::ActorAiDisabledKey)
+                        || reference.mCustomState.contains(ScriptRuntime::NoRumorsKey)
+                        || reference.mCustomState.contains(ScriptRuntime::ActorAiDisabledKey)
                         || reference.mCustomState.contains("obscript.unconscious")
                         || reference.mCustomState.contains("obscript.force_run")
                         || reference.mCustomState.contains("obscript.force_sneak")
@@ -1788,8 +1788,8 @@ namespace MWWorld
         std::sort(state.mReferences.begin(), state.mReferences.end(), [](const auto& left, const auto& right) {
             return left.mKey < right.mKey;
         });
-        if (mOblivionScriptManager)
-            mOblivionScriptManager->capture(state);
+        if (mScriptRuntime)
+            mScriptRuntime->capture(state);
         if (mOblivionAi)
             mOblivionAi->capture(state);
         if (mSnapshots.mActive)
@@ -2410,8 +2410,8 @@ namespace MWWorld
             updateOblivionBoundEquipment(actor, true);
             // Publish the controller before running scripts. The handler may
             // query combat state or call StartCombat again on the same actor.
-            if (mOblivionScriptManager)
-                mOblivionScriptManager->dispatchObjectEvent(owner, "onstartcombat", target);
+            if (mScriptRuntime)
+                mScriptRuntime->dispatchObjectEvent(owner, "onstartcombat", target);
         }
         return true;
     }
@@ -3275,7 +3275,7 @@ namespace MWWorld
         // exact saved owner until the first advancing frame applies the force.
         if (pendingHit && duration == 0) return true;
         // A sleeper already has an authored full-body furniture pose.
-        const bool scriptDown = mOblivionScriptManager && mOblivionScriptManager->isUnconscious(key)
+        const bool scriptDown = mScriptRuntime && mScriptRuntime->isUnconscious(key)
             && getOblivionSitting(key, actor) != 1;
         const bool incapacitated = dead || scriptDown || ESM4::requiresIncapacitation(fatigue, paralysis != 0,
             life->mPhase == ESM4::ActorLifePhase::EssentialUnconscious);
@@ -3549,7 +3549,7 @@ namespace MWWorld
         const auto savedGraph = service.getUpPlayback(key);
         if (duration == 0 && !savedGraph) return false;
         const float fatigue = actor == getPlayerPtr() ? service.getPlayerValue(10) : service.getNonPlayerValue(actor, 10);
-        const bool incapacitated = (mOblivionScriptManager && mOblivionScriptManager->isUnconscious(key))
+        const bool incapacitated = (mScriptRuntime && mScriptRuntime->isUnconscious(key))
             || ESM4::requiresIncapacitation(fatigue, service.getProcessParalysis(key) != 0,
             life->mPhase == ESM4::ActorLifePhase::EssentialUnconscious);
         MWMechanics::OblivionCombatService::GetUpPlaybackUpdate next;
@@ -4306,7 +4306,7 @@ namespace MWWorld
         // Default-topic type2/subtype10 is PowerAttack, formE6. The native
         // Player path uses itself as listener and has no NPC scene-complexity
         // roll. INFO selection, M10 playback and results share the existing owner.
-        if (auto* scripts = getOblivionScriptManager())
+        if (auto* scripts = getScriptRuntime())
             scripts->dispatchAutomaticDialogueResponse(mStore.findEsm4FormKey("PowerAttack").value_or(ESM::FormKey{}), speaker, speaker);
     }
 
@@ -5811,7 +5811,7 @@ namespace MWWorld
                 // These pairs need no approximation of the native performance
                 // counter: a Player listener bypasses distance, and a Player
                 // speaker is at distance0 from that same Player.
-                if (auto* scripts = getOblivionScriptManager())
+                if (auto* scripts = getScriptRuntime())
                     scripts->dispatchAutomaticDialogueResponse(mStore.findEsm4FormKey("Hit").value_or(ESM::FormKey{}), victim, attacker);
             }
         };
@@ -6225,8 +6225,8 @@ namespace MWWorld
             if (const auto* winner = mStore.getFormKeyIndex().winner(*identity);
                 winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_ALCH))
                 return false;
-        const bool scriptedPoison = potion && mOblivionScriptManager
-            && mOblivionScriptManager->supportsScriptedWeaponPoison(*potion);
+        const bool scriptedPoison = potion && mScriptRuntime
+            && mScriptRuntime->supportsScriptedWeaponPoison(*potion);
         if (crafted || ESM4::instantWeaponPoisonDamage(*potion) || scriptedPoison)
         {
             if (actor != getPlayerPtr() || (potion && !potion->mScriptId.isZeroOrUnset())
@@ -6279,7 +6279,7 @@ namespace MWWorld
         if (consumeOblivionPotionAttributes(*this, item, actor)) return true;
         if (consumeOblivionPotionLight(*this, item, actor, *potion)) return true;
         if (consumeOblivionSharedPotionEffect(*this, item, actor, *potion)) return true;
-        if (mOblivionScriptManager && mOblivionScriptManager->consumeInstantScriptedPotion(item, actor, *potion))
+        if (mScriptRuntime && mScriptRuntime->consumeInstantScriptedPotion(item, actor, *potion))
             return true;
         const auto amounts = resolveOblivionPotionRestoration(mStore, *potion);
         if (!amounts) return false;
@@ -6444,8 +6444,8 @@ namespace MWWorld
 
     bool World::dispatchOblivionActivation(const Ptr& ptr, const Ptr& actor)
     {
-        return mGameProfile == ESM::GameProfile::Oblivion && mOblivionScriptManager
-            && mOblivionScriptManager->dispatchActivation(ptr, actor);
+        return mGameProfile == ESM::GameProfile::Oblivion && mScriptRuntime
+            && mScriptRuntime->dispatchActivation(ptr, actor);
     }
 
     void World::activateOblivionReferenceDefault(const Ptr& ptr, const Ptr& actor)

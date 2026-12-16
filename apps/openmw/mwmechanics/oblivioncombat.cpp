@@ -15,7 +15,7 @@
 #include "../mwworld/worldimp.hpp"
 #include "../mwworld/oblivionspawn.hpp"
 #include "../mwworld/oblivionprofileservices.hpp"
-#include "../mwworld/oblivionscriptmanager.hpp"
+#include "../mwworld/scriptruntime.hpp"
 #include "../mwworld/oblivionspelloverrides.hpp"
 #include <components/esm4/loadweap.hpp>
 #include <components/esm4/loadarmo.hpp>
@@ -1266,7 +1266,7 @@ namespace MWMechanics
         if (const auto& poison = reference.getNativeWeaponPoison(); !poison.isNull())
         {
             const auto* potion = store.search<ESM4::Potion>(poison);
-            const auto* scripts = native->getOblivionScriptManager();
+            const auto* scripts = native->getScriptRuntime();
             if (!player || !potion || !scripts || !scripts->supportsScriptedWeaponPoison(*potion))
                 throw std::invalid_argument("unsupported native bow poison");
             launch.mPoison = poison;

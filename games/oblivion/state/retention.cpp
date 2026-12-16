@@ -157,7 +157,7 @@ namespace MWWorld
             : SimulationLease(owner.mRendering ? std::optional<PreparedBackend>(owner.prepareBackend()) : std::nullopt)
             , mOwner(&owner)
             , mFields(std::make_unique<RuntimeFields>(owner))
-            , mScripts(owner.mOblivionScriptManager->retainRuntime())
+            , mScripts(MWWorld::scriptHost(owner)->retainRuntime())
             , mAi(owner.mOblivionAi->retainRuntime())
             , mStore(owner.mStore.retainRuntime()), mModel(owner.mWorldModel.retainRuntime()) {}
         void ownerDestroyed() noexcept override
@@ -211,7 +211,7 @@ namespace MWWorld
     World::RetainedSimulation World::retainSimulation()
     {
         if (mRetainedSimulation || mPreparedBackend || mGameProfile != ESM::GameProfile::Oblivion || !mPlayer
-            || !mOblivionScriptManager || !mOblivionAi || mDispatchingOblivionDeathEvents)
+            || !mScriptRuntime || !mOblivionAi || mDispatchingOblivionDeathEvents)
             throw std::logic_error("World simulation retention is unavailable or active");
         const bool hasBackend = mRendering || mPhysics || mWorldScene || mNavigator
             || mWeatherManager || mProjectileManager;

@@ -22,7 +22,7 @@
 #include "apps/openmw/mwclass/esm4npc.hpp"
 #include "apps/openmw/mwclass/esm4interactive.hpp"
 #include "apps/openmw/mwworld/cellstore.hpp"
-#include "apps/openmw/mwworld/oblivionscriptmanager.hpp"
+#include "games/oblivion/scripts/oblivionscriptmanager.hpp"
 #include "apps/openmw/mwworld/obliviontrespass.hpp"
 #include "apps/openmw/mwworld/esmstore.hpp"
 #include "apps/openmw/mwworld/player.hpp"
@@ -115,7 +115,7 @@ TEST(OblivionOwnership, ScriptOwnerUsesFactionOrNpcBaseAndSurvivesNativeEncoding
         TestingOpenMW::NativeWorldFixture fixture(shifted, false, false, {}, {}, ownershipRecords(), 4);
         auto& world = fixture.mWorld;
         setupPlayer(world);
-        auto& host = *world.getOblivionScriptManager();
+        auto& host = *MWWorld::scriptHost(world);
         ESM::FormKeyResolver resolver(world.getContentFiles());
         const auto placed = *resolver.toFormId(key(0xb02));
         const auto isOwner = [&](const std::vector<ObScript::Value>& arguments) {
@@ -161,7 +161,7 @@ TEST(OblivionOwnership, InvalidOwnerKindsAndArgumentsRejectWithoutChangingOwners
     TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, ownershipRecords(), 4);
     auto& world = fixture.mWorld;
     setupPlayer(world);
-    auto& host = *world.getOblivionScriptManager();
+    auto& host = *MWWorld::scriptHost(world);
     host.call("SetOwnership", ref(0xb02), {ref(0xb03)}, {}, {});
     const auto before = world.captureOblivionRuntimeState().mReferences;
     for (const auto& arguments : {std::vector<ObScript::Value>{ref(0xb01)},
@@ -270,7 +270,7 @@ TEST(OblivionScriptGlobals, CalendarReadsLiveOwnerWithoutRequiringSaveReload)
         TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, ownershipRecords() + globals, 11);
         auto& world = fixture.mWorld;
         setupPlayer(world);
-        auto& host = *world.getOblivionScriptManager();
+        auto& host = *MWWorld::scriptHost(world);
         // Creating script-owned state captures the old calendar projection.
         host.storeExternal("GameHourCounter", std::int64_t{11}, {});
         ASSERT_EQ(ObScript::asInteger(host.resolveName("GameDaysPassed", {})), 4);
@@ -395,7 +395,7 @@ TEST(OblivionOwnership, ScriptedPublicCellChangesTrespassAndPersistsBothFlagValu
     const auto trespassing = [&](const ESM::FormKey& cell)
     { return MWWorld::oblivionActorTrespassing(world, world.getPlayerPtr(), {}, cell); };
     EXPECT_EQ(trespassing(house), true);
-    auto& host = *world.getOblivionScriptManager();
+    auto& host = *MWWorld::scriptHost(world);
     host.call("SetCellPublicFlag", {}, {ref(0xb00), std::int64_t(1)}, {}, {});
     EXPECT_EQ(trespassing(house), false);
     EXPECT_EQ(world.getOblivionCellFlags(*otherCell), ESM4::CELL_Interior);
@@ -419,7 +419,7 @@ TEST(OblivionOwnership, ScriptedCellOwnerGrantsPlayerAccessAndPersists)
     const ESM::FormKeyResolver resolver(world.getContentFiles());
     const auto& room = world.getWorldModel().getCell(ESM::RefId(cell->mId));
     const auto player = world.getPlayerPtr();
-    auto& host = *world.getOblivionScriptManager();
+    auto& host = *MWWorld::scriptHost(world);
     EXPECT_EQ(MWWorld::oblivionActorTrespassing(world, player, {}, house), true);
     EXPECT_FALSE(MWWorld::oblivionActorHasCellOwnershipClaim(world, player, room));
 
@@ -478,7 +478,7 @@ TEST(OblivionOwnership, ScriptedInteriorResetRestocksOnlyRespawningContainersOnL
         inventory.clear();
     }
 
-    auto& host = *world.getOblivionScriptManager();
+    auto& host = *MWWorld::scriptHost(world);
     host.call("ResetInterior", {}, {ref(0xb00)}, {}, {});
     EXPECT_EQ(respawning.getClass().getContainerStore(respawning).count(token), 0);
     const auto queued = ESM4::RuntimeState::deserializeBinary(world.captureOblivionRuntimeState().serializeBinary());
@@ -499,7 +499,7 @@ TEST(OblivionOwnership, ScriptedRaceQueryUsesPlayerRaceAndRejectsNonActors)
     TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, packageDoorRecords(0x800), 12);
     auto& world = fixture.mWorld;
     setupPlayer(world);
-    auto& host = *world.getOblivionScriptManager();
+    auto& host = *MWWorld::scriptHost(world);
     const ObScript::ReferenceValue player{ESM::FormKey::dynamic("player", 1), {}};
     EXPECT_EQ(ObScript::asInteger(host.call("GetIsRace", player, {ref(0xb04)}, {}, {})), 1);
     EXPECT_EQ(ObScript::asInteger(host.call("GetIsRace", player, {ref(0xb03)}, {}, {})), 0);
@@ -597,7 +597,7 @@ TEST(OblivionOwnership, UnloadedWanderResumesItsRouteAfterGreetingThePlayer)
     ai.restore(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()));
     ASSERT_NE(ai.state(actor.mActor), nullptr);
     const auto actorRef = ObScript::ReferenceValue{actor.mActor, {}};
-    auto& host = *world.getOblivionScriptManager();
+    auto& host = *MWWorld::scriptHost(world);
     EXPECT_EQ(ObScript::asInteger(host.call("GetCurrentAIPackage", actorRef, {}, {}, {})), 13);
 
     for (int i = 0; i < 16 && ai.state(actor.mActor)->mCell != actor.mDestinationCell; ++i)
@@ -845,7 +845,7 @@ namespace
 TEST(OblivionItemScriptTransfer, CancellationAndRoundTripPreserveLocalsAndOnLoad)
 {
     TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, transferableIngredientRecords(), 2);
-    auto& host = *fixture.mWorld.getOblivionScriptManager();
+    auto& host = *MWWorld::scriptHost(fixture.mWorld);
     const auto saved = transferableIngredientState();
     host.restore(saved);
     const auto inventory = saved.mScriptInstances.front().mContext;
@@ -876,7 +876,7 @@ TEST(OblivionItemScriptTransfer, CancellationAndRoundTripPreserveLocalsAndOnLoad
 TEST(OblivionItemScriptTransfer, RestoreClearAndMissingSourceRejectStalePublication)
 {
     TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, transferableIngredientRecords(), 2);
-    auto& host = *fixture.mWorld.getOblivionScriptManager();
+    auto& host = *MWWorld::scriptHost(fixture.mWorld);
     const auto saved = transferableIngredientState();
     host.restore(saved);
     const auto from = saved.mScriptInstances.front().mContext;
@@ -916,7 +916,7 @@ TEST(OblivionQuestItems, ReleasingNativeInventoryItemsRestoresWeightAndPersistsF
         ASSERT_TRUE(definition);
         EXPECT_TRUE(definition->mQuestItem);
         EXPECT_FLOAT_EQ(definition->mWeight, 0.f);
-        world.getOblivionScriptManager()->call("SetQuestObject", {}, {ref(localId), std::int64_t(0)}, {}, {});
+        MWWorld::scriptHost(world)->call("SetQuestObject", {}, {ref(localId), std::int64_t(0)}, {}, {});
         definition = MWWorld::OblivionProfileServices::itemDefinition(store, id, &world);
         ASSERT_TRUE(definition);
         EXPECT_FALSE(definition->mQuestItem);

@@ -450,9 +450,9 @@ namespace MWWorld
         }
         if (prepared && mOblivionCombat)
             prepared->mCombat.emplace(std::move(combat));
-        if (mOblivionScriptManager)
+        if (mScriptRuntime)
         {
-            auto scripts = mOblivionScriptManager->prepareRestore(state);
+            auto scripts = static_cast<OblivionScriptManager&>(*mScriptRuntime).prepareRestore(state);
             if (prepared)
                 prepared->mScripts.emplace(std::move(scripts));
         }

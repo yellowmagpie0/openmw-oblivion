@@ -101,7 +101,7 @@
 #include "../mwworld/actionteleport.hpp"
 #include "../mwworld/oblivioninteraction.hpp"
 #include "../mwworld/oblivionprofileservices.hpp"
-#include "../mwworld/oblivionscriptmanager.hpp"
+#include "../mwworld/scriptruntime.hpp"
 #include "../mwworld/oblivionownership.hpp"
 #include "../mwworld/oblivioncharactergen.hpp"
 #include "../mwworld/worldimp.hpp"
@@ -116,7 +116,7 @@
 
 #include "../mwworld/class.hpp"
 #include "../mwworld/inventorystore.hpp"
-#include "../mwworld/oblivionscriptmanager.hpp"
+#include "../mwworld/scriptruntime.hpp"
 #include "../mwworld/oblivionownership.hpp"
 #include "../mwworld/oblivioncharactergen.hpp"
 #include "../mwworld/player.hpp"
@@ -1815,13 +1815,13 @@ namespace MWMechanics
                 return value(ESM4::playerAmountSoldStolen(mWorld.mSnapshots.mActive.get()));
             if (condition.mFunction == 251)
             {
-                const auto* scripts = mWorld.getOblivionScriptManager();
+                const auto* scripts = mWorld.getScriptRuntime();
                 return scripts ? ESM4::ConditionValue::value(static_cast<double>(scripts->playerInfamy()))
                                : ESM4::ConditionValue::missing();
             }
             if (condition.mFunction == 176)
             {
-                const auto* scripts = mWorld.getOblivionScriptManager();
+                const auto* scripts = mWorld.getScriptRuntime();
                 return scripts ? ESM4::ConditionValue::value(scripts->playerIsMurderer() ? 1.0 : 0.0)
                                : ESM4::ConditionValue::missing();
             }
@@ -2233,7 +2233,7 @@ namespace MWMechanics
             }
             if (function == "GetTalkedToPC")
             {
-                const auto* scripts = mWorld.getOblivionScriptManager();
+                const auto* scripts = mWorld.getScriptRuntime();
                 return scripts ? value(scripts->hasTalkedToPlayer(subjectKey) ? 1.0 : 0.0)
                                : ESM4::ConditionValue::missing();
             }
@@ -2246,7 +2246,7 @@ namespace MWMechanics
             {
                 if (parameterKey.isNull())
                     return value(0.0);
-                const MWWorld::OblivionScriptManager* scripts = mWorld.getOblivionScriptManager();
+                const MWWorld::ScriptRuntime* scripts = mWorld.getScriptRuntime();
                 if (scripts == nullptr)
                     return ESM4::ConditionValue::missing();
                 const std::optional<double> local = scripts->scriptVariable(parameterKey, condition.mParameter2.mNumber);
@@ -2254,7 +2254,7 @@ namespace MWMechanics
             }
             if (function == "GetQuestRunning" || function == "GetStage" || function == "GetStageDone")
             {
-                const MWWorld::OblivionScriptManager* scripts = mWorld.getOblivionScriptManager();
+                const MWWorld::ScriptRuntime* scripts = mWorld.getScriptRuntime();
                 const ESM4::RuntimeQuestState* quest
                     = scripts == nullptr || parameterKey.isNull() ? nullptr : scripts->findQuestState(parameterKey);
                 if (function == "GetQuestRunning")
@@ -2269,7 +2269,7 @@ namespace MWMechanics
             }
             if (function == "GetPCMiscStat")
             {
-                const auto* scripts = mWorld.getOblivionScriptManager();
+                const auto* scripts = mWorld.getScriptRuntime();
                 return scripts ? value(scripts->playerMiscStat(condition.mParameter1.mNumber))
                                : ESM4::ConditionValue::missing();
             }
@@ -2277,7 +2277,7 @@ namespace MWMechanics
             {
                 if (parameterKey.isNull())
                     return value(0.0);
-                const MWWorld::OblivionScriptManager* scripts = mWorld.getOblivionScriptManager();
+                const MWWorld::ScriptRuntime* scripts = mWorld.getScriptRuntime();
                 if (scripts == nullptr)
                     return ESM4::ConditionValue::missing();
                 const std::optional<double> local = scripts->questVariable(parameterKey, condition.mParameter2.mNumber);
@@ -2337,7 +2337,7 @@ namespace MWMechanics
                 catch (const std::invalid_argument&) { return ESM4::ConditionValue::unsupported(); }
             }
             if (function == "GetNoRumors")
-                return value(mWorld.getOblivionScriptManager() && mWorld.getOblivionScriptManager()->hasNoRumors(subjectKey));
+                return value(mWorld.getScriptRuntime() && mWorld.getScriptRuntime()->hasNoRumors(subjectKey));
             if (function == "GetIsAlerted")
                 return value(mWorld.getOblivionAlerted(subjectKey) ? 1.0 : 0.0);
             if (function == "GetDead" || function == "GetAttacked")
@@ -2352,7 +2352,7 @@ namespace MWMechanics
                 return value(0.0);
             }
             if (function == "GetIsGhost")
-                return value(mWorld.getOblivionScriptManager() && mWorld.getOblivionScriptManager()->isGhost(subjectKey));
+                return value(mWorld.getScriptRuntime() && mWorld.getScriptRuntime()->isGhost(subjectKey));
             if (function == "GetCurrentAIPackage" || function == "GetCurrentAIProcedure"
                 || function == "GetIsCurrentPackage" || function == "GetRestrained" || function == "GetUnconscious" || function == "IsRidingHorse"
                 || function == "GetSleeping" || function == "GetSitting")
@@ -2369,7 +2369,7 @@ namespace MWMechanics
                 if (function == "GetRestrained")
                     return value(ai != nullptr && ai->mRestrained ? 1.0 : 0.0);
                 if (function == "GetUnconscious")
-                    return value(mWorld.getOblivionScriptManager() && mWorld.getOblivionScriptManager()->isUnconscious(subjectKey));
+                    return value(mWorld.getScriptRuntime() && mWorld.getScriptRuntime()->isUnconscious(subjectKey));
                 if (function == "GetSitting")
                     return value(mWorld.getOblivionSitting(subjectKey, loadedPtrFor(subjectKey)));
                 if (function == "GetSleeping")
@@ -2713,7 +2713,7 @@ namespace MWMechanics
                 condition.mParameter1.mReferenceKey = subject == ESM4::ConditionSubject::Target
                     ? actorKey(actor) : ESM::FormKey{};
             const auto& key = condition.mParameter1.mReferenceKey;
-            const auto* scripts = mWorld.getOblivionScriptManager();
+            const auto* scripts = mWorld.getScriptRuntime();
             const auto function = ESM4::nativeConditionFunction(condition.mFunction);
             try
             {
@@ -2949,13 +2949,13 @@ namespace MWMechanics
                 return value(ESM4::playerAmountSoldStolen(mWorld.mSnapshots.mActive.get()));
             if (condition.mFunction == 251)
             {
-                const auto* scripts = mWorld.getOblivionScriptManager();
+                const auto* scripts = mWorld.getScriptRuntime();
                 return scripts ? ESM4::ConditionValue::value(static_cast<double>(scripts->playerInfamy()))
                                : ESM4::ConditionValue::missing();
             }
             if (condition.mFunction == 176)
             {
-                const auto* scripts = mWorld.getOblivionScriptManager();
+                const auto* scripts = mWorld.getScriptRuntime();
                 return scripts ? ESM4::ConditionValue::value(scripts->playerIsMurderer() ? 1.0 : 0.0)
                                : ESM4::ConditionValue::missing();
             }
@@ -3163,7 +3163,7 @@ namespace MWMechanics
             }
             if (function == "GetTalkedToPC")
             {
-                const auto* scripts = mWorld.getOblivionScriptManager();
+                const auto* scripts = mWorld.getScriptRuntime();
                 return scripts ? value(scripts->hasTalkedToPlayer(subjectKey) ? 1.0 : 0.0)
                                : ESM4::ConditionValue::missing();
             }
@@ -3173,7 +3173,7 @@ namespace MWMechanics
             {
                 if (parameterKey.isNull())
                     return value(0.0);
-                const MWWorld::OblivionScriptManager* scripts = mWorld.getOblivionScriptManager();
+                const MWWorld::ScriptRuntime* scripts = mWorld.getScriptRuntime();
                 if (scripts == nullptr)
                     return ESM4::ConditionValue::missing();
                 const std::optional<double> local = scripts->scriptVariable(parameterKey, condition.mParameter2.mNumber);
@@ -3181,7 +3181,7 @@ namespace MWMechanics
             }
             if (function == "GetQuestRunning" || function == "GetStage" || function == "GetStageDone")
             {
-                const MWWorld::OblivionScriptManager* scripts = mWorld.getOblivionScriptManager();
+                const MWWorld::ScriptRuntime* scripts = mWorld.getScriptRuntime();
                 const ESM4::RuntimeQuestState* quest
                     = scripts == nullptr || parameterKey.isNull() ? nullptr : scripts->findQuestState(parameterKey);
                 if (function == "GetQuestRunning")
@@ -3240,7 +3240,7 @@ namespace MWMechanics
                 return value(mWorld.isInOblivionFaction(subjectKey, parameterKey));
             if (function == "GetPCMiscStat")
             {
-                const auto* scripts = mWorld.getOblivionScriptManager();
+                const auto* scripts = mWorld.getScriptRuntime();
                 return scripts ? value(scripts->playerMiscStat(condition.mParameter1.mNumber))
                                : ESM4::ConditionValue::missing();
             }
@@ -3248,7 +3248,7 @@ namespace MWMechanics
             {
                 if (parameterKey.isNull())
                     return value(0.0);
-                const MWWorld::OblivionScriptManager* scripts = mWorld.getOblivionScriptManager();
+                const MWWorld::ScriptRuntime* scripts = mWorld.getScriptRuntime();
                 if (scripts == nullptr)
                     return ESM4::ConditionValue::missing();
                 const std::optional<double> local = scripts->questVariable(parameterKey, condition.mParameter2.mNumber);
@@ -3274,13 +3274,13 @@ namespace MWMechanics
                 return value(count);
             }
             if (function == "GetNoRumors")
-                return value(mWorld.getOblivionScriptManager() && mWorld.getOblivionScriptManager()->hasNoRumors(actorKey(subjectPtr)));
+                return value(mWorld.getScriptRuntime() && mWorld.getScriptRuntime()->hasNoRumors(actorKey(subjectPtr)));
             if (function == "GetIsAlerted")
                 return value(mWorld.getOblivionAlerted(actorKey(subjectPtr)) ? 1.0 : 0.0);
             if (function == "GetIsGhost")
-                return value(mWorld.getOblivionScriptManager() && mWorld.getOblivionScriptManager()->isGhost(actorKey(subjectPtr)));
+                return value(mWorld.getScriptRuntime() && mWorld.getScriptRuntime()->isGhost(actorKey(subjectPtr)));
             if (function == "GetUnconscious")
-                return value(mWorld.getOblivionScriptManager() && mWorld.getOblivionScriptManager()->isUnconscious(actorKey(subjectPtr)));
+                return value(mWorld.getScriptRuntime() && mWorld.getScriptRuntime()->isUnconscious(actorKey(subjectPtr)));
             if (function == "GetRestrained")
                 return value(currentAi.mRestrained ? 1.0 : 0.0);
             if (function == "IsMoving")
@@ -5734,7 +5734,7 @@ namespace MWMechanics
         }
         // For carried cargo PTDT supplies a count. Publish the transfer before
         // OnPackageDone inspects the result or chooses a new package.
-        auto* scripts = mWorld.getOblivionScriptManager();
+        auto* scripts = mWorld.getScriptRuntime();
         const auto& target = package.mTargetData;
         const auto actor = ptrFor(live.mState.mActor);
         const auto destination = ptrFor(package.mLocationData.mReferenceKey);
@@ -6258,7 +6258,7 @@ namespace MWMechanics
             if (skipsLowProcess(mWorld.mStore, live.mState.mBase))
                 continue;
             const auto* saved = savedReferenceState(live.mState.mActor);
-            if (saved && saved->mCustomState.contains(MWWorld::OblivionScriptManager::ActorAiDisabledKey))
+            if (saved && saved->mCustomState.contains(MWWorld::ScriptRuntime::ActorAiDisabledKey))
                 continue;
             const auto loaded = live.mPlacedActorId.isZeroOrUnset() ? loadedPtrFor(live.mState.mActor)
                 : mWorld.mWorldModel.getPtr(live.mPlacedActorId);
@@ -6917,7 +6917,7 @@ namespace MWMechanics
 
     bool OblivionAiService::hasMealEvent(const LiveActor& live) const
     {
-        const auto* scripts = mWorld.getOblivionScriptManager();
+        const auto* scripts = mWorld.getScriptRuntime();
         return live.mState.mPackageType == ESM4::AIPackageType::Eat && scripts && mWorld.mScriptsEnabled
             && scripts->hasActorPackageEvent(live.mState.mActor, live.mState.mBase, "onactorequip");
     }
@@ -6948,7 +6948,7 @@ namespace MWMechanics
                         > mWorld.getMaxActivationDistance())
                     return false;
                 item = mealItem(mWorld, source, requested);
-                auto* scripts = mWorld.getOblivionScriptManager();
+                auto* scripts = mWorld.getScriptRuntime();
                 if (item.isNull() || !scripts || !scripts->deliverPackageItem(source, actor, item, 1))
                     return false;
                 logEvent("meal-acquired", live, "container=" + live.mState.mTarget.serialize() + " item=" + item.serialize());
@@ -8197,7 +8197,7 @@ namespace MWMechanics
             return false;
         const auto target = loadedPtrFor(live.mState.mTarget);
         const auto* current = package(live.mState.mPackage);
-        auto* scripts = mWorld.getOblivionScriptManager();
+        auto* scripts = mWorld.getScriptRuntime();
         if (!scripts || !current || target.isEmpty() || target == actor || target.getType() != ESM::REC_NPC_4
             || !target.isInCell() || !target.getRefData().isEnabled() || target.getClass().getCreatureStats(target).isDead()
             || actor.getCell()->getCell()->getWorldSpace() != target.getCell()->getCell()->getWorldSpace()
@@ -8488,7 +8488,7 @@ namespace MWMechanics
         }
         if (live.mNeedsSelection)
             select(actor, live);
-        if (const auto* scripts = mWorld.getOblivionScriptManager(); scripts
+        if (const auto* scripts = mWorld.getScriptRuntime(); scripts
             && (scripts->isUnconscious(live.mState.mActor) || scripts->isActorAiDisabled(live.mState.mActor)))
         {
             stopMovement(actor);
@@ -8980,7 +8980,7 @@ namespace MWMechanics
             if (useIdleAtLocation(*current))
             {
                 if (!highProcess) return false;
-                if (auto* scripts = mWorld.getOblivionScriptManager())
+                if (auto* scripts = mWorld.getScriptRuntime())
                     scripts->playSelectedIdle(actor, std::max(1, current->mTargetData.mDistance));
                 transitionPackage(actor, live, { duration, true, true, true, false, true, false,
                     false, true, false, false, true });
@@ -9265,7 +9265,7 @@ namespace MWMechanics
                 || live.mState.mPhase == ESM4::PackagePhase::Wait || live.mState.mPhase == ESM4::PackagePhase::ReadyForDialogue
                 || live.mState.mPhase == ESM4::PackagePhase::ReadyForM15Combat)
             && !live.mState.mRestrained && !mWorld.hasOblivionCombatController(live.mState.mActor).value_or(false))
-            if (const auto* scripts = mWorld.getOblivionScriptManager())
+            if (const auto* scripts = mWorld.getScriptRuntime())
                 if (const auto target = scripts->scriptedLookTarget(actor); target && !target->isEmpty())
                 {
                     const auto delta = target->getRefData().getPosition().asVec3() - actor.getRefData().getPosition().asVec3();
@@ -9353,8 +9353,8 @@ namespace MWMechanics
                                 = mechanics->playAnimationGroup(door, "open", 1, 1, true);
                             if (live.mState.mDoorAnimationStarted)
                             {
-                                if (MWWorld::OblivionScriptManager* scripts
-                                    = mWorld.getOblivionScriptManager())
+                                if (MWWorld::ScriptRuntime* scripts
+                                    = mWorld.getScriptRuntime())
                                     scripts->persistAnimationState(doorKey, "open", 1, true, true);
                                 const osg::Vec3f doorPosition = door.getRefData().getPosition().asVec3();
                                 reportPhysicalDoorTransition(live, doorKey, cellKey(door),
@@ -9488,7 +9488,7 @@ namespace MWMechanics
             if (cellKey(actor) != cellKey(target)
                 || distanceSquared(actor.getRefData().getPosition().asVec3(),
                        target.getRefData().getPosition().asVec3()) > range * range
-                || !mWorld.mScriptsEnabled || !mWorld.getOblivionScriptManager()
+                || !mWorld.mScriptsEnabled || !mWorld.getScriptRuntime()
                 || mWorld.hasOblivionCombatController(expected.mActor).value_or(false)
                 || mWorld.hasOblivionCombatController(expected.mTarget).value_or(false)
                 || !getLOS(actor, target)) continue;
@@ -9542,7 +9542,7 @@ namespace MWMechanics
                 const bool consumed = completeAction(actor, live);
                 transitionPackage(actor, live, {.mElapsedSeconds = 0.f, .mActionCompleted = consumed, .mInterrupted = !consumed});
                 if (consumed)
-                    mWorld.getOblivionScriptManager()->dispatchObjectEvent(expected.mActor, "onactorequip", {}, expected.mActionItem);
+                    mWorld.getScriptRuntime()->dispatchObjectEvent(expected.mActor, "onactorequip", {}, expected.mActionItem);
                 continue;
             }
             const auto actionTarget = expected.mPackageType == ESM4::AIPackageType::Find
@@ -9585,7 +9585,7 @@ namespace MWMechanics
     void OblivionAiService::recordPackageChange(const LiveActor& live, const ESM::FormKey& next)
     {
         const auto& state = live.mState;
-        const auto* scripts = mWorld.getOblivionScriptManager();
+        const auto* scripts = mWorld.getScriptRuntime();
         if (!scripts || next == state.mPackage) return;
         if (!state.mPackage.isNull() && scripts->hasActorPackageEvent(state.mActor, state.mBase, "onpackagechange"))
             mPendingPackageDone.mPending.push_back({ state.mActor, state.mPackage, ESM4::PackageEventKind::Change });
@@ -9596,7 +9596,7 @@ namespace MWMechanics
     void OblivionAiService::dispatchPendingPackageDone()
     {
         requireMutableRuntime();
-        MWWorld::OblivionScriptManager* scripts = mWorld.getOblivionScriptManager();
+        MWWorld::ScriptRuntime* scripts = mWorld.getScriptRuntime();
         if (scripts == nullptr || !mWorld.mScriptsEnabled)
             return;
         // Work only on the FIFO present on entry. Script callbacks can change

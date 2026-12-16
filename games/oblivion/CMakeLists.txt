@@ -30,6 +30,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         scripts/luarules.cpp
         scripts/luarules.hpp
         scripts/gate.cpp
+        scripts/oblivionscriptmanager.cpp
+        scripts/oblivionscriptmanager.hpp
         scripts/phase.cpp
         ui/oblivionjournalwindow.cpp
         ui/questguidance.cpp

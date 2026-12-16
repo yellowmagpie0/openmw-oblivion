@@ -9,7 +9,7 @@
 #include <apps/openmw/mwworld/equipmentnotifications.hpp>
 #include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/oblivionprofileservices.hpp>
-#include <apps/openmw/mwworld/oblivionscriptmanager.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/restorebindings.hpp>
 #include <apps/openmw/mwworld/scene.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
@@ -62,7 +62,7 @@ namespace MWWorld
             world.mOblivionAi = std::make_unique<MWMechanics::OblivionAiService>(world);
             world.mOblivionCombat = std::make_unique<MWMechanics::OblivionCombatService>();
             world.mOblivionObservation = ESM4::ObservationStream::fromEnvironment();
-            world.mOblivionScriptManager = std::make_unique<OblivionScriptManager>(world, world.mStore, world.mContentFiles);
+            world.mScriptRuntime = std::make_unique<OblivionScriptManager>(world, world.mStore, world.mContentFiles);
         };
         setup.mAfterGlobals = &synchronizeOblivionCalendarGlobals;
         setup.mPrepareClear = [](World& world) -> std::unique_ptr<PreparedClear> {
@@ -96,8 +96,8 @@ namespace MWWorld
                         owner.mOblivionAi->clear();
                     owner.mNextOblivionDynamicSerial = 1;
                     owner.mLastOblivionScriptSeconds = 0;
-                    if (owner.mOblivionScriptManager)
-                        owner.mOblivionScriptManager->clear();
+                    if (owner.mScriptRuntime)
+                        MWWorld::scriptHost(owner)->clear();
                 }
             };
             auto reset = std::make_unique<Reset>(world);
@@ -108,12 +108,12 @@ namespace MWWorld
         setup.mNewGame.mBegin = [](World& world, bool bypass) {
             if (world.mOblivionCombat)
                 world.mOblivionCombat->clear();
-            if (world.mOblivionScriptManager)
+            if (world.mScriptRuntime)
             {
                 if (bypass)
-                    world.mOblivionScriptManager->clear();
+                    MWWorld::scriptHost(world)->clear();
                 else
-                    world.mOblivionScriptManager->startNewGame();
+                    MWWorld::scriptHost(world)->startNewGame();
             }
             if (world.mOblivionAi)
                 world.mOblivionAi->clear();

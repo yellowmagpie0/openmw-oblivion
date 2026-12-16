@@ -8,7 +8,7 @@
 #include <components/esm4/combatsettings.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include "oblivioncombatdata.hpp"
-#include "oblivionscriptmanager.hpp"
+#include "scriptruntime.hpp"
 #include "player.hpp"
 #include "projectilemanager.hpp"
 #include "scene.hpp"
@@ -300,7 +300,7 @@ namespace MWWorld
                         damage = -deltas.mVictimHealth;
                     }
                 }
-                else if (!target.isEmpty() && !caster.isEmpty() && mOblivionScriptManager)
+                else if (!target.isEmpty() && !caster.isEmpty() && mScriptRuntime)
                 {
                     // Scripted scenery can react to the ammunition that struck it.
                     notifications.push_back({target, caster, it->second.mAmmunition, {}, nullptr, {}, false});
@@ -374,11 +374,11 @@ namespace MWWorld
             for (const auto& item : notification.mEquipment)
                 notification.mContact->notifyEquipmentChange(item.mItem);
             const auto& target = notification.mVictim;
-            if (mOblivionScriptManager)
+            if (mScriptRuntime)
             {
-                mOblivionScriptManager->dispatchWeaponHit(target, notification.mCaster, notification.mAmmunition);
+                mScriptRuntime->dispatchWeaponHit(target, notification.mCaster, notification.mAmmunition);
                 if (!notification.mPoison.isNull())
-                    mOblivionScriptManager->dispatchScriptedWeaponPoison(notification.mPoison, target, notification.mCaster);
+                    mScriptRuntime->dispatchScriptedWeaponPoison(notification.mPoison, target, notification.mCaster);
             }
             if (!notification.mContact)
                 continue;
@@ -424,7 +424,7 @@ namespace MWWorld
             if (!arrow.mPoison.isNull())
             {
                 const auto* poison = mStore.search<ESM4::Potion>(arrow.mPoison);
-                if (!poison || !mOblivionScriptManager || !mOblivionScriptManager->supportsScriptedWeaponPoison(*poison))
+                if (!poison || !mScriptRuntime || !mScriptRuntime->supportsScriptedWeaponPoison(*poison))
                     throw std::invalid_argument("saved native arrow poison no longer resolves");
             }
             if (arrow.mCaster != ESM::FormKey::dynamic("player", 1))

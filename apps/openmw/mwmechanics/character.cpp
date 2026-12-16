@@ -74,7 +74,7 @@
 #include <set>
 #include "oblivionai.hpp"
 #include "../mwworld/worldimp.hpp"
-#include "../mwworld/oblivionscriptmanager.hpp"
+#include "../mwworld/scriptruntime.hpp"
 #include "../mwworld/oblivionprofileservices.hpp"
 #include "../mwworld/oblivionactorstats.hpp"
 #include "../mwlua/localscripts.hpp"
@@ -2463,7 +2463,7 @@ namespace MWMechanics
         if (!requested && !service->findSpellCast(actor)) { stop(); return false; }
         const auto windows = MWBase::Environment::get().getWindowManager();
         const auto& store = world->getStore();
-        auto* const summonScripts = world->getOblivionScriptManager();
+        auto* const summonScripts = world->getScriptRuntime();
         try
         {
             const auto summonHaskillEffect = [&](const ESM4::Spell* spell) {
@@ -2689,14 +2689,14 @@ namespace MWMechanics
                 // Release ownership is committed before a hostile response can
                 // run authored combat callbacks. No callback can replay the transfer.
                 if (!touchTarget.isNull())
-                    if (auto* scripts = world->getOblivionScriptManager())
+                    if (auto* scripts = world->getScriptRuntime())
                         scripts->dispatchObjectEvent(touchTarget, "onmagiceffecthit", actor, touchEffect);
                 if (!restorationRecipient.isEmpty() && spell->mEffects.front().mScriptEffect)
-                    if (auto* scripts = world->getOblivionScriptManager())
+                    if (auto* scripts = world->getScriptRuntime())
                         scripts->dispatchEffect(spell->mEffects.front().mScriptEffect->mScript,
                             "scripteffectstart", restorationRecipient, mPtr);
                 if (update->mApplied && talosPower)
-                    if (auto* scripts = world->getOblivionScriptManager())
+                    if (auto* scripts = world->getScriptRuntime())
                         scripts->dispatchSelfEffect(spell->mFormKey, spell->mEffects.front());
                 if (update->mApplied && summonHaskill)
                 {
@@ -2833,7 +2833,7 @@ namespace MWMechanics
             : MWWorld::OblivionProfileServices::nativeItemId(world->getStore(), item->getCellRef().getRefId());
         const auto* weapon = world->getStore().get<ESM4::Weapon>().search(id);
         const auto inputs = weapon
-            ? MWWorld::resolveOblivionStaffCastInputs(world->getStore(), *weapon, world->getOblivionScriptManager())
+            ? MWWorld::resolveOblivionStaffCastInputs(world->getStore(), *weapon, world->getScriptRuntime())
             : std::nullopt;
         if (!inputs || stats.getDrawState() != DrawState::Weapon)
         { if (pending) stop(); return false; }
@@ -5343,7 +5343,7 @@ namespace MWMechanics
             clearAnimQueue();
             std::string_view selectedIdle;
             if (const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull()))
-                if (const auto* scripts = world->getOblivionScriptManager(); scripts && mPtr.getClass().isActor())
+                if (const auto* scripts = world->getScriptRuntime(); scripts && mPtr.getClass().isActor())
                     selectedIdle = scripts->selectedIdleAnimation(mPtr);
             for (const ESM::AnimationState::ScriptedAnimation& animation : state.mScriptedAnims)
             {
@@ -5717,7 +5717,7 @@ namespace MWMechanics
                     alpha = mPtr == getPlayer() ? 0.25f : 0.f;
                 chameleon = values ? std::clamp(ESM4::composeActorValue(values->mValues[46],
                     values->mOwner, values->mProcess), 0.f, 100.f) : 0.f;
-                if (const auto* scripts = implementation ? implementation->getOblivionScriptManager() : nullptr)
+                if (const auto* scripts = implementation ? implementation->getScriptRuntime() : nullptr)
                     visibility = std::min(visibility, scripts->scriptedActorAlpha(key));
             }
             if (chameleon)

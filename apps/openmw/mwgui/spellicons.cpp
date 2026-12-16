@@ -19,7 +19,7 @@
 
 #include "../mwworld/class.hpp"
 #include "../mwworld/worldimp.hpp"
-#include "../mwworld/oblivionscriptmanager.hpp"
+#include "../mwworld/scriptruntime.hpp"
 #include "../mwworld/oblivioncombatmagic.hpp"
 #include <components/esm4/loadspel.hpp>
 #include "../mwworld/esmstore.hpp"
@@ -183,7 +183,7 @@ namespace MWGui
             horizontalOffset += size;
         };
 
-        if (const auto* scripts = world ? world->getOblivionScriptManager() : nullptr)
+        if (const auto* scripts = world ? world->getScriptRuntime() : nullptr)
             for (const auto& key : scripts->playerScriptedAbilities())
                 showNativeSpell(key, {});
         if (const auto* combat = world ? world->getOblivionCombatService() : nullptr)

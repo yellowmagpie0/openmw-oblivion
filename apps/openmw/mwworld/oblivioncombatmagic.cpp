@@ -24,7 +24,7 @@
 #include "../mwbase/mechanicsmanager.hpp"
 #include "projectilemanager.hpp"
 #include "oblivionprofileservices.hpp"
-#include "oblivionscriptmanager.hpp"
+#include "scriptruntime.hpp"
 #include "oblivionactorstats.hpp"
 #include "../mwbase/world.hpp"
 #include "../mwmechanics/oblivioncombat.hpp"
@@ -254,7 +254,7 @@ namespace MWWorld
         if (item.getContainerStore() != &inventory) return false;
         const auto& store = world.getStore();
         const auto* ingredient = store.get<ESM4::Ingredient>().search(item.getCellRef().getRefId());
-        auto* scripts = native->getOblivionScriptManager();
+        auto* scripts = native->getScriptRuntime();
         if (ingredient && scripts && scripts->consumeInstantScriptedIngredient(item, actor, *ingredient))
             return true;
         const bool attributeRestoration = ingredient && supportsEnduranceFood(store, *ingredient);
@@ -458,8 +458,8 @@ namespace MWWorld
         auto* combat = world.getOblivionCombatService();
         const auto* cast = combat ? combat->findSpellCast(ESM::FormKey::dynamic("player", 1)) : nullptr;
         if (!presentation || !cast || cast->mSpell != spell.mFormKey || cast->mReleased || cast->mCost != 0.f
-            || !world.getOblivionScriptManager()
-            || !world.getOblivionScriptManager()->supportsStartEffect(spell.mEffects.front().mScriptEffect->mScript))
+            || !world.getScriptRuntime()
+            || !world.getScriptRuntime()->supportsStartEffect(spell.mEffects.front().mScriptEffect->mScript))
             return false;
 
         std::vector<ESM4::RuntimeFortifyEffect> effects(spell.mEffects.size() - 1);
@@ -2501,7 +2501,7 @@ namespace MWWorld
     }
 
     static std::optional<OblivionTargetDamage> resolveStaffProjectile(
-        const ESMStore& store, const ESM4::Enchantment& enchantment, const OblivionScriptManager* scripts)
+        const ESMStore& store, const ESM4::Enchantment& enchantment, const ScriptRuntime* scripts)
     {
         if (const auto* effect = resolveOblivionVoiceOfSheogorath(enchantment))
         {
@@ -2514,7 +2514,7 @@ namespace MWWorld
     }
 
     std::optional<OblivionStaffCastInputs> resolveOblivionStaffCastInputs(
-        const ESMStore& store, const ESM4::Weapon& weapon, const OblivionScriptManager* scripts)
+        const ESMStore& store, const ESM4::Weapon& weapon, const ScriptRuntime* scripts)
     {
         if ((weapon.mFlags & ESM4::Rec_Deleted) || weapon.mData.type != 4) return {};
         // Inventory-only acquisition and equip events do not own the attack.
@@ -2570,7 +2570,7 @@ namespace MWWorld
         if (item == inventory.end()) return false;
         const auto id = OblivionProfileServices::nativeItemId(mStore, item->getCellRef().getRefId());
         const auto* weapon = mStore.get<ESM4::Weapon>().search(id);
-        const auto inputs = weapon ? resolveOblivionStaffCastInputs(mStore, *weapon, getOblivionScriptManager())
+        const auto inputs = weapon ? resolveOblivionStaffCastInputs(mStore, *weapon, getScriptRuntime())
                                    : std::nullopt;
         if (!inputs || inputs->mEnchantment != enchantment || !std::isfinite(chargeCost) || chargeCost < 0
             || inputs->mAuthoredChargeCost != chargeCost || !item->getCellRef().supportsNativeItemCondition()) return false;
@@ -2653,8 +2653,8 @@ namespace MWWorld
         auto* combat = world.getOblivionCombatService();
         const auto* restore = resolveOblivionTouchRestoration(spell);
         if (!combat || !restore || combat->getPlayerValue(9) < cost
-            || (spell.mEffects.front().mScriptEffect && (!world.getOblivionScriptManager()
-                || !world.getOblivionScriptManager()->supportsStartEffect(spell.mEffects.front().mScriptEffect->mScript))))
+            || (spell.mEffects.front().mScriptEffect && (!world.getScriptRuntime()
+                || !world.getScriptRuntime()->supportsStartEffect(spell.mEffects.front().mScriptEffect->mScript))))
             return false;
         const auto player = world.getPlayerPtr();
         const auto contact = touchSpellContact(world, player);
@@ -3091,7 +3091,7 @@ namespace MWWorld
         if (!current || !spell)
             return false;
 
-        if (source != target && mOblivionScriptManager)
+        if (source != target && mScriptRuntime)
             if (const auto* effect = resolveOblivionHerdirTorture(*spell))
             {
                 const bool samePlace = source.getCell() == target.getCell()
@@ -3101,9 +3101,9 @@ namespace MWWorld
                 const auto offset = target.getRefData().getPosition().asVec3()
                     - source.getRefData().getPosition().asVec3();
                 // Resolve the authored effect directly when Herdir has a clear shot.
-                if (mOblivionScriptManager->supportsStartFinishEffect(effect->mScriptEffect->mScript)
+                if (mScriptRuntime->supportsStartFinishEffect(effect->mScriptEffect->mScript)
                     && samePlace && offset.length2() <= questioningReach * questioningReach && getLOS(source, target)
-                    && mOblivionScriptManager->dispatchTimedEffect(spellKey, caster, *effect, target))
+                    && mScriptRuntime->dispatchTimedEffect(spellKey, caster, *effect, target))
                     if (const auto* visual = ingredientEffectDefinition(mStore, *effect->mScriptEffect->mVisualEffect))
                         playOblivionSelfCastEffect(*this, source, *visual);
                 return true;
@@ -3141,9 +3141,9 @@ namespace MWWorld
                 }
                 Log(Debug::Info) << "TES4 scripted self Dispel: spell=" << spellKey.serialize()
                                  << " actor=" << caster.serialize() << " invisibility_removed=" << removedMagnitude;
-                if (mOblivionScriptManager)
+                if (mScriptRuntime)
                     if (const auto* definition = ingredientEffectDefinition(mStore, effect.mId))
-                        mOblivionScriptManager->dispatchObjectEvent(caster, "onmagiceffecthit", caster, definition->mFormKey);
+                        mScriptRuntime->dispatchObjectEvent(caster, "onmagiceffecthit", caster, definition->mFormKey);
                 return true;
             }
         }
@@ -3182,11 +3182,11 @@ namespace MWWorld
             return false;
         const auto inputs = resolveOblivionScriptedUtilitySpell(mStore, *spell);
         if (!inputs || (inputs->mEffectCode == ESM::fourCC("SEFF") && (!targetsPlayer || source == target
-                || !mOblivionScriptManager
-                || !mOblivionScriptManager->supportsStartEffect(spell->mEffects.front().mScriptEffect->mScript)))
+                || !mScriptRuntime
+                || !mScriptRuntime->supportsStartEffect(spell->mEffects.front().mScriptEffect->mScript)))
             || (inputs->mEffectCode != ESM::fourCC("SEFF") && target.getType() != ESM::REC_NPC_4)
-            || (inputs->mEffectCode == ESM::fourCC("FOHE") && (!mOblivionScriptManager
-                || !mOblivionScriptManager->supportsFinishEffect(spell->mEffects.back().mScriptEffect->mScript))))
+            || (inputs->mEffectCode == ESM::fourCC("FOHE") && (!mScriptRuntime
+                || !mScriptRuntime->supportsFinishEffect(spell->mEffects.back().mScriptEffect->mScript))))
             return false;
 
         auto origin = source.getRefData().getPosition().asVec3();
@@ -3498,10 +3498,10 @@ namespace MWWorld
                     const auto spellKey = projectile.mSource;
                     it = projectiles.erase(it);
                     const auto* spell = mStore.search<ESM4::Spell>(spellKey);
-                    const bool applied = mOblivionScriptManager && spell
+                    const bool applied = mScriptRuntime && spell
                         && resolveOblivionScriptedUtilitySpell(mStore, *spell).has_value();
                     if (applied)
-                        mOblivionScriptManager->dispatchEffect(
+                        mScriptRuntime->dispatchEffect(
                             spell->mEffects.front().mScriptEffect->mScript, "scripteffectstart", player, caster);
                     Log(Debug::Info) << "TES4 scripted spell impact: id=" << serial
                                      << " spell=" << spellKey.serialize() << " applied=" << applied;
@@ -3539,10 +3539,10 @@ namespace MWWorld
                 const auto* enchantment = mStore.get<ESM4::Enchantment>().search(projectile.mSource);
                 const auto* effect = enchantment ? resolveOblivionVoiceOfSheogorath(*enchantment) : nullptr;
                 it = projectiles.erase(it);
-                if (effect && mOblivionScriptManager && caster == player)
+                if (effect && mScriptRuntime && caster == player)
                     for (const auto& recipient : areaRecipients(mStore, cell, hit.mHitPos,
                              feetToGameUnits(static_cast<float>(effect->mArea)), hit.mHitObject, caster))
-                        if (recipient != player && mOblivionScriptManager->dispatchVoiceOfSheogorath(
+                        if (recipient != player && mScriptRuntime->dispatchVoiceOfSheogorath(
                             enchantment->mFormKey, *effect, recipient))
                             Log(Debug::Info) << "TES4 Voice of Sheogorath impact: id=" << serial
                                              << " target=" << actorKey(recipient).serialize();
@@ -3572,8 +3572,8 @@ namespace MWWorld
                             resolveOblivionPlayerDynamicBaseSettings(mStore), getGodModeState());
                     else
                         mOblivionCombat->applyNonPlayerFortify(recipient, effect);
-                    if (mOblivionScriptManager)
-                        mOblivionScriptManager->dispatchTimedEffect(flight.mSource, flight.mCaster, *script, recipient);
+                    if (mScriptRuntime)
+                        mScriptRuntime->dispatchTimedEffect(flight.mSource, flight.mCaster, *script, recipient);
                     Log(Debug::Info) << "TES4 Jyggalag's Embrace impact: id=" << serial
                                      << " target=" << key.serialize() << " health=" << effect.mMagnitude;
                 }
@@ -3662,7 +3662,7 @@ namespace MWWorld
                     continue;
                 }
                 const auto serial = it->first;
-                if (mOblivionScriptManager && !hit.mHitObject.isEmpty() && !hit.mHitObject.getClass().isActor())
+                if (mScriptRuntime && !hit.mHitObject.isEmpty() && !hit.mHitObject.getClass().isActor())
                 {
                     const auto target = hit.mHitObject.getCellRef().getFormKey();
                     if (!target.isNull())
@@ -3724,8 +3724,8 @@ namespace MWWorld
                         mOblivionCombat->publishNonPlayerValues(target, std::move(values));
                         Log(Debug::Info) << "TES4 scripted utility impact: spell=" << cast.mSource.serialize()
                                          << " target=" << key.serialize() << " chameleon_delta=" << delta;
-                        if (mOblivionScriptManager && definition)
-                            mOblivionScriptManager->dispatchObjectEvent(
+                        if (mScriptRuntime && definition)
+                            mScriptRuntime->dispatchObjectEvent(
                                 key, "onmagiceffecthit", cast.mCaster, definition->mFormKey);
                     }
                     continue;
@@ -4036,7 +4036,7 @@ namespace MWWorld
         // A script can change the world or launch another projectile. Dispatch
         // after consuming the contacts and leaving the projectile iteration.
         for (const auto& hit : objectEffectHits)
-            mOblivionScriptManager->dispatchObjectEvent(hit.mTarget, "onmagiceffecthit", hit.mCaster, hit.mEffect);
+            mScriptRuntime->dispatchObjectEvent(hit.mTarget, "onmagiceffecthit", hit.mCaster, hit.mEffect);
         // Every impact owner is consumed before progression or observers can
         // save. Loading a pending flight can award once; a completed hit cannot.
         for (std::size_t i = 0; i < destructionUses; ++i)
@@ -4223,7 +4223,7 @@ namespace MWWorld
             else if (const auto* enchantment = mStore.get<ESM4::Enchantment>().search(projectile.mSource);
                 enchantment && !(enchantment->mFlags & ESM4::Rec_Deleted)
                 && enchantment->mData && static_cast<MWWorld::OblivionEnchantmentType>(enchantment->mData->mType) == MWWorld::OblivionEnchantmentType::Staff)
-                damage = resolveStaffProjectile(mStore, *enchantment, getOblivionScriptManager());
+                damage = resolveStaffProjectile(mStore, *enchantment, getScriptRuntime());
             if (projectile.mEffectCode == ESM::fourCC("SEFF")
                 && ((projectile.mCaster == state.mPlayer.mReference) != bool(mStore.search<ESM4::Enchantment>(projectile.mSource))))
                 throw std::invalid_argument("saved scripted flight has the wrong source type");

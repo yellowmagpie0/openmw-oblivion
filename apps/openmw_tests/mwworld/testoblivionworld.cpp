@@ -161,7 +161,7 @@
 #include "apps/openmw/mwsound/soundmanagerimp.hpp"
 #include "apps/openmw/mwworld/worldimp.hpp"
 #include "apps/openmw/mwworld/scene.hpp"
-#include "apps/openmw/mwworld/oblivionscriptmanager.hpp"
+#include "games/oblivion/scripts/oblivionscriptmanager.hpp"
 #include "apps/openmw/mwworld/oblivionactorstats.hpp"
 #include "apps/openmw/mwworld/timestamp.hpp"
 #include "games/oblivion/state/saveadmission.hpp"
@@ -3875,7 +3875,7 @@ namespace
         world.getWorldModel().registerPtr(activator);
         ASSERT_TRUE(world.activateOblivionActor(target));
         ASSERT_TRUE(world.activateOblivionActor(activator));
-        auto* host = world.getOblivionScriptManager();
+        auto* host = MWWorld::scriptHost(world);
         ASSERT_NE(host, nullptr);
         const auto capture = [&] {
             auto state = captureNativeActorState(fixture, target);
@@ -8866,7 +8866,7 @@ namespace
         const auto key = [](unsigned id) { return ESM::FormKey::content("headless.esm", id); };
         ESM4::SpellScriptEffect scriptEffect{};
         scriptEffect.mScript = key(0x981);
-        ASSERT_TRUE(world.getOblivionScriptManager()->supportsInstantWeaponEffect(scriptEffect.mScript));
+        ASSERT_TRUE(MWWorld::scriptHost(world)->supportsInstantWeaponEffect(scriptEffect.mScript));
         ESM4::Weapon weapon{};
         weapon.mId = {0x940, 0};
         weapon.mData.health = 100;
@@ -10590,7 +10590,7 @@ namespace
         ASSERT_TRUE(combat.engage(ally, actor));
         combat.setMeleeAiIntent(ally, {actor, authored}, store);
 
-        auto& host = *world.getOblivionScriptManager();
+        auto& host = *MWWorld::scriptHost(world);
         host.call("SetCombatStyle", ObScript::ReferenceValue{actor, {}}, {ObScript::ReferenceValue{style, {}}}, {}, {});
         const auto policy = combat.resolveCombatPolicy(store, base);
         EXPECT_EQ(policy.mStyle, style);
@@ -13969,7 +13969,7 @@ TEST(OblivionWorldTest, PlayerFactionOffensesAreScopedAndReadmissionRestoresTheH
     world.recordOblivionPlayerFactionOffense(victim, ESM4::FactionFlag::PlayerMurder);
     EXPECT_EQ(world.getOblivionPlayerFactionFlags(unrelated), 0);
     EXPECT_EQ(world.getOblivionPlayerFactionFlags(guild), 0x71);
-    auto* scripts = world.getOblivionScriptManager();
+    auto* scripts = MWWorld::scriptHost(world);
     ASSERT_TRUE(scripts);
     const ObScript::ReferenceValue faction{guild, {}};
     scripts->call("SetPCExpelled", {}, {faction, std::int64_t{1}}, {}, {});
@@ -15848,7 +15848,7 @@ TEST(OblivionWorldTest, NativeScriptRestorePreparationDiscardsMovesAndCommitsOnc
 {
     PopulatedMigrationFixture fixture(true);
     auto& world = fixture.mWorld;
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     ASSERT_TRUE(scripts.dispatchObjectEvent(fixture.mActor, "onactivate", world.getPlayerPtr()));
     const auto before = world.captureOblivionRuntimeState();
     ASSERT_EQ(before.mScriptInstances.size(), 1u);
@@ -15884,7 +15884,7 @@ TEST(OblivionWorldTest, NativeScriptBindingsRejectBeforeInventoryClockIdentityAn
 {
     PopulatedMigrationFixture fixture(true);
     auto& world = fixture.mWorld;
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     ASSERT_TRUE(scripts.dispatchObjectEvent(fixture.mActor, "onactivate", world.getPlayerPtr()));
     auto saved = world.captureOblivionRuntimeState();
     ASSERT_EQ(saved.mScriptInstances.size(), 1u);
@@ -17324,7 +17324,7 @@ TEST(OblivionWorldTest, PreparedNativeSaveDiscardsAndInstallsAfterExactlyOneClea
 {
     PopulatedMigrationFixture fixture(true);
     auto& world = fixture.mWorld;
-    ASSERT_TRUE(world.getOblivionScriptManager()->dispatchObjectEvent(fixture.mActor, "onactivate", world.getPlayerPtr()));
+    ASSERT_TRUE(MWWorld::scriptHost(world)->dispatchObjectEvent(fixture.mActor, "onactivate", world.getPlayerPtr()));
     auto saved = populatedAiRestore(fixture);
     ESM4::AIPackage second = *world.getStore().search<ESM4::AIPackage>(saved.mPendingPackageDone.front().mPackage);
     second.mId = {0xa31, 0};
@@ -17398,7 +17398,7 @@ TEST(OblivionWorldTest, PreparedNativeSaveRejectsBadBindingsBeforeClearAndDirect
 {
     PopulatedMigrationFixture fixture(true);
     auto& world = fixture.mWorld;
-    ASSERT_TRUE(world.getOblivionScriptManager()->dispatchObjectEvent(fixture.mActor, "onactivate", world.getPlayerPtr()));
+    ASSERT_TRUE(MWWorld::scriptHost(world)->dispatchObjectEvent(fixture.mActor, "onactivate", world.getPlayerPtr()));
     const auto saved = populatedAiRestore(fixture);
     const auto before = world.captureOblivionRuntimeState().serializeBinary();
     for (int fault = 0; fault < 3; ++fault)
@@ -22296,7 +22296,7 @@ TEST(OblivionWorldTest, NativeScriptRetentionRestoresActualInstancesWithoutDispa
 {
     PopulatedMigrationFixture fixture(true);
     auto& world = fixture.mWorld;
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     ASSERT_TRUE(scripts.dispatchObjectEvent(fixture.mActor, "onactivate", world.getPlayerPtr()));
     ESM4::RuntimeState before;
     scripts.capture(before);
@@ -22350,7 +22350,7 @@ TEST(OblivionWorldTest, NativeScriptRetentionRestoresQuestNodesAndCommitsReplace
 {
     PopulatedMigrationFixture fixture;
     auto& world = fixture.mWorld;
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     ESM4::Quest quest{};
     quest.mId = {0xa20, 0};
     quest.mFormKey = ESM::FormKey::content("headless.esm", 0xa20);
@@ -22407,7 +22407,7 @@ TEST(OblivionWorldTest, NativeScriptRetentionInvalidatesAfterManagerDestruction)
     std::optional<MWWorld::OblivionScriptManager::RetainedRuntime> retained;
     {
         PopulatedMigrationFixture fixture(true);
-        auto& scripts = *fixture.mWorld.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(fixture.mWorld);
         ASSERT_TRUE(scripts.dispatchObjectEvent(fixture.mActor, "onactivate", fixture.mWorld.getPlayerPtr()));
         retained.emplace(scripts.retainRuntime());
         ASSERT_TRUE(retained->detach());
@@ -22465,12 +22465,12 @@ TEST(OblivionWorldTest, NativeAiRetentionRestoresOriginalActorNodesAndCompletion
     EXPECT_EQ(restored.mPendingPackageDone, before.mPendingPackageDone);
     EXPECT_EQ(restored.mDetectionVectors, before.mDetectionVectors);
     ESM4::RuntimeState scripts;
-    world.getOblivionScriptManager()->capture(scripts);
+    MWWorld::scriptHost(world)->capture(scripts);
     EXPECT_TRUE(scripts.mScriptInstances.empty());
     ai.commitPendingTransitions();
     ai.capture(restored);
     EXPECT_TRUE(restored.mPendingPackageDone.empty());
-    world.getOblivionScriptManager()->capture(scripts);
+    MWWorld::scriptHost(world)->capture(scripts);
     ASSERT_EQ(scripts.mScriptInstances.size(), 1u);
     EXPECT_EQ(std::get<std::int64_t>(scripts.mScriptInstances.front().mLocals.front()), 2);
 }
@@ -22528,7 +22528,7 @@ TEST(OblivionWorldTest, NativeAiRetentionRejectsActualPackageCallbackDispatch)
         EXPECT_EQ(message, "retention-probe");
         ++calls;
         EXPECT_THROW(ai.retainRuntime(), std::logic_error);
-        EXPECT_THROW(world.getOblivionScriptManager()->retainRuntime(), std::logic_error);
+        EXPECT_THROW(MWWorld::scriptHost(world)->retainRuntime(), std::logic_error);
         if (aiArchive)
         {
             EXPECT_FALSE(aiArchive->exchange());
@@ -22546,10 +22546,10 @@ TEST(OblivionWorldTest, NativeAiRetentionRejectsActualPackageCallbackDispatch)
     ai.capture(captured);
     EXPECT_TRUE(captured.mPendingPackageDone.empty());
     EXPECT_NO_THROW(ai.retainRuntime());
-    EXPECT_NO_THROW(world.getOblivionScriptManager()->retainRuntime());
+    EXPECT_NO_THROW(MWWorld::scriptHost(world)->retainRuntime());
     ai.restore(populatedAiRestore(fixture));
     aiArchive.emplace(ai.retainRuntime());
-    scriptArchive.emplace(world.getOblivionScriptManager()->retainRuntime());
+    scriptArchive.emplace(MWWorld::scriptHost(world)->retainRuntime());
     ASSERT_TRUE(aiArchive->detach());
     ASSERT_TRUE(scriptArchive->detach());
     ai.restore(populatedAiRestore(fixture));
@@ -22641,13 +22641,13 @@ TEST(OblivionWorldTest, WorldSimulationArchiveRestoresOriginalPlayerCellsService
     PopulatedMigrationFixture fixture(true);
     auto& world = fixture.mWorld;
     auto savedAi = populatedAiRestore(fixture); world.getOblivionAiService()->restore(savedAi);
-    ASSERT_TRUE(world.getOblivionScriptManager()->dispatchObjectEvent(fixture.mActor, "onactivate", world.getPlayerPtr()));
+    ASSERT_TRUE(MWWorld::scriptHost(world)->dispatchObjectEvent(fixture.mActor, "onactivate", world.getPlayerPtr()));
     world.setGlobalFloat(MWWorld::Globals::sGameHour, 3.5f);
     world.getTimeManager()->setSimulationTime(23); world.getTimeManager()->setRenderingSimulationTime(101);
     world.getTimeManager()->pause("outgoing"); world.getPrng().seed(19); auto expectedRng = world.getPrng();
     auto oldPlayer = world.getPlayerPtr(); auto* oldCell = oldPlayer.getCell();
     auto* oldClock = world.getTimeManager(); auto* oldAi = world.getOblivionAiService();
-    auto* oldScripts = world.getOblivionScriptManager(); auto* oldCombat = world.getOblivionCombatService();
+    auto* oldScripts = MWWorld::scriptHost(world); auto* oldCombat = world.getOblivionCombatService();
     ASSERT_TRUE(world.activateOblivionActor(fixture.mActor));
     const auto action = world.beginOblivionPhysicalAction(fixture.mActor);
     ASSERT_NE(action, 0u);
@@ -22678,7 +22678,7 @@ TEST(OblivionWorldTest, WorldSimulationArchiveRestoresOriginalPlayerCellsService
     ASSERT_TRUE(archive.exchange()); EXPECT_EQ(world.getPlayerPtr(), candidate);
     ASSERT_TRUE(archive.restore()); EXPECT_FALSE(archive.restore());
     EXPECT_EQ(world.getPlayerPtr(), oldPlayer); EXPECT_EQ(world.getPlayerPtr().getCell(), oldCell);
-    EXPECT_EQ(world.getOblivionAiService(), oldAi); EXPECT_EQ(world.getOblivionScriptManager(), oldScripts);
+    EXPECT_EQ(world.getOblivionAiService(), oldAi); EXPECT_EQ(MWWorld::scriptHost(world), oldScripts);
     EXPECT_EQ(world.getOblivionCombatService(), oldCombat); EXPECT_EQ(world.getTimeManager(), oldClock);
     EXPECT_EQ(world.getTimeManager()->getSimulationTime(), 23);
     EXPECT_EQ(world.getTimeManager()->getRenderingSimulationTime(), 102);
@@ -23211,7 +23211,7 @@ namespace
         auto stale = hit->prepareContinuation({}); ASSERT_TRUE(stale);
         // Exercise the production synchronous INFO result VM between phases.
         // This is scripted Say, not an automatic hit-speech admission test.
-        auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+        auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
         ObScript::RuntimeContext context; context.mSelf = b.getCellRef().getFormKey();
         const std::vector<ObScript::Value> arguments{
             ObScript::ReferenceValue{ESM::FormKey::content("headless.esm", 0x901), {}}};
@@ -25030,7 +25030,7 @@ TEST(OblivionWorldTest, NativeWeaponFactoryNewReferenceAcceptsPersistentScriptCo
 {
     NativeWeaponFactoryFixture fixture;
     auto& world=fixture.mWorld;
-    auto& scripts=*world.getOblivionScriptManager();
+    auto& scripts=*MWWorld::scriptHost(world);
     const auto resident=fixture.mResident.getCellRef().getFormKey();
     const auto call=[&](std::string_view name,const ESM::FormKey& key,
                         std::vector<ObScript::Value> arguments={}) {
@@ -25218,7 +25218,7 @@ TEST(OblivionWorldTest, NativeWeaponFactoryFallingBodyPublishesSceneAndReference
     EXPECT_EQ(after[0].mAngularVelocity,stepped[0].mAngularVelocity);
     EXPECT_EQ(physics.captureLooseObjectPackedVelocities(reference)[0].mVelocities,velocities[0].mVelocities);
     ObScript::RuntimeContext context; context.mSelf=reference.getCellRef().getFormKey();
-    EXPECT_EQ(ObScript::asNumber(world.getOblivionScriptManager()->call("GetPos",ObScript::Value{ObScript::ReferenceValue{context.mSelf,{}}},
+    EXPECT_EQ(ObScript::asNumber(MWWorld::scriptHost(world)->call("GetPos",ObScript::Value{ObScript::ReferenceValue{context.mSelf,{}}},
         {std::string("z")},context,{})),double(root.getTrans().z()));
     const auto saved=world.captureOblivionRuntimeState();
     const auto found=std::find_if(saved.mReferences.begin(),saved.mReferences.end(),
@@ -26234,7 +26234,7 @@ TEST(OblivionWorldTest, NativeGetKnockedStateUsesTheCommandTranslationAcrossScri
         ObScript::RuntimeContext context;
         context.mSelf = key;
         const auto reference = ObScript::Value{ObScript::ReferenceValue{key, {}}};
-        EXPECT_EQ(ObScript::asNumber(world.getOblivionScriptManager()->call(
+        EXPECT_EQ(ObScript::asNumber(MWWorld::scriptHost(world)->call(
             "IsLeftUp", reference, {}, context, {})), 1.0);
         EXPECT_FALSE(world.getOblivionCombatService()->findActorValues(key));
         EXPECT_EQ(cold.getRefData().getCustomData(), customData);
@@ -26255,7 +26255,7 @@ TEST(OblivionWorldTest, NativeGetKnockedStateUsesTheCommandTranslationAcrossScri
     ASSERT_TRUE(world.activateOblivionActor(creature));
     ASSERT_TRUE(world.initializeOblivionNonPlayerActor(low, ESM4::ActorValueProcess::Low));
     auto& combat = *world.getOblivionCombatService();
-    auto* scripts = world.getOblivionScriptManager();
+    auto* scripts = MWWorld::scriptHost(world);
     auto* ai = world.getOblivionAiService();
     ASSERT_NE(scripts, nullptr);
     ASSERT_NE(ai, nullptr);
@@ -36220,7 +36220,7 @@ TEST(OblivionWorldTest, DialogueAndScriptRandomUseNativeDrawsOrAnExplicitStagedP
     condition.mComparisonValue = 67;
     EXPECT_EQ(evaluate(), ESM4::ConditionResult::True);
     EXPECT_EQ(combat.combatRandomState(), 3357800067u);
-    auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+    auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
     const ObScript::RuntimeContext context;
     EXPECT_EQ(ObScript::asNumber(scripts->call("GetRandomPercent", std::nullopt, {}, context, {})), 34);
     EXPECT_EQ(combat.combatRandomState(), 415139642u);
@@ -36365,7 +36365,7 @@ TEST(OblivionWorldTest, NativeSayForUnmaterializedActorsSkipsConditionsAndSelect
     world.getStore().getWritable<ESM4::ActorCreature>().insertStatic(coldCreature, coldCreature.mFormKey);
     ASSERT_TRUE(world.getWorldModel().getPtr(coldNpc.mId).isEmpty());
     ASSERT_TRUE(world.getWorldModel().getPtr(coldCreature.mId).isEmpty());
-    auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+    auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
     const std::vector<ObScript::Value> arguments{
         ObScript::ReferenceValue{ESM::FormKey::content("headless.esm", 0x901), {}}};
     const auto before = contactSnapshot(fixture, {npc, creature});
@@ -36398,7 +36398,7 @@ TEST(OblivionWorldTest, NativePlayerRealmCommandChangesTheSavedFlagAndSelectsThe
     ASSERT_TRUE(world.activateOblivionActor(speaker));
     auto& ai = *world.getOblivionAiService();
     auto& combat = *world.getOblivionCombatService();
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     ESM4::PackageCondition condition{};
     condition.mFunction = 365;
     condition.mComparisonValue = 1;
@@ -36461,7 +36461,7 @@ TEST(OblivionWorldTest, NativePlayableRaceUsesTheNpcRaceFlagAndCurrentPlayerProx
     const auto creature = addEquipmentCreature(fixture);
     auto& ai = *world.getOblivionAiService();
     const auto query = [&](std::string_view name, const ESM::FormKey& ref) {
-        return ObScript::asInteger(world.getOblivionScriptManager()->call(name,
+        return ObScript::asInteger(MWWorld::scriptHost(world)->call(name,
             ObScript::ReferenceValue{ref, {}}, {}, {}, {}));
     };
     ASSERT_TRUE(world.activateOblivionActor(npc));
@@ -36615,7 +36615,7 @@ TEST(OblivionWorldTest, NativeSayUsesQuestThenInfoEligibilityBeforeVoiceLookup)
         world.getWorldModel().registerPtr(speaker);
         ASSERT_EQ(world.getWorldModel().getPtr(ESM::FormId{0xa00, 0}), speaker);
         ASSERT_TRUE(world.activateOblivionActor(speaker));
-        auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+        auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
         ObScript::RuntimeContext context; context.mSelf = speaker.getCellRef().getFormKey();
         const std::vector<ObScript::Value> arguments{
             ObScript::ReferenceValue{ESM::FormKey::content("headless.esm", 0x901), {}}};
@@ -36737,7 +36737,7 @@ TEST(OblivionWorldTest, SpokenDialogueHistoryRestoresAtomicallyAndSurvivesRuntim
 {
     NativeWorldFixture fixture;
     auto& world = fixture.mWorld;
-    auto* scripts = world.getOblivionScriptManager();
+    auto* scripts = MWWorld::scriptHost(world);
     ASSERT_NE(scripts, nullptr);
     const auto a = ESM::FormKey::content("headless.esm", 0xeff001);
     const auto b = ESM::FormKey::content("headless.esm", 0xeff002);
@@ -36832,7 +36832,7 @@ TEST(OblivionWorldTest, AutomaticResponseRunsOneResultAfterMissingAudioWithMulti
         world.getWorldModel().registerPtr(actor); ASSERT_TRUE(world.activateOblivionActor(actor));
         auto& combat = *world.getOblivionCombatService();
         auto state = captureNativeActorState(fixture, actor); state.mCombatRngState = 0; combat.restore(state);
-        auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+        auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
         const auto topicKey = ESM::FormKey::content("headless.esm", 0x901);
         const auto infoKey = ESM::FormKey::content("headless.esm", 0x902);
         const auto health = combat.getNonPlayerValue(actor, 8);
@@ -36898,7 +36898,7 @@ TEST(OblivionWorldTest, ScriptedSpeechRunsResponseResultsWithoutAudioAndFiltersS
         }
         world.getWorldModel().registerPtr(actor);
         ASSERT_TRUE(world.activateOblivionActor(actor));
-        auto* scripts = world.getOblivionScriptManager(); ASSERT_NE(scripts, nullptr);
+        auto* scripts = MWWorld::scriptHost(world); ASSERT_NE(scripts, nullptr);
         const auto questKey = ESM::FormKey::content("headless.esm", 0x900);
         const auto infoKey = ESM::FormKey::content("headless.esm", 0x902);
         ASSERT_NE(scripts->findQuestState(questKey), nullptr);
@@ -36962,7 +36962,7 @@ TEST(OblivionWorldTest, SceneComplexCommandUsesFrameAuthorityAndNeverAddsPersist
         "scn ActivationReceiver\nshort calls\nBegin OnActivate\nSetSceneIsComplex -1\nset calls to calls + 1\nEnd\n");
     auto& world = fixture.mWorld;
     auto* combat = world.getOblivionCombatService();
-    auto* scripts = world.getOblivionScriptManager();
+    auto* scripts = MWWorld::scriptHost(world);
     ASSERT_NE(combat, nullptr);
     ASSERT_NE(scripts, nullptr);
     EXPECT_FALSE(combat->sceneIsComplex());
@@ -37005,7 +37005,7 @@ TEST(OblivionWorldTest, SceneComplexFlagFollowsRuntimeAuthoritySwapsAndScriptMut
     PopulatedMigrationFixture fixture;
     auto& world = fixture.mWorld;
     auto* original = world.getOblivionCombatService();
-    auto* scripts = world.getOblivionScriptManager();
+    auto* scripts = MWWorld::scriptHost(world);
     ASSERT_NE(original, nullptr);
     ASSERT_NE(scripts, nullptr);
     original->setSceneIsComplex(true);
@@ -37056,7 +37056,7 @@ TEST(OblivionWorldTest, NativeSayConsumesQuestPriorityAndPredecessorOrderFromAct
         const auto speaker=addNativeNpc(fixture,0xa00);
         world.getWorldModel().registerPtr(speaker);
         ASSERT_TRUE(world.activateOblivionActor(speaker));
-        auto* scripts=world.getOblivionScriptManager();ASSERT_TRUE(scripts);
+        auto* scripts=MWWorld::scriptHost(world);ASSERT_TRUE(scripts);
         ObScript::RuntimeContext context;context.mSelf=speaker.getCellRef().getFormKey();
         if(scenario==2)
             scripts->call("StopQuest",std::nullopt,{ObScript::ReferenceValue{ESM::FormKey::content("headless.esm",0x910),{}}},context,{});
@@ -37242,7 +37242,7 @@ TEST(OblivionWorldTest, FriendlyHitFlagsUseReferenceIdentityAuthoredDefaultsAndN
 {
     PopulatedMigrationFixture fixture;
     auto& world = fixture.mWorld;
-    auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+    auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
     const auto player = ESM::FormKey::dynamic("player", 1);
     const auto npc = fixture.mActor.getCellRef().getFormKey();
     ESM4::ActorCharacter cold{}; cold.mId = {0xa50, 0};
@@ -37362,7 +37362,7 @@ TEST(OblivionWorldTest, BaseObjectIdentitySeparatesScriptBaseAndReferenceQueries
 {
     PopulatedMigrationFixture fixture;
     auto& world = fixture.mWorld;
-    auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+    auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
     const auto player = ESM::FormKey::dynamic("player", 1);
     const auto alias = ESM::FormKey::content("oblivion.esm", 0x14);
     const auto npc = fixture.mActor.getCellRef().getFormKey();
@@ -37425,7 +37425,7 @@ TEST(OblivionWorldTest, BaseObjectIdentityReadsColdNpcCreatureAndObjectAndUnload
     object.mBaseObj = {0x940, 0}; object.mParent = npc.mParent; object.mParentKey = cell;
     // Exercise the remapped FormId fallback when the stable base key is absent.
     store.getWritable<ESM4::Reference>().insertStatic(object, object.mFormKey);
-    auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+    auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
     const auto before = world.captureOblivionRuntimeState().serializeBinary();
     for (const auto& [reference, expected] : std::array{
              std::pair{npc.mFormKey, npcBase}, std::pair{acre.mFormKey, creature.mFormKey},
@@ -37494,7 +37494,7 @@ TEST(OblivionWorldTest, BaseObjectIdentityUsesDynamicResidentAndRestoredReferenc
         const auto before = world.captureOblivionRuntimeState().serializeBinary();
         const auto resident = world.getWorldModel().getDynamicNativePtr(dynamic);
         ASSERT_FALSE(resident.isEmpty());
-        auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+        auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
         EXPECT_EQ(ObScript::asInteger(scripts->call("GetIsID", ObScript::ReferenceValue{dynamic, {}},
             {ObScript::ReferenceValue{ESM::FormKey::content("headless.esm", 0x940), {}}}, {}, {})), 1);
         EXPECT_EQ(world.getWorldModel().getDynamicNativePtr(dynamic), resident);
@@ -37514,7 +37514,7 @@ TEST(OblivionWorldTest, BaseObjectIdentityCompiledNamesAndReferenceLocalsSurvive
         "set argument to Player\nset calls to Player.GetIsID Player\n"
         "set calls to calls + (Player.GetIsReference argument) * 2\nEnd\n");
     auto& world = fixture.mWorld;
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     ASSERT_TRUE(scripts.dispatchObjectEvent(fixture.mActor, "onactivate", world.getPlayerPtr()));
     const auto saved = world.captureOblivionRuntimeState();
     ASSERT_EQ(saved.mScriptInstances.size(), 1u);
@@ -37533,7 +37533,7 @@ TEST(OblivionWorldTest, TalkedToPcScriptQueryReadsTheSelectedActorsDialogueState
 {
     PopulatedMigrationFixture fixture;
     auto& world = fixture.mWorld;
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     const auto actor = fixture.mActor.getCellRef().getFormKey();
     const auto player = ESM::FormKey::dynamic("player", 1);
     ObScript::RuntimeContext context;
@@ -37559,7 +37559,7 @@ TEST(OblivionWorldTest, TalkedToPcHistoryRestoresTrueFalseAndLegacyAbsenceWithou
     {
         PopulatedMigrationFixture fixture;
         auto& world = fixture.mWorld;
-        auto& scripts = *world.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(world);
         actor = fixture.mActor.getCellRef().getFormKey();
         const auto before = world.captureOblivionRuntimeState().serializeBinary();
         EXPECT_FALSE(scripts.hasTalkedToPlayer(actor));
@@ -37588,7 +37588,7 @@ TEST(OblivionWorldTest, TalkedToPcHistoryRestoresTrueFalseAndLegacyAbsenceWithou
     {
         PopulatedMigrationFixture fresh;
         auto& world = fresh.mWorld;
-        auto& scripts = *world.getOblivionScriptManager();
+        auto& scripts = *MWWorld::scriptHost(world);
         EXPECT_FALSE(scripts.hasTalkedToPlayer(actor));
         readNativeSnapshot(fresh, talked);
         ASSERT_NO_THROW(world.applyOblivionRuntimeState());
@@ -37611,7 +37611,7 @@ TEST(OblivionWorldTest, DispositionReadsLiveActorValuesAndCachesOnlyScriptQuerie
     PopulatedMigrationFixture fixture;
     auto& world = fixture.mWorld;
     ASSERT_TRUE(world.initializeOblivionNonPlayerActor(fixture.mActor, ESM4::ActorValueProcess::Active));
-    auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+    auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
     const auto actor = fixture.mActor.getCellRef().getFormKey();
     const auto setPersonality = [&](int value) {
         scripts->call("SetAV", ObScript::ReferenceValue{actor, {}},
@@ -37643,7 +37643,7 @@ TEST(OblivionWorldTest, DispositionConsumesPersistedModifiersAndKeepsUnavailable
     auto& world = fixture.mWorld;
     ASSERT_TRUE(world.initializeOblivionNonPlayerActor(fixture.mActor, ESM4::ActorValueProcess::Active));
     const auto actor = fixture.mActor.getCellRef().getFormKey();
-    auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+    auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
     scripts->call("SetAV", ObScript::ReferenceValue{actor, {}},
         {std::string("Personality"), std::int64_t(50)}, {}, {});
     auto state = world.captureOblivionRuntimeState();
@@ -37693,7 +37693,7 @@ TEST(OblivionWorldTest, DispositionUsesNativeSnamInsertionOrderForEqualFactionRe
     store.getWritable<ESM4::Npc>().insertStatic(targetNpc, targetBase);
     ASSERT_TRUE(world.initializeOblivionNonPlayerActor(fixture.mActor, ESM4::ActorValueProcess::Active));
     ASSERT_TRUE(world.initializeOblivionNonPlayerActor(target, ESM4::ActorValueProcess::Active));
-    auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+    auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
     for (const auto& actor : {sourceKey, targetKey})
         scripts->call("SetAV", ObScript::ReferenceValue{actor, {}},
             {std::string("Personality"), std::int64_t(50)}, {}, {});
@@ -37731,7 +37731,7 @@ TEST(OblivionWorldTest, DispositionUsesTheMutablePlayerRaceForReferencesSharingT
     const auto destination = target.getCellRef().getFormKey();
     ASSERT_TRUE(world.initializeOblivionNonPlayerActor(fixture.mActor, ESM4::ActorValueProcess::Active));
     ASSERT_TRUE(world.initializeOblivionNonPlayerActor(target, ESM4::ActorValueProcess::Active));
-    auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+    auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
     for (const auto& actor : {source, destination})
         scripts->call("SetAV", ObScript::ReferenceValue{actor, {}},
             {std::string("Personality"), std::int64_t(50)}, {}, {});
@@ -37756,7 +37756,7 @@ TEST(OblivionWorldTest, ModDispositionPublishesTypedPairsAndReturnsTheNativeFram
     auto& world = fixture.mWorld;
     ASSERT_TRUE(world.initializeOblivionNonPlayerActor(fixture.mActor, ESM4::ActorValueProcess::Active));
     const auto actor = fixture.mActor.getCellRef().getFormKey();
-    auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+    auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
     scripts->call("SetAV", ObScript::ReferenceValue{actor, {}},
         {std::string("Personality"), std::int64_t(50)}, {}, {});
     const auto modify = [&](int delta) {
@@ -37792,7 +37792,7 @@ TEST(OblivionWorldTest, ModDispositionZeroInsertionChangesTheNextClampAndRejects
     EXPECT_FALSE(world.modifyOblivionDisposition(actor, actor, 7));
     EXPECT_EQ(world.captureOblivionRuntimeState().serializeBinary(), before);
     ASSERT_TRUE(world.initializeOblivionNonPlayerActor(fixture.mActor, ESM4::ActorValueProcess::Active));
-    auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+    auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
     scripts->call("SetAV", ObScript::ReferenceValue{actor, {}},
         {std::string("Personality"), std::int64_t(50)}, {}, {});
     EXPECT_EQ(world.modifyOblivionDisposition(actor, actor, 0), 50);
@@ -37815,7 +37815,7 @@ TEST(OblivionWorldTest, CompiledDispositionReferenceLocalAndPlayerAliasSurviveRe
     native.mData.attribs = {50, 50, 50, 50, 50, 50, 50, 50};
     world.getStore().getWritable<ESM4::Npc>().insertStatic(native, native.mFormKey);
     ASSERT_TRUE(world.initializeOblivionPlayerActor());
-    auto& scripts = *world.getOblivionScriptManager();
+    auto& scripts = *MWWorld::scriptHost(world);
     const auto actor = fixture.mActor.getCellRef().getFormKey();
     EXPECT_FALSE(world.getOblivionCombatService()->findActorValues(actor));
     const auto player = ESM::FormKey::dynamic("player", 1);
@@ -37848,7 +37848,7 @@ TEST(OblivionWorldTest, DispositionScriptReferenceUsesTheResolvedCellParentBefor
     world.getStore().getWritable<ESM4::ActorCharacter>().insertStatic(reference, actor);
     world.getWorldModel().deregisterLiveCellRef(*fixture.mActor.mRef);
     ASSERT_TRUE(world.getWorldModel().getPtr(reference.mId).isEmpty());
-    auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+    auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
     EXPECT_EQ(ObScript::asInteger(scripts->call("GetDisposition", ObScript::ReferenceValue{actor, {}},
         {ObScript::ReferenceValue{ESM::FormKey::content("headless.esm", 1), {}}}, {}, {})), 0);
     EXPECT_FALSE(world.getOblivionCombatService()->findActorValues(actor));
@@ -37879,7 +37879,7 @@ TEST(OblivionWorldTest, FriendHitQueriesShareOrderedNativeStorageAcrossVmConditi
     EXPECT_EQ(world.getOblivionFriendHit(actor, actor), 0); // First match, including zero.
     EXPECT_EQ(world.getOblivionFriendHit(actor, target), 65535);
     EXPECT_EQ(world.getOblivionFriendHit(target, actor), 7);
-    auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+    auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
     EXPECT_EQ(ObScript::asInteger(scripts->call("GetFriendHit", ObScript::ReferenceValue{actor, {}},
         {ObScript::ReferenceValue{target, {}}}, {}, {})), 65535);
     ESM4::PackageCondition condition{};
@@ -37957,7 +37957,7 @@ TEST(OblivionWorldTest, FriendHitQueriesDoNotAllocateOwnersOrMaterializeColdActo
     cold.mParentKey = ESM::FormKey::content("headless.esm", 1);
     world.getStore().getWritable<ESM4::ActorCharacter>().insertStatic(cold, cold.mFormKey);
     const auto before = world.captureOblivionRuntimeState().serializeBinary();
-    auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+    auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
     EXPECT_EQ(world.getOblivionFriendHit(cold.mFormKey, actor), 0);
     EXPECT_EQ(ObScript::asInteger(scripts->call("GetFriendHit", ObScript::ReferenceValue{cold.mFormKey, {}},
         {ObScript::ReferenceValue{actor, {}}}, {}, {})), 0);
@@ -37972,7 +37972,7 @@ TEST(OblivionWorldTest, ScriptGetRestrainedReadsTheActorFlagAcrossRestore)
 {
     PopulatedMigrationFixture fixture;
     auto& world = fixture.mWorld;
-    auto* scripts = world.getOblivionScriptManager();
+    auto* scripts = MWWorld::scriptHost(world);
     ASSERT_TRUE(scripts);
     const auto key = fixture.mActor.getCellRef().getFormKey();
     const ObScript::ReferenceValue actor{ key, {} };
@@ -37996,7 +37996,7 @@ TEST(OblivionWorldTest, NativeFloatDispositionWritesShareSavedModifiersWithoutCh
     auto& world = fixture.mWorld;
     ASSERT_TRUE(world.initializeOblivionNonPlayerActor(fixture.mActor, ESM4::ActorValueProcess::Active));
     const auto actor = fixture.mActor.getCellRef().getFormKey();
-    auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+    auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
     scripts->call("SetAV", ObScript::ReferenceValue{actor, {}},
         {std::string("Personality"), std::int64_t(50)}, {}, {});
     const auto cached = [&] { return world.getOblivionCombatService()->cachedScriptDisposition(actor, actor); };
@@ -38902,7 +38902,7 @@ TEST(OblivionWorldTest, VampireScriptsAndDialogueUseSignedNativeIntegerAuthority
         ASSERT_TRUE(world.activateOblivionActor(*actor));
     }
     auto& combat = *world.getOblivionCombatService();
-    auto* scripts = world.getOblivionScriptManager(); ASSERT_TRUE(scripts);
+    auto* scripts = MWWorld::scriptHost(world); ASSERT_TRUE(scripts);
     auto& ai = *world.getOblivionAiService();
     const auto player = ESM::FormKey::dynamic("player", 1);
     ESM4::PackageCondition condition{};
@@ -39420,7 +39420,7 @@ TEST(OblivionWorldTest, NativeRecoveryQueriesShareDrawEquipmentAndScriptConditio
     world.getWorldModel().registerPtr(npc);
     world.getWorldModel().registerPtr(low);
     auto& combat = *world.getOblivionCombatService();
-    auto* scripts = world.getOblivionScriptManager();
+    auto* scripts = MWWorld::scriptHost(world);
     auto* ai = world.getOblivionAiService();
     ASSERT_NE(scripts, nullptr);
     ASSERT_NE(ai, nullptr);
@@ -39723,7 +39723,7 @@ TEST(OblivionWorldTest, NativeIdleSubjectlessReferenceUsesOppositeActorWithoutIn
     const auto actor = addNativeNpc(fixture, 0x801);
     world.getWorldModel().registerPtr(actor);
     ASSERT_TRUE(world.activateOblivionActor(actor));
-    auto* scripts = world.getOblivionScriptManager();
+    auto* scripts = MWWorld::scriptHost(world);
     auto* ai = world.getOblivionAiService();
     ASSERT_NE(scripts, nullptr);
     ASSERT_NE(ai, nullptr);

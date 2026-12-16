@@ -11,7 +11,7 @@
 #include <apps/openmw/mwworld/oblivionactorstats.hpp>
 #include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/oblivionhealthability.hpp>
-#include <apps/openmw/mwworld/oblivionscriptmanager.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/oblivionspelloverrides.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/scene.hpp>
@@ -191,8 +191,8 @@ namespace MWWorld
             {
                 const auto* activeLife = mOblivionCombat->findActorLife(key);
                 const bool alive = activeLife && activeLife->mPhase == ESM4::ActorLifePhase::Alive;
-                if (mOblivionScriptManager)
-                    mOblivionScriptManager->updateCreatureWaterHealing(actor, alive);
+                if (mScriptRuntime)
+                    MWWorld::scriptHost(*this)->updateCreatureWaterHealing(actor, alive);
                 const auto* state = mOblivionCombat->findActorValues(key);
                 const auto damage = static_cast<std::size_t>(ESM4::ActorValueModifier::Damage);
                 if (state && alive)
@@ -240,9 +240,9 @@ namespace MWWorld
                 }
             }
             if (player && !getGodModeState() && !actor.getClass().getCreatureStats(actor).isDead()
-                && duration > 0 && mOblivionScriptManager)
+                && duration > 0 && mScriptRuntime)
             {
-                for (const auto& spellKey : mOblivionScriptManager->playerScriptedAbilities())
+                for (const auto& spellKey : MWWorld::scriptHost(*this)->playerScriptedAbilities())
                 {
                     const auto* spell = mStore.search<ESM4::Spell>(spellKey);
                     if (!spell || !isOblivionFatigueDamageAbility(*spell))

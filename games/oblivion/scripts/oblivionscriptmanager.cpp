@@ -1,24 +1,24 @@
-#include "oblivionscriptmanager.hpp"
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 
-#include "../mwmechanics/oblivionmelee.hpp"
-#include "../mwmechanics/oblivionplayerhostility.hpp"
-#include "oblivionquestguidance.hpp"
+#include <apps/openmw/mwmechanics/oblivionmelee.hpp>
+#include <apps/openmw/mwmechanics/oblivionplayerhostility.hpp>
+#include <apps/openmw/mwworld/oblivionquestguidance.hpp>
 
 #include <components/settings/values.hpp>
 #include <components/esm4/aiconditions.hpp>
 #include <components/esm4/cellcondition.hpp>
-#include "oblivionactorstats.hpp"
-#include "oblivionhealthability.hpp"
+#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <apps/openmw/mwworld/oblivionhealthability.hpp>
 
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/loadench.hpp>
-#include "oblivioninteraction.hpp"
-#include "oblivionlevelled.hpp"
-#include "obliviongate.hpp"
-#include "oblivionmaptravel.hpp"
+#include <apps/openmw/mwworld/oblivioninteraction.hpp>
+#include <apps/openmw/mwworld/oblivionlevelled.hpp>
+#include <apps/openmw/mwworld/obliviongate.hpp>
+#include <apps/openmw/mwworld/oblivionmaptravel.hpp>
 #include <components/esm4/loadlvli.hpp>
-#include "oblivioncharactergen.hpp"
-#include "obliviondooranimation.hpp"
+#include <apps/openmw/mwworld/oblivioncharactergen.hpp>
+#include <apps/openmw/mwworld/obliviondooranimation.hpp>
 #include <components/esm4/observation.hpp>
 #include <components/esm4/scriptreferenceangle.hpp>
 #include <components/esm4/playerfencing.hpp>
@@ -32,8 +32,8 @@
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadskil.hpp>
 #include <components/misc/resourcehelpers.hpp>
-#include "oblivioncombatmagic.hpp"
-#include "oblivionspelloverrides.hpp"
+#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <apps/openmw/mwworld/oblivionspelloverrides.hpp>
 
 #include <algorithm>
 #include <array>
@@ -98,38 +98,38 @@
 #include <components/vfs/manager.hpp>
 #include <components/vfs/recursivedirectoryiterator.hpp>
 
-#include "../mwbase/dialoguemanager.hpp"
-#include "../mwbase/environment.hpp"
-#include "../mwbase/inputmanager.hpp"
-#include "../mwbase/luamanager.hpp"
-#include "../mwbase/mechanicsmanager.hpp"
-#include "../mwbase/soundmanager.hpp"
-#include "../mwbase/statemanager.hpp"
-#include "../mwbase/windowmanager.hpp"
-#include "../mwmechanics/oblivionai.hpp"
-#include "../mwmechanics/oblivionscriptlos.hpp"
-#include "../mwmechanics/oblivioncombat.hpp"
-#include "../mwmechanics/oblivionidle.hpp"
-#include "../mwgui/mode.hpp"
-#include "../mwmechanics/npcstats.hpp"
-#include "../mwphysics/physicssystem.hpp"
-#include "../mwrender/esm4npcanimation.hpp"
-#include "../mwrender/postprocessor.hpp"
-#include "../mwrender/renderingmanager.hpp"
-#include "../mwrender/oblivioneffectshader.hpp"
-#include "oblivionvisualability.hpp"
-#include "../mwsound/sound.hpp"
-#include "action.hpp"
-#include "oblivionanimatedreference.hpp"
-#include "class.hpp"
-#include "containerstore.hpp"
-#include "esmstore.hpp"
-#include "globals.hpp"
-#include "globalvariablename.hpp"
-#include "oblivionprofileservices.hpp"
-#include "scene.hpp"
-#include "worldimp.hpp"
-#include "weather.hpp"
+#include <apps/openmw/mwbase/dialoguemanager.hpp>
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/inputmanager.hpp>
+#include <apps/openmw/mwbase/luamanager.hpp>
+#include <apps/openmw/mwbase/mechanicsmanager.hpp>
+#include <apps/openmw/mwbase/soundmanager.hpp>
+#include <apps/openmw/mwbase/statemanager.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
+#include <apps/openmw/mwmechanics/oblivionai.hpp>
+#include <apps/openmw/mwmechanics/oblivionscriptlos.hpp>
+#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <apps/openmw/mwmechanics/oblivionidle.hpp>
+#include <apps/openmw/mwgui/mode.hpp>
+#include <apps/openmw/mwmechanics/npcstats.hpp>
+#include <apps/openmw/mwphysics/physicssystem.hpp>
+#include <apps/openmw/mwrender/esm4npcanimation.hpp>
+#include <apps/openmw/mwrender/postprocessor.hpp>
+#include <apps/openmw/mwrender/renderingmanager.hpp>
+#include <apps/openmw/mwrender/oblivioneffectshader.hpp>
+#include <apps/openmw/mwworld/oblivionvisualability.hpp>
+#include <apps/openmw/mwsound/sound.hpp>
+#include <apps/openmw/mwworld/action.hpp>
+#include <apps/openmw/mwworld/oblivionanimatedreference.hpp>
+#include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/containerstore.hpp>
+#include <apps/openmw/mwworld/esmstore.hpp>
+#include <apps/openmw/mwworld/globals.hpp>
+#include <apps/openmw/mwworld/globalvariablename.hpp>
+#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
+#include <apps/openmw/mwworld/scene.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
+#include <apps/openmw/mwworld/weather.hpp>
 
 namespace MWWorld
 {
@@ -1831,7 +1831,7 @@ namespace MWWorld
             else ++it;
     }
 
-    struct OblivionScriptManager::PreparedItemScriptTransfer::Data
+    struct OblivionScriptManager::ItemTransfer::Data
     {
         OblivionScriptManager* mOwner;
         std::weak_ptr<const char> mIdentity;
@@ -1842,11 +1842,11 @@ namespace MWWorld
         bool mConsumed = false;
     };
 
-    OblivionScriptManager::PreparedItemScriptTransfer::PreparedItemScriptTransfer(std::unique_ptr<Data> data)
+    OblivionScriptManager::ItemTransfer::ItemTransfer(std::unique_ptr<Data> data)
         : mData(std::move(data)) {}
-    OblivionScriptManager::PreparedItemScriptTransfer::~PreparedItemScriptTransfer() = default;
+    OblivionScriptManager::ItemTransfer::~ItemTransfer() = default;
 
-    bool OblivionScriptManager::PreparedItemScriptTransfer::isValid() const noexcept
+    bool OblivionScriptManager::ItemTransfer::isValid() const noexcept
     {
         if (!mData || mData->mConsumed || mData->mIdentity.expired()) return false;
         const auto& d = *mData;
@@ -1862,7 +1862,7 @@ namespace MWWorld
             && found->second.mOnLoadFired == d.mExpected.mOnLoadFired;
     }
 
-    bool OblivionScriptManager::PreparedItemScriptTransfer::commit() noexcept
+    bool OblivionScriptManager::ItemTransfer::commit() noexcept
     {
         if (!isValid()) return false;
         auto& d = *mData;
@@ -1888,7 +1888,7 @@ namespace MWWorld
         if (program == mBaseScripts.end() || (!hasInventoryAddEvent(base) && !hasStatelessInventoryEvents(base)
                 && !hasMiscInventoryFrameEvent(base)))
             throw std::invalid_argument("item script transfer requires a supported inventory lifecycle");
-        auto data = std::make_unique<PreparedItemScriptTransfer::Data>();
+        auto data = std::make_unique<ItemTransfer::Data>();
         data->mOwner = this;
         data->mSource = {program->second->mUnit.serialize(), from};
         data->mTarget = {program->second->mUnit.serialize(), to};
@@ -1908,7 +1908,7 @@ namespace MWWorld
         data->mPrepared.emplace(data->mTarget, data->mExpected);
         if (!mItemTransferIdentity) mItemTransferIdentity = std::make_shared<const char>();
         data->mIdentity = mItemTransferIdentity;
-        return std::unique_ptr<PreparedItemScriptTransfer>(new PreparedItemScriptTransfer(std::move(data)));
+        return std::unique_ptr<PreparedItemScriptTransfer>(new ItemTransfer(std::move(data)));
     }
 
     OblivionScriptManager::ScopedReferenceQueries::ScopedReferenceQueries(OblivionScriptManager& owner)
@@ -7001,4 +7001,14 @@ namespace MWWorld
             Log(Debug::Error) << "Failed to replace Oblivion runtime report " << mReportPath << ": "
                               << error.message();
     }
+}
+
+MWWorld::OblivionScriptManager* MWWorld::scriptHost(World& world)
+{
+    return static_cast<OblivionScriptManager*>(world.getScriptRuntime());
+}
+
+const MWWorld::OblivionScriptManager* MWWorld::scriptHost(const World& world)
+{
+    return static_cast<const OblivionScriptManager*>(world.getScriptRuntime());
 }

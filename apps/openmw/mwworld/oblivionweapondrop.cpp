@@ -6,7 +6,7 @@
 #include "inventorystore.hpp"
 #include "oblivionownership.hpp"
 #include "oblivionprofileservices.hpp"
-#include "oblivionscriptmanager.hpp"
+#include "scriptruntime.hpp"
 #include "class.hpp"
 #include "../mwbase/environment.hpp"
 #include "../mwbase/luamanager.hpp"
@@ -764,10 +764,10 @@ namespace MWWorld
             // associated bound/enchantment effects retain their own policies.
             const auto base = mStore.get<Record>().findFormKey(sourceId);
             const bool transferMiscScript = std::is_same_v<Record, ESM4::MiscItem> && base
-                && !item.getCellRef().getNativeScriptOwner().isNull() && mOblivionScriptManager
-                && mOblivionScriptManager->hasInventoryAddEvent(*base);
+                && !item.getCellRef().getNativeScriptOwner().isNull() && mScriptRuntime
+                && mScriptRuntime->hasInventoryAddEvent(*base);
             const bool transferScript = transferMiscScript || ((isArmor || isWeapon || isBook) && !script().isZeroOrUnset() && base
-                && mOblivionScriptManager && mOblivionScriptManager->hasStatelessInventoryEvents(*base));
+                && mScriptRuntime && mScriptRuntime->hasStatelessInventoryEvents(*base));
             const auto questItem = [&] {
                 if constexpr (isWeapon || isAmmunition || std::is_same_v<Record, ESM4::MiscItem>)
                     return isOblivionQuestInventoryItem(*this, *baseDefinition);
@@ -803,9 +803,9 @@ namespace MWWorld
             auto keys = prepareOblivionDynamicReferenceKey();
             const std::weak_ptr<const char> identity = mOblivionDynamicReferenceIdentity;
             const CellRef sourceBefore = item.getCellRef();
-            std::unique_ptr<OblivionScriptManager::PreparedItemScriptTransfer> scriptTransfer;
+            std::unique_ptr<ScriptRuntime::PreparedItemScriptTransfer> scriptTransfer;
             if (transferScript)
-                scriptTransfer = mOblivionScriptManager->prepareItemScriptTransfer(*base,
+                scriptTransfer = mScriptRuntime->prepareItemScriptTransfer(*base,
                     sourceBefore.getNativeScriptOwner(), keys->key(), sourceBefore.getNativeScriptOwner().isNull());
             if constexpr (!isWeapon && !isArmor)
                 if (sourceBefore.getNativeItemCondition() || (!isLight && sourceBefore.getCharge() >= 0))
@@ -1033,7 +1033,7 @@ namespace MWWorld
             if (identity.expired() || getPlayerPtr() != actor) return dropped;
             if (mSnapshots.mActive) mSnapshots.mActive->mPlayer.mInventory = captureOblivionInventory(actor);
             if (transferMiscScript)
-                mOblivionScriptManager->dispatchObjectEvent(dropped, "ondrop", actor);
+                mScriptRuntime->dispatchObjectEvent(dropped, "ondrop", actor);
             if (identity.expired() || getPlayerPtr() != actor) return dropped;
             MWBase::Environment::get().getLuaManager()->objectPlaced(dropped, actor, position.asVec3(), rotation);
             return dropped;

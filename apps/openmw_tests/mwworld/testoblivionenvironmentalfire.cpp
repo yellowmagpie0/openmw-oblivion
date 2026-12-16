@@ -5,7 +5,7 @@
 #include "apps/openmw/mwmechanics/oblivioncombat.hpp"
 #include "apps/openmw/mwworld/oblivionactorstats.hpp"
 #include "apps/openmw/mwworld/oblivioncombatmagic.hpp"
-#include "apps/openmw/mwworld/oblivionscriptmanager.hpp"
+#include "games/oblivion/scripts/oblivionscriptmanager.hpp"
 #include "apps/openmw/mwworld/player.hpp"
 
 #include <components/esm4/runtimestate.hpp>

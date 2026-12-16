@@ -8,7 +8,7 @@
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwmechanics/oblivionmelee.hpp>
 #include <apps/openmw/mwworld/oblivionactorupdatesettings.hpp>
-#include <apps/openmw/mwworld/oblivionscriptmanager.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/debug/debuglog.hpp>
 
@@ -129,7 +129,7 @@ namespace Oblivion
                 auto* ai = mWorld.getOblivionAiService();
                 if (aiActive && ai)
                     ai->updateUnloaded(duration);
-                if (auto* scripts = mWorld.getOblivionScriptManager())
+                if (auto* scripts = MWWorld::scriptHost(mWorld))
                     mQueries.emplace(*scripts);
                 if (aiActive && ai)
                 {
@@ -224,7 +224,7 @@ namespace Oblivion
             std::optional<MWWorld::Ptr> lookTarget(const MWWorld::Ptr& ptr) const
             {
                 if (ptr.getClass().getType() == ESM::REC_NPC_4 || ptr.getClass().getType() == ESM::REC_CREA4)
-                    if (const auto* scripts = mWorld.getOblivionScriptManager())
+                    if (const auto* scripts = MWWorld::scriptHost(mWorld))
                         return scripts->scriptedLookTarget(ptr);
                 return std::nullopt;
             }

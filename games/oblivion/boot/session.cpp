@@ -26,7 +26,7 @@
 #include <apps/openmw/mwsound/constants.hpp>
 #include <apps/openmw/mwworld/datetimemanager.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
-#include <apps/openmw/mwworld/oblivionscriptmanager.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm4/observation.hpp>
 #include <games/oblivion/ui/oblivionui.hpp>
@@ -179,7 +179,7 @@ namespace Oblivion
 
         void runScripts(MWWorld::World& world, MWScript::ScriptManager&, float dt) override
         {
-            if (auto* scripts = world.getOblivionScriptManager())
+            if (auto* scripts = MWWorld::scriptHost(world))
                 scripts->runPhase(dt);
         }
 

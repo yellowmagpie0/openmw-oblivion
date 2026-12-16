@@ -26,7 +26,7 @@
 #include "../mwmechanics/oblivioncombat.hpp"
 
 #include "class.hpp"
-#include "oblivionscriptmanager.hpp"
+#include "scriptruntime.hpp"
 #include "obliviontrespass.hpp"
 #include "worldimp.hpp"
 #include "worldspaceutils.hpp"
@@ -107,7 +107,7 @@ namespace MWWorld
         }
 
         ESM4::NativeConditionEvaluationContext questConditionContext(
-            const MWBase::World& world, const OblivionScriptManager& scripts)
+            const MWBase::World& world, const ScriptRuntime& scripts)
         {
             ESM4::NativeConditionEvaluationContext context;
             const auto player = world.getPlayerConstPtr();
@@ -231,14 +231,14 @@ namespace MWWorld
 
     using namespace QuestProjection;
 
-    bool isOblivionQuestFinished(const World& world, const OblivionScriptManager& scripts,
+    bool isOblivionQuestFinished(const World& world, const ScriptRuntime& scripts,
         const ESM4::Quest& quest, const ESM4::RuntimeQuestState& state)
     {
         return projectQuest(quest, state, questConditionContext(world, scripts)).mFinished;
     }
 
     std::optional<ESM4::RuntimeQuestJournalStage> evaluateOblivionStageEntries(World& world,
-        const OblivionScriptManager& scripts, const ESM4::Quest& quest, int stage, std::vector<std::uint32_t>& eligible)
+        const ScriptRuntime& scripts, const ESM4::Quest& quest, int stage, std::vector<std::uint32_t>& eligible)
     {
         const auto context = questConditionContext(world, scripts);
         const auto* ai = world.getOblivionAiService();
