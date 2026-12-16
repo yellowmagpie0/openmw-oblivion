@@ -6,6 +6,7 @@
 #include <apps/openmw/mwrender/localmap.hpp>
 #include <apps/openmw/mwgui/localmapview.hpp>
 #include <apps/openmw/mwgui/quickkeyresources.hpp>
+#include <games/oblivion/ui/windows.hpp>
 #include <apps/openmw/mwrender/vismask.hpp>
 #include <apps/openmw/mwclass/static.hpp>
 #include <apps/openmw/mwworld/livecellref.hpp>
@@ -505,13 +506,13 @@ TEST(QuickKeyResourcesTest, FramesPreserveAuthoredTexturesAndUseTheNativeFallbac
         {VFS::Path::NormalizedView("textures/menu_icon_select_magic.dds"), &file}});
     const std::string original = "textures\\menu_icon_select_magic.dds";
     const std::string absent = "textures\\menu_icon_select_magic_magic.dds";
-    EXPECT_EQ(MWGui::QuickKeyResources::frame(original, ESM::GameProfile::Oblivion, *vfs), original);
-    EXPECT_EQ(MWGui::QuickKeyResources::frame(absent, ESM::GameProfile::Oblivion, *vfs),
+    EXPECT_EQ(MWGui::QuickKeyResources::frame(original, Oblivion::sItemFrameFallback, *vfs), original);
+    EXPECT_EQ(MWGui::QuickKeyResources::frame(absent, Oblivion::sItemFrameFallback, *vfs),
         "textures/omw_menu_icon_active.dds");
-    EXPECT_EQ(MWGui::QuickKeyResources::frame(absent, ESM::GameProfile::Morrowind, *vfs), absent);
-    EXPECT_TRUE(MWGui::QuickKeyResources::frame({}, ESM::GameProfile::Oblivion, *vfs).empty());
+    EXPECT_EQ(MWGui::QuickKeyResources::frame(absent, {}, *vfs), absent);
+    EXPECT_TRUE(MWGui::QuickKeyResources::frame({}, Oblivion::sItemFrameFallback, *vfs).empty());
     VFS::Manager empty;
-    EXPECT_EQ(MWGui::QuickKeyResources::frame(absent, ESM::GameProfile::Oblivion, empty), absent);
+    EXPECT_EQ(MWGui::QuickKeyResources::frame(absent, Oblivion::sItemFrameFallback, empty), absent);
 }
 
 TEST(QuickKeyResourcesTest, InventoryIconsShareTheWidgetDefaultAndDdsCorrection)

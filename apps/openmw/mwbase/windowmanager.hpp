@@ -15,6 +15,7 @@
 #include "../mwgui/mode.hpp"
 
 #include <components/sdlutil/events.hpp>
+#include <components/vfs/pathutil.hpp>
 
 namespace ESM
 {
@@ -106,6 +107,8 @@ namespace MWBase
     /// \brief Interface for widnow manager (implemented in MWGui)
     class WindowManager : public SDLUtil::WindowListener
     {
+        VFS::Path::Normalized mItemFrameFallback;
+
         WindowManager(const WindowManager&);
         ///< not implemented
 
@@ -116,6 +119,9 @@ namespace MWBase
         typedef std::vector<int> SkillList;
 
         WindowManager() {}
+
+        VFS::Path::NormalizedView itemFrameFallback() const { return mItemFrameFallback; }
+        void setItemFrameFallback(VFS::Path::NormalizedView path) { mItemFrameFallback = VFS::Path::Normalized(path); }
 
         virtual ~WindowManager() = default;
 

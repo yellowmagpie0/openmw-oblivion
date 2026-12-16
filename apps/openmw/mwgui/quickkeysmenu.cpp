@@ -42,7 +42,7 @@ namespace
     {
         const auto& environment = MWBase::Environment::get();
         const auto frame = MWGui::QuickKeyResources::frame(original,
-            environment.getWorld()->getGameProfile(), *environment.getResourceSystem()->getVFS());
+            environment.getWindowManager()->itemFrameFallback(), *environment.getResourceSystem()->getVFS());
         const auto* texture = MyGUI::RenderManager::getInstance().getTexture(frame);
         const float scale = texture ? texture->getHeight() / 64.f : 1.f;
         const int diameter = static_cast<int>(44 * scale);

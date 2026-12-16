@@ -11,7 +11,7 @@
 #include <components/vfs/manager.hpp>
 
 #include "../mwbase/environment.hpp"
-#include "../mwbase/world.hpp"
+#include "../mwbase/windowmanager.hpp"
 
 #include "../mwworld/class.hpp"
 
@@ -181,7 +181,7 @@ namespace MWGui
         bool fallbackFrame = false;
         const auto& environment = MWBase::Environment::get();
         const auto resolvedFrame = QuickKeyResources::frame(backgroundTex,
-            environment.getWorld()->getGameProfile(), *environment.getResourceSystem()->getVFS());
+            environment.getWindowManager()->itemFrameFallback(), *environment.getResourceSystem()->getVFS());
         fallbackFrame = resolvedFrame != backgroundTex;
         backgroundTex = resolvedFrame;
         if (mFrame)

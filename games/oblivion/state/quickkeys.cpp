@@ -1,4 +1,5 @@
 #include "quickkeys.hpp"
+#include "../ui/windows.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/world.hpp>
@@ -26,10 +27,9 @@ namespace Oblivion
         const auto& environment = MWBase::Environment::get();
         const auto& content = environment.getWorld()->getStore();
         const auto& vfs = *environment.getResourceSystem()->getVFS();
-        constexpr auto profile = ESM::GameProfile::Oblivion;
         std::set<std::string> textures;
         const auto addFrame = [&](const std::string& name) {
-            textures.insert(MWGui::QuickKeyResources::frame(name, profile, vfs));
+            textures.insert(MWGui::QuickKeyResources::frame(name, sItemFrameFallback, vfs));
         };
         const auto addItem = [&](const ESM::RefId& id, ESM::QuickKeys::Type type) {
             if (id.empty() || !content.findForRestore(id, incoming))

@@ -86,6 +86,7 @@ namespace Oblivion
         keys.mSpellUnavailable = "Spell hotkeys are not available yet. Select this spell from the magic menu.";
         keys.mAssignItem = [&world](const ESM::RefId& id, int slot) { return world.oblivionSetPlayerHotkey(id, slot); };
         keys.mReconcile = [&world](ESM::QuickKeys& saved) { return reconcile(world, saved); };
+        windows.setItemFrameFallback(sItemFrameFallback);
         windows.configure(std::move(ui));
     }
 }

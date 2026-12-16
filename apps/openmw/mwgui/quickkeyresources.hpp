@@ -4,7 +4,6 @@
 #include <string>
 
 #include <components/debug/debuglog.hpp>
-#include <components/esm/gameprofile.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <components/vfs/manager.hpp>
 
@@ -25,10 +24,9 @@ namespace MWGui::QuickKeyResources
         return result;
     }
 
-    inline std::string frame(std::string name, ESM::GameProfile profile, const VFS::Manager& vfs)
+    inline std::string frame(std::string name, VFS::Path::NormalizedView fallback, const VFS::Manager& vfs)
     {
-        constexpr VFS::Path::NormalizedView fallback("textures/omw_menu_icon_active.dds");
-        if (!name.empty() && profile == ESM::GameProfile::Oblivion
+        if (!name.empty() && !fallback.empty()
             && !vfs.exists(VFS::Path::Normalized(name)) && vfs.exists(fallback))
             return std::string(fallback.value());
         return name;
