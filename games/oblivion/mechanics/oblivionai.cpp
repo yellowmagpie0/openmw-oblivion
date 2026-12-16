@@ -80,7 +80,7 @@
 #include <components/esm4/runtimereferences.hpp>
 #include <components/esm4/loadwthr.hpp>
 
-#include <apps/openmw/mwworld/obliviondooranimation.hpp>
+#include <games/oblivion/scene/obliviondooranimation.hpp>
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>

@@ -1,6 +1,9 @@
 #pragma once
 
 #include "scene.hpp"
+#include "doorstate.hpp"
+
+#include <optional>
 
 #include <components/vfs/pathutil.hpp>
 
@@ -25,6 +28,7 @@ namespace MWWorld
             const DetourNavigator::UpdateGuard*) = nullptr;
         void (*mRefreshPathgrid)(World&, DetourNavigator::Navigator&, const Scene::CellStoreCollection&,
             const ESM::FormKey&) = nullptr;
+        bool (*mAnimateDoor)(World&, const Ptr&, std::optional<DoorState>) = nullptr;
         bool mLimitInteriorDrop = false;
     };
 }

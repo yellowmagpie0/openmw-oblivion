@@ -1,4 +1,5 @@
 #include "rules.hpp"
+#include "obliviondooranimation.hpp"
 
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
@@ -159,6 +160,16 @@ namespace Oblivion
             .mLoadPathgrid = &loadPathgrid,
             .mUnloadPathgrid = &unloadPathgrid,
             .mRefreshPathgrid = &refreshPathgrid,
+            .mAnimateDoor = [](World& world, const Ptr& door, std::optional<DoorState> state) {
+                if (!state)
+                {
+                    const auto current = oblivionAnimatedDoorState(world, door);
+                    if (!current)
+                        return false;
+                    state = *current <= 2 ? DoorState::Closing : DoorState::Opening;
+                }
+                return playOblivionDoorAnimation(world, door, *state);
+            },
             .mLimitInteriorDrop = true,
         };
         return rules;

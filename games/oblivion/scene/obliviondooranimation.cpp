@@ -1,11 +1,11 @@
 #include "obliviondooranimation.hpp"
 
-#include "worldimp.hpp"
-#include "class.hpp"
-#include "scriptruntime.hpp"
-#include "../mwbase/environment.hpp"
-#include "../mwbase/mechanicsmanager.hpp"
-#include "../mwrender/animation.hpp"
+#include "apps/openmw/mwworld/worldimp.hpp"
+#include "apps/openmw/mwworld/class.hpp"
+#include "apps/openmw/mwworld/scriptruntime.hpp"
+#include "apps/openmw/mwbase/environment.hpp"
+#include "apps/openmw/mwbase/mechanicsmanager.hpp"
+#include "apps/openmw/mwrender/animation.hpp"
 
 #include <components/misc/strings/algorithm.hpp>
 #include <cmath>

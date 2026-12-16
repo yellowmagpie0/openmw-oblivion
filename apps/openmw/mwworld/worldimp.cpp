@@ -28,7 +28,7 @@
 #include "customdata.hpp"
 #include "oblivionweapondrop.hpp"
 #include "oblivionownership.hpp"
-#include "obliviondooranimation.hpp"
+#include "scenerules.hpp"
 #include "oblivionlevelled.hpp"
 #include "oblivionspawn.hpp"
 #include <components/esm4/loadlvlc.hpp>
@@ -4007,15 +4007,12 @@ namespace MWWorld
 
     void World::activateDoor(const MWWorld::Ptr& door)
     {
-        if (const auto animated = oblivionAnimatedDoorState(*this, door))
+        if (const auto* rules = mContentSetup.mScene;
+            rules && rules->mAnimateDoor && rules->mAnimateDoor(*this, door, std::nullopt))
         {
-            const auto next = *animated <= 2 ? DoorState::Closing : DoorState::Opening;
-            if (playOblivionDoorAnimation(*this, door, next))
-            {
-                door.getClass().setDoorState(door, DoorState::Idle);
-                mDoorStates.erase(door);
-                return;
-            }
+            door.getClass().setDoorState(door, DoorState::Idle);
+            mDoorStates.erase(door);
+            return;
         }
         auto state = door.getClass().getDoorState(door);
         switch (state)
@@ -4040,7 +4037,8 @@ namespace MWWorld
 
     void World::activateDoor(const Ptr& door, MWWorld::DoorState state)
     {
-        if (playOblivionDoorAnimation(*this, door, state))
+        if (const auto* rules = mContentSetup.mScene;
+            rules && rules->mAnimateDoor && rules->mAnimateDoor(*this, door, state))
         {
             door.getClass().setDoorState(door, DoorState::Idle);
             mDoorStates.erase(door);

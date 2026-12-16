@@ -2,7 +2,7 @@
 #define OPENMW_MWWORLD_OBLIVIONDOORANIMATION_HPP
 
 #include <optional>
-#include "doorstate.hpp"
+#include <apps/openmw/mwworld/doorstate.hpp>
 
 namespace MWWorld
 {

@@ -84,7 +84,7 @@ add_openmw_dir (mwworld
     store esmstore fallback actionrepair actionsoulgem livecellref actiondoor
     contentloader esmloader actiontrap cellreflist cellref weather projectilemanager
     cellpreloader datetimemanager groundcoverstore magiceffects cell ptrregistry
-    positioncellgrid obliviongate oblivionlevelled oblivionenablestate oblivionactorstats obliviondooranimation oblivionskilltraining oblivioncombatmagic oblivionmiscconsumables oblivioncombatdata oblivionprofileservices oblivioninteraction oblivionquestguidance oblivionmaptravel worldspaceutils
+    positioncellgrid obliviongate oblivionlevelled oblivionenablestate oblivionactorstats oblivionskilltraining oblivioncombatmagic oblivionmiscconsumables oblivioncombatdata oblivionprofileservices oblivioninteraction oblivionquestguidance oblivionmaptravel worldspaceutils
     )
 
 add_openmw_dir (mwphysics

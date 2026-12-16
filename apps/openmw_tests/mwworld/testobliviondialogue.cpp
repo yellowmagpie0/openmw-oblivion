@@ -58,7 +58,7 @@
 #include <components/esm3/loadrace.hpp>
 #include <components/esm3/loadclas.hpp>
 #include "games/oblivion/mechanics/oblivioncharactergen.hpp"
-#include "apps/openmw/mwworld/obliviondooranimation.hpp"
+#include "games/oblivion/scene/obliviondooranimation.hpp"
 #include "apps/openmw/mwworld/oblivionownership.hpp"
 #include "apps/openmw/mwworld/obliviongate.hpp"
 #include <components/esm4/loadwrld.hpp>

@@ -14,7 +14,7 @@
 #include <apps/openmw/mwworld/oblivionlevelled.hpp>
 #include <apps/openmw/mwworld/oblivionownership.hpp>
 #include <apps/openmw/mwworld/oblivionprofileservices.hpp>
-#include <apps/openmw/mwworld/obliviondooranimation.hpp>
+#include <games/oblivion/scene/obliviondooranimation.hpp>
 #include <games/oblivion/mechanics/oblivioncharactergen.hpp>
 #include <apps/openmw/mwworld/oblivionweapondrop.hpp>
 #include <apps/openmw/mwworld/oblivioninteraction.hpp>
