@@ -106,3 +106,9 @@ The ceremony verifier passed for harrow03 Altar and Flee with the sermon, portal
 Bendu fought through the living quarters and turned the handle. The standard escape check rejected Daylight because it requires Jeelius at the lake. The local longescape.py checked his survival, AI door history, the stage 70 journal, one taken book, the key flag, the wall and both event sequences. In Quarters, Rested and Bunks (live snapshots 16, 24, 82), Jeelius had passed 022c36, 022dce and 01e900 respectively. His reference still pointed into the cave in Bunks while his AI was already outside. In Rear and Daylight (154, 155) both placed him alive in 0153b8 after door 02c3fb.
 
 Resume at rescue04 Daylight (`e1a0f9185b57b87de0a0084dbbf6996d63c136d656b9ac2cc36516e5f0353352`). Return the book to Martin at Cloud Ruler Temple.
+
+## Return to Martin
+
+Fast travelled from Lake Arrius, spoke to Jauffre on the steps and found Martin reading in the Great Hall. The local great_hall.py copy of verify_martin_xarxes.py uses cell 0313ae and omits the east wing door event. It passed with rescue04 GreatHall, Delivered and console.log. The single book and its inventory script were retired, the desk copy appeared and Fame rose once to six. Jeelius survived. Dagon Shrine completed and Spies started.
+
+Resume at rescue04 Delivered (`e32fbd982f12c6ae75ed7949f57dcd1a84404d04cbc8d1458fc280ba53c441d2`). Ask Jauffre about Spies, MQ07 stage 10.
