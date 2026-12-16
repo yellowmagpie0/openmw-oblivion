@@ -40,4 +40,13 @@ Savlian led the counterattack to stage 70. At siege01 WestRoof (`386e906261b78a9
 
 plaza01/verification.json passed 2,494 engine tests on fingerprint `dee7930ca4cc3334b352ffbbb3c45235ba7c8f4c57293747ee2a8efdf86536df`. The patched plaza02 load differed from WestRoof by 21 pending lock flags. The Sixth save then had one living 07200e and five dead attackers. Bendu climbed the west ramp and defeated the Dremora, advancing to 80 once. Zero errors, pending or unsupported events. Local verify_plaza.py checked all six deaths, stage persistence and no reselection or repeated event in plaza03 ClearReload. The Cleared and fresh load snapshots matched with references compared by key.
 
-Resume from plaza02 Cleared (`49b83007ecc362331f956eaefcc85cd181333748bf28b7cd873fd7bd68535764`). Speak to Savlian and enter the chapel for Martin.
+Resumed from plaza02 Cleared (`49b83007ecc362331f956eaefcc85cd181333748bf28b7cd873fd7bd68535764`).
+
+## Martin and Cloud Ruler Temple
+
+Savlian announced the plaza victory. Bendu recruited Martin in the chapel (01e8d7), then spoke to Savlian again to finish the siege. plaza03 SiegeWon matched the fresh martin01 load, including Martin following the player (01e8d8). The two left through the city gate and used map travel to Weynon Priory. Eronor’s warning completed Find the Heir. Jauffre survived the attack, reached the secret room and reported the amulet stolen. All three reached Cloud Ruler Temple by map travel.
+
+- verify_cloud_ruler_arrival.py passed on Apron. Cyrus opened the gates and stages 35, 36, 40–45 ran with six OneHandCheer calls. The Reception save request waited on Martin’s dialogue, so the stage 45 checkpoint and instrumented formation audit are not claimed. The save shows stage 100, including the intervening stages. Siege stage 95 fired late but its completed stage remained 100.
+- Bendu deferred Blades membership and asked Jauffre about the amulet. verify_path_of_dawn_briefing.py passed its save checks on martin01 Dawn and dawn01 DawnReload. Fresh load matched except for 494 pending lock flags. Both plaza03 and martin01 ended with zero errors, pending or unsupported events.
+
+Resume from martin01 Dawn (`5030926ce41feb0425e304a2b2dced006c8431a58a4e8ad2f2d32ee92fc434f7`). The Path of Dawn 01e727 is at 20. Find Baurus at Luther Broad’s in the Elven Gardens District. Local index.html has 45 scenes through the briefing.
