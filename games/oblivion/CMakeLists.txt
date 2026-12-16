@@ -11,6 +11,7 @@ if (BUILD_OPENMW OR BUILD_OPENMW_TESTS)
         boot/session.cpp
         scripts/phase.cpp
         state/nativeloadtransaction.cpp
+        state/preparedsave.cpp
         state/saveadmission.cpp
         state/statemanager.cpp
         boot/session.hpp

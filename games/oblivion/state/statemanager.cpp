@@ -22,6 +22,8 @@
 #include <components/esm3/globalscript.hpp>
 #include <components/esm3/stolenitems.hpp>
 #include <components/esm4/runtimestate.hpp>
+#include <components/esm4/observation.hpp>
+#include <components/debug/debuglog.hpp>
 
 namespace Oblivion
 {
@@ -44,7 +46,21 @@ namespace Oblivion
 
     void StateManager::saveEvent(MWBase::World& world, std::string_view event, const std::filesystem::path& path)
     {
-        world.observeOblivionState(event, path);
+        auto& owner = dynamic_cast<MWWorld::World&>(world);
+        if (auto* observation = owner.getOblivionObservation())
+        {
+            try
+            {
+                observation->stateBoundary(event, path, owner.captureOblivionRuntimeState());
+            }
+            catch (const std::exception& error)
+            {
+                // Evidence failure fails the course through both the missing
+                // acknowledgment and this diagnostic. It must not roll back or
+                // interrupt the normal save/load operation being observed.
+                Log(Debug::Error) << "M15 state observation failed: " << error.what();
+            }
+        }
     }
 
     struct StateManager::Plan final : LoadPlan
@@ -53,7 +69,7 @@ namespace Oblivion
         // including when construction fails partway through admission.
         MWState::NativeLoadTransaction transaction;
         MWWorld::World& world;
-        std::unique_ptr<MWBase::World::PreparedOblivionSaveState> preparedNative;
+        std::unique_ptr<MWWorld::World::PreparedOblivionSaveState> preparedNative;
         std::function<void()> preparedGlobalMap;
         std::function<bool()> preparedWeather;
         std::function<bool()> preparedProjectiles;

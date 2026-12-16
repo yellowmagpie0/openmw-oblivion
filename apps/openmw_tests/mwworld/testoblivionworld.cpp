@@ -17374,7 +17374,7 @@ TEST(OblivionWorldTest, PreparedNativeSaveDiscardsAndInstallsAfterExactlyOneClea
 
 TEST(OblivionWorldTest, PreparedNativeSaveRejectsStaleClearAndDestroyedWorldAndConflictingPendingState)
 {
-    std::unique_ptr<MWBase::World::PreparedOblivionSaveState> orphan;
+    std::unique_ptr<MWWorld::World::PreparedOblivionSaveState> orphan;
     {
         PopulatedMigrationFixture fixture;
         auto& world = fixture.mWorld;

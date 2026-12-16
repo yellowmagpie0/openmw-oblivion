@@ -1,0 +1,112 @@
+#include <apps/openmw/mwworld/preparedworldservices.hpp>
+#include <apps/openmw/mwworld/player.hpp>
+#include <components/esm/formkey.hpp>
+#include <components/esm3/loadbsgn.hpp>
+#include <components/esm3/loadnpc.hpp>
+#include <components/esm4/runtimestate.hpp>
+
+#include <limits>
+#include <stdexcept>
+
+namespace MWWorld
+{
+    World::PreparedOblivionSaveState::PreparedOblivionSaveState(World& world, const ESM4::RuntimeState* sourceState,
+        std::unique_ptr<ESMStore> definitions)
+        : mWorld(&world)
+        , mIdentity(world.mOblivionRestoreIdentity)
+        , mClearGeneration(world.mOblivionClearGeneration + 1)
+        , mState(sourceState ? std::make_unique<ESM4::RuntimeState>(*sourceState) : nullptr)
+        , mServices(std::make_unique<PreparedOblivionServices>())
+    {
+        if (!definitions)
+            definitions = std::make_unique<ESMStore>();
+        if (mState)
+        {
+            world.discardReplacedOblivionReferences(*mState);
+            world.normalizeOblivionEnableParents(*mState);
+            discardDisabledNativeCombatTargets(*mState);
+        }
+        if (mState && mState->mVersion >= 3)
+        {
+            const auto& state = *mState;
+            // Canonical metadata belongs to the detached incoming store.
+            // Resolve dynamic classes through its Player facade, never
+            // through an outgoing record that the next clear will remove.
+            const ESM::FormKeyResolver resolver(world.mContentFiles);
+            auto player = world.mStore.prepareRestoredPlayerMetadata(
+                state, *definitions, world.mContentFiles);
+            if (!state.mPlayer.mBirthSign.isNull())
+            {
+                const auto sign = resolver.toFormId(state.mPlayer.mBirthSign);
+                if (!sign || !world.mStore.get<ESM::BirthSign>().searchStatic(ESM::RefId(*sign)))
+                    throw std::runtime_error("TES4 runtime-state player birthsign cannot be resolved");
+                mServices->mPlayerBirthSign = ESM::RefId(*sign);
+            }
+            definitions->getWritable<ESM::NPC>().insert(player);
+            mServices->mPlayerMetadataPrepared = true;
+        }
+        mServices->mDefinitions.emplace(world.mStore.prepareDynamicRecords(std::move(definitions)));
+        // Even a caller without shared records must not borrow outgoing overrides.
+        const ESMStore emptyDefinitions;
+        const auto& incoming = mServices->mDefinitions
+            ? mServices->mDefinitions->definitions() : emptyDefinitions;
+        if (mState)
+            world.validateOblivionSaveStateImpl(*mState, mServices.get(), &incoming);
+    }
+
+    World::PreparedOblivionSaveState::~PreparedOblivionSaveState() = default;
+
+    bool World::PreparedOblivionSaveState::install() noexcept
+    {
+        if (!mServices || mIdentity.expired())
+            return false;
+        auto& world = *mWorld;
+        if (world.mOblivionClearGeneration != mClearGeneration
+            || world.mPendingOblivionRuntimeState || world.mOblivionRuntimeState
+            || world.mGameProfile != ESM::GameProfile::Oblivion)
+            return false;
+        if (mServices->mDefinitions)
+        {
+            const auto* player = mServices->mDefinitions->commit();
+            if (!player)
+                return false;
+            if (world.mPlayer)
+                world.mPlayer->set(player);
+            world.mSharedDefinitionsPrepared = true;
+            mServices->mDefinitions.reset();
+        }
+        if (mState)
+        {
+            world.mPendingOblivionRuntimeState = std::move(mState);
+            world.mPendingOblivionServices = std::move(mServices);
+        }
+        else
+            mServices.reset(); // Shared-only saves publish no native DTO/services.
+        return true;
+    }
+
+    std::unique_ptr<World::PreparedOblivionSaveState> World::prepareOblivionSaveState(
+        const ESM4::RuntimeState& state, std::unique_ptr<ESMStore> definitions)
+    {
+        if (mOblivionClearGeneration == std::numeric_limits<std::uint64_t>::max())
+            throw std::overflow_error("TES4 restore clear generation exhausted");
+        return std::make_unique<PreparedOblivionSaveState>(*this, &state, std::move(definitions));
+    }
+
+    std::unique_ptr<World::PreparedOblivionSaveState> World::prepareOblivionSharedDefinitions(
+        std::unique_ptr<ESMStore> definitions)
+    {
+        if (mGameProfile != ESM::GameProfile::Oblivion)
+            throw std::runtime_error("Shared definition staging requires the Oblivion profile");
+        if (mOblivionClearGeneration == std::numeric_limits<std::uint64_t>::max())
+            throw std::overflow_error("TES4 restore clear generation exhausted");
+        return std::make_unique<PreparedOblivionSaveState>(*this, nullptr, std::move(definitions));
+    }
+
+    void World::validateOblivionSaveState(const ESM4::RuntimeState& state) const
+    {
+        auto candidate = state;
+        discardReplacedOblivionReferences(candidate);
+        validateOblivionSaveStateImpl(candidate, nullptr);
+    }
+}

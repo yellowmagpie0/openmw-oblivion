@@ -266,7 +266,7 @@ namespace MWWorld
             const ESM4::RuntimeState& state, const ESMStore* incoming = nullptr) const;
         std::unique_ptr<ESM4::RuntimeState> mPendingOblivionRuntimeState;
         struct PreparedOblivionServices;
-        class PreparedOblivionSaveStateImpl;
+        static void discardDisabledNativeCombatTargets(ESM4::RuntimeState& state);
         std::unique_ptr<PreparedOblivionServices> mPendingOblivionServices;
         bool mSharedDefinitionsPrepared = false;
         std::shared_ptr<const char> mOblivionRestoreIdentity = std::make_shared<const char>();
@@ -427,13 +427,28 @@ namespace MWWorld
         // not consume work queued during the current dispatch.
         bool dispatchOblivionEquipmentNotifications();
 
-        void validateOblivionSaveState(const ESM4::RuntimeState& state) const override;
+        class PreparedOblivionSaveState final
+        {
+            World* mWorld;
+            std::weak_ptr<const char> mIdentity;
+            std::uint64_t mClearGeneration;
+            std::unique_ptr<ESM4::RuntimeState> mState;
+            std::unique_ptr<PreparedOblivionServices> mServices;
+
+        public:
+            PreparedOblivionSaveState(World& world, const ESM4::RuntimeState* sourceState,
+                std::unique_ptr<ESMStore> definitions);
+            ~PreparedOblivionSaveState();
+            // One publication after the next successful clear, never into a different world.
+            bool install() noexcept;
+        };
+
+        void validateOblivionSaveState(const ESM4::RuntimeState& state) const;
         std::unique_ptr<PreparedOblivionSaveState> prepareOblivionSaveState(
-            const ESM4::RuntimeState& state, std::unique_ptr<ESMStore> definitions = {}) override;
+            const ESM4::RuntimeState& state, std::unique_ptr<ESMStore> definitions = {});
         std::unique_ptr<PreparedOblivionSaveState> prepareOblivionSharedDefinitions(
-            std::unique_ptr<ESMStore> definitions) override;
-        ESM4::ObservationStream* getOblivionObservation() const override { return mOblivionObservation.get(); }
-        void observeOblivionState(std::string_view event, const std::filesystem::path& save) const override;
+            std::unique_ptr<ESMStore> definitions);
+        ESM4::ObservationStream* getOblivionObservation() const { return mOblivionObservation.get(); }
         float getOblivionPlayerInventoryWeight() const override;
         float getOblivionPlayerEncumbrance() const override;
         bool updateOblivionBreath(const Ptr& actor, float duration) override;
