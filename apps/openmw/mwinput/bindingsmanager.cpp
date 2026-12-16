@@ -197,8 +197,8 @@ namespace MWInput
     }
 
     BindingsManager::BindingsManager(
-        const std::filesystem::path& userFile, bool userFileExists, ESM::GameProfile gameProfile)
-        : mGameProfile(gameProfile)
+        const std::filesystem::path& userFile, bool userFileExists, const InputRules& rules)
+        : mRules(rules)
         , mUserFile(userFile)
         , mDragDrop(false)
     {
@@ -285,7 +285,7 @@ namespace MWInput
         defaultKeyBindings[A_MoveLeft] = SDL_SCANCODE_A;
         defaultKeyBindings[A_MoveRight] = SDL_SCANCODE_D;
         defaultKeyBindings[A_ToggleWeapon] = SDL_SCANCODE_F;
-        defaultKeyBindings[A_ToggleSpell] = SDL_SCANCODE_R;
+        defaultKeyBindings[A_ToggleSpell] = mRules.mSpell;
         defaultKeyBindings[A_CycleSpellLeft] = SDL_SCANCODE_MINUS;
         defaultKeyBindings[A_CycleSpellRight] = SDL_SCANCODE_EQUALS;
         defaultKeyBindings[A_CycleWeaponLeft] = SDL_SCANCODE_LEFTBRACKET;
@@ -300,13 +300,9 @@ namespace MWInput
         defaultKeyBindings[A_Journal] = SDL_SCANCODE_J;
         defaultKeyBindings[A_Rest] = SDL_SCANCODE_T;
         defaultKeyBindings[A_GameMenu] = SDL_SCANCODE_ESCAPE;
-        defaultKeyBindings[A_TogglePOV] = SDL_SCANCODE_TAB;
-        if (mGameProfile == ESM::GameProfile::Oblivion)
-        {
-            defaultKeyBindings[A_ToggleSpell] = SDL_SCANCODE_C;
-            defaultKeyBindings[A_TogglePOV] = SDL_SCANCODE_R;
-            defaultKeyBindings[A_Inventory] = SDL_SCANCODE_TAB;
-        }
+        defaultKeyBindings[A_TogglePOV] = mRules.mView;
+        if (mRules.mInventory != SDL_SCANCODE_UNKNOWN)
+            defaultKeyBindings[A_Inventory] = mRules.mInventory;
         defaultKeyBindings[A_QuickKey1] = SDL_SCANCODE_1;
         defaultKeyBindings[A_QuickKey2] = SDL_SCANCODE_2;
         defaultKeyBindings[A_QuickKey3] = SDL_SCANCODE_3;
@@ -326,10 +322,7 @@ namespace MWInput
         defaultKeyBindings[A_TogglePostProcessorHUD] = SDL_SCANCODE_F2;
 
         std::map<int, int> defaultMouseButtonBindings;
-        if (mGameProfile != ESM::GameProfile::Oblivion)
-            defaultMouseButtonBindings[A_Inventory] = SDL_BUTTON_RIGHT;
-        else
-            defaultMouseButtonBindings[A_Block] = SDL_BUTTON_RIGHT;
+        defaultMouseButtonBindings[mRules.mRightButton] = SDL_BUTTON_RIGHT;
         defaultMouseButtonBindings[A_Use] = SDL_BUTTON_LEFT;
 
         std::map<int, ICS::InputControlSystem::MouseWheelClick> defaultMouseWheelBindings;
@@ -553,7 +546,7 @@ namespace MWInput
             case A_TogglePostProcessorHUD:
                 return "#{OMWEngine:TogglePostProcessorHUD}";
             case A_Block:
-                return mGameProfile == ESM::GameProfile::Oblivion ? "#{OMWControls:Block_name}" : std::string_view{};
+                return mRules.mBlockLabel;
             default:
                 return {}; // not configurable
         }
@@ -719,12 +712,8 @@ namespace MWInput
         auto manager = MWBase::Environment::get().getInputManager();
         manager->resetIdleTime();
 
-        if (mGameProfile == ESM::GameProfile::Oblivion && action == A_Jump)
-            Log(Debug::Info) << "M12 input action: jump value=" << previousValue << "->" << currentValue
-                             << " source=" << (manager->joystickLastUsed() ? "gamepad" : "keyboard-mouse");
-
-        if (mGameProfile == ESM::GameProfile::Oblivion && action == A_Use)
-            Log(Debug::Verbose) << "M15 input action: use value=" << previousValue << "->" << currentValue;
+        if (action >= 0 && action < A_Last && mRules.mTrace[action])
+            mRules.mTrace[action](previousValue, currentValue);
 
         if (mDragDrop && action != A_GameMenu && action != A_Inventory)
             return;

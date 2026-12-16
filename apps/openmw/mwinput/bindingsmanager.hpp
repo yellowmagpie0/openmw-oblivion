@@ -7,7 +7,7 @@
 #include <vector>
 
 #include <components/sdlutil/events.hpp>
-#include <components/esm/gameprofile.hpp>
+#include "inputrules.hpp"
 
 namespace MWInput
 {
@@ -23,9 +23,11 @@ namespace MWInput
         RuntimeHandle prepareRuntime() const;
         bool exchangeRuntime(RuntimeState& state) noexcept;
 
-        BindingsManager(const std::filesystem::path& userFile, bool userFileExists, ESM::GameProfile gameProfile);
+        BindingsManager(const std::filesystem::path& userFile, bool userFileExists, const InputRules& rules);
 
         virtual ~BindingsManager();
+
+        const InputRules& rules() const { return mRules; }
 
         std::string_view getActionDescription(int action);
         std::string getActionKeyBindingName(int action);
@@ -77,7 +79,7 @@ namespace MWInput
     private:
         void setupSDLKeyMappings();
 
-        ESM::GameProfile mGameProfile;
+        const InputRules mRules;
 
         std::unique_ptr<InputControlSystem> mInputBinder;
         std::unique_ptr<BindingsListener> mListener;

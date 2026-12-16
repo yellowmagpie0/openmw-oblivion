@@ -1,3 +1,4 @@
+#include <games/oblivion/input/controls.hpp>
 #include <games/oblivion/mechanics/actors.hpp>
 #include "staggerprefixoracle.hpp"
 #include "apps/openmw/mwworld/oblivioncombatmagic.hpp"
@@ -24506,7 +24507,7 @@ namespace
             mWindow.reset(SDL_CreateWindow("native weapon factory",0,0,160,120,SDL_WINDOW_HIDDEN));
             if (!mWindow) throw std::runtime_error(SDL_GetError());
             mInput=std::make_unique<MWInput::InputManager>(mWindow.get(),mViewer,nullptr,mDirectory/"bindings.xml",false,
-                std::filesystem::path{},std::filesystem::path{},false,ESM::GameProfile::Oblivion);
+                std::filesystem::path{},std::filesystem::path{},false,Oblivion::controls());
             mEnvironment.setInputManager(*mInput);
             const auto libraries=mDirectory/"lua_libs";
             const std::filesystem::path source=OPENMW_PROJECT_SOURCE_DIR;

@@ -1,3 +1,4 @@
+#include <games/oblivion/input/controls.hpp>
 #include <gtest/gtest.h>
 
 #include <oics/ICSInputControlSystem.h>
@@ -130,7 +131,7 @@ namespace
             input = std::make_unique<MWInput::InputManager>(window, viewer, nullptr,
                 TestingOpenMW::currentTestDirPath() / "bindings.xml", false,
                 std::filesystem::path{}, std::filesystem::path{},
-                false, ESM::GameProfile::Oblivion);
+                false, Oblivion::controls());
             environment.setInputManager(*input);
         }
         void TearDown() override

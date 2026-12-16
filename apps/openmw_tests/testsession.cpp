@@ -1,3 +1,4 @@
+#include <apps/openmw/mwinput/inputrules.hpp>
 #include <apps/openmw/mwsound/constants.hpp>
 #include <components/testing/util.hpp>
 #include <apps/openmw/session.hpp>
@@ -40,4 +41,23 @@ TEST(GameSession, SharedMusicFilesDoNotSelectGameRules)
     });
     EXPECT_EQ(game->audio(*fallback).mTitle, MWSound::titleMusic);
     EXPECT_EQ(game->audio(*fallback).mPlaylist, nullptr);
+}
+
+TEST(GameSession, KeepsJumpAndCastEdgesOnExactlyOneInputPath)
+{
+    const auto base = OMW::makeSession(ESM::GameProfile::Morrowind)->controls();
+    const auto game = OMW::makeSession(ESM::GameProfile::Oblivion)->controls();
+    for (int action = 0; action < MWInput::A_Last; ++action)
+    {
+        EXPECT_EQ(base.mImmediate[action], nullptr) << action;
+        EXPECT_EQ(game.mImmediate[action] != nullptr, action == MWInput::A_Jump || action == MWInput::A_ToggleSpell)
+            << action;
+    }
+    EXPECT_EQ(base.mSpell, SDL_SCANCODE_R);
+    EXPECT_EQ(base.mView, SDL_SCANCODE_TAB);
+    EXPECT_EQ(base.mRightButton, MWInput::A_Inventory);
+    EXPECT_EQ(game.mSpell, SDL_SCANCODE_C);
+    EXPECT_EQ(game.mView, SDL_SCANCODE_R);
+    EXPECT_EQ(game.mInventory, SDL_SCANCODE_TAB);
+    EXPECT_EQ(game.mRightButton, MWInput::A_Block);
 }

@@ -1,4 +1,5 @@
 #include "session.hpp"
+#include "../input/controls.hpp"
 #include "../audio/music.hpp"
 #include "../mechanics/actors.hpp"
 #include <apps/openmw/mwmechanics/mechanicsmanagerimp.hpp>
@@ -99,6 +100,8 @@ namespace Oblivion
                     window.playVideo(video.filename().value(), true);
             }
         }
+
+        MWInput::InputRules controls() const override { return Oblivion::controls(); }
 
         MWSound::AudioSettings audio(const VFS::Manager& vfs) const override
         {

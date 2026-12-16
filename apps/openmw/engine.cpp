@@ -193,6 +193,11 @@ std::unique_ptr<MWMechanics::MechanicsManager> OMW::Session::createMechanicsMana
     return std::make_unique<MWMechanics::MechanicsManager>();
 }
 
+MWInput::InputRules OMW::Session::controls() const
+{
+    return {};
+}
+
 MWSound::AudioSettings OMW::Session::audio(const VFS::Manager&) const
 {
     return {};
@@ -903,7 +908,7 @@ void OMW::Engine::prepareEngine()
     mEnvironment.setWindowManager(*mWindowManager);
 
     mInputManager = std::make_unique<MWInput::InputManager>(mWindow, mViewer, mScreenCaptureHandler, keybinderUser,
-        keybinderUserExists, userGameControllerdb, gameControllerdb, mGrab, mGameProfile);
+        keybinderUserExists, userGameControllerdb, gameControllerdb, mGrab, mSession->controls());
     mEnvironment.setInputManager(*mInputManager);
 
     // Create sound system
