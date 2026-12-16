@@ -32,7 +32,6 @@ namespace MWMechanics
         virtual bool handles(const MWWorld::ConstPtr& actor) const = 0;
         virtual void onExternalPlacement(const MWWorld::Ptr& actor) = 0;
         virtual void applyPendingDoorLockProjection(const MWWorld::Ptr& door) = 0;
-        virtual void fastForward(float gameHours) = 0;
         virtual bool evaluatePackage(const MWWorld::Ptr& actor) = 0;
         virtual bool isPackageWaiting(const ESM::FormKey& package) const = 0;
         virtual bool isHorse(const MWWorld::ConstPtr& actor) const = 0;

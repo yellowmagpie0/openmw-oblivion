@@ -94,7 +94,7 @@ namespace MWMechanics
         // Door activation can move an actor between CellStores.  The actor
         // list commits those transitions after its iteration has finished.
         void commitPendingTransitions();
-        void fastForward(float gameHours) override;
+        void fastForward(float gameHours);
 
         bool evaluatePackage(const MWWorld::Ptr& actor) override;
         void questStageChanged(const ESM::FormKey& quest);

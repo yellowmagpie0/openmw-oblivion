@@ -15,9 +15,7 @@
 namespace ESM4
 {
     struct Ingredient;
-    struct Potion;
     struct Reference;
-    struct SpellEffect;
 }
 
 namespace MWWorld
@@ -64,8 +62,6 @@ namespace MWWorld
         virtual bool isScriptActivating(const ESM::FormKey& key) const = 0;
         virtual bool supportsStartFinishEffect(const ESM::FormKey& script) const = 0;
         virtual bool supportsStartEffect(const ESM::FormKey& script) const = 0;
-        virtual bool supportsScriptedWeaponPoison(const ESM4::Potion& potion) const = 0;
-        virtual bool consumeInstantScriptedPotion(const Ptr& item, const Ptr& actor, const ESM4::Potion& potion) = 0;
         virtual bool consumeInstantScriptedIngredient(const Ptr& item, const Ptr& actor, const ESM4::Ingredient& ingredient) = 0;
         virtual const ESM4::RuntimeQuestState* findQuestState(const ESM::FormKey& quest) const = 0;
         virtual std::optional<double> scriptVariable(const ESM::FormKey& target, std::int32_t index) const = 0;

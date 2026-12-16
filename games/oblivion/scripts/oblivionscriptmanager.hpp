@@ -172,10 +172,10 @@ namespace MWWorld
             const ESM4::SpellEffect& effect, const Ptr& target);
         bool dispatchVoiceOfSheogorath(const ESM::FormKey& source, const ESM4::SpellEffect& effect, const Ptr& target);
         void updateCreatureWaterHealing(const Ptr& actor, bool alive);
-        bool supportsScriptedWeaponPoison(const ESM4::Potion& potion) const override;
+        bool supportsScriptedWeaponPoison(const ESM4::Potion& potion) const;
         void dispatchScriptedWeaponPoison(const ESM::FormKey& poison, const Ptr& target, const Ptr& caster);
         bool isActorSpellRemoved(const ESM::FormKey& actor, const ESM::FormKey& spell) const;
-        bool consumeInstantScriptedPotion(const Ptr& item, const Ptr& actor, const ESM4::Potion& potion) override;
+        bool consumeInstantScriptedPotion(const Ptr& item, const Ptr& actor, const ESM4::Potion& potion);
         bool consumeInstantScriptedIngredient(const Ptr& item, const Ptr& actor, const ESM4::Ingredient& ingredient) override;
 
         void capture(ESM4::RuntimeState& state) const;
