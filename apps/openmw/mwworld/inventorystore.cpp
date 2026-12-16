@@ -1,5 +1,6 @@
 #include "inventorystore.hpp"
-#include "oblivioninteraction.hpp"
+#include "esmstore.hpp"
+#include "inventoryrules.hpp"
 
 #include <algorithm>
 #include <array>
@@ -20,25 +21,17 @@
 #include "../mwmechanics/actorutil.hpp"
 #include "../mwmechanics/npcstats.hpp"
 #include "../mwmechanics/weapontype.hpp"
-#include "../mwmechanics/oblivioncombat.hpp"
 
 #include "class.hpp"
-#include "scriptruntime.hpp"
 #include "preparedinitialinventory.hpp"
-#include "worldimp.hpp"
 
 namespace
 {
-    std::unique_ptr<MWWorld::World::PreparedOblivionEquipmentNotification> prepareOblivionUnequip(
+    std::unique_ptr<MWWorld::EquipmentNotification> prepareUnequipEvent(
         const MWWorld::Ptr& actor, const MWWorld::Ptr& item)
     {
-        if (item.getCellRef().getNativeScriptOwner().isNull()) return {};
-        auto* world = dynamic_cast<MWWorld::World*>(static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-        auto* scripts = world ? world->getScriptRuntime() : nullptr;
-        if (!scripts) return {};
-        auto event = scripts->prepareInventoryUnequip(actor, item);
-        if (!event) return {};
-        return world->prepareOblivionEquipmentNotification(std::move(event));
+        const auto* rules = MWClass::itemRules().mInventory;
+        return rules ? rules->mPrepareUnequip(actor, item) : nullptr;
     }
 
     bool carriedRemovalKind(const MWWorld::ConstPtr& item, int slot)
@@ -47,14 +40,6 @@ namespace
             return item.getType() == ESM::REC_WEAP;
         return slot == MWWorld::InventoryStore::Slot_CarriedLeft && item.getType() == ESM::REC_ARMO
             && item.get<ESM::Armor>()->mBase->mData.mType == ESM::Armor::Shield;
-    }
-
-    std::uint32_t oblivionEquipmentSlots(
-        const MWWorld::Ptr& item, int sharedSlot)
-    {
-        auto* world = static_cast<MWWorld::World*>(
-            static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-        return world->oblivionEquipmentSlots(item, sharedSlot);
     }
 }
 
@@ -243,13 +228,10 @@ void MWWorld::InventoryStore::equip(int slot, const ContainerStoreIterator& iter
     if (std::find(slots.first.begin(), slots.first.end(), slot) == slots.first.end())
         throw std::runtime_error("invalid slot");
 
-    // TES4 apparel may cover several biped parts even though the shared item
-    // facade exposes one representative TES3 slot. Remove every native slot
-    // conflict so robes, armor, rings, weapons, ammunition, and torches obey
-    // Oblivion's equipment model when equipped through the shared UI.
-    if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+    // A single equipped item may occupy several body parts.
+    if (const auto* rules = MWClass::itemRules().mInventory)
     {
-        const std::uint32_t nativeSlots = oblivionEquipmentSlots(*iterator, slot);
+        const std::uint32_t nativeSlots = rules->mSlots(*iterator, slot);
         if (nativeSlots != 0)
         {
             const bool updatesEnabled = mUpdatesEnabled;
@@ -258,7 +240,7 @@ void MWWorld::InventoryStore::equip(int slot, const ContainerStoreIterator& iter
             {
                 if (mSlots[occupied] == end() || mSlots[occupied] == iterator)
                     continue;
-                const std::uint32_t occupiedSlots = oblivionEquipmentSlots(*mSlots[occupied], occupied);
+                const std::uint32_t occupiedSlots = rules->mSlots(*mSlots[occupied], occupied);
                 if ((occupiedSlots & nativeSlots) != 0)
                     unequipSlot(occupied);
             }
@@ -739,23 +721,10 @@ MWWorld::ContainerStoreIterator MWWorld::InventoryStore::unequipSlot(int slot, b
     if (it != end())
     {
         ContainerStoreIterator retval = it;
-        auto notification = prepareOblivionUnequip(getPtr(), *it);
+        auto notification = prepareUnequipEvent(getPtr(), *it);
 
-        // A pending staff release owns this equipped unit. Changing it must
-        // not debit a replacement stack with the same base or enchantment.
-        if (slot == Slot_CarriedRight)
-        {
-            auto* world = dynamic_cast<MWWorld::World*>(static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-            if (world && world->getGameProfile() == ESM::GameProfile::Oblivion)
-                if (auto* combat = world->getOblivionCombatService())
-                {
-                    const auto actor = getPtr() == world->getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
-                        : getPtr().getCellRef().getFormKey();
-                    if (const auto* cast = combat->findSpellCast(actor);
-                        cast && world->getStore().get<ESM4::Enchantment>().search(cast->mSpell))
-                        combat->cancelSpellCast(actor);
-                }
-        }
+        if (const auto* rules = MWClass::itemRules().mInventory; rules && slot == Slot_CarriedRight)
+            rules->mReleaseRightHand(getPtr());
 
         // empty this slot
         mSlots[slot] = end();
@@ -898,7 +867,7 @@ struct MWWorld::InventoryStore::PreparedItemRemoval::Impl
     std::optional<Ptr> mSelected;
     std::vector<Stack> mStacks;
     std::array<Ptr, Slots> mSlots;
-    std::vector<std::unique_ptr<World::PreparedOblivionEquipmentNotification>> mNotifications;
+    std::vector<std::unique_ptr<EquipmentNotification>> mNotifications;
     int mCount = 0;
     bool mEquipmentChanged = false;
     bool mCommitted = false;
@@ -968,7 +937,7 @@ MWWorld::InventoryStore::prepareItemRemovalImpl(const ESM::RefId& base, int coun
         if (stack.mRemoved && stack.mAfter == 0 && isEquipped(stack.mItem))
         {
             value->mEquipmentChanged = true;
-            if (auto notification = prepareOblivionUnequip(getPtr(), stack.mItem))
+            if (auto notification = prepareUnequipEvent(getPtr(), stack.mItem))
                 value->mNotifications.push_back(std::move(notification));
         }
     }
@@ -1035,7 +1004,7 @@ bool MWWorld::InventoryStore::PreparedItemRemoval::notify()
         catch (...) { if (!failure) failure = std::current_exception(); }
     };
     if (mImpl->mCount > 0)
-        observe([&] { notifyOblivionInventoryChange(*mImpl->mOwner, mImpl->mStacks.front().mItem, -mImpl->mCount); });
+        observe([&] { notifyInventoryChange(*mImpl->mOwner, mImpl->mStacks.front().mItem, -mImpl->mCount); });
     for (const auto& stack : mImpl->mStacks)
     {
         if (!ownerIsCurrent()) break;
@@ -1140,7 +1109,7 @@ bool MWWorld::InventoryStore::notifyPreparedAmmunitionDebit(PreparedAmmunitionDe
     // An observer can replace or clear the inventory. Do not touch its former
     // item pointer after that replacement.
     if (value->mIdentity != mPreparedAmmunitionIdentity) return true;
-    notifyOblivionInventoryChange(*this, value->mItem, -1);
+    notifyInventoryChange(*this, value->mItem, -1);
     if (mListener) mListener->itemRemoved(value->mItem, 1);
     return true;
 }
@@ -1342,7 +1311,7 @@ bool MWWorld::InventoryStore::notifyPreparedEquippedWeaponRemoval(PreparedEquipp
     if (value->mStorageIdentity.expired() || value->mIdentity != mPreparedAmmunitionIdentity) return true;
     fireEquipmentChangedEvent();
     if (value->mStorageIdentity.expired() || value->mIdentity != mPreparedAmmunitionIdentity) return true;
-    notifyOblivionInventoryChange(*this, value->mItem, -1);
+    notifyInventoryChange(*this, value->mItem, -1);
     if (mListener) mListener->itemRemoved(value->mItem, 1);
     return true;
 }

@@ -7,7 +7,7 @@
 
 #include "class.hpp"
 #include "inventorystore.hpp"
-#include "worldimp.hpp"
+#include "inventoryrules.hpp"
 
 namespace MWWorld
 {
@@ -109,8 +109,7 @@ namespace MWWorld
                 invStore.setSelectedEnchantItem(enchItem);
             }
         }
-        if (auto* world = dynamic_cast<World*>(
-                MWBase::Environment::get().getWorld().operator MWBase::World*()))
-            world->notifyOblivionItemEquipped(actor, object);
+        if (const auto* rules = MWClass::itemRules().mInventory)
+            rules->mEquipped(actor, object);
     }
 }

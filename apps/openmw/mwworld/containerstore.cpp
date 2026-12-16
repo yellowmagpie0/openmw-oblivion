@@ -26,13 +26,11 @@
 #include "esmstore.hpp"
 #include "localscripts.hpp"
 #include "manualref.hpp"
-#include "oblivioninteraction.hpp"
-#include "oblivionprofileservices.hpp"
+#include "inventoryrules.hpp"
 #include "player.hpp"
 #include "preparedinitialinventory.hpp"
 #include "refdata.hpp"
 #include "worldmodel.hpp"
-#include "worldimp.hpp"
 
 namespace
 {
@@ -460,20 +458,9 @@ bool MWWorld::ContainerStore::stacks(const ConstPtr& ptr1, const ConstPtr& ptr2,
             return false;
     }
 
+    const auto* rules = MWClass::itemRules().mInventory;
     return ptr1 != ptr2 // an item never stacks onto itself
-        // TES4 ownership belongs to the item instance and survives transfer.
-        // Morrowind deliberately discards ownership when an item enters a
-        // container, so keep that historical behavior profile-gated.
-        && (MWBase::Environment::get().getWorld()->getGameProfile() != ESM::GameProfile::Oblivion
-            || (ptr1.getCellRef().getOwner() == ptr2.getCellRef().getOwner()
-                && ptr1.getCellRef().getNativeOwnershipRank() == ptr2.getCellRef().getNativeOwnershipRank()
-                && !ptr1.getCellRef().getNativeBoundSource() && !ptr2.getCellRef().getNativeBoundSource()
-                && ptr1.getCellRef().getNativeScriptOwner().isNull()
-                && ptr2.getCellRef().getNativeScriptOwner().isNull()
-                && ptr1.getCellRef().getNativeWeaponPoison().isNull()
-                && ptr2.getCellRef().getNativeWeaponPoison().isNull()
-                && ptr1.getCellRef().getNativeOwnershipGlobal() == ptr2.getCellRef().getNativeOwnershipGlobal()
-                && ptr1.getCellRef().getNativeItemScale() == ptr2.getCellRef().getNativeItemScale()))
+        && (!rules || rules->mStacks(ptr1, ptr2))
         && ptr1.getCellRef().getSoul() == ptr2.getCellRef().getSoul()
 
         && ptr1.getClass().getRemainingUsageTime(ptr1) == ptr2.getClass().getRemainingUsageTime(ptr2)
@@ -658,7 +645,7 @@ bool MWWorld::ContainerStore::PreparedItemAddition::notify()
 {
     if (!ownerIsCurrent() || !mImpl->mCommitted || mImpl->mNotified) return false;
     mImpl->mNotified = true;
-    notifyOblivionInventoryChange(*mImpl->mOwner, getItem(), mImpl->mCount);
+    notifyInventoryChange(*mImpl->mOwner, getItem(), mImpl->mCount);
     if (auto* listener = mImpl->mOwner->mListener)
         listener->itemAdded(getItem(), mImpl->mCount);
     // Do not access the owner after observers: they may have destroyed it.
@@ -688,9 +675,7 @@ MWWorld::ContainerStoreIterator MWWorld::ContainerStore::add(
     pos.pos[2] = 0;
     item.getCellRef().setPosition(pos);
 
-    // TES4 retains ownership on stolen items through inventory transfers.
-    // TES3 container ownership remains intentionally actor/container based.
-    if (MWBase::Environment::get().getWorld()->getGameProfile() != ESM::GameProfile::Oblivion)
+    if (const auto* rules = MWClass::itemRules().mInventory; !rules || !rules->mKeepOwnership)
     {
         item.getCellRef().setOwner(ESM::RefId());
         item.getCellRef().resetGlobalVariable();
@@ -725,7 +710,7 @@ MWWorld::ContainerStoreIterator MWWorld::ContainerStore::add(
             item.getRefData().getLocals().setVarByInt(script, "onpcadd", 1);
     }
 
-    notifyOblivionInventoryChange(*this, item, count);
+    notifyInventoryChange(*this, item, count);
     // we should not fire event for InventoryStore yet - it has some custom logic
     if (mListener && typeid(*this) == typeid(ContainerStore))
         mListener->itemAdded(item, count);
@@ -1017,7 +1002,7 @@ int MWWorld::ContainerStore::remove(const Ptr& item, int count, bool equipReplac
     }
 
     flagAsModified();
-    notifyOblivionInventoryChange(*this, item, -(count - toRemove));
+    notifyInventoryChange(*this, item, -(count - toRemove));
 
     // we should not fire event for InventoryStore yet - it has some custom logic
     if (mListener && typeid(*this) == typeid(ContainerStore))
@@ -1233,41 +1218,9 @@ float MWWorld::ContainerStore::getWeight() const
         mWeightUpToDate = true;
     }
 
-    // The cached sum uses projected base weights. A script may later change a
-    // quest flag across all inventories, including an already resolved store.
-    float weight = mCachedWeight;
-    if ((!mLists.mArmors.mList.empty() || !mLists.mBooks.mList.empty() || !mLists.mClothes.mList.empty()
-            || !mLists.mMiscItems.mList.empty() || !mLists.mWeapons.mList.empty()) && !getPtr().isEmpty())
-        if (const auto* world = dynamic_cast<const World*>(MWBase::Environment::get().getWorldOrNull());
-            world && !world->oblivionQuestItemFlags().empty())
-        {
-            for (const auto& armor : mLists.mArmors.mList)
-            {
-                const float projected = armor.mBase->mData.mWeight;
-                weight += armor.mRef.getCount() * (oblivionQuestItemWeight(*world, armor.mBase->mId, projected) - projected);
-            }
-            for (const auto& book : mLists.mBooks.mList)
-                weight += book.mRef.getCount() * (world->oblivionBookWeight(*book.mBase) - book.mBase->mData.mWeight);
-            for (const auto& clothing : mLists.mClothes.mList)
-            {
-                const float projected = clothing.mBase->mData.mWeight;
-                weight += clothing.mRef.getCount()
-                    * (oblivionQuestItemWeight(*world, clothing.mBase->mId, projected) - projected);
-            }
-            for (const auto& item : mLists.mMiscItems.mList)
-            {
-                const float projected = item.mBase->mData.mWeight;
-                const float current = item.mBase->mData.mFlags & ESM::Miscellaneous::Key
-                    ? world->oblivionKeyWeight(*item.mBase) : oblivionQuestItemWeight(*world, item.mBase->mId, projected);
-                weight += item.mRef.getCount() * (current - projected);
-            }
-            for (const auto& weapon : mLists.mWeapons.mList)
-            {
-                const float projected = weapon.mBase->mData.mWeight;
-                weight += weapon.mRef.getCount() * (oblivionQuestItemWeight(*world, weapon.mBase->mId, projected) - projected);
-            }
-        }
-    return weight;
+    if (const auto* rules = MWClass::itemRules().mInventory; rules && !getPtr().isEmpty())
+        return rules->mWeight(mLists, mCachedWeight);
+    return mCachedWeight;
 }
 
 int MWWorld::ContainerStore::getType(const ConstPtr& ptr)
@@ -1472,7 +1425,7 @@ void MWWorld::ContainerStore::readState(const ESM::InventoryState& inventory)
         return;
     }
     readStateImpl(inventory, *MWBase::Environment::get().getESMStore(), nullptr,
-        MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion);
+        MWClass::itemRules().mInventory);
 }
 
 std::unique_ptr<MWWorld::ContainerStore> MWWorld::ContainerStore::prepareReadState(
@@ -1482,7 +1435,7 @@ std::unique_ptr<MWWorld::ContainerStore> MWWorld::ContainerStore::prepareReadSta
         ? std::make_unique<InventoryStore>() : std::make_unique<ContainerStore>();
     result->mPreparedReadItems.resize(state.mItems.size());
     result->mDetachedRestoreRead = true;
-    result->readStateImpl(state, content, &incoming, true);
+    result->readStateImpl(state, content, &incoming, MWClass::itemRules().mInventory);
     // Includes original save entries (even zero-count references) and any
     // additional equipment splits. Duplicate registrations reuse their node.
     const auto count = state.mItems.size() + std::size_t(std::distance(result->begin(), result->end()));
@@ -1525,7 +1478,7 @@ void MWWorld::ContainerStore::installPreparedContents(ContainerStore& prepared, 
 }
 
 void MWWorld::ContainerStore::readStateImpl(const ESM::InventoryState& inventory,
-    const ESMStore& store, const ESMStore* incoming, bool oblivion)
+    const ESMStore& store, const ESMStore* incoming, const InventoryRules* rules)
 {
     clear();
     mModified = true;
@@ -1537,26 +1490,9 @@ void MWWorld::ContainerStore::readStateImpl(const ESM::InventoryState& inventory
         ESM::ObjectState projectedState;
         const ESM::ObjectState* itemState = &state;
         int type = incoming ? store.findForRestore(state.mRef.mRefID, *incoming) : store.find(state.mRef.mRefID);
-        if (oblivion)
+        if (rules)
         {
-            const ESM::RefId sharedId = OblivionProfileServices::sharedItemId(store, state.mRef.mRefID);
-            // Match live projected-facade precedence, excluding outgoing
-            // overrides during preparation (including lockpick/repair facades).
-            const auto has = [&]<class T>() {
-                return incoming ? store.searchForRestore<T>(sharedId, *incoming) != nullptr
-                                : store.get<T>().search(sharedId) != nullptr;
-            };
-            const int sharedType = has.template operator()<ESM::Potion>() ? ESM::REC_ALCH
-                : has.template operator()<ESM::Apparatus>() ? ESM::REC_APPA
-                : has.template operator()<ESM::Armor>() ? ESM::REC_ARMO
-                : has.template operator()<ESM::Book>() ? ESM::REC_BOOK
-                : has.template operator()<ESM::Clothing>() ? ESM::REC_CLOT
-                : has.template operator()<ESM::Ingredient>() ? ESM::REC_INGR
-                : has.template operator()<ESM::Lockpick>() ? ESM::REC_LOCK
-                : has.template operator()<ESM::Repair>() ? ESM::REC_REPA
-                : has.template operator()<ESM::Light>() ? ESM::REC_LIGH
-                : has.template operator()<ESM::Weapon>() ? ESM::REC_WEAP
-                : has.template operator()<ESM::Miscellaneous>() ? ESM::REC_MISC : 0;
+            const auto [sharedId, sharedType] = rules->mProject(store, incoming, state.mRef.mRefID);
             if (sharedType != 0)
             {
                 projectedState = state;

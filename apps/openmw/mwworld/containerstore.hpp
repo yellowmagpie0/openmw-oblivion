@@ -39,6 +39,7 @@ namespace MWClass
 
 namespace MWWorld
 {
+    struct InventoryRules;
     class ContainerStore;
     class PreparedInitialInventory;
 
@@ -250,6 +251,7 @@ namespace MWWorld
         };
 
     public:
+        using WeightAdjustment = float (*)(const Lists&, float cached);
         static constexpr int Type_Potion = 0x0001;
         static constexpr int Type_Apparatus = 0x0002;
         static constexpr int Type_Armor = 0x0004;
@@ -328,7 +330,7 @@ namespace MWWorld
         PtrRegistry::PreparedInsertions mPreparedReadRegistrations;
         std::size_t mPreparedReadIndex = 0;
         void readStateImpl(const ESM::InventoryState& state, const ESMStore& content,
-            const ESMStore* incoming, bool oblivion);
+            const ESMStore* incoming, const InventoryRules* rules);
 
         virtual void storeEquipmentState(
             const MWWorld::LiveCellRefBase& ref, size_t index, ESM::InventoryState& inventory) const;

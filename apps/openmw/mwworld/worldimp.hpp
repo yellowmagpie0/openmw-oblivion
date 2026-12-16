@@ -2,6 +2,7 @@
 #define GAME_MWWORLD_WORLDIMP_H
 
 #include "contentsetup.hpp"
+#include "equipmentnotification.hpp"
 #include <osg/Timer>
 #include <osg/Vec2f>
 #include <osg/ref_ptr>
@@ -482,18 +483,18 @@ namespace MWWorld
         MWMechanics::PlaybackFactory playbackFactory() const { return mContentSetup.mPlayback; }
         const BindingRules* bindingRules() const override { return mContentSetup.mBindings; }
         ESM::GameProfile getGameProfile() const override { return mGameProfile; }
-        class PreparedOblivionEquipmentNotification
+        class PreparedOblivionEquipmentNotification final : public EquipmentNotification
         {
             struct Data;
             std::unique_ptr<Data> mData;
             explicit PreparedOblivionEquipmentNotification(std::unique_ptr<Data> data);
             friend class World;
         public:
-            ~PreparedOblivionEquipmentNotification();
+            ~PreparedOblivionEquipmentNotification() override;
             bool isValid() const noexcept;
             // Publish only after the associated resource transaction. No
             // allocation or observer runs here; cancellation invokes nothing.
-            bool commit() noexcept;
+            bool commit() noexcept override;
         };
         // The callback must own its payload and guard any borrowed actor/store.
         // Drained at World::update, after controller/actor and physics updates.

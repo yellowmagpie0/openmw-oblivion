@@ -10,7 +10,7 @@
 
 namespace MWGui { struct BookRules; }
 namespace MWMechanics { struct BrewingRules; struct ServiceRules; }
-namespace MWWorld { class Action; class ConstPtr; }
+namespace MWWorld { struct InventoryRules; class Action; class ConstPtr; }
 
 namespace MWClass
 {
@@ -26,6 +26,7 @@ namespace MWClass
         const MWMechanics::BrewingRules* mBrewing = nullptr;
         const MWMechanics::ServiceRules* mServices = nullptr;
         const MWGui::BookRules* mBooks = nullptr;
+        const MWWorld::InventoryRules* mInventory = nullptr;
         bool mRequireIngredientEffect = true;
         bool mFallbackLabels = false;
     };
