@@ -21,6 +21,7 @@ namespace osg
 namespace MWRender
 {
     class TerrainStorage;
+    struct GrassSampler;
 
     typedef std::tuple<osg::Vec2f, float> GroundcoverChunkId; // Center, Size
     class Groundcover : public Resource::GenericResourceManager<GroundcoverChunkId>,
@@ -29,7 +30,7 @@ namespace MWRender
     public:
         Groundcover(Resource::SceneManager* sceneManager, float density, float viewDistance,
             const MWWorld::GroundcoverStore& store, TerrainStorage* terrainStorage = nullptr,
-            ESM::RefId worldspace = ESM::RefId());
+            ESM::RefId worldspace = ESM::RefId(), const GrassSampler* sampler = nullptr);
         ~Groundcover();
 
         osg::ref_ptr<osg::Node> getChunk(float size, const osg::Vec2f& center, unsigned char lod, unsigned int lodFlags,
@@ -62,9 +63,9 @@ namespace MWRender
             }
         };
 
-    private:
         using InstanceMap = std::map<VFS::Path::Normalized, std::vector<GroundcoverEntry>, std::less<>>;
 
+    private:
         Resource::SceneManager* mSceneManager;
         float mDensity;
         osg::ref_ptr<osg::StateSet> mStateset;
@@ -72,12 +73,19 @@ namespace MWRender
         const MWWorld::GroundcoverStore& mGroundcoverStore;
         TerrainStorage* mTerrainStorage;
         ESM::RefId mWorldspace;
+        const GrassSampler* mSampler;
         std::atomic_bool mLoggedNativeInstances{ false };
 
         osg::ref_ptr<osg::Node> createChunk(InstanceMap& instances, const osg::Vec2f& center, float rangeFactor);
         void collectInstances(InstanceMap& instances, float size, const osg::Vec2f& center);
-        void collectEsm4Instances(
-            InstanceMap& farInstances, InstanceMap& nearInstances, float size, const osg::Vec2f& center);
+    };
+
+    struct GrassSampler
+    {
+        void (*mStart)(const ESM::RefId& worldspace, float density);
+        void (*mCollect)(Groundcover::InstanceMap& farInstances, Groundcover::InstanceMap& nearInstances,
+            float size, const osg::Vec2f& center, TerrainStorage* terrain, const ESM::RefId& worldspace,
+            float density, std::atomic_bool& logged);
     };
 }
 

@@ -1,3 +1,4 @@
+#include <games/oblivion/scene/grass.hpp>
 #include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/scene/climate.hpp>
 #include <games/oblivion/world/game.hpp>
@@ -94,6 +95,7 @@ namespace MWWorld
         setup.mRenderRules.mAnimateEmbeddedControllers = true;
         setup.mRenderRules.mSkipMissingPreloads = true;
         setup.mRenderRules.mExcludeUpdateOnlyNodes = true;
+        setup.mRenderRules.mGrassSampler = &MWRender::grassSampler();
         setup.mRenderRules.mLayeredSky = true;
         setup.mRenderRules.mUseHdrLighting = true;
         // Oblivion.ini [BlurShaderHDRInterior]

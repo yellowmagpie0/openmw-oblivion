@@ -3,7 +3,7 @@
 
 #include <gtest/gtest.h>
 
-#include <apps/openmw/mwrender/groundcoverplacement.hpp>
+#include <games/oblivion/scene/groundcoverplacement.hpp>
 
 namespace
 {

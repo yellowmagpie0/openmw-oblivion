@@ -4,6 +4,8 @@
 
 namespace MWRender
 {
+    struct GrassSampler;
+
     struct RenderRules
     {
         // WRLD bit 0x10 suppresses landscape in later formats.
@@ -11,6 +13,7 @@ namespace MWRender
         bool mAnimateEmbeddedControllers = false;
         bool mSkipMissingPreloads = false;
         bool mExcludeUpdateOnlyNodes = false;
+        const GrassSampler* mGrassSampler = nullptr;
         bool mLayeredSky = false;
         bool mUseHdrLighting = false;
         osg::Vec4f mInteriorBloom;

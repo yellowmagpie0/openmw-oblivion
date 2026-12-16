@@ -1476,7 +1476,7 @@ namespace MWRender
 
         const float lodFactor = Settings::terrain().mLodFactor;
         bool nativeGroundcover = false;
-        if (ESM::isEsm4Ext(worldspace))
+        if (mRules.mGrassSampler && ESM::isEsm4Ext(worldspace))
         {
             if (const ESM4::World* world = MWBase::Environment::get().getESMStore()->get<ESM4::World>().search(worldspace))
                 nativeGroundcover
@@ -1512,7 +1512,8 @@ namespace MWRender
 
                 newChunkMgr.mGroundcover = std::make_unique<Groundcover>(
                     mResourceSystem->getSceneManager(), density, groundcoverDistance, mGroundCoverStore,
-                    nativeGroundcover ? mTerrainStorage.get() : nullptr, worldspace);
+                    nativeGroundcover ? mTerrainStorage.get() : nullptr, worldspace,
+                    nativeGroundcover ? mRules.mGrassSampler : nullptr);
                 quadTreeWorld->addChunkManager(newChunkMgr.mGroundcover.get());
                 mResourceSystem->addResourceManager(newChunkMgr.mGroundcover.get());
             }
