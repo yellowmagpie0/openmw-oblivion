@@ -2,7 +2,10 @@
 
 #include "../mwmechanics/characterplayback.hpp"
 #include <components/esm/gameprofile.hpp>
+#include "globalvariablename.hpp"
 #include <memory>
+#include <span>
+#include <utility>
 #include <string_view>
 
 namespace MWClass { struct ActorRules; }
@@ -52,6 +55,9 @@ namespace MWWorld
         const BindingRules* mBindings = nullptr;
         const SceneRules* mScene = nullptr;
         NewGameRules mNewGame;
+        // Stable names owned by the selected game, in alias-to-canonical order.
+        std::span<const std::pair<GlobalVariableName, GlobalVariableName>> mGlobalAliases{};
+        GlobalVariableName canonicalGlobal(GlobalVariableName name) const;
         void (*mAfterGlobals)(Globals&) = nullptr;
         std::unique_ptr<PreparedClear> (*mPrepareClear)(World&) = nullptr;
         ESM::GameProfile mProfile = ESM::GameProfile::Morrowind;

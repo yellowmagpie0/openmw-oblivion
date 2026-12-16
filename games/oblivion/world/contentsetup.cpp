@@ -44,6 +44,25 @@ MWPhysics::KnockbackView MWMechanics::OblivionCombatService::knockbackView(const
 
 namespace MWWorld
 {
+    namespace
+    {
+        const std::pair<GlobalVariableName, GlobalVariableName> calendarAliases[] = {
+            { GlobalVariableName(std::string_view("gamedayspassed")), Globals::sDaysPassed },
+            { Globals::sGameHour, Globals::sGameHour },
+            { GlobalVariableName(std::string_view("gameday")), Globals::sDay },
+            { GlobalVariableName(std::string_view("gamemonth")), Globals::sMonth },
+            { GlobalVariableName(std::string_view("gameyear")), Globals::sYear },
+            { Globals::sTimeScale, Globals::sTimeScale },
+        };
+    }
+
+    void synchronizeOblivionCalendarGlobals(Globals& globals)
+    {
+        for (const auto& [alias, canonical] : calendarAliases)
+            if (alias != canonical && globals.getType(alias) != ' ')
+                globals[alias] = globals[canonical];
+    }
+
     ContentSetup World::oblivionContentSetup()
     {
         ContentSetup setup;
@@ -92,6 +111,7 @@ namespace MWWorld
             world.mRuntime->mEventRecorder = ESM4::ObservationStream::fromEnvironment();
             world.mRuntime->mScriptRuntime = std::make_unique<OblivionScriptManager>(world, world.mStore, world.mContentFiles);
         };
+        setup.mGlobalAliases = calendarAliases;
         setup.mAfterGlobals = &synchronizeOblivionCalendarGlobals;
         setup.mPrepareClear = [](World& world) -> std::unique_ptr<PreparedClear> {
             // Static graph registrations outlive the game. Stage their initial

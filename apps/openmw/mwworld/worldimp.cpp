@@ -214,20 +214,12 @@
 
 namespace MWWorld
 {
-    void synchronizeOblivionCalendarGlobals(Globals& globals)
+    GlobalVariableName ContentSetup::canonicalGlobal(GlobalVariableName name) const
     {
-        static const std::array<std::pair<GlobalVariableName, GlobalVariableName>, 5> aliases{{
-            { Globals::sDaysPassed, GlobalVariableName(std::string_view("gamedayspassed")) },
-            { Globals::sGameHour, GlobalVariableName(std::string_view("gamehour")) },
-            { Globals::sDay, GlobalVariableName(std::string_view("gameday")) },
-            { Globals::sMonth, GlobalVariableName(std::string_view("gamemonth")) },
-            { Globals::sYear, GlobalVariableName(std::string_view("gameyear")) },
-        }};
-        for (const auto& [canonical, native] : aliases)
-        {
-            if (globals.getType(native) != ' ')
-                globals[native] = globals[canonical];
-        }
+        for (const auto& [alias, canonical] : mGlobalAliases)
+            if (Misc::StringUtils::ciEqual(name.getValue(), alias.getValue()))
+                return canonical;
+        return name;
     }
 
     namespace
@@ -313,23 +305,6 @@ namespace MWWorld
 
     namespace
     {
-        GlobalVariableName canonicalOblivionGlobal(GlobalVariableName name)
-        {
-            if (Misc::StringUtils::ciEqual(name.getValue(), "GameDaysPassed"))
-                return Globals::sDaysPassed;
-            if (Misc::StringUtils::ciEqual(name.getValue(), "GameHour"))
-                return Globals::sGameHour;
-            if (Misc::StringUtils::ciEqual(name.getValue(), "GameDay"))
-                return Globals::sDay;
-            if (Misc::StringUtils::ciEqual(name.getValue(), "GameMonth"))
-                return Globals::sMonth;
-            if (Misc::StringUtils::ciEqual(name.getValue(), "GameYear"))
-                return Globals::sYear;
-            if (Misc::StringUtils::ciEqual(name.getValue(), "TimeScale"))
-                return Globals::sTimeScale;
-            return name;
-        }
-
         std::vector<std::pair<GlobalVariableName, ESM::Variant>> generateDefaultGlobals()
         {
             return {
@@ -1858,39 +1833,31 @@ namespace MWWorld
 
     void World::setGlobalInt(GlobalVariableName name, int value)
     {
-        const GlobalVariableName canonical = mGameProfile == ESM::GameProfile::Oblivion
-            ? canonicalOblivionGlobal(name)
-            : name;
+        const GlobalVariableName canonical = mContentSetup.canonicalGlobal(name);
         mTimeManager->updateGlobalInt(canonical, value);
         mGlobalVariables[canonical].setInteger(value);
-        if (mGameProfile == ESM::GameProfile::Oblivion)
-            synchronizeOblivionCalendarGlobals(mGlobalVariables);
+        if (mContentSetup.mAfterGlobals)
+            mContentSetup.mAfterGlobals(mGlobalVariables);
     }
 
     void World::setGlobalFloat(GlobalVariableName name, float value)
     {
-        const GlobalVariableName canonical = mGameProfile == ESM::GameProfile::Oblivion
-            ? canonicalOblivionGlobal(name)
-            : name;
+        const GlobalVariableName canonical = mContentSetup.canonicalGlobal(name);
         mTimeManager->updateGlobalFloat(canonical, value);
         mGlobalVariables[canonical].setFloat(value);
-        if (mGameProfile == ESM::GameProfile::Oblivion)
-            synchronizeOblivionCalendarGlobals(mGlobalVariables);
+        if (mContentSetup.mAfterGlobals)
+            mContentSetup.mAfterGlobals(mGlobalVariables);
     }
 
     int World::getGlobalInt(GlobalVariableName name) const
     {
-        const GlobalVariableName canonical = mGameProfile == ESM::GameProfile::Oblivion
-            ? canonicalOblivionGlobal(name)
-            : name;
+        const GlobalVariableName canonical = mContentSetup.canonicalGlobal(name);
         return mGlobalVariables[canonical].getInteger();
     }
 
     float World::getGlobalFloat(GlobalVariableName name) const
     {
-        const GlobalVariableName canonical = mGameProfile == ESM::GameProfile::Oblivion
-            ? canonicalOblivionGlobal(name)
-            : name;
+        const GlobalVariableName canonical = mContentSetup.canonicalGlobal(name);
         return mGlobalVariables[canonical].getFloat();
     }
 
@@ -2168,8 +2135,8 @@ namespace MWWorld
 
         mWeatherManager->advanceTime(hours, incremental);
         mTimeManager->advanceTime(hours, mGlobalVariables);
-        if (mGameProfile == ESM::GameProfile::Oblivion)
-            synchronizeOblivionCalendarGlobals(mGlobalVariables);
+        if (mContentSetup.mAfterGlobals)
+            mContentSetup.mAfterGlobals(mGlobalVariables);
 
         if (!incremental)
         {
