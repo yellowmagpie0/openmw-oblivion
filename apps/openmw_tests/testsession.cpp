@@ -230,6 +230,7 @@ TEST(GameSession, PlayerRequestsAndCharacterChoicesBelongToOneSimulation)
     EXPECT_FALSE(base.mSupportsBackendStaging);
     EXPECT_EQ(base.mActorGeometry.mMaxSlope, Constants::sMaxSlope);
     EXPECT_EQ(base.mActorGeometry.mFallbackNpcRadius, 0.f);
+    EXPECT_EQ(base.mActorGeometry.mSelectHull, nullptr);
     EXPECT_EQ(base.mKnockback, nullptr);
     EXPECT_EQ(base.mCreatePlayerSession, nullptr);
 
@@ -239,6 +240,7 @@ TEST(GameSession, PlayerRequestsAndCharacterChoicesBelongToOneSimulation)
     EXPECT_TRUE(game.mSupportsBackendStaging);
     EXPECT_EQ(game.mActorGeometry.mMaxSlope, 50.f);
     EXPECT_EQ(game.mActorGeometry.mFallbackNpcRadius, 23.f);
+    EXPECT_NE(game.mActorGeometry.mSelectHull, nullptr);
     ASSERT_NE(game.mKnockback, nullptr);
     ASSERT_NE(game.mCreatePlayerSession, nullptr);
     auto retained = game.mCreatePlayerSession();

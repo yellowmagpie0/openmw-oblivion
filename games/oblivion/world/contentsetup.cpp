@@ -1,3 +1,4 @@
+#include "actorbounds.hpp"
 #include <games/oblivion/scene/grass.hpp>
 #include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/scene/climate.hpp>
@@ -84,7 +85,7 @@ namespace MWWorld
         // Shrine stairs exceed the TES3 slope limit. Humanoids need about
         // 46 units of lateral clearance to pass one another.
         setup.mClimate = &climateRules();
-        setup.mActorGeometry = { 50.f, 23.f };
+        setup.mActorGeometry = { 50.f, 23.f, &Oblivion::actorHull };
         setup.mSupportsBackendStaging = true;
         setup.mKnockback = [](World& world) {
             auto* service = MWMechanics::combatService(world);

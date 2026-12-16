@@ -1,3 +1,4 @@
+#include <games/oblivion/world/actorbounds.hpp>
 #include <apps/openmw/mwphysics/stepper.hpp>
 #include <apps/openmw/mwphysics/movementsolver.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
@@ -82,8 +83,8 @@ namespace
             MWPhysics::PhysicsTaskScheduler scheduler(1.f / 60.f, &world, nullptr);
             osg::ref_ptr<Resource::BulletShape> shape = new Resource::BulletShape;
             shape->mCollisionBox.mExtents = osg::Vec3f(1, 1, 2);
-            auto actor = std::make_shared<MWPhysics::Actor>(ptr, shape, &scheduler, false,
-                DetourNavigator::CollisionShapeType::Aabb, osg::Vec3f{});
+            auto actor = std::make_shared<MWPhysics::Actor>(ptr, *shape, &scheduler, false,
+                DetourNavigator::CollisionShapeType::Aabb);
             actor->setVelocity(osg::Vec3f(1, 2, 3));
             actor->setInertialForce(osg::Vec3f(4, 5, 6));
             actor->setStandingOnPtr(ptr);
@@ -162,8 +163,8 @@ namespace
         live.mClass = &type;
         osg::ref_ptr<Resource::BulletShape> shape = new Resource::BulletShape;
         shape->mCollisionBox.mExtents = osg::Vec3f(1, 1, 2);
-        auto actor = std::make_shared<MWPhysics::Actor>(MWWorld::Ptr(&live), shape, &scheduler, false,
-            DetourNavigator::CollisionShapeType::Aabb, osg::Vec3f{});
+        auto actor = std::make_shared<MWPhysics::Actor>(MWWorld::Ptr(&live), *shape, &scheduler, false,
+            DetourNavigator::CollisionShapeType::Aabb);
         EXPECT_THROW(foreign.suspendActorCollision(*actor, true), std::invalid_argument);
         EXPECT_FALSE(actor->isCollisionSuspended());
         EXPECT_EQ(world.getNumCollisionObjects(), 1);
@@ -201,8 +202,8 @@ namespace
             MWWorld::Ptr ptr(&live), standing(&other);
             osg::ref_ptr<Resource::BulletShape> shape = new Resource::BulletShape;
             shape->mCollisionBox.mExtents = osg::Vec3f(1, 1, 2);
-            auto actor = std::make_shared<MWPhysics::Actor>(ptr, shape, &scheduler, false,
-                DetourNavigator::CollisionShapeType::Aabb, osg::Vec3f{});
+            auto actor = std::make_shared<MWPhysics::Actor>(ptr, *shape, &scheduler, false,
+                DetourNavigator::CollisionShapeType::Aabb);
             const MWPhysics::ActorMap actors{{ptr.mRef, actor}};
             // A fresh legacy capsule suppresses its first solver position.
             const auto original = actor->getPosition();
@@ -264,6 +265,22 @@ namespace
         }
     }
 
+    TEST(ActorBoundsTest, ImportedHullLimitsNpcRadiusAndPrefersCreatureBoundsToFallback)
+    {
+        osg::ref_ptr<Resource::BulletShape> source = new Resource::BulletShape;
+        source->mActorBounds.mCenter = { 3, 4, 5 };
+        source->mActorBounds.mExtents = { 40, 42, 64 };
+        const osg::Vec3f fallback(31, 28, 66);
+        const auto npc = Oblivion::actorHull(*source, true, fallback, 23.f);
+        EXPECT_EQ(npc.mHalfExtents, osg::Vec3f(23, 23, 66));
+        EXPECT_EQ(npc.mCenter, osg::Vec3f(0, 0, 66));
+        EXPECT_TRUE(npc.mCapsule);
+        const auto creature = Oblivion::actorHull(*source, false, fallback, 23.f);
+        EXPECT_EQ(creature.mHalfExtents, source->mActorBounds.mExtents);
+        EXPECT_EQ(creature.mCenter, source->mActorBounds.mCenter);
+        EXPECT_FALSE(creature.mCapsule);
+    }
+
     TEST(ActorBoundsTest, FallbackIsOptInAndPreservesLegacyNpcAndCreatureBounds)
     {
         MWClass::Static::registerSelf();
@@ -287,8 +304,8 @@ namespace
         auto check = [&](const BoundsActorClass& type, const osg::Vec3f& supplied, const osg::Vec3f& expected) {
             live.mClass = &type;
             {
-                MWPhysics::Actor actor(ptr, source, &scheduler, false,
-                    DetourNavigator::CollisionShapeType::Aabb, supplied);
+                MWPhysics::Actor actor(ptr, *source, &scheduler, false,
+                    DetourNavigator::CollisionShapeType::Aabb, Oblivion::actorHull(*source, ptr.getClass().isNpc(), supplied, 0.f));
                 EXPECT_EQ(actor.getOriginalHalfExtents(), expected);
                 EXPECT_EQ(actor.getHalfExtents(), expected);
                 EXPECT_EQ(world.getNumCollisionObjects(), 1);
@@ -336,8 +353,8 @@ namespace
         {
             SCOPED_TRACE(placedScale);
             ptr.getCellRef().setScale(placedScale);
-            MWPhysics::Actor actor(ptr, source, &scheduler, false,
-                DetourNavigator::CollisionShapeType::RotatingBox, {});
+            MWPhysics::Actor actor(ptr, *source, &scheduler, false,
+                DetourNavigator::CollisionShapeType::RotatingBox);
             const float scale = placedScale * .5f;
             EXPECT_EQ(actor.getHalfExtents(), osg::Vec3f(100, 73, 48) * scale);
             EXPECT_EQ(actor.getRenderingHalfExtents(), actor.getHalfExtents());
@@ -377,8 +394,9 @@ namespace
         {
             SCOPED_TRACE(kind); // native NPC, legacy NPC, native creature
             live.mClass = kind == 2 ? &creature : &npc;
-            MWPhysics::Actor actor(ptr, source, &scheduler, false,
-                DetourNavigator::CollisionShapeType::Aabb, kind == 1 ? osg::Vec3f{} : supplied);
+            MWPhysics::Actor actor(ptr, *source, &scheduler, false,
+                DetourNavigator::CollisionShapeType::Aabb,
+                Oblivion::actorHull(*source, ptr.getClass().isNpc(), kind == 1 ? osg::Vec3f{} : supplied, 0.f));
             const auto* object = actor.getCollisionObject();
             EXPECT_EQ(object->getCollisionShape()->getShapeType(),
                 kind == 0 ? CAPSULE_SHAPE_PROXYTYPE : BOX_SHAPE_PROXYTYPE);
@@ -446,7 +464,7 @@ namespace
         osg::ref_ptr<Resource::BulletShape> shape = new Resource::BulletShape;
         shape->mCollisionBox.mCenter = osg::Vec3f(1, 2, 9);
         shape->mCollisionBox.mExtents = osg::Vec3f(7, 8, 9);
-        MWPhysics::Actor body(ptr, shape, &scheduler, false, DetourNavigator::CollisionShapeType::Aabb, {});
+        MWPhysics::Actor body(ptr, *shape, &scheduler, false, DetourNavigator::CollisionShapeType::Aabb);
         EXPECT_EQ(body.getOriginalCollisionCenter(), osg::Vec3f(1, 2, 9));
         const auto geometry = MWMechanics::oblivionMeleeBody(body, 1.5f, true);
         const std::array<float, 3> expectedPosition{100, 200, 300};
@@ -493,8 +511,8 @@ namespace
             osg::ref_ptr<Resource::BulletShape> shape = new Resource::BulletShape;
             shape->mCollisionBox.mExtents = {1, 1, 2};
             btCollisionObject unrelated;
-            auto actor = std::make_shared<MWPhysics::Actor>(ptr, shape, &scheduler, false,
-                DetourNavigator::CollisionShapeType::Aabb, osg::Vec3f{});
+            auto actor = std::make_shared<MWPhysics::Actor>(ptr, *shape, &scheduler, false,
+                DetourNavigator::CollisionShapeType::Aabb);
             auto* capsule = actor->getCollisionObject();
             capsule->setIgnoreCollisionCheck(&unrelated, true);
             NifBullet::ActorRagdollDefinition graph;
@@ -675,8 +693,8 @@ TEST(ActorBoundsTest, GroundedOverlapRecoveryRetainsLateralSeparationBetweenOver
     source->mCollisionBox.mExtents = osg::Vec3f(20, 30, 22);
     source->mCollisionBox.mCenter = osg::Vec3f(0, 0, 22);
     {
-        MWPhysics::Actor actor(MWWorld::Ptr(&live), source, &scheduler, false,
-            DetourNavigator::CollisionShapeType::Aabb, {});
+        MWPhysics::Actor actor(MWWorld::Ptr(&live), *source, &scheduler, false,
+            DetourNavigator::CollisionShapeType::Aabb);
         actor.setOnGround(true);
         MWPhysics::ActorFrameData frame(actor, false, false, 1.f, -1000.f, false);
         // Both walls initially overlap the hull. Preserve the solver's
@@ -725,8 +743,8 @@ TEST(ActorBoundsTest, GroundedOverlapRejectionDoesNotPushActorThroughSupportingF
     source->mCollisionBox.mExtents = osg::Vec3f(20, 30, 22);
     source->mCollisionBox.mCenter = osg::Vec3f(0, 0, 22);
     {
-        MWPhysics::Actor actor(MWWorld::Ptr(&live), source, &scheduler, false,
-            DetourNavigator::CollisionShapeType::Aabb, {});
+        MWPhysics::Actor actor(MWWorld::Ptr(&live), *source, &scheduler, false,
+            DetourNavigator::CollisionShapeType::Aabb);
         for (float floorHeight : {0.f, -100.f})
         {
             SCOPED_TRACE(floorHeight);
@@ -805,8 +823,9 @@ TEST(ActorBoundsTest, NativeCharacterPushesOnlyOwnedDynamicSceneryAtTheSolverBar
             osg::ref_ptr<Resource::BulletShape> source = new Resource::BulletShape;
             source->mCollisionBox.mCenter = {0, 0, 66.5f};
             source->mCollisionBox.mExtents = {20, 20, 66.5f};
-            auto actor = std::make_shared<MWPhysics::Actor>(MWWorld::Ptr(&live), source, &scheduler, false,
-                DetourNavigator::CollisionShapeType::Aabb, source->mCollisionBox.mExtents);
+            auto actor = std::make_shared<MWPhysics::Actor>(MWWorld::Ptr(&live), *source, &scheduler, false,
+                DetourNavigator::CollisionShapeType::Aabb,
+                Oblivion::actorHull(*source, type.isNpc(), source->mCollisionBox.mExtents, 0.f));
             actor->setOnGround(true);
             ESM::CellRef sceneryReference;
             sceneryReference.blank();

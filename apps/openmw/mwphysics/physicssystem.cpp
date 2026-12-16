@@ -909,33 +909,32 @@ namespace MWPhysics
         const VFS::Path::Normalized animationMesh
             = Misc::ResourceHelpers::correctActorModelPath(mesh, mResourceSystem->getVFS());
         osg::ref_ptr<const Resource::BulletShape> shape = mShapeManager->getShape(animationMesh);
-        const bool allowFallback = mActorGeometry.mFallbackNpcRadius > 0.f;
-
-        // Try to get shape from basic model as fallback for creatures
-        if (!ptr.getClass().isNpc() && shape && shape->mCollisionBox.mExtents.length2() == 0
-            && (!allowFallback || shape->mActorBounds.mExtents.length2() == 0))
-        {
-            if (animationMesh != mesh)
-            {
-                shape = mShapeManager->getShape(mesh);
-            }
-        }
-
         if (!shape)
             return;
+
+        const bool npc = ptr.getClass().isNpc();
+        const auto selectHull = [&]() {
+            return mActorGeometry.mSelectHull
+                ? mActorGeometry.mSelectHull(*shape, npc, Settings::game().mDefaultActorPathfindHalfExtents,
+                    mActorGeometry.mFallbackNpcRadius)
+                : ActorHull{};
+        };
+        auto hull = selectHull();
+        // Try the basic model only if neither the mesh nor the selected profile supplied bounds.
+        if (!npc && shape->mCollisionBox.mExtents.length2() == 0 && hull.mHalfExtents.length2() == 0
+            && animationMesh != mesh)
+        {
+            shape = mShapeManager->getShape(mesh);
+            if (!shape)
+                return;
+            hull = selectHull();
+        }
 
         // check if Actor should spawn above water
         const bool canWaterWalk = MWMechanics::hasWaterWalking(ptr);
 
-        osg::Vec3f fallbackHalfExtents = allowFallback ? Settings::game().mDefaultActorPathfindHalfExtents : osg::Vec3f{};
-        if (allowFallback && ptr.getClass().isNpc())
-        {
-            const float humanoidRadius = mActorGeometry.mFallbackNpcRadius;
-            fallbackHalfExtents.x() = std::min(fallbackHalfExtents.x(), humanoidRadius);
-            fallbackHalfExtents.y() = std::min(fallbackHalfExtents.y(), humanoidRadius);
-        }
-        auto actor = std::make_shared<Actor>(ptr, shape, mTaskScheduler.get(), canWaterWalk,
-            Settings::game().mActorCollisionShapeType, fallbackHalfExtents);
+        auto actor = std::make_shared<Actor>(ptr, *shape, mTaskScheduler.get(), canWaterWalk,
+            Settings::game().mActorCollisionShapeType, hull);
 
         mActors.emplace(ptr.mRef, std::move(actor));
     }

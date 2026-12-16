@@ -125,6 +125,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         scene/oblivionphysicalpose.cpp
         scene/oblivionphysicalpose.hpp
         scene/oblivionanimatedreference.hpp
+        world/actorbounds.cpp
+        world/actorbounds.hpp
         world/contentsetup.cpp
         world/pathgrids.cpp
         world/pathgrids.hpp

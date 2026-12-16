@@ -21,15 +21,15 @@
 namespace MWPhysics
 {
 
-    Actor::Actor(const MWWorld::Ptr& ptr, const Resource::BulletShape* shape, PhysicsTaskScheduler* scheduler,
+    Actor::Actor(const MWWorld::Ptr& ptr, const Resource::BulletShape& shape, PhysicsTaskScheduler* scheduler,
         bool canWaterWalk, DetourNavigator::CollisionShapeType collisionShapeType,
-        const osg::Vec3f& fallbackHalfExtents)
+        const ActorHull& hull)
         : PtrHolder(ptr, ptr.getRefData().getPosition().asVec3())
         , mStandingOnPtr(nullptr)
         , mCanWaterWalk(canWaterWalk)
         , mWalkingOnWater(false)
-        , mMeshTranslation(shape->mCollisionBox.mCenter)
-        , mOriginalHalfExtents(shape->mCollisionBox.mExtents)
+        , mMeshTranslation(shape.mCollisionBox.mCenter)
+        , mOriginalHalfExtents(shape.mCollisionBox.mExtents)
         , mStuckFrames(0)
         , mLastStuckPosition{ 0, 0, 0 }
         , mForce(0.f, 0.f, 0.f)
@@ -40,34 +40,22 @@ namespace MWPhysics
         , mActive(false)
         , mTaskScheduler(scheduler)
     {
-        const bool allowFallback = fallbackHalfExtents.length2() > 0.f;
         setBlocksActorMovement(!ptr.getClass().getCreatureStats(ptr).isDead());
-        // TES4 NPC skeleton bounds describe the rendered animation envelope,
-        // including outstretched limbs, rather than the movement hull. Use
-        // the profile-supplied actor bounds for those multipart models while
-        // leaving TES3 NPC bodypart bounds and creature collision unchanged.
-        if (ptr.getClass().isNpc() && allowFallback)
+        if (hull.mHalfExtents.length2() > 0.f)
         {
-            mOriginalHalfExtents = fallbackHalfExtents;
-            mMeshTranslation = osg::Vec3f(0.f, 0.f, mOriginalHalfExtents.z());
+            mOriginalHalfExtents = hull.mHalfExtents;
+            mMeshTranslation = hull.mCenter;
         }
-        else if (!ptr.getClass().isNpc() && mOriginalHalfExtents.length2() == 0.f)
+        if (!ptr.getClass().isNpc() && mOriginalHalfExtents.length2() == 0.f)
         {
-            if (allowFallback && shape->mActorBounds.mExtents.length2() > 0.f)
-            {
-                // Oblivion creature skeletons can carry actor-sized bounds
-                // independently of the small Havok proxy on the root.
-                mOriginalHalfExtents = shape->mActorBounds.mExtents;
-                mMeshTranslation = shape->mActorBounds.mCenter;
-            }
-            else if (shape->mCollisionShape)
+            if (shape.mCollisionShape)
             {
                 btTransform transform;
                 transform.setIdentity();
                 btVector3 min;
                 btVector3 max;
 
-                shape->mCollisionShape->getAabb(transform, min, max);
+                shape.mCollisionShape->getAabb(transform, min, max);
                 mOriginalHalfExtents.x() = static_cast<float>((max[0] - min[0]) / 2.f);
                 mOriginalHalfExtents.y() = static_cast<float>((max[1] - min[1]) / 2.f);
                 mOriginalHalfExtents.z() = static_cast<float>((max[2] - min[2]) / 2.f);
@@ -75,9 +63,9 @@ namespace MWPhysics
                 mMeshTranslation = osg::Vec3f(0.f, 0.f, mOriginalHalfExtents.z());
             }
 
-            if (mOriginalHalfExtents.length2() == 0.f && allowFallback)
+            if (mOriginalHalfExtents.length2() == 0.f && hull.mFallbackHalfExtents.length2() > 0.f)
             {
-                mOriginalHalfExtents = fallbackHalfExtents;
+                mOriginalHalfExtents = hull.mFallbackHalfExtents;
                 mMeshTranslation = osg::Vec3f(0.f, 0.f, mOriginalHalfExtents.z());
                 Log(Debug::Warning) << "Using fallback collision bounds for actor \""
                                     << ptr.getCellRef().getRefId() << "\".";
@@ -119,10 +107,7 @@ namespace MWPhysics
             mCollisionShapeType = DetourNavigator::CollisionShapeType::RotatingBox;
         }
 
-        // Native multipart NPCs need rounded ends to negotiate rubble under
-        // low openings. Keep the configured height and maximum width; legacy
-        // TES3 NPCs and authored creature hulls retain their existing shapes.
-        if (allowFallback && ptr.getClass().isNpc())
+        if (hull.mCapsule)
         {
             const float radius = std::max(mOriginalHalfExtents.x(), mOriginalHalfExtents.y());
             if (radius > 0.f && mOriginalHalfExtents.z() >= radius)

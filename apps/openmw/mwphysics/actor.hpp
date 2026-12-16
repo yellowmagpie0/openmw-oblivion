@@ -4,6 +4,7 @@
 #include <memory>
 #include <mutex>
 
+#include "actorgeometry.hpp"
 #include "ptrholder.hpp"
 
 #include <components/detournavigator/collisionshapetype.hpp>
@@ -35,9 +36,9 @@ namespace MWPhysics
     class Actor final : public PtrHolder
     {
     public:
-        Actor(const MWWorld::Ptr& ptr, const Resource::BulletShape* shape, PhysicsTaskScheduler* scheduler,
+        Actor(const MWWorld::Ptr& ptr, const Resource::BulletShape& shape, PhysicsTaskScheduler* scheduler,
             bool canWaterWalk, DetourNavigator::CollisionShapeType collisionShapeType,
-            const osg::Vec3f& fallbackHalfExtents);
+            const ActorHull& hull = {});
         ~Actor() override;
 
         Actor(const Actor&) = delete;
