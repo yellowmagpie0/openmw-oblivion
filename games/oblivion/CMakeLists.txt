@@ -72,6 +72,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/oblivioncharactergen.cpp
         mechanics/oblivioncharactergen.hpp
         mechanics/spellcasting.cpp
+        mechanics/effects.cpp
         mechanics/playback.cpp
         mechanics/playback.hpp
         mechanics/actors.cpp

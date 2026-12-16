@@ -1,6 +1,9 @@
 #pragma once
 
 #include <string_view>
+#include <components/esm/refid.hpp>
+
+namespace ESM4 { struct RuntimePotionLight; }
 
 #include "oblivioncombatmagic.hpp"
 
@@ -51,4 +54,19 @@ namespace MWWorld::SpellRules
     const ESM4::Enchantment* resolveSingleScrollEnchantment(const ESMStore& store, const ESM4::Book& book);
     std::optional<OblivionTargetDamage> resolveStaffProjectile(
         const ESMStore& store, const ESM4::Enchantment& enchantment, const ScriptRuntime* scripts);
+    struct SharedPotionEffect
+    {
+        ESM::RefId mId;
+        std::string_view mName;
+        std::uint32_t mDuration;
+    };
+
+    std::optional<SharedPotionEffect> resolveSharedPotionEffect(const ESMStore& store, const ESM4::Potion& potion);
+    std::optional<ESM4::RuntimePotionLight> resolvePotionLight(const ESMStore& store, const ESM4::Potion& potion);
+    std::optional<OblivionTargetDamage> resolveTargetDamage(const ESMStore& store,
+        const std::vector<ESM4::SpellEffect>& effects, bool staff = false, bool areaImpact = false);
+    const ESM4::EffectSetting* resolvePilgrimsGrace(const ESMStore& store, const ESM4::Spell& spell);
+    const ESM4::EffectSetting* resolveBlessingOfTalos(const ESMStore& store, const ESM4::Spell& spell);
+    const ESM4::EffectSetting* charmDefinition(const ESMStore& store, const ESM4::SpellEffect& effect);
+    void validateCharm(const OblivionCharm& effect);
 }
