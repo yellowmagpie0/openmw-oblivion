@@ -6,10 +6,13 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
 #include "actor.hpp"
+
+namespace MWBase { class MechanicsManager; }
 
 namespace ESM
 {
@@ -247,6 +250,12 @@ namespace MWMechanics
             = &Actors::getActorsFighting<DefaultActorQueries>;
         void (*mPlayerFollowers)(const Actors&, std::vector<MWWorld::Ptr>&) = nullptr;
         bool (*mEngagedOnly)(const MWWorld::Ptr&) = nullptr;
+        std::optional<int> mFixedSpellChance;
+        int (*mBarterOffer)(MWBase::MechanicsManager&, const MWWorld::Ptr& player,
+            const MWWorld::Ptr& merchant, int price, bool buying) = nullptr;
+        std::string_view (*mSleepCombatError)() = nullptr;
+        void (*mTheft)(const MWWorld::Ptr& source) = nullptr;
+        bool mExternalCrimeHandling = false;
     };
 
     class SidingCache

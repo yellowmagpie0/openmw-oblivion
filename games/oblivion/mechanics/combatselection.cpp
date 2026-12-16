@@ -181,7 +181,7 @@ namespace MWMechanics
             if (selected.isEmpty()) return;
             const auto key = actor.getCellRef().getFormKey();
             auto* mechanics = MWBase::Environment::get().getMechanicsManagerOrNull();
-            if (!mechanics || !mechanics->cancelOblivionCombatInput(actor))
+            if (!mechanics || !mechanics->cancelCombatInput(actor))
             {
                 combat.endBlocking(key);
                 combat.clearMeleeInput(key);

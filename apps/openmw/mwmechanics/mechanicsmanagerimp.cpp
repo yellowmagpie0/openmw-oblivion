@@ -10,15 +10,12 @@
 #include <osg/Stats>
 
 #include <components/debug/debuglog.hpp>
-#include <components/esm/gameprofile.hpp>
 #include <components/esm/records.hpp>
 #include <components/esm/refid.hpp>
 #include <components/esm3/esmwriter.hpp>
 #include <components/esm3/loadgmst.hpp>
 #include <components/esm3/loadmgef.hpp>
 #include <components/esm3/stolenitems.hpp>
-#include <components/esm4/playermechanics.hpp>
-#include <components/esm4/inventorymechanics.hpp>
 
 #include <components/misc/rng.hpp>
 
@@ -443,8 +440,8 @@ namespace MWMechanics
             const ESM::RefId& spell = winMgr->getSelectedSpell();
             if (!spell.empty())
                 winMgr->setSelectedSpell(spell,
-                    MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
-                        ? 100 : int(MWMechanics::getSpellSuccessChance(spell, ptr)));
+                    mActorRules.mFixedSpellChance ? *mActorRules.mFixedSpellChance
+                                                  : int(MWMechanics::getSpellSuccessChance(spell, ptr)));
             else
                 winMgr->unsetSelectedSpell();
         }
@@ -765,26 +762,8 @@ namespace MWMechanics
         MWWorld::Ptr playerPtr = getPlayer();
         const MWMechanics::NpcStats& playerStats = playerPtr.getClass().getNpcStats(playerPtr);
 
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-        {
-            const ESM4::BarterActor playerActor{
-                playerPtr.getClass().getSkill(playerPtr, ESM::Skill::Mercantile),
-                playerStats.getAttribute(ESM::Attribute::Luck).getModified() };
-            const ESM4::BarterActor merchantActor{ ptr.getClass().getSkill(ptr, ESM::Skill::Mercantile),
-                sellerStats.getAttribute(ESM::Attribute::Luck).getModified() };
-            int disposition;
-            if (ptr.getType() == ESM::REC_NPC_4)
-            {
-                const auto* native = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
-                const auto value = native ? native->getOblivionDisposition(
-                    ptr.getCellRef().getFormKey(), ESM::FormKey::dynamic("player", 1)) : std::nullopt;
-                if (!value) throw std::runtime_error("Native merchant disposition is not ready");
-                disposition = *value;
-            }
-            else
-                disposition = getDerivedDisposition(ptr);
-            return ESM4::barterOffer(basePrice, buying, playerActor, merchantActor, disposition);
-        }
+        if (mActorRules.mBarterOffer)
+            return mActorRules.mBarterOffer(*this, playerPtr, ptr, basePrice, buying);
 
         // I suppose the temporary disposition change (second param to getDerivedDisposition()) _has_ to be considered
         // here, otherwise one would get different prices when exiting and re-entering the dialogue window...
@@ -957,7 +936,7 @@ namespace MWMechanics
         }
     }
 
-    bool MechanicsManager::cancelOblivionCombatInput(const MWWorld::Ptr& ptr)
+    bool MechanicsManager::cancelCombatInput(const MWWorld::Ptr& ptr)
     {
         if (ptr.isEmpty() || !ptr.getClass().isActor())
             return false;
@@ -1159,9 +1138,8 @@ namespace MWMechanics
         {
             const auto& environment = MWBase::Environment::get();
             const auto windowManager = environment.getWindowManager();
-            windowManager->messageBox(environment.getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
-                    ? windowManager->getGameSettingString("sNoSleepCombat", "You cannot sleep with enemies nearby.")
-                    : "#{sNotifyMessage2}");
+            windowManager->messageBox(mActorRules.mSleepCombatError
+                    ? mActorRules.mSleepCombatError() : "#{sNotifyMessage2}");
             return true;
         }
 
@@ -1324,10 +1302,8 @@ namespace MWMechanics
             isAllowed = isAllowedToUse(ptr, item, victim);
         }
 
-        auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
-        if (alarm && world && world->getGameProfile() == ESM::GameProfile::Oblivion
-            && (container.isEmpty() || !container.getClass().isActor()))
-            world->recordOblivionFactionTheft(container.isEmpty() ? item : container);
+        if (alarm && mActorRules.mTheft && (container.isEmpty() || !container.getClass().isActor()))
+            mActorRules.mTheft(container.isEmpty() ? item : container);
 
         if (isAllowed)
             return;
@@ -1369,9 +1345,7 @@ namespace MWMechanics
     bool MechanicsManager::commitCrime(const MWWorld::Ptr& player, const MWWorld::Ptr& victim, OffenseType type,
         const ESM::RefId& factionId, int arg, bool victimAware)
     {
-        // TES4 offense producers own their legal state. Do not run TES3
-        // witness/AI/disposition writes before encountering a native view guard.
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (mActorRules.mExternalCrimeHandling)
             return false;
         // NOTE: victim may be empty
 
@@ -1843,9 +1817,9 @@ namespace MWMechanics
         auto* world = dynamic_cast<MWWorld::World*>(
             static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
         if (world != nullptr)
-            if (ActorPackages* oblivionAi = world->getActorPackages();
-                oblivionAi != nullptr && oblivionAi->handles(observer))
-                return oblivionAi->detection(observer, ptr).mDetected;
+            if (ActorPackages* packages = world->getActorPackages();
+                packages != nullptr && packages->handles(observer))
+                return packages->detection(observer, ptr).mDetected;
 
         const MWWorld::Store<ESM::GameSetting>& store
             = MWBase::Environment::get().getESMStore()->get<ESM::GameSetting>();

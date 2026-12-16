@@ -2025,7 +2025,7 @@ namespace MWWorld
         if (kept.size() == before.size()) return;
         if (removedWeapon)
             if (auto* mechanics = MWBase::Environment::get().getMechanicsManagerOrNull())
-                mechanics->cancelOblivionCombatInput(source);
+                mechanics->cancelCombatInput(source);
 
         mDiscardedItemScripts.reserve(mDiscardedItemScripts.size() + discarded.size());
         publishInventoryTransfer(source, destination, kept, received);

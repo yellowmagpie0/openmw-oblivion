@@ -1,5 +1,9 @@
 #include "actors.hpp"
 
+#include <apps/openmw/mwbase/windowmanager.hpp>
+#include <components/esm4/playermechanics.hpp>
+#include <components/esm4/inventorymechanics.hpp>
+
 #include <apps/openmw/mwmechanics/actorupdate.hpp>
 #include <apps/openmw/mwmechanics/actorqueries.hpp>
 #include <apps/openmw/mwmechanics/mechanicsmanagerimp.hpp>
@@ -17,6 +21,30 @@ namespace Oblivion
 {
     namespace
     {
+        int barterOffer(MWBase::MechanicsManager& manager, const MWWorld::Ptr& playerPtr,
+            const MWWorld::Ptr& ptr, int basePrice, bool buying)
+        {
+            const auto& playerStats = playerPtr.getClass().getNpcStats(playerPtr);
+            const auto& sellerStats = ptr.getClass().getNpcStats(ptr);
+            const ESM4::BarterActor playerActor{
+                playerPtr.getClass().getSkill(playerPtr, ESM::Skill::Mercantile),
+                playerStats.getAttribute(ESM::Attribute::Luck).getModified() };
+            const ESM4::BarterActor merchantActor{ ptr.getClass().getSkill(ptr, ESM::Skill::Mercantile),
+                sellerStats.getAttribute(ESM::Attribute::Luck).getModified() };
+            int disposition;
+            if (ptr.getType() == ESM::REC_NPC_4)
+            {
+                const auto* native = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
+                const auto value = native ? native->getOblivionDisposition(
+                    ptr.getCellRef().getFormKey(), ESM::FormKey::dynamic("player", 1)) : std::nullopt;
+                if (!value) throw std::runtime_error("Native merchant disposition is not ready");
+                disposition = *value;
+            }
+            else
+                disposition = manager.getDerivedDisposition(ptr);
+            return ESM4::barterOffer(basePrice, buying, playerActor, merchantActor, disposition);
+        }
+
         struct ActorQueries
         {
             MWWorld::World& mWorld = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
@@ -348,6 +376,17 @@ namespace Oblivion
             .mFighting = &MWMechanics::Actors::getActorsFighting<ActorQueries>,
             .mPlayerFollowers = &ActorQueries::playerFollowers,
             .mEngagedOnly = &ActorQueries::engagedOnly,
+            .mFixedSpellChance = 100,
+            .mBarterOffer = &barterOffer,
+            .mSleepCombatError = [] {
+                return MWBase::Environment::get().getWindowManager()->getGameSettingString(
+                    "sNoSleepCombat", "You cannot sleep with enemies nearby.");
+            },
+            .mTheft = [](const MWWorld::Ptr& source) {
+                if (auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull()))
+                    world->recordOblivionFactionTheft(source);
+            },
+            .mExternalCrimeHandling = true,
         };
     }
 }

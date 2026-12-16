@@ -748,7 +748,7 @@ namespace MWWorld
                 | ESM4::InventorySlotLight)) != 0)
         {
             auto* mechanics = MWBase::Environment::get().getMechanicsManagerOrNull();
-            if (!mechanics || !mechanics->cancelOblivionCombatInput(actor))
+            if (!mechanics || !mechanics->cancelCombatInput(actor))
             {
                 if (!current() || !removal->ownerIsCurrent()) return 0;
                 if (const auto* state = getOblivionCombatService()->findMeleeState(actorKey); state && state->mStrike)
@@ -807,7 +807,7 @@ namespace MWWorld
                     | ESM4::InventorySlotLight)) == 0 || !getOblivionCombatService())
                 return;
             if (auto* mechanics = MWBase::Environment::get().getMechanicsManagerOrNull();
-                mechanics && mechanics->cancelOblivionCombatInput(actor))
+                mechanics && mechanics->cancelCombatInput(actor))
                 return;
             // A nonresident/headless view has no controller/animation observer.
             // Cancel the same authority fields without constructing a controller.
