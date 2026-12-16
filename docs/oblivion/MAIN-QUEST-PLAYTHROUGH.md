@@ -184,3 +184,9 @@ Retried after guard losses at the bridge. Waiting restored the escorts’ health
 The standard verify_bruma_gate_tower.py passed on burd05 Party, burd10 Turn and Flight, burd11 log, burd12 Tower and burd13 TowerReload. The projectile test was a separate branch. All four bridge enemies died, the rear guard stayed behind and three companions entered the tower at distinct positions.
 
 Resume at burd12 Tower (`33821b25874a5b2999e33bda38390cb4c6a937959bf28fc551443c9c22afd315`). Clear the lower chamber and take the north door into the Rending Halls.
+
+## Rending Halls entrance
+
+Burd killed both lower-floor Dremora. All three companions defended Bendu against the second. Used the north door and rested before the ramp. The standard verify_bruma_rending_halls.py passed on burd12 Tower, the burd13 log, burd13 Ramp and burd14 Ramped. The party stayed together and distinct.
+
+Resume at burd13 Ramp (`88a98af0eb3120a913b55d3aca55223491321afa39611c569dd26e8c2601d089`). Take the curved ramps and blade corridor to the Fury Spike balcony.
