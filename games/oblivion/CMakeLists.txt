@@ -38,6 +38,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/questlocations.cpp
         mechanics/combatselection.cpp
         mechanics/combatselection.hpp
+        mechanics/physicalcontact.cpp
+        mechanics/melee.cpp
         mechanics/spellcasting.cpp
         mechanics/playback.cpp
         mechanics/playback.hpp
