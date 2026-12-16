@@ -94,6 +94,20 @@ namespace Oblivion
 
 namespace MWWorld
 {
+    float World::getOblivionPlayerInventoryWeight() const
+    {
+        const Ptr player = const_cast<World*>(this)->getPlayerPtr();
+        return MWMechanics::oblivionInventoryWeight(*const_cast<World*>(this), player);
+    }
+
+    float World::getOblivionPlayerEncumbrance() const
+    {
+        const float weight = getOblivionPlayerInventoryWeight();
+        const auto* values = getOblivionCombatService()
+            ? getOblivionCombatService()->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
+        return values && values->mBuoyancy ? std::max(0.f, weight - values->mBuoyancy->mMagnitude) : weight;
+    }
+
     std::optional<ESM4::ActorDrawState> savedActorDrawState(
         const ESMStore& store, const Ptr& actor, const ESM4::RuntimeState& state)
     {

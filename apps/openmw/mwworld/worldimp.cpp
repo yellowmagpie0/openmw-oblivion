@@ -1053,67 +1053,6 @@ namespace MWWorld
         }
     }
 
-    bool World::setOblivionPlayerCrimeLevel(int amount)
-    {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !getOblivionCombatService() || getPlayerPtr().isEmpty()
-            || !getOblivionCombatService()->findActorValues(ESM::FormKey::dynamic("player", 1)))
-            return false;
-        getOblivionCombatService()->setPlayerCrimeLevel(getPlayer(), amount,
-            resolveOblivionPlayerDynamicBaseSettings(mStore));
-        return true;
-    }
-
-    std::optional<double> World::getOblivionScriptActorValue(const ESM::FormKey& actor,
-        std::uint8_t value, bool base)
-    {
-        const auto key = ESM4::runtimeReferenceKey(actor);
-        if (!getOblivionCombatService() || !getOblivionCombatService()->findActorValues(key))
-            return std::nullopt;
-        Ptr resident;
-        if (key == ESM::FormKey::dynamic("player", 1))
-            resident = getPlayerPtr();
-        else if (key.isDynamic())
-            resident = mWorldModel.getDynamicNativePtr(key);
-        else if (const auto id = ESM::FormKeyResolver(mContentFiles).toFormId(key))
-            resident = mWorldModel.getPtr(*id);
-        bool disabled = false;
-        if (!resident.isEmpty())
-            disabled = !resident.getRefData().isEnabled();
-        else
-        {
-            const ESM4::RuntimeReferenceState* saved = nullptr;
-            if (activeSnapshot())
-            {
-                const auto reference = std::find_if(activeSnapshot()->mReferences.begin(),
-                    activeSnapshot()->mReferences.end(), [&](const auto& ref) { return ref.mKey == key; });
-                if (reference != activeSnapshot()->mReferences.end())
-                    saved = &*reference;
-            }
-            if (saved)
-                disabled = !saved->mEnabled;
-            else if (const auto* reference = mStore.search<ESM4::ActorCharacter>(key))
-                disabled = (reference->mFlags & ESM4::Rec_Disabled) != 0;
-            else if (const auto* creatureRef = mStore.search<ESM4::ActorCreature>(key))
-                disabled = (creatureRef->mFlags & ESM4::Rec_Disabled) != 0;
-        }
-        // Current Encumbrance is an inventory query, not a scalar AV ledger
-        // entry. Preserve the separate base and disabled-reference dispatch.
-        // The native weight query also applies worn-armor mastery reductions.
-        if (value == 11 && !base && !disabled && !resident.isEmpty())
-            return resident == getPlayerPtr() ? getOblivionPlayerEncumbrance()
-                : resident.getType() == ESM::REC_NPC_4
-                ? MWMechanics::oblivionNpcEncumbrance(*this, resident)
-                : MWMechanics::oblivionInventoryWeight(*this, resident);
-        if (value == 47 && !base && !disabled && !resident.isEmpty()
-            && resident.getClass().getCreatureStats(resident).getMagicEffects()
-                .getOrDefault(ESM::MagicEffect::Invisibility).getMagnitude() > 0.f)
-            return 1.0;
-        const double native = getOblivionCombatService()->getScriptActorValue(key, value, base, disabled, mStore);
-        if (value == 55 && !base && !disabled && key == ESM::FormKey::dynamic("player", 1))
-            return native + oblivionPotionWaterBreathing(resident);
-        return native;
-    }
-
     const ESM4::RuntimeReferenceState* World::findOblivionSavedReference(const ESM::FormKey& key) const
     {
         if (!activeSnapshot()) return nullptr;
@@ -1271,14 +1210,6 @@ namespace MWWorld
         return getOblivionCombatService() ? getOblivionCombatService()->getBaseEssential(base) : std::nullopt;
     }
 
-    std::optional<double> World::getOblivionScriptKnockedState(const ESM::FormKey& actor) const
-    {
-        const auto key = ESM4::runtimeReferenceKey(actor);
-        if (!getOblivionCombatService() || !getOblivionCombatService()->findActorValues(key))
-            return std::nullopt;
-        return ESM4::nativeScriptKnockedState(getOblivionCombatService()->getProcessKnockedState(key)) ? 1.0 : 0.0;
-    }
-
     std::vector<ESM::FormKey> World::getOblivionPlayerKnownSpells() const
     {
         const auto player = getPlayerConstPtr();
@@ -1399,20 +1330,6 @@ namespace MWWorld
                 : ESM4::runtimeReferenceKey(ptr.getCellRef().getFormKey());
         };
         return getOblivionCombatService()->isInCombatWith(key(actor), key(opponent));
-    }
-
-    float World::getOblivionPlayerInventoryWeight() const
-    {
-        const Ptr player = const_cast<World*>(this)->getPlayerPtr();
-        return MWMechanics::oblivionInventoryWeight(*const_cast<World*>(this), player);
-    }
-
-    float World::getOblivionPlayerEncumbrance() const
-    {
-        const float weight = getOblivionPlayerInventoryWeight();
-        const auto* values = getOblivionCombatService()
-            ? getOblivionCombatService()->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
-        return values && values->mBuoyancy ? std::max(0.f, weight - values->mBuoyancy->mMagnitude) : weight;
     }
 
     bool World::dispatchOblivionActivation(const Ptr& ptr, const Ptr& actor)
