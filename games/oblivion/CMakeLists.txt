@@ -101,6 +101,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         classes/esm4interactive.cpp
         classes/esm4interactive.hpp
         scene/camera.cpp
+        scene/idleresources.cpp
         scene/oblivionfurniture.cpp
         scene/rules.cpp
         scene/focus.cpp
