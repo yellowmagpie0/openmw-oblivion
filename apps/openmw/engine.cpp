@@ -1,4 +1,5 @@
 #include "engine.hpp"
+#include "mwworld/contentsetup.hpp"
 #include "session.hpp"
 
 #include <cerrno>
@@ -191,6 +192,11 @@ void OMW::Engine::setSession(ESM::GameProfile profile, std::unique_ptr<Session> 
 std::unique_ptr<MWMechanics::MechanicsManager> OMW::Session::createMechanicsManager()
 {
     return std::make_unique<MWMechanics::MechanicsManager>();
+}
+
+MWWorld::ContentSetup OMW::Session::contentSetup() const
+{
+    return {};
 }
 
 MWInput::InputRules OMW::Session::controls() const
@@ -967,7 +973,9 @@ void OMW::Engine::prepareEngine()
     Loading::Listener* listener = MWBase::Environment::get().getWindowManager()->getLoadingScreen();
     Loading::AsyncListener asyncListener(*listener);
     auto dataLoading = std::async(std::launch::async,
-        [&] { mWorld->loadData(mFileCollections, mContentFiles, mGroundcoverFiles, mEncoder.get(), &asyncListener); });
+        [&, setup = mSession->contentSetup()] {
+            mWorld->loadData(mFileCollections, mContentFiles, mGroundcoverFiles, mEncoder.get(), &asyncListener, setup);
+        });
 
     if (!mSkipMenu)
         mSession->playIntro(*mVFS, *mWindowManager);

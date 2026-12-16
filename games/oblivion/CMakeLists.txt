@@ -12,6 +12,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         audio/music.hpp
         audio/region.cpp
         audio/region.hpp
+        world/contentsetup.cpp
         boot/session.cpp
         input/controls.cpp
         input/controls.hpp

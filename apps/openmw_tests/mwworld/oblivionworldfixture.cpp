@@ -1,3 +1,4 @@
+#include <apps/openmw/mwworld/contentsetup.hpp>
 #include "oblivionworldfixture.hpp"
 
 #include "apps/openmw/mwclass/npc.hpp"
@@ -104,7 +105,7 @@ namespace TestingOpenMW
                 throw std::runtime_error("failed to write second native content fixture");
             content.push_back("second.esm");
         }
-        mWorld.loadData(files, content, {}, nullptr, &listener);
+        mWorld.loadData(files, content, {}, nullptr, &listener, MWWorld::World::oblivionContentSetup());
     }
 
     void readNativeSnapshot(NativeWorldFixture& fixture, const ESM4::RuntimeState& state)

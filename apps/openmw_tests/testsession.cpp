@@ -1,3 +1,4 @@
+#include <apps/openmw/mwworld/contentsetup.hpp>
 #include <apps/openmw/mwinput/inputrules.hpp>
 #include <apps/openmw/mwsound/constants.hpp>
 #include <components/testing/util.hpp>
@@ -60,4 +61,18 @@ TEST(GameSession, KeepsJumpAndCastEdgesOnExactlyOneInputPath)
     EXPECT_EQ(game.mView, SDL_SCANCODE_R);
     EXPECT_EQ(game.mInventory, SDL_SCANCODE_TAB);
     EXPECT_EQ(game.mRightButton, MWInput::A_Block);
+}
+
+TEST(GameSession, BindsContentServicesToTheSelectedProfile)
+{
+    const auto base = OMW::makeSession(ESM::GameProfile::Morrowind)->contentSetup();
+    EXPECT_EQ(base.mProfile, ESM::GameProfile::Morrowind);
+    EXPECT_EQ(base.mAfterContent, nullptr);
+    EXPECT_EQ(base.mBeforeGlobals, nullptr);
+    EXPECT_EQ(base.mAfterValidation, nullptr);
+    const auto game = OMW::makeSession(ESM::GameProfile::Oblivion)->contentSetup();
+    EXPECT_EQ(game.mProfile, ESM::GameProfile::Oblivion);
+    EXPECT_NE(game.mAfterContent, nullptr);
+    EXPECT_NE(game.mBeforeGlobals, nullptr);
+    EXPECT_NE(game.mAfterValidation, nullptr);
 }

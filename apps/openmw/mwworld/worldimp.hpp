@@ -142,6 +142,8 @@ namespace MWWorld
 
     /// \brief The game world and its visual representation
 
+    struct ContentSetup;
+
     class World final : public MWBase::World
     {
         friend class OblivionScriptManager;
@@ -399,7 +401,6 @@ namespace MWWorld
             const MWPhysics::Object& object, const DetourNavigator::UpdateGuard* navigatorUpdateGuard = nullptr);
 
         void ensureNeededRecords();
-        void installOblivionProfileServices();
 
         void fillGlobalVariables();
 
@@ -789,9 +790,11 @@ namespace MWWorld
         std::optional<ESM4::ActorDrawState> oblivionSavedActorDrawState(const Ptr& actor) const;
         bool restoreOblivionActorDrawState(const Ptr& actor) const;
 
+        // Defined and selected only by the optional game module.
+        static ContentSetup oblivionContentSetup();
         void loadData(const Files::Collections& fileCollections, const std::vector<std::string>& contentFiles,
             const std::vector<std::string>& groundcoverFiles, ToUTF8::Utf8Encoder* encoder,
-            Loading::Listener* listener);
+            Loading::Listener* listener, const ContentSetup& setup);
 
         // Must be called after loadData. Physics can be initialized without rendering.
         MWPhysics::PhysicsSystem& initializePhysics(osg::ref_ptr<osg::Group> rootNode);

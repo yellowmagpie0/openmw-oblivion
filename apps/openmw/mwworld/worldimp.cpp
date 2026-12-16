@@ -111,8 +111,7 @@
 #include <components/misc/rng.hpp>
 
 #include <components/files/collections.hpp>
-#include <components/files/hash.hpp>
-#include <components/files/openfile.hpp>
+#include "contentsetup.hpp"
 
 #include <components/resource/bulletshape.hpp>
 #include <components/resource/resourcesystem.hpp>
@@ -576,53 +575,32 @@ namespace MWWorld
     }
 
     void World::loadData(const Files::Collections& fileCollections, const std::vector<std::string>& contentFiles,
-        const std::vector<std::string>& groundcoverFiles, ToUTF8::Utf8Encoder* encoder, Loading::Listener* listener)
+        const std::vector<std::string>& groundcoverFiles, ToUTF8::Utf8Encoder* encoder, Loading::Listener* listener,
+        const ContentSetup& setup)
     {
         mContentFiles = contentFiles;
-        mOblivionEnableChildren.reset();
+        if (setup.mBegin)
+            setup.mBegin(*this);
         mESMVersions.resize(mContentFiles.size(), -1);
 
         loadContentFiles(fileCollections, contentFiles, encoder, listener);
-        mOblivionContentIdentities.clear();
-        if (mGameProfile == ESM::GameProfile::Oblivion)
-        {
-            for (const std::string& contentFile : contentFiles)
-            {
-                if (Misc::StringUtils::ciEqual(contentFile, "builtin.omwscripts"))
-                    continue;
-                const std::filesystem::path path = fileCollections.getPath(contentFile);
-                const std::string pathName = Files::pathToUnicodeString(path);
-                const auto stream = Files::openBinaryInputFileStream(path);
-                mOblivionContentIdentities.emplace_back(
-                    ESM::normalizePluginName(contentFile), "sha256:" + Files::getSha256(pathName, *stream));
-            }
-            std::sort(mOblivionContentIdentities.begin(), mOblivionContentIdentities.end());
-        }
+        if (mGameProfile != setup.mProfile)
+            throw std::runtime_error("Loaded game profile differs from the selected session");
+        if (setup.mAfterContent)
+            setup.mAfterContent(*this, fileCollections);
         loadGroundcoverFiles(fileCollections, groundcoverFiles, encoder, listener);
         MWBase::Environment::get().getLuaManager()->contentFilesLoaded();
 
-        if (mGameProfile == ESM::GameProfile::Oblivion)
-            installOblivionProfileServices();
-
+        if (setup.mBeforeGlobals)
+            setup.mBeforeGlobals(mStore);
         fillGlobalVariables();
 
         mStore.setUp();
         mStore.validateRecords(mReaders);
         mStore.movePlayerRecord();
 
-        if (mGameProfile == ESM::GameProfile::Oblivion)
-        {
-            // The native configuration producers run even when VERSION blocks
-            // file reads. Start from owned compiled settings; the OS/path
-            // adapter supplies any separately resolved overrides later.
-            mOblivionPhysicalBlendConfiguration
-                = std::make_unique<ESM4::PhysicalBlendProfilesConfiguration>(
-                    ESM4::loadPhysicalBlendProfiles({}, 0, {}));
-            mOblivionAi = std::make_unique<MWMechanics::OblivionAiService>(*this);
-            mOblivionCombat = std::make_unique<MWMechanics::OblivionCombatService>();
-            mOblivionObservation = ESM4::ObservationStream::fromEnvironment();
-            mOblivionScriptManager = std::make_unique<OblivionScriptManager>(*this, mStore, mContentFiles);
-        }
+        if (setup.mAfterValidation)
+            setup.mAfterValidation(*this);
 
         mSwimHeightScale = mStore.get<ESM::GameSetting>().find("fSwimHeightScale")->mValue.getFloat();
     }
@@ -7077,11 +7055,6 @@ namespace MWWorld
                 mStore.insertStatic(record);
             }
         }
-    }
-
-    void World::installOblivionProfileServices()
-    {
-        OblivionProfileServices::install(mStore);
     }
 
     World::~World()

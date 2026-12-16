@@ -18,7 +18,7 @@ namespace MWGui { class WindowManager; }
 namespace MWInput { class InputManager; struct InputRules; }
 namespace MWState { class StateManager; }
 namespace MWScript { class ScriptManager; }
-namespace MWWorld { class World; }
+namespace MWWorld { class World; struct ContentSetup; }
 namespace MWSound { struct AudioSettings; }
 namespace VFS { class Manager; }
 
@@ -42,6 +42,7 @@ namespace OMW
         virtual std::unique_ptr<MWState::StateManager> createStateManager(
             const std::filesystem::path& saves, const std::vector<std::string>& content);
         virtual std::unique_ptr<MWMechanics::MechanicsManager> createMechanicsManager();
+        virtual MWWorld::ContentSetup contentSetup() const;
         virtual MWInput::InputRules controls() const;
         virtual MWSound::AudioSettings audio(const VFS::Manager& vfs) const;
         virtual void connect(MWWorld::World&, MWGui::WindowManager&) {}

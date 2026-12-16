@@ -1,4 +1,5 @@
 #include "session.hpp"
+#include <apps/openmw/mwworld/contentsetup.hpp>
 #include "../input/controls.hpp"
 #include "../audio/music.hpp"
 #include "../mechanics/actors.hpp"
@@ -100,6 +101,8 @@ namespace Oblivion
                     window.playVideo(video.filename().value(), true);
             }
         }
+
+        MWWorld::ContentSetup contentSetup() const override { return MWWorld::World::oblivionContentSetup(); }
 
         MWInput::InputRules controls() const override { return Oblivion::controls(); }
 
