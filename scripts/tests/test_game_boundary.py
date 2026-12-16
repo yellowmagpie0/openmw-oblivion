@@ -53,7 +53,7 @@ class GameBoundaryTest(unittest.TestCase):
                      'mwgui/charactercreation.cpp', 'mwgui/charactercreation.hpp',
                      'mwrender/characterpreview.cpp', 'mwrender/npcanimation.cpp', 'mwrender/npcanimation.hpp',
                      'mwrender/camera.cpp', 'mwrender/camera.hpp',
-                     'mwgui/bookwindow.cpp', 'mwgui/scrollwindow.cpp', 'mwgui/formatting.cpp', 'mwworld/actionread.cpp',
+                     'mwgui/formatting.cpp', 'mwworld/actionread.cpp',
                      'mwclass/repair.cpp', 'mwgui/merchantrepair.cpp', 'mwgui/repair.cpp', 'mwgui/trainingwindow.cpp',
                      'mwgui/statswindow.cpp', 'mwmechanics/repair.cpp', 'mwmechanics/servicerules.hpp',
                      'mwmechanics/alchemy.cpp', 'mwmechanics/brewingrules.hpp', 'mwgui/alchemywindow.cpp',
@@ -68,6 +68,12 @@ class GameBoundaryTest(unittest.TestCase):
             with self.subTest(source=name):
                 source = (BASE[0] / name).read_text(encoding='utf-8')
                 self.assertNotRegex(source, r'(?i)oblivion|ESM4::|REC_T4ST|ObScript')
+
+    def test_book_windows_keep_generic_record_reading(self):
+        for name in ('bookwindow.cpp', 'scrollwindow.cpp'):
+            source = (BASE[0] / 'mwgui' / name).read_text(encoding='utf-8')
+            self.assertIn('ESM4::Book', source)
+            self.assertNotRegex(source, r'(?i)oblivion|GameProfile|ObScript')
 
     def test_default_class_registry_keeps_generic_record_handlers(self):
         source = (BASE[0] / 'mwclass/classes.cpp').read_text(encoding='utf-8')
