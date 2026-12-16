@@ -1,5 +1,5 @@
 #include <apps/openmw/mwrender/sequenceplan.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/nif/nativetransform.hpp>
 #include <components/nifosg/matrixtransform.hpp>
 #include <components/sceneutil/actorragdollpose.hpp>

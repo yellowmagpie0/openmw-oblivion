@@ -1,7 +1,7 @@
 #ifndef GAME_MWWORLD_OBLIVIONSCRIPTMANAGER_H
 #define GAME_MWWORLD_OBLIVIONSCRIPTMANAGER_H
 
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <games/oblivion/obscript/compiler.hpp>
 #include <games/oblivion/obscript/vm.hpp>
 

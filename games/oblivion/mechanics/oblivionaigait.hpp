@@ -6,7 +6,7 @@
 #include <osg/Vec3f>
 
 #include <components/esm4/aipackagedata.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 
 namespace MWMechanics
 {

@@ -24,7 +24,7 @@
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadidle.hpp>
 
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/esm4/runtimereferences.hpp>
 #include <components/esm4/nativeclampsequence.hpp>
 #include <components/esm4/nativesequencedeactivation.hpp>

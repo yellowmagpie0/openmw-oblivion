@@ -1,7 +1,7 @@
 #ifndef OPENMW_MWPHYSICS_OBLIVIONRAGDOLL_HPP
 #define OPENMW_MWPHYSICS_OBLIVIONRAGDOLL_HPP
 
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/nifbullet/actorragdollphysics.hpp>
 
 #include <optional>

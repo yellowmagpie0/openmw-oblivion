@@ -15,7 +15,7 @@
 #include <components/esm4/loadammo.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <components/esm4/loadstat.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <games/oblivion/rules/dropplacement.hpp>
 #include <components/misc/convert.hpp>
 #include <components/misc/resourcehelpers.hpp>

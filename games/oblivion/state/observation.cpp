@@ -1,6 +1,6 @@
 #include "observation.hpp"
 
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 
 #include <components/files/hash.hpp>
 #include <components/files/conversion.hpp>

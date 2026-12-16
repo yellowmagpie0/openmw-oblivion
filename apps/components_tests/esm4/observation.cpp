@@ -1,5 +1,5 @@
 #include <games/oblivion/state/observation.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 
 #include <gtest/gtest.h>
 

@@ -1,4 +1,4 @@
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/esm4/ingredientuse.hpp>
 
 #include <components/esm4/ability.hpp>

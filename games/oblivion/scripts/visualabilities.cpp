@@ -3,7 +3,7 @@
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadscpt.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/misc/strings/algorithm.hpp>
 #include <games/oblivion/obscript/parser.hpp>
 

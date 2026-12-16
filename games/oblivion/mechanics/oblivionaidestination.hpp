@@ -11,7 +11,7 @@
 
 #include <osg/Vec3f>
 
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/esm4/pathgriddata.hpp>
 
 namespace MWMechanics

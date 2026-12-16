@@ -1,9 +1,9 @@
 #ifndef OPENMW_COMPONENTS_ESM4_RUNTIMESTATE_H
 #define OPENMW_COMPONENTS_ESM4_RUNTIMESTATE_H
 
-#include "bounditemsource.hpp"
-#include "magiccaster.hpp"
-#include "potionattributes.hpp"
+#include <components/esm4/bounditemsource.hpp>
+#include <components/esm4/magiccaster.hpp>
+#include <components/esm4/potionattributes.hpp>
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -20,25 +20,25 @@
 #include <components/esm/gameprofile.hpp>
 #include <components/esm/position.hpp>
 
-#include "aiphase.hpp"
-#include "weaponpoison.hpp"
-#include "charactergenstate.hpp"
-#include "ability.hpp"
-#include "actormovementstate.hpp"
-#include "posesnapshot.hpp"
-#include "actionledger.hpp"
-#include "crimecontracts.hpp"
-#include "actorvalues.hpp"
-#include "physicalcombat.hpp"
-#include "nativeclampsequence.hpp"
-#include "nativeidlerequest.hpp"
-#include "projectilerules.hpp"
-#include "physicalblendsettings.hpp"
-#include "droprelations.hpp"
-#include "friendhit.hpp"
-#include "combatcontroller.hpp"
-#include "physicalvelocitycontroller.hpp"
-#include "physicalsceneworld.hpp"
+#include <components/esm4/aiphase.hpp>
+#include <components/esm4/weaponpoison.hpp>
+#include <components/esm4/charactergenstate.hpp>
+#include <components/esm4/ability.hpp>
+#include <components/esm4/actormovementstate.hpp>
+#include <components/esm4/posesnapshot.hpp>
+#include <components/esm4/actionledger.hpp>
+#include <components/esm4/crimecontracts.hpp>
+#include <components/esm4/actorvalues.hpp>
+#include <components/esm4/physicalcombat.hpp>
+#include <components/esm4/nativeclampsequence.hpp>
+#include <components/esm4/nativeidlerequest.hpp>
+#include <components/esm4/projectilerules.hpp>
+#include <components/esm4/physicalblendsettings.hpp>
+#include <components/esm4/droprelations.hpp>
+#include <components/esm4/friendhit.hpp>
+#include <components/esm4/combatcontroller.hpp>
+#include <components/esm4/physicalvelocitycontroller.hpp>
+#include <components/esm4/physicalsceneworld.hpp>
 
 namespace ESM
 {

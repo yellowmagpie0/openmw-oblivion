@@ -8,11 +8,12 @@
   Free Software Foundation.
 */
 #include "actionhorse.hpp"
+#include "../state/runtimestate.hpp"
 
-#include "../mwbase/environment.hpp"
-#include "../mwbase/world.hpp"
-#include "../mwmechanics/actorpackages.hpp"
-#include "worldimp.hpp"
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/world.hpp>
+#include <apps/openmw/mwmechanics/actorpackages.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
 
 namespace MWWorld
 {

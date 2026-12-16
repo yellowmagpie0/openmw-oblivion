@@ -17,7 +17,6 @@
 #include <components/esm3/esmwriter.hpp>
 #include <components/esm3/readerscache.hpp>
 #include <components/esm4/common.hpp>
-#include <components/esm4/runtimestate.hpp>
 #include <components/esm4/loadkeym.hpp>
 #include <components/esm4/reader.hpp>
 #include <components/esm4/readerutils.hpp>
@@ -1181,31 +1180,6 @@ namespace MWWorld
         source.rebuildIdsIndex();
         plan->mPlayer = source.get<ESM::NPC>().find(playerId);
         return PreparedDynamicRecords(std::move(plan));
-    }
-
-    ESM::NPC ESMStore::prepareRestoredPlayerMetadata(const ESM4::RuntimeState& state,
-        const ESMStore& incoming, const std::vector<std::string>& contentFiles) const
-    {
-        const auto* source = searchForRestore<ESM::NPC>(ESM::RefId::stringRefId("Player"), incoming);
-        if (!source)
-            throw std::runtime_error("TES4 runtime-state player class cannot be resolved");
-        auto player = *source;
-        if (state.mVersion < 3)
-            return player;
-        const ESM::FormKeyResolver resolver(contentFiles);
-        const auto race = resolver.toFormId(state.mPlayer.mRace);
-        const auto characterClass = resolver.toFormId(state.mPlayer.mClass);
-        if (!characterClass && !state.mPlayer.mClass.isDynamic())
-            throw std::runtime_error("TES4 runtime-state player class cannot be resolved");
-        const auto classId = characterClass ? ESM::RefId(*characterClass) : source->mClass;
-        if (!race || !get<ESM::Race>().searchStatic(ESM::RefId(*race))
-            || !searchForRestore<ESM::Class>(classId, incoming))
-            throw std::runtime_error("TES4 runtime-state player race/class cannot be resolved");
-        player.mName = state.mPlayer.mName;
-        player.mRace = ESM::RefId(*race);
-        player.mClass = classId;
-        player.setIsMale(!state.mPlayer.mFemale);
-        return player;
     }
 
     bool ESMStore::isSavedDynamicRecord(std::uint32_t type)

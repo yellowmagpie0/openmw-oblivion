@@ -19,7 +19,7 @@
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <games/oblivion/world/oblivionlevelled.hpp>
 #include <apps/openmw/mwworld/player.hpp>
-#include <apps/openmw/mwworld/restorebindings.hpp>
+#include <games/oblivion/state/restorebindings.hpp>
 #include <components/esm/util.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
 #include <components/esm4/playermurderstate.hpp>

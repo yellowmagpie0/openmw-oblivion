@@ -1,7 +1,7 @@
 #ifndef OPENMW_MWWORLD_OBLIVIONSPAWN_H
 #define OPENMW_MWWORLD_OBLIVIONSPAWN_H
 
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <algorithm>
 #include <optional>
 #include <set>

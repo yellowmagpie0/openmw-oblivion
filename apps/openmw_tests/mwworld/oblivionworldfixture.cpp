@@ -12,7 +12,7 @@
 #include <components/esm3/loadnpc.hpp>
 #include <components/esm3/loadrace.hpp>
 #include <components/esm4/loadcell.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/esm4/common.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/files/collections.hpp>

@@ -31,7 +31,7 @@
 #include <components/esm4/loadwrld.hpp>
 #include "games/oblivion/mechanics/oblivionai.hpp"
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/esm4/loadpgrd.hpp>
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadspel.hpp>

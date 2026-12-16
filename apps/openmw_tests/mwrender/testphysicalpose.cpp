@@ -1,6 +1,6 @@
 #include <apps/openmw/mwrender/animation.hpp>
 #include <games/oblivion/scene/oblivionmeleeprojection.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/misc/osguservalues.hpp>
 #include <components/nifbullet/actorragdollphysics.hpp>
 #include <components/nifosg/matrixtransform.hpp>

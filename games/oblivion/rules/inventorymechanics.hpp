@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <vector>
 
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 
 namespace ESM4
 {

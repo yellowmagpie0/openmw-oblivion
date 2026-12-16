@@ -4,7 +4,7 @@
 #include <map>
 #include "ptr.hpp"
 
-#include <components/esm4/runtimestate.hpp>
+#include <components/esm/formkey.hpp>
 
 #include <functional>
 #include <memory>
@@ -14,6 +14,7 @@
 
 namespace ESM4
 {
+    struct RuntimeQuestState;
     struct Ingredient;
     struct Reference;
 }

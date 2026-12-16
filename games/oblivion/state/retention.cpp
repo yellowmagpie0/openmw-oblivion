@@ -6,7 +6,7 @@
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/scene.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 
 namespace MWWorld
 {

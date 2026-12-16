@@ -19,11 +19,11 @@
 #include <components/esm4/loadlvli.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadrefr.hpp>
-#include <components/esm4/playerfencing.hpp>
+#include <games/oblivion/state/playerfencing.hpp>
 #include <components/esm4/playermiscstats.hpp>
 #include <components/esm4/playermurderstate.hpp>
 #include <components/esm4/runtimereferences.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 
 namespace MWWorld
 {

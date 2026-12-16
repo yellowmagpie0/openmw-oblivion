@@ -11,7 +11,7 @@
 #include <components/esm3/loadmgef.hpp>
 #include <components/esm3/loadspel.hpp>
 #include <components/esm3/quickkeys.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/resource/resourcesystem.hpp>
 
 #include <MyGUI_RenderManager.h>

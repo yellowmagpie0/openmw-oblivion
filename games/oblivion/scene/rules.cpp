@@ -11,7 +11,7 @@
 #include <components/esm4/loadnpc.hpp>
 #include <games/oblivion/rules/npcplacement.hpp>
 #include <components/esm4/pathgriddata.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 
 namespace MWWorld
 {

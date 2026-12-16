@@ -15,13 +15,13 @@
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm4/factionrules.hpp>
-#include <components/esm4/playerfencing.hpp>
+#include <games/oblivion/state/playerfencing.hpp>
 #include <components/esm4/playermiscstats.hpp>
 #include <components/esm4/playermurderstate.hpp>
 #include <games/oblivion/rules/combatsettings.hpp>
 #include <components/misc/strings/algorithm.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
-#include <apps/openmw/mwworld/legacydeathmarker.hpp>
+#include <games/oblivion/state/legacydeathmarker.hpp>
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>

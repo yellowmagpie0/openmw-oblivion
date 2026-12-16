@@ -2,10 +2,10 @@
 #include <apps/openmw/mwworld/equipmentnotifications.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/action.hpp>
-#include <apps/openmw/mwworld/legacydeathmarker.hpp>
+#include <games/oblivion/state/legacydeathmarker.hpp>
 #include "oblivionroles.hpp"
 #include <components/esm4/referenceflags.hpp>
-#include <components/esm4/playerfencing.hpp>
+#include <games/oblivion/state/playerfencing.hpp>
 #include <components/esm4/playermiscstats.hpp>
 #include <components/esm4/playermurderstate.hpp>
 #include <games/oblivion/rules/combatsettings.hpp>
@@ -48,7 +48,7 @@
 #include <components/esm4/loadweap.hpp>
 #include <components/esm4/loadwrld.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/esm4/physicalcombat.hpp>
 #include <components/esm4/runtimereferences.hpp>
 #include <apps/openmw/mwbase/environment.hpp>

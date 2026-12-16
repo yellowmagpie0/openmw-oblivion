@@ -1,10 +1,10 @@
 #ifndef OPENMW_WORLD_RESTOREBINDINGS_H
 #define OPENMW_WORLD_RESTOREBINDINGS_H
 
-#include "worldimp.hpp"
-#include <components/esm4/runtimestate.hpp>
-#include "../mwphysics/physicssystem.hpp"
-#include "../mwrender/animation.hpp"
+#include <apps/openmw/mwworld/worldimp.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
+#include <apps/openmw/mwphysics/physicssystem.hpp>
+#include <apps/openmw/mwrender/animation.hpp>
 
 namespace MWWorld
 {

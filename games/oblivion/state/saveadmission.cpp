@@ -40,7 +40,7 @@
 #include <components/esm3/weatherstate.hpp>
 #include <components/lua/configuration.hpp>
 #include <components/esm4/loadglob.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/esm4/actorvalues.hpp>
 #include <components/esm4/crimerules.hpp>
 #include <components/misc/strings/algorithm.hpp>

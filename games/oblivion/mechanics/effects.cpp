@@ -56,7 +56,7 @@
 #include <components/esm4/loadench.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <components/esm4/loadacti.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/esm4/runtimereferences.hpp>
 
 #include <bit>

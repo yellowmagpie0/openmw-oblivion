@@ -8,7 +8,7 @@
 #include <apps/openmw/mwphysics/actor.hpp>
 #include <games/oblivion/world/oblivionweapondrop.hpp>
 #include <apps/openmw/mwworld/scene.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 
 namespace MWWorld
 {

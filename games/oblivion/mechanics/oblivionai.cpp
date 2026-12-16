@@ -75,7 +75,7 @@
 #include <components/esm4/factionrules.hpp>
 #include <components/esm4/loadrefr.hpp>
 #include <components/esm4/loadrace.hpp>
-#include <components/esm4/playerfencing.hpp>
+#include <games/oblivion/state/playerfencing.hpp>
 #include <games/oblivion/rules/playermechanics.hpp>
 #include <components/esm4/runtimereferences.hpp>
 #include <components/esm4/loadwthr.hpp>

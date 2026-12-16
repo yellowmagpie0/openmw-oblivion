@@ -15,7 +15,7 @@
 #include <components/esm4/loadbook.hpp>
 #include <components/esm4/loadalch.hpp>
 #include <components/esm4/loadmisc.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <limits>
 #include <components/loadinglistener/loadinglistener.hpp>
 

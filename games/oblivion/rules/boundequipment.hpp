@@ -1,7 +1,7 @@
 #ifndef OPENMW_COMPONENTS_ESM4_BOUNDEQUIPMENT_H
 #define OPENMW_COMPONENTS_ESM4_BOUNDEQUIPMENT_H
 
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 
 namespace ESM4
 {

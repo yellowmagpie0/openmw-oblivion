@@ -18,7 +18,7 @@
 #include <components/esm4/playermiscstats.hpp>
 #include <components/esm4/referenceflags.hpp>
 #include <components/esm4/runtimereferences.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 
 #include <algorithm>
 #include <limits>

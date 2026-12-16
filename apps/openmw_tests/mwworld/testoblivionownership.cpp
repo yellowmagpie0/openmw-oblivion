@@ -32,7 +32,7 @@
 #include <components/esm4/loadcell.hpp>
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadrace.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/esm3/loadclas.hpp>
 #include <components/esm3/loadrace.hpp>
 

@@ -348,7 +348,6 @@ add_component_dir (esm4
     reader
     readerutils
     reference
-    runtimestate.hpp
     posesnapshot
     actormovementstate.hpp
     droprelations.hpp

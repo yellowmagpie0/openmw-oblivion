@@ -101,7 +101,6 @@ namespace ESM
 
 namespace ESM4
 {
-    struct RuntimeState;
     class Reader;
     struct Activator;
     struct ActorCharacter;
@@ -361,8 +360,6 @@ namespace MWWorld
         // the next clearDynamic(); static definitions and incoming addresses
         // remain stable. No registry callbacks or record parsing at commit.
         PreparedDynamicRecords prepareDynamicRecords(std::unique_ptr<ESMStore> incoming);
-        ESM::NPC prepareRestoredPlayerMetadata(const ESM4::RuntimeState& state,
-            const ESMStore& incoming, const std::vector<std::string>& contentFiles) const;
         static bool isSavedDynamicRecord(std::uint32_t type);
 
         ESM::RefId generateId() { requireMutableRuntime(); return ESM::RefId::generated(mDynamicCount++); }

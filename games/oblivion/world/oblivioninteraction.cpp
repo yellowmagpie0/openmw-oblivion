@@ -39,8 +39,8 @@
 #include <components/esm4/loadslgm.hpp>
 #include <components/esm4/loadwatr.hpp>
 #include <components/esm4/loadweap.hpp>
-#include <components/esm4/runtimestate.hpp>
-#include <components/esm4/playerfencing.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
+#include <games/oblivion/state/playerfencing.hpp>
 #include <components/misc/rng.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>

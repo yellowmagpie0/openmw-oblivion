@@ -8,7 +8,7 @@
 #include <components/esm4/loaddoor.hpp>
 #include <components/esm4/loadrefr.hpp>
 #include <components/esm4/loadwrld.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/misc/strings/algorithm.hpp>
 
 #include <algorithm>

@@ -10,7 +10,7 @@
 #ifndef GAME_MWWORLD_ACTIONHORSE_H
 #define GAME_MWWORLD_ACTIONHORSE_H
 
-#include "action.hpp"
+#include <apps/openmw/mwworld/action.hpp>
 
 namespace MWWorld
 {

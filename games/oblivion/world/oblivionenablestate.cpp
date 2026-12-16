@@ -7,7 +7,7 @@
 #include <components/esm4/referenceflags.hpp>
 #include <components/esm4/loadachr.hpp>
 #include <components/esm4/loadlvlc.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/esm4/runtimereferences.hpp>
 
 namespace MWWorld

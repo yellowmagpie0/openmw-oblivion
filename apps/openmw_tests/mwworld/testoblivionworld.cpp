@@ -1,3 +1,4 @@
+#include <games/oblivion/state/playermetadata.hpp>
 #include <games/oblivion/scene/attachments.hpp>
 #include <games/oblivion/scene/heldarrow.hpp>
 #include <games/oblivion/world/playerstate.hpp>
@@ -19683,12 +19684,12 @@ TEST(OblivionWorldTest, RestoredPlayerMetadataUsesCanonicalNativeFieldsAndIncomi
     player.mClass = characterClass.mId;
     incoming.getWritable<ESM::Class>().insert(characterClass); incoming.getWritable<ESM::NPC>().insert(player);
     const auto before = world.captureOblivionRuntimeState().serializeBinary(); const auto rng = world.getPrng();
-    const auto restored = world.getStore().prepareRestoredPlayerMetadata(native, incoming, world.getContentFiles());
+    const auto restored = MWWorld::prepareRestoredPlayerMetadata(world.getStore(), native, incoming, world.getContentFiles());
     EXPECT_EQ(restored.mName, native.mPlayer.mName); EXPECT_EQ(restored.mRace, ESM::RefId(ESM::FormId{0x810, 0}));
     EXPECT_EQ(restored.mClass, characterClass.mId); EXPECT_FALSE(restored.isMale());
     EXPECT_EQ(world.captureOblivionRuntimeState().serializeBinary(), before); EXPECT_EQ(world.getPrng(), rng);
     native.mVersion = 2;
-    const auto legacy = world.getStore().prepareRestoredPlayerMetadata(native, incoming, world.getContentFiles());
+    const auto legacy = MWWorld::prepareRestoredPlayerMetadata(world.getStore(), native, incoming, world.getContentFiles());
     EXPECT_EQ(legacy.mRace, player.mRace); EXPECT_EQ(legacy.mClass, player.mClass); EXPECT_TRUE(legacy.isMale());
 }
 

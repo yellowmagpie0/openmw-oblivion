@@ -64,7 +64,7 @@ TEST(ESM4CharacterGeneration, RejectsInvalidUseAndClassInputs)
 }
 
 #include <components/esm4/charactergenstate.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 
 TEST(ESM4CharacterGeneration, TrackingOwnsHistoryAndPreservesCachedIdentityWhenDisabled)
 {

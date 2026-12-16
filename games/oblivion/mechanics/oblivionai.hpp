@@ -28,7 +28,7 @@
 #include <components/esm4/detection.hpp>
 #include <components/esm4/loadpack.hpp>
 #include <components/esm4/pathgriddata.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 
 #include <apps/openmw/mwworld/ptr.hpp>
 #include <apps/openmw/mwmechanics/actorpackages.hpp>

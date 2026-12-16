@@ -2,7 +2,7 @@
 #include "crimefixture.hpp"
 
 #include <components/esm4/loadrefr.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
 
 #include <components/esm3/esmreader.hpp>

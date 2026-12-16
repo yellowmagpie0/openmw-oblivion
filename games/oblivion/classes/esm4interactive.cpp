@@ -30,7 +30,7 @@
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwmechanics/actorpackages.hpp>
 #include <apps/openmw/mwworld/actionopen.hpp>
-#include <apps/openmw/mwworld/actionhorse.hpp>
+#include <games/oblivion/classes/actionhorse.hpp>
 #include <apps/openmw/mwworld/actiontalk.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 

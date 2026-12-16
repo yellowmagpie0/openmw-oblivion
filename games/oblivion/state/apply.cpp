@@ -10,7 +10,7 @@
 #include <games/oblivion/scene/oblivionragdoll.hpp>
 #include <components/esm4/loadglob.hpp>
 #include "preparedworldservices.hpp"
-#include <apps/openmw/mwworld/restorebindings.hpp>
+#include <games/oblivion/state/restorebindings.hpp>
 #include <games/oblivion/scene/oblivionanimatedreference.hpp>
 #include <games/oblivion/world/oblivionlevelled.hpp>
 #include <games/oblivion/world/oblivionownership.hpp>

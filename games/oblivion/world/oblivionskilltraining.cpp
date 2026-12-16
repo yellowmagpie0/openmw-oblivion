@@ -13,7 +13,7 @@
 #include <components/esm4/loadbook.hpp>
 #include <components/esm4/playermiscstats.hpp>
 #include <components/debug/debuglog.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/esm4/skilltraining.hpp>
 #include <components/misc/strings/algorithm.hpp>
 #include <algorithm>

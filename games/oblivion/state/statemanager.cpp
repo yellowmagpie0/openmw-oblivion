@@ -1,3 +1,4 @@
+#include <games/oblivion/state/playermetadata.hpp>
 #include "quickkeys.hpp"
 #include "statemanager.hpp"
 
@@ -23,7 +24,7 @@
 #include <apps/openmw/mwworld/containerstore.hpp>
 #include <components/esm3/globalscript.hpp>
 #include <components/esm3/stolenitems.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <games/oblivion/state/observation.hpp>
 #include <components/debug/debuglog.hpp>
 
@@ -119,7 +120,7 @@ namespace Oblivion
                         return; // Same removed-owner path as CellStore.
                     auto& model = *MWBase::Environment::get().getWorldModel();
                     if (native && !canonicalPlayer)
-                        canonicalPlayer = world.getStore().prepareRestoredPlayerMetadata(
+                        canonicalPlayer = MWWorld::prepareRestoredPlayerMetadata(world.getStore(),
                             *native, incoming, world.getContentFiles());
                     preparedActorCustomData.prepare(owner, incoming, canonicalPlayer ? &*canonicalPlayer : nullptr);
                     auto core = model.prepareCreatureState(owner, &incoming);

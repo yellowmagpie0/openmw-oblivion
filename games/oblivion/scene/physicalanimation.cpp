@@ -1,7 +1,7 @@
 #include <apps/openmw/mwrender/animation.hpp>
 #include <apps/openmw/mwworld/ptr.hpp>
 
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/esm4/nativeidle.hpp>
 #include <components/misc/osguservalues.hpp>
 #include <components/nif/nativetransform.hpp>

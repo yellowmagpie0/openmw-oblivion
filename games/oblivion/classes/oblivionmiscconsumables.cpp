@@ -20,7 +20,7 @@
 #include <components/esm4/actorvalues.hpp>
 #include <components/esm4/common.hpp>
 #include <components/esm4/loadmisc.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 
 #include <cmath>
 #include <stdexcept>

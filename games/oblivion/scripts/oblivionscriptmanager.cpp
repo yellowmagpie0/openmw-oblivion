@@ -21,7 +21,7 @@
 #include <games/oblivion/scene/obliviondooranimation.hpp>
 #include <games/oblivion/state/observation.hpp>
 #include <components/esm4/scriptreferenceangle.hpp>
-#include <components/esm4/playerfencing.hpp>
+#include <games/oblivion/state/playerfencing.hpp>
 #include <components/esm4/playermiscstats.hpp>
 #include <components/esm4/playermurderstate.hpp>
 #include <games/oblivion/rules/dropplacement.hpp>

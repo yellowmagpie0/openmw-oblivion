@@ -1,5 +1,5 @@
 #include "games/oblivion/mechanics/oblivionarrowrecovery.hpp"
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <gtest/gtest.h>
 #include <limits>
 

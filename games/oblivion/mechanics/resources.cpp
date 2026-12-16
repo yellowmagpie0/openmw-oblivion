@@ -21,7 +21,7 @@
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/physicalcombat.hpp>
 #include <components/esm4/runtimereferences.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 
 namespace MWWorld
 {

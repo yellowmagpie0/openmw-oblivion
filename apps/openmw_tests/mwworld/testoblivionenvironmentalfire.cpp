@@ -8,7 +8,7 @@
 #include "games/oblivion/scripts/oblivionscriptmanager.hpp"
 #include "apps/openmw/mwworld/player.hpp"
 
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/esm4/loadachr.hpp>
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadnpc.hpp>

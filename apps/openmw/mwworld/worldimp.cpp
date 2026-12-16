@@ -52,7 +52,6 @@
 #include <components/esm4/loaddoor.hpp>
 #include <components/esm4/loadstat.hpp>
 #include <components/esm4/loadwrld.hpp>
-#include <components/esm4/runtimestate.hpp>
 
 #include <components/misc/constants.hpp>
 #include <components/misc/convert.hpp>
@@ -150,7 +149,6 @@
 #include "contentloader.hpp"
 #include "esmloader.hpp"
 
-#include "restorebindings.hpp"
 
 namespace MWWorld
 {

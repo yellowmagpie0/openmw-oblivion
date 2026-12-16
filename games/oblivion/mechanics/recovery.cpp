@@ -13,7 +13,7 @@
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <apps/openmw/mwworld/player.hpp>
-#include <apps/openmw/mwworld/restorebindings.hpp>
+#include <games/oblivion/state/restorebindings.hpp>
 #include "oblivioncombat.hpp"
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwphysics/actor.hpp>

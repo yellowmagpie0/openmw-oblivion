@@ -25,7 +25,7 @@
 #include <components/esm4/loadrefr.hpp>
 #include <components/esm4/loadfact.hpp>
 #include <components/esm4/loadscpt.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/misc/constants.hpp>
 #include <algorithm>
 #include <array>

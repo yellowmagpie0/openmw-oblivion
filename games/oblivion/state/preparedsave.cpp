@@ -4,7 +4,7 @@
 #include <components/esm/formkey.hpp>
 #include <components/esm3/loadbsgn.hpp>
 #include <components/esm3/loadnpc.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 
 #include <limits>
 #include <stdexcept>

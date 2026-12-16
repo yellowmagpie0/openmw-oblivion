@@ -19,7 +19,7 @@
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include "oblivionprofileservices.hpp"
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
-#include <apps/openmw/mwworld/restorebindings.hpp>
+#include <games/oblivion/state/restorebindings.hpp>
 #include <apps/openmw/mwworld/scene.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
@@ -28,7 +28,7 @@
 #include <games/oblivion/state/observation.hpp>
 #include <components/esm4/pathgriddata.hpp>
 #include <components/esm4/physicalblendsettings.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/files/collections.hpp>
 #include <components/files/conversion.hpp>
 #include <components/files/hash.hpp>

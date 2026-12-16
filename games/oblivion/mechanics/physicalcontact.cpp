@@ -39,7 +39,7 @@
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadweap.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/esm4/physicalcombat.hpp>
 #include <components/esm4/runtimereferences.hpp>
 #include <components/files/conversion.hpp>
@@ -71,7 +71,7 @@
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <apps/openmw/mwworld/player.hpp>
-#include <apps/openmw/mwworld/restorebindings.hpp>
+#include <games/oblivion/state/restorebindings.hpp>
 
 namespace MWWorld
 {

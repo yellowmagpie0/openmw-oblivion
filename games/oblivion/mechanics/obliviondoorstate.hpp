@@ -10,7 +10,7 @@
 #include <unordered_map>
 
 #include <components/esm/refid.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 
 #include <apps/openmw/mwworld/doorstate.hpp>
 

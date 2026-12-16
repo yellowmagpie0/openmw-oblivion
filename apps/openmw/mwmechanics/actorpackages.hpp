@@ -4,7 +4,9 @@
 
 #include <components/esm4/aiconditions.hpp>
 #include <components/esm4/detection.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <components/esm/formkey.hpp>
+
+namespace ESM4 { struct RuntimeActorAiState; }
 
 #include <functional>
 #include <optional>

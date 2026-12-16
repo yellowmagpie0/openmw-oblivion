@@ -1,7 +1,7 @@
 #ifndef OPENMW_MWWORLD_OBLIVIONBOUNDITEMS_H
 #define OPENMW_MWWORLD_OBLIVIONBOUNDITEMS_H
 
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <vector>
 
 namespace MWWorld

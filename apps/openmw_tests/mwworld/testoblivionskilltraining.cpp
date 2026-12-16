@@ -23,7 +23,7 @@
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadskil.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <games/oblivion/obscript/vm.hpp>
 
 #include <gtest/gtest.h>

@@ -22,7 +22,7 @@
 #include <apps/openmw/mwworld/scene.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm4/loadachr.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 
 namespace MWWorld
 {

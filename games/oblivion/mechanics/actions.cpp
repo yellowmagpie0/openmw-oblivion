@@ -25,7 +25,7 @@
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadidle.hpp>
 
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <components/esm4/runtimereferences.hpp>
 #include <games/oblivion/rules/actorclock.hpp>
 #include <games/oblivion/rules/fatigueexpenditure.hpp>

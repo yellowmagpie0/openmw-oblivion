@@ -41,6 +41,8 @@ add_library(oblivion-resources STATIC
     rules/trapdamage.cpp
     rules/trapdamage.hpp
     state/runtimestate.cpp
+    state/runtimestate.hpp
+    state/playerfencing.hpp
     state/codec.cpp
     state/crimecontractsio.hpp
     state/observation.cpp
@@ -133,6 +135,11 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         classes/oblivionlight.hpp
         classes/esm4furniture.cpp
         classes/esm4furniture.hpp
+        classes/actionhorse.cpp
+        classes/actionhorse.hpp
+        state/legacydeathmarker.hpp
+        state/restorebindings.hpp
+        state/playermetadata.hpp
         classes/esm4interactive.cpp
         classes/esm4interactive.hpp
         scene/heldarrow.cpp

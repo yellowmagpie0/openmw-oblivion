@@ -2,7 +2,7 @@
 #include <games/oblivion/world/oblivionmaptravel.hpp>
 #include "../classes/items.hpp"
 #include <games/oblivion/world/playerstate.hpp>
-#include <apps/openmw/mwworld/legacydeathmarker.hpp>
+#include <games/oblivion/state/legacydeathmarker.hpp>
 #include "classrules.hpp"
 #include "../scripts/oblivionscriptmanager.hpp"
 
@@ -25,7 +25,7 @@
 #include <games/oblivion/rules/playermechanics.hpp>
 #include <components/esm4/weaponpoison.hpp>
 
-#include <apps/openmw/mwworld/restorebindings.hpp>
+#include <games/oblivion/state/restorebindings.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadnpc.hpp>

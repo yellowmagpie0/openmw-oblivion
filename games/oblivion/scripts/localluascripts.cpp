@@ -1,6 +1,6 @@
 #include "localluascripts.hpp"
 #include <components/esm4/common.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 
 #include <components/esm3/esmreader.hpp>
 #include <components/esm3/esmwriter.hpp>
