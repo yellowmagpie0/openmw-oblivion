@@ -75,6 +75,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/spellcasting.cpp
         mechanics/effects.cpp
         mechanics/environment.cpp
+        mechanics/frameupdates.cpp
         mechanics/playback.cpp
         mechanics/playback.hpp
         mechanics/actors.cpp

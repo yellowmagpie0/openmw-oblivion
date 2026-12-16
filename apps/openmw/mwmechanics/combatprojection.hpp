@@ -19,6 +19,10 @@ namespace MWMechanics
         std::int32_t nonPlayerInteger(const ESM4::RuntimeActorValues& values, std::uint8_t value,
             const ESM4::RuntimeActorBaseOverride* base);
         void validatePlayerIdentity(const ESM4::RuntimeActorValues& values);
+        void advanceBuoyancy(ESM4::RuntimeActorValues& values, float elapsed, bool dead = false);
+        void advanceFrostShell(ESM4::RuntimeActorValues& values, float elapsed, bool dead = false);
+        void advanceFortifyEffects(ESM4::RuntimeActorValues& values, float elapsed, bool dead = false,
+            const ESM4::RuntimeActorBaseOverride* base = nullptr);
         void changeMeleeEnchantmentModifier(ESM4::RuntimeActorValues& values, std::uint8_t av, float delta);
         OblivionActorProjectionInput actorProjection(const ESM4::RuntimeActorValues& values,
             const ESM4::RuntimeActorBaseOverride* base = nullptr, const ESM4::RuntimeActorLife* life = nullptr,
