@@ -989,6 +989,8 @@ namespace MWWorld
         , mPredictionTime(Settings::cells().mPredictionTime)
         , mLowestPoint(std::numeric_limits<float>::max())
     {
+        if (mRules && mRules->mConfigureObjects)
+            mRules->mConfigureObjects(rendering.getObjects());
         if (mRules && mRules->mConfigureCamera)
             mRules->mConfigureCamera(*rendering.getCamera());
         mPreloader = std::make_unique<CellPreloader>(rendering.getResourceSystem(), physics->getShapeManager(),

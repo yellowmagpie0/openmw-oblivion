@@ -27,6 +27,7 @@ namespace MWWorld
     // policy. Each call uses the world, navigator and cell of that scene.
     struct SceneRules
     {
+        void (*mConfigureObjects)(MWRender::Objects&) = nullptr;
         void (*mConfigureCamera)(MWRender::Camera&) = nullptr;
         osg::Quat (*mActorRotation)(const ConstPtr&) = nullptr;
         bool (*mRestoreObject)(const World&, const Ptr&, MWRender::Objects&, MWPhysics::PhysicsSystem&,

@@ -1,4 +1,4 @@
-#include <apps/openmw/mwrender/oblivioneffectshader.hpp>
+#include <games/oblivion/scene/oblivioneffectshader.hpp>
 #include <apps/openmw/mwrender/util.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>

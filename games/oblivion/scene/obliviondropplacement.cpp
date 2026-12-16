@@ -1,9 +1,9 @@
 #include "obliviondropplacement.hpp"
 
-#include "../mwclass/esm4npc.hpp"
-#include "../mwclass/esm4creaturedata.hpp"
+#include <apps/openmw/mwclass/esm4npc.hpp>
+#include <apps/openmw/mwclass/esm4creaturedata.hpp>
 #include <components/esm4/loadcrea.hpp>
-#include "../mwworld/esmstore.hpp"
+#include <apps/openmw/mwworld/esmstore.hpp>
 #include <components/esm4/npcplacement.hpp>
 #include <components/nif/nativetransform.hpp>
 #include <components/nifosg/matrixtransform.hpp>

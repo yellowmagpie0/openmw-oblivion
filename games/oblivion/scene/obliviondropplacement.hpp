@@ -1,7 +1,7 @@
 #ifndef OPENMW_MWRENDER_OBLIVIONDROPPLACEMENT_HPP
 #define OPENMW_MWRENDER_OBLIVIONDROPPLACEMENT_HPP
 
-#include "util.hpp"
+#include <apps/openmw/mwrender/util.hpp>
 #include <components/esm4/dropplacement.hpp>
 #include <components/nif/niftypes.hpp>
 #include <optional>

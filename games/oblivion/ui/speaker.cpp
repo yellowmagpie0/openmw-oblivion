@@ -4,7 +4,7 @@
 #include <apps/openmw/mwgui/dialoguerules.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwrender/camera.hpp>
-#include <apps/openmw/mwrender/esm4npcanimation.hpp>
+#include <games/oblivion/scene/oblivionnpcanimation.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/datetimemanager.hpp>
@@ -23,7 +23,7 @@ namespace
             const auto toPlayer = world->getPlayerPtr().getRefData().getPosition().asVec3() - position.asVec3();
             // The dialogue menu pauses locomotion, including a walking speaker's turn.
             const auto& stats = actor.getClass().getCreatureStats(actor);
-            auto* animation = dynamic_cast<MWRender::ESM4NpcAnimation*>(world->getAnimation(actor));
+            auto* animation = dynamic_cast<MWRender::OblivionNpcAnimation*>(world->getAnimation(actor));
             if (animation && std::hypot(toPlayer.x(), toPlayer.y()) > 0.01f
                 && !stats.getKnockedDown() && !stats.isParalyzed() && !stats.getAiSequence().isInCombat()
                 && !world->isSwimming(actor) && animation->beginStandingDialogue())
@@ -71,7 +71,7 @@ namespace
         const auto world = MWBase::Environment::get().getWorld();
         if (auto* camera = world->getCamera())
             camera->clearDialogueView();
-        if (auto* animation = dynamic_cast<MWRender::ESM4NpcAnimation*>(world->getAnimation(actor)))
+        if (auto* animation = dynamic_cast<MWRender::OblivionNpcAnimation*>(world->getAnimation(actor)))
             animation->endDialoguePresentation();
     }
 
@@ -79,7 +79,7 @@ namespace
     {
         auto world = MWBase::Environment::get().getWorld();
         if (actor.getType() == ESM::REC_NPC_4 && world->getTimeManager()->isPaused())
-            if (auto* animation = dynamic_cast<MWRender::ESM4NpcAnimation*>(world->getAnimation(actor)))
+            if (auto* animation = dynamic_cast<MWRender::OblivionNpcAnimation*>(world->getAnimation(actor)))
                 animation->updateFace(dt);
     }
 }

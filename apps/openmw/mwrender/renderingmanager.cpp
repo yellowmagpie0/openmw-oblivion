@@ -78,7 +78,6 @@
 #include "animation.hpp"
 #include "camera.hpp"
 #include "effectmanager.hpp"
-#include "esm4npcanimation.hpp"
 #include "fogmanager.hpp"
 #include "groundcover.hpp"
 #include "navmesh.hpp"
@@ -1764,8 +1763,7 @@ namespace MWRender
             {
                 rootNode->setNodeMask(Mask_Actor);
                 if (ptr.getType() == ESM::REC_NPC_4)
-                    animation = new ESM4NpcAnimation(
-                        ptr, osg::ref_ptr<osg::Group>(rootNode), mResourceSystem);
+                    animation = mObjects->createESM4Npc(ptr, osg::ref_ptr<osg::Group>(rootNode));
                 else
                     animation = new NpcAnimation(ptr, osg::ref_ptr<osg::Group>(rootNode), mResourceSystem);
             }

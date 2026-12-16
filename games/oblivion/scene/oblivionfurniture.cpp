@@ -11,7 +11,7 @@
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwmechanics/actorpackages.hpp>
 #include <apps/openmw/mwmechanics/oblivionaidestination.hpp>
-#include <apps/openmw/mwrender/esm4npcanimation.hpp>
+#include <games/oblivion/scene/oblivionnpcanimation.hpp>
 #include <components/esm4/loadpack.hpp>
 #include <apps/openmw/mwphysics/actor.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
@@ -247,7 +247,7 @@ namespace MWWorld
         }
         furniture.getCell()->forEachType<ESM4::Npc>([&](const Ptr& other) {
             if (other != actor)
-                if (const auto* view = dynamic_cast<const MWRender::ESM4NpcAnimation*>(getAnimation(ConstPtr(other)));
+                if (const auto* view = dynamic_cast<const MWRender::OblivionNpcAnimation*>(getAnimation(ConstPtr(other)));
                     view && view->mPackageSeat)
                 {
                     const auto& used = view->mPackageSeat->mResources->mIdentity;
@@ -397,7 +397,7 @@ namespace MWWorld
             return windows && windows->getPlayerSleeping() ? 3 : 0;
         }
         const auto* view = resident.isEmpty() ? nullptr
-            : dynamic_cast<const MWRender::ESM4NpcAnimation*>(getAnimation(ConstPtr(resident)));
+            : dynamic_cast<const MWRender::OblivionNpcAnimation*>(getAnimation(ConstPtr(resident)));
         if (view && view->mPackageSeat)
         {
             const auto* base = mStore.search<ESM4::Furniture>(view->mPackageSeat->mResources->mIdentity.mBase);
@@ -415,7 +415,7 @@ namespace MWWorld
         if (actor == ESM::FormKey::dynamic("player", 1))
             return getOblivionPlayerSitting();
         const auto* view = resident.isEmpty() ? nullptr
-            : dynamic_cast<const MWRender::ESM4NpcAnimation*>(getAnimation(ConstPtr(resident)));
+            : dynamic_cast<const MWRender::OblivionNpcAnimation*>(getAnimation(ConstPtr(resident)));
         if (view && view->mPackageSeat)
         {
             const auto* base = mStore.search<ESM4::Furniture>(view->mPackageSeat->mResources->mIdentity.mBase);
@@ -438,7 +438,7 @@ namespace MWWorld
     {
         if (actor.getType() != ESM::REC_NPC_4 || !getActorPackages())
             return false;
-        auto* view = dynamic_cast<MWRender::ESM4NpcAnimation*>(&animation);
+        auto* view = dynamic_cast<MWRender::OblivionNpcAnimation*>(&animation);
         if (!view) return false;
         auto& seat = view->mPackageSeat;
         const auto* ai = getActorPackages()->state(actor);

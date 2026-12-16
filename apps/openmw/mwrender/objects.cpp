@@ -429,13 +429,12 @@ namespace MWRender
             ptr.getClass().getContainerStore(ptr).setContListener(static_cast<ActorAnimation*>(anim.get()));
     }
 
-    void Objects::insertCreature4(const MWWorld::Ptr& ptr, const std::string& model)
+    osg::ref_ptr<Animation> Objects::createESM4Npc(
+        const MWWorld::Ptr& ptr, osg::ref_ptr<osg::Group> node) const
     {
-        insertBegin(ptr);
-        ptr.getRefData().getBaseNode()->setNodeMask(Mask_Actor);
-        osg::ref_ptr<ESM4CreatureAnimation> animation(new ESM4CreatureAnimation(
-            ptr, model, osg::ref_ptr<osg::Group>(ptr.getRefData().getBaseNode()), mResourceSystem));
-        mObjects.emplace(ptr.mRef, std::move(animation));
+        if (mNpcFactory)
+            return mNpcFactory(ptr, std::move(node), mResourceSystem);
+        return new ESM4NpcAnimation(ptr, std::move(node), mResourceSystem);
     }
 
     void Objects::insertNPC(const MWWorld::Ptr& ptr)
@@ -445,10 +444,10 @@ namespace MWRender
 
         if (ptr.getType() == ESM::REC_NPC_4)
         {
-            osg::ref_ptr<ESM4NpcAnimation> anim(
-                new ESM4NpcAnimation(ptr, osg::ref_ptr<osg::Group>(ptr.getRefData().getBaseNode()), mResourceSystem));
+            auto anim = createESM4Npc(ptr, osg::ref_ptr<osg::Group>(ptr.getRefData().getBaseNode()));
             if (mObjects.emplace(ptr.mRef, anim).second)
-                ptr.getClass().getInventoryStore(ptr).setInvListener(anim.get());
+                if (auto* listener = dynamic_cast<MWWorld::InventoryStoreListener*>(anim.get()))
+                    ptr.getClass().getInventoryStore(ptr).setInvListener(listener);
         }
         else
         {

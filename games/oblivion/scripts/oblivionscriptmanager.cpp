@@ -113,10 +113,10 @@
 #include <apps/openmw/mwgui/mode.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
-#include <apps/openmw/mwrender/esm4npcanimation.hpp>
+#include <games/oblivion/scene/oblivionnpcanimation.hpp>
 #include <apps/openmw/mwrender/postprocessor.hpp>
 #include <apps/openmw/mwrender/renderingmanager.hpp>
-#include <apps/openmw/mwrender/oblivioneffectshader.hpp>
+#include <games/oblivion/scene/oblivioneffectshader.hpp>
 #include "visualabilities.hpp"
 #include <apps/openmw/mwsound/sound.hpp>
 #include <apps/openmw/mwworld/action.hpp>

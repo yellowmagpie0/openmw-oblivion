@@ -60,8 +60,8 @@
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwrender/animation.hpp>
 #include <apps/openmw/mwrender/npcanimation.hpp>
-#include <apps/openmw/mwrender/esm4npcanimation.hpp>
-#include <apps/openmw/mwrender/obliviondropplacement.hpp>
+#include <games/oblivion/scene/oblivionnpcanimation.hpp>
+#include <games/oblivion/scene/obliviondropplacement.hpp>
 #include <apps/openmw/mwrender/renderingmanager.hpp>
 #include <apps/openmw/mwphysics/actor.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>

@@ -79,6 +79,10 @@ namespace MWRender
         Resource::ResourceSystem* mResourceSystem;
         SceneUtil::UnrefQueue& mUnrefQueue;
 
+        using NpcFactory = osg::ref_ptr<Animation> (*)(
+            const MWWorld::Ptr&, osg::ref_ptr<osg::Group>, Resource::ResourceSystem*);
+        NpcFactory mNpcFactory = nullptr;
+
         void insertBegin(const MWWorld::Ptr& ptr);
         void retireLooseSceneBinding(const MWWorld::LiveCellRefBase* reference) noexcept;
         std::shared_ptr<const char> mModelPreparationIdentity = std::make_shared<const char>(0);
@@ -125,6 +129,8 @@ namespace MWRender
         /// @param allowLight If false, no lights will be created, and particles systems will be removed.
         void insertModel(const MWWorld::Ptr& ptr, const std::string& model, bool allowLight = true);
 
+        void setNpcFactory(NpcFactory factory) { mNpcFactory = factory; }
+        osg::ref_ptr<Animation> createESM4Npc(const MWWorld::Ptr& ptr, osg::ref_ptr<osg::Group> node) const;
         void insertNPC(const MWWorld::Ptr& ptr);
         void insertCreature(const MWWorld::Ptr& ptr, const std::string& model, bool weaponsShields);
         void insertCreature4(const MWWorld::Ptr& ptr, const std::string& model);

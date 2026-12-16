@@ -1,5 +1,5 @@
 #include "oblivioneffectshader.hpp"
-#include "vismask.hpp"
+#include <apps/openmw/mwrender/vismask.hpp>
 
 #include <algorithm>
 #include <cmath>

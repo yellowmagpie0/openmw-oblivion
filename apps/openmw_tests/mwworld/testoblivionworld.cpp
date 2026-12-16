@@ -145,7 +145,7 @@
 
 #include "apps/openmw/mwbase/environment.hpp"
 #include "apps/openmw/mwclass/esm4npc.hpp"
-#include "apps/openmw/mwrender/esm4npcanimation.hpp"
+#include "games/oblivion/scene/oblivionnpcanimation.hpp"
 #include <osgAnimation/Bone>
 #include "apps/openmw/mwclass/npc.hpp"
 #include "games/oblivion/classes/esm4interactive.hpp"
@@ -14265,10 +14265,10 @@ TEST(OblivionWorldTest, NativeNpcDropPlacementUsesWinningRaceSexAndRejectsColdOr
 
 TEST(OblivionWorldTest, NativeCarriedWeaponPoseUsesTheLiveRenderedItemAndRejectsStaleBindings)
 {
-    class TestableDropAnimation : public MWRender::ESM4NpcAnimation
+    class TestableDropAnimation : public MWRender::OblivionNpcAnimation
     {
     public:
-        using MWRender::ESM4NpcAnimation::ESM4NpcAnimation;
+        using MWRender::OblivionNpcAnimation::OblivionNpcAnimation;
         void setNodeMapPrepared(bool value) { mNodeMapCreated = value; }
         bool isNodeMapPrepared() const { return mNodeMapCreated; }
     };
@@ -14341,8 +14341,8 @@ TEST(OblivionWorldTest, NativeCarriedWeaponPoseUsesTheLiveRenderedItemAndRejects
         actorPosition.pos[0] = 100; actorPosition.pos[1] = 20; actorPosition.pos[2] = 30;
         actor.getRefData().setPosition(actorPosition);
         actor.getRefData().setBaseNode(placement);
-        std::optional<MWRender::ESM4NpcAnimation::CarriedWeaponPose> retained;
-        std::optional<MWRender::ESM4NpcAnimation::CarriedWeaponBody> retainedBody;
+        std::optional<MWRender::OblivionNpcAnimation::CarriedWeaponPose> retained;
+        std::optional<MWRender::OblivionNpcAnimation::CarriedWeaponBody> retainedBody;
         {
             TestableDropAnimation animation(actor, placement, &fixture.mResources);
             EXPECT_FALSE(animation.captureCarriedWeaponPose(item));
@@ -24499,7 +24499,7 @@ namespace
             placement->setPosition(position.asVec3()); mActor.getRefData().setBaseNode(placement);
             if (creature)
                 mAnimation = std::make_unique<MWRender::ESM4CreatureAnimation>(mActor, skeletonModel, placement, &mResources);
-            else mAnimation = std::make_unique<MWRender::ESM4NpcAnimation>(mActor,placement,&mResources);
+            else mAnimation = std::make_unique<MWRender::OblivionNpcAnimation>(mActor,placement,&mResources);
             mAnimation->showWeapons(true);
             mObjects = std::make_unique<MWRender::Objects>(&mResources,mRoot,mUnref);
             mPhysics = &mWorld.initializePhysics(new osg::Group);
@@ -24839,7 +24839,7 @@ TEST(OblivionWorldTest, NativeWeaponFactoryBuildsTwoBoundDropsUnderOneSerialAndR
         second.getRefData().setPosition(position);
         osg::ref_ptr<SceneUtil::PositionAttitudeTransform> root=new SceneUtil::PositionAttitudeTransform;
         root->setPosition(position.asVec3()); second.getRefData().setBaseNode(root);
-        MWRender::ESM4NpcAnimation animation(second,root,&fixture.mResources); animation.showWeapons(true);
+        MWRender::OblivionNpcAnimation animation(second,root,&fixture.mResources); animation.showWeapons(true);
         const auto before=fixture.mWorld.captureOblivionRuntimeState().mNextDynamicSerial;
         const auto revision=fixture.mWorld.getWorldModel().getPtrRegistryRevision();
         const std::array<MWWorld::EquippedWeaponDrop,2> requests{{
@@ -28446,9 +28446,9 @@ TEST(OblivionWorldTest, NativeCarriedShieldBindsExactLeftInstanceAndIndependentF
     const auto item = *inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
     osg::ref_ptr<SceneUtil::PositionAttitudeTransform> placement = new SceneUtil::PositionAttitudeTransform;
     placement->setPosition({100,20,30}); actor.getRefData().setBaseNode(placement);
-    std::optional<MWRender::ESM4NpcAnimation::CarriedShieldPose> retained;
+    std::optional<MWRender::OblivionNpcAnimation::CarriedShieldPose> retained;
     {
-        MWRender::ESM4NpcAnimation animation(actor,placement,&fixture.mResources);
+        MWRender::OblivionNpcAnimation animation(actor,placement,&fixture.mResources);
         auto pose = animation.captureCarriedShieldPose(item); ASSERT_TRUE(pose);
         EXPECT_EQ(pose->mAttachment.mModel,VFS::Path::Normalized("meshes/owned-carried-shield.nif"));
         EXPECT_EQ(pose->mAttachment.mSourceHash.size(),16u);

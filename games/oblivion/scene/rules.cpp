@@ -147,6 +147,7 @@ namespace Oblivion
     const SceneRules& sceneRules()
     {
         static const SceneRules rules{
+            .mConfigureObjects = &configureObjects,
             .mConfigureCamera = &configureCamera,
             .mActorRotation = &makeActorNodeRotation,
             .mRestoreObject = [](const World& world, const Ptr& ptr, MWRender::Objects& objects,

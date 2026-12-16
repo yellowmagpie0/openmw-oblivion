@@ -13,7 +13,7 @@
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwmechanics/oblivionmelee.hpp>
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
-#include <apps/openmw/mwrender/esm4npcanimation.hpp>
+#include <games/oblivion/scene/oblivionnpcanimation.hpp>
 #include <apps/openmw/mwrender/looseobjectscenebinding.hpp>
 #include <apps/openmw/mwrender/objects.hpp>
 #include <apps/openmw/mwrender/renderingmanager.hpp>

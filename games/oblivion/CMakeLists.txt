@@ -99,9 +99,15 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         classes/esm4furniture.hpp
         classes/esm4interactive.cpp
         classes/esm4interactive.hpp
+        scene/oblivionnpcanimation.cpp
+        scene/oblivionnpcanimation.hpp
         scene/camera.cpp
         scene/idleresources.cpp
         scene/oblivionfurniture.cpp
+        scene/obliviondropplacement.cpp
+        scene/obliviondropplacement.hpp
+        scene/oblivioneffectshader.cpp
+        scene/oblivioneffectshader.hpp
         scene/rules.cpp
         scene/focus.cpp
         scene/oblivionragdoll.cpp
