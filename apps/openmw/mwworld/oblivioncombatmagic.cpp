@@ -1408,8 +1408,7 @@ namespace MWWorld
             if (execution) projectile.mTarget = targetKey;
             if (!targetsActor)
                 projectile.mMaximumDistance = std::min(projectile.mMaximumDistance, targetDistance);
-            if (!activeSnapshot())
-                mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+            ensureActiveSnapshot();
             const auto serial = activeSnapshot()->mNextMagicProjectile;
             if (!serial || serial == std::numeric_limits<std::uint64_t>::max())
                 throw std::overflow_error("native magic projectile serial exhausted");
@@ -1421,8 +1420,7 @@ namespace MWWorld
             return true;
         }
         if (recipient.getClass().getCreatureStats(recipient).isDead()) return true;
-        if (!activeSnapshot())
-            mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        ensureActiveSnapshot();
         writeOblivionEnvironmentalFire(fireEffectOwner(*this, *activeSnapshot(), key), effect);
         if (mOblivionReferenceEffects) mOblivionReferenceEffects->invalidate();
         Log(Debug::Info) << "TES4 environmental fire cast: source=" << key.serialize()
@@ -2615,7 +2613,7 @@ namespace MWWorld
         projectile.mMaximumDistance = projectileSetting(settings, "fMagicProjectileMaxDistance", 10000.f);
         projectile.mModel = inputs->mDamage.mModel;
         projectile.validate();
-        if (!activeSnapshot()) mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        ensureActiveSnapshot();
         const auto serial = activeSnapshot()->mNextMagicProjectile;
         if (!serial || serial == std::numeric_limits<std::uint64_t>::max())
             throw std::overflow_error("native magic projectile serial exhausted");
@@ -2792,8 +2790,7 @@ namespace MWWorld
             magnitude = spell->mEffects.front().mMagnitude * std::min(power, 1.f) * (1.f - std::clamp(resistance, 0.f, 100.f) / 100.f);
             if (magnitude > 0)
             {
-                if (!activeSnapshot())
-                    mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+                ensureActiveSnapshot();
                 references = prepareCharmRecipient(*activeSnapshot(), target,
                     {spellKey, caster, magnitude, 0}, [&] { return captureOblivionRuntimeState(); });
             }
@@ -2865,8 +2862,7 @@ namespace MWWorld
         auto values = *current;
         values.mValues[9] = ESM4::changeActorValueModifier(values.mValues[9], values.mOwner, 9,
             ESM4::ActorValueModifier::Damage, -cast->mCost);
-        if (!activeSnapshot())
-            mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        ensureActiveSnapshot();
         auto& state = *activeSnapshot();
         const auto serial = state.mNextMagicProjectile;
         if (!serial || serial == std::numeric_limits<std::uint64_t>::max())
@@ -3033,8 +3029,7 @@ namespace MWWorld
             if (!direction.normalize()) return false;
             auto projectile = makeSpellProjectile(mStore, source, source.getCellRef().getFormKey(),
                 spellKey, *inputs, 1.f, origin, direction);
-            if (!activeSnapshot())
-                mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+            ensureActiveSnapshot();
             auto& state = *activeSnapshot();
             const auto id = state.mNextMagicProjectile;
             if (!id || id == std::numeric_limits<std::uint64_t>::max()
@@ -3159,8 +3154,7 @@ namespace MWWorld
                 const float scale = resistanceScale(61) * resistanceScale(64);
                 if (scale > 0.f)
                 {
-                    if (!activeSnapshot())
-                        mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+                    ensureActiveSnapshot();
                     const OblivionEnvironmentalFire fire{spellKey, static_cast<float>(effect.mMagnitude),
                         static_cast<float>(effect.mDuration), 0.f, {{caster, {scale, 0.f}}}};
                     writeOblivionEnvironmentalFire(fireEffectOwner(*this, *activeSnapshot(), caster), fire);
@@ -3197,8 +3191,7 @@ namespace MWWorld
         if (direction.normalize() == 0)
             return false;
         auto projectile = makeSpellProjectile(mStore, source, caster, spellKey, *inputs, 1.f, origin, direction);
-        if (!activeSnapshot())
-            mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        ensureActiveSnapshot();
         auto& state = *activeSnapshot();
         const auto id = state.mNextMagicProjectile;
         if (!id || id == std::numeric_limits<std::uint64_t>::max()
@@ -3254,7 +3247,7 @@ namespace MWWorld
         if (direction.normalize() == 0) return false;
         auto projectile = makeSpellProjectile(mStore, actor, caster, spellKey, *damage,
             scroll ? 1.f : power, position, direction);
-        if (!activeSnapshot()) mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        ensureActiveSnapshot();
         const auto serial = activeSnapshot()->mNextMagicProjectile;
         if (!serial || serial == std::numeric_limits<std::uint64_t>::max())
             throw std::overflow_error("native magic projectile serial exhausted");

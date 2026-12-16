@@ -284,8 +284,7 @@ namespace MWWorld
             dropperKey = playerSource ? ESM::FormKey::dynamic("player", 1) : anchor.getCellRef().getFormKey();
             dropper.emplace(anchor.getCellRef());
         }
-        if (!activeSnapshot())
-            mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        ensureActiveSnapshot();
 
         auto keys = prepareOblivionDynamicReferenceKey();
         const auto key = keys->key();
@@ -433,8 +432,7 @@ namespace MWWorld
         const auto* cellId = cell->getCell()->getId().getIf<ESM::FormId>();
         if (!cellId)
             throw std::invalid_argument("Native PlaceAtMe marker has no original cell identity");
-        if (!activeSnapshot())
-            mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        ensureActiveSnapshot();
 
         auto keys = prepareOblivionDynamicReferenceKey();
         const auto key = keys->key();

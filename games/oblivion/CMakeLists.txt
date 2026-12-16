@@ -54,6 +54,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/hotkeys.cpp
         ui/oblivionlockpick.cpp
         state/apply.cpp
+        state/capture.cpp
         state/movement.cpp
         state/nativeloadtransaction.cpp
         state/validation.cpp

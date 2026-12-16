@@ -316,8 +316,12 @@ namespace MWWorld
         // A session owns the live services and both sides of a staged load.
         // The module installs the matching deleter. A default world allocates
         // none of these objects and never links their concrete destructors.
+        ESM4::RuntimeState captureSessionState() const;
+        void ensureActiveSnapshot();
         struct NativeRuntime
         {
+            NativeRuntime();
+            ESM4::RuntimeState (World::*mCapture)() const;
             RuntimeSnapshots mSnapshots;
             std::unique_ptr<ScriptRuntime> mScriptRuntime;
             std::unique_ptr<MWMechanics::ActorPackages> mActorPackages;

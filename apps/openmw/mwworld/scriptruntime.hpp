@@ -83,7 +83,6 @@ namespace MWWorld
         virtual bool isActorSpellRemoved(const ESM::FormKey& actor, const ESM::FormKey& spell) const = 0;
         virtual bool consumeInstantScriptedPotion(const Ptr& item, const Ptr& actor, const ESM4::Potion& potion) = 0;
         virtual bool consumeInstantScriptedIngredient(const Ptr& item, const Ptr& actor, const ESM4::Ingredient& ingredient) = 0;
-        virtual void capture(ESM4::RuntimeState& state) const = 0;
         virtual const ESM4::RuntimeQuestState* findQuestState(const ESM::FormKey& quest) const = 0;
         virtual std::optional<double> scriptVariable(const ESM::FormKey& target, std::int32_t index) const = 0;
         virtual std::optional<double> scriptVariable(const Ptr& target, std::string_view name) const = 0;

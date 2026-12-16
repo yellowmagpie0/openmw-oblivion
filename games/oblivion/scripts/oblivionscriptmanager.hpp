@@ -177,7 +177,7 @@ namespace MWWorld
         bool consumeInstantScriptedPotion(const Ptr& item, const Ptr& actor, const ESM4::Potion& potion) override;
         bool consumeInstantScriptedIngredient(const Ptr& item, const Ptr& actor, const ESM4::Ingredient& ingredient) override;
 
-        void capture(ESM4::RuntimeState& state) const override;
+        void capture(ESM4::RuntimeState& state) const;
         class PreparedRestore
         {
         public:

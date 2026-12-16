@@ -47,8 +47,7 @@ namespace MWWorld
         if (updated == *current) return true;
         if (pendingSnapshot())
             throw std::logic_error("Cannot change player faction flags during runtime restoration");
-        if (!activeSnapshot())
-            mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        ensureActiveSnapshot();
         auto& overrides = activeSnapshot()->mPlayerFactionFlags;
         if (overrides.size() >= 1'000'000 && !overrides.contains(key))
             throw std::length_error("Player faction flags exceed the collection limit");
@@ -148,8 +147,7 @@ namespace MWWorld
         const auto* cell = mStore.search<ESM4::Cell>(key);
         if (mGameProfile != ESM::GameProfile::Oblivion || !cell || (cell->mFlags & ESM4::Rec_Deleted))
             return false;
-        if (!activeSnapshot())
-            mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        ensureActiveSnapshot();
         auto& overrides = activeSnapshot()->mCellPublicFlags;
         if (overrides.size() >= 1'000'000 && !overrides.contains(key))
             throw std::length_error("Native cell public override map exceeds the collection limit");
@@ -179,8 +177,7 @@ namespace MWWorld
             return false;
         if (pendingSnapshot())
             throw std::logic_error("Cannot change cell ownership during runtime restoration");
-        if (!activeSnapshot())
-            mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        ensureActiveSnapshot();
         auto& owners = activeSnapshot()->mCellOwners;
         if (owners.size() >= 1'000'000 && !owners.contains(key))
             throw std::length_error("Native cell owner overrides exceed the collection limit");

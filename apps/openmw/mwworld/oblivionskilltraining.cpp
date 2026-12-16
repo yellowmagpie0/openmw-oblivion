@@ -187,8 +187,7 @@ namespace MWWorld
             if (!combat || getPlayerPtr().isEmpty()
                 || !combat->findActorValues(ESM::FormKey::dynamic("player", 1)))
                 throw std::invalid_argument("native book reading requires Player actor values");
-            if (!activeSnapshot())
-                mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+            ensureActiveSnapshot();
             auto counters = activeSnapshot()->mPlayer.mActorValues;
             auto& reads = counters[ESM4::playerMiscStatKey(17)];
             reads = ESM4::addPlayerMiscStat(ESM4::playerMiscStatValue(reads), 1);
@@ -258,8 +257,7 @@ namespace MWWorld
         const auto specializationCount = static_cast<std::uint8_t>(
             static_cast<std::uint32_t>(stats.getSkillIncreasesForSpecialization(specialization))
             + static_cast<std::uint32_t>(count));
-        if (!activeSnapshot())
-            mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        ensureActiveSnapshot();
         auto counters = activeSnapshot()->mPlayer.mActorValues;
         if (ordinaryUse && count > 0)
         {

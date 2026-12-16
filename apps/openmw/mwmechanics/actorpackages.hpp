@@ -46,6 +46,5 @@ namespace MWMechanics
         virtual ESM4::DetectionResult detection(const MWWorld::ConstPtr& observer, const MWWorld::ConstPtr& target) const = 0;
         virtual MWWorld::Ptr resolveReference(const ESM::FormKey& key) const = 0;
         virtual void clearCombatRoute(const MWWorld::Ptr& actor) = 0;
-        virtual void capture(ESM4::RuntimeState& state) const = 0;
     };
 }

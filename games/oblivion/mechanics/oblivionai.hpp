@@ -156,7 +156,7 @@ namespace MWMechanics
         void retreatFromCombatTarget(const MWWorld::Ptr& actor, const MWWorld::Ptr& target, float duration);
         void clearCombatRoute(const MWWorld::Ptr& actor) override;
 
-        void capture(ESM4::RuntimeState& state) const override;
+        void capture(ESM4::RuntimeState& state) const;
         class PreparedRestore
         {
         public:

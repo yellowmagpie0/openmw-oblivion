@@ -456,8 +456,7 @@ namespace MWWorld
         if (!definition)
             return false;
         definition->mBase = key;
-        if (!activeSnapshot())
-            mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        ensureActiveSnapshot();
         InventoryStore& inventory = getPlayerPtr().getClass().getInventoryStore(getPlayerPtr());
         const ESM::RefId sharedId = OblivionProfileServices::sharedItemId(mStore, ESM::RefId(*id));
         ContainerStoreIterator found = inventory.end();
@@ -618,8 +617,7 @@ namespace MWWorld
     {
         if (mGameProfile != ESM::GameProfile::Oblivion || !hasOblivionQuestItemBase(mStore, base))
             return false;
-        if (!activeSnapshot())
-            mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        ensureActiveSnapshot();
         activeSnapshot()->mQuestBookFlags.insert_or_assign(base, flag);
         return true;
     }
@@ -1009,8 +1007,7 @@ namespace MWWorld
         }
         else if (!ESM4::setInventoryHotkey(inventory, key, hotkey))
             return false;
-        if (!activeSnapshot())
-            mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        ensureActiveSnapshot();
         activeSnapshot()->mPlayer.mInventory.swap(inventory);
         return true;
     }
@@ -1098,8 +1095,7 @@ namespace MWWorld
             || !std::isfinite(item.mCharge) || item.mCharge < -1
             || !std::isfinite(item.mRemainingUsageTime) || item.mRemainingUsageTime < -1)
             throw std::invalid_argument("invalid native pickup metadata");
-        if (!activeSnapshot())
-            mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        ensureActiveSnapshot();
         const auto findSource = [&]() -> ESM4::RuntimeReferenceState* {
             if (!activeSnapshot()) return nullptr;
             const auto found = std::find_if(activeSnapshot()->mReferences.begin(), activeSnapshot()->mReferences.end(),
@@ -1439,8 +1435,7 @@ namespace MWWorld
         {
             const auto previous = ESM4::playerAmountSoldStolen(activeSnapshot());
             fencedAmount.emplace(ESM4::PlayerAmountSoldStolenKey, ESM4::addPlayerAmountSoldStolen(previous, price));
-            if (!activeSnapshot())
-                mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+            ensureActiveSnapshot();
         }
         if (!registration.isValid() || !debit->isValid() || !addition->isValid()
             || getPlayerPtr() != player || getOblivionMerchantContainer(merchant) != chest
@@ -1497,8 +1492,7 @@ namespace MWWorld
             return false;
         if (pendingSnapshot())
             throw std::logic_error("Cannot request an interior reset during runtime restoration");
-        if (!activeSnapshot())
-            mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        ensureActiveSnapshot();
         auto& resets = activeSnapshot()->mPendingInteriorResets;
         if (resets.size() >= 1'000'000 && !resets.contains(key))
             throw std::length_error("Native interior resets exceed the collection limit");
@@ -1579,8 +1573,7 @@ namespace MWWorld
     {
         if (mGameProfile != ESM::GameProfile::Oblivion || container.isEmpty() || container.getType() != ESM::REC_CONT4)
             throw std::invalid_argument("Invalid native container inventory owner");
-        if (!activeSnapshot())
-            mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        ensureActiveSnapshot();
         const auto key = container.getCellRef().getFormKey();
         auto& references = activeSnapshot()->mReferences;
         const auto saved = std::find_if(references.begin(), references.end(),
@@ -1663,8 +1656,7 @@ namespace MWWorld
             return;
         }
 
-        if (!activeSnapshot())
-            mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        ensureActiveSnapshot();
 
         const ESM::FormKey key = ptr.getCellRef().getFormKey();
         auto* saved = findOblivionSavedReference(key);
