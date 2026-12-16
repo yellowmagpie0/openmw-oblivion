@@ -162,3 +162,9 @@ Resume at azura05 Star (`502e2efcde316b0515ae43bb574693d8ba5ddb0c8c6b5acff1d3cf6
 Fast travelled to Cloud Ruler Temple, walked to the Great Hall and gave Martin the Star. Asked what else he needed. The unmodified verify_martin_artifact.py passed with azura05 Star, azura06 BeforeMartin, Delivered, burd01 Reload and the azura06 log. The single removal, ritual journal, disabled wisps and Bruma Gate stage 10 persisted.
 
 Resume at azura06 Delivered (`1039f4496af2cd8d84bfae75cd82715f7926a9c430369cfc370dc4f4528055d5`). Find Jauffre, brief Burd and close the Bruma gate.
+
+## The Bruma guard
+
+Jauffre entered the Great Hall to deliver his orders. Walked down to Bruma, asked Burd to hold, stepped past the barricades into the storm and saved. After restart Burd offered both choices again. Local muster.py substituted the Bruma driver prefix and nearby downhill waypoints (13660, 160201 and 28672, 153039) for the historical Arrius route. It passed on azura06 Delivered, burd01 Assigned and Muster, burd02 Waiting and both burd logs, including the gate script and guard detail checks.
+
+Resume at burd01 Muster (`1090523612a5c96c295f1df4e72706753102b4a3ea1563a7ad77bbdf3539ac3c`). Accept Burd’s offer and follow the detail.
