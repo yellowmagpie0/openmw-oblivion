@@ -1,4 +1,5 @@
 #include "music.hpp"
+#include "region.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/world.hpp>
@@ -23,10 +24,11 @@ namespace Oblivion
         return musicPlaylist(nearbyFight, exterior, musicType);
     }
 
-    MWSound::MusicSettings musicSettings(const VFS::Manager& vfs)
+    MWSound::AudioSettings audioSettings(const VFS::Manager& vfs)
     {
         constexpr VFS::Path::NormalizedView title("music/special/tes4title.mp3");
-        MWSound::MusicSettings settings;
+        MWSound::AudioSettings settings;
+        settings.mRegion = &selectRegionSound;
         settings.mRegionLabel = "M10 native ambient region sound: ";
         if (vfs.exists(title))
         {

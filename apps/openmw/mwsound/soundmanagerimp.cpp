@@ -258,9 +258,9 @@ namespace MWSound
         mData.reset();
     }
 
-    SoundManager::SoundManager(const VFS::Manager* vfs, bool useSound, MusicSettings music)
+    SoundManager::SoundManager(const VFS::Manager* vfs, bool useSound, AudioSettings audio)
         : mVFS(vfs)
-        , mMusicSettings(music)
+        , mAudioSettings(audio)
         , mOutput(std::make_unique<OpenALOutput>(*this))
         , mWaterSoundUpdater(makeWaterSoundUpdaterSettings())
         , mSoundBuffers(*mOutput)
@@ -1159,10 +1159,10 @@ namespace MWSound
         if (mCurrentRegionSound && mOutput->isSoundPlaying(mCurrentRegionSound))
             return;
 
-        ESM::RefId next = mRegionSoundSelector.getNextRandom(duration, *cell);
+        ESM::RefId next = mRegionSoundSelector.getNextRandom(duration, *cell, mAudioSettings.mRegion);
         if (!next.empty())
         {
-            Log(Debug::Info) << mMusicSettings.mRegionLabel << next;
+            Log(Debug::Info) << mAudioSettings.mRegionLabel << next;
             mCurrentRegionSound = playSound(next, 1.0f, 1.0f);
         }
     }
@@ -1420,9 +1420,9 @@ namespace MWSound
 
     void SoundManager::updatePlaylist()
     {
-        if (!mMusicSettings.mPlaylist || mMusicType == MusicType::MWScript)
+        if (!mAudioSettings.mPlaylist || mMusicType == MusicType::MWScript)
             return;
-        const std::string_view playlist = mMusicSettings.mPlaylist();
+        const std::string_view playlist = mAudioSettings.mPlaylist();
         if (playlist.empty())
             return;
         if (isMusicPlaying() && playlist == mCurrentPlaylist)
@@ -1438,7 +1438,7 @@ namespace MWSound
             return;
         mCurrentPlaylist = playlist;
         const std::size_t selection = static_cast<std::size_t>(Misc::Rng::rollDice(static_cast<int>(tracks.size())));
-        Log(Debug::Info) << mMusicSettings.mPlaylistLabel << playlist << ": " << tracks[selection];
+        Log(Debug::Info) << mAudioSettings.mPlaylistLabel << playlist << ": " << tracks[selection];
         streamMusic(tracks[selection], MusicType::Normal);
     }
 
@@ -1455,8 +1455,8 @@ namespace MWSound
 
         if (isMainMenu && !isMusicPlaying())
         {
-            if (mVFS->exists(mMusicSettings.mTitle))
-                streamMusic(mMusicSettings.mTitle, MWSound::MusicType::Normal);
+            if (mVFS->exists(mAudioSettings.mTitle))
+                streamMusic(mAudioSettings.mTitle, MWSound::MusicType::Normal);
         }
 
         updateSounds(duration);

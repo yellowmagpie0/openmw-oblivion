@@ -1,17 +1,12 @@
 #include "regionsoundselector.hpp"
-#include "nativeaudioutils.hpp"
 
 #include <components/esm3/loadregn.hpp>
-#include <components/esm4/loadregn.hpp>
-#include <components/esm4/loadwthr.hpp>
 #include <components/fallback/fallback.hpp>
 #include <components/misc/rng.hpp>
 
 #include "../mwbase/environment.hpp"
-#include "../mwbase/world.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/cell.hpp"
-#include "../mwworld/weather.hpp"
 
 namespace MWSound
 {
@@ -21,7 +16,7 @@ namespace MWSound
     {
     }
 
-    ESM::RefId RegionSoundSelector::getNextRandom(float duration, const MWWorld::Cell& cell)
+    ESM::RefId RegionSoundSelector::getNextRandom(float duration, const MWWorld::Cell& cell, Select rule)
     {
         mTimePassed += duration;
 
@@ -32,23 +27,12 @@ namespace MWSound
         mTimeToNextEnvSound = mMinTimeBetweenSounds + (mMaxTimeBetweenSounds - mMinTimeBetweenSounds) * a;
         mTimePassed = 0;
 
-        const auto store = MWBase::Environment::get().getESMStore();
-        if (cell.isEsm4())
-        {
-            const ESM4::Region* region = store->get<ESM4::Region>().search(cell.getRegion());
-            if (region == nullptr)
-                return {};
-            const std::uint8_t classification = MWBase::Environment::get().getWorld()->getCurrentWeather().mNativeClassification;
-            const std::uint32_t weatherFlag = nativeRegionWeatherMask(classification);
-            for (const ESM4::Region::RegionSound& sound : region->mSounds)
-            {
-                if (nativeRegionSoundMatches(sound.flags, sound.chance, weatherFlag,
-                        static_cast<std::uint32_t>(Misc::Rng::roll0to99())))
-                    return ESM::RefId(sound.sound);
-            }
-            return {};
-        }
+        return rule(cell);
+    }
 
+    ESM::RefId RegionSoundSelector::select(const MWWorld::Cell& cell)
+    {
+        const auto store = MWBase::Environment::get().getESMStore();
         const ESM::Region* const region = store->get<ESM::Region>().search(cell.getRegion());
 
         if (region == nullptr)

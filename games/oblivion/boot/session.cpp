@@ -100,14 +100,14 @@ namespace Oblivion
             }
         }
 
-        MWSound::MusicSettings music(const VFS::Manager& vfs) const override
+        MWSound::AudioSettings audio(const VFS::Manager& vfs) const override
         {
-            return musicSettings(vfs);
+            return audioSettings(vfs);
         }
 
         void openMenu(VFS::Manager& vfs, MWBase::WindowManager& window, MWBase::SoundManager& sound) override
         {
-            const auto title = music(vfs).mTitle;
+            const auto title = audio(vfs).mTitle;
             if (vfs.exists(title))
                 sound.streamMusic(title, MWSound::MusicType::Normal);
             else

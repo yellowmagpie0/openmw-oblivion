@@ -1,3 +1,4 @@
+#include <games/oblivion/audio/region.hpp>
 #include <games/oblivion/audio/music.hpp>
 #include <gtest/gtest.h>
 
@@ -39,18 +40,18 @@ namespace
 
     TEST(NativeAudioTest, decodesRegionWeatherMasksAndFixedPointChance)
     {
-        EXPECT_EQ(nativeRegionWeatherMask(1), 1u);
-        EXPECT_EQ(nativeRegionWeatherMask(2), 2u);
-        EXPECT_EQ(nativeRegionWeatherMask(4), 4u);
-        EXPECT_EQ(nativeRegionWeatherMask(8), 8u);
-        EXPECT_EQ(nativeRegionWeatherMask(10), 8u);
-        EXPECT_EQ(nativeRegionSoundChance(1500000), 15u);
-        EXPECT_EQ(nativeRegionSoundChance(10000000), 100u);
-        EXPECT_EQ(nativeRegionSoundChance(50000000), 100u);
-        EXPECT_TRUE(nativeRegionSoundMatches(11, 1500000, 1, 14));
-        EXPECT_FALSE(nativeRegionSoundMatches(11, 1500000, 4, 0));
-        EXPECT_FALSE(nativeRegionSoundMatches(11, 1500000, 1, 15));
-        EXPECT_TRUE(nativeRegionSoundMatches(15, 10000000, 8, 99));
+        EXPECT_EQ(Oblivion::regionWeatherMask(1), 1u);
+        EXPECT_EQ(Oblivion::regionWeatherMask(2), 2u);
+        EXPECT_EQ(Oblivion::regionWeatherMask(4), 4u);
+        EXPECT_EQ(Oblivion::regionWeatherMask(8), 8u);
+        EXPECT_EQ(Oblivion::regionWeatherMask(10), 8u);
+        EXPECT_EQ(Oblivion::regionSoundChance(1500000), 15u);
+        EXPECT_EQ(Oblivion::regionSoundChance(10000000), 100u);
+        EXPECT_EQ(Oblivion::regionSoundChance(50000000), 100u);
+        EXPECT_TRUE(Oblivion::regionSoundMatches(11, 1500000, 1, 14));
+        EXPECT_FALSE(Oblivion::regionSoundMatches(11, 1500000, 4, 0));
+        EXPECT_FALSE(Oblivion::regionSoundMatches(11, 1500000, 1, 15));
+        EXPECT_TRUE(Oblivion::regionSoundMatches(15, 10000000, 8, 99));
     }
 }
 

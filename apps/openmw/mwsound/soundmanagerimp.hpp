@@ -50,7 +50,7 @@ namespace MWSound
     class SoundManager : public MWBase::SoundManager
     {
         const VFS::Manager* mVFS;
-        const MusicSettings mMusicSettings;
+        const AudioSettings mAudioSettings;
 
         std::unique_ptr<SoundOutput> mOutput;
 
@@ -196,7 +196,7 @@ namespace MWSound
 
     public:
 
-        SoundManager(const VFS::Manager* vfs, bool useSound, MusicSettings music = {});
+        SoundManager(const VFS::Manager* vfs, bool useSound, AudioSettings audio = {});
         ~SoundManager() override;
         std::function<Sound*()> prepareSound3D(const osg::Vec3f& pos, const ESM::RefId& id,
             float volume, float pitch, Type type, PlayMode mode) override;

@@ -20,5 +20,5 @@ namespace Oblivion
         return isExterior ? "music/explore" : "music/dungeon";
     }
 
-    MWSound::MusicSettings musicSettings(const VFS::Manager& vfs);
+    MWSound::AudioSettings audioSettings(const VFS::Manager& vfs);
 }

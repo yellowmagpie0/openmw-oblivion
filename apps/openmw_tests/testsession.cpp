@@ -28,16 +28,16 @@ TEST(GameSession, SharedMusicFilesDoNotSelectGameRules)
     });
     const auto base = OMW::makeSession(ESM::GameProfile::Morrowind);
     const auto game = OMW::makeSession(ESM::GameProfile::Oblivion);
-    const auto defaults = base->music(*both);
+    const auto defaults = base->audio(*both);
     EXPECT_EQ(defaults.mTitle, MWSound::titleMusic);
     EXPECT_EQ(defaults.mPlaylist, nullptr);
-    const auto selected = game->music(*both);
+    const auto selected = game->audio(*both);
     EXPECT_EQ(selected.mTitle, VFS::Path::NormalizedView("music/special/tes4title.mp3"));
     EXPECT_NE(selected.mPlaylist, nullptr);
 
     const auto fallback = TestingOpenMW::createTestVFS({
         { VFS::Path::Normalized("music/special/morrowind title.mp3"), nullptr },
     });
-    EXPECT_EQ(game->music(*fallback).mTitle, MWSound::titleMusic);
-    EXPECT_EQ(game->music(*fallback).mPlaylist, nullptr);
+    EXPECT_EQ(game->audio(*fallback).mTitle, MWSound::titleMusic);
+    EXPECT_EQ(game->audio(*fallback).mPlaylist, nullptr);
 }

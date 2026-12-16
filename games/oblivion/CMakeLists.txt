@@ -10,6 +10,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
     add_library(oblivion-session STATIC
         audio/music.cpp
         audio/music.hpp
+        audio/region.cpp
+        audio/region.hpp
         boot/session.cpp
         mechanics/actors.cpp
         mechanics/actors.hpp

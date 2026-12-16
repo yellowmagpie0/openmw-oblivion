@@ -193,7 +193,7 @@ std::unique_ptr<MWMechanics::MechanicsManager> OMW::Session::createMechanicsMana
     return std::make_unique<MWMechanics::MechanicsManager>();
 }
 
-MWSound::MusicSettings OMW::Session::music(const VFS::Manager&) const
+MWSound::AudioSettings OMW::Session::audio(const VFS::Manager&) const
 {
     return {};
 }
@@ -907,7 +907,7 @@ void OMW::Engine::prepareEngine()
     mEnvironment.setInputManager(*mInputManager);
 
     // Create sound system
-    mSoundManager = std::make_unique<MWSound::SoundManager>(mVFS.get(), mUseSound, mSession->music(*mVFS));
+    mSoundManager = std::make_unique<MWSound::SoundManager>(mVFS.get(), mUseSound, mSession->audio(*mVFS));
     mEnvironment.setSoundManager(*mSoundManager);
 
     // Create the world

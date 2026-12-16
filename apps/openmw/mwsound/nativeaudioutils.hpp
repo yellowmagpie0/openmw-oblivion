@@ -37,32 +37,6 @@ namespace MWSound
         maxDistance = std::max(minDistance, maxDistance * maxDistanceMultiplier);
         return { std::pow(10.f, -static_cast<float>(staticAttenuation) / 2000.f), minDistance, maxDistance };
     }
-
-    inline std::uint32_t nativeRegionWeatherMask(std::uint8_t weatherClassification)
-    {
-        constexpr std::uint8_t cloudy = 2;
-        constexpr std::uint8_t rainy = 4;
-        constexpr std::uint8_t snow = 8;
-        if ((weatherClassification & snow) != 0)
-            return 8;
-        if ((weatherClassification & rainy) != 0)
-            return 4;
-        if ((weatherClassification & cloudy) != 0)
-            return 2;
-        return 1;
-    }
-
-    inline std::uint32_t nativeRegionSoundChance(std::uint32_t encodedChance)
-    {
-        // TES4 RDSD stores percent in units of 1/100000 (1,500,000 is 15%).
-        return std::min(encodedChance / 100000, 100u);
-    }
-
-    inline bool nativeRegionSoundMatches(
-        std::uint32_t flags, std::uint32_t encodedChance, std::uint32_t weatherMask, std::uint32_t roll)
-    {
-        return (flags & weatherMask) != 0 && roll < nativeRegionSoundChance(encodedChance);
-    }
 }
 
 #endif

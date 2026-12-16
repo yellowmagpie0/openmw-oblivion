@@ -13,7 +13,9 @@ namespace MWSound
     class RegionSoundSelector
     {
     public:
-        ESM::RefId getNextRandom(float duration, const MWWorld::Cell& cell);
+        using Select = ESM::RefId (*)(const MWWorld::Cell&);
+        static ESM::RefId select(const MWWorld::Cell& cell);
+        ESM::RefId getNextRandom(float duration, const MWWorld::Cell& cell, Select rule = &select);
 
         RegionSoundSelector();
 
