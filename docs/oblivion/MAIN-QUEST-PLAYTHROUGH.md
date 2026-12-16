@@ -112,3 +112,11 @@ Resume at rescue04 Daylight (`e1a0f9185b57b87de0a0084dbbf6996d63c136d656b9ac2cc3
 Fast travelled from Lake Arrius, spoke to Jauffre on the steps and found Martin reading in the Great Hall. The local great_hall.py copy of verify_martin_xarxes.py uses cell 0313ae and omits the east wing door event. It passed with rescue04 GreatHall, Delivered and console.log. The single book and its inventory script were retired, the desk copy appeared and Fame rose once to six. Jeelius survived. Dagon Shrine completed and Spies started.
 
 Resume at rescue04 Delivered (`e32fbd982f12c6ae75ed7949f57dcd1a84404d04cbc8d1458fc280ba53c441d2`). Ask Jauffre about Spies, MQ07 stage 10.
+
+## Spies at dusk
+
+Jauffre briefed Bendu in the Great Hall and Steffan was on the ramparts. The standard briefing verifier hit a missing reference for Jearl before the orders. The master ACHR flags were 0xc00 (initially disabled). In Delivered she had no saved override, package or selection. Local brief.py checked that case and the usual subsequent activation, stage, dialogue and journal checks on rescue04 Delivered, Orders, Lead and spies01 Resumed. The enabled override persisted.
+
+Followed the switchbacks down to Hestra, waited three hours and accepted the stone's offer. Jearl attacked at sunset and Saveri after dark. The unmodified runestone verifier passed on spies01 Armed and Encounter, spies02 Resave and Expired. Both deaths counted once, both keys were recovered and the bounty was zero. Reload retained 3.08 seconds of the 6.27 seconds left on the boon after play resumed. The original equipment returned on expiry.
+
+Resume at spies02 Expired (`ba9693dac0d4cb1bed5fcca9681f02b88b94e17af0bb14d4be73398e88062325`). Seek Burd's authorization in Bruma, MQ07 stage 45.
