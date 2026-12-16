@@ -8,7 +8,7 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/oblivionroles.hpp>
 #include <apps/openmw/mwworld/oblivionactorstats.hpp>
-#include <apps/openmw/mwworld/oblivionnativeidle.hpp>
+#include <games/oblivion/mechanics/oblivionnativeidle.hpp>
 #include <apps/openmw/mwworld/oblivionprofileservices.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>

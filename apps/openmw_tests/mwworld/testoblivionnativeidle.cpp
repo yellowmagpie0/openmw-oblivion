@@ -1,5 +1,5 @@
 #include "apps/openmw/mwworld/esmstore.hpp"
-#include "apps/openmw/mwworld/oblivionnativeidle.hpp"
+#include "games/oblivion/mechanics/oblivionnativeidle.hpp"
 
 #include <components/esm3/loadnpc.hpp>
 #include <components/esm4/common.hpp>
@@ -114,7 +114,7 @@ TEST(OblivionNativeIdleStore, CapturesOrdinaryOverridesAndSamePluginDuplicatesIn
         const auto key = ESM::FormKey::content("base.esm", 0x1000);
         ASSERT_EQ(f.mStore.getFormKeyIndex().history(key)->size(), 2u);
         const auto before = f.mStore.getFormKeyIndex().serialize();
-        const auto& events = f.mStore.getOblivionNativeIdleLoadEvents();
+        const auto& events = f.mStore.getIdleLoadEvents();
         ASSERT_EQ(events.size(), 2u);
         EXPECT_EQ(events[0].mRegistration.mModel, "Dog\\IdleAnims\\Base.kf");
         EXPECT_EQ(events[1].mRegistration.mModel, "Fox\\IdleAnims\\Changed.kf");
@@ -209,7 +209,7 @@ TEST(OblivionNativeIdleStore, ReplaysOverrideAfterLaterPredecessorInsteadOfFinal
         idle(0x1001, "Dog\\IdleAnims\\Second.kf", 0, 0x1000)});
     f.load("patch.esp", {"base.esm"}, {idle(0x01002000, "Dog\\IdleAnims\\Added.kf", 0, 0x1001),
         idle(0x1000, "Dog\\IdleAnims\\First.kf", 0, 0x01002000)});
-    const auto& events = f.mStore.getOblivionNativeIdleLoadEvents();
+    const auto& events = f.mStore.getIdleLoadEvents();
     ASSERT_EQ(events.size(), 4u);
     EXPECT_EQ(events[0].mRegistration.mPrevious.mIndex, 0u);
     EXPECT_EQ(events[3].mRegistration.mPrevious, (ESM::FormId{0x2000, 2}));
@@ -234,7 +234,7 @@ TEST(OblivionNativeIdleStore, FailedRecordReadDoesNotPublishRegistrationOrMetada
     EXPECT_THROW(f.load("patch.esp", {"base.esm"},
         {record(ESM4::REC_IDLE, 0x1000, sub(ESM::fourCC("ANAM"), std::string(2, '\0')))}), std::runtime_error);
     EXPECT_EQ(f.mStore.getFormKeyIndex().serialize(), before);
-    ASSERT_EQ(f.mStore.getOblivionNativeIdleLoadEvents().size(), 1u);
+    ASSERT_EQ(f.mStore.getIdleLoadEvents().size(), 1u);
     const auto index = MWWorld::buildOblivionNativeIdleIndex(f.mStore);
     ASSERT_EQ(index.mNodes.size(), 1u);
     EXPECT_EQ(index.mNodes[0].mRecord->mModel.getOriginal(), "Dog\\IdleAnims\\Base.kf");
@@ -266,13 +266,13 @@ TEST(OblivionNativeIdleStore, DynamicClearRetainsContentRegistrationHistory)
     f.mStore.insertStatic(player);
     f.load("base.esm", {}, {idle(0x1000, "Dog\\IdleAnims\\Base.kf")});
     f.load("patch.esp", {"base.esm"}, {idle(0x1000, "Fox\\IdleAnims\\Changed.kf")});
-    const auto history = f.mStore.getOblivionNativeIdleLoadEvents();
+    const auto history = f.mStore.getIdleLoadEvents();
     const auto key = ESM::FormKey::content("base.esm", 0x1000);
     auto& records = f.mStore.getWritable<ESM4::IdleAnimation>();
     records.insert(*records.searchStatic(key), key);
     EXPECT_THROW(MWWorld::buildOblivionNativeIdleIndex(f.mStore), std::invalid_argument);
     f.mStore.clearDynamic();
-    const auto& after = f.mStore.getOblivionNativeIdleLoadEvents();
+    const auto& after = f.mStore.getIdleLoadEvents();
     ASSERT_EQ(after.size(), history.size());
     for (std::size_t i = 0; i < after.size(); ++i)
     {

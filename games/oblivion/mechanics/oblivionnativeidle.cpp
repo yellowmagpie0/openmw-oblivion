@@ -1,6 +1,6 @@
-#include "oblivionnativeidle.hpp"
+#include <games/oblivion/mechanics/oblivionnativeidle.hpp>
 
-#include "esmstore.hpp"
+#include <apps/openmw/mwworld/esmstore.hpp>
 
 #include <components/esm4/common.hpp>
 #include <components/esm4/loadidle.hpp>
@@ -44,7 +44,7 @@ namespace MWWorld
             throw std::invalid_argument("native idle registry content index disagrees with typed definitions");
         std::map<ESM::FormKey, std::size_t> consumed;
         std::vector<ESM4::NativeIdleRegistrationEvent> events;
-        for (const auto& event : store.getOblivionNativeIdleLoadEvents())
+        for (const auto& event : store.getIdleLoadEvents())
         {
             const auto& metadata = event.mMetadata;
             const auto* history = store.getFormKeyIndex().history(metadata.mKey);

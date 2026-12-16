@@ -1,4 +1,4 @@
-#include "apps/openmw/mwworld/oblivionarrowrecovery.hpp"
+#include "games/oblivion/mechanics/oblivionarrowrecovery.hpp"
 #include <components/esm4/runtimestate.hpp>
 #include <gtest/gtest.h>
 #include <limits>

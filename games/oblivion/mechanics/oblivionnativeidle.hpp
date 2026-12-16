@@ -1,19 +1,12 @@
 #ifndef OPENMW_MWWORLD_OBLIVIONNATIVEIDLE_H
 #define OPENMW_MWWORLD_OBLIVIONNATIVEIDLE_H
 
-#include <components/esm4/nativeidle.hpp>
+#include <apps/openmw/mwworld/idleload.hpp>
 #include <components/esm/formkey.hpp>
 
 namespace MWWorld
 {
     class ESMStore;
-
-    struct OblivionNativeIdleLoadEvent
-    {
-        ESM::FormRecordMetadata mMetadata;
-        ESM4::NativeIdleRegistrationEvent mRegistration;
-        bool mIsTES4 = false;
-    };
 
     // Prepared over current actor/content inputs. No animation or live random
     // state is published here; the physical owner must validate and consume it.

@@ -1,7 +1,7 @@
 #include <components/esm4/records.hpp>
 
 #include "esmstore.hpp"
-#include "oblivionnativeidle.hpp"
+#include "idleload.hpp"
 
 #include <algorithm>
 #include <cassert>
@@ -253,7 +253,7 @@ namespace MWWorld
         IDMap mStaticIds;
         std::uint64_t mDynamicPublicationGeneration = 0;
         std::vector<std::uint32_t> mEsm4ContentIndices;
-        std::vector<OblivionNativeIdleLoadEvent> mNativeIdleLoadEvents;
+        std::vector<IdleLoadEvent> mNativeIdleLoadEvents;
         std::map<std::pair<ESM::FormKey, std::string>, ESM4::Script> mOverriddenScripts;
 
         template <typename T>
@@ -1330,7 +1330,7 @@ namespace MWWorld
         return found == mStoreImp->mOverriddenScripts.end() ? nullptr : &found->second;
     }
 
-    const std::vector<OblivionNativeIdleLoadEvent>& ESMStore::getOblivionNativeIdleLoadEvents() const
+    const std::vector<IdleLoadEvent>& ESMStore::getIdleLoadEvents() const
     {
         return mStoreImp->mNativeIdleLoadEvents;
     }

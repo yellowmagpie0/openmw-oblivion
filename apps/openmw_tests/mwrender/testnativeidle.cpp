@@ -2,7 +2,7 @@
 #include "apps/openmw_tests/mwworld/oblivionworldfixture.hpp"
 #include "apps/openmw/mwclass/npc.hpp"
 #include "apps/openmw/mwclass/esm4npc.hpp"
-#include "apps/openmw/mwworld/oblivionnativeidle.hpp"
+#include "games/oblivion/mechanics/oblivionnativeidle.hpp"
 #include "apps/openmw/mwworld/worldmodel.hpp"
 #include "apps/openmw/mwworld/cellstore.hpp"
 #include "apps/openmw/mwmechanics/oblivioncombat.hpp"

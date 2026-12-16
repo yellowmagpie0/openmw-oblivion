@@ -8,7 +8,7 @@
 #include <components/esm4/loadglob.hpp>
 #include "preparedworldservices.hpp"
 #include <apps/openmw/mwworld/restorebindings.hpp>
-#include <apps/openmw/mwworld/oblivionanimatedreference.hpp>
+#include <games/oblivion/scene/oblivionanimatedreference.hpp>
 #include <apps/openmw/mwworld/oblivionlevelled.hpp>
 #include <apps/openmw/mwworld/oblivionownership.hpp>
 #include <apps/openmw/mwworld/oblivionprofileservices.hpp>

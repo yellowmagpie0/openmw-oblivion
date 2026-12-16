@@ -120,7 +120,7 @@
 #include "visualabilities.hpp"
 #include <apps/openmw/mwsound/sound.hpp>
 #include <apps/openmw/mwworld/action.hpp>
-#include <apps/openmw/mwworld/oblivionanimatedreference.hpp>
+#include <games/oblivion/scene/oblivionanimatedreference.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/containerstore.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>

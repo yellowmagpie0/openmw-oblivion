@@ -1,5 +1,5 @@
 #include <apps/openmw/mwphysics/physicssystem.hpp>
-#include <apps/openmw/mwworld/oblivionanimatedreference.hpp>
+#include <games/oblivion/scene/oblivionanimatedreference.hpp>
 #include <components/nif/physics.hpp>
 #include <components/resource/resourcesystem.hpp>
 #include <components/vfs/manager.hpp>

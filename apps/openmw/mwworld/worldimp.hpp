@@ -321,6 +321,7 @@ namespace MWWorld
         struct NativeRuntime
         {
             NativeRuntime();
+            void (World::*mUpdateCollisionShape)(const Ptr&);
             bool (*mBeginFrame)(World&, float duration, bool paused);
             void (*mAfterMovement)(World&, float duration);
             void (*mFastForward)(World&, float duration);

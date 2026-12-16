@@ -18,6 +18,13 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         audio/music.hpp
         audio/region.cpp
         audio/region.hpp
+        mechanics/oblivionarrowrecovery.cpp
+        mechanics/oblivionarrowrecovery.hpp
+        mechanics/oblivionbow.cpp
+        mechanics/oblivionnativeidle.cpp
+        mechanics/oblivionnativeidle.hpp
+        scene/oblivionanimatedreference.cpp
+        scene/oblivionanimatedreference.hpp
         world/contentsetup.cpp
         world/phases.cpp
         mechanics/recovery.cpp

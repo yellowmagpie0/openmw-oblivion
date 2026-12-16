@@ -16,7 +16,6 @@
 #include "equipmentnotifications.hpp"
 #include "oblivioninteraction.hpp"
 #include <components/esm4/weaponpoison.hpp>
-#include "oblivionnativeidle.hpp"
 #include <components/esm4/loadidle.hpp>
 #include <components/esm4/nativeclampframe.hpp>
 #include <components/esm4/nativesequencedeactivation.hpp>
@@ -28,7 +27,6 @@
 #include "oblivionweapondrop.hpp"
 #include "oblivionownership.hpp"
 #include "oblivioncharactergen.hpp"
-#include "oblivionanimatedreference.hpp"
 #include "obliviondooranimation.hpp"
 #include "oblivionbounditems.hpp"
 #include "oblivionlevelled.hpp"
@@ -5937,7 +5935,8 @@ namespace MWWorld
 
     void World::updateAnimatedCollisionShape(const Ptr& ptr)
     {
-        updateOblivionAnimatedReference(ptr);
+        if (mRuntime)
+            (this->*mRuntime->mUpdateCollisionShape)(ptr);
         mPhysics->updateAnimatedCollisionShape(ptr);
     }
 

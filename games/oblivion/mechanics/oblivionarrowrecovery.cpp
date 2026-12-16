@@ -1,16 +1,16 @@
-#include "oblivionarrowrecovery.hpp"
-#include "oblivioncombatdata.hpp"
+#include <games/oblivion/mechanics/oblivionarrowrecovery.hpp>
+#include <apps/openmw/mwworld/oblivioncombatdata.hpp>
 
-#include "worldimp.hpp"
-#include "esmstore.hpp"
-#include "class.hpp"
-#include "savedreference.hpp"
-#include "../mwbase/environment.hpp"
-#include "../mwbase/luamanager.hpp"
-#include "../mwphysics/physicssystem.hpp"
-#include "../mwrender/objects.hpp"
-#include "../mwrender/vismask.hpp"
-#include "../mwrender/renderingmanager.hpp"
+#include <apps/openmw/mwworld/worldimp.hpp>
+#include <apps/openmw/mwworld/esmstore.hpp>
+#include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/savedreference.hpp>
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/luamanager.hpp>
+#include <apps/openmw/mwphysics/physicssystem.hpp>
+#include <apps/openmw/mwrender/objects.hpp>
+#include <apps/openmw/mwrender/vismask.hpp>
+#include <apps/openmw/mwrender/renderingmanager.hpp>
 
 #include <components/esm4/loadammo.hpp>
 #include <components/esm4/loadweap.hpp>

@@ -1,16 +1,17 @@
-#include "oblivionanimatedreference.hpp"
-#include "worldimp.hpp"
-#include "class.hpp"
-#include "player.hpp"
-#include "oblivionactorstats.hpp"
-#include "scriptruntime.hpp"
-#include "../mwmechanics/oblivioncombat.hpp"
-#include "../mwmechanics/creaturestats.hpp"
-#include "../mwphysics/physicssystem.hpp"
-#include "../mwphysics/object.hpp"
-#include "../mwphysics/collisiontype.hpp"
-#include "../mwphysics/oblivionragdoll.hpp"
-#include "../mwrender/animation.hpp"
+#include "../scripts/oblivionscriptmanager.hpp"
+#include <games/oblivion/scene/oblivionanimatedreference.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
+#include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/player.hpp>
+#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <apps/openmw/mwmechanics/creaturestats.hpp>
+#include <apps/openmw/mwphysics/physicssystem.hpp>
+#include <apps/openmw/mwphysics/object.hpp>
+#include <apps/openmw/mwphysics/collisiontype.hpp>
+#include <apps/openmw/mwphysics/oblivionragdoll.hpp>
+#include <apps/openmw/mwrender/animation.hpp>
 #include <components/esm4/loadacti.hpp>
 #include <components/esm4/loadflor.hpp>
 #include <components/esm4/loadrefr.hpp>
@@ -202,7 +203,7 @@ namespace MWWorld
 
     void World::processOblivionTrapContacts()
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !getOblivionCombatService() || !getScriptRuntime()) return;
+        if (mGameProfile != ESM::GameProfile::Oblivion || !getOblivionCombatService() || !scriptHost(*this)) return;
         const auto steps = mPhysics->takeAnimatedReferenceContacts();
         if (steps.empty()) return; // No physics step is not a separation event.
         ensureActiveSnapshot();
@@ -218,9 +219,9 @@ namespace MWWorld
                     || !trap.getRefData().isEnabled() || !actor.getRefData().isEnabled()
                     || actor.getClass().getCreatureStats(actor).isDead()) continue;
                 const auto variable = [&](std::string_view name) {
-                    return getScriptRuntime()->scriptVariable(trap, name).value_or(0.0);
+                    return scriptHost(*this)->scriptVariable(trap, name).value_or(0.0);
                 };
-                if (!getScriptRuntime()->scriptVariable(trap, "fTrapDamage")) continue;
+                if (!scriptHost(*this)->scriptVariable(trap, "fTrapDamage")) continue;
                 const bool continuous = variable("bTrapContinuous") != 0;
                 const bool player = actor == getPlayerPtr();
                 const auto actorKey = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();

@@ -167,7 +167,7 @@ namespace MWWorld
 {
     struct ESMStoreImp;
     struct VisualAbilityRules;
-    struct OblivionNativeIdleLoadEvent;
+    struct IdleLoadEvent;
 
     class ESMStore
     {
@@ -400,7 +400,7 @@ namespace MWWorld
         const ESM::FormKeyIndex& getFormKeyIndex() const { return mFormKeyIndex; }
         const ESM4::Script* findOverriddenOblivionScript(
             const ESM::FormKey& key, const std::string& plugin) const;
-        const std::vector<OblivionNativeIdleLoadEvent>& getOblivionNativeIdleLoadEvents() const;
+        const std::vector<IdleLoadEvent>& getIdleLoadEvents() const;
         const ESM4::DialogueTopicIndex& getOblivionDialogueTopics() const { return mOblivionDialogueTopics; }
         std::optional<ESM::FormKey> findEsm4FormKey(std::string_view editorId) const;
         // Native integer FormIDs count TES4 plugins, excluding Lua/TES3 files.

@@ -85,7 +85,6 @@ namespace MWWorld
         virtual bool consumeInstantScriptedIngredient(const Ptr& item, const Ptr& actor, const ESM4::Ingredient& ingredient) = 0;
         virtual const ESM4::RuntimeQuestState* findQuestState(const ESM::FormKey& quest) const = 0;
         virtual std::optional<double> scriptVariable(const ESM::FormKey& target, std::int32_t index) const = 0;
-        virtual std::optional<double> scriptVariable(const Ptr& target, std::string_view name) const = 0;
         virtual std::optional<double> questVariable(const ESM::FormKey& quest, std::int32_t index) const = 0;
         virtual void persistAnimationState(const ESM::FormKey& reference, std::string_view group,
             int mode, bool playing, bool scripted) = 0;

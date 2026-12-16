@@ -1,30 +1,32 @@
-#include "worldimp.hpp"
+#include "oblivionai.hpp"
+#include "../scripts/oblivionscriptmanager.hpp"
+#include <apps/openmw/mwworld/worldimp.hpp>
 
-#include "class.hpp"
-#include "esmstore.hpp"
-#include "inventorystore.hpp"
-#include "oblivionactorstats.hpp"
-#include "oblivionarrowrecovery.hpp"
+#include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/esmstore.hpp>
+#include <apps/openmw/mwworld/inventorystore.hpp>
+#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <games/oblivion/mechanics/oblivionarrowrecovery.hpp>
 #include <components/esm4/combatsettings.hpp>
 #include <components/esm4/loadgmst.hpp>
-#include "oblivioncombatdata.hpp"
-#include "scriptruntime.hpp"
-#include "player.hpp"
-#include "projectilemanager.hpp"
-#include "scene.hpp"
-#include "../mwbase/environment.hpp"
-#include "../mwbase/windowmanager.hpp"
-#include "../mwmechanics/oblivioncombat.hpp"
-#include "../mwmechanics/actorpackages.hpp"
-#include "../mwmechanics/creaturestats.hpp"
+#include <apps/openmw/mwworld/oblivioncombatdata.hpp>
+#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <apps/openmw/mwworld/player.hpp>
+#include <apps/openmw/mwworld/projectilemanager.hpp>
+#include <apps/openmw/mwworld/scene.hpp>
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
+#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <apps/openmw/mwmechanics/actorpackages.hpp>
+#include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadnpc.hpp>
-#include "../mwmechanics/oblivionmelee.hpp"
-#include "../mwphysics/collisiontype.hpp"
-#include "../mwphysics/physicssystem.hpp"
-#include "../mwrender/animation.hpp"
-#include "../mwrender/camera.hpp"
-#include "../mwrender/renderingmanager.hpp"
+#include <apps/openmw/mwmechanics/oblivionmelee.hpp>
+#include <apps/openmw/mwphysics/collisiontype.hpp>
+#include <apps/openmw/mwphysics/physicssystem.hpp>
+#include <apps/openmw/mwrender/animation.hpp>
+#include <apps/openmw/mwrender/camera.hpp>
+#include <apps/openmw/mwrender/renderingmanager.hpp>
 
 #include <components/debug/debuglog.hpp>
 #include <components/esm4/loadammo.hpp>
@@ -105,7 +107,7 @@ namespace MWWorld
             const auto targetKey = getOblivionCombatTarget(caster);
             const auto target = !targetKey || targetKey->isNull() ? Ptr()
                 : *targetKey == ESM::FormKey::dynamic("player", 1) ? getPlayerPtr()
-                : getActorPackages() ? getActorPackages()->resolveReference(*targetKey) : Ptr();
+                : MWMechanics::packageService(*this) ? MWMechanics::packageService(*this)->resolveReference(*targetKey) : Ptr();
             if (target.isEmpty() || !target.isInCell() || !mPhysics->getActor(target)
                 || target.getClass().getCreatureStats(target).isDead()) return false;
             auto aim = target.getRefData().getPosition().asVec3();
@@ -248,7 +250,7 @@ namespace MWWorld
                 const osg::Vec3f from(it->second.mPosition[0], it->second.mPosition[1], it->second.mPosition[2]);
                 const osg::Vec3f to(next.mPosition[0], next.mPosition[1], next.mPosition[2]);
                 const auto caster = it->second.mCaster == ESM::FormKey::dynamic("player", 1) ? player
-                    : getActorPackages() ? getActorPackages()->resolveReference(it->second.mCaster) : Ptr();
+                    : MWMechanics::packageService(*this) ? MWMechanics::packageService(*this)->resolveReference(it->second.mCaster) : Ptr();
                 const auto hit = mPhysics->castRay(from, to,
                     caster.isEmpty() ? std::vector<ConstPtr>{} : std::vector<ConstPtr>{caster},
                     {}, 0xff, MWPhysics::CollisionType_Projectile);
@@ -300,7 +302,7 @@ namespace MWWorld
                         damage = -deltas.mVictimHealth;
                     }
                 }
-                else if (!target.isEmpty() && !caster.isEmpty() && getScriptRuntime())
+                else if (!target.isEmpty() && !caster.isEmpty() && scriptHost(*this))
                 {
                     // Scripted scenery can react to the ammunition that struck it.
                     notifications.push_back({target, caster, it->second.mAmmunition, {}, nullptr, {}, false});
@@ -374,11 +376,11 @@ namespace MWWorld
             for (const auto& item : notification.mEquipment)
                 notification.mContact->notifyEquipmentChange(item.mItem);
             const auto& target = notification.mVictim;
-            if (getScriptRuntime())
+            if (scriptHost(*this))
             {
-                getScriptRuntime()->dispatchWeaponHit(target, notification.mCaster, notification.mAmmunition);
+                scriptHost(*this)->dispatchWeaponHit(target, notification.mCaster, notification.mAmmunition);
                 if (!notification.mPoison.isNull())
-                    getScriptRuntime()->dispatchScriptedWeaponPoison(notification.mPoison, target, notification.mCaster);
+                    scriptHost(*this)->dispatchScriptedWeaponPoison(notification.mPoison, target, notification.mCaster);
             }
             if (!notification.mContact)
                 continue;
@@ -424,7 +426,7 @@ namespace MWWorld
             if (!arrow.mPoison.isNull())
             {
                 const auto* poison = mStore.search<ESM4::Potion>(arrow.mPoison);
-                if (!poison || !getScriptRuntime() || !getScriptRuntime()->supportsScriptedWeaponPoison(*poison))
+                if (!poison || !scriptHost(*this) || !scriptHost(*this)->supportsScriptedWeaponPoison(*poison))
                     throw std::invalid_argument("saved native arrow poison no longer resolves");
             }
             if (arrow.mCaster != ESM::FormKey::dynamic("player", 1))

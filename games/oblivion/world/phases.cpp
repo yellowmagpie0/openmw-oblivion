@@ -23,7 +23,8 @@
 namespace MWWorld
 {
     World::NativeRuntime::NativeRuntime()
-        : mBeginFrame([](World& world, float duration, bool paused) {
+        : mUpdateCollisionShape(&World::updateOblivionAnimatedReference)
+        , mBeginFrame([](World& world, float duration, bool paused) {
             if (!paused && duration > 0.f)
                 world.updateOblivionLevelledActors();
             if (!world.dispatchOblivionEquipmentNotifications())

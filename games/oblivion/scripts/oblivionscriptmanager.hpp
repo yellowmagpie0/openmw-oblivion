@@ -210,7 +210,7 @@ namespace MWWorld
         };
         std::vector<QuestStageSource> findQuestStageSources(const ESM::FormKey& quest) const;
         std::optional<double> scriptVariable(const ESM::FormKey& target, std::int32_t index) const override;
-        std::optional<double> scriptVariable(const Ptr& target, std::string_view name) const override;
+        std::optional<double> scriptVariable(const Ptr& target, std::string_view name) const;
         std::optional<double> questVariable(const ESM::FormKey& quest, std::int32_t index) const override;
         // nullopt permits normal head tracking; an empty Ptr retains an
         // explicit Look whose target is currently unavailable.

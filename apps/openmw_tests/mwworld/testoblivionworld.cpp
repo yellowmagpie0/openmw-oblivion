@@ -32,7 +32,7 @@
 #include "inventorywindowmanager.hpp"
 #include "apps/openmw/mwgui/mode.hpp"
 #include "apps/openmw/mwgui/inventoryitemmodel.hpp"
-#include "apps/openmw/mwworld/oblivionnativeidle.hpp"
+#include "games/oblivion/mechanics/oblivionnativeidle.hpp"
 #include <components/esm4/loadidle.hpp>
 #include <components/esm4/reader.hpp>
 #include <components/loadinglistener/loadinglistener.hpp>
