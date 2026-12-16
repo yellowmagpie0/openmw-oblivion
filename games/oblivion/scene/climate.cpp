@@ -133,11 +133,14 @@ namespace MWWorld
         , mFlashDecrement(4.f)
         , mFlashBrightness(0.f)
     {
+        // Exterior INI defaults for missing or incomplete HNAM records.
+        mHdrLighting.mBloom.set(0.35f, 1.5f, 4.f, 2.f);
+        mHdrLighting.mExposure.set(1.2f, 1.f, 0.7f, 1.3f);
         const auto& hdr = weather.mHdr.mValues;
         if (hdr[4] > 0.f) // Older or incomplete records may have no HNAM.
         {
-            mOblivionLighting.mBloom.set(hdr[7], hdr[6], hdr[1], hdr[2]);
-            mOblivionLighting.mExposure.set(hdr[4], hdr[5], hdr[0], hdr[11]);
+            mHdrLighting.mBloom.set(hdr[7], hdr[6], hdr[1], hdr[2]);
+            mHdrLighting.mExposure.set(hdr[4], hdr[5], hdr[0], hdr[11]);
         }
         mNativeClassification = weather.mData.mClassification;
         const float defaultEnd = std::max(1.f, Settings::fog().mDistantLandFogEnd.get());
@@ -175,7 +178,7 @@ namespace MWWorld
         // supplies moonlight at night. Match the renderer's sunlight dimmer.
         const osg::Vec4f luminance(0.2126f, 0.7152f, 0.0722f, 0.f);
         return weather.mAmbientColor * luminance
-            + 0.5f * weather.mOblivionLighting.mExposure.w() * (weather.mSunColor * luminance);
+            + 0.5f * weather.mHdrLighting.mExposure.w() * (weather.mSunColor * luminance);
     }
 
     struct WeatherManager::Game
@@ -307,7 +310,7 @@ namespace MWWorld
         static osg::Vec4f lighting(const MWRender::WeatherResult& result, MWRender::RenderingManager& rendering)
         {
             auto sunlight = result.mSunColor;
-            const auto& hdr = result.mOblivionLighting;
+            const auto& hdr = result.mHdrLighting;
             const float cloudCover = lerp(result.mCloudTexture.empty() ? 0.f : 1.f,
                 result.mNextCloudTexture.empty() ? 0.f : 1.f, std::clamp(result.mCloudBlendFactor, 0.f, 1.f));
             const auto windowSky = lerp(result.mLowerSkyColor, result.mCloudColor, 0.5f * cloudCover);
@@ -320,7 +323,7 @@ namespace MWWorld
             const float skyLevel = result.mAmbientColor * luminance;
             const float sunLevel = sunlight * luminance;
             const auto bounce = lerp(sunlight, osg::Vec4f(sunLevel, sunLevel, sunLevel, 0.f), 0.35f) * (1.4f * skyLevel);
-            rendering.setOblivionLighting(hdr.mBloom, hdr.mExposure, windowSky, { bounce.r(), bounce.g(), bounce.b() });
+            rendering.setHdrLighting(hdr.mBloom, hdr.mExposure, windowSky, { bounce.r(), bounce.g(), bounce.b() });
             return sunlight;
         }
     };

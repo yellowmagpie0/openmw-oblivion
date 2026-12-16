@@ -551,12 +551,12 @@ namespace MWRender
         mSky->setMoonColour(red);
     }
 
-    void RenderingManager::setOblivionLighting(
+    void RenderingManager::setHdrLighting(
         const osg::Vec4f& bloom, const osg::Vec4f& exposure, const osg::Vec4f& windowSky, const osg::Vec3f& groundBounce)
     {
         mStateUpdater->setWindowSkyColor({ windowSky.r(), windowSky.g(), windowSky.b() });
         mStateUpdater->setGroundBounce(groundBounce);
-        mPostProcessor->getStateUpdater()->setOblivionLighting(bloom, exposure);
+        mPostProcessor->getStateUpdater()->setHdrLighting(bloom, exposure);
     }
 
     void RenderingManager::configureAmbient(const MWWorld::Cell& cell)
@@ -602,7 +602,7 @@ namespace MWRender
             interiorSunPos.set(std::sin(azimuth) * std::cos(elevation), std::cos(azimuth) * std::cos(elevation),
                 std::sin(elevation), 0.f);
             if (mRules.mUseHdrLighting)
-                setOblivionLighting(mRules.mInteriorBloom, mRules.mInteriorExposure);
+                setHdrLighting(mRules.mInteriorBloom, mRules.mInteriorExposure);
         }
         mPostProcessor->getStateUpdater()->setSunPos(interiorSunPos, false);
         mPostProcessor->getStateUpdater()->setSunVec(-interiorSunPos);
@@ -1193,13 +1193,9 @@ namespace MWRender
         mEffectManager->addEffect(model, texture, worldPosition, scale, isMagicVFX, useAmbientLight, effectId, loop);
     }
 
-    void RenderingManager::spawnOblivionCastEffect(
-        VFS::Path::NormalizedView model, const osg::Vec3f& position, const ESM4::Light* light)
+    void RenderingManager::spawnTimedMagicEffect(
+        VFS::Path::NormalizedView model, const osg::Vec3f& position, const ESM4::Light* light, float duration)
     {
-        const auto frames = mResourceSystem->getKeyframeManager()->get(model);
-        const auto& sequences = frames->mControllerSequences;
-        const auto cast = std::ranges::find(sequences, "specialidle_cast", &SceneUtil::ControllerSequenceMetadata::mGroup);
-        const float duration = cast != sequences.end() && cast->mTimelineStart == 0.f ? cast->mTimelineStop : 0.f;
         mEffectManager->addEffect(model, {}, position, 1.f, true, false, {}, false, light, duration);
     }
 

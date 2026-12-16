@@ -1,3 +1,4 @@
+#include <components/resource/keyframemanager.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "../scene/projectiles.hpp"
@@ -1029,7 +1030,12 @@ namespace MWWorld
                     ? gameWorld.mStore.search<ESM4::Light>(*presentation.mData->mLight) : nullptr;
                 auto position = source.getRefData().getPosition().asVec3();
                 position.z() += 16.f;
-                gameWorld.mRendering->spawnOblivionCastEffect(model, position, light);
+                const auto frames = gameWorld.mRendering->getResourceSystem()->getKeyframeManager()->get(model);
+                const auto& sequences = frames->mControllerSequences;
+                const auto cast = std::ranges::find(
+                    sequences, "specialidle_cast", &SceneUtil::ControllerSequenceMetadata::mGroup);
+                const float duration = cast != sequences.end() && cast->mTimelineStart == 0.f ? cast->mTimelineStop : 0.f;
+                gameWorld.mRendering->spawnTimedMagicEffect(model, position, light, duration);
             }
             if (presentation.mData->mCastSound)
                 if (const auto* sound = gameWorld.mStore.search<ESM4::Sound>(*presentation.mData->mCastSound))

@@ -324,7 +324,7 @@ namespace MWRender
         mCanvases[frameId]->setPostProcessing(mUsePostProcessing);
         mCanvases[frameId]->setTextureNormals(mNormals ? getTexture(Tex_Normal, frameId) : nullptr);
         mCanvases[frameId]->setMask(mUnderwater, mExteriorFlag);
-        mCanvases[frameId]->setCalculateAvgLum(mHDR, mStateUpdater->getOblivionExposure());
+        mCanvases[frameId]->setCalculateAvgLum(mHDR, mStateUpdater->getHdrExposure());
 
         mCanvases[frameId]->setTextureScene(getTexture(Tex_Scene, frameId));
         mCanvases[frameId]->setTextureDepth(getTexture(Tex_OpaqueDepth, frameId));

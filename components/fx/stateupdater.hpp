@@ -40,20 +40,20 @@ namespace Fx
 
         void setSkyColor(const osg::Vec4f& color) { mData.get<SkyColor>() = color; }
 
-        void setOblivionLighting(const osg::Vec4f& bloom, const osg::Vec4f& exposure)
+        void setHdrLighting(const osg::Vec4f& bloom, const osg::Vec4f& exposure)
         {
-            mData.get<OblivionBloom>() = bloom;
-            mData.get<OblivionExposure>() = exposure;
+            mData.get<HdrBloom>() = bloom;
+            mData.get<HdrExposure>() = exposure;
         }
 
-        const osg::Vec4f& getOblivionExposure() const { return mData.get<OblivionExposure>(); }
+        const osg::Vec4f& getHdrExposure() const { return mData.get<HdrExposure>(); }
 
-        void triggerOblivionHitShader(float strength)
+        void triggerScreenPulse(float duration, float intensity)
         {
             const float now = mData.get<SimulationTime>();
-            auto& pulse = mData.get<OblivionHitPulse>();
-            const float end = std::max(pulse.x(), now + 0.5f * strength);
-            pulse.set(end, 1.f + 0.1f * (strength - 1.f));
+            auto& pulse = mData.get<ScreenPulse>();
+            const float end = std::max(pulse.x(), now + duration);
+            pulse.set(end, intensity);
         }
 
         void setSunColor(const osg::Vec4f& color) { mData.get<SunColor>() = color; }
@@ -299,17 +299,17 @@ namespace Fx
             static constexpr std::string_view sName = "isInterior";
         };
 
-        struct OblivionBloom : Std140::Vec4
+        struct HdrBloom : Std140::Vec4
         {
             static constexpr std::string_view sName = "oblivionBloom";
         };
 
-        struct OblivionExposure : Std140::Vec4
+        struct HdrExposure : Std140::Vec4
         {
             static constexpr std::string_view sName = "oblivionExposure";
         };
 
-        struct OblivionHitPulse : Std140::Vec2
+        struct ScreenPulse : Std140::Vec2
         {
             static constexpr std::string_view sName = "oblivionHitPulse";
         };
@@ -318,7 +318,7 @@ namespace Fx
             InvViewMatrix, EyePos, EyeVec, FogColor, AmbientColor, SkyColor, SunColor, SunPos, SunVec, Resolution,
             RcpResolution, FogNear, FogFar, Near, Far, Fov, GameHour, SunVis, WaterHeight, IsWaterEnabled,
             SimulationTime, DeltaSimulationTime, FrameNumber, WindSpeed, WeatherTransition, WeatherID, NextWeatherID,
-            IsUnderwater, IsInterior, OblivionBloom, OblivionExposure, OblivionHitPulse>;
+            IsUnderwater, IsInterior, HdrBloom, HdrExposure, ScreenPulse>;
 
         UniformData mData;
         bool mUseUBO;

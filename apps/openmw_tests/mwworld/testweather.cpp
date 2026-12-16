@@ -34,7 +34,7 @@ namespace MWWorld
             MWRender::WeatherResult weather{};
             weather.mAmbientColor = osg::Vec4f(26, 31, 49, 255) / 255.f;
             weather.mSunColor = osg::Vec4f(53, 70, 96, 255) / 255.f;
-            weather.mOblivionLighting.mExposure.w() = 1.3f;
+            weather.mHdrLighting.mExposure.w() = 1.3f;
             ESM4::NativeDetectionInput input{};
             input.mExterior = true;
             input.mLineOfSight = true;
@@ -48,7 +48,7 @@ namespace MWWorld
             input.mLineOfSight = false;
             EXPECT_LE(awareness(), 0);
             input.mLineOfSight = true;
-            weather.mOblivionLighting.mExposure.w() = 0;
+            weather.mHdrLighting.mExposure.w() = 0;
             EXPECT_LE(awareness(), 0);
         }
 
@@ -410,13 +410,13 @@ namespace MWWorld
         {
             ESM4::Weather native{};
             const Weather defaults(native, 0);
-            EXPECT_EQ(defaults.mOblivionLighting.mBloom, osg::Vec4f(0.35f, 1.5f, 4.f, 2.f));
-            EXPECT_EQ(defaults.mOblivionLighting.mExposure, osg::Vec4f(1.2f, 1.f, 0.7f, 1.3f));
+            EXPECT_EQ(defaults.mHdrLighting.mBloom, osg::Vec4f(0.35f, 1.5f, 4.f, 2.f));
+            EXPECT_EQ(defaults.mHdrLighting.mExposure, osg::Vec4f(1.2f, 1.f, 0.7f, 1.3f));
 
             native.mHdr.mValues = { 0.5f, 8.f, 3.f, 1.f, 1.2f, 1.1f, 2.f, 0.275f, 1.f, 0.f, 0.f, 0.6f, 1.f, 1.f };
             const Weather rainy(native, 1);
-            EXPECT_EQ(rainy.mOblivionLighting.mBloom, osg::Vec4f(0.275f, 2.f, 8.f, 3.f));
-            EXPECT_EQ(rainy.mOblivionLighting.mExposure, osg::Vec4f(1.2f, 1.1f, 0.5f, 0.6f));
+            EXPECT_EQ(rainy.mHdrLighting.mBloom, osg::Vec4f(0.275f, 2.f, 8.f, 3.f));
+            EXPECT_EQ(rainy.mHdrLighting.mExposure, osg::Vec4f(1.2f, 1.1f, 0.5f, 0.6f));
         }
 
         TEST(MWWorldWeatherTest, nativeWeatherRestoreStagesFreshRegionsAndChecksConsumedIndexDomains)

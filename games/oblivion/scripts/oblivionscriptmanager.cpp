@@ -4033,7 +4033,8 @@ namespace MWWorld
         {
             const float strength = arguments.empty() ? 1.f : static_cast<float>(ObScript::asNumber(argument(0)));
             if (mWorld.getRenderingManager() && strength > 0.f)
-                mWorld.getRenderingManager()->getPostProcessor()->getStateUpdater()->triggerOblivionHitShader(strength);
+                mWorld.getRenderingManager()->getPostProcessor()->getStateUpdater()->triggerScreenPulse(
+                    0.5f * strength, 1.f + 0.1f * (strength - 1.f));
             trace("triggerhitshader strength=" + std::to_string(strength));
             return std::int64_t(0);
         }

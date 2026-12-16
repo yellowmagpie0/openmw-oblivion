@@ -1571,7 +1571,7 @@ namespace MWWorld
         mResult.mBaseWindSpeed = mWeatherSettings[weatherID].mWindSpeed;
 
         mResult.mCloudSpeed = current.mCloudSpeed;
-        mResult.mOblivionLighting = current.mOblivionLighting;
+        mResult.mHdrLighting = current.mHdrLighting;
         mResult.mGlareView = current.mGlareView;
         mResult.mAmbientLoopSoundID = current.mAmbientLoopSoundID;
         mResult.mRainLoopSoundID = current.mRainLoopSoundID;
@@ -1695,10 +1695,10 @@ namespace MWWorld
 
         mResult.mWindSpeed = lerp(mResult.mCurrentWindSpeed, mResult.mNextWindSpeed, factor);
         mResult.mCloudSpeed = lerp(current.mCloudSpeed, other.mCloudSpeed, factor);
-        mResult.mOblivionLighting.mBloom
-            = lerp(current.mOblivionLighting.mBloom, other.mOblivionLighting.mBloom, factor);
-        mResult.mOblivionLighting.mExposure
-            = lerp(current.mOblivionLighting.mExposure, other.mOblivionLighting.mExposure, factor);
+        mResult.mHdrLighting.mBloom
+            = lerp(current.mHdrLighting.mBloom, other.mHdrLighting.mBloom, factor);
+        mResult.mHdrLighting.mExposure
+            = lerp(current.mHdrLighting.mExposure, other.mHdrLighting.mExposure, factor);
         mResult.mGlareView = lerp(current.mGlareView, other.mGlareView, factor);
         mResult.mNightFade = lerp(current.mNightFade, other.mNightFade, factor);
 

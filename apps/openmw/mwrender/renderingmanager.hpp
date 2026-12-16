@@ -146,7 +146,7 @@ namespace MWRender
 
         void setNightEyeFactor(float factor);
 
-        void setOblivionLighting(const osg::Vec4f& bloom, const osg::Vec4f& exposure,
+        void setHdrLighting(const osg::Vec4f& bloom, const osg::Vec4f& exposure,
             const osg::Vec4f& windowSky = {}, const osg::Vec3f& groundBounce = {});
         void setAmbientColour(const osg::Vec4f& colour);
 
@@ -227,8 +227,8 @@ namespace MWRender
         void spawnEffect(VFS::Path::NormalizedView model, std::string_view texture, const osg::Vec3f& worldPosition,
             float scale = 1.f, bool isMagicVFX = true, bool useAmbientLight = true, std::string_view effectId = {},
             bool loop = false);
-        void spawnOblivionCastEffect(
-            VFS::Path::NormalizedView model, const osg::Vec3f& position, const ESM4::Light* light);
+        void spawnTimedMagicEffect(
+            VFS::Path::NormalizedView model, const osg::Vec3f& position, const ESM4::Light* light, float duration);
 
         void removeEffect(std::string_view effectId);
 
