@@ -12,7 +12,7 @@
 
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/loadench.hpp>
-#include <apps/openmw/mwworld/oblivioninteraction.hpp>
+#include <games/oblivion/world/oblivioninteraction.hpp>
 #include <apps/openmw/mwworld/oblivionlevelled.hpp>
 #include <apps/openmw/mwworld/obliviongate.hpp>
 #include <games/oblivion/world/oblivionmaptravel.hpp>

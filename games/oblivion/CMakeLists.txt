@@ -144,6 +144,10 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/oblivioncombatmagic.cpp
         mechanics/oblivioncombatmagic.hpp
         mechanics/spellrules.hpp
+        world/oblivioninteraction.cpp
+        world/oblivioninteraction.hpp
+        world/oblivionskilltraining.cpp
+        world/oblivionskilltraining.hpp
         scene/rules.cpp
         scene/focus.cpp
         scene/oblivionragdoll.cpp

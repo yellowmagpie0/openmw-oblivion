@@ -15,7 +15,7 @@
 #include "oblivionworldfixture.hpp"
 #include "apps/openmw/mwworld/obliviontrespass.hpp"
 #include "apps/openmw/mwworld/oblivionprofileservices.hpp"
-#include "apps/openmw/mwworld/oblivioninteraction.hpp"
+#include "games/oblivion/world/oblivioninteraction.hpp"
 #include "apps/openmw/mwworld/oblivionownership.hpp"
 #include <components/esm4/loadachr.hpp>
 #include "apps/openmw/mwclass/npc.hpp"

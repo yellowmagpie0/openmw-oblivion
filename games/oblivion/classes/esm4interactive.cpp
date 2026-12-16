@@ -42,7 +42,7 @@
 #include <apps/openmw/mwworld/failedaction.hpp>
 #include <apps/openmw/mwworld/manualref.hpp>
 #include <apps/openmw/mwworld/oblivionactorstats.hpp>
-#include <apps/openmw/mwworld/oblivioninteraction.hpp>
+#include <games/oblivion/world/oblivioninteraction.hpp>
 #include <apps/openmw/mwworld/obliviongate.hpp>
 #include <apps/openmw/mwworld/oblivionlevelled.hpp>
 #include <apps/openmw/mwworld/oblivionprofileservices.hpp>

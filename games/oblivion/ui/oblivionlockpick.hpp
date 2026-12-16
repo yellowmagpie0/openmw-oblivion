@@ -4,7 +4,7 @@
 #include <array>
 #include <optional>
 
-#include <apps/openmw/mwworld/oblivioninteraction.hpp>
+#include <games/oblivion/world/oblivioninteraction.hpp>
 
 #include <apps/openmw/mwgui/windowbase.hpp>
 

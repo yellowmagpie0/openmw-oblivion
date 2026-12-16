@@ -18,7 +18,7 @@
 #include <games/oblivion/scene/obliviondooranimation.hpp>
 #include <games/oblivion/mechanics/oblivioncharactergen.hpp>
 #include <games/oblivion/world/oblivionweapondrop.hpp>
-#include <apps/openmw/mwworld/oblivioninteraction.hpp>
+#include <games/oblivion/world/oblivioninteraction.hpp>
 #include <apps/openmw/mwworld/savedreference.hpp>
 #include <apps/openmw/mwworld/datetimemanager.hpp>
 #include <apps/openmw/mwworld/player.hpp>

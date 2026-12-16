@@ -2,7 +2,7 @@
 
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwworld/inventoryrules.hpp>
-#include <apps/openmw/mwworld/oblivioninteraction.hpp>
+#include <games/oblivion/world/oblivioninteraction.hpp>
 #include <apps/openmw/mwworld/oblivionprofileservices.hpp>
 #include <apps/openmw/mwworld/scriptruntime.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>

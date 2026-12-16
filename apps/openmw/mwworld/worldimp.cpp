@@ -16,7 +16,6 @@
 #include <components/misc/strings/format.hpp>
 #include "worldimp.hpp"
 #include "equipmentnotifications.hpp"
-#include "oblivioninteraction.hpp"
 #include <components/esm4/weaponpoison.hpp>
 #include <components/esm4/loadidle.hpp>
 #include <components/esm4/nativeclampframe.hpp>
@@ -153,7 +152,6 @@
 #include "oblivionactorstats.hpp"
 #include "oblivionhealthability.hpp"
 #include "oblivionspelloverrides.hpp"
-#include "oblivionskilltraining.hpp"
 #include "../mwmechanics/levelledlist.hpp"
 #include "../mwmechanics/npcstats.hpp"
 #include "../mwmechanics/actorpackages.hpp"

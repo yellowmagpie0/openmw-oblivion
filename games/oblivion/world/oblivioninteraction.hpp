@@ -1,7 +1,7 @@
 #ifndef GAME_MWWORLD_OBLIVIONINTERACTION_H
 #define GAME_MWWORLD_OBLIVIONINTERACTION_H
 
-#include "action.hpp"
+#include <apps/openmw/mwworld/action.hpp>
 
 #include <cstdint>
 #include <string_view>

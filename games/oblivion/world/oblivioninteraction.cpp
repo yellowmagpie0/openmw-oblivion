@@ -1,9 +1,9 @@
-#include "oblivionroles.hpp"
+#include <apps/openmw/mwworld/oblivionroles.hpp>
 #include "oblivioninteraction.hpp"
-#include "obliviongate.hpp"
-#include "scriptruntime.hpp"
-#include "oblivionownership.hpp"
-#include "obliviontrespass.hpp"
+#include <apps/openmw/mwworld/obliviongate.hpp>
+#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <apps/openmw/mwworld/oblivionownership.hpp>
+#include <apps/openmw/mwworld/obliviontrespass.hpp>
 
 #include <algorithm>
 #include <array>
@@ -43,26 +43,26 @@
 #include <components/esm4/playerfencing.hpp>
 #include <components/misc/rng.hpp>
 
-#include "../mwbase/environment.hpp"
-#include "../mwbase/mechanicsmanager.hpp"
-#include "../mwbase/windowmanager.hpp"
-#include "../mwbase/world.hpp"
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/mechanicsmanager.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
+#include <apps/openmw/mwbase/world.hpp>
 
-#include "../mwmechanics/creaturestats.hpp"
-#include "../mwmechanics/oblivioncombat.hpp"
+#include <apps/openmw/mwmechanics/creaturestats.hpp>
+#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 
-#include "actionopen.hpp"
-#include "class.hpp"
-#include "tradevalue.hpp"
-#include "datetimemanager.hpp"
-#include "inventorystore.hpp"
-#include "manualref.hpp"
-#include "player.hpp"
-#include "scene.hpp"
-#include "oblivionprofileservices.hpp"
-#include "oblivioninventoryidentity.hpp"
-#include "oblivionlevelled.hpp"
-#include "worldimp.hpp"
+#include <apps/openmw/mwworld/actionopen.hpp>
+#include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/tradevalue.hpp>
+#include <apps/openmw/mwworld/datetimemanager.hpp>
+#include <apps/openmw/mwworld/inventorystore.hpp>
+#include <apps/openmw/mwworld/manualref.hpp>
+#include <apps/openmw/mwworld/player.hpp>
+#include <apps/openmw/mwworld/scene.hpp>
+#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
+#include <apps/openmw/mwworld/oblivioninventoryidentity.hpp>
+#include <apps/openmw/mwworld/oblivionlevelled.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
 
 namespace MWWorld
 {
@@ -521,24 +521,6 @@ namespace MWWorld
         return false;
     }
 
-    template <class Record>
-    bool isOblivionQuestInventoryItem(const World& world, const Record& record)
-    {
-        const auto& flags = world.oblivionQuestItemFlags();
-        if (!flags.empty())
-            if (const auto key = world.getStore().get<Record>().findFormKey(record.mId))
-                if (const auto it = flags.find(*key); it != flags.end())
-                    return it->second;
-        return (record.mFlags & ESM4::Rec_Persistent) != 0;
-    }
-
-    template bool isOblivionQuestInventoryItem(const World&, const ESM4::Ammunition&);
-    template bool isOblivionQuestInventoryItem(const World&, const ESM4::Armor&);
-    template bool isOblivionQuestInventoryItem(const World&, const ESM4::Clothing&);
-    template bool isOblivionQuestInventoryItem(const World&, const ESM4::Weapon&);
-    template bool isOblivionQuestInventoryItem(const World&, const ESM4::MiscItem&);
-    template bool isOblivionQuestInventoryItem(const World&, const ESM4::SoulGem&);
-
     bool hasOblivionQuestItemBase(const ESMStore& store, const ESM::FormKey& base)
     {
         const auto winning = [](const auto* record) { return record && !(record->mFlags & ESM4::Rec_Deleted); };
@@ -576,12 +558,6 @@ namespace MWWorld
             return nativeEquipmentActor(owner)
                 || (!owner.isEmpty() && owner.getType() == ESM::REC_CONT4 && owner.getRefData().getCustomData());
         }
-    }
-
-    const std::map<ESM::FormKey, bool>& World::oblivionQuestItemFlags() const
-    {
-        static const std::map<ESM::FormKey, bool> empty;
-        return activeSnapshot() ? activeSnapshot()->mQuestBookFlags : empty;
     }
 
     bool World::isOblivionQuestBook(const ESM4::Book& book) const

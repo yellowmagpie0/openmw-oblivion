@@ -1,7 +1,7 @@
 #include "oblivionlight.hpp"
 
 #include <apps/openmw/mwworld/nullaction.hpp>
-#include <apps/openmw/mwworld/oblivioninteraction.hpp>
+#include <games/oblivion/world/oblivioninteraction.hpp>
 #include <apps/openmw/mwrender/objects.hpp>
 #include <apps/openmw/mwrender/renderinginterface.hpp>
 #include <apps/openmw/mwworld/ptr.hpp>

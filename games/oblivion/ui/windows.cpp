@@ -10,7 +10,7 @@
 #include <apps/openmw/mwgui/windowmanagerimp.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
-#include <apps/openmw/mwworld/oblivionskilltraining.hpp>
+#include <games/oblivion/world/oblivionskilltraining.hpp>
 #include <components/esm3/loadnpc.hpp>
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadbook.hpp>

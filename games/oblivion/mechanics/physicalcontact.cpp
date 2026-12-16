@@ -55,7 +55,7 @@
 #include <apps/openmw/mwworld/oblivionactorstats.hpp>
 #include <apps/openmw/mwworld/oblivionhealthability.hpp>
 #include <apps/openmw/mwworld/oblivionspelloverrides.hpp>
-#include <apps/openmw/mwworld/oblivionskilltraining.hpp>
+#include <games/oblivion/world/oblivionskilltraining.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwrender/animation.hpp>

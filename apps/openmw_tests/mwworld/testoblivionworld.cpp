@@ -80,7 +80,7 @@
 #include <components/esm4/loadclot.hpp>
 #include "apps/openmw/mwclass/armor.hpp"
 #include "apps/openmw/mwworld/oblivionprofileservices.hpp"
-#include "apps/openmw/mwworld/oblivioninteraction.hpp"
+#include "games/oblivion/world/oblivioninteraction.hpp"
 #include "apps/openmw/mwrender/animation.hpp"
 #include "apps/openmw/mwmechanics/character.hpp"
 #include "apps/openmw/mwsound/nativeaudioutils.hpp"

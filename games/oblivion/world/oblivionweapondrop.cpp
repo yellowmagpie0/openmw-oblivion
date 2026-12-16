@@ -2,7 +2,7 @@
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm3/loadnpc.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
-#include <apps/openmw/mwworld/oblivioninteraction.hpp>
+#include <games/oblivion/world/oblivioninteraction.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <apps/openmw/mwworld/oblivionownership.hpp>
 #include <apps/openmw/mwworld/oblivionprofileservices.hpp>

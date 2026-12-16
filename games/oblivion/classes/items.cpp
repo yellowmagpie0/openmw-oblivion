@@ -12,7 +12,7 @@
 #include <apps/openmw/mwworld/actionread.hpp>
 #include <apps/openmw/mwworld/failedaction.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
-#include <apps/openmw/mwworld/oblivioninteraction.hpp>
+#include <games/oblivion/world/oblivioninteraction.hpp>
 #include "oblivionmiscconsumables.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/esm3/loadbook.hpp>

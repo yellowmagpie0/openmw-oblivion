@@ -1,7 +1,6 @@
 #include "oblivionroles.hpp"
 #include "oblivionprofileservices.hpp"
 #include "worldimp.hpp"
-#include "oblivioninteraction.hpp"
 #include <components/esm4/weaponpoison.hpp>
 #include <components/esm4/loadweap.hpp>
 
@@ -748,6 +747,33 @@ namespace
 
 namespace MWWorld
 {
+    template <class Record>
+    bool isOblivionQuestInventoryItem(const World& world, const Record& record)
+    {
+        const auto& flags = world.oblivionQuestItemFlags();
+        if (!flags.empty())
+            if (const auto key = world.getStore().get<Record>().findFormKey(record.mId))
+                if (const auto it = flags.find(*key); it != flags.end())
+                    return it->second;
+        return (record.mFlags & ESM4::Rec_Persistent) != 0;
+    }
+
+    template bool isOblivionQuestInventoryItem(const World&, const ESM4::Ammunition&);
+    template bool isOblivionQuestInventoryItem(const World&, const ESM4::Armor&);
+    template bool isOblivionQuestInventoryItem(const World&, const ESM4::Clothing&);
+    template bool isOblivionQuestInventoryItem(const World&, const ESM4::Weapon&);
+    template bool isOblivionQuestInventoryItem(const World&, const ESM4::MiscItem&);
+    template bool isOblivionQuestInventoryItem(const World&, const ESM4::SoulGem&);
+
+    template bool isOblivionQuestInventoryItem(const World&, const ESM4::Book&);
+    template bool isOblivionQuestInventoryItem(const World&, const ESM4::Key&);
+
+    const std::map<ESM::FormKey, bool>& World::oblivionQuestItemFlags() const
+    {
+        static const std::map<ESM::FormKey, bool> empty;
+        return activeSnapshot() ? activeSnapshot()->mQuestBookFlags : empty;
+    }
+
     ESM::RefId OblivionProfileServices::resolveOwnershipGlobal(const ESMStore& store,
         const ESM::FormKeyResolver& resolver, const ESM::FormKey& key)
     {
@@ -1050,7 +1076,7 @@ namespace MWWorld
                 : ESM4::InventoryItemType::Book;
             result.mValue = clampInteger<std::int32_t>(book->mData.value);
             result.mWeight = book->mData.weight;
-            result.mQuestItem = world ? world->isOblivionQuestBook(*book) : (book->mFlags & ESM4::Rec_Persistent) != 0;
+            result.mQuestItem = world ? isOblivionQuestInventoryItem(*world, *book) : (book->mFlags & ESM4::Rec_Persistent) != 0;
             const std::uint16_t capacity = enchantmentCapacity(book->mEnchantment, book->mEnchantmentPoints);
             result.mMaxCharge = capacity == 0 ? -1.f : capacity;
             result.mConsumable = result.mType == ESM4::InventoryItemType::Scroll;
@@ -1081,7 +1107,7 @@ namespace MWWorld
             result.mType = ESM4::InventoryItemType::Key;
             result.mValue = clampInteger<std::int32_t>(key->mData.value);
             result.mWeight = key->mData.weight;
-            result.mQuestItem = world ? world->isOblivionQuestKey(*key) : (key->mFlags & ESM4::Rec_Persistent) != 0;
+            result.mQuestItem = world ? isOblivionQuestInventoryItem(*world, *key) : (key->mFlags & ESM4::Rec_Persistent) != 0;
         }
         else if (const ESM4::Light* light = store.get<ESM4::Light>().search(id))
         {

@@ -3,9 +3,9 @@
 #include <games/oblivion/mechanics/oblivionbounditems.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/oblivionlevelled.hpp>
-#include <apps/openmw/mwworld/oblivionskilltraining.hpp>
+#include <games/oblivion/world/oblivionskilltraining.hpp>
 
-#include <apps/openmw/mwworld/oblivioninteraction.hpp>
+#include <games/oblivion/world/oblivioninteraction.hpp>
 #include <apps/openmw/mwworld/oblivionprofileservices.hpp>
 #include <apps/openmw/mwworld/savedreference.hpp>
 #include <components/esm3/loadbsgn.hpp>

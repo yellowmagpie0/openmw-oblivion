@@ -7,7 +7,7 @@
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwworld/action.hpp>
 #include <apps/openmw/mwworld/nullaction.hpp>
-#include <apps/openmw/mwworld/oblivioninteraction.hpp>
+#include <games/oblivion/world/oblivioninteraction.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
 #include <components/debug/debuglog.hpp>

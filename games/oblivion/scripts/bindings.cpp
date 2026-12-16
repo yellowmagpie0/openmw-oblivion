@@ -5,7 +5,7 @@
 #include <apps/openmw/mwworld/bindingrules.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/oblivionactorstats.hpp>
-#include <apps/openmw/mwworld/oblivionskilltraining.hpp>
+#include <games/oblivion/world/oblivionskilltraining.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
 #include <components/esm4/actorvalues.hpp>
