@@ -2,10 +2,13 @@
 #define OPENMW_SESSION_H
 
 #include <memory>
+#include <string>
+#include <vector>
 #include <osg/Timer>
 #include <components/esm/gameprofile.hpp>
 #include <components/settings/categories.hpp>
 
+namespace Files { class Collections; }
 namespace osg { class Stats; }
 namespace osgViewer { class Viewer; }
 namespace MWBase { class Environment; class WindowManager; class SoundManager; }
@@ -33,6 +36,8 @@ namespace OMW
         virtual Settings::CategorySettingValueMap defaults() const { return {}; }
         virtual void configureViewer(osgViewer::Viewer&) {}
         virtual void prepareResources(VFS::Manager&) {}
+        virtual std::vector<std::string> defaultArchives(
+            const Files::Collections&, const std::vector<std::string>&) const { return {}; }
         virtual bool useGameStrings() const { return true; }
         virtual void playIntro(VFS::Manager&, MWBase::WindowManager&);
         virtual void openMenu(VFS::Manager&, MWBase::WindowManager&, MWBase::SoundManager&);

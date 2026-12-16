@@ -680,7 +680,13 @@ add_subdirectory (components)
 # Apps and tools
 if (BUILD_OPENMW OR BUILD_OPENMW_TESTS)
     add_subdirectory( apps/openmw )
+endif()
+
+if (BUILD_OPENMW OR BUILD_OPENMW_TESTS OR BUILD_COMPONENTS_TESTS)
     add_subdirectory(games/oblivion)
+endif()
+
+if (BUILD_OPENMW OR BUILD_OPENMW_TESTS)
     add_subdirectory(apps/combined)
 endif()
 

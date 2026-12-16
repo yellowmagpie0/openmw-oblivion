@@ -1,6 +1,5 @@
-#include <components/esm/gameprofile.hpp>
+#include <games/oblivion/boot/archives.hpp>
 #include <components/testing/util.hpp>
-#include <components/vfs/registerarchives.hpp>
 
 #include <fstream>
 
@@ -18,8 +17,8 @@ namespace
         const std::vector<std::string> plugins{ "Grove.ESP", "Birch.eSm", "grove.esm", "Ignored.omwaddon" };
         const std::vector<std::string> expected{ "Grove.bsa", "GROVE - meshes.BSA", "Grove - Textures.bsa",
             "Birch - Custom.bsa" };
-        EXPECT_EQ(VFS::discoverDefaultArchives(ESM::GameProfile::Oblivion, files, plugins), expected);
-        EXPECT_TRUE(VFS::discoverDefaultArchives(ESM::GameProfile::Morrowind, files, plugins).empty());
+        EXPECT_EQ(Oblivion::discoverDefaultArchives(ESM::GameProfile::Oblivion, files, plugins), expected);
+        EXPECT_TRUE(Oblivion::discoverDefaultArchives(ESM::GameProfile::Morrowind, files, plugins).empty());
     }
 
     TEST(VFSArchiveDiscovery, KeepsProfileDefaultOrderWhenMasterAlsoMatches)
@@ -30,7 +29,7 @@ namespace
 
         const std::vector<std::string> expected{ "Oblivion - Textures - Compressed.bsa", "Oblivion - Misc.bsa",
             "Oblivion.bsa" };
-        EXPECT_EQ(VFS::discoverDefaultArchives(ESM::GameProfile::Oblivion, Files::Collections({ dir }), { "Oblivion.esm" }),
+        EXPECT_EQ(Oblivion::discoverDefaultArchives(ESM::GameProfile::Oblivion, Files::Collections({ dir }), { "Oblivion.esm" }),
             expected);
     }
 }

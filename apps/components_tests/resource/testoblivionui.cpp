@@ -1,4 +1,4 @@
-#include <components/resource/oblivionui.hpp>
+#include <games/oblivion/ui/oblivionui.hpp>
 #include <components/testing/util.hpp>
 #include <components/vfs/recursivedirectoryiterator.hpp>
 

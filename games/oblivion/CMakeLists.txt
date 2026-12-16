@@ -1,6 +1,16 @@
-add_library(oblivion-session STATIC
-    boot/session.cpp
-    boot/session.hpp
-    boot/nativeframeclock.hpp
+add_library(oblivion-resources STATIC
+    boot/archives.cpp
+    boot/archives.hpp
+    ui/oblivionui.cpp
+    ui/oblivionui.hpp
 )
-target_link_libraries(oblivion-session PUBLIC openmw-lib)
+target_link_libraries(oblivion-resources PUBLIC components)
+
+if (BUILD_OPENMW OR BUILD_OPENMW_TESTS)
+    add_library(oblivion-session STATIC
+        boot/session.cpp
+        boot/session.hpp
+        boot/nativeframeclock.hpp
+    )
+    target_link_libraries(oblivion-session PUBLIC openmw-lib oblivion-resources)
+endif()

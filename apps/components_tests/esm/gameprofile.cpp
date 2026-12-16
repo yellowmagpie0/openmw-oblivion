@@ -1,4 +1,4 @@
-#include <components/esm/gameprofile.hpp>
+#include <games/oblivion/boot/archives.hpp>
 
 #include <gtest/gtest.h>
 
@@ -45,9 +45,9 @@ namespace
 
     TEST(GameProfileTest, suppliesOnlyOblivionNativeArchiveDefaults)
     {
-        EXPECT_TRUE(ESM::getDefaultArchives(ESM::GameProfile::Auto).empty());
-        EXPECT_TRUE(ESM::getDefaultArchives(ESM::GameProfile::Morrowind).empty());
-        const auto archives = ESM::getDefaultArchives(ESM::GameProfile::Oblivion);
+        EXPECT_TRUE(Oblivion::getDefaultArchives(ESM::GameProfile::Auto).empty());
+        EXPECT_TRUE(Oblivion::getDefaultArchives(ESM::GameProfile::Morrowind).empty());
+        const auto archives = Oblivion::getDefaultArchives(ESM::GameProfile::Oblivion);
         ASSERT_EQ(archives.size(), 6);
         EXPECT_EQ(archives.front(), "Oblivion - Meshes.bsa");
         EXPECT_EQ(archives.back(), "Oblivion - Voices2.bsa");

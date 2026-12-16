@@ -790,7 +790,7 @@ void OMW::Engine::prepareEngine()
     mSession->prepareResources(*mVFS);
     if (mArchives.empty())
     {
-        mArchives = VFS::discoverDefaultArchives(mGameProfile, mFileCollections, mContentFiles);
+        mArchives = mSession->defaultArchives(mFileCollections, mContentFiles);
         if (!mArchives.empty())
             Log(Debug::Info) << "Registered " << mArchives.size() << " default " << ESM::toString(mGameProfile)
                              << " archives from the configured data directories";

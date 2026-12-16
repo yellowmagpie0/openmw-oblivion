@@ -1,4 +1,5 @@
 #include "session.hpp"
+#include "archives.hpp"
 
 #include <optional>
 #include <SDL.h>
@@ -17,7 +18,7 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm4/observation.hpp>
-#include <components/resource/oblivionui.hpp>
+#include <games/oblivion/ui/oblivionui.hpp>
 #include <components/sceneutil/postphysicsupdatevisitor.hpp>
 #include <components/settings/values.hpp>
 #include <components/vfs/archive.hpp>
@@ -53,6 +54,12 @@ namespace Oblivion
                 Settings::physics().mOblivionChaseDeltaMult,
                 static_cast<std::uint32_t>(Settings::physics().mOblivionUpdateType.get()));
             vfs.addArchive(Resource::makeOblivionUiArchive(vfs));
+        }
+
+        std::vector<std::string> defaultArchives(
+            const Files::Collections& files, const std::vector<std::string>& content) const override
+        {
+            return discoverDefaultArchives(ESM::GameProfile::Oblivion, files, content);
         }
 
         bool useGameStrings() const override { return false; }
