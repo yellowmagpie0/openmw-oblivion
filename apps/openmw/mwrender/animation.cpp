@@ -2,7 +2,7 @@
 #include "sequenceplan.hpp"
 
 #include <components/sceneutil/postphysicsupdatevisitor.hpp>
-#include <components/esm4/runtimestate.hpp>
+#include <components/esm4/posesnapshot.hpp>
 #include <components/esm4/nativeidle.hpp>
 #include <components/nif/nativetransform.hpp>
 #include <components/nif/node.hpp>

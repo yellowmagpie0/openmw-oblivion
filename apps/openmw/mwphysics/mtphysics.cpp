@@ -54,7 +54,7 @@
 #include "contacttestwrapper.h"
 #include "movementsolver.hpp"
 #include "object.hpp"
-#include <components/esm4/runtimestate.hpp>
+#include <components/esm4/actormovementstate.hpp>
 #include "physicssystem.hpp"
 #include "projectile.hpp"
 

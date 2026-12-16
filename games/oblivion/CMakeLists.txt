@@ -40,6 +40,7 @@ add_library(oblivion-resources STATIC
     rules/referenceplacement.hpp
     rules/trapdamage.cpp
     rules/trapdamage.hpp
+    state/runtimestate.cpp
     state/codec.cpp
     state/crimecontractsio.hpp
     state/observation.cpp

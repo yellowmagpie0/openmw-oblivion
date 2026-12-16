@@ -69,7 +69,7 @@
 #include "movementsolver.hpp"
 #include "mtphysics.hpp"
 #include "object.hpp"
-#include <components/esm4/runtimestate.hpp>
+#include <components/esm4/actormovementstate.hpp>
 #include <components/nifbullet/actorragdollphysics.hpp>
 #include "projectile.hpp"
 
