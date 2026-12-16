@@ -1,7 +1,7 @@
 #include <apps/openmw/mwmechanics/combatprojection.hpp>
 #include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/player.hpp>
-#include <components/esm4/actorclock.hpp>
+#include <games/oblivion/rules/actorclock.hpp>
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>

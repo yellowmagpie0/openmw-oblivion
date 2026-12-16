@@ -8,7 +8,7 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 
 #include <components/esm4/ability.hpp>
-#include <components/esm4/actorclock.hpp>
+#include <games/oblivion/rules/actorclock.hpp>
 #include <components/esm4/masteryrules.hpp>
 #include <components/esm4/runtimereferences.hpp>
 

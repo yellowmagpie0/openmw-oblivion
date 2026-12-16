@@ -8,7 +8,7 @@
 #include <apps/openmw/mwworld/oblivionactorupdatesettings.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
-#include <components/esm4/actorclock.hpp>
+#include <games/oblivion/rules/actorclock.hpp>
 #include <components/settings/values.hpp>
 
 namespace MWWorld

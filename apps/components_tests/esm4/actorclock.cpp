@@ -1,4 +1,4 @@
-#include <components/esm4/actorclock.hpp>
+#include <games/oblivion/rules/actorclock.hpp>
 
 #include <gtest/gtest.h>
 

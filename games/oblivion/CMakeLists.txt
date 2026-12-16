@@ -1,4 +1,9 @@
 add_library(oblivion-resources STATIC
+    rules/actorclock.cpp
+    rules/actorclock.hpp
+    rules/aiconditions.cpp
+    rules/combatmagicprofile.cpp
+    rules/combatmagicprofile.hpp
     rules/aiselection.cpp
     rules/boundequipment.cpp
     rules/boundequipment.hpp

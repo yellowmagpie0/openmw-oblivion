@@ -211,7 +211,7 @@ add_component_dir (esmterrain
 
 add_component_dir (esm4
     bipedmodel
-    aiconditions
+    aiconditions.hpp
     aipackagedata
     aiselection.hpp
     aiphase
@@ -260,7 +260,6 @@ add_component_dir (esm4
     ability
     magiccaster
     potionattributes
-    combatmagicprofile
     combatstylepolicy
     combatsettings
     physicalcombat
@@ -277,7 +276,6 @@ add_component_dir (esm4
     physicalregistration
     physicalframe.hpp
     actorstats
-    actorclock
     actorvalues
     actionledger
     projectilerules

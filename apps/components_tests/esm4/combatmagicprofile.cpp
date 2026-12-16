@@ -1,4 +1,4 @@
-#include <components/esm4/combatmagicprofile.hpp>
+#include <games/oblivion/rules/combatmagicprofile.hpp>
 #include <components/esm4/common.hpp>
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadspel.hpp>

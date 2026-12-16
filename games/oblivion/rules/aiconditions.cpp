@@ -7,7 +7,7 @@
   terms of the GNU General Public License version 3, or (at your option) any
   later version.
 */
-#include "aiconditions.hpp"
+#include <components/esm4/aiconditions.hpp>
 
 #include <array>
 #include <cmath>

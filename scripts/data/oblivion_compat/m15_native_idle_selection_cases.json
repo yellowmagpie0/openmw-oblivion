@@ -9,7 +9,7 @@
     "Preparation snapshots expected RNG state and stages draws without changing live combat state. Null optional no-file selection preserves draw prefix."
   ],
   "native_function_source": {
-    "path": "components/esm4/native_condition_functions.inc",
+    "path": "games/oblivion/rules/native_condition_functions.inc",
     "sha256": "3d8588c2a83036905f259a0b5b4c12202264cf3f929acab2daf2c26982609aa6"
   },
   "golden_counts": {

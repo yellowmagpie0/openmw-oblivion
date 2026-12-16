@@ -8,7 +8,7 @@
     "Read a selected authored PACK raw PKDT type instead of projecting a generic package/procedure enum. Unknown owner/progress is Unsupported, not a native false callback."
   ],
   "source": {
-    "path": "components/esm4/native_package_queries.inc",
+    "path": "games/oblivion/rules/native_package_queries.inc",
     "sha256": "ee6e944b392458caf0d7244540deb5eea5530ddb820fa9415cdbaf1a55ba2840"
   },
   "original_query_profiles": 32120,

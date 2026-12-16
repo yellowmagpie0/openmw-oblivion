@@ -1,9 +1,9 @@
 #include "combatmagicprofile.hpp"
 
-#include "ability.hpp"
-#include "common.hpp"
-#include "loadmgef.hpp"
-#include "loadspel.hpp"
+#include <components/esm4/ability.hpp>
+#include <components/esm4/common.hpp>
+#include <components/esm4/loadmgef.hpp>
+#include <components/esm4/loadspel.hpp>
 
 #include <cmath>
 

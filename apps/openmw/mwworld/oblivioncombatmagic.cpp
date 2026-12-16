@@ -38,7 +38,6 @@
 #include <components/debug/debuglog.hpp>
 #include <components/settings/values.hpp>
 
-#include <components/esm4/combatmagicprofile.hpp>
 #include <components/esm4/ability.hpp>
 #include <components/esm4/common.hpp>
 #include <components/esm3/loadalch.hpp>
