@@ -145,6 +145,7 @@ namespace MWGui
             QuickKeyBindings mQuickKeys;
             LevelupRules mLevelup;
             RestRules mRest;
+            bool mIndependentCharacterDialogs = false;
             StatsWatcher::Breath mBreath;
             bool mScriptedMenuUnlock = true;
             bool mRestRequiresChargen = true;

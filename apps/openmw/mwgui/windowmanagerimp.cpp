@@ -680,7 +680,8 @@ namespace MWGui
 
         mRuntime->mHud->setVisible(true);
 
-        mRuntime->mCharGen = std::make_unique<CharacterCreation>(mViewer->getSceneData()->asGroup(), mResourceSystem);
+        mRuntime->mCharGen = std::make_unique<CharacterCreation>(mViewer->getSceneData()->asGroup(),
+            mResourceSystem, mGameWindows.mIndependentCharacterDialogs);
 
         updatePinnedWindows();
 
@@ -710,7 +711,8 @@ namespace MWGui
                 allow(GW_ALL);
 
             mRuntime->mStatsWatcher->removeListener(mRuntime->mCharGen.get());
-            mRuntime->mCharGen = std::make_unique<CharacterCreation>(mViewer->getSceneData()->asGroup(), mResourceSystem);
+            mRuntime->mCharGen = std::make_unique<CharacterCreation>(mViewer->getSceneData()->asGroup(),
+                mResourceSystem, mGameWindows.mIndependentCharacterDialogs);
             mRuntime->mStatsWatcher->addListener(mRuntime->mCharGen.get());
         }
         else

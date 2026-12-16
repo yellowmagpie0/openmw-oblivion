@@ -81,9 +81,11 @@ namespace
 namespace MWGui
 {
 
-    CharacterCreation::CharacterCreation(osg::Group* parent, Resource::ResourceSystem* resourceSystem)
+    CharacterCreation::CharacterCreation(
+        osg::Group* parent, Resource::ResourceSystem* resourceSystem, bool independentDialogs)
         : mParent(parent)
         , mResourceSystem(resourceSystem)
+        , mIndependentDialogs(independentDialogs)
         , mGenerateClassStep(0)
     {
         mCreationStage = CSE_NotStarted;
@@ -161,12 +163,10 @@ namespace MWGui
 
     void CharacterCreation::spawnDialog(const GuiMode id)
     {
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (mIndependentDialogs)
         {
-            // Oblivion's ShowRaceMenu/ShowClassMenu/ShowBirthsignMenu commands are independent entry points.
-            // The TES3 flow normally destroys each dialog through its Next/Back callback, but a native command can
-            // replace one without invoking that callback. Tear down every inactive dialog so command-driven menus do
-            // not remain visible or continue accepting input beneath the new one.
+            // A script may replace a dialog without the normal Next or Back
+            // callback. Retire it before it can accept input behind the new one.
             MWBase::WindowManager* window = MWBase::Environment::get().getWindowManager();
             if (id != GM_Name)
                 window->removeDialog(std::move(mNameDialog));
@@ -407,7 +407,7 @@ namespace MWGui
         selectPickedClass();
 
         MWBase::Environment::get().getWindowManager()->popGuiMode();
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (mIndependentDialogs)
             return;
         MWBase::Environment::get().getWindowManager()->pushGuiMode(GM_Class);
     }
@@ -469,7 +469,7 @@ namespace MWGui
         selectRace();
 
         MWBase::Environment::get().getWindowManager()->popGuiMode();
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (mIndependentDialogs)
             return;
         MWBase::Environment::get().getWindowManager()->pushGuiMode(GM_Name);
     }
@@ -504,7 +504,7 @@ namespace MWGui
         selectBirthSign();
 
         MWBase::Environment::get().getWindowManager()->popGuiMode();
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (mIndependentDialogs)
             return;
         MWBase::Environment::get().getWindowManager()->pushGuiMode(GM_Class);
     }
@@ -751,7 +751,7 @@ namespace MWGui
     void CharacterCreation::handleDialogDone(CSE currentStage, int nextMode)
     {
         MWBase::Environment::get().getWindowManager()->popGuiMode();
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (mIndependentDialogs)
         {
             mCreationStage = std::max(mCreationStage, currentStage);
             return;

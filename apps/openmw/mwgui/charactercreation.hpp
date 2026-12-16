@@ -39,7 +39,7 @@ namespace MWGui
     class CharacterCreation : public StatsListener
     {
     public:
-        CharacterCreation(osg::Group* parent, Resource::ResourceSystem* resourceSystem);
+        CharacterCreation(osg::Group* parent, Resource::ResourceSystem* resourceSystem, bool independentDialogs);
         virtual ~CharacterCreation();
 
         // Show a dialog
@@ -55,6 +55,7 @@ namespace MWGui
     private:
         osg::Group* mParent;
         Resource::ResourceSystem* mResourceSystem;
+        const bool mIndependentDialogs;
 
         std::vector<ESM::RefId> mPlayerMajorSkills, mPlayerMinorSkills;
         std::map<ESM::RefId, MWMechanics::AttributeValue> mPlayerAttributes;

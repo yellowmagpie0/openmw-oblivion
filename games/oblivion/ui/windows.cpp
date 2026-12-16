@@ -34,6 +34,7 @@ namespace Oblivion
             return std::make_unique<MWGui::OblivionJournalWindow>();
         };
         ui.mBreath = [&world](const MWWorld::Ptr& ptr) { return world.getOblivionBreath(ptr); };
+        ui.mIndependentCharacterDialogs = true;
         ui.mRest.mRequireBed = true;
         ui.mRest.mAllowInterruption = false;
         ui.mRest.mUntilHealed = false;
