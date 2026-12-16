@@ -154,7 +154,7 @@ namespace MWMechanics
         // persisted combat target and current physical positions.
         void approachCombatTarget(const MWWorld::Ptr& actor, const MWWorld::Ptr& target, float duration);
         void retreatFromCombatTarget(const MWWorld::Ptr& actor, const MWWorld::Ptr& target, float duration);
-        void clearCombatRoute(const MWWorld::Ptr& actor) override;
+        void clearCombatRoute(const MWWorld::Ptr& actor);
 
         void capture(ESM4::RuntimeState& state) const;
         class PreparedRestore

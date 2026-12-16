@@ -44,7 +44,6 @@ namespace MWWorld
         virtual bool dispatchObjectEvent(const Ptr& self, std::string_view event, const Ptr& actionReference = {}) = 0;
         virtual bool dispatchObjectEvent(const ESM::FormKey& self, std::string_view event,
             const ESM::FormKey& actionReference = {}, const ESM::FormKey& filter = {}) = 0;
-        virtual void dispatchWeaponHit(const Ptr& victim, const Ptr& attacker, const ESM::FormKey& weapon) = 0;
         virtual bool dispatchActivation(const Ptr& self, const Ptr& actionReference) = 0;
         virtual Ptr dispatchLootedItem(const Ptr& source, const Ptr& item) = 0;
         virtual bool dispatchInventoryEquip(const Ptr& actor, const Ptr& item) = 0;
@@ -62,16 +61,10 @@ namespace MWWorld
             bool initializeStateless = false) = 0;
         virtual MapMarkerReveals revealedMapMarkers() const = 0;
         virtual const ESM4::Reference* resolveRandomOblivionGate(const ESM4::Reference& entrance) = 0;
-        virtual bool isGhost(const ESM::FormKey& actor) const = 0;
         virtual bool isScriptActivating(const ESM::FormKey& key) const = 0;
-        virtual void dispatchAutomaticDialogueResponse(const ESM::FormKey& topic, const Ptr& actor, const Ptr& target) = 0;
-        virtual bool supportsInstantWeaponEffect(const ESM::FormKey& script) const = 0;
-        virtual void dispatchInstantWeaponEffect(const ESM::FormKey& script, const Ptr& target, const Ptr& caster) = 0;
         virtual bool supportsStartFinishEffect(const ESM::FormKey& script) const = 0;
         virtual bool supportsStartEffect(const ESM::FormKey& script) const = 0;
         virtual bool supportsScriptedWeaponPoison(const ESM4::Potion& potion) const = 0;
-        virtual void dispatchScriptedWeaponPoison(const ESM::FormKey& poison, const Ptr& target, const Ptr& caster) = 0;
-        virtual bool isActorSpellRemoved(const ESM::FormKey& actor, const ESM::FormKey& spell) const = 0;
         virtual bool consumeInstantScriptedPotion(const Ptr& item, const Ptr& actor, const ESM4::Potion& potion) = 0;
         virtual bool consumeInstantScriptedIngredient(const Ptr& item, const Ptr& actor, const ESM4::Ingredient& ingredient) = 0;
         virtual const ESM4::RuntimeQuestState* findQuestState(const ESM::FormKey& quest) const = 0;

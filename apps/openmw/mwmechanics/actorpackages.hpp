@@ -45,6 +45,5 @@ namespace MWMechanics
             std::span<const ESM4::PackageCondition> conditions, const DialogueConditionInputs& inputs) const = 0;
         virtual ESM4::DetectionResult detection(const MWWorld::ConstPtr& observer, const MWWorld::ConstPtr& target) const = 0;
         virtual MWWorld::Ptr resolveReference(const ESM::FormKey& key) const = 0;
-        virtual void clearCombatRoute(const MWWorld::Ptr& actor) = 0;
     };
 }

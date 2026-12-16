@@ -1688,7 +1688,7 @@ namespace MWMechanics
         std::optional<PreparedWeaponEnchantment> prepareWeaponEnchantment(MWBase::World& world,
             OblivionCombatService& service, const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim,
             const MWWorld::Ptr& item, const ESM4::Weapon& weapon, float difficulty,
-            std::span<const ESM4::GameSetting* const> settings, const MWWorld::ScriptRuntime* scripts)
+            std::span<const ESM4::GameSetting* const> settings, const MWWorld::OblivionScriptManager* scripts)
         {
             if (weapon.mEnchantment.isZeroOrUnset()) return PreparedWeaponEnchantment{};
             const auto& store = world.getStore();

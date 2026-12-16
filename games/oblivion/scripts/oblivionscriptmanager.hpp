@@ -87,7 +87,7 @@ namespace MWWorld
         bool dispatchObjectEvent(const Ptr& self, std::string_view event, const Ptr& actionReference = {}) override;
         bool dispatchObjectEvent(const ESM::FormKey& self, std::string_view event,
             const ESM::FormKey& actionReference = {}, const ESM::FormKey& filter = {}) override;
-        void dispatchWeaponHit(const Ptr& victim, const Ptr& attacker, const ESM::FormKey& weapon) override;
+        void dispatchWeaponHit(const Ptr& victim, const Ptr& attacker, const ESM::FormKey& weapon);
         bool dispatchActivation(const Ptr& self, const Ptr& actionReference) override;
         Ptr dispatchLootedItem(const Ptr& source, const Ptr& item) override;
         bool dispatchInventoryEquip(const Ptr& actor, const Ptr& item) override;
@@ -134,7 +134,7 @@ namespace MWWorld
         bool hasNoRumors(const ESM::FormKey& actor) const;
         const ESM4::Reference* resolveRandomOblivionGate(const ESM4::Reference& entrance) override;
         bool isUnconscious(const ESM::FormKey& actor) const;
-        bool isGhost(const ESM::FormKey& actor) const override;
+        bool isGhost(const ESM::FormKey& actor) const;
         bool isActorAiDisabled(const ESM::FormKey& actor) const;
         float scriptedActorAlpha(const ESM::FormKey& actor) const;
         bool isScriptActivating(const ESM::FormKey& key) const override { return mSuppressedActivations.contains(key); }
@@ -150,7 +150,7 @@ namespace MWWorld
         // Automatic616530 barks: select live conditions, play only the first
         // response, then run its response result even when audio is missing.
         // The caller owns movement/scene/process eligibility and topic identity.
-        void dispatchAutomaticDialogueResponse(const ESM::FormKey& topic, const Ptr& actor, const Ptr& target) override;
+        void dispatchAutomaticDialogueResponse(const ESM::FormKey& topic, const Ptr& actor, const Ptr& target);
         // Resolve a linked NPC conversation against the participants' current conditions.
         std::optional<ESM::FormKey> nextConversationInfo(const ESM::FormKey& previous,
             Ptr& speaker, Ptr& listener) const;
@@ -160,8 +160,8 @@ namespace MWWorld
         void dispatchDialogueResult(const ESM::FormKey& info, std::uint32_t ordinal, const Ptr& actor = {});
         void dispatchEffect(
             const ESM::FormKey& script, std::string_view event, const Ptr& target, const Ptr& caster = {});
-        bool supportsInstantWeaponEffect(const ESM::FormKey& script) const override;
-        void dispatchInstantWeaponEffect(const ESM::FormKey& script, const Ptr& target, const Ptr& caster) override;
+        bool supportsInstantWeaponEffect(const ESM::FormKey& script) const;
+        void dispatchInstantWeaponEffect(const ESM::FormKey& script, const Ptr& target, const Ptr& caster);
         bool supportsUpdatingEffect(const ESM::FormKey& script) const;
         bool supportsStartFinishEffect(const ESM::FormKey& script) const override;
         bool supportsStartEffect(const ESM::FormKey& script) const override;
@@ -172,8 +172,8 @@ namespace MWWorld
         bool dispatchVoiceOfSheogorath(const ESM::FormKey& source, const ESM4::SpellEffect& effect, const Ptr& target);
         void updateCreatureWaterHealing(const Ptr& actor, bool alive);
         bool supportsScriptedWeaponPoison(const ESM4::Potion& potion) const override;
-        void dispatchScriptedWeaponPoison(const ESM::FormKey& poison, const Ptr& target, const Ptr& caster) override;
-        bool isActorSpellRemoved(const ESM::FormKey& actor, const ESM::FormKey& spell) const override;
+        void dispatchScriptedWeaponPoison(const ESM::FormKey& poison, const Ptr& target, const Ptr& caster);
+        bool isActorSpellRemoved(const ESM::FormKey& actor, const ESM::FormKey& spell) const;
         bool consumeInstantScriptedPotion(const Ptr& item, const Ptr& actor, const ESM4::Potion& potion) override;
         bool consumeInstantScriptedIngredient(const Ptr& item, const Ptr& actor, const ESM4::Ingredient& ingredient) override;
 
