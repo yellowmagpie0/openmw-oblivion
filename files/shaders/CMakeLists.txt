@@ -35,6 +35,8 @@ set(SHADER_FILES
     lib/light/util.glsl
     lib/light/struct.glsl
     lib/sky/passes.glsl
+    lib/sky/layered.glsl
+    lib/material/window.glsl
     lib/material/parallax.glsl
     lib/material/alpha.glsl
     compatibility/ripples_blobber.frag

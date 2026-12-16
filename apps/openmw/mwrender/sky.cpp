@@ -406,7 +406,7 @@ namespace MWRender
         mCloudUpdater->setOpacity(1.f);
         mNextCloudMesh->setNodeMask(0);
 
-        Shader::ShaderManager::DefineMap defines = { { "oblivionSky", layeredSky ? "1" : "0" } };
+        Shader::ShaderManager::DefineMap defines = { { "layeredSky", layeredSky ? "1" : "0" } };
         Stereo::shaderStereoDefines(defines);
         auto program = mSceneManager->getShaderManager().getProgram("sky", defines);
         mEarlyRenderBinRoot->getOrCreateStateSet()->addUniform(new osg::Uniform("pass", -1));
