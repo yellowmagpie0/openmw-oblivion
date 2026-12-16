@@ -74,6 +74,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/oblivioncharactergen.hpp
         mechanics/spellcasting.cpp
         mechanics/effects.cpp
+        mechanics/environment.cpp
         mechanics/playback.cpp
         mechanics/playback.hpp
         mechanics/actors.cpp
@@ -110,6 +111,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/oblivionlockpick.cpp
         state/apply.cpp
         state/capture.cpp
+        state/actors.cpp
         state/movement.cpp
         state/nativeloadtransaction.cpp
         state/validation.cpp

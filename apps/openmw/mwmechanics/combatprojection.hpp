@@ -8,6 +8,8 @@ namespace MWMechanics
     namespace CombatDetail
     {
         void validateNonPlayerIdentity(const MWWorld::Ptr& ptr, const ESM4::RuntimeActorValues& values);
+        bool nativeBaseIsCreature(const ESM::FormKey& base, const MWWorld::ESMStore& store);
+        void applyActorBase(ESM4::RuntimeActorValues& values, const ESM4::RuntimeActorBaseOverride* base);
         bool nonPlayerContentIsCreature(const ESM4::RuntimeActorValues& values, const MWWorld::ESMStore& store);
         void changeMeleeParalysisModifier(ESM4::RuntimeActorValues& values,
             ESM4::ActorValueModifier category, float delta);
