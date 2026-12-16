@@ -10,7 +10,7 @@
 
 namespace MWGui { struct BookRules; struct TradeRules; }
 namespace MWMechanics { struct BrewingRules; struct ServiceRules; }
-namespace MWWorld { struct InventoryRules; class Action; class ConstPtr; }
+namespace MWWorld { class ESMStore; struct InventoryRules; class Action; class ConstPtr; }
 
 namespace MWClass
 {
@@ -18,6 +18,10 @@ namespace MWClass
     // on use and leave the default class behavior intact without a world.
     struct ItemRules
     {
+        bool (*mHideArmor)(const MWWorld::ConstPtr&) = nullptr;
+        std::optional<ESM::RefId> (*mArmorSkill)(const MWWorld::ConstPtr&, const MWWorld::ESMStore&) = nullptr;
+        std::optional<float> (*mArmorRating)(
+            const MWWorld::ConstPtr&, const MWWorld::Ptr&, const MWWorld::ESMStore&, float) = nullptr;
         float (*mWeight)(const MWWorld::ConstPtr&, const ESM::RefId&, float) = nullptr;
         std::unique_ptr<MWWorld::Action> (*mUse)(const MWWorld::Ptr&) = nullptr;
         std::optional<std::string> (*mText)(const MWWorld::ConstPtr&, float, int) = nullptr;

@@ -15,6 +15,15 @@
 #include <games/oblivion/world/oblivioninteraction.hpp>
 #include "oblivionmiscconsumables.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
+#include <apps/openmw/mwmechanics/creaturestats.hpp>
+#include <components/esm3/loadarmo.hpp>
+#include <components/esm4/loadarmo.hpp>
+#include <components/esm4/loadgmst.hpp>
+#include <components/esm4/combatsettings.hpp>
+#include <components/esm4/physicalcombat.hpp>
+#include <cmath>
+#include <limits>
+#include <set>
 #include <components/esm3/loadbook.hpp>
 #include <components/esm3/loadmisc.hpp>
 #include <components/esm4/loadbook.hpp>
@@ -23,6 +32,38 @@ namespace Oblivion
 {
     namespace
     {
+        const ESM4::Armor* findArmor(const MWWorld::ESMStore& store, const ESM::RefId& id)
+        {
+            const auto* armor = store.get<ESM4::Armor>().search(id);
+            return armor && (armor->mGeneralFlags & 0xf000) == ESM4::Armor::TYPE_TES4 ? armor : nullptr;
+        }
+
+        std::optional<float> armorRating(const MWWorld::ConstPtr& ptr, const MWWorld::Ptr& actor,
+            const MWWorld::ESMStore& store, float armorSkill)
+        {
+            const auto* native = findArmor(store, ptr.get<ESM::Armor>()->mBase->mId);
+            if (!native)
+                return {};
+            const auto integer = [](float value) {
+                const double result = std::trunc(double(value));
+                if (!std::isfinite(result) || result < std::numeric_limits<std::int32_t>::min()
+                    || result > std::numeric_limits<std::int32_t>::max())
+                    throw std::invalid_argument("native armor item skill exceeds int32 domain");
+                return static_cast<std::int32_t>(result);
+            };
+            std::vector<const ESM4::GameSetting*> settings;
+            std::set<ESM::FormId> seen;
+            for (const auto& setting : store.get<ESM4::GameSetting>())
+                if (seen.insert(setting.mId).second)
+                    settings.push_back(store.get<ESM4::GameSetting>().search(setting.mId));
+            const float full = static_cast<float>(native->mData.health);
+            const float condition = ptr.getCellRef().getItemCondition(full);
+            const float ratio = full == 0.f ? 0.f : static_cast<float>(double(condition) / full);
+            const float luck = actor.getClass().getCreatureStats(actor).getAttribute(ESM::Attribute::Luck).getModified();
+            return ESM4::armorRating({native->mData.armor, integer(armorSkill), integer(luck), ratio},
+                ESM4::buildArmorRatingSettings(settings), ESM4::buildPhysicalCombatSettings(settings));
+        }
+
         class SelectNativeScroll final : public MWWorld::Action
         {
             void executeImp(const MWWorld::Ptr& actor) override
@@ -106,6 +147,22 @@ namespace Oblivion
             },
         };
         static const MWClass::ItemRules rules{
+            .mHideArmor = [](const MWWorld::ConstPtr& item) {
+                const auto id = item.getCellRef().getRefId();
+                if (!id.is<ESM::FormId>())
+                    return false;
+                const auto* native = findArmor(*MWBase::Environment::get().getESMStore(), id);
+                return native && (native->mGeneralFlags & ESM4::Armor::TES4_NonPlayable);
+            },
+            .mArmorSkill = [](const MWWorld::ConstPtr& item, const MWWorld::ESMStore& store)
+                -> std::optional<ESM::RefId> {
+                const auto* native = findArmor(store, item.get<ESM::Armor>()->mBase->mId);
+                if (!native)
+                    return {};
+                return (native->mGeneralFlags & ESM4::Armor::TES4_HeavyArmor)
+                    ? ESM::Skill::HeavyArmor : ESM::Skill::LightArmor;
+            },
+            .mArmorRating = armorRating,
             .mWeight = weight,
             .mUse = useItem,
             .mText = describe,

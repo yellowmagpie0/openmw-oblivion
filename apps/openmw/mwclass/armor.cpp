@@ -5,13 +5,6 @@
 #include <MyGUI_UString.h>
 
 #include <components/esm3/loadarmo.hpp>
-#include <components/esm4/loadarmo.hpp>
-#include <components/esm4/loadgmst.hpp>
-#include <components/esm4/combatsettings.hpp>
-#include <components/esm4/physicalcombat.hpp>
-#include <cmath>
-#include <limits>
-#include <set>
 #include <components/esm3/loadgmst.hpp>
 #include <components/esm3/loadnpc.hpp>
 #include <components/esm3/loadrace.hpp>
@@ -68,12 +61,7 @@ namespace MWClass
 
     bool Armor::showsInInventory(const MWWorld::ConstPtr& ptr) const
     {
-        if (!ptr.getCellRef().getRefId().is<ESM::FormId>())
-            return MWWorld::Class::showsInInventory(ptr);
-        const auto& store = *MWBase::Environment::get().getESMStore();
-        const auto* native = store.get<ESM4::Armor>().search(ptr.getCellRef().getRefId());
-        if (native && (native->mGeneralFlags & 0xf000) == ESM4::Armor::TYPE_TES4
-            && (native->mGeneralFlags & ESM4::Armor::TES4_NonPlayable))
+        if (const auto hide = itemRules().mHideArmor; hide && hide(ptr))
             return false;
         return MWWorld::Class::showsInInventory(ptr);
     }
@@ -135,11 +123,9 @@ namespace MWClass
     ESM::RefId Armor::getEquipmentSkill(const MWWorld::ConstPtr& ptr, bool useLuaInterfaceIfAvailable) const
     {
         const auto& store = *MWBase::Environment::get().getESMStore();
-        if (const auto* native = store.get<ESM4::Armor>().search(ptr.get<ESM::Armor>()->mBase->mId);
-            native && (native->mGeneralFlags & 0xf000) == ESM4::Armor::TYPE_TES4)
-            return getEquipmentSkill(ptr, &store);
-        // We don't actually need an actor as such. We just need an object that has
-        // lua scripts and the Combat interface.
+        if (const auto resolve = itemRules().mArmorSkill)
+            if (const auto skill = resolve(ptr, store))
+                return *skill;
         if (useLuaInterfaceIfAvailable)
         {
             // In this interface call, both objects are effectively const, so stripping Const from the ConstPtr is fine.
@@ -162,10 +148,9 @@ namespace MWClass
         const MWWorld::LiveCellRef<ESM::Armor>* ref = ptr.get<ESM::Armor>();
 
         const auto& store = dependencies ? *dependencies : *MWBase::Environment::get().getESMStore();
-        if (const auto* native = store.get<ESM4::Armor>().search(ref->mBase->mId);
-            native && (native->mGeneralFlags & 0xf000) == ESM4::Armor::TYPE_TES4)
-            return (native->mGeneralFlags & ESM4::Armor::TES4_HeavyArmor)
-                ? ESM::Skill::HeavyArmor : ESM::Skill::LightArmor;
+        if (const auto resolve = itemRules().mArmorSkill)
+            if (const auto skill = resolve(ptr, store))
+                return *skill;
 
         std::string_view typeGmst;
 
@@ -356,28 +341,9 @@ namespace MWClass
             const auto* ref = ptr.get<ESM::Armor>();
             const float armorSkill = actor.getClass().getSkill(actor, armorSkillType);
             const auto& store = dependencies ? *dependencies : *MWBase::Environment::get().getESMStore();
-            if (const auto* native = store.get<ESM4::Armor>().search(ref->mBase->mId);
-                native && (native->mGeneralFlags & 0xf000) == ESM4::Armor::TYPE_TES4)
-            {
-                const auto integer = [](float value) {
-                    const double result = std::trunc(double(value));
-                    if (!std::isfinite(result) || result < std::numeric_limits<std::int32_t>::min()
-                        || result > std::numeric_limits<std::int32_t>::max())
-                        throw std::invalid_argument("native armor item skill exceeds int32 domain");
-                    return static_cast<std::int32_t>(result);
-                };
-                std::vector<const ESM4::GameSetting*> settings;
-                std::set<ESM::FormId> seen;
-                for (const auto& setting : store.get<ESM4::GameSetting>())
-                    if (seen.insert(setting.mId).second)
-                        settings.push_back(store.get<ESM4::GameSetting>().search(setting.mId));
-                const float full = static_cast<float>(native->mData.health);
-                const float condition = ptr.getCellRef().getItemCondition(full);
-                const float ratio = full == 0.f ? 0.f : static_cast<float>(double(condition) / full);
-                const float luck = actor.getClass().getCreatureStats(actor).getAttribute(ESM::Attribute::Luck).getModified();
-                return ESM4::armorRating({native->mData.armor, integer(armorSkill), integer(luck), ratio},
-                    ESM4::buildArmorRatingSettings(settings), ESM4::buildPhysicalCombatSettings(settings));
-            }
+            if (const auto rating = itemRules().mArmorRating)
+                if (const auto value = rating(ptr, actor, store, armorSkill))
+                    return *value;
             const int baseSkill = store.get<ESM::GameSetting>().find("iBaseArmorSkill")->mValue.getInteger();
             if (ref->mBase->mData.mWeight == 0)
                 return static_cast<float>(ref->mBase->mData.mArmor);
@@ -389,9 +355,9 @@ namespace MWClass
         const MWWorld::ConstPtr& ptr, const MWWorld::Ptr& actor, bool useLuaInterfaceIfAvailable) const
     {
         const auto& store = *MWBase::Environment::get().getESMStore();
-        if (const auto* native = store.get<ESM4::Armor>().search(ptr.get<ESM::Armor>()->mBase->mId);
-            native && (native->mGeneralFlags & 0xf000) == ESM4::Armor::TYPE_TES4)
-            return getSkillAdjustedArmorRating(ptr, actor, &store);
+        if (const auto resolve = itemRules().mArmorSkill)
+            if (const auto skill = resolve(ptr, store))
+                return armorRating(ptr, actor, *skill, &store);
         if (useLuaInterfaceIfAvailable && actor == MWMechanics::getPlayer())
         {
             // In this interface call, both objects are effectively const, so stripping Const from the ConstPtr is fine.
