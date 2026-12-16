@@ -47,6 +47,7 @@ class GameBoundaryTest(unittest.TestCase):
                      'mwbase/world.hpp', 'mwworld/playeractions.hpp',
                      'mwworld/player.hpp', 'mwworld/player.cpp', 'mwbase/mechanicsmanager.hpp',
                      'mwmechanics/mechanicsmanagerimp.cpp', 'mwmechanics/mechanicsmanagerimp.hpp',
+                     'mwgui/itemmodel.cpp', 'mwgui/worlditemmodel.cpp', 'mwgui/worlditemmodel.hpp',
                      'mwgui/charactercreation.cpp', 'mwgui/charactercreation.hpp',
                      'mwclass/actor.cpp', 'mwclass/npc.cpp', 'mwclass/actorrules.hpp',
                      'mwgui/waitdialog.cpp', 'mwgui/waitdialog.hpp', 'mwgui/restrules.hpp',
@@ -71,7 +72,8 @@ class GameBoundaryTest(unittest.TestCase):
 
     def test_shared_world_lifecycle_uses_session_rules(self):
         source = (BASE[0] / 'mwworld/worldimp.cpp').read_text(encoding='utf-8')
-        for method in ('loadData', 'fillGlobalVariables', 'startNewGame', 'clear'):
+        for method in ('loadData', 'fillGlobalVariables', 'startNewGame', 'clear',
+                       'setGlobalInt', 'setGlobalFloat', 'activateDoor'):
             with self.subTest(method=method):
                 start = source.index(f'void World::{method}(')
                 end = source.index('\n    }', start)

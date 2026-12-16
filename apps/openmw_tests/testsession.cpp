@@ -1,6 +1,9 @@
 #include <games/oblivion/world/playerstate.hpp>
 #include <apps/openmw/mwlua/luarules.hpp>
 #include <apps/openmw/mwworld/contentsetup.hpp>
+#include <apps/openmw/mwworld/globals.hpp>
+#include <apps/openmw/mwworld/playeractions.hpp>
+#include <apps/openmw/mwclass/actorrules.hpp>
 #include <apps/openmw/mwworld/scenerules.hpp>
 #include <apps/openmw/mwinput/inputrules.hpp>
 #include <apps/openmw/mwsound/constants.hpp>
@@ -101,6 +104,8 @@ TEST(GameSession, ScenePolicySurvivesReplacementWithoutBindingSceneObjects)
     const auto game = OMW::makeSession(ESM::GameProfile::Oblivion)->contentSetup();
     ASSERT_NE(game.mScene, nullptr);
     EXPECT_EQ(game.mScene, OMW::makeSession(ESM::GameProfile::Oblivion)->contentSetup().mScene);
+    EXPECT_NE(game.mScene->mAnimateDoor, nullptr);
+    EXPECT_NE(game.mScene->mRefineFocus, nullptr);
     EXPECT_NE(game.mScene->mRetain, nullptr);
     EXPECT_NE(game.mScene->mLoadPathgrid, nullptr);
     EXPECT_NE(game.mScene->mUnloadPathgrid, nullptr);
@@ -109,6 +114,29 @@ TEST(GameSession, ScenePolicySurvivesReplacementWithoutBindingSceneObjects)
     EXPECT_NE(game.mScene->mRestoreObject, nullptr);
     EXPECT_NE(game.mScene->mAfterInsert, nullptr);
     EXPECT_TRUE(game.mScene->mLimitInteriorDrop);
+}
+
+TEST(GameSession, LoadedContentOwnsCalendarAliasesEntryMarkersAndInventoryRules)
+{
+    const auto base = OMW::makeSession(ESM::GameProfile::Morrowind)->contentSetup();
+    const auto game = OMW::makeSession(ESM::GameProfile::Oblivion)->contentSetup();
+    const MWWorld::GlobalVariableName day{ std::string_view("gAmEDaY") };
+    const MWWorld::GlobalVariableName unrelated{ std::string_view("GameDayExtra") };
+    EXPECT_EQ(base.canonicalGlobal(day), day);
+    EXPECT_EQ(game.canonicalGlobal(day), MWWorld::Globals::sDay);
+    EXPECT_EQ(game.canonicalGlobal(unrelated), unrelated);
+    EXPECT_TRUE(base.mInteriorEntryMarkers.empty());
+    ASSERT_FALSE(game.mInteriorEntryMarkers.empty());
+    EXPECT_EQ(game.mInteriorEntryMarkers.front().first, "ImperialDungeon01");
+    EXPECT_EQ(game.mInteriorEntryMarkers.front().second, "CGPlayerStartMarker");
+    EXPECT_EQ(base.mPlayerActions, nullptr);
+    EXPECT_EQ(base.mClassRules, nullptr);
+    ASSERT_NE(game.mPlayerActions, nullptr);
+    ASSERT_NE(game.mClassRules, nullptr);
+    EXPECT_NE(game.mPlayerActions->mDrop, nullptr);
+    EXPECT_NE(game.mClassRules->mSavedInventory, nullptr);
+    EXPECT_NE(game.mClassRules->mAfterActorCreated, nullptr);
+    EXPECT_NE(game.mClassRules->mQuestItem, nullptr);
 }
 
 TEST(GameSession, LuaCacheAndWorldUseTheSameStatBindings)
