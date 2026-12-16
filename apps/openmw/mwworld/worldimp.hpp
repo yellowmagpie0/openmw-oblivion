@@ -241,20 +241,6 @@ namespace MWWorld
         struct PreparedOblivionServices;
         // The load module supplies destruction along with the opaque service bundle.
         using PreparedServicesPtr = std::unique_ptr<PreparedOblivionServices, void (*)(PreparedOblivionServices*)>;
-        // Exchange the staged snapshot and its prepared services together with the
-        // active snapshot. A rollback must never pair services with a different save.
-        struct RuntimeSnapshots
-        {
-            std::unique_ptr<ESM4::RuntimeState> mActive;
-            std::unique_ptr<ESM4::RuntimeState> mPending;
-            PreparedServicesPtr mPrepared{ nullptr, nullptr };
-
-            const ESM4::RuntimeState* incomingOrActive() const noexcept
-            {
-                return mPending ? mPending.get() : mActive.get();
-            }
-        };
-        RuntimeSnapshots mSnapshots;
         mutable std::unique_ptr<MWMechanics::OblivionSavedReferenceLookup> mOblivionReferenceLookup;
         std::unique_ptr<OblivionReferenceEffectIndex> mOblivionReferenceEffects;
         const ESM4::RuntimeReferenceState* findOblivionSavedReference(const ESM::FormKey& key) const;
@@ -313,10 +299,45 @@ namespace MWWorld
         std::vector<std::pair<std::string, std::string>> mOblivionContentIdentities;
         std::uint64_t mNextOblivionDynamicSerial = 1;
         std::shared_ptr<const char> mOblivionDynamicReferenceIdentity;
-        std::unique_ptr<ScriptRuntime> mScriptRuntime;
-        std::unique_ptr<MWMechanics::ActorPackages> mActorPackages;
-        std::unique_ptr<MWMechanics::OblivionCombatService> mOblivionCombat;
-        std::unique_ptr<Debug::EventRecorder> mEventRecorder;
+        // Exchange the staged snapshot and its prepared services together with the
+        // active snapshot. A rollback must never pair services with a different save.
+        struct RuntimeSnapshots
+        {
+            std::unique_ptr<ESM4::RuntimeState> mActive;
+            std::unique_ptr<ESM4::RuntimeState> mPending;
+            PreparedServicesPtr mPrepared{ nullptr, nullptr };
+
+            const ESM4::RuntimeState* incomingOrActive() const noexcept
+            {
+                return mPending ? mPending.get() : mActive.get();
+            }
+        };
+
+        // A session owns the live services and both sides of a staged load.
+        // The module installs the matching deleter. A default world allocates
+        // none of these objects and never links their concrete destructors.
+        struct NativeRuntime
+        {
+            RuntimeSnapshots mSnapshots;
+            std::unique_ptr<ScriptRuntime> mScriptRuntime;
+            std::unique_ptr<MWMechanics::ActorPackages> mActorPackages;
+            std::unique_ptr<MWMechanics::OblivionCombatService> mOblivionCombat;
+            std::unique_ptr<Debug::EventRecorder> mEventRecorder;
+        };
+        std::unique_ptr<NativeRuntime, void (*)(NativeRuntime*)> mRuntime{ nullptr, nullptr };
+
+        ESM4::RuntimeState* activeSnapshot() const noexcept
+        {
+            return mRuntime ? mRuntime->mSnapshots.mActive.get() : nullptr;
+        }
+        ESM4::RuntimeState* pendingSnapshot() const noexcept
+        {
+            return mRuntime ? mRuntime->mSnapshots.mPending.get() : nullptr;
+        }
+        const ESM4::RuntimeState* incomingOrActive() const noexcept
+        {
+            return mRuntime ? mRuntime->mSnapshots.incomingOrActive() : nullptr;
+        }
         std::unique_ptr<ESM4::PhysicalBlendProfilesConfiguration> mOblivionPhysicalBlendConfiguration;
         double mLastOblivionScriptSeconds = 0;
         std::function<LockpickResult(const LockpickRequest&)> mLockpickPrompt;
@@ -486,7 +507,7 @@ namespace MWWorld
             const ESM4::RuntimeState& state, std::unique_ptr<ESMStore> definitions = {});
         std::unique_ptr<PreparedOblivionSaveState> prepareOblivionSharedDefinitions(
             std::unique_ptr<ESMStore> definitions);
-        Debug::EventRecorder* eventRecorder() const { return mEventRecorder.get(); }
+        Debug::EventRecorder* eventRecorder() const { return mRuntime ? mRuntime->mEventRecorder.get() : nullptr; }
         float getOblivionPlayerInventoryWeight() const;
         float getOblivionPlayerEncumbrance() const override;
         bool updateOblivionBreath(const Ptr& actor, float duration);
@@ -523,9 +544,9 @@ namespace MWWorld
         }
         bool isOblivionDefaultActivation() const { return mOblivionDefaultActivation; }
         bool dispatchOblivionActivation(const Ptr& ptr, const Ptr& actor);
-        MWMechanics::ActorPackages* getActorPackages() { return mActorPackages.get(); }
-        MWMechanics::OblivionCombatService* getOblivionCombatService() { return mOblivionCombat.get(); }
-        const MWMechanics::OblivionCombatService* getOblivionCombatService() const { return mOblivionCombat.get(); }
+        MWMechanics::ActorPackages* getActorPackages() { return mRuntime ? mRuntime->mActorPackages.get() : nullptr; }
+        MWMechanics::OblivionCombatService* getOblivionCombatService() { return mRuntime ? mRuntime->mOblivionCombat.get() : nullptr; }
+        const MWMechanics::OblivionCombatService* getOblivionCombatService() const { return mRuntime ? mRuntime->mOblivionCombat.get() : nullptr; }
         bool castOblivionScriptedUtilitySpell(const Ptr& source, const ESM::FormKey& spell, const Ptr& target);
         bool releaseOblivionCreatureSpell(const Ptr& actor, const ESM::FormKey& spell);
         bool castOblivionEnvironmentalFire(const Ptr& source, const ESM::FormKey& spell,
@@ -758,9 +779,9 @@ namespace MWWorld
             const ESM::FormKey& skillBook = {});
         bool readOblivionSkillBook(const Ptr& book);
 
-        const MWMechanics::ActorPackages* getActorPackages() const { return mActorPackages.get(); }
-        ScriptRuntime* getScriptRuntime() { return mScriptRuntime.get(); }
-        const ScriptRuntime* getScriptRuntime() const { return mScriptRuntime.get(); }
+        const MWMechanics::ActorPackages* getActorPackages() const { return mRuntime ? mRuntime->mActorPackages.get() : nullptr; }
+        ScriptRuntime* getScriptRuntime() { return mRuntime ? mRuntime->mScriptRuntime.get() : nullptr; }
+        const ScriptRuntime* getScriptRuntime() const { return mRuntime ? mRuntime->mScriptRuntime.get() : nullptr; }
         bool oblivionPlayerHasItem(const ESM::RefId& id);
         int oblivionPlayerItemCount(const ESM::FormKey& key);
         int oblivionChangePlayerInventory(

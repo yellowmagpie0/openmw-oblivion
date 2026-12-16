@@ -21,10 +21,10 @@ namespace MWWorld
         const auto owners = mPhysics->actorRagdollOwners();
         if (owners.empty() && mPhysics->looseObjectOwners().empty() && mPhysics->animatedReferenceOwners().empty())
             return;
-        if (!mOblivionCombat)
+        if (!mRuntime->mOblivionCombat)
             throw std::logic_error("native physical retention requires combat authority");
         ESM4::RuntimeState state;
-        mOblivionCombat->capture(state);
+        mRuntime->mOblivionCombat->capture(state);
         const auto previous = state.mNativeActorRagdolls;
         const auto player = getPlayerPtr();
         // Capture validates every current asset/body binding before replacing
@@ -43,7 +43,7 @@ namespace MWWorld
         }
         // Publish every loaded projection, including numerically equal signed
         // zero lanes, before releasing any bodies. Other retained actors survive.
-        if (!mOblivionCombat->syncActorRagdolls(updates))
+        if (!mRuntime->mOblivionCombat->syncActorRagdolls(updates))
             throw std::runtime_error("native physical authority changed during scene retention");
         mOblivionLooseWeaponStates = std::move(looseWeapons);
         mOblivionAnimatedReferenceStates = std::move(animatedReferences);

@@ -764,10 +764,10 @@ namespace MWWorld
             // associated bound/enchantment effects retain their own policies.
             const auto base = mStore.get<Record>().findFormKey(sourceId);
             const bool transferMiscScript = std::is_same_v<Record, ESM4::MiscItem> && base
-                && !item.getCellRef().getNativeScriptOwner().isNull() && mScriptRuntime
-                && mScriptRuntime->hasInventoryAddEvent(*base);
+                && !item.getCellRef().getNativeScriptOwner().isNull() && getScriptRuntime()
+                && getScriptRuntime()->hasInventoryAddEvent(*base);
             const bool transferScript = transferMiscScript || ((isArmor || isWeapon || isBook) && !script().isZeroOrUnset() && base
-                && mScriptRuntime && mScriptRuntime->hasStatelessInventoryEvents(*base));
+                && getScriptRuntime() && getScriptRuntime()->hasStatelessInventoryEvents(*base));
             const auto questItem = [&] {
                 if constexpr (isWeapon || isAmmunition || std::is_same_v<Record, ESM4::MiscItem>)
                     return isOblivionQuestInventoryItem(*this, *baseDefinition);
@@ -805,7 +805,7 @@ namespace MWWorld
             const CellRef sourceBefore = item.getCellRef();
             std::unique_ptr<ScriptRuntime::PreparedItemScriptTransfer> scriptTransfer;
             if (transferScript)
-                scriptTransfer = mScriptRuntime->prepareItemScriptTransfer(*base,
+                scriptTransfer = getScriptRuntime()->prepareItemScriptTransfer(*base,
                     sourceBefore.getNativeScriptOwner(), keys->key(), sourceBefore.getNativeScriptOwner().isNull());
             if constexpr (!isWeapon && !isArmor)
                 if (sourceBefore.getNativeItemCondition() || (!isLight && sourceBefore.getCharge() >= 0))
@@ -1031,9 +1031,9 @@ namespace MWWorld
             if (identity.expired() || getPlayerPtr() != actor) return dropped;
             if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull()) windows->inventoryUpdated(actor);
             if (identity.expired() || getPlayerPtr() != actor) return dropped;
-            if (mSnapshots.mActive) mSnapshots.mActive->mPlayer.mInventory = captureOblivionInventory(actor);
+            if (activeSnapshot()) activeSnapshot()->mPlayer.mInventory = captureOblivionInventory(actor);
             if (transferMiscScript)
-                mScriptRuntime->dispatchObjectEvent(dropped, "ondrop", actor);
+                getScriptRuntime()->dispatchObjectEvent(dropped, "ondrop", actor);
             if (identity.expired() || getPlayerPtr() != actor) return dropped;
             MWBase::Environment::get().getLuaManager()->objectPlaced(dropped, actor, position.asVec3(), rotation);
             return dropped;

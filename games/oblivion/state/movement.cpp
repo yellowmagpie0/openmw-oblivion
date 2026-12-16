@@ -27,10 +27,10 @@ namespace MWWorld
 
     void World::finishSaveLoad()
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !mSnapshots.mActive
-            || !mSnapshots.mActive->mNativeMovement)
+        if (mGameProfile != ESM::GameProfile::Oblivion || !mRuntime->mSnapshots.mActive
+            || !mRuntime->mSnapshots.mActive->mNativeMovement)
             return;
-        if (!mPhysics || !mOblivionCombat)
+        if (!mPhysics || !mRuntime->mOblivionCombat)
             throw std::runtime_error("saved movement requires a restored physics scene and native authority");
         const auto player = getPlayerPtr();
         const auto playerKey = ESM::FormKey::dynamic("player", 1);
@@ -44,12 +44,12 @@ namespace MWWorld
             if (!inserted && found->second != ptr)
                 throw std::runtime_error("movement restore has multiple resident reference owners");
         }
-        const auto& saved = *mSnapshots.mActive->mNativeMovement;
+        const auto& saved = *mRuntime->mSnapshots.mActive->mNativeMovement;
         std::vector<CellStore*> movementCells;
         for (const auto& [key, movement] : saved.mActors)
         {
             const auto actor = references.find(key);
-            const auto* values = mOblivionCombat->findActorValues(key);
+            const auto* values = mRuntime->mOblivionCombat->findActorValues(key);
             if (actor == references.end() || !values || values->mBase != movement.mBase
                 || (key != playerKey && nativeActorBase(actor->second) != movement.mBase))
                 throw std::runtime_error("movement restore has an unbound actor/base owner: " + key.serialize());
@@ -73,7 +73,7 @@ namespace MWWorld
         for (const auto& [key, movement] : saved.mActors)
         {
             const auto found = references.find(key);
-            const auto* values = mOblivionCombat->findActorValues(key);
+            const auto* values = mRuntime->mOblivionCombat->findActorValues(key);
             if (found == references.end() || !values || values->mBase != movement.mBase
                 || (key != playerKey && nativeActorBase(found->second) != movement.mBase))
                 throw std::runtime_error("movement restore has an unbound actor/base owner");

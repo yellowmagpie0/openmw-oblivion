@@ -33,10 +33,10 @@ namespace MWWorld
         mWorld.mDispatchingOblivionDeathEvents = true;
         try
         {
-            while (mWorld.mOblivionCombat)
+            while (mWorld.mRuntime->mOblivionCombat)
             {
                 mWorld.advanceOblivionBoundEquipment(0);
-                const auto event = mWorld.mOblivionCombat->takeNextDeathEvent();
+                const auto event = mWorld.mRuntime->mOblivionCombat->takeNextDeathEvent();
                 if (!event)
                     break;
                 // Consumption precedes loot and callback execution. Callback-created
@@ -66,7 +66,7 @@ namespace MWWorld
     {
         if (actorKey == ESM::FormKey::dynamic("player", 1))
             return;
-        const auto* life = mWorld.mOblivionCombat->findActorLife(actorKey);
+        const auto* life = mWorld.mRuntime->mOblivionCombat->findActorLife(actorKey);
         if (!life || life->mPhase != ESM4::ActorLifePhase::Dead)
             return;
         ESM::FormId deathItem;
@@ -123,11 +123,11 @@ namespace MWWorld
     void OblivionScriptManager::update(double secondsPassed)
     {
         requireMutableRuntime();
-        if (!mWorld.mSnapshots.mActive)
+        if (!mWorld.mRuntime->mSnapshots.mActive)
         {
             try
             {
-                mWorld.mSnapshots.mActive
+                mWorld.mRuntime->mSnapshots.mActive
                     = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
             }
             catch (const std::exception& error)
@@ -292,8 +292,8 @@ namespace MWWorld
                 dispatchInventoryEvent(player, ptrFor(owner), frameEvent, {});
         }
         // Instantaneous hits are observable through this script frame only.
-        if (gameMode && mWorld.mSnapshots.mActive)
-            for (auto& reference : mWorld.mSnapshots.mActive->mReferences)
+        if (gameMode && mWorld.mRuntime->mSnapshots.mActive)
+            for (auto& reference : mWorld.mRuntime->mSnapshots.mActive->mReferences)
                 std::erase_if(reference.mCustomState, [](const auto& item) { return item.first.starts_with("obscript.hit."); });
         writeRuntimeReport();
     }

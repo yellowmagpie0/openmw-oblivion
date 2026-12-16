@@ -448,17 +448,17 @@ namespace MWWorld
             if (std::holds_alternative<std::string>(value))
                 throw std::runtime_error("TES4 runtime-state numeric global has a string value");
         }
-        if (prepared && mOblivionCombat)
+        if (prepared && mRuntime->mOblivionCombat)
             prepared->mCombat.emplace(std::move(combat));
-        if (mScriptRuntime)
+        if (mRuntime->mScriptRuntime)
         {
-            auto scripts = static_cast<OblivionScriptManager&>(*mScriptRuntime).prepareRestore(state);
+            auto scripts = static_cast<OblivionScriptManager&>(*mRuntime->mScriptRuntime).prepareRestore(state);
             if (prepared)
                 prepared->mScripts.emplace(std::move(scripts));
         }
-        if (mActorPackages)
+        if (mRuntime->mActorPackages)
         {
-            auto ai = static_cast<MWMechanics::OblivionAiService&>(*mActorPackages).prepareRestore(state, prepared != nullptr);
+            auto ai = static_cast<MWMechanics::OblivionAiService&>(*mRuntime->mActorPackages).prepareRestore(state, prepared != nullptr);
             if (prepared)
                 prepared->mAi.emplace(std::move(ai));
         }

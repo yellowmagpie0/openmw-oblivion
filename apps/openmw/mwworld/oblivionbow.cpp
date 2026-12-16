@@ -59,13 +59,13 @@ namespace MWWorld
 
     bool World::releaseOblivionArrow(std::uint64_t draw, MWRender::Animation& animation)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !mOblivionCombat || !mPhysics) return false;
+        if (mGameProfile != ESM::GameProfile::Oblivion || !getOblivionCombatService() || !mPhysics) return false;
         const auto actor = animation.getPtr();
         if (actor.isEmpty() || !actor.isInCell()
             || (actor != getPlayerPtr() && actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4)) return false;
         const bool player = actor == getPlayerPtr();
         const auto caster = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        const auto* state = mOblivionCombat->findBowState(caster);
+        const auto* state = getOblivionCombatService()->findBowState(caster);
         if (!state || state->mActionId != draw || state->mReleaseCommitted
             || !supportedArrow(mStore, state->mBowBase, state->mAmmoBase))
         {
@@ -79,11 +79,11 @@ namespace MWWorld
                 << " attached=" << animation.hasOblivionHeldArrow();
             return false;
         }
-        if (!mSnapshots.mActive) mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>();
-        const auto serial = mSnapshots.mActive->mNextArrowProjectile;
+        if (!activeSnapshot()) mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>();
+        const auto serial = activeSnapshot()->mNextArrowProjectile;
         if (!serial || serial == std::numeric_limits<std::uint64_t>::max())
             throw std::runtime_error("native arrow projectile serial exhausted");
-        auto release = mOblivionCombat->prepareBowRelease(*this, actor, draw);
+        auto release = getOblivionCombatService()->prepareBowRelease(*this, actor, draw);
         const auto& launch = release->launch();
         const auto& rotation = actor.getRefData().getPosition().rot;
         osg::Vec3f direction = (osg::Quat(rotation[0], osg::Vec3f(-1, 0, 0))
@@ -105,7 +105,7 @@ namespace MWWorld
             const auto targetKey = getOblivionCombatTarget(caster);
             const auto target = !targetKey || targetKey->isNull() ? Ptr()
                 : *targetKey == ESM::FormKey::dynamic("player", 1) ? getPlayerPtr()
-                : mActorPackages ? mActorPackages->resolveReference(*targetKey) : Ptr();
+                : getActorPackages() ? getActorPackages()->resolveReference(*targetKey) : Ptr();
             if (target.isEmpty() || !target.isInCell() || !mPhysics->getActor(target)
                 || target.getClass().getCreatureStats(target).isDead()) return false;
             auto aim = target.getRefData().getPosition().asVec3();
@@ -130,27 +130,27 @@ namespace MWWorld
             arrow.mVelocity[i] = direction[i] * launch.mSpeed;
         }
         arrow.validate();
-        auto projectiles = mSnapshots.mActive->mNativeArrowProjectiles;
+        auto projectiles = activeSnapshot()->mNativeArrowProjectiles;
         if (!projectiles.emplace(serial, arrow).second) throw std::logic_error("native arrow serial reused");
         auto& inventory = actor.getClass().getInventoryStore(actor);
-        if (!mOblivionCombat->validateBowRelease(*release, inventory)
-            || !mOblivionCombat->commitBowRelease(*release, inventory))
+        if (!getOblivionCombatService()->validateBowRelease(*release, inventory)
+            || !getOblivionCombatService()->commitBowRelease(*release, inventory))
         {
             Log(Debug::Info) << "M15 Player arrow release rejected: resource validation";
             return false;
         }
         // No callbacks or allocations between the resource transaction and
         // independent flight publication. A save in notification sees both.
-        mSnapshots.mActive->mNativeArrowProjectiles.swap(projectiles);
-        mSnapshots.mActive->mNextArrowProjectile = serial + 1;
-        mSnapshots.mActive->mVersion = ESM4::CurrentRuntimeStateVersion;
+        activeSnapshot()->mNativeArrowProjectiles.swap(projectiles);
+        activeSnapshot()->mNextArrowProjectile = serial + 1;
+        activeSnapshot()->mVersion = ESM4::CurrentRuntimeStateVersion;
         animation.detachArrow();
         Log(Debug::Info) << (player ? "M15 Player arrow released: id=" : "M15 actor arrow released: id=")
             << serial << " draw=" << draw << (player ? std::string{} : " caster=" + caster.serialize())
             << " bow=" << launch.mBow.serialize() << " ammo=" << launch.mAmmunition.serialize()
             << " damage=" << arrow.mDamage << " speed=" << launch.mSpeed << " gravity=" << arrow.mGravityFactor
-            << " position=" << *position << " fatigue=" << (player ? mOblivionCombat->getPlayerValue(10) : mOblivionCombat->getNonPlayerValue(actor, 10));
-        mOblivionCombat->notifyBowRelease(*release, inventory);
+            << " position=" << *position << " fatigue=" << (player ? getOblivionCombatService()->getPlayerValue(10) : getOblivionCombatService()->getNonPlayerValue(actor, 10));
+        getOblivionCombatService()->notifyBowRelease(*release, inventory);
         return true;
     }
 
@@ -158,9 +158,9 @@ namespace MWWorld
     {
         if (!std::isfinite(duration) || duration < 0)
             throw std::invalid_argument("native arrow frame requires finite nonnegative duration");
-        if (mGameProfile != ESM::GameProfile::Oblivion || !mSnapshots.mActive || !mOblivionCombat
+        if (mGameProfile != ESM::GameProfile::Oblivion || !activeSnapshot() || !getOblivionCombatService()
             || !mPhysics || !mWorldScene || !mProjectileManager) return;
-        auto& projectiles = mSnapshots.mActive->mNativeArrowProjectiles;
+        auto& projectiles = activeSnapshot()->mNativeArrowProjectiles;
         const auto active = [&](const ESM::FormKey& cell) {
             return std::any_of(mWorldScene->getActiveCells().begin(), mWorldScene->getActiveCells().end(),
                 [&](const auto* resident) { return resident->getCell()->isEsm4()
@@ -169,7 +169,7 @@ namespace MWWorld
         // Settled world items retain their own timer and identity. Pickup and
         // expiry delete that owner; neither path can regenerate the old flight.
         std::vector<ESM::FormKey> settled;
-        for (const auto& reference : mSnapshots.mActive->mReferences)
+        for (const auto& reference : activeSnapshot()->mReferences)
             if (reference.mKey.isDynamic() && readRecoveredArrow(reference)) settled.push_back(reference.mKey);
         if (!settled.empty() && duration > 0)
         {
@@ -182,7 +182,7 @@ namespace MWWorld
             const auto lifetime = ESM4::buildArrowLifetimeSettings(settings);
             for (const auto& key : settled)
             {
-                auto& references = mSnapshots.mActive->mReferences;
+                auto& references = activeSnapshot()->mReferences;
                 auto owner = std::find_if(references.begin(), references.end(),
                     [&](const auto& reference) { return reference.mKey == key; });
                 if (owner == references.end() || owner->mDeleted || !active(owner->mCell)) continue;
@@ -248,7 +248,7 @@ namespace MWWorld
                 const osg::Vec3f from(it->second.mPosition[0], it->second.mPosition[1], it->second.mPosition[2]);
                 const osg::Vec3f to(next.mPosition[0], next.mPosition[1], next.mPosition[2]);
                 const auto caster = it->second.mCaster == ESM::FormKey::dynamic("player", 1) ? player
-                    : mActorPackages ? mActorPackages->resolveReference(it->second.mCaster) : Ptr();
+                    : getActorPackages() ? getActorPackages()->resolveReference(it->second.mCaster) : Ptr();
                 const auto hit = mPhysics->castRay(from, to,
                     caster.isEmpty() ? std::vector<ConstPtr>{} : std::vector<ConstPtr>{caster},
                     {}, 0xff, MWPhysics::CollisionType_Projectile);
@@ -263,8 +263,8 @@ namespace MWWorld
                 float damage = 0;
                 if (!target.isEmpty() && target.getClass().isActor())
                 {
-                    const auto* life = mOblivionCombat->findActorLife(target == player ? ESM::FormKey::dynamic("player", 1) : target.getCellRef().getFormKey());
-                    const auto* casterLife = mOblivionCombat->findActorLife(it->second.mCaster);
+                    const auto* life = getOblivionCombatService()->findActorLife(target == player ? ESM::FormKey::dynamic("player", 1) : target.getCellRef().getFormKey());
+                    const auto* casterLife = getOblivionCombatService()->findActorLife(it->second.mCaster);
                     if (!caster.isEmpty() && life && life->mPhase == ESM4::ActorLifePhase::Alive && casterLife
                         && casterLife->mPhase == ESM4::ActorLifePhase::Alive)
                     {
@@ -281,10 +281,10 @@ namespace MWWorld
                         deltas.mVictimBlockFatigue = -resolved->mBlockFatigueDebit;
                         deltas.mConditionChanges = resolved->mVictimConditionChanges;
                         deltas.mRandomTransition = resolved->mRandomTransition;
-                        const auto contact = mOblivionCombat->allocateAction(it->second.mCaster);
+                        const auto contact = getOblivionCombatService()->allocateAction(it->second.mCaster);
                         try
                         {
-                            auto prepared = mOblivionCombat->preparePhysicalContact(contact, caster, target, deltas,
+                            auto prepared = getOblivionCombatService()->preparePhysicalContact(contact, caster, target, deltas,
                                 mPlayer.get(), target.getClass().isEssential(target), resolveOblivionEssentialRecoverySettings(mStore),
                                 resolveOblivionPlayerDynamicBaseSettings(mStore), getGodModeState());
                             if (!prepared || !prepared->commit()) throw std::runtime_error("stale native arrow contact");
@@ -294,13 +294,13 @@ namespace MWWorld
                         }
                         catch (...)
                         {
-                            mOblivionCombat->consumeAction(contact, it->second.mCaster);
+                            getOblivionCombatService()->consumeAction(contact, it->second.mCaster);
                             throw;
                         }
                         damage = -deltas.mVictimHealth;
                     }
                 }
-                else if (!target.isEmpty() && !caster.isEmpty() && mScriptRuntime)
+                else if (!target.isEmpty() && !caster.isEmpty() && getScriptRuntime())
                 {
                     // Scripted scenery can react to the ammunition that struck it.
                     notifications.push_back({target, caster, it->second.mAmmunition, {}, nullptr, {}, false});
@@ -322,14 +322,14 @@ namespace MWWorld
                             std::vector<ESM4::RuntimeReferenceState> mBefore, mAfter;
                             decltype(it)* mIterator;
                         };
-                        Impact impact{this, mSnapshots.mActive.get(), serial, it->second,
-                            mSnapshots.mActive->mReferences, mSnapshots.mActive->mReferences, &it};
+                        Impact impact{this, activeSnapshot(), serial, it->second,
+                            activeSnapshot()->mReferences, activeSnapshot()->mReferences, &it};
                         impact.mAfter.push_back(recovery->reference());
                         std::sort(impact.mAfter.begin(), impact.mAfter.end(),
                             [](const auto& a, const auto& b) { return a.mKey < b.mKey; });
                         const auto valid = +[](void* context) noexcept {
                             const auto& data = *static_cast<Impact*>(context);
-                            if (data.mWorld->mSnapshots.mActive.get() != data.mState
+                            if (data.mWorld->activeSnapshot() != data.mState
                                 || data.mState->mReferences != data.mBefore) return false;
                             const auto entry = data.mState->mNativeArrowProjectiles.find(data.mSerial);
                             return entry != data.mState->mNativeArrowProjectiles.end() && entry->second == data.mArrow;
@@ -374,11 +374,11 @@ namespace MWWorld
             for (const auto& item : notification.mEquipment)
                 notification.mContact->notifyEquipmentChange(item.mItem);
             const auto& target = notification.mVictim;
-            if (mScriptRuntime)
+            if (getScriptRuntime())
             {
-                mScriptRuntime->dispatchWeaponHit(target, notification.mCaster, notification.mAmmunition);
+                getScriptRuntime()->dispatchWeaponHit(target, notification.mCaster, notification.mAmmunition);
                 if (!notification.mPoison.isNull())
-                    mScriptRuntime->dispatchScriptedWeaponPoison(notification.mPoison, target, notification.mCaster);
+                    getScriptRuntime()->dispatchScriptedWeaponPoison(notification.mPoison, target, notification.mCaster);
             }
             if (!notification.mContact)
                 continue;
@@ -390,10 +390,10 @@ namespace MWWorld
             const auto key = target.getCellRef().getFormKey();
             const auto casterKey = notification.mCaster == player ? ESM::FormKey::dynamic("player", 1)
                 : notification.mCaster.getCellRef().getFormKey();
-            const auto* life = mOblivionCombat->findActorLife(key);
+            const auto* life = getOblivionCombatService()->findActorLife(key);
             if (life && life->mPhase == ESM4::ActorLifePhase::Alive
                 && target.getRefData().isEnabled() && target.getCellRef().getCount() > 0
-                && mOblivionCombat->getNonPlayerIntegerValue(target, 34) > 0
+                && getOblivionCombatService()->getNonPlayerIntegerValue(target, 34) > 0
                 && !isOblivionCombatTarget(key, casterKey).value_or(false))
                 executeOblivionStartCombat(target, notification.mCaster);
             MWBase::Environment::get().getWindowManager()->setEnemy(target);
@@ -424,7 +424,7 @@ namespace MWWorld
             if (!arrow.mPoison.isNull())
             {
                 const auto* poison = mStore.search<ESM4::Potion>(arrow.mPoison);
-                if (!poison || !mScriptRuntime || !mScriptRuntime->supportsScriptedWeaponPoison(*poison))
+                if (!poison || !getScriptRuntime() || !getScriptRuntime()->supportsScriptedWeaponPoison(*poison))
                     throw std::invalid_argument("saved native arrow poison no longer resolves");
             }
             if (arrow.mCaster != ESM::FormKey::dynamic("player", 1))

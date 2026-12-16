@@ -90,9 +90,9 @@ namespace MWWorld
     {
         if (mGameProfile != ESM::GameProfile::Oblivion) return std::nullopt;
         std::span<const ESM4::RuntimeReferenceState> source;
-        if (mSnapshots.mActive)
+        if (activeSnapshot())
         {
-            source = mSnapshots.mActive->mReferences;
+            source = activeSnapshot()->mReferences;
             // Package actions can insert saved references during a low-process
             // pass. Never dereference a borrowed index after vector growth.
             if (references && !references->matches(source)) references = nullptr;
@@ -223,8 +223,8 @@ namespace MWWorld
         }
         // Some descendants have never been saved. A single pass also handles
         // unsorted runtime additions without an exhaustive search per miss.
-        if (mSnapshots.mActive)
-            for (auto& saved : mSnapshots.mActive->mReferences)
+        if (activeSnapshot())
+            for (auto& saved : activeSnapshot()->mReferences)
                 if (const auto it = flags.find(saved.mKey); it != flags.end())
                 {
                     setOblivionSavedReferenceEnabled(saved, it->second);
@@ -267,7 +267,7 @@ namespace MWWorld
             if (!key.isNull()) { flags[key] = ptr.getRefData().isEnabled(); pointers[key] = ptr; }
         }
         std::optional<MWMechanics::OblivionSavedReferenceIndex> references;
-        if (mSnapshots.mActive) references.emplace(mSnapshots.mActive->mReferences);
+        if (activeSnapshot()) references.emplace(activeSnapshot()->mReferences);
         const auto* index = references ? &*references : nullptr;
         std::vector<std::pair<Ptr, bool>> changes;
         for (const auto& [key, ptr] : pointers)
@@ -283,13 +283,13 @@ namespace MWWorld
             Log(Debug::Info) << "M15 enable-parent ref=" << ptr.getCellRef().getFormKey().serialize()
                 << " enabled=" << (value ? "true" : "false");
         }
-        if (mSnapshots.mActive)
+        if (activeSnapshot())
         {
             // Root edits and linked children share the same saved reference flags.
-            for (auto& reference : mSnapshots.mActive->mReferences)
+            for (auto& reference : activeSnapshot()->mReferences)
                 if (const auto ptr = pointers.find(reference.mKey); ptr != pointers.end())
                     setOblivionSavedReferenceEnabled(reference, ptr->second.getRefData().isEnabled());
-            normalizeOblivionEnableParents(*mSnapshots.mActive);
+            normalizeOblivionEnableParents(*activeSnapshot());
         }
     }
 }

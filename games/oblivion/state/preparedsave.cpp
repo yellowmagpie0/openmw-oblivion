@@ -62,7 +62,7 @@ namespace MWWorld
             return false;
         auto& world = *mWorld;
         if (world.mClearGeneration != mClearGeneration
-            || world.mSnapshots.mPending || world.mSnapshots.mActive
+            || world.mRuntime->mSnapshots.mPending || world.mRuntime->mSnapshots.mActive
             || world.mGameProfile != ESM::GameProfile::Oblivion)
             return false;
         if (mServices->mDefinitions)
@@ -77,8 +77,8 @@ namespace MWWorld
         }
         if (mState)
         {
-            world.mSnapshots.mPending = std::move(mState);
-            world.mSnapshots.mPrepared = std::move(mServices);
+            world.mRuntime->mSnapshots.mPending = std::move(mState);
+            world.mRuntime->mSnapshots.mPrepared = std::move(mServices);
         }
         else
             mServices.reset(); // Shared-only saves publish no native DTO/services.

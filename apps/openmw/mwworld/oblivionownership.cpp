@@ -30,7 +30,7 @@ namespace MWWorld
         if (mGameProfile != ESM::GameProfile::Oblivion) return std::nullopt;
         const auto* faction = mStore.search<ESM4::Faction>(key);
         if (!faction || (faction->mFlags & ESM4::Rec_Deleted)) return std::nullopt;
-        const auto* state = mSnapshots.incomingOrActive();
+        const auto* state = incomingOrActive();
         const auto authored = faction->mFactionFlags.value_or(0);
         if (state)
             if (const auto override = state->mPlayerFactionFlags.find(key); override != state->mPlayerFactionFlags.end())
@@ -45,11 +45,11 @@ namespace MWWorld
         if (!current || !(bit & ESM4::PlayerFactionFlagMask)) return false;
         const std::uint8_t updated = enabled ? *current | bit : *current & ~bit;
         if (updated == *current) return true;
-        if (mSnapshots.mPending)
+        if (pendingSnapshot())
             throw std::logic_error("Cannot change player faction flags during runtime restoration");
-        if (!mSnapshots.mActive)
-            mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
-        auto& overrides = mSnapshots.mActive->mPlayerFactionFlags;
+        if (!activeSnapshot())
+            mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        auto& overrides = activeSnapshot()->mPlayerFactionFlags;
         if (overrides.size() >= 1'000'000 && !overrides.contains(key))
             throw std::length_error("Player faction flags exceed the collection limit");
         overrides.insert_or_assign(key, updated & ESM4::PlayerFactionFlagMask);
@@ -133,9 +133,9 @@ namespace MWWorld
 
     std::uint16_t World::getOblivionCellFlags(const ESM4::Cell& cell) const
     {
-        if (mSnapshots.mActive)
+        if (activeSnapshot())
         {
-            const auto& overrides = mSnapshots.mActive->mCellPublicFlags;
+            const auto& overrides = activeSnapshot()->mCellPublicFlags;
             const auto found = overrides.find(cell.mFormKey);
             if (found != overrides.end())
                 return found->second ? cell.mCellFlags | ESM4::CELL_Public : cell.mCellFlags & ~ESM4::CELL_Public;
@@ -148,9 +148,9 @@ namespace MWWorld
         const auto* cell = mStore.search<ESM4::Cell>(key);
         if (mGameProfile != ESM::GameProfile::Oblivion || !cell || (cell->mFlags & ESM4::Rec_Deleted))
             return false;
-        if (!mSnapshots.mActive)
-            mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
-        auto& overrides = mSnapshots.mActive->mCellPublicFlags;
+        if (!activeSnapshot())
+            mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        auto& overrides = activeSnapshot()->mCellPublicFlags;
         if (overrides.size() >= 1'000'000 && !overrides.contains(key))
             throw std::length_error("Native cell public override map exceeds the collection limit");
         overrides.insert_or_assign(key, flag);
@@ -159,7 +159,7 @@ namespace MWWorld
 
     ESM::FormId World::getOblivionCellOwner(const ESM4::Cell& cell) const
     {
-        const auto* state = mSnapshots.incomingOrActive();
+        const auto* state = incomingOrActive();
         if (state)
             if (const auto owner = state->mCellOwners.find(cell.mFormKey); owner != state->mCellOwners.end())
                 return ESM::FormKeyResolver(mContentFiles).toFormId(owner->second).value();
@@ -177,11 +177,11 @@ namespace MWWorld
             || ((!npc || (npc->mFlags & ESM4::Rec_Deleted))
                 && (!faction || (faction->mFlags & ESM4::Rec_Deleted))))
             return false;
-        if (mSnapshots.mPending)
+        if (pendingSnapshot())
             throw std::logic_error("Cannot change cell ownership during runtime restoration");
-        if (!mSnapshots.mActive)
-            mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
-        auto& owners = mSnapshots.mActive->mCellOwners;
+        if (!activeSnapshot())
+            mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        auto& owners = activeSnapshot()->mCellOwners;
         if (owners.size() >= 1'000'000 && !owners.contains(key))
             throw std::length_error("Native cell owner overrides exceed the collection limit");
         owners.insert_or_assign(key, owner);

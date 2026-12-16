@@ -39,7 +39,7 @@ namespace MWWorld
             return std::nullopt;
         if (!actor.isInCell() || count <= 0 || item.getCellRef().getCount() < count
             || (playerSource && (count != 1 || item.getCellRef().getCount() != 1))
-            || (scripted && (!mScriptRuntime || item.getCellRef().getNativeScriptOwner().isNull()))
+            || (scripted && (!getScriptRuntime() || item.getCellRef().getNativeScriptOwner().isNull()))
             || (!scripted && !item.getCellRef().getNativeScriptOwner().isNull())
             || item.getCellRef().getNativeBoundSource()
             || item.getCellRef().getNativeItemScale()
@@ -83,7 +83,7 @@ namespace MWWorld
         auto removal = inventory.prepareItemRemoval(item, count);
         if (removal->getCount() != count || removal->depletesEquipment()) return std::nullopt;
         std::unique_ptr<ScriptRuntime::PreparedItemScriptTransfer> transfer;
-        if (scripted) transfer = mScriptRuntime->prepareItemScriptTransfer(*base, scriptOwner, key);
+        if (scripted) transfer = getScriptRuntime()->prepareItemScriptTransfer(*base, scriptOwner, key);
         const std::weak_ptr<const char> identity = mOblivionDynamicReferenceIdentity;
         auto& luaManager = *MWBase::Environment::get().getLuaManager();
         const bool visible = playerSource || (mWorldScene && mWorldScene->isCellActive(destination));
@@ -135,10 +135,10 @@ namespace MWWorld
         if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
             windows->inventoryUpdated(actor);
         if (identity.expired() || (playerSource && getPlayerPtr() != actor)) return dropped;
-        if (mSnapshots.mActive)
+        if (activeSnapshot())
         {
             if (playerSource)
-                mSnapshots.mActive->mPlayer.mInventory = captureOblivionInventory(actor);
+                activeSnapshot()->mPlayer.mInventory = captureOblivionInventory(actor);
             else if (auto* saved = findOblivionSavedReference(actor.getCellRef().getFormKey()))
                 saved->mInventory = captureOblivionInventory(actor);
         }

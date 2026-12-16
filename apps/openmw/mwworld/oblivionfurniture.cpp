@@ -225,8 +225,8 @@ namespace MWWorld
 
     unsigned World::getOblivionPlayerSitting() const
     {
-        return mSnapshots.mActive && mSnapshots.mActive->mNativePlayerFurniture
-            ? mSnapshots.mActive->mNativePlayerFurniture->mPhase : 0;
+        return activeSnapshot() && activeSnapshot()->mNativePlayerFurniture
+            ? activeSnapshot()->mNativePlayerFurniture->mPhase : 0;
     }
 
     std::shared_ptr<const OblivionFurnitureResources> World::chooseOblivionChairMarker(
@@ -241,7 +241,7 @@ namespace MWWorld
         std::uint32_t reserved = 0;
         if (getOblivionPlayerSitting() && actor != mPlayer->getPlayer())
         {
-            const auto& playerSeat = *mSnapshots.mActive->mNativePlayerFurniture;
+            const auto& playerSeat = *activeSnapshot()->mNativePlayerFurniture;
             if (playerSeat.mReference == seat.mReference)
                 reserved |= 1u << playerSeat.mMarker;
         }
@@ -296,9 +296,9 @@ namespace MWWorld
         bool occupied = false;
         const auto resources = chooseOblivionChairMarker(furniture, actor, playerBase->mModel.getOriginal(), occupied);
         if (!resources) return false;
-        if (!mSnapshots.mActive) mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>();
-        mSnapshots.mActive->mVersion = ESM4::CurrentRuntimeStateVersion;
-        mSnapshots.mActive->mNativePlayerFurniture = resources->mIdentity;
+        if (!activeSnapshot()) mRuntime->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>();
+        activeSnapshot()->mVersion = ESM4::CurrentRuntimeStateVersion;
+        activeSnapshot()->mNativePlayerFurniture = resources->mIdentity;
         mOblivionFurnitureResources = std::move(resources);
         Log(Debug::Info) << "Native Player furniture: phase=2 ref=" << furniture.getCellRef().getFormKey().serialize();
         return true;
@@ -307,7 +307,7 @@ namespace MWWorld
     bool World::rotateOblivionFurnitureView(float yaw, bool absolute)
     {
         if (!getOblivionPlayerSitting()) return false;
-        auto& seat = *mSnapshots.mActive->mNativePlayerFurniture;
+        auto& seat = *activeSnapshot()->mNativePlayerFurniture;
         seat.mLookYaw = std::remainder(absolute ? yaw - getPlayerPtr().getRefData().getPosition().rot[2]
                                                 : seat.mLookYaw + yaw, 2 * osg::PIf);
         mRendering->getCamera()->setNativeFurnitureYaw(-seat.mLookYaw);
@@ -317,7 +317,7 @@ namespace MWWorld
     bool World::requestOblivionFurnitureExit()
     {
         if (getOblivionPlayerSitting() != 3) return false;
-        auto& seat = *mSnapshots.mActive->mNativePlayerFurniture;
+        auto& seat = *activeSnapshot()->mNativePlayerFurniture;
         seat.mPhase = 4; seat.mElapsed = 0;
         Log(Debug::Info) << "Native Player furniture: phase=4 ref=" << seat.mReference.serialize();
         return true;
@@ -327,7 +327,7 @@ namespace MWWorld
         bool interrupted)
     {
         if (actor != getPlayerPtr() || !getOblivionPlayerSitting()) return false;
-        auto& seat = *mSnapshots.mActive->mNativePlayerFurniture;
+        auto& seat = *activeSnapshot()->mNativePlayerFurniture;
         const auto* placed = mStore.search<ESM4::Reference>(seat.mReference);
         const auto furniture = placed ? mWorldModel.getPtr(placed->mId) : Ptr();
         bool invalid = interrupted || actor.getClass().getCreatureStats(actor).isDead()
@@ -337,7 +337,7 @@ namespace MWWorld
             || seat.mScale != furniture.getCellRef().getScale();
         if (invalid)
         {
-            mSnapshots.mActive->mNativePlayerFurniture.reset(); mOblivionFurnitureResources.reset();
+            activeSnapshot()->mNativePlayerFurniture.reset(); mOblivionFurnitureResources.reset();
             if (!interrupted) animation.setNativeSequenceLayersForViews({}, {});
             mRendering->getCamera()->setNativeFurnitureYaw(0);
             mPhysics->setActorMovementSuspended(actor, false);
@@ -376,7 +376,7 @@ namespace MWWorld
         mPlayer->consumeOblivionJumpRequest(); mPlayer->consumeOblivionCastRequest();
         if (finished)
         {
-            mSnapshots.mActive->mNativePlayerFurniture.reset(); mOblivionFurnitureResources.reset();
+            activeSnapshot()->mNativePlayerFurniture.reset(); mOblivionFurnitureResources.reset();
             animation.setNativeSequenceLayersForViews({}, {});
             mRendering->getCamera()->setNativeFurnitureYaw(0);
             mPhysics->setActorMovementSuspended(actor, false);
@@ -402,7 +402,7 @@ namespace MWWorld
             const auto* base = mStore.search<ESM4::Furniture>(view->mPackageSeat->mResources->mIdentity.mBase);
             return base && (base->mActiveMarkerFlags & 0x80000000u) ? view->mPackageSeat->mPhase : 0;
         }
-        const auto* ai = mActorPackages ? mActorPackages->state(actor) : nullptr;
+        const auto* ai = getActorPackages() ? getActorPackages()->state(actor) : nullptr;
         if (ai && ai->mPackageType == ESM4::AIPackageType::Sleep
             && (ai->mPhase == ESM4::PackagePhase::Act || ai->mPhase == ESM4::PackagePhase::Wait))
             return 3;
@@ -420,7 +420,7 @@ namespace MWWorld
             const auto* base = mStore.search<ESM4::Furniture>(view->mPackageSeat->mResources->mIdentity.mBase);
             return base && (base->mActiveMarkerFlags & 0x80000000u) ? 1 : view->mPackageSeat->mPhase;
         }
-        const auto* ai = mActorPackages ? mActorPackages->state(actor) : nullptr;
+        const auto* ai = getActorPackages() ? getActorPackages()->state(actor) : nullptr;
         if (!ai || (ai->mPhase != ESM4::PackagePhase::Act && ai->mPhase != ESM4::PackagePhase::Wait
             && ai->mPhase != ESM4::PackagePhase::Complete))
             return 0;
@@ -435,12 +435,12 @@ namespace MWWorld
     bool World::updateOblivionNpcFurniture(MWRender::Animation& animation, const Ptr& actor, float duration,
         bool interrupted)
     {
-        if (actor.getType() != ESM::REC_NPC_4 || !mActorPackages)
+        if (actor.getType() != ESM::REC_NPC_4 || !getActorPackages())
             return false;
         auto* view = dynamic_cast<MWRender::ESM4NpcAnimation*>(&animation);
         if (!view) return false;
         auto& seat = view->mPackageSeat;
-        const auto* ai = mActorPackages->state(actor);
+        const auto* ai = getActorPackages()->state(actor);
         const bool atLocation = ai && (usesLocationChair(ai->mPackageType) || ai->mPackageType == ESM4::AIPackageType::Sleep)
             && (ai->mPhase == ESM4::PackagePhase::Arrive || ai->mPhase == ESM4::PackagePhase::Act
                 || ai->mPhase == ESM4::PackagePhase::Wait || ai->mPhase == ESM4::PackagePhase::Complete);

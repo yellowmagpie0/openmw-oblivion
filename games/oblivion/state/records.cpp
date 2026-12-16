@@ -31,9 +31,9 @@ namespace MWWorld
         // checked immutable bindings; direct readers retain schema/content validation.
         validateOblivionSnapshotContent(*state, mOblivionContentIdentities);
         discardReplacedOblivionReferences(*state);
-        mSnapshots.mPrepared.reset();
+        mRuntime->mSnapshots.mPrepared.reset();
         mSharedDefinitionsPrepared = false;
-        mSnapshots.mPending = std::move(state);
+        mRuntime->mSnapshots.mPending = std::move(state);
     }
 
     std::function<bool()> World::prepareProjectiles(const std::vector<ESM::ProjectileState>& projectiles,

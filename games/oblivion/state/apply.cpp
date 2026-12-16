@@ -89,18 +89,18 @@ namespace MWWorld
     void World::applyOblivionRuntimeState()
     {
         mSharedDefinitionsPrepared = false;
-        if (!mSnapshots.mPending)
+        if (!mRuntime->mSnapshots.mPending)
         {
-            if (mSnapshots.mActive)
+            if (mRuntime->mSnapshots.mActive)
                 return; // An accepted snapshot must never be replayed by a second apply.
             // A legacy save may omit T4ST, but cannot then declare owners in
             // the native Lua companion. Do not silently orphan those scripts.
             Oblivion::validateScriptOwners({});
             return;
         }
-        normalizeOblivionEnableParents(*mSnapshots.mPending);
-        discardDisabledNativeCombatTargets(*mSnapshots.mPending);
-        const ESM4::RuntimeState& state = *mSnapshots.mPending;
+        normalizeOblivionEnableParents(*mRuntime->mSnapshots.mPending);
+        discardDisabledNativeCombatTargets(*mRuntime->mSnapshots.mPending);
+        const ESM4::RuntimeState& state = *mRuntime->mSnapshots.mPending;
         // A live loose model/body is replaced through scene readmission. Reject
         // direct application before changing references or any native authority.
         if (mPhysics)
@@ -128,7 +128,7 @@ namespace MWWorld
         std::optional<MWMechanics::OblivionCombatService> preparedCombat;
         std::optional<OblivionScriptManager::PreparedRestore> preparedScripts;
         std::optional<MWMechanics::OblivionAiService::PreparedRestore> preparedAi;
-        auto retained = std::move(mSnapshots.mPrepared);
+        auto retained = std::move(mRuntime->mSnapshots.mPrepared);
         auto preparedFurnitureResources = retained ? retained->mFurnitureResources : prepareOblivionFurnitureState(state);
         auto preparedGetUpResources = retained && retained->mGetUpResources ? retained->mGetUpResources
             : prepareOblivionGetUpResources(state);
@@ -148,7 +148,7 @@ namespace MWWorld
         {
             // Direct record readers and retries after a later preparation
             // failure still use the synchronous detached preparation path.
-            if (mOblivionCombat)
+            if (mRuntime->mOblivionCombat)
             {
                 preparedCombat.emplace();
                 preparedCombat->restore(state, mStore);
@@ -156,9 +156,9 @@ namespace MWWorld
             }
             else
                 state.validate();
-            if (mScriptRuntime)
+            if (mRuntime->mScriptRuntime)
                 preparedScripts.emplace(MWWorld::scriptHost(*this)->prepareRestore(state));
-            if (mActorPackages)
+            if (mRuntime->mActorPackages)
                 preparedAi.emplace(MWMechanics::packageService(*this)->prepareRestore(state));
         }
         const bool nativePlayerValues = preparedCombat
@@ -722,7 +722,7 @@ namespace MWWorld
             std::erase_if(residents, [&](const Ptr& ptr) { return relocatedBases.contains(ptr.mRef); });
             for (const auto& binding : preparedReferences)
                 residents.push_back(binding.mReference);
-            preparedActorState.emplace(mOblivionCombat->prepareRestoredActorState(
+            preparedActorState.emplace(mRuntime->mOblivionCombat->prepareRestoredActorState(
                 std::move(*preparedCombat), residents, mPlayer.get()));
         }
         // Prepare one registry replacement after all class/view construction.
@@ -747,7 +747,7 @@ namespace MWWorld
             throw std::logic_error("native reference publication preparation is stale");
         if (!preparedCellMoves.commit())
             throw std::logic_error("native cell movement preparation is stale");
-        mSnapshots.mActive = std::move(mSnapshots.mPending);
+        mRuntime->mSnapshots.mActive = std::move(mRuntime->mSnapshots.mPending);
         mOblivionReferenceEffects.reset();
         mOblivionLooseWeaponStates = std::move(preparedLooseWeapons);
         mOblivionAnimatedReferenceStates = std::move(preparedAnimatedReferences);
@@ -870,7 +870,7 @@ namespace MWWorld
             }
             if (binding.mLocked)
                 ptr.getCellRef().setLocked(*binding.mLocked);
-            if (mActorPackages && reference.mCustomState.contains("native.package.lock_projection_pending"))
+            if (mRuntime->mActorPackages && reference.mCustomState.contains("native.package.lock_projection_pending"))
                 MWMechanics::packageService(*this)->applyPendingDoorLockProjection(ptr);
             int count = reference.mDeleted ? 0 : 1;
             if (const auto savedCount = reference.mCustomState.find("count");

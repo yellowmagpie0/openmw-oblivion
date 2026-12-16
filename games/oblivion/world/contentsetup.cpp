@@ -40,7 +40,10 @@ namespace MWWorld
         setup.mBindings = &Oblivion::bindingRules();
         setup.mScene = &Oblivion::sceneRules();
         setup.mProfile = ESM::GameProfile::Oblivion;
-        setup.mBegin = [](World& world) { world.mOblivionEnableChildren.reset(); };
+        setup.mBegin = [](World& world) {
+            world.mRuntime = { new NativeRuntime, [](NativeRuntime* runtime) { delete runtime; } };
+            world.mOblivionEnableChildren.reset();
+        };
         setup.mAfterContent = [](World& world, const Files::Collections& fileCollections) {
             world.mOblivionContentIdentities.clear();
             for (const std::string& contentFile : world.mContentFiles)
@@ -63,10 +66,10 @@ namespace MWWorld
             world.mOblivionPhysicalBlendConfiguration
                 = std::make_unique<ESM4::PhysicalBlendProfilesConfiguration>(
                     ESM4::loadPhysicalBlendProfiles({}, 0, {}));
-            world.mActorPackages = std::make_unique<MWMechanics::OblivionAiService>(world);
-            world.mOblivionCombat = std::make_unique<MWMechanics::OblivionCombatService>();
-            world.mEventRecorder = ESM4::ObservationStream::fromEnvironment();
-            world.mScriptRuntime = std::make_unique<OblivionScriptManager>(world, world.mStore, world.mContentFiles);
+            world.mRuntime->mActorPackages = std::make_unique<MWMechanics::OblivionAiService>(world);
+            world.mRuntime->mOblivionCombat = std::make_unique<MWMechanics::OblivionCombatService>();
+            world.mRuntime->mEventRecorder = ESM4::ObservationStream::fromEnvironment();
+            world.mRuntime->mScriptRuntime = std::make_unique<OblivionScriptManager>(world, world.mStore, world.mContentFiles);
         };
         setup.mAfterGlobals = &synchronizeOblivionCalendarGlobals;
         setup.mPrepareClear = [](World& world) -> std::unique_ptr<PreparedClear> {
@@ -83,7 +86,7 @@ namespace MWWorld
 
                 void commit(World& owner) override
                 {
-                    owner.mSnapshots.mActive.reset();
+                    owner.mRuntime->mSnapshots.mActive.reset();
                     owner.mOblivionReferenceEffects.reset();
                     owner.mOblivionLooseWeaponStates.reset();
                     owner.mOblivionAnimatedReferenceStates.reset();
@@ -91,16 +94,16 @@ namespace MWWorld
                     owner.mOblivionGetUpResources.reset();
                     owner.mOblivionGetUpLoads.reset();
                     owner.mOblivionIdleResourceCache.reset();
-                    owner.mSnapshots.mPending.reset();
-                    owner.mSnapshots.mPrepared.reset();
+                    owner.mRuntime->mSnapshots.mPending.reset();
+                    owner.mRuntime->mSnapshots.mPrepared.reset();
                     mPathgrids.commit();
-                    if (owner.mOblivionCombat)
-                        owner.mOblivionCombat->clear();
-                    if (owner.mActorPackages)
+                    if (owner.mRuntime->mOblivionCombat)
+                        owner.mRuntime->mOblivionCombat->clear();
+                    if (owner.mRuntime->mActorPackages)
                         MWMechanics::packageService(owner)->clear();
                     owner.mNextOblivionDynamicSerial = 1;
                     owner.mLastOblivionScriptSeconds = 0;
-                    if (owner.mScriptRuntime)
+                    if (owner.mRuntime->mScriptRuntime)
                         MWWorld::scriptHost(owner)->clear();
                 }
             };
@@ -110,21 +113,21 @@ namespace MWWorld
             return reset;
         };
         setup.mNewGame.mBegin = [](World& world, bool bypass) {
-            if (world.mOblivionCombat)
-                world.mOblivionCombat->clear();
-            if (world.mScriptRuntime)
+            if (world.mRuntime->mOblivionCombat)
+                world.mRuntime->mOblivionCombat->clear();
+            if (world.mRuntime->mScriptRuntime)
             {
                 if (bypass)
                     MWWorld::scriptHost(world)->clear();
                 else
                     MWWorld::scriptHost(world)->startNewGame();
             }
-            if (world.mActorPackages)
+            if (world.mRuntime->mActorPackages)
                 MWMechanics::packageService(world)->clear();
         };
         setup.mNewGame.mBeforeRender = [](World& world) {
             // The first-person controller queries the process before actor registration.
-            if (world.mOblivionCombat)
+            if (world.mRuntime->mOblivionCombat)
                 world.activateOblivionActor(world.getPlayerPtr());
         };
         setup.mNewGame.mStartAtReference = &Oblivion::startAtReference;
