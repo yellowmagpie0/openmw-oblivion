@@ -46,7 +46,7 @@ namespace MWState
             virtual ~LoadPlan() = default;
             virtual void install() = 0;
             virtual bool readRecord(ESM::ESMReader& reader, std::uint32_t type) = 0;
-            virtual void finishRecords() = 0;
+            virtual void finishRecords(const ESM::ESMReader& reader) = 0;
             virtual void playerRestored(ESM::ESMReader& reader) = 0;
             virtual void commit() = 0;
         };

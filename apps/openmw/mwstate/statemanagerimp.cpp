@@ -752,8 +752,9 @@ void MWState::StateManager::loadGame(const Character* character, const std::file
 
         MWBase::Environment::get().getWindowManager()->setNewGame(false);
         if (plan)
-            plan->finishRecords();
-        MWBase::Environment::get().getWorld()->saveLoaded(reader);
+            plan->finishRecords(reader);
+        else
+            MWBase::Environment::get().getWorld()->saveLoaded(reader);
         actorIdConverter.apply();
         MWBase::Environment::get().getWorld()->setupPlayer();
         MWBase::Environment::get().getWorld()->renderPlayer();

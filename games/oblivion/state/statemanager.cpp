@@ -238,7 +238,7 @@ namespace Oblivion
             }
         }
 
-        void finishRecords() override
+        void finishRecords(const ESM::ESMReader& reader) override
         {
             if (preparedProjectiles)
             {
@@ -246,6 +246,8 @@ namespace Oblivion
                 if (!apply())
                     throw std::runtime_error("Prepared projectiles no longer match the cleared World");
             }
+            world.saveLoaded(reader);
+            world.applyOblivionRuntimeState();
         }
 
         void playerRestored(ESM::ESMReader& reader) override

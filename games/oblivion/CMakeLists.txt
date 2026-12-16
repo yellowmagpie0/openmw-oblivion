@@ -10,6 +10,7 @@ if (BUILD_OPENMW OR BUILD_OPENMW_TESTS)
     add_library(oblivion-session STATIC
         boot/session.cpp
         scripts/phase.cpp
+        state/apply.cpp
         state/movement.cpp
         state/nativeloadtransaction.cpp
         state/validation.cpp
