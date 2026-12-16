@@ -1,0 +1,54 @@
+#pragma once
+
+#include <string_view>
+
+#include "oblivioncombatmagic.hpp"
+
+namespace MWWorld::SpellRules
+{
+    inline constexpr std::uint8_t sDisallowAbsorbReflect = 0x40;
+    struct WizardsFury
+    {
+        const ESM4::SpellEffect& mFire;
+        OblivionTargetDamage mFrost;
+        OblivionTargetDamage mShock;
+    };
+
+    struct AreaFire
+    {
+        const ESM4::SpellEffect& mImpact;
+        const ESM4::SpellEffect& mBurn;
+    };
+
+    inline constexpr std::string_view sDemoralizedPrefix = "native.demoralize.";
+    inline constexpr std::string_view sCharmPrefix = "native.charm.";
+    inline constexpr std::string_view sSummonSpell = "native.summon.spell";
+    inline constexpr std::string_view sSummonRemaining = "native.summon.remaining";
+
+    struct AccessionSummon
+    {
+        ESM::FormKey mSpell;
+        double mRemaining;
+    };
+
+    const ESM4::EffectSetting* ingredientEffectDefinition(const ESMStore& store, std::uint32_t code);
+    float talosAttributeMagnitude(const ESM4::SpellEffect& effect);
+    std::optional<std::array<float, 3>> resolveInstantRestoration(
+        const ESMStore& store, const std::vector<ESM4::SpellEffect>& effects, std::uint32_t range = 0,
+        std::uint32_t area = 0);
+    const ESM4::SpellEffect* weakFireballEffect(const ESM4::Spell& spell);
+    const ESM4::EffectSetting* resolveTravenImmolation(const ESMStore& store, const ESM4::Spell& spell);
+    std::optional<AreaFire> areaFire(const ESM4::Spell& spell);
+    bool isSpellMarker(const ESMStore& store, const ESM::FormKey& key);
+    const ESM4::SpellEffect* instantEnvironmentalArea(const ESM4::Spell& spell);
+    int projectileDamageResistance(std::uint32_t effect);
+    std::optional<WizardsFury> resolveWizardsFury(const ESMStore& store, const ESM4::Spell& spell);
+    std::optional<OblivionTargetDamage> environmentalProjectile(const ESMStore& store, const ESM4::Spell& spell);
+    std::optional<OblivionTargetDamage> resolveUtilityProjectile(
+        const ESM4::EffectSetting& definition, const ESM4::SpellEffect& effect, std::uint8_t resistance);
+    bool hasDemoralize(const ESM4::RuntimeReferenceState& reference);
+    std::optional<AccessionSummon> readAccessionSummon(const ESM4::RuntimeReferenceState& reference);
+    const ESM4::Enchantment* resolveSingleScrollEnchantment(const ESMStore& store, const ESM4::Book& book);
+    std::optional<OblivionTargetDamage> resolveStaffProjectile(
+        const ESMStore& store, const ESM4::Enchantment& enchantment, const ScriptRuntime* scripts);
+}
