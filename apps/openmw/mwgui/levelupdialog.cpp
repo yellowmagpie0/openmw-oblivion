@@ -8,7 +8,6 @@
 #include <MyGUI_UString.h>
 
 #include <components/fallback/fallback.hpp>
-#include <components/esm4/loadclas.hpp>
 #include <components/settings/values.hpp>
 #include <components/widgets/box.hpp>
 
@@ -19,14 +18,11 @@
 
 #include "../mwworld/class.hpp"
 #include "../mwworld/esmstore.hpp"
-#include "../mwworld/oblivionskilltraining.hpp"
-#include "../mwworld/worldimp.hpp"
 
 #include "../mwmechanics/actorutil.hpp"
 #include "../mwmechanics/creaturestats.hpp"
 #include "../mwmechanics/npcstats.hpp"
 
-#include "../mwsound/constants.hpp"
 
 #include "class.hpp"
 
@@ -37,9 +33,9 @@ namespace
 }
 namespace MWGui
 {
-    LevelupDialog::LevelupDialog(VFS::Path::NormalizedView triumphMusic)
+    LevelupDialog::LevelupDialog(LevelupRules rules)
         : WindowBase("openmw_levelup_dialog.layout")
-        , mTriumphMusic(triumphMusic)
+        , mRules(std::move(rules))
         , mCoinCount(sMaxCoins)
     {
         getWidget(mOkButton, "OkButton");
@@ -51,8 +47,6 @@ namespace MWGui
 
         mOkButton->eventMouseButtonClick += MyGUI::newDelegate(this, &LevelupDialog::onOkButtonClicked);
 
-        const auto& environment = MWBase::Environment::get();
-        const bool native = environment.getWorld()->getGameProfile() == ESM::GameProfile::Oblivion;
         {
             const auto& store = MWBase::Environment::get().getESMStore()->get<ESM::Attribute>();
             mPerCol = static_cast<size_t>(std::ceil(store.getSize() / static_cast<float>(std::size(sColumnOffsets))));
@@ -73,13 +67,10 @@ namespace MWGui
                 widgets.mButton->setUserString("ToolTipType", "Layout");
                 widgets.mButton->setUserString("ToolTipLayout", "AttributeToolTip");
                 widgets.mButton->setUserString("Caption_AttributeName", attribute.mName);
-                const auto& id = attribute.mId.getValue();
-                widgets.mButton->setUserString("Caption_AttributeDescription", native
-                    ? std::string(environment.getWindowManager()->getGameSettingString("sAttributeDesc" + id, {}))
-                    : attribute.mDescription);
-                widgets.mButton->setUserString("ImageTexture_AttributeImage", native
-                    ? "textures/menus/level_up/attributes_icons/attributes_icon_large_" + id + ".dds"
-                    : attribute.mIcon);
+                const auto [description, icon] = mRules.mTooltip ? mRules.mTooltip(attribute)
+                    : std::pair{ attribute.mDescription, attribute.mIcon };
+                widgets.mButton->setUserString("Caption_AttributeDescription", description);
+                widgets.mButton->setUserString("ImageTexture_AttributeImage", icon);
                 widgets.mButton->setCaption(attribute.mName);
                 widgets.mValue = hbox->createWidget<Gui::AutoSizedTextBox>("SandText", {}, MyGUI::Align::Default);
                 mAttributeWidgets.emplace(attribute.mId, widgets);
@@ -98,8 +89,7 @@ namespace MWGui
         {
             MyGUI::ImageBox* image = mCoinBox->createWidget<MyGUI::ImageBox>(
                 "ImageBox", MyGUI::IntCoord(0, 0, 16, 16), MyGUI::Align::Default);
-            image->setImageTexture(native
-                    ? "textures/menus/icons/clutter/icongold.dds" : "icons\\tx_goldicon.dds");
+            image->setImageTexture(mRules.mCoin);
             mCoins.push_back(image);
         }
 
@@ -178,7 +168,7 @@ namespace MWGui
         }
 
         setAttributeValues();
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (mRules.mRequireAllChoices)
             mOkButton->setEnabled(mSpentAttributes.size() == mCoinCount);
     }
 
@@ -190,15 +180,14 @@ namespace MWGui
         const MWMechanics::NpcStats& pcStats = player.getClass().getNpcStats(player);
 
         int level = creatureStats.getLevel() + 1;
-        const bool native = world->getGameProfile() == ESM::GameProfile::Oblivion;
-        if (native)
+        if (mRules.mHeading)
         {
-            const auto* characterClass = world->getStore().get<ESM4::Class>().search(player.get<ESM::NPC>()->mBase->mClass);
-            mClassImage->getParent()->setVisible(characterClass && !characterClass->mIcon.empty());
-            if (characterClass && !characterClass->mIcon.empty())
-                mClassImage->setImageTexture("textures/" + characterClass->mIcon);
-            mLevelText->setCaptionWithReplacing("#{sLevel} " + MyGUI::utility::toString(level));
-            mLevelDescription->setCaptionWithReplacing("#{Interface:LevelUpAttributes}");
+            const auto heading = mRules.mHeading(level);
+            mClassImage->getParent()->setVisible(!heading.mIcon.empty());
+            if (!heading.mIcon.empty())
+                mClassImage->setImageTexture(heading.mIcon);
+            mLevelText->setCaptionWithReplacing(heading.mLevel);
+            mLevelDescription->setCaptionWithReplacing(heading.mDescription);
         }
         else
         {
@@ -228,7 +217,7 @@ namespace MWGui
                 if (mult <= 1)
                     widgets.mMultiplier->setCaption({});
                 else
-                    widgets.mMultiplier->setCaption((native ? "+" : "x") + MyGUI::utility::toString(mult));
+                    widgets.mMultiplier->setCaption(mRules.mMultiplier + MyGUI::utility::toString(mult));
             }
             else
             {
@@ -242,7 +231,7 @@ namespace MWGui
         mCoinCount = std::min(sMaxCoins, availableAttributes);
 
         mSpentAttributes.clear();
-        mOkButton->setEnabled(!native || mCoinCount == 0);
+        mOkButton->setEnabled(!mRules.mRequireAllChoices || mCoinCount == 0);
         resetCoins();
 
         setAttributeValues();
@@ -258,7 +247,7 @@ namespace MWGui
 
         // Play LevelUp Music
         MWBase::SoundManager* sound = MWBase::Environment::get().getSoundManager();
-        sound->streamMusic(mTriumphMusic, MWSound::MusicType::Normal);
+        sound->streamMusic(mRules.mMusic, MWSound::MusicType::Normal);
     }
 
     void LevelupDialog::onOkButtonClicked(MyGUI::Widget* /*sender*/)
@@ -266,10 +255,9 @@ namespace MWGui
         MWWorld::Ptr player = MWMechanics::getPlayer();
         MWMechanics::NpcStats& pcStats = player.getClass().getNpcStats(player);
 
-        MWBase::World* world = MWBase::Environment::get().getWorld();
-        if (world->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (mRules.mAdvance)
         {
-            if (MWWorld::advanceOblivionPlayerLevel(static_cast<MWWorld::World&>(*world), mSpentAttributes))
+            if (mRules.mAdvance(mSpentAttributes))
                 MWBase::Environment::get().getWindowManager()->removeGuiMode(GM_Levelup);
         }
         else if (mSpentAttributes.size() < mCoinCount)

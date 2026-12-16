@@ -4,9 +4,13 @@
 #include "oblivionjournalwindow.hpp"
 #include "oblivionlockpick.hpp"
 
+#include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwgui/windowmanagerimp.hpp>
 #include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
+#include <apps/openmw/mwworld/oblivionskilltraining.hpp>
+#include <components/esm3/loadnpc.hpp>
+#include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadbook.hpp>
 #include <components/esm4/loadspel.hpp>
 
@@ -28,7 +32,25 @@ namespace Oblivion
             return std::make_unique<MWGui::OblivionJournalWindow>();
         };
         ui.mBreath = [&world](const MWWorld::Ptr& ptr) { return world.getOblivionBreath(ptr); };
-        ui.mTriumphMusic = triumphMusic;
+        ui.mLevelup.mMusic = triumphMusic;
+        ui.mLevelup.mCoin = "textures/menus/icons/clutter/icongold.dds";
+        ui.mLevelup.mMultiplier = "+";
+        ui.mLevelup.mRequireAllChoices = true;
+        ui.mLevelup.mTooltip = [](const ESM::Attribute& attribute) {
+            const auto& id = attribute.mId.getValue();
+            const auto manager = MWBase::Environment::get().getWindowManager();
+            return std::pair{ std::string(manager->getGameSettingString("sAttributeDesc" + id, {})),
+                "textures/menus/level_up/attributes_icons/attributes_icon_large_" + id + ".dds" };
+        };
+        ui.mLevelup.mHeading = [&world](int level) {
+            const auto player = world.getPlayerPtr();
+            const auto* cls = world.getStore().get<ESM4::Class>().search(player.get<ESM::NPC>()->mBase->mClass);
+            return MWGui::LevelupRules::Heading{ cls && !cls->mIcon.empty() ? "textures/" + cls->mIcon : "",
+                "#{sLevel} " + std::to_string(level), "#{Interface:LevelUpAttributes}" };
+        };
+        ui.mLevelup.mAdvance = [&world](std::span<const ESM::Attribute::AttributeID> choices) {
+            return MWWorld::advanceOblivionPlayerLevel(world, choices);
+        };
         ui.mScriptedMenuUnlock = false;
         ui.mRestRequiresChargen = false;
         ui.mEncumbranceMessage = "#{sOverEncumbered}";

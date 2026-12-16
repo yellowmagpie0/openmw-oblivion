@@ -30,6 +30,7 @@ class GameBoundaryTest(unittest.TestCase):
                      'mwsound/constants.hpp', 'mwsound/soundmanagerimp.cpp', 'mwsound/soundmanagerimp.hpp',
                      'mwmechanics/actors.cpp', 'mwmechanics/actors.hpp', 'mwmechanics/actorqueries.hpp',
                      'mwmechanics/actorupdate.hpp', 'mwmechanics/actoravoidance.hpp',
+                     'mwgui/levelupdialog.cpp', 'mwgui/leveluprules.hpp',
                      'mwgui/statswatcher.cpp', 'mwgui/quickkeyresources.hpp', 'mwgui/quickkeysmenu.cpp', 'mwgui/itemwidget.cpp',
                      'mwbase/windowmanager.hpp', 'mwgui/windowmanagerimp.cpp', 'mwgui/windowmanagerimp.hpp',
                      'mwstate/statemanagerimp.cpp', 'mwstate/statemanagerimp.hpp'):
