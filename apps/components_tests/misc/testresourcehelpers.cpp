@@ -1,3 +1,4 @@
+#include <games/oblivion/boot/resourcepaths.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <components/testing/util.hpp>
 
@@ -105,8 +106,10 @@ namespace Misc::ResourceHelpers
         {
             constexpr VFS::Path::NormalizedView source("weapons/ironlongsword.dds");
             constexpr VFS::Path::NormalizedView oblivion("textures/menus/icons/weapons/ironlongsword.dds");
-            const std::unique_ptr<const VFS::Manager> vfs
+            const auto vfs
                 = TestingOpenMW::createTestVFS({ { oblivion, nullptr } });
+            EXPECT_EQ(correctIconPath(source, *vfs), "icons/weapons/ironlongsword.dds");
+            vfs->setResourceFallbacks(Oblivion::resourceFallbacks());
             EXPECT_EQ(correctIconPath(source, *vfs), oblivion);
         }
 
@@ -114,11 +117,13 @@ namespace Misc::ResourceHelpers
         {
             constexpr VFS::Path::NormalizedView source("icons/clutter/repairhammer.tga");
             constexpr VFS::Path::NormalizedView oblivion("textures/menus/icons/clutter/repairhammer.dds");
-            const std::unique_ptr<const VFS::Manager> oblivionVfs
+            const auto oblivionVfs
                 = TestingOpenMW::createTestVFS({ { oblivion, nullptr } });
+            oblivionVfs->setResourceFallbacks(Oblivion::resourceFallbacks());
             EXPECT_EQ(correctIconPath(source, *oblivionVfs), oblivion);
 
-            const std::unique_ptr<const VFS::Manager> empty = TestingOpenMW::createTestVFS({});
+            const auto empty = TestingOpenMW::createTestVFS({});
+            empty->setResourceFallbacks(Oblivion::resourceFallbacks());
             EXPECT_EQ(correctIconPath(source, *empty), "icons/clutter/repairhammer.dds");
         }
 
@@ -176,7 +181,8 @@ namespace Misc::ResourceHelpers
                 "textures/architecture/imperialcity/icinterior/ictowerrosette01.tga");
             constexpr VFS::Path::NormalizedView replacement(
                 "textures/architecture/imperialcity/icinterior/ictowerrosetter01.dds");
-            const std::unique_ptr<const VFS::Manager> vfs = TestingOpenMW::createTestVFS({ { replacement, nullptr } });
+            const auto vfs = TestingOpenMW::createTestVFS({ { replacement, nullptr } });
+            vfs->setResourceFallbacks(Oblivion::resourceFallbacks());
             EXPECT_EQ(correctTexturePath(original, *vfs), replacement);
         }
 
@@ -184,8 +190,9 @@ namespace Misc::ResourceHelpers
         {
             constexpr VFS::Path::NormalizedView original("textures/dungeons/sewers/sewerfloor02.dds");
             constexpr VFS::Path::NormalizedView replacement("textures/dungeons/sewers/sewerfloor01.dds");
-            const std::unique_ptr<const VFS::Manager> vfs
+            const auto vfs
                 = TestingOpenMW::createTestVFS({ { original, nullptr }, { replacement, nullptr } });
+            vfs->setResourceFallbacks(Oblivion::resourceFallbacks());
             EXPECT_EQ(correctTexturePath(original, *vfs), original);
         }
 
@@ -194,10 +201,14 @@ namespace Misc::ResourceHelpers
             constexpr VFS::Path::NormalizedView original("textures/facegen/ears/human/earshuman.dds");
             constexpr VFS::Path::NormalizedView native("textures/characters/imperial/earshuman.dds");
             const auto nativeOnly = TestingOpenMW::createTestVFS({ { native, nullptr } });
+            EXPECT_EQ(correctTexturePath(original, *nativeOnly), original);
+            nativeOnly->setResourceFallbacks(Oblivion::resourceFallbacks());
             EXPECT_EQ(correctTexturePath(original, *nativeOnly), native);
             const auto replacement = TestingOpenMW::createTestVFS({ { original, nullptr }, { native, nullptr } });
+            replacement->setResourceFallbacks(Oblivion::resourceFallbacks());
             EXPECT_EQ(correctTexturePath(original, *replacement), original);
             const auto absent = TestingOpenMW::createTestVFS({});
+            absent->setResourceFallbacks(Oblivion::resourceFallbacks());
             EXPECT_EQ(correctTexturePath(original, *absent), original);
         }
 
@@ -205,7 +216,8 @@ namespace Misc::ResourceHelpers
         {
             constexpr VFS::Path::NormalizedView original("textures/architecture/kvatch/kvatchwood01..dds");
             constexpr VFS::Path::NormalizedView replacement("textures/architecture/kvatch/kvatchwood01.dds");
-            const std::unique_ptr<const VFS::Manager> vfs = TestingOpenMW::createTestVFS({ { replacement, nullptr } });
+            const auto vfs = TestingOpenMW::createTestVFS({ { replacement, nullptr } });
+            vfs->setResourceFallbacks(Oblivion::resourceFallbacks());
             EXPECT_EQ(correctTexturePath(original, *vfs), replacement);
         }
 

@@ -101,6 +101,8 @@ add_library(oblivion-resources STATIC
     scripts/localluascripts.hpp
     boot/archives.cpp
     boot/archives.hpp
+    boot/resourcepaths.cpp
+    boot/resourcepaths.hpp
     ui/oblivionui.cpp
     ui/oblivionui.hpp
 )

@@ -1,3 +1,4 @@
+#include "resourcepaths.hpp"
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/scripts/luarules.hpp>
@@ -98,6 +99,7 @@ namespace Oblivion
             mClock.emplace(SDL_GetTicks(), Settings::physics().mOblivionFixedSubstep,
                 Settings::physics().mOblivionChaseDeltaMult,
                 static_cast<std::uint32_t>(Settings::physics().mOblivionUpdateType.get()));
+            vfs.setResourceFallbacks(Oblivion::resourceFallbacks());
             vfs.addArchive(Resource::makeOblivionUiArchive(vfs));
         }
 

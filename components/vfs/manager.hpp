@@ -34,6 +34,16 @@ namespace VFS
     class Manager
     {
     public:
+        struct ResourceFallbacks
+        {
+            Path::Normalized (*mMissingTexture)(Path::Normalized, const Manager&) = nullptr;
+            std::optional<Path::Normalized> (*mPreferredIcon)(Path::NormalizedView, const Manager&) = nullptr;
+        };
+
+        // Configure once before resource workers start. Archive rebuilds retain the same session.
+        void setResourceFallbacks(ResourceFallbacks paths) { mFallbacks = paths; }
+        const ResourceFallbacks& resourceFallbacks() const { return mFallbacks; }
+
         Manager();
 
         ~Manager();
@@ -88,6 +98,7 @@ namespace VFS
     private:
         std::vector<std::unique_ptr<Archive>> mArchives;
 
+        ResourceFallbacks mFallbacks;
         FileMap mIndex;
 
         inline Files::IStreamPtr findNormalized(std::string_view normalizedPath) const;
