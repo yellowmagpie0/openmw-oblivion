@@ -81,7 +81,7 @@ The executable links <code>openmw-lib</code>, which uses <code>components</code>
 <h2>Where the fork diverged</h2>
 <p>At the fork point, <code>ESMStore</code> already read ESM4 records. Keep that support. At the start of this migration, <code>Engine</code> called ObScript directly. The shared <code>MWBase</code> interfaces now omit Oblivion services. The concrete world, renderer and physics still contain game rules.</p>
 <figure>
-<div class="bar"><code>worldimp.cpp</code><i style="--w:100%;--now:14.1%"></i><b>9,459 → 1,330</b></div>
+<div class="bar"><code>worldimp.cpp</code><i style="--w:100%;--now:4.9%"></i><b>9,459 → 466</b></div>
 <div class="bar"><code>character.cpp</code><i style="--w:31.7%;--now:1.05%"></i><b>2,995 → 99</b></div>
 <div class="bar"><code>animation.cpp</code><i style="--w:29.6%;--now:11.35%"></i><b>2,801 → 1,074</b></div>
 <div class="bar"><code>mtphysics.cpp</code><i style="--w:23.4%;--now:7.78%"></i><b>2,210 → 736</b></div>
@@ -95,7 +95,7 @@ Keep <code>Engine</code> in charge of frame order and manager lifetimes, with <c
 <div class="box green"><small>Implemented · engine.cpp</small>Engine → Session::runScripts(…)<br>Selected implementation calls its own script manager directly.</div>
 </div>
 <p class="note">The default implementation runs local then global scripts. The Oblivion session gets the script manager from the current world. The shared world interface no longer declares <code>runOblivionScripts</code>.</p>
-<footer><span>Base f38591bc73 · 9af2040337 → b153236c43</span><span>git diff --numstat --no-renames</span></footer>
+<footer><span>Base f38591bc73 · 9af2040337 → e40fb9b173</span><span>git diff --numstat --no-renames</span></footer>
 </article>
 <article>
 <header><span>OpenMW / Architecture proposal</span><span>02 &nbsp; Runtime and migration</span></header>
@@ -119,11 +119,11 @@ Frame::updateAi · Frame::Avoidance</pre></div>
 <thead><tr><th>Keep in OpenMW</th><th>Moved to games/oblivion/</th><th>Still in shared code</th></tr></thead>
 <tbody>
 <tr><td><b>Engine</b> · frame order, manager lifetimes and header detection</td><td><code>boot/</code> Archives, HDR, intro, timing and class selection</td><td>Profile names and options</td></tr>
-<tr><td><b>World</b> · cells, records, Ptr registry and save slots</td><td><code>world/</code> Runtime storage, player and phases. <code>state/</code> Save codec, capture and restore</td><td>Concrete World exposes service access and form identity</td></tr>
-<tr><td><b>Mechanics</b> · object handles, class registry and actor loop</td><td><code>mechanics/</code> AI, attacks, rest. <code>classes/</code> Interactive records</td><td>Actor values, combat state, item rules and spell queries</td></tr>
+<tr><td><b>World</b> · cells, records, Ptr registry and save slots</td><td><code>world/</code> Runtime, references, travel and inventory. <code>state/</code> Save codec, capture and restore</td><td>Concrete World exposes service access and form identity</td></tr>
+<tr><td><b>Mechanics</b> · object handles, class registry and actor loop</td><td><code>mechanics/</code> AI, combat, spells and skills. <code>classes/</code> Actors and items</td><td>Shared stats and inventory data, component formulas</td></tr>
 <tr><td><b>Scene</b> · NIF decoding, collision queries and scheduling</td><td><code>scene/</code> NPC and player views, poses, controllers and ragdoll saves</td><td>Animation bindings, contact handling and body lifetimes</td></tr>
-<tr><td><b>Scripts</b> · Lua registration, event queues and scripting phases</td><td><code>scripts/</code> Host and commands. <code>obscript/</code> Compiler and VM</td><td>Inventory and activation hooks used by the host</td></tr>
-<tr><td><b>Presentation</b> · widgets, input routing and playback</td><td><code>ui/</code> Dialogue, journal, locks, wait rules. <code>input/</code> Controls. <code>audio/</code> Music and regions</td><td>Trading, other menus, weather and animation sounds</td></tr>
+<tr><td><b>Scripts</b> · Lua registration, event queues and scripting phases</td><td><code>scripts/</code> Host and commands. <code>obscript/</code> Compiler and VM</td><td>Script and package interfaces</td></tr>
+<tr><td><b>Presentation</b> · widgets, input routing and playback</td><td><code>ui/</code> Dialogue, journal, trade, spells. <code>input/</code> Controls. <code>audio/</code> Music and regions</td><td>Other menus, weather and animation sounds</td></tr>
 </tbody></table>
 <h2>How to make the next merge smaller</h2>
 <ol>

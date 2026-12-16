@@ -90,6 +90,15 @@ without losing a running game. Check a busy scene for frame regressions.
   furniture, idle sequences, body preparation and physical save codec.
   The inspector and the runtime share AI condition evaluation.
 
+- Through `e40fb9b173`, the module owns combat services, actor values,
+  levelled records, ownership, item rules, spell queries, interaction,
+  training, travel and merchant transactions. Shared stores apply selected
+  rules for stack identity, staged equipment events and restore projection.
+  The default ESM4 NPC and light classes match the fork point. Visibility
+  checks read one flag bound when the combat service is published or swapped.
+  No game-specific source files remain in the engine class, mechanics or
+  world directories. The concrete World header still declares game methods.
+
 ## Local evidence
 
 Paths below are relative to `build/oblivion-compat/module-boundary/`.
@@ -119,6 +128,11 @@ Paths below are relative to `build/oblivion-compat/module-boundary/`.
 | `6f011c7ca5` | Standalone checks passed. Combined inspector link failed on the condition table. Fixed in `906f2f1855`. | `state-work/build/oblivion-compat/module-boundary/frame-05/combined/engine-build.log` |
 | `906f2f1855` | With the game disabled, the inspector audited 9,992 units in Steam Oblivion.esm with zero frontend failures. | `state-work/build/oblivion-compat/module-boundary/frame-06/inspector-audit.json` |
 | `906f2f1855` | Both standalone Balmora runs, profile rejection, 3,373 component, 2,484 engine and 154 editor cases passed. Inventories retained from `bbb3c55686`. | `state-work/build/oblivion-compat/module-boundary/frame-06/{combined,editor}/` |
+| `e564717dfe` | ASan and UBSan passed all 3,373 component and 2,483 engine cases. Exact engine inventory matched the normal build. | `sanitize-frame-03/`, `asan-frame-03/` |
+| `b153236c43` | Standalone profile rejection and two Balmora runs. Combined 3,373 component, 2,484 engine and 154 editor cases with unchanged inventories. | `state-work/build/oblivion-compat/module-boundary/frame-07/` |
+| `b153236c43` | All 32 example and 14 Steam Lua cases, save recovery, Balmora crowd and magic (health 25 → 72.86, magicka 100 → 87), audio, quest restart and lock cancellation passed. Mechanics median/p95 in ms, standalone 0.653/0.852 and combined 0.634/0.814. Concurrent builds limit timing comparisons. | `state-work/build/oblivion-compat/module-boundary/frame-07-game-*` |
+| `b153236c43` | Dar-Ma, jumping, sewer new game, character menus and activation passed. Balmora saved hour 9.19 → 10.23. Niben Bay completed one hour and saved. | `state-work/build/oblivion-compat/module-boundary/frame-07-{course.log,extra-*,wait,isles-wait}/` |
+| `4a45421067` | Python passed 659 cases. ASan and UBSan passed all 3,373 component cases. | `python-frame-08/`, `sanitize-frame-08/` |
 
 All cases in the earlier `snap-01` and `editor-02` XML inventories were
 present in the final normal run. A diff against `9af2040337` adds eleven
@@ -176,10 +190,9 @@ delay and the engine test harness changed through this checkpoint.
 
 ## Remaining work
 
-Compare the standalone and combined builds, test inventories, both games
-and sanitizer results after the renderer changes. Remaining shared policy
-includes actor values, spell queries, inventory and activation, some menus,
-physics and component rules. Move those with their consumers and retire
-the corresponding World methods. The [map](MODULE-BOUNDARY.html) tracks
-the boundary. A standalone link only detects dependencies on absent
-implementations.
+Verify both builds after the combat and inventory move, including full
+inventories, both games and sanitizers. Close the remaining gaps in
+projectile visuals, menus, renderer, physics and component rules. Narrow
+the concrete World header as the remaining state moves. The
+[map](MODULE-BOUNDARY.html) tracks the boundary. A standalone link only
+detects dependencies on absent implementations.
