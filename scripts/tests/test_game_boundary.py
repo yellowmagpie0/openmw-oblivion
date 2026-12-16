@@ -58,6 +58,11 @@ class GameBoundaryTest(unittest.TestCase):
                 source = (BASE[0] / name).read_text(encoding='utf-8')
                 self.assertNotRegex(source, r'(?i)oblivion|ESM4::|REC_T4ST|ObScript')
 
+    def test_engine_interfaces_do_not_expose_game_services(self):
+        for path in (BASE[0] / 'mwbase').glob('*.hpp'):
+            with self.subTest(source=path.name):
+                self.assertNotRegex(path.read_text(encoding='utf-8'), r'(?i)oblivion|ESM4::|ObScript')
+
     def test_scene_uses_format_records_without_game_services(self):
         for name in ('scene.cpp', 'scene.hpp', 'scenerules.hpp'):
             with self.subTest(source=name):

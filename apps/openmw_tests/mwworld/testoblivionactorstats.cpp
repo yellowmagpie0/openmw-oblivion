@@ -1,3 +1,4 @@
+#include <apps/openmw/mwphysics/knockbackview.hpp>
 #include <games/oblivion/scripts/luarules.hpp>
 #include <gtest/gtest.h>
 #include <bit>
@@ -7846,7 +7847,12 @@ namespace
         restarted.cancelActorActions(source);
         EXPECT_EQ(restarted.actorKnockback(victim), pulse);
         auto step = pulse; ESM4::advanceNativeKnockback(step, .25f);
+        EXPECT_FALSE(MWPhysics::KnockbackView{}.read(ptrs[1]));
+        EXPECT_EQ(restarted.knockbackView({}).read(ptrs[1]), pulse);
         ASSERT_TRUE(restarted.syncActorKnockback(victim, pulse, step));
+        // A worker can finish after another effect has changed the live pulse.
+        restarted.knockbackView({}).publish(ptrs[1], pulse, {});
+        EXPECT_EQ(restarted.knockbackView({}).read(ptrs[1]), step);
         EXPECT_FALSE(restarted.syncActorKnockback(victim, pulse, {}));
         EXPECT_EQ(restarted.actorKnockback(victim), step);
         const auto next = restarted.allocateAction(source);

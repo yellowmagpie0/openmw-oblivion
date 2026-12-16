@@ -1,3 +1,4 @@
+#include <games/oblivion/world/playerstate.hpp>
 #include <apps/openmw/mwlua/luarules.hpp>
 #include <apps/openmw/mwworld/contentsetup.hpp>
 #include <apps/openmw/mwworld/scenerules.hpp>
@@ -118,4 +119,42 @@ TEST(GameSession, LuaCacheAndWorldUseTheSameStatBindings)
     const auto game = OMW::makeSession(ESM::GameProfile::Oblivion);
     ASSERT_NE(game->luaRules().mBindings, nullptr);
     EXPECT_EQ(game->luaRules().mBindings, game->contentSetup().mBindings);
+}
+
+TEST(GameSession, PlayerRequestsAndCharacterChoicesBelongToOneSimulation)
+{
+    const auto base = OMW::makeSession(ESM::GameProfile::Morrowind)->contentSetup();
+    EXPECT_EQ(base.mClassRules, nullptr);
+    EXPECT_EQ(base.mPlayerActions, nullptr);
+    EXPECT_EQ(base.mKnockback, nullptr);
+    EXPECT_EQ(base.mCreatePlayerSession, nullptr);
+
+    const auto game = OMW::makeSession(ESM::GameProfile::Oblivion)->contentSetup();
+    ASSERT_NE(game.mClassRules, nullptr);
+    ASSERT_NE(game.mPlayerActions, nullptr);
+    ASSERT_NE(game.mKnockback, nullptr);
+    ASSERT_NE(game.mCreatePlayerSession, nullptr);
+    auto retained = game.mCreatePlayerSession();
+    auto incoming = game.mCreatePlayerSession();
+    auto* live = dynamic_cast<Oblivion::PlayerState*>(retained.get());
+    auto* next = dynamic_cast<Oblivion::PlayerState*>(incoming.get());
+    ASSERT_NE(live, nullptr);
+    ASSERT_NE(next, nullptr);
+
+    retained->nameChanged();
+    live->requestJump();
+    live->requestCast();
+    EXPECT_FALSE(next->consumeJumpRequest());
+    EXPECT_FALSE(next->consumeCastRequest());
+    EXPECT_EQ(next->getCharacterGenerationFlags(), 0);
+    EXPECT_TRUE(live->consumeJumpRequest());
+    EXPECT_FALSE(live->consumeJumpRequest());
+    retained->discardRequests();
+    EXPECT_FALSE(live->consumeCastRequest());
+    retained->reviewCompleted();
+    EXPECT_EQ(live->getCharacterGenerationFlags(), 0x11);
+    live->requestJump();
+    retained->clear();
+    EXPECT_FALSE(live->consumeJumpRequest());
+    EXPECT_EQ(live->getCharacterGenerationFlags(), 0);
 }
