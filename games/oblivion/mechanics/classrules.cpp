@@ -1,3 +1,4 @@
+#include "../classes/items.hpp"
 #include <games/oblivion/world/playerstate.hpp>
 #include <apps/openmw/mwworld/legacydeathmarker.hpp>
 #include "classrules.hpp"
@@ -82,6 +83,7 @@ namespace Oblivion
                     &static_cast<MWWorld::World&>(world));
                 return definition && definition->mQuestItem;
             },
+            .mItems = &Oblivion::itemRules(),
             .mConsume = [](MWBase::World& world, const MWWorld::Ptr& item, const MWWorld::Ptr& actor) {
                 if (!item.isEmpty() && item.getClass().getType() == ESM::REC_INGR)
                     return MWWorld::consumeOblivionIngredient(world, item, actor);

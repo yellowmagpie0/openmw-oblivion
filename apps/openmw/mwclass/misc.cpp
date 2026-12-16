@@ -1,4 +1,5 @@
 #include "misc.hpp"
+#include "itemrules.hpp"
 
 #include <MyGUI_TextIterator.h>
 #include <MyGUI_UString.h>
@@ -17,10 +18,7 @@
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/manualref.hpp"
 #include "../mwworld/nullaction.hpp"
-#include "../mwworld/oblivionmiscconsumables.hpp"
 #include "../mwworld/worldmodel.hpp"
-#include "../mwworld/worldimp.hpp"
-#include "../mwworld/oblivioninteraction.hpp"
 
 #include "../mwgui/tooltips.hpp"
 
@@ -158,12 +156,12 @@ namespace MWClass
 
         std::string text;
 
-        auto* world = MWBase::Environment::get().getWorldOrNull();
-        const bool nativeStone = world && MWWorld::isOblivionWelkyndItem(*world, ptr);
+        const auto labels = itemRules().mUseInterfaceLabels;
+        const bool localized = labels && labels(ptr);
         text += MWGui::ToolTips::getWeightString(getWeight(ptr),
-            nativeStone ? "#{Interface:Weight}" : "#{sWeight}");
+            localized ? "#{Interface:Weight}" : "#{sWeight}");
         if (!gold && !(ref->mBase->mData.mFlags & ESM::Miscellaneous::Key))
-            text += MWGui::ToolTips::getValueString(getValue(ptr), nativeStone ? "#{Interface:Value}" : "#{sValue}");
+            text += MWGui::ToolTips::getValueString(getValue(ptr), localized ? "#{Interface:Value}" : "#{sValue}");
 
         if (MWBase::Environment::get().getWindowManager()->getFullHelp())
         {
@@ -238,8 +236,8 @@ namespace MWClass
 
     std::unique_ptr<MWWorld::Action> Miscellaneous::use(const MWWorld::Ptr& ptr, bool force) const
     {
-        if (auto* world = MWBase::Environment::get().getWorldOrNull())
-            if (auto action = MWWorld::createOblivionMiscConsumableUse(*world, ptr)) return action;
+        if (const auto useItem = itemRules().mUse)
+            if (auto action = useItem(ptr)) return action;
         if (isSoulGem(ptr))
             return std::make_unique<MWWorld::ActionSoulgem>(ptr);
 
@@ -256,14 +254,7 @@ namespace MWClass
     float Miscellaneous::getWeight(const MWWorld::ConstPtr& ptr) const
     {
         const MWWorld::LiveCellRef<ESM::Miscellaneous>* ref = ptr.get<ESM::Miscellaneous>();
-        if (ref->mBase->mId.getIf<ESM::FormId>())
-            if (const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull()))
-            {
-                if (ref->mBase->mData.mFlags & ESM::Miscellaneous::Key)
-                    return world->oblivionKeyWeight(*ref->mBase);
-                return MWWorld::oblivionQuestItemWeight(*world, ref->mBase->mId, ref->mBase->mData.mWeight);
-            }
-        return ref->mBase->mData.mWeight;
+        return itemWeight(ptr, ref->mBase->mId, ref->mBase->mData.mWeight);
     }
 
     bool Miscellaneous::isKey(const MWWorld::ConstPtr& ptr) const

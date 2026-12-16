@@ -1,4 +1,5 @@
 #include "potion.hpp"
+#include "itemrules.hpp"
 
 #include <MyGUI_TextIterator.h>
 #include <MyGUI_UString.h>
@@ -12,7 +13,6 @@
 #include "../mwworld/actionapply.hpp"
 #include "../mwworld/cellstore.hpp"
 #include "../mwworld/ptr.hpp"
-#include "../mwworld/oblivioncombatmagic.hpp"
 
 #include "../mwgui/tooltips.hpp"
 
@@ -101,14 +101,11 @@ namespace MWClass
         text += "\n#{sWeight}: " + MWGui::ToolTips::toString(ref->mBase->mData.mWeight);
         text += MWGui::ToolTips::getValueString(getValue(ptr), "#{sValue}");
 
-        auto* world = MWBase::Environment::get().getWorldOrNull();
-        if (world && world->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (const auto describe = itemRules().mText)
         {
-            const auto description = MWWorld::describeOblivionPotion(*world, ptr);
-            if (!description.empty())
+            if (auto description = describe(ptr, ref->mBase->mData.mWeight, getValue(ptr)))
             {
-                info.text = MWGui::ToolTips::getWeightString(ref->mBase->mData.mWeight, "#{Interface:Weight}")
-                    + MWGui::ToolTips::getValueString(getValue(ptr), "#{Interface:Value}") + "\n" + description;
+                info.text = std::move(*description);
                 info.isPotion = true;
                 if (MWBase::Environment::get().getWindowManager()->getFullHelp())
                 {

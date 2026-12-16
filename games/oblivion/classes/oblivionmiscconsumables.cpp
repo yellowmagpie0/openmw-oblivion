@@ -1,19 +1,19 @@
-#include "oblivionroles.hpp"
+#include <apps/openmw/mwworld/oblivionroles.hpp>
 #include "oblivionmiscconsumables.hpp"
 
-#include "action.hpp"
-#include "class.hpp"
-#include "esmstore.hpp"
-#include "inventorystore.hpp"
-#include "oblivionactorstats.hpp"
-#include "worldimp.hpp"
-#include "worldmodel.hpp"
+#include <apps/openmw/mwworld/action.hpp>
+#include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/esmstore.hpp>
+#include <apps/openmw/mwworld/inventorystore.hpp>
+#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
+#include <apps/openmw/mwworld/worldmodel.hpp>
 
-#include "../mwbase/environment.hpp"
-#include "../mwbase/luamanager.hpp"
-#include "../mwbase/windowmanager.hpp"
-#include "../mwmechanics/creaturestats.hpp"
-#include "../mwmechanics/oblivioncombat.hpp"
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/luamanager.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
+#include <apps/openmw/mwmechanics/creaturestats.hpp>
+#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 
 #include <components/debug/debuglog.hpp>
 #include <components/esm3/loadgmst.hpp>

@@ -12,6 +12,8 @@ namespace MWClass
     // so the selected rules belong to the world rather than the NPC class.
     enum class CharacterChange { Rebuild, Race, Class, BirthSign };
 
+    struct ItemRules;
+
     struct ActorRules
     {
         // Stage before publishing custom data. Restore the actor view only once
@@ -27,6 +29,7 @@ namespace MWClass
         float (*mPlayerEncumbrance)(MWBase::World&);
         float (*mPlayerArmor)(MWBase::World&, const MWWorld::Ptr&);
         bool (*mQuestItem)(MWBase::World&, const MWWorld::Ptr&);
+        const ItemRules* mItems = nullptr;
         bool (*mConsume)(MWBase::World&, const MWWorld::Ptr& item, const MWWorld::Ptr& actor);
     };
 }

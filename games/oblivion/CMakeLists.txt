@@ -102,6 +102,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         world/oblivionweapondrop.hpp
         scene/oblivionmeleeprojection.cpp
         scene/oblivionmeleeprojection.hpp
+        classes/items.cpp
+        classes/items.hpp
         classes/classes.cpp
         classes/classes.hpp
         classes/esm4furniture.cpp
@@ -125,6 +127,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         scene/oblivioneffectshader.hpp
         scene/oblivionattachment.cpp
         scene/oblivionattachment.hpp
+        classes/oblivionmiscconsumables.cpp
+        classes/oblivionmiscconsumables.hpp
         scene/rules.cpp
         scene/focus.cpp
         scene/oblivionragdoll.cpp

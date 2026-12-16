@@ -1,4 +1,5 @@
 #include "clothing.hpp"
+#include "itemrules.hpp"
 
 #include <MyGUI_TextIterator.h>
 #include <MyGUI_UString.h>
@@ -16,9 +17,7 @@
 #include "../mwworld/cellstore.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/inventorystore.hpp"
-#include "../mwworld/oblivioninteraction.hpp"
 #include "../mwworld/ptr.hpp"
-#include "../mwworld/worldimp.hpp"
 
 #include "../mwgui/tooltips.hpp"
 
@@ -283,9 +282,6 @@ namespace MWClass
     float Clothing::getWeight(const MWWorld::ConstPtr& ptr) const
     {
         const MWWorld::LiveCellRef<ESM::Clothing>* ref = ptr.get<ESM::Clothing>();
-        if (ref->mBase->mId.getIf<ESM::FormId>())
-            if (const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull()))
-                return MWWorld::oblivionQuestItemWeight(*world, ref->mBase->mId, ref->mBase->mData.mWeight);
-        return ref->mBase->mData.mWeight;
+        return itemWeight(ptr, ref->mBase->mId, ref->mBase->mData.mWeight);
     }
 }

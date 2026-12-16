@@ -2,7 +2,7 @@
 #include "apps/openmw/mwworld/esmstore.hpp"
 #include "apps/openmw/mwworld/oblivioncombatmagic.hpp"
 #include "apps/openmw/mwworld/oblivionlevelled.hpp"
-#include "apps/openmw/mwworld/oblivionmiscconsumables.hpp"
+#include "games/oblivion/classes/oblivionmiscconsumables.hpp"
 
 #include <components/esm4/common.hpp>
 #include <components/esm4/ability.hpp>

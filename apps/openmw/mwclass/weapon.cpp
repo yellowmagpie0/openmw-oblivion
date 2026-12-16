@@ -1,4 +1,5 @@
 #include "weapon.hpp"
+#include "itemrules.hpp"
 
 #include <MyGUI_TextIterator.h>
 #include <MyGUI_UString.h>
@@ -17,9 +18,7 @@
 #include "../mwworld/cellstore.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/inventorystore.hpp"
-#include "../mwworld/oblivioninteraction.hpp"
 #include "../mwworld/ptr.hpp"
-#include "../mwworld/worldimp.hpp"
 
 #include "../mwmechanics/weapontype.hpp"
 
@@ -156,10 +155,10 @@ namespace MWClass
 
         const MWWorld::ESMStore& store = *MWBase::Environment::get().getESMStore();
 
-        const bool native = MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion;
+        const bool fallbackLabels = itemRules().mFallbackLabels;
         const auto label = [&](std::string_view setting, std::string_view fallback) {
             const auto* value = store.get<ESM::GameSetting>().search(setting);
-            if (native && (!value || value->mValue.getType() != ESM::VT_String))
+            if (fallbackLabels && (!value || value->mValue.getType() != ESM::VT_String))
                 return "#{Interface:" + std::string(fallback) + "}";
             return "#{" + std::string(setting) + "}";
         };
@@ -351,9 +350,6 @@ namespace MWClass
     float Weapon::getWeight(const MWWorld::ConstPtr& ptr) const
     {
         const MWWorld::LiveCellRef<ESM::Weapon>* ref = ptr.get<ESM::Weapon>();
-        if (ref->mBase->mId.getIf<ESM::FormId>())
-            if (const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull()))
-                return MWWorld::oblivionQuestItemWeight(*world, ref->mBase->mId, ref->mBase->mData.mWeight);
-        return ref->mBase->mData.mWeight;
+        return itemWeight(ptr, ref->mBase->mId, ref->mBase->mData.mWeight);
     }
 }

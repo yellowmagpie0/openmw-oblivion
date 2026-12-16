@@ -4,6 +4,7 @@
 #include <apps/openmw/mwworld/globals.hpp>
 #include <apps/openmw/mwworld/playeractions.hpp>
 #include <apps/openmw/mwclass/actorrules.hpp>
+#include <apps/openmw/mwclass/itemrules.hpp>
 #include <apps/openmw/mwworld/scenerules.hpp>
 #include <apps/openmw/mwinput/inputrules.hpp>
 #include <apps/openmw/mwsound/constants.hpp>
@@ -137,6 +138,25 @@ TEST(GameSession, LoadedContentOwnsCalendarAliasesEntryMarkersAndInventoryRules)
     EXPECT_NE(game.mClassRules->mSavedInventory, nullptr);
     EXPECT_NE(game.mClassRules->mAfterActorCreated, nullptr);
     EXPECT_NE(game.mClassRules->mQuestItem, nullptr);
+}
+
+TEST(GameSession, PlayerViewsAndItemRulesAreSelectedWithContent)
+{
+    const auto base = OMW::makeSession(ESM::GameProfile::Morrowind)->contentSetup();
+    const auto game = OMW::makeSession(ESM::GameProfile::Oblivion)->contentSetup();
+    EXPECT_EQ(base.mClassRules, nullptr);
+    EXPECT_EQ(base.mScene, nullptr);
+    ASSERT_NE(game.mScene, nullptr);
+    EXPECT_NE(game.mScene->mConfigureObjects, nullptr);
+    EXPECT_NE(game.mScene->mConfigureCamera, nullptr);
+    ASSERT_NE(game.mClassRules, nullptr);
+    ASSERT_NE(game.mClassRules->mItems, nullptr);
+    const auto& items = *game.mClassRules->mItems;
+    EXPECT_NE(items.mText, nullptr);
+    EXPECT_NE(items.mUse, nullptr);
+    EXPECT_NE(items.mWeight, nullptr);
+    EXPECT_FALSE(items.mRequireIngredientEffect);
+    EXPECT_TRUE(MWClass::ItemRules{}.mRequireIngredientEffect);
 }
 
 TEST(GameSession, LuaCacheAndWorldUseTheSameStatBindings)

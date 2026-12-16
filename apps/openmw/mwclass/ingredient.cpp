@@ -1,4 +1,5 @@
 #include "ingredient.hpp"
+#include "itemrules.hpp"
 
 #include <MyGUI_TextIterator.h>
 #include <MyGUI_UString.h>
@@ -11,7 +12,6 @@
 #include "../mwbase/world.hpp"
 
 #include "../mwworld/actioneat.hpp"
-#include "../mwworld/oblivioncombatmagic.hpp"
 #include "../mwworld/cellstore.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/nullaction.hpp"
@@ -72,7 +72,7 @@ namespace MWClass
 
     std::unique_ptr<MWWorld::Action> Ingredient::use(const MWWorld::Ptr& ptr, bool force) const
     {
-        if (MWBase::Environment::get().getWorld()->getGameProfile() != ESM::GameProfile::Oblivion
+        if (itemRules().mRequireIngredientEffect
             && ptr.get<ESM::Ingredient>()->mBase->mData.mEffectID[0].empty())
             return std::make_unique<MWWorld::NullAction>();
         std::unique_ptr<MWWorld::Action> action = std::make_unique<MWWorld::ActionEat>(ptr);
@@ -121,15 +121,13 @@ namespace MWClass
             info.extra += MWGui::ToolTips::getMiscString(ref->mBase->mScript.getRefIdString(), "Script");
         }
 
-        auto world = MWBase::Environment::get().getWorld();
-        if (world->getGameProfile() == ESM::GameProfile::Oblivion)
-        {
-            info.text = MWGui::ToolTips::getWeightString(ref->mBase->mData.mWeight, "#{Interface:Weight}")
-                + MWGui::ToolTips::getValueString(ref->mBase->mData.mValue, "#{Interface:Value}")
-                + MWWorld::describeOblivionIngredient(*world, ptr);
-            info.isIngredient = true;
-            return info;
-        }
+        if (const auto describe = itemRules().mText)
+            if (auto description = describe(ptr, ref->mBase->mData.mWeight, ref->mBase->mData.mValue))
+            {
+                info.text = std::move(*description);
+                info.isIngredient = true;
+                return info;
+            }
 
         MWWorld::Ptr player = MWBase::Environment::get().getWorld()->getPlayerPtr();
         float alchemySkill = player.getClass().getSkill(player, ESM::Skill::Alchemy);
