@@ -8,6 +8,7 @@
 **/
 
 #include <memory>
+#include <span>
 #include <vector>
 
 #include <osg/ref_ptr>
@@ -135,8 +136,18 @@ namespace MWGui
             Files::ConfigurationManager& cfgMgr);
         virtual ~WindowManager();
 
-        using JournalFactory = std::unique_ptr<GameJournal> (*)();
-        void setJournalFactory(JournalFactory factory) { mJournalFactory = factory; }
+        struct GameWindows
+        {
+            std::unique_ptr<GameJournal> (*mCreateJournal)() = nullptr;
+            bool mScriptedMenuUnlock = true;
+            bool mRestRequiresChargen = true;
+            std::string_view mEncumbranceMessage = "#{sNotifyMessage59}";
+            std::span<const std::string_view> mInterfaceLabels;
+            const std::string& (*mSpellName)(const MWWorld::ESMStore&, const ESM::RefId&) = nullptr;
+            bool (*mHasSpell)(const MWWorld::ESMStore&, const ESM::RefId&) = nullptr;
+            int (*mItemCharge)(const MWWorld::ESMStore&, const MWWorld::Ptr&) = nullptr;
+        };
+        void configure(GameWindows windows) { mGameWindows = windows; }
 
         class RetainedRuntime
         {
@@ -545,7 +556,7 @@ namespace MWGui
             std::unique_ptr<KeyboardNavigation> mKeyboardNavigation;
             Misc::ScopeGuarded<std::vector<ScheduledMessageBox>> mScheduledMessageBoxes;
         };
-        JournalFactory mJournalFactory = nullptr;
+        GameWindows mGameWindows;
         std::unique_ptr<Runtime> mRuntime;
         RetainedRuntime::Data* mRetainedRuntime = nullptr;
         bool mPlayingVideo = false;

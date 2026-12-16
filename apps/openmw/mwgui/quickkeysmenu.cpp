@@ -1,11 +1,6 @@
 #include "quickkeysmenu.hpp"
 #include "quickkeyresources.hpp"
 
-#include <set>
-#include <components/esm4/runtimestate.hpp>
-#include "../mwworld/oblivioninventoryidentity.hpp"
-#include "../mwworld/oblivionprofileservices.hpp"
-
 #include <algorithm>
 
 #include <MyGUI_Button.h>

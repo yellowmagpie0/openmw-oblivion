@@ -1,5 +1,8 @@
 #include "session.hpp"
 #include "../ui/oblivionjournalwindow.hpp"
+#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <components/esm4/loadbook.hpp>
+#include <components/esm4/loadspel.hpp>
 #include "../ui/oblivionlockpick.hpp"
 #include <apps/openmw/mwgui/windowmanagerimp.hpp>
 #include "archives.hpp"
@@ -62,9 +65,30 @@ namespace Oblivion
                 windows.showBlockingModal(dialog, [&] { return !dialog.result(); });
                 return dialog.result().value_or(MWWorld::LockpickResult{});
             });
-            windows.setJournalFactory([]() -> std::unique_ptr<MWGui::GameJournal> {
+            static constexpr std::string_view labels[] = {
+                "sArmorRating", "sCondition", "sLight", "sMedium", "sHeavy", "sWeight", "sValue"
+            };
+            MWGui::WindowManager::GameWindows ui;
+            ui.mCreateJournal = []() -> std::unique_ptr<MWGui::GameJournal> {
                 return std::make_unique<MWGui::OblivionJournalWindow>();
-            });
+            };
+            ui.mScriptedMenuUnlock = false;
+            ui.mRestRequiresChargen = false;
+            ui.mEncumbranceMessage = "#{sOverEncumbered}";
+            ui.mInterfaceLabels = labels;
+            ui.mSpellName = [](const MWWorld::ESMStore& store, const ESM::RefId& id) -> const std::string& {
+                return store.get<ESM4::Spell>().find(id)->mFullName;
+            };
+            ui.mHasSpell = [](const MWWorld::ESMStore& store, const ESM::RefId& id) {
+                return store.get<ESM4::Spell>().search(id) != nullptr;
+            };
+            ui.mItemCharge = [](const MWWorld::ESMStore& store, const MWWorld::Ptr& item) {
+                const auto* book = item.isEmpty() ? nullptr : store.get<ESM4::Book>().search(item.getCellRef().getRefId());
+                if (!book || !MWWorld::supportsOblivionScrollCast(store, *book))
+                    throw std::invalid_argument("unsupported native selected magic item");
+                return 100;
+            };
+            windows.configure(ui);
         }
 
         void configureViewer(osgViewer::Viewer& viewer) override

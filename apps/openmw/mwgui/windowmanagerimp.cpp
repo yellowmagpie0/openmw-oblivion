@@ -1,6 +1,4 @@
 #include "windowmanagerimp.hpp"
-#include "../mwworld/oblivioncombatmagic.hpp"
-#include <components/esm4/loadbook.hpp>
 
 #include <algorithm>
 #include <cassert>
@@ -507,9 +505,9 @@ namespace MWGui
         mRuntime->mWindows.push_back(std::move(console));
         trackWindow(mRuntime->mConsole, makeConsoleWindowSettingValues());
 
-        if (mJournalFactory)
+        if (mGameWindows.mCreateJournal)
         {
-            auto journal = mJournalFactory();
+            auto journal = mGameWindows.mCreateJournal();
             mRuntime->mGameJournal = journal.get();
             mRuntime->mGuiModeStates[GM_Journal] = GuiModeState(journal.get());
             mRuntime->mWindows.push_back(std::move(journal));
@@ -706,13 +704,10 @@ namespace MWGui
         requireMutableRuntime();
         if (newgame)
         {
-            // Morrowind's chargen scripts unlock these windows individually.
-            // Oblivion's tutorial uses player controls instead and never issues
-            // those menu-unlock commands.
-            if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-                allow(GW_ALL);
-            else
+            if (mGameWindows.mScriptedMenuUnlock)
                 disallowAll();
+            else
+                allow(GW_ALL);
 
             mRuntime->mStatsWatcher->removeListener(mRuntime->mCharGen.get());
             mRuntime->mCharGen = std::make_unique<CharacterCreation>(mViewer->getSceneData()->asGroup(), mResourceSystem);
@@ -1269,10 +1264,7 @@ namespace MWGui
             && (playerControls->mMovement != 0 || playerControls->mSideMovement != 0 || playerControls->mJump);
         if (mRuntime->mMessageBoxManager && triedToMove && playerCls.getEncumbrance(player) > playerCls.getCapacity(player))
         {
-            const std::string_view message = MWBase::Environment::get().getWorld()->getGameProfile()
-                    == ESM::GameProfile::Oblivion
-                ? "#{sOverEncumbered}"
-                : "#{sNotifyMessage59}";
+            const std::string_view message = mGameWindows.mEncumbranceMessage;
             const auto& msgboxs = mRuntime->mMessageBoxManager->getActiveMessageBoxes();
             auto it
                 = std::find_if(msgboxs.begin(), msgboxs.end(), [message](const std::unique_ptr<MWGui::MessageBox>& msgbox) {
@@ -1484,14 +1476,8 @@ namespace MWGui
                 result = setting->mValue.getString();
             else
             {
-                // Inventory tooltips share TES3 setting tags. Oblivion doesn't
-                // define these labels, so resolve them in the interface locale.
-                constexpr std::string_view itemLabels[] = {
-                    "sArmorRating", "sCondition", "sLight", "sMedium", "sHeavy", "sWeight", "sValue"
-                };
-                const auto* world = MWBase::Environment::get().getWorldOrNull();
-                if (world && world->getGameProfile() == ESM::GameProfile::Oblivion
-                    && std::ranges::find(itemLabels, tagView) != std::end(itemLabels))
+                const auto labels = mGameWindows.mInterfaceLabels;
+                if (MWBase::Environment::get().getWorldOrNull() && std::ranges::find(labels, tagView) != labels.end())
                 {
                     result = l10nManager.getMessage("Interface", tagView.substr(1));
                     return;
@@ -1766,33 +1752,23 @@ namespace MWGui
         mRuntime->mSelectedEnchantItem = MWWorld::Ptr();
         mRuntime->mHud->setSelectedSpell(spellId, successChancePercent);
 
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-            mRuntime->mSpellWindow->setTitle(mStore->get<ESM4::Spell>().find(spellId)->mFullName);
-        else
-            mRuntime->mSpellWindow->setTitle(mStore->get<ESM::Spell>().find(spellId)->mName);
+        mRuntime->mSpellWindow->setTitle(mGameWindows.mSpellName
+            ? mGameWindows.mSpellName(*mStore, spellId)
+            : mStore->get<ESM::Spell>().find(spellId)->mName);
     }
 
     void WindowManager::setSelectedEnchantItem(const MWWorld::Ptr& item)
     {
-        auto world = MWBase::Environment::get().getWorld();
-        if (world->getGameProfile() == ESM::GameProfile::Oblivion)
+        int chargePercent;
+        if (mGameWindows.mItemCharge)
+            chargePercent = mGameWindows.mItemCharge(*mStore, item);
+        else
         {
-            const auto* book = item.isEmpty() ? nullptr
-                : mStore->get<ESM4::Book>().search(item.getCellRef().getRefId());
-            if (!book || !MWWorld::supportsOblivionScrollCast(*mStore, *book))
-                throw std::invalid_argument("unsupported native selected magic item");
-            mRuntime->mSelectedEnchantItem = item;
-            mRuntime->mSelectedSpell = {};
-            mRuntime->mHud->setSelectedEnchantItem(item, 100);
-            mRuntime->mSpellWindow->setTitle(item.getClass().getName(item));
-            return;
+            const auto* ench = mStore->get<ESM::Enchantment>().find(item.getClass().getEnchantment(item));
+            chargePercent = static_cast<int>(item.getCellRef().getNormalizedEnchantmentCharge(*ench) * 100);
         }
-
         mRuntime->mSelectedEnchantItem = item;
         mRuntime->mSelectedSpell = ESM::RefId();
-        const ESM::Enchantment* ench = mStore->get<ESM::Enchantment>().find(item.getClass().getEnchantment(item));
-
-        int chargePercent = static_cast<int>(item.getCellRef().getNormalizedEnchantmentCharge(*ench) * 100);
         mRuntime->mHud->setSelectedEnchantItem(item, chargePercent);
         mRuntime->mSpellWindow->setTitle(item.getClass().getName(item));
     }
@@ -2042,10 +2018,8 @@ namespace MWGui
 
     bool WindowManager::getRestEnabled()
     {
-        // TES4 uses the native control and wait-eligibility gates. Its
-        // character creation does not set the TES3 chargenstate global.
-        if (mRuntime->mRestAllowed == false
-            && (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
+        if (!mRuntime->mRestAllowed
+            && (!mGameWindows.mRestRequiresChargen
                 || MWBase::Environment::get().getWorld()->getGlobalFloat(MWWorld::Globals::sCharGenState) == -1))
             mRuntime->mRestAllowed = true;
         return mRuntime->mRestAllowed;
@@ -2310,8 +2284,8 @@ namespace MWGui
         {
             reader.getSubNameIs("ID__");
             ESM::RefId spell = reader.getRefId();
-            if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
-                ? mStore->get<ESM4::Spell>().search(spell) != nullptr : mStore->get<ESM::Spell>().search(spell) != nullptr)
+            if (mGameWindows.mHasSpell ? mGameWindows.mHasSpell(*mStore, spell)
+                                      : mStore->get<ESM::Spell>().search(spell) != nullptr)
                 mRuntime->mSelectedSpell = spell;
         }
         else if (type == ESM::REC_MARK)
