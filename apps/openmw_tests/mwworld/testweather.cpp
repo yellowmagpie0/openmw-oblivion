@@ -324,23 +324,23 @@ namespace MWWorld
             native.mData.mSunGlare = 153;
             native.mData.mClassification = ESM4::Weather::Classification_Rainy;
 
-            const Weather weather(native, 7);
+            const Weather weather(Weather::Source{ native }, 7);
             EXPECT_EQ(weather.mId, ESM::RefId(native.mId));
             EXPECT_EQ(weather.mScriptId, 7);
             EXPECT_EQ(weather.mName, "TestRain");
             EXPECT_EQ(weather.mCloudTexture, "textures/Sky\\CloudsLower.dds");
-            EXPECT_TRUE(weather.mUseExactFog);
-            EXPECT_FLOAT_EQ(weather.mFogNear.getDayValue(), 100.f);
-            EXPECT_FLOAT_EQ(weather.mFogFar.getDayValue(), 2000.f);
-            EXPECT_FLOAT_EQ(weather.mFogNear.getNightValue(), 300.f);
-            EXPECT_FLOAT_EQ(weather.mFogFar.getNightValue(), 1200.f);
+            EXPECT_TRUE(weather.mClimate->mUseExactFog);
+            EXPECT_FLOAT_EQ(weather.mClimate->mFogNear.getDayValue(), 100.f);
+            EXPECT_FLOAT_EQ(weather.mClimate->mFogFar.getDayValue(), 2000.f);
+            EXPECT_FLOAT_EQ(weather.mClimate->mFogNear.getNightValue(), 300.f);
+            EXPECT_FLOAT_EQ(weather.mClimate->mFogFar.getNightValue(), 1200.f);
             EXPECT_FLOAT_EQ(weather.transitionDelta(), 51.f / 255.f);
             EXPECT_FLOAT_EQ(weather.mGlareView, 153.f / 255.f);
             EXPECT_FALSE(weather.mRainEffect.empty());
             EXPECT_TRUE(weather.mParticleEffect.empty());
 
             native.mData.mClassification = ESM4::Weather::Classification_Snow;
-            const Weather snow(native, 8);
+            const Weather snow(Weather::Source{ native }, 8);
             EXPECT_TRUE(snow.mRainEffect.empty());
             EXPECT_FALSE(snow.mParticleEffect.empty());
         }
@@ -351,7 +351,7 @@ namespace MWWorld
             ESM4::Weather record{};
             record.mData.mLightningFrequency = 255; // Shipped Clear, Cloudy, Fog, Rain and Snow.
             record.mSounds = { { { 1, 0 }, 2 }, { { 2, 0 }, 1 }, { { 0, 0 }, 3 } };
-            Weather weather(record, 0);
+            Weather weather(Weather::Source{ record }, 0);
             const auto rng = fixture.mWorld.getPrng();
             EXPECT_TRUE(weather.mThunderSoundID.empty());
             EXPECT_EQ(weather.calculateThunder(1.f, 60.f, false), 0.f);
@@ -368,7 +368,7 @@ namespace MWWorld
             record.mData.mLightningBeginFadeIn = 255;
             record.mData.mLightningEndFadeOut = 128;
             record.mSounds = { { { 1, 0 }, 3 }, { { 2, 0 }, 2 } };
-            Weather weather(record, 0);
+            Weather weather(Weather::Source{ record }, 0);
             ASSERT_EQ(weather.mThunderSoundID, (std::vector<ESM::RefId>{ ESM::FormId{ 1, 0 } }));
             EXPECT_EQ(weather.calculateThunder(0.99f, 60.f, false), 0.f);
             EXPECT_GT(weather.calculateThunder(1.f, 60.f, false), 0.f);
@@ -376,7 +376,7 @@ namespace MWWorld
             EXPECT_GT(weather.calculateThunder(0.75f, 60.f, false, true), 0.f);
 
             record.mData.mLightningFrequency = 0;
-            Weather disabled(record, 0);
+            Weather disabled(Weather::Source{ record }, 0);
             EXPECT_EQ(disabled.calculateThunder(1.f, 60.f, false), 0.f);
         }
 
@@ -390,41 +390,41 @@ namespace MWWorld
             record.mColors[ESM4::Weather::Color_CloudsLower][1] = 0x000000ff;
             record.mColors[ESM4::Weather::Color_CloudsUpper][1] = 0x00ff0000;
             record.mColors[ESM4::Weather::Color_Horizon][1] = 0x0000ff00;
-            const Weather both(record, 0);
+            const Weather both(Weather::Source{ record }, 0);
             EXPECT_EQ(both.mCloudTexture, "textures/sky/lower.dds");
-            EXPECT_EQ(both.mUpperCloudTexture, "textures/sky/upper.dds");
-            EXPECT_EQ(both.mCloudColor.getDayValue(), osg::Vec4f(1, 0, 0, 0));
-            EXPECT_EQ(both.mUpperCloudColor.getDayValue(), osg::Vec4f(0, 0, 1, 0));
-            EXPECT_EQ(both.mHorizonColor.getDayValue(), osg::Vec4f(0, 1, 0, 0));
+            EXPECT_EQ(both.mClimate->mUpperCloudTexture, "textures/sky/upper.dds");
+            EXPECT_EQ(both.mClimate->mCloudColor.getDayValue(), osg::Vec4f(1, 0, 0, 0));
+            EXPECT_EQ(both.mClimate->mUpperCloudColor.getDayValue(), osg::Vec4f(0, 0, 1, 0));
+            EXPECT_EQ(both.mClimate->mHorizonColor.getDayValue(), osg::Vec4f(0, 1, 0, 0));
             EXPECT_FLOAT_EQ(both.mCloudSpeed, 0.2f);
-            EXPECT_FLOAT_EQ(both.mUpperCloudSpeed, 0.6f);
+            EXPECT_FLOAT_EQ(both.mClimate->mUpperCloudSpeed, 0.6f);
 
             record.mLowerCloudTexture.clear();
-            const Weather single(record, 0);
-            EXPECT_EQ(single.mCloudTexture, both.mUpperCloudTexture);
-            EXPECT_TRUE(single.mUpperCloudTexture.empty());
-            EXPECT_EQ(single.mCloudColor.getDayValue(), both.mUpperCloudColor.getDayValue());
-            EXPECT_FLOAT_EQ(single.mCloudSpeed, both.mUpperCloudSpeed);
+            const Weather single(Weather::Source{ record }, 0);
+            EXPECT_EQ(single.mCloudTexture, both.mClimate->mUpperCloudTexture);
+            EXPECT_TRUE(single.mClimate->mUpperCloudTexture.empty());
+            EXPECT_EQ(single.mClimate->mCloudColor.getDayValue(), both.mClimate->mUpperCloudColor.getDayValue());
+            EXPECT_FLOAT_EQ(single.mCloudSpeed, both.mClimate->mUpperCloudSpeed);
         }
 
         TEST(MWWorldWeatherTest, oblivionLightingLoadsWeatherHdrAndFallsBackForEmptyRecords)
         {
             ESM4::Weather native{};
-            const Weather defaults(native, 0);
-            EXPECT_EQ(defaults.mHdrLighting.mBloom, osg::Vec4f(0.35f, 1.5f, 4.f, 2.f));
-            EXPECT_EQ(defaults.mHdrLighting.mExposure, osg::Vec4f(1.2f, 1.f, 0.7f, 1.3f));
+            const Weather defaults(Weather::Source{ native }, 0);
+            EXPECT_EQ(defaults.mClimate->mHdrLighting.mBloom, osg::Vec4f(0.35f, 1.5f, 4.f, 2.f));
+            EXPECT_EQ(defaults.mClimate->mHdrLighting.mExposure, osg::Vec4f(1.2f, 1.f, 0.7f, 1.3f));
 
             native.mHdr.mValues = { 0.5f, 8.f, 3.f, 1.f, 1.2f, 1.1f, 2.f, 0.275f, 1.f, 0.f, 0.f, 0.6f, 1.f, 1.f };
-            const Weather rainy(native, 1);
-            EXPECT_EQ(rainy.mHdrLighting.mBloom, osg::Vec4f(0.275f, 2.f, 8.f, 3.f));
-            EXPECT_EQ(rainy.mHdrLighting.mExposure, osg::Vec4f(1.2f, 1.1f, 0.5f, 0.6f));
+            const Weather rainy(Weather::Source{ native }, 1);
+            EXPECT_EQ(rainy.mClimate->mHdrLighting.mBloom, osg::Vec4f(0.275f, 2.f, 8.f, 3.f));
+            EXPECT_EQ(rainy.mClimate->mHdrLighting.mExposure, osg::Vec4f(1.2f, 1.1f, 0.5f, 0.6f));
         }
 
         TEST(MWWorldWeatherTest, atmosphereBlendsFogAndLightingAndClearsTheSecondLayer)
         {
             ESM4::Weather record{};
-            Weather first(record, 0);
-            Weather second(record, 1);
+            Weather::Climate first(record);
+            Weather::Climate second(record);
             first.mFogNear = { 100.f, 100.f, 100.f, 100.f };
             second.mFogNear = { 300.f, 300.f, 300.f, 300.f };
             first.mUpperCloudTexture = "a";

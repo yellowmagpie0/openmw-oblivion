@@ -30,12 +30,6 @@ namespace ESM
     class ESMReader;
 }
 
-namespace ESM4
-{
-    struct Climate;
-    struct Weather;
-}
-
 namespace MWRender
 {
     class RenderingManager;
@@ -153,18 +147,11 @@ namespace MWWorld
 
         Weather(const ESM::RefId id, const int scriptId, const std::string& name, float stormWindSpeed, float rainSpeed,
             float dlFactor, float dlOffset, const std::string& particleEffect);
-        Weather(const ESM4::Weather& weather, int scriptId);
 
         ESM::RefId mId;
         int mScriptId;
         std::string mName;
         std::string mCloudTexture;
-        std::string mUpperCloudTexture;
-        float mUpperCloudSpeed = 0.f;
-        TimeOfDayInterpolator<osg::Vec4f> mCloudColor{ {}, {}, {}, {} };
-        TimeOfDayInterpolator<osg::Vec4f> mUpperCloudColor{ {}, {}, {}, {} };
-        TimeOfDayInterpolator<osg::Vec4f> mLowerSkyColor{ {}, {}, {}, {} };
-        TimeOfDayInterpolator<osg::Vec4f> mHorizonColor{ {}, {}, {}, {} };
 
         // Sky (atmosphere) color
         TimeOfDayInterpolator<osg::Vec4f> mSkyColor;
@@ -177,9 +164,6 @@ namespace MWWorld
 
         // Fog depth/density
         TimeOfDayInterpolator<float> mLandFogDepth;
-        TimeOfDayInterpolator<float> mFogNear{ 0.f, 0.f, 0.f, 0.f };
-        TimeOfDayInterpolator<float> mFogFar{ 0.f, 0.f, 0.f, 0.f };
-        bool mUseExactFog = false;
 
         // Color modulation for the sun itself during sunset
         osg::Vec4f mSunDiscSunsetColor;
@@ -189,8 +173,6 @@ namespace MWWorld
 
         // Cloud animation speed multiplier
         float mCloudSpeed;
-
-        MWRender::HdrLighting mHdrLighting;
 
         // Value between 0 and 1, defines the strength of the sun glare effect.
         // Also appears to modify how visible the sun, moons, and stars are for various weather effects.
@@ -246,8 +228,6 @@ namespace MWWorld
 
         float mCloudsMaximumPercent;
 
-        std::uint8_t mNativeClassification = 0;
-
         // Note: For Weather Blight, there is a "Disease Chance" (=0.1) setting. But according to MWSFD this feature
         // is broken in the vanilla game and was disabled.
 
@@ -268,6 +248,12 @@ namespace MWWorld
 
         void flashDecrement(const float elapsedSeconds);
         void lightningAndThunder(void);
+
+    public:
+        struct Source;
+        struct Climate;
+        Weather(Source source, int scriptId);
+        std::shared_ptr<const Climate> mClimate;
     };
 
     /// A class for storing a region's weather.

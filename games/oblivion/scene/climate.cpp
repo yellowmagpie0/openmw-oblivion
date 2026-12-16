@@ -58,6 +58,17 @@ namespace MWWorld
 
     namespace
     {
+        TimeOfDayInterpolator<float> fogDepth(const ESM4::Weather& weather)
+        {
+            const auto depth = [](float start, float end) {
+                return end > 0.f ? std::clamp(1.f - start / end, 0.f, 1.f) : 0.f;
+            };
+            const auto& fog = weather.mFog;
+            const float day = depth(fog.mDayNear, fog.mDayFar);
+            const float night = depth(fog.mNightNear, fog.mNightFar);
+            return { day, day, night, night };
+        }
+
         TimeOfDayInterpolator<osg::Vec4f> skyColors(const ESM4::Weather& weather, ESM4::Weather::ColorType type)
         {
             const auto& colors = weather.mColors[type];
@@ -73,13 +84,8 @@ namespace MWWorld
         }
     }
 
-    Weather::Weather(const ESM4::Weather& weather, int scriptId)
-        : mId(weather.mId)
-        , mScriptId(scriptId)
-        , mName(weather.mEditorId.empty() ? weather.mId.toString() : weather.mEditorId)
-        , mCloudTexture(cloudTexturePath(
-              weather.mLowerCloudTexture.empty() ? weather.mUpperCloudTexture : weather.mLowerCloudTexture))
-        , mUpperCloudTexture(
+    Weather::Climate::Climate(const ESM4::Weather& weather)
+        : mUpperCloudTexture(
               weather.mLowerCloudTexture.empty() ? std::string{} : cloudTexturePath(weather.mUpperCloudTexture))
         , mUpperCloudSpeed(static_cast<float>(weather.mData.mUpperCloudSpeed) / 255.f)
         , mCloudColor(skyColors(weather,
@@ -87,55 +93,9 @@ namespace MWWorld
         , mUpperCloudColor(skyColors(weather, ESM4::Weather::Color_CloudsUpper))
         , mLowerSkyColor(skyColors(weather, ESM4::Weather::Color_SkyLower))
         , mHorizonColor(skyColors(weather, ESM4::Weather::Color_Horizon))
-        , mSkyColor(skyColors(weather, ESM4::Weather::Color_SkyUpper))
-        , mFogColor(skyColors(weather, ESM4::Weather::Color_Fog))
-        , mAmbientColor(skyColors(weather, ESM4::Weather::Color_Ambient))
-        , mSunColor(skyColors(weather, ESM4::Weather::Color_Sunlight))
-        , mLandFogDepth(weather.mFog.mDayFar > 0.f
-                  ? std::clamp(1.f - weather.mFog.mDayNear / weather.mFog.mDayFar, 0.f, 1.f)
-                  : 0.f,
-              weather.mFog.mDayFar > 0.f
-                  ? std::clamp(1.f - weather.mFog.mDayNear / weather.mFog.mDayFar, 0.f, 1.f)
-                  : 0.f,
-              weather.mFog.mNightFar > 0.f
-                  ? std::clamp(1.f - weather.mFog.mNightNear / weather.mFog.mNightFar, 0.f, 1.f)
-                  : 0.f,
-              weather.mFog.mNightFar > 0.f
-                  ? std::clamp(1.f - weather.mFog.mNightNear / weather.mFog.mNightFar, 0.f, 1.f)
-                  : 0.f)
         , mFogNear(weather.mFog.mDayNear, weather.mFog.mDayNear, weather.mFog.mNightNear, weather.mFog.mNightNear)
         , mFogFar(weather.mFog.mDayFar, weather.mFog.mDayFar, weather.mFog.mNightFar, weather.mFog.mNightFar)
         , mUseExactFog(true)
-        , mSunDiscSunsetColor(SceneUtil::colourFromRGBA(weather.mColors[ESM4::Weather::Color_Sun][2]))
-        , mWindSpeed(static_cast<float>(weather.mData.mWindSpeed) / 255.f)
-        , mCloudSpeed(static_cast<float>(weather.mLowerCloudTexture.empty() ? weather.mData.mUpperCloudSpeed
-                                                                           : weather.mData.mLowerCloudSpeed)
-              / 255.f)
-        , mGlareView(static_cast<float>(weather.mData.mSunGlare) / 255.f)
-        , mThunderSoundID()
-        , mIsStorm(weather.mData.mWindSpeed >= 128)
-        , mRainSpeed(1000.f)
-        , mRainEntranceSpeed(0.1f)
-        , mRainMaxRaindrops(750)
-        , mRainDiameter(1200.f)
-        , mRainThreshold(static_cast<float>(weather.mData.mPrecipitationBeginFadeIn) / 255.f)
-        , mRainMinHeight(200.f)
-        , mRainMaxHeight(700.f)
-        , mParticleEffect((weather.mData.mClassification & ESM4::Weather::Classification_Snow) != 0
-                  ? Misc::ResourceHelpers::correctMeshPath(weather.mModel.empty()
-                            ? VFS::Path::Normalized(Settings::models().mWeathersnow.get().value())
-                            : weather.mModel.getNormalized())
-                        .value()
-                  : "")
-        , mRainEffect((weather.mData.mClassification & ESM4::Weather::Classification_Rainy) != 0 ? "native" : "")
-        , mStormDirection(Weather::defaultDirection())
-        , mCloudsMaximumPercent(1.f)
-        , mTransitionDelta(std::max(0.005f, static_cast<float>(weather.mData.mTransitionDelta) / 255.f))
-        , mThunderFrequency(0.f)
-        , mThunderThreshold(0.999f * weather.mData.mLightningBeginFadeIn / 255.f)
-        , mThunderFadeOutThreshold(0.999f * (255 - weather.mData.mLightningEndFadeOut) / 255.f)
-        , mFlashDecrement(4.f)
-        , mFlashBrightness(0.f)
     {
         // Exterior INI defaults for missing or incomplete HNAM records.
         mHdrLighting.mBloom.set(0.35f, 1.5f, 4.f, 2.f);
@@ -147,6 +107,54 @@ namespace MWWorld
             mHdrLighting.mExposure.set(hdr[4], hdr[5], hdr[0], hdr[11]);
         }
         mNativeClassification = weather.mData.mClassification;
+    }
+
+    Weather::Weather(Source source, int scriptId)
+        : mId(source.mRecord.mId)
+        , mScriptId(scriptId)
+        , mName(source.mRecord.mEditorId.empty() ? source.mRecord.mId.toString() : source.mRecord.mEditorId)
+        , mCloudTexture(cloudTexturePath(source.mRecord.mLowerCloudTexture.empty()
+                  ? source.mRecord.mUpperCloudTexture
+                  : source.mRecord.mLowerCloudTexture))
+        , mSkyColor(skyColors(source.mRecord, ESM4::Weather::Color_SkyUpper))
+        , mFogColor(skyColors(source.mRecord, ESM4::Weather::Color_Fog))
+        , mAmbientColor(skyColors(source.mRecord, ESM4::Weather::Color_Ambient))
+        , mSunColor(skyColors(source.mRecord, ESM4::Weather::Color_Sunlight))
+        , mLandFogDepth(fogDepth(source.mRecord))
+        , mSunDiscSunsetColor(SceneUtil::colourFromRGBA(source.mRecord.mColors[ESM4::Weather::Color_Sun][2]))
+        , mWindSpeed(static_cast<float>(source.mRecord.mData.mWindSpeed) / 255.f)
+        , mCloudSpeed(static_cast<float>(source.mRecord.mLowerCloudTexture.empty()
+                  ? source.mRecord.mData.mUpperCloudSpeed
+                  : source.mRecord.mData.mLowerCloudSpeed)
+              / 255.f)
+        , mGlareView(static_cast<float>(source.mRecord.mData.mSunGlare) / 255.f)
+        , mThunderSoundID()
+        , mIsStorm(source.mRecord.mData.mWindSpeed >= 128)
+        , mRainSpeed(1000.f)
+        , mRainEntranceSpeed(0.1f)
+        , mRainMaxRaindrops(750)
+        , mRainDiameter(1200.f)
+        , mRainThreshold(static_cast<float>(source.mRecord.mData.mPrecipitationBeginFadeIn) / 255.f)
+        , mRainMinHeight(200.f)
+        , mRainMaxHeight(700.f)
+        , mParticleEffect((source.mRecord.mData.mClassification & ESM4::Weather::Classification_Snow) != 0
+                  ? Misc::ResourceHelpers::correctMeshPath(source.mRecord.mModel.empty()
+                            ? VFS::Path::Normalized(Settings::models().mWeathersnow.get().value())
+                            : source.mRecord.mModel.getNormalized())
+                        .value()
+                  : "")
+        , mRainEffect((source.mRecord.mData.mClassification & ESM4::Weather::Classification_Rainy) != 0 ? "native" : "")
+        , mStormDirection(Weather::defaultDirection())
+        , mCloudsMaximumPercent(1.f)
+        , mTransitionDelta(std::max(0.005f, static_cast<float>(source.mRecord.mData.mTransitionDelta) / 255.f))
+        , mThunderFrequency(0.f)
+        , mThunderThreshold(0.999f * source.mRecord.mData.mLightningBeginFadeIn / 255.f)
+        , mThunderFadeOutThreshold(0.999f * (255 - source.mRecord.mData.mLightningEndFadeOut) / 255.f)
+        , mFlashDecrement(4.f)
+        , mFlashBrightness(0.f)
+        , mClimate(std::make_shared<Climate>(source.mRecord))
+    {
+        const auto& weather = source.mRecord;
         const float defaultEnd = std::max(1.f, Settings::fog().mDistantLandFogEnd.get());
         const float defaultStart = Settings::fog().mDistantLandFogStart.get();
         const float start = weather.mFog.mDayNear;
@@ -236,19 +244,19 @@ namespace MWWorld
         Log(Debug::Info) << "M10 weather override released: environment=" << mManager.mCurrentRegion;
     }
 
-    void sampleAtmosphere(MWRender::Atmosphere& result, const Weather& current, const Weather* next, float factor,
-        float hour, const TimeOfDaySettings& settings)
+    void sampleAtmosphere(MWRender::Atmosphere& result, const Weather::Climate& current, const Weather::Climate* next,
+        float factor, float hour, const TimeOfDaySettings& settings)
     {
         const auto sample = [&](auto field, const std::string& type) {
             const auto value = (current.*field).getValue(hour, settings, type);
             return next ? lerp(value, (next->*field).getValue(hour, settings, type), factor) : value;
         };
-        result.mCloudColor = sample(&Weather::mCloudColor, "Sky");
-        result.mUpperCloudColor = sample(&Weather::mUpperCloudColor, "Sky");
-        result.mLowerSkyColor = sample(&Weather::mLowerSkyColor, "Sky");
-        result.mHorizonColor = sample(&Weather::mHorizonColor, "Sky");
-        result.mFogNear = sample(&Weather::mFogNear, "Fog");
-        result.mFogFar = sample(&Weather::mFogFar, "Fog");
+        result.mCloudColor = sample(&Weather::Climate::mCloudColor, "Sky");
+        result.mUpperCloudColor = sample(&Weather::Climate::mUpperCloudColor, "Sky");
+        result.mLowerSkyColor = sample(&Weather::Climate::mLowerSkyColor, "Sky");
+        result.mHorizonColor = sample(&Weather::Climate::mHorizonColor, "Sky");
+        result.mFogNear = sample(&Weather::Climate::mFogNear, "Fog");
+        result.mFogFar = sample(&Weather::Climate::mFogFar, "Fog");
         result.mUseExactFog = current.mUseExactFog && (!next || next->mUseExactFog);
         result.mUpperCloudTexture = current.mUpperCloudTexture;
         if (next)
@@ -279,7 +287,8 @@ namespace MWWorld
             self.mWeatherSettings.reserve(store.get<ESM4::Weather>().getSize());
             for (const ESM4::Weather& weather : store.get<ESM4::Weather>())
             {
-                self.mWeatherSettings.emplace_back(weather, static_cast<int>(self.mWeatherSettings.size()));
+                self.mWeatherSettings.emplace_back(
+                    Weather::Source{ weather }, static_cast<int>(self.mWeatherSettings.size()));
                 const auto key = store.get<ESM4::Weather>().findFormKey(ESM::RefId(weather.mId));
                 if (!key)
                     throw std::runtime_error("Native weather lacks a stable content identity");
@@ -402,7 +411,8 @@ namespace MWWorld
         static osg::Vec4f lighting(WeatherManager& self, float hour, MWRender::RenderingManager& rendering)
         {
             auto& result = self.mResult;
-            sampleAtmosphere(result.mAtmosphere, self.getWeather(), self.getNextWeather(),
+            const Weather* next = self.getNextWeather();
+            sampleAtmosphere(result.mAtmosphere, *self.getWeather().mClimate, next ? next->mClimate.get() : nullptr,
                 1.f - self.getTransitionFactor(), hour, self.mTimeSettings);
             auto sunlight = result.mSunColor;
             const auto& hdr = result.mAtmosphere.mHdrLighting;

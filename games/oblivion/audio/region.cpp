@@ -5,7 +5,7 @@
 #include <apps/openmw/mwsound/regionsoundselector.hpp>
 #include <apps/openmw/mwworld/cell.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
-#include <apps/openmw/mwworld/weather.hpp>
+#include <games/oblivion/scene/climate.hpp>
 #include <components/esm4/loadregn.hpp>
 #include <components/misc/rng.hpp>
 
@@ -19,7 +19,7 @@ namespace Oblivion
         const ESM4::Region* region = store->get<ESM4::Region>().search(cell.getRegion());
         if (region == nullptr)
             return {};
-        const std::uint8_t classification = MWBase::Environment::get().getWorld()->getCurrentWeather().mNativeClassification;
+        const std::uint8_t classification = MWWorld::weatherClassification(MWBase::Environment::get().getWorld()->getCurrentWeather());
         const std::uint32_t weatherFlag = regionWeatherMask(classification);
         for (const ESM4::Region::RegionSound& sound : region->mSounds)
         {

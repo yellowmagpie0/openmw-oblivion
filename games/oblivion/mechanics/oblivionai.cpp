@@ -2414,7 +2414,7 @@ namespace MWMechanics
             }
             if (function == "IsRaining" || function == "IsSnowing" || function == "IsPleasant")
             {
-                const std::uint32_t classification = mWorld.getCurrentWeather().mNativeClassification;
+                const std::uint32_t classification = MWWorld::weatherClassification(mWorld.getCurrentWeather());
                 const std::uint32_t flag = function == "IsRaining" ? ESM4::Weather::Classification_Rainy
                     : function == "IsSnowing" ? ESM4::Weather::Classification_Snow
                                                : ESM4::Weather::Classification_Pleasant;
@@ -2772,7 +2772,7 @@ namespace MWMechanics
                     }
                     case 62: case 75: case 266: case 267:
                     {
-                        const auto flags = mWorld.getCurrentWeather().mNativeClassification;
+                        const auto flags = MWWorld::weatherClassification(mWorld.getCurrentWeather());
                         const auto mask = condition.mFunction == 62 ? ESM4::Weather::Classification_Rainy
                             : condition.mFunction == 75 ? ESM4::Weather::Classification_Snow
                             : condition.mFunction == 266 ? ESM4::Weather::Classification_Pleasant
@@ -3299,12 +3299,12 @@ namespace MWMechanics
                 return value(MWWorld::Game::isInCombat(mWorld, actorKey(subjectPtr)).value_or(false) ? 1.0 : 0.0);
             }
             if (function == "IsRaining")
-                return value((mWorld.getCurrentWeather().mNativeClassification & ESM4::Weather::Classification_Rainy)
+                return value((MWWorld::weatherClassification(mWorld.getCurrentWeather()) & ESM4::Weather::Classification_Rainy)
                         != 0
                     ? 1.0
                     : 0.0);
             if (function == "IsSnowing")
-                return value((mWorld.getCurrentWeather().mNativeClassification & ESM4::Weather::Classification_Snow)
+                return value((MWWorld::weatherClassification(mWorld.getCurrentWeather()) & ESM4::Weather::Classification_Snow)
                         != 0
                     ? 1.0
                     : 0.0);
@@ -3435,7 +3435,7 @@ namespace MWMechanics
             if (function == "GetPCFame")
                 return value(playerNpcStats() == nullptr ? 0.0 : playerNpcStats()->getReputation());
             if (function == "IsPleasant")
-                return value((mWorld.getCurrentWeather().mNativeClassification & ESM4::Weather::Classification_Pleasant)
+                return value((MWWorld::weatherClassification(mWorld.getCurrentWeather()) & ESM4::Weather::Classification_Pleasant)
                         != 0
                     ? 1.0
                     : 0.0);
