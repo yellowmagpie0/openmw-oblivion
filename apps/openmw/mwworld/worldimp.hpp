@@ -99,6 +99,7 @@ namespace ESM4
     struct RuntimeInventoryItem;
     struct RuntimeReferenceState;
     struct RuntimeActorDeathEvent;
+    struct RuntimeActorRagdoll;
     struct RuntimeLooseWeapon;
     struct RuntimePlayerFurniture;
     struct RuntimeState;
@@ -128,6 +129,7 @@ namespace ToUTF8
 namespace MWPhysics
 {
     class Object;
+    class PhysicsSystem;
 }
 
 namespace MWMechanics
