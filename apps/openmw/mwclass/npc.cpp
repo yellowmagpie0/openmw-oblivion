@@ -1,4 +1,5 @@
 ﻿#include "npc.hpp"
+#include "npcfaction.hpp"
 
 #include <MyGUI_TextIterator.h>
 #include <MyGUI_UString.h>
@@ -111,64 +112,11 @@ namespace
         return i + 1.f;
     }
 
-    struct NpcFactionSettings
-    {
-        std::optional<int> mFaction;
-        std::optional<int> mLevel;
-    };
-
-    NpcFactionSettings& npcFactionSettings()
-    {
-        static NpcFactionSettings settings;
-        return settings;
-    }
-
-    int checkedNpcFactionReputation(int factionModifier, int levelModifier, int rank, int level)
-    {
-        const auto checked = [](std::int64_t value) {
-            if (value < std::numeric_limits<int>::min() || value > std::numeric_limits<int>::max())
-                throw std::runtime_error("Prepared NPC faction reputation arithmetic is out of range");
-            return static_cast<int>(value);
-        };
-        // Validate each consumed integer operation, including products that
-        // could cancel in the final sum. Widen before offsetting or multiplying.
-        const int rankFactor = checked(std::int64_t(rank) + 1);
-        const int levelFactor = checked(std::int64_t(level) - 1);
-        const int faction = checked(std::int64_t(factionModifier) * rankFactor);
-        const int levelReputation = checked(std::int64_t(levelModifier) * levelFactor);
-        return checked(std::int64_t(faction) + levelReputation);
-    }
-
-    struct PreparedNpcFactionReputation
-    {
-        int mFactionModifier;
-        int mLevelModifier;
-        int mRank;
-        int mLevel;
-
-        void install(MWMechanics::NpcStats& stats) const
-        {
-            auto& settings = npcFactionSettings();
-            const int reputation = checkedNpcFactionReputation(settings.mFaction.value_or(mFactionModifier),
-                settings.mLevel.value_or(mLevelModifier), mRank, mLevel);
-            // Preserve already initialized ordinary caches. Otherwise prime
-            // them only at the original restoration phase, without a lookup.
-            if (!settings.mFaction)
-                settings.mFaction = mFactionModifier;
-            if (!settings.mLevel)
-                settings.mLevel = mLevelModifier;
-            stats.setReputation(reputation);
-        }
-    };
-
-    void autoCalculateAttributes(const ESM::NPC* npc, MWMechanics::CreatureStats& creatureStats,
-        const ESM::Race* preparedRace = nullptr, const ESM::Class* preparedClass = nullptr,
+    void autoCalculateAttributes(const ESM::NPC* npc, const ESM::Race* race, MWMechanics::CreatureStats& creatureStats,
+        const ESM::Class* preparedClass,
         const MWWorld::ESMStore* preparedStore = nullptr)
     {
         // race bonus
-        const ESM::Race* race = preparedRace ? preparedRace
-            : MWBase::Environment::get().getESMStore()->get<ESM::Race>().find(npc->mRace);
-
         bool male = (npc->mFlags & ESM::NPC::Female) == 0;
 
         const auto& attributes = preparedStore ? preparedStore->get<ESM::Attribute>()
@@ -258,17 +206,14 @@ namespace
      * and by adding class, race, specialization bonus.
      */
     void autoCalculateSkills(
-        const ESM::NPC* npc, MWMechanics::NpcStats& npcStats, bool spellsInitialised,
-        const ESM::Race* preparedRace = nullptr, const ESM::Class* preparedClass = nullptr,
+        const ESM::NPC* npc, const ESM::Race* race, MWMechanics::NpcStats& npcStats, bool spellsInitialised,
+        const ESM::Class* preparedClass,
         const MWWorld::ESMStore* preparedStore = nullptr)
     {
         const ESM::Class* npcClass = preparedClass ? preparedClass
             : MWBase::Environment::get().getESMStore()->get<ESM::Class>().find(npc->mClass);
 
         unsigned int level = npcStats.getLevel();
-
-        const ESM::Race* race = preparedRace ? preparedRace
-            : MWBase::Environment::get().getESMStore()->get<ESM::Race>().find(npc->mRace);
 
         for (int i = 0; i < 2; ++i)
         {
@@ -343,6 +288,9 @@ namespace MWClass
     class NpcCustomData : public MWWorld::TypedCustomData<NpcCustomData>
     {
     public:
+        bool installBase(const Npc& npc, const MWWorld::Ptr& ptr, const ESM::NPC* base,
+            MWMechanics::PreparedCreatureStats* prepared, bool spellsInitialised);
+
         MWMechanics::NpcStats mNpcStats;
         MWMechanics::Movement mMovement;
         MWWorld::InventoryStore mInventoryStore;
@@ -415,8 +363,10 @@ namespace MWClass
                 stats.setBaseDisposition(base->mNpdt.mDisposition);
                 stats.setReputation(base->mNpdt.mReputation);
 
-                autoCalculateAttributes(base, stats, race, npcClass, preparedStore);
-                autoCalculateSkills(base, stats, spellsInitialised, race, npcClass, preparedStore);
+                if (!race)
+                    race = MWBase::Environment::get().getESMStore()->get<ESM::Race>().find(base->mRace);
+                autoCalculateAttributes(base, race, stats, npcClass, preparedStore);
+                autoCalculateSkills(base, race, stats, spellsInitialised, npcClass, preparedStore);
             }
         }
 
@@ -428,42 +378,6 @@ namespace MWClass
             stats.setAiSetting(MWMechanics::AiSetting::Alarm, base.mAiData.mAlarm);
         }
 
-        void initializeNpcFactionReputation(const ESM::NPC* base, MWMechanics::NpcStats& stats)
-        {
-            if (base->mFaction.empty())
-                return;
-            auto& settings = npcFactionSettings();
-            // Keep the ordinary first-use lookup order and partial cache state
-            // when the second setting lookup fails.
-            const auto& store = MWBase::Environment::get().getESMStore()->get<ESM::GameSetting>();
-            if (!settings.mFaction)
-                settings.mFaction = store.find("iAutoRepFacMod")->mValue.getInteger();
-            if (!settings.mLevel)
-                settings.mLevel = store.find("iAutoRepLevMod")->mValue.getInteger();
-            stats.setReputation(*settings.mFaction * (base->getFactionRank() + 1)
-                + *settings.mLevel * (stats.getLevel() - 1));
-        }
-
-        std::optional<PreparedNpcFactionReputation> prepareNpcFactionReputation(
-            const ESM::NPC& base, MWMechanics::NpcStats& stats, const MWWorld::ESMStore& store)
-        {
-            if (base.mFaction.empty())
-                return {};
-            const auto& settings = npcFactionSettings();
-            const auto resolve = [&](std::string_view name) {
-                const auto* setting = store.get<ESM::GameSetting>().searchStatic(ESM::RefId::stringRefId(name));
-                if (!setting)
-                    throw std::runtime_error("Prepared NPC faction setting is unavailable");
-                return setting->mValue.getInteger();
-            };
-            PreparedNpcFactionReputation result{
-                settings.mFaction ? *settings.mFaction : resolve("iAutoRepFacMod"),
-                settings.mLevel ? *settings.mLevel : resolve("iAutoRepLevMod"),
-                base.getFactionRank(), stats.getLevel()};
-            stats.setReputation(checkedNpcFactionReputation(
-                result.mFactionModifier, result.mLevelModifier, result.mRank, result.mLevel));
-            return result;
-        }
     }
 
     std::unique_ptr<MWWorld::CustomData> Npc::prepareLegacyCustomData(const ESM::NPC& base,
@@ -552,12 +466,83 @@ namespace MWClass
         return staticGmst;
     }
 
+    bool NpcCustomData::installBase(const Npc& npc, const MWWorld::Ptr& ptr, const ESM::NPC* base,
+        MWMechanics::PreparedCreatureStats* prepared, bool spellsInitialised)
+    {
+        bool recalculate = false;
+        const bool basePrepared = mBaseStatsPrepared;
+        mBaseStatsPrepared = false;
+        if (basePrepared)
+        {
+            if (base->mNpdtType == ESM::NPC::NPC_WITH_AUTOCALCULATED_STATS && !spellsInitialised)
+            {
+                if (!mPreparedAutoSpells)
+                    throw std::logic_error("Prepared NPC spell binding order changed");
+                mPreparedAutoSpells->install(mNpcStats.getSpells());
+            }
+        }
+        else
+        {
+            initializeNpcBaseStats(base, mNpcStats, spellsInitialised);
+            recalculate = base->mNpdtType == ESM::NPC::NPC_WITH_AUTOCALCULATED_STATS;
+        }
+
+        mPreparedAutoSpells.reset();
+
+        // Persistent actors with 0 health do not play death animation
+        if (!basePrepared && mNpcStats.isDead())
+            mNpcStats.setDeathAnimationFinished(npc.isPersistent(ptr));
+
+        // race powers
+        if (mPreparedRaceSpells)
+            mPreparedRaceSpells->install(mNpcStats.getSpells());
+        else
+        {
+            const ESM::Race* race = MWBase::Environment::get().getESMStore()->get<ESM::Race>().find(base->mRace);
+            mNpcStats.getSpells().addAllToInstance(race->mPowers.mList);
+        }
+        mPreparedRaceSpells.reset();
+
+        if (!basePrepared)
+            initializeNpcFactionReputation(base, mNpcStats);
+        else if (mPreparedFactionReputation)
+        {
+            mPreparedFactionReputation->install(mNpcStats);
+            mPreparedFactionReputation.reset();
+        }
+
+        if (mPreparedBaseAi)
+        {
+            mPreparedBaseAi->install(mNpcStats.getAiSequence());
+            mPreparedBaseAi.reset();
+        }
+        else if (!prepared || !prepared->installBaseAiSequence(mNpcStats.getAiSequence()))
+            mNpcStats.getAiSequence().fill(base->mAiPackage);
+
+        if (!basePrepared)
+            initializeNpcBaseAiSettings(*base, mNpcStats);
+
+        // spells
+        if (!spellsInitialised)
+        {
+            if (mPreparedBaseSpells)
+                mPreparedBaseSpells->warnMissing(); // Already bound; preserve duplicate warnings.
+            else
+                mNpcStats.getSpells().addAllToInstance(base->mSpells.mList);
+        }
+        mPreparedBaseSpells.reset();
+
+        if (!basePrepared)
+            mNpcStats.setGoldPool(base->mNpdt.mGold);
+
+        return recalculate;
+    }
+
     void Npc::ensureCustomData(const MWWorld::Ptr& ptr, MWMechanics::PreparedCreatureStats* prepared,
         std::unique_ptr<MWWorld::CustomData> preparedData) const
     {
         if (!ptr.getRefData().getCustomData())
         {
-            bool recalculate = false;
             if (!preparedData)
                 preparedData = MWBase::Environment::get().getWorldModel()->takePreparedPlayerCustomData(ptr);
             if (preparedData)
@@ -571,77 +556,15 @@ namespace MWClass
 
             MWWorld::LiveCellRef<ESM::NPC>* ref = ptr.get<ESM::NPC>();
 
-            bool spellsInitialised = data->mPreparedBaseSpells
+            const bool spellsInitialised = data->mPreparedBaseSpells
                 ? data->mPreparedBaseSpells->bind(data->mNpcStats.getSpells(), ref->mBase->mId)
                 : data->mNpcStats.getSpells().setSpells(ref->mBase->mId);
-
-            const bool basePrepared = data->mBaseStatsPrepared;
-            data->mBaseStatsPrepared = false;
-            if (basePrepared)
+            if (data->mBaseStatsPrepared && data->mDeferredBaseDeathTime)
             {
-                if (data->mDeferredBaseDeathTime)
-                    data->mNpcStats.mTimeOfDeath = MWBase::Environment::get().getWorld()->getTimeStamp();
+                data->mNpcStats.mTimeOfDeath = MWBase::Environment::get().getWorld()->getTimeStamp();
                 data->mDeferredBaseDeathTime = false;
-                if (ref->mBase->mNpdtType == ESM::NPC::NPC_WITH_AUTOCALCULATED_STATS && !spellsInitialised)
-                {
-                    if (!data->mPreparedAutoSpells)
-                        throw std::logic_error("Prepared NPC spell binding order changed");
-                    data->mPreparedAutoSpells->install(data->mNpcStats.getSpells());
-                }
             }
-            else
-            {
-                initializeNpcBaseStats(ref->mBase, data->mNpcStats, spellsInitialised);
-                recalculate = ref->mBase->mNpdtType == ESM::NPC::NPC_WITH_AUTOCALCULATED_STATS;
-            }
-
-            data->mPreparedAutoSpells.reset();
-
-            // Persistent actors with 0 health do not play death animation
-            if (!basePrepared && data->mNpcStats.isDead())
-                data->mNpcStats.setDeathAnimationFinished(isPersistent(ptr));
-
-            // race powers
-            if (data->mPreparedRaceSpells)
-                data->mPreparedRaceSpells->install(data->mNpcStats.getSpells());
-            else
-            {
-                const ESM::Race* race = MWBase::Environment::get().getESMStore()->get<ESM::Race>().find(ref->mBase->mRace);
-                data->mNpcStats.getSpells().addAllToInstance(race->mPowers.mList);
-            }
-            data->mPreparedRaceSpells.reset();
-
-            if (!basePrepared)
-                initializeNpcFactionReputation(ref->mBase, data->mNpcStats);
-            else if (data->mPreparedFactionReputation)
-            {
-                data->mPreparedFactionReputation->install(data->mNpcStats);
-                data->mPreparedFactionReputation.reset();
-            }
-
-            if (data->mPreparedBaseAi)
-            {
-                data->mPreparedBaseAi->install(data->mNpcStats.getAiSequence());
-                data->mPreparedBaseAi.reset();
-            }
-            else if (!prepared || !prepared->installBaseAiSequence(data->mNpcStats.getAiSequence()))
-                data->mNpcStats.getAiSequence().fill(ref->mBase->mAiPackage);
-
-            if (!basePrepared)
-                initializeNpcBaseAiSettings(*ref->mBase, data->mNpcStats);
-
-            // spells
-            if (!spellsInitialised)
-            {
-                if (data->mPreparedBaseSpells)
-                    data->mPreparedBaseSpells->warnMissing(); // Already bound; preserve duplicate warnings.
-                else
-                    data->mNpcStats.getSpells().addAllToInstance(ref->mBase->mSpells.mList);
-            }
-            data->mPreparedBaseSpells.reset();
-
-            if (!basePrepared)
-                data->mNpcStats.setGoldPool(ref->mBase->mNpdt.mGold);
+            const bool recalculate = data->installBase(*this, ptr, ref->mBase, prepared, spellsInitialised);
 
             // store
             resetter.mPtr = {};
