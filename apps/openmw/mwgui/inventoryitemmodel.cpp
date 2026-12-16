@@ -1,3 +1,4 @@
+#include "traderules.hpp"
 #include "inventoryitemmodel.hpp"
 
 #include <sstream>
@@ -113,7 +114,8 @@ namespace MWGui
         mItems.clear();
 
         auto* world = MWBase::Environment::get().getWorldOrNull();
-        const bool nativePurse = world && world->getGameProfile() == ESM::GameProfile::Oblivion
+        const auto* trade = MWClass::itemRules().mTrade;
+        const bool separatePurse = world && trade && trade->mSeparatePurse
             && mActor == world->getPlayerPtr();
         for (MWWorld::ContainerStoreIterator it = store.begin(); it != store.end(); ++it)
         {
@@ -121,7 +123,7 @@ namespace MWGui
 
             // Native Player gold is a purse balance. Keep the actual stack
             // available to transactions, scripts and non-Player loot views.
-            if (nativePurse && item.getCellRef().getRefId() == MWWorld::ContainerStore::sGoldId)
+            if (separatePurse && item.getCellRef().getRefId() == MWWorld::ContainerStore::sGoldId)
                 continue;
             if (!item.getClass().showsInInventory(item))
                 continue;

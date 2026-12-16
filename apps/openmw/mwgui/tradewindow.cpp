@@ -21,8 +21,7 @@
 #include "../mwworld/containerstore.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/tradevalue.hpp"
-#include "../mwworld/worldimp.hpp"
-#include <components/esm4/loadnpc.hpp>
+#include "traderules.hpp"
 
 #include "../mwmechanics/actorutil.hpp"
 #include "../mwmechanics/creaturestats.hpp"
@@ -200,7 +199,7 @@ namespace MWGui
 
         std::vector<MWWorld::Ptr> itemSources;
         // Important: actor goes first, so purchased items come out of the actor's pocket first
-        if (actor.getType() != ESM::REC_NPC_4) itemSources.push_back(actor);
+        if (!fixedPriceTrade(actor)) itemSources.push_back(actor);
         MWBase::Environment::get().getWorld()->getContainersOwnedBy(actor, itemSources);
         // ContainerItemModel requires a source even when the linked chest
         // is unavailable. The World purchase authority will reject that case.
@@ -217,12 +216,12 @@ namespace MWGui
         mItemView->setModel(std::move(sortModel));
         mItemView->resetScrollBars();
 
-        const bool native = actor.getType() == ESM::REC_NPC_4;
-        mIncreaseButton->setVisible(!native);
-        mDecreaseButton->setVisible(!native);
-        mMaxSaleButton->setVisible(!native);
-        mTotalBalance->setEnabled(!native);
-        mOfferButton->setCaptionWithReplacing(native ? "#{Interface:Offer}" : "#{sBarterDialog8}");
+        const bool fixedPrice = fixedPriceTrade(actor);
+        mIncreaseButton->setVisible(!fixedPrice);
+        mDecreaseButton->setVisible(!fixedPrice);
+        mMaxSaleButton->setVisible(!fixedPrice);
+        mTotalBalance->setEnabled(!fixedPrice);
+        mOfferButton->setCaptionWithReplacing(fixedPrice ? "#{Interface:Offer}" : "#{sBarterDialog8}");
         updateLabels();
 
         setTitle(actor.getClass().getName(actor));
@@ -298,7 +297,7 @@ namespace MWGui
 
         MWWorld::Ptr object = item.mBase;
         size_t count = item.mCount;
-        if (mPtr.getType() == ESM::REC_NPC_4) count = 1;
+        if (fixedPriceTrade(mPtr)) count = 1;
         bool shift = MyGUI::InputManager::getInstance().isShiftPressed();
         if (MyGUI::InputManager::getInstance().isControlPressed())
             count = 1;
@@ -339,7 +338,7 @@ namespace MWGui
         }
         else
         {
-            if (mPtr.getType() == ESM::REC_NPC_4 && !playerTradeModel->getItemsBorrowedToUs().empty())
+            if (fixedPriceTrade(mPtr) && !playerTradeModel->getItemsBorrowedToUs().empty())
             {
                 MWBase::Environment::get().getWindowManager()->messageBox("Choose one item at a time.");
                 return;
@@ -398,31 +397,15 @@ namespace MWGui
         TradeItemModel* playerItemModel
             = MWBase::Environment::get().getWindowManager()->getInventoryWindow()->getTradeModel();
 
-        if (mPtr.getType() == ESM::REC_NPC_4)
+        if (const auto* rules = fixedPriceTrade(mPtr))
         {
             auto windows = MWBase::Environment::get().getWindowManager();
-            const auto& bought = playerItemModel->getItemsBorrowedToUs();
-            const auto& sold = mTradeModel->getItemsBorrowedToUs();
-            const bool buying = sold.empty() && bought.size() == 1;
-            const bool selling = bought.empty() && sold.size() == 1;
-            const auto& lines = buying ? bought : sold;
-            if ((!buying && !selling) || lines.front().mCount != 1
-                || mCurrentBalance == 0 || mCurrentBalance != mCurrentMerchantOffer
-                || (buying ? mCurrentBalance > 0 : mCurrentBalance < 0))
-            {
-                windows->messageBox("Choose one item at the listed price.");
-                return;
-            }
-            const MWWorld::Ptr item = lines.front().mBase;
             const MWWorld::Ptr merchant = mPtr;
-            const int price = std::abs(mCurrentBalance);
-            auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
-            // Clear UI reservations before stock publication can refresh it.
-            mTradeModel->abort();
-            playerItemModel->abort();
-            const bool completed = world && world->tradeOblivionMerchantItem(merchant, item, 1, price, buying);
+            const auto result = rules->mSubmit(merchant, *playerItemModel, *mTradeModel, mCurrentBalance, mCurrentMerchantOffer);
+            if (result == TradeRules::Result::InvalidOffer)
+                return;
             if (mPtr != merchant || !windows->containsMode(GM_Barter)) return;
-            if (!completed)
+            if (result == TradeRules::Result::Rejected)
             {
                 windows->messageBox("The trade could not be completed.");
                 mCurrentBalance = mCurrentMerchantOffer = 0;
@@ -625,8 +608,8 @@ namespace MWGui
     {
         MWWorld::Ptr player = MWMechanics::getPlayer();
         int playerGold = player.getClass().getContainerStore(player).count(MWWorld::ContainerStore::sGoldId);
-        const bool native = mPtr.getType() == ESM::REC_NPC_4;
-        mPlayerGold->setCaptionWithReplacing(std::string(native ? "#{Interface:YourGold} " : "#{sYourGold} ")
+        const bool fixedPrice = fixedPriceTrade(mPtr);
+        mPlayerGold->setCaptionWithReplacing(std::string(fixedPrice ? "#{Interface:YourGold} " : "#{sYourGold} ")
             + MyGUI::utility::toString(playerGold));
 
         TradeItemModel* playerTradeModel
@@ -641,16 +624,16 @@ namespace MWGui
 
         if (mCurrentBalance < 0)
         {
-            mTotalBalanceLabel->setCaptionWithReplacing(native ? "#{Interface:TotalCost}" : "#{sTotalCost}");
+            mTotalBalanceLabel->setCaptionWithReplacing(fixedPrice ? "#{Interface:TotalCost}" : "#{sTotalCost}");
         }
         else
         {
-            mTotalBalanceLabel->setCaptionWithReplacing(native ? "#{Interface:TotalSold}" : "#{sTotalSold}");
+            mTotalBalanceLabel->setCaptionWithReplacing(fixedPrice ? "#{Interface:TotalSold}" : "#{sTotalSold}");
         }
 
         mTotalBalance->setValue(std::abs(mCurrentBalance));
 
-        mMerchantGold->setCaptionWithReplacing(std::string(native ? "#{Interface:MerchantGold} " : "#{sSellerGold} ")
+        mMerchantGold->setCaptionWithReplacing(std::string(fixedPrice ? "#{Interface:MerchantGold} " : "#{sSellerGold} ")
             + MyGUI::utility::toString(getMerchantGold()));
     }
 
@@ -684,7 +667,7 @@ namespace MWGui
                 = static_cast<int>(std::max(1.f, 0.75f * basePrice)); // Maximum selling price -- 75% of the base
             const int sellingPrice
                 = MWBase::Environment::get().getMechanicsManager()->getBarterOffer(mPtr, basePrice, false);
-            merchantOffer += mPtr.getType() == ESM::REC_NPC_4 ? sellingPrice
+            merchantOffer += fixedPriceTrade(mPtr) ? sellingPrice
                 : (mPtr.getClass().isNpc() ? std::min(cap, sellingPrice) : sellingPrice);
         }
 
@@ -704,8 +687,8 @@ namespace MWGui
 
     int TradeWindow::getMerchantGold()
     {
-        if (mPtr.getType() == ESM::REC_NPC_4)
-            return mPtr.get<ESM4::Npc>()->mBase->mBaseConfig.tes4.barterGold;
+        if (const auto* rules = fixedPriceTrade(mPtr))
+            return rules->mBudget(mPtr);
         int merchantGold = mPtr.getClass().getCreatureStats(mPtr).getGoldPool();
         return merchantGold;
     }
@@ -746,7 +729,7 @@ namespace MWGui
         }
         else if (arg.button == SDL_CONTROLLER_BUTTON_X)
         {
-            if (mPtr.getType() == ESM::REC_NPC_4)
+            if (fixedPriceTrade(mPtr))
             {
                 onOfferButtonClicked(mOfferButton);
                 return true;

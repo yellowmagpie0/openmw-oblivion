@@ -1,3 +1,4 @@
+#include "../ui/windows.hpp"
 #include "../world/inventory.hpp"
 #include "../mechanics/services.hpp"
 #include "../mechanics/brewing.hpp"
@@ -116,6 +117,7 @@ namespace Oblivion
             .mServices = &services(),
             .mBooks = &books,
             .mInventory = &inventoryRules(),
+            .mTrade = &tradeRules(),
             .mRequireIngredientEffect = false,
             .mFallbackLabels = true,
         };

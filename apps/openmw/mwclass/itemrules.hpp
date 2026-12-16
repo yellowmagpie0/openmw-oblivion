@@ -8,7 +8,7 @@
 #include <optional>
 #include <string>
 
-namespace MWGui { struct BookRules; }
+namespace MWGui { struct BookRules; struct TradeRules; }
 namespace MWMechanics { struct BrewingRules; struct ServiceRules; }
 namespace MWWorld { struct InventoryRules; class Action; class ConstPtr; }
 
@@ -27,6 +27,7 @@ namespace MWClass
         const MWMechanics::ServiceRules* mServices = nullptr;
         const MWGui::BookRules* mBooks = nullptr;
         const MWWorld::InventoryRules* mInventory = nullptr;
+        const MWGui::TradeRules* mTrade = nullptr;
         bool mRequireIngredientEffect = true;
         bool mFallbackLabels = false;
     };
