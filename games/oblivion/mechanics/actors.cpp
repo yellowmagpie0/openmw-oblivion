@@ -60,7 +60,8 @@ namespace Oblivion
             static bool engagedOnly(const MWWorld::Ptr& actor)
             {
                 // The TES3 Fight calculation cannot interpret a native actor's disposition.
-                return MWBase::Environment::get().getWorld()->isOblivionInCombat(actor).has_value();
+                const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
+                return world && world->isOblivionInCombat(actor).has_value();
             }
         };
 

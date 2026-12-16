@@ -37,8 +37,10 @@ namespace MWWorld
     struct SceneRules;
     struct BindingRules;
     struct VisualAbilityRules;
+    struct PlayerActions;
     struct ContentSetup
     {
+        const PlayerActions* mPlayerActions = nullptr;
         MWMechanics::PlaybackFactory mPlayback = nullptr;
         const VisualAbilityRules* mVisualAbilities = nullptr;
         const BindingRules* mBindings = nullptr;

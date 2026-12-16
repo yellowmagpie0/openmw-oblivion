@@ -1,4 +1,5 @@
 #include "player.hpp"
+#include "playeractions.hpp"
 
 #include <stdexcept>
 
@@ -19,7 +20,6 @@
 #include "../mwworld/worldmodel.hpp"
 
 #include "../mwbase/environment.hpp"
-#include "../mwbase/inputmanager.hpp"
 #include "../mwbase/luamanager.hpp"
 #include "../mwbase/mechanicsmanager.hpp"
 #include "../mwbase/windowmanager.hpp"
@@ -167,8 +167,8 @@ namespace MWWorld
 
     void Player::yaw(float yaw)
     {
-        if (auto* world = dynamic_cast<World*>(static_cast<MWBase::World*>(
-                MWBase::Environment::get().getWorld())); world && world->rotateOblivionFurnitureView(yaw))
+        if (auto* world = dynamic_cast<World*>(MWBase::Environment::get().getWorldOrNull());
+            world && world->playerActions() && world->playerActions()->mYaw(*world, yaw))
             return;
         MWWorld::Ptr ptr = getPlayer();
         ptr.getClass().getMovementSettings(ptr).mRotation[2] += yaw;
@@ -202,45 +202,15 @@ namespace MWWorld
 
         MWWorld::Ptr toActivate = MWBase::Environment::get().getWorld()->getFocusObject();
 
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        auto* world = dynamic_cast<World*>(MWBase::Environment::get().getWorldOrNull());
+        if (const auto* actions = world ? world->playerActions() : nullptr)
         {
-            const char* inputSource
-                = MWBase::Environment::get().getInputManager()->joystickLastUsed() ? "gamepad" : "keyboard-mouse";
-            const ESM::Position& playerPosition = player.getRefData().getPosition();
-            const osg::Vec3d cameraPosition
-                = MWBase::Environment::get().getWorld()->getRenderingManager()->getCamera()->getPosition();
-            if (toActivate.isEmpty())
-                Log(Debug::Info) << "M5 activation focus: result=empty input=" << inputSource
-                                 << " player=" << playerPosition.pos[0] << ','
-                                 << playerPosition.pos[1] << ',' << playerPosition.pos[2] << " camera="
-                                 << cameraPosition.x() << ',' << cameraPosition.y() << ',' << cameraPosition.z();
-            else
-            {
-                const ESM::Position& focusPosition = toActivate.getRefData().getPosition();
-                Log(Debug::Info) << "M5 activation focus: result=object ref="
-                                 << toActivate.getCellRef().getFormKey().serialize() << " type="
-                                 << toActivate.getClass().getType() << " tooltip="
-                                 << (toActivate.getClass().hasToolTip(toActivate) ? "true" : "false")
-                                 << " input=" << inputSource << " player="
-                                 << playerPosition.pos[0] << ',' << playerPosition.pos[1] << ','
-                                 << playerPosition.pos[2] << " object=" << focusPosition.pos[0] << ','
-                                 << focusPosition.pos[1] << ',' << focusPosition.pos[2] << " base="
-                                 << toActivate.getCellRef().getRefId() << " camera=" << cameraPosition.x() << ','
-                                 << cameraPosition.y() << ',' << cameraPosition.z();
-            }
+            if (!actions->mCanActivate(*world, player, toActivate))
+                return;
         }
-
-        if (toActivate.isEmpty() || !toActivate.getClass().hasToolTip(toActivate))
-        {
-            if (auto* world = dynamic_cast<World*>(static_cast<MWBase::World*>(
-                    MWBase::Environment::get().getWorld())))
-                world->requestOblivionFurnitureExit();
+        else if (toActivate.isEmpty() || !toActivate.getClass().hasToolTip(toActivate))
             return;
-        }
 
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
-            && playerStats.getMagicEffects().getOrDefault(ESM::MagicEffect::Invisibility).getMagnitude() > 0.f)
-            MWBase::Environment::get().getWorld()->breakInvisibility(player);
         MWBase::Environment::get().getLuaManager()->objectActivated(toActivate, player);
     }
 
@@ -266,8 +236,10 @@ namespace MWWorld
 
     bool Player::isInCombat()
     {
-        if (const auto native = MWBase::Environment::get().getWorld()->isOblivionInCombat(getPlayer()))
-            return *native;
+        if (auto* world = dynamic_cast<World*>(MWBase::Environment::get().getWorldOrNull());
+            world && world->playerActions())
+            if (const auto result = world->playerActions()->mInCombat(*world, getPlayer()))
+                return *result;
         return MWBase::Environment::get().getMechanicsManager()->getActorsFighting(getPlayer()).size() != 0;
     }
 

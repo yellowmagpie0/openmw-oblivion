@@ -32,6 +32,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         world/start.hpp
         boot/session.cpp
         input/controls.cpp
+        input/playeractions.cpp
+        input/playeractions.hpp
         input/controls.hpp
         mechanics/oblivionai.cpp
         mechanics/oblivionai.hpp

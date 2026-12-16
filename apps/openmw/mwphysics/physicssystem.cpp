@@ -48,7 +48,7 @@
 #include "../mwmechanics/creaturestats.hpp"
 #include "../mwmechanics/movement.hpp"
 #include "../mwmechanics/npcstats.hpp"
-#include "../mwmechanics/oblivioncombat.hpp"
+#include "../mwworld/playeractions.hpp"
 
 #include "../mwworld/cellstore.hpp"
 #include "../mwworld/esmstore.hpp"
@@ -146,6 +146,8 @@ namespace
             MWBase::Environment::get().getWorld()->getPlayer().setJumping(true);
         }
 
+        auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
+        const auto* actions = world ? world->playerActions() : nullptr;
         const float verticalImpulse = ptr.getClass().getMovementSettings(ptr).mPosition[2];
         float fatigueBefore = 0.f;
         float fatigueAfter = 0.f;
@@ -156,7 +158,7 @@ namespace
             if (stats.getFatigue().isNativeProjection())
             {
                 fatigueBefore = stats.getFatigue().getCurrent();
-                if (!MWBase::Environment::get().getWorld()->spendOblivionJumpFatigue(ptr))
+                if (!actions || !actions->mSpendJump(*world, ptr))
                     throw std::logic_error("native jump fatigue has no owning world authority");
                 fatigueAfter = stats.getFatigue().getCurrent();
             }
@@ -175,28 +177,8 @@ namespace
                 ptr.getClass().getCreatureStats(ptr).setFatigue(fatigue);
             }
         }
-        if (isPlayer
-            && MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-        {
-            MWBase::World* world = MWBase::Environment::get().getWorld();
-            auto* native = dynamic_cast<MWWorld::World*>(world);
-            const auto* combat = native ? native->getOblivionCombatService() : nullptr;
-            const auto* life = combat ? combat->findActorLife(ESM::FormKey::dynamic("player", 1)) : nullptr;
-            if (groundedTakeoff && life && life->mPhase == ESM4::ActorLifePhase::Alive)
-            {
-                // The physics jump and its native fatigue debit are admitted.
-                // A queued or rejected jump request does not reach this point.
-                native->useOblivionPlayerSkill(26, 0);
-                Log(Debug::Info) << "M16 Acrobatics jump use: experience="
-                    << ptr.getClass().getNpcStats(ptr).getSkill(ESM::Skill::Acrobatics).getProgress();
-            }
-            const char* inputSource
-                = MWBase::Environment::get().getInputManager()->joystickLastUsed() ? "gamepad" : "keyboard-mouse";
-            Log(Debug::Info) << "M12 player movement: mode=jump input=" << inputSource
-                             << " vertical=" << verticalImpulse << " fatigue=" << fatigueBefore << "->"
-                             << fatigueAfter << " encumbrance=" << ptr.getClass().getEncumbrance(ptr)
-                             << " capacity=" << ptr.getClass().getCapacity(ptr);
-        }
+        if (isPlayer && actions)
+            actions->mPlayerJump(*world, ptr, groundedTakeoff, verticalImpulse, fatigueBefore, fatigueAfter);
         ptr.getClass().getMovementSettings(ptr).mPosition[2] = 0;
     }
 

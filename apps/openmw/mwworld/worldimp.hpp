@@ -469,6 +469,7 @@ namespace MWWorld
         World(Resource::ResourceSystem* resourceSystem, int activationDistanceOverride, const std::string& startCell,
             const std::filesystem::path& userDataPath, ESM::GameProfile requestedGameProfile);
 
+        const PlayerActions* playerActions() const { return mContentSetup.mPlayerActions; }
         MWMechanics::PlaybackFactory playbackFactory() const { return mContentSetup.mPlayback; }
         const BindingRules* bindingRules() const override { return mContentSetup.mBindings; }
         ESM::GameProfile getGameProfile() const override { return mGameProfile; }
@@ -535,10 +536,10 @@ namespace MWWorld
         bool replaceOblivionPlayerCharacter(const ESM::NPC& candidate, const ESM::RefId& birthSign,
             const ESM::Class* customClass = nullptr, std::uint8_t characterGenerationFlags = 0);
         bool updateOblivionFrameResources(const Ptr& actor, float duration, bool running);
-        bool spendOblivionJumpFatigue(const Ptr& actor) override;
-        std::optional<bool> isOblivionInCombat(const Ptr& actor) const override;
+        bool spendOblivionJumpFatigue(const Ptr& actor);
+        std::optional<bool> isOblivionInCombat(const Ptr& actor) const;
         std::optional<bool> isOblivionInCombat(const ESM::FormKey& actor) const;
-        std::optional<bool> isOblivionInCombatWith(const Ptr& actor, const Ptr& opponent) const override;
+        std::optional<bool> isOblivionInCombatWith(const Ptr& actor, const Ptr& opponent) const;
         bool executeOblivionStartCombat(const Ptr& actor, const Ptr& opponent);
         bool executeOblivionStopCombat(const Ptr& actor);
         bool executeOblivionStopCombatAlarmOnActor(const Ptr& actor);

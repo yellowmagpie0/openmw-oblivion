@@ -1,3 +1,4 @@
+#include "../input/playeractions.hpp"
 #include "start.hpp"
 #include "../mechanics/playback.hpp"
 #include "../scene/rules.hpp"
@@ -35,6 +36,7 @@ namespace MWWorld
     ContentSetup World::oblivionContentSetup()
     {
         ContentSetup setup;
+        setup.mPlayerActions = &Oblivion::playerActions();
         setup.mPlayback = &Oblivion::makePlayback;
         setup.mVisualAbilities = &scriptedVisualAbilities();
         setup.mBindings = &Oblivion::bindingRules();
