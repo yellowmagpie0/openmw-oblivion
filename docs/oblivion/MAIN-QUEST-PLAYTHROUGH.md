@@ -128,3 +128,9 @@ Burd moved from the barracks into Castle Bruma's Great Hall before contact. The 
 Local hall_orders.py, hall_report.py and hall_lead.py adjusted the historical room and route checks to the two Great Halls and fast travel. They passed with spies02 Expired, Authorized, Evidence, spies03 Proof, Report, spies04 Reported, Briefed, ShrineLead and azura01 LeadReload. The report used spies03/console.log and the briefing used the consecutive spies03 and spies04 logs. Reload checks used the same private driver.
 
 Resume at spies04 ShrineLead (`02d7a9ae5eaa137ed34cee2e3ee9d67d7ca51ed5916d2fc7ae2953fc4f083abb`). Obtain glow dust and level up in Bruma before visiting Azura.
+
+## The offering from Bruma
+
+Waited overnight for Jeanne, joined the Mages Guild and took the single glow dust sample from the basement. One hour in a guild bed advanced Bendu to level two (Strength 58, Endurance 60, Speed 45). The unmodified verify_azura_glow_dust.py --level-up passed on azura01 LeadReload, Offering, azura02 Loaded and the azura01 log, including unchanged crime state, key, charter, membership and removal of the placed sample.
+
+Resume at azura01 Offering (`5fee05cc8738eb4d293adcd3d77b328081386f5bdbe495adf936897148ec1677`). Follow the trail north from Lake Arrius to Azura.
