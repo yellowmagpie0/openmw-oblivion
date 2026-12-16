@@ -22,7 +22,6 @@
 #include <components/esm4/nativeclampframe.hpp>
 #include <components/esm4/nativesequencedeactivation.hpp>
 #include <components/resource/niffilemanager.hpp>
-#include "../mwclass/esm4interactive.hpp"
 #include "../mwclass/esm4npc.hpp"
 #include "../mwclass/light4.hpp"
 #include "customdata.hpp"

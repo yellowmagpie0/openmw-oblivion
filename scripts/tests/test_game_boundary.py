@@ -60,6 +60,13 @@ class GameBoundaryTest(unittest.TestCase):
                 source = (BASE[0] / name).read_text(encoding='utf-8')
                 self.assertNotRegex(source, r'(?i)oblivion|ESM4::|REC_T4ST|ObScript')
 
+    def test_default_class_registry_keeps_generic_record_handlers(self):
+        source = (BASE[0] / 'mwclass/classes.cpp').read_text(encoding='utf-8')
+        for record in ('Activator', 'Book', 'Creature', 'Container', 'Door', 'Flora', 'Furniture', 'Weapon'):
+            with self.subTest(record=record):
+                self.assertIn(f'ESM4Named<ESM4::{record}>::registerSelf()', source)
+        self.assertNotRegex(source, r'ESM4Takeable|ESM4Interactive|Oblivion')
+
     def test_engine_interfaces_do_not_expose_game_services(self):
         for path in (BASE[0] / 'mwbase').glob('*.hpp'):
             with self.subTest(source=path.name):

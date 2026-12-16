@@ -11,7 +11,7 @@
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwclass/static.hpp>
-#include <apps/openmw/mwclass/esm4interactive.hpp>
+#include <games/oblivion/classes/esm4interactive.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwworld/livecellref.hpp>
 

@@ -697,7 +697,7 @@ TEST(MWWorldPtrTest, registryPreparationAndCancellationPreserveLiveIterationAndR
         EXPECT_EQ(registry.getOrEmpty(ref->getPtr().getCellRef().getRefNum()), ref->getPtr());
 }
 
-#include "apps/openmw/mwclass/classes.hpp"
+#include "games/oblivion/classes/classes.hpp"
 #include <components/esm3/loadarmo.hpp>
 #include <components/esm3/loadclot.hpp>
 #include <components/esm3/loadligh.hpp>
@@ -709,7 +709,7 @@ TEST(MWWorldPtrTest, registryPreparationAndCancellationPreserveLiveIterationAndR
 
 TEST(MWWorldPtrTest, InlineEquipmentAlternativesPreserveLegacyAndNativeSlotOrdering)
 {
-    MWClass::registerClasses(); using I = MWWorld::InventoryStore;
+    Oblivion::registerClasses(); using I = MWWorld::InventoryStore;
     const auto check = [&]<class T>(const T& record, std::initializer_list<int> expected, bool stack = false) {
         ESM::CellRef cell; cell.blank(); MWWorld::LiveCellRef<T> live(cell, &record); MWWorld::Ptr ptr(&live);
         const auto result = ptr.getClass().getEquipmentSlots(ptr);

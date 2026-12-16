@@ -19,7 +19,7 @@
 #include "apps/openmw/mwmechanics/mechanicsmanagerimp.hpp"
 #include "apps/openmw/mwworld/worldmodel.hpp"
 #include "apps/openmw/mwworld/cellstore.hpp"
-#include "apps/openmw/mwclass/esm4interactive.hpp"
+#include "games/oblivion/classes/esm4interactive.hpp"
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadrace.hpp>

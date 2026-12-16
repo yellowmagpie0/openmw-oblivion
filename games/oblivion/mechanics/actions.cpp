@@ -43,7 +43,7 @@
 #include <limits>
 #include <set>
 
-#include <apps/openmw/mwclass/esm4interactive.hpp>
+#include <games/oblivion/classes/esm4interactive.hpp>
 
 #include <components/esm4/physicalcombat.hpp>
 #include <components/esm4/ability.hpp>

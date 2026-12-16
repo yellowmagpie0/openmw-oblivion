@@ -3,7 +3,7 @@
 #include <games/oblivion/scripts/luarules.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
-#include <apps/openmw/mwclass/esm4interactive.hpp>
+#include <games/oblivion/classes/esm4interactive.hpp>
 #include <apps/openmw/mwclass/esm4npc.hpp>
 #include <apps/openmw/mwclass/light4.hpp>
 #include <games/oblivion/scene/oblivionragdoll.hpp>

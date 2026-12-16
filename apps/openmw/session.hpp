@@ -53,6 +53,7 @@ namespace OMW
         virtual MWInput::InputRules controls() const;
         virtual MWSound::AudioSettings audio(const VFS::Manager& vfs) const;
         virtual void connect(MWWorld::World&, MWGui::WindowManager&) {}
+        virtual void registerClasses();
         virtual void configureViewer(osgViewer::Viewer&) {}
         virtual void prepareResources(VFS::Manager&) {}
         virtual std::vector<std::string> defaultArchives(

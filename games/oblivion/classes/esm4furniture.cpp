@@ -1,14 +1,14 @@
 #include "esm4furniture.hpp"
 
-#include "../mwbase/mechanicsmanager.hpp"
-#include "../mwbase/windowmanager.hpp"
-#include "../mwbase/world.hpp"
-#include "../mwgui/mode.hpp"
-#include "../mwmechanics/creaturestats.hpp"
-#include "../mwworld/action.hpp"
-#include "../mwworld/nullaction.hpp"
-#include "../mwworld/oblivioninteraction.hpp"
-#include "../mwworld/worldimp.hpp"
+#include <apps/openmw/mwbase/mechanicsmanager.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
+#include <apps/openmw/mwbase/world.hpp>
+#include <apps/openmw/mwgui/mode.hpp>
+#include <apps/openmw/mwmechanics/creaturestats.hpp>
+#include <apps/openmw/mwworld/action.hpp>
+#include <apps/openmw/mwworld/nullaction.hpp>
+#include <apps/openmw/mwworld/oblivioninteraction.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
 
 #include <components/debug/debuglog.hpp>
 

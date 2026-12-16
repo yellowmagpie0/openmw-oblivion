@@ -10,6 +10,8 @@
 
 #include <components/esm4/masteryrules.hpp>
 #include "oblivionmelee.hpp"
+#include <components/esm4/loadcrea.hpp>
+#include "../mwbase/environment.hpp"
 #include "../mwbase/world.hpp"
 #include "../mwworld/worldimp.hpp"
 #include "../mwworld/oblivionspawn.hpp"
@@ -40,7 +42,7 @@
 #include <limits>
 #include <set>
 
-#include "../mwclass/esm4interactive.hpp"
+#include "../mwclass/esm4creaturedata.hpp"
 
 #include <components/esm4/physicalcombat.hpp>
 #include <components/esm4/ability.hpp>

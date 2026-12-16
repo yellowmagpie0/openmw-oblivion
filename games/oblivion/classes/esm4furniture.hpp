@@ -3,7 +3,7 @@
 
 #include <components/esm4/loadfurn.hpp>
 
-#include "esm4base.hpp"
+#include <apps/openmw/mwclass/esm4base.hpp>
 
 namespace MWClass
 {

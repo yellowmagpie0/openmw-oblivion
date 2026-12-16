@@ -12,7 +12,7 @@
 #include "inventorywindowmanager.hpp"
 
 #include "apps/openmw/mwclass/esm4npc.hpp"
-#include "apps/openmw/mwclass/esm4interactive.hpp"
+#include "games/oblivion/classes/esm4interactive.hpp"
 #include <components/esm4/loadrefr.hpp>
 #include "apps/openmw/mwclass/npc.hpp"
 #include "apps/openmw/mwclass/misc.hpp"

@@ -1,6 +1,6 @@
 #include "oblivionworldfixture.hpp"
 
-#include "apps/openmw/mwclass/esm4interactive.hpp"
+#include "games/oblivion/classes/esm4interactive.hpp"
 #include "apps/openmw/mwclass/esm4npc.hpp"
 #include "apps/openmw/mwclass/npc.hpp"
 #include "apps/openmw/mwmechanics/creaturestats.hpp"

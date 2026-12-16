@@ -220,6 +220,11 @@ MWSound::AudioSettings OMW::Session::audio(const VFS::Manager&) const
     return {};
 }
 
+void OMW::Session::registerClasses()
+{
+    MWClass::registerClasses();
+}
+
 void OMW::Session::playIntro(VFS::Manager&, MWBase::WindowManager& window)
 {
     const auto logo = Fallback::Map::getString("Movies_Company_Logo");
@@ -1060,7 +1065,7 @@ void OMW::Engine::go()
 
     Settings::ShaderManager::get().load(mCfgMgr.getUserConfigPath() / "shaders.yaml");
 
-    MWClass::registerClasses();
+    mSession->registerClasses();
 
     // Create encoder
     mEncoder = std::make_unique<ToUTF8::Utf8Encoder>(mEncoding);

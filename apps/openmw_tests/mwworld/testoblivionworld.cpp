@@ -148,7 +148,7 @@
 #include "apps/openmw/mwrender/esm4npcanimation.hpp"
 #include <osgAnimation/Bone>
 #include "apps/openmw/mwclass/npc.hpp"
-#include "apps/openmw/mwclass/esm4interactive.hpp"
+#include "games/oblivion/classes/esm4interactive.hpp"
 #include "apps/openmw/mwmechanics/oblivioncombat.hpp"
 #include "games/oblivion/mechanics/oblivionai.hpp"
 #include "apps/openmw/mwmechanics/actors.hpp"
@@ -21261,7 +21261,7 @@ TEST(EnchantmentRestoreDeathTest, RoundedProductAndEffectArithmeticRejectOutOfDo
     EXPECT_EXIT(enchantmentRestoreProbe(6), ::testing::ExitedWithCode(0), "");
 }
 
-#include "apps/openmw/mwclass/classes.hpp"
+#include "games/oblivion/classes/classes.hpp"
 
 namespace
 {
@@ -21274,7 +21274,7 @@ namespace
 
 TEST(OblivionWorldTest, PreparedInitialStackSpliceRetainsReferenceIdentityAcrossAllItemFamilies)
 {
-    MWClass::registerClasses();
+    Oblivion::registerClasses();
     PopulatedMigrationFixture fixture;
     auto& world = fixture.mWorld; auto& store = world.getStore();
     const auto revision = world.getWorldModel().getPtrRegistryRevision();
@@ -21314,7 +21314,7 @@ TEST(OblivionWorldTest, PreparedInitialStackSpliceRetainsReferenceIdentityAcross
 
 TEST(OblivionWorldTest, PreparedInitialStackPoolsBoundNestedScriptedSelectionAndOwnCopyMoveResources)
 {
-    MWClass::registerClasses();
+    Oblivion::registerClasses();
     PopulatedMigrationFixture fixture;
     auto& world = fixture.mWorld; auto& store = world.getStore(); MWWorld::ESMStore incoming;
     ESM::Weapon plain{}; plain.blank(); plain.mId = ESM::RefId::stringRefId("pooled-plain");
@@ -21360,7 +21360,7 @@ TEST(OblivionWorldTest, PreparedInitialStackPoolsBoundNestedScriptedSelectionAnd
 
 TEST(OblivionWorldTest, PreparedInitialStackReservationDoesNotExpandPlainCountsOrUnreachableLists)
 {
-    MWClass::registerClasses();
+    Oblivion::registerClasses();
     PopulatedMigrationFixture fixture;
     auto& world = fixture.mWorld; auto& store = world.getStore(); MWWorld::ESMStore incoming;
     ESM::Weapon item{}; item.blank(); item.mId = ESM::RefId::stringRefId("pooled-large");
@@ -21386,7 +21386,7 @@ TEST(OblivionWorldTest, PreparedInitialStackReservationDoesNotExpandPlainCountsO
 
 TEST(OblivionWorldTest, PreparedInitialStackCapacityPreservesNonMiscGoldNormalization)
 {
-    MWClass::registerClasses();
+    Oblivion::registerClasses();
     PopulatedMigrationFixture fixture;
     auto& world = fixture.mWorld; auto& store = world.getStore(); MWWorld::ESMStore incoming;
     ESM::Miscellaneous pile{}; pile.blank(); pile.mId = ESM::RefId::stringRefId("gold_100");
@@ -21443,7 +21443,7 @@ TEST(OblivionWorldTest, PreparedInitialAutoEquipMatchesOrdinarySplitsSlotsAndReg
 {
     for (int sign : {1, -1})
     {
-        SCOPED_TRACE(sign); MWClass::registerClasses(); TestingOpenMW::InventoryWindowManager windows; PopulatedMigrationFixture fixture;
+        SCOPED_TRACE(sign); Oblivion::registerClasses(); TestingOpenMW::InventoryWindowManager windows; PopulatedMigrationFixture fixture;
         fixture.mEnvironment.setWindowManager(windows);
         auto& world = fixture.mWorld; auto& model = world.getWorldModel(); auto& store = world.getStore();
         auto actor = initialAutoEquipActor(world); const auto ptr = actor->getPtr();
@@ -21483,7 +21483,7 @@ TEST(OblivionWorldTest, PreparedInitialAutoEquipMatchesOrdinarySplitsSlotsAndReg
 
 TEST(OblivionWorldTest, PreparedInitialAutoEquipSplitReservoirOwnsCopiesAndRejectsExhaustionBeforeMutation)
 {
-    MWClass::registerClasses(); TestingOpenMW::InventoryWindowManager windows; PopulatedMigrationFixture fixture;
+    Oblivion::registerClasses(); TestingOpenMW::InventoryWindowManager windows; PopulatedMigrationFixture fixture;
     fixture.mEnvironment.setWindowManager(windows);
     auto& world = fixture.mWorld; auto& store = world.getStore(); auto& model = world.getWorldModel();
     auto actor = initialAutoEquipActor(world); const auto ptr = actor->getPtr();
@@ -21511,7 +21511,7 @@ TEST(OblivionWorldTest, PreparedInitialAutoEquipSplitReservoirOwnsCopiesAndRejec
 
 TEST(OblivionWorldTest, InitialAutoEquipFailureReleasesReservationsAndRestoresEquipmentNotifications)
 {
-    MWClass::registerClasses(); TestingOpenMW::InventoryWindowManager windows; PopulatedMigrationFixture fixture;
+    Oblivion::registerClasses(); TestingOpenMW::InventoryWindowManager windows; PopulatedMigrationFixture fixture;
     fixture.mEnvironment.setWindowManager(windows);
     auto& world = fixture.mWorld; auto& store = world.getStore(); auto& model = world.getWorldModel();
     auto actor = initialAutoEquipActor(world); const auto ptr = actor->getPtr();
@@ -21535,7 +21535,7 @@ TEST(OblivionWorldTest, InitialAutoEquipFailureReleasesReservationsAndRestoresEq
 
 TEST(OblivionWorldTest, EquipmentSlotStorageRebindsCopyMoveSwapAndClear)
 {
-    MWClass::registerClasses(); TestingOpenMW::InventoryWindowManager windows; PopulatedMigrationFixture fixture;
+    Oblivion::registerClasses(); TestingOpenMW::InventoryWindowManager windows; PopulatedMigrationFixture fixture;
     fixture.mEnvironment.setWindowManager(windows);
     auto& world = fixture.mWorld; auto actor = initialAutoEquipActor(world); const auto ptr = actor->getPtr();
     auto& source = ptr.getClass().getInventoryStore(ptr); auto items = initialAutoEquipItems(world.getStore());
@@ -21593,7 +21593,7 @@ TEST(OblivionWorldTest, InitialAutoEquipOwnsWinningSettingsAndRaceWhileReadingSk
         SCOPED_TRACE(poisonIncoming);
         SCOPED_TRACE(beast);
         SCOPED_TRACE(weight);
-        MWClass::registerClasses(); TestingOpenMW::InventoryWindowManager windows; PopulatedMigrationFixture fixture;
+        Oblivion::registerClasses(); TestingOpenMW::InventoryWindowManager windows; PopulatedMigrationFixture fixture;
         fixture.mEnvironment.setWindowManager(windows);
         auto& world = fixture.mWorld; auto& store = world.getStore(); MWWorld::ESMStore incoming;
         auto actor = initialAutoEquipActor(world); const auto ptr = actor->getPtr();
@@ -21668,7 +21668,7 @@ TEST(OblivionWorldTest, InitialAutoEquipDefersMissingArmorDependenciesUntilTheCo
     for (bool needsMedium : {false, true})
     {
         SCOPED_TRACE(needsMedium);
-        MWClass::registerClasses(); TestingOpenMW::InventoryWindowManager windows; PopulatedMigrationFixture fixture;
+        Oblivion::registerClasses(); TestingOpenMW::InventoryWindowManager windows; PopulatedMigrationFixture fixture;
         fixture.mEnvironment.setWindowManager(windows);
         auto& world = fixture.mWorld; auto& store = world.getStore(); MWWorld::ESMStore incoming;
         auto actor = initialAutoEquipActor(world); const auto ptr = actor->getPtr();
@@ -21703,7 +21703,7 @@ TEST(OblivionWorldTest, InitialAutoEquipDefersMissingArmorDependenciesUntilTheCo
 
 TEST(OblivionWorldTest, LegacyActorCodecConsumesAutoEquipDependenciesAfterSourceRemoval)
 {
-    MWClass::registerClasses(); TestingOpenMW::InventoryWindowManager windows; PopulatedMigrationFixture fixture;
+    Oblivion::registerClasses(); TestingOpenMW::InventoryWindowManager windows; PopulatedMigrationFixture fixture;
     fixture.mEnvironment.setWindowManager(windows);
     auto& world = fixture.mWorld; auto& store = world.getStore(); auto& model = world.getWorldModel();
     auto prototype = initialAutoEquipActor(world);
@@ -21755,7 +21755,7 @@ namespace
 
 TEST(OblivionWorldTest, PreparedLocalRegistrationOwnsLayoutAndUsesGlobalValuesAtConsumption)
 {
-    MWClass::registerClasses(); PopulatedMigrationFixture fixture;
+    Oblivion::registerClasses(); PopulatedMigrationFixture fixture;
     auto& world = fixture.mWorld; auto& store = world.getStore(); MWWorld::ESMStore incoming;
     MWScript::CompilerContext context(MWScript::CompilerContext::Type_Full);
     MWScript::ScriptManager manager(store, context, 0); fixture.mEnvironment.setScriptManager(manager);
@@ -21793,7 +21793,7 @@ TEST(OblivionWorldTest, PreparedInitialAutoEquipRegistersScriptedGoldSplitAfterS
     for (int sign : {1, -1})
     {
         SCOPED_TRACE(sign);
-        MWClass::registerClasses(); TestingOpenMW::InventoryWindowManager windows; PopulatedMigrationFixture fixture;
+        Oblivion::registerClasses(); TestingOpenMW::InventoryWindowManager windows; PopulatedMigrationFixture fixture;
         fixture.mEnvironment.setWindowManager(windows);
         auto& world = fixture.mWorld; auto& store = world.getStore(); MWWorld::ESMStore incoming;
         MWScript::CompilerContext context(MWScript::CompilerContext::Type_Full);
@@ -21844,7 +21844,7 @@ TEST(OblivionWorldTest, PreparedActorRegistrationOwnsCopiesAndPublishesOnlyAtCod
         SCOPED_TRACE(kind);
         SCOPED_TRACE(legacy);
         SCOPED_TRACE(identity);
-        MWClass::registerClasses(); TestingOpenMW::InventoryWindowManager windows; PopulatedMigrationFixture fixture;
+        Oblivion::registerClasses(); TestingOpenMW::InventoryWindowManager windows; PopulatedMigrationFixture fixture;
         fixture.mEnvironment.setWindowManager(windows);
         auto& world = fixture.mWorld; auto& store = world.getStore(); auto& model = world.getWorldModel();
         MWWorld::ESMStore incoming;
@@ -21913,7 +21913,7 @@ TEST(OblivionWorldTest, PreparedPlayerRegistrationConsumesBothImplicitInitializa
     for (bool registered : {false, true})
     {
         SCOPED_TRACE(registered);
-        MWClass::registerClasses(); PopulatedMigrationFixture fixture;
+        Oblivion::registerClasses(); PopulatedMigrationFixture fixture;
         auto& world = fixture.mWorld; auto& model = world.getWorldModel(); auto& store = world.getStore();
         const auto player = world.getPlayerPtr();
         if (registered) model.registerPtr(player);

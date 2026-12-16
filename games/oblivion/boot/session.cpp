@@ -2,6 +2,7 @@
 #include "../ui/dialogue.hpp"
 #include <apps/openmw/mwdialogue/dialoguemanagerimp.hpp>
 #include "session.hpp"
+#include "../classes/classes.hpp"
 #include <apps/openmw/mwworld/contentsetup.hpp>
 #include "../input/controls.hpp"
 #include "../audio/music.hpp"
@@ -41,6 +42,8 @@ namespace Oblivion
     {
         std::optional<OMW::NativeFrameClock> mClock;
         ESM4::PhysicalFrameResult mFrame{};
+
+        void registerClasses() override { Oblivion::registerClasses(); }
 
         Settings::CategorySettingValueMap defaults() const override
         {

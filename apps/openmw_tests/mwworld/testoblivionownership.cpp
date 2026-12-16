@@ -20,7 +20,7 @@
 #include <components/esm4/loadachr.hpp>
 #include "apps/openmw/mwclass/npc.hpp"
 #include "apps/openmw/mwclass/esm4npc.hpp"
-#include "apps/openmw/mwclass/esm4interactive.hpp"
+#include "games/oblivion/classes/esm4interactive.hpp"
 #include "apps/openmw/mwworld/cellstore.hpp"
 #include "games/oblivion/scripts/oblivionscriptmanager.hpp"
 #include "apps/openmw/mwworld/obliviontrespass.hpp"

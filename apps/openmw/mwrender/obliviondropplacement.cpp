@@ -1,7 +1,7 @@
 #include "obliviondropplacement.hpp"
 
 #include "../mwclass/esm4npc.hpp"
-#include "../mwclass/esm4interactive.hpp"
+#include "../mwclass/esm4creaturedata.hpp"
 #include <components/esm4/loadcrea.hpp>
 #include "../mwworld/esmstore.hpp"
 #include <components/esm4/npcplacement.hpp>

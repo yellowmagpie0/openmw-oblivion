@@ -1,7 +1,7 @@
 #include <apps/openmw/mwworld/worldmodel.hpp>
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
-#include <apps/openmw/mwclass/esm4interactive.hpp>
+#include <games/oblivion/classes/esm4interactive.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <apps/openmw/mwrender/objects.hpp>
 #include <apps/openmw/mwrender/vismask.hpp>

@@ -2,7 +2,7 @@
 #include "oblivionworldfixture.hpp"
 
 #include "apps/openmw/mwclass/npc.hpp"
-#include "apps/openmw/mwclass/esm4interactive.hpp"
+#include "games/oblivion/classes/esm4interactive.hpp"
 #include "apps/openmw/mwworld/livecellref.hpp"
 #include <components/esm4/loadbook.hpp>
 #include <components/esm4/loadrefr.hpp>

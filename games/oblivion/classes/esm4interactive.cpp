@@ -1,7 +1,7 @@
 #include "esm4interactive.hpp"
 
-#include "actorrules.hpp"
-#include "container.hpp"
+#include <apps/openmw/mwclass/actorrules.hpp>
+#include <apps/openmw/mwclass/container.hpp>
 
 #include <algorithm>
 #include <array>
@@ -20,36 +20,36 @@
 #include <components/esm4/npcplacement.hpp>
 #include <components/esm4/playermechanics.hpp>
 
-#include "../mwbase/environment.hpp"
-#include "../mwmechanics/oblivioncombat.hpp"
-#include "../mwmechanics/oblivionmelee.hpp"
-#include "../mwbase/mechanicsmanager.hpp"
-#include "../mwbase/windowmanager.hpp"
-#include "../mwbase/world.hpp"
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <apps/openmw/mwmechanics/oblivionmelee.hpp>
+#include <apps/openmw/mwbase/mechanicsmanager.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
+#include <apps/openmw/mwbase/world.hpp>
 
-#include "../mwmechanics/creaturestats.hpp"
-#include "../mwmechanics/actorpackages.hpp"
-#include "../mwworld/actionopen.hpp"
-#include "../mwworld/actionhorse.hpp"
-#include "../mwworld/actiontalk.hpp"
-#include "../mwphysics/physicssystem.hpp"
+#include <apps/openmw/mwmechanics/creaturestats.hpp>
+#include <apps/openmw/mwmechanics/actorpackages.hpp>
+#include <apps/openmw/mwworld/actionopen.hpp>
+#include <apps/openmw/mwworld/actionhorse.hpp>
+#include <apps/openmw/mwworld/actiontalk.hpp>
+#include <apps/openmw/mwphysics/physicssystem.hpp>
 
-#include "../mwrender/objects.hpp"
-#include "../mwrender/renderinginterface.hpp"
+#include <apps/openmw/mwrender/objects.hpp>
+#include <apps/openmw/mwrender/renderinginterface.hpp>
 
-#include "../mwworld/actiondoor.hpp"
-#include "../mwworld/actionteleport.hpp"
-#include "../mwworld/failedaction.hpp"
-#include "../mwworld/manualref.hpp"
-#include "../mwworld/oblivionactorstats.hpp"
-#include "../mwworld/oblivioninteraction.hpp"
-#include "../mwworld/obliviongate.hpp"
-#include "../mwworld/oblivionlevelled.hpp"
-#include "../mwworld/oblivionprofileservices.hpp"
-#include "../mwworld/scriptruntime.hpp"
-#include "../mwworld/oblivionownership.hpp"
-#include "../mwworld/obliviontrespass.hpp"
-#include "../mwworld/worldimp.hpp"
+#include <apps/openmw/mwworld/actiondoor.hpp>
+#include <apps/openmw/mwworld/actionteleport.hpp>
+#include <apps/openmw/mwworld/failedaction.hpp>
+#include <apps/openmw/mwworld/manualref.hpp>
+#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <apps/openmw/mwworld/oblivioninteraction.hpp>
+#include <apps/openmw/mwworld/obliviongate.hpp>
+#include <apps/openmw/mwworld/oblivionlevelled.hpp>
+#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
+#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <apps/openmw/mwworld/oblivionownership.hpp>
+#include <apps/openmw/mwworld/obliviontrespass.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
 
 namespace MWClass
 {

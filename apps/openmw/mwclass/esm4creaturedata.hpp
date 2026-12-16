@@ -1,0 +1,38 @@
+#ifndef OPENMW_MWCLASS_ESM4CREATUREDATA_H
+#define OPENMW_MWCLASS_ESM4CREATUREDATA_H
+
+#include "../mwmechanics/creaturestats.hpp"
+#include "../mwmechanics/movement.hpp"
+#include "../mwworld/customdata.hpp"
+#include "../mwworld/inventorystore.hpp"
+
+#include <array>
+#include <cstdint>
+#include <optional>
+
+namespace MWMechanics
+{
+    class OblivionCombatService;
+}
+
+namespace MWClass
+{
+    class ESM4CreatureCustomData final : public MWWorld::TypedCustomData<ESM4CreatureCustomData>
+    {
+        friend class ESM4Creature;
+        friend class MWMechanics::OblivionCombatService;
+        std::optional<std::array<float, 21>> mNativeSkills;
+
+    public:
+        const std::optional<std::array<float, 21>>& getNativeSkills() const { return mNativeSkills; }
+        MWMechanics::CreatureStats mCreatureStats;
+        std::optional<std::uint16_t> mNativeDamage;
+        MWMechanics::Movement mMovement;
+        MWWorld::InventoryStore mInventoryStore;
+
+        ESM4CreatureCustomData& asESM4CreatureCustomData() override { return *this; }
+        const ESM4CreatureCustomData& asESM4CreatureCustomData() const override { return *this; }
+    };
+}
+
+#endif

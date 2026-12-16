@@ -3,6 +3,7 @@
 
 namespace MWClass
 {
+    void registerTES3Classes();
     void registerClasses();
     ///< register all known classes
 }

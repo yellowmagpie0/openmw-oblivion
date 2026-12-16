@@ -14,14 +14,15 @@
 #include <components/esm4/loaddoor.hpp>
 #include <components/esm4/loadflor.hpp>
 
-#include "../mwworld/oblivioninteraction.hpp"
-#include "../mwworld/customdata.hpp"
-#include "../mwworld/doorstate.hpp"
-#include "../mwworld/inventorystore.hpp"
-#include "../mwmechanics/movement.hpp"
-#include "../mwmechanics/creaturestats.hpp"
-#include "../mwclass/actor.hpp"
-#include "esm4base.hpp"
+#include <apps/openmw/mwworld/oblivioninteraction.hpp>
+#include <apps/openmw/mwworld/customdata.hpp>
+#include <apps/openmw/mwworld/doorstate.hpp>
+#include <apps/openmw/mwworld/inventorystore.hpp>
+#include <apps/openmw/mwmechanics/movement.hpp>
+#include <apps/openmw/mwmechanics/creaturestats.hpp>
+#include <apps/openmw/mwclass/actor.hpp>
+#include <apps/openmw/mwclass/esm4base.hpp>
+#include <apps/openmw/mwclass/esm4creaturedata.hpp>
 
 namespace MWMechanics
 {
@@ -185,23 +186,6 @@ namespace MWClass
 
     private:
         void ensureCustomData(const MWWorld::Ptr& ptr) const;
-    };
-
-    class ESM4CreatureCustomData final : public MWWorld::TypedCustomData<ESM4CreatureCustomData>
-    {
-        friend class ESM4Creature;
-        friend class MWMechanics::OblivionCombatService;
-        std::optional<std::array<float, 21>> mNativeSkills;
-
-    public:
-        const std::optional<std::array<float, 21>>& getNativeSkills() const { return mNativeSkills; }
-        MWMechanics::CreatureStats mCreatureStats;
-        std::optional<std::uint16_t> mNativeDamage;
-        MWMechanics::Movement mMovement;
-        MWWorld::InventoryStore mInventoryStore;
-
-        ESM4CreatureCustomData& asESM4CreatureCustomData() override { return *this; }
-        const ESM4CreatureCustomData& asESM4CreatureCustomData() const override { return *this; }
     };
 
     class ESM4Creature final : public MWWorld::RegisteredClass<ESM4Creature, Actor>
