@@ -1,6 +1,7 @@
 #ifndef OPENMW_MWRENDER_SKY_H
 #define OPENMW_MWRENDER_SKY_H
 
+#include "renderrules.hpp"
 #include <memory>
 #include <string>
 #include <vector>
@@ -47,7 +48,7 @@ namespace MWRender
     {
     public:
         SkyManager(osg::Group* parentNode, osg::Group* rootNode, osg::Camera* camera,
-            Resource::SceneManager* sceneManager, bool enableSkyRTT);
+            Resource::SceneManager* sceneManager, bool enableSkyRTT, RenderRules rules = {});
         ~SkyManager();
 
         void update(float duration);
@@ -119,6 +120,7 @@ namespace MWRender
         void switchUnderwaterRain();
         void updateRainParameters();
 
+        const RenderRules mRules;
         Resource::SceneManager* mSceneManager;
 
         osg::Camera* mCamera;

@@ -1,4 +1,6 @@
 #include <gtest/gtest.h>
+#include <apps/openmw/session.hpp>
+#include <apps/openmw/mwworld/contentsetup.hpp>
 
 #include <components/esm4/loadwrld.hpp>
 
@@ -35,8 +37,9 @@ TEST(MWWorldspaceUtilsTest, treatsTes4Flag10AsNoLodWater)
     ESM4::World world = makeWorld(1);
     world.mWorldFlags = ESM4::World::WLD_NoLandscpe;
 
-    EXPECT_TRUE(MWWorld::hasWorldspaceLandscape(world, ESM::GameProfile::Oblivion));
-    EXPECT_FALSE(MWWorld::hasWorldspaceLandscape(world, ESM::GameProfile::Auto));
+    const auto setup = OMW::makeSession(ESM::GameProfile::Oblivion)->contentSetup();
+    EXPECT_TRUE(MWWorld::hasWorldspaceLandscape(world, setup.mRenderRules));
+    EXPECT_FALSE(MWWorld::hasWorldspaceLandscape(world, {}));
 }
 
 TEST(MWWorldspaceUtilsTest, stopsSafelyAtMissingParentAndCycles)

@@ -182,7 +182,8 @@ namespace MWRender
         Resource::ResourceSystem* resourceSystem, SceneUtil::WorkQueue* workQueue,
         DetourNavigator::Navigator& navigator, const MWWorld::GroundcoverStore& groundcoverStore,
         SceneUtil::UnrefQueue& unrefQueue, ResourceConfiguration configuration)
-        : mSkyBlending(Settings::fog().mSkyBlending)
+        : mRules(MWBase::Environment::get().getWorld()->renderRules())
+        , mSkyBlending(Settings::fog().mSkyBlending)
         , mViewer(viewer)
         , mRootNode(rootNode)
         , mResourceSystem(resourceSystem)
@@ -270,7 +271,7 @@ namespace MWRender
         globalDefines["forcePPL"] = Settings::shaders().mForcePerPixelLighting ? "1" : "0";
         globalDefines["clamp"] = Settings::shaders().mClampLighting ? "1" : "0";
         globalDefines["oblivionLighting"]
-            = MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion ? "1" : "0";
+            = mRules.mUseHdrLighting ? "1" : "0";
         globalDefines["preLightEnv"] = Settings::shaders().mApplyLightingToEnvironmentMaps ? "1" : "0";
         globalDefines["classicFalloff"] = Settings::shaders().mClassicFalloff ? "1" : "0";
         const bool exponentialFog = Settings::fog().mExponentialFog;
@@ -380,7 +381,7 @@ namespace MWRender
         mFog = std::make_unique<FogManager>();
 
         mSky = std::make_unique<SkyManager>(
-            sceneRoot, mRootNode, mViewer->getCamera(), resourceSystem->getSceneManager(), mSkyBlending);
+            sceneRoot, mRootNode, mViewer->getCamera(), resourceSystem->getSceneManager(), mSkyBlending, mRules);
         if (mSkyBlending)
         {
             int skyTextureUnit = mResourceSystem->getSceneManager()->getShaderManager().reserveGlobalTextureUnits(
@@ -494,7 +495,7 @@ namespace MWRender
         if (mResourceSystem->getVFS()->exists(VFS::Path::NormalizedView("textures/_land_default.dds")))
             workItem->mTextures.emplace_back("textures/_land_default.dds");
 
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (mRules.mSkipMissingPreloads)
         {
             // This shared list also contains TES3-only weather and swimming
             // animations. They are optional preloads, not TES4 dependencies;
@@ -600,8 +601,8 @@ namespace MWRender
             const float elevation = osg::DegreesToRadians(static_cast<float>(light.rotationZ));
             interiorSunPos.set(std::sin(azimuth) * std::cos(elevation), std::cos(azimuth) * std::cos(elevation),
                 std::sin(elevation), 0.f);
-            // Oblivion.ini [BlurShaderHDRInterior]
-            setOblivionLighting({ 0.225f, 2.25f, 7.f, 1.f }, { 1.f, 1.f, 0.5f, 1.f });
+            if (mRules.mUseHdrLighting)
+                setOblivionLighting(mRules.mInteriorBloom, mRules.mInteriorExposure);
         }
         mPostProcessor->getStateUpdater()->setSunPos(interiorSunPos, false);
         mPostProcessor->getStateUpdater()->setSunVec(-interiorSunPos);
@@ -1134,7 +1135,7 @@ namespace MWRender
         unsigned int mask = ~0u;
         mask &= ~(Mask_RenderToTexture | Mask_Sky | Mask_Debug | Mask_Effect | Mask_Water | Mask_SimpleWater
             | Mask_Groundcover);
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (mRules.mExcludeUpdateOnlyNodes)
             mask &= ~Mask_UpdateVisitor;
         if (ignorePlayer)
             mask &= ~(Mask_Player);
@@ -1483,8 +1484,7 @@ namespace MWRender
         {
             if (const ESM4::World* world = MWBase::Environment::get().getESMStore()->get<ESM4::World>().search(worldspace))
                 nativeGroundcover
-                    = MWWorld::hasWorldspaceLandscape(
-                          *world, MWBase::Environment::get().getWorld()->getGameProfile())
+                    = MWWorld::hasWorldspaceLandscape(*world, mRules)
                     && !(world->mWorldFlags & ESM4::World::WLD_NoGrass);
         }
         const bool groundcover = nativeGroundcover

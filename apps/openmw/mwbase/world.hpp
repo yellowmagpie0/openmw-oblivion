@@ -17,6 +17,7 @@
 #include <components/misc/rng.hpp>
 #include <components/vfs/pathutil.hpp>
 #include <components/esm/gameprofile.hpp>
+#include "../mwrender/renderrules.hpp"
 
 #include "../mwworld/doorstate.hpp"
 #include "../mwworld/globalvariablename.hpp"
@@ -121,6 +122,7 @@ namespace MWBase
         ///< not implemented
 
     protected:
+        MWRender::RenderRules mRenderRules;
         const MWClass::ActorRules* mClassRules = nullptr;
 
     public:
@@ -138,6 +140,7 @@ namespace MWBase
         virtual void setRandomSeed(uint32_t seed) = 0;
         ///< \param seed The seed used when starting a new game.
         virtual ESM::GameProfile getGameProfile() const = 0;
+        const MWRender::RenderRules& renderRules() const noexcept { return mRenderRules; }
         const MWClass::ActorRules* classRules() const noexcept { return mClassRules; }
         virtual const MWWorld::BindingRules* bindingRules() const { return nullptr; }
 

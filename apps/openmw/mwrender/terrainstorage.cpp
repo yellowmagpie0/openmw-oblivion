@@ -41,7 +41,7 @@ namespace MWRender
         {
             const auto& worlds = esmStore.get<ESM4::World>();
             const ESM4::World* worldspace = worlds.find(cellLocation.mWorldspace);
-            if (!MWWorld::hasWorldspaceLandscape(*worldspace, world.getGameProfile()))
+            if (!MWWorld::hasWorldspaceLandscape(*worldspace, world.renderRules()))
                 return false;
             cellLocation.mWorldspace
                 = MWWorld::resolveWorldspaceInheritance(worlds, cellLocation.mWorldspace, ESM4::World::UseFlag_Land);
@@ -80,7 +80,7 @@ namespace MWRender
         {
             const auto& worlds = esmStore.get<ESM4::World>();
             const ESM4::World* worldRec = worlds.find(worldspace);
-            if (!MWWorld::hasWorldspaceLandscape(*worldRec, world.getGameProfile()))
+            if (!MWWorld::hasWorldspaceLandscape(*worldRec, world.renderRules()))
                 return;
             worldspace = MWWorld::resolveWorldspaceInheritance(worlds, worldspace, ESM4::World::UseFlag_Land);
 

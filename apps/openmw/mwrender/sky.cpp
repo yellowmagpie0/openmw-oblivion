@@ -267,8 +267,9 @@ namespace
 namespace MWRender
 {
     SkyManager::SkyManager(osg::Group* parentNode, osg::Group* rootNode, osg::Camera* camera,
-        Resource::SceneManager* sceneManager, bool enableSkyRTT)
-        : mSceneManager(sceneManager)
+        Resource::SceneManager* sceneManager, bool enableSkyRTT, RenderRules rules)
+        : mRules(rules)
+        , mSceneManager(sceneManager)
         , mCamera(camera)
         , mAtmosphereNightRoll(0.f)
         , mCreated(false)
@@ -330,7 +331,7 @@ namespace MWRender
     {
         auto sun = mNativeSunTexture;
         auto glare = mNativeGlareTexture;
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (mRules.mLayeredSky)
         {
             if (sun.empty()) sun = VFS::Path::Normalized("textures/sky/sun.dds");
             if (glare.empty()) glare = VFS::Path::Normalized("textures/sky/sunglare.dds");
@@ -344,8 +345,8 @@ namespace MWRender
         assert(!mCreated);
 
         mAtmosphereDay = mSceneManager->getInstance(Settings::models().mSkyatmosphere.get(), mEarlyRenderBinRoot);
-        const bool oblivionSky = MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion;
-        if (!oblivionSky)
+        const bool layeredSky = mRules.mLayeredSky;
+        if (!layeredSky)
         {
             ModVertexAlphaVisitor modAtmosphere(ModVertexAlphaVisitor::Atmosphere);
             mAtmosphereDay->accept(modAtmosphere);
@@ -361,7 +362,7 @@ namespace MWRender
         createNightSky();
 
         constexpr VFS::Path::NormalizedView nativeMoon("textures/sky/masser_full.dds");
-        const bool nativeAssets = mSceneManager->getVFS()->exists(nativeMoon);
+        const bool nativeAssets = mRules.useSkyTexture(mSceneManager->getVFS()->exists(nativeMoon));
         createSun();
         mMasser = std::make_unique<Moon>(
             mEarlyRenderBinRoot, *mSceneManager, Fallback::Map::getFloat("Moons_Masser_Size") / 125,
@@ -372,7 +373,7 @@ namespace MWRender
         mSecunda->setVisible(mNativeSecunda);
 
         mCloudNode = new osg::Group;
-        if (oblivionSky)
+        if (layeredSky)
         {
             // After the other sky geometry, still inside the early sky bin. Ignore the NIF's
             // ordinary transparency sorting so only the explicit shell bins below take effect.
@@ -385,7 +386,7 @@ namespace MWRender
             osg::ref_ptr<osg::PositionAttitudeTransform> mesh = new osg::PositionAttitudeTransform;
             auto model = mSceneManager->getInstance(Settings::models().mSkyclouds.get(), mesh);
             lower = new CloudUpdater;
-            if (oblivionSky)
+            if (layeredSky)
             {
                 upper = new CloudUpdater;
                 CloudLayerVisitor layers(lower, upper);
@@ -405,7 +406,7 @@ namespace MWRender
         mCloudUpdater->setOpacity(1.f);
         mNextCloudMesh->setNodeMask(0);
 
-        Shader::ShaderManager::DefineMap defines = { { "oblivionSky", oblivionSky ? "1" : "0" } };
+        Shader::ShaderManager::DefineMap defines = { { "oblivionSky", layeredSky ? "1" : "0" } };
         Stereo::shaderStereoDefines(defines);
         auto program = mSceneManager->getShaderManager().getProgram("sky", defines);
         mEarlyRenderBinRoot->getOrCreateStateSet()->addUniform(new osg::Uniform("pass", -1));
@@ -460,7 +461,7 @@ namespace MWRender
         osg::ref_ptr<osg::StateSet> stateset = mRainParticleSystem->getOrCreateStateSet();
 
         constexpr VFS::Path::NormalizedView nativeRaindrop("textures/sky/raindrop.dds");
-        const VFS::Path::Normalized raindropImage(mSceneManager->getVFS()->exists(nativeRaindrop)
+        const VFS::Path::Normalized raindropImage(mRules.useSkyTexture(mSceneManager->getVFS()->exists(nativeRaindrop))
                 ? "textures/sky/raindrop.dds"
                 : "textures/tx_raindrop_01.dds");
         osg::ref_ptr<osg::Texture2D> raindropTex
@@ -927,7 +928,7 @@ namespace MWRender
         createNightSky();
 
         constexpr VFS::Path::NormalizedView nativeMoon("textures/sky/masser_full.dds");
-        const bool nativeAssets = mSceneManager->getVFS()->exists(nativeMoon);
+        const bool nativeAssets = mRules.useSkyTexture(mSceneManager->getVFS()->exists(nativeMoon));
         createSun();
         mMasser = std::make_unique<Moon>(
             mEarlyRenderBinRoot, *mSceneManager, Fallback::Map::getFloat("Moons_Masser_Size") / 125,
@@ -1024,7 +1025,7 @@ namespace MWRender
         models.push_back(Settings::models().mWeatherblizzard);
 
         constexpr VFS::Path::NormalizedView nativeMoon("textures/sky/masser_full.dds");
-        if (mSceneManager->getVFS()->exists(nativeMoon))
+        if (mRules.useSkyTexture(mSceneManager->getVFS()->exists(nativeMoon)))
         {
             for (const char* moon : { "masser", "secunda" })
                 for (const char* phase : { "new", "one_wax", "half_wax", "three_wax", "one_wan", "half_wan",

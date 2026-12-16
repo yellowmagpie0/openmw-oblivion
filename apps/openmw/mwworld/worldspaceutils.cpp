@@ -8,10 +8,10 @@
 
 namespace MWWorld
 {
-    bool hasWorldspaceLandscape(const ESM4::World& worldspace, ESM::GameProfile gameProfile)
+    bool hasWorldspaceLandscape(const ESM4::World& worldspace, const MWRender::RenderRules& rules)
     {
         // WRLD flag 0x10 means "No LOD Water" in TES4 and "No Landscape" in later formats.
-        return gameProfile == ESM::GameProfile::Oblivion
+        return !rules.mUseNoLandscapeFlag
             || !(worldspace.mWorldFlags & ESM4::World::WLD_NoLandscpe);
     }
 

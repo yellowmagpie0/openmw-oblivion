@@ -3,6 +3,7 @@
 #include "../mwmechanics/characterplayback.hpp"
 #include "../mwphysics/actorgeometry.hpp"
 #include <components/esm/gameprofile.hpp>
+#include "../mwrender/renderrules.hpp"
 #include <components/esm/refid.hpp>
 #include "globalvariablename.hpp"
 #include <memory>
@@ -51,6 +52,7 @@ namespace MWWorld
         MWPhysics::ActorGeometry mActorGeometry;
         bool mSupportsBackendStaging = false;
         MWPhysics::KnockbackView (*mKnockback)(World&) = nullptr;
+        MWRender::RenderRules mRenderRules;
         const MWClass::ActorRules* mClassRules = nullptr;
         std::unique_ptr<PlayerSession> (*mCreatePlayerSession)() = nullptr;
         const PlayerActions* mPlayerActions = nullptr;

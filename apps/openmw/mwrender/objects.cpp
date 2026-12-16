@@ -396,7 +396,7 @@ namespace MWRender
             animationMesh = Misc::ResourceHelpers::correctActorModelPath(
                 VFS::Path::toNormalized(mesh), mResourceSystem->getVFS());
             if (animationMesh == mesh && Misc::StringUtils::ciEndsWith(animationMesh, ".nif")
-                && MWBase::Environment::get().getWorld()->getGameProfile() != ESM::GameProfile::Oblivion)
+                && !MWBase::Environment::get().getWorld()->renderRules().mAnimateEmbeddedControllers)
                 animated = false;
         }
 

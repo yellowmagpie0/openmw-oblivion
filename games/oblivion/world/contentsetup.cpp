@@ -76,6 +76,16 @@ namespace MWWorld
             auto* service = world.getOblivionCombatService();
             return service ? service->knockbackView(world.getPlayerPtr()) : MWPhysics::KnockbackView{};
         };
+        // WRLD bit 0x10 suppresses LOD water here, not landscape.
+        setup.mRenderRules.mUseNoLandscapeFlag = false;
+        setup.mRenderRules.mAnimateEmbeddedControllers = true;
+        setup.mRenderRules.mSkipMissingPreloads = true;
+        setup.mRenderRules.mExcludeUpdateOnlyNodes = true;
+        setup.mRenderRules.mLayeredSky = true;
+        setup.mRenderRules.mUseHdrLighting = true;
+        // Oblivion.ini [BlurShaderHDRInterior]
+        setup.mRenderRules.mInteriorBloom.set(0.225f, 2.25f, 7.f, 1.f);
+        setup.mRenderRules.mInteriorExposure.set(1.f, 1.f, 0.5f, 1.f);
         setup.mClassRules = &Oblivion::classRules();
         setup.mCreatePlayerSession = []() -> std::unique_ptr<PlayerSession> {
             return std::make_unique<Oblivion::PlayerState>();

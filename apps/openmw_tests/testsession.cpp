@@ -30,6 +30,16 @@ TEST(GameSession, DefaultSessionKeepsMorrowindSettings)
     EXPECT_TRUE(session->defaults().empty());
 }
 
+TEST(GameSession, SharedSkyTexturesRequireTheSelectedLayout)
+{
+    const auto base = OMW::makeSession(ESM::GameProfile::Morrowind)->contentSetup();
+    const auto game = OMW::makeSession(ESM::GameProfile::Oblivion)->contentSetup();
+    EXPECT_FALSE(base.mRenderRules.useSkyTexture(true));
+    EXPECT_FALSE(game.mRenderRules.useSkyTexture(false));
+    EXPECT_TRUE(game.mRenderRules.useSkyTexture(true));
+    EXPECT_EQ(game.mRenderRules.mInteriorBloom.x(), 0.225f);
+}
+
 TEST(GameSession, MenuAssetsFollowLoadedContent)
 {
     EXPECT_EQ(OMW::makeSession(ESM::GameProfile::Morrowind)->menuAssets(), nullptr);

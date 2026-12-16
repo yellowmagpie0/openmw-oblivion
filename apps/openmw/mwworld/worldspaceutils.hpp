@@ -3,7 +3,7 @@
 
 #include <cstdint>
 
-#include <components/esm/gameprofile.hpp>
+#include "../mwrender/renderrules.hpp"
 #include <components/esm/refid.hpp>
 
 namespace ESM4
@@ -25,7 +25,7 @@ namespace MWWorld
         const Store<ESM4::World>& worlds, ESM::RefId worldspace, std::uint16_t useFlag);
 
     /// Return whether the worldspace permits landscape for the active game's WRLD flag semantics.
-    bool hasWorldspaceLandscape(const ESM4::World& worldspace, ESM::GameProfile gameProfile);
+    bool hasWorldspaceLandscape(const ESM4::World& worldspace, const MWRender::RenderRules& rules);
 
     /// Find a world record after applying feature inheritance.
     const ESM4::World* getWorldspaceFeature(

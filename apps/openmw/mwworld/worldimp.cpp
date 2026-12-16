@@ -285,6 +285,7 @@ namespace MWWorld
         if (mGameProfile != setup.mProfile)
             throw std::runtime_error("Loaded game profile differs from the selected session");
         mContentSetup = setup;
+        mRenderRules = setup.mRenderRules;
         mClassRules = setup.mClassRules;
         if (setup.mAfterContent)
             setup.mAfterContent(*this, fileCollections);
