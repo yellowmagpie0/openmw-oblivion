@@ -150,3 +150,9 @@ Three deaths counted in the front workings. The pull rope opened the passage. Th
 The unmodified verify_gutted_mine.py passed on azura02 Accepted, azura04 Cleared and azura05 MineReload. Five unique deaths, the return journal, lamp flags, full health and unchanged crime persisted.
 
 Resume at azura04 Cleared (`d402be274a701443f184bb790a40e84d4b4605e25d03dff607df520f0f548ff7`). Claim the Star at the shrine.
+
+## The Star
+
+Walked back after the encounter outside the mine. Azura granted one Star at sunset. Fame reached eight and the objective switched to Martin. The working-tree verify_azuras_star.py --joined (pre-existing local edits) passed on azura04 Cleared, azura05 Star, azura06 StarReload and the azura05 road and reward log. Both journals, memorial, crime state, Mels and the artifact survived reload.
+
+Resume at azura05 Star (`502e2efcde316b0515ae43bb574693d8ba5ddb0c8c6b5acff1d3cf621ece6c98`). Give the Star to Martin at Cloud Ruler.
