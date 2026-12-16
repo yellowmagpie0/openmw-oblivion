@@ -446,6 +446,22 @@ namespace MWRender
         sceneManager->setWeatherParticleOcclusion(Settings::shaders().mWeatherParticleOcclusion);
     }
 
+    // Each renderer owns its registrations, including while a replacement scene is staged.
+    RenderingManager::WorldspaceChunkMgr::WorldspaceChunkMgr(Resource::ResourceSystem& resources)
+        : mResources(resources)
+    {
+    }
+
+    RenderingManager::WorldspaceChunkMgr::WorldspaceChunkMgr(WorldspaceChunkMgr&&) noexcept = default;
+
+    RenderingManager::WorldspaceChunkMgr::~WorldspaceChunkMgr()
+    {
+        if (mObjectPaging)
+            mResources.removeResourceManager(mObjectPaging.get());
+        if (mGroundcover)
+            mResources.removeResourceManager(mGroundcover.get());
+    }
+
     RenderingManager::~RenderingManager()
     {
         // let background loading thread finish before we delete anything else
@@ -1411,21 +1427,6 @@ namespace MWRender
         mViewer->getCamera()->setClearColor(color);
 
         mStateUpdater->setFogColor(color);
-    }
-
-    RenderingManager::WorldspaceChunkMgr::WorldspaceChunkMgr(Resource::ResourceSystem& resources)
-        : mResources(resources)
-    {
-    }
-
-    RenderingManager::WorldspaceChunkMgr::WorldspaceChunkMgr(WorldspaceChunkMgr&&) noexcept = default;
-
-    RenderingManager::WorldspaceChunkMgr::~WorldspaceChunkMgr()
-    {
-        if (mObjectPaging)
-            mResources.removeResourceManager(mObjectPaging.get());
-        if (mGroundcover)
-            mResources.removeResourceManager(mGroundcover.get());
     }
 
     RenderingManager::WorldspaceChunkMgr& RenderingManager::getWorldspaceChunkMgr(ESM::RefId worldspace)
