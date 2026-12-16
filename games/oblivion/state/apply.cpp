@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "../world/oblivionmaptravel.hpp"
 #include <games/oblivion/world/runtimestorage.hpp>
@@ -90,30 +91,30 @@ namespace MWWorld
 
     }
 
-    void World::applyOblivionRuntimeState()
+    void World::Game::applyRuntimeState(World& gameWorld)
     {
-        mSharedDefinitionsPrepared = false;
-        if (!runtimeStorage()->mSnapshots.mPending)
+        gameWorld.mSharedDefinitionsPrepared = false;
+        if (!gameWorld.runtimeStorage()->mSnapshots.mPending)
         {
-            if (runtimeStorage()->mSnapshots.mActive)
+            if (gameWorld.runtimeStorage()->mSnapshots.mActive)
                 return; // An accepted snapshot must never be replayed by a second apply.
             // A legacy save may omit T4ST, but cannot then declare owners in
             // the native Lua companion. Do not silently orphan those scripts.
             Oblivion::validateScriptOwners({});
             return;
         }
-        normalizeOblivionEnableParents(*runtimeStorage()->mSnapshots.mPending);
-        discardDisabledNativeCombatTargets(*runtimeStorage()->mSnapshots.mPending);
-        const ESM4::RuntimeState& state = *runtimeStorage()->mSnapshots.mPending;
+        MWWorld::Game::normalizeEnableParents(gameWorld, *gameWorld.runtimeStorage()->mSnapshots.mPending);
+        discardDisabledNativeCombatTargets(*gameWorld.runtimeStorage()->mSnapshots.mPending);
+        const ESM4::RuntimeState& state = *gameWorld.runtimeStorage()->mSnapshots.mPending;
         // A live loose model/body is replaced through scene readmission. Reject
         // direct application before changing references or any native authority.
-        if (mPhysics)
-            for (const auto& owner : mPhysics->looseObjectOwners())
-                if (mPhysics->captureLooseObjectSceneBinding(owner))
+        if (gameWorld.mPhysics)
+            for (const auto& owner : gameWorld.mPhysics->looseObjectOwners())
+                if (gameWorld.mPhysics->captureLooseObjectSceneBinding(owner))
                     throw std::runtime_error("native loose weapon restore requires scene readmission");
-        validateOblivionLooseWeaponState(state);
-        validateOblivionAnimatedReferenceState(state);
-        validateNativeDropRelations(state, mStore, ESM::FormKeyResolver(mContentFiles));
+        MWWorld::Game::validateLooseWeaponState(gameWorld, state);
+        MWWorld::Game::validateAnimatedReferenceState(gameWorld, state);
+        validateNativeDropRelations(state, gameWorld.mStore, ESM::FormKeyResolver(gameWorld.mContentFiles));
         for (const auto& reference : state.mReferences)
             if (const auto marker = reference.mCustomState.find("obscript.dead");
                 marker != reference.mCustomState.end() && !std::holds_alternative<bool>(marker->second))
@@ -124,7 +125,7 @@ namespace MWWorld
             if (reference.mKey.isDynamic() && reference.mKey.mNamespace == "native-reference"
                 && reference.mKey.mValue >= state.mNextDynamicSerial)
                 throw std::invalid_argument("native reference serial would reuse a saved identity");
-        if (!mPlayer || getPlayerPtr().isEmpty())
+        if (!gameWorld.mPlayer || gameWorld.getPlayerPtr().isEmpty())
             throw std::runtime_error("TES4 runtime-state apply requires ready Player data");
         // Native actor bindings and service allocation must fail before any
         // globals, inventories, serials or projected player stats are changed.
@@ -132,10 +133,10 @@ namespace MWWorld
         std::optional<MWMechanics::OblivionCombatService> preparedCombat;
         std::optional<OblivionScriptManager::PreparedRestore> preparedScripts;
         std::optional<MWMechanics::OblivionAiService::PreparedRestore> preparedAi;
-        auto retained = std::move(mRuntime->mStorage->mSnapshots.mPrepared);
-        auto preparedFurnitureResources = retained ? retained->mFurnitureResources : prepareOblivionFurnitureState(state);
+        auto retained = std::move(gameWorld.mRuntime->mStorage->mSnapshots.mPrepared);
+        auto preparedFurnitureResources = retained ? retained->mFurnitureResources : MWWorld::Game::prepareFurnitureState(gameWorld, state);
         auto preparedGetUpResources = retained && retained->mGetUpResources ? retained->mGetUpResources
-            : prepareOblivionGetUpResources(state);
+            : MWWorld::Game::prepareGetUpResources(gameWorld, state);
         auto preparedAnimatedReferences = retained && retained->mAnimatedReferences ? retained->mAnimatedReferences
             : std::make_shared<const NativeAnimatedReferenceStates>(state.mNativeAnimatedReferences);
         auto preparedLooseWeapons = retained && retained->mLooseWeapons ? retained->mLooseWeapons
@@ -152,18 +153,18 @@ namespace MWWorld
         {
             // Direct record readers and retries after a later preparation
             // failure still use the synchronous detached preparation path.
-            if (MWMechanics::combatService(*this))
+            if (MWMechanics::combatService(gameWorld))
             {
                 preparedCombat.emplace();
-                preparedCombat->restore(state, mStore);
+                preparedCombat->restore(state, gameWorld.mStore);
                 preparedCombat->validateRestoredPlayerBinding();
             }
             else
                 state.validate();
-            if (mRuntime->mStorage->mScriptRuntime)
-                preparedScripts.emplace(MWWorld::scriptHost(*this)->prepareRestore(state));
-            if (mRuntime->mStorage->mActorPackages)
-                preparedAi.emplace(MWMechanics::packageService(*this)->prepareRestore(state));
+            if (gameWorld.mRuntime->mStorage->mScriptRuntime)
+                preparedScripts.emplace(MWWorld::scriptHost(gameWorld)->prepareRestore(state));
+            if (gameWorld.mRuntime->mStorage->mActorPackages)
+                preparedAi.emplace(MWMechanics::packageService(gameWorld)->prepareRestore(state));
         }
         const bool nativePlayerValues = preparedCombat
             && preparedCombat->findActorValues(ESM::FormKey::dynamic("player", 1));
@@ -240,7 +241,7 @@ namespace MWWorld
                 validateFloatInput(result.getModified(false), prefix + " computed maximum");
                 return result;
             };
-            const auto player = getPlayerPtr();
+            const auto player = gameWorld.getPlayerPtr();
             const auto& current = player.getClass().getCreatureStats(player);
             // Legacy snapshots have no authority that can own an existing
             // native projection. Normal load reconstructs plain Player data;
@@ -252,10 +253,10 @@ namespace MWWorld
                 prepareDynamicStat("health", current.getHealth()), prepareDynamicStat("magicka", current.getMagicka()),
                 prepareDynamicStat("fatigue", current.getFatigue())});
         }
-        const ESM::FormKeyResolver resolver(mContentFiles);
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         auto preparedCharacterGeneration = state.mPlayer.mCharacterGeneration;
         if (preparedCharacterGeneration && !preparedCharacterGeneration->mRecommendedClass.isNull()
-            && !mStore.search<ESM4::Class>(preparedCharacterGeneration->mRecommendedClass))
+            && !gameWorld.mStore.search<ESM4::Class>(preparedCharacterGeneration->mRecommendedClass))
             throw std::runtime_error("native chargen recommendation has no winning CLAS definition");
         std::optional<ESMStore::PreparedPlayerRecord> preparedPlayerRecord;
         ESM::RefId preparedBirthSign = retained ? retained->mPlayerBirthSign : ESM::RefId{};
@@ -263,17 +264,17 @@ namespace MWWorld
         {
             const auto race = resolver.toFormId(state.mPlayer.mRace);
             const auto characterClass = resolver.toFormId(state.mPlayer.mClass);
-            ESM::NPC candidate = *mStore.get<ESM::NPC>().find(ESM::RefId::stringRefId("Player"));
+            ESM::NPC candidate = *gameWorld.mStore.get<ESM::NPC>().find(ESM::RefId::stringRefId("Player"));
             if (!characterClass && !state.mPlayer.mClass.isDynamic())
                 throw std::runtime_error("TES4 runtime-state player class cannot be resolved");
             const ESM::RefId classId = characterClass ? ESM::RefId(*characterClass) : candidate.mClass;
-            if (!race || !mStore.get<ESM::Race>().search(ESM::RefId(*race))
-                || !mStore.get<ESM::Class>().search(classId))
+            if (!race || !gameWorld.mStore.get<ESM::Race>().search(ESM::RefId(*race))
+                || !gameWorld.mStore.get<ESM::Class>().search(classId))
                 throw std::runtime_error("TES4 runtime-state player race/class cannot be resolved");
             if (!state.mPlayer.mBirthSign.isNull())
             {
                 const auto sign = resolver.toFormId(state.mPlayer.mBirthSign);
-                if (!sign || !mStore.get<ESM::BirthSign>().search(ESM::RefId(*sign)))
+                if (!sign || !gameWorld.mStore.get<ESM::BirthSign>().search(ESM::RefId(*sign)))
                     throw std::runtime_error("TES4 runtime-state player birthsign cannot be resolved");
                 preparedBirthSign = ESM::RefId(*sign);
             }
@@ -281,12 +282,12 @@ namespace MWWorld
             candidate.mRace = ESM::RefId(*race);
             candidate.mClass = classId;
             candidate.setIsMale(!state.mPlayer.mFemale);
-            preparedPlayerRecord.emplace(mStore.preparePlayerRecord(candidate));
+            preparedPlayerRecord.emplace(gameWorld.mStore.preparePlayerRecord(candidate));
         }
         const std::optional<ESM::FormId> playerCellId = resolver.toFormId(state.mPlayer.mCell);
         if (!playerCellId || !playerCellId->hasContentFile())
             throw std::runtime_error("TES4 runtime-state player cell cannot be resolved");
-        CellStore& playerCell = mWorldModel.getCell(ESM::RefId(*playerCellId));
+        CellStore& playerCell = gameWorld.mWorldModel.getCell(ESM::RefId(*playerCellId));
         // Resolve all target cells before indexing references so moved actors
         // remain independent of record order. Cell caches may load during preflight.
         for (const auto& reference : state.mReferences)
@@ -295,10 +296,10 @@ namespace MWWorld
             if (!cellId || !cellId->hasContentFile())
                 throw std::runtime_error("TES4 runtime-state reference cell cannot be resolved: "
                     + reference.mCell.serialize());
-            mWorldModel.getCell(ESM::RefId(*cellId));
+            gameWorld.mWorldModel.getCell(ESM::RefId(*cellId));
         }
         std::map<ESM::FormKey, Ptr> references;
-        mWorldModel.forEachLoadedCellStore([&](CellStore& cell) {
+        gameWorld.mWorldModel.forEachLoadedCellStore([&](CellStore& cell) {
             cell.forEach(
                 [&](const Ptr& ptr) {
                     const auto key = ptr.getCellRef().getFormKey();
@@ -337,14 +338,14 @@ namespace MWWorld
                     const auto* values = preparedCombat ? preparedCombat->findActorValues(state.mPlayer.mReference) : nullptr;
                     // Older reference envelopes may name the content Player
                     // NPC instead of its independent dynamic actor-value base.
-                    const auto* contentBase = mStore.get<ESM4::Npc>().search(saved->mBase);
-                    const bool legacy = contentBase && contentBase == &oblivionPlayerBase(mStore);
+                    const auto* contentBase = gameWorld.mStore.get<ESM4::Npc>().search(saved->mBase);
+                    const bool legacy = contentBase && contentBase == &oblivionPlayerBase(gameWorld.mStore);
                     if (!values || (saved->mBase != values->mBase && !legacy))
                         throw std::invalid_argument("Player dropped-list envelope disagrees with native base authority");
                 }
                 relations = saved->mDropRelations;
             }
-            preparedPlayerDropRelations.emplace(getPlayerPtr().getCellRef());
+            preparedPlayerDropRelations.emplace(gameWorld.getPlayerPtr().getCellRef());
             preparedPlayerDropRelations->setNativeDropRelations(std::move(relations));
         }
         std::vector<PreparedReferenceBinding> preparedReferences;
@@ -353,9 +354,9 @@ namespace MWWorld
         for (const auto& reference : state.mReferences)
         {
             if (reference.mKey == state.mPlayer.mReference) continue;
-            const bool levelled = validateOblivionLevelledActor(mStore, reference);
+            const bool levelled = validateOblivionLevelledActor(gameWorld.mStore, reference);
             if (levelled && std::get<bool>(reference.mCustomState.at("native.levelled_actor.empty"))) continue;
-            if (isUnresolvedOblivionLevelledPlacement(mStore, reference)) continue;
+            if (isUnresolvedOblivionLevelledPlacement(gameWorld.mStore, reference)) continue;
             auto found = references.find(reference.mKey);
             if (found == references.end() && (levelled || (reference.mKey.isDynamic()
                 && reference.mKey.mNamespace == "native-reference")))
@@ -364,16 +365,16 @@ namespace MWWorld
                 if (!base)
                     throw std::invalid_argument("native saved reference base cannot be resolved");
                 const auto cellId = resolver.toFormId(reference.mCell);
-                CellStore& cell = mWorldModel.getCell(ESM::RefId(*cellId));
+                CellStore& cell = gameWorld.mWorldModel.getCell(ESM::RefId(*cellId));
                 ESM4::Reference placed{};
-                if (levelled) placed = *mStore.get<ESM4::Reference>().search(reference.mKey);
+                if (levelled) placed = *gameWorld.mStore.get<ESM4::Reference>().search(reference.mKey);
                 placed.mFormKey = reference.mKey;
                 placed.mParent = ESM::RefId(*cellId);
                 placed.mParentKey = reference.mCell;
                 placed.mBaseObj = *base;
                 placed.mBaseKey = reference.mBase;
                 placed.mPos = reference.mPosition;
-                reconstructed.push_back(prepareSavedNativeReference(mStore, cell, placed));
+                reconstructed.push_back(prepareSavedNativeReference(gameWorld.mStore, cell, placed));
                 found = references.emplace(reference.mKey, reconstructed.back()->get()).first;
             }
             if (found == references.end())
@@ -383,7 +384,7 @@ namespace MWWorld
                 // ShowMap can reveal a landmark whose CELL has never been visited.
                 // The map reads its reveal flags directly from the accepted snapshot.
                 if (reference.mCustomState.contains(mapMarkerRevealKey))
-                    if (const auto* marker = mStore.search<ESM4::Reference>(reference.mKey);
+                    if (const auto* marker = gameWorld.mStore.search<ESM4::Reference>(reference.mKey);
                         marker && marker->mIsMapMarker && marker->mBaseKey == reference.mBase)
                         continue;
                 throw std::runtime_error("TES4 runtime-state reference is not present: " + reference.mKey.serialize());
@@ -394,16 +395,16 @@ namespace MWWorld
             if (!baseId || actualBase == nullptr || *baseId != *actualBase)
                 throw std::runtime_error("TES4 runtime-state reference base mismatch: " + reference.mKey.serialize());
             if (reference.mActorDrawState)
-                savedActorDrawState(mStore, found->second, state); // Validate incoming state, not the accepted cache.
+                MWWorld::savedActorDrawState(gameWorld.mStore, found->second, state); // Validate incoming state, not the accepted cache.
             std::optional<CellRef> itemCellRef;
-            const auto lightUsage = savedNativeLightUsageTime(mStore, reference);
+            const auto lightUsage = savedNativeLightUsageTime(gameWorld.mStore, reference);
             std::unique_ptr<CustomData> customData
                 = lightUsage ? MWClass::OblivionLight::prepareRemainingUsageTime(*lightUsage) : nullptr;
             const auto& itemClass = found->second.getClass();
             const bool physicalDoor = itemClass.getType() == ESM::REC_DOOR4 && !found->second.getCellRef().getTeleport();
             if (physicalDoor)
             {
-                auto motion = savedDoorMotion(mStore, reference);
+                auto motion = savedDoorMotion(gameWorld.mStore, reference);
                 if (motion && *motion != DoorState::Idle)
                 {
                     auto doorData = std::make_unique<MWClass::ESM4DoorCustomData>();
@@ -417,7 +418,7 @@ namespace MWWorld
                 throw std::invalid_argument("TES4 loose item extras require a native takeable reference");
             if (itemClass.isItem(found->second))
             {
-                const auto definition = OblivionProfileServices::itemDefinition(mStore, actualBaseId);
+                const auto definition = OblivionProfileServices::itemDefinition(gameWorld.mStore, actualBaseId);
                 if (!definition || (reference.mItemCondition && definition->mMaxCondition < 0)
                     || (reference.mItemCharge && definition->mMaxCharge < 0.f))
                     throw std::invalid_argument("TES4 loose item extras disagree with the winning item category");
@@ -426,14 +427,14 @@ namespace MWWorld
                 if (reference.mItemCondition)
                     itemCellRef->setNativeItemCondition(*reference.mItemCondition);
                 itemCellRef->setEnchantmentCharge(reference.mItemCharge.value_or(-1.f));
-                OblivionProfileServices::validateWeaponPoison(mStore, actualBaseId, reference.mWeaponPoison);
+                OblivionProfileServices::validateWeaponPoison(gameWorld.mStore, actualBaseId, reference.mWeaponPoison);
                 itemCellRef->setNativeWeaponPoison(reference.mWeaponPoison);
             }
 
             if (state.mVersion >= 41)
             {
                 if (!itemCellRef) itemCellRef.emplace(found->second.getCellRef());
-                const auto global = OblivionProfileServices::resolveOwnershipGlobal(mStore, resolver,
+                const auto global = OblivionProfileServices::resolveOwnershipGlobal(gameWorld.mStore, resolver,
                     reference.mOwnershipGlobal);
                 itemCellRef->setNativeOwnershipGlobal(global);
                 if (itemCellRef->getNativeReference() || !itemClass.isActor())
@@ -512,7 +513,7 @@ namespace MWWorld
                 && (itemClass.getType() == ESM::REC_ACTI4 || itemClass.getType() == ESM::REC_STAT4))
             {
                 if (const auto* group = std::get_if<std::string>(&animationGroup->second))
-                    if (auto pending = pendingOblivionSceneryAnimation(found->second, mResourceSystem, *group))
+                    if (auto pending = pendingOblivionSceneryAnimation(found->second, gameWorld.mResourceSystem, *group))
                         animationState.emplace().mScriptedAnims.push_back(std::move(*pending));
             }
             if (animationGroup != reference.mCustomState.end() && progress && scriptedAnimation)
@@ -538,7 +539,7 @@ namespace MWWorld
             }
             const auto cellId = resolver.toFormId(reference.mCell);
             preparedReferences.push_back({&reference, found->second,
-                &mWorldModel.getCell(ESM::RefId(*cellId)), owner, locked, scale,
+                &gameWorld.mWorldModel.getCell(ESM::RefId(*cellId)), owner, locked, scale,
                 std::move(animationState), std::move(itemCellRef), std::move(customData),
                 physicalDoor || itemClass.getType() == ESM::REC_LIGH4});
         }
@@ -559,7 +560,7 @@ namespace MWWorld
         auto preparedCellMoves = CellStore::prepareMoves(cellMoves);
         auto playerInventory = retained ? std::move(retained->mPlayerInventory)
             : OblivionProfileServices::stageActorInventory(OblivionProfileServices::prepareActorInventory(
-                mStore, resolver, state.mPlayer.mInventory));
+                gameWorld.mStore, resolver, state.mPlayer.mInventory));
         std::map<ESM::FormKey, std::unique_ptr<InventoryStore>> actorInventories;
         if (retained)
             actorInventories = std::move(retained->mActorInventories);
@@ -567,12 +568,12 @@ namespace MWWorld
             for (const auto& reference : state.mReferences)
             {
                 const auto base = resolver.toFormId(reference.mBase);
-                if (base && (mStore.get<ESM4::Npc>().search(ESM::RefId(*base))
-                    || mStore.get<ESM4::Creature>().search(ESM::RefId(*base))))
+                if (base && (gameWorld.mStore.get<ESM4::Npc>().search(ESM::RefId(*base))
+                    || gameWorld.mStore.get<ESM4::Creature>().search(ESM::RefId(*base))))
                 {
                     const auto& inventory = reference.mInventory;
                     actorInventories.emplace(reference.mKey, OblivionProfileServices::stageActorInventory(
-                        OblivionProfileServices::prepareActorInventory(mStore, resolver, inventory)));
+                        OblivionProfileServices::prepareActorInventory(gameWorld.mStore, resolver, inventory)));
                 }
             }
         struct PreparedInventoryBinding
@@ -599,7 +600,7 @@ namespace MWWorld
             }
             inventories.push_back({&target, std::move(contents)});
         };
-        stageInventory(getPlayerPtr(), std::move(playerInventory));
+        stageInventory(gameWorld.getPlayerPtr(), std::move(playerInventory));
         for (const auto& binding : preparedReferences)
             if (binding.mReference.getType() == ESM::REC_NPC_4 || binding.mReference.getType() == ESM::REC_CREA4)
                 stageInventory(binding.mReference, std::move(actorInventories.at(binding.mState->mKey)));
@@ -669,31 +670,31 @@ namespace MWWorld
             if (!formId || !formId->hasContentFile())
                 throw std::runtime_error("TES4 runtime-state global cannot be resolved: " + key.serialize());
             const ESM4::GlobalVariable* global
-                = mStore.get<ESM4::GlobalVariable>().search(ESM::RefId(*formId));
+                = gameWorld.mStore.get<ESM4::GlobalVariable>().search(ESM::RefId(*formId));
             if (global == nullptr || global->mEditorId.empty())
                 throw std::runtime_error("TES4 runtime-state global is not present: " + key.serialize());
-            auto& target = mGlobalVariables[GlobalVariableName(runtimeGlobalName(global->mEditorId))];
+            auto& target = gameWorld.mGlobalVariables[GlobalVariableName(runtimeGlobalName(global->mEditorId))];
             ESM::Variant prepared = target;
             setVariant(prepared, value);
             preparedGlobals.emplace_back(&target, std::move(prepared));
         }
         std::unique_ptr<MWPhysics::PreparedNativeRagdollSnapshotRestore> preparedPhysics;
-        if (mPhysics)
+        if (gameWorld.mPhysics)
         {
             NativePhysicalBindings bound;
             if (preparedCombat)
                 bound = resolveNativePhysicalBindings(
-                    *mPhysics, *preparedCombat, state, getPlayerPtr(), mResourceSystem->getVFS());
-            else if (!mPhysics->actorRagdollOwners().empty())
+                    *gameWorld.mPhysics, *preparedCombat, state, gameWorld.getPlayerPtr(), gameWorld.mResourceSystem->getVFS());
+            else if (!gameWorld.mPhysics->actorRagdollOwners().empty())
                 throw std::runtime_error("native physical restore requires combat authority");
             // Bare reference relocation/scale changes cannot migrate an already
             // admitted physical graph. Scene unload/readmission owns that path.
             for (const auto& binding : bound.mBindings)
             {
-                if (binding.mPtr == getPlayerPtr())
+                if (binding.mPtr == gameWorld.getPlayerPtr())
                 {
                     const auto* current = binding.mPtr.get<ESM::NPC>()->mBase;
-                    const auto* target = mStore.get<ESM::NPC>().find(ESM::RefId::stringRefId("Player"));
+                    const auto* target = gameWorld.mStore.get<ESM::NPC>().find(ESM::RefId::stringRefId("Player"));
                     const auto race = resolver.toFormId(state.mPlayer.mRace);
                     if (binding.mPtr.getCell() != &playerCell
                         || (state.mVersion >= 3 && (!race || ESM::RefId(*race) != current->mRace
@@ -716,18 +717,18 @@ namespace MWWorld
             physical.mTimeCache = state.mNativePhysicalBlendTimeCache;
             for (const auto& binding : bound.mBindings)
                 physical.mActors.emplace(binding.mActor, state.mNativeActorRagdolls.at(binding.mActor));
-            preparedPhysics = mPhysics->prepareActorRagdollSnapshots(physical, bound.mBindings);
+            preparedPhysics = gameWorld.mPhysics->prepareActorRagdollSnapshots(physical, bound.mBindings);
         }
         std::optional<MWMechanics::OblivionCombatService::PreparedRestoredActorState> preparedActorState;
         if (preparedCombat)
         {
-            preparedCombat->setPlayerApparelModifiers(state.mPlayer.mInventory, mStore);
-            auto residents = mWorldModel.getResidentPtrs();
+            preparedCombat->setPlayerApparelModifiers(state.mPlayer.mInventory, gameWorld.mStore);
+            auto residents = gameWorld.mWorldModel.getResidentPtrs();
             std::erase_if(residents, [&](const Ptr& ptr) { return relocatedBases.contains(ptr.mRef); });
             for (const auto& binding : preparedReferences)
                 residents.push_back(binding.mReference);
-            preparedActorState.emplace(MWMechanics::combatService(*this)->prepareRestoredActorState(
-                std::move(*preparedCombat), residents, mPlayer.get()));
+            preparedActorState.emplace(MWMechanics::combatService(gameWorld)->prepareRestoredActorState(
+                std::move(*preparedCombat), residents, gameWorld.mPlayer.get()));
         }
         // Prepare one registry replacement after all class/view construction.
         // Incoming item Ptrs already name their final live inventory owner.
@@ -737,7 +738,7 @@ namespace MWWorld
                 throw std::invalid_argument("stale native reference reconstruction");
             insertedItems.push_back(reference->get());
         }
-        auto preparedRegistry = mWorldModel.preparePtrReplacement(removedItems, insertedItems, relocatedReferences);
+        auto preparedRegistry = gameWorld.mWorldModel.preparePtrReplacement(removedItems, insertedItems, relocatedReferences);
         // Registry preparation assigns IDs to reconstructed references. Their
         // prepared metadata copies must carry those same IDs through the swap.
         for (auto& binding : preparedReferences)
@@ -751,47 +752,47 @@ namespace MWWorld
             throw std::logic_error("native reference publication preparation is stale");
         if (!preparedCellMoves.commit())
             throw std::logic_error("native cell movement preparation is stale");
-        runtimeStorage()->mSnapshots.mActive = std::move(runtimeStorage()->mSnapshots.mPending);
-        mRuntime->mStorage->mReferenceEffects.reset();
-        mOblivionLooseWeaponStates = std::move(preparedLooseWeapons);
-        mOblivionAnimatedReferenceStates = std::move(preparedAnimatedReferences);
-        mOblivionIdleResourceCache = preparedGetUpResources ? preparedGetUpResources->mCache : nullptr;
-        mOblivionFurnitureResources = std::move(preparedFurnitureResources);
-        mOblivionGetUpResources = std::move(preparedGetUpResources);
-        mOblivionGetUpLoads.reset();
+        gameWorld.runtimeStorage()->mSnapshots.mActive = std::move(gameWorld.runtimeStorage()->mSnapshots.mPending);
+        gameWorld.mRuntime->mStorage->mReferenceEffects.reset();
+        gameWorld.mOblivionLooseWeaponStates = std::move(preparedLooseWeapons);
+        gameWorld.mOblivionAnimatedReferenceStates = std::move(preparedAnimatedReferences);
+        gameWorld.mOblivionIdleResourceCache = preparedGetUpResources ? preparedGetUpResources->mCache : nullptr;
+        gameWorld.mOblivionFurnitureResources = std::move(preparedFurnitureResources);
+        gameWorld.mOblivionGetUpResources = std::move(preparedGetUpResources);
+        gameWorld.mOblivionGetUpLoads.reset();
         preparedRegistry.commit();
         for (auto& reference : reconstructed)
             reference->commit();
         for (auto& inventory : inventories)
             inventory.mTarget->swapPreparedContents(*inventory.mContents);
-        mOblivionDynamicReferenceIdentity.reset();
-        mNextOblivionDynamicSerial = state.mNextDynamicSerial;
+        gameWorld.mOblivionDynamicReferenceIdentity.reset();
+        gameWorld.mNextOblivionDynamicSerial = state.mNextDynamicSerial;
         for (auto& [target, prepared] : preparedGlobals)
             *target = std::move(prepared);
-        mGlobalVariables[Globals::sYear].setInteger(state.mClock.mYear);
-        mGlobalVariables[Globals::sMonth].setInteger(state.mClock.mMonth);
-        mGlobalVariables[Globals::sDay].setInteger(state.mClock.mDay);
-        mGlobalVariables[Globals::sGameHour].setFloat(static_cast<float>(state.mClock.mHour));
-        mGlobalVariables[Globals::sTimeScale].setFloat(static_cast<float>(state.mClock.mTimeScale));
-        mTimeManager->setup(mGlobalVariables);
+        gameWorld.mGlobalVariables[Globals::sYear].setInteger(state.mClock.mYear);
+        gameWorld.mGlobalVariables[Globals::sMonth].setInteger(state.mClock.mMonth);
+        gameWorld.mGlobalVariables[Globals::sDay].setInteger(state.mClock.mDay);
+        gameWorld.mGlobalVariables[Globals::sGameHour].setFloat(static_cast<float>(state.mClock.mHour));
+        gameWorld.mGlobalVariables[Globals::sTimeScale].setFloat(static_cast<float>(state.mClock.mTimeScale));
+        gameWorld.mTimeManager->setup(gameWorld.mGlobalVariables);
         // Typed script globals may intentionally project these floats as integers.
         // Restore the clock owner directly instead of recovering it from that projection.
-        mTimeManager->setHour(state.mClock.mHour);
-        mTimeManager->updateGlobalFloat(Globals::sTimeScale, static_cast<float>(state.mClock.mTimeScale));
-        synchronizeOblivionCalendarGlobals(mGlobalVariables);
+        gameWorld.mTimeManager->setHour(state.mClock.mHour);
+        gameWorld.mTimeManager->updateGlobalFloat(Globals::sTimeScale, static_cast<float>(state.mClock.mTimeScale));
+        synchronizeOblivionCalendarGlobals(gameWorld.mGlobalVariables);
 
         if (preparedPlayerRecord || (retained && retained->mPlayerMetadataPrepared))
         {
             static_assert(std::is_nothrow_copy_assignable_v<ESM::RefId>);
             if (preparedPlayerRecord)
-                mPlayer->set(preparedPlayerRecord->commit());
-            mPlayer->setBirthSign(preparedBirthSign);
-            Oblivion::playerState(*mPlayer).setCharacterGenerationFlags(state.mPlayer.mCharacterGenerationFlags);
+                gameWorld.mPlayer->set(preparedPlayerRecord->commit());
+            gameWorld.mPlayer->setBirthSign(preparedBirthSign);
+            Oblivion::playerState(*gameWorld.mPlayer).setCharacterGenerationFlags(state.mPlayer.mCharacterGenerationFlags);
         }
 
-        Oblivion::playerState(*mPlayer).swapCharacterGenerationState(preparedCharacterGeneration);
-        mPlayer->setCell(&playerCell);
-        const Ptr player = getPlayerPtr();
+        Oblivion::playerState(*gameWorld.mPlayer).swapCharacterGenerationState(preparedCharacterGeneration);
+        gameWorld.mPlayer->setCell(&playerCell);
+        const Ptr player = gameWorld.getPlayerPtr();
         player.getRefData().setPosition(state.mPlayer.mPosition);
         MWMechanics::CreatureStats& stats = player.getClass().getCreatureStats(player);
         const auto forcedSneak = state.mPlayer.mActorValues.find("obscript.force_sneak");
@@ -848,7 +849,7 @@ namespace MWWorld
         }
 
         if (preparedPlayerDropRelations
-            && !getPlayerPtr().getCellRef().swapNativeDropRelations(*preparedPlayerDropRelations)) std::terminate();
+            && !gameWorld.getPlayerPtr().getCellRef().swapNativeDropRelations(*preparedPlayerDropRelations)) std::terminate();
         for (auto& binding : preparedReferences)
         {
             const auto& reference = *binding.mState;
@@ -874,8 +875,8 @@ namespace MWWorld
             }
             if (binding.mLocked)
                 ptr.getCellRef().setLocked(*binding.mLocked);
-            if (mRuntime->mStorage->mActorPackages && reference.mCustomState.contains("native.package.lock_projection_pending"))
-                MWMechanics::packageService(*this)->applyPendingDoorLockProjection(ptr);
+            if (gameWorld.mRuntime->mStorage->mActorPackages && reference.mCustomState.contains("native.package.lock_projection_pending"))
+                MWMechanics::packageService(gameWorld)->applyPendingDoorLockProjection(ptr);
             int count = reference.mDeleted ? 0 : 1;
             if (const auto savedCount = reference.mCustomState.find("count");
                 savedCount != reference.mCustomState.end())
@@ -890,7 +891,7 @@ namespace MWWorld
 
             if (ptr.getClass().getType() == ESM::REC_NPC_4 || ptr.getClass().getType() == ESM::REC_CREA4)
             {
-                restoreOblivionActorDrawState(ptr);
+                MWWorld::Game::restoreActorDrawState(gameWorld, ptr);
                 ptr.getClass().getInventoryStore(ptr).setPtr(ptr);
                 if (ptr.getClass().getType() == ESM::REC_NPC_4)
                     MWClass::OblivionNpc::refreshNativeEquipment(ptr);
@@ -922,6 +923,6 @@ namespace MWWorld
         // complete loaded projection and optional shared clock as one group.
         // Retained unowned poses remain in the restored native authority.
         if (preparedPhysics)
-            mPhysics->commitActorRagdollSnapshots(*preparedPhysics);
+            gameWorld.mPhysics->commitActorRagdollSnapshots(*preparedPhysics);
     }
 }

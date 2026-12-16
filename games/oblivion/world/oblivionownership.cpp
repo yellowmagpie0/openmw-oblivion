@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include "oblivionownership.hpp"
 #include "obliviontrespass.hpp"
@@ -26,12 +27,12 @@
 
 namespace MWWorld
 {
-    std::optional<std::uint8_t> World::getOblivionPlayerFactionFlags(const ESM::FormKey& key) const
+    std::optional<std::uint8_t> World::Game::getPlayerFactionFlags(const World& gameWorld, const ESM::FormKey& key)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion) return std::nullopt;
-        const auto* faction = mStore.search<ESM4::Faction>(key);
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion) return std::nullopt;
+        const auto* faction = gameWorld.mStore.search<ESM4::Faction>(key);
         if (!faction || (faction->mFlags & ESM4::Rec_Deleted)) return std::nullopt;
-        const auto* state = incomingOrActive(*this);
+        const auto* state = incomingOrActive(gameWorld);
         const auto authored = faction->mFactionFlags.value_or(0);
         if (state)
             if (const auto override = state->mPlayerFactionFlags.find(key); override != state->mPlayerFactionFlags.end())
@@ -39,17 +40,17 @@ namespace MWWorld
         return authored;
     }
 
-    bool World::setOblivionPlayerFactionFlag(const ESM::FormKey& key, ESM4::FactionFlag flag, bool enabled)
+    bool World::Game::setPlayerFactionFlag(World& gameWorld, const ESM::FormKey& key, ESM4::FactionFlag flag, bool enabled)
     {
-        const auto current = getOblivionPlayerFactionFlags(key);
+        const auto current = MWWorld::Game::getPlayerFactionFlags(gameWorld, key);
         const auto bit = static_cast<std::uint8_t>(flag);
         if (!current || !(bit & ESM4::PlayerFactionFlagMask)) return false;
         const std::uint8_t updated = enabled ? *current | bit : *current & ~bit;
         if (updated == *current) return true;
-        if (pendingSnapshot(*this))
+        if (pendingSnapshot(gameWorld))
             throw std::logic_error("Cannot change player faction flags during runtime restoration");
-        ensureActiveSnapshot();
-        auto& overrides = activeSnapshot(*this)->mPlayerFactionFlags;
+        gameWorld.ensureActiveSnapshot();
+        auto& overrides = activeSnapshot(gameWorld)->mPlayerFactionFlags;
         if (overrides.size() >= 1'000'000 && !overrides.contains(key))
             throw std::length_error("Player faction flags exceed the collection limit");
         overrides.insert_or_assign(key, updated & ESM4::PlayerFactionFlagMask);
@@ -58,33 +59,33 @@ namespace MWWorld
         return true;
     }
 
-    void World::recordOblivionPlayerFactionOffense(const ESM::FormKey& owner, ESM4::FactionFlag offense)
+    void World::Game::recordPlayerFactionOffense(World& gameWorld, const ESM::FormKey& owner, ESM4::FactionFlag offense)
     {
-        if (owner.isNull() || mGameProfile != ESM::GameProfile::Oblivion) return;
+        if (owner.isNull() || gameWorld.mGameProfile != ESM::GameProfile::Oblivion) return;
         const auto player = ESM::FormKey::dynamic("player", 1);
         const auto mark = [&](const ESM::FormKey& faction) {
-            if (isInOblivionFaction(player, faction))
-                setOblivionPlayerFactionFlag(faction, offense, true);
+            if (MWWorld::Game::isInFaction(gameWorld, player, faction))
+                MWWorld::Game::setPlayerFactionFlag(gameWorld, faction, offense, true);
         };
-        if (mStore.search<ESM4::Faction>(owner))
+        if (gameWorld.mStore.search<ESM4::Faction>(owner))
         {
             mark(owner);
             return;
         }
-        const ESM::FormKeyResolver resolver(mContentFiles);
-        const auto factions = getOblivionReferenceBaseKey(owner) ? getOblivionReferenceFactions(owner)
-                                                                : getOblivionActorFactions(owner);
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
+        const auto factions = MWWorld::Game::getReferenceBaseKey(gameWorld, owner) ? MWWorld::Game::getReferenceFactions(gameWorld, owner)
+                                                                : MWWorld::Game::getActorFactions(gameWorld, owner);
         for (const auto& faction : factions)
             if (faction.rank != -1) mark(resolver.toFormKey(ESM::FormId::fromUint32(faction.faction)));
     }
 
-    void World::recordOblivionFactionTheft(const Ptr& source)
+    void World::Game::recordFactionTheft(World& gameWorld, const Ptr& source)
     {
         auto* mechanics = MWBase::Environment::get().getMechanicsManagerOrNull();
-        const auto player = getPlayerPtr();
+        const auto player = gameWorld.getPlayerPtr();
         if (!mechanics || player.isEmpty() || source.isEmpty()) return;
 
-        const ESM::FormKeyResolver resolver(mContentFiles);
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         const auto keyFor = [&](const ESM::RefId& id) {
             const auto* form = id.getIf<ESM::FormId>();
             return form ? resolver.toFormKey(*form) : ESM::FormKey{};
@@ -94,25 +95,25 @@ namespace MWWorld
         layers[0] = {
             keyFor(ref.getOwner()), ref.getNativeOwnershipRank().value_or(-1), keyFor(ref.getNativeOwnershipGlobal())};
         if (source.isInCell() && source.getCell()->getCell()->isEsm4())
-            if (const auto* cell = mStore.get<ESM4::Cell>().search(source.getCell()->getCell()->getId()))
-                layers[2] = {resolver.toFormKey(getOblivionCellOwner(*cell)), cell->mOwnershipRank.value_or(-1),
+            if (const auto* cell = gameWorld.mStore.get<ESM4::Cell>().search(source.getCell()->getCell()->getId()))
+                layers[2] = {resolver.toFormKey(MWWorld::Game::getCellOwner(gameWorld, *cell)), cell->mOwnershipRank.value_or(-1),
                     resolver.toFormKey(cell->mGlobal)};
         const auto ownership = ESM4::resolveOwnership(ESM4::OwnershipReferenceKind::Other, layers);
         if (ownership.mOwner.isNull()) return;
         const auto playerKey = ESM::FormKey::dynamic("player", 1);
-        const auto base = getOblivionReferenceBaseKey(playerKey);
-        const bool faction = mStore.search<ESM4::Faction>(ownership.mOwner);
-        if (!faction && !mStore.search<ESM4::Npc>(ownership.mOwner)) return;
-        const auto* permission = mStore.search<ESM4::GlobalVariable>(ownership.mGlobal);
-        const auto global = permission ? std::optional{getGlobalFloat(GlobalVariableName(permission->mEditorId))}
+        const auto base = MWWorld::Game::getReferenceBaseKey(gameWorld, playerKey);
+        const bool faction = gameWorld.mStore.search<ESM4::Faction>(ownership.mOwner);
+        if (!faction && !gameWorld.mStore.search<ESM4::Npc>(ownership.mOwner)) return;
+        const auto* permission = gameWorld.mStore.search<ESM4::GlobalVariable>(ownership.mGlobal);
+        const auto global = permission ? std::optional{gameWorld.getGlobalFloat(GlobalVariableName(permission->mEditorId))}
                                        : std::nullopt;
-        const int rank = faction ? getOblivionFactionRank(playerKey, ownership.mOwner) : -1;
+        const int rank = faction ? MWWorld::Game::getFactionRank(gameWorld, playerKey, ownership.mOwner) : -1;
         if (ESM4::hasOwnershipClaim({faction ? ESM4::CrimeOwnerKind::Faction : ESM4::CrimeOwnerKind::Actor,
                 !faction && base && ownership.mOwner == *base, global, rank, ownership.mRank, true}))
             return;
 
-        const auto setting = mStore.findEsm4FormKey("iCrimeAlarmRecDistance");
-        const auto* record = setting ? mStore.search<ESM4::GameSetting>(*setting) : nullptr;
+        const auto setting = gameWorld.mStore.findEsm4FormKey("iCrimeAlarmRecDistance");
+        const auto* record = setting ? gameWorld.mStore.search<ESM4::GameSetting>(*setting) : nullptr;
         const auto* radius = record ? std::get_if<std::int32_t>(&record->mData) : nullptr;
         std::vector<Ptr> neighbors;
         mechanics->getActorsInRange(player.getRefData().getPosition().asVec3(),
@@ -123,19 +124,19 @@ namespace MWWorld
             return witness.getType() == ESM::REC_NPC_4 && !followers.contains(witness)
                 && !witness.getClass().getCreatureStats(witness).isDead()
                 && !witness.getClass().getCreatureStats(witness).getKnockedDown()
-                && getLOS(player, witness) && mechanics->awarenessCheck(player, witness);
+                && gameWorld.getLOS(player, witness) && mechanics->awarenessCheck(player, witness);
         });
         // Oblivion can record the faction offense at incident admission.
         // A separate public-crime reporting check decides whether to add bounty.
         if (detected)
-            recordOblivionPlayerFactionOffense(ownership.mOwner, ESM4::FactionFlag::PlayerTheft);
+            MWWorld::Game::recordPlayerFactionOffense(gameWorld, ownership.mOwner, ESM4::FactionFlag::PlayerTheft);
     }
 
-    std::uint16_t World::getOblivionCellFlags(const ESM4::Cell& cell) const
+    std::uint16_t World::Game::getCellFlags(const World& gameWorld, const ESM4::Cell& cell)
     {
-        if (activeSnapshot(*this))
+        if (activeSnapshot(gameWorld))
         {
-            const auto& overrides = activeSnapshot(*this)->mCellPublicFlags;
+            const auto& overrides = activeSnapshot(gameWorld)->mCellPublicFlags;
             const auto found = overrides.find(cell.mFormKey);
             if (found != overrides.end())
                 return found->second ? cell.mCellFlags | ESM4::CELL_Public : cell.mCellFlags & ~ESM4::CELL_Public;
@@ -143,43 +144,43 @@ namespace MWWorld
         return cell.mCellFlags;
     }
 
-    bool World::setOblivionCellPublicFlag(const ESM::FormKey& key, bool flag)
+    bool World::Game::setCellPublicFlag(World& gameWorld, const ESM::FormKey& key, bool flag)
     {
-        const auto* cell = mStore.search<ESM4::Cell>(key);
-        if (mGameProfile != ESM::GameProfile::Oblivion || !cell || (cell->mFlags & ESM4::Rec_Deleted))
+        const auto* cell = gameWorld.mStore.search<ESM4::Cell>(key);
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !cell || (cell->mFlags & ESM4::Rec_Deleted))
             return false;
-        ensureActiveSnapshot();
-        auto& overrides = activeSnapshot(*this)->mCellPublicFlags;
+        gameWorld.ensureActiveSnapshot();
+        auto& overrides = activeSnapshot(gameWorld)->mCellPublicFlags;
         if (overrides.size() >= 1'000'000 && !overrides.contains(key))
             throw std::length_error("Native cell public override map exceeds the collection limit");
         overrides.insert_or_assign(key, flag);
         return true;
     }
 
-    ESM::FormId World::getOblivionCellOwner(const ESM4::Cell& cell) const
+    ESM::FormId World::Game::getCellOwner(const World& gameWorld, const ESM4::Cell& cell)
     {
-        const auto* state = incomingOrActive(*this);
+        const auto* state = incomingOrActive(gameWorld);
         if (state)
             if (const auto owner = state->mCellOwners.find(cell.mFormKey); owner != state->mCellOwners.end())
-                return ESM::FormKeyResolver(mContentFiles).toFormId(owner->second).value();
+                return ESM::FormKeyResolver(gameWorld.mContentFiles).toFormId(owner->second).value();
         return cell.mOwner;
     }
 
-    bool World::setOblivionCellOwner(const ESM::FormKey& key, const ESM::FormKey& owner)
+    bool World::Game::setCellOwner(World& gameWorld, const ESM::FormKey& key, const ESM::FormKey& owner)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion)
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion)
             return false;
-        const auto* cell = mStore.search<ESM4::Cell>(key);
-        const auto* npc = mStore.search<ESM4::Npc>(owner);
-        const auto* faction = mStore.search<ESM4::Faction>(owner);
+        const auto* cell = gameWorld.mStore.search<ESM4::Cell>(key);
+        const auto* npc = gameWorld.mStore.search<ESM4::Npc>(owner);
+        const auto* faction = gameWorld.mStore.search<ESM4::Faction>(owner);
         if (!cell || (cell->mFlags & ESM4::Rec_Deleted) || !owner.isContent()
             || ((!npc || (npc->mFlags & ESM4::Rec_Deleted))
                 && (!faction || (faction->mFlags & ESM4::Rec_Deleted))))
             return false;
-        if (pendingSnapshot(*this))
+        if (pendingSnapshot(gameWorld))
             throw std::logic_error("Cannot change cell ownership during runtime restoration");
-        ensureActiveSnapshot();
-        auto& owners = activeSnapshot(*this)->mCellOwners;
+        gameWorld.ensureActiveSnapshot();
+        auto& owners = activeSnapshot(gameWorld)->mCellOwners;
         if (owners.size() >= 1'000'000 && !owners.contains(key))
             throw std::length_error("Native cell owner overrides exceed the collection limit");
         owners.insert_or_assign(key, owner);
@@ -236,7 +237,7 @@ namespace MWWorld
         {
             const auto* cell = store.get<ESM4::Cell>().search(reference.getCell()->getCell()->getId());
             if (!cell) throw std::invalid_argument("native reference ownership cell is unresolved");
-            owners[2] = ownerId(ESM::RefId(world.getOblivionCellOwner(*cell)));
+            owners[2] = ownerId(ESM::RefId(MWWorld::Game::getCellOwner(world, *cell)));
         }
         const auto layer = ESM4::ownershipOwnerLayer(ESM4::OwnershipReferenceKind::Other,
             {!owners[0].isZeroOrUnset(), !owners[1].isZeroOrUnset(), !owners[2].isZeroOrUnset()});
@@ -282,7 +283,7 @@ namespace MWWorld
         if (!baseKey || !baseKey->isContent())
             throw std::invalid_argument("native CELL claim has no stable NPC base identity");
 
-        const auto ownerId = world.getOblivionCellOwner(*cell);
+        const auto ownerId = MWWorld::Game::getCellOwner(world, *cell);
         if (ownerId.isZeroOrUnset()) return false;
         const ESM::RefId owner(ownerId);
         if (!store.hasEsm4ContentRecord(owner))
@@ -302,9 +303,9 @@ namespace MWWorld
             input.mOwnerKind = ESM4::CrimeOwnerKind::Faction;
             // Raw bit8 filters Player membership in this exact native query;
             // it is independent of the named Hidden/Evil/SpecialCombat flags.
-            if (!player || !(world.getOblivionPlayerFactionFlags(faction->mFormKey).value_or(0)
+            if (!player || !(MWWorld::Game::getPlayerFactionFlags(world, faction->mFormKey).value_or(0)
                     & static_cast<std::uint8_t>(ESM4::FactionFlag::PlayerExpelled)))
-                for (const auto& membership : world.getOblivionActorFactions(*baseKey))
+                for (const auto& membership : MWWorld::Game::getActorFactions(world, *baseKey))
                     if (ESM::FormId::fromUint32(membership.faction) == ownerId)
                     {
                         input.mActorFactionRank = membership.rank;
@@ -347,7 +348,7 @@ namespace MWWorld
             const Ptr live = world.getWorldModel().getPtr(destination->mId);
             if (!live.isEmpty())
                 layers[1] = liveLayer(live.getCellRef());
-            else if (const auto* saved = world.findOblivionSavedReference(destination->mFormKey))
+            else if (const auto* saved = MWWorld::Game::findSavedReference(world, destination->mFormKey))
                 layers[1] = { saved->mOwner.value_or(ESM::FormKey{}), saved->mOwnershipRank.value_or(-1),
                     saved->mOwnershipGlobal };
             else
@@ -357,7 +358,7 @@ namespace MWWorld
         if (door.isInCell() && door.getCell()->getCell()->isEsm4())
         {
             const auto& cell = door.getCell()->getCell()->getEsm4();
-            layers[2] = { resolver.toFormKey(world.getOblivionCellOwner(cell)), cell.mOwnershipRank.value_or(-1),
+            layers[2] = { resolver.toFormKey(MWWorld::Game::getCellOwner(world, cell)), cell.mOwnershipRank.value_or(-1),
                 resolver.toFormKey(cell.mGlobal) };
         }
 
@@ -368,7 +369,7 @@ namespace MWWorld
         {
             const auto playerKey = ESM::FormKey::dynamic("player", 1);
             return ESM4::hasOwnershipClaim({ ESM4::CrimeOwnerKind::Faction, false, std::nullopt,
-                world.getOblivionFactionRank(playerKey, ownership.mOwner),
+                MWWorld::Game::getFactionRank(world, playerKey, ownership.mOwner),
                 ownership.mRank, true });
         }
         if (const auto* owner = store.search<ESM4::Npc>(ownership.mOwner);
@@ -406,13 +407,13 @@ namespace MWWorld
         const auto* cls = classForm ? store.search<ESM4::Class>(
             ESM::FormKeyResolver(world.getContentFiles()).toFormKey(*classForm)) : nullptr;
         input.mActorIsGuard = cls && (cls->mData.mFlags & 2u);
-        input.mCellFlags = static_cast<std::uint8_t>(world.getOblivionCellFlags(*cell));
+        input.mCellFlags = static_cast<std::uint8_t>(MWWorld::Game::getCellFlags(world, *cell));
         input.mRequiredRank = cell->mOwnershipRank.value_or(-1);
         input.mActorFactionRank = -1;
         input.mHasPermissionGlobal = !cell->mGlobal.isZeroOrUnset();
         if (input.mHasPermissionGlobal && !store.get<ESM4::GlobalVariable>().search(ESM::RefId(cell->mGlobal)))
             return std::nullopt;
-        const auto ownerId = world.getOblivionCellOwner(*cell);
+        const auto ownerId = MWWorld::Game::getCellOwner(world, *cell);
         if (!ownerId.isZeroOrUnset())
         {
             const ESM::RefId owner(ownerId);
@@ -426,10 +427,10 @@ namespace MWWorld
             else if (const auto* faction = store.get<ESM4::Faction>().search(owner))
             {
                 input.mOwnerKind = ESM4::CrimeOwnerKind::Faction;
-                if (!player || !(world.getOblivionPlayerFactionFlags(faction->mFormKey).value_or(0)
+                if (!player || !(MWWorld::Game::getPlayerFactionFlags(world, faction->mFormKey).value_or(0)
                         & static_cast<std::uint8_t>(ESM4::FactionFlag::PlayerExpelled)))
-                    for (const auto& membership : world.getOblivionActorFactions(player
-                        ? world.getOblivionReferenceBaseKey(ESM::FormKey::dynamic("player", 1)).value_or(ESM::FormKey{})
+                    for (const auto& membership : MWWorld::Game::getActorFactions(world, player
+                        ? MWWorld::Game::getReferenceBaseKey(world, ESM::FormKey::dynamic("player", 1)).value_or(ESM::FormKey{})
                         : baseKey))
                         if (ESM::FormId::fromUint32(membership.faction) == ownerId)
                         {
@@ -475,7 +476,7 @@ namespace MWWorld
         // isLocked means the native lock extra exists, including a script-added lock.
         return ESM4::playerHasTrespassExitExemption({*trespass, true, true,
             static_cast<std::uint8_t>(door.getCellRef().getLockLevel()), true,
-            static_cast<std::uint8_t>(world.getOblivionCellFlags(*cell))});
+            static_cast<std::uint8_t>(MWWorld::Game::getCellFlags(world, *cell))});
     }
 
 }

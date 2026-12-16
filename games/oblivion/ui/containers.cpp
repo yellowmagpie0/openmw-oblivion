@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include "windows.hpp"
 #include <apps/openmw/mwgui/container.hpp>
 #include <games/oblivion/rules/stealthrules.hpp>
@@ -128,7 +129,7 @@ namespace Oblivion
             {
                 auto& world = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorldOrNull());
                 const auto target = mActor.getCellRef().getFormKey();
-                const auto knocked = world.getOblivionScriptKnockedState(target);
+                const auto knocked = MWWorld::Game::getScriptKnockedState(world, target);
                 const auto plan = ESM4::planPickpocketCheck(operation, mUntouched,
                     knocked.value_or(mActor.getClass().getCreatureStats(mActor).getKnockedDown()) != 0);
                 if (!plan.mCheck)
@@ -143,7 +144,7 @@ namespace Oblivion
                         settings.push_back(gmsts.search(record.mId));
                 const auto physical = ESM4::buildPhysicalCombatSettings(settings);
                 const auto value = [&](const ESM::FormKey& key, std::uint8_t index) {
-                    return static_cast<int>(world.getOblivionScriptActorValue(key, index, false).value_or(0));
+                    return static_cast<int>(MWWorld::Game::getScriptActorValue(world, key, index, false).value_or(0));
                 };
                 const auto skill = [&](const ESM::FormKey& key) {
                     return ESM4::effectiveCombatSkill(value(key, 31), value(key, 7), physical);
@@ -153,21 +154,21 @@ namespace Oblivion
                 if (ESM4::pickpocketCheckSucceeds(*plan.mCheck, chance, Misc::Rng::roll0to99(world.getPrng())))
                 {
                     if (operation == ESM4::PickpocketOperation::Take)
-                        world.useOblivionPlayerSkill(31, 1);
+                        MWWorld::Game::usePlayerSkill(world, 31, 1);
                     return true;
                 }
                 if (!plan.mFailureCanBeDetected)
                     return true;
 
                 mPickpocketDetected = true;
-                world.recordOblivionPlayerFactionOffense(target, ESM4::FactionFlag::PlayerTheft);
+                MWWorld::Game::recordPlayerFactionOffense(world, target, ESM4::FactionFlag::PlayerTheft);
                 const auto* npcClass = store.get<ESM4::Class>().search(mActor.get<ESM4::Npc>()->mBase->mClass);
                 if (ESM4::crimeReportEligible({ true, true, false, value(target, 36), npcClass && (npcClass->mData.mFlags & 2) }))
                 {
                     const auto player = world.getPlayerPtr();
                     const int bounty = player.getClass().getNpcStats(player).getBounty();
                     const float fine = ESM4::baseCrimeFine(ESM4::CrimeOffense::Pickpocket, 0, ESM4::buildCrimeFineSettings(settings));
-                    world.setOblivionPlayerCrimeLevel(bounty + static_cast<int>(fine));
+                    MWWorld::Game::setPlayerCrimeLevel(world, bounty + static_cast<int>(fine));
                 }
                 const auto windows = MWBase::Environment::get().getWindowManager();
                 windows->messageBox("#{Interface:PickpocketCaught}");

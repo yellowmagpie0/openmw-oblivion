@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "actors.hpp"
 
@@ -36,7 +37,7 @@ namespace Oblivion
             if (ptr.getType() == ESM::REC_NPC_4)
             {
                 const auto* native = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
-                const auto value = native ? native->getOblivionDisposition(
+                const auto value = native ? MWWorld::Game::getDisposition(*native,
                     ptr.getCellRef().getFormKey(), ESM::FormKey::dynamic("player", 1)) : std::nullopt;
                 if (!value) throw std::runtime_error("Native merchant disposition is not ready");
                 disposition = *value;
@@ -62,7 +63,7 @@ namespace Oblivion
 
             std::optional<bool> fighting(const MWWorld::Ptr& actor, const MWWorld::Ptr& opponent) const
             {
-                return mWorld.isOblivionInCombatWith(actor, opponent);
+                return MWWorld::Game::isInCombatWith(mWorld, actor, opponent);
             }
 
             void fastForward(double hours)
@@ -80,7 +81,7 @@ namespace Oblivion
                         continue;
                     const auto& follower = actor.getPtr();
                     if (follower.isInCell() && follower.getRefData().isEnabled()
-                        && world.isOblivionPlayerSummon(follower.getCellRef().getFormKey())
+                        && MWWorld::Game::isPlayerSummon(world, follower.getCellRef().getFormKey())
                         && !follower.getClass().getCreatureStats(follower).isDead())
                         list.push_back(follower);
                 }
@@ -90,7 +91,7 @@ namespace Oblivion
             {
                 // The TES3 Fight calculation cannot interpret a native actor's disposition.
                 const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
-                return world && world->isOblivionInCombat(actor).has_value();
+                return world && MWWorld::Game::isInCombat(*world, actor).has_value();
             }
         };
 
@@ -109,7 +110,7 @@ namespace Oblivion
             static void activate(const MWWorld::Ptr& ptr)
             {
                 auto& world = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
-                world.activateOblivionActor(ptr);
+                MWWorld::Game::activateActor(world, ptr);
             }
 
             static void beforeController(const MWWorld::Ptr& ptr)
@@ -154,7 +155,7 @@ namespace Oblivion
             {
                 if (MWMechanics::combatService(mWorld))
                     mSettings.emplace(mWorld.getStore());
-                mWorld.advanceOblivionActorClock(duration);
+                MWWorld::Game::advanceActorClock(mWorld, duration);
 
                 // Unloaded actors have a single AI owner. Resident actors run in the shared pass.
                 auto* ai = MWMechanics::packageService(mWorld);
@@ -180,7 +181,7 @@ namespace Oblivion
             void updateDead(const MWWorld::Ptr& ptr, float duration)
             {
                 if (ptr.getClass().getCreatureStats(ptr).getHealth().isNativeProjection())
-                    mWorld.updateOblivionFrameResources(ptr, duration, false);
+                    MWWorld::Game::updateFrameResources(mWorld, ptr, duration, false);
             }
 
             static bool restoreResources(MWWorld::World& world, const MWMechanics::Actors& actors,
@@ -191,7 +192,7 @@ namespace Oblivion
                     return true;
                 if (!stats.getFatigue().isNativeProjection())
                     return false;
-                if (!world.updateOblivionFrameResources(ptr, duration, actors.isRunning(ptr)))
+                if (!MWWorld::Game::updateFrameResources(world, ptr, duration, actors.isRunning(ptr)))
                     throw std::logic_error("native resource projection has no owning world authority");
                 return true;
             }
@@ -214,7 +215,7 @@ namespace Oblivion
                 const auto& cls = ptr.getClass();
                 if (cls.getCreatureStats(ptr).getHealth().isNativeProjection())
                 {
-                    if (!mWorld.updateOblivionBreath(ptr, duration))
+                    if (!MWWorld::Game::updateBreath(mWorld, ptr, duration))
                         throw std::logic_error("native breath authority unavailable");
                 }
                 else if (cls.isNpc())
@@ -296,7 +297,7 @@ namespace Oblivion
                 : mActor(ptr)
                 , mAi(MWMechanics::packageService(frame.mWorld))
                 , mState(mAi && mAi->handles(ptr) ? mAi->state(ptr) : nullptr)
-                , mCombatTarget(frame.mWorld.getOblivionCombatTarget(ptr.getCellRef().getFormKey()))
+                , mCombatTarget(MWWorld::Game::getCombatTarget(frame.mWorld, ptr.getCellRef().getFormKey()))
             {
             }
 
@@ -385,7 +386,7 @@ namespace Oblivion
             },
             .mTheft = [](const MWWorld::Ptr& source) {
                 if (auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull()))
-                    world->recordOblivionFactionTheft(source);
+                    MWWorld::Game::recordFactionTheft(*world, source);
             },
             .mExternalCrimeHandling = true,
         };

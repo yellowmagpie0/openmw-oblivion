@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/playerstate.hpp>
 #include <apps/openmw/session.hpp>
@@ -257,7 +258,7 @@ namespace
             mActor = MWWorld::Ptr(cell.insert(&live), &cell);
             world.getWorldModel().registerPtr(mActor);
             world.getPlayer().setCell(&cell);
-            if (!world.activateOblivionActor(mActor)) throw std::runtime_error("cannot activate menu actor");
+            if (!MWWorld::Game::activateActor(world, mActor)) throw std::runtime_error("cannot activate menu actor");
             prepareSaveableMenuPlayer(*this);
         }
         int stage() const
@@ -306,7 +307,7 @@ namespace
         auto source = *f.mActor.get<ESM4::Npc>()->mBase;
         source.mId = {7, file + 1}; source.mFormKey = ESM::FormKey::content("Oblivion.esm", 7);
         store.getWritable<ESM4::Npc>().insertStatic(source, source.mFormKey);
-        if (!world.initializeOblivionPlayerActor()) throw std::runtime_error("cannot initialize saveable menu Player");
+        if (!MWWorld::Game::initializePlayerActor(world)) throw std::runtime_error("cannot initialize saveable menu Player");
     }
 
 }
@@ -348,7 +349,7 @@ TEST(OblivionDialogueMenu, ScriptCrimeGoldCommandsRouteActorBountyAndPreserveFra
             ASSERT_TRUE(changed && changed->mBounty);
             EXPECT_EQ(changed->mBounty->mNormal, scenario == 2 ? .25f : 109.25f);
             EXPECT_EQ(changed->mBounty->mShiveringIsles, scenario == 2 ? 109.5f : player ? .5f : 0.f);
-            const auto snapshot = world.captureOblivionRuntimeState();
+            const auto snapshot = MWWorld::Game::captureRuntimeState(world);
             const auto restored = ESM4::RuntimeState::deserializeBinary(snapshot.serializeBinary());
             const auto saved = std::ranges::find(restored.mNativeActorValues, actorKey,
                 &ESM4::RuntimeActorValues::mActor);
@@ -396,8 +397,8 @@ TEST(OblivionDialogueMenu, FactionRankDifferenceUsesSecondActorAndZeroForMissing
         {
             SCOPED_TRACE(selfRank);
             SCOPED_TRACE(peerRank);
-            ASSERT_TRUE(world.setOblivionFactionRank(context.mSelf, faction.mFormKey, selfRank));
-            ASSERT_TRUE(world.setOblivionFactionRank(placed.mFormKey, faction.mFormKey, peerRank));
+            ASSERT_TRUE(MWWorld::Game::setFactionRank(world, context.mSelf, faction.mFormKey, selfRank));
+            ASSERT_TRUE(MWWorld::Game::setFactionRank(world, placed.mFormKey, faction.mFormKey, peerRank));
             const std::vector<ObScript::Value> args{
                 ObScript::ReferenceValue{faction.mFormKey, {}}, ObScript::ReferenceValue{placed.mFormKey, {}}};
             EXPECT_EQ(ObScript::asInteger(scripts.call("GetFactionRankDifference", {}, args, context, {})), expected);
@@ -437,7 +438,7 @@ TEST(OblivionDialogueMenu, ScriptedElementalShieldOwnsDefenseAndResistanceOnce)
     shield.mEffects.push_back({ESM::fourCC("FRSH"), 20, 0, 0, 0, 62, {}});
     store.getWritable<ESM4::Spell>().insertStatic(shield, shield.mFormKey);
     const std::vector<ObScript::Value> grant{ObScript::ReferenceValue{shield.mFormKey, {}}};
-    const auto value = [&](int av) { return world.getOblivionScriptActorValue(context.mSelf, av, false).value(); };
+    const auto value = [&](int av) { return MWWorld::Game::getScriptActorValue(world, context.mSelf, av, false).value(); };
     const auto defense = value(43);
     const auto frost = value(62);
     scripts.call("AddSpell", {}, grant, context, {});
@@ -486,7 +487,7 @@ TEST(OblivionDialogueMenu, ScriptedInvisibilityLastsUntilAQualifyingSelfDispel)
     const std::vector<ObScript::Value> grant{ObScript::ReferenceValue{invisibility.mFormKey, {}}};
     const std::vector<ObScript::Value> cast{ObScript::ReferenceValue{dispel.mFormKey, {}},
         ObScript::ReferenceValue{context.mSelf, {}}};
-    const auto active = [&] { return world.getOblivionScriptActorValue(context.mSelf, 47, false); };
+    const auto active = [&] { return MWWorld::Game::getScriptActorValue(world, context.mSelf, 47, false); };
     const auto hasInvisibility = [&] {
         return ObScript::asInteger(scripts.call("HasMagicEffect", {},
             {ObScript::ReferenceValue{setting.mFormKey, {}}}, context, {}));
@@ -542,9 +543,9 @@ TEST(OblivionDialogueMenu, ScriptFactionRankSharesBaseAndRestoresMembershipWitho
         ObScript::RuntimeContext context; context.mSelf = f.mActor.getCellRef().getFormKey();
         const ObScript::Value fact = ObScript::ReferenceValue{faction.mFormKey, {}};
         const auto checkRank = [&](int rank) {
-            EXPECT_EQ(world.getOblivionFactionRank(context.mSelf, faction.mFormKey), rank);
-            EXPECT_EQ(world.getOblivionFactionRank(key(0xd02), faction.mFormKey), rank);
-            EXPECT_EQ(world.getOblivionFactionRank(key(0xd03), faction.mFormKey), -1);
+            EXPECT_EQ(MWWorld::Game::getFactionRank(world, context.mSelf, faction.mFormKey), rank);
+            EXPECT_EQ(MWWorld::Game::getFactionRank(world, key(0xd02), faction.mFormKey), rank);
+            EXPECT_EQ(MWWorld::Game::getFactionRank(world, key(0xd03), faction.mFormKey), -1);
             EXPECT_EQ(ObScript::asInteger(scripts.call("GetFactionRank", {}, {fact}, context, {})), rank);
             EXPECT_EQ(ObScript::asInteger(scripts.call("GetInFaction", {}, {fact}, context, {})), rank != -1);
             // The fixture player uses this NPC base. Query from a different
@@ -566,34 +567,34 @@ TEST(OblivionDialogueMenu, ScriptFactionRankSharesBaseAndRestoresMembershipWitho
         checkRank(1);
         EXPECT_EQ(f.mActor.getClass().getPrimaryFaction(f.mActor), ESM::RefId(faction.mId));
         EXPECT_EQ(f.mActor.getClass().getPrimaryFactionRank(f.mActor), 1);
-        EXPECT_EQ(world.getOblivionFactionRank(context.mSelf, existing.mFormKey), 2);
+        EXPECT_EQ(MWWorld::Game::getFactionRank(world, context.mSelf, existing.mFormKey), 2);
         EXPECT_EQ(store.search<ESM4::Npc>(base.mFormKey)->mFactions.size(), base.mFactions.size());
-        const auto saved = ESM4::RuntimeState::deserializeBinary(world.captureOblivionRuntimeState().serializeBinary());
-        EXPECT_NO_THROW(world.prepareOblivionSaveState(saved));
+        const auto saved = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
+        EXPECT_NO_THROW(MWWorld::Game::prepareSaveState(world, saved));
         scripts.call("SetFactionRank", {}, {fact, std::int64_t{-1}}, context, {});
         checkRank(-1);
         EXPECT_EQ(f.mActor.getClass().getPrimaryFaction(f.mActor), ESM::RefId(existing.mId));
         EXPECT_EQ(f.mActor.getClass().getPrimaryFactionRank(f.mActor), 2);
-        ASSERT_TRUE(world.setOblivionFactionRank(context.mSelf, existing.mFormKey, -1));
+        ASSERT_TRUE(MWWorld::Game::setFactionRank(world, context.mSelf, existing.mFormKey, -1));
         EXPECT_TRUE(f.mActor.getClass().getPrimaryFaction(f.mActor).empty());
         EXPECT_EQ(f.mActor.getClass().getPrimaryFactionRank(f.mActor), -1);
-        const auto empty = ESM4::RuntimeState::deserializeBinary(world.captureOblivionRuntimeState().serializeBinary());
+        const auto empty = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
         const auto* replacement = combat.getBaseFactions(base.mFormKey);
         ASSERT_TRUE(replacement); EXPECT_TRUE(replacement->empty());
         combat.restore(saved, store); checkRank(1);
         combat.restore(empty, store); checkRank(-1);
         // Absent -1 inserts the native signed byte; a second -1 removes it.
         scripts.call("SetFactionRank", {}, {fact, std::int64_t{-1}}, context, {});
-        ASSERT_EQ(world.getOblivionActorFactions(base.mFormKey).size(), 1);
+        ASSERT_EQ(MWWorld::Game::getActorFactions(world, base.mFormKey).size(), 1);
         scripts.call("SetFactionRank", {}, {fact, std::int64_t{257}}, context, {});
         checkRank(1);
-        const auto before = world.captureOblivionRuntimeState().mNativeActorBases;
+        const auto before = MWWorld::Game::captureRuntimeState(world).mNativeActorBases;
         EXPECT_THROW(scripts.call("SetFactionRank", {}, {ObScript::ReferenceValue{base.mFormKey, {}},
             std::int64_t{1}}, context, {}), ObScript::RuntimeError);
-        EXPECT_EQ(world.captureOblivionRuntimeState().mNativeActorBases, before);
+        EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).mNativeActorBases, before);
         auto bad = saved;
         bad.mNativeActorBases.front().mFactions->front().mFaction = base.mFormKey;
-        EXPECT_THROW(world.prepareOblivionSaveState(bad), std::exception);
+        EXPECT_THROW(MWWorld::Game::prepareSaveState(world, bad), std::exception);
     }
 }
 
@@ -878,7 +879,7 @@ TEST(OblivionDialogueMenu, UnloadedNpcPairConditionsReadCurrentPlayerWithoutMate
     cold.mParentKey = ESM::FormKeyResolver(world.getContentFiles()).toFormKey(
         *cold.mParent.getIf<ESM::FormId>());
     store.getWritable<ESM4::ActorCharacter>().insertStatic(cold, cold.mFormKey);
-    auto saved = world.captureOblivionRuntimeState();
+    auto saved = MWWorld::Game::captureRuntimeState(world);
     ESM4::RuntimeActorAiState actor;
     actor.mActor = cold.mFormKey;
     actor.mBase = cold.mBaseKey;
@@ -1071,9 +1072,9 @@ TEST(OblivionDialogueMenu, PlayerMiscStatsShareUnsignedScriptConditionAndSavedSt
         const auto modify = [&](int index, std::int64_t delta) {
             scripts.call("ModPCMiscStat", {}, {std::int64_t(index), delta}, {}, {});
         };
-        const auto initial = world.captureOblivionRuntimeState().serializeBinary();
+        const auto initial = MWWorld::Game::captureRuntimeState(world).serializeBinary();
         EXPECT_EQ(read(13), 0);
-        EXPECT_EQ(world.captureOblivionRuntimeState().serializeBinary(), initial);
+        EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).serializeBinary(), initial);
         for (const int index : {0, 13, 33})
         {
             modify(index, -1);
@@ -1089,11 +1090,11 @@ TEST(OblivionDialogueMenu, PlayerMiscStatsShareUnsignedScriptConditionAndSavedSt
         condition.mComparisonValue = 3;
         EXPECT_EQ(MWMechanics::packageService(world)->evaluateDialogueConditions(
             f.mActor, world.getPlayerPtr(), std::span(&condition, 1)), ESM4::ConditionResult::True);
-        const auto saved = ESM4::RuntimeState::deserializeBinary(world.captureOblivionRuntimeState().serializeBinary());
-        EXPECT_NO_THROW(world.prepareOblivionSaveState(saved));
+        const auto saved = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
+        EXPECT_NO_THROW(MWWorld::Game::prepareSaveState(world, saved));
         auto invalid = saved;
         invalid.mPlayer.mActorValues["pc_misc_stat.13"] = .5;
-        EXPECT_THROW(world.prepareOblivionSaveState(invalid), std::invalid_argument);
+        EXPECT_THROW(MWWorld::Game::prepareSaveState(world, invalid), std::invalid_argument);
         EXPECT_EQ(read(13), 3);
         EXPECT_THROW(read(-1), std::invalid_argument);
         EXPECT_THROW(read(34), std::invalid_argument);
@@ -1108,8 +1109,8 @@ TEST(OblivionDialogueMenu, PlayerMiscStatsShareUnsignedScriptConditionAndSavedSt
         ESM::ESMReader reader;
         reader.open(std::move(stream), "misc-stat-fixture");
         ASSERT_EQ(reader.getRecName(), ESM::REC_T4ST); reader.getRecHeader();
-        world.readOblivionState(reader);
-        ASSERT_NO_THROW(world.applyOblivionRuntimeState());
+        MWWorld::Game::readState(world, reader);
+        ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
         EXPECT_EQ(read(13), 3);
     }
 }
@@ -1142,27 +1143,27 @@ TEST(OblivionDialogueMenu, MurdererFlagIsPlayerOwnedIndependentOfCounterAndResto
                 EXPECT_EQ(ai.evaluateNativeIdleConditions(f.mActor, std::span(&condition, 1), {}), expected);
             }
         };
-        const auto initial = world.captureOblivionRuntimeState().serializeBinary();
+        const auto initial = MWWorld::Game::captureRuntimeState(world).serializeBinary();
         EXPECT_FALSE(scripts.playerIsMurderer());
         query();
-        EXPECT_EQ(world.captureOblivionRuntimeState().serializeBinary(), initial);
+        EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).serializeBinary(), initial);
         scripts.call("ModPCMiscStat", {}, {std::int64_t(32), std::int64_t(-1)}, {}, {});
         EXPECT_FALSE(scripts.playerIsMurderer()); // Modifying the counter does not notify a murder.
         scripts.notifyPlayerMurder();
         EXPECT_TRUE(scripts.playerIsMurderer());
         EXPECT_EQ(scripts.playerMiscStat(32), 0u); // Original wrap does not clear Player+611.
         query();
-        const auto saved = ESM4::RuntimeState::deserializeBinary(world.captureOblivionRuntimeState().serializeBinary());
-        EXPECT_NO_THROW(world.prepareOblivionSaveState(saved));
+        const auto saved = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
+        EXPECT_NO_THROW(MWWorld::Game::prepareSaveState(world, saved));
         for (const double invalid : {-1.0, .5, 2.0, std::numeric_limits<double>::infinity(),
                  std::numeric_limits<double>::quiet_NaN()})
         {
             auto bad = saved;
             bad.mPlayer.mActorValues["crime.murderer"] = invalid;
             if (std::isfinite(invalid))
-                EXPECT_THROW(world.prepareOblivionSaveState(bad), std::invalid_argument);
+                EXPECT_THROW(MWWorld::Game::prepareSaveState(world, bad), std::invalid_argument);
             else
-                EXPECT_THROW(world.prepareOblivionSaveState(bad), std::runtime_error);
+                EXPECT_THROW(MWWorld::Game::prepareSaveState(world, bad), std::runtime_error);
             EXPECT_TRUE(scripts.playerIsMurderer());
         }
         const auto load = [&](const ESM4::RuntimeState& state) {
@@ -1172,8 +1173,8 @@ TEST(OblivionDialogueMenu, MurdererFlagIsPlayerOwnedIndependentOfCounterAndResto
             writer.startRecord(ESM::REC_T4ST); state.save(writer); writer.endRecord(ESM::REC_T4ST);
             ESM::ESMReader reader; reader.open(std::move(stream), "murderer-state-fixture");
             ASSERT_EQ(reader.getRecName(), ESM::REC_T4ST); reader.getRecHeader();
-            world.readOblivionState(reader);
-            ASSERT_NO_THROW(world.applyOblivionRuntimeState());
+            MWWorld::Game::readState(world, reader);
+            ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
         };
         auto legacy = saved;
         legacy.mPlayer.mActorValues.erase("crime.murderer");
@@ -1204,11 +1205,11 @@ TEST(OblivionDialogueMenu, InfamyConditionSharesReadOnlyPlayerAuthorityWithScrip
     condition.mComparisonValue = 50;
     for (const int infamy : {0, 75, 25})
     {
-        if (infamy) ASSERT_TRUE(world.modifyOblivionPlayerInfamy(infamy - scripts.playerInfamy()));
+        if (infamy) ASSERT_TRUE(MWWorld::Game::modifyPlayerInfamy(world, infamy - scripts.playerInfamy()));
         EXPECT_EQ(scripts.playerInfamy(), infamy);
         ObScript::RuntimeContext context; context.mSelf = key(0xa00);
         EXPECT_EQ(ObScript::asInteger(scripts.call("GetPCInfamy", {}, {}, context, {})), infamy);
-        const auto before = world.captureOblivionRuntimeState().serializeBinary();
+        const auto before = MWWorld::Game::captureRuntimeState(world).serializeBinary();
         for (const bool target : {false, true})
         {
             condition.mRunOnTarget = target;
@@ -1216,7 +1217,7 @@ TEST(OblivionDialogueMenu, InfamyConditionSharesReadOnlyPlayerAuthorityWithScrip
             EXPECT_EQ(ai.evaluateDialogueConditions(f.mActor, {}, std::span(&condition, 1)), expected);
             EXPECT_EQ(ai.evaluateNativeIdleConditions(f.mActor, std::span(&condition, 1), {}), expected);
         }
-        EXPECT_EQ(world.captureOblivionRuntimeState().serializeBinary(), before);
+        EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).serializeBinary(), before);
     }
 }
 
@@ -1227,9 +1228,9 @@ TEST(OblivionDialogueMenu, DispositionConditionUsesOppositeActorAndHonorsExplici
     auto& ai = *MWMechanics::packageService(world);
     const auto actor = f.mActor.getCellRef().getFormKey();
     const auto player = ESM::FormKey::dynamic("player", 1);
-    ASSERT_TRUE(world.modifyOblivionPlayerInfamy(0));
-    ASSERT_TRUE(world.modifyOblivionDisposition(actor, player, 20));
-    const auto forward = world.getOblivionScriptDisposition(actor, player);
+    ASSERT_TRUE(MWWorld::Game::modifyPlayerInfamy(world, 0));
+    ASSERT_TRUE(MWWorld::Game::modifyDisposition(world, actor, player, 20));
+    const auto forward = MWWorld::Game::getScriptDisposition(world, actor, player);
     ASSERT_TRUE(forward);
     ASSERT_GT(*forward, 0);
     ESM4::PackageCondition condition{};
@@ -1242,7 +1243,7 @@ TEST(OblivionDialogueMenu, DispositionConditionUsesOppositeActorAndHonorsExplici
     condition.mParameter1.mReferenceKey = player;
     EXPECT_EQ(ai.evaluateDialogueConditions(f.mActor, world.getPlayerPtr(), std::span(&condition, 1)),
         ESM4::ConditionResult::True);
-    const auto reverse = world.getOblivionScriptDisposition(player, actor);
+    const auto reverse = MWWorld::Game::getScriptDisposition(world, player, actor);
     ASSERT_TRUE(reverse);
     condition.mRunOnTarget = true;
     condition.mParameter1.mReferenceKey = {};
@@ -1267,7 +1268,7 @@ TEST(OblivionDialogueMenu, DispositionConditionUsesOppositeActorAndHonorsExplici
     auto npc = *f.mActor.get<ESM4::Npc>()->mBase;
     npc.mAIPackageKeys = {package.mFormKey};
     world.getStore().getWritable<ESM4::Npc>().insertStatic(npc, key(0x800));
-    auto saved = world.captureOblivionRuntimeState();
+    auto saved = MWWorld::Game::captureRuntimeState(world);
     ESM4::RuntimeActorAiState cold{};
     cold.mActor = actor; cold.mBase = key(0x800);
     cold.mCell = cold.mLastValidCell = ESM::FormKeyResolver(world.getContentFiles()).toFormKey(
@@ -1505,7 +1506,7 @@ TEST(OblivionDialogueMenu, ClassDefaultQueryTracksUsesAndRetainsRealClassIdentit
             world.getPlayer().set(prepared.commit());
         };
         selectClass(0x820);
-        ASSERT_TRUE(world.initializeOblivionPlayerActor());
+        ASSERT_TRUE(MWWorld::Game::initializePlayerActor(world));
         auto* scripts = MWWorld::scriptHost(world);
         ObScript::RuntimeContext context;
         context.mSelf = f.mActor.getCellRef().getFormKey();
@@ -1858,11 +1859,11 @@ TEST(OblivionDialogueMenu, NativeWeekdayUsesElapsedDaysAndPcAchievementHasNoSide
         world.setGlobalInt(MWWorld::Globals::sDaysPassed, 7);
         EXPECT_EQ(ObScript::asInteger(scripts.call("GetDayOfWeek", {}, {}, context, {})), 0);
         // PC AddAchievement must not alter inventory, quests or character state.
-        const auto inventory = world.captureOblivionInventory(world.getPlayerPtr());
+        const auto inventory = MWWorld::Game::captureInventory(world, world.getPlayerPtr());
         const auto stage = f.stage();
         const auto sequence = f.sequence();
         EXPECT_NO_THROW(scripts.call("AddAchievement", {}, {std::int64_t(1)}, context, {}));
-        EXPECT_EQ(world.captureOblivionInventory(world.getPlayerPtr()), inventory);
+        EXPECT_EQ(MWWorld::Game::captureInventory(world, world.getPlayerPtr()), inventory);
         EXPECT_EQ(f.stage(), stage);
         EXPECT_EQ(f.sequence(), sequence);
         EXPECT_EQ(ObScript::asInteger(scripts.call("GetDayOfWeek", {}, {}, context, {})), 0);
@@ -2037,7 +2038,7 @@ namespace
             if (mActor.isEmpty() || mSwitch.isEmpty()) throw std::runtime_error("missing switch fixture");
             world.getWorldModel().registerPtr(mActor);
             world.getWorldModel().registerPtr(mSwitch);
-            if (!world.activateOblivionActor(mActor)) throw std::runtime_error("cannot activate switch user");
+            if (!MWWorld::Game::activateActor(world, mActor)) throw std::runtime_error("cannot activate switch user");
             if (!selectPackage) return;
             auto& ai = *MWMechanics::packageService(world);
             if (!ai.addScriptPackage(mActor, key(0xb03))) throw std::runtime_error("missing switch package");
@@ -2439,13 +2440,13 @@ TEST(OblivionTutorialAction, IdlePollTracksSelectedIdlePlayback)
     scripts.persistAnimationState(context.mSelf, "idle", 0, true, false);
     EXPECT_EQ(poll(), 0);
 
-    auto saved = world.captureOblivionRuntimeState();
+    auto saved = MWWorld::Game::captureRuntimeState(world);
     auto reference = std::ranges::find(saved.mReferences, context.mSelf, &ESM4::RuntimeReferenceState::mKey);
     ASSERT_NE(reference, saved.mReferences.end());
     reference->mCustomState["obscript.animation_group"] = std::string("specialidle_aware");
     reference->mCustomState["obscript.selected_idle_group"] = std::string("specialidle_aware");
     TestingOpenMW::readNativeSnapshot(f.mFixture, saved);
-    ASSERT_NO_THROW(world.applyOblivionRuntimeState());
+    ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
 
     EXPECT_EQ(poll(), 1);
     playback.mSpecialIdlePlaying = false;
@@ -2891,9 +2892,9 @@ TEST(OblivionTutorialDoor, PlayerDoorClaimInheritsThePairedDoorFactionAndRank)
     const auto hasClaim = [&] { return MWWorld::oblivionPlayerHasDoorOwnershipClaim(world, door, player); };
 
     EXPECT_FALSE(hasClaim());
-    ASSERT_TRUE(world.setOblivionFactionRank(playerKey, faction.mFormKey, 0));
+    ASSERT_TRUE(MWWorld::Game::setFactionRank(world, playerKey, faction.mFormKey, 0));
     EXPECT_FALSE(hasClaim());
-    ASSERT_TRUE(world.setOblivionFactionRank(playerKey, faction.mFormKey, 1));
+    ASSERT_TRUE(MWWorld::Game::setFactionRank(world, playerKey, faction.mFormKey, 1));
     EXPECT_TRUE(hasClaim());
     door.getCellRef().setNativeOwnershipRank(2);
     EXPECT_FALSE(hasClaim());
@@ -2913,7 +2914,7 @@ TEST(OblivionTutorialDoor, ScriptDefaultOpenOverridesAuthoredDefaultIndependentl
     scripts->call("SetDoorDefaultOpen", {}, { std::int64_t(0) }, context, {});
     EXPECT_EQ(query(), 0);
     EXPECT_EQ(fixture.query(), pose);
-    const auto saved = world.captureOblivionRuntimeState();
+    const auto saved = MWWorld::Game::captureRuntimeState(world);
     const auto ref = std::find_if(saved.mReferences.begin(), saved.mReferences.end(),
         [&](const auto& r) { return r.mKey == context.mSelf; });
     ASSERT_NE(ref, saved.mReferences.end());
@@ -2931,12 +2932,12 @@ TEST(OblivionTutorialDoor, PendingOffscreenDoorMotionSurvivesSaveIndependentlyOf
 
     const auto restore = [&](const ESM4::RuntimeState& snapshot) {
         TestingOpenMW::readNativeSnapshot(f.mFixture, snapshot);
-        world.applyOblivionRuntimeState();
+        MWWorld::Game::applyRuntimeState(world);
     };
 
-    const auto idle = world.captureOblivionRuntimeState();
+    const auto idle = MWWorld::Game::captureRuntimeState(world);
     scripts->call("SetOpenState", {}, { std::int64_t(1) }, context, {});
-    const auto opening = world.captureOblivionRuntimeState();
+    const auto opening = MWWorld::Game::captureRuntimeState(world);
     restore(idle);
     EXPECT_EQ(f.query(), 3);
     restore(opening);
@@ -2951,7 +2952,7 @@ TEST(OblivionTutorialDoor, PendingOffscreenDoorMotionSurvivesSaveIndependentlyOf
     restore(legacy);
     EXPECT_EQ(f.query(), 3);
     ref->mCustomState["native.door.motion"] = std::int64_t(99);
-    EXPECT_THROW(world.prepareOblivionSaveState(legacy), std::invalid_argument);
+    EXPECT_THROW(MWWorld::Game::prepareSaveState(world, legacy), std::invalid_argument);
 }
 
 TEST(OblivionMapTravel, ShowMapPersistsVisibilityAndTravelWithoutClearingAuthoredFlags)
@@ -2973,15 +2974,15 @@ TEST(OblivionMapTravel, ShowMapPersistsVisibilityAndTravelWithoutClearingAuthore
     scripts->call("ShowMap", {}, { target, std::int64_t(1) }, context, {});
     scripts->call("ShowMap", {}, { target, std::int64_t(0) }, context, {});
     EXPECT_EQ(flags(), 7);
-    auto snapshot = world.captureOblivionRuntimeState();
+    auto snapshot = MWWorld::Game::captureRuntimeState(world);
     TestingOpenMW::readNativeSnapshot(f.mFixture, snapshot);
-    world.applyOblivionRuntimeState();
+    MWWorld::Game::applyRuntimeState(world);
     EXPECT_EQ(flags(), 7);
     const auto ref = std::find_if(snapshot.mReferences.begin(), snapshot.mReferences.end(),
         [&](const auto& r) { return r.mKey == marker.mFormKey; });
     ASSERT_NE(ref, snapshot.mReferences.end());
     ref->mCustomState[MWWorld::mapMarkerRevealKey] = std::int64_t(2);
-    EXPECT_THROW(world.prepareOblivionSaveState(snapshot), std::invalid_argument);
+    EXPECT_THROW(MWWorld::Game::prepareSaveState(world, snapshot), std::invalid_argument);
 }
 
 TEST(OblivionMapTravel, ShowMapRestoresAnUnvisitedLandmark)
@@ -2998,12 +2999,12 @@ TEST(OblivionMapTravel, ShowMapRestoresAnUnvisitedLandmark)
     ASSERT_NE(placed, nullptr);
     ASSERT_TRUE(world.getWorldModel().getPtr(placed->mId).isEmpty());
     scripts->call("ShowMap", {}, {ObScript::ReferenceValue{key(0xe41), {}}}, {}, {});
-    const auto saved = world.captureOblivionRuntimeState();
+    const auto saved = MWWorld::Game::captureRuntimeState(world);
     TestingOpenMW::readNativeSnapshot(fixture.mFixture, saved);
-    ASSERT_NO_THROW(world.applyOblivionRuntimeState());
+    ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
     EXPECT_EQ(MWWorld::oblivionMapMarkerFlags(*placed, scripts->revealedMapMarkers()), 1);
     EXPECT_TRUE(world.getWorldModel().getPtr(placed->mId).isEmpty());
-    const auto resaved = world.captureOblivionRuntimeState();
+    const auto resaved = MWWorld::Game::captureRuntimeState(world);
     const auto found = std::ranges::find(resaved.mReferences, key(0xe41), &ESM4::RuntimeReferenceState::mKey);
     ASSERT_NE(found, resaved.mReferences.end());
     EXPECT_EQ(found->mPosition.asVec3(), placed->mPos.asVec3());
@@ -3077,27 +3078,27 @@ TEST(OblivionDialogueMenu, FactionReactionCommandChangesOnlyTheDirectedWinningPa
         auto* scripts = MWWorld::scriptHost(world);
         ObScript::RuntimeContext context;
         std::vector<ObScript::Value> args{ObScript::ReferenceValue{a.mFormKey,{}},ObScript::ReferenceValue{b.mFormKey,{}},std::int64_t(30)};
-        EXPECT_EQ(world.getOblivionFactionReaction(a.mFormKey,b.mFormKey), -40);
+        EXPECT_EQ(MWWorld::Game::getFactionReaction(world, a.mFormKey,b.mFormKey), -40);
         for (const auto value : {30, -100, 0})
         {
             args[2] = std::int64_t(value);
             scripts->call("SetFactionReaction", {}, args, context, {});
-            EXPECT_EQ(world.getOblivionFactionReaction(a.mFormKey,b.mFormKey), value);
-            EXPECT_EQ(world.getOblivionFactionReaction(b.mFormKey,a.mFormKey), 17);
+            EXPECT_EQ(MWWorld::Game::getFactionReaction(world, a.mFormKey,b.mFormKey), value);
+            EXPECT_EQ(MWWorld::Game::getFactionReaction(world, b.mFormKey,a.mFormKey), 17);
             const std::vector<ObScript::Value> query{ObScript::ReferenceValue{a.mFormKey,{}},ObScript::ReferenceValue{b.mFormKey,{}}};
             EXPECT_EQ(ObScript::asInteger(scripts->call("GetFactionReaction", {}, query, context, {})), value);
         }
-        const auto snapshot = world.captureOblivionRuntimeState();
+        const auto snapshot = MWWorld::Game::captureRuntimeState(world);
         EXPECT_EQ(snapshot.mFactionReactions.at({a.mFormKey,b.mFormKey}), 0);
         EXPECT_EQ(ESM4::RuntimeState::deserializeBinary(snapshot.serializeBinary()).mFactionReactions,
             snapshot.mFactionReactions);
-        EXPECT_NO_THROW(world.prepareOblivionSaveState(snapshot));
+        EXPECT_NO_THROW(MWWorld::Game::prepareSaveState(world, snapshot));
         auto bad = snapshot;
         bad.mFactionReactions[{a.mFormKey,key(0x800)}] = 30;
-        EXPECT_THROW(world.prepareOblivionSaveState(bad), std::runtime_error);
+        EXPECT_THROW(MWWorld::Game::prepareSaveState(world, bad), std::runtime_error);
         EXPECT_EQ(world.getStore().search<ESM4::Faction>(a.mFormKey)->mRelationships.front().mModifier,-40);
-        EXPECT_FALSE(world.setOblivionFactionReaction(a.mFormKey,key(0x800),30));
-        EXPECT_FALSE(world.getOblivionFactionReaction(a.mFormKey,key(0x800)));
+        EXPECT_FALSE(MWWorld::Game::setFactionReaction(world, a.mFormKey,key(0x800),30));
+        EXPECT_FALSE(MWWorld::Game::getFactionReaction(world, a.mFormKey,key(0x800)));
     }
 }
 
@@ -3131,16 +3132,16 @@ TEST(OblivionDialogueMenu, ProcessAlertCommandAndConditionShareSavedStateWithout
         low.mProcess = ESM4::ActorValueProcess::Low;
         low.mProcessAction.reset(); low.mProcessKnockedState.reset();
         combat.publishNonPlayerValues(f.mActor,low);
-        EXPECT_TRUE(world.setOblivionAlerted(context.mSelf,1));
-        EXPECT_TRUE(world.getOblivionAlerted(context.mSelf));
-        const auto snapshot = world.captureOblivionRuntimeState();
+        EXPECT_TRUE(MWWorld::Game::setAlerted(world, context.mSelf,1));
+        EXPECT_TRUE(MWWorld::Game::getAlerted(world, context.mSelf));
+        const auto snapshot = MWWorld::Game::captureRuntimeState(world);
         const auto restored = ESM4::RuntimeState::deserializeBinary(snapshot.serializeBinary());
         const auto owner = std::find_if(restored.mNativeActorValues.begin(),restored.mNativeActorValues.end(),
             [&](const auto& row) { return row.mActor==context.mSelf; });
         ASSERT_NE(owner,restored.mNativeActorValues.end()); EXPECT_EQ(owner->mProcessAlerted,true);
-        EXPECT_NO_THROW(world.prepareOblivionSaveState(restored));
+        EXPECT_NO_THROW(MWWorld::Game::prepareSaveState(world, restored));
         context.mSelf = key(0xdead);
-        EXPECT_FALSE(world.setOblivionAlerted(context.mSelf,1));
+        EXPECT_FALSE(MWWorld::Game::setAlerted(world, context.mSelf,1));
         const std::vector<ObScript::Value> noProcess{std::int64_t(1)};
         scripts->call("SetAlert", {}, noProcess, context, {});
         EXPECT_EQ(query(),0);
@@ -3213,14 +3214,14 @@ TEST(OblivionEnableParent, LoadedLinksScriptQueriesAndSavedFlagsFollowRootChange
         const auto inverse = resident(0xb06), grandchild = resident(0xb07);
         ASSERT_FALSE(inverse.isEmpty()); ASSERT_FALSE(grandchild.isEmpty());
         EXPECT_FALSE(f.mSwitch.getRefData().isEnabled());
-        EXPECT_EQ(world.getOblivionReferenceEnabled(key(0xb02)), true);
-        world.synchronizeOblivionEnableParents(&cell);
+        EXPECT_EQ(MWWorld::Game::getReferenceEnabled(world, key(0xb02)), true);
+        MWWorld::Game::synchronizeEnableParents(world, &cell);
         const auto check = [&](bool rootEnabled) {
             EXPECT_EQ(f.mActor.getRefData().isEnabled(), rootEnabled);
             EXPECT_EQ(f.mSwitch.getRefData().isEnabled(), rootEnabled);
             EXPECT_EQ(inverse.getRefData().isEnabled(), !rootEnabled);
             EXPECT_EQ(grandchild.getRefData().isEnabled(), rootEnabled);
-            const auto saved = world.captureOblivionRuntimeState();
+            const auto saved = MWWorld::Game::captureRuntimeState(world);
             for (const auto& ptr : {f.mSwitch, inverse, grandchild})
             {
                 const auto k = ptr.getCellRef().getFormKey();
@@ -3232,7 +3233,7 @@ TEST(OblivionEnableParent, LoadedLinksScriptQueriesAndSavedFlagsFollowRootChange
                 ASSERT_NE(found, saved.mReferences.end());
                 EXPECT_EQ(found->mEnabled, ptr.getRefData().isEnabled());
             }
-            EXPECT_NO_THROW(world.prepareOblivionSaveState(saved));
+            EXPECT_NO_THROW(MWWorld::Game::prepareSaveState(world, saved));
         };
         check(true);
         ObScript::RuntimeContext root; root.mSelf = f.mActor.getCellRef().getFormKey();
@@ -3275,7 +3276,7 @@ TEST(OblivionEnableParent, DirectDisableKeepsAnEnabledChildAndItsActorState)
     }, true);
     ASSERT_FALSE(childPtr.isEmpty());
     world.getWorldModel().registerPtr(childPtr);
-    world.synchronizeOblivionEnableParents(&cell);
+    MWWorld::Game::synchronizeEnableParents(world, &cell);
     ASSERT_TRUE(childPtr.getRefData().isEnabled());
     auto& scripts = *MWWorld::scriptHost(world);
     ObScript::RuntimeContext context;
@@ -3545,12 +3546,12 @@ TEST(OblivionQuestGuidance, RoutesThroughALockedDoorWhenThePlayerHasItsKey)
     const auto target = key(0xd03);
     EXPECT_FALSE(ai.questDestination(target, world.getPlayerPtr()).mNearby);
 
-    ASSERT_EQ(world.oblivionChangePlayerInventory(key(0xd08), 1, {}, false), 1);
+    ASSERT_EQ(MWWorld::Game::changePlayerInventory(world, key(0xd08), 1, {}, false), 1);
     const auto destination = ai.questDestination(target, world.getPlayerPtr());
     ASSERT_TRUE(destination.mNearby);
     EXPECT_FLOAT_EQ(destination.mNearby->mPosition.x(), 128.f);
 
-    ASSERT_EQ(world.oblivionChangePlayerInventory(key(0xd08), -1, {}, false), 1);
+    ASSERT_EQ(MWWorld::Game::changePlayerInventory(world, key(0xd08), -1, {}, false), 1);
     EXPECT_FALSE(ai.questDestination(target, world.getPlayerPtr()).mNearby);
 }
 
@@ -3704,7 +3705,7 @@ TEST(OblivionQuestGuidance, JournalKeepsEarnedBranchAndOrderAcrossSaveAndRestore
     scripts.setStage(key(0xe00), 10);
     scripts.setStage(key(0xe00), 40);
 
-    auto saved = world.captureOblivionRuntimeState();
+    auto saved = MWWorld::Game::captureRuntimeState(world);
     scripts.clear();
     scripts.restore(ESM4::RuntimeState::deserializeBinary(saved.serializeBinary()));
 
@@ -3884,12 +3885,12 @@ TEST(OblivionBoundItems, CombatPowerStartsOnceAndExpiresWithItsSavedLifetime)
     spell.mData->mFlags = 1;
     for (auto& effect : spell.mEffects) effect.mDuration = 10;
     store.getWritable<ESM4::Spell>().insertStatic(spell, key(0xe00));
-    world.updateOblivionBoundEquipment(f.mActor);
-    const auto ordinary = world.captureOblivionInventory(f.mActor);
-    world.updateOblivionBoundEquipment(f.mActor, true);
-    ASSERT_EQ(world.captureOblivionInventory(f.mActor).size(), ordinary.size() + 3);
-    world.advanceOblivionBoundEquipment(6);
-    const auto saved = world.captureOblivionRuntimeState();
+    MWWorld::Game::updateBoundEquipment(world, f.mActor);
+    const auto ordinary = MWWorld::Game::captureInventory(world, f.mActor);
+    MWWorld::Game::updateBoundEquipment(world, f.mActor, true);
+    ASSERT_EQ(MWWorld::Game::captureInventory(world, f.mActor).size(), ordinary.size() + 3);
+    MWWorld::Game::advanceBoundEquipment(world, 6);
+    const auto saved = MWWorld::Game::captureRuntimeState(world);
     const auto actor = f.mActor.getCellRef().getFormKey();
     const auto ref = std::find_if(saved.mReferences.begin(), saved.mReferences.end(),
         [&](const auto& row) { return row.mKey == actor; });
@@ -3897,12 +3898,12 @@ TEST(OblivionBoundItems, CombatPowerStartsOnceAndExpiresWithItsSavedLifetime)
     EXPECT_EQ(std::get<double>(ref->mCustomState.at("native.bound_power.remaining_seconds")), 4.);
     EXPECT_NO_THROW(MWWorld::validateOblivionBoundEquipment(
         saved, store, ESM::FormKeyResolver(world.getContentFiles())));
-    world.updateOblivionBoundEquipment(f.mActor, true);
+    MWWorld::Game::updateBoundEquipment(world, f.mActor, true);
     world.getWorldModel().deregisterLiveCellRef(*f.mActor.mRef);
     ASSERT_TRUE(world.getWorldModel().getPtr(f.mActor.getCellRef().getRefNum()).isEmpty());
-    world.advanceOblivionBoundEquipment(4);
-    EXPECT_EQ(world.captureOblivionInventory(f.mActor), ordinary);
-    EXPECT_FALSE(world.captureOblivionRuntimeState().mNativeBoundAbilities.contains(actor));
+    MWWorld::Game::advanceBoundEquipment(world, 4);
+    EXPECT_EQ(MWWorld::Game::captureInventory(world, f.mActor), ordinary);
+    EXPECT_FALSE(MWWorld::Game::captureRuntimeState(world).mNativeBoundAbilities.contains(actor));
 }
 
 TEST(OblivionBoundItems, MalformedOrUnsupportedAssociatedItemDefinitionsReject)
@@ -3939,19 +3940,19 @@ TEST(OblivionBoundItems, InitialGrantWaitsForPlayerPlacementAndPublishesOnceOnRe
         auto* cell = world.getPlayerPtr().getCell();
         ASSERT_NE(cell, nullptr);
         world.getPlayer().setCell(nullptr);
-        const auto before = world.captureOblivionInventory(f.mActor);
-        EXPECT_NO_THROW(world.activateOblivionActor(f.mActor));
-        EXPECT_EQ(world.captureOblivionInventory(f.mActor), before);
+        const auto before = MWWorld::Game::captureInventory(world, f.mActor);
+        EXPECT_NO_THROW(MWWorld::Game::activateActor(world, f.mActor));
+        EXPECT_EQ(MWWorld::Game::captureInventory(world, f.mActor), before);
         world.getPlayer().setCell(cell);
-        world.updateOblivionBoundEquipment(f.mActor);
-        const auto granted = world.captureOblivionInventory(f.mActor);
+        MWWorld::Game::updateBoundEquipment(world, f.mActor);
+        const auto granted = MWWorld::Game::captureInventory(world, f.mActor);
         ASSERT_EQ(granted.size(), 3u);
-        const auto saved = world.captureOblivionRuntimeState();
+        const auto saved = MWWorld::Game::captureRuntimeState(world);
         ASSERT_EQ(saved.mNativeBoundAbilities.at(f.mActor.getCellRef().getFormKey()).size(), 1u);
         EXPECT_NO_THROW(saved.serializeBinary());
-        world.updateOblivionBoundEquipment(f.mActor);
-        EXPECT_EQ(world.captureOblivionInventory(f.mActor), granted);
-        EXPECT_EQ(world.captureOblivionRuntimeState().mNativeBoundAbilities, saved.mNativeBoundAbilities);
+        MWWorld::Game::updateBoundEquipment(world, f.mActor);
+        EXPECT_EQ(MWWorld::Game::captureInventory(world, f.mActor), granted);
+        EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).mNativeBoundAbilities, saved.mNativeBoundAbilities);
     }
 }
 
@@ -3964,8 +3965,8 @@ TEST(OblivionBoundItems, LiveGrantPublishesOwnershipInventoryCacheAndEquipmentOb
         auto& world = f.mFixture.mWorld;
         // An ordinary item with the same base must remain separate from the
         // effect's new instance, including its original fractional condition.
-        ASSERT_EQ(world.oblivionAddNativeInventoryItem(f.mActor, key(0xe10), 1), 1);
-        ASSERT_TRUE(world.oblivionEquipActorItem(f.mActor, key(0xe10), true));
+        ASSERT_EQ(MWWorld::Game::addNativeInventoryItem(world, f.mActor, key(0xe10), 1), 1);
+        ASSERT_TRUE(MWWorld::Game::equipActorItem(world, f.mActor, key(0xe10), true));
         auto& inventory = f.mActor.getClass().getInventoryStore(f.mActor);
         inventory.getSlot(MWWorld::InventoryStore::Slot_Cuirass)->getCellRef().setNativeItemCondition(121.5f);
         struct Observer : MWWorld::InventoryStoreListener
@@ -3977,7 +3978,7 @@ TEST(OblivionBoundItems, LiveGrantPublishesOwnershipInventoryCacheAndEquipmentOb
             void equipmentChanged() override
             {
                 ++mCalls;
-                const auto state = mWorld.captureOblivionRuntimeState();
+                const auto state = MWWorld::Game::captureRuntimeState(mWorld);
                 EXPECT_EQ(state.mVersion, ESM4::CurrentRuntimeStateVersion);
                 EXPECT_EQ(state.mNativeBoundAbilities.at(mActor.getCellRef().getFormKey()).size(), 1u);
                 EXPECT_NO_THROW(state.serializeBinary());
@@ -3985,16 +3986,16 @@ TEST(OblivionBoundItems, LiveGrantPublishesOwnershipInventoryCacheAndEquipmentOb
             }
         } observer(world, f.mActor);
         inventory.setInvListener(&observer);
-        ASSERT_TRUE(world.activateOblivionActor(f.mActor));
+        ASSERT_TRUE(MWWorld::Game::activateActor(world, f.mActor));
         EXPECT_EQ(observer.mCalls, 1u);
-        auto saved = world.captureOblivionRuntimeState();
+        auto saved = MWWorld::Game::captureRuntimeState(world);
         const auto roundtrip = ESM4::RuntimeState::deserializeBinary(saved.serializeBinary());
         EXPECT_EQ(roundtrip.mNativeBoundAbilities, saved.mNativeBoundAbilities);
         const auto& owned = saved.mNativeBoundAbilities.at(f.mActor.getCellRef().getFormKey());
         ASSERT_EQ(owned.size(), 1u);
         ASSERT_EQ(owned[0].mDisplacedEquipment.size(), 1u);
         EXPECT_EQ(owned[0].mDisplacedEquipment[0].mCondition, 121.5);
-        const auto snapshot = world.captureOblivionInventory(f.mActor);
+        const auto snapshot = MWWorld::Game::captureInventory(world, f.mActor);
         ASSERT_EQ(snapshot.size(), 4u);
         EXPECT_EQ(ESM4::inventoryCount(snapshot, key(0xe10)), 2);
         for (auto it = inventory.begin(); it != inventory.end(); ++it)
@@ -4003,9 +4004,9 @@ TEST(OblivionBoundItems, LiveGrantPublishesOwnershipInventoryCacheAndEquipmentOb
             EXPECT_EQ(it->getContainerStore(), &inventory);
         }
         inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight)->getCellRef().setNativeItemCondition(4190.5f);
-        const auto worn = world.captureOblivionInventory(f.mActor);
-        world.updateOblivionBoundEquipment(f.mActor);
-        EXPECT_EQ(world.captureOblivionInventory(f.mActor), worn);
+        const auto worn = MWWorld::Game::captureInventory(world, f.mActor);
+        MWWorld::Game::updateBoundEquipment(world, f.mActor);
+        EXPECT_EQ(MWWorld::Game::captureInventory(world, f.mActor), worn);
         EXPECT_EQ(observer.mCalls, 1u); // No repeat publication or repair.
         inventory.setInvListener(nullptr);
         const ESM::FormKeyResolver resolver(world.getContentFiles());
@@ -4030,18 +4031,18 @@ TEST(OblivionBoundItems, TerminalDeathRemovesGearButEssentialKnockoutRetainsIt)
         LiveBoundFixture f(false);
         auto& world = f.mFixture.mWorld;
         auto& combat = *MWMechanics::combatService(world);
-        ASSERT_EQ(world.oblivionAddNativeInventoryItem(f.mActor, key(0xe10), 1), 1);
-        ASSERT_TRUE(world.oblivionEquipActorItem(f.mActor, key(0xe10), true));
-        world.updateOblivionBoundEquipment(f.mActor);
-        const auto before = world.captureOblivionInventory(f.mActor);
+        ASSERT_EQ(MWWorld::Game::addNativeInventoryItem(world, f.mActor, key(0xe10), 1), 1);
+        ASSERT_TRUE(MWWorld::Game::equipActorItem(world, f.mActor, key(0xe10), true));
+        MWWorld::Game::updateBoundEquipment(world, f.mActor);
+        const auto before = MWWorld::Game::captureInventory(world, f.mActor);
         ASSERT_EQ(before.size(), 4u);
         ASSERT_TRUE(combat.killNonPlayer(f.mActor, ESM::FormKey::dynamic("player", 1), essential, {}));
-        world.advanceOblivionBoundEquipment(0);
-        const auto after = world.captureOblivionInventory(f.mActor);
+        MWWorld::Game::advanceBoundEquipment(world, 0);
+        const auto after = MWWorld::Game::captureInventory(world, f.mActor);
         if (essential)
         {
             EXPECT_EQ(after, before);
-            EXPECT_FALSE(world.captureOblivionRuntimeState().mNativeBoundAbilities.empty());
+            EXPECT_FALSE(MWWorld::Game::captureRuntimeState(world).mNativeBoundAbilities.empty());
         }
         else
         {
@@ -4049,10 +4050,10 @@ TEST(OblivionBoundItems, TerminalDeathRemovesGearButEssentialKnockoutRetainsIt)
             EXPECT_FALSE(after[0].mBoundSource);
             EXPECT_EQ(after[0].mBase, key(0xe10));
             EXPECT_EQ(after[0].mEquippedSlots, 0x3cu);
-            EXPECT_TRUE(world.captureOblivionRuntimeState().mNativeBoundAbilities.empty());
+            EXPECT_TRUE(MWWorld::Game::captureRuntimeState(world).mNativeBoundAbilities.empty());
             EXPECT_EQ(MWClass::OblivionNpc::getEquippedArmor(f.mActor).size(), 1u);
-            world.updateOblivionBoundEquipment(f.mActor);
-            EXPECT_EQ(world.captureOblivionInventory(f.mActor), after);
+            MWWorld::Game::updateBoundEquipment(world, f.mActor);
+            EXPECT_EQ(MWWorld::Game::captureInventory(world, f.mActor), after);
         }
     }
 }
@@ -4065,8 +4066,8 @@ TEST(OblivionBoundItems, DeathCleanupIncludesDispositionActorsRegisteredAfterThe
         LiveBoundFixture f(shifted);
         auto& world = f.mFixture.mWorld;
         auto& store = world.getStore();
-        world.updateOblivionBoundEquipment(f.mActor);
-        ASSERT_FALSE(world.captureOblivionRuntimeState().mNativeBoundAbilities.empty());
+        MWWorld::Game::updateBoundEquipment(world, f.mActor);
+        ASSERT_FALSE(MWWorld::Game::captureRuntimeState(world).mNativeBoundAbilities.empty());
 
         // The prison dialogue changes a newly encountered NPC's disposition
         // after the assassins' bound gear has already been granted.
@@ -4086,19 +4087,19 @@ TEST(OblivionBoundItems, DeathCleanupIncludesDispositionActorsRegisteredAfterThe
         auto& cell = *f.mActor.getCell();
         const MWWorld::Ptr lateActor(cell.insert(&live), &cell);
         world.getWorldModel().registerPtr(lateActor);
-        ASSERT_TRUE(world.activateOblivionActor(lateActor));
+        ASSERT_TRUE(MWWorld::Game::activateActor(world, lateActor));
         const auto lateKey = lateActor.getCellRef().getFormKey();
-        ASSERT_TRUE(world.modifyOblivionDisposition(lateKey, lateKey, 20));
-        const auto before = world.captureOblivionRuntimeState();
+        ASSERT_TRUE(MWWorld::Game::modifyDisposition(world, lateKey, lateKey, 20));
+        const auto before = MWWorld::Game::captureRuntimeState(world);
         EXPECT_NO_THROW(before.serializeBinary());
         ASSERT_TRUE(MWMechanics::combatService(world)->killNonPlayer(f.mActor, lateKey, false, {}));
-        ASSERT_NO_THROW(world.advanceOblivionBoundEquipment(0));
-        const auto after = world.captureOblivionRuntimeState();
+        ASSERT_NO_THROW(MWWorld::Game::advanceBoundEquipment(world, 0));
+        const auto after = MWWorld::Game::captureRuntimeState(world);
         EXPECT_TRUE(after.mNativeBoundAbilities.empty());
         EXPECT_EQ(after.mDispositionModifiers, before.mDispositionModifiers);
         EXPECT_FALSE(after.mPendingDeathEvents.empty());
         EXPECT_NO_THROW(after.serializeBinary());
-        for (const auto& item : world.captureOblivionInventory(f.mActor))
+        for (const auto& item : MWWorld::Game::captureInventory(world, f.mActor))
             EXPECT_FALSE(item.mBoundSource);
     }
 }
@@ -4107,21 +4108,21 @@ TEST(OblivionBoundItems, SourceRemovalRestoresOrdinaryItemAndGenericRemovalRejec
 {
     LiveBoundFixture f(false);
     auto& world = f.mFixture.mWorld;
-    ASSERT_EQ(world.oblivionAddNativeInventoryItem(f.mActor, key(0xe10), 1), 1);
-    ASSERT_TRUE(world.oblivionEquipActorItem(f.mActor, key(0xe10), true));
-    world.updateOblivionBoundEquipment(f.mActor);
-    const auto before = world.captureOblivionInventory(f.mActor);
-    EXPECT_THROW(world.oblivionRemoveNativeInventoryItem(f.mActor, key(0xe12), 1), std::invalid_argument);
-    EXPECT_EQ(world.captureOblivionInventory(f.mActor), before);
+    ASSERT_EQ(MWWorld::Game::addNativeInventoryItem(world, f.mActor, key(0xe10), 1), 1);
+    ASSERT_TRUE(MWWorld::Game::equipActorItem(world, f.mActor, key(0xe10), true));
+    MWWorld::Game::updateBoundEquipment(world, f.mActor);
+    const auto before = MWWorld::Game::captureInventory(world, f.mActor);
+    EXPECT_THROW(MWWorld::Game::removeNativeInventoryItem(world, f.mActor, key(0xe12), 1), std::invalid_argument);
+    EXPECT_EQ(MWWorld::Game::captureInventory(world, f.mActor), before);
     auto npc = *world.getStore().search<ESM4::Npc>(key(0x800));
     npc.mSpell.clear();
     world.getStore().getWritable<ESM4::Npc>().insertStatic(npc, key(0x800));
-    world.updateOblivionBoundEquipment(f.mActor);
-    const auto after = world.captureOblivionInventory(f.mActor);
+    MWWorld::Game::updateBoundEquipment(world, f.mActor);
+    const auto after = MWWorld::Game::captureInventory(world, f.mActor);
     ASSERT_EQ(after.size(), 1u);
     EXPECT_EQ(after[0].mBase, key(0xe10));
     EXPECT_EQ(after[0].mEquippedSlots, 0x3cu);
-    EXPECT_TRUE(world.captureOblivionRuntimeState().mNativeBoundAbilities.empty());
+    EXPECT_TRUE(MWWorld::Game::captureRuntimeState(world).mNativeBoundAbilities.empty());
 }
 
 TEST(OblivionMeleeScripts, OnHitWithFiltersTheWeaponAndKeepsTheAttackingReference)
@@ -4172,7 +4173,7 @@ TEST(OblivionMeleeScripts, AcquiredHitPublishesDamageBeforeFilteredCallbackAndCa
         world.getPlayer().setCell(&cell);
         world.getWorldModel().registerPtr(attacker);
         ASSERT_EQ(store.findEsm4FormKey("HitSourceRef"), key(0xa01));
-        ASSERT_TRUE(world.activateOblivionActor(attacker));
+        ASSERT_TRUE(MWWorld::Game::activateActor(world, attacker));
         attacker.getClass().getCreatureStats(attacker).setDrawState(MWMechanics::DrawState::Weapon);
         if (scenario >= 3)
         {
@@ -4207,7 +4208,7 @@ TEST(OblivionMeleeScripts, AcquiredHitPublishesDamageBeforeFilteredCallbackAndCa
             playerSource.mId = {7,base->mId.mContentFile + 1};
             playerSource.mFormKey = ESM::FormKey::content("Oblivion.esm",7);
             store.getWritable<ESM4::Npc>().insertStatic(playerSource,playerSource.mFormKey);
-            ASSERT_TRUE(world.initializeOblivionPlayerActor());
+            ASSERT_TRUE(MWWorld::Game::initializePlayerActor(world));
             attacker = world.getPlayerPtr();
             attacker.getRefData().setPosition(npcSource.getRefData().getPosition());
             attacker.getClass().getCreatureStats(attacker).setDrawState(MWMechanics::DrawState::Weapon);
@@ -4268,9 +4269,9 @@ TEST(OblivionMeleeScripts, AcquiredHitPublishesDamageBeforeFilteredCallbackAndCa
             combat.setNonPlayerBaseValue(f.mActor, 34, 100, residents);
             if (playerHit)
             {
-                if (scenario != 8) { ASSERT_TRUE(world.executeOblivionStartCombat(f.mActor,npcSource)); }
+                if (scenario != 8) { ASSERT_TRUE(MWWorld::Game::executeStartCombat(world, f.mActor,npcSource)); }
             }
-            else if (hostile) ASSERT_TRUE(world.executeOblivionStartCombat(attacker, f.mActor));
+            else if (hostile) ASSERT_TRUE(MWWorld::Game::executeStartCombat(world, attacker, f.mActor));
             else combat.engage(actor, victim); // An undirected graph edge is insufficient.
         }
         if (miss) f.mActor.getRefData().disable();
@@ -4290,8 +4291,8 @@ TEST(OblivionMeleeScripts, AcquiredHitPublishesDamageBeforeFilteredCallbackAndCa
         EXPECT_EQ(scripts.scriptVariable(victim, 1), expected);
         EXPECT_EQ(f.stage(), expected ? 20 : stageBefore);
         const bool responds = (hostile && !miss && !killInScript) || (playerHit && scenario == 7);
-        EXPECT_EQ(world.isOblivionCombatTarget(victim, actor).value_or(false), responds);
-        if (responds) { EXPECT_EQ(world.getOblivionCombatTarget(victim), actor); }
+        EXPECT_EQ(MWWorld::Game::isCombatTarget(world, victim, actor).value_or(false), responds);
+        if (responds) { EXPECT_EQ(MWWorld::Game::getCombatTarget(world, victim), actor); }
         if (killInScript) { EXPECT_EQ(combat.findActorLife(victim)->mPhase, ESM4::ActorLifePhase::Dead); }
         if (scenario == 7)
         {
@@ -4302,7 +4303,7 @@ TEST(OblivionMeleeScripts, AcquiredHitPublishesDamageBeforeFilteredCallbackAndCa
             ASSERT_TRUE(combat.findMeleeState(victim)->mAiIntent);
             ASSERT_TRUE(combat.stopCombat(actor));
             ASSERT_FALSE(combat.isInCombatWith(victim,actor));
-            ASSERT_EQ(world.getOblivionCombatTarget(victim),actor);
+            ASSERT_EQ(MWWorld::Game::getCombatTarget(world, victim),actor);
             ASSERT_TRUE(MWMechanics::updateOblivionMeleeAi(world,f.mActor,true,.05f));
             EXPECT_TRUE(combat.isInCombatWith(victim,actor));
             ASSERT_TRUE(combat.findMeleeState(victim)->mAiIntent);
@@ -4312,7 +4313,7 @@ TEST(OblivionMeleeScripts, AcquiredHitPublishesDamageBeforeFilteredCallbackAndCa
         EXPECT_FALSE(MWMechanics::commitOblivionMeleeContact(world, strike, attacker, f.mActor, 200, 0, 0, false));
         EXPECT_EQ(scripts.scriptVariable(victim, 1), expected);
         EXPECT_EQ(combat.combatRandomState(), afterResponseRandom);
-        EXPECT_EQ(world.isOblivionCombatTarget(victim, actor).value_or(false), responds);
+        EXPECT_EQ(MWWorld::Game::isCombatTarget(world, victim, actor).value_or(false), responds);
 
         ESM4::RuntimeState saved;
         saved.mPlayer.mReference = ESM::FormKey::dynamic("player", 1);
@@ -4373,9 +4374,9 @@ TEST(OblivionTutorialAction, NativeResurrectionRestoresBaseInventoryAndPreserves
         for (const bool preserve : {false, true})
         {
             ASSERT_TRUE(combat.setProcessAlerted(context.mSelf, true));
-            ASSERT_TRUE(world.killOblivionActor(f.mActor, ESM::FormKey::dynamic("player", 1)));
+            ASSERT_TRUE(MWWorld::Game::killActor(world, f.mActor, ESM::FormKey::dynamic("player", 1)));
             const auto deaths = combat.getDeadCount(key(0x800));
-            const auto queued = world.captureOblivionRuntimeState().mPendingDeathEvents;
+            const auto queued = MWWorld::Game::captureRuntimeState(world).mPendingDeathEvents;
             ASSERT_TRUE(f.mActor.getClass().getCreatureStats(f.mActor).isDead());
             // A later unresolved base item must reject before publishing any reset.
             npc.mInventory.push_back({ESM::FormId{0xdead, npc.mId.mContentFile}.toUint32(), 1});
@@ -4393,7 +4394,7 @@ TEST(OblivionTutorialAction, NativeResurrectionRestoresBaseInventoryAndPreserves
             EXPECT_EQ(count(), 3);
             EXPECT_EQ(f.mActor.getRefData().getPosition().pos[0], 1100);
             EXPECT_EQ(combat.getDeadCount(key(0x800)), deaths);
-            EXPECT_EQ(world.captureOblivionRuntimeState().mPendingDeathEvents, queued);
+            EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).mPendingDeathEvents, queued);
             EXPECT_EQ(combat.findActorValues(context.mSelf)->mProcess, ESM4::ActorValueProcess::Low);
             EXPECT_FALSE(combat.getProcessAlerted(context.mSelf));
             EXPECT_FALSE(combat.findMeleeState(context.mSelf));
@@ -4428,10 +4429,10 @@ TEST(OblivionEssential, ScriptBaseFlagAppliesToCachedAndNewReferencesAndSurvives
         }
         set(!original);
         EXPECT_EQ(f.mActor.getClass().isEssential(f.mActor), !original);
-        EXPECT_EQ(world.getOblivionEssentialOverride(base), !original);
+        EXPECT_EQ(MWWorld::Game::getEssentialOverride(world, base), !original);
         EXPECT_EQ(combat.getBaseEssential(base), !original);
-        EXPECT_FALSE(world.setOblivionEssential(context.mSelf, true)); // Base scope, never reference alias.
-        EXPECT_FALSE(world.setOblivionEssential(key(0xdead), true));
+        EXPECT_FALSE(MWWorld::Game::setEssential(world, context.mSelf, true)); // Base scope, never reference alias.
+        EXPECT_FALSE(MWWorld::Game::setEssential(world, key(0xdead), true));
         const auto* npc = store.search<ESM4::Npc>(base);
         EXPECT_EQ((npc->mBaseConfig.tes4.flags & ESM4::Npc::TES4_Essential) != 0, original);
         ESM4::ActorCharacter placed{};
@@ -4443,11 +4444,11 @@ TEST(OblivionEssential, ScriptBaseFlagAppliesToCachedAndNewReferencesAndSurvives
         const MWWorld::Ptr next(cell.insert(&live), &cell);
         world.getWorldModel().registerPtr(next);
         EXPECT_EQ(next.getClass().isEssential(next), !original);
-        const auto snapshot = ESM4::RuntimeState::deserializeBinary(world.captureOblivionRuntimeState().serializeBinary());
+        const auto snapshot = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
         ASSERT_EQ(snapshot.mNativeActorBases.size(), 1u);
         EXPECT_EQ(snapshot.mNativeActorBases.front().mEssential, !original);
         EXPECT_TRUE(snapshot.mNativeActorBases.front().mValues.empty());
-        EXPECT_NO_THROW(world.prepareOblivionSaveState(snapshot));
+        EXPECT_NO_THROW(MWWorld::Game::prepareSaveState(world, snapshot));
         set(original);
         EXPECT_EQ(next.getClass().isEssential(next), original);
         combat.restore(snapshot, store);
@@ -4458,7 +4459,7 @@ TEST(OblivionEssential, ScriptBaseFlagAppliesToCachedAndNewReferencesAndSurvives
         combat.restore(legacy, store);
         EXPECT_EQ(f.mActor.getClass().isEssential(f.mActor), original);
         set(false);
-        ASSERT_TRUE(world.killOblivionActor(f.mActor, {}));
+        ASSERT_TRUE(MWWorld::Game::killActor(world, f.mActor, {}));
         ASSERT_NE(combat.findActorLife(context.mSelf), nullptr);
         EXPECT_EQ(combat.findActorLife(context.mSelf)->mPhase, ESM4::ActorLifePhase::Dead);
     }
@@ -4496,7 +4497,7 @@ TEST(OblivionQuestStages, NestedPrerequisitesCannotLowerStageOrReplayUnrepeatabl
         set(30);
         EXPECT_EQ(query(), 30);
         EXPECT_EQ(sequence() - before, 3u);
-        auto saved = world.captureOblivionRuntimeState();
+        auto saved = MWWorld::Game::captureRuntimeState(world);
         const auto row = std::ranges::find(saved.mQuests, key(0xd10), &ESM4::RuntimeQuestState::mQuest);
         ASSERT_NE(row, saved.mQuests.end());
         EXPECT_EQ(row->mCompletedStages, (std::vector<std::int32_t>{10,20,30}));
@@ -4617,7 +4618,7 @@ namespace
         auto& cell = *f.mActor.getCell();
         auto result = MWWorld::Ptr(cell.insert(&live),&cell);
         world.getWorldModel().registerPtr(result);
-        if (!world.activateOblivionActor(result)) throw std::runtime_error("cannot activate conversation listener");
+        if (!MWWorld::Game::activateActor(world, result)) throw std::runtime_error("cannot activate conversation listener");
         return result;
     }
 }
@@ -4639,7 +4640,7 @@ TEST(OblivionConversation, LinkedNpcResponsesUseSpeakerTargetConditionsResultsAn
         };
         EXPECT_EQ(start(key(0xa00)),0); // Self is not a conversation partner.
         EXPECT_EQ(start(listener.getCellRef().getFormKey()),3);
-        auto saved = f.mFixture.mWorld.captureOblivionRuntimeState();
+        auto saved = MWWorld::Game::captureRuntimeState(f.mFixture.mWorld);
         const auto quest = std::ranges::find(saved.mQuests,key(0xd10),&ESM4::RuntimeQuestState::mQuest);
         ASSERT_NE(quest,saved.mQuests.end());
         EXPECT_EQ(quest->mStage,30);
@@ -4819,7 +4820,7 @@ TEST(OblivionCreatureFind, RestoredHuntReacquiresUnavailableAndDefeatedCreatureT
         MWWorld::LiveCellRef<ESM4::Creature> reference(placed, store.search<ESM4::Creature>(creature.mFormKey));
         const MWWorld::Ptr target(cell.insert(&reference), &cell);
         world.getWorldModel().registerPtr(target);
-        ASSERT_TRUE(world.activateOblivionActor(target));
+        ASSERT_TRUE(MWWorld::Game::activateActor(world, target));
         target.getRefData().disable();
         if (id == 0xd62)
             first = target;
@@ -4965,7 +4966,7 @@ TEST(OblivionConversation, FindStopsWithinAuthoredRangeBeforeWalkingIntoMovingPa
         EXPECT_EQ(ai.state(key(0xa00))->mPhase,ESM4::PackagePhase::Act);
         EXPECT_TRUE(scripts->hasSpokenDialogueInfo(key(0xd21)));
         EXPECT_FALSE(scripts->hasSpokenDialogueInfo(key(0xd41)));
-        auto mid = world.captureOblivionRuntimeState();
+        auto mid = MWWorld::Game::captureRuntimeState(world);
         ai.restore(ESM4::RuntimeState::deserializeBinary(mid.serializeBinary()));
         for (const auto info : {0xd41u, 0xd51u})
         {
@@ -4975,10 +4976,10 @@ TEST(OblivionConversation, FindStopsWithinAuthoredRangeBeforeWalkingIntoMovingPa
         }
         ai.commitPendingTransitions();
         EXPECT_EQ(ai.state(key(0xa00))->mPhase,ESM4::PackagePhase::Complete);
-        const auto after = world.captureOblivionRuntimeState();
+        const auto after = MWWorld::Game::captureRuntimeState(world);
         ai.restore(ESM4::RuntimeState::deserializeBinary(after.serializeBinary()));
         ai.commitPendingTransitions();
-        const auto resumed = world.captureOblivionRuntimeState();
+        const auto resumed = MWWorld::Game::captureRuntimeState(world);
         EXPECT_EQ(resumed.mSpokenDialogueInfos,after.mSpokenDialogueInfos);
         EXPECT_EQ(resumed.mQuests,after.mQuests);
     }
@@ -5213,7 +5214,7 @@ TEST(OblivionTutorialDoor, OwnedLockedTeleportRetainsLockAcrossAbstractTransitio
         ASSERT_FALSE(door.isEmpty());
         ASSERT_TRUE(door.getCellRef().isLocked());
         // Ordinary activation has no key and leaves both the actor and lock.
-        world.activateOblivionReferenceDefault(door,f.mActor);
+        MWWorld::Game::activateReferenceDefault(world, door,f.mActor);
         EXPECT_EQ(f.mActor.getCell(),world.getPlayerPtr().getCell());
         EXPECT_TRUE(door.getCellRef().isLocked());
         // The headless fixture proves authorization and ordinary-activation
@@ -5534,7 +5535,7 @@ TEST(OblivionTutorialDoor, DefaultOpenPoseRetainsLockAndSavedCloseOverridesAutho
     auto& world = f.mFixture.mWorld;
     EXPECT_EQ(f.query(), 1);
     EXPECT_TRUE(f.mDoor.getCellRef().isLocked());
-    auto snapshot = world.captureOblivionRuntimeState();
+    auto snapshot = MWWorld::Game::captureRuntimeState(world);
     const auto findDoor = [](auto& state) -> auto& {
         return *std::find_if(state.mReferences.begin(), state.mReferences.end(),
             [](const auto& ref) { return ref.mKey == key(0xc01); });
@@ -5543,7 +5544,7 @@ TEST(OblivionTutorialDoor, DefaultOpenPoseRetainsLockAndSavedCloseOverridesAutho
     EXPECT_EQ(std::get<std::string>(captured.mCustomState.at("obscript.animation_group")), "open");
     EXPECT_EQ(std::get<double>(captured.mCustomState.at("obscript.animation_progress")), 1.0);
     EXPECT_EQ(captured.mLockLevel, 100);
-    EXPECT_NO_THROW(world.prepareOblivionSaveState(
+    EXPECT_NO_THROW(MWWorld::Game::prepareSaveState(world,
         ESM4::RuntimeState::deserializeBinary(snapshot.serializeBinary())));
     // The same animation owner used by scripts replaces the initial pose.
     auto& pose = f.mDoor.getRefData().getAnimationState().mScriptedAnims.front();
@@ -5551,7 +5552,7 @@ TEST(OblivionTutorialDoor, DefaultOpenPoseRetainsLockAndSavedCloseOverridesAutho
     pose.mTime = 1.f;
     MWWorld::scriptHost(world)->persistAnimationState(key(0xc01), "close", 1, false, true);
     EXPECT_EQ(f.query(), 3);
-    snapshot = world.captureOblivionRuntimeState();
+    snapshot = MWWorld::Game::captureRuntimeState(world);
     EXPECT_EQ(std::get<std::string>(findDoor(snapshot).mCustomState.at("obscript.animation_group")), "close");
     EXPECT_TRUE(f.mDoor.getCellRef().isLocked());
 }
@@ -5589,7 +5590,7 @@ TEST(OblivionTutorialGreeting, NativeFightScoreDistinguishesFriendlyPositiveAggr
             ASSERT_TRUE(score);
             if (aggression == 100) EXPECT_GT(*score, 0);
             else EXPECT_LE(*score, 0);
-            EXPECT_FALSE(world.hasOblivionCombatController(f.mActor.getCellRef().getFormKey()).value_or(false));
+            EXPECT_FALSE(MWWorld::Game::hasCombatController(world, f.mActor.getCellRef().getFormKey()).value_or(false));
             EXPECT_EQ(combat.combatRandomState(), random);
         }
         EXPECT_FALSE(MWMechanics::oblivionPlayerFightScore(world, {}));
@@ -5699,9 +5700,9 @@ TEST(OblivionTutorialAction, EnableQueryDiscardsBorrowedIndexAfterBackingStorage
         // see no access to the old index's freed FormKeys.
         references.clear();
         references.shrink_to_fit();
-        EXPECT_EQ(world.getOblivionReferenceEnabled(key(0xa00), &borrowed), true);
+        EXPECT_EQ(MWWorld::Game::getReferenceEnabled(world, key(0xa00), &borrowed), true);
         f.mActor.getRefData().disable();
-        EXPECT_EQ(world.getOblivionReferenceEnabled(key(0xa00), &borrowed), false);
+        EXPECT_EQ(MWWorld::Game::getReferenceEnabled(world, key(0xa00), &borrowed), false);
     }
 }
 
@@ -5723,7 +5724,7 @@ TEST(OblivionTutorialAction, ScopedScriptReferenceQueriesSeeFlagWritesAndNewRefe
     const auto resident = f.mActor.getCellRef().getFormKey();
     const auto offscreen = key(0xe41);
     setUnconscious(resident, true);
-    const auto before = world.captureOblivionRuntimeState();
+    const auto before = MWWorld::Game::captureRuntimeState(world);
     ASSERT_TRUE(std::ranges::none_of(before.mReferences,
         [&](const auto& reference) { return reference.mKey == offscreen; }));
     {
@@ -5756,10 +5757,10 @@ TEST(OblivionEnableParent, ParentlessQueriesReadCurrentResidentFlagsAcrossLoadOr
             {
                 if (enabled) ptr.getRefData().enable();
                 else ptr.getRefData().disable();
-                EXPECT_EQ(world.getOblivionReferenceEnabled(reference), enabled);
+                EXPECT_EQ(MWWorld::Game::getReferenceEnabled(world, reference), enabled);
             }
         }
-        EXPECT_EQ(world.getOblivionReferenceEnabled(key(0xeeee)), std::nullopt);
+        EXPECT_EQ(MWWorld::Game::getReferenceEnabled(world, key(0xeeee)), std::nullopt);
     }
 }
 

@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <components/esm4/nativesequencedeactivation.hpp>
 #include "apps/openmw_tests/mwworld/oblivionworldfixture.hpp"
@@ -718,7 +719,7 @@ TEST(NativeIdleWorldResourceTest, WorldSelectedOutsideKfKeepsItsExactIdentityThr
     store.getWritable<ESM4::ActorCharacter>().insertStatic(reference, reference.mFormKey);
     MWWorld::LiveCellRef<ESM4::Npc> live(reference, store.search<ESM4::Npc>(baseKey));
     auto& cell = world.getWorldModel().getDraftCell(); MWWorld::Ptr actor(cell.insert(&live), &cell);
-    world.getWorldModel().registerPtr(actor); ASSERT_TRUE(world.activateOblivionActor(actor));
+    world.getWorldModel().registerPtr(actor); ASSERT_TRUE(MWWorld::Game::activateActor(world, actor));
     auto& combat = *MWMechanics::combatService(world); combat.setProcessKnockedState(reference.mFormKey, 3);
     const auto write = [&](std::string_view name, float translation) {
         const auto path = fixture.mDirectory / name; std::filesystem::create_directories(path.parent_path());
@@ -730,7 +731,7 @@ TEST(NativeIdleWorldResourceTest, WorldSelectedOutsideKfKeepsItsExactIdentityThr
     osg::ref_ptr<IdleAnimation> animation = new IdleAnimation(actor, fixture.mResources); animation->directory();
     ASSERT_TRUE(animation->getControllerSequenceMetadata("same"));
     ESM4::RuntimeState before, after; combat.capture(before);
-    const auto selected = world.prepareOblivionGetUpIdle(actor);
+    const auto selected = MWWorld::Game::prepareGetUpIdle(world, actor);
     ASSERT_EQ(selected.mIdle, ESM::FormKey::content("headless.esm", 0xa01));
     ASSERT_EQ(selected.mModel, "Outside\\same.kf");
     const auto root = animation->reactionRoot();
@@ -785,7 +786,7 @@ namespace
             MWWorld::LiveCellRef<ESM4::Npc> live(reference, store.search<ESM4::Npc>(baseKey));
             auto& cell = world.getWorldModel().getDraftCell(); mActor = MWWorld::Ptr(cell.insert(&live), &cell);
             world.getWorldModel().registerPtr(mActor);
-            if (!world.activateOblivionActor(mActor)) throw std::runtime_error("request fixture actor admission failed");
+            if (!MWWorld::Game::activateActor(world, mActor)) throw std::runtime_error("request fixture actor admission failed");
             combat().setProcessKnockedState(key(), 3);
             write(kf(9));
             mFixture.mVfs.addArchive(std::make_unique<VFS::FileSystemArchive>(mFixture.mDirectory));
@@ -836,7 +837,7 @@ namespace
         ESM4::RuntimeState selectedGraph()
         {
             write(kf(9, "Bip01", false, false, "SpecialIdle_GetUp")); mFixture.mResources.clearCache();
-            auto prepared = mFixture.mWorld.prepareOblivionGetUpIdleRequest(*mAnimation, mActor);
+            auto prepared = MWWorld::Game::prepareGetUpIdleRequest(mFixture.mWorld, *mAnimation, mActor);
             if (!prepared->commit()) throw std::runtime_error("selection fixture request failed");
             auto saved = snapshot(); auto& graph = saved.mNativeGetUpPlayback[key()];
             graph.mNextIdentity = 100; graph.mResources.emplace(2, saved.mNativeGetUpIdles.at(key()));
@@ -858,7 +859,7 @@ namespace
         NativeGetUpPlaybackTest()
         {
             write(kf(9, "Bip01", false, false, "SpecialIdle_GetUp")); mFixture.mResources.clearCache();
-            auto ready = mFixture.mWorld.prepareOblivionGetUpIdleRequest(*mAnimation, mActor);
+            auto ready = MWWorld::Game::prepareGetUpIdleRequest(mFixture.mWorld, *mAnimation, mActor);
             if (!ready->commit()) throw std::runtime_error("playback fixture resource acquisition failed");
             combat().setProcessKnockedState(key(), 3);
         }
@@ -908,7 +909,7 @@ namespace
         }
         void install(const ESM4::RuntimeState& state)
         {
-            mFixture.mWorld.validateOblivionSaveState(state);
+            MWWorld::Game::validateSaveState(mFixture.mWorld, state);
             combat().restore(state, mFixture.mWorld.getStore());
         }
         static void complete(SceneUtil::WorkItem& job) { job.doWork(); job.signalDone(); }
@@ -919,12 +920,12 @@ TEST_F(NativeGetUpLoadTest, ActualWorkerDeliversInfoWithoutStartingNiChangingClo
 {
     auto& world = mFixture.mWorld; install(pendingState()); const auto before = snapshot();
     osg::ref_ptr<SceneUtil::WorkQueue> held = new SceneUtil::WorkQueue(0);
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*held), 0); ASSERT_EQ(held->getNumItems(), 1);
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *held), 0); ASSERT_EQ(held->getNumItems(), 1);
     EXPECT_EQ(snapshot(), before);
     auto job = held->removeWorkItem(); ASSERT_TRUE(job); ASSERT_FALSE(job->isDone());
     osg::ref_ptr<SceneUtil::WorkQueue> worker = new SceneUtil::WorkQueue(1);
     worker->addWorkItem(job); job->waitTillDone();
-    EXPECT_EQ(snapshot(), before); EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*held), 1);
+    EXPECT_EQ(snapshot(), before); EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *held), 1);
     const auto after = snapshot(); const auto& graph = after.mNativeGetUpPlayback.at(key());
     EXPECT_EQ(graph.mRequests.mPrimary->mStatus, 1); EXPECT_EQ(graph.mRequests.mPrimary->mResource, 8);
     EXPECT_EQ(graph.mNextIdentity, 9); EXPECT_TRUE(graph.mPendingRequests.empty());
@@ -932,8 +933,8 @@ TEST_F(NativeGetUpLoadTest, ActualWorkerDeliversInfoWithoutStartingNiChangingClo
     EXPECT_TRUE(after.mNativeGetUpIdles.empty()); EXPECT_EQ(after.mNativeAnimationClocks, before.mNativeAnimationClocks);
     EXPECT_EQ(after.mCombatRngState, before.mCombatRngState);
     EXPECT_EQ(mAnimation->sources(), 0); EXPECT_FALSE(mAnimation->reactionRoot());
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*held), 0); EXPECT_EQ(held->getNumItems(), 0);
-    EXPECT_NO_THROW(world.validateOblivionSaveState(after));
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *held), 0); EXPECT_EQ(held->getNumItems(), 0);
+    EXPECT_NO_THROW(MWWorld::Game::validateSaveState(world, after));
 }
 
 TEST_F(NativeGetUpLoadTest, EmptyCompletionRetainsStatusZeroAndNeverRetriesTheSameRequest)
@@ -941,14 +942,14 @@ TEST_F(NativeGetUpLoadTest, EmptyCompletionRetainsStatusZeroAndNeverRetriesTheSa
     auto& world = mFixture.mWorld; install(pendingState());
     ASSERT_TRUE(std::filesystem::remove(mFixture.mDirectory / "meshes/outside/same.kf"));
     osg::ref_ptr<SceneUtil::WorkQueue> queue = new SceneUtil::WorkQueue(0);
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 0);
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 0);
     auto job = queue->removeWorkItem(); complete(*job);
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 1);
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 1);
     const auto failed = snapshot(); const auto& graph = failed.mNativeGetUpPlayback.at(key());
     EXPECT_EQ(graph.mRequests.mPrimary->mStatus, 0); EXPECT_FALSE(graph.mPendingRequests.at(1).mLoadPending);
     EXPECT_TRUE(graph.mResources.empty()); EXPECT_EQ(graph.mNextIdentity, 8);
     write(kf(27)); mFixture.mResources.clearCache();
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 0); EXPECT_EQ(queue->getNumItems(), 0);
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 0); EXPECT_EQ(queue->getNumItems(), 0);
     EXPECT_EQ(snapshot(), failed);
 }
 
@@ -956,10 +957,10 @@ TEST_F(NativeGetUpLoadTest, CompletionOrderWinsSharedInfoWhileEachRequestKeepsIt
 {
     auto& world = mFixture.mWorld; install(pendingState(true)); const auto before = snapshot();
     osg::ref_ptr<SceneUtil::WorkQueue> queue = new SceneUtil::WorkQueue(0);
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 0); ASSERT_EQ(queue->getNumItems(), 2);
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 0); ASSERT_EQ(queue->getNumItems(), 2);
     auto first = queue->removeWorkItem(); auto second = queue->removeWorkItem();
     complete(*second); complete(*first);
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 2);
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 2);
     const auto saved = snapshot(); const auto& graph = saved.mNativeGetUpPlayback.at(key());
     ASSERT_EQ(graph.mResources.size(), 1); EXPECT_EQ(graph.mResources.at(8).mIdle,
         ESM::FormKey::content("headless.esm", 0xa02));
@@ -968,23 +969,23 @@ TEST_F(NativeGetUpLoadTest, CompletionOrderWinsSharedInfoWhileEachRequestKeepsIt
     EXPECT_EQ(graph.requestSelection(2).mIdle, ESM::FormKey::content("headless.esm", 0xa02));
     EXPECT_EQ(graph.mNextIdentity, 9); EXPECT_TRUE(graph.mPendingRequests.empty());
     EXPECT_EQ(saved.mCombatRngState, before.mCombatRngState);
-    EXPECT_NO_THROW(world.validateOblivionSaveState(saved));
+    EXPECT_NO_THROW(MWWorld::Game::validateSaveState(world, saved));
 }
 
 TEST_F(NativeGetUpLoadTest, RestoreEpochRejectsCompletedOldJobEvenWhenRequestIdAndBindingMatch)
 {
     auto& world = mFixture.mWorld; const auto pending = pendingState(); install(pending);
     osg::ref_ptr<SceneUtil::WorkQueue> queue = new SceneUtil::WorkQueue(0);
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 0);
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 0);
     auto old = queue->removeWorkItem(); complete(*old);
     const auto previous = MWRender::Animation::acquireNativeIdleResource(mFixture.mResources, "Outside\\same.kf");
     ASSERT_TRUE(previous); const auto oldHash = previous->fileHash();
     write(kf(27)); mFixture.mResources.clearCache();
     combat().restore(pending, world.getStore());
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 0); ASSERT_EQ(queue->getNumItems(), 1);
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 0); ASSERT_EQ(queue->getNumItems(), 1);
     EXPECT_EQ(snapshot(), pending);
     auto fresh = queue->removeWorkItem(); complete(*fresh);
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 1);
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 1);
     const auto current = MWRender::Animation::acquireNativeIdleResource(mFixture.mResources, "Outside\\same.kf");
     ASSERT_TRUE(current); EXPECT_NE(current->fileHash(), oldHash);
     const auto restored = snapshot();
@@ -995,21 +996,21 @@ TEST_F(NativeGetUpLoadTest, RestoreEpochRejectsCompletedOldJobEvenWhenRequestIdA
         expected += "0123456789abcdef"[byte & 15];
     }
     EXPECT_EQ(restored.mNativeGetUpPlayback.at(key()).mResources.at(8).mAssetHash, expected);
-    EXPECT_NO_THROW(world.validateOblivionSaveState(restored));
+    EXPECT_NO_THROW(MWWorld::Game::validateSaveState(world, restored));
 }
 
 TEST_F(NativeGetUpLoadTest, RetainedSimulationPreservesCompletedWorkAcrossCandidateClearAndRollback)
 {
     auto& world = mFixture.mWorld; install(pendingState()); const auto before = snapshot();
     osg::ref_ptr<SceneUtil::WorkQueue> queue = new SceneUtil::WorkQueue(0);
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 0); auto job = queue->removeWorkItem();
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 0); auto job = queue->removeWorkItem();
     auto archive = world.retainSimulation();
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 0);
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 0);
     complete(*job); EXPECT_EQ(snapshot(), before);
     ASSERT_TRUE(archive.detach()); world.clear(); world.setupPlayer();
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 0); EXPECT_EQ(queue->getNumItems(), 0);
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 0); EXPECT_EQ(queue->getNumItems(), 0);
     archive.prepareExchange(); ASSERT_TRUE(archive.restore()); EXPECT_EQ(snapshot(), before);
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 1); EXPECT_EQ(queue->getNumItems(), 0);
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 1); EXPECT_EQ(queue->getNumItems(), 0);
     EXPECT_EQ(combat().getUpPlayback(key())->mRequests.mPrimary->mStatus, 1);
 }
 
@@ -1017,9 +1018,9 @@ TEST_F(NativeGetUpLoadTest, ClearDiscardsWorkerWithoutReadingRetiredActorPointer
 {
     auto& world = mFixture.mWorld; install(pendingState()); const auto actor = key();
     osg::ref_ptr<SceneUtil::WorkQueue> queue = new SceneUtil::WorkQueue(0);
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 0); auto job = queue->removeWorkItem();
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 0); auto job = queue->removeWorkItem();
     world.clear(); complete(*job);
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 0); EXPECT_EQ(queue->getNumItems(), 0);
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 0); EXPECT_EQ(queue->getNumItems(), 0);
     EXPECT_FALSE(MWMechanics::combatService(world)->getUpPlayback(actor));
 }
 
@@ -1027,7 +1028,7 @@ TEST_F(NativeGetUpLoadTest, RemovingRequestCancelsItsJobAndReplacementUsesAFresh
 {
     auto& world = mFixture.mWorld; install(pendingState());
     osg::ref_ptr<SceneUtil::WorkQueue> queue = new SceneUtil::WorkQueue(0);
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 0); auto old = queue->removeWorkItem();
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 0); auto old = queue->removeWorkItem();
     MWMechanics::OblivionCombatService::GetUpPlaybackUpdate next;
     next.mPlayback = *combat().getUpPlayback(key());
     const auto source = next.mPlayback.mPendingRequests.at(1);
@@ -1035,14 +1036,14 @@ TEST_F(NativeGetUpLoadTest, RemovingRequestCancelsItsJobAndReplacementUsesAFresh
     next.mClock = combat().findAnimationClock(key()); next.mKnockedState = 5; next.mAction = -1;
     const auto random = combat().combatRandomState(); next.mRandom = {random, random, 0};
     auto prepared = combat().prepareGetUpPlayback(key(), next); ASSERT_TRUE(prepared->commit());
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 0); complete(*old);
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 0); complete(*old);
     EXPECT_TRUE(combat().getUpPlayback(key())->mResources.empty());
     next.mPlayback.mRequests.mPrimary = ESM4::makeNativeIdleRequest(8, 0);
     next.mPlayback.mPendingRequests.emplace(8, source); next.mPlayback.mNextIdentity = 9;
     prepared = combat().prepareGetUpPlayback(key(), next); ASSERT_TRUE(prepared->commit());
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 0); ASSERT_EQ(queue->getNumItems(), 1);
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 0); ASSERT_EQ(queue->getNumItems(), 1);
     auto replacement = queue->removeWorkItem(); complete(*replacement);
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 1);
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 1);
     const auto graph = combat().getUpPlayback(key());
     EXPECT_EQ(graph->mRequests.mPrimary->mIdentity, 8); EXPECT_EQ(graph->mRequests.mPrimary->mResource, 9);
     EXPECT_EQ(graph->mNextIdentity, 10); EXPECT_EQ(combat().combatRandomState(), random);
@@ -1054,12 +1055,12 @@ TEST_F(NativeGetUpLoadTest, PublicationPreparationFailureRetainsCompletedResultW
     pending.mNativeGetUpPlayback.at(key()).mNextIdentity = std::numeric_limits<std::uint64_t>::max();
     install(pending);
     osg::ref_ptr<SceneUtil::WorkQueue> queue = new SceneUtil::WorkQueue(0);
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 0); auto job = queue->removeWorkItem(); complete(*job);
-    EXPECT_THROW(world.updateOblivionPendingGetUpLoads(*queue), std::overflow_error);
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 0); auto job = queue->removeWorkItem(); complete(*job);
+    EXPECT_THROW(MWWorld::Game::updatePendingGetUpLoads(world, *queue), std::overflow_error);
     EXPECT_EQ(snapshot(), pending); EXPECT_EQ(queue->getNumItems(), 0);
     ASSERT_TRUE(std::filesystem::remove(mFixture.mDirectory / "meshes/outside/same.kf"));
     mFixture.mResources.clearCache();
-    EXPECT_THROW(world.updateOblivionPendingGetUpLoads(*queue), std::overflow_error);
+    EXPECT_THROW(MWWorld::Game::updatePendingGetUpLoads(world, *queue), std::overflow_error);
     EXPECT_EQ(snapshot(), pending); EXPECT_EQ(queue->getNumItems(), 0);
 }
 
@@ -1131,7 +1132,7 @@ TEST_F(NativeGetUpPlaybackTest, PendingOwnershipCannotBePublishedForLowProcess)
 TEST_F(NativeGetUpRequestTest, PendingReadmissionChecksContentWithoutOpeningMissingKfOrStartingIo)
 {
     auto& world = mFixture.mWorld;
-    const auto selected = world.prepareOblivionGetUpIdle(mActor); const auto before = snapshot();
+    const auto selected = MWWorld::Game::prepareGetUpIdle(world, mActor); const auto before = snapshot();
     auto saved = before; saved.mNativeActorValues.front().mProcessKnockedState = 5;
     auto& graph = saved.mNativeGetUpPlayback[key()]; graph.mNextIdentity = 2;
     graph.mRequests.mPrimary = ESM4::makeNativeIdleRequest(1, 0);
@@ -1143,14 +1144,14 @@ TEST_F(NativeGetUpRequestTest, PendingReadmissionChecksContentWithoutOpeningMiss
     {
         graph.mPendingRequests.at(1).mLoadPending = queued;
         ASSERT_NO_THROW(saved.validate());
-        EXPECT_NO_THROW(world.validateOblivionSaveState(saved));
+        EXPECT_NO_THROW(MWWorld::Game::validateSaveState(world, saved));
         EXPECT_EQ(snapshot(), before); EXPECT_EQ(mAnimation->sources(), 0); EXPECT_FALSE(mAnimation->reactionRoot());
     }
     auto wrong = saved; wrong.mNativeGetUpPlayback.at(key()).mPendingRequests.at(1).mActorModel = "Other\\Skeleton.NIF";
-    EXPECT_THROW(world.validateOblivionSaveState(wrong), std::invalid_argument);
+    EXPECT_THROW(MWWorld::Game::validateSaveState(world, wrong), std::invalid_argument);
     wrong = saved; auto& otherBank = wrong.mNativeGetUpPlayback.at(key()).mPendingRequests.at(1);
     otherBank.mIdle = ESM::FormKey::content("headless.esm", 0xb00); otherBank.mModel = "Cat\\IdleAnims\\Other.kf";
-    EXPECT_THROW(world.validateOblivionSaveState(wrong), std::invalid_argument);
+    EXPECT_THROW(MWWorld::Game::validateSaveState(world, wrong), std::invalid_argument);
     EXPECT_EQ(snapshot(), before);
     combat().restore(saved, world.getStore());
     EXPECT_EQ(snapshot(), saved);
@@ -1226,7 +1227,7 @@ TEST_F(NativeGetUpSwimmingTest, DryWorldSwimmingConditionSkipsSwimIdleBeforeGetU
     EXPECT_EQ(ai->evaluateNativeIdleConditions(mActor, std::span(&swimming, 1), {}),
         ESM4::ConditionResult::False);
     const auto before = snapshot();
-    EXPECT_EQ(world.prepareOblivionGetUpIdle(mActor).mIdle, ESM::FormKey::content("headless.esm", 0xa01));
+    EXPECT_EQ(MWWorld::Game::prepareGetUpIdle(world, mActor).mIdle, ESM::FormKey::content("headless.esm", 0xa01));
     EXPECT_EQ(snapshot(), before);
 }
 
@@ -1241,13 +1242,13 @@ TEST_F(NativeGetUpRequestTest, EssentialRecoveryFrameAdvancesTimerAndQueuesGetUp
     ASSERT_TRUE(combat().killNonPlayer(mActor, ESM::FormKey::dynamic("player", 1), true, {.5f, .5f}));
     combat().advanceAnimationClock(key(), 0);
     const auto before = snapshot();
-    EXPECT_TRUE(world.updateOblivionActorRecovery(*mAnimation, mActor, 0));
+    EXPECT_TRUE(MWWorld::Game::updateActorRecovery(world, *mAnimation, mActor, 0));
     EXPECT_EQ(snapshot(), before);
-    EXPECT_TRUE(world.updateOblivionActorRecovery(*mAnimation, mActor, .25f));
+    EXPECT_TRUE(MWWorld::Game::updateActorRecovery(world, *mAnimation, mActor, .25f));
     ASSERT_EQ(combat().findActorLife(key())->mPhase, ESM4::ActorLifePhase::EssentialUnconscious);
     EXPECT_FLOAT_EQ(combat().findActorLife(key())->mRecoveryRemaining, .25f);
     EXPECT_EQ(combat().getProcessKnockedState(key()), 3);
-    EXPECT_TRUE(world.updateOblivionActorRecovery(*mAnimation, mActor, .25f));
+    EXPECT_TRUE(MWWorld::Game::updateActorRecovery(world, *mAnimation, mActor, .25f));
     const auto* life = combat().findActorLife(key());
     ASSERT_EQ(life->mPhase, ESM4::ActorLifePhase::Alive);
     EXPECT_EQ(life->mRecoveryRemaining, 0);
@@ -1263,38 +1264,38 @@ TEST_F(NativeGetUpLoadTest, QueuedRequestPlaysGetUpAndCompletesWithoutReplayingC
 {
     write(kf(9, "Bip01", false, false, "SpecialIdle_GetUp")); mFixture.mResources.clearCache();
     auto& world = mFixture.mWorld; const auto contact = combat().allocateAction(key());
-    EXPECT_TRUE(world.advanceOblivionGetUpPlayback(*mAnimation, mActor, .01f));
+    EXPECT_TRUE(MWWorld::Game::advanceGetUpPlayback(world, *mAnimation, mActor, .01f));
     EXPECT_FALSE(combat().isActionPending(contact)); EXPECT_EQ(combat().getProcessKnockedState(key()), 5);
     const auto selected = snapshot(); const auto random = combat().combatRandomState();
     osg::ref_ptr<SceneUtil::WorkQueue> queue = new SceneUtil::WorkQueue(0);
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 0); ASSERT_EQ(queue->getNumItems(), 1);
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 0); ASSERT_EQ(queue->getNumItems(), 1);
     auto job = queue->removeWorkItem(); complete(*job);
-    EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 1);
-    EXPECT_TRUE(world.advanceOblivionGetUpPlayback(*mAnimation, mActor, .05f));
+    EXPECT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 1);
+    EXPECT_TRUE(MWWorld::Game::advanceGetUpPlayback(world, *mAnimation, mActor, .05f));
     EXPECT_EQ(combat().getProcessKnockedState(key()), 6); EXPECT_EQ(combat().getProcessAction(key()), 11);
     ASSERT_GT(mAnimation->sources(), 0); EXPECT_FALSE(mAnimation->projectedGroup().empty());
     unsigned frames = 0;
     while (combat().getProcessKnockedState(key()) != 0 && frames++ < 65)
-        EXPECT_TRUE(world.advanceOblivionGetUpPlayback(*mAnimation, mActor, .05f));
+        EXPECT_TRUE(MWWorld::Game::advanceGetUpPlayback(world, *mAnimation, mActor, .05f));
     EXPECT_EQ(combat().getProcessKnockedState(key()), 0); EXPECT_EQ(combat().getProcessAction(key()), -1);
     EXPECT_LT(frames, 65); // Authored10..12 starts immediately; duration is about2seconds, not12.
     EXPECT_EQ(combat().combatRandomState(), random); EXPECT_FALSE(combat().isActionPending(contact));
     EXPECT_EQ(snapshot().mPhysicalActions, selected.mPhysicalActions);
-    EXPECT_NO_THROW(world.validateOblivionSaveState(snapshot()));
+    EXPECT_NO_THROW(MWWorld::Game::validateSaveState(world, snapshot()));
 }
 
 TEST_F(NativeGetUpLoadTest, FreshRendererReadmitsSavedPlaybackAtZeroDurationWithoutChangingItsPhase)
 {
     write(kf(9, "Bip01", false, false, "SpecialIdle_GetUp")); mFixture.mResources.clearCache();
     auto& world = mFixture.mWorld;
-    ASSERT_TRUE(world.advanceOblivionGetUpPlayback(*mAnimation, mActor, .01f));
+    ASSERT_TRUE(MWWorld::Game::advanceGetUpPlayback(world, *mAnimation, mActor, .01f));
     osg::ref_ptr<SceneUtil::WorkQueue> queue = new SceneUtil::WorkQueue(0);
-    world.updateOblivionPendingGetUpLoads(*queue); auto job = queue->removeWorkItem(); complete(*job);
-    ASSERT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 1);
-    ASSERT_TRUE(world.advanceOblivionGetUpPlayback(*mAnimation, mActor, .25f));
+    MWWorld::Game::updatePendingGetUpLoads(world, *queue); auto job = queue->removeWorkItem(); complete(*job);
+    ASSERT_EQ(MWWorld::Game::updatePendingGetUpLoads(world, *queue), 1);
+    ASSERT_TRUE(MWWorld::Game::advanceGetUpPlayback(world, *mAnimation, mActor, .25f));
     const auto saved = snapshot(); combat().restore(saved, world.getStore());
     osg::ref_ptr<IdleAnimation> fresh = new IdleAnimation(mActor, mFixture.mResources);
-    EXPECT_TRUE(world.advanceOblivionGetUpPlayback(*fresh, mActor, 0));
+    EXPECT_TRUE(MWWorld::Game::advanceGetUpPlayback(world, *fresh, mActor, 0));
     EXPECT_EQ(snapshot(), saved); EXPECT_GT(fresh->sources(), 0); EXPECT_FALSE(fresh->projectedGroup().empty());
     EXPECT_EQ(combat().getProcessAction(key()), 11);
 }
@@ -1303,7 +1304,7 @@ TEST_F(NativeGetUpLoadTest, RecoveryRequestFailureDoesNotPublishClockRandomOrCan
 {
     const auto owned = combat().allocateAction(key()); const auto before = snapshot();
     mAnimation->removeRoot(); // Selection can prepare, but the scene cannot publish.
-    EXPECT_THROW(mFixture.mWorld.advanceOblivionGetUpPlayback(*mAnimation, mActor, .01f), std::invalid_argument);
+    EXPECT_THROW(MWWorld::Game::advanceGetUpPlayback(mFixture.mWorld, *mAnimation, mActor, .01f), std::invalid_argument);
     EXPECT_EQ(snapshot(), before); EXPECT_TRUE(combat().isActionPending(owned));
 }
 
@@ -1502,12 +1503,12 @@ TEST_F(NativeGetUpRequestTest, PublishesSelectedResourceRawByteAndRngTogetherWit
 {
     auto& world = mFixture.mWorld;
     const auto before = snapshot(); const auto count = mAnimation->sources();
-    auto prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor);
+    auto prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor);
     ASSERT_TRUE(prepared); ASSERT_TRUE(prepared->isValid());
     const auto selection = prepared->selection(); EXPECT_EQ(selection.mRandomDraws, 1);
     EXPECT_EQ(snapshot(), before); EXPECT_EQ(mAnimation->sources(), count);
     EXPECT_FALSE(mAnimation->reactionRoot());
-    auto competing = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor); ASSERT_TRUE(competing->isValid());
+    auto competing = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor); ASSERT_TRUE(competing->isValid());
     ASSERT_TRUE(prepared->commit()); EXPECT_FALSE(prepared->commit()); EXPECT_FALSE(competing->commit());
     const auto selected = combat().getUpIdle(key()); ASSERT_TRUE(selected);
     EXPECT_EQ(selected->mActorModel, "DoG\\Skeleton.NIF");
@@ -1536,20 +1537,20 @@ TEST_F(NativeGetUpRequestTest, PublishesSelectedResourceRawByteAndRngTogetherWit
 TEST_F(NativeGetUpRequestTest, RejectsStaleDrawStateRendererAndServiceReplacementBeforePublication)
 {
     auto& world = mFixture.mWorld;
-    auto prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
+    auto prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
     combat().drawNativeRandom(); const auto afterDraw = snapshot();
     EXPECT_FALSE(prepared->commit()); EXPECT_EQ(snapshot(), afterDraw);
-    prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
+    prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
     combat().setProcessKnockedState(key(), 0); combat().setProcessKnockedState(key(), 3);
     EXPECT_FALSE(prepared->commit()); EXPECT_FALSE(combat().getUpIdle(key()));
-    prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
+    prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
     mAnimation->clear(); EXPECT_FALSE(prepared->commit());
-    prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
+    prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
     const auto current = snapshot(); combat().restore(current, world.getStore());
     EXPECT_FALSE(prepared->commit()); EXPECT_EQ(snapshot(), current);
     osg::ref_ptr<IdleAnimation> foreign = new IdleAnimation(world.getPlayerPtr(), mFixture.mResources);
-    EXPECT_THROW(world.prepareOblivionGetUpIdleRequest(*foreign, mActor), std::invalid_argument);
-    prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
+    EXPECT_THROW(MWWorld::Game::prepareGetUpIdleRequest(world, *foreign, mActor), std::invalid_argument);
+    prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
     mAnimation = nullptr; EXPECT_FALSE(prepared->commit());
     EXPECT_EQ(snapshot(), current);
 }
@@ -1557,11 +1558,11 @@ TEST_F(NativeGetUpRequestTest, RejectsStaleDrawStateRendererAndServiceReplacemen
 TEST_F(NativeGetUpRequestTest, SavedResourceAdmissionChecksWinningPathsBankAndExactLoadedHash)
 {
     auto& world = mFixture.mWorld;
-    auto prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor); ASSERT_TRUE(prepared->commit());
-    const auto saved = snapshot(); ASSERT_NO_THROW(world.validateOblivionSaveState(saved));
+    auto prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor); ASSERT_TRUE(prepared->commit());
+    const auto saved = snapshot(); ASSERT_NO_THROW(MWWorld::Game::validateSaveState(world, saved));
     const auto reject = [&](const auto& change) {
         auto bad = saved; change(bad.mNativeGetUpIdles.at(key()));
-        EXPECT_THROW(world.validateOblivionSaveState(bad), std::exception);
+        EXPECT_THROW(MWWorld::Game::validateSaveState(world, bad), std::exception);
         EXPECT_EQ(snapshot(), saved);
     };
     reject([](auto& idle) { idle.mIdle = ESM::FormKey::content("headless.esm", 0xabc); });
@@ -1571,7 +1572,7 @@ TEST_F(NativeGetUpRequestTest, SavedResourceAdmissionChecksWinningPathsBankAndEx
     reject([](auto& idle) { idle.mIdle = ESM::FormKey::content("headless.esm", 0xb00);
         idle.mModel = "Cat\\IdleAnims\\Other.kf"; });
     write(kf(27)); mFixture.mResources.clearCache();
-    EXPECT_THROW(world.validateOblivionSaveState(saved), std::invalid_argument);
+    EXPECT_THROW(MWWorld::Game::validateSaveState(world, saved), std::invalid_argument);
     EXPECT_EQ(snapshot(), saved);
 }
 
@@ -1584,13 +1585,13 @@ TEST_F(NativeGetUpRequestTest, NullSelectionAndUnavailableKfCannotPublishStagedR
     child.mConditions = {absentCallback};
     store.getWritable<ESM4::IdleAnimation>().insertStatic(child, idleKey);
     const auto before = snapshot();
-    auto missing = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor);
+    auto missing = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor);
     EXPECT_TRUE(missing->selection().mIdle.isNull()); EXPECT_EQ(missing->selection().mRandomDraws, 1);
     EXPECT_FALSE(missing->isValid()); EXPECT_FALSE(missing->commit()); EXPECT_EQ(snapshot(), before);
     child.mConditions.clear(); store.getWritable<ESM4::IdleAnimation>().insertStatic(child, idleKey);
     ASSERT_TRUE(std::filesystem::remove(mFixture.mDirectory / "meshes/outside/same.kf"));
     mFixture.mResources.clearCache();
-    EXPECT_THROW(world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor), std::exception);
+    EXPECT_THROW(MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor), std::exception);
     EXPECT_EQ(snapshot(), before);
 }
 
@@ -1600,7 +1601,7 @@ TEST_F(NativeGetUpRequestTest, ZeroDrawAndMalformedRandomTransitionsKeepSharedAu
     const auto rootKey = ESM::FormKey::content("headless.esm", 0xa00);
     auto root = *store.search<ESM4::IdleAnimation>(rootKey); root.mConditions.clear();
     store.getWritable<ESM4::IdleAnimation>().insertStatic(root, rootKey);
-    auto ready = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor);
+    auto ready = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor);
     EXPECT_EQ(ready->selection().mRandomDraws, 0); ASSERT_TRUE(ready->commit());
     const auto idle = *combat().getUpIdle(key());
     combat().setProcessKnockedState(key(), 3); const auto before = snapshot();
@@ -1626,13 +1627,13 @@ TEST_F(NativeGetUpRequestTest, PreparedSelectionRejectsChangedDrawContextOutside
     ESM4::PackageCondition sheathed{}; sheathed.mFunction = 101;
     sheathed.mOperator = ESM4::ConditionOperator::Equal; sheathed.mComparisonValue = 0;
     root.mConditions.push_back(sheathed); store.getWritable<ESM4::IdleAnimation>().insertStatic(root, rootKey);
-    auto prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
+    auto prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
     const auto before = snapshot(); const auto values = *combat().findActorValues(key());
     mActor.getClass().getCreatureStats(mActor).setDrawState(MWMechanics::DrawState::Weapon);
     EXPECT_EQ(*combat().findActorValues(key()), values);
-    EXPECT_EQ(world.getOblivionScriptIsWeaponOut(key()), 1.0);
+    EXPECT_EQ(MWWorld::Game::getScriptIsWeaponOut(world, key()), 1.0);
     EXPECT_FALSE(prepared->isValid()); EXPECT_FALSE(prepared->commit()); EXPECT_EQ(snapshot(), before);
-    const auto next = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor);
+    const auto next = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor);
     EXPECT_TRUE(next->selection().mIdle.isNull()); EXPECT_EQ(next->selection().mRandomDraws, 1);
     EXPECT_EQ(combat().combatRandomState(), before.mCombatRngState);
 }
@@ -1640,14 +1641,14 @@ TEST_F(NativeGetUpRequestTest, PreparedSelectionRejectsChangedDrawContextOutside
 TEST_F(NativeGetUpRequestTest, PreparedSelectionRejectsChangedAuthoredActorAndIdleModels)
 {
     auto& world = mFixture.mWorld; auto& store = world.getStore();
-    auto prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
+    auto prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
     const auto before = snapshot(); const auto baseKey = ESM::FormKey::content("headless.esm", 0x800);
     const auto original = *store.search<ESM4::Npc>(baseKey);
     auto changed = original; changed.mModel = "DoG\\Other.NIF";
     store.getWritable<ESM4::Npc>().insertStatic(changed, baseKey);
     EXPECT_FALSE(prepared->commit()); EXPECT_EQ(snapshot(), before);
     store.getWritable<ESM4::Npc>().insertStatic(original, baseKey);
-    prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
+    prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
     const auto idleKey = ESM::FormKey::content("headless.esm", 0xa01);
     auto child = *store.search<ESM4::IdleAnimation>(idleKey); child.mModel = "Outside\\Other.kf";
     store.getWritable<ESM4::IdleAnimation>().insertStatic(child, idleKey);
@@ -1657,18 +1658,18 @@ TEST_F(NativeGetUpRequestTest, PreparedSelectionRejectsChangedAuthoredActorAndId
 TEST_F(NativeGetUpRequestTest, PreparedRequestKeepsResidentInfoAcrossBackendEvictionAndRechecksSaveBytes)
 {
     auto& world = mFixture.mWorld;
-    auto prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor); ASSERT_TRUE(prepared->commit());
+    auto prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor); ASSERT_TRUE(prepared->commit());
     const auto original = *combat().getUpIdle(key());
     combat().setProcessKnockedState(key(), 3);
-    prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
+    prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
     write(kf(27)); mFixture.mResources.clearCache();
     ASSERT_TRUE(prepared->commit()); EXPECT_EQ(combat().getUpIdle(key()), original);
     combat().setProcessKnockedState(key(), 3);
-    prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor); ASSERT_TRUE(prepared->commit());
+    prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor); ASSERT_TRUE(prepared->commit());
     ASSERT_TRUE(combat().getUpIdle(key()));
     EXPECT_EQ(combat().getUpIdle(key())->mAssetHash, original.mAssetHash);
     const auto before = snapshot();
-    EXPECT_THROW(world.validateOblivionSaveState(before), std::invalid_argument);
+    EXPECT_THROW(MWWorld::Game::validateSaveState(world, before), std::invalid_argument);
     EXPECT_EQ(snapshot(), before);
     EXPECT_EQ(mAnimation->sources(), 0); EXPECT_FALSE(mAnimation->reactionRoot());
 }
@@ -1676,7 +1677,7 @@ TEST_F(NativeGetUpRequestTest, PreparedRequestKeepsResidentInfoAcrossBackendEvic
 TEST_F(NativeGetUpRequestTest, DifferentActorsShareResidentInfoAcrossBackendEviction)
 {
     auto& world = mFixture.mWorld;
-    auto first = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor); ASSERT_TRUE(first->commit());
+    auto first = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor); ASSERT_TRUE(first->commit());
     const auto original = *combat().getUpIdle(key());
     const auto base = original.mBase;
     ESM4::ActorCharacter reference{}; reference.mId = {0x901, 0};
@@ -1686,11 +1687,11 @@ TEST_F(NativeGetUpRequestTest, DifferentActorsShareResidentInfoAcrossBackendEvic
     MWWorld::LiveCellRef<ESM4::Npc> live(reference, world.getStore().search<ESM4::Npc>(base));
     auto& cell = world.getWorldModel().getDraftCell();
     const MWWorld::Ptr second(cell.insert(&live), &cell); world.getWorldModel().registerPtr(second);
-    ASSERT_TRUE(world.activateOblivionActor(second));
+    ASSERT_TRUE(MWWorld::Game::activateActor(world, second));
     const auto secondKey = second.getCellRef().getFormKey(); combat().setProcessKnockedState(secondKey, 3);
     osg::ref_ptr<IdleAnimation> secondAnimation = new IdleAnimation(second, mFixture.mResources);
     write(kf(27)); mFixture.mResources.clearCache();
-    auto next = world.prepareOblivionGetUpIdleRequest(*secondAnimation, second); ASSERT_TRUE(next->isValid());
+    auto next = MWWorld::Game::prepareGetUpIdleRequest(world, *secondAnimation, second); ASSERT_TRUE(next->isValid());
     ASSERT_TRUE(next->commit());
     const auto selected = combat().getUpIdle(secondKey); ASSERT_TRUE(selected);
     EXPECT_EQ(selected->mAssetHash, original.mAssetHash);
@@ -1703,7 +1704,7 @@ TEST_F(NativeGetUpRequestTest, DifferentActorsShareResidentInfoAcrossBackendEvic
 TEST_F(NativeGetUpRequestTest, IncomingCacheValidationDoesNotReuseOrReplaceLiveResidentInfo)
 {
     auto& world = mFixture.mWorld;
-    auto prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor);
+    auto prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor);
     ASSERT_TRUE(prepared->commit());
     const auto before = snapshot();
     const auto oldHash = combat().getUpIdle(key())->mAssetHash;
@@ -1717,11 +1718,11 @@ TEST_F(NativeGetUpRequestTest, IncomingCacheValidationDoesNotReuseOrReplaceLiveR
     auto incoming = before;
     incoming.mNativeGetUpIdles.at(key()).mAssetHash = hash;
     ASSERT_NO_THROW(incoming.validate());
-    EXPECT_NO_THROW(world.validateOblivionSaveState(incoming));
-    EXPECT_THROW(world.validateOblivionSaveState(before), std::invalid_argument);
+    EXPECT_NO_THROW(MWWorld::Game::validateSaveState(world, incoming));
+    EXPECT_THROW(MWWorld::Game::validateSaveState(world, before), std::invalid_argument);
     EXPECT_EQ(snapshot(), before);
     combat().setProcessKnockedState(key(), 3);
-    prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor);
+    prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor);
     ASSERT_TRUE(prepared->commit());
     EXPECT_EQ(combat().getUpIdle(key())->mAssetHash, oldHash);
 }
@@ -1729,7 +1730,7 @@ TEST_F(NativeGetUpRequestTest, IncomingCacheValidationDoesNotReuseOrReplaceLiveR
 TEST_F(NativeGetUpRequestTest, RestoredSimulationRecoversItsCacheAfterCandidateClear)
 {
     auto& world = mFixture.mWorld;
-    auto prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor);
+    auto prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor);
     ASSERT_TRUE(prepared->commit()); prepared.reset();
     const auto before = snapshot();
     const auto oldHash = combat().getUpIdle(key())->mAssetHash;
@@ -1741,7 +1742,7 @@ TEST_F(NativeGetUpRequestTest, RestoredSimulationRecoversItsCacheAfterCandidateC
     ASSERT_TRUE(archive.restore());
     EXPECT_EQ(snapshot(), before);
     combat().setProcessKnockedState(key(), 3);
-    prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor);
+    prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor);
     ASSERT_TRUE(prepared->commit());
     EXPECT_EQ(combat().getUpIdle(key())->mAssetHash, oldHash);
 }
@@ -1749,7 +1750,7 @@ TEST_F(NativeGetUpRequestTest, RestoredSimulationRecoversItsCacheAfterCandidateC
 TEST_F(NativeGetUpRequestTest, WorldClearInvalidatesPreparationBeforeReadingRetiredActorPointers)
 {
     auto& world = mFixture.mWorld; const auto actor = key();
-    auto prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
+    auto prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor); ASSERT_TRUE(prepared->isValid());
     world.clear();
     EXPECT_NE(mAnimation->getObjectRoot(), nullptr);
     EXPECT_FALSE(prepared->isValid()); EXPECT_FALSE(prepared->commit());
@@ -1760,12 +1761,12 @@ TEST_F(NativeGetUpRequestTest, WorldClearInvalidatesPreparationBeforeReadingReti
 TEST_F(NativeGetUpRequestTest, FrozenOutgoingSimulationRejectsReadyPublicationUntilRetentionIsCancelled)
 {
     auto& world = mFixture.mWorld;
-    auto prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor);
+    auto prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor);
     ASSERT_TRUE(prepared->isValid()); const auto before = snapshot();
     {
         auto archive = world.retainSimulation();
         EXPECT_FALSE(prepared->isValid()); ASSERT_FALSE(prepared->commit());
-        auto during = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor);
+        auto during = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor);
         EXPECT_FALSE(during->isValid()); ASSERT_FALSE(during->commit());
         EXPECT_EQ(snapshot(), before);
     }
@@ -1778,7 +1779,7 @@ TEST_F(NativeGetUpRequestTest, SharedPlaybackGraphRestoresAndReadmitsEveryRetain
 {
     write(kf(9, "Bip01", false, false, "SpecialIdle_GetUp")); mFixture.mResources.clearCache();
     auto& world = mFixture.mWorld;
-    auto prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor); ASSERT_TRUE(prepared->commit());
+    auto prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor); ASSERT_TRUE(prepared->commit());
     const auto before = snapshot(); auto saved = before;
     auto& graph = saved.mNativeGetUpPlayback[key()];
     graph.mNextIdentity = 100;
@@ -1791,7 +1792,7 @@ TEST_F(NativeGetUpRequestTest, SharedPlaybackGraphRestoresAndReadmitsEveryRetain
     graph.mCachedSequence = graph.mResidentSequence = graph.mActionSequence = 3;
     saved.mNativeAnimationClocks[key()] = 0;
     ASSERT_NO_THROW(saved.validate());
-    ASSERT_NO_THROW(world.validateOblivionSaveState(saved));
+    ASSERT_NO_THROW(MWWorld::Game::validateSaveState(world, saved));
     MWMechanics::OblivionCombatService restored;
     ASSERT_NO_THROW(restored.restore(saved, world.getStore()));
     EXPECT_EQ(restored.getUpPlayback(key()), graph);
@@ -1802,9 +1803,9 @@ TEST_F(NativeGetUpRequestTest, SharedPlaybackGraphRestoresAndReadmitsEveryRetain
     graph.mRequests.mRetired[1] = ESM4::NativeIdleRequest{10, 9, 11, 3, true};
     sequence.mResource = 9; sequence.mManaged = false; sequence.mState.mInactive = true;
     graph.mSequences.emplace(11, sequence);
-    ASSERT_NO_THROW(world.validateOblivionSaveState(saved));
+    ASSERT_NO_THROW(MWWorld::Game::validateSaveState(world, saved));
     graph.mResources.at(9).mAssetHash[0] = graph.mResources.at(9).mAssetHash[0] == '0' ? '1' : '0';
-    EXPECT_THROW(world.validateOblivionSaveState(saved), std::invalid_argument);
+    EXPECT_THROW(MWWorld::Game::validateSaveState(world, saved), std::invalid_argument);
     EXPECT_EQ(snapshot(), before);
     restored.setProcessKnockedState(key(), 3);
     auto beforeGuard = saved; restored.capture(beforeGuard);
@@ -1820,7 +1821,7 @@ TEST_F(NativeGetUpRequestTest, SavedNiSourceCanOutliveEveryRequestWithoutInventi
 {
     write(kf(9, "Bip01", false, false, "SpecialIdle_GetUp")); mFixture.mResources.clearCache();
     auto& world = mFixture.mWorld;
-    auto ready = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor); ASSERT_TRUE(ready->commit());
+    auto ready = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor); ASSERT_TRUE(ready->commit());
     const auto before = snapshot(); auto saved = before;
     auto& graph = saved.mNativeGetUpPlayback[key()];
     graph.mNextIdentity = 10;
@@ -1829,7 +1830,7 @@ TEST_F(NativeGetUpRequestTest, SavedNiSourceCanOutliveEveryRequestWithoutInventi
     graph.mSequences.emplace(3, sequence); graph.mCachedSequence = 3;
     saved.mNativeAnimationClocks[key()] = 0;
     ASSERT_NO_THROW(saved.validate());
-    EXPECT_NO_THROW(world.validateOblivionSaveState(saved));
+    EXPECT_NO_THROW(MWWorld::Game::validateSaveState(world, saved));
     EXPECT_FALSE(graph.mRequests.mPrimary); EXPECT_FALSE(graph.mRequests.mSecondary);
     EXPECT_FALSE(graph.mRequests.mRetired[0]); EXPECT_FALSE(graph.mRequests.mRetired[1]);
     EXPECT_EQ(snapshot(), before);
@@ -1838,24 +1839,24 @@ TEST_F(NativeGetUpRequestTest, SavedNiSourceCanOutliveEveryRequestWithoutInventi
 TEST_F(NativeGetUpRequestTest, ReadyGraphDoesNotRequirePlayableMetadataButAttachedGraphDoes)
 {
     auto& world = mFixture.mWorld;
-    auto prepared = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor); ASSERT_TRUE(prepared->commit());
+    auto prepared = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor); ASSERT_TRUE(prepared->commit());
     auto saved = snapshot(); auto& graph = saved.mNativeGetUpPlayback[key()];
     graph.mNextIdentity = 10; graph.mResources.emplace(2, saved.mNativeGetUpIdles.at(key()));
     graph.mRequests.mPrimary = ESM4::makeNativeIdleRequest(4, 2);
-    ASSERT_NO_THROW(world.validateOblivionSaveState(saved));
+    ASSERT_NO_THROW(MWWorld::Game::validateSaveState(world, saved));
     graph.mRequests.mPrimary = ESM4::NativeIdleRequest{4, 2, 3, 2, true};
     ESM4::RuntimeGetUpSequence sequence; sequence.mResource = 2; graph.mSequences.emplace(3, sequence);
     saved.mNativeAnimationClocks[key()] = 0;
     ASSERT_NO_THROW(saved.validate());
     // Fixture's AuthoredGetUpLabel is not native SpecialIdle metadata.
-    EXPECT_THROW(world.validateOblivionSaveState(saved), std::invalid_argument);
+    EXPECT_THROW(MWWorld::Game::validateSaveState(world, saved), std::invalid_argument);
 }
 
 TEST_F(NativeGetUpRequestTest, ReadmissionPreservesColdPoseCancellationAndCachedInitialization)
 {
     write(kf(9, "Bip01", false, true, "SpecialIdle_GetUp")); mFixture.mResources.clearCache();
     auto& world = mFixture.mWorld;
-    auto ready = world.prepareOblivionGetUpIdleRequest(*mAnimation, mActor); ASSERT_TRUE(ready->commit());
+    auto ready = MWWorld::Game::prepareGetUpIdleRequest(world, *mAnimation, mActor); ASSERT_TRUE(ready->commit());
     const auto before = snapshot();
     for (int stage = 0; stage < 3; ++stage)
     {
@@ -1883,7 +1884,7 @@ TEST_F(NativeGetUpRequestTest, ReadmissionPreservesColdPoseCancellationAndCached
         }
         graph.mSequences.emplace(3, sequence); saved.mNativeAnimationClocks[key()] = .5f;
         ASSERT_NO_THROW(saved.validate());
-        ASSERT_NO_THROW(world.validateOblivionSaveState(saved));
+        ASSERT_NO_THROW(MWWorld::Game::validateSaveState(world, saved));
         MWMechanics::OblivionCombatService restored; ASSERT_NO_THROW(restored.restore(saved, world.getStore()));
         auto captured = saved; restored.capture(captured);
         EXPECT_EQ(captured, saved); EXPECT_EQ(snapshot(), before);
@@ -1894,7 +1895,7 @@ TEST_F(NativeGetUpSelectionTest, SharedResourceRetainsDistinctWinningSelectionsW
 {
     auto& world = mFixture.mWorld; auto saved = selectedGraph(); const auto before = snapshot();
     const auto wire = saved.serializeBinary(); saved = ESM4::RuntimeState::deserializeBinary(wire);
-    ASSERT_NO_THROW(world.validateOblivionSaveState(saved));
+    ASSERT_NO_THROW(MWWorld::Game::validateSaveState(world, saved));
     MWMechanics::OblivionCombatService restored; ASSERT_NO_THROW(restored.restore(saved, world.getStore()));
     auto captured = saved; restored.capture(captured); EXPECT_EQ(captured, saved);
     const auto graph = restored.getUpPlayback(key()); ASSERT_TRUE(graph);
@@ -1907,7 +1908,7 @@ TEST_F(NativeGetUpSelectionTest, SharedResourceRetainsDistinctWinningSelectionsW
     auto& store = world.getStore(); const auto selected = ESM::FormKey::content("headless.esm", 0xa02);
     auto changed = *store.search<ESM4::IdleAnimation>(selected); changed.mModel = "Outside\\changed.kf";
     store.getWritable<ESM4::IdleAnimation>().insertStatic(changed, selected);
-    EXPECT_THROW(world.validateOblivionSaveState(saved), std::invalid_argument);
+    EXPECT_THROW(MWWorld::Game::validateSaveState(world, saved), std::invalid_argument);
     EXPECT_THROW(restored.restore(saved, store), std::invalid_argument);
     auto after = captured; restored.capture(after); EXPECT_EQ(after, captured);
 }
@@ -1918,14 +1919,14 @@ TEST_F(NativeGetUpSelectionTest, RequestSelectionReadmissionRejectsWrongActorBan
     auto& selection = saved.mNativeGetUpPlayback.at(key()).mRequestSelections.at(5);
     selection.mActorModel = "Cat\\Skeleton.NIF";
     ASSERT_NO_THROW(saved.validate());
-    EXPECT_THROW(world.validateOblivionSaveState(saved), std::invalid_argument);
+    EXPECT_THROW(MWWorld::Game::validateSaveState(world, saved), std::invalid_argument);
     selection.mActorModel = saved.mNativeGetUpIdles.at(key()).mActorModel;
     const auto other = ESM::FormKey::content("headless.esm", 0xb00);
     auto& store = world.getStore(); auto changed = *store.search<ESM4::IdleAnimation>(other);
     changed.mModel = "OUTSIDE\\SAME.KF"; store.getWritable<ESM4::IdleAnimation>().insertStatic(changed, other);
     selection.mIdle = other;
     ASSERT_NO_THROW(saved.validate());
-    EXPECT_THROW(world.validateOblivionSaveState(saved), std::invalid_argument);
+    EXPECT_THROW(MWWorld::Game::validateSaveState(world, saved), std::invalid_argument);
     EXPECT_EQ(snapshot(), before);
 }
 

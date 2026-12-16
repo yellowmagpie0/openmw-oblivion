@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/playerstate.hpp>
 #include <apps/openmw/mwworld/class.hpp>
@@ -76,101 +77,101 @@
 
 namespace MWWorld
 {
-    std::uint64_t World::beginOblivionPhysicalAction(const Ptr& actor)
+    std::uint64_t World::Game::beginPhysicalAction(World& gameWorld, const Ptr& actor)
     {
-        if (!MWMechanics::combatService(*this) || actor.isEmpty())
+        if (!MWMechanics::combatService(gameWorld) || actor.isEmpty())
             return 0;
-        const bool player = actor == getPlayerPtr();
+        const bool player = actor == gameWorld.getPlayerPtr();
         if (!player && actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4)
             return 0;
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        const auto* life = MWMechanics::combatService(*this)->findActorLife(key);
-        if (!MWMechanics::combatService(*this)->findActorValues(key) || !life || life->mPhase != ESM4::ActorLifePhase::Alive)
+        const auto* life = MWMechanics::combatService(gameWorld)->findActorLife(key);
+        if (!MWMechanics::combatService(gameWorld)->findActorValues(key) || !life || life->mPhase != ESM4::ActorLifePhase::Alive)
             return 0;
         // Validate the actual resident binding before issuing an identity.
         if (!player)
-            static_cast<void>(MWMechanics::combatService(*this)->getNonPlayerValue(actor, 8));
-        return MWMechanics::combatService(*this)->allocateAction(key);
+            static_cast<void>(MWMechanics::combatService(gameWorld)->getNonPlayerValue(actor, 8));
+        return MWMechanics::combatService(gameWorld)->allocateAction(key);
     }
 
-    bool World::cancelOblivionPhysicalAction(std::uint64_t id, const Ptr& actor)
+    bool World::Game::cancelPhysicalAction(World& gameWorld, std::uint64_t id, const Ptr& actor)
     {
-        if (!MWMechanics::combatService(*this) || actor.isEmpty())
+        if (!MWMechanics::combatService(gameWorld) || actor.isEmpty())
             return false;
-        const bool player = actor == getPlayerPtr();
+        const bool player = actor == gameWorld.getPlayerPtr();
         if (!player && actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4)
             return false;
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        if (!MWMechanics::combatService(*this)->isActionPending(id, key))
+        if (!MWMechanics::combatService(gameWorld)->isActionPending(id, key))
             return false;
         if (!player)
-            static_cast<void>(MWMechanics::combatService(*this)->getNonPlayerValue(actor, 8));
-        return MWMechanics::combatService(*this)->consumeAction(id, key);
+            static_cast<void>(MWMechanics::combatService(gameWorld)->getNonPlayerValue(actor, 8));
+        return MWMechanics::combatService(gameWorld)->consumeAction(id, key);
     }
 
-    bool World::rollOblivionPlayerPowerAttackSpeech()
+    bool World::Game::rollPlayerPowerAttackSpeech(World& gameWorld)
     {
-        if (!MWMechanics::combatService(*this)) return false;
-        if (mRetainedSimulation && !mRetainedSimulation->mDetached)
+        if (!MWMechanics::combatService(gameWorld)) return false;
+        if (gameWorld.mRetainedSimulation && !gameWorld.mRetainedSimulation->mDetached)
             throw std::logic_error("Outgoing World simulation is frozen before detachment");
-        (void)MWMechanics::combatService(*this)->getPlayerIntegerValue(8);
-        const auto settings = resolveOblivionMeleeInputSettings(mStore);
-        const auto before = MWMechanics::combatService(*this)->combatRandomState();
-        const auto draw = MWMechanics::combatService(*this)->drawNativeRandom();
+        (void)MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(8);
+        const auto settings = resolveOblivionMeleeInputSettings(gameWorld.mStore);
+        const auto before = MWMechanics::combatService(gameWorld)->combatRandomState();
+        const auto draw = MWMechanics::combatService(gameWorld)->drawNativeRandom();
         const bool selected = ESM4::powerAttackSpeechRoll(draw, settings.mPowerAttackSpeechChance);
         Log(Debug::Verbose) << "M15 power input speech roll: raw=" << draw << " selected=" << selected
-                            << " rng_before=" << before << " rng_after=" << MWMechanics::combatService(*this)->combatRandomState();
+                            << " rng_before=" << before << " rng_after=" << MWMechanics::combatService(gameWorld)->combatRandomState();
         return selected;
     }
 
-    void World::dispatchOblivionPlayerPowerAttackSpeech(const Ptr& speaker)
+    void World::Game::dispatchPlayerPowerAttackSpeech(World& gameWorld, const Ptr& speaker)
     {
-        if (!MWMechanics::combatService(*this) || speaker.isEmpty() || speaker != getPlayerPtr()) return;
-        if (mRetainedSimulation && !mRetainedSimulation->mDetached)
+        if (!MWMechanics::combatService(gameWorld) || speaker.isEmpty() || speaker != gameWorld.getPlayerPtr()) return;
+        if (gameWorld.mRetainedSimulation && !gameWorld.mRetainedSimulation->mDetached)
             throw std::logic_error("Outgoing World simulation is frozen before detachment");
-        (void)MWMechanics::combatService(*this)->getPlayerIntegerValue(8);
+        (void)MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(8);
         // Player6608A0 repeats the native sneaking predicate. Cached process
         // F5 is the equipped-bow flag (658597..6585B1); recheck equipment after
         // animation callbacks before entering automatic response selection.
         if (speaker.getClass().getCreatureStats(speaker).getStance(MWMechanics::CreatureStats::Stance_Sneak)
-            && !isSwimming(speaker)) return;
+            && !gameWorld.isSwimming(speaker)) return;
         auto& inventory = speaker.getClass().getInventoryStore(speaker);
         if (const auto right = inventory.getSlot(InventoryStore::Slot_CarriedRight); right != inventory.end())
         {
-            const auto id = OblivionProfileServices::nativeItemId(mStore, right->getCellRef().getRefId());
+            const auto id = OblivionProfileServices::nativeItemId(gameWorld.mStore, right->getCellRef().getRefId());
             const auto* form = id.getIf<ESM::FormId>();
-            const auto* weapon = form ? mStore.get<ESM4::Weapon>().search(*form) : nullptr;
+            const auto* weapon = form ? gameWorld.mStore.get<ESM4::Weapon>().search(*form) : nullptr;
             if (weapon && weapon->mData.type == 4) return;
         }
         // Default-topic type2/subtype10 is PowerAttack, formE6. The native
         // Player path uses itself as listener and has no NPC scene-complexity
         // roll. INFO selection, M10 playback and results share the existing owner.
-        if (auto* scripts = scriptHost(*this))
-            scripts->dispatchAutomaticDialogueResponse(mStore.findEsm4FormKey("PowerAttack").value_or(ESM::FormKey{}), speaker, speaker);
+        if (auto* scripts = scriptHost(gameWorld))
+            scripts->dispatchAutomaticDialogueResponse(gameWorld.mStore.findEsm4FormKey("PowerAttack").value_or(ESM::FormKey{}), speaker, speaker);
     }
 
-    bool World::prepareOblivionBlockHitReaction(std::uint64_t id, const Ptr& victim,
+    bool World::Game::prepareBlockHitReaction(World& gameWorld, std::uint64_t id, const Ptr& victim,
         MWMechanics::OblivionPhysicalContactDeltas& deltas)
     {
-        return prepareOblivionContactReaction(id, victim, ESM4::MeleeReactionKind::BlockHit, false, deltas);
+        return MWWorld::Game::prepareContactReaction(gameWorld, id, victim, ESM4::MeleeReactionKind::BlockHit, false, deltas);
     }
 
-    bool World::prepareOblivionStaggerReaction(std::uint64_t id, const Ptr& victim,
+    bool World::Game::prepareStaggerReaction(World& gameWorld, std::uint64_t id, const Ptr& victim,
         MWMechanics::OblivionPhysicalContactDeltas& deltas)
     {
-        return prepareOblivionContactReaction(id, victim, ESM4::MeleeReactionKind::Stagger, false, deltas);
+        return MWWorld::Game::prepareContactReaction(gameWorld, id, victim, ESM4::MeleeReactionKind::Stagger, false, deltas);
     }
 
-    bool World::prepareOblivionCounterStrike(const Ptr& actor, MWMechanics::OblivionPhysicalContactDeltas& deltas)
+    bool World::Game::prepareCounterStrike(World& gameWorld, const Ptr& actor, MWMechanics::OblivionPhysicalContactDeltas& deltas)
     {
-        if (!MWMechanics::combatService(*this) || actor.isEmpty() || !deltas.mVictimCounterRequested || deltas.mVictimCounter)
+        if (!MWMechanics::combatService(gameWorld) || actor.isEmpty() || !deltas.mVictimCounterRequested || deltas.mVictimCounter)
             return false;
-        const bool player = actor == getPlayerPtr();
+        const bool player = actor == gameWorld.getPlayerPtr();
         if (!player && actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4) return false;
-        auto* animation = const_cast<MWRender::Animation*>(static_cast<const World&>(*this).getAnimation(actor));
+        auto* animation = const_cast<MWRender::Animation*>(static_cast<const World&>(gameWorld).getAnimation(actor));
         if (!animation) return true; // No live AnimData: the numerical block still commits.
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        const auto* previous = MWMechanics::combatService(*this)->findMeleeState(key);
+        const auto* previous = MWMechanics::combatService(gameWorld)->findMeleeState(key);
         try
         {
             const bool drawn = actor.getClass().getCreatureStats(actor).getDrawState() == MWMechanics::DrawState::Weapon;
@@ -184,25 +185,25 @@ namespace MWWorld
                     && std::none_of(deltas.mConditionChanges.begin(), deltas.mConditionChanges.end(), [&](const auto& change) {
                         return change.mOwner == actor && change.mItem == *right
                             && change.mBreakDisposition != MWMechanics::OblivionWeaponBreakDisposition::None
-                            && !(player && getGodModeState());
+                            && !(player && gameWorld.getGodModeState());
                     }))
             {
-                const auto item = OblivionProfileServices::nativeItemId(mStore, right->getCellRef().getRefId());
+                const auto item = OblivionProfileServices::nativeItemId(gameWorld.mStore, right->getCellRef().getRefId());
                 const auto* form = item.getIf<ESM::FormId>();
-                const auto* weapon = form ? mStore.get<ESM4::Weapon>().search(*form) : nullptr;
+                const auto* weapon = form ? gameWorld.mStore.get<ESM4::Weapon>().search(*form) : nullptr;
                 if (!weapon || weapon->mData.type > 5) return false;
                 groupInput.mWeaponType = static_cast<std::uint8_t>(weapon->mData.type);
-                weaponBase = ESM::FormKeyResolver(getContentFiles()).toFormKey(*form);
+                weaponBase = ESM::FormKeyResolver(gameWorld.getContentFiles()).toFormKey(*form);
             }
             // A shield overrides only groups27/28, never Counter29.
-            groupInput.mMovementFlags = static_cast<std::uint16_t>((isSwimming(actor) ? 0x800 : 0)
-                | (isFlying(actor) ? 0x2000 : 0)
+            groupInput.mMovementFlags = static_cast<std::uint16_t>((gameWorld.isSwimming(actor) ? 0x800 : 0)
+                | (gameWorld.isFlying(actor) ? 0x2000 : 0)
                 | (actor.getClass().getCreatureStats(actor).getStance(MWMechanics::CreatureStats::Stance_Sneak) ? 0x400 : 0));
             const auto requested = static_cast<std::uint16_t>((ESM4::nativeNpcBlockHitGroup(groupInput) & 0xff00) | 29);
             const auto& bodyCatalog = animation->getNativeCounterCatalog();
             auto* first = player ? animation->getPlaybackPeer() : nullptr;
             if (player && !first) return false;
-            const auto& activeCatalog = player && isFirstPerson() ? first->getNativeCounterCatalog() : bodyCatalog;
+            const auto& activeCatalog = player && gameWorld.isFirstPerson() ? first->getNativeCounterCatalog() : bodyCatalog;
             std::vector<std::uint16_t> available;
             for (const auto& entry : activeCatalog) available.push_back(entry.mNativeGroup);
             const auto selected = ESM4::resolveNativeCounterSequenceGroup(requested, available);
@@ -229,7 +230,7 @@ namespace MWWorld
             };
             const auto bodyNames = resources(*bodyEntry);
             auto random = deltas.mRandomTransition;
-            const auto randomState = random ? random->mNextState : MWMechanics::combatService(*this)->combatRandomState();
+            const auto randomState = random ? random->mNextState : MWMechanics::combatService(gameWorld)->combatRandomState();
             std::size_t bodyIndex = 0, firstIndex = 0;
             std::uint32_t draws = 0, nextRandomState = randomState;
             std::string firstGroup;
@@ -242,7 +243,7 @@ namespace MWWorld
                 const auto collection = [](std::size_t count) {
                     return count == 1 ? ESM4::NativeSequenceCollection::Single : ESM4::NativeSequenceCollection::Multiple;
                 };
-                const auto selection = ESM4::selectNativePlayerReactionResources(isFirstPerson(),
+                const auto selection = ESM4::selectNativePlayerReactionResources(gameWorld.isFirstPerson(),
                     {collection(bodyNames.size()), bodyNames}, {collection(firstNames.size()), firstNames}, randomState);
                 bodyIndex = selection.mBodyIndex; firstIndex = selection.mFirstPersonIndex; draws = selection.mDraws;
                 firstGroup = firstEntry->mGroups[firstIndex];
@@ -258,7 +259,7 @@ namespace MWWorld
                 bodyIndex = playback.mIndex; draws = preflight.mDraws + playback.mDraws;
                 nextRandomState = playback.mNextState;
             }
-            if (draws) random = MWMechanics::combatService(*this)->prepareCombatRandom((random ? random->mDraws : 0) + draws);
+            if (draws) random = MWMechanics::combatService(gameWorld)->prepareCombatRandom((random ? random->mDraws : 0) + draws);
             if ((random ? random->mNextState : randomState) != nextRandomState) return false;
             const auto prepareView = [&](MWRender::Animation& view, const std::string& group,
                                          const MWMechanics::OblivionMeleeSlot3Source& old,
@@ -296,7 +297,7 @@ namespace MWWorld
             if (player)
             {
                 const float clock = previous && previous->mFirstPerson ? previous->mFirstPerson->mClock
-                    : MWMechanics::combatService(*this)->animationClock(key);
+                    : MWMechanics::combatService(gameWorld)->animationClock(key);
                 auto mirror = prepareView(*first, firstGroup,
                     MWMechanics::oblivionMeleeSlot3Source(previous && previous->mFirstPerson ? &*previous->mFirstPerson : nullptr),
                     views.mFirstPersonOutgoing);
@@ -313,21 +314,21 @@ namespace MWWorld
         }
     }
 
-    bool World::beginOblivionHeldBlock(const Ptr& actor, std::string_view group)
+    bool World::Game::beginHeldBlock(World& gameWorld, const Ptr& actor, std::string_view group)
     {
-        if (!MWMechanics::combatService(*this) || actor.isEmpty() || group.empty()) return false;
-        const bool player = actor == getPlayerPtr();
+        if (!MWMechanics::combatService(gameWorld) || actor.isEmpty() || group.empty()) return false;
+        const bool player = actor == gameWorld.getPlayerPtr();
         if (!player && actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4) return false;
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        auto* animation = const_cast<MWRender::Animation*>(static_cast<const World&>(*this).getAnimation(actor));
+        auto* animation = const_cast<MWRender::Animation*>(static_cast<const World&>(gameWorld).getAnimation(actor));
         if (!animation) return false;
         auto* first = player ? animation->getPlaybackPeer() : nullptr;
         if (player && !first) return false;
         const auto* root = animation->getObjectRoot();
         const auto* firstRoot = first ? first->getObjectRoot() : nullptr;
         if (!root || (first && !firstRoot)) return false;
-        const auto* state = MWMechanics::combatService(*this)->findMeleeState(key);
-        const float clock = MWMechanics::combatService(*this)->animationClock(key);
+        const auto* state = MWMechanics::combatService(gameWorld)->findMeleeState(key);
+        const float clock = MWMechanics::combatService(gameWorld)->animationClock(key);
         const float firstClock = state && state->mFirstPerson ? state->mFirstPerson->mClock : clock;
         try
         {
@@ -348,15 +349,15 @@ namespace MWWorld
                 result.validate();
                 return result;
             };
-            const bool firstActive = player && isFirstPerson();
+            const bool firstActive = player && gameWorld.isFirstPerson();
             std::optional<MWMechanics::OblivionHeldBlockActivation> body, mirror;
             if (!firstActive) body = prepare(*animation, clock,
-                player || mRendering->nativeReactionIntersectsFrustum(*animation));
+                player || gameWorld.mRendering->nativeReactionIntersectsFrustum(*animation));
             if (player) mirror = prepare(*first, firstClock, true);
-            if (static_cast<const World&>(*this).getAnimation(actor) != animation
+            if (static_cast<const World&>(gameWorld).getAnimation(actor) != animation
                 || animation->getObjectRoot() != root || animation->getPlaybackPeer() != first
                 || (first && first->getObjectRoot() != firstRoot)) return false;
-            return MWMechanics::combatService(*this)->activateHeldBlock(key, firstActive, body, mirror);
+            return MWMechanics::combatService(gameWorld)->activateHeldBlock(key, firstActive, body, mirror);
         }
         catch (const std::invalid_argument& error)
         {
@@ -365,20 +366,20 @@ namespace MWWorld
         }
     }
 
-    bool World::releaseOblivionHeldBlock(const Ptr& actor)
+    bool World::Game::releaseHeldBlock(World& gameWorld, const Ptr& actor)
     {
-        if (!MWMechanics::combatService(*this) || actor.isEmpty()) return false;
-        const bool player = actor == getPlayerPtr();
+        if (!MWMechanics::combatService(gameWorld) || actor.isEmpty()) return false;
+        const bool player = actor == gameWorld.getPlayerPtr();
         if (!player && actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4) return false;
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        const auto* state = MWMechanics::combatService(*this)->findMeleeState(key);
-        if (!state || MWMechanics::combatService(*this)->getProcessAction(key) != 6) return false;
-        auto* animation = const_cast<MWRender::Animation*>(static_cast<const World&>(*this).getAnimation(actor));
+        const auto* state = MWMechanics::combatService(gameWorld)->findMeleeState(key);
+        if (!state || MWMechanics::combatService(gameWorld)->getProcessAction(key) != 6) return false;
+        auto* animation = const_cast<MWRender::Animation*>(static_cast<const World&>(gameWorld).getAnimation(actor));
         auto* first = animation && player ? animation->getPlaybackPeer() : nullptr;
         if (!animation || (player && (!first || !state->mFirstPerson))) return false;
         const auto* root = animation->getObjectRoot();
         const auto* firstRoot = first ? first->getObjectRoot() : nullptr;
-        const bool firstActive = player && isFirstPerson();
+        const bool firstActive = player && gameWorld.isFirstPerson();
         const auto& active = firstActive ? state->mFirstPerson->mHeldBlocks : state->mHeldBlocks;
         const auto held = std::find_if(active.begin(), active.end(), [](const auto& entry) { return entry.resident(); });
         if (held == active.end() || held->mSequenceTiming.mEasing) return false;
@@ -401,10 +402,10 @@ namespace MWWorld
             });
             if (source == sources.end()) return false;
             const float duration = ESM4::meleeBlendDuration({}, source->mBlendFrames, .1f);
-            if (static_cast<const World&>(*this).getAnimation(actor) != animation
+            if (static_cast<const World&>(gameWorld).getAnimation(actor) != animation
                 || animation->getObjectRoot() != root || animation->getPlaybackPeer() != first
                 || (first && first->getObjectRoot() != firstRoot)) return false;
-            return MWMechanics::combatService(*this)->releaseHeldBlock(key, firstActive, duration, sources);
+            return MWMechanics::combatService(gameWorld)->releaseHeldBlock(key, firstActive, duration, sources);
         }
         catch (const std::invalid_argument& error)
         {
@@ -413,17 +414,17 @@ namespace MWWorld
         }
     }
 
-    bool World::cancelOblivionHeldBlock(const Ptr& actor)
+    bool World::Game::cancelHeldBlock(World& gameWorld, const Ptr& actor)
     {
-        if (!MWMechanics::combatService(*this) || actor.isEmpty()) return false;
-        const auto key = actor == getPlayerPtr() ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        const auto* state = MWMechanics::combatService(*this)->findMeleeState(key);
+        if (!MWMechanics::combatService(gameWorld) || actor.isEmpty()) return false;
+        const auto key = actor == gameWorld.getPlayerPtr() ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
+        const auto* state = MWMechanics::combatService(gameWorld)->findMeleeState(key);
         if (!state) return true;
         const auto resident = [](const auto& cache) {
             return std::any_of(cache.begin(), cache.end(), [](const auto& entry) { return entry.resident(); });
         };
         if (!resident(state->mHeldBlocks) && (!state->mFirstPerson || !resident(state->mFirstPerson->mHeldBlocks))) return true;
-        auto* animation = const_cast<MWRender::Animation*>(static_cast<const World&>(*this).getAnimation(actor));
+        auto* animation = const_cast<MWRender::Animation*>(static_cast<const World&>(gameWorld).getAnimation(actor));
         if (!animation) return false;
         auto* first = animation->getPlaybackPeer();
         const auto* root = animation->getObjectRoot();
@@ -446,10 +447,10 @@ namespace MWWorld
                 if (!first) return false;
                 append(*first, state->mFirstPerson->mHeldBlocks, true);
             }
-            if (static_cast<const World&>(*this).getAnimation(actor) != animation
+            if (static_cast<const World&>(gameWorld).getAnimation(actor) != animation
                 || animation->getObjectRoot() != root || animation->getPlaybackPeer() != first
                 || (first && first->getObjectRoot() != firstRoot)) return false;
-            return MWMechanics::combatService(*this)->cancelResidentHeldBlocks(key, sources);
+            return MWMechanics::combatService(gameWorld)->cancelResidentHeldBlocks(key, sources);
         }
         catch (const std::invalid_argument& error)
         {
@@ -458,17 +459,17 @@ namespace MWWorld
         }
     }
 
-    bool World::releaseOblivionCounterBlock(const Ptr& actor, std::string_view heldGroup)
+    bool World::Game::releaseCounterBlock(World& gameWorld, const Ptr& actor, std::string_view heldGroup)
     {
-        if (!MWMechanics::combatService(*this) || actor.isEmpty() || heldGroup.empty()) return false;
-        const bool player = actor == getPlayerPtr();
+        if (!MWMechanics::combatService(gameWorld) || actor.isEmpty() || heldGroup.empty()) return false;
+        const bool player = actor == gameWorld.getPlayerPtr();
         if (!player && actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4) return false;
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        const auto* state = MWMechanics::combatService(*this)->findMeleeState(key);
+        const auto* state = MWMechanics::combatService(gameWorld)->findMeleeState(key);
         if (!state || !state->mStrike || state->mStrike->mKind != ESM4::MeleeStrikeKind::Counter
-            || !state->mStrike->mContactCommitted || MWMechanics::combatService(*this)->getProcessAction(key) != 6)
+            || !state->mStrike->mContactCommitted || MWMechanics::combatService(gameWorld)->getProcessAction(key) != 6)
             return false;
-        auto* animation = const_cast<MWRender::Animation*>(static_cast<const World&>(*this).getAnimation(actor));
+        auto* animation = const_cast<MWRender::Animation*>(static_cast<const World&>(gameWorld).getAnimation(actor));
         if (!animation) return false;
         auto* first = player ? animation->getPlaybackPeer() : nullptr;
         if (player && (!first || !state->mFirstPerson || !state->mFirstPerson->mStrike)) return false;
@@ -490,10 +491,10 @@ namespace MWWorld
                 result.validate();
                 return result;
             };
-            const auto body = sample(*animation, MWMechanics::combatService(*this)->animationClock(key));
+            const auto body = sample(*animation, MWMechanics::combatService(gameWorld)->animationClock(key));
             std::optional<MWMechanics::OblivionMeleeSlot1Source> mirror;
             if (player) mirror = sample(*first, state->mFirstPerson->mClock);
-            const bool firstActive = player && isFirstPerson();
+            const bool firstActive = player && gameWorld.isFirstPerson();
             // Original5F4AE0 uses the active view's unsigned blend-frame byte,
             // or the reviewed fAnimationDefaultBlend:General INI default .1.
             const auto frames = firstActive ? mirror->mBlendFrames : body.mBlendFrames;
@@ -501,11 +502,11 @@ namespace MWWorld
             std::optional<ESM4::RuntimeRetiringMeleeSequence> bodyHeld, firstHeld;
             if (!firstActive) bodyHeld = body.retire(cause, duration);
             if (player) firstHeld = mirror->retire(cause, duration);
-            if (static_cast<const World&>(*this).getAnimation(actor) != animation
+            if (static_cast<const World&>(gameWorld).getAnimation(actor) != animation
                 || animation->getObjectRoot() != root || animation->getPlaybackPeer() != first
                 || (first && first->getObjectRoot() != firstRoot))
                 return false;
-            return MWMechanics::combatService(*this)->releaseCounterBlock(key, firstActive, bodyHeld, firstHeld);
+            return MWMechanics::combatService(gameWorld)->releaseCounterBlock(key, firstActive, bodyHeld, firstHeld);
         }
         catch (const std::invalid_argument& error)
         {
@@ -515,7 +516,7 @@ namespace MWWorld
         }
     }
 
-    bool World::prepareOblivionContactReaction(std::uint64_t id, const Ptr& actor,
+    bool World::Game::prepareContactReaction(World& gameWorld, std::uint64_t id, const Ptr& actor,
         ESM4::MeleeReactionKind kind, bool attacking, MWMechanics::OblivionPhysicalContactDeltas& deltas)
     {
         auto& requested = attacking ? deltas.mAttackerReaction : deltas.mVictimReaction;
@@ -525,18 +526,18 @@ namespace MWWorld
         auto& firstSlot0 = attacking ? deltas.mAttackerFirstPersonSlot0Source : deltas.mVictimFirstPersonSlot0Source;
         if (kind != ESM4::MeleeReactionKind::BlockHit && kind != ESM4::MeleeReactionKind::Recoil
             && kind != ESM4::MeleeReactionKind::Stagger) return false;
-        if (!MWMechanics::combatService(*this) || actor.isEmpty()) return false;
-        const bool player = actor == getPlayerPtr();
+        if (!MWMechanics::combatService(gameWorld) || actor.isEmpty()) return false;
+        const bool player = actor == gameWorld.getPlayerPtr();
         if ((!player && actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4)
             || requested || retiring || firstPerson || slot0 || firstSlot0)
             return false;
-        auto* animation = const_cast<MWRender::Animation*>(static_cast<const World&>(*this).getAnimation(actor));
+        auto* animation = const_cast<MWRender::Animation*>(static_cast<const World&>(gameWorld).getAnimation(actor));
         // Native group resolution can fail without suppressing the numerical
         // block consequence. A rendererless world has no live AnimData.
         if (!animation) return true;
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        const auto* values = MWMechanics::combatService(*this)->findActorValues(key);
-        const auto* life = MWMechanics::combatService(*this)->findActorLife(key);
+        const auto* values = MWMechanics::combatService(gameWorld)->findActorValues(key);
+        const auto* life = MWMechanics::combatService(gameWorld)->findActorLife(key);
         if (!values || !life) return false;
         if (values->mProcess != ESM4::ActorValueProcess::Active || !values->mProcessAction
             || values->mProcessAction == 8 || life->mPhase != ESM4::ActorLifePhase::Alive)
@@ -548,7 +549,7 @@ namespace MWWorld
             // as its input/controller path after contact authority validation.
             const bool weaponDrawn = player
                 ? actor.getClass().getCreatureStats(actor).getDrawState() == MWMechanics::DrawState::Weapon
-                : captureOblivionActorDrawState(actor) == ESM4::ActorDrawState::Weapon;
+                : MWWorld::Game::captureActorDrawState(gameWorld, actor) == ESM4::ActorDrawState::Weapon;
             if (!weaponDrawn && kind != ESM4::MeleeReactionKind::Stagger) return false;
             auto& inventory = actor.getClass().getInventoryStore(actor);
             ESM4::NativeNpcBlockHitGroupInput groupInput;
@@ -567,12 +568,12 @@ namespace MWWorld
             Ptr projectedRight = !removed && right != inventory.end() ? *right : Ptr{};
             if (removed && std::any_of(deltas.mDisarms.begin(), deltas.mDisarms.end(),
                     [&](const auto& request) { return request.mOwner == actor; }))
-                projectedRight = MWMechanics::selectOblivionDisarmReplacement(*this, actor, *right);
+                projectedRight = MWMechanics::selectOblivionDisarmReplacement(gameWorld, actor, *right);
             if (!projectedRight.isEmpty() && projectedRight.getType() == ESM::REC_WEAP)
             {
-                const auto item = OblivionProfileServices::nativeItemId(mStore, projectedRight.getCellRef().getRefId());
+                const auto item = OblivionProfileServices::nativeItemId(gameWorld.mStore, projectedRight.getCellRef().getRefId());
                 const auto* form = item.getIf<ESM::FormId>();
-                const auto* weapon = form ? mStore.get<ESM4::Weapon>().search(*form) : nullptr;
+                const auto* weapon = form ? gameWorld.mStore.get<ESM4::Weapon>().search(*form) : nullptr;
                 if (!weapon || weapon->mData.type > 5) return false;
                 groupInput.mWeaponType = static_cast<std::uint8_t>(weapon->mData.type);
             }
@@ -580,8 +581,8 @@ namespace MWWorld
             if (const auto left = inventory.getSlot(InventoryStore::Slot_CarriedLeft);
                 kind == ESM4::MeleeReactionKind::BlockHit && left != inventory.end() && left->getType() == ESM::REC_ARMO)
                 groupInput.mShield = true;
-            groupInput.mMovementFlags = static_cast<std::uint16_t>((isSwimming(actor) ? 0x800 : 0)
-                | (isFlying(actor) ? 0x2000 : 0)
+            groupInput.mMovementFlags = static_cast<std::uint16_t>((gameWorld.isSwimming(actor) ? 0x800 : 0)
+                | (gameWorld.isFlying(actor) ? 0x2000 : 0)
                 | (actor.getClass().getCreatureStats(actor).getStance(MWMechanics::CreatureStats::Stance_Sneak) ? 0x400 : 0));
             const auto& catalog = animation->getNativeReactionCatalog();
             std::vector<std::uint16_t> available;
@@ -619,7 +620,7 @@ namespace MWWorld
                 auto* first = animation->getPlaybackPeer();
                 if (!first) return false;
                 const auto& firstCatalog = first->getNativeReactionCatalog();
-                const auto& activeCatalog = isFirstPerson() ? firstCatalog : catalog;
+                const auto& activeCatalog = gameWorld.isFirstPerson() ? firstCatalog : catalog;
                 std::vector<std::uint16_t> activeAvailable;
                 for (const auto& item : activeCatalog) activeAvailable.push_back(item.mNativeGroup);
                 const auto selected = ESM4::resolveNativeReactionSequenceGroup(
@@ -648,15 +649,15 @@ namespace MWWorld
                     return count == 1 ? ESM4::NativeSequenceCollection::Single : ESM4::NativeSequenceCollection::Multiple;
                 };
                 auto random = deltas.mRandomTransition;
-                const auto selection = ESM4::selectNativePlayerReactionResources(isFirstPerson(),
+                const auto selection = ESM4::selectNativePlayerReactionResources(gameWorld.isFirstPerson(),
                     {collection(bodyNames.size()), bodyNames}, {collection(firstNames.size()), firstNames},
-                    random ? random->mNextState : MWMechanics::combatService(*this)->combatRandomState());
+                    random ? random->mNextState : MWMechanics::combatService(gameWorld)->combatRandomState());
                 if (selection.mDraws)
                 {
-                    random = MWMechanics::combatService(*this)->prepareCombatRandom((random ? random->mDraws : 0) + selection.mDraws);
+                    random = MWMechanics::combatService(gameWorld)->prepareCombatRandom((random ? random->mDraws : 0) + selection.mDraws);
                     if (random->mNextState != selection.mNextState) return false;
                 }
-                const auto* previous = MWMechanics::combatService(*this)->findMeleeState(key);
+                const auto* previous = MWMechanics::combatService(gameWorld)->findMeleeState(key);
                 if (previous && previous->mStrike && (!previous->mFirstPerson || !previous->mFirstPerson->mStrike))
                     return false; // The old save did not retain first-person strike history.
                 if (previous && ((previous->mReaction
@@ -700,10 +701,10 @@ namespace MWWorld
                 std::optional<ESM4::RuntimeRetiringMeleeSequence> bodyOutgoing, firstOutgoing;
                 std::optional<MWMechanics::OblivionMeleeSlot0Source> bodyAdopted, firstAdopted;
                 const float clock = previous && previous->mFirstPerson ? previous->mFirstPerson->mClock
-                    : MWMechanics::combatService(*this)->animationClock(key);
+                    : MWMechanics::combatService(gameWorld)->animationClock(key);
                 auto body = kind == ESM4::MeleeReactionKind::Stagger
                     ? prepareStaggerView(*animation, bodyEntry->mGroups[selection.mBodyIndex],
-                        MWMechanics::combatService(*this)->animationClock(key), bodyAdopted, bodyOutgoing)
+                        MWMechanics::combatService(gameWorld)->animationClock(key), bodyAdopted, bodyOutgoing)
                     : prepareView(*animation, bodyEntry->mGroups[selection.mBodyIndex],
                         MWMechanics::oblivionMeleeSlot3Source(previous), bodyOutgoing);
                 auto mirror = kind == ESM4::MeleeReactionKind::Stagger
@@ -753,7 +754,7 @@ namespace MWWorld
             // resource promotes the freshly constructed cache to Multiple.
             if (kind == ESM4::MeleeReactionKind::BlockHit && entry->mGroups.size() != 1) return false;
             auto random = deltas.mRandomTransition;
-            const auto randomState = random ? random->mNextState : MWMechanics::combatService(*this)->combatRandomState();
+            const auto randomState = random ? random->mNextState : MWMechanics::combatService(gameWorld)->combatRandomState();
             const auto collection = entry->mGroups.size() == 1 ? ESM4::NativeSequenceCollection::Single
                 : ESM4::NativeSequenceCollection::Multiple;
             const auto count = static_cast<std::uint32_t>(entry->mGroups.size());
@@ -766,7 +767,7 @@ namespace MWWorld
             if (extraDraws)
             {
                 const auto draws = (random ? random->mDraws : 0) + extraDraws;
-                random = MWMechanics::combatService(*this)->prepareCombatRandom(draws);
+                random = MWMechanics::combatService(gameWorld)->prepareCombatRandom(draws);
                 if (random->mNextState != playback.mNextState) return false;
             }
             const std::string group = entry->mGroups[playback.mIndex];
@@ -784,7 +785,7 @@ namespace MWWorld
             {
                 std::optional<MWMechanics::OblivionMeleeSlot0Source> adopted;
                 std::optional<ESM4::RuntimeRetiringMeleeSequence> outgoing;
-                auto result = prepareStaggerView(*animation, group, MWMechanics::combatService(*this)->animationClock(key), adopted, outgoing);
+                auto result = prepareStaggerView(*animation, group, MWMechanics::combatService(gameWorld)->animationClock(key), adopted, outgoing);
                 requested = std::move(result);
                 retiring = std::move(outgoing);
                 slot0 = std::move(adopted);
@@ -795,7 +796,7 @@ namespace MWWorld
             const auto* source = animation->getControllerSequenceMetadata(group);
             if (!source || source->mWeight != 1) return false;
             ESM4::RuntimeMeleeReaction reaction{id, kind, group};
-            const auto* previous = MWMechanics::combatService(*this)->findMeleeState(key);
+            const auto* previous = MWMechanics::combatService(gameWorld)->findMeleeState(key);
             if (previous && std::any_of(previous->mRetiringSequences.begin(), previous->mRetiringSequences.end(),
                     [&](const auto& sequence) { return sequence.mAnimationGroup == group; }))
                 return false;
@@ -841,7 +842,7 @@ namespace MWWorld
                 reaction.mSequenceTiming.mEasing = true;
                 reaction.mSequenceTiming.mEaseEnd = duration;
             }
-            else if (mRendering->nativeReactionIntersectsFrustum(*animation))
+            else if (gameWorld.mRendering->nativeReactionIntersectsFrustum(*animation))
             {
                 reaction.mPoseSnapshot = animation->captureNativeSequencePose(group, 0);
                 if (!reaction.mPoseSnapshot) return false;
@@ -943,7 +944,7 @@ namespace MWWorld
             || MWMechanics::combatService(world) != mData->mCombat || world.mPlayer.get() != mData->mPlayer
             || world.mPhysics.get() != mData->mPhysics || world.mWorldScene.get() != mData->mScene)
             return nullptr;
-        return world.prepareOblivionPhysicalContactImpl(mData->mId, mData->mAttacker, mData->mVictim,
+        return MWWorld::Game::preparePhysicalContactImpl(world, mData->mId, mData->mAttacker, mData->mVictim,
             deltas, blockHit, attackerRecoil, this);
     }
 
@@ -970,7 +971,7 @@ namespace MWWorld
         MWMechanics::OblivionPhysicalContactDeltas effect;
         effect.mVictimPhysicalHit = ESM4::RuntimePhysicalHit{mData->mId,
             {position.pos[0], position.pos[1], position.pos[2]}, force, world.getTimeStamp().getHour(), false};
-        return world.prepareOblivionPhysicalContactImpl(mData->mId, mData->mAttacker, mData->mVictim,
+        return MWWorld::Game::preparePhysicalContactImpl(world, mData->mId, mData->mAttacker, mData->mVictim,
             effect, false, false, this, false, true);
     }
 
@@ -1008,7 +1009,7 @@ namespace MWWorld
         // once on commit, without consulting unreachable caster-power inputs.
         auto resolved = deltas;
         resolved.mVictimDefaultParalysisPower = power;
-        return world.prepareOblivionPhysicalContactImpl(mData->mId, mData->mAttacker, victim,
+        return MWWorld::Game::preparePhysicalContactImpl(world, mData->mId, mData->mAttacker, victim,
             resolved, blockHit, attackerRecoil, this, beforeSpeech);
     }
 
@@ -1069,39 +1070,39 @@ namespace MWWorld
         }
     }
 
-    void World::validateOblivionContactDisarms(const MWMechanics::OblivionPhysicalContactDeltas& deltas) const
+    void World::Game::validateContactDisarms(const World& gameWorld, const MWMechanics::OblivionPhysicalContactDeltas& deltas)
     {
         std::set<Ptr> owners;
         for (const auto& request : deltas.mDisarms)
         {
             if (request.mOwner.isEmpty() || request.mItem.isEmpty()
-                || (request.mOwner != getPlayerConstPtr() && request.mOwner.getType() != ESM::REC_NPC_4
+                || (request.mOwner != gameWorld.getPlayerConstPtr() && request.mOwner.getType() != ESM::REC_NPC_4
                     && request.mOwner.getType() != ESM::REC_CREA4)
                 || request.mItem.getType() != ESM::REC_WEAP || !owners.insert(request.mOwner).second)
                 throw std::invalid_argument("native disarm requires distinct native actor weapon owners");
-            const auto id = OblivionProfileServices::nativeItemId(mStore, request.mItem.getCellRef().getRefId());
+            const auto id = OblivionProfileServices::nativeItemId(gameWorld.mStore, request.mItem.getCellRef().getRefId());
             const auto* form = id.getIf<ESM::FormId>();
-            const auto* weapon = form ? mStore.get<ESM4::Weapon>().search(*form) : nullptr;
+            const auto* weapon = form ? gameWorld.mStore.get<ESM4::Weapon>().search(*form) : nullptr;
             if (!weapon || (weapon->mFlags & ESM4::Rec_Persistent))
                 throw std::invalid_argument("native disarm cannot drop an unresolved or quest weapon");
             (void)disarmConditionAfterWear(deltas, request);
         }
     }
 
-    std::unique_ptr<World::PreparedOblivionPhysicalContact> World::prepareOblivionPhysicalContact(
+    std::unique_ptr<World::PreparedOblivionPhysicalContact> World::Game::preparePhysicalContact(World& gameWorld,
         std::uint64_t id, const Ptr& attacker, const Ptr& victim,
         const MWMechanics::OblivionPhysicalContactDeltas& deltas, bool blockHit, bool attackerRecoil)
     {
-        return prepareOblivionPhysicalContactImpl(id, attacker, victim, deltas, blockHit, attackerRecoil, nullptr);
+        return MWWorld::Game::preparePhysicalContactImpl(gameWorld, id, attacker, victim, deltas, blockHit, attackerRecoil, nullptr);
     }
 
-    std::unique_ptr<World::PreparedOblivionPhysicalContact> World::prepareOblivionPhysicalContactImpl(
+    std::unique_ptr<World::PreparedOblivionPhysicalContact> World::Game::preparePhysicalContactImpl(World& gameWorld,
         std::uint64_t id, const Ptr& attacker, const Ptr& victim,
         const MWMechanics::OblivionPhysicalContactDeltas& deltas, bool blockHit, bool attackerRecoil,
         PreparedOblivionPhysicalContact* previous, bool preSpeechParalysis, bool preSpeechPhysicalHit)
     {
-        validateOblivionContactDisarms(deltas);
-        auto contact = prepareOblivionPhysicalContactResources(id, attacker, victim, deltas,
+        MWWorld::Game::validateContactDisarms(gameWorld, deltas);
+        auto contact = MWWorld::Game::preparePhysicalContactResources(gameWorld, id, attacker, victim, deltas,
             blockHit, attackerRecoil, previous, preSpeechParalysis, preSpeechPhysicalHit);
         if (!contact) return nullptr;
         // Defensive mastery can select a disarm while resources are prepared.
@@ -1109,41 +1110,41 @@ namespace MWWorld
         // Counter request before any contact or RNG state can publish.
         auto resolved = deltas;
         resolved.mDisarms = contact->mData->mResolvedDisarms;
-        validateOblivionContactDisarms(resolved);
+        MWWorld::Game::validateContactDisarms(gameWorld, resolved);
         std::vector<EquippedWeaponDrop> drops;
         for (const auto& change : deltas.mConditionChanges)
             if (change.mBreakDisposition == MWMechanics::OblivionWeaponBreakDisposition::Drop)
             {
-                if (!mRendering || !mPhysics) return nullptr;
-                auto* animation = dynamic_cast<MWRender::ESM4EquipmentAnimation*>(mRendering->getAnimation(change.mOwner));
+                if (!gameWorld.mRendering || !gameWorld.mPhysics) return nullptr;
+                auto* animation = dynamic_cast<MWRender::ESM4EquipmentAnimation*>(gameWorld.mRendering->getAnimation(change.mOwner));
                 if (!animation) return nullptr;
                 drops.push_back({change.mOwner, change.mItem, *animation, change.mCondition, false,
                     contactEnchantmentChargeAfter(deltas, change.mOwner, change.mItem)});
             }
         for (const auto& disarm : resolved.mDisarms)
         {
-            if (!mRendering || !mPhysics) return nullptr;
-            auto* animation = mRendering->getAnimation(disarm.mOwner);
+            if (!gameWorld.mRendering || !gameWorld.mPhysics) return nullptr;
+            auto* animation = gameWorld.mRendering->getAnimation(disarm.mOwner);
             if (!animation) return nullptr;
             drops.push_back({disarm.mOwner, disarm.mItem, *animation, disarmConditionAfterWear(resolved, disarm), true,
                 contactEnchantmentChargeAfter(resolved, disarm.mOwner, disarm.mItem)});
         }
         if (!drops.empty())
-            contact->mData->mDrops = prepareEquippedWeaponDrops(*this, mRendering->getObjects(), *mPhysics, drops);
+            contact->mData->mDrops = prepareEquippedWeaponDrops(gameWorld, gameWorld.mRendering->getObjects(), *gameWorld.mPhysics, drops);
         return contact;
     }
 
-    std::unique_ptr<World::PreparedOblivionPhysicalContact> World::prepareOblivionPhysicalContactWithWeaponDrops(
+    std::unique_ptr<World::PreparedOblivionPhysicalContact> World::Game::preparePhysicalContactWithWeaponDrops(World& gameWorld,
         std::uint64_t id, const Ptr& attacker, const Ptr& victim,
         const MWMechanics::OblivionPhysicalContactDeltas& deltas, MWRender::Objects& objects,
         MWPhysics::PhysicsSystem& physics, std::span<const EquippedWeaponDrop> drops)
     {
-        validateOblivionContactDisarms(deltas);
-        auto contact = prepareOblivionPhysicalContactResources(id, attacker, victim, deltas);
+        MWWorld::Game::validateContactDisarms(gameWorld, deltas);
+        auto contact = MWWorld::Game::preparePhysicalContactResources(gameWorld, id, attacker, victim, deltas);
         if (!contact) return nullptr;
         auto resolved = deltas;
         resolved.mDisarms = contact->mData->mResolvedDisarms;
-        validateOblivionContactDisarms(resolved);
+        MWWorld::Game::validateContactDisarms(gameWorld, resolved);
         std::size_t expected = 0;
         for (const auto& change : deltas.mConditionChanges)
             if (change.mBreakDisposition == MWMechanics::OblivionWeaponBreakDisposition::Drop)
@@ -1154,7 +1155,7 @@ namespace MWWorld
                         && drop.mConditionAfterWear == std::optional<float>(0.f) && !drop.mUseDefaultPlacement
                         && drop.mEnchantmentChargeAfter == contactEnchantmentChargeAfter(deltas, change.mOwner, change.mItem);
                 });
-                if (change.mCondition != 0 || change.mOwner.isEmpty() || change.mOwner == getPlayerPtr()
+                if (change.mCondition != 0 || change.mOwner.isEmpty() || change.mOwner == gameWorld.getPlayerPtr()
                     || (change.mOwner.getType() != ESM::REC_NPC_4 && change.mOwner.getType() != ESM::REC_CREA4) || count != 1)
                     throw std::invalid_argument("native contact drop requires one matching broken actor weapon");
             }
@@ -1171,24 +1172,24 @@ namespace MWWorld
         }
         if (expected == 0 || expected != drops.size())
             throw std::invalid_argument("native contact drop requests do not match contact dispositions");
-        contact->mData->mDrops = prepareEquippedWeaponDrops(*this, objects, physics, drops);
+        contact->mData->mDrops = prepareEquippedWeaponDrops(gameWorld, objects, physics, drops);
         return contact;
     }
 
-    std::unique_ptr<World::PreparedOblivionPhysicalContact> World::prepareOblivionPhysicalContactResources(
+    std::unique_ptr<World::PreparedOblivionPhysicalContact> World::Game::preparePhysicalContactResources(World& gameWorld,
         std::uint64_t id, const Ptr& attacker, const Ptr& victim,
         const MWMechanics::OblivionPhysicalContactDeltas& deltas, bool blockHit, bool attackerRecoil,
         PreparedOblivionPhysicalContact* previous, bool preSpeechParalysis, bool preSpeechPhysicalHit)
     {
-        if (!MWMechanics::combatService(*this) || attacker.isEmpty())
+        if (!MWMechanics::combatService(gameWorld) || attacker.isEmpty())
             return nullptr;
-        const bool player = attacker == getPlayerPtr();
+        const bool player = attacker == gameWorld.getPlayerPtr();
         if (!player && attacker.getType() != ESM::REC_NPC_4 && attacker.getType() != ESM::REC_CREA4)
             return nullptr;
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : attacker.getCellRef().getFormKey();
-        if (!previous && !MWMechanics::combatService(*this)->isActionPending(id, key))
+        if (!previous && !MWMechanics::combatService(gameWorld)->isActionPending(id, key))
             return nullptr;
-        if (!victim.isEmpty() && victim != getPlayerPtr()
+        if (!victim.isEmpty() && victim != gameWorld.getPlayerPtr()
             && victim.getType() != ESM::REC_NPC_4 && victim.getType() != ESM::REC_CREA4)
             return nullptr;
         if (attackerRecoil && ((!blockHit && !previous)
@@ -1196,21 +1197,21 @@ namespace MWWorld
             return nullptr;
         const bool essential = !victim.isEmpty() && victim.getClass().isEssential(victim);
         const auto recovery = essential
-            ? resolveOblivionEssentialRecoverySettings(mStore) : ESM4::EssentialRecoverySettings{};
-        if (blockHit && (victim.isEmpty() || (victim != getPlayerPtr()
+            ? resolveOblivionEssentialRecoverySettings(gameWorld.mStore) : ESM4::EssentialRecoverySettings{};
+        if (blockHit && (victim.isEmpty() || (victim != gameWorld.getPlayerPtr()
                 && victim.getType() != ESM::REC_NPC_4 && victim.getType() != ESM::REC_CREA4)))
             return nullptr;
         auto preparedDeltas = deltas;
         std::optional<std::string> contractedDisease;
-        const auto* strike = MWMechanics::combatService(*this)->findMeleeState(key);
-        if (!previous && victim == getPlayerPtr() && attacker.getType() == ESM::REC_CREA4
-            && hasOblivionBaseCombatPackage(key).value_or(false) && strike && strike->mStrike
+        const auto* strike = MWMechanics::combatService(gameWorld)->findMeleeState(key);
+        if (!previous && victim == gameWorld.getPlayerPtr() && attacker.getType() == ESM::REC_CREA4
+            && MWWorld::Game::hasBaseCombatPackage(gameWorld, key).value_or(false) && strike && strike->mStrike
             && strike->mStrike->mActionId == id && strike->mStrike->mWeaponBase.isNull())
         {
-            const auto* carrier = MWMechanics::combatService(*this)->findActorValues(key);
+            const auto* carrier = MWMechanics::combatService(gameWorld)->findActorValues(key);
             if (carrier && carrier->mLeveledContactSpells && !carrier->mLeveledContactSpells->empty())
             {
-                const auto sources = resolveOblivionCreatureContactSpellSources(mStore, carrier->mBase);
+                const auto sources = resolveOblivionCreatureContactSpellSources(gameWorld.mStore, carrier->mBase);
                 if (!sources) return nullptr;
                 for (const auto& selected : *carrier->mLeveledContactSpells)
                     if (std::none_of(sources->begin(), sources->end(), [&](const auto& source) {
@@ -1219,14 +1220,14 @@ namespace MWWorld
                         throw std::invalid_argument("native contact carrier lost its selected spell source");
                 const auto& spell = carrier->mLeveledContactSpells->back();
                 const std::array requested{spell};
-                const auto disease = resolveOblivionPassiveAbilityInputs(mStore, requested).front();
+                const auto disease = resolveOblivionPassiveAbilityInputs(gameWorld.mStore, requested).front();
                 std::vector<const ESM4::GameSetting*> settings;
                 std::set<ESM::FormId> seen;
                 std::string message = "You have contracted %s.";
-                for (const auto& setting : mStore.get<ESM4::GameSetting>())
+                for (const auto& setting : gameWorld.mStore.get<ESM4::GameSetting>())
                     if (seen.insert(setting.mId).second)
                     {
-                        const auto* winning = mStore.get<ESM4::GameSetting>().search(setting.mId);
+                        const auto* winning = gameWorld.mStore.get<ESM4::GameSetting>().search(setting.mId);
                         settings.push_back(winning);
                         if (Misc::StringUtils::ciEqual(winning->mEditorId, "sContractedDisease"))
                         {
@@ -1241,21 +1242,21 @@ namespace MWWorld
                 // ownership and once-only RNG publication are preserved; an
                 // identical original random sequence is not claimed.
                 const auto state = preparedDeltas.mRandomTransition
-                    ? preparedDeltas.mRandomTransition->mNextState : MWMechanics::combatService(*this)->combatRandomState();
+                    ? preparedDeltas.mRandomTransition->mNextState : MWMechanics::combatService(gameWorld)->combatRandomState();
                 const auto draw = ESM4::combatRandomDraw(state);
                 const auto draws = preparedDeltas.mRandomTransition ? preparedDeltas.mRandomTransition->mDraws + 1 : 1;
                 preparedDeltas.mRandomTransition = MWMechanics::OblivionCombatRandomTransition{
-                    MWMechanics::combatService(*this)->combatRandomState(), draw.mNextState, draws};
-                const auto* receiving = MWMechanics::combatService(*this)->findActorValues(ESM::FormKey::dynamic("player", 1));
+                    MWMechanics::combatService(gameWorld)->combatRandomState(), draw.mNextState, draws};
+                const auto* receiving = MWMechanics::combatService(gameWorld)->findActorValues(ESM::FormKey::dynamic("player", 1));
                 if (!receiving || !receiving->mPassiveAbilities) return nullptr;
-                if (ESM4::diseaseTransferSucceeds(MWMechanics::combatService(*this)->getPlayerIntegerValue(63),
+                if (ESM4::diseaseTransferSucceeds(MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(63),
                         policy.mBase, policy.mMultiplier, draw.mValue % 100)
                     && std::none_of(receiving->mPassiveAbilities->begin(), receiving->mPassiveAbilities->end(),
                         [&](const auto& owned) { return owned.mSpell == spell; }))
                 {
                     if (!MWBase::Environment::get().getWindowManagerOrNull()) return nullptr;
                     preparedDeltas.mVictimDisease = std::make_shared<const ESM4::PassiveAbilityInput>(disease);
-                    const auto* definition = mStore.search<ESM4::Spell>(spell);
+                    const auto* definition = gameWorld.mStore.search<ESM4::Spell>(spell);
                     contractedDisease = Misc::StringUtils::format(message, definition->mFullName);
                 }
             }
@@ -1263,15 +1264,15 @@ namespace MWWorld
         const auto prepareHeldCancellation = [&](const Ptr& actor, const auto& request, auto& sources) {
             if (!request || (request->mKind != ESM4::MeleeReactionKind::Recoil
                     && request->mKind != ESM4::MeleeReactionKind::Stagger) || !sources.empty()) return true;
-            const auto heldActor = actor == getPlayerPtr() ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-            const auto* state = MWMechanics::combatService(*this)->findMeleeState(heldActor);
+            const auto heldActor = actor == gameWorld.getPlayerPtr() ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
+            const auto* state = MWMechanics::combatService(gameWorld)->findMeleeState(heldActor);
             if (!state) return true;
             const auto hasResident = [](const auto& held) {
                 return std::any_of(held.begin(), held.end(), [](const auto& entry) { return entry.resident(); });
             };
             if (!hasResident(state->mHeldBlocks)
                 && (!state->mFirstPerson || !hasResident(state->mFirstPerson->mHeldBlocks))) return true;
-            auto* animation = const_cast<MWRender::Animation*>(static_cast<const World&>(*this).getAnimation(actor));
+            auto* animation = const_cast<MWRender::Animation*>(static_cast<const World&>(gameWorld).getAnimation(actor));
             if (!animation) return false;
             const auto append = [&](MWRender::Animation& view, const auto& held, bool first) {
                 for (const auto& entry : held)
@@ -1302,7 +1303,7 @@ namespace MWWorld
                      {victim, &preparedDeltas.mVictimHeldEquipment}}})
             {
                 if (owner.isEmpty() || *packet) continue;
-                const auto heldActor = owner == getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
+                const auto heldActor = owner == gameWorld.getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
                     : owner.getCellRef().getFormKey();
                 const bool requested = std::any_of(preparedDeltas.mConditionChanges.begin(),
                     preparedDeltas.mConditionChanges.end(), [&](const auto& change) {
@@ -1312,18 +1313,18 @@ namespace MWWorld
                     }) || std::any_of(preparedDeltas.mDisarms.begin(), preparedDeltas.mDisarms.end(),
                         [&](const auto& disarm) { return disarm.mOwner == owner; });
                 if (!requested) continue;
-                if (owner == getPlayerPtr() && getGodModeState()) continue;
-                const auto* state = MWMechanics::combatService(*this)->findMeleeState(heldActor);
+                if (owner == gameWorld.getPlayerPtr() && gameWorld.getGodModeState()) continue;
+                const auto* state = MWMechanics::combatService(gameWorld)->findMeleeState(heldActor);
                 const auto resident = [](const auto& held) {
                     return std::any_of(held.begin(), held.end(), [](const auto& entry) { return entry.resident(); });
                 };
                 if (!state || (!resident(state->mHeldBlocks)
                         && (!state->mFirstPerson || !resident(state->mFirstPerson->mHeldBlocks)))) continue;
-                if (MWMechanics::combatService(*this)->getProcessAction(heldActor) != 6) continue;
-                auto* animation = const_cast<MWRender::Animation*>(static_cast<const World&>(*this).getAnimation(owner));
+                if (MWMechanics::combatService(gameWorld)->getProcessAction(heldActor) != 6) continue;
+                auto* animation = const_cast<MWRender::Animation*>(static_cast<const World&>(gameWorld).getAnimation(owner));
                 if (!animation || !animation->getObjectRoot()) return false;
                 MWMechanics::OblivionHeldBlockEquipmentSources prepared;
-                prepared.mFirstPersonActive = owner == getPlayerPtr() && isFirstPerson();
+                prepared.mFirstPersonActive = owner == gameWorld.getPlayerPtr() && gameWorld.isFirstPerson();
                 const auto append = [&](MWRender::Animation& view, const auto& held, bool first) {
                     for (const auto& entry : held)
                         if (entry.resident())
@@ -1353,31 +1354,31 @@ namespace MWWorld
                 preparedDeltas.mVictimReaction, preparedDeltas.mVictimHeldSources))) return nullptr;
         if (!prepareHeldEquipment()) return nullptr;
         const auto prepare = [&] {
-            const auto base = resolveOblivionPlayerDynamicBaseSettings(mStore);
+            const auto base = resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore);
             if (preSpeechPhysicalHit)
             {
                 if (!previous || !preparedDeltas.mVictimPhysicalHit)
                     throw std::logic_error("pre-speech physical hit requires its committed Backward prefix");
                 const auto& hit = *preparedDeltas.mVictimPhysicalHit;
                 return previous->mData->mContact->preparePreSpeechPhysicalHit(hit.mSourcePosition,
-                    hit.mForce, hit.mStartedHour, mPlayer.get(), base, getGodModeState());
+                    hit.mForce, hit.mStartedHour, gameWorld.mPlayer.get(), base, gameWorld.getGodModeState());
             }
             if (preSpeechParalysis)
             {
                 if (!previous || !preparedDeltas.mVictimDefaultParalysisPower)
                     throw std::logic_error("pre-speech paralysis requires its committed forward-power prefix");
                 return previous->mData->mContact->preparePreSpeechParalysis(
-                    *preparedDeltas.mVictimDefaultParalysisPower, mPlayer.get(), base, getGodModeState());
+                    *preparedDeltas.mVictimDefaultParalysisPower, gameWorld.mPlayer.get(), base, gameWorld.getGodModeState());
             }
-            return previous ? previous->mData->mContact->prepareContinuation(preparedDeltas, mPlayer.get(), base,
-                                  getGodModeState())
-                            : MWMechanics::combatService(*this)->preparePhysicalContact(id, attacker, victim, preparedDeltas, mPlayer.get(),
-                                  essential, recovery, base, getGodModeState());
+            return previous ? previous->mData->mContact->prepareContinuation(preparedDeltas, gameWorld.mPlayer.get(), base,
+                                  gameWorld.getGodModeState())
+                            : MWMechanics::combatService(gameWorld)->preparePhysicalContact(id, attacker, victim, preparedDeltas, gameWorld.mPlayer.get(),
+                                  essential, recovery, base, gameWorld.getGodModeState());
         };
         auto contact = prepare();
         if (!contact) return nullptr;
         bool sidePowerQuery = false, sidePowerDisarmed = false;
-        const auto* melee = MWMechanics::combatService(*this)->findMeleeState(key);
+        const auto* melee = MWMechanics::combatService(gameWorld)->findMeleeState(key);
         if (!previous && contact->victimRemainsAlive() && preparedDeltas.mOrdinaryHitArguments
             && melee && melee->mStrike && melee->mStrike->mActionId == id
             && (melee->mStrike->mKind == ESM4::MeleeStrikeKind::LeftPower
@@ -1388,18 +1389,18 @@ namespace MWWorld
             // Its draw follows wear, rather than requiring native RNG parity
             // with the later general-hit knockdown/speech selection.
             const auto selected = MWMechanics::prepareOblivionSidePowerConsequences(
-                *this, attacker, victim, melee->mStrike->mKind, preparedDeltas);
+                gameWorld, attacker, victim, melee->mStrike->mKind, preparedDeltas);
             if (!selected) return nullptr;
             sidePowerDisarmed = *selected;
             if (sidePowerDisarmed && !preparedDeltas.mDeferSidePowerStagger
-                && !prepareOblivionStaggerReaction(id, victim, preparedDeltas)) return nullptr;
+                && !MWWorld::Game::prepareStaggerReaction(gameWorld, id, victim, preparedDeltas)) return nullptr;
         }
         const bool defensiveQuery = blockHit && !deltas.mVictimCounterRequested && contact->victimRemainsAlive();
         bool counterSelected = deltas.mVictimCounterRequested;
         if (defensiveQuery)
         {
             const auto outcome = MWMechanics::prepareOblivionDefensiveBlockConsequences(
-                *this, attacker, victim, preparedDeltas, previous != nullptr);
+                gameWorld, attacker, victim, preparedDeltas, previous != nullptr);
             if (!outcome) return nullptr;
             counterSelected = outcome->mCounterSelected;
         }
@@ -1411,13 +1412,13 @@ namespace MWWorld
             });
         if (blockHit && !counterSelected && !stagger && contact->victimRemainsAlive() && !suppressBlockHit)
         {
-            if (!prepareOblivionBlockHitReaction(id, victim, preparedDeltas)) return nullptr;
+            if (!MWWorld::Game::prepareBlockHitReaction(gameWorld, id, victim, preparedDeltas)) return nullptr;
         }
         if (attackerRecoil && !counterSelected && (contact->victimRemainsAlive() || (previous && !blockHit))
-            && !prepareOblivionContactReaction(id, attacker, ESM4::MeleeReactionKind::Recoil, true, preparedDeltas))
+            && !MWWorld::Game::prepareContactReaction(gameWorld, id, attacker, ESM4::MeleeReactionKind::Recoil, true, preparedDeltas))
             return nullptr;
         if (preparedDeltas.mVictimCounterRequested && !preparedDeltas.mVictimCounter && contact->victimRemainsAlive()
-            && !prepareOblivionCounterStrike(victim, preparedDeltas)) return nullptr;
+            && !MWWorld::Game::prepareCounterStrike(gameWorld, victim, preparedDeltas)) return nullptr;
         if (!prepareHeldCancellation(attacker, preparedDeltas.mAttackerReaction, preparedDeltas.mAttackerHeldSources)
             || (!victim.isEmpty() && !prepareHeldCancellation(victim,
                 preparedDeltas.mVictimReaction, preparedDeltas.mVictimHeldSources))) return nullptr;
@@ -1428,19 +1429,19 @@ namespace MWWorld
             if (!contact) return nullptr;
         }
         auto data = std::make_unique<PreparedOblivionPhysicalContact::Data>();
-        data->mWorld = this;
+        data->mWorld = &gameWorld;
         data->mId = id;
         data->mAttacker = attacker;
         data->mVictim = victim;
         data->mCanContinue = !previous && !blockHit && !attackerRecoil;
         data->mSuppressBlockHit = suppressBlockHit;
-        data->mIdentity = mWorldLifetime;
-        data->mGeneration = mClearGeneration;
-        data->mCombat = MWMechanics::combatService(*this);
-        data->mPlayer = mPlayer.get();
-        data->mPhysics = mPhysics.get();
-        data->mScene = mWorldScene.get();
-        data->mGodMode = getGodModeState();
+        data->mIdentity = gameWorld.mWorldLifetime;
+        data->mGeneration = gameWorld.mClearGeneration;
+        data->mCombat = MWMechanics::combatService(gameWorld);
+        data->mPlayer = gameWorld.mPlayer.get();
+        data->mPhysics = gameWorld.mPhysics.get();
+        data->mScene = gameWorld.mWorldScene.get();
+        data->mGodMode = gameWorld.getGodModeState();
         data->mRandomDraws = preparedDeltas.mRandomTransition ? preparedDeltas.mRandomTransition->mDraws : 0;
         data->mSidePowerDisarmed = sidePowerDisarmed;
         data->mCounterSelected = counterSelected;
@@ -1451,7 +1452,7 @@ namespace MWWorld
                  {attacker, preparedDeltas.mAttackerReaction.has_value()},
                  {victim, preparedDeltas.mVictimReaction.has_value() || preparedDeltas.mVictimCounter.has_value()}}})
             if (requested)
-                if (const auto* animation = static_cast<const World&>(*this).getAnimation(owner))
+                if (const auto* animation = static_cast<const World&>(gameWorld).getAnimation(owner))
                 {
                     data->mReactionBindings.push_back({owner, animation, animation->getObjectRoot()});
                     const bool firstRequested = owner == attacker ? preparedDeltas.mAttackerFirstPerson.has_value()
@@ -1469,13 +1470,13 @@ namespace MWWorld
                  {attacker, &preparedDeltas.mAttackerHeldEquipment},
                  {victim, &preparedDeltas.mVictimHeldEquipment}}})
             if (*packet)
-                if (const auto* animation = static_cast<const World&>(*this).getAnimation(owner))
+                if (const auto* animation = static_cast<const World&>(gameWorld).getAnimation(owner))
                 {
                     if (!animation->getObjectRoot()) return nullptr;
                     data->mReactionBindings.push_back({owner, animation, animation->getObjectRoot()});
-                    if (owner == getPlayerPtr())
+                    if (owner == gameWorld.getPlayerPtr())
                     {
-                        const bool first = isFirstPerson();
+                        const bool first = gameWorld.isFirstPerson();
                         if (first != (*packet)->mFirstPersonActive) return nullptr;
                         data->mEquipmentFirstPerson = first;
                     }
@@ -1489,50 +1490,50 @@ namespace MWWorld
                 }
         for (const auto& condition : deltas.mConditionChanges)
             if (condition.mBreakDisposition == MWMechanics::OblivionWeaponBreakDisposition::Unequip)
-                data->mNotifications.push_back(prepareOblivionEquipmentNotification(
+                data->mNotifications.push_back(MWWorld::Game::prepareEquipmentNotification(gameWorld,
                     [contact = data->mContact, item = condition.mItem] { contact->notifyEquipmentChange(item); }));
         if (!previous && !victim.isEmpty() && deltas.mOrdinaryHitArguments
             && deltas.mOrdinaryHitArguments->mDamagePath)
         {
             const auto& hit = *deltas.mOrdinaryHitArguments;
-            const unsigned skill = player ? hit.mUsedSkill : victim == getPlayerPtr() && hit.mActiveBlock ? 15 : 255;
+            const unsigned skill = player ? hit.mUsedSkill : victim == gameWorld.getPlayerPtr() && hit.mActiveBlock ? 15 : 255;
             if (skill != 255)
-                if (auto next = prepareOblivionCharacterGenerationSkillUse(*this, skill, 0, 1.f))
+                if (auto next = prepareOblivionCharacterGenerationSkillUse(gameWorld, skill, 0, 1.f))
                 {
                     data->mHasCharacterGenerationChange = true;
-                    data->mCharacterGenerationBefore = Oblivion::playerState(*mPlayer).getCharacterGenerationState();
+                    data->mCharacterGenerationBefore = Oblivion::playerState(*gameWorld.mPlayer).getCharacterGenerationState();
                     data->mCharacterGenerationAfter = std::move(next);
                 }
         }
-        data->mRegistry.emplace(mWorldModel.prepareRegistryGuard());
+        data->mRegistry.emplace(gameWorld.mWorldModel.prepareRegistryGuard());
         data->mContractedDisease = std::move(contractedDisease);
         return std::unique_ptr<PreparedOblivionPhysicalContact>(new PreparedOblivionPhysicalContact(std::move(data)));
     }
 
-    bool World::supportsOblivionEnemyHitNotification(const Ptr& attacker, const Ptr& victim) const
+    bool World::Game::supportsEnemyHitNotification(const World& gameWorld, const Ptr& attacker, const Ptr& victim)
     {
-        if (!MWMechanics::combatService(*this) || !activeSnapshot(*this) || !mPlayer || attacker.isEmpty() || victim.isEmpty()
-            || attacker != getPlayerConstPtr() || victim.getType() != ESM::REC_NPC_4) return false;
+        if (!MWMechanics::combatService(gameWorld) || !activeSnapshot(gameWorld) || !gameWorld.mPlayer || attacker.isEmpty() || victim.isEmpty()
+            || attacker != gameWorld.getPlayerConstPtr() || victim.getType() != ESM::REC_NPC_4) return false;
         const auto owner = victim.getCellRef().getFormKey();
-        const auto* values = MWMechanics::combatService(*this)->findActorValues(owner);
-        const auto* life = MWMechanics::combatService(*this)->findActorLife(owner);
+        const auto* values = MWMechanics::combatService(gameWorld)->findActorValues(owner);
+        const auto* life = MWMechanics::combatService(gameWorld)->findActorLife(owner);
         if (!values || values->mProcess != ESM4::ActorValueProcess::Active
             || !life || life->mPhase != ESM4::ActorLifePhase::Alive
-            || !getOblivionIgnoreFriendlyHits(owner).has_value()) return false;
-        const auto controller = activeSnapshot(*this)->mCombatControllers.find(owner);
-        if (controller == activeSnapshot(*this)->mCombatControllers.end()
+            || !MWWorld::Game::getIgnoreFriendlyHits(gameWorld, owner).has_value()) return false;
+        const auto controller = activeSnapshot(gameWorld)->mCombatControllers.find(owner);
+        if (controller == activeSnapshot(gameWorld)->mCombatControllers.end()
             || controller->second.size() != 1) return false;
         const auto& target = controller->second.front();
         if (target.mTarget != ESM::FormKey::dynamic("player", 1) || target.mMarker != 1) return false;
-        const auto policy = MWMechanics::combatService(*this)->resolveCombatPolicy(mStore, values->mBase, owner);
+        const auto policy = MWMechanics::combatService(gameWorld)->resolveCombatPolicy(gameWorld.mStore, values->mBase, owner);
         return !policy.mStyle.isNull() && MWMechanics::isOblivionStationaryMeleeStyle(policy.mStandard);
     }
 
-    std::optional<unsigned> World::commitOblivionPlayerNpcHit(std::uint64_t id,
+    std::optional<unsigned> World::Game::commitPlayerNpcHit(World& gameWorld, std::uint64_t id,
         const Ptr& attacker, const Ptr& victim, const MWMechanics::OblivionPhysicalContactDeltas& deltas, const std::function<void()>& beforeDamage)
     {
-        auto* combat = MWMechanics::combatService(*this);
-        const auto player = getPlayerPtr();
+        auto* combat = MWMechanics::combatService(gameWorld);
+        const auto player = gameWorld.getPlayerPtr();
         if (!combat || attacker.isEmpty() || victim.isEmpty() || !deltas.mOrdinaryHitArguments
             || (attacker != player && victim != player)
             || (attacker != player && attacker.getType() != ESM::REC_NPC_4)
@@ -1544,8 +1545,8 @@ namespace MWWorld
             && melee->mStrike->mKind == ESM4::MeleeStrikeKind::BackwardPower;
         const bool forwardPower = melee && melee->mStrike && melee->mStrike->mActionId == id
             && melee->mStrike->mKind == ESM4::MeleeStrikeKind::ForwardPower;
-        if (forwardPower && !supportsOblivionDefaultCombatParalysis(mStore)) return std::nullopt;
-        const bool enemyNotification = supportsOblivionEnemyHitNotification(attacker, victim);
+        if (forwardPower && !supportsOblivionDefaultCombatParalysis(gameWorld.mStore)) return std::nullopt;
+        const bool enemyNotification = MWWorld::Game::supportsEnemyHitNotification(gameWorld, attacker, victim);
         const auto raw = *deltas.mOrdinaryHitArguments;
         if (raw.mUsedSkill < 12 || raw.mUsedSkill > 32 || deltas.mKnockback
             || deltas.mAttackerReaction || deltas.mVictimReaction || deltas.mVictimCounterRequested
@@ -1561,8 +1562,8 @@ namespace MWWorld
             raw.mPreArmorDamage, ESM4::ActorValueConversionMode::Sse);
         std::vector<const ESM4::GameSetting*> settings;
         std::set<ESM::FormId> seen;
-        for (const auto& record : mStore.get<ESM4::GameSetting>())
-            if (seen.insert(record.mId).second) settings.push_back(mStore.get<ESM4::GameSetting>().search(record.mId));
+        for (const auto& record : gameWorld.mStore.get<ESM4::GameSetting>())
+            if (seen.insert(record.mId).second) settings.push_back(gameWorld.mStore.get<ESM4::GameSetting>().search(record.mId));
         const auto physical = ESM4::buildPhysicalCombatSettings(settings);
         const auto knockdown = ESM4::buildKnockdownSettings(settings);
         const auto speech = ESM4::buildOrdinaryHitSpeechSettings(settings);
@@ -1574,18 +1575,18 @@ namespace MWWorld
         const auto startRandom = combat->combatRandomState();
         auto prefixDeltas = deltas;
         prefixDeltas.mDeferSidePowerStagger = true;
-        auto prefixContact = prepareOblivionPhysicalContact(id, attacker, victim, prefixDeltas);
+        auto prefixContact = MWWorld::Game::preparePhysicalContact(gameWorld, id, attacker, victim, prefixDeltas);
         if (!prefixContact) return std::nullopt;
         const auto attackerLease = attacker.getRefData().prepareRuntimeIdentity();
         const auto victimLease = victim.getRefData().prepareRuntimeIdentity();
-        const auto worldLease = std::weak_ptr<const char>(mWorldLifetime);
-        const auto generation = mClearGeneration;
+        const auto worldLease = std::weak_ptr<const char>(gameWorld.mWorldLifetime);
+        const auto generation = gameWorld.mClearGeneration;
         if (!prefixContact->isValid()) return std::nullopt;
         if (beforeDamage) beforeDamage();
         if (!prefixContact->commit()) return std::nullopt;
         const auto contextExists = [&] {
             return !worldLease.expired() && !attackerLease.expired() && !victimLease.expired()
-                && mClearGeneration == generation && MWMechanics::combatService(*this) == combat;
+                && gameWorld.mClearGeneration == generation && MWMechanics::combatService(gameWorld) == combat;
         };
         if (!contextExists()) return std::nullopt;
         const auto key = [&](const Ptr& actor) {
@@ -1595,7 +1596,7 @@ namespace MWWorld
             return actor == player ? combat->getPlayerIntegerValue(av) : combat->getNonPlayerIntegerValue(actor, av);
         };
         const auto base = [&](const Ptr& actor, std::uint8_t av) {
-            return actor == player ? combat->getPlayerBaseValue(av) : combat->getNonPlayerBaseValue(key(actor), av, mStore);
+            return actor == player ? combat->getPlayerBaseValue(av) : combat->getNonPlayerBaseValue(key(actor), av, gameWorld.mStore);
         };
         const auto* receiving = combat->findActorValues(key(victim));
         const auto* life = combat->findActorLife(key(victim));
@@ -1644,14 +1645,14 @@ namespace MWWorld
             // independent SetUnconscious actor-state producer remains separate.
             const bool sneaking = current->mProcess == ESM4::ActorValueProcess::Active
                 && victim.getClass().getCreatureStats(victim).getStance(MWMechanics::CreatureStats::Stance_Sneak)
-                && !isSwimming(victim);
+                && !gameWorld.isSwimming(victim);
             if (!sneaking && (victim == player || !combat->sceneIsComplex() || combat->drawNativeRandom() % 8 == 0))
             {
                 // These pairs need no approximation of the native performance
                 // counter: a Player listener bypasses distance, and a Player
                 // speaker is at distance0 from that same Player.
-                if (auto* scripts = scriptHost(*this))
-                    scripts->dispatchAutomaticDialogueResponse(mStore.findEsm4FormKey("Hit").value_or(ESM::FormKey{}), victim, attacker);
+                if (auto* scripts = scriptHost(gameWorld))
+                    scripts->dispatchAutomaticDialogueResponse(gameWorld.mStore.findEsm4FormKey("Hit").value_or(ESM::FormKey{}), victim, attacker);
             }
         };
         if (prefix.mHitSpeech) dispatchHitSpeech();
@@ -1666,7 +1667,7 @@ namespace MWWorld
             const float dx = static_cast<float>(double(from.pos[0]) - to.pos[0]);
             const float dy = static_cast<float>(double(from.pos[1]) - to.pos[1]);
             staggerSelected = sidePowerDisarmed || ESM4::combatHitCone(to.rot[2], std::atan2(dx, dy), cone).mInside;
-            if (staggerSelected && !prepareOblivionStaggerReaction(id, victim, tail))
+            if (staggerSelected && !MWWorld::Game::prepareStaggerReaction(gameWorld, id, victim, tail))
                 throw std::runtime_error("ordinary hit Stagger cannot bind its current native resources");
         }
         // Query after speech/result callbacks and Stagger resource selection.
@@ -1684,7 +1685,7 @@ namespace MWWorld
         if (!block.mBlockedDispatch && !staggerSelected && victim != player
             && combat->getProcessKnockedState(key(victim)) == 0 && integer(victim, 4) > 0)
         {
-            const auto* actorPhysics = mPhysics ? mPhysics->getActor(victim) : nullptr;
+            const auto* actorPhysics = gameWorld.mPhysics ? gameWorld.mPhysics->getActor(victim) : nullptr;
             if (actorPhysics && actorPhysics->getCollisionMode())
             {
                 const auto& from = attacker.getRefData().getPosition();
@@ -1707,11 +1708,11 @@ namespace MWWorld
             const auto* currentLife = combat->findActorLife(key(victim));
             if (currentLife && currentLife->mPhase == ESM4::ActorLifePhase::Alive)
             {
-                if (!supportsOblivionEnemyHitNotification(attacker, victim))
+                if (!MWWorld::Game::supportsEnemyHitNotification(gameWorld, attacker, victim))
                     throw std::runtime_error("NPC hit notification left the stationary enemy domain after callbacks");
                 const auto owner = key(victim);
-                const bool ignored = *getOblivionIgnoreFriendlyHits(owner);
-                const auto before = getOblivionFriendHit(owner, key(attacker)).value();
+                const bool ignored = *MWWorld::Game::getIgnoreFriendlyHits(gameWorld, owner);
+                const auto before = MWWorld::Game::getFriendHit(gameWorld, owner, key(attacker)).value();
                 if (ignored)
                 {
                     // 5FE6F7 skips increment for IgnoreFriendlyHits with a
@@ -1719,8 +1720,8 @@ namespace MWWorld
                     dispatchHitSpeech();
                     if (!contextExists()) return std::nullopt;
                 }
-                else if (const auto found = activeSnapshot(*this)->mFriendHitCounters.find(owner);
-                    found != activeSnapshot(*this)->mFriendHitCounters.end())
+                else if (const auto found = activeSnapshot(gameWorld)->mFriendHitCounters.find(owner);
+                    found != activeSnapshot(gameWorld)->mFriendHitCounters.end())
                 {
                     ESM4::FriendHitCounters counters(true, found->second);
                     counters.remove(key(attacker)); // Only the first match; keep the allocated owner.
@@ -1730,16 +1731,16 @@ namespace MWWorld
                 // The S4 stationary policy re-evaluates its single live enemy
                 // and reaction state each actor frame. Full624C90 replanning,
                 // multi-target scoring and aggression remain S7 policy work.
-                if (eventRecorder())
-                    eventRecorder()->record("enemy-hit-notification", {{"actor", owner.serialize()},
+                if (gameWorld.eventRecorder())
+                    gameWorld.eventRecorder()->record("enemy-hit-notification", {{"actor", owner.serialize()},
                         {"attacker", key(attacker).serialize()}, {"action", id}, {"ignored", ignored},
-                        {"counter_before", before}, {"counter_after", getOblivionFriendHit(owner, key(attacker)).value()},
+                        {"counter_before", before}, {"counter_after", MWWorld::Game::getFriendHit(gameWorld, owner, key(attacker)).value()},
                         {"secondary_speech_requested", ignored}});
             }
         }
         const unsigned consumed = ESM4::combatRandomDistance(startRandom, combat->combatRandomState());
-        if (eventRecorder())
-            eventRecorder()->record("ordinary-hit-phases", {{"actor", key(attacker).serialize()},
+        if (gameWorld.eventRecorder())
+            gameWorld.eventRecorder()->record("ordinary-hit-phases", {{"actor", key(attacker).serialize()},
                 {"victim", key(victim).serialize()}, {"action", id}, {"prefix_draws", masteryPrefix.mDraws + prefix.mDraws},
                 {"damage_flag", prefix.mDamageFlag}, {"side_power_disarmed", sidePowerDisarmed}, {"speech_requested", prefix.mHitSpeech},
                 {"stagger_selected", staggerSelected}, {"stagger_prepared", tail.mVictimReaction.has_value()},
@@ -1751,10 +1752,10 @@ namespace MWWorld
         return consumed;
     }
 
-    bool World::commitOblivionPhysicalContact(std::uint64_t id, const Ptr& attacker, const Ptr& victim,
+    bool World::Game::commitPhysicalContact(World& gameWorld, std::uint64_t id, const Ptr& attacker, const Ptr& victim,
         const MWMechanics::OblivionPhysicalContactDeltas& deltas)
     {
-        auto prepared = prepareOblivionPhysicalContact(id, attacker, victim, deltas);
+        auto prepared = MWWorld::Game::preparePhysicalContact(gameWorld, id, attacker, victim, deltas);
         return prepared && prepared->commit();
     }
 }

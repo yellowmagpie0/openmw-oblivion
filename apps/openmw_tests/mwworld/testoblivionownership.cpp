@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <components/esm3/esmwriter.hpp>
 #include <components/esm3/esmreader.hpp>
 #include <sstream>
@@ -130,7 +131,7 @@ TEST(OblivionOwnership, ScriptOwnerUsesFactionOrNpcBaseAndSurvivesNativeEncoding
         const auto ptr = world.getWorldModel().getPtr(placed);
         ASSERT_FALSE(ptr.isEmpty());
         EXPECT_EQ(ptr.getCellRef().getOwner(), ESM::RefId(*resolver.toFormId(key(0xb03))));
-        auto state = world.captureOblivionRuntimeState();
+        auto state = MWWorld::Game::captureRuntimeState(world);
         auto restored = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
         const auto owner = std::ranges::find(restored.mReferences, key(0xb02), &ESM4::RuntimeReferenceState::mKey);
         ASSERT_NE(owner, restored.mReferences.end());
@@ -144,7 +145,7 @@ TEST(OblivionOwnership, ScriptOwnerUsesFactionOrNpcBaseAndSurvivesNativeEncoding
             EXPECT_EQ(isOwner({ref(0x800)}), 1);
             EXPECT_EQ(isOwner({ref(0xb03)}), 0);
             EXPECT_EQ(ptr.getCellRef().getOwner(), ESM::RefId(*resolver.toFormId(key(0x800))));
-            state = world.captureOblivionRuntimeState();
+            state = MWWorld::Game::captureRuntimeState(world);
             restored = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
             const auto current = std::ranges::find(restored.mReferences, key(0xb02), &ESM4::RuntimeReferenceState::mKey);
             ASSERT_NE(current, restored.mReferences.end());
@@ -163,13 +164,13 @@ TEST(OblivionOwnership, InvalidOwnerKindsAndArgumentsRejectWithoutChangingOwners
     setupPlayer(world);
     auto& host = *MWWorld::scriptHost(world);
     host.call("SetOwnership", ref(0xb02), {ref(0xb03)}, {}, {});
-    const auto before = world.captureOblivionRuntimeState().mReferences;
+    const auto before = MWWorld::Game::captureRuntimeState(world).mReferences;
     for (const auto& arguments : {std::vector<ObScript::Value>{ref(0xb01)},
              std::vector<ObScript::Value>{ref(0xb02)}, std::vector<ObScript::Value>{std::string("UnknownOwner")},
              std::vector<ObScript::Value>{std::int64_t{1}}, std::vector<ObScript::Value>{ref(0xb03), ref(0xb03)}})
     {
         EXPECT_THROW(host.call("SetOwnership", ref(0xb02), arguments, {}, {}), ObScript::RuntimeError);
-        EXPECT_EQ(world.captureOblivionRuntimeState().mReferences, before);
+        EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).mReferences, before);
     }
 }
 
@@ -215,7 +216,7 @@ TEST(OblivionOwnership, PlayerTrespassExitUsesResolvedDestinationAndPreservesLoc
                 const auto door = world.getWorldModel().getPtr(*ESM::FormKeyResolver(world.getContentFiles()).toFormId(key(0xb02)));
                 ASSERT_TRUE(door.getCellRef().isLocked());
                 ASSERT_EQ(MWWorld::oblivionActorTrespassing(world, player, {}, key(0xb00)), true);
-                const auto before = world.captureOblivionRuntimeState().serializeBinary();
+                const auto before = MWWorld::Game::captureRuntimeState(world).serializeBinary();
                 EXPECT_EQ(MWWorld::oblivionPlayerHasDoorExitPermission(world, door, player),
                     level != 100 && (!(flags & ESM4::CELL_Interior) || (flags & ESM4::CELL_Public)));
                 EXPECT_FALSE(MWWorld::oblivionPlayerHasDoorExitPermission(world, door, {}));
@@ -229,7 +230,7 @@ TEST(OblivionOwnership, PlayerTrespassExitUsesResolvedDestinationAndPreservesLoc
                 EXPECT_FALSE(MWWorld::oblivionPlayerHasDoorExitPermission(world, door, MWWorld::Ptr(&npc, nullptr)));
                 EXPECT_TRUE(door.getCellRef().isLocked());
                 EXPECT_EQ(door.getCellRef().getLockLevel(), static_cast<int>(level));
-                EXPECT_EQ(world.captureOblivionRuntimeState().serializeBinary(), before);
+                EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).serializeBinary(), before);
             }
 }
 
@@ -280,7 +281,7 @@ TEST(OblivionScriptGlobals, CalendarReadsLiveOwnerWithoutRequiringSaveReload)
         world.setGlobalInt(MWWorld::GlobalVariableName(std::string_view("GameMonth")), 8);
         world.setGlobalInt(MWWorld::GlobalVariableName(std::string_view("GameYear")), 434);
         world.setGlobalFloat(MWWorld::GlobalVariableName(std::string_view("TimeScale")), 60.f);
-        const auto before = world.captureOblivionRuntimeState().serializeBinary();
+        const auto before = MWWorld::Game::captureRuntimeState(world).serializeBinary();
         EXPECT_EQ(ObScript::asInteger(host.resolveName("GameDaysPassed", {})), 6);
         EXPECT_DOUBLE_EQ(ObScript::asNumber(host.resolveName("GameHour", {})), 18.75);
         EXPECT_DOUBLE_EQ(ObScript::asNumber(host.call("getcurrenttime", {}, {}, {}, {})), 18.75);
@@ -289,7 +290,7 @@ TEST(OblivionScriptGlobals, CalendarReadsLiveOwnerWithoutRequiringSaveReload)
         EXPECT_EQ(ObScript::asInteger(host.resolveName("GameYear", {})), 434);
         EXPECT_DOUBLE_EQ(ObScript::asNumber(host.resolveName("TimeScale", {})), 60);
         EXPECT_EQ(ObScript::asInteger(host.resolveName("GameHourCounter", {})), 11);
-        EXPECT_EQ(world.captureOblivionRuntimeState().serializeBinary(), before);
+        EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).serializeBinary(), before);
     }
 }
 
@@ -335,7 +336,7 @@ namespace
 
     ESM4::RuntimeState packageArrivalState(MWWorld::World& world)
     {
-        auto state = world.captureOblivionRuntimeState();
+        auto state = MWWorld::Game::captureRuntimeState(world);
         ESM4::RuntimeActorAiState actor;
         actor.mActor = key(0xb20); actor.mBase = key(0x800);
         actor.mPackage = key(0xb40);
@@ -398,11 +399,11 @@ TEST(OblivionOwnership, ScriptedPublicCellChangesTrespassAndPersistsBothFlagValu
     auto& host = *MWWorld::scriptHost(world);
     host.call("SetCellPublicFlag", {}, {ref(0xb00), std::int64_t(1)}, {}, {});
     EXPECT_EQ(trespassing(house), false);
-    EXPECT_EQ(world.getOblivionCellFlags(*otherCell), ESM4::CELL_Interior);
+    EXPECT_EQ(MWWorld::Game::getCellFlags(world, *otherCell), ESM4::CELL_Interior);
     host.call("SetCellPublicFlag", {}, {ref(0xb10), std::int64_t(1)}, {}, {});
     host.call("SetCellPublicFlag", {}, {ref(0xb00), std::int64_t(-1)}, {}, {});
     EXPECT_EQ(trespassing(house), true);
-    const auto state = world.captureOblivionRuntimeState();
+    const auto state = MWWorld::Game::captureRuntimeState(world);
     const auto decoded = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
     EXPECT_FALSE(decoded.mCellPublicFlags.at(house));
     EXPECT_TRUE(decoded.mCellPublicFlags.at(otherHouse));
@@ -424,18 +425,18 @@ TEST(OblivionOwnership, ScriptedCellOwnerGrantsPlayerAccessAndPersists)
     EXPECT_FALSE(MWWorld::oblivionActorHasCellOwnershipClaim(world, player, room));
 
     host.call("SetCellOwnership", {}, {ref(0xb00)}, {}, {});
-    EXPECT_EQ(world.getOblivionCellOwner(*cell), resolver.toFormId(key(0x800)));
+    EXPECT_EQ(MWWorld::Game::getCellOwner(world, *cell), resolver.toFormId(key(0x800)));
     EXPECT_EQ(MWWorld::oblivionActorTrespassing(world, player, {}, house), false);
     EXPECT_TRUE(MWWorld::oblivionActorHasCellOwnershipClaim(world, player, room));
-    const auto state = world.captureOblivionRuntimeState();
+    const auto state = MWWorld::Game::captureRuntimeState(world);
     const auto decoded = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
     EXPECT_EQ(decoded.mCellOwners.at(house), key(0x800));
 
     host.call("SetCellOwnership", {}, {ref(0xb00), ref(0xb03)}, {}, {});
-    EXPECT_EQ(world.getOblivionCellOwner(*cell), resolver.toFormId(key(0xb03)));
+    EXPECT_EQ(MWWorld::Game::getCellOwner(world, *cell), resolver.toFormId(key(0xb03)));
     EXPECT_EQ(MWWorld::oblivionActorTrespassing(world, player, {}, house), true);
     EXPECT_THROW(host.call("SetCellOwnership", {}, {ref(0xb00), ref(0xb01)}, {}, {}), ObScript::RuntimeError);
-    EXPECT_EQ(world.getOblivionCellOwner(*cell), resolver.toFormId(key(0xb03)));
+    EXPECT_EQ(MWWorld::Game::getCellOwner(world, *cell), resolver.toFormId(key(0xb03)));
 }
 
 TEST(OblivionOwnership, ScriptedInteriorResetRestocksOnlyRespawningContainersOnLoad)
@@ -481,16 +482,16 @@ TEST(OblivionOwnership, ScriptedInteriorResetRestocksOnlyRespawningContainersOnL
     auto& host = *MWWorld::scriptHost(world);
     host.call("ResetInterior", {}, {ref(0xb00)}, {}, {});
     EXPECT_EQ(respawning.getClass().getContainerStore(respawning).count(token), 0);
-    const auto queued = ESM4::RuntimeState::deserializeBinary(world.captureOblivionRuntimeState().serializeBinary());
+    const auto queued = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
     EXPECT_EQ(queued.mPendingInteriorResets, std::set{key(0xb00)});
     EXPECT_THROW(host.call("ResetInterior", {}, {ref(0xb52)}, {}, {}), ObScript::RuntimeError);
 
-    world.applyOblivionInteriorReset(room);
+    MWWorld::Game::applyInteriorReset(world, room);
     EXPECT_EQ(respawning.getClass().getContainerStore(respawning).count(token), 2);
     EXPECT_EQ(ordinary.getClass().getContainerStore(ordinary).count(token), 0);
-    EXPECT_TRUE(world.captureOblivionRuntimeState().mPendingInteriorResets.empty());
+    EXPECT_TRUE(MWWorld::Game::captureRuntimeState(world).mPendingInteriorResets.empty());
     respawning.getClass().getContainerStore(respawning).clear();
-    world.applyOblivionInteriorReset(room);
+    MWWorld::Game::applyInteriorReset(world, room);
     EXPECT_EQ(respawning.getClass().getContainerStore(respawning).count(token), 0);
 }
 
@@ -529,14 +530,14 @@ TEST(OblivionOwnership, PackageArrivalUsesAiCellAndChangesOnlyOwnedBoundaryLocks
         world.getStore().getWritable<ESM4::Npc>().insertStatic(native, native.mFormKey);
         if (warm) { EXPECT_TRUE(boundaryDoor(world).getCellRef().isLocked()); }
         auto& ai = *MWMechanics::packageService(world);
-        const auto before = world.captureOblivionRuntimeState();
+        const auto before = MWWorld::Game::captureRuntimeState(world);
         ai.restore(packageArrivalState(world));
         ai.updateUnloaded(.25f);
         EXPECT_TRUE(world.getWorldModel().getPtr(
             *ESM::FormKeyResolver(world.getContentFiles()).toFormId(key(0xb20))).isEmpty());
         if (owns && !warm)
         {
-            const auto pending = world.captureOblivionRuntimeState();
+            const auto pending = MWWorld::Game::captureRuntimeState(world);
             const auto it = std::find_if(pending.mReferences.begin(), pending.mReferences.end(),
                 [&](const auto& reference) { return reference.mKey == key(0xb12); });
             ASSERT_NE(it, pending.mReferences.end());
@@ -550,7 +551,7 @@ TEST(OblivionOwnership, PackageArrivalUsesAiCellAndChangesOnlyOwnedBoundaryLocks
         const auto door = boundaryDoor(world);
         EXPECT_EQ(door.getCellRef().isLocked(), !owns);
         EXPECT_EQ(door.getCellRef().getLockLevel(), owns ? -30 : 30);
-        auto after = world.captureOblivionRuntimeState();
+        auto after = MWWorld::Game::captureRuntimeState(world);
         EXPECT_EQ(after.mNativeCrime, before.mNativeCrime);
         EXPECT_EQ(after.mPlayer.mInventory, before.mPlayer.mInventory);
         // The inner side has no authored lock. A physical prison-style lock
@@ -658,7 +659,7 @@ TEST(OblivionOwnership, PackageDoorEndRelocksOnceAndRestoredWaitDoesNotReplayArr
     ai.updateUnloaded(.25f);
     const auto door = boundaryDoor(world);
     ASSERT_FALSE(door.getCellRef().isLocked());
-    auto saved = world.captureOblivionRuntimeState();
+    auto saved = MWWorld::Game::captureRuntimeState(world);
     ai.restore(ESM4::RuntimeState::deserializeBinary(saved.serializeBinary()));
     // A manual/script lock after arrival must survive restoration of the
     // already-waiting package. Arrival is an event, not a per-frame repair.
@@ -667,7 +668,7 @@ TEST(OblivionOwnership, PackageDoorEndRelocksOnceAndRestoredWaitDoesNotReplayArr
     EXPECT_TRUE(door.getCellRef().isLocked());
     EXPECT_EQ(door.getCellRef().getLockLevel(), 45);
     door.getCellRef().unlock();
-    auto ended = world.captureOblivionRuntimeState();
+    auto ended = MWWorld::Game::captureRuntimeState(world);
     auto& actor = *std::find_if(ended.mActorAi.begin(), ended.mActorAi.end(),
         [&](const auto& value) { return value.mActor == key(0xb20); });
     actor.mDurationRemaining = 0;
@@ -698,7 +699,7 @@ TEST(OblivionOwnership, PackageLockUsesInteriorDifficultyAndKeyForReciprocalExte
         EXPECT_EQ(std::get<bool>(exterior->mCustomState.at("locked")), locked);
         EXPECT_TRUE(std::get<bool>(exterior->mCustomState.at("native.package.lock_projection_pending")));
     };
-    auto state = ESM4::RuntimeState::deserializeBinary(world.captureOblivionRuntimeState().serializeBinary());
+    auto state = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
     checkExterior(state, true);
     const auto& store = world.getStore();
     const auto* outside = store.search<ESM4::Reference>(key(0xb12));
@@ -716,7 +717,7 @@ TEST(OblivionOwnership, PackageLockUsesInteriorDifficultyAndKeyForReciprocalExte
     actor->mDurationRemaining = 0;
     ai.restore(state);
     ai.updateUnloaded(.25f);
-    checkExterior(world.captureOblivionRuntimeState(), false);
+    checkExterior(MWWorld::Game::captureRuntimeState(world), false);
 }
 
 TEST(OblivionOwnership, DeferredPackageLockSurvivesWorldRestoreAndRejectsMalformedProjectionBeforeCommit)
@@ -730,7 +731,7 @@ TEST(OblivionOwnership, DeferredPackageLockSurvivesWorldRestoreAndRejectsMalform
     ai.updateUnloaded(.25f);
     const auto unregisteredDoor = boundaryDoor(world, false);
     EXPECT_TRUE(unregisteredDoor.getCellRef().isLocked());
-    const auto saved = world.captureOblivionRuntimeState();
+    const auto saved = MWWorld::Game::captureRuntimeState(world);
     const auto savedDoor = std::find_if(saved.mReferences.begin(), saved.mReferences.end(),
         [&](const auto& reference) { return reference.mKey == key(0xb12); });
     ASSERT_NE(savedDoor, saved.mReferences.end());
@@ -745,7 +746,7 @@ TEST(OblivionOwnership, DeferredPackageLockSurvivesWorldRestoreAndRejectsMalform
         if (badFlag) door.mCustomState["native.package.lock_projection_pending"] = std::int64_t(1);
         else door.mCustomState.erase("locked");
         EXPECT_THROW(ai.prepareRestore(invalid), std::invalid_argument);
-        EXPECT_EQ(world.captureOblivionRuntimeState().serializeBinary(), saved.serializeBinary());
+        EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).serializeBinary(), saved.serializeBinary());
     }
     ESM::ESMWriter writer;
     auto stream = std::make_unique<std::stringstream>();
@@ -758,12 +759,12 @@ TEST(OblivionOwnership, DeferredPackageLockSurvivesWorldRestoreAndRejectsMalform
     reader.open(std::move(stream), "package-lock-restore");
     ASSERT_EQ(reader.getRecName(), ESM::REC_T4ST);
     reader.getRecHeader();
-    world.readOblivionState(reader);
-    ASSERT_NO_THROW(world.applyOblivionRuntimeState());
+    MWWorld::Game::readState(world, reader);
+    ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
     const auto door = boundaryDoor(world);
     EXPECT_FALSE(door.getCellRef().isLocked());
     EXPECT_EQ(door.getCellRef().getLockLevel(), -30);
-    auto projected = world.captureOblivionRuntimeState();
+    auto projected = MWWorld::Game::captureRuntimeState(world);
     const auto projectedDoor = std::find_if(projected.mReferences.begin(), projected.mReferences.end(),
         [&](const auto& reference) { return reference.mKey == key(0xb12); });
     ASSERT_NE(projectedDoor, projected.mReferences.end());
@@ -929,7 +930,7 @@ TEST(OblivionQuestItems, ReleasingNativeInventoryItemsRestoresWeightAndPersistsF
     helm.mArmorFlags = ESM4::Armor::TES4_Head;
     check(helm, 0xb12, 4.f);
     check(ESM4::SoulGem{}, 0xb13, 1.f);
-    const auto restored = ESM4::RuntimeState::deserializeBinary(world.captureOblivionRuntimeState().serializeBinary());
+    const auto restored = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
     EXPECT_FALSE(restored.mQuestBookFlags.at(key(0xb10)));
     EXPECT_FALSE(restored.mQuestBookFlags.at(key(0xb11)));
     EXPECT_FALSE(restored.mQuestBookFlags.at(key(0xb12)));

@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/scripts/luarules.hpp>
 #include "../ui/dialogue.hpp"
@@ -129,7 +130,7 @@ namespace Oblivion
         }
 
         MWLua::LuaRules luaRules() const override { return Oblivion::luaRules(); }
-        MWWorld::ContentSetup contentSetup() const override { return MWWorld::World::oblivionContentSetup(); }
+        MWWorld::ContentSetup contentSetup() const override { return MWWorld::World::Game::contentSetup(); }
 
         MWInput::InputRules controls() const override { return Oblivion::controls(); }
 

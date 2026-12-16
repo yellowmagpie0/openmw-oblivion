@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include "windows.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -35,7 +36,7 @@ namespace Oblivion
             // Clear UI reservations before stock publication can refresh it.
             seller.abort();
             player.abort();
-            const bool completed = world && world->tradeOblivionMerchantItem(merchant, item, 1, price, buying);
+            const bool completed = world && MWWorld::Game::tradeMerchantItem(*world, merchant, item, 1, price, buying);
             return completed ? Result::Completed : Result::Rejected;
         }
     }

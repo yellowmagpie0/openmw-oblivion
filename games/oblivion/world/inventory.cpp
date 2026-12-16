@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "inventory.hpp"
 
@@ -21,7 +22,7 @@ namespace Oblivion
             if ((!lists.mArmors.mList.empty() || !lists.mBooks.mList.empty() || !lists.mClothes.mList.empty()
                     || !lists.mMiscItems.mList.empty() || !lists.mWeapons.mList.empty()))
                 if (const auto* world = dynamic_cast<const World*>(MWBase::Environment::get().getWorldOrNull());
-                    world && !world->oblivionQuestItemFlags().empty())
+                    world && !MWWorld::Game::questItemFlags(*world).empty())
                 {
                     for (const auto& armor : lists.mArmors.mList)
                     {
@@ -29,7 +30,7 @@ namespace Oblivion
                         weight += armor.mRef.getCount() * (oblivionQuestItemWeight(*world, armor.mBase->mId, projected) - projected);
                     }
                     for (const auto& book : lists.mBooks.mList)
-                        weight += book.mRef.getCount() * (world->oblivionBookWeight(*book.mBase) - book.mBase->mData.mWeight);
+                        weight += book.mRef.getCount() * (MWWorld::Game::bookWeight(*world, *book.mBase) - book.mBase->mData.mWeight);
                     for (const auto& clothing : lists.mClothes.mList)
                     {
                         const float projected = clothing.mBase->mData.mWeight;
@@ -40,7 +41,7 @@ namespace Oblivion
                     {
                         const float projected = item.mBase->mData.mWeight;
                         const float current = item.mBase->mData.mFlags & ESM::Miscellaneous::Key
-                            ? world->oblivionKeyWeight(*item.mBase) : oblivionQuestItemWeight(*world, item.mBase->mId, projected);
+                            ? MWWorld::Game::keyWeight(*world, *item.mBase) : oblivionQuestItemWeight(*world, item.mBase->mId, projected);
                         weight += item.mRef.getCount() * (current - projected);
                     }
                     for (const auto& weapon : lists.mWeapons.mList)
@@ -73,7 +74,7 @@ namespace Oblivion
             if (!scripts) return {};
             auto event = scripts->prepareInventoryUnequip(actor, item);
             if (!event) return {};
-            return world->prepareOblivionEquipmentNotification(std::move(event));
+            return MWWorld::Game::prepareEquipmentNotification(*world, std::move(event));
         }
 
         void releaseRightHand(const Ptr& owner)
@@ -123,13 +124,13 @@ namespace Oblivion
             .mChanged = MWWorld::notifyOblivionInventoryChange,
             .mEquipped = [](const MWWorld::Ptr& actor, const MWWorld::Ptr& item) {
                 if (auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull()))
-                    world->notifyOblivionItemEquipped(actor, item);
+                    MWWorld::Game::notifyItemEquipped(*world, actor, item);
             },
             .mPrepareUnequip = prepareUnequip,
             .mReleaseRightHand = releaseRightHand,
             .mSlots = [](const MWWorld::Ptr& item, int slot) {
                 auto& world = static_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
-                return world.oblivionEquipmentSlots(item, slot);
+                return MWWorld::Game::equipmentSlots(world, item, slot);
             },
             .mProject = project,
             .mKeepOwnership = true,

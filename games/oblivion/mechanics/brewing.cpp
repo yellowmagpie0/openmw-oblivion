@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "brewing.hpp"
 
@@ -89,7 +90,7 @@ namespace Oblivion
             match,
             [] {
                 auto& world = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
-                world.useOblivionPlayerSkill(19, 0);
+                MWWorld::Game::usePlayerSkill(world, 19, 0);
             },
             [](size_t index) { return index == 0; },
             message,

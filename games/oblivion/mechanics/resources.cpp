@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <apps/openmw/mwbase/environment.hpp>
@@ -27,36 +28,36 @@
 
 namespace MWWorld
 {
-    bool World::updateOblivionBreath(const Ptr& actor, float duration)
+    bool World::Game::updateBreath(World& gameWorld, const Ptr& actor, float duration)
     {
-        if (!MWMechanics::combatService(*this))
+        if (!MWMechanics::combatService(gameWorld))
             return false;
         // Native high-process breath runs only for physically resident actors.
-        if (!actor.isInCell() || !mPhysics->getActor(actor))
+        if (!actor.isInCell() || !gameWorld.mPhysics->getActor(actor))
             return true;
         const auto* cell = actor.getCell();
-        const float height = 2.f * mPhysics->getRenderingHalfExtents(actor).z();
+        const float height = 2.f * gameWorld.mPhysics->getRenderingHalfExtents(actor).z();
         const bool deep = cell->getCell()->hasWater()
             && ESM4::actorWaterProbe(actor.getRefData().getPosition().pos[2], height, .875f, cell->getWaterLevel());
         // The shared character controller uses this same swimming predicate.
-        const bool needsAir = ESM4::actorNeedsAir(actor.getClass().isPureWaterCreature(actor), deep, isSwimming(actor));
-        const bool player = actor == getPlayerPtr();
+        const bool needsAir = ESM4::actorNeedsAir(actor.getClass().isPureWaterCreature(actor), deep, gameWorld.isSwimming(actor));
+        const bool player = actor == gameWorld.getPlayerPtr();
         const bool essential = actor.getClass().isEssential(actor);
         const auto recovery = essential
-            ? resolveOblivionEssentialRecoverySettings(mStore) : ESM4::EssentialRecoverySettings{};
-        const auto settings = resolveOblivionSwimBreathSettings(mStore);
-        auto adoption = MWMechanics::combatService(*this)->guardLifeAdoption(actor, player ? mPlayer.get() : nullptr);
-        adoptOblivionActorLife(actor);
+            ? resolveOblivionEssentialRecoverySettings(gameWorld.mStore) : ESM4::EssentialRecoverySettings{};
+        const auto settings = resolveOblivionSwimBreathSettings(gameWorld.mStore);
+        auto adoption = MWMechanics::combatService(gameWorld)->guardLifeAdoption(actor, player ? gameWorld.mPlayer.get() : nullptr);
+        MWWorld::Game::adoptActorLife(gameWorld, actor);
         const auto update = player
-            ? MWMechanics::combatService(*this)->updatePlayerBreath(*mPlayer, duration, needsAir, essential, settings,
-                recovery, resolveOblivionPlayerDynamicBaseSettings(mStore), getGodModeState())
-            : MWMechanics::combatService(*this)->updateNonPlayerBreath(actor, duration, needsAir, essential, settings, recovery);
+            ? MWMechanics::combatService(gameWorld)->updatePlayerBreath(*gameWorld.mPlayer, duration, needsAir, essential, settings,
+                recovery, resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore), gameWorld.getGodModeState())
+            : MWMechanics::combatService(gameWorld)->updateNonPlayerBreath(actor, duration, needsAir, essential, settings, recovery);
         adoption.commit(); // Audio/UI notifications run after the native transaction.
         if (update && update->mDamage > 0.f)
         {
             const auto sound = MWBase::Environment::get().getSoundManager();
-            if (const auto key = mStore.findEsm4FormKey("NPCHumanDrowning"))
-                if (const auto* record = mStore.search<ESM4::Sound>(*key))
+            if (const auto key = gameWorld.mStore.findEsm4FormKey("NPCHumanDrowning"))
+                if (const auto* record = gameWorld.mStore.search<ESM4::Sound>(*key))
                     if (!sound->getSoundPlaying(actor, record->mId))
                         sound->playSound3D(actor, record->mId, 1.f, 1.f);
             if (player)
@@ -65,59 +66,59 @@ namespace MWWorld
         return true;
     }
 
-    std::optional<std::pair<float, float>> World::getOblivionBreath(const Ptr& actor) const
+    std::optional<std::pair<float, float>> World::Game::getBreath(const World& gameWorld, const Ptr& actor)
     {
-        if (!MWMechanics::combatService(*this))
+        if (!MWMechanics::combatService(gameWorld))
             return std::nullopt;
-        const bool player = actor == mPlayer->getPlayer();
+        const bool player = actor == gameWorld.mPlayer->getPlayer();
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        const auto remaining = MWMechanics::combatService(*this)->findActorBreath(key);
+        const auto remaining = MWMechanics::combatService(gameWorld)->findActorBreath(key);
         if (!remaining)
             return std::nullopt;
-        const auto endurance = player ? MWMechanics::combatService(*this)->getPlayerIntegerValue(5)
-            : MWMechanics::combatService(*this)->getNonPlayerIntegerValue(actor, 5);
+        const auto endurance = player ? MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(5)
+            : MWMechanics::combatService(gameWorld)->getNonPlayerIntegerValue(actor, 5);
         return std::pair{*remaining,
-            ESM4::swimBreathMaximum(endurance, resolveOblivionSwimBreathSettings(mStore))};
+            ESM4::swimBreathMaximum(endurance, resolveOblivionSwimBreathSettings(gameWorld.mStore))};
     }
 
-    void World::advanceOblivionActorClock(float duration)
+    void World::Game::advanceActorClock(World& gameWorld, float duration)
     {
-        if (MWMechanics::combatService(*this))
-            MWMechanics::combatService(*this)->advanceFrameClock(duration);
+        if (MWMechanics::combatService(gameWorld))
+            MWMechanics::combatService(gameWorld)->advanceFrameClock(duration);
     }
 
-    bool World::updateOblivionFrameResources(const Ptr& actor, float duration, bool running)
+    bool World::Game::updateFrameResources(World& gameWorld, const Ptr& actor, float duration, bool running)
     {
-        if (!MWMechanics::combatService(*this))
+        if (!MWMechanics::combatService(gameWorld))
             return false;
-        const auto settings = resolveOblivionFrameSettings(mStore);
-        const bool player = actor == getPlayerPtr();
+        const auto settings = resolveOblivionFrameSettings(gameWorld.mStore);
+        const bool player = actor == gameWorld.getPlayerPtr();
         const auto key = player ? ESM::FormKey::dynamic("player", 1)
                                 : ESM4::runtimeReferenceKey(actor.getCellRef().getFormKey());
         std::optional<std::vector<ESM4::FriendHitEntry>> friendHits;
-        const auto* life = MWMechanics::combatService(*this)->findActorLife(key);
+        const auto* life = MWMechanics::combatService(gameWorld)->findActorLife(key);
         // 5FAB5C..5FABB7 admits the living actor's current BASE controller,
         // including an allocated-empty controller. Engagement membership and
         // upper package intent do not satisfy that getter. Player +330 is null.
         // The original Player +6E5/+590 suppression state has no producer in
         // this profile; its constructed-zero branch is the supported state.
         if (!player && life && life->mPhase == ESM4::ActorLifePhase::Alive
-            && runtimeStorage()->mSnapshots.mActive && runtimeStorage()->mSnapshots.mActive->mCombatControllers.contains(key))
+            && gameWorld.runtimeStorage()->mSnapshots.mActive && gameWorld.runtimeStorage()->mSnapshots.mActive->mCombatControllers.contains(key))
         {
-            const auto found = runtimeStorage()->mSnapshots.mActive->mFriendHitCounters.find(key);
-            if (found != runtimeStorage()->mSnapshots.mActive->mFriendHitCounters.end() && !found->second.empty())
+            const auto found = gameWorld.runtimeStorage()->mSnapshots.mActive->mFriendHitCounters.find(key);
+            if (found != gameWorld.runtimeStorage()->mSnapshots.mActive->mFriendHitCounters.end() && !found->second.empty())
             {
                 ESM4::FriendHitCounters counters(true, found->second);
                 // 420E90/42AFF0 reads GLOBAL B33E9C, not the per-actor
                 // clock used below. Prepare before publishing either update.
-                counters.advance(duration, resolveOblivionFriendHitTimer(mStore));
+                counters.advance(duration, resolveOblivionFriendHitTimer(gameWorld.mStore));
                 friendHits.emplace(counters.entries().begin(), counters.entries().end());
             }
         }
         // Original Character/Player virtual +278 returns true. The Creature
         // constructor initializes its separate expenditure flag to false.
         const bool canSpend = MWMechanics::OblivionCombatService::canSpendFatigue(actor)
-            && (!player || !getGodModeState());
+            && (!player || !gameWorld.getGodModeState());
         const MWMechanics::OblivionActorMovement movement{
             ESM4::combatBaseValue(actor.getClass().getEncumbrance(actor)), running, canSpend};
         // Native spell/enchantment execution is an explicit M16 boundary below.
@@ -126,49 +127,49 @@ namespace MWWorld
         // The supported resident profile has the native constructed flag78=1.
         // Target6A2280 also requires a process, actor3D and attached cell3D.
         const bool processEffects = actor.isInCell() && actor.getRefData().getBaseNode()
-            && mWorldScene && mWorldScene->isCellActive(*actor.getCell());
+            && gameWorld.mWorldScene && gameWorld.mWorldScene->isCellActive(*actor.getCell());
         const auto prepareParalysis = [&] {
             // 5EF930 clears voice channel0, not the body-animation controller.
             // FaceGen reset(.75,0,1,1,1,0) remains a renderer integration gap.
             MWBase::Environment::get().getSoundManager()->stopSay(actor);
         };
         if (player)
-            MWMechanics::combatService(*this)->updatePlayerFrameResourcesFromClock(
-                *mPlayer, movement, MWMechanics::combatService(*this)->findSpellCast(key) != nullptr, settings, prepareParalysis, processEffects,
-                    resolveOblivionEssentialRecoverySettings(mStore), getGodModeState());
+            MWMechanics::combatService(gameWorld)->updatePlayerFrameResourcesFromClock(
+                *gameWorld.mPlayer, movement, MWMechanics::combatService(gameWorld)->findSpellCast(key) != nullptr, settings, prepareParalysis, processEffects,
+                    resolveOblivionEssentialRecoverySettings(gameWorld.mStore), gameWorld.getGodModeState());
         else
-            MWMechanics::combatService(*this)->updateNonPlayerFrameResourcesFromClock(
-                actor, movement, MWMechanics::combatService(*this)->findSpellCast(key) != nullptr, settings, prepareParalysis, processEffects,
-                    resolveOblivionEssentialRecoverySettings(mStore), getGodModeState());
+            MWMechanics::combatService(gameWorld)->updateNonPlayerFrameResourcesFromClock(
+                actor, movement, MWMechanics::combatService(gameWorld)->findSpellCast(key) != nullptr, settings, prepareParalysis, processEffects,
+                    resolveOblivionEssentialRecoverySettings(gameWorld.mStore), gameWorld.getGodModeState());
         if (friendHits)
-            runtimeStorage()->mSnapshots.mActive->mFriendHitCounters.at(key).swap(*friendHits);
+            gameWorld.runtimeStorage()->mSnapshots.mActive->mFriendHitCounters.at(key).swap(*friendHits);
         // Dead and disabled targets release combat intent so a living actor
         // can resume its package. Essential knockout keeps the target eligible.
-        const auto* currentLife = MWMechanics::combatService(*this)->findActorLife(key);
+        const auto* currentLife = MWMechanics::combatService(gameWorld)->findActorLife(key);
         if (!player && currentLife && currentLife->mPhase == ESM4::ActorLifePhase::Alive
-            && runtimeStorage()->mSnapshots.mActive)
+            && gameWorld.runtimeStorage()->mSnapshots.mActive)
         {
-            const auto controller = runtimeStorage()->mSnapshots.mActive->mCombatControllers.find(key);
-            if (controller != runtimeStorage()->mSnapshots.mActive->mCombatControllers.end() && !controller->second.empty())
+            const auto controller = gameWorld.runtimeStorage()->mSnapshots.mActive->mCombatControllers.find(key);
+            if (controller != gameWorld.runtimeStorage()->mSnapshots.mActive->mCombatControllers.end() && !controller->second.empty())
             {
                 auto remaining = controller->second;
                 std::erase_if(remaining, [&](const auto& target) {
-                    const auto* targetLife = MWMechanics::combatService(*this)->findActorLife(target.mTarget);
+                    const auto* targetLife = MWMechanics::combatService(gameWorld)->findActorLife(target.mTarget);
                     return (targetLife && targetLife->mPhase == ESM4::ActorLifePhase::Dead)
-                        || getOblivionReferenceEnabled(target.mTarget) == false;
+                        || MWWorld::Game::getReferenceEnabled(gameWorld, target.mTarget) == false;
                 });
                 if (remaining.size() != controller->second.size())
                 {
                     const bool retarget = remaining.empty()
                         || remaining.front().mTarget != controller->second.front().mTarget;
                     if (remaining.empty())
-                        executeOblivionStopCombat(actor);
+                        MWWorld::Game::executeStopCombat(gameWorld, actor);
                     else
                     {
                         if (retarget)
                         {
-                            MWMechanics::combatService(*this)->cancelActorActions(key);
-                            MWMechanics::combatService(*this)->clearMeleeAiIntent(key);
+                            MWMechanics::combatService(gameWorld)->cancelActorActions(key);
+                            MWMechanics::combatService(gameWorld)->clearMeleeAiIntent(key);
                         }
                         controller->second.swap(remaining);
                     }
@@ -178,28 +179,28 @@ namespace MWWorld
                         auto& combatMovement = actor.getClass().getMovementSettings(actor);
                         std::fill(std::begin(combatMovement.mPosition), std::end(combatMovement.mPosition), 0.f);
                         std::fill(std::begin(combatMovement.mRotation), std::end(combatMovement.mRotation), 0.f);
-                        if (mRuntime->mStorage->mActorPackages) MWMechanics::packageService(*this)->clearCombatRoute(actor);
+                        if (gameWorld.mRuntime->mStorage->mActorPackages) MWMechanics::packageService(gameWorld)->clearCombatRoute(actor);
                     }
                     Log(Debug::Info) << "M15 terminal combat targets retired: actor=" << key.serialize()
-                                     << " remaining=" << (getOblivionCombatTarget(key).has_value()
-                                             ? runtimeStorage()->mSnapshots.mActive->mCombatControllers.at(key).size() : 0);
+                                     << " remaining=" << (MWWorld::Game::getCombatTarget(gameWorld, key).has_value()
+                                             ? gameWorld.runtimeStorage()->mSnapshots.mActive->mCombatControllers.at(key).size() : 0);
                 }
             }
         }
         if (processEffects)
         {
-            updateOblivionWornFireDamage(*this, actor, key, player, duration);
+            updateOblivionWornFireDamage(gameWorld, actor, key, player, duration);
             if (!player && duration > 0.f)
             {
-                const auto* activeLife = MWMechanics::combatService(*this)->findActorLife(key);
+                const auto* activeLife = MWMechanics::combatService(gameWorld)->findActorLife(key);
                 const bool alive = activeLife && activeLife->mPhase == ESM4::ActorLifePhase::Alive;
-                if (mRuntime->mStorage->mScriptRuntime)
-                    MWWorld::scriptHost(*this)->updateCreatureWaterHealing(actor, alive);
-                const auto* state = MWMechanics::combatService(*this)->findActorValues(key);
+                if (gameWorld.mRuntime->mStorage->mScriptRuntime)
+                    MWWorld::scriptHost(gameWorld)->updateCreatureWaterHealing(actor, alive);
+                const auto* state = MWMechanics::combatService(gameWorld)->findActorValues(key);
                 const auto damage = static_cast<std::size_t>(ESM4::ActorValueModifier::Damage);
                 if (state && alive)
                 {
-                    const auto* reference = findOblivionSavedReference(key);
+                    const auto* reference = MWWorld::Game::findSavedReference(gameWorld, key);
                     const double deficit = -state->mValues[8].mModifiers[damage].value_or(0.f);
                     double restore = 0;
                     double harm = 0;
@@ -215,8 +216,8 @@ namespace MWWorld
                     }
                     if (harm == 0 && deficit <= 0)
                         return true;
-                    const auto& spells = mStore.get<ESM4::Spell>();
-                    for (const auto id : oblivionActorBaseSpells(mStore, state->mBase))
+                    const auto& spells = gameWorld.mStore.get<ESM4::Spell>();
+                    for (const auto id : oblivionActorBaseSpells(gameWorld.mStore, state->mBase))
                     {
                         const auto* spell = spells.search(id);
                         const auto health = spell ? resolveOblivionHealthAbility(*spell) : std::nullopt;
@@ -230,27 +231,27 @@ namespace MWWorld
                     }
                     const double change = (restore - harm) * duration;
                     if (change > 0 && deficit > 0)
-                        MWMechanics::combatService(*this)->changeNonPlayerHealth(actor,
+                        MWMechanics::combatService(gameWorld)->changeNonPlayerHealth(actor,
                             static_cast<float>(std::min(change, deficit)), {}, false, {});
                     else if (change < 0)
                     {
                         const bool essential = actor.getClass().isEssential(actor);
-                        const auto recovery = essential ? resolveOblivionEssentialRecoverySettings(mStore)
+                        const auto recovery = essential ? resolveOblivionEssentialRecoverySettings(gameWorld.mStore)
                                                         : ESM4::EssentialRecoverySettings{};
-                        MWMechanics::combatService(*this)->changeNonPlayerHealth(actor, static_cast<float>(change), {}, essential, recovery);
+                        MWMechanics::combatService(gameWorld)->changeNonPlayerHealth(actor, static_cast<float>(change), {}, essential, recovery);
                     }
                 }
             }
-            if (player && !getGodModeState() && !actor.getClass().getCreatureStats(actor).isDead()
-                && duration > 0 && mRuntime->mStorage->mScriptRuntime)
+            if (player && !gameWorld.getGodModeState() && !actor.getClass().getCreatureStats(actor).isDead()
+                && duration > 0 && gameWorld.mRuntime->mStorage->mScriptRuntime)
             {
-                for (const auto& spellKey : MWWorld::scriptHost(*this)->playerScriptedAbilities())
+                for (const auto& spellKey : MWWorld::scriptHost(gameWorld)->playerScriptedAbilities())
                 {
-                    const auto* spell = mStore.search<ESM4::Spell>(spellKey);
+                    const auto* spell = gameWorld.mStore.search<ESM4::Spell>(spellKey);
                     if (!spell || !isOblivionFatigueDamageAbility(*spell))
                         continue;
                     const float damage = spell->mEffects.front().mMagnitude * duration;
-                    MWMechanics::combatService(*this)->changePlayerValue(*mPlayer, 10, ESM4::ActorValueModifier::Damage,
+                    MWMechanics::combatService(gameWorld)->changePlayerValue(*gameWorld.mPlayer, 10, ESM4::ActorValueModifier::Damage,
                         -damage, settings.mFatigue.mPlayerBase);
                 }
             }

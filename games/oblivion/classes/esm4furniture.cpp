@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include "esm4furniture.hpp"
 
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
@@ -27,7 +28,7 @@ namespace MWClass
             {
                 auto* world = dynamic_cast<MWWorld::World*>(
                     static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-                if (world) world->activateOblivionFurniture(getTarget(), actor);
+                if (world) MWWorld::Game::activateFurniture(*world, getTarget(), actor);
             }
         };
 
@@ -87,7 +88,7 @@ namespace MWClass
     {
         const auto* world = dynamic_cast<MWWorld::World*>(
             static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-        if (world && world->getGameProfile() == ESM::GameProfile::Oblivion && !world->isOblivionDefaultActivation())
+        if (world && world->getGameProfile() == ESM::GameProfile::Oblivion && !MWWorld::Game::isDefaultActivation(*world))
             return std::make_unique<MWWorld::OblivionInteractionAction>(ptr, MWWorld::OblivionInteractionKind::Furniture);
         if (ptr.get<ESM4::Furniture>()->mBase->mActiveMarkerFlags & SleepFurniture)
             return std::make_unique<BedRest>(ptr);

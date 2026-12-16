@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 
@@ -27,7 +28,7 @@ namespace MWWorld
 {
     void OblivionScriptManager::runPhase(double secondsPassed)
     {
-        mWorld.advanceOblivionBoundEquipment(secondsPassed);
+        MWWorld::Game::advanceBoundEquipment(mWorld, secondsPassed);
         update(secondsPassed);
         if (mWorld.mDispatchingOblivionDeathEvents)
             return;
@@ -36,7 +37,7 @@ namespace MWWorld
         {
             while (MWMechanics::combatService(mWorld))
             {
-                mWorld.advanceOblivionBoundEquipment(0);
+                MWWorld::Game::advanceBoundEquipment(mWorld, 0);
                 const auto event = MWMechanics::combatService(mWorld)->takeNextDeathEvent();
                 if (!event)
                     break;
@@ -45,7 +46,7 @@ namespace MWWorld
                 // replay this event after a restart.
                 addDeathItems(event->mActor);
                 if (event->mKiller == ESM::FormKey::dynamic("player", 1) && event->mKiller != event->mActor)
-                    mWorld.recordOblivionPlayerFactionOffense(event->mActor, ESM4::FactionFlag::PlayerMurder);
+                    MWWorld::Game::recordPlayerFactionOffense(mWorld, event->mActor, ESM4::FactionFlag::PlayerMurder);
                 if (isPlayerMurder(*event))
                     notifyPlayerMurder();
                 const bool handled = dispatchObjectEvent(
@@ -78,7 +79,7 @@ namespace MWWorld
         if (deathItem.isZeroOrUnset())
             return;
 
-        auto actor = mWorld.oblivionActorQuerySubject(actorKey).value_or(Ptr{});
+        auto actor = MWWorld::Game::actorQuerySubject(mWorld, actorKey).value_or(Ptr{});
         const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
         if (actor.isEmpty() && actorKey.isContent())
         {
@@ -87,7 +88,7 @@ namespace MWWorld
             if (record && record->mParent)
                 if (const auto cell = resolver.toFormId(*record->mParent))
                     static_cast<void>(mWorld.mWorldModel.getCell(ESM::RefId(*cell)));
-            actor = mWorld.oblivionActorQuerySubject(actorKey).value_or(Ptr{});
+            actor = MWWorld::Game::actorQuerySubject(mWorld, actorKey).value_or(Ptr{});
         }
         if (actor.isEmpty())
             return;
@@ -96,25 +97,25 @@ namespace MWWorld
         // INAM rolls at the dying actor's level. Scripted AddItem rolls at the player's level.
         const auto items = expandOblivionLevelledItems(mStore, {{deathItem.toUint32(), 1}}, level, mWorld.mPrng);
         for (const auto& item : items)
-            mWorld.oblivionAddNativeInventoryItem(actor, resolver.toFormKey(ESM::FormId::fromUint32(item.item)), item.count);
+            MWWorld::Game::addNativeInventoryItem(mWorld, actor, resolver.toFormKey(ESM::FormId::fromUint32(item.item)), item.count);
     }
 
     bool OblivionScriptManager::isPlayerMurder(const ESM4::RuntimeActorDeathEvent& event)
     {
         const auto player = ESM::FormKey::dynamic("player", 1);
         if (event.mKiller != player || event.mActor == player
-            || mWorld.isOblivionCombatTarget(event.mActor, player).value_or(false))
+            || MWWorld::Game::isCombatTarget(mWorld, event.mActor, player).value_or(false))
             return false;
-        const auto base = mWorld.getOblivionReferenceBaseKey(event.mActor);
+        const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, event.mActor);
         if (!base || !mStore.search<ESM4::Npc>(*base))
             return false;
-        const auto factions = mWorld.getOblivionReferenceFactions(event.mActor);
+        const auto factions = MWWorld::Game::getReferenceFactions(mWorld, event.mActor);
         if (!factions.empty() && std::ranges::all_of(factions, [&](const auto& entry) {
                 const auto* faction = mStore.get<ESM4::Faction>().search(ESM::FormId::fromUint32(entry.faction));
                 return faction && faction->has(ESM4::FactionFlag::Evil);
             }))
             return false;
-        const auto victim = mWorld.oblivionActorQuerySubject(event.mActor);
+        const auto victim = MWWorld::Game::actorQuerySubject(mWorld, event.mActor);
         if (!victim || victim->isEmpty())
             return false;
         const auto score = MWMechanics::oblivionPlayerFightScore(mWorld, *victim);
@@ -129,7 +130,7 @@ namespace MWWorld
             try
             {
                 mWorld.runtimeStorage()->mSnapshots.mActive
-                    = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+                    = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
             }
             catch (const std::exception& error)
             {

@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include "windows.hpp"
 #include "../audio/music.hpp"
 #include "hotkeys.hpp"
@@ -36,7 +37,7 @@ namespace Oblivion
         ui.mCreateJournal = []() -> std::unique_ptr<MWGui::GameJournal> {
             return std::make_unique<MWGui::OblivionJournalWindow>();
         };
-        ui.mBreath = [&world](const MWWorld::Ptr& ptr) { return world.getOblivionBreath(ptr); };
+        ui.mBreath = [&world](const MWWorld::Ptr& ptr) { return MWWorld::Game::getBreath(world, ptr); };
         ui.mIndependentCharacterDialogs = true;
         ui.mRest.mRequireBed = true;
         ui.mRest.mAllowInterruption = false;
@@ -59,7 +60,7 @@ namespace Oblivion
         ui.mRest.mSleepPrompt = "#{Interface:RestPrompt}";
         ui.mRest.mWaitPrompt = "#{Interface:WaitPrompt}";
         ui.mRest.mAdvanceHour = [&world](bool sleeping, int cur, int total) {
-            world.restOblivionHour(sleeping);
+            MWWorld::Game::restHour(world, sleeping);
             Log(Debug::Info) << "M13 native rest hour: sleeping=" << (sleeping ? "true" : "false")
                              << " completed=" << cur << " total=" << total;
         };
@@ -108,8 +109,8 @@ namespace Oblivion
         keys.mUnassign = "#{Interface:Unassign}";
         keys.mChooseItem = "#{Interface:ChooseItem}";
         keys.mSpellUnavailable = "Spell hotkeys are not available yet. Select this spell from the magic menu.";
-        keys.mAssignItem = [&world](const ESM::RefId& id, int slot) { return world.oblivionSetPlayerHotkey(id, slot); };
-        keys.mReconcile = [&world](ESM::QuickKeys& saved) { return reconcileHotkeys(world.oblivionPlayerItemHotkeys(), saved); };
+        keys.mAssignItem = [&world](const ESM::RefId& id, int slot) { return MWWorld::Game::setPlayerHotkey(world, id, slot); };
+        keys.mReconcile = [&world](ESM::QuickKeys& saved) { return reconcileHotkeys(MWWorld::Game::playerItemHotkeys(world), saved); };
         windows.setItemFrameFallback(sItemFrameFallback);
         windows.configure(std::move(ui));
     }

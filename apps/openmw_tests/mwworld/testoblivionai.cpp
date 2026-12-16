@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 /*
   Copyright (C) 2026 OpenMW contributors
@@ -1385,7 +1386,7 @@ TEST(OblivionAiTest, CompletedScriptFindOrTravelReleasesTheActorToItsAuthoredPac
     MWWorld::LiveCellRef<ESM4::Npc> live(reference, store.search<ESM4::Npc>(npc.mFormKey));
     MWWorld::Ptr actor(resident.insert(&live), &resident);
     world.getWorldModel().registerPtr(actor);
-    ASSERT_TRUE(world.initializeOblivionNonPlayerActor(actor, ESM4::ActorValueProcess::Active));
+    ASSERT_TRUE(MWWorld::Game::initializeNonPlayerActor(world, actor, ESM4::ActorValueProcess::Active));
 
     ESM4::RuntimeState saved;
     saved.mPlayer.mReference = ESM::FormKey::dynamic("player", 1);
@@ -1474,7 +1475,7 @@ TEST(OblivionAiTest, FindWithoutFixedLocationRoutesToReferenceCell)
         MWWorld::LiveCellRef<ESM4::Npc> live(reference, store.search<ESM4::Npc>(npc.mFormKey));
         MWWorld::Ptr actor(cell.insert(&live), &cell);
         world.getWorldModel().registerPtr(actor);
-        EXPECT_TRUE(world.initializeOblivionNonPlayerActor(actor, ESM4::ActorValueProcess::Active));
+        EXPECT_TRUE(MWWorld::Game::initializeNonPlayerActor(world, actor, ESM4::ActorValueProcess::Active));
         return actor;
     };
     const auto seeker = place(0x901, 1, 16);
@@ -1583,7 +1584,7 @@ static void checkExteriorWanderDestination(bool holdEditorPosition)
     MWWorld::LiveCellRef<ESM4::Npc> live(placed, store.search<ESM4::Npc>(npc.mFormKey));
     const MWWorld::Ptr actor(cell.insert(&live), &cell);
     world.getWorldModel().registerPtr(actor);
-    ASSERT_TRUE(world.initializeOblivionNonPlayerActor(actor, ESM4::ActorValueProcess::Active));
+    ASSERT_TRUE(MWWorld::Game::initializeNonPlayerActor(world, actor, ESM4::ActorValueProcess::Active));
 
     MWMechanics::OblivionAiService ai(world);
     ASSERT_TRUE(ai.addScriptPackage(actor, wander.mFormKey));
@@ -1684,7 +1685,7 @@ TEST(OblivionAiTest, PausedEscortKeepsRecipientAtCurrentPositionWithoutAdvancing
             auto position = ptr.getRefData().getPosition(); position.pos[0] = x;
             ptr.getRefData().setPosition(position);
             world.getWorldModel().registerPtr(ptr);
-            EXPECT_TRUE(world.initializeOblivionNonPlayerActor(ptr, ESM4::ActorValueProcess::Active));
+            EXPECT_TRUE(MWWorld::Game::initializeNonPlayerActor(world, ptr, ESM4::ActorValueProcess::Active));
             return ptr;
         };
         const auto leader = makeActor(0x900, 0xa00, 500);
@@ -1781,7 +1782,7 @@ TEST(OblivionAiTest, CompletedAuthoredTravelCatchesUpToEscortWithoutReplayingCom
             auto position = ptr.getRefData().getPosition(); position.pos[0] = x;
             ptr.getRefData().setPosition(position);
             world.getWorldModel().registerPtr(ptr);
-            EXPECT_TRUE(world.initializeOblivionNonPlayerActor(ptr, ESM4::ActorValueProcess::Active));
+            EXPECT_TRUE(MWWorld::Game::initializeNonPlayerActor(world, ptr, ESM4::ActorValueProcess::Active));
             return ptr;
         };
         const auto leader = makeActor(0x900, 0xa00, 500);

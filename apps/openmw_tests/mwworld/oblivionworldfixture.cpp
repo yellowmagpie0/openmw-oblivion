@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/scripts/luarules.hpp>
 #include <apps/openmw/mwworld/contentsetup.hpp>
 #include "oblivionworldfixture.hpp"
@@ -106,7 +107,7 @@ namespace TestingOpenMW
                 throw std::runtime_error("failed to write second native content fixture");
             content.push_back("second.esm");
         }
-        mWorld.loadData(files, content, {}, nullptr, &listener, MWWorld::World::oblivionContentSetup());
+        mWorld.loadData(files, content, {}, nullptr, &listener, MWWorld::World::Game::contentSetup());
     }
 
     void readNativeSnapshot(NativeWorldFixture& fixture, const ESM4::RuntimeState& state)
@@ -122,7 +123,7 @@ namespace TestingOpenMW
         reader.open(std::move(stream), "native-marker-fixture");
         ASSERT_EQ(reader.getRecName(), ESM::REC_T4ST);
         reader.getRecHeader();
-        fixture.mWorld.readOblivionState(reader);
+        MWWorld::Game::readState(fixture.mWorld, reader);
     }
 
     void prepareNativeSnapshotPlayer(NativeWorldFixture& fixture, const ESM4::RuntimeState& state)

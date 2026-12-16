@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "../scripts/oblivionscriptmanager.hpp"
 #include <games/oblivion/scene/oblivionanimatedreference.hpp>
@@ -158,57 +159,57 @@ namespace MWWorld
         }
     }
 
-    void World::updateOblivionAnimatedReference(const Ptr& ptr)
+    void World::Game::updateAnimatedReference(World& gameWorld, const Ptr& ptr)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || ptr.getType() != ESM::REC_ACTI4
-            || mPhysics->hasAnimatedReferenceBodies(ptr)) return;
-        auto* animation = getAnimation(ptr);
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || ptr.getType() != ESM::REC_ACTI4
+            || gameWorld.mPhysics->hasAnimatedReferenceBodies(ptr)) return;
+        auto* animation = gameWorld.getAnimation(ptr);
         float progress = 0;
         if (!animation || !animation->getInfo("unequip", &progress) || progress < 1.f) return;
         const auto model = ptr.getClass().getCorrectedModel(ptr);
         if (model.empty()) return;
-        const auto file = mResourceSystem->getNifFileManager()->get(model);
+        const auto file = gameWorld.mResourceSystem->getNifFileManager()->get(model);
         if (!isOblivionAnimatedReferenceAsset(*file)) return;
         const auto graph = definition(*file, ptr.getCellRef().getScale());
-        const auto* old = mPhysics->getObject(ptr);
+        const auto* old = gameWorld.mPhysics->getObject(ptr);
         const auto oldId = DetourNavigator::ObjectId(old);
-        admit(*mPhysics, *animation, ptr, graph, nullptr);
-        if (old) mNavigator->removeObject(oldId, nullptr);
+        admit(*gameWorld.mPhysics, *animation, ptr, graph, nullptr);
+        if (old) gameWorld.mNavigator->removeObject(oldId, nullptr);
         Log(Debug::Info) << "TES4 animated reference released: " << ptr.getCellRef().getFormKey().serialize()
             << " bodies=" << graph.mBodies.size();
     }
 
-    bool World::restoreOblivionAnimatedReferenceScene(const Ptr& ptr) const
+    bool World::Game::restoreAnimatedReferenceScene(const World& gameWorld, const Ptr& ptr)
     {
-        if (!mOblivionAnimatedReferenceStates) return false;
-        const auto found = mOblivionAnimatedReferenceStates->find(ptr.getCellRef().getFormKey());
-        if (found == mOblivionAnimatedReferenceStates->end()) return false;
-        auto* animation = const_cast<World*>(this)->getAnimation(ptr);
+        if (!gameWorld.mOblivionAnimatedReferenceStates) return false;
+        const auto found = gameWorld.mOblivionAnimatedReferenceStates->find(ptr.getCellRef().getFormKey());
+        if (found == gameWorld.mOblivionAnimatedReferenceStates->end()) return false;
+        auto* animation = const_cast<World*>(&gameWorld)->getAnimation(ptr);
         if (!animation) throw std::runtime_error("saved animated reference has no renderer");
-        const auto file = mResourceSystem->getNifFileManager()->get(ptr.getClass().getCorrectedModel(ptr));
+        const auto file = gameWorld.mResourceSystem->getNifFileManager()->get(ptr.getClass().getCorrectedModel(ptr));
         const auto graph = definition(*file, ptr.getCellRef().getScale());
-        admit(*mPhysics, *animation, ptr, graph, &found->second);
+        admit(*gameWorld.mPhysics, *animation, ptr, graph, &found->second);
         return true;
     }
 
-    void World::synchronizeOblivionAnimatedReferencePoses()
+    void World::Game::synchronizeAnimatedReferencePoses(World& gameWorld)
     {
-        for (const auto& ptr : mPhysics->animatedReferenceOwners())
+        for (const auto& ptr : gameWorld.mPhysics->animatedReferenceOwners())
         {
-            auto* animation = getAnimation(ptr);
+            auto* animation = gameWorld.getAnimation(ptr);
             if (!animation) throw std::logic_error("live animated reference has no renderer");
-            const auto file = mResourceSystem->getNifFileManager()->get(ptr.getClass().getCorrectedModel(ptr));
-            publishPose(*mPhysics, *animation, ptr, definition(*file, ptr.getCellRef().getScale()));
+            const auto file = gameWorld.mResourceSystem->getNifFileManager()->get(ptr.getClass().getCorrectedModel(ptr));
+            publishPose(*gameWorld.mPhysics, *animation, ptr, definition(*file, ptr.getCellRef().getScale()));
         }
     }
 
-    void World::processOblivionTrapContacts()
+    void World::Game::processTrapContacts(World& gameWorld)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(*this) || !scriptHost(*this)) return;
-        const auto steps = mPhysics->takeAnimatedReferenceContacts();
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(gameWorld) || !scriptHost(gameWorld)) return;
+        const auto steps = gameWorld.mPhysics->takeAnimatedReferenceContacts();
         if (steps.empty()) return; // No physics step is not a separation event.
-        ensureActiveSnapshot();
-        auto& previous = activeSnapshot(*this)->mNativeTrapContacts;
+        gameWorld.ensureActiveSnapshot();
+        auto& previous = activeSnapshot(gameWorld)->mNativeTrapContacts;
         for (const auto& step : steps)
         {
             std::set<ESM4::RuntimeTrapContact> overlaps;
@@ -220,11 +221,11 @@ namespace MWWorld
                     || !trap.getRefData().isEnabled() || !actor.getRefData().isEnabled()
                     || actor.getClass().getCreatureStats(actor).isDead()) continue;
                 const auto variable = [&](std::string_view name) {
-                    return scriptHost(*this)->scriptVariable(trap, name).value_or(0.0);
+                    return scriptHost(gameWorld)->scriptVariable(trap, name).value_or(0.0);
                 };
-                if (!scriptHost(*this)->scriptVariable(trap, "fTrapDamage")) continue;
+                if (!scriptHost(gameWorld)->scriptVariable(trap, "fTrapDamage")) continue;
                 const bool continuous = variable("bTrapContinuous") != 0;
-                const bool player = actor == getPlayerPtr();
+                const bool player = actor == gameWorld.getPlayerPtr();
                 const auto actorKey = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
                 const ESM4::RuntimeTrapContact key{trap.getCellRef().getFormKey(), contact.mBodyRecord, actorKey};
                 if (previous.contains(key) && (!continuous || !contact.mTouching))
@@ -241,8 +242,8 @@ namespace MWWorld
                 // nonpositive-damage exit also skips the controller pushback.
                 if (settings.mDamage == 0.f && settings.mLevelledDamage == 0.f) continue;
                 const auto resistanceValue = contact.mLayer == 16 ? 67 : 65;
-                const float resistance = player ? MWMechanics::combatService(*this)->getPlayerValue(resistanceValue)
-                    : MWMechanics::combatService(*this)->getNonPlayerValue(actor, resistanceValue);
+                const float resistance = player ? MWMechanics::combatService(gameWorld)->getPlayerValue(resistanceValue)
+                    : MWMechanics::combatService(gameWorld)->getNonPlayerValue(actor, resistanceValue);
                 const auto level = static_cast<std::uint32_t>(std::max(0, actor.getClass().getCreatureStats(actor).getLevel()));
                 // The original non-rigid branch uses contact geometry for its
                 // push direction and does not apply the rigid-body speed gate.
@@ -259,12 +260,12 @@ namespace MWWorld
                 {
                     if (damage > 0)
                     {
-                        auto adoption = MWMechanics::combatService(*this)->guardLifeAdoption(actor, player ? mPlayer.get() : nullptr);
-                        adoptOblivionActorLife(actor);
-                        changed = MWMechanics::combatService(*this)->applyTrapImpact(actor, player ? mPlayer.get() : nullptr,
+                        auto adoption = MWMechanics::combatService(gameWorld)->guardLifeAdoption(actor, player ? gameWorld.mPlayer.get() : nullptr);
+                        MWWorld::Game::adoptActorLife(gameWorld, actor);
+                        changed = MWMechanics::combatService(gameWorld)->applyTrapImpact(actor, player ? gameWorld.mPlayer.get() : nullptr,
                             damage, {contact.mIncomingVelocity.x(), contact.mIncomingVelocity.y(), contact.mIncomingVelocity.z()},
-                            pushback, actor.getClass().isEssential(actor), resolveOblivionEssentialRecoverySettings(mStore),
-                            resolveOblivionPlayerDynamicBaseSettings(mStore), player && getGodModeState());
+                            pushback, actor.getClass().isEssential(actor), resolveOblivionEssentialRecoverySettings(gameWorld.mStore),
+                            resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore), player && gameWorld.getGodModeState());
                         adoption.commit();
                     }
                 }
@@ -283,11 +284,11 @@ namespace MWWorld
         }
     }
 
-    void World::captureOblivionAnimatedReferenceState(ESM4::RuntimeState& state) const
+    void World::Game::captureAnimatedReferenceState(const World& gameWorld, ESM4::RuntimeState& state)
     {
-        state.mNativeAnimatedReferences = mOblivionAnimatedReferenceStates
-            ? *mOblivionAnimatedReferenceStates : NativeAnimatedReferenceStates{};
-        if (!mPhysics) return;
+        state.mNativeAnimatedReferences = gameWorld.mOblivionAnimatedReferenceStates
+            ? *gameWorld.mOblivionAnimatedReferenceStates : NativeAnimatedReferenceStates{};
+        if (!gameWorld.mPhysics) return;
         std::erase_if(state.mNativeTrapContacts, [&](const auto& contact) {
             if (state.mNativeAnimatedReferences.contains(contact.mReference)) return false;
             const auto reference = std::find_if(state.mReferences.begin(), state.mReferences.end(),
@@ -302,7 +303,7 @@ namespace MWWorld
                 reference->mCustomState["native.trap.phantom"] = true;
             return false;
         });
-        for (const auto& ptr : mPhysics->animatedReferenceOwners())
+        for (const auto& ptr : gameWorld.mPhysics->animatedReferenceOwners())
         {
             const auto key = ptr.getCellRef().getFormKey();
             if (ptr.mRef->isDeleted() || ptr.getCellRef().getCount() <= 0)
@@ -314,28 +315,28 @@ namespace MWWorld
             }
             const auto base = baseKey(ptr);
             const auto model = ptr.getClass().getCorrectedModel(ptr);
-            state.mNativeAnimatedReferences[key] = mPhysics->captureAnimatedReferenceSnapshot(ptr, base, model.value());
+            state.mNativeAnimatedReferences[key] = gameWorld.mPhysics->captureAnimatedReferenceSnapshot(ptr, base, model.value());
         }
     }
 
-    void World::validateOblivionAnimatedReferenceState(const ESM4::RuntimeState& state) const
+    void World::Game::validateAnimatedReferenceState(const World& gameWorld, const ESM4::RuntimeState& state)
     {
         for (const auto& contact : state.mNativeTrapContacts)
         {
             if (state.mNativeAnimatedReferences.contains(contact.mReference)) continue;
             const auto reference = std::find_if(state.mReferences.begin(), state.mReferences.end(),
                 [&](const auto& ref) { return ref.mKey == contact.mReference; });
-            if (reference == state.mReferences.end() || !mPhysics)
+            if (reference == state.mReferences.end() || !gameWorld.mPhysics)
                 throw std::runtime_error("phantom trap contact has no reference");
-            const auto* flora = mStore.get<ESM4::Flora>().search(reference->mBase);
-            const auto* activator = mStore.get<ESM4::Activator>().search(reference->mBase);
+            const auto* flora = gameWorld.mStore.get<ESM4::Flora>().search(reference->mBase);
+            const auto* activator = gameWorld.mStore.get<ESM4::Activator>().search(reference->mBase);
             if ((!flora || (flora->mFlags & ESM4::Rec_Deleted) || flora->mModel.empty())
                 && (!activator || (activator->mFlags & ESM4::Rec_Deleted) || activator->mModel.empty()))
                 throw std::runtime_error("phantom trap contact has no winning model");
             const auto model = Misc::ResourceHelpers::correctActorModelPath(
                 Misc::ResourceHelpers::correctMeshPath((flora ? flora->mModel : activator->mModel).getNormalized()),
-                mResourceSystem->getVFS());
-            const auto shape = mPhysics->getShapeManager()->getShape(model);
+                gameWorld.mResourceSystem->getVFS());
+            const auto shape = gameWorld.mPhysics->getShapeManager()->getShape(model);
             if (!shape
                 || std::none_of(shape->mTriggerBodies.begin(), shape->mTriggerBodies.end(), [&](const auto& body) {
                     return body.second.mRecord == contact.mBodyRecord
@@ -345,7 +346,7 @@ namespace MWWorld
         }
         for (const auto& [key, snapshot] : state.mNativeAnimatedReferences)
         {
-            const auto* base = mStore.get<ESM4::Activator>().search(snapshot.mBase);
+            const auto* base = gameWorld.mStore.get<ESM4::Activator>().search(snapshot.mBase);
             if (!base || (base->mFlags & ESM4::Rec_Deleted) || base->mModel.empty()
                 || Misc::ResourceHelpers::correctMeshPath(base->mModel.getNormalized()).value() != snapshot.mModel)
                 throw std::runtime_error("animated reference snapshot has no matching winning ACTI model");
@@ -353,7 +354,7 @@ namespace MWWorld
                 [&](const auto& ref) { return ref.mKey == key; });
             if (reference == state.mReferences.end() || reference->mBase != snapshot.mBase)
                 throw std::runtime_error("animated reference snapshot has no matching owner");
-            const auto file = mResourceSystem->getNifFileManager()->get(VFS::Path::Normalized(snapshot.mModel));
+            const auto file = gameWorld.mResourceSystem->getNifFileManager()->get(VFS::Path::Normalized(snapshot.mModel));
             // Full snapshot/controller admission also runs against detached
             // physics before scene publication. Here validate the winning asset.
             const auto graph = definition(*file, 1.f);

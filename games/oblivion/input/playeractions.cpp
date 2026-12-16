@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "playeractions.hpp"
 
@@ -22,56 +23,56 @@
 
 namespace MWWorld
 {
-    bool World::spendOblivionJumpFatigue(const Ptr& actor)
+    bool World::Game::spendJumpFatigue(World& gameWorld, const Ptr& actor)
     {
-        if (!MWMechanics::combatService(*this))
+        if (!MWMechanics::combatService(gameWorld))
             return false;
         // Original jump expenditure is in PlayerCharacter update +228, not
         // the common actor update. Native nonplayers must bypass the TES3 debit.
-        if (actor != getPlayerPtr())
+        if (actor != gameWorld.getPlayerPtr())
         {
-            MWMechanics::combatService(*this)->getNonPlayerValue(actor, 10); // Validate native ownership.
+            MWMechanics::combatService(gameWorld)->getNonPlayerValue(actor, 10); // Validate native ownership.
             return true;
         }
-        const auto settings = resolveOblivionFatigueSettings(mStore);
+        const auto settings = resolveOblivionFatigueSettings(gameWorld.mStore);
         const auto encumbrance = ESM4::combatBaseValue(actor.getClass().getEncumbrance(actor));
-        MWMechanics::combatService(*this)->spendPlayerJumpFatigue(*mPlayer, encumbrance, !getGodModeState(), settings);
+        MWMechanics::combatService(gameWorld)->spendPlayerJumpFatigue(*gameWorld.mPlayer, encumbrance, !gameWorld.getGodModeState(), settings);
         return true;
     }
 
-    std::optional<bool> World::isOblivionInCombat(const Ptr& actor) const
+    std::optional<bool> World::Game::isInCombat(const World& gameWorld, const Ptr& actor)
     {
-        if (!MWMechanics::combatService(*this))
+        if (!MWMechanics::combatService(gameWorld))
             return std::nullopt;
         if (actor.isEmpty())
             return false;
-        const auto key = actor == mPlayer->getPlayer()
+        const auto key = actor == gameWorld.mPlayer->getPlayer()
             ? ESM::FormKey::dynamic("player", 1) : ESM4::runtimeReferenceKey(actor.getCellRef().getFormKey());
-        return isOblivionInCombat(key);
+        return MWWorld::Game::isInCombat(gameWorld, key);
     }
 
-    std::optional<bool> World::isOblivionInCombat(const ESM::FormKey& actor) const
+    std::optional<bool> World::Game::isInCombat(const World& gameWorld, const ESM::FormKey& actor)
     {
-        if (!MWMechanics::combatService(*this)) return std::nullopt;
+        if (!MWMechanics::combatService(gameWorld)) return std::nullopt;
         const auto key = ESM4::runtimeReferenceKey(actor);
         if (key != ESM::FormKey::dynamic("player", 1))
-            return hasOblivionCombatController(key).value_or(false);
+            return MWWorld::Game::hasCombatController(gameWorld, key).value_or(false);
 
         // A pursuer left in an unloaded dungeon no longer counts on the player's
         // active combat list. Resolve registered opponents without loading their cells.
-        const auto opponents = MWMechanics::combatService(*this)->combatOpponents(key);
-        if (opponents.empty() || !getPlayerConstPtr().isInCell())
+        const auto opponents = MWMechanics::combatService(gameWorld)->combatOpponents(key);
+        if (opponents.empty() || !gameWorld.getPlayerConstPtr().isInCell())
             return false;
-        const ESM::FormKeyResolver resolver(mContentFiles);
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         return std::ranges::any_of(opponents, [&](const ESM::FormKey& opponent) {
             Ptr actorPtr;
             if (opponent.isDynamic())
-                actorPtr = mWorldModel.getDynamicNativePtr(opponent);
+                actorPtr = gameWorld.mWorldModel.getDynamicNativePtr(opponent);
             else if (const auto id = resolver.toFormId(opponent))
-                actorPtr = mWorldModel.getPtr(*id);
+                actorPtr = gameWorld.mWorldModel.getPtr(*id);
             return actorPtr.isInCell() && actorPtr.getRefData().isEnabled() && actorPtr.getCellRef().getCount() != 0
-                && (actorPtr.getCell() == getPlayerConstPtr().getCell()
-                    || (mWorldScene && mWorldScene->isCellActive(*actorPtr.getCell())));
+                && (actorPtr.getCell() == gameWorld.getPlayerConstPtr().getCell()
+                    || (gameWorld.mWorldScene && gameWorld.mWorldScene->isCellActive(*actorPtr.getCell())));
         });
     }
 }
@@ -109,7 +110,7 @@ namespace Oblivion
 
             if (toActivate.isEmpty() || !toActivate.getClass().hasToolTip(toActivate))
             {
-                world.requestOblivionFurnitureExit();
+                MWWorld::Game::requestFurnitureExit(world);
                 return false;
             }
             const auto& effects = player.getClass().getNpcStats(player).getMagicEffects();
@@ -127,7 +128,7 @@ namespace Oblivion
             {
                 // The physics jump and its native fatigue debit are admitted.
                 // A queued or rejected jump request does not reach this point.
-                world.useOblivionPlayerSkill(26, 0);
+                MWWorld::Game::usePlayerSkill(world, 26, 0);
                 Log(Debug::Info) << "M16 Acrobatics jump use: experience="
                     << ptr.getClass().getNpcStats(ptr).getSkill(ESM::Skill::Acrobatics).getProgress();
             }
@@ -145,17 +146,17 @@ namespace Oblivion
         static const MWWorld::PlayerActions actions{
             .mDrop = [](MWWorld::World& world, const MWWorld::Ptr& actor, const MWWorld::Ptr& item,
                          std::size_t count, float x, float y) {
-                if (auto dropped = world.dropOblivionInventoryLooseItem(actor, item, count, x, y))
+                if (auto dropped = MWWorld::Game::dropInventoryLooseItem(world, actor, item, count, x, y))
                     return dropped;
-                return world.dropOblivionInventoryIngredient(actor, item, count, x, y);
+                return MWWorld::Game::dropInventoryIngredient(world, actor, item, count, x, y);
             },
-            .mYaw = [](MWWorld::World& world, float yaw) { return world.rotateOblivionFurnitureView(yaw); },
+            .mYaw = [](MWWorld::World& world, float yaw) { return MWWorld::Game::rotateFurnitureView(world, yaw); },
             .mCanActivate = &canActivate,
             .mInCombat = [](const MWWorld::World& world, const MWWorld::Ptr& actor) {
-                return world.isOblivionInCombat(actor);
+                return MWWorld::Game::isInCombat(world, actor);
             },
             .mSpendJump = [](MWWorld::World& world, const MWWorld::Ptr& actor) {
-                return world.spendOblivionJumpFatigue(actor);
+                return MWWorld::Game::spendJumpFatigue(world, actor);
             },
             .mPlayerJump = &playerJump,
         };

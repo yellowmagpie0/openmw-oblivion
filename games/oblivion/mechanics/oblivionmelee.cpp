@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
 #include "oblivionmelee.hpp"
@@ -101,7 +102,7 @@ namespace MWMechanics
         // The NPC drop wrapper performs this immediate equip outside its
         // combat package. An active combat controller owns its later choice.
         if (!life || life->mPhase != ESM4::ActorLifePhase::Alive
-            || nativeWorld->hasOblivionCombatController(key).value_or(false)) return {};
+            || MWWorld::Game::hasCombatController(*nativeWorld, key).value_or(false)) return {};
         return selectUsablePhysicalWeapon(world, actor, removed, 5);
     }
 

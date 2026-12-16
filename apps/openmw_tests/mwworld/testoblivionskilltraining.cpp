@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "apps/openmw/mwlua/luamanagerimp.hpp"
 #include "oblivionworldfixture.hpp"
@@ -59,7 +60,7 @@ namespace
             native.mFormKey = ESM::FormKey::content("Oblivion.esm", 7);
             native.mData.attribs = {50, 50, 50, 50, 50, 50, 50, 50};
             store.getWritable<ESM4::Npc>().insertStatic(native, native.mFormKey);
-            if (!mWorld.initializeOblivionPlayerActor()) throw std::runtime_error("training Player initialization failed");
+            if (!MWWorld::Game::initializePlayerActor(mWorld)) throw std::runtime_error("training Player initialization failed");
             ESM4::Skill skill{}; skill.mId = {0x830, 0}; skill.mIndex = 29;
             skill.mData = ESM4::SkillData{29, 6, 2, {1, 1}};
             store.getWritable<ESM4::Skill>().insertStatic(skill, ESM::FormKey::content("headless.esm", 0x830));
@@ -99,7 +100,7 @@ TEST(OblivionSkillTraining, QuestRewardPublishesNativeSkillAndSavedAdvancementFo
         EXPECT_EQ(stats.getLevelProgress(), major ? 12 : 7);
         EXPECT_EQ(stats.getSkillIncreasesForAttribute(personality), 8);
         EXPECT_EQ(stats.getSkillIncreasesForSpecialization(ESM::Class::Stealth), 3);
-        const auto saved = ESM4::RuntimeState::deserializeBinary(world.captureOblivionRuntimeState().serializeBinary());
+        const auto saved = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
         EXPECT_EQ(saved.mPlayer.mActorValues.at("skill_advances.29"), 5);
         ESM::NpcStats shared{}; shared.blank(); stats.writeState(shared);
         auto stream = std::make_unique<std::stringstream>();
@@ -120,7 +121,7 @@ TEST(OblivionSkillTraining, InvalidRewardInputsLeaveNativeValuesAndBookkeepingUn
     TrainingFixture fixture(false);
     auto& world = fixture.mWorld;
     MWWorld::OblivionScriptManager host(world, world.getStore(), {"headless.esm"});
-    const auto before = world.captureOblivionRuntimeState();
+    const auto before = MWWorld::Game::captureRuntimeState(world);
     const auto player = world.getPlayerPtr();
     const auto& stats = player.getClass().getNpcStats(player);
     for (const auto& skill : {"Strength", "Mercantile"})
@@ -128,7 +129,7 @@ TEST(OblivionSkillTraining, InvalidRewardInputsLeaveNativeValuesAndBookkeepingUn
     EXPECT_THROW(host.call("ModPCSkill", {}, {std::string{"Mercantile"}, std::numeric_limits<std::int64_t>::max()}, {}, {}),
         ObScript::RuntimeError);
     EXPECT_EQ(ObScript::asInteger(host.call("ModPCSkill", {}, {std::string{"Mercantile"}, std::int64_t{0}}, {}, {})), 0);
-    const auto after = world.captureOblivionRuntimeState();
+    const auto after = MWWorld::Game::captureRuntimeState(world);
     EXPECT_EQ(after.mNativeActorValues, before.mNativeActorValues);
     EXPECT_EQ(after.mPlayer.mActorValues, before.mPlayer.mActorValues);
     EXPECT_EQ(stats.getLevelProgress(), 0);
@@ -146,13 +147,13 @@ TEST(OblivionSkillTraining, OrdinaryUseRetainsFractionalExperienceAndAwardsOnlyE
     const float required = MWWorld::oblivionPlayerSkillProgressRequirement(world.getStore(), player, 29);
     skill.setProgress(required - .5f);
     stats.setLevelProgress(4);
-    world.useOblivionPlayerSkill(29, 0);
+    MWWorld::Game::usePlayerSkill(world, 29, 0);
     EXPECT_EQ(combat.getPlayerBaseValue(29), 99);
     EXPECT_EQ(combat.getPlayerValue(29), 103);
     EXPECT_FLOAT_EQ(skill.getProgress(), .5f);
     EXPECT_EQ(stats.getLevelProgress(), 5);
     EXPECT_EQ(stats.getSkillIncreasesForAttribute(ESM::Attribute::Personality), 1);
-    const auto saved = world.captureOblivionRuntimeState();
+    const auto saved = MWWorld::Game::captureRuntimeState(world);
     EXPECT_EQ(saved.mPlayer.mActorValues.at("skill_advances.29"), 1);
     ESM::NpcStats shared{}; shared.blank(); stats.writeState(shared);
     auto stream = std::make_unique<std::stringstream>();
@@ -163,20 +164,20 @@ TEST(OblivionSkillTraining, OrdinaryUseRetainsFractionalExperienceAndAwardsOnlyE
     ESM::NpcStats restored{}; restored.blank(); restored.load(reader);
     EXPECT_FLOAT_EQ(restored.mSkills.at(ESM::RefId(ESM::Skill::Mercantile)).mProgress, .5f);
     EXPECT_EQ(restored.mLevelProgress, 5);
-    world.useOblivionPlayerSkill(29, 0, 0);
+    MWWorld::Game::usePlayerSkill(world, 29, 0, 0);
     EXPECT_FLOAT_EQ(skill.getProgress(), .5f);
-    EXPECT_EQ(world.captureOblivionRuntimeState().mPlayer.mActorValues.at("skill_advances.29"), 1);
-    EXPECT_THROW(world.useOblivionPlayerSkill(29, 2), std::invalid_argument);
-    EXPECT_THROW(world.useOblivionPlayerSkill(29, 0, -1), std::invalid_argument);
+    EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).mPlayer.mActorValues.at("skill_advances.29"), 1);
+    EXPECT_THROW(MWWorld::Game::usePlayerSkill(world, 29, 2), std::invalid_argument);
+    EXPECT_THROW(MWWorld::Game::usePlayerSkill(world, 29, 0, -1), std::invalid_argument);
     EXPECT_FLOAT_EQ(skill.getProgress(), .5f);
-    world.useOblivionPlayerSkill(29, 0, 1000);
+    MWWorld::Game::usePlayerSkill(world, 29, 0, 1000);
     EXPECT_EQ(combat.getPlayerBaseValue(29), 100);
     EXPECT_EQ(combat.getPlayerValue(29), 104);
     EXPECT_FLOAT_EQ(skill.getProgress(), 0);
     EXPECT_EQ(stats.getLevelProgress(), 6);
-    world.useOblivionPlayerSkill(29, 0, 1000);
+    MWWorld::Game::usePlayerSkill(world, 29, 0, 1000);
     EXPECT_EQ(stats.getLevelProgress(), 6);
-    EXPECT_EQ(world.captureOblivionRuntimeState().mPlayer.mActorValues.at("skill_advances.29"), 2);
+    EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).mPlayer.mActorValues.at("skill_advances.29"), 2);
 }
 
 TEST(OblivionSkillTraining, SkillBooksPreserveExperienceModifiersAndBaseHistoryAcrossCopiesAndCap)
@@ -205,7 +206,7 @@ TEST(OblivionSkillTraining, SkillBooksPreserveExperienceModifiersAndBaseHistoryA
             placed.mFormKey = ESM::FormKey::content("headless.esm", reference);
             placed.mBaseKey = key;
             MWWorld::LiveCellRef<ESM4::Book> live(placed, store.get<ESM4::Book>().search(key));
-            EXPECT_TRUE(world.readOblivionSkillBook(MWWorld::Ptr(&live, nullptr)));
+            EXPECT_TRUE(MWWorld::Game::readSkillBook(world, MWWorld::Ptr(&live, nullptr)));
         };
         readBook(0x840, 0x850);
         EXPECT_EQ(combat.getPlayerBaseValue(29), 99);
@@ -218,7 +219,7 @@ TEST(OblivionSkillTraining, SkillBooksPreserveExperienceModifiersAndBaseHistoryA
         readBook(0x841, 0x852);
         EXPECT_EQ(combat.getPlayerBaseValue(29), 100);
         readBook(0x842, 0x853); // Reading at the cap does not exhaust the book.
-        auto saved = world.captureOblivionRuntimeState();
+        auto saved = MWWorld::Game::captureRuntimeState(world);
         EXPECT_EQ(saved.mPlayer.mAwardedSkillBooks.size(), 2u);
         EXPECT_FALSE(saved.mPlayer.mAwardedSkillBooks.contains(ESM::FormKey::content("headless.esm", 0x842)));
         EXPECT_EQ(saved.mPlayer.mActorValues.at("pc_misc_stat.17"), 4);
@@ -228,13 +229,13 @@ TEST(OblivionSkillTraining, SkillBooksPreserveExperienceModifiersAndBaseHistoryA
         EXPECT_NO_THROW(MWWorld::validateOblivionAwardedSkillBooks(store, saved));
         EXPECT_EQ(ESM4::RuntimeState::deserializeBinary(saved.serializeBinary()).mPlayer.mAwardedSkillBooks,
             saved.mPlayer.mAwardedSkillBooks);
-        ASSERT_TRUE(world.executeOblivionActorValueCommand(player, 29, ESM4::ActorValueCommand::Set,
+        ASSERT_TRUE(MWWorld::Game::executeActorValueCommand(world, player, 29, ESM4::ActorValueCommand::Set,
             ESM4::ActorValueCommandSource::Script, 99));
         readBook(0x842, 0x854);
         EXPECT_EQ(combat.getPlayerBaseValue(29), 100);
         EXPECT_EQ(skill.getProgress(), 25.f);
         EXPECT_EQ(stats.getLevelProgress(), major ? 3 : 0);
-        EXPECT_EQ(world.captureOblivionRuntimeState().mPlayer.mAwardedSkillBooks.size(), 3u);
+        EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).mPlayer.mAwardedSkillBooks.size(), 3u);
     }
 }
 
@@ -264,19 +265,19 @@ TEST(OblivionSkillTraining, OriginalDestructionUsesCrossOneMinorLevelAndPersistI
     auto& stats = player.getClass().getNpcStats(player);
     auto& skill = stats.getSkill(ESM::RefId(ESM::Skill::Destruction));
     skill.setProgress(0);
-    for (int i = 0; i < 4; ++i) world.useOblivionPlayerSkill(22, 1);
+    for (int i = 0; i < 4; ++i) MWWorld::Game::usePlayerSkill(world, 22, 1);
     EXPECT_EQ(combat.getPlayerBaseValue(22), 6);
     EXPECT_EQ(combat.getPlayerValue(22), 10);
     EXPECT_NEAR(skill.getProgress(), 1.9062095f, .001f);
     EXPECT_EQ(stats.getLevelProgress(), 0);
     EXPECT_EQ(stats.getSkillIncreasesForAttribute(ESM::Attribute::Willpower), 1);
     EXPECT_EQ(stats.getSkillIncreasesForSpecialization(ESM::Class::Magic), 1);
-    const auto saved = ESM4::RuntimeState::deserializeBinary(world.captureOblivionRuntimeState().serializeBinary());
+    const auto saved = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
     EXPECT_EQ(saved.mPlayer.mActorValues.at("skill_advances.22"), 1);
     EXPECT_EQ(saved.mPlayer.mActorValues.at("pc_misc_stat.2"), 1);
-    world.useOblivionPlayerSkill(22, 1, 0);
+    MWWorld::Game::usePlayerSkill(world, 22, 1, 0);
     EXPECT_NEAR(skill.getProgress(), 1.9062095f, .001f);
-    EXPECT_EQ(world.captureOblivionRuntimeState().mPlayer.mActorValues.at("pc_misc_stat.2"), 1);
+    EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).mPlayer.mActorValues.at("pc_misc_stat.2"), 1);
 }
 
 TEST(OblivionSkillTraining, LuaSkillUsePublishesNativeExperienceWithoutLegacyDelayedWrites)
@@ -292,12 +293,12 @@ TEST(OblivionSkillTraining, LuaSkillUsePublishesNativeExperienceWithoutLegacyDel
     EXPECT_EQ(skill.getBase(), 99);
     EXPECT_NEAR(skill.getProgress(), .5f, .001f);
     EXPECT_EQ(stats.getLevelProgress(), 1);
-    const auto before = world.captureOblivionRuntimeState();
+    const auto before = MWWorld::Game::captureRuntimeState(world);
     EXPECT_EQ(before.mPlayer.mActorValues.at("skill_advances.29"), 1);
     EXPECT_NO_THROW(fixture.mLuaManager->applyDelayedActions());
     EXPECT_NO_THROW(fixture.mLuaManager->applyDelayedActions());
     EXPECT_NEAR(skill.getProgress(), .5f, .001f);
-    EXPECT_EQ(world.captureOblivionRuntimeState().mPlayer.mActorValues, before.mPlayer.mActorValues);
+    EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).mPlayer.mActorValues, before.mPlayer.mActorValues);
     const auto saved = ESM4::RuntimeState::deserializeBinary(before.serializeBinary());
     EXPECT_EQ(saved.mPlayer.mActorValues.at("skill_advances.29"), 1);
     fixture.mLuaManager->skillUse(player, ESM::Skill::Mercantile, 1, .25f);

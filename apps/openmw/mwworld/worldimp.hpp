@@ -165,6 +165,8 @@ namespace MWWorld
         friend class MWMechanics::OblivionAiService;
         friend bool oblivionPlayerHasDoorOwnershipClaim(World& world, const ConstPtr& door, const Ptr& actor);
     public:
+        struct Game;
+
         // Simulation archive under construction for the full load transaction.
         // Callers stop external users and select matching mechanics/Lua/UI/sound owners.
         // Retire candidate Scene before restore, outgoing Scene before discard, and external
@@ -238,7 +240,6 @@ namespace MWWorld
         struct RuntimeFields;
         void swapRuntimeFields(RuntimeFields& fields) noexcept;
         void releaseSimulationUsers() noexcept;
-        ESM4::RuntimeReferenceState* adoptOblivionActorLife(const Ptr& actor);
         Resource::ResourceSystem* mResourceSystem;
 
         ESM::ReadersCache mReaders;
@@ -255,59 +256,31 @@ namespace MWWorld
         struct PreparedOblivionServices;
         // The load module supplies destruction along with the opaque service bundle.
         using PreparedServicesPtr = std::unique_ptr<PreparedOblivionServices, void (*)(PreparedOblivionServices*)>;
-        const ESM4::RuntimeReferenceState* findOblivionSavedReference(const ESM::FormKey& key) const;
-        ESM4::RuntimeReferenceState* findOblivionSavedReference(const ESM::FormKey& key);
         bool mUpdatingOblivionBoundEquipment = false;
         bool mSynchronizingOblivionEnableParents = false;
         using EnableChildren = std::map<ESM::FormKey, std::vector<std::pair<ESM::FormKey, bool>>>;
         std::optional<EnableChildren> mOblivionEnableChildren;
-        static void setOblivionSavedReferenceEnabled(ESM4::RuntimeReferenceState& reference, bool enabled);
-        void propagateOblivionEnableChange(const ESM::FormKey& root, bool value);
-        void normalizeOblivionEnableParents(ESM4::RuntimeState& state) const;
-        void discardReplacedOblivionReferences(ESM4::RuntimeState& state) const;
         using NativeAnimatedReferenceStates = std::map<ESM::FormKey, ESM4::RuntimeActorRagdoll>;
         std::shared_ptr<const NativeAnimatedReferenceStates> mOblivionAnimatedReferenceStates;
-        ESM4::RuntimeReferenceState captureOblivionLiveReference(const ConstPtr& ptr,
-            const ESM::FormKeyResolver& resolver, const ESM4::RuntimeReferenceState* previous = nullptr) const;
-        void captureOblivionAnimatedReferenceState(ESM4::RuntimeState& state) const;
-        void validateOblivionAnimatedReferenceState(const ESM4::RuntimeState& state) const;
-        void updateOblivionAnimatedReference(const Ptr& ptr);
-        void synchronizeOblivionAnimatedReferencePoses();
-        void processOblivionTrapContacts();
         using NativeLooseWeaponStates = std::map<ESM::FormKey, ESM4::RuntimeLooseWeapon>;
         // Immutable retained projection also identifies the cache version to
         // detached scene admissions across reentrant callbacks.
         std::shared_ptr<const NativeLooseWeaponStates> mOblivionLooseWeaponStates;
-        std::shared_ptr<const OblivionFurnitureResources> chooseOblivionChairMarker(
-            const Ptr& furniture, const Ptr& actor, std::string_view actorModel, bool& occupied) const;
         std::shared_ptr<const OblivionFurnitureResources> mOblivionFurnitureResources;
-        std::shared_ptr<const OblivionFurnitureResources> prepareOblivionFurnitureResources(
-            const ESM4::RuntimePlayerFurniture& seat, bool verifyHashes) const;
-        std::shared_ptr<const OblivionFurnitureResources> prepareOblivionFurnitureState(
-            const ESM4::RuntimeState& state) const;
         struct OblivionGetUpResources;
         std::shared_ptr<const OblivionGetUpResources> mOblivionGetUpResources;
         struct OblivionGetUpLoads;
         std::shared_ptr<OblivionGetUpLoads> mOblivionGetUpLoads;
         float mOblivionPhysicalFrameSeconds = 0;
-        Nif::NiTransform oblivionRecoveryPlacement(const Ptr& actor) const;
         mutable std::shared_ptr<MWRender::NativeIdleResourceCache> mOblivionIdleResourceCache;
-        MWRender::NativeIdleResourceCache& oblivionIdleResourceCache() const;
-        std::shared_ptr<const OblivionGetUpResources> prepareOblivionGetUpResources(
-            const ESM4::RuntimeState& state, const ESMStore* incoming = nullptr) const;
         static std::optional<DoorState> savedDoorMotion(const ESMStore&, const ESM4::RuntimeReferenceState&);
         static std::optional<float> savedNativeLightUsageTime(const ESMStore&, const ESM4::RuntimeReferenceState&);
         static void validateNativeDropRelations(const ESM4::RuntimeState&, const ESMStore&,
             const ESM::FormKeyResolver&, const ESMStore* incoming = nullptr);
-        static void validateOblivionSnapshotContent(const ESM4::RuntimeState&,
-            const std::vector<std::pair<std::string, std::string>>& identities);
         static void discardDisabledNativeCombatTargets(ESM4::RuntimeState& state);
         bool mSharedDefinitionsPrepared = false;
         std::shared_ptr<const char> mWorldLifetime = std::make_shared<const char>();
         std::uint64_t mClearGeneration = 0;
-        void validateOblivionSaveStateImpl(
-            const ESM4::RuntimeState& state, PreparedOblivionServices* prepared,
-            const ESMStore* incoming = nullptr) const;
         std::vector<std::pair<std::string, std::string>> mOblivionContentIdentities;
         std::uint64_t mNextOblivionDynamicSerial = 1;
         std::shared_ptr<const char> mOblivionDynamicReferenceIdentity;
@@ -323,7 +296,7 @@ namespace MWWorld
             RuntimeBindings();
             std::unique_ptr<RuntimeStorage, void (*)(RuntimeStorage*)> mStorage;
             std::unique_ptr<Debug::EventRecorder>& mEventRecorder;
-            void (World::*mUpdateCollisionShape)(const Ptr&);
+            void (*mUpdateCollisionShape)(World&, const Ptr&);
             bool (*mBeginFrame)(World&, float duration, bool paused);
             void (*mAfterMovement)(World&, float duration);
             void (*mFastForward)(World&, float duration);
@@ -333,8 +306,8 @@ namespace MWWorld
             Ptr (*mLootedItem)(World&, const Ptr&, const Ptr&);
             std::optional<bool> (*mDetectActor)(World&, const Ptr&, const Ptr&);
             void (*mAfterDisable)(World&, const Ptr&);
-            void (World::*mEnabledChanged)(const ESM::FormKey&, bool);
-            Ptr (World::*mMerchantContainer)(const ConstPtr&);
+            void (*mEnabledChanged)(World&, const ESM::FormKey&, bool);
+            Ptr (*mMerchantContainer)(World&, const ConstPtr&);
             bool (*mInJail)(const World&);
             const bool* mUnrestrictedSight = nullptr;
         };
@@ -344,7 +317,6 @@ namespace MWWorld
         double mLastOblivionScriptSeconds = 0;
         std::function<LockpickResult(const LockpickRequest&)> mLockpickPrompt;
         bool mOblivionDefaultActivation = false;
-        void takeOblivionReference(const Ptr& ptr);
         struct OblivionEquipmentNotifications;
         std::unique_ptr<OblivionEquipmentNotifications> mOblivionEquipmentNotifications;
         bool mDispatchingOblivionDeathEvents = false;
@@ -438,17 +410,6 @@ namespace MWWorld
 
         float feetToGameUnits(float feet);
 
-        std::optional<std::int32_t> getOblivionDispositionWithModifier(const ESM::FormKey& actor,
-            const ESM::FormKey& target, std::optional<std::int32_t> modifier) const;
-        std::optional<std::int32_t> modifyOblivionDispositionImpl(const ESM::FormKey& actor,
-            const ESM::FormKey& target, float delta, bool scriptResult);
-
-        void captureOblivionPhysicalState(ESM4::RuntimeState& state, const Ptr& player) const;
-        std::optional<Ptr> placeOblivionInventoryIngredient(const Ptr& actor, const Ptr& item, int count,
-            CellStore& destination, ESM::Position position, std::optional<osg::Vec2f> cursor = std::nullopt);
-        void captureOblivionLooseWeaponState(ESM4::RuntimeState& state) const;
-        void validateOblivionLooseWeaponState(const ESM4::RuntimeState& state) const;
-
         MWWorld::ConstPtr getClosestMarker(const MWWorld::ConstPtr& ptr, const ESM::RefId& id);
         MWWorld::ConstPtr getClosestMarkerFromExteriorPosition(const osg::Vec3f& worldPos, const ESM::RefId& id);
 
@@ -481,14 +442,6 @@ namespace MWWorld
             // allocation or observer runs here; cancellation invokes nothing.
             bool commit() noexcept override;
         };
-        // The callback must own its payload and guard any borrowed actor/store.
-        // Drained at World::update, after controller/actor and physics updates.
-        std::unique_ptr<PreparedOblivionEquipmentNotification> prepareOblivionEquipmentNotification(
-            std::function<void()> notification);
-        // False means an observer cleared/replaced/destroyed this World; its
-        // caller must return without accessing World state. Nested drains do
-        // not consume work queued during the current dispatch.
-        bool dispatchOblivionEquipmentNotifications();
 
         class PreparedOblivionSaveState final
         {
@@ -506,11 +459,6 @@ namespace MWWorld
             bool install() noexcept;
         };
 
-        void validateOblivionSaveState(const ESM4::RuntimeState& state) const;
-        std::unique_ptr<PreparedOblivionSaveState> prepareOblivionSaveState(
-            const ESM4::RuntimeState& state, std::unique_ptr<ESMStore> definitions = {});
-        std::unique_ptr<PreparedOblivionSaveState> prepareOblivionSharedDefinitions(
-            std::unique_ptr<ESMStore> definitions);
         RuntimeStorage* runtimeStorage() noexcept { return mRuntime ? mRuntime->mStorage.get() : nullptr; }
         const RuntimeStorage* runtimeStorage() const noexcept { return mRuntime ? mRuntime->mStorage.get() : nullptr; }
         void registeredDoor(const Ptr& ptr)
@@ -527,157 +475,11 @@ namespace MWWorld
             return mRuntime ? mRuntime->mDetectActor(*this, observer, target) : std::nullopt;
         }
         Debug::EventRecorder* eventRecorder() const { return mRuntime ? mRuntime->mEventRecorder.get() : nullptr; }
-        float getOblivionPlayerInventoryWeight() const;
-        float getOblivionPlayerEncumbrance() const;
-        bool updateOblivionBreath(const Ptr& actor, float duration);
-        std::optional<std::pair<float, float>> getOblivionBreath(const Ptr& actor) const;
-        bool consumeOblivionPotion(const Ptr& item, const Ptr& actor);
-        bool requestOblivionResourceCurrent(const Ptr& actor, std::uint8_t value, float requested);
-        bool requestOblivionStatModifier(const Ptr& actor, std::uint8_t value, bool damage, float requested);
-        bool requestOblivionStatBase(const Ptr& actor, std::uint8_t value, float requested);
-        bool initializeOblivionNonPlayerActor(const Ptr& actor, ESM4::ActorValueProcess process, bool activate = false);
-        // Scene admission precedes controller replacement. Restored values win;
-        // fresh Player construction includes the selected character passives.
-        bool activateOblivionActor(const Ptr& actor);
-        bool initializeOblivionPlayerActor();
-        std::vector<ESM::FormKey> getOblivionPlayerKnownSpells() const;
-        // Validate/stage metadata, native bases and self-passive replacement
-        // before one synchronous publication. Rendering follows acceptance.
-        bool replaceOblivionPlayerCharacter(const ESM::NPC& candidate, const ESM::RefId& birthSign,
-            const ESM::Class* customClass = nullptr, std::uint8_t characterGenerationFlags = 0);
-        bool updateOblivionFrameResources(const Ptr& actor, float duration, bool running);
-        bool spendOblivionJumpFatigue(const Ptr& actor);
-        std::optional<bool> isOblivionInCombat(const Ptr& actor) const;
-        std::optional<bool> isOblivionInCombat(const ESM::FormKey& actor) const;
-        std::optional<bool> isOblivionInCombatWith(const Ptr& actor, const Ptr& opponent) const;
-        bool executeOblivionStartCombat(const Ptr& actor, const Ptr& opponent);
-        bool executeOblivionStopCombat(const Ptr& actor);
-        bool executeOblivionStopCombatAlarmOnActor(const Ptr& actor);
 
-        // Bounded native interaction surface for the M5 prison slice.
-        void interactWithOblivionReference(const Ptr& ptr, OblivionInteractionKind kind, const Ptr& actor = {});
-        void activateOblivionReferenceDefault(const Ptr& ptr, const Ptr& actor);
         void setLockpickPrompt(std::function<LockpickResult(const LockpickRequest&)> prompt)
         {
             mLockpickPrompt = std::move(prompt);
         }
-        bool isOblivionDefaultActivation() const { return mOblivionDefaultActivation; }
-        bool dispatchOblivionActivation(const Ptr& ptr, const Ptr& actor);
-        bool castOblivionScriptedUtilitySpell(const Ptr& source, const ESM::FormKey& spell, const Ptr& target);
-        bool releaseOblivionCreatureSpell(const Ptr& actor, const ESM::FormKey& spell);
-        bool castOblivionEnvironmentalFire(const Ptr& source, const ESM::FormKey& spell,
-            const ESM::FormKey& target);
-        void updateOblivionEnvironmentalFire(float duration);
-        void validateOblivionEnvironmentalFire(const ESM4::RuntimeState& state) const;
-        // Process-owned configuration, independent of saved actor state. VERSION
-        // and OS-processed text are resolved separately by the input adapter.
-        const ESM4::PhysicalBlendProfilesConfiguration& getOblivionPhysicalBlendConfiguration() const;
-        void loadOblivionPhysicalBlendConfiguration(
-            std::uint32_t version, const ESM4::PhysicalBlendProfilesValues& processedValues);
-        // Explicit low-level graph adapter; the caller owns saved-state binding.
-        void beginOblivionActorPhysicalPose(MWRender::Animation& animation, const Ptr& actor,
-            const NifBullet::ActorRagdollDefinition& authored, const Nif::NiTransform& placement,
-            std::span<const std::uint32_t> resolvedPackedFilters, int collisionGroup, int collisionMask,
-            const NifBullet::RagdollInternalCollisionFilter* internalFilter);
-        // Bind the actual rendered NIF, physical owner and saved authority.
-        // Selection, native morphology and collision policy belong to the caller.
-        void beginOblivionActorPhysicalPose(MWRender::Animation& animation, const Ptr& actor,
-            const Nif::NiTransform& placement,
-            std::span<const std::uint32_t> resolvedPackedFilters, int collisionGroup, int collisionMask,
-            const NifBullet::RagdollInternalCollisionFilter* internalFilter);
-        // Explicit discard releases saved ownership too; this does not select
-        // native recovery policy. Scene unloading retains its physical snapshot.
-        void endOblivionActorPhysicalPose(MWRender::Animation& animation, const Ptr& actor);
-        // Apply GetUp to the actual rendered actor scene root, and publish its
-        // physical save projection under the worker barrier. Selection, slot5,
-        // RNG and knocked-state progression belong to the recovery dispatcher.
-        std::vector<NifBullet::RagdollNativeGetUpNodeResult> setupOblivionActorGetUp(
-            MWRender::Animation& animation, const Ptr& actor, float startKey);
-        std::vector<NifBullet::RagdollNativeKnockdownBlendDisposition> prepareOblivionActorKnockdownControllers(
-            const Ptr& actor, std::span<const OblivionPhysicalDownRequest> requests);
-        std::vector<NifBullet::RagdollNativeHitBlendDisposition> prepareOblivionActorHitBlendControllers(
-            const Ptr& actor, std::span<const OblivionPhysicalHitBlendRequest> requests, bool useQuadHit);
-        std::vector<NifBullet::RagdollNativeHitBlendDisposition> prepareOblivionActorHitControllers(
-            const Ptr& actor, std::span<const OblivionPhysicalHitBlendRequest> blends, bool useQuadHit,
-            std::span<const OblivionPhysicalHitVelocityRequest> velocities);
-        void advanceOblivionActorClock(float duration);
-        // nullopt only while this actor has not entered native AV authority.
-        // Reads resident or saved references without loading a cell.
-        std::optional<double> getOblivionScriptActorValue(const ESM::FormKey& actor, std::uint8_t value, bool base);
-        std::optional<std::int32_t> getOblivionFactionReaction(
-            const ESM::FormKey& from, const ESM::FormKey& to) const;
-        bool setOblivionFactionReaction(const ESM::FormKey& from, const ESM::FormKey& to, std::int32_t value);
-        const std::map<ESM::FormKey, bool>& oblivionQuestItemFlags() const;
-        bool isOblivionQuestBook(const ESM4::Book& book) const;
-        float oblivionBookWeight(const ESM::Book& projected) const;
-        bool isOblivionQuestKey(const ESM4::Key& key) const;
-        float oblivionKeyWeight(const ESM::Miscellaneous& projected) const;
-        bool setOblivionQuestItem(const ESM::FormKey& base, bool flag);
-        bool setOblivionEssential(const ESM::FormKey& base, bool essential);
-        std::optional<bool> getOblivionEssentialOverride(const ESM::FormKey& base) const;
-        std::vector<ESM4::ActorFaction> getOblivionReferenceFactions(const ESM::FormKey& actor) const;
-        std::optional<ESM::FormKey> getOblivionReferenceScriptOverride(const ESM::FormKey& actor) const;
-        std::vector<ESM4::ActorFaction> getOblivionActorFactions(const ESM::FormKey& base) const;
-        std::int8_t getOblivionFactionRank(const ESM::FormKey& actor, const ESM::FormKey& faction) const;
-        bool isInOblivionFaction(const ESM::FormKey& actor, const ESM::FormKey& faction) const;
-        bool setOblivionFactionRank(const ESM::FormKey& actor, const ESM::FormKey& faction, std::int32_t rank);
-        std::optional<std::uint8_t> getOblivionPlayerFactionFlags(const ESM::FormKey& faction) const;
-        bool setOblivionPlayerFactionFlag(const ESM::FormKey& faction, ESM4::FactionFlag flag, bool enabled);
-        void recordOblivionPlayerFactionOffense(const ESM::FormKey& owner, ESM4::FactionFlag offense);
-        void recordOblivionFactionTheft(const Ptr& source);
-        std::uint16_t getOblivionCellFlags(const ESM4::Cell& cell) const;
-        bool setOblivionCellPublicFlag(const ESM::FormKey& cell, bool flag);
-        ESM::FormId getOblivionCellOwner(const ESM4::Cell& cell) const;
-        bool setOblivionCellOwner(const ESM::FormKey& cell, const ESM::FormKey& owner);
-        bool requestOblivionInteriorReset(const ESM::FormKey& cell);
-        void applyOblivionInteriorReset(CellStore& cell);
-        bool setOblivionAlerted(const ESM::FormKey& actor, std::int32_t value);
-        bool getOblivionAlerted(const ESM::FormKey& actor) const;
-        std::optional<bool> getOblivionVampire(const ESM::FormKey& actor) const;
-        std::optional<double> getOblivionScriptKnockedState(const ESM::FormKey& actor) const;
-        std::optional<bool> getOblivionIgnoreFriendlyHits(const ESM::FormKey& reference) const;
-        // Generic process package selector includes Player's hidden base package.
-        std::optional<bool> hasOblivionBaseCombatPackage(const ESM::FormKey& actor) const;
-        std::optional<bool> hasOblivionCombatController(const ESM::FormKey& actor) const;
-        std::optional<bool> isOblivionCombatTarget(const ESM::FormKey& actor, const ESM::FormKey& target) const;
-        std::optional<ESM::FormKey> getOblivionCombatTarget(const ESM::FormKey& actor) const;
-        std::optional<std::uint16_t> getOblivionFriendHit(
-            const ESM::FormKey& actor, const ESM::FormKey& target) const;
-        std::optional<ESM::FormKey> getOblivionReferenceBaseKey(const ESM::FormKey& reference) const;
-        // Direct actor query bypasses the per-frame script cache. Unavailable
-        // native ownership/process inputs return nullopt rather than a score.
-        std::optional<std::int32_t> getOblivionDisposition(
-            const ESM::FormKey& actor, const ESM::FormKey& target) const;
-        std::optional<std::int32_t> getOblivionScriptDisposition(
-            const ESM::FormKey& actor, const ESM::FormKey& target);
-        std::optional<std::int32_t> modifyOblivionDisposition(
-            const ESM::FormKey& actor, const ESM::FormKey& target, std::int32_t delta);
-        // Native mechanical requests accept a float and leave every script
-        // frame-cache pair untouched. The result is the fresh direct score.
-        std::optional<std::int32_t> modifyOblivionDispositionModifier(
-            const ESM::FormKey& actor, const ESM::FormKey& target, float delta);
-        bool setOblivionIgnoreFriendlyHits(const ESM::FormKey& reference, std::int32_t value);
-        std::optional<double> getOblivionScriptIsLeftUp(const ESM::FormKey& actor) const;
-        std::optional<double> getOblivionScriptIsFacingUp(const ESM::FormKey& actor) const;
-        std::optional<double> getOblivionScriptIsWeaponOut(const ESM::FormKey& actor) const;
-        std::optional<double> getOblivionScriptWeaponAnimationType(const ESM::FormKey& actor) const;
-        // Original521450 uses the raw actor base model and null second
-        // reference. This prepares selection only; it does not start recovery.
-        OblivionNativeIdleSelection prepareOblivionGetUpIdle(const Ptr& actor) const;
-        // Submit outstanding request loads and admit completed results on the
-        // main thread. No IDLE selection, NI start, clock advance or RNG draw.
-        std::size_t updateOblivionPendingGetUpLoads(SceneUtil::WorkQueue& queue);
-        bool advanceOblivionGetUpPlayback(MWRender::Animation& animation, const Ptr& actor, float duration);
-        unsigned getOblivionPlayerSitting() const;
-        unsigned getOblivionSleeping(const ESM::FormKey& actor, const Ptr& resident) const;
-        unsigned getOblivionSitting(const ESM::FormKey& actor, const Ptr& resident) const;
-        bool updateOblivionNpcFurniture(MWRender::Animation& animation, const Ptr& actor, float duration, bool interrupted);
-        bool rotateOblivionFurnitureView(float yaw, bool absolute = false);
-        bool activateOblivionFurniture(const Ptr& furniture, const Ptr& actor);
-        bool requestOblivionFurnitureExit();
-        bool updateOblivionPlayerFurniture(MWRender::Animation& animation, const Ptr& actor, float duration,
-            bool interrupted);
-        bool updateOblivionActorRecovery(MWRender::Animation& animation, const Ptr& actor, float duration);
         class PreparedOblivionGetUpIdle
         {
             struct Data;
@@ -692,32 +494,6 @@ namespace MWWorld
             bool isValid() const noexcept;
             bool commit() noexcept;
         };
-        // Selection/resource preparation only. Caller owns the native raw3
-        // eligibility and root/FaceGen prefix. A null selection is inspectable
-        // but cannot commit here: its distinct root-reset branch remains caller-owned.
-        std::unique_ptr<PreparedOblivionGetUpIdle> prepareOblivionGetUpIdleRequest(
-            MWRender::Animation& animation, const Ptr& actor);
-        // Borrow the current actor renderer with an already resolved native
-        // reference placement. No process/knocked-state predicate participates.
-        double getOblivionActorIsLeftUp(const Ptr& actor, const MWRender::Animation& animation,
-            const Nif::NiTransform& placement) const;
-        double getOblivionActorIsFacingUp(const Ptr& actor, const MWRender::Animation& animation,
-            const Nif::NiTransform& placement) const;
-        bool setOblivionPlayerCrimeLevel(int amount);
-        bool requestOblivionReputation(const Ptr& actor, int amount);
-        std::optional<std::int32_t> getOblivionPlayerInfamy() const;
-        bool modifyOblivionPlayerInfamy(std::int32_t delta);
-        bool modifyOblivionPlayerFame(std::int32_t delta);
-        // False only for actors not yet registered with native value authority.
-        bool pushOblivionActorAway(const Ptr& source, const Ptr& actor, std::int32_t magnitude);
-        bool killOblivionActor(const Ptr& actor, const ESM::FormKey& killer);
-        bool resurrectOblivionActor(const Ptr& actor, bool preserveState);
-        std::uint64_t beginOblivionPhysicalAction(const Ptr& actor);
-        bool cancelOblivionPhysicalAction(std::uint64_t id, const Ptr& actor);
-        // Player power-input selection precedes animation admission, including
-        // failed starts. Playback is a separate successful-start continuation.
-        bool rollOblivionPlayerPowerAttackSpeech();
-        void dispatchOblivionPlayerPowerAttackSpeech(const Ptr& speaker);
         class PreparedOblivionPhysicalContact
         {
             struct Data;
@@ -754,79 +530,7 @@ namespace MWWorld
             // Scene admission may throw before any contact resources publish.
             bool commit();
         };
-        // Attacker Recoil currently requires an intact NPC on a blocked contact.
-        std::unique_ptr<PreparedOblivionPhysicalContact> prepareOblivionPhysicalContact(
-            std::uint64_t id, const Ptr& attacker, const Ptr& victim,
-            const MWMechanics::OblivionPhysicalContactDeltas& deltas, bool blockHit = false,
-            bool attackerRecoil = false);
-        // Common hit phases for a Player/NPC pair, using the actual resource
-        // prefix, synchronous automatic speech and fresh reaction/block queries.
-        // One directed enemy with S4's explicit stationary style. Full combat
-        // planning and general assault notification belong to later policy.
-        bool supportsOblivionEnemyHitNotification(const Ptr& attacker, const Ptr& victim) const;
-        std::optional<unsigned> commitOblivionPlayerNpcHit(std::uint64_t id,
-            const Ptr& attacker, const Ptr& victim, const MWMechanics::OblivionPhysicalContactDeltas& deltas,
-            const std::function<void()>& beforeDamage = {});
-        // Ordinary intact drawn NPC blocking. Missing native animation suppresses the
-        // animation request; unsupported live bindings reject before contact.
-        bool prepareOblivionBlockHitReaction(std::uint64_t id, const Ptr& victim,
-            MWMechanics::OblivionPhysicalContactDeltas& deltas);
-        bool prepareOblivionStaggerReaction(std::uint64_t id, const Ptr& victim,
-            MWMechanics::OblivionPhysicalContactDeltas& deltas);
-        // Explicit owned render/animation context, also used by synthetic asset tests.
-        // Requests must exactly match Drop dispositions and intact disarms.
-        std::unique_ptr<PreparedOblivionPhysicalContact> prepareOblivionPhysicalContactWithWeaponDrops(
-            std::uint64_t id, const Ptr& attacker, const Ptr& victim,
-            const MWMechanics::OblivionPhysicalContactDeltas& deltas, MWRender::Objects& objects,
-            MWPhysics::PhysicsSystem& physics, std::span<const EquippedWeaponDrop> drops);
-        bool commitOblivionPhysicalContact(std::uint64_t id, const Ptr& attacker, const Ptr& victim,
-            const MWMechanics::OblivionPhysicalContactDeltas& deltas);
-        bool executeOblivionActorValueCommand(const ESM::FormKey& actor, std::uint8_t value,
-            ESM4::ActorValueCommand command, ESM4::ActorValueCommandSource source, std::int32_t requested);
-        bool executeOblivionActorValueCommand(const Ptr& actor, std::uint8_t value,
-            ESM4::ActorValueCommand command, ESM4::ActorValueCommandSource source, std::int32_t requested);
 
-        // Explicit native Player skill use; fractional XP lives in shared NPC stats.
-        void useOblivionPlayerSkill(unsigned skill, unsigned usage, float scale = 1.f);
-        void updateOblivionPlayerSkill(unsigned skill, std::int32_t count, float experience = 0.f,
-            const ESM::FormKey& skillBook = {});
-        bool readOblivionSkillBook(const Ptr& book);
-
-        bool oblivionPlayerHasItem(const ESM::RefId& id);
-        int oblivionPlayerItemCount(const ESM::FormKey& key);
-        int oblivionChangePlayerInventory(
-            const ESM::FormKey& key, int delta, const ESM::FormKey& owner = {}, bool dispatchAddEvent = false);
-        std::optional<Ptr> dropOblivionInventoryIngredient(
-            const Ptr& actor, const Ptr& item, size_t count, float cursorX, float cursorY);
-        bool dropOblivionPackageIngredient(
-            const Ptr& actor, const ESM::FormKey& ingredient, int count, const Ptr& marker);
-        std::optional<Ptr> dropOblivionInventoryLooseItem(
-            const Ptr& actor, const Ptr& item, size_t count, float cursorX, float cursorY);
-        int oblivionAddPlayerInventoryItem(ESM4::RuntimeInventoryItem item, bool dispatchAddEvent = false);
-        bool oblivionEquipPlayerItem(const ESM::FormKey& key, bool equip);
-        void notifyOblivionItemEquipped(const Ptr& actor, const Ptr& item);
-        bool oblivionEquipActorItem(const Ptr& actor, const ESM::FormKey& key, bool equip);
-        int oblivionAddNativeInventoryItem(const Ptr& actor, const ESM::FormKey& key, int count);
-        int oblivionRemoveNativeInventoryItem(const Ptr& actor, const ESM::FormKey& key, int count);
-        std::vector<ESM4::RuntimeInventoryItem> captureOblivionInventory(const Ptr& actor) const;
-        void updateOblivionBoundEquipment(const Ptr& actor, bool castPower = false, bool expirePower = false);
-        void advanceOblivionBoundEquipment(double seconds);
-        bool updateOblivionPlayerBoundSpells(const ESM::FormKey& cast, double elapsed);
-        std::unique_ptr<InventoryStore> prepareOblivionSavedActorInventory(const Ptr& actor) const;
-        std::unique_ptr<InventoryStore> prepareOblivionContainerInventory(const Ptr& container);
-        bool oblivionActorItemEquipped(const Ptr& actor, const ESM::FormKey& key) const;
-        std::uint32_t oblivionEquipmentSlots(const Ptr& item, int sharedSlot) const;
-        void oblivionPlayerEquipmentChanged();
-        bool oblivionSetPlayerHotkey(const ESM::RefId& sharedId, int hotkey);
-        std::optional<std::array<ESM::RefId, 8>> oblivionPlayerItemHotkeys() const;
-        std::optional<std::vector<std::pair<ESM::RefId, std::uint32_t>>>
-            oblivionReferenceEquipment(const Ptr& actor) const;
-        std::optional<ESM4::ActorDrawState> captureOblivionActorDrawState(const Ptr& actor) const;
-        std::optional<ESM4::ActorDrawState> oblivionSavedActorDrawState(const Ptr& actor) const;
-        bool restoreOblivionActorDrawState(const Ptr& actor) const;
-
-        // Defined and selected only by the optional game module.
-        static ContentSetup oblivionContentSetup();
         void loadData(const Files::Collections& fileCollections, const std::vector<std::string>& contentFiles,
             const std::vector<std::string>& groundcoverFiles, ToUTF8::Utf8Encoder* encoder,
             Loading::Listener* listener, const ContentSetup& setup);
@@ -857,7 +561,6 @@ namespace MWWorld
         void write(ESM::ESMWriter& writer, Loading::Listener& progress) const override;
 
         void readRecord(ESM::ESMReader& reader, uint32_t type) override;
-        void readOblivionState(ESM::ESMReader& reader);
         std::function<bool()> prepareWeather(const ESM::WeatherState& state);
         std::function<bool()> prepareProjectiles(const std::vector<ESM::ProjectileState>& projectiles,
             const std::vector<ESM::MagicBoltState>& bolts, const ESMStore& incoming);
@@ -940,9 +643,6 @@ namespace MWWorld
         void fixPosition() override;
         ///< Attempt to fix position so that the player is not stuck inside the geometry.
 
-        std::optional<bool> getOblivionReferenceEnabled(const ESM::FormKey& key,
-            const MWMechanics::OblivionSavedReferenceIndex* references = nullptr) const;
-        void synchronizeOblivionEnableParents(CellStore* loadingCell = nullptr);
         void enable(const Ptr& ptr) override;
 
         void disable(const Ptr& ptr) override;
@@ -1125,28 +825,6 @@ namespace MWWorld
 
         void setupPlayer() override;
 
-        // Apply the validated native snapshot read by readRecord. World data
-        // restoration precedes optional scene attachment in saveLoaded.
-        void updateOblivionLevelledActors();
-        void applyOblivionRuntimeState();
-        ESM4::RuntimeState captureOblivionRuntimeState() const;
-        bool releaseOblivionStaffProjectile(const Ptr& actor, const ESM::FormKey& enchantment, float chargeCost);
-        bool releaseOblivionPlayerSpellProjectile(const ESM::FormKey& spell, float power);
-        bool releaseOblivionPlayerAbsorbFatiguePower(const ESM::FormKey& spell, Ptr& hitTarget);
-        bool releaseOblivionPlayerTouchCharm(const ESM::FormKey& spell, float power, bool& applied);
-        bool releaseOblivionAccessionSummon(const ESM4::Spell& spell);
-        bool isOblivionPlayerSummon(const ESM::FormKey& actor) const;
-        bool isOblivionDemoralized(const ESM::FormKey& actor) const;
-        void updateOblivionAccessionSummons(float duration);
-        void updateOblivionMagicProjectiles(float duration);
-        void validateOblivionMagicProjectiles(const ESM4::RuntimeState& state) const;
-        bool releaseOblivionArrow(std::uint64_t draw, MWRender::Animation& animation);
-        void updateOblivionArrowProjectiles(float duration);
-        void validateOblivionArrowProjectiles(const ESM4::RuntimeState& state) const;
-        bool beginOblivionHeldBlock(const Ptr& actor, std::string_view group);
-        bool releaseOblivionHeldBlock(const Ptr& actor);
-        bool cancelOblivionHeldBlock(const Ptr& actor);
-        bool releaseOblivionCounterBlock(const Ptr& actor, std::string_view heldGroup);
         class PreparedOblivionDynamicReferenceKey
         {
             friend class World;
@@ -1167,14 +845,6 @@ namespace MWWorld
             // validate every participant first, then commit without callbacks.
             bool commit() noexcept;
         };
-        // Preparation/cancellation do not advance the serial saved in T4ST.
-        // Keys belong to the fixed native-reference namespace. Clear, successful
-        // restore, registry changes and owner destruction retire old handles.
-        std::unique_ptr<PreparedOblivionDynamicReferenceKey> prepareOblivionDynamicReferenceKey();
-        // Reserve a contiguous group without advancing the saved serial. One
-        // successful commit advances by the entire group, including exhaustion.
-        std::unique_ptr<PreparedOblivionDynamicReferenceKey> prepareOblivionDynamicReferenceKeys(std::size_t count);
-        void validateOblivionSpawn(const ESM4::RuntimeReferenceState& reference) const;
         struct OblivionActorCopyIdentity
         {
             std::string mName;
@@ -1182,24 +852,7 @@ namespace MWWorld
             bool mFemale = false;
             int mLevel = 1;
         };
-        std::optional<OblivionActorCopyIdentity> getOblivionActorCopyIdentity(const ESM::FormKey& actor) const;
-        std::optional<OblivionVisualAbility> getOblivionActorVisualAbility(const ESM::FormKey& actor) const;
-        std::optional<ESM::FormKey> getOblivionCopiedActorCombatStyle(const ESM::FormKey& actor) const;
-        bool setOblivionCopiedActorCombatStyle(const ESM::FormKey& actor, const ESM::FormKey& style);
-        ESM::FormKey placeOblivionActorAt(const Ptr& anchor, const ESM::FormKey& base, bool copyActor = false,
-            std::optional<ESM::Position> position = std::nullopt);
-        std::optional<ESM::FormKey> placeOblivionItemAt(
-            const Ptr& anchor, const ESM::FormKey& base, const Ptr& source = {}, int count = 1);
 
-        // Retain current physical projections before scene ownership is released.
-        // Validation failure leaves native authority and physical owners intact.
-        void retainOblivionPhysicalState();
-        // Scene-resource admission for an existing registered native reference.
-        // Returning false leaves ordinary static insertion to the caller.
-        bool restoreOblivionLooseWeaponScene(const Ptr& ptr, MWRender::Objects& objects,
-            MWPhysics::PhysicsSystem& physics, const VFS::Path::Normalized& model,
-            const osg::Quat& rotation) const;
-        bool restoreOblivionAnimatedReferenceScene(const Ptr& ptr) const;
         void renderPlayer() override;
 
         /// open or close a non-teleport door (depending on current state)
@@ -1230,8 +883,6 @@ namespace MWWorld
         float getWindSpeed() const override;
 
         void getContainersOwnedBy(const MWWorld::ConstPtr& npc, std::vector<MWWorld::Ptr>& out) override;
-        Ptr getOblivionMerchantContainer(const ConstPtr& merchant);
-        bool tradeOblivionMerchantItem(const Ptr& merchant, const Ptr& item, int count, int price, bool buying);
         ///< get all containers in active cells owned by this Npc
         void getItemsOwnedBy(const MWWorld::ConstPtr& npc, std::vector<MWWorld::Ptr>& out) override;
         ///< get all items in active cells owned by this Npc
@@ -1248,7 +899,6 @@ namespace MWWorld
         ///< check if the player is allowed to rest
 
         void rest(double hours) override;
-        void restOblivionHour(bool sleeping);
         void rechargeItems(float duration, bool activeOnly);
 
         /// \todo Probably shouldn't be here
@@ -1414,25 +1064,6 @@ namespace MWWorld
 
         void setActorActive(const MWWorld::Ptr& ptr, bool value) override;
     private:
-        // Engaged empty Ptr means a known actor without a resident scene.
-        std::optional<Ptr> oblivionActorQuerySubject(const ESM::FormKey& actor) const;
-        std::optional<double> oblivionScriptSpineUp(const ESM::FormKey& actor, bool facing) const;
-        double oblivionActorSpineUp(const Ptr& actor, const MWRender::Animation& animation,
-            const Nif::NiTransform& placement, bool facing) const;
-        void validateOblivionContactDisarms(const MWMechanics::OblivionPhysicalContactDeltas& deltas) const;
-        bool prepareOblivionCounterStrike(const Ptr& actor, MWMechanics::OblivionPhysicalContactDeltas& deltas);
-        bool prepareOblivionContactReaction(std::uint64_t id, const Ptr& actor,
-            ESM4::MeleeReactionKind kind, bool attacking, MWMechanics::OblivionPhysicalContactDeltas& deltas);
-        std::unique_ptr<PreparedOblivionPhysicalContact> prepareOblivionPhysicalContactImpl(
-            std::uint64_t id, const Ptr& attacker, const Ptr& victim,
-            const MWMechanics::OblivionPhysicalContactDeltas& deltas, bool blockHit,
-            bool attackerRecoil, PreparedOblivionPhysicalContact* previous, bool preSpeechParalysis = false,
-            bool preSpeechPhysicalHit = false);
-        std::unique_ptr<PreparedOblivionPhysicalContact> prepareOblivionPhysicalContactResources(
-            std::uint64_t id, const Ptr& attacker, const Ptr& victim,
-            const MWMechanics::OblivionPhysicalContactDeltas& deltas, bool blockHit = false,
-            bool attackerRecoil = false, PreparedOblivionPhysicalContact* previous = nullptr,
-            bool preSpeechParalysis = false, bool preSpeechPhysicalHit = false);
     };
 }
 

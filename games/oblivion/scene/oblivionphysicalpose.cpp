@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionphysicalpose.hpp"
 
@@ -134,38 +135,38 @@ namespace MWWorld
         physics.removeActorRagdoll(actor);
     }
 
-    const ESM4::PhysicalBlendProfilesConfiguration& World::getOblivionPhysicalBlendConfiguration() const
+    const ESM4::PhysicalBlendProfilesConfiguration& World::Game::getPhysicalBlendConfiguration(const World& gameWorld)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !mOblivionPhysicalBlendConfiguration)
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !gameWorld.mOblivionPhysicalBlendConfiguration)
             throw std::logic_error("native physical configuration requires a loaded Oblivion world");
-        return *mOblivionPhysicalBlendConfiguration;
+        return *gameWorld.mOblivionPhysicalBlendConfiguration;
     }
 
-    void World::loadOblivionPhysicalBlendConfiguration(
+    void World::Game::loadPhysicalBlendConfiguration(World& gameWorld,
         std::uint32_t version, const ESM4::PhysicalBlendProfilesValues& processedValues)
     {
         auto candidate = std::make_unique<ESM4::PhysicalBlendProfilesConfiguration>(
-            ESM4::loadPhysicalBlendProfiles(getOblivionPhysicalBlendConfiguration(), version, processedValues));
-        mOblivionPhysicalBlendConfiguration.swap(candidate);
+            ESM4::loadPhysicalBlendProfiles(MWWorld::Game::getPhysicalBlendConfiguration(gameWorld), version, processedValues));
+        gameWorld.mOblivionPhysicalBlendConfiguration.swap(candidate);
     }
 
-    void World::beginOblivionActorPhysicalPose(MWRender::Animation& animation, const Ptr& actor,
+    void World::Game::beginActorPhysicalPose(World& gameWorld, MWRender::Animation& animation, const Ptr& actor,
         const NifBullet::ActorRagdollDefinition& authored, const Nif::NiTransform& placement,
         std::span<const std::uint32_t> resolvedPackedFilters, int collisionGroup, int collisionMask,
         const NifBullet::RagdollInternalCollisionFilter* internalFilter)
     {
-        const auto& configuration = getOblivionPhysicalBlendConfiguration();
-        if (!mPhysics)
+        const auto& configuration = MWWorld::Game::getPhysicalBlendConfiguration(gameWorld);
+        if (!gameWorld.mPhysics)
             throw std::logic_error("native physical admission requires initialized World physics");
-        beginNativeActorPhysicalPose(*mPhysics, animation, actor, authored, placement, resolvedPackedFilters,
+        beginNativeActorPhysicalPose(*gameWorld.mPhysics, animation, actor, authored, placement, resolvedPackedFilters,
             configuration.mPostLink, collisionGroup, collisionMask, internalFilter);
     }
 
-    std::vector<NifBullet::RagdollNativeKnockdownBlendDisposition> World::prepareOblivionActorKnockdownControllers(
+    std::vector<NifBullet::RagdollNativeKnockdownBlendDisposition> World::Game::prepareActorKnockdownControllers(World& gameWorld,
         const Ptr& actor, std::span<const OblivionPhysicalDownRequest> requests)
     {
-        const auto& configuration = getOblivionPhysicalBlendConfiguration();
-        if (!mPhysics)
+        const auto& configuration = MWWorld::Game::getPhysicalBlendConfiguration(gameWorld);
+        if (!gameWorld.mPhysics)
             throw std::logic_error("native Down setup requires initialized World physics");
         std::vector<NifBullet::RagdollNativeKnockdownControllerSetupRequest> prepared;
         prepared.reserve(requests.size());
@@ -173,30 +174,30 @@ namespace MWWorld
             prepared.push_back({request.mNodeRecord, request.mWorldVector,
                 ESM4::physicalBlendDurationForFilter(configuration.mDurations, request.mResolvedPackedFilter, false)});
         const auto& settings = configuration.mProfiles.mDefault;
-        return mPhysics->prepareActorRagdollKnockdownControllerSetup(
+        return gameWorld.mPhysics->prepareActorRagdollKnockdownControllerSetup(
             actor, prepared, {settings.mPassOutForce, settings.mPassOutTime});
     }
 
-    std::vector<NifBullet::RagdollNativeHitBlendDisposition> World::prepareOblivionActorHitBlendControllers(
+    std::vector<NifBullet::RagdollNativeHitBlendDisposition> World::Game::prepareActorHitBlendControllers(World& gameWorld,
         const Ptr& actor, std::span<const OblivionPhysicalHitBlendRequest> requests, bool useQuadHit)
     {
-        const auto& configuration = getOblivionPhysicalBlendConfiguration();
-        if (!mPhysics)
+        const auto& configuration = MWWorld::Game::getPhysicalBlendConfiguration(gameWorld);
+        if (!gameWorld.mPhysics)
             throw std::logic_error("native HIT blend setup requires initialized World physics");
         const auto& gains = useQuadHit ? configuration.mQuadHit : configuration.mHit.mGains;
         std::vector<NifBullet::RagdollNativeHitBlendSetupRequest> prepared;
         prepared.reserve(requests.size());
         for (const auto& request : requests)
             prepared.push_back({request.mNodeRecord, gains[(request.mResolvedPackedFilter >> 8) & 31u]});
-        return mPhysics->prepareActorRagdollHitBlends(actor, prepared);
+        return gameWorld.mPhysics->prepareActorRagdollHitBlends(actor, prepared);
     }
 
-    std::vector<NifBullet::RagdollNativeHitBlendDisposition> World::prepareOblivionActorHitControllers(
+    std::vector<NifBullet::RagdollNativeHitBlendDisposition> World::Game::prepareActorHitControllers(World& gameWorld,
         const Ptr& actor, std::span<const OblivionPhysicalHitBlendRequest> blends, bool useQuadHit,
         std::span<const OblivionPhysicalHitVelocityRequest> velocities)
     {
-        const auto& configuration = getOblivionPhysicalBlendConfiguration();
-        if (!mPhysics)
+        const auto& configuration = MWWorld::Game::getPhysicalBlendConfiguration(gameWorld);
+        if (!gameWorld.mPhysics)
             throw std::logic_error("native HIT setup requires initialized World physics");
         const auto& gains = useQuadHit ? configuration.mQuadHit : configuration.mHit.mGains;
         std::vector<NifBullet::RagdollNativeHitBlendSetupRequest> preparedBlends;
@@ -207,20 +208,20 @@ namespace MWWorld
         preparedVelocities.reserve(velocities.size());
         for (const auto& request : velocities)
             preparedVelocities.push_back({request.mNodeRecord, request.mNativeSourceVector, request.mResolvedMassMultiplier});
-        return mPhysics->prepareActorRagdollHitControllerSetup(actor, preparedBlends, preparedVelocities);
+        return gameWorld.mPhysics->prepareActorRagdollHitControllerSetup(actor, preparedBlends, preparedVelocities);
     }
 
-    void World::beginOblivionActorPhysicalPose(MWRender::Animation& animation, const Ptr& actor,
+    void World::Game::beginActorPhysicalPose(World& gameWorld, MWRender::Animation& animation, const Ptr& actor,
         const Nif::NiTransform& placement, std::span<const std::uint32_t> resolvedPackedFilters,
         int collisionGroup, int collisionMask, const NifBullet::RagdollInternalCollisionFilter* internalFilter)
     {
-        const auto& configuration = getOblivionPhysicalBlendConfiguration();
-        if (!mPhysics || !MWMechanics::combatService(*this) || actor.isEmpty() || animation.getPtr() != actor)
+        const auto& configuration = MWWorld::Game::getPhysicalBlendConfiguration(gameWorld);
+        if (!gameWorld.mPhysics || !MWMechanics::combatService(gameWorld) || actor.isEmpty() || animation.getPtr() != actor)
             throw std::invalid_argument("native physical admission requires its live actor and renderer");
-        const bool player = actor == getPlayerPtr();
+        const bool player = actor == gameWorld.getPlayerPtr();
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        const auto* values = MWMechanics::combatService(*this)->findActorValues(key);
-        const auto* life = MWMechanics::combatService(*this)->findActorLife(key);
+        const auto* values = MWMechanics::combatService(gameWorld)->findActorValues(key);
+        const auto* life = MWMechanics::combatService(gameWorld)->findActorLife(key);
         const auto base = player && values ? values->mBase : nativeActorBase(actor);
         if (!values || !life || base.isNull() || values->mBase != base || life->mBase != base)
             throw std::invalid_argument("native physical admission requires matching actor/base/lifecycle authority");
@@ -228,18 +229,18 @@ namespace MWWorld
         if (player && actor.getType() == ESM::REC_NPC_ && !actor.get<ESM::NPC>()->mBase->mModel.empty())
             model = Misc::ResourceHelpers::correctActorModelPath(
                 Misc::ResourceHelpers::correctMeshPath(actor.get<ESM::NPC>()->mBase->mModel.getNormalized()),
-                mResourceSystem->getVFS());
+                gameWorld.mResourceSystem->getVFS());
         const auto source = animation.captureNativePhysicalSource(model);
         if (!source || !animation.isCurrentNativePhysicalSource(*source))
             throw std::invalid_argument("native physical admission requires the actual rendered actor NIF");
-        const auto previous = MWMechanics::combatService(*this)->actorRagdoll(key);
-        auto resources = PreparedNativeActorPhysicalPose::prepare(*mPhysics, animation, actor,
+        const auto previous = MWMechanics::combatService(gameWorld)->actorRagdoll(key);
+        auto resources = PreparedNativeActorPhysicalPose::prepare(*gameWorld.mPhysics, animation, actor,
             *source->definition(), placement, resolvedPackedFilters, configuration.mPostLink,
             collisionGroup, collisionMask, internalFilter);
         if (previous)
             resources->restoreSnapshot(*previous, base, model.value());
         const auto current = resources->captureSnapshot(base, model.value());
-        auto cache = MWMechanics::combatService(*this)->prepareActorRagdollUpdate(key, previous, current);
+        auto cache = MWMechanics::combatService(gameWorld)->prepareActorRagdollUpdate(key, previous, current);
         if (!animation.isCurrentNativePhysicalSource(*source) || !cache || !cache->isValid()
             || !resources->isValid())
             throw std::runtime_error("native physical admission lost its renderer or authority binding");
@@ -250,21 +251,21 @@ namespace MWWorld
         // this validated cache commit only swaps storage or inserts its map node.
         if (!cache->commit())
         {
-            endNativeActorPhysicalPose(*mPhysics, animation, actor);
+            endNativeActorPhysicalPose(*gameWorld.mPhysics, animation, actor);
             throw std::logic_error("native physical cache changed during resource publication");
         }
     }
 
-    std::vector<NifBullet::RagdollNativeGetUpNodeResult> World::setupOblivionActorGetUp(
+    std::vector<NifBullet::RagdollNativeGetUpNodeResult> World::Game::setupActorGetUp(World& gameWorld,
         MWRender::Animation& animation, const Ptr& actor, float startKey)
     {
-        const auto& configuration = getOblivionPhysicalBlendConfiguration();
-        if (!mPhysics || !MWMechanics::combatService(*this) || actor.isEmpty() || animation.getPtr() != actor
+        const auto& configuration = MWWorld::Game::getPhysicalBlendConfiguration(gameWorld);
+        if (!gameWorld.mPhysics || !MWMechanics::combatService(gameWorld) || actor.isEmpty() || animation.getPtr() != actor
             || animation.getPtr().mCell != actor.mCell || !animation.hasPhysicalPose())
             throw std::invalid_argument("native GetUp requires its live physical actor and renderer");
-        const bool player = actor == getPlayerPtr();
+        const bool player = actor == gameWorld.getPlayerPtr();
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        auto* combat = MWMechanics::combatService(*this);
+        auto* combat = MWMechanics::combatService(gameWorld);
         const auto* values = combat->findActorValues(key);
         const auto* life = combat->findActorLife(key);
         const auto base = player && values ? values->mBase : nativeActorBase(actor);
@@ -276,16 +277,16 @@ namespace MWWorld
         if (player && actor.getType() == ESM::REC_NPC_ && !actor.get<ESM::NPC>()->mBase->mModel.empty())
             model = Misc::ResourceHelpers::correctActorModelPath(
                 Misc::ResourceHelpers::correctMeshPath(actor.get<ESM::NPC>()->mBase->mModel.getNormalized()),
-                mResourceSystem->getVFS());
+                gameWorld.mResourceSystem->getVFS());
         if (previous->mModel != model.value())
             throw std::invalid_argument("native GetUp cached model differs from the current actor");
         const auto source = animation.captureNativePhysicalSource(model);
         if (!source) throw std::invalid_argument("native GetUp cannot bind the rendered actor NIF");
         const auto plan = animation.captureNativeGetUpPlan(*source);
-        return mPhysics->setupActorRagdollGetUpSnapshot(actor, base, model.value(), plan,
+        return gameWorld.mPhysics->setupActorRagdollGetUpSnapshot(actor, base, model.value(), plan,
             configuration.mDurations, configuration.mPostLink, startKey,
             [&](const ESM4::RuntimeActorRagdoll& next) {
-                if (MWMechanics::combatService(*this) != combat || !animation.isCurrentNativePhysicalSource(*source)
+                if (MWMechanics::combatService(gameWorld) != combat || !animation.isCurrentNativePhysicalSource(*source)
                     || next.mAssetHash != previous->mAssetHash)
                     throw std::invalid_argument("native GetUp lost its renderer or cached asset binding");
                 auto cache = combat->prepareActorRagdollUpdate(key, previous, next);
@@ -296,20 +297,20 @@ namespace MWWorld
             });
     }
 
-    void World::endOblivionActorPhysicalPose(MWRender::Animation& animation, const Ptr& actor)
+    void World::Game::endActorPhysicalPose(World& gameWorld, MWRender::Animation& animation, const Ptr& actor)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !mPhysics || !MWMechanics::combatService(*this)
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !gameWorld.mPhysics || !MWMechanics::combatService(gameWorld)
             || actor.isEmpty() || animation.getPtr() != actor)
             throw std::invalid_argument("native physical release requires its live actor and renderer");
-        const auto key = actor == getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
+        const auto key = actor == gameWorld.getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
                                                : actor.getCellRef().getFormKey();
-        const auto previous = MWMechanics::combatService(*this)->actorRagdoll(key);
-        if (!previous && !animation.hasPhysicalPose() && !mPhysics->hasActorRagdoll(actor))
+        const auto previous = MWMechanics::combatService(gameWorld)->actorRagdoll(key);
+        if (!previous && !animation.hasPhysicalPose() && !gameWorld.mPhysics->hasActorRagdoll(actor))
             return;
-        if (!previous || !animation.hasPhysicalPose() || !mPhysics->hasActorRagdoll(actor))
+        if (!previous || !animation.hasPhysicalPose() || !gameWorld.mPhysics->hasActorRagdoll(actor))
             throw std::invalid_argument("native physical release has incomplete ownership");
-        endNativeActorPhysicalPose(*mPhysics, animation, actor);
-        if (!MWMechanics::combatService(*this)->syncActorRagdoll(key, previous, std::nullopt))
+        endNativeActorPhysicalPose(*gameWorld.mPhysics, animation, actor);
+        if (!MWMechanics::combatService(gameWorld)->syncActorRagdoll(key, previous, std::nullopt))
             throw std::runtime_error("native physical authority changed during release");
     }
 

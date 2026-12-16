@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "services.hpp"
 
@@ -143,7 +144,7 @@ namespace
         if (broken && !debit->commit()) throw std::logic_error("native repair hammer debit changed");
         if (!item.getCellRef().swapNativeItemCondition(condition))
             throw std::logic_error("native repaired condition cannot publish");
-        native->useOblivionPlayerSkill(12, 0);
+        MWWorld::Game::usePlayerSkill(*native, 12, 0);
         Log(Debug::Info) << "M13 repair committed: item=" << definition->mBase.serialize()
             << " condition=" << before << "->" << *after << " amount=" << amount
             << " roll=" << roll << " break_chance=" << chance << " hammer_broken=" << broken

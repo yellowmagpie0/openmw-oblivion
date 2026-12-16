@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/classes/oblivionnpc.hpp>
 #include <apps/openmw/mwworld/datetimemanager.hpp>
@@ -100,11 +101,11 @@ namespace MWWorld
         }
     };
 
-    double World::oblivionActorSpineUp(const Ptr& actor, const MWRender::Animation& animation,
-        const Nif::NiTransform& placement, bool facing) const
+    double World::Game::actorSpineUp(const World& gameWorld, const Ptr& actor, const MWRender::Animation& animation,
+        const Nif::NiTransform& placement, bool facing)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || actor.isEmpty() || animation.getPtr() != actor
-            || (actor != getPlayerConstPtr() && nativeActorBase(actor).isNull()))
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || actor.isEmpty() || animation.getPtr() != actor
+            || (actor != gameWorld.getPlayerConstPtr() && nativeActorBase(actor).isNull()))
             throw std::invalid_argument("native Spine query requires its actor renderer");
         const bool horse = actor.getType() == ESM::REC_CREA4
             && actor.get<ESM4::Creature>()->mBase->mData.creatureType == static_cast<std::uint8_t>(MWWorld::OblivionRole::CreatureType::Horse);
@@ -119,29 +120,29 @@ namespace MWWorld
         return !spine || spine->mRotation.mValues[2][2] > 0 ? 1.0 : 0.0;
     }
 
-    std::optional<Ptr> World::oblivionActorQuerySubject(const ESM::FormKey& actor) const
+    std::optional<Ptr> World::Game::actorQuerySubject(const World& gameWorld, const ESM::FormKey& actor)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion) return std::nullopt;
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion) return std::nullopt;
         const auto key = ESM4::runtimeReferenceKey(actor);
-        const auto* values = MWMechanics::combatService(*this) ? MWMechanics::combatService(*this)->findActorValues(key) : nullptr;
+        const auto* values = MWMechanics::combatService(gameWorld) ? MWMechanics::combatService(gameWorld)->findActorValues(key) : nullptr;
         Ptr resident;
         const bool player = key == ESM::FormKey::dynamic("player", 1);
-        if (player) resident = mPlayer ? mPlayer->getPlayer() : Ptr{};
-        else if (key.isDynamic()) resident = mWorldModel.getDynamicNativePtr(key);
-        else if (const auto id = ESM::FormKeyResolver(mContentFiles).toFormId(key))
-            resident = mWorldModel.getPtr(*id);
+        if (player) resident = gameWorld.mPlayer ? gameWorld.mPlayer->getPlayer() : Ptr{};
+        else if (key.isDynamic()) resident = gameWorld.mWorldModel.getDynamicNativePtr(key);
+        else if (const auto id = ESM::FormKeyResolver(gameWorld.mContentFiles).toFormId(key))
+            resident = gameWorld.mWorldModel.getPtr(*id);
         bool actorClass = !resident.isEmpty() && (player || !nativeActorBase(resident).isNull());
         if (resident.isEmpty())
         {
             actorClass = values != nullptr;
-            if (const auto* npcReference = mStore.search<ESM4::ActorCharacter>(key))
+            if (const auto* npcReference = gameWorld.mStore.search<ESM4::ActorCharacter>(key))
             {
-                const auto* base = mStore.search<ESM4::Npc>(npcReference->mBaseKey);
+                const auto* base = gameWorld.mStore.search<ESM4::Npc>(npcReference->mBaseKey);
                 actorClass = base && base->mIsTES4;
             }
-            else if (const auto* creatureReference = mStore.search<ESM4::ActorCreature>(key))
+            else if (const auto* creatureReference = gameWorld.mStore.search<ESM4::ActorCreature>(key))
             {
-                const auto* base = mStore.search<ESM4::Creature>(creatureReference->mBaseKey);
+                const auto* base = gameWorld.mStore.search<ESM4::Creature>(creatureReference->mBaseKey);
                 actorClass = base && base->mAttackReach.has_value();
             }
         }
@@ -149,29 +150,29 @@ namespace MWWorld
         return resident;
     }
 
-    std::optional<double> World::oblivionScriptSpineUp(const ESM::FormKey& actor, bool facing) const
+    std::optional<double> World::Game::scriptSpineUp(const World& gameWorld, const ESM::FormKey& actor, bool facing)
     {
-        const auto subject = oblivionActorQuerySubject(actor);
+        const auto subject = MWWorld::Game::actorQuerySubject(gameWorld, actor);
         if (!subject) return std::nullopt;
         const auto& resident = *subject;
         const auto key = ESM4::runtimeReferenceKey(actor);
         const bool player = key == ESM::FormKey::dynamic("player", 1);
         // An actor with no resident scene has no matching Spine, as in native.
-        const auto* animation = resident.isEmpty() ? nullptr : getAnimation(ConstPtr(resident));
+        const auto* animation = resident.isEmpty() ? nullptr : gameWorld.getAnimation(ConstPtr(resident));
         if (!animation) return 1.0;
         std::optional<Nif::NiTransform> placement;
         if (resident.getType() == ESM::REC_CREA4)
             placement = ESM4::creaturePlacementRoot(resident.getRefData().getPosition(),
                 resident.getCellRef().getScale(), resident.get<ESM4::Creature>()->mBase->mBaseScale);
         else if (resident.getType() == ESM::REC_NPC_4)
-            placement = MWRender::resolveOblivionActorDropPlacement(resident, mStore);
+            placement = MWRender::resolveOblivionActorDropPlacement(resident, gameWorld.mStore);
         else if (player)
         {
-            const auto authored = getOblivionReferenceBaseKey(key);
-            const auto* base = authored ? mStore.search<ESM4::Npc>(*authored) : nullptr;
+            const auto authored = MWWorld::Game::getReferenceBaseKey(gameWorld, key);
+            const auto* base = authored ? gameWorld.mStore.search<ESM4::Npc>(*authored) : nullptr;
             if (!base || !base->mIsTES4)
                 throw std::invalid_argument("native Player Spine query requires its NPC base");
-            const auto* race = mStore.get<ESM4::Race>().search(base->mRace);
+            const auto* race = gameWorld.mStore.get<ESM4::Race>().search(base->mRace);
             const bool female = base->mBaseConfig.tes4.flags & ESM4::Npc::TES4_Female;
             std::optional<ESM4::NpcPlacementMorphology> morphology;
             if (race) morphology = ESM4::NpcPlacementMorphology{
@@ -185,43 +186,43 @@ namespace MWWorld
             if (resident.getType() == ESM::REC_NPC_ && !resident.get<ESM::NPC>()->mBase->mModel.empty())
                 model = Misc::ResourceHelpers::correctActorModelPath(
                     Misc::ResourceHelpers::correctMeshPath(resident.get<ESM::NPC>()->mBase->mModel.getNormalized()),
-                    mResourceSystem->getVFS());
+                    gameWorld.mResourceSystem->getVFS());
             const auto source = animation->captureNativePhysicalSource(model);
             if (!source || !animation->isCurrentNativePhysicalSource(*source))
                 throw std::invalid_argument("native Player Spine query requires the canonical full actor root");
         }
         if (!placement) throw std::invalid_argument("native Spine query has no admitted actor placement");
-        return oblivionActorSpineUp(resident, *animation, *placement, facing);
+        return MWWorld::Game::actorSpineUp(gameWorld, resident, *animation, *placement, facing);
     }
 
-    double World::getOblivionActorIsLeftUp(const Ptr& actor, const MWRender::Animation& animation,
-        const Nif::NiTransform& placement) const
+    double World::Game::getActorIsLeftUp(const World& gameWorld, const Ptr& actor, const MWRender::Animation& animation,
+        const Nif::NiTransform& placement)
     {
-        return oblivionActorSpineUp(actor, animation, placement, false);
+        return MWWorld::Game::actorSpineUp(gameWorld, actor, animation, placement, false);
     }
 
-    double World::getOblivionActorIsFacingUp(const Ptr& actor, const MWRender::Animation& animation,
-        const Nif::NiTransform& placement) const
+    double World::Game::getActorIsFacingUp(const World& gameWorld, const Ptr& actor, const MWRender::Animation& animation,
+        const Nif::NiTransform& placement)
     {
-        return oblivionActorSpineUp(actor, animation, placement, true);
+        return MWWorld::Game::actorSpineUp(gameWorld, actor, animation, placement, true);
     }
 
-    std::optional<double> World::getOblivionScriptIsLeftUp(const ESM::FormKey& actor) const
+    std::optional<double> World::Game::getScriptIsLeftUp(const World& gameWorld, const ESM::FormKey& actor)
     {
-        return oblivionScriptSpineUp(actor, false);
+        return MWWorld::Game::scriptSpineUp(gameWorld, actor, false);
     }
 
-    std::optional<double> World::getOblivionScriptIsFacingUp(const ESM::FormKey& actor) const
+    std::optional<double> World::Game::getScriptIsFacingUp(const World& gameWorld, const ESM::FormKey& actor)
     {
-        return oblivionScriptSpineUp(actor, true);
+        return MWWorld::Game::scriptSpineUp(gameWorld, actor, true);
     }
 
-    std::optional<double> World::getOblivionScriptIsWeaponOut(const ESM::FormKey& actor) const
+    std::optional<double> World::Game::getScriptIsWeaponOut(const World& gameWorld, const ESM::FormKey& actor)
     {
-        const auto subject = oblivionActorQuerySubject(actor);
+        const auto subject = MWWorld::Game::actorQuerySubject(gameWorld, actor);
         if (!subject) return std::nullopt;
         const auto key = ESM4::runtimeReferenceKey(actor);
-        const auto* values = MWMechanics::combatService(*this) ? MWMechanics::combatService(*this)->findActorValues(key) : nullptr;
+        const auto* values = MWMechanics::combatService(gameWorld) ? MWMechanics::combatService(gameWorld)->findActorValues(key) : nullptr;
         if (!values || values->mProcess == ESM4::ActorValueProcess::Low) return 0.0;
         // An active process's draw view is the same one used by controller
         // input, contact reactions and persistence. Never construct it here.
@@ -231,12 +232,12 @@ namespace MWWorld
         return ESM4::nativeIsWeaponOut(true, draw == MWMechanics::DrawState::Weapon) ? 1.0 : 0.0;
     }
 
-    std::optional<double> World::getOblivionScriptWeaponAnimationType(const ESM::FormKey& actor) const
+    std::optional<double> World::Game::getScriptWeaponAnimationType(const World& gameWorld, const ESM::FormKey& actor)
     {
-        const auto subject = oblivionActorQuerySubject(actor);
+        const auto subject = MWWorld::Game::actorQuerySubject(gameWorld, actor);
         if (!subject) return std::nullopt;
         const auto key = ESM4::runtimeReferenceKey(actor);
-        const auto* values = MWMechanics::combatService(*this) ? MWMechanics::combatService(*this)->findActorValues(key) : nullptr;
+        const auto* values = MWMechanics::combatService(gameWorld) ? MWMechanics::combatService(gameWorld)->findActorValues(key) : nullptr;
         if (!values || values->mProcess == ESM4::ActorValueProcess::Low) return 0.0;
         if (subject->isEmpty() || !subject->getRefData().getCustomData())
             throw std::invalid_argument("native weapon query requires its active actor inventory view");
@@ -244,11 +245,11 @@ namespace MWWorld
         const auto right = inventory.getSlot(InventoryStore::Slot_CarriedRight);
         if (right == inventory.end() || right->getType() != ESM::REC_WEAP
             || right->getCellRef().getCount() <= 0) return 0.0;
-        const auto id = OblivionProfileServices::nativeItemId(mStore, right->getCellRef().getRefId());
+        const auto id = OblivionProfileServices::nativeItemId(gameWorld.mStore, right->getCellRef().getRefId());
         const auto generated = OblivionInventory::sharedKey(id);
         const auto* form = id.getIf<ESM::FormId>();
-        const auto* weapon = generated ? mStore.search<ESM4::Weapon>(*generated)
-            : form ? mStore.get<ESM4::Weapon>().search(*form) : nullptr;
+        const auto* weapon = generated ? gameWorld.mStore.search<ESM4::Weapon>(*generated)
+            : form ? gameWorld.mStore.get<ESM4::Weapon>().search(*form) : nullptr;
         if (!weapon || weapon->mData.type > 255)
             throw std::invalid_argument("native weapon query requires its winning byte-sized weapon type");
         // The equipped entry qualifies even while sheathed. Projected TES3
@@ -257,14 +258,14 @@ namespace MWWorld
             std::bit_cast<std::int8_t>(static_cast<std::uint8_t>(weapon->mData.type)));
     }
 
-    OblivionNativeIdleSelection World::prepareOblivionGetUpIdle(const Ptr& actor) const
+    OblivionNativeIdleSelection World::Game::prepareGetUpIdle(const World& gameWorld, const Ptr& actor)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(*this) || !MWMechanics::packageService(*this) || actor.isEmpty())
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(gameWorld) || !MWMechanics::packageService(gameWorld) || actor.isEmpty())
             throw std::invalid_argument("native GetUp selection requires its actor services");
-        const bool player = actor == getPlayerConstPtr();
+        const bool player = actor == gameWorld.getPlayerConstPtr();
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        const auto subject = oblivionActorQuerySubject(key);
-        const auto* values = MWMechanics::combatService(*this)->findActorValues(key);
+        const auto subject = MWWorld::Game::actorQuerySubject(gameWorld, key);
+        const auto* values = MWMechanics::combatService(gameWorld)->findActorValues(key);
         if (!subject || *subject != actor || !values || values->mProcess != ESM4::ActorValueProcess::Active
             || values->mOwner != (player ? ESM4::ActorValueOwner::Player : ESM4::ActorValueOwner::NonPlayer)
             || (!player && values->mBase != nativeActorBase(actor)) || !actor.getRefData().getCustomData())
@@ -274,8 +275,8 @@ namespace MWWorld
         {
             // Actor values use the mutable player-base mechanics proxy. The
             // model belongs to the authored NPC resolved by the World.
-            const auto authored = getOblivionReferenceBaseKey(key);
-            const auto* base = authored ? mStore.search<ESM4::Npc>(*authored) : nullptr;
+            const auto authored = MWWorld::Game::getReferenceBaseKey(gameWorld, key);
+            const auto* base = authored ? gameWorld.mStore.search<ESM4::Npc>(*authored) : nullptr;
             if (!base || !base->mIsTES4) throw std::invalid_argument("native GetUp Player base is unavailable");
             model = base->mModel.getOriginal();
         }
@@ -288,12 +289,12 @@ namespace MWWorld
         else if (actor.getType() == ESM::REC_CREA4)
             model = actor.get<ESM4::Creature>()->mBase->mModel.getOriginal();
         else throw std::invalid_argument("native GetUp selection requires a native actor class");
-        const auto index = buildOblivionNativeIdleIndex(mStore);
+        const auto index = buildOblivionNativeIdleIndex(gameWorld.mStore);
         const ESM4::NativeIdleSelector selector(index.mNodes, index.mBanks);
         OblivionNativeIdleSelection result;
         result.mActor = key;
         result.mActorModel = model;
-        result.mExpectedRandomState = result.mNextRandomState = MWMechanics::combatService(*this)->combatRandomState();
+        result.mExpectedRandomState = result.mNextRandomState = MWMechanics::combatService(gameWorld)->combatRandomState();
         MWMechanics::OblivionAiService::DialogueConditionInputs inputs;
         inputs.mRandomDraw = [&]() -> unsigned {
             if (result.mRandomDraws == std::numeric_limits<std::uint32_t>::max())
@@ -304,7 +305,7 @@ namespace MWWorld
             return draw.mValue;
         };
         const auto* selected = selector.select(model, [&](const ESM4::IdleAnimation& idle) {
-            const auto condition = MWMechanics::packageService(*this)->evaluateNativeIdleConditions(actor, idle.mConditions, inputs);
+            const auto condition = MWMechanics::packageService(gameWorld)->evaluateNativeIdleConditions(actor, idle.mConditions, inputs);
             if (condition == ESM4::ConditionResult::MissingContext || condition == ESM4::ConditionResult::Unsupported)
                 throw OblivionGetUpConditionUnavailable(
                     "native GetUp reached an unavailable IDLE condition: " + idle.mEditorId);
@@ -312,7 +313,7 @@ namespace MWWorld
         });
         if (selected)
         {
-            const auto idleKey = mStore.get<ESM4::IdleAnimation>().findFormKey(ESM::RefId(selected->mId));
+            const auto idleKey = gameWorld.mStore.get<ESM4::IdleAnimation>().findFormKey(ESM::RefId(selected->mId));
             if (!idleKey) throw std::logic_error("native GetUp selected an unindexed record");
             result.mIdle = *idleKey;
             result.mModel = selected->mModel.getOriginal();
@@ -320,47 +321,47 @@ namespace MWWorld
         return result;
     }
 
-    MWRender::NativeIdleResourceCache& World::oblivionIdleResourceCache() const
+    MWRender::NativeIdleResourceCache& World::Game::idleResourceCache(const World& gameWorld)
     {
-        if (!mResourceSystem) throw std::invalid_argument("Native idle cache requires its resource service");
-        if (!mOblivionIdleResourceCache)
-            mOblivionIdleResourceCache = std::make_shared<MWRender::NativeIdleResourceCache>(*mResourceSystem);
-        return *mOblivionIdleResourceCache;
+        if (!gameWorld.mResourceSystem) throw std::invalid_argument("Native idle cache requires its resource service");
+        if (!gameWorld.mOblivionIdleResourceCache)
+            gameWorld.mOblivionIdleResourceCache = std::make_shared<MWRender::NativeIdleResourceCache>(*gameWorld.mResourceSystem);
+        return *gameWorld.mOblivionIdleResourceCache;
     }
 
-    std::size_t World::updateOblivionPendingGetUpLoads(SceneUtil::WorkQueue& queue)
+    std::size_t World::Game::updatePendingGetUpLoads(World& gameWorld, SceneUtil::WorkQueue& queue)
     {
-        if (!MWMechanics::combatService(*this) || !mResourceSystem
-            || (mRetainedSimulation && !mRetainedSimulation->mDetached)) return 0;
-        const auto identity = MWMechanics::combatService(*this)->getUpLoadIdentity().lock();
-        if (!mOblivionGetUpLoads || mOblivionGetUpLoads->mIdentity.lock() != identity)
+        if (!MWMechanics::combatService(gameWorld) || !gameWorld.mResourceSystem
+            || (gameWorld.mRetainedSimulation && !gameWorld.mRetainedSimulation->mDetached)) return 0;
+        const auto identity = MWMechanics::combatService(gameWorld)->getUpLoadIdentity().lock();
+        if (!gameWorld.mOblivionGetUpLoads || gameWorld.mOblivionGetUpLoads->mIdentity.lock() != identity)
         {
             auto loads = std::make_shared<OblivionGetUpLoads>();
             loads->mIdentity = identity;
-            mOblivionGetUpLoads = std::move(loads);
+            gameWorld.mOblivionGetUpLoads = std::move(loads);
         }
-        auto& jobs = mOblivionGetUpLoads->mJobs;
+        auto& jobs = gameWorld.mOblivionGetUpLoads->mJobs;
         for (auto it = jobs.begin(); it != jobs.end();)
         {
-            const auto graph = MWMechanics::combatService(*this)->getUpPlaybacks().find(it->first.first);
+            const auto graph = MWMechanics::combatService(gameWorld)->getUpPlaybacks().find(it->first.first);
             bool retained = false;
-            if (graph != MWMechanics::combatService(*this)->getUpPlaybacks().end())
+            if (graph != MWMechanics::combatService(gameWorld)->getUpPlaybacks().end())
                 if (const auto pending = graph->second.mPendingRequests.find(it->first.second);
                     pending != graph->second.mPendingRequests.end())
                     retained = pending->second == it->second->mSource && pending->second.mLoadPending;
             if (retained) ++it;
             else { it->second->abort(); it = jobs.erase(it); }
         }
-        for (const auto& [actor, graph] : MWMechanics::combatService(*this)->getUpPlaybacks())
+        for (const auto& [actor, graph] : MWMechanics::combatService(gameWorld)->getUpPlaybacks())
         {
-            const auto* values = MWMechanics::combatService(*this)->findActorValues(actor);
+            const auto* values = MWMechanics::combatService(gameWorld)->findActorValues(actor);
             if (!values || values->mProcess == ESM4::ActorValueProcess::Low) continue;
             for (const auto& [request, pending] : graph.mPendingRequests)
             {
                 const OblivionGetUpLoads::Key key{actor, request};
                 if (!pending.mLoadPending || jobs.contains(key)) continue;
                 osg::ref_ptr<OblivionGetUpLoads::Job> job = new OblivionGetUpLoads::Job(
-                    *mResourceSystem, pending, mOblivionGetUpLoads->mCompletion);
+                    *gameWorld.mResourceSystem, pending, gameWorld.mOblivionGetUpLoads->mCompletion);
                 jobs.emplace(key, job);
                 try { queue.addWorkItem(job); }
                 catch (...) { jobs.erase(key); throw; }
@@ -372,7 +373,7 @@ namespace MWWorld
         // results; actor/request IDs never define cache reconciliation order.
         std::vector<decltype(jobs.begin())> completed;
         {
-            const std::lock_guard lock(mOblivionGetUpLoads->mCompletion->mMutex);
+            const std::lock_guard lock(gameWorld.mOblivionGetUpLoads->mCompletion->mMutex);
             for (auto it = jobs.begin(); it != jobs.end(); ++it)
                 if (it->second->mOrder != std::numeric_limits<std::uint64_t>::max()) completed.push_back(it);
             std::sort(completed.begin(), completed.end(), [](const auto& a, const auto& b) {
@@ -384,24 +385,24 @@ namespace MWWorld
             const auto& job = *it->second;
             if (!job.isDone()) break;
             const auto& [actor, request] = it->first;
-            const auto* values = MWMechanics::combatService(*this)->findActorValues(actor);
+            const auto* values = MWMechanics::combatService(gameWorld)->findActorValues(actor);
             if (!values || values->mProcess == ESM4::ActorValueProcess::Low) continue;
             MWMechanics::OblivionCombatService::GetUpPlaybackUpdate next;
-            next.mPlayback = *MWMechanics::combatService(*this)->getUpPlayback(actor);
-            next.mIdle = MWMechanics::combatService(*this)->getUpIdle(actor);
-            next.mClock = MWMechanics::combatService(*this)->findAnimationClock(actor);
+            next.mPlayback = *MWMechanics::combatService(gameWorld)->getUpPlayback(actor);
+            next.mIdle = MWMechanics::combatService(gameWorld)->getUpIdle(actor);
+            next.mClock = MWMechanics::combatService(gameWorld)->findAnimationClock(actor);
             next.mKnockedState = values->mProcessKnockedState;
             next.mAction = values->mProcessAction;
-            const auto random = MWMechanics::combatService(*this)->combatRandomState();
+            const auto random = MWMechanics::combatService(gameWorld)->combatRandomState();
             next.mRandom = {random, random, 0};
             auto& graph = next.mPlayback;
-            std::shared_ptr<const OblivionGetUpResources> resources = mOblivionGetUpResources;
+            std::shared_ptr<const OblivionGetUpResources> resources = gameWorld.mOblivionGetUpResources;
             if (job.mResult)
             {
-                auto loaded = oblivionIdleResourceCache().publishLoaded(job.mSource.mModel, *job.mResult);
+                auto loaded = MWWorld::Game::idleResourceCache(gameWorld).publishLoaded(job.mSource.mModel, *job.mResult);
                 auto staged = resources ? std::make_shared<OblivionGetUpResources>(*resources)
                                         : std::make_shared<OblivionGetUpResources>();
-                staged->mCache = mOblivionIdleResourceCache;
+                staged->mCache = gameWorld.mOblivionIdleResourceCache;
                 auto& infos = staged->mLoadedInfos[actor];
                 std::uint64_t resource = 0;
                 for (const auto& [id, info] : infos)
@@ -446,18 +447,18 @@ namespace MWWorld
                 }
                 graph.mPendingRequests.at(request).mLoadPending = false;
             }
-            auto state = MWMechanics::combatService(*this)->prepareGetUpPlayback(actor, std::move(next));
+            auto state = MWMechanics::combatService(gameWorld)->prepareGetUpPlayback(actor, std::move(next));
             // A failed preparation/publication retains the completed job; it
             // must not resubmit IO or clear outstanding ownership for a retry.
             if (!state || !state->commit()) break;
-            mOblivionGetUpResources.swap(resources);
+            gameWorld.mOblivionGetUpResources.swap(resources);
             jobs.erase(it);
             ++admitted;
         }
         return admitted;
     }
 
-    Nif::NiTransform World::oblivionRecoveryPlacement(const Ptr& actor) const
+    Nif::NiTransform World::Game::recoveryPlacement(const World& gameWorld, const Ptr& actor)
     {
         if (actor.getType() == ESM::REC_CREA4)
         {
@@ -467,14 +468,14 @@ namespace MWWorld
         }
         if (actor.getType() == ESM::REC_NPC_4)
         {
-            const auto placement = MWRender::resolveOblivionActorDropPlacement(actor, mStore);
+            const auto placement = MWRender::resolveOblivionActorDropPlacement(actor, gameWorld.mStore);
             if (placement) return *placement;
         }
-        if (mPlayer && actor == mPlayer->getPlayer())
+        if (gameWorld.mPlayer && actor == gameWorld.mPlayer->getPlayer())
         {
-            const auto base = getOblivionReferenceBaseKey(ESM::FormKey::dynamic("player", 1));
-            const auto* npc = base ? mStore.search<ESM4::Npc>(*base) : nullptr;
-            const auto* race = npc ? mStore.get<ESM4::Race>().search(npc->mRace) : nullptr;
+            const auto base = MWWorld::Game::getReferenceBaseKey(gameWorld, ESM::FormKey::dynamic("player", 1));
+            const auto* npc = base ? gameWorld.mStore.search<ESM4::Npc>(*base) : nullptr;
+            const auto* race = npc ? gameWorld.mStore.get<ESM4::Race>().search(npc->mRace) : nullptr;
             if (npc && race)
             {
                 const bool female = npc->mBaseConfig.tes4.flags & ESM4::Npc::TES4_Female;
@@ -487,14 +488,14 @@ namespace MWWorld
         throw std::invalid_argument("recovery requires native actor placement");
     }
 
-    bool World::updateOblivionActorRecovery(MWRender::Animation& animation, const Ptr& actor, float duration)
+    bool World::Game::updateActorRecovery(World& gameWorld, MWRender::Animation& animation, const Ptr& actor, float duration)
     {
-        if (!MWMechanics::combatService(*this) || actor.isEmpty() || animation.getPtr() != actor
+        if (!MWMechanics::combatService(gameWorld) || actor.isEmpty() || animation.getPtr() != actor
             || !std::isfinite(duration) || duration < 0)
             throw std::invalid_argument("recovery requires its actor renderer and finite duration");
-        if (mRetainedSimulation && !mRetainedSimulation->mDetached) return false;
-        auto& service = *MWMechanics::combatService(*this);
-        const auto key = actor == getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
+        if (gameWorld.mRetainedSimulation && !gameWorld.mRetainedSimulation->mDetached) return false;
+        auto& service = *MWMechanics::combatService(gameWorld);
+        const auto key = actor == gameWorld.getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
                                                : actor.getCellRef().getFormKey();
         const auto* values = service.findActorValues(key); const auto* life = service.findActorLife(key);
         if (!values || !life || values->mProcess == ESM4::ActorValueProcess::Low) return false;
@@ -510,24 +511,24 @@ namespace MWWorld
             const auto random = service.combatRandomState(); stopped.mRandom = {random, random, 0};
             auto state = service.prepareGetUpPlayback(key, std::move(stopped));
             auto scene = animation.prepareNativeSequenceLayers({});
-            auto resources = mOblivionGetUpResources ? std::make_shared<OblivionGetUpResources>(*mOblivionGetUpResources)
+            auto resources = gameWorld.mOblivionGetUpResources ? std::make_shared<OblivionGetUpResources>(*gameWorld.mOblivionGetUpResources)
                                                    : std::make_shared<OblivionGetUpResources>();
             resources->mActors.erase(key); resources->mGraphs.erase(key); resources->mLoadedInfos.erase(key);
             if (!state || !scene || !state->isValid() || !scene->isValid())
                 throw std::invalid_argument("recovery death cleanup changed during preparation");
-            if (animation.hasPhysicalPose() && mPhysics && mPhysics->hasActorRagdoll(actor))
+            if (animation.hasPhysicalPose() && gameWorld.mPhysics && gameWorld.mPhysics->hasActorRagdoll(actor))
             {
                 std::vector<NifBullet::RagdollNativeKnockdownControllerSetupRequest> down;
-                for (const auto& body : mPhysics->actorRagdollDefinition(actor).mBodies)
+                for (const auto& body : gameWorld.mPhysics->actorRagdollDefinition(actor).mBodies)
                     down.push_back({body.mNodeRecord, {}, .1f});
-                mPhysics->prepareActorRagdollKnockdownControllerSetup(actor, down, {0, .1f});
+                gameWorld.mPhysics->prepareActorRagdollKnockdownControllerSetup(actor, down, {0, .1f});
             }
             if (!state->commit() || !scene->commit()) throw std::logic_error("recovery death cleanup publication changed");
-            mOblivionGetUpResources = std::move(resources);
+            gameWorld.mOblivionGetUpResources = std::move(resources);
             values = service.findActorValues(key); life = service.findActorLife(key);
             if (!values || !life) throw std::logic_error("death cleanup lost actor authority");
         }
-        const auto fatigue = actor == getPlayerPtr() ? service.getPlayerValue(10) : service.getNonPlayerValue(actor, 10);
+        const auto fatigue = actor == gameWorld.getPlayerPtr() ? service.getPlayerValue(10) : service.getNonPlayerValue(actor, 10);
         const auto paralysis = service.getProcessParalysis(key);
         auto raw = service.getProcessKnockedState(key);
         const auto hitGraph = service.getUpPlayback(key);
@@ -538,8 +539,8 @@ namespace MWWorld
         // exact saved owner until the first advancing frame applies the force.
         if (pendingHit && duration == 0) return true;
         // A sleeper already has an authored full-body furniture pose.
-        const bool scriptDown = scriptHost(*this) && scriptHost(*this)->isUnconscious(key)
-            && getOblivionSitting(key, actor) != 1;
+        const bool scriptDown = scriptHost(gameWorld) && scriptHost(gameWorld)->isUnconscious(key)
+            && MWWorld::Game::getSitting(gameWorld, key, actor) != 1;
         const bool incapacitated = dead || scriptDown || ESM4::requiresIncapacitation(fatigue, paralysis != 0,
             life->mPhase == ESM4::ActorLifePhase::EssentialUnconscious);
         if (!raw && !incapacitated) return false;
@@ -547,25 +548,25 @@ namespace MWWorld
         if (duration == 0 && !previous && (dead || !raw)) return false;
         if (!animation.hasPhysicalPose() && (previous || pendingHit || dead || (raw == 0 && incapacitated)))
         {
-            if (!mPhysics) throw std::invalid_argument("recovery requires World physics");
+            if (!gameWorld.mPhysics) throw std::invalid_argument("recovery requires World physics");
             auto model = previous ? VFS::Path::Normalized(previous->mModel) : actor.getClass().getCorrectedModel(actor);
-            if (!previous && actor == getPlayerPtr() && actor.getType() == ESM::REC_NPC_
+            if (!previous && actor == gameWorld.getPlayerPtr() && actor.getType() == ESM::REC_NPC_
                 && !actor.get<ESM::NPC>()->mBase->mModel.empty())
                 model = Misc::ResourceHelpers::correctActorModelPath(
                     Misc::ResourceHelpers::correctMeshPath(actor.get<ESM::NPC>()->mBase->mModel.getNormalized()),
-                    mResourceSystem->getVFS());
+                    gameWorld.mResourceSystem->getVFS());
             // A save can outlive the archive that supplied a corpse's skeleton. Keep its
             // last physical pose for that asset and use the ordinary death presentation
             // while a different NIF wins. Compare before constructing a bound ragdoll.
             if (dead && previous && previous->mBase == values->mBase
-                && previous->mAssetHash != Misc::StringUtils::toHex(mResourceSystem->getNifFileManager()->get(model)->mHash))
+                && previous->mAssetHash != Misc::StringUtils::toHex(gameWorld.mResourceSystem->getNifFileManager()->get(model)->mHash))
                 return false;
             const auto source = animation.captureNativePhysicalSource(model);
             if (dead && !source) return false; // Retain legacy death handling for models without physical bodies.
             if (!source || source->definition()->mBodies.empty())
                 throw std::invalid_argument("recovery requires the rendered actor's physical NIF");
-            const auto placement = oblivionRecoveryPlacement(actor);
-            const auto& configuration = getOblivionPhysicalBlendConfiguration();
+            const auto placement = MWWorld::Game::recoveryPlacement(gameWorld, actor);
+            const auto& configuration = MWWorld::Game::getPhysicalBlendConfiguration(gameWorld);
             std::vector<std::uint32_t> filters;
             for (const auto& body : source->definition()->mBodies)
                 filters.push_back(body.mInfoFilter.mLayer | (std::uint32_t(body.mInfoFilter.mFlags) << 8)
@@ -574,21 +575,21 @@ namespace MWWorld
                 NifBullet::ragdollDefinitionWithNativeScaledProperties(
                     NifBullet::ragdollDefinitionWithNativeLinkedBlendState(*source->definition(), filters,
                         configuration.mPostLink), placement.mScale));
-            const std::weak_ptr<const char> worldIdentity = mWorldLifetime;
+            const std::weak_ptr<const char> worldIdentity = gameWorld.mWorldLifetime;
             const auto actorIdentity = actor.getRefData().prepareRuntimeIdentity();
             auto renderer = animation.prepareNativeScene(*definition, placement,
-                [this, worldIdentity, actorIdentity, definition, placement](const Ptr& owner, const auto&, unsigned) {
+                [&gameWorld, worldIdentity, actorIdentity, definition, placement](const Ptr& owner, const auto&, unsigned) {
                     MWRender::Animation::NativeSceneFrame frame; frame.mPlacement = placement;
-                    if (worldIdentity.expired() || actorIdentity.expired() || !mPhysics
-                        || !mPhysics->hasActorRagdoll(owner)) return frame;
-                    frame.mPlacement = oblivionRecoveryPlacement(owner);
+                    if (worldIdentity.expired() || actorIdentity.expired() || !gameWorld.mPhysics
+                        || !gameWorld.mPhysics->hasActorRagdoll(owner)) return frame;
+                    frame.mPlacement = MWWorld::Game::recoveryPlacement(gameWorld, owner);
                     if (frame.mPlacement.mScale != placement.mScale)
                         throw std::invalid_argument("physical recovery actor scale changed");
-                    const auto time = MWMechanics::combatService(*this)->actorManagerTime();
-                    const auto dt = mOblivionPhysicalFrameSeconds;
-                    const auto bodies = mPhysics->captureActorRagdoll(owner);
-                    const auto blends = mPhysics->captureActorRagdollBlendStates(owner);
-                    frame.mCollision = [this, owner, definition, bodies, blends, time, dt](std::uint32_t node,
+                    const auto time = MWMechanics::combatService(gameWorld)->actorManagerTime();
+                    const auto dt = gameWorld.mOblivionPhysicalFrameSeconds;
+                    const auto bodies = gameWorld.mPhysics->captureActorRagdoll(owner);
+                    const auto blends = gameWorld.mPhysics->captureActorRagdollBlendStates(owner);
+                    frame.mCollision = [&gameWorld, owner, definition, bodies, blends, time, dt](std::uint32_t node,
                         const Nif::NiTransform& animated) {
                         using Result = SceneUtil::NifSceneTraversal::CollisionResult;
                         const auto body = std::find_if(definition->mBodies.begin(), definition->mBodies.end(),
@@ -598,8 +599,8 @@ namespace MWWorld
                         matrix = SceneUtil::rigidActorWorldPose(matrix);
                         if (dt > 0 && body->mBlend)
                         {
-                            mPhysics->advanceActorRagdollPhysicalNodeControllers(owner, node, time);
-                            const auto published = mPhysics->updateActorRagdollBlendSceneNode(owner, node, matrix, dt, 0);
+                            gameWorld.mPhysics->advanceActorRagdollPhysicalNodeControllers(owner, node, time);
+                            const auto published = gameWorld.mPhysics->updateActorRagdollBlendSceneNode(owner, node, matrix, dt, 0);
                             if (published)
                             {
                                 Result result{published->mCollisionFlags, {}};
@@ -642,7 +643,7 @@ namespace MWWorld
                         return Result{flags, target};
                     };
                     return frame;
-                }, mRendering ? mRendering->getLightRoot() : nullptr, animation.captureNativeAnimationDefaults(*source));
+                }, gameWorld.mRendering ? gameWorld.mRendering->getLightRoot() : nullptr, animation.captureNativeAnimationDefaults(*source));
             const auto poses = NifBullet::ragdollBodyWorldPoses(*definition, renderer->initialBones(),
                 Nif::NativeTransformPrecision::Single);
             // GetUp updates the same owned native filter words as Down.
@@ -650,9 +651,9 @@ namespace MWWorld
             // below retains the saved words rather than allocating new IDs.
             NifBullet::RagdollInternalCollisionFilter internal;
             std::set<std::uint16_t> usedGroups;
-            for (const auto& owner : mPhysics->actorRagdollOwners())
+            for (const auto& owner : gameWorld.mPhysics->actorRagdollOwners())
             {
-                const auto ownerKey = owner == getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
+                const auto ownerKey = owner == gameWorld.getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
                                                               : owner.getCellRef().getFormKey();
                 if (const auto cached = service.actorRagdoll(ownerKey); cached && cached->mInternalFilters)
                     for (const auto& filter : *cached->mInternalFilters)
@@ -664,7 +665,7 @@ namespace MWWorld
                 internal.mSystemGroup = NifBullet::nextRagdollSystemGroup(internal.mSystemGroup);
                 if (internal.mSystemGroup == 10) throw std::overflow_error("recovery collision groups exhausted");
             }
-            auto bodies = mPhysics->prepareActorRagdoll(actor, *definition, NifBullet::RagdollNativeLengthScale,
+            auto bodies = gameWorld.mPhysics->prepareActorRagdoll(actor, *definition, NifBullet::RagdollNativeLengthScale,
                 poses, MWPhysics::CollisionType_Actor,
                 MWPhysics::CollisionType_World | MWPhysics::CollisionType_HeightMap | MWPhysics::CollisionType_Actor,
                 &internal, MWPhysics::ActorRagdollCapsulePolicy::Retain);
@@ -720,11 +721,11 @@ namespace MWWorld
         {
             // A recovered actor can retain its physical renderer/body. Reuse
             // that owner for the next contact instead of admitting another rig.
-            if (!mPhysics || !previous || !mPhysics->hasActorRagdoll(actor))
+            if (!gameWorld.mPhysics || !previous || !gameWorld.mPhysics->hasActorRagdoll(actor))
                 throw std::invalid_argument("physical hit lost its existing body");
-            const auto definition = mPhysics->actorRagdollDefinition(actor);
+            const auto definition = gameWorld.mPhysics->actorRagdollDefinition(actor);
             auto hit = MWPhysics::prepareNativeActorPhysicalHitSnapshot(
-                mPhysics->captureActorRagdollSnapshot(actor, values->mBase, previous->mModel),
+                gameWorld.mPhysics->captureActorRagdollSnapshot(actor, values->mBase, previous->mModel),
                 definition, *hitGraph->mPhysicalHit);
             auto cache = service.prepareActorRagdollUpdate(key, previous, hit);
             MWMechanics::OblivionCombatService::GetUpPlaybackUpdate applied;
@@ -739,21 +740,21 @@ namespace MWWorld
             if (!state || !state->isValid() || !cache || !cache->isValid() || !scene || !scene->isValid()
                 || (peer && (!first || !first->isValid())))
                 throw std::invalid_argument("physical hit body changed during preparation");
-            mPhysics->restoreActorRagdollSnapshot(actor, hit, values->mBase, previous->mModel);
+            gameWorld.mPhysics->restoreActorRagdollSnapshot(actor, hit, values->mBase, previous->mModel);
             if (!cache->commit() || !state->commit() || !scene->commit() || (first && !first->commit()))
                 throw std::logic_error("physical hit publication changed");
         }
         if (raw == 4 || (raw == 2 && duration > 0))
         {
             const auto snapshot = service.actorRagdoll(key);
-            if (!snapshot || !mPhysics) throw std::invalid_argument("knockdown has no physical owner");
+            if (!snapshot || !gameWorld.mPhysics) throw std::invalid_argument("knockdown has no physical owner");
             const auto source = animation.captureNativePhysicalSource(VFS::Path::toNormalized(snapshot->mModel));
             if (!source) throw std::invalid_argument("knockdown lost its rendered source");
-            const auto root = NifBullet::loadActorRagdollRootBlend(*mResourceSystem->getNifFileManager()->get(source->model()),
+            const auto root = NifBullet::loadActorRagdollRootBlend(*gameWorld.mResourceSystem->getNifFileManager()->get(source->model()),
                 source->reactionRootRecord());
             std::optional<float> gain;
             if (root)
-                for (const auto& blend : mPhysics->captureActorRagdollBlendStates(actor))
+                for (const auto& blend : gameWorld.mPhysics->captureActorRagdollBlendStates(actor))
                     if (blend.mBodyRecord == root->mBodyRecord) gain = blend.mGains.mHierarchy;
             if (ESM4::knockdownBlendEntryReady(source->reactionRootRecord().has_value(), gain))
             {
@@ -767,11 +768,11 @@ namespace MWWorld
         if (raw == 1 && physicalHit && duration > 0)
         {
             const auto action = ESM4::resolvePhysicalHitRecovery({hitGraph->mPhysicalHit->mStartedHour,
-                getTimeStamp().getHour(), mTimeManager->getGameTimeScale(), fatigue, paralysis != 0});
+                gameWorld.getTimeStamp().getHour(), gameWorld.mTimeManager->getGameTimeScale(), fatigue, paralysis != 0});
             std::optional<float> height;
             if (action == ESM4::PhysicalHitRecoveryAction::CheckRootHeight)
                 if (const auto bone = animation.captureNativeNodeWorldPose("Bip01 NonAccum",
-                        oblivionRecoveryPlacement(actor)))
+                        MWWorld::Game::recoveryPlacement(gameWorld, actor)))
                     height = bone->mTranslation.z() - actor.getRefData().getPosition().pos[2];
             if (action == ESM4::PhysicalHitRecoveryAction::GetUp
                 || (action == ESM4::PhysicalHitRecoveryAction::CheckRootHeight
@@ -782,27 +783,27 @@ namespace MWWorld
             && life->mPhase == ESM4::ActorLifePhase::EssentialUnconscious)
         {
             const bool essential = actor.getClass().isEssential(actor);
-            const auto settings = resolveOblivionEssentialRecoverySettings(mStore);
-            const bool recovered = actor == getPlayerPtr()
-                ? service.advancePlayerEssentialRecovery(*mPlayer, duration, raw, essential, settings, getGodModeState())
+            const auto settings = resolveOblivionEssentialRecoverySettings(gameWorld.mStore);
+            const bool recovered = actor == gameWorld.getPlayerPtr()
+                ? service.advancePlayerEssentialRecovery(*gameWorld.mPlayer, duration, raw, essential, settings, gameWorld.getGodModeState())
                 : service.advanceNonPlayerEssentialRecovery(actor, duration, raw, essential, settings);
             if (recovered)
                 Log(Debug::Verbose) << "M15 essential recovery completed: actor=" << key.serialize()
                                     << " phase=" << unsigned(service.findActorLife(key)->mPhase);
         }
-        if (advanceOblivionGetUpPlayback(animation, actor, duration)) return true;
+        if (MWWorld::Game::advanceGetUpPlayback(gameWorld, animation, actor, duration)) return true;
         service.advanceAnimationClock(key, duration);
         return true;
     }
 
-    bool World::advanceOblivionGetUpPlayback(MWRender::Animation& animation, const Ptr& actor, float duration)
+    bool World::Game::advanceGetUpPlayback(World& gameWorld, MWRender::Animation& animation, const Ptr& actor, float duration)
     {
-        if (!MWMechanics::combatService(*this) || actor.isEmpty() || animation.getPtr() != actor
+        if (!MWMechanics::combatService(gameWorld) || actor.isEmpty() || animation.getPtr() != actor
             || !std::isfinite(duration) || duration < 0)
             throw std::invalid_argument("GetUp frame requires its actor renderer and finite duration");
-        if (mRetainedSimulation && !mRetainedSimulation->mDetached) return false;
-        auto& service = *MWMechanics::combatService(*this);
-        const auto key = actor == getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
+        if (gameWorld.mRetainedSimulation && !gameWorld.mRetainedSimulation->mDetached) return false;
+        auto& service = *MWMechanics::combatService(gameWorld);
+        const auto key = actor == gameWorld.getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
                                                : actor.getCellRef().getFormKey();
         const auto* values = service.findActorValues(key);
         const auto* life = service.findActorLife(key);
@@ -811,8 +812,8 @@ namespace MWWorld
         if (raw != 3 && raw != 5 && raw != 6) return false;
         const auto savedGraph = service.getUpPlayback(key);
         if (duration == 0 && !savedGraph) return false;
-        const float fatigue = actor == getPlayerPtr() ? service.getPlayerValue(10) : service.getNonPlayerValue(actor, 10);
-        const bool incapacitated = (scriptHost(*this) && scriptHost(*this)->isUnconscious(key))
+        const float fatigue = actor == gameWorld.getPlayerPtr() ? service.getPlayerValue(10) : service.getNonPlayerValue(actor, 10);
+        const bool incapacitated = (scriptHost(gameWorld) && scriptHost(gameWorld)->isUnconscious(key))
             || ESM4::requiresIncapacitation(fatigue, service.getProcessParalysis(key) != 0,
             life->mPhase == ESM4::ActorLifePhase::EssentialUnconscious);
         MWMechanics::OblivionCombatService::GetUpPlaybackUpdate next;
@@ -824,9 +825,9 @@ namespace MWWorld
                                   : service.findAnimationClock(key);
         const auto seed = service.combatRandomState(); next.mRandom = {seed, seed, 0};
         auto& graph = next.mPlayback;
-        auto resources = mOblivionGetUpResources ? std::make_shared<OblivionGetUpResources>(*mOblivionGetUpResources)
+        auto resources = gameWorld.mOblivionGetUpResources ? std::make_shared<OblivionGetUpResources>(*gameWorld.mOblivionGetUpResources)
                                                : std::make_shared<OblivionGetUpResources>();
-        resources->mCache = mOblivionIdleResourceCache;
+        resources->mCache = gameWorld.mOblivionIdleResourceCache;
         const auto allocate = [&]() {
             if (graph.mNextIdentity == std::numeric_limits<std::uint64_t>::max())
                 throw std::overflow_error("GetUp identity exhausted");
@@ -862,7 +863,7 @@ namespace MWWorld
             {
                 try
                 {
-                    selected = prepareOblivionGetUpIdle(actor);
+                    selected = MWWorld::Game::prepareGetUpIdle(gameWorld, actor);
                 }
                 catch (const OblivionGetUpConditionUnavailable& error)
                 {
@@ -892,7 +893,7 @@ namespace MWWorld
                     graph.mPendingRequests.erase(effect.mRequest.mIdentity);
                 }
                 graph.mRequests = std::move(change.mSlots);
-                const auto info = mOblivionIdleResourceCache ? mOblivionIdleResourceCache->find(selected.mModel) : nullptr;
+                const auto info = gameWorld.mOblivionIdleResourceCache ? gameWorld.mOblivionIdleResourceCache->find(selected.mModel) : nullptr;
                 if (info)
                 {
                     std::uint64_t resource = 0;
@@ -1046,17 +1047,17 @@ namespace MWWorld
             if (!state->commit() || !scene->commit()) throw std::logic_error("GetUp publication lost its prepared owner");
             if (first && !first->commit()) throw std::logic_error("GetUp first-person reset changed");
             std::shared_ptr<const OblivionGetUpResources> published = resources;
-            mOblivionGetUpResources.swap(published);
+            gameWorld.mOblivionGetUpResources.swap(published);
         };
         if (startPhysical)
         {
             const auto previous = service.actorRagdoll(key);
-            if (!previous || !mPhysics) throw std::invalid_argument("GetUp physical owner is missing");
+            if (!previous || !gameWorld.mPhysics) throw std::invalid_argument("GetUp physical owner is missing");
             const auto source = animation.captureNativePhysicalSource(VFS::Path::toNormalized(previous->mModel));
             if (!source) throw std::invalid_argument("GetUp physical source changed");
             const auto plan = animation.captureNativeGetUpPlan(*source);
-            const auto& configuration = getOblivionPhysicalBlendConfiguration();
-            mPhysics->setupActorRagdollGetUpSnapshot(actor, values->mBase, previous->mModel, plan,
+            const auto& configuration = MWWorld::Game::getPhysicalBlendConfiguration(gameWorld);
+            gameWorld.mPhysics->setupActorRagdollGetUpSnapshot(actor, values->mBase, previous->mModel, plan,
                 configuration.mDurations, configuration.mPostLink, startKey, [&](const auto& snapshot) {
                     auto cache = service.prepareActorRagdollUpdate(key, previous, snapshot);
                     if (!cache || !cache->isValid() || !state->isValid() || !scene->isValid())
@@ -1072,7 +1073,7 @@ namespace MWWorld
                                 << " to=" << unsigned(service.getProcessKnockedState(key))
                                 << " action=" << service.getProcessAction(key);
         if (service.getProcessKnockedState(key) == 0 && animation.hasPhysicalPose())
-            endOblivionActorPhysicalPose(animation, actor);
+            MWWorld::Game::endActorPhysicalPose(gameWorld, animation, actor);
         return true;
     }
 
@@ -1107,14 +1108,14 @@ namespace MWWorld
             || !data->mState->isValid() || !data->mBinding->isValid()) return false;
         try
         {
-            const auto subject = world.oblivionActorQuerySubject(data->mSelection.mActor);
+            const auto subject = MWWorld::Game::actorQuerySubject(world, data->mSelection.mActor);
             if (!subject || *subject != data->mActor || subject->isInCell() != data->mActor.isInCell()
                 || (subject->isInCell() && subject->getCell() != data->mActor.getCell())) return false;
             // IDLE conditions also read draw/equipment/package/World inputs
             // outside actor values. Revalidate the result with the same local
             // CRT seed; this never consumes live RNG or acquires another KF.
             // Saved resource readmission deliberately does not run this path.
-            const auto current = world.prepareOblivionGetUpIdle(data->mActor);
+            const auto current = MWWorld::Game::prepareGetUpIdle(world, data->mActor);
             const auto& selected = data->mSelection;
             return current.mActor == selected.mActor
                 && getUpCString(current.mActorModel) == getUpCString(selected.mActorModel)
@@ -1132,7 +1133,7 @@ namespace MWWorld
         mData->mConsumed = true;
         return true;
     }
-    std::unique_ptr<World::PreparedOblivionGetUpIdle> World::prepareOblivionGetUpIdleRequest(
+    std::unique_ptr<World::PreparedOblivionGetUpIdle> World::Game::prepareGetUpIdleRequest(World& gameWorld,
         MWRender::Animation& animation, const Ptr& actor)
     {
         const auto owner = animation.getPtr();
@@ -1140,27 +1141,27 @@ namespace MWWorld
             || (owner.isInCell() && owner.getCell() != actor.getCell()))
             throw std::invalid_argument("GetUp request requires its actor renderer");
         auto data = std::make_unique<PreparedOblivionGetUpIdle::Data>();
-        data->mWorld = this; data->mIdentity = mWorldLifetime;
-        data->mClearGeneration = mClearGeneration; data->mActor = actor;
-        data->mSelection = prepareOblivionGetUpIdle(actor);
+        data->mWorld = &gameWorld; data->mIdentity = gameWorld.mWorldLifetime;
+        data->mClearGeneration = gameWorld.mClearGeneration; data->mActor = actor;
+        data->mSelection = MWWorld::Game::prepareGetUpIdle(gameWorld, actor);
         const auto& selected = data->mSelection;
         if (!selected.mIdle.isNull())
         {
-            const auto resource = oblivionIdleResourceCache().acquire(selected.mModel);
+            const auto resource = MWWorld::Game::idleResourceCache(gameWorld).acquire(selected.mModel);
             if (!resource) throw std::invalid_argument("Selected GetUp KF is unavailable or unsupported");
             data->mBinding = animation.prepareNativeIdleSource(*resource);
             if (!data->mBinding) throw std::invalid_argument("Selected GetUp KF cannot bind its actor scene");
-            const auto* values = MWMechanics::combatService(*this)->findActorValues(selected.mActor);
+            const auto* values = MWMechanics::combatService(gameWorld)->findActorValues(selected.mActor);
             ESM4::RuntimeGetUpIdle idle{values->mBase, selected.mIdle,
                 std::string(getUpCString(selected.mActorModel)), std::string(getUpCString(selected.mModel)),
                 getUpResourceHash(resource->fileHash())};
-            data->mState = MWMechanics::combatService(*this)->prepareGetUpIdle(selected.mActor, idle,
+            data->mState = MWMechanics::combatService(gameWorld)->prepareGetUpIdle(selected.mActor, idle,
                 {selected.mExpectedRandomState, selected.mNextRandomState, selected.mRandomDraws});
             if (!data->mState) throw std::logic_error("GetUp selection became stale during preparation");
-            data->mExpected = mOblivionGetUpResources;
+            data->mExpected = gameWorld.mOblivionGetUpResources;
             auto next = data->mExpected ? std::make_shared<OblivionGetUpResources>(*data->mExpected)
                                       : std::make_shared<OblivionGetUpResources>();
-            next->mCache = mOblivionIdleResourceCache;
+            next->mCache = gameWorld.mOblivionIdleResourceCache;
             next->mActors.insert_or_assign(selected.mActor, std::pair{std::move(idle), resource});
             data->mNext = std::move(next);
         }
@@ -1169,20 +1170,20 @@ namespace MWWorld
         return std::unique_ptr<PreparedOblivionGetUpIdle>(new PreparedOblivionGetUpIdle(std::move(data)));
     }
 
-    std::shared_ptr<const World::OblivionGetUpResources> World::prepareOblivionGetUpResources(
-        const ESM4::RuntimeState& state, const ESMStore* incoming) const
+    std::shared_ptr<const World::OblivionGetUpResources> World::Game::prepareGetUpResources(const World& gameWorld,
+        const ESM4::RuntimeState& state, const ESMStore* incoming)
     {
         if (state.mNativeGetUpIdles.empty() && state.mNativeGetUpPlayback.empty()) return {};
-        if (!mResourceSystem) throw std::invalid_argument("Saved GetUp has no resource service");
+        if (!gameWorld.mResourceSystem) throw std::invalid_argument("Saved GetUp has no resource service");
         auto result = std::make_shared<OblivionGetUpResources>();
         // Incoming resources belong to a staged simulation, not the current
         // live cache. Neither admission failure nor validation-only reads may
         // replace a resident info or constrain an otherwise valid incoming KF.
-        result->mCache = std::make_shared<MWRender::NativeIdleResourceCache>(*mResourceSystem);
-        const auto index = buildOblivionNativeIdleIndex(mStore);
+        result->mCache = std::make_shared<MWRender::NativeIdleResourceCache>(*gameWorld.mResourceSystem);
+        const auto index = buildOblivionNativeIdleIndex(gameWorld.mStore);
         const auto lookup = [&]<class T>(const ESM::FormKey& key) -> const T* {
             if (incoming) if (const auto* record = incoming->search<T>(key)) return record;
-            return mStore.search<T>(key);
+            return gameWorld.mStore.search<T>(key);
         };
         const auto validateBinding = [&](const ESM::FormKey& actor, const auto& idle) {
             idle.validate();
@@ -1192,7 +1193,7 @@ namespace MWWorld
             auto base = idle.mBase;
             if (actor == state.mPlayer.mReference)
             {
-                const auto authored = mStore.findEsm4FormKey("Player");
+                const auto authored = gameWorld.mStore.findEsm4FormKey("Player");
                 if (!authored) throw std::invalid_argument("Saved GetUp Player model has no authored NPC");
                 base = *authored;
             }
@@ -1220,7 +1221,7 @@ namespace MWWorld
         };
         const auto acquire = [&](const ESM::FormKey& actor, const ESM4::RuntimeGetUpIdle& idle) {
             validateBinding(actor, idle);
-            const auto resource = MWRender::Animation::acquireNativeIdleResource(*mResourceSystem, idle.mModel);
+            const auto resource = MWRender::Animation::acquireNativeIdleResource(*gameWorld.mResourceSystem, idle.mModel);
             if (!resource || getUpResourceHash(resource->fileHash()) != idle.mAssetHash)
                 throw std::invalid_argument("Saved GetUp KF differs from acquired bytes");
             return resource;

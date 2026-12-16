@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/mechanics/oblivionarrowrecovery.hpp>
 #include <games/oblivion/world/oblivioncombatdata.hpp>
 
@@ -190,7 +191,7 @@ namespace MWWorld
         if (!ammo) throw std::invalid_argument("recovered arrow ammunition vanished");
         auto data = std::make_unique<PreparedArrowRecovery::Data>(world, objects, physics, *surface.getCell(), ammo);
         auto& d = *data;
-        d.mKey = world.prepareOblivionDynamicReferenceKey();
+        d.mKey = MWWorld::Game::prepareDynamicReferenceKey(world);
         osg::Vec3f direction(arrow.mVelocity[0], arrow.mVelocity[1], arrow.mVelocity[2]);
         if (direction.normalize() == 0) throw std::invalid_argument("recovered arrow has no direction");
         osg::Quat rotation; rotation.makeRotate(osg::Vec3f(0, 1, 0), direction);

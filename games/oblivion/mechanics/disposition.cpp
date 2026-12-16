@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include "oblivioncombat.hpp"
@@ -27,39 +28,39 @@
 
 namespace MWWorld
 {
-    std::optional<std::int32_t> World::getOblivionDisposition(
-        const ESM::FormKey& actor, const ESM::FormKey& target) const
+    std::optional<std::int32_t> World::Game::getDisposition(const World& gameWorld,
+        const ESM::FormKey& actor, const ESM::FormKey& target)
     {
-        return getOblivionDispositionWithModifier(actor, target, std::nullopt);
+        return MWWorld::Game::getDispositionWithModifier(gameWorld, actor, target, std::nullopt);
     }
 
-    std::optional<std::int32_t> World::getOblivionDispositionWithModifier(
-        const ESM::FormKey& actor, const ESM::FormKey& target, std::optional<std::int32_t> modifierOverride) const
+    std::optional<std::int32_t> World::Game::getDispositionWithModifier(const World& gameWorld,
+        const ESM::FormKey& actor, const ESM::FormKey& target, std::optional<std::int32_t> modifierOverride)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(*this))
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(gameWorld))
             return std::nullopt;
         const auto source = ESM4::runtimeReferenceKey(actor);
         const auto destination = ESM4::runtimeReferenceKey(target);
-        const auto sourceBase = getOblivionReferenceBaseKey(source);
-        const auto targetBase = getOblivionReferenceBaseKey(destination);
+        const auto sourceBase = MWWorld::Game::getReferenceBaseKey(gameWorld, source);
+        const auto targetBase = MWWorld::Game::getReferenceBaseKey(gameWorld, destination);
         if (!sourceBase || !targetBase)
             return std::nullopt;
-        const auto* sourceNpc = mStore.search<ESM4::Npc>(*sourceBase);
-        const auto* sourceCreature = mStore.search<ESM4::Creature>(*sourceBase);
-        const auto* targetNpc = mStore.search<ESM4::Npc>(*targetBase);
-        const auto* targetCreature = mStore.search<ESM4::Creature>(*targetBase);
+        const auto* sourceNpc = gameWorld.mStore.search<ESM4::Npc>(*sourceBase);
+        const auto* sourceCreature = gameWorld.mStore.search<ESM4::Creature>(*sourceBase);
+        const auto* targetNpc = gameWorld.mStore.search<ESM4::Npc>(*targetBase);
+        const auto* targetCreature = gameWorld.mStore.search<ESM4::Creature>(*targetBase);
         if ((!sourceNpc && !sourceCreature) || (!targetNpc && !targetCreature))
             return std::nullopt;
-        const ESM::FormKeyResolver resolver(mContentFiles);
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         const auto resident = [&](const ESM::FormKey& key) {
             if (key == ESM::FormKey::dynamic("player", 1))
-                return const_cast<World*>(this)->getPlayerPtr();
-            if (key.isDynamic()) return mWorldModel.getDynamicNativePtr(key);
+                return const_cast<World*>(&gameWorld)->getPlayerPtr();
+            if (key.isDynamic()) return gameWorld.mWorldModel.getDynamicNativePtr(key);
             const auto id = resolver.toFormId(key);
-            return id ? mWorldModel.getPtr(*id) : Ptr{};
+            return id ? gameWorld.mWorldModel.getPtr(*id) : Ptr{};
         };
         const auto saved = [&](const ESM::FormKey& key) -> const ESM4::RuntimeReferenceState* {
-            return findOblivionSavedReference(key);
+            return MWWorld::Game::findSavedReference(gameWorld, key);
         };
         ESM::FormKey owner;
         const auto sourcePtr = resident(source);
@@ -71,38 +72,38 @@ namespace MWWorld
         }
         else if (const auto* reference = saved(source); reference && reference->mOwner)
             owner = *reference->mOwner;
-        else if (const auto* placed = mStore.search<ESM4::ActorCharacter>(source))
+        else if (const auto* placed = gameWorld.mStore.search<ESM4::ActorCharacter>(source))
             owner = resolver.toFormKey(placed->mOwner);
-        else if (const auto* creaturePlaced = mStore.search<ESM4::ActorCreature>(source))
+        else if (const auto* creaturePlaced = gameWorld.mStore.search<ESM4::ActorCreature>(source))
             owner = resolver.toFormKey(creaturePlaced->mOwner);
-        if (!owner.isNull() && owner == *targetBase && mStore.search<ESM4::Npc>(owner))
+        if (!owner.isNull() && owner == *targetBase && gameWorld.mStore.search<ESM4::Npc>(owner))
             return 100;
         // Creature ownership/current-process targets select a different base
         // context in 5EA800. Do not substitute the creature's ordinary inputs.
         // Those live contexts need their own verified projection before use.
         if (sourceCreature && (!owner.isNull()
-                || (MWMechanics::combatService(*this)->findMeleeState(source)
-                    && MWMechanics::combatService(*this)->findMeleeState(source)->mAiIntent)))
+                || (MWMechanics::combatService(gameWorld)->findMeleeState(source)
+                    && MWMechanics::combatService(gameWorld)->findMeleeState(source)->mAiIntent)))
             return std::nullopt;
-        const auto* sourceValues = MWMechanics::combatService(*this)->findActorValues(source);
-        const auto* targetValues = MWMechanics::combatService(*this)->findActorValues(destination);
+        const auto* sourceValues = MWMechanics::combatService(gameWorld)->findActorValues(source);
+        const auto* targetValues = MWMechanics::combatService(gameWorld)->findActorValues(destination);
         if (!sourceValues || !targetValues) return std::nullopt;
         const bool playerTarget = destination == ESM::FormKey::dynamic("player", 1);
         const auto integerValue = [&](const ESM::FormKey& key, std::uint8_t value) {
             return key == ESM::FormKey::dynamic("player", 1)
-                ? MWMechanics::combatService(*this)->getPlayerIntegerValue(value)
-                : MWMechanics::combatService(*this)->getNonPlayerIntegerValue(key, value, mStore);
+                ? MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(value)
+                : MWMechanics::combatService(gameWorld)->getNonPlayerIntegerValue(key, value, gameWorld.mStore);
         };
         std::optional<ESM4::PlayerReputationState> reputation;
         if (playerTarget)
         {
-            reputation = MWMechanics::combatService(*this)->playerReputation();
+            reputation = MWMechanics::combatService(gameWorld)->playerReputation();
             if (!reputation) return std::nullopt;
         }
         std::int32_t bounty = 0;
         if (!targetCreature)
         {
-            const auto current = MWMechanics::combatService(*this)->crimeBounty(destination);
+            const auto current = MWMechanics::combatService(gameWorld)->crimeBounty(destination);
             if (!current) return std::nullopt;
             bounty = ESM4::convertActorBaseFloat(*current, ESM4::ActorValueConversionMode::Sse);
         }
@@ -119,39 +120,39 @@ namespace MWWorld
         else if (const auto* reference = saved(destination))
             drawn = reference->mActorDrawState;
         if (!drawn) return std::nullopt;
-        const auto playerBase = getOblivionReferenceBaseKey(ESM::FormKey::dynamic("player", 1));
+        const auto playerBase = MWWorld::Game::getReferenceBaseKey(gameWorld, ESM::FormKey::dynamic("player", 1));
         const auto race = [&](const ESM::FormKey& key, const ESM4::Npc* npc) -> const ESM4::Race* {
             if (!npc) return nullptr;
-            if (getOblivionReferenceBaseKey(key) == playerBase)
+            if (MWWorld::Game::getReferenceBaseKey(gameWorld, key) == playerBase)
             {
-                const auto* id = getPlayerConstPtr().get<ESM::NPC>()->mBase->mRace.getIf<ESM::FormId>();
-                return id ? mStore.get<ESM4::Race>().search(ESM::RefId(*id)) : nullptr;
+                const auto* id = gameWorld.getPlayerConstPtr().get<ESM::NPC>()->mBase->mRace.getIf<ESM::FormId>();
+                return id ? gameWorld.mStore.get<ESM4::Race>().search(ESM::RefId(*id)) : nullptr;
             }
-            return mStore.get<ESM4::Race>().search(ESM::RefId(npc->mRace));
+            return gameWorld.mStore.get<ESM4::Race>().search(ESM::RefId(npc->mRace));
         };
         std::int32_t raceReaction = 0;
         if (const auto* from = race(source, sourceNpc))
             if (const auto* to = race(destination, targetNpc))
                 if (const auto value = from->mDisposition.find(to->mId); value != from->mDisposition.end())
                     raceReaction = value->second;
-        const auto sourceFactions = getOblivionReferenceFactions(source);
-        const auto targetFactions = getOblivionReferenceFactions(destination);
+        const auto sourceFactions = MWWorld::Game::getReferenceFactions(gameWorld, source);
+        const auto targetFactions = MWWorld::Game::getReferenceFactions(gameWorld, destination);
         std::int32_t sameReaction = 0, otherReaction = 10000, sameRank = -1, otherRank = -1;
         for (const auto& from : sourceFactions)
         {
             const auto fromKey = resolver.toFormKey(ESM::FormId::fromUint32(from.faction));
-            const auto* faction = mStore.search<ESM4::Faction>(fromKey);
+            const auto* faction = gameWorld.mStore.search<ESM4::Faction>(fromKey);
             if (!faction) return std::nullopt;
             for (const auto& to : targetFactions)
             {
                 if (to.rank < 0) continue;
                 const auto toKey = resolver.toFormKey(ESM::FormId::fromUint32(to.faction));
-                const auto* targetFaction = mStore.search<ESM4::Faction>(toKey);
+                const auto* targetFaction = gameWorld.mStore.search<ESM4::Faction>(toKey);
                 if (!targetFaction) return std::nullopt;
                 if ((targetFaction->mFactionFlags.value_or(0) & 8) && playerBase == targetBase) continue;
                 // FACT loading appends XNAM entries through 67B1E0; the
                 // lookup returns the first match, including an explicit zero.
-                const auto value = getOblivionFactionReaction(fromKey, toKey).value_or(0);
+                const auto value = MWWorld::Game::getFactionReaction(gameWorld, fromKey, toKey).value_or(0);
                 if (fromKey == toKey && value > sameReaction)
                 {
                     sameReaction = value; sameRank = to.rank;
@@ -165,15 +166,15 @@ namespace MWWorld
         const auto factionReaction = sameReaction ? sameReaction : otherReaction == 10000 ? 0 : otherReaction;
         const auto rank = sameReaction ? sameRank : otherReaction == 10000 ? -1 : otherRank;
         std::int32_t modifier = 0;
-        if (activeSnapshot(*this))
-            if (const auto found = activeSnapshot(*this)->mDispositionModifiers.find({source, destination});
-                found != activeSnapshot(*this)->mDispositionModifiers.end()) modifier = found->second;
+        if (activeSnapshot(gameWorld))
+            if (const auto found = activeSnapshot(gameWorld)->mDispositionModifiers.find({source, destination});
+                found != activeSnapshot(gameWorld)->mDispositionModifiers.end()) modifier = found->second;
         std::vector<const ESM4::GameSetting*> settings;
         std::set<ESM::FormId> seen;
-        for (const auto& record : mStore.get<ESM4::GameSetting>())
+        for (const auto& record : gameWorld.mStore.get<ESM4::GameSetting>())
             if (seen.insert(record.mId).second)
-                settings.push_back(mStore.get<ESM4::GameSetting>().search(record.mId));
-        const auto charm = activeSnapshot(*this) ? oblivionCharmModifier(*activeSnapshot(*this), source, destination) : 0;
+                settings.push_back(gameWorld.mStore.get<ESM4::GameSetting>().search(record.mId));
+        const auto charm = activeSnapshot(gameWorld) ? oblivionCharmModifier(*activeSnapshot(gameWorld), source, destination) : 0;
         const auto totalModifier = std::clamp<std::int64_t>(std::int64_t(modifierOverride.value_or(modifier)) + charm,
             std::numeric_limits<std::int32_t>::min(), std::numeric_limits<std::int32_t>::max());
         const ESM4::DispositionInput input{integerValue(source, 6), integerValue(destination, 6), integerValue(source, 36),
@@ -184,46 +185,46 @@ namespace MWWorld
             ESM4::ActorValueConversionMode::Sse), 0, 100);
     }
 
-    std::optional<std::int32_t> World::getOblivionFactionReaction(
-        const ESM::FormKey& from, const ESM::FormKey& to) const
+    std::optional<std::int32_t> World::Game::getFactionReaction(const World& gameWorld,
+        const ESM::FormKey& from, const ESM::FormKey& to)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !from.isContent() || !to.isContent())
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !from.isContent() || !to.isContent())
             return std::nullopt;
-        const auto* source = mStore.get<ESM4::Faction>().searchStatic(from);
-        const auto* target = mStore.get<ESM4::Faction>().searchStatic(to);
+        const auto* source = gameWorld.mStore.get<ESM4::Faction>().searchStatic(from);
+        const auto* target = gameWorld.mStore.get<ESM4::Faction>().searchStatic(to);
         if (!source || !target || ((source->mFlags | target->mFlags) & ESM4::Rec_Deleted))
             return std::nullopt;
-        if (activeSnapshot(*this))
-            if (const auto found = activeSnapshot(*this)->mFactionReactions.find({from, to});
-                found != activeSnapshot(*this)->mFactionReactions.end()) return found->second;
+        if (activeSnapshot(gameWorld))
+            if (const auto found = activeSnapshot(gameWorld)->mFactionReactions.find({from, to});
+                found != activeSnapshot(gameWorld)->mFactionReactions.end()) return found->second;
         const auto relationship = std::ranges::find(source->mRelationships, to, &ESM4::FactionRelationship::mFaction);
         return relationship == source->mRelationships.end() ? 0 : relationship->mModifier;
     }
 
-    std::optional<bool> World::getOblivionIgnoreFriendlyHits(const ESM::FormKey& reference) const
+    std::optional<bool> World::Game::getIgnoreFriendlyHits(const World& gameWorld, const ESM::FormKey& reference)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion)
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion)
             return std::nullopt;
         const auto key = ESM4::runtimeReferenceKey(reference);
         if (key.isNull())
             return std::nullopt;
-        if (activeSnapshot(*this))
-            if (const auto found = activeSnapshot(*this)->mIgnoreFriendlyHits.find(key);
-                found != activeSnapshot(*this)->mIgnoreFriendlyHits.end())
+        if (activeSnapshot(gameWorld))
+            if (const auto found = activeSnapshot(gameWorld)->mIgnoreFriendlyHits.find(key);
+                found != activeSnapshot(gameWorld)->mIgnoreFriendlyHits.end())
                 return found->second;
         if (key == ESM::FormKey::dynamic("player", 1))
         {
-            if (!mPlayer || const_cast<World*>(this)->getPlayerPtr().isEmpty())
+            if (!gameWorld.mPlayer || const_cast<World*>(&gameWorld)->getPlayerPtr().isEmpty())
                 return std::nullopt;
-            const auto* authored = mStore.search<ESM4::ActorCharacter>(
+            const auto* authored = gameWorld.mStore.search<ESM4::ActorCharacter>(
                 ESM4::playerReferenceKey());
             return authored && ESM4::ignoresFriendlyHits(authored->mFlags);
         }
         Ptr resident;
         if (key.isDynamic())
-            resident = mWorldModel.getDynamicNativePtr(key);
-        else if (const auto id = ESM::FormKeyResolver(mContentFiles).toFormId(key))
-            resident = mWorldModel.getPtr(*id);
+            resident = gameWorld.mWorldModel.getDynamicNativePtr(key);
+        else if (const auto id = ESM::FormKeyResolver(gameWorld.mContentFiles).toFormId(key))
+            resident = gameWorld.mWorldModel.getPtr(*id);
         if (!resident.isEmpty())
         {
             if (const auto* actor = resident.getCellRef().getNativeActor())
@@ -231,14 +232,14 @@ namespace MWWorld
             if (const auto* object = resident.getCellRef().getNativeReference())
                 return ESM4::ignoresFriendlyHits(object->mFlags);
         }
-        if (const auto* actor = mStore.search<ESM4::ActorCharacter>(key))
+        if (const auto* actor = gameWorld.mStore.search<ESM4::ActorCharacter>(key))
             return ESM4::ignoresFriendlyHits(actor->mFlags);
-        if (const auto* creature = mStore.search<ESM4::ActorCreature>(key))
+        if (const auto* creature = gameWorld.mStore.search<ESM4::ActorCreature>(key))
             return ESM4::ignoresFriendlyHits(creature->mFlags);
-        if (const auto* object = mStore.search<ESM4::Reference>(key))
+        if (const auto* object = gameWorld.mStore.search<ESM4::Reference>(key))
             return ESM4::ignoresFriendlyHits(object->mFlags);
-        if (key.isDynamic() && activeSnapshot(*this))
-            for (const auto& saved : activeSnapshot(*this)->mReferences)
+        if (key.isDynamic() && activeSnapshot(gameWorld))
+            for (const auto& saved : activeSnapshot(gameWorld)->mReferences)
                 if (saved.mKey == key)
                     return false; // New dynamic instances have no authored flag.
         return std::nullopt;

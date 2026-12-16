@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <components/esm4/loadcont.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
@@ -251,7 +252,7 @@ namespace MWWorld
         if (!scriptOwner.isNull()) scripts->retireConsumedInventoryOwner(scriptOwner);
         if (!(ingredient->mEnchantment.flags & 2))
         {
-            native->useOblivionPlayerSkill(19, 1);
+            MWWorld::Game::usePlayerSkill(*native, 19, 1);
             Log(Debug::Info) << "M16 Alchemy ingredient use: ingredient=" << key->serialize();
         }
         Log(Debug::Info) << "TES4 ingredient consumed: ingredient=" << key->serialize()
@@ -413,7 +414,7 @@ namespace MWWorld
             values.mValues[av] = ESM4::changeActorValueModifier(values.mValues[av], values.mOwner, av, category, delta);
         };
         const float previous = values.mBuoyancy ? values.mBuoyancy->mMagnitude : 0.f;
-        const float weight = world.getOblivionPlayerInventoryWeight();
+        const float weight = MWWorld::Game::getPlayerInventoryWeight(world);
         const float feather = -ESM4::clampValueModifierDelta(11, ESM::fourCC("FTHR"), -profile->mFeather * power,
             weight);
         change(9, ESM4::ActorValueModifier::Damage, -cast->mCost);
@@ -918,9 +919,9 @@ namespace MWWorld
     void OblivionReferenceEffectIndex::forgetDemoralized(const ESM::FormKey& key) { std::erase(mDemoralized, key); }
     void OblivionReferenceEffectIndex::forgetSummon(const ESM::FormKey& key) { std::erase(mSummons, key); }
 
-    bool World::isOblivionDemoralized(const ESM::FormKey& actor) const
+    bool World::Game::isDemoralized(const World& gameWorld, const ESM::FormKey& actor)
     {
-        const auto* reference = findOblivionSavedReference(actor);
+        const auto* reference = MWWorld::Game::findSavedReference(gameWorld, actor);
         return reference && hasDemoralize(*reference);
     }
 

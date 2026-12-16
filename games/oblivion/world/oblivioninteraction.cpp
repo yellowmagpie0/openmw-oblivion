@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionroles.hpp"
 #include "oblivioninteraction.hpp"
@@ -279,44 +280,43 @@ namespace MWWorld
         // World is the sole MWBase::World implementation in the game executable.
         // Keeping the profile API off MWBase::World avoids exposing a temporary
         // M5 interaction vocabulary to unrelated tools and test doubles.
-        static_cast<MWWorld::World*>(static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()))
-            ->interactWithOblivionReference(getTarget(), mKind, actor);
+        MWWorld::Game::interactWithReference(*static_cast<MWWorld::World*>(static_cast<MWBase::World*>(MWBase::Environment::get().getWorld())), getTarget(), mKind, actor);
     }
 
-    bool World::oblivionPlayerHasItem(const ESM::RefId& id)
+    bool World::Game::playerHasItem(World& gameWorld, const ESM::RefId& id)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion)
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion)
             return false;
         const ESM::FormId* formId = id.getIf<ESM::FormId>();
         if (formId == nullptr)
             return false;
-        const ESM::FormKey key = ESM::FormKeyResolver(mContentFiles).toFormKey(*formId);
-        return oblivionPlayerItemCount(key) > 0;
+        const ESM::FormKey key = ESM::FormKeyResolver(gameWorld.mContentFiles).toFormKey(*formId);
+        return MWWorld::Game::playerItemCount(gameWorld, key) > 0;
     }
 
-    int World::oblivionPlayerItemCount(const ESM::FormKey& key)
+    int World::Game::playerItemCount(World& gameWorld, const ESM::FormKey& key)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || key.isNull())
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || key.isNull())
             return 0;
-        const std::optional<ESM::FormId> id = ESM::FormKeyResolver(mContentFiles).toFormId(key);
+        const std::optional<ESM::FormId> id = ESM::FormKeyResolver(gameWorld.mContentFiles).toFormId(key);
         if (!id)
             return 0;
-        const Ptr player = getPlayerPtr();
-        const ESM::RefId sharedId = OblivionProfileServices::sharedItemId(mStore, ESM::RefId(*id));
+        const Ptr player = gameWorld.getPlayerPtr();
+        const ESM::RefId sharedId = OblivionProfileServices::sharedItemId(gameWorld.mStore, ESM::RefId(*id));
         return oblivionInventoryItemCount(player.getClass().getContainerStore(player), sharedId);
     }
 
-    int World::oblivionChangePlayerInventory(
+    int World::Game::changePlayerInventory(World& gameWorld,
         const ESM::FormKey& key, int delta, const ESM::FormKey& owner, bool dispatchAddEvent)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || key.isNull() || delta == 0)
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || key.isNull() || delta == 0)
             return 0;
-        const std::optional<ESM::FormId> id = ESM::FormKeyResolver(mContentFiles).toFormId(key);
+        const std::optional<ESM::FormId> id = ESM::FormKeyResolver(gameWorld.mContentFiles).toFormId(key);
         if (!id)
             return 0;
         const ESM::RefId refId(*id);
         std::optional<ESM4::InventoryItemDefinition> definition
-            = OblivionProfileServices::itemDefinition(mStore, refId);
+            = OblivionProfileServices::itemDefinition(gameWorld.mStore, refId);
         if (!definition)
             return 0;
         if (delta > 0)
@@ -328,30 +328,30 @@ namespace MWWorld
             item.mCharge = definition->mMaxCharge;
             item.mRemainingUsageTime = definition->mMaxUsageTime;
             item.mOwner = owner;
-            return oblivionAddPlayerInventoryItem(std::move(item), dispatchAddEvent);
+            return MWWorld::Game::addPlayerInventoryItem(gameWorld, std::move(item), dispatchAddEvent);
         }
-        const Ptr player = getPlayerPtr();
+        const Ptr player = gameWorld.getPlayerPtr();
         const int requested = delta == std::numeric_limits<int>::min()
             ? std::numeric_limits<int>::max()
             : -delta;
-        return oblivionRemoveNativeInventoryItem(player, key, requested);
+        return MWWorld::Game::removeNativeInventoryItem(gameWorld, player, key, requested);
     }
 
-    int World::oblivionAddPlayerInventoryItem(ESM4::RuntimeInventoryItem item, bool dispatchAddEvent)
+    int World::Game::addPlayerInventoryItem(World& gameWorld, ESM4::RuntimeInventoryItem item, bool dispatchAddEvent)
     {
         const auto canonical = [](const ESM::FormKey& key) {
             return ESM::FormKey::deserialize(key.serialize()) == key;
         };
-        if (mGameProfile != ESM::GameProfile::Oblivion || item.mBase.isNull() || item.mCount <= 0
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || item.mBase.isNull() || item.mCount <= 0
             || !std::isfinite(item.mCondition) || (item.mCondition < 0 && item.mCondition != -1)
             || item.mCondition > std::numeric_limits<float>::max()
             || !std::isfinite(item.mCharge) || item.mCharge < -1.f
             || !std::isfinite(item.mRemainingUsageTime) || item.mRemainingUsageTime < -1.f
             || !canonical(item.mBase) || !canonical(item.mOwner) || !canonical(item.mOwnershipGlobal))
             return 0;
-        const ESM::FormKeyResolver resolver(mContentFiles);
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         const auto id = resolver.toFormId(item.mBase);
-        if (!id || !OblivionProfileServices::itemDefinition(mStore, ESM::RefId(*id)))
+        if (!id || !OblivionProfileServices::itemDefinition(gameWorld.mStore, ESM::RefId(*id)))
             return 0;
         if (!item.mOwner.isNull() && !resolver.toFormId(item.mOwner))
             return 0;
@@ -359,41 +359,41 @@ namespace MWWorld
         item.mEquippedSlots = 0;
         item.mHotkey = -1;
         const bool newScriptOwner = dispatchAddEvent && item.mCount == 1 && item.mScriptOwner.isNull()
-            && MWWorld::scriptHost(*this) && MWWorld::scriptHost(*this)->hasInventoryAddEvent(item.mBase);
+            && MWWorld::scriptHost(gameWorld) && MWWorld::scriptHost(gameWorld)->hasInventoryAddEvent(item.mBase);
         if (newScriptOwner)
         {
-            if (!mNextOblivionDynamicSerial || mNextOblivionDynamicSerial == std::numeric_limits<std::uint64_t>::max())
+            if (!gameWorld.mNextOblivionDynamicSerial || gameWorld.mNextOblivionDynamicSerial == std::numeric_limits<std::uint64_t>::max())
                 throw std::runtime_error("Native inventory script identity exhausted");
-            item.mScriptOwner = ESM::FormKey::dynamic("inventory-script", mNextOblivionDynamicSerial);
+            item.mScriptOwner = ESM::FormKey::dynamic("inventory-script", gameWorld.mNextOblivionDynamicSerial);
         }
         // Resolve every field and allocate the projected item before publishing
         // either inventory counts or registry identity.
-        auto sources = OblivionProfileServices::prepareActorInventory(mStore, resolver, {item});
-        const Ptr player = getPlayerPtr();
+        auto sources = OblivionProfileServices::prepareActorInventory(gameWorld.mStore, resolver, {item});
+        const Ptr player = gameWorld.getPlayerPtr();
         auto& inventory = player.getClass().getInventoryStore(player);
         auto addition = inventory.prepareItemAddition(sources.front().mReference.getPtr(), item.mCount);
         std::optional<WorldModel::PreparedPtrReplacement> registration;
         if (addition->needsRegistration())
         {
             const std::array inserted{addition->getItem()};
-            registration.emplace(mWorldModel.preparePtrReplacement({}, inserted));
+            registration.emplace(gameWorld.mWorldModel.preparePtrReplacement({}, inserted));
         }
         if (!addition->isValid() || (registration && !registration->isValid()))
             return 0;
-        if (!mOblivionDynamicReferenceIdentity)
-            mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
-        const std::weak_ptr<const char> worldIdentity = mOblivionDynamicReferenceIdentity;
+        if (!gameWorld.mOblivionDynamicReferenceIdentity)
+            gameWorld.mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
+        const std::weak_ptr<const char> worldIdentity = gameWorld.mOblivionDynamicReferenceIdentity;
         const Ptr published = addition->commit();
         if (published.isEmpty()) return 0;
         if (registration) registration->commit();
-        if (newScriptOwner) ++mNextOblivionDynamicSerial;
+        if (newScriptOwner) ++gameWorld.mNextOblivionDynamicSerial;
         std::exception_ptr observerFailure;
         try { addition->notify(); }
         catch (...) { observerFailure = std::current_exception(); }
         // Observers may clear the World or replace its inventory/cache. The
         // committed transfer stays committed even if notification throws.
         // Reacquire the current Player's store while its World epoch survives.
-        if (worldIdentity.expired() || getPlayerPtr() != player)
+        if (worldIdentity.expired() || gameWorld.getPlayerPtr() != player)
         {
             if (observerFailure) std::rethrow_exception(observerFailure);
             return item.mCount;
@@ -401,20 +401,20 @@ namespace MWWorld
         try
         {
             if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
-                windows->inventoryUpdated(getPlayerPtr());
+                windows->inventoryUpdated(gameWorld.getPlayerPtr());
         }
         catch (...)
         {
             if (!observerFailure) observerFailure = std::current_exception();
         }
-        if (worldIdentity.expired() || getPlayerPtr() != player)
+        if (worldIdentity.expired() || gameWorld.getPlayerPtr() != player)
         {
             if (observerFailure) std::rethrow_exception(observerFailure);
             return item.mCount;
         }
-        if (activeSnapshot(*this))
-            activeSnapshot(*this)->mPlayer.mInventory = captureOblivionInventory(getPlayerPtr());
-        if (dispatchAddEvent && item.mCount == 1 && !item.mScriptOwner.isNull() && MWWorld::scriptHost(*this))
+        if (activeSnapshot(gameWorld))
+            activeSnapshot(gameWorld)->mPlayer.mInventory = MWWorld::Game::captureInventory(gameWorld, gameWorld.getPlayerPtr());
+        if (dispatchAddEvent && item.mCount == 1 && !item.mScriptOwner.isNull() && MWWorld::scriptHost(gameWorld))
         {
             // Notification may have replaced the inventory or removed the item.
             // Locate the committed owner again; keep no iterator across script.
@@ -426,37 +426,37 @@ namespace MWWorld
                     added = *it;
                     break;
                 }
-            try { if (!added.isEmpty()) MWWorld::scriptHost(*this)->dispatchInventoryAdd(player, added); }
+            try { if (!added.isEmpty()) MWWorld::scriptHost(gameWorld)->dispatchInventoryAdd(player, added); }
             catch (...) { if (!observerFailure) observerFailure = std::current_exception(); }
-            if (!worldIdentity.expired() && getPlayerPtr() == player && activeSnapshot(*this))
-                activeSnapshot(*this)->mPlayer.mInventory = captureOblivionInventory(getPlayerPtr());
+            if (!worldIdentity.expired() && gameWorld.getPlayerPtr() == player && activeSnapshot(gameWorld))
+                activeSnapshot(gameWorld)->mPlayer.mInventory = MWWorld::Game::captureInventory(gameWorld, gameWorld.getPlayerPtr());
         }
         if (observerFailure) std::rethrow_exception(observerFailure);
         return item.mCount;
     }
 
-    void World::notifyOblivionItemEquipped(const Ptr& actor, const Ptr& item)
+    void World::Game::notifyItemEquipped(World& gameWorld, const Ptr& actor, const Ptr& item)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !MWWorld::scriptHost(*this) || actor != getPlayerPtr())
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !MWWorld::scriptHost(gameWorld) || actor != gameWorld.getPlayerPtr())
             return;
-        MWWorld::scriptHost(*this)->notifyPlayerEquip(item);
+        MWWorld::scriptHost(gameWorld)->notifyPlayerEquip(item);
     }
 
-    bool World::oblivionEquipPlayerItem(const ESM::FormKey& key, bool equip)
+    bool World::Game::equipPlayerItem(World& gameWorld, const ESM::FormKey& key, bool equip)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || key.isNull())
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || key.isNull())
             return false;
-        const std::optional<ESM::FormId> id = ESM::FormKeyResolver(mContentFiles).toFormId(key);
+        const std::optional<ESM::FormId> id = ESM::FormKeyResolver(gameWorld.mContentFiles).toFormId(key);
         if (!id)
             return false;
         std::optional<ESM4::InventoryItemDefinition> definition
-            = OblivionProfileServices::itemDefinition(mStore, ESM::RefId(*id));
+            = OblivionProfileServices::itemDefinition(gameWorld.mStore, ESM::RefId(*id));
         if (!definition)
             return false;
         definition->mBase = key;
-        ensureActiveSnapshot();
-        InventoryStore& inventory = getPlayerPtr().getClass().getInventoryStore(getPlayerPtr());
-        const ESM::RefId sharedId = OblivionProfileServices::sharedItemId(mStore, ESM::RefId(*id));
+        gameWorld.ensureActiveSnapshot();
+        InventoryStore& inventory = gameWorld.getPlayerPtr().getClass().getInventoryStore(gameWorld.getPlayerPtr());
+        const ESM::RefId sharedId = OblivionProfileServices::sharedItemId(gameWorld.mStore, ESM::RefId(*id));
         ContainerStoreIterator found = inventory.end();
         for (auto iterator = inventory.begin(); iterator != inventory.end(); ++iterator)
             if ((*iterator).getCellRef().getRefId() == sharedId)
@@ -469,9 +469,9 @@ namespace MWWorld
         if (!equip)
         {
             if (!inventory.isEquipped(*found))
-                return ESM4::unequipInventoryItem(activeSnapshot(*this)->mPlayer.mInventory, key);
+                return ESM4::unequipInventoryItem(activeSnapshot(gameWorld)->mPlayer.mInventory, key);
             inventory.unequipItem(*found);
-            oblivionPlayerEquipmentChanged();
+            MWWorld::Game::playerEquipmentChanged(gameWorld);
             return true;
         }
         const auto slots = (*found).getClass().getEquipmentSlots(*found).first;
@@ -483,14 +483,14 @@ namespace MWWorld
         const Ptr equipped = *found;
         const bool wasEquipped = inventory.isEquipped(equipped);
         inventory.equip(selectedSlot, found);
-        oblivionPlayerEquipmentChanged();
+        MWWorld::Game::playerEquipmentChanged(gameWorld);
         const std::uint32_t preferred = definition->mChooseOneSlot
             ? (selectedSlot == InventoryStore::Slot_LeftRing
                     ? static_cast<std::uint32_t>(ESM4::Armor::TES4_LeftRing)
                     : static_cast<std::uint32_t>(ESM4::Armor::TES4_RightRing))
             : 0;
-        ESM4::equipInventoryItem(activeSnapshot(*this)->mPlayer.mInventory, *definition, preferred);
-        if (!wasEquipped) notifyOblivionItemEquipped(getPlayerPtr(), equipped);
+        ESM4::equipInventoryItem(activeSnapshot(gameWorld)->mPlayer.mInventory, *definition, preferred);
+        if (!wasEquipped) MWWorld::Game::notifyItemEquipped(gameWorld, gameWorld.getPlayerPtr(), equipped);
         return true;
     }
 
@@ -505,15 +505,15 @@ namespace MWWorld
         return water && (water->mWaterFlags & ESM4::Water::Flag_CausesDamage);
     }
 
-    bool World::oblivionActorItemEquipped(const Ptr& actor, const ESM::FormKey& key) const
+    bool World::Game::actorItemEquipped(const World& gameWorld, const Ptr& actor, const ESM::FormKey& key)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || actor.isEmpty() || key.isNull()
-            || (actor != getPlayerConstPtr() && !nativeEquipmentActor(actor)))
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || actor.isEmpty() || key.isNull()
+            || (actor != gameWorld.getPlayerConstPtr() && !nativeEquipmentActor(actor)))
             return false;
-        const auto id = ESM::FormKeyResolver(mContentFiles).toFormId(key);
+        const auto id = ESM::FormKeyResolver(gameWorld.mContentFiles).toFormId(key);
         if (!id)
             return false;
-        const auto shared = OblivionProfileServices::sharedItemId(mStore, ESM::RefId(*id));
+        const auto shared = OblivionProfileServices::sharedItemId(gameWorld.mStore, ESM::RefId(*id));
         auto& inventory = actor.getClass().getInventoryStore(actor);
         for (auto it = inventory.begin(); it != inventory.end(); ++it)
             if (it->getCellRef().getCount() > 0 && it->getCellRef().getRefId() == shared
@@ -535,7 +535,7 @@ namespace MWWorld
 
     float oblivionQuestItemWeight(const World& world, const ESM::RefId& id, float projectedWeight)
     {
-        if (world.oblivionQuestItemFlags().empty() || !id.getIf<ESM::FormId>())
+        if (MWWorld::Game::questItemFlags(world).empty() || !id.getIf<ESM::FormId>())
             return projectedWeight;
         if (const auto* ammunition = world.getStore().get<ESM4::Ammunition>().search(id))
             return isOblivionQuestInventoryItem(world, *ammunition) ? 0.f : ammunition->mData.mWeight;
@@ -561,58 +561,58 @@ namespace MWWorld
         }
     }
 
-    bool World::isOblivionQuestBook(const ESM4::Book& book) const
+    bool World::Game::isQuestBook(const World& gameWorld, const ESM4::Book& book)
     {
-        return isOblivionQuestInventoryItem(*this, book);
+        return isOblivionQuestInventoryItem(gameWorld, book);
     }
 
-    float World::oblivionBookWeight(const ESM::Book& projected) const
+    float World::Game::bookWeight(const World& gameWorld, const ESM::Book& projected)
     {
-        if (!oblivionQuestItemFlags().empty())
-            if (const auto* native = mStore.get<ESM4::Book>().search(projected.mId))
-                return isOblivionQuestBook(*native) ? 0.f : native->mData.weight;
+        if (!MWWorld::Game::questItemFlags(gameWorld).empty())
+            if (const auto* native = gameWorld.mStore.get<ESM4::Book>().search(projected.mId))
+                return MWWorld::Game::isQuestBook(gameWorld, *native) ? 0.f : native->mData.weight;
         return projected.mData.mWeight;
     }
 
-    bool World::isOblivionQuestKey(const ESM4::Key& key) const
+    bool World::Game::isQuestKey(const World& gameWorld, const ESM4::Key& key)
     {
-        return isOblivionQuestInventoryItem(*this, key);
+        return isOblivionQuestInventoryItem(gameWorld, key);
     }
 
-    float World::oblivionKeyWeight(const ESM::Miscellaneous& projected) const
+    float World::Game::keyWeight(const World& gameWorld, const ESM::Miscellaneous& projected)
     {
-        if (!oblivionQuestItemFlags().empty())
-            if (const auto* native = mStore.get<ESM4::Key>().search(projected.mId))
-                return isOblivionQuestKey(*native) ? 0.f : native->mData.weight;
+        if (!MWWorld::Game::questItemFlags(gameWorld).empty())
+            if (const auto* native = gameWorld.mStore.get<ESM4::Key>().search(projected.mId))
+                return MWWorld::Game::isQuestKey(gameWorld, *native) ? 0.f : native->mData.weight;
         return projected.mData.mWeight;
     }
 
-    bool World::setOblivionQuestItem(const ESM::FormKey& base, bool flag)
+    bool World::Game::setQuestItem(World& gameWorld, const ESM::FormKey& base, bool flag)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !hasOblivionQuestItemBase(mStore, base))
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !hasOblivionQuestItemBase(gameWorld.mStore, base))
             return false;
-        ensureActiveSnapshot();
-        activeSnapshot(*this)->mQuestBookFlags.insert_or_assign(base, flag);
+        gameWorld.ensureActiveSnapshot();
+        activeSnapshot(gameWorld)->mQuestBookFlags.insert_or_assign(base, flag);
         return true;
     }
 
-    int World::oblivionAddNativeInventoryItem(const Ptr& actor, const ESM::FormKey& key, int count)
+    int World::Game::addNativeInventoryItem(World& gameWorld, const Ptr& actor, const ESM::FormKey& key, int count)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !nativeInventoryOwner(actor)
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !nativeInventoryOwner(actor)
             || key.isNull() || count == 0)
             return 0;
-        const auto id = ESM::FormKeyResolver(mContentFiles).toFormId(key);
+        const auto id = ESM::FormKeyResolver(gameWorld.mContentFiles).toFormId(key);
         if (!id)
             return 0;
-        const auto definition = OblivionProfileServices::itemDefinition(mStore, ESM::RefId(*id));
+        const auto definition = OblivionProfileServices::itemDefinition(gameWorld.mStore, ESM::RefId(*id));
         if (!definition)
             return 0;
-        const auto shared = OblivionProfileServices::sharedItemId(mStore, ESM::RefId(*id));
+        const auto shared = OblivionProfileServices::sharedItemId(gameWorld.mStore, ESM::RefId(*id));
         auto& inventory = actor.getClass().getContainerStore(actor);
         // A negative AddItem on a new NPC stock entry stores the signed change
         // even though GetItemCount, barter and encumbrance see its magnitude.
         if (actor.getType() == ESM::REC_NPC_4
-            && (shared == ContainerStore::sGoldId || mStore.get<ESM4::Book>().search(key)))
+            && (shared == ContainerStore::sGoldId || gameWorld.mStore.get<ESM4::Book>().search(key)))
         {
             Ptr stock;
             unsigned stacks = 0;
@@ -634,7 +634,7 @@ namespace MWWorld
                         throw std::invalid_argument("Native stock quantity exceeds int32");
                     if (stock.isEmpty())
                     {
-                        ManualRef source(mStore, shared, count);
+                        ManualRef source(gameWorld.mStore, shared, count);
                         inventory.add(source.getPtr(), count, false);
                     }
                     else
@@ -661,7 +661,7 @@ namespace MWWorld
                     throw std::invalid_argument("Native AddItem exceeds the supported physical int32 quantity");
                 existing += quantity;
             }
-        ManualRef source(mStore, shared, count);
+        ManualRef source(gameWorld.mStore, shared, count);
         if (definition->mMaxCondition >= 0)
             source.getPtr().getCellRef().setNativeItemCondition(static_cast<float>(definition->mMaxCondition));
         if (definition->mMaxCharge >= 0.f)
@@ -672,23 +672,23 @@ namespace MWWorld
         return count;
     }
 
-    int World::oblivionRemoveNativeInventoryItem(const Ptr& actor, const ESM::FormKey& key, int count)
+    int World::Game::removeNativeInventoryItem(World& gameWorld, const Ptr& actor, const ESM::FormKey& key, int count)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || actor.isEmpty() || key.isNull() || count <= 0
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || actor.isEmpty() || key.isNull() || count <= 0
             || ESM::FormKey::deserialize(key.serialize()) != key)
             return 0;
-        const bool player = actor == getPlayerPtr();
+        const bool player = actor == gameWorld.getPlayerPtr();
         if (!player && !nativeInventoryOwner(actor)) return 0;
-        const auto id = ESM::FormKeyResolver(mContentFiles).toFormId(key);
+        const auto id = ESM::FormKeyResolver(gameWorld.mContentFiles).toFormId(key);
         if (!id) return 0;
-        const auto definition = OblivionProfileServices::itemDefinition(mStore, ESM::RefId(*id));
+        const auto definition = OblivionProfileServices::itemDefinition(gameWorld.mStore, ESM::RefId(*id));
         if (!definition) return 0;
-        const auto shared = OblivionProfileServices::sharedItemId(mStore, ESM::RefId(*id));
+        const auto shared = OblivionProfileServices::sharedItemId(gameWorld.mStore, ESM::RefId(*id));
         // A scripted singleton carries its instance through transfers. A
         // destructive removal retires only owners whose stacks actually left.
         auto& store = actor.getClass().getContainerStore(actor);
         std::vector<ESM::FormKey> scriptOwners;
-        if (MWWorld::scriptHost(*this))
+        if (MWWorld::scriptHost(gameWorld))
             for (auto it = store.begin(); it != store.end(); ++it)
                 if (it->getCellRef().getRefId() == shared && !it->getCellRef().getNativeScriptOwner().isNull())
                     scriptOwners.push_back(it->getCellRef().getNativeScriptOwner());
@@ -697,7 +697,7 @@ namespace MWWorld
                 if (std::none_of(store.begin(), store.end(), [&](const Ptr& stack) {
                     return stack.getCellRef().getNativeScriptOwner() == owner;
                 }))
-                    MWWorld::scriptHost(*this)->retireConsumedInventoryOwner(owner);
+                    MWWorld::scriptHost(gameWorld)->retireConsumedInventoryOwner(owner);
         };
         if (actor.getType() == ESM::REC_CONT4)
         {
@@ -709,18 +709,18 @@ namespace MWWorld
         auto removal = inventory.prepareItemRemoval(shared, count);
         const int removed = removal->getCount();
         if (!removed) return 0;
-        if (!mOblivionDynamicReferenceIdentity)
-            mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
-        const std::weak_ptr<const char> worldIdentity = mOblivionDynamicReferenceIdentity;
+        if (!gameWorld.mOblivionDynamicReferenceIdentity)
+            gameWorld.mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
+        const std::weak_ptr<const char> worldIdentity = gameWorld.mOblivionDynamicReferenceIdentity;
         const auto actorRefNum = actor.getCellRef().getRefNum();
         const auto actorKey = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
         const auto current = [&] {
             // Native package callbacks can resolve an actor in an inactive
             // cell before the active-scene registry has an entry for it.
             return !worldIdentity.expired()
-                && (player ? getPlayerPtr() == actor : mWorldModel.getResidentPtr(actorRefNum) == actor);
+                && (player ? gameWorld.getPlayerPtr() == actor : gameWorld.mWorldModel.getResidentPtr(actorRefNum) == actor);
         };
-        if (removal->depletesEquipment() && MWMechanics::combatService(*this)
+        if (removal->depletesEquipment() && MWMechanics::combatService(gameWorld)
             && (definition->mSlots & (ESM4::InventorySlotWeapon | ESM4::Armor::TES4_Shield
                 | ESM4::InventorySlotLight)) != 0)
         {
@@ -728,10 +728,10 @@ namespace MWWorld
             if (!mechanics || !mechanics->cancelCombatInput(actor))
             {
                 if (!current() || !removal->ownerIsCurrent()) return 0;
-                if (const auto* state = MWMechanics::combatService(*this)->findMeleeState(actorKey); state && state->mStrike)
-                    MWMechanics::combatService(*this)->cancelMeleeStrike(state->mStrike->mActionId, actorKey);
-                MWMechanics::combatService(*this)->endBlocking(actorKey);
-                MWMechanics::combatService(*this)->clearMeleeInput(actorKey);
+                if (const auto* state = MWMechanics::combatService(gameWorld)->findMeleeState(actorKey); state && state->mStrike)
+                    MWMechanics::combatService(gameWorld)->cancelMeleeStrike(state->mStrike->mActionId, actorKey);
+                MWMechanics::combatService(gameWorld)->endBlocking(actorKey);
+                MWMechanics::combatService(gameWorld)->clearMeleeInput(actorKey);
             }
         }
         if (!current() || !removal->commit()) return 0;
@@ -748,12 +748,12 @@ namespace MWWorld
             }
             catch (...) { if (!observerFailure) observerFailure = std::current_exception(); }
         }
-        if (current() && activeSnapshot(*this))
+        if (current() && activeSnapshot(gameWorld))
         {
-            auto live = captureOblivionInventory(actor);
-            if (player) activeSnapshot(*this)->mPlayer.mInventory = std::move(live);
+            auto live = MWWorld::Game::captureInventory(gameWorld, actor);
+            if (player) activeSnapshot(gameWorld)->mPlayer.mInventory = std::move(live);
             else
-                for (auto& reference : activeSnapshot(*this)->mReferences)
+                for (auto& reference : activeSnapshot(gameWorld)->mReferences)
                     if (reference.mKey == actorKey)
                     {
                         reference.mInventory = std::move(live);
@@ -764,24 +764,24 @@ namespace MWWorld
         return removed;
     }
 
-    bool World::oblivionEquipActorItem(const Ptr& actor, const ESM::FormKey& key, bool equip)
+    bool World::Game::equipActorItem(World& gameWorld, const Ptr& actor, const ESM::FormKey& key, bool equip)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !nativeEquipmentActor(actor) || key.isNull())
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !nativeEquipmentActor(actor) || key.isNull())
             return false;
-        const auto id = ESM::FormKeyResolver(mContentFiles).toFormId(key);
+        const auto id = ESM::FormKeyResolver(gameWorld.mContentFiles).toFormId(key);
         if (!id)
             return false;
-        const auto definition = OblivionProfileServices::itemDefinition(mStore, ESM::RefId(*id));
+        const auto definition = OblivionProfileServices::itemDefinition(gameWorld.mStore, ESM::RefId(*id));
         if (!definition || definition->mSlots == 0)
             return false;
-        const auto shared = OblivionProfileServices::sharedItemId(mStore, ESM::RefId(*id));
+        const auto shared = OblivionProfileServices::sharedItemId(gameWorld.mStore, ESM::RefId(*id));
         auto& inventory = actor.getClass().getInventoryStore(actor);
         const auto matches = [&](const Ptr& item) {
             return item.getCellRef().getCount() > 0 && item.getCellRef().getRefId() == shared;
         };
         const auto cancel = [&] {
             if ((definition->mSlots & (ESM4::InventorySlotWeapon | ESM4::Armor::TES4_Shield
-                    | ESM4::InventorySlotLight)) == 0 || !MWMechanics::combatService(*this))
+                    | ESM4::InventorySlotLight)) == 0 || !MWMechanics::combatService(gameWorld))
                 return;
             if (auto* mechanics = MWBase::Environment::get().getMechanicsManagerOrNull();
                 mechanics && mechanics->cancelCombatInput(actor))
@@ -789,10 +789,10 @@ namespace MWWorld
             // A nonresident/headless view has no controller/animation observer.
             // Cancel the same authority fields without constructing a controller.
             const auto owner = actor.getCellRef().getFormKey();
-            if (const auto* state = MWMechanics::combatService(*this)->findMeleeState(owner); state && state->mStrike)
-                MWMechanics::combatService(*this)->cancelMeleeStrike(state->mStrike->mActionId, owner);
-            MWMechanics::combatService(*this)->endBlocking(owner);
-            MWMechanics::combatService(*this)->clearMeleeInput(owner);
+            if (const auto* state = MWMechanics::combatService(gameWorld)->findMeleeState(owner); state && state->mStrike)
+                MWMechanics::combatService(gameWorld)->cancelMeleeStrike(state->mStrike->mActionId, owner);
+            MWMechanics::combatService(gameWorld)->endBlocking(owner);
+            MWMechanics::combatService(gameWorld)->clearMeleeInput(owner);
         };
         if (!equip)
         {
@@ -868,13 +868,13 @@ namespace MWWorld
         return true;
     }
 
-    std::uint32_t World::oblivionEquipmentSlots(const Ptr& item, int sharedSlot) const
+    std::uint32_t World::Game::equipmentSlots(const World& gameWorld, const Ptr& item, int sharedSlot)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || item.isEmpty())
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || item.isEmpty())
             return 0;
         const ESM::RefId nativeId
-            = OblivionProfileServices::nativeItemId(mStore, item.getCellRef().getRefId());
-        const auto definition = OblivionProfileServices::itemDefinition(mStore, nativeId);
+            = OblivionProfileServices::nativeItemId(gameWorld.mStore, item.getCellRef().getRefId());
+        const auto definition = OblivionProfileServices::itemDefinition(gameWorld.mStore, nativeId);
         if (!definition)
             return 0;
         if (!definition->mChooseOneSlot)
@@ -884,26 +884,26 @@ namespace MWWorld
             : static_cast<std::uint32_t>(ESM4::Armor::TES4_RightRing);
     }
 
-    void World::oblivionPlayerEquipmentChanged()
+    void World::Game::playerEquipmentChanged(World& gameWorld)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !activeSnapshot(*this))
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !activeSnapshot(gameWorld))
             return;
-        for (ESM4::RuntimeInventoryItem& item : activeSnapshot(*this)->mPlayer.mInventory)
+        for (ESM4::RuntimeInventoryItem& item : activeSnapshot(gameWorld)->mPlayer.mInventory)
             item.mEquippedSlots = 0;
-        ESM4::normalizeInventory(activeSnapshot(*this)->mPlayer.mInventory);
+        ESM4::normalizeInventory(activeSnapshot(gameWorld)->mPlayer.mInventory);
 
-        const ESM::FormKeyResolver resolver(mContentFiles);
-        InventoryStore& inventory = getPlayerPtr().getClass().getInventoryStore(getPlayerPtr());
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
+        InventoryStore& inventory = gameWorld.getPlayerPtr().getClass().getInventoryStore(gameWorld.getPlayerPtr());
         for (auto iterator = inventory.begin(); iterator != inventory.end(); ++iterator)
         {
             const Ptr item = *iterator;
             if (!inventory.isEquipped(item))
                 continue;
-            const ESM::RefId nativeId = OblivionProfileServices::nativeItemId(mStore, item.getCellRef().getRefId());
+            const ESM::RefId nativeId = OblivionProfileServices::nativeItemId(gameWorld.mStore, item.getCellRef().getRefId());
             const ESM::FormId* formId = nativeId.getIf<ESM::FormId>();
             if (formId == nullptr)
                 continue;
-            auto definition = OblivionProfileServices::itemDefinition(mStore, nativeId);
+            auto definition = OblivionProfileServices::itemDefinition(gameWorld.mStore, nativeId);
             if (!definition)
                 continue;
             definition->mBase = resolver.toFormKey(*formId);
@@ -915,19 +915,19 @@ namespace MWWorld
                     ? static_cast<std::uint32_t>(ESM4::Armor::TES4_LeftRing)
                     : static_cast<std::uint32_t>(ESM4::Armor::TES4_RightRing);
             }
-            ESM4::equipInventoryItem(activeSnapshot(*this)->mPlayer.mInventory, *definition, preferredSlot);
+            ESM4::equipInventoryItem(activeSnapshot(gameWorld)->mPlayer.mInventory, *definition, preferredSlot);
         }
-        if (MWMechanics::combatService(*this))
-            MWMechanics::combatService(*this)->setPlayerApparelModifiers(activeSnapshot(*this)->mPlayer.mInventory, mStore, mPlayer.get());
+        if (MWMechanics::combatService(gameWorld))
+            MWMechanics::combatService(gameWorld)->setPlayerApparelModifiers(activeSnapshot(gameWorld)->mPlayer.mInventory, gameWorld.mStore, gameWorld.mPlayer.get());
     }
 
-    std::optional<std::array<ESM::RefId, 8>> World::oblivionPlayerItemHotkeys() const
+    std::optional<std::array<ESM::RefId, 8>> World::Game::playerItemHotkeys(const World& gameWorld)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !activeSnapshot(*this))
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !activeSnapshot(gameWorld))
             return std::nullopt;
         std::array<ESM::RefId, 8> result;
-        const ESM::FormKeyResolver resolver(mContentFiles);
-        for (const auto& item : captureOblivionInventory(mPlayer ? mPlayer->getPlayer() : Ptr{}))
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
+        for (const auto& item : MWWorld::Game::captureInventory(gameWorld, gameWorld.mPlayer ? gameWorld.mPlayer->getPlayer() : Ptr{}))
         {
             if (item.mCount <= 0 || item.mHotkey < 0)
                 continue;
@@ -938,32 +938,32 @@ namespace MWWorld
                 const auto native = resolver.toFormId(item.mBase);
                 if (!native)
                     throw std::runtime_error("Native item hotkey identity cannot be resolved");
-                result.at(item.mHotkey) = OblivionProfileServices::sharedItemId(mStore, ESM::RefId(*native));
+                result.at(item.mHotkey) = OblivionProfileServices::sharedItemId(gameWorld.mStore, ESM::RefId(*native));
             }
         }
         return result;
     }
 
-    bool World::oblivionSetPlayerHotkey(const ESM::RefId& sharedId, int hotkey)
+    bool World::Game::setPlayerHotkey(World& gameWorld, const ESM::RefId& sharedId, int hotkey)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || hotkey < -1 || hotkey > 7)
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || hotkey < -1 || hotkey > 7)
             return false;
         if (sharedId.empty() && hotkey < 0)
             return false;
         ESM::FormKey key;
         if (!sharedId.empty())
         {
-            const ESM::RefId nativeId = OblivionProfileServices::nativeItemId(mStore, sharedId);
+            const ESM::RefId nativeId = OblivionProfileServices::nativeItemId(gameWorld.mStore, sharedId);
             const ESM::FormId* formId = nativeId.getIf<ESM::FormId>();
             const auto generatedKey = OblivionInventory::sharedKey(nativeId);
             if (formId == nullptr && !generatedKey)
                 return false;
-            key = generatedKey ? *generatedKey : ESM::FormKeyResolver(mContentFiles).toFormKey(*formId);
+            key = generatedKey ? *generatedKey : ESM::FormKeyResolver(gameWorld.mContentFiles).toFormKey(*formId);
         }
         // Live inventory owns item presence and instance metadata. The cached
         // save DTO may precede a shared generated-item addition or removal.
         // Stage the assignment without creating authority for a missing item.
-        auto inventory = captureOblivionInventory(getPlayerPtr());
+        auto inventory = MWWorld::Game::captureInventory(gameWorld, gameWorld.getPlayerPtr());
         if (sharedId.empty())
         {
             // GUI removal/replacement owns a slot, not an item which may have
@@ -981,15 +981,15 @@ namespace MWWorld
         }
         else if (!ESM4::setInventoryHotkey(inventory, key, hotkey))
             return false;
-        ensureActiveSnapshot();
-        activeSnapshot(*this)->mPlayer.mInventory.swap(inventory);
+        gameWorld.ensureActiveSnapshot();
+        activeSnapshot(gameWorld)->mPlayer.mInventory.swap(inventory);
         return true;
     }
 
     std::optional<std::vector<std::pair<ESM::RefId, std::uint32_t>>>
-    World::oblivionReferenceEquipment(const Ptr& actor) const
+    World::Game::referenceEquipment(const World& gameWorld, const Ptr& actor)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !nativeEquipmentActor(actor))
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !nativeEquipmentActor(actor))
             return std::nullopt;
         auto& inventory = actor.getClass().getInventoryStore(actor);
         std::vector<std::pair<ESM::RefId, std::uint32_t>> result;
@@ -1001,14 +1001,14 @@ namespace MWWorld
             std::uint32_t masks = 0;
             for (int slot = 0; slot < InventoryStore::Slots; ++slot)
                 if (inventory.getSlot(slot) == it)
-                    masks |= oblivionEquipmentSlots(item, slot);
+                    masks |= MWWorld::Game::equipmentSlots(gameWorld, item, slot);
             if (masks != 0)
-                result.emplace_back(OblivionProfileServices::nativeItemId(mStore, item.getCellRef().getRefId()), masks);
+                result.emplace_back(OblivionProfileServices::nativeItemId(gameWorld.mStore, item.getCellRef().getRefId()), masks);
         }
         return result;
     }
 
-    void World::takeOblivionReference(const Ptr& ptr)
+    void World::Game::takeReference(World& gameWorld, const Ptr& ptr)
     {
         if (ptr.isEmpty() || !ptr.isInCell() || ptr.getContainerStore() || ptr.getClass().isActor()
             || !ptr.getClass().isItem(ptr) || ptr.getClass().useAnim() || ptr.getCellRef().getCount() <= 0)
@@ -1019,14 +1019,14 @@ namespace MWWorld
         const auto canonical = [](const ESM::FormKey& value) {
             return ESM::FormKey::deserialize(value.serialize()) == value;
         };
-        const ESM::FormKeyResolver resolver(mContentFiles);
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         const ESM::FormKey key = ptr.getCellRef().getFormKey();
         const ESM::RefId sourceId = ptr.getCellRef().getRefId();
         const auto* id = sourceId.getIf<ESM::FormId>();
         if (!id || key.isNull() || !canonical(key)
-            || mWorldModel.getPtr(ptr.getCellRef().getRefNum()) != ptr)
+            || gameWorld.mWorldModel.getPtr(ptr.getCellRef().getRefNum()) != ptr)
             throw std::invalid_argument("pickup source has no current native reference identity");
-        const auto definition = OblivionProfileServices::itemDefinition(mStore, ESM::RefId(*id));
+        const auto definition = OblivionProfileServices::itemDefinition(gameWorld.mStore, ESM::RefId(*id));
         if (!definition)
             throw std::invalid_argument("pickup source has no winning native item definition");
         ESM4::RuntimeInventoryItem item;
@@ -1039,7 +1039,7 @@ namespace MWWorld
         item.mCondition = condition.value_or(-1.f);
         item.mCharge = charge;
         item.mWeaponPoison = ptr.getCellRef().getNativeWeaponPoison();
-        OblivionProfileServices::validateWeaponPoison(mStore, sourceId, item.mWeaponPoison);
+        OblivionProfileServices::validateWeaponPoison(gameWorld.mStore, sourceId, item.mWeaponPoison);
         item.mRemainingUsageTime = definition->mMaxUsageTime < 0 ? -1
             : ptr.getClass().getRemainingUsageTime(ptr);
         ESM::RefId owner = ptr.getCellRef().getOwner();
@@ -1048,8 +1048,8 @@ namespace MWWorld
         if (owner.empty() && key.isContent() && ptr.getCell()->getCell()->isEsm4())
         {
             const auto& cell = ptr.getCell()->getCell()->getEsm4();
-            const auto cellOwner = getOblivionCellOwner(cell);
-            if (!cellOwner.isZeroOrUnset() && !oblivionActorHasCellOwnershipClaim(*this, getPlayerPtr(), *ptr.getCell()))
+            const auto cellOwner = MWWorld::Game::getCellOwner(gameWorld, cell);
+            if (!cellOwner.isZeroOrUnset() && !oblivionActorHasCellOwnershipClaim(gameWorld, gameWorld.getPlayerPtr(), *ptr.getCell()))
                 owner = ESM::RefId(cellOwner);
         }
         if (!owner.empty())
@@ -1062,19 +1062,19 @@ namespace MWWorld
                 throw std::invalid_argument("pickup owner cannot be resolved to native content");
         }
         item.mOwnershipRank = ptr.getCellRef().getNativeOwnershipRank();
-        item.mOwnershipGlobal = OblivionProfileServices::captureOwnershipGlobal(mStore, resolver, ptr.getCellRef());
+        item.mOwnershipGlobal = OblivionProfileServices::captureOwnershipGlobal(gameWorld.mStore, resolver, ptr.getCellRef());
         if (item.mBase.isNull() || !canonical(item.mBase) || !canonical(item.mOwner)
             || !std::isfinite(item.mCondition) || (item.mCondition < 0 && item.mCondition != -1)
             || item.mCondition > std::numeric_limits<float>::max()
             || !std::isfinite(item.mCharge) || item.mCharge < -1
             || !std::isfinite(item.mRemainingUsageTime) || item.mRemainingUsageTime < -1)
             throw std::invalid_argument("invalid native pickup metadata");
-        ensureActiveSnapshot();
+        gameWorld.ensureActiveSnapshot();
         const auto findSource = [&]() -> ESM4::RuntimeReferenceState* {
-            if (!activeSnapshot(*this)) return nullptr;
-            const auto found = std::find_if(activeSnapshot(*this)->mReferences.begin(), activeSnapshot(*this)->mReferences.end(),
+            if (!activeSnapshot(gameWorld)) return nullptr;
+            const auto found = std::find_if(activeSnapshot(gameWorld)->mReferences.begin(), activeSnapshot(gameWorld)->mReferences.end(),
                 [&](const auto& reference) { return reference.mKey == key; });
-            return found == activeSnapshot(*this)->mReferences.end() ? nullptr : &*found;
+            return found == activeSnapshot(gameWorld)->mReferences.end() ? nullptr : &*found;
         };
         auto* cached = findSource();
         std::optional<ESM4::RuntimeReferenceState> newSource;
@@ -1083,14 +1083,14 @@ namespace MWWorld
             // Newly admitted references need not have existed when the save
             // cache was last refreshed. Import only this live reference; a
             // whole-state replacement would discard unrelated cached state.
-            newSource.emplace(captureOblivionLiveReference(ptr, resolver));
-            activeSnapshot(*this)->mReferences.reserve(activeSnapshot(*this)->mReferences.size() + 1);
+            newSource.emplace(MWWorld::Game::captureLiveReference(gameWorld, ptr, resolver));
+            activeSnapshot(gameWorld)->mReferences.reserve(activeSnapshot(gameWorld)->mReferences.size() + 1);
             cached = &*newSource;
         }
         if (cached->mBase != item.mBase)
             throw std::invalid_argument("pickup source is absent from the current native state");
-        const auto* cacheOwner = activeSnapshot(*this);
-        const auto cachedSize = activeSnapshot(*this)->mReferences.size();
+        const auto* cacheOwner = activeSnapshot(gameWorld);
+        const auto cachedSize = activeSnapshot(gameWorld)->mReferences.size();
 #ifdef _MSC_VER
         // Map move construction can allocate on MSVC. Prepare every destination
         // before publication, then transfer the latest cache fields in place.
@@ -1105,63 +1105,63 @@ namespace MWWorld
         if (!owner.empty()) custom["ownership_checked"] = true;
         const bool transferredIngredient = ptr.getType() == ESM::REC_INGR4
             && !ptr.get<ESM4::Ingredient>()->mBase->mScriptId.isZeroOrUnset()
-            && key.isDynamic() && MWWorld::scriptHost(*this);
+            && key.isDynamic() && MWWorld::scriptHost(gameWorld);
         const bool transferredItem = (ptr.getType() == ESM::REC_ARMO4 || ptr.getType() == ESM::REC_WEAP4
                 || ptr.getType() == ESM::REC_BOOK4)
             && key.isDynamic()
             && sourceRelations.mDropper && !sourceRelations.mDropper->isNull()
-            && MWWorld::scriptHost(*this) && MWWorld::scriptHost(*this)->hasStatelessInventoryEvents(item.mBase);
+            && MWWorld::scriptHost(gameWorld) && MWWorld::scriptHost(gameWorld)->hasStatelessInventoryEvents(item.mBase);
         // Placed books and apparatus can first acquire an inventory script owner on pickup.
         const bool initializeInventoryScript = key.isContent()
             && (ptr.getType() == ESM::REC_APPA4 || (ptr.getType() == ESM::REC_BOOK4 && item.mCount == 1))
-            && MWWorld::scriptHost(*this) && MWWorld::scriptHost(*this)->hasStatelessInventoryEvents(item.mBase);
+            && MWWorld::scriptHost(gameWorld) && MWWorld::scriptHost(gameWorld)->hasStatelessInventoryEvents(item.mBase);
         const bool droppedMiscScript = key.isDynamic() && ptr.getType() == ESM::REC_MISC4
             && sourceRelations.mDropper && !sourceRelations.mDropper->isNull();
         const bool transferPlacedScript = (key.isContent() || droppedMiscScript) && item.mCount == 1
             && !initializeInventoryScript
             && (ptr.getType() == ESM::REC_ARMO4 || ptr.getType() == ESM::REC_BOOK4
                 || ptr.getType() == ESM::REC_MISC4 || ptr.getType() == ESM::REC_WEAP4)
-            && MWWorld::scriptHost(*this) && (MWWorld::scriptHost(*this)->hasInventoryAddEvent(item.mBase)
-                || MWWorld::scriptHost(*this)->hasMiscInventoryFrameEvent(item.mBase));
+            && MWWorld::scriptHost(gameWorld) && (MWWorld::scriptHost(gameWorld)->hasInventoryAddEvent(item.mBase)
+                || MWWorld::scriptHost(gameWorld)->hasMiscInventoryFrameEvent(item.mBase));
         std::unique_ptr<OblivionScriptManager::PreparedItemScriptTransfer> scriptTransfer;
-        const auto scriptSerial = mNextOblivionDynamicSerial;
+        const auto scriptSerial = gameWorld.mNextOblivionDynamicSerial;
         if (transferredIngredient || transferredItem || initializeInventoryScript || transferPlacedScript)
         {
             if (item.mCount != 1 || !scriptSerial || scriptSerial == std::numeric_limits<std::uint64_t>::max())
                 throw std::invalid_argument("scripted native pickup requires a singleton identity");
             item.mScriptOwner = ESM::FormKey::dynamic("inventory-script", scriptSerial);
-            scriptTransfer = MWWorld::scriptHost(*this)->prepareItemScriptTransfer(item.mBase,
+            scriptTransfer = MWWorld::scriptHost(gameWorld)->prepareItemScriptTransfer(item.mBase,
                 initializeInventoryScript ? ESM::FormKey{} : key, item.mScriptOwner, initializeInventoryScript);
         }
-        auto sources = OblivionProfileServices::prepareActorInventory(mStore, resolver, {item});
-        const Ptr player = getPlayerPtr();
+        auto sources = OblivionProfileServices::prepareActorInventory(gameWorld.mStore, resolver, {item});
+        const Ptr player = gameWorld.getPlayerPtr();
         auto& inventory = player.getClass().getInventoryStore(player);
         auto addition = inventory.prepareItemAddition(sources.front().mReference.getPtr(), item.mCount);
         std::optional<WorldModel::PreparedPtrReplacement> registration;
         if (addition->needsRegistration())
         {
             const std::array inserted{addition->getItem()};
-            registration.emplace(mWorldModel.preparePtrReplacement({}, inserted));
+            registration.emplace(gameWorld.mWorldModel.preparePtrReplacement({}, inserted));
         }
-        if (!mOblivionDynamicReferenceIdentity)
-            mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
-        const std::weak_ptr<const char> worldIdentity = mOblivionDynamicReferenceIdentity;
-        PreparedDropperListRemoval dropper(*this, *activeSnapshot(*this), sourceRelations, key, resolver);
+        if (!gameWorld.mOblivionDynamicReferenceIdentity)
+            gameWorld.mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
+        const std::weak_ptr<const char> worldIdentity = gameWorld.mOblivionDynamicReferenceIdentity;
+        PreparedDropperListRemoval dropper(gameWorld, *activeSnapshot(gameWorld), sourceRelations, key, resolver);
         std::unique_ptr<Scene::PreparedItemRemoval> scene;
-        if (mWorldScene)
-            scene = mWorldScene->prepareItemRemoval(ptr);
+        if (gameWorld.mWorldScene)
+            scene = gameWorld.mWorldScene->prepareItemRemoval(ptr);
         else if (ptr.getRefData().getBaseNode())
             throw std::invalid_argument("pickup source model has no owning scene");
-        if (worldIdentity.expired() || getPlayerPtr() != player || activeSnapshot(*this) != cacheOwner
+        if (worldIdentity.expired() || gameWorld.getPlayerPtr() != player || activeSnapshot(gameWorld) != cacheOwner
             || (newSource ? findSource() != nullptr
-                    || activeSnapshot(*this)->mReferences.size() != cachedSize
-                    || activeSnapshot(*this)->mReferences.capacity() <= cachedSize
+                    || activeSnapshot(gameWorld)->mReferences.size() != cachedSize
+                    || activeSnapshot(gameWorld)->mReferences.capacity() <= cachedSize
                 : findSource() != cached)
             || ptr.getCellRef().getCount() != item.mCount
             || ptr.getCellRef().getNativeDropRelations() != sourceRelations
             || cached->mDropRelations != cachedRelations || !dropper.isValid()
-            || mWorldModel.getPtr(ptr.getCellRef().getRefNum()) != ptr
-            || (scriptTransfer && (mNextOblivionDynamicSerial != scriptSerial || !scriptTransfer->isValid()))
+            || gameWorld.mWorldModel.getPtr(ptr.getCellRef().getRefNum()) != ptr
+            || (scriptTransfer && (gameWorld.mNextOblivionDynamicSerial != scriptSerial || !scriptTransfer->isValid()))
             || !addition->isValid() || (registration && !registration->isValid())
             || (scene && !scene->isValid()))
             throw std::invalid_argument("native pickup preparation became stale");
@@ -1172,7 +1172,7 @@ namespace MWWorld
         {
             if (!scriptTransfer->commit())
                 throw std::logic_error("validated native item script transfer rejected");
-            ++mNextOblivionDynamicSerial;
+            ++gameWorld.mNextOblivionDynamicSerial;
         }
         ptr.getCellRef().setCount(0);
         const Ptr published = addition->commit();
@@ -1202,14 +1202,14 @@ namespace MWWorld
             // Include any dropper-list edits committed just above; a snapshot
             // taken during preparation would overwrite those live changes.
             for (std::size_t i = 0; i < cachedSize; ++i)
-                exchange(activeSnapshot(*this)->mReferences[i], preparedReferences[i]);
+                exchange(activeSnapshot(gameWorld)->mReferences[i], preparedReferences[i]);
             exchange(*newSource, preparedReferences.back());
-            activeSnapshot(*this)->mReferences.swap(preparedReferences);
+            activeSnapshot(gameWorld)->mReferences.swap(preparedReferences);
 #else
             // Capacity was reserved before resource preparation and guarded
             // above. Moving the reference cannot allocate or invoke observers.
             static_assert(std::is_nothrow_move_constructible_v<ESM4::RuntimeReferenceState>);
-            activeSnapshot(*this)->mReferences.push_back(std::move(*newSource));
+            activeSnapshot(gameWorld)->mReferences.push_back(std::move(*newSource));
 #endif
         }
         if (scene)
@@ -1220,30 +1220,30 @@ namespace MWWorld
         // Release navigation/collision locks before any inventory/UI observer.
         scene.reset();
         std::exception_ptr failure;
-        if (!worldIdentity.expired() && getPlayerPtr() == player)
+        if (!worldIdentity.expired() && gameWorld.getPlayerPtr() == player)
         {
-            try { recordOblivionFactionTheft(ptr); } catch (...) { failure = std::current_exception(); }
+            try { MWWorld::Game::recordFactionTheft(gameWorld, ptr); } catch (...) { failure = std::current_exception(); }
         }
         try { addition->notify(); } catch (...) { if (!failure) failure = std::current_exception(); }
-        if (!worldIdentity.expired() && getPlayerPtr() == player)
+        if (!worldIdentity.expired() && gameWorld.getPlayerPtr() == player)
         {
             try
             {
                 if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
-                    windows->inventoryUpdated(getPlayerPtr());
+                    windows->inventoryUpdated(gameWorld.getPlayerPtr());
             }
             catch (...) { if (!failure) failure = std::current_exception(); }
         }
-        if (!worldIdentity.expired() && getPlayerPtr() == player)
+        if (!worldIdentity.expired() && gameWorld.getPlayerPtr() == player)
         {
             try
             {
-                if (activeSnapshot(*this))
-                    activeSnapshot(*this)->mPlayer.mInventory = captureOblivionInventory(getPlayerPtr());
+                if (activeSnapshot(gameWorld))
+                    activeSnapshot(gameWorld)->mPlayer.mInventory = MWWorld::Game::captureInventory(gameWorld, gameWorld.getPlayerPtr());
             }
             catch (...) { if (!failure) failure = std::current_exception(); }
         }
-        if (scriptTransfer && !worldIdentity.expired() && getPlayerPtr() == player)
+        if (scriptTransfer && !worldIdentity.expired() && gameWorld.getPlayerPtr() == player)
         {
             // Re-find the owner after inventory observers before firing OnAdd.
             Ptr added;
@@ -1251,11 +1251,11 @@ namespace MWWorld
             for (auto it = current.begin(); it != current.end(); ++it)
                 if (it->getCellRef().getNativeScriptOwner() == item.mScriptOwner)
                 { added = *it; break; }
-            try { if (!added.isEmpty()) MWWorld::scriptHost(*this)->dispatchInventoryAdd(player, added); }
+            try { if (!added.isEmpty()) MWWorld::scriptHost(gameWorld)->dispatchInventoryAdd(player, added); }
             catch (...) { if (!failure) failure = std::current_exception(); }
         }
         if (failure) std::rethrow_exception(failure);
-        if (worldIdentity.expired() || getPlayerPtr() != player) return;
+        if (worldIdentity.expired() || gameWorld.getPlayerPtr() != player) return;
         Log(Debug::Info) << "M5 interaction: kind=take result=taken ref=" << key.serialize()
                          << " base=" << item.mBase.serialize();
     }
@@ -1297,14 +1297,14 @@ namespace MWWorld
         }
     }
 
-    bool World::tradeOblivionMerchantItem(const Ptr& merchant, const Ptr& item, int count, int price, bool buying)
+    bool World::Game::tradeMerchantItem(World& gameWorld, const Ptr& merchant, const Ptr& item, int count, int price, bool buying)
     {
         // One ordinary, unscripted unit at the displayed native offer.
         if (count != 1 || price <= 0 || item.isEmpty()) return false;
-        const Ptr chest = getOblivionMerchantContainer(merchant);
+        const Ptr chest = MWWorld::Game::getMerchantContainer(gameWorld, merchant);
         if (chest.isEmpty() || merchant.getClass().getCreatureStats(merchant).isDead()) return false;
         auto& stockStore = chest.getClass().getContainerStore(chest);
-        const Ptr player = getPlayerPtr();
+        const Ptr player = gameWorld.getPlayerPtr();
         auto& inventory = player.getClass().getInventoryStore(player);
         auto& sourceStore = buying ? stockStore : static_cast<ContainerStore&>(inventory);
         if (item.getContainerStore() != &sourceStore
@@ -1315,21 +1315,21 @@ namespace MWWorld
             || item.getCellRef().getNativeOwnershipRank() || !item.getCellRef().getNativeOwnershipGlobal().empty());
         if (ownedSale)
         {
-            const auto fences = mStore.findEsm4FormKey("Fences");
-            if (!fences || getOblivionFactionRank(merchant.getCellRef().getFormKey(), *fences) < 0)
+            const auto fences = gameWorld.mStore.findEsm4FormKey("Fences");
+            if (!fences || MWWorld::Game::getFactionRank(gameWorld, merchant.getCellRef().getFormKey(), *fences) < 0)
                 return false;
         }
-        const auto nativeId = OblivionProfileServices::nativeItemId(mStore, item.getCellRef().getRefId());
+        const auto nativeId = OblivionProfileServices::nativeItemId(gameWorld.mStore, item.getCellRef().getRefId());
         const auto* form = nativeId.getIf<ESM::FormId>();
         if (!form) return false;
-        const auto* potion = mStore.get<ESM4::Potion>().search(nativeId);
-        const auto* misc = mStore.get<ESM4::MiscItem>().search(nativeId);
-        const auto* ingredient = mStore.get<ESM4::Ingredient>().search(nativeId);
-        const auto* weapon = mStore.get<ESM4::Weapon>().search(nativeId);
-        const auto* armor = mStore.get<ESM4::Armor>().search(nativeId);
-        const auto* clothing = mStore.get<ESM4::Clothing>().search(nativeId);
-        const auto* book = mStore.get<ESM4::Book>().search(nativeId);
-        const auto* soulGem = mStore.get<ESM4::SoulGem>().search(nativeId);
+        const auto* potion = gameWorld.mStore.get<ESM4::Potion>().search(nativeId);
+        const auto* misc = gameWorld.mStore.get<ESM4::MiscItem>().search(nativeId);
+        const auto* ingredient = gameWorld.mStore.get<ESM4::Ingredient>().search(nativeId);
+        const auto* weapon = gameWorld.mStore.get<ESM4::Weapon>().search(nativeId);
+        const auto* armor = gameWorld.mStore.get<ESM4::Armor>().search(nativeId);
+        const auto* clothing = gameWorld.mStore.get<ESM4::Clothing>().search(nativeId);
+        const auto* book = gameWorld.mStore.get<ESM4::Book>().search(nativeId);
+        const auto* soulGem = gameWorld.mStore.get<ESM4::SoulGem>().search(nativeId);
         if ((!potion && !misc && !ingredient && !weapon && !armor && !clothing && !book && !soulGem)
             || (ingredient && !ingredient->mScriptId.isZeroOrUnset())
             || (potion && !potion->mScriptId.isZeroOrUnset()) || (weapon && !weapon->mScriptId.isZeroOrUnset())
@@ -1337,10 +1337,10 @@ namespace MWWorld
             || (clothing && !clothing->mScriptId.isZeroOrUnset())
             || (book && !book->mScriptId.isZeroOrUnset()) || (soulGem && !soulGem->mScriptId.isZeroOrUnset()))
             return false;
-        const ESM::FormKeyResolver resolver(mContentFiles);
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         const auto key = resolver.toFormKey(*form);
-        auto stack = OblivionInventory::captureStack(mStore, resolver, item);
-        const auto definition = OblivionProfileServices::itemDefinition(mStore, nativeId, this);
+        auto stack = OblivionInventory::captureStack(gameWorld.mStore, resolver, item);
+        const auto definition = OblivionProfileServices::itemDefinition(gameWorld.mStore, nativeId, &gameWorld);
         if (!stack || !definition || stack->mNegativeCount || (!buying && stack->mExtraScale)
             || !item.getClass().getScript(item).empty() || !stack->mScriptOwner.isNull()
             || stack->mBoundSource || !stack->mWeaponPoison.isNull()) return false;
@@ -1359,7 +1359,7 @@ namespace MWWorld
                             : inventory.prepareItemRemoval(item, 1);
         if (debit->getCount() != (buying ? price : 1)) return false;
 
-        const auto before = captureOblivionInventory(chest);
+        const auto before = MWWorld::Game::captureInventory(gameWorld, chest);
         auto after = before;
         ESM4::RuntimeInventoryItem received;
         if (buying)
@@ -1384,39 +1384,39 @@ namespace MWWorld
             stack->mOwnershipGlobal = {};
             stack->mOwnershipRank.reset();
             if (!ESM4::addInventoryItem(after, *stack)) return false;
-            const auto goldKey = mStore.findEsm4FormKey("Gold001");
+            const auto goldKey = gameWorld.mStore.findEsm4FormKey("Gold001");
             if (!goldKey) return false;
             received.mBase = *goldKey;
             received.mCount = price;
         }
         auto chestAfter = OblivionProfileServices::stageActorInventory(
-            OblivionProfileServices::prepareActorInventory(mStore, resolver, after));
-        auto prototypes = OblivionProfileServices::prepareActorInventory(mStore, resolver, {received});
+            OblivionProfileServices::prepareActorInventory(gameWorld.mStore, resolver, after));
+        auto prototypes = OblivionProfileServices::prepareActorInventory(gameWorld.mStore, resolver, {received});
         auto addition = inventory.prepareItemAddition(prototypes.front().mReference.getPtr(), received.mCount);
         std::vector<Ptr> removed, inserted;
         for (auto current : stockStore)
-            if (current.mRef->mWorldModel == &mWorldModel) removed.push_back(current);
+            if (current.mRef->mWorldModel == &gameWorld.mWorldModel) removed.push_back(current);
         for (auto current : *chestAfter)
         {
             current.setContainerStore(&stockStore);
             inserted.push_back(current);
         }
         if (addition->needsRegistration()) inserted.push_back(addition->getItem());
-        auto registration = mWorldModel.preparePtrReplacement(removed, inserted);
+        auto registration = gameWorld.mWorldModel.preparePtrReplacement(removed, inserted);
         // Allocate the new ledger entry before publishing any inventory changes.
         decltype(ESM4::RuntimePlayerState::mActorValues) fencedAmount;
         if (ownedSale)
         {
-            const auto previous = ESM4::playerAmountSoldStolen(activeSnapshot(*this));
+            const auto previous = ESM4::playerAmountSoldStolen(activeSnapshot(gameWorld));
             fencedAmount.emplace(ESM4::PlayerAmountSoldStolenKey, ESM4::addPlayerAmountSoldStolen(previous, price));
-            ensureActiveSnapshot();
+            gameWorld.ensureActiveSnapshot();
         }
         if (!registration.isValid() || !debit->isValid() || !addition->isValid()
-            || getPlayerPtr() != player || getOblivionMerchantContainer(merchant) != chest
-            || captureOblivionInventory(chest) != before) return false;
-        if (!mOblivionDynamicReferenceIdentity)
-            mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
-        const std::weak_ptr<const char> worldIdentity = mOblivionDynamicReferenceIdentity;
+            || gameWorld.getPlayerPtr() != player || MWWorld::Game::getMerchantContainer(gameWorld, merchant) != chest
+            || MWWorld::Game::captureInventory(gameWorld, chest) != before) return false;
+        if (!gameWorld.mOblivionDynamicReferenceIdentity)
+            gameWorld.mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
+        const std::weak_ptr<const char> worldIdentity = gameWorld.mOblivionDynamicReferenceIdentity;
         // No callbacks occur between these prepared publications. Gold and
         // the purchased stack are different item bases in the same store.
         if (!debit->commit()) return false;
@@ -1426,15 +1426,15 @@ namespace MWWorld
         registration.commit();
         if (ownedSale)
         {
-            auto& counters = activeSnapshot(*this)->mPlayer.mActorValues;
+            auto& counters = activeSnapshot(gameWorld)->mPlayer.mActorValues;
             auto amount = fencedAmount.extract(fencedAmount.begin());
             if (const auto existing = counters.find(amount.key()); existing != counters.end())
                 existing->second = amount.mapped();
             else
                 counters.insert(std::move(amount));
         }
-        if (activeSnapshot(*this))
-            for (auto& reference : activeSnapshot(*this)->mReferences)
+        if (activeSnapshot(gameWorld))
+            for (auto& reference : activeSnapshot(gameWorld)->mReferences)
                 if (reference.mKey == chest.getCellRef().getFormKey()) reference.mInventory.swap(after);
         Log(Debug::Info) << "TES4 merchant trade committed: merchant=" << merchant.getCellRef().getFormKey().serialize()
             << " chest=" << chest.getCellRef().getFormKey().serialize() << " item=" << key.serialize()
@@ -1444,12 +1444,12 @@ namespace MWWorld
         // its price. Buying and cancelled/rejected offers award nothing.
         if (!buying)
         {
-            try { useOblivionPlayerSkill(29, 0); }
+            try { MWWorld::Game::usePlayerSkill(gameWorld, 29, 0); }
             catch (...) { failure = std::current_exception(); }
         }
         try { debit->notify(); } catch (...) { if (!failure) failure = std::current_exception(); }
         try { addition->notify(); } catch (...) { if (!failure) failure = std::current_exception(); }
-        if (!worldIdentity.expired() && getPlayerPtr() == player)
+        if (!worldIdentity.expired() && gameWorld.getPlayerPtr() == player)
         {
             if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull()) windows->inventoryUpdated(player);
         }
@@ -1457,30 +1457,30 @@ namespace MWWorld
         return true;
     }
 
-    bool World::requestOblivionInteriorReset(const ESM::FormKey& key)
+    bool World::Game::requestInteriorReset(World& gameWorld, const ESM::FormKey& key)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion)
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion)
             return false;
-        const auto* cell = mStore.search<ESM4::Cell>(key);
+        const auto* cell = gameWorld.mStore.search<ESM4::Cell>(key);
         if (!cell || cell->isExterior() || (cell->mFlags & ESM4::Rec_Deleted))
             return false;
-        if (pendingSnapshot(*this))
+        if (pendingSnapshot(gameWorld))
             throw std::logic_error("Cannot request an interior reset during runtime restoration");
-        ensureActiveSnapshot();
-        auto& resets = activeSnapshot(*this)->mPendingInteriorResets;
+        gameWorld.ensureActiveSnapshot();
+        auto& resets = activeSnapshot(gameWorld)->mPendingInteriorResets;
         if (resets.size() >= 1'000'000 && !resets.contains(key))
             throw std::length_error("Native interior resets exceed the collection limit");
         resets.insert(key);
         return true;
     }
 
-    void World::applyOblivionInteriorReset(CellStore& cell)
+    void World::Game::applyInteriorReset(World& gameWorld, CellStore& cell)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !activeSnapshot(*this) || pendingSnapshot(*this)
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !activeSnapshot(gameWorld) || pendingSnapshot(gameWorld)
             || !cell.getCell()->isEsm4() || cell.getCell()->isExterior())
             return;
         const auto& key = cell.getCell()->getEsm4().mFormKey;
-        auto& resets = activeSnapshot(*this)->mPendingInteriorResets;
+        auto& resets = activeSnapshot(gameWorld)->mPendingInteriorResets;
         if (!resets.contains(key))
             return;
 
@@ -1493,7 +1493,7 @@ namespace MWWorld
         std::vector<ContainerReset> containers;
         std::vector<Ptr> removed;
         std::set<ESM::FormKey> discardedScripts;
-        const ESM::FormKeyResolver resolver(mContentFiles);
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         cell.forEach([&](const Ptr& ptr) {
             if (ptr.getType() != ESM::REC_CONT4 || !ptr.getCellRef().getFormKey().isContent())
                 return true;
@@ -1501,11 +1501,11 @@ namespace MWWorld
             constexpr unsigned respawn = 0x02;
             if (!(base->mDataFlags & respawn))
                 return true;
-            auto* saved = findOblivionSavedReference(ptr.getCellRef().getFormKey());
+            auto* saved = MWWorld::Game::findSavedReference(gameWorld, ptr.getCellRef().getFormKey());
             if (!saved)
                 return true;
             containers.push_back({ptr, saved,
-                OblivionProfileServices::authoredInventory(mStore, resolver, base->mInventory, false)});
+                OblivionProfileServices::authoredInventory(gameWorld.mStore, resolver, base->mInventory, false)});
             if (ptr.getRefData().getCustomData())
             {
                 for (const auto& item : ptr.getClass().getContainerStore(ptr))
@@ -1525,7 +1525,7 @@ namespace MWWorld
             return true;
         });
 
-        auto registry = mWorldModel.preparePtrReplacement(removed, {});
+        auto registry = gameWorld.mWorldModel.preparePtrReplacement(removed, {});
         if (!registry.isValid())
             throw std::logic_error("Native interior reset inventory preparation is stale");
         registry.commit();
@@ -1536,30 +1536,30 @@ namespace MWWorld
             change.mSaved->mCustomState.erase("opened");
         }
         resets.erase(key);
-        if (MWWorld::scriptHost(*this))
+        if (MWWorld::scriptHost(gameWorld))
             for (const auto& owner : discardedScripts)
-                MWWorld::scriptHost(*this)->retireConsumedInventoryOwner(owner);
+                MWWorld::scriptHost(gameWorld)->retireConsumedInventoryOwner(owner);
         Log(Debug::Info) << "M7 ObScript: interior reset applied cell=" << key.serialize()
                          << " containers=" << containers.size();
     }
 
-    std::unique_ptr<InventoryStore> World::prepareOblivionContainerInventory(const Ptr& container)
+    std::unique_ptr<InventoryStore> World::Game::prepareContainerInventory(World& gameWorld, const Ptr& container)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || container.isEmpty() || container.getType() != ESM::REC_CONT4)
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || container.isEmpty() || container.getType() != ESM::REC_CONT4)
             throw std::invalid_argument("Invalid native container inventory owner");
-        ensureActiveSnapshot();
+        gameWorld.ensureActiveSnapshot();
         const auto key = container.getCellRef().getFormKey();
-        auto& references = activeSnapshot(*this)->mReferences;
+        auto& references = activeSnapshot(gameWorld)->mReferences;
         const auto saved = std::find_if(references.begin(), references.end(),
             [&](const auto& reference) { return reference.mKey == key; });
-        if (saved == references.end() || mStore.search<ESM4::Container>(saved->mBase) != container.get<ESM4::Container>()->mBase)
+        if (saved == references.end() || gameWorld.mStore.search<ESM4::Container>(saved->mBase) != container.get<ESM4::Container>()->mBase)
             throw std::invalid_argument("Native container inventory has an invalid reference/base binding");
 
-        const ESM::FormKeyResolver resolver(mContentFiles);
-        const Ptr player = getPlayerPtr();
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
+        const Ptr player = gameWorld.getPlayerPtr();
         const int level = player.getClass().getCreatureStats(player).getLevel();
-        auto random = mPrng;
-        auto expanded = resolveContainerLists(mStore, resolver, saved->mInventory, level, random);
+        auto random = gameWorld.mPrng;
+        auto expanded = resolveContainerLists(gameWorld.mStore, resolver, saved->mInventory, level, random);
         auto stock = expanded ? std::move(*expanded) : saved->mInventory;
         for (auto& item : stock)
         {
@@ -1570,10 +1570,10 @@ namespace MWWorld
         }
 
         auto staged = OblivionProfileServices::stageActorInventory(
-            OblivionProfileServices::prepareActorInventory(mStore, resolver, stock));
+            OblivionProfileServices::prepareActorInventory(gameWorld.mStore, resolver, stock));
         if (expanded)
         {
-            mPrng = random;
+            gameWorld.mPrng = random;
             Log(Debug::Info) << "M13 container lists resolved: ref=" << key.serialize()
                              << " entries=" << stock.size();
         }
@@ -1581,9 +1581,9 @@ namespace MWWorld
         return staged;
     }
 
-    void World::interactWithOblivionReference(const Ptr& ptr, OblivionInteractionKind kind, const Ptr& actor)
+    void World::Game::interactWithReference(World& gameWorld, const Ptr& ptr, OblivionInteractionKind kind, const Ptr& actor)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || ptr.isEmpty())
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || ptr.isEmpty())
             return;
 
         // The reader has already activated the book. Taking it must not
@@ -1591,7 +1591,7 @@ namespace MWWorld
         if (kind == OblivionInteractionKind::TakeBook)
         {
             if (ptr.getType() == ESM::REC_BOOK4)
-                takeOblivionReference(ptr);
+                MWWorld::Game::takeReference(gameWorld, ptr);
             return;
         }
 
@@ -1601,50 +1601,50 @@ namespace MWWorld
         if (kind == OblivionInteractionKind::Door && ptr.getType() == ESM::REC_DOOR4
             && (ptr.get<ESM4::Door>()->mBase->mDoorFlags & ESM4::Door::Flag_OblivionGate))
         {
-            const auto* saved = findOblivionSavedReference(ptr.getCellRef().getFormKey());
+            const auto* saved = MWWorld::Game::findSavedReference(gameWorld, ptr.getCellRef().getFormKey());
             if (saved && isDestroyedOblivionGate(*saved)) return;
         }
-        if (dispatchOblivionActivation(ptr, actor))
+        if (MWWorld::Game::dispatchActivation(gameWorld, ptr, actor))
             return;
 
         const bool isDoor = kind == OblivionInteractionKind::Door;
         const auto* doorReference = isDoor ? ptr.getCellRef().getNativeReference() : nullptr;
-        const ESM::RefId doorKey = doorReference ? oblivionDoorLockKey(mStore, *doorReference) : ESM::RefId{};
+        const ESM::RefId doorKey = doorReference ? oblivionDoorLockKey(gameWorld.mStore, *doorReference) : ESM::RefId{};
         // Keep the door's existing key, NPC and permitted-exit paths. A Player
         // without a key can use the same explicit lock choice as a container.
-        const bool pickDoor = isDoor && actor == getPlayerPtr() && ptr.getCellRef().isLocked()
+        const bool pickDoor = isDoor && actor == gameWorld.getPlayerPtr() && ptr.getCellRef().isLocked()
             && ptr.getCellRef().getLockLevel() != 100
-            && (doorKey.empty() || !oblivionPlayerHasItem(doorKey))
-            && !oblivionPlayerHasDoorOwnershipClaim(*this, ptr, actor)
-            && !oblivionPlayerHasDoorExitPermission(*this, ptr, actor);
+            && (doorKey.empty() || !MWWorld::Game::playerHasItem(gameWorld, doorKey))
+            && !oblivionPlayerHasDoorOwnershipClaim(gameWorld, ptr, actor)
+            && !oblivionPlayerHasDoorExitPermission(gameWorld, ptr, actor);
         if ((isDoor && !pickDoor) || kind == OblivionInteractionKind::Actor
             || kind == OblivionInteractionKind::Furniture)
         {
-            activateOblivionReferenceDefault(ptr, actor);
+            MWWorld::Game::activateReferenceDefault(gameWorld, ptr, actor);
             return;
         }
 
         if (kind == OblivionInteractionKind::Take)
         {
-            takeOblivionReference(ptr);
+            MWWorld::Game::takeReference(gameWorld, ptr);
             return;
         }
 
-        ensureActiveSnapshot();
+        gameWorld.ensureActiveSnapshot();
 
         const ESM::FormKey key = ptr.getCellRef().getFormKey();
-        auto* saved = findOblivionSavedReference(key);
+        auto* saved = MWWorld::Game::findSavedReference(gameWorld, key);
         if (!saved)
-            saved = &activeSnapshot(*this)->mReferences.emplace_back(
-                captureOblivionLiveReference(ptr, ESM::FormKeyResolver(mContentFiles)));
+            saved = &activeSnapshot(gameWorld)->mReferences.emplace_back(
+                MWWorld::Game::captureLiveReference(gameWorld, ptr, ESM::FormKeyResolver(gameWorld.mContentFiles)));
         ESM4::RuntimeReferenceState& state = *saved;
         const auto base = state.mBase;
         auto report = [&](std::string_view result) {
-            const Ptr player = getPlayerPtr();
+            const Ptr player = gameWorld.getPlayerPtr();
             const ESM::Position& playerPosition = player.getRefData().getPosition();
             Log(Debug::Info) << "M5 interaction: kind=" << kindName(kind) << " result=" << result
                              << " ref=" << key.serialize() << " base=" << base.serialize()
-                             << " grounded=" << (isOnGround(player) ? "true" : "false")
+                             << " grounded=" << (gameWorld.isOnGround(player) ? "true" : "false")
                              << " player_z=" << playerPosition.pos[2];
         };
         auto message = [&](std::string value) {
@@ -1661,7 +1661,7 @@ namespace MWWorld
         {
             state.mCustomState["lock_checked"] = true;
             const ESM::RefId lockKey = ptr.getCellRef().getKey();
-            if (!lockKey.empty() && oblivionPlayerHasItem(lockKey))
+            if (!lockKey.empty() && MWWorld::Game::playerHasItem(gameWorld, lockKey))
             {
                 ptr.getCellRef().setLocked(false);
                 ptr.getCellRef().setLockLevel(0);
@@ -1675,8 +1675,8 @@ namespace MWWorld
                 unsigned setTumblers = 0;
                 while (ptr.getCellRef().isLocked())
                 {
-                    const std::optional<ESM::FormKey> lockpick = mStore.findEsm4FormKey("Lockpick");
-                    if (ptr.getCellRef().getLockLevel() >= 100 || !lockpick || oblivionPlayerItemCount(*lockpick) <= 0)
+                    const std::optional<ESM::FormKey> lockpick = gameWorld.mStore.findEsm4FormKey("Lockpick");
+                    if (ptr.getCellRef().getLockLevel() >= 100 || !lockpick || MWWorld::Game::playerItemCount(gameWorld, *lockpick) <= 0)
                     {
                         message("Locked (level " + std::to_string(std::max(0, ptr.getCellRef().getLockLevel())) + ")");
                         report("locked");
@@ -1685,17 +1685,17 @@ namespace MWWorld
                     // Activation offers a choice before any random draw or inventory debit.
                     // The blocking modal renders and handles input without advancing the
                     // world, including breath and damage while picking submerged locks.
-                    if (!mLockpickPrompt)
+                    if (!gameWorld.mLockpickPrompt)
                         throw std::logic_error("No lockpick dialog configured");
-                    if (!mOblivionDynamicReferenceIdentity)
-                        mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
-                    const std::weak_ptr<const char> worldIdentity = mOblivionDynamicReferenceIdentity;
-                    const auto* cacheOwner = activeSnapshot(*this);
+                    if (!gameWorld.mOblivionDynamicReferenceIdentity)
+                        gameWorld.mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
+                    const std::weak_ptr<const char> worldIdentity = gameWorld.mOblivionDynamicReferenceIdentity;
+                    const auto* cacheOwner = activeSnapshot(gameWorld);
                     const auto* referenceOwner = &state;
-                    const Ptr player = getPlayerPtr();
-                    const auto setting = [this]<class T>(std::string_view editorId, T fallback) {
-                        const auto settingKey = mStore.findEsm4FormKey(editorId);
-                        const auto* gmst = settingKey ? mStore.search<ESM4::GameSetting>(*settingKey) : nullptr;
+                    const Ptr player = gameWorld.getPlayerPtr();
+                    const auto setting = [&gameWorld]<class T>(std::string_view editorId, T fallback) {
+                        const auto settingKey = gameWorld.mStore.findEsm4FormKey(editorId);
+                        const auto* gmst = settingKey ? gameWorld.mStore.search<ESM4::GameSetting>(*settingKey) : nullptr;
                         const auto* value = gmst ? std::get_if<T>(&gmst->mData) : nullptr;
                         return value ? *value : fallback;
                     };
@@ -1709,18 +1709,18 @@ namespace MWWorld
                     const auto tumblers = static_cast<std::int32_t>(category - lockThresholds.begin() + 1);
                     const auto security = static_cast<int>(player.getClass().getSkill(player, ESM::Skill::Security));
                     report("lockpick_prompt");
-                    const auto choice = mLockpickPrompt({ ptr.getClass().getName(ptr),
+                    const auto choice = gameWorld.mLockpickPrompt({ ptr.getClass().getName(ptr),
                         std::max(0, ptr.getCellRef().getLockLevel()), tumblers, security,
-                        oblivionPlayerItemCount(*lockpick), setTumblers });
+                        MWWorld::Game::playerItemCount(gameWorld, *lockpick), setTumblers });
 
                     // Input callbacks may replace the world while the lock is open.
-                    if (worldIdentity.expired() || getPlayerPtr() != player
-                        || activeSnapshot(*this) != cacheOwner)
+                    if (worldIdentity.expired() || gameWorld.getPlayerPtr() != player
+                        || activeSnapshot(gameWorld) != cacheOwner)
                         return;
-                    const auto current = std::find_if(activeSnapshot(*this)->mReferences.begin(),
-                        activeSnapshot(*this)->mReferences.end(),
+                    const auto current = std::find_if(activeSnapshot(gameWorld)->mReferences.begin(),
+                        activeSnapshot(gameWorld)->mReferences.end(),
                         [&](const auto& value) { return value.mKey == key; });
-                    if (current == activeSnapshot(*this)->mReferences.end() || &*current != referenceOwner)
+                    if (current == activeSnapshot(gameWorld)->mReferences.end() || &*current != referenceOwner)
                         return;
 
                     if (choice.mAction == LockpickAction::Cancel)
@@ -1728,7 +1728,7 @@ namespace MWWorld
                         report("lockpick_cancelled");
                         return;
                     }
-                    if (oblivionPlayerItemCount(*lockpick) <= 0 || !ptr.getCellRef().isLocked())
+                    if (MWWorld::Game::playerItemCount(gameWorld, *lockpick) <= 0 || !ptr.getCellRef().isLocked())
                         return;
 
                     setTumblers = choice.mSetTumblers;
@@ -1746,12 +1746,12 @@ namespace MWWorld
                             if (const auto* value = std::get_if<std::int64_t>(&previous->second))
                                 attempts = *value;
                         state.mCustomState["lockpick_auto_attempts"] = attempts + 1;
-                        failed = Misc::Rng::rollProbability(mPrng) * 100.f >= chance;
+                        failed = Misc::Rng::rollProbability(gameWorld.mPrng) * 100.f >= chance;
                     }
-                    useOblivionPlayerSkill(30, 0);
+                    MWWorld::Game::usePlayerSkill(gameWorld, 30, 0);
                     if (failed)
                     {
-                        oblivionChangePlayerInventory(*lockpick, -1);
+                        MWWorld::Game::changePlayerInventory(gameWorld, *lockpick, -1);
                         if (autoAttempt)
                             setTumblers = 0;
                         state.mCustomState["lockpick_broken"] = true;
@@ -1771,7 +1771,7 @@ namespace MWWorld
             }
         }
 
-        const ESM::FormKeyResolver resolver(mContentFiles);
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         switch (kind)
         {
             case OblivionInteractionKind::Take:
@@ -1779,7 +1779,7 @@ namespace MWWorld
                 break; // Handled before any borrowed cached reference state.
             case OblivionInteractionKind::Container:
             {
-                const Ptr player = getPlayerPtr();
+                const Ptr player = gameWorld.getPlayerPtr();
                 if (ptr.getType() == ESM::REC_CONT4)
                 {
                     auto windows = MWBase::Environment::get().getWindowManager();
@@ -1793,7 +1793,7 @@ namespace MWWorld
                     break;
                 }
                 const int level = player.getClass().getCreatureStats(player).getLevel();
-                if (auto expanded = resolveContainerLists(mStore, resolver, state.mInventory, level, mPrng))
+                if (auto expanded = resolveContainerLists(gameWorld.mStore, resolver, state.mInventory, level, gameWorld.mPrng))
                 {
                     state.mInventory = std::move(*expanded);
                     state.mCustomState["opened"] = true;
@@ -1813,7 +1813,7 @@ namespace MWWorld
                         : state.mOwner.value_or(ESM::FormKey{});
                     transferred.mEquippedSlots = 0;
                     transferred.mHotkey = -1;
-                    oblivionAddPlayerInventoryItem(std::move(transferred));
+                    MWWorld::Game::addPlayerInventoryItem(gameWorld, std::move(transferred));
                 }
                 state.mInventory.clear();
                 state.mCustomState["opened"] = true;
@@ -1824,7 +1824,7 @@ namespace MWWorld
             case OblivionInteractionKind::Furniture:
                 break;
             case OblivionInteractionKind::Door:
-                activateOblivionReferenceDefault(ptr, actor);
+                MWWorld::Game::activateReferenceDefault(gameWorld, ptr, actor);
                 break;
             case OblivionInteractionKind::Book:
             {
@@ -1835,7 +1835,7 @@ namespace MWWorld
                 windows->pushGuiMode(mode, ptr);
                 if (windows->getMode() != mode)
                     break;
-                readOblivionSkillBook(ptr);
+                MWWorld::Game::readSkillBook(gameWorld, ptr);
                 state.mCustomState["read"] = true;
                 report("read");
                 break;
@@ -1859,15 +1859,15 @@ namespace MWWorld
                     break;
                 }
                 state.mCustomState["harvested"] = true;
-                const int month = std::clamp(mTimeManager->getEpochTimeStamp().mMonth, 0, 11);
+                const int month = std::clamp(gameWorld.mTimeManager->getEpochTimeStamp().mMonth, 0, 11);
                 const std::uint8_t chance = month >= 2 && month <= 4 ? flora->mPercentHarvest.spring
                     : month >= 5 && month <= 7 ? flora->mPercentHarvest.summer
                     : month >= 8 && month <= 10 ? flora->mPercentHarvest.autumn
                                                 : flora->mPercentHarvest.winter;
                 state.mCustomState["harvest_chance"] = static_cast<std::int64_t>(chance);
-                if (Misc::Rng::rollDice(100, mPrng) < chance)
+                if (Misc::Rng::rollDice(100, gameWorld.mPrng) < chance)
                 {
-                    oblivionChangePlayerInventory(ingredient, 1, {}, true);
+                    MWWorld::Game::changePlayerInventory(gameWorld, ingredient, 1, {}, true);
                     report("harvested");
                 }
                 else

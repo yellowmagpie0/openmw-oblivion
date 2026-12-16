@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include "bindings.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -67,9 +68,9 @@ namespace Oblivion
         {
             const auto id = actorValue(key);
             const bool accepted = key.mKind == StatKey::Resource
-                ? world().requestOblivionResourceCurrent(ptr, id, requested)
-                : property == "base" ? world().requestOblivionStatBase(ptr, id, requested)
-                                     : world().requestOblivionStatModifier(ptr, id, property == "damage", requested);
+                ? MWWorld::Game::requestResourceCurrent(world(), ptr, id, requested)
+                : property == "base" ? MWWorld::Game::requestStatBase(world(), ptr, id, requested)
+                                     : MWWorld::Game::requestStatModifier(world(), ptr, id, property == "damage", requested);
             if (!accepted)
                 throw std::logic_error("native stat view has no registered actor authority");
         }
@@ -82,13 +83,13 @@ namespace Oblivion
 
         void reputation(const Ptr& ptr, int amount)
         {
-            if (!world().requestOblivionReputation(ptr, amount))
+            if (!MWWorld::Game::requestReputation(world(), ptr, amount))
                 throw std::runtime_error("Native Fame is not ready");
         }
 
         void crime(int amount)
         {
-            if (!world().setOblivionPlayerCrimeLevel(amount))
+            if (!MWWorld::Game::setPlayerCrimeLevel(world(), amount))
                 throw std::runtime_error("Native Player crime level is not ready");
         }
 

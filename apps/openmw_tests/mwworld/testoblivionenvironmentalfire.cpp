@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionworldfixture.hpp"
 
@@ -87,12 +88,12 @@ namespace
 
         bool cast()
         {
-            return mWorld.castOblivionEnvironmentalFire(mSource, mSpellKey, ESM::FormKey::dynamic("player", 1));
+            return MWWorld::Game::castEnvironmentalFire(mWorld, mSource, mSpellKey, ESM::FormKey::dynamic("player", 1));
         }
 
         std::optional<MWWorld::OblivionEnvironmentalFire> pending()
         {
-            const auto state = mWorld.captureOblivionRuntimeState();
+            const auto state = MWWorld::Game::captureRuntimeState(mWorld);
             const auto owner = std::find_if(state.mReferences.begin(), state.mReferences.end(),
                 [&](const auto& reference) { return reference.mKey == mSourceKey; });
             if (owner == state.mReferences.end()) throw std::runtime_error("missing fixture fire source");
@@ -146,23 +147,23 @@ TEST(OblivionWorldTest, EnvironmentalFireScriptCastTicksAndExpiresWithoutActorCa
     ASSERT_NO_THROW(host.call("Cast", {}, arguments, context, {}));
     ASSERT_TRUE(fixture.pending());
     EXPECT_FLOAT_EQ(service.getPlayerValue(8), health);
-    const auto before = world.captureOblivionRuntimeState().serializeBinary();
-    EXPECT_THROW(world.updateOblivionEnvironmentalFire(-1), std::invalid_argument);
-    EXPECT_THROW(world.updateOblivionEnvironmentalFire(std::numeric_limits<float>::quiet_NaN()), std::invalid_argument);
-    world.updateOblivionEnvironmentalFire(0);
-    EXPECT_EQ(world.captureOblivionRuntimeState().serializeBinary(), before);
-    world.updateOblivionEnvironmentalFire(.25f);
+    const auto before = MWWorld::Game::captureRuntimeState(world).serializeBinary();
+    EXPECT_THROW(MWWorld::Game::updateEnvironmentalFire(world, -1), std::invalid_argument);
+    EXPECT_THROW(MWWorld::Game::updateEnvironmentalFire(world, std::numeric_limits<float>::quiet_NaN()), std::invalid_argument);
+    MWWorld::Game::updateEnvironmentalFire(world, 0);
+    EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).serializeBinary(), before);
+    MWWorld::Game::updateEnvironmentalFire(world, .25f);
     EXPECT_NEAR(service.getPlayerValue(8), health - 1.5f, .001f);
     ASSERT_TRUE(fixture.pending());
     EXPECT_FLOAT_EQ(fixture.pending()->mElapsed, .25f);
-    world.updateOblivionEnvironmentalFire(20); // Only the remaining 1.75 seconds are charged.
+    MWWorld::Game::updateEnvironmentalFire(world, 20); // Only the remaining 1.75 seconds are charged.
     EXPECT_NEAR(service.getPlayerValue(8), health - 12, .001f);
     EXPECT_FALSE(fixture.pending());
-    world.updateOblivionEnvironmentalFire(20);
+    MWWorld::Game::updateEnvironmentalFire(world, 20);
     EXPECT_NEAR(service.getPlayerValue(8), health - 12, .001f);
     EXPECT_FLOAT_EQ(service.getPlayerValue(9), magicka);
-    EXPECT_TRUE(world.captureOblivionRuntimeState().mNativeSpellCasts.empty());
-    EXPECT_FALSE(world.castOblivionEnvironmentalFire(world.getPlayerPtr(), fixture.mSpellKey,
+    EXPECT_TRUE(MWWorld::Game::captureRuntimeState(world).mNativeSpellCasts.empty());
+    EXPECT_FALSE(MWWorld::Game::castEnvironmentalFire(world, world.getPlayerPtr(), fixture.mSpellKey,
         ESM::FormKey::dynamic("player", 1)));
 }
 
@@ -214,15 +215,15 @@ TEST(OblivionWorldTest, ScriptedImmolationStoresTimedFireOnTheCastingNpc)
     effect.mDuration = 15;
     store.getWritable<ESM4::Spell>().insertStatic(spell, spellKey);
 
-    ASSERT_TRUE(world.castOblivionScriptedUtilitySpell(actor, spellKey, actor));
-    const auto state = world.captureOblivionRuntimeState();
+    ASSERT_TRUE(MWWorld::Game::castScriptedUtilitySpell(world, actor, spellKey, actor));
+    const auto state = MWWorld::Game::captureRuntimeState(world);
     const auto owner = std::ranges::find(state.mReferences, caster, &ESM4::RuntimeReferenceState::mKey);
     ASSERT_NE(owner, state.mReferences.end());
     const auto fire = MWWorld::readOblivionEnvironmentalFire(*owner);
     ASSERT_TRUE(fire);
     const MWWorld::OblivionEnvironmentalFire expected{spellKey, 10000.f, 15.f, 0.f, {{caster, {0.5f, 0.f}}}};
     EXPECT_EQ(*fire, expected);
-    EXPECT_NO_THROW(world.validateOblivionEnvironmentalFire(state));
+    EXPECT_NO_THROW(MWWorld::Game::validateEnvironmentalFire(world, state));
 }
 
 TEST(OblivionWorldTest, EnvironmentalFireRecastReplacesItsSourceAndRespectsResistanceAndGodMode)
@@ -232,23 +233,23 @@ TEST(OblivionWorldTest, EnvironmentalFireRecastReplacesItsSourceAndRespectsResis
         EnvironmentalFireFixture fixture;
         auto& world = fixture.mWorld;
         auto& service = *MWMechanics::combatService(world);
-        ASSERT_TRUE(world.executeOblivionActorValueCommand(world.getPlayerPtr(), 61, ESM4::ActorValueCommand::Set,
+        ASSERT_TRUE(MWWorld::Game::executeActorValueCommand(world, world.getPlayerPtr(), 61, ESM4::ActorValueCommand::Set,
             ESM4::ActorValueCommandSource::Script, fireResistance));
-        ASSERT_TRUE(world.executeOblivionActorValueCommand(world.getPlayerPtr(), 64, ESM4::ActorValueCommand::Set,
+        ASSERT_TRUE(MWWorld::Game::executeActorValueCommand(world, world.getPlayerPtr(), 64, ESM4::ActorValueCommand::Set,
             ESM4::ActorValueCommandSource::Script, 50));
         const auto health = service.getPlayerValue(8);
         ASSERT_TRUE(fixture.cast());
-        world.updateOblivionEnvironmentalFire(.5f);
+        MWWorld::Game::updateEnvironmentalFire(world, .5f);
         ASSERT_TRUE(fixture.cast());
         ASSERT_TRUE(fixture.pending());
         EXPECT_FLOAT_EQ(fixture.pending()->mElapsed, 0);
-        world.updateOblivionEnvironmentalFire(2);
+        MWWorld::Game::updateEnvironmentalFire(world, 2);
         EXPECT_NEAR(service.getPlayerValue(8), health - 15 * std::max(0.f, 1.f - fireResistance / 100.f) * .5f, .001f);
         EXPECT_FALSE(fixture.pending());
         ASSERT_TRUE(world.toggleGodMode());
         ASSERT_TRUE(fixture.cast());
         const auto protectedHealth = service.getPlayerValue(8);
-        world.updateOblivionEnvironmentalFire(2);
+        MWWorld::Game::updateEnvironmentalFire(world, 2);
         EXPECT_FLOAT_EQ(service.getPlayerValue(8), protectedHealth);
         EXPECT_FALSE(fixture.pending());
         EXPECT_FALSE(world.toggleGodMode());
@@ -262,17 +263,17 @@ TEST(OblivionWorldTest, EnvironmentalFirePendingSaveResumesOnlyRemainingDamageAn
     auto& service = *MWMechanics::combatService(world);
     const auto health = service.getPlayerValue(8);
     ASSERT_TRUE(fixture.cast());
-    world.updateOblivionEnvironmentalFire(.5f);
-    const auto saved = ESM4::RuntimeState::deserializeBinary(world.captureOblivionRuntimeState().serializeBinary());
-    ASSERT_NO_THROW(world.validateOblivionSaveState(saved));
-    world.updateOblivionEnvironmentalFire(2);
+    MWWorld::Game::updateEnvironmentalFire(world, .5f);
+    const auto saved = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
+    ASSERT_NO_THROW(MWWorld::Game::validateSaveState(world, saved));
+    MWWorld::Game::updateEnvironmentalFire(world, 2);
     EXPECT_NEAR(service.getPlayerValue(8), health - 12, .001f);
     readNativeSnapshot(fixture, saved);
-    ASSERT_NO_THROW(world.applyOblivionRuntimeState());
+    ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
     EXPECT_NEAR(service.getPlayerValue(8), health - 3, .001f);
     ASSERT_TRUE(fixture.pending());
     EXPECT_FLOAT_EQ(fixture.pending()->mElapsed, .5f);
-    world.updateOblivionEnvironmentalFire(2);
+    MWWorld::Game::updateEnvironmentalFire(world, 2);
     EXPECT_NEAR(service.getPlayerValue(8), health - 12, .001f);
     EXPECT_FALSE(fixture.pending());
     for (const auto& field : {"native.fire.elapsed", "native.fire.spell", "native.fire.duration"})
@@ -282,12 +283,12 @@ TEST(OblivionWorldTest, EnvironmentalFirePendingSaveResumesOnlyRemainingDamageAn
             [&](const auto& reference) { return reference.mKey == fixture.mSourceKey; });
         ASSERT_NE(owner, invalid.mReferences.end());
         owner->mCustomState.erase(field);
-        EXPECT_THROW(world.validateOblivionSaveState(invalid), std::invalid_argument);
+        EXPECT_THROW(MWWorld::Game::validateSaveState(world, invalid), std::invalid_argument);
     }
     auto changed = *world.getStore().get<ESM4::Spell>().search(fixture.mSpellKey);
     changed.mEffects.front().mMagnitude = 7;
     world.getStore().getWritable<ESM4::Spell>().insertStatic(changed, fixture.mSpellKey);
-    EXPECT_THROW(world.validateOblivionSaveState(saved), std::invalid_argument);
+    EXPECT_THROW(MWWorld::Game::validateSaveState(world, saved), std::invalid_argument);
 }
 
 TEST(OblivionWorldTest, EnvironmentalDamageFlightRestoresItsActivatorAndWinningSpell)
@@ -326,7 +327,7 @@ TEST(OblivionWorldTest, EnvironmentalDamageFlightRestoresItsActivatorAndWinningS
         effect.mDuration = 0;
         store.getWritable<ESM4::Spell>().insertStatic(spell, fixture.mSpellKey);
 
-        auto save = world.captureOblivionRuntimeState();
+        auto save = MWWorld::Game::captureRuntimeState(world);
         ESM4::MagicProjectileState flight;
         flight.mCaster = fixture.mSourceKey;
         flight.mSource = fixture.mSpellKey;
@@ -339,16 +340,16 @@ TEST(OblivionWorldTest, EnvironmentalDamageFlightRestoresItsActivatorAndWinningS
         save.mNativeMagicProjectiles.emplace(1, flight);
         save.mNextMagicProjectile = 2;
         const auto restored = ESM4::RuntimeState::deserializeBinary(save.serializeBinary());
-        EXPECT_NO_THROW(world.validateOblivionSaveState(restored));
+        EXPECT_NO_THROW(MWWorld::Game::validateSaveState(world, restored));
 
         ++save.mNativeMagicProjectiles.at(1).mMagnitude;
-        EXPECT_THROW(world.validateOblivionSaveState(save), std::invalid_argument);
+        EXPECT_THROW(MWWorld::Game::validateSaveState(world, save), std::invalid_argument);
 
         if (area)
         {
             effect.mArea = 0;
             store.getWritable<ESM4::Spell>().insertStatic(spell, fixture.mSpellKey);
-            EXPECT_THROW(world.validateOblivionSaveState(restored), std::invalid_argument);
+            EXPECT_THROW(MWWorld::Game::validateSaveState(world, restored), std::invalid_argument);
         }
     }
 }
@@ -361,13 +362,13 @@ TEST(OblivionWorldTest, EnvironmentalFireLethalTickKeepsEnvironmentalDeathOwners
     const auto settings = MWWorld::resolveOblivionPlayerDynamicBaseSettings(world.getStore());
     service.changePlayerHealth(world.getPlayer(), 5 - service.getPlayerValue(8), {}, false, {}, settings);
     ASSERT_TRUE(fixture.cast());
-    world.updateOblivionEnvironmentalFire(1);
+    MWWorld::Game::updateEnvironmentalFire(world, 1);
     const auto* life = service.findActorLife(ESM::FormKey::dynamic("player", 1));
     ASSERT_NE(life, nullptr);
     EXPECT_EQ(life->mPhase, ESM4::ActorLifePhase::Dead);
     EXPECT_TRUE(life->mKiller.isNull());
     EXPECT_FALSE(fixture.pending());
-    const auto saved = world.captureOblivionRuntimeState().serializeBinary();
-    world.updateOblivionEnvironmentalFire(10);
-    EXPECT_EQ(world.captureOblivionRuntimeState().serializeBinary(), saved);
+    const auto saved = MWWorld::Game::captureRuntimeState(world).serializeBinary();
+    MWWorld::Game::updateEnvironmentalFire(world, 10);
+    EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).serializeBinary(), saved);
 }

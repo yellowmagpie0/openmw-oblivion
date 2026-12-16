@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include "../ui/windows.hpp"
 #include "../world/inventory.hpp"
 #include "../mechanics/services.hpp"
@@ -83,12 +84,12 @@ namespace Oblivion
         {
             auto& world = currentWorld();
             if (ptr.getType() == ESM::REC_BOOK)
-                return world.oblivionBookWeight(*ptr.get<ESM::Book>()->mBase);
+                return MWWorld::Game::bookWeight(world, *ptr.get<ESM::Book>()->mBase);
             if (ptr.getType() == ESM::REC_MISC)
             {
                 const auto& item = *ptr.get<ESM::Miscellaneous>()->mBase;
                 if (item.mData.mFlags & ESM::Miscellaneous::Key)
-                    return world.oblivionKeyWeight(item);
+                    return MWWorld::Game::keyWeight(world, item);
             }
             return MWWorld::oblivionQuestItemWeight(world, id, base);
         }
@@ -133,9 +134,9 @@ namespace Oblivion
             .mHorizontalPageBreak = true,
             .mRead = [](const MWWorld::Ptr& player, const MWWorld::Ptr& book) {
                 auto& world = currentWorld();
-                world.readOblivionSkillBook(book);
+                MWWorld::Game::readSkillBook(world, book);
                 if (book.getContainerStore() == &player.getClass().getContainerStore(player))
-                    world.notifyOblivionItemEquipped(player, book);
+                    MWWorld::Game::notifyItemEquipped(world, player, book);
             },
             .mTake = [](const MWWorld::Ptr& player, const MWWorld::Ptr& book) {
                 MWWorld::OblivionInteractionAction take(book, MWWorld::OblivionInteractionKind::TakeBook);

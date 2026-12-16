@@ -897,7 +897,7 @@ namespace MWWorld
             }
         }
         if (mRuntime)
-            (this->*mRuntime->mEnabledChanged)(reference.getCellRef().getFormKey(), true);
+            mRuntime->mEnabledChanged(*this, reference.getCellRef().getFormKey(), true);
     }
 
     void World::removeContainerScripts(const Ptr& reference)
@@ -940,7 +940,7 @@ namespace MWWorld
             mWorldScene->addPostponedPhysicsObjects();
         }
         if (mRuntime)
-            (this->*mRuntime->mEnabledChanged)(reference.getCellRef().getFormKey(), false);
+            mRuntime->mEnabledChanged(*this, reference.getCellRef().getFormKey(), false);
     }
 
     void World::advanceTime(double hours, bool incremental)
@@ -1636,7 +1636,7 @@ namespace MWWorld
     void World::updateAnimatedCollisionShape(const Ptr& ptr)
     {
         if (mRuntime)
-            (this->*mRuntime->mUpdateCollisionShape)(ptr);
+            mRuntime->mUpdateCollisionShape(*this, ptr);
         mPhysics->updateAnimatedCollisionShape(ptr);
     }
 
@@ -2841,7 +2841,7 @@ namespace MWWorld
     {
         if (mRuntime)
         {
-            const Ptr chest = (this->*mRuntime->mMerchantContainer)(owner);
+            const Ptr chest = mRuntime->mMerchantContainer(*this, owner);
             if (!chest.isEmpty()) out.push_back(chest);
             return;
         }

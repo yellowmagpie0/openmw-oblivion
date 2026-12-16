@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "../scripts/oblivionscriptmanager.hpp"
 #include "oblivionai.hpp"
@@ -340,7 +341,7 @@ namespace MWMechanics
         {
             deltas.mDisarms.push_back({victim, *targetRight});
         }
-        if (!nativeWorld->prepareOblivionStaggerReaction(actionId, victim, deltas)) return std::nullopt;
+        if (!MWWorld::Game::prepareStaggerReaction(*nativeWorld, actionId, victim, deltas)) return std::nullopt;
         return deltas;
     }
 
@@ -554,13 +555,13 @@ namespace MWMechanics
                 const auto* targetLife = combat->findActorLife(target);
                 if (sourceLife && targetLife && sourceLife->mPhase == ESM4::ActorLifePhase::Alive
                     && targetLife->mPhase == ESM4::ActorLifePhase::Alive
-                    && !world.hasOblivionCombatController(target).value_or(false)
+                    && !MWWorld::Game::hasCombatController(world, target).value_or(false)
                     && combat->getNonPlayerIntegerValue(victim, 34) > 0)
                 {
                     // An idle defender needs a controller before OnHit so an
                     // authored StopCombat or redirect can override provocation.
-                    provokedIdleCreature = world.executeOblivionStartCombat(victim, attacker)
-                        && world.isOblivionCombatTarget(target, source).value_or(false);
+                    provokedIdleCreature = MWWorld::Game::executeStartCombat(world, victim, attacker)
+                        && MWWorld::Game::isCombatTarget(world, target, source).value_or(false);
                     if (provokedIdleCreature)
                         Log(Debug::Info) << "M15 idle Creature provoked: actor=" << target.serialize()
                                          << " target=" << source.serialize();
@@ -592,18 +593,18 @@ namespace MWMechanics
             // Original 5FE6F7 skips the friendly-hit escalation threshold for
             // a scripted IgnoreFriendlyHits receiver with a current controller.
             const bool playerIntervened = attacker == world.getPlayerPtr()
-                && world.hasOblivionCombatController(target).value_or(false)
+                && MWWorld::Game::hasCombatController(world, target).value_or(false)
                 && (victim.getType() != ESM::REC_NPC_4
-                    || !world.getOblivionIgnoreFriendlyHits(target).value_or(false));
+                    || !MWWorld::Game::getIgnoreFriendlyHits(world, target).value_or(false));
             if (!sourceLife || !targetLife || sourceLife->mPhase != ESM4::ActorLifePhase::Alive
                 || targetLife->mPhase != ESM4::ActorLifePhase::Alive
-                || !(world.isOblivionCombatTarget(source, target).value_or(false)
+                || !(MWWorld::Game::isCombatTarget(world, source, target).value_or(false)
                     || playerIntervened)
-                || world.isOblivionCombatTarget(target, source).value_or(false)
+                || MWWorld::Game::isCombatTarget(world, target, source).value_or(false)
                 || combat->getNonPlayerIntegerValue(victim, 34) <= 0) // Confidence: do not force a coward to fight.
                 return;
-            if (world.executeOblivionStartCombat(victim, attacker)
-                && world.isOblivionCombatTarget(target, source).value_or(false))
+            if (MWWorld::Game::executeStartCombat(world, victim, attacker)
+                && MWWorld::Game::isCombatTarget(world, target, source).value_or(false))
                 Log(Debug::Info) << "M15 hostile-hit combat response: actor=" << target.serialize()
                                  << " target=" << source.serialize();
         }
@@ -659,7 +660,7 @@ namespace MWMechanics
                         (shield->mGeneralFlags & ESM4::Armor::TES4_HeavyArmor) ? 1 : 0});
                 }
             }
-            auto prepared = nativeWorld->prepareOblivionPhysicalContact(actionId, attacker, *contact, *deltas);
+            auto prepared = MWWorld::Game::preparePhysicalContact(*nativeWorld, actionId, attacker, *contact, *deltas);
             if (!prepared || !prepared->commit()) return std::nullopt;
             result.mRandomDraws = prepared->randomDraws();
             dispatchCommittedMeleeHit(*nativeWorld, attacker, *contact, {});
@@ -808,7 +809,7 @@ namespace MWMechanics
                         break;
                     }
             const OblivionPhysicalContactDeltas immune{-cost, 0};
-            auto prepared = nativeWorld->prepareOblivionPhysicalContact(actionId, attacker, *contact, immune);
+            auto prepared = MWWorld::Game::preparePhysicalContact(*nativeWorld, actionId, attacker, *contact, immune);
             if (!prepared || !prepared->commit()) return std::nullopt;
             result.mHitSounds = std::array<std::string_view, 3>{};
             const auto victim = *contact == playerContact ? ESM::FormKey::dynamic("player", 1)
@@ -873,7 +874,7 @@ namespace MWMechanics
         const bool phased = !contact->isEmpty() && deltas.mOrdinaryHitArguments
             && (generalHitBlock || directionalPowerPair || (attacker != playerContact && attacker.getType() == ESM::REC_NPC_4
                     && *contact == playerContact)
-                || nativeWorld->supportsOblivionEnemyHitNotification(attacker, *contact));
+                || MWWorld::Game::supportsEnemyHitNotification(*nativeWorld, attacker, *contact));
         // Original600528 blocked dispatch bypasses5FFF99's general-hit force,
         // including its advanced unarmed zero-absorption route.
         if (!phased && !contact->isEmpty() && (contact->getType() == ESM::REC_NPC_4 || contact->getType() == ESM::REC_CREA4)
@@ -922,9 +923,9 @@ namespace MWMechanics
         const auto finishCommittedContact = [&] {
             // Train after the strike is consumed, before an OnHit callback can
             // save or change actors. Rejected contacts and misses grant no use.
-            if (trainedSkill >= 0) nativeWorld->useOblivionPlayerSkill(trainedSkill, 0);
-            if (trainedBlock) nativeWorld->useOblivionPlayerSkill(15, 0);
-            if (trainedArmor >= 0) nativeWorld->useOblivionPlayerSkill(trainedArmor, 0);
+            if (trainedSkill >= 0) MWWorld::Game::usePlayerSkill(*nativeWorld, trainedSkill, 0);
+            if (trainedBlock) MWWorld::Game::usePlayerSkill(*nativeWorld, 15, 0);
+            if (trainedArmor >= 0) MWWorld::Game::usePlayerSkill(*nativeWorld, trainedArmor, 0);
             if (instantWeaponEffect)
                 if (auto* scripts = MWWorld::scriptHost(*nativeWorld))
                     scripts->dispatchInstantWeaponEffect(*instantWeaponEffect, *contact, attacker);
@@ -955,7 +956,7 @@ namespace MWMechanics
         };
         if (phased)
         {
-            const auto draws = nativeWorld->commitOblivionPlayerNpcHit(actionId, attacker, *contact, deltas, [&] {
+            const auto draws = MWWorld::Game::commitPlayerNpcHit(*nativeWorld, actionId, attacker, *contact, deltas, [&] {
                 emitOblivionMeleeHitSounds(world, actionId, attacker, result);
                 result.mHitSoundsEmitted = true;
             });
@@ -968,7 +969,7 @@ namespace MWMechanics
             dispatchCommittedMeleeHit(*nativeWorld, attacker, *contact, strikeWeapon);
             return result;
         }
-        auto prepared = nativeWorld->prepareOblivionPhysicalContact(
+        auto prepared = MWWorld::Game::preparePhysicalContact(*nativeWorld,
             actionId, attacker, *contact, deltas, blockHit, attackerRecoil);
         if (!prepared || !prepared->commit())
             return std::nullopt;
@@ -1256,7 +1257,7 @@ namespace MWMechanics
             const auto skill = player ? service.getPlayerBaseValue(sneakSkill)
                 : service.getNonPlayerBaseValue(attackerKey, sneakSkill, world.getStore());
             return ESM4::sneakAttack({skill, weaponType, *detection.mSignedAwareness, true, true,
-                world.isSwimming(attacker), world.isOblivionCombatTarget(victimKey, attackerKey).value_or(false)},
+                world.isSwimming(attacker), MWWorld::Game::isCombatTarget(world, victimKey, attackerKey).value_or(false)},
                 ESM4::buildSneakAttackSettings(settings), ESM4::buildCombatMasterySettings(settings));
         }
 

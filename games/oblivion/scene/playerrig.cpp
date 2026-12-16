@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/scene/attachments.hpp>
 #include <games/oblivion/scene/heldarrow.hpp>
 #include "rules.hpp"
@@ -443,8 +444,7 @@ namespace MWRender
         if (mView.mPtr == MWMechanics::getPlayer())
         {
             if (!mView.mPassivePlayback)
-                static_cast<MWWorld::World*>(static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()))
-                    ->oblivionPlayerEquipmentChanged();
+                MWWorld::Game::playerEquipmentChanged(*static_cast<MWWorld::World*>(static_cast<MWBase::World*>(MWBase::Environment::get().getWorld())));
             refreshOblivionPlayerParts();
         }
     }

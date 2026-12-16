@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
@@ -192,7 +193,7 @@ namespace MWMechanics
         bool targetsPlayerBase(const MWWorld::World& world, const ESM4::PackageTarget& target)
         {
             return target.mKind == ESM4::PackageTargetKind::ObjectId && !target.mReferenceKey.isNull()
-                && world.getOblivionReferenceBaseKey(ESM::FormKey::dynamic("player", 1)) == target.mReferenceKey;
+                && MWWorld::Game::getReferenceBaseKey(world, ESM::FormKey::dynamic("player", 1)) == target.mReferenceKey;
         }
 
         float findTargetRange(const ESM4::AIPackage& package, const MWWorld::Ptr& target)
@@ -566,8 +567,8 @@ namespace MWMechanics
         {
             // Original4F67E0: self minus the explicit second actor; either
             // missing membership (-1) leaves the initialized zero result.
-            const auto first = world.getOblivionFactionRank(actor, faction);
-            const auto second = world.getOblivionFactionRank(ESM4::runtimeReferenceKey(other), faction);
+            const auto first = MWWorld::Game::getFactionRank(world, actor, faction);
+            const auto second = MWWorld::Game::getFactionRank(world, ESM4::runtimeReferenceKey(other), faction);
             return first == -1 || second == -1 ? 0 : int(first) - int(second);
         }
 
@@ -1886,7 +1887,7 @@ namespace MWMechanics
                     return ESM4::ConditionValue::unsupported();
                 try
                 {
-                    if (const auto native = mWorld.getOblivionScriptActorValue(
+                    if (const auto native = MWWorld::Game::getScriptActorValue(mWorld,
                             subjectKey, static_cast<std::uint8_t>(parameter.mNumber), false))
                         return value(*native);
                 }
@@ -2078,7 +2079,7 @@ namespace MWMechanics
             }
             if (function == "GetIgnoreFriendlyHits")
             {
-                const auto ignored = mWorld.getOblivionIgnoreFriendlyHits(subjectKey);
+                const auto ignored = MWWorld::Game::getIgnoreFriendlyHits(mWorld, subjectKey);
                 return ignored ? value(*ignored ? 1.0 : 0.0) : ESM4::ConditionValue::missing();
             }
             if (function == "GetIsInSameCell")
@@ -2089,17 +2090,17 @@ namespace MWMechanics
             }
             if (function == "GetFriendHit")
             {
-                const auto hits = mWorld.getOblivionFriendHit(subjectKey, comparisonKey);
+                const auto hits = MWWorld::Game::getFriendHit(mWorld, subjectKey, comparisonKey);
                 return hits ? value(*hits) : ESM4::ConditionValue::missing();
             }
             if (function == "GetDisposition")
             {
-                const auto disposition = mWorld.getOblivionScriptDisposition(subjectKey, comparisonKey);
+                const auto disposition = MWWorld::Game::getScriptDisposition(mWorld, subjectKey, comparisonKey);
                 return disposition ? value(*disposition) : ESM4::ConditionValue::missing();
             }
             if (function == "GetIsID")
             {
-                const auto base = mWorld.getOblivionReferenceBaseKey(subjectKey);
+                const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, subjectKey);
                 return value(base && !parameterKey.isNull() && *base == parameterKey ? 1.0 : 0.0);
             }
             if (function == "IsTrespassing")
@@ -2151,7 +2152,7 @@ namespace MWMechanics
             {
                 try
                 {
-                    if (const auto native = mWorld.getOblivionVampire(subjectKey))
+                    if (const auto native = MWWorld::Game::getVampire(mWorld, subjectKey))
                         return value(*native ? 1.0 : 0.0);
                 }
                 catch (const std::invalid_argument&)
@@ -2189,7 +2190,7 @@ namespace MWMechanics
                 return value(0.0);
             }
             if (function == "GetDisabled")
-                return value(mWorld.getOblivionReferenceEnabled(subjectKey, mLowProcessReferenceIndex).value_or(true)
+                return value(MWWorld::Game::getReferenceEnabled(mWorld, subjectKey, mLowProcessReferenceIndex).value_or(true)
                     ? 0.0 : 1.0);
             if (function == "GetCrime")
             {
@@ -2326,11 +2327,11 @@ namespace MWMechanics
                 try
                 {
                     const auto key = subjectKey;
-                    const auto result = function == "IsLeftUp" ? mWorld.getOblivionScriptIsLeftUp(key)
-                        : function == "IsFacingUp" ? mWorld.getOblivionScriptIsFacingUp(key)
-                        : function == "IsWeaponOut" ? mWorld.getOblivionScriptIsWeaponOut(key)
-                        : function == "GetWeaponAnimType" ? mWorld.getOblivionScriptWeaponAnimationType(key)
-                        : mWorld.getOblivionScriptKnockedState(key);
+                    const auto result = function == "IsLeftUp" ? MWWorld::Game::getScriptIsLeftUp(mWorld, key)
+                        : function == "IsFacingUp" ? MWWorld::Game::getScriptIsFacingUp(mWorld, key)
+                        : function == "IsWeaponOut" ? MWWorld::Game::getScriptIsWeaponOut(mWorld, key)
+                        : function == "GetWeaponAnimType" ? MWWorld::Game::getScriptWeaponAnimationType(mWorld, key)
+                        : MWWorld::Game::getScriptKnockedState(mWorld, key);
                     return value(result.value_or(0.0));
                 }
                 catch (const std::invalid_argument&) { return ESM4::ConditionValue::unsupported(); }
@@ -2338,7 +2339,7 @@ namespace MWMechanics
             if (function == "GetNoRumors")
                 return value(MWWorld::scriptHost(mWorld) && MWWorld::scriptHost(mWorld)->hasNoRumors(subjectKey));
             if (function == "GetIsAlerted")
-                return value(mWorld.getOblivionAlerted(subjectKey) ? 1.0 : 0.0);
+                return value(MWWorld::Game::getAlerted(mWorld, subjectKey) ? 1.0 : 0.0);
             if (function == "GetDead" || function == "GetAttacked")
             {
                 if (const MWWorld::Ptr loaded = loadedPtrFor(subjectKey); !loaded.isEmpty())
@@ -2357,7 +2358,7 @@ namespace MWMechanics
                 || function == "GetSleeping" || function == "GetSitting")
             {
                 const ESM4::RuntimeActorAiState* ai = subjectState();
-                const bool controller = mWorld.hasOblivionBaseCombatPackage(subjectKey).value_or(false);
+                const bool controller = MWWorld::Game::hasBaseCombatPackage(mWorld, subjectKey).value_or(false);
                 if (function == "GetCurrentAIPackage")
                     return value(ESM4::nativeRuntimeCurrentAiPackage(
                         ai ? ai->mPackageType : ESM4::AIPackageType::Unknown, controller));
@@ -2370,20 +2371,20 @@ namespace MWMechanics
                 if (function == "GetUnconscious")
                     return value(MWWorld::scriptHost(mWorld) && MWWorld::scriptHost(mWorld)->isUnconscious(subjectKey));
                 if (function == "GetSitting")
-                    return value(mWorld.getOblivionSitting(subjectKey, loadedPtrFor(subjectKey)));
+                    return value(MWWorld::Game::getSitting(mWorld, subjectKey, loadedPtrFor(subjectKey)));
                 if (function == "GetSleeping")
-                    return value(mWorld.getOblivionSleeping(subjectKey, loadedPtrFor(subjectKey)));
+                    return value(MWWorld::Game::getSleeping(mWorld, subjectKey, loadedPtrFor(subjectKey)));
                 return value(ai != nullptr && !ai->mMount.isNull());
             }
             if (function == "GetFactionRank")
-                return value(mWorld.getOblivionFactionRank(subjectKey, parameterKey));
+                return value(MWWorld::Game::getFactionRank(mWorld, subjectKey, parameterKey));
             if (function == "GetFactionRankDifference")
                 return value(nativeFactionRankDifference(mWorld, subjectKey, parameterKey,
                     condition.mParameter2.mReferenceKey));
             if (function == "GetInFaction" || function == "GetPCInFaction")
             {
                 const auto member = function == "GetPCInFaction" ? ESM::FormKey::dynamic("player", 1) : subjectKey;
-                return value(mWorld.isInOblivionFaction(member, parameterKey));
+                return value(MWWorld::Game::isInFaction(mWorld, member, parameterKey));
             }
             if (function == "GetDeadCount")
             {
@@ -2407,7 +2408,7 @@ namespace MWMechanics
             }
             if (function == "IsInCombat")
             {
-                return value(mWorld.isOblivionInCombat(subjectKey).value_or(false) ? 1.0 : 0.0);
+                return value(MWWorld::Game::isInCombat(mWorld, subjectKey).value_or(false) ? 1.0 : 0.0);
             }
             if (function == "IsRaining" || function == "IsSnowing" || function == "IsPleasant")
             {
@@ -2426,7 +2427,7 @@ namespace MWMechanics
                 return value(staticIsEquipped(parameterKey) ? 1.0 : 0.0);
             }
             if (const auto flag = ESM4::playerFactionConditionFlag(function))
-                return value((mWorld.getOblivionPlayerFactionFlags(parameterKey).value_or(0)
+                return value((MWWorld::Game::getPlayerFactionFlags(mWorld, parameterKey).value_or(0)
                     & static_cast<std::uint8_t>(*flag)) != 0 ? 1.0 : 0.0);
             if (function == "IsSpellTarget")
             {
@@ -2457,7 +2458,7 @@ namespace MWMechanics
                     : mWorld.mStore.search<ESM4::Cell>(parameterKey);
                 const std::optional<ESM::FormId> factionId = resolver.toFormId(factionKey);
                 return value(cell != nullptr && factionId && subjectLocation->mCell == parameterKey
-                        && mWorld.getOblivionCellOwner(*cell) == *factionId
+                        && MWWorld::Game::getCellOwner(mWorld, *cell) == *factionId
                     ? 1.0
                     : 0.0);
             }
@@ -2793,7 +2794,7 @@ namespace MWMechanics
                     case 143:
                     {
                         const auto* current = state(actor);
-                        const bool controller = mWorld.hasOblivionBaseCombatPackage(actorKey(actor)).value_or(false);
+                        const bool controller = MWWorld::Game::hasBaseCombatPackage(mWorld, actorKey(actor)).value_or(false);
                         std::optional<ESM4::NativePackageQueryView> selected;
                         if (current && (!current->mPackage.isNull() || !current->mScriptPackage.isNull()))
                         {
@@ -2813,7 +2814,7 @@ namespace MWMechanics
                             {
                                 // Combat suspends the escort. Otherwise use the same
                                 // distance and door-side check that stops its movement.
-                                return value(!mWorld.hasOblivionCombatController(current->mActor).value_or(false)
+                                return value(!MWWorld::Game::hasCombatController(mWorld, current->mActor).value_or(false)
                                     && (isPackageWaiting(current->mPackage)
                                         || waitsForEscortedPlayer(*current, *record,
                                             actor.getRefData().getPosition().asVec3())));
@@ -3039,7 +3040,7 @@ namespace MWMechanics
                         return *projected;
                 try
                 {
-                    if (const auto native = mWorld.getOblivionScriptActorValue(
+                    if (const auto native = MWWorld::Game::getScriptActorValue(mWorld,
                             actorKey(subjectPtr), static_cast<std::uint8_t>(parameter.mNumber), false))
                         return value(*native);
                 }
@@ -3093,31 +3094,31 @@ namespace MWMechanics
             }
             if (function == "GetIgnoreFriendlyHits")
             {
-                const auto ignored = mWorld.getOblivionIgnoreFriendlyHits(actorKey(subjectPtr));
+                const auto ignored = MWWorld::Game::getIgnoreFriendlyHits(mWorld, actorKey(subjectPtr));
                 return ignored ? value(*ignored ? 1.0 : 0.0) : ESM4::ConditionValue::missing();
             }
             if (function == "GetFriendHit")
             {
                 const auto comparison = parameterKey.isNull()
                     ? actorKey(subject == ESM4::ConditionSubject::Target ? actor : target) : parameterKey;
-                const auto hits = mWorld.getOblivionFriendHit(actorKey(subjectPtr), comparison);
+                const auto hits = MWWorld::Game::getFriendHit(mWorld, actorKey(subjectPtr), comparison);
                 return hits ? value(*hits) : ESM4::ConditionValue::missing();
             }
             if (function == "GetIsInSameCell")
                 return value(sameCell() ? 1.0 : 0.0);
             if (function == "GetDisabled")
-                return value(mWorld.getOblivionReferenceEnabled(actorKey(subjectPtr)).value_or(true) ? 0.0 : 1.0);
+                return value(MWWorld::Game::getReferenceEnabled(mWorld, actorKey(subjectPtr)).value_or(true) ? 0.0 : 1.0);
             if (function == "GetKnockedState" || function == "IsLeftUp" || function == "IsFacingUp"
                 || function == "IsWeaponOut" || function == "GetWeaponAnimType")
             {
                 try
                 {
                     const auto key = actorKey(subjectPtr);
-                    const auto result = function == "IsLeftUp" ? mWorld.getOblivionScriptIsLeftUp(key)
-                        : function == "IsFacingUp" ? mWorld.getOblivionScriptIsFacingUp(key)
-                        : function == "IsWeaponOut" ? mWorld.getOblivionScriptIsWeaponOut(key)
-                        : function == "GetWeaponAnimType" ? mWorld.getOblivionScriptWeaponAnimationType(key)
-                        : mWorld.getOblivionScriptKnockedState(key);
+                    const auto result = function == "IsLeftUp" ? MWWorld::Game::getScriptIsLeftUp(mWorld, key)
+                        : function == "IsFacingUp" ? MWWorld::Game::getScriptIsFacingUp(mWorld, key)
+                        : function == "IsWeaponOut" ? MWWorld::Game::getScriptIsWeaponOut(mWorld, key)
+                        : function == "GetWeaponAnimType" ? MWWorld::Game::getScriptWeaponAnimationType(mWorld, key)
+                        : MWWorld::Game::getScriptKnockedState(mWorld, key);
                     return value(result.value_or(0.0));
                 }
                 catch (const std::invalid_argument&) { return ESM4::ConditionValue::unsupported(); }
@@ -3205,12 +3206,12 @@ namespace MWMechanics
                 return value(subjectPtr.getClass().getArmorRating(subjectPtr, false));
             if (function == "GetCurrentAIPackage")
                 return value(ESM4::nativeRuntimeCurrentAiPackage(currentAi.mPackageType,
-                    mWorld.hasOblivionBaseCombatPackage(actorKey(subjectPtr)).value_or(false)));
+                    MWWorld::Game::hasBaseCombatPackage(mWorld, actorKey(subjectPtr)).value_or(false)));
             if (function == "GetCurrentAIProcedure")
-                return value(mWorld.hasOblivionBaseCombatPackage(actorKey(subjectPtr)).value_or(false)
+                return value(MWWorld::Game::hasBaseCombatPackage(mWorld, actorKey(subjectPtr)).value_or(false)
                         ? 13.0 : static_cast<double>(currentAi.mProcedure));
             if (function == "GetIsCurrentPackage")
-                return value(!mWorld.hasOblivionBaseCombatPackage(actorKey(subjectPtr)).value_or(false)
+                return value(!MWWorld::Game::hasBaseCombatPackage(mWorld, actorKey(subjectPtr)).value_or(false)
                     && !parameterKey.isNull() && currentAi.mPackage == parameterKey ? 1.0 : 0.0);
             if (function == "GetDetectionLevel")
             {
@@ -3227,16 +3228,16 @@ namespace MWMechanics
                 return value(ESM4::nativeGetDetected(detection(subjectPtr, comparison)) ? 1.0 : 0.0);
             }
             if (function == "GetSleeping")
-                return value(mWorld.getOblivionSleeping(actorKey(subjectPtr), subjectPtr));
+                return value(MWWorld::Game::getSleeping(mWorld, actorKey(subjectPtr), subjectPtr));
             if (function == "GetAttacked")
                 return value(nativeStats().getAttacked() ? 1.0 : 0.0);
             if (function == "GetFactionRank")
-                return value(mWorld.getOblivionFactionRank(subjectKey, parameterKey));
+                return value(MWWorld::Game::getFactionRank(mWorld, subjectKey, parameterKey));
             if (function == "GetFactionRankDifference")
                 return value(nativeFactionRankDifference(mWorld, subjectKey, parameterKey,
                     condition.mParameter2.mReferenceKey));
             if (function == "GetInFaction")
-                return value(mWorld.isInOblivionFaction(subjectKey, parameterKey));
+                return value(MWWorld::Game::isInFaction(mWorld, subjectKey, parameterKey));
             if (function == "GetPCMiscStat")
             {
                 const auto* scripts = MWWorld::scriptHost(mWorld);
@@ -3275,7 +3276,7 @@ namespace MWMechanics
             if (function == "GetNoRumors")
                 return value(MWWorld::scriptHost(mWorld) && MWWorld::scriptHost(mWorld)->hasNoRumors(actorKey(subjectPtr)));
             if (function == "GetIsAlerted")
-                return value(mWorld.getOblivionAlerted(actorKey(subjectPtr)) ? 1.0 : 0.0);
+                return value(MWWorld::Game::getAlerted(mWorld, actorKey(subjectPtr)) ? 1.0 : 0.0);
             if (function == "GetIsGhost")
                 return value(MWWorld::scriptHost(mWorld) && MWWorld::scriptHost(mWorld)->isGhost(actorKey(subjectPtr)));
             if (function == "GetUnconscious")
@@ -3293,7 +3294,7 @@ namespace MWMechanics
                 return value(nativeStats().getMovementFlag(CreatureStats::Flag_Run) ? 1.0 : 0.0);
             if (function == "IsInCombat")
             {
-                return value(mWorld.isOblivionInCombat(actorKey(subjectPtr)).value_or(false) ? 1.0 : 0.0);
+                return value(MWWorld::Game::isInCombat(mWorld, actorKey(subjectPtr)).value_or(false) ? 1.0 : 0.0);
             }
             if (function == "IsRaining")
                 return value((mWorld.getCurrentWeather().mNativeClassification & ESM4::Weather::Classification_Rainy)
@@ -3317,7 +3318,7 @@ namespace MWMechanics
                     return value(0.0);
                 try
                 {
-                    if (const auto native = mWorld.getOblivionVampire(actorKey(subjectPtr)))
+                    if (const auto native = MWWorld::Game::getVampire(mWorld, actorKey(subjectPtr)))
                         return value(*native ? 1.0 : 0.0);
                 }
                 catch (const std::invalid_argument&)
@@ -3329,11 +3330,11 @@ namespace MWMechanics
             if (function == "IsEssential")
                 return value(subjectPtr.getClass().isEssential(subjectPtr) ? 1.0 : 0.0);
             if (function == "GetPCInFaction")
-                return value(mWorld.isInOblivionFaction(ESM::FormKey::dynamic("player", 1), parameterKey));
+                return value(MWWorld::Game::isInFaction(mWorld, ESM::FormKey::dynamic("player", 1), parameterKey));
             if (function == "GetDisposition")
             {
                 const auto peer = comparisonPtr();
-                const auto disposition = mWorld.getOblivionScriptDisposition(actorKey(subjectPtr),
+                const auto disposition = MWWorld::Game::getScriptDisposition(mWorld, actorKey(subjectPtr),
                     peer.isEmpty() ? ESM::FormKey{} : actorKey(peer));
                 return disposition ? value(*disposition) : ESM4::ConditionValue::missing();
             }
@@ -3341,7 +3342,7 @@ namespace MWMechanics
             {
                 if (actorKey(subjectPtr).isNull())
                     return value(!parameterKey.isNull() && baseKey(subjectPtr) == parameterKey ? 1.0 : 0.0);
-                const auto base = mWorld.getOblivionReferenceBaseKey(actorKey(subjectPtr));
+                const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, actorKey(subjectPtr));
                 return value(base && !parameterKey.isNull() && *base == parameterKey ? 1.0 : 0.0);
             }
             if (function == "IsTrespassing")
@@ -3414,7 +3415,7 @@ namespace MWMechanics
                         : 0.0);
             }
             if (const auto flag = ESM4::playerFactionConditionFlag(function))
-                return value((mWorld.getOblivionPlayerFactionFlags(parameterKey).value_or(0)
+                return value((MWWorld::Game::getPlayerFactionFlags(mWorld, parameterKey).value_or(0)
                     & static_cast<std::uint8_t>(*flag)) != 0 ? 1.0 : 0.0);
             if (function == "IsSpellTarget")
             {
@@ -3445,7 +3446,7 @@ namespace MWMechanics
                     return value(0.0);
                 const std::optional<ESM::FormId> factionId
                     = ESM::FormKeyResolver(mWorld.mContentFiles).toFormId(factionKey);
-                return value(factionId && mWorld.getOblivionCellOwner(*cell) == *factionId ? 1.0 : 0.0);
+                return value(factionId && MWWorld::Game::getCellOwner(mWorld, *cell) == *factionId ? 1.0 : 0.0);
             }
             if (function == "GetInWorldspace")
             {
@@ -3462,7 +3463,7 @@ namespace MWMechanics
             if (function == "GetIsPlayableRace")
                 return value(playableRace(subjectPtr, baseKey(subjectPtr)) ? 1.0 : 0.0);
             if (function == "GetSitting")
-                return value(mWorld.getOblivionSitting(actorKey(subjectPtr), subjectPtr));
+                return value(MWWorld::Game::getSitting(mWorld, actorKey(subjectPtr), subjectPtr));
             if (function == "GetGlobalValue")
             {
                 const auto global = resolveGlobal(parameterKey);
@@ -3610,7 +3611,7 @@ namespace MWMechanics
             return false;
         if (const auto* saved = savedReferenceState(key); saved && saved->mDeleted)
             return false;
-        return mWorld.getOblivionReferenceEnabled(key, mLowProcessReferenceIndex) == false;
+        return MWWorld::Game::getReferenceEnabled(mWorld, key, mLowProcessReferenceIndex) == false;
     }
 
     void OblivionAiService::retryInterruptedLocation(LiveActor& live) const
@@ -3665,7 +3666,7 @@ namespace MWMechanics
                             != nullptr
                         ? ESM::REC_ACRE4
                         : ESM::REC_ACHR4,
-                    mWorld.getOblivionReferenceEnabled(key, mLowProcessReferenceIndex).value_or(false),
+                    MWWorld::Game::getReferenceEnabled(mWorld, key, mLowProcessReferenceIndex).value_or(false),
                     false, {}, {}, {}, {} };
             if (const MWWorld::Ptr loaded = loadedPtrFor(key); !loaded.isEmpty())
                 return StableLocation{ actorKey(loaded), baseKey(loaded), cellKey(loaded), loaded.getRefData().getPosition().asVec3(),
@@ -3701,7 +3702,7 @@ namespace MWMechanics
                         candidate.mBase = found->second.mState.mBase;
                         candidate.mCell = found->second.mState.mCell;
                         candidate.mPosition = found->second.mState.mLastValidPosition.asVec3();
-                        candidate.mEnabled = mWorld.getOblivionReferenceEnabled(
+                        candidate.mEnabled = MWWorld::Game::getReferenceEnabled(mWorld,
                             candidate.mReference, mLowProcessReferenceIndex).value_or(false);
                         candidate.mLocked = false;
                     }
@@ -3786,7 +3787,7 @@ namespace MWMechanics
             if (owner == live.mState.mActor || owner == live.mState.mBase)
                 return true;
             const ESM::FormId ownerId = resolver.toFormId(owner).value_or(ESM::FormId{});
-            const auto entries = mWorld.getOblivionReferenceFactions(live.mState.mActor);
+            const auto entries = MWWorld::Game::getReferenceFactions(mWorld, live.mState.mActor);
             return std::any_of(entries.begin(), entries.end(), [ownerId](const auto& faction) {
                 return ESM::FormId::fromUint32(faction.faction) == ownerId && faction.rank != -1;
             });
@@ -3822,7 +3823,7 @@ namespace MWMechanics
                     continue;
                 const auto bed = locationFor(placed.mReference);
                 if (!bed || bed->mCell != centre.mCell || !usableFurniture(*bed)
-                    || !mWorld.getOblivionReferenceEnabled(bed->mReference, mLowProcessReferenceIndex).value_or(false))
+                    || !MWWorld::Game::getReferenceEnabled(mWorld, bed->mReference, mLowProcessReferenceIndex).value_or(false))
                     continue;
                 const float distance = distanceSquared(bed->mPosition, centre.mPosition);
                 if (distance < bestDistance
@@ -4365,7 +4366,7 @@ namespace MWMechanics
                 ? resolver.toFormKey(*owner.getIf<ESM::FormId>())
                 : ESM::FormKey{};
             if (ownerKey == actorKey(actor) || ownerKey == baseKey(actor)) return true;
-            const auto factions = mWorld.getOblivionReferenceFactions(actorKey(actor));
+            const auto factions = MWWorld::Game::getReferenceFactions(mWorld, actorKey(actor));
             return std::any_of(factions.begin(), factions.end(), [&](const auto& faction) {
                 return faction.rank != -1 && ESM::RefId(ESM::FormId::fromUint32(faction.faction)) == owner;
             });
@@ -5738,7 +5739,7 @@ namespace MWMechanics
         const auto actor = ptrFor(live.mState.mActor);
         const auto destination = ptrFor(package.mLocationData.mReferenceKey);
         if (groundDelivery
-                ? mWorld.dropOblivionPackageIngredient(actor, target.mReferenceKey, target.mDistance, destination)
+                ? MWWorld::Game::dropPackageIngredient(mWorld, actor, target.mReferenceKey, target.mDistance, destination)
                 : scripts && scripts->deliverPackageItem(actor, destination, target.mReferenceKey, target.mDistance))
             return true;
         live.mState.mInterruptionReason = "delivery-item-unavailable";
@@ -6271,7 +6272,7 @@ namespace MWMechanics
                 // noncombat package continuation to the abstract executor.
                 if (!mWorld.mWorldScene || !loaded.isInCell()
                     || mWorld.mWorldScene->isCellActive(*loaded.getCell())) continue;
-                if (mWorld.hasOblivionCombatController(live.mState.mActor).value_or(false))
+                if (MWWorld::Game::hasCombatController(mWorld, live.mState.mActor).value_or(false))
                 {
                     // Inactive CellStores have no combat update to retire
                     // terminal targets. Release an exhausted controller before
@@ -6283,7 +6284,7 @@ namespace MWMechanics
                             return life && life->mPhase == ESM4::ActorLifePhase::Dead;
                         }))
                         continue;
-                    if (!mWorld.executeOblivionStopCombat(loaded))
+                    if (!MWWorld::Game::executeStopCombat(mWorld, loaded))
                         continue;
                     logEvent("terminal-combat-targets-retired", live, "inactive-cell");
                 }
@@ -6305,7 +6306,7 @@ namespace MWMechanics
                     enabled = !loaded.isEmpty() ? loaded.getRefData().isEnabled()
                         : saved ? saved->mEnabled : *live.mRootEnabledByDefault;
                 else
-                    enabled = mWorld.getOblivionReferenceEnabled(live.mState.mActor, mLowProcessReferenceIndex)
+                    enabled = MWWorld::Game::getReferenceEnabled(mWorld, live.mState.mActor, mLowProcessReferenceIndex)
                         .value_or(false);
                 if (!enabled)
                     continue;
@@ -6326,7 +6327,7 @@ namespace MWMechanics
                         const auto& location = mUnloadedLocations[bed->second];
                         if (location.mType == ESM::REC_FURN4 && location.mOwner == live.mState.mBase
                             && location.mCell == live.mState.mDestinationCell
-                            && mWorld.getOblivionReferenceEnabled(location.mReference, mLowProcessReferenceIndex).value_or(false))
+                            && MWWorld::Game::getReferenceEnabled(mWorld, location.mReference, mLowProcessReferenceIndex).value_or(false))
                         {
                             live.mRoute.clear();
                             live.mState.mCell = live.mState.mLastValidCell = location.mCell;
@@ -6534,7 +6535,7 @@ namespace MWMechanics
         std::optional<std::vector<ESM4::ActorFaction>> local;
         auto& factions = cache ? cache->mActorFactions : local;
         if (!factions)
-            factions = mWorld.getOblivionReferenceFactions(key);
+            factions = MWWorld::Game::getReferenceFactions(mWorld, key);
         return std::ranges::any_of(*factions, [&matchesFaction](const auto& item) {
             return item.faction != 0 && item.rank != -1 && matchesFaction(ESM::FormId::fromUint32(item.faction));
         });
@@ -6548,7 +6549,7 @@ namespace MWMechanics
         const ESM4::Cell* record = mWorld.mStore.search<ESM4::Cell>(cell);
         if (record == nullptr)
             return false;
-        const ESM::FormKey owner = ESM::FormKeyResolver(mWorld.mContentFiles).toFormKey(mWorld.getOblivionCellOwner(*record));
+        const ESM::FormKey owner = ESM::FormKeyResolver(mWorld.mContentFiles).toFormKey(MWWorld::Game::getCellOwner(mWorld, *record));
         return hasDoorOwnershipPermission(live, owner, actor, cache);
     }
 
@@ -6620,7 +6621,7 @@ namespace MWMechanics
                 level < 0 ? -std::int64_t(level) : level, std::numeric_limits<int>::max()));
             if (!mWorld.runtimeStorage()->mSnapshots.mActive)
                 mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(
-                    mWorld.captureOblivionRuntimeState());
+                    MWWorld::Game::captureRuntimeState(mWorld));
             auto& references = mWorld.runtimeStorage()->mSnapshots.mActive->mReferences;
             auto found = std::find_if(references.begin(), references.end(),
                 [&](const auto& reference) { return reference.mKey == door.mReference; });
@@ -6698,7 +6699,7 @@ namespace MWMechanics
         const auto& references = mWorld.runtimeStorage()->mSnapshots.mActive->mReferences;
         if (mLowProcessReferenceIndex && mLowProcessReferenceIndex->matches(references))
             return mLowProcessReferenceIndex->find(key);
-        return mWorld.findOblivionSavedReference(key);
+        return MWWorld::Game::findSavedReference(mWorld, key);
     }
 
     OblivionDoorState OblivionAiService::currentDoorState(const UnloadedLocation& door, DoorStateCache* cache,
@@ -6853,7 +6854,7 @@ namespace MWMechanics
         const auto* saved = savedReferenceState(key);
         return (!saved || !saved->mDeleted)
             && (saved ? saved->mCell : mUnloadedLocations[found->second].mCell) == live.mState.mCell
-            && mWorld.getOblivionReferenceEnabled(key, mLowProcessReferenceIndex).value_or(false);
+            && MWWorld::Game::getReferenceEnabled(mWorld, key, mLowProcessReferenceIndex).value_or(false);
     }
 
     MWWorld::Ptr OblivionAiService::findMealContainer(const MWWorld::Ptr& actor, const LiveActor& live,
@@ -6872,7 +6873,7 @@ namespace MWMechanics
         const auto* cell = mWorld.mStore.search<ESM4::Cell>(live.mState.mCell);
         if (!cell)
             return {};
-        const bool sharedCell = mWorld.getOblivionCellOwner(*cell).isZeroOrUnset()
+        const bool sharedCell = MWWorld::Game::getCellOwner(mWorld, *cell).isZeroOrUnset()
             || hasCellOwnershipPermission(live, live.mState.mCell, &actor);
         const ESM::FormKeyResolver resolver(mWorld.mContentFiles);
         const auto origin = actor.getRefData().getPosition().asVec3();
@@ -7323,7 +7324,7 @@ namespace MWMechanics
     {
         if (mWorld.mPhysics)
             mWorld.mPhysics->setActorMovementSuspended(rider, !live.mState.mMount.isNull()
-                || (rider == mWorld.getPlayerPtr() && mWorld.getOblivionPlayerSitting()));
+                || (rider == mWorld.getPlayerPtr() && MWWorld::Game::getPlayerSitting(mWorld)));
         if (live.mState.mMount.isNull())
             return false;
 
@@ -7878,7 +7879,7 @@ namespace MWMechanics
         auto& live = ensure(actor);
         const bool greeting = !escort && !retreat && live.mState.mPackageType == ESM4::AIPackageType::Ambush
             && live.mState.mPhase == ESM4::PackagePhase::ReadyForM15Combat
-            && !mWorld.hasOblivionCombatController(live.mState.mActor).value_or(false);
+            && !MWWorld::Game::hasCombatController(mWorld, live.mState.mActor).value_or(false);
         const auto* combat = MWMechanics::combatService(mWorld);
         const bool assumeReachable = !greeting && !escort && !retreat && combat && combat->allReachable();
         auto& navigation = greeting ? live.mGreetingRoute : (escort ? live.mEscortRoute : live.mCombatRoute);
@@ -8200,7 +8201,7 @@ namespace MWMechanics
         if (!scripts || !current || target.isEmpty() || target == actor || target.getType() != ESM::REC_NPC_4
             || !target.isInCell() || !target.getRefData().isEnabled() || target.getClass().getCreatureStats(target).isDead()
             || actor.getCell()->getCell()->getWorldSpace() != target.getCell()->getCell()->getWorldSpace()
-            || mWorld.hasOblivionCombatController(live.mState.mActor).value_or(false))
+            || MWWorld::Game::hasCombatController(mWorld, live.mState.mActor).value_or(false))
             return false;
         auto speaker = actor;
         auto listener = target;
@@ -8507,7 +8508,7 @@ namespace MWMechanics
         // from the saved package/target graph rather than replacing its package.
         if (highProcess && !remainsMounted && !actor.getClass().getCreatureStats(actor).isDead()
             && !oblivionParalyzed(mWorld, actor)
-            && !mWorld.hasOblivionCombatController(live.mState.mActor).value_or(false))
+            && !MWWorld::Game::hasCombatController(mWorld, live.mState.mActor).value_or(false))
         {
             const auto* current = package(live.mState.mPackage);
             if (current && live.mState.mPackageType == ESM4::AIPackageType::Escort)
@@ -8541,7 +8542,7 @@ namespace MWMechanics
                     if (!escort || leaderPtr.isEmpty() || cellKey(leaderPtr) != cellKey(actor)
                         || leaderPtr.getClass().getCreatureStats(leaderPtr).isDead())
                         continue;
-                    if (mWorld.hasOblivionCombatController(leaderKey).value_or(false)
+                    if (MWWorld::Game::hasCombatController(mWorld, leaderKey).value_or(false)
                         || leader.mState.mPhase == ESM4::PackagePhase::Stalled
                         || leader.mState.mPhase == ESM4::PackagePhase::Interrupted)
                     {
@@ -8588,7 +8589,7 @@ namespace MWMechanics
             && live.mState.mPhase == ESM4::PackagePhase::ReadyForM15Combat
             && ESM4::runtimeReferenceKey(live.mState.mTarget) == ESM::FormKey::dynamic("player", 1)
             && actor.getType() == ESM::REC_NPC_4 && MWMechanics::combatService(mWorld)
-            && !mWorld.hasOblivionCombatController(live.mState.mActor).value_or(false))
+            && !MWWorld::Game::hasCombatController(mWorld, live.mState.mActor).value_or(false))
         {
             const auto fight = oblivionPlayerFightScore(mWorld, actor);
             auto* windows = static_cast<MWBase::WindowManager*>(MWBase::Environment::get().getWindowManager());
@@ -8782,8 +8783,8 @@ namespace MWMechanics
             && actor.getType() == ESM::REC_NPC_4)
         {
             auto& stats = actor.getClass().getCreatureStats(actor);
-            if (stats.getDrawState() == DrawState::Weapon && !mWorld.getOblivionAlerted(live.mState.mActor)
-                && !mWorld.hasOblivionCombatController(live.mState.mActor).value_or(false))
+            if (stats.getDrawState() == DrawState::Weapon && !MWWorld::Game::getAlerted(mWorld, live.mState.mActor)
+                && !MWWorld::Game::hasCombatController(mWorld, live.mState.mActor).value_or(false))
                 stats.setDrawState(DrawState::Nothing);
         }
         if (isPackageWaiting(current->mFormKey))
@@ -9160,10 +9161,10 @@ namespace MWMechanics
         if (actorIncapacitated(MWMechanics::combatService(mWorld), live.mState.mActor, actor))
             return;
         const float elapsed = std::clamp(duration, 0.f, 5.f);
-        if (mWorld.isOblivionPlayerSummon(live.mState.mActor))
+        if (MWWorld::Game::isPlayerSummon(mWorld, live.mState.mActor))
         {
             const auto player = mWorld.getPlayerPtr();
-            const auto target = mWorld.getOblivionCombatTarget(live.mState.mActor);
+            const auto target = MWWorld::Game::getCombatTarget(mWorld, live.mState.mActor);
             if (highProcess && (!target || target->isNull()) && player.isInCell()
                 && actor.isInCell() && actor.getCell()->getCell()->getWorldSpace()
                     == player.getCell()->getCell()->getWorldSpace())
@@ -9263,7 +9264,7 @@ namespace MWMechanics
         if (simulated > 0 && (live.mState.mPhase == ESM4::PackagePhase::Complete
                 || live.mState.mPhase == ESM4::PackagePhase::Wait || live.mState.mPhase == ESM4::PackagePhase::ReadyForDialogue
                 || live.mState.mPhase == ESM4::PackagePhase::ReadyForM15Combat)
-            && !live.mState.mRestrained && !mWorld.hasOblivionCombatController(live.mState.mActor).value_or(false))
+            && !live.mState.mRestrained && !MWWorld::Game::hasCombatController(mWorld, live.mState.mActor).value_or(false))
             if (const auto* scripts = MWWorld::scriptHost(mWorld))
                 if (const auto target = scripts->scriptedLookTarget(actor); target && !target->isEmpty())
                 {
@@ -9488,8 +9489,8 @@ namespace MWMechanics
                 || distanceSquared(actor.getRefData().getPosition().asVec3(),
                        target.getRefData().getPosition().asVec3()) > range * range
                 || !mWorld.mScriptsEnabled || !MWWorld::scriptHost(mWorld)
-                || mWorld.hasOblivionCombatController(expected.mActor).value_or(false)
-                || mWorld.hasOblivionCombatController(expected.mTarget).value_or(false)
+                || MWWorld::Game::hasCombatController(mWorld, expected.mActor).value_or(false)
+                || MWWorld::Game::hasCombatController(mWorld, expected.mTarget).value_or(false)
                 || !getLOS(actor, target)) continue;
             if (target == mWorld.getPlayerPtr())
             {
@@ -9568,8 +9569,8 @@ namespace MWMechanics
             logEvent("action-commit", live, "activator=" + actionTarget.serialize());
             try
             {
-                if (!mWorld.dispatchOblivionActivation(target, actor))
-                    mWorld.activateOblivionReferenceDefault(target, actor);
+                if (!MWWorld::Game::dispatchActivation(mWorld, target, actor))
+                    MWWorld::Game::activateReferenceDefault(mWorld, target, actor);
             }
             catch (const std::exception& error)
             {
@@ -9660,7 +9661,7 @@ namespace MWMechanics
             const MWWorld::Ptr actor = loadedPtrFor(live.mState.mActor);
             if (actorIncapacitated(MWMechanics::combatService(mWorld), live.mState.mActor, actor,
                     mWorld.mStore.search<ESM4::Npc>(live.mState.mBase))
-                || !mWorld.getOblivionReferenceEnabled(live.mState.mActor, currentReferences()).value_or(false))
+                || !MWWorld::Game::getReferenceEnabled(mWorld, live.mState.mActor, currentReferences()).value_or(false))
                 continue;
             if (!actor.isEmpty())
             {
@@ -10187,7 +10188,7 @@ namespace MWMechanics
 
     std::optional<ESM::FormKey> OblivionAiService::currentPackage(const MWWorld::ConstPtr& actor) const
     {
-        if (mWorld.hasOblivionBaseCombatPackage(actorKey(actor)).value_or(false)) return std::nullopt;
+        if (MWWorld::Game::hasBaseCombatPackage(mWorld, actorKey(actor)).value_or(false)) return std::nullopt;
         const ESM4::RuntimeActorAiState* current = state(actor);
         if (current == nullptr || current->mPackage.isNull())
             return std::nullopt;
@@ -10202,7 +10203,7 @@ namespace MWMechanics
 
     bool OblivionAiService::isCurrentPackage(const MWWorld::ConstPtr& actor, const ESM::FormKey& packageKey) const
     {
-        if (mWorld.hasOblivionBaseCombatPackage(actorKey(actor)).value_or(false)) return false;
+        if (MWWorld::Game::hasBaseCombatPackage(mWorld, actorKey(actor)).value_or(false)) return false;
         const ESM4::RuntimeActorAiState* current = state(actor);
         return current != nullptr && current->mPackage == packageKey;
     }
@@ -10326,7 +10327,7 @@ namespace MWMechanics
         const auto physical = ESM4::buildPhysicalCombatSettings(settings);
         const auto value = [&](const ESM::FormKey& key, std::uint8_t index, bool base = false) {
             return static_cast<std::int32_t>(std::clamp(
-                mWorld.getOblivionScriptActorValue(key, index, base).value_or(0.0),
+                MWWorld::Game::getScriptActorValue(mWorld, key, index, base).value_or(0.0),
                 double(std::numeric_limits<std::int32_t>::min()),
                 double(std::numeric_limits<std::int32_t>::max())));
         };
@@ -10345,7 +10346,7 @@ namespace MWMechanics
             || std::hypot(movement.mPosition[0], movement.mPosition[1]) > 0.f;
         input.mTargetRunning = input.mTargetMoving && targetStats.getStance(CreatureStats::Stance_Run);
         input.mTargetAttacking = targetStats.getAttackingOrSpell();
-        input.mTargetInCombat = mWorld.isOblivionInCombat(targetKey).value_or(false);
+        input.mTargetInCombat = MWWorld::Game::isInCombat(mWorld, targetKey).value_or(false);
         input.mObserverUnderwater = mWorld.mPhysics && observer.isInCell() && mWorld.isUnderwater(observer, .75f);
         if (const auto* current = state(observerKey))
             input.mObserverSleeping = current->mPackageType == ESM4::AIPackageType::Sleep

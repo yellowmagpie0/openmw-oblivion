@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/world/gatelinks.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
@@ -120,7 +121,7 @@ namespace MWWorld
             if (!door || bool(door->mDoorFlags & ESM4::Door::Flag_OblivionGate) != gate
                 || !leadsToSpace(*door, space(*origin)) || other.mFormKey == entrance.mFormKey
                 || partners.contains(other.mFormKey) || !references.search(other.mTeleportMarker)
-                || !mWorld.getOblivionReferenceEnabled(other.mFormKey).value_or(false)) continue;
+                || !MWWorld::Game::getReferenceEnabled(mWorld, other.mFormKey).value_or(false)) continue;
             if (!gate && !cell->isExterior() && !dungeon.cellOwners.empty()
                 && std::ranges::any_of(interiorSuite(mStore, cell->mFormKey), [&](const auto& room) {
                     const auto claim = dungeon.cellOwners.find(room);

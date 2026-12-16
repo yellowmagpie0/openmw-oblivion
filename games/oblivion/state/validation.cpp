@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include "../world/oblivionmaptravel.hpp"
@@ -29,7 +30,7 @@
 
 namespace MWWorld
 {
-    void World::validateOblivionSnapshotContent(const ESM4::RuntimeState& state,
+    void World::Game::validateSnapshotContent(const ESM4::RuntimeState& state,
         const std::vector<std::pair<std::string, std::string>>& identities)
     {
         if (state.mVersion < 9)
@@ -42,7 +43,7 @@ namespace MWWorld
         state.validateContent(content);
     }
 
-    void World::discardReplacedOblivionReferences(ESM4::RuntimeState& state) const
+    void World::Game::discardReplacedReferences(const World& gameWorld, ESM4::RuntimeState& state)
     {
         if (state.mContent.empty())
             return; // An unversioned content set cannot establish what the save saw.
@@ -51,7 +52,7 @@ namespace MWWorld
         for (const auto& content : state.mContent)
             savedPlugins.insert(ESM::normalizePluginName(content.mPlugin));
 
-        const auto& index = mStore.getFormKeyIndex();
+        const auto& index = gameWorld.mStore.getFormKeyIndex();
         std::erase_if(state.mReferences, [&](const auto& reference) {
             if (!reference.mKey.isContent())
                 return false;
@@ -59,7 +60,7 @@ namespace MWWorld
             if (!winner || winner->mRecordType != ESM4::REC_REFR
                 || savedPlugins.contains(winner->mWinningPlugin))
                 return false;
-            const auto* placed = mStore.get<ESM4::Reference>().searchStatic(reference.mKey);
+            const auto* placed = gameWorld.mStore.get<ESM4::Reference>().searchStatic(reference.mKey);
             if (!winner->mDeleted && (!placed || placed->mBaseKey == reference.mBase))
                 return false;
 
@@ -78,38 +79,38 @@ namespace MWWorld
         });
     }
 
-    void World::validateOblivionSaveStateImpl(
-        const ESM4::RuntimeState& state, PreparedOblivionServices* prepared, const ESMStore* incoming) const
+    void World::Game::validateSaveStateImpl(const World& gameWorld,
+        const ESM4::RuntimeState& state, PreparedOblivionServices* prepared, const ESMStore* incoming)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion)
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion)
             throw std::runtime_error("TES4 runtime state encountered while the Morrowind profile is active");
-        validateOblivionSnapshotContent(state, mOblivionContentIdentities);
+        MWWorld::Game::validateSnapshotContent(state, gameWorld.mOblivionContentIdentities);
         ESM4::validatePlayerMiscStats(state.mPlayer.mActorValues);
         ESM4::playerAmountSoldStolen(&state);
         if (const auto flag = state.mPlayer.mActorValues.find(std::string(ESM4::PlayerMurdererKey));
             flag != state.mPlayer.mActorValues.end())
             ESM4::playerMurdererValue(flag->second);
-        auto furnitureResources = prepareOblivionFurnitureState(state);
+        auto furnitureResources = MWWorld::Game::prepareFurnitureState(gameWorld, state);
         if (prepared) prepared->mFurnitureResources = std::move(furnitureResources);
-        validateOblivionMagicProjectiles(state);
-        validateOblivionArrowProjectiles(state);
-        validateOblivionEnvironmentalFire(state);
-        validateOblivionIngredientRestoration(mStore, state);
-        validateOblivionAwardedSkillBooks(mStore, state);
+        MWWorld::Game::validateMagicProjectiles(gameWorld, state);
+        MWWorld::Game::validateArrowProjectiles(gameWorld, state);
+        MWWorld::Game::validateEnvironmentalFire(gameWorld, state);
+        validateOblivionIngredientRestoration(gameWorld.mStore, state);
+        validateOblivionAwardedSkillBooks(gameWorld.mStore, state);
         for (const auto& [base, flag] : state.mQuestBookFlags)
-            if (!hasOblivionQuestItemBase(mStore, base))
+            if (!hasOblivionQuestItemBase(gameWorld.mStore, base))
                 throw std::runtime_error("Quest object override has no supported winning base: " + base.serialize());
         for (const auto& [key, flag] : state.mCellPublicFlags)
         {
-            const auto* cell = mStore.search<ESM4::Cell>(key);
+            const auto* cell = gameWorld.mStore.search<ESM4::Cell>(key);
             if (!cell || (cell->mFlags & ESM4::Rec_Deleted))
                 throw std::runtime_error("Public flag override has no winning cell: " + key.serialize());
         }
         for (const auto& [key, owner] : state.mCellOwners)
         {
-            const auto* cell = mStore.search<ESM4::Cell>(key);
-            const auto* npc = mStore.search<ESM4::Npc>(owner);
-            const auto* faction = mStore.search<ESM4::Faction>(owner);
+            const auto* cell = gameWorld.mStore.search<ESM4::Cell>(key);
+            const auto* npc = gameWorld.mStore.search<ESM4::Npc>(owner);
+            const auto* faction = gameWorld.mStore.search<ESM4::Faction>(owner);
             if (!cell || (cell->mFlags & ESM4::Rec_Deleted)
                 || ((!npc || (npc->mFlags & ESM4::Rec_Deleted))
                     && (!faction || (faction->mFlags & ESM4::Rec_Deleted))))
@@ -117,41 +118,41 @@ namespace MWWorld
         }
         for (const auto& key : state.mPendingInteriorResets)
         {
-            const auto* cell = mStore.search<ESM4::Cell>(key);
+            const auto* cell = gameWorld.mStore.search<ESM4::Cell>(key);
             if (!cell || cell->isExterior() || (cell->mFlags & ESM4::Rec_Deleted))
                 throw std::runtime_error("Pending reset has no winning interior cell: " + key.serialize());
         }
-        validateOblivionSelfScrollEffects(mStore, state);
-        validateOblivionFortifyEffects(mStore, state);
-        validateOblivionPotionAttributes(mStore, state);
-        validateOblivionPotionLight(mStore, state);
+        validateOblivionSelfScrollEffects(gameWorld.mStore, state);
+        validateOblivionFortifyEffects(gameWorld.mStore, state);
+        validateOblivionPotionAttributes(gameWorld.mStore, state);
+        validateOblivionPotionLight(gameWorld.mStore, state);
         for (const auto& actor : state.mNativeActorValues)
             for (const auto& effect : actor.mWeaponPoisonEffects)
-                if (!OblivionProfileServices::isCraftedWeaponPoison(mStore, effect.mPoison, incoming))
+                if (!OblivionProfileServices::isCraftedWeaponPoison(gameWorld.mStore, effect.mPoison, incoming))
                     throw std::invalid_argument("saved crafted poison definition no longer resolves");
-        auto getupResources = prepareOblivionGetUpResources(state, incoming);
+        auto getupResources = MWWorld::Game::prepareGetUpResources(gameWorld, state, incoming);
         if (prepared) prepared->mGetUpResources = std::move(getupResources);
         for (const auto& [key, ignored] : state.mIgnoreFriendlyHits)
-            if (key.isContent() && !mStore.search<ESM4::ActorCharacter>(key)
-                && !mStore.search<ESM4::ActorCreature>(key) && !mStore.search<ESM4::Reference>(key))
+            if (key.isContent() && !gameWorld.mStore.search<ESM4::ActorCharacter>(key)
+                && !gameWorld.mStore.search<ESM4::ActorCreature>(key) && !gameWorld.mStore.search<ESM4::Reference>(key))
                 throw std::runtime_error("Friendly-hit flag owner is not a winning placed reference: " + key.serialize());
-        const ESM::FormKeyResolver resolver(mContentFiles);
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         for (const auto& [pair, value] : state.mFactionReactions)
             for (const auto& key : {pair.first, pair.second})
             {
-                const auto* faction = mStore.get<ESM4::Faction>().searchStatic(key);
+                const auto* faction = gameWorld.mStore.get<ESM4::Faction>().searchStatic(key);
                 if (!faction || (faction->mFlags & ESM4::Rec_Deleted))
                     throw std::runtime_error("Faction reaction requires a winning FACT: " + key.serialize());
             }
         for (const auto& [key, flags] : state.mPlayerFactionFlags)
         {
-            const auto* faction = mStore.search<ESM4::Faction>(key);
+            const auto* faction = gameWorld.mStore.search<ESM4::Faction>(key);
             if (!faction || (faction->mFlags & ESM4::Rec_Deleted))
                 throw std::runtime_error("Player faction flags require a winning FACT: " + key.serialize());
         }
-        validateOblivionBoundEquipment(state, mStore, resolver, incoming);
-        validateNativeDropRelations(state, mStore, resolver, incoming);
-        validateOblivionLooseWeaponState(state);
+        validateOblivionBoundEquipment(state, gameWorld.mStore, resolver, incoming);
+        validateNativeDropRelations(state, gameWorld.mStore, resolver, incoming);
+        MWWorld::Game::validateLooseWeaponState(gameWorld, state);
         if (prepared)
         {
             prepared->mLooseWeapons = std::make_shared<const NativeLooseWeaponStates>(state.mNativeLooseWeapons);
@@ -169,20 +170,20 @@ namespace MWWorld
         {
             const auto race = resolver.toFormId(state.mPlayer.mRace);
             const auto characterClass = resolver.toFormId(state.mPlayer.mClass);
-            if (!race || !mStore.get<ESM::Race>().search(ESM::RefId(*race))
-                || (characterClass && !mStore.get<ESM::Class>().search(ESM::RefId(*characterClass)))
+            if (!race || !gameWorld.mStore.get<ESM::Race>().search(ESM::RefId(*race))
+                || (characterClass && !gameWorld.mStore.get<ESM::Class>().search(ESM::RefId(*characterClass)))
                 || (!characterClass && !state.mPlayer.mClass.isDynamic()))
                 throw std::runtime_error("TES4 runtime-state player race/class cannot be resolved");
             // Dynamic class records are supplied by shared save restoration.
             if (!state.mPlayer.mBirthSign.isNull())
             {
                 const auto sign = resolver.toFormId(state.mPlayer.mBirthSign);
-                if (!sign || !mStore.get<ESM::BirthSign>().search(ESM::RefId(*sign)))
+                if (!sign || !gameWorld.mStore.get<ESM::BirthSign>().search(ESM::RefId(*sign)))
                     throw std::runtime_error("TES4 runtime-state player birthsign cannot be resolved");
             }
         }
         const auto validateInventory = [&](const auto& items, bool actor, const ESM::FormKey& key) {
-            auto refs = OblivionProfileServices::prepareActorInventory(mStore, resolver, items, incoming);
+            auto refs = OblivionProfileServices::prepareActorInventory(gameWorld.mStore, resolver, items, incoming);
             if (prepared)
             {
                 auto contents = OblivionProfileServices::stageActorInventory(refs);
@@ -194,7 +195,7 @@ namespace MWWorld
         };
         validateInventory(state.mPlayer.mInventory, false, {});
         const auto validateCell = [&](const ESM::FormKey& key) {
-            if (!mStore.get<ESM4::Cell>().search(key))
+            if (!gameWorld.mStore.get<ESM4::Cell>().search(key))
                 throw std::runtime_error("TES4 runtime-state cell is not present: " + key.serialize());
         };
         validateCell(state.mPlayer.mCell);
@@ -212,11 +213,11 @@ namespace MWWorld
                 const auto identity = ESM4::runtimeReferenceKey(key);
                 if (key.isNull() || playerReference(key))
                     return;
-                const auto* character = mStore.search<ESM4::ActorCharacter>(identity);
-                const auto* creature = mStore.search<ESM4::ActorCreature>(identity);
+                const auto* character = gameWorld.mStore.search<ESM4::ActorCharacter>(identity);
+                const auto* creature = gameWorld.mStore.search<ESM4::ActorCreature>(identity);
                 const auto validBase = [&](const ESM::FormKey& base, std::optional<bool> expectedCreature) {
-                    const auto* npc = mStore.search<ESM4::Npc>(base);
-                    const auto* crea = mStore.search<ESM4::Creature>(base);
+                    const auto* npc = gameWorld.mStore.search<ESM4::Npc>(base);
+                    const auto* crea = gameWorld.mStore.search<ESM4::Creature>(base);
                     return (npc != nullptr) != (crea != nullptr)
                         && (!expectedCreature || *expectedCreature == (crea != nullptr))
                         && (!npc || (npc->mIsTES4 && npc->mFormKey == base))
@@ -236,15 +237,15 @@ namespace MWWorld
             };
             const auto reference = [&](const ESM::FormKey& key) {
                 if (key.isNull() || playerReference(key)) return;
-                if (!references.contains(key) && !mStore.get<ESM4::Reference>().search(key)
-                    && !mStore.get<ESM4::ActorCharacter>().search(key) && !mStore.get<ESM4::ActorCreature>().search(key))
+                if (!references.contains(key) && !gameWorld.mStore.get<ESM4::Reference>().search(key)
+                    && !gameWorld.mStore.get<ESM4::ActorCharacter>().search(key) && !gameWorld.mStore.get<ESM4::ActorCreature>().search(key))
                     throw std::runtime_error("Native crime reference has no winning binding: " + key.serialize());
             };
             const auto owner = [&](const ESM::FormKey& key) {
                 if (key.isNull()) return;
                 const auto id = resolver.toFormId(key);
-                if (!id || (!mStore.get<ESM4::Npc>().search(ESM::RefId(*id))
-                    && !mStore.get<ESM4::Faction>().search(ESM::RefId(*id))))
+                if (!id || (!gameWorld.mStore.get<ESM4::Npc>().search(ESM::RefId(*id))
+                    && !gameWorld.mStore.get<ESM4::Faction>().search(ESM::RefId(*id))))
                     throw std::runtime_error("Native crime owner has no winning NPC/faction: " + key.serialize());
             };
             for (const auto& incident : state.mNativeCrime.mIncidents)
@@ -254,10 +255,10 @@ namespace MWWorld
                 reference(incident.mRequest.mAffectedReference);
                 validateCell(incident.mRequest.mCell);
                 owner(incident.mRequest.mOwnership.mOwner);
-                OblivionProfileServices::resolveOwnershipGlobal(mStore, resolver, incident.mRequest.mOwnership.mGlobal);
+                OblivionProfileServices::resolveOwnershipGlobal(gameWorld.mStore, resolver, incident.mRequest.mOwnership.mGlobal);
                 for (const auto& witness : incident.mOutcome.mWitnesses) actor(witness.mWitness);
                 for (const auto& delta : incident.mOutcome.mFactionDeltas)
-                    if (!mStore.get<ESM4::Faction>().search(delta.mFaction))
+                    if (!gameWorld.mStore.get<ESM4::Faction>().search(delta.mFaction))
                         throw std::runtime_error("Native crime faction delta has no winning faction");
             }
             for (const auto& arrest : state.mNativeCrime.mArrests)
@@ -279,17 +280,17 @@ namespace MWWorld
                     metadata.mCount = item.mCount;
                     metadata.mCondition = item.mCondition.value_or(-1.f);
                     metadata.mCharge = item.mCharge.value_or(-1.f);
-                    (void)OblivionProfileServices::prepareActorInventory(mStore, resolver, {metadata}, incoming);
+                    (void)OblivionProfileServices::prepareActorInventory(gameWorld.mStore, resolver, {metadata}, incoming);
                     owner(item.mOriginalOwner);
-                    OblivionProfileServices::resolveOwnershipGlobal(mStore, resolver, item.mOriginalOwnershipGlobal);
+                    OblivionProfileServices::resolveOwnershipGlobal(gameWorld.mStore, resolver, item.mOriginalOwnershipGlobal);
                 }
             }
         }
         for (const auto& reference : state.mReferences)
         {
             validateCell(reference.mCell);
-            validateOblivionSpawn(reference);
-            const bool levelled = validateOblivionLevelledActor(mStore, reference);
+            MWWorld::Game::validateSpawn(gameWorld, reference);
+            const bool levelled = validateOblivionLevelledActor(gameWorld.mStore, reference);
             const bool levelledActor = levelled
                 && !std::get<bool>(reference.mCustomState.at("native.levelled_actor.empty"));
             if (reference.mKey.isDynamic() && reference.mKey.mNamespace == "native-reference"
@@ -300,12 +301,12 @@ namespace MWWorld
             {
                 if (!baseId)
                     throw std::invalid_argument("native saved reference base cannot be resolved");
-                const auto type = savedNativeReferenceType(mStore, ESM::RefId(*baseId));
+                const auto type = savedNativeReferenceType(gameWorld.mStore, ESM::RefId(*baseId));
                 if ((type == ESM::REC_NPC_4 || type == ESM::REC_CREA4) && reference.mOwnershipRank)
                     throw std::invalid_argument("Native actor reference cannot own a REFR rank extra");
             }
-            const bool actor = baseId && (mStore.get<ESM4::Npc>().search(ESM::RefId(*baseId))
-                || mStore.get<ESM4::Creature>().search(ESM::RefId(*baseId)));
+            const bool actor = baseId && (gameWorld.mStore.get<ESM4::Npc>().search(ESM::RefId(*baseId))
+                || gameWorld.mStore.get<ESM4::Creature>().search(ESM::RefId(*baseId)));
             if (actor)
                 validateInventory(reference.mInventory, true, reference.mKey);
             else
@@ -316,13 +317,13 @@ namespace MWWorld
                     if (item.mBase.isDynamic())
                         continue; // Requires incoming shared dynamic records.
                     const auto id = resolver.toFormId(item.mBase);
-                    if (!id || (!OblivionProfileServices::itemDefinition(mStore, ESM::RefId(*id))
-                        && !mStore.get<ESM4::LevelledItem>().search(ESM::RefId(*id))))
+                    if (!id || (!OblivionProfileServices::itemDefinition(gameWorld.mStore, ESM::RefId(*id))
+                        && !gameWorld.mStore.get<ESM4::LevelledItem>().search(ESM::RefId(*id))))
                         throw std::runtime_error("TES4 retained inventory item has no winning item/list: "
                             + item.mBase.serialize());
-                    OblivionProfileServices::resolveOwnershipGlobal(mStore, resolver, item.mOwnershipGlobal);
+                    OblivionProfileServices::resolveOwnershipGlobal(gameWorld.mStore, resolver, item.mOwnershipGlobal);
                 }
-            OblivionProfileServices::resolveOwnershipGlobal(mStore, resolver, reference.mOwnershipGlobal);
+            OblivionProfileServices::resolveOwnershipGlobal(gameWorld.mStore, resolver, reference.mOwnershipGlobal);
             if (reference.mOwner)
             {
                 const auto owner = resolver.toFormId(*reference.mOwner);
@@ -337,7 +338,7 @@ namespace MWWorld
                     throw std::invalid_argument("TES4 runtime-state " + std::string(name) + " is not boolean");
             if (reference.mCustomState.contains("native.dialogue.talked_to_player"))
             {
-                const auto& definitions = incoming && reference.mBase.isDynamic() ? *incoming : mStore;
+                const auto& definitions = incoming && reference.mBase.isDynamic() ? *incoming : gameWorld.mStore;
                 if (!definitions.search<ESM4::Npc>(reference.mBase)
                     && !definitions.search<ESM4::Creature>(reference.mBase))
                     throw std::invalid_argument("Native dialogue history requires an actor reference");
@@ -367,39 +368,39 @@ namespace MWWorld
             {
                 if (!baseId)
                     throw std::invalid_argument("native coating weapon base cannot be resolved");
-                OblivionProfileServices::validateWeaponPoison(mStore, ESM::RefId(*baseId), reference.mWeaponPoison, incoming);
+                OblivionProfileServices::validateWeaponPoison(gameWorld.mStore, ESM::RefId(*baseId), reference.mWeaponPoison, incoming);
             }
             if (reference.mItemCondition || reference.mItemCharge)
             {
-                const auto item = baseId ? OblivionProfileServices::itemDefinition(mStore, ESM::RefId(*baseId))
+                const auto item = baseId ? OblivionProfileServices::itemDefinition(gameWorld.mStore, ESM::RefId(*baseId))
                                          : std::nullopt;
                 if (!item || (reference.mItemCondition && item->mMaxCondition < 0)
                     || (reference.mItemCharge && item->mMaxCharge < 0.f))
                     throw std::invalid_argument("TES4 loose item extras disagree with the winning item category");
             }
-            const auto& definitions = incoming && reference.mBase.isDynamic() ? *incoming : mStore;
+            const auto& definitions = incoming && reference.mBase.isDynamic() ? *incoming : gameWorld.mStore;
             savedNativeLightUsageTime(definitions, reference);
             savedDoorMotion(definitions, reference);
             if (const auto it = reference.mCustomState.find(mapMarkerRevealKey); it != reference.mCustomState.end())
             {
-                const auto* marker = mStore.search<ESM4::Reference>(reference.mKey);
+                const auto* marker = gameWorld.mStore.search<ESM4::Reference>(reference.mKey);
                 const auto* flags = std::get_if<std::int64_t>(&it->second);
                 if (!marker || !marker->mIsMapMarker || !flags || (*flags != 1 && *flags != 3))
                     throw std::invalid_argument("TES4 revealed map marker has invalid reference or flags");
             }
             if (reference.mKey.isDynamic())
                 continue; // Dynamic references are reconstructed from shared save records.
-            const auto* npc = mStore.get<ESM4::ActorCharacter>().search(reference.mKey);
-            const auto* creature = mStore.get<ESM4::ActorCreature>().search(reference.mKey);
-            const auto* object = mStore.get<ESM4::Reference>().search(reference.mKey);
+            const auto* npc = gameWorld.mStore.get<ESM4::ActorCharacter>().search(reference.mKey);
+            const auto* creature = gameWorld.mStore.get<ESM4::ActorCreature>().search(reference.mKey);
+            const auto* object = gameWorld.mStore.get<ESM4::Reference>().search(reference.mKey);
             const auto* base = npc ? &npc->mBaseKey : creature ? &creature->mBaseKey
                 : object ? &object->mBaseKey : nullptr;
             if (!base)
                 throw std::runtime_error("TES4 runtime-state reference is not present: " + reference.mKey.serialize());
             if (*base != reference.mBase && !levelledActor)
                 throw std::runtime_error("TES4 runtime-state reference base mismatch: " + reference.mKey.serialize());
-            if ((npc && !mStore.get<ESM4::Npc>().search(*base))
-                || (creature && !mStore.get<ESM4::Creature>().search(*base)))
+            if ((npc && !gameWorld.mStore.get<ESM4::Npc>().search(*base))
+                || (creature && !gameWorld.mStore.get<ESM4::Creature>().search(*base)))
                 throw std::runtime_error("TES4 runtime-state actor base is not present: " + base->serialize());
             if (reference.mActorDrawState && !npc && !creature && !levelledActor)
                 throw std::runtime_error("TES4 runtime-state actor draw state requires an actor reference");
@@ -414,7 +415,7 @@ namespace MWWorld
         // retains these plans; validation-only callers discard them. Neither
         // path publishes services, graphs, registry entries or queued events.
         MWMechanics::OblivionCombatService combat;
-        combat.restore(state, mStore);
+        combat.restore(state, gameWorld.mStore);
         combat.validateRestoredPlayerBinding();
         const auto validatePlayerFloat = [&](std::string_view name) {
             if (const auto value = state.mPlayer.mActorValues.find(name); value != state.mPlayer.mActorValues.end())
@@ -446,22 +447,22 @@ namespace MWWorld
         for (const auto& [key, value] : state.mGlobals)
         {
             const auto id = resolver.toFormId(key);
-            if (!id || !mStore.get<ESM4::GlobalVariable>().search(ESM::RefId(*id)))
+            if (!id || !gameWorld.mStore.get<ESM4::GlobalVariable>().search(ESM::RefId(*id)))
                 throw std::runtime_error("TES4 runtime-state global is not present: " + key.serialize());
             if (std::holds_alternative<std::string>(value))
                 throw std::runtime_error("TES4 runtime-state numeric global has a string value");
         }
-        if (prepared && MWMechanics::combatService(*this))
+        if (prepared && MWMechanics::combatService(gameWorld))
             prepared->mCombat.emplace(std::move(combat));
-        if (mRuntime->mStorage->mScriptRuntime)
+        if (gameWorld.mRuntime->mStorage->mScriptRuntime)
         {
-            auto scripts = mRuntime->mStorage->mScriptRuntime->prepareRestore(state);
+            auto scripts = gameWorld.mRuntime->mStorage->mScriptRuntime->prepareRestore(state);
             if (prepared)
                 prepared->mScripts.emplace(std::move(scripts));
         }
-        if (mRuntime->mStorage->mActorPackages)
+        if (gameWorld.mRuntime->mStorage->mActorPackages)
         {
-            auto ai = mRuntime->mStorage->mActorPackages->prepareRestore(state, prepared != nullptr);
+            auto ai = gameWorld.mRuntime->mStorage->mActorPackages->prepareRestore(state, prepared != nullptr);
             if (prepared)
                 prepared->mAi.emplace(std::move(ai));
         }

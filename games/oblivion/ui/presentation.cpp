@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "windows.hpp"
 #include "../mechanics/oblivioncombatmagic.hpp"
@@ -34,7 +35,7 @@ namespace Oblivion
             if (!native || actor != world.getPlayerPtr()) return;
             const auto& store = world.getStore();
             const auto filter = Utf8Stream::lowerCaseUtf8(query);
-            for (const auto& key : native->getOblivionPlayerKnownSpells())
+            for (const auto& key : MWWorld::Game::getPlayerKnownSpells(*native))
             {
                 const auto* spell = store.get<ESM4::Spell>().search(key);
                 if (!spell || !spell->mData || (spell->mData->mType != ESM4::SpellData::Spell

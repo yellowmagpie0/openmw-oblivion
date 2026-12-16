@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/scene/attachments.hpp>
 #include <games/oblivion/scene/heldarrow.hpp>
 #include "rules.hpp"
@@ -133,7 +134,7 @@ namespace MWRender
         if (traits->mIsTES4)
         {
             const auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
-            auto visual = world ? world->getOblivionActorVisualAbility(mPtr.getCellRef().getFormKey()) : std::nullopt;
+            auto visual = world ? MWWorld::Game::getActorVisualAbility(*world, mPtr.getCellRef().getFormKey()) : std::nullopt;
             if (!visual)
             {
                 const auto& store = *MWBase::Environment::get().getESMStore();
@@ -1406,8 +1407,7 @@ namespace MWRender
         };
         std::vector<Equipment> equipment;
         const auto runtimeEquipment
-            = static_cast<MWWorld::World*>(static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()))
-                  ->oblivionReferenceEquipment(mPtr);
+            = MWWorld::Game::referenceEquipment(*static_cast<MWWorld::World*>(static_cast<MWBase::World*>(MWBase::Environment::get().getWorld())), mPtr);
         if (runtimeEquipment)
         {
             const MWWorld::ESMStore& store = *MWBase::Environment::get().getESMStore();

@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include "oblivionenablestate.hpp"
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
@@ -86,14 +87,14 @@ namespace MWWorld
         }
     }
 
-    std::optional<bool> World::getOblivionReferenceEnabled(const ESM::FormKey& key,
-        const MWMechanics::OblivionSavedReferenceIndex* references) const
+    std::optional<bool> World::Game::getReferenceEnabled(const World& gameWorld, const ESM::FormKey& key,
+        const MWMechanics::OblivionSavedReferenceIndex* references)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion) return std::nullopt;
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion) return std::nullopt;
         std::span<const ESM4::RuntimeReferenceState> source;
-        if (activeSnapshot(*this))
+        if (activeSnapshot(gameWorld))
         {
-            source = activeSnapshot(*this)->mReferences;
+            source = activeSnapshot(gameWorld)->mReferences;
             // Package actions can insert saved references during a low-process
             // pass. Never dereference a borrowed index after vector growth.
             if (references && !references->matches(source)) references = nullptr;
@@ -108,24 +109,24 @@ namespace MWWorld
         // resident changes remain visible within the same low-process pass.
         const auto rootEnabled = [&](const auto* record) -> std::optional<bool> {
             if (!record || !record->mEsp.parent.isZeroOrUnset()) return std::nullopt;
-            if (const Ptr resident = mWorldModel.getPtr(record->mId); !resident.isEmpty())
+            if (const Ptr resident = gameWorld.mWorldModel.getPtr(record->mId); !resident.isEmpty())
                 return resident.getRefData().isEnabled();
             bool value = (record->mFlags & ESM4::Rec_Disabled) == 0;
-            const auto* snapshot = references ? references->find(referenceKey) : findOblivionSavedReference(referenceKey);
+            const auto* snapshot = references ? references->find(referenceKey) : MWWorld::Game::findSavedReference(gameWorld, referenceKey);
             if (snapshot) value = snapshot->mEnabled;
             return value;
         };
-        if (auto value = rootEnabled(mStore.get<ESM4::ActorCharacter>().searchStatic(referenceKey))) return value;
-        if (auto value = rootEnabled(mStore.get<ESM4::ActorCreature>().searchStatic(referenceKey))) return value;
-        if (auto value = rootEnabled(mStore.get<ESM4::Reference>().searchStatic(referenceKey))) return value;
-        const ESM::FormKeyResolver resolver(mContentFiles);
+        if (auto value = rootEnabled(gameWorld.mStore.get<ESM4::ActorCharacter>().searchStatic(referenceKey))) return value;
+        if (auto value = rootEnabled(gameWorld.mStore.get<ESM4::ActorCreature>().searchStatic(referenceKey))) return value;
+        if (auto value = rootEnabled(gameWorld.mStore.get<ESM4::Reference>().searchStatic(referenceKey))) return value;
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         // A single GetDisabled query must not allocate and sort an index of
         // the entire saved world. Batch AI callers supply their shared index;
         // standalone queries inspect only the requested enable-parent chain.
-        return enabled(mStore, resolver, referenceKey, references, &mWorldModel, nullptr, source);
+        return enabled(gameWorld.mStore, resolver, referenceKey, references, &gameWorld.mWorldModel, nullptr, source);
     }
 
-    void World::setOblivionSavedReferenceEnabled(ESM4::RuntimeReferenceState& reference, bool enabled)
+    void World::Game::setSavedReferenceEnabled(ESM4::RuntimeReferenceState& reference, bool enabled)
     {
         // Re-enabling rebuilds the actor's visibility. Repeated Enable calls
         // on an already enabled actor preserve scripted opacity.
@@ -134,29 +135,29 @@ namespace MWWorld
         reference.mEnabled = enabled;
     }
 
-    void World::normalizeOblivionEnableParents(ESM4::RuntimeState& state) const
+    void World::Game::normalizeEnableParents(const World& gameWorld, ESM4::RuntimeState& state)
     {
-        const ESM::FormKeyResolver resolver(mContentFiles);
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         const MWMechanics::OblivionSavedReferenceIndex references(state.mReferences);
         std::vector<std::pair<ESM4::RuntimeReferenceState*, bool>> changes;
         for (auto& reference : state.mReferences)
-            if (const auto node = authoredEnableReference(mStore, resolver, reference.mKey);
+            if (const auto node = authoredEnableReference(gameWorld.mStore, resolver, reference.mKey);
                 node && !node->mParent.isNull())
                 changes.emplace_back(&reference,
-                    *enabled(mStore, resolver, reference.mKey, &references, nullptr));
+                    *enabled(gameWorld.mStore, resolver, reference.mKey, &references, nullptr));
         // Resolve the whole batch before publication, including cycle checks.
         for (const auto& [reference, value] : changes)
-            setOblivionSavedReferenceEnabled(*reference, value);
+            MWWorld::Game::setSavedReferenceEnabled(*reference, value);
     }
 
-    void World::propagateOblivionEnableChange(const ESM::FormKey& root, bool value)
+    void World::Game::propagateEnableChange(World& gameWorld, const ESM::FormKey& root, bool value)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || mSynchronizingOblivionEnableParents || root.isNull())
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || gameWorld.mSynchronizingOblivionEnableParents || root.isNull())
             return;
-        const ESM::FormKeyResolver resolver(mContentFiles);
-        if (const auto node = authoredEnableReference(mStore, resolver, root); node && !node->mParent.isNull())
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
+        if (const auto node = authoredEnableReference(gameWorld.mStore, resolver, root); node && !node->mParent.isNull())
         {
-            if (auto* saved = findOblivionSavedReference(root);
+            if (auto* saved = MWWorld::Game::findSavedReference(gameWorld, root);
                 saved && saved->mCustomState.contains("native.levelled_actor.level"))
             {
                 if (!value)
@@ -168,10 +169,10 @@ namespace MWWorld
                 saved->mCustomState.erase(sLevelledActorDisabled);
             }
             // A direct edit to a linked child must still inherit its parent's state.
-            synchronizeOblivionEnableParents();
+            MWWorld::Game::synchronizeEnableParents(gameWorld);
             return;
         }
-        if (!mOblivionEnableChildren)
+        if (!gameWorld.mOblivionEnableChildren)
         {
             EnableChildren children;
             const auto index = [&](const auto& records) {
@@ -180,15 +181,15 @@ namespace MWWorld
                         children[resolver.toFormKey(record.mEsp.parent)].emplace_back(
                             record.mFormKey, (record.mEsp.flags & 1u) != 0);
             };
-            index(mStore.get<ESM4::Reference>());
-            index(mStore.get<ESM4::ActorCharacter>());
-            index(mStore.get<ESM4::ActorCreature>());
-            mOblivionEnableChildren.emplace(std::move(children));
+            index(gameWorld.mStore.get<ESM4::Reference>());
+            index(gameWorld.mStore.get<ESM4::ActorCharacter>());
+            index(gameWorld.mStore.get<ESM4::ActorCreature>());
+            gameWorld.mOblivionEnableChildren.emplace(std::move(children));
         }
-        if (!mOblivionEnableChildren->contains(root))
+        if (!gameWorld.mOblivionEnableChildren->contains(root))
         {
-            if (auto* saved = findOblivionSavedReference(root))
-                setOblivionSavedReferenceEnabled(*saved, value);
+            if (auto* saved = MWWorld::Game::findSavedReference(gameWorld, root))
+                MWWorld::Game::setSavedReferenceEnabled(*saved, value);
             return;
         }
 
@@ -201,41 +202,41 @@ namespace MWWorld
             const auto [key, parentEnabled] = pending[i];
             if (!flags.emplace(key, parentEnabled).second)
                 continue;
-            const auto children = mOblivionEnableChildren->find(key);
-            if (children != mOblivionEnableChildren->end())
+            const auto children = gameWorld.mOblivionEnableChildren->find(key);
+            if (children != gameWorld.mOblivionEnableChildren->end())
                 for (const auto& [child, inverted] : children->second)
                     pending.emplace_back(child, parentEnabled != inverted);
         }
-        mSynchronizingOblivionEnableParents = true;
-        struct Reset { bool& flag; ~Reset() { flag = false; } } reset{mSynchronizingOblivionEnableParents};
-        for (const auto& ptr : mWorldModel.getResidentPtrs())
+        gameWorld.mSynchronizingOblivionEnableParents = true;
+        struct Reset { bool& flag; ~Reset() { flag = false; } } reset{gameWorld.mSynchronizingOblivionEnableParents};
+        for (const auto& ptr : gameWorld.mWorldModel.getResidentPtrs())
         {
             const auto& key = ptr.getCellRef().getFormKey();
             const auto it = flags.find(key);
             if (it == flags.end() || key == root || ptr.getRefData().isEnabled() == it->second)
                 continue;
-            if (!mWorldScene)
+            if (!gameWorld.mWorldScene)
                 it->second ? ptr.getRefData().enable() : ptr.getRefData().disable();
             else if (it->second)
-                enable(ptr);
+                gameWorld.enable(ptr);
             else
-                disable(ptr);
+                gameWorld.disable(ptr);
             Log(Debug::Info) << "M15 enable-parent ref=" << key.serialize() << " enabled=" << (it->second ? "true" : "false");
         }
         // Some descendants have never been saved. A single pass also handles
         // unsorted runtime additions without an exhaustive search per miss.
-        if (activeSnapshot(*this))
-            for (auto& saved : activeSnapshot(*this)->mReferences)
+        if (activeSnapshot(gameWorld))
+            for (auto& saved : activeSnapshot(gameWorld)->mReferences)
                 if (const auto it = flags.find(saved.mKey); it != flags.end())
                 {
-                    setOblivionSavedReferenceEnabled(saved, it->second);
+                    MWWorld::Game::setSavedReferenceEnabled(saved, it->second);
                     saved.mCustomState.erase(sLevelledActorDisabled);
                 }
     }
 
-    void World::synchronizeOblivionEnableParents(CellStore* loadingCell)
+    void World::Game::synchronizeEnableParents(World& gameWorld, CellStore* loadingCell)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || mSynchronizingOblivionEnableParents) return;
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || gameWorld.mSynchronizingOblivionEnableParents) return;
         if (loadingCell)
         {
             // Streaming a cell with only roots at their already-authoritative
@@ -246,7 +247,7 @@ namespace MWWorld
                 const auto* placed = ref.getNativeReference();
                 const auto* actor = ref.getNativeActor();
                 if (!placed && !actor) return true;
-                const auto* snapshot = findOblivionSavedReference(placed ? placed->mFormKey : actor->mFormKey);
+                const auto* snapshot = MWWorld::Game::findSavedReference(gameWorld, placed ? placed->mFormKey : actor->mFormKey);
                 const bool expected = snapshot ? snapshot->mEnabled
                     : ((placed ? placed->mFlags : actor->mFlags) & ESM4::Rec_Disabled) == 0;
                 needsSync = hasEnableParent(ref) || ptr.getRefData().isEnabled() != expected;
@@ -254,10 +255,10 @@ namespace MWWorld
             }, true);
             if (!needsSync) return;
         }
-        mSynchronizingOblivionEnableParents = true;
-        struct Reset { bool& flag; ~Reset() { flag = false; } } reset{mSynchronizingOblivionEnableParents};
-        const ESM::FormKeyResolver resolver(mContentFiles);
-        auto residents = mWorldModel.getResidentPtrs();
+        gameWorld.mSynchronizingOblivionEnableParents = true;
+        struct Reset { bool& flag; ~Reset() { flag = false; } } reset{gameWorld.mSynchronizingOblivionEnableParents};
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
+        auto residents = gameWorld.mWorldModel.getResidentPtrs();
         if (loadingCell)
             loadingCell->forEach([&](const Ptr& ptr) { residents.push_back(ptr); return true; }, true);
         ResidentFlags flags;
@@ -268,29 +269,29 @@ namespace MWWorld
             if (!key.isNull()) { flags[key] = ptr.getRefData().isEnabled(); pointers[key] = ptr; }
         }
         std::optional<MWMechanics::OblivionSavedReferenceIndex> references;
-        if (activeSnapshot(*this)) references.emplace(activeSnapshot(*this)->mReferences);
+        if (activeSnapshot(gameWorld)) references.emplace(activeSnapshot(gameWorld)->mReferences);
         const auto* index = references ? &*references : nullptr;
         std::vector<std::pair<Ptr, bool>> changes;
         for (const auto& [key, ptr] : pointers)
             if (hasEnableParent(ptr.getCellRef()))
-                changes.emplace_back(ptr, *enabled(mStore, resolver, key, index, &mWorldModel, &flags));
+                changes.emplace_back(ptr, *enabled(gameWorld.mStore, resolver, key, index, &gameWorld.mWorldModel, &flags));
         for (const auto& [ptr, value] : changes)
         {
             if (ptr.getRefData().isEnabled() == value) continue;
-            if (!mWorldScene || (loadingCell && ptr.getCell() == loadingCell))
+            if (!gameWorld.mWorldScene || (loadingCell && ptr.getCell() == loadingCell))
                 value ? ptr.getRefData().enable() : ptr.getRefData().disable();
-            else if (value) enable(ptr);
-            else disable(ptr);
+            else if (value) gameWorld.enable(ptr);
+            else gameWorld.disable(ptr);
             Log(Debug::Info) << "M15 enable-parent ref=" << ptr.getCellRef().getFormKey().serialize()
                 << " enabled=" << (value ? "true" : "false");
         }
-        if (activeSnapshot(*this))
+        if (activeSnapshot(gameWorld))
         {
             // Root edits and linked children share the same saved reference flags.
-            for (auto& reference : activeSnapshot(*this)->mReferences)
+            for (auto& reference : activeSnapshot(gameWorld)->mReferences)
                 if (const auto ptr = pointers.find(reference.mKey); ptr != pointers.end())
-                    setOblivionSavedReferenceEnabled(reference, ptr->second.getRefData().isEnabled());
-            normalizeOblivionEnableParents(*activeSnapshot(*this));
+                    MWWorld::Game::setSavedReferenceEnabled(reference, ptr->second.getRefData().isEnabled());
+            MWWorld::Game::normalizeEnableParents(gameWorld, *activeSnapshot(gameWorld));
         }
     }
 }

@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/state/playermetadata.hpp>
 #include "quickkeys.hpp"
 #include "statemanager.hpp"
@@ -59,7 +60,7 @@ namespace Oblivion
         {
             try
             {
-                observation->stateBoundary(event, path, owner.captureOblivionRuntimeState());
+                observation->stateBoundary(event, path, MWWorld::Game::captureRuntimeState(owner));
             }
             catch (const std::exception& error)
             {
@@ -106,7 +107,7 @@ namespace Oblivion
         {
             MWState::admitSave(reader, world.getGameProfile(), {}, &world.getStore(),
                 [&](const ESM4::RuntimeState& native, std::unique_ptr<MWWorld::ESMStore> definitions) {
-                    preparedNative = world.prepareOblivionSaveState(native, std::move(definitions));
+                    preparedNative = MWWorld::Game::prepareSaveState(world, native, std::move(definitions));
                 }, [&](const ESM::GlobalMap& map) {
                     preparedGlobalMap = MWBase::Environment::get().getWindowManager()->prepareGlobalMap(map);
                 }, [&](const ESM::WeatherState& state) {
@@ -134,7 +135,7 @@ namespace Oblivion
                         MWWorld::WorldModel::preparedInventoryKey(owner), std::move(inventory)).second)
                         throw std::runtime_error("Duplicate shared inventory owner");
                 }, [&](std::unique_ptr<MWWorld::ESMStore> incoming) {
-                    preparedNative = world.prepareOblivionSharedDefinitions(std::move(incoming));
+                    preparedNative = MWWorld::Game::prepareSharedDefinitions(world, std::move(incoming));
                     if (!preparedNative)
                         throw std::runtime_error("World cannot prepare native-profile shared definitions");
                 }, [&](const ESM::RefId& cell) {
@@ -203,7 +204,7 @@ namespace Oblivion
                     return true;
                 case ESM::REC_T4ST:
                     if (!preparedNative)
-                        world.readOblivionState(reader);
+                        MWWorld::Game::readState(world, reader);
                     else
                         reader.skipRecord();
                     return true;
@@ -251,7 +252,7 @@ namespace Oblivion
                     throw std::runtime_error("Prepared projectiles no longer match the cleared World");
             }
             world.saveLoaded(reader);
-            world.applyOblivionRuntimeState();
+            MWWorld::Game::applyRuntimeState(world);
         }
 
         void playerRestored(ESM::ESMReader& reader) override

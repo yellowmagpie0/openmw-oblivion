@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include "luarules.hpp"
 #include "bindings.hpp"
 #include "localluascripts.hpp"
@@ -24,7 +25,7 @@ namespace Oblivion
             const auto& ids = MWWorld::oblivionSkillIds();
             const auto found = std::find(ids.begin(), ids.end(), skillId);
             if (found != ids.end())
-                world->useOblivionPlayerSkill(12 + static_cast<unsigned>(found - ids.begin()), useType, scale);
+                MWWorld::Game::usePlayerSkill(*world, 12 + static_cast<unsigned>(found - ids.begin()), useType, scale);
         }
 
         MWLua::LocalScriptMap readScripts(ESM::ESMReader& reader)

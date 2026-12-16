@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <apps/openmw/mwworld/travelrules.hpp>
 #include <apps/openmw/mwworld/worldspaceutils.hpp>
@@ -43,7 +44,7 @@ namespace MWWorld
         const auto flags = scripts ? oblivionMapMarkerFlags(marker, scripts->revealedMapMarkers()) : marker.mMapMarkerFlags;
         if (!marker.mIsMapMarker || (flags & 3) != 3
             || (marker.mFlags & ESM4::Rec_Deleted)
-            || !world.getOblivionReferenceEnabled(marker.mFormKey).value_or(!(marker.mFlags & ESM4::Rec_Disabled)))
+            || !MWWorld::Game::getReferenceEnabled(world, marker.mFormKey).value_or(!(marker.mFlags & ESM4::Rec_Disabled)))
             return "You have not discovered this location yet.";
         const auto player = world.getPlayerPtr();
         const auto* cell = store.get<ESM4::Cell>().search(marker.mParent);
@@ -99,7 +100,7 @@ namespace MWWorld
             {
                 const auto* state = ai->state(actor);
                 const auto key = ESM4::runtimeReferenceKey(actor.getCellRef().getFormKey());
-                const bool summon = leader == player && world.isOblivionPlayerSummon(key);
+                const bool summon = leader == player && MWWorld::Game::isPlayerSummon(world, key);
                 const bool follows = state && (state->mPackageType == ESM4::AIPackageType::Follow
                         || state->mPackageType == ESM4::AIPackageType::Accompany)
                     && ESM4::runtimeReferenceKey(state->mTarget) == leaderKey
@@ -153,7 +154,7 @@ namespace MWWorld
             constexpr std::uint8_t visibleOnMap = 0x01;
             if (!(flags & visibleOnMap)
                 || (ref.mFlags & ESM4::Rec_Deleted) || ref.mFullName.empty()
-                || !world.getOblivionReferenceEnabled(ref.mFormKey).value_or(!(ref.mFlags & ESM4::Rec_Disabled)))
+                || !MWWorld::Game::getReferenceEnabled(world, ref.mFormKey).value_or(!(ref.mFlags & ESM4::Rec_Disabled)))
                 continue;
 
             const ESM4::Cell* cell = store.get<ESM4::Cell>().search(ref.mParent);

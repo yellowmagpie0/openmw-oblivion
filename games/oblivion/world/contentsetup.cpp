@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <apps/openmw/mwrender/renderingmanager.hpp>
@@ -66,7 +67,7 @@ namespace MWWorld
                 globals[alias] = globals[canonical];
     }
 
-    ContentSetup World::oblivionContentSetup()
+    ContentSetup World::Game::contentSetup()
     {
         ContentSetup setup;
         // Shrine stairs exceed the TES3 slope limit. Humanoids need about
@@ -215,7 +216,7 @@ namespace MWWorld
         setup.mNewGame.mBeforeRender = [](World& world) {
             // The first-person controller queries the process before actor registration.
             if (MWMechanics::combatService(world))
-                world.activateOblivionActor(world.getPlayerPtr());
+                MWWorld::Game::activateActor(world, world.getPlayerPtr());
         };
         setup.mNewGame.mStartAtReference = &Oblivion::startAtReference;
         setup.mNewGame.mDefaultStart = [](World& world) {
@@ -230,7 +231,7 @@ namespace MWWorld
             for (CellStore* cell : world.mWorldScene->getActiveCells())
                 cell->forEach([&](const Ptr& actor) {
                     if (!actor.mRef->isDeleted() && actor.getRefData().isEnabled())
-                        world.updateOblivionBoundEquipment(actor);
+                        MWWorld::Game::updateBoundEquipment(world, actor);
                     return true;
                 });
         };

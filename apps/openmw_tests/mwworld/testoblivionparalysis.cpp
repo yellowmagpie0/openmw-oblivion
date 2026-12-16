@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionworldfixture.hpp"
 
@@ -38,7 +39,7 @@ namespace
         native.mData.health = 100;
         native.mData.attribs = {40, 40, 40, 40, 40, 40, 40, 40};
         world.getStore().getWritable<ESM4::Npc>().insertStatic(native, native.mFormKey);
-        if (!world.initializeOblivionPlayerActor())
+        if (!MWWorld::Game::initializePlayerActor(world))
             throw std::runtime_error("native paralysis Player initialization failed");
         return world.getPlayerPtr();
     }
@@ -103,7 +104,7 @@ namespace
             MWWorld::LiveCellRef<ESM4::Creature> live(reference, store.search<ESM4::Creature>(creature.mFormKey));
             actor = {cell.insert(&live), &cell};
         }
-        if (!world.initializeOblivionNonPlayerActor(actor, process))
+        if (!MWWorld::Game::initializeNonPlayerActor(world, actor, process))
             throw std::runtime_error("native paralysis actor initialization failed");
         return actor;
     }

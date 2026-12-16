@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/mechanics/oblivionquestguidance.hpp>
 #include <games/oblivion/world/oblivionactorstats.hpp>
@@ -50,7 +51,7 @@ namespace MWMechanics
         MWWorld::QuestDestination result;
         const auto entry = mUnloadedLocationByReference.find(reference);
         if (entry == mUnloadedLocationByReference.end()
-            || !mWorld.getOblivionReferenceEnabled(reference).value_or(false))
+            || !MWWorld::Game::getReferenceEnabled(mWorld, reference).value_or(false))
             return result;
 
         const auto& location = mUnloadedLocations[entry->second];
@@ -120,7 +121,7 @@ namespace MWMechanics
                     continue;
                 const auto* cell = store.search<ESM4::Cell>(landmark.mCell);
                 if (!cell || !cell->isExterior() || cell->mParent != targetCell->mParent
-                    || !mWorld.getOblivionReferenceEnabled(landmark.mReference).value_or(false))
+                    || !MWWorld::Game::getReferenceEnabled(mWorld, landmark.mReference).value_or(false))
                     continue;
                 if (const auto* marker = store.search<ESM4::Reference>(landmark.mReference))
                 {
@@ -160,11 +161,11 @@ namespace MWMechanics
             const auto state = currentDoorState(door, nullptr, references ? &*references : nullptr);
             if (!state.mAvailable)
                 return false;
-            if (!state.mLocked || mWorld.oblivionPlayerHasItem(state.mKey))
+            if (!state.mLocked || MWWorld::Game::playerHasItem(mWorld, state.mKey))
                 return true;
             // Evaluate exit rights in the room the route would enter. An NPC's
             // locked front door can still be used to leave their house.
-            const auto destinationFlags = mWorld.getOblivionCellFlags(destination);
+            const auto destinationFlags = MWWorld::Game::getCellFlags(mWorld, destination);
             if (source.isExterior() || source.mOwner.isZeroOrUnset()
                 || (!destination.isExterior() && !(destinationFlags & ESM4::CELL_Public)))
                 return false;

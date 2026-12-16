@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include "playermetadata.hpp"
 #include <games/oblivion/world/runtimestorage.hpp>
 #include "preparedworldservices.hpp"
@@ -24,8 +25,8 @@ namespace MWWorld
             definitions = std::make_unique<ESMStore>();
         if (mState)
         {
-            world.discardReplacedOblivionReferences(*mState);
-            world.normalizeOblivionEnableParents(*mState);
+            MWWorld::Game::discardReplacedReferences(world, *mState);
+            MWWorld::Game::normalizeEnableParents(world, *mState);
             discardDisabledNativeCombatTargets(*mState);
         }
         if (mState && mState->mVersion >= 3)
@@ -53,7 +54,7 @@ namespace MWWorld
         const auto& incoming = mServices->mDefinitions
             ? mServices->mDefinitions->definitions() : emptyDefinitions;
         if (mState)
-            world.validateOblivionSaveStateImpl(*mState, mServices.get(), &incoming);
+            MWWorld::Game::validateSaveStateImpl(world, *mState, mServices.get(), &incoming);
     }
 
     World::PreparedOblivionSaveState::~PreparedOblivionSaveState() = default;
@@ -87,28 +88,28 @@ namespace MWWorld
         return true;
     }
 
-    std::unique_ptr<World::PreparedOblivionSaveState> World::prepareOblivionSaveState(
+    std::unique_ptr<World::PreparedOblivionSaveState> World::Game::prepareSaveState(World& gameWorld,
         const ESM4::RuntimeState& state, std::unique_ptr<ESMStore> definitions)
     {
-        if (mClearGeneration == std::numeric_limits<std::uint64_t>::max())
+        if (gameWorld.mClearGeneration == std::numeric_limits<std::uint64_t>::max())
             throw std::overflow_error("TES4 restore clear generation exhausted");
-        return std::make_unique<PreparedOblivionSaveState>(*this, &state, std::move(definitions));
+        return std::make_unique<PreparedOblivionSaveState>(gameWorld, &state, std::move(definitions));
     }
 
-    std::unique_ptr<World::PreparedOblivionSaveState> World::prepareOblivionSharedDefinitions(
+    std::unique_ptr<World::PreparedOblivionSaveState> World::Game::prepareSharedDefinitions(World& gameWorld,
         std::unique_ptr<ESMStore> definitions)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion)
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion)
             throw std::runtime_error("Shared definition staging requires the Oblivion profile");
-        if (mClearGeneration == std::numeric_limits<std::uint64_t>::max())
+        if (gameWorld.mClearGeneration == std::numeric_limits<std::uint64_t>::max())
             throw std::overflow_error("TES4 restore clear generation exhausted");
-        return std::make_unique<PreparedOblivionSaveState>(*this, nullptr, std::move(definitions));
+        return std::make_unique<PreparedOblivionSaveState>(gameWorld, nullptr, std::move(definitions));
     }
 
-    void World::validateOblivionSaveState(const ESM4::RuntimeState& state) const
+    void World::Game::validateSaveState(const World& gameWorld, const ESM4::RuntimeState& state)
     {
         auto candidate = state;
-        discardReplacedOblivionReferences(candidate);
-        validateOblivionSaveStateImpl(candidate, nullptr);
+        MWWorld::Game::discardReplacedReferences(gameWorld, candidate);
+        MWWorld::Game::validateSaveStateImpl(gameWorld, candidate, nullptr);
     }
 }

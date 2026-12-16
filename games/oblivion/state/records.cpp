@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include "statemanager.hpp"
 
@@ -13,7 +14,7 @@ namespace Oblivion
 {
     void StateManager::writeExtraRecords(MWBase::World& world, ESM::ESMWriter& writer) const
     {
-        const auto state = dynamic_cast<MWWorld::World&>(world).captureOblivionRuntimeState();
+        const auto state = MWWorld::Game::captureRuntimeState(dynamic_cast<MWWorld::World&>(world));
         writer.startRecord(ESM4::RuntimeState::sRecordId);
         state.save(writer);
         writer.endRecord(ESM4::RuntimeState::sRecordId);
@@ -22,19 +23,19 @@ namespace Oblivion
 
 namespace MWWorld
 {
-    void World::readOblivionState(ESM::ESMReader& reader)
+    void World::Game::readState(World& gameWorld, ESM::ESMReader& reader)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion)
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion)
             throw std::runtime_error("TES4 runtime state encountered while the Morrowind profile is active");
         auto state = std::make_unique<ESM4::RuntimeState>();
         state->load(reader);
         // Shared records are still being restored here. Admission already
         // checked immutable bindings; direct readers retain schema/content validation.
-        validateOblivionSnapshotContent(*state, mOblivionContentIdentities);
-        discardReplacedOblivionReferences(*state);
-        mRuntime->mStorage->mSnapshots.mPrepared.reset();
-        mSharedDefinitionsPrepared = false;
-        runtimeStorage()->mSnapshots.mPending = std::move(state);
+        MWWorld::Game::validateSnapshotContent(*state, gameWorld.mOblivionContentIdentities);
+        MWWorld::Game::discardReplacedReferences(gameWorld, *state);
+        gameWorld.mRuntime->mStorage->mSnapshots.mPrepared.reset();
+        gameWorld.mSharedDefinitionsPrepared = false;
+        gameWorld.runtimeStorage()->mSnapshots.mPending = std::move(state);
     }
 
     std::function<bool()> World::prepareProjectiles(const std::vector<ESM::ProjectileState>& projectiles,

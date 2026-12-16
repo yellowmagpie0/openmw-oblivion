@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
 #include "oblivionmelee.hpp"
@@ -148,7 +149,7 @@ namespace MWMechanics
                 inventory.equip(MWWorld::InventoryStore::Slot_Ammunition, std::find(inventory.begin(), inventory.end(), ammo));
             const auto targetKey = target == world.getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
                 : target.getCellRef().getFormKey();
-            if (world.getOblivionCombatTarget(key) != targetKey) return true;
+            if (MWWorld::Game::getCombatTarget(world, key) != targetKey) return true;
             combat.engage(key, targetKey);
             auto& stats = actor.getClass().getCreatureStats(actor);
             stats.setDrawState(DrawState::Weapon);
@@ -216,7 +217,7 @@ namespace MWMechanics
             return 0;
         const auto targetKey = target == world.getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
             : target.getCellRef().getFormKey();
-        const auto disposition = world.getOblivionDisposition(key, targetKey);
+        const auto disposition = MWWorld::Game::getDisposition(world, key, targetKey);
         if (!disposition)
             return std::nullopt;
         std::vector<const ESM4::GameSetting*> settings;
@@ -251,7 +252,7 @@ namespace MWMechanics
         const auto key = actor.getCellRef().getFormKey();
         if (const auto* scripts = MWWorld::scriptHost(*nativeWorld); scripts && scripts->isActorAiDisabled(key))
             return false;
-        if (nativeWorld->hasOblivionCombatController(key).value_or(false))
+        if (MWWorld::Game::hasCombatController(*nativeWorld, key).value_or(false))
             return false;
         const auto* values = combat->findActorValues(key);
         const auto* life = combat->findActorLife(key);
@@ -275,7 +276,7 @@ namespace MWMechanics
             && find->mTargetData.mDistance > 1;
         const auto player = world.getPlayerPtr();
         const auto playerKey = ESM::FormKey::dynamic("player", 1);
-        const bool playerSummon = nativeWorld->isOblivionPlayerSummon(key);
+        const bool playerSummon = MWWorld::Game::isPlayerSummon(*nativeWorld, key);
         const auto playerOpponents = playerSummon ? combat->combatOpponents(playerKey) : std::vector<ESM::FormKey>{};
         const auto* playerLife = combat->findActorLife(playerKey);
         const bool canDefendPlayer = actor.getType() == ESM::REC_NPC_4 && player.isInCell()
@@ -307,12 +308,12 @@ namespace MWMechanics
             if (!targetValues || targetValues->mProcess != ESM4::ActorValueProcess::Active
                 || !targetLife || targetLife->mPhase != ESM4::ActorLifePhase::Alive)
                 continue;
-            const bool targetIsSummon = nativeWorld->isOblivionPlayerSummon(targetKey);
+            const bool targetIsSummon = MWWorld::Game::isPlayerSummon(*nativeWorld, targetKey);
             if (playerSummon && (target == player || targetIsSummon
-                    || (nativeWorld->getOblivionCombatTarget(targetKey) != playerKey
+                    || (MWWorld::Game::getCombatTarget(*nativeWorld, targetKey) != playerKey
                         && std::ranges::find(playerOpponents, targetKey) == playerOpponents.end())))
                 continue;
-            if (targetIsSummon && nativeWorld->getOblivionCombatTarget(key) != playerKey
+            if (targetIsSummon && MWWorld::Game::getCombatTarget(*nativeWorld, key) != playerKey
                 && oblivionPlayerFightScore(*nativeWorld, actor).value_or(0) <= 0)
                 continue;
             const float distance = (actor.getRefData().getPosition().asVec3()
@@ -324,7 +325,7 @@ namespace MWMechanics
             bool defendingEscort = false;
             if (canDefendPlayer && target != player
                 && target.getCell()->getCell()->getWorldSpace() == player.getCell()->getCell()->getWorldSpace()
-                && nativeWorld->getOblivionCombatTarget(targetKey) == playerKey)
+                && MWWorld::Game::getCombatTarget(*nativeWorld, targetKey) == playerKey)
             {
                 defendingEscort = target.getType() == ESM::REC_NPC_4 && followsPlayer(*ai, key, playerKey)
                     && oblivionPlayerFightScore(*nativeWorld, target).value_or(0) > 0;
@@ -333,7 +334,7 @@ namespace MWMechanics
                     // Use the current controller so StopCombat, retargeting and death revoke this context.
                     if (!queriedFriend)
                     {
-                        friendDisposition = nativeWorld->getOblivionDisposition(key, playerKey);
+                        friendDisposition = MWWorld::Game::getDisposition(*nativeWorld, key, playerKey);
                         queriedFriend = true;
                     }
                     defendingFriend = friendDisposition;
@@ -358,7 +359,7 @@ namespace MWMechanics
                     continue;
                 if (*score <= 0
                     && (!defendingFriend || combat->getNonPlayerIntegerValue(actor, 33) <= 0
-                        || nativeWorld->getOblivionDisposition(key, targetKey).value_or(100) >= *defendingFriend))
+                        || MWWorld::Game::getDisposition(*nativeWorld, key, targetKey).value_or(100) >= *defendingFriend))
                     continue;
             }
             selected = target;
@@ -367,7 +368,7 @@ namespace MWMechanics
         }
         // Practical nearest detected hostile policy, not original target ranking.
         // Publish only the selected controller; rejected candidates consume no RNG.
-        if (selected.isEmpty() || !nativeWorld->executeOblivionStartCombat(actor, selected))
+        if (selected.isEmpty() || !MWWorld::Game::executeStartCombat(*nativeWorld, actor, selected))
             return false;
         if (selectedFriend)
             Log(Debug::Info) << "M15 NPC Player defense: actor=" << key.serialize()
@@ -402,7 +403,7 @@ namespace MWMechanics
         // This branch owns C++ AI controls. Lua disableAI is handled by the
         // caller before invoking it; Lua-controlled input is not cleared here.
         stats.setAttackingOrSpell(false);
-        const auto currentTarget = nativeWorld->getOblivionCombatTarget(key);
+        const auto currentTarget = MWWorld::Game::getCombatTarget(*nativeWorld, key);
         const bool engaged = currentTarget.has_value();
         const auto* values = combat->findActorValues(key);
         ESM::FormKey retreatCaster;
@@ -413,7 +414,7 @@ namespace MWMechanics
                     retreatCaster = effect.mOtherActor;
                     break;
                 }
-        if (retreatCaster.isNull() && nativeWorld->isOblivionDemoralized(key))
+        if (retreatCaster.isNull() && MWWorld::Game::isDemoralized(*nativeWorld, key))
             retreatCaster = ESM::FormKey::dynamic("player", 1);
         const bool retreating = !retreatCaster.isNull();
         auto& movement = actor.getClass().getMovementSettings(actor);
@@ -506,7 +507,7 @@ namespace MWMechanics
                 if ((charge < 0 ? inputs->mMaximumCharge : charge) >= inputs->mAuthoredChargeCost
                     || combat->findSpellCast(key))
                 {
-                    if (nativeWorld->getOblivionCombatTarget(key) != currentTarget) return true;
+                    if (MWWorld::Game::getCombatTarget(*nativeWorld, key) != currentTarget) return true;
                     combat->engage(key, *currentTarget);
                     combat->clearMeleeAiIntent(key);
                     stats.setDrawState(DrawState::Weapon);
@@ -545,11 +546,11 @@ namespace MWMechanics
         if (const auto* afterEquipment = combat->findMeleeState(key); !afterEquipment || !afterEquipment->mStrike)
             equipOwnedMeleeWeapon(*nativeWorld, actor, *combat);
         // Equipment observers can stop combat or replace its target.
-        if (nativeWorld->getOblivionCombatTarget(key) != currentTarget)
+        if (MWWorld::Game::getCombatTarget(*nativeWorld, key) != currentTarget)
         {
             combat->clearMeleeAiIntent(key);
             ai->clearCombatRoute(actor);
-            return nativeWorld->hasOblivionCombatController(key).value_or(false);
+            return MWWorld::Game::hasCombatController(*nativeWorld, key).value_or(false);
         }
         // StopCombat on the other actor clears symmetric bookkeeping, not
         // this actor's directed controller. Reconcile the live owned edge

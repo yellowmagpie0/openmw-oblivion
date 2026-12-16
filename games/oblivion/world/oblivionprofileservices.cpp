@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include "oblivionroles.hpp"
 #include "oblivionprofileservices.hpp"
@@ -751,7 +752,7 @@ namespace MWWorld
     template <class Record>
     bool isOblivionQuestInventoryItem(const World& world, const Record& record)
     {
-        const auto& flags = world.oblivionQuestItemFlags();
+        const auto& flags = MWWorld::Game::questItemFlags(world);
         if (!flags.empty())
             if (const auto key = world.getStore().get<Record>().findFormKey(record.mId))
                 if (const auto it = flags.find(*key); it != flags.end())
@@ -769,10 +770,10 @@ namespace MWWorld
     template bool isOblivionQuestInventoryItem(const World&, const ESM4::Book&);
     template bool isOblivionQuestInventoryItem(const World&, const ESM4::Key&);
 
-    const std::map<ESM::FormKey, bool>& World::oblivionQuestItemFlags() const
+    const std::map<ESM::FormKey, bool>& World::Game::questItemFlags(const World& gameWorld)
     {
         static const std::map<ESM::FormKey, bool> empty;
-        return activeSnapshot(*this) ? activeSnapshot(*this)->mQuestBookFlags : empty;
+        return activeSnapshot(gameWorld) ? activeSnapshot(gameWorld)->mQuestBookFlags : empty;
     }
 
     ESM::RefId OblivionProfileServices::resolveOwnershipGlobal(const ESMStore& store,

@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/playerstate.hpp>
 /*
@@ -365,7 +366,7 @@ namespace MWMechanics
             {
                 // Store fractional use in native skill progress each
                 // frame, rather than losing a partial second on load.
-                native->useOblivionPlayerSkill(13, inwater ? 1 : 0, duration);
+                MWWorld::Game::usePlayerSkill(*native, 13, inwater ? 1 : 0, duration);
                 Log(Debug::Verbose) << "M16 Athletics use: usage=" << (inwater ? 1 : 0)
                     << " seconds=" << duration << " experience="
                     << cls.getNpcStats(mController.mPtr).getSkill(ESM::Skill::Athletics).getProgress();
@@ -377,7 +378,7 @@ namespace MWMechanics
             auto* nativeWorld = static_cast<MWWorld::World*>(&base);
             if (cls.isActor())
             {
-                nativeRecovery = nativeWorld->updateOblivionActorRecovery(*mController.mAnimation, mController.mPtr,
+                nativeRecovery = MWWorld::Game::updateActorRecovery(*nativeWorld, *mController.mAnimation, mController.mPtr,
                     mController.mSkipAnim && !mController.isScriptedAnimPlaying() ? 0.f : duration);
                 if (nativeRecovery)
                 {
@@ -406,15 +407,15 @@ namespace MWMechanics
                 }
                 mController.mRecovering = nativeRecovery;
             }
-            const bool furniture = nativeWorld->getOblivionPlayerSitting() && mController.mPtr == nativeWorld->getPlayerPtr();
+            const bool furniture = MWWorld::Game::getPlayerSitting(*nativeWorld) && mController.mPtr == nativeWorld->getPlayerPtr();
             if (furniture && !mOblivionFurnitureActive && !nativeRecovery)
             {
                 cancelOblivionCombatInput();
                 mController.resetCurrentHitState(); mController.resetCurrentIdleState(); mController.resetCurrentMovementState();
             }
             const bool active = mController.mPtr == nativeWorld->getPlayerPtr()
-                ? nativeWorld->updateOblivionPlayerFurniture(*mController.mAnimation, mController.mPtr, duration, nativeRecovery)
-                : nativeWorld->updateOblivionNpcFurniture(*mController.mAnimation, mController.mPtr, duration, nativeRecovery);
+                ? MWWorld::Game::updatePlayerFurniture(*nativeWorld, *mController.mAnimation, mController.mPtr, duration, nativeRecovery)
+                : MWWorld::Game::updateNpcFurniture(*nativeWorld, *mController.mAnimation, mController.mPtr, duration, nativeRecovery);
             if (active && !mOblivionFurnitureActive && !furniture)
             {
                 cancelOblivionCombatInput();
@@ -809,7 +810,7 @@ namespace MWMechanics
         if (!service->beginBlockingDodge(actor, {0, group, *body, first}, mastery, heldSources)) return false;
         // The ordinary jump impulse is suppressed, so debit its existing native
         // expenditure here exactly once. Rejected requests use the normal path.
-        try { world->spendOblivionJumpFatigue(mController.mPtr); }
+        try { MWWorld::Game::spendJumpFatigue(*world, mController.mPtr); }
         catch (...) { service->endBlockingDodge(actor); throw; }
         const auto oldBlock = std::exchange(mOblivionBlockGroup, {});
         if (!oldBlock.empty()) mController.mAnimation->disable(oldBlock);
@@ -1381,7 +1382,7 @@ namespace MWMechanics
             return;
         const auto actor = mController.mPtr == world->getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
             : mController.mPtr.getCellRef().getFormKey();
-        if (!world->cancelOblivionHeldBlock(mController.mPtr)) return;
+        if (!MWWorld::Game::cancelHeldBlock(*world, mController.mPtr)) return;
         service->cancelSpellCast(actor);
         if (!mOblivionCastGroup.empty()) mController.mAnimation->disable(std::exchange(mOblivionCastGroup, {}));
         service->endBlockingDodge(actor);
@@ -1486,7 +1487,7 @@ namespace MWMechanics
                 return effect && summonScripts && summonScripts->supportsUpdatingEffect(effect->mScriptEffect->mScript) ? effect : nullptr;
             };
             const auto ownsSpell = [&](const ESM::FormKey& key) {
-                const auto spells = world->getOblivionPlayerKnownSpells();
+                const auto spells = MWWorld::Game::getPlayerKnownSpells(*world);
                 return std::ranges::find(spells, key) != spells.end();
             };
             if (requested && !service->findSpellCast(actor))
@@ -1667,19 +1668,19 @@ namespace MWMechanics
                                     || touchRestoration || summonHaskill)
                 ? service->advanceItemCast(actor, duration,
                     [&] { return summonHaskill ? cast.mCost == 0
-                        : touchCharm ? world->releaseOblivionPlayerTouchCharm(cast.mSpell, power, charmApplied)
+                        : touchCharm ? MWWorld::Game::releasePlayerTouchCharm(*world, cast.mSpell, power, charmApplied)
                         : touchRestoration ? MWWorld::releaseOblivionTouchRestoration(
                               *world, *spell, cast.mCost, power, restorationRecipient)
-                        : targetPower ? world->releaseOblivionPlayerSpellProjectile(cast.mSpell, 1.f)
+                        : targetPower ? MWWorld::Game::releasePlayerSpellProjectile(*world, cast.mSpell, 1.f)
                         : fortifyPower ? MWWorld::releaseOblivionPilgrimsGrace(*world, *spell)
                         : talosPower ? MWWorld::releaseOblivionBlessingOfTalos(*world, *spell)
-                        : absorbPower ? world->releaseOblivionPlayerAbsorbFatiguePower(cast.mSpell, powerTarget)
-                        : accessionSummon ? world->releaseOblivionAccessionSummon(*spell)
+                        : absorbPower ? MWWorld::Game::releasePlayerAbsorbFatiguePower(*world, cast.mSpell, powerTarget)
+                        : accessionSummon ? MWWorld::Game::releaseAccessionSummon(*world, *spell)
                         : selfScroll ? MWWorld::releaseOblivionSelfScroll(*world, cast.mSpell)
                         : touchScroll ? MWWorld::releaseOblivionTouchMagickaDamageScroll(
                               *world, cast.mSpell, touchTarget, touchEffect)
                         : buoyancy ? MWWorld::releaseOblivionBuoyancy(*world, *spell, power)
-                        : world->releaseOblivionPlayerSpellProjectile(cast.mSpell, scroll ? 1.f : power); })
+                        : MWWorld::Game::releasePlayerSpellProjectile(*world, cast.mSpell, scroll ? 1.f : power); })
                 : service->advanceRestorationCast(mController.mPtr, &world->getPlayer(), duration, magnitudes,
                     MWWorld::resolveOblivionPlayerDynamicBaseSettings(store));
             if (update && update->mReleased)
@@ -1689,11 +1690,11 @@ namespace MWMechanics
                 // slot, after the saved release owner commits. Powers, scrolls
                 // and rejected releases do not train Restoration here.
                 if (update->mApplied && amounts && !scroll && !greaterPower)
-                    world->useOblivionPlayerSkill(25, 1);
+                    MWWorld::Game::usePlayerSkill(*world, 25, 1);
                 if (update->mApplied && buoyancy)
-                    world->useOblivionPlayerSkill(20, 1);
+                    MWWorld::Game::usePlayerSkill(*world, 20, 1);
                 if (update->mApplied && charmApplied)
-                    world->useOblivionPlayerSkill(23, 1);
+                    MWWorld::Game::usePlayerSkill(*world, 23, 1);
                 Log(Debug::Info) << "M16 native cast release: spell=" << cast.mSpell.serialize()
                     << " applied=" << update->mApplied << " health=" << service->getPlayerValue(8)
                     << " magicka=" << service->getPlayerValue(9);
@@ -1725,8 +1726,8 @@ namespace MWMechanics
                     const auto* targetLife = service->findActorLife(key);
                     if (targetLife && targetLife->mPhase == ESM4::ActorLifePhase::Alive
                         && service->getNonPlayerIntegerValue(powerTarget, 34) > 0
-                        && !world->isOblivionCombatTarget(key, actor).value_or(false)
-                        && world->executeOblivionStartCombat(powerTarget, mController.mPtr))
+                        && !MWWorld::Game::isCombatTarget(*world, key, actor).value_or(false)
+                        && MWWorld::Game::executeStartCombat(*world, powerTarget, mController.mPtr))
                         Log(Debug::Info) << "M16 Star of the West hostile response: actor=" << key.serialize()
                             << " target=" << actor.serialize();
                 }
@@ -1755,7 +1756,7 @@ namespace MWMechanics
             mController.mUpperBodyState = UpperBodyState::WeaponEquipped;
         };
         const auto* life = service.findActorLife(actor);
-        const auto target = world.getOblivionCombatTarget(actor);
+        const auto target = MWWorld::Game::getCombatTarget(world, actor);
         if (!life || life->mPhase != ESM4::ActorLifePhase::Alive || !target || target->isNull()
             || mController.mRecovering || mController.mSkipAnim || mController.isScriptedAnimPlaying()
             || mController.isKnockedOut() || mController.isKnockedDown() || mController.isRecovery() || oblivionParalyzed(world, mController.mPtr))
@@ -1804,7 +1805,7 @@ namespace MWMechanics
             mOblivionCastGroup = group;
             mController.mUpperBodyState = UpperBodyState::Casting;
             const auto update = service.advanceItemCast(actor, duration, [&] {
-                return world.releaseOblivionCreatureSpell(mController.mPtr, spell->mSpell);
+                return MWWorld::Game::releaseCreatureSpell(world, mController.mPtr, spell->mSpell);
             });
             if (update && update->mFinished) stop();
         }
@@ -1899,7 +1900,7 @@ namespace MWMechanics
             mOblivionCastGroup = cast.mAnimationGroup;
             mController.mUpperBodyState = UpperBodyState::Casting;
             const auto update = service->advanceItemCast(actor, duration, [&] {
-                return world->releaseOblivionStaffProjectile(mController.mPtr, cast.mSpell, cast.mCost);
+                return MWWorld::Game::releaseStaffProjectile(*world, mController.mPtr, cast.mSpell, cast.mCost);
             });
             if (update && update->mReleased)
                 Log(Debug::Info) << "M16 staff cast release: actor=" << actor.serialize()
@@ -2111,7 +2112,7 @@ namespace MWMechanics
             }
             else if (event == ESM4::BowActionEvent::Release)
             {
-                if (!world->releaseOblivionArrow(id, *mController.mAnimation))
+                if (!MWWorld::Game::releaseArrow(*world, id, *mController.mAnimation))
                     throw std::invalid_argument("native arrow release could not be published");
                 mController.mAnimation->detachArrow();
             }
@@ -2172,7 +2173,7 @@ namespace MWMechanics
                                         << " id=" << cause << " action=2";
                     return false;
                 }
-                if (!world->releaseOblivionHeldBlock(mController.mPtr)) return false;
+                if (!MWWorld::Game::releaseHeldBlock(*world, mController.mPtr)) return false;
                 // Slot3 now belongs to the passive cache; clear only its owner
                 // bindings so the next pass does not disable its event tracks.
                 mOblivionRenderedStrike = mOblivionFirstPersonRenderedStrike = 0;
@@ -2197,7 +2198,7 @@ namespace MWMechanics
                                         << " id=" << cause << " action=2";
                     return false;
                 }
-                if (!world->releaseOblivionCounterBlock(mController.mPtr, mOblivionBlockGroup)) return false;
+                if (!MWWorld::Game::releaseCounterBlock(*world, mController.mPtr, mOblivionBlockGroup)) return false;
                 // The cache now owns Counter's remaining visual lifetime.
                 // Keep its renderer state until the native frame retires it.
                 mOblivionRenderedStrike = 0;
@@ -2529,7 +2530,7 @@ namespace MWMechanics
             // Legacy action6 has no recoverable held timing. Keep its existing
             // playback until release; fresh activations use the native cache.
             const bool legacy = !resident && service->getProcessAction(actor) == 6;
-            blockAccepted = legacy ? service->beginBlocking(actor) : world->beginOblivionHeldBlock(mController.mPtr, blockGroup);
+            blockAccepted = legacy ? service->beginBlocking(actor) : MWWorld::Game::beginHeldBlock(*world, mController.mPtr, blockGroup);
             if (blockAccepted)
             {
                 mOblivionBlockGroup = blockGroup;
@@ -2717,7 +2718,7 @@ namespace MWMechanics
             powerSpeakerIdentity = mController.mPtr.getRefData().prepareRuntimeIdentity();
             // Original65EEC6 rolls before5F48D0 attempts the animation. A
             // failed resource/airborne admission still consumes this word.
-            powerSpeechSelected = world->rollOblivionPlayerPowerAttackSpeech();
+            powerSpeechSelected = MWWorld::Game::rollPlayerPowerAttackSpeech(*world);
         }
         if (selected)
         {
@@ -2897,7 +2898,7 @@ namespace MWMechanics
         // Publish input before response results can change gameplay state.
         // Replaced references suppress the successful-start continuation.
         if (powerSpeechStarted && !powerSpeakerIdentity.expired())
-            world->dispatchOblivionPlayerPowerAttackSpeech(powerSpeaker);
+            MWWorld::Game::dispatchPlayerPowerAttackSpeech(*world, powerSpeaker);
         return false;
     }
 

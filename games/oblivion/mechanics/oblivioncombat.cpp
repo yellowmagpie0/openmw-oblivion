@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <components/esm4/ingredientuse.hpp>
 #include <games/oblivion/world/oblivionlevelled.hpp>
 #include <games/oblivion/world/oblivionhealthability.hpp>
@@ -1182,7 +1183,7 @@ namespace MWMechanics
         auto style = saved ? saved->mCombatStyle : std::nullopt;
         if (actor.isDynamic())
             if (const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull()))
-                if (const auto copied = world->getOblivionCopiedActorCombatStyle(actor))
+                if (const auto copied = MWWorld::Game::getCopiedActorCombatStyle(*world, actor))
                     style = copied;
         return MWWorld::resolveOblivionCombatPolicy(store, base, MWWorld::buildOblivionCombatDefaults(store), style);
     }
@@ -1345,7 +1346,7 @@ namespace MWMechanics
             return;
         if (target.mActor.isDynamic())
             if (const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
-                world && world->getOblivionActorCopyIdentity(target.mActor))
+                world && MWWorld::Game::getActorCopyIdentity(*world, target.mActor))
             {
                 auto updated = target;
                 ESM4::RuntimeActorBaseOverride local;

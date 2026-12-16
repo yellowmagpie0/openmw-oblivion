@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <components/esm4/loadcont.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
@@ -880,11 +881,11 @@ namespace MWWorld
         return static_cast<std::int32_t>(std::min(total, double(std::numeric_limits<std::int32_t>::max())));
     }
 
-    bool World::isOblivionPlayerSummon(const ESM::FormKey& actor) const
+    bool World::Game::isPlayerSummon(const World& gameWorld, const ESM::FormKey& actor)
     {
         if (!actor.isDynamic() || actor.mNamespace != "native-reference")
             return false;
-        const auto* reference = findOblivionSavedReference(actor);
+        const auto* reference = MWWorld::Game::findSavedReference(gameWorld, actor);
         return reference && reference->mCustomState.contains(sSummonSpell);
     }
 

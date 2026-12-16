@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include "esm4interactive.hpp"
 
 #include <apps/openmw/mwclass/actorrules.hpp>
@@ -85,7 +86,7 @@ namespace MWClass
                 return true;
 
             const auto faction = world.getStore().get<ESM4::Faction>().findFormKey(ref.getOwner());
-            return faction && world.getOblivionFactionRank(actor.getCellRef().getFormKey(), *faction)
+            return faction && MWWorld::Game::getFactionRank(world, actor.getCellRef().getFormKey(), *faction)
                 >= std::max(0, ref.getFactionRank());
         }
 
@@ -232,7 +233,7 @@ namespace MWClass
             throw std::logic_error("Native container inventory requires a world");
         auto data = std::make_unique<ContainerCustomData>();
         world->getWorldModel().registerPtr(ptr);
-        auto staged = world->prepareOblivionContainerInventory(ptr);
+        auto staged = MWWorld::Game::prepareContainerInventory(*world, ptr);
         data->mStore = std::move(static_cast<MWWorld::ContainerStore&>(*staged));
         data->mStore.setPtr(ptr);
         ptr.getRefData().setCustomData(std::move(data));
@@ -365,7 +366,7 @@ namespace MWClass
     bool ESM4Creature::isEssential(const MWWorld::ConstPtr& ptr) const
     {
         if (const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull()))
-            if (const auto essential = world->getOblivionEssentialOverride(ptr.get<ESM4::Creature>()->mBase->mFormKey))
+            if (const auto essential = MWWorld::Game::getEssentialOverride(*world, ptr.get<ESM4::Creature>()->mBase->mFormKey))
                 return *essential;
         return (ptr.get<ESM4::Creature>()->mBase->mBaseConfig.tes4.flags & ESM4::Creature::TES4_Essential) != 0;
     }
@@ -530,7 +531,7 @@ namespace MWClass
         auto* nativeWorld = dynamic_cast<MWWorld::World*>(
             static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
         if (nativeWorld && nativeWorld->getGameProfile() == ESM::GameProfile::Oblivion
-            && !nativeWorld->isOblivionDefaultActivation())
+            && !MWWorld::Game::isDefaultActivation(*nativeWorld))
             return std::make_unique<MWWorld::OblivionInteractionAction>(ptr, MWWorld::OblivionInteractionKind::Actor);
         const MWMechanics::CreatureStats& stats = getCreatureStats(ptr);
         if (stats.isDead())
@@ -629,7 +630,7 @@ namespace MWClass
         const ESM4::Door* door = ptr.get<ESM4::Door>()->mBase;
         auto* world = static_cast<MWWorld::World*>(
             static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-        if (!world->isOblivionDefaultActivation())
+        if (!MWWorld::Game::isDefaultActivation(*world))
             return std::make_unique<MWWorld::OblivionInteractionAction>(
                 ptr, MWWorld::OblivionInteractionKind::Door);
         bool shareTrespassExit = false;
@@ -644,7 +645,7 @@ namespace MWClass
             // identities. NPCs must pass through their own container above;
             // the default activation path must never unlock for them.
             if (!hasKey && actor == world->getPlayerPtr())
-                hasKey = !key.empty() && world->oblivionPlayerHasItem(key);
+                hasKey = !key.empty() && MWWorld::Game::playerHasItem(*world, key);
             if (!key.empty() && hasKey)
             {
                 ptr.getCellRef().unlock();

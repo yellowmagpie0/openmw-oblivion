@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionweapondrop.hpp"
 #include <components/esm4/loadcrea.hpp>
@@ -134,23 +135,23 @@ namespace MWWorld
         }
     }
 
-    void World::validateOblivionLooseWeaponState(const ESM4::RuntimeState& state) const
+    void World::Game::validateLooseWeaponState(const World& gameWorld, const ESM4::RuntimeState& state)
     {
-        const ESM::FormKeyResolver resolver(mContentFiles);
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         std::map<ESM::FormKey,const ESM4::RuntimeReferenceState*> references;
         for (const auto& reference : state.mReferences) references.emplace(reference.mKey,&reference);
         for (const auto& [key, snapshot] : state.mNativeLooseWeapons)
         {
-            const auto* weapon = mStore.get<ESM4::Weapon>().search(snapshot.mBase);
-            const auto* armor = mStore.get<ESM4::Armor>().search(snapshot.mBase);
-            const auto* misc = mStore.get<ESM4::MiscItem>().search(snapshot.mBase);
-            const auto* clothing = mStore.get<ESM4::Clothing>().search(snapshot.mBase);
-            const auto* ammunition = mStore.get<ESM4::Ammunition>().search(snapshot.mBase);
-            const auto* keyItem = mStore.get<ESM4::Key>().search(snapshot.mBase);
-            const auto* light = mStore.get<ESM4::Light>().search(snapshot.mBase);
-            const auto* ingredient = mStore.get<ESM4::Ingredient>().search(snapshot.mBase);
-            const auto* apparatus = mStore.get<ESM4::Apparatus>().search(snapshot.mBase);
-            const auto* book = mStore.get<ESM4::Book>().search(snapshot.mBase);
+            const auto* weapon = gameWorld.mStore.get<ESM4::Weapon>().search(snapshot.mBase);
+            const auto* armor = gameWorld.mStore.get<ESM4::Armor>().search(snapshot.mBase);
+            const auto* misc = gameWorld.mStore.get<ESM4::MiscItem>().search(snapshot.mBase);
+            const auto* clothing = gameWorld.mStore.get<ESM4::Clothing>().search(snapshot.mBase);
+            const auto* ammunition = gameWorld.mStore.get<ESM4::Ammunition>().search(snapshot.mBase);
+            const auto* keyItem = gameWorld.mStore.get<ESM4::Key>().search(snapshot.mBase);
+            const auto* light = gameWorld.mStore.get<ESM4::Light>().search(snapshot.mBase);
+            const auto* ingredient = gameWorld.mStore.get<ESM4::Ingredient>().search(snapshot.mBase);
+            const auto* apparatus = gameWorld.mStore.get<ESM4::Apparatus>().search(snapshot.mBase);
+            const auto* book = gameWorld.mStore.get<ESM4::Book>().search(snapshot.mBase);
             if (int(weapon != nullptr) + int(armor != nullptr) + int(misc != nullptr)
                 + int(clothing != nullptr) + int(ammunition != nullptr) + int(keyItem != nullptr)
                 + int(light != nullptr) + int(ingredient != nullptr) + int(apparatus != nullptr)
@@ -173,10 +174,10 @@ namespace MWWorld
                 const auto& reference = *found->second;
                 std::array<ESM4::OwnershipLayer,3> layers{};
                 layers[0].mOwner = reference.mOwner.value_or(ESM::FormKey{});
-                if (const auto* placed = mStore.get<ESM4::Reference>().search(key);
+                if (const auto* placed = gameWorld.mStore.get<ESM4::Reference>().search(key);
                     layers[0].mOwner.isNull() && placed && !placed->mDoor.destDoor.isZeroOrUnset())
                 {
-                    const auto* destination = mStore.get<ESM4::Reference>().search(placed->mDoor.destDoor);
+                    const auto* destination = gameWorld.mStore.get<ESM4::Reference>().search(placed->mDoor.destDoor);
                     if (!destination) throw std::runtime_error("loose shield teleport destination is unresolved");
                     if (const auto saved = references.find(destination->mFormKey); saved != references.end())
                         layers[1].mOwner = saved->second->mOwner.value_or(ESM::FormKey{});
@@ -184,7 +185,7 @@ namespace MWWorld
                 }
                 if (layers[0].mOwner.isNull() && layers[1].mOwner.isNull())
                 {
-                    const auto* cell = mStore.get<ESM4::Cell>().search(reference.mCell);
+                    const auto* cell = gameWorld.mStore.get<ESM4::Cell>().search(reference.mCell);
                     if (!cell) throw std::runtime_error("loose shield CELL owner is unresolved");
                     const auto owner = state.mCellOwners.find(cell->mFormKey);
                     layers[2].mOwner = owner != state.mCellOwners.end()
@@ -194,10 +195,10 @@ namespace MWWorld
                 if (!owner.isNull())
                 {
                     const auto ownerId = resolver.toFormId(owner);
-                    if (!ownerId || !mStore.hasEsm4ContentRecord(ESM::RefId(*ownerId)))
+                    if (!ownerId || !gameWorld.mStore.hasEsm4ContentRecord(ESM::RefId(*ownerId)))
                         throw std::runtime_error("loose shield owner is unresolved");
                 }
-                const auto* npc = mStore.get<ESM4::Npc>().search(owner);
+                const auto* npc = gameWorld.mStore.get<ESM4::Npc>().search(owner);
                 selected = &ESM4::bipedModelForSex(
                     clothing ? clothing->mModelMaleWorld : armor->mModelMaleWorld,
                     clothing ? clothing->mModelFemaleWorld : armor->mModelFemaleWorld,
@@ -211,13 +212,13 @@ namespace MWWorld
         }
     }
 
-    void World::captureOblivionLooseWeaponState(ESM4::RuntimeState& state) const
+    void World::Game::captureLooseWeaponState(const World& gameWorld, ESM4::RuntimeState& state)
     {
-        state.mNativeLooseWeapons = mOblivionLooseWeaponStates ? *mOblivionLooseWeaponStates : NativeLooseWeaponStates{};
-        if (!mPhysics) return;
-        for (const auto& ptr : mPhysics->looseObjectOwners())
+        state.mNativeLooseWeapons = gameWorld.mOblivionLooseWeaponStates ? *gameWorld.mOblivionLooseWeaponStates : NativeLooseWeaponStates{};
+        if (!gameWorld.mPhysics) return;
+        for (const auto& ptr : gameWorld.mPhysics->looseObjectOwners())
         {
-            const auto binding = mPhysics->captureLooseObjectSceneBinding(ptr);
+            const auto binding = gameWorld.mPhysics->captureLooseObjectSceneBinding(ptr);
             // Generic low-level admissions have no native scene authority.
             // They remain separate from production native weapon publication.
             if (!binding) continue;
@@ -229,27 +230,27 @@ namespace MWWorld
             }
             if (!looseEquipmentBase(ptr) || !ptr.isInCell() || key.isNull()
                 || !ptr.getCellRef().getNativeReference()
-                || mWorldModel.getPtr(ptr.getCellRef().getRefNum()) != ptr)
+                || gameWorld.mWorldModel.getPtr(ptr.getCellRef().getRefNum()) != ptr)
                 throw std::logic_error("native loose weapon save has no live registered WEAP reference");
-            const auto baseKey = looseEquipmentBaseKey(mStore,ptr);
+            const auto baseKey = looseEquipmentBaseKey(gameWorld.mStore,ptr);
             const auto model = ptr.getClass().getCorrectedModel(ptr);
             if (!baseKey || model.empty())
                 throw std::runtime_error("native loose weapon save cannot resolve its winning base/model");
-            const auto file = mResourceSystem->getNifFileManager()->get(model);
+            const auto file = gameWorld.mResourceSystem->getNifFileManager()->get(model);
             const auto definition = NifBullet::loadWeaponReferenceRagdollDefinition(*file);
             if (!binding->matches(definition))
                 throw std::runtime_error("native loose weapon save asset does not match its scene binding");
-            state.mNativeLooseWeapons[key] = mPhysics->captureLooseObjectSnapshot(ptr, *baseKey, model.value());
+            state.mNativeLooseWeapons[key] = gameWorld.mPhysics->captureLooseObjectSnapshot(ptr, *baseKey, model.value());
         }
     }
 
-    bool World::restoreOblivionLooseWeaponScene(const Ptr& ptr, MWRender::Objects& objects,
-        MWPhysics::PhysicsSystem& physics, const VFS::Path::Normalized& model, const osg::Quat& rotation) const
+    bool World::Game::restoreLooseWeaponScene(const World& gameWorld, const Ptr& ptr, MWRender::Objects& objects,
+        MWPhysics::PhysicsSystem& physics, const VFS::Path::Normalized& model, const osg::Quat& rotation)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !looseEquipmentBase(ptr))
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !looseEquipmentBase(ptr))
             return false;
         const auto key = ptr.getCellRef().getFormKey();
-        const auto retained = mOblivionLooseWeaponStates;
+        const auto retained = gameWorld.mOblivionLooseWeaponStates;
         const ESM4::RuntimeLooseWeapon* saved = nullptr;
         if (retained)
             if (const auto found = retained->find(key); found != retained->end()) saved = &found->second;
@@ -257,38 +258,38 @@ namespace MWWorld
         // A declared drop starts at its saved reference pose with zero velocity.
         const bool legacyDrop = !saved && ptr.getCellRef().getNativeDropRelations().mDropper.has_value();
         if (!saved && !legacyDrop) return false;
-        if (mPhysics.get() != &physics || !ptr.isInCell() || !ptr.getCellRef().getNativeReference()
+        if (gameWorld.mPhysics.get() != &physics || !ptr.isInCell() || !ptr.getCellRef().getNativeReference()
             || ptr.getCellRef().getCount() <= 0 || !ptr.getRefData().isEnabled()
             || ptr.getRefData().getBaseNode() || key.isNull()
-            || mWorldModel.getPtr(ptr.getCellRef().getRefNum()) != ptr)
+            || gameWorld.mWorldModel.getPtr(ptr.getCellRef().getRefNum()) != ptr)
             throw std::invalid_argument("native loose weapon load requires its current registered reference and physics");
         const auto* base = looseEquipmentBase(ptr);
-        const auto baseKey = looseEquipmentBaseKey(mStore,ptr);
+        const auto baseKey = looseEquipmentBaseKey(gameWorld.mStore,ptr);
         if (!baseKey
             || model.empty() || ptr.getClass().getCorrectedModel(ptr) != model)
             throw std::invalid_argument("native loose weapon load cannot resolve its winning base/model");
         const auto position = ptr.getRefData().getPosition();
         const float scale = ptr.getCellRef().getScale();
-        const std::weak_ptr<const char> identity = mWorldLifetime;
-        const auto generation = mClearGeneration;
-        const auto revision = mWorldModel.getPtrRegistryRevision();
+        const std::weak_ptr<const char> identity = gameWorld.mWorldLifetime;
+        const auto generation = gameWorld.mClearGeneration;
+        const auto revision = gameWorld.mWorldModel.getPtrRegistryRevision();
         const auto number = ptr.getCellRef().getRefNum();
-        const auto referenceValid = [this, identity, generation, number, key, ptr] {
-            if (identity.expired() || mClearGeneration != generation) return false;
-            const auto current = mWorldModel.getPtr(number);
+        const auto referenceValid = [&gameWorld, identity, generation, number, key, ptr] {
+            if (identity.expired() || gameWorld.mClearGeneration != generation) return false;
+            const auto current = gameWorld.mWorldModel.getPtr(number);
             return !current.isEmpty() && current == ptr && current.getCellRef().getFormKey() == key;
         };
         const auto current = [&] {
             // Check World/cache/registry ownership before touching a borrowed
             // reference that a scene callback might have retired.
-            return !identity.expired() && mClearGeneration == generation
-                && mOblivionLooseWeaponStates == retained && mPhysics.get() == &physics
-                && mWorldModel.getPtrRegistryRevision() == revision
+            return !identity.expired() && gameWorld.mClearGeneration == generation
+                && gameWorld.mOblivionLooseWeaponStates == retained && gameWorld.mPhysics.get() == &physics
+                && gameWorld.mWorldModel.getPtrRegistryRevision() == revision
                 && referenceValid()
-                && looseEquipmentBase(ptr) == base && looseEquipmentBaseKey(mStore,ptr) == baseKey
+                && looseEquipmentBase(ptr) == base && looseEquipmentBaseKey(gameWorld.mStore,ptr) == baseKey
                 && ptr.getClass().getCorrectedModel(ptr) == model;
         };
-        const auto file = mResourceSystem->getNifFileManager()->get(model);
+        const auto file = gameWorld.mResourceSystem->getNifFileManager()->get(model);
         const auto definition = NifBullet::loadWeaponReferenceRagdollDefinition(*file);
         if (!current()) throw std::runtime_error("native loose weapon source changed during load");
         auto view = objects.prepareModel(ptr, std::string(model.value()), rotation, MWRender::Mask_Object,
@@ -631,7 +632,7 @@ namespace MWWorld
                     || !e.actorBaseCurrent(store)
                     || !e.baseCurrent(store) || !e.selectionDefinitionsCurrent(store)
                     || store.get<ESM4::Cell>().search(e.mCellId) != e.mCellBase
-                    || mWorld->getOblivionCellOwner(*e.mCellBase) != e.mCellOwner
+                    || MWWorld::Game::getCellOwner(*mWorld, *e.mCellBase) != e.mCellOwner
                     || e.mCellBase->mOwnershipRank != e.mCellRank
                     || store.get<ESM4::Npc>().search(ESM::RefId(e.mCellOwner)) != e.mCellNpcOwner
                     || store.get<ESM4::Faction>().search(ESM::RefId(e.mCellOwner)) != e.mCellFactionOwner
@@ -695,10 +696,10 @@ namespace MWWorld
         return result;
     }
 
-    std::optional<Ptr> World::dropOblivionInventoryLooseItem(
+    std::optional<Ptr> World::Game::dropInventoryLooseItem(World& gameWorld,
         const Ptr& actor, const Ptr& item, size_t count, float cursorX, float cursorY)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || item.isEmpty()) return std::nullopt;
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || item.isEmpty()) return std::nullopt;
         const ESM::RefId sourceId = item.getCellRef().getRefId();
         const auto admit = [&]<class Record>(const Record* baseDefinition) -> std::optional<Ptr> {
             constexpr bool isWeapon = std::is_same_v<Record, ESM4::Weapon>;
@@ -763,28 +764,28 @@ namespace MWWorld
             // part of an unequipped stack; fresh inactive lights transfer one.
             // Other records retain singleton admission; equipment, scripts and
             // associated bound/enchantment effects retain their own policies.
-            const auto base = mStore.get<Record>().findFormKey(sourceId);
+            const auto base = gameWorld.mStore.get<Record>().findFormKey(sourceId);
             const bool transferMiscScript = std::is_same_v<Record, ESM4::MiscItem> && base
-                && !item.getCellRef().getNativeScriptOwner().isNull() && MWWorld::scriptHost(*this)
-                && MWWorld::scriptHost(*this)->hasInventoryAddEvent(*base);
+                && !item.getCellRef().getNativeScriptOwner().isNull() && MWWorld::scriptHost(gameWorld)
+                && MWWorld::scriptHost(gameWorld)->hasInventoryAddEvent(*base);
             const bool transferScript = transferMiscScript || ((isArmor || isWeapon || isBook) && !script().isZeroOrUnset() && base
-                && MWWorld::scriptHost(*this) && MWWorld::scriptHost(*this)->hasStatelessInventoryEvents(*base));
+                && MWWorld::scriptHost(gameWorld) && MWWorld::scriptHost(gameWorld)->hasStatelessInventoryEvents(*base));
             const auto questItem = [&] {
                 if constexpr (isWeapon || isAmmunition || std::is_same_v<Record, ESM4::MiscItem>)
-                    return isOblivionQuestInventoryItem(*this, *baseDefinition);
-                else if constexpr (isBook) return isOblivionQuestBook(*baseDefinition);
-                else if constexpr (isKey) return isOblivionQuestKey(*baseDefinition);
+                    return isOblivionQuestInventoryItem(gameWorld, *baseDefinition);
+                else if constexpr (isBook) return MWWorld::Game::isQuestBook(gameWorld, *baseDefinition);
+                else if constexpr (isKey) return MWWorld::Game::isQuestKey(gameWorld, *baseDefinition);
                 else return (baseDefinition->mFlags & ESM4::Rec_Persistent) != 0;
             };
             if ((!script().isZeroOrUnset() && !transferScript) || !enchantment().isZeroOrUnset()
                 || questItem()) return std::nullopt;
             if (!base || !base->isContent() || (baseDefinition->mFlags & ESM4::Rec_Deleted))
                 throw std::invalid_argument("native inventory loose item drop has no winning base");
-            if (const auto* winner = mStore.getFormKeyIndex().winner(*base);
+            if (const auto* winner = gameWorld.mStore.getFormKeyIndex().winner(*base);
                 winner && (winner->mDeleted || winner->mRecordType != nativeType))
                 throw std::invalid_argument("native inventory loose item drop has no winning record");
             const int sourceCount = item.getCellRef().getCount();
-            if (actor != getPlayerPtr() || !actor.isInCell() || sourceCount <= 0
+            if (actor != gameWorld.getPlayerPtr() || !actor.isInCell() || sourceCount <= 0
                 || count == 0 || count > static_cast<size_t>(sourceCount)
                 || ((!isStackable || transferScript) && (count != 1 || sourceCount != 1))
                 || item.getCellRef().getNativeBoundSource()
@@ -801,12 +802,12 @@ namespace MWWorld
             auto removal = inventory.prepareItemRemoval(item, dropCount);
             if (removal->getCount() != dropCount || removal->depletesEquipment())
                 throw std::invalid_argument("native inventory loose item drop requires an unequipped source");
-            auto keys = prepareOblivionDynamicReferenceKey();
-            const std::weak_ptr<const char> identity = mOblivionDynamicReferenceIdentity;
+            auto keys = MWWorld::Game::prepareDynamicReferenceKey(gameWorld);
+            const std::weak_ptr<const char> identity = gameWorld.mOblivionDynamicReferenceIdentity;
             const CellRef sourceBefore = item.getCellRef();
             std::unique_ptr<OblivionScriptManager::PreparedItemScriptTransfer> scriptTransfer;
             if (transferScript)
-                scriptTransfer = MWWorld::scriptHost(*this)->prepareItemScriptTransfer(*base,
+                scriptTransfer = MWWorld::scriptHost(gameWorld)->prepareItemScriptTransfer(*base,
                     sourceBefore.getNativeScriptOwner(), keys->key(), sourceBefore.getNativeScriptOwner().isNull());
             if constexpr (!isWeapon && !isArmor)
                 if (sourceBefore.getNativeItemCondition() || (!isLight && sourceBefore.getCharge() >= 0))
@@ -853,9 +854,9 @@ namespace MWWorld
             const auto current = [&] {
                 // The removal token owns the inventory epoch. Test it before any
                 // borrowed item dereference after a model/resource callback.
-                if (!keys->isValid() || getPlayerPtr() != actor || actor.getCell() != actorCell
+                if (!keys->isValid() || gameWorld.getPlayerPtr() != actor || actor.getCell() != actorCell
                     || !removal->isValid() || (scriptTransfer && !scriptTransfer->isValid())
-                    || mStore.get<Record>().search(sourceId) != baseDefinition || questItem()) return false;
+                    || gameWorld.mStore.get<Record>().search(sourceId) != baseDefinition || questItem()) return false;
                 const auto& live = item.getCellRef();
                 return modelState() == modelBefore && baseDefinition->mFlags == flagsBefore
                     && health() == healthBefore && script() == scriptBefore
@@ -876,7 +877,7 @@ namespace MWWorld
                     && actor.getCellRef().getNativeDropRelations() == actorBefore.getNativeDropRelations();
             };
             auto position = actor.getRefData().getPosition();
-            const auto hit = mRendering->castCameraToViewportRay(cursorX, cursorY, 200.f, true, true, false);
+            const auto hit = gameWorld.mRendering->castCameraToViewportRay(cursorX, cursorY, 200.f, true, true, false);
             osg::Vec3f normal(0.f, 0.f, 1.f);
             if (hit.mHit)
             {
@@ -891,7 +892,7 @@ namespace MWWorld
                 const osg::Vec3f release = position.asVec3() + osg::Vec3f(0.f, 0.f, 64.f);
                 const float yaw = position.rot[2];
                 const osg::Vec3f ahead = release + osg::Vec3f(std::sin(yaw), std::cos(yaw), 0.f) * 64.f;
-                const auto obstruction = mPhysics->castRay(release, ahead,
+                const auto obstruction = gameWorld.mPhysics->castRay(release, ahead,
                     MWPhysics::CollisionType_World | MWPhysics::CollisionType_Door);
                 const osg::Vec3f origin = obstruction.mHit ? release : ahead;
                 for (unsigned axis = 0; axis < 3; ++axis) position.pos[axis] = origin[axis];
@@ -899,11 +900,11 @@ namespace MWWorld
             position.rot[0] = position.rot[1] = 0;
             CellStore* cell = actorCell;
             if (cell->isExterior())
-                cell = &mWorldModel.getExterior(ESM::positionToExteriorCellLocation(
+                cell = &gameWorld.mWorldModel.getExterior(ESM::positionToExteriorCellLocation(
                     position.pos[0], position.pos[1], cell->getCell()->getWorldSpace()));
             if (!current()) throw std::invalid_argument("native loose item source changed during cell preparation");
-            const auto* cellDefinition = mStore.get<ESM4::Cell>().search(cell->getCell()->getId());
-            const auto cellKey = mStore.get<ESM4::Cell>().findFormKey(cell->getCell()->getId());
+            const auto* cellDefinition = gameWorld.mStore.get<ESM4::Cell>().search(cell->getCell()->getId());
+            const auto cellKey = gameWorld.mStore.get<ESM4::Cell>().findFormKey(cell->getCell()->getId());
             if (!cellDefinition || !cellKey || !cellKey->isContent())
                 throw std::invalid_argument("native loose item drop has no content cell owner");
             ESM4::Reference placed{};
@@ -932,7 +933,7 @@ namespace MWWorld
             relations.mDropper = ESM::FormKey::dynamic("player", 1);
             reference.mRef.setNativeDropRelations(std::move(relations));
             const auto model = preview.getClass().getCorrectedModel(preview);
-            const auto file = mResourceSystem->getNifFileManager()->get(VFS::Path::Normalized(model));
+            const auto file = gameWorld.mResourceSystem->getNifFileManager()->get(VFS::Path::Normalized(model));
             const auto selectedDefinition = [&]() -> std::optional<NifBullet::ActorRagdollDefinition> {
                 if constexpr (isIngredient || isApparatus || isBook)
                 {
@@ -967,7 +968,7 @@ namespace MWWorld
             if (definition.mBodies.empty() || !definition.mReferenceRoot || definition.mSourceHash != file->mHash)
                 throw std::invalid_argument("native inventory loose item drop has no identified world body");
             if (!current()) throw std::invalid_argument("native loose item source changed during asset preparation");
-            auto& objects = mRendering->getObjects();
+            auto& objects = gameWorld.mRendering->getObjects();
             const auto rotation = Misc::Convert::makeOsgQuat(position);
             {
                 auto view = objects.prepareModel(preview, model, rotation, MWRender::Mask_Object, &definition, current);
@@ -997,11 +998,11 @@ namespace MWWorld
             }
             const auto poses = NifBullet::ragdollBodyWorldPoses(scaled, bones);
             const std::array admissions{ WorldModel::LooseWeaponAdmission{
-                *cell, std::cref(reference), objects, *mPhysics, model, rotation, MWRender::Mask_Object,
+                *cell, std::cref(reference), objects, *gameWorld.mPhysics, model, rotation, MWRender::Mask_Object,
                 definition, NifBullet::RagdollNativeLengthScale, poses,
                 MWPhysics::CollisionType_World | MWPhysics::CollisionType_LooseObject,
                 MWPhysics::CollisionType_AnyPhysical } };
-            auto admission = mWorldModel.prepareLooseWeaponAdmissions(admissions);
+            auto admission = gameWorld.mWorldModel.prepareLooseWeaponAdmissions(admissions);
             auto lua = MWBase::Environment::get().getLuaManager()->prepareSceneAdditions(admission->references());
             struct Hooks { std::function<bool()> mCurrent; std::function<void()> mPublish; } hooks;
             hooks.mCurrent = [&] { return current() && lua->isValid(); };
@@ -1027,45 +1028,45 @@ namespace MWWorld
                 << " reference=" << keys->key().serialize() << " condition=" << condition.value_or(-1.f)
                 << " count=" << dropCount;
             removal->notify();
-            if (identity.expired() || getPlayerPtr() != actor) return dropped;
-            breakInvisibility(actor);
-            if (identity.expired() || getPlayerPtr() != actor) return dropped;
+            if (identity.expired() || gameWorld.getPlayerPtr() != actor) return dropped;
+            gameWorld.breakInvisibility(actor);
+            if (identity.expired() || gameWorld.getPlayerPtr() != actor) return dropped;
             if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull()) windows->inventoryUpdated(actor);
-            if (identity.expired() || getPlayerPtr() != actor) return dropped;
-            if (activeSnapshot(*this)) activeSnapshot(*this)->mPlayer.mInventory = captureOblivionInventory(actor);
+            if (identity.expired() || gameWorld.getPlayerPtr() != actor) return dropped;
+            if (activeSnapshot(gameWorld)) activeSnapshot(gameWorld)->mPlayer.mInventory = MWWorld::Game::captureInventory(gameWorld, actor);
             if (transferMiscScript)
-                MWWorld::scriptHost(*this)->dispatchObjectEvent(dropped, "ondrop", actor);
-            if (identity.expired() || getPlayerPtr() != actor) return dropped;
+                MWWorld::scriptHost(gameWorld)->dispatchObjectEvent(dropped, "ondrop", actor);
+            if (identity.expired() || gameWorld.getPlayerPtr() != actor) return dropped;
             MWBase::Environment::get().getLuaManager()->objectPlaced(dropped, actor, position.asVec3(), rotation);
             return dropped;
         };
         if (item.getType() == ESM::REC_WEAP)
         {
             // Shared inventory projects native ammunition as legacy arrows.
-            if (const auto* ammunition = mStore.get<ESM4::Ammunition>().search(sourceId))
+            if (const auto* ammunition = gameWorld.mStore.get<ESM4::Ammunition>().search(sourceId))
                 return admit(ammunition);
-            return admit(mStore.get<ESM4::Weapon>().search(sourceId));
+            return admit(gameWorld.mStore.get<ESM4::Weapon>().search(sourceId));
         }
         // The original Lockpick is native MISC, projected as a shared tool.
         if (item.getType() == ESM::REC_MISC || item.getType() == ESM::REC_LOCK)
         {
-            if (const auto* miscellaneous = mStore.get<ESM4::MiscItem>().search(sourceId))
+            if (const auto* miscellaneous = gameWorld.mStore.get<ESM4::MiscItem>().search(sourceId))
                 return admit(miscellaneous);
             // Shared inventory projects native KEYM as miscellaneous keys.
-            return admit(mStore.get<ESM4::Key>().search(sourceId));
+            return admit(gameWorld.mStore.get<ESM4::Key>().search(sourceId));
         }
         if (item.getType() == ESM::REC_CLOT)
-            return admit(mStore.get<ESM4::Clothing>().search(sourceId));
+            return admit(gameWorld.mStore.get<ESM4::Clothing>().search(sourceId));
         if (item.getType() == ESM::REC_LIGH)
-            return admit(mStore.get<ESM4::Light>().search(sourceId));
+            return admit(gameWorld.mStore.get<ESM4::Light>().search(sourceId));
         if (item.getType() == ESM::REC_ARMO)
-            return admit(mStore.get<ESM4::Armor>().search(sourceId));
+            return admit(gameWorld.mStore.get<ESM4::Armor>().search(sourceId));
         if (item.getType() == ESM::REC_INGR)
-            return admit(mStore.get<ESM4::Ingredient>().search(sourceId));
+            return admit(gameWorld.mStore.get<ESM4::Ingredient>().search(sourceId));
         if (item.getType() == ESM::REC_APPA)
-            return admit(mStore.get<ESM4::Apparatus>().search(sourceId));
+            return admit(gameWorld.mStore.get<ESM4::Apparatus>().search(sourceId));
         if (item.getType() == ESM::REC_BOOK)
-            return admit(mStore.get<ESM4::Book>().search(sourceId));
+            return admit(gameWorld.mStore.get<ESM4::Book>().search(sourceId));
         return std::nullopt;
     }
 
@@ -1078,7 +1079,7 @@ namespace MWWorld
             throw std::invalid_argument("equipped weapon drop requires native World physics and nonempty sources");
         auto data = std::make_unique<PreparedEquippedWeaponDrops::Data>();
         data->mWorld = &world; data->mPhysics = &physics;
-        data->mKeys = world.prepareOblivionDynamicReferenceKeys(drops.size());
+        data->mKeys = MWWorld::Game::prepareDynamicReferenceKeys(world, drops.size());
         data->mEntries.reserve(drops.size());
         using Reference = std::variant<LiveCellRef<ESM4::Weapon>, LiveCellRef<ESM4::Armor>>;
         std::vector<Reference> references;
@@ -1163,7 +1164,7 @@ namespace MWWorld
                 inventory.prepareEquippedWeaponRemoval(slot, replacement));
             if (!removal || !removal->isValid())
                 throw std::invalid_argument("weapon drop cannot prepare its exact source debit");
-            auto notification = world.prepareOblivionEquipmentNotification([removal] { removal->notify(); });
+            auto notification = MWWorld::Game::prepareEquipmentNotification(world, [removal] { removal->notify(); });
             const CellRef& source = item.getCellRef();
             ESM4::Reference placed{};
             placed.mFormKey = data->mKeys->keys()[i]; placed.mBaseObj = armor ? armor->mId : weapon->mId; placed.mBaseKey = *baseKey;
@@ -1184,7 +1185,7 @@ namespace MWWorld
                 throw std::invalid_argument("weapon drop has an unresolved native ownership global");
             placed.mFactionRank = source.getNativeOwnershipRank();
             if (placed.mFactionRank == -1) placed.mFactionRank.reset();
-            const auto cellOwner = world.getOblivionCellOwner(*cell);
+            const auto cellOwner = MWWorld::Game::getCellOwner(world, *cell);
             if (placed.mOwner.isZeroOrUnset() && !cellOwner.isZeroOrUnset()
                 && !oblivionActorHasCellOwnershipClaim(world, actor, *actor.getCell())) placed.mOwner = actorBaseId;
             if (armor) references.emplace_back(LiveCellRef<ESM4::Armor>(placed,armor));

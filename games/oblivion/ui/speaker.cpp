@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include "windows.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -54,12 +55,12 @@ namespace
                     auto* native = dynamic_cast<MWWorld::World*>(static_cast<MWBase::World*>(world));
                     // A chair owns body rotation. Turn the seated look offset toward
                     // the speaker so the next furniture sample keeps the same view.
-                    const float bodyYaw = native && native->rotateOblivionFurnitureView(yaw, true)
+                    const float bodyYaw = native && MWWorld::Game::rotateFurnitureView(*native, yaw, true)
                         ? player.getRefData().getPosition().rot[2] : yaw;
                     world->rotateObject(player, { pitch, 0.f, bodyYaw });
                     camera->setYaw(-bodyYaw);
                     camera->setPitch(-pitch);
-                    if (native && native->getOblivionSitting(actor.getCellRef().getFormKey(), actor) == 3)
+                    if (native && MWWorld::Game::getSitting(*native, actor.getCellRef().getFormKey(), actor) == 3)
                         camera->frameSeatedSpeaker(actor, head);
                 }
             }

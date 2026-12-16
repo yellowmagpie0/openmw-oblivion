@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include "rules.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -17,7 +18,7 @@ namespace Oblivion
         camera.setTrackingNodes("Camera01", [](const MWWorld::Ptr& actor) -> const char* {
             const auto* world = dynamic_cast<const MWWorld::World*>(
                 static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-            if (world && actor == world->getPlayerConstPtr() && world->getOblivionPlayerSitting())
+            if (world && actor == world->getPlayerConstPtr() && MWWorld::Game::getPlayerSitting(*world))
                 return "Bip01 Head";
             return nullptr;
         });

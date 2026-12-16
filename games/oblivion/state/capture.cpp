@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "../world/oblivionmaptravel.hpp"
 #include <games/oblivion/world/playerstate.hpp>
@@ -76,32 +77,32 @@ namespace MWWorld
         return result;
     }
 
-    void World::captureOblivionPhysicalState(ESM4::RuntimeState& state, const Ptr& player) const
+    void World::Game::capturePhysicalState(const World& gameWorld, ESM4::RuntimeState& state, const Ptr& player)
     {
-        captureOblivionLooseWeaponState(state);
-        captureOblivionAnimatedReferenceState(state);
-        if (!mPhysics)
+        MWWorld::Game::captureLooseWeaponState(gameWorld, state);
+        MWWorld::Game::captureAnimatedReferenceState(gameWorld, state);
+        if (!gameWorld.mPhysics)
         {
             // A retained save may be inspected without starting a scene/physics
             // subsystem. Its global clock still belongs to the saved authority.
-            if (activeSnapshot(*this))
+            if (activeSnapshot(gameWorld))
             {
-                state.mNativePhysicalBlendTimeCache = activeSnapshot(*this)->mNativePhysicalBlendTimeCache;
-                state.mNativeMovement = activeSnapshot(*this)->mNativeMovement;
+                state.mNativePhysicalBlendTimeCache = activeSnapshot(gameWorld)->mNativePhysicalBlendTimeCache;
+                state.mNativeMovement = activeSnapshot(gameWorld)->mNativeMovement;
             }
             return;
         }
-        if (!MWMechanics::combatService(*this))
+        if (!MWMechanics::combatService(gameWorld))
             throw std::logic_error("native physical save requires combat authority");
         auto& movement = state.mNativeMovement.emplace();
-        movement.mDiscardMovements = mDiscardMovements;
+        movement.mDiscardMovements = gameWorld.mDiscardMovements;
         const auto* mechanics = dynamic_cast<const MWMechanics::MechanicsManager*>(
             MWBase::Environment::get().getMechanicsManagerOrNull());
-        for (auto snapshot : mPhysics->captureActorMovements())
+        for (auto snapshot : gameWorld.mPhysics->captureActorMovements())
         {
             const auto key = snapshot.mActor == player ? ESM::FormKey::dynamic("player", 1)
                                                        : snapshot.mActor.getCellRef().getFormKey();
-            const auto* values = MWMechanics::combatService(*this)->findActorValues(key);
+            const auto* values = MWMechanics::combatService(gameWorld)->findActorValues(key);
             const auto base = snapshot.mActor == player && values ? values->mBase : nativeActorBase(snapshot.mActor);
             if (!values || base.isNull() || values->mBase != base)
                 throw std::runtime_error("native movement capture has an unbound actor/base owner");
@@ -121,8 +122,8 @@ namespace MWWorld
                 throw std::runtime_error("native movement capture has duplicate actor ownership");
         }
         const auto bound = resolveNativePhysicalBindings(
-            *mPhysics, *MWMechanics::combatService(*this), state, player, mResourceSystem->getVFS());
-        const auto physical = mPhysics->captureActorRagdollSnapshots(bound.mBindings);
+            *gameWorld.mPhysics, *MWMechanics::combatService(gameWorld), state, player, gameWorld.mResourceSystem->getVFS());
+        const auto physical = gameWorld.mPhysics->captureActorRagdollSnapshots(bound.mBindings);
         // Validate every captured asset/body binding before replacing any local
         // cached projection. Unloaded/nonphysical actors remain in the map.
         for (const auto& [key, pose] : physical.mActors)
@@ -284,7 +285,7 @@ namespace MWWorld
 
         // Player and native actor transactions serialize the same live
         // metadata; preserve Player-only hotkey assignments in that adapter.
-        state.mPlayer.mInventory = captureOblivionInventory(player);
+        state.mPlayer.mInventory = MWWorld::Game::captureInventory(*this, player);
 
         const auto runtimeGlobalName = [](std::string_view nativeName) -> std::string_view {
             if (Misc::StringUtils::ciEqual(nativeName, "GameDaysPassed"))
@@ -336,7 +337,7 @@ namespace MWWorld
                     try
                     {
                         const auto previous = previousReferences.find(key);
-                        state.mReferences.push_back(captureOblivionLiveReference(ptr, resolver,
+                        state.mReferences.push_back(MWWorld::Game::captureLiveReference(*this, ptr, resolver,
                             previous != previousReferences.end() ? previous->second : nullptr));
                         return true;
                     }
@@ -418,7 +419,7 @@ namespace MWWorld
                 return a.mKey < b.mKey;
             });
         }
-        captureOblivionPhysicalState(state, player);
+        MWWorld::Game::capturePhysicalState(*this, state, player);
         std::map<ESM::FormKey, const ESM4::RuntimeReferenceState*> physicalReferences;
         for (const auto& reference : state.mReferences) physicalReferences.emplace(reference.mKey, &reference);
         std::erase_if(state.mNativeLooseWeapons, [&](const auto& entry) {

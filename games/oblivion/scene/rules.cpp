@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "rules.hpp"
 #include "obliviondooranimation.hpp"
@@ -16,23 +17,23 @@
 
 namespace MWWorld
 {
-    void World::retainOblivionPhysicalState()
+    void World::Game::retainPhysicalState(World& gameWorld)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !mPhysics)
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !gameWorld.mPhysics)
             return;
-        const auto owners = mPhysics->actorRagdollOwners();
-        if (owners.empty() && mPhysics->looseObjectOwners().empty() && mPhysics->animatedReferenceOwners().empty())
+        const auto owners = gameWorld.mPhysics->actorRagdollOwners();
+        if (owners.empty() && gameWorld.mPhysics->looseObjectOwners().empty() && gameWorld.mPhysics->animatedReferenceOwners().empty())
             return;
-        if (!MWMechanics::combatService(*this))
+        if (!MWMechanics::combatService(gameWorld))
             throw std::logic_error("native physical retention requires combat authority");
         ESM4::RuntimeState state;
-        MWMechanics::combatService(*this)->capture(state);
+        MWMechanics::combatService(gameWorld)->capture(state);
         const auto previous = state.mNativeActorRagdolls;
-        const auto player = getPlayerPtr();
+        const auto player = gameWorld.getPlayerPtr();
         // Capture validates every current asset/body binding before replacing
         // local projections. No authority or scene ownership changes on failure.
-        normalizeOblivionEnableParents(state);
-        captureOblivionPhysicalState(state, player);
+        MWWorld::Game::normalizeEnableParents(gameWorld, state);
+        MWWorld::Game::capturePhysicalState(gameWorld, state, player);
         auto looseWeapons = std::make_shared<const NativeLooseWeaponStates>(std::move(state.mNativeLooseWeapons));
         auto animatedReferences = std::make_shared<const NativeAnimatedReferenceStates>(std::move(state.mNativeAnimatedReferences));
         MWMechanics::OblivionCombatService::PhysicalPoseUpdates updates;
@@ -45,10 +46,10 @@ namespace MWWorld
         }
         // Publish every loaded projection, including numerically equal signed
         // zero lanes, before releasing any bodies. Other retained actors survive.
-        if (!MWMechanics::combatService(*this)->syncActorRagdolls(updates))
+        if (!MWMechanics::combatService(gameWorld)->syncActorRagdolls(updates))
             throw std::runtime_error("native physical authority changed during scene retention");
-        mOblivionLooseWeaponStates = std::move(looseWeapons);
-        mOblivionAnimatedReferenceStates = std::move(animatedReferences);
+        gameWorld.mOblivionLooseWeaponStates = std::move(looseWeapons);
+        gameWorld.mOblivionAnimatedReferenceStates = std::move(animatedReferences);
     }
 }
 
@@ -154,12 +155,12 @@ namespace Oblivion
             .mRestoreObject = [](const World& world, const Ptr& ptr, MWRender::Objects& objects,
                                   MWPhysics::PhysicsSystem& physics, const VFS::Path::Normalized& model,
                                   const osg::Quat& rotation) {
-                return world.restoreOblivionLooseWeaponScene(ptr, objects, physics, model, rotation);
+                return MWWorld::Game::restoreLooseWeaponScene(world, ptr, objects, physics, model, rotation);
             },
-            .mAfterInsert = [](const World& world, const Ptr& ptr) { world.restoreOblivionAnimatedReferenceScene(ptr); },
-            .mRetain = [](World& world) { world.retainOblivionPhysicalState(); },
-            .mResetCell = [](World& world, CellStore& cell) { world.applyOblivionInteriorReset(cell); },
-            .mBeforeInsertCell = [](World& world, CellStore& cell) { world.synchronizeOblivionEnableParents(&cell); },
+            .mAfterInsert = [](const World& world, const Ptr& ptr) { MWWorld::Game::restoreAnimatedReferenceScene(world, ptr); },
+            .mRetain = [](World& world) { MWWorld::Game::retainPhysicalState(world); },
+            .mResetCell = [](World& world, CellStore& cell) { MWWorld::Game::applyInteriorReset(world, cell); },
+            .mBeforeInsertCell = [](World& world, CellStore& cell) { MWWorld::Game::synchronizeEnableParents(world, &cell); },
             .mLoadPathgrid = &loadPathgrid,
             .mUnloadPathgrid = &unloadPathgrid,
             .mRefreshPathgrid = &refreshPathgrid,

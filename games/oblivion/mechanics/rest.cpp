@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionai.hpp"
 
@@ -14,40 +15,40 @@
 
 namespace MWWorld
 {
-    void World::restOblivionHour(bool sleeping)
+    void World::Game::restHour(World& gameWorld, bool sleeping)
     {
-        if (!MWMechanics::combatService(*this))
+        if (!MWMechanics::combatService(gameWorld))
             throw std::logic_error("native rest requires the native actor authority");
-        if (isPlayerInJail())
+        if (gameWorld.isPlayerInJail())
             throw std::logic_error("native jail sentence requires its dedicated transition");
-        MWMechanics::combatService(*this)->getPlayerValue(8); // Never silently skip an unregistered Player.
-        const float timeScale = mTimeManager->getGameTimeScale();
+        MWMechanics::combatService(gameWorld)->getPlayerValue(8); // Never silently skip an unregistered Player.
+        const float timeScale = gameWorld.mTimeManager->getGameTimeScale();
         if (!std::isfinite(timeScale))
             throw std::invalid_argument("native hourly rest requires a finite time scale");
         // Compute without publishing: resources and every completed actor time
         // must commit together. The native setter resets overflow/nonfinite
         // division results, but retains a finite negative clock.
-        const float nextManagerTime = ESM4::actorManagerTimeAfterHour(MWMechanics::combatService(*this)->actorManagerTime(), timeScale);
-        const auto frameSettings = resolveOblivionFrameSettings(mStore);
+        const float nextManagerTime = ESM4::actorManagerTimeAfterHour(MWMechanics::combatService(gameWorld)->actorManagerTime(), timeScale);
+        const auto frameSettings = resolveOblivionFrameSettings(gameWorld.mStore);
         const MWMechanics::OblivionRestorationSettings settings{
             frameSettings.mMagicka, frameSettings.mFatigue.mRegeneration, frameSettings.mFatigue.mPlayerBase};
-        const auto player = getPlayerPtr();
-        const bool chargen = getGlobalInt(Globals::sCharGenState) > 0;
+        const auto player = gameWorld.getPlayerPtr();
+        const bool chargen = gameWorld.getGlobalInt(Globals::sCharGenState) > 0;
         const bool dispatchActors = !chargen && MWBase::Environment::get().getMechanicsManager()->isAIActive();
         const auto playerPosition = player.getRefData().getPosition().asVec3();
         const float range = Settings::game().mActorsProcessingRange;
         std::map<ESM::FormKey, Ptr> residents;
         // Disabled actors may still reside in a loaded cell after leaving the public registry.
-        for (const auto& ptr : mWorldModel.getResidentPtrs())
-            if (ptr != player && MWMechanics::combatService(*this)->findActorValues(ptr.getCellRef().getFormKey()))
+        for (const auto& ptr : gameWorld.mWorldModel.getResidentPtrs())
+            if (ptr != player && MWMechanics::combatService(gameWorld)->findActorValues(ptr.getCellRef().getFormKey()))
                 residents.emplace(ptr.getCellRef().getFormKey(), ptr);
         std::map<ESM::FormKey, const ESM4::RuntimeReferenceState*> savedReferences;
-        if (activeSnapshot(*this))
-            for (const auto& reference : activeSnapshot(*this)->mReferences)
+        if (activeSnapshot(gameWorld))
+            for (const auto& reference : activeSnapshot(gameWorld)->mReferences)
                 savedReferences.emplace(reference.mKey, &reference);
 
         ESM4::RuntimeState snapshot;
-        MWMechanics::combatService(*this)->capture(snapshot);
+        MWMechanics::combatService(gameWorld)->capture(snapshot);
         std::vector<MWMechanics::OblivionActorRestoration> updates;
         std::vector<Ptr> projections;
         for (const auto& values : snapshot.mNativeActorValues)
@@ -58,7 +59,7 @@ namespace MWWorld
                 update.mUpdates.push_back({3600.f, true, false});
                 // Ordinary rest restores Player resources even during chargen
                 // or with AI disabled, then invokes the common +368 update.
-                update.mUpdates.push_back({MWMechanics::combatService(*this)->elapsedSinceActorUpdate(values.mActor, nextManagerTime),
+                update.mUpdates.push_back({MWMechanics::combatService(gameWorld)->elapsedSinceActorUpdate(values.mActor, nextManagerTime),
                     sleeping, false});
             }
             else
@@ -85,7 +86,7 @@ namespace MWWorld
                 // The ordinary actor update runs even for distant actors. The
                 // High dispatcher additionally restores H/M/F for two seconds.
                 // No native casting item exists before M16's effect integration.
-                update.mUpdates.push_back({MWMechanics::combatService(*this)->elapsedSinceActorUpdate(values.mActor, nextManagerTime),
+                update.mUpdates.push_back({MWMechanics::combatService(gameWorld)->elapsedSinceActorUpdate(values.mActor, nextManagerTime),
                     sleeping, false});
                 if (high)
                     update.mUpdates.push_back({2.f, true, false});
@@ -93,15 +94,15 @@ namespace MWWorld
             if (!update.mUpdates.empty())
                 updates.push_back(std::move(update));
         }
-        MWMechanics::combatService(*this)->restoreResourceBatch(*mPlayer, updates, projections, settings, nextManagerTime);
+        MWMechanics::combatService(gameWorld)->restoreResourceBatch(*gameWorld.mPlayer, updates, projections, settings, nextManagerTime);
         // Each admitted Charm lasts 30 simulation seconds; a completed ordinary
         // hour expires it without touching permanent script disposition changes.
-        if (activeSnapshot(*this))
-            for (auto& reference : activeSnapshot(*this)->mReferences)
+        if (activeSnapshot(gameWorld))
+            for (auto& reference : activeSnapshot(gameWorld)->mReferences)
                 std::erase_if(reference.mCustomState,
                     [](const auto& entry) { return entry.first.starts_with("native.charm."); });
-        advanceTime(1);
-        if (MWMechanics::packageService(*this) && MWBase::Environment::get().getMechanicsManager()->isAIActive())
-            MWMechanics::packageService(*this)->fastForward(1.f);
+        gameWorld.advanceTime(1);
+        if (MWMechanics::packageService(gameWorld) && MWBase::Environment::get().getMechanicsManager()->isAIActive())
+            MWMechanics::packageService(gameWorld)->fastForward(1.f);
     }
 }

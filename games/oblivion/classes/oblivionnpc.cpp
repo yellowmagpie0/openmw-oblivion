@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include "oblivionnpc.hpp"
 
 #include <apps/openmw/mwclass/actorrules.hpp>
@@ -182,7 +183,7 @@ namespace MWClass
         auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
         const auto* rules = world ? world->classRules() : nullptr;
         auto savedInventory = rules ? rules->mSavedInventory(*world, mutablePtr) : nullptr;
-        auto copied = world ? world->getOblivionActorCopyIdentity(ptr.getCellRef().getFormKey()) : std::nullopt;
+        auto copied = world ? MWWorld::Game::getActorCopyIdentity(*world, ptr.getCellRef().getFormKey()) : std::nullopt;
         auto npcRecs = withBaseTemplates<ESM4::LevelledNpc, ESM4::Npc>(base);
 
         data->mTraits = chooseTemplate(npcRecs, ESM4::Npc::Template_UseTraits);
@@ -334,7 +335,7 @@ namespace MWClass
     bool OblivionNpc::isEssential(const MWWorld::ConstPtr& ptr) const
     {
         if (const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull()))
-            if (const auto essential = world->getOblivionEssentialOverride(ptr.get<ESM4::Npc>()->mBase->mFormKey))
+            if (const auto essential = MWWorld::Game::getEssentialOverride(*world, ptr.get<ESM4::Npc>()->mBase->mFormKey))
                 return *essential;
         const auto& data = getCustomData(ptr);
         return (actorFlags(data) & ESM4::Npc::TES4_Essential) != 0;
@@ -422,7 +423,7 @@ namespace MWClass
         const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
         if (world && world->getGameProfile() == ESM::GameProfile::Oblivion)
         {
-            const auto factions = world->getOblivionActorFactions(base->mFormKey);
+            const auto factions = MWWorld::Game::getActorFactions(*world, base->mFormKey);
             const auto found = std::find_if(factions.begin(), factions.end(),
                 [](const auto& faction) { return faction.rank != -1; });
             return found == factions.end() ? std::nullopt : std::optional(*found);
@@ -448,7 +449,7 @@ namespace MWClass
         auto* nativeWorld = dynamic_cast<MWWorld::World*>(
             static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
         if (nativeWorld && nativeWorld->getGameProfile() == ESM::GameProfile::Oblivion
-            && !nativeWorld->isOblivionDefaultActivation())
+            && !MWWorld::Game::isDefaultActivation(*nativeWorld))
             return std::make_unique<MWWorld::OblivionInteractionAction>(ptr, MWWorld::OblivionInteractionKind::Actor);
         const MWMechanics::CreatureStats& stats = getCreatureStats(ptr);
         if (stats.isDead())
@@ -456,7 +457,7 @@ namespace MWClass
         if (nativeWorld && nativeWorld->getGameProfile() == ESM::GameProfile::Oblivion
             && actor == nativeWorld->getPlayerPtr())
         {
-            if (nativeWorld->isOblivionInCombatWith(ptr, actor).value_or(false))
+            if (MWWorld::Game::isInCombatWith(*nativeWorld, ptr, actor).value_or(false))
                 return std::make_unique<MWWorld::FailedAction>();
             if (actor.getClass().getCreatureStats(actor).getStance(MWMechanics::CreatureStats::Stance_Sneak)
                 && !nativeWorld->isSwimming(actor))

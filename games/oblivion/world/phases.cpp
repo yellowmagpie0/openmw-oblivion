@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionprofileservices.hpp"
 #include <apps/openmw/mwworld/inventorystore.hpp>
@@ -30,28 +31,28 @@ namespace MWWorld
     World::RuntimeBindings::RuntimeBindings()
         : mStorage(new RuntimeStorage, [](RuntimeStorage* storage) { delete storage; })
         , mEventRecorder(mStorage->mEventRecorder)
-        , mUpdateCollisionShape(&World::updateOblivionAnimatedReference)
+        , mUpdateCollisionShape(&World::Game::updateAnimatedReference)
         , mBeginFrame([](World& world, float duration, bool paused) {
             if (!paused && duration > 0.f)
-                world.updateOblivionLevelledActors();
-            if (!world.dispatchOblivionEquipmentNotifications())
+                MWWorld::Game::updateLevelledActors(world);
+            if (!MWWorld::Game::dispatchEquipmentNotifications(world))
                 return false;
             if (world.mRendering && world.mRendering->getWorkQueue())
-                world.updateOblivionPendingGetUpLoads(*world.mRendering->getWorkQueue());
+                MWWorld::Game::updatePendingGetUpLoads(world, *world.mRendering->getWorkQueue());
             return true;
         })
         , mAfterMovement([](World& world, float duration) {
             synchronizeLooseWeaponPoses(world, *world.mPhysics);
-            world.synchronizeOblivionAnimatedReferencePoses();
-            world.processOblivionTrapContacts();
-            world.updateOblivionAccessionSummons(duration);
-            world.updateOblivionMagicProjectiles(duration);
-            world.updateOblivionArrowProjectiles(duration);
-            world.updateOblivionEnvironmentalFire(duration);
+            MWWorld::Game::synchronizeAnimatedReferencePoses(world);
+            MWWorld::Game::processTrapContacts(world);
+            MWWorld::Game::updateAccessionSummons(world, duration);
+            MWWorld::Game::updateMagicProjectiles(world, duration);
+            MWWorld::Game::updateArrowProjectiles(world, duration);
+            MWWorld::Game::updateEnvironmentalFire(world, duration);
         })
         , mFastForward([](World& world, float duration) {
-            world.advanceOblivionBoundEquipment(duration);
-            world.updateOblivionAccessionSummons(duration);
+            MWWorld::Game::advanceBoundEquipment(world, duration);
+            MWWorld::Game::updateAccessionSummons(world, duration);
         })
         , mBeforeInsertion([](World& world, const Ptr& reference) {
             // A script may have removed an NPC's outfit and supplied a replacement
@@ -96,8 +97,8 @@ namespace MWWorld
                 MWMechanics::combatService(world)->cancelActorActions(key);
             }
         })
-        , mEnabledChanged(&World::propagateOblivionEnableChange)
-        , mMerchantContainer(&World::getOblivionMerchantContainer)
+        , mEnabledChanged(&World::Game::propagateEnableChange)
+        , mMerchantContainer(&World::Game::getMerchantContainer)
         , mInJail([](const World& world) {
             if (MWMechanics::combatService(world))
                 return std::any_of(MWMechanics::combatService(world)->crimeContracts().mJails.begin(),
@@ -122,16 +123,16 @@ namespace MWWorld
         world.mRuntime->mUnrestrictedSight = combat ? &combat->visibilityOverride() : nullptr;
     }
 
-    bool World::dispatchOblivionEquipmentNotifications()
+    bool World::Game::dispatchEquipmentNotifications(World& gameWorld)
     {
-        auto* queue = mOblivionEquipmentNotifications.get();
+        auto* queue = gameWorld.mOblivionEquipmentNotifications.get();
         if (!queue || queue->mDispatching) return true;
-        const std::weak_ptr<const char> worldIdentity = mWorldLifetime;
+        const std::weak_ptr<const char> worldIdentity = gameWorld.mWorldLifetime;
         const std::weak_ptr<const char> queueIdentity = queue->mIdentity;
-        const auto generation = mClearGeneration;
+        const auto generation = gameWorld.mClearGeneration;
         const auto current = [&] {
             return !worldIdentity.expired() && !queueIdentity.expired()
-                && mClearGeneration == generation && mOblivionEquipmentNotifications.get() == queue;
+                && gameWorld.mClearGeneration == generation && gameWorld.mOblivionEquipmentNotifications.get() == queue;
         };
         struct ResetDispatch
         {
@@ -148,7 +149,7 @@ namespace MWWorld
             {
                 {
                     auto callback = std::move(work.front());
-                    work.pop_front(); // A throwing observer cannot replay this event.
+                    work.pop_front(); // A throwing observer cannot replay &gameWorld event.
                     callback();
                 } // Destroy captured payloads before checking World lifetime.
                 if (!current())
@@ -170,26 +171,26 @@ namespace MWWorld
         return true;
     }
 
-    void World::updateOblivionLevelledActors()
+    void World::Game::updateLevelledActors(World& gameWorld)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || pendingSnapshot(*this)
-            || !mPlayer || !mWorldScene || !MWMechanics::combatService(*this) || getPlayerPtr().isEmpty()) return;
-        const int level = getPlayerPtr().getClass().getCreatureStats(getPlayerPtr()).getLevel();
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || pendingSnapshot(gameWorld)
+            || !gameWorld.mPlayer || !gameWorld.mWorldScene || !MWMechanics::combatService(gameWorld) || gameWorld.getPlayerPtr().isEmpty()) return;
+        const int level = gameWorld.getPlayerPtr().getClass().getCreatureStats(gameWorld.getPlayerPtr()).getLevel();
         std::optional<MWMechanics::OblivionSavedReferenceIndex> enableStates;
         const auto placementEnabled = [&](const ESM4::Reference& placed) {
             // Unresolved leveled markers often have no save row. Share the
             // lookup across their enable-parent chains for this update.
-            if (activeSnapshot(*this) && (!enableStates || !enableStates->matches(activeSnapshot(*this)->mReferences)))
-                enableStates.emplace(activeSnapshot(*this)->mReferences);
-            return getOblivionReferenceEnabled(placed.mFormKey, enableStates ? &*enableStates : nullptr).value_or(false);
+            if (activeSnapshot(gameWorld) && (!enableStates || !enableStates->matches(activeSnapshot(gameWorld)->mReferences)))
+                enableStates.emplace(activeSnapshot(gameWorld)->mReferences);
+            return MWWorld::Game::getReferenceEnabled(gameWorld, placed.mFormKey, enableStates ? &*enableStates : nullptr).value_or(false);
         };
-        for (CellStore* cell : mWorldScene->getActiveCells())
+        for (CellStore* cell : gameWorld.mWorldScene->getActiveCells())
         {
             const auto* cellId = cell->getCell()->getId().getIf<ESM::FormId>();
             if (!cellId) continue;
-            for (const auto* original : mStore.get<ESM4::Reference>().getByCell(*cellId))
+            for (const auto* original : gameWorld.mStore.get<ESM4::Reference>().getByCell(*cellId))
             {
-                const auto* list = mStore.get<ESM4::LevelledCreature>().search(original->mBaseObj);
+                const auto* list = gameWorld.mStore.get<ESM4::LevelledCreature>().search(original->mBaseObj);
                 if (!list || (original->mFlags & ESM4::Rec_Deleted))
                     continue;
                 const auto finishInventory = [&](ESM4::RuntimeReferenceState& saved, const Ptr& actor) {
@@ -197,28 +198,28 @@ namespace MWWorld
                     // inventory is not a saved empty store. Retry construction
                     // after a failure without rolling another actor or list.
                     actor.getClass().getInventoryStore(actor);
-                    saved.mInventory = captureOblivionInventory(actor);
+                    saved.mInventory = MWWorld::Game::captureInventory(gameWorld, actor);
                     saved.mCustomState.erase("native.levelled_actor.inventory_pending");
                 };
                 // Low-process updates append rows between captures. Binary search on the
                 // whole vector can miss an already registered actor and reroll its list.
-                if (auto* found = findOblivionSavedReference(original->mFormKey);
+                if (auto* found = MWWorld::Game::findSavedReference(gameWorld, original->mFormKey);
                     found && found->mCustomState.contains("native.levelled_actor.level"))
                 {
                     if (found->mCustomState.contains("native.levelled_actor.inventory_pending"))
                     {
-                        const Ptr actor = mWorldModel.getPtr(original->mId);
+                        const Ptr actor = gameWorld.mWorldModel.getPtr(original->mId);
                         finishInventory(*found, actor);
-                        mWorldScene->addObjectToScene(actor);
+                        gameWorld.mWorldScene->addObjectToScene(actor);
                     }
                     continue;
                 }
                 if (!placementEnabled(*original))
                     continue;
-                if (!supportsOblivionLevelledActor(mStore, original->mBaseKey, level, true, true))
+                if (!supportsOblivionLevelledActor(gameWorld.mStore, original->mBaseKey, level, true, true))
                     continue;
-                auto random = getPrng();
-                const auto selected = selectOblivionLevelledActor(mStore, original->mBaseKey, level, random);
+                auto random = gameWorld.getPrng();
+                const auto selected = selectOblivionLevelledActor(gameWorld.mStore, original->mBaseKey, level, random);
                 ESM4::RuntimeReferenceState saved;
                 saved.mKey = original->mFormKey;
                 saved.mBase = original->mBaseKey;
@@ -232,37 +233,37 @@ namespace MWWorld
                 {
                     ESM4::Reference placed = *original;
                     placed.mBaseObj = *selected;
-                    placed.mBaseKey = ESM::FormKeyResolver(mContentFiles).toFormKey(*selected);
+                    placed.mBaseKey = ESM::FormKeyResolver(gameWorld.mContentFiles).toFormKey(*selected);
                     saved.mBase = placed.mBaseKey;
                     saved.mCustomState["native.levelled_actor.inventory_pending"] = true;
-                    prepared = prepareSavedNativeReference(mStore, *cell, placed);
+                    prepared = prepareSavedNativeReference(gameWorld.mStore, *cell, placed);
                     // The parent can have changed since the original cell was authored.
                     prepared->get().getRefData().enable();
                 }
-                if (!activeSnapshot(*this)) runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>();
-                activeSnapshot(*this)->mReferences.reserve(activeSnapshot(*this)->mReferences.size() + 1);
+                if (!activeSnapshot(gameWorld)) gameWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>();
+                activeSnapshot(gameWorld)->mReferences.reserve(activeSnapshot(gameWorld)->mReferences.size() + 1);
                 if (prepared)
                 {
                     const std::array<Ptr, 1> inserted{prepared->get()};
-                    auto registry = mWorldModel.preparePtrReplacement({}, inserted);
+                    auto registry = gameWorld.mWorldModel.preparePtrReplacement({}, inserted);
                     if (!prepared->isValid() || !registry.isValid())
                         throw std::logic_error("stale native leveled placement preparation");
                     prepared->commit();
                     registry.commit();
                 }
-                auto& references = activeSnapshot(*this)->mReferences;
+                auto& references = activeSnapshot(gameWorld)->mReferences;
                 // Reserve above may have moved the row created by Enable or Disable.
                 auto inserted = std::ranges::find(references, saved.mKey, &ESM4::RuntimeReferenceState::mKey);
                 if (inserted == references.end())
                     inserted = references.insert(inserted, std::move(saved));
                 else
                     *inserted = std::move(saved);
-                getPrng() = random;
+                gameWorld.getPrng() = random;
                 if (prepared)
                 {
                     const Ptr actor = prepared->get();
                     finishInventory(*inserted, actor);
-                    mWorldScene->addObjectToScene(actor);
+                    gameWorld.mWorldScene->addObjectToScene(actor);
                     Log(Debug::Info) << "Native leveled placement " << original->mFormKey.serialize()
                         << " selected " << actor.getCellRef().getRefId() << " at Player level " << level;
                 }

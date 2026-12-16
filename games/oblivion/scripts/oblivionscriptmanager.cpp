@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
@@ -1197,7 +1198,7 @@ namespace MWWorld
     {
         if (ptr.isEmpty())
             return {};
-        const auto override = mWorld.getOblivionReferenceScriptOverride(ptr.getCellRef().getFormKey());
+        const auto override = MWWorld::Game::getReferenceScriptOverride(mWorld, ptr.getCellRef().getFormKey());
         const ESM::FormKey script = override.value_or(mResolver.toFormKey(scriptId(ptr)));
         if (override && override->isNull()) return {};
         const auto found = mScripts.find(script);
@@ -1212,7 +1213,7 @@ namespace MWWorld
 
     std::shared_ptr<const ObScript::Program> OblivionScriptManager::scriptFor(const ESM::FormKey& key)
     {
-        if (const auto override = mWorld.getOblivionReferenceScriptOverride(key))
+        if (const auto override = MWWorld::Game::getReferenceScriptOverride(mWorld, key))
         {
             const auto program = mScripts.find(*override);
             return program == mScripts.end() ? nullptr : program->second;
@@ -1280,7 +1281,7 @@ namespace MWWorld
             return std::nullopt;
 
         std::shared_ptr<const ObScript::Program> program;
-        if (const auto override = mWorld.getOblivionReferenceScriptOverride(target))
+        if (const auto override = MWWorld::Game::getReferenceScriptOverride(mWorld, target))
         {
             if (const auto found = mScripts.find(*override); found != mScripts.end()) program = found->second;
         }
@@ -1288,7 +1289,7 @@ namespace MWWorld
             program = direct->second;
         else if (const auto script = mScripts.find(target); script != mScripts.end())
             program = script->second;
-        else if (const auto currentBase = mWorld.getOblivionReferenceBaseKey(target))
+        else if (const auto currentBase = MWWorld::Game::getReferenceBaseKey(mWorld, target))
         {
             // Resident/dynamic references can be created after initial script
             // binding. Read their current base without materializing a cell or
@@ -1560,7 +1561,7 @@ namespace MWWorld
         const auto source = keyFor(attacker);
         if (attacker == mWorld.getPlayerPtr() && (victim.getType() == ESM::REC_NPC_4 || victim.getType() == ESM::REC_CREA4)
             && !victim.getClass().getCreatureStats(victim).isDead())
-            mWorld.recordOblivionPlayerFactionOffense(target, ESM4::FactionFlag::PlayerAttack);
+            MWWorld::Game::recordPlayerFactionOffense(mWorld, target, ESM4::FactionFlag::PlayerAttack);
         dispatchObjectEvent(target, "onhit", source);
         if (!weapon.isNull())
             dispatchObjectEvent(target, "onhitwith", source, weapon);
@@ -1590,7 +1591,7 @@ namespace MWWorld
         const SafePtr equipped(item);
         // Restore the previous item's state before OnEquip. The queue can
         // replace the simulation, so reacquire the host after dispatch.
-        if (world.dispatchOblivionEquipmentNotifications())
+        if (MWWorld::Game::dispatchEquipmentNotifications(world))
             if (auto* host = scriptHost(world))
                 host->dispatchInventoryEquip(world.getPlayerPtr(), equipped.ptrOrEmpty());
     }
@@ -1641,7 +1642,7 @@ namespace MWWorld
                 });
         };
         if (handles(levelledPlacementScript(actor))) return true;
-        if (const auto override = mWorld.getOblivionReferenceScriptOverride(actor))
+        if (const auto override = MWWorld::Game::getReferenceScriptOverride(mWorld, actor))
         {
             const auto found = mScripts.find(*override);
             return found != mScripts.end() && handles(found->second);
@@ -1968,12 +1969,12 @@ namespace MWWorld
         const auto destinationKey = keyFor(destination);
         auto* to = destination.isEmpty() ? nullptr : &destination.getClass().getContainerStore(destination);
         if (!mWorld.runtimeStorage()->mSnapshots.mActive)
-            mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+            mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
         for (const auto& ptr : {source, destination})
             if (!ptr.isEmpty() && ptr != player && !referenceState(keyFor(ptr)))
                 throw std::runtime_error("RemoveAllItems inventory owner has no native state");
-        auto before = mWorld.captureOblivionInventory(source);
-        auto received = to ? mWorld.captureOblivionInventory(destination) : std::vector<ESM4::RuntimeInventoryItem>{};
+        auto before = MWWorld::Game::captureInventory(mWorld, source);
+        auto received = to ? MWWorld::Game::captureInventory(mWorld, destination) : std::vector<ESM4::RuntimeInventoryItem>{};
         std::vector<ESM4::RuntimeInventoryItem> kept;
         std::vector<ESM::FormKey> discarded;
         ESM::FormKey owner;
@@ -1981,12 +1982,12 @@ namespace MWWorld
         {
             if (source.getClass().isActor())
             {
-                const auto factions = mWorld.getOblivionReferenceFactions(sourceKey);
+                const auto factions = MWWorld::Game::getReferenceFactions(mWorld, sourceKey);
                 const bool evil = !factions.empty() && std::ranges::all_of(factions, [&](const auto& entry) {
                     const auto* faction = mStore.get<ESM4::Faction>().search(ESM::FormId::fromUint32(entry.faction));
                     return faction && faction->has(ESM4::FactionFlag::Evil);
                 });
-                if (!evil) owner = mWorld.getOblivionReferenceBaseKey(sourceKey).value_or(ESM::FormKey{});
+                if (!evil) owner = MWWorld::Game::getReferenceBaseKey(mWorld, sourceKey).value_or(ESM::FormKey{});
             }
             else
             {
@@ -2094,8 +2095,8 @@ namespace MWWorld
             return false;
         // Materialize the authored container contents before capturing a previously unopened recipient.
         destination.getClass().getContainerStore(destination);
-        auto kept = mWorld.captureOblivionInventory(source);
-        auto received = mWorld.captureOblivionInventory(destination);
+        auto kept = MWWorld::Game::captureInventory(mWorld, source);
+        auto received = MWWorld::Game::captureInventory(mWorld, destination);
         if (ESM4::inventoryCount(kept, item) < count
             || ESM4::inventoryCount(received, item) > std::numeric_limits<int>::max() - count)
             return false;
@@ -2133,7 +2134,7 @@ namespace MWWorld
                     && ((std::get<std::int64_t>(it->second) | marker->mMapMarkerFlags) & 3) == 3))
                     continue;
             }
-            if (!mWorld.getOblivionReferenceEnabled(key, referenceQueryIndex()).value_or(false))
+            if (!MWWorld::Game::getReferenceEnabled(mWorld, key, referenceQueryIndex()).value_or(false))
                 continue;
             auto* saved = referenceState(key);
             if (!saved)
@@ -2422,7 +2423,7 @@ namespace MWWorld
                 const auto packageKey = "obscript.effect_package." + it->second.mTimedEffect->mSource.serialize();
                 if (!supportsStartEffect(program->mUnit.mOwner))
                     execute(program, key.mContext, key.mContext, sScriptEffectFinish, caster);
-                if (auto* saved = mWorld.findOblivionSavedReference(key.mContext))
+                if (auto* saved = MWWorld::Game::findSavedReference(mWorld, key.mContext))
                 {
                     auto package = saved->mCustomState.extract(packageKey);
                     auto* ai = MWMechanics::packageService(mWorld);
@@ -2502,7 +2503,7 @@ namespace MWWorld
 
     bool OblivionScriptManager::isActorSpellRemoved(const ESM::FormKey& actor, const ESM::FormKey& spell) const
     {
-        const auto* state = mWorld.findOblivionSavedReference(actor);
+        const auto* state = MWWorld::Game::findSavedReference(mWorld, actor);
         return state && state->mCustomState.contains(oblivionRemovedSpellKey(spell));
     }
 
@@ -2620,14 +2621,14 @@ namespace MWWorld
     {
         if (!mWorld.runtimeStorage()->mSnapshots.mActive)
             mWorld.runtimeStorage()->mSnapshots.mActive
-                = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+                = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
         auto& references = mWorld.runtimeStorage()->mSnapshots.mActive->mReferences;
         if (const auto* index = referenceQueryIndex())
         {
             if (const auto* found = index->find(key))
                 return const_cast<ESM4::RuntimeReferenceState*>(found);
         }
-        else if (auto* found = mWorld.findOblivionSavedReference(key)) return found;
+        else if (auto* found = MWWorld::Game::findSavedReference(mWorld, key)) return found;
 
         ESM4::RuntimeReferenceState state;
         if (key.isDynamic())
@@ -2638,7 +2639,7 @@ namespace MWWorld
             // Private preparations and unavailable keys cannot create state.
             if (mWorld.mWorldModel.getDynamicNativePtr(key).isEmpty())
                 return nullptr;
-            auto live = mWorld.captureOblivionRuntimeState();
+            auto live = MWWorld::Game::captureRuntimeState(mWorld);
             const auto current = std::find_if(live.mReferences.begin(), live.mReferences.end(),
                 [&](const ESM4::RuntimeReferenceState& value) { return value.mKey == key; });
             if (current == live.mReferences.end())
@@ -2679,9 +2680,9 @@ namespace MWWorld
                 // be mistaken for an authoritative saved empty inventory by
                 // lazy class construction. Existing saved empties stay intact.
                 if (ptr.getType() == ESM::REC_NPC_4 || ptr.getType() == ESM::REC_CREA4)
-                    state.mInventory = mWorld.captureOblivionInventory(ptr);
+                    state.mInventory = MWWorld::Game::captureInventory(mWorld, ptr);
                 else if (ptr.getType() == ESM::REC_CONT4 && ptr.getRefData().getCustomData())
-                    state.mInventory = mWorld.captureOblivionInventory(ptr);
+                    state.mInventory = MWWorld::Game::captureInventory(mWorld, ptr);
                 try
                 {
                     state.mLockLevel = ptr.getCellRef().getLockLevel();
@@ -2906,7 +2907,7 @@ namespace MWWorld
     {
         if (const auto* index = referenceQueryIndex())
             return index->find(key);
-        return mWorld.findOblivionSavedReference(key);
+        return MWWorld::Game::findSavedReference(mWorld, key);
     }
 
     void OblivionScriptManager::activateFromScript(const ESM::FormKey& key, const Ptr& target, const Ptr& activator)
@@ -2928,7 +2929,7 @@ namespace MWWorld
     bool OblivionScriptManager::hasNoRumors(const ESM::FormKey& actor) const
     {
         const auto key = ESM4::runtimeReferenceKey(actor);
-        const auto base = mWorld.getOblivionReferenceBaseKey(key);
+        const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, key);
         if (!base) return false;
         const auto* npc = mStore.search<ESM4::Npc>(*base);
         if (!npc) return mStore.search<ESM4::Creature>(*base) != nullptr;
@@ -3115,7 +3116,7 @@ namespace MWWorld
             throw ObScript::RuntimeError("OBSV101", "Unknown external variable " + std::string(name));
         if (!mWorld.runtimeStorage()->mSnapshots.mActive)
             mWorld.runtimeStorage()->mSnapshots.mActive
-                = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+                = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
         ESM4::RuntimeValue saved;
         if (const auto* number = std::get_if<double>(&value))
             saved = *number;
@@ -3187,7 +3188,7 @@ namespace MWWorld
             return script;
         };
         const auto isDispositionActor = [&](const ESM::FormKey& key) {
-            const auto base = mWorld.getOblivionReferenceBaseKey(key);
+            const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, key);
             return base && (mStore.search<ESM4::Npc>(*base) || mStore.search<ESM4::Creature>(*base));
         };
         const auto ensureScriptActorValues = [&](const ESM::FormKey& requested) {
@@ -3200,9 +3201,9 @@ namespace MWWorld
             const Ptr ptr = ptrFor(key);
             if (ptr.isEmpty()) return;
             if (key == ESM::FormKey::dynamic("player", 1))
-                mWorld.initializeOblivionPlayerActor();
+                MWWorld::Game::initializePlayerActor(mWorld);
             else
-                mWorld.initializeOblivionNonPlayerActor(ptr, ESM4::ActorValueProcess::Low);
+                MWWorld::Game::initializeNonPlayerActor(mWorld, ptr, ESM4::ActorValueProcess::Low);
         };
         const auto oblivionAi = [&]() { return MWMechanics::packageService(mWorld); };
         const auto playAnimation = [&](const Ptr& ptr, const std::string& group, int mode, bool scripted = true) {
@@ -3514,13 +3515,13 @@ namespace MWWorld
             return std::int64_t(0);
         }
         if (name == "getsleeping")
-            return std::int64_t(mWorld.getOblivionSleeping(ESM4::runtimeReferenceKey(objectKey()), objectPtr()));
+            return std::int64_t(MWWorld::Game::getSleeping(mWorld, ESM4::runtimeReferenceKey(objectKey()), objectPtr()));
         if (name == "getsitting")
         {
             const auto key = ESM4::runtimeReferenceKey(objectKey());
             if (key == ESM::FormKey::dynamic("player", 1))
-                return std::int64_t(mWorld.getOblivionPlayerSitting());
-            return std::int64_t(mWorld.getOblivionSitting(key, objectPtr()));
+                return std::int64_t(MWWorld::Game::getPlayerSitting(mWorld));
+            return std::int64_t(MWWorld::Game::getSitting(mWorld, key, objectPtr()));
         }
         if (name == "pushactoraway")
         {
@@ -3531,7 +3532,7 @@ namespace MWWorld
             if (magnitude < std::numeric_limits<std::int32_t>::min()
                 || magnitude > std::numeric_limits<std::int32_t>::max())
                 throw ObScript::RuntimeError("OBSV110", "PushActorAway magnitude is outside int32", name);
-            const bool applied = mWorld.pushOblivionActorAway(
+            const bool applied = MWWorld::Game::pushActorAway(mWorld,
                 objectPtr(), ptrFor(*receiver), static_cast<std::int32_t>(magnitude));
             trace("pushactoraway source=" + objectKey().serialize() + " actor=" + receiver->serialize()
                 + " magnitude=" + std::to_string(magnitude) + " applied=" + (applied ? "true" : "false"));
@@ -3553,7 +3554,7 @@ namespace MWWorld
                 && isPlayerSpellbookEntry(*spell))
             {
                 if (!mWorld.runtimeStorage()->mSnapshots.mActive)
-                    mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+                    mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
                 mWorld.runtimeStorage()->mSnapshots.mActive->mVersion = ESM4::CurrentRuntimeStateVersion;
                 const bool known = name == "addspell";
                 mWorld.runtimeStorage()->mSnapshots.mActive->mPlayerSpellOverrides[*key] = known;
@@ -3569,7 +3570,7 @@ namespace MWWorld
             if (!actor.isEmpty() && actor == mWorld.getPlayerPtr() && spell && supportsScriptedAbility(*spell))
             {
                 if (!mWorld.runtimeStorage()->mSnapshots.mActive)
-                    mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+                    mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
                 mWorld.runtimeStorage()->mSnapshots.mActive->mVersion = ESM4::CurrentRuntimeStateVersion;
                 auto& owned = mWorld.runtimeStorage()->mSnapshots.mActive->mPlayerScriptedAbilities;
                 const bool adding = name == "addspell";
@@ -3803,7 +3804,7 @@ namespace MWWorld
         if (name == "setclass")
         {
             const auto actor = ESM4::runtimeReferenceKey(objectKey());
-            const auto base = mWorld.getOblivionReferenceBaseKey(actor);
+            const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, actor);
             const auto actorClass = keyFromValue(argument(0));
             auto* combat = MWMechanics::combatService(mWorld);
             if (!base || !actorClass || !combat || actor == ESM::FormKey::dynamic("player", 1)
@@ -3821,7 +3822,7 @@ namespace MWWorld
         }
         if (name == "setactorfullname" || name == "setlevel")
         {
-            const auto base = mWorld.getOblivionReferenceBaseKey(objectKey());
+            const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, objectKey());
             auto* combat = MWMechanics::combatService(mWorld);
             if (!base || !combat || arguments.empty())
                 return std::int64_t(0);
@@ -3871,13 +3872,13 @@ namespace MWWorld
         {
             const auto key = objectKey();
             const bool applied = !arguments.empty()
-                && mWorld.setOblivionIgnoreFriendlyHits(key, boundedCount(argument(0)));
+                && MWWorld::Game::setIgnoreFriendlyHits(mWorld, key, boundedCount(argument(0)));
             trace("setignorefriendlyhits ref=" + key.serialize()
                 + " applied=" + (applied ? "true" : "false"));
             return std::int64_t(0);
         }
         if (name == "getignorefriendlyhits")
-            return std::int64_t(mWorld.getOblivionIgnoreFriendlyHits(objectKey()).value_or(false));
+            return std::int64_t(MWWorld::Game::getIgnoreFriendlyHits(mWorld, objectKey()).value_or(false));
         if (name == "addtopic")
         {
             const auto key = keyFromValue(argument(0));
@@ -3921,7 +3922,7 @@ namespace MWWorld
             if (ESM4::RuntimeReferenceState* state = referenceState(key))
             {
                 changed = changed || state->mEnabled != enabled;
-                mWorld.setOblivionSavedReferenceEnabled(*state, enabled);
+                MWWorld::Game::setSavedReferenceEnabled(*state, enabled);
             }
             // GameMode scripts commonly repeat Enable/Disable every frame.
             // Only a changed root can change its enable-parent descendants;
@@ -3939,13 +3940,13 @@ namespace MWWorld
                     mWorld.disable(ptr);
             }
             else if (changed)
-                mWorld.propagateOblivionEnableChange(key, enabled);
+                MWWorld::Game::propagateEnableChange(mWorld, key, enabled);
             if (changed)
                 trace(name + " ref=" + key.serialize());
             return std::int64_t(0);
         }
         if (name == "getdisabled")
-            return std::int64_t(!mWorld.getOblivionReferenceEnabled(objectKey(), referenceQueryIndex()).value_or(true));
+            return std::int64_t(!MWWorld::Game::getReferenceEnabled(mWorld, objectKey(), referenceQueryIndex()).value_or(true));
         if (name == "activate")
         {
             // An explicitly null parent ends a trap chain; it must not fall
@@ -4122,7 +4123,7 @@ namespace MWWorld
                 if (stack.isEmpty())
                     break;
                 const int count = std::min(remaining, stack.getCellRef().getCount());
-                if (!mWorld.placeOblivionItemAt(actor, *base, stack, count))
+                if (!MWWorld::Game::placeItemAt(mWorld, actor, *base, stack, count))
                     break;
                 remaining -= count;
                 trace("drop owner=" + objectKey().serialize() + " item=" + base->serialize()
@@ -4159,7 +4160,7 @@ namespace MWWorld
             {
                 if (name == "getitemcount")
                 {
-                    const auto count = mWorld.oblivionPlayerItemCount(*item);
+                    const auto count = MWWorld::Game::playerItemCount(mWorld, *item);
                     return std::int64_t(count);
                 }
                 const auto requested = boundedCount(argument(itemArg + 1));
@@ -4178,7 +4179,7 @@ namespace MWWorld
                         for (const auto& reward : rewards)
                         {
                             const auto base = mResolver.toFormKey(ESM::FormId::fromUint32(reward.item));
-                            const int added = mWorld.oblivionChangePlayerInventory(base, reward.count, {}, true);
+                            const int added = MWWorld::Game::changePlayerInventory(mWorld, base, reward.count, {}, true);
                             trace("additem owner=" + owner.serialize() + " list=" + item->serialize()
                                 + " item=" + base.serialize() + " count=" + std::to_string(added));
                         }
@@ -4186,7 +4187,7 @@ namespace MWWorld
                     }
                 }
                 const bool instanceEvent = name == "additem" && count == 1 && hasInventoryAddEvent(*item);
-                const int changed = mWorld.oblivionChangePlayerInventory(*item,
+                const int changed = MWWorld::Game::changePlayerInventory(mWorld, *item,
                     name == "additem" ? count : -count, {}, instanceEvent);
                 trace(name + " owner=" + owner.serialize() + " item=" + item->serialize()
                     + " count=" + std::to_string(changed));
@@ -4216,13 +4217,13 @@ namespace MWWorld
                     const auto count = boundedCount(argument(itemArg + 1));
                     const auto* list = count > 0 ? mStore.get<ESM4::LevelledItem>().search(*item) : nullptr;
                     const auto add = [&](const ESM::FormKey& base, int quantity) {
-                        const int added = mWorld.oblivionAddNativeInventoryItem(actor, base, quantity);
+                        const int added = MWWorld::Game::addNativeInventoryItem(mWorld, actor, base, quantity);
                         const std::string listContext = list ? " list=" + item->serialize() : std::string{};
                         trace(name + " owner=" + owner.serialize() + listContext + " item=" + base.serialize()
                             + " count=" + std::to_string(added));
                         if (added > 0)
                         {
-                            auto inventory = mWorld.captureOblivionInventory(actor);
+                            auto inventory = MWWorld::Game::captureInventory(mWorld, actor);
                             if (auto* current = referenceState(owner))
                                 current->mInventory = std::move(inventory);
                             dispatchBaseEvent(base, "onadd", owner);
@@ -4248,10 +4249,10 @@ namespace MWWorld
                 if (nativeInventoryOwner(actor))
                 {
                     const auto count = boundedCount(argument(itemArg + 1));
-                    const int removed = mWorld.oblivionRemoveNativeInventoryItem(actor, *item, count);
+                    const int removed = MWWorld::Game::removeNativeInventoryItem(mWorld, actor, *item, count);
                     if (removed > 0)
                     {
-                        auto inventory = mWorld.captureOblivionInventory(actor);
+                        auto inventory = MWWorld::Game::captureInventory(mWorld, actor);
                         // Reacquire after observers, which may mutate saved references.
                         if (auto* current = referenceState(owner))
                             current->mInventory = std::move(inventory);
@@ -4309,7 +4310,7 @@ namespace MWWorld
             bool equipped = false;
             if (!actor.isEmpty() && (actor == mWorld.getPlayerPtr()
                 || actor.getType() == ESM::REC_NPC_4 || actor.getType() == ESM::REC_CREA4))
-                equipped = mWorld.oblivionActorItemEquipped(actor, *item);
+                equipped = MWWorld::Game::actorItemEquipped(mWorld, actor, *item);
             else if (const auto* state = referenceState(owner))
                 equipped = std::ranges::any_of(state->mInventory, [&](const auto& entry) {
                     return entry.mBase == *item && entry.mCount > 0 && entry.mEquippedSlots != 0;
@@ -4329,7 +4330,7 @@ namespace MWWorld
             const ESM::FormKey owner = objectKey();
             bool changed = false;
             if (owner == ESM::FormKey::dynamic("player", 1))
-                changed = mWorld.oblivionEquipPlayerItem(*item, equip);
+                changed = MWWorld::Game::equipPlayerItem(mWorld, *item, equip);
             else if (ESM4::RuntimeReferenceState* state = referenceState(owner))
             {
                 const Ptr actor = ptrFor(owner);
@@ -4337,7 +4338,7 @@ namespace MWWorld
                     && (actor.getType() == ESM::REC_NPC_4 || actor.getType() == ESM::REC_CREA4);
                 if (liveNativeActor)
                 {
-                    changed = mWorld.oblivionEquipActorItem(actor, *item, equip);
+                    changed = MWWorld::Game::equipActorItem(mWorld, actor, *item, equip);
                     // Controller/equipment callbacks may reenter native state.
                     state = referenceState(owner);
                     if (!state)
@@ -4376,11 +4377,11 @@ namespace MWWorld
 
         if (name == "createfullactorcopy")
         {
-            const auto base = mWorld.getOblivionReferenceBaseKey(objectKey());
+            const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, objectKey());
             const auto source = objectPtr();
             if (!base || source.isEmpty() || !source.getClass().isActor())
                 return std::int64_t(0);
-            return ObScript::ReferenceValue{mWorld.placeOblivionActorAt(source, *base, true), {}};
+            return ObScript::ReferenceValue{MWWorld::Game::placeActorAt(mWorld, source, *base, true), {}};
         }
         if (name == "placeatme")
         {
@@ -4413,7 +4414,7 @@ namespace MWWorld
             {
                 if (distance == 0)
                 {
-                    if (const auto item = mWorld.placeOblivionItemAt(anchor, *base))
+                    if (const auto item = MWWorld::Game::placeItemAt(mWorld, anchor, *base))
                     {
                         result = *item;
                         continue;
@@ -4424,9 +4425,9 @@ namespace MWWorld
                 position.pos[0] += static_cast<float>(sine * (distance + forward) + cosine * side);
                 position.pos[1] += static_cast<float>(cosine * (distance + forward) - sine * side);
                 if (distance == 0 && index == 0)
-                    result = mWorld.placeOblivionActorAt(anchor, *base);
+                    result = MWWorld::Game::placeActorAt(mWorld, anchor, *base);
                 else
-                    result = mWorld.placeOblivionActorAt(anchor, *base, false, position);
+                    result = MWWorld::Game::placeActorAt(mWorld, anchor, *base, false, position);
                 if (result.isNull())
                     break;
             }
@@ -4506,7 +4507,7 @@ namespace MWWorld
         {
             const auto cell = keyFromValue(argument(0));
             const bool flag = boundedCount(argument(1)) > 0;
-            if (!cell || !mWorld.setOblivionCellPublicFlag(*cell, flag))
+            if (!cell || !MWWorld::Game::setCellPublicFlag(mWorld, *cell, flag))
                 throw ObScript::RuntimeError("OBSV117", "SetCellPublicFlag requires a resolved cell", name);
             trace("setcellpublicflag cell=" + cell->serialize() + " public=" + std::to_string(flag));
             return std::int64_t(0);
@@ -4518,9 +4519,9 @@ namespace MWWorld
             const bool defaultOwner = arguments.size() < 2 || requestedOwner == ObScript::Value(std::int64_t(0))
                 || requestedOwner == ObScript::Value(0.0);
             const auto owner = defaultOwner
-                ? mWorld.getOblivionReferenceBaseKey(ESM::FormKey::dynamic("player", 1))
+                ? MWWorld::Game::getReferenceBaseKey(mWorld, ESM::FormKey::dynamic("player", 1))
                 : keyFromValue(requestedOwner);
-            if (arguments.size() > 2 || !cell || !owner || !mWorld.setOblivionCellOwner(*cell, *owner))
+            if (arguments.size() > 2 || !cell || !owner || !MWWorld::Game::setCellOwner(mWorld, *cell, *owner))
                 throw ObScript::RuntimeError("OBSV117", "SetCellOwnership requires a cell and optional NPC/faction owner", name);
             trace("setcellownership cell=" + cell->serialize() + " owner=" + owner->serialize());
             return std::int64_t(0);
@@ -4528,7 +4529,7 @@ namespace MWWorld
         if (name == "resetinterior")
         {
             const auto cell = keyFromValue(argument(0));
-            if (arguments.size() != 1 || !cell || !mWorld.requestOblivionInteriorReset(*cell))
+            if (arguments.size() != 1 || !cell || !MWWorld::Game::requestInteriorReset(mWorld, *cell))
                 throw ObScript::RuntimeError("OBSV117", "ResetInterior requires an interior cell", name);
             trace("resetinterior cell=" + cell->serialize());
             return std::int64_t(0);
@@ -4549,7 +4550,7 @@ namespace MWWorld
             const bool defaultOwner = arguments.empty() || requestedOwner == ObScript::Value(std::int64_t(0))
                 || requestedOwner == ObScript::Value(0.0);
             const auto owner = defaultOwner
-                ? mWorld.getOblivionReferenceBaseKey(ESM::FormKey::dynamic("player", 1))
+                ? MWWorld::Game::getReferenceBaseKey(mWorld, ESM::FormKey::dynamic("player", 1))
                 : keyFromValue(requestedOwner);
             if (!owner || owner->isNull())
                 return std::int64_t(0);
@@ -4601,7 +4602,7 @@ namespace MWWorld
             const bool defaultOwner = arguments.empty() || (integer && *integer == 0) || (number && *number == 0);
             std::optional<ESM::FormKey> owner;
             if (defaultOwner)
-                owner = mWorld.getOblivionReferenceBaseKey(ESM::FormKey::dynamic("player", 1));
+                owner = MWWorld::Game::getReferenceBaseKey(mWorld, ESM::FormKey::dynamic("player", 1));
             else
                 owner = keyFromValue(requestedOwner);
             const auto* npc = owner ? mStore.search<ESM4::Npc>(*owner) : nullptr;
@@ -4773,7 +4774,7 @@ namespace MWWorld
         {
             const auto base = keyFromValue(argument(0));
             const bool flag = ObScript::asInteger(argument(1)) > 0;
-            if (base && mWorld.setOblivionQuestItem(*base, flag))
+            if (base && MWWorld::Game::setQuestItem(mWorld, *base, flag))
                 trace("setquestobject base=" + base->serialize() + " flag=" + (flag ? "1" : "0"));
             else
                 trace("deferred command=setquestobject unit=" + context.mUnit.serialize());
@@ -4793,7 +4794,7 @@ namespace MWWorld
             if (value < std::numeric_limits<std::int32_t>::min() || value > std::numeric_limits<std::int32_t>::max())
                 throw ObScript::RuntimeError("OBSV117", "SetEssential requires an int32 flag", name);
             const bool essential = value > 0;
-            const bool applied = base && mWorld.setOblivionEssential(*base, essential);
+            const bool applied = base && MWWorld::Game::setEssential(mWorld, *base, essential);
             trace("setessential base=" + (base ? base->serialize() : "null")
                 + " value=" + (essential ? "1" : "0") + " applied=" + (applied ? "true" : "false"));
             return std::int64_t(0);
@@ -4805,15 +4806,15 @@ namespace MWWorld
             if (arguments.size() != (write ? 1u : 0u))
                 throw ObScript::RuntimeError("OBSV117", "Invalid native alert argument count", name);
             const auto key = objectKey();
-            if (!write) return std::int64_t(mWorld.getOblivionAlerted(key));
+            if (!write) return std::int64_t(MWWorld::Game::getAlerted(mWorld, key));
             const auto value = ObScript::asInteger(argument(0));
             if (value < std::numeric_limits<std::int32_t>::min() || value > std::numeric_limits<std::int32_t>::max())
                 throw ObScript::RuntimeError("OBSV117", "SetAlert requires an int32 value", name);
-            const bool applied = mWorld.setOblivionAlerted(key, static_cast<std::int32_t>(value));
+            const bool applied = MWWorld::Game::setAlerted(mWorld, key, static_cast<std::int32_t>(value));
             const auto id = mResolver.toFormId(key);
             const auto actor = id ? mWorld.mWorldModel.getPtr(*id) : Ptr{};
             if (applied && !actor.isEmpty() && actor.getType() == ESM::REC_NPC_4 && actor != mWorld.getPlayerPtr()
-                && actor.getRefData().getBaseNode() && !mWorld.hasOblivionCombatController(key).value_or(false))
+                && actor.getRefData().getBaseNode() && !MWWorld::Game::hasCombatController(mWorld, key).value_or(false))
             {
                 auto& stats = actor.getClass().getCreatureStats(actor);
                 if (value > 0 && stats.getDrawState() == MWMechanics::DrawState::Nothing
@@ -4827,7 +4828,7 @@ namespace MWWorld
                         {
                             const auto native = OblivionProfileServices::nativeItemId(mStore, weapon.getCellRef().getRefId());
                             if (const auto* form = native.getIf<ESM::FormId>())
-                                mWorld.oblivionEquipActorItem(actor, mResolver.toFormKey(*form), true);
+                                MWWorld::Game::equipActorItem(mWorld, actor, mResolver.toFormKey(*form), true);
                         }
                     }
                     if (inv.getSlot(InventoryStore::Slot_CarriedRight) != inv.end())
@@ -4838,7 +4839,7 @@ namespace MWWorld
                 }
                 else if (value <= 0)
                 {
-                    if (auto* state = mWorld.findOblivionSavedReference(key);
+                    if (auto* state = MWWorld::Game::findSavedReference(mWorld, key);
                         state && state->mCustomState.erase("obscript.alert_drew_weapon")
                         && stats.getDrawState() == MWMechanics::DrawState::Weapon)
                         stats.setDrawState(MWMechanics::DrawState::Nothing);
@@ -4858,7 +4859,7 @@ namespace MWWorld
             const auto from = keyFromValue(argument(0));
             const auto to = keyFromValue(argument(1));
             if (!from || !to) return std::int64_t(0);
-            if (!write) return std::int64_t(mWorld.getOblivionFactionReaction(*from, *to).value_or(0));
+            if (!write) return std::int64_t(MWWorld::Game::getFactionReaction(mWorld, *from, *to).value_or(0));
             auto value = ObScript::asInteger(argument(2));
             if (value < std::numeric_limits<std::int32_t>::min() || value > std::numeric_limits<std::int32_t>::max())
                 throw ObScript::RuntimeError("OBSV117", "Faction reaction requires an int32 value", name);
@@ -4868,14 +4869,14 @@ namespace MWWorld
                 // Read the current directed override, falling back to winning
                 // content. Repeated modifications accumulate in the same
                 // saved owner used by SetFactionReaction and disposition.
-                const auto current = mWorld.getOblivionFactionReaction(*from, *to);
+                const auto current = MWWorld::Game::getFactionReaction(mWorld, *from, *to);
                 if (!current) return std::int64_t(0);
                 change = " delta=" + std::to_string(value) + " previous=" + std::to_string(*current);
                 value += *current;
                 if (value < std::numeric_limits<std::int32_t>::min() || value > std::numeric_limits<std::int32_t>::max())
                     throw ObScript::RuntimeError("OBSV117", "Modified faction reaction exceeds int32", name);
             }
-            if (mWorld.setOblivionFactionReaction(*from, *to, static_cast<std::int32_t>(value)))
+            if (MWWorld::Game::setFactionReaction(mWorld, *from, *to, static_cast<std::int32_t>(value)))
                 trace(name + " from=" + from->serialize() + " to=" + to->serialize() + change
                     + " value=" + std::to_string(value));
             return std::int64_t(0);
@@ -4892,7 +4893,7 @@ namespace MWWorld
             if (!isDispositionActor(objectKey()) || !isDispositionActor(*other)) return std::int64_t(0);
             ensureScriptActorValues(objectKey());
             ensureScriptActorValues(*other);
-            const auto value = mWorld.modifyOblivionDisposition(objectKey(), *other, static_cast<std::int32_t>(delta));
+            const auto value = MWWorld::Game::modifyDisposition(mWorld, objectKey(), *other, static_cast<std::int32_t>(delta));
             if (!value)
                 throw ObScript::RuntimeError("OBSV117", "Native disposition inputs are not ready", name);
             return std::int64_t(*value);
@@ -4901,7 +4902,7 @@ namespace MWWorld
         if (name == "getfriendhit")
         {
             const auto other = keyFromValue(argument(0));
-            return std::int64_t(other ? mWorld.getOblivionFriendHit(objectKey(), *other).value_or(0) : 0);
+            return std::int64_t(other ? MWWorld::Game::getFriendHit(mWorld, objectKey(), *other).value_or(0) : 0);
         }
 
         if (name == "getdisposition")
@@ -4911,7 +4912,7 @@ namespace MWWorld
             if (!isDispositionActor(objectKey()) || !isDispositionActor(*other)) return std::int64_t(0);
             ensureScriptActorValues(objectKey());
             ensureScriptActorValues(*other);
-            const auto value = mWorld.getOblivionScriptDisposition(objectKey(), *other);
+            const auto value = MWWorld::Game::getScriptDisposition(mWorld, objectKey(), *other);
             if (!value)
                 throw ObScript::RuntimeError("OBSV117", "Native disposition inputs are not ready", name);
             return std::int64_t(*value);
@@ -4921,7 +4922,7 @@ namespace MWWorld
         {
             const auto subject = objectKey();
             const auto actor = ptrFor(subject);
-            const auto base = mWorld.getOblivionReferenceBaseKey(subject);
+            const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, subject);
             if (name == "getiscreature")
                 return std::int64_t(!actor.isEmpty() ? actor.getType() == ESM::REC_CREA4
                     : base && mStore.search<ESM4::Creature>(*base));
@@ -4942,7 +4943,7 @@ namespace MWWorld
         if (name == "getisid" || name == "getisreference")
         {
             const auto expected = keyFromValue(argument(0));
-            const auto base = mWorld.getOblivionReferenceBaseKey(objectKey());
+            const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, objectKey());
             if (!expected || !base)
                 return std::int64_t(0);
             if (name == "getisid")
@@ -4956,15 +4957,15 @@ namespace MWWorld
                 metadata && metadata->mEnableParent ? *metadata->mEnableParent : ESM::FormKey{}, {} };
         }
         if (name == "getknockedstate")
-            return std::int64_t(mWorld.getOblivionScriptKnockedState(objectKey()).value_or(0.0));
+            return std::int64_t(MWWorld::Game::getScriptKnockedState(mWorld, objectKey()).value_or(0.0));
         if (name == "isleftup")
-            return std::int64_t(mWorld.getOblivionScriptIsLeftUp(objectKey()).value_or(0.0));
+            return std::int64_t(MWWorld::Game::getScriptIsLeftUp(mWorld, objectKey()).value_or(0.0));
         if (name == "isfacingup")
-            return std::int64_t(mWorld.getOblivionScriptIsFacingUp(objectKey()).value_or(0.0));
+            return std::int64_t(MWWorld::Game::getScriptIsFacingUp(mWorld, objectKey()).value_or(0.0));
         if (name == "isweaponout")
-            return std::int64_t(mWorld.getOblivionScriptIsWeaponOut(objectKey()).value_or(0.0));
+            return std::int64_t(MWWorld::Game::getScriptIsWeaponOut(mWorld, objectKey()).value_or(0.0));
         if (name == "getweaponanimtype")
-            return std::int64_t(mWorld.getOblivionScriptWeaponAnimationType(objectKey()).value_or(0.0));
+            return std::int64_t(MWWorld::Game::getScriptWeaponAnimationType(mWorld, objectKey()).value_or(0.0));
         if (name == "gettalkedtopc")
         {
             return std::int64_t(isDispositionActor(objectKey()) && hasTalkedToPlayer(objectKey()));
@@ -5007,7 +5008,7 @@ namespace MWWorld
                     if (name == "resurrect")
                     {
                         const bool preserve = !arguments.empty() && ObScript::asInteger(argument(0)) == 1;
-                        if (!mWorld.resurrectOblivionActor(objectPtr(), preserve))
+                        if (!MWWorld::Game::resurrectActor(mWorld, objectPtr(), preserve))
                             throw std::invalid_argument("native Resurrect requires an initialized actor");
                         trace("resurrect actor=" + nativeKey.serialize());
                         return std::int64_t(0);
@@ -5026,7 +5027,7 @@ namespace MWWorld
                                 throw std::invalid_argument("native Kill source must be an actor");
                         }
                     }
-                    if (!mWorld.killOblivionActor(objectPtr(), killer))
+                    if (!MWWorld::Game::killActor(mWorld, objectPtr(), killer))
                         throw std::invalid_argument("native Kill requires a registered resident actor");
                     return std::int64_t(0);
                 }
@@ -5088,7 +5089,7 @@ namespace MWWorld
         if (name == "setcombatstyle")
         {
             const auto actor = objectKey();
-            const auto base = mWorld.getOblivionReferenceBaseKey(actor);
+            const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, actor);
             auto* combat = MWMechanics::combatService(mWorld);
             if (!base || !combat)
                 return std::int64_t(0);
@@ -5105,7 +5106,7 @@ namespace MWWorld
             const auto kind = npc ? ESM4::ActorBaseKind::Npc : ESM4::ActorBaseKind::Creature;
             try
             {
-                if (!mWorld.setOblivionCopiedActorCombatStyle(actor, *style))
+                if (!MWWorld::Game::setCopiedActorCombatStyle(mWorld, actor, *style))
                     combat->setBaseCombatStyle(*base, kind, *style, mStore);
             }
             catch (const std::exception& error)
@@ -5156,7 +5157,7 @@ namespace MWWorld
         if (name == "setnorumors")
         {
             const auto key = ESM4::runtimeReferenceKey(objectKey());
-            const auto base = mWorld.getOblivionReferenceBaseKey(key);
+            const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, key);
             const auto* npc = base ? mStore.search<ESM4::Npc>(*base) : nullptr;
             if (!npc) return std::int64_t(0);
             const bool value = ObScript::asInteger(argument(0)) != 0;
@@ -5164,7 +5165,7 @@ namespace MWWorld
             if (key == ESM::FormKey::dynamic("player", 1))
             {
                 if (!mWorld.runtimeStorage()->mSnapshots.mActive)
-                    mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+                    mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
                 auto& values = mWorld.runtimeStorage()->mSnapshots.mActive->mPlayer.mActorValues;
                 if (value == inherited) values.erase(NoRumorsKey);
                 else values[NoRumorsKey] = value;
@@ -5212,7 +5213,7 @@ namespace MWWorld
             if (key == ESM::FormKey::dynamic("player", 1))
             {
                 if (!mWorld.runtimeStorage()->mSnapshots.mActive)
-                    mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+                    mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
                 auto& values = mWorld.runtimeStorage()->mSnapshots.mActive->mPlayer.mActorValues;
                 if (forced)
                     values[flag] = 1;
@@ -5221,7 +5222,7 @@ namespace MWWorld
             }
             else
             {
-                const auto base = mWorld.getOblivionReferenceBaseKey(key);
+                const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, key);
                 if (!base || (!mStore.search<ESM4::Npc>(*base) && !mStore.search<ESM4::Creature>(*base)))
                     return std::int64_t(0);
                 auto* state = referenceState(key);
@@ -5255,7 +5256,7 @@ namespace MWWorld
             {
                 if (!mWorld.runtimeStorage()->mSnapshots.mActive)
                     mWorld.runtimeStorage()->mSnapshots.mActive
-                        = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+                        = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
                 mWorld.runtimeStorage()->mSnapshots.mActive->mPlayer.mActorValues[ActorAlphaKey] = alpha;
             }
             else if (auto* state = referenceState(key))
@@ -5266,7 +5267,7 @@ namespace MWWorld
         if (name == "setactorsai")
         {
             const auto key = objectKey();
-            const auto base = mWorld.getOblivionReferenceBaseKey(key);
+            const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, key);
             if (base && (mStore.search<ESM4::Npc>(*base) || mStore.search<ESM4::Creature>(*base)))
                 if (auto* state = referenceState(key))
                 {
@@ -5288,10 +5289,10 @@ namespace MWWorld
             if (key == ESM::FormKey::dynamic("player", 1))
             {
                 if (!mWorld.runtimeStorage()->mSnapshots.mActive)
-                    mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+                    mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
                 mWorld.runtimeStorage()->mSnapshots.mActive->mPlayer.mActorValues[flag] = value;
             }
-            else if (const auto base = mWorld.getOblivionReferenceBaseKey(key);
+            else if (const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, key);
                 base && (mStore.search<ESM4::Npc>(*base) || mStore.search<ESM4::Creature>(*base)))
             {
                 if (auto* state = referenceState(key))
@@ -5370,7 +5371,7 @@ namespace MWWorld
             const auto* state = ai ? ai->state(actor) : nullptr;
             return std::int64_t(ESM4::nativeRuntimeCurrentAiPackage(
                 state ? state->mPackageType : ESM4::AIPackageType::Unknown,
-                mWorld.hasOblivionBaseCombatPackage(actor).value_or(false)));
+                MWWorld::Game::hasBaseCombatPackage(mWorld, actor).value_or(false)));
         }
         if (name == "getiscurrentpackage")
         {
@@ -5381,7 +5382,7 @@ namespace MWWorld
         }
         if (name == "getcurrentaiprocedure")
         {
-            if (mWorld.hasOblivionBaseCombatPackage(objectKey()).value_or(false)) return std::int64_t(13);
+            if (MWWorld::Game::hasBaseCombatPackage(mWorld, objectKey()).value_or(false)) return std::int64_t(13);
             const Ptr actor = objectPtr();
             if (oblivionAi() != nullptr && !actor.isEmpty() && oblivionAi()->handles(actor))
                 return std::int64_t(static_cast<std::uint16_t>(oblivionAi()->currentProcedure(actor)));
@@ -5455,9 +5456,9 @@ namespace MWWorld
                         // StartCombat returns successfully if an actor has no
                         // process (original 514700..514710). Xedilian calls it
                         // before the swarm's own scripts enable the targets.
-                        if (start && combat && mWorld.getOblivionReferenceEnabled(key, referenceQueryIndex()) == false)
+                        if (start && combat && MWWorld::Game::getReferenceEnabled(mWorld, key, referenceQueryIndex()) == false)
                         {
-                            const auto base = mWorld.getOblivionReferenceBaseKey(key);
+                            const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, key);
                             if (base && (mStore.search<ESM4::Npc>(*base) || mStore.search<ESM4::Creature>(*base)))
                                 return std::nullopt;
                         }
@@ -5478,16 +5479,16 @@ namespace MWWorld
                             + " applied=false");
                         return std::int64_t(0);
                     }
-                    mWorld.executeOblivionStartCombat(ptrFor(*actor), ptrFor(*opponent));
+                    MWWorld::Game::executeStartCombat(mWorld, ptrFor(*actor), ptrFor(*opponent));
                 }
                 else if (name == "stopcombatalarmonactor" || name == "scaonactor")
-                    mWorld.executeOblivionStopCombatAlarmOnActor(ptrFor(*actor));
+                    MWWorld::Game::executeStopCombatAlarmOnActor(mWorld, ptrFor(*actor));
                 else
                 {
                     // The native command uses actor +334(true), whose Player
                     // implementation is false. It does not use IsInCombat's
                     // special Player-list query and is a no-op out of combat.
-                    mWorld.executeOblivionStopCombat(ptrFor(*actor));
+                    MWWorld::Game::executeStopCombat(mWorld, ptrFor(*actor));
                 }
                 trace(name + " actor=" + actor->serialize());
                 return std::int64_t(0);
@@ -5499,7 +5500,7 @@ namespace MWWorld
         }
         if (name == "isincombat")
         {
-            return std::int64_t(mWorld.isOblivionInCombat(objectKey()).value_or(false));
+            return std::int64_t(MWWorld::Game::isInCombat(mWorld, objectKey()).value_or(false));
         }
         if (name == "getshouldattack")
         {
@@ -5510,7 +5511,7 @@ namespace MWWorld
         if (name == "getcombattarget")
         {
             const auto actor = objectKey();
-            const auto selected = mWorld.getOblivionCombatTarget(actor).value_or(ESM::FormKey{});
+            const auto selected = MWWorld::Game::getCombatTarget(mWorld, actor).value_or(ESM::FormKey{});
             trace(name + " actor=" + actor.serialize() + " target=" + selected.serialize());
             return ObScript::ReferenceValue{ selected, {} };
         }
@@ -5519,14 +5520,14 @@ namespace MWWorld
         if (name == "isspelltarget")
         {
             const auto spell = keyFromValue(argument(0));
-            if (spell && mWorld.isOblivionDemoralized(ESM4::runtimeReferenceKey(objectKey())))
+            if (spell && MWWorld::Game::isDemoralized(mWorld, ESM4::runtimeReferenceKey(objectKey())))
             {
-                const auto* state = mWorld.findOblivionSavedReference(ESM4::runtimeReferenceKey(objectKey()));
+                const auto* state = MWWorld::Game::findSavedReference(mWorld, ESM4::runtimeReferenceKey(objectKey()));
                 if (state && state->mCustomState.contains("native.demoralize." + spell->serialize()))
                     return std::int64_t(1);
             }
             if (spell)
-                if (const auto* state = mWorld.findOblivionSavedReference(ESM4::runtimeReferenceKey(objectKey()));
+                if (const auto* state = MWWorld::Game::findSavedReference(mWorld, ESM4::runtimeReferenceKey(objectKey()));
                     state && state->mCustomState.contains("obscript.hit." + spell->serialize()))
                     return std::int64_t(1);
             const auto* combat = MWMechanics::combatService(mWorld);
@@ -5539,7 +5540,7 @@ namespace MWWorld
                 return std::int64_t(1);
             if (spell && values && values->mOwner == ESM4::ActorValueOwner::NonPlayer)
             {
-                const auto* state = mWorld.findOblivionSavedReference(ESM4::runtimeReferenceKey(objectKey()));
+                const auto* state = MWWorld::Game::findSavedReference(mWorld, ESM4::runtimeReferenceKey(objectKey()));
                 if (state && (state->mCustomState.contains(std::string(OblivionHealthAbilityPrefix) + spell->serialize())
                     || state->mCustomState.contains(std::string(OblivionMagicWeaknessAbilityPrefix) + spell->serialize())))
                     return std::int64_t(1);
@@ -5596,7 +5597,7 @@ namespace MWWorld
             if (delta < std::numeric_limits<std::int32_t>::min() || delta > std::numeric_limits<std::int32_t>::max())
                 throw ObScript::RuntimeError("OBSV117", "ModAmountSoldStolen requires an int32 delta", name);
             if (!mWorld.runtimeStorage()->mSnapshots.mActive)
-                mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+                mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
             mWorld.runtimeStorage()->mSnapshots.mActive->mPlayer.mActorValues[ESM4::PlayerAmountSoldStolenKey]
                 = ESM4::addPlayerAmountSoldStolen(previous, static_cast<std::int32_t>(delta));
             return std::int64_t(0);
@@ -5610,7 +5611,7 @@ namespace MWWorld
             if (delta < std::numeric_limits<std::int32_t>::min() || delta > std::numeric_limits<std::int32_t>::max())
                 throw ObScript::RuntimeError("OBSV117", "ModPCMiscStat requires an int32 delta", name);
             if (!mWorld.runtimeStorage()->mSnapshots.mActive)
-                mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+                mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
             mWorld.runtimeStorage()->mSnapshots.mActive->mPlayer.mActorValues[ESM4::playerMiscStatKey(index)]
                 = ESM4::addPlayerMiscStat(previous, static_cast<std::int32_t>(delta));
             return std::int64_t(0);
@@ -5642,8 +5643,8 @@ namespace MWWorld
             if (delta < std::numeric_limits<std::int32_t>::min() || delta > std::numeric_limits<std::int32_t>::max())
                 throw ObScript::RuntimeError("OBSV117", "Player reputation mutation requires an int32 delta", name);
             const bool applied = name == "modpcinfamy"
-                ? mWorld.modifyOblivionPlayerInfamy(static_cast<std::int32_t>(delta))
-                : mWorld.modifyOblivionPlayerFame(static_cast<std::int32_t>(delta));
+                ? MWWorld::Game::modifyPlayerInfamy(mWorld, static_cast<std::int32_t>(delta))
+                : MWWorld::Game::modifyPlayerFame(mWorld, static_cast<std::int32_t>(delta));
             if (!applied)
                 throw ObScript::RuntimeError("OBSV117", "Native Player reputation is not ready", name);
             return std::int64_t(0);
@@ -5655,9 +5656,9 @@ namespace MWWorld
                 throw ObScript::RuntimeError("OBSV117", "Player reputation assignment requires an int32 amount", name);
             // SetPCInfamy uses the same delta update as ModPCInfamy, including its bounty accumulator reset.
             const bool applied = name == "setpcinfamy"
-                ? mWorld.modifyOblivionPlayerInfamy(std::bit_cast<std::int32_t>(
+                ? MWWorld::Game::modifyPlayerInfamy(mWorld, std::bit_cast<std::int32_t>(
                     static_cast<std::uint32_t>(amount) - static_cast<std::uint32_t>(playerInfamy())))
-                : mWorld.requestOblivionReputation(mWorld.getPlayerPtr(), static_cast<int>(amount));
+                : MWWorld::Game::requestReputation(mWorld, mWorld.getPlayerPtr(), static_cast<int>(amount));
             if (!applied)
                 throw ObScript::RuntimeError("OBSV117", "Native Player reputation is not ready", name);
             trace(name + " amount=" + std::to_string(amount));
@@ -5673,7 +5674,7 @@ namespace MWWorld
                     || count > std::numeric_limits<std::int32_t>::max())
                     throw std::invalid_argument("ModPCSkill requires a skill and nonnegative int32 level count");
                 if (count == 0) return std::int64_t(0);
-                mWorld.updateOblivionPlayerSkill(*skill, static_cast<std::int32_t>(count));
+                MWWorld::Game::updatePlayerSkill(mWorld, *skill, static_cast<std::int32_t>(count));
                 return std::int64_t(0);
             }
             catch (const std::exception& error)
@@ -5695,7 +5696,7 @@ namespace MWWorld
         {
             try
             {
-                if (const auto native = mWorld.getOblivionVampire(objectKey()))
+                if (const auto native = MWWorld::Game::getVampire(mWorld, objectKey()))
                     return std::int64_t(*native);
             }
             catch (const std::invalid_argument& error)
@@ -5744,7 +5745,7 @@ namespace MWWorld
         {
             const auto faction = keyFromValue(argument(0));
             const auto member = name == "getpcinfaction" ? ESM::FormKey::dynamic("player", 1) : objectKey();
-            return std::int64_t(faction && mWorld.isInOblivionFaction(member, *faction));
+            return std::int64_t(faction && MWWorld::Game::isInFaction(mWorld, member, *faction));
         }
         if (name.starts_with("getpc") || name.starts_with("setpc"))
         {
@@ -5760,10 +5761,10 @@ namespace MWWorld
                 const auto faction = keyFromValue(argument(0));
                 if (name.starts_with("get"))
                 {
-                    const auto flags = faction ? mWorld.getOblivionPlayerFactionFlags(*faction) : std::nullopt;
+                    const auto flags = faction ? MWWorld::Game::getPlayerFactionFlags(mWorld, *faction) : std::nullopt;
                     return std::int64_t((flags.value_or(0) & static_cast<std::uint8_t>(flag)) != 0);
                 }
-                if (!faction || !mWorld.setOblivionPlayerFactionFlag(
+                if (!faction || !MWWorld::Game::setPlayerFactionFlag(mWorld,
                         *faction, flag, ObScript::asInteger(argument(1)) != 0))
                     throw ObScript::RuntimeError("OBSV117", "Player faction flag requires a resolved faction", name);
                 return std::int64_t(0);
@@ -5780,8 +5781,8 @@ namespace MWWorld
             const auto faction = keyFromValue(argument(0));
             const auto other = keyFromValue(argument(1));
             if (!faction || !other) return std::int64_t(0);
-            const auto first = mWorld.getOblivionFactionRank(objectKey(), *faction);
-            const auto second = mWorld.getOblivionFactionRank(ESM4::runtimeReferenceKey(*other), *faction);
+            const auto first = MWWorld::Game::getFactionRank(mWorld, objectKey(), *faction);
+            const auto second = MWWorld::Game::getFactionRank(mWorld, ESM4::runtimeReferenceKey(*other), *faction);
             return std::int64_t(first == -1 || second == -1 ? 0 : int(first) - int(second));
         }
         if (name == "getfactionrank" || name == "setfactionrank")
@@ -5791,11 +5792,11 @@ namespace MWWorld
                 throw ObScript::RuntimeError("OBSV117", "Faction rank requires a faction and, for SetFactionRank, a rank", name);
             const auto faction = keyFromValue(argument(0));
             if (!setting)
-                return std::int64_t(faction ? mWorld.getOblivionFactionRank(objectKey(), *faction) : -1);
-            if (!faction || !mWorld.setOblivionFactionRank(objectKey(), *faction, boundedCount(argument(1))))
+                return std::int64_t(faction ? MWWorld::Game::getFactionRank(mWorld, objectKey(), *faction) : -1);
+            if (!faction || !MWWorld::Game::setFactionRank(mWorld, objectKey(), *faction, boundedCount(argument(1))))
                 throw ObScript::RuntimeError("OBSV117", "SetFactionRank requires a resolved actor and faction", name);
             trace("setfactionrank ref=" + objectKey().serialize() + " faction=" + faction->serialize()
-                + " rank=" + std::to_string(mWorld.getOblivionFactionRank(objectKey(), *faction)));
+                + " rank=" + std::to_string(MWWorld::Game::getFactionRank(mWorld, objectKey(), *faction)));
             return std::int64_t(0);
         }
         if (name == "closeobliviongate")
@@ -5963,7 +5964,7 @@ namespace MWWorld
             try
             {
                 const auto index = ESM4::actorValueIndex(attribute);
-                if (const auto native = mWorld.getOblivionScriptActorValue(objectKey(), index.value_or(255), base))
+                if (const auto native = MWWorld::Game::getScriptActorValue(mWorld, objectKey(), index.value_or(255), base))
                     return *native;
             }
             catch (const std::invalid_argument& error)
@@ -6039,7 +6040,7 @@ namespace MWWorld
                     const auto nativeCommand = mod ? ESM4::ActorValueCommand::Mod
                         : name == "setav" || name == "setactorvalue" ? ESM4::ActorValueCommand::Set
                         : ESM4::ActorValueCommand::Force;
-                    if (!mWorld.executeOblivionActorValueCommand(key, *index, nativeCommand,
+                    if (!MWWorld::Game::executeActorValueCommand(mWorld, key, *index, nativeCommand,
                             ESM4::ActorValueCommandSource::Script, static_cast<std::int32_t>(requested)))
                         throw std::invalid_argument("native actor-value command requires a registered actor");
                     return std::int64_t(0);
@@ -6107,7 +6108,7 @@ namespace MWWorld
                 }
                 if (applied)
                     mWorld.runtimeStorage()->mSnapshots.mActive
-                        = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+                        = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
             }
             else if (ESM4::RuntimeReferenceState* state = referenceState(objectKey()))
             {
@@ -6429,19 +6430,19 @@ namespace MWWorld
         {
             const auto spell = keyFromValue(argument(0));
             const auto victim = keyFromValue(argument(1));
-            if (spell && victim && mWorld.castOblivionScriptedUtilitySpell(objectPtr(), *spell, ptrFor(*victim)))
+            if (spell && victim && MWWorld::Game::castScriptedUtilitySpell(mWorld, objectPtr(), *spell, ptrFor(*victim)))
             {
                 trace("cast source=" + objectKey().serialize() + " spell=" + spell->serialize()
                     + " target=" + victim->serialize() + " scripted-utility=true");
                 return std::int64_t(0);
             }
             if (spell && victim && ESM4::runtimeReferenceKey(*victim) == ESM::FormKey::dynamic("player", 1)
-                && objectPtr() == mWorld.getPlayerPtr() && mWorld.updateOblivionPlayerBoundSpells(*spell, 0))
+                && objectPtr() == mWorld.getPlayerPtr() && MWWorld::Game::updatePlayerBoundSpells(mWorld, *spell, 0))
             {
                 trace("cast source=player spell=" + spell->serialize() + " target=player bound-equipment=true");
                 return std::int64_t(0);
             }
-            if (spell && victim && mWorld.castOblivionEnvironmentalFire(objectPtr(), *spell, *victim))
+            if (spell && victim && MWWorld::Game::castEnvironmentalFire(mWorld, objectPtr(), *spell, *victim))
             {
                 trace("cast source=" + objectKey().serialize() + " spell=" + spell->serialize()
                     + " target=" + victim->serialize() + " environmental-spell=true");
@@ -6498,7 +6499,7 @@ namespace MWWorld
 
     std::int64_t OblivionScriptManager::playerInfamy() const
     {
-        if (const auto infamy = mWorld.getOblivionPlayerInfamy()) return *infamy;
+        if (const auto infamy = MWWorld::Game::getPlayerInfamy(mWorld)) return *infamy;
         if (!mWorld.runtimeStorage()->mSnapshots.mActive) return 0;
         const auto& values = mWorld.runtimeStorage()->mSnapshots.mActive->mPlayer.mActorValues;
         const auto found = values.find("infamy");
@@ -6523,7 +6524,7 @@ namespace MWWorld
         requireMutableRuntime();
         const auto next = ESM4::recordPlayerMurder({ playerIsMurderer(), playerMiscStat(32) });
         if (!mWorld.runtimeStorage()->mSnapshots.mActive)
-            mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(mWorld.captureOblivionRuntimeState());
+            mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
         auto values = mWorld.runtimeStorage()->mSnapshots.mActive->mPlayer.mActorValues;
         values[std::string(ESM4::PlayerMurdererKey)] = next.mMurderer ? 1.0 : 0.0;
         values[ESM4::playerMiscStatKey(32)] = next.mMurders;
@@ -6552,7 +6553,7 @@ namespace MWWorld
     {
         requireMutableRuntime();
         const auto key = ESM4::runtimeReferenceKey(actor);
-        const auto base = mWorld.getOblivionReferenceBaseKey(key);
+        const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, key);
         if (!base || (!mStore.search<ESM4::Npc>(*base) && !mStore.search<ESM4::Creature>(*base)))
             throw std::invalid_argument("Native dialogue history requires an actor reference");
         auto* state = referenceState(key);
@@ -6999,7 +7000,7 @@ namespace MWWorld
             report << (i ? "," : "") << '"' << jsonEscape(mTrace[i]) << '"';
         report << "],\"effect_shaders\":[";
         writeEffectShaderReport(report);
-        report << "],\"runtime_state\":" << mWorld.captureOblivionRuntimeState().canonicalJson() << '}';
+        report << "],\"runtime_state\":" << MWWorld::Game::captureRuntimeState(mWorld).canonicalJson() << '}';
 
         const std::filesystem::path temporary = mReportPath.string() + ".tmp";
         {
