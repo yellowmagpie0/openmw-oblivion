@@ -42,7 +42,7 @@
 #include <components/esm4/loadglob.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 #include <components/esm4/actorvalues.hpp>
-#include <components/esm4/crimerules.hpp>
+#include <games/oblivion/rules/crimerules.hpp>
 #include <components/misc/strings/algorithm.hpp>
 #include <components/misc/rng.hpp>
 

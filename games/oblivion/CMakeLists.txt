@@ -15,6 +15,24 @@ add_library(oblivion-resources STATIC
     rules/masteryrules.hpp
     rules/combatairules.cpp
     rules/combatairules.hpp
+    rules/actionledger.cpp
+    rules/actionledger.hpp
+    rules/aiphase.cpp
+    rules/aiphase.hpp
+    rules/combatcontroller.cpp
+    rules/combatcontroller.hpp
+    rules/crimecontracts.cpp
+    rules/crimecontracts.hpp
+    rules/crimerules.cpp
+    rules/crimerules.hpp
+    rules/detection.cpp
+    rules/detection.hpp
+    rules/magiccaster.cpp
+    rules/magiccaster.hpp
+    rules/potionattributes.cpp
+    rules/potionattributes.hpp
+    rules/projectilerules.cpp
+    rules/projectilerules.hpp
     rules/actorclock.cpp
     rules/actorclock.hpp
     rules/combatmagicprofile.cpp

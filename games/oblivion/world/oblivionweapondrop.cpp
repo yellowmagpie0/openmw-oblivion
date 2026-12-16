@@ -29,7 +29,7 @@
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadbook.hpp>
 #include <components/esm4/bipedmodel.hpp>
-#include <components/esm4/crimerules.hpp>
+#include <games/oblivion/rules/crimerules.hpp>
 #include <apps/openmw/mwclass/esm4base.hpp>
 #include <variant>
 #include <components/esm4/loadcell.hpp>

@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <components/esm4/aiphase.hpp>
+#include <games/oblivion/rules/aiphase.hpp>
 
 namespace
 {

@@ -3,15 +3,15 @@
 
 #include <components/esm4/loadcsty.hpp>
 #include <components/esm4/physicalcombat.hpp>
-#include <components/esm4/projectilerules.hpp>
+#include <games/oblivion/rules/projectilerules.hpp>
 #include "masteryrules.hpp"
 #include "stealthrules.hpp"
-#include <components/esm4/detection.hpp>
-#include <components/esm4/crimerules.hpp>
+#include <games/oblivion/rules/detection.hpp>
+#include <games/oblivion/rules/crimerules.hpp>
 #include "combatairules.hpp"
 #include <components/esm4/actorstats.hpp>
 #include <components/esm4/actorvalues.hpp>
-#include <components/esm4/magiccaster.hpp>
+#include <games/oblivion/rules/magiccaster.hpp>
 #include <components/esm4/ability.hpp>
 #include <span>
 

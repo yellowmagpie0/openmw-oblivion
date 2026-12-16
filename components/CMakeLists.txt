@@ -214,11 +214,9 @@ add_component_dir (esm4
     aiconditions.hpp
     aipackagedata
     aiselection.hpp
-    aiphase
     actor
     cellgrid
     common
-    detection
     dialogue
     effect
     ragdoll
@@ -256,8 +254,6 @@ add_component_dir (esm4
     loadskil
     loadfact
     ability
-    magiccaster
-    potionattributes
     physicalcombat
     nativeclampsequence
     nativeclampframe
@@ -272,13 +268,8 @@ add_component_dir (esm4
     physicalframe.hpp
     actorstats
     actorvalues
-    actionledger
-    projectilerules
     nativeidle
-    crimerules
-    crimecontracts
     friendhit.hpp
-    combatcontroller
     loaddial
     loaddobj
     loaddoor

@@ -1,4 +1,4 @@
-#include <components/esm4/combatcontroller.hpp>
+#include <games/oblivion/rules/combatcontroller.hpp>
 
 #include <gtest/gtest.h>
 

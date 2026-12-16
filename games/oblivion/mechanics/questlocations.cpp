@@ -11,7 +11,7 @@
 
 #include <components/esm4/aiconditions.hpp>
 #include <components/esm4/cellcondition.hpp>
-#include <components/esm4/crimerules.hpp>
+#include <games/oblivion/rules/crimerules.hpp>
 #include <components/esm4/loadacti.hpp>
 #include <components/esm4/loadglob.hpp>
 #include <components/esm4/loadnpc.hpp>

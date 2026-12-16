@@ -4,8 +4,8 @@
 #include <apps/openmw/mwworld/projectilemanager.hpp>
 #include <apps/openmw/mwrender/animation.hpp>
 #include <apps/openmw/mwrender/vismask.hpp>
-#include <components/esm4/magiccaster.hpp>
-#include <components/esm4/projectilerules.hpp>
+#include <games/oblivion/rules/magiccaster.hpp>
+#include <games/oblivion/rules/projectilerules.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <components/resource/keyframemanager.hpp>
 #include <components/resource/resourcesystem.hpp>

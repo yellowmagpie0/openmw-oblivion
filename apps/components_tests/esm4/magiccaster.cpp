@@ -1,4 +1,4 @@
-#include <components/esm4/magiccaster.hpp>
+#include <games/oblivion/rules/magiccaster.hpp>
 #include <components/esm/defs.hpp>
 
 #include <gtest/gtest.h>

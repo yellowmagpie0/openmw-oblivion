@@ -1,6 +1,6 @@
 #ifndef OPENMW_TEST_CRIMEFIXTURE_H
 #define OPENMW_TEST_CRIMEFIXTURE_H
-#include <components/esm4/crimecontracts.hpp>
+#include <games/oblivion/rules/crimecontracts.hpp>
 
 namespace Testing
 {

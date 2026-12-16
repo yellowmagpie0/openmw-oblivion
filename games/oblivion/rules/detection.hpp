@@ -12,7 +12,7 @@
 
 #include <cstdint>
 #include <optional>
-#include "physicalcombat.hpp"
+#include <components/esm4/physicalcombat.hpp>
 
 namespace ESM4
 {

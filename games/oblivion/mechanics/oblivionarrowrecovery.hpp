@@ -1,7 +1,7 @@
 #ifndef OPENMW_MWWORLD_OBLIVIONARROWRECOVERY_H
 #define OPENMW_MWWORLD_OBLIVIONARROWRECOVERY_H
 
-#include <components/esm4/projectilerules.hpp>
+#include <games/oblivion/rules/projectilerules.hpp>
 #include <memory>
 #include <osg/Vec3f>
 

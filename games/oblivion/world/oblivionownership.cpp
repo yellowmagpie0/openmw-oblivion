@@ -16,7 +16,7 @@
 #include <components/esm4/loadgmst.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
-#include <components/esm4/crimerules.hpp>
+#include <games/oblivion/rules/crimerules.hpp>
 #include <components/esm4/loadfact.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadcrea.hpp>

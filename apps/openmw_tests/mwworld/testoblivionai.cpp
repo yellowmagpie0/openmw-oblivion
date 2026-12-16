@@ -39,7 +39,7 @@
 #include <components/esm4/loadspel.hpp>
 
 #include <components/esm4/aipackagedata.hpp>
-#include <components/esm4/aiphase.hpp>
+#include <games/oblivion/rules/aiphase.hpp>
 #include <components/esm4/aiselection.hpp>
 #include <components/esm4/runtimereferences.hpp>
 

@@ -1,4 +1,4 @@
-#include <components/esm4/potionattributes.hpp>
+#include <games/oblivion/rules/potionattributes.hpp>
 
 #include <gtest/gtest.h>
 

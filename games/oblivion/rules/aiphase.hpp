@@ -15,8 +15,8 @@
 
 #include <components/esm/formkey.hpp>
 
-#include "aipackagedata.hpp"
-#include "aiselection.hpp"
+#include <components/esm4/aipackagedata.hpp>
+#include <components/esm4/aiselection.hpp>
 
 namespace ESM4
 {

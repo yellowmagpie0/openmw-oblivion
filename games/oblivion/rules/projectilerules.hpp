@@ -1,7 +1,7 @@
 #ifndef OPENMW_ESM4_PROJECTILERULES_H
 #define OPENMW_ESM4_PROJECTILERULES_H
 
-#include "physicalcombat.hpp"
+#include <components/esm4/physicalcombat.hpp>
 #include <components/esm/formkey.hpp>
 
 #include <optional>

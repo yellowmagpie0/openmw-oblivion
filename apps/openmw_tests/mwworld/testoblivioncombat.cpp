@@ -2,7 +2,7 @@
 
 #include <games/oblivion/classes/oblivionnpc.hpp>
 #include <apps/openmw/mwworld/livecellref.hpp>
-#include <components/esm4/projectilerules.hpp>
+#include <games/oblivion/rules/projectilerules.hpp>
 #include <limits>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadcrea.hpp>

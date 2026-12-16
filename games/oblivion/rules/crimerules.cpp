@@ -1,7 +1,7 @@
 #include "crimerules.hpp"
 
-#include "loadcell.hpp"
-#include "loadfact.hpp"
+#include <components/esm4/loadcell.hpp>
+#include <components/esm4/loadfact.hpp>
 
 #include <algorithm>
 #include <bit>

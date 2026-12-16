@@ -2,8 +2,8 @@
 #define OPENMW_COMPONENTS_ESM4_RUNTIMESTATE_H
 
 #include <components/esm4/bounditemsource.hpp>
-#include <components/esm4/magiccaster.hpp>
-#include <components/esm4/potionattributes.hpp>
+#include <games/oblivion/rules/magiccaster.hpp>
+#include <games/oblivion/rules/potionattributes.hpp>
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -20,23 +20,23 @@
 #include <components/esm/gameprofile.hpp>
 #include <components/esm/position.hpp>
 
-#include <components/esm4/aiphase.hpp>
+#include <games/oblivion/rules/aiphase.hpp>
 #include <components/esm4/weaponpoison.hpp>
 #include <components/esm4/charactergenstate.hpp>
 #include <components/esm4/ability.hpp>
 #include <components/esm4/actormovementstate.hpp>
 #include <components/esm4/posesnapshot.hpp>
-#include <components/esm4/actionledger.hpp>
-#include <components/esm4/crimecontracts.hpp>
+#include <games/oblivion/rules/actionledger.hpp>
+#include <games/oblivion/rules/crimecontracts.hpp>
 #include <components/esm4/actorvalues.hpp>
 #include <components/esm4/physicalcombat.hpp>
 #include <components/esm4/nativeclampsequence.hpp>
 #include <components/esm4/nativeidlerequest.hpp>
-#include <components/esm4/projectilerules.hpp>
+#include <games/oblivion/rules/projectilerules.hpp>
 #include <components/esm4/physicalblendsettings.hpp>
 #include <components/esm4/droprelations.hpp>
 #include <components/esm4/friendhit.hpp>
-#include <components/esm4/combatcontroller.hpp>
+#include <games/oblivion/rules/combatcontroller.hpp>
 #include <components/esm4/physicalvelocitycontroller.hpp>
 #include <components/esm4/physicalsceneworld.hpp>
 

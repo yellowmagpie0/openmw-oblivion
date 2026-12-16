@@ -9,7 +9,7 @@
 #include <vector>
 #include <components/esm/formkey.hpp>
 #include <components/vfs/pathutil.hpp>
-#include <components/esm4/potionattributes.hpp>
+#include <games/oblivion/rules/potionattributes.hpp>
 #include <components/esm4/ingredientuse.hpp>
 namespace ESM4 { struct EffectSetting; struct Enchantment; struct Potion; struct Ingredient; struct RuntimeState; struct Book; struct SpellCastState; struct Spell; struct SpellEffect; struct Weapon; struct RuntimeReferenceState; }
 namespace MWBase { class World; }

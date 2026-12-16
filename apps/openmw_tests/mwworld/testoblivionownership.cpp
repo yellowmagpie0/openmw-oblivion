@@ -10,7 +10,7 @@
 #include <components/esm4/loadmisc.hpp>
 #include <components/esm4/loadslgm.hpp>
 #include <components/esm4/loadweap.hpp>
-#include <components/esm4/aiphase.hpp>
+#include <games/oblivion/rules/aiphase.hpp>
 #include <gtest/gtest.h>
 
 #include "oblivionworldfixture.hpp"

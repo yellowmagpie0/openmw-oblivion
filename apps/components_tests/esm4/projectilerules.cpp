@@ -1,4 +1,4 @@
-#include <components/esm4/projectilerules.hpp>
+#include <games/oblivion/rules/projectilerules.hpp>
 #include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <gtest/gtest.h>

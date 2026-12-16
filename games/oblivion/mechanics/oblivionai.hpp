@@ -24,14 +24,14 @@
 
 #include <components/esm4/actor.hpp>
 #include <components/esm4/aiselection.hpp>
-#include <components/esm4/aiphase.hpp>
-#include <components/esm4/detection.hpp>
+#include <games/oblivion/rules/aiphase.hpp>
+#include <games/oblivion/rules/detection.hpp>
 #include <components/esm4/loadpack.hpp>
 #include <components/esm4/pathgriddata.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 
 #include <apps/openmw/mwworld/ptr.hpp>
-#include <components/esm4/detection.hpp>
+#include <games/oblivion/rules/detection.hpp>
 #include <components/esm4/aiconditions.hpp>
 #include <apps/openmw/mwworld/ptr.hpp>
 #include <apps/openmw/mwmechanics/obstacle.hpp>

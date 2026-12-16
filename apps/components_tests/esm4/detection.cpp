@@ -8,7 +8,7 @@
 #include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/loadgmst.hpp>
 
-#include <components/esm4/detection.hpp>
+#include <games/oblivion/rules/detection.hpp>
 
 namespace
 {
