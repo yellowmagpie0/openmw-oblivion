@@ -30,6 +30,10 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 
 #include <components/debug/debuglog.hpp>
+#include <components/esm4/loadtree.hpp>
+#include <components/misc/resourcehelpers.hpp>
+#include <components/resource/resourcesystem.hpp>
+#include <components/resource/scenemanager.hpp>
 #include <components/esm/formkey.hpp>
 #include <games/oblivion/state/observation.hpp>
 #include <games/oblivion/rules/pathgriddata.hpp>
@@ -54,6 +58,18 @@ namespace MWWorld
 {
     namespace
     {
+        void registerTreeModels(const ESMStore& store, Resource::SceneManager& scenes)
+        {
+            for (const auto& tree : store.get<ESM4::Tree>())
+            {
+                if (!tree.mGeneratedModel.empty())
+                    scenes.registerTreeModel(
+                        Misc::ResourceHelpers::correctMeshPath(tree.mGeneratedModel),
+                        { tree.mModel.getNormalized(), VFS::Path::Normalized(tree.mLeafTexture),
+                            tree.mBillboardWidth, tree.mBillboardHeight });
+            }
+        }
+
         const std::pair<GlobalVariableName, GlobalVariableName> calendarAliases[] = {
             { GlobalVariableName(std::string_view("gamedayspassed")), Globals::sDaysPassed },
             { Globals::sGameHour, Globals::sGameHour },
@@ -159,6 +175,8 @@ namespace MWWorld
         setup.mInteriorEntryMarkers = entryMarkers;
         setup.mAfterValidation = [](World& world) {
             indexGamePathgrids(world.mStore);
+            if (world.mResourceSystem)
+                registerTreeModels(world.mStore, *world.mResourceSystem->getSceneManager());
             if (const auto key = world.mStore.findEsm4FormKey("Tamriel"))
             {
                 const ESM::FormKeyResolver resolver(world.mContentFiles);
