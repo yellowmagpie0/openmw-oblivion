@@ -135,5 +135,34 @@ Frame::updateAi · Frame::Avoidance</pre></div>
 <div class="box blue"><b>Limits.</b> A standalone link catches dependencies on missing implementations. It cannot prove that every shared change is reusable. Renderer, physics, record and save changes still require review.</div>
 <footer><span><a href="MODULE-STATUS.md">Implementation status and checks</a></span><span>Local fork only</span></footer>
 </article>
+<article id="rc3">
+<header><span>OpenMW / Integration rehearsal</span><span>03 &nbsp; 0.52 RC3</span></header>
+<h1>What still needs a decision?</h1>
+<p class="lead">Two local merges against <code>e1f80dc736</code> used the same fork point. The second has 61 blocks that need code review across 28 files. The other 136 are mostly includes, parameters or independent additions.</p>
+<figure>
+<div class="bar">Review files<i style="--w:100%;--now:71.8%"></i><b>39 → 28</b></div>
+<div class="bar">Review blocks<i style="--w:100%;--now:61%"></i><b>100 → 61</b></div>
+<div class="bar">All blocks<i style="--w:100%;--now:80.7%"></i><b>244 → 197</b></div>
+<div class="bar">Lines, both sides<i style="--w:100%;--now:35.2%"></i><b>5,060 → 1,782</b></div>
+<div class="bar">Largest block<i style="--w:100%;--now:15.6%"></i><b>553 → 86</b></div>
+<figcaption>Gray shows <code>a38a26a8ef</code>. Green shows <code>954652ee22</code>. Each row uses its own scale. Review labels reflect a manual assessment of both sides. Several blocks can share one decision.</figcaption>
+</figure>
+<h2>Keep the shared algorithm in place</h2>
+<div class="flow">
+<div class="box green"><small>Game · load</small>Resolve climate records, actor bounds and rig choices. Compile regional rolls when plugin order changes.</div>
+<span>→</span>
+<div class="box navy"><small>Engine · frame</small>Run the selected actor loop. Share fall damage, movement submission, weather transitions and frame completion.</div>
+<span>→</span>
+<div class="box green"><small>Game · save</small>Store native weather identities and selection order. Validate incoming state before replacing the live session.</div>
+</div>
+<h2>First three port decisions</h2>
+<ol>
+<li><b>Weather.</b> Keep RC3’s record IDs inside its weather store. Translate integer script IDs at the boundary. Test chance order, fallback and overrides after a plugin reorder. The two weather files alone contain 18 review blocks.</li>
+<li><b>Ownership.</b> RC3 changes who owns player views, map resources and animations. Preserve the old session until the incoming one can take over. Exercise failed loads and listener teardown before simplifying pointers.</li>
+<li><b>Frame timing.</b> Pass the ally cache to sneaking once. Verify its infighting filter, the dying-words rule and the single physics time accumulator. Recheck both games after applying the upstream changes.</li>
+</ol>
+<div class="box sand"><b>Decision.</b> Keep RC3 on a trial branch. Changing weather storage and resource ownership in advance would tie the fork to RC3’s APIs. Resolve these coupled changes together during the port.</div>
+<footer><span><a href="MODULE-STATUS.md">Generate the file-by-file review</a></span><span>87 files still conflicted</span></footer>
+</article>
 </main>
 </html>

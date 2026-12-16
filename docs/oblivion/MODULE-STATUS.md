@@ -2,6 +2,65 @@
 
 [Visual design and merge map](MODULE-BOUNDARY.html) · fork point `f38591bc73` · pre-migration `9af2040337`
 
+## RC3 integration rehearsal
+
+The tested engine revision is `954652ee22`. The subsequent changes cover
+scenario manifests, the review tool and documentation. Both local trials use
+`openmw-52-rc3` at `e1f80dc736`. Neither merge was committed to the fork.
+
+| Trial | Conflicted files | Blocks | Files needing review | Blocks needing review | Lines on both sides |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `a38a26a8ef` | 99 | 244 | 39 | 100 | 5,060 |
+| `954652ee22` | 87 | 197 | 28 | 61 | 1,782 |
+
+The source in every conflict matched the corresponding trial checkout.
+Review labels in [review.tsv](rc3-review/review.tsv) follow file order.
+M covers mechanical edits and R covers decisions affecting behavior, ownership,
+ordering or formats. These are judgments. Several blocks share one decision.
+Run from the repository root with Python 3.10+ and Git supporting `merge-tree --write-tree`.
+
+```sh
+python3 docs/oblivion/rc3-review/review.py build/rc3-review.html
+python3 docs/oblivion/rc3-review/test_review.py
+```
+
+Use `--revision 954652ee22` for the measured snapshot. The default compares
+HEAD with the same RC3 commit. Any change in a file's conflict sides invalidates
+the labels for that file. Clean merges and unchanged conflict text still need
+integration tests. The next port decision is how RC3's weather store will own
+records while scripts and saves retain stable identities. See the
+[visual review](MODULE-BOUNDARY.html#rc3) for the other decisions.
+
+### Test evidence for the rehearsal
+
+Local evidence lives under `build/oblivion-compat/rc3-merge/`. These results
+cover the fork before importing RC3. The unrelated local edit to
+`scripts/verify_azuras_star.py` remained in the combined checkout.
+
+- `normal3`, `editor3`, `sanitize2` and `asan2` passed 3,375 component,
+  2,491 engine and 154 editor tests. ASan/UBSan covered the component and
+  engine inventories. Every previously recorded case ran. The 80 failures
+  from an intermediate build disappeared after rebuilding objects compiled
+  during a cell layout change, then rerunning the complete suite.
+- `python2` passed 664 tests. The report has four separate checks.
+  The combined executable passed 32 example and 14 Morrowind Lua checks.
+  `off2` linked without the game module, rejected the Oblivion profile and
+  passed both Balmora runs.
+- `verified-scenarios.json` lists 26 accepted targeted runs, including
+  retries and alternate configurations. Morrowind covered guild movement,
+  cross-cell reload, a truncated save, waiting and healing. Oblivion covered
+  the sewer, character menus, dialogue, audio, activation, jumps, waiting,
+  quest tracking across processes and cancelling a lock attempt.
+- `playback/rc3-weather2` used a private save with two diagnostic regional
+  distributions. The A/B → B/A → A/B restart preserved rain, chance order,
+  probabilities and fallback identities across 39 records. Both the Lua
+  sequence and repaired console scenario activated seven weather types.
+- Base-only runs logged missing expansion resources, including snow models
+  in Morrowind and meshes and a hair texture in Oblivion. The guild and
+  seven-weather runs with expansions loaded had no error-level messages.
+  The muted sewer scenario allows the existing decoder warning. These
+  checks do not cover full campaigns or a compiled RC3 integration.
+
 ## What to keep when merging
 
 - Keep the standalone factory in `apps/openmw/defaultsession.cpp`. Only
@@ -26,7 +85,7 @@ The nested game adapter has access to private world state. The default
 engine can link without it, but edits to those internals can still break
 the combined build. Avoid adding access for unrelated managers.
 
-## Verification
+## Earlier module verification
 
 Use `python3 -m unittest scripts.tests.test_game_boundary` to check source
 and CMake dependencies. Build the standalone target in a separate directory.
