@@ -133,7 +133,7 @@
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <apps/openmw/mwworld/scene.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
-#include <apps/openmw/mwworld/weather.hpp>
+#include <games/oblivion/scene/climate.hpp>
 
 namespace MWWorld
 {
@@ -6157,7 +6157,7 @@ namespace MWWorld
             const auto weather = keyFromValue(argument(0));
             const auto id = weather ? mResolver.toFormId(*weather) : std::nullopt;
             const bool persistent = arguments.size() >= 2 && ObScript::asInteger(argument(1)) != 0;
-            const bool changed = id && MWWorld::Game::weather(mWorld)->transitionWeatherOverride(ESM::RefId(*id), persistent);
+            const bool changed = id && MWWorld::WeatherManager::Overrides{ *MWWorld::Game::weather(mWorld) }.transitionWeatherOverride(ESM::RefId(*id), persistent);
             trace("setweather weather=" + (weather ? weather->serialize() : std::string("null"))
                 + " override=" + (persistent ? "true" : "false")
                 + " applied=" + (changed ? "true" : "false"));
@@ -6168,7 +6168,7 @@ namespace MWWorld
             const auto weather = keyFromValue(argument(0));
             const auto id = weather ? mResolver.toFormId(*weather) : std::nullopt;
             const bool persistent = arguments.size() >= 2 && ObScript::asInteger(argument(1)) != 0;
-            const bool changed = id && MWWorld::Game::weather(mWorld)->forceWeatherOverride(ESM::RefId(*id), persistent);
+            const bool changed = id && MWWorld::WeatherManager::Overrides{ *MWWorld::Game::weather(mWorld) }.forceWeatherOverride(ESM::RefId(*id), persistent);
             trace("forceweather weather=" + (weather ? weather->serialize() : std::string("null"))
                 + " override=" + (persistent ? "true" : "false")
                 + " applied=" + (changed ? "true" : "false"));
@@ -6176,7 +6176,7 @@ namespace MWWorld
         }
         if (name == "releaseweatheroverride")
         {
-            MWWorld::Game::weather(mWorld)->releaseWeatherOverride();
+            MWWorld::WeatherManager::Overrides{ *MWWorld::Game::weather(mWorld) }.releaseWeatherOverride();
             trace("releaseweatheroverride");
             return std::int64_t(0);
         }

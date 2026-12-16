@@ -176,8 +176,8 @@ namespace MWWorld
 
         // Fog depth/density
         TimeOfDayInterpolator<float> mLandFogDepth;
-        TimeOfDayInterpolator<float> mFogNear;
-        TimeOfDayInterpolator<float> mFogFar;
+        TimeOfDayInterpolator<float> mFogNear{ 0.f, 0.f, 0.f, 0.f };
+        TimeOfDayInterpolator<float> mFogFar{ 0.f, 0.f, 0.f, 0.f };
         bool mUseExactFog = false;
 
         // Color modulation for the sun itself during sunset
@@ -208,7 +208,7 @@ namespace MWWorld
         // This is used for Rain and Thunderstorm
         ESM::RefId mRainLoopSoundID;
 
-        std::vector<ESM::RefId> mThunderSoundID;
+        std::vector<ESM::RefId> mThunderSoundID = std::vector<ESM::RefId>(4);
 
         // Is this an ash storm / blight storm? If so, the following will happen:
         // - The particles and clouds will be oriented so they appear to come from the Red Mountain.
@@ -258,9 +258,9 @@ namespace MWWorld
     private:
         float mTransitionDelta;
 
-        float mThunderStrikesPerSecond;
+        float mThunderFrequency; // Units of ten strikes per minute.
         float mThunderThreshold;
-        float mThunderFadeOutThreshold;
+        float mThunderFadeOutThreshold = mThunderThreshold;
         float mFlashDecrement;
 
         float mFlashBrightness;
@@ -312,7 +312,7 @@ namespace MWWorld
             float moonShadowEarlyFadeAngle);
 
         MWRender::MoonState calculateState(const TimeStamp& gameTime) const;
-        void setPhaseLength(unsigned days);
+        void setPhaseLength(unsigned days) { mPhaseLength = days ? days : 1; }
 
     private:
         float mFadeInStart;
@@ -346,6 +346,7 @@ namespace MWWorld
         std::map<ESM::RefId, RegionWeather> (*mRegions)(const WeatherManager&);
         void (*mConfigure)(WeatherManager&, const ESM::RefId&);
         ESM::RefId (*mEnvironment)(const WeatherManager&);
+        void (*mUnderwaterFog)(const ESMStore&, MWRender::RenderingManager&, const ESM::RefId&);
         osg::Vec4f (*mLighting)(const MWRender::WeatherResult&, MWRender::RenderingManager&);
         void (*mActive)(const Weather&);
         void (*mWrite)(const WeatherManager&, ESM::ESMWriter&);
@@ -358,6 +359,7 @@ namespace MWWorld
     public:
         struct Game;
         struct Persistence;
+        struct Overrides;
         // Have to pass fallback and Store, can't use singleton since World isn't fully constructed yet at the time
         WeatherManager(MWRender::RenderingManager& rendering, MWWorld::ESMStore& store, const ClimateRules* rules = nullptr);
         // State preparation, installation and persistence need no scene renderer.
@@ -377,9 +379,6 @@ namespace MWWorld
          */
         void changeWeather(const ESM::RefId& regionID, const unsigned int weatherID);
         void changeWeather(const ESM::RefId& regionID, const ESM::RefId& weatherID);
-        bool forceWeatherOverride(const ESM::RefId& weatherID, bool overrideRegionalWeather);
-        bool transitionWeatherOverride(const ESM::RefId& weatherID, bool overrideRegionalWeather);
-        void releaseWeatherOverride();
         bool hasWeatherOverride() const { return mWeatherOverride; }
         void modRegion(const ESM::RefId& regionID, std::span<const uint8_t> chances);
         std::span<const uint8_t> getRegionChances(const ESM::RefId& regionID) const;
@@ -485,6 +484,7 @@ namespace MWWorld
         int mNextWeather;
         int mQueuedWeather;
         std::map<ESM::RefId, RegionWeather> mRegions;
+        decltype(ClimateRules::mUnderwaterFog) mUnderwaterFog = nullptr;
         const ClimateRules* mClimate = nullptr;
         std::vector<ESM::FormKey> mWeatherIdentities;
         bool mWeatherOverride = false;

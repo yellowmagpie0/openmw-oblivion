@@ -4,15 +4,11 @@
 #include <components/settings/values.hpp>
 
 #include <components/misc/rng.hpp>
-#include <components/misc/resourcehelpers.hpp>
 
 #include <components/esm3/esmreader.hpp>
 #include <components/esm3/esmwriter.hpp>
 #include <components/esm3/loadregn.hpp>
 #include <components/esm3/weatherstate.hpp>
-#include <components/esm4/loadwatr.hpp>
-#include <components/debug/debuglog.hpp>
-#include <components/sceneutil/util.hpp>
 #include <components/settings/values.hpp>
 
 #include "../mwbase/environment.hpp"
@@ -32,7 +28,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <set>
 
 namespace MWWorld
 {
@@ -174,13 +169,10 @@ namespace MWWorld
               Fallback::Map::getFloat("Weather_" + name + "_Land_Fog_Day_Depth"),
               Fallback::Map::getFloat("Weather_" + name + "_Land_Fog_Day_Depth"),
               Fallback::Map::getFloat("Weather_" + name + "_Land_Fog_Night_Depth"))
-        , mFogNear(0.f, 0.f, 0.f, 0.f)
-        , mFogFar(0.f, 0.f, 0.f, 0.f)
         , mSunDiscSunsetColor(Fallback::Map::getColour("Weather_" + name + "_Sun_Disc_Sunset_Color"))
         , mWindSpeed(Fallback::Map::getFloat("Weather_" + name + "_Wind_Speed"))
         , mCloudSpeed(Fallback::Map::getFloat("Weather_" + name + "_Cloud_Speed"))
         , mGlareView(Fallback::Map::getFloat("Weather_" + name + "_Glare_View"))
-        , mThunderSoundID(4)
         , mIsStorm(mWindSpeed > stormWindSpeed)
         , mRainSpeed(rainSpeed)
         , mRainEntranceSpeed(Fallback::Map::getFloat("Weather_" + name + "_Rain_Entrance_Speed"))
@@ -194,10 +186,8 @@ namespace MWWorld
         , mStormDirection(Weather::defaultDirection())
         , mCloudsMaximumPercent(Fallback::Map::getFloat("Weather_" + name + "_Clouds_Maximum_Percent"))
         , mTransitionDelta(Fallback::Map::getFloat("Weather_" + name + "_Transition_Delta"))
-        // Morrowind produces roughly ten strikes per real minute at frequency 1.
-        , mThunderStrikesPerSecond(Fallback::Map::getFloat("Weather_" + name + "_Thunder_Frequency") * (10.f / 60.f))
+        , mThunderFrequency(Fallback::Map::getFloat("Weather_" + name + "_Thunder_Frequency"))
         , mThunderThreshold(Fallback::Map::getFloat("Weather_" + name + "_Thunder_Threshold"))
-        , mThunderFadeOutThreshold(mThunderThreshold)
         , mFlashDecrement(Fallback::Map::getFloat("Weather_" + name + "_Flash_Decrement"))
         , mFlashBrightness(0.0f)
     {
@@ -250,12 +240,13 @@ namespace MWWorld
             // Morrowind doesn't appear to do any calculations unless the transition ratio is higher than the Thunder
             // Threshold.
             const float threshold = fadingOut ? mThunderFadeOutThreshold : mThunderThreshold;
-            if (transitionRatio > threshold && mThunderStrikesPerSecond > 0.f)
+            const float strikesPerSecond = mThunderFrequency * (10.f / 60.f);
+            if (transitionRatio > threshold && strikesPerSecond > 0.f)
             {
                 flashDecrement(elapsedSeconds);
                 const float strength = (transitionRatio - threshold) / (1.f - threshold);
                 auto& prng = MWBase::Environment::get().getWorld()->getPrng();
-                if (Misc::Rng::rollProbability(prng) < mThunderStrikesPerSecond * elapsedSeconds * strength)
+                if (Misc::Rng::rollProbability(prng) < strikesPerSecond * elapsedSeconds * strength)
                 {
                     lightningAndThunder();
                 }
@@ -451,11 +442,6 @@ namespace MWWorld
             earlyMoonShadowAlpha(rotationFromHorizon) * hourlyAlpha(gameTime.getHour()) };
 
         return state;
-    }
-
-    void MoonModel::setPhaseLength(unsigned days)
-    {
-        mPhaseLength = std::max(1u, days);
     }
 
     inline float MoonModel::angle(int gameDay, float gameHour) const
@@ -717,6 +703,8 @@ namespace MWWorld
 
         mTimeSettings.mSunriseTransitions["Stars"] = starSetting;
 
+        if (rules)
+            mUnderwaterFog = rules->mUnderwaterFog;
         if (rules && rules->mAvailable(store))
         {
             mClimate = rules;
@@ -815,58 +803,6 @@ namespace MWWorld
                 regionalWeatherChanged(it->first, it->second);
             }
         }
-    }
-
-    bool WeatherManager::forceWeatherOverride(
-        const ESM::RefId& weatherID, const bool overrideRegionalWeather)
-    {
-        const auto found = std::find_if(mWeatherSettings.begin(), mWeatherSettings.end(),
-            [&](const Weather& weather) { return weather.mId == weatherID; });
-        if (found == mWeatherSettings.end())
-            return false;
-
-        forceWeather(found->mScriptId);
-        mWeatherOverride = overrideRegionalWeather;
-        Log(Debug::Info) << "M10 weather forced: " << found->mName
-                         << " override=" << (mWeatherOverride ? "true" : "false");
-        return true;
-    }
-
-    bool WeatherManager::transitionWeatherOverride(
-        const ESM::RefId& weatherID, const bool overrideRegionalWeather)
-    {
-        const auto found = std::find_if(mWeatherSettings.begin(), mWeatherSettings.end(),
-            [&](const Weather& weather) { return weather.mId == weatherID; });
-        if (found == mWeatherSettings.end())
-            return false;
-
-        if (mCurrentWeather == invalidWeatherID)
-            forceWeather(found->mScriptId);
-        else if (mNextWeather != found->mScriptId && mCurrentWeather != found->mScriptId)
-        {
-            // A scripted override takes priority over a regional transition.
-            // Repeated gate requests must not restart the same authored fade.
-            mNextWeather = found->mScriptId;
-            mQueuedWeather = invalidWeatherID;
-            mTransitionFactor = 1.f;
-        }
-        else if (mCurrentWeather == found->mScriptId && mNextWeather != invalidWeatherID)
-            forceWeather(found->mScriptId);
-        mWeatherOverride = overrideRegionalWeather;
-        Log(Debug::Info) << "M10 weather transition requested: " << found->mName
-                         << " override=" << (mWeatherOverride ? "true" : "false");
-        return true;
-    }
-
-    void WeatherManager::releaseWeatherOverride()
-    {
-        if (!mWeatherOverride)
-            return;
-        mWeatherOverride = false;
-        const auto found = mRegions.find(mCurrentRegion);
-        if (found != mRegions.end())
-            addWeatherTransition(found->second.getWeather());
-        Log(Debug::Info) << "M10 weather override released: environment=" << mCurrentRegion;
     }
 
     void WeatherManager::modRegion(const ESM::RefId& regionID, std::span<const uint8_t> chances)
@@ -1044,10 +980,8 @@ namespace MWWorld
             rendering.configureFog(
                 mResult.mFogDepth, underwaterFog, mResult.mDLFogFactor, mResult.mDLFogOffset / 100.0f, mResult.mFogColor);
 
-        const ESM::RefId waterId = player.getCell()->getCell()->getWaterType();
-        if (const ESM4::Water* water = mStore.get<ESM4::Water>().search(waterId))
-            rendering.configureUnderwaterFog(water->mData.mFogNear, water->mData.mFogFar,
-                SceneUtil::colourFromRGBA(water->mData.mDeepColor));
+        if (mUnderwaterFog)
+            mUnderwaterFog(mStore, rendering, player.getCell()->getCell()->getWaterType());
         rendering.setAmbientColour(mResult.mAmbientColor);
         auto sunlight = mResult.mSunColor;
         if (mClimate)
@@ -1397,7 +1331,7 @@ namespace MWWorld
         return mNextWeather != invalidWeatherID;
     }
 
-    inline void WeatherManager::addWeatherTransition(const int weatherID)
+    void WeatherManager::addWeatherTransition(const int weatherID)
     {
         // In order to work like ChangeWeather expects, this method begins transitioning to the new weather immediately
         // if no transition is in progress, otherwise it queues it to be transitioned.

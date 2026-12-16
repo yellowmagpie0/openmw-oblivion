@@ -10,7 +10,6 @@
 #include <components/esm3/esmreader.hpp>
 #include <components/esm3/esmwriter.hpp>
 #include <components/esm3/loadregn.hpp>
-#include <components/esm3/weatherstate.hpp>
 #include <components/esm4/loadclmt.hpp>
 #include <components/esm4/loadwatr.hpp>
 #include <components/esm4/loadwthr.hpp>
@@ -41,11 +40,14 @@ namespace MWWorld
 {
     namespace
     {
+        constexpr int invalidWeatherID = -1;
+
         // linear interpolate between x and y based on factor.
         float lerp(float x, float y, float factor)
         {
             return x * (1 - factor) + y * factor;
         }
+
         // linear interpolate between x and y based on factor.
         osg::Vec4f lerp(const osg::Vec4f& x, const osg::Vec4f& y, float factor)
         {
@@ -110,6 +112,7 @@ namespace MWWorld
                                                                            : weather.mData.mLowerCloudSpeed)
               / 255.f)
         , mGlareView(static_cast<float>(weather.mData.mSunGlare) / 255.f)
+        , mThunderSoundID()
         , mIsStorm(weather.mData.mWindSpeed >= 128)
         , mRainSpeed(1000.f)
         , mRainEntranceSpeed(0.1f)
@@ -128,7 +131,7 @@ namespace MWWorld
         , mStormDirection(Weather::defaultDirection())
         , mCloudsMaximumPercent(1.f)
         , mTransitionDelta(std::max(0.005f, static_cast<float>(weather.mData.mTransitionDelta) / 255.f))
-        , mThunderStrikesPerSecond(0.f)
+        , mThunderFrequency(0.f)
         , mThunderThreshold(0.999f * weather.mData.mLightningBeginFadeIn / 255.f)
         , mThunderFadeOutThreshold(0.999f * (255 - weather.mData.mLightningEndFadeOut) / 255.f)
         , mFlashDecrement(4.f)
@@ -169,7 +172,8 @@ namespace MWWorld
         // TES4 rolls for lightning through its thunder sound entries. The frequency byte is a
         // divisor for attempts spaced at least 30 ms apart, even Clear has it set to 255.
         if (!mThunderSoundID.empty() && weather.mData.mLightningFrequency != 0)
-            mThunderStrikesPerSecond = 1.f / (0.030f * weather.mData.mLightningFrequency);
+            // Convert the authored interval to units of ten strikes per minute.
+            mThunderFrequency = 6.f / (0.030f * weather.mData.mLightningFrequency);
     }
 
     float oblivionExteriorIllumination(const MWRender::WeatherResult& weather)
@@ -180,6 +184,56 @@ namespace MWWorld
         const osg::Vec4f luminance(0.2126f, 0.7152f, 0.0722f, 0.f);
         return weather.mAmbientColor * luminance
             + 0.5f * weather.mHdrLighting.mExposure.w() * (weather.mSunColor * luminance);
+    }
+
+    bool WeatherManager::Overrides::forceWeatherOverride(
+        const ESM::RefId& weatherID, const bool overrideRegionalWeather)
+    {
+        const Weather* found = mManager.getWeather(weatherID);
+        if (!found)
+            return false;
+
+        mManager.forceWeather(found->mScriptId);
+        mManager.mWeatherOverride = overrideRegionalWeather;
+        Log(Debug::Info) << "M10 weather forced: " << found->mName
+                         << " override=" << (mManager.mWeatherOverride ? "true" : "false");
+        return true;
+    }
+
+    bool WeatherManager::Overrides::transitionWeatherOverride(
+        const ESM::RefId& weatherID, const bool overrideRegionalWeather)
+    {
+        const Weather* found = mManager.getWeather(weatherID);
+        if (!found)
+            return false;
+
+        if (mManager.mCurrentWeather == invalidWeatherID)
+            mManager.forceWeather(found->mScriptId);
+        else if (mManager.mNextWeather != found->mScriptId && mManager.mCurrentWeather != found->mScriptId)
+        {
+            // A scripted override takes priority over a regional transition.
+            // Repeated gate requests must not restart the same authored fade.
+            mManager.mNextWeather = found->mScriptId;
+            mManager.mQueuedWeather = invalidWeatherID;
+            mManager.mTransitionFactor = 1.f;
+        }
+        else if (mManager.mCurrentWeather == found->mScriptId && mManager.mNextWeather != invalidWeatherID)
+            mManager.forceWeather(found->mScriptId);
+        mManager.mWeatherOverride = overrideRegionalWeather;
+        Log(Debug::Info) << "M10 weather transition requested: " << found->mName
+                         << " override=" << (mManager.mWeatherOverride ? "true" : "false");
+        return true;
+    }
+
+    void WeatherManager::Overrides::releaseWeatherOverride()
+    {
+        if (!mManager.mWeatherOverride)
+            return;
+        mManager.mWeatherOverride = false;
+        const auto found = mManager.mRegions.find(mManager.mCurrentRegion);
+        if (found != mManager.mRegions.end())
+            mManager.addWeatherTransition(found->second.getWeather());
+        Log(Debug::Info) << "M10 weather override released: environment=" << mManager.mCurrentRegion;
     }
 
     struct WeatherManager::Game
@@ -308,6 +362,13 @@ namespace MWWorld
             return self.mRegions.contains(climate) ? climate : ESM::RefId();
         }
 
+        static void underwaterFog(const ESMStore& store, MWRender::RenderingManager& rendering, const ESM::RefId& waterId)
+        {
+            if (const ESM4::Water* water = store.get<ESM4::Water>().search(waterId))
+                rendering.configureUnderwaterFog(water->mData.mFogNear, water->mData.mFogFar,
+                    SceneUtil::colourFromRGBA(water->mData.mDeepColor));
+        }
+
         static osg::Vec4f lighting(const MWRender::WeatherResult& result, MWRender::RenderingManager& rendering)
         {
             auto sunlight = result.mSunColor;
@@ -333,7 +394,7 @@ namespace MWWorld
     {
         using Game = WeatherManager::Game;
         static const ClimateRules rules{ Game::available, Game::initialize, Game::regions, Game::configure,
-            Game::environment, Game::lighting, [](const Weather& weather) {
+            Game::environment, Game::underwaterFog, Game::lighting, [](const Weather& weather) {
                 Log(Debug::Info) << "M10 weather active: " << weather.mName;
             }, WeatherManager::Persistence::write, WeatherManager::Persistence::read };
         return rules;
