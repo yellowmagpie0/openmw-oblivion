@@ -98,3 +98,11 @@ Travelled via Cheydinhal, climbed to the lake and gave the password. The passage
 When the active route returns through the previous door pair, let the escort follow. The two-room regression failed in the original door suite and passed after the change, including waiting at the landing when the player is behind. All 2,497 engine tests passed in harrowfix01. On the same Missing save Harrow crossed and the transfer check passed in harrow02 Recovered. Replaying from before surrender in harrow03, Bendu again crossed both doors first. Harrow followed after 18 and 48 seconds respectively. The escort verifier passed with wheel02 Harrow, harrow03 Initiate, Escort and console.log.
 
 Resume at harrow03 Escort (`3e97ebfcfadedc9bc7617364e0eb3caedf709f27da94313030b7dcd93c08b168`) in the shrine at stage 40. Follow Harrow to the sermon.
+
+## Dagon Shrine escape
+
+The ceremony verifier passed for harrow03 Altar and Flee with the sermon, portal and release log. Early releases left Jeelius vulnerable at the closed upper gate. Bendu died twice during the attempts and Jeelius died on two other attempts. Replayed from Altar in rescue04. Defeated Ruma and Harrow, retrieved the equipment and let the congregation flee before releasing Jeelius and taking the book. The ceremony save checks passed on harrow03 Altar and rescue04 Released. BackAltar is already past the stage 50 decision and fails that precondition.
+
+Bendu fought through the living quarters and turned the handle. The standard escape check rejected Daylight because it requires Jeelius at the lake. The local longescape.py checked his survival, AI door history, the stage 70 journal, one taken book, the key flag, the wall and both event sequences. In Quarters, Rested and Bunks (live snapshots 16, 24, 82), Jeelius had passed 022c36, 022dce and 01e900 respectively. His reference still pointed into the cave in Bunks while his AI was already outside. In Rear and Daylight (154, 155) both placed him alive in 0153b8 after door 02c3fb.
+
+Resume at rescue04 Daylight (`e1a0f9185b57b87de0a0084dbbf6996d63c136d656b9ac2cc36516e5f0353352`). Return the book to Martin at Cloud Ruler Temple.
