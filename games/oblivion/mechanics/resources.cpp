@@ -3,7 +3,7 @@
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwmechanics/movement.hpp>
-#include <apps/openmw/mwmechanics/oblivionai.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
@@ -176,7 +176,7 @@ namespace MWWorld
                         auto& combatMovement = actor.getClass().getMovementSettings(actor);
                         std::fill(std::begin(combatMovement.mPosition), std::end(combatMovement.mPosition), 0.f);
                         std::fill(std::begin(combatMovement.mRotation), std::end(combatMovement.mRotation), 0.f);
-                        if (mOblivionAi) mOblivionAi->clearCombatRoute(actor);
+                        if (mActorPackages) MWMechanics::packageService(*this)->clearCombatRoute(actor);
                     }
                     Log(Debug::Info) << "M15 terminal combat targets retired: actor=" << key.serialize()
                                      << " remaining=" << (getOblivionCombatTarget(key).has_value()

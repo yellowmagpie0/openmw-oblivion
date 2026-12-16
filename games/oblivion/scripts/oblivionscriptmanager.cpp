@@ -106,7 +106,7 @@
 #include <apps/openmw/mwbase/soundmanager.hpp>
 #include <apps/openmw/mwbase/statemanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
-#include <apps/openmw/mwmechanics/oblivionai.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <apps/openmw/mwmechanics/oblivionscriptlos.hpp>
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwmechanics/oblivionidle.hpp>
@@ -580,7 +580,7 @@ namespace MWWorld
         if (infos.empty())
             return std::nullopt;
         const auto* definition = ESM4::selectDialogueInfo(infos, [&](const ESM4::DialogInfo& info, std::size_t index) {
-            const auto* ai = mWorld.getOblivionAiService();
+            const auto* ai = MWMechanics::packageService(mWorld);
             if (ai == nullptr)
                 return false;
             if (!ESM4::dialogueInfoHistoryEligible(info, true, hasSpokenDialogueInfo(info.mFormKey)))
@@ -681,7 +681,7 @@ namespace MWWorld
 
     bool OblivionScriptManager::playSelectedIdle(const Ptr& actor, std::optional<unsigned> packageUses)
     {
-        auto* ai = mWorld.getOblivionAiService();
+        auto* ai = MWMechanics::packageService(mWorld);
         if (actor.isEmpty() || !actor.getClass().isActor() || !ai || !mWorld.mRendering
             || !mWorld.mRendering->getAnimation(actor)) return false;
         const auto& store = mStore.get<ESM4::IdleAnimation>();
@@ -1175,7 +1175,7 @@ namespace MWWorld
                 if (item->getCellRef().getNativeScriptOwner() == key) return *item;
             return {};
         }
-        if (const MWMechanics::OblivionAiService* oblivionAi = mWorld.getOblivionAiService())
+        if (const MWMechanics::OblivionAiService* oblivionAi = MWMechanics::packageService(mWorld))
             if (Ptr ptr = oblivionAi->resolveReference(key); !ptr.isEmpty())
                 return ptr;
         const std::optional<ESM::FormId> id = mResolver.toFormId(key);
@@ -2098,7 +2098,7 @@ namespace MWWorld
 
     void OblivionScriptManager::discoverMapMarkers()
     {
-        const auto* ai = mWorld.getOblivionAiService();
+        const auto* ai = MWMechanics::packageService(mWorld);
         const auto player = mWorld.getPlayerPtr();
         if (!ai || player.isEmpty() || !player.isInCell() || !player.getCell()->isExterior())
             return;
@@ -2154,7 +2154,7 @@ namespace MWWorld
         if (!completed)
         {
             state.mCompletedStages.insert(insert, stage);
-            if (auto* ai = mWorld.getOblivionAiService())
+            if (auto* ai = MWMechanics::packageService(mWorld))
                 ai->questStageChanged(quest);
         }
         trace("setstage quest=" + quest.serialize() + " stage=" + std::to_string(stage));
@@ -2412,7 +2412,7 @@ namespace MWWorld
                 if (auto* saved = mWorld.findOblivionSavedReference(key.mContext))
                 {
                     auto package = saved->mCustomState.extract(packageKey);
-                    auto* ai = mWorld.getOblivionAiService();
+                    auto* ai = MWMechanics::packageService(mWorld);
                     const auto* state = ai ? ai->state(key.mContext) : nullptr;
                     if (!package.empty() && state && !state->mScriptPackage.isNull()
                         && package.mapped() == ESM4::RuntimeValue(state->mScriptPackage.serialize()))
@@ -3191,7 +3191,7 @@ namespace MWWorld
             else
                 mWorld.initializeOblivionNonPlayerActor(ptr, ESM4::ActorValueProcess::Low);
         };
-        const auto oblivionAi = [&]() { return mWorld.getOblivionAiService(); };
+        const auto oblivionAi = [&]() { return MWMechanics::packageService(mWorld); };
         const auto playAnimation = [&](const Ptr& ptr, const std::string& group, int mode, bool scripted = true) {
             bool played = false;
             if (!ptr.isEmpty() && scripted && (ptr.getType() == ESM::REC_ACTI4 || ptr.getType() == ESM::REC_STAT4)
@@ -4912,7 +4912,7 @@ namespace MWWorld
             if (name == "getiscreature")
                 return std::int64_t(!actor.isEmpty() ? actor.getType() == ESM::REC_CREA4
                     : base && mStore.search<ESM4::Creature>(*base));
-            const auto* ai = mWorld.getOblivionAiService();
+            const auto* ai = MWMechanics::packageService(mWorld);
             if (name == "getisclass")
             {
                 const auto actorClass = keyFromValue(argument(0));

@@ -158,8 +158,8 @@ namespace MWWorld
                 state.validate();
             if (mScriptRuntime)
                 preparedScripts.emplace(MWWorld::scriptHost(*this)->prepareRestore(state));
-            if (mOblivionAi)
-                preparedAi.emplace(mOblivionAi->prepareRestore(state));
+            if (mActorPackages)
+                preparedAi.emplace(MWMechanics::packageService(*this)->prepareRestore(state));
         }
         const bool nativePlayerValues = preparedCombat
             && preparedCombat->findActorValues(ESM::FormKey::dynamic("player", 1));
@@ -870,8 +870,8 @@ namespace MWWorld
             }
             if (binding.mLocked)
                 ptr.getCellRef().setLocked(*binding.mLocked);
-            if (mOblivionAi && reference.mCustomState.contains("native.package.lock_projection_pending"))
-                mOblivionAi->applyPendingDoorLockProjection(ptr);
+            if (mActorPackages && reference.mCustomState.contains("native.package.lock_projection_pending"))
+                MWMechanics::packageService(*this)->applyPendingDoorLockProjection(ptr);
             int count = reference.mDeleted ? 0 : 1;
             if (const auto savedCount = reference.mCustomState.find("count");
                 savedCount != reference.mCustomState.end())

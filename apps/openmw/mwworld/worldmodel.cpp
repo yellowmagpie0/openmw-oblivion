@@ -39,7 +39,7 @@
 #include "esmstore.hpp"
 #include "preparedsaverecords.hpp"
 #include "worldimp.hpp"
-#include "../mwmechanics/oblivionai.hpp"
+#include "../mwmechanics/actorpackages.hpp"
 
 #include "../mwbase/environment.hpp"
 #include "../mwbase/luamanager.hpp"
@@ -685,7 +685,7 @@ namespace MWWorld
         if (ptr.getType() == ESM::REC_DOOR4)
             if (auto* world = dynamic_cast<World*>(MWBase::Environment::get().getWorldOrNull());
                 world && &world->getWorldModel() == this)
-                if (auto* ai = world->getOblivionAiService()) ai->applyPendingDoorLockProjection(ptr);
+                if (auto* ai = world->getActorPackages()) ai->applyPendingDoorLockProjection(ptr);
     }
 
     void WorldModel::registerPreparedPtr(const Ptr& ptr, PtrRegistry::PreparedInsertions& prepared)
@@ -696,7 +696,7 @@ namespace MWWorld
         if (ptr.getType() == ESM::REC_DOOR4)
             if (auto* world = dynamic_cast<World*>(MWBase::Environment::get().getWorldOrNull());
                 world && &world->getWorldModel() == this)
-                if (auto* ai = world->getOblivionAiService()) ai->applyPendingDoorLockProjection(ptr);
+                if (auto* ai = world->getActorPackages()) ai->applyPendingDoorLockProjection(ptr);
     }
 
     Ptr WorldModel::getResidentPtr(ESM::RefNum refNum)

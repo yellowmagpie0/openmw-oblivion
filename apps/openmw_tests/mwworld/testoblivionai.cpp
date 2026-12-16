@@ -29,7 +29,7 @@
 #include <components/esm4/loadrefr.hpp>
 #include <components/esm4/loadstat.hpp>
 #include <components/esm4/loadwrld.hpp>
-#include "apps/openmw/mwmechanics/oblivionai.hpp"
+#include "games/oblivion/mechanics/oblivionai.hpp"
 #include "apps/openmw/mwmechanics/oblivioncombat.hpp"
 #include <components/esm4/runtimestate.hpp>
 #include <components/esm4/loadpgrd.hpp>
@@ -969,7 +969,7 @@ TEST(OblivionAiTest, UnmountedPlayerAttachmentDoesNotCreateAiOrAdvancePackages)
 {
     TestingOpenMW::NativeWorldFixture fixture;
     auto& world = fixture.mWorld;
-    auto& ai = *world.getOblivionAiService();
+    auto& ai = *MWMechanics::packageService(world);
     ESM4::RuntimeState before, after;
     ai.capture(before);
     EXPECT_FALSE(ai.updatePlayerMountedAttachment());
@@ -1403,7 +1403,7 @@ TEST(OblivionAiTest, CompletedScriptFindOrTravelReleasesTheActorToItsAuthoredPac
     completed.mSource = ESM4::PackageSource::Script;
     completed.mPhase = ESM4::PackagePhase::Complete;
 
-    auto& ai = *world.getOblivionAiService();
+    auto& ai = *MWMechanics::packageService(world);
     for (const auto* package : { &scripted, &scriptedTravel })
     {
         SCOPED_TRACE(package->mFormKey.serialize());
@@ -1478,7 +1478,7 @@ TEST(OblivionAiTest, FindWithoutFixedLocationRoutesToReferenceCell)
     };
     const auto seeker = place(0x901, 1, 16);
     const auto target = place(0x902, 2, 512);
-    auto& ai = *world.getOblivionAiService();
+    auto& ai = *MWMechanics::packageService(world);
     unsigned id = 0xa00;
     for (const auto location : { PackageLocationKind::EditorLocation, PackageLocationKind::None })
     {
@@ -1714,7 +1714,7 @@ TEST(OblivionAiTest, PausedEscortKeepsRecipientAtCurrentPositionWithoutAdvancing
         };
         remember(leader, 0xa00, ESM4::AIPackageType::Escort, paused);
         remember(recipient, 0xa01, ESM4::AIPackageType::Travel, ESM4::PackagePhase::Path);
-        auto& ai = *world.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(world);
         ai.restore(saved);
         ASSERT_TRUE(ai.isEscortRecipient(recipient));
         EXPECT_FALSE(ai.isEscortRecipient(leader));
@@ -1812,7 +1812,7 @@ TEST(OblivionAiTest, CompletedAuthoredTravelCatchesUpToEscortWithoutReplayingCom
         };
         remember(leader, 0xa00, ESM4::AIPackageType::Escort, paused);
         remember(recipient, 0xa01, ESM4::AIPackageType::Travel, ESM4::PackagePhase::Complete);
-        auto& ai = *world.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(world);
         ai.restore(saved);
         ASSERT_TRUE(ai.isEscortRecipient(recipient));
         EXPECT_FALSE(ai.isEscortRecipient(leader));

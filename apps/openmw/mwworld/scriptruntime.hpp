@@ -49,8 +49,6 @@ namespace MWWorld
         virtual Ptr dispatchLootedItem(const Ptr& source, const Ptr& item) = 0;
         virtual bool dispatchInventoryEquip(const Ptr& actor, const Ptr& item) = 0;
         virtual std::function<void()> prepareInventoryUnequip(const Ptr& actor, const Ptr& item) = 0;
-        virtual bool deliverPackageItem(const Ptr& source, const Ptr& destination, const ESM::FormKey& item, int count) = 0;
-        virtual bool hasActorPackageEvent(const ESM::FormKey& actor, const ESM::FormKey& base, std::string_view event) const = 0;
         virtual const std::set<ESM::FormKey>& playerScriptedAbilities() const = 0;
         virtual bool hasInventoryAddEvent(const ESM::FormKey& base) const = 0;
         virtual bool hasMiscInventoryFrameEvent(const ESM::FormKey& base) const = 0;
@@ -63,26 +61,14 @@ namespace MWWorld
             const ESM::FormKey& base, const ESM::FormKey& from, const ESM::FormKey& to,
             bool initializeStateless = false) = 0;
         virtual MapMarkerReveals revealedMapMarkers() const = 0;
-        virtual bool hasTalkedToPlayer(const ESM::FormKey& actor) const = 0;
-        virtual std::uint32_t playerMiscStat(std::int64_t index) const = 0;
-        virtual bool playerIsMurderer() const = 0;
-        virtual bool hasNoRumors(const ESM::FormKey& actor) const = 0;
         virtual const ESM4::Reference* resolveRandomOblivionGate(const ESM4::Reference& entrance) = 0;
         virtual bool isUnconscious(const ESM::FormKey& actor) const = 0;
         virtual bool isGhost(const ESM::FormKey& actor) const = 0;
         virtual bool isActorAiDisabled(const ESM::FormKey& actor) const = 0;
         virtual float scriptedActorAlpha(const ESM::FormKey& actor) const = 0;
         virtual bool isScriptActivating(const ESM::FormKey& key) const = 0;
-        virtual std::int64_t playerInfamy() const = 0;
-        virtual std::optional<ESM::FormKey> selectNativeDialogueInfo(
-            const ESM::FormKey& topic, const Ptr& actor, const Ptr& target,
-            std::optional<int> serviceMenu = std::nullopt) const = 0;
         virtual void dispatchAutomaticDialogueResponse(const ESM::FormKey& topic, const Ptr& actor, const Ptr& target) = 0;
-        virtual std::optional<ESM::FormKey> nextConversationInfo(const ESM::FormKey& previous,
-            Ptr& speaker, Ptr& listener) const = 0;
-        virtual bool playSelectedIdle(const Ptr& actor, std::optional<unsigned> packageUses) = 0;
         virtual std::string_view selectedIdleAnimation(const Ptr& actor) const = 0;
-        virtual double playPackageDialogue(const ESM::FormKey& info, const Ptr& speaker, const Ptr& listener) = 0;
         virtual void dispatchEffect(
             const ESM::FormKey& script, std::string_view event, const Ptr& target, const Ptr& caster = {}) = 0;
         virtual bool supportsInstantWeaponEffect(const ESM::FormKey& script) const = 0;
@@ -105,7 +91,6 @@ namespace MWWorld
         virtual std::optional<double> scriptVariable(const ESM::FormKey& target, std::int32_t index) const = 0;
         virtual std::optional<double> scriptVariable(const Ptr& target, std::string_view name) const = 0;
         virtual std::optional<double> questVariable(const ESM::FormKey& quest, std::int32_t index) const = 0;
-        virtual std::optional<Ptr> scriptedLookTarget(const Ptr& actor) const = 0;
         virtual void persistAnimationState(const ESM::FormKey& reference, std::string_view group,
             int mode, bool playing, bool scripted) = 0;
     };

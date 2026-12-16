@@ -4,7 +4,7 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
-#include <apps/openmw/mwmechanics/oblivionai.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 
 namespace MWWorld

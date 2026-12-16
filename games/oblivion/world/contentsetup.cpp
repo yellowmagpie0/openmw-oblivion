@@ -3,7 +3,7 @@
 #include "../scripts/bindings.hpp"
 #include "../scripts/visualabilities.hpp"
 
-#include <apps/openmw/mwmechanics/oblivionai.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/contentsetup.hpp>
@@ -61,7 +61,7 @@ namespace MWWorld
             world.mOblivionPhysicalBlendConfiguration
                 = std::make_unique<ESM4::PhysicalBlendProfilesConfiguration>(
                     ESM4::loadPhysicalBlendProfiles({}, 0, {}));
-            world.mOblivionAi = std::make_unique<MWMechanics::OblivionAiService>(world);
+            world.mActorPackages = std::make_unique<MWMechanics::OblivionAiService>(world);
             world.mOblivionCombat = std::make_unique<MWMechanics::OblivionCombatService>();
             world.mOblivionObservation = ESM4::ObservationStream::fromEnvironment();
             world.mScriptRuntime = std::make_unique<OblivionScriptManager>(world, world.mStore, world.mContentFiles);
@@ -94,8 +94,8 @@ namespace MWWorld
                     mPathgrids.commit();
                     if (owner.mOblivionCombat)
                         owner.mOblivionCombat->clear();
-                    if (owner.mOblivionAi)
-                        owner.mOblivionAi->clear();
+                    if (owner.mActorPackages)
+                        MWMechanics::packageService(owner)->clear();
                     owner.mNextOblivionDynamicSerial = 1;
                     owner.mLastOblivionScriptSeconds = 0;
                     if (owner.mScriptRuntime)
@@ -117,8 +117,8 @@ namespace MWWorld
                 else
                     MWWorld::scriptHost(world)->startNewGame();
             }
-            if (world.mOblivionAi)
-                world.mOblivionAi->clear();
+            if (world.mActorPackages)
+                MWMechanics::packageService(world)->clear();
         };
         setup.mNewGame.mBeforeRender = [](World& world) {
             // The first-person controller queries the process before actor registration.

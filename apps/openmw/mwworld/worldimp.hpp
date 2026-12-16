@@ -119,6 +119,7 @@ namespace MWPhysics
 namespace MWMechanics
 {
     struct OblivionPhysicalContactDeltas;
+    class ActorPackages;
     class OblivionAiService;
     class OblivionSavedReferenceIndex;
     class OblivionSavedReferenceLookup;
@@ -312,7 +313,7 @@ namespace MWWorld
         std::uint64_t mNextOblivionDynamicSerial = 1;
         std::shared_ptr<const char> mOblivionDynamicReferenceIdentity;
         std::unique_ptr<ScriptRuntime> mScriptRuntime;
-        std::unique_ptr<MWMechanics::OblivionAiService> mOblivionAi;
+        std::unique_ptr<MWMechanics::ActorPackages> mActorPackages;
         std::unique_ptr<MWMechanics::OblivionCombatService> mOblivionCombat;
         std::unique_ptr<ESM4::ObservationStream> mOblivionObservation;
         std::unique_ptr<ESM4::PhysicalBlendProfilesConfiguration> mOblivionPhysicalBlendConfiguration;
@@ -520,7 +521,7 @@ namespace MWWorld
         }
         bool isOblivionDefaultActivation() const { return mOblivionDefaultActivation; }
         bool dispatchOblivionActivation(const Ptr& ptr, const Ptr& actor);
-        MWMechanics::OblivionAiService* getOblivionAiService() { return mOblivionAi.get(); }
+        MWMechanics::ActorPackages* getActorPackages() { return mActorPackages.get(); }
         MWMechanics::OblivionCombatService* getOblivionCombatService() { return mOblivionCombat.get(); }
         const MWMechanics::OblivionCombatService* getOblivionCombatService() const { return mOblivionCombat.get(); }
         bool castOblivionScriptedUtilitySpell(const Ptr& source, const ESM::FormKey& spell, const Ptr& target);
@@ -755,7 +756,7 @@ namespace MWWorld
             const ESM::FormKey& skillBook = {});
         bool readOblivionSkillBook(const Ptr& book);
 
-        const MWMechanics::OblivionAiService* getOblivionAiService() const { return mOblivionAi.get(); }
+        const MWMechanics::ActorPackages* getActorPackages() const { return mActorPackages.get(); }
         ScriptRuntime* getScriptRuntime() { return mScriptRuntime.get(); }
         const ScriptRuntime* getScriptRuntime() const { return mScriptRuntime.get(); }
         bool oblivionPlayerHasItem(const ESM::RefId& id);

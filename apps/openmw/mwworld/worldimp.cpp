@@ -166,7 +166,7 @@
 #include "oblivionskilltraining.hpp"
 #include "../mwmechanics/levelledlist.hpp"
 #include "../mwmechanics/npcstats.hpp"
-#include "../mwmechanics/oblivionai.hpp"
+#include "../mwmechanics/actorpackages.hpp"
 #include "../mwmechanics/oblivioncombat.hpp"
 #include "../mwmechanics/obliviondoorstate.hpp"
 #include <components/esm4/observation.hpp>
@@ -1791,8 +1791,8 @@ namespace MWWorld
         });
         if (mScriptRuntime)
             mScriptRuntime->capture(state);
-        if (mOblivionAi)
-            mOblivionAi->capture(state);
+        if (mActorPackages)
+            mActorPackages->capture(state);
         if (mSnapshots.mActive)
             for (const auto& [name, value] : mSnapshots.mActive->mPlayer.mActorValues)
                 state.mPlayer.mActorValues.try_emplace(name, value);
@@ -2321,8 +2321,8 @@ namespace MWWorld
         bool admitted = owner != target;
         if (!existing)
         {
-            if (actor.getType() == ESM::REC_CREA4 && mOblivionAi)
-                if (const auto* ai = mOblivionAi->state(actor); ai && !ai->mRider.isNull())
+            if (actor.getType() == ESM::REC_CREA4 && mActorPackages)
+                if (const auto* ai = mActorPackages->state(actor); ai && !ai->mRider.isNull())
                     admitted = false; // Creature+388 reads its actual rider pointer.
             const auto speed = player ? mOblivionCombat->getPlayerIntegerValue(4)
                                       : mOblivionCombat->getNonPlayerIntegerValue(actor, 4);
@@ -2997,7 +2997,7 @@ namespace MWWorld
 
     OblivionNativeIdleSelection World::prepareOblivionGetUpIdle(const Ptr& actor) const
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !mOblivionCombat || !mOblivionAi || actor.isEmpty())
+        if (mGameProfile != ESM::GameProfile::Oblivion || !mOblivionCombat || !mActorPackages || actor.isEmpty())
             throw std::invalid_argument("native GetUp selection requires its actor services");
         const bool player = actor == getPlayerConstPtr();
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
@@ -3032,7 +3032,7 @@ namespace MWWorld
         result.mActor = key;
         result.mActorModel = model;
         result.mExpectedRandomState = result.mNextRandomState = mOblivionCombat->combatRandomState();
-        MWMechanics::OblivionAiService::DialogueConditionInputs inputs;
+        MWMechanics::ActorPackages::DialogueConditionInputs inputs;
         inputs.mRandomDraw = [&]() -> unsigned {
             if (result.mRandomDraws == std::numeric_limits<std::uint32_t>::max())
                 throw std::invalid_argument("native idle random draw count overflow");
@@ -3042,7 +3042,7 @@ namespace MWWorld
             return draw.mValue;
         };
         const auto* selected = selector.select(model, [&](const ESM4::IdleAnimation& idle) {
-            const auto condition = mOblivionAi->evaluateNativeIdleConditions(actor, idle.mConditions, inputs);
+            const auto condition = mActorPackages->evaluateNativeIdleConditions(actor, idle.mConditions, inputs);
             if (condition == ESM4::ConditionResult::MissingContext || condition == ESM4::ConditionResult::Unsupported)
                 throw OblivionGetUpConditionUnavailable(
                     "native GetUp reached an unavailable IDLE condition: " + idle.mEditorId);
@@ -6066,8 +6066,8 @@ namespace MWWorld
             if (wasDead)
             {
                 executeOblivionStopCombat(actor);
-                if (mOblivionAi)
-                    mOblivionAi->clearCombatRoute(actor);
+                if (mActorPackages)
+                    mActorPackages->clearCombatRoute(actor);
             }
             mOblivionCombat->setProcessKnockedState(key, 3); // Continue through the existing GetUp controller.
             if (reference)
@@ -6115,7 +6115,7 @@ namespace MWWorld
         target.setPtr(actor);
         if (reference) reference->mCustomState.erase("obscript.dead");
         adoption.commit();
-        if (mOblivionAi) mOblivionAi->clearCombatRoute(actor);
+        if (mActorPackages) mActorPackages->clearCombatRoute(actor);
         actor.getClass().getCreatureStats(actor).setAttackingOrSpell(false);
         if (attached) mWorldScene->addObjectToScene(actor);
         target.notifyPreparedEquipmentChange();
@@ -6847,8 +6847,8 @@ namespace MWWorld
             if (mWorldScene && mWorldScene->getActiveCells().find(reference.getCell()) != mWorldScene->getActiveCells().end()
                 && reference.getCellRef().getCount())
             {
-                if (mOblivionAi && reference.getClass().isActor())
-                    mOblivionAi->onExternalPlacement(reference);
+                if (mActorPackages && reference.getClass().isActor())
+                    mActorPackages->onExternalPlacement(reference);
                 mWorldScene->addObjectToScene(reference);
             }
 
@@ -10029,8 +10029,8 @@ namespace MWWorld
                 std::erase_if(reference.mCustomState,
                     [](const auto& entry) { return entry.first.starts_with("native.charm."); });
         advanceTime(1);
-        if (mOblivionAi && MWBase::Environment::get().getMechanicsManager()->isAIActive())
-            mOblivionAi->fastForward(1.f);
+        if (mActorPackages && MWBase::Environment::get().getMechanicsManager()->isAIActive())
+            mActorPackages->fastForward(1.f);
         return true;
     }
 

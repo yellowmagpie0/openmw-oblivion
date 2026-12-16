@@ -28,7 +28,7 @@
 #include "oblivionactorstats.hpp"
 #include "../mwbase/world.hpp"
 #include "../mwmechanics/oblivioncombat.hpp"
-#include "../mwmechanics/oblivionai.hpp"
+#include "../mwmechanics/actorpackages.hpp"
 #include "../mwmechanics/oblivionmelee.hpp"
 #include "../mwmechanics/creaturestats.hpp"
 #include "../mwphysics/physicssystem.hpp"
@@ -1382,7 +1382,7 @@ namespace MWWorld
         const bool targetsPlayer = targetKey == ESM::FormKey::dynamic("player", 1);
         const bool targetsActor = targetsPlayer || execution;
         const auto recipient = targetsPlayer ? getPlayerPtr()
-            : mOblivionAi ? mOblivionAi->resolveReference(targetKey) : Ptr();
+            : mActorPackages ? mActorPackages->resolveReference(targetKey) : Ptr();
         if (recipient.isEmpty() || (!targetsPlayer
                 && (recipient.getType() != (execution ? ESM::REC_NPC_4 : ESM::REC_ACTI4) || recipient.mRef->isDeleted()
                     || !recipient.isInCell() || !source.isInCell() || source.getCell() != recipient.getCell())))
@@ -1533,7 +1533,7 @@ namespace MWWorld
                 for (const auto& [key, exposure] : current->mTargets)
                 {
                     const bool isPlayer = key == playerKey;
-                    const Ptr actor = isPlayer ? player : mOblivionAi->resolveReference(key);
+                    const Ptr actor = isPlayer ? player : mActorPackages->resolveReference(key);
                     if (actor.isEmpty() || !actor.isInCell() || !mWorldScene->getActiveCells().contains(actor.getCell())) continue;
                     const float elapsed = std::min(effect.mDuration, exposure.mElapsed + duration);
                     const bool alive = !actor.getClass().getCreatureStats(actor).isDead();
@@ -2593,9 +2593,9 @@ namespace MWWorld
         else
         {
             const auto targetKey = getOblivionCombatTarget(casterKey);
-            if (!targetKey || targetKey->isNull() || !mOblivionAi) return false;
+            if (!targetKey || targetKey->isNull() || !mActorPackages) return false;
             const auto target = *targetKey == ESM::FormKey::dynamic("player", 1)
-                ? getPlayerPtr() : mOblivionAi->resolveReference(*targetKey);
+                ? getPlayerPtr() : mActorPackages->resolveReference(*targetKey);
             if (target.isEmpty() || !target.isInCell() || !mPhysics->getActor(target)
                 || target.getClass().getCreatureStats(target).isDead()) return false;
             auto aim = target.getRefData().getPosition().asVec3();
@@ -2839,7 +2839,7 @@ namespace MWWorld
 
     bool World::releaseOblivionCreatureSpell(const Ptr& actor, const ESM::FormKey& spell)
     {
-        if (!mOblivionCombat || !mPhysics || !mOblivionAi || actor.isEmpty() || actor.getType() != ESM::REC_CREA4
+        if (!mOblivionCombat || !mPhysics || !mActorPackages || actor.isEmpty() || actor.getType() != ESM::REC_CREA4
             || !actor.isInCell() || !actor.getCell()->getCell()->isEsm4())
             return false;
         const auto caster = actor.getCellRef().getFormKey();
@@ -2852,7 +2852,7 @@ namespace MWWorld
             || ESM4::composeActorValue(current->mValues[9], current->mOwner, current->mProcess) < cast->mCost)
             return false;
         const auto target = *targetKey == ESM::FormKey::dynamic("player", 1)
-            ? getPlayerPtr() : mOblivionAi->resolveReference(*targetKey);
+            ? getPlayerPtr() : mActorPackages->resolveReference(*targetKey);
         if (target.isEmpty() || !target.isInCell() || !mPhysics->getActor(target)
             || target.getClass().getCreatureStats(target).isDead())
             return false;
@@ -3456,7 +3456,7 @@ namespace MWWorld
             if (!active) { it = projectiles.erase(it); continue; }
             const osg::Vec3f from(projectile.mPosition[0], projectile.mPosition[1], projectile.mPosition[2]);
             const auto caster = projectile.mCaster == ESM::FormKey::dynamic("player", 1) ? player
-                : mOblivionAi ? mOblivionAi->resolveReference(projectile.mCaster) : Ptr();
+                : mActorPackages ? mActorPackages->resolveReference(projectile.mCaster) : Ptr();
             const bool execution = !projectile.mTarget.isNull();
             const bool scripted = projectile.mEffectCode == ESM::fourCC("SEFF");
             const bool staffScript = scripted && projectile.mCaster == ESM::FormKey::dynamic("player", 1);
@@ -3464,7 +3464,7 @@ namespace MWWorld
             {
                 // These scripted scenes name their recipient explicitly. Keep
                 // the visual flight aimed at that actor as the scene runs.
-                const auto recipient = execution && mOblivionAi ? mOblivionAi->resolveReference(projectile.mTarget) : player;
+                const auto recipient = execution && mActorPackages ? mActorPackages->resolveReference(projectile.mTarget) : player;
                 if (recipient.isEmpty() || !recipient.isInCell() || !recipient.getCell()->getCell()->isEsm4()
                     || recipient.getCell()->getCell()->getEsm4().mFormKey != projectile.mCell
                     || !recipient.getRefData().isEnabled() || recipient.getClass().getCreatureStats(recipient).isDead())

@@ -6,7 +6,7 @@
 #include "apps/openmw/mwworld/worldmodel.hpp"
 #include "apps/openmw/mwworld/cellstore.hpp"
 #include "apps/openmw/mwmechanics/oblivioncombat.hpp"
-#include "apps/openmw/mwmechanics/oblivionai.hpp"
+#include "games/oblivion/mechanics/oblivionai.hpp"
 #include "apps/openmw/mwmechanics/creaturestats.hpp"
 #include "apps/openmw/mwrender/animation.hpp"
 #include "apps/openmw/mwrender/camera.hpp"
@@ -1216,7 +1216,7 @@ TEST_F(NativeGetUpPlaybackTest, FailedRecoveryResetPreparationPreservesInterrupt
 TEST_F(NativeGetUpSwimmingTest, DryWorldSwimmingConditionSkipsSwimIdleBeforeGetUpWithoutPublishingSelection)
 {
     auto& world = mFixture.mWorld;
-    auto* ai = world.getOblivionAiService(); ASSERT_TRUE(ai);
+    auto* ai = MWMechanics::packageService(world); ASSERT_TRUE(ai);
     ESM4::PackageCondition swimming;
     swimming.mFunction = 185; swimming.mComparisonValue = 1; swimming.mOperator = ESM4::ConditionOperator::Equal;
     EXPECT_EQ(ai->evaluateNativeIdleConditions(mActor, std::span(&swimming, 1), {}),

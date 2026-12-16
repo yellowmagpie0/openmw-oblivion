@@ -3,7 +3,7 @@
 #include "oblivionplayerhostility.hpp"
 
 #include "oblivioncombat.hpp"
-#include "oblivionai.hpp"
+#include "actorpackages.hpp"
 #include "creaturestats.hpp"
 #include "movement.hpp"
 #include "steering.hpp"
@@ -61,7 +61,7 @@ namespace MWMechanics
 {
     namespace
     {
-        bool followsPlayer(const OblivionAiService& ai, ESM::FormKey actor, const ESM::FormKey& player)
+        bool followsPlayer(const ActorPackages& ai, ESM::FormKey actor, const ESM::FormKey& player)
         {
             std::set<ESM::FormKey> visited;
             while (const auto* state = ai.state(actor))
@@ -115,7 +115,7 @@ namespace MWMechanics
         // playback. Keep an NPC's existing melee preference when both are owned.
         bool updateOwnedBow(MWWorld::World& world, const MWWorld::Ptr& actor,
             const MWWorld::Ptr& target, OblivionCombatService& combat,
-            OblivionAiService& ai, const ESM4::CombatStyleStandard& style, float duration)
+            ActorPackages& ai, const ESM4::CombatStyleStandard& style, float duration)
         {
             const bool npc = actor.getType() == ESM::REC_NPC_4;
             const bool weaponCreature = actor.getType() == ESM::REC_CREA4
@@ -508,7 +508,7 @@ namespace MWMechanics
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
         auto* combat = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
-        auto* ai = nativeWorld ? nativeWorld->getOblivionAiService() : nullptr;
+        auto* ai = nativeWorld ? nativeWorld->getActorPackages() : nullptr;
         if (!combat || !ai || actor.isEmpty()
             || (actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4))
             return false;
@@ -660,7 +660,7 @@ namespace MWMechanics
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
         auto* combat = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
-        auto* ai = nativeWorld ? nativeWorld->getOblivionAiService() : nullptr;
+        auto* ai = nativeWorld ? nativeWorld->getActorPackages() : nullptr;
         if (!combat || !ai || actor.isEmpty()
             || (actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4))
             return false;
@@ -1866,7 +1866,7 @@ namespace MWMechanics
             if (!sneaking || (!player && attacker.getType() != ESM::REC_NPC_4))
                 return {};
 
-            const auto* ai = world.getOblivionAiService();
+            const auto* ai = world.getActorPackages();
             if (!ai || !world.getRayCasting())
                 return {};
             const auto detection = ai->detection(victim, attacker);

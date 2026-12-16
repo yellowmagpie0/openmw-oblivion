@@ -15,7 +15,7 @@
 #include "../mwbase/environment.hpp"
 #include "../mwbase/windowmanager.hpp"
 #include "../mwmechanics/oblivioncombat.hpp"
-#include "../mwmechanics/oblivionai.hpp"
+#include "../mwmechanics/actorpackages.hpp"
 #include "../mwmechanics/creaturestats.hpp"
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadnpc.hpp>
@@ -105,7 +105,7 @@ namespace MWWorld
             const auto targetKey = getOblivionCombatTarget(caster);
             const auto target = !targetKey || targetKey->isNull() ? Ptr()
                 : *targetKey == ESM::FormKey::dynamic("player", 1) ? getPlayerPtr()
-                : mOblivionAi ? mOblivionAi->resolveReference(*targetKey) : Ptr();
+                : mActorPackages ? mActorPackages->resolveReference(*targetKey) : Ptr();
             if (target.isEmpty() || !target.isInCell() || !mPhysics->getActor(target)
                 || target.getClass().getCreatureStats(target).isDead()) return false;
             auto aim = target.getRefData().getPosition().asVec3();
@@ -248,7 +248,7 @@ namespace MWWorld
                 const osg::Vec3f from(it->second.mPosition[0], it->second.mPosition[1], it->second.mPosition[2]);
                 const osg::Vec3f to(next.mPosition[0], next.mPosition[1], next.mPosition[2]);
                 const auto caster = it->second.mCaster == ESM::FormKey::dynamic("player", 1) ? player
-                    : mOblivionAi ? mOblivionAi->resolveReference(it->second.mCaster) : Ptr();
+                    : mActorPackages ? mActorPackages->resolveReference(it->second.mCaster) : Ptr();
                 const auto hit = mPhysics->castRay(from, to,
                     caster.isEmpty() ? std::vector<ConstPtr>{} : std::vector<ConstPtr>{caster},
                     {}, 0xff, MWPhysics::CollisionType_Projectile);

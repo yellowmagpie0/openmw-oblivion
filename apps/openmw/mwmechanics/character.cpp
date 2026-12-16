@@ -72,7 +72,7 @@
 #include <components/esm4/loadbook.hpp>
 #include "oblivionmelee.hpp"
 #include <set>
-#include "oblivionai.hpp"
+#include "actorpackages.hpp"
 #include "../mwworld/worldimp.hpp"
 #include "../mwworld/scriptruntime.hpp"
 #include "../mwworld/oblivionprofileservices.hpp"
@@ -1510,7 +1510,7 @@ namespace MWMechanics
         if (const auto* melee = service->findMeleeState(actor); !counter && melee && melee->mAiIntent)
         {
             const auto key = melee->mAiIntent->mTarget;
-            auto* ai = world->getOblivionAiService();
+            auto* ai = world->getActorPackages();
             selectedTarget = key == ESM::FormKey::dynamic("player", 1) ? world->getPlayerPtr()
                 : ai ? ai->resolveReference(key) : MWWorld::Ptr{};
             if (selectedTarget.isEmpty())
@@ -1756,7 +1756,7 @@ namespace MWMechanics
                     || !input->getControlSwitch("playercontrols") || !input->getControlSwitch("playerfighting")
                     || !input->getControlSwitch("playerjumping"),
                 service->getProcessAction(actor) != 6, true, true}, mastery)) return false;
-        if (world->getOblivionAiService() && world->getOblivionAiService()->isRidingHorse(mPtr)) return false;
+        if (world->getActorPackages() && world->getActorPackages()->isRidingHorse(mPtr)) return false;
         static constexpr std::array<std::string_view, 4> groups
             = {"dodgeforward", "dodgeback", "dodgeleft", "dodgeright"};
         const std::string name(groups[group - 11]);
@@ -2937,7 +2937,7 @@ namespace MWMechanics
         if (!life || life->mPhase != ESM4::ActorLifePhase::Alive || mOblivionRecoveryActive
             || mSkipAnim || isScriptedAnimPlaying() || isKnockedOut() || isKnockedDown() || isRecovery()
             || oblivionKnockedState(*world, mPtr) != 0 || oblivionParalyzed(*world, mPtr)
-            || (world->getOblivionAiService() && world->getOblivionAiService()->isRidingHorse(mPtr))
+            || (world->getActorPackages() && world->getActorPackages()->isRidingHorse(mPtr))
             || (player && (!inputManager->getControlSwitch("playercontrols")
                 || !inputManager->getControlSwitch("playerfighting"))))
         {
@@ -3380,7 +3380,7 @@ namespace MWMechanics
         }
         if (!drawn || isScriptedAnimPlaying() || isKnockedOut() || isKnockedDown() || isRecovery()
             || oblivionKnockedState(*world, mPtr) != 0 || oblivionParalyzed(*world, mPtr)
-            || mSkipAnim || (player && world->getOblivionAiService() && world->getOblivionAiService()->isRidingHorse(mPtr)))
+            || mSkipAnim || (player && world->getActorPackages() && world->getActorPackages()->isRidingHorse(mPtr)))
         {
             interrupt();
             if (!drawn && mWeaponType != ESM::Weapon::None)

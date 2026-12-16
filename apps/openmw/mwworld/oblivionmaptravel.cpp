@@ -13,7 +13,7 @@
 #include "../mwbase/environment.hpp"
 #include "../mwbase/mechanicsmanager.hpp"
 #include "../mwmechanics/creaturestats.hpp"
-#include "../mwmechanics/oblivionai.hpp"
+#include "../mwmechanics/actorpackages.hpp"
 #include "../mwmechanics/oblivioncombat.hpp"
 
 #include "actionteleport.hpp"
@@ -81,7 +81,7 @@ namespace MWWorld
         World& world, const ESM::RefId& cellId, const ESM::Position& position, ESM::FormId destinationDoor)
     {
         const auto player = world.getPlayerPtr();
-        auto* ai = world.getOblivionAiService();
+        auto* ai = world.getActorPackages();
         // Resolve the whole party before moving its leaders out of the source
         // scene. Follow distance is measured to the actor each package follows.
         using PartyMember = std::pair<ESM::FormKey, MWWorld::Ptr>;

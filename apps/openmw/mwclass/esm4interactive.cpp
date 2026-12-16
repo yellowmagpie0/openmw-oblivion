@@ -26,7 +26,7 @@
 #include "../mwbase/world.hpp"
 
 #include "../mwmechanics/creaturestats.hpp"
-#include "../mwmechanics/oblivionai.hpp"
+#include "../mwmechanics/actorpackages.hpp"
 #include "../mwworld/actionopen.hpp"
 #include "../mwworld/actionhorse.hpp"
 #include "../mwworld/actiontalk.hpp"
@@ -521,8 +521,8 @@ namespace MWClass
             return std::make_unique<MWWorld::ActionOpen>(ptr);
         auto* world = dynamic_cast<MWWorld::World*>(
             static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-        if (world != nullptr && world->getOblivionAiService() != nullptr
-            && world->getOblivionAiService()->isHorse(ptr))
+        if (world != nullptr && world->getActorPackages() != nullptr
+            && world->getActorPackages()->isHorse(ptr))
             return std::make_unique<MWWorld::ActionHorse>(ptr);
         if (!stats.getKnockedDown())
             return std::make_unique<MWWorld::ActionTalk>(ptr);

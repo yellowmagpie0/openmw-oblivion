@@ -22,7 +22,7 @@
 #include <components/esm4/runtimereferences.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>
-#include <apps/openmw/mwmechanics/oblivionai.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 
 #include <apps/openmw/mwworld/class.hpp>
@@ -578,7 +578,7 @@ namespace MWWorld
     {
         const auto* native = getNativeWorld(world);
         const auto* scripts = native ? MWWorld::scriptHost(*native) : nullptr;
-        const auto* ai = native ? native->getOblivionAiService() : nullptr;
+        const auto* ai = native ? MWMechanics::packageService(*native) : nullptr;
         if (!scripts || !ai)
             return std::nullopt;
         const auto player = world.getPlayerPtr();

@@ -22,7 +22,7 @@
 #include <components/esm4/runtimereferences.hpp>
 
 #include "../mwbase/environment.hpp"
-#include "../mwmechanics/oblivionai.hpp"
+#include "../mwmechanics/actorpackages.hpp"
 #include "../mwmechanics/oblivioncombat.hpp"
 
 #include "class.hpp"
@@ -30,60 +30,6 @@
 #include "obliviontrespass.hpp"
 #include "worldimp.hpp"
 #include "worldspaceutils.hpp"
-
-namespace MWMechanics
-{
-    bool OblivionAiService::referenceInCell(const ESM::FormKey& reference, const ESM::FormKey& cell) const
-    {
-        const auto key = ESM4::runtimeReferenceKey(reference);
-        ESM::FormKey actual;
-        // An offscreen trip can finish before the resident pointer changes cells.
-        if (const auto it = mActors.find(key); it != mActors.end() && it->second.mAbstractPositionDirty)
-            actual = it->second.mState.mLastValidCell;
-        if (actual.isNull())
-        {
-            const auto ptr = loadedPtrFor(key);
-            if (!ptr.isEmpty())
-            {
-                if (!ptr.isInCell() || ptr.getBase()->isDeleted())
-                    return false;
-                actual = cellKey(ptr);
-            }
-            else if (const auto* actor = state(key); actor && !actor->mLastValidCell.isNull())
-                actual = actor->mLastValidCell;
-            else if (const auto* saved = savedReferenceState(key))
-            {
-                if (saved->mDeleted)
-                    return false;
-                actual = saved->mCell;
-            }
-            else if (const auto it = mUnloadedLocationByReference.find(key); it != mUnloadedLocationByReference.end())
-                actual = mUnloadedLocations[it->second].mCell;
-        }
-        const auto& cells = mWorld.getStore().get<ESM4::Cell>();
-        return ESM4::cellConditionMatches(cells.search(actual), cells.search(cell));
-    }
-
-    std::vector<ESM::FormKey> OblivionAiService::nearbyMapMarkers(const MWWorld::Ptr& player, float radius) const
-    {
-        std::vector<ESM::FormKey> result;
-        if (player.isEmpty() || !player.isInCell() || !player.getCell()->isExterior() || radius <= 0)
-            return result;
-        const auto& space = player.getCell()->getCell()->getWorldSpace();
-        const auto position = player.getRefData().getPosition().asVec3();
-        for (const auto index : mNamedMapMarkers)
-        {
-            const auto& marker = mUnloadedLocations[index];
-            if ((marker.mPosition - position).length2() >= radius * radius)
-                continue;
-            const auto* cell = mWorld.mStore.search<ESM4::Cell>(marker.mCell);
-            if (cell && cell->isExterior() && cell->mParent == space)
-                result.push_back(marker.mReference);
-        }
-        return result;
-    }
-
-}
 
 namespace MWWorld
 {
@@ -154,8 +100,8 @@ namespace MWWorld
                         const auto reference = condition.mFunction == ESM4::FUN_GetInCellParam
                             && !condition.mParameter2.mReferenceKey.isNull() ? condition.mParameter2.mReferenceKey
                             : ESM::FormKey::dynamic("player", 1);
-                        if (const auto* native = getNativeWorld(world); native && native->getOblivionAiService())
-                            return Value::value(native->getOblivionAiService()->referenceInCell(reference, key));
+                        if (const auto* native = getNativeWorld(world); native && native->getActorPackages())
+                            return Value::value(native->getActorPackages()->referenceInCell(reference, key));
                         return Value::missing();
                     }
                     default:
@@ -241,7 +187,7 @@ namespace MWWorld
         const ScriptRuntime& scripts, const ESM4::Quest& quest, int stage, std::vector<std::uint32_t>& eligible)
     {
         const auto context = questConditionContext(world, scripts);
-        const auto* ai = world.getOblivionAiService();
+        const auto* ai = world.getActorPackages();
         const auto player = world.getPlayerPtr();
         ESM4::RuntimeQuestJournalStage update;
         update.mStage = stage;

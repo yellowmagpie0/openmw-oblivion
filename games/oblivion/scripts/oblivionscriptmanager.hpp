@@ -92,8 +92,8 @@ namespace MWWorld
         Ptr dispatchLootedItem(const Ptr& source, const Ptr& item) override;
         bool dispatchInventoryEquip(const Ptr& actor, const Ptr& item) override;
         std::function<void()> prepareInventoryUnequip(const Ptr& actor, const Ptr& item) override;
-        bool deliverPackageItem(const Ptr& source, const Ptr& destination, const ESM::FormKey& item, int count) override;
-        bool hasActorPackageEvent(const ESM::FormKey& actor, const ESM::FormKey& base, std::string_view event) const override;
+        bool deliverPackageItem(const Ptr& source, const Ptr& destination, const ESM::FormKey& item, int count);
+        bool hasActorPackageEvent(const ESM::FormKey& actor, const ESM::FormKey& base, std::string_view event) const;
         const std::set<ESM::FormKey>& playerScriptedAbilities() const override;
         bool supportsScriptedAbility(const ESM4::Spell& spell) const;
         bool hasInventoryAddEvent(const ESM::FormKey& base) const override;
@@ -127,18 +127,18 @@ namespace MWWorld
         std::vector<std::string> menuVoiceFiles(const ESM::FormKey& info, const Ptr& actor) const;
         bool hasSpokenDialogueInfo(const ESM::FormKey& info) const;
         void markSpokenDialogueInfo(const ESM::FormKey& info);
-        bool hasTalkedToPlayer(const ESM::FormKey& actor) const override;
+        bool hasTalkedToPlayer(const ESM::FormKey& actor) const;
         void markTalkedToPlayer(const ESM::FormKey& actor);
-        std::uint32_t playerMiscStat(std::int64_t index) const override;
-        bool playerIsMurderer() const override;
-        bool hasNoRumors(const ESM::FormKey& actor) const override;
+        std::uint32_t playerMiscStat(std::int64_t index) const;
+        bool playerIsMurderer() const;
+        bool hasNoRumors(const ESM::FormKey& actor) const;
         const ESM4::Reference* resolveRandomOblivionGate(const ESM4::Reference& entrance) override;
         bool isUnconscious(const ESM::FormKey& actor) const override;
         bool isGhost(const ESM::FormKey& actor) const override;
         bool isActorAiDisabled(const ESM::FormKey& actor) const override;
         float scriptedActorAlpha(const ESM::FormKey& actor) const override;
         bool isScriptActivating(const ESM::FormKey& key) const override { return mSuppressedActivations.contains(key); }
-        std::int64_t playerInfamy() const override;
+        std::int64_t playerInfamy() const;
         // Admission/classification belongs to the caller, as at Original600949.
         void notifyPlayerMurder();
         void dispatchDialogueResponseResult(const ESM::FormKey& info, const Ptr& actor);
@@ -146,17 +146,17 @@ namespace MWWorld
         // interactive menus. Selection alone does not execute a response.
         std::optional<ESM::FormKey> selectNativeDialogueInfo(
             const ESM::FormKey& topic, const Ptr& actor, const Ptr& target,
-            std::optional<int> serviceMenu = std::nullopt) const override;
+            std::optional<int> serviceMenu = std::nullopt) const;
         // Automatic616530 barks: select live conditions, play only the first
         // response, then run its response result even when audio is missing.
         // The caller owns movement/scene/process eligibility and topic identity.
         void dispatchAutomaticDialogueResponse(const ESM::FormKey& topic, const Ptr& actor, const Ptr& target) override;
         // Resolve a linked NPC conversation against the participants' current conditions.
         std::optional<ESM::FormKey> nextConversationInfo(const ESM::FormKey& previous,
-            Ptr& speaker, Ptr& listener) const override;
-        bool playSelectedIdle(const Ptr& actor, std::optional<unsigned> packageUses) override;
+            Ptr& speaker, Ptr& listener) const;
+        bool playSelectedIdle(const Ptr& actor, std::optional<unsigned> packageUses);
         std::string_view selectedIdleAnimation(const Ptr& actor) const override;
-        double playPackageDialogue(const ESM::FormKey& info, const Ptr& speaker, const Ptr& listener) override;
+        double playPackageDialogue(const ESM::FormKey& info, const Ptr& speaker, const Ptr& listener);
         void dispatchDialogueResult(const ESM::FormKey& info, std::uint32_t ordinal, const Ptr& actor = {});
         void dispatchEffect(
             const ESM::FormKey& script, std::string_view event, const Ptr& target, const Ptr& caster = {}) override;
@@ -214,7 +214,7 @@ namespace MWWorld
         std::optional<double> questVariable(const ESM::FormKey& quest, std::int32_t index) const override;
         // nullopt permits normal head tracking; an empty Ptr retains an
         // explicit Look whose target is currently unavailable.
-        std::optional<Ptr> scriptedLookTarget(const Ptr& actor) const override;
+        std::optional<Ptr> scriptedLookTarget(const Ptr& actor) const;
         void persistAnimationState(const ESM::FormKey& reference, std::string_view group,
             int mode, bool playing, bool scripted) override;
 

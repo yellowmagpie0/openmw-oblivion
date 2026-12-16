@@ -3,7 +3,7 @@
 #include <apps/openmw/mwmechanics/actorupdate.hpp>
 #include <apps/openmw/mwmechanics/actorqueries.hpp>
 #include <apps/openmw/mwmechanics/mechanicsmanagerimp.hpp>
-#include <apps/openmw/mwmechanics/oblivionai.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <apps/openmw/mwmechanics/oblivionaigait.hpp>
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwmechanics/oblivionmelee.hpp>
@@ -19,7 +19,7 @@ namespace Oblivion
         struct ActorQueries
         {
             MWWorld::World& mWorld = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
-            MWMechanics::OblivionAiService* mAi = mWorld.getOblivionAiService();
+            MWMechanics::OblivionAiService* mAi = MWMechanics::packageService(mWorld);
 
             bool handles(const MWWorld::Ptr& ptr) const { return mAi && mAi->handles(ptr); }
 
@@ -126,7 +126,7 @@ namespace Oblivion
                 mWorld.advanceOblivionActorClock(duration);
 
                 // Unloaded actors have a single AI owner. Resident actors run in the shared pass.
-                auto* ai = mWorld.getOblivionAiService();
+                auto* ai = MWMechanics::packageService(mWorld);
                 if (aiActive && ai)
                     ai->updateUnloaded(duration);
                 if (auto* scripts = MWWorld::scriptHost(mWorld))
@@ -142,7 +142,7 @@ namespace Oblivion
 
             bool handles(const MWWorld::Ptr& ptr) const
             {
-                const auto* ai = mWorld.getOblivionAiService();
+                const auto* ai = MWMechanics::packageService(mWorld);
                 return ai && ai->handles(ptr);
             }
 
@@ -204,7 +204,7 @@ namespace Oblivion
                         if (inRange && timer == Misc::TimerStatus::Elapsed)
                             MWMechanics::acquireOblivionCombat(mWorld, ptr, mCandidates);
                         if (!MWMechanics::updateOblivionMeleeAi(mWorld, ptr, inRange, duration))
-                            mWorld.getOblivionAiService()->update(ptr, duration, inRange);
+                            MWMechanics::packageService(mWorld)->update(ptr, duration, inRange);
                         return;
                     }
                     catch (const std::exception& error)
@@ -239,13 +239,13 @@ namespace Oblivion
             void finishAi()
             {
                 // Teleporting doors may invalidate the resident list. Commit between passes.
-                if (auto* ai = mWorld.getOblivionAiService())
+                if (auto* ai = MWMechanics::packageService(mWorld))
                     ai->commitPendingTransitions();
             }
 
             void beforePlayer()
             {
-                if (auto* ai = mWorld.getOblivionAiService())
+                if (auto* ai = MWMechanics::packageService(mWorld))
                     ai->updatePlayerMountedAttachment();
             }
         };
@@ -263,7 +263,7 @@ namespace Oblivion
 
             Avoidance(const ActorFrame& frame, const MWWorld::Ptr& ptr)
                 : mActor(ptr)
-                , mAi(frame.mWorld.getOblivionAiService())
+                , mAi(MWMechanics::packageService(frame.mWorld))
                 , mState(mAi && mAi->handles(ptr) ? mAi->state(ptr) : nullptr)
                 , mCombatTarget(frame.mWorld.getOblivionCombatTarget(ptr.getCellRef().getFormKey()))
             {

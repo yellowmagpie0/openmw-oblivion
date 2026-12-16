@@ -24,7 +24,7 @@
 #include "apps/openmw/mwworld/datetimemanager.hpp"
 #include "apps/openmw/mwworld/manualref.hpp"
 #include "apps/openmw/mwdialogue/dialoguemanagerimp.hpp"
-#include "apps/openmw/mwmechanics/oblivionai.hpp"
+#include "games/oblivion/mechanics/oblivionai.hpp"
 #include "apps/openmw/mwmechanics/oblivionscriptlos.hpp"
 #include "apps/openmw/mwmechanics/mechanicsmanagerimp.hpp"
 #include "apps/openmw/mwmechanics/movement.hpp"
@@ -400,12 +400,12 @@ TEST(OblivionDialogueMenu, FactionRankDifferenceUsesSecondActorAndZeroForMissing
                 ObScript::ReferenceValue{faction.mFormKey, {}}, ObScript::ReferenceValue{placed.mFormKey, {}}};
             EXPECT_EQ(ObScript::asInteger(scripts.call("GetFactionRankDifference", {}, args, context, {})), expected);
             condition.mComparisonValue = expected;
-            EXPECT_EQ(world.getOblivionAiService()->evaluateDialogueConditions(f.mActor, world.getPlayerPtr(),
+            EXPECT_EQ(MWMechanics::packageService(world)->evaluateDialogueConditions(f.mActor, world.getPlayerPtr(),
                 std::span(&condition, 1)), ESM4::ConditionResult::True);
         }
         condition.mParameter2.mReferenceKey = key(0xdead);
         condition.mComparisonValue = 0;
-        EXPECT_EQ(world.getOblivionAiService()->evaluateDialogueConditions(f.mActor, world.getPlayerPtr(),
+        EXPECT_EQ(MWMechanics::packageService(world)->evaluateDialogueConditions(f.mActor, world.getPlayerPtr(),
             std::span(&condition,1)), ESM4::ConditionResult::True);
     }
 }
@@ -553,10 +553,10 @@ TEST(OblivionDialogueMenu, ScriptFactionRankSharesBaseAndRestoresMembershipWitho
             ESM4::PackageCondition condition{};
             condition.mFunction = 73; condition.mParameter1.mReferenceKey = faction.mFormKey;
             condition.mOperator = ESM4::ConditionOperator::Equal; condition.mComparisonValue = rank;
-            EXPECT_EQ(world.getOblivionAiService()->evaluateDialogueConditions(f.mActor, world.getPlayerPtr(),
+            EXPECT_EQ(MWMechanics::packageService(world)->evaluateDialogueConditions(f.mActor, world.getPlayerPtr(),
                 std::span(&condition, 1)), ESM4::ConditionResult::True);
             condition.mFunction = 71; condition.mComparisonValue = rank != -1;
-            EXPECT_EQ(world.getOblivionAiService()->evaluateDialogueConditions(f.mActor, world.getPlayerPtr(),
+            EXPECT_EQ(MWMechanics::packageService(world)->evaluateDialogueConditions(f.mActor, world.getPlayerPtr(),
                 std::span(&condition, 1)), ESM4::ConditionResult::True);
         };
         checkRank(-1);
@@ -739,7 +739,7 @@ TEST(OblivionDialogueMenu, PlayerSexConditionUsesCurrentPlayerInsteadOfSpeaker)
 {
     MenuFixture f;
     auto& world = f.mFixture.mWorld;
-    auto& ai = *world.getOblivionAiService();
+    auto& ai = *MWMechanics::packageService(world);
     for (const bool male : {true, false, true})
     {
         auto base = *world.getPlayerPtr().get<ESM::NPC>()->mBase;
@@ -766,7 +766,7 @@ TEST(OblivionDialogueMenu, SameSexUsesOppositeOrExplicitActorAndCurrentPlayerSex
         {
             MenuFixture f(ESM4::INFO_SayOnce, shifted);
             auto& world = f.mFixture.mWorld;
-            auto& ai = *world.getOblivionAiService();
+            auto& ai = *MWMechanics::packageService(world);
             auto npc = *f.mActor.get<ESM4::Npc>()->mBase;
             npc.mBaseConfig.tes4.flags = (npc.mBaseConfig.tes4.flags & ~ESM4::Npc::TES4_Female)
                 | (female ? ESM4::Npc::TES4_Female : 0);
@@ -812,7 +812,7 @@ TEST(OblivionDialogueMenu, SameRaceUsesCanonicalIdentityAndCurrentPlayerRace)
         {
             MenuFixture f(ESM4::INFO_SayOnce, shifted);
             auto& world = f.mFixture.mWorld;
-            auto& ai = *world.getOblivionAiService();
+            auto& ai = *MWMechanics::packageService(world);
             auto& store = world.getStore();
             auto other = *store.search<ESM4::Race>(key(0x810));
             other.mId.mIndex = 0x811; // Same name/data, different native race identity.
@@ -852,7 +852,7 @@ TEST(OblivionDialogueMenu, UnloadedNpcPairConditionsReadCurrentPlayerWithoutMate
     MenuFixture f;
     auto& world = f.mFixture.mWorld;
     auto& store = world.getStore();
-    auto& ai = *world.getOblivionAiService();
+    auto& ai = *MWMechanics::packageService(world);
     ESM4::AIPackage package{};
     package.mId = {0xe51, f.mActor.get<ESM4::Npc>()->mBase->mId.mContentFile};
     package.mFormKey = key(0xe51);
@@ -928,7 +928,7 @@ TEST(OblivionDialogueMenu, PlayerBirthsignConditionTracksCurrentCanonicalChoice)
         condition.mParameter1.mReferenceKey = key(expected);
         condition.mOperator = ESM4::ConditionOperator::Equal;
         condition.mComparisonValue = 1;
-        return world.getOblivionAiService()->evaluateDialogueConditions(f.mActor, {}, std::span(&condition, 1));
+        return MWMechanics::packageService(world)->evaluateDialogueConditions(f.mActor, {}, std::span(&condition, 1));
     };
     world.getPlayer().setBirthSign({});
     EXPECT_EQ(query(0x910), ESM4::ConditionResult::False);
@@ -946,7 +946,7 @@ TEST(OblivionDialogueMenu, TurnArrestConditionAndCommandConsumeTheSameOneShotSig
     MenuFixture f;
     auto& world = f.mFixture.mWorld;
     auto& combat = *world.getOblivionCombatService();
-    auto& ai = *world.getOblivionAiService();
+    auto& ai = *MWMechanics::packageService(world);
     ESM4::PackageCondition condition{};
     condition.mFunction = 329;
     condition.mOperator = ESM4::ConditionOperator::Equal;
@@ -994,7 +994,7 @@ TEST(OblivionDialogueMenu, CrimeGoldQueriesUseSubjectLegalBountyAndLiveInventory
             condition.mFunction = function;
             condition.mOperator = ESM4::ConditionOperator::Equal;
             condition.mComparisonValue = function == 116 ? expectedBounty : double(canPay);
-            EXPECT_EQ(world.getOblivionAiService()->evaluateDialogueConditions(
+            EXPECT_EQ(MWMechanics::packageService(world)->evaluateDialogueConditions(
                 f.mActor, world.getPlayerPtr(), std::span(&condition, 1)), ESM4::ConditionResult::True);
         }
         EXPECT_DOUBLE_EQ(ObScript::asNumber(scripts->call("GetCrimeGold", {}, {}, context, {})), expectedBounty);
@@ -1030,7 +1030,7 @@ TEST(OblivionDialogueMenu, GuardConditionReadsNativeClassFlagRatherThanActorName
         condition.mFunction = 125;
         condition.mOperator = ESM4::ConditionOperator::Equal;
         condition.mComparisonValue = (flags & 2u) ? 1 : 0;
-        EXPECT_EQ(world.getOblivionAiService()->evaluateDialogueConditions(
+        EXPECT_EQ(MWMechanics::packageService(world)->evaluateDialogueConditions(
             f.mActor, world.getPlayerPtr(), std::span(&condition, 1)), ESM4::ConditionResult::True);
     }
 }
@@ -1049,7 +1049,7 @@ TEST(OblivionDialogueMenu, AbsentTrespassPackageRejectsWarningGreetings)
         for (const int level : {-1, 0, 1, 2})
         {
             condition.mComparisonValue = level;
-            EXPECT_EQ(world.getOblivionAiService()->evaluateDialogueConditions(
+            EXPECT_EQ(MWMechanics::packageService(world)->evaluateDialogueConditions(
                 f.mActor, world.getPlayerPtr(), std::span(&condition, 1)),
                 level == -1 ? ESM4::ConditionResult::True : ESM4::ConditionResult::False);
         }
@@ -1085,7 +1085,7 @@ TEST(OblivionDialogueMenu, PlayerMiscStatsShareUnsignedScriptConditionAndSavedSt
         condition.mParameter1.mNumber = 13;
         condition.mOperator = ESM4::ConditionOperator::GreaterOrEqual;
         condition.mComparisonValue = 3;
-        EXPECT_EQ(world.getOblivionAiService()->evaluateDialogueConditions(
+        EXPECT_EQ(MWMechanics::packageService(world)->evaluateDialogueConditions(
             f.mActor, world.getPlayerPtr(), std::span(&condition, 1)), ESM4::ConditionResult::True);
         const auto saved = ESM4::RuntimeState::deserializeBinary(world.captureOblivionRuntimeState().serializeBinary());
         EXPECT_NO_THROW(world.prepareOblivionSaveState(saved));
@@ -1119,7 +1119,7 @@ TEST(OblivionDialogueMenu, MurdererFlagIsPlayerOwnedIndependentOfCounterAndResto
         MenuFixture f(ESM4::INFO_SayOnce, shifted);
         auto& world = f.mFixture.mWorld;
         auto& scripts = *MWWorld::scriptHost(world);
-        auto& ai = *world.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(world);
         ESM4::PackageCondition condition{};
         condition.mFunction = 176;
         condition.mOperator = ESM4::ConditionOperator::Equal;
@@ -1195,7 +1195,7 @@ TEST(OblivionDialogueMenu, InfamyConditionSharesReadOnlyPlayerAuthorityWithScrip
     MenuFixture f;
     auto& world = f.mFixture.mWorld;
     auto& scripts = *MWWorld::scriptHost(world);
-    auto& ai = *world.getOblivionAiService();
+    auto& ai = *MWMechanics::packageService(world);
     ESM4::PackageCondition condition{};
     condition.mFunction = 251;
     condition.mOperator = ESM4::ConditionOperator::GreaterOrEqual;
@@ -1222,7 +1222,7 @@ TEST(OblivionDialogueMenu, DispositionConditionUsesOppositeActorAndHonorsExplici
 {
     MenuFixture f;
     auto& world = f.mFixture.mWorld;
-    auto& ai = *world.getOblivionAiService();
+    auto& ai = *MWMechanics::packageService(world);
     const auto actor = f.mActor.getCellRef().getFormKey();
     const auto player = ESM::FormKey::dynamic("player", 1);
     ASSERT_TRUE(world.modifyOblivionPlayerInfamy(0));
@@ -1300,7 +1300,7 @@ TEST(OblivionDialogueMenu, EmptyOwnedCrimeLedgerRejectsCrimeGreeting)
     for (const int offense : {-1, 0, 1, 2, 3, 4, 5, 6})
     {
         condition.mParameter2.mNumber = offense;
-        EXPECT_EQ(world.getOblivionAiService()->evaluateDialogueConditions(
+        EXPECT_EQ(MWMechanics::packageService(world)->evaluateDialogueConditions(
             f.mActor, world.getPlayerPtr(), std::span(&condition, 1)), ESM4::ConditionResult::True);
     }
 }
@@ -1327,7 +1327,7 @@ TEST(OblivionDialogueMenu, OwnedCellConditionUsesNpcIdentityAndRequiredFactionRa
         condition.mOperator = ESM4::ConditionOperator::Equal;
         const auto check = [&](bool expected) {
             condition.mComparisonValue = expected ? 1 : 0;
-            EXPECT_EQ(world.getOblivionAiService()->evaluateDialogueConditions(
+            EXPECT_EQ(MWMechanics::packageService(world)->evaluateDialogueConditions(
                 f.mActor, world.getPlayerPtr(), std::span(&condition, 1)), ESM4::ConditionResult::True);
         };
         check(false); // Being allowed in an unowned cell does not make it yours.
@@ -1385,7 +1385,7 @@ TEST(OblivionDialogueMenu, TrespassingUsesCellPolicyAndNativeSubjectMembership)
     const auto check = [&](bool expected) {
         store.getWritable<ESM4::Cell>().insertStatic(cell, cell.mFormKey);
         condition.mComparisonValue = expected ? 1 : 0;
-        EXPECT_EQ(world.getOblivionAiService()->evaluateDialogueConditions(
+        EXPECT_EQ(MWMechanics::packageService(world)->evaluateDialogueConditions(
             f.mActor, world.getPlayerPtr(), std::span(&condition, 1)), ESM4::ConditionResult::True);
     };
     check(false);
@@ -1536,17 +1536,17 @@ TEST(OblivionDialogueMenu, ClassDefaultQueryTracksUsesAndRetainsRealClassIdentit
         for (const bool target : {false, true})
         {
             identity.mRunOnTarget = target;
-            EXPECT_EQ(world.getOblivionAiService()->evaluateDialogueConditions(
+            EXPECT_EQ(MWMechanics::packageService(world)->evaluateDialogueConditions(
                 f.mActor, world.getPlayerPtr(), std::span(&identity, 1)), ESM4::ConditionResult::True);
         }
         identity.mParameter1.mReferenceKey = key(0x823);
-        EXPECT_EQ(world.getOblivionAiService()->evaluateDialogueConditions(
+        EXPECT_EQ(MWMechanics::packageService(world)->evaluateDialogueConditions(
             f.mActor, world.getPlayerPtr(), std::span(&identity, 1)), ESM4::ConditionResult::False);
         ESM4::PackageCondition condition{};
         condition.mFunction = 229;
         condition.mOperator = ESM4::ConditionOperator::Equal;
         condition.mComparisonValue = 1;
-        EXPECT_EQ(world.getOblivionAiService()->evaluateDialogueConditions(
+        EXPECT_EQ(MWMechanics::packageService(world)->evaluateDialogueConditions(
             f.mActor, world.getPlayerPtr(), std::span(&condition, 1)), ESM4::ConditionResult::True);
         const std::vector<ObScript::Value> disabled{std::int64_t(0)};
         scripts->call("SetInCharGen", {}, disabled, context, {});
@@ -2037,7 +2037,7 @@ namespace
             world.getWorldModel().registerPtr(mSwitch);
             if (!world.activateOblivionActor(mActor)) throw std::runtime_error("cannot activate switch user");
             if (!selectPackage) return;
-            auto& ai = *world.getOblivionAiService();
+            auto& ai = *MWMechanics::packageService(world);
             if (!ai.addScriptPackage(mActor, key(0xb03))) throw std::runtime_error("missing switch package");
             auto state = capture();
             for (auto& row : state.mActorAi)
@@ -2051,7 +2051,7 @@ namespace
             state.mPlayer.mCell = key(0xb04);
             state.mPlayer.mRace = key(0x810);
             state.mPlayer.mClass = ESM::FormKey::dynamic("fixture-class", 1);
-            mFixture.mWorld.getOblivionAiService()->capture(state);
+            MWMechanics::packageService(mFixture.mWorld)->capture(state);
             return state;
         }
         int calls()
@@ -2060,7 +2060,7 @@ namespace
         }
         void ready()
         {
-            auto& ai = *mFixture.mWorld.getOblivionAiService();
+            auto& ai = *MWMechanics::packageService(mFixture.mWorld);
             for (int i = 0; i < 20; ++i) ai.update(mActor, .1f, true);
         }
     };
@@ -2123,7 +2123,7 @@ TEST(OblivionTutorialAction, GetDistanceUsesTheOffscreenActorsSimulatedPositionA
         "scn TestSwitchScript\nshort calls\nbegin onActivate\n"
         "if GetDistance TutorialUserRef < 300\nset calls to calls + 1\nendif\nend\n");
     auto& world = f.mFixture.mWorld;
-    auto& ai = *world.getOblivionAiService();
+    auto& ai = *MWMechanics::packageService(world);
     auto& scripts = *MWWorld::scriptHost(world);
     auto saved = f.capture();
     const auto actor = std::ranges::find(saved.mActorAi, key(0xa00), &ESM4::RuntimeActorAiState::mActor);
@@ -2165,7 +2165,7 @@ TEST(OblivionTutorialAction, DialogueGameHourKeepsItsFractionAcrossTheAmbushThre
     for (const float hour : {1.75f, 2.f, 2.25f})
     {
         world.setGlobalFloat(MWWorld::Globals::sGameHour, hour);
-        EXPECT_EQ(world.getOblivionAiService()->evaluateDialogueConditions(f.mActor,
+        EXPECT_EQ(MWMechanics::packageService(world)->evaluateDialogueConditions(f.mActor,
             world.getPlayerPtr(), std::span(&condition, 1)),
             hour > 2.f ? ESM4::ConditionResult::True : ESM4::ConditionResult::False);
     }
@@ -2183,7 +2183,7 @@ TEST(OblivionTutorialAction, FreshOffscreenActorsSpreadWorkAndRestoreTheirDeadli
     for (bool shifted : {false, true})
     {
         SwitchFixture f(shifted, false, extra, 33, false);
-        auto& ai = *f.mFixture.mWorld.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(f.mFixture.mWorld);
         ai.updateUnloaded(.016f);
         unsigned selected = 0;
         for (unsigned id = 0xe00; id < 0xe20; ++id)
@@ -2495,7 +2495,7 @@ TEST(OblivionTutorialAction, UnsupportedMembraneVisualsDoNotBlockDefaultActivati
 TEST(OblivionTutorialAction, PlacedSwitchUsesActualActorAndCommitsOnceAfterIteration)
 {
     SwitchFixture f;
-    auto& ai = *f.mFixture.mWorld.getOblivionAiService();
+    auto& ai = *MWMechanics::packageService(f.mFixture.mWorld);
     f.ready();
     ASSERT_EQ(ai.state(f.mActor)->mPhase, ESM4::PackagePhase::Wait);
     ASSERT_TRUE(ai.state(f.mActor)->mActionReserved);
@@ -2551,7 +2551,7 @@ TEST(OblivionTutorialAction, EnableSelectsTheActorsPackageBeforeTheScriptContinu
     store.getWritable<ESM4::Npc>().insertStatic(npc, key(0x800));
 
     auto& scripts = *MWWorld::scriptHost(world);
-    auto& ai = *world.getOblivionAiService();
+    auto& ai = *MWMechanics::packageService(world);
     ObScript::RuntimeContext context;
     context.mSelf = f.mActor.getCellRef().getFormKey();
     scripts.call("Disable", {}, {}, context, {});
@@ -2581,7 +2581,7 @@ TEST(OblivionTutorialAction, RestoreResumesNeverSelectedActors)
                 auto npc = *world.getStore().search<ESM4::Npc>(key(0x800));
                 npc.mAIPackageKeys = {key(0xb03)};
                 world.getStore().getWritable<ESM4::Npc>().insertStatic(npc, key(0x800));
-                auto& ai = *world.getOblivionAiService();
+                auto& ai = *MWMechanics::packageService(world);
                 auto saved = f.capture();
                 auto actor = std::ranges::find(saved.mActorAi, key(0xa00), &ESM4::RuntimeActorAiState::mActor);
                 ASSERT_NE(actor, saved.mActorAi.end());
@@ -2621,7 +2621,7 @@ TEST(OblivionTutorialAction, FollowHoldsWithinAuthoredRangeAndRoutesToTheLeader)
             // is headless.esm, so bind its target to the runtime identity.
             pack.mTargetData.mReferenceKey = ESM::FormKey::dynamic("player", 1);
             world.getStore().getWritable<ESM4::AIPackage>().insertStatic(pack, key(0xd60));
-            auto& ai = *world.getOblivionAiService();
+            auto& ai = *MWMechanics::packageService(world);
             const auto initial = f.mActor.getRefData().getPosition().asVec3();
             ASSERT_TRUE(ai.addScriptPackage(f.mActor, key(0xd60)));
             EXPECT_EQ(ai.state(f.mActor)->mDestinationPosition.asVec3(), initial);
@@ -2658,7 +2658,7 @@ TEST(OblivionTutorialAction, RemoveScriptPackageResumesAuthoredListAndContinuesO
             auto npc = *world.getStore().search<ESM4::Npc>(key(0x800));
             npc.mAIPackageKeys = hasBase ? std::vector{key(0xd61)} : std::vector<ESM::FormKey>{};
             world.getStore().getWritable<ESM4::Npc>().insertStatic(npc, key(0x800));
-            auto& ai = *world.getOblivionAiService();
+            auto& ai = *MWMechanics::packageService(world);
             ASSERT_TRUE(ai.addScriptPackage(f.mActor, key(0xd60)));
             ASSERT_EQ(ai.state(f.mActor)->mScriptPackage, key(0xd60));
             auto saved = f.capture();
@@ -2702,7 +2702,7 @@ TEST(OblivionTutorialAction, WaitingWanderReevaluatesHigherPriorityConditionalPa
         auto npc = *world.getStore().search<ESM4::Npc>(key(0x800));
         npc.mAIPackageKeys = {key(0xd60), key(0xd61)};
         world.getStore().getWritable<ESM4::Npc>().insertStatic(npc, key(0x800));
-        auto& ai = *world.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(world);
         auto saved = f.capture();
         auto actor = std::ranges::find(saved.mActorAi, key(0xa00), &ESM4::RuntimeActorAiState::mActor);
         ASSERT_NE(actor, saved.mActorAi.end());
@@ -2732,7 +2732,7 @@ TEST(OblivionTutorialAction, FindActivatorPreservesPendingActionAndDispatchesOnc
             + sub(ESM::fourCC("PSDT"), std::string{char(0xff), char(0xff), char(0), char(0xff)} + bytes(0u))
             + sub(ESM::fourCC("PTDT"), bytes(0u) + bytes(0xb02u) + bytes(512u)));
         SwitchFixture f(shifted, false, find, 1);
-        auto& ai = *f.mFixture.mWorld.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(f.mFixture.mWorld);
         ASSERT_TRUE(ai.addScriptPackage(f.mActor, key(0xd60)));
         auto saved = f.capture();
         auto actor = std::ranges::find(saved.mActorAi, key(0xa00), &ESM4::RuntimeActorAiState::mActor);
@@ -2788,7 +2788,7 @@ TEST(OblivionTutorialAction, SwitchDisabledOrMovedAfterReservationCannotActivate
     for (const bool disabled : {false, true})
     {
         SwitchFixture f;
-        auto& ai = *f.mFixture.mWorld.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(f.mFixture.mWorld);
         f.ready();
         if (disabled) f.mSwitch.getRefData().disable();
         else
@@ -2808,7 +2808,7 @@ TEST(OblivionTutorialAction, PreviouslyUnresolvedSwitchRestartsWhenItsActualTarg
     for (const auto reason : {"interrupted", "action-target-unresolved"})
     {
         SwitchFixture f;
-        auto& ai = *f.mFixture.mWorld.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(f.mFixture.mWorld);
         auto state = f.capture();
         for (auto& row : state.mActorAi)
             if (row.mActor == key(0xa00))
@@ -3122,7 +3122,7 @@ TEST(OblivionDialogueMenu, ProcessAlertCommandAndConditionShareSavedStateWithout
             ESM4::PackageCondition condition{};
             condition.mFunction = 91; condition.mOperator = ESM4::ConditionOperator::Equal;
             condition.mComparisonValue = raw>0;
-            EXPECT_EQ(world.getOblivionAiService()->evaluateDialogueConditions(
+            EXPECT_EQ(MWMechanics::packageService(world)->evaluateDialogueConditions(
                 f.mActor,world.getPlayerPtr(),std::span(&condition,1)),ESM4::ConditionResult::True);
         }
         auto low = *combat.findActorValues(context.mSelf);
@@ -3241,7 +3241,7 @@ TEST(OblivionEnableParent, LoadedLinksScriptQueriesAndSavedFlagsFollowRootChange
         for (int repeat = 0; repeat < 3; ++repeat)
             MWWorld::scriptHost(world)->call("Disable", {}, {}, root, {});
         check(false);
-        auto& ai = *world.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(world);
         world.getWorldModel().deregisterLiveCellRef(*f.mActor.mRef);
         ASSERT_NE(ai.state(root.mSelf), nullptr);
         const auto before = *ai.state(root.mSelf);
@@ -3523,7 +3523,7 @@ TEST(OblivionQuestGuidance, UsesTheReachableTeleportBetweenDisconnectedPassagesI
         SwitchFixture fixture(false, false, sameCellTeleportRecords(reachesTarget, false, false, {}, 0, -900.f),
             6, false);
         auto& world = fixture.mFixture.mWorld;
-        const auto destination = world.getOblivionAiService()->questDestination(key(0xd03), world.getPlayerPtr());
+        const auto destination = MWMechanics::packageService(world)->questDestination(key(0xd03), world.getPlayerPtr());
         ASSERT_EQ(destination.mNearby.has_value(), reachesTarget);
         if (reachesTarget)
             EXPECT_FLOAT_EQ(destination.mNearby->mPosition.x(), 128.f);
@@ -3539,7 +3539,7 @@ TEST(OblivionQuestGuidance, RoutesThroughALockedDoorWhenThePlayerHasItsKey)
         + sub(ESM::fourCC("FULL"), std::string("Door Key\0", 9)));
     SwitchFixture fixture(true, false, sameCellTeleportRecords(true, true, false, {}, 0xd08) + keyRecord, 9, false);
     auto& world = fixture.mFixture.mWorld;
-    const auto& ai = *world.getOblivionAiService();
+    const auto& ai = *MWMechanics::packageService(world);
     const auto target = key(0xd03);
     EXPECT_FALSE(ai.questDestination(target, world.getPlayerPtr()).mNearby);
 
@@ -3744,7 +3744,7 @@ TEST(OblivionTutorialDoor, SameCellTeleportBridgesComponentsAndRestartsBeforeDoo
         SCOPED_TRACE(reachableExit);
         SwitchFixture f(shifted,false,sameCellTeleportRecords(reachableExit),6);
         auto& world = f.mFixture.mWorld;
-        auto& ai = *world.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(world);
         const auto actor = f.mActor.getCellRef().getFormKey();
         ASSERT_TRUE(ai.addScriptPackage(f.mActor,key(0xd05)));
         world.getWorldModel().deregisterLiveCellRef(*f.mActor.mRef);
@@ -4692,7 +4692,7 @@ TEST(OblivionConversation, FindNpcActionWaitsForResidentLineOfSightAcrossRestore
             + sub(ESM::fourCC("PTDT"),bytes(0u) + bytes(0xa02u) + bytes(200u)));
         SwitchFixture f(shifted,false,conversationRecords() + find,10);
         const auto listener = conversationPartner(f);
-        auto& ai = *f.mFixture.mWorld.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(f.mFixture.mWorld);
         ASSERT_TRUE(ai.addScriptPackage(f.mActor,key(0xd60)));
         auto saved = f.capture();
         auto actor = std::ranges::find(saved.mActorAi,key(0xa00),&ESM4::RuntimeActorAiState::mActor);
@@ -4739,7 +4739,7 @@ TEST(OblivionConversation, ExpiredBaseVisitCompletesOffscreenAcrossRestore)
         SwitchFixture f(unloaded, false, conversationRecords() + find, 10, false);
         const auto listener = conversationPartner(f);
         auto& world = f.mFixture.mWorld;
-        auto& ai = *world.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(world);
         const auto actor = f.mActor.getCellRef().getFormKey();
         const auto clock = world.getTimeManager()->getEpochTimeStamp();
         const ESM4::CalendarInstant now{ clock.mYear, clock.mMonth, clock.mDay, clock.mGameHour };
@@ -4940,7 +4940,7 @@ TEST(OblivionConversation, FindStopsWithinAuthoredRangeBeforeWalkingIntoMovingPa
         f.mActor.getRefData().setPosition(facingPartner);
         position.rot[2] = 0;
         listener.getRefData().setPosition(position);
-        auto& ai = *world.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(world);
         ASSERT_TRUE(ai.addScriptPackage(f.mActor,key(0xd60)));
         auto saved = f.capture();
         auto actor = std::ranges::find(saved.mActorAi,key(0xa00),&ESM4::RuntimeActorAiState::mActor);
@@ -4988,7 +4988,7 @@ TEST(OblivionTutorialDoor, ForeignCellTeleportUsesFloorApproachAndFinishesOnlyAt
     {
         SwitchFixture f(shifted,false,sameCellTeleportRecords(true,true),8);
         auto& world = f.mFixture.mWorld;
-        auto& ai = *world.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(world);
         const auto actor = f.mActor.getCellRef().getFormKey();
         ASSERT_TRUE(ai.addScriptPackage(f.mActor,key(0xd05)));
         world.getWorldModel().deregisterLiveCellRef(*f.mActor.mRef);
@@ -5029,7 +5029,7 @@ TEST(OblivionTutorialDoor, SourcePathgridOpeningRetriesStalledCrossCellTravel)
         source.mLinks = {{0, 2}, {2, 0}, {2, 1}, {1, 2}};
         paths.registerPathgrid(source, key(0xb04));
 
-        auto& ai = *world.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(world);
         const auto actor = f.mActor.getCellRef().getFormKey();
         ASSERT_TRUE(ai.setPathPoint(key(0xd04), 2, false));
         ASSERT_TRUE(ai.addScriptPackage(f.mActor, key(0xd05)));
@@ -5112,7 +5112,7 @@ TEST(OblivionTutorialDoor, DisconnectedOnwardExitDoesNotCreateAnAbstractDoorLoop
             paths.registerPathgrid(goal,key(0xd16));
             ASSERT_FALSE(paths.route({key(0xd04),0},{key(0xd04),2}));
             ASSERT_EQ(bool(paths.route({key(0xd07),0},{key(0xd07),2})),connected);
-            auto& ai = *world.getOblivionAiService();
+            auto& ai = *MWMechanics::packageService(world);
             const auto actor = key(0xa00);
             ASSERT_TRUE(ai.addScriptPackage(f.mActor,key(0xd05)));
             ASSERT_EQ(ai.state(actor)->mCell,key(0xb04));
@@ -5159,7 +5159,7 @@ TEST(OblivionTutorialDoor, AbstractRouteCannotLeaveADisabledOrLockedOnlyExitAcro
             MWClass::ESM4Door::registerSelf();
             SwitchFixture f(shifted, false, sameCellTeleportRecords(true, true), 8, false);
             auto& world = f.mFixture.mWorld;
-            auto& ai = *world.getOblivionAiService();
+            auto& ai = *MWMechanics::packageService(world);
             MWWorld::Ptr door;
             f.mActor.getCell()->forEach([&](const MWWorld::Ptr& candidate) {
                 if (candidate.getCellRef().getFormKey() == key(0xd01)) door = candidate;
@@ -5196,7 +5196,7 @@ TEST(OblivionTutorialDoor, OwnedLockedTeleportRetainsLockAcrossAbstractTransitio
         MWClass::ESM4Door::registerSelf();
         SwitchFixture f(shifted,false,sameCellTeleportRecords(true,true,true),8);
         auto& world = f.mFixture.mWorld;
-        auto& ai = *world.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(world);
         const auto actor = f.mActor.getCellRef().getFormKey();
         ASSERT_TRUE(ai.addScriptPackage(f.mActor,key(0xd05)));
         world.getWorldModel().deregisterLiveCellRef(*f.mActor.mRef);
@@ -5616,7 +5616,7 @@ TEST(OblivionTutorialAction, PackageWaitPersistsAndStopWaitingResumesWithoutRepl
             auto pack = *world.getStore().search<ESM4::AIPackage>(key(0xd60));
             pack.mTargetData.mReferenceKey = ESM::FormKey::dynamic("player", 1);
             world.getStore().getWritable<ESM4::AIPackage>().insertStatic(pack, key(0xd60));
-            auto& ai = *world.getOblivionAiService();
+            auto& ai = *MWMechanics::packageService(world);
             auto& scripts = *MWWorld::scriptHost(world);
             ObScript::RuntimeContext context; context.mSelf = f.mActor.getCellRef().getFormKey();
             const auto command = [&](const char* name, unsigned id) {
@@ -5803,7 +5803,7 @@ TEST(OblivionTutorialAction, FollowCellContextReevaluatesAndRestoredStaleRouteKe
                         pack.mTargetData.mReferenceKey = ESM::FormKey::dynamic("player", 1);
                         store.getWritable<ESM4::AIPackage>().insertStatic(pack, key(id));
                     }
-                    auto& ai = *world.getOblivionAiService();
+                    auto& ai = *MWMechanics::packageService(world);
                     ASSERT_TRUE(ai.evaluatePackage(f.mActor));
                     for (int n = 0; n < 8; ++n) ai.update(f.mActor, .25f, high);
                     ASSERT_EQ(ai.state(f.mActor)->mPackage, key(0xd60));
@@ -5876,7 +5876,7 @@ TEST(OblivionTutorialAction, QuestStageCanReplaceInterruptibleTravelBeforeArriva
         if (!mandatory)
             travel.mPackageFlags = {};
         store.getWritable<ESM4::AIPackage>().insertStatic(travel, key(0xd05));
-        auto& ai = *world.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(world);
         auto& scripts = *MWWorld::scriptHost(world);
         scripts.setStage(key(0xe00), 25);
         ASSERT_TRUE(ai.evaluatePackage(f.mActor));
@@ -5912,7 +5912,7 @@ TEST(OblivionTutorialDoor, UnavailableForeignRouteNeverDrivesTowardInteriorCoord
         MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
         f.mFixture.mEnvironment.setMechanicsManager(mechanics);
         world.initializePhysics(new osg::Group);
-        auto& ai = *world.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(world);
         ASSERT_TRUE(ai.addScriptPackage(f.mActor, key(0xd05)));
         for (int n = 0; n < 8; ++n) ai.update(f.mActor, .25f, true);
         const auto* state = ai.state(f.mActor);
@@ -5988,7 +5988,7 @@ TEST(OblivionTutorialDoor, DoorChainIncludesDirectedExteriorStreetBetweenTelepor
             paths.registerPathgrid(second,key(0xd08));
             paths.registerPathgrid(shop,key(0xd16));
             paths.resolveForeignLinks(1.f);
-            auto& ai = *world.getOblivionAiService();
+            auto& ai = *MWMechanics::packageService(world);
             ASSERT_TRUE(ai.addScriptPackage(f.mActor,key(0xd05)));
             world.getWorldModel().deregisterLiveCellRef(*f.mActor.mRef);
             for (int i=0; i<8 && ai.state(key(0xa00))->mDoor.isNull(); ++i) ai.updateUnloaded(.25f);
@@ -6046,7 +6046,7 @@ TEST(OblivionTutorialDoor, AbstractHandoffRetriesPhysicalStallWithoutReplacingIn
                 }
                 SwitchFixture f(shifted, false, records, locked ? 9 : 8, false);
                 auto& world = f.mFixture.mWorld;
-                auto& ai = *world.getOblivionAiService();
+                auto& ai = *MWMechanics::packageService(world);
                 ASSERT_TRUE(ai.addScriptPackage(f.mActor, key(0xd05)));
                 auto saved = f.capture();
                 auto& row = *std::find_if(saved.mActorAi.begin(), saved.mActorAi.end(),
@@ -6100,7 +6100,7 @@ TEST(OblivionTutorialDoor, OriginalDoorLandingIsValidatedBeforeDeferredResidentP
             MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
             f.mFixture.mEnvironment.setMechanicsManager(mechanics);
             world.initializePhysics(new osg::Group);
-            auto& ai = *world.getOblivionAiService();
+            auto& ai = *MWMechanics::packageService(world);
             ASSERT_TRUE(ai.addScriptPackage(f.mActor, key(0xd05)));
             world.getWorldModel().deregisterLiveCellRef(*f.mActor.mRef);
             for (int n = 0; n < 80 && ai.state(key(0xa00))->mLastTransitionDoor.isNull(); ++n)
@@ -6135,7 +6135,7 @@ TEST(OblivionTutorialAction, UnavailableCombatTargetResetCanBeFollowedByOrdinary
     {
         SCOPED_TRACE(shifted);
         SwitchFixture f(shifted);
-        auto& ai = *f.mFixture.mWorld.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(f.mFixture.mWorld);
         const auto before = *ai.state(f.mActor);
         // The optimized conditional reset used to leave the first route's
         // empty FormKey string with a null data pointer. The next ordinary

@@ -1,7 +1,7 @@
 #include <components/esm3/esmwriter.hpp>
 #include <components/esm3/esmreader.hpp>
 #include <sstream>
-#include "apps/openmw/mwmechanics/oblivionai.hpp"
+#include "games/oblivion/mechanics/oblivionai.hpp"
 #include "apps/openmw/mwclass/misc.hpp"
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadcont.hpp>
@@ -528,7 +528,7 @@ TEST(OblivionOwnership, PackageArrivalUsesAiCellAndChangesOnlyOwnedBoundaryLocks
             static_cast<std::int8_t>(rank), 0, 0, 0});
         world.getStore().getWritable<ESM4::Npc>().insertStatic(native, native.mFormKey);
         if (warm) { EXPECT_TRUE(boundaryDoor(world).getCellRef().isLocked()); }
-        auto& ai = *world.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(world);
         const auto before = world.captureOblivionRuntimeState();
         ai.restore(packageArrivalState(world));
         ai.updateUnloaded(.25f);
@@ -593,7 +593,7 @@ TEST(OblivionOwnership, UnloadedWanderResumesItsRouteAfterGreetingThePlayer)
     actor.mPhase = ESM4::PackagePhase::ReadyForDialogue;
     actor.mBoundary = ESM4::PhaseBoundary::ReadyForDialogue;
     actor.mTarget = state.mPlayer.mReference;
-    auto& ai = *world.getOblivionAiService();
+    auto& ai = *MWMechanics::packageService(world);
     ai.restore(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()));
     ASSERT_NE(ai.state(actor.mActor), nullptr);
     const auto actorRef = ObScript::ReferenceValue{actor.mActor, {}};
@@ -632,7 +632,7 @@ TEST(OblivionOwnership, CurrentLocationWanderDropsOldCellRouteAndHoldsAtZeroRadi
     auto& actor = saved.mActorAi.front();
     actor.mCell = actor.mLastValidCell = key(0xb10);
     actor.mPhase = ESM4::PackagePhase::Wait;
-    auto& ai = *world.getOblivionAiService();
+    auto& ai = *MWMechanics::packageService(world);
     ai.restore(ESM4::RuntimeState::deserializeBinary(saved.serializeBinary()));
     const auto* placed = ai.state(actor.mActor);
     ASSERT_NE(placed, nullptr);
@@ -653,7 +653,7 @@ TEST(OblivionOwnership, PackageDoorEndRelocksOnceAndRestoredWaitDoesNotReplayArr
     auto& world = fixture.mWorld;
     setupPlayer(world);
     installDoorPackage(world);
-    auto& ai = *world.getOblivionAiService();
+    auto& ai = *MWMechanics::packageService(world);
     ai.restore(packageArrivalState(world));
     ai.updateUnloaded(.25f);
     const auto door = boundaryDoor(world);
@@ -687,7 +687,7 @@ TEST(OblivionOwnership, PackageLockUsesInteriorDifficultyAndKeyForReciprocalExte
     auto& world = fixture.mWorld;
     setupPlayer(world);
     installDoorPackage(world, 0xa0); // Lock at location, unlock at end.
-    auto& ai = *world.getOblivionAiService();
+    auto& ai = *MWMechanics::packageService(world);
     ai.restore(packageArrivalState(world));
     ai.updateUnloaded(.25f);
 
@@ -725,7 +725,7 @@ TEST(OblivionOwnership, DeferredPackageLockSurvivesWorldRestoreAndRejectsMalform
     auto& world = fixture.mWorld;
     setupPlayer(world);
     installDoorPackage(world);
-    auto& ai = *world.getOblivionAiService();
+    auto& ai = *MWMechanics::packageService(world);
     ai.restore(packageArrivalState(world));
     ai.updateUnloaded(.25f);
     const auto unregisteredDoor = boundaryDoor(world, false);
@@ -805,7 +805,7 @@ TEST(OblivionOwnership, InterruptibleAmbushReevaluatesChangedConditionsAndReleas
         actor.mPhase = phase;
         actor.mTarget = state.mPlayer.mReference;
         actor.mTargetBase = ESM::FormKey::dynamic("player-base", 1);
-        auto& ai = *world.getOblivionAiService();
+        auto& ai = *MWMechanics::packageService(world);
         ai.restore(state);
         ai.updateUnloaded(.25f);
         EXPECT_EQ(ai.state(key(0xb20))->mPackage, mustComplete ? key(0xb40) : ESM::FormKey{});

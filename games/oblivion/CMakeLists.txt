@@ -20,6 +20,9 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         boot/session.cpp
         input/controls.cpp
         input/controls.hpp
+        mechanics/oblivionai.cpp
+        mechanics/oblivionai.hpp
+        mechanics/questlocations.cpp
         mechanics/actors.cpp
         mechanics/resources.cpp
         mechanics/actors.hpp

@@ -456,9 +456,9 @@ namespace MWWorld
             if (prepared)
                 prepared->mScripts.emplace(std::move(scripts));
         }
-        if (mOblivionAi)
+        if (mActorPackages)
         {
-            auto ai = mOblivionAi->prepareRestore(state, prepared != nullptr);
+            auto ai = static_cast<MWMechanics::OblivionAiService&>(*mActorPackages).prepareRestore(state, prepared != nullptr);
             if (prepared)
                 prepared->mAi.emplace(std::move(ai));
         }
