@@ -1,6 +1,6 @@
 #include "obliviondropplacement.hpp"
 
-#include <apps/openmw/mwclass/esm4npc.hpp>
+#include <games/oblivion/classes/oblivionnpc.hpp>
 #include <apps/openmw/mwclass/esm4creaturedata.hpp>
 #include <components/esm4/loadcrea.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
@@ -35,7 +35,7 @@ namespace MWRender
             return scale ? ESM4::npcPlacementRoot(actor.getRefData().getPosition(), *scale, {}) : std::nullopt;
         }
         if (actor.getType() != ESM::REC_NPC_4) return std::nullopt;
-        const auto* data = dynamic_cast<const MWClass::ESM4NpcCustomData*>(actor.getRefData().getCustomData());
+        const auto* data = dynamic_cast<const MWClass::OblivionNpcCustomData*>(actor.getRefData().getCustomData());
         if (!data) return std::nullopt;
         const auto* placed = actor.getCellRef().getNativeActor();
         const auto* reference = actor.getCellRef().getNativeReference();

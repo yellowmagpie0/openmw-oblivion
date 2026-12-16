@@ -145,7 +145,7 @@
 #include <components/testing/util.hpp>
 
 #include "apps/openmw/mwbase/environment.hpp"
-#include "apps/openmw/mwclass/esm4npc.hpp"
+#include "games/oblivion/classes/oblivionnpc.hpp"
 #include "games/oblivion/scene/oblivionnpcanimation.hpp"
 #include <osgAnimation/Bone>
 #include "apps/openmw/mwclass/npc.hpp"
@@ -201,7 +201,7 @@ namespace
         npc.mData.attribs.strength = 37;
         npc.mAIData = {13, 27, 39, 101, 0, 0, 0, 0};
         store.getWritable<ESM4::Npc>().insertStatic(npc, base);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         ESM4::ActorCharacter reference{};
         reference.mId = {referenceId, 0};
         reference.mFormKey = ESM::FormKey::content("headless.esm", referenceId);
@@ -1466,7 +1466,7 @@ namespace
             race.mAttribMale = {40, 40, 40, 40, 40, 40, 40, 40};
             race.mAttribFemale = race.mAttribMale;
             store.getWritable<ESM4::Race>().insertStatic(race, ESM::FormKey::content("headless.esm", 0x810));
-            MWClass::ESM4Npc::registerSelf();
+            MWClass::OblivionNpc::registerSelf();
             const auto weapon = addEquipmentWeapon(fixture);
             auto base = *store.search<ESM4::Npc>(ESM::FormKey::content("headless.esm", 0x800));
             base.mRace = race.mId;
@@ -5257,7 +5257,7 @@ namespace
         auto npc = *store.search<ESM4::Npc>(base);
         npc.mRace = race.mId;
         store.getWritable<ESM4::Npc>().insertStatic(npc, base);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         auto& model = world.getWorldModel();
         auto& cell = model.getDraftCell();
         auto& service = *world.getOblivionCombatService();
@@ -13847,7 +13847,7 @@ namespace
             base.mId = {0x840, 0}; base.mFormKey = ESM::FormKey::content("headless.esm", 0x840);
             base.mEditorId = "CellClaimNpc";
             store.getWritable<ESM4::Npc>().insertStatic(base, base.mFormKey);
-            MWClass::ESM4Npc::registerSelf();
+            MWClass::OblivionNpc::registerSelf();
             ESM4::ActorCharacter placed{}; placed.mId = {0x841, 0};
             placed.mFormKey = ESM::FormKey::content("headless.esm", 0x841);
             placed.mBaseObj = base.mId; placed.mBaseKey = base.mFormKey;
@@ -14241,7 +14241,7 @@ TEST(OblivionWorldTest, NativeNpcDropPlacementUsesWinningRaceSexAndRejectsColdOr
         EXPECT_FALSE(MWRender::resolveOblivionActorDropPlacement(actor, store)); placed->mBaseObj = baseId;
         MWWorld::ESMStore unrelated;
         EXPECT_FALSE(MWRender::resolveOblivionActorDropPlacement(actor, unrelated));
-        auto* data = dynamic_cast<MWClass::ESM4NpcCustomData*>(actor.getRefData().getCustomData());
+        auto* data = dynamic_cast<MWClass::OblivionNpcCustomData*>(actor.getRefData().getCustomData());
         ASSERT_NE(data, nullptr);
         data->mIsFemale = !female;
         EXPECT_FALSE(MWRender::resolveOblivionActorDropPlacement(actor, store));
@@ -28779,7 +28779,7 @@ namespace
             ESM4::ActorCharacter actor{}; actor.mId = {0x900,0}; actor.mFormKey = mActorKey;
             actor.mBaseObj = base.mId; actor.mBaseKey = base.mFormKey;
             store.getWritable<ESM4::ActorCharacter>().insertStatic(actor,mActorKey);
-            MWClass::ESM4Npc::registerSelf();
+            MWClass::OblivionNpc::registerSelf();
             if (resident)
             {
                 MWWorld::LiveCellRef<ESM4::Npc> live(actor,store.search<ESM4::Npc>(base.mFormKey));

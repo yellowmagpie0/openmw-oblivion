@@ -14,7 +14,7 @@
 
 #include "oblivionworldfixture.hpp"
 #include "apps/openmw/mwclass/npc.hpp"
-#include "apps/openmw/mwclass/esm4npc.hpp"
+#include "games/oblivion/classes/oblivionnpc.hpp"
 #include "apps/openmw/mwmechanics/movement.hpp"
 #include "apps/openmw/mwmechanics/mechanicsmanagerimp.hpp"
 #include "apps/openmw/mwworld/worldmodel.hpp"
@@ -1266,7 +1266,7 @@ TEST(OblivionActorCarryAbilityTest, AppliesAuthoredStrengthOnceWhenAnExistingNpc
     auto& store = world.getStore();
     auto& combat = *world.getOblivionCombatService();
     MWClass::Npc::registerSelf();
-    MWClass::ESM4Npc::registerSelf();
+    MWClass::OblivionNpc::registerSelf();
     world.setupPlayer();
 
     const auto stable = [](unsigned id) { return ESM::FormKey::content("headless.esm", id); };
@@ -1337,7 +1337,7 @@ TEST(OblivionAiTest, CompletedScriptFindOrTravelReleasesTheActorToItsAuthoredPac
     fixture.mEnvironment.setMechanicsManager(mechanics);
     world.initializePhysics(new osg::Group);
     MWClass::Npc::registerSelf();
-    MWClass::ESM4Npc::registerSelf();
+    MWClass::OblivionNpc::registerSelf();
     world.setupPlayer();
 
     const auto stable = [](unsigned id) { return ESM::FormKey::content("headless.esm", id); };
@@ -1440,7 +1440,7 @@ TEST(OblivionAiTest, FindWithoutFixedLocationRoutesToReferenceCell)
     fixture.mEnvironment.setMechanicsManager(mechanics);
     world.initializePhysics(new osg::Group);
     MWClass::Npc::registerSelf();
-    MWClass::ESM4Npc::registerSelf();
+    MWClass::OblivionNpc::registerSelf();
     world.setupPlayer();
     const auto stable = [](unsigned id) { return ESM::FormKey::content("headless.esm", id); };
     for (const unsigned id : {1, 2})
@@ -1510,7 +1510,7 @@ static void checkExteriorWanderDestination(bool holdEditorPosition)
     fixture.mEnvironment.setMechanicsManager(mechanics);
     world.initializePhysics(new osg::Group);
     MWClass::Npc::registerSelf();
-    MWClass::ESM4Npc::registerSelf();
+    MWClass::OblivionNpc::registerSelf();
     world.setupPlayer();
 
     const auto stable = [](unsigned id) { return ESM::FormKey::content("headless.esm", id); };
@@ -1651,7 +1651,7 @@ TEST(OblivionAiTest, PausedEscortKeepsRecipientAtCurrentPositionWithoutAdvancing
         MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
         fixture.mEnvironment.setMechanicsManager(mechanics);
         world.initializePhysics(new osg::Group);
-        MWClass::Npc::registerSelf(); MWClass::ESM4Npc::registerSelf();
+        MWClass::Npc::registerSelf(); MWClass::OblivionNpc::registerSelf();
         world.setupPlayer();
         const auto stable = [](unsigned id) { return ESM::FormKey::content("headless.esm", id); };
         ESM4::Cell cell{}; cell.mId = ESM::RefId(ESM::FormId{1, 0});
@@ -1748,7 +1748,7 @@ TEST(OblivionAiTest, CompletedAuthoredTravelCatchesUpToEscortWithoutReplayingCom
         MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
         fixture.mEnvironment.setMechanicsManager(mechanics);
         world.initializePhysics(new osg::Group);
-        MWClass::Npc::registerSelf(); MWClass::ESM4Npc::registerSelf();
+        MWClass::Npc::registerSelf(); MWClass::OblivionNpc::registerSelf();
         world.setupPlayer();
         const auto stable = [](unsigned id) { return ESM::FormKey::content("headless.esm", id); };
         ESM4::Cell cell{}; cell.mId = ESM::RefId(ESM::FormId{1, 0});

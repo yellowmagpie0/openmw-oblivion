@@ -15,7 +15,7 @@
 #include "apps/openmw/mwworld/player.hpp"
 #include <components/esm3/readerscache.hpp>
 #include "apps/openmw/mwbase/environment.hpp"
-#include "apps/openmw/mwclass/esm4npc.hpp"
+#include "games/oblivion/classes/oblivionnpc.hpp"
 #include "games/oblivion/classes/esm4interactive.hpp"
 #include "apps/openmw/mwworld/livecellref.hpp"
 #include "apps/openmw/mwworld/worldmodel.hpp"
@@ -216,7 +216,7 @@ namespace
         ESM::ReadersCache readers;
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         ESM4::ActorCharacter reference{};
         reference.mFormKey = ESM::FormKey::content("actors.esm", 0x900);
         MWWorld::LiveCellRef<ESM4::Npc> live(reference, mStore.search<ESM4::Npc>(mActorKey));
@@ -989,7 +989,7 @@ namespace
         ESM::ReadersCache readers;
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         ESM4::ActorCharacter reference{};
         reference.mFormKey = ESM::FormKey::content("actors.esm", 0x900);
         reference.mId = {0x900, 3};
@@ -1288,7 +1288,7 @@ namespace
         ESM::ReadersCache readers;
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         ESM4::ActorCharacter reference{};
         reference.mFormKey = ESM::FormKey::content("actors.esm", 0x900);
         reference.mId = {0x900, 3};
@@ -1379,7 +1379,7 @@ namespace
         ESM::ReadersCache readers;
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         ESM4::ActorCharacter reference{};
         reference.mFormKey = ESM::FormKey::content("actors.esm", 0x900);
         reference.mId = {0x900, 3};
@@ -1576,7 +1576,7 @@ namespace
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
         MWClass::Npc::registerSelf();
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         MWWorld::Player player(playerRecord);
         const auto playerPtr = player.getPlayer();
         ESM::NpcState initial{};
@@ -1777,7 +1777,7 @@ namespace
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
         MWClass::Npc::registerSelf();
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         MWWorld::Player player(playerRecord);
         const auto playerPtr = player.getPlayer();
         ESM::NpcState initial{};
@@ -2009,7 +2009,7 @@ namespace
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
         MWClass::Npc::registerSelf();
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         MWWorld::Player player(playerRecord);
         const auto playerPtr = player.getPlayer();
         ESM::NpcState initial{};
@@ -2116,7 +2116,7 @@ namespace
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
         MWClass::Npc::registerSelf();
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         MWWorld::Player player(playerRecord);
         const auto playerPtr = player.getPlayer();
         ESM::NpcState initial{};
@@ -2293,7 +2293,7 @@ namespace
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
         MWClass::Npc::registerSelf();
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         MWWorld::Player player(playerRecord);
         const auto playerPtr = player.getPlayer();
         ESM::NpcState initial{};
@@ -2596,7 +2596,7 @@ namespace
         ESM::ReadersCache readers;
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         ESM4::ActorCharacter reference{};
         reference.mId = {0x900, 3};
         reference.mFormKey = ESM::FormKey::content("actors.esm", 0x900);
@@ -2688,7 +2688,7 @@ namespace
         ESM::ReadersCache readers;
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         ESM4::ActorCharacter reference{};
         reference.mFormKey = ESM::FormKey::content("actors.esm", 0x900);
         reference.mId = {0x900, 3};
@@ -2871,7 +2871,7 @@ namespace
         ESM::ReadersCache readers;
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         MWMechanics::OblivionCombatService service;
         std::array<ESM4::ActorCharacter, 2> refs{};
         std::array<std::unique_ptr<MWWorld::LiveCellRef<ESM4::Npc>>, 2> lives;
@@ -2984,7 +2984,7 @@ namespace
         ESM::ReadersCache readers;
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         auto& cell = model.getDraftCell();
         MWMechanics::OblivionCombatService service;
         std::array<MWWorld::Ptr, 3> ptrs;
@@ -3058,7 +3058,7 @@ namespace
         ESM::ReadersCache readers;
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         std::array<ESM4::ActorCharacter, 4> refs{};
         std::array<std::unique_ptr<MWWorld::LiveCellRef<ESM4::Npc>>, 4> lives;
         std::array<MWWorld::Ptr, 4> ptrs;
@@ -3267,7 +3267,7 @@ namespace
         ESM::ReadersCache readers;
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         ESM4::ActorCharacter ref{};
         ref.mId = {0x900, 3};
         ref.mFormKey = ESM::FormKey::content("actors.esm", 0x900);
@@ -4252,7 +4252,7 @@ namespace
         ESM::ReadersCache readers;
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         ESM4::ActorCharacter reference{};
         reference.mFormKey = ESM::FormKey::content("actors.esm", 0x900);
         reference.mId = {0x900, 3};
@@ -4333,7 +4333,7 @@ namespace
         ESM::ReadersCache readers;
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         ESM4::ActorCharacter reference{};
         reference.mFormKey = ESM::FormKey::content("actors.esm", 0x900);
         reference.mId = {0x900, 3};
@@ -4778,7 +4778,7 @@ namespace
         ESM::ReadersCache readers;
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         ESM4::ActorCharacter reference{};
         reference.mFormKey = ESM::FormKey::content("actors.esm", 0x900);
         reference.mId = {0x900, 3};
@@ -4874,7 +4874,7 @@ namespace
         ESM::ReadersCache readers;
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         ESM4::ActorCharacter reference{};
         reference.mFormKey = ESM::FormKey::content("actors.esm", 0x900);
         reference.mId = {0x900, 3};
@@ -5186,7 +5186,7 @@ namespace
         ESM::ReadersCache readers;
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         ESM4::ActorCharacter reference{};
         reference.mFormKey = ESM::FormKey::content("actors.esm", 0x900);
         reference.mId = {0x900, 3};
@@ -5816,7 +5816,7 @@ namespace
         ESM::ReadersCache readers;
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         ESM4::ActorCharacter reference{};
         reference.mFormKey = ESM::FormKey::content("actors.esm", 0x900);
         reference.mId = {0x900, 3};
@@ -5909,7 +5909,7 @@ namespace
         ESM::ReadersCache readers;
         MWWorld::WorldModel model(mStore, readers);
         environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         ESM4::ActorCharacter reference{};
         reference.mFormKey = ESM::FormKey::content("actors.esm", 0x900);
         reference.mId = {0x900, 3};
@@ -7384,7 +7384,7 @@ namespace
         mStore.getWritable<ESM4::Npc>().insertStatic(mNpc, mActorKey);
         MWBase::Environment environment; environment.setESMStore(mStore);
         ESM::ReadersCache readers; MWWorld::WorldModel model(mStore, readers); environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         ESM4::ActorCharacter reference{};
         reference.mFormKey = ESM::FormKey::content("actors.esm", 0x900);
         reference.mId = {0x900, 3}; reference.mBaseKey = mActorKey;
@@ -7574,7 +7574,7 @@ namespace
         mStore.getWritable<ESM4::Npc>().insertStatic(mNpc, mActorKey);
         MWBase::Environment environment; environment.setESMStore(mStore);
         ESM::ReadersCache readers; MWWorld::WorldModel model(mStore, readers); environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         ESM4::ActorCharacter reference{};
         reference.mFormKey = ESM::FormKey::content("actors.esm", 0x900);
         reference.mId = {0x900, 3}; reference.mBaseKey = mActorKey;
@@ -7651,7 +7651,7 @@ namespace
         mStore.getWritable<ESM4::Npc>().insertStatic(mNpc, mActorKey);
         MWBase::Environment environment; environment.setESMStore(mStore);
         ESM::ReadersCache readers; MWWorld::WorldModel model(mStore, readers); environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         std::array<ESM4::ActorCharacter, 2> refs{};
         std::array<std::unique_ptr<MWWorld::LiveCellRef<ESM4::Npc>>, 2> lives;
         std::array<MWWorld::Ptr, 2> ptrs;
@@ -7789,7 +7789,7 @@ namespace
         mStore.getWritable<ESM4::Npc>().insertStatic(mNpc, mActorKey);
         MWBase::Environment environment; environment.setESMStore(mStore);
         ESM::ReadersCache readers; MWWorld::WorldModel model(mStore, readers); environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         std::array<ESM4::ActorCharacter, 2> refs{};
         std::array<std::unique_ptr<MWWorld::LiveCellRef<ESM4::Npc>>, 2> lives;
         std::array<MWWorld::Ptr, 2> ptrs;
@@ -8278,7 +8278,7 @@ namespace
         mStore.getWritable<ESM4::Npc>().insertStatic(mNpc, mActorKey);
         MWBase::Environment environment; environment.setESMStore(mStore);
         ESM::ReadersCache readers; MWWorld::WorldModel model(mStore, readers); environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         ESM4::ActorCharacter reference{};
         reference.mFormKey = ESM::FormKey::content("actors.esm", 0x900);
         reference.mId = {0x900, 3}; reference.mBaseKey = mActorKey;
@@ -8384,7 +8384,7 @@ namespace
         const auto* record = mStore.insertStatic(playerBase);
         MWBase::Environment environment; environment.setESMStore(mStore);
         ESM::ReadersCache readers; MWWorld::WorldModel model(mStore, readers); environment.setWorldModel(model);
-        MWClass::Npc::registerSelf(); MWClass::ESM4Npc::registerSelf();
+        MWClass::Npc::registerSelf(); MWClass::OblivionNpc::registerSelf();
         MWWorld::Player player(record); const auto playerPtr = player.getPlayer();
         ESM::NpcState initial{}; initial.blank(); playerPtr.getClass().readAdditionalState(playerPtr, initial);
         ESM4::ActorCharacter ref{}; ref.mId = {0x901, 3};
@@ -8494,7 +8494,7 @@ TEST_F(OblivionActorStatsTest, compiledParalysisContinuationOwnsReplacementResis
     mStore.getWritable<ESM4::Creature>().insertStatic(creature, creatureBase);
     MWBase::Environment environment; environment.setESMStore(mStore);
     ESM::ReadersCache readers; MWWorld::WorldModel model(mStore, readers); environment.setWorldModel(model);
-    MWClass::Npc::registerSelf(); MWClass::ESM4Npc::registerSelf(); MWClass::ESM4Creature::registerSelf();
+    MWClass::Npc::registerSelf(); MWClass::OblivionNpc::registerSelf(); MWClass::ESM4Creature::registerSelf();
     MWWorld::Player player(playerRecord); const auto playerPtr = player.getPlayer();
     ESM::NpcState initial{}; initial.blank(); playerPtr.getClass().readAdditionalState(playerPtr, initial);
     std::array<ESM4::ActorCharacter, 2> refs;
@@ -8690,7 +8690,7 @@ TEST_F(OblivionActorStatsTest, compiledParalysisContinuationOwnsReplacementResis
         const auto* playerRecord = mStore.insertStatic(playerBase);
         MWBase::Environment environment; environment.setESMStore(mStore);
         ESM::ReadersCache readers; MWWorld::WorldModel model(mStore, readers); environment.setWorldModel(model);
-        MWClass::ESM4Npc::registerSelf(); MWClass::Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf(); MWClass::Npc::registerSelf();
         ESM4::ActorCharacter reference{}; reference.mFormKey = ESM::FormKey::content("actors.esm", 0x900);
         reference.mId = {0x900, 3}; reference.mBaseKey = mActorKey;
         mStore.getWritable<ESM4::ActorCharacter>().insertStatic(reference, reference.mFormKey);

@@ -11,7 +11,7 @@
 #include "oblivionworldfixture.hpp"
 #include "inventorywindowmanager.hpp"
 
-#include "apps/openmw/mwclass/esm4npc.hpp"
+#include "games/oblivion/classes/oblivionnpc.hpp"
 #include "games/oblivion/classes/esm4interactive.hpp"
 #include <components/esm4/loadrefr.hpp>
 #include "apps/openmw/mwclass/npc.hpp"
@@ -224,7 +224,7 @@ namespace
             auto& world = mFixture.mWorld;
             MWClass::Npc::registerSelf();
             MWClass::Miscellaneous::registerSelf();
-            MWClass::ESM4Npc::registerSelf();
+            MWClass::OblivionNpc::registerSelf();
             world.setupPlayer();
             const auto* base = world.getStore().search<ESM4::Npc>(key(0x800));
             ESM4::Race race{};
@@ -1993,7 +1993,7 @@ namespace
             auto& world = mFixture.mWorld;
             auto& store = world.getStore();
             MWClass::Npc::registerSelf();
-            MWClass::ESM4Npc::registerSelf();
+            MWClass::OblivionNpc::registerSelf();
             MWClass::ESM4Activator::registerSelf();
             world.setupPlayer();
             auto npc = *store.search<ESM4::Npc>(key(0x800));
@@ -3980,7 +3980,7 @@ TEST(OblivionBoundItems, LiveGrantPublishesOwnershipInventoryCacheAndEquipmentOb
                 EXPECT_EQ(state.mVersion, ESM4::CurrentRuntimeStateVersion);
                 EXPECT_EQ(state.mNativeBoundAbilities.at(mActor.getCellRef().getFormKey()).size(), 1u);
                 EXPECT_NO_THROW(state.serializeBinary());
-                EXPECT_EQ(MWClass::ESM4Npc::getEquippedArmor(mActor).size(), 2u);
+                EXPECT_EQ(MWClass::OblivionNpc::getEquippedArmor(mActor).size(), 2u);
             }
         } observer(world, f.mActor);
         inventory.setInvListener(&observer);
@@ -4049,7 +4049,7 @@ TEST(OblivionBoundItems, TerminalDeathRemovesGearButEssentialKnockoutRetainsIt)
             EXPECT_EQ(after[0].mBase, key(0xe10));
             EXPECT_EQ(after[0].mEquippedSlots, 0x3cu);
             EXPECT_TRUE(world.captureOblivionRuntimeState().mNativeBoundAbilities.empty());
-            EXPECT_EQ(MWClass::ESM4Npc::getEquippedArmor(f.mActor).size(), 1u);
+            EXPECT_EQ(MWClass::OblivionNpc::getEquippedArmor(f.mActor).size(), 1u);
             world.updateOblivionBoundEquipment(f.mActor);
             EXPECT_EQ(world.captureOblivionInventory(f.mActor), after);
         }

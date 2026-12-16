@@ -5,8 +5,8 @@
 #include <apps/openmw/mwworld/class.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <games/oblivion/classes/esm4interactive.hpp>
-#include <apps/openmw/mwclass/esm4npc.hpp>
-#include <apps/openmw/mwclass/light4.hpp>
+#include <games/oblivion/classes/oblivionnpc.hpp>
+#include <games/oblivion/classes/oblivionlight.hpp>
 #include <games/oblivion/scene/oblivionragdoll.hpp>
 #include <components/esm4/loadglob.hpp>
 #include "preparedworldservices.hpp"
@@ -397,7 +397,7 @@ namespace MWWorld
             std::optional<CellRef> itemCellRef;
             const auto lightUsage = savedNativeLightUsageTime(mStore, reference);
             std::unique_ptr<CustomData> customData
-                = lightUsage ? MWClass::ESM4Light::prepareRemainingUsageTime(*lightUsage) : nullptr;
+                = lightUsage ? MWClass::OblivionLight::prepareRemainingUsageTime(*lightUsage) : nullptr;
             const auto& itemClass = found->second.getClass();
             const bool physicalDoor = itemClass.getType() == ESM::REC_DOOR4 && !found->second.getCellRef().getTeleport();
             if (physicalDoor)
@@ -892,7 +892,7 @@ namespace MWWorld
                 restoreOblivionActorDrawState(ptr);
                 ptr.getClass().getInventoryStore(ptr).setPtr(ptr);
                 if (ptr.getClass().getType() == ESM::REC_NPC_4)
-                    MWClass::ESM4Npc::refreshNativeEquipment(ptr);
+                    MWClass::OblivionNpc::refreshNativeEquipment(ptr);
             }
             else if (ptr.getType() == ESM::REC_CONT4)
             {

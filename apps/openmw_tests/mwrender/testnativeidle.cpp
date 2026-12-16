@@ -1,7 +1,7 @@
 #include <components/esm4/nativesequencedeactivation.hpp>
 #include "apps/openmw_tests/mwworld/oblivionworldfixture.hpp"
 #include "apps/openmw/mwclass/npc.hpp"
-#include "apps/openmw/mwclass/esm4npc.hpp"
+#include "games/oblivion/classes/oblivionnpc.hpp"
 #include "games/oblivion/mechanics/oblivionnativeidle.hpp"
 #include "apps/openmw/mwworld/worldmodel.hpp"
 #include "apps/openmw/mwworld/cellstore.hpp"
@@ -710,7 +710,7 @@ TEST(NativeIdleWorldResourceTest, WorldSelectedOutsideKfKeepsItsExactIdentityThr
     const auto baseKey = ESM::FormKey::content("headless.esm", 0x800);
     auto base = *store.search<ESM4::Npc>(baseKey); base.mModel = "DoG\\Skeleton.NIF"; base.mRace = race.mId;
     store.getWritable<ESM4::Npc>().insertStatic(base, baseKey);
-    MWClass::ESM4Npc::registerSelf();
+    MWClass::OblivionNpc::registerSelf();
     ESM4::ActorCharacter reference{}; reference.mId = {0x900, 0};
     reference.mFormKey = ESM::FormKey::content("headless.esm", 0x900);
     reference.mBaseObj = base.mId; reference.mBaseKey = baseKey;
@@ -776,7 +776,7 @@ namespace
             const auto baseKey = ESM::FormKey::content("headless.esm", 0x800);
             auto base = *store.search<ESM4::Npc>(baseKey); base.mModel = "DoG\\Skeleton.NIF"; base.mRace = race.mId;
             store.getWritable<ESM4::Npc>().insertStatic(base, baseKey);
-            MWClass::ESM4Npc::registerSelf();
+            MWClass::OblivionNpc::registerSelf();
             ESM4::ActorCharacter reference{}; reference.mId = {0x900, 0};
             reference.mFormKey = ESM::FormKey::content("headless.esm", 0x900);
             reference.mBaseObj = base.mId; reference.mBaseKey = baseKey;

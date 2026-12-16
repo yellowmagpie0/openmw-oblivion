@@ -5,7 +5,7 @@
 #include "apps/openmw/mwworld/worldimp.hpp"
 #include "apps/openmw/mwworld/worldmodel.hpp"
 #include "apps/openmw/mwworld/inventorystore.hpp"
-#include "apps/openmw/mwclass/esm4npc.hpp"
+#include "games/oblivion/classes/oblivionnpc.hpp"
 #include "apps/openmw/mwmechanics/oblivioncombat.hpp"
 #include <games/oblivion/rules/boundequipment.hpp>
 #include <components/esm4/loadmgef.hpp>
@@ -291,7 +291,7 @@ namespace MWWorld
         auto update = ESM4::prepareBoundEquipmentUpdate(inventory, owners, grants, dead);
         if (update.mInventory == inventory && update.mAbilities == owners)
         {
-            MWClass::ESM4Npc::refreshNativeEquipment(actor);
+            MWClass::OblivionNpc::refreshNativeEquipment(actor);
             return;
         }
 
@@ -326,7 +326,7 @@ namespace MWWorld
         reference->mCustomState.swap(custom);
         state.mNativeBoundAbilities.swap(abilities);
         if (initial) mRuntime->mActive.swap(initial);
-        MWClass::ESM4Npc::refreshNativeEquipment(actor);
+        MWClass::OblivionNpc::refreshNativeEquipment(actor);
         actor.getClass().getInventoryStore(actor).notifyPreparedEquipmentChange();
     }
 

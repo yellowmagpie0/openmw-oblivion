@@ -110,6 +110,10 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         classes/items.hpp
         classes/classes.cpp
         classes/classes.hpp
+        classes/oblivionnpc.cpp
+        classes/oblivionnpc.hpp
+        classes/oblivionlight.cpp
+        classes/oblivionlight.hpp
         classes/esm4furniture.cpp
         classes/esm4furniture.hpp
         classes/esm4interactive.cpp

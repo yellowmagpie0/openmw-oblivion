@@ -55,7 +55,7 @@
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/soundmanager.hpp>
-#include <apps/openmw/mwclass/esm4npc.hpp>
+#include <games/oblivion/classes/oblivionnpc.hpp>
 #include <apps/openmw/mwmechanics/weapontype.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
@@ -114,10 +114,10 @@ namespace MWRender
         updateParts();
         refreshAnimationBindings();
         const std::size_t ragdollBones = applyRagdollPose();
-        const ESM4::Race* race = MWClass::ESM4Npc::getRace(mPtr);
+        const ESM4::Race* race = MWClass::OblivionNpc::getRace(mPtr);
         Log(Debug::Info) << "M11 actor assembled: ref=" << mPtr.getCellRef().getRefId() << " race="
                          << (race ? race->mEditorId : std::string("<missing>")) << " sex="
-                         << (MWClass::ESM4Npc::isFemale(mPtr) ? "female" : "male") << " parts=" << mParts.size()
+                         << (MWClass::OblivionNpc::isFemale(mPtr) ? "female" : "male") << " parts=" << mParts.size()
                          << " face_morph_meshes=" << mFaceMorphs.size()
                          << " animation_groups=" << mSupportedAnimations.size() << " ragdoll_bones=" << ragdollBones;
     }
@@ -126,7 +126,7 @@ namespace MWRender
     {
         if (mObjectRoot == nullptr)
             return;
-        const ESM4::Npc* traits = MWClass::ESM4Npc::getTraitsRecord(mPtr);
+        const ESM4::Npc* traits = MWClass::OblivionNpc::getTraitsRecord(mPtr);
         if (traits == nullptr)
             return;
         if (traits->mIsTES4)
@@ -230,7 +230,7 @@ namespace MWRender
         }
         else
         {
-            const ESM4::Npc* traits = MWClass::ESM4Npc::getTraitsRecord(mPtr);
+            const ESM4::Npc* traits = MWClass::OblivionNpc::getTraitsRecord(mPtr);
             if (!traits || !traits->mIsTES4) return;
         }
 
@@ -363,7 +363,7 @@ namespace MWRender
             if (!id) return false;
             const auto* armor = MWBase::Environment::get().getESMStore()->get<ESM4::Armor>().search(*id);
             return armor && (armor->mArmorFlags & ESM4::Armor::TES4_Shield)
-                && chooseTes4EquipmentModel(armor, MWClass::ESM4Npc::isFemale(mPtr)) == mCarriedShieldRecordModel
+                && chooseTes4EquipmentModel(armor, MWClass::OblivionNpc::isFemale(mPtr)) == mCarriedShieldRecordModel
                 && attached.mScene.matchesCurrentScene() && pose.mDropAnchor.matchesCurrentScene();
         }
         catch (...) { return false; }
@@ -1392,10 +1392,10 @@ namespace MWRender
 
     void OblivionNpcAnimation::updatePartsTES4(const ESM4::Npc& traits)
     {
-        const ESM4::Race* race = MWClass::ESM4Npc::getRace(mPtr);
+        const ESM4::Race* race = MWClass::OblivionNpc::getRace(mPtr);
         if (race == nullptr)
             return;
-        bool isFemale = MWClass::ESM4Npc::isFemale(mPtr);
+        bool isFemale = MWClass::OblivionNpc::isFemale(mPtr);
 
         struct Equipment
         {
@@ -1435,9 +1435,9 @@ namespace MWRender
         }
         else
         {
-            for (const ESM4::Armor* armor : MWClass::ESM4Npc::getEquippedArmor(mPtr))
+            for (const ESM4::Armor* armor : MWClass::OblivionNpc::getEquippedArmor(mPtr))
                 equipment.push_back({ chooseTes4EquipmentModel(armor, isFemale), armor->mArmorFlags & 0xffffu, armor });
-            for (const ESM4::Clothing* clothing : MWClass::ESM4Npc::getEquippedClothing(mPtr))
+            for (const ESM4::Clothing* clothing : MWClass::OblivionNpc::getEquippedClothing(mPtr))
                 equipment.push_back(
                     { chooseTes4EquipmentModel(clothing, isFemale), clothing->mClothingFlags & 0xffffu });
         }
@@ -1584,8 +1584,8 @@ namespace MWRender
     {
         const MWWorld::ESMStore* store = MWBase::Environment::get().getESMStore();
 
-        const ESM4::Race* race = MWClass::ESM4Npc::getRace(mPtr);
-        bool isFemale = MWClass::ESM4Npc::isFemale(mPtr);
+        const ESM4::Race* race = MWClass::OblivionNpc::getRace(mPtr);
+        bool isFemale = MWClass::OblivionNpc::isFemale(mPtr);
 
         std::vector<const ESM4::ArmorAddon*> armorAddons;
 
@@ -1609,7 +1609,7 @@ namespace MWRender
             }
         };
 
-        for (const ESM4::Armor* armor : MWClass::ESM4Npc::getEquippedArmor(mPtr))
+        for (const ESM4::Armor* armor : MWClass::OblivionNpc::getEquippedArmor(mPtr))
             findArmorAddons(armor);
         if (!traits.mWornArmor.isZeroOrUnset())
         {

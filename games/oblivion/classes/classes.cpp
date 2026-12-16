@@ -29,8 +29,8 @@
 
 #include <apps/openmw/mwclass/classes.hpp>
 #include <apps/openmw/mwclass/esm4base.hpp>
-#include <apps/openmw/mwclass/esm4npc.hpp>
-#include <apps/openmw/mwclass/light4.hpp>
+#include <games/oblivion/classes/oblivionnpc.hpp>
+#include <games/oblivion/classes/oblivionlight.hpp>
 
 #include "esm4furniture.hpp"
 #include "esm4interactive.hpp"
@@ -56,10 +56,10 @@ namespace Oblivion
         ESM4Takeable<ESM4::Ingredient>::registerSelf();
         ESM4Named<ESM4::ItemMod>::registerSelf();
         ESM4Takeable<ESM4::Key>::registerSelf();
-        ESM4Light::registerSelf();
+        OblivionLight::registerSelf();
         ESM4Takeable<ESM4::MiscItem>::registerSelf();
         ESM4Named<ESM4::MovableStatic>::registerSelf();
-        ESM4Npc::registerSelf();
+        OblivionNpc::registerSelf();
         ESM4Takeable<ESM4::Potion>::registerSelf();
         ESM4Takeable<ESM4::SigilStone>::registerSelf();
         ESM4Takeable<ESM4::SoulGem>::registerSelf();

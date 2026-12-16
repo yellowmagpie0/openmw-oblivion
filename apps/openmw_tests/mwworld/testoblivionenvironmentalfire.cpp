@@ -1,7 +1,7 @@
 #include "oblivionworldfixture.hpp"
 
 #include "games/oblivion/classes/esm4interactive.hpp"
-#include "apps/openmw/mwclass/esm4npc.hpp"
+#include "games/oblivion/classes/oblivionnpc.hpp"
 #include "apps/openmw/mwmechanics/oblivioncombat.hpp"
 #include "apps/openmw/mwworld/oblivionactorstats.hpp"
 #include "games/oblivion/mechanics/oblivioncombatmagic.hpp"
@@ -174,7 +174,7 @@ TEST(OblivionWorldTest, ScriptedImmolationStoresTimedFireOnTheCastingNpc)
     const auto base = ESM::FormKey::content("headless.esm", 0x800);
     const auto caster = ESM::FormKey::content("headless.esm", 0x987);
     const auto spellKey = ESM::FormKey::content("oblivion.esm", 0x94c3e);
-    MWClass::ESM4Npc::registerSelf();
+    MWClass::OblivionNpc::registerSelf();
     ESM4::Race race{};
     race.mId = {0x810, 0};
     race.mAttribMale = {40, 40, 40, 40, 40, 40, 40, 40};

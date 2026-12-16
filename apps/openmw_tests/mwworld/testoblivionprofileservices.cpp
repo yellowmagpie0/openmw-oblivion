@@ -13,7 +13,7 @@
 #include "apps/openmw/mwclass/npc.hpp"
 #include "apps/openmw/mwclass/clothing.hpp"
 #include "apps/openmw/mwclass/armor.hpp"
-#include "apps/openmw/mwclass/esm4npc.hpp"
+#include "games/oblivion/classes/oblivionnpc.hpp"
 #include "apps/openmw/mwworld/inventorystore.hpp"
 #include "apps/openmw/mwworld/worldmodel.hpp"
 
@@ -58,7 +58,7 @@ namespace
 
     TEST(OblivionProfileServicesTest, NativeMerchantServicesHonorArmorFlag)
     {
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         ESM4::Npc merchant{};
         merchant.mIsTES4 = true;
         ESM4::ActorCharacter placed{};

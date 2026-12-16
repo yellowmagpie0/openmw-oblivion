@@ -1,6 +1,6 @@
 #include <apps/components_tests/esm4/crimefixture.hpp>
 
-#include <apps/openmw/mwclass/esm4npc.hpp>
+#include <games/oblivion/classes/oblivionnpc.hpp>
 #include <apps/openmw/mwworld/livecellref.hpp>
 #include <components/esm4/projectilerules.hpp>
 #include <limits>
@@ -1102,7 +1102,7 @@ TEST(OblivionCombatService, BowDrawIdentityCannotCommitAMeleeResourceTransaction
     const auto id = service.beginBowDraw(actor, preparedBow());
     ESM4::Npc base{}; ESM4::ActorCharacter reference{};
     reference.mFormKey = actor; reference.mBaseKey = state.mNativeActorValues[0].mBase;
-    MWClass::ESM4Npc::registerSelf();
+    MWClass::OblivionNpc::registerSelf();
     MWWorld::LiveCellRef<ESM4::Npc> live(reference, &base);
     const MWWorld::Ptr ptr(&live, nullptr);
     service.capture(state); const auto before = state.serializeBinary();

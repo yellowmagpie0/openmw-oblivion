@@ -1,7 +1,7 @@
 #include "oblivionworldfixture.hpp"
 
 #include "games/oblivion/classes/esm4interactive.hpp"
-#include "apps/openmw/mwclass/esm4npc.hpp"
+#include "games/oblivion/classes/oblivionnpc.hpp"
 #include "apps/openmw/mwclass/npc.hpp"
 #include "apps/openmw/mwmechanics/creaturestats.hpp"
 #include "apps/openmw/mwmechanics/oblivioncombat.hpp"
@@ -66,7 +66,7 @@ namespace
         auto& cell = world.getWorldModel().getDraftCell();
         if (kind == Kind::Npc)
         {
-            MWClass::ESM4Npc::registerSelf();
+            MWClass::OblivionNpc::registerSelf();
             ESM4::Race race{};
             race.mId = {0x810, 0};
             race.mAttribMale = {40, 40, 40, 40, 40, 40, 40, 40};

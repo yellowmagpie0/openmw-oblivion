@@ -19,7 +19,7 @@
 #include "apps/openmw/mwworld/oblivionownership.hpp"
 #include <components/esm4/loadachr.hpp>
 #include "apps/openmw/mwclass/npc.hpp"
-#include "apps/openmw/mwclass/esm4npc.hpp"
+#include "games/oblivion/classes/oblivionnpc.hpp"
 #include "games/oblivion/classes/esm4interactive.hpp"
 #include "apps/openmw/mwworld/cellstore.hpp"
 #include "games/oblivion/scripts/oblivionscriptmanager.hpp"
@@ -74,7 +74,7 @@ namespace
     void setupPlayer(MWWorld::World& world)
     {
         MWClass::Npc::registerSelf();
-        MWClass::ESM4Npc::registerSelf();
+        MWClass::OblivionNpc::registerSelf();
         MWClass::ESM4Door::registerSelf();
         world.setupPlayer();
         ESM::FormKeyResolver resolver(world.getContentFiles());

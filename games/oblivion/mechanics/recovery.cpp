@@ -1,4 +1,4 @@
-#include <apps/openmw/mwclass/esm4npc.hpp>
+#include <games/oblivion/classes/oblivionnpc.hpp>
 #include <apps/openmw/mwworld/datetimemanager.hpp>
 #include "oblivionai.hpp"
 #include "../scripts/oblivionscriptmanager.hpp"
@@ -280,7 +280,7 @@ namespace MWWorld
         }
         else if (actor.getType() == ESM::REC_NPC_4)
         {
-            const auto* base = MWClass::ESM4Npc::getTraitsRecord(actor);
+            const auto* base = MWClass::OblivionNpc::getTraitsRecord(actor);
             if (!base || !base->mIsTES4) throw std::invalid_argument("native GetUp NPC traits are unavailable");
             model = base->mModel.getOriginal();
         }
