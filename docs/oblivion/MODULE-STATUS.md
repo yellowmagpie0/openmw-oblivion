@@ -30,23 +30,38 @@ without losing a running game. Check a busy scene for frame regressions.
   `-DOPENMW_WITH_OBLIVION=OFF -DBUILD_OPENMW_TESTS=OFF -DBUILD_COMPONENTS_TESTS=OFF`
   to omit the optional libraries entirely. Both full test targets still
   exercise the combined game paths when enabled.
+- The session connects the game journal and lock dialog before UI creation.
+  The window manager supplies modal rendering and retains each runtime's
+  journal. The module handles tracked quest records, objective routing,
+  incoming hotkey resources and inventory reconciliation. Shared windows,
+  item frames and shortcut menus are covered by the dependency test.
 
 ## Local evidence
 
-Under `build/oblivion-compat/module-boundary/`, `phase-tests.log` records 64
-script and clock tests at `beb0afe62d`. That build passed Balmora quickload
-and a Shivering Isles ending load, save and live-state comparison in
-`mw-before-state-02` and `si-before-state-02`. A provisional standalone
-link using `143556c476` engine objects and the new default factory passed
-`mw-default-02` and `mw-default-magic-01`. The latter saved health rising
-from 25 to 86.4 and magicka falling from 100 to 87. These are intermediate
-checks. Repeat after integration.
+Paths below are relative to `build/oblivion-compat/module-boundary/`.
+
+| Revision | Checks | Evidence |
+| --- | --- | --- |
+| `143556c476` | 2,474 engine tests, two cold ending loads | `manager-01/`, `si-manager-check.log` |
+| `c29823cbc1` | 3,373 components, 2,474 engine tests with unchanged inventory, 654 Python tests, 1,163 ESM4 sanitizer tests | `snap-01/`, `python-01/`, `sanitize-01/` |
+| `c29823cbc1` | 14 Morrowind integration tests, healing and casting cost, truncated save refusal followed by successful save and reload | `mw-snap-integration-01/`, `mw-snap-health-01.log`, `mw-recover-01/` |
+| `c29823cbc1` | Track Deliver the Amulet at Niben Bay, restart, compare saved state to live, cancel the level 99 lock and keep ten picks | `snap-course-01-{quest,lock}-verification.log` |
+
+Use the Shivering Isles checkpoints ending 623 and doorstep 337 from
+[the campaign](SHIVERING-ISLES-PLAYTHROUGH.md). Supply the original observer
+scripts as `observer_data` and a private copy of each save as `input_save`.
+Run `oblivion_isles_track_quest.json`, then `oblivion_isles_save_roundtrip.json`
+with the resulting quicksave. Pass the original checkpoint and both run
+directories to `scripts/verify_isles_roundtrip.py --tracked-quest content:oblivion.esm:01e724`.
+For `oblivion_isles_lock_cancel.json` use `--lock-cancel` and the doorstep
+checkpoint. The verifier checks process identity, input hashes and the
+decoded output against the observed live state.
 
 ## Next
 
-Rebuild both configurations and exercise the new snapshot exchange and
-script batch. Migrate the remaining script host and runtime ownership,
-actor loops, scene, controls, audio, dialogue, Lua and component rules.
-Keep each extraction paired with removal of its base caller. The standalone
-link alone cannot detect game logic still compiled into shared sources.
-Full suites, performance and final gameplay gates remain open.
+Repeat the linked checks after the UI extraction. Two inventory hotkey tests
+passed in isolation in `focused-hotkey-01.log`. The concrete world still
+owns snapshots and game services. The script host, actor loops, scene,
+controls, audio, dialogue, Lua and component rules retain game dependencies.
+The standalone link cannot detect game logic still compiled into shared
+sources. Keep each extraction paired with removal of its base caller.

@@ -128,7 +128,7 @@ for (auto&amp; actor : activeActors)
 <li><b>Extract one phase at a time.</b> Start with ObScript, then actors, physics and presentation. Delete each old branch and getter as its last caller moves. Compare frame traces, gameplay and busy-scene timings against this fork.</li>
 </ol>
 <div class="box blue"><b>Merge gate.</b> Build and test base alone with the module absent. Check include and link dependencies in CI. Run both games in the combined build. Keep reusable fixes and small interface changes in separate commits so a rebase can replay them first. Shared interface changes still require adapter review.</div>
-<footer><span>Proposed design · no runtime changes</span><span>Local fork only</span></footer>
+<footer><span><a href="MODULE-STATUS.md">Implementation status and checks</a></span><span>Local fork only</span></footer>
 </article>
 </main>
 </html>
