@@ -1,3 +1,4 @@
+#include "../mechanics/brewing.hpp"
 #include "items.hpp"
 
 #include <apps/openmw/mwclass/itemrules.hpp>
@@ -78,7 +79,7 @@ namespace Oblivion
 
     const MWClass::ItemRules& itemRules()
     {
-        static constexpr MWClass::ItemRules rules{
+        static const MWClass::ItemRules rules{
             .mWeight = weight,
             .mUse = useItem,
             .mText = describe,
@@ -86,6 +87,7 @@ namespace Oblivion
                 return MWWorld::isOblivionWelkyndItem(currentWorld(), item);
             },
             .mIngredient = MWWorld::describeOblivionIngredient,
+            .mBrewing = &brewingRules(),
             .mRequireIngredientEffect = false,
             .mFallbackLabels = true,
         };

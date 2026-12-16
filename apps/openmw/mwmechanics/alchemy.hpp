@@ -15,6 +15,7 @@ namespace ESM
 namespace MWMechanics
 {
     struct EffectKey;
+    struct Recipe;
 
     /// \brief Potion creation via alchemy skill
     class Alchemy
@@ -50,8 +51,7 @@ namespace MWMechanics
         int mValue;
         std::string mPotionName;
 
-        bool isOblivion() const;
-        bool supportsOblivionPoison() const;
+        const Recipe* recipe() const;
 
         void applyTools(int flags, float& value) const;
 
@@ -67,7 +67,7 @@ namespace MWMechanics
         ///< Remove selected ingredients from alchemist's inventory, cleanup selected ingredients and
         /// update effect list accordingly.
 
-        void addPotion(const std::string& name);
+        void addPotion(const std::string& name, const Recipe* match = nullptr);
         ///< Add a potion to the alchemist's inventory.
 
         void increaseSkill();
@@ -133,7 +133,7 @@ namespace MWMechanics
         std::string suggestPotionName();
         ///< Suggest a name for the potion, based on the current effects
 
-        std::string oblivionPotionDescription() const;
+        std::string recipeDescription() const;
 
         Result create(const std::string& name, int& count);
         ///< Try to create potions from the ingredients, place them in the inventory of the alchemist and

@@ -15,8 +15,6 @@
 #include <components/esm3/loadgmst.hpp>
 #include <components/esm3/loadmgef.hpp>
 #include <components/esm3/loadskil.hpp>
-#include <components/esm4/alchemy.hpp>
-#include <components/esm4/loadingr.hpp>
 
 #include "../mwbase/environment.hpp"
 #include "../mwbase/world.hpp"
@@ -24,12 +22,11 @@
 #include "../mwworld/class.hpp"
 #include "../mwworld/containerstore.hpp"
 #include "../mwworld/esmstore.hpp"
-#include "../mwworld/worldimp.hpp"
 #include "../mwclass/itemrules.hpp"
 
 #include "creaturestats.hpp"
 #include "magiceffects.hpp"
-#include "oblivioncombat.hpp"
+#include "brewingrules.hpp"
 
 namespace
 {
@@ -61,42 +58,18 @@ MWMechanics::Alchemy::Alchemy()
 {
 }
 
-bool MWMechanics::Alchemy::isOblivion() const
+const MWMechanics::Recipe* MWMechanics::Alchemy::recipe() const
 {
-    return MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion;
-}
-
-bool MWMechanics::Alchemy::supportsOblivionPoison() const
-{
-    auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
-    auto* combat = world ? world->getOblivionCombatService() : nullptr;
-    if (!combat || mAlchemist != world->getPlayerPtr() || countIngredients() != 2
-        || mTools.size() != 4 || mTools[ESM::Apparatus::MortarPestle].isEmpty())
-        return false;
-    for (size_t i = 0; i < mTools.size(); ++i)
-        if (i != ESM::Apparatus::MortarPestle && !mTools[i].isEmpty())
-            return false;
-    const auto* mortar = mTools[ESM::Apparatus::MortarPestle].get<ESM::Apparatus>()->mBase;
-    if (!ESM4::NoviceAlchemyPoison::supports(combat->getPlayerValue(19), combat->getPlayerValue(1),
-            combat->getPlayerValue(7), mortar->mData.mQuality))
-        return false;
-    for (const auto& item : mIngredients)
-    {
-        if (item.isEmpty()) continue;
-        const auto* ingredient = world->getStore().get<ESM4::Ingredient>().search(item.getCellRef().getRefId());
-        if (!ingredient || item.getCellRef().getCount() < 1 || ingredient->mEffects.empty()) return false;
-        const auto& effect = ingredient->mEffects.front();
-        if (effect.mId != ESM::fourCC("DGHE") || effect.mActorValue != 8 || effect.mScriptEffect)
-            return false;
-    }
-    return true;
+    const auto* rules = MWClass::itemRules().mBrewing;
+    return rules ? rules->mMatch(mAlchemist, mTools, mIngredients, countIngredients()) : nullptr;
 }
 
 std::vector<MWMechanics::EffectKey> MWMechanics::Alchemy::listEffects() const
 {
-    if (isOblivion())
+    if (MWClass::itemRules().mBrewing)
     {
-        if (supportsOblivionPoison()) return { EffectKey(ESM::MagicEffect::DamageHealth) };
+        if (const auto* match = recipe())
+            return { EffectKey(match->mEffect.mEffectID) };
         return {};
     }
     // We care about the order of these effects as each effect can affect the next when applied.
@@ -191,17 +164,13 @@ void MWMechanics::Alchemy::updateEffects()
     mEffects.clear();
     mValue = 0;
 
-    if (isOblivion())
+    if (MWClass::itemRules().mBrewing)
     {
-        if (!supportsOblivionPoison()) return;
-        ESM::ENAMstruct effect;
-        effect.mEffectID = ESM::MagicEffect::DamageHealth;
-        effect.mRange = 0;
-        effect.mArea = 0;
-        effect.mDuration = ESM4::NoviceAlchemyPoison::Duration;
-        effect.mMagnMin = effect.mMagnMax = ESM4::NoviceAlchemyPoison::Magnitude;
-        mEffects.push_back(effect);
-        mValue = ESM4::NoviceAlchemyPoison::Value;
+        if (const auto* match = recipe())
+        {
+            mEffects.push_back(match->mEffect);
+            mValue = match->mValue;
+        }
         return;
     }
 
@@ -350,7 +319,7 @@ void MWMechanics::Alchemy::removeIngredients()
     updateEffects();
 }
 
-void MWMechanics::Alchemy::addPotion(const std::string& name)
+void MWMechanics::Alchemy::addPotion(const std::string& name, const Recipe* match)
 {
     ESM::Potion newRecord;
 
@@ -369,28 +338,21 @@ void MWMechanics::Alchemy::addPotion(const std::string& name)
 
     newRecord.mName = name;
 
-    if (isOblivion())
+    if (match)
+        match->mConfigure(newRecord);
+    else
     {
-        newRecord.mData.mFlags = ESM::Potion::OblivionPoison;
-        newRecord.mModel = "Clutter/Potions/PotionPoison.nif";
-        newRecord.mIcon = "Clutter/Potions/IconPotionPoison01.dds";
-        newRecord.mEffects.populate(mEffects);
-        const ESM::Potion* record = getRecord(newRecord);
-        if (!record) record = MWBase::Environment::get().getESMStore()->insert(newRecord);
-        mAlchemist.getClass().getContainerStore(mAlchemist).add(record->mId, 1);
-        return;
+        auto& prng = MWBase::Environment::get().getWorld()->getPrng();
+        int index = Misc::Rng::rollDice(6, prng);
+        assert(index >= 0 && index < 6);
+
+        constexpr std::string_view meshes[] = { "standard", "bargain", "cheap", "fresh", "exclusive", "quality" };
+
+        const std::string_view mesh = meshes[index];
+
+        newRecord.mModel = std::format("m\\misc_potion_{}_01.nif", mesh);
+        newRecord.mIcon = std::format("m\\tx_potion_{}_01.dds", mesh);
     }
-
-    auto& prng = MWBase::Environment::get().getWorld()->getPrng();
-    int index = Misc::Rng::rollDice(6, prng);
-    assert(index >= 0 && index < 6);
-
-    constexpr std::string_view meshes[] = { "standard", "bargain", "cheap", "fresh", "exclusive", "quality" };
-
-    const std::string_view mesh = meshes[index];
-
-    newRecord.mModel = std::format("m\\misc_potion_{}_01.nif", mesh);
-    newRecord.mIcon = std::format("m\\tx_potion_{}_01.dds", mesh);
 
     newRecord.mEffects.populate(mEffects);
 
@@ -403,10 +365,9 @@ void MWMechanics::Alchemy::addPotion(const std::string& name)
 
 void MWMechanics::Alchemy::increaseSkill()
 {
-    if (isOblivion())
+    if (const auto* rules = MWClass::itemRules().mBrewing)
     {
-        auto& world = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
-        world.useOblivionPlayerSkill(19, 0);
+        rules->mTrain();
         return;
     }
     mAlchemist.getClass().skillUsageSucceeded(mAlchemist, ESM::Skill::Alchemy, ESM::Skill::Alchemy_CreatePotion);
@@ -590,8 +551,8 @@ MWMechanics::Alchemy::TEffectsIterator MWMechanics::Alchemy::endEffects() const
 
 bool MWMechanics::Alchemy::knownEffect(size_t potionEffectIndex, const MWWorld::Ptr& npc)
 {
-    if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-        return potionEffectIndex == 0;
+    if (const auto* rules = MWClass::itemRules().mBrewing)
+        return rules->mKnown(potionEffectIndex);
     float alchemySkill = npc.getClass().getSkill(npc, ESM::Skill::Alchemy);
     static const float fWortChanceValue
         = MWBase::Environment::get().getESMStore()->get<ESM::GameSetting>().find("fWortChanceValue")->mValue.getFloat();
@@ -623,7 +584,7 @@ MWMechanics::Alchemy::Result MWMechanics::Alchemy::create(const std::string& nam
     setPotionName(name);
     Result readyStatus = getReadyStatus();
 
-    if (readyStatus == Result_NoEffects && !isOblivion())
+    if (readyStatus == Result_NoEffects && !MWClass::itemRules().mBrewing)
         removeIngredients();
 
     if (readyStatus != Result_Success)
@@ -648,12 +609,11 @@ MWMechanics::Alchemy::Result MWMechanics::Alchemy::create(const std::string& nam
 
 MWMechanics::Alchemy::Result MWMechanics::Alchemy::createSingle()
 {
-    // Native brewing succeeds for a valid known recipe; TES3's random failure
-    // and legacy GMST potency rules do not apply to this profile.
-    if (isOblivion())
+    if (MWClass::itemRules().mBrewing)
     {
-        if (!supportsOblivionPoison()) return Result_NoEffects;
-        addPotion(mPotionName);
+        const auto* match = recipe();
+        if (!match) return Result_NoEffects;
+        addPotion(mPotionName, match);
         removeIngredients();
         increaseSkill();
         return Result_Success;
@@ -686,16 +646,15 @@ std::string MWMechanics::Alchemy::suggestPotionName()
     if (effects.empty())
         return {};
 
-    if (isOblivion()) return "Damage Health";
+    if (const auto* match = recipe()) return match->mName;
 
     return effects.begin()->toString();
 }
 
-std::string MWMechanics::Alchemy::oblivionPotionDescription() const
+std::string MWMechanics::Alchemy::recipeDescription() const
 {
-    if (!isOblivion() || !supportsOblivionPoison()) return {};
-    return std::format("Damage Health {} pt for {}s", ESM4::NoviceAlchemyPoison::Magnitude,
-        ESM4::NoviceAlchemyPoison::Duration);
+    const auto* match = recipe();
+    return match ? match->mDescription : std::string{};
 }
 
 std::vector<std::string> MWMechanics::Alchemy::effectsDescription(

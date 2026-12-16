@@ -8,6 +8,7 @@
 #include <optional>
 #include <string>
 
+namespace MWMechanics { struct BrewingRules; }
 namespace MWWorld { class Action; class ConstPtr; }
 
 namespace MWClass
@@ -21,6 +22,7 @@ namespace MWClass
         std::optional<std::string> (*mText)(const MWWorld::ConstPtr&, float, int) = nullptr;
         bool (*mUseInterfaceLabels)(const MWWorld::ConstPtr&) = nullptr;
         std::string (*mIngredient)(MWBase::World&, const MWWorld::ConstPtr&) = nullptr;
+        const MWMechanics::BrewingRules* mBrewing = nullptr;
         bool mRequireIngredientEffect = true;
         bool mFallbackLabels = false;
     };

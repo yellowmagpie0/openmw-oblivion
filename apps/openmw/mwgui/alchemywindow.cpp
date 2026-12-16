@@ -1,3 +1,5 @@
+#include "../mwclass/itemrules.hpp"
+#include "../mwmechanics/brewingrules.hpp"
 #include "alchemywindow.hpp"
 
 #include <MyGUI_Button.h>
@@ -131,28 +133,8 @@ namespace MWGui
         MWMechanics::Alchemy::Result result = mAlchemy->create(mNameEdit->getCaption(), count);
         MWBase::WindowManager* winMgr = MWBase::Environment::get().getWindowManager();
 
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-        {
-            switch (result)
-            {
-                case MWMechanics::Alchemy::Result_Success:
-                    winMgr->messageBox("Poison created.");
-                    break;
-                case MWMechanics::Alchemy::Result_NoName:
-                    winMgr->messageBox("Enter a name for the poison.");
-                    break;
-                case MWMechanics::Alchemy::Result_NoMortarAndPestle:
-                    winMgr->messageBox("You need a mortar and pestle.");
-                    break;
-                case MWMechanics::Alchemy::Result_LessThanTwoIngredients:
-                    winMgr->messageBox("Select two ingredients.");
-                    break;
-                case MWMechanics::Alchemy::Result_NoEffects:
-                case MWMechanics::Alchemy::Result_RandomFailure:
-                    winMgr->messageBox("Those ingredients cannot currently be brewed together.");
-                    break;
-            }
-        }
+        if (const auto* rules = MWClass::itemRules().mBrewing)
+            winMgr->messageBox(rules->mMessage(result));
         else
         {
             switch (result)
@@ -480,14 +462,14 @@ namespace MWGui
         mItemView->update();
 
         std::vector<MWMechanics::EffectKey> effectIds = mAlchemy->listEffects();
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (MWClass::itemRules().mBrewing)
         {
             while (mEffectsBox->getChildCount())
                 MyGUI::Gui::getInstance().destroyWidget(mEffectsBox->getChildAt(0));
             auto* description = mEffectsBox->createWidget<MyGUI::TextBox>("SandText",
                 MyGUI::IntCoord(4, 4, mEffectsBox->getWidth() - 8, mEffectsBox->getHeight() - 8),
                 MyGUI::Align::Stretch);
-            description->setCaption(mAlchemy->oblivionPotionDescription());
+            description->setCaption(mAlchemy->recipeDescription());
             return;
         }
         Widgets::SpellEffectList list;

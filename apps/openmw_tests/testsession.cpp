@@ -157,6 +157,7 @@ TEST(GameSession, PlayerViewsAndItemRulesAreSelectedWithContent)
     EXPECT_NE(items.mText, nullptr);
     EXPECT_NE(items.mUse, nullptr);
     EXPECT_NE(items.mWeight, nullptr);
+    EXPECT_NE(items.mBrewing, nullptr);
     EXPECT_FALSE(items.mRequireIngredientEffect);
     EXPECT_TRUE(MWClass::ItemRules{}.mRequireIngredientEffect);
 }

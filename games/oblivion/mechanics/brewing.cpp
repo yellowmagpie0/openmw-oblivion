@@ -1,0 +1,98 @@
+#include "brewing.hpp"
+
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwmechanics/brewingrules.hpp>
+#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
+#include <components/esm3/loadappa.hpp>
+#include <components/esm3/loadmgef.hpp>
+#include <components/esm4/alchemy.hpp>
+#include <components/esm4/loadingr.hpp>
+
+#include <format>
+
+namespace Oblivion
+{
+    namespace
+    {
+        using MWMechanics::Alchemy;
+        using MWMechanics::Recipe;
+
+        const Recipe* match(const MWWorld::Ptr& actor, const Alchemy::TToolsContainer& tools,
+            const Alchemy::TIngredientsContainer& ingredients, int count)
+        {
+            auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
+            auto* combat = world ? world->getOblivionCombatService() : nullptr;
+            if (!combat || actor != world->getPlayerPtr() || count != 2
+                || tools.size() != 4 || tools[ESM::Apparatus::MortarPestle].isEmpty())
+                return nullptr;
+            for (size_t i = 0; i < tools.size(); ++i)
+                if (i != ESM::Apparatus::MortarPestle && !tools[i].isEmpty())
+                    return nullptr;
+            const auto* mortar = tools[ESM::Apparatus::MortarPestle].get<ESM::Apparatus>()->mBase;
+            if (!ESM4::NoviceAlchemyPoison::supports(combat->getPlayerValue(19), combat->getPlayerValue(1),
+                    combat->getPlayerValue(7), mortar->mData.mQuality))
+                return nullptr;
+            for (const auto& item : ingredients)
+            {
+                if (item.isEmpty()) continue;
+                const auto* ingredient = world->getStore().get<ESM4::Ingredient>().search(item.getCellRef().getRefId());
+                if (!ingredient || item.getCellRef().getCount() < 1 || ingredient->mEffects.empty()) return nullptr;
+                const auto& effect = ingredient->mEffects.front();
+                if (effect.mId != ESM::fourCC("DGHE") || effect.mActorValue != 8 || effect.mScriptEffect)
+                    return nullptr;
+            }
+
+            static const Recipe poison = [] {
+                Recipe result{};
+                auto& effect = result.mEffect;
+                effect.mEffectID = ESM::MagicEffect::DamageHealth;
+                effect.mDuration = ESM4::NoviceAlchemyPoison::Duration;
+                effect.mMagnMin = effect.mMagnMax = ESM4::NoviceAlchemyPoison::Magnitude;
+                result.mValue = ESM4::NoviceAlchemyPoison::Value;
+                result.mName = "Damage Health";
+                result.mDescription = std::format("Damage Health {} pt for {}s", effect.mMagnMin, effect.mDuration);
+                result.mConfigure = [](ESM::Potion& potion) {
+                    potion.mData.mFlags = ESM::Potion::OblivionPoison;
+                    potion.mModel = "Clutter/Potions/PotionPoison.nif";
+                    potion.mIcon = "Clutter/Potions/IconPotionPoison01.dds";
+                };
+                return result;
+            }();
+            return &poison;
+        }
+
+        std::string message(Alchemy::Result result)
+        {
+            switch (result)
+            {
+                case MWMechanics::Alchemy::Result_Success:
+                    return "Poison created.";
+                case MWMechanics::Alchemy::Result_NoName:
+                    return "Enter a name for the poison.";
+                case MWMechanics::Alchemy::Result_NoMortarAndPestle:
+                    return "You need a mortar and pestle.";
+                case MWMechanics::Alchemy::Result_LessThanTwoIngredients:
+                    return "Select two ingredients.";
+                case MWMechanics::Alchemy::Result_NoEffects:
+                case MWMechanics::Alchemy::Result_RandomFailure:
+                    return "Those ingredients cannot currently be brewed together.";
+            }
+            return {};
+        }
+    }
+
+    const MWMechanics::BrewingRules& brewingRules()
+    {
+        static constexpr MWMechanics::BrewingRules rules{
+            match,
+            [] {
+                auto& world = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
+                world.useOblivionPlayerSkill(19, 0);
+            },
+            [](size_t index) { return index == 0; },
+            message,
+        };
+        return rules;
+    }
+}
