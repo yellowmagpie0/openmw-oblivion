@@ -1,3 +1,4 @@
+#include "quickkeys.hpp"
 #include "statemanager.hpp"
 
 #include "nativeloadtransaction.hpp"
@@ -113,9 +114,7 @@ namespace Oblivion
                     preparedProjectiles = world.prepareProjectiles(projectiles, bolts, incoming);
                 }, [&](const ESM::RefId& cell, ESM::FogState fog) {
                     preparedFog.emplace(cell, std::make_unique<ESM::FogState>(std::move(fog)));
-                }, [&](const ESM::QuickKeys& keys, const MWWorld::ESMStore& incoming, const ESM4::RuntimeState* native) {
-                    MWBase::Environment::get().getWindowManager()->prepareQuickKeys(keys, incoming, native);
-                }, [&](ESM::ObjectState& owner, const MWWorld::ESMStore& incoming, const ESM4::RuntimeState* native) {
+                }, prepareQuickKeys, [&](ESM::ObjectState& owner, const MWWorld::ESMStore& incoming, const ESM4::RuntimeState* native) {
                     if (owner.mRef.mRefID != "Player" && !reader.applyContentFileMapping(owner.mRef.mRefNum))
                         return; // Same removed-owner path as CellStore.
                     auto& model = *MWBase::Environment::get().getWorldModel();

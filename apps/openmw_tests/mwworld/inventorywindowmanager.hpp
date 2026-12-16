@@ -121,7 +121,6 @@ namespace TestingOpenMW
         void write(ESM::ESMWriter&, Loading::Listener&) override { throw std::logic_error("Unexpected WindowManager::write call"); }
         void readRecord(ESM::ESMReader&, uint32_t) override { throw std::logic_error("Unexpected WindowManager::readRecord call"); }
         std::function<void()> prepareGlobalMap(const ESM::GlobalMap&) override { throw std::logic_error("Unexpected WindowManager::void call"); }
-        void prepareQuickKeys(const ESM::QuickKeys&, const MWWorld::ESMStore&, const ESM4::RuntimeState*) override { throw std::logic_error("Unexpected WindowManager::prepareQuickKeys call"); }
         size_t countSavedGameRecords() const override { throw std::logic_error("Unexpected WindowManager::countSavedGameRecords call"); }
         bool isSavingAllowed() const override { throw std::logic_error("Unexpected WindowManager::isSavingAllowed call"); }
         void exitCurrentModal() override { throw std::logic_error("Unexpected WindowManager::exitCurrentModal call"); }
