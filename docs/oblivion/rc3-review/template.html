@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenMW · RC3 merge review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#192f36;font:16px/1.55 system-ui}
+main{max-width:1180px;margin:auto;padding:3vw}header{border-top:5px solid #155f59;padding-top:22px}
+small,h4{font:600 12px/1.6 monospace;letter-spacing:.08em;text-transform:uppercase}
+h1{font:normal clamp(36px,5vw,60px)/1.05 Georgia;margin:.3em 0}p{max-width:88ch}
+.metrics,.flow,.pair{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}
+.metrics{grid-template-columns:repeat(5,1fr);margin:28px 0 16px}
+.metric,.flow div{font-size:14px;padding:16px;background:white;border-radius:6px}
+.metric:nth-child(-n+2){grid-column:span 2;background:#163c41;color:white}
+.metric:nth-child(3){grid-column:span 1;grid-row:2}
+.metric:nth-child(4){grid-row:2}
+.metric:nth-child(5){grid-column:span 2;grid-row:2}
+.metric:nth-child(6){grid-row:2}
+strong{display:block;font-size:clamp(19px,2vw,26px);margin:5px 0}
+.track{background:#cad6d1;height:7px}.track div{background:#188475;height:100%}
+.metric:nth-child(-n+2) .track div{background:#e8ad62}
+.flow div{border-top:3px solid #188475}.flow b{display:block;margin-bottom:7px;font-size:16px}
+nav{position:sticky;top:0;background:#f5f5ef;padding:14px 0;display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+input,button{accent-color:#18675c;font:inherit}input[type=search],button{padding:8px 12px;border:1px solid #809894;border-radius:4px}
+button{cursor:pointer;background:#163c41;color:white}summary{cursor:pointer;padding:13px 0}
+summary b{font:500 14px monospace;overflow-wrap:anywhere}summary span{margin-left:12px;font-variant-numeric:tabular-nums}
+em{float:right;font:600 13px system-ui;background:#f5dfbb;color:#703e0b;border-radius:4px;padding:3px 8px}
+[data-count="0"] em{color:#18554f;background:#d7e7dc}details{border-top:1px solid #bdccc7}
+section{background:white;margin-bottom:15px;padding:14px;border-left:4px solid #cd8f34}
+section.M{border-color:#358179}h4{margin:0 0 10px}.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+pre{margin:4px 0;font:13px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.review .M,.review [data-count="0"],[hidden]{display:none}
+@media(max-width:780px){.metrics,.flow,.pair{display:block}.metric,.flow div{margin:6px 0}em{float:none}nav{position:static}}
+</style>
+<main>
+<header><small>OpenMW / 0.52 RC3 · e1f80dc736</small>
+<h1>Where the merge needs judgment</h1>
+<p>Two trial merges against the same release candidate. The fork moves from <code>a38a26a8ef</code> to <code>@@REV@@</code>. Each block counts once, even when several blocks share one decision.</p></header>
+<div class="metrics">@@METRICS@@</div>
+<p>Review covers behavior, ownership, sequencing and file formats. Mechanical covers includes, parameter changes and independent additions. The labels are a human assessment. When any conflict in a file changes from the reviewed revision, the whole file counts as unreviewed. A clean textual merge can still require a port.</p>
+<h2>Suggested port order</h2>
+<div class="flow">
+<div><b>01 · Content and saves</b>Keep TES3 serialization intact. Translate weather IDs at catalog boundaries and verify scripted indices, regional odds, overrides and reload.</div>
+<div><b>02 · Runtime ownership</b>Keep the old session usable during a failed load. Check window and Lua state, player views, inventory listeners and staged physics together.</div>
+<div><b>03 · Frames and output</b>Carry the ally cache through the actor loop once. Check frame timing, shadow setup, layered clouds, material uniforms and water on both sides of the surface.</div>
+</div>
+<h2>Conflict inventory</h2>
+<p>Each row shows the block count before and after. Expand a file to compare the two sides of each current conflict. Clear the review filter to include mechanical and cleared files.</p>
+<nav><input type="search" placeholder="Filter by path" aria-label="Filter by path">
+<label><input type="checkbox" checked> Needs review only</label><button type="button">Collapse all</button><output></output></nav>
+<div id="files">@@ROWS@@</div>
+</main>
+<script>
+const rows = [...document.querySelectorAll('details')];
+const search = document.querySelector('[type=search]');
+const only = document.querySelector('[type=checkbox]');
+function filter() {
+  document.body.classList.toggle('review', only.checked);
+  let visible = 0;
+  for (const row of rows) {
+    row.hidden = !row.dataset.path.toLowerCase().includes(search.value.toLowerCase());
+    if (!row.hidden && (!only.checked || Number(row.dataset.count))) visible++;
+  }
+  document.querySelector('output').textContent = visible + ' files';
+}
+search.oninput = only.onchange = filter;
+document.querySelector('button').onclick = () => rows.forEach(row => row.open = false);
+filter();
+</script>
+</html>

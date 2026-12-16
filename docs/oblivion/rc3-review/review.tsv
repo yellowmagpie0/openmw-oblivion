@@ -1,0 +1,99 @@
+CMakeLists.txt	M	M
+README.md	MM	MM
+apps/components_tests/CMakeLists.txt	M	-
+apps/components_tests/esm3/testsaveload.cpp	M	-
+apps/components_tests/lua/teststorage.cpp	M	-
+apps/components_tests/nifosg/testnifloader.cpp	MMM	-
+apps/opencs/CMakeLists.txt	R	R	Reconcile Windows packaging with RC3's non-Apple install rules.
+apps/openmw/CMakeLists.txt	M	M
+apps/openmw/engine.cpp	MMMMRR	MMMMRR	Preserve injected input and screenshot lifetimes and apply RC3 material state removal to RuntimeViewer.
+apps/openmw/mwbase/dialoguemanager.hpp	M	M
+apps/openmw/mwbase/world.hpp	M	M
+apps/openmw/mwclass/armor.hpp	M	M
+apps/openmw/mwclass/npc.cpp	MMMRRRRR	MMMRRR	Keep detached registration, spell binding and inventory restoration. Apply RC3 auto-calc flags in both live and prepared initialization.
+apps/openmw/mwgui/charactercreation.cpp	M	M
+apps/openmw/mwgui/charactercreation.hpp	MM	MM
+apps/openmw/mwgui/levelupdialog.cpp	MM	MM
+apps/openmw/mwgui/levelupdialog.hpp	M	M
+apps/openmw/mwgui/mapwindow.cpp	MM	MM
+apps/openmw/mwgui/mapwindow.hpp	M	M
+apps/openmw/mwgui/waitdialog.cpp	M	M
+apps/openmw/mwgui/windowmanagerimp.cpp	MMRMMMMM	MMRMMMMM	RC3 creates the local map in the renderer. Retain it with the selected runtime across failed loads.
+apps/openmw/mwgui/windowmanagerimp.hpp	MRR	MRR	Keep window ownership in Runtime. Decide which new Lua cursor state follows the session and which survives a rollback.
+apps/openmw/mwinput/inputmanagerimp.cpp	MMR	MR	Preserve call guards while adapting the GUI mode and cursor handoff.
+apps/openmw/mwinput/inputmanagerimp.hpp	M	M
+apps/openmw/mwlua/luamanagerimp.cpp	MRRM	MRRM	Match RC3 action and teleport queues to the selected runtime. Preserve reentrancy checks.
+apps/openmw/mwlua/weatherbindings.cpp	M	M
+apps/openmw/mwmechanics/actors.cpp	R	R	Pass the frame ally cache into sneaking exactly once. Check the infighting filter and keep the dying-words policy.
+apps/openmw/mwmechanics/autocalcspell.cpp	RR	RR	Keep lookups inside the incoming spell calculation context when RC3 returns pointers instead of IDs.
+apps/openmw/mwmechanics/character.cpp	MRR	MM	Shared fall damage is back in the original file. Drop the obsolete standalone isRealWeapon helper when adopting RC3 weapon IDs.
+apps/openmw/mwmechanics/mechanicsmanagerimp.cpp	M	M
+apps/openmw/mwmechanics/npcstats.cpp	M	M
+apps/openmw/mwmechanics/weapontype.hpp	M	M
+apps/openmw/mwphysics/actor.cpp	MR	M	The game now selects the hull before construction. Preserve the additional argument.
+apps/openmw/mwphysics/actor.hpp	M	M
+apps/openmw/mwphysics/movementsolver.cpp	M	M
+apps/openmw/mwphysics/mtphysics.cpp	MMMMRMM	MMMMMMM	Pass RC3 clock and stats through both submissions. The prepared frame already owns its step count.
+apps/openmw/mwphysics/mtphysics.hpp	MMM	MMM
+apps/openmw/mwphysics/object.cpp	M	M
+apps/openmw/mwphysics/object.hpp	M	M
+apps/openmw/mwphysics/physicssystem.cpp	MMRMRRR	MMRRMRR	Preserve separate trigger shapes, model fallback, staged projectile publication and exactly one time accumulator.
+apps/openmw/mwphysics/physicssystem.hpp	MMM	MMM
+apps/openmw/mwrender/animation.cpp	MMRMRMR	MMRRM	Reconcile lazy keyframe lookup and effect transforms with RC3. Authored lighting is now separate.
+apps/openmw/mwrender/animation.hpp	MM	M
+apps/openmw/mwrender/camera.cpp	M	M
+apps/openmw/mwrender/characterpreview.cpp	R	R	Preview rigs retain a playback peer. Check lifetime before adopting unique ownership.
+apps/openmw/mwrender/globalmap.cpp	M	M
+apps/openmw/mwrender/groundcover.cpp	M	M
+apps/openmw/mwrender/localmap.cpp	R	R	Keep the prepared-image fast path. Teach admission about RC3 legacy TGA before removing transcoding.
+apps/openmw/mwrender/objectpaging.cpp	MR	M	Keep the live-tree analysis bypass and apply RC3 distance scaling in the static branch. Sharing is selected once per template.
+apps/openmw/mwrender/objects.cpp	MMR	MMR	Bind the inventory listener only after successful insertion. Retained references outlive the active scene.
+apps/openmw/mwrender/objects.hpp	MR	MR	Resolve shared scene ownership before changing the pointer map to unique ownership.
+apps/openmw/mwrender/postprocessor.cpp	M	M
+apps/openmw/mwrender/postprocessor.hpp	M	M
+apps/openmw/mwrender/renderingmanager.cpp	MMRRRRRR	MMRRRR	Preserve shadow masks, render-target publication, staged player views and actor replacement. Interior direction now loads with the cell.
+apps/openmw/mwrender/renderingmanager.hpp	R	R	Both player views and the camera must remain alive during replacement.
+apps/openmw/mwrender/ripplesimulation.cpp	M	M
+apps/openmw/mwrender/sky.cpp	RRMRR	RMRR	Fold RC3 star and moon setup into the shared creation helper. Keep current and next layered clouds.
+apps/openmw/mwrender/skyutil.cpp	MM	MM
+apps/openmw/mwrender/skyutil.hpp	MR	M	Keep the optional atmosphere alongside RC3 weather output.
+apps/openmw/mwsound/soundmanagerimp.cpp	MMMMR	MMMMR	Place playlist updates and sound-cache warming correctly across cell changes.
+apps/openmw/mwstate/statemanagerimp.cpp	M	M
+apps/openmw/mwstate/statemanagerimp.hpp	M	M
+apps/openmw/mwworld/cellpreloader.cpp	MMM	MMM
+apps/openmw/mwworld/esmstore.cpp	M	-
+apps/openmw/mwworld/esmstore.hpp	MM	M
+apps/openmw/mwworld/projectilemanager.hpp	M	M
+apps/openmw/mwworld/scene.cpp	M	M
+apps/openmw/mwworld/weather.cpp	MRRRRRMRMRRRRRRRRRRRRRRRRR	RRRMRRRRRRRMR	Bridge catalog indices to RC3 weather IDs at import. Preserve authored rolls, moon timing, transitions, fog and storm output.
+apps/openmw/mwworld/weather.hpp	RRRRRMRMRRR	RRMRMMRRRR	Separate RC3 WeatherStore identity from climate policy and script IDs. Preserve variable sound lists, fade direction and reset state.
+apps/openmw/mwworld/worldimp.cpp	MMRMRMMR	MMMMRMMR	Keep climate reset and the refined activation ray. Distances must identify the chosen target. Move the debug drawer argument to initializePhysics.
+apps/openmw/mwworld/worldimp.hpp	MMMM	MMMM
+apps/openmw_tests/CMakeLists.txt	MM	MM
+components/CMakeLists.txt	M	MMM
+components/detournavigator/navmeshmanager.cpp	R	R	Preserve atomic off-mesh removal while adapting tile notification.
+components/detournavigator/tilecachedrecastmeshmanager.cpp	R	R	Respect guard lifetime and the updated dirty-tile protocol across commit.
+components/esm3/fogstate.cpp	R	-	Prepared image decoding now lives in Oblivion admission. Legacy format support still needs a consumer check.
+components/esm3/fogstate.hpp	M	M
+components/esm3/weatherstate.cpp	RRRR	-	The TES3 serializer is now unchanged from the fork point.
+components/esm3/weatherstate.hpp	RR	-	Native identity and selection order now have a separate representation.
+components/esm4/reader.cpp	M	M
+components/esm4/readerutils.hpp	R	-	Both now check EOF before reading a header. The regression test covers empty and populated final groups.
+components/lua/scriptscontainer.cpp	MR	MR	Retain runtime mutation guards where RC3 advances the frame counter. Keep decay on read side-effect free.
+components/lua_ui/adapter.cpp	M	M
+components/lua_ui/element.cpp	MMM	MM
+components/lua_ui/element.hpp	M	M
+components/nifbullet/bulletnifloader.hpp	MMM	MMM
+components/nifosg/controller.hpp	MM	MM
+components/nifosg/nifloader.cpp	MRR	MR	Map zero emission and refraction to RC3 material state. Preserve effect order.
+components/resource/bulletshapemanager.cpp	M	M
+components/sceneutil/keyframe.hpp	R	R	Retain sequence data and exact file hashes when converting holder ownership.
+components/sceneutil/riggeometry.cpp	M	M
+components/sceneutil/shadow.cpp	M	M
+components/sceneutil/stateupdater.cpp	M	M
+components/vfs/registerarchives.cpp	M	M
+files/shaders/compatibility/groundcover.frag	M	M
+files/shaders/compatibility/objects.frag	R	-	Window reflection now runs independently of diffuse material calculation.
+files/shaders/compatibility/sky.frag	RR	-	Layered passes are now separate. Adapt emission uniforms in the included library during the renderer port.
+files/shaders/compatibility/sky.vert	M	-
+files/shaders/compatibility/water.frag	MMRR	MMRR	Keep RC3’s surface comparison and the authored Fresnel expression. Combine depth correction with authored transparency and deep color.
