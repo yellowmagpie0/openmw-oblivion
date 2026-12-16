@@ -358,11 +358,12 @@ namespace MWMechanics
         mData.reset();
     }
 
-    MechanicsManager::MechanicsManager()
+    MechanicsManager::MechanicsManager(ActorUpdate updateActors)
         : mUpdatePlayer(true)
         , mClassSelected(false)
         , mRaceSelected(false)
         , mAI(true)
+        , mUpdateActors(updateActors)
     {
         // buildPlayer no longer here, needs to be done explicitly after all subsystems are up and running
     }
@@ -463,7 +464,7 @@ namespace MWMechanics
             mActors.addActor(ptr, true);
         }
 
-        mActors.update(duration, paused);
+        (mActors.*mUpdateActors)(duration, paused);
         mObjects.update(duration, paused);
     }
 

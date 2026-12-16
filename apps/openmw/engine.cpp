@@ -188,6 +188,11 @@ void OMW::Engine::setSession(ESM::GameProfile profile, std::unique_ptr<Session> 
     mSession = std::move(session);
 }
 
+std::unique_ptr<MWMechanics::MechanicsManager> OMW::Session::createMechanicsManager()
+{
+    return std::make_unique<MWMechanics::MechanicsManager>();
+}
+
 void OMW::Session::playIntro(VFS::Manager&, MWBase::WindowManager& window)
 {
     const auto logo = Fallback::Map::getString("Movies_Company_Logo");
@@ -936,7 +941,7 @@ void OMW::Engine::prepareEngine()
     mEnvironment.setScriptManager(*mScriptManager);
 
     // Create game mechanics system
-    mMechanicsManager = std::make_unique<MWMechanics::MechanicsManager>();
+    mMechanicsManager = mSession->createMechanicsManager();
     mEnvironment.setMechanicsManager(*mMechanicsManager);
 
     // Create dialog system

@@ -1,4 +1,4 @@
-#include "actors.hpp"
+#include "actorupdate.hpp"
 
 #include <array>
 #include <optional>
@@ -23,7 +23,6 @@
 #include "../mwworld/datetimemanager.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/inventorystore.hpp"
-#include "../mwworld/oblivionactorupdatesettings.hpp"
 #include "../mwworld/oblivionscriptmanager.hpp"
 #include "../mwworld/player.hpp"
 #include "../mwworld/scene.hpp"
@@ -44,7 +43,6 @@
 #include "oblivionai.hpp"
 #include "oblivionaigait.hpp"
 #include "oblivioncombat.hpp"
-#include "oblivionmelee.hpp"
 
 #include "../mwrender/vismask.hpp"
 
@@ -66,16 +64,15 @@
 #include "steering.hpp"
 #include "summoning.hpp"
 
-namespace
+namespace MWMechanics::ActorFrame
 {
-
     bool isConscious(const MWWorld::Ptr& ptr)
     {
         const MWMechanics::CreatureStats& stats = ptr.getClass().getCreatureStats(ptr);
         return !stats.isDead() && !stats.getKnockedDown();
     }
 
-    bool isCommanded(const MWWorld::Ptr& actor)
+    static bool isCommanded(const MWWorld::Ptr& actor)
     {
         const auto& actorClass = actor.getClass();
         const auto& stats = actorClass.getCreatureStats(actor);
@@ -111,7 +108,10 @@ namespace
             return false;
         });
     }
+}
 
+namespace
+{
     std::pair<float, float> getRestorationPerHourOfSleep(const MWWorld::Ptr& ptr)
     {
         const MWMechanics::CreatureStats& stats = ptr.getClass().getCreatureStats(ptr);
@@ -246,8 +246,6 @@ namespace
 
 namespace MWMechanics
 {
-    static constexpr float sUpdateHelloInterval = 0.25f; // How often (in seconds) can the greeting state update
-
     namespace
     {
         std::string_view attackTypeName(AttackType attackType)
@@ -275,7 +273,7 @@ namespace MWMechanics
             return (distanceToNextPathPoint - package.getNextPathPointTolerance(speed, duration, halfExtents)) / speed;
         }
 
-        void updateHeadTracking(const MWWorld::Ptr& actor, const MWWorld::Ptr& targetActor,
+        void updateHeadTrackingTarget(const MWWorld::Ptr& actor, const MWWorld::Ptr& targetActor,
             MWWorld::Ptr& headTrackTarget, float& sqrHeadTrackDistance, bool inCombatOrPursue)
         {
             const auto& actorRefData = actor.getRefData();
@@ -325,6 +323,10 @@ namespace MWMechanics
             }
         }
 
+    }
+
+    namespace ActorFrame
+    {
         void updateHeadTracking(
             const MWWorld::Ptr& ptr, const std::list<Actor>& actors, bool isPlayer, CharacterController& ctrl)
         {
@@ -354,7 +356,7 @@ namespace MWMechanics
                     if (!activePackageTarget.isEmpty())
                     {
                         // Track the specified target of package.
-                        updateHeadTracking(
+                        updateHeadTrackingTarget(
                             ptr, activePackageTarget, headTrackTarget, sqrHeadTrackDistance, inCombatOrPursue);
                     }
                 }
@@ -366,7 +368,7 @@ namespace MWMechanics
                         if (otherActor.isInvalid() || otherActor.getPtr() == ptr)
                             continue;
 
-                        updateHeadTracking(
+                        updateHeadTrackingTarget(
                             ptr, otherActor.getPtr(), headTrackTarget, sqrHeadTrackDistance, inCombatOrPursue);
                     }
                 }
@@ -569,7 +571,7 @@ namespace MWMechanics
         {
             greetingTimer++;
 
-            static const int greetDuration = static_cast<int>(iGreetDuration / sUpdateHelloInterval);
+            static const int greetDuration = static_cast<int>(iGreetDuration / ActorFrame::sUpdateHelloInterval);
             if (greetingTimer <= greetDuration)
                 turnActorToFacePlayer(actor, actorState, dir);
             else
@@ -995,7 +997,7 @@ namespace MWMechanics
         return it->second->getCharacterController().isSneaking();
     }
 
-    static void updateDrowning(const MWWorld::Ptr& ptr, float duration, bool isKnockedOut, bool isPlayer)
+    void ActorFrame::updateDrowning(const MWWorld::Ptr& ptr, float duration, bool isKnockedOut, bool isPlayer)
     {
         const auto& actorClass = ptr.getClass();
         if (actorClass.getCreatureStats(ptr).getHealth().isNativeProjection())
@@ -1069,7 +1071,7 @@ namespace MWMechanics
             stats.setTimeToStartDrowning(holdBreathTime);
     }
 
-    static void updateEquippedLight(const MWWorld::Ptr& ptr, float duration, bool mayEquip)
+    void ActorFrame::updateEquippedLight(const MWWorld::Ptr& ptr, float duration, bool mayEquip)
     {
         const bool isPlayer = (ptr == getPlayer());
 
@@ -1669,373 +1671,27 @@ namespace MWMechanics
         }
     }
 
+    namespace
+    {
+        struct DefaultActorFrame
+        {
+            static constexpr bool sAlwaysAvoidCollisions = false;
+            static constexpr bool sFreezeParalysis = true;
+
+            static void pause(const auto&, auto&) {}
+            DefaultActorFrame(MWBase::World&, float, bool, const std::list<Actor>&) {}
+            bool handles(const MWWorld::Ptr&) const { return false; }
+            void updateDead(const MWWorld::Ptr&, float) {}
+            void updateAi(const MWWorld::Ptr&, CharacterController&, bool, bool, Misc::TimerStatus, float) {}
+            bool canDrown(const MWWorld::Ptr& ptr) const { return ptr.getClass().isNpc(); }
+            void finishAi() {}
+            void beforePlayer() {}
+        };
+    }
+
     void Actors::update(float duration, bool paused)
     {
-        if (paused)
-        {
-            auto* world = MWBase::Environment::get().getWorld().operator MWBase::World*();
-            if (world->getGameProfile() == ESM::GameProfile::Oblivion)
-            {
-                const auto player = world->getPlayerPtr();
-                const auto it = mIndex.find(player.mRef);
-                if (it != mIndex.end())
-                    it->second->getCharacterController().cancelOblivionCombatInput();
-                if (auto* nativeWorld = dynamic_cast<MWWorld::World*>(world))
-                    if (auto* combat = nativeWorld->getOblivionCombatService())
-                        for (auto& actor : mActors)
-                        {
-                            const auto ptr = actor.getPtr();
-                            if (actor.isInvalid() || ptr == player
-                                || (ptr.getType() != ESM::REC_NPC_4 && ptr.getType() != ESM::REC_CREA4))
-                                continue;
-                            const auto* melee = combat->findMeleeState(ptr.getCellRef().getFormKey());
-                            if (melee && melee->mAiIntent)
-                            {
-                                ptr.getClass().getCreatureStats(ptr).setAttackingOrSpell(false);
-                                actor.getCharacterController().cancelOblivionCombatInput();
-                            }
-                        }
-            }
-        }
-        if (!paused)
-        {
-            const float updateEquippedLightInterval = 1.0f;
-
-            if (mTimerUpdateHeadTrack >= 0.3f)
-                mTimerUpdateHeadTrack = 0;
-
-            if (mTimerUpdateHello >= sUpdateHelloInterval)
-                mTimerUpdateHello = 0;
-
-            if (mTimerDisposeSummonsCorpses >= 0.2f)
-                mTimerDisposeSummonsCorpses = 0;
-
-            if (mTimerUpdateEquippedLight >= updateEquippedLightInterval)
-                mTimerUpdateEquippedLight = 0;
-
-            // show torches only when there are darkness and no precipitations
-            MWBase::World* const world = MWBase::Environment::get().getWorld();
-            const bool showTorches = world->useTorches();
-
-            const MWWorld::Ptr player = getPlayer();
-            const osg::Vec3f playerPos = player.getRefData().getPosition().asVec3();
-
-            /// \todo move update logic to Actor class where appropriate
-
-            SidingCache cachedAllies{ *this, true }; // will be filled as engageCombat iterates
-
-            const bool aiActive = MWBase::Environment::get().getMechanicsManager()->isAIActive();
-            const ESM::RefNum attackedByPlayerNum = player.getClass().getCreatureStats(player).getHitAttemptActor();
-            if (attackedByPlayerNum.isSet())
-            {
-                const MWWorld::Ptr playerHitAttemptActor
-                    = MWBase::Environment::get().getWorldModel()->getPtr(attackedByPlayerNum);
-
-                if (!playerHitAttemptActor.isInCell())
-                    player.getClass().getCreatureStats(player).setHitAttemptActor({});
-            }
-            const int actorsProcessingRange = Settings::game().mActorsProcessingRange;
-            MWWorld::World* const nativeWorld = dynamic_cast<MWWorld::World*>(world);
-            std::optional<MWWorld::ScopedOblivionActorSettings> actorSettings;
-            if (nativeWorld && nativeWorld->getOblivionCombatService())
-                actorSettings.emplace(nativeWorld->getStore());
-            if (nativeWorld != nullptr)
-                nativeWorld->advanceOblivionActorClock(duration);
-
-            // The native TES4 coordinator owns a state-only low-process pass
-            // for actors whose CellStore is not resident. Loaded actors are
-            // skipped by the service and continue through the high/low path
-            // below, so a promotion never creates a second AI owner.
-            if (aiActive && nativeWorld != nullptr)
-                if (MWMechanics::OblivionAiService* oblivionAi = nativeWorld->getOblivionAiService())
-                    oblivionAi->updateUnloaded(duration);
-
-            std::optional<MWWorld::OblivionScriptManager::ScopedReferenceQueries> referenceQueries;
-            if (nativeWorld)
-                if (auto* scripts = nativeWorld->getOblivionScriptManager())
-                    referenceQueries.emplace(*scripts);
-
-            std::vector<MWWorld::Ptr> nativeCombatCandidates;
-            if (aiActive && nativeWorld && nativeWorld->getOblivionAiService())
-            {
-                nativeCombatCandidates.reserve(mActors.size());
-                for (const Actor& resident : mActors)
-                    if (!resident.isInvalid()) nativeCombatCandidates.push_back(resident.getPtr());
-            }
-
-            // AI and magic effects update
-            for (Actor& actor : mActors)
-            {
-                if (actor.isInvalid())
-                    continue;
-                const bool isPlayer = actor.getPtr() == player;
-                CharacterController& ctrl = actor.getCharacterController();
-                MWBase::LuaManager::ActorControls* luaControls
-                    = MWBase::Environment::get().getLuaManager()->getActorControls(actor.getPtr());
-
-                const float distSqr = (playerPos - actor.getPtr().getRefData().getPosition().asVec3()).length2();
-                // AI processing is only done within given distance to the player.
-                const bool inProcessingRange = distSqr <= actorsProcessingRange * actorsProcessingRange;
-                MWMechanics::OblivionAiService* const oblivionAi
-                    = nativeWorld == nullptr ? nullptr : nativeWorld->getOblivionAiService();
-                const bool nativeAi = !isPlayer && oblivionAi != nullptr && oblivionAi->handles(actor.getPtr());
-
-                // If dead or no longer in combat, no longer store any actors who attempted to hit us. Also remove for
-                // the player.
-                if (!isPlayer
-                    && (actor.getPtr().getClass().getCreatureStats(actor.getPtr()).isDead()
-                        || !actor.getPtr().getClass().getCreatureStats(actor.getPtr()).getAiSequence().isInCombat()
-                        || !inProcessingRange))
-                {
-                    actor.getPtr().getClass().getCreatureStats(actor.getPtr()).setHitAttemptActor({});
-                    ESM::RefNum playerHitNum = player.getClass().getCreatureStats(player).getHitAttemptActor();
-                    if (playerHitNum.isSet() && playerHitNum == actor.getPtr().getCellRef().getRefNum())
-                        player.getClass().getCreatureStats(player).setHitAttemptActor({});
-                }
-
-                const Misc::TimerStatus engageCombatTimerStatus = actor.updateEngageCombatTimer(duration);
-
-                // For dead actors we need to update looping spell particles
-                if (actor.getPtr().getClass().getCreatureStats(actor.getPtr()).isDead())
-                {
-                    if (actor.getPtr().getClass().getCreatureStats(actor.getPtr()).getHealth().isNativeProjection())
-                        world->updateOblivionFrameResources(actor.getPtr(), duration, false);
-                    // They can be added during the death animation
-                    if (!actor.getPtr().getClass().getCreatureStats(actor.getPtr()).isDeathAnimationFinished())
-                        adjustMagicEffects(actor.getPtr(), duration);
-                    ctrl.updateContinuousVfx();
-                }
-                else
-                {
-                    MWWorld::Scene* worldScene = MWBase::Environment::get().getWorldScene();
-                    const bool cellChanged = worldScene->hasCellChanged();
-                    const MWWorld::Ptr actorPtr = actor.getPtr(); // make a copy of the map key to avoid it being
-                    // invalidated when the player teleports
-                    updateActor(actorPtr, duration);
-
-                    if (aiActive && nativeAi && !(luaControls && luaControls->mDisableAI))
-                    {
-                        try
-                        {
-                            if (inProcessingRange && engageCombatTimerStatus == Misc::TimerStatus::Elapsed)
-                                acquireOblivionCombat(*world, actorPtr, nativeCombatCandidates);
-                            if (!updateOblivionMeleeAi(*world, actorPtr, inProcessingRange, duration))
-                                oblivionAi->update(actorPtr, duration, inProcessingRange);
-                        }
-                        catch (const std::exception& error)
-                        {
-                            if (auto* combat = nativeWorld->getOblivionCombatService(); combat
-                                && combat->clearMeleeAiIntent(actorPtr.getCellRef().getFormKey()))
-                            {
-                                actorPtr.getClass().getCreatureStats(actorPtr).setAttackingOrSpell(false);
-                                ctrl.cancelOblivionCombatInput();
-                            }
-                            Log(Debug::Error) << "TES4 AI update failed for " << actorPtr.toString() << ": "
-                                              << error.what();
-                        }
-                    }
-
-                    if (nativeAi && (!aiActive || (luaControls && luaControls->mDisableAI)))
-                        if (auto* combat = nativeWorld->getOblivionCombatService(); combat
-                            && combat->clearMeleeAiIntent(actorPtr.getCellRef().getFormKey()))
-                        {
-                            // Clear our held input before cancellation observers;
-                            // updateLuaControls can then import explicit Lua input.
-                            actorPtr.getClass().getCreatureStats(actorPtr).setAttackingOrSpell(false);
-                            ctrl.cancelOblivionCombatInput();
-                        }
-
-                    // Looping magic VFX update
-                    // Note: we need to do this before any of the animations are updated.
-                    // Reaching the text keys may trigger Hit / Spellcast (and as such, particles),
-                    // so updating VFX immediately after that would just remove the particle effects instantly.
-                    // There needs to be a magic effect update in between.
-                    ctrl.updateContinuousVfx();
-
-                    if (!cellChanged && worldScene->hasCellChanged())
-                    {
-                        return; // for now abort update of the old cell when cell changes by teleportation magic effect
-                                // a better solution might be to apply cell changes at the end of the frame
-                    }
-                    if (aiActive && inProcessingRange && !nativeAi)
-                    {
-                        if (engageCombatTimerStatus == Misc::TimerStatus::Elapsed)
-                        {
-                            if (!isPlayer)
-                                adjustCommandedActor(actor.getPtr());
-
-                            for (const Actor& otherActor : mActors)
-                            {
-                                if (otherActor.isInvalid())
-                                    continue;
-                                if (otherActor.getPtr() == actor.getPtr() || isPlayer) // player is not AI-controlled
-                                    continue;
-                                engageCombat(
-                                    actor.getPtr(), otherActor.getPtr(), cachedAllies, otherActor.getPtr() == player);
-                            }
-                        }
-                        if (mTimerUpdateHeadTrack == 0)
-                            updateHeadTracking(actor.getPtr(), mActors, isPlayer, ctrl);
-
-                        if (actor.getPtr().getClass().isNpc() && !isPlayer)
-                            updateCrimePursuit(actor.getPtr(), duration, cachedAllies);
-
-                        if (!isPlayer)
-                        {
-                            CreatureStats& stats = actor.getPtr().getClass().getCreatureStats(actor.getPtr());
-                            if (isConscious(actor.getPtr()) && !(luaControls && luaControls->mDisableAI))
-                            {
-                                stats.getAiSequence().execute(actor.getPtr(), ctrl, duration);
-                                updateGreetingState(actor.getPtr(), actor, mTimerUpdateHello > 0);
-                                playIdleDialogue(actor.getPtr());
-                                updateMovementSpeed(actor.getPtr());
-                            }
-                        }
-                    }
-                    else if (aiActive && !isPlayer && !nativeAi && isConscious(actor.getPtr())
-                        && !(luaControls && luaControls->mDisableAI))
-                    {
-                        CreatureStats& stats = actor.getPtr().getClass().getCreatureStats(actor.getPtr());
-                        stats.getAiSequence().execute(actor.getPtr(), ctrl, duration, /*outOfRange*/ true);
-                    }
-
-                    if (inProcessingRange && (actor.getPtr().getClass().isNpc()
-                            || actor.getPtr().getClass().getCreatureStats(actor.getPtr()).getHealth().isNativeProjection()))
-                    {
-                        // We can not update drowning state for actors outside of AI distance - they can not resurface
-                        // to breathe
-                        updateDrowning(actor.getPtr(), duration, ctrl.isKnockedOut(), isPlayer);
-                    }
-                    if (mTimerUpdateEquippedLight == 0 && actor.getPtr().getClass().hasInventoryStore(actor.getPtr()))
-                        updateEquippedLight(actor.getPtr(), updateEquippedLightInterval, showTorches);
-
-                    if (luaControls != nullptr && isConscious(actor.getPtr()))
-                        updateLuaControls(actor.getPtr(), isPlayer, *luaControls);
-                }
-            }
-
-            // Native TES4 door traversal is committed only after the actor
-            // iteration above.  A teleporting door can replace a Ptr's cell
-            // store and must never invalidate the range-for iterator that is
-            // still walking mActors.
-            if (nativeWorld != nullptr)
-                if (MWMechanics::OblivionAiService* oblivionAi = nativeWorld->getOblivionAiService())
-                    oblivionAi->commitPendingTransitions();
-
-            if (Settings::game().mNPCsAvoidCollisions || world->getGameProfile() == ESM::GameProfile::Oblivion)
-                predictAndAvoidCollisions(duration);
-
-            mTimerUpdateHeadTrack += duration;
-            mTimerUpdateEquippedLight += duration;
-            mTimerUpdateHello += duration;
-            mTimerDisposeSummonsCorpses += duration;
-
-            // Animation/movement update
-            CharacterController* playerCharacter = nullptr;
-            for (Actor& actor : mActors)
-            {
-                if (actor.isInvalid())
-                    continue;
-                const float dist = (playerPos - actor.getPtr().getRefData().getPosition().asVec3()).length();
-                const bool isPlayer = actor.getPtr() == player;
-                CreatureStats& stats = actor.getPtr().getClass().getCreatureStats(actor.getPtr());
-                // Actors with active AI should be able to move.
-                bool alwaysActive = false;
-                if (!isPlayer && isConscious(actor.getPtr()) && !stats.isParalyzed())
-                {
-                    MWMechanics::AiSequence& seq = stats.getAiSequence();
-                    alwaysActive = !seq.isEmpty() && seq.getActivePackage().alwaysActive();
-                }
-                const bool inRange = isPlayer || dist <= actorsProcessingRange || alwaysActive;
-                const int activeFlag = isPlayer ? 2 : 1; // Can be changed back to '2' to keep updating bounding boxes
-                                                         // off screen (more accurate, but slower)
-                const int active = inRange ? activeFlag : 0;
-
-                CharacterController& ctrl = actor.getCharacterController();
-                ctrl.setActive(active);
-
-                if (!inRange)
-                {
-                    actor.getPtr().getRefData().getBaseNode()->setNodeMask(0);
-                    world->setActorActive(actor.getPtr(), false);
-                    continue;
-                }
-
-                world->setActorActive(actor.getPtr(), true);
-
-                const bool isDead = actor.getPtr().getClass().getCreatureStats(actor.getPtr()).isDead();
-                // TES4 paralysis enters the owned physical Down/GetUp path.
-                // A legacy animation freeze would give that owner zero frame
-                // time forever, preventing admission of its physical body.
-                if (!isDead && stats.isParalyzed() && world->getGameProfile() != ESM::GameProfile::Oblivion)
-                    ctrl.skipAnim();
-
-                // Handle player last, in case a cell transition occurs by casting a teleportation spell
-                // (would invalidate the iterator)
-                if (isPlayer)
-                {
-                    playerCharacter = &ctrl;
-                    continue;
-                }
-
-                actor.getPtr().getRefData().getBaseNode()->setNodeMask(MWRender::Mask_Actor);
-                world->setActorCollisionMode(actor.getPtr(), true,
-                    !actor.getPtr().getClass().getCreatureStats(actor.getPtr()).isDeathAnimationFinished());
-
-                if (!actor.getPositionAdjusted())
-                {
-                    actor.getPtr().getClass().adjustPosition(actor.getPtr(), false);
-                    actor.setPositionAdjusted(true);
-                }
-
-                ctrl.update(duration);
-
-                updateVisibility(actor.getPtr(), ctrl);
-            }
-
-            if (playerCharacter)
-            {
-                if (nativeWorld)
-                    if (auto* ai = nativeWorld->getOblivionAiService())
-                        ai->updatePlayerMountedAttachment();
-                MWBase::Environment::get().getWorld()->applyDeferredPreviewRotationToPlayer(duration);
-                playerCharacter->update(duration);
-                playerCharacter->setVisibility(1.f);
-                MWBase::LuaManager::ActorControls* luaControls
-                    = MWBase::Environment::get().getLuaManager()->getActorControls(player);
-                if (luaControls && player.getClass().getMovementSettings(player).mPosition[2] < 1)
-                    luaControls->mJump = false;
-            }
-
-            for (auto it = mActors.begin(); it != mActors.end();)
-            {
-                if (it->isInvalid())
-                {
-                    it = mActors.erase(it);
-                    continue;
-                }
-                const Actor& actor = *it;
-                it++;
-                const MWWorld::Class& cls = actor.getPtr().getClass();
-                CreatureStats& stats = cls.getCreatureStats(actor.getPtr());
-
-                // KnockedOutOneFrameLogic
-                // Used for "OnKnockedOut" command
-                // Put here to ensure that it's run for PRECISELY one frame.
-                if (stats.getKnockedDown() && !stats.getKnockedDownOneFrame() && !stats.getKnockedDownOverOneFrame())
-                { // Start it for one frame if necessary
-                    stats.setKnockedDownOneFrame(true);
-                }
-                else if (stats.getKnockedDownOneFrame() && !stats.getKnockedDownOverOneFrame())
-                { // Turn off KnockedOutOneframe
-                    stats.setKnockedDownOneFrame(false);
-                    stats.setKnockedDownOverOneFrame(true);
-                }
-            }
-
-            killDeadActors();
-            updateSneaking(playerCharacter, duration);
-        }
+        updateFrame<DefaultActorFrame>(duration, paused);
     }
 
     void Actors::notifyDied(const MWWorld::Ptr& actor)
@@ -2738,7 +2394,7 @@ namespace MWMechanics
             if (actor.isInvalid())
                 continue;
             const MWWorld::Ptr ptr = actor.getPtr();
-            if (ptr == getPlayer() || !isConscious(ptr) || ptr.getClass().getCreatureStats(ptr).isParalyzed())
+            if (ptr == getPlayer() || !ActorFrame::isConscious(ptr) || ptr.getClass().getCreatureStats(ptr).isParalyzed())
                 continue;
             if (oblivionAi != nullptr && oblivionAi->handles(ptr))
                 continue;

@@ -9,6 +9,8 @@ target_link_libraries(oblivion-resources PUBLIC components)
 if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
     add_library(oblivion-session STATIC
         boot/session.cpp
+        mechanics/actors.cpp
+        mechanics/actors.hpp
         scripts/phase.cpp
         ui/oblivionjournalwindow.cpp
         ui/questguidance.cpp

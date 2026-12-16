@@ -1,4 +1,6 @@
 #include "session.hpp"
+#include "../mechanics/actors.hpp"
+#include <apps/openmw/mwmechanics/mechanicsmanagerimp.hpp>
 #include "../ui/windows.hpp"
 #include "archives.hpp"
 #include "../state/statemanager.hpp"
@@ -50,6 +52,11 @@ namespace Oblivion
             const std::filesystem::path& saves, const std::vector<std::string>& content) override
         {
             return std::make_unique<StateManager>(saves, content);
+        }
+
+        std::unique_ptr<MWMechanics::MechanicsManager> createMechanicsManager() override
+        {
+            return makeMechanicsManager();
         }
 
         void connect(MWWorld::World& world, MWGui::WindowManager& windows) override

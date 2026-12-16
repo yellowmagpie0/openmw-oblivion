@@ -13,6 +13,7 @@ namespace Files { class Collections; }
 namespace osg { class Stats; }
 namespace osgViewer { class Viewer; }
 namespace MWBase { class Environment; class WindowManager; class SoundManager; }
+namespace MWMechanics { class MechanicsManager; }
 namespace MWGui { class WindowManager; }
 namespace MWInput { class InputManager; }
 namespace MWState { class StateManager; }
@@ -39,6 +40,7 @@ namespace OMW
         virtual Settings::CategorySettingValueMap defaults() const { return {}; }
         virtual std::unique_ptr<MWState::StateManager> createStateManager(
             const std::filesystem::path& saves, const std::vector<std::string>& content);
+        virtual std::unique_ptr<MWMechanics::MechanicsManager> createMechanicsManager();
         virtual void connect(MWWorld::World&, MWGui::WindowManager&) {}
         virtual void configureViewer(osgViewer::Viewer&) {}
         virtual void prepareResources(VFS::Manager&) {}
