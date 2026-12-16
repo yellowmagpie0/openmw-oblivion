@@ -108,6 +108,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/dialogue.cpp
         ui/dialogue.hpp
         ui/windows.cpp
+        ui/containers.cpp
         ui/hotkeys.cpp
         ui/oblivionlockpick.cpp
         state/apply.cpp

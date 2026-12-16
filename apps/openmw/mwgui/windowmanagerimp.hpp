@@ -96,6 +96,7 @@ namespace MWGui
     class HUD;
     class MapWindow;
     class GameJournal;
+    struct ContainerRules;
     class MainMenu;
     class StatsWindow;
     class InventoryWindow;
@@ -141,6 +142,7 @@ namespace MWGui
 
         struct GameWindows
         {
+            const ContainerRules* mContainers = nullptr;
             std::unique_ptr<GameJournal> (*mCreateJournal)() = nullptr;
             QuickKeyBindings mQuickKeys;
             LevelupRules mLevelup;

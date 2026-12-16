@@ -30,6 +30,7 @@ namespace Oblivion
             "sArmorRating", "sCondition", "sLight", "sMedium", "sHeavy", "sWeight", "sValue"
         };
         MWGui::WindowManager::GameWindows ui;
+        ui.mContainers = &containerRules();
         ui.mCreateJournal = []() -> std::unique_ptr<MWGui::GameJournal> {
             return std::make_unique<MWGui::OblivionJournalWindow>();
         };

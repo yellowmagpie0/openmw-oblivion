@@ -20,10 +20,19 @@ namespace MWGui
     class SortFilterItemModel;
     class ItemTransfer;
 
+    struct ContainerRules
+    {
+        bool (*mUsePickpocketModel)(const MWWorld::Ptr&);
+        std::unique_ptr<ItemModel> (*mPickpocket)(const MWWorld::Ptr&, std::unique_ptr<ItemModel>);
+        bool (*mDirectTransfer)(const MWWorld::Ptr&, bool canTakeAll);
+        void (*mAfterLoot)(const MWWorld::Ptr&);
+    };
+
     class ContainerWindow : public WindowBase, public ReferenceInterface
     {
     public:
-        explicit ContainerWindow(DragAndDrop& dragAndDrop, ItemTransfer& itemTransfer);
+        explicit ContainerWindow(DragAndDrop& dragAndDrop, ItemTransfer& itemTransfer,
+            const ContainerRules* rules = nullptr);
 
         void setPtr(const MWWorld::Ptr& container) override;
 
@@ -53,6 +62,7 @@ namespace MWGui
         ItemModel* getModel() { return mModel; }
 
     private:
+        const ContainerRules* mRules;
         Misc::NotNullPtr<DragAndDrop> mDragAndDrop;
         Misc::NotNullPtr<ItemTransfer> mItemTransfer;
 

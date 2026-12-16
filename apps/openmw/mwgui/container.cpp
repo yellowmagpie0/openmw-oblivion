@@ -4,7 +4,6 @@
 #include <MyGUI_InputManager.h>
 
 #include <components/settings/values.hpp>
-#include <components/esm4/loadarmo.hpp>
 
 #include "../mwbase/environment.hpp"
 #include "../mwbase/mechanicsmanager.hpp"
@@ -13,7 +12,6 @@
 #include "../mwbase/world.hpp"
 
 #include "../mwworld/class.hpp"
-#include "../mwworld/esmstore.hpp"
 #include "../mwworld/inventorystore.hpp"
 
 #include "../mwmechanics/aipackage.hpp"
@@ -36,8 +34,10 @@
 namespace MWGui
 {
 
-    ContainerWindow::ContainerWindow(DragAndDrop& dragAndDrop, ItemTransfer& itemTransfer)
+    ContainerWindow::ContainerWindow(DragAndDrop& dragAndDrop, ItemTransfer& itemTransfer,
+        const ContainerRules* rules)
         : WindowBase("openmw_container_window.layout")
+        , mRules(rules)
         , mDragAndDrop(&dragAndDrop)
         , mItemTransfer(&itemTransfer)
         , mSortModel(nullptr)
@@ -88,17 +88,16 @@ namespace MWGui
         MWWorld::Ptr object = item.mBase;
         size_t count = item.mCount;
         bool shift = MyGUI::InputManager::getInstance().isShiftPressed();
-        const bool native = mPtr.getType() == ESM::REC_CONT4
-            || (mPtr.getType() == ESM::REC_NPC_4 && !mTakeButton->getVisible());
-        const bool nativeGold = native && object.getCellRef().getRefId() == MWWorld::ContainerStore::sGoldId;
-        const bool transfer = native || Settings::gui().mControllerMenus
+        const bool direct = mRules && mRules->mDirectTransfer(mPtr, mTakeButton->getVisible());
+        const bool transferAllGold = direct && object.getCellRef().getRefId() == MWWorld::ContainerStore::sGoldId;
+        const bool transfer = direct || Settings::gui().mControllerMenus
             || MyGUI::InputManager::getInstance().isAltPressed();
         if (MyGUI::InputManager::getInstance().isControlPressed())
             count = 1;
 
         mSelectedItem = mSortModel->mapToSource(index);
 
-        if (count > 1 && !shift && !nativeGold)
+        if (count > 1 && !shift && !transferAllGold)
         {
             CountDialog* dialog = MWBase::Environment::get().getWindowManager()->getCountDialog();
             std::string name{ object.getClass().getName(object) };
@@ -170,14 +169,19 @@ namespace MWGui
 
         bool loot = mPtr.getClass().isActor() && mPtr.getClass().getCreatureStats(mPtr).isDead();
 
+        bool singleItemsOnly = false;
         std::unique_ptr<ItemModel> model;
         if (mPtr.getClass().hasInventoryStore(mPtr))
         {
             if (mPtr.getClass().isNpc() && !loot && !lootAnyway)
             {
-                // we are stealing stuff
-                model = std::make_unique<PickpocketItemModel>(mPtr, std::make_unique<InventoryItemModel>(container),
-                    !mPtr.getClass().getCreatureStats(mPtr).getKnockedDown());
+                auto inventory = std::make_unique<InventoryItemModel>(container);
+                singleItemsOnly = mRules && mRules->mUsePickpocketModel(mPtr);
+                if (singleItemsOnly)
+                    model = mRules->mPickpocket(mPtr, std::move(inventory));
+                else
+                    model = std::make_unique<PickpocketItemModel>(mPtr, std::move(inventory),
+                        !mPtr.getClass().getCreatureStats(mPtr).getKnockedDown());
             }
             else
                 model = std::make_unique<InventoryItemModel>(container);
@@ -187,10 +191,8 @@ namespace MWGui
             model = std::make_unique<ContainerItemModel>(container);
         }
 
-        const bool nativePockets = mPtr.getType() == ESM::REC_NPC_4 && !loot && !lootAnyway
-            && MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion;
-        mTakeButton->setVisible(!nativePockets);
-        mControllerButtons.mX = nativePockets ? "" : "#{Interface:TakeAll}";
+        mTakeButton->setVisible(!singleItemsOnly);
+        mControllerButtons.mX = singleItemsOnly ? "" : "#{Interface:TakeAll}";
         mDisposeCorpseButton->setVisible(loot);
         mModel = model.get();
         auto sortModel = std::make_unique<SortFilterItemModel>(std::move(model));
@@ -290,23 +292,8 @@ namespace MWGui
             mModel->moveItem(item, item.mCount, playerModel);
         }
 
-        if (completed && mPtr.getClass().isActor() && mPtr.getClass().getCreatureStats(mPtr).isDead())
-        {
-            // TES4 Take All also removes NonPlayable armor, without transferring it.
-            // Ordinary single-item looting and raw/script inventories keep these stacks.
-            auto& inventory = mPtr.getClass().getContainerStore(mPtr);
-            const auto& records = MWBase::Environment::get().getESMStore()->get<ESM4::Armor>();
-            std::vector<MWWorld::Ptr> hiddenArmor;
-            for (auto it = inventory.begin(MWWorld::ContainerStore::Type_Armor); it != inventory.end(); ++it)
-            {
-                const auto* native = records.search(it->getCellRef().getRefId());
-                if (native && (native->mGeneralFlags & 0xf000) == ESM4::Armor::TYPE_TES4
-                    && (native->mGeneralFlags & ESM4::Armor::TES4_NonPlayable))
-                    hiddenArmor.push_back(*it);
-            }
-            for (const auto& item : hiddenArmor)
-                inventory.remove(item, item.getCellRef().getCount());
-        }
+        if (completed && mRules && mPtr.getClass().isActor() && mPtr.getClass().getCreatureStats(mPtr).isDead())
+            mRules->mAfterLoot(mPtr);
 
         MWBase::Environment::get().getWindowManager()->removeGuiMode(GM_Container);
     }

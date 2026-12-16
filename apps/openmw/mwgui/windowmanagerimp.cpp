@@ -539,7 +539,8 @@ namespace MWGui
         mRuntime->mGuiModeStates[GM_Dialogue] = GuiModeState(mRuntime->mDialogueWindow);
         mRuntime->mTradeWindow->eventTradeDone += MyGUI::newDelegate(mRuntime->mDialogueWindow, &DialogueWindow::onTradeComplete);
 
-        auto containerWindow = std::make_unique<ContainerWindow>(*mRuntime->mDragAndDrop, *mRuntime->mItemTransfer);
+        auto containerWindow = std::make_unique<ContainerWindow>(
+            *mRuntime->mDragAndDrop, *mRuntime->mItemTransfer, mGameWindows.mContainers);
         mRuntime->mContainerWindow = containerWindow.get();
         mRuntime->mWindows.push_back(std::move(containerWindow));
         trackWindow(mRuntime->mContainerWindow, makeContainerWindowSettingValues());
