@@ -1,6 +1,6 @@
 #include "oblivioncombatdata.hpp"
 
-#include "esmstore.hpp"
+#include <apps/openmw/mwworld/esmstore.hpp>
 #include <components/esm/records.hpp>
 #include <components/esm4/combatstylepolicy.hpp>
 #include <components/esm4/weaponenchantment.hpp>

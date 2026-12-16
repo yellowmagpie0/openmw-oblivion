@@ -10,14 +10,14 @@
 #include <games/oblivion/scene/oblivionragdoll.hpp>
 #include <apps/openmw/mwmechanics/actors.hpp>
 #include <apps/openmw/mwmechanics/mechanicsmanagerimp.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/datetimemanager.hpp>
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
-#include <apps/openmw/mwworld/oblivionlevelled.hpp>
+#include <games/oblivion/world/oblivionlevelled.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/restorebindings.hpp>
 #include <components/esm/util.hpp>

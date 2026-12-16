@@ -1,10 +1,10 @@
 #ifndef OPENMW_MWCLASS_ESM4CREATUREDATA_H
 #define OPENMW_MWCLASS_ESM4CREATUREDATA_H
 
-#include "../mwmechanics/creaturestats.hpp"
-#include "../mwmechanics/movement.hpp"
-#include "../mwworld/customdata.hpp"
-#include "../mwworld/inventorystore.hpp"
+#include <apps/openmw/mwmechanics/creaturestats.hpp>
+#include <apps/openmw/mwmechanics/movement.hpp>
+#include <apps/openmw/mwworld/customdata.hpp>
+#include <apps/openmw/mwworld/inventorystore.hpp>
 
 #include <array>
 #include <cstdint>

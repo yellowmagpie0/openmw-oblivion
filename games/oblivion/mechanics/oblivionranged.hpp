@@ -1,7 +1,7 @@
 #ifndef OPENMW_MWMECHANICS_OBLIVIONRANGED_H
 #define OPENMW_MWMECHANICS_OBLIVIONRANGED_H
 
-#include <apps/openmw/mwworld/oblivioncombatdata.hpp>
+#include <games/oblivion/world/oblivioncombatdata.hpp>
 #include <apps/openmw/mwworld/ptr.hpp>
 
 namespace MWBase { class World; }

@@ -1,5 +1,5 @@
 #include "oblivionlevelled.hpp"
-#include "esmstore.hpp"
+#include <apps/openmw/mwworld/esmstore.hpp>
 #include "oblivionprofileservices.hpp"
 #include <components/esm4/levelledlist.hpp>
 #include <components/esm4/loadlvlc.hpp>

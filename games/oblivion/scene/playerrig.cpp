@@ -40,7 +40,7 @@
 
 #include <apps/openmw/mwmechanics/actorutil.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
-#include <apps/openmw/mwmechanics/oblivionmelee.hpp>
+#include <games/oblivion/mechanics/oblivionmelee.hpp>
 #include <apps/openmw/mwmechanics/weapontype.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>

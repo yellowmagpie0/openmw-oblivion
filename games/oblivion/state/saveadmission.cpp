@@ -51,7 +51,7 @@
 #include <apps/openmw/mwworld/manualref.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/containerstore.hpp>
-#include <apps/openmw/mwworld/oblivioninventoryidentity.hpp>
+#include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <apps/openmw/mwmechanics/drawstate.hpp>
 #include <apps/openmw/mwlua/userdataserializer.hpp>
 #include <apps/openmw/mwrender/globalmap.hpp>

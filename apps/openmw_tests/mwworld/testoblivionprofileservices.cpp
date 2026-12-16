@@ -18,9 +18,9 @@
 #include "apps/openmw/mwworld/worldmodel.hpp"
 
 #include "apps/openmw/mwworld/esmstore.hpp"
-#include "apps/openmw/mwworld/oblivionprofileservices.hpp"
-#include "apps/openmw/mwworld/oblivionlevelled.hpp"
-#include "apps/openmw/mwworld/oblivioninventoryidentity.hpp"
+#include <games/oblivion/world/oblivionprofileservices.hpp>
+#include <games/oblivion/world/oblivionlevelled.hpp>
+#include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include "apps/openmw/mwworld/tradevalue.hpp"
 
 namespace

@@ -2,19 +2,19 @@
 #include <apps/openmw/mwworld/datetimemanager.hpp>
 #include "oblivionai.hpp"
 #include "../scripts/oblivionscriptmanager.hpp"
-#include <apps/openmw/mwworld/oblivioninventoryidentity.hpp>
+#include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <games/oblivion/rules/npcplacement.hpp>
 
 #include <apps/openmw/mwworld/worldimp.hpp>
-#include <apps/openmw/mwworld/oblivionroles.hpp>
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionroles.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
 #include <games/oblivion/mechanics/oblivionnativeidle.hpp>
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
+#include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/restorebindings.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include "oblivioncombat.hpp"
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwphysics/actor.hpp>
 #include <games/oblivion/scene/oblivionragdoll.hpp>

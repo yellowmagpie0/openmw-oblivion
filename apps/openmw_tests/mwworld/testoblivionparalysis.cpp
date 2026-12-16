@@ -4,10 +4,10 @@
 #include "games/oblivion/classes/oblivionnpc.hpp"
 #include "apps/openmw/mwclass/npc.hpp"
 #include "apps/openmw/mwmechanics/creaturestats.hpp"
-#include "apps/openmw/mwmechanics/oblivioncombat.hpp"
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include "apps/openmw/mwworld/esmstore.hpp"
 #include "apps/openmw/mwworld/livecellref.hpp"
-#include "apps/openmw/mwworld/oblivionactorstats.hpp"
+#include <games/oblivion/world/oblivionactorstats.hpp>
 #include "apps/openmw/mwworld/player.hpp"
 #include "apps/openmw/mwworld/worldmodel.hpp"
 

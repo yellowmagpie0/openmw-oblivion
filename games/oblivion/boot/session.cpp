@@ -23,7 +23,7 @@
 #include <apps/openmw/mwbase/soundmanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwinput/inputmanagerimp.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwrender/camera.hpp>
 #include <apps/openmw/mwsound/constants.hpp>
 #include <apps/openmw/mwworld/datetimemanager.hpp>

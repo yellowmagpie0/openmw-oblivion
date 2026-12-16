@@ -21,8 +21,8 @@
 #include <components/esm4/playermechanics.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
-#include <apps/openmw/mwmechanics/oblivionmelee.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivionmelee.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwbase/world.hpp>
@@ -41,14 +41,14 @@
 #include <apps/openmw/mwworld/actionteleport.hpp>
 #include <apps/openmw/mwworld/failedaction.hpp>
 #include <apps/openmw/mwworld/manualref.hpp>
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
 #include <games/oblivion/world/oblivioninteraction.hpp>
-#include <apps/openmw/mwworld/obliviongate.hpp>
-#include <apps/openmw/mwworld/oblivionlevelled.hpp>
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
+#include <games/oblivion/world/obliviongate.hpp>
+#include <games/oblivion/world/oblivionlevelled.hpp>
+#include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <apps/openmw/mwworld/scriptruntime.hpp>
-#include <apps/openmw/mwworld/oblivionownership.hpp>
-#include <apps/openmw/mwworld/obliviontrespass.hpp>
+#include <games/oblivion/world/oblivionownership.hpp>
+#include <games/oblivion/world/obliviontrespass.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
 #include <components/esm4/bipedmodel.hpp>

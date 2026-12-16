@@ -10,7 +10,7 @@
 #include <components/esm/refid.hpp>
 #include <components/esm4/inventorymechanics.hpp>
 
-#include "manualref.hpp"
+#include <apps/openmw/mwworld/manualref.hpp>
 
 namespace ESM4
 {

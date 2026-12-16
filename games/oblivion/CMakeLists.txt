@@ -137,6 +137,41 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         scene/oblivionattachment.hpp
         classes/oblivionmiscconsumables.cpp
         classes/oblivionmiscconsumables.hpp
+        world/gatelinks.hpp
+        world/oblivionactorstats.cpp
+        world/oblivionactorstats.hpp
+        world/oblivionactorupdatesettings.hpp
+        world/oblivioncombatdata.cpp
+        world/oblivioncombatdata.hpp
+        world/obliviondynamicreference.cpp
+        world/oblivionenablestate.cpp
+        world/oblivionenablestate.hpp
+        world/obliviongate.cpp
+        world/obliviongate.hpp
+        world/oblivionhealthability.hpp
+        world/oblivioninventoryidentity.hpp
+        world/oblivionlevelled.cpp
+        world/oblivionlevelled.hpp
+        world/oblivionownership.cpp
+        world/oblivionownership.hpp
+        world/oblivionprofileservices.cpp
+        world/oblivionprofileservices.hpp
+        world/oblivionroles.hpp
+        world/oblivionspawn.hpp
+        world/oblivionspelloverrides.hpp
+        world/obliviontrespass.hpp
+        world/oblivionvisualability.hpp
+        mechanics/combatprojection.hpp
+        mechanics/oblivionaidestination.hpp
+        mechanics/oblivionaigait.hpp
+        mechanics/oblivioncombat.cpp
+        mechanics/oblivioncombat.hpp
+        mechanics/obliviondoorstate.hpp
+        mechanics/oblivionidle.hpp
+        mechanics/oblivionmelee.cpp
+        mechanics/oblivionmelee.hpp
+        mechanics/oblivionscriptlos.hpp
+        classes/esm4creaturedata.hpp
         world/references.cpp
         world/inventory.cpp
         world/inventory.hpp

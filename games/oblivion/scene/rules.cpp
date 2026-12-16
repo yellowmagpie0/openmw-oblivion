@@ -1,7 +1,7 @@
 #include "rules.hpp"
 #include "obliviondooranimation.hpp"
 
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>

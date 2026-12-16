@@ -10,7 +10,7 @@
 #include <components/esm4/inventorymechanics.hpp>
 #include <components/esm4/loadarmo.hpp>
 
-#include "inventorystore.hpp"
+#include <apps/openmw/mwworld/inventorystore.hpp>
 
 namespace MWWorld::OblivionInventory
 {

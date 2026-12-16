@@ -1,4 +1,4 @@
-#include <apps/openmw/mwworld/gatelinks.hpp>
+#include <games/oblivion/world/gatelinks.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>

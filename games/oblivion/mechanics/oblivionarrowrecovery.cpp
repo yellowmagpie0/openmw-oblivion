@@ -1,5 +1,5 @@
 #include <games/oblivion/mechanics/oblivionarrowrecovery.hpp>
-#include <apps/openmw/mwworld/oblivioncombatdata.hpp>
+#include <games/oblivion/world/oblivioncombatdata.hpp>
 
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>

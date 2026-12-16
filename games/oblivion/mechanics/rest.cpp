@@ -2,10 +2,10 @@
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include "oblivioncombat.hpp"
 #include <apps/openmw/mwworld/datetimemanager.hpp>
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
-#include <apps/openmw/mwworld/oblivionactorupdatesettings.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionactorupdatesettings.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <games/oblivion/rules/actorclock.hpp>

@@ -79,12 +79,12 @@ add_openmw_dir (mwsound
 add_openmw_dir (mwworld
     refdata worldimp worldbackend scene globals class action nullaction actionteleport
     containerstore preparedinitialinventory preparedsaverecords actiontalk actiontake actionhorse manualref player cellvisitors failedaction
-    worldmodel sharedactorinitialization obliviondynamicreference oblivionownership localscripts customdata inventorystore ptr actionopen actionread actionharvest
+    worldmodel sharedactorinitialization localscripts customdata inventorystore ptr actionopen actionread actionharvest
     actionequip timestamp actionalchemy cellstore actionapply actioneat
     store esmstore fallback actionrepair actionsoulgem livecellref actiondoor
     contentloader esmloader actiontrap cellreflist cellref weather projectilemanager
     cellpreloader datetimemanager groundcoverstore magiceffects cell ptrregistry
-    positioncellgrid obliviongate oblivionlevelled oblivionenablestate oblivionactorstats oblivioncombatdata oblivionprofileservices worldspaceutils
+    positioncellgrid worldspaceutils
     )
 
 add_openmw_dir (mwphysics
@@ -105,7 +105,7 @@ add_openmw_dir (mwmechanics
     aicast aiescort aiface aiactivate aicombat recharge repair enchanting pathfinding pathgrid security spellcasting spellresistance
     disease pickpocket levelledlist combat steering obstacle autocalcspell difficultyscaling aicombataction summoning
     character actors objects aistate weaponpriority spellpriority weapontype spellutil
-    spelleffects oblivioncombat oblivionmelee
+    spelleffects
     )
 
 add_openmw_dir (mwstate

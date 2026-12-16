@@ -1,6 +1,6 @@
 #pragma once
 
-#include <apps/openmw/mwmechanics/obliviondoorstate.hpp>
+#include <games/oblivion/mechanics/obliviondoorstate.hpp>
 #include "../mechanics/oblivioncombatmagic.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
 

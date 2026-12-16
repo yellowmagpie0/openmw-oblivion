@@ -1,12 +1,12 @@
 #include "oblivionbounditems.hpp"
 
 #include "apps/openmw/mwworld/esmstore.hpp"
-#include "apps/openmw/mwworld/oblivionprofileservices.hpp"
+#include <games/oblivion/world/oblivionprofileservices.hpp>
 #include "apps/openmw/mwworld/worldimp.hpp"
 #include "apps/openmw/mwworld/worldmodel.hpp"
 #include "apps/openmw/mwworld/inventorystore.hpp"
 #include "games/oblivion/classes/oblivionnpc.hpp"
-#include "apps/openmw/mwmechanics/oblivioncombat.hpp"
+#include "oblivioncombat.hpp"
 #include <games/oblivion/rules/boundequipment.hpp>
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadarmo.hpp>

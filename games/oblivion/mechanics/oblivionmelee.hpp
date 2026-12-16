@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <optional>
 #include <components/esm4/physicalcombat.hpp>
-#include "../mwworld/ptr.hpp"
+#include <apps/openmw/mwworld/ptr.hpp>
 #include "oblivioncombat.hpp"
 
 namespace ESM4 { struct GameSetting; struct CombatStyleStandard; struct Weapon; }

@@ -1,4 +1,4 @@
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
+#include "oblivionprofileservices.hpp"
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <components/esm4/runtimereferences.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
@@ -8,15 +8,15 @@
 #include <components/debug/eventrecorder.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
-#include <apps/openmw/mwmechanics/obliviondoorstate.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/obliviondoorstate.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <apps/openmw/mwrender/renderingmanager.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/equipmentnotifications.hpp>
-#include <apps/openmw/mwworld/oblivionlevelled.hpp>
+#include "oblivionlevelled.hpp"
 #include <games/oblivion/world/oblivionweapondrop.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/scene.hpp>

@@ -1,7 +1,7 @@
 #ifndef OPENMW_MWWORLD_OBLIVIONACTORUPDATESETTINGS_H
 #define OPENMW_MWWORLD_OBLIVIONACTORUPDATESETTINGS_H
 
-#include "../mwmechanics/oblivioncombat.hpp"
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 
 #include <optional>
 

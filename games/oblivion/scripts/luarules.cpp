@@ -4,7 +4,7 @@
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwlua/luamanagerimp.hpp>
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
 #include <games/oblivion/mechanics/oblivioncharactergen.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 

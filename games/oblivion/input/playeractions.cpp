@@ -3,13 +3,13 @@
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/inputmanager.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwrender/camera.hpp>
 #include <apps/openmw/mwrender/renderingmanager.hpp>
 #include <apps/openmw/mwworld/class.hpp>
-#include <apps/openmw/mwworld/oblivioncombatdata.hpp>
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
+#include <games/oblivion/world/oblivioncombatdata.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/playeractions.hpp>
 #include <apps/openmw/mwworld/scene.hpp>

@@ -12,7 +12,7 @@
 #include <components/esm/refid.hpp>
 #include <components/esm4/runtimestate.hpp>
 
-#include "../mwworld/doorstate.hpp"
+#include <apps/openmw/mwworld/doorstate.hpp>
 
 namespace MWMechanics
 {

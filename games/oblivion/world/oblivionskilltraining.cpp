@@ -2,11 +2,11 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/player.hpp>
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include "oblivionactorstats.hpp"
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadskil.hpp>

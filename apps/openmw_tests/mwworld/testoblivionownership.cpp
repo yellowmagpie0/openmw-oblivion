@@ -13,17 +13,17 @@
 #include <gtest/gtest.h>
 
 #include "oblivionworldfixture.hpp"
-#include "apps/openmw/mwworld/obliviontrespass.hpp"
-#include "apps/openmw/mwworld/oblivionprofileservices.hpp"
+#include <games/oblivion/world/obliviontrespass.hpp>
+#include <games/oblivion/world/oblivionprofileservices.hpp>
 #include "games/oblivion/world/oblivioninteraction.hpp"
-#include "apps/openmw/mwworld/oblivionownership.hpp"
+#include <games/oblivion/world/oblivionownership.hpp>
 #include <components/esm4/loadachr.hpp>
 #include "apps/openmw/mwclass/npc.hpp"
 #include "games/oblivion/classes/oblivionnpc.hpp"
 #include "games/oblivion/classes/esm4interactive.hpp"
 #include "apps/openmw/mwworld/cellstore.hpp"
 #include "games/oblivion/scripts/oblivionscriptmanager.hpp"
-#include "apps/openmw/mwworld/obliviontrespass.hpp"
+#include <games/oblivion/world/obliviontrespass.hpp>
 #include "apps/openmw/mwworld/esmstore.hpp"
 #include "apps/openmw/mwworld/player.hpp"
 #include "apps/openmw/mwworld/worldmodel.hpp"

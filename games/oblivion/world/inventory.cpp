@@ -1,9 +1,9 @@
 #include "inventory.hpp"
 
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwworld/inventoryrules.hpp>
 #include <games/oblivion/world/oblivioninteraction.hpp>
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
+#include "oblivionprofileservices.hpp"
 #include <apps/openmw/mwworld/scriptruntime.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/esm4/loadench.hpp>

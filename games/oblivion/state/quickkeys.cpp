@@ -6,8 +6,8 @@
 #include <apps/openmw/mwgui/quickkeyresources.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
-#include <apps/openmw/mwworld/oblivioninventoryidentity.hpp>
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
+#include <games/oblivion/world/oblivioninventoryidentity.hpp>
+#include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <components/esm3/loadmgef.hpp>
 #include <components/esm3/loadspel.hpp>
 #include <components/esm3/quickkeys.hpp>

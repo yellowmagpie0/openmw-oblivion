@@ -6,8 +6,8 @@
 #include <components/esm4/physicalcombat.hpp>
 #include <components/esm/refid.hpp>
 
-#include "stat.hpp"
-#include "../mwworld/ptr.hpp"
+#include <apps/openmw/mwmechanics/stat.hpp>
+#include <apps/openmw/mwworld/ptr.hpp>
 #include <vector>
 
 #include <array>

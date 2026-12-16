@@ -37,7 +37,7 @@
 #include "scene.hpp"
 #include "timestamp.hpp"
 #include "worldmodel.hpp"
-#include "oblivionvisualability.hpp"
+namespace MWWorld { struct OblivionVisualAbility; }
 
 namespace Nif { struct NiTransform; }
 namespace NifBullet

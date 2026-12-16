@@ -1,7 +1,7 @@
 #include "obliviongate.hpp"
-#include "esmstore.hpp"
+#include <apps/openmw/mwworld/esmstore.hpp>
 #include "gatelinks.hpp"
-#include "worldimp.hpp"
+#include <apps/openmw/mwworld/worldimp.hpp>
 
 #include <components/esm/util.hpp>
 #include <components/esm4/loadcell.hpp>

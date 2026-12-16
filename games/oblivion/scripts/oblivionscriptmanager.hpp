@@ -18,7 +18,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include <apps/openmw/mwmechanics/obliviondoorstate.hpp>
+#include <games/oblivion/mechanics/obliviondoorstate.hpp>
 #include <apps/openmw/mwworld/scriptruntime.hpp>
 #include <games/oblivion/world/oblivionmaptravel.hpp>
 

@@ -1,7 +1,7 @@
 #include "oblivionenablestate.hpp"
-#include "scriptruntime.hpp"
-#include "worldimp.hpp"
-#include "../mwmechanics/obliviondoorstate.hpp"
+#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
+#include <games/oblivion/mechanics/obliviondoorstate.hpp>
 #include <algorithm>
 #include <span>
 #include <components/esm4/referenceflags.hpp>

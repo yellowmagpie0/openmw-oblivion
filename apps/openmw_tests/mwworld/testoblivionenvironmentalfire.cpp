@@ -2,8 +2,8 @@
 
 #include "games/oblivion/classes/esm4interactive.hpp"
 #include "games/oblivion/classes/oblivionnpc.hpp"
-#include "apps/openmw/mwmechanics/oblivioncombat.hpp"
-#include "apps/openmw/mwworld/oblivionactorstats.hpp"
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
 #include "games/oblivion/mechanics/oblivioncombatmagic.hpp"
 #include "games/oblivion/scripts/oblivionscriptmanager.hpp"
 #include "apps/openmw/mwworld/player.hpp"

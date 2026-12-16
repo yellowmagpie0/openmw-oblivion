@@ -8,11 +8,11 @@
 #include <apps/openmw/mwmechanics/actorqueries.hpp>
 #include <apps/openmw/mwmechanics/mechanicsmanagerimp.hpp>
 #include <games/oblivion/mechanics/oblivionai.hpp>
-#include <apps/openmw/mwmechanics/oblivionaigait.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
-#include <apps/openmw/mwmechanics/oblivionmelee.hpp>
+#include "oblivionaigait.hpp"
+#include "oblivioncombat.hpp"
+#include "oblivionmelee.hpp"
 #include <games/oblivion/mechanics/combatselection.hpp>
-#include <apps/openmw/mwworld/oblivionactorupdatesettings.hpp>
+#include <games/oblivion/world/oblivionactorupdatesettings.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/debug/debuglog.hpp>

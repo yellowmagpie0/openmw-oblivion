@@ -3,7 +3,7 @@
 #include <components/debug/eventrecorder.hpp>
 
 #include "../scripts/oblivionscriptmanager.hpp"
-#include <apps/openmw/mwworld/oblivionroles.hpp>
+#include <games/oblivion/world/oblivionroles.hpp>
 #include <stdexcept>
 #include <components/esm4/referenceflags.hpp>
 #include <components/esm4/combatsettings.hpp>
@@ -17,7 +17,7 @@
 #include <components/esm4/nativesequencedeactivation.hpp>
 #include <games/oblivion/world/oblivionweapondrop.hpp>
 #include <games/oblivion/mechanics/oblivioncharactergen.hpp>
-#include <apps/openmw/mwworld/oblivioncombatdata.hpp>
+#include <games/oblivion/world/oblivioncombatdata.hpp>
 #include <apps/openmw/mwworld/savedreference.hpp>
 #include <array>
 #include <atomic>
@@ -49,15 +49,15 @@
 #include <apps/openmw/mwbase/soundmanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
-#include <apps/openmw/mwmechanics/oblivionmelee.hpp>
+#include "oblivionmelee.hpp"
 #include <games/oblivion/mechanics/oblivionmagiccaster.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
-#include <apps/openmw/mwworld/oblivionhealthability.hpp>
-#include <apps/openmw/mwworld/oblivionspelloverrides.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionhealthability.hpp>
+#include <games/oblivion/world/oblivionspelloverrides.hpp>
 #include <games/oblivion/world/oblivionskilltraining.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include "oblivioncombat.hpp"
 #include <apps/openmw/mwrender/animation.hpp>
 #include <apps/openmw/mwrender/npcanimation.hpp>
 #include <games/oblivion/scene/oblivionnpcanimation.hpp>
@@ -68,8 +68,8 @@
 #include <components/esm4/physicalframe.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
-#include <apps/openmw/mwworld/oblivioninventoryidentity.hpp>
+#include <games/oblivion/world/oblivionprofileservices.hpp>
+#include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/restorebindings.hpp>
 

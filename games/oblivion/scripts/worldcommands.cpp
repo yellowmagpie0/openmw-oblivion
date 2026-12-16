@@ -10,7 +10,7 @@
 #include <components/esm4/loadfact.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/referenceflags.hpp>
-#include <apps/openmw/mwworld/oblivionspawn.hpp>
+#include <games/oblivion/world/oblivionspawn.hpp>
 #include <apps/openmw/mwrender/animation.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadcrea.hpp>
@@ -31,17 +31,17 @@
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
-#include <apps/openmw/mwworld/oblivionroles.hpp>
+#include <games/oblivion/world/oblivionroles.hpp>
 #include <games/oblivion/world/oblivioninteraction.hpp>
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
-#include <apps/openmw/mwworld/oblivioncombatdata.hpp>
-#include <apps/openmw/mwworld/oblivionlevelled.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionprofileservices.hpp>
+#include <games/oblivion/world/oblivioncombatdata.hpp>
+#include <games/oblivion/world/oblivionlevelled.hpp>
 #include <games/oblivion/mechanics/oblivionbounditems.hpp>
-#include <apps/openmw/mwworld/oblivionownership.hpp>
+#include <games/oblivion/world/oblivionownership.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
-#include <apps/openmw/mwmechanics/oblivionmelee.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivionmelee.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <apps/openmw/mwrender/renderingmanager.hpp>
 

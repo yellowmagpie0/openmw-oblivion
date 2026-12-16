@@ -1,5 +1,5 @@
-#include <apps/openmw/mwworld/oblivionroles.hpp>
-#include <apps/openmw/mwworld/obliviontrespass.hpp>
+#include <games/oblivion/world/oblivionroles.hpp>
+#include <games/oblivion/world/obliviontrespass.hpp>
 /*
   Copyright (C) 2026 OpenMW contributors
 
@@ -14,12 +14,12 @@
 
 #include <components/esm4/cellcondition.hpp>
 #include <components/settings/values.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
-#include <apps/openmw/mwmechanics/oblivionaidestination.hpp>
-#include <apps/openmw/mwmechanics/oblivionaigait.hpp>
-#include <apps/openmw/mwmechanics/oblivionmelee.hpp>
+#include "oblivioncombat.hpp"
+#include "oblivionaidestination.hpp"
+#include "oblivionaigait.hpp"
+#include "oblivionmelee.hpp"
 #include <games/oblivion/mechanics/combatselection.hpp>
-#include <apps/openmw/mwmechanics/oblivionscriptlos.hpp>
+#include "oblivionscriptlos.hpp"
 
 #include <components/esm4/loadacti.hpp>
 #include <components/esm4/loadbsgn.hpp>
@@ -95,14 +95,14 @@
 #include <apps/openmw/mwworld/containerstore.hpp>
 #include <apps/openmw/mwworld/datetimemanager.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/globalvariablename.hpp>
 #include <apps/openmw/mwworld/action.hpp>
 #include <apps/openmw/mwworld/actionteleport.hpp>
 #include <games/oblivion/world/oblivioninteraction.hpp>
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
-#include <apps/openmw/mwworld/oblivionownership.hpp>
+#include <games/oblivion/world/oblivionprofileservices.hpp>
+#include <games/oblivion/world/oblivionownership.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/worldmodel.hpp>
 
@@ -115,7 +115,7 @@
 
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
-#include <apps/openmw/mwworld/oblivionownership.hpp>
+#include <games/oblivion/world/oblivionownership.hpp>
 #include <games/oblivion/mechanics/oblivioncharactergen.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/weather.hpp>

@@ -1,9 +1,9 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwmechanics/mechanicsmanagerimp.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <apps/openmw/mwphysics/actor.hpp>
 #include <games/oblivion/world/oblivionweapondrop.hpp>

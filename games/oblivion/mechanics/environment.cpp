@@ -1,4 +1,4 @@
-#include <apps/openmw/mwmechanics/combatprojection.hpp>
+#include "combatprojection.hpp"
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <games/oblivion/rules/actorclock.hpp>

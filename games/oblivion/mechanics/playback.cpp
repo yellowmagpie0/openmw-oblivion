@@ -24,7 +24,7 @@
 #include <apps/openmw/mwmechanics/characterframe.hpp>
 #include <apps/openmw/mwworld/timestamp.hpp>
 
-#include <apps/openmw/mwworld/oblivioncombatdata.hpp>
+#include <games/oblivion/world/oblivioncombatdata.hpp>
 
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadligh.hpp>
@@ -68,19 +68,19 @@
 #include <apps/openmw/mwworld/spellcaststate.hpp>
 
 #include <apps/openmw/mwmechanics/actorutil.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include "oblivioncombat.hpp"
 #include <games/oblivion/mechanics/oblivionmagiccaster.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <games/oblivion/mechanics/oblivioncharactergen.hpp>
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/loadbook.hpp>
-#include <apps/openmw/mwmechanics/oblivionmelee.hpp>
+#include "oblivionmelee.hpp"
 #include <set>
 #include <apps/openmw/mwmechanics/actorpackages.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/scriptruntime.hpp>
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionprofileservices.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
 #include <apps/openmw/mwlua/localscripts.hpp>
 #include <components/esm4/combatsettings.hpp>
 #include <components/esm4/loadweap.hpp>

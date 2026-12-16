@@ -25,18 +25,18 @@
 #include <apps/openmw/mwbase/world.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwmechanics/movement.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
-#include <apps/openmw/mwmechanics/oblivionmelee.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivionmelee.hpp>
 #include <apps/openmw/mwworld/actionopen.hpp>
 #include <apps/openmw/mwworld/actiontalk.hpp>
 #include <apps/openmw/mwworld/failedaction.hpp>
 #include <apps/openmw/mwworld/manualref.hpp>
 #include <apps/openmw/mwworld/customdata.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
-#include <apps/openmw/mwworld/oblivionlevelled.hpp>
+#include <games/oblivion/world/oblivionprofileservices.hpp>
+#include <games/oblivion/world/oblivionlevelled.hpp>
 #include <games/oblivion/world/oblivioninteraction.hpp>
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
 #include <apps/openmw/mwclass/esm4base.hpp>

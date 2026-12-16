@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
 #include "games/oblivion/boot/nativeframeclock.hpp"
-#include "apps/openmw/mwmechanics/oblivioncombat.hpp"
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 
 #include <array>
 #include <bit>

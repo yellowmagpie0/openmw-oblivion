@@ -2,7 +2,7 @@
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwmechanics/brewingrules.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include "oblivioncombat.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/esm3/loadappa.hpp>
 #include <components/esm3/loadmgef.hpp>

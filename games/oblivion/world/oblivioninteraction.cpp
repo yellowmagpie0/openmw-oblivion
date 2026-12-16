@@ -1,9 +1,9 @@
-#include <apps/openmw/mwworld/oblivionroles.hpp>
+#include "oblivionroles.hpp"
 #include "oblivioninteraction.hpp"
-#include <apps/openmw/mwworld/obliviongate.hpp>
+#include "obliviongate.hpp"
 #include <apps/openmw/mwworld/scriptruntime.hpp>
-#include <apps/openmw/mwworld/oblivionownership.hpp>
-#include <apps/openmw/mwworld/obliviontrespass.hpp>
+#include "oblivionownership.hpp"
+#include "obliviontrespass.hpp"
 
 #include <algorithm>
 #include <array>
@@ -49,7 +49,7 @@
 #include <apps/openmw/mwbase/world.hpp>
 
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 
 #include <apps/openmw/mwworld/actionopen.hpp>
 #include <apps/openmw/mwworld/class.hpp>
@@ -59,9 +59,9 @@
 #include <apps/openmw/mwworld/manualref.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/scene.hpp>
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
-#include <apps/openmw/mwworld/oblivioninventoryidentity.hpp>
-#include <apps/openmw/mwworld/oblivionlevelled.hpp>
+#include "oblivionprofileservices.hpp"
+#include "oblivioninventoryidentity.hpp"
+#include "oblivionlevelled.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
 
 namespace MWWorld

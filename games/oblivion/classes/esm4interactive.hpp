@@ -22,7 +22,7 @@
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwclass/actor.hpp>
 #include <apps/openmw/mwclass/esm4base.hpp>
-#include <apps/openmw/mwclass/esm4creaturedata.hpp>
+#include "esm4creaturedata.hpp"
 
 namespace MWMechanics
 {

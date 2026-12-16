@@ -10,7 +10,7 @@
 #include <apps/openmw/mwworld/worldmodel.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwmechanics/actorpackages.hpp>
-#include <apps/openmw/mwmechanics/oblivionaidestination.hpp>
+#include <games/oblivion/mechanics/oblivionaidestination.hpp>
 #include <games/oblivion/scene/oblivionnpcanimation.hpp>
 #include <components/esm4/loadpack.hpp>
 #include <apps/openmw/mwphysics/actor.hpp>

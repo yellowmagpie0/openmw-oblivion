@@ -6,10 +6,10 @@
 
 #include <components/nifbullet/actorragdollphysics.hpp>
 
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwphysics/mtphysics.hpp>
 #include <apps/openmw/mwworld/class.hpp>
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/esm3/loadnpc.hpp>
 #include <components/esm4/physicalframe.hpp>

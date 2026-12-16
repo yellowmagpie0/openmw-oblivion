@@ -12,9 +12,9 @@
 #include "preparedworldservices.hpp"
 #include <apps/openmw/mwworld/restorebindings.hpp>
 #include <games/oblivion/scene/oblivionanimatedreference.hpp>
-#include <apps/openmw/mwworld/oblivionlevelled.hpp>
-#include <apps/openmw/mwworld/oblivionownership.hpp>
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
+#include <games/oblivion/world/oblivionlevelled.hpp>
+#include <games/oblivion/world/oblivionownership.hpp>
+#include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <games/oblivion/scene/obliviondooranimation.hpp>
 #include <games/oblivion/mechanics/oblivioncharactergen.hpp>
 #include <games/oblivion/world/oblivionweapondrop.hpp>

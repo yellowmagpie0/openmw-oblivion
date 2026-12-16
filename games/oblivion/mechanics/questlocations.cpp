@@ -1,5 +1,5 @@
 #include <games/oblivion/mechanics/oblivionquestguidance.hpp>
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
 
 #include <algorithm>
 #include <deque>
@@ -23,11 +23,11 @@
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <games/oblivion/mechanics/oblivionai.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include "oblivioncombat.hpp"
 
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/scriptruntime.hpp>
-#include <apps/openmw/mwworld/obliviontrespass.hpp>
+#include <games/oblivion/world/obliviontrespass.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/worldspaceutils.hpp>
 

@@ -8,7 +8,7 @@
 #include "tes4hair.hpp"
 #include <games/oblivion/scene/oblivionattachment.hpp>
 #include "oblivioneffectshader.hpp"
-#include <apps/openmw/mwworld/oblivionvisualability.hpp>
+#include <games/oblivion/world/oblivionvisualability.hpp>
 
 #include <algorithm>
 #include <array>

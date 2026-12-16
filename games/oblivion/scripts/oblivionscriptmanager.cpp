@@ -1,20 +1,20 @@
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 
-#include <apps/openmw/mwmechanics/oblivionmelee.hpp>
+#include <games/oblivion/mechanics/oblivionmelee.hpp>
 #include <games/oblivion/mechanics/combatselection.hpp>
 #include <games/oblivion/mechanics/oblivionquestguidance.hpp>
 
 #include <components/settings/values.hpp>
 #include <components/esm4/aiconditions.hpp>
 #include <components/esm4/cellcondition.hpp>
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
-#include <apps/openmw/mwworld/oblivionhealthability.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionhealthability.hpp>
 
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/loadench.hpp>
 #include <games/oblivion/world/oblivioninteraction.hpp>
-#include <apps/openmw/mwworld/oblivionlevelled.hpp>
-#include <apps/openmw/mwworld/obliviongate.hpp>
+#include <games/oblivion/world/oblivionlevelled.hpp>
+#include <games/oblivion/world/obliviongate.hpp>
 #include <games/oblivion/world/oblivionmaptravel.hpp>
 #include <components/esm4/loadlvli.hpp>
 #include <games/oblivion/mechanics/oblivioncharactergen.hpp>
@@ -33,7 +33,7 @@
 #include <components/esm4/loadskil.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
-#include <apps/openmw/mwworld/oblivionspelloverrides.hpp>
+#include <games/oblivion/world/oblivionspelloverrides.hpp>
 
 #include <algorithm>
 #include <array>
@@ -107,9 +107,9 @@
 #include <apps/openmw/mwbase/statemanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <games/oblivion/mechanics/oblivionai.hpp>
-#include <apps/openmw/mwmechanics/oblivionscriptlos.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
-#include <apps/openmw/mwmechanics/oblivionidle.hpp>
+#include <games/oblivion/mechanics/oblivionscriptlos.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivionidle.hpp>
 #include <apps/openmw/mwgui/mode.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
@@ -126,7 +126,7 @@
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwworld/globals.hpp>
 #include <apps/openmw/mwworld/globalvariablename.hpp>
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
+#include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <apps/openmw/mwworld/scene.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/weather.hpp>

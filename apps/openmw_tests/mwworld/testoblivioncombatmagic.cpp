@@ -1,7 +1,7 @@
-#include "apps/openmw/mwmechanics/oblivioncombat.hpp"
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include "apps/openmw/mwworld/esmstore.hpp"
 #include "games/oblivion/mechanics/oblivioncombatmagic.hpp"
-#include "apps/openmw/mwworld/oblivionlevelled.hpp"
+#include <games/oblivion/world/oblivionlevelled.hpp>
 #include "games/oblivion/classes/oblivionmiscconsumables.hpp"
 
 #include <components/esm4/common.hpp>

@@ -3,7 +3,7 @@
 #include <limits>
 #include <components/esm/records.hpp>
 #include "apps/openmw/mwworld/esmstore.hpp"
-#include "apps/openmw/mwworld/oblivioncombatdata.hpp"
+#include <games/oblivion/world/oblivioncombatdata.hpp>
 
 namespace
 {

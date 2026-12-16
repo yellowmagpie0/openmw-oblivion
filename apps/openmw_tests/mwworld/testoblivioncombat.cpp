@@ -8,7 +8,7 @@
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadachr.hpp>
 #include "apps/openmw/mwworld/esmstore.hpp"
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <components/esm4/runtimestate.hpp>
 
 #include <gtest/gtest.h>

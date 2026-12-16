@@ -1,12 +1,12 @@
-#include <apps/openmw/mwmechanics/combatprojection.hpp>
+#include <games/oblivion/mechanics/combatprojection.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwphysics/knockbackview.hpp>
-#include <apps/openmw/mwworld/oblivionspawn.hpp>
+#include <games/oblivion/world/oblivionspawn.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
-#include <apps/openmw/mwworld/oblivioncombatdata.hpp>
+#include <games/oblivion/world/oblivioncombatdata.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
-#include <apps/openmw/mwworld/oblivionlevelled.hpp>
+#include <games/oblivion/world/oblivionlevelled.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadfact.hpp>

@@ -4,7 +4,7 @@
 #include "../mwworld/oblivionworldfixture.hpp"
 #include <apps/openmw/mwphysics/collisiontype.hpp>
 #include <BulletCollision/CollisionShapes/btCapsuleShape.h>
-#include <apps/openmw/mwmechanics/oblivionmelee.hpp>
+#include <games/oblivion/mechanics/oblivionmelee.hpp>
 #include <apps/openmw/mwphysics/actor.hpp>
 #include <apps/openmw/mwphysics/trace.h>
 #include <apps/openmw/mwphysics/mtphysics.hpp>

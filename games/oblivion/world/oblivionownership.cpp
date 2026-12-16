@@ -1,18 +1,18 @@
 #include "oblivionownership.hpp"
 #include "obliviontrespass.hpp"
-#include "cellstore.hpp"
-#include "class.hpp"
-#include "esmstore.hpp"
-#include "player.hpp"
-#include "worldmodel.hpp"
-#include "../mwbase/environment.hpp"
-#include "../mwbase/mechanicsmanager.hpp"
-#include "../mwmechanics/npcstats.hpp"
+#include <apps/openmw/mwworld/cellstore.hpp>
+#include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/esmstore.hpp>
+#include <apps/openmw/mwworld/player.hpp>
+#include <apps/openmw/mwworld/worldmodel.hpp>
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/mechanicsmanager.hpp>
+#include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <components/esm3/loadnpc.hpp>
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadglob.hpp>
 #include <components/esm4/loadgmst.hpp>
-#include "worldimp.hpp"
+#include <apps/openmw/mwworld/worldimp.hpp>
 
 #include <components/esm4/crimerules.hpp>
 #include <components/esm4/loadfact.hpp>

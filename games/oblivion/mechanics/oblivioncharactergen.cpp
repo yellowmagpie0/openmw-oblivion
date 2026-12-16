@@ -4,9 +4,9 @@
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/globals.hpp>
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
+#include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <apps/openmw/mwbase/environment.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include "oblivioncombat.hpp"
 #include <components/esm4/charactergen.hpp>
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadgmst.hpp>

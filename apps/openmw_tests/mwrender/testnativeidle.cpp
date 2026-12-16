@@ -5,7 +5,7 @@
 #include "games/oblivion/mechanics/oblivionnativeidle.hpp"
 #include "apps/openmw/mwworld/worldmodel.hpp"
 #include "apps/openmw/mwworld/cellstore.hpp"
-#include "apps/openmw/mwmechanics/oblivioncombat.hpp"
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include "games/oblivion/mechanics/oblivionai.hpp"
 #include "apps/openmw/mwmechanics/creaturestats.hpp"
 #include "apps/openmw/mwrender/animation.hpp"

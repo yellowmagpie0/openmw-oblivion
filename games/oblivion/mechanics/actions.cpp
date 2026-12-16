@@ -1,9 +1,9 @@
 #include "../scripts/oblivionscriptmanager.hpp"
 #include <components/esm4/ingredientuse.hpp>
-#include <apps/openmw/mwworld/oblivionlevelled.hpp>
-#include <apps/openmw/mwworld/oblivionhealthability.hpp>
+#include <games/oblivion/world/oblivionlevelled.hpp>
+#include <games/oblivion/world/oblivionhealthability.hpp>
 #include <components/esm4/projectilerules.hpp>
-#include <apps/openmw/mwmechanics/combatprojection.hpp>
+#include "combatprojection.hpp"
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <components/esm4/loadspel.hpp>
 
@@ -11,12 +11,12 @@
 
 #include <components/esm4/masteryrules.hpp>
 #include <games/oblivion/mechanics/oblivionranged.hpp>
-#include <apps/openmw/mwmechanics/oblivionmelee.hpp>
+#include "oblivionmelee.hpp"
 #include <apps/openmw/mwbase/world.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
-#include <apps/openmw/mwworld/oblivionspawn.hpp>
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
-#include <apps/openmw/mwworld/oblivionspelloverrides.hpp>
+#include <games/oblivion/world/oblivionspawn.hpp>
+#include <games/oblivion/world/oblivionprofileservices.hpp>
+#include <games/oblivion/world/oblivionspelloverrides.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadclot.hpp>
@@ -59,8 +59,8 @@
 
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
-#include <apps/openmw/mwworld/oblivioncombatdata.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivioncombatdata.hpp>
 #include <components/esm4/weaponenchantment.hpp>
 
 namespace MWMechanics

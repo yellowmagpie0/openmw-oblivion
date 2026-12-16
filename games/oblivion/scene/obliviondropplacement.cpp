@@ -1,7 +1,7 @@
 #include "obliviondropplacement.hpp"
 
 #include <games/oblivion/classes/oblivionnpc.hpp>
-#include <apps/openmw/mwclass/esm4creaturedata.hpp>
+#include <games/oblivion/classes/esm4creaturedata.hpp>
 #include <components/esm4/loadcrea.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <games/oblivion/rules/npcplacement.hpp>

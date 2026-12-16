@@ -34,7 +34,7 @@
 #include <apps/openmw/mwmechanics/actorpackages.hpp>
 #include <apps/openmw/mwmechanics/obstacle.hpp>
 #include <games/oblivion/mechanics/oblivionpackageevents.hpp>
-#include <apps/openmw/mwmechanics/obliviondoorstate.hpp>
+#include "obliviondoorstate.hpp"
 #include <games/oblivion/mechanics/oblivionquestguidance.hpp>
 
 namespace MWWorld

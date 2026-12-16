@@ -6,7 +6,7 @@
 #include <utility>
 
 #include <components/esm/records.hpp>
-#include "apps/openmw/mwmechanics/oblivioncombat.hpp"
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include "apps/openmw/mwmechanics/spellcasting.hpp"
 #include <components/esm4/actorvalues.hpp>
 #include <components/esm3/statstate.hpp>
@@ -21,10 +21,10 @@
 #include "apps/openmw/mwworld/worldmodel.hpp"
 
 #include "apps/openmw/mwworld/esmstore.hpp"
-#include "apps/openmw/mwworld/oblivionactorstats.hpp"
-#include "apps/openmw/mwworld/oblivionhealthability.hpp"
+#include <games/oblivion/world/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionhealthability.hpp>
 #include <components/esm4/loadlvsp.hpp>
-#include "apps/openmw/mwworld/oblivionactorupdatesettings.hpp"
+#include <games/oblivion/world/oblivionactorupdatesettings.hpp>
 #include "apps/openmw/mwlua/context.hpp"
 #include "apps/openmw/mwlua/object.hpp"
 #include "apps/openmw/mwlua/stats.hpp"

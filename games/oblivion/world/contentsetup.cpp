@@ -10,12 +10,12 @@
 #include "../scripts/visualabilities.hpp"
 
 #include <games/oblivion/mechanics/oblivionai.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/contentsetup.hpp>
 #include <apps/openmw/mwworld/equipmentnotifications.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
+#include "oblivionprofileservices.hpp"
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/restorebindings.hpp>
 #include <apps/openmw/mwworld/scene.hpp>

@@ -79,7 +79,7 @@
 #include "apps/openmw/mwclass/clothing.hpp"
 #include <components/esm4/loadclot.hpp>
 #include "apps/openmw/mwclass/armor.hpp"
-#include "apps/openmw/mwworld/oblivionprofileservices.hpp"
+#include <games/oblivion/world/oblivionprofileservices.hpp>
 #include "games/oblivion/world/oblivioninteraction.hpp"
 #include "apps/openmw/mwrender/animation.hpp"
 #include "apps/openmw/mwmechanics/character.hpp"
@@ -107,7 +107,7 @@
 #include <components/sceneutil/skeleton.hpp>
 #include <components/nifosg/matrixtransform.hpp>
 #include <components/misc/osguservalues.hpp>
-#include "apps/openmw/mwmechanics/oblivionmelee.hpp"
+#include <games/oblivion/mechanics/oblivionmelee.hpp>
 #include <games/oblivion/mechanics/combatselection.hpp>
 #include "games/oblivion/mechanics/oblivionmagiccaster.hpp"
 #include "games/oblivion/mechanics/oblivionranged.hpp"
@@ -150,7 +150,7 @@
 #include <osgAnimation/Bone>
 #include "apps/openmw/mwclass/npc.hpp"
 #include "games/oblivion/classes/esm4interactive.hpp"
-#include "apps/openmw/mwmechanics/oblivioncombat.hpp"
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include "games/oblivion/mechanics/oblivionai.hpp"
 #include "apps/openmw/mwmechanics/actors.hpp"
 #include "apps/openmw/mwmechanics/mechanicsmanagerimp.hpp"
@@ -165,7 +165,7 @@
 #include "apps/openmw/mwworld/worldimp.hpp"
 #include "apps/openmw/mwworld/scene.hpp"
 #include "games/oblivion/scripts/oblivionscriptmanager.hpp"
-#include "apps/openmw/mwworld/oblivionactorstats.hpp"
+#include <games/oblivion/world/oblivionactorstats.hpp>
 #include "apps/openmw/mwworld/timestamp.hpp"
 #include "games/oblivion/state/saveadmission.hpp"
 
@@ -13221,7 +13221,7 @@ TEST(OblivionWorldTest, PreparedCellInsertionRejectsUnloadedTargetAndPreservesPr
     EXPECT_EQ(source.getPtr().getCellRef().getCount(), 2);
 }
 
-#include "apps/openmw/mwworld/oblivioncombatdata.hpp"
+#include <games/oblivion/world/oblivioncombatdata.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm3/loadgmst.hpp>
 
@@ -13828,7 +13828,7 @@ TEST(OblivionWorldTest, CompoundNativeShieldAdmissionPublishesLeftDebitAndWorldS
     }
 }
 
-#include "apps/openmw/mwworld/oblivionownership.hpp"
+#include <games/oblivion/world/oblivionownership.hpp>
 #include <components/esm4/loadfact.hpp>
 
 namespace

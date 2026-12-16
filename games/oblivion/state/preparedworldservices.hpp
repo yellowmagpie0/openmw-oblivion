@@ -5,7 +5,7 @@
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <games/oblivion/mechanics/oblivionai.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 
 namespace MWWorld
 {

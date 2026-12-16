@@ -7,7 +7,7 @@
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
+#include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <components/esm4/loadammo.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <components/misc/resourcehelpers.hpp>

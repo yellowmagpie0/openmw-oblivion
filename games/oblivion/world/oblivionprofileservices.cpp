@@ -1,6 +1,6 @@
 #include "oblivionroles.hpp"
 #include "oblivionprofileservices.hpp"
-#include "worldimp.hpp"
+#include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/esm4/weaponpoison.hpp>
 #include <components/esm4/loadweap.hpp>
 
@@ -29,11 +29,11 @@
 #include <components/misc/strings/algorithm.hpp>
 #include <components/settings/values.hpp>
 
-#include "esmstore.hpp"
-#include "class.hpp"
-#include "containerstore.hpp"
-#include "globals.hpp"
-#include "inventorystore.hpp"
+#include <apps/openmw/mwworld/esmstore.hpp>
+#include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/containerstore.hpp>
+#include <apps/openmw/mwworld/globals.hpp>
+#include <apps/openmw/mwworld/inventorystore.hpp>
 #include "oblivioninventoryidentity.hpp"
 
 namespace

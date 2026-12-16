@@ -1,6 +1,6 @@
 #include <components/esm4/ingredientuse.hpp>
-#include "../mwworld/oblivionlevelled.hpp"
-#include "../mwworld/oblivionhealthability.hpp"
+#include <games/oblivion/world/oblivionlevelled.hpp>
+#include <games/oblivion/world/oblivionhealthability.hpp>
 #include <components/esm4/projectilerules.hpp>
 #include "combatprojection.hpp"
 #include <components/esm4/loadspel.hpp>
@@ -10,12 +10,12 @@
 #include <components/esm4/masteryrules.hpp>
 #include "oblivionmelee.hpp"
 #include <components/esm4/loadcrea.hpp>
-#include "../mwbase/environment.hpp"
-#include "../mwbase/world.hpp"
-#include "../mwworld/worldimp.hpp"
-#include "../mwworld/oblivionspawn.hpp"
-#include "../mwworld/oblivionprofileservices.hpp"
-#include "../mwworld/oblivionspelloverrides.hpp"
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/world.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
+#include <games/oblivion/world/oblivionspawn.hpp>
+#include <games/oblivion/world/oblivionprofileservices.hpp>
+#include <games/oblivion/world/oblivionspelloverrides.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadclot.hpp>
@@ -40,24 +40,24 @@
 #include <limits>
 #include <set>
 
-#include "../mwclass/esm4creaturedata.hpp"
+#include <games/oblivion/classes/esm4creaturedata.hpp>
 
 #include <components/esm4/physicalcombat.hpp>
 #include <components/esm4/ability.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadfact.hpp>
-#include "../mwworld/class.hpp"
-#include "../mwworld/ptr.hpp"
-#include "../mwworld/player.hpp"
-#include "../mwworld/inventorystore.hpp"
-#include "../mwworld/esmstore.hpp"
+#include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/ptr.hpp>
+#include <apps/openmw/mwworld/player.hpp>
+#include <apps/openmw/mwworld/inventorystore.hpp>
+#include <apps/openmw/mwworld/esmstore.hpp>
 #include <components/esm4/loadachr.hpp>
 
-#include "creaturestats.hpp"
-#include "npcstats.hpp"
-#include "../mwworld/oblivionactorstats.hpp"
-#include "../mwworld/oblivioncombatdata.hpp"
+#include <apps/openmw/mwmechanics/creaturestats.hpp>
+#include <apps/openmw/mwmechanics/npcstats.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivioncombatdata.hpp>
 #include <components/esm4/weaponenchantment.hpp>
 
 namespace MWMechanics

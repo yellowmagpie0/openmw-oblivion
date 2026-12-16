@@ -1,6 +1,6 @@
 #pragma once
 
-#include <apps/openmw/mwworld/oblivionvisualability.hpp>
+#include <games/oblivion/world/oblivionvisualability.hpp>
 #include <string_view>
 
 namespace MWWorld

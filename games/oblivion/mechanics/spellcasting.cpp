@@ -1,11 +1,11 @@
 #include "../world/runtimestorage.hpp"
 #include <games/oblivion/mechanics/spellrules.hpp>
 #include <components/esm4/loadcont.hpp>
-#include <apps/openmw/mwworld/oblivionroles.hpp>
-#include <apps/openmw/mwworld/oblivioncombatdata.hpp>
+#include <games/oblivion/world/oblivionroles.hpp>
+#include <games/oblivion/world/oblivioncombatdata.hpp>
 #include <components/esm4/loadstat.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
-#include <apps/openmw/mwworld/oblivionhealthability.hpp>
+#include <games/oblivion/world/oblivionhealthability.hpp>
 
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwrender/animation.hpp>
@@ -25,13 +25,13 @@
 #include <apps/openmw/mwbase/luamanager.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
 #include <apps/openmw/mwworld/projectilemanager.hpp>
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
+#include <games/oblivion/world/oblivionprofileservices.hpp>
 #include "../scripts/oblivionscriptmanager.hpp"
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
 #include <apps/openmw/mwbase/world.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include "oblivioncombat.hpp"
 #include "oblivionai.hpp"
-#include <apps/openmw/mwmechanics/oblivionmelee.hpp>
+#include "oblivionmelee.hpp"
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <apps/openmw/mwphysics/collisiontype.hpp>

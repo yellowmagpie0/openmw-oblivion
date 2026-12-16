@@ -77,6 +77,12 @@ class GameBoundaryTest(unittest.TestCase):
             self.assertIn('ESM4::Book', source)
             self.assertNotRegex(source, r'(?i)oblivion|GameProfile|ObScript')
 
+    def test_game_sources_stay_out_of_engine_targets(self):
+        for folder in ("mwclass", "mwmechanics", "mwworld"):
+            self.assertEqual(list((BASE[0] / folder).glob("oblivion*")), [])
+        listing = (BASE[0] / "CMakeLists.txt").read_text(encoding="utf-8")
+        self.assertNotRegex(listing, r"(?i)oblivion(combat|melee|interaction|actorstats|profileservices)")
+
     def test_default_class_registry_keeps_generic_record_handlers(self):
         for name in ("esm4base", "esm4npc", "light4"):
             for suffix in (".cpp", ".hpp"):

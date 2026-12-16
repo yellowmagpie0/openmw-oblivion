@@ -1,11 +1,11 @@
-#include <apps/openmw/mwworld/oblivionroles.hpp>
+#include <games/oblivion/world/oblivionroles.hpp>
 #include "oblivionmiscconsumables.hpp"
 
 #include <apps/openmw/mwworld/action.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/worldmodel.hpp>
 
@@ -13,7 +13,7 @@
 #include <apps/openmw/mwbase/luamanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 
 #include <components/debug/debuglog.hpp>
 #include <components/esm3/loadgmst.hpp>

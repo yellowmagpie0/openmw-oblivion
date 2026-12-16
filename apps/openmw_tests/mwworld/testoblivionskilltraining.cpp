@@ -7,10 +7,10 @@
 #include <components/esm4/loadbook.hpp>
 #include <components/esm4/loadrefr.hpp>
 #include "apps/openmw/mwmechanics/npcstats.hpp"
-#include "apps/openmw/mwmechanics/oblivioncombat.hpp"
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include "apps/openmw/mwworld/class.hpp"
 #include "apps/openmw/mwworld/esmstore.hpp"
-#include "apps/openmw/mwworld/oblivionactorstats.hpp"
+#include <games/oblivion/world/oblivionactorstats.hpp>
 #include "games/oblivion/world/oblivionskilltraining.hpp"
 #include "games/oblivion/scripts/oblivionscriptmanager.hpp"
 #include "apps/openmw/mwworld/player.hpp"

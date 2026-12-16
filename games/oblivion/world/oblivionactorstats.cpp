@@ -4,16 +4,16 @@
 #include "oblivionvisualability.hpp"
 #include "oblivionactorupdatesettings.hpp"
 
-#include "../mwmechanics/oblivioncombat.hpp"
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 
-#include "esmstore.hpp"
-#include "class.hpp"
-#include "player.hpp"
-#include "worldimp.hpp"
-#include "../mwmechanics/npcstats.hpp"
-#include "../mwbase/environment.hpp"
-#include "../mwbase/world.hpp"
-#include "../mwmechanics/creaturestats.hpp"
+#include <apps/openmw/mwworld/esmstore.hpp>
+#include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/player.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
+#include <apps/openmw/mwmechanics/npcstats.hpp>
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/world.hpp>
+#include <apps/openmw/mwmechanics/creaturestats.hpp>
 
 #include <components/esm/records.hpp>
 #include <components/esm4/combatsettings.hpp>

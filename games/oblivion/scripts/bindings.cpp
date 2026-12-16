@@ -1,10 +1,10 @@
 #include "bindings.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
-#include <apps/openmw/mwmechanics/oblivionmelee.hpp>
+#include <games/oblivion/mechanics/oblivionmelee.hpp>
 #include <apps/openmw/mwworld/bindingrules.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
-#include <apps/openmw/mwworld/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
 #include <games/oblivion/world/oblivionskilltraining.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 

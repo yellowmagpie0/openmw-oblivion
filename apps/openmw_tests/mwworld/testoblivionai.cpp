@@ -30,7 +30,7 @@
 #include <components/esm4/loadstat.hpp>
 #include <components/esm4/loadwrld.hpp>
 #include "games/oblivion/mechanics/oblivionai.hpp"
-#include "apps/openmw/mwmechanics/oblivioncombat.hpp"
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <components/esm4/runtimestate.hpp>
 #include <components/esm4/loadpgrd.hpp>
 #include <components/esm4/loadmgef.hpp>
@@ -41,10 +41,10 @@
 #include <components/esm4/aiselection.hpp>
 #include <components/esm4/runtimereferences.hpp>
 
-#include "apps/openmw/mwmechanics/oblivionaidestination.hpp"
-#include "apps/openmw/mwmechanics/oblivionaigait.hpp"
-#include "apps/openmw/mwmechanics/obliviondoorstate.hpp"
-#include "apps/openmw/mwmechanics/oblivionidle.hpp"
+#include <games/oblivion/mechanics/oblivionaidestination.hpp>
+#include <games/oblivion/mechanics/oblivionaigait.hpp>
+#include <games/oblivion/mechanics/obliviondoorstate.hpp>
+#include <games/oblivion/mechanics/oblivionidle.hpp>
 #include "games/oblivion/mechanics/oblivionpackageevents.hpp"
 
 namespace

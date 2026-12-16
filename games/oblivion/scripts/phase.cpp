@@ -5,12 +5,12 @@
 #include <apps/openmw/mwbase/soundmanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
-#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <games/oblivion/mechanics/combatselection.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
-#include <apps/openmw/mwworld/obliviongate.hpp>
-#include <apps/openmw/mwworld/oblivionlevelled.hpp>
+#include <games/oblivion/world/obliviongate.hpp>
+#include <games/oblivion/world/oblivionlevelled.hpp>
 #include <apps/openmw/mwworld/scene.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <components/esm4/loadcrea.hpp>
