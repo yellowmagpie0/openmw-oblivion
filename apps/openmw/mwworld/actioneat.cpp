@@ -1,3 +1,4 @@
+#include "../mwclass/actorrules.hpp"
 #include "actioneat.hpp"
 
 #include <components/esm3/loadskil.hpp>
@@ -12,8 +13,10 @@ namespace MWWorld
 {
     void ActionEat::executeImp(const Ptr& actor)
     {
+        const auto* world = MWBase::Environment::get().getWorldOrNull();
+        const auto* rules = world ? world->classRules() : nullptr;
         if (actor.getClass().consume(getTarget(), actor) && actor == MWMechanics::getPlayer()
-            && MWBase::Environment::get().getWorld()->getGameProfile() != ESM::GameProfile::Oblivion)
+            && (!rules || !rules->mConsume))
             actor.getClass().skillUsageSucceeded(actor, ESM::Skill::Alchemy, ESM::Skill::Alchemy_UseIngredient);
     }
 

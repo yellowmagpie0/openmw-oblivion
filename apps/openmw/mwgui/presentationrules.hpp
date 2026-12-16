@@ -30,6 +30,9 @@ namespace MWGui
         std::vector<ActiveIcon> (*mActive)(MWBase::World&);
         float (*mHealthBarTime)(const MWBase::World&);
         bool mFade;
+        bool mShowClassPortrait;
+        bool mAllowSpellRemoval;
+        std::optional<int> mCastChance;
     };
 
     inline const PresentationRules* presentationRules(const MWBase::World& world)

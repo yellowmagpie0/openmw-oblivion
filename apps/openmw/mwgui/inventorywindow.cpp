@@ -1,3 +1,4 @@
+#include "traderules.hpp"
 #include "inventorywindow.hpp"
 
 #include <algorithm>
@@ -165,14 +166,15 @@ namespace MWGui
         const float aspect = 0.5; // fixed aspect ratio for the avatar image
         int leftPaneWidth = static_cast<int>((mMainWidget->getSize().height - 44 - mArmorRating->getHeight()) * aspect);
         mLeftPane->setSize(leftPaneWidth, mMainWidget->getSize().height - 44);
-        const bool nativePurse = MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion;
-        const int footerHeight = nativePurse ? mGoldBalance->getHeight() : 0;
+        const auto* trade = MWClass::itemRules().mTrade;
+        const bool separatePurse = trade && trade->mSeparatePurse;
+        const int footerHeight = separatePurse ? mGoldBalance->getHeight() : 0;
         mRightPane->setCoord(mLeftPane->getPosition().left + leftPaneWidth + 4, mRightPane->getPosition().top,
             mMainWidget->getSize().width - 12 - leftPaneWidth - 15,
             std::max(0, mMainWidget->getSize().height - 44 - footerHeight));
         mGoldBalance->setCoord(mRightPane->getLeft(), mRightPane->getTop() + mRightPane->getHeight(),
             mRightPane->getWidth(), mGoldBalance->getHeight());
-        mGoldBalance->setVisible(nativePurse);
+        mGoldBalance->setVisible(separatePurse);
     }
 
     void InventoryWindow::updatePlayer()
@@ -783,10 +785,11 @@ namespace MWGui
         mTradeModel->adjustEncumbrance(encumbrance);
         mEncumbranceBar->setValue(static_cast<int>(std::ceil(encumbrance)), capacity);
 
-        const bool nativePurse = MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion;
-        if (mGoldBalance->getVisible() != nativePurse)
+        const auto* trade = MWClass::itemRules().mTrade;
+        const bool separatePurse = trade && trade->mSeparatePurse;
+        if (mGoldBalance->getVisible() != separatePurse)
             adjustPanes();
-        if (nativePurse)
+        if (separatePurse)
         {
             const int gold = player.getClass().getContainerStore(player).count(MWWorld::ContainerStore::sGoldId);
             mGoldBalance->setCaptionWithReplacing("#{Interface:YourGold} " + MyGUI::utility::toString(gold));

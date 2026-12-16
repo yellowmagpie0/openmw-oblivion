@@ -1,3 +1,4 @@
+#include "presentationrules.hpp"
 #include "class.hpp"
 
 #include <MyGUI_Gui.h>
@@ -70,11 +71,8 @@ namespace MWGui
     {
         mCurrentClassId = classId;
 
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (const auto* rules = presentationRules(*MWBase::Environment::get().getWorld()); rules && !rules->mShowClassPortrait)
         {
-            // Oblivion CLAS records do not provide the TES3 level-up portraits expected by this shared dialog.
-            // Hiding the absent portrait avoids a missing-texture surface while retaining the native class list and
-            // all seven native major skills.
             mClassImage->getParent()->setVisible(false);
         }
         else
@@ -331,10 +329,8 @@ namespace MWGui
             ToolTips::createSkillToolTip(mMajorSkill[i], major);
         }
 
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (const auto* rules = presentationRules(*MWBase::Environment::get().getWorld()); rules && !rules->mShowClassPortrait)
         {
-            // TES4 classes have no TES3 level-up portrait. Hide the complete framed image slot so a missing
-            // compatibility texture cannot obscure the native class data.
             mClassImage->getParent()->setVisible(false);
         }
         else

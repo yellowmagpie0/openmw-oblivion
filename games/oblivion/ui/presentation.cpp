@@ -136,7 +136,16 @@ namespace Oblivion
 
     const MWGui::PresentationRules& presentationRules()
     {
-        static constexpr MWGui::PresentationRules rules{ list, display, active, healthBarTime, false };
+        static constexpr MWGui::PresentationRules rules{
+            .mList = list,
+            .mDisplay = display,
+            .mActive = active,
+            .mHealthBarTime = healthBarTime,
+            .mFade = false,
+            .mShowClassPortrait = false,
+            .mAllowSpellRemoval = false, // The list contains inherent character grants.
+            .mCastChance = 100,
+        };
         return rules;
     }
 }

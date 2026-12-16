@@ -1,3 +1,4 @@
+#include "../mwclass/actorrules.hpp"
 #include "spellcasting.hpp"
 
 #include <components/debug/debuglog.hpp>
@@ -41,8 +42,10 @@ namespace MWMechanics
             return actor.getClass().isActor()
                 && actor.getClass().getCreatureStats(actor).getMagicka().isNativeProjection();
         };
+        const auto* world = MWBase::Environment::get().getWorldOrNull();
+        const auto* rules = world ? world->classRules() : nullptr;
         if (!nativeActor(caster) && !nativeActor(target)
-            && MWBase::Environment::get().getWorld()->getGameProfile() != ESM::GameProfile::Oblivion)
+            && (!rules || !rules->mSeparateMagic))
             return false;
         Log(Debug::Warning) << "M16 native magic: spell/effect execution is unsupported";
         return true;

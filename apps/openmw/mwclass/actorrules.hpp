@@ -34,6 +34,8 @@ namespace MWClass
         const MWGui::PresentationRules* mPresentation = nullptr;
         const ItemRules* mItems = nullptr;
         bool (*mWaterWalking)(const MWWorld::Ptr&) = nullptr;
+        bool mKeepOpenDialogue = false;
+        bool mSeparateMagic = false;
         bool (*mConsume)(MWBase::World&, const MWWorld::Ptr& item, const MWWorld::Ptr& actor);
     };
 }

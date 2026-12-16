@@ -1,3 +1,4 @@
+#include "presentationrules.hpp"
 #include "spellwindow.hpp"
 
 #include <MyGUI_EditBox.h>
@@ -152,9 +153,8 @@ namespace MWGui
 
     void SpellWindow::askDeleteSpell(const ESM::RefId& spellId)
     {
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (const auto* rules = presentationRules(*MWBase::Environment::get().getWorld()); rules && !rules->mAllowSpellRemoval)
         {
-            // The native list currently consists of inherent character grants.
             MWBase::Environment::get().getWindowManager()->messageBox("#{sDeleteSpellError}");
             return;
         }
@@ -229,9 +229,10 @@ namespace MWGui
         MWWorld::Ptr player = MWMechanics::getPlayer();
         MWWorld::InventoryStore& store = player.getClass().getInventoryStore(player);
         store.setSelectedEnchantItem(store.end());
-        MWBase::Environment::get().getWindowManager()->setSelectedSpell(
-            spellId, MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
-                ? 100 : int(MWMechanics::getSpellSuccessChance(spellId, player)));
+        const auto* rules = presentationRules(*MWBase::Environment::get().getWorld());
+        const int chance = rules && rules->mCastChance ? *rules->mCastChance
+                                                      : int(MWMechanics::getSpellSuccessChance(spellId, player));
+        MWBase::Environment::get().getWindowManager()->setSelectedSpell(spellId, chance);
 
         updateSpells();
     }

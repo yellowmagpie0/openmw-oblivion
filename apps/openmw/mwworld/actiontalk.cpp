@@ -1,3 +1,4 @@
+#include "../mwclass/actorrules.hpp"
 #include "actiontalk.hpp"
 
 #include "../mwbase/environment.hpp"
@@ -22,7 +23,7 @@ namespace MWWorld
         const auto windows = environment.getWindowManager();
         // A force-greeting can open while the player's activation is queued.
         // Keep the conversation and its choices when the action reaches the UI.
-        if (environment.getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
+        if (const auto* rules = environment.getWorld()->classRules(); rules && rules->mKeepOpenDialogue
             && windows->containsMode(MWGui::GM_Dialogue))
             return;
 
