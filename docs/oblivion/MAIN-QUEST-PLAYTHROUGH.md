@@ -142,3 +142,11 @@ Travelled from Bruma to Lake Arrius, climbed to the shrine, used Voice of the Em
 The joined offering verifier initially rejected the journey from Offering because progress changed from 4 to 5 between Ridge and HighRoad. Athletics rose from 34 to 35, the sole base change from Loaded to Arrival, with crime unchanged. The unmodified verifier passed from Arrival through Dawn, Accepted and azura03 AtShrine with the azura02 log, including all four lines, restored controls, tracking and mine access.
 
 Resume at azura02 Accepted (`ad12176ecb1fd4f2a41e9965cc442cc96cb57d136548bc5096c68ca88a8cbcd9`). Follow the marker to Gutted Mine.
+
+## Gutted Mine
+
+Three deaths counted in the front workings. The pull rope opened the passage. The Orc pursued Bendu upstairs and killed him on the first attempt. Reloaded azura03 Deep, switched to a leather cuirass, iron boots and steel claymore and survived with two healing potions. The last Brethren initially greeted Bendu without offering topics. Defeating her advanced Azura to 30. Rested and walked out to the interior door.
+
+The unmodified verify_gutted_mine.py passed on azura02 Accepted, azura04 Cleared and azura05 MineReload. Five unique deaths, the return journal, lamp flags, full health and unchanged crime persisted.
+
+Resume at azura04 Cleared (`d402be274a701443f184bb790a40e84d4b4605e25d03dff607df520f0f548ff7`). Claim the Star at the shrine.
