@@ -51,7 +51,7 @@
     },
     {
       "type": "sleep",
-      "seconds": 1
+      "seconds": 5
     },
     {
       "type": "screenshot",
