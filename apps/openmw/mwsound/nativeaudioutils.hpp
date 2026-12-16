@@ -38,17 +38,6 @@ namespace MWSound
         return { std::pow(10.f, -static_cast<float>(staticAttenuation) / 2000.f), minDistance, maxDistance };
     }
 
-    inline std::string_view nativeMusicPlaylist(bool inCombat, bool isExterior, std::uint8_t musicType)
-    {
-        if (inCombat)
-            return "music/battle";
-        if (!isExterior && musicType == 2)
-            return "music/dungeon";
-        if (!isExterior && musicType == 1)
-            return "music/public";
-        return isExterior ? "music/explore" : "music/dungeon";
-    }
-
     inline std::uint32_t nativeRegionWeatherMask(std::uint8_t weatherClassification)
     {
         constexpr std::uint8_t cloudy = 2;

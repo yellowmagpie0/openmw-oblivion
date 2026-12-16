@@ -1,4 +1,5 @@
 #include "windows.hpp"
+#include "../audio/music.hpp"
 #include "hotkeys.hpp"
 #include "oblivionjournalwindow.hpp"
 #include "oblivionlockpick.hpp"
@@ -27,6 +28,7 @@ namespace Oblivion
             return std::make_unique<MWGui::OblivionJournalWindow>();
         };
         ui.mBreath = [&world](const MWWorld::Ptr& ptr) { return world.getOblivionBreath(ptr); };
+        ui.mTriumphMusic = triumphMusic;
         ui.mScriptedMenuUnlock = false;
         ui.mRestRequiresChargen = false;
         ui.mEncumbranceMessage = "#{sOverEncumbered}";

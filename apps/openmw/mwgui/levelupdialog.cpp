@@ -37,8 +37,9 @@ namespace
 }
 namespace MWGui
 {
-    LevelupDialog::LevelupDialog()
+    LevelupDialog::LevelupDialog(VFS::Path::NormalizedView triumphMusic)
         : WindowBase("openmw_levelup_dialog.layout")
+        , mTriumphMusic(triumphMusic)
         , mCoinCount(sMaxCoins)
     {
         getWidget(mOkButton, "OkButton");
@@ -257,11 +258,7 @@ namespace MWGui
 
         // Play LevelUp Music
         MWBase::SoundManager* sound = MWBase::Environment::get().getSoundManager();
-        const VFS::Path::NormalizedView track = MWBase::Environment::get().getWorld()->getGameProfile()
-                == ESM::GameProfile::Oblivion
-            ? MWSound::oblivionTriumphMusic
-            : MWSound::triumphMusic;
-        sound->streamMusic(track, MWSound::MusicType::Normal);
+        sound->streamMusic(mTriumphMusic, MWSound::MusicType::Normal);
     }
 
     void LevelupDialog::onOkButtonClicked(MyGUI::Widget* /*sender*/)

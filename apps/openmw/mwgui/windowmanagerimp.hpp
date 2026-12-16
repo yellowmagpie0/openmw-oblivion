@@ -15,6 +15,7 @@
 
 #include "../mwbase/windowmanager.hpp"
 #include "../mwrender/localmap.hpp"
+#include "../mwsound/constants.hpp"
 
 #include <components/misc/guarded.hpp>
 #include <components/myguiplatform/myguiplatform.hpp>
@@ -141,6 +142,7 @@ namespace MWGui
         {
             std::unique_ptr<GameJournal> (*mCreateJournal)() = nullptr;
             QuickKeyBindings mQuickKeys;
+            VFS::Path::NormalizedView mTriumphMusic = MWSound::triumphMusic;
             StatsWatcher::Breath mBreath;
             bool mScriptedMenuUnlock = true;
             bool mRestRequiresChargen = true;

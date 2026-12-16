@@ -14,6 +14,7 @@
 
 #include "../mwbase/soundmanager.hpp"
 
+#include "constants.hpp"
 #include "regionsoundselector.hpp"
 #include "soundbuffer.hpp"
 #include "type.hpp"
@@ -49,6 +50,7 @@ namespace MWSound
     class SoundManager : public MWBase::SoundManager
     {
         const VFS::Manager* mVFS;
+        const MusicSettings mMusicSettings;
 
         std::unique_ptr<SoundOutput> mOutput;
 
@@ -101,7 +103,7 @@ namespace MWSound
         Sound* mNearWaterSound;
 
         VFS::Path::Normalized mNextMusic;
-        std::string mNativePlaylist;
+        std::string mCurrentPlaylist;
         bool mPlaybackPaused;
 
         RegionSoundSelector mRegionSoundSelector;
@@ -143,7 +145,7 @@ namespace MWSound
         void updateRegionSound(float duration);
         void updateWaterSound();
         void updateMusic(float duration);
-        void updateNativeMusic();
+        void updatePlaylist();
 
         enum class WaterSoundAction
         {
@@ -194,7 +196,7 @@ namespace MWSound
 
     public:
 
-        SoundManager(const VFS::Manager* vfs, bool useSound);
+        SoundManager(const VFS::Manager* vfs, bool useSound, MusicSettings music = {});
         ~SoundManager() override;
         std::function<Sound*()> prepareSound3D(const osg::Vec3f& pos, const ESM::RefId& id,
             float volume, float pitch, Type type, PlayMode mode) override;

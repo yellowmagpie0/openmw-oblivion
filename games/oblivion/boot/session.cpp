@@ -1,4 +1,5 @@
 #include "session.hpp"
+#include "../audio/music.hpp"
 #include "../mechanics/actors.hpp"
 #include <apps/openmw/mwmechanics/mechanicsmanagerimp.hpp>
 #include "../ui/windows.hpp"
@@ -99,12 +100,16 @@ namespace Oblivion
             }
         }
 
+        MWSound::MusicSettings music(const VFS::Manager& vfs) const override
+        {
+            return musicSettings(vfs);
+        }
+
         void openMenu(VFS::Manager& vfs, MWBase::WindowManager& window, MWBase::SoundManager& sound) override
         {
-            if (vfs.exists(MWSound::oblivionTitleMusic))
-                sound.streamMusic(MWSound::oblivionTitleMusic, MWSound::MusicType::Normal);
-            else if (vfs.exists(MWSound::titleMusic))
-                sound.streamMusic(MWSound::titleMusic, MWSound::MusicType::Normal);
+            const auto title = music(vfs).mTitle;
+            if (vfs.exists(title))
+                sound.streamMusic(title, MWSound::MusicType::Normal);
             else
                 Log(Debug::Warning) << "Title music not found";
 

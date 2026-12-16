@@ -1,3 +1,4 @@
+#include <games/oblivion/audio/music.hpp>
 #include <gtest/gtest.h>
 
 #include "../../openmw/mwsound/nativeaudioutils.hpp"
@@ -11,12 +12,12 @@ namespace
 
     TEST(NativeAudioTest, selectsEveryOblivionMusicState)
     {
-        EXPECT_EQ(nativeMusicPlaylist(false, true, 0), "music/explore");
-        EXPECT_EQ(nativeMusicPlaylist(false, false, 0), "music/dungeon");
-        EXPECT_EQ(nativeMusicPlaylist(false, false, 1), "music/public");
-        EXPECT_EQ(nativeMusicPlaylist(false, false, 2), "music/dungeon");
-        EXPECT_EQ(nativeMusicPlaylist(true, true, 0), "music/battle");
-        EXPECT_EQ(nativeMusicPlaylist(true, false, 1), "music/battle");
+        EXPECT_EQ(Oblivion::musicPlaylist(false, true, 0), "music/explore");
+        EXPECT_EQ(Oblivion::musicPlaylist(false, false, 0), "music/dungeon");
+        EXPECT_EQ(Oblivion::musicPlaylist(false, false, 1), "music/public");
+        EXPECT_EQ(Oblivion::musicPlaylist(false, false, 2), "music/dungeon");
+        EXPECT_EQ(Oblivion::musicPlaylist(true, true, 0), "music/battle");
+        EXPECT_EQ(Oblivion::musicPlaylist(true, false, 1), "music/battle");
     }
 
     TEST(NativeAudioTest, convertsOblivionAttenuationAndDefaults)

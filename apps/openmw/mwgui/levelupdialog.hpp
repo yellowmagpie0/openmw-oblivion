@@ -2,6 +2,7 @@
 #define MWGUI_LEVELUPDIALOG_H
 
 #include <components/esm/attr.hpp>
+#include <components/vfs/pathutil.hpp>
 
 #include "windowbase.hpp"
 
@@ -11,13 +12,14 @@ namespace MWGui
     class LevelupDialog : public WindowBase
     {
     public:
-        LevelupDialog();
+        explicit LevelupDialog(VFS::Path::NormalizedView triumphMusic);
 
         void onOpen() override;
 
         std::string_view getWindowIdForLua() const override { return "LevelUpDialog"; }
 
     private:
+        const VFS::Path::NormalizedView mTriumphMusic;
         struct Widgets
         {
             MyGUI::Button* mButton;

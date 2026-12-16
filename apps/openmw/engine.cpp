@@ -193,6 +193,11 @@ std::unique_ptr<MWMechanics::MechanicsManager> OMW::Session::createMechanicsMana
     return std::make_unique<MWMechanics::MechanicsManager>();
 }
 
+MWSound::MusicSettings OMW::Session::music(const VFS::Manager&) const
+{
+    return {};
+}
+
 void OMW::Session::playIntro(VFS::Manager&, MWBase::WindowManager& window)
 {
     const auto logo = Fallback::Map::getString("Movies_Company_Logo");
@@ -902,7 +907,7 @@ void OMW::Engine::prepareEngine()
     mEnvironment.setInputManager(*mInputManager);
 
     // Create sound system
-    mSoundManager = std::make_unique<MWSound::SoundManager>(mVFS.get(), mUseSound);
+    mSoundManager = std::make_unique<MWSound::SoundManager>(mVFS.get(), mUseSound, mSession->music(*mVFS));
     mEnvironment.setSoundManager(*mSoundManager);
 
     // Create the world

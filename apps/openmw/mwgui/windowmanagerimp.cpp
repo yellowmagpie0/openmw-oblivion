@@ -584,7 +584,7 @@ namespace MWGui
         mRuntime->mWindows.push_back(std::move(quickKeysMenu));
         mRuntime->mGuiModeStates[GM_QuickKeysMenu] = GuiModeState(mRuntime->mQuickKeysMenu);
 
-        auto levelupDialog = std::make_unique<LevelupDialog>();
+        auto levelupDialog = std::make_unique<LevelupDialog>(mGameWindows.mTriumphMusic);
         mRuntime->mGuiModeStates[GM_Levelup] = GuiModeState(levelupDialog.get());
         mRuntime->mWindows.push_back(std::move(levelupDialog));
 

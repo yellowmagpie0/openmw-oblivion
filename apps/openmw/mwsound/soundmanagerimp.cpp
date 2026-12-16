@@ -1,5 +1,4 @@
 #include "soundmanagerimp.hpp"
-#include "nativeaudioutils.hpp"
 
 #include <algorithm>
 #include <map>
@@ -140,7 +139,7 @@ namespace MWSound
         Sound* underwaterSound = nullptr;
         Sound* nearWaterSound = nullptr;
         VFS::Path::Normalized nextMusic;
-        std::string nativePlaylist;
+        std::string currentPlaylist;
         bool playbackPaused = false;
         RegionSoundSelector region;
         float timePassed = 0;
@@ -176,7 +175,7 @@ namespace MWSound
             std::swap(m.mUnderwaterSound, underwaterSound);
             std::swap(m.mNearWaterSound, nearWaterSound);
             std::swap(m.mNextMusic, nextMusic);
-            m.mNativePlaylist.swap(nativePlaylist);
+            m.mCurrentPlaylist.swap(currentPlaylist);
             std::swap(m.mPlaybackPaused, playbackPaused);
             std::swap(m.mRegionSoundSelector, region);
             std::swap(m.mTimePassed, timePassed);
@@ -259,8 +258,9 @@ namespace MWSound
         mData.reset();
     }
 
-    SoundManager::SoundManager(const VFS::Manager* vfs, bool useSound)
+    SoundManager::SoundManager(const VFS::Manager* vfs, bool useSound, MusicSettings music)
         : mVFS(vfs)
+        , mMusicSettings(music)
         , mOutput(std::make_unique<OpenALOutput>(*this))
         , mWaterSoundUpdater(makeWaterSoundUpdaterSettings())
         , mSoundBuffers(*mOutput)
@@ -1162,10 +1162,7 @@ namespace MWSound
         ESM::RefId next = mRegionSoundSelector.getNextRandom(duration, *cell);
         if (!next.empty())
         {
-            if (cell->isEsm4())
-                Log(Debug::Info) << "M10 native ambient region sound: " << next;
-            else
-                Log(Debug::Info) << "Ambient region sound: " << next;
+            Log(Debug::Info) << mMusicSettings.mRegionLabel << next;
             mCurrentRegionSound = playSound(next, 1.0f, 1.0f);
         }
     }
@@ -1421,22 +1418,14 @@ namespace MWSound
         }
     }
 
-    void SoundManager::updateNativeMusic()
+    void SoundManager::updatePlaylist()
     {
-        if (!mVFS->exists(oblivionTitleMusic) || mMusicType == MusicType::MWScript)
+        if (!mMusicSettings.mPlaylist || mMusicType == MusicType::MWScript)
             return;
-
-        const auto world = MWBase::Environment::get().getWorld();
-        const MWWorld::ConstPtr player = world->getPlayerPtr();
-        if (!player.isInCell())
+        const std::string_view playlist = mMusicSettings.mPlaylist();
+        if (playlist.empty())
             return;
-        const MWWorld::Cell& cell = *player.getCell()->getCell();
-        const bool exterior = cell.isExterior() || cell.isQuasiExterior();
-        const std::uint8_t musicType = cell.isEsm4() ? cell.getEsm4().mMusicType : 0;
-        const bool nearbyFight = MWMechanics::isPlayerInCombat() && world->getPlayer().enemiesNearby();
-        const std::string playlist(nativeMusicPlaylist(nearbyFight, exterior, musicType));
-
-        if (isMusicPlaying() && playlist == mNativePlaylist)
+        if (isMusicPlaying() && playlist == mCurrentPlaylist)
             return;
         std::vector<VFS::Path::Normalized> tracks;
         for (const VFS::Path::Normalized& path : mVFS->getRecursiveDirectoryIterator(playlist))
@@ -1447,9 +1436,9 @@ namespace MWSound
         }
         if (tracks.empty())
             return;
-        mNativePlaylist = playlist;
+        mCurrentPlaylist = playlist;
         const std::size_t selection = static_cast<std::size_t>(Misc::Rng::rollDice(static_cast<int>(tracks.size())));
-        Log(Debug::Info) << "M10 native music state " << playlist << ": " << tracks[selection];
+        Log(Debug::Info) << mMusicSettings.mPlaylistLabel << playlist << ": " << tracks[selection];
         streamMusic(tracks[selection], MusicType::Normal);
     }
 
@@ -1466,16 +1455,14 @@ namespace MWSound
 
         if (isMainMenu && !isMusicPlaying())
         {
-            if (mVFS->exists(MWSound::oblivionTitleMusic))
-                streamMusic(MWSound::oblivionTitleMusic, MWSound::MusicType::Normal);
-            else if (mVFS->exists(MWSound::titleMusic))
-                streamMusic(MWSound::titleMusic, MWSound::MusicType::Normal);
+            if (mVFS->exists(mMusicSettings.mTitle))
+                streamMusic(mMusicSettings.mTitle, MWSound::MusicType::Normal);
         }
 
         updateSounds(duration);
         if (state != MWBase::StateManager::State_NoGame)
         {
-            updateNativeMusic();
+            updatePlaylist();
             updateRegionSound(duration);
             updateWaterSound();
         }
@@ -1653,7 +1640,7 @@ namespace MWSound
         ++mRestoreGeneration;
         stopMusic();
         mMusicType = MusicType::Normal;
-        mNativePlaylist.clear();
+        mCurrentPlaylist.clear();
 
         for (SoundMap::value_type& snd : mActiveSounds)
         {
