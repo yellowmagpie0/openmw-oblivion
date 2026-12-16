@@ -176,6 +176,7 @@ namespace MWRender
         {
         public:
             bool mActiveGrid = false;
+            bool mShareTemplate = false;
             LODRange mDistances = { 0.f, 0.f };
             osg::Node::NodeMask mCopyMask = ~0u;
 
@@ -187,6 +188,12 @@ namespace MWRender
 
             void copy(const osg::Node* toCopy, osg::Group* attachTo)
             {
+                // Preserve live LOD selection. Flattening the template chooses a fixed level for the whole chunk.
+                if (mShareTemplate)
+                {
+                    attachTo->addChild(const_cast<osg::Node*>(toCopy));
+                    return;
+                }
                 const osg::Group* groupToCopy = toCopy->asGroup();
                 if (toCopy->getStateSet() || toCopy->asTransform() || !groupToCopy)
                     attachTo->addChild(operator()(toCopy));
@@ -817,6 +824,7 @@ namespace MWRender
         for (const auto& pair : nodes)
         {
             const osg::Node* cnode = pair.first;
+            copyop.mShareTemplate = pair.second.mLiveTreeLOD;
 
             const AnalyzeVisitor::Result& analyzeResult = pair.second.mAnalyzeResult;
 
@@ -875,10 +883,7 @@ namespace MWRender
                 copyop.setCopyFlags(merge ? osg::CopyOp::DEEP_COPY_NODES | osg::CopyOp::DEEP_COPY_DRAWABLES
                                           : osg::CopyOp::DEEP_COPY_NODES);
                 copyop.mDistances = LODRange{ smallestDistanceToChunk, higherDistanceToChunk } / ref.mScale;
-                if (pair.second.mLiveTreeLOD)
-                    trans->addChild(const_cast<osg::Node*>(cnode));
-                else
-                    copyop.copy(cnode, trans);
+                copyop.copy(cnode, trans);
 
                 if (activeGrid)
                 {
