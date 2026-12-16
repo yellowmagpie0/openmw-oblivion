@@ -619,7 +619,7 @@ namespace MWMechanics
     bool OblivionCombatService::canSpendFatigue(const MWWorld::Ptr& actor)
     {
         return !actor.isEmpty() && (actor.getType() != ESM::REC_CREA4
-            || actor.getRefData().getOblivionCanSpendFatigue());
+            || actor.getRefData().getModelCollisionFlag());
     }
 
     void OblivionCombatService::clear()

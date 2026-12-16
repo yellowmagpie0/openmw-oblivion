@@ -7548,7 +7548,7 @@ namespace
         {
             SCOPED_TRACE(eligible);
             SCOPED_TRACE(current);
-            actor.getRefData().setOblivionCanSpendFatigue(eligible);
+            actor.getRefData().setModelCollisionFlag(eligible);
             auto values = *service.findActorValues(reference.mFormKey);
             const float delta = current - 160;
             values.mValues[10] = {160, {0.f, delta > 0 ? delta : 0.f, delta < 0 ? delta : 0.f}};
@@ -7778,7 +7778,7 @@ namespace
             auto& cell = world.getWorldModel().getDraftCell();
             const MWWorld::Ptr victim(cell.insert(&live), &cell);
             ASSERT_TRUE(MWWorld::Game::activateActor(world, victim));
-            victim.getRefData().setOblivionCanSpendFatigue(eligible);
+            victim.getRefData().setModelCollisionFlag(eligible);
             for (auto [av, value] : {std::pair{17, 10}, {14, 10}, {7, 50}, {0, 40}, {2, 30}, {3, 30}, {5, 40}})
                 ASSERT_TRUE(MWWorld::Game::executeActorValueCommand(world, player, av, ESM4::ActorValueCommand::Set,
                     ESM4::ActorValueCommandSource::Script, value));
@@ -24598,7 +24598,7 @@ TEST(OblivionWorldTest, CreatureArmedContactConsumesOrdinaryAndPowerWindowsOnceW
         const auto draft = addNativeNpc(fixture, 0x901, 100, 0x802);
         const auto victim = draft.getCell()->moveTo(draft, source.getCell());
         ASSERT_TRUE(MWWorld::Game::activateActor(world, source)); ASSERT_TRUE(MWWorld::Game::activateActor(world, victim));
-        source.getRefData().setOblivionCanSpendFatigue(true);
+        source.getRefData().setModelCollisionFlag(true);
         source.getClass().getCreatureStats(source).setDrawState(MWMechanics::DrawState::Weapon);
         auto weapon = *world.getStore().search<ESM4::Weapon>(ESM::FormKey::content("headless.esm", 0x940));
         weapon.mData.type = 0; weapon.mData.damage = 10; weapon.mEnchantment = {};
@@ -34930,7 +34930,7 @@ TEST(OblivionWorldTest, CreatureDefenderBlocksThroughSharedEquipmentPolicyAndCom
         const auto key = victim.getCellRef().getFormKey();
         // A rendererless Creature has no collision-root fatigue permission.
         // Test both the absent-model boundary and the admitted stock-model state.
-        victim.getRefData().setOblivionCanSpendFatigue(canSpendFatigue);
+        victim.getRefData().setModelCollisionFlag(canSpendFatigue);
         installMasterDefenderGear(fixture, victim, gear);
         const auto source = installMasterTargetWeapon(fixture, attacker, true);
         auto weapon = *store.search<ESM4::Weapon>(ESM::FormKey::content("headless.esm", 0x940));
@@ -35019,7 +35019,7 @@ TEST(OblivionWorldTest, CreaturePositiveBlockPreparesRecoilAndPreservesAtomicCon
         ASSERT_TRUE(MWWorld::Game::activateActor(world, attacker));
         // A rendererless fixture has no collision root to admit Fatigue use.
         // The stock Dog model gate is checked separately by runtime evidence.
-        attacker.getRefData().setOblivionCanSpendFatigue(true);
+        attacker.getRefData().setModelCollisionFlag(true);
         service.initializeConstructedActorProcess(reference.mFormKey);
         attacker.getClass().getCreatureStats(attacker).setDrawState(MWMechanics::DrawState::Weapon);
         installMasterDefenderGear(fixture.mFixture, fixture.mPlayer, 1);
@@ -35572,7 +35572,7 @@ TEST(OblivionWorldTest, ImmuneMeleeContactConsumesOncePreservesDefenderAndPublis
         auto& service = *MWMechanics::combatService(world);
         service.initializeConstructedActorProcess(key);
         service.initializeConstructedActorProcess(target);
-        attacker.getRefData().setOblivionCanSpendFatigue(true);
+        attacker.getRefData().setModelCollisionFlag(true);
         configureReactionOnlyWeaponRules(fixture, defender, fixture.mItem.getCellRef().getRefId());
         if (armed)
         {

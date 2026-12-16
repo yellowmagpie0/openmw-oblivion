@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/creaturecollision.hpp>
 #include <components/nif/controller.hpp>
 #include <components/nif/physics.hpp>
 #include <components/nif/suspendedtrap.hpp>
@@ -86,7 +87,7 @@ TEST(ESM4CreatureModelEligibility, UsesOnlyRootAndThreeFirstChildren)
             if (mask & (1u << i)) nodes[i].mCollision = Nif::NiCollisionObjectPtr(&collision);
             if (i + 1 < nodes.size()) nodes[i].mChildren.emplace_back(&nodes[i + 1]);
         }
-        EXPECT_EQ(Nif::tes4CreatureHasFatigueCollision(&nodes.front()), (mask & 15) != 0);
+        EXPECT_EQ(Oblivion::creatureHasFatigueCollision(&nodes.front()), (mask & 15) != 0);
     }
 }
 
@@ -100,26 +101,26 @@ TEST(ESM4CreatureModelEligibility, IgnoresSiblingsAndGenericCollision)
     root.mCollision = Nif::NiCollisionObjectPtr(&generic);
     second.mCollision = Nif::NiCollisionObjectPtr(&havok);
     root.mChildren = {Nif::NiAVObjectPtr(&first), Nif::NiAVObjectPtr(&second)};
-    EXPECT_FALSE(Nif::tes4CreatureHasFatigueCollision(&root));
+    EXPECT_FALSE(Oblivion::creatureHasFatigueCollision(&root));
     root.mChildren.front() = Nif::NiAVObjectPtr(nullptr);
-    EXPECT_FALSE(Nif::tes4CreatureHasFatigueCollision(&root));
+    EXPECT_FALSE(Oblivion::creatureHasFatigueCollision(&root));
     root.mChildren.front() = Nif::NiAVObjectPtr(&second);
-    EXPECT_TRUE(Nif::tes4CreatureHasFatigueCollision(&root));
+    EXPECT_TRUE(Oblivion::creatureHasFatigueCollision(&root));
 }
 
 TEST(ESM4CreatureModelEligibility, HandlesMissingRootLeafAndCycle)
 {
-    EXPECT_FALSE(Nif::tes4CreatureHasFatigueCollision(nullptr));
+    EXPECT_FALSE(Oblivion::creatureHasFatigueCollision(nullptr));
     Nif::NiTriShape leaf;
     Nif::Testing::init(leaf);
-    EXPECT_FALSE(Nif::tes4CreatureHasFatigueCollision(&leaf));
+    EXPECT_FALSE(Oblivion::creatureHasFatigueCollision(&leaf));
     Nif::bhkCollisionObject havok;
     leaf.mCollision = Nif::NiCollisionObjectPtr(&havok);
-    EXPECT_TRUE(Nif::tes4CreatureHasFatigueCollision(&leaf));
+    EXPECT_TRUE(Oblivion::creatureHasFatigueCollision(&leaf));
     Nif::NiNode root;
     Nif::Testing::init(static_cast<Nif::NiAVObject&>(root));
     root.mChildren.emplace_back(&root);
-    EXPECT_FALSE(Nif::tes4CreatureHasFatigueCollision(&root));
+    EXPECT_FALSE(Oblivion::creatureHasFatigueCollision(&root));
 }
 
 namespace Nif

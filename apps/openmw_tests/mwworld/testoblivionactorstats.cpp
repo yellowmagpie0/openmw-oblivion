@@ -7988,7 +7988,7 @@ namespace
         for (const auto& [playerVictim, godMode, delta, constructionExpected] : cases)
         {
             SCOPED_TRACE(modelCollision);
-            creaturePtr.getRefData().setOblivionCanSpendFatigue(modelCollision);
+            creaturePtr.getRefData().setModelCollisionFlag(modelCollision);
             EXPECT_EQ(MWMechanics::OblivionCombatService::canSpendFatigue(creaturePtr), modelCollision);
             const float expected = !playerVictim && modelCollision && delta < 0
                 ? 2 + delta : constructionExpected;

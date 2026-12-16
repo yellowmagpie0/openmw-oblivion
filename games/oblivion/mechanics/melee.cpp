@@ -852,7 +852,7 @@ namespace MWMechanics
             // canonical0/1; the TESCreature base type is not this sound input.
             result.mHitSounds = ESM4::nativeMeleeHitSounds({soundWeaponType, hitArmorClass, -1, false, enchantedSound},
                 contact->getType() == ESM::REC_CREA4
-                    ? std::optional<std::uint8_t>{contact->getRefData().getOblivionCanSpendFatigue() ? 1u : 0u}
+                    ? std::optional<std::uint8_t>{contact->getRefData().getModelCollisionFlag() ? 1u : 0u}
                     : std::nullopt);
         }
         deltas.mVictimFatigue = -result.mDamage.mFatigue;

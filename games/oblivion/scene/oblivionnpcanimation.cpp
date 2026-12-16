@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/creaturecollision.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/scene/attachments.hpp>
 #include <games/oblivion/scene/heldarrow.hpp>
@@ -1660,7 +1661,7 @@ namespace MWRender
         osg::ref_ptr<osg::Group> parentNode, Resource::ResourceSystem* resourceSystem)
         : ESM4EquipmentAnimation(ptr, std::move(parentNode), resourceSystem)
     {
-        mPtr.getRefData().setOblivionCanSpendFatigue(false);
+        mPtr.getRefData().setModelCollisionFlag(false);
         const VFS::Path::Normalized source(model);
         const VFS::Path::Normalized path = source.view().starts_with("meshes/")
             ? source
@@ -1668,7 +1669,7 @@ namespace MWRender
         setObjectRoot(path.value(), true, false, true);
         const auto file = mResourceSystem->getNifFileManager()->get(path);
         const auto* root = file->mRoots.empty() ? nullptr : dynamic_cast<const Nif::NiAVObject*>(file->mRoots.front());
-        mPtr.getRefData().setOblivionCanSpendFatigue(Nif::tes4CreatureHasFatigueCollision(root));
+        mPtr.getRefData().setModelCollisionFlag(Oblivion::creatureHasFatigueCollision(root));
         if (mPtr.getCellRef().getRagdollPose() == nullptr)
             addAnimDirectory(path.parent());
         const ESM4::Creature* creature = mPtr.get<ESM4::Creature>()->mBase;
@@ -1694,7 +1695,7 @@ namespace MWRender
         Log(Debug::Info) << "M11 creature assembled: ref=" << mPtr.getCellRef().getRefId() << " model=" << path
                          << " parts=" << mParts.size() << " animation_groups=" << mSupportedAnimations.size()
                          << " ragdoll_bones=" << ragdollBones
-                         << " fatigue_eligible=" << mPtr.getRefData().getOblivionCanSpendFatigue();
+                         << " fatigue_eligible=" << mPtr.getRefData().getModelCollisionFlag();
     }
 
     std::size_t ESM4CreatureAnimation::applyRagdollPose()
