@@ -48,6 +48,7 @@ class GameBoundaryTest(unittest.TestCase):
                      'mwworld/player.hpp', 'mwworld/player.cpp', 'mwbase/mechanicsmanager.hpp',
                      'mwmechanics/mechanicsmanagerimp.cpp', 'mwmechanics/mechanicsmanagerimp.hpp',
                      'mwgui/itemmodel.cpp', 'mwgui/worlditemmodel.cpp', 'mwgui/worlditemmodel.hpp',
+                     'mwgui/dialogue.cpp', 'mwgui/dialogue.hpp', 'mwgui/dialoguerules.hpp',
                      'mwgui/container.cpp', 'mwgui/container.hpp', 'mwgui/pickpocketitemmodel.cpp', 'mwgui/pickpocketitemmodel.hpp',
                      'mwgui/charactercreation.cpp', 'mwgui/charactercreation.hpp',
                      'mwclass/actor.cpp', 'mwclass/npc.cpp', 'mwclass/actorrules.hpp',

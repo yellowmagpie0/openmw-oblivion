@@ -532,7 +532,8 @@ namespace MWGui
         mRuntime->mGuiModeStates[GM_Travel] = GuiModeState(travelWindow.get());
         mRuntime->mWindows.push_back(std::move(travelWindow));
 
-        auto dialogueWindow = std::make_unique<DialogueWindow>();
+        auto dialogueWindow = std::make_unique<DialogueWindow>(
+            mGameWindows.mDialogue ? *mGameWindows.mDialogue : DialogueRules{});
         mRuntime->mDialogueWindow = dialogueWindow.get();
         mRuntime->mWindows.push_back(std::move(dialogueWindow));
         trackWindow(mRuntime->mDialogueWindow, makeDialogueWindowSettingValues());

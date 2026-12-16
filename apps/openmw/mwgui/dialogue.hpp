@@ -4,6 +4,7 @@
 #include <memory>
 
 #include "referenceinterface.hpp"
+#include "dialoguerules.hpp"
 #include "windowbase.hpp"
 
 #include "bookpage.hpp"
@@ -139,7 +140,7 @@ namespace MWGui
     class DialogueWindow : public WindowBase, public ReferenceInterface
     {
     public:
-        DialogueWindow();
+        explicit DialogueWindow(const DialogueRules& rules = {});
 
         bool selectNumberedReply(size_t index, bool repeat);
 
@@ -199,6 +200,7 @@ namespace MWGui
         std::vector<std::string> mVoiceFiles;
         std::size_t mNextVoiceFile = 0;
 
+        const DialogueRules mRules;
         bool mIsCompanion;
         std::list<std::string> mKeywords;
 

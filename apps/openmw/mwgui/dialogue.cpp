@@ -22,12 +22,8 @@
 #include "../mwbase/soundmanager.hpp"
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
-#include "../mwworld/worldimp.hpp"
 
 #include "../mwdialogue/keywordsearch.hpp"
-#include "../mwrender/camera.hpp"
-#include "../mwrender/esm4npcanimation.hpp"
-#include "../mwworld/datetimemanager.hpp"
 
 #include "../mwworld/class.hpp"
 #include "../mwworld/containerstore.hpp"
@@ -327,8 +323,9 @@ namespace MWGui
     // Morrowind uses 3 px invisible borders for padding topics
     static constexpr int sVerticalPadding = 3;
 
-    DialogueWindow::DialogueWindow()
+    DialogueWindow::DialogueWindow(const DialogueRules& rules)
         : WindowBase("openmw_dialogue_window.layout")
+        , mRules(rules)
         , mIsCompanion(false)
         , mGoodbye(false)
         , mPersuasionDialog(std::make_unique<ResponseCallback>(this))
@@ -371,7 +368,7 @@ namespace MWGui
 
     void DialogueWindow::onTradeComplete()
     {
-        if (mPtr.getType() == ESM::REC_NPC_4) return;
+        if (mRules.mUseBarterLabel && mRules.mUseBarterLabel(mPtr)) return;
         MyGUI::UString message = MyGUI::LanguageManager::getInstance().replaceTags("#{sBarterDialog5}");
         addResponse({}, message);
     }
@@ -429,7 +426,7 @@ namespace MWGui
         if (mGoodbye || dialogueManager->isInChoice())
             return;
 
-        if (mPtr.getType() == ESM::REC_NPC_4 || mPtr.getType() == ESM::REC_CREA4)
+        if (mRules.mDirectTopics && mRules.mDirectTopics(mPtr))
         {
             const std::string barter = MyGUI::LanguageManager::getInstance().replaceTags("#{Interface:Barter}").asUTF8();
             if (topic == barter
@@ -537,54 +534,8 @@ namespace MWGui
             return;
         }
 
-        auto world = MWBase::Environment::get().getWorld();
-        if (world->getGameProfile() == ESM::GameProfile::Oblivion && actor.getType() == ESM::REC_NPC_4)
-        {
-            const auto& position = actor.getRefData().getPosition();
-            const auto toPlayer = world->getPlayerPtr().getRefData().getPosition().asVec3() - position.asVec3();
-            // The dialogue menu pauses locomotion, including a walking speaker's turn.
-            const auto& stats = actor.getClass().getCreatureStats(actor);
-            auto* animation = dynamic_cast<MWRender::ESM4NpcAnimation*>(world->getAnimation(actor));
-            if (animation && std::hypot(toPlayer.x(), toPlayer.y()) > 0.01f
-                && !stats.getKnockedDown() && !stats.isParalyzed() && !stats.getAiSequence().isInCombat()
-                && !world->isSwimming(actor) && animation->beginStandingDialogue())
-            {
-                world->rotateObject(actor, { position.rot[0], position.rot[1], std::atan2(toPlayer.x(), toPlayer.y()) });
-                animation->setHeadYaw(0.f);
-                animation->setHeadPitch(0.f);
-                animation->runAnimation(0.f);
-            }
-            auto* camera = world->getCamera();
-            if (camera && camera->getMode() == MWRender::Camera::Mode::FirstPerson)
-            {
-                if (animation && actor.isInCell() && !actor.getCell()->isExterior())
-                    animation->lightDialoguePortrait();
-                // A package can initiate dialogue from behind the player. Frame the speaker
-                // above the response pane, including models without an animated head node.
-                const auto feet = actor.getRefData().getPosition().asVec3();
-                auto head = world->getActorHeadTransform(actor).getTrans();
-                if (head == feet)
-                    head.z() += 1.8f * world->getHalfExtents(actor, true).z();
-                const osg::Vec3d offset = osg::Vec3d(feet + (head - feet) * 0.83f) - camera->getPosition();
-                const auto distance = std::hypot(offset.x(), offset.y());
-                if (distance > 0.01)
-                {
-                    const float yaw = static_cast<float>(std::atan2(offset.x(), offset.y()));
-                    const float pitch = -static_cast<float>(std::atan2(offset.z(), distance));
-                    const auto player = world->getPlayerPtr();
-                    auto* native = dynamic_cast<MWWorld::World*>(static_cast<MWBase::World*>(world));
-                    // A chair owns body rotation. Turn the seated look offset toward
-                    // the speaker so the next furniture sample keeps the same view.
-                    const float bodyYaw = native && native->rotateOblivionFurnitureView(yaw, true)
-                        ? player.getRefData().getPosition().rot[2] : yaw;
-                    world->rotateObject(player, { pitch, 0.f, bodyYaw });
-                    camera->setYaw(-bodyYaw);
-                    camera->setPitch(-pitch);
-                    if (native && native->getOblivionSitting(actor.getCellRef().getFormKey(), actor) == 3)
-                        camera->frameSeatedSpeaker(actor, head);
-                }
-            }
-        }
+        if (mRules.mBegin)
+            mRules.mBegin(actor);
 
         MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mGoodbyeButton);
 
@@ -607,9 +558,7 @@ namespace MWGui
 
     void DialogueWindow::restock()
     {
-        // Native trades use their linked chest and fixed original budget;
-        // the inherited TES3 restock/disposition update does not apply.
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (!mRules.mRestock)
             return;
 
         MWMechanics::CreatureStats& sellerStats = mPtr.getClass().getCreatureStats(mPtr);
@@ -637,11 +586,8 @@ namespace MWGui
     {
         if (mPtr.isEmpty())
             return;
-        const auto world = MWBase::Environment::get().getWorld();
-        if (auto* camera = world->getCamera())
-            camera->clearDialogueView();
-        if (auto* animation = dynamic_cast<MWRender::ESM4NpcAnimation*>(world->getAnimation(mPtr)))
-            animation->endDialoguePresentation();
+        if (mRules.mEnd)
+            mRules.mEnd(mPtr);
     }
 
     void DialogueWindow::onClose()
@@ -729,7 +675,7 @@ namespace MWGui
             mTopicsList->addItem(gmst.find("sPersuasion")->mValue.getString());
 
         if (services & ESM::NPC::AllItems)
-            mTopicsList->addItem(mPtr.getType() == ESM::REC_NPC_4
+            mTopicsList->addItem(mRules.mUseBarterLabel && mRules.mUseBarterLabel(mPtr)
                 ? MyGUI::LanguageManager::getInstance().replaceTags("#{Interface:Barter}").asUTF8()
                 : gmst.find("sBarter")->mValue.getString());
 
@@ -810,7 +756,7 @@ namespace MWGui
         mChoices = MWBase::Environment::get().getDialogueManager()->getChoices();
         mChoiceStyles.clear();
         mControllerChoice = -1; // -1 so you must make a choice (and can't accidentally pick the first answer)
-        const bool numbered = MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion;
+        const bool numbered = mRules.mNumberReplies;
         for (const auto& choice : mChoices)
         {
             auto link = std::make_unique<Choice>(choice.second);
@@ -894,7 +840,7 @@ namespace MWGui
     bool DialogueWindow::selectNumberedReply(size_t index, bool repeat)
     {
         if (index >= mChoices.size() || mGoodbye || mPtr.isEmpty()
-            || MWBase::Environment::get().getWorld()->getGameProfile() != ESM::GameProfile::Oblivion)
+            || !mRules.mNumberReplies)
             return false;
         if (!repeat)
             onChoiceActivated(mChoices[index].second);
@@ -940,7 +886,7 @@ namespace MWGui
     {
         bool dispositionVisible = false;
         if (!mPtr.isEmpty() && mPtr.getClass().isNpc()
-            && MWBase::Environment::get().getWorld()->getGameProfile() != ESM::GameProfile::Oblivion)
+            && mRules.mShowDisposition)
         {
             // If actor was a witness to a crime which was payed off,
             // restore original disposition immediately.
@@ -981,10 +927,8 @@ namespace MWGui
             return;
 
         updateVoice();
-        auto world = MWBase::Environment::get().getWorld();
-        if (mPtr.getType() == ESM::REC_NPC_4 && world->getTimeManager()->isPaused())
-            if (auto* animation = dynamic_cast<MWRender::ESM4NpcAnimation*>(world->getAnimation(mPtr)))
-                animation->updateFace(dt);
+        if (mRules.mUpdate)
+            mRules.mUpdate(mPtr, dt);
         updateDisposition();
         deleteLater();
 
@@ -1043,10 +987,7 @@ namespace MWGui
 
     bool DialogueWindow::isCompanion(const MWWorld::Ptr& actor)
     {
-        // The companion local belongs to TES3 scripts; native scripts have
-        // separate storage and do not expose that companion-service contract.
-        if (actor.isEmpty()
-            || MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (actor.isEmpty() || !mRules.mCheckCompanionLocal)
             return false;
 
         return !actor.getClass().getScript(actor).empty()
