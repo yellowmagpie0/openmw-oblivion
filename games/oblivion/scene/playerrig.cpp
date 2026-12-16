@@ -3,6 +3,7 @@
 #include <games/oblivion/scene/heldarrow.hpp>
 #include "rules.hpp"
 #include <apps/openmw/mwrender/objects.hpp>
+#include <apps/openmw/mwrender/playerviews.hpp>
 #include "tes4facegen.hpp"
 #include "tes4hair.hpp"
 #include <components/esm4/loadweap.hpp>
@@ -469,12 +470,44 @@ namespace MWRender
     }
 }
 
+namespace MWRender
+{
+    namespace
+    {
+        std::unique_ptr<NpcRig> createRig(NpcAnimation& view)
+        {
+            return std::make_unique<NpcAnimation::RigAdapter>(view);
+        }
+
+        void preparePlayerViews(PlayerViews& views, const MWWorld::Ptr& player, Resource::ResourceSystem* resources,
+            float fieldOfView, bool first)
+        {
+            views.mBodyNode = new osg::Group;
+            views.mBodyNode->setName("Player body view");
+            views.mFirstPersonNode = new osg::Group;
+            views.mFirstPersonNode->setName("Player first-person view");
+            // Unpublished roots must not update or draw during resource loads.
+            views.mBodyNode->setNodeMask(0); views.mFirstPersonNode->setNodeMask(0);
+            views.mParent.addChild(views.mBodyNode);
+            views.mParent.addChild(views.mFirstPersonNode);
+            views.mBody = new NpcAnimation(player, views.mBodyNode, resources, false,
+                NpcAnimation::VM_Normal, fieldOfView, false, createRig);
+            views.mFirstPerson = new NpcAnimation(player, views.mFirstPersonNode, resources, true,
+                NpcAnimation::VM_FirstPerson, fieldOfView, true, createRig);
+            // Resolve the authored reaction inventories while these roots are
+            // unpublished, rather than making the first contact load them.
+            views.mBody->rig()->preloadReactions();
+            views.mFirstPerson->rig()->preloadReactions();
+            views.mBody->setPlaybackPeer(views.mFirstPerson);
+            views.mBody->setPresentationVisible(!first); views.mFirstPerson->setPresentationVisible(first);
+        }
+    }
+}
+
 namespace Oblivion
 {
     void configurePlayerRig(MWRender::Objects& objects)
     {
-        objects.setRigFactory([](MWRender::NpcAnimation& view) -> std::unique_ptr<MWRender::NpcRig> {
-            return std::make_unique<MWRender::NpcAnimation::RigAdapter>(view);
-        });
+        objects.setRigFactory(MWRender::createRig, MWRender::preparePlayerViews);
     }
 }

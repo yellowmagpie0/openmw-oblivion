@@ -45,6 +45,8 @@ namespace MWRender
 
     class Animation;
     class LooseObjectSceneBinding;
+    struct PlayerViews;
+    using PlayerViewFactory = void (*)(PlayerViews&, const MWWorld::Ptr&, Resource::ResourceSystem*, float, bool);
 
     class PtrHolder : public osg::Object
     {
@@ -83,6 +85,7 @@ namespace MWRender
         using NpcFactory = osg::ref_ptr<Animation> (*)(
             const MWWorld::Ptr&, osg::ref_ptr<osg::Group>, Resource::ResourceSystem*);
         NpcRigFactory mRigFactory = nullptr;
+        PlayerViewFactory mPlayerViewFactory = nullptr;
         NpcFactory mNpcFactory = nullptr;
 
         void insertBegin(const MWWorld::Ptr& ptr);
@@ -131,7 +134,12 @@ namespace MWRender
         /// @param allowLight If false, no lights will be created, and particles systems will be removed.
         void insertModel(const MWWorld::Ptr& ptr, const std::string& model, bool allowLight = true);
 
-        void setRigFactory(NpcRigFactory factory) { mRigFactory = factory; }
+        void setRigFactory(NpcRigFactory rig, PlayerViewFactory player)
+        {
+            mRigFactory = rig;
+            mPlayerViewFactory = player;
+        }
+        PlayerViewFactory playerViewFactory() const { return mPlayerViewFactory; }
         NpcRigFactory rigFactory() const { return mRigFactory; }
         void setNpcFactory(NpcFactory factory) { mNpcFactory = factory; }
         osg::ref_ptr<Animation> createESM4Npc(const MWWorld::Ptr& ptr, osg::ref_ptr<osg::Group> node) const;

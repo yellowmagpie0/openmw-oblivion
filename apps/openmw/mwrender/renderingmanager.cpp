@@ -82,6 +82,7 @@
 #include "groundcover.hpp"
 #include "navmesh.hpp"
 #include "npcanimation.hpp"
+#include "playerviews.hpp"
 #include "objectpaging.hpp"
 #include "pathgrid.hpp"
 #include "postprocessor.hpp"
@@ -1263,58 +1264,22 @@ namespace MWRender
 
     void RenderingManager::renderPlayer(const MWWorld::Ptr& player)
     {
-        // Resource loading can render loading-screen frames. Keep the previous
-        // camera/animation pair alive until both replacement views are ready.
         const auto previous = mPlayerAnimation;
-        osg::ref_ptr<NpcAnimation> body, firstPerson;
-        osg::ref_ptr<osg::Group> bodyNode, firstPersonNode;
-        struct PendingViews
-        {
-            osg::Group& mParent;
-            osg::ref_ptr<osg::Group>& mBody;
-            osg::ref_ptr<osg::Group>& mFirst;
-            bool mCommitted = false;
-            ~PendingViews()
-            {
-                if (mCommitted) return;
-                if (mBody) mParent.removeChild(mBody);
-                if (mFirst) mParent.removeChild(mFirst);
-            }
-        } pending{*mPlayerNode, bodyNode, firstPersonNode};
-        if (const auto rig = mObjects->rigFactory())
-        {
-            bodyNode = new osg::Group;
-            bodyNode->setName("Player body view");
-            firstPersonNode = new osg::Group;
-            firstPersonNode->setName("Player first-person view");
-            // Unpublished roots must not update or draw during resource loads.
-            bodyNode->setNodeMask(0); firstPersonNode->setNodeMask(0);
-            mPlayerNode->addChild(bodyNode);
-            mPlayerNode->addChild(firstPersonNode);
-            body = new NpcAnimation(player, bodyNode, mResourceSystem, false,
-                NpcAnimation::VM_Normal, mFirstPersonFieldOfView, false, rig);
-            firstPerson = new NpcAnimation(player, firstPersonNode, mResourceSystem, true,
-                NpcAnimation::VM_FirstPerson, mFirstPersonFieldOfView, true, rig);
-            // Resolve the authored reaction inventories while these roots are
-            // unpublished, rather than making the first contact load them.
-            body->rig()->preloadReactions();
-            firstPerson->rig()->preloadReactions();
-            body->setPlaybackPeer(firstPerson);
-            const bool first = mCamera->getMode() == Camera::Mode::FirstPerson;
-            body->setPresentationVisible(!first); firstPerson->setPresentationVisible(first);
-        }
+        PlayerViews views(*mPlayerNode);
+        if (const auto prepare = mObjects->playerViewFactory())
+            prepare(views, player, mResourceSystem, mFirstPersonFieldOfView, mCamera->getMode() == Camera::Mode::FirstPerson);
         else
-            body = new NpcAnimation(player, player.getRefData().getBaseNode(), mResourceSystem, false,
+            views.mBody = new NpcAnimation(player, player.getRefData().getBaseNode(), mResourceSystem, false,
                 NpcAnimation::VM_Normal, mFirstPersonFieldOfView);
 
         if (previous) previous->removeFromScene();
         if (mPlayerBodyNode) mPlayerNode->removeChild(mPlayerBodyNode);
         if (mPlayerFirstPersonNode) mPlayerNode->removeChild(mPlayerFirstPersonNode);
-        mPlayerAnimation = body; mPlayerFirstPersonAnimation = firstPerson;
-        mPlayerBodyNode = bodyNode; mPlayerFirstPersonNode = firstPersonNode;
-        if (bodyNode) bodyNode->setNodeMask(~0u);
-        if (firstPersonNode) firstPersonNode->setNodeMask(~0u);
-        pending.mCommitted = true;
+        mPlayerAnimation = views.mBody; mPlayerFirstPersonAnimation = views.mFirstPerson;
+        mPlayerBodyNode = views.mBodyNode; mPlayerFirstPersonNode = views.mFirstPersonNode;
+        if (views.mBodyNode) views.mBodyNode->setNodeMask(~0u);
+        if (views.mFirstPersonNode) views.mFirstPersonNode->setNodeMask(~0u);
+        views.mPublished = true;
         mCamera->setAnimation(mPlayerAnimation.get(), mPlayerFirstPersonAnimation.get());
         mCamera->attachTo(player);
     }
