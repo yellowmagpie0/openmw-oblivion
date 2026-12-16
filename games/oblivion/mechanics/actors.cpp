@@ -85,9 +85,46 @@ namespace Oblivion
                     mWorld.updateOblivionFrameResources(ptr, duration, false);
             }
 
-            bool canDrown(const MWWorld::Ptr& ptr) const
+            static bool restoreResources(MWWorld::World& world, const MWMechanics::Actors& actors,
+                const MWWorld::Ptr& ptr, float duration)
             {
-                return ptr.getClass().isNpc() || ptr.getClass().getCreatureStats(ptr).getHealth().isNativeProjection();
+                const auto& stats = ptr.getClass().getCreatureStats(ptr);
+                if (stats.isDead())
+                    return true;
+                if (!stats.getFatigue().isNativeProjection())
+                    return false;
+                if (!world.updateOblivionFrameResources(ptr, duration, actors.isRunning(ptr)))
+                    throw std::logic_error("native resource projection has no owning world authority");
+                return true;
+            }
+
+            static void refresh(const MWMechanics::Actors& actors, const MWWorld::Ptr& ptr)
+            {
+                actors.updateEffects(ptr, 0.f);
+                auto& world = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
+                if (!restoreResources(world, actors, ptr, 0.f))
+                    actors.calculateRestoration(ptr, 0.f);
+            }
+
+            bool restore(const MWMechanics::Actors& actors, const MWWorld::Ptr& ptr, float duration) const
+            {
+                return restoreResources(mWorld, actors, ptr, duration);
+            }
+
+            void updateBreath(const MWWorld::Ptr& ptr, float duration, bool knockedOut, bool player) const
+            {
+                const auto& cls = ptr.getClass();
+                if (cls.getCreatureStats(ptr).getHealth().isNativeProjection())
+                {
+                    if (!mWorld.updateOblivionBreath(ptr, duration))
+                        throw std::logic_error("native breath authority unavailable");
+                }
+                else if (cls.isNpc())
+                {
+                    const auto& stats = cls.getNpcStats(ptr);
+                    const float hold = 4.f + stats.getAttribute(ESM::Attribute::Endurance).getModified() * 0.3f;
+                    MWMechanics::ActorFrame::updateDrowning(ptr, duration, knockedOut, player, hold);
+                }
             }
 
             void updateAi(const MWWorld::Ptr& ptr, MWMechanics::CharacterController& ctrl, bool enabled,
@@ -217,6 +254,7 @@ namespace Oblivion
 
     std::unique_ptr<MWMechanics::MechanicsManager> makeMechanicsManager()
     {
-        return std::make_unique<MWMechanics::MechanicsManager>(&MWMechanics::Actors::updateFrame<ActorFrame>);
+        return std::make_unique<MWMechanics::MechanicsManager>(
+            &MWMechanics::Actors::updateFrame<ActorFrame>, &ActorFrame::refresh);
     }
 }

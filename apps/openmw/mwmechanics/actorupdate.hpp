@@ -24,7 +24,8 @@ namespace MWMechanics
     namespace ActorFrame
     {
         inline constexpr float sUpdateHelloInterval = 0.25f;
-        void updateDrowning(const MWWorld::Ptr& ptr, float duration, bool isKnockedOut, bool isPlayer);
+        void updateDrowning(
+            const MWWorld::Ptr& ptr, float duration, bool isKnockedOut, bool isPlayer, float holdBreathTime);
         void updateEquippedLight(const MWWorld::Ptr& ptr, float duration, bool mayEquip);
         bool isConscious(const MWWorld::Ptr& ptr);
         void adjustCommandedActor(const MWWorld::Ptr& actor);
@@ -127,7 +128,9 @@ namespace MWMechanics
                 const bool cellChanged = worldScene->hasCellChanged();
                 const MWWorld::Ptr actorPtr = actor.getPtr(); // make a copy of the map key to avoid it being
                 // invalidated when the player teleports
-                updateActor(actorPtr, duration);
+                updateEffects(actorPtr, duration);
+                if (!frame.restore(*this, actorPtr, duration))
+                    calculateRestoration(actorPtr, duration);
                 if (customAi)
                     frame.updateAi(actorPtr, ctrl, aiActive && !(luaControls && luaControls->mDisableAI),
                         inProcessingRange, engageCombatTimerStatus, duration);
@@ -186,12 +189,10 @@ namespace MWMechanics
                     CreatureStats& stats = actor.getPtr().getClass().getCreatureStats(actor.getPtr());
                     stats.getAiSequence().execute(actor.getPtr(), ctrl, duration, /*outOfRange*/ true);
                 }
-                if (inProcessingRange && frame.canDrown(actor.getPtr()))
-                {
-                    // We can not update drowning state for actors outside of AI distance - they can not resurface
-                    // to breathe
-                    ActorFrame::updateDrowning(actor.getPtr(), duration, ctrl.isKnockedOut(), isPlayer);
-                }
+                // Actors outside AI range cannot resurface.
+                if (inProcessingRange)
+                    frame.updateBreath(actor.getPtr(), duration, ctrl.isKnockedOut(), isPlayer);
+
                 if (mTimerUpdateEquippedLight == 0 && actor.getPtr().getClass().hasInventoryStore(actor.getPtr()))
                     ActorFrame::updateEquippedLight(actor.getPtr(), updateEquippedLightInterval, showTorches);
                 if (luaControls != nullptr && ActorFrame::isConscious(actor.getPtr()))

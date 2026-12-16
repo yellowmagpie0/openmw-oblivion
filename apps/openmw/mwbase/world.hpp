@@ -149,8 +149,6 @@ namespace MWBase
             const MWWorld::Ptr& actor, std::uint8_t value, bool damage, float requested) { return false; }
         virtual bool requestOblivionStatBase(
             const MWWorld::Ptr& actor, std::uint8_t value, float requested) { return false; }
-        virtual bool updateOblivionFrameResources(const MWWorld::Ptr& actor, float duration, bool running) { return false; }
-        virtual bool updateOblivionBreath(const MWWorld::Ptr& actor, float duration) { return false; }
         virtual bool spendOblivionJumpFatigue(const MWWorld::Ptr& actor) { return false; }
         // Nullopt selects the legacy authority. Native false must not fall
         // through to AiSequence or TES3 aggression/disposition rules.

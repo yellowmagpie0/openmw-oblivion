@@ -101,9 +101,10 @@ namespace MWMechanics
         void update(float duration, bool paused);
         ///< Update actor stats and store desired velocity vectors in \a movement
 
-        void updateActor(const MWWorld::Ptr& ptr, float duration) const;
-        ///< This function is normally called automatically during the update process, but it can
-        /// also be called explicitly at any time to force an update.
+        // Immediate refresh outside the normal actor batch (character creation, transformation).
+        void refresh(const MWWorld::Ptr& ptr) const;
+        void updateEffects(const MWWorld::Ptr& ptr, float duration) const;
+        void calculateRestoration(const MWWorld::Ptr& ptr, float duration) const;
 
         /// Removes an actor from combat and makes all of their allies stop fighting the actor's targets
         void stopCombat(const MWWorld::Ptr& ptr) const;
@@ -208,8 +209,6 @@ namespace MWMechanics
         void updateVisibility(const MWWorld::Ptr& ptr, CharacterController& ctrl) const;
 
         void adjustMagicEffects(const MWWorld::Ptr& creature, float duration) const;
-
-        void calculateRestoration(const MWWorld::Ptr& ptr, float duration) const;
 
         void updateCrimePursuit(const MWWorld::Ptr& ptr, float duration, SidingCache& cachedAllies) const;
 

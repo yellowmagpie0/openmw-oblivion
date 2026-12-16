@@ -34,6 +34,7 @@ namespace MWMechanics
         Objects mObjects;
         Actors mActors;
         void (Actors::*const mUpdateActors)(float, bool);
+        void (*const mRefreshActor)(const Actors&, const MWWorld::Ptr&);
 
         typedef std::pair<ESM::RefId, bool> Owner; // < Owner id, bool isFaction >
         typedef std::map<Owner, int> OwnerMap; // < Owner, number of stolen items with this id from this owner >
@@ -72,7 +73,9 @@ namespace MWMechanics
         /// default to the values of the ESM::NPC object, if no explicit information is given.
 
         using ActorUpdate = void (Actors::*)(float, bool);
-        explicit MechanicsManager(ActorUpdate updateActors = &Actors::update);
+        using ActorRefresh = void (*)(const Actors&, const MWWorld::Ptr&);
+        MechanicsManager();
+        MechanicsManager(ActorUpdate updateActors, ActorRefresh refreshActor);
 
         void add(const MWWorld::Ptr& ptr) override;
         ///< Register an object for management

@@ -418,14 +418,16 @@ namespace MWMechanics
         }
     }
 
-    void Actors::updateActor(const MWWorld::Ptr& ptr, float duration) const
+    void Actors::updateEffects(const MWWorld::Ptr& ptr, float duration) const
     {
         ptr.getClass().getCreatureStats(ptr).updateAwareness(duration);
-        // magic effects
         adjustMagicEffects(ptr, duration);
+    }
 
-        // fatigue restoration
-        calculateRestoration(ptr, duration);
+    void Actors::refresh(const MWWorld::Ptr& ptr) const
+    {
+        updateEffects(ptr, 0.f);
+        calculateRestoration(ptr, 0.f);
     }
 
     void Actors::playIdleDialogue(const MWWorld::Ptr& actor) const
@@ -938,13 +940,6 @@ namespace MWMechanics
 
         MWMechanics::CreatureStats& stats = ptr.getClass().getCreatureStats(ptr);
 
-        if (stats.getFatigue().isNativeProjection())
-        {
-            if (!MWBase::Environment::get().getWorld()->updateOblivionFrameResources(ptr, duration, isRunning(ptr)))
-                throw std::logic_error("native resource projection has no owning world authority");
-            return;
-        }
-
         // Current fatigue can be above base value due to a fortify effect.
         // In that case stop here and don't try to restore.
         DynamicStat<float> fatigue = stats.getFatigue();
@@ -988,27 +983,11 @@ namespace MWMechanics
         return it->second->getCharacterController().isSneaking();
     }
 
-    void ActorFrame::updateDrowning(const MWWorld::Ptr& ptr, float duration, bool isKnockedOut, bool isPlayer)
+    void ActorFrame::updateDrowning(
+        const MWWorld::Ptr& ptr, float duration, bool isKnockedOut, bool isPlayer, float holdBreathTime)
     {
         const auto& actorClass = ptr.getClass();
-        if (actorClass.getCreatureStats(ptr).getHealth().isNativeProjection())
-        {
-            if (!MWBase::Environment::get().getWorld()->updateOblivionBreath(ptr, duration))
-                throw std::logic_error("native breath authority unavailable");
-            return;
-        }
         NpcStats& stats = actorClass.getNpcStats(ptr);
-
-        // When npc stats are just initialized, mTimeToStartDrowning == -1 and we should get value from GMST
-        static const float fHoldBreathTime = MWBase::Environment::get()
-                                                 .getESMStore()
-                                                 ->get<ESM::GameSetting>()
-                                                 .find("fHoldBreathTime")
-                                                 ->mValue.getFloat();
-        const float holdBreathTime
-            = MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
-            ? 4.f + stats.getAttribute(ESM::Attribute::Endurance).getModified() * 0.3f
-            : fHoldBreathTime;
         if (stats.getTimeToStartDrowning() == -1.f)
             stats.setTimeToStartDrowning(holdBreathTime);
 
@@ -1417,7 +1396,19 @@ namespace MWMechanics
             bool handles(const MWWorld::Ptr&) const { return false; }
             void updateDead(const MWWorld::Ptr&, float) {}
             void updateAi(const MWWorld::Ptr&, CharacterController&, bool, bool, Misc::TimerStatus, float) {}
-            bool canDrown(const MWWorld::Ptr& ptr) const { return ptr.getClass().isNpc(); }
+            bool restore(const Actors&, const MWWorld::Ptr&, float) const { return false; }
+
+            void updateBreath(const MWWorld::Ptr& ptr, float duration, bool knockedOut, bool player) const
+            {
+                if (!ptr.getClass().isNpc())
+                    return;
+                static const float hold = MWBase::Environment::get()
+                                              .getESMStore()
+                                              ->get<ESM::GameSetting>()
+                                              .find("fHoldBreathTime")
+                                              ->mValue.getFloat();
+                ActorFrame::updateDrowning(ptr, duration, knockedOut, player, hold);
+            }
             void finishAi() {}
             void beforePlayer() {}
         };

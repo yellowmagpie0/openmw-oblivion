@@ -235,7 +235,7 @@ namespace MWMechanics
             creatureStats.getSpells().add(spell);
 
         // forced update and current value adjustments
-        mActors.updateActor(ptr, 0);
+        mRefreshActor(mActors, ptr);
 
         for (int i = 0; i < 3; ++i)
         {
@@ -358,12 +358,18 @@ namespace MWMechanics
         mData.reset();
     }
 
-    MechanicsManager::MechanicsManager(ActorUpdate updateActors)
+    MechanicsManager::MechanicsManager()
+        : MechanicsManager(&Actors::update, [](const Actors& actors, const MWWorld::Ptr& ptr) { actors.refresh(ptr); })
+    {
+    }
+
+    MechanicsManager::MechanicsManager(ActorUpdate updateActors, ActorRefresh refreshActor)
         : mUpdatePlayer(true)
         , mClassSelected(false)
         , mRaceSelected(false)
         , mAI(true)
         , mUpdateActors(updateActors)
+        , mRefreshActor(refreshActor)
     {
         // buildPlayer no longer here, needs to be done explicitly after all subsystems are up and running
     }
@@ -2210,7 +2216,7 @@ namespace MWMechanics
             // Transforming removes all temporary effects
             actor.getClass().getCreatureStats(actor).getActiveSpells().purge(
                 [](const auto& params) { return params.hasFlag(ESM::ActiveSpells::Flag_Temporary); }, actor);
-            mActors.updateActor(actor, 0.f);
+            mRefreshActor(mActors, actor);
 
             if (werewolf)
             {

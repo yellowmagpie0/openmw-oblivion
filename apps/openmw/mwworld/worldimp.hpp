@@ -484,7 +484,7 @@ namespace MWWorld
         ESM4::ObservationStream* getOblivionObservation() const { return mOblivionObservation.get(); }
         float getOblivionPlayerInventoryWeight() const;
         float getOblivionPlayerEncumbrance() const override;
-        bool updateOblivionBreath(const Ptr& actor, float duration) override;
+        bool updateOblivionBreath(const Ptr& actor, float duration);
         std::optional<std::pair<float, float>> getOblivionBreath(const Ptr& actor) const;
         bool consumeOblivionPotion(const Ptr& item, const Ptr& actor) override;
         bool requestOblivionResourceCurrent(const Ptr& actor, std::uint8_t value, float requested) override;
@@ -500,7 +500,7 @@ namespace MWWorld
         // before one synchronous publication. Rendering follows acceptance.
         bool replaceOblivionPlayerCharacter(const ESM::NPC& candidate, const ESM::RefId& birthSign,
             const ESM::Class* customClass = nullptr, std::uint8_t characterGenerationFlags = 0);
-        bool updateOblivionFrameResources(const Ptr& actor, float duration, bool running) override;
+        bool updateOblivionFrameResources(const Ptr& actor, float duration, bool running);
         bool spendOblivionJumpFatigue(const Ptr& actor) override;
         std::optional<bool> isOblivionInCombat(const Ptr& actor) const override;
         std::optional<bool> isOblivionInCombat(const ESM::FormKey& actor) const;
