@@ -105,6 +105,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         scene/oblivionnpcanimation.cpp
         scene/oblivionnpcanimation.hpp
         scene/camera.cpp
+        scene/catalog.cpp
         scene/idleresources.cpp
         scene/oblivionfurniture.cpp
         scene/obliviondropplacement.cpp

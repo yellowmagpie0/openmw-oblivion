@@ -568,7 +568,7 @@ namespace MWRender
             addAnimSource(Settings::models().mXargonianswimkna.get().value(), smodel);
 
         if (mRig)
-            addAnimDirectory(VFS::Path::Normalized(smodel).parent());
+            mRig->loadAnimations(smodel);
 
         if (is1stPerson)
         {

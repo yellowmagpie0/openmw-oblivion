@@ -81,6 +81,11 @@ namespace MWRender
         void releaseRoot() override { removeOblivionFirstPersonRoot(); }
         void mountRoot() override;
         void assemble() override { updateOblivionPlayerParts(); }
+        void loadAnimations(std::string_view model) override
+        {
+            mView.addAnimDirectory(VFS::Path::Normalized(model).parent());
+        }
+        void preloadReactions() override { mView.getNativeReactionCatalog(); }
         void update(float elapsed) override
         {
             mFaceAnimationTime += elapsed;

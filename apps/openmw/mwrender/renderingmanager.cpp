@@ -1300,8 +1300,8 @@ namespace MWRender
                 NpcAnimation::VM_FirstPerson, mFirstPersonFieldOfView, true, rig);
             // Resolve the authored reaction inventories while these roots are
             // unpublished, rather than making the first contact load them.
-            body->getNativeReactionCatalog();
-            firstPerson->getNativeReactionCatalog();
+            body->rig()->preloadReactions();
+            firstPerson->rig()->preloadReactions();
             body->setPlaybackPeer(firstPerson);
             const bool first = mCamera->getMode() == Camera::Mode::FirstPerson;
             body->setPresentationVisible(!first); firstPerson->setPresentationVisible(first);
