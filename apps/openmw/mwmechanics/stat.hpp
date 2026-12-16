@@ -72,7 +72,7 @@ namespace MWMechanics
     template <typename T>
     class DynamicStat
     {
-        friend class OblivionActorProjection;
+        friend class StatProjection;
         Stat<T> mStatic;
         T mCurrent;
         std::optional<T> mNativeModified;
@@ -130,7 +130,7 @@ namespace MWMechanics
 
     class AttributeValue
     {
-        friend class OblivionActorProjection;
+        friend class StatProjection;
         float mBase;
         float mModifier;
         float mDamage; // needs to be float to allow continuous damage

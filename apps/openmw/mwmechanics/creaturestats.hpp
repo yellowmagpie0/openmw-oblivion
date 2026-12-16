@@ -47,11 +47,10 @@ namespace MWMechanics
     ///
     class CreatureStats
     {
-        friend class OblivionActorProjection;
+        friend class StatProjection;
         friend class PreparedCreatureStats;
         friend class MWClass::Creature;
         friend class MWClass::Npc;
-        friend class OblivionActorLifeAdoption;
         // Borrowed only while the detached class factory computes base values.
         // Cleared before the object can be published or copied.
         const MWWorld::ESMStore* mBaseInitializationStore = nullptr;

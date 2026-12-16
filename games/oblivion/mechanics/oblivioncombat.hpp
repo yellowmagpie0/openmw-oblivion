@@ -202,7 +202,6 @@ namespace MWMechanics
         std::optional<int> mReputation;
         bool mCommitted = false;
 
-        static void replaceAttribute(AttributeValue& target, const AttributeValue& value) noexcept;
         OblivionActorProjection(CreatureStats& target, NpcStats* npc,
             const OblivionActorProjectionInput& input);
 

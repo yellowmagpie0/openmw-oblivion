@@ -28,7 +28,7 @@ namespace MWMechanics
 
     class NpcStats : public CreatureStats
     {
-        friend class OblivionActorProjection;
+        friend class StatProjection;
         friend class PreparedNpcStats;
         int mDisposition;
         int mCrimeDispositionModifier;

@@ -1,3 +1,4 @@
+#include <apps/openmw/mwmechanics/statprojection.hpp>
 #include <games/oblivion/mechanics/projectstat.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <components/esm4/ingredientuse.hpp>
@@ -499,7 +500,7 @@ namespace MWMechanics
             throw std::invalid_argument("invalid native lifecycle projection");
         for (std::size_t i = 0; i < input.mAttributes.size(); ++i)
         {
-            mAttributeTargets[i] = &target.mAttributes.at(ESM::Attribute::indexToRefId(i));
+            mAttributeTargets[i] = &StatProjection::attribute(target, ESM::Attribute::indexToRefId(i));
             Oblivion::projectStat(mAttributes[i], input.mAttributes[i], input.mOwner, input.mProcess);
         }
         if (input.mAiSettings)
@@ -515,18 +516,10 @@ namespace MWMechanics
             const auto& ids = MWWorld::oblivionSkillIds();
             for (std::size_t i = 0; i < ids.size(); ++i)
             {
-                mSkillTargets[i] = &npc->mSkills.at(ids[i]);
+                mSkillTargets[i] = &StatProjection::skill(*npc, ids[i]);
                 Oblivion::projectStat(mSkills[i], input.mSkills[i], input.mOwner, input.mProcess);
             }
         }
-    }
-
-    void OblivionActorProjection::replaceAttribute(AttributeValue& target, const AttributeValue& value) noexcept
-    {
-        target.mBase = value.mBase;
-        target.mModifier = value.mModifier;
-        target.mDamage = value.mDamage;
-        target.mNativeCurrent = value.mNativeCurrent;
     }
 
     bool OblivionActorProjection::commit() noexcept
@@ -534,43 +527,33 @@ namespace MWMechanics
         if (mCommitted)
             return false;
         for (std::size_t i = 0; i < mAttributes.size(); ++i)
-            replaceAttribute(*mAttributeTargets[i], mAttributes[i]);
+            StatProjection::publish(*mAttributeTargets[i], mAttributes[i]);
         for (std::size_t i = 0; i < mSkills.size(); ++i)
             if (mSkillTargets[i])
-                replaceAttribute(*mSkillTargets[i], mSkills[i]);
-        for (std::size_t i = 0; i < mDynamic.size(); ++i)
-        {
-            // Bypass the deliberately guarded public assignment only here,
-            // after complete preparation. These scalar copies cannot throw.
-            mTarget.mDynamic[i].mStatic = mDynamic[i].mStatic;
-            mTarget.mDynamic[i].mCurrent = mDynamic[i].mCurrent;
-            mTarget.mDynamic[i].mNativeModified = mDynamic[i].mNativeModified;
-        }
-        if (mAiSettings)
-            for (std::size_t i = 0; i < mAiSettings->size(); ++i)
-                mTarget.mAiSettings[i] = (*mAiSettings)[i];
-        if (mParalyzed.has_value())
-            mTarget.mNativeParalyzed = *mParalyzed;
+                StatProjection::publish(*mSkillTargets[i], mSkills[i]);
+        StatProjection::publish(mTarget, mDynamic, mAiSettings, mParalyzed);
         if (mLife)
         {
             const bool dead = *mLife == ESM4::ActorLifePhase::Dead;
             const bool essential = *mLife == ESM4::ActorLifePhase::EssentialUnconscious;
+            auto life = StatProjection::life(mTarget);
             if (mTarget.isDead() != dead)
-                mTarget.mDeathAnimationFinished = false;
-            if (dead || (mTarget.mNativeEssentialUnconscious && !essential))
+                life.mDeathAnimationFinished = false;
+            if (dead || (life.mEssentialUnconscious && !essential))
             {
-                mTarget.mKnockdown = false;
-                mTarget.mKnockdownOneFrame = false;
-                mTarget.mKnockdownOverOneFrame = false;
+                life.mKnockdown = false;
+                life.mKnockdownOneFrame = false;
+                life.mKnockdownOverOneFrame = false;
             }
-            mTarget.mNativeDead = dead;
-            mTarget.mDead = dead;
-            mTarget.mNativeEssentialUnconscious = essential;
+            life.mNativeDead = dead;
+            life.mDead = dead;
+            life.mEssentialUnconscious = essential;
+            StatProjection::publish(mTarget, life);
         }
         if (mOwnsBounty && mNpcTarget)
-            mNpcTarget->mNativeBounty = mBounty;
+            StatProjection::bounty(*mNpcTarget, mBounty);
         if (mOwnsReputation && mNpcTarget)
-            mNpcTarget->mNativeReputation = mReputation;
+            StatProjection::reputation(*mNpcTarget, mReputation);
         mCommitted = true;
         return true;
     }
@@ -580,26 +563,14 @@ namespace MWMechanics
         OblivionCombatService& mService;
         ESM::FormKey mActor;
         CreatureStats& mTarget;
-        std::optional<bool> mNativeDead;
-        bool mDead;
-        bool mEssentialUnconscious;
-        bool mDeathAnimationFinished;
-        bool mKnockdown;
-        bool mKnockdownOneFrame;
-        bool mKnockdownOverOneFrame;
+        StatProjection::Life mBefore;
         bool mCommitted = false;
 
         Impl(OblivionCombatService& service, const ESM::FormKey& actor, CreatureStats& target)
             : mService(service)
             , mActor(actor)
             , mTarget(target)
-            , mNativeDead(target.mNativeDead)
-            , mDead(target.mDead)
-            , mEssentialUnconscious(target.mNativeEssentialUnconscious)
-            , mDeathAnimationFinished(target.mDeathAnimationFinished)
-            , mKnockdown(target.mKnockdown)
-            , mKnockdownOneFrame(target.mKnockdownOneFrame)
-            , mKnockdownOverOneFrame(target.mKnockdownOverOneFrame)
+            , mBefore(StatProjection::life(target))
         {
         }
 
@@ -610,13 +581,7 @@ namespace MWMechanics
             // Native writers prepare all fallible work before publishing AVs.
             // Adoption changes only this life node and these projection flags.
             mService.mActorLife.erase(mActor);
-            mTarget.mNativeDead = mNativeDead;
-            mTarget.mDead = mDead;
-            mTarget.mNativeEssentialUnconscious = mEssentialUnconscious;
-            mTarget.mDeathAnimationFinished = mDeathAnimationFinished;
-            mTarget.mKnockdown = mKnockdown;
-            mTarget.mKnockdownOneFrame = mKnockdownOneFrame;
-            mTarget.mKnockdownOverOneFrame = mKnockdownOverOneFrame;
+            StatProjection::publish(mTarget, mBefore);
         }
     };
 
