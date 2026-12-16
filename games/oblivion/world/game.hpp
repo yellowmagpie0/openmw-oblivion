@@ -34,6 +34,7 @@ namespace MWWorld
     struct World::Game
     {
         // The headless validation world can lack live scene services.
+        static void publishInventory(const Ptr& actor, ContainerStore& target, InventoryStore& staged);
         static MWPhysics::PhysicsSystem* physics(World& world) { return world.mPhysics.get(); }
         static Scene* scene(World& world) { return world.mWorldScene.get(); }
         static WeatherManager* weather(World& world) { return world.mWeatherManager.get(); }

@@ -2070,12 +2070,9 @@ namespace MWWorld
         auto targetAfter = to ? stage(*to, received) : nullptr;
         auto registry = mWorld.getWorldModel().preparePtrReplacement(removed, inserted);
         if (!registry.isValid()) throw std::logic_error("Stale native inventory transfer");
-        const auto publish = [](const Ptr& actor, ContainerStore& target, InventoryStore& staged) {
-            if (actor.getClass().isActor()) actor.getClass().getInventoryStore(actor).swapPreparedContents(staged);
-            else target.swapPreparedContents(staged);
-        };
-        publish(source, from, *sourceAfter);
-        if (to) publish(destination, *to, *targetAfter);
+        Game::publishInventory(source, from, *sourceAfter);
+        if (to)
+            Game::publishInventory(destination, *to, *targetAfter);
         registry.commit();
         const auto save = [&](const Ptr& ptr, auto& items) {
             if (ptr == player) mWorld.runtimeStorage()->mSnapshots.mActive->mPlayer.mInventory.swap(items);
@@ -7027,4 +7024,12 @@ const MWWorld::OblivionScriptManager* MWWorld::scriptHost(const World& world)
 {
     const auto* storage = world.runtimeStorage();
     return storage ? storage->mScriptRuntime.get() : nullptr;
+}
+
+void MWWorld::World::Game::publishInventory(const Ptr& actor, ContainerStore& target, InventoryStore& staged)
+{
+    if (actor.getClass().isActor())
+        actor.getClass().getInventoryStore(actor).swapPreparedContents(staged);
+    else
+        target.swapPreparedContents(staged);
 }
