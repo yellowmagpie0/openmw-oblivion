@@ -668,7 +668,9 @@ namespace MWRender
         // resources, rebuilding ordinary callbacks or allocating during commit.
         std::unique_ptr<PreparedNativeSequenceLayers> prepareNativeSequenceLayers(
             std::span<const NativeSequenceLayer> layers,
-            std::unique_ptr<PreparedNativeIdleSources> sources = {});
+            std::unique_ptr<PreparedNativeIdleSources> sources);
+        std::unique_ptr<PreparedNativeSequenceLayers> prepareNativeSequenceLayers(
+            std::span<const NativeSequenceLayer> layers);
 
         // Project explicit native sequence samples, in occupied-slot order.
         // Uses each winning KF's per-node priority and node blend settings.

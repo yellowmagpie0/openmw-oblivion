@@ -782,6 +782,12 @@ namespace MWRender
     }
 
     std::unique_ptr<Animation::PreparedNativeSequenceLayers> Animation::prepareNativeSequenceLayers(
+        std::span<const NativeSequenceLayer> layers)
+    {
+        return prepareNativeSequenceLayers(layers, {});
+    }
+
+    std::unique_ptr<Animation::PreparedNativeSequenceLayers> Animation::prepareNativeSequenceLayers(
         std::span<const NativeSequenceLayer> layers, std::unique_ptr<PreparedNativeIdleSources> sources)
     {
         if (!mObjectRoot) return {};
