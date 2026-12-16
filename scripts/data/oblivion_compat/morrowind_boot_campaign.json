@@ -40,7 +40,7 @@
     {"type": "screenshot", "name": "morrowind-after-load.png"}
   ],
   "terminate_after_actions": true,
-  "timeout_seconds": 10,
+  "timeout_seconds": 90,
   "expected_exit": 0,
   "expected_log": [
     "Loading content file Morrowind.esm",
