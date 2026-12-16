@@ -1,4 +1,8 @@
 add_library(oblivion-resources STATIC
+    state/codec.cpp
+    state/crimecontractsio.hpp
+    state/observation.cpp
+    state/observation.hpp
     scripts/localluascripts.cpp
     scripts/localluascripts.hpp
     boot/archives.cpp

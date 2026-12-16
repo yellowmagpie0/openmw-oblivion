@@ -24,7 +24,7 @@
 #include <components/esm3/globalscript.hpp>
 #include <components/esm3/stolenitems.hpp>
 #include <components/esm4/runtimestate.hpp>
-#include <components/esm4/observation.hpp>
+#include <games/oblivion/state/observation.hpp>
 #include <components/debug/debuglog.hpp>
 
 namespace Oblivion
@@ -54,7 +54,7 @@ namespace Oblivion
     void StateManager::saveEvent(MWBase::World& world, std::string_view event, const std::filesystem::path& path)
     {
         auto& owner = dynamic_cast<MWWorld::World&>(world);
-        if (auto* observation = owner.getOblivionObservation())
+        if (auto* observation = static_cast<ESM4::ObservationStream*>(owner.eventRecorder()))
         {
             try
             {

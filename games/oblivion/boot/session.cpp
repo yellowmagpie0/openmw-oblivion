@@ -28,7 +28,7 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <components/debug/debuglog.hpp>
-#include <components/esm4/observation.hpp>
+#include <games/oblivion/state/observation.hpp>
 #include <games/oblivion/ui/oblivionui.hpp>
 #include <components/sceneutil/postphysicsupdatevisitor.hpp>
 #include <components/settings/values.hpp>
@@ -145,7 +145,7 @@ namespace Oblivion
             mFrame = mClock->advance(SDL_GetTicks(),
                 world.getTimeManager()->getSimulationTimeScale(), !window.isWindowVisible(), sceneComplex);
             if (sceneComplex && window.isWindowVisible())
-                if (auto* observation = world.getOblivionObservation())
+                if (auto* observation = static_cast<ESM4::ObservationStream*>(world.eventRecorder()))
                     observation->record("scene-complex-frame", {{"limited", sceneComplex},
                         {"substeps", std::uint64_t(mFrame.mSubstepCount)},
                         {"input_seconds", double(mFrame.mInputDelta)},
@@ -167,7 +167,7 @@ namespace Oblivion
 
         void beforeScripts(MWWorld::World& world, bool paused, bool inGame) override
         {
-            if (auto* observation = world.getOblivionObservation())
+            if (auto* observation = static_cast<ESM4::ObservationStream*>(world.eventRecorder()))
                 observation->advance(paused || !inGame);
 
             // Consume last frame's complexity in updateInput, then clear it
@@ -190,13 +190,13 @@ namespace Oblivion
 
         void reportError(MWWorld::World& world, const char* error) override
         {
-            if (auto* observation = world.getOblivionObservation())
+            if (auto* observation = static_cast<ESM4::ObservationStream*>(world.eventRecorder()))
                 observation->diagnostic(error);
         }
 
         void finish(MWWorld::World& world) override
         {
-            if (auto* observation = world.getOblivionObservation())
+            if (auto* observation = static_cast<ESM4::ObservationStream*>(world.eventRecorder()))
                 observation->finish(0, 0, 0);
         }
     };

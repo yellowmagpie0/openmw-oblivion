@@ -72,6 +72,8 @@ namespace ESM
     struct MagicBoltState;
 }
 
+namespace Debug { struct EventRecorder; }
+
 namespace ESM4
 {
     struct Book;
@@ -88,7 +90,6 @@ namespace ESM4
     struct RuntimePlayerFurniture;
     struct RuntimeState;
     struct PhysicalFrameResult;
-    class ObservationStream;
 }
 
 namespace Files
@@ -315,7 +316,7 @@ namespace MWWorld
         std::unique_ptr<ScriptRuntime> mScriptRuntime;
         std::unique_ptr<MWMechanics::ActorPackages> mActorPackages;
         std::unique_ptr<MWMechanics::OblivionCombatService> mOblivionCombat;
-        std::unique_ptr<ESM4::ObservationStream> mOblivionObservation;
+        std::unique_ptr<Debug::EventRecorder> mEventRecorder;
         std::unique_ptr<ESM4::PhysicalBlendProfilesConfiguration> mOblivionPhysicalBlendConfiguration;
         double mLastOblivionScriptSeconds = 0;
         std::function<LockpickResult(const LockpickRequest&)> mLockpickPrompt;
@@ -485,7 +486,7 @@ namespace MWWorld
             const ESM4::RuntimeState& state, std::unique_ptr<ESMStore> definitions = {});
         std::unique_ptr<PreparedOblivionSaveState> prepareOblivionSharedDefinitions(
             std::unique_ptr<ESMStore> definitions);
-        ESM4::ObservationStream* getOblivionObservation() const { return mOblivionObservation.get(); }
+        Debug::EventRecorder* eventRecorder() const { return mEventRecorder.get(); }
         float getOblivionPlayerInventoryWeight() const;
         float getOblivionPlayerEncumbrance() const override;
         bool updateOblivionBreath(const Ptr& actor, float duration);

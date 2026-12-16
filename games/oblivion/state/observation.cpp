@@ -1,6 +1,6 @@
 #include "observation.hpp"
 
-#include "runtimestate.hpp"
+#include <components/esm4/runtimestate.hpp>
 
 #include <components/files/hash.hpp>
 #include <components/files/conversion.hpp>

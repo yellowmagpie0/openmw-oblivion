@@ -18,7 +18,7 @@
 
 #include <components/debug/debuglog.hpp>
 #include <components/esm/formkey.hpp>
-#include <components/esm4/observation.hpp>
+#include <games/oblivion/state/observation.hpp>
 #include <components/esm4/pathgriddata.hpp>
 #include <components/esm4/physicalblendsettings.hpp>
 #include <components/esm4/runtimestate.hpp>
@@ -65,7 +65,7 @@ namespace MWWorld
                     ESM4::loadPhysicalBlendProfiles({}, 0, {}));
             world.mActorPackages = std::make_unique<MWMechanics::OblivionAiService>(world);
             world.mOblivionCombat = std::make_unique<MWMechanics::OblivionCombatService>();
-            world.mOblivionObservation = ESM4::ObservationStream::fromEnvironment();
+            world.mEventRecorder = ESM4::ObservationStream::fromEnvironment();
             world.mScriptRuntime = std::make_unique<OblivionScriptManager>(world, world.mStore, world.mContentFiles);
         };
         setup.mAfterGlobals = &synchronizeOblivionCalendarGlobals;

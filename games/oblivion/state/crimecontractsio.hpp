@@ -1,7 +1,7 @@
 #ifndef OPENMW_COMPONENTS_ESM4_CRIMECONTRACTSIO_H
 #define OPENMW_COMPONENTS_ESM4_CRIMECONTRACTSIO_H
 
-#include "crimecontracts.hpp"
+#include <components/esm4/crimecontracts.hpp>
 
 #include <cmath>
 #include <iomanip>

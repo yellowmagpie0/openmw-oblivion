@@ -1,4 +1,4 @@
-#include <components/esm4/observation.hpp>
+#include <games/oblivion/state/observation.hpp>
 #include <components/esm4/runtimestate.hpp>
 
 #include <gtest/gtest.h>

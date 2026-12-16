@@ -1,5 +1,7 @@
-#ifndef OPENMW_COMPONENTS_ESM4_OBSERVATION_H
-#define OPENMW_COMPONENTS_ESM4_OBSERVATION_H
+#ifndef OPENMW_OBLIVION_STATE_OBSERVATION_H
+#define OPENMW_OBLIVION_STATE_OBSERVATION_H
+
+#include <components/debug/eventrecorder.hpp>
 
 #include <cstdint>
 #include <filesystem>
@@ -18,18 +20,15 @@ namespace ESM4
     // Optional, main-thread evidence sink. It has no world, actor or random
     // generator access and cannot apply state. Successful shutdown is explicit:
     // destruction during an exception must never manufacture a passing summary.
-    class ObservationStream
+    class ObservationStream final : public Debug::EventRecorder
     {
     public:
-        using Deltas = std::map<std::string, double>;
-        using Value = std::variant<std::string, std::uint64_t, double, bool, Deltas>;
-        using Fields = std::map<std::string, Value>;
         static std::unique_ptr<ObservationStream> fromEnvironment();
 
         ObservationStream(const std::filesystem::path& path, std::string runId,
             std::uint64_t epoch, std::uint64_t pid);
         void advance(bool paused = false);
-        void record(std::string_view event, const Fields& fields = {});
+        void record(std::string_view event, const Fields& fields = {}) override;
         void diagnostic(std::string_view message, bool unsupported = false);
         void stateBoundary(std::string_view event, const std::filesystem::path& save,
             const RuntimeState& liveState);

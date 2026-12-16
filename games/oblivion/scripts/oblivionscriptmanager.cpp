@@ -19,7 +19,7 @@
 #include <components/esm4/loadlvli.hpp>
 #include <apps/openmw/mwworld/oblivioncharactergen.hpp>
 #include <apps/openmw/mwworld/obliviondooranimation.hpp>
-#include <components/esm4/observation.hpp>
+#include <games/oblivion/state/observation.hpp>
 #include <components/esm4/scriptreferenceangle.hpp>
 #include <components/esm4/playerfencing.hpp>
 #include <components/esm4/playermiscstats.hpp>
@@ -427,7 +427,7 @@ namespace MWWorld
                     Log(Debug::Error) << "M7 ObScript compile: unit=" << unit.mId.serialize()
                                       << " code=" << diagnostic.mDiagnostic.mCode
                                       << " message=" << diagnostic.mDiagnostic.mMessage;
-                    if (auto* observation = mWorld.getOblivionObservation())
+                    if (auto* observation = static_cast<ESM4::ObservationStream*>(mWorld.eventRecorder()))
                         observation->diagnostic(diagnostic.mDiagnostic.mMessage);
                 }
                 continue;
@@ -5861,7 +5861,7 @@ namespace MWWorld
                 throw ObScript::RuntimeError("OBSV115", "SetSceneIsComplex requires native frame authority and an integer", name);
             combat->setSceneIsComplex(boundedCount(argument(0)) != 0);
             trace("setsceneiscomplex value=" + std::string(combat->sceneIsComplex() ? "true" : "false"));
-            if (auto* observation = mWorld.getOblivionObservation())
+            if (auto* observation = static_cast<ESM4::ObservationStream*>(mWorld.eventRecorder()))
                 observation->record("scene-complex-command", {{"value", combat->sceneIsComplex()}});
             return std::int64_t(0);
         }
@@ -6475,7 +6475,7 @@ namespace MWWorld
         if (deferred.contains(name))
         {
             trace("deferred command=" + name + " unit=" + context.mUnit.serialize());
-            if (auto* observation = mWorld.getOblivionObservation())
+            if (auto* observation = static_cast<ESM4::ObservationStream*>(mWorld.eventRecorder()))
                 observation->diagnostic("deferred command=" + name + " unit=" + context.mUnit.serialize(), true);
             return std::int64_t(0);
         }
@@ -6850,7 +6850,7 @@ namespace MWWorld
     {
         requireMutableRuntime();
         mDiagnostics.push_back(diagnostic);
-        if (auto* observation = mWorld.getOblivionObservation())
+        if (auto* observation = static_cast<ESM4::ObservationStream*>(mWorld.eventRecorder()))
             observation->diagnostic(diagnostic.mMessage, diagnostic.mCode == "OBSV100");
         Log(Debug::Error) << "M7 ObScript diagnostic: code=" << diagnostic.mCode
                           << " sequence=" << diagnostic.mSequence << " event=" << diagnostic.mEvent

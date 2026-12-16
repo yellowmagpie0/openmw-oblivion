@@ -168,7 +168,7 @@
 #include "../mwmechanics/actorpackages.hpp"
 #include "../mwmechanics/oblivioncombat.hpp"
 #include "../mwmechanics/obliviondoorstate.hpp"
-#include <components/esm4/observation.hpp>
+#include <components/debug/eventrecorder.hpp>
 #include "../mwmechanics/spellcasting.hpp"
 #include "../mwmechanics/spellutil.hpp"
 #include "../mwmechanics/summoning.hpp"
@@ -5891,16 +5891,16 @@ namespace MWWorld
                 // The S4 stationary policy re-evaluates its single live enemy
                 // and reaction state each actor frame. Full624C90 replanning,
                 // multi-target scoring and aggression remain S7 policy work.
-                if (mOblivionObservation)
-                    mOblivionObservation->record("enemy-hit-notification", {{"actor", owner.serialize()},
+                if (mEventRecorder)
+                    mEventRecorder->record("enemy-hit-notification", {{"actor", owner.serialize()},
                         {"attacker", key(attacker).serialize()}, {"action", id}, {"ignored", ignored},
                         {"counter_before", before}, {"counter_after", getOblivionFriendHit(owner, key(attacker)).value()},
                         {"secondary_speech_requested", ignored}});
             }
         }
         const unsigned consumed = ESM4::combatRandomDistance(startRandom, combat->combatRandomState());
-        if (mOblivionObservation)
-            mOblivionObservation->record("ordinary-hit-phases", {{"actor", key(attacker).serialize()},
+        if (mEventRecorder)
+            mEventRecorder->record("ordinary-hit-phases", {{"actor", key(attacker).serialize()},
                 {"victim", key(victim).serialize()}, {"action", id}, {"prefix_draws", masteryPrefix.mDraws + prefix.mDraws},
                 {"damage_flag", prefix.mDamageFlag}, {"side_power_disarmed", sidePowerDisarmed}, {"speech_requested", prefix.mHitSpeech},
                 {"stagger_selected", staggerSelected}, {"stagger_prepared", tail.mVictimReaction.has_value()},

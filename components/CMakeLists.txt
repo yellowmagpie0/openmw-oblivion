@@ -369,7 +369,6 @@ add_component_dir (esm4
     droprelations.hpp
     npcplacement
     referenceplacement
-    observation
     script
     typetraits
     vertex
