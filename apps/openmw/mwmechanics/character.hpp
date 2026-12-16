@@ -228,6 +228,7 @@ namespace MWMechanics
 
         template <class Playback>
         void updateFrame(Playback& playback, float duration);
+        void finishFrame(bool isPlayer, const osg::Vec3f& movement, bool isMoving);
 
         void updateIdleStormState(bool inwater) const;
 

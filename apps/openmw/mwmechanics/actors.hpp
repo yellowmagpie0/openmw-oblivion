@@ -220,6 +220,8 @@ namespace MWMechanics
 
         void updateCrimePursuit(const MWWorld::Ptr& ptr, float duration, SidingCache& cachedAllies) const;
 
+        void finishFrame(const MWWorld::Ptr& player, CharacterController* playerCharacter, float duration,
+            bool (*hasDyingWords)(const MWWorld::Ptr&));
         void killDeadActors(bool (*hasDyingWords)(const MWWorld::Ptr&));
 
         void purgeSpellEffects(ESM::RefNum creature) const;

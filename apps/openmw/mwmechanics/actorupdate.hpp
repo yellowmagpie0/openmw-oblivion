@@ -277,44 +277,7 @@ namespace MWMechanics
         }
 
         if (playerCharacter)
-        {
             frame.beforePlayer();
-            MWBase::Environment::get().getWorld()->applyDeferredPreviewRotationToPlayer(duration);
-            playerCharacter->update(duration);
-            playerCharacter->setVisibility(1.f);
-            MWBase::LuaManager::ActorControls* luaControls
-                = MWBase::Environment::get().getLuaManager()->getActorControls(player);
-            if (luaControls && player.getClass().getMovementSettings(player).mPosition[2] < 1)
-                luaControls->mJump = false;
-        }
-
-        for (auto it = mActors.begin(); it != mActors.end();)
-        {
-            if (it->isInvalid())
-            {
-                it = mActors.erase(it);
-                continue;
-            }
-            const Actor& actor = *it;
-            it++;
-            const MWWorld::Class& cls = actor.getPtr().getClass();
-            CreatureStats& stats = cls.getCreatureStats(actor.getPtr());
-
-            // KnockedOutOneFrameLogic
-            // Used for "OnKnockedOut" command
-            // Put here to ensure that it's run for PRECISELY one frame.
-            if (stats.getKnockedDown() && !stats.getKnockedDownOneFrame() && !stats.getKnockedDownOverOneFrame())
-            { // Start it for one frame if necessary
-                stats.setKnockedDownOneFrame(true);
-            }
-            else if (stats.getKnockedDownOneFrame() && !stats.getKnockedDownOverOneFrame())
-            { // Turn off KnockedOutOneframe
-                stats.setKnockedDownOneFrame(false);
-                stats.setKnockedDownOverOneFrame(true);
-            }
-        }
-
-        killDeadActors(&Frame::hasDyingWords);
-        updateSneaking(playerCharacter, duration);
+        finishFrame(player, playerCharacter, duration, &Frame::hasDyingWords);
     }
 }

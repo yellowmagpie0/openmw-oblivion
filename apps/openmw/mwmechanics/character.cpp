@@ -1989,6 +1989,46 @@ namespace MWMechanics
         }
     }
 
+    void CharacterController::finishFrame(bool isPlayer, const osg::Vec3f& movement, bool isMoving)
+    {
+        const MWWorld::Class& cls = mPtr.getClass();
+        mSkipAnim = false;
+
+        mAnimation->enableHeadAnimation(cls.isActor() && !cls.getCreatureStats(mPtr).isDead());
+
+        // Werewolf running sound logic
+        if (isPlayer)
+        {
+            MWBase::World* world = MWBase::Environment::get().getWorld();
+            MWBase::SoundManager* sndMgr = MWBase::Environment::get().getSoundManager();
+            bool playWolfRun = false;
+            if (movement != osg::Vec3f() && isMoving && mHitState == CharState_None)
+            {
+                if (mWeaponType == ESM::Weapon::None || mUpperBodyState == UpperBodyState::Unequipping)
+                {
+                    const NpcStats& stats = cls.getNpcStats(mPtr);
+                    if (stats.isWerewolf() && !stats.isDead())
+                    {
+                        const bool sneaking = stats.getStance(MWMechanics::CreatureStats::Stance_Sneak);
+                        const bool running = stats.getStance(MWMechanics::CreatureStats::Stance_Run);
+                        playWolfRun = running && !sneaking && !world->isSwimming(mPtr);
+                    }
+                }
+            }
+
+            if (playWolfRun)
+            {
+                if (!sndMgr->getSoundPlaying(mPtr, CharacterDetail::wolfRun))
+                    sndMgr->playSound3D(mPtr, CharacterDetail::wolfRun, 1.0f, 1.0f, MWSound::Type::Foot, MWSound::PlayMode::Loop);
+            }
+            else
+            {
+                if (sndMgr->getSoundPlaying(mPtr, CharacterDetail::wolfRun))
+                    sndMgr->stopSound3D(mPtr, CharacterDetail::wolfRun);
+            }
+        }
+    }
+
     void CharacterController::cancelCombatInput()
     {
         if (mPlayback)
