@@ -13,6 +13,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/oblivionjournalwindow.cpp
         ui/questguidance.cpp
         ui/windows.cpp
+        ui/hotkeys.cpp
         ui/oblivionlockpick.cpp
         state/apply.cpp
         state/movement.cpp

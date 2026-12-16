@@ -6,6 +6,7 @@ file(GLOB UNITTEST_SRC_FILES
 
     options.cpp
     testsession.cpp
+    testinventoryhotkeys.cpp
     testnativeframeclock.cpp
 
     mwinput/testruntime.cpp

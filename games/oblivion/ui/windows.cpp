@@ -1,48 +1,16 @@
 #include "windows.hpp"
-#include <apps/openmw/mwworld/worldimp.hpp>
+#include "hotkeys.hpp"
 #include "oblivionjournalwindow.hpp"
+#include "oblivionlockpick.hpp"
+
+#include <apps/openmw/mwgui/windowmanagerimp.hpp>
 #include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/esm4/loadbook.hpp>
 #include <components/esm4/loadspel.hpp>
-#include "oblivionlockpick.hpp"
-#include <apps/openmw/mwgui/windowmanagerimp.hpp>
 
 namespace Oblivion
 {
-    static MWGui::KeySync reconcile(const MWWorld::World& world, ESM::QuickKeys& keys)
-    {
-        const auto native = world.oblivionPlayerItemHotkeys();
-        if (!native)
-            return MWGui::KeySync::Unavailable;
-        const auto original = keys.mKeys;
-        keys.mKeys.resize(9, {ESM::QuickKeys::Type::Unassigned, {}});
-        const auto isItem = [](ESM::QuickKeys::Type type) {
-            return type == ESM::QuickKeys::Type::Item || type == ESM::QuickKeys::Type::MagicItem;
-        };
-        for (std::size_t i = 0; i < keys.mKeys.size(); ++i)
-        {
-            auto& key = keys.mKeys[i];
-            if (i == native->size() || (*native)[i].empty())
-            {
-                if (isItem(key.mType))
-                    key = {ESM::QuickKeys::Type::Unassigned, {}};
-                continue;
-            }
-            if (isItem(key.mType) && key.mId == (*native)[i])
-                continue;
-            const auto previous = std::find_if(original.begin(), original.end(), [&](const auto& candidate) {
-                return isItem(candidate.mType) && candidate.mId == (*native)[i];
-            });
-            key = {previous == original.end() ? ESM::QuickKeys::Type::Item : previous->mType, (*native)[i]};
-        }
-        if (keys.mKeys.size() != original.size())
-            return MWGui::KeySync::Changed;
-        for (std::size_t i = 0; i < original.size(); ++i)
-            if (keys.mKeys[i].mType != original[i].mType || keys.mKeys[i].mId != original[i].mId)
-                return MWGui::KeySync::Changed;
-        return MWGui::KeySync::Unchanged;
-    }
-
     void connectWindows(MWWorld::World& world, MWGui::WindowManager& windows)
     {
         world.setLockpickPrompt([&windows](const MWWorld::LockpickRequest& request) {
@@ -85,7 +53,7 @@ namespace Oblivion
         keys.mChooseItem = "#{Interface:ChooseItem}";
         keys.mSpellUnavailable = "Spell hotkeys are not available yet. Select this spell from the magic menu.";
         keys.mAssignItem = [&world](const ESM::RefId& id, int slot) { return world.oblivionSetPlayerHotkey(id, slot); };
-        keys.mReconcile = [&world](ESM::QuickKeys& saved) { return reconcile(world, saved); };
+        keys.mReconcile = [&world](ESM::QuickKeys& saved) { return reconcileHotkeys(world.oblivionPlayerItemHotkeys(), saved); };
         windows.setItemFrameFallback(sItemFrameFallback);
         windows.configure(std::move(ui));
     }
