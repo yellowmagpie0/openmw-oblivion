@@ -57,4 +57,12 @@ The briefing stripped five armor pieces from an already enabled Baurus (martin01
 
 outfit01/verification.json passed 2,495 tests including native removal coverage on fingerprint `f13fa3224319fd382b52d0509b576ee699277becac2dfea2dc276f51695f5b4a`. Replayed the briefing from martin01 Reception. The briefing save checks passed again. Local verify_outfit.py confirmed matching item counts, equipped sword, shirt, trousers, boots and bracers in outfit02 Dawn and dawn02 Inn. Fresh load differed by seven pending lock flags. Visually confirmed civilian clothing in the inn.
 
-Resume at dawn02 Inn (`72f29de3ecec59fe140e737572459da921492be4f37c855e141cb717b0a660c8`) for surveillance.
+Resumed at dawn02 Inn (`72f29de3ecec59fe140e737572459da921492be4f37c855e141cb717b0a660c8`) for surveillance.
+
+## The first three Commentaries
+
+In dawn02, Bendu sat beside Baurus and agreed to follow the watcher. Activate while aiming at the stool left him seated. Looking at an empty wall and pressing Activate completed the exit animation. Baurus killed Astav in the basement and Bendu took Volume 1. Map travel led to Tar-Meena at the Arcane University and Phintias at First Edition. Gwinas completed the purchase, then gave Bendu Volume 3 and the Sponsor’s note after hearing about the assassination.
+
+The surveillance, basement and Tar-Meena briefing save checks passed on Standing, Lead and Scholar respectively. The First Edition verifier passed with both the Sponsor save and dawn02/console.log, including the purchase dialogue and inventory transfer.
+
+Resume at dawn02 Sponsor (`691597710c01ae2a495fde1e44acb1624fd46197c312bb966dd6820e45d53a64`), MQ05 stage 72. Return to Baurus in the Elven Gardens for the sewer meeting.
