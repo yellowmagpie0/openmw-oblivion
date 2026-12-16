@@ -23,7 +23,6 @@
 #include "../mwworld/datetimemanager.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/inventorystore.hpp"
-#include "../mwworld/oblivionscriptmanager.hpp"
 #include "../mwworld/player.hpp"
 #include "../mwworld/scene.hpp"
 #include "../mwworld/worldmodel.hpp"
@@ -318,50 +317,32 @@ namespace MWMechanics
 
     namespace ActorFrame
     {
-        void updateHeadTracking(
-            const MWWorld::Ptr& ptr, const std::list<Actor>& actors, bool isPlayer, CharacterController& ctrl)
+        void updateHeadTracking(const MWWorld::Ptr& ptr, const std::list<Actor>& actors, CharacterController& ctrl)
         {
             float sqrHeadTrackDistance = std::numeric_limits<float>::max();
             MWWorld::Ptr headTrackTarget;
-
-            const MWMechanics::CreatureStats& stats = ptr.getClass().getCreatureStats(ptr);
-            const bool firstPersonPlayer = isPlayer && MWBase::Environment::get().getWorld()->isFirstPerson();
-
-            // 1. Unconsious actor can not track target
-            // 2. Actors in combat and pursue mode do not bother to headtrack anyone except their target
-            // 3. Player character does not use headtracking in the 1st-person view
-            if (!stats.getKnockedDown() && !firstPersonPlayer)
+            const auto& stats = ptr.getClass().getCreatureStats(ptr);
+            bool inCombatOrPursue = stats.getAiSequence().isInCombat() || stats.getAiSequence().isInPursuit();
+            if (inCombatOrPursue)
             {
-                if (ptr.getClass().getType() == ESM::REC_NPC_4 || ptr.getClass().getType() == ESM::REC_CREA4)
-                    if (auto* world = dynamic_cast<MWWorld::World*>(&*MWBase::Environment::get().getWorld()))
-                        if (const auto* scripts = world->getOblivionScriptManager())
-                            if (const auto target = scripts->scriptedLookTarget(ptr))
-                            {
-                                ctrl.setHeadTrackTarget(*target);
-                                return;
-                            }
-                bool inCombatOrPursue = stats.getAiSequence().isInCombat() || stats.getAiSequence().isInPursuit();
-                if (inCombatOrPursue)
+                auto activePackageTarget = stats.getAiSequence().getActivePackage().getTarget();
+                if (!activePackageTarget.isEmpty())
                 {
-                    auto activePackageTarget = stats.getAiSequence().getActivePackage().getTarget();
-                    if (!activePackageTarget.isEmpty())
-                    {
-                        // Track the specified target of package.
-                        updateHeadTrackingTarget(
-                            ptr, activePackageTarget, headTrackTarget, sqrHeadTrackDistance, inCombatOrPursue);
-                    }
+                    // Track the specified target of package.
+                    updateHeadTrackingTarget(
+                        ptr, activePackageTarget, headTrackTarget, sqrHeadTrackDistance, inCombatOrPursue);
                 }
-                else
+            }
+            else
+            {
+                // Find something nearby.
+                for (const Actor& otherActor : actors)
                 {
-                    // Find something nearby.
-                    for (const Actor& otherActor : actors)
-                    {
-                        if (otherActor.isInvalid() || otherActor.getPtr() == ptr)
-                            continue;
+                    if (otherActor.isInvalid() || otherActor.getPtr() == ptr)
+                        continue;
 
-                        updateHeadTrackingTarget(
-                            ptr, otherActor.getPtr(), headTrackTarget, sqrHeadTrackDistance, inCombatOrPursue);
-                    }
+                    updateHeadTrackingTarget(
+                        ptr, otherActor.getPtr(), headTrackTarget, sqrHeadTrackDistance, inCombatOrPursue);
                 }
             }
 
@@ -1409,6 +1390,8 @@ namespace MWMechanics
                                               ->mValue.getFloat();
                 ActorFrame::updateDrowning(ptr, duration, knockedOut, player, hold);
             }
+            std::optional<MWWorld::Ptr> lookTarget(const MWWorld::Ptr&) const { return std::nullopt; }
+            static bool hasDyingWords(const MWWorld::Ptr&) { return true; }
             void finishAi() {}
             void beforePlayer() {}
         };
@@ -1442,7 +1425,7 @@ namespace MWMechanics
         }
     }
 
-    void Actors::killDeadActors()
+    void Actors::killDeadActors(bool (*hasDyingWords)(const MWWorld::Ptr&))
     {
         for (Actor& actor : mActors)
         {
@@ -1461,13 +1444,7 @@ namespace MWMechanics
                 // Play dying words
                 // Note: It's not known whether the soundgen tags scream, roar, and moan are reliable
                 // for NPCs since some of the npc death animation files are missing them.
-                // The native Player is projected through a TES3 NPC facade.
-                // It has no Morrowind "hit" dialogue, just like native NPCs.
-                MWBase::World* const world = MWBase::Environment::get().getWorld();
-                const bool nativePlayer = actor.getPtr() == getPlayer()
-                    && world->getGameProfile() == ESM::GameProfile::Oblivion;
-                if (!nativePlayer && actor.getPtr().getType() != ESM::REC_NPC_4
-                    && actor.getPtr().getType() != ESM::REC_CREA4)
+                if (hasDyingWords(actor.getPtr()))
                     MWBase::Environment::get().getDialogueManager()->say(
                         actor.getPtr(), ESM::RefId::stringRefId("hit"));
 

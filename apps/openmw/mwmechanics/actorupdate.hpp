@@ -30,7 +30,7 @@ namespace MWMechanics
         bool isConscious(const MWWorld::Ptr& ptr);
         void adjustCommandedActor(const MWWorld::Ptr& actor);
         void updateHeadTracking(
-            const MWWorld::Ptr& ptr, const std::list<Actor>& actors, bool isPlayer, CharacterController& ctrl);
+            const MWWorld::Ptr& ptr, const std::list<Actor>& actors, CharacterController& ctrl);
         void updateLuaControls(const MWWorld::Ptr& ptr, bool isPlayer, MWBase::LuaManager::ActorControls& controls);
     }
 
@@ -166,7 +166,15 @@ namespace MWMechanics
                         }
                     }
                     if (mTimerUpdateHeadTrack == 0)
-                        ActorFrame::updateHeadTracking(actor.getPtr(), mActors, isPlayer, ctrl);
+                    {
+                        const auto& stats = actor.getPtr().getClass().getCreatureStats(actor.getPtr());
+                        if (stats.getKnockedDown() || (isPlayer && world->isFirstPerson()))
+                            ctrl.setHeadTrackTarget({});
+                        else if (const auto target = frame.lookTarget(actor.getPtr()))
+                            ctrl.setHeadTrackTarget(*target);
+                        else
+                            ActorFrame::updateHeadTracking(actor.getPtr(), mActors, ctrl);
+                    }
 
                     if (actor.getPtr().getClass().isNpc() && !isPlayer)
                         updateCrimePursuit(actor.getPtr(), duration, cachedAllies);
@@ -306,7 +314,7 @@ namespace MWMechanics
             }
         }
 
-        killDeadActors();
+        killDeadActors(&Frame::hasDyingWords);
         updateSneaking(playerCharacter, duration);
     }
 }

@@ -154,6 +154,21 @@ namespace Oblivion
                 }
             }
 
+            std::optional<MWWorld::Ptr> lookTarget(const MWWorld::Ptr& ptr) const
+            {
+                if (ptr.getClass().getType() == ESM::REC_NPC_4 || ptr.getClass().getType() == ESM::REC_CREA4)
+                    if (const auto* scripts = mWorld.getOblivionScriptManager())
+                        return scripts->scriptedLookTarget(ptr);
+                return std::nullopt;
+            }
+
+            static bool hasDyingWords(const MWWorld::Ptr& ptr)
+            {
+                // The player uses a TES3 NPC facade but has no Morrowind hit dialogue.
+                return ptr != MWMechanics::getPlayer() && ptr.getType() != ESM::REC_NPC_4
+                    && ptr.getType() != ESM::REC_CREA4;
+            }
+
             void finishAi()
             {
                 // Teleporting doors may invalidate the resident list. Commit between passes.
