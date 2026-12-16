@@ -519,10 +519,10 @@ namespace MWWorld
             std::unique_ptr<ESMStore> definitions);
         Debug::EventRecorder* eventRecorder() const { return mRuntime ? mRuntime->mEventRecorder.get() : nullptr; }
         float getOblivionPlayerInventoryWeight() const;
-        float getOblivionPlayerEncumbrance() const override;
+        float getOblivionPlayerEncumbrance() const;
         bool updateOblivionBreath(const Ptr& actor, float duration);
         std::optional<std::pair<float, float>> getOblivionBreath(const Ptr& actor) const;
-        bool consumeOblivionPotion(const Ptr& item, const Ptr& actor) override;
+        bool consumeOblivionPotion(const Ptr& item, const Ptr& actor);
         bool requestOblivionResourceCurrent(const Ptr& actor, std::uint8_t value, float requested);
         bool requestOblivionStatModifier(const Ptr& actor, std::uint8_t value, bool damage, float requested);
         bool requestOblivionStatBase(const Ptr& actor, std::uint8_t value, float requested);

@@ -5,6 +5,7 @@
 #include <memory>
 #include <string_view>
 
+namespace MWClass { struct ActorRules; }
 namespace MWPhysics { class KnockbackView; }
 namespace Files { class Collections; }
 
@@ -42,6 +43,7 @@ namespace MWWorld
     struct ContentSetup
     {
         MWPhysics::KnockbackView (*mKnockback)(World&) = nullptr;
+        const MWClass::ActorRules* mClassRules = nullptr;
         const PlayerActions* mPlayerActions = nullptr;
         MWMechanics::PlaybackFactory mPlayback = nullptr;
         const VisualAbilityRules* mVisualAbilities = nullptr;

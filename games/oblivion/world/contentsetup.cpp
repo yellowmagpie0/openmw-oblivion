@@ -1,3 +1,4 @@
+#include "../mechanics/classrules.hpp"
 #include <apps/openmw/mwphysics/knockbackview.hpp>
 #include "../input/playeractions.hpp"
 #include "start.hpp"
@@ -48,6 +49,7 @@ namespace MWWorld
             auto* service = world.getOblivionCombatService();
             return service ? service->knockbackView(world.getPlayerPtr()) : MWPhysics::KnockbackView{};
         };
+        setup.mClassRules = &Oblivion::classRules();
         setup.mPlayerActions = &Oblivion::playerActions();
         setup.mPlayback = &Oblivion::makePlayback;
         setup.mVisualAbilities = &scriptedVisualAbilities();

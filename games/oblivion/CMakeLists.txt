@@ -42,6 +42,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/combatselection.cpp
         mechanics/combatselection.hpp
         mechanics/physicalcontact.cpp
+        mechanics/classrules.cpp
+        mechanics/classrules.hpp
         mechanics/actions.cpp
         mechanics/melee.cpp
         mechanics/oblivionranged.cpp

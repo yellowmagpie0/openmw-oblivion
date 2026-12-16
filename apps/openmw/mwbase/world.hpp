@@ -25,6 +25,8 @@
 
 #include "../mwrender/rendermode.hpp"
 
+namespace MWClass { struct ActorRules; }
+
 namespace osg
 {
     class Vec3f;
@@ -118,6 +120,9 @@ namespace MWBase
         World& operator=(const World&);
         ///< not implemented
 
+    protected:
+        const MWClass::ActorRules* mClassRules = nullptr;
+
     public:
         struct DoorMarker
         {
@@ -131,11 +136,10 @@ namespace MWBase
         virtual ~World() = default;
 
         virtual void setRandomSeed(uint32_t seed) = 0;
-        virtual ESM::GameProfile getGameProfile() const = 0;
-        virtual bool consumeOblivionPotion(const MWWorld::Ptr& item, const MWWorld::Ptr& actor) { return false; }
-        virtual float getOblivionPlayerEncumbrance() const { return 0.f; }
-        virtual const MWWorld::BindingRules* bindingRules() const { return nullptr; }
         ///< \param seed The seed used when starting a new game.
+        virtual ESM::GameProfile getGameProfile() const = 0;
+        const MWClass::ActorRules* classRules() const noexcept { return mClassRules; }
+        virtual const MWWorld::BindingRules* bindingRules() const { return nullptr; }
 
         virtual void startNewGame(bool bypass) = 0;
         ///< \param bypass Bypass regular game start.

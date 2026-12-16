@@ -22,7 +22,6 @@
 #include <components/esm3/loadrace.hpp>
 #include <components/esm3/loadsoun.hpp>
 #include <components/esm3/npcstate.hpp>
-#include <components/esm4/playermechanics.hpp>
 #include <components/settings/values.hpp>
 #include <components/vfs/pathutil.hpp>
 
@@ -36,7 +35,7 @@
 
 #include "../mwlua/localscripts.hpp"
 
-#include "../mwmechanics/oblivionmelee.hpp"
+#include "actorrules.hpp"
 #include "../mwmechanics/actorutil.hpp"
 #include "../mwmechanics/aisetting.hpp"
 #include "../mwmechanics/autocalcspell.hpp"
@@ -1192,10 +1191,9 @@ namespace MWClass
         if (stats.isParalyzed() || stats.getKnockedDown() || stats.isDead())
             return 0.f;
 
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-            return ESM4::playerJumpVelocity(
-                       getSkill(ptr, ESM::Skill::Acrobatics), getEncumbrance(ptr), getCapacity(ptr))
-                * std::sqrt(stats.getFatigueTerm());
+        if (const auto* rules = MWBase::Environment::get().getWorld()->classRules())
+            return rules->mJumpVelocity(getSkill(ptr, ESM::Skill::Acrobatics), getEncumbrance(ptr),
+                getCapacity(ptr), stats.getFatigueTerm());
 
         const GMST& gmst = getGmst();
         const MWMechanics::MagicEffects& mageffects = stats.getMagicEffects();
@@ -1299,9 +1297,9 @@ namespace MWClass
         // feather and burden effects?
         if (getNpcStats(ptr).isWerewolf())
             return 0.f;
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion
-            && ptr == MWMechanics::getPlayer())
-            return MWBase::Environment::get().getWorld()->getOblivionPlayerEncumbrance();
+        auto& world = *MWBase::Environment::get().getWorld();
+        if (const auto* rules = world.classRules(); rules && ptr == MWMechanics::getPlayer())
+            return rules->mPlayerEncumbrance(world);
         return Actor::getEncumbrance(ptr);
     }
 
@@ -1313,8 +1311,8 @@ namespace MWClass
     float Npc::getArmorRating(const MWWorld::Ptr& ptr, bool useLuaInterfaceIfAvailable) const
     {
         auto& world = *MWBase::Environment::get().getWorld();
-        if (world.getGameProfile() == ESM::GameProfile::Oblivion && ptr == world.getPlayerPtr())
-            return MWMechanics::oblivionArmorRating(world, ptr);
+        if (const auto* rules = world.classRules(); rules && ptr == world.getPlayerPtr())
+            return rules->mPlayerArmor(world, ptr);
         if (useLuaInterfaceIfAvailable && ptr == MWMechanics::getPlayer())
         {
             auto res = MWLua::LocalScripts::callPlayerInterface<float>("Combat", "getArmorRating");
@@ -1667,8 +1665,8 @@ namespace MWClass
         const float normalizedEncumbrance = getNormalizedEncumbrance(ptr);
         const bool sneaking = MWBase::Environment::get().getMechanicsManager()->isSneaking(ptr);
 
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-            return ESM4::playerWalkSpeed(stats.getAttribute(ESM::Attribute::Speed).getModified(), getEncumbrance(ptr),
+        if (const auto* rules = MWBase::Environment::get().getWorld()->classRules())
+            return rules->mWalkSpeed(stats.getAttribute(ESM::Attribute::Speed).getModified(), getEncumbrance(ptr),
                 getCapacity(ptr), sneaking);
 
         float walkSpeed = gmst.fMinWalkSpeed->mValue.getFloat()
@@ -1684,10 +1682,10 @@ namespace MWClass
 
     float Npc::getRunSpeed(const MWWorld::Ptr& ptr) const
     {
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (const auto* rules = MWBase::Environment::get().getWorld()->classRules())
         {
             const MWMechanics::NpcStats& stats = getNpcStats(ptr);
-            return ESM4::playerRunSpeed(stats.getAttribute(ESM::Attribute::Speed).getModified(), getEncumbrance(ptr),
+            return rules->mRunSpeed(stats.getAttribute(ESM::Attribute::Speed).getModified(), getEncumbrance(ptr),
                 getCapacity(ptr));
         }
         const GMST& gmst = getGmst();
@@ -1698,7 +1696,8 @@ namespace MWClass
 
     float Npc::getSwimSpeed(const MWWorld::Ptr& ptr) const
     {
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (const auto* rules = MWBase::Environment::get().getWorld()->classRules();
+            rules && rules->mSwimAtLandSpeed)
             return MWBase::Environment::get().getMechanicsManager()->isRunning(ptr) ? getRunSpeed(ptr)
                                                                                      : getWalkSpeed(ptr);
         const MWMechanics::MagicEffects& effects = getNpcStats(ptr).getMagicEffects();

@@ -1,5 +1,5 @@
 #include "actor.hpp"
-#include "../mwworld/oblivioncombatmagic.hpp"
+#include "actorrules.hpp"
 
 #include <components/esm3/loadmgef.hpp>
 
@@ -12,7 +12,6 @@
 #include "../mwmechanics/creaturestats.hpp"
 #include "../mwmechanics/magiceffects.hpp"
 #include "../mwmechanics/movement.hpp"
-#include "../mwmechanics/oblivionmelee.hpp"
 #include "../mwmechanics/spellcasting.hpp"
 
 #include "../mwphysics/physicssystem.hpp"
@@ -54,9 +53,8 @@ namespace MWClass
     {
         float weight = getContainerStore(ptr).getWeight();
         auto& world = *MWBase::Environment::get().getWorld();
-        if (world.getGameProfile() == ESM::GameProfile::Oblivion && ptr.getType() == ESM::REC_NPC_4)
-            weight = ptr == world.getPlayerPtr() ? MWMechanics::oblivionInventoryWeight(world, ptr)
-                                                  : MWMechanics::oblivionNpcEncumbrance(world, ptr);
+        if (const auto* rules = world.classRules())
+            weight = rules->mInventoryWeight(world, ptr, weight);
         const MWMechanics::MagicEffects& effects = getCreatureStats(ptr).getMagicEffects();
         weight -= effects.getOrDefault(MWMechanics::EffectKey(ESM::MagicEffect::Feather)).getMagnitude();
         if (ptr != MWMechanics::getPlayer() || !MWBase::Environment::get().getWorld()->getGodModeState())
@@ -85,13 +83,8 @@ namespace MWClass
 
     bool Actor::consume(const MWWorld::Ptr& consumable, const MWWorld::Ptr& actor) const
     {
-        if (auto* world = MWBase::Environment::get().getWorldOrNull();
-            world && world->getGameProfile() == ESM::GameProfile::Oblivion)
-        {
-            if (!consumable.isEmpty() && consumable.getClass().getType() == ESM::REC_INGR)
-                return MWWorld::consumeOblivionIngredient(*world, consumable, actor);
-            return world->consumeOblivionPotion(consumable, actor);
-        }
+        if (auto* world = MWBase::Environment::get().getWorldOrNull(); world && world->classRules())
+            return world->classRules()->mConsume(*world, consumable, actor);
         if (MWMechanics::rejectUnsupportedNativeMagic(actor))
             return false;
 
