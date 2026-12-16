@@ -90,7 +90,8 @@ namespace MWWorld
         void dispatchWeaponHit(const Ptr& victim, const Ptr& attacker, const ESM::FormKey& weapon);
         bool dispatchActivation(const Ptr& self, const Ptr& actionReference) override;
         Ptr dispatchLootedItem(const Ptr& source, const Ptr& item) override;
-        bool dispatchInventoryEquip(const Ptr& actor, const Ptr& item) override;
+        void notifyPlayerEquip(const Ptr& item) override;
+        bool dispatchInventoryEquip(const Ptr& actor, const Ptr& item);
         std::function<void()> prepareInventoryUnequip(const Ptr& actor, const Ptr& item) override;
         bool deliverPackageItem(const Ptr& source, const Ptr& destination, const ESM::FormKey& item, int count);
         bool hasActorPackageEvent(const ESM::FormKey& actor, const ESM::FormKey& base, std::string_view event) const;

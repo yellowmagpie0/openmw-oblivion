@@ -46,7 +46,7 @@ namespace MWWorld
             const ESM::FormKey& actionReference = {}, const ESM::FormKey& filter = {}) = 0;
         virtual bool dispatchActivation(const Ptr& self, const Ptr& actionReference) = 0;
         virtual Ptr dispatchLootedItem(const Ptr& source, const Ptr& item) = 0;
-        virtual bool dispatchInventoryEquip(const Ptr& actor, const Ptr& item) = 0;
+        virtual void notifyPlayerEquip(const Ptr& item) = 0;
         virtual std::function<void()> prepareInventoryUnequip(const Ptr& actor, const Ptr& item) = 0;
         virtual const std::set<ESM::FormKey>& playerScriptedAbilities() const = 0;
         virtual bool hasInventoryAddEvent(const ESM::FormKey& base) const = 0;

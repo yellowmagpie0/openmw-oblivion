@@ -1582,6 +1582,17 @@ namespace MWWorld
         return dispatchObjectEvent(self, "onactivate", actionReference);
     }
 
+    void OblivionScriptManager::notifyPlayerEquip(const Ptr& item)
+    {
+        World& world = mWorld;
+        const SafePtr equipped(item);
+        // Restore the previous item's state before OnEquip. The queue can
+        // replace the simulation, so reacquire the host after dispatch.
+        if (world.dispatchOblivionEquipmentNotifications())
+            if (auto* host = scriptHost(world))
+                host->dispatchInventoryEquip(world.getPlayerPtr(), equipped.ptrOrEmpty());
+    }
+
     bool OblivionScriptManager::dispatchInventoryEquip(const Ptr& actor, const Ptr& item)
     {
         requireMutableRuntime();
