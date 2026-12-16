@@ -1,6 +1,7 @@
 #ifndef GAME_MWWORLD_WEATHER_H
 #define GAME_MWWORLD_WEATHER_H
 
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -275,13 +276,19 @@ namespace MWWorld
     public:
         explicit RegionWeather(const ESM::Region& region);
         explicit RegionWeather(const ESM::RegionWeatherState& state);
-        explicit RegionWeather(std::vector<uint8_t> chances);
-        RegionWeather(int weather, std::vector<uint8_t> chances, std::vector<int32_t> order, int fallback);
-        // Snapshot without rolling a new selection or projecting into catalog order.
+        // A saved distribution may roll in a different order than the live catalog.
+        // Only those regions need a table. Ordinary regions use mChances directly.
+        struct RollTable
+        {
+            std::array<int, 100> mResults;
+            std::vector<uint8_t> mWeights;
+            std::vector<int32_t> mOrder;
+            int mFallback;
+        };
+
+        explicit RegionWeather(std::vector<uint8_t> chances, std::shared_ptr<const RollTable> rolls = {});
         int savedWeather() const { return mWeather; }
-        const std::vector<uint8_t>& orderedChances() const { return mChances; }
-        const std::vector<int32_t>& selectionOrder() const { return mSelectionOrder; }
-        int fallbackWeather() const { return mFallbackWeather; }
+        const RollTable* rollTable() const { return mRolls.get(); }
 
         operator ESM::RegionWeatherState() const;
 
@@ -295,9 +302,7 @@ namespace MWWorld
     private:
         int mWeather;
         std::vector<uint8_t> mChances;
-        std::vector<int32_t> mSelectionOrder;
-        std::vector<uint8_t> mProjectedChances;
-        int32_t mFallbackWeather = 0;
+        std::shared_ptr<const RollTable> mRolls;
 
         void chooseNewWeather();
     };

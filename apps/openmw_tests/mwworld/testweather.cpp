@@ -547,6 +547,16 @@ namespace MWWorld
                 (std::vector<int32_t>{1, -1, 0, -1}));
             EXPECT_EQ(prepared.mState.mRegions.at(region).mFallbackWeather, 1);
             EXPECT_TRUE(state.mRegions.at(region).mSelectionOrder.empty()); // Detached input untouched.
+            auto restored = prepared.mRegions.at(region);
+            ASSERT_NE(restored.rollTable(), nullptr);
+            const auto chances = restored.getChances();
+            EXPECT_EQ(std::vector<uint8_t>(chances.begin(), chances.end()), (std::vector<uint8_t>{ 25, 10 }));
+            for (int roll = 1; roll <= 100; ++roll)
+                EXPECT_EQ(restored.rollTable()->mResults[roll - 1], roll > 10 && roll <= 35 ? 0 : 1);
+            restored.setWeather(0);
+            restored.setChances(std::array<uint8_t, 1>{ 100 });
+            EXPECT_EQ(restored.rollTable(), nullptr);
+            EXPECT_NE(prepared.mRegions.at(region).rollTable(), nullptr);
             for (int fault = 0; fault != 11; ++fault)
             {
                 SCOPED_TRACE(fault);

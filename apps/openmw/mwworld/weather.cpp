@@ -294,30 +294,10 @@ namespace MWWorld
     {
     }
 
-    RegionWeather::RegionWeather(int weather, std::vector<uint8_t> chances, std::vector<int32_t> order, int fallback)
-        : mWeather(weather)
-        , mChances(std::move(chances))
-        , mSelectionOrder(std::move(order))
-        , mFallbackWeather(fallback)
-    {
-        if (!mSelectionOrder.empty())
-        {
-            if (mSelectionOrder.size() != mChances.size())
-                throw std::runtime_error("Saved weather selection order is incomplete");
-            std::size_t count = 0;
-            for (const auto index : mSelectionOrder)
-                if (index >= 0)
-                    count = std::max(count, std::size_t(index) + 1);
-            mProjectedChances.assign(count, 0);
-            for (std::size_t i = 0; i < mSelectionOrder.size(); ++i)
-                if (mSelectionOrder[i] >= 0)
-                    mProjectedChances[mSelectionOrder[i]] = mChances[i];
-        }
-    }
-
-    RegionWeather::RegionWeather(std::vector<uint8_t> chances)
+    RegionWeather::RegionWeather(std::vector<uint8_t> chances, std::shared_ptr<const RollTable> rolls)
         : mWeather(invalidWeatherID)
         , mChances(std::move(chances))
+        , mRolls(std::move(rolls))
     {
     }
 
@@ -331,9 +311,7 @@ namespace MWWorld
     void RegionWeather::setChances(std::span<const uint8_t> chances)
     {
         mChances.assign(chances.begin(), chances.end());
-        mSelectionOrder.clear();
-        mProjectedChances.clear();
-        mFallbackWeather = 0;
+        mRolls.reset();
 
         // Regional weather no longer supports the current type, select a new weather pattern.
         if ((static_cast<size_t>(mWeather) >= mChances.size()) || (mChances[mWeather] == 0))
@@ -344,8 +322,7 @@ namespace MWWorld
 
     std::span<const uint8_t> RegionWeather::getChances() const
     {
-        return mSelectionOrder.empty() ? std::span<const uint8_t>(mChances)
-                                      : std::span<const uint8_t>(mProjectedChances);
+        return mChances;
     }
 
     void RegionWeather::setWeather(int weatherID)
@@ -372,19 +349,24 @@ namespace MWWorld
         // and 70% will be greater than 30 (in theory).
         auto& prng = MWBase::Environment::get().getWorld()->getPrng();
         unsigned int chance = static_cast<unsigned int>(Misc::Rng::rollDice(100, prng) + 1); // 1..100
+        if (mRolls)
+        {
+            mWeather = mRolls->mResults[chance - 1];
+            return;
+        }
         unsigned int sum = 0;
         for (size_t i = 0; i < mChances.size(); ++i)
         {
             sum += mChances[i];
             if (chance <= sum)
             {
-                mWeather = mSelectionOrder.empty() ? static_cast<int>(i) : mSelectionOrder[i];
+                mWeather = static_cast<int>(i);
                 return;
             }
         }
 
         // if we hit this path then the chances don't add to 100, choose a default weather instead
-        mWeather = mFallbackWeather;
+        mWeather = 0;
     }
 
     MoonModel::MoonModel(float fadeInStart, float fadeInFinish, float fadeOutStart, float fadeOutFinish,

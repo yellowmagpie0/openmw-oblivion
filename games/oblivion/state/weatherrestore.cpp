@@ -3,6 +3,7 @@
 #include <components/esm3/esmreader.hpp>
 #include <components/esm3/esmwriter.hpp>
 
+#include <algorithm>
 #include <cmath>
 #include <set>
 #include <stdexcept>
@@ -12,6 +13,41 @@ namespace MWWorld
     namespace
     {
         constexpr int invalidWeatherID = -1;
+
+        // Run only after catalog validation and remapping. Preserve even unreachable
+        // weights for the next save, but never index them when choosing weather.
+        RegionWeather restoreRegion(const ESM4::RegionWeatherState& saved)
+        {
+            if (saved.mSelectionOrder.empty() && saved.mFallbackWeather == 0)
+            {
+                RegionWeather region(saved.mChances);
+                region.setWeather(saved.mWeather);
+                return region;
+            }
+
+            auto table = std::make_shared<RegionWeather::RollTable>();
+            table->mWeights = saved.mChances;
+            table->mOrder = saved.mSelectionOrder;
+            table->mFallback = saved.mFallbackWeather;
+            table->mResults.fill(saved.mFallbackWeather);
+            std::vector<uint8_t> projected;
+            std::size_t offset = 0;
+            for (std::size_t i = 0; i < table->mOrder.size(); ++i)
+            {
+                const int index = table->mOrder[i];
+                if (index < 0)
+                    continue;
+                if (projected.size() <= static_cast<std::size_t>(index))
+                    projected.resize(static_cast<std::size_t>(index) + 1);
+                projected[index] = table->mWeights[i];
+                const auto count = std::min<std::size_t>(table->mWeights[i], table->mResults.size() - offset);
+                std::fill_n(table->mResults.begin() + offset, count, index);
+                offset += count;
+            }
+            RegionWeather region(std::move(projected), std::move(table));
+            region.setWeather(saved.mWeather);
+            return region;
+        }
     }
 
     void WeatherManager::Persistence::write(const WeatherManager& manager, ESM::ESMWriter& writer)
@@ -30,8 +66,19 @@ namespace MWWorld
 
         for (const auto& [id, region] : manager.mRegions)
         {
-            state.mRegions.emplace(id, ESM4::RegionWeatherState{ region.savedWeather(), region.orderedChances(),
-                region.selectionOrder(), region.fallbackWeather() });
+            auto& saved = state.mRegions[id];
+            saved.mWeather = region.savedWeather();
+            if (const auto* table = region.rollTable())
+            {
+                saved.mChances = table->mWeights;
+                saved.mSelectionOrder = table->mOrder;
+                saved.mFallbackWeather = table->mFallback;
+            }
+            else
+            {
+                const auto chances = region.getChances();
+                saved.mChances.assign(chances.begin(), chances.end());
+            }
         }
         writer.startRecord(ESM::REC_WTHR);
         state.save(writer);
@@ -148,7 +195,7 @@ namespace MWWorld
                     saved.mFallbackWeather = 0;
                 saved.mSelectionOrder = std::move(order);
             }
-            found->second = RegionWeather(saved.mWeather, saved.mChances, saved.mSelectionOrder, saved.mFallbackWeather);
+            found->second = restoreRegion(saved);
         }
         return { std::move(prepared), std::move(regions) };
     }
