@@ -1,3 +1,4 @@
+#include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <games/oblivion/world/oblivionactorstats.hpp>
@@ -17,7 +18,7 @@ namespace MWWorld
     {
         if (mGameProfile != ESM::GameProfile::Oblivion)
             return;
-        if (!dispatchOblivionEquipmentNotifications())
+        if (!Game::dispatchEquipmentNotifications(*this))
             throw std::runtime_error("Native equipment notifications changed the world during save preparation");
         if (!mPhysics)
             return;
