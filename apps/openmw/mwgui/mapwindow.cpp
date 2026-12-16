@@ -36,10 +36,8 @@
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
 
-#include "../mwmechanics/oblivioncombat.hpp"
 
 #include "../mwworld/travelrules.hpp"
-#include "../mwworld/worldimp.hpp"
 #include "../mwworld/cellstore.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/player.hpp"
@@ -1764,15 +1762,10 @@ namespace MWGui
         // An interior loaded directly from a save has not selected an exterior atlas yet.
         if (!mHaveExteriorAtlas && mActiveCell && !mActiveCell->isExterior() && globalMapWorldspace() == mGlobalMapRender->getWorldspace())
         {
-            const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
-            const auto* combat = world ? world->getOblivionCombatService() : nullptr;
-            if (combat && combat->playerInShiveringIsles().value_or(false))
-            {
-                const auto& store = world->getStore();
-                if (const auto key = store.findEsm4FormKey("SEWorld"))
-                    if (const auto* isles = store.search<ESM4::World>(*key))
-                        selectNativeAtlas(ESM::RefId(isles->mId));
-            }
+            if (const auto* world = MWBase::Environment::get().getWorldOrNull())
+                if (const auto* rules = MWWorld::travelRules(*world))
+                    if (const auto id = rules->mInteriorAtlas(*world))
+                        selectNativeAtlas(*id);
         }
         ensureGlobalMapLoaded();
         if (ESM::isEsm4Ext(globalMapWorldspace()))

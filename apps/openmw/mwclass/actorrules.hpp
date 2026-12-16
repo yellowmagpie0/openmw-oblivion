@@ -33,6 +33,7 @@ namespace MWClass
         const MWWorld::TravelRules* mTravel = nullptr;
         const MWGui::PresentationRules* mPresentation = nullptr;
         const ItemRules* mItems = nullptr;
+        bool (*mWaterWalking)(const MWWorld::Ptr&) = nullptr;
         bool (*mConsume)(MWBase::World&, const MWWorld::Ptr& item, const MWWorld::Ptr& actor);
     };
 }

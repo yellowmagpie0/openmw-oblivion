@@ -210,6 +210,18 @@ namespace MWWorld
             [](MWBase::World& base, const ESM::RefId& cell, const ESM::Position& pos, ESM::FormId door) {
                 teleportOblivionParty(static_cast<World&>(base), cell, pos, door);
             },
+            [](const MWBase::World& base) -> std::optional<ESM::RefId> {
+                const auto& world = static_cast<const World&>(base);
+                const auto* combat = world.getOblivionCombatService();
+                if (combat && combat->playerInShiveringIsles().value_or(false))
+                {
+                    const auto& store = world.getStore();
+                    if (const auto key = store.findEsm4FormKey("SEWorld"))
+                        if (const auto* isles = store.search<ESM4::World>(*key))
+                            return ESM::RefId(isles->mId);
+                }
+                return {};
+            },
             &placePlayer,
         };
         return rules;

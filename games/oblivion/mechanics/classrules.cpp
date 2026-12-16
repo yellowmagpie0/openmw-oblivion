@@ -88,6 +88,10 @@ namespace Oblivion
             .mTravel = &MWWorld::partyTravelRules(),
             .mPresentation = &Oblivion::presentationRules(),
             .mItems = &Oblivion::itemRules(),
+            .mWaterWalking = [](const MWWorld::Ptr& actor) {
+                return actor.getType() == ESM::REC_CREA4 && MWWorld::oblivionCreatureHasWaterWalking(
+                    *MWBase::Environment::get().getESMStore(), *actor.get<ESM4::Creature>()->mBase);
+            },
             .mConsume = [](MWBase::World& world, const MWWorld::Ptr& item, const MWWorld::Ptr& actor) {
                 if (!item.isEmpty() && item.getClass().getType() == ESM::REC_INGR)
                     return MWWorld::consumeOblivionIngredient(world, item, actor);

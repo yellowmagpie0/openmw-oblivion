@@ -22,6 +22,7 @@ namespace MWWorld
         std::vector<TravelMarker> (*mMarkers)(MWBase::World&, const ESM::RefId&);
         std::optional<std::string_view> (*mTravel)(MWBase::World&, ESM::FormId);
         void (*mParty)(MWBase::World&, const ESM::RefId&, const ESM::Position&, ESM::FormId);
+        std::optional<ESM::RefId> (*mInteriorAtlas)(const MWBase::World&);
         Ptr (*mPlayer)(MWBase::World&, const Ptr&, const ESM::RefId&, const ESM::Position&, ESM::FormId);
     };
 
