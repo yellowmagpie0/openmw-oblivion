@@ -17,6 +17,7 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/esm3/dialoguestate.hpp>
 #include <components/esm3/fogstate.hpp>
+#include <components/esm3/queststate.hpp>
 #include <components/esm3/objectstate.hpp>
 #include <apps/openmw/mwworld/containerstore.hpp>
 #include <components/esm3/globalscript.hpp>
@@ -197,6 +198,9 @@ namespace Oblivion
             };
             switch (type)
             {
+                case ESM::TrackedQuest::sRecordId:
+                    MWBase::Environment::get().getWindowManager()->readRecord(reader, type);
+                    return true;
                 case ESM::REC_T4ST:
                     if (!preparedNative)
                         world.readOblivionState(reader);

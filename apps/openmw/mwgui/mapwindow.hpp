@@ -13,7 +13,7 @@
 #include <MyGUI_ComboBox.h>
 
 #include "windowpinnablebase.hpp"
-#include "../mwworld/oblivionquestguidance.hpp"
+#include "../mwworld/questobjective.hpp"
 
 #include <components/esm3/custommarkerstate.hpp>
 #include <components/misc/constants.hpp>

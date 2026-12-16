@@ -91,7 +91,7 @@ namespace MWGui
 {
     class HUD;
     class MapWindow;
-    class OblivionJournalWindow;
+    class GameJournal;
     class MainMenu;
     class StatsWindow;
     class InventoryWindow;
@@ -134,6 +134,9 @@ namespace MWGui
             ToUTF8::FromType encoding, bool exportFonts, const std::string& versionDescription,
             Files::ConfigurationManager& cfgMgr);
         virtual ~WindowManager();
+
+        using JournalFactory = std::unique_ptr<GameJournal> (*)();
+        void setJournalFactory(JournalFactory factory) { mJournalFactory = factory; }
 
         class RetainedRuntime
         {
@@ -487,7 +490,7 @@ namespace MWGui
             CustomMarkerCollection mCustomMarkers;
             HUD* mHud = nullptr;
             MapWindow* mMap = nullptr;
-            OblivionJournalWindow* mOblivionJournal = nullptr;
+            GameJournal* mGameJournal = nullptr;
             float mQuestObjectiveRefresh = 0.f;
             std::unique_ptr<MWRender::LocalMap> mLocalMapRender;
             std::unique_ptr<ToolTips> mToolTips;
@@ -545,6 +548,7 @@ namespace MWGui
             std::unique_ptr<KeyboardNavigation> mKeyboardNavigation;
             Misc::ScopeGuarded<std::vector<ScheduledMessageBox>> mScheduledMessageBoxes;
         };
+        JournalFactory mJournalFactory = nullptr;
         std::unique_ptr<Runtime> mRuntime;
         RetainedRuntime::Data* mRetainedRuntime = nullptr;
         bool mPlayingVideo = false;

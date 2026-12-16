@@ -1,12 +1,12 @@
 #ifndef OPENMW_MWGUI_OBLIVIONJOURNALWINDOW_H
 #define OPENMW_MWGUI_OBLIVIONJOURNALWINDOW_H
 
-#include "../mwworld/oblivionquestguidance.hpp"
-#include "windowbase.hpp"
+#include <apps/openmw/mwworld/oblivionquestguidance.hpp>
+#include <apps/openmw/mwgui/gamejournal.hpp>
 
 namespace MWGui
 {
-    class OblivionJournalWindow final : public WindowBase
+    class OblivionJournalWindow final : public GameJournal
     {
     public:
         OblivionJournalWindow();
@@ -18,11 +18,13 @@ namespace MWGui
         bool onControllerButtonEvent(const SDL_ControllerButtonEvent& arg) override;
         std::string_view getWindowIdForLua() const override { return "Journal"; }
 
-        const ESM::FormKey& trackedQuest() const { return mTracked; }
-        void restoreTrackedQuest(const ESM::FormKey& quest) { mTracked = quest; }
-        void checkTrackedQuest(const std::optional<MWWorld::QuestObjective>& objective);
+        std::optional<MWWorld::QuestObjective> refreshObjective() override;
+        std::size_t countSavedGameRecords() const override { return mTracked.isNull() ? 0 : 1; }
+        void write(ESM::ESMWriter& writer) const override;
+        void readRecord(ESM::ESMReader& reader, std::uint32_t type) override;
 
     private:
+        void checkTrackedQuest(const std::optional<MWWorld::QuestObjective>& objective);
         void populate();
         void showSelection();
         void layoutNotes();

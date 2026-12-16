@@ -28,7 +28,6 @@
 
 #include <components/esm3/esmreader.hpp>
 #include <components/esm3/esmwriter.hpp>
-#include <components/esm3/queststate.hpp>
 #include <components/esm4/loadspel.hpp>
 
 #include <components/fontloader/fontloader.hpp>
@@ -107,7 +106,7 @@
 #include "jailscreen.hpp"
 #include "journalviewmodel.hpp"
 #include "journalwindow.hpp"
-#include "oblivionjournalwindow.hpp"
+#include "gamejournal.hpp"
 #include "oblivionlockpick.hpp"
 #include "keyboardnavigation.hpp"
 #include "levelupdialog.hpp"
@@ -509,10 +508,10 @@ namespace MWGui
         mRuntime->mWindows.push_back(std::move(console));
         trackWindow(mRuntime->mConsole, makeConsoleWindowSettingValues());
 
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (mJournalFactory)
         {
-            auto journal = std::make_unique<OblivionJournalWindow>();
-            mRuntime->mOblivionJournal = journal.get();
+            auto journal = mJournalFactory();
+            mRuntime->mGameJournal = journal.get();
             mRuntime->mGuiModeStates[GM_Journal] = GuiModeState(journal.get());
             mRuntime->mWindows.push_back(std::move(journal));
         }
@@ -1283,16 +1282,10 @@ namespace MWGui
 
         mRuntime->mDragAndDrop->onFrame();
 
-        mRuntime->mQuestObjectiveRefresh -= frameDuration;
-        if (mRuntime->mQuestObjectiveRefresh <= 0.f)
+        if (auto* journal = mRuntime->mGameJournal; journal && (mRuntime->mQuestObjectiveRefresh -= frameDuration) <= 0.f)
         {
             mRuntime->mQuestObjectiveRefresh = 0.2f;
-            auto& world = *MWBase::Environment::get().getWorld();
-            auto* journal = mRuntime->mOblivionJournal;
-            const auto objective = MWWorld::getOblivionQuestObjective(
-                world, journal ? journal->trackedQuest() : ESM::FormKey{});
-            if (journal)
-                journal->checkTrackedQuest(objective);
+            const auto objective = journal->refreshObjective();
             mRuntime->mHud->setQuestObjective(objective);
             mRuntime->mMap->setQuestObjective(objective);
         }
@@ -2277,12 +2270,8 @@ namespace MWGui
 
         mRuntime->mQuickKeysMenu->write(writer);
 
-        if (const auto* journal = mRuntime->mOblivionJournal; journal && !journal->trackedQuest().isNull())
-        {
-            writer.startRecord(ESM::TrackedQuest::sRecordId);
-            ESM::TrackedQuest{ journal->trackedQuest() }.save(writer);
-            writer.endRecord(ESM::TrackedQuest::sRecordId);
-        }
+        if (const auto* journal = mRuntime->mGameJournal)
+            journal->write(writer);
 
         if (!mRuntime->mSelectedSpell.empty())
         {
@@ -2316,13 +2305,6 @@ namespace MWGui
             mRuntime->mMap->readRecord(reader, type);
         else if (type == ESM::REC_KEYS)
             mRuntime->mQuickKeysMenu->readRecord(reader, type);
-        else if (type == ESM::TrackedQuest::sRecordId)
-        {
-            ESM::TrackedQuest tracked;
-            tracked.load(reader);
-            if (auto* journal = mRuntime->mOblivionJournal)
-                journal->restoreTrackedQuest(tracked.mQuest);
-        }
         else if (type == ESM::REC_ASPL)
         {
             reader.getSubNameIs("ID__");
@@ -2337,6 +2319,8 @@ namespace MWGui
             marker.load(reader);
             mRuntime->mCustomMarkers.addMarker(marker, false);
         }
+        else if (auto* journal = mRuntime->mGameJournal)
+            journal->readRecord(reader, type);
     }
 
     size_t WindowManager::countSavedGameRecords() const
@@ -2344,7 +2328,7 @@ namespace MWGui
         return 1 // Global map
             + 1 // QuickKeysMenu
             + mRuntime->mCustomMarkers.size() + (!mRuntime->mSelectedSpell.empty() ? 1 : 0)
-            + (mRuntime->mOblivionJournal && !mRuntime->mOblivionJournal->trackedQuest().isNull() ? 1 : 0);
+            + (mRuntime->mGameJournal ? mRuntime->mGameJournal->countSavedGameRecords() : 0);
     }
 
     bool WindowManager::isSavingAllowed() const

@@ -1,4 +1,6 @@
 #include "session.hpp"
+#include "../ui/oblivionjournalwindow.hpp"
+#include <apps/openmw/mwgui/windowmanagerimp.hpp>
 #include "archives.hpp"
 #include "../state/statemanager.hpp"
 
@@ -49,6 +51,13 @@ namespace Oblivion
             const std::filesystem::path& saves, const std::vector<std::string>& content) override
         {
             return std::make_unique<StateManager>(saves, content);
+        }
+
+        void configureWindows(MWGui::WindowManager& windows) override
+        {
+            windows.setJournalFactory([]() -> std::unique_ptr<MWGui::GameJournal> {
+                return std::make_unique<MWGui::OblivionJournalWindow>();
+            });
         }
 
         void configureViewer(osgViewer::Viewer& viewer) override

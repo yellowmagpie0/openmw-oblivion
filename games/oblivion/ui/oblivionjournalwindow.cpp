@@ -1,6 +1,9 @@
 #include "oblivionjournalwindow.hpp"
 
 #include <algorithm>
+#include <components/esm3/queststate.hpp>
+#include <components/esm3/esmreader.hpp>
+#include <components/esm3/esmwriter.hpp>
 
 #include <MyGUI_Button.h>
 #include <MyGUI_EditBox.h>
@@ -8,9 +11,9 @@
 #include <MyGUI_ListBox.h>
 #include <MyGUI_RenderManager.h>
 
-#include "../mwbase/environment.hpp"
-#include "../mwbase/windowmanager.hpp"
-#include "../mwbase/world.hpp"
+#include "apps/openmw/mwbase/environment.hpp"
+#include "apps/openmw/mwbase/windowmanager.hpp"
+#include "apps/openmw/mwbase/world.hpp"
 
 namespace
 {
@@ -23,7 +26,7 @@ namespace
 namespace MWGui
 {
     OblivionJournalWindow::OblivionJournalWindow()
-        : WindowBase("openmw_oblivion_journal.layout")
+        : GameJournal("openmw_oblivion_journal.layout")
     {
         getWidget(mList, "QuestList");
         getWidget(mTitle, "QuestTitle");
@@ -183,6 +186,31 @@ namespace MWGui
             mTracked = mTracked == mSelected ? ESM::FormKey{} : mSelected;
             populate();
         }
+    }
+
+    std::optional<MWWorld::QuestObjective> OblivionJournalWindow::refreshObjective()
+    {
+        auto objective = MWWorld::getOblivionQuestObjective(*MWBase::Environment::get().getWorld(), mTracked);
+        checkTrackedQuest(objective);
+        return objective;
+    }
+
+    void OblivionJournalWindow::write(ESM::ESMWriter& writer) const
+    {
+        if (mTracked.isNull())
+            return;
+        writer.startRecord(ESM::TrackedQuest::sRecordId);
+        ESM::TrackedQuest{ mTracked }.save(writer);
+        writer.endRecord(ESM::TrackedQuest::sRecordId);
+    }
+
+    void OblivionJournalWindow::readRecord(ESM::ESMReader& reader, std::uint32_t type)
+    {
+        if (type != ESM::TrackedQuest::sRecordId)
+            throw std::logic_error("Unexpected journal record");
+        ESM::TrackedQuest tracked;
+        tracked.load(reader);
+        mTracked = tracked.mQuest;
     }
 
     void OblivionJournalWindow::checkTrackedQuest(const std::optional<MWWorld::QuestObjective>& objective)
