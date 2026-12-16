@@ -89,6 +89,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         world/oblivionweapondrop.hpp
         scene/rules.cpp
         scene/focus.cpp
+        scene/physicalanimation.cpp
         scene/obliviondooranimation.cpp
         scene/obliviondooranimation.hpp
         scene/rules.hpp
