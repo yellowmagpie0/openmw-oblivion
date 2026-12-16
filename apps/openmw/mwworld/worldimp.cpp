@@ -579,6 +579,7 @@ namespace MWWorld
         const ContentSetup& setup)
     {
         mContentFiles = contentFiles;
+        mStore.setVisualAbilityRules(setup.mVisualAbilities);
         if (setup.mBegin)
             setup.mBegin(*this);
         mESMVersions.resize(mContentFiles.size(), -1);

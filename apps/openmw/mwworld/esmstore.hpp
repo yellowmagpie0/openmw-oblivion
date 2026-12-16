@@ -166,6 +166,7 @@ namespace ESM4
 namespace MWWorld
 {
     struct ESMStoreImp;
+    struct VisualAbilityRules;
     struct OblivionNativeIdleLoadEvent;
 
     class ESMStore
@@ -244,6 +245,7 @@ namespace MWWorld
         }
 
         std::unique_ptr<ESMStoreImp> mStoreImp;
+        const VisualAbilityRules* mVisualAbilityRules = nullptr;
 
         // Native TES4 pathgrids are immutable definitions plus mutable node
         // overlays.  Keeping the adapter here gives mechanics and scripts one
@@ -333,6 +335,9 @@ namespace MWWorld
 
         ESMStore();
         ~ESMStore();
+
+        void setVisualAbilityRules(const VisualAbilityRules* rules) { mVisualAbilityRules = rules; }
+        const VisualAbilityRules* visualAbilityRules() const { return mVisualAbilityRules; }
 
         void clearDynamic();
         void rebuildIdsIndex();

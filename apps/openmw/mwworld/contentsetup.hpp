@@ -35,8 +35,10 @@ namespace MWWorld
     // global initialization and reset policies for the lifetime of the world.
     struct SceneRules;
     struct BindingRules;
+    struct VisualAbilityRules;
     struct ContentSetup
     {
+        const VisualAbilityRules* mVisualAbilities = nullptr;
         const BindingRules* mBindings = nullptr;
         const SceneRules* mScene = nullptr;
         NewGameRules mNewGame;

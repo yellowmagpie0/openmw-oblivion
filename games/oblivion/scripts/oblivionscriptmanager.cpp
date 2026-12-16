@@ -117,7 +117,7 @@
 #include <apps/openmw/mwrender/postprocessor.hpp>
 #include <apps/openmw/mwrender/renderingmanager.hpp>
 #include <apps/openmw/mwrender/oblivioneffectshader.hpp>
-#include <apps/openmw/mwworld/oblivionvisualability.hpp>
+#include "visualabilities.hpp"
 #include <apps/openmw/mwsound/sound.hpp>
 #include <apps/openmw/mwworld/action.hpp>
 #include <apps/openmw/mwworld/oblivionanimatedreference.hpp>

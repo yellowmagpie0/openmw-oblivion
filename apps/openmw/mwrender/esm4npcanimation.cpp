@@ -130,8 +130,11 @@ namespace MWRender
             const auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
             auto visual = world ? world->getOblivionActorVisualAbility(mPtr.getCellRef().getFormKey()) : std::nullopt;
             if (!visual)
-                visual = MWWorld::resolveOblivionVisualAbility(
-                    *MWBase::Environment::get().getESMStore(), *mPtr.get<ESM4::Npc>()->mBase);
+            {
+                const auto& store = *MWBase::Environment::get().getESMStore();
+                if (const auto* rules = store.visualAbilityRules())
+                    visual = rules->mNpc(store, *mPtr.get<ESM4::Npc>()->mBase);
+            }
             const auto* shader = visual ? visual->mShader : nullptr;
             if (shader != mVisualAbilityShader)
             {

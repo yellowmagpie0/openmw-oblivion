@@ -1,6 +1,7 @@
 #include "start.hpp"
 #include "../scene/rules.hpp"
 #include "../scripts/bindings.hpp"
+#include "../scripts/visualabilities.hpp"
 
 #include <apps/openmw/mwmechanics/oblivionai.hpp>
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
@@ -33,6 +34,7 @@ namespace MWWorld
     ContentSetup World::oblivionContentSetup()
     {
         ContentSetup setup;
+        setup.mVisualAbilities = &scriptedVisualAbilities();
         setup.mBindings = &Oblivion::bindingRules();
         setup.mScene = &Oblivion::sceneRules();
         setup.mProfile = ESM::GameProfile::Oblivion;

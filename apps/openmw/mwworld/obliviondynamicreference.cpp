@@ -104,15 +104,18 @@ namespace MWWorld
 
     std::optional<OblivionVisualAbility> World::getOblivionActorVisualAbility(const ESM::FormKey& actor) const
     {
+        const auto* rules = mStore.visualAbilityRules();
+        if (!rules)
+            return std::nullopt;
         if (mSnapshots.mPending)
         {
             const auto& references = mSnapshots.mPending->mReferences;
             const auto reference = std::ranges::find(references, actor, &ESM4::RuntimeReferenceState::mKey);
             if (reference != references.end())
-                return resolveOblivionReferenceVisualAbility(mStore, *reference);
+                return rules->mReference(mStore, *reference);
         }
         if (const auto* reference = findOblivionSavedReference(actor))
-            return resolveOblivionReferenceVisualAbility(mStore, *reference);
+            return rules->mReference(mStore, *reference);
         return std::nullopt;
     }
 
