@@ -1,3 +1,4 @@
+#include <apps/openmw/mwrender/scenelight.hpp>
 #include "animation.hpp"
 #include "sequenceplan.hpp"
 
@@ -2691,7 +2692,7 @@ namespace MWRender
                 mGlowLightDefinition = definition;
                 if (definition)
                 {
-                    SceneUtil::LightCommon appearance(*definition);
+                    auto appearance = sceneLight(*definition);
                     appearance.mRadius = radius;
                     mGlowLight = SceneUtil::createLightSource(appearance, Mask_Lighting, exterior, osg::Vec4f());
                     mInsert->addChild(mGlowLight);
@@ -2926,7 +2927,7 @@ namespace MWRender
         if (ptr.getType() == ESM::Light::sRecordId && allowLight)
             addExtraLight(getOrCreateObjectRoot(), SceneUtil::LightCommon(*ptr.get<ESM::Light>()->mBase));
         if (ptr.getType() == ESM4::Light::sRecordId && allowLight)
-            addExtraLight(getOrCreateObjectRoot(), SceneUtil::LightCommon(*ptr.get<ESM4::Light>()->mBase));
+            addExtraLight(getOrCreateObjectRoot(), sceneLight(*ptr.get<ESM4::Light>()->mBase));
 
         if (!allowLight && mObjectRoot)
         {

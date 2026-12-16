@@ -122,12 +122,11 @@ namespace SceneUtil
         const float radius = std::max(esmLight.mRadius, 16.f);
         lightSource->setRadius(radius);
 
-        if (esmLight.mUseOblivionAttenuation)
+        if (esmLight.mQuadraticFalloff > 0.f)
         {
-            // Oblivion.ini [bLightAttenuation] uses quadratic falloff for both interior and exterior lights.
             light->setConstantAttenuation(0.f);
             light->setLinearAttenuation(0.f);
-            light->setQuadraticAttenuation(16.f / (radius * radius));
+            light->setQuadraticAttenuation(esmLight.mQuadraticFalloff / (radius * radius));
         }
         else
             configureLight(light, radius, isExterior);

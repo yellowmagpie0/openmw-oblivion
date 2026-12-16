@@ -1,3 +1,4 @@
+#include <apps/openmw/mwrender/scenelight.hpp>
 #include <games/oblivion/rules/creaturecollision.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/scene/attachments.hpp>
@@ -1426,7 +1427,7 @@ namespace MWRender
                         auto node = attachOblivionRigidPart(*mResourceSystem, path, *mObjectRoot);
                         mParts.emplace_back(std::make_unique<PartHolder>(node));
                         if (auto* group = node->asGroup())
-                            addExtraLight(group, SceneUtil::LightCommon(*light));
+                            addExtraLight(group, MWRender::sceneLight(*light));
                     }
                     catch (const std::exception& e)
                     {

@@ -18,14 +18,14 @@ namespace SceneUtil
 
     {
     }
-    LightCommon::LightCommon(const ESM4::Light& light)
+    LightCommon::LightCommon(const ESM4::Light& light, float quadraticFalloff)
         : mFlicker(light.mData.flags & ESM4::Light::Flicker)
         , mFlickerSlow(light.mData.flags & ESM4::Light::FlickerSlow)
         , mNegative(light.mData.flags & ESM4::Light::Negative)
         , mPulse(light.mData.flags & ESM4::Light::Pulse)
         , mPulseSlow(light.mData.flags & ESM4::Light::PulseSlow)
         , mOffDefault(light.mData.flags & ESM4::Light::OffDefault)
-        , mUseOblivionAttenuation(true)
+        , mQuadraticFalloff(quadraticFalloff)
         , mColor(SceneUtil::colourFromRGB(light.mData.colour) * light.mFade)
         , mRadius(static_cast<float>(light.mData.radius))
     {

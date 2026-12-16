@@ -97,6 +97,8 @@ namespace MWWorld
         setup.mRenderRules.mExcludeUpdateOnlyNodes = true;
         setup.mRenderRules.mGrassSampler = &MWRender::grassSampler();
         setup.mRenderRules.mLayeredSky = true;
+        // Oblivion.ini uses quadratic falloff for both interior and exterior lights.
+        setup.mRenderRules.mQuadraticFalloff = 16.f;
         setup.mRenderRules.mUseHdrLighting = true;
         // Oblivion.ini [BlurShaderHDRInterior]
         setup.mRenderRules.mInteriorBloom.set(0.225f, 2.25f, 7.f, 1.f);

@@ -1,3 +1,4 @@
+#include <apps/openmw/mwrender/scenelight.hpp>
 #include "effectmanager.hpp"
 
 #include <osg/PositionAttitudeTransform>
@@ -53,7 +54,7 @@ namespace MWRender
         trans->addChild(node);
         if (light)
         {
-            SceneUtil::addLight(trans, SceneUtil::LightCommon(*light), Mask_Lighting, false);
+            SceneUtil::addLight(trans, MWRender::sceneLight(*light), Mask_Lighting, false);
             trans->addCullCallback(new SceneUtil::LightListCallback);
         }
 

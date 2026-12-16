@@ -34,6 +34,8 @@ TEST(GameSession, SharedSkyTexturesRequireTheSelectedLayout)
 {
     const auto base = OMW::makeSession(ESM::GameProfile::Morrowind)->contentSetup();
     const auto game = OMW::makeSession(ESM::GameProfile::Oblivion)->contentSetup();
+    EXPECT_EQ(base.mRenderRules.mQuadraticFalloff, 0.f);
+    EXPECT_EQ(game.mRenderRules.mQuadraticFalloff, 16.f);
     EXPECT_EQ(base.mRenderRules.mGrassSampler, nullptr);
     EXPECT_NE(game.mRenderRules.mGrassSampler, nullptr);
     EXPECT_FALSE(base.mRenderRules.useSkyTexture(true));

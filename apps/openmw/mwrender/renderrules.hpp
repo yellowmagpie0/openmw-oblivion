@@ -15,6 +15,7 @@ namespace MWRender
         bool mExcludeUpdateOnlyNodes = false;
         const GrassSampler* mGrassSampler = nullptr;
         bool mLayeredSky = false;
+        float mQuadraticFalloff = 0.f;
         bool mUseHdrLighting = false;
         osg::Vec4f mInteriorBloom;
         osg::Vec4f mInteriorExposure;

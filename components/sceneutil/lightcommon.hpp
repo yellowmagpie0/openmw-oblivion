@@ -18,7 +18,7 @@ namespace SceneUtil
     struct LightCommon
     {
         explicit LightCommon(const ESM::Light& light);
-        explicit LightCommon(const ESM4::Light& light);
+        explicit LightCommon(const ESM4::Light& light, float quadraticFalloff);
 
         bool mFlicker;
         bool mFlickerSlow;
@@ -26,7 +26,7 @@ namespace SceneUtil
         bool mPulse;
         bool mPulseSlow;
         bool mOffDefault;
-        bool mUseOblivionAttenuation = false;
+        float mQuadraticFalloff = 0.f;
 
         osg::Vec4 mColor;
         float mRadius;
