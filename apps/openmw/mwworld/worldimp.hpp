@@ -202,19 +202,22 @@ namespace MWWorld
             osg::ref_ptr<osg::Group> rootNode, SceneUtil::WorkQueue* workQueue, SceneUtil::UnrefQueue& unrefQueue);
         void cancelPreparedBackend() noexcept;
         void destroyRetainedBackends() noexcept;
-        class RuntimeFields
+        // A staged load may outlive its world. Teardown must retire the
+        // selected backend before releasing the detached data it references.
+        struct SimulationLease
         {
-            friend class World;
-            struct Data;
-            std::unique_ptr<Data> mData;
-            explicit RuntimeFields(std::unique_ptr<Data> data);
-        public:
-            ~RuntimeFields();
+            explicit SimulationLease(std::optional<PreparedBackend> backend) : mBackend(std::move(backend)) {}
+            virtual void ownerDestroyed() noexcept = 0;
+            std::optional<PreparedBackend> mBackend;
+            bool mDetached = false;
+
+        protected:
+            ~SimulationLease() = default;
         };
-        std::unique_ptr<RuntimeFields> prepareRuntimeFields();
+        SimulationLease* mRetainedSimulation = nullptr;
+        struct RuntimeFields;
         void swapRuntimeFields(RuntimeFields& fields) noexcept;
         void releaseSimulationUsers() noexcept;
-        RetainedSimulation::Data* mRetainedSimulation = nullptr;
         ESM4::RuntimeReferenceState* adoptOblivionActorLife(const Ptr& actor);
         Resource::ResourceSystem* mResourceSystem;
 
