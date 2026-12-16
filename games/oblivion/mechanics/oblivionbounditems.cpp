@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "oblivionbounditems.hpp"
 
 #include "apps/openmw/mwworld/esmstore.hpp"
@@ -257,7 +258,7 @@ namespace MWWorld
 
     void World::updateOblivionBoundEquipment(const Ptr& actor, bool castPower, bool expirePower)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !getOblivionCombatService() || actor.isEmpty()
+        if (mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(*this) || actor.isEmpty()
             || actor.getType() != ESM::REC_NPC_4 || mUpdatingOblivionBoundEquipment
             || pendingSnapshot())
             return;
@@ -266,7 +267,7 @@ namespace MWWorld
         const auto player = getPlayerPtr();
         if (player.isEmpty() || !player.isInCell()) return;
         const auto key = actor.getCellRef().getFormKey();
-        const auto* life = getOblivionCombatService()->findActorLife(key);
+        const auto* life = MWMechanics::combatService(*this)->findActorLife(key);
         if (!life) return;
         const ESM::FormKeyResolver resolver(mContentFiles);
         const auto base = resolver.toFormKey(actor.get<ESM4::Npc>()->mBase->mId);
@@ -399,14 +400,14 @@ namespace MWWorld
 
     void World::advanceOblivionBoundEquipment(double seconds)
     {
-        if (!activeSnapshot() || !getOblivionCombatService()) return;
+        if (!activeSnapshot() || !MWMechanics::combatService(*this)) return;
         updateOblivionPlayerBoundSpells({}, seconds);
         std::vector<ESM::FormKey> remove;
         for (const auto& [actor, abilities] : activeSnapshot()->mNativeBoundAbilities)
         {
             if (actor == activeSnapshot()->mPlayer.mReference)
                 continue;
-            if (const auto* life = getOblivionCombatService()->findActorLife(actor);
+            if (const auto* life = MWMechanics::combatService(*this)->findActorLife(actor);
                 life && life->mPhase == ESM4::ActorLifePhase::Dead)
                 remove.push_back(actor);
             else if (seconds > 0)
@@ -432,7 +433,7 @@ namespace MWWorld
             }
             auto* reference = findOblivionSavedReference(key);
             if (!reference) throw std::invalid_argument("bound equipment owner has no saved reference");
-            const auto* life = getOblivionCombatService()->findActorLife(key);
+            const auto* life = MWMechanics::combatService(*this)->findActorLife(key);
             const bool dead = life && life->mPhase == ESM4::ActorLifePhase::Dead;
             auto update = ESM4::prepareBoundEquipmentUpdate(
                 reference->mInventory, activeSnapshot()->mNativeBoundAbilities.at(key),

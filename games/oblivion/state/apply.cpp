@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "../world/oblivionmaptravel.hpp"
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/world/playerstate.hpp>
@@ -151,7 +152,7 @@ namespace MWWorld
         {
             // Direct record readers and retries after a later preparation
             // failure still use the synchronous detached preparation path.
-            if (mRuntime->mOblivionCombat)
+            if (MWMechanics::combatService(*this))
             {
                 preparedCombat.emplace();
                 preparedCombat->restore(state, mStore);
@@ -725,7 +726,7 @@ namespace MWWorld
             std::erase_if(residents, [&](const Ptr& ptr) { return relocatedBases.contains(ptr.mRef); });
             for (const auto& binding : preparedReferences)
                 residents.push_back(binding.mReference);
-            preparedActorState.emplace(mRuntime->mOblivionCombat->prepareRestoredActorState(
+            preparedActorState.emplace(MWMechanics::combatService(*this)->prepareRestoredActorState(
                 std::move(*preparedCombat), residents, mPlayer.get()));
         }
         // Prepare one registry replacement after all class/view construction.

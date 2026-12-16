@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "oblivionphysicalpose.hpp"
 
 #include "apps/openmw/mwphysics/physicssystem.hpp"
@@ -214,12 +215,12 @@ namespace MWWorld
         int collisionGroup, int collisionMask, const NifBullet::RagdollInternalCollisionFilter* internalFilter)
     {
         const auto& configuration = getOblivionPhysicalBlendConfiguration();
-        if (!mPhysics || !getOblivionCombatService() || actor.isEmpty() || animation.getPtr() != actor)
+        if (!mPhysics || !MWMechanics::combatService(*this) || actor.isEmpty() || animation.getPtr() != actor)
             throw std::invalid_argument("native physical admission requires its live actor and renderer");
         const bool player = actor == getPlayerPtr();
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        const auto* values = getOblivionCombatService()->findActorValues(key);
-        const auto* life = getOblivionCombatService()->findActorLife(key);
+        const auto* values = MWMechanics::combatService(*this)->findActorValues(key);
+        const auto* life = MWMechanics::combatService(*this)->findActorLife(key);
         const auto base = player && values ? values->mBase : nativeActorBase(actor);
         if (!values || !life || base.isNull() || values->mBase != base || life->mBase != base)
             throw std::invalid_argument("native physical admission requires matching actor/base/lifecycle authority");
@@ -231,14 +232,14 @@ namespace MWWorld
         const auto source = animation.captureNativePhysicalSource(model);
         if (!source || !animation.isCurrentNativePhysicalSource(*source))
             throw std::invalid_argument("native physical admission requires the actual rendered actor NIF");
-        const auto previous = getOblivionCombatService()->actorRagdoll(key);
+        const auto previous = MWMechanics::combatService(*this)->actorRagdoll(key);
         auto resources = PreparedNativeActorPhysicalPose::prepare(*mPhysics, animation, actor,
             *source->definition(), placement, resolvedPackedFilters, configuration.mPostLink,
             collisionGroup, collisionMask, internalFilter);
         if (previous)
             resources->restoreSnapshot(*previous, base, model.value());
         const auto current = resources->captureSnapshot(base, model.value());
-        auto cache = getOblivionCombatService()->prepareActorRagdollUpdate(key, previous, current);
+        auto cache = MWMechanics::combatService(*this)->prepareActorRagdollUpdate(key, previous, current);
         if (!animation.isCurrentNativePhysicalSource(*source) || !cache || !cache->isValid()
             || !resources->isValid())
             throw std::runtime_error("native physical admission lost its renderer or authority binding");
@@ -258,12 +259,12 @@ namespace MWWorld
         MWRender::Animation& animation, const Ptr& actor, float startKey)
     {
         const auto& configuration = getOblivionPhysicalBlendConfiguration();
-        if (!mPhysics || !getOblivionCombatService() || actor.isEmpty() || animation.getPtr() != actor
+        if (!mPhysics || !MWMechanics::combatService(*this) || actor.isEmpty() || animation.getPtr() != actor
             || animation.getPtr().mCell != actor.mCell || !animation.hasPhysicalPose())
             throw std::invalid_argument("native GetUp requires its live physical actor and renderer");
         const bool player = actor == getPlayerPtr();
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        auto* combat = getOblivionCombatService();
+        auto* combat = MWMechanics::combatService(*this);
         const auto* values = combat->findActorValues(key);
         const auto* life = combat->findActorLife(key);
         const auto base = player && values ? values->mBase : nativeActorBase(actor);
@@ -284,7 +285,7 @@ namespace MWWorld
         return mPhysics->setupActorRagdollGetUpSnapshot(actor, base, model.value(), plan,
             configuration.mDurations, configuration.mPostLink, startKey,
             [&](const ESM4::RuntimeActorRagdoll& next) {
-                if (getOblivionCombatService() != combat || !animation.isCurrentNativePhysicalSource(*source)
+                if (MWMechanics::combatService(*this) != combat || !animation.isCurrentNativePhysicalSource(*source)
                     || next.mAssetHash != previous->mAssetHash)
                     throw std::invalid_argument("native GetUp lost its renderer or cached asset binding");
                 auto cache = combat->prepareActorRagdollUpdate(key, previous, next);
@@ -297,18 +298,18 @@ namespace MWWorld
 
     void World::endOblivionActorPhysicalPose(MWRender::Animation& animation, const Ptr& actor)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !mPhysics || !getOblivionCombatService()
+        if (mGameProfile != ESM::GameProfile::Oblivion || !mPhysics || !MWMechanics::combatService(*this)
             || actor.isEmpty() || animation.getPtr() != actor)
             throw std::invalid_argument("native physical release requires its live actor and renderer");
         const auto key = actor == getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
                                                : actor.getCellRef().getFormKey();
-        const auto previous = getOblivionCombatService()->actorRagdoll(key);
+        const auto previous = MWMechanics::combatService(*this)->actorRagdoll(key);
         if (!previous && !animation.hasPhysicalPose() && !mPhysics->hasActorRagdoll(actor))
             return;
         if (!previous || !animation.hasPhysicalPose() || !mPhysics->hasActorRagdoll(actor))
             throw std::invalid_argument("native physical release has incomplete ownership");
         endNativeActorPhysicalPose(*mPhysics, animation, actor);
-        if (!getOblivionCombatService()->syncActorRagdoll(key, previous, std::nullopt))
+        if (!MWMechanics::combatService(*this)->syncActorRagdoll(key, previous, std::nullopt))
             throw std::runtime_error("native physical authority changed during release");
     }
 

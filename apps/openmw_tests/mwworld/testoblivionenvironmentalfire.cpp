@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "oblivionworldfixture.hpp"
 
 #include "games/oblivion/classes/esm4interactive.hpp"
@@ -46,7 +47,7 @@ namespace
             values.mOwner = ESM4::ActorValueOwner::Player;
             values.mPlayerFormValues = {{10, 0, 0, 0}};
             for (std::size_t i = 0; i < 8; ++i) values.mValues[i].mBase = 40;
-            auto& combat = *world.getOblivionCombatService();
+            auto& combat = *MWMechanics::combatService(world);
             combat.publishPlayerValues(world.getPlayer(), values,
                 MWWorld::resolveOblivionPlayerDynamicBaseSettings(store));
             ESM4::RuntimeActorLife life;
@@ -105,7 +106,7 @@ TEST(OblivionWorldTest, ScriptHasMagicEffectReadsAppliedEffectIdentity)
     EnvironmentalFireFixture fixture;
     auto& world = fixture.mWorld;
     auto& store = world.getStore();
-    auto& combat = *world.getOblivionCombatService();
+    auto& combat = *MWMechanics::combatService(world);
     const auto player = ESM::FormKey::dynamic("player", 1);
     constexpr auto chameleon = ESM::fourCC("CHML");
     ESM4::EffectSetting definition{};
@@ -136,7 +137,7 @@ TEST(OblivionWorldTest, EnvironmentalFireScriptCastTicksAndExpiresWithoutActorCa
 {
     EnvironmentalFireFixture fixture;
     auto& world = fixture.mWorld;
-    auto& service = *world.getOblivionCombatService();
+    auto& service = *MWMechanics::combatService(world);
     const float health = service.getPlayerValue(8), magicka = service.getPlayerValue(9);
     MWWorld::OblivionScriptManager host(world, world.getStore(), {"headless.esm"});
     ObScript::RuntimeContext context; context.mSelf = fixture.mSourceKey;
@@ -201,7 +202,7 @@ TEST(OblivionWorldTest, ScriptedImmolationStoresTimedFireOnTheCastingNpc)
     values.mOwner = ESM4::ActorValueOwner::NonPlayer;
     values.mValues[8].mBase = 100;
     values.mValues[61].mBase = 50;
-    world.getOblivionCombatService()->publishNonPlayerValues(actor, values);
+    MWMechanics::combatService(world)->publishNonPlayerValues(actor, values);
 
     auto spell = *store.search<ESM4::Spell>(fixture.mSpellKey);
     spell.mId = {0x94c3e, 0};
@@ -230,7 +231,7 @@ TEST(OblivionWorldTest, EnvironmentalFireRecastReplacesItsSourceAndRespectsResis
     {
         EnvironmentalFireFixture fixture;
         auto& world = fixture.mWorld;
-        auto& service = *world.getOblivionCombatService();
+        auto& service = *MWMechanics::combatService(world);
         ASSERT_TRUE(world.executeOblivionActorValueCommand(world.getPlayerPtr(), 61, ESM4::ActorValueCommand::Set,
             ESM4::ActorValueCommandSource::Script, fireResistance));
         ASSERT_TRUE(world.executeOblivionActorValueCommand(world.getPlayerPtr(), 64, ESM4::ActorValueCommand::Set,
@@ -258,7 +259,7 @@ TEST(OblivionWorldTest, EnvironmentalFirePendingSaveResumesOnlyRemainingDamageAn
 {
     EnvironmentalFireFixture fixture;
     auto& world = fixture.mWorld;
-    auto& service = *world.getOblivionCombatService();
+    auto& service = *MWMechanics::combatService(world);
     const auto health = service.getPlayerValue(8);
     ASSERT_TRUE(fixture.cast());
     world.updateOblivionEnvironmentalFire(.5f);
@@ -356,7 +357,7 @@ TEST(OblivionWorldTest, EnvironmentalFireLethalTickKeepsEnvironmentalDeathOwners
 {
     EnvironmentalFireFixture fixture;
     auto& world = fixture.mWorld;
-    auto& service = *world.getOblivionCombatService();
+    auto& service = *MWMechanics::combatService(world);
     const auto settings = MWWorld::resolveOblivionPlayerDynamicBaseSettings(world.getStore());
     service.changePlayerHealth(world.getPlayer(), 5 - service.getPlayerValue(8), {}, false, {}, settings);
     ASSERT_TRUE(fixture.cast());

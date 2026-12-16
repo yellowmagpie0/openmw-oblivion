@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/scripts/luarules.hpp>
 #include "../ui/dialogue.hpp"
 #include <apps/openmw/mwdialogue/dialoguemanagerimp.hpp>
@@ -156,7 +157,7 @@ namespace Oblivion
         {
             frametime = 0.f;
             input.captureEvents(false);
-            const auto* combat = world.getOblivionCombatService();
+            const auto* combat = MWMechanics::combatService(world);
             const bool sceneComplex = combat && combat->sceneIsComplex();
             mFrame = mClock->advance(SDL_GetTicks(),
                 world.getTimeManager()->getSimulationTimeScale(), !window.isWindowVisible(), sceneComplex);
@@ -189,7 +190,7 @@ namespace Oblivion
             // Consume last frame's complexity in updateInput, then clear it
             // before actors run, even when script processing is disabled.
             if (inGame)
-                if (auto* combat = world.getOblivionCombatService())
+                if (auto* combat = MWMechanics::combatService(world))
                     combat->beginScriptActorFrame();
         }
 

@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "../ui/windows.hpp"
 #include <games/oblivion/world/oblivionmaptravel.hpp>
 #include "../classes/items.hpp"
@@ -42,7 +43,7 @@ namespace Oblivion
             },
             .mAfterActorCreated = [](MWWorld::World& world, const MWWorld::Ptr& actor) {
                 world.restoreOblivionActorDrawState(actor);
-                if (auto* combat = world.getOblivionCombatService())
+                if (auto* combat = MWMechanics::combatService(world))
                     if (const auto* values = combat->findActorValues(actor.getCellRef().getFormKey());
                         values && combat->findActorLife(values->mActor))
                         world.initializeOblivionNonPlayerActor(actor, values->mProcess);
@@ -115,8 +116,8 @@ namespace MWWorld
     float World::getOblivionPlayerEncumbrance() const
     {
         const float weight = getOblivionPlayerInventoryWeight();
-        const auto* values = getOblivionCombatService()
-            ? getOblivionCombatService()->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
+        const auto* values = MWMechanics::combatService(*this)
+            ? MWMechanics::combatService(*this)->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
         return values && values->mBuoyancy ? std::max(0.f, weight - values->mBuoyancy->mMagnitude) : weight;
     }
 
@@ -207,7 +208,7 @@ namespace MWWorld
 
     bool World::initializeOblivionPlayerActor()
     {
-        if (!getOblivionCombatService() || !mPlayer)
+        if (!MWMechanics::combatService(*this) || !mPlayer)
             return false;
         ESM4::RuntimeReferenceState* reference = nullptr;
         if (activeSnapshot())
@@ -226,7 +227,7 @@ namespace MWWorld
                 throw std::invalid_argument("invalid legacy native Player death marker");
             legacyDead = *dead;
         }
-        getOblivionCombatService()->initializePlayerActor(*mPlayer, mStore, legacyDead);
+        MWMechanics::combatService(*this)->initializePlayerActor(*mPlayer, mStore, legacyDead);
         if (marker)
             reference->mCustomState.erase(*marker);
         return true;
@@ -234,7 +235,7 @@ namespace MWWorld
 
     bool World::initializeOblivionNonPlayerActor(const Ptr& actor, ESM4::ActorValueProcess process, bool activate)
     {
-        if (!getOblivionCombatService() || actor.isEmpty())
+        if (!MWMechanics::combatService(*this) || actor.isEmpty())
             return false;
         bool scaled;
         ESM::FormKey actorBase;
@@ -258,11 +259,11 @@ namespace MWWorld
             return false;
         const auto key = actor.getCellRef().getFormKey();
         std::optional<std::uint16_t> playerLevel;
-        const auto* baseOverride = getOblivionCombatService()->findActorBase(actorBase);
+        const auto* baseOverride = MWMechanics::combatService(*this)->findActorBase(actorBase);
         const bool levelOverride = baseOverride && baseOverride->mLevel;
         if (levelOverride)
             scaled = baseOverride->mLevel->mScaled;
-        if (scaled && (levelOverride || !getOblivionCombatService()->findActorValues(key)))
+        if (scaled && (levelOverride || !MWMechanics::combatService(*this)->findActorValues(key)))
         {
             const auto player = getPlayerPtr();
             if (player.isEmpty())
@@ -289,7 +290,7 @@ namespace MWWorld
                 throw std::invalid_argument("invalid legacy native death marker");
             legacyDead = *dead;
         }
-        getOblivionCombatService()->initializeNonPlayerActor(actor, mStore, playerLevel, process, legacyDead, activate, reference);
+        MWMechanics::combatService(*this)->initializeNonPlayerActor(actor, mStore, playerLevel, process, legacyDead, activate, reference);
         const auto savedFlag = [reference](const char* name) {
             if (!reference)
                 return false;
@@ -308,7 +309,7 @@ namespace MWWorld
     bool World::replaceOblivionPlayerCharacter(const ESM::NPC& candidate, const ESM::RefId& birthSign,
         const ESM::Class* customClass, std::uint8_t characterGenerationFlags)
     {
-        if (!getOblivionCombatService() || !mPlayer)
+        if (!MWMechanics::combatService(*this) || !mPlayer)
             return false;
         if (characterGenerationFlags & ~0x0f)
             throw std::invalid_argument("invalid native Player character-generation flags");
@@ -320,7 +321,7 @@ namespace MWWorld
         const auto spells = resolveOblivionPlayerSpellInputs(mStore, proposed.mRace, birthSign);
         std::vector<MWMechanics::OblivionPassiveEffectIdentity> removalOrder;
         const auto actor = ESM::FormKey::dynamic("player", 1);
-        if (const auto* previous = getOblivionCombatService()->findActorValues(actor))
+        if (const auto* previous = MWMechanics::combatService(*this)->findActorValues(actor))
         {
             if (!previous->mPassiveAbilities)
                 throw std::invalid_argument("unknown native Player passive ownership during character choice");
@@ -347,7 +348,7 @@ namespace MWWorld
                 throw std::invalid_argument("invalid legacy native Player death marker");
             legacyDead = *dead;
         }
-        getOblivionCombatService()->initializePlayerCharacter(*mPlayer, mStore, stats, spells.mPassiveAbilities,
+        MWMechanics::combatService(*this)->initializePlayerCharacter(*mPlayer, mStore, stats, spells.mPassiveAbilities,
             removalOrder, settings, essential, recovery, getGodModeState(), legacyDead);
         // All allocating/validating work is finished. Publish metadata before
         // returning to any rendering, scripts, UI or actor-update callbacks.
@@ -361,7 +362,7 @@ namespace MWWorld
 
     bool World::consumeOblivionPotion(const Ptr& item, const Ptr& actor)
     {
-        if (!getOblivionCombatService() || actor.isEmpty() || item.isEmpty() || item.getCellRef().getCount() < 1
+        if (!MWMechanics::combatService(*this) || actor.isEmpty() || item.isEmpty() || item.getCellRef().getCount() < 1
             || item.getCellRef().getNativeBoundSource()
             || item.getContainerStore() != &actor.getClass().getContainerStore(actor))
             return false;
@@ -433,10 +434,10 @@ namespace MWWorld
         if (!amounts) return false;
         const bool player = actor == getPlayerPtr();
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        if (!getOblivionCombatService()->findActorValues(key)) return false;
-        auto adoption = getOblivionCombatService()->guardLifeAdoption(actor, player ? mPlayer.get() : nullptr);
+        if (!MWMechanics::combatService(*this)->findActorValues(key)) return false;
+        auto adoption = MWMechanics::combatService(*this)->guardLifeAdoption(actor, player ? mPlayer.get() : nullptr);
         adoptOblivionActorLife(actor);
-        if (!getOblivionCombatService()->restorePotionResources(actor, player ? mPlayer.get() : nullptr, *amounts,
+        if (!MWMechanics::combatService(*this)->restorePotionResources(actor, player ? mPlayer.get() : nullptr, *amounts,
                 resolveOblivionPlayerDynamicBaseSettings(mStore)))
             return false;
         adoption.commit();

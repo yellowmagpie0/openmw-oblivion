@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
 #include "oblivionmelee.hpp"
 #include <games/oblivion/mechanics/combatselection.hpp>
@@ -203,7 +204,7 @@ namespace MWMechanics
         MWWorld::World& world, const MWWorld::Ptr& actor, const MWWorld::Ptr& target,
         std::optional<std::int32_t> friendDisposition)
     {
-        auto* combat = world.getOblivionCombatService();
+        auto* combat = MWMechanics::combatService(world);
         if (world.getGameProfile() != ESM::GameProfile::Oblivion || !combat
             || actor.isEmpty() || target.isEmpty() || actor == target
             || (actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4))
@@ -239,7 +240,7 @@ namespace MWMechanics
     {
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
-        auto* combat = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* combat = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         auto* ai = nativeWorld ? packageService(*nativeWorld) : nullptr;
         if (!combat || !ai || actor.isEmpty()
             || (actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4))
@@ -391,7 +392,7 @@ namespace MWMechanics
     {
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
-        auto* combat = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* combat = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         auto* ai = nativeWorld ? packageService(*nativeWorld) : nullptr;
         if (!combat || !ai || actor.isEmpty()
             || (actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4))

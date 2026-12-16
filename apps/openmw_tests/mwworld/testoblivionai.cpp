@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 /*
   Copyright (C) 2026 OpenMW contributors
 
@@ -1264,7 +1265,7 @@ TEST(OblivionActorCarryAbilityTest, AppliesAuthoredStrengthOnceWhenAnExistingNpc
     TestingOpenMW::NativeWorldFixture fixture;
     auto& world = fixture.mWorld;
     auto& store = world.getStore();
-    auto& combat = *world.getOblivionCombatService();
+    auto& combat = *MWMechanics::combatService(world);
     MWClass::Npc::registerSelf();
     MWClass::OblivionNpc::registerSelf();
     world.setupPlayer();

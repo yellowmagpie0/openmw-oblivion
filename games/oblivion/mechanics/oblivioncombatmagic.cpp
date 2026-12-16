@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <components/esm4/loadcont.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
 #include <games/oblivion/world/oblivioncombatdata.hpp>
@@ -116,7 +117,7 @@ namespace MWWorld
         const auto& store = world.getStore();
         const auto* ingredient = store.get<ESM4::Ingredient>().search(item.getCellRef().getRefId());
         const auto* native = dynamic_cast<const World*>(&world);
-        const auto* combat = native ? native->getOblivionCombatService() : nullptr;
+        const auto* combat = native ? MWMechanics::combatService(*native) : nullptr;
         if (!ingredient || !combat) return {};
         const auto skill = combat->getPlayerIntegerValue(19); // Native Alchemy.
         const auto mastery = resolveOblivionFatigueSettings(store).mMastery;
@@ -280,7 +281,7 @@ namespace MWWorld
     OblivionSpellPresentation describeOblivionPlayerSpell(MWBase::World& world, const ESM4::Spell& spell)
     {
         const auto* native = dynamic_cast<const World*>(&world);
-        const auto* combat = native ? native->getOblivionCombatService() : nullptr;
+        const auto* combat = native ? MWMechanics::combatService(*native) : nullptr;
         if (!combat) throw std::logic_error("native spell display requires actor authority");
         std::array<std::int32_t, 6> skills;
         for (std::size_t i = 0; i < skills.size(); ++i)

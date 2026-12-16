@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "rules.hpp"
 #include "obliviondooranimation.hpp"
 
@@ -22,10 +23,10 @@ namespace MWWorld
         const auto owners = mPhysics->actorRagdollOwners();
         if (owners.empty() && mPhysics->looseObjectOwners().empty() && mPhysics->animatedReferenceOwners().empty())
             return;
-        if (!mRuntime->mOblivionCombat)
+        if (!MWMechanics::combatService(*this))
             throw std::logic_error("native physical retention requires combat authority");
         ESM4::RuntimeState state;
-        mRuntime->mOblivionCombat->capture(state);
+        MWMechanics::combatService(*this)->capture(state);
         const auto previous = state.mNativeActorRagdolls;
         const auto player = getPlayerPtr();
         // Capture validates every current asset/body binding before replacing
@@ -44,7 +45,7 @@ namespace MWWorld
         }
         // Publish every loaded projection, including numerically equal signed
         // zero lanes, before releasing any bodies. Other retained actors survive.
-        if (!mRuntime->mOblivionCombat->syncActorRagdolls(updates))
+        if (!MWMechanics::combatService(*this)->syncActorRagdolls(updates))
             throw std::runtime_error("native physical authority changed during scene retention");
         mOblivionLooseWeaponStates = std::move(looseWeapons);
         mOblivionAnimatedReferenceStates = std::move(animatedReferences);

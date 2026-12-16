@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "oblivionranged.hpp"
 
 #include "oblivioncombat.hpp"
@@ -21,7 +22,7 @@ namespace MWMechanics
     {
         auto* native = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
-        auto* service = native ? native->getOblivionCombatService() : nullptr;
+        auto* service = native ? MWMechanics::combatService(*native) : nullptr;
         const bool player = actor == world.getPlayerPtr();
         if (!service || actor.isEmpty() || (!player && actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4))
             throw std::invalid_argument("native bow query requires native actor authority");

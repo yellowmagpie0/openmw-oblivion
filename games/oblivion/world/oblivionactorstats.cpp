@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "oblivionroles.hpp"
 #include "oblivionactorstats.hpp"
 #include "oblivionhealthability.hpp"
@@ -138,7 +139,7 @@ namespace MWWorld
     std::string_view oblivionActorName(const ESM::FormKey& base, std::string_view authoredName)
     {
         const auto* world = dynamic_cast<const World*>(MWBase::Environment::get().getWorldOrNull());
-        const auto* combat = world ? world->getOblivionCombatService() : nullptr;
+        const auto* combat = world ? MWMechanics::combatService(*world) : nullptr;
         const auto* saved = combat ? combat->findActorBase(base) : nullptr;
         return saved && saved->mFullName ? std::string_view(*saved->mFullName) : authoredName;
     }
@@ -167,7 +168,7 @@ namespace MWWorld
         if (!key)
             throw std::runtime_error("Native actor construction lacks a stable base identity");
         const auto* world = dynamic_cast<const World*>(MWBase::Environment::get().getWorldOrNull());
-        const auto* combat = world ? world->getOblivionCombatService() : nullptr;
+        const auto* combat = world ? MWMechanics::combatService(*world) : nullptr;
         const auto* base = combat ? combat->findActorBase(*key) : nullptr;
         const auto* levelOverride = base && base->mLevel ? &*base->mLevel : nullptr;
         std::optional<std::uint16_t> playerLevel;

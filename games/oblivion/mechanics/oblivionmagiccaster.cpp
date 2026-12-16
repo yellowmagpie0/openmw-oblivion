@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "oblivionmagiccaster.hpp"
 
 #include "oblivioncombat.hpp"
@@ -23,7 +24,7 @@ namespace MWMechanics
     {
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
-        auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* service = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         if (!service || actor.isEmpty())
             throw std::invalid_argument("native combat spell power requires a native actor");
         const bool player = actor == world.getPlayerPtr();

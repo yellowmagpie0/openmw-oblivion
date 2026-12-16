@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "actors.hpp"
 
 #include <apps/openmw/mwbase/windowmanager.hpp>
@@ -114,7 +115,7 @@ namespace Oblivion
             static void beforeController(const MWWorld::Ptr& ptr)
             {
                 auto& world = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
-                if (auto* service = world.getOblivionCombatService())
+                if (auto* service = MWMechanics::combatService(world))
                 {
                     const auto actor = ptr == world.getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
                                                                    : ptr.getCellRef().getFormKey();
@@ -132,7 +133,7 @@ namespace Oblivion
                 if (it != index.end())
                     it->second->getCharacterController().cancelCombatInput();
                 if (auto* nativeWorld = dynamic_cast<MWWorld::World*>(world))
-                    if (auto* combat = nativeWorld->getOblivionCombatService())
+                    if (auto* combat = MWMechanics::combatService(*nativeWorld))
                         for (auto& actor : actors)
                         {
                             const auto ptr = actor.getPtr();
@@ -151,7 +152,7 @@ namespace Oblivion
             ActorFrame(MWBase::World& world, float duration, bool aiActive, const std::list<MWMechanics::Actor>& actors)
                 : mWorld(dynamic_cast<MWWorld::World&>(world))
             {
-                if (mWorld.getOblivionCombatService())
+                if (MWMechanics::combatService(mWorld))
                     mSettings.emplace(mWorld.getStore());
                 mWorld.advanceOblivionActorClock(duration);
 
@@ -242,7 +243,7 @@ namespace Oblivion
                         Log(Debug::Error) << "TES4 AI update failed for " << ptr.toString() << ": " << error.what();
                     }
                 }
-                if (auto* combat = mWorld.getOblivionCombatService(); combat
+                if (auto* combat = MWMechanics::combatService(mWorld); combat
                     && combat->clearMeleeAiIntent(ptr.getCellRef().getFormKey()))
                 {
                     // Release intent before importing explicit Lua input.

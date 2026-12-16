@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "oblivionvisualability.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
@@ -137,9 +138,9 @@ namespace MWWorld
         if (oblivionCopiedActorCombatStyle(*reference) != style)
         {
             reference->mCustomState[std::string(OblivionCopiedActorCombatStyleKey)] = style.serialize();
-            const auto* melee = getOblivionCombatService()->findMeleeState(actor);
+            const auto* melee = MWMechanics::combatService(*this)->findMeleeState(actor);
             if (melee && melee->mAiIntent && melee->mAiIntent->mStyle != policy.mStyle)
-                getOblivionCombatService()->clearMeleeAiIntent(actor);
+                MWMechanics::combatService(*this)->clearMeleeAiIntent(actor);
         }
         return true;
     }
@@ -477,7 +478,7 @@ namespace MWWorld
                 }
             }
 
-            if (const auto* values = getOblivionCombatService() ? getOblivionCombatService()->findActorValues(source) : nullptr)
+            if (const auto* values = MWMechanics::combatService(*this) ? MWMechanics::combatService(*this)->findActorValues(source) : nullptr)
             {
                 copiedValues = resolveOblivionInitialNonPlayerValues(
                     mStore, key, placed.mBaseKey, std::uint16_t(level), ESM4::ActorValueProcess::Active);
@@ -485,7 +486,7 @@ namespace MWWorld
                     if (value != 11) // Encumbrance is computed from the copy's own inventory.
                         copiedValues->mValues[value].mBase = values->mValues[value].mBase;
                 copiedValues->mNonPlayerFormHealth
-                    = static_cast<std::int32_t>(getOblivionCombatService()->getScriptActorValue(source, 8, true, false, mStore));
+                    = static_cast<std::int32_t>(MWMechanics::combatService(*this)->getScriptActorValue(source, 8, true, false, mStore));
                 copiedValues->validate();
             }
             saved.mInventory = captureOblivionInventory(anchor);
@@ -529,7 +530,7 @@ namespace MWWorld
         live->mInventory = std::move(inventory);
         live->mCustomState.erase("native.spawn.inventory_pending");
         if (copiedValues)
-            getOblivionCombatService()->publishNonPlayerValues(actor, std::move(*copiedValues));
+            MWMechanics::combatService(*this)->publishNonPlayerValues(actor, std::move(*copiedValues));
         mWorldScene->addObjectToScene(actor);
         if (MWWorld::scriptHost(*this))
             MWWorld::scriptHost(*this)->dispatchObjectEvent(actor, "onload");

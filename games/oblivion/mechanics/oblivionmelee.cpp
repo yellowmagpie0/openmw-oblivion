@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
 #include "oblivionmelee.hpp"
 
@@ -92,7 +93,7 @@ namespace MWMechanics
         MWBase::World& world, const MWWorld::Ptr& actor, const MWWorld::Ptr& removed)
     {
         auto* nativeWorld = dynamic_cast<MWWorld::World*>(&world);
-        auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* service = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         if (!service || actor.isEmpty() || actor == world.getPlayerPtr()
             || actor.getType() != ESM::REC_NPC_4) return {};
         const auto key = actor.getCellRef().getFormKey();
@@ -108,7 +109,7 @@ namespace MWMechanics
     {
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
-        auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* service = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         if (!service || actor.isEmpty())
             throw std::invalid_argument("native action query requires a native actor");
         const bool player = actor == world.getPlayerPtr();
@@ -134,7 +135,7 @@ namespace MWMechanics
         if (world.getGameProfile() != ESM::GameProfile::Oblivion || actor.isEmpty())
             throw std::invalid_argument("native inventory weight requires a native actor");
         auto* nativeWorld = dynamic_cast<MWWorld::World*>(&world);
-        auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* service = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         const bool player = actor == world.getPlayerPtr();
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
         const bool hasValues = service && service->findActorValues(key);
@@ -169,7 +170,7 @@ namespace MWMechanics
     {
         float weight = oblivionInventoryWeight(world, actor);
         const auto* nativeWorld = dynamic_cast<const MWWorld::World*>(&world);
-        const auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        const auto* service = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         const auto* values = service ? service->findActorValues(actor.getCellRef().getFormKey()) : nullptr;
         if (values && values->mPassiveAbilities)
             for (const auto& ability : *values->mPassiveAbilities)
@@ -183,7 +184,7 @@ namespace MWMechanics
     {
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
-        auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* service = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         if (!service || actor.isEmpty())
             throw std::invalid_argument("native armor query requires a native actor");
         const bool player = actor == world.getPlayerPtr();

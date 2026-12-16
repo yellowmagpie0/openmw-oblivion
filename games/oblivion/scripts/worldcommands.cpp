@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <components/esm3/loadmgef.hpp>
 #include <components/esm4/loadachr.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
@@ -50,17 +51,17 @@ namespace MWWorld
     std::optional<double> World::getOblivionScriptKnockedState(const ESM::FormKey& actor) const
     {
         const auto key = ESM4::runtimeReferenceKey(actor);
-        if (!getOblivionCombatService() || !getOblivionCombatService()->findActorValues(key))
+        if (!MWMechanics::combatService(*this) || !MWMechanics::combatService(*this)->findActorValues(key))
             return std::nullopt;
-        return ESM4::nativeScriptKnockedState(getOblivionCombatService()->getProcessKnockedState(key)) ? 1.0 : 0.0;
+        return ESM4::nativeScriptKnockedState(MWMechanics::combatService(*this)->getProcessKnockedState(key)) ? 1.0 : 0.0;
     }
 
     bool World::setOblivionPlayerCrimeLevel(int amount)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !getOblivionCombatService() || getPlayerPtr().isEmpty()
-            || !getOblivionCombatService()->findActorValues(ESM::FormKey::dynamic("player", 1)))
+        if (mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(*this) || getPlayerPtr().isEmpty()
+            || !MWMechanics::combatService(*this)->findActorValues(ESM::FormKey::dynamic("player", 1)))
             return false;
-        getOblivionCombatService()->setPlayerCrimeLevel(getPlayer(), amount,
+        MWMechanics::combatService(*this)->setPlayerCrimeLevel(getPlayer(), amount,
             resolveOblivionPlayerDynamicBaseSettings(mStore));
         return true;
     }
@@ -69,7 +70,7 @@ namespace MWWorld
         std::uint8_t value, bool base)
     {
         const auto key = ESM4::runtimeReferenceKey(actor);
-        if (!getOblivionCombatService() || !getOblivionCombatService()->findActorValues(key))
+        if (!MWMechanics::combatService(*this) || !MWMechanics::combatService(*this)->findActorValues(key))
             return std::nullopt;
         Ptr resident;
         if (key == ESM::FormKey::dynamic("player", 1))
@@ -110,7 +111,7 @@ namespace MWWorld
             && resident.getClass().getCreatureStats(resident).getMagicEffects()
                 .getOrDefault(ESM::MagicEffect::Invisibility).getMagnitude() > 0.f)
             return 1.0;
-        const double native = getOblivionCombatService()->getScriptActorValue(key, value, base, disabled, mStore);
+        const double native = MWMechanics::combatService(*this)->getScriptActorValue(key, value, base, disabled, mStore);
         if (value == 55 && !base && !disabled && key == ESM::FormKey::dynamic("player", 1))
             return native + oblivionPotionWaterBreathing(resident);
         return native;
@@ -151,18 +152,18 @@ namespace MWWorld
 
     std::optional<std::int32_t> World::getOblivionPlayerInfamy() const
     {
-        if (getOblivionCombatService())
-            if (const auto reputation = getOblivionCombatService()->playerReputation())
+        if (MWMechanics::combatService(*this))
+            if (const auto reputation = MWMechanics::combatService(*this)->playerReputation())
                 return reputation->mInfamy;
         return std::nullopt;
     }
 
     bool World::modifyOblivionPlayerInfamy(std::int32_t delta)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !getOblivionCombatService() || !mPlayer || getPlayerPtr().isEmpty()
-            || !getOblivionCombatService()->findActorValues(ESM::FormKey::dynamic("player", 1)))
+        if (mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(*this) || !mPlayer || getPlayerPtr().isEmpty()
+            || !MWMechanics::combatService(*this)->findActorValues(ESM::FormKey::dynamic("player", 1)))
             return false;
-        const auto owned = getOblivionCombatService()->playerReputation();
+        const auto owned = MWMechanics::combatService(*this)->playerReputation();
         const auto reputation = owned ? *owned : legacyPlayerReputation(getPlayerPtr(), activeSnapshot());
         auto legacy = activeSnapshot() ? activeSnapshot()->mPlayer.mActorValues : decltype(ESM4::RuntimePlayerState::mActorValues){};
         if (const auto found = legacy.find("infamy"); found != legacy.end())
@@ -171,7 +172,7 @@ namespace MWWorld
             legacy.erase(found);
         }
         const auto updated = ESM4::modifyPlayerInfamy(reputation, delta);
-        getOblivionCombatService()->publishPlayerReputation(*mPlayer, updated,
+        MWMechanics::combatService(*this)->publishPlayerReputation(*mPlayer, updated,
             resolveOblivionPlayerDynamicBaseSettings(mStore));
         if (activeSnapshot())
             activeSnapshot()->mPlayer.mActorValues.swap(legacy);
@@ -181,10 +182,10 @@ namespace MWWorld
 
     bool World::modifyOblivionPlayerFame(std::int32_t delta)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !getOblivionCombatService() || !mPlayer || getPlayerPtr().isEmpty()
-            || !getOblivionCombatService()->findActorValues(ESM::FormKey::dynamic("player", 1)))
+        if (mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(*this) || !mPlayer || getPlayerPtr().isEmpty()
+            || !MWMechanics::combatService(*this)->findActorValues(ESM::FormKey::dynamic("player", 1)))
             return false;
-        const auto owned = getOblivionCombatService()->playerReputation();
+        const auto owned = MWMechanics::combatService(*this)->playerReputation();
         const auto reputation = owned ? *owned : legacyPlayerReputation(getPlayerPtr(), activeSnapshot());
         auto legacy = activeSnapshot() ? activeSnapshot()->mPlayer.mActorValues : decltype(ESM4::RuntimePlayerState::mActorValues){};
         if (const auto found = legacy.find("infamy"); found != legacy.end())
@@ -193,7 +194,7 @@ namespace MWWorld
             legacy.erase(found);
         }
         const auto updated = ESM4::modifyPlayerFame(reputation, delta);
-        getOblivionCombatService()->publishPlayerReputation(*mPlayer, updated,
+        MWMechanics::combatService(*this)->publishPlayerReputation(*mPlayer, updated,
             resolveOblivionPlayerDynamicBaseSettings(mStore));
         if (activeSnapshot())
             activeSnapshot()->mPlayer.mActorValues.swap(legacy);
@@ -203,12 +204,12 @@ namespace MWWorld
 
     bool World::requestOblivionReputation(const Ptr& actor, int amount)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !getOblivionCombatService() || !mPlayer
-            || actor.isEmpty() || !getOblivionCombatService()->findActorValues(ESM::FormKey::dynamic("player", 1)))
+        if (mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(*this) || !mPlayer
+            || actor.isEmpty() || !MWMechanics::combatService(*this)->findActorValues(ESM::FormKey::dynamic("player", 1)))
             return false;
         if (actor != getPlayerPtr())
             throw std::invalid_argument("native nonplayer Fame has no writable reference counter");
-        const auto owned = getOblivionCombatService()->playerReputation();
+        const auto owned = MWMechanics::combatService(*this)->playerReputation();
         auto reputation = owned ? *owned : legacyPlayerReputation(actor, activeSnapshot());
         const auto oldFame = reputation.mFame;
         reputation.mFame = amount;
@@ -218,7 +219,7 @@ namespace MWWorld
             legacy.try_emplace("legacy.infamy", found->second);
             legacy.erase(found);
         }
-        getOblivionCombatService()->publishPlayerReputation(*mPlayer, reputation,
+        MWMechanics::combatService(*this)->publishPlayerReputation(*mPlayer, reputation,
             resolveOblivionPlayerDynamicBaseSettings(mStore));
         if (activeSnapshot())
             activeSnapshot()->mPlayer.mActorValues.swap(legacy);
@@ -229,16 +230,16 @@ namespace MWWorld
     std::optional<bool> World::getOblivionVampire(const ESM::FormKey& actor) const
     {
         const auto key = ESM4::runtimeReferenceKey(actor);
-        if (!getOblivionCombatService())
+        if (!MWMechanics::combatService(*this))
             return std::nullopt;
-        const auto* values = getOblivionCombatService()->findActorValues(key);
+        const auto* values = MWMechanics::combatService(*this)->findActorValues(key);
         if (!values)
             return std::nullopt;
         // Native 4F4830 -> 5E04C0 uses the signed integer AV69 getter even
         // for disabled actors. Its strictly-positive test differs from PARA.
         return values->mOwner == ESM4::ActorValueOwner::Player
-            ? getOblivionCombatService()->getPlayerIntegerValue(69) > 0
-            : getOblivionCombatService()->getNonPlayerIntegerValue(key, 69, mStore) > 0;
+            ? MWMechanics::combatService(*this)->getPlayerIntegerValue(69) > 0
+            : MWMechanics::combatService(*this)->getNonPlayerIntegerValue(key, 69, mStore) > 0;
     }
 
     std::optional<bool> World::isOblivionCombatTarget(const ESM::FormKey& actor, const ESM::FormKey& target) const
@@ -262,7 +263,7 @@ namespace MWWorld
 
     bool World::executeOblivionStartCombat(const Ptr& actor, const Ptr& opponent)
     {
-        if (!getOblivionCombatService()) return false;
+        if (!MWMechanics::combatService(*this)) return false;
         if (mRetainedSimulation && !mRetainedSimulation->mDetached)
             throw std::logic_error("Outgoing World simulation is frozen before detachment");
         const auto keyOf = [&](const Ptr& ptr) {
@@ -271,8 +272,8 @@ namespace MWWorld
                 throw std::invalid_argument("native StartCombat requires resident actor references");
             const auto key = ptr == getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
                 : ESM4::runtimeReferenceKey(ptr.getCellRef().getFormKey());
-            const auto* values = getOblivionCombatService()->findActorValues(key);
-            const auto* life = getOblivionCombatService()->findActorLife(key);
+            const auto* values = MWMechanics::combatService(*this)->findActorValues(key);
+            const auto* life = MWMechanics::combatService(*this)->findActorLife(key);
             if (!values || !life || values->mBase != life->mBase)
                 throw std::invalid_argument("native StartCombat requires initialized actor processes");
             return key;
@@ -281,8 +282,8 @@ namespace MWWorld
         // The native command checks +198(false) on both actors before invoking
         // the process. Self rejection is later: an existing visible controller
         // still admits the script's spell-selection tail after that rejection.
-        if (getOblivionCombatService()->findActorLife(owner)->mPhase != ESM4::ActorLifePhase::Alive
-            || getOblivionCombatService()->findActorLife(target)->mPhase != ESM4::ActorLifePhase::Alive)
+        if (MWMechanics::combatService(*this)->findActorLife(owner)->mPhase != ESM4::ActorLifePhase::Alive
+            || MWMechanics::combatService(*this)->findActorLife(target)->mPhase != ESM4::ActorLifePhase::Alive)
             return true;
         const bool player = actor == getPlayerPtr();
         const bool current = hasOblivionCombatController(owner).value_or(false);
@@ -296,8 +297,8 @@ namespace MWWorld
             if (actor.getType() == ESM::REC_CREA4 && MWMechanics::packageService(*this))
                 if (const auto* ai = MWMechanics::packageService(*this)->state(actor); ai && !ai->mRider.isNull())
                     admitted = false; // Creature+388 reads its actual rider pointer.
-            const auto speed = player ? getOblivionCombatService()->getPlayerIntegerValue(4)
-                                      : getOblivionCombatService()->getNonPlayerIntegerValue(actor, 4);
+            const auto speed = player ? MWMechanics::combatService(*this)->getPlayerIntegerValue(4)
+                                      : MWMechanics::combatService(*this)->getNonPlayerIntegerValue(actor, 4);
             if (admitted && speed == 0)
             {
                 const auto settings = [&] {
@@ -362,8 +363,8 @@ namespace MWWorld
             std::vector<ESM4::CombatControllerTarget>(targets.entries().begin(), targets.entries().end()));
         // Finish all allocations before publishing. Keep the combat service's
         // address and any active contact-continuation leases intact.
-        if (!player && admitted && !existing) getOblivionCombatService()->engage(owner, target);
-        if (player || (!current && actor.getType() == ESM::REC_NPC_4)) getOblivionCombatService()->drawNativeRandom();
+        if (!player && admitted && !existing) MWMechanics::combatService(*this)->engage(owner, target);
+        if (player || (!current && actor.getType() == ESM::REC_NPC_4)) MWMechanics::combatService(*this)->drawNativeRandom();
         // Script tail 5148E2 queries the visible +330 controller, so hidden
         // Player packages skip it. In the current no-active-magic-item domain,
         // both CHML and INVI selections execute 5E91E0. Each consumes a random
@@ -373,8 +374,8 @@ namespace MWWorld
         // these draws do not stand in for those unimplemented consequences.
         if (!player)
         {
-            getOblivionCombatService()->drawNativeRandom();
-            getOblivionCombatService()->drawNativeRandom();
+            MWMechanics::combatService(*this)->drawNativeRandom();
+            MWMechanics::combatService(*this)->drawNativeRandom();
         }
         if (initial) mRuntime->mActive.swap(initial);
         activeSnapshot()->mCombatControllers.swap(controllers);
@@ -391,32 +392,32 @@ namespace MWWorld
 
     bool World::executeOblivionStopCombat(const Ptr& actor)
     {
-        if (!getOblivionCombatService()) return false;
+        if (!MWMechanics::combatService(*this)) return false;
         if (mRetainedSimulation && !mRetainedSimulation->mDetached)
             throw std::logic_error("Outgoing World simulation is frozen before detachment");
         const auto key = actor == getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
             : actor.isEmpty() ? ESM::FormKey{} : ESM4::runtimeReferenceKey(actor.getCellRef().getFormKey());
         if (!hasOblivionCombatController(key).value_or(false)) return true;
-        const auto* life = getOblivionCombatService()->findActorLife(key);
+        const auto* life = MWMechanics::combatService(*this)->findActorLife(key);
         if (!life) throw std::invalid_argument("native StopCombat requires initialized life authority");
         auto controllers = activeSnapshot()->mCombatControllers;
         if (life->mPhase == ESM4::ActorLifePhase::Alive) controllers.erase(key);
         else controllers.at(key).clear(); // Direct native stop retains a nonliving actor's empty baseC.
-        getOblivionCombatService()->stopCombat(key);
-        getOblivionCombatService()->cancelActorActions(key);
+        MWMechanics::combatService(*this)->stopCombat(key);
+        MWMechanics::combatService(*this)->cancelActorActions(key);
         activeSnapshot()->mCombatControllers.swap(controllers);
         return true;
     }
 
     bool World::executeOblivionStopCombatAlarmOnActor(const Ptr& actor)
     {
-        if (!getOblivionCombatService() || actor.isEmpty()) return false;
+        if (!MWMechanics::combatService(*this) || actor.isEmpty()) return false;
         if (mRetainedSimulation && !mRetainedSimulation->mDetached)
             throw std::logic_error("Outgoing World simulation is frozen before detachment");
         const auto player = ESM::FormKey::dynamic("player", 1);
         const auto subject = actor == getPlayerPtr() ? player
             : ESM4::runtimeReferenceKey(actor.getCellRef().getFormKey());
-        if (!getOblivionCombatService()->findActorValues(subject) || !getOblivionCombatService()->findActorLife(subject))
+        if (!MWMechanics::combatService(*this)->findActorValues(subject) || !MWMechanics::combatService(*this)->findActorLife(subject))
             throw std::invalid_argument("native combat alarm stop requires initialized actor");
         if (!activeSnapshot()) return true;
         auto controllers = activeSnapshot()->mCombatControllers;
@@ -430,8 +431,8 @@ namespace MWWorld
         {
             const auto owner = it->first;
             if (owner == player) { ++it; continue; }
-            const auto* values = getOblivionCombatService()->findActorValues(owner);
-            const auto* life = getOblivionCombatService()->findActorLife(owner);
+            const auto* values = MWMechanics::combatService(*this)->findActorValues(owner);
+            const auto* life = MWMechanics::combatService(*this)->findActorLife(owner);
             if (!values || !life) throw std::logic_error("combat controller has no actor authority");
             const bool full = owner == subject || values->mProcess == ESM4::ActorValueProcess::Low;
             const auto count = it->second.size();
@@ -452,11 +453,11 @@ namespace MWWorld
         activeSnapshot()->mCombatControllers.swap(controllers);
         for (const auto& owner : cancelled)
         {
-            getOblivionCombatService()->cancelActorActions(owner);
-            getOblivionCombatService()->clearMeleeAiIntent(owner);
+            MWMechanics::combatService(*this)->cancelActorActions(owner);
+            MWMechanics::combatService(*this)->clearMeleeAiIntent(owner);
         }
-        for (const auto& owner : stopped) getOblivionCombatService()->stopCombat(owner);
-        getOblivionCombatService()->stopCombat(subject);
+        for (const auto& owner : stopped) MWMechanics::combatService(*this)->stopCombat(owner);
+        MWMechanics::combatService(*this)->stopCombat(subject);
         return true;
     }
 
@@ -483,7 +484,7 @@ namespace MWWorld
 
     bool World::setOblivionFactionRank(const ESM::FormKey& actor, const ESM::FormKey& faction, std::int32_t rank)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !getOblivionCombatService()) return false;
+        if (mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(*this)) return false;
         if (mRetainedSimulation && !mRetainedSimulation->mDetached)
             throw std::logic_error("Outgoing World simulation is frozen before detachment");
         const auto base = getOblivionReferenceBaseKey(actor);
@@ -513,35 +514,35 @@ namespace MWWorld
                     setOblivionSpawnFactions(reference, replacement);
                     return true;
                 }
-        getOblivionCombatService()->setBaseFactions(*base,
+        MWMechanics::combatService(*this)->setBaseFactions(*base,
             creature ? ESM4::ActorBaseKind::Creature : ESM4::ActorBaseKind::Npc, std::move(replacement));
         return true;
     }
 
     bool World::setOblivionEssential(const ESM::FormKey& base, bool essential)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !getOblivionCombatService() || !base.isContent()) return false;
+        if (mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(*this) || !base.isContent()) return false;
         if (mRetainedSimulation && !mRetainedSimulation->mDetached)
             throw std::logic_error("Outgoing World simulation is frozen before detachment");
         const auto* npc = mStore.get<ESM4::Npc>().searchStatic(base);
         const auto* creature = mStore.get<ESM4::Creature>().searchStatic(base);
         if ((!npc && !creature) || (npc && (npc->mFlags & ESM4::Rec_Deleted))
             || (creature && (creature->mFlags & ESM4::Rec_Deleted))) return false;
-        getOblivionCombatService()->setBaseEssential(base,
+        MWMechanics::combatService(*this)->setBaseEssential(base,
             creature ? ESM4::ActorBaseKind::Creature : ESM4::ActorBaseKind::Npc, essential);
         return true;
     }
 
     bool World::setOblivionAlerted(const ESM::FormKey& actor, std::int32_t value)
     {
-        return mGameProfile == ESM::GameProfile::Oblivion && getOblivionCombatService()
-            && getOblivionCombatService()->setProcessAlerted(ESM4::runtimeReferenceKey(actor), value > 0);
+        return mGameProfile == ESM::GameProfile::Oblivion && MWMechanics::combatService(*this)
+            && MWMechanics::combatService(*this)->setProcessAlerted(ESM4::runtimeReferenceKey(actor), value > 0);
     }
 
     bool World::getOblivionAlerted(const ESM::FormKey& actor) const
     {
-        return mGameProfile == ESM::GameProfile::Oblivion && getOblivionCombatService()
-            && getOblivionCombatService()->getProcessAlerted(ESM4::runtimeReferenceKey(actor));
+        return mGameProfile == ESM::GameProfile::Oblivion && MWMechanics::combatService(*this)
+            && MWMechanics::combatService(*this)->getProcessAlerted(ESM4::runtimeReferenceKey(actor));
     }
 
     bool World::setOblivionFactionReaction(
@@ -573,7 +574,7 @@ namespace MWWorld
     std::optional<std::int32_t> World::modifyOblivionDispositionImpl(
         const ESM::FormKey& actor, const ESM::FormKey& target, float delta, bool scriptResult)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !getOblivionCombatService()) return std::nullopt;
+        if (mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(*this)) return std::nullopt;
         if (!std::isfinite(delta)) throw std::invalid_argument("nonfinite native disposition delta");
         const auto source = ESM4::runtimeReferenceKey(actor);
         const auto destination = ESM4::runtimeReferenceKey(target);
@@ -581,7 +582,7 @@ namespace MWWorld
         {
             const auto base = getOblivionReferenceBaseKey(key);
             if (!base || (!mStore.search<ESM4::Npc>(*base) && !mStore.search<ESM4::Creature>(*base))) return 0;
-            if (!getOblivionCombatService()->findActorValues(key)) return std::nullopt;
+            if (!MWMechanics::combatService(*this)->findActorValues(key)) return std::nullopt;
         }
         std::optional<std::int32_t> prior;
         if (activeSnapshot())
@@ -593,7 +594,7 @@ namespace MWWorld
         if (!current) return std::nullopt;
         const auto modifier = ESM4::modifyDispositionModifierFloat(prior, *current, delta,
             ESM4::ActorValueConversionMode::Sse);
-        const auto cached = scriptResult ? getOblivionCombatService()->cachedScriptDisposition(source, destination) : std::nullopt;
+        const auto cached = scriptResult ? MWMechanics::combatService(*this)->cachedScriptDisposition(source, destination) : std::nullopt;
         const auto next = cached ? cached : getOblivionDispositionWithModifier(source, destination, modifier);
         if (!next) return std::nullopt;
         const auto result = *next;
@@ -601,7 +602,7 @@ namespace MWWorld
         {
             // Prepare the cache before publishing the nonthrowing scalar update.
             auto& entry = activeSnapshot()->mDispositionModifiers.at({source, destination});
-            if (scriptResult && !cached) getOblivionCombatService()->cacheScriptDisposition(source, destination, result);
+            if (scriptResult && !cached) MWMechanics::combatService(*this)->cacheScriptDisposition(source, destination, result);
             entry = modifier;
             return result;
         }
@@ -613,7 +614,7 @@ namespace MWWorld
         prepared->mDispositionModifiers.insert_or_assign({source, destination}, modifier);
         // Allocate the new cache pair before the no-throw authority swap.
         // A failed preparation cannot publish only part of the command.
-        if (scriptResult && !cached) getOblivionCombatService()->cacheScriptDisposition(source, destination, result);
+        if (scriptResult && !cached) MWMechanics::combatService(*this)->cacheScriptDisposition(source, destination, result);
         mRuntime->mActive.swap(prepared);
         return result;
     }
@@ -621,7 +622,7 @@ namespace MWWorld
     std::optional<std::int32_t> World::getOblivionScriptDisposition(
         const ESM::FormKey& actor, const ESM::FormKey& target)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !getOblivionCombatService()) return std::nullopt;
+        if (mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(*this)) return std::nullopt;
         const auto source = ESM4::runtimeReferenceKey(actor);
         const auto destination = ESM4::runtimeReferenceKey(target);
         // 4F4E20 tests both reference/actor identities before consulting its
@@ -631,10 +632,10 @@ namespace MWWorld
             const auto base = getOblivionReferenceBaseKey(key);
             if (!base || (!mStore.search<ESM4::Npc>(*base) && !mStore.search<ESM4::Creature>(*base))) return 0;
         }
-        if (getOblivionCombatService())
-            if (const auto value = getOblivionCombatService()->cachedScriptDisposition(source, destination)) return value;
+        if (MWMechanics::combatService(*this))
+            if (const auto value = MWMechanics::combatService(*this)->cachedScriptDisposition(source, destination)) return value;
         const auto value = getOblivionDisposition(source, destination);
-        if (value) getOblivionCombatService()->cacheScriptDisposition(source, destination, *value);
+        if (value) MWMechanics::combatService(*this)->cacheScriptDisposition(source, destination, *value);
         return value;
     }
 
@@ -662,12 +663,12 @@ namespace MWWorld
 
     bool World::activateOblivionActor(const Ptr& actor)
     {
-        if (!getOblivionCombatService() || actor.isEmpty())
+        if (!MWMechanics::combatService(*this) || actor.isEmpty())
             return false;
         if (actor == getPlayerPtr())
         {
             const auto key = ESM::FormKey::dynamic("player", 1);
-            if (getOblivionCombatService()->findActorValues(key) || activeSnapshot())
+            if (MWMechanics::combatService(*this)->findActorValues(key) || activeSnapshot())
                 return initializeOblivionPlayerActor();
             const auto* record = actor.get<ESM::NPC>()->mBase;
             if (!record)
@@ -679,12 +680,12 @@ namespace MWWorld
 
     bool World::pushOblivionActorAway(const Ptr& source, const Ptr& actor, std::int32_t magnitude)
     {
-        if (!getOblivionCombatService() || source.isEmpty() || actor.isEmpty() || !source.getClass().isActor()
+        if (!MWMechanics::combatService(*this) || source.isEmpty() || actor.isEmpty() || !source.getClass().isActor()
             || !actor.getClass().isActor())
             return false;
         const bool player = actor == getPlayerPtr();
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        auto& combat = *getOblivionCombatService();
+        auto& combat = *MWMechanics::combatService(*this);
         const auto* values = combat.findActorValues(key);
         const auto* life = combat.findActorLife(key);
         auto* animation = getAnimation(actor);
@@ -751,22 +752,22 @@ namespace MWWorld
 
     bool World::killOblivionActor(const Ptr& actor, const ESM::FormKey& killer)
     {
-        if (!getOblivionCombatService() || actor.isEmpty())
+        if (!MWMechanics::combatService(*this) || actor.isEmpty())
             return false;
         const bool player = actor == getPlayerPtr();
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        if (!getOblivionCombatService()->findActorValues(key))
+        if (!MWMechanics::combatService(*this)->findActorValues(key))
             return false;
         const bool essential = actor.getClass().isEssential(actor);
         const auto settings = essential
             ? resolveOblivionEssentialRecoverySettings(mStore) : ESM4::EssentialRecoverySettings{};
-        auto adoption = getOblivionCombatService()->guardLifeAdoption(actor, player ? mPlayer.get() : nullptr);
+        auto adoption = MWMechanics::combatService(*this)->guardLifeAdoption(actor, player ? mPlayer.get() : nullptr);
         auto* reference = adoptOblivionActorLife(actor);
         const auto deadMarker = findLegacyDeathMarker(reference);
         if (player)
-            getOblivionCombatService()->killPlayer(*mPlayer, killer, essential, settings, getGodModeState());
+            MWMechanics::combatService(*this)->killPlayer(*mPlayer, killer, essential, settings, getGodModeState());
         else
-            getOblivionCombatService()->killNonPlayer(actor, killer, essential, settings);
+            MWMechanics::combatService(*this)->killNonPlayer(actor, killer, essential, settings);
         if (deadMarker)
             reference->mCustomState.erase(*deadMarker);
         adoption.commit();
@@ -775,11 +776,11 @@ namespace MWWorld
 
     bool World::resurrectOblivionActor(const Ptr& actor, bool preserveState)
     {
-        if (!getOblivionCombatService() || actor.isEmpty())
+        if (!MWMechanics::combatService(*this) || actor.isEmpty())
             return false;
         const auto key = actor.getCellRef().getFormKey();
-        const auto* values = getOblivionCombatService()->findActorValues(key);
-        const auto* life = getOblivionCombatService()->findActorLife(key);
+        const auto* values = MWMechanics::combatService(*this)->findActorValues(key);
+        const auto* life = MWMechanics::combatService(*this)->findActorLife(key);
         if (!values || !life)
             return false;
         if (actor == getPlayerPtr())
@@ -795,7 +796,7 @@ namespace MWWorld
             const auto settings = essential
                 ? resolveOblivionEssentialRecoverySettings(mStore) : ESM4::EssentialRecoverySettings{};
             auto* reference = adoptOblivionActorLife(actor);
-            getOblivionCombatService()->reviveNonPlayerPreservingState(actor, essential, settings);
+            MWMechanics::combatService(*this)->reviveNonPlayerPreservingState(actor, essential, settings);
             // The dead actor's directed controller can outlive its melee engagement in a saved game.
             if (wasDead)
             {
@@ -803,7 +804,7 @@ namespace MWWorld
                 if (MWMechanics::packageService(*this))
                     MWMechanics::packageService(*this)->clearCombatRoute(actor);
             }
-            getOblivionCombatService()->setProcessKnockedState(key, 3); // Continue through the existing GetUp controller.
+            MWMechanics::combatService(*this)->setProcessKnockedState(key, 3); // Continue through the existing GetUp controller.
             if (reference)
                 reference->mCustomState.erase("obscript.dead");
             return true;
@@ -840,9 +841,9 @@ namespace MWWorld
         // Remove/capture the old scene before discarding its authoritative pose.
         // Ordinary cell loading will create fresh animation/physics if inactive.
         if (attached) mWorldScene->removeObjectFromScene(actor);
-        auto adoption = getOblivionCombatService()->guardLifeAdoption(actor, nullptr);
+        auto adoption = MWMechanics::combatService(*this)->guardLifeAdoption(actor, nullptr);
         auto* reference = adoptOblivionActorLife(actor);
-        getOblivionCombatService()->resetNonPlayerForResurrection(actor);
+        MWMechanics::combatService(*this)->resetNonPlayerForResurrection(actor);
         registry.commit();
         target.swapPreparedContents(*contents);
         getPrng() = random;
@@ -859,12 +860,12 @@ namespace MWWorld
     bool World::executeOblivionActorValueCommand(const ESM::FormKey& actor, std::uint8_t value,
         ESM4::ActorValueCommand command, ESM4::ActorValueCommandSource source, std::int32_t requested)
     {
-        if (!getOblivionCombatService())
+        if (!MWMechanics::combatService(*this))
             return false;
         const auto key = ESM4::runtimeReferenceKey(actor);
         if (key == ESM::FormKey::dynamic("player", 1))
             return executeOblivionActorValueCommand(getPlayerPtr(), value, command, source, requested);
-        const auto* values = getOblivionCombatService()->findActorValues(key);
+        const auto* values = MWMechanics::combatService(*this)->findActorValues(key);
         if (!values)
             return false;
         std::vector<Ptr> residents;
@@ -875,11 +876,11 @@ namespace MWWorld
             if (ptr.getCellRef().getFormKey() == key)
                 return executeOblivionActorValueCommand(ptr, value, command, source, requested);
             if (command == ESM4::ActorValueCommand::Set)
-                if (const auto* native = getOblivionCombatService()->findActorValues(ptr.getCellRef().getFormKey());
+                if (const auto* native = MWMechanics::combatService(*this)->findActorValues(ptr.getCellRef().getFormKey());
                     native && native->mBase == values->mBase)
                     residents.push_back(ptr);
         }
-        if (!getOblivionCombatService()->findActorLife(key))
+        if (!MWMechanics::combatService(*this)->findActorLife(key))
             throw std::invalid_argument("unloaded native command requires initialized lifecycle");
         const auto* npc = mStore.search<ESM4::Npc>(values->mBase);
         const auto* creature = mStore.search<ESM4::Creature>(values->mBase);
@@ -889,7 +890,7 @@ namespace MWWorld
                                   : (creature->mBaseConfig.tes4.flags & ESM4::Creature::TES4_Essential) != 0;
         const auto recovery = value == 8 && essential
             ? resolveOblivionEssentialRecoverySettings(mStore) : ESM4::EssentialRecoverySettings{};
-        getOblivionCombatService()->executeUnloadedValueCommand(key, mStore, value, command, source, requested,
+        MWMechanics::combatService(*this)->executeUnloadedValueCommand(key, mStore, value, command, source, requested,
             {false, npc != nullptr}, residents, essential, recovery);
         if (activeSnapshot())
             for (auto& reference : activeSnapshot()->mReferences)
@@ -903,11 +904,11 @@ namespace MWWorld
 
     bool World::requestOblivionResourceCurrent(const Ptr& actor, std::uint8_t value, float requested)
     {
-        if (!getOblivionCombatService() || actor.isEmpty())
+        if (!MWMechanics::combatService(*this) || actor.isEmpty())
             return false;
         const bool player = actor == getPlayerPtr();
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        if (!getOblivionCombatService()->findActorValues(key))
+        if (!MWMechanics::combatService(*this)->findActorValues(key))
             return false;
         if (value < 8 || value > 10 || !std::isfinite(requested))
             throw std::invalid_argument("native resource request requires a finite Health/Magicka/Fatigue value");
@@ -915,14 +916,14 @@ namespace MWWorld
         const bool essential = actor.getClass().isEssential(actor);
         const auto recovery = value == 8 && essential
             ? resolveOblivionEssentialRecoverySettings(mStore) : ESM4::EssentialRecoverySettings{};
-        auto adoption = getOblivionCombatService()->guardLifeAdoption(actor, player ? mPlayer.get() : nullptr);
+        auto adoption = MWMechanics::combatService(*this)->guardLifeAdoption(actor, player ? mPlayer.get() : nullptr);
         auto* reference = adoptOblivionActorLife(actor);
         const auto deadMarker = findLegacyDeathMarker(reference);
         if (player)
-            getOblivionCombatService()->requestPlayerResourceCurrent(*mPlayer, value, requested, getGodModeState(),
+            MWMechanics::combatService(*this)->requestPlayerResourceCurrent(*mPlayer, value, requested, getGodModeState(),
                 essential, recovery, settings);
         else
-            getOblivionCombatService()->requestNonPlayerResourceCurrent(actor, value, requested,
+            MWMechanics::combatService(*this)->requestNonPlayerResourceCurrent(actor, value, requested,
                 {false, MWMechanics::OblivionCombatService::canSpendFatigue(actor)}, essential, recovery);
         if (deadMarker)
             reference->mCustomState.erase(*deadMarker);
@@ -932,30 +933,30 @@ namespace MWWorld
 
     bool World::requestOblivionStatModifier(const Ptr& actor, std::uint8_t value, bool damage, float requested)
     {
-        if (!getOblivionCombatService() || actor.isEmpty())
+        if (!MWMechanics::combatService(*this) || actor.isEmpty())
             return false;
         const bool player = actor == getPlayerPtr();
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        if (!getOblivionCombatService()->findActorValues(key))
+        if (!MWMechanics::combatService(*this)->findActorValues(key))
             return false;
         const auto modifier = damage ? ESM4::ActorValueModifier::Damage : ESM4::ActorValueModifier::Maximum;
         // Lua damage is a positive debit; the native Damage channel is signed.
         const float target = damage ? -requested : requested;
         if (player)
-            getOblivionCombatService()->requestPlayerStatModifier(*mPlayer, value, modifier, target,
+            MWMechanics::combatService(*this)->requestPlayerStatModifier(*mPlayer, value, modifier, target,
                 resolveOblivionPlayerDynamicBaseSettings(mStore));
         else
-            getOblivionCombatService()->requestNonPlayerStatModifier(actor, value, modifier, target);
+            MWMechanics::combatService(*this)->requestNonPlayerStatModifier(actor, value, modifier, target);
         return true;
     }
 
     bool World::requestOblivionStatBase(const Ptr& actor, std::uint8_t value, float requested)
     {
-        if (!getOblivionCombatService() || actor.isEmpty())
+        if (!MWMechanics::combatService(*this) || actor.isEmpty())
             return false;
         const auto key = actor == getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
                                                 : actor.getCellRef().getFormKey();
-        if (!getOblivionCombatService()->findActorValues(key))
+        if (!MWMechanics::combatService(*this)->findActorValues(key))
             return false;
         // The native CRT selects SSE conversion when CPU and OS support SSE2.
         // Use that modern reference behavior explicitly on every host, rather

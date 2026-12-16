@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
 #include "oblivionmiscconsumables.hpp"
 
@@ -66,7 +67,7 @@ namespace MWWorld
             {
                 auto& world = *MWBase::Environment::get().getWorld();
                 auto* native = dynamic_cast<World*>(&world);
-                auto* combat = native ? native->getOblivionCombatService() : nullptr;
+                auto* combat = native ? MWMechanics::combatService(*native) : nullptr;
                 const auto& item = getTarget();
                 if (!combat || actor.isEmpty() || actor != world.getPlayerPtr()
                     || !isOblivionWelkyndItem(world, item) || item.getCellRef().getCount() < 1

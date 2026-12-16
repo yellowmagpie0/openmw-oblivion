@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/playerstate.hpp>
 #include <apps/openmw/session.hpp>
 #include <games/oblivion/mechanics/actors.hpp>
@@ -317,7 +318,7 @@ TEST(OblivionDialogueMenu, ScriptCrimeGoldCommandsRouteActorBountyAndPreserveFra
         MenuFixture f(ESM4::INFO_SayOnce, shifted);
         auto& world = f.mFixture.mWorld;
         auto& store = world.getStore();
-        auto& combat = *world.getOblivionCombatService();
+        auto& combat = *MWMechanics::combatService(world);
         auto& scripts = *MWWorld::scriptHost(world);
         const auto settings = MWWorld::resolveOblivionPlayerDynamicBaseSettings(store);
         for (int scenario : {0, 1, 2}) // NPC, Player normal realm, Player alternate realm.
@@ -513,7 +514,7 @@ TEST(OblivionDialogueMenu, ScriptFactionRankSharesBaseAndRestoresMembershipWitho
         MenuFixture f(ESM4::INFO_SayOnce, shifted);
         auto& world = f.mFixture.mWorld;
         auto& store = world.getStore();
-        auto& combat = *world.getOblivionCombatService();
+        auto& combat = *MWMechanics::combatService(world);
         auto& scripts = *MWWorld::scriptHost(world);
         auto base = *f.mActor.get<ESM4::Npc>()->mBase;
         ESM4::Faction existing{};
@@ -946,7 +947,7 @@ TEST(OblivionDialogueMenu, TurnArrestConditionAndCommandConsumeTheSameOneShotSig
 {
     MenuFixture f;
     auto& world = f.mFixture.mWorld;
-    auto& combat = *world.getOblivionCombatService();
+    auto& combat = *MWMechanics::combatService(world);
     auto& ai = *MWMechanics::packageService(world);
     ESM4::PackageCondition condition{};
     condition.mFunction = 329;
@@ -978,7 +979,7 @@ TEST(OblivionDialogueMenu, CrimeGoldQueriesUseSubjectLegalBountyAndLiveInventory
 {
     MenuFixture f;
     auto& world = f.mFixture.mWorld;
-    auto& combat = *world.getOblivionCombatService();
+    auto& combat = *MWMechanics::combatService(world);
     auto& inventory = f.mActor.getClass().getContainerStore(f.mActor);
     auto* scripts = MWWorld::scriptHost(world);
     ObScript::RuntimeContext context;
@@ -1292,7 +1293,7 @@ TEST(OblivionDialogueMenu, EmptyOwnedCrimeLedgerRejectsCrimeGreeting)
 {
     MenuFixture f;
     auto& world = f.mFixture.mWorld;
-    ASSERT_TRUE(world.getOblivionCombatService()->crimeContracts().mIncidents.empty());
+    ASSERT_TRUE(MWMechanics::combatService(world)->crimeContracts().mIncidents.empty());
     ESM4::PackageCondition condition{};
     condition.mFunction = 122;
     condition.mOperator = ESM4::ConditionOperator::Equal;
@@ -3106,7 +3107,7 @@ TEST(OblivionDialogueMenu, ProcessAlertCommandAndConditionShareSavedStateWithout
     {
         SwitchFixture f(shifted);
         auto& world = f.mFixture.mWorld;
-        auto& combat = *world.getOblivionCombatService();
+        auto& combat = *MWMechanics::combatService(world);
         auto* scripts = MWWorld::scriptHost(world);
         ObScript::RuntimeContext context; context.mSelf = f.mActor.getCellRef().getFormKey();
         auto& stats = f.mActor.getClass().getCreatureStats(f.mActor);
@@ -4028,7 +4029,7 @@ TEST(OblivionBoundItems, TerminalDeathRemovesGearButEssentialKnockoutRetainsIt)
         SCOPED_TRACE(essential);
         LiveBoundFixture f(false);
         auto& world = f.mFixture.mWorld;
-        auto& combat = *world.getOblivionCombatService();
+        auto& combat = *MWMechanics::combatService(world);
         ASSERT_EQ(world.oblivionAddNativeInventoryItem(f.mActor, key(0xe10), 1), 1);
         ASSERT_TRUE(world.oblivionEquipActorItem(f.mActor, key(0xe10), true));
         world.updateOblivionBoundEquipment(f.mActor);
@@ -4090,7 +4091,7 @@ TEST(OblivionBoundItems, DeathCleanupIncludesDispositionActorsRegisteredAfterThe
         ASSERT_TRUE(world.modifyOblivionDisposition(lateKey, lateKey, 20));
         const auto before = world.captureOblivionRuntimeState();
         EXPECT_NO_THROW(before.serializeBinary());
-        ASSERT_TRUE(world.getOblivionCombatService()->killNonPlayer(f.mActor, lateKey, false, {}));
+        ASSERT_TRUE(MWMechanics::combatService(world)->killNonPlayer(f.mActor, lateKey, false, {}));
         ASSERT_NO_THROW(world.advanceOblivionBoundEquipment(0));
         const auto after = world.captureOblivionRuntimeState();
         EXPECT_TRUE(after.mNativeBoundAbilities.empty());
@@ -4160,7 +4161,7 @@ TEST(OblivionMeleeScripts, AcquiredHitPublishesDamageBeforeFilteredCallbackAndCa
         auto& fixture = f.mFixture;
         auto& world = fixture.mWorld;
         auto& store = world.getStore();
-        auto& combat = *world.getOblivionCombatService();
+        auto& combat = *MWMechanics::combatService(world);
         auto& scripts = *MWWorld::scriptHost(world);
         const auto* base = f.mActor.get<ESM4::Npc>()->mBase;
         auto& cell = world.getWorldModel().getCell(ESM::RefId(ESM::FormId{0xb20, base->mId.mContentFile}));
@@ -4348,7 +4349,7 @@ TEST(OblivionTutorialAction, NativeResurrectionRestoresBaseInventoryAndPreserves
             + sub(ESM::fourCC("DATA"), bytes(1u) + bytes(0.f)));
         SwitchFixture f(shifted, false, gold, 1, false);
         auto& world = f.mFixture.mWorld;
-        auto& combat = *world.getOblivionCombatService();
+        auto& combat = *MWMechanics::combatService(world);
         auto& scripts = *MWWorld::scriptHost(world);
         auto& store = world.getStore();
         MWClass::Miscellaneous::registerSelf();
@@ -4407,7 +4408,7 @@ TEST(OblivionEssential, ScriptBaseFlagAppliesToCachedAndNewReferencesAndSurvives
     {
         SwitchFixture f(shifted);
         auto& world = f.mFixture.mWorld;
-        auto& combat = *world.getOblivionCombatService();
+        auto& combat = *MWMechanics::combatService(world);
         auto* scripts = MWWorld::scriptHost(world);
         auto& store = world.getStore();
         ObScript::RuntimeContext context;
@@ -4862,7 +4863,7 @@ TEST(OblivionCreatureFind, RestoredHuntReacquiresUnavailableAndDefeatedCreatureT
     ASSERT_NE(row, saved.mActorAi.end());
     ASSERT_EQ(row->mPackage, key(0xd60));
     ASSERT_EQ(row->mTarget, key(0xd62));
-    world.getOblivionCombatService()->publishNonPlayerLife(
+    MWMechanics::combatService(world)->publishNonPlayerLife(
         first, { key(0xd62), creature.mFormKey, ESM4::ActorLifePhase::Dead, 0.f, {} });
     for (const bool highProcess : { true, false })
     {
@@ -5237,7 +5238,7 @@ TEST(OblivionTutorialAction, PotionUseRestoresNativeDamageAndConsumesExactlyOne)
         f.mFixture.mEnvironment.setWindowManager(windows);
         auto& world = f.mFixture.mWorld;
         auto& store = world.getStore();
-        auto& service = *world.getOblivionCombatService();
+        auto& service = *MWMechanics::combatService(world);
         const auto actor = f.mActor;
         const auto actorKey = actor.getCellRef().getFormKey();
         const auto file = store.search<ESM4::Npc>(key(0x800))->mId.mContentFile;
@@ -5453,7 +5454,7 @@ TEST(OblivionTutorialAction, PackageDoneActorValueNameDoesNotResolveDialogueTopi
         ASSERT_EQ(world.getStore().findEsm4FormKey("Confidence"), key(0xc20));
         auto& scripts = *MWWorld::scriptHost(world);
         ASSERT_TRUE(scripts.dispatchObjectEvent(f.mActor, "onpackagedone"));
-        EXPECT_EQ(world.getOblivionCombatService()->getNonPlayerValue(f.mActor, 34), 50.f);
+        EXPECT_EQ(MWMechanics::combatService(world)->getNonPlayerValue(f.mActor, 34), 50.f);
         EXPECT_EQ(scripts.scriptVariable(f.mActor.getCellRef().getFormKey(), 1), 50.f);
     }
 }
@@ -5561,7 +5562,7 @@ TEST(OblivionTutorialGreeting, NativeFightScoreDistinguishesFriendlyPositiveAggr
     {
         SwitchFixture f(shifted);
         auto& world = f.mFixture.mWorld;
-        auto& combat = *world.getOblivionCombatService();
+        auto& combat = *MWMechanics::combatService(world);
         // The headless fixture's Player form is800; supply the canonical
         // constructor input explicitly, as the native actor-stats fixtures do.
         ESM4::Npc playerForm{};

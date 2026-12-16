@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "oblivionskilltraining.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/class.hpp>
@@ -138,7 +139,7 @@ namespace MWWorld
             if (choice == ESM::Attribute::Endurance)
                 endurance = value;
         }
-        auto* combat = world.getOblivionCombatService();
+        auto* combat = MWMechanics::combatService(world);
         const auto* values = combat->findActorValues(ESM::FormKey::dynamic("player", 1));
         if (!values || !values->mPlayerFormValues)
             return false;
@@ -183,7 +184,7 @@ namespace MWWorld
         if (definition->mData.bookSkill == -1)
         {
             if (definition->mData.flags & ESM4::Book::Flag_Scroll) return false;
-            auto* combat = getOblivionCombatService();
+            auto* combat = MWMechanics::combatService(*this);
             if (!combat || getPlayerPtr().isEmpty()
                 || !combat->findActorValues(ESM::FormKey::dynamic("player", 1)))
                 throw std::invalid_argument("native book reading requires Player actor values");
@@ -218,7 +219,7 @@ namespace MWWorld
     void World::updateOblivionPlayerSkill(unsigned skill, std::int32_t count, float experience,
         const ESM::FormKey& skillBook)
     {
-        auto* combat = getOblivionCombatService();
+        auto* combat = MWMechanics::combatService(*this);
         const auto player = getPlayerPtr();
         if (!combat || player.isEmpty() || !combat->findActorValues(ESM::FormKey::dynamic("player", 1)))
             throw std::invalid_argument("native skill progression requires Player actor values");

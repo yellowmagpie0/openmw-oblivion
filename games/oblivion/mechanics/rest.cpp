@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "oblivionai.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -15,18 +16,18 @@ namespace MWWorld
 {
     void World::restOblivionHour(bool sleeping)
     {
-        if (!getOblivionCombatService())
+        if (!MWMechanics::combatService(*this))
             throw std::logic_error("native rest requires the native actor authority");
         if (isPlayerInJail())
             throw std::logic_error("native jail sentence requires its dedicated transition");
-        getOblivionCombatService()->getPlayerValue(8); // Never silently skip an unregistered Player.
+        MWMechanics::combatService(*this)->getPlayerValue(8); // Never silently skip an unregistered Player.
         const float timeScale = mTimeManager->getGameTimeScale();
         if (!std::isfinite(timeScale))
             throw std::invalid_argument("native hourly rest requires a finite time scale");
         // Compute without publishing: resources and every completed actor time
         // must commit together. The native setter resets overflow/nonfinite
         // division results, but retains a finite negative clock.
-        const float nextManagerTime = ESM4::actorManagerTimeAfterHour(getOblivionCombatService()->actorManagerTime(), timeScale);
+        const float nextManagerTime = ESM4::actorManagerTimeAfterHour(MWMechanics::combatService(*this)->actorManagerTime(), timeScale);
         const auto frameSettings = resolveOblivionFrameSettings(mStore);
         const MWMechanics::OblivionRestorationSettings settings{
             frameSettings.mMagicka, frameSettings.mFatigue.mRegeneration, frameSettings.mFatigue.mPlayerBase};
@@ -38,7 +39,7 @@ namespace MWWorld
         std::map<ESM::FormKey, Ptr> residents;
         // Disabled actors may still reside in a loaded cell after leaving the public registry.
         for (const auto& ptr : mWorldModel.getResidentPtrs())
-            if (ptr != player && getOblivionCombatService()->findActorValues(ptr.getCellRef().getFormKey()))
+            if (ptr != player && MWMechanics::combatService(*this)->findActorValues(ptr.getCellRef().getFormKey()))
                 residents.emplace(ptr.getCellRef().getFormKey(), ptr);
         std::map<ESM::FormKey, const ESM4::RuntimeReferenceState*> savedReferences;
         if (activeSnapshot())
@@ -46,7 +47,7 @@ namespace MWWorld
                 savedReferences.emplace(reference.mKey, &reference);
 
         ESM4::RuntimeState snapshot;
-        getOblivionCombatService()->capture(snapshot);
+        MWMechanics::combatService(*this)->capture(snapshot);
         std::vector<MWMechanics::OblivionActorRestoration> updates;
         std::vector<Ptr> projections;
         for (const auto& values : snapshot.mNativeActorValues)
@@ -57,7 +58,7 @@ namespace MWWorld
                 update.mUpdates.push_back({3600.f, true, false});
                 // Ordinary rest restores Player resources even during chargen
                 // or with AI disabled, then invokes the common +368 update.
-                update.mUpdates.push_back({getOblivionCombatService()->elapsedSinceActorUpdate(values.mActor, nextManagerTime),
+                update.mUpdates.push_back({MWMechanics::combatService(*this)->elapsedSinceActorUpdate(values.mActor, nextManagerTime),
                     sleeping, false});
             }
             else
@@ -84,7 +85,7 @@ namespace MWWorld
                 // The ordinary actor update runs even for distant actors. The
                 // High dispatcher additionally restores H/M/F for two seconds.
                 // No native casting item exists before M16's effect integration.
-                update.mUpdates.push_back({getOblivionCombatService()->elapsedSinceActorUpdate(values.mActor, nextManagerTime),
+                update.mUpdates.push_back({MWMechanics::combatService(*this)->elapsedSinceActorUpdate(values.mActor, nextManagerTime),
                     sleeping, false});
                 if (high)
                     update.mUpdates.push_back({2.f, true, false});
@@ -92,7 +93,7 @@ namespace MWWorld
             if (!update.mUpdates.empty())
                 updates.push_back(std::move(update));
         }
-        getOblivionCombatService()->restoreResourceBatch(*mPlayer, updates, projections, settings, nextManagerTime);
+        MWMechanics::combatService(*this)->restoreResourceBatch(*mPlayer, updates, projections, settings, nextManagerTime);
         // Each admitted Charm lasts 30 simulation seconds; a completed ordinary
         // hour expires it without touching permanent script disposition changes.
         if (activeSnapshot())

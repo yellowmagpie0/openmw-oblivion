@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "inventory.hpp"
 
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
@@ -80,7 +81,7 @@ namespace Oblivion
             // Cancel the staff release before replacing its physical stack.
             auto* world = dynamic_cast<MWWorld::World*>(static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
             if (world && world->getGameProfile() == ESM::GameProfile::Oblivion)
-                if (auto* combat = world->getOblivionCombatService())
+                if (auto* combat = MWMechanics::combatService(*world))
                 {
                     const auto actor = owner == world->getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
                         : owner.getCellRef().getFormKey();

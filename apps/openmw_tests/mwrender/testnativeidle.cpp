@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <components/esm4/nativesequencedeactivation.hpp>
 #include "apps/openmw_tests/mwworld/oblivionworldfixture.hpp"
 #include "apps/openmw/mwclass/npc.hpp"
@@ -718,7 +719,7 @@ TEST(NativeIdleWorldResourceTest, WorldSelectedOutsideKfKeepsItsExactIdentityThr
     MWWorld::LiveCellRef<ESM4::Npc> live(reference, store.search<ESM4::Npc>(baseKey));
     auto& cell = world.getWorldModel().getDraftCell(); MWWorld::Ptr actor(cell.insert(&live), &cell);
     world.getWorldModel().registerPtr(actor); ASSERT_TRUE(world.activateOblivionActor(actor));
-    auto& combat = *world.getOblivionCombatService(); combat.setProcessKnockedState(reference.mFormKey, 3);
+    auto& combat = *MWMechanics::combatService(world); combat.setProcessKnockedState(reference.mFormKey, 3);
     const auto write = [&](std::string_view name, float translation) {
         const auto path = fixture.mDirectory / name; std::filesystem::create_directories(path.parent_path());
         const auto data = kf(translation); std::ofstream out(path, std::ios::binary); out.write(data.data(), data.size());
@@ -796,7 +797,7 @@ namespace
             store.getWritable<ESM4::Cell>().insertStatic(nativeCell, nativeCell.mFormKey);
         }
         ESM::FormKey key() const { return mActor.getCellRef().getFormKey(); }
-        MWMechanics::OblivionCombatService& combat() { return *mFixture.mWorld.getOblivionCombatService(); }
+        MWMechanics::OblivionCombatService& combat() { return *MWMechanics::combatService(mFixture.mWorld); }
         void write(const std::string& data)
         {
             const auto path = mFixture.mDirectory / "meshes/outside/same.kf";
@@ -1019,7 +1020,7 @@ TEST_F(NativeGetUpLoadTest, ClearDiscardsWorkerWithoutReadingRetiredActorPointer
     EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 0); auto job = queue->removeWorkItem();
     world.clear(); complete(*job);
     EXPECT_EQ(world.updateOblivionPendingGetUpLoads(*queue), 0); EXPECT_EQ(queue->getNumItems(), 0);
-    EXPECT_FALSE(world.getOblivionCombatService()->getUpPlayback(actor));
+    EXPECT_FALSE(MWMechanics::combatService(world)->getUpPlayback(actor));
 }
 
 TEST_F(NativeGetUpLoadTest, RemovingRequestCancelsItsJobAndReplacementUsesAFreshIdentity)
@@ -1752,8 +1753,8 @@ TEST_F(NativeGetUpRequestTest, WorldClearInvalidatesPreparationBeforeReadingReti
     world.clear();
     EXPECT_NE(mAnimation->getObjectRoot(), nullptr);
     EXPECT_FALSE(prepared->isValid()); EXPECT_FALSE(prepared->commit());
-    EXPECT_EQ(world.getOblivionCombatService()->findActorValues(actor), nullptr);
-    EXPECT_FALSE(world.getOblivionCombatService()->getUpIdle(actor));
+    EXPECT_EQ(MWMechanics::combatService(world)->findActorValues(actor), nullptr);
+    EXPECT_FALSE(MWMechanics::combatService(world)->getUpIdle(actor));
 }
 
 TEST_F(NativeGetUpRequestTest, FrozenOutgoingSimulationRejectsReadyPublicationUntilRetentionIsCancelled)

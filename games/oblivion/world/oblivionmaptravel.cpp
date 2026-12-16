@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <apps/openmw/mwworld/travelrules.hpp>
 #include <apps/openmw/mwworld/worldspaceutils.hpp>
 #include "oblivionmaptravel.hpp"
@@ -71,7 +72,7 @@ namespace MWWorld
         auto& arrival = world.getWorldModel().getExterior(location);
         teleportOblivionParty(world, arrival.getCell()->getId(), marker.mPos);
         world.advanceTime(hours);
-        if (auto* combat = world.getOblivionCombatService(); combat && hours > 0.0)
+        if (auto* combat = MWMechanics::combatService(world); combat && hours > 0.0)
             combat->advancePlayerFortifyEffects(world.getPlayer(), travelSeconds,
                 resolveOblivionPlayerDynamicBaseSettings(store));
         Log(Debug::Info) << "Fast travelled to " << marker.mFullName << " (" << hours << " hours)";
@@ -211,7 +212,7 @@ namespace MWWorld
             },
             [](const MWBase::World& base) -> std::optional<ESM::RefId> {
                 const auto& world = static_cast<const World&>(base);
-                const auto* combat = world.getOblivionCombatService();
+                const auto* combat = MWMechanics::combatService(world);
                 if (combat && combat->playerInShiveringIsles().value_or(false))
                 {
                     const auto& store = world.getStore();

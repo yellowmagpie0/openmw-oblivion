@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -33,10 +34,10 @@ namespace MWWorld
         mWorld.mDispatchingOblivionDeathEvents = true;
         try
         {
-            while (mWorld.mRuntime->mOblivionCombat)
+            while (MWMechanics::combatService(mWorld))
             {
                 mWorld.advanceOblivionBoundEquipment(0);
-                const auto event = mWorld.mRuntime->mOblivionCombat->takeNextDeathEvent();
+                const auto event = MWMechanics::combatService(mWorld)->takeNextDeathEvent();
                 if (!event)
                     break;
                 // Consumption precedes loot and callback execution. Callback-created
@@ -66,7 +67,7 @@ namespace MWWorld
     {
         if (actorKey == ESM::FormKey::dynamic("player", 1))
             return;
-        const auto* life = mWorld.mRuntime->mOblivionCombat->findActorLife(actorKey);
+        const auto* life = MWMechanics::combatService(mWorld)->findActorLife(actorKey);
         if (!life || life->mPhase != ESM4::ActorLifePhase::Dead)
             return;
         ESM::FormId deathItem;

@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/playerstate.hpp>
 /*
  * OpenMW - The completely unofficial reimplementation of Morrowind
@@ -275,7 +276,7 @@ namespace MWMechanics
             auto* world = dynamic_cast<MWWorld::World*>(
                 MWBase::Environment::get().getWorld().operator MWBase::World*());
             auto* service = world && world->getGameProfile() == ESM::GameProfile::Oblivion
-                ? world->getOblivionCombatService() : nullptr;
+                ? MWMechanics::combatService(*world) : nullptr;
             if (service)
             {
                 const auto actor = mController.mPtr == world->getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
@@ -295,7 +296,7 @@ namespace MWMechanics
                 if (auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
                     world && world->getGameProfile() == ESM::GameProfile::Oblivion)
                 {
-                    const auto* combat = world->getOblivionCombatService();
+                    const auto* combat = MWMechanics::combatService(*world);
                     const auto* values = combat ? combat->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
                     if (values && !values->mPotionLightEffects.empty())
                     {
@@ -316,7 +317,7 @@ namespace MWMechanics
             const auto key = mController.mPtr == getPlayer() ? ESM::FormKey::dynamic("player", 1)
                 : mController.mPtr.getCellRef().getFormKey();
             auto* implementation = dynamic_cast<MWWorld::World*>(static_cast<MWBase::World*>(world));
-            const auto* combat = implementation ? implementation->getOblivionCombatService() : nullptr;
+            const auto* combat = implementation ? MWMechanics::combatService(*implementation) : nullptr;
             const auto* values = combat ? combat->findActorValues(key) : nullptr;
             if (values && ESM4::composeActorValue(values->mValues[47], values->mOwner, values->mProcess) > 0.f)
                 alpha = mController.mPtr == getPlayer() ? 0.25f : 0.f;
@@ -358,7 +359,7 @@ namespace MWMechanics
         void advanceAthletics(MWBase::World& world, const MWWorld::Class& cls, bool inwater, float duration)
         {
             auto* native = dynamic_cast<MWWorld::World*>(&world);
-            const auto* combat = native ? native->getOblivionCombatService() : nullptr;
+            const auto* combat = native ? MWMechanics::combatService(*native) : nullptr;
             const auto* life = combat ? combat->findActorLife(ESM::FormKey::dynamic("player", 1)) : nullptr;
             if (life && life->mPhase == ESM4::ActorLifePhase::Alive)
             {
@@ -450,7 +451,7 @@ namespace MWMechanics
     {
         auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorld().operator MWBase::World*());
         auto* service = world && world->getGameProfile() == ESM::GameProfile::Oblivion
-            ? world->getOblivionCombatService() : nullptr;
+            ? MWMechanics::combatService(*world) : nullptr;
         if (!service || !mController.mAnimation || !mOblivionRenderedStrike)
             return;
         const auto actor = mController.mPtr == world->getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
@@ -472,7 +473,7 @@ namespace MWMechanics
     {
         auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorld().operator MWBase::World*());
         auto* service = world && world->getGameProfile() == ESM::GameProfile::Oblivion
-            ? world->getOblivionCombatService() : nullptr;
+            ? MWMechanics::combatService(*world) : nullptr;
         if (!service || !mOblivionRenderedStrike || mController.mSkipAnim || !mController.mAnimation)
             return;
         const auto actor = mController.mPtr == world->getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
@@ -579,7 +580,7 @@ namespace MWMechanics
     {
         auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorld().operator MWBase::World*());
         auto* service = world && world->getGameProfile() == ESM::GameProfile::Oblivion
-            ? world->getOblivionCombatService() : nullptr;
+            ? MWMechanics::combatService(*world) : nullptr;
         if (!service || !mController.mAnimation) return false;
         const auto actor = mController.mPtr == world->getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
             : mController.mPtr.getCellRef().getFormKey();
@@ -712,7 +713,7 @@ namespace MWMechanics
     void CharacterController::SessionPlayback::bindOblivionHeldBlock()
     {
         auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorld().operator MWBase::World*());
-        auto* service = world ? world->getOblivionCombatService() : nullptr;
+        auto* service = world ? MWMechanics::combatService(*world) : nullptr;
         if (!service || !mController.mAnimation) return;
         const bool player = mController.mPtr == world->getPlayerPtr();
         const auto actor = player ? ESM::FormKey::dynamic("player", 1) : mController.mPtr.getCellRef().getFormKey();
@@ -757,7 +758,7 @@ namespace MWMechanics
     {
         auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorld().operator MWBase::World*());
         auto* service = world && world->getGameProfile() == ESM::GameProfile::Oblivion
-            ? world->getOblivionCombatService() : nullptr;
+            ? MWMechanics::combatService(*world) : nullptr;
         if (!service || mController.mPtr != world->getPlayerPtr() || !mController.mAnimation || mController.isScriptedAnimPlaying() || mController.mSkipAnim)
             return false;
         const auto input = MWBase::Environment::get().getInputManager();
@@ -822,7 +823,7 @@ namespace MWMechanics
     {
         auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorld().operator MWBase::World*());
         auto* service = world && world->getGameProfile() == ESM::GameProfile::Oblivion
-            ? world->getOblivionCombatService() : nullptr;
+            ? MWMechanics::combatService(*world) : nullptr;
         if (!service || !mController.mAnimation) return;
         const auto actor = mController.mPtr == world->getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
             : mController.mPtr.getCellRef().getFormKey();
@@ -870,7 +871,7 @@ namespace MWMechanics
     {
         auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorld().operator MWBase::World*());
         auto* service = world && world->getGameProfile() == ESM::GameProfile::Oblivion
-            ? world->getOblivionCombatService() : nullptr;
+            ? MWMechanics::combatService(*world) : nullptr;
         if (!service || !mController.mAnimation) return false;
         const auto actor = mController.mPtr == world->getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
             : mController.mPtr.getCellRef().getFormKey();
@@ -1147,7 +1148,7 @@ namespace MWMechanics
         if (mOblivionBowOwnsFrameClock) return;
         auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorld().operator MWBase::World*());
         auto* service = world && world->getGameProfile() == ESM::GameProfile::Oblivion
-            ? world->getOblivionCombatService() : nullptr;
+            ? MWMechanics::combatService(*world) : nullptr;
         if (!service || !mController.mAnimation || !mController.mPtr.getClass().isActor())
             return;
         const auto actor = mController.mPtr == world->getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
@@ -1342,7 +1343,7 @@ namespace MWMechanics
     {
         auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorld().operator MWBase::World*());
         auto* service = world && world->getGameProfile() == ESM::GameProfile::Oblivion
-            ? world->getOblivionCombatService() : nullptr;
+            ? MWMechanics::combatService(*world) : nullptr;
         if (!service || !mController.mAnimation || !mOblivionRenderedStrike)
             return;
         const auto actor = mController.mPtr == world->getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
@@ -1375,7 +1376,7 @@ namespace MWMechanics
     {
         auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorld().operator MWBase::World*());
         auto* service = world && world->getGameProfile() == ESM::GameProfile::Oblivion
-            ? world->getOblivionCombatService() : nullptr;
+            ? MWMechanics::combatService(*world) : nullptr;
         if (!service || !mController.mAnimation)
             return;
         const auto actor = mController.mPtr == world->getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
@@ -1447,7 +1448,7 @@ namespace MWMechanics
     bool CharacterController::SessionPlayback::updateOblivionSpellCast(float duration)
     {
         auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorld().operator MWBase::World*());
-        auto* service = world ? world->getOblivionCombatService() : nullptr;
+        auto* service = world ? MWMechanics::combatService(*world) : nullptr;
         if (!service || !mController.mAnimation) return false;
         if (mController.mPtr != world->getPlayerPtr())
             return mController.mPtr.getType() == ESM::REC_CREA4 && updateOblivionCreatureSpellCast(*world, duration);
@@ -1742,7 +1743,7 @@ namespace MWMechanics
 
     bool CharacterController::SessionPlayback::updateOblivionCreatureSpellCast(MWWorld::World& world, float duration)
     {
-        auto& service = *world.getOblivionCombatService();
+        auto& service = *MWMechanics::combatService(world);
         const auto actor = mController.mPtr.getCellRef().getFormKey();
         const auto* pending = service.findSpellCast(actor);
         if (pending && !world.getStore().get<ESM4::Spell>().search(pending->mSpell)) return false;
@@ -1818,7 +1819,7 @@ namespace MWMechanics
     bool CharacterController::SessionPlayback::updateOblivionStaffCast(float duration)
     {
         auto* world = dynamic_cast<MWWorld::World*>(static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-        auto* service = world ? world->getOblivionCombatService() : nullptr;
+        auto* service = world ? MWMechanics::combatService(*world) : nullptr;
         if (!service || !mController.mAnimation) return false;
         const bool player = mController.mPtr == world->getPlayerPtr();
         const auto actor = player ? ESM::FormKey::dynamic("player", 1) : mController.mPtr.getCellRef().getFormKey();
@@ -1916,7 +1917,7 @@ namespace MWMechanics
     bool CharacterController::SessionPlayback::updateOblivionBow(float duration)
     {
         auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorld().operator MWBase::World*());
-        auto* service = world ? world->getOblivionCombatService() : nullptr;
+        auto* service = world ? MWMechanics::combatService(*world) : nullptr;
         if (!service || !mController.mAnimation) return false;
         const bool player = mController.mPtr == world->getPlayerPtr();
         if (!player && mController.mPtr.getType() != ESM::REC_NPC_4 && mController.mPtr.getType() != ESM::REC_CREA4) return false;
@@ -2143,7 +2144,7 @@ namespace MWMechanics
         if (updateOblivionBow(duration)) return true;
         if (mController.mRecovering) return true;
         auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorld().operator MWBase::World*());
-        auto* service = world ? world->getOblivionCombatService() : nullptr;
+        auto* service = world ? MWMechanics::combatService(*world) : nullptr;
         if (!service || !mController.mAnimation)
             return false;
         const bool player = mController.mPtr == world->getPlayerPtr();

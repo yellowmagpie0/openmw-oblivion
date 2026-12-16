@@ -4,7 +4,7 @@
 #include "../mechanics/oblivioncombatmagic.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
 
-namespace MWMechanics { class OblivionAiService; }
+namespace MWMechanics { class OblivionAiService; class OblivionCombatService; }
 
 namespace MWWorld
 {
@@ -20,6 +20,8 @@ namespace MWWorld
 
     struct World::RuntimeStorage
     {
+        static void swapCombat(World& world, std::unique_ptr<MWMechanics::OblivionCombatService>& service) noexcept;
+
         RuntimeSnapshots mSnapshots;
         MWMechanics::OblivionSavedReferenceLookup mReferenceLookup;
         std::unique_ptr<OblivionReferenceEffectIndex> mReferenceEffects;

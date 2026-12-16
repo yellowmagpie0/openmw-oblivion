@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "../scripts/oblivionscriptmanager.hpp"
 #include <games/oblivion/scene/oblivionanimatedreference.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
@@ -203,7 +204,7 @@ namespace MWWorld
 
     void World::processOblivionTrapContacts()
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !getOblivionCombatService() || !scriptHost(*this)) return;
+        if (mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(*this) || !scriptHost(*this)) return;
         const auto steps = mPhysics->takeAnimatedReferenceContacts();
         if (steps.empty()) return; // No physics step is not a separation event.
         ensureActiveSnapshot();
@@ -240,8 +241,8 @@ namespace MWWorld
                 // nonpositive-damage exit also skips the controller pushback.
                 if (settings.mDamage == 0.f && settings.mLevelledDamage == 0.f) continue;
                 const auto resistanceValue = contact.mLayer == 16 ? 67 : 65;
-                const float resistance = player ? getOblivionCombatService()->getPlayerValue(resistanceValue)
-                    : getOblivionCombatService()->getNonPlayerValue(actor, resistanceValue);
+                const float resistance = player ? MWMechanics::combatService(*this)->getPlayerValue(resistanceValue)
+                    : MWMechanics::combatService(*this)->getNonPlayerValue(actor, resistanceValue);
                 const auto level = static_cast<std::uint32_t>(std::max(0, actor.getClass().getCreatureStats(actor).getLevel()));
                 // The original non-rigid branch uses contact geometry for its
                 // push direction and does not apply the rigid-body speed gate.
@@ -258,9 +259,9 @@ namespace MWWorld
                 {
                     if (damage > 0)
                     {
-                        auto adoption = getOblivionCombatService()->guardLifeAdoption(actor, player ? mPlayer.get() : nullptr);
+                        auto adoption = MWMechanics::combatService(*this)->guardLifeAdoption(actor, player ? mPlayer.get() : nullptr);
                         adoptOblivionActorLife(actor);
-                        changed = getOblivionCombatService()->applyTrapImpact(actor, player ? mPlayer.get() : nullptr,
+                        changed = MWMechanics::combatService(*this)->applyTrapImpact(actor, player ? mPlayer.get() : nullptr,
                             damage, {contact.mIncomingVelocity.x(), contact.mIncomingVelocity.y(), contact.mIncomingVelocity.z()},
                             pushback, actor.getClass().isEssential(actor), resolveOblivionEssentialRecoverySettings(mStore),
                             resolveOblivionPlayerDynamicBaseSettings(mStore), player && getGodModeState());

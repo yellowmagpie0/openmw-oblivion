@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include "../world/oblivionmaptravel.hpp"
 #include "preparedworldservices.hpp"
@@ -450,7 +451,7 @@ namespace MWWorld
             if (std::holds_alternative<std::string>(value))
                 throw std::runtime_error("TES4 runtime-state numeric global has a string value");
         }
-        if (prepared && mRuntime->mOblivionCombat)
+        if (prepared && MWMechanics::combatService(*this))
             prepared->mCombat.emplace(std::move(combat));
         if (mRuntime->mStorage->mScriptRuntime)
         {

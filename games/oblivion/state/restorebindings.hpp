@@ -6,6 +6,8 @@
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <apps/openmw/mwrender/animation.hpp>
 
+namespace MWMechanics { class OblivionCombatService; }
+
 namespace MWWorld
 {
     struct World::OblivionGetUpResources

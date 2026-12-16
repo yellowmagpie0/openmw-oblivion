@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "../world/oblivionmaptravel.hpp"
 #include <games/oblivion/world/playerstate.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
@@ -90,7 +91,7 @@ namespace MWWorld
             }
             return;
         }
-        if (!getOblivionCombatService())
+        if (!MWMechanics::combatService(*this))
             throw std::logic_error("native physical save requires combat authority");
         auto& movement = state.mNativeMovement.emplace();
         movement.mDiscardMovements = mDiscardMovements;
@@ -100,7 +101,7 @@ namespace MWWorld
         {
             const auto key = snapshot.mActor == player ? ESM::FormKey::dynamic("player", 1)
                                                        : snapshot.mActor.getCellRef().getFormKey();
-            const auto* values = getOblivionCombatService()->findActorValues(key);
+            const auto* values = MWMechanics::combatService(*this)->findActorValues(key);
             const auto base = snapshot.mActor == player && values ? values->mBase : nativeActorBase(snapshot.mActor);
             if (!values || base.isNull() || values->mBase != base)
                 throw std::runtime_error("native movement capture has an unbound actor/base owner");
@@ -120,7 +121,7 @@ namespace MWWorld
                 throw std::runtime_error("native movement capture has duplicate actor ownership");
         }
         const auto bound = resolveNativePhysicalBindings(
-            *mPhysics, *getOblivionCombatService(), state, player, mResourceSystem->getVFS());
+            *mPhysics, *MWMechanics::combatService(*this), state, player, mResourceSystem->getVFS());
         const auto physical = mPhysics->captureActorRagdollSnapshots(bound.mBindings);
         // Validate every captured asset/body binding before replacing any local
         // cached projection. Unloaded/nonphysical actors remain in the map.
@@ -385,11 +386,11 @@ namespace MWWorld
             for (const auto& [name, value] : activeSnapshot()->mPlayer.mActorValues)
                 state.mPlayer.mActorValues.try_emplace(name, value);
         state.mPlayer.mActorValues.try_emplace(std::string(ESM4::PlayerMurdererKey), 0.0);
-        if (getOblivionCombatService())
+        if (MWMechanics::combatService(*this))
         {
-            if (getOblivionCombatService()->playerReputation())
+            if (MWMechanics::combatService(*this)->playerReputation())
                 state.mPlayer.mActorValues.erase("infamy");
-            getOblivionCombatService()->capture(state);
+            MWMechanics::combatService(*this)->capture(state);
             discardDisabledNativeCombatTargets(state);
         }
         const auto& playerDrops = player.getCellRef().getNativeDropRelations();

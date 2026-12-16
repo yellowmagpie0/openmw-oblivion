@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 
@@ -602,7 +603,7 @@ namespace MWWorld
             }
             return conditions == ESM4::ConditionResult::True;
         }, [&]() {
-            auto* combat = mWorld.getOblivionCombatService();
+            auto* combat = MWMechanics::combatService(mWorld);
             if (!combat)
                 throw std::runtime_error("Native dialogue selection requires the native random authority");
             return combat->drawNativeRandom();
@@ -2513,7 +2514,7 @@ namespace MWWorld
         if (!mWorld.getScriptsEnabled() || !potion || !supportsScriptedWeaponPoison(*potion)
             || target.isEmpty() || target.getClass().getCreatureStats(target).isDead())
             return;
-        const auto* combat = mWorld.getOblivionCombatService();
+        const auto* combat = MWMechanics::combatService(mWorld);
         if (!combat || (target == mWorld.getPlayerPtr() ? combat->getPlayerValue(67)
                                                         : combat->getNonPlayerValue(target, 67)) >= 100.f)
             return;
@@ -3191,7 +3192,7 @@ namespace MWWorld
         };
         const auto ensureScriptActorValues = [&](const ESM::FormKey& requested) {
             const auto key = ESM4::runtimeReferenceKey(requested);
-            const auto* combat = mWorld.getOblivionCombatService();
+            const auto* combat = MWMechanics::combatService(mWorld);
             if (!combat || combat->findActorValues(key)) return;
             // An explicit script reference may name a cold actor. Resolve its
             // object and run the shared native constructor before reading or
@@ -3253,7 +3254,7 @@ namespace MWWorld
             if (name == "hasmagiceffect")
             {
                 const auto owner = ESM4::runtimeReferenceKey(objectKey());
-                const auto* combat = mWorld.getOblivionCombatService();
+                const auto* combat = MWMechanics::combatService(mWorld);
                 const auto* values = combat ? combat->findActorValues(owner) : nullptr;
                 if (!effect || !effect->mEffectCode || (effect->mFlags & ESM4::Rec_Deleted) || !values)
                     return std::int64_t(0);
@@ -3541,7 +3542,7 @@ namespace MWWorld
             const auto actor = objectPtr();
             const auto key = keyFromValue(argument(0));
             const auto* spell = key ? mStore.search<ESM4::Spell>(*key) : nullptr;
-            auto* combat = mWorld.getOblivionCombatService();
+            auto* combat = MWMechanics::combatService(mWorld);
             // An altar can grant abilities to a disabled creature before Enable.
             // Construct its low-process values without making the actor visible.
             if (name == "addspell" && !actor.isEmpty() && actor.getType() == ESM::REC_CREA4 && spell
@@ -3804,7 +3805,7 @@ namespace MWWorld
             const auto actor = ESM4::runtimeReferenceKey(objectKey());
             const auto base = mWorld.getOblivionReferenceBaseKey(actor);
             const auto actorClass = keyFromValue(argument(0));
-            auto* combat = mWorld.getOblivionCombatService();
+            auto* combat = MWMechanics::combatService(mWorld);
             if (!base || !actorClass || !combat || actor == ESM::FormKey::dynamic("player", 1)
                 || !mStore.search<ESM4::Npc>(*base))
                 return std::int64_t(0);
@@ -3821,7 +3822,7 @@ namespace MWWorld
         if (name == "setactorfullname" || name == "setlevel")
         {
             const auto base = mWorld.getOblivionReferenceBaseKey(objectKey());
-            auto* combat = mWorld.getOblivionCombatService();
+            auto* combat = MWMechanics::combatService(mWorld);
             if (!base || !combat || arguments.empty())
                 return std::int64_t(0);
             const auto* npc = mStore.search<ESM4::Npc>(*base);
@@ -4099,7 +4100,7 @@ namespace MWWorld
         }
         if (name == "getrandompercent")
         {
-            auto* combat = mWorld.getOblivionCombatService();
+            auto* combat = MWMechanics::combatService(mWorld);
             if (!combat)
                 throw std::runtime_error("Native GetRandomPercent requires the native random authority");
             return std::int64_t(combat->drawNativeRandom() % 100);
@@ -4977,7 +4978,7 @@ namespace MWWorld
         }
         if (name == "getdead")
         {
-            if (const auto* combat = mWorld.getOblivionCombatService())
+            if (const auto* combat = MWMechanics::combatService(mWorld))
                 if (const auto* life = combat->findActorLife(ESM4::runtimeReferenceKey(objectKey())))
                     return std::int64_t(life->mPhase == ESM4::ActorLifePhase::Dead);
             const ESM4::RuntimeReferenceState* state = referenceState(objectKey());
@@ -4991,14 +4992,14 @@ namespace MWWorld
             const auto base = keyFromValue(argument(0));
             if (!base)
                 return std::int64_t(0);
-            if (const auto* combat = mWorld.getOblivionCombatService())
+            if (const auto* combat = MWMechanics::combatService(mWorld))
                 return std::int64_t(combat->getDeadCount(*base));
             return std::int64_t(0);
         }
         if (name == "kill" || name == "resurrect")
         {
             const auto nativeKey = ESM4::runtimeReferenceKey(objectKey());
-            if (const auto* combat = mWorld.getOblivionCombatService(); combat
+            if (const auto* combat = MWMechanics::combatService(mWorld); combat
                 && (combat->findActorValues(nativeKey) || combat->findActorLife(nativeKey)))
             {
                 try
@@ -5088,7 +5089,7 @@ namespace MWWorld
         {
             const auto actor = objectKey();
             const auto base = mWorld.getOblivionReferenceBaseKey(actor);
-            auto* combat = mWorld.getOblivionCombatService();
+            auto* combat = MWMechanics::combatService(mWorld);
             if (!base || !combat)
                 return std::int64_t(0);
             const auto* npc = mStore.search<ESM4::Npc>(*base);
@@ -5442,7 +5443,7 @@ namespace MWWorld
                 const bool start = name == "startcombat";
                 if (arguments.size() != (start ? 1u : 0u))
                     throw std::invalid_argument("native combat command has invalid argument count");
-                auto* combat = mWorld.getOblivionCombatService();
+                auto* combat = MWMechanics::combatService(mWorld);
                 const auto requireActor = [&](const ESM::FormKey& reference) -> std::optional<ESM::FormKey> {
                     const Ptr actor = ptrFor(reference);
                     const auto key = ESM4::runtimeReferenceKey(reference);
@@ -5528,7 +5529,7 @@ namespace MWWorld
                 if (const auto* state = mWorld.findOblivionSavedReference(ESM4::runtimeReferenceKey(objectKey()));
                     state && state->mCustomState.contains("obscript.hit." + spell->serialize()))
                     return std::int64_t(1);
-            const auto* combat = mWorld.getOblivionCombatService();
+            const auto* combat = MWMechanics::combatService(mWorld);
             const auto* values = combat ? combat->findActorValues(ESM4::runtimeReferenceKey(objectKey())) : nullptr;
             if (spell && values && std::ranges::find(values->mFortifyEffects, *spell,
                     &ESM4::RuntimeFortifyEffect::mSpell) != values->mFortifyEffects.end())
@@ -5857,7 +5858,7 @@ namespace MWWorld
         }
         if (name == "setnoavoidance" || name == "setallreachable" || name == "setallvisible")
         {
-            auto* combat = mWorld.getOblivionCombatService();
+            auto* combat = MWMechanics::combatService(mWorld);
             if (!combat || arguments.size() != 1)
                 throw ObScript::RuntimeError("OBSV115", "Pathing command requires native frame authority and an integer", name);
             const bool enabled = boundedCount(argument(0)) != 0;
@@ -5868,7 +5869,7 @@ namespace MWWorld
         }
         if (name == "setsceneiscomplex")
         {
-            auto* combat = mWorld.getOblivionCombatService();
+            auto* combat = MWMechanics::combatService(mWorld);
             if (!combat || arguments.empty())
                 throw ObScript::RuntimeError("OBSV115", "SetSceneIsComplex requires native frame authority and an integer", name);
             combat->setSceneIsComplex(boundedCount(argument(0)) != 0);
@@ -5886,7 +5887,7 @@ namespace MWWorld
             if (actor.isEmpty() || !actor.getClass().isActor())
                 return std::int64_t(0);
             ensureScriptActorValues(objectKey());
-            auto* combat = mWorld.getOblivionCombatService();
+            auto* combat = MWMechanics::combatService(mWorld);
             const auto* current = combat ? combat->findActorValues(ESM4::runtimeReferenceKey(objectKey())) : nullptr;
             if (!current || !current->mBounty)
                 throw ObScript::RuntimeError("OBSV115", "Crime gold command requires owned native bounty storage", name);
@@ -5915,7 +5916,7 @@ namespace MWWorld
             if (actor.isEmpty() || !actor.getClass().isActor())
                 return std::int64_t(0);
             ensureScriptActorValues(objectKey());
-            const auto* combat = mWorld.getOblivionCombatService();
+            const auto* combat = MWMechanics::combatService(mWorld);
             const auto bounty = combat ? combat->crimeBounty(objectKey()) : std::nullopt;
             if (!bounty)
                 throw ObScript::RuntimeError("OBSV115", "native bounty query requires actor authority", name);
@@ -5929,14 +5930,14 @@ namespace MWWorld
             return std::int64_t(oblivionClassDefaultMatch(mWorld));
         if (name == "isturnarrest")
         {
-            auto* combat = mWorld.getOblivionCombatService();
+            auto* combat = MWMechanics::combatService(mWorld);
             if (!combat)
                 throw ObScript::RuntimeError("OBSV115", "IsTurnArrest requires native runtime authority", name);
             return std::int64_t(combat->consumeTurnArrest());
         }
         if (name == "setplayerinseworld")
         {
-            auto* combat = mWorld.getOblivionCombatService();
+            auto* combat = MWMechanics::combatService(mWorld);
             if (!combat || !combat->playerInShiveringIsles().has_value() || arguments.size() != 1)
                 throw ObScript::RuntimeError("OBSV115", "SetPlayerInSEWorld requires native Player authority and an integer", name);
             // Original 0050EA30 writes the argument's truth value to the Player realm byte.
@@ -5948,7 +5949,7 @@ namespace MWWorld
         }
         if (name == "getplayerinseworld")
         {
-            const auto* combat = mWorld.getOblivionCombatService();
+            const auto* combat = MWMechanics::combatService(mWorld);
             const auto realm = combat ? combat->playerInShiveringIsles() : std::nullopt;
             if (!realm)
                 throw ObScript::RuntimeError("OBSV115", "native Player realm query requires actor authority", name);
@@ -6026,7 +6027,7 @@ namespace MWWorld
             const double value = ObScript::asNumber(argument(1));
             const bool mod = name == "modav" || name == "modactorvalue";
             const auto key = ESM4::runtimeReferenceKey(objectKey());
-            if (const auto* combat = mWorld.getOblivionCombatService(); combat && combat->findActorValues(key))
+            if (const auto* combat = MWMechanics::combatService(mWorld); combat && combat->findActorValues(key))
             {
                 try
                 {

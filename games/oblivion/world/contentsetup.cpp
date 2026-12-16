@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <apps/openmw/mwrender/renderingmanager.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
@@ -73,7 +74,7 @@ namespace MWWorld
         setup.mActorGeometry = { 50.f, 23.f };
         setup.mSupportsBackendStaging = true;
         setup.mKnockback = [](World& world) {
-            auto* service = world.getOblivionCombatService();
+            auto* service = MWMechanics::combatService(world);
             return service ? service->knockbackView(world.getPlayerPtr()) : MWPhysics::KnockbackView{};
         };
         // WRLD bit 0x10 suppresses LOD water here, not landscape.
@@ -152,7 +153,7 @@ namespace MWWorld
                     ESM4::loadPhysicalBlendProfiles({}, 0, {}));
             world.mRuntime->mStorage->mActorPackages = std::make_unique<MWMechanics::OblivionAiService>(world);
             auto combat = std::make_unique<MWMechanics::OblivionCombatService>();
-            world.mRuntime->swapCombat(combat);
+            World::RuntimeStorage::swapCombat(world, combat);
             world.mRuntime->mEventRecorder = ESM4::ObservationStream::fromEnvironment();
             world.mRuntime->mStorage->mScriptRuntime = std::make_unique<OblivionScriptManager>(world, world.mStore, world.mContentFiles);
         };
@@ -183,8 +184,8 @@ namespace MWWorld
                     owner.mRuntime->mPending.reset();
                     owner.mRuntime->mStorage->mSnapshots.mPrepared.reset();
                     mPathgrids.commit();
-                    if (owner.mRuntime->mOblivionCombat)
-                        owner.mRuntime->mOblivionCombat->clear();
+                    if (MWMechanics::combatService(owner))
+                        MWMechanics::combatService(owner)->clear();
                     if (owner.mRuntime->mStorage->mActorPackages)
                         MWMechanics::packageService(owner)->clear();
                     owner.mNextOblivionDynamicSerial = 1;
@@ -199,8 +200,8 @@ namespace MWWorld
             return reset;
         };
         setup.mNewGame.mBegin = [](World& world, bool bypass) {
-            if (world.mRuntime->mOblivionCombat)
-                world.mRuntime->mOblivionCombat->clear();
+            if (MWMechanics::combatService(world))
+                MWMechanics::combatService(world)->clear();
             if (world.mRuntime->mStorage->mScriptRuntime)
             {
                 if (bypass)
@@ -213,7 +214,7 @@ namespace MWWorld
         };
         setup.mNewGame.mBeforeRender = [](World& world) {
             // The first-person controller queries the process before actor registration.
-            if (world.mRuntime->mOblivionCombat)
+            if (MWMechanics::combatService(world))
                 world.activateOblivionActor(world.getPlayerPtr());
         };
         setup.mNewGame.mStartAtReference = &Oblivion::startAtReference;

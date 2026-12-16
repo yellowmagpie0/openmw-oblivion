@@ -138,7 +138,6 @@ namespace MWMechanics
     struct OblivionPhysicalContactDeltas;
     class OblivionAiService;
     class OblivionSavedReferenceIndex;
-    class OblivionCombatService;
 }
 
 namespace MWWorld
@@ -325,7 +324,6 @@ namespace MWWorld
             std::unique_ptr<RuntimeStorage, void (*)(RuntimeStorage*)> mStorage;
             std::unique_ptr<ESM4::RuntimeState>& mActive;
             std::unique_ptr<ESM4::RuntimeState>& mPending;
-            std::unique_ptr<MWMechanics::OblivionCombatService>& mOblivionCombat;
             std::unique_ptr<Debug::EventRecorder>& mEventRecorder;
             void (World::*mUpdateCollisionShape)(const Ptr&);
             bool (*mBeginFrame)(World&, float duration, bool paused);
@@ -341,7 +339,6 @@ namespace MWWorld
             Ptr (World::*mMerchantContainer)(const ConstPtr&);
             bool (*mInJail)(const World&);
             const bool* mUnrestrictedSight = nullptr;
-            void swapCombat(std::unique_ptr<MWMechanics::OblivionCombatService>& service) noexcept;
         };
         std::optional<RuntimeBindings> mRuntime;
 
@@ -582,8 +579,6 @@ namespace MWWorld
         }
         bool isOblivionDefaultActivation() const { return mOblivionDefaultActivation; }
         bool dispatchOblivionActivation(const Ptr& ptr, const Ptr& actor);
-        MWMechanics::OblivionCombatService* getOblivionCombatService() { return mRuntime ? mRuntime->mOblivionCombat.get() : nullptr; }
-        const MWMechanics::OblivionCombatService* getOblivionCombatService() const { return mRuntime ? mRuntime->mOblivionCombat.get() : nullptr; }
         bool castOblivionScriptedUtilitySpell(const Ptr& source, const ESM::FormKey& spell, const Ptr& target);
         bool releaseOblivionCreatureSpell(const Ptr& actor, const ESM::FormKey& spell);
         bool castOblivionEnvironmentalFire(const Ptr& source, const ESM::FormKey& spell,

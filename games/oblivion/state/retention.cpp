@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <games/oblivion/mechanics/oblivionai.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
@@ -66,7 +67,7 @@ namespace MWWorld
             mDistanceToFocusObject = -1;
             mPlayer = std::make_unique<Player>(world.mStore.get<ESM::NPC>().find(ESM::RefId::stringRefId("Player")),
                 world.mContentSetup.mCreatePlayerSession());
-            if (world.getOblivionCombatService()) mOblivionCombat = std::make_unique<MWMechanics::OblivionCombatService>();
+            if (MWMechanics::combatService(world)) mOblivionCombat = std::make_unique<MWMechanics::OblivionCombatService>();
             for (const auto& [cell, _] : mPathgrids.cells())
                 mPathgrids.cellUnloaded(cell);
             auto defaults = mPathgrids.prepareOverlayRestore({});
@@ -102,8 +103,8 @@ namespace MWWorld
         swap(mNextOblivionDynamicSerial, data.mNextOblivionDynamicSerial);
         static_assert(std::is_nothrow_swappable_v<decltype(mOblivionDynamicReferenceIdentity)>);
         swap(mOblivionDynamicReferenceIdentity, data.mOblivionDynamicReferenceIdentity);
-        static_assert(std::is_nothrow_swappable_v<decltype(mRuntime->mOblivionCombat)>);
-        mRuntime->swapCombat(data.mOblivionCombat);
+        static_assert(std::is_nothrow_swappable_v<decltype(RuntimeStorage::mOblivionCombat)>);
+        RuntimeStorage::swapCombat(*this, data.mOblivionCombat);
         static_assert(std::is_nothrow_swappable_v<decltype(mOblivionEquipmentNotifications)>);
         swap(mOblivionEquipmentNotifications, data.mOblivionEquipmentNotifications);
         static_assert(std::is_nothrow_swappable_v<decltype(mLastOblivionScriptSeconds)>);
@@ -197,7 +198,7 @@ namespace MWWorld
         mPlayer.reset();
         {
             std::unique_ptr<MWMechanics::OblivionCombatService> previous;
-            mRuntime->swapCombat(previous);
+            RuntimeStorage::swapCombat(*this, previous);
         }
     }
     World::RetainedSimulation::RetainedSimulation(std::unique_ptr<Data> data) : mData(std::move(data)) {}

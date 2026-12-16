@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "oblivionweapondrop.hpp"
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm3/loadnpc.hpp>
@@ -616,7 +617,7 @@ namespace MWWorld
                         || !sameFloat(placed->mPos.rot[axis], expected->mPos.rot[axis])) return false;
                 if (e.mPlayerDefault)
                 {
-                    const auto* combat = mWorld->getOblivionCombatService();
+                    const auto* combat = MWMechanics::combatService(*mWorld);
                     const auto* values = combat ? combat->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
                     if (!values || values->mActor != ESM::FormKey::dynamic("player", 1)) return false;
                 }
@@ -1117,8 +1118,8 @@ namespace MWWorld
             const auto* armor = shield ? store.get<ESM4::Armor>().search(id) : nullptr;
             const auto baseKey = shield ? store.get<ESM4::Armor>().findFormKey(id)
                 : store.get<ESM4::Weapon>().findFormKey(id);
-            const auto* playerValues = player && world.getOblivionCombatService()
-                ? world.getOblivionCombatService()->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
+            const auto* playerValues = player && MWMechanics::combatService(world)
+                ? MWMechanics::combatService(world)->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
             if (player && !playerValues) throw std::invalid_argument("Player drop has no native actor-value authority");
             const auto* npc = player ? &oblivionPlayerBase(store)
                 : actor.getType() == ESM::REC_NPC_4 ? actor.get<ESM4::Npc>()->mBase : nullptr;

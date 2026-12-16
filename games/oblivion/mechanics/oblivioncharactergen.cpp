@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/playerstate.hpp>
 #include "oblivioncharactergen.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
@@ -141,7 +142,7 @@ namespace MWWorld
         if (!state.mTracking) return std::nullopt;
         if (skill < 12 || skill > 32 || usage < 0 || usage > 1 || !std::isfinite(factor) || factor < 0)
             throw std::invalid_argument("unsupported native tutorial skill-use event");
-        const auto* combat = world.getOblivionCombatService();
+        const auto* combat = MWMechanics::combatService(world);
         if (!combat) throw std::invalid_argument("tutorial skill use requires native Player values");
         if (combat->getPlayerBaseValue(skill) >= 100) return std::nullopt;
         const auto definitions = skills(world.getStore());

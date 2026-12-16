@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "playeractions.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -23,24 +24,24 @@ namespace MWWorld
 {
     bool World::spendOblivionJumpFatigue(const Ptr& actor)
     {
-        if (!getOblivionCombatService())
+        if (!MWMechanics::combatService(*this))
             return false;
         // Original jump expenditure is in PlayerCharacter update +228, not
         // the common actor update. Native nonplayers must bypass the TES3 debit.
         if (actor != getPlayerPtr())
         {
-            getOblivionCombatService()->getNonPlayerValue(actor, 10); // Validate native ownership.
+            MWMechanics::combatService(*this)->getNonPlayerValue(actor, 10); // Validate native ownership.
             return true;
         }
         const auto settings = resolveOblivionFatigueSettings(mStore);
         const auto encumbrance = ESM4::combatBaseValue(actor.getClass().getEncumbrance(actor));
-        getOblivionCombatService()->spendPlayerJumpFatigue(*mPlayer, encumbrance, !getGodModeState(), settings);
+        MWMechanics::combatService(*this)->spendPlayerJumpFatigue(*mPlayer, encumbrance, !getGodModeState(), settings);
         return true;
     }
 
     std::optional<bool> World::isOblivionInCombat(const Ptr& actor) const
     {
-        if (!getOblivionCombatService())
+        if (!MWMechanics::combatService(*this))
             return std::nullopt;
         if (actor.isEmpty())
             return false;
@@ -51,14 +52,14 @@ namespace MWWorld
 
     std::optional<bool> World::isOblivionInCombat(const ESM::FormKey& actor) const
     {
-        if (!getOblivionCombatService()) return std::nullopt;
+        if (!MWMechanics::combatService(*this)) return std::nullopt;
         const auto key = ESM4::runtimeReferenceKey(actor);
         if (key != ESM::FormKey::dynamic("player", 1))
             return hasOblivionCombatController(key).value_or(false);
 
         // A pursuer left in an unloaded dungeon no longer counts on the player's
         // active combat list. Resolve registered opponents without loading their cells.
-        const auto opponents = getOblivionCombatService()->combatOpponents(key);
+        const auto opponents = MWMechanics::combatService(*this)->combatOpponents(key);
         if (opponents.empty() || !getPlayerConstPtr().isInCell())
             return false;
         const ESM::FormKeyResolver resolver(mContentFiles);
@@ -120,7 +121,7 @@ namespace Oblivion
         void playerJump(MWWorld::World& world, const MWWorld::Ptr& ptr, bool groundedTakeoff,
             float verticalImpulse, float fatigueBefore, float fatigueAfter)
         {
-            const auto* combat = world.getOblivionCombatService();
+            const auto* combat = MWMechanics::combatService(world);
             const auto* life = combat ? combat->findActorLife(ESM::FormKey::dynamic("player", 1)) : nullptr;
             if (groundedTakeoff && life && life->mPhase == ESM4::ActorLifePhase::Alive)
             {

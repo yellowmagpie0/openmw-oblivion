@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
 #include <games/oblivion/world/obliviontrespass.hpp>
@@ -579,7 +580,7 @@ namespace MWMechanics
                 ? actor.get<ESM4::Npc>()->mBase : world.getStore().search<ESM4::Npc>(base);
             if (!npc)
                 return {};
-            if (const auto* combat = world.getOblivionCombatService())
+            if (const auto* combat = MWMechanics::combatService(world))
                 if (const auto* saved = combat->findActorBase(npc->mFormKey); saved && saved->mClass)
                     if (const auto* cls = world.getStore().search<ESM4::Class>(*saved->mClass))
                         return ESM::RefId(cls->mId);
@@ -588,7 +589,7 @@ namespace MWMechanics
 
         bool nativeHasDisease(MWWorld::World& world, const ESM::FormKey& actor, const ESM::FormKey& base)
         {
-            if (const auto* combat = world.getOblivionCombatService())
+            if (const auto* combat = MWMechanics::combatService(world))
                 if (const auto* values = combat->findActorValues(actor); values && values->mPassiveAbilities)
                     return std::any_of(values->mPassiveAbilities->begin(), values->mPassiveAbilities->end(),
                         [](const auto& spell) { return spell.mSpellType == 1; });
@@ -1830,7 +1831,7 @@ namespace MWMechanics
                 return ESM4::ConditionValue::value(MWWorld::oblivionClassDefaultMatch(mWorld));
             if (condition.mFunction == 329)
             {
-                auto* combat = mWorld.getOblivionCombatService();
+                auto* combat = MWMechanics::combatService(mWorld);
                 return combat ? ESM4::ConditionValue::value(combat->consumeTurnArrest() ? 1.0 : 0.0)
                               : ESM4::ConditionValue::missing();
             }
@@ -2165,7 +2166,7 @@ namespace MWMechanics
                     return actorValue();
                 if (!npc && !creature)
                     return value(1.0);
-                const auto* combat = mWorld.getOblivionCombatService();
+                const auto* combat = MWMechanics::combatService(mWorld);
                 const auto* base = combat ? combat->findActorBase(subjectLocation->mBase) : nullptr;
                 const auto config = MWWorld::oblivionActorLevelConfig(npc ? npc->mBaseConfig.tes4 : creature->mBaseConfig.tes4,
                     base && base->mLevel ? &*base->mLevel : nullptr);
@@ -2192,7 +2193,7 @@ namespace MWMechanics
                     ? 0.0 : 1.0);
             if (function == "GetCrime")
             {
-                const auto* combat = mWorld.getOblivionCombatService();
+                const auto* combat = MWMechanics::combatService(mWorld);
                 // Original4F7AF0 queries the crime manager's per-offense lists.
                 // No admitted incidents means there is no matching offense.
                 // Populated contracts still require native observer/type binding;
@@ -2202,7 +2203,7 @@ namespace MWMechanics
             }
             if (function == "GetCrimeGold" || function == "CanPayCrimeGold")
             {
-                const auto* combat = mWorld.getOblivionCombatService();
+                const auto* combat = MWMechanics::combatService(mWorld);
                 const auto bounty = combat ? combat->crimeBounty(subjectKey) : std::nullopt;
                 if (!bounty)
                     return ESM4::ConditionValue::missing();
@@ -2658,7 +2659,7 @@ namespace MWMechanics
         if (!inputs)
         {
             immediate.mRandomDraw = [this]() -> unsigned {
-                const auto combat = mWorld.getOblivionCombatService();
+                const auto combat = MWMechanics::combatService(mWorld);
                 if (!combat)
                     throw std::invalid_argument("native dialogue requires a random authority");
                 return combat->drawNativeRandom();
@@ -2784,7 +2785,7 @@ namespace MWMechanics
                     }
                     case 84:
                     {
-                        const auto* combat = mWorld.getOblivionCombatService();
+                        const auto* combat = MWMechanics::combatService(mWorld);
                         return combat ? value(combat->getDeadCount(key)) : ESM4::ConditionValue::missing();
                     }
                     case 110:
@@ -2859,7 +2860,7 @@ namespace MWMechanics
                     case 190: return value(ESM4::playerAmountSoldStolen(mWorld.mRuntime->mActive.get()));
                     case 249:
                     {
-                        const auto* combat = mWorld.getOblivionCombatService();
+                        const auto* combat = MWMechanics::combatService(mWorld);
                         const auto reputation = combat ? combat->playerReputation() : std::nullopt;
                         return reputation ? value(reputation->mFame) : ESM4::ConditionValue::missing();
                     }
@@ -2879,7 +2880,7 @@ namespace MWMechanics
 
     ESM4::ConditionValue OblivionAiService::playerRealmCondition() const
     {
-        const auto* combat = mWorld.getOblivionCombatService();
+        const auto* combat = MWMechanics::combatService(mWorld);
         const auto realm = combat ? combat->playerInShiveringIsles() : std::nullopt;
         return realm ? value(*realm ? 1.0 : 0.0) : ESM4::ConditionValue::missing();
     }
@@ -2964,7 +2965,7 @@ namespace MWMechanics
                 return ESM4::ConditionValue::value(MWWorld::oblivionClassDefaultMatch(mWorld));
             if (condition.mFunction == 329)
             {
-                auto* combat = mWorld.getOblivionCombatService();
+                auto* combat = MWMechanics::combatService(mWorld);
                 return combat ? ESM4::ConditionValue::value(combat->consumeTurnArrest() ? 1.0 : 0.0)
                               : ESM4::ConditionValue::missing();
             }
@@ -3131,7 +3132,7 @@ namespace MWMechanics
                 return value(subjectPtr.getClass().getType() == ESM::REC_CREA4 ? 1.0 : 0.0);
             if (function == "GetCrime")
             {
-                const auto* combat = mWorld.getOblivionCombatService();
+                const auto* combat = MWMechanics::combatService(mWorld);
                 // Original4F7AF0 queries the crime manager's per-offense lists.
                 // No admitted incidents means there is no matching offense.
                 // Populated contracts still require native observer/type binding;
@@ -3143,7 +3144,7 @@ namespace MWMechanics
             {
                 if (!subjectPtr.getClass().isActor())
                     return value(0.0);
-                const auto* combat = mWorld.getOblivionCombatService();
+                const auto* combat = MWMechanics::combatService(mWorld);
                 const auto bounty = combat ? combat->crimeBounty(actorKey(subjectPtr)) : std::nullopt;
                 if (!bounty)
                     return ESM4::ConditionValue::missing();
@@ -3682,7 +3683,7 @@ namespace MWMechanics
                 return candidate.mEnabled && (base.isNull() || candidate.mBase == base)
                     && (!objectType || ESM4::packageObjectTypeMatches(
                            *objectType, candidate.mType))
-                    && (!searchForLivingCreatures || !actorIncapacitated(mWorld.getOblivionCombatService(),
+                    && (!searchForLivingCreatures || !actorIncapacitated(MWMechanics::combatService(mWorld),
                            candidate.mReference, loadedPtrFor(candidate.mReference)));
             };
             const osg::Vec3f origin = live.mState.mLastValidPosition.asVec3();
@@ -3752,7 +3753,7 @@ namespace MWMechanics
             const auto& base = record.mTargetData.mReferenceKey;
             auto target = locationFor(live.mState.mTarget);
             if (!target || !target->mEnabled || target->mBase != base
-                || actorIncapacitated(mWorld.getOblivionCombatService(), target->mReference, loadedPtrFor(target->mReference)))
+                || actorIncapacitated(MWMechanics::combatService(mWorld), target->mReference, loadedPtrFor(target->mReference)))
                 target = findObject(base, std::nullopt);
             live.mState.mTarget = target ? target->mReference : ESM::FormKey{};
             live.mState.mTargetBase = target ? target->mBase : ESM::FormKey{};
@@ -5787,7 +5788,7 @@ namespace MWMechanics
             || !searchesForCreatureGroup(mWorld.mStore, record))
             return;
         const bool defeated = actorIncapacitated(
-            mWorld.getOblivionCombatService(), state.mTarget, loadedPtrFor(state.mTarget));
+            MWMechanics::combatService(mWorld), state.mTarget, loadedPtrFor(state.mTarget));
         if (!defeated) return;
         state.mTarget = {};
         state.mDoor = {};
@@ -6260,7 +6261,7 @@ namespace MWMechanics
                 continue;
             const auto loaded = live.mPlacedActorId.isZeroOrUnset() ? loadedPtrFor(live.mState.mActor)
                 : mWorld.mWorldModel.getPtr(live.mPlacedActorId);
-            if (actorIncapacitated(mWorld.getOblivionCombatService(), live.mState.mActor, loaded,
+            if (actorIncapacitated(MWMechanics::combatService(mWorld), live.mState.mActor, loaded,
                     mWorld.mStore.search<ESM4::Npc>(live.mState.mBase)))
                 continue;
             if (!loaded.isEmpty())
@@ -6276,7 +6277,7 @@ namespace MWMechanics
                     // terminal targets. Release an exhausted controller before
                     // deciding whether combat still owns the actor.
                     const auto& targets = mWorld.mRuntime->mActive->mCombatControllers.at(live.mState.mActor);
-                    const auto* combat = mWorld.getOblivionCombatService();
+                    const auto* combat = MWMechanics::combatService(mWorld);
                     if (!combat || targets.empty() || !std::ranges::all_of(targets, [&](const auto& target) {
                             const auto* life = combat->findActorLife(target.mTarget);
                             return life && life->mPhase == ESM4::ActorLifePhase::Dead;
@@ -7022,7 +7023,7 @@ namespace MWMechanics
         {
             if (const auto* spell = packageSelfWeakness(mWorld.mStore, *current))
             {
-                auto* combat = mWorld.getOblivionCombatService();
+                auto* combat = MWMechanics::combatService(mWorld);
                 const auto* values = combat ? combat->findActorValues(live.mState.mActor) : nullptr;
                 if (!values || values->mProcess != ESM4::ActorValueProcess::Active) return false;
                 auto candidate = *values;
@@ -7878,7 +7879,7 @@ namespace MWMechanics
         const bool greeting = !escort && !retreat && live.mState.mPackageType == ESM4::AIPackageType::Ambush
             && live.mState.mPhase == ESM4::PackagePhase::ReadyForM15Combat
             && !mWorld.hasOblivionCombatController(live.mState.mActor).value_or(false);
-        const auto* combat = mWorld.getOblivionCombatService();
+        const auto* combat = MWMechanics::combatService(mWorld);
         const bool assumeReachable = !greeting && !escort && !retreat && combat && combat->allReachable();
         auto& navigation = greeting ? live.mGreetingRoute : (escort ? live.mEscortRoute : live.mCombatRoute);
         const bool sameCell = actor.getCell() == target.getCell();
@@ -8586,7 +8587,7 @@ namespace MWMechanics
         if (highProcess && live.mState.mPackageType == ESM4::AIPackageType::Ambush
             && live.mState.mPhase == ESM4::PackagePhase::ReadyForM15Combat
             && ESM4::runtimeReferenceKey(live.mState.mTarget) == ESM::FormKey::dynamic("player", 1)
-            && actor.getType() == ESM::REC_NPC_4 && mWorld.getOblivionCombatService()
+            && actor.getType() == ESM::REC_NPC_4 && MWMechanics::combatService(mWorld)
             && !mWorld.hasOblivionCombatController(live.mState.mActor).value_or(false))
         {
             const auto fight = oblivionPlayerFightScore(mWorld, actor);
@@ -9156,7 +9157,7 @@ namespace MWMechanics
             return;
         }
         LiveActor& live = ensure(actor);
-        if (actorIncapacitated(mWorld.getOblivionCombatService(), live.mState.mActor, actor))
+        if (actorIncapacitated(MWMechanics::combatService(mWorld), live.mState.mActor, actor))
             return;
         const float elapsed = std::clamp(duration, 0.f, 5.f);
         if (mWorld.isOblivionPlayerSummon(live.mState.mActor))
@@ -9657,7 +9658,7 @@ namespace MWMechanics
             if (skipsLowProcess(mWorld.mStore, live.mState.mBase))
                 continue;
             const MWWorld::Ptr actor = loadedPtrFor(live.mState.mActor);
-            if (actorIncapacitated(mWorld.getOblivionCombatService(), live.mState.mActor, actor,
+            if (actorIncapacitated(MWMechanics::combatService(mWorld), live.mState.mActor, actor,
                     mWorld.mStore.search<ESM4::Npc>(live.mState.mBase))
                 || !mWorld.getOblivionReferenceEnabled(live.mState.mActor, currentReferences()).value_or(false))
                 continue;
@@ -9814,7 +9815,7 @@ namespace MWMechanics
         if (!handles(actor))
             return false;
         LiveActor& live = ensure(actor);
-        if (actorIncapacitated(mWorld.getOblivionCombatService(), live.mState.mActor, actor))
+        if (actorIncapacitated(MWMechanics::combatService(mWorld), live.mState.mActor, actor))
             return true;
         static_cast<void>(select(actor, live, false));
         if (live.mState.mPhase == ESM4::PackagePhase::Stalled
@@ -9828,7 +9829,7 @@ namespace MWMechanics
         {
             // MoveTo followed by EVP can address a citizen outside the active
             // scene. Such an actor can select a package without a physical process.
-            const auto* combat = mWorld.getOblivionCombatService();
+            const auto* combat = MWMechanics::combatService(mWorld);
             const auto* values = combat ? combat->findActorValues(live.mState.mActor) : nullptr;
             const bool highProcess = values && values->mProcess == ESM4::ActorValueProcess::Active;
             static_cast<void>(executeFixedStep(actor, live, 0.f, highProcess));
@@ -10315,7 +10316,7 @@ namespace MWMechanics
         const ESM::FormKey observerKey = actorKey(observer);
         const ESM::FormKey targetKey = actorKey(target);
         if (!observer.getClass().isActor() || !target.getClass().isActor()
-            || actorIncapacitated(mWorld.getOblivionCombatService(), observerKey, mutableObserver))
+            || actorIncapacitated(MWMechanics::combatService(mWorld), observerKey, mutableObserver))
             return {0.0, false, false};
         std::vector<const ESM4::GameSetting*> settings;
         std::set<ESM::FormId> seen;
@@ -10451,7 +10452,7 @@ namespace MWMechanics
         const auto location = [this](const MWWorld::Ptr& reference) {
             const auto actor = mActors.find(actorKey(reference));
             if (actor != mActors.end() && actor->second.mAbstractPositionDirty
-                && !actorIncapacitated(mWorld.getOblivionCombatService(), actor->first, reference))
+                && !actorIncapacitated(MWMechanics::combatService(mWorld), actor->first, reference))
             {
                 const auto& state = actor->second.mState;
                 const auto* cell = mWorld.mStore.search<ESM4::Cell>(state.mLastValidCell);

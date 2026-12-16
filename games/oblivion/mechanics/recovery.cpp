@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/classes/oblivionnpc.hpp>
 #include <apps/openmw/mwworld/datetimemanager.hpp>
 #include "oblivionai.hpp"
@@ -122,7 +123,7 @@ namespace MWWorld
     {
         if (mGameProfile != ESM::GameProfile::Oblivion) return std::nullopt;
         const auto key = ESM4::runtimeReferenceKey(actor);
-        const auto* values = getOblivionCombatService() ? getOblivionCombatService()->findActorValues(key) : nullptr;
+        const auto* values = MWMechanics::combatService(*this) ? MWMechanics::combatService(*this)->findActorValues(key) : nullptr;
         Ptr resident;
         const bool player = key == ESM::FormKey::dynamic("player", 1);
         if (player) resident = mPlayer ? mPlayer->getPlayer() : Ptr{};
@@ -220,7 +221,7 @@ namespace MWWorld
         const auto subject = oblivionActorQuerySubject(actor);
         if (!subject) return std::nullopt;
         const auto key = ESM4::runtimeReferenceKey(actor);
-        const auto* values = getOblivionCombatService() ? getOblivionCombatService()->findActorValues(key) : nullptr;
+        const auto* values = MWMechanics::combatService(*this) ? MWMechanics::combatService(*this)->findActorValues(key) : nullptr;
         if (!values || values->mProcess == ESM4::ActorValueProcess::Low) return 0.0;
         // An active process's draw view is the same one used by controller
         // input, contact reactions and persistence. Never construct it here.
@@ -235,7 +236,7 @@ namespace MWWorld
         const auto subject = oblivionActorQuerySubject(actor);
         if (!subject) return std::nullopt;
         const auto key = ESM4::runtimeReferenceKey(actor);
-        const auto* values = getOblivionCombatService() ? getOblivionCombatService()->findActorValues(key) : nullptr;
+        const auto* values = MWMechanics::combatService(*this) ? MWMechanics::combatService(*this)->findActorValues(key) : nullptr;
         if (!values || values->mProcess == ESM4::ActorValueProcess::Low) return 0.0;
         if (subject->isEmpty() || !subject->getRefData().getCustomData())
             throw std::invalid_argument("native weapon query requires its active actor inventory view");
@@ -258,12 +259,12 @@ namespace MWWorld
 
     OblivionNativeIdleSelection World::prepareOblivionGetUpIdle(const Ptr& actor) const
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !getOblivionCombatService() || !MWMechanics::packageService(*this) || actor.isEmpty())
+        if (mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(*this) || !MWMechanics::packageService(*this) || actor.isEmpty())
             throw std::invalid_argument("native GetUp selection requires its actor services");
         const bool player = actor == getPlayerConstPtr();
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
         const auto subject = oblivionActorQuerySubject(key);
-        const auto* values = getOblivionCombatService()->findActorValues(key);
+        const auto* values = MWMechanics::combatService(*this)->findActorValues(key);
         if (!subject || *subject != actor || !values || values->mProcess != ESM4::ActorValueProcess::Active
             || values->mOwner != (player ? ESM4::ActorValueOwner::Player : ESM4::ActorValueOwner::NonPlayer)
             || (!player && values->mBase != nativeActorBase(actor)) || !actor.getRefData().getCustomData())
@@ -292,7 +293,7 @@ namespace MWWorld
         OblivionNativeIdleSelection result;
         result.mActor = key;
         result.mActorModel = model;
-        result.mExpectedRandomState = result.mNextRandomState = getOblivionCombatService()->combatRandomState();
+        result.mExpectedRandomState = result.mNextRandomState = MWMechanics::combatService(*this)->combatRandomState();
         MWMechanics::OblivionAiService::DialogueConditionInputs inputs;
         inputs.mRandomDraw = [&]() -> unsigned {
             if (result.mRandomDraws == std::numeric_limits<std::uint32_t>::max())
@@ -329,9 +330,9 @@ namespace MWWorld
 
     std::size_t World::updateOblivionPendingGetUpLoads(SceneUtil::WorkQueue& queue)
     {
-        if (!getOblivionCombatService() || !mResourceSystem
+        if (!MWMechanics::combatService(*this) || !mResourceSystem
             || (mRetainedSimulation && !mRetainedSimulation->mDetached)) return 0;
-        const auto identity = getOblivionCombatService()->getUpLoadIdentity().lock();
+        const auto identity = MWMechanics::combatService(*this)->getUpLoadIdentity().lock();
         if (!mOblivionGetUpLoads || mOblivionGetUpLoads->mIdentity.lock() != identity)
         {
             auto loads = std::make_shared<OblivionGetUpLoads>();
@@ -341,18 +342,18 @@ namespace MWWorld
         auto& jobs = mOblivionGetUpLoads->mJobs;
         for (auto it = jobs.begin(); it != jobs.end();)
         {
-            const auto graph = getOblivionCombatService()->getUpPlaybacks().find(it->first.first);
+            const auto graph = MWMechanics::combatService(*this)->getUpPlaybacks().find(it->first.first);
             bool retained = false;
-            if (graph != getOblivionCombatService()->getUpPlaybacks().end())
+            if (graph != MWMechanics::combatService(*this)->getUpPlaybacks().end())
                 if (const auto pending = graph->second.mPendingRequests.find(it->first.second);
                     pending != graph->second.mPendingRequests.end())
                     retained = pending->second == it->second->mSource && pending->second.mLoadPending;
             if (retained) ++it;
             else { it->second->abort(); it = jobs.erase(it); }
         }
-        for (const auto& [actor, graph] : getOblivionCombatService()->getUpPlaybacks())
+        for (const auto& [actor, graph] : MWMechanics::combatService(*this)->getUpPlaybacks())
         {
-            const auto* values = getOblivionCombatService()->findActorValues(actor);
+            const auto* values = MWMechanics::combatService(*this)->findActorValues(actor);
             if (!values || values->mProcess == ESM4::ActorValueProcess::Low) continue;
             for (const auto& [request, pending] : graph.mPendingRequests)
             {
@@ -383,15 +384,15 @@ namespace MWWorld
             const auto& job = *it->second;
             if (!job.isDone()) break;
             const auto& [actor, request] = it->first;
-            const auto* values = getOblivionCombatService()->findActorValues(actor);
+            const auto* values = MWMechanics::combatService(*this)->findActorValues(actor);
             if (!values || values->mProcess == ESM4::ActorValueProcess::Low) continue;
             MWMechanics::OblivionCombatService::GetUpPlaybackUpdate next;
-            next.mPlayback = *getOblivionCombatService()->getUpPlayback(actor);
-            next.mIdle = getOblivionCombatService()->getUpIdle(actor);
-            next.mClock = getOblivionCombatService()->findAnimationClock(actor);
+            next.mPlayback = *MWMechanics::combatService(*this)->getUpPlayback(actor);
+            next.mIdle = MWMechanics::combatService(*this)->getUpIdle(actor);
+            next.mClock = MWMechanics::combatService(*this)->findAnimationClock(actor);
             next.mKnockedState = values->mProcessKnockedState;
             next.mAction = values->mProcessAction;
-            const auto random = getOblivionCombatService()->combatRandomState();
+            const auto random = MWMechanics::combatService(*this)->combatRandomState();
             next.mRandom = {random, random, 0};
             auto& graph = next.mPlayback;
             std::shared_ptr<const OblivionGetUpResources> resources = mOblivionGetUpResources;
@@ -445,7 +446,7 @@ namespace MWWorld
                 }
                 graph.mPendingRequests.at(request).mLoadPending = false;
             }
-            auto state = getOblivionCombatService()->prepareGetUpPlayback(actor, std::move(next));
+            auto state = MWMechanics::combatService(*this)->prepareGetUpPlayback(actor, std::move(next));
             // A failed preparation/publication retains the completed job; it
             // must not resubmit IO or clear outstanding ownership for a retry.
             if (!state || !state->commit()) break;
@@ -488,11 +489,11 @@ namespace MWWorld
 
     bool World::updateOblivionActorRecovery(MWRender::Animation& animation, const Ptr& actor, float duration)
     {
-        if (!getOblivionCombatService() || actor.isEmpty() || animation.getPtr() != actor
+        if (!MWMechanics::combatService(*this) || actor.isEmpty() || animation.getPtr() != actor
             || !std::isfinite(duration) || duration < 0)
             throw std::invalid_argument("recovery requires its actor renderer and finite duration");
         if (mRetainedSimulation && !mRetainedSimulation->mDetached) return false;
-        auto& service = *getOblivionCombatService();
+        auto& service = *MWMechanics::combatService(*this);
         const auto key = actor == getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
                                                : actor.getCellRef().getFormKey();
         const auto* values = service.findActorValues(key); const auto* life = service.findActorLife(key);
@@ -583,7 +584,7 @@ namespace MWWorld
                     frame.mPlacement = oblivionRecoveryPlacement(owner);
                     if (frame.mPlacement.mScale != placement.mScale)
                         throw std::invalid_argument("physical recovery actor scale changed");
-                    const auto time = getOblivionCombatService()->actorManagerTime();
+                    const auto time = MWMechanics::combatService(*this)->actorManagerTime();
                     const auto dt = mOblivionPhysicalFrameSeconds;
                     const auto bodies = mPhysics->captureActorRagdoll(owner);
                     const auto blends = mPhysics->captureActorRagdollBlendStates(owner);
@@ -796,11 +797,11 @@ namespace MWWorld
 
     bool World::advanceOblivionGetUpPlayback(MWRender::Animation& animation, const Ptr& actor, float duration)
     {
-        if (!getOblivionCombatService() || actor.isEmpty() || animation.getPtr() != actor
+        if (!MWMechanics::combatService(*this) || actor.isEmpty() || animation.getPtr() != actor
             || !std::isfinite(duration) || duration < 0)
             throw std::invalid_argument("GetUp frame requires its actor renderer and finite duration");
         if (mRetainedSimulation && !mRetainedSimulation->mDetached) return false;
-        auto& service = *getOblivionCombatService();
+        auto& service = *MWMechanics::combatService(*this);
         const auto key = actor == getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
                                                : actor.getCellRef().getFormKey();
         const auto* values = service.findActorValues(key);
@@ -1149,11 +1150,11 @@ namespace MWWorld
             if (!resource) throw std::invalid_argument("Selected GetUp KF is unavailable or unsupported");
             data->mBinding = animation.prepareNativeIdleSource(*resource);
             if (!data->mBinding) throw std::invalid_argument("Selected GetUp KF cannot bind its actor scene");
-            const auto* values = getOblivionCombatService()->findActorValues(selected.mActor);
+            const auto* values = MWMechanics::combatService(*this)->findActorValues(selected.mActor);
             ESM4::RuntimeGetUpIdle idle{values->mBase, selected.mIdle,
                 std::string(getUpCString(selected.mActorModel)), std::string(getUpCString(selected.mModel)),
                 getUpResourceHash(resource->fileHash())};
-            data->mState = getOblivionCombatService()->prepareGetUpIdle(selected.mActor, idle,
+            data->mState = MWMechanics::combatService(*this)->prepareGetUpIdle(selected.mActor, idle,
                 {selected.mExpectedRandomState, selected.mNextRandomState, selected.mRandomDraws});
             if (!data->mState) throw std::logic_error("GetUp selection became stale during preparation");
             data->mExpected = mOblivionGetUpResources;

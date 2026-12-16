@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "oblivionroles.hpp"
 #include "oblivioninteraction.hpp"
 #include "obliviongate.hpp"
@@ -719,7 +720,7 @@ namespace MWWorld
             return !worldIdentity.expired()
                 && (player ? getPlayerPtr() == actor : mWorldModel.getResidentPtr(actorRefNum) == actor);
         };
-        if (removal->depletesEquipment() && getOblivionCombatService()
+        if (removal->depletesEquipment() && MWMechanics::combatService(*this)
             && (definition->mSlots & (ESM4::InventorySlotWeapon | ESM4::Armor::TES4_Shield
                 | ESM4::InventorySlotLight)) != 0)
         {
@@ -727,10 +728,10 @@ namespace MWWorld
             if (!mechanics || !mechanics->cancelCombatInput(actor))
             {
                 if (!current() || !removal->ownerIsCurrent()) return 0;
-                if (const auto* state = getOblivionCombatService()->findMeleeState(actorKey); state && state->mStrike)
-                    getOblivionCombatService()->cancelMeleeStrike(state->mStrike->mActionId, actorKey);
-                getOblivionCombatService()->endBlocking(actorKey);
-                getOblivionCombatService()->clearMeleeInput(actorKey);
+                if (const auto* state = MWMechanics::combatService(*this)->findMeleeState(actorKey); state && state->mStrike)
+                    MWMechanics::combatService(*this)->cancelMeleeStrike(state->mStrike->mActionId, actorKey);
+                MWMechanics::combatService(*this)->endBlocking(actorKey);
+                MWMechanics::combatService(*this)->clearMeleeInput(actorKey);
             }
         }
         if (!current() || !removal->commit()) return 0;
@@ -780,7 +781,7 @@ namespace MWWorld
         };
         const auto cancel = [&] {
             if ((definition->mSlots & (ESM4::InventorySlotWeapon | ESM4::Armor::TES4_Shield
-                    | ESM4::InventorySlotLight)) == 0 || !getOblivionCombatService())
+                    | ESM4::InventorySlotLight)) == 0 || !MWMechanics::combatService(*this))
                 return;
             if (auto* mechanics = MWBase::Environment::get().getMechanicsManagerOrNull();
                 mechanics && mechanics->cancelCombatInput(actor))
@@ -788,10 +789,10 @@ namespace MWWorld
             // A nonresident/headless view has no controller/animation observer.
             // Cancel the same authority fields without constructing a controller.
             const auto owner = actor.getCellRef().getFormKey();
-            if (const auto* state = getOblivionCombatService()->findMeleeState(owner); state && state->mStrike)
-                getOblivionCombatService()->cancelMeleeStrike(state->mStrike->mActionId, owner);
-            getOblivionCombatService()->endBlocking(owner);
-            getOblivionCombatService()->clearMeleeInput(owner);
+            if (const auto* state = MWMechanics::combatService(*this)->findMeleeState(owner); state && state->mStrike)
+                MWMechanics::combatService(*this)->cancelMeleeStrike(state->mStrike->mActionId, owner);
+            MWMechanics::combatService(*this)->endBlocking(owner);
+            MWMechanics::combatService(*this)->clearMeleeInput(owner);
         };
         if (!equip)
         {
@@ -916,8 +917,8 @@ namespace MWWorld
             }
             ESM4::equipInventoryItem(activeSnapshot()->mPlayer.mInventory, *definition, preferredSlot);
         }
-        if (getOblivionCombatService())
-            getOblivionCombatService()->setPlayerApparelModifiers(activeSnapshot()->mPlayer.mInventory, mStore, mPlayer.get());
+        if (MWMechanics::combatService(*this))
+            MWMechanics::combatService(*this)->setPlayerApparelModifiers(activeSnapshot()->mPlayer.mInventory, mStore, mPlayer.get());
     }
 
     std::optional<std::array<ESM::RefId, 8>> World::oblivionPlayerItemHotkeys() const

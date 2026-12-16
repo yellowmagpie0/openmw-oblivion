@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "apps/openmw/mwlua/luamanagerimp.hpp"
 #include "oblivionworldfixture.hpp"
 
@@ -62,7 +63,7 @@ namespace
             ESM4::Skill skill{}; skill.mId = {0x830, 0}; skill.mIndex = 29;
             skill.mData = ESM4::SkillData{29, 6, 2, {1, 1}};
             store.getWritable<ESM4::Skill>().insertStatic(skill, ESM::FormKey::content("headless.esm", 0x830));
-            auto& combat = *mWorld.getOblivionCombatService();
+            auto& combat = *MWMechanics::combatService(mWorld);
             auto values = *combat.findActorValues(ESM::FormKey::dynamic("player", 1));
             values.mValues[29].mBase = 98;
             values.mValues[29].mModifiers = {2.f, 3.f, -1.f};
@@ -79,7 +80,7 @@ TEST(OblivionSkillTraining, QuestRewardPublishesNativeSkillAndSavedAdvancementFo
         SCOPED_TRACE(major);
         TrainingFixture fixture(major);
         auto& world = fixture.mWorld;
-        auto& combat = *world.getOblivionCombatService();
+        auto& combat = *MWMechanics::combatService(world);
         const auto player = world.getPlayerPtr();
         auto& stats = player.getClass().getNpcStats(player);
         const auto personality = ESM::Attribute::Personality;
@@ -138,7 +139,7 @@ TEST(OblivionSkillTraining, OrdinaryUseRetainsFractionalExperienceAndAwardsOnlyE
 {
     TrainingFixture fixture(true);
     auto& world = fixture.mWorld;
-    auto& combat = *world.getOblivionCombatService();
+    auto& combat = *MWMechanics::combatService(world);
     const auto player = world.getPlayerPtr();
     auto& stats = player.getClass().getNpcStats(player);
     auto& skill = stats.getSkill(ESM::RefId(ESM::Skill::Mercantile));
@@ -187,7 +188,7 @@ TEST(OblivionSkillTraining, SkillBooksPreserveExperienceModifiersAndBaseHistoryA
         MWClass::ESM4Book::registerSelf();
         auto& world = fixture.mWorld;
         auto& store = world.getStore();
-        auto& combat = *world.getOblivionCombatService();
+        auto& combat = *MWMechanics::combatService(world);
         const auto player = world.getPlayerPtr();
         auto& stats = player.getClass().getNpcStats(player);
         auto& skill = stats.getSkill(ESM::RefId(ESM::Skill::Mercantile));
@@ -254,7 +255,7 @@ TEST(OblivionSkillTraining, OriginalDestructionUsesCrossOneMinorLevelAndPersistI
         setting.mId = {id, 0}; setting.mEditorId = name; setting.mData = value;
         store.getWritable<ESM4::GameSetting>().insertStatic(setting, ESM::FormKey::content("headless.esm", id++));
     }
-    auto& combat = *world.getOblivionCombatService();
+    auto& combat = *MWMechanics::combatService(world);
     auto values = *combat.findActorValues(ESM::FormKey::dynamic("player", 1));
     values.mValues[22].mBase = 5;
     values.mValues[22].mModifiers = {2.f, 3.f, -1.f};

@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <components/esm4/loadcont.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
 #include <games/oblivion/world/oblivioncombatdata.hpp>
@@ -193,7 +194,7 @@ namespace MWWorld
     bool consumeOblivionIngredient(MWBase::World& world, const Ptr& item, const Ptr& actor)
     {
         auto* native = dynamic_cast<World*>(&world);
-        auto* combat = native ? native->getOblivionCombatService() : nullptr;
+        auto* combat = native ? MWMechanics::combatService(*native) : nullptr;
         if (!combat || item.isEmpty() || actor.isEmpty() || actor != world.getPlayerPtr()
             || item.getCellRef().getCount() < 1 || item.getCellRef().getNativeBoundSource()
             || actor.getClass().getCreatureStats(actor).isDead()) return false;
@@ -290,7 +291,7 @@ namespace MWWorld
     {
         const auto& store = world.getStore();
         const auto* presentation = resolvePilgrimsGrace(store, spell);
-        auto* combat = world.getOblivionCombatService();
+        auto* combat = MWMechanics::combatService(world);
         const auto player = ESM::FormKey::dynamic("player", 1);
         const auto* cast = combat ? combat->findSpellCast(player) : nullptr;
         const auto time = world.getTimeStamp();
@@ -314,7 +315,7 @@ namespace MWWorld
     {
         const auto& store = world.getStore();
         const auto* presentation = resolveBlessingOfTalos(store, spell);
-        auto* combat = world.getOblivionCombatService();
+        auto* combat = MWMechanics::combatService(world);
         const auto* cast = combat ? combat->findSpellCast(ESM::FormKey::dynamic("player", 1)) : nullptr;
         if (!presentation || !cast || cast->mSpell != spell.mFormKey || cast->mReleased || cast->mCost != 0.f
             || !MWWorld::scriptHost(world)
@@ -398,7 +399,7 @@ namespace MWWorld
 
     bool releaseOblivionBuoyancy(World& world, const ESM4::Spell& spell, float power)
     {
-        auto* combat = world.getOblivionCombatService();
+        auto* combat = MWMechanics::combatService(world);
         const auto player = ESM::FormKey::dynamic("player", 1);
         const auto* cast = combat ? combat->findSpellCast(player) : nullptr;
         const auto* before = combat ? combat->findActorValues(player) : nullptr;
@@ -436,7 +437,7 @@ namespace MWWorld
     bool consumeOblivionPotionAttributes(MWBase::World& world, const Ptr& item, const Ptr& actor)
     {
         auto* native = dynamic_cast<World*>(&world);
-        auto* combat = native ? native->getOblivionCombatService() : nullptr;
+        auto* combat = native ? MWMechanics::combatService(*native) : nullptr;
         if (!combat || item.isEmpty() || actor.isEmpty() || actor != world.getPlayerPtr()
             || item.getCellRef().getCount() < 1 || item.getCellRef().getNativeBoundSource()
             || actor.getClass().getCreatureStats(actor).isDead()) return false;
@@ -480,7 +481,7 @@ namespace MWWorld
 
     bool consumeOblivionPotionLight(World& world, const Ptr& item, const Ptr& actor, const ESM4::Potion& potion)
     {
-        auto* combat = world.getOblivionCombatService();
+        auto* combat = MWMechanics::combatService(world);
         if (!combat || actor != world.getPlayerPtr() || actor.getClass().getCreatureStats(actor).isDead())
             return false;
         const auto effect = resolvePotionLight(world.getStore(), potion);
@@ -970,7 +971,7 @@ namespace MWWorld
     bool releaseOblivionSelfScroll(MWBase::World& world, const ESM::FormKey& scroll)
     {
         auto* native = dynamic_cast<World*>(&world);
-        auto* combat = native ? native->getOblivionCombatService() : nullptr;
+        auto* combat = native ? MWMechanics::combatService(*native) : nullptr;
         const auto actor = ESM::FormKey::dynamic("player", 1);
         const auto* cast = combat ? combat->findSpellCast(actor) : nullptr;
         const auto* life = combat ? combat->findActorLife(actor) : nullptr;
@@ -1048,7 +1049,7 @@ namespace MWWorld
     bool beginOblivionScrollCast(MWBase::World& world, const Ptr& item, ESM4::SpellCastState cast)
     {
         auto* native = dynamic_cast<World*>(&world);
-        auto* combat = native ? native->getOblivionCombatService() : nullptr;
+        auto* combat = native ? MWMechanics::combatService(*native) : nullptr;
         const auto actor = world.getPlayerPtr();
         if (!combat || item.isEmpty() || item.getCellRef().getCount() < 1
             || item.getCellRef().getNativeBoundSource() || cast.mCost != 0) return false;

@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "services.hpp"
 
 #include <apps/openmw/mwmechanics/servicerules.hpp>
@@ -80,7 +81,7 @@ namespace
         };
         Log(Debug::Info) << "M13 repair requested";
         auto* native = dynamic_cast<MWWorld::World*>(&world);
-        auto* combat = native ? native->getOblivionCombatService() : nullptr;
+        auto* combat = native ? MWMechanics::combatService(*native) : nullptr;
         const auto* life = combat ? combat->findActorLife(ESM::FormKey::dynamic("player", 1)) : nullptr;
         if (!life || life->mPhase != ESM4::ActorLifePhase::Alive || tool.isEmpty() || item.isEmpty())
             return reject("actor-or-pointer");

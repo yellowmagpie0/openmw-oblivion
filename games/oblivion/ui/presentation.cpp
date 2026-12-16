@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "windows.hpp"
 #include "../mechanics/oblivioncombatmagic.hpp"
 
@@ -105,7 +106,7 @@ namespace Oblivion
             if (const auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr)
                 for (const auto& key : scripts->playerScriptedAbilities())
                     showNativeSpell(key, {});
-            if (const auto* combat = world ? world->getOblivionCombatService() : nullptr)
+            if (const auto* combat = world ? MWMechanics::combatService(*world) : nullptr)
                 if (const auto* values = combat->findActorValues(ESM::FormKey::dynamic("player", 1)))
                 {
                     std::map<ESM::FormKey, float> timers;

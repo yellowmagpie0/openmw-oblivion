@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include "oblivioncombat.hpp"
 #include <apps/openmw/mwworld/class.hpp>
@@ -35,7 +36,7 @@ namespace MWWorld
     std::optional<std::int32_t> World::getOblivionDispositionWithModifier(
         const ESM::FormKey& actor, const ESM::FormKey& target, std::optional<std::int32_t> modifierOverride) const
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !getOblivionCombatService())
+        if (mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(*this))
             return std::nullopt;
         const auto source = ESM4::runtimeReferenceKey(actor);
         const auto destination = ESM4::runtimeReferenceKey(target);
@@ -80,28 +81,28 @@ namespace MWWorld
         // context in 5EA800. Do not substitute the creature's ordinary inputs.
         // Those live contexts need their own verified projection before use.
         if (sourceCreature && (!owner.isNull()
-                || (getOblivionCombatService()->findMeleeState(source)
-                    && getOblivionCombatService()->findMeleeState(source)->mAiIntent)))
+                || (MWMechanics::combatService(*this)->findMeleeState(source)
+                    && MWMechanics::combatService(*this)->findMeleeState(source)->mAiIntent)))
             return std::nullopt;
-        const auto* sourceValues = getOblivionCombatService()->findActorValues(source);
-        const auto* targetValues = getOblivionCombatService()->findActorValues(destination);
+        const auto* sourceValues = MWMechanics::combatService(*this)->findActorValues(source);
+        const auto* targetValues = MWMechanics::combatService(*this)->findActorValues(destination);
         if (!sourceValues || !targetValues) return std::nullopt;
         const bool playerTarget = destination == ESM::FormKey::dynamic("player", 1);
         const auto integerValue = [&](const ESM::FormKey& key, std::uint8_t value) {
             return key == ESM::FormKey::dynamic("player", 1)
-                ? getOblivionCombatService()->getPlayerIntegerValue(value)
-                : getOblivionCombatService()->getNonPlayerIntegerValue(key, value, mStore);
+                ? MWMechanics::combatService(*this)->getPlayerIntegerValue(value)
+                : MWMechanics::combatService(*this)->getNonPlayerIntegerValue(key, value, mStore);
         };
         std::optional<ESM4::PlayerReputationState> reputation;
         if (playerTarget)
         {
-            reputation = getOblivionCombatService()->playerReputation();
+            reputation = MWMechanics::combatService(*this)->playerReputation();
             if (!reputation) return std::nullopt;
         }
         std::int32_t bounty = 0;
         if (!targetCreature)
         {
-            const auto current = getOblivionCombatService()->crimeBounty(destination);
+            const auto current = MWMechanics::combatService(*this)->crimeBounty(destination);
             if (!current) return std::nullopt;
             bounty = ESM4::convertActorBaseFloat(*current, ESM4::ActorValueConversionMode::Sse);
         }

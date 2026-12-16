@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "../scripts/oblivionscriptmanager.hpp"
 #include "oblivionai.hpp"
 #include <games/oblivion/world/oblivionroles.hpp>
@@ -156,7 +157,7 @@ namespace MWMechanics
         if (world.getGameProfile() != ESM::GameProfile::Oblivion || attacker.isEmpty())
             return std::nullopt;
         auto* nativeWorld = dynamic_cast<MWWorld::World*>(&world);
-        auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* service = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         if (!service)
             return std::nullopt;
         const auto player = world.getPlayerPtr();
@@ -283,7 +284,7 @@ namespace MWMechanics
     {
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
-        auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* service = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         const auto player = world.getPlayerPtr();
         if (!service || attacker.isEmpty()
             || (attacker != player && attacker.getType() != ESM::REC_NPC_4
@@ -349,7 +350,7 @@ namespace MWMechanics
     {
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
-        auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* service = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         const auto player = world.getPlayerPtr();
         if (!service || attacker.isEmpty() || defender.isEmpty() || attacker == defender
             || (defender != player && defender.getType() != ESM::REC_NPC_4
@@ -456,7 +457,7 @@ namespace MWMechanics
             return false;
         const auto player = world.getPlayerPtr();
         auto* nativeWorld = dynamic_cast<MWWorld::World*>(&world);
-        auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* service = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         if (!service || attacker.isEmpty() || victim.isEmpty() || attacker == victim
             || !deltas.mOrdinaryHitArguments) return std::nullopt;
         const auto& raw = *deltas.mOrdinaryHitArguments;
@@ -543,7 +544,7 @@ namespace MWMechanics
         {
             if (victim.isEmpty()) return;
             bool provokedIdleCreature = false;
-            if (auto* combat = world.getOblivionCombatService(); combat && attacker == world.getPlayerPtr()
+            if (auto* combat = MWMechanics::combatService(world); combat && attacker == world.getPlayerPtr()
                 && victim.getType() == ESM::REC_CREA4 && victim.getRefData().isEnabled()
                 && attacker.getRefData().isEnabled() && victim.getCellRef().getCount() > 0)
             {
@@ -581,7 +582,7 @@ namespace MWMechanics
                 || victim.getCellRef().getCount() == 0 || attacker.getCellRef().getCount() == 0
                 || (victim.getType() != ESM::REC_NPC_4 && victim.getType() != ESM::REC_CREA4))
                 return;
-            auto* combat = world.getOblivionCombatService();
+            auto* combat = MWMechanics::combatService(world);
             if (!combat) return;
             const auto source = attacker == world.getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
                 : ESM4::runtimeReferenceKey(attacker.getCellRef().getFormKey());
@@ -615,7 +616,7 @@ namespace MWMechanics
     {
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
-        auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* service = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         if (!service || attacker.isEmpty())
             return std::nullopt;
         const auto actor = attacker == world.getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
@@ -984,7 +985,7 @@ namespace MWMechanics
     {
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
-        auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* service = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         if (!service || attacker.isEmpty()) return std::nullopt;
         const auto actor = attacker == world.getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
             : attacker.getCellRef().getFormKey();
@@ -1002,7 +1003,7 @@ namespace MWMechanics
     {
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
-        auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* service = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         if (!service || actor.isEmpty())
             throw std::invalid_argument("native paralysis query requires a native actor");
         const bool player = actor == world.getPlayerPtr();
@@ -1020,7 +1021,7 @@ namespace MWMechanics
     {
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
-        auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* service = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         if (!service || actor.isEmpty())
             throw std::invalid_argument("native knocked query requires a native actor");
         const bool player = actor == world.getPlayerPtr();
@@ -1041,7 +1042,7 @@ namespace MWMechanics
     {
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
-        auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* service = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         if (!service || attacker.isEmpty())
             throw std::invalid_argument("native hand contact requires a native attacker");
         const bool player = attacker == world.getPlayerPtr();
@@ -1074,7 +1075,7 @@ namespace MWMechanics
     {
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
-        auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* service = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         if (!service || attacker.isEmpty() || attacker.getType() != ESM::REC_CREA4)
             throw std::invalid_argument("native natural contact requires a Creature attacker");
         // Resolve the actual binding before reading form inputs. The native
@@ -1448,7 +1449,7 @@ namespace MWMechanics
             throw std::invalid_argument("native unarmed contact difficulty outside normalized slider domain");
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
-        auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* service = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         if (!service)
             return std::nullopt;
         const auto player = world.getPlayerPtr();
@@ -1885,7 +1886,7 @@ namespace MWMechanics
             throw std::invalid_argument("native weapon contact difficulty outside normalized slider domain");
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
-        auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* service = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         const auto player = world.getPlayerPtr();
         const auto eligible = [&](const MWWorld::Ptr& ptr) {
             return !ptr.isEmpty() && (ptr == player || ptr.getType() == ESM::REC_NPC_4);
@@ -2004,7 +2005,7 @@ namespace MWMechanics
         float launchDamage, bool ignoresResistance, float normalizedDifficulty, const ESM4::Weapon* chargedBow)
     {
         auto* native = dynamic_cast<MWWorld::World*>(&world);
-        auto* service = native ? native->getOblivionCombatService() : nullptr;
+        auto* service = native ? MWMechanics::combatService(*native) : nullptr;
         if (!service || !std::isfinite(launchDamage) || launchDamage < 0)
             throw std::invalid_argument("native arrow contact requires finite launch damage and authority");
         const auto player = world.getPlayerPtr();
@@ -2057,7 +2058,7 @@ namespace MWMechanics
     {
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
-        auto* service = nativeWorld ? nativeWorld->getOblivionCombatService() : nullptr;
+        auto* service = nativeWorld ? MWMechanics::combatService(*nativeWorld) : nullptr;
         const auto player = world.getPlayerPtr();
         if (!service || attacker.isEmpty()
             || (attacker != player && attacker.getType() != ESM::REC_NPC_4 && attacker.getType() != ESM::REC_CREA4)

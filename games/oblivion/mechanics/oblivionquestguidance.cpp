@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "oblivionquestguidance.hpp"
 #include <games/oblivion/world/oblivionactorstats.hpp>
 
@@ -82,8 +83,8 @@ namespace MWWorld
                             return Value::value(*value);
                         return Value::missing();
                     case ESM4::FUN_GetDeadCount:
-                        if (const auto* native = getNativeWorld(world); native && native->getOblivionCombatService())
-                            return Value::value(native->getOblivionCombatService()->getDeadCount(key));
+                        if (const auto* native = getNativeWorld(world); native && MWMechanics::combatService(*native))
+                            return Value::value(MWMechanics::combatService(*native)->getDeadCount(key));
                         return Value::missing();
                     case 53: // GetScriptVariable
                     case 79: // GetQuestVariable

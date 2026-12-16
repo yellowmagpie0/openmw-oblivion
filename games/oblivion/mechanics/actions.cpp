@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "../scripts/oblivionscriptmanager.hpp"
 #include <components/esm4/ingredientuse.hpp>
 #include <games/oblivion/world/oblivionlevelled.hpp>
@@ -309,7 +310,7 @@ namespace MWMechanics
     {
         auto* native = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
-        if (!native || native->getOblivionCombatService() != this || actor.isEmpty())
+        if (!native || MWMechanics::combatService(*native) != this || actor.isEmpty())
             throw std::invalid_argument("native bow release requires its actual world authority");
         const bool player = actor == world.getPlayerPtr();
         const auto& values = player ? playerValues() : nonPlayerValues(actor);

@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "brewing.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -22,7 +23,7 @@ namespace Oblivion
             const Alchemy::TIngredientsContainer& ingredients, int count)
         {
             auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
-            auto* combat = world ? world->getOblivionCombatService() : nullptr;
+            auto* combat = world ? MWMechanics::combatService(*world) : nullptr;
             if (!combat || actor != world->getPlayerPtr() || count != 2
                 || tools.size() != 4 || tools[ESM::Apparatus::MortarPestle].isEmpty())
                 return nullptr;

@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "oblivionprofileservices.hpp"
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <components/esm4/runtimereferences.hpp>
@@ -30,7 +31,6 @@ namespace MWWorld
         : mStorage(new RuntimeStorage, [](RuntimeStorage* storage) { delete storage; })
         , mActive(mStorage->mSnapshots.mActive)
         , mPending(mStorage->mSnapshots.mPending)
-        , mOblivionCombat(mStorage->mOblivionCombat)
         , mEventRecorder(mStorage->mEventRecorder)
         , mUpdateCollisionShape(&World::updateOblivionAnimatedReference)
         , mBeginFrame([](World& world, float duration, bool paused) {
@@ -59,9 +59,9 @@ namespace MWWorld
             // A script may have removed an NPC's outfit and supplied a replacement
             // before disabling them. Restored inventories skip initial apparel
             // selection, so dress an unequipped NPC before inserting the model.
-            if (world.getOblivionCombatService() && reference.getType() == ESM::REC_NPC_4)
+            if (MWMechanics::combatService(world) && reference.getType() == ESM::REC_NPC_4)
             {
-                const auto* life = world.getOblivionCombatService()->findActorLife(reference.getCellRef().getFormKey());
+                const auto* life = MWMechanics::combatService(world)->findActorLife(reference.getCellRef().getFormKey());
                 if (life && life->mPhase == ESM4::ActorLifePhase::Alive)
                 {
                     auto& inventory = reference.getClass().getInventoryStore(reference);
@@ -91,19 +91,19 @@ namespace MWWorld
             return {};
         })
         , mAfterDisable([](World& world, const Ptr& reference) {
-            if (world.getOblivionCombatService() && reference.getClass().isActor())
+            if (MWMechanics::combatService(world) && reference.getClass().isActor())
             {
                 const auto key = ESM4::runtimeReferenceKey(reference.getCellRef().getFormKey());
-                world.getOblivionCombatService()->stopCombat(key);
-                world.getOblivionCombatService()->cancelActorActions(key);
+                MWMechanics::combatService(world)->stopCombat(key);
+                MWMechanics::combatService(world)->cancelActorActions(key);
             }
         })
         , mEnabledChanged(&World::propagateOblivionEnableChange)
         , mMerchantContainer(&World::getOblivionMerchantContainer)
         , mInJail([](const World& world) {
-            if (world.getOblivionCombatService())
-                return std::any_of(world.getOblivionCombatService()->crimeContracts().mJails.begin(),
-                    world.getOblivionCombatService()->crimeContracts().mJails.end(), [&](const auto& jail) {
+            if (MWMechanics::combatService(world))
+                return std::any_of(MWMechanics::combatService(world)->crimeContracts().mJails.begin(),
+                    MWMechanics::combatService(world)->crimeContracts().mJails.end(), [&](const auto& jail) {
                         return jail.mPhase == ESM4::JailPhase::Serving
                             && (ESM4::runtimeReferenceKey(jail.mActor) == ESM::FormKey::dynamic("player", 1)
                                 || (world.activeSnapshot() && ESM4::runtimeReferenceKey(jail.mActor)
@@ -114,12 +114,14 @@ namespace MWWorld
     {
     }
 
-    void World::RuntimeBindings::swapCombat(std::unique_ptr<MWMechanics::OblivionCombatService>& service) noexcept
+    void World::RuntimeStorage::swapCombat(
+        World& world, std::unique_ptr<MWMechanics::OblivionCombatService>& service) noexcept
     {
         // Rebind the read-only flag on publication and rollback. LOS checks
         // read it directly without looking up the service or dispatching.
-        mOblivionCombat.swap(service);
-        mUnrestrictedSight = mOblivionCombat ? &mOblivionCombat->visibilityOverride() : nullptr;
+        auto& combat = world.mRuntime->mStorage->mOblivionCombat;
+        combat.swap(service);
+        world.mRuntime->mUnrestrictedSight = combat ? &combat->visibilityOverride() : nullptr;
     }
 
     bool World::dispatchOblivionEquipmentNotifications()
@@ -173,7 +175,7 @@ namespace MWWorld
     void World::updateOblivionLevelledActors()
     {
         if (mGameProfile != ESM::GameProfile::Oblivion || pendingSnapshot()
-            || !mPlayer || !mWorldScene || !getOblivionCombatService() || getPlayerPtr().isEmpty()) return;
+            || !mPlayer || !mWorldScene || !MWMechanics::combatService(*this) || getPlayerPtr().isEmpty()) return;
         const int level = getPlayerPtr().getClass().getCreatureStats(getPlayerPtr()).getLevel();
         std::optional<MWMechanics::OblivionSavedReferenceIndex> enableStates;
         const auto placementEnabled = [&](const ESM4::Reference& placed) {

@@ -1,3 +1,4 @@
+#include <games/oblivion/world/combatservice.hpp>
 #include "oblivionworldfixture.hpp"
 
 #include "games/oblivion/classes/esm4interactive.hpp"
@@ -47,7 +48,7 @@ namespace
         const auto player = setupPlayer(fixture);
         auto& world = fixture.mWorld;
         auto& store = world.getStore();
-        auto& combat = *world.getOblivionCombatService();
+        auto& combat = *MWMechanics::combatService(world);
         if (kind == Kind::Player)
         {
             auto values = *combat.findActorValues(ESM::FormKey::dynamic("player", 1));
@@ -117,10 +118,10 @@ namespace
     {
         auto& world = fixture.mWorld;
         if (kind == Kind::Player)
-            world.getOblivionCombatService()->publishPlayerValues(world.getPlayer(), values,
+            MWMechanics::combatService(world)->publishPlayerValues(world.getPlayer(), values,
                 MWWorld::resolveOblivionPlayerDynamicBaseSettings(world.getStore()));
         else
-            world.getOblivionCombatService()->publishNonPlayerValues(actor, values);
+            MWMechanics::combatService(world)->publishNonPlayerValues(actor, values);
     }
 
     struct NativeQuery
@@ -143,7 +144,7 @@ TEST(OblivionParalysisTest, SharedPredicateMatchesNativeIntegerGettersForAllActo
             SCOPED_TRACE(static_cast<int>(process));
             NativeWorldFixture fixture;
             const auto actor = setupActor(fixture, kind, process);
-            auto& combat = *fixture.mWorld.getOblivionCombatService();
+            auto& combat = *MWMechanics::combatService(fixture.mWorld);
             auto& stats = actor.getClass().getCreatureStats(actor);
             // A stale TES3 effect must never override the native integer view.
             stats.getMagicEffects().add({ESM::MagicEffect::Paralyze}, {1.f});
@@ -186,7 +187,7 @@ TEST(OblivionParalysisTest, FailedPublicationPreservesAuthorityAndSharedPredicat
     {
         NativeWorldFixture fixture;
         const auto actor = setupActor(fixture, kind, ESM4::ActorValueProcess::Active);
-        auto& combat = *fixture.mWorld.getOblivionCombatService();
+        auto& combat = *MWMechanics::combatService(fixture.mWorld);
         const auto key = actorKey(actor, kind);
         const auto original = *combat.findActorValues(key);
         auto invalid = original;
@@ -228,7 +229,7 @@ TEST(OblivionParalysisTest, OwnerApplicationExpiryAndSkippedPresentationPublishT
         NativeWorldFixture fixture;
         const auto actor = setupActor(fixture, kind, ESM4::ActorValueProcess::Active);
         auto& world = fixture.mWorld;
-        auto& combat = *world.getOblivionCombatService();
+        auto& combat = *MWMechanics::combatService(world);
         auto& stats = actor.getClass().getCreatureStats(actor);
         const auto key = actorKey(actor, kind);
         auto values = *combat.findActorValues(key);
@@ -289,7 +290,7 @@ TEST(OblivionParalysisTest, BinaryRestorePublishesAndClearsDerivedPredicateOnlyW
         NativeWorldFixture fixture;
         auto& world = fixture.mWorld;
         const auto actor = setupActor(fixture, kind, ESM4::ActorValueProcess::Active);
-        auto& combat = *world.getOblivionCombatService();
+        auto& combat = *MWMechanics::combatService(world);
         auto& stats = actor.getClass().getCreatureStats(actor);
         const auto key = actorKey(actor, kind);
         const std::vector<MWWorld::Ptr> residents = kind == Kind::Player
@@ -344,7 +345,7 @@ TEST(OblivionWeaponPoisonTest, RecipientClockSkipsMissingPresentationAndNeverRep
 {
     NativeWorldFixture fixture;
     const auto actor = setupActor(fixture, Kind::Creature, ESM4::ActorValueProcess::Active);
-    auto& combat = *fixture.mWorld.getOblivionCombatService();
+    auto& combat = *MWMechanics::combatService(fixture.mWorld);
     const auto key = actorKey(actor, Kind::Creature);
     auto values = *combat.findActorValues(key);
     values.mWeaponPoisonEffects.push_back({ESM::FormKey::dynamic("shared-item", 1),
