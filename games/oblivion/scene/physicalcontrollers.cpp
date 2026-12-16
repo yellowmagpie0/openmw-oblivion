@@ -1,6 +1,6 @@
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <apps/openmw/mwphysics/mtphysics.hpp>
-#include <apps/openmw/mwphysics/oblivionragdoll.hpp>
+#include <games/oblivion/scene/oblivionragdoll.hpp>
 
 #include <components/esm4/physicalframe.hpp>
 #include <components/nifbullet/ragdollbonepose.hpp>

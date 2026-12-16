@@ -11,7 +11,7 @@
 #include <BulletCollision/CollisionShapes/btBoxShape.h>
 #include <BulletCollision/CollisionShapes/btBvhTriangleMeshShape.h>
 #include <BulletCollision/CollisionShapes/btTriangleMesh.h>
-#include <apps/openmw/mwphysics/oblivionragdoll.hpp>
+#include <games/oblivion/scene/oblivionragdoll.hpp>
 #include <apps/openmw/mwclass/static.hpp>
 #include <apps/openmw/mwclass/npc.hpp>
 #include <components/esm3/loadnpc.hpp>

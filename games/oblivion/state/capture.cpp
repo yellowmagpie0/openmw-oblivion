@@ -6,7 +6,7 @@
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwphysics/actor.hpp>
-#include <apps/openmw/mwphysics/oblivionragdoll.hpp>
+#include <games/oblivion/scene/oblivionragdoll.hpp>
 #include <apps/openmw/mwmechanics/actors.hpp>
 #include <apps/openmw/mwmechanics/mechanicsmanagerimp.hpp>
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>

@@ -1,4 +1,4 @@
-#include <apps/openmw/mwphysics/oblivionragdoll.hpp>
+#include <games/oblivion/scene/oblivionragdoll.hpp>
 #include <components/nifbullet/nativedynamicsworld.hpp>
 
 #include <BulletCollision/BroadphaseCollision/btDbvtBroadphase.h>

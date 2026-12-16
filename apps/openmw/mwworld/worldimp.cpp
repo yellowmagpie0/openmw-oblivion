@@ -35,7 +35,6 @@
 #include "oblivioncombatdata.hpp"
 #include "savedreference.hpp"
 #include "../mwphysics/movementsolver.hpp"
-#include "../mwphysics/oblivionragdoll.hpp"
 
 #include <array>
 #include <atomic>

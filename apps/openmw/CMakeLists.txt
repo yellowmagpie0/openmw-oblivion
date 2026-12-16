@@ -90,7 +90,7 @@ add_openmw_dir (mwworld
 add_openmw_dir (mwphysics
     physicssystem trace collisiontype actor convert object heightfield closestnotmerayresultcallback
     contacttestresultcallback stepper movementsolver projectile
-    actorconvexcallback actorplacement raycasting mtphysics contacttestwrapper projectileconvexcallback oblivionragdoll
+    actorconvexcallback actorplacement raycasting mtphysics contacttestwrapper projectileconvexcallback
     )
 
 add_openmw_dir (mwclass

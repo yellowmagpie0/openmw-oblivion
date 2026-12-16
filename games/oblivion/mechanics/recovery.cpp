@@ -17,7 +17,7 @@
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwphysics/actor.hpp>
-#include <apps/openmw/mwphysics/oblivionragdoll.hpp>
+#include <games/oblivion/scene/oblivionragdoll.hpp>
 #include <apps/openmw/mwrender/obliviondropplacement.hpp>
 #include <apps/openmw/mwrender/renderingmanager.hpp>
 #include <components/debug/debuglog.hpp>

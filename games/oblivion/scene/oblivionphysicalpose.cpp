@@ -1,7 +1,7 @@
 #include "oblivionphysicalpose.hpp"
 
 #include "apps/openmw/mwphysics/physicssystem.hpp"
-#include "apps/openmw/mwphysics/oblivionragdoll.hpp"
+#include "games/oblivion/scene/oblivionragdoll.hpp"
 #include "apps/openmw/mwrender/animation.hpp"
 
 #include <components/nifbullet/actorragdollphysics.hpp>

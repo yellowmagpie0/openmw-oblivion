@@ -10,7 +10,7 @@
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <apps/openmw/mwphysics/object.hpp>
 #include <apps/openmw/mwphysics/collisiontype.hpp>
-#include <apps/openmw/mwphysics/oblivionragdoll.hpp>
+#include <games/oblivion/scene/oblivionragdoll.hpp>
 #include <apps/openmw/mwrender/animation.hpp>
 #include <components/esm4/loadacti.hpp>
 #include <components/esm4/loadflor.hpp>

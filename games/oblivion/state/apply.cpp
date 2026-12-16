@@ -6,7 +6,7 @@
 #include <apps/openmw/mwclass/esm4interactive.hpp>
 #include <apps/openmw/mwclass/esm4npc.hpp>
 #include <apps/openmw/mwclass/light4.hpp>
-#include <apps/openmw/mwphysics/oblivionragdoll.hpp>
+#include <games/oblivion/scene/oblivionragdoll.hpp>
 #include <components/esm4/loadglob.hpp>
 #include "preparedworldservices.hpp"
 #include <apps/openmw/mwworld/restorebindings.hpp>
