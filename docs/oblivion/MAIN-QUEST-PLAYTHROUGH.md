@@ -168,3 +168,11 @@ Resume at azura06 Delivered (`1039f4496af2cd8d84bfae75cd82715f7926a9c430369cfc37
 Jauffre entered the Great Hall to deliver his orders. Walked down to Bruma, asked Burd to hold, stepped past the barricades into the storm and saved. After restart Burd offered both choices again. Local muster.py substituted the Bruma driver prefix and nearby downhill waypoints (13660, 160201 and 28672, 153039) for the historical Arrius route. It passed on azura06 Delivered, burd01 Assigned and Muster, burd02 Waiting and both burd logs, including the gate script and guard detail checks.
 
 Resume at burd01 Muster (`1090523612a5c96c295f1df4e72706753102b4a3ea1563a7ad77bbdf3539ac3c`). Accept Burd’s offer and follow the detail.
+
+## Inside the Bruma gate
+
+Saved on Burd’s second line. Lost one advancing guard in burd02 and another in a separate retry. In burd04 the scamps surrounded Bendu. Reloaded the speech and intercepted them on the road in burd05. Burd, a guard and Bendu killed one apiece. Rested and entered after the guards. All three shared the arrival point initially, then spread out on the first stretch of road and stayed apart on reload.
+
+The standard entry verifier passed all save checks but expected a crossing in the abandoned first attempt. Local party.py checked burd02 through the six lines, replies and spawn, and burd05 from line three through the replies, spawn, gate and stage 35. Saves were burd01 Muster, burd02 Speech, burd05 Party and burd06 Returned. All six NPCs remained alive, three on each side.
+
+Resume at burd05 Party (`4e81271a4b5f9e4eecb902c29589bf6118445c61455ef01faa4b43c9f2919507`). Cross the broken bridge and reach the Fury Spike.
