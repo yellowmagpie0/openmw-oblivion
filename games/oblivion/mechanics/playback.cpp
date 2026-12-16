@@ -68,9 +68,9 @@
 
 #include <apps/openmw/mwmechanics/actorutil.hpp>
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
-#include <apps/openmw/mwmechanics/oblivionmagiccaster.hpp>
+#include <games/oblivion/mechanics/oblivionmagiccaster.hpp>
 #include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
-#include <apps/openmw/mwworld/oblivioncharactergen.hpp>
+#include <games/oblivion/mechanics/oblivioncharactergen.hpp>
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/loadbook.hpp>
 #include <apps/openmw/mwmechanics/oblivionmelee.hpp>

@@ -107,7 +107,7 @@
 #include <components/misc/osguservalues.hpp>
 #include "apps/openmw/mwmechanics/oblivionmelee.hpp"
 #include <games/oblivion/mechanics/combatselection.hpp>
-#include "apps/openmw/mwmechanics/oblivionmagiccaster.hpp"
+#include "games/oblivion/mechanics/oblivionmagiccaster.hpp"
 #include "apps/openmw/mwmechanics/oblivionranged.hpp"
 #include <components/esm4/loadammo.hpp>
 #include <components/esm4/loadbsgn.hpp>

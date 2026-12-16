@@ -40,6 +40,10 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/combatselection.hpp
         mechanics/physicalcontact.cpp
         mechanics/melee.cpp
+        mechanics/oblivionmagiccaster.cpp
+        mechanics/oblivionmagiccaster.hpp
+        mechanics/oblivioncharactergen.cpp
+        mechanics/oblivioncharactergen.hpp
         mechanics/spellcasting.cpp
         mechanics/playback.cpp
         mechanics/playback.hpp

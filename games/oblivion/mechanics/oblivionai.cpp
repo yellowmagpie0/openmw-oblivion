@@ -103,7 +103,6 @@
 #include <apps/openmw/mwworld/oblivioninteraction.hpp>
 #include <apps/openmw/mwworld/oblivionprofileservices.hpp>
 #include <apps/openmw/mwworld/oblivionownership.hpp>
-#include <apps/openmw/mwworld/oblivioncharactergen.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/worldmodel.hpp>
 
@@ -117,7 +116,7 @@
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <apps/openmw/mwworld/oblivionownership.hpp>
-#include <apps/openmw/mwworld/oblivioncharactergen.hpp>
+#include <games/oblivion/mechanics/oblivioncharactergen.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/weather.hpp>
 

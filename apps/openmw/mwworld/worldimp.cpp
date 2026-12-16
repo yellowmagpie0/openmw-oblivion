@@ -154,7 +154,6 @@
 #include "../mwmechanics/combat.hpp"
 #include "../mwmechanics/creaturestats.hpp"
 #include "../mwmechanics/oblivionmelee.hpp"
-#include "../mwmechanics/oblivionmagiccaster.hpp"
 #include "oblivioncombatmagic.hpp"
 #include "oblivionactorstats.hpp"
 #include "oblivionhealthability.hpp"
