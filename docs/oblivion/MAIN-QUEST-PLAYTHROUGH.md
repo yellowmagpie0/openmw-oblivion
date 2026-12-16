@@ -75,4 +75,12 @@ Eight of 22 sampled main-thread stacks in sewer01/profile.txt included the linea
 
 Local measure.py replayed sewer01 Following (`2b17d5bf9b45b358f74f5b8d6646f9189d45967b9542295090fa68135c70f855`) with matching load snapshots. beforewheel took 26.3 seconds to reach the wheel and logged 205 ticks across a 25-second wait between saves. afterwheel took 22.5 seconds with 280 ticks but one rat survived. wheel02 took 18.0 seconds with 293 ticks. Both defense scores remained 81 on this matched replay. Local verify_wheel.py checked both rat deaths, Baurus’s survival and next package, wheel and gate animations, player health, inventory counts, equipment and quests. These are single-route timings with variable AI behavior.
 
-Resume from wheel02 Gate (`9328cbeea531229c60011e0e0b2ba2474c622f64cd901a551e4634207ee81b93`). Follow Baurus through the passage to the Lower Hall.
+Resumed from wheel02 Gate (`9328cbeea531229c60011e0e0b2ba2474c622f64cd901a551e4634207ee81b93`). Follow Baurus through the passage to the Lower Hall.
+
+## The Sponsor
+
+Bendu killed the mudcrab and followed Baurus through the Waterworks to the Lower Hall. After postponing once to heal, Bendu agreed to cover Baurus from the gallery. Raven exposed the ruse. Bendu descended the stairs and Baurus killed all three cultists. Bendu took the Sunken Sewers key and Volume 4 from Raven.
+
+The Lower Hall verifier passed on wheel02 Hall and its route log. The Sponsor verifier passed with Gallery, Ambush, Fourth and the route log, including temporary gear during combat and its removal on death. The illustrated journal has 60 scenes through the fourth book.
+
+Resume from wheel02 Fourth (`aeb4d9d71bcf1e5d93d574f21506a22b6406230f8eedbeb590386fb56fa0e242`), MQ05 stage 90. Return to Tar-Meena for the cipher.
