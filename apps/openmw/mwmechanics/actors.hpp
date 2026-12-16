@@ -38,6 +38,7 @@ namespace MWMechanics
     class Actor;
     class CharacterController;
     class SidingCache;
+    struct ActorRules;
 
     class Actors
     {
@@ -75,7 +76,7 @@ namespace MWMechanics
         /// paused we may want to do it manually (after equipping permanent enchantment)
         void updateMagicEffects(const MWWorld::Ptr& ptr) const;
 
-        void addActor(const MWWorld::Ptr& ptr, bool updateImmediately = false);
+        void addActor(const MWWorld::Ptr& ptr, const ActorRules& rules, bool updateImmediately = false);
         ///< Register an actor for stats management
         ///
         /// \note Dead actors are ignored.
@@ -225,6 +226,16 @@ namespace MWMechanics
         */
         void engageCombat(const MWWorld::Ptr& actor1, const MWWorld::Ptr& actor2, SidingCache& cachedAllies,
             bool againstPlayer) const;
+    };
+
+    // Fixed for the lifetime of the manager, including when replacing the actor list.
+    struct ActorRules
+    {
+        void (Actors::*mUpdate)(float, bool) = &Actors::update;
+        void (*mRefresh)(const Actors&, const MWWorld::Ptr&)
+            = [](const Actors& actors, const MWWorld::Ptr& ptr) { actors.refresh(ptr); };
+        void (*mActivate)(const MWWorld::Ptr&) = nullptr;
+        void (*mBeforeController)(const MWWorld::Ptr&) = nullptr;
     };
 
     class SidingCache

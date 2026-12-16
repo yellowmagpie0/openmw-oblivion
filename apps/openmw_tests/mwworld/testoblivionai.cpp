@@ -7,6 +7,7 @@
   terms of the GNU General Public License version 3, or (at your option) any
   later version.
 */
+#include <games/oblivion/mechanics/actors.hpp>
 #include <gtest/gtest.h>
 
 #include <array>
@@ -1332,7 +1333,7 @@ TEST(OblivionAiTest, CompletedScriptFindOrTravelReleasesTheActorToItsAuthoredPac
     TestingOpenMW::NativeWorldFixture fixture;
     auto& world = fixture.mWorld;
     auto& store = world.getStore();
-    MWMechanics::MechanicsManager mechanics;
+    MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
     fixture.mEnvironment.setMechanicsManager(mechanics);
     world.initializePhysics(new osg::Group);
     MWClass::Npc::registerSelf();
@@ -1435,7 +1436,7 @@ TEST(OblivionAiTest, FindWithoutFixedLocationRoutesToReferenceCell)
     TestingOpenMW::NativeWorldFixture fixture;
     auto& world = fixture.mWorld;
     auto& store = world.getStore();
-    MWMechanics::MechanicsManager mechanics;
+    MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
     fixture.mEnvironment.setMechanicsManager(mechanics);
     world.initializePhysics(new osg::Group);
     MWClass::Npc::registerSelf();
@@ -1505,7 +1506,7 @@ static void checkExteriorWanderDestination(bool holdEditorPosition)
     TestingOpenMW::NativeWorldFixture fixture;
     auto& world = fixture.mWorld;
     auto& store = world.getStore();
-    MWMechanics::MechanicsManager mechanics;
+    MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
     fixture.mEnvironment.setMechanicsManager(mechanics);
     world.initializePhysics(new osg::Group);
     MWClass::Npc::registerSelf();
@@ -1647,7 +1648,7 @@ TEST(OblivionAiTest, PausedEscortKeepsRecipientAtCurrentPositionWithoutAdvancing
         TestingOpenMW::NativeWorldFixture fixture;
         auto& world = fixture.mWorld;
         auto& store = world.getStore();
-        MWMechanics::MechanicsManager mechanics;
+        MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
         fixture.mEnvironment.setMechanicsManager(mechanics);
         world.initializePhysics(new osg::Group);
         MWClass::Npc::registerSelf(); MWClass::ESM4Npc::registerSelf();
@@ -1744,7 +1745,7 @@ TEST(OblivionAiTest, CompletedAuthoredTravelCatchesUpToEscortWithoutReplayingCom
         TestingOpenMW::NativeWorldFixture fixture;
         auto& world = fixture.mWorld;
         auto& store = world.getStore();
-        MWMechanics::MechanicsManager mechanics;
+        MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
         fixture.mEnvironment.setMechanicsManager(mechanics);
         world.initializePhysics(new osg::Group);
         MWClass::Npc::registerSelf(); MWClass::ESM4Npc::registerSelf();

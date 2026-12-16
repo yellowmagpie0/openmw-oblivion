@@ -1,3 +1,4 @@
+#include <games/oblivion/mechanics/actors.hpp>
 #include <games/oblivion/ui/questguidance.hpp>
 #include "apps/openmw/mwlua/localscripts.hpp"
 #include "apps/openmw/mwgui/tooltips.hpp"
@@ -2528,7 +2529,7 @@ TEST(OblivionTutorialAction, LootContactDoesNotRequireMorrowindDiseaseCatalog)
 TEST(OblivionTutorialAction, EnableSelectsTheActorsPackageBeforeTheScriptContinues)
 {
     SwitchFixture f(false, false, {}, 0, false);
-    MWMechanics::MechanicsManager mechanics;
+    MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
     f.mFixture.mEnvironment.setMechanicsManager(mechanics);
     auto& world = f.mFixture.mWorld;
     world.initializePhysics(new osg::Group);
@@ -2609,7 +2610,7 @@ TEST(OblivionTutorialAction, FollowHoldsWithinAuthoredRangeAndRoutesToTheLeader)
                 + sub(ESM::fourCC("PTDT"), bytes(0u) + bytes(0x14u) + bytes(350u)));
             SwitchFixture f(shifted, false, follow, 1, false);
             auto& world = f.mFixture.mWorld;
-            MWMechanics::MechanicsManager mechanics;
+            MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
             f.mFixture.mEnvironment.setMechanicsManager(mechanics);
             world.initializePhysics(new osg::Group);
             auto pack = *world.getStore().search<ESM4::AIPackage>(key(0xd60));
@@ -2692,7 +2693,7 @@ TEST(OblivionTutorialAction, WaitingWanderReevaluatesHigherPriorityConditionalPa
         SwitchFixture f(shifted, false, pack(0xd60, 0, sub(ESM::fourCC("CTDA"), bytes(condition)))
             + pack(0xd61, 5, {}), 2);
         auto& world = f.mFixture.mWorld;
-        MWMechanics::MechanicsManager mechanics;
+        MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
         f.mFixture.mEnvironment.setMechanicsManager(mechanics);
         world.initializePhysics(new osg::Group);
         auto npc = *world.getStore().search<ESM4::Npc>(key(0x800));
@@ -5606,7 +5607,7 @@ TEST(OblivionTutorialAction, PackageWaitPersistsAndStopWaitingResumesWithoutRepl
             SwitchFixture f(shifted, false, makePack(0xd60, 0x10000, 1) + makePack(0xd61, 0, 1)
                 + makePack(0xd62, 0, 5), 3, false);
             auto& world = f.mFixture.mWorld;
-            MWMechanics::MechanicsManager mechanics;
+            MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
             f.mFixture.mEnvironment.setMechanicsManager(mechanics);
             world.initializePhysics(new osg::Group);
             auto pack = *world.getStore().search<ESM4::AIPackage>(key(0xd60));
@@ -5786,7 +5787,7 @@ TEST(OblivionTutorialAction, FollowCellContextReevaluatesAndRestoredStaleRouteKe
                     SwitchFixture f(shifted, false, sameCellTeleportRecords(true, true)
                         + follow(0xd60, mandatory ? 4 : 0, 0xb04) + follow(0xd61, 0, 0xd06), 10, false);
                     auto& world = f.mFixture.mWorld;
-                    MWMechanics::MechanicsManager mechanics;
+                    MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
                     f.mFixture.mEnvironment.setMechanicsManager(mechanics);
                     world.initializePhysics(new osg::Group);
                     auto& store = world.getStore();
@@ -5861,7 +5862,7 @@ TEST(OblivionTutorialAction, QuestStageCanReplaceInterruptibleTravelBeforeArriva
         SwitchFixture f(true, false, sameCellTeleportRecords(true, true) + follow
             + record(ESM4::REC_QUST, 0xe00, sub(ESM::fourCC("DATA"), std::string{0, 50})), 10, false);
         auto& world = f.mFixture.mWorld;
-        MWMechanics::MechanicsManager mechanics;
+        MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
         f.mFixture.mEnvironment.setMechanicsManager(mechanics);
         world.initializePhysics(new osg::Group);
         auto& store = world.getStore();
@@ -5905,7 +5906,7 @@ TEST(OblivionTutorialDoor, UnavailableForeignRouteNeverDrivesTowardInteriorCoord
         records.replace(goalAt, oldGoalSub.size(), sub(ESM::fourCC("DATA"), bytes(newGoal)));
         SwitchFixture f(shifted, false, records, 9, false);
         auto& world = f.mFixture.mWorld;
-        MWMechanics::MechanicsManager mechanics;
+        MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
         f.mFixture.mEnvironment.setMechanicsManager(mechanics);
         world.initializePhysics(new osg::Group);
         auto& ai = *world.getOblivionAiService();
@@ -6093,7 +6094,7 @@ TEST(OblivionTutorialDoor, OriginalDoorLandingIsValidatedBeforeDeferredResidentP
             SCOPED_TRACE(variant);
             SwitchFixture f(shifted, false, sameCellTeleportRecords(true, true), 8, false);
             auto& world = f.mFixture.mWorld;
-            MWMechanics::MechanicsManager mechanics;
+            MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
             f.mFixture.mEnvironment.setMechanicsManager(mechanics);
             world.initializePhysics(new osg::Group);
             auto& ai = *world.getOblivionAiService();

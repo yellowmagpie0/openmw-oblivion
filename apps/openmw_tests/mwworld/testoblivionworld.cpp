@@ -1,3 +1,4 @@
+#include <games/oblivion/mechanics/actors.hpp>
 #include "staggerprefixoracle.hpp"
 #include "apps/openmw/mwworld/oblivioncombatmagic.hpp"
 #include <components/esm4/loadspel.hpp>
@@ -5590,7 +5591,7 @@ namespace
         service.restore(ESM4::RuntimeState::deserializeBinary(saved.serializeBinary()));
         ASSERT_EQ(service.findActorValues(key)->mProcess, ESM4::ActorValueProcess::Low);
         MWMechanics::Actors actors;
-        ASSERT_NO_THROW(actors.addActor(ptr));
+        ASSERT_NO_THROW(actors.addActor(ptr, Oblivion::actorRules()));
         values.mProcess = ESM4::ActorValueProcess::Active;
         values.mProcessKnockedState = 0; // Newly constructed active process.
         values.mProcessAction = -1;
@@ -5603,7 +5604,7 @@ namespace
         EXPECT_EQ(service.getDeadCount(values.mBase), 0);
         EXPECT_FALSE(service.takeNextDeathEvent());
         EXPECT_EQ(actors.size(), 0); // Headless admission has no animation/controller.
-        ASSERT_NO_THROW(actors.addActor(ptr));
+        ASSERT_NO_THROW(actors.addActor(ptr, Oblivion::actorRules()));
         EXPECT_EQ(*service.findActorValues(key), values);
         EXPECT_TRUE(world.activateOblivionActor(ptr));
         EXPECT_FALSE(world.activateOblivionActor({}));
@@ -5629,7 +5630,7 @@ namespace
         EXPECT_THROW(world.applyOblivionRuntimeState(), std::invalid_argument);
         saved.mReferences[0].mCustomState["obscript.dead"] = true;
         ASSERT_NO_FATAL_FAILURE(acceptNativeSnapshot(fixture, saved));
-        ASSERT_NO_THROW(actors.addActor(ptr));
+        ASSERT_NO_THROW(actors.addActor(ptr, Oblivion::actorRules()));
         ASSERT_NE(service.findActorLife(key), nullptr);
         EXPECT_EQ(service.findActorLife(key)->mPhase, ESM4::ActorLifePhase::Dead);
         EXPECT_FALSE(service.takeNextDeathEvent());
@@ -5677,7 +5678,7 @@ namespace
         world.getPlayer().set(metadata.commit());
         ASSERT_EQ(service.findActorValues(actor), nullptr);
         MWMechanics::Actors actors;
-        EXPECT_THROW(actors.addActor(world.getPlayerPtr()), std::invalid_argument);
+        EXPECT_THROW(actors.addActor(world.getPlayerPtr(), Oblivion::actorRules()), std::invalid_argument);
         EXPECT_EQ(service.findActorValues(actor), nullptr);
         EXPECT_EQ(service.findActorLife(actor), nullptr);
         for (unsigned i = 0; i < 21; ++i)
@@ -5686,7 +5687,7 @@ namespace
             skill.mData = ESM4::SkillData{i + 12, 0, i % 3, {1, 2}};
             store.getWritable<ESM4::Skill>().insertStatic(skill, ESM::FormKey::content("headless.esm", 0x1000 + i));
         }
-        ASSERT_NO_THROW(actors.addActor(world.getPlayerPtr()));
+        ASSERT_NO_THROW(actors.addActor(world.getPlayerPtr(), Oblivion::actorRules()));
         ASSERT_NE(service.findActorValues(actor), nullptr);
         ASSERT_TRUE(service.findActorValues(actor)->mPassiveAbilities);
         ASSERT_EQ(service.findActorValues(actor)->mPassiveAbilities->size(), 1);
@@ -5695,7 +5696,7 @@ namespace
         EXPECT_EQ(world.getPlayer().getOblivionCharacterGenerationFlags(), 0);
         ASSERT_TRUE(world.requestOblivionResourceCurrent(world.getPlayerPtr(), 9, 55));
         const auto values = *service.findActorValues(actor);
-        ASSERT_NO_THROW(actors.addActor(world.getPlayerPtr()));
+        ASSERT_NO_THROW(actors.addActor(world.getPlayerPtr(), Oblivion::actorRules()));
         EXPECT_EQ(*service.findActorValues(actor), values);
         ESM4::RuntimeState saved;
         saved.mPlayer.mReference = actor;
@@ -5705,7 +5706,7 @@ namespace
         service.capture(saved);
         service.clear();
         service.restore(ESM4::RuntimeState::deserializeBinary(saved.serializeBinary()));
-        ASSERT_NO_THROW(actors.addActor(world.getPlayerPtr()));
+        ASSERT_NO_THROW(actors.addActor(world.getPlayerPtr(), Oblivion::actorRules()));
         EXPECT_EQ(*service.findActorValues(actor), values);
         EXPECT_EQ(service.getPlayerValue(9), 55);
         EXPECT_FALSE(service.takeNextDeathEvent());
@@ -5727,7 +5728,7 @@ namespace
         const auto life = *service.findActorLife(key);
         const auto before = ptr.getClass().getCreatureStats(ptr).getHealth().getCurrent();
         MWMechanics::Actors actors;
-        EXPECT_THROW(actors.addActor(ptr), std::runtime_error);
+        EXPECT_THROW(actors.addActor(ptr, Oblivion::actorRules()), std::runtime_error);
         EXPECT_EQ(*service.findActorValues(key), values);
         EXPECT_EQ(*service.findActorLife(key), life);
         EXPECT_EQ(ptr.getClass().getCreatureStats(ptr).getHealth().getCurrent(), before);
@@ -5735,7 +5736,7 @@ namespace
         EXPECT_EQ(actors.size(), 0);
         values.mValues[8].mModifiers = {10.f, 3.f, -13.f};
         service.publishNonPlayerValues(ptr, values);
-        ASSERT_NO_THROW(actors.addActor(ptr));
+        ASSERT_NO_THROW(actors.addActor(ptr, Oblivion::actorRules()));
         EXPECT_EQ(service.findActorValues(key)->mProcess, ESM4::ActorValueProcess::Active);
         EXPECT_EQ(ptr.getClass().getCreatureStats(ptr).getHealth().getCurrent(), 100);
     }
@@ -5765,7 +5766,7 @@ namespace
         auto& cell = world.getWorldModel().getDraftCell();
         MWWorld::Ptr ptr(cell.insert(&live), &cell);
         MWMechanics::Actors actors;
-        ASSERT_NO_THROW(actors.addActor(ptr));
+        ASSERT_NO_THROW(actors.addActor(ptr, Oblivion::actorRules()));
         ASSERT_NE(service.findActorValues(reference.mFormKey), nullptr);
         EXPECT_EQ(service.findActorValues(reference.mFormKey)->mProcess, ESM4::ActorValueProcess::Active);
         EXPECT_EQ(service.findActorValues(reference.mFormKey)->mNonPlayerFormHealth, 99);
@@ -17973,7 +17974,7 @@ TEST(OblivionWorldTest, BountyPlayerClassLuaAndGenericAVCommandsShareDistinctNat
     EXPECT_EQ((*service.findActorValues(ESM::FormKey::dynamic("player", 1))).mBounty->mShiveringIsles, -4.f);
     EXPECT_EQ(service.getPlayerValue(37), 31.75f);
     auto saved = world.captureOblivionRuntimeState();
-    MWMechanics::MechanicsManager mechanics;
+    MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
     EXPECT_FALSE(mechanics.commitCrime(player, fixture.mActor, MWBase::MechanicsManager::OT_Theft, {}, 25, true));
     EXPECT_THROW(world.goToJail(), std::logic_error);
     EXPECT_THROW(world.goToJail(), std::logic_error);
@@ -22259,7 +22260,7 @@ TEST(OblivionWorldTest, PreparedMechanicsMapsOwnIncomingDefinitionsAndPreserveRe
     auto immutable = saved; immutable.mId = kept; store.getWritable<ESM::Weapon>().insertStatic(immutable);
     auto transient = saved; transient.mId = ESM::RefId::stringRefId("outgoing-only-death-base");
     store.getWritable<ESM::Weapon>().insert(transient); store.rebuildIdsIndex();
-    auto manager = std::make_unique<MWMechanics::MechanicsManager>();
+    auto manager = std::make_unique<MWMechanics::MechanicsManager>(Oblivion::actorRules());
     readDeathCounts(*manager, {{native, 9}});
     auto deaths = manager->prepareDeathCounts({{native, 3}, {saved.mId, 7}, {missing, 5}, {transient.mId, 6}}, incoming);
     ESM::StolenItems items; const auto item = ESM::RefId::stringRefId("owned-stolen-item");
@@ -22779,7 +22780,7 @@ TEST(OblivionWorldTest, WorldBackendPreparationRejectsMissingAndPartialGraphWith
 TEST(OblivionWorldTest, MechanicsRetentionRestoresMapsEpochAndPreparedPlanWithoutReplay)
 {
     NativeWorldFixture fixture;
-    MWMechanics::MechanicsManager manager;
+    MWMechanics::MechanicsManager manager{ Oblivion::actorRules() };
     const auto id = ESM::RefId(ESM::FormId{0x800, 0});
     readDeathCounts(manager, {{id, 7}});
     ESM::StolenItems old;
@@ -22810,7 +22811,7 @@ TEST(OblivionWorldTest, MechanicsRetentionRestoresMapsEpochAndPreparedPlanWithou
 TEST(OblivionWorldTest, MechanicsRetentionScopeRollbackAndDiscardNormalizeSelectedRuntime)
 {
     NativeWorldFixture fixture;
-    MWMechanics::MechanicsManager manager;
+    MWMechanics::MechanicsManager manager{ Oblivion::actorRules() };
     const auto id = ESM::RefId(ESM::FormId{0x800, 0});
     readDeathCounts(manager, {{id, 7}});
     { auto retained = manager.retainRuntime(); ASSERT_TRUE(retained.detach()); readDeathCounts(manager, {{id, 19}}); }
@@ -22827,7 +22828,7 @@ TEST(OblivionWorldTest, MechanicsRetentionScopeRollbackAndDiscardNormalizeSelect
 TEST(OblivionWorldTest, MechanicsRetentionHandleInvalidatesWhenOwnerDies)
 {
     NativeWorldFixture fixture;
-    auto manager = std::make_unique<MWMechanics::MechanicsManager>();
+    auto manager = std::make_unique<MWMechanics::MechanicsManager>(Oblivion::actorRules());
     auto retained = manager->retainRuntime(); ASSERT_TRUE(retained.detach());
     ASSERT_TRUE(retained.exchange()); manager.reset();
     EXPECT_FALSE(retained.exchange()); EXPECT_FALSE(retained.restore()); retained.discard();
@@ -24356,7 +24357,7 @@ namespace
         } mWindows;
         L10n::Manager mLocalization{&mVfs};
         MWDialogue::Journal mJournal;
-        MWMechanics::MechanicsManager mMechanics;
+        MWMechanics::MechanicsManager mMechanics{ Oblivion::actorRules() };
         struct Sdl
         {
             static constexpr Uint32 mSubsystems=SDL_INIT_VIDEO|SDL_INIT_GAMECONTROLLER|SDL_INIT_SENSOR;
@@ -37085,7 +37086,7 @@ TEST(OblivionWorldTest, DialogueReferenceConditionsBindTheOppositeContextAfterRu
 {
     NativeWorldFixture fixture;
     auto& world = fixture.mWorld;
-    MWMechanics::MechanicsManager mechanics;
+    MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
     fixture.mEnvironment.setMechanicsManager(mechanics);
     world.initializePhysics(new osg::Group);
     const auto speaker = addNativeNpc(fixture, 0x900), listener = addNativeNpc(fixture, 0x901);

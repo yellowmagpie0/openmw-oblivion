@@ -56,7 +56,7 @@ namespace Oblivion
 
         std::unique_ptr<MWMechanics::MechanicsManager> createMechanicsManager() override
         {
-            return makeMechanicsManager();
+            return std::make_unique<MWMechanics::MechanicsManager>(actorRules());
         }
 
         void connect(MWWorld::World& world, MWGui::WindowManager& windows) override

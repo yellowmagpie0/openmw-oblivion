@@ -27,6 +27,25 @@ namespace Oblivion
             std::optional<MWWorld::OblivionScriptManager::ScopedReferenceQueries> mQueries;
             std::vector<MWWorld::Ptr> mCandidates;
 
+            static void activate(const MWWorld::Ptr& ptr)
+            {
+                auto& world = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
+                world.activateOblivionActor(ptr);
+            }
+
+            static void beforeController(const MWWorld::Ptr& ptr)
+            {
+                auto& world = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
+                if (auto* service = world.getOblivionCombatService())
+                {
+                    const auto actor = ptr == world.getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
+                                                                   : ptr.getCellRef().getFormKey();
+                    if (const auto* values = service->findActorValues(actor);
+                        values && values->mProcess == ESM4::ActorValueProcess::Active)
+                        service->initializeConstructedActorProcess(actor);
+                }
+            }
+
             static void pause(const auto& index, auto& actors)
             {
                 auto* world = MWBase::Environment::get().getWorld().operator MWBase::World*();
@@ -267,9 +286,13 @@ namespace Oblivion
         };
     }
 
-    std::unique_ptr<MWMechanics::MechanicsManager> makeMechanicsManager()
+    MWMechanics::ActorRules actorRules()
     {
-        return std::make_unique<MWMechanics::MechanicsManager>(
-            &MWMechanics::Actors::updateFrame<ActorFrame>, &ActorFrame::refresh);
+        return {
+            .mUpdate = &MWMechanics::Actors::updateFrame<ActorFrame>,
+            .mRefresh = &ActorFrame::refresh,
+            .mActivate = &ActorFrame::activate,
+            .mBeforeController = &ActorFrame::beforeController,
+        };
     }
 }

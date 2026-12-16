@@ -1,10 +1,8 @@
 #pragma once
 
-#include <memory>
-
-namespace MWMechanics { class MechanicsManager; }
+namespace MWMechanics { struct ActorRules; }
 
 namespace Oblivion
 {
-    std::unique_ptr<MWMechanics::MechanicsManager> makeMechanicsManager();
+    MWMechanics::ActorRules actorRules();
 }

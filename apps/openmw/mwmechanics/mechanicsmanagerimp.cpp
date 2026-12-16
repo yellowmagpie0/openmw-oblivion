@@ -235,7 +235,7 @@ namespace MWMechanics
             creatureStats.getSpells().add(spell);
 
         // forced update and current value adjustments
-        mRefreshActor(mActors, ptr);
+        mActorRules.mRefresh(mActors, ptr);
 
         for (int i = 0; i < 3; ++i)
         {
@@ -358,18 +358,12 @@ namespace MWMechanics
         mData.reset();
     }
 
-    MechanicsManager::MechanicsManager()
-        : MechanicsManager(&Actors::update, [](const Actors& actors, const MWWorld::Ptr& ptr) { actors.refresh(ptr); })
-    {
-    }
-
-    MechanicsManager::MechanicsManager(ActorUpdate updateActors, ActorRefresh refreshActor)
+    MechanicsManager::MechanicsManager(ActorRules rules)
         : mUpdatePlayer(true)
         , mClassSelected(false)
         , mRaceSelected(false)
         , mAI(true)
-        , mUpdateActors(updateActors)
-        , mRefreshActor(refreshActor)
+        , mActorRules(rules)
     {
         // buildPlayer no longer here, needs to be done explicitly after all subsystems are up and running
     }
@@ -378,7 +372,7 @@ namespace MWMechanics
     {
         requireMutableRuntime();
         if (ptr.getClass().isActor())
-            mActors.addActor(ptr);
+            mActors.addActor(ptr, mActorRules);
         else
             mObjects.addObject(ptr);
     }
@@ -467,10 +461,10 @@ namespace MWMechanics
             // HACK? The player has been changed, so a new Animation object may
             // have been made for them. Make sure they're properly updated.
             mActors.removeActor(ptr, true);
-            mActors.addActor(ptr, true);
+            mActors.addActor(ptr, mActorRules, true);
         }
 
-        (mActors.*mUpdateActors)(duration, paused);
+        (mActors.*mActorRules.mUpdate)(duration, paused);
         mObjects.update(duration, paused);
     }
 
@@ -2216,7 +2210,7 @@ namespace MWMechanics
             // Transforming removes all temporary effects
             actor.getClass().getCreatureStats(actor).getActiveSpells().purge(
                 [](const auto& params) { return params.hasFlag(ESM::ActiveSpells::Flag_Temporary); }, actor);
-            mRefreshActor(mActors, actor);
+            mActorRules.mRefresh(mActors, actor);
 
             if (werewolf)
             {

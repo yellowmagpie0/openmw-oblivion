@@ -40,7 +40,6 @@
 #include "../mwmechanics/aibreathe.hpp"
 
 #include "oblivionai.hpp"
-#include "oblivioncombat.hpp"
 
 #include "../mwrender/vismask.hpp"
 
@@ -1196,25 +1195,17 @@ namespace MWMechanics
         }
     }
 
-    void Actors::addActor(const MWWorld::Ptr& ptr, bool updateImmediately)
+    void Actors::addActor(const MWWorld::Ptr& ptr, const ActorRules& rules, bool updateImmediately)
     {
-        MWBase::World* const baseWorld = MWBase::Environment::get().getWorld();
-        if (auto* world = dynamic_cast<MWWorld::World*>(baseWorld))
-            world->activateOblivionActor(ptr);
+        if (rules.mActivate)
+            rules.mActivate(ptr);
         removeActor(ptr, true);
 
         MWRender::Animation* anim = MWBase::Environment::get().getWorld()->getAnimation(ptr);
         if (!anim)
             return;
-        if (auto* world = dynamic_cast<MWWorld::World*>(baseWorld))
-            if (auto* service = world->getOblivionCombatService())
-            {
-                const auto actor = ptr == world->getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
-                                                               : ptr.getCellRef().getFormKey();
-                if (const auto* values = service->findActorValues(actor);
-                    values && values->mProcess == ESM4::ActorValueProcess::Active)
-                    service->initializeConstructedActorProcess(actor);
-            }
+        if (rules.mBeforeController)
+            rules.mBeforeController(ptr);
         const auto it = mActors.emplace(mActors.end(), ptr, *anim);
         mIndex.emplace(ptr.mRef, it);
 
