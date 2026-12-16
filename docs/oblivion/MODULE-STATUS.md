@@ -36,6 +36,19 @@ without losing a running game. Check a busy scene for frame regressions.
   incoming hotkey resources and inventory reconciliation. Shared windows,
   item frames and shortcut menus are covered by the dependency test.
 
+- Actor batches compile twice. The manager binds the batch at startup.
+  Perception, AI, collision avoidance and resources use the chosen game’s
+  implementation. The Balmora crowd test reproduced a null AI service
+  access in the previous shared loop before the fix in `d3e8916e0c`.
+- The session supplies input bindings, music and region selection, level-up
+  rules and the dialogue manager. The shared dialogue manager owns topics
+  and retained choices. Its game subclass selects responses, runs scripts
+  and handles linked choices.
+- Content setup preserves the order of record loading, global initialization
+  and validation. The module binds services, resolves reference starts and
+  stages the pathgrid reset before teardown. Session callbacks must refer
+  to the current world after reload.
+
 ## Local evidence
 
 Paths below are relative to `build/oblivion-compat/module-boundary/`.
@@ -46,6 +59,15 @@ Paths below are relative to `build/oblivion-compat/module-boundary/`.
 | `c29823cbc1` | 3,373 components, 2,474 engine tests with unchanged inventory, 654 Python tests, 1,163 ESM4 sanitizer tests | `snap-01/`, `python-01/`, `sanitize-01/` |
 | `c29823cbc1` | 14 Morrowind integration tests, healing and casting cost, truncated save refusal followed by successful save and reload | `mw-snap-integration-01/`, `mw-snap-health-01.log`, `mw-recover-01/` |
 | `c29823cbc1` | Track Deliver the Amulet at Niben Bay, restart, compare saved state to live, cancel the level 99 lock and keep ten picks | `snap-course-01-{quest,lock}-verification.log` |
+| `ba3ebded28` | Standalone link, explicit Oblivion rejection, Balmora default and crowd F5/F9, 3,373 sanitized component tests | `actor-01/`, `sanitize-actor-01/` |
+| `053aa29608` | All prior tests retained, 3,373 components, 2,477 engine, 154 editor, 14 Morrowind integration, both Balmora runs, recovery, healing, both music captures and both Isles checks | `combined-02/`, `editor-02/`, `game-01-*` |
+
+The Lua suite on `053aa29608` intermittently failed two to four navigation
+checks. A standalone OSG reader failed 6 of 40 reads of the same barrel.
+The XML terminator fix in `2f883d0d0b` passed 160 of 160 reads. Relinking
+the previous executable with just that change passed both runs of all 32
+Lua checks with zero COLLADA load failures (`dae-lua-01`, `dae-lua-02`).
+Use the CI example suite at `a1ba6fc9d7315c2158ef4c60349fc4e71b7ca343`.
 
 Use the Shivering Isles checkpoints ending 623 and doorstep 337 from
 [the campaign](SHIVERING-ISLES-PLAYTHROUGH.md). Supply the original observer
@@ -59,9 +81,10 @@ decoded output against the observed live state.
 
 ## Next
 
-Repeat the linked checks after the UI extraction. Two inventory hotkey tests
-passed in isolation in `focused-hotkey-01.log`. The concrete world still
-owns snapshots and game services. The script host, actor loops, scene,
-controls, audio, dialogue, Lua and component rules retain game dependencies.
-The standalone link cannot detect game logic still compiled into shared
-sources. Keep each extraction paired with removal of its base caller.
+Verify the integrated revision on both build configurations. Exercise a
+fresh prison start, keyboard and gamepad jumps and Darma’s dialogue choices.
+The concrete world still owns snapshots and game services. The script host,
+character controller, scene, physics, Lua, remaining menus and component
+rules retain game dependencies. The standalone link cannot detect game
+logic still compiled into shared sources. Remove each base caller as its
+implementation moves.
