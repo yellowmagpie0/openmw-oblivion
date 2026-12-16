@@ -6,7 +6,7 @@
 #include <apps/openmw/mwrender/objects.hpp>
 #include <apps/openmw/mwrender/vismask.hpp>
 #include <components/esm4/loadweap.hpp>
-#include <components/esm4/dropplacement.hpp>
+#include <games/oblivion/rules/dropplacement.hpp>
 #include <components/esm4/loadachr.hpp>
 #include <components/esm3/readerscache.hpp>
 #include <memory>

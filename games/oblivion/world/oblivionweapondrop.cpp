@@ -20,7 +20,7 @@
 #include <apps/openmw/mwrender/vismask.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <apps/openmw/mwphysics/collisiontype.hpp>
-#include <components/esm4/dropplacement.hpp>
+#include <games/oblivion/rules/dropplacement.hpp>
 #include <components/esm/exteriorcelllocation.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadweap.hpp>

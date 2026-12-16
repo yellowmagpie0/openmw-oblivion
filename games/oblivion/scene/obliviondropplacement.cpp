@@ -4,7 +4,7 @@
 #include <apps/openmw/mwclass/esm4creaturedata.hpp>
 #include <components/esm4/loadcrea.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
-#include <components/esm4/npcplacement.hpp>
+#include <games/oblivion/rules/npcplacement.hpp>
 #include <components/nif/nativetransform.hpp>
 #include <components/nifosg/matrixtransform.hpp>
 #include <components/sceneutil/positionattitudetransform.hpp>

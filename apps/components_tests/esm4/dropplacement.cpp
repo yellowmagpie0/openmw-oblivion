@@ -1,4 +1,4 @@
-#include <components/esm4/dropplacement.hpp>
+#include <games/oblivion/rules/dropplacement.hpp>
 #include <components/nif/niftypes.hpp>
 #include <gtest/gtest.h>
 #include <array>

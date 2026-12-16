@@ -3,7 +3,7 @@
 #include "oblivionai.hpp"
 #include "../scripts/oblivionscriptmanager.hpp"
 #include <apps/openmw/mwworld/oblivioninventoryidentity.hpp>
-#include <components/esm4/npcplacement.hpp>
+#include <games/oblivion/rules/npcplacement.hpp>
 
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/oblivionroles.hpp>

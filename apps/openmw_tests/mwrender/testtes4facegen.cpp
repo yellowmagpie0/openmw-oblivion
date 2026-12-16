@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
-#include "../../openmw/mwrender/tes4facegen.hpp"
-#include "../../openmw/mwrender/tes4hair.hpp"
+#include "games/oblivion/scene/tes4facegen.hpp"
+#include "games/oblivion/scene/tes4hair.hpp"
 #include <components/resource/resourcesystem.hpp>
 #include <components/resource/scenemanager.hpp>
 #include <components/testing/util.hpp>
@@ -14,7 +14,7 @@
 #include <osg/StateSet>
 #include <osg/Texture2D>
 
-#include <components/esm4/facegen.hpp>
+#include <games/oblivion/rules/facegen.hpp>
 #include <components/esm4/loadrace.hpp>
 
 namespace MWRender

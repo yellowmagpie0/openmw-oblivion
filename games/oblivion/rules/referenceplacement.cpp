@@ -1,6 +1,6 @@
 #include "referenceplacement.hpp"
 
-#include <components/esm4/placementsincos.hpp>
+#include "placementsincos.hpp"
 
 #include <components/nif/nativetransformmath.hpp>
 

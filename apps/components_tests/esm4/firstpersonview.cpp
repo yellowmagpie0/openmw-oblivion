@@ -1,4 +1,4 @@
-#include <components/esm4/firstpersonview.hpp>
+#include <games/oblivion/rules/firstpersonview.hpp>
 
 #include <gtest/gtest.h>
 

@@ -3,7 +3,7 @@
 
 #include <apps/openmw/mwrender/animation.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
-#include <apps/openmw/mwrender/tes4facegen.hpp>
+#include "tes4facegen.hpp"
 #include <apps/openmw/mwrender/util.hpp>
 #include "obliviondropplacement.hpp"
 

@@ -1,4 +1,4 @@
-#include <components/esm4/npcplacement.hpp>
+#include <games/oblivion/rules/npcplacement.hpp>
 #include <gtest/gtest.h>
 #include <array>
 #include <bit>

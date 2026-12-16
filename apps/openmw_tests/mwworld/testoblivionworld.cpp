@@ -45,7 +45,7 @@
 #include <components/esm4/common.hpp>
 #include <components/esm4/loadench.hpp>
 #include <components/esm4/loadmgef.hpp>
-#include <components/esm4/dropplacement.hpp>
+#include <games/oblivion/rules/dropplacement.hpp>
 #include "apps/openmw/mwworld/projectilemanager.hpp"
 #include "apps/openmw/mwworld/manualref.hpp"
 #include "apps/openmw/mwworld/sharedactorinitialization.hpp"

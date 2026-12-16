@@ -17,7 +17,7 @@
 #include <components/esm3/doorstate.hpp>
 #include <components/esm3/loadskil.hpp>
 #include <components/esm4/loadlvli.hpp>
-#include <components/esm4/npcplacement.hpp>
+#include <games/oblivion/rules/npcplacement.hpp>
 #include <components/esm4/playermechanics.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>

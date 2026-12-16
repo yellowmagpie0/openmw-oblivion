@@ -5,7 +5,7 @@
 #include "oblivionnpcanimation.hpp"
 
 #include <apps/openmw/mwmechanics/character.hpp>
-#include <apps/openmw/mwrender/tes4hair.hpp>
+#include "tes4hair.hpp"
 #include <games/oblivion/scene/oblivionattachment.hpp>
 #include "oblivioneffectshader.hpp"
 #include <apps/openmw/mwworld/oblivionvisualability.hpp>
@@ -32,7 +32,7 @@
 #include <components/esm4/loadligh.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadrace.hpp>
-#include <components/esm4/facegen.hpp>
+#include <games/oblivion/rules/facegen.hpp>
 #include <components/esm4/bipedmodel.hpp>
 
 #include <components/misc/resourcehelpers.hpp>

@@ -7,7 +7,7 @@
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadbook.hpp>
 #include <type_traits>
-#include <components/esm4/dropplacement.hpp>
+#include <games/oblivion/rules/dropplacement.hpp>
 #include <components/nifbullet/actorragdoll.hpp>
 #include <cmath>
 #include <set>

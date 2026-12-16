@@ -1,8 +1,8 @@
 #include <games/oblivion/scene/heldarrow.hpp>
 #include "rules.hpp"
 #include <apps/openmw/mwrender/objects.hpp>
-#include <apps/openmw/mwrender/tes4facegen.hpp>
-#include <apps/openmw/mwrender/tes4hair.hpp>
+#include "tes4facegen.hpp"
+#include "tes4hair.hpp"
 #include <components/esm4/loadweap.hpp>
 #include <apps/openmw/mwrender/npcanimation.hpp>
 #include "oblivionattachment.hpp"
@@ -24,7 +24,7 @@
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadrace.hpp>
 #include <components/esm4/loadgmst.hpp>
-#include <components/esm4/firstpersonview.hpp>
+#include <games/oblivion/rules/firstpersonview.hpp>
 #include <components/misc/strings/lower.hpp>
 #include <components/resource/resourcesystem.hpp>
 #include <components/resource/scenemanager.hpp>

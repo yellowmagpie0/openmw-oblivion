@@ -9,7 +9,7 @@
 #include <components/debug/debuglog.hpp>
 #include <components/detournavigator/navigator.hpp>
 #include <components/esm4/loadnpc.hpp>
-#include <components/esm4/npcplacement.hpp>
+#include <games/oblivion/rules/npcplacement.hpp>
 #include <components/esm4/pathgriddata.hpp>
 #include <components/esm4/runtimestate.hpp>
 

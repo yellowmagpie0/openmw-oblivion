@@ -24,7 +24,7 @@
 #include <components/esm4/playerfencing.hpp>
 #include <components/esm4/playermiscstats.hpp>
 #include <components/esm4/playermurderstate.hpp>
-#include <components/esm4/dropplacement.hpp>
+#include <games/oblivion/rules/dropplacement.hpp>
 #include <components/esm4/skilltraining.hpp>
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadefsh.hpp>

@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <components/esm4/facegen.hpp>
+#include <games/oblivion/rules/facegen.hpp>
 
 #include <cstdint>
 #include <limits>

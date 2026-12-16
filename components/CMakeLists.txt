@@ -221,7 +221,6 @@ add_component_dir (esm4
     detection
     dialogue
     effect
-    facegen
     ragdoll
     formidfields
     grid
@@ -268,7 +267,6 @@ add_component_dir (esm4
     nativesequencedeactivation
     nativeidlerequest.hpp
     animationblend
-    firstpersonview
     physicalblendsettings
     physicalvelocitycontroller
     physicalsceneworld
@@ -360,9 +358,7 @@ add_component_dir (esm4
     reference
     runtimestate
     actormovementstate.hpp
-    dropplacement
     droprelations.hpp
-    npcplacement
     script
     typetraits
     vertex

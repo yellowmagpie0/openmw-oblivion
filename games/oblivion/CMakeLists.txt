@@ -3,6 +3,15 @@ add_library(oblivion-resources STATIC
     rules/actorclock.hpp
     rules/combatmagicprofile.cpp
     rules/combatmagicprofile.hpp
+    rules/dropplacement.cpp
+    rules/dropplacement.hpp
+    rules/facegen.cpp
+    rules/facegen.hpp
+    rules/firstpersonview.cpp
+    rules/firstpersonview.hpp
+    rules/npcplacement.cpp
+    rules/npcplacement.hpp
+    rules/placementsincos.hpp
     rules/aiselection.cpp
     rules/boundequipment.cpp
     rules/boundequipment.hpp
@@ -102,6 +111,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         scene/heldarrow.cpp
         scene/heldarrow.hpp
         scene/playerrig.cpp
+        scene/tes4facegen.hpp
+        scene/tes4hair.hpp
         scene/oblivionnpcanimation.cpp
         scene/oblivionnpcanimation.hpp
         scene/camera.cpp

@@ -94,7 +94,6 @@
 #include <components/esm4/inventorymechanics.hpp>
 #include <components/esm4/runtimestate.hpp>
 #include <components/esm4/physicalcombat.hpp>
-#include <components/esm4/npcplacement.hpp>
 #include <components/esm4/runtimereferences.hpp>
 
 #include <components/misc/constants.hpp>
