@@ -76,6 +76,20 @@ without losing a running game. Check a busy scene for frame regressions.
   original managers. Seven dependency checks passed, including the full
   `mwbase` header directory (`985495eaa9`).
 
+- Through `bbb3c55686`, the module resolves calendar aliases and the
+  exterior grid at load, restores lazy inventories, owns the physical pose
+  and actor save transactions, and handles consumables, spell progression,
+  resource ticks, drops, doors and interaction focus. The container opens
+  one pickpocket model per interaction. The default model matches the fork
+  point. Shared actor state access, spell descriptions and other inventory
+  operations are still present.
+
+- Through `b153236c43`, the game registers interactive classes at startup
+  and supplies a renderer per scene. Shared NPC rendering for ESM4 matches
+  the fork point. The game owns the player rig, dialogue presentation,
+  furniture, idle sequences, body preparation and physical save codec.
+  The inspector and the runtime share AI condition evaluation.
+
 ## Local evidence
 
 Paths below are relative to `build/oblivion-compat/module-boundary/`.
@@ -97,6 +111,14 @@ Paths below are relative to `build/oblivion-compat/module-boundary/`.
 | `6ecfa29899` | Lua, Morrowind integrations, healing and save recovery, Isles restart and lock checks, music, Dar-Ma and prison start. The gamepad jump did not register movement on two runs | `host-game-01-*`, `host-extra-01-*` |
 | `6ecfa29899` | Both jumps and both 30-point fatigue debits on two runs with six seconds between jumps. Same binary and assertions, scenario change recorded in `2cb8b38d36` | `host-gap-0{1,2}-*` |
 | `2b632b31ad` | Standalone rejection and both Balmora saves. Combined 3,373 components and 2,482 engine tests with the same inventories as `host-01` | `state-work/build/oblivion-compat/module-boundary/frame-02/combined-02/` |
+| `e564717dfe` | Standalone rejection and both Balmora saves. Combined 3,373 component, 2,483 engine and 154 editor tests. All earlier cases retained, one added for player isolation. 658 Python tests and 3,373 ASan/UBSan component tests passed. | `state-work/build/oblivion-compat/module-boundary/frame-03/`, `python-frame-03/`, `sanitize-frame-03/` |
+| `e564717dfe` | 32 example and 14 Morrowind integration checks, Balmora boot and crowd, truncated save recovery, healing (25 → 78.71 health, 100 → 87 magicka), Isles quest reload, lock cancellation and both audio captures. | `state-work/build/oblivion-compat/module-boundary/frame-03-game-console.log` |
+| `e564717dfe` | Balmora wait moved saved GameHour from 9.18 at autosave to 10.22 at quicksave. Niben Bay logged one completed wait hour and saved. The older M15 fixture lacks Active state and failed on both this revision and `6ecfa29899`. Its minimal plugin also lacks the skills for starting a new character. | `state-work/build/oblivion-compat/module-boundary/frame-03-wait/`, `frame-03-isles-wait/`, `frame-03-native-wait/`, `frame-03-native-seed/`, `host-wait-legacy/` |
+| `e564717dfe` | Steam activation with keyboard and gamepad. Character race, class and birthsign menus with the dispatch waits later committed in `21859d50e1`. Both scenarios passed with the same pinned binary. | `frame-03-controls-*`, `frame-03-menu-03-*` |
+| `bbb3c55686` | Standalone rejection, two Balmora saves, 3,373 component, 2,484 engine and 154 editor cases. Added one content setup test with no lost cases. | `state-work/build/oblivion-compat/module-boundary/frame-04/{combined-02,editor}/` |
+| `6f011c7ca5` | Standalone checks passed. Combined inspector link failed on the condition table. Fixed in `906f2f1855`. | `state-work/build/oblivion-compat/module-boundary/frame-05/combined/engine-build.log` |
+| `906f2f1855` | With the game disabled, the inspector audited 9,992 units in Steam Oblivion.esm with zero frontend failures. | `state-work/build/oblivion-compat/module-boundary/frame-06/inspector-audit.json` |
+| `906f2f1855` | Both standalone Balmora runs, profile rejection, 3,373 component, 2,484 engine and 154 editor cases passed. Inventories retained from `bbb3c55686`. | `state-work/build/oblivion-compat/module-boundary/frame-06/{combined,editor}/` |
 
 All cases in the earlier `snap-01` and `editor-02` XML inventories were
 present in the final normal run. A diff against `9af2040337` adds eleven
@@ -154,14 +176,10 @@ delay and the engine test harness changed through this checkpoint.
 
 ## Remaining work
 
-The standalone link at `0bd882b2ee` caught an equipment callback still
-invoked from inventory code. `2b632b31ad` moved queue draining to the
-script host. The standalone link and all combined engine tests passed
-after that correction. Repeat the suites and playthroughs after the
-player and runtime changes.
-
-Remaining shared policy includes actor values, spell queries, inventory and
-activation, animation selection, ragdoll and collision handling, menus and
-component rules. Move those with their consumers and retire the corresponding
-World methods. The [map](MODULE-BOUNDARY.html) tracks the boundary.
-A standalone link only detects dependencies on absent implementations.
+Compare the standalone and combined builds, test inventories, both games
+and sanitizer results after the renderer changes. Remaining shared policy
+includes actor values, spell queries, inventory and activation, some menus,
+physics and component rules. Move those with their consumers and retire
+the corresponding World methods. The [map](MODULE-BOUNDARY.html) tracks
+the boundary. A standalone link only detects dependencies on absent
+implementations.
