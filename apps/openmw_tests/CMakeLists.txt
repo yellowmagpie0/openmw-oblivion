@@ -5,6 +5,7 @@ file(GLOB UNITTEST_SRC_FILES
     main.cpp
 
     options.cpp
+    testsession.cpp
     testnativeframeclock.cpp
 
     mwinput/testruntime.cpp
@@ -99,6 +100,7 @@ target_link_libraries(openmw-tests
     GTest::GTest
     GMock::GMock
     openmw-lib
+    combined-session
 )
 
 # Fix for not visible pthreads functions for linker with glibc 2.15

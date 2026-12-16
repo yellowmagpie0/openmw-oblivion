@@ -1,0 +1,54 @@
+#ifndef OPENMW_SESSION_H
+#define OPENMW_SESSION_H
+
+#include <memory>
+#include <osg/Timer>
+#include <components/esm/gameprofile.hpp>
+#include <components/settings/categories.hpp>
+
+namespace osg { class Stats; }
+namespace osgViewer { class Viewer; }
+namespace MWBase { class Environment; class WindowManager; class SoundManager; }
+namespace MWInput { class InputManager; }
+namespace MWScript { class ScriptManager; }
+namespace MWWorld { class World; }
+namespace VFS { class Manager; }
+
+namespace OMW
+{
+    struct FrameContext
+    {
+        osg::Timer_t mStart;
+        unsigned mNumber;
+        osg::Stats& mStats;
+        MWBase::Environment& mEnvironment;
+    };
+
+    // The executable chooses one session before loading settings. It survives
+    // new game and reload, so never cache pointers into a particular save here.
+    class Session
+    {
+    public:
+        virtual ~Session() = default;
+        virtual Settings::CategorySettingValueMap defaults() const { return {}; }
+        virtual void configureViewer(osgViewer::Viewer&) {}
+        virtual void prepareResources(VFS::Manager&) {}
+        virtual bool useGameStrings() const { return true; }
+        virtual void playIntro(VFS::Manager&, MWBase::WindowManager&);
+        virtual void openMenu(VFS::Manager&, MWBase::WindowManager&, MWBase::SoundManager&);
+
+        virtual bool controlsFrameTime() const { return false; }
+        virtual void updateInput(MWWorld::World&, MWInput::InputManager&, MWBase::WindowManager&, float&, FrameContext);
+        virtual void beforeLua(MWWorld::World&) {}
+        virtual void beforeScripts(MWWorld::World&, bool /*paused*/, bool /*inGame*/) {}
+        virtual void runScripts(MWWorld::World&, MWScript::ScriptManager&, float);
+        virtual void updatePhysics(MWWorld::World&, float, bool, FrameContext);
+        virtual void reportError(MWWorld::World&, const char*) {}
+        virtual void finish(MWWorld::World&) {}
+    };
+
+    // Defined by the executable, outside openmw-lib.
+    std::unique_ptr<Session> makeSession(ESM::GameProfile profile);
+}
+
+#endif

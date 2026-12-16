@@ -123,7 +123,7 @@ struct SDL_Window;
 
 namespace OMW
 {
-    class NativeFrameClock;
+    class Session;
     /// \brief Main engine class, that brings together all the components of OpenMW
     class Engine
     {
@@ -133,7 +133,7 @@ namespace OMW
         osg::ref_ptr<SceneUtil::WorkQueue> mWorkQueue;
         std::unique_ptr<SceneUtil::UnrefQueue> mUnrefQueue;
         std::unique_ptr<MWWorld::World> mWorld;
-        std::unique_ptr<NativeFrameClock> mNativeFrameClock;
+        std::unique_ptr<Session> mSession;
         std::unique_ptr<MWSound::SoundManager> mSoundManager;
         std::unique_ptr<MWScript::ScriptManager> mScriptManager;
         std::unique_ptr<MWGui::WindowManager> mWindowManager;
@@ -194,8 +194,6 @@ namespace OMW
         Engine(const Engine&);
         Engine& operator=(const Engine&);
 
-        void executeLocalScripts();
-
         bool frame(unsigned frameNumber, float& dt);
 
         /// Prepare engine for game play
@@ -207,7 +205,7 @@ namespace OMW
     public:
         Engine(Files::ConfigurationManager& configurationManager);
         virtual ~Engine();
-        ESM::GameProfile resolveResourceProfile() const;
+        ESM::GameProfile resolveResourceProfile(ESM::GameProfile requested) const;
 
         /// Set data dirs
         void setDataDirs(const Files::PathContainer& dataDirs);
@@ -236,7 +234,7 @@ namespace OMW
         /// \param newGame Start a new game instead off dumping the player into the game
         /// (ignored if !skipMenu).
         void setSkipMenu(bool skipMenu, bool newGame);
-        void setGameProfile(ESM::GameProfile profile) { mGameProfile = profile; }
+        void setSession(ESM::GameProfile profile, std::unique_ptr<Session> session);
 
         void setGrabMouse(bool grab) { mGrab = grab; }
 

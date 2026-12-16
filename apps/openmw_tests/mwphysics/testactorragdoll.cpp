@@ -29,7 +29,7 @@
 #include <BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h>
 #include <BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h>
 #include <gtest/gtest.h>
-#include "apps/openmw/nativeframeclock.hpp"
+#include "games/oblivion/boot/nativeframeclock.hpp"
 #include <limits>
 #include <components/nifbullet/nativedynamicsworld.hpp>
 #include <components/esm4/physicalframe.hpp>

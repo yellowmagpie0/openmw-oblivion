@@ -11,7 +11,7 @@ set(OPENMW_RESOURCES
 set(OPENMW_HEADERS
     doc.hpp
     engine.hpp
-    nativeframeclock.hpp
+    session.hpp
     options.hpp
     profile.hpp
 )

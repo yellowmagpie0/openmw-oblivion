@@ -10,6 +10,7 @@
 #include "mwgui/debugwindow.hpp"
 
 #include "engine.hpp"
+#include "session.hpp"
 #include "options.hpp"
 
 #include <boost/program_options/variables_map.hpp>
@@ -136,20 +137,10 @@ bool parseOptions(int argc, char** argv, OMW::Engine& engine, Files::Configurati
     // startup-settings
     engine.setCell(variables["start"].as<std::string>());
     engine.setSkipMenu(variables["skip-menu"].as<bool>(), variables["new-game"].as<bool>());
-    engine.setGameProfile(ESM::parseGameProfile(variables["game-profile"].as<std::string>()));
-    Settings::CategorySettingValueMap profileDefaults;
-    if (engine.resolveResourceProfile() == ESM::GameProfile::Oblivion)
-    {
-        profileDefaults = { { { "Post Processing", "enabled" }, "true" },
-            { { "Post Processing", "chain" }, "oblivionhdr" },
-            { { "Shaders", "clamp lighting" }, "false" },
-            { { "Shaders", "match sunlight to sun" }, "true" }, { { "Shaders", "auto use terrain normal maps" }, "true" },
-            { { "Shaders", "minimum interior brightness" }, "0" }, { { "Shadows", "enable shadows" }, "true" },
-            { { "Shadows", "object shadows" }, "true" }, { { "Shadows", "actor shadows" }, "true" },
-            { { "Shadows", "enable indoor shadows" }, "false" }, { { "Shadows", "number of shadow maps" }, "1" },
-            { { "Shadows", "maximum shadow map distance" }, "4096" }, { { "Shadows", "shadow fade start" }, "0.65" } };
-    }
-    Settings::Manager::load(cfgMgr, false, profileDefaults);
+    const auto profile = engine.resolveResourceProfile(ESM::parseGameProfile(variables["game-profile"].as<std::string>()));
+    auto session = OMW::makeSession(profile);
+    Settings::Manager::load(cfgMgr, false, session->defaults());
+    engine.setSession(profile, std::move(session));
     MWGui::DebugWindow::startLogRecording();
 
     if (!variables["skip-menu"].as<bool>() && variables["new-game"].as<bool>())

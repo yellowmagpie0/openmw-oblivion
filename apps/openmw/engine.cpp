@@ -1,8 +1,5 @@
 #include "engine.hpp"
-#include "nativeframeclock.hpp"
-#include <components/esm4/observation.hpp>
-#include <components/resource/oblivionui.hpp>
-#include <components/vfs/archive.hpp>
+#include "session.hpp"
 
 #include <cerrno>
 #include <chrono>
@@ -42,7 +39,6 @@
 
 #include <components/sceneutil/glextensions.hpp>
 #include <components/sceneutil/workqueue.hpp>
-#include <components/sceneutil/postphysicsupdatevisitor.hpp>
 
 #include <components/files/configurationmanager.hpp>
 
@@ -92,7 +88,6 @@
 #include "mwdialogue/scripttest.hpp"
 
 #include "mwmechanics/mechanicsmanagerimp.hpp"
-#include "mwmechanics/oblivioncombat.hpp"
 
 #include "mwstate/statemanagerimp.hpp"
 
@@ -187,17 +182,53 @@ namespace
     }
 }
 
-void OMW::Engine::executeLocalScripts()
+void OMW::Engine::setSession(ESM::GameProfile profile, std::unique_ptr<Session> session)
 {
-    MWWorld::LocalScripts& localScripts = mWorld->getLocalScripts();
+    mGameProfile = profile;
+    mSession = std::move(session);
+}
+
+void OMW::Session::playIntro(VFS::Manager&, MWBase::WindowManager& window)
+{
+    const auto logo = Fallback::Map::getString("Movies_Company_Logo");
+    if (!logo.empty())
+        window.playVideo(logo, true);
+}
+
+void OMW::Session::openMenu(VFS::Manager& vfs, MWBase::WindowManager& window, MWBase::SoundManager& sound)
+{
+    if (vfs.exists(MWSound::titleMusic))
+        sound.streamMusic(MWSound::titleMusic, MWSound::MusicType::Normal);
+    else
+        Log(Debug::Warning) << "Title music not found";
+
+    const auto logo = Fallback::Map::getString("Movies_Morrowind_Logo");
+    if (!logo.empty())
+        window.playVideo(logo, true, false);
+}
+
+void OMW::Session::updateInput(MWWorld::World&, MWInput::InputManager& input, MWBase::WindowManager&, float& dt, FrameContext)
+{
+    input.update(dt, false);
+}
+
+void OMW::Session::updatePhysics(MWWorld::World& world, float dt, bool paused, FrameContext frame)
+{
+    world.updatePhysics(dt, paused, frame.mStart, frame.mNumber, frame.mStats);
+}
+
+void OMW::Session::runScripts(MWWorld::World& world, MWScript::ScriptManager& scripts, float)
+{
+    MWWorld::LocalScripts& localScripts = world.getLocalScripts();
 
     localScripts.startIteration();
     std::pair<ESM::RefId, MWWorld::Ptr> script;
     while (localScripts.getNext(script))
     {
         MWScript::InterpreterContext interpreterContext(&script.second.getRefData().getLocals(), script.second);
-        mScriptManager->run(script.first, interpreterContext);
+        scripts.run(script.first, interpreterContext);
     }
+    scripts.getGlobalScripts().run();
 }
 
 bool OMW::Engine::frame(unsigned frameNumber, float& frametime)
@@ -206,39 +237,16 @@ bool OMW::Engine::frame(unsigned frameNumber, float& frametime)
     const osg::Timer* const timer = osg::Timer::instance();
     osg::Stats* const stats = mViewer->getViewerStats();
 
-    if (!mNativeFrameClock)
+    if (!mSession->controlsFrameTime())
         mEnvironment.setFrameDuration(frametime);
-    std::optional<ESM4::PhysicalFrameResult> nativeFrame;
+    const FrameContext frameContext{ frameStart, frameNumber, *stats, mEnvironment };
 
     try
     {
         // update input
         {
             ScopedProfile<UserStatsType::Input> profile(frameStart, frameNumber, *timer, *stats);
-            if (mNativeFrameClock)
-            {
-                frametime = 0.f;
-                mInputManager->captureEvents(false);
-                const auto* combat = mWorld->getOblivionCombatService();
-                const bool sceneComplex = combat && combat->sceneIsComplex();
-                nativeFrame = mNativeFrameClock->advance(SDL_GetTicks(),
-                    mWorld->getTimeManager()->getSimulationTimeScale(), !mWindowManager->isWindowVisible(), sceneComplex);
-                if (sceneComplex && mWindowManager->isWindowVisible())
-                    if (auto* observation = mWorld->getOblivionObservation())
-                        observation->record("scene-complex-frame", {{"limited", sceneComplex},
-                            {"substeps", std::uint64_t(nativeFrame->mSubstepCount)},
-                            {"input_seconds", double(nativeFrame->mInputDelta)},
-                            {"step_seconds", double(nativeFrame->mSubstepSeconds)}});
-                frametime = nativeFrame->mInputDelta;
-                mEnvironment.setFrameDuration(frametime);
-                mInputManager->updateControls(frametime, false);
-                stats->setAttribute(frameNumber, "NativeFrameInputDelta", frametime);
-                stats->setAttribute(frameNumber, "NativeFrameSubstepSeconds", nativeFrame->mSubstepSeconds);
-                stats->setAttribute(frameNumber, "NativeFrameSubstepCount", nativeFrame->mSubstepCount);
-                stats->setAttribute(frameNumber, "NativeFrameRemaining", mNativeFrameClock->remaining());
-            }
-            else
-                mInputManager->update(frametime, false);
+            mSession->updateInput(*mWorld, *mInputManager, *mWindowManager, frametime, frameContext);
         }
 
         // When the window is minimized, pause the game. Currently this *has* to be here to work around a MyGUI bug.
@@ -265,9 +273,7 @@ bool OMW::Engine::frame(unsigned frameNumber, float& frametime)
             ScopedProfile<UserStatsType::LuaSyncUpdate> profile(frameStart, frameNumber, *timer, *stats);
             // Should be called after input manager update and before any change to the game world.
             // It applies to the game world queued changes from the previous frame.
-            // Native recovery may temporarily change FP to TP. Lua must see
-            // that mode before it configures this frame's camera placement.
-            mWorld->getCamera()->updateNativeRecoveryView();
+            mSession->beforeLua(*mWorld);
             mLuaManager->synchronizedUpdate();
         }
 
@@ -278,15 +284,7 @@ bool OMW::Engine::frame(unsigned frameNumber, float& frametime)
         }
 
         bool paused = mWorld->getTimeManager()->isPaused();
-        if (auto* observation = mWorld->getOblivionObservation())
-            observation->advance(paused || mStateManager->getState() == MWBase::StateManager::State_NoGame);
-
-        // Original40D8B0 consumes the previous flag for frame preparation;
-        // 40DBCB then clears it before scripts4402F0 and actors674A20, even
-        // when script processing is disabled. Hidden frames returned above.
-        if (mStateManager->getState() != MWBase::StateManager::State_NoGame)
-            if (auto* combat = mWorld->getOblivionCombatService())
-                combat->beginScriptActorFrame();
+        mSession->beforeScripts(*mWorld, paused, mStateManager->getState() != MWBase::StateManager::State_NoGame);
 
         {
             ScopedProfile<UserStatsType::Script> profile(frameStart, frameNumber, *timer, *stats);
@@ -297,16 +295,7 @@ bool OMW::Engine::frame(unsigned frameNumber, float& frametime)
                 {
                     if (mWorld->getScriptsEnabled())
                     {
-                        if (mWorld->getGameProfile() == ESM::GameProfile::Oblivion)
-                            mWorld->runOblivionScripts(frametime);
-                        else
-                        {
-                            // local scripts
-                            executeLocalScripts();
-
-                            // global scripts
-                            mScriptManager->getGlobalScripts().run();
-                        }
+                        mSession->runScripts(*mWorld, *mScriptManager, frametime);
                     }
 
                     mWorld->getWorldScene().markCellAsUnchanged();
@@ -344,11 +333,7 @@ bool OMW::Engine::frame(unsigned frameNumber, float& frametime)
 
             if (mStateManager->getState() != MWBase::StateManager::State_NoGame)
             {
-                if (nativeFrame)
-                    mWorld->updatePreparedNativePhysics(*nativeFrame, mNativeFrameClock->remaining(),
-                        paused, frameStart, frameNumber, *stats);
-                else
-                    mWorld->updatePhysics(frametime, paused, frameStart, frameNumber, *stats);
+                mSession->updatePhysics(*mWorld, frametime, paused, frameContext);
             }
         }
 
@@ -371,8 +356,7 @@ bool OMW::Engine::frame(unsigned frameNumber, float& frametime)
     catch (const std::exception& e)
     {
         Log(Debug::Error) << "Error in frame: " << e.what();
-        if (auto* observation = mWorld->getOblivionObservation())
-            observation->diagnostic(e.what());
+        mSession->reportError(*mWorld, e.what());
     }
 
     const bool reportResource = stats->collectStats("resource");
@@ -803,18 +787,12 @@ void OMW::Engine::prepareEngine()
 
     mVFS = std::make_unique<VFS::Manager>();
 
-    const ESM::GameProfile resourceProfile = resolveResourceProfile();
-    if (resourceProfile == ESM::GameProfile::Oblivion)
-        mNativeFrameClock = std::make_unique<NativeFrameClock>(SDL_GetTicks(),
-            Settings::physics().mOblivionFixedSubstep, Settings::physics().mOblivionChaseDeltaMult,
-            static_cast<std::uint32_t>(Settings::physics().mOblivionUpdateType.get()));
-    if (resourceProfile == ESM::GameProfile::Oblivion)
-        mVFS->addArchive(Resource::makeOblivionUiArchive(*mVFS));
+    mSession->prepareResources(*mVFS);
     if (mArchives.empty())
     {
-        mArchives = VFS::discoverDefaultArchives(resourceProfile, mFileCollections, mContentFiles);
+        mArchives = VFS::discoverDefaultArchives(mGameProfile, mFileCollections, mContentFiles);
         if (!mArchives.empty())
-            Log(Debug::Info) << "Registered " << mArchives.size() << " default " << ESM::toString(resourceProfile)
+            Log(Debug::Info) << "Registered " << mArchives.size() << " default " << ESM::toString(mGameProfile)
                              << " archives from the configured data directories";
     }
 
@@ -844,9 +822,8 @@ void OMW::Engine::prepareEngine()
     mViewer->addEventHandler(mScreenCaptureHandler);
 
     mL10nManager = std::make_unique<L10n::Manager>(mVFS.get());
-    // The gmst locale contains TES3 interface string IDs. Oblivion uses the translated interface bundle.
     mL10nManager->setPreferredLocales(Settings::general().mPreferredLocales,
-        resourceProfile != ESM::GameProfile::Oblivion && Settings::general().mGmstOverridesL10n);
+        mSession->useGameStrings() && Settings::general().mGmstOverridesL10n);
     mEnvironment.setL10nManager(*mL10nManager);
 
     mLuaManager = std::make_unique<MWLua::LuaManager>(mVFS.get(), mResDir / "lua_libs");
@@ -910,7 +887,7 @@ void OMW::Engine::prepareEngine()
     mEnvironment.setWindowManager(*mWindowManager);
 
     mInputManager = std::make_unique<MWInput::InputManager>(mWindow, mViewer, mScreenCaptureHandler, keybinderUser,
-        keybinderUserExists, userGameControllerdb, gameControllerdb, mGrab, resolveResourceProfile());
+        keybinderUserExists, userGameControllerdb, gameControllerdb, mGrab, mGameProfile);
     mEnvironment.setInputManager(*mInputManager);
 
     // Create sound system
@@ -971,27 +948,7 @@ void OMW::Engine::prepareEngine()
         [&] { mWorld->loadData(mFileCollections, mContentFiles, mGroundcoverFiles, mEncoder.get(), &asyncListener); });
 
     if (!mSkipMenu)
-    {
-        if (resolveResourceProfile() == ESM::GameProfile::Oblivion)
-        {
-            // The native intro sequence is ordered data in Oblivion_default.ini. Keep the complete
-            // official sequence here until general INI import exposes that list to the engine.
-            for (const VFS::Path::NormalizedView video : { VFS::Path::NormalizedView("video/bethesda softworks hd720p.bik"),
-                     VFS::Path::NormalizedView("video/2k games.bik"),
-                     VFS::Path::NormalizedView("video/game studios.bik"),
-                     VFS::Path::NormalizedView("video/oblivion legal.bik") })
-            {
-                if (mVFS->exists(video))
-                    mWindowManager->playVideo(video.filename().value(), true);
-            }
-        }
-        else
-        {
-            std::string_view logo = Fallback::Map::getString("Movies_Company_Logo");
-            if (!logo.empty())
-                mWindowManager->playVideo(logo, true);
-        }
-    }
+        mSession->playIntro(*mVFS, *mWindowManager);
 
     listener->loadingOn();
     {
@@ -1029,12 +986,9 @@ void OMW::Engine::prepareEngine()
     mLuaWorker = std::make_unique<MWLua::Worker>(*mLuaManager);
 }
 
-ESM::GameProfile OMW::Engine::resolveResourceProfile() const
+ESM::GameProfile OMW::Engine::resolveResourceProfile(ESM::GameProfile requested) const
 {
-    if (mGameProfile != ESM::GameProfile::Auto)
-        return mGameProfile;
-
-    ESM::GameProfileSelector selector;
+    ESM::GameProfileSelector selector(requested);
     for (const std::string& contentFile : mContentFiles)
     {
         const std::string extension
@@ -1047,7 +1001,7 @@ ESM::GameProfile OMW::Engine::resolveResourceProfile() const
         auto stream = Files::openBinaryInputFileStream(mFileCollections.getPath(contentFile));
         selector.observe(ESM::readFormat(*stream), contentFile);
     }
-    return selector.selected();
+    return selector.selected() == ESM::GameProfile::Auto ? requested : selector.selected();
 }
 
 // Initialise and enter main loop.
@@ -1072,8 +1026,7 @@ void OMW::Engine::go()
 
     // Setup viewer
     mViewer = new MWRender::RuntimeViewer;
-    if (resolveResourceProfile() == ESM::GameProfile::Oblivion)
-        mViewer->setUpdateVisitor(new SceneUtil::PostPhysicsUpdateVisitor);
+    mSession->configureViewer(*mViewer);
     SceneUtil::disableFFPLightModelForRenderer(static_cast<osgViewer::Renderer*>(mViewer->getCamera()->getRenderer()));
     mViewer->setReleaseContextAtEndOfFrameHint(false);
 
@@ -1128,25 +1081,7 @@ void OMW::Engine::go()
         // start in main menu
         mWindowManager->pushGuiMode(MWGui::GM_MainMenu);
 
-        if (mWorld->getGameProfile() == ESM::GameProfile::Oblivion && mVFS->exists(MWSound::oblivionTitleMusic))
-            mSoundManager->streamMusic(MWSound::oblivionTitleMusic, MWSound::MusicType::Normal);
-        else if (mVFS->exists(MWSound::titleMusic))
-            mSoundManager->streamMusic(MWSound::titleMusic, MWSound::MusicType::Normal);
-        else
-            Log(Debug::Warning) << "Title music not found";
-
-        if (mWorld->getGameProfile() == ESM::GameProfile::Oblivion)
-        {
-            constexpr VFS::Path::NormalizedView logo("video/oblivion iv logo.bik");
-            if (mVFS->exists(logo))
-                mWindowManager->playVideo("Oblivion iv logo.bik", true, false);
-        }
-        else
-        {
-            std::string_view logo = Fallback::Map::getString("Movies_Morrowind_Logo");
-            if (!logo.empty())
-                mWindowManager->playVideo(logo, true, false);
-        }
+        mSession->openMenu(*mVFS, *mWindowManager, *mSoundManager);
     }
     else
     {
@@ -1182,7 +1117,7 @@ void OMW::Engine::go()
         timeManager.updateIsPaused();
         if (!timeManager.isPaused())
         {
-            const double elapsed = mNativeFrameClock ? double(frameDuration) : dt;
+            const double elapsed = mSession->controlsFrameTime() ? double(frameDuration) : dt;
             timeManager.setSimulationTime(timeManager.getSimulationTime() + elapsed);
             timeManager.setRenderingSimulationTime(timeManager.getRenderingSimulationTime() + elapsed);
         }
@@ -1207,8 +1142,7 @@ void OMW::Engine::go()
 
     mLuaWorker->join();
 
-    if (auto* observation = mWorld->getOblivionObservation())
-        observation->finish(0, 0, 0);
+    mSession->finish(*mWorld);
 
     // Save user settings
     Settings::Manager::saveUser(mCfgMgr.getUserConfigPath() / "settings.cfg");

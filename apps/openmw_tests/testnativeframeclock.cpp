@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include "apps/openmw/nativeframeclock.hpp"
+#include "games/oblivion/boot/nativeframeclock.hpp"
 #include "apps/openmw/mwmechanics/oblivioncombat.hpp"
 
 #include <array>

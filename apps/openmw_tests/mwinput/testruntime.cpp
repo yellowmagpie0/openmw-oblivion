@@ -7,7 +7,7 @@
 
 #include "apps/openmw/mwbase/environment.hpp"
 #include "apps/openmw/mwinput/inputmanagerimp.hpp"
-#include "apps/openmw/nativeframeclock.hpp"
+#include "games/oblivion/boot/nativeframeclock.hpp"
 #include "../mwworld/inventorywindowmanager.hpp"
 #include <components/sdlutil/sdlinputwrapper.hpp>
 #include <components/testing/util.hpp>
