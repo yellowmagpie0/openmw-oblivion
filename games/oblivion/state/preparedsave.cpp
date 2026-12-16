@@ -14,7 +14,7 @@ namespace MWWorld
     World::PreparedOblivionSaveState::PreparedOblivionSaveState(World& world, const ESM4::RuntimeState* sourceState,
         std::unique_ptr<ESMStore> definitions)
         : mWorld(&world)
-        , mIdentity(world.mOblivionRestoreIdentity)
+        , mIdentity(world.mWorldLifetime)
         , mClearGeneration(world.mClearGeneration + 1)
         , mState(sourceState ? std::make_unique<ESM4::RuntimeState>(*sourceState) : nullptr)
         , mServices(new PreparedOblivionServices(), [](PreparedOblivionServices* services) { delete services; })

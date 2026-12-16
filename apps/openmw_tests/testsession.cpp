@@ -158,8 +158,31 @@ TEST(GameSession, PlayerViewsAndItemRulesAreSelectedWithContent)
     EXPECT_NE(items.mUse, nullptr);
     EXPECT_NE(items.mWeight, nullptr);
     EXPECT_NE(items.mBrewing, nullptr);
+    EXPECT_NE(items.mBooks, nullptr);
+    EXPECT_NE(items.mServices, nullptr);
+    EXPECT_NE(items.mInventory, nullptr);
+    EXPECT_NE(items.mTrade, nullptr);
     EXPECT_FALSE(items.mRequireIngredientEffect);
     EXPECT_TRUE(MWClass::ItemRules{}.mRequireIngredientEffect);
+}
+
+TEST(GameSession, PhysicsAndLegacyActionGuardsFollowLoadedContent)
+{
+    const auto base = OMW::makeSession(ESM::GameProfile::Morrowind)->contentSetup();
+    const auto game = OMW::makeSession(ESM::GameProfile::Oblivion)->contentSetup();
+    EXPECT_FALSE(base.mInitializeClimateBeforeSky);
+    EXPECT_EQ(base.mPreparePhysics, nullptr);
+    EXPECT_EQ(base.mBeforePhysics, nullptr);
+    EXPECT_EQ(base.mObserveRest, nullptr);
+    EXPECT_EQ(base.mUnsupportedSpell, nullptr);
+    EXPECT_EQ(base.mBeforeJail, nullptr);
+    EXPECT_TRUE(game.mInitializeClimateBeforeSky);
+    EXPECT_NE(game.mPreparePhysics, nullptr);
+    EXPECT_NE(game.mBeforePhysics, nullptr);
+    EXPECT_NE(game.mObserveRest, nullptr);
+    EXPECT_NE(game.mUnsupportedSpell, nullptr);
+    ASSERT_NE(game.mBeforeJail, nullptr);
+    EXPECT_THROW(game.mBeforeJail(), std::logic_error);
 }
 
 TEST(GameSession, LuaCacheAndWorldUseTheSameStatBindings)

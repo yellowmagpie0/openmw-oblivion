@@ -268,7 +268,7 @@ namespace MWWorld
             throw std::invalid_argument("native loose weapon load cannot resolve its winning base/model");
         const auto position = ptr.getRefData().getPosition();
         const float scale = ptr.getCellRef().getScale();
-        const std::weak_ptr<const char> identity = mOblivionRestoreIdentity;
+        const std::weak_ptr<const char> identity = mWorldLifetime;
         const auto generation = mClearGeneration;
         const auto revision = mWorldModel.getPtrRegistryRevision();
         const auto number = ptr.getCellRef().getRefNum();

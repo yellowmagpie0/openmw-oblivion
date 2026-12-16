@@ -10,7 +10,7 @@
 #include <string_view>
 
 namespace MWClass { struct ActorRules; }
-namespace MWPhysics { class KnockbackView; }
+namespace MWPhysics { class KnockbackView; class PhysicsSystem; }
 namespace Files { class Collections; }
 
 namespace MWWorld
@@ -55,6 +55,12 @@ namespace MWWorld
         const VisualAbilityRules* mVisualAbilities = nullptr;
         const BindingRules* mBindings = nullptr;
         const SceneRules* mScene = nullptr;
+        bool mInitializeClimateBeforeSky = false;
+        void (*mPreparePhysics)(World&, MWPhysics::PhysicsSystem&) = nullptr;
+        void (*mBeforePhysics)(World&, float frameSeconds) = nullptr;
+        void (*mObserveRest)(int flags, bool grounded, float fallHeight) = nullptr;
+        void (*mUnsupportedSpell)() = nullptr;
+        void (*mBeforeJail)() = nullptr;
         NewGameRules mNewGame;
         ESM::RefId mExteriorWorldspace;
         std::span<const std::pair<std::string_view, std::string_view>> mInteriorEntryMarkers{};

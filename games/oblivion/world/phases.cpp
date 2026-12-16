@@ -111,7 +111,7 @@ namespace MWWorld
     {
         auto* queue = mOblivionEquipmentNotifications.get();
         if (!queue || queue->mDispatching) return true;
-        const std::weak_ptr<const char> worldIdentity = mOblivionRestoreIdentity;
+        const std::weak_ptr<const char> worldIdentity = mWorldLifetime;
         const std::weak_ptr<const char> queueIdentity = queue->mIdentity;
         const auto generation = mClearGeneration;
         const auto current = [&] {

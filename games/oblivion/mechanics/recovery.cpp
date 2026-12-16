@@ -573,7 +573,7 @@ namespace MWWorld
                 NifBullet::ragdollDefinitionWithNativeScaledProperties(
                     NifBullet::ragdollDefinitionWithNativeLinkedBlendState(*source->definition(), filters,
                         configuration.mPostLink), placement.mScale));
-            const std::weak_ptr<const char> worldIdentity = mOblivionRestoreIdentity;
+            const std::weak_ptr<const char> worldIdentity = mWorldLifetime;
             const auto actorIdentity = actor.getRefData().prepareRuntimeIdentity();
             auto renderer = animation.prepareNativeScene(*definition, placement,
                 [this, worldIdentity, actorIdentity, definition, placement](const Ptr& owner, const auto&, unsigned) {
@@ -1099,7 +1099,7 @@ namespace MWWorld
         if (!data || data->mConsumed || data->mIdentity.expired() || !data->mState || !data->mBinding)
             return false;
         const auto& world = *data->mWorld;
-        if (data->mIdentity.lock() != world.mOblivionRestoreIdentity
+        if (data->mIdentity.lock() != world.mWorldLifetime
             || data->mClearGeneration != world.mClearGeneration
             || data->mExpected != world.mOblivionGetUpResources
             || (world.mRetainedSimulation && !world.mRetainedSimulation->mDetached)
@@ -1139,7 +1139,7 @@ namespace MWWorld
             || (owner.isInCell() && owner.getCell() != actor.getCell()))
             throw std::invalid_argument("GetUp request requires its actor renderer");
         auto data = std::make_unique<PreparedOblivionGetUpIdle::Data>();
-        data->mWorld = this; data->mIdentity = mOblivionRestoreIdentity;
+        data->mWorld = this; data->mIdentity = mWorldLifetime;
         data->mClearGeneration = mClearGeneration; data->mActor = actor;
         data->mSelection = prepareOblivionGetUpIdle(actor);
         const auto& selected = data->mSelection;

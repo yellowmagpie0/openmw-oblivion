@@ -237,7 +237,7 @@ namespace MWWorld
         {
             // Select the cell's native climate before the sky lazily creates its sun, moons, and
             // night model. Waiting for the next weather tick would briefly instantiate fallback assets.
-            if (mGameProfile == ESM::GameProfile::Oblivion && mWeatherManager && getPlayerPtr().isInCell())
+            if (mContentSetup.mInitializeClimateBeforeSky && mWeatherManager && getPlayerPtr().isInCell())
                 mWeatherManager->playerTeleported(getPlayerPtr().getCell()->getCell()->getRegion(), true);
             mRendering->setSkyEnabled(true);
         }
@@ -310,9 +310,8 @@ namespace MWWorld
         if (mPhysics)
             throw std::logic_error("World physics is already initialized");
         auto physics = std::make_unique<MWPhysics::PhysicsSystem>(mResourceSystem, rootNode, mGameProfile);
-        if (mGameProfile == ESM::GameProfile::Oblivion && activeSnapshot()
-            && activeSnapshot()->mNativePhysicalBlendTimeCache)
-            physics->restoreNativeBlendTimeCache(*activeSnapshot()->mNativePhysicalBlendTimeCache);
+        if (mContentSetup.mPreparePhysics)
+            mContentSetup.mPreparePhysics(*this, *physics);
         mPhysics = std::move(physics);
         return *mPhysics;
     }
@@ -630,7 +629,7 @@ namespace MWWorld
     World::~World()
     {
         // Invalidate borrowed World transactions before backend/payload teardown.
-        mOblivionRestoreIdentity.reset();
+        mWorldLifetime.reset();
         if (mRetainedSimulation && mRetainedSimulation->mBackend)
             destroyRetainedBackends();
         else
@@ -1892,9 +1891,8 @@ namespace MWWorld
     void World::updatePhysicsImpl(float duration, bool paused, osg::Timer_t frameStart, unsigned int frameNumber,
         osg::Stats& stats, const ESM4::PhysicalFrameResult* nativeFrame, float remaining)
     {
-        mOblivionPhysicalFrameSeconds = paused ? 0.f : duration;
-        if (mGameProfile == ESM::GameProfile::Oblivion && mRendering)
-            mRendering->updateNativeScenesBeforePhysics();
+        if (mContentSetup.mBeforePhysics)
+            mContentSetup.mBeforePhysics(*this, paused ? 0.f : duration);
         if (!paused)
         {
             doPhysics(duration, frameStart, frameNumber, stats, nativeFrame, remaining);
@@ -2617,9 +2615,8 @@ namespace MWWorld
         if (!currentCell->getCell()->noSleep() && !player.getClass().getNpcStats(player).isWerewolf())
             result |= Rest_CanSleep;
 
-        if (mGameProfile == ESM::GameProfile::Oblivion)
-            Log(Debug::Info) << "M16 native wait eligibility: flags=" << result
-                << " solid_ground=" << mPhysics->isOnSolidGround(player) << " fall_height=" << fallHeight;
+        if (mContentSetup.mObserveRest)
+            mContentSetup.mObserveRest(result, mPhysics->isOnSolidGround(player), fallHeight);
         return result;
     }
 
@@ -3209,9 +3206,9 @@ namespace MWWorld
 
     MWWorld::SpellCastState World::startSpellCast(const Ptr& actor)
     {
-        if (mGameProfile == ESM::GameProfile::Oblivion)
+        if (mContentSetup.mUnsupportedSpell)
         {
-            Log(Debug::Warning) << "M16 native magic: spell execution is unsupported";
+            mContentSetup.mUnsupportedSpell();
             return MWWorld::SpellCastState::Unsupported;
         }
 
@@ -3273,9 +3270,9 @@ namespace MWWorld
 
     void World::castSpell(const Ptr& actor, bool scriptedSpell)
     {
-        if (mGameProfile == ESM::GameProfile::Oblivion)
+        if (mContentSetup.mUnsupportedSpell)
         {
-            Log(Debug::Warning) << "M16 native magic: spell execution is unsupported";
+            mContentSetup.mUnsupportedSpell();
             return;
         }
 
@@ -3908,8 +3905,8 @@ namespace MWWorld
 
     void World::goToJail()
     {
-        if (mGameProfile == ESM::GameProfile::Oblivion)
-            throw std::logic_error("TES4 custody cannot use the TES3 jail transition");
+        if (mContentSetup.mBeforeJail)
+            mContentSetup.mBeforeJail();
         const MWWorld::Ptr player = getPlayerPtr();
         if (!mGoToJail)
         {

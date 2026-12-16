@@ -306,7 +306,7 @@ namespace MWWorld
             const std::vector<std::pair<std::string, std::string>>& identities);
         static void discardDisabledNativeCombatTargets(ESM4::RuntimeState& state);
         bool mSharedDefinitionsPrepared = false;
-        std::shared_ptr<const char> mOblivionRestoreIdentity = std::make_shared<const char>();
+        std::shared_ptr<const char> mWorldLifetime = std::make_shared<const char>();
         std::uint64_t mClearGeneration = 0;
         void validateOblivionSaveStateImpl(
             const ESM4::RuntimeState& state, PreparedOblivionServices* prepared,

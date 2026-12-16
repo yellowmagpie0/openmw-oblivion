@@ -80,6 +80,8 @@ class GameBoundaryTest(unittest.TestCase):
     def test_game_sources_stay_out_of_engine_targets(self):
         for folder in ("mwclass", "mwmechanics", "mwworld"):
             self.assertEqual(list((BASE[0] / folder).glob("oblivion*")), [])
+        world = (BASE[0] / "mwworld/worldimp.cpp").read_text(encoding="utf-8")
+        self.assertNotRegex(world, r"(?i)oblivion|ObScript")
         listing = (BASE[0] / "CMakeLists.txt").read_text(encoding="utf-8")
         self.assertNotRegex(listing, r"(?i)oblivion(combat|melee|interaction|actorstats|profileservices)")
 

@@ -1433,7 +1433,7 @@ namespace MWWorld
         data->mVictim = victim;
         data->mCanContinue = !previous && !blockHit && !attackerRecoil;
         data->mSuppressBlockHit = suppressBlockHit;
-        data->mIdentity = mOblivionRestoreIdentity;
+        data->mIdentity = mWorldLifetime;
         data->mGeneration = mClearGeneration;
         data->mCombat = getOblivionCombatService();
         data->mPlayer = mPlayer.get();
@@ -1577,7 +1577,7 @@ namespace MWWorld
         if (!prefixContact) return std::nullopt;
         const auto attackerLease = attacker.getRefData().prepareRuntimeIdentity();
         const auto victimLease = victim.getRefData().prepareRuntimeIdentity();
-        const auto worldLease = std::weak_ptr<const char>(mOblivionRestoreIdentity);
+        const auto worldLease = std::weak_ptr<const char>(mWorldLifetime);
         const auto generation = mClearGeneration;
         if (!prefixContact->isValid()) return std::nullopt;
         if (beforeDamage) beforeDamage();

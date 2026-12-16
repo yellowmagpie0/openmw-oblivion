@@ -1,3 +1,5 @@
+#include <apps/openmw/mwphysics/physicssystem.hpp>
+#include <apps/openmw/mwrender/renderingmanager.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include "playerstate.hpp"
 #include "../mechanics/classrules.hpp"
@@ -79,6 +81,22 @@ namespace MWWorld
         setup.mVisualAbilities = &scriptedVisualAbilities();
         setup.mBindings = &Oblivion::bindingRules();
         setup.mScene = &Oblivion::sceneRules();
+        setup.mInitializeClimateBeforeSky = true;
+        setup.mPreparePhysics = [](World& world, MWPhysics::PhysicsSystem& physics) {
+            if (const auto* state = world.activeSnapshot(); state && state->mNativePhysicalBlendTimeCache)
+                physics.restoreNativeBlendTimeCache(*state->mNativePhysicalBlendTimeCache);
+        };
+        setup.mBeforePhysics = [](World& world, float seconds) {
+            world.mOblivionPhysicalFrameSeconds = seconds;
+            if (world.mRendering)
+                world.mRendering->updateNativeScenesBeforePhysics();
+        };
+        setup.mObserveRest = [](int flags, bool grounded, float fallHeight) {
+            Log(Debug::Info) << "M16 native wait eligibility: flags=" << flags
+                             << " solid_ground=" << grounded << " fall_height=" << fallHeight;
+        };
+        setup.mUnsupportedSpell = [] { Log(Debug::Warning) << "M16 native magic: spell execution is unsupported"; };
+        setup.mBeforeJail = [] { throw std::logic_error("TES4 custody cannot use the TES3 jail transition"); };
         setup.mProfile = ESM::GameProfile::Oblivion;
         setup.mBegin = [](World& world) {
             world.mRuntime.emplace();

@@ -158,7 +158,7 @@ namespace MWWorld
         auto data = std::make_unique<PreparedOblivionEquipmentNotification::Data>();
         data->mWorld = this;
         data->mQueue = mOblivionEquipmentNotifications.get();
-        data->mWorldIdentity = mOblivionRestoreIdentity;
+        data->mWorldIdentity = mWorldLifetime;
         data->mQueueIdentity = mOblivionEquipmentNotifications->mIdentity;
         data->mClearGeneration = mClearGeneration;
         data->mNode.emplace_back(std::move(notification));
