@@ -51,7 +51,7 @@
 #include <components/sceneutil/keyframe.hpp>
 
 #include <apps/openmw/mwrender/animation.hpp>
-#include <apps/openmw/mwrender/oblivionmeleeprojection.hpp>
+#include <games/oblivion/scene/oblivionmeleeprojection.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/inputmanager.hpp>

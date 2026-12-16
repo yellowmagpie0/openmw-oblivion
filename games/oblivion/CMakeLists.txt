@@ -87,6 +87,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         world/oblivionlooseweapon.cpp
         world/oblivionweapondrop.cpp
         world/oblivionweapondrop.hpp
+        scene/oblivionmeleeprojection.cpp
+        scene/oblivionmeleeprojection.hpp
         scene/rules.cpp
         scene/focus.cpp
         scene/oblivionragdoll.cpp

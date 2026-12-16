@@ -1,7 +1,7 @@
 #ifndef OPENMW_MWRENDER_OBLIVIONMELEEPROJECTION_H
 #define OPENMW_MWRENDER_OBLIVIONMELEEPROJECTION_H
 
-#include "animation.hpp"
+#include <apps/openmw/mwrender/animation.hpp>
 
 namespace ESM4 { struct RuntimePassiveMeleeSequence; struct RuntimeHeldBlockSequence; }
 

@@ -1,5 +1,5 @@
 #include <apps/openmw/mwrender/animation.hpp>
-#include <apps/openmw/mwrender/oblivionmeleeprojection.hpp>
+#include <games/oblivion/scene/oblivionmeleeprojection.hpp>
 #include <components/esm4/runtimestate.hpp>
 #include <components/misc/osguservalues.hpp>
 #include <components/nifbullet/actorragdollphysics.hpp>
