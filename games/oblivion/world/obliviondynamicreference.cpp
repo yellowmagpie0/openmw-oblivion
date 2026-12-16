@@ -63,7 +63,7 @@ namespace MWWorld
             return list && !list->mTemplate.isZeroOrUnset() ? spawnTemplate(store, list->mTemplate) : std::nullopt;
         }
 
-        std::optional<World::OblivionActorCopyIdentity> actorCopyIdentity(const ESM4::RuntimeReferenceState& reference)
+        std::optional<World::Game::OblivionActorCopyIdentity> actorCopyIdentity(const ESM4::RuntimeReferenceState& reference)
         {
             const auto& custom = reference.mCustomState;
             const auto level = custom.find("native.copy.level");
@@ -79,7 +79,7 @@ namespace MWWorld
             if (!levelValue || *levelValue < 1 || *levelValue > 32767 || !nameValue
                 || ((race != custom.end() || female != custom.end()) && (!raceValue || !femaleValue)))
                 throw std::invalid_argument("Invalid native actor copy identity");
-            World::OblivionActorCopyIdentity result{*nameValue, {}, false, static_cast<int>(*levelValue)};
+            World::Game::OblivionActorCopyIdentity result{*nameValue, {}, false, static_cast<int>(*levelValue)};
             if (raceValue)
             {
                 result.mRace = ESM::FormKey::deserialize(*raceValue);
@@ -91,7 +91,7 @@ namespace MWWorld
         }
     }
 
-    std::optional<World::OblivionActorCopyIdentity> World::Game::getActorCopyIdentity(const World& gameWorld, const ESM::FormKey& actor)
+    std::optional<World::Game::OblivionActorCopyIdentity> World::Game::getActorCopyIdentity(const World& gameWorld, const ESM::FormKey& actor)
     {
         if (pendingSnapshot(gameWorld))
         {
@@ -542,13 +542,13 @@ namespace MWWorld
         return key;
     }
 
-    World::PreparedOblivionDynamicReferenceKey::PreparedOblivionDynamicReferenceKey(
+    World::Game::PreparedOblivionDynamicReferenceKey::PreparedOblivionDynamicReferenceKey(
         World& owner, std::vector<ESM::FormKey> keys,
         std::unique_ptr<WorldModel::PreparedPtrReplacement> registry)
         : mOwner(&owner), mIdentity(owner.runtimeStorage()->mOblivionDynamicReferenceIdentity),
           mKeys(std::move(keys)), mRegistry(std::move(registry)) {}
 
-    bool World::PreparedOblivionDynamicReferenceKey::isValid() const noexcept
+    bool World::Game::PreparedOblivionDynamicReferenceKey::isValid() const noexcept
     {
         const auto identity = mIdentity.lock();
         // Never touch the borrowed World after destruction or address reuse.
@@ -558,7 +558,7 @@ namespace MWWorld
             && mRegistry->isValid();
     }
 
-    bool World::PreparedOblivionDynamicReferenceKey::commit() noexcept
+    bool World::Game::PreparedOblivionDynamicReferenceKey::commit() noexcept
     {
         if (!isValid()) return false;
         mOwner->runtimeStorage()->mNextOblivionDynamicSerial += mKeys.size();
@@ -566,13 +566,13 @@ namespace MWWorld
         return true;
     }
 
-    std::unique_ptr<World::PreparedOblivionDynamicReferenceKey>
+    std::unique_ptr<World::Game::PreparedOblivionDynamicReferenceKey>
     World::Game::prepareDynamicReferenceKey(World& gameWorld)
     {
         return MWWorld::Game::prepareDynamicReferenceKeys(gameWorld, 1);
     }
 
-    std::unique_ptr<World::PreparedOblivionDynamicReferenceKey>
+    std::unique_ptr<World::Game::PreparedOblivionDynamicReferenceKey>
     World::Game::prepareDynamicReferenceKeys(World& gameWorld, std::size_t count)
     {
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion)

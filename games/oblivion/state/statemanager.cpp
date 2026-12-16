@@ -78,7 +78,7 @@ namespace Oblivion
         // including when construction fails partway through admission.
         MWState::NativeLoadTransaction transaction;
         MWWorld::World& world;
-        std::unique_ptr<MWWorld::World::PreparedOblivionSaveState> preparedNative;
+        std::unique_ptr<MWWorld::World::Game::PreparedOblivionSaveState> preparedNative;
         std::function<void()> preparedGlobalMap;
         std::function<bool()> preparedWeather;
         std::function<bool()> preparedProjectiles;

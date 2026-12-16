@@ -129,7 +129,7 @@ namespace MWWorld
         MWPhysics::PhysicsSystem& mPhysics;
         CellStore& mCell;
         const ESM4::Ammunition* mAmmo;
-        std::unique_ptr<World::PreparedOblivionDynamicReferenceKey> mKey;
+        std::unique_ptr<World::Game::PreparedOblivionDynamicReferenceKey> mKey;
         std::unique_ptr<PreparedSavedNativeReference> mInsertion;
         std::unique_ptr<WorldModel::PreparedPtrReplacement> mRegistry;
         std::unique_ptr<MWBase::LuaManager::PreparedSceneAdditions> mLua;

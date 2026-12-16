@@ -1077,7 +1077,7 @@ namespace MWWorld
         return true;
     }
 
-    struct World::PreparedOblivionGetUpIdle::Data
+    struct World::Game::PreparedOblivionGetUpIdle::Data
     {
         World* mWorld;
         std::weak_ptr<const char> mIdentity;
@@ -1090,12 +1090,12 @@ namespace MWWorld
         std::shared_ptr<const OblivionGetUpResources> mNext;
         bool mConsumed = false;
     };
-    World::PreparedOblivionGetUpIdle::PreparedOblivionGetUpIdle(std::unique_ptr<Data> data)
+    World::Game::PreparedOblivionGetUpIdle::PreparedOblivionGetUpIdle(std::unique_ptr<Data> data)
         : mData(std::move(data)) {}
-    World::PreparedOblivionGetUpIdle::~PreparedOblivionGetUpIdle() = default;
-    const OblivionNativeIdleSelection& World::PreparedOblivionGetUpIdle::selection() const
+    World::Game::PreparedOblivionGetUpIdle::~PreparedOblivionGetUpIdle() = default;
+    const OblivionNativeIdleSelection& World::Game::PreparedOblivionGetUpIdle::selection() const
     { return mData->mSelection; }
-    bool World::PreparedOblivionGetUpIdle::isValid() const noexcept
+    bool World::Game::PreparedOblivionGetUpIdle::isValid() const noexcept
     {
         const auto* data = mData.get();
         if (!data || data->mConsumed || data->mIdentity.expired() || !data->mState || !data->mBinding)
@@ -1126,14 +1126,14 @@ namespace MWWorld
         }
         catch (...) { return false; }
     }
-    bool World::PreparedOblivionGetUpIdle::commit() noexcept
+    bool World::Game::PreparedOblivionGetUpIdle::commit() noexcept
     {
         if (!isValid() || !mData->mState->commit()) return false;
         mData->mWorld->runtimeStorage()->mOblivionGetUpResources.swap(mData->mNext);
         mData->mConsumed = true;
         return true;
     }
-    std::unique_ptr<World::PreparedOblivionGetUpIdle> World::Game::prepareGetUpIdleRequest(World& gameWorld,
+    std::unique_ptr<World::Game::PreparedOblivionGetUpIdle> World::Game::prepareGetUpIdleRequest(World& gameWorld,
         MWRender::Animation& animation, const Ptr& actor)
     {
         const auto owner = animation.getPtr();

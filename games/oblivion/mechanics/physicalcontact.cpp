@@ -864,7 +864,7 @@ namespace MWWorld
         }
     }
 
-    struct World::PreparedOblivionPhysicalContact::Data
+    struct World::Game::PreparedOblivionPhysicalContact::Data
     {
         struct ReactionBinding
         {
@@ -905,16 +905,16 @@ namespace MWWorld
         std::vector<MWMechanics::OblivionPhysicalDisarm> mResolvedDisarms;
     };
 
-    World::PreparedOblivionPhysicalContact::PreparedOblivionPhysicalContact(std::unique_ptr<Data> data)
+    World::Game::PreparedOblivionPhysicalContact::PreparedOblivionPhysicalContact(std::unique_ptr<Data> data)
         : mData(std::move(data)) {}
-    World::PreparedOblivionPhysicalContact::~PreparedOblivionPhysicalContact() = default;
+    World::Game::PreparedOblivionPhysicalContact::~PreparedOblivionPhysicalContact() = default;
 
-    unsigned World::PreparedOblivionPhysicalContact::randomDraws() const noexcept
+    unsigned World::Game::PreparedOblivionPhysicalContact::randomDraws() const noexcept
     {
         return mData ? mData->mRandomDraws : 0;
     }
 
-    bool World::PreparedOblivionPhysicalContact::isValid() const noexcept
+    bool World::Game::PreparedOblivionPhysicalContact::isValid() const noexcept
     {
         if (!mData || mData->mIdentity.expired() || !mData->mRegistry->isValid()
             || !mData->mContact->isValid()
@@ -934,8 +934,8 @@ namespace MWWorld
             && (!world.mRetainedSimulation || world.mRetainedSimulation->mDetached);
     }
 
-    std::unique_ptr<World::PreparedOblivionPhysicalContact>
-    World::PreparedOblivionPhysicalContact::prepareContinuation(
+    std::unique_ptr<World::Game::PreparedOblivionPhysicalContact>
+    World::Game::PreparedOblivionPhysicalContact::prepareContinuation(
         const MWMechanics::OblivionPhysicalContactDeltas& deltas, bool blockHit, bool attackerRecoil)
     {
         if (!mData || !mData->mCommitted || !mData->mCanContinue || mData->mIdentity.expired()) return nullptr;
@@ -948,21 +948,21 @@ namespace MWWorld
             deltas, blockHit, attackerRecoil, this);
     }
 
-    std::unique_ptr<World::PreparedOblivionPhysicalContact>
-    World::PreparedOblivionPhysicalContact::prepareDefaultParalysisContinuation(
+    std::unique_ptr<World::Game::PreparedOblivionPhysicalContact>
+    World::Game::PreparedOblivionPhysicalContact::prepareDefaultParalysisContinuation(
         const MWMechanics::OblivionPhysicalContactDeltas& deltas, bool blockHit, bool attackerRecoil)
     {
         return prepareDefaultParalysis(deltas, blockHit, attackerRecoil, false);
     }
 
-    std::unique_ptr<World::PreparedOblivionPhysicalContact>
-    World::PreparedOblivionPhysicalContact::prepareDefaultParalysisBeforeSpeech()
+    std::unique_ptr<World::Game::PreparedOblivionPhysicalContact>
+    World::Game::PreparedOblivionPhysicalContact::prepareDefaultParalysisBeforeSpeech()
     {
         return prepareDefaultParalysis({}, false, false, true);
     }
 
-    std::unique_ptr<World::PreparedOblivionPhysicalContact>
-    World::PreparedOblivionPhysicalContact::preparePhysicalKnockdownBeforeSpeech(float force)
+    std::unique_ptr<World::Game::PreparedOblivionPhysicalContact>
+    World::Game::PreparedOblivionPhysicalContact::preparePhysicalKnockdownBeforeSpeech(float force)
     {
         if (!mData || !mData->mCommitted || !mData->mCanContinue || mData->mIdentity.expired()
             || !mData->mContact->preSpeechPhysicalHitAvailable()) return nullptr;
@@ -975,8 +975,8 @@ namespace MWWorld
             effect, false, false, this, false, true);
     }
 
-    std::unique_ptr<World::PreparedOblivionPhysicalContact>
-    World::PreparedOblivionPhysicalContact::prepareDefaultParalysis(
+    std::unique_ptr<World::Game::PreparedOblivionPhysicalContact>
+    World::Game::PreparedOblivionPhysicalContact::prepareDefaultParalysis(
         const MWMechanics::OblivionPhysicalContactDeltas& deltas, bool blockHit, bool attackerRecoil, bool beforeSpeech)
     {
         if (!mData || !mData->mCommitted || !mData->mCanContinue || mData->mIdentity.expired()
@@ -1013,7 +1013,7 @@ namespace MWWorld
             resolved, blockHit, attackerRecoil, this, beforeSpeech);
     }
 
-    bool World::PreparedOblivionPhysicalContact::commit()
+    bool World::Game::PreparedOblivionPhysicalContact::commit()
     {
         if (!isValid()) return false;
         const auto publish = [](void* context) noexcept {
@@ -1089,14 +1089,14 @@ namespace MWWorld
         }
     }
 
-    std::unique_ptr<World::PreparedOblivionPhysicalContact> World::Game::preparePhysicalContact(World& gameWorld,
+    std::unique_ptr<World::Game::PreparedOblivionPhysicalContact> World::Game::preparePhysicalContact(World& gameWorld,
         std::uint64_t id, const Ptr& attacker, const Ptr& victim,
         const MWMechanics::OblivionPhysicalContactDeltas& deltas, bool blockHit, bool attackerRecoil)
     {
         return MWWorld::Game::preparePhysicalContactImpl(gameWorld, id, attacker, victim, deltas, blockHit, attackerRecoil, nullptr);
     }
 
-    std::unique_ptr<World::PreparedOblivionPhysicalContact> World::Game::preparePhysicalContactImpl(World& gameWorld,
+    std::unique_ptr<World::Game::PreparedOblivionPhysicalContact> World::Game::preparePhysicalContactImpl(World& gameWorld,
         std::uint64_t id, const Ptr& attacker, const Ptr& victim,
         const MWMechanics::OblivionPhysicalContactDeltas& deltas, bool blockHit, bool attackerRecoil,
         PreparedOblivionPhysicalContact* previous, bool preSpeechParalysis, bool preSpeechPhysicalHit)
@@ -1134,7 +1134,7 @@ namespace MWWorld
         return contact;
     }
 
-    std::unique_ptr<World::PreparedOblivionPhysicalContact> World::Game::preparePhysicalContactWithWeaponDrops(World& gameWorld,
+    std::unique_ptr<World::Game::PreparedOblivionPhysicalContact> World::Game::preparePhysicalContactWithWeaponDrops(World& gameWorld,
         std::uint64_t id, const Ptr& attacker, const Ptr& victim,
         const MWMechanics::OblivionPhysicalContactDeltas& deltas, MWRender::Objects& objects,
         MWPhysics::PhysicsSystem& physics, std::span<const EquippedWeaponDrop> drops)
@@ -1176,7 +1176,7 @@ namespace MWWorld
         return contact;
     }
 
-    std::unique_ptr<World::PreparedOblivionPhysicalContact> World::Game::preparePhysicalContactResources(World& gameWorld,
+    std::unique_ptr<World::Game::PreparedOblivionPhysicalContact> World::Game::preparePhysicalContactResources(World& gameWorld,
         std::uint64_t id, const Ptr& attacker, const Ptr& victim,
         const MWMechanics::OblivionPhysicalContactDeltas& deltas, bool blockHit, bool attackerRecoil,
         PreparedOblivionPhysicalContact* previous, bool preSpeechParalysis, bool preSpeechPhysicalHit)

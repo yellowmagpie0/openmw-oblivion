@@ -9,6 +9,117 @@ namespace MWWorld
     // world, including the detached world used during save validation.
     struct World::Game
     {
+        class PreparedOblivionEquipmentNotification final : public EquipmentNotification
+        {
+            struct Data;
+            std::unique_ptr<Data> mData;
+            explicit PreparedOblivionEquipmentNotification(std::unique_ptr<Data> data);
+            friend struct Game;
+        public:
+            ~PreparedOblivionEquipmentNotification() override;
+            bool isValid() const noexcept;
+            // Publish only after the associated resource transaction. No
+            // allocation or observer runs here; cancellation invokes nothing.
+            bool commit() noexcept override;
+        };
+
+        class PreparedOblivionSaveState final
+        {
+            World* mWorld;
+            std::weak_ptr<const char> mIdentity;
+            std::uint64_t mClearGeneration;
+            std::unique_ptr<ESM4::RuntimeState> mState;
+            PreparedServicesPtr mServices;
+
+        public:
+            PreparedOblivionSaveState(World& world, const ESM4::RuntimeState* sourceState,
+                std::unique_ptr<ESMStore> definitions);
+            ~PreparedOblivionSaveState();
+            // One publication after the next successful clear, never into a different world.
+            bool install() noexcept;
+        };
+
+        class PreparedOblivionGetUpIdle
+        {
+            struct Data;
+            std::unique_ptr<Data> mData;
+            explicit PreparedOblivionGetUpIdle(std::unique_ptr<Data> data);
+            friend struct Game;
+        public:
+            ~PreparedOblivionGetUpIdle();
+            PreparedOblivionGetUpIdle(const PreparedOblivionGetUpIdle&) = delete;
+            PreparedOblivionGetUpIdle& operator=(const PreparedOblivionGetUpIdle&) = delete;
+            const OblivionNativeIdleSelection& selection() const;
+            bool isValid() const noexcept;
+            bool commit() noexcept;
+        };
+
+        class PreparedOblivionPhysicalContact
+        {
+            struct Data;
+            std::unique_ptr<Data> mData;
+            explicit PreparedOblivionPhysicalContact(std::unique_ptr<Data> data);
+            friend struct Game;
+            std::unique_ptr<PreparedOblivionPhysicalContact> prepareDefaultParalysis(
+                const MWMechanics::OblivionPhysicalContactDeltas& deltas,
+                bool blockHit, bool attackerRecoil, bool beforeSpeech);
+        public:
+            ~PreparedOblivionPhysicalContact();
+            PreparedOblivionPhysicalContact(const PreparedOblivionPhysicalContact&) = delete;
+            PreparedOblivionPhysicalContact& operator=(const PreparedOblivionPhysicalContact&) = delete;
+            // Revalidate the selected World simulation after external admission.
+            bool isValid() const noexcept;
+            unsigned randomDraws() const noexcept;
+            // A synchronous callback may change gear, AVs, process state or
+            // the active view after damage. Continue using those live inputs,
+            // with one shared publication right and no resource replay.
+            std::unique_ptr<PreparedOblivionPhysicalContact> prepareContinuation(
+                const MWMechanics::OblivionPhysicalContactDeltas& deltas,
+                bool blockHit = false, bool attackerRecoil = false);
+            // Resolve the default self-PARA profile and current caster power
+            // after damage/callbacks, joining this same once-only tail. Caller
+            // owns mastery selection; unavailable/unsupported inputs publish
+            // nothing and do not consume the continuation capability.
+            std::unique_ptr<PreparedOblivionPhysicalContact> prepareDefaultParalysisContinuation(
+                const MWMechanics::OblivionPhysicalContactDeltas& deltas,
+                bool blockHit = false, bool attackerRecoil = false);
+            // Only an owned forward-power prefix can use this pre-speech
+            // effect phase; its final reaction tail remains available afterward.
+            std::unique_ptr<PreparedOblivionPhysicalContact> prepareDefaultParalysisBeforeSpeech();
+            std::unique_ptr<PreparedOblivionPhysicalContact> preparePhysicalKnockdownBeforeSpeech(float force);
+            // Scene admission may throw before any contact resources publish.
+            bool commit();
+        };
+
+        class PreparedOblivionDynamicReferenceKey
+        {
+            friend struct Game;
+            World* mOwner;
+            std::weak_ptr<const char> mIdentity;
+            std::vector<ESM::FormKey> mKeys;
+            std::unique_ptr<WorldModel::PreparedPtrReplacement> mRegistry;
+            bool mCommitted = false;
+            PreparedOblivionDynamicReferenceKey(World& owner, std::vector<ESM::FormKey> keys,
+                std::unique_ptr<WorldModel::PreparedPtrReplacement> registry);
+        public:
+            PreparedOblivionDynamicReferenceKey(const PreparedOblivionDynamicReferenceKey&) = delete;
+            PreparedOblivionDynamicReferenceKey& operator=(const PreparedOblivionDynamicReferenceKey&) = delete;
+            const ESM::FormKey& key() const noexcept { return mKeys.front(); }
+            std::span<const ESM::FormKey> keys() const noexcept { return mKeys; }
+            bool isValid() const noexcept;
+            // Serial publication only. The compound reference transaction must
+            // validate every participant first, then commit without callbacks.
+            bool commit() noexcept;
+        };
+
+        struct OblivionActorCopyIdentity
+        {
+            std::string mName;
+            ESM::FormKey mRace;
+            bool mFemale = false;
+            int mLevel = 1;
+        };
+
         static ESM4::RuntimeReferenceState* adoptActorLife(World& gameWorld, const Ptr& actor);
         static const ESM4::RuntimeReferenceState* findSavedReference(const World& gameWorld, const ESM::FormKey& key);
         static ESM4::RuntimeReferenceState* findSavedReference(World& gameWorld, const ESM::FormKey& key);

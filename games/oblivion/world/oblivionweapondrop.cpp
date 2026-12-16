@@ -470,7 +470,7 @@ namespace MWWorld
             ESM::FormId mEnchantment;
             std::uint32_t mEnchantmentPoints;
             std::shared_ptr<InventoryStore::PreparedEquippedWeaponRemoval> mRemoval;
-            std::unique_ptr<World::PreparedOblivionEquipmentNotification> mNotification;
+            std::unique_ptr<World::Game::PreparedOblivionEquipmentNotification> mNotification;
             const ESM4::Creature* mCreature = nullptr;
             bool mPlayerDefault = false;
             std::shared_ptr<const NifBullet::ActorRagdollDefinition> mReferenceDefinition;
@@ -569,7 +569,7 @@ namespace MWWorld
         };
         World* mWorld;
         MWPhysics::PhysicsSystem* mPhysics;
-        std::unique_ptr<World::PreparedOblivionDynamicReferenceKey> mKeys;
+        std::unique_ptr<World::Game::PreparedOblivionDynamicReferenceKey> mKeys;
         std::vector<Entry> mEntries;
         std::unique_ptr<WorldModel::PreparedLooseWeaponAdmission> mAdmission;
         std::unique_ptr<MWBase::LuaManager::PreparedSceneAdditions> mLua;

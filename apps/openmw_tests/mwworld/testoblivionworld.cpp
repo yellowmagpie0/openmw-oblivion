@@ -13497,7 +13497,7 @@ TEST(OblivionWorldTest, NativeReferenceKeyRejectsSavedHighWaterCollisionsAndExha
 
 TEST(OblivionWorldTest, NativeReferenceKeyOwnerDestructionRejectsBeforeBorrowedWorldAccess)
 {
-    std::unique_ptr<MWWorld::World::PreparedOblivionDynamicReferenceKey> retained;
+    std::unique_ptr<MWWorld::World::Game::PreparedOblivionDynamicReferenceKey> retained;
     {
         NativeWorldFixture fixture;
         installNativeLooseItemCapture(fixture);
@@ -13554,15 +13554,15 @@ namespace
     {
         MWWorld::InventoryStore& mInventory;
         MWWorld::InventoryStore::PreparedEquippedWeaponRemoval& mRemoval;
-        MWWorld::World::PreparedOblivionDynamicReferenceKey& mKey;
+        MWWorld::World::Game::PreparedOblivionDynamicReferenceKey& mKey;
         MWWorld::Ptr mSource;
-        MWWorld::World::PreparedOblivionPhysicalContact& mContact;
+        MWWorld::World::Game::PreparedOblivionPhysicalContact& mContact;
         unsigned mValidations = 0, mPublications = 0;
         bool mSerialCommitted = false, mRemoved = false, mContactCommitted = false;
         CompoundEquippedWeaponPublication(MWWorld::InventoryStore& inventory,
             MWWorld::InventoryStore::PreparedEquippedWeaponRemoval& removal,
-            MWWorld::World::PreparedOblivionDynamicReferenceKey& key, MWWorld::Ptr source,
-            MWWorld::World::PreparedOblivionPhysicalContact& contact)
+            MWWorld::World::Game::PreparedOblivionDynamicReferenceKey& key, MWWorld::Ptr source,
+            MWWorld::World::Game::PreparedOblivionPhysicalContact& contact)
             : mInventory(inventory), mRemoval(removal), mKey(key), mSource(source),
               mContact(contact) {}
         static bool validate(void* opaque) noexcept
@@ -17380,7 +17380,7 @@ TEST(OblivionWorldTest, PreparedNativeSaveDiscardsAndInstallsAfterExactlyOneClea
 
 TEST(OblivionWorldTest, PreparedNativeSaveRejectsStaleClearAndDestroyedWorldAndConflictingPendingState)
 {
-    std::unique_ptr<MWWorld::World::PreparedOblivionSaveState> orphan;
+    std::unique_ptr<MWWorld::World::Game::PreparedOblivionSaveState> orphan;
     {
         PopulatedMigrationFixture fixture;
         auto& world = fixture.mWorld;
@@ -24291,8 +24291,8 @@ TEST(OblivionWorldTest, CompoundTwoWeaponBreakPublicationConsumesOneContactOrPre
         auto group = world.getWorldModel().prepareLooseWeaponAdmissions(admissions);
         struct Context
         {
-            MWWorld::World::PreparedOblivionDynamicReferenceKey& mKeys;
-            MWWorld::World::PreparedOblivionPhysicalContact& mContact;
+            MWWorld::World::Game::PreparedOblivionDynamicReferenceKey& mKeys;
+            MWWorld::World::Game::PreparedOblivionPhysicalContact& mContact;
             MWWorld::InventoryStore::PreparedEquippedWeaponRemoval& mFirst;
             MWWorld::InventoryStore::PreparedEquippedWeaponRemoval& mSecond;
             unsigned mPublications = 0;
@@ -24939,7 +24939,7 @@ TEST(OblivionWorldTest, NativeWeaponFactoryCommitsContactWearAndResourcesTogethe
         auto plan=fixture.prepare(); ASSERT_TRUE(plan->isValid());
         struct Context
         {
-            MWWorld::World::PreparedOblivionPhysicalContact* mContact;
+            MWWorld::World::Game::PreparedOblivionPhysicalContact* mContact;
             unsigned mPublished=0;
             static bool valid(void* context) noexcept { return static_cast<Context*>(context)->mContact->isValid(); }
             static void publish(void* context) noexcept
@@ -27238,7 +27238,7 @@ TEST(OblivionWorldTest, CounterContactPreparationOwnsTheMasterRollAndPublishesNo
         // Supply the separately reviewed Stagger packet in this owned-scene
         // test; normal animation discovery requires a renderer course.
         request->mVictimReaction = ESM4::RuntimeMeleeReaction{id, ESM4::MeleeReactionKind::Stagger, "handtohandstagger"};
-        std::unique_ptr<MWWorld::World::PreparedOblivionPhysicalContact> prepared;
+        std::unique_ptr<MWWorld::World::Game::PreparedOblivionPhysicalContact> prepared;
         if (row.drop)
         {
             const std::array<MWWorld::EquippedWeaponDrop, 1> drops{{{target, fixture.mItem, *fixture.mAnimation, {}, true}}};
@@ -27631,7 +27631,7 @@ TEST(OblivionWorldTest, NativeContactCombinesDropAndRetainedBreakBeforeThrowingE
 
 TEST(OblivionWorldTest, NativeContactDropRejectsMismatchedContextsAndRetiredOwnersWithoutSpending)
 {
-    std::unique_ptr<MWWorld::World::PreparedOblivionPhysicalContact> retained;
+    std::unique_ptr<MWWorld::World::Game::PreparedOblivionPhysicalContact> retained;
     {
         NativeWeaponFactoryFixture fixture;
         auto& world = fixture.mWorld;

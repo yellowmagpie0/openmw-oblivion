@@ -122,7 +122,7 @@ namespace MWWorld
         return static_cast<float>(*value);
     }
 
-    struct World::PreparedOblivionEquipmentNotification::Data
+    struct World::Game::PreparedOblivionEquipmentNotification::Data
     {
         World* mWorld;
         OblivionEquipmentNotifications* mQueue;
@@ -131,11 +131,11 @@ namespace MWWorld
         std::list<std::function<void()>> mNode;
     };
 
-    World::PreparedOblivionEquipmentNotification::PreparedOblivionEquipmentNotification(std::unique_ptr<Data> data)
+    World::Game::PreparedOblivionEquipmentNotification::PreparedOblivionEquipmentNotification(std::unique_ptr<Data> data)
         : mData(std::move(data)) {}
-    World::PreparedOblivionEquipmentNotification::~PreparedOblivionEquipmentNotification() = default;
+    World::Game::PreparedOblivionEquipmentNotification::~PreparedOblivionEquipmentNotification() = default;
 
-    bool World::PreparedOblivionEquipmentNotification::isValid() const noexcept
+    bool World::Game::PreparedOblivionEquipmentNotification::isValid() const noexcept
     {
         return mData && !mData->mNode.empty() && !mData->mWorldIdentity.expired()
             && !mData->mQueueIdentity.expired()
@@ -143,14 +143,14 @@ namespace MWWorld
             && mData->mWorld->runtimeStorage()->mOblivionEquipmentNotifications.get() == mData->mQueue;
     }
 
-    bool World::PreparedOblivionEquipmentNotification::commit() noexcept
+    bool World::Game::PreparedOblivionEquipmentNotification::commit() noexcept
     {
         if (!isValid()) return false;
         mData->mQueue->mPending.splice(mData->mQueue->mPending.end(), mData->mNode);
         return true;
     }
 
-    std::unique_ptr<World::PreparedOblivionEquipmentNotification> World::Game::prepareEquipmentNotification(World& gameWorld,
+    std::unique_ptr<World::Game::PreparedOblivionEquipmentNotification> World::Game::prepareEquipmentNotification(World& gameWorld,
         std::function<void()> notification)
     {
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !notification)

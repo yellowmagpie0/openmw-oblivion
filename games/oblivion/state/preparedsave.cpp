@@ -13,7 +13,7 @@
 
 namespace MWWorld
 {
-    World::PreparedOblivionSaveState::PreparedOblivionSaveState(World& world, const ESM4::RuntimeState* sourceState,
+    World::Game::PreparedOblivionSaveState::PreparedOblivionSaveState(World& world, const ESM4::RuntimeState* sourceState,
         std::unique_ptr<ESMStore> definitions)
         : mWorld(&world)
         , mIdentity(world.mWorldLifetime)
@@ -57,9 +57,9 @@ namespace MWWorld
             MWWorld::Game::validateSaveStateImpl(world, *mState, mServices.get(), &incoming);
     }
 
-    World::PreparedOblivionSaveState::~PreparedOblivionSaveState() = default;
+    World::Game::PreparedOblivionSaveState::~PreparedOblivionSaveState() = default;
 
-    bool World::PreparedOblivionSaveState::install() noexcept
+    bool World::Game::PreparedOblivionSaveState::install() noexcept
     {
         if (!mServices || mIdentity.expired())
             return false;
@@ -88,7 +88,7 @@ namespace MWWorld
         return true;
     }
 
-    std::unique_ptr<World::PreparedOblivionSaveState> World::Game::prepareSaveState(World& gameWorld,
+    std::unique_ptr<World::Game::PreparedOblivionSaveState> World::Game::prepareSaveState(World& gameWorld,
         const ESM4::RuntimeState& state, std::unique_ptr<ESMStore> definitions)
     {
         if (gameWorld.mClearGeneration == std::numeric_limits<std::uint64_t>::max())
@@ -96,7 +96,7 @@ namespace MWWorld
         return std::make_unique<PreparedOblivionSaveState>(gameWorld, &state, std::move(definitions));
     }
 
-    std::unique_ptr<World::PreparedOblivionSaveState> World::Game::prepareSharedDefinitions(World& gameWorld,
+    std::unique_ptr<World::Game::PreparedOblivionSaveState> World::Game::prepareSharedDefinitions(World& gameWorld,
         std::unique_ptr<ESMStore> definitions)
     {
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion)
