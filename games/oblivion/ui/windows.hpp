@@ -3,7 +3,7 @@
 
 #include <components/vfs/pathutil.hpp>
 
-namespace MWGui { class WindowManager; struct ContainerRules; struct PresentationRules; struct TradeRules; struct DialogueRules; }
+namespace MWGui { class WindowManager; struct ContainerRules; struct PresentationRules; struct TradeRules; struct DialogueRules; struct ConsoleRules; }
 namespace MWWorld { class World; }
 
 namespace Oblivion
@@ -12,6 +12,7 @@ namespace Oblivion
     const MWGui::TradeRules& tradeRules();
     const MWGui::PresentationRules& presentationRules();
     const MWGui::ContainerRules& containerRules();
+    const MWGui::ConsoleRules& consoleRules();
     const MWGui::DialogueRules& dialogueRules();
     void connectWindows(MWWorld::World& world, MWGui::WindowManager& windows);
 }

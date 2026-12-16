@@ -31,6 +31,7 @@ namespace Oblivion
         };
         MWGui::WindowManager::GameWindows ui;
         ui.mContainers = &containerRules();
+        ui.mConsole = &consoleRules();
         ui.mDialogue = &dialogueRules();
         ui.mCreateJournal = []() -> std::unique_ptr<MWGui::GameJournal> {
             return std::make_unique<MWGui::OblivionJournalWindow>();

@@ -19,6 +19,7 @@
 
 namespace MWGui
 {
+    struct ConsoleRules;
     class Console : public WindowBase, private Compiler::ErrorHandler, public ReferenceInterface
     {
     public:
@@ -42,7 +43,8 @@ namespace MWGui
         std::string mEditString;
         std::ofstream mCommandHistoryFile;
 
-        Console(int w, int h, bool consoleOnlyScripts, Files::ConfigurationManager& cfgMgr);
+        Console(int w, int h, bool consoleOnlyScripts, Files::ConfigurationManager& cfgMgr,
+            const ConsoleRules* rules = nullptr);
         ~Console();
 
         void onOpen() override;
@@ -79,8 +81,8 @@ namespace MWGui
         std::string mConsoleMode;
 
         void updateConsoleTitle();
-        bool selectNativeReference(const std::string& command);
-        void reportNativeReferenceState();
+        bool selectReference(const std::string& command);
+        void reportReferenceState();
 
         void commandBoxKeyPress(MyGUI::Widget* sender, MyGUI::KeyCode key, MyGUI::Char value);
         void acceptCommand(MyGUI::EditBox* sender);
@@ -113,6 +115,7 @@ namespace MWGui
 
         bool mConsoleOnlyScripts;
         Files::ConfigurationManager& mCfgMgr;
+        const ConsoleRules* mRules;
         bool compile(const std::string& cmd, Compiler::Output& output);
 
         /// Report error to the user.

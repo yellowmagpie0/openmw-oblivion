@@ -1,4 +1,5 @@
 #include "console.hpp"
+#include "consolerules.hpp"
 
 #include <MyGUI_Button.h>
 #include <MyGUI_EditBox.h>
@@ -159,13 +160,15 @@ namespace MWGui
         }
     }
 
-    Console::Console(int w, int h, bool consoleOnlyScripts, Files::ConfigurationManager& cfgMgr)
+    Console::Console(int w, int h, bool consoleOnlyScripts, Files::ConfigurationManager& cfgMgr,
+        const ConsoleRules* rules)
         : WindowBase("openmw_console.layout")
         , mCaseSensitiveSearch(false)
         , mRegExSearch(false)
         , mCompilerContext(MWScript::CompilerContext::Type_Console)
         , mConsoleOnlyScripts(consoleOnlyScripts)
         , mCfgMgr(cfgMgr)
+        , mRules(rules)
     {
         setCoord(10, 10, w - 10, h / 2);
 
@@ -229,15 +232,14 @@ namespace MWGui
         print(msg + "\n", MWBase::WindowManager::sConsoleColor_Error);
     }
 
-    bool Console::selectNativeReference(const std::string& command)
+    bool Console::selectReference(const std::string& command)
     {
-        auto& environment = MWBase::Environment::get();
-        if (environment.getWorld()->getGameProfile() != ESM::GameProfile::Oblivion)
+        if (!mRules)
             return false;
         std::istringstream input(command);
-        std::string verb, reference, extra;
+        std::string verb;
         input >> verb;
-        if (Misc::StringUtils::lowerCase(verb) != "prid")
+        if (Misc::StringUtils::lowerCase(verb) != mRules->mSelectCommand)
             return false;
         // Clear the previous selection even on failure: a subsequent implicit
         // command must never mutate a stale target after a failed selection.
@@ -245,22 +247,9 @@ namespace MWGui
         updateConsoleTitle();
         try
         {
-            if (!(input >> reference) || (input >> extra))
-                throw std::runtime_error("prid requires one stable FormKey or placed-reference editor ID");
-            const auto key = reference.starts_with("content:") ? ESM::FormKey::deserialize(reference)
-                : environment.getESMStore()->findEsm4FormKey(reference).value_or(ESM::FormKey{});
-            if (!key.isContent())
-                throw std::runtime_error("prid requires a content reference; use content:plugin.esm:xxxxxx");
-            const ESM::FormKeyResolver resolver(environment.getWorld()->getContentFiles());
-            const auto id = resolver.toFormId(key);
-            if (!id)
-                throw std::runtime_error("prid reference plugin is not loaded");
-            const auto ptr = environment.getWorldModel()->getResidentPtr(*id);
-            if (ptr.isEmpty() || !ptr.isInCell() || ptr.mRef->isDeleted())
-                throw std::runtime_error("prid reference is not loaded or is deleted");
-            mPtr = ptr;
+            mPtr = mRules->mResolve(input);
             updateConsoleTitle();
-            reportNativeReferenceState();
+            reportReferenceState();
             Log(Debug::Info) << "Console command succeeded: " << command;
         }
         catch (const std::exception& error)
@@ -270,19 +259,10 @@ namespace MWGui
         return true;
     }
 
-    void Console::reportNativeReferenceState()
+    void Console::reportReferenceState()
     {
-        auto& environment = MWBase::Environment::get();
-        if (mPtr.isEmpty() || environment.getWorld()->getGameProfile() != ESM::GameProfile::Oblivion)
-            return;
-        const auto refNum = mPtr.getCellRef().getRefNum();
-        if (!refNum.hasContentFile() || refNum.isZeroOrUnset())
-            return;
-        const ESM::FormKeyResolver resolver(environment.getWorld()->getContentFiles());
-        const auto key = resolver.toFormKey(refNum);
-        Log(Debug::Info) << "Native console reference state: reference=" << key.serialize()
-            << " enabled=" << (mPtr.getRefData().isEnabled() ? 1 : 0)
-            << " deleted=" << (mPtr.mRef->isDeleted() ? 1 : 0);
+        if (mRules && !mPtr.isEmpty())
+            mRules->mReport(mPtr);
     }
 
     void Console::execute(const std::string& command)
@@ -300,7 +280,7 @@ namespace MWGui
         }
 
         Compiler::Locals locals;
-        if (selectNativeReference(command))
+        if (selectReference(command))
             return;
         if (!mPtr.isEmpty())
         {
@@ -319,7 +299,7 @@ namespace MWGui
                 MWScript::installOpcodes(interpreter, mConsoleOnlyScripts);
                 const Interpreter::Program program = output.getProgram();
                 interpreter.run(program, interpreterContext);
-                reportNativeReferenceState();
+                reportReferenceState();
                 Log(Debug::Info) << "Console command succeeded: " << command;
             }
             catch (const std::exception& error)

@@ -500,7 +500,7 @@ namespace MWGui
         trackWindow(mRuntime->mTradeWindow, makeBarterWindowSettingValues());
         mRuntime->mGuiModeStates[GM_Barter] = GuiModeState({ mRuntime->mInventoryWindow, mRuntime->mTradeWindow });
 
-        auto console = std::make_unique<Console>(w, h, mConsoleOnlyScripts, mCfgMgr);
+        auto console = std::make_unique<Console>(w, h, mConsoleOnlyScripts, mCfgMgr, mGameWindows.mConsole);
         mRuntime->mConsole = console.get();
         mRuntime->mWindows.push_back(std::move(console));
         trackWindow(mRuntime->mConsole, makeConsoleWindowSettingValues());

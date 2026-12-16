@@ -97,6 +97,7 @@ namespace MWGui
     class MapWindow;
     class GameJournal;
     struct ContainerRules;
+    struct ConsoleRules;
     struct DialogueRules;
     class MainMenu;
     class StatsWindow;
@@ -143,6 +144,7 @@ namespace MWGui
 
         struct GameWindows
         {
+            const ConsoleRules* mConsole = nullptr;
             const DialogueRules* mDialogue = nullptr;
             const ContainerRules* mContainers = nullptr;
             std::unique_ptr<GameJournal> (*mCreateJournal)() = nullptr;
