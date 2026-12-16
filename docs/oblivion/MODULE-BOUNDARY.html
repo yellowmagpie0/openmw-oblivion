@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One executable, two game paths | OpenMW architecture proposal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e6ebe9;color:#172c38;font:16px/1.48 system-ui,sans-serif}
+main{max-width:984px;margin:auto}
+article{background:#fff;margin:28px 12px;padding:5% 6%;box-shadow:0 3px 16px #18303b0d}
+header,footer,.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header,footer,b.label,small{font:700 12px/1.4 monospace;letter-spacing:.07em;text-transform:uppercase}
+header{color:#11685f;border-bottom:2px solid;padding-bottom:12px}
+footer{border-top:1px solid #bccbc9;margin-top:24px;padding-top:13px;color:#455c67;font-size:11px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.08;letter-spacing:-.045em;margin:24px 0 12px}
+h2{font-size:23px;letter-spacing:-.025em;margin:26px 0 10px}
+h3{font-size:17px;line-height:1.25;margin-bottom:5px}
+p+p{margin-top:10px}
+code,pre{font: .91em/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.lead{font-size:18px;color:#354f5a}
+figure{margin:18px 0 12px}
+.box{border-radius:8px;padding:14px 18px;font-size:14px}
+.navy{background:#172f40;color:white}
+.green{background:#e0f3ee;color:#10564f;border:1px solid #8dc8b9}
+.blue{background:#eaf1fb;color:#214d77;border:1px solid #a9c2e0}
+.sand{background:#fff2df;color:#783d16;border:1px solid #eac39b}
+.center{text-align:center}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.arrow{font-size:13px;font-weight:600;padding:4px 0;color:#49606a;text-align:center}
+.arrow strong{font-size:20px;vertical-align:middle}
+small{display:block;margin-bottom:5px}
+figcaption,.note{font-size:14px;color:#455c67;margin-top:10px}
+.bar{font-size:13px;margin:7px 0;display:grid;grid-template-columns:9em 1fr 4em}
+.bar i{height:10px;background:#dce6e9;border-radius:2px}
+i:before{content:"";display:block;background:#237d72;height:100%;width:var(--w)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+pre{margin:12px 0 0;white-space:pre-wrap}
+.flow{display:flex;align-items:center;gap:9px;margin:14px 0}
+.flow .box{flex:1;padding:11px}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}
+th,td{padding:10px 8px;vertical-align:top;border-bottom:1px solid #ccd7da}
+th{background:#edf2f3}
+td:first-child{font-weight:650;width:24%}
+td:last-child{width:39%;color:#10564f;background:#f1f9f6}
+ol{padding:0;list-style:none;counter-reset:s}
+li{position:relative;padding:0 0 12px 42px;font-size:15px}
+li:before{counter-increment:s;content:counter(s);position:absolute;left:0;text-align:center;color:white;background:#12685e;border-radius:50%;width:28px;line-height:28px}
+@media screen and (max-width:650px){
+article{margin:0 0 10px;padding:22px 16px}.pair{grid-template-columns:1fr}.flow{flex-direction:column}.flow .box{width:100%}.flow span{transform:rotate(90deg)}
+table,tbody,tr,td{display:block}thead{display:none}td:first-child,td:last-child{width:auto}td:first-child{background:#edf2f3}td:nth-child(2):before{content:"Base · ";font-weight:bold}td:last-child:before{content:"Oblivion · ";font-weight:bold}
+header,footer{font-size:10px}.bar{grid-template-columns:8em 1fr 3em}}
+@page{size:A4;margin:12mm}
+@media print{body{background:white;print-color-adjust:exact;zoom:.76}article{margin:0;padding:0;box-shadow:none;break-after:page}article:last-child{break-after:auto}}
+</style>
+<main>
+<article>
+<header><span>OpenMW / Architecture proposal</span><span>01 &nbsp; Dependency direction</span></header>
+<h1>One executable, two game paths</h1>
+<p class="lead">Keep OpenMW independently buildable. Give the combined executable a small entry point that selects a game once and wires its managers together. Put every Oblivion rule behind that boundary.</p>
+<figure aria-label="Proposed source dependencies">
+<div class="box navy center"><small>Combined executable · apps/combined/</small>
+<h3>Launch options + content headers → choose one session</h3>
+Only this target names both implementations.</div>
+<div class="pair">
+<div><div class="arrow"><strong>↓</strong> constructs for Morrowind</div>
+<div class="box blue"><small>Existing OpenMW path</small><h3>Default session</h3>Keep TES3 scripts, managers and game rules in <code>apps/openmw/</code>. The standalone entry point still starts here.</div>
+<div class="arrow"><strong>↓</strong> uses shared services</div></div>
+<div><div class="arrow"><strong>↓</strong> constructs for Oblivion</div>
+<div class="box green"><small>Optional library · games/oblivion/</small><h3>Oblivion session</h3>Own the runtime state, ObScript, rules, presentation and save adapter. Inject references between these services directly.</div>
+<div class="arrow"><strong>↓</strong> uses shared services</div></div>
+</div>
+<div class="box navy center"><small>Reusable OpenMW code · existing source locations</small>
+<h3>Engine • MWBase • World • ESMStore • scene • physics • resources</h3>
+Expose the existing engine sources as a library target. Keep the components target underneath it.</div>
+<figcaption>Arrows show compile-time dependencies. Neither base target includes, links to or registers Oblivion code. The combined entry point supplies implementations through base-owned interfaces. During play, a base manager can invoke an override through that interface.</figcaption>
+</figure>
+<h2>Where merges hurt today</h2>
+<p>At the fork point, <code>ESMStore</code> already read ESM4 records. Keep that support. The new coupling runs deeper. <code>Engine</code> calls ObScript directly, <code>MWBase::World</code> exposes combat and save types, and character updates query the game profile.</p>
+<figure>
+<div class="bar"><code>worldimp.cpp</code><i style="--w:100%"></i><b>+9,459</b></div>
+<div class="bar"><code>character.cpp</code><i style="--w:31.7%"></i><b>+2,995</b></div>
+<div class="bar"><code>animation.cpp</code><i style="--w:29.6%"></i><b>+2,801</b></div>
+<div class="bar"><code>mtphysics.cpp</code><i style="--w:23.4%"></i><b>+2,210</b></div>
+<figcaption>Selected existing files, lines added. Across <code>apps/openmw</code> and <code>components</code>, 519 files changed in place and 343 were added. These totals include unrelated edits and reusable improvements.</figcaption>
+</figure>
+<div class="box sand"><h3>Keep the existing ownership model</h3>
+Keep <code>Engine</code> in charge of frame order and manager lifetimes, with <code>MWBase::Environment</code> providing existing lookups. Keep <code>MWWorld::World</code> final. Give the session narrow operations on the world, such as applying a prepared cell change. Move callers of game-specific methods into the module alongside their implementations.</div>
+<h2>Example · the script phase</h2>
+<div class="pair">
+<div class="box sand"><small>Today · engine.cpp</small>Engine → check profile → World::runOblivionScripts → script manager</div>
+<div class="box green"><small>Proposed · engine.cpp</small>Engine → ScriptPhase::run(dt)<br>Selected implementation calls its own script manager directly.</div>
+</div>
+<p class="note">The default implementation runs local then global scripts. The Oblivion implementation receives its world services at construction. Remove <code>runOblivionScripts</code> from the shared world interface.</p>
+<footer><span>Local Git comparison · f38591bc73 → 9af2040337</span><span>git diff --numstat --no-renames</span></footer>
+</article>
+<article>
+<header><span>OpenMW / Architecture proposal</span><span>02 &nbsp; Runtime and migration</span></header>
+<h2>Bind once, dispatch by phase</h2>
+<div class="flow center">
+<div class="box blue"><small>Before resources</small>Check requested profile against content headers. Reject mixed games.</div><span>→</span>
+<div class="box navy"><small>Once per session</small>Install defaults, archives and manager factories. Keep the choice fixed.</div><span>→</span>
+<div class="box green"><small>Each frame</small>Run the chosen script and mechanics phases in engine order.</div>
+</div>
+<div class="pair">
+<div class="box navy"><small>Illustrative C++ · mechanics phase</small><pre>manager.update(dt, paused);  // virtual once
+
+// Inside OblivionMechanics::update
+for (auto&amp; actor : activeActors)
+    rules.tick(actor, dt, paused);   // typed</pre></div>
+<div class="box green"><h3>Two compiled implementations</h3>Content selects at runtime. Each manager compiles its own loop with concrete rules. For a shared hot loop, instantiate a small template in the owning module. Keep existing object dispatch. Avoid new per-actor or per-contact lookups.</div>
+</div>
+<p class="note">Preserve pause and script-disable gates. For example, Oblivion frame preparation still precedes the script gate even when scripts are off. Let the selected physics phase submit batches with resolved parameters to shared workers.</p>
+<h2>Extraction map</h2>
+<table>
+<thead><tr><th>Current source</th><th>Keep or expose in OpenMW</th><th>Move to games/oblivion/</th></tr></thead>
+<tbody>
+<tr><td>main, engine, gameprofile</td><td>Accept startup data and a session factory. Keep format detection generic.</td><td><code>boot/</code> Archive list, UI mount, HDR, intro, music and timing defaults.</td></tr>
+<tr><td>worldimp, esmstore, mwstate</td><td>Records, cells, Ptr registry, save slots and a prepare/commit interface.</td><td><code>world/</code> Form identity, profile services, RuntimeState, save admission and restore.</td></tr>
+<tr><td>character, actors, mwclass, inventories</td><td>Existing class registration mechanism, object handles and container operations.</td><td><code>mechanics/</code> AI, combat, player stats, item rules and actor controllers.</td></tr>
+<tr><td>mwrender, mtphysics, NIF loaders</td><td>Reusable decoding, animation primitives, collision queries and scheduling.</td><td><code>scene/</code> Actor animation choices, ragdoll policy, weather and contact interpretation.</td></tr>
+<tr><td>Scripts, Lua, GUI, dialogue, input, sound</td><td>Phase timing, binding registration, widgets, input routing and playback.</td><td><code>scripts/</code> ObScript and bindings. <code>ui/</code> Menus, dialogue, controls, audio rules and resource overlays.</td></tr>
+</tbody></table>
+<h2>How to make the next merge smaller</h2>
+<ol>
+<li><b>Start with startup.</b> Split the CMake entry points and move profile selection and resource defaults together. Compare explicit and automatic launches, mixed-content rejection and Morrowind startup. Track remaining reverse dependencies during extraction.</li>
+<li><b>Move state as one unit.</b> Give the session one authoritative RuntimeState. Stage incoming definitions and state together, validate before replacing live data, then rebuild derived views. Check failed loads, reordered content and cold reloads with existing saves.</li>
+<li><b>Extract one phase at a time.</b> Start with ObScript, then actors, physics and presentation. Delete each old branch and getter as its last caller moves. Compare frame traces, gameplay and busy-scene timings against this fork.</li>
+</ol>
+<div class="box blue"><b>Merge gate.</b> Build and test base alone with the module absent. Check include and link dependencies in CI. Run both games in the combined build. Keep reusable fixes and small interface changes in separate commits so a rebase can replay them first. Shared interface changes still require adapter review.</div>
+<footer><span>Proposed design · no runtime changes</span><span>Local fork only</span></footer>
+</article>
+</main>
+</html>
