@@ -1,4 +1,4 @@
-"""Check a Niben Bay ending across one or more independent game processes."""
+"""Check Shivering Isles save continuity across one or more independent game processes."""
 
 import argparse
 import hashlib
@@ -34,7 +34,16 @@ def check_ending(state):
     assert sum(item['count'] for item in state['player']['inventory'] if item['base'] == staff) == 1
 
 
-def verify(run, expected_input):
+def check_locked_door(state):
+    prefix = 'content:oblivion.esm:'
+    assert state['player']['cell'] == prefix + '04fe17'
+    picks = prefix + '00000a'
+    assert sum(item['count'] for item in state['player']['inventory'] if item['base'] == picks) == 10
+    door = next(ref for ref in state['references'] if ref['key'] == prefix + '04feb4')
+    assert door['base'] == prefix + '07eb60' and door['lock_level'] == 99
+
+
+def verify(run, expected_input, check_state=check_ending):
     report = json.loads((run / 'scenario.json').read_text())
     assert report['passed'] and report['actions_complete'] and report['exit_code'] == 0
     events = [json.loads(line) for line in (run / 'events.jsonl').read_text().splitlines()]
@@ -50,8 +59,8 @@ def verify(run, expected_input):
         assert digest(path) == event['save_sha256'] and digest(live_path) == event['live_sha256']
         live = json.loads(live_path.read_text())
         disk = load_save(path)
-        check_ending(live)
-        check_ending(disk)
+        check_state(live)
+        check_state(disk)
         if event is saved:
             assert path.resolve().is_relative_to((run / 'userdata').resolve())
             assert disk == live, 'Saved snapshot differs from authoritative runtime state'
@@ -60,6 +69,7 @@ def verify(run, expected_input):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--lock-cancel', action='store_true', help='Check the doorstep checkpoint and all ten picks')
     parser.add_argument('--tracked-quest', help='Require this FormKey in every output save, including cold restarts')
     parser.add_argument('initial', type=Path)
     parser.add_argument('runs', type=Path, nargs='+')
@@ -67,7 +77,7 @@ def main():
     previous = args.initial
     processes = set()
     for run in args.runs:
-        pid, previous = verify(run, previous)
+        pid, previous = verify(run, previous, check_locked_door if args.lock_cancel else check_ending)
         assert pid not in processes, 'Expected a fresh game process'
         if args.tracked_quest:
             check_tracking(previous, args.tracked_quest)
