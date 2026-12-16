@@ -133,7 +133,7 @@ namespace MWWorld
         bool playerIsMurderer() const;
         bool hasNoRumors(const ESM::FormKey& actor) const;
         const ESM4::Reference* resolveRandomOblivionGate(const ESM4::Reference& entrance) override;
-        bool isUnconscious(const ESM::FormKey& actor) const override;
+        bool isUnconscious(const ESM::FormKey& actor) const;
         bool isGhost(const ESM::FormKey& actor) const override;
         bool isActorAiDisabled(const ESM::FormKey& actor) const;
         float scriptedActorAlpha(const ESM::FormKey& actor) const;
@@ -159,17 +159,17 @@ namespace MWWorld
         double playPackageDialogue(const ESM::FormKey& info, const Ptr& speaker, const Ptr& listener);
         void dispatchDialogueResult(const ESM::FormKey& info, std::uint32_t ordinal, const Ptr& actor = {});
         void dispatchEffect(
-            const ESM::FormKey& script, std::string_view event, const Ptr& target, const Ptr& caster = {}) override;
+            const ESM::FormKey& script, std::string_view event, const Ptr& target, const Ptr& caster = {});
         bool supportsInstantWeaponEffect(const ESM::FormKey& script) const override;
         void dispatchInstantWeaponEffect(const ESM::FormKey& script, const Ptr& target, const Ptr& caster) override;
-        bool supportsUpdatingEffect(const ESM::FormKey& script) const override;
+        bool supportsUpdatingEffect(const ESM::FormKey& script) const;
         bool supportsStartFinishEffect(const ESM::FormKey& script) const override;
         bool supportsStartEffect(const ESM::FormKey& script) const override;
-        bool supportsFinishEffect(const ESM::FormKey& script) const override;
-        void dispatchSelfEffect(const ESM::FormKey& source, const ESM4::SpellEffect& effect) override;
+        bool supportsFinishEffect(const ESM::FormKey& script) const;
+        void dispatchSelfEffect(const ESM::FormKey& source, const ESM4::SpellEffect& effect);
         bool dispatchTimedEffect(const ESM::FormKey& source, const ESM::FormKey& caster,
-            const ESM4::SpellEffect& effect, const Ptr& target) override;
-        bool dispatchVoiceOfSheogorath(const ESM::FormKey& source, const ESM4::SpellEffect& effect, const Ptr& target) override;
+            const ESM4::SpellEffect& effect, const Ptr& target);
+        bool dispatchVoiceOfSheogorath(const ESM::FormKey& source, const ESM4::SpellEffect& effect, const Ptr& target);
         void updateCreatureWaterHealing(const Ptr& actor, bool alive);
         bool supportsScriptedWeaponPoison(const ESM4::Potion& potion) const override;
         void dispatchScriptedWeaponPoison(const ESM::FormKey& poison, const Ptr& target, const Ptr& caster) override;

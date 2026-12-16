@@ -62,22 +62,13 @@ namespace MWWorld
             bool initializeStateless = false) = 0;
         virtual MapMarkerReveals revealedMapMarkers() const = 0;
         virtual const ESM4::Reference* resolveRandomOblivionGate(const ESM4::Reference& entrance) = 0;
-        virtual bool isUnconscious(const ESM::FormKey& actor) const = 0;
         virtual bool isGhost(const ESM::FormKey& actor) const = 0;
         virtual bool isScriptActivating(const ESM::FormKey& key) const = 0;
         virtual void dispatchAutomaticDialogueResponse(const ESM::FormKey& topic, const Ptr& actor, const Ptr& target) = 0;
-        virtual void dispatchEffect(
-            const ESM::FormKey& script, std::string_view event, const Ptr& target, const Ptr& caster = {}) = 0;
         virtual bool supportsInstantWeaponEffect(const ESM::FormKey& script) const = 0;
         virtual void dispatchInstantWeaponEffect(const ESM::FormKey& script, const Ptr& target, const Ptr& caster) = 0;
-        virtual bool supportsUpdatingEffect(const ESM::FormKey& script) const = 0;
         virtual bool supportsStartFinishEffect(const ESM::FormKey& script) const = 0;
         virtual bool supportsStartEffect(const ESM::FormKey& script) const = 0;
-        virtual bool supportsFinishEffect(const ESM::FormKey& script) const = 0;
-        virtual void dispatchSelfEffect(const ESM::FormKey& source, const ESM4::SpellEffect& effect) = 0;
-        virtual bool dispatchTimedEffect(const ESM::FormKey& source, const ESM::FormKey& caster,
-            const ESM4::SpellEffect& effect, const Ptr& target) = 0;
-        virtual bool dispatchVoiceOfSheogorath(const ESM::FormKey& source, const ESM4::SpellEffect& effect, const Ptr& target) = 0;
         virtual bool supportsScriptedWeaponPoison(const ESM4::Potion& potion) const = 0;
         virtual void dispatchScriptedWeaponPoison(const ESM::FormKey& poison, const Ptr& target, const Ptr& caster) = 0;
         virtual bool isActorSpellRemoved(const ESM::FormKey& actor, const ESM::FormKey& spell) const = 0;
