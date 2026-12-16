@@ -6,8 +6,6 @@ file(GLOB UNITTEST_SRC_FILES
 
     esm/testfixedstring.cpp
     esm/testrefid.cpp
-    esm/formkey.cpp
-    esm/gameprofile.cpp
     esm/variant.cpp
 
     lua/testasync.cpp
@@ -30,13 +28,6 @@ file(GLOB UNITTEST_SRC_FILES
     misc/teststringops.cpp
 
     nifloader/testbulletnifloader.cpp
-    nifloader/testactorragdoll.cpp
-    nifloader/testactorragdollphysics.cpp
-    nifloader/testnativedynamicsworld.cpp
-    nifloader/testnativecollisiondispatcher.cpp
-    nifloader/testorderedragdollregistration.cpp
-    nifloader/testragdollbonepose.cpp
-    nifloader/testnativetransform.cpp
 
     detournavigator/navigator.cpp
     detournavigator/settingsutils.cpp
@@ -78,83 +69,15 @@ file(GLOB UNITTEST_SRC_FILES
     toutf8/toutf8.cpp
 
     esm4/includes.cpp
-    esm4/aipackagedata.cpp
-    esm4/aiconditions.cpp
-    esm4/detection.cpp
-    esm4/observation.cpp
-    esm4/inventorymechanics.cpp
-    esm4/boundequipment.cpp
-    esm4/aiselection.cpp
-    esm4/aiphase.cpp
-    esm4/formidfields.cpp
-    esm4/facegen.cpp
-    esm4/ragdoll.cpp
-    esm4/rawrecord.cpp
-    esm4/reference.cpp
-    esm4/runtimestate.cpp
-    esm4/dropplacement.cpp
-    esm4/npcplacement.cpp
-    esm4/referenceplacement.cpp
-    esm4/localluascripts.cpp
-    esm4/playermechanics.cpp
-    esm4/pathgriddata.cpp
-    esm4/firstpersonview.cpp
-    esm4/physicalcombat.cpp
-    esm4/trapdamage.cpp
-    esm4/nativeclampsequence.cpp
-    esm4/nativeidlerequest.cpp
-    esm4/animationblend.cpp
-    esm4/physicalregistration.cpp
-    esm4/actorstats.cpp
-    esm4/actorclock.cpp
-    esm4/actorvalues.cpp
-    esm4/actionledger.cpp
-    esm4/projectilerules.cpp
-    esm4/masteryrules.cpp
-    esm4/nativeidle.cpp
-    esm4/nativeidleregistration.cpp
-    esm4/referenceflags.cpp
-    esm4/stealthrules.cpp
-    esm4/crimerules.cpp
-    esm4/charactergen.cpp
-    esm4/bipedmodel.cpp
-    esm4/crimecontracts.cpp
-    esm4/combatairules.cpp
-    esm4/friendhit.cpp
-    esm4/combatcontroller.cpp
-    esm4/combatsettings.cpp
-    esm4/ability.cpp
-    esm4/magiccaster.cpp
-    esm4/potionattributes.cpp
-    esm4/combatmagicprofile.cpp
-    esm4/combatstylepolicy.cpp
-    esm4/testloadnpc.cpp
-    esm4/testloadgmst.cpp
-    esm4/testloadcrea.cpp
-    esm4/testloadfurn.cpp
-    esm4/testloadcsty.cpp
-    esm4/testloadefsh.cpp
-    esm4/testloadskil.cpp
-    esm4/testloadspel.cpp
-    esm4/testloadlvsp.cpp
-    esm4/testloadmgef.cpp
-    esm4/testloadfact.cpp
-    esm4/testloadcell.cpp
-    esm4/testloadpack.cpp
-    esm4/testloadpgrd.cpp
-
-    obscript/frontend.cpp
 
     fx/lexer.cpp
     fx/technique.cpp
 
     esm3/readerscache.cpp
-    esm3/savedgameprofile.cpp
     esm3/testsaveload.cpp
     esm3/testesmwriter.cpp
     esm3/testinfoorder.cpp
     esm3/testcstringids.cpp
-    esm3/testweatherstate.cpp
 
     nifosg/testnifloader.cpp
 
@@ -162,22 +85,103 @@ file(GLOB UNITTEST_SRC_FILES
 
     resource/testobjectcache.cpp
     resource/testresourcesystem.cpp
-    resource/testoblivionui.cpp
 
     vfs/testpathutil.cpp
-    vfs/testarchivediscovery.cpp
 
     sceneutil/osgacontroller.cpp
-    sceneutil/actorragdollpose.cpp
-    sceneutil/riggeometry.cpp
-    sceneutil/nifscenetraversal.cpp
 
     bsa/testbsafile.cpp
     bsa/testcompressedbsafile.cpp
 
     nif/node.hpp
-    nif/testdata.cpp
     nif/testphysics.cpp
+)
+
+list(APPEND UNITTEST_SRC_FILES
+    esm/formkey.cpp
+    esm/gameprofile.cpp
+    esm3/savedgameprofile.cpp
+    esm3/testweatherstate.cpp
+    esm4/ability.cpp
+    esm4/actionledger.cpp
+    esm4/actorclock.cpp
+    esm4/actorstats.cpp
+    esm4/actorvalues.cpp
+    esm4/aiconditions.cpp
+    esm4/aipackagedata.cpp
+    esm4/aiphase.cpp
+    esm4/aiselection.cpp
+    esm4/animationblend.cpp
+    esm4/bipedmodel.cpp
+    esm4/boundequipment.cpp
+    esm4/charactergen.cpp
+    esm4/combatairules.cpp
+    esm4/combatcontroller.cpp
+    esm4/combatmagicprofile.cpp
+    esm4/combatsettings.cpp
+    esm4/combatstylepolicy.cpp
+    esm4/crimecontracts.cpp
+    esm4/crimerules.cpp
+    esm4/detection.cpp
+    esm4/dropplacement.cpp
+    esm4/facegen.cpp
+    esm4/firstpersonview.cpp
+    esm4/formidfields.cpp
+    esm4/friendhit.cpp
+    esm4/inventorymechanics.cpp
+    esm4/localluascripts.cpp
+    esm4/magiccaster.cpp
+    esm4/masteryrules.cpp
+    esm4/nativeclampsequence.cpp
+    esm4/nativeidle.cpp
+    esm4/nativeidleregistration.cpp
+    esm4/nativeidlerequest.cpp
+    esm4/npcplacement.cpp
+    esm4/observation.cpp
+    esm4/pathgriddata.cpp
+    esm4/physicalcombat.cpp
+    esm4/physicalregistration.cpp
+    esm4/playermechanics.cpp
+    esm4/potionattributes.cpp
+    esm4/projectilerules.cpp
+    esm4/ragdoll.cpp
+    esm4/rawrecord.cpp
+    esm4/reference.cpp
+    esm4/referenceflags.cpp
+    esm4/referenceplacement.cpp
+    esm4/runtimestate.cpp
+    esm4/stealthrules.cpp
+    esm4/testloadcell.cpp
+    esm4/testloadcrea.cpp
+    esm4/testloadcsty.cpp
+    esm4/testloadefsh.cpp
+    esm4/testloadfact.cpp
+    esm4/testloadfurn.cpp
+    esm4/testloadgmst.cpp
+    esm4/testloadlvsp.cpp
+    esm4/testloadmgef.cpp
+    esm4/testloadnpc.cpp
+    esm4/testloadpack.cpp
+    esm4/testloadpgrd.cpp
+    esm4/testloadskil.cpp
+    esm4/testloadspel.cpp
+    esm4/trapdamage.cpp
+    lua/testretainedstorage.cpp
+    nif/testdata.cpp
+    nifloader/testactorragdoll.cpp
+    nifloader/testactorragdollphysics.cpp
+    nifloader/testnativecollisiondispatcher.cpp
+    nifloader/testnativedynamicsworld.cpp
+    nifloader/testnativetransform.cpp
+    nifloader/testorderedragdollregistration.cpp
+    nifloader/testragdollbonepose.cpp
+    nifosg/testnifanimation.cpp
+    obscript/frontend.cpp
+    resource/testoblivionui.cpp
+    sceneutil/actorragdollpose.cpp
+    sceneutil/nifscenetraversal.cpp
+    sceneutil/riggeometry.cpp
+    vfs/testarchivediscovery.cpp
 )
 
 source_group(apps\\components-tests FILES ${UNITTEST_SRC_FILES})
