@@ -29,7 +29,7 @@
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadfact.hpp>
 #include <components/esm4/loadpgrd.hpp>
-#include <components/esm4/pathgriddata.hpp>
+#include <components/esm4/loadpgrd.hpp>
 #include <components/esm4/loadmusc.hpp>
 #include <components/esm4/loadqust.hpp>
 #include <components/esm4/loadregn.hpp>
@@ -172,6 +172,8 @@ namespace MWWorld
     {
         friend struct ESMStoreImp; // This allows StoreImp to extend esmstore without beeing included everywhere
     public:
+        struct ContentData;
+
         // Retain dynamic record nodes and their lookup/cache state. Immutable
         // content and pathgrid overlays remain owned by the store/world layer.
         // Stop users of candidate bases before rollback; stop outgoing users
@@ -246,11 +248,8 @@ namespace MWWorld
         std::unique_ptr<ESMStoreImp> mStoreImp;
         const VisualAbilityRules* mVisualAbilityRules = nullptr;
 
-        // Native TES4 pathgrids are immutable definitions plus mutable node
-        // overlays.  Keeping the adapter here gives mechanics and scripts one
-        // profile-neutral service without inserting compatibility records into
-        // the TES3 pathgrid store.
-        ESM4::PathgridService mOblivionPathgrids;
+        // The selected game owns derived indexes with the lifetime of this content.
+        std::shared_ptr<ContentData> mContentData;
 
         std::unordered_map<ESM::RefId, int> mRefCount;
 
@@ -404,9 +403,6 @@ namespace MWWorld
         // Return the corresponding resolved fork ID, or no ID for null/missing
         // slots. Content-free constructed stores already use resolved IDs.
         std::optional<ESM::FormId> resolveEsm4RuntimeFormId(std::uint32_t value) const;
-
-        ESM4::PathgridService& getOblivionPathgridService() { return mOblivionPathgrids; }
-        const ESM4::PathgridService& getOblivionPathgridService() const { return mOblivionPathgrids; }
 
         template <class T>
         const T* search(const ESM::FormKey& key) const

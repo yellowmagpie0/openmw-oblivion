@@ -1,3 +1,4 @@
+#include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <components/esm3/esmwriter.hpp>
 #include <components/esm3/esmreader.hpp>
@@ -583,7 +584,7 @@ TEST(OblivionOwnership, UnloadedWanderResumesItsRouteAfterGreetingThePlayer)
     destination.mData = 2;
     destination.mNodes = {{0, 0, 0, 1, 0, 0}, {512, 0, 0, 1, 0, 0}};
     destination.mLinks = {{0, 1}, {1, 0}};
-    auto& paths = world.getStore().getOblivionPathgridService();
+    auto& paths = MWWorld::gamePathgrids(world.getStore());
     paths.registerPathgrid(source, key(0xb10));
     paths.registerPathgrid(destination, key(0xb00));
 
@@ -627,7 +628,7 @@ TEST(OblivionOwnership, CurrentLocationWanderDropsOldCellRouteAndHoldsAtZeroRadi
     pathgrid.mFormKey = key(0xb42);
     pathgrid.mData = 1;
     pathgrid.mNodes = {{512, 0, 0, 0, 0, 0}};
-    world.getStore().getOblivionPathgridService().registerPathgrid(pathgrid, key(0xb10));
+    MWWorld::gamePathgrids(world.getStore()).registerPathgrid(pathgrid, key(0xb10));
 
     auto saved = packageArrivalState(world);
     auto& actor = saved.mActorAi.front();

@@ -27,7 +27,7 @@
 #include <games/oblivion/rules/aiphase.hpp>
 #include <games/oblivion/rules/detection.hpp>
 #include <components/esm4/loadpack.hpp>
-#include <components/esm4/pathgriddata.hpp>
+#include <games/oblivion/rules/pathgriddata.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 
 #include <apps/openmw/mwworld/ptr.hpp>

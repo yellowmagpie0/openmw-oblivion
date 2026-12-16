@@ -24,7 +24,7 @@
 #include <components/esm/formkey.hpp>
 #include <components/esm3/loadpgrd.hpp>
 
-#include "loadpgrd.hpp"
+#include <components/esm4/loadpgrd.hpp>
 
 namespace ESM4
 {

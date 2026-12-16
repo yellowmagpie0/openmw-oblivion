@@ -1,3 +1,4 @@
+#include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "rules.hpp"
@@ -12,7 +13,7 @@
 #include <components/detournavigator/navigator.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <games/oblivion/rules/npcplacement.hpp>
-#include <components/esm4/pathgriddata.hpp>
+#include <games/oblivion/rules/pathgriddata.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 
 namespace MWWorld
@@ -96,7 +97,7 @@ namespace Oblivion
                 Log(Debug::Warning) << "Cannot unload TES4 pathgrid for a cell without a stable key";
             else
             {
-                ESM4::PathgridService& service = world.getStore().getOblivionPathgridService();
+                ESM4::PathgridService& service = MWWorld::gamePathgrids(world.getStore());
                 if (const ESM4::PathgridGraph* graph = service.graphForCell(c.mFormKey))
                     if (const ESM::Pathgrid* pathgrid = service.navigatorPathgrid(graph->pathgridKey()))
                         navigator.removeObject(DetourNavigator::ObjectId(pathgrid), navigatorUpdateGuard);
@@ -111,7 +112,7 @@ namespace Oblivion
                 Log(Debug::Warning) << "Cannot load TES4 pathgrid for a cell without a stable key";
             else
             {
-                ESM4::PathgridService& service = world.getStore().getOblivionPathgridService();
+                ESM4::PathgridService& service = MWWorld::gamePathgrids(world.getStore());
                 service.cellLoaded(c.mFormKey);
                 if (const ESM4::PathgridGraph* graph = service.graphForCell(c.mFormKey))
                     if (const ESM::Pathgrid* pathgrid = service.navigatorPathgrid(graph->pathgridKey()))
@@ -122,7 +123,7 @@ namespace Oblivion
         void refreshPathgrid(World& world, DetourNavigator::Navigator& navigator,
             const Scene::CellStoreCollection& activeCells, const ESM::FormKey& pathgrid)
         {
-            ESM4::PathgridService& service = world.getStore().getOblivionPathgridService();
+            ESM4::PathgridService& service = MWWorld::gamePathgrids(world.getStore());
             const ESM4::PathgridGraph* graph = service.graph(pathgrid);
             const ESM::Pathgrid* nativeView = service.navigatorPathgrid(pathgrid);
             if (graph == nullptr || nativeView == nullptr)

@@ -1,3 +1,4 @@
+#include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/playerstate.hpp>
@@ -5025,7 +5026,7 @@ TEST(OblivionTutorialDoor, SourcePathgridOpeningRetriesStalledCrossCellTravel)
         SCOPED_TRACE(reloadAfterOpening);
         SwitchFixture f(false, false, sameCellTeleportRecords(true, true), 8);
         auto& world = f.mFixture.mWorld;
-        auto& paths = world.getStore().getOblivionPathgridService();
+        auto& paths = MWWorld::gamePathgrids(world.getStore());
         auto source = *world.getStore().search<ESM4::Pathgrid>(key(0xd04));
         source.mData = 3;
         source.mNodes.push_back({64, 0, 0, 2, 0, 0});
@@ -5106,7 +5107,7 @@ TEST(OblivionTutorialDoor, DisconnectedOnwardExitDoesNotCreateAnAbstractDoorLoop
             goal.mFormKey = key(0xd17); goal.mData = 2;
             goal.mNodes = {{4096,0,0,1,0,0},{4224,0,0,1,0,0}};
             goal.mLinks = {{0,1},{1,0}};
-            auto& paths = store.getOblivionPathgridService();
+            auto& paths = MWWorld::gamePathgrids(store);
             auto origin = *store.search<ESM4::Pathgrid>(key(0xd04));
             origin.mData = 3;
             origin.mNodes.push_back({512,0,0,0,0,0});
@@ -5975,7 +5976,7 @@ TEST(OblivionTutorialDoor, DoorChainIncludesDirectedExteriorStreetBetweenTelepor
             auto package = *store.search<ESM4::AIPackage>(key(0xd05));
             package.mLocationData.mReferenceKey = key(0xd13);
             store.getWritable<ESM4::AIPackage>().insertStatic(package, key(0xd05));
-            auto& paths = store.getOblivionPathgridService();
+            auto& paths = MWWorld::gamePathgrids(store);
             auto first = *store.search<ESM4::Pathgrid>(key(0xd07));
             if (connected) first.mForeign.push_back({1,0,4096,0,0});
             // A reverse-only link must not make the outward journey valid.
@@ -6058,7 +6059,7 @@ TEST(OblivionTutorialDoor, AbstractHandoffRetriesPhysicalStallWithoutReplacingIn
                 row.mPhase = ESM4::PackagePhase::Stalled;
                 row.mPathgrid = key(0xd04);
                 row.mPathNode = 0;
-                row.mRouteGeneration = world.getStore().getOblivionPathgridService().generation(key(0xd04));
+                row.mRouteGeneration = MWWorld::gamePathgrids(world.getStore()).generation(key(0xd04));
                 row.mNoProgressSeconds = 30.f;
                 row.mInterruptionReason = physical ? "bounded-repath-exhausted" : "route-unavailable";
                 ai.restore(ESM4::RuntimeState::deserializeBinary(saved.serializeBinary()));

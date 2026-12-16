@@ -1,3 +1,4 @@
+#include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/scene/climate.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -323,7 +324,7 @@ namespace MWMechanics
 
             // A radius can overlap a walled-off passage with its own entrance.
             // Wander locally from the package reference within the interior.
-            const auto& service = store.getOblivionPathgridService();
+            const auto& service = MWWorld::gamePathgrids(store);
             const auto reachable = service.reachableComponent({graph.pathgridKey(), *start});
             std::erase_if(candidates, [&](auto node) { return !reachable.contains({graph.pathgridKey(), node}); });
         }
@@ -1174,7 +1175,7 @@ namespace MWMechanics
     void OblivionAiService::ensureDoorRegionIndex()
     {
         if (mDoorQueryBatch && mDoorRegionIndexValid) return;
-        const auto& service = mWorld.getStore().getOblivionPathgridService();
+        const auto& service = MWWorld::gamePathgrids(mWorld.getStore());
         if (mDoorRegionIndexValid && std::equal(service.graphs().begin(), service.graphs().end(),
                 mDoorGraphGenerations.begin(), mDoorGraphGenerations.end(),
                 [](const auto& graph, const auto& saved) {
@@ -3878,7 +3879,7 @@ namespace MWMechanics
         };
         const auto graphDestination = [&](const ESM::FormKey& cell, std::uint64_t generation)
             -> std::optional<osg::Vec3f> {
-            const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
+            const ESM4::PathgridService& service = MWWorld::gamePathgrids(mWorld.getStore());
             const ESM4::PathgridGraph* graph = service.graphForCell(cell);
             if (graph == nullptr || graph->nodeCount() == 0)
                 return std::nullopt;
@@ -3928,7 +3929,7 @@ namespace MWMechanics
         {
             if (!target)
                 return std::nullopt;
-            const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
+            const ESM4::PathgridService& service = MWWorld::gamePathgrids(mWorld.getStore());
             const ESM4::PathgridGraph* graph = service.graphForCell(live.mState.mCell);
             if (graph == nullptr)
                 return std::nullopt;
@@ -4019,7 +4020,7 @@ namespace MWMechanics
                     return origin;
                 }
             }
-            const ESM4::PathgridGraph* graph = mWorld.getStore().getOblivionPathgridService().graphForCell(centreCell);
+            const ESM4::PathgridGraph* graph = MWWorld::gamePathgrids(mWorld.getStore()).graphForCell(centreCell);
             if (graph == nullptr)
             {
                 const bool implicitEditorLocation = record.mLocationData.mKind == ESM4::PackageLocationKind::EditorLocation
@@ -4336,7 +4337,7 @@ namespace MWMechanics
         {
             // Walk the normal package route to a floor node within reach of the cupboard.
             const auto position = source.getRefData().getPosition().asVec3();
-            const auto* graph = mWorld.getStore().getOblivionPathgridService().graphForCell(live.mState.mCell);
+            const auto* graph = MWWorld::gamePathgrids(mWorld.getStore()).graphForCell(live.mState.mCell);
             const auto node = graph->nearestEnabledNode({position.x(), position.y(), position.z()}, mWorld.getMaxActivationDistance());
             const auto point = graph->worldPoint(*node);
             targetKey = source.getCellRef().getFormKey();
@@ -4418,7 +4419,7 @@ namespace MWMechanics
             -> std::optional<osg::Vec3f> {
             if (destinationCell.isNull())
                 return std::nullopt;
-            const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
+            const ESM4::PathgridService& service = MWWorld::gamePathgrids(mWorld.getStore());
             const ESM4::PathgridGraph* graph = service.graphForCell(destinationCell);
             if (graph == nullptr || graph->nodeCount() == 0)
                 return std::nullopt;
@@ -4480,7 +4481,7 @@ namespace MWMechanics
             const MWWorld::Ptr threat = ptrFor(targetKey);
             if (threat.isEmpty())
                 return std::nullopt;
-            const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
+            const ESM4::PathgridService& service = MWWorld::gamePathgrids(mWorld.getStore());
             const ESM4::PathgridGraph* graph = service.graphForCell(live.mState.mCell);
             if (graph == nullptr)
                 return std::nullopt;
@@ -4548,7 +4549,7 @@ namespace MWMechanics
             if (const auto node = chooseWanderNode(actor, record, live))
             {
                 const ESM4::PathgridGraph* graph
-                    = mWorld.getStore().getOblivionPathgridService().graph(node->mPathgrid);
+                    = MWWorld::gamePathgrids(mWorld.getStore()).graph(node->mPathgrid);
                 if (graph != nullptr)
                 {
                     live.mDestinationCell = graph->cellKey();
@@ -4719,7 +4720,7 @@ namespace MWMechanics
     bool OblivionAiService::prepareDoorRoute(LiveActor& live, const ESM4::PathgridNodeKey& start,
         const ESM::FormKey& destinationCell, const MWWorld::Ptr* actor)
     {
-        const auto& service = mWorld.getStore().getOblivionPathgridService();
+        const auto& service = MWWorld::gamePathgrids(mWorld.getStore());
         const auto* source = service.graph(start.mPathgrid);
         const auto* destination = service.graphForCell(destinationCell);
         if (!source || source->cellKey() != live.mState.mCell || !source->contains(start.mNode)
@@ -4968,7 +4969,7 @@ namespace MWMechanics
             return true;
         }
 
-        const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
+        const ESM4::PathgridService& service = MWWorld::gamePathgrids(mWorld.getStore());
         const ESM4::PathgridGraph* graph = service.graphForCell(live.mState.mCell);
         if (graph == nullptr)
             return hasContinuousRoute || ((destinationCell.isNull() || destinationCell == live.mState.mCell)
@@ -5244,7 +5245,7 @@ namespace MWMechanics
             return false;
         }
 
-        const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
+        const ESM4::PathgridService& service = MWWorld::gamePathgrids(mWorld.getStore());
         const osg::Vec3f position = live.mState.mLastValidPosition.asVec3();
         const ESM4::PathgridGraph* graph = service.graphForCell(live.mState.mCell);
         const ESM::FormKey destinationCell
@@ -5581,7 +5582,7 @@ namespace MWMechanics
         if (live.mRoute.empty() && !live.mRouteDoor && !live.mLastRouteFailure.empty())
             return false;
 
-        const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
+        const ESM4::PathgridService& service = MWWorld::gamePathgrids(mWorld.getStore());
         const float speed = movementSpeed ? *movementSpeed : unloadedMovementSpeed(live);
         float remaining = std::max(0.f, duration) * speed;
         auto moveToward = [&](const osg::Vec3f& destination) {
@@ -5857,7 +5858,7 @@ namespace MWMechanics
                                       || live.mState.mPhase == ESM4::PackagePhase::Stalled)
             && !live.mState.mPathgrid.isNull()
             && live.mState.mRouteGeneration
-                != mWorld.getStore().getOblivionPathgridService().generation(live.mState.mPathgrid));
+                != MWWorld::gamePathgrids(mWorld.getStore()).generation(live.mState.mPathgrid));
         const bool doorRestored = live.mSelectionCheckTimer <= 0.f && doorInterruptionResolved(live);
         if (doorRestored)
             logEvent("door-access-restored", live, "door=" + live.mState.mDoor.serialize());
@@ -6397,7 +6398,7 @@ namespace MWMechanics
             const ESM4::Reference* reference = mWorld.getStore().get<ESM4::Reference>().search(key);
             return reference != nullptr && mWorld.getStore().search<ESM4::Door>(reference->mBaseKey) != nullptr;
         };
-        const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
+        const ESM4::PathgridService& service = MWWorld::gamePathgrids(mWorld.getStore());
         const ESM4::PathgridGraph* graph = service.graph(source.mPathgrid);
         if (graph == nullptr)
             return std::nullopt;
@@ -6878,7 +6879,7 @@ namespace MWMechanics
             || hasCellOwnershipPermission(live, live.mState.mCell, &actor);
         const ESM::FormKeyResolver resolver(mWorld.getContentFiles());
         const auto origin = actor.getRefData().getPosition().asVec3();
-        const auto& paths = mWorld.getStore().getOblivionPathgridService();
+        const auto& paths = MWWorld::gamePathgrids(mWorld.getStore());
         const auto* graph = paths.graphForCell(live.mState.mCell);
         if (!graph)
             return {};
@@ -7102,7 +7103,7 @@ namespace MWMechanics
 
         const osg::Vec3f abstractPosition = live.mState.mLastValidPosition.asVec3();
         const ESM::FormKey currentCell = cellKey(actor);
-        const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
+        const ESM4::PathgridService& service = MWWorld::gamePathgrids(mWorld.getStore());
         bool valid = actor.isInCell() && live.mState.mLastValidCell == live.mState.mCell;
 
         // An intermediate XTEL landing has no remaining source route and is
@@ -7425,7 +7426,7 @@ namespace MWMechanics
         if (!live.mDestination)
             return false;
 
-        const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
+        const ESM4::PathgridService& service = MWWorld::gamePathgrids(mWorld.getStore());
         osg::Vec3f destination = *live.mDestination;
         osg::Vec3f position = highProcess
             ? actor.getRefData().getPosition().asVec3()
@@ -7987,7 +7988,7 @@ namespace MWMechanics
                     };
                 }
                 if (auto authored = shorterOblivionPathgridApproach(
-                        mWorld.getStore().getOblivionPathgridService(), cellKey(actor),
+                        MWWorld::gamePathgrids(mWorld.getStore()), cellKey(actor),
                         position, destination, comparison,
                         useExteriorPathgrid ? cellKey(target) : ESM::FormKey{}, inExteriorWorld, nearbyExteriorCells))
                 {
@@ -8661,7 +8662,7 @@ namespace MWMechanics
             if (!foreignBoundary && live.mRouteCursor < live.mRoute.size())
             {
                 const ESM4::PathgridGraph* nextGraph
-                    = mWorld.getStore().getOblivionPathgridService().graph(live.mRoute[live.mRouteCursor].mPathgrid);
+                    = MWWorld::gamePathgrids(mWorld.getStore()).graph(live.mRoute[live.mRouteCursor].mPathgrid);
                 foreignBoundary = nextGraph != nullptr && nextGraph->cellKey() != live.mState.mCell;
             }
             if (foreignBoundary || live.mState.mPhase == ESM4::PackagePhase::Door)
@@ -8680,7 +8681,7 @@ namespace MWMechanics
                                              || live.mState.mPhase == ESM4::PackagePhase::Interrupted)
             && !live.mState.mPathgrid.isNull()
             && live.mState.mRouteGeneration
-                != mWorld.getStore().getOblivionPathgridService().generation(live.mState.mPathgrid));
+                != MWWorld::gamePathgrids(mWorld.getStore()).generation(live.mState.mPathgrid));
         const bool doorRestored = live.mSelectionCheckTimer <= 0.f && doorInterruptionResolved(live, &actor);
         if (doorRestored)
             logEvent("door-access-restored", live, "door=" + live.mState.mDoor.serialize());
@@ -8690,7 +8691,7 @@ namespace MWMechanics
         if (!doorRestored && live.mSelectionCheckTimer <= 0.f && waitingPackage && isOblivionDoorInterruption(live.mState)
             && live.mState.mPackageType == ESM4::AIPackageType::Follow)
             refreshMovingTargetRoute(live, *waitingPackage, highProcess ? actor : MWWorld::Ptr{});
-        const auto* sourceGraph = mWorld.getStore().getOblivionPathgridService().graph(live.mState.mPathgrid);
+        const auto* sourceGraph = MWWorld::gamePathgrids(mWorld.getStore()).graph(live.mState.mPathgrid);
         const bool sourceCellChanged = sourceGraph && sourceGraph->cellKey() != live.mState.mCell;
         const bool staleSource = live.mState.mPhase == ESM4::PackagePhase::Stalled && sourceCellChanged;
         // Exhausting the retry budget for one location does not make the
@@ -8907,7 +8908,7 @@ namespace MWMechanics
                     : prepareUnloadedRoute(live);
                 if (!prepared)
                 {
-                    const auto& grids = mWorld.getStore().getOblivionPathgridService();
+                    const auto& grids = MWWorld::gamePathgrids(mWorld.getStore());
                     const auto* source = grids.graphForCell(live.mState.mCell);
                     const auto* target = grids.graphForCell(live.mDestinationCell);
                     logEvent("route-preparation-failed", live, live.mLastRouteFailure
@@ -9823,7 +9824,7 @@ namespace MWMechanics
         if (live.mState.mPhase == ESM4::PackagePhase::Stalled
             && live.mState.mInterruptionReason == "bounded-repath-exhausted")
         {
-            const auto& service = mWorld.getStore().getOblivionPathgridService();
+            const auto& service = MWWorld::gamePathgrids(mWorld.getStore());
             if (const auto* graph = service.graphForCell(live.mState.mCell); graph && travelDoorLink(*graph, live.mState))
                 live.mStalledRouteRetryPending = true;
         }
@@ -10094,7 +10095,7 @@ namespace MWMechanics
     void OblivionAiService::invalidateOverlayRoutes(const std::set<ESM::FormKey>& changedPathgrids)
     {
         mDoorRegionIndexValid = false;
-        const auto& paths = mWorld.getStore().getOblivionPathgridService();
+        const auto& paths = MWWorld::gamePathgrids(mWorld.getStore());
         for (auto& [_, live] : mActors)
         {
             // A failed cross-cell search never assigned a route cursor. Use
@@ -10123,7 +10124,7 @@ namespace MWMechanics
     bool OblivionAiService::setPathPoint(const ESM::FormKey& pathgrid, std::uint32_t node, bool enabled)
     {
         requireMutableRuntime();
-        const bool changed = mWorld.getStore().getOblivionPathgridService().setNodeEnabled({ pathgrid, node }, enabled);
+        const bool changed = MWWorld::gamePathgrids(mWorld.getStore()).setNodeEnabled({ pathgrid, node }, enabled);
         if (changed)
         {
             invalidateOverlayRoutes({ pathgrid });
@@ -10137,7 +10138,7 @@ namespace MWMechanics
     {
         if (object.isNull())
             return false;
-        const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
+        const ESM4::PathgridService& service = MWWorld::gamePathgrids(mWorld.getStore());
         for (const auto& [_, graph] : service.graphs())
             for (const ESM4::PathgridObjectLink& link : graph.objectLinks())
                 if (link.mObject == object && !link.mNodes.empty())
@@ -10150,7 +10151,7 @@ namespace MWMechanics
         requireMutableRuntime();
         if (object.isNull())
             return false;
-        ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
+        ESM4::PathgridService& service = MWWorld::gamePathgrids(mWorld.getStore());
         bool changed = false;
         std::set<ESM::FormKey> changedPathgrids;
         for (const auto& [pathgrid, graph] : service.graphs())
@@ -10515,11 +10516,11 @@ namespace MWMechanics
             }
         }
         const ESM4::PathgridGraph* graph
-            = mWorld.getStore().getOblivionPathgridService().graphForCell(centreCell);
+            = MWWorld::gamePathgrids(mWorld.getStore()).graphForCell(centreCell);
         if (graph == nullptr || graph->nodeCount() == 0)
             return std::nullopt;
         std::set<ESM4::PathgridNodeKey> reachable;
-        const ESM4::PathgridService& service = mWorld.getStore().getOblivionPathgridService();
+        const ESM4::PathgridService& service = MWWorld::gamePathgrids(mWorld.getStore());
         // A wander location in another cell is resolved by the package's
         // cross-cell route, not by intersecting that cell's candidates with
         // the actor's current connected component. Applying the latter to a
@@ -10664,7 +10665,7 @@ namespace MWMechanics
             }
         }
         state.mPathPoints.clear();
-        for (const ESM4::PathgridNodeKey& node : mWorld.getStore().getOblivionPathgridService().disabledNodes())
+        for (const ESM4::PathgridNodeKey& node : MWWorld::gamePathgrids(mWorld.getStore()).disabledNodes())
             state.mPathPoints.push_back({ node.mPathgrid, node.mNode, false });
     }
 
@@ -10842,7 +10843,7 @@ namespace MWMechanics
                 && (saved.mDestinationCell.isNull() || saved.mDestinationCell == saved.mCell)
                 && saved.mLastValidCell == saved.mCell && !savedCell->isExterior())
             {
-                const auto& service = mWorld.getStore().getOblivionPathgridService();
+                const auto& service = MWWorld::gamePathgrids(mWorld.getStore());
                 // The old route may have stalled at a different floor or
                 // chosen the unreachable side of a scripted door.
                 if (const auto* graph = service.graphForCell(saved.mCell))
@@ -11015,7 +11016,7 @@ namespace MWMechanics
         overlays.reserve(state.mPathPoints.size());
         for (const auto& point : state.mPathPoints)
             overlays.push_back({{point.mPathgrid, point.mNode}, point.mEnabled});
-        plan->mPathgrids.emplace(mWorld.getStore().getOblivionPathgridService().prepareOverlayRestore(overlays, afterWorldClear));
+        plan->mPathgrids.emplace(MWWorld::gamePathgrids(mWorld.getStore()).prepareOverlayRestore(overlays, afterWorldClear));
         // World::clear() retires outgoing exceptions and destroys their cells.
         // A plan retained across that clear must not borrow their Ptrs.
         if (!afterWorldClear && MWWorld::Game::physics(mWorld))

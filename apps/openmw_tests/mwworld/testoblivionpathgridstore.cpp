@@ -1,3 +1,4 @@
+#include <games/oblivion/world/pathgrids.hpp>
 #include <gtest/gtest.h>
 
 #include <cstdint>
@@ -96,7 +97,8 @@ TEST(MWWorldPathgridStoreTest, classifiesWinningNativeObjectLinksAfterLoadOrderR
                     record(ESM4::REC_REFR, 0x01000815, {}, ESM4::Rec_Deleted)
                         + placed(ESM4::REC_REFR, 0x01000819, 0x801))));
     store.setUp();
-    const auto* graph = store.getOblivionPathgridService().graph(ESM::FormKey::content("base.esm", 0x820));
+    MWWorld::indexGamePathgrids(store);
+    const auto* graph = MWWorld::gamePathgrids(store).graph(ESM::FormKey::content("base.esm", 0x820));
     ASSERT_NE(graph, nullptr);
     EXPECT_EQ(graph->cellKey(), ESM::FormKey::content("base.esm", 0x800));
     ASSERT_EQ(graph->objectLinks().size(), expected.size());

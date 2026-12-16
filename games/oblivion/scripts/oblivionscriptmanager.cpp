@@ -1,3 +1,4 @@
+#include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
@@ -5338,7 +5339,7 @@ namespace MWWorld
                 if (!actor.isEmpty() && actor.isInCell())
                     if (const ESM::FormId* id = actor.getCell()->getCell()->getId().getIf<ESM::FormId>())
                         if (const ESM4::PathgridGraph* graph
-                            = mStore.getOblivionPathgridService().graphForCell(mResolver.toFormKey(*id)))
+                            = MWWorld::gamePathgrids(mStore).graphForCell(mResolver.toFormKey(*id)))
                             pathgrid = graph->pathgridKey();
             }
             if (pathgrid.isNull() || nodeArgument >= arguments.size() || !ObScript::isNumeric(argument(nodeArgument)))

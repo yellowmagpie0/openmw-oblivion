@@ -4,7 +4,7 @@
 #include <stdexcept>
 #include <utility>
 
-#include <components/esm4/pathgriddata.hpp>
+#include <games/oblivion/rules/pathgriddata.hpp>
 
 namespace
 {

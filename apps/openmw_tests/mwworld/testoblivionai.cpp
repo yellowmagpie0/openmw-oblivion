@@ -1,3 +1,4 @@
+#include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 /*
@@ -1536,7 +1537,7 @@ static void checkExteriorWanderDestination(bool holdEditorPosition)
     grid.mData = 2;
     grid.mNodes = { { 300, 0, 0, 1, 0, 0 }, { 700, 0, 0, 1, 0, 0 } };
     grid.mLinks = { { 0, 1 }, { 1, 0 } };
-    store.getOblivionPathgridService().registerPathgrid(grid, exterior.mFormKey);
+    MWWorld::gamePathgrids(store).registerPathgrid(grid, exterior.mFormKey);
 
     ESM4::Static marker{};
     marker.mId = ESM::FormId{ 0x904, 0 };

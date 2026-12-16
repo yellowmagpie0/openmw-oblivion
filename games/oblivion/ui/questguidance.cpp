@@ -1,3 +1,4 @@
+#include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/mechanics/oblivionquestguidance.hpp>
@@ -187,14 +188,14 @@ namespace MWMechanics
         const auto stopAt = [&](const ESM4::Cell& cell, const osg::Vec3f& point) {
             Stop stop{ cell.mFormKey, std::nullopt };
             if (!cell.isExterior())
-                if (const auto* grid = store.getOblivionPathgridService().graphForCell(cell.mFormKey))
+                if (const auto* grid = MWWorld::gamePathgrids(store).graphForCell(cell.mFormKey))
                     stop.second = grid->nearestEnabledNode({ point.x(), point.y(), point.z() });
             return stop;
         };
         const auto canWalk = [&](const Stop& from, const Stop& to) {
             if (!from.second || !to.second || from.second == to.second)
                 return true;
-            const auto* grid = store.getOblivionPathgridService().graphForCell(from.first);
+            const auto* grid = MWWorld::gamePathgrids(store).graphForCell(from.first);
             return static_cast<bool>(grid->route(*from.second, *to.second));
         };
         const auto* origin = store.get<ESM4::Cell>().search(playerCell->getId());

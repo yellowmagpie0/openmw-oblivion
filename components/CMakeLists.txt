@@ -302,7 +302,6 @@ add_component_dir (esm4
     loadnpc
     loadotft
     loadpack
-    pathgriddata
     loadpgrd
     loadpgre
     loadpwat

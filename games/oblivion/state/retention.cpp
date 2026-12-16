@@ -1,3 +1,4 @@
+#include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <games/oblivion/mechanics/oblivionai.hpp>
@@ -54,7 +55,7 @@ namespace MWWorld
         decltype(World::mRandomSeed) mRandomSeed{};
         decltype(World::mIdsRebuilt) mIdsRebuilt{};
         explicit RuntimeFields(World& world)
-            : mPathgrids(world.mStore.getOblivionPathgridService())
+            : mPathgrids(MWWorld::gamePathgrids(world.mStore))
         {
             mGlobals.fill(world.mStore);
             mClearGeneration = world.mClearGeneration;
@@ -82,7 +83,7 @@ namespace MWWorld
         mTimeManager->swapRuntime(data.mClock);
         using std::swap;
         static_assert(std::is_nothrow_swappable_v<ESM4::PathgridService>);
-        swap(mStore.getOblivionPathgridService(), data.mPathgrids);
+        swap(MWWorld::gamePathgrids(mStore), data.mPathgrids);
         static_assert(std::is_nothrow_swappable_v<decltype(mPrng)>);
         swap(mPrng, data.mPrng);
         static_assert(std::is_nothrow_swappable_v<decltype(mRuntime->mStorage->mSnapshots)>);

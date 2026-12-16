@@ -1,3 +1,4 @@
+#include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/state/playermetadata.hpp>
@@ -15997,7 +15998,7 @@ namespace
         graph.mNodes = {{0, 0, 0, 0, 0, 0}, {10, 0, 0, 0, 0, 0}};
         graph.mLinks = {{0, 1}};
         auto state = MWWorld::Game::captureRuntimeState(world);
-        world.getStore().getOblivionPathgridService().registerPathgrid(graph, state.mPlayer.mCell);
+        MWWorld::gamePathgrids(world.getStore()).registerPathgrid(graph, state.mPlayer.mCell);
         ESM4::RuntimeActorAiState actor;
         actor.mActor = fixture.mActor.getCellRef().getFormKey();
         actor.mBase = fixture.mActor.get<ESM4::Npc>()->mBase->mFormKey;
@@ -16064,7 +16065,7 @@ TEST(OblivionWorldTest, NativeAiRestorePreparationDiscardsAndCommitsActorsEvents
     auto& ai = *MWMechanics::packageService(world);
     const auto saved = populatedAiRestore(fixture);
     const auto before = MWWorld::Game::captureRuntimeState(world);
-    const auto* navigator = world.getStore().getOblivionPathgridService().navigatorPathgrid(saved.mPathPoints.front().mPathgrid);
+    const auto* navigator = MWWorld::gamePathgrids(world.getStore()).navigatorPathgrid(saved.mPathPoints.front().mPathgrid);
     {
         auto cancelled = ai.prepareRestore(saved);
         const auto after = MWWorld::Game::captureRuntimeState(world);
@@ -16085,7 +16086,7 @@ TEST(OblivionWorldTest, NativeAiRestorePreparationDiscardsAndCommitsActorsEvents
     EXPECT_EQ(captured.mPendingPackageDone, saved.mPendingPackageDone);
     EXPECT_EQ(captured.mPathPoints, saved.mPathPoints);
     EXPECT_EQ(captured.mDetectionVectors, saved.mDetectionVectors);
-    EXPECT_EQ(world.getStore().getOblivionPathgridService().navigatorPathgrid(saved.mPathPoints.front().mPathgrid), navigator);
+    EXPECT_EQ(MWWorld::gamePathgrids(world.getStore()).navigatorPathgrid(saved.mPathPoints.front().mPathgrid), navigator);
     auto empty = saved;
     empty.mActorAi.clear(); empty.mPendingPackageDone.clear(); empty.mPathPoints.clear();
     ASSERT_NO_THROW(ai.restore(empty));
@@ -16099,7 +16100,7 @@ TEST(OblivionWorldTest, NativeWorldClearResetsOverlaysAndEventsBeforeLegacyState
     auto& world = fixture.mWorld;
     auto& ai = *MWMechanics::packageService(world);
     const auto saved = populatedAiRestore(fixture);
-    auto& pathgrids = world.getStore().getOblivionPathgridService();
+    auto& pathgrids = MWWorld::gamePathgrids(world.getStore());
     const auto pathgrid = saved.mPathPoints.front().mPathgrid;
     const ESM4::PathgridNodeKey node{pathgrid, 1};
     const auto* graph = pathgrids.graph(pathgrid);
@@ -17353,7 +17354,7 @@ TEST(OblivionWorldTest, PreparedNativeSaveDiscardsAndInstallsAfterExactlyOneClea
     EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).serializeBinary(), before);
     world.clear();
     EXPECT_FALSE(dynamicKey->isValid());
-    EXPECT_TRUE(world.getStore().getOblivionPathgridService().disabledNodes().empty());
+    EXPECT_TRUE(MWWorld::gamePathgrids(world.getStore()).disabledNodes().empty());
     ASSERT_TRUE(prepared->install());
     EXPECT_FALSE(prepared->install());
     ESM4::RuntimeState unpublished;
@@ -22659,7 +22660,7 @@ TEST(OblivionWorldTest, WorldSimulationArchiveRestoresOriginalPlayerCellsService
     auto contact = MWWorld::Game::preparePhysicalContact(world, action, fixture.mActor, {}, {-7, 0, 0});
     ASSERT_TRUE(contact); ASSERT_TRUE(contact->isValid());
     const auto before = MWWorld::Game::captureRuntimeState(world).serializeBinary();
-    const auto* graph = world.getStore().getOblivionPathgridService().graph(savedAi.mPathPoints.front().mPathgrid);
+    const auto* graph = MWWorld::gamePathgrids(world.getStore()).graph(savedAi.mPathPoints.front().mPathgrid);
     int notifications = 0;
     auto deferred = MWWorld::Game::prepareEquipmentNotification(world, [&] { ++notifications; });
     auto queued = MWWorld::Game::prepareEquipmentNotification(world, [&] { ++notifications; });
@@ -22688,7 +22689,7 @@ TEST(OblivionWorldTest, WorldSimulationArchiveRestoresOriginalPlayerCellsService
     EXPECT_EQ(world.getTimeManager()->getSimulationTime(), 23);
     EXPECT_EQ(world.getTimeManager()->getRenderingSimulationTime(), 102);
     EXPECT_TRUE(world.getTimeManager()->getPausedTags().contains("outgoing"));
-    EXPECT_EQ(world.getStore().getOblivionPathgridService().graph(savedAi.mPathPoints.front().mPathgrid), graph);
+    EXPECT_EQ(MWWorld::gamePathgrids(world.getStore()).graph(savedAi.mPathPoints.front().mPathgrid), graph);
     EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).serializeBinary(), before);
     EXPECT_EQ(world.getPrng()(), expectedRng());
     ASSERT_TRUE(contact->isValid()); ASSERT_TRUE(contact->commit()); EXPECT_FALSE(contact->commit());

@@ -12,7 +12,7 @@
 #include <osg/Vec3f>
 
 #include <games/oblivion/state/runtimestate.hpp>
-#include <components/esm4/pathgriddata.hpp>
+#include <games/oblivion/rules/pathgriddata.hpp>
 
 namespace MWMechanics
 {

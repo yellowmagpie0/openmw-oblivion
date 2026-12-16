@@ -45,6 +45,8 @@ add_library(oblivion-resources STATIC
     rules/nativeclampsequence.hpp
     rules/nativeclampframe.hpp
     rules/nativesequencedeactivation.hpp
+    rules/pathgriddata.cpp
+    rules/pathgriddata.hpp
     rules/actorclock.cpp
     rules/actorclock.hpp
     rules/combatmagicprofile.cpp
@@ -102,6 +104,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         scene/oblivionphysicalpose.hpp
         scene/oblivionanimatedreference.hpp
         world/contentsetup.cpp
+        world/pathgrids.cpp
+        world/pathgrids.hpp
         world/runtimestorage.hpp
         world/playerstate.hpp
         world/phases.cpp

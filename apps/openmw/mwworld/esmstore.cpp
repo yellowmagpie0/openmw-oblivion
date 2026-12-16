@@ -20,7 +20,7 @@
 #include <components/esm4/loadkeym.hpp>
 #include <components/esm4/reader.hpp>
 #include <components/esm4/readerutils.hpp>
-#include <components/esm4/pathgriddata.hpp>
+#include <components/esm4/loadpgrd.hpp>
 #include <components/files/conversion.hpp>
 #include <components/esmloader/load.hpp>
 #include <components/loadinglistener/loadinglistener.hpp>
@@ -1375,94 +1375,6 @@ namespace MWWorld
         getWritable<ESM4::Reference>().preprocessReferences(get<ESM4::Cell>());
         getWritable<ESM4::ActorCharacter>().preprocessReferences(get<ESM4::Cell>());
         getWritable<ESM4::ActorCreature>().preprocessReferences(get<ESM4::Cell>());
-
-        // Build the native pathgrid view only after the complete load order is
-        // indexed.  The generic loader has already copied the first stable
-        // group parent into mOwningCell, so no file-order or numeric FormID
-        // inference is needed here.
-        std::vector<ESM4::PathgridRegistration> pathgrids;
-        pathgrids.reserve(get<ESM4::Pathgrid>().getSize());
-        for (const ESM4::Pathgrid& pathgrid : get<ESM4::Pathgrid>())
-        {
-            if (pathgrid.mOwningCell.isNull())
-            {
-                Log(Debug::Error) << "TES4 PGRD " << pathgrid.mFormKey
-                                  << " has no stable owning CELL parent";
-                continue;
-            }
-
-            const ESM4::Cell* cell = get<ESM4::Cell>().search(pathgrid.mOwningCell);
-            if (cell == nullptr)
-            {
-                Log(Debug::Error) << "TES4 PGRD " << pathgrid.mFormKey << " references missing CELL "
-                                  << pathgrid.mOwningCell;
-                continue;
-            }
-
-            ESM4::PathgridTransform transform;
-            // Oblivion stores interior PGRP/PGRI coordinates relative to the
-            // cell, but exterior pathgrids in the released data are already
-            // in Tamriel world coordinates.  Applying the exterior cell
-            // origin a second time would move every native node by one cell.
-            transform.mCoordinatesAreLocal = !cell->isExterior();
-
-            pathgrids.push_back({ pathgrid, pathgrid.mOwningCell, transform });
-        }
-        mOblivionPathgrids = ESM4::PathgridService(pathgrids);
-        // PGRI destinations are resolved only after every winning graph is
-        // present.  A missing/ambiguous endpoint remains typed as such and is
-        // never converted into a wall-crossing fallback.
-        mOblivionPathgrids.resolveForeignLinks(128.0f);
-        // FormKey metadata retains on-disk TES4 signatures, not the internal
-        // ESM::esm4Recname IDs used to dispatch typed stores/classes.
-        mOblivionPathgrids.classifyObjectLinks([this](const ESM::FormKey& object) {
-            const auto classifyBase = [this](const ESM::FormKey& base) {
-                if (base.isNull())
-                    return ESM4::PathgridObjectKind::Missing;
-                const ESM::FormRecordMetadata* winner = mFormKeyIndex.winner(base);
-                if (winner == nullptr)
-                    return ESM4::PathgridObjectKind::Missing;
-                if (winner->mDeleted)
-                    return ESM4::PathgridObjectKind::Deleted;
-                if (winner->mRecordType == ESM4::REC_DOOR)
-                    return ESM4::PathgridObjectKind::Door;
-                if (winner->mRecordType == ESM4::REC_FURN)
-                    return ESM4::PathgridObjectKind::Furniture;
-                return ESM4::PathgridObjectKind::Other;
-            };
-
-            const ESM::FormRecordMetadata* winner = mFormKeyIndex.winner(object);
-            if (winner == nullptr)
-                return ESM4::PathgridObjectKind::Missing;
-            if (winner->mDeleted)
-                return ESM4::PathgridObjectKind::Deleted;
-            // Accept the direct-base representation used by some TES4
-            // writers, while treating the native PGRL representation as a
-            // placed reference whose NAME selects the base object.
-            if (winner->mRecordType == ESM4::REC_DOOR)
-                return ESM4::PathgridObjectKind::Door;
-            if (winner->mRecordType == ESM4::REC_FURN)
-                return ESM4::PathgridObjectKind::Furniture;
-            if (winner->mRecordType == ESM4::REC_REFR)
-            {
-                const ESM4::Reference* reference = get<ESM4::Reference>().search(object);
-                return reference == nullptr ? ESM4::PathgridObjectKind::Missing
-                                             : classifyBase(reference->mBaseKey);
-            }
-            if (winner->mRecordType == ESM4::REC_ACHR)
-            {
-                const ESM4::ActorCharacter* reference = get<ESM4::ActorCharacter>().search(object);
-                return reference == nullptr ? ESM4::PathgridObjectKind::Missing
-                                             : classifyBase(reference->mBaseKey);
-            }
-            if (winner->mRecordType == ESM4::REC_ACRE)
-            {
-                const ESM4::ActorCreature* reference = get<ESM4::ActorCreature>().search(object);
-                return reference == nullptr ? ESM4::PathgridObjectKind::Missing
-                                             : classifyBase(reference->mBaseKey);
-            }
-            return ESM4::PathgridObjectKind::Other;
-        });
 
         rebuildIdsIndex();
         mStoreImp->mStaticIds = mStoreImp->mIds;

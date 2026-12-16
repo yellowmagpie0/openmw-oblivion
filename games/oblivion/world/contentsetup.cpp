@@ -1,3 +1,4 @@
+#include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/scene/climate.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -29,7 +30,7 @@
 #include <components/debug/debuglog.hpp>
 #include <components/esm/formkey.hpp>
 #include <games/oblivion/state/observation.hpp>
-#include <components/esm4/pathgriddata.hpp>
+#include <games/oblivion/rules/pathgriddata.hpp>
 #include <components/esm4/physicalblendsettings.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 #include <components/files/collections.hpp>
@@ -150,6 +151,7 @@ namespace MWWorld
         };
         setup.mInteriorEntryMarkers = entryMarkers;
         setup.mAfterValidation = [](World& world) {
+            indexGamePathgrids(world.mStore);
             if (const auto key = world.mStore.findEsm4FormKey("Tamriel"))
             {
                 const ESM::FormKeyResolver resolver(world.mContentFiles);
@@ -179,7 +181,7 @@ namespace MWWorld
                 ESM4::PathgridService::PreparedOverlayRestore mPathgrids;
 
                 explicit Reset(World& owner)
-                    : mPathgrids(owner.mStore.getOblivionPathgridService().prepareOverlayRestore({}))
+                    : mPathgrids(MWWorld::gamePathgrids(owner.mStore).prepareOverlayRestore({}))
                 {
                 }
 
