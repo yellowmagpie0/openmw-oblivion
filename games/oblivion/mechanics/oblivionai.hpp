@@ -33,7 +33,7 @@
 #include <apps/openmw/mwworld/ptr.hpp>
 #include <apps/openmw/mwmechanics/actorpackages.hpp>
 #include <apps/openmw/mwmechanics/obstacle.hpp>
-#include <apps/openmw/mwmechanics/oblivionpackageevents.hpp>
+#include <games/oblivion/mechanics/oblivionpackageevents.hpp>
 #include <apps/openmw/mwmechanics/obliviondoorstate.hpp>
 #include <apps/openmw/mwworld/oblivionquestguidance.hpp>
 

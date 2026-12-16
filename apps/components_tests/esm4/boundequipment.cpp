@@ -1,4 +1,4 @@
-#include <components/esm4/boundequipment.hpp>
+#include <games/oblivion/rules/boundequipment.hpp>
 #include <components/esm4/inventorymechanics.hpp>
 
 #include <gtest/gtest.h>

@@ -7,7 +7,7 @@
 #include "apps/openmw/mwworld/inventorystore.hpp"
 #include "apps/openmw/mwclass/esm4npc.hpp"
 #include "apps/openmw/mwmechanics/oblivioncombat.hpp"
-#include <components/esm4/boundequipment.hpp>
+#include <games/oblivion/rules/boundequipment.hpp>
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadweap.hpp>

@@ -213,7 +213,7 @@ add_component_dir (esm4
     bipedmodel
     aiconditions
     aipackagedata
-    aiselection
+    aiselection.hpp
     aiphase
     actor
     cellgrid
@@ -263,13 +263,11 @@ add_component_dir (esm4
     combatmagicprofile
     combatstylepolicy
     combatsettings
-    fatigueexpenditure
-    trapdamage
     physicalcombat
     nativeclampsequence
     nativeclampframe
     nativesequencedeactivation
-    nativeidlerequest
+    nativeidlerequest.hpp
     animationblend
     firstpersonview
     physicalblendsettings
@@ -277,7 +275,7 @@ add_component_dir (esm4
     physicalsceneworld
     physicalblenddispatch
     physicalregistration
-    physicalframe
+    physicalframe.hpp
     actorstats
     actorclock
     actorvalues
@@ -289,7 +287,7 @@ add_component_dir (esm4
     crimerules
     crimecontracts
     combatairules
-    friendhit
+    friendhit.hpp
     combatcontroller
     loaddial
     loaddobj
@@ -310,7 +308,6 @@ add_component_dir (esm4
     loadinfo
     loadingr
     inventorymechanics
-    boundequipment
     loadkeym
     loadland
     loadlgtm
@@ -368,7 +365,6 @@ add_component_dir (esm4
     dropplacement
     droprelations.hpp
     npcplacement
-    referenceplacement
     script
     typetraits
     vertex

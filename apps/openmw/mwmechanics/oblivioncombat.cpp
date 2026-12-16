@@ -27,7 +27,6 @@
 #include <components/esm4/runtimestate.hpp>
 #include <components/esm4/runtimereferences.hpp>
 #include <components/esm4/actorclock.hpp>
-#include <components/esm4/fatigueexpenditure.hpp>
 #include <components/esm4/nativeclampsequence.hpp>
 #include <components/esm4/nativesequencedeactivation.hpp>
 #include <components/misc/strings/algorithm.hpp>

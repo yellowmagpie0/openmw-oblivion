@@ -1,4 +1,4 @@
-#include "nativeidlerequest.hpp"
+#include <components/esm4/nativeidlerequest.hpp>
 
 #include <stdexcept>
 

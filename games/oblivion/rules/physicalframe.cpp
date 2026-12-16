@@ -1,4 +1,4 @@
-#include "physicalframe.hpp"
+#include <components/esm4/physicalframe.hpp>
 
 #include <components/nif/nativetransformmath.hpp>
 

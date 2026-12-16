@@ -1,6 +1,6 @@
 #include "boundequipment.hpp"
 
-#include "inventorymechanics.hpp"
+#include <components/esm4/inventorymechanics.hpp>
 
 #include <algorithm>
 #include <map>

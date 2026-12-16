@@ -1,4 +1,16 @@
 add_library(oblivion-resources STATIC
+    rules/aiselection.cpp
+    rules/boundequipment.cpp
+    rules/boundequipment.hpp
+    rules/fatigueexpenditure.cpp
+    rules/fatigueexpenditure.hpp
+    rules/friendhit.cpp
+    rules/nativeidlerequest.cpp
+    rules/physicalframe.cpp
+    rules/referenceplacement.cpp
+    rules/referenceplacement.hpp
+    rules/trapdamage.cpp
+    rules/trapdamage.hpp
     state/codec.cpp
     state/crimecontractsio.hpp
     state/observation.cpp
@@ -42,6 +54,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         input/controls.hpp
         mechanics/oblivionai.cpp
         mechanics/oblivionai.hpp
+        mechanics/oblivionpackageevents.hpp
         mechanics/questlocations.cpp
         mechanics/combatselection.cpp
         mechanics/combatselection.hpp

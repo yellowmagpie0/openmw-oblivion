@@ -1,7 +1,7 @@
 #ifndef OPENMW_COMPONENTS_ESM4_BOUNDEQUIPMENT_H
 #define OPENMW_COMPONENTS_ESM4_BOUNDEQUIPMENT_H
 
-#include "runtimestate.hpp"
+#include <components/esm4/runtimestate.hpp>
 
 namespace ESM4
 {

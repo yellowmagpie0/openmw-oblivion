@@ -1,4 +1,4 @@
-#include "friendhit.hpp"
+#include <components/esm4/friendhit.hpp>
 
 #include <algorithm>
 #include <cmath>

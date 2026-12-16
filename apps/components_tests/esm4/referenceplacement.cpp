@@ -1,4 +1,4 @@
-#include <components/esm4/referenceplacement.hpp>
+#include <games/oblivion/rules/referenceplacement.hpp>
 
 #include <gtest/gtest.h>
 

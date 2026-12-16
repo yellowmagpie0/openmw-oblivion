@@ -1,4 +1,4 @@
-#include <components/esm4/trapdamage.hpp>
+#include <games/oblivion/rules/trapdamage.hpp>
 
 #include <gtest/gtest.h>
 #include <limits>

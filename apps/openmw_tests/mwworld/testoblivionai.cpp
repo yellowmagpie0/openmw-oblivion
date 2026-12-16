@@ -45,7 +45,7 @@
 #include "apps/openmw/mwmechanics/oblivionaigait.hpp"
 #include "apps/openmw/mwmechanics/obliviondoorstate.hpp"
 #include "apps/openmw/mwmechanics/oblivionidle.hpp"
-#include "apps/openmw/mwmechanics/oblivionpackageevents.hpp"
+#include "games/oblivion/mechanics/oblivionpackageevents.hpp"
 
 namespace
 {
