@@ -206,6 +206,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/combatprojection.hpp
         mechanics/oblivionaidestination.hpp
         mechanics/oblivionaigait.hpp
+        mechanics/projectstat.hpp
         mechanics/oblivioncombat.cpp
         mechanics/oblivioncombat.hpp
         mechanics/obliviondoorstate.hpp

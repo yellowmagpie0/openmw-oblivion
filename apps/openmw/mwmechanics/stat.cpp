@@ -1,7 +1,5 @@
 #include "stat.hpp"
 
-#include <components/esm4/actorvalues.hpp>
-#include <components/esm4/physicalcombat.hpp>
 #include <stdexcept>
 #include <type_traits>
 
@@ -34,32 +32,13 @@ namespace MWMechanics
     }
 
     template <typename T>
-    void Stat<T>::setNativeProjection(const ESM4::ActorValueState& state,
-        ESM4::ActorValueOwner owner, ESM4::ActorValueProcess process)
+    void Stat<T>::setProjection(T base, T modifier, NativeValue value)
     {
-        ESM4::validateActorValueState(state);
-        const auto compose = [&](const ESM4::ActorValueModifiers& modifiers) -> T {
-            if constexpr (std::is_integral_v<T>)
-                return ESM4::composeIntegerActorValue(ESM4::combatBaseValue(state.mBase), modifiers, owner, process);
-            else
-                return ESM4::composeActorValue({state.mBase, modifiers}, owner, process);
-        };
-        const T current = compose(state.mModifiers);
-        T base, modifier;
-        if constexpr (std::is_integral_v<T>)
-        {
-            base = ESM4::combatBaseValue(state.mBase);
-            modifier = ESM4::composeIntegerActorValue(0,
-                {std::nullopt, state.mModifiers[0], std::nullopt}, owner, process);
-        }
-        else
-        {
-            base = state.mBase;
-            modifier = state.mModifiers[0].value_or(0.f);
-        }
+        if (!value.mPreview)
+            throw std::invalid_argument("missing stat preview");
         mBase = base;
         mModifier = modifier;
-        mNativeCurrent = NativeValue{state.mBase, state.mModifiers, owner, process, current};
+        mNativeCurrent = value;
     }
 
     template <typename T>
@@ -104,14 +83,10 @@ namespace MWMechanics
                 return std::max(T{}, current);
             }
         }
-        ESM4::ActorValueState state{base.value_or(mNativeCurrent->mBase), mNativeCurrent->mModifiers};
+        auto modifiers = mNativeCurrent->mModifiers;
         if (modifier)
-            state.mModifiers[0] = *modifier;
-        if constexpr (std::is_integral_v<T>)
-            return ESM4::composeIntegerActorValue(ESM4::combatBaseValue(state.mBase), state.mModifiers,
-                mNativeCurrent->mOwner, mNativeCurrent->mProcess);
-        else
-            return ESM4::composeActorValue(state, mNativeCurrent->mOwner, mNativeCurrent->mProcess);
+            modifiers[0] = *modifier;
+        return mNativeCurrent->mPreview(base.value_or(mNativeCurrent->mBase), modifiers);
     }
 
     template <typename T>
@@ -274,16 +249,14 @@ namespace MWMechanics
         return *this;
     }
 
-    void AttributeValue::setNativeProjection(const ESM4::ActorValueState& state,
-        ESM4::ActorValueOwner owner, ESM4::ActorValueProcess process)
+    void AttributeValue::setProjection(float base, float modifier, float damage, NativeValue value)
     {
-        const float current = ESM4::composeActorValue(state, owner, process);
-        mBase = state.mBase;
-        // These legacy accessors expose maximum and damage components only.
-        // Script modifiers are included in the exact native current value.
-        mModifier = state.mModifiers[0].value_or(0.f);
-        mDamage = -state.mModifiers[2].value_or(0.f);
-        mNativeCurrent = NativeValue{current, state.mModifiers[1].value_or(0.f), owner, process};
+        if (!value.mPreview)
+            throw std::invalid_argument("missing attribute preview");
+        mBase = base;
+        mModifier = modifier;
+        mDamage = damage;
+        mNativeCurrent = value;
     }
 
     float AttributeValue::getModified() const
@@ -295,8 +268,7 @@ namespace MWMechanics
     float AttributeValue::getModifiedWithOverrides(float base, float modifier, float damage) const
     {
         if (mNativeCurrent)
-            return ESM4::composeActorValue({base, {modifier, mNativeCurrent->mScript, -damage}},
-                mNativeCurrent->mOwner, mNativeCurrent->mProcess);
+            return mNativeCurrent->mPreview(base, modifier, mNativeCurrent->mScript, damage);
         return std::max(0.f, base - damage + modifier);
     }
 

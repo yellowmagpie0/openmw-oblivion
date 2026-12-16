@@ -5,13 +5,6 @@
 #include <cstdint>
 #include <optional>
 
-namespace ESM4
-{
-    struct ActorValueState;
-    enum class ActorValueOwner : std::uint8_t;
-    enum class ActorValueProcess : std::uint8_t;
-}
-
 namespace ESM
 {
     template <typename T>
@@ -25,14 +18,15 @@ namespace MWMechanics
     {
         T mBase;
         T mModifier;
+    public:
         struct NativeValue
         {
             float mBase;
             std::array<std::optional<float>, 3> mModifiers;
-            ESM4::ActorValueOwner mOwner;
-            ESM4::ActorValueProcess mProcess;
             T mCurrent;
+            T (*mPreview)(float base, const std::array<std::optional<float>, 3>& modifiers);
         };
+    private:
         std::optional<NativeValue> mNativeCurrent;
         void requireWritable() const;
 
@@ -51,8 +45,7 @@ namespace MWMechanics
 
         void setModifier(const T& modifier) { requireWritable(); mModifier = modifier; }
 
-        void setNativeProjection(const ESM4::ActorValueState& state,
-            ESM4::ActorValueOwner owner, ESM4::ActorValueProcess process);
+        void setProjection(T base, T modifier, NativeValue value);
         bool isNativeProjection() const { return mNativeCurrent.has_value(); }
         float getNativeModifier() const;
         T getModifiedWithOverrides(std::optional<float> base, std::optional<float> modifier) const;
@@ -141,13 +134,14 @@ namespace MWMechanics
         float mBase;
         float mModifier;
         float mDamage; // needs to be float to allow continuous damage
+    public:
         struct NativeValue
         {
             float mCurrent;
             float mScript;
-            ESM4::ActorValueOwner mOwner;
-            ESM4::ActorValueProcess mProcess;
+            float (*mPreview)(float base, float modifier, float script, float damage);
         };
+    private:
         std::optional<NativeValue> mNativeCurrent;
 
         void requireWritable() const;
@@ -159,8 +153,7 @@ namespace MWMechanics
 
         // A read-only view of native authority. Legacy mutations must not
         // silently collapse native modifier categories or apply TES3 clamps.
-        void setNativeProjection(const ESM4::ActorValueState& state,
-            ESM4::ActorValueOwner owner, ESM4::ActorValueProcess process);
+        void setProjection(float base, float modifier, float damage, NativeValue value);
         bool isNativeProjection() const { return mNativeCurrent.has_value(); }
 
         float getModified() const;

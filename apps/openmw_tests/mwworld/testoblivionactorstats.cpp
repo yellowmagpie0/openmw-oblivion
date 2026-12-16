@@ -1,3 +1,4 @@
+#include <games/oblivion/mechanics/projectstat.hpp>
 #include <apps/openmw/mwphysics/knockbackview.hpp>
 #include <games/oblivion/scripts/luarules.hpp>
 #include <gtest/gtest.h>
@@ -1896,7 +1897,7 @@ namespace
             for (auto process : {ESM4::ActorValueProcess::Active, ESM4::ActorValueProcess::Low})
             {
                 MWMechanics::AttributeValue view;
-                view.setNativeProjection({40, {10.f, 5.f, -2.f}}, owner, process);
+                Oblivion::projectStat(view, {40, {10.f, 5.f, -2.f}}, owner, process);
                 EXPECT_EQ(view.getModifiedWithOverrides(40, 3.5f, 1.25f),
                     owner == ESM4::ActorValueOwner::NonPlayer && process == ESM4::ActorValueProcess::Low ? 43.75f : 47.25f);
                 EXPECT_EQ(view.getModifier(), 10);
@@ -1906,9 +1907,9 @@ namespace
                     owner == ESM4::ActorValueOwner::NonPlayer && process == ESM4::ActorValueProcess::Low ? -4.f : -2.f);
             }
         MWMechanics::AttributeValue player, npc;
-        player.setNativeProjection({16777216, {0.f, 1.f, 0.f}},
+        Oblivion::projectStat(player, {16777216, {0.f, 1.f, 0.f}},
             ESM4::ActorValueOwner::Player, ESM4::ActorValueProcess::Active);
-        npc.setNativeProjection({16777216, {0.f, 1.f, 0.f}},
+        Oblivion::projectStat(npc, {16777216, {0.f, 1.f, 0.f}},
             ESM4::ActorValueOwner::NonPlayer, ESM4::ActorValueProcess::Active);
         EXPECT_EQ(player.getModifiedWithOverrides(16777216, -16777216, 0), 1);
         EXPECT_EQ(npc.getModifiedWithOverrides(16777216, -16777216, 0), 0);
@@ -4057,7 +4058,7 @@ namespace
         MWMechanics::NpcStats stats;
         stats.initializeBaseStats({1, 2, 3, 4, 5, 6, 7, 8}, {100, 50, 42}, 1);
         MWMechanics::AttributeValue attribute;
-        attribute.setNativeProjection({90, {}}, ESM4::ActorValueOwner::NonPlayer,
+        Oblivion::projectStat(attribute, {90, {}}, ESM4::ActorValueOwner::NonPlayer,
             ESM4::ActorValueProcess::Active);
         EXPECT_THROW(stats.setAttribute(ESM::Attribute::Intelligence, attribute), std::logic_error);
         EXPECT_EQ(stats.getAttribute(ESM::Attribute::Intelligence).getBase(), 2);
@@ -4069,7 +4070,7 @@ namespace
         EXPECT_EQ(stats.getHealth().getCurrent(), 100);
         EXPECT_FALSE(stats.isDead());
         MWMechanics::SkillValue skill;
-        skill.setNativeProjection({90, {}}, ESM4::ActorValueOwner::NonPlayer,
+        Oblivion::projectStat(skill, {90, {}}, ESM4::ActorValueOwner::NonPlayer,
             ESM4::ActorValueProcess::Active);
         EXPECT_THROW(stats.setSkill(ESM::Skill::Athletics, skill), std::logic_error);
         EXPECT_EQ(stats.getSkill(ESM::Skill::Athletics).getBase(), 0);
@@ -4077,7 +4078,7 @@ namespace
         // ordinary assignment through the historical mutable reference cannot
         // subsequently replace it with an independently writable value.
         auto& liveSkill = stats.getSkill(ESM::Skill::Athletics);
-        liveSkill.setNativeProjection({90, {}}, ESM4::ActorValueOwner::NonPlayer,
+        Oblivion::projectStat(liveSkill, {90, {}}, ESM4::ActorValueOwner::NonPlayer,
             ESM4::ActorValueProcess::Active);
         EXPECT_THROW(liveSkill = MWMechanics::SkillValue{}, std::logic_error);
         EXPECT_THROW(stats.setSkill(ESM::Skill::Athletics, MWMechanics::SkillValue{}), std::logic_error);
@@ -4092,17 +4093,19 @@ TEST(OblivionStatProjection, NativeCurrentPreservesRoundingAndNegativeValues)
     MWMechanics::AttributeValue npc;
     MWMechanics::AttributeValue player;
     const ESM4::ActorValueState state{1, {-1, 0x1p-24f, 0}};
-    npc.setNativeProjection(state, Owner::NonPlayer, Process::Active);
-    player.setNativeProjection(state, Owner::Player, Process::Active);
+    Oblivion::projectStat(npc, state, Owner::NonPlayer, Process::Active);
+    Oblivion::projectStat(player, state, Owner::Player, Process::Active);
     EXPECT_EQ(npc.getModified(), 0);
     EXPECT_EQ(player.getModified(), 0x1p-24f);
     EXPECT_NE(npc, player);
-    npc.setNativeProjection({1, {0, 0, -10}}, Owner::NonPlayer, Process::Active);
+    Oblivion::projectStat(npc, {1, {0, 0, -10}}, Owner::NonPlayer, Process::Active);
     EXPECT_EQ(npc.getModified(), -9);
     EXPECT_EQ(npc.getBase(), 1);
     EXPECT_EQ(npc.getDamage(), 10);
     const auto before = npc;
-    EXPECT_THROW(npc.setNativeProjection({std::numeric_limits<float>::infinity(), {}},
+    EXPECT_THROW(Oblivion::projectStat(npc, state, static_cast<Owner>(9), Process::Active), std::invalid_argument);
+    EXPECT_THROW(Oblivion::projectStat(npc, state, Owner::NonPlayer, static_cast<Process>(9)), std::invalid_argument);
+    EXPECT_THROW(Oblivion::projectStat(npc, {std::numeric_limits<float>::infinity(), {}},
         Owner::NonPlayer, Process::Active), std::invalid_argument);
     EXPECT_EQ(npc, before);
 }
@@ -4110,7 +4113,7 @@ TEST(OblivionStatProjection, NativeCurrentPreservesRoundingAndNegativeValues)
 TEST(OblivionStatProjection, LegacyMutationsCannotOverwriteNativeViews)
 {
     MWMechanics::SkillValue native;
-    native.setNativeProjection({40, {10, 5, -2}}, ESM4::ActorValueOwner::NonPlayer,
+    Oblivion::projectStat(native, {40, {10, 5, -2}}, ESM4::ActorValueOwner::NonPlayer,
         ESM4::ActorValueProcess::Active);
     const auto before = native;
     EXPECT_THROW(native.setBase(100), std::logic_error);
@@ -4122,7 +4125,7 @@ TEST(OblivionStatProjection, LegacyMutationsCannotOverwriteNativeViews)
     EXPECT_EQ(native, before);
     EXPECT_EQ(native.getModified(), 53);
     auto differentScript = native;
-    differentScript.setNativeProjection({40, {10, 6, -2}}, ESM4::ActorValueOwner::NonPlayer,
+    Oblivion::projectStat(differentScript, {40, {10, 6, -2}}, ESM4::ActorValueOwner::NonPlayer,
         ESM4::ActorValueProcess::Active);
     EXPECT_NE(native, differentScript);
     MWMechanics::AttributeValue legacy;
@@ -4205,7 +4208,7 @@ TEST(OblivionStatProjection, DynamicLegacyClampsAndSerializationRemainUnchanged)
 TEST(OblivionStatProjection, WholeValueAssignmentCannotReplaceNativeViews)
 {
     MWMechanics::AttributeValue attribute;
-    attribute.setNativeProjection({40, {10, 5, -2}}, ESM4::ActorValueOwner::Player,
+    Oblivion::projectStat(attribute, {40, {10, 5, -2}}, ESM4::ActorValueOwner::Player,
         ESM4::ActorValueProcess::Active);
     const auto beforeAttribute = attribute;
     MWMechanics::AttributeValue replacement;

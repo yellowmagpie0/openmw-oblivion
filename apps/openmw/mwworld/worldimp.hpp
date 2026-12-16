@@ -20,7 +20,6 @@
 #include <components/debug/debuglog.hpp>
 #include <components/esm3/readerscache.hpp>
 #include <components/esm/gameprofile.hpp>
-#include <components/esm4/actorvalues.hpp>
 #include <components/esm4/physicalblendsettings.hpp>
 #include <components/misc/rng.hpp>
 #include <components/settings/settings.hpp>

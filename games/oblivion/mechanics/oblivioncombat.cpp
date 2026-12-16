@@ -1,3 +1,4 @@
+#include <games/oblivion/mechanics/projectstat.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <components/esm4/ingredientuse.hpp>
 #include <games/oblivion/world/oblivionlevelled.hpp>
@@ -386,7 +387,7 @@ namespace MWMechanics
                 // a class target. Reject an unsupported integer AI projection
                 // before authority maps can be replaced.
                 Stat<int> checked;
-                checked.setNativeProjection((*input.mAiSettings)[i], values.mOwner, values.mProcess);
+                Oblivion::projectStat(checked, (*input.mAiSettings)[i], values.mOwner, values.mProcess);
             }
             for (std::size_t i = 0; i < input.mDynamic.size(); ++i)
             {
@@ -499,13 +500,13 @@ namespace MWMechanics
         for (std::size_t i = 0; i < input.mAttributes.size(); ++i)
         {
             mAttributeTargets[i] = &target.mAttributes.at(ESM::Attribute::indexToRefId(i));
-            mAttributes[i].setNativeProjection(input.mAttributes[i], input.mOwner, input.mProcess);
+            Oblivion::projectStat(mAttributes[i], input.mAttributes[i], input.mOwner, input.mProcess);
         }
         if (input.mAiSettings)
         {
             mAiSettings.emplace();
             for (std::size_t i = 0; i < mAiSettings->size(); ++i)
-                (*mAiSettings)[i].setNativeProjection((*input.mAiSettings)[i], input.mOwner, input.mProcess);
+                Oblivion::projectStat((*mAiSettings)[i], (*input.mAiSettings)[i], input.mOwner, input.mProcess);
         }
         for (std::size_t i = 0; i < input.mDynamic.size(); ++i)
             mDynamic[i].setNativeProjection(input.mDynamic[i][0], input.mDynamic[i][1], input.mDynamic[i][2]);
@@ -515,7 +516,7 @@ namespace MWMechanics
             for (std::size_t i = 0; i < ids.size(); ++i)
             {
                 mSkillTargets[i] = &npc->mSkills.at(ids[i]);
-                mSkills[i].setNativeProjection(input.mSkills[i], input.mOwner, input.mProcess);
+                Oblivion::projectStat(mSkills[i], input.mSkills[i], input.mOwner, input.mProcess);
             }
         }
     }
