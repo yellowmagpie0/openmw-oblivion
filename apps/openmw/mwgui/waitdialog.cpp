@@ -4,9 +4,7 @@
 #include <MyGUI_ProgressBar.h>
 #include <MyGUI_ScrollBar.h>
 
-#include <components/debug/debuglog.hpp>
 #include <components/misc/rng.hpp>
-#include <components/l10n/manager.hpp>
 
 #include <components/esm3/loadregn.hpp>
 #include <components/misc/strings/format.hpp>
@@ -52,8 +50,9 @@ namespace MWGui
 
     // ---------------------------------------------------------------------------------------------------------
 
-    WaitDialog::WaitDialog()
+    WaitDialog::WaitDialog(const RestRules& rules)
         : WindowBase("openmw_wait_dialog.layout")
+        , mRules(rules)
         , mSleeping(false)
         , mHours(1)
         , mManualHours(1)
@@ -92,7 +91,6 @@ namespace MWGui
         const auto world = environment.getWorld();
         const auto windowManager = environment.getWindowManager();
         const int restFlags = world->canRest();
-        const bool native = world->getGameProfile() == ESM::GameProfile::Oblivion;
 
         const bool underwater = (restFlags & MWBase::World::Rest_PlayerIsUnderwater) != 0;
         // Resting in air is allowed if you're using a bed
@@ -103,27 +101,16 @@ namespace MWGui
         if (!solidGround || enemiesNearby)
         {
             if (!solidGround)
-                windowManager->messageBox(native
-                    ? (underwater
-                        ? windowManager->getGameSettingString("sNoWaitUnderWater", "You cannot wait while underwater.")
-                        : "You cannot wait while falling.")
-                    : "#{sNotifyMessage1}");
+                windowManager->messageBox(mRules.mLocationError ? mRules.mLocationError(underwater) : "#{sNotifyMessage1}");
 
             if (enemiesNearby)
-                windowManager->messageBox(native
-                    ? (ptr.isEmpty()
-                        ? windowManager->getGameSettingString(
-                            "sNoWaitInCombat", "You cannot wait when enemies are nearby.")
-                        : windowManager->getGameSettingString(
-                            "sNoSleepCombat", "You cannot sleep with enemies nearby."))
-                    : "#{sNotifyMessage2}");
+                windowManager->messageBox(mRules.mCombatError ? mRules.mCombatError(!ptr.isEmpty()) : "#{sNotifyMessage2}");
 
             windowManager->popGuiMode();
             return;
         }
 
-        // Native sleeping requires a bed; the keyboard action only waits.
-        const bool canSleep = !ptr.isEmpty() || (!native && (restFlags & MWBase::World::Rest_CanSleep) != 0);
+        const bool canSleep = !ptr.isEmpty() || (!mRules.mRequireBed && (restFlags & MWBase::World::Rest_CanSleep) != 0);
         setCanRest(canSleep);
 
         if (mUntilHealedButton->getVisible())
@@ -193,8 +180,8 @@ namespace MWGui
 
     void WaitDialog::onUntilHealedButtonClicked(MyGUI::Widget* /*sender*/)
     {
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-            return; // Native sleep/wait has no automatic healing-duration action.
+        if (!mRules.mUntilHealed)
+            return;
         int autoHours = MWBase::Environment::get().getMechanicsManager()->getHoursToRest();
 
         startWaiting(autoHours);
@@ -220,7 +207,7 @@ namespace MWGui
         // FIXME: move this somewhere else?
         mInterruptAt = -1;
         MWWorld::Ptr player = world->getPlayerPtr();
-        if (world->getGameProfile() != ESM::GameProfile::Oblivion && mSleeping && player.getCell()->isExterior())
+        if (mRules.mAllowInterruption && mSleeping && player.getCell()->isExterior())
         {
             const ESM::RefId& regionstr = player.getCell()->getCell()->getRegion();
             if (!regionstr.empty())
@@ -257,11 +244,8 @@ namespace MWGui
 
     void WaitDialog::onHourSliderChangedPosition(MyGUI::ScrollBar* sender, size_t position)
     {
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
-        {
-            const auto l10n = MWBase::Environment::get().getL10nManager()->getContext("Interface");
-            mHourText->setCaption(l10n->formatMessage("RestHours", { "hours" }, { static_cast<int>(position + 1) }));
-        }
+        if (mRules.mHours)
+            mHourText->setCaption(mRules.mHours(static_cast<int>(position + 1)));
         else
             mHourText->setCaptionWithReplacing(MyGUI::utility::toString(position + 1) + " #{sRestMenu2}");
         mManualHours = static_cast<int>(position + 1);
@@ -284,9 +268,8 @@ namespace MWGui
     {
         mProgressBar.setProgress(cur, total);
         MWBase::World* const world = MWBase::Environment::get().getWorld();
-        if (world->restOblivionHour(mSleeping))
-            Log(Debug::Info) << "M13 native rest hour: sleeping=" << (mSleeping ? "true" : "false")
-                             << " completed=" << cur << " total=" << total;
+        if (mRules.mAdvanceHour)
+            mRules.mAdvanceHour(mSleeping, cur, total);
         else
         {
             MWBase::Environment::get().getMechanicsManager()->rest(1, mSleeping);
@@ -322,11 +305,11 @@ namespace MWGui
 
     void WaitDialog::setCanRest(bool canRest)
     {
-        if (MWBase::Environment::get().getWorld()->getGameProfile() == ESM::GameProfile::Oblivion)
+        if (!mRules.mUntilHealed)
         {
             mUntilHealedButton->setVisible(false);
-            mWaitButton->setCaptionWithReplacing(canRest ? "#{Interface:Rest}" : "#{Interface:Wait}");
-            mRestText->setCaptionWithReplacing(canRest ? "#{Interface:RestPrompt}" : "#{Interface:WaitPrompt}");
+            mWaitButton->setCaptionWithReplacing(canRest ? mRules.mSleepButton : mRules.mWaitButton);
+            mRestText->setCaptionWithReplacing(canRest ? mRules.mSleepPrompt : mRules.mWaitPrompt);
         }
         else
         {

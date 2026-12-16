@@ -27,6 +27,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         scene/oblivionanimatedreference.hpp
         world/contentsetup.cpp
         world/phases.cpp
+        mechanics/rest.cpp
         mechanics/recovery.cpp
         world/start.cpp
         world/start.hpp

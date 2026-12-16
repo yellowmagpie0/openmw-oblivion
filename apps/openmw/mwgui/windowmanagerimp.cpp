@@ -588,7 +588,7 @@ namespace MWGui
         mRuntime->mGuiModeStates[GM_Levelup] = GuiModeState(levelupDialog.get());
         mRuntime->mWindows.push_back(std::move(levelupDialog));
 
-        auto waitDialog = std::make_unique<WaitDialog>();
+        auto waitDialog = std::make_unique<WaitDialog>(mGameWindows.mRest);
         mRuntime->mWaitDialog = waitDialog.get();
         mRuntime->mWindows.push_back(std::move(waitDialog));
         mRuntime->mGuiModeStates[GM_Rest] = GuiModeState({ mRuntime->mWaitDialog->getProgressBar(), mRuntime->mWaitDialog });

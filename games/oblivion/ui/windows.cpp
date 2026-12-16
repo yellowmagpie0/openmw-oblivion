@@ -5,6 +5,8 @@
 #include "oblivionlockpick.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
+#include <components/debug/debuglog.hpp>
+#include <components/l10n/manager.hpp>
 #include <apps/openmw/mwgui/windowmanagerimp.hpp>
 #include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
@@ -32,6 +34,31 @@ namespace Oblivion
             return std::make_unique<MWGui::OblivionJournalWindow>();
         };
         ui.mBreath = [&world](const MWWorld::Ptr& ptr) { return world.getOblivionBreath(ptr); };
+        ui.mRest.mRequireBed = true;
+        ui.mRest.mAllowInterruption = false;
+        ui.mRest.mUntilHealed = false;
+        ui.mRest.mLocationError = [](bool underwater) -> std::string_view {
+            return underwater ? MWBase::Environment::get().getWindowManager()->getGameSettingString(
+                "sNoWaitUnderWater", "You cannot wait while underwater.") : "You cannot wait while falling.";
+        };
+        ui.mRest.mCombatError = [](bool bed) -> std::string_view {
+            const auto manager = MWBase::Environment::get().getWindowManager();
+            return bed ? manager->getGameSettingString("sNoSleepCombat", "You cannot sleep with enemies nearby.")
+                       : manager->getGameSettingString("sNoWaitInCombat", "You cannot wait when enemies are nearby.");
+        };
+        ui.mRest.mHours = [](int hours) -> std::string {
+            const auto l10n = MWBase::Environment::get().getL10nManager()->getContext("Interface");
+            return l10n->formatMessage("RestHours", { "hours" }, { hours });
+        };
+        ui.mRest.mSleepButton = "#{Interface:Rest}";
+        ui.mRest.mWaitButton = "#{Interface:Wait}";
+        ui.mRest.mSleepPrompt = "#{Interface:RestPrompt}";
+        ui.mRest.mWaitPrompt = "#{Interface:WaitPrompt}";
+        ui.mRest.mAdvanceHour = [&world](bool sleeping, int cur, int total) {
+            world.restOblivionHour(sleeping);
+            Log(Debug::Info) << "M13 native rest hour: sleeping=" << (sleeping ? "true" : "false")
+                             << " completed=" << cur << " total=" << total;
+        };
         ui.mLevelup.mMusic = triumphMusic;
         ui.mLevelup.mCoin = "textures/menus/icons/clutter/icongold.dds";
         ui.mLevelup.mMultiplier = "+";

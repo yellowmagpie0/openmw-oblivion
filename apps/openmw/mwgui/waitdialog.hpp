@@ -1,6 +1,7 @@
 #ifndef MWGUI_WAIT_DIALOG_H
 #define MWGUI_WAIT_DIALOG_H
 
+#include "restrules.hpp"
 #include "timeadvancer.hpp"
 #include "windowbase.hpp"
 #include <components/esm/refid.hpp>
@@ -25,7 +26,7 @@ namespace MWGui
     class WaitDialog : public WindowBase
     {
     public:
-        WaitDialog();
+        explicit WaitDialog(const RestRules& rules);
 
         void setPtr(const MWWorld::Ptr& ptr) override;
 
@@ -58,6 +59,7 @@ namespace MWGui
         MyGUI::Button* mCancelButton;
         MyGUI::ScrollBar* mHourSlider;
 
+        RestRules mRules;
         TimeAdvancer mTimeAdvancer;
         bool mSleeping;
         int mHours;
