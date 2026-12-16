@@ -134,3 +134,11 @@ Resume at spies04 ShrineLead (`02d7a9ae5eaa137ed34cee2e3ee9d67d7ca51ed5916d2fc7a
 Waited overnight for Jeanne, joined the Mages Guild and took the single glow dust sample from the basement. One hour in a guild bed advanced Bendu to level two (Strength 58, Endurance 60, Speed 45). The unmodified verify_azura_glow_dust.py --level-up passed on azura01 LeadReload, Offering, azura02 Loaded and the azura01 log, including unchanged crime state, key, charter, membership and removal of the placed sample.
 
 Resume at azura01 Offering (`5fee05cc8738eb4d293adcd3d77b328081386f5bdbe495adf936897148ec1677`). Follow the trail north from Lake Arrius to Azura.
+
+## Azura at dawn
+
+Travelled from Bruma to Lake Arrius, climbed to the shrine, used Voice of the Emperor after Mels refused and offered one glow dust at dawn. Selected Azura in the journal. Local mountain.py checked the level-two arrival and briefing, discovery count and well animation (azura02 Arrival, Briefed and log). No level-one refusal on this route.
+
+The joined offering verifier initially rejected the journey from Offering because progress changed from 4 to 5 between Ridge and HighRoad. Athletics rose from 34 to 35, the sole base change from Loaded to Arrival, with crime unchanged. The unmodified verifier passed from Arrival through Dawn, Accepted and azura03 AtShrine with the azura02 log, including all four lines, restored controls, tracking and mine access.
+
+Resume at azura02 Accepted (`ad12176ecb1fd4f2a41e9965cc442cc96cb57d136548bc5096c68ca88a8cbcd9`). Follow the marker to Gutted Mine.
