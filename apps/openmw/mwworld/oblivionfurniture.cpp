@@ -225,8 +225,8 @@ namespace MWWorld
 
     unsigned World::getOblivionPlayerSitting() const
     {
-        return mOblivionRuntimeState && mOblivionRuntimeState->mNativePlayerFurniture
-            ? mOblivionRuntimeState->mNativePlayerFurniture->mPhase : 0;
+        return mSnapshots.mActive && mSnapshots.mActive->mNativePlayerFurniture
+            ? mSnapshots.mActive->mNativePlayerFurniture->mPhase : 0;
     }
 
     std::shared_ptr<const OblivionFurnitureResources> World::chooseOblivionChairMarker(
@@ -241,7 +241,7 @@ namespace MWWorld
         std::uint32_t reserved = 0;
         if (getOblivionPlayerSitting() && actor != mPlayer->getPlayer())
         {
-            const auto& playerSeat = *mOblivionRuntimeState->mNativePlayerFurniture;
+            const auto& playerSeat = *mSnapshots.mActive->mNativePlayerFurniture;
             if (playerSeat.mReference == seat.mReference)
                 reserved |= 1u << playerSeat.mMarker;
         }
@@ -296,9 +296,9 @@ namespace MWWorld
         bool occupied = false;
         const auto resources = chooseOblivionChairMarker(furniture, actor, playerBase->mModel.getOriginal(), occupied);
         if (!resources) return false;
-        if (!mOblivionRuntimeState) mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>();
-        mOblivionRuntimeState->mVersion = ESM4::CurrentRuntimeStateVersion;
-        mOblivionRuntimeState->mNativePlayerFurniture = resources->mIdentity;
+        if (!mSnapshots.mActive) mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>();
+        mSnapshots.mActive->mVersion = ESM4::CurrentRuntimeStateVersion;
+        mSnapshots.mActive->mNativePlayerFurniture = resources->mIdentity;
         mOblivionFurnitureResources = std::move(resources);
         Log(Debug::Info) << "Native Player furniture: phase=2 ref=" << furniture.getCellRef().getFormKey().serialize();
         return true;
@@ -307,7 +307,7 @@ namespace MWWorld
     bool World::rotateOblivionFurnitureView(float yaw, bool absolute)
     {
         if (!getOblivionPlayerSitting()) return false;
-        auto& seat = *mOblivionRuntimeState->mNativePlayerFurniture;
+        auto& seat = *mSnapshots.mActive->mNativePlayerFurniture;
         seat.mLookYaw = std::remainder(absolute ? yaw - getPlayerPtr().getRefData().getPosition().rot[2]
                                                 : seat.mLookYaw + yaw, 2 * osg::PIf);
         mRendering->getCamera()->setNativeFurnitureYaw(-seat.mLookYaw);
@@ -317,7 +317,7 @@ namespace MWWorld
     bool World::requestOblivionFurnitureExit()
     {
         if (getOblivionPlayerSitting() != 3) return false;
-        auto& seat = *mOblivionRuntimeState->mNativePlayerFurniture;
+        auto& seat = *mSnapshots.mActive->mNativePlayerFurniture;
         seat.mPhase = 4; seat.mElapsed = 0;
         Log(Debug::Info) << "Native Player furniture: phase=4 ref=" << seat.mReference.serialize();
         return true;
@@ -327,7 +327,7 @@ namespace MWWorld
         bool interrupted)
     {
         if (actor != getPlayerPtr() || !getOblivionPlayerSitting()) return false;
-        auto& seat = *mOblivionRuntimeState->mNativePlayerFurniture;
+        auto& seat = *mSnapshots.mActive->mNativePlayerFurniture;
         const auto* placed = mStore.search<ESM4::Reference>(seat.mReference);
         const auto furniture = placed ? mWorldModel.getPtr(placed->mId) : Ptr();
         bool invalid = interrupted || actor.getClass().getCreatureStats(actor).isDead()
@@ -337,7 +337,7 @@ namespace MWWorld
             || seat.mScale != furniture.getCellRef().getScale();
         if (invalid)
         {
-            mOblivionRuntimeState->mNativePlayerFurniture.reset(); mOblivionFurnitureResources.reset();
+            mSnapshots.mActive->mNativePlayerFurniture.reset(); mOblivionFurnitureResources.reset();
             if (!interrupted) animation.setNativeSequenceLayersForViews({}, {});
             mRendering->getCamera()->setNativeFurnitureYaw(0);
             mPhysics->setActorMovementSuspended(actor, false);
@@ -376,7 +376,7 @@ namespace MWWorld
         mPlayer->consumeOblivionJumpRequest(); mPlayer->consumeOblivionCastRequest();
         if (finished)
         {
-            mOblivionRuntimeState->mNativePlayerFurniture.reset(); mOblivionFurnitureResources.reset();
+            mSnapshots.mActive->mNativePlayerFurniture.reset(); mOblivionFurnitureResources.reset();
             animation.setNativeSequenceLayersForViews({}, {});
             mRendering->getCamera()->setNativeFurnitureYaw(0);
             mPhysics->setActorMovementSuspended(actor, false);

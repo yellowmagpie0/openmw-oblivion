@@ -1031,7 +1031,7 @@ namespace MWWorld
             if (identity.expired() || getPlayerPtr() != actor) return dropped;
             if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull()) windows->inventoryUpdated(actor);
             if (identity.expired() || getPlayerPtr() != actor) return dropped;
-            if (mOblivionRuntimeState) mOblivionRuntimeState->mPlayer.mInventory = captureOblivionInventory(actor);
+            if (mSnapshots.mActive) mSnapshots.mActive->mPlayer.mInventory = captureOblivionInventory(actor);
             if (transferMiscScript)
                 mOblivionScriptManager->dispatchObjectEvent(dropped, "ondrop", actor);
             if (identity.expired() || getPlayerPtr() != actor) return dropped;

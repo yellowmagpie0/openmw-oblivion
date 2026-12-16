@@ -231,7 +231,23 @@ namespace MWWorld
         std::vector<int> mESMVersions; // the versions of esm files
         ESM::GameProfile mRequestedGameProfile;
         ESM::GameProfile mGameProfile = ESM::GameProfile::Auto;
-        std::unique_ptr<ESM4::RuntimeState> mOblivionRuntimeState;
+        struct PreparedOblivionServices;
+        // The load module supplies destruction along with the opaque service bundle.
+        using PreparedServicesPtr = std::unique_ptr<PreparedOblivionServices, void (*)(PreparedOblivionServices*)>;
+        // Exchange the staged snapshot and its prepared services together with the
+        // active snapshot. A rollback must never pair services with a different save.
+        struct RuntimeSnapshots
+        {
+            std::unique_ptr<ESM4::RuntimeState> mActive;
+            std::unique_ptr<ESM4::RuntimeState> mPending;
+            PreparedServicesPtr mPrepared{ nullptr, nullptr };
+
+            const ESM4::RuntimeState* incomingOrActive() const noexcept
+            {
+                return mPending ? mPending.get() : mActive.get();
+            }
+        };
+        RuntimeSnapshots mSnapshots;
         mutable std::unique_ptr<MWMechanics::OblivionSavedReferenceLookup> mOblivionReferenceLookup;
         std::unique_ptr<OblivionReferenceEffectIndex> mOblivionReferenceEffects;
         const ESM4::RuntimeReferenceState* findOblivionSavedReference(const ESM::FormKey& key) const;
@@ -274,8 +290,6 @@ namespace MWWorld
         MWRender::NativeIdleResourceCache& oblivionIdleResourceCache() const;
         std::shared_ptr<const OblivionGetUpResources> prepareOblivionGetUpResources(
             const ESM4::RuntimeState& state, const ESMStore* incoming = nullptr) const;
-        std::unique_ptr<ESM4::RuntimeState> mPendingOblivionRuntimeState;
-        struct PreparedOblivionServices;
         static std::optional<DoorState> savedDoorMotion(const ESMStore&, const ESM4::RuntimeReferenceState&);
         static std::optional<float> savedNativeLightUsageTime(const ESMStore&, const ESM4::RuntimeReferenceState&);
         static void validateNativeDropRelations(const ESM4::RuntimeState&, const ESMStore&,
@@ -283,7 +297,6 @@ namespace MWWorld
         static void validateOblivionSnapshotContent(const ESM4::RuntimeState&,
             const std::vector<std::pair<std::string, std::string>>& identities);
         static void discardDisabledNativeCombatTargets(ESM4::RuntimeState& state);
-        std::unique_ptr<PreparedOblivionServices> mPendingOblivionServices;
         bool mSharedDefinitionsPrepared = false;
         std::shared_ptr<const char> mOblivionRestoreIdentity = std::make_shared<const char>();
         std::uint64_t mOblivionClearGeneration = 0;
@@ -449,7 +462,7 @@ namespace MWWorld
             std::weak_ptr<const char> mIdentity;
             std::uint64_t mClearGeneration;
             std::unique_ptr<ESM4::RuntimeState> mState;
-            std::unique_ptr<PreparedOblivionServices> mServices;
+            PreparedServicesPtr mServices;
 
         public:
             PreparedOblivionSaveState(World& world, const ESM4::RuntimeState* sourceState,

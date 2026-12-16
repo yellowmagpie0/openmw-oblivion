@@ -259,7 +259,7 @@ namespace MWWorld
     {
         if (mGameProfile != ESM::GameProfile::Oblivion || !mOblivionCombat || actor.isEmpty()
             || actor.getType() != ESM::REC_NPC_4 || mUpdatingOblivionBoundEquipment
-            || mPendingOblivionRuntimeState)
+            || mSnapshots.mPending)
             return;
         // Initial cell insertion precedes Player placement. The first owner
         // may need a world snapshot. startNewGame retries loaded actors.
@@ -276,9 +276,9 @@ namespace MWWorld
         const auto grants = grantsFor(mStore, base, castPower || (activePower && !expirePower), &duration);
         if (castPower && (!duration || activePower)) return;
         std::vector<ESM4::RuntimeBoundAbility> owners;
-        if (mOblivionRuntimeState)
-            if (const auto found = mOblivionRuntimeState->mNativeBoundAbilities.find(key);
-                found != mOblivionRuntimeState->mNativeBoundAbilities.end()) owners = found->second;
+        if (mSnapshots.mActive)
+            if (const auto found = mSnapshots.mActive->mNativeBoundAbilities.find(key);
+                found != mSnapshots.mActive->mNativeBoundAbilities.end()) owners = found->second;
         const bool dead = life->mPhase == ESM4::ActorLifePhase::Dead;
         if (owners.empty() && (grants.empty() || dead)) return;
         struct Guard
@@ -313,7 +313,7 @@ namespace MWWorld
                 throw std::invalid_argument("bound equipment actor is absent from world capture");
             reference = &*it;
         }
-        auto& state = initial ? *initial : *mOblivionRuntimeState;
+        auto& state = initial ? *initial : *mSnapshots.mActive;
         auto abilities = state.mNativeBoundAbilities;
         if (update.mAbilities.empty()) abilities.erase(key);
         else abilities.insert_or_assign(key, std::move(update.mAbilities));
@@ -325,16 +325,16 @@ namespace MWWorld
         reference->mInventory.swap(update.mInventory);
         reference->mCustomState.swap(custom);
         state.mNativeBoundAbilities.swap(abilities);
-        if (initial) mOblivionRuntimeState.swap(initial);
+        if (initial) mSnapshots.mActive.swap(initial);
         MWClass::ESM4Npc::refreshNativeEquipment(actor);
         actor.getClass().getInventoryStore(actor).notifyPreparedEquipmentChange();
     }
 
     bool World::updateOblivionPlayerBoundSpells(const ESM::FormKey& cast, double elapsed)
     {
-        if (!mOblivionRuntimeState)
+        if (!mSnapshots.mActive)
             return false;
-        auto& state = *mOblivionRuntimeState;
+        auto& state = *mSnapshots.mActive;
         const auto key = state.mPlayer.mReference;
         auto& owners = state.mNativeBoundAbilities;
         auto active = owners.find(key);
@@ -399,12 +399,12 @@ namespace MWWorld
 
     void World::advanceOblivionBoundEquipment(double seconds)
     {
-        if (!mOblivionRuntimeState || !mOblivionCombat) return;
+        if (!mSnapshots.mActive || !mOblivionCombat) return;
         updateOblivionPlayerBoundSpells({}, seconds);
         std::vector<ESM::FormKey> remove;
-        for (const auto& [actor, abilities] : mOblivionRuntimeState->mNativeBoundAbilities)
+        for (const auto& [actor, abilities] : mSnapshots.mActive->mNativeBoundAbilities)
         {
-            if (actor == mOblivionRuntimeState->mPlayer.mReference)
+            if (actor == mSnapshots.mActive->mPlayer.mReference)
                 continue;
             if (const auto* life = mOblivionCombat->findActorLife(actor);
                 life && life->mPhase == ESM4::ActorLifePhase::Dead)
@@ -435,12 +435,12 @@ namespace MWWorld
             const auto* life = mOblivionCombat->findActorLife(key);
             const bool dead = life && life->mPhase == ESM4::ActorLifePhase::Dead;
             auto update = ESM4::prepareBoundEquipmentUpdate(
-                reference->mInventory, mOblivionRuntimeState->mNativeBoundAbilities.at(key),
+                reference->mInventory, mSnapshots.mActive->mNativeBoundAbilities.at(key),
                 grantsFor(mStore, reference->mBase), dead);
             reference->mInventory = std::move(update.mInventory);
             reference->mCustomState.erase(remainingKey);
-            if (update.mAbilities.empty()) mOblivionRuntimeState->mNativeBoundAbilities.erase(key);
-            else mOblivionRuntimeState->mNativeBoundAbilities.at(key) = std::move(update.mAbilities);
+            if (update.mAbilities.empty()) mSnapshots.mActive->mNativeBoundAbilities.erase(key);
+            else mSnapshots.mActive->mNativeBoundAbilities.at(key) = std::move(update.mAbilities);
         }
     }
 }

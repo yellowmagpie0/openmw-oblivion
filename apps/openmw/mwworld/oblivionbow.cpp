@@ -79,8 +79,8 @@ namespace MWWorld
                 << " attached=" << animation.hasOblivionHeldArrow();
             return false;
         }
-        if (!mOblivionRuntimeState) mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>();
-        const auto serial = mOblivionRuntimeState->mNextArrowProjectile;
+        if (!mSnapshots.mActive) mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>();
+        const auto serial = mSnapshots.mActive->mNextArrowProjectile;
         if (!serial || serial == std::numeric_limits<std::uint64_t>::max())
             throw std::runtime_error("native arrow projectile serial exhausted");
         auto release = mOblivionCombat->prepareBowRelease(*this, actor, draw);
@@ -130,7 +130,7 @@ namespace MWWorld
             arrow.mVelocity[i] = direction[i] * launch.mSpeed;
         }
         arrow.validate();
-        auto projectiles = mOblivionRuntimeState->mNativeArrowProjectiles;
+        auto projectiles = mSnapshots.mActive->mNativeArrowProjectiles;
         if (!projectiles.emplace(serial, arrow).second) throw std::logic_error("native arrow serial reused");
         auto& inventory = actor.getClass().getInventoryStore(actor);
         if (!mOblivionCombat->validateBowRelease(*release, inventory)
@@ -141,9 +141,9 @@ namespace MWWorld
         }
         // No callbacks or allocations between the resource transaction and
         // independent flight publication. A save in notification sees both.
-        mOblivionRuntimeState->mNativeArrowProjectiles.swap(projectiles);
-        mOblivionRuntimeState->mNextArrowProjectile = serial + 1;
-        mOblivionRuntimeState->mVersion = ESM4::CurrentRuntimeStateVersion;
+        mSnapshots.mActive->mNativeArrowProjectiles.swap(projectiles);
+        mSnapshots.mActive->mNextArrowProjectile = serial + 1;
+        mSnapshots.mActive->mVersion = ESM4::CurrentRuntimeStateVersion;
         animation.detachArrow();
         Log(Debug::Info) << (player ? "M15 Player arrow released: id=" : "M15 actor arrow released: id=")
             << serial << " draw=" << draw << (player ? std::string{} : " caster=" + caster.serialize())
@@ -158,9 +158,9 @@ namespace MWWorld
     {
         if (!std::isfinite(duration) || duration < 0)
             throw std::invalid_argument("native arrow frame requires finite nonnegative duration");
-        if (mGameProfile != ESM::GameProfile::Oblivion || !mOblivionRuntimeState || !mOblivionCombat
+        if (mGameProfile != ESM::GameProfile::Oblivion || !mSnapshots.mActive || !mOblivionCombat
             || !mPhysics || !mWorldScene || !mProjectileManager) return;
-        auto& projectiles = mOblivionRuntimeState->mNativeArrowProjectiles;
+        auto& projectiles = mSnapshots.mActive->mNativeArrowProjectiles;
         const auto active = [&](const ESM::FormKey& cell) {
             return std::any_of(mWorldScene->getActiveCells().begin(), mWorldScene->getActiveCells().end(),
                 [&](const auto* resident) { return resident->getCell()->isEsm4()
@@ -169,7 +169,7 @@ namespace MWWorld
         // Settled world items retain their own timer and identity. Pickup and
         // expiry delete that owner; neither path can regenerate the old flight.
         std::vector<ESM::FormKey> settled;
-        for (const auto& reference : mOblivionRuntimeState->mReferences)
+        for (const auto& reference : mSnapshots.mActive->mReferences)
             if (reference.mKey.isDynamic() && readRecoveredArrow(reference)) settled.push_back(reference.mKey);
         if (!settled.empty() && duration > 0)
         {
@@ -182,7 +182,7 @@ namespace MWWorld
             const auto lifetime = ESM4::buildArrowLifetimeSettings(settings);
             for (const auto& key : settled)
             {
-                auto& references = mOblivionRuntimeState->mReferences;
+                auto& references = mSnapshots.mActive->mReferences;
                 auto owner = std::find_if(references.begin(), references.end(),
                     [&](const auto& reference) { return reference.mKey == key; });
                 if (owner == references.end() || owner->mDeleted || !active(owner->mCell)) continue;
@@ -322,14 +322,14 @@ namespace MWWorld
                             std::vector<ESM4::RuntimeReferenceState> mBefore, mAfter;
                             decltype(it)* mIterator;
                         };
-                        Impact impact{this, mOblivionRuntimeState.get(), serial, it->second,
-                            mOblivionRuntimeState->mReferences, mOblivionRuntimeState->mReferences, &it};
+                        Impact impact{this, mSnapshots.mActive.get(), serial, it->second,
+                            mSnapshots.mActive->mReferences, mSnapshots.mActive->mReferences, &it};
                         impact.mAfter.push_back(recovery->reference());
                         std::sort(impact.mAfter.begin(), impact.mAfter.end(),
                             [](const auto& a, const auto& b) { return a.mKey < b.mKey; });
                         const auto valid = +[](void* context) noexcept {
                             const auto& data = *static_cast<Impact*>(context);
-                            if (data.mWorld->mOblivionRuntimeState.get() != data.mState
+                            if (data.mWorld->mSnapshots.mActive.get() != data.mState
                                 || data.mState->mReferences != data.mBefore) return false;
                             const auto entry = data.mState->mNativeArrowProjectiles.find(data.mSerial);
                             return entry != data.mState->mNativeArrowProjectiles.end() && entry->second == data.mArrow;

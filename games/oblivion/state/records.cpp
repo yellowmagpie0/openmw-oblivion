@@ -1,6 +1,6 @@
 #include "statemanager.hpp"
 
-#include <apps/openmw/mwworld/preparedworldservices.hpp>
+#include "preparedworldservices.hpp"
 #include <apps/openmw/mwworld/projectilemanager.hpp>
 #include <apps/openmw/mwworld/weather.hpp>
 #include <components/esm3/esmreader.hpp>
@@ -31,9 +31,9 @@ namespace MWWorld
         // checked immutable bindings; direct readers retain schema/content validation.
         validateOblivionSnapshotContent(*state, mOblivionContentIdentities);
         discardReplacedOblivionReferences(*state);
-        mPendingOblivionServices.reset();
+        mSnapshots.mPrepared.reset();
         mSharedDefinitionsPrepared = false;
-        mPendingOblivionRuntimeState = std::move(state);
+        mSnapshots.mPending = std::move(state);
     }
 
     std::function<bool()> World::prepareProjectiles(const std::vector<ESM::ProjectileState>& projectiles,

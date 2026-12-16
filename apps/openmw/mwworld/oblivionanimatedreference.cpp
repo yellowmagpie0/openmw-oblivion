@@ -205,9 +205,9 @@ namespace MWWorld
         if (mGameProfile != ESM::GameProfile::Oblivion || !mOblivionCombat || !mOblivionScriptManager) return;
         const auto steps = mPhysics->takeAnimatedReferenceContacts();
         if (steps.empty()) return; // No physics step is not a separation event.
-        if (!mOblivionRuntimeState)
-            mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
-        auto& previous = mOblivionRuntimeState->mNativeTrapContacts;
+        if (!mSnapshots.mActive)
+            mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        auto& previous = mSnapshots.mActive->mNativeTrapContacts;
         for (const auto& step : steps)
         {
             std::set<ESM4::RuntimeTrapContact> overlaps;

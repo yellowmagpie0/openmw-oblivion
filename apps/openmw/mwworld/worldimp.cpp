@@ -13,7 +13,7 @@
 #include <components/misc/strings/conversion.hpp>
 #include <components/misc/strings/format.hpp>
 #include "worldimp.hpp"
-#include "preparedworldservices.hpp"
+#include "equipmentnotifications.hpp"
 #include "oblivioninteraction.hpp"
 #include <components/esm4/weaponpoison.hpp>
 #include "oblivionnativeidle.hpp"
@@ -708,9 +708,9 @@ namespace MWWorld
         if (mPhysics)
             throw std::logic_error("World physics is already initialized");
         auto physics = std::make_unique<MWPhysics::PhysicsSystem>(mResourceSystem, rootNode, mGameProfile);
-        if (mGameProfile == ESM::GameProfile::Oblivion && mOblivionRuntimeState
-            && mOblivionRuntimeState->mNativePhysicalBlendTimeCache)
-            physics->restoreNativeBlendTimeCache(*mOblivionRuntimeState->mNativePhysicalBlendTimeCache);
+        if (mGameProfile == ESM::GameProfile::Oblivion && mSnapshots.mActive
+            && mSnapshots.mActive->mNativePhysicalBlendTimeCache)
+            physics->restoreNativeBlendTimeCache(*mSnapshots.mActive->mNativePhysicalBlendTimeCache);
         mPhysics = std::move(physics);
         return *mPhysics;
     }
@@ -1110,7 +1110,7 @@ namespace MWWorld
         mPlayerTraveling = false;
         mPlayerInJail = false;
         mIdsRebuilt = false;
-        mOblivionRuntimeState.reset();
+        mSnapshots.mActive.reset();
         mOblivionReferenceEffects.reset();
         mOblivionLooseWeaponStates.reset();
         mOblivionAnimatedReferenceStates.reset();
@@ -1118,8 +1118,8 @@ namespace MWWorld
         mOblivionGetUpResources.reset();
         mOblivionGetUpLoads.reset();
         mOblivionIdleResourceCache.reset();
-        mPendingOblivionRuntimeState.reset();
-        mPendingOblivionServices.reset();
+        mSnapshots.mPending.reset();
+        mSnapshots.mPrepared.reset();
         mSharedDefinitionsPrepared = false;
         if (preparedPathgrids)
             preparedPathgrids->commit();
@@ -1220,9 +1220,9 @@ namespace MWWorld
 
     std::optional<ESM4::ActorDrawState> World::oblivionSavedActorDrawState(const Ptr& actor) const
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !mOblivionRuntimeState)
+        if (mGameProfile != ESM::GameProfile::Oblivion || !mSnapshots.mActive)
             return std::nullopt;
-        return savedActorDrawState(mStore, actor, *mOblivionRuntimeState);
+        return savedActorDrawState(mStore, actor, *mSnapshots.mActive);
     }
 
     bool World::restoreOblivionActorDrawState(const Ptr& actor) const
@@ -1252,12 +1252,12 @@ namespace MWWorld
         if (base.isNull())
             return nullptr;
         const auto key = actor.getCellRef().getFormKey();
-        const ESM4::RuntimeState* snapshot = mOblivionRuntimeState.get();
-        if (mPendingOblivionRuntimeState)
-            for (const auto& reference : mPendingOblivionRuntimeState->mReferences)
+        const ESM4::RuntimeState* snapshot = mSnapshots.mActive.get();
+        if (mSnapshots.mPending)
+            for (const auto& reference : mSnapshots.mPending->mReferences)
                 if (reference.mKey == key && reference.mCustomState.contains("native.levelled_actor.level"))
                 {
-                    snapshot = mPendingOblivionRuntimeState.get();
+                    snapshot = mSnapshots.mPending.get();
                     break;
                 }
         if (!snapshot) return nullptr;
@@ -1371,8 +1371,8 @@ namespace MWWorld
             // Hotkeys have no shared-store field. Join the existing Player
             // assignment once per base, just as full world capture does.
             std::map<ESM::FormKey, std::int8_t> previousHotkeys;
-            if (player && mOblivionRuntimeState)
-                for (const auto& item : mOblivionRuntimeState->mPlayer.mInventory)
+            if (player && mSnapshots.mActive)
+                for (const auto& item : mSnapshots.mActive->mPlayer.mInventory)
                     if (item.mHotkey >= 0)
                         previousHotkeys.emplace(item.mBase, item.mHotkey);
             const ESM::FormKeyResolver inventoryResolver(mContentFiles);
@@ -1550,10 +1550,10 @@ namespace MWWorld
         {
             // A retained save may be inspected without starting a scene/physics
             // subsystem. Its global clock still belongs to the saved authority.
-            if (mOblivionRuntimeState)
+            if (mSnapshots.mActive)
             {
-                state.mNativePhysicalBlendTimeCache = mOblivionRuntimeState->mNativePhysicalBlendTimeCache;
-                state.mNativeMovement = mOblivionRuntimeState->mNativeMovement;
+                state.mNativePhysicalBlendTimeCache = mSnapshots.mActive->mNativePhysicalBlendTimeCache;
+                state.mNativeMovement = mSnapshots.mActive->mNativeMovement;
             }
             return;
         }
@@ -1862,28 +1862,28 @@ namespace MWWorld
     ESM4::RuntimeState World::captureOblivionRuntimeState() const
     {
         ESM4::RuntimeState state;
-        if (mOblivionRuntimeState)
+        if (mSnapshots.mActive)
         {
-            state.mPlayerScriptedAbilities = mOblivionRuntimeState->mPlayerScriptedAbilities;
-            state.mPlayerSpellOverrides = mOblivionRuntimeState->mPlayerSpellOverrides;
-            state.mQuestBookFlags = mOblivionRuntimeState->mQuestBookFlags;
-            state.mCellPublicFlags = mOblivionRuntimeState->mCellPublicFlags;
-            state.mCellOwners = mOblivionRuntimeState->mCellOwners;
-            state.mPendingInteriorResets = mOblivionRuntimeState->mPendingInteriorResets;
-            state.mIgnoreFriendlyHits = mOblivionRuntimeState->mIgnoreFriendlyHits;
-            state.mPlayer.mAwardedSkillBooks = mOblivionRuntimeState->mPlayer.mAwardedSkillBooks;
-            state.mDispositionModifiers = mOblivionRuntimeState->mDispositionModifiers;
-            state.mFactionReactions = mOblivionRuntimeState->mFactionReactions;
-            state.mPlayerFactionFlags = mOblivionRuntimeState->mPlayerFactionFlags;
-            state.mNativePlayerFurniture = mOblivionRuntimeState->mNativePlayerFurniture;
-            state.mNativeBoundAbilities = mOblivionRuntimeState->mNativeBoundAbilities;
-            state.mNativeTrapContacts = mOblivionRuntimeState->mNativeTrapContacts;
-            state.mNativeMagicProjectiles = mOblivionRuntimeState->mNativeMagicProjectiles;
-            state.mNextMagicProjectile = mOblivionRuntimeState->mNextMagicProjectile;
-            state.mNativeArrowProjectiles = mOblivionRuntimeState->mNativeArrowProjectiles;
-            state.mNextArrowProjectile = mOblivionRuntimeState->mNextArrowProjectile;
-            state.mFriendHitCounters = mOblivionRuntimeState->mFriendHitCounters;
-            state.mCombatControllers = mOblivionRuntimeState->mCombatControllers;
+            state.mPlayerScriptedAbilities = mSnapshots.mActive->mPlayerScriptedAbilities;
+            state.mPlayerSpellOverrides = mSnapshots.mActive->mPlayerSpellOverrides;
+            state.mQuestBookFlags = mSnapshots.mActive->mQuestBookFlags;
+            state.mCellPublicFlags = mSnapshots.mActive->mCellPublicFlags;
+            state.mCellOwners = mSnapshots.mActive->mCellOwners;
+            state.mPendingInteriorResets = mSnapshots.mActive->mPendingInteriorResets;
+            state.mIgnoreFriendlyHits = mSnapshots.mActive->mIgnoreFriendlyHits;
+            state.mPlayer.mAwardedSkillBooks = mSnapshots.mActive->mPlayer.mAwardedSkillBooks;
+            state.mDispositionModifiers = mSnapshots.mActive->mDispositionModifiers;
+            state.mFactionReactions = mSnapshots.mActive->mFactionReactions;
+            state.mPlayerFactionFlags = mSnapshots.mActive->mPlayerFactionFlags;
+            state.mNativePlayerFurniture = mSnapshots.mActive->mNativePlayerFurniture;
+            state.mNativeBoundAbilities = mSnapshots.mActive->mNativeBoundAbilities;
+            state.mNativeTrapContacts = mSnapshots.mActive->mNativeTrapContacts;
+            state.mNativeMagicProjectiles = mSnapshots.mActive->mNativeMagicProjectiles;
+            state.mNextMagicProjectile = mSnapshots.mActive->mNextMagicProjectile;
+            state.mNativeArrowProjectiles = mSnapshots.mActive->mNativeArrowProjectiles;
+            state.mNextArrowProjectile = mSnapshots.mActive->mNextArrowProjectile;
+            state.mFriendHitCounters = mSnapshots.mActive->mFriendHitCounters;
+            state.mCombatControllers = mSnapshots.mActive->mCombatControllers;
         }
         state.mNextDynamicSerial = mNextOblivionDynamicSerial;
         for (const auto& [plugin, fingerprint] : mOblivionContentIdentities)
@@ -2008,8 +2008,8 @@ namespace MWWorld
         }
 
         std::map<ESM::FormKey, const ESM4::RuntimeReferenceState*> previousReferences;
-        if (mOblivionRuntimeState)
-            for (const ESM4::RuntimeReferenceState& reference : mOblivionRuntimeState->mReferences)
+        if (mSnapshots.mActive)
+            for (const ESM4::RuntimeReferenceState& reference : mSnapshots.mActive->mReferences)
                 previousReferences.emplace(reference.mKey, &reference);
 
 
@@ -2050,12 +2050,12 @@ namespace MWWorld
         }
         // Runtime-created forms may not have a projected MWClass yet. Keep their native state alive so later profile
         // slices can instantiate them without losing identity or allocation order in intervening saves.
-        if (mOblivionRuntimeState)
+        if (mSnapshots.mActive)
         {
             std::set<ESM::FormKey> captured;
             for (const ESM4::RuntimeReferenceState& reference : state.mReferences)
                 captured.insert(reference.mKey);
-            for (const ESM4::RuntimeReferenceState& reference : mOblivionRuntimeState->mReferences)
+            for (const ESM4::RuntimeReferenceState& reference : mSnapshots.mActive->mReferences)
                 if ((reference.mKey.isDynamic() || reference.mCustomState.contains(mapMarkerRevealKey)
                         || reference.mCustomState.contains("native.fire.spell")
                         || !readOblivionCharms(reference).empty()
@@ -2077,8 +2077,8 @@ namespace MWWorld
             mOblivionScriptManager->capture(state);
         if (mOblivionAi)
             mOblivionAi->capture(state);
-        if (mOblivionRuntimeState)
-            for (const auto& [name, value] : mOblivionRuntimeState->mPlayer.mActorValues)
+        if (mSnapshots.mActive)
+            for (const auto& [name, value] : mSnapshots.mActive->mPlayer.mActorValues)
                 state.mPlayer.mActorValues.try_emplace(name, value);
         state.mPlayer.mActorValues.try_emplace(std::string(ESM4::PlayerMurdererKey), 0.0);
         if (mOblivionCombat)
@@ -2182,8 +2182,8 @@ namespace MWWorld
             || !mOblivionCombat->findActorValues(ESM::FormKey::dynamic("player", 1)))
             return false;
         const auto owned = mOblivionCombat->playerReputation();
-        const auto reputation = owned ? *owned : legacyPlayerReputation(getPlayerPtr(), mOblivionRuntimeState.get());
-        auto legacy = mOblivionRuntimeState ? mOblivionRuntimeState->mPlayer.mActorValues : decltype(ESM4::RuntimePlayerState::mActorValues){};
+        const auto reputation = owned ? *owned : legacyPlayerReputation(getPlayerPtr(), mSnapshots.mActive.get());
+        auto legacy = mSnapshots.mActive ? mSnapshots.mActive->mPlayer.mActorValues : decltype(ESM4::RuntimePlayerState::mActorValues){};
         if (const auto found = legacy.find("infamy"); found != legacy.end())
         {
             legacy.try_emplace("legacy.infamy", found->second);
@@ -2192,8 +2192,8 @@ namespace MWWorld
         const auto updated = ESM4::modifyPlayerInfamy(reputation, delta);
         mOblivionCombat->publishPlayerReputation(*mPlayer, updated,
             resolveOblivionPlayerDynamicBaseSettings(mStore));
-        if (mOblivionRuntimeState)
-            mOblivionRuntimeState->mPlayer.mActorValues.swap(legacy);
+        if (mSnapshots.mActive)
+            mSnapshots.mActive->mPlayer.mActorValues.swap(legacy);
         notifyReputationChange("Infamy", reputation.mInfamy, updated.mInfamy);
         return true;
     }
@@ -2204,8 +2204,8 @@ namespace MWWorld
             || !mOblivionCombat->findActorValues(ESM::FormKey::dynamic("player", 1)))
             return false;
         const auto owned = mOblivionCombat->playerReputation();
-        const auto reputation = owned ? *owned : legacyPlayerReputation(getPlayerPtr(), mOblivionRuntimeState.get());
-        auto legacy = mOblivionRuntimeState ? mOblivionRuntimeState->mPlayer.mActorValues : decltype(ESM4::RuntimePlayerState::mActorValues){};
+        const auto reputation = owned ? *owned : legacyPlayerReputation(getPlayerPtr(), mSnapshots.mActive.get());
+        auto legacy = mSnapshots.mActive ? mSnapshots.mActive->mPlayer.mActorValues : decltype(ESM4::RuntimePlayerState::mActorValues){};
         if (const auto found = legacy.find("infamy"); found != legacy.end())
         {
             legacy.try_emplace("legacy.infamy", found->second);
@@ -2214,8 +2214,8 @@ namespace MWWorld
         const auto updated = ESM4::modifyPlayerFame(reputation, delta);
         mOblivionCombat->publishPlayerReputation(*mPlayer, updated,
             resolveOblivionPlayerDynamicBaseSettings(mStore));
-        if (mOblivionRuntimeState)
-            mOblivionRuntimeState->mPlayer.mActorValues.swap(legacy);
+        if (mSnapshots.mActive)
+            mSnapshots.mActive->mPlayer.mActorValues.swap(legacy);
         notifyReputationChange("Fame", reputation.mFame, updated.mFame);
         return true;
     }
@@ -2228,10 +2228,10 @@ namespace MWWorld
         if (actor != getPlayerPtr())
             throw std::invalid_argument("native nonplayer Fame has no writable reference counter");
         const auto owned = mOblivionCombat->playerReputation();
-        auto reputation = owned ? *owned : legacyPlayerReputation(actor, mOblivionRuntimeState.get());
+        auto reputation = owned ? *owned : legacyPlayerReputation(actor, mSnapshots.mActive.get());
         const auto oldFame = reputation.mFame;
         reputation.mFame = amount;
-        auto legacy = mOblivionRuntimeState ? mOblivionRuntimeState->mPlayer.mActorValues : decltype(ESM4::RuntimePlayerState::mActorValues){};
+        auto legacy = mSnapshots.mActive ? mSnapshots.mActive->mPlayer.mActorValues : decltype(ESM4::RuntimePlayerState::mActorValues){};
         if (const auto found = legacy.find("infamy"); found != legacy.end())
         {
             legacy.try_emplace("legacy.infamy", found->second);
@@ -2239,8 +2239,8 @@ namespace MWWorld
         }
         mOblivionCombat->publishPlayerReputation(*mPlayer, reputation,
             resolveOblivionPlayerDynamicBaseSettings(mStore));
-        if (mOblivionRuntimeState)
-            mOblivionRuntimeState->mPlayer.mActorValues.swap(legacy);
+        if (mSnapshots.mActive)
+            mSnapshots.mActive->mPlayer.mActorValues.swap(legacy);
         notifyReputationChange("Fame", oldFame, reputation.mFame);
         return true;
     }
@@ -2289,11 +2289,11 @@ namespace MWWorld
         else
         {
             const ESM4::RuntimeReferenceState* saved = nullptr;
-            if (mOblivionRuntimeState)
+            if (mSnapshots.mActive)
             {
-                const auto reference = std::find_if(mOblivionRuntimeState->mReferences.begin(),
-                    mOblivionRuntimeState->mReferences.end(), [&](const auto& ref) { return ref.mKey == key; });
-                if (reference != mOblivionRuntimeState->mReferences.end())
+                const auto reference = std::find_if(mSnapshots.mActive->mReferences.begin(),
+                    mSnapshots.mActive->mReferences.end(), [&](const auto& ref) { return ref.mKey == key; });
+                if (reference != mSnapshots.mActive->mReferences.end())
                     saved = &*reference;
             }
             if (saved)
@@ -2323,10 +2323,10 @@ namespace MWWorld
 
     const ESM4::RuntimeReferenceState* World::findOblivionSavedReference(const ESM::FormKey& key) const
     {
-        if (!mOblivionRuntimeState) return nullptr;
+        if (!mSnapshots.mActive) return nullptr;
         if (!mOblivionReferenceLookup)
             mOblivionReferenceLookup = std::make_unique<MWMechanics::OblivionSavedReferenceLookup>();
-        return mOblivionReferenceLookup->find(mOblivionRuntimeState->mReferences, key);
+        return mOblivionReferenceLookup->find(mSnapshots.mActive->mReferences, key);
     }
 
     ESM4::RuntimeReferenceState* World::findOblivionSavedReference(const ESM::FormKey& key)
@@ -2514,15 +2514,15 @@ namespace MWWorld
         const auto factionReaction = sameReaction ? sameReaction : otherReaction == 10000 ? 0 : otherReaction;
         const auto rank = sameReaction ? sameRank : otherReaction == 10000 ? -1 : otherRank;
         std::int32_t modifier = 0;
-        if (mOblivionRuntimeState)
-            if (const auto found = mOblivionRuntimeState->mDispositionModifiers.find({source, destination});
-                found != mOblivionRuntimeState->mDispositionModifiers.end()) modifier = found->second;
+        if (mSnapshots.mActive)
+            if (const auto found = mSnapshots.mActive->mDispositionModifiers.find({source, destination});
+                found != mSnapshots.mActive->mDispositionModifiers.end()) modifier = found->second;
         std::vector<const ESM4::GameSetting*> settings;
         std::set<ESM::FormId> seen;
         for (const auto& record : mStore.get<ESM4::GameSetting>())
             if (seen.insert(record.mId).second)
                 settings.push_back(mStore.get<ESM4::GameSetting>().search(record.mId));
-        const auto charm = mOblivionRuntimeState ? oblivionCharmModifier(*mOblivionRuntimeState, source, destination) : 0;
+        const auto charm = mSnapshots.mActive ? oblivionCharmModifier(*mSnapshots.mActive, source, destination) : 0;
         const auto totalModifier = std::clamp<std::int64_t>(std::int64_t(modifierOverride.value_or(modifier)) + charm,
             std::numeric_limits<std::int32_t>::min(), std::numeric_limits<std::int32_t>::max());
         const ESM4::DispositionInput input{integerValue(source, 6), integerValue(destination, 6), integerValue(source, 36),
@@ -2542,7 +2542,7 @@ namespace MWWorld
             const auto base = getOblivionReferenceBaseKey(key);
             if (!base || (!mStore.search<ESM4::Npc>(*base) && !mStore.search<ESM4::Creature>(*base))) return false;
         }
-        return mOblivionRuntimeState && mOblivionRuntimeState->mCombatControllers.contains(key);
+        return mSnapshots.mActive && mSnapshots.mActive->mCombatControllers.contains(key);
     }
 
     std::optional<bool> World::hasOblivionCombatController(const ESM::FormKey& actor) const
@@ -2561,14 +2561,14 @@ namespace MWWorld
         if (!hasOblivionCombatController(owner).value_or(false)) return false;
         const auto base = getOblivionReferenceBaseKey(other);
         if (!base || (!mStore.search<ESM4::Npc>(*base) && !mStore.search<ESM4::Creature>(*base))) return false;
-        const auto& entries = mOblivionRuntimeState->mCombatControllers.at(owner);
+        const auto& entries = mSnapshots.mActive->mCombatControllers.at(owner);
         return std::ranges::any_of(entries, [&](const auto& entry) { return entry.mTarget == other; });
     }
 
     std::optional<ESM::FormKey> World::getOblivionCombatTarget(const ESM::FormKey& actor) const
     {
         if (!hasOblivionCombatController(actor).value_or(false)) return std::nullopt;
-        const auto& entries = mOblivionRuntimeState->mCombatControllers.at(ESM4::runtimeReferenceKey(actor));
+        const auto& entries = mSnapshots.mActive->mCombatControllers.at(ESM4::runtimeReferenceKey(actor));
         return entries.empty() ? ESM::FormKey{} : entries.front().mTarget;
     }
 
@@ -2599,7 +2599,7 @@ namespace MWWorld
         const bool player = actor == getPlayerPtr();
         const bool current = hasOblivionCombatController(owner).value_or(false);
         ESM4::CombatControllerTargets targets(current
-                ? mOblivionRuntimeState->mCombatControllers.at(owner) : std::vector<ESM4::CombatControllerTarget>{});
+                ? mSnapshots.mActive->mCombatControllers.at(owner) : std::vector<ESM4::CombatControllerTarget>{});
         const auto priority = targets.nextScriptPriority();
         const bool existing = targets.contains(target);
         bool admitted = owner != target;
@@ -2665,9 +2665,9 @@ namespace MWWorld
         // A new forced entry is marked 1, so the native default-priority branch
         // skips its single-target rewrite. Existing fronts supply the override.
         if (priority) targets.applyScriptPriority(target, *priority);
-        auto initial = mOblivionRuntimeState ? nullptr
+        auto initial = mSnapshots.mActive ? nullptr
             : std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
-        auto controllers = mOblivionRuntimeState ? mOblivionRuntimeState->mCombatControllers : initial->mCombatControllers;
+        auto controllers = mSnapshots.mActive ? mSnapshots.mActive->mCombatControllers : initial->mCombatControllers;
         if (!controllers.contains(owner) && controllers.size() >= 1'000'000)
             throw std::length_error("native combat-controller owner limit exceeded");
         controllers.insert_or_assign(owner,
@@ -2688,8 +2688,8 @@ namespace MWWorld
             mOblivionCombat->drawNativeRandom();
             mOblivionCombat->drawNativeRandom();
         }
-        if (initial) mOblivionRuntimeState.swap(initial);
-        mOblivionRuntimeState->mCombatControllers.swap(controllers);
+        if (initial) mSnapshots.mActive.swap(initial);
+        mSnapshots.mActive->mCombatControllers.swap(controllers);
         if (!current && admitted && !player)
         {
             updateOblivionBoundEquipment(actor, true);
@@ -2711,12 +2711,12 @@ namespace MWWorld
         if (!hasOblivionCombatController(key).value_or(false)) return true;
         const auto* life = mOblivionCombat->findActorLife(key);
         if (!life) throw std::invalid_argument("native StopCombat requires initialized life authority");
-        auto controllers = mOblivionRuntimeState->mCombatControllers;
+        auto controllers = mSnapshots.mActive->mCombatControllers;
         if (life->mPhase == ESM4::ActorLifePhase::Alive) controllers.erase(key);
         else controllers.at(key).clear(); // Direct native stop retains a nonliving actor's empty baseC.
         mOblivionCombat->stopCombat(key);
         mOblivionCombat->cancelActorActions(key);
-        mOblivionRuntimeState->mCombatControllers.swap(controllers);
+        mSnapshots.mActive->mCombatControllers.swap(controllers);
         return true;
     }
 
@@ -2730,8 +2730,8 @@ namespace MWWorld
             : ESM4::runtimeReferenceKey(actor.getCellRef().getFormKey());
         if (!mOblivionCombat->findActorValues(subject) || !mOblivionCombat->findActorLife(subject))
             throw std::invalid_argument("native combat alarm stop requires initialized actor");
-        if (!mOblivionRuntimeState) return true;
-        auto controllers = mOblivionRuntimeState->mCombatControllers;
+        if (!mSnapshots.mActive) return true;
+        auto controllers = mSnapshots.mActive->mCombatControllers;
         std::vector<ESM::FormKey> cancelled, stopped;
         // Original501D80 ->675D50 visits all process lists. Active actors
         // receive a target-specific stop; Low actors reset their base package.
@@ -2761,7 +2761,7 @@ namespace MWWorld
         }
         // All preparation precedes publication. Released projectiles retain
         // their independent flight ownership when the caster stops combat.
-        mOblivionRuntimeState->mCombatControllers.swap(controllers);
+        mSnapshots.mActive->mCombatControllers.swap(controllers);
         for (const auto& owner : cancelled)
         {
             mOblivionCombat->cancelActorActions(owner);
@@ -2785,9 +2785,9 @@ namespace MWWorld
         }
         // The native getter does not allocate an absent extra or materialize
         // a process. It returns the first matching uint16 entry, even zero.
-        if (mOblivionRuntimeState)
-            if (const auto found = mOblivionRuntimeState->mFriendHitCounters.find(owner);
-                found != mOblivionRuntimeState->mFriendHitCounters.end())
+        if (mSnapshots.mActive)
+            if (const auto found = mSnapshots.mActive->mFriendHitCounters.find(owner);
+                found != mSnapshots.mActive->mFriendHitCounters.end())
                 for (const auto& entry : found->second)
                     if (entry.mTarget == other) return entry.mCount;
         return 0;
@@ -2798,9 +2798,9 @@ namespace MWWorld
         std::vector<ESM4::ActorFaction> result;
         if (mGameProfile != ESM::GameProfile::Oblivion) return result;
         const std::vector<ESM4::RuntimeActorFaction>* factions = nullptr;
-        if (mPendingOblivionRuntimeState)
+        if (mSnapshots.mPending)
         {
-            const auto& bases = mPendingOblivionRuntimeState->mNativeActorBases;
+            const auto& bases = mSnapshots.mPending->mNativeActorBases;
             const auto found = std::ranges::find(bases, base, &ESM4::RuntimeActorBaseOverride::mBase);
             if (found != bases.end() && found->mFactions) factions = &*found->mFactions;
         }
@@ -2885,8 +2885,8 @@ namespace MWWorld
         std::vector<ESM4::RuntimeActorFaction> replacement;
         for (const auto& entry : entries)
             replacement.push_back({resolver.toFormKey(ESM::FormId::fromUint32(entry.faction)), entry.rank});
-        if (mOblivionRuntimeState)
-            for (auto& reference : mOblivionRuntimeState->mReferences)
+        if (mSnapshots.mActive)
+            for (auto& reference : mSnapshots.mActive->mReferences)
                 if (reference.mKey == ESM4::runtimeReferenceKey(actor)
                     && reference.mCustomState.contains("native.spawn.factions"))
                 {
@@ -2903,9 +2903,9 @@ namespace MWWorld
         if (mGameProfile != ESM::GameProfile::Oblivion) return std::nullopt;
         // During load, absent incoming flags must fall back to content rather
         // than leaking a flag from the outgoing simulation.
-        if (mPendingOblivionRuntimeState)
+        if (mSnapshots.mPending)
         {
-            const auto& bases = mPendingOblivionRuntimeState->mNativeActorBases;
+            const auto& bases = mSnapshots.mPending->mNativeActorBases;
             const auto found = std::ranges::find(bases, base, &ESM4::RuntimeActorBaseOverride::mBase);
             return found == bases.end() ? std::nullopt : found->mEssential;
         }
@@ -2947,9 +2947,9 @@ namespace MWWorld
         const auto* target = mStore.get<ESM4::Faction>().searchStatic(to);
         if (!source || !target || ((source->mFlags | target->mFlags) & ESM4::Rec_Deleted))
             return std::nullopt;
-        if (mOblivionRuntimeState)
-            if (const auto found = mOblivionRuntimeState->mFactionReactions.find({from, to});
-                found != mOblivionRuntimeState->mFactionReactions.end()) return found->second;
+        if (mSnapshots.mActive)
+            if (const auto found = mSnapshots.mActive->mFactionReactions.find({from, to});
+                found != mSnapshots.mActive->mFactionReactions.end()) return found->second;
         const auto relationship = std::ranges::find(source->mRelationships, to, &ESM4::FactionRelationship::mFaction);
         return relationship == source->mRelationships.end() ? 0 : relationship->mModifier;
     }
@@ -2958,13 +2958,13 @@ namespace MWWorld
         const ESM::FormKey& from, const ESM::FormKey& to, std::int32_t value)
     {
         if (!getOblivionFactionReaction(from, to)) return false;
-        if (mOblivionRuntimeState && !mOblivionRuntimeState->mFactionReactions.contains({from, to})
-            && mOblivionRuntimeState->mFactionReactions.size() >= 1'000'000)
+        if (mSnapshots.mActive && !mSnapshots.mActive->mFactionReactions.contains({from, to})
+            && mSnapshots.mActive->mFactionReactions.size() >= 1'000'000)
             throw std::length_error("Native faction reaction map exceeds the collection limit");
         auto prepared = std::make_unique<ESM4::RuntimeState>(
-            mOblivionRuntimeState ? *mOblivionRuntimeState : captureOblivionRuntimeState());
+            mSnapshots.mActive ? *mSnapshots.mActive : captureOblivionRuntimeState());
         prepared->mFactionReactions.insert_or_assign({from, to}, value);
-        mOblivionRuntimeState.swap(prepared);
+        mSnapshots.mActive.swap(prepared);
         return true;
     }
 
@@ -2994,9 +2994,9 @@ namespace MWWorld
             if (!mOblivionCombat->findActorValues(key)) return std::nullopt;
         }
         std::optional<std::int32_t> prior;
-        if (mOblivionRuntimeState)
-            if (const auto found = mOblivionRuntimeState->mDispositionModifiers.find({source, destination});
-                found != mOblivionRuntimeState->mDispositionModifiers.end()) prior = found->second;
+        if (mSnapshots.mActive)
+            if (const auto found = mSnapshots.mActive->mDispositionModifiers.find({source, destination});
+                found != mSnapshots.mActive->mDispositionModifiers.end()) prior = found->second;
         // Missing entry creation does not clamp against the derived score.
         // Existing entries use the direct query, never the script frame cache.
         const auto current = prior ? getOblivionDisposition(source, destination) : std::optional<std::int32_t>(0);
@@ -3010,21 +3010,21 @@ namespace MWWorld
         if (prior)
         {
             // Prepare the cache before publishing the nonthrowing scalar update.
-            auto& entry = mOblivionRuntimeState->mDispositionModifiers.at({source, destination});
+            auto& entry = mSnapshots.mActive->mDispositionModifiers.at({source, destination});
             if (scriptResult && !cached) mOblivionCombat->cacheScriptDisposition(source, destination, result);
             entry = modifier;
             return result;
         }
         // RuntimeState's wire format bounds every collection at one million.
-        if (mOblivionRuntimeState && mOblivionRuntimeState->mDispositionModifiers.size() >= 1'000'000)
+        if (mSnapshots.mActive && mSnapshots.mActive->mDispositionModifiers.size() >= 1'000'000)
             throw std::length_error("native disposition modifier map exceeds the runtime collection limit");
         auto prepared = std::make_unique<ESM4::RuntimeState>(
-            mOblivionRuntimeState ? *mOblivionRuntimeState : captureOblivionRuntimeState());
+            mSnapshots.mActive ? *mSnapshots.mActive : captureOblivionRuntimeState());
         prepared->mDispositionModifiers.insert_or_assign({source, destination}, modifier);
         // Allocate the new cache pair before the no-throw authority swap.
         // A failed preparation cannot publish only part of the command.
         if (scriptResult && !cached) mOblivionCombat->cacheScriptDisposition(source, destination, result);
-        mOblivionRuntimeState.swap(prepared);
+        mSnapshots.mActive.swap(prepared);
         return result;
     }
 
@@ -3055,9 +3055,9 @@ namespace MWWorld
         const auto key = ESM4::runtimeReferenceKey(reference);
         if (key.isNull())
             return std::nullopt;
-        if (mOblivionRuntimeState)
-            if (const auto found = mOblivionRuntimeState->mIgnoreFriendlyHits.find(key);
-                found != mOblivionRuntimeState->mIgnoreFriendlyHits.end())
+        if (mSnapshots.mActive)
+            if (const auto found = mSnapshots.mActive->mIgnoreFriendlyHits.find(key);
+                found != mSnapshots.mActive->mIgnoreFriendlyHits.end())
                 return found->second;
         if (key == ESM::FormKey::dynamic("player", 1))
         {
@@ -3085,8 +3085,8 @@ namespace MWWorld
             return ESM4::ignoresFriendlyHits(creature->mFlags);
         if (const auto* object = mStore.search<ESM4::Reference>(key))
             return ESM4::ignoresFriendlyHits(object->mFlags);
-        if (key.isDynamic() && mOblivionRuntimeState)
-            for (const auto& saved : mOblivionRuntimeState->mReferences)
+        if (key.isDynamic() && mSnapshots.mActive)
+            for (const auto& saved : mSnapshots.mActive->mReferences)
                 if (saved.mKey == key)
                     return false; // New dynamic instances have no authored flag.
         return std::nullopt;
@@ -3103,14 +3103,14 @@ namespace MWWorld
         if (!flags)
             return true; // Native -1 neither writes nor creates an override.
         const auto key = ESM4::runtimeReferenceKey(reference);
-        if (!mOblivionRuntimeState)
+        if (!mSnapshots.mActive)
         {
             auto state = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
             state->mIgnoreFriendlyHits.emplace(key, ESM4::ignoresFriendlyHits(*flags));
-            mOblivionRuntimeState = std::move(state);
+            mSnapshots.mActive = std::move(state);
         }
         else
-            mOblivionRuntimeState->mIgnoreFriendlyHits.insert_or_assign(key, ESM4::ignoresFriendlyHits(*flags));
+            mSnapshots.mActive->mIgnoreFriendlyHits.insert_or_assign(key, ESM4::ignoresFriendlyHits(*flags));
         return true;
     }
 
@@ -4333,8 +4333,8 @@ namespace MWWorld
             playerLevel = static_cast<std::uint16_t>(level);
         }
         ESM4::RuntimeReferenceState* reference = nullptr;
-        if (mOblivionRuntimeState)
-            for (auto& saved : mOblivionRuntimeState->mReferences)
+        if (mSnapshots.mActive)
+            for (auto& saved : mSnapshots.mActive->mReferences)
                 if (saved.mKey == key)
                 {
                     reference = &saved;
@@ -4372,8 +4372,8 @@ namespace MWWorld
             return {};
         auto spells = resolveOblivionPlayerSpellInputs(mStore, player.get<ESM::NPC>()->mBase->mRace,
             mPlayer->getBirthSign()).mDeclaredSpells;
-        if (mOblivionRuntimeState)
-            for (const auto& [spell, known] : mOblivionRuntimeState->mPlayerSpellOverrides)
+        if (mSnapshots.mActive)
+            for (const auto& [spell, known] : mSnapshots.mActive->mPlayerSpellOverrides)
             {
                 if (!known)
                     std::erase(spells, spell);
@@ -4390,7 +4390,7 @@ namespace MWWorld
         if (actor == getPlayerPtr())
         {
             const auto key = ESM::FormKey::dynamic("player", 1);
-            if (mOblivionCombat->findActorValues(key) || mOblivionRuntimeState)
+            if (mOblivionCombat->findActorValues(key) || mSnapshots.mActive)
                 return initializeOblivionPlayerActor();
             const auto* record = actor.get<ESM::NPC>()->mBase;
             if (!record)
@@ -4426,8 +4426,8 @@ namespace MWWorld
         const auto recovery = essential
             ? resolveOblivionEssentialRecoverySettings(mStore) : ESM4::EssentialRecoverySettings{};
         ESM4::RuntimeReferenceState* reference = nullptr;
-        if (mOblivionRuntimeState)
-            for (auto& saved : mOblivionRuntimeState->mReferences)
+        if (mSnapshots.mActive)
+            for (auto& saved : mSnapshots.mActive->mReferences)
                 if (saved.mKey == actor)
                 {
                     reference = &saved;
@@ -4459,8 +4459,8 @@ namespace MWWorld
         if (!mOblivionCombat || !mPlayer)
             return false;
         ESM4::RuntimeReferenceState* reference = nullptr;
-        if (mOblivionRuntimeState)
-            for (auto& saved : mOblivionRuntimeState->mReferences)
+        if (mSnapshots.mActive)
+            for (auto& saved : mSnapshots.mActive->mReferences)
                 if (saved.mKey == ESM::FormKey::dynamic("player", 1))
                 {
                     reference = &saved;
@@ -4491,8 +4491,8 @@ namespace MWWorld
         // Adopt a legacy marker only when this actor first enters a native
         // writer. Older saves without lifecycle state remain loadable.
         ESM4::RuntimeReferenceState* reference = nullptr;
-        if (mOblivionRuntimeState)
-            for (auto& saved : mOblivionRuntimeState->mReferences)
+        if (mSnapshots.mActive)
+            for (auto& saved : mSnapshots.mActive->mReferences)
                 if (saved.mKey == key)
                 {
                     reference = &saved;
@@ -5957,7 +5957,7 @@ namespace MWWorld
 
     bool World::supportsOblivionEnemyHitNotification(const Ptr& attacker, const Ptr& victim) const
     {
-        if (!mOblivionCombat || !mOblivionRuntimeState || !mPlayer || attacker.isEmpty() || victim.isEmpty()
+        if (!mOblivionCombat || !mSnapshots.mActive || !mPlayer || attacker.isEmpty() || victim.isEmpty()
             || attacker != getPlayerConstPtr() || victim.getType() != ESM::REC_NPC_4) return false;
         const auto owner = victim.getCellRef().getFormKey();
         const auto* values = mOblivionCombat->findActorValues(owner);
@@ -5965,8 +5965,8 @@ namespace MWWorld
         if (!values || values->mProcess != ESM4::ActorValueProcess::Active
             || !life || life->mPhase != ESM4::ActorLifePhase::Alive
             || !getOblivionIgnoreFriendlyHits(owner).has_value()) return false;
-        const auto controller = mOblivionRuntimeState->mCombatControllers.find(owner);
-        if (controller == mOblivionRuntimeState->mCombatControllers.end()
+        const auto controller = mSnapshots.mActive->mCombatControllers.find(owner);
+        if (controller == mSnapshots.mActive->mCombatControllers.end()
             || controller->second.size() != 1) return false;
         const auto& target = controller->second.front();
         if (target.mTarget != ESM::FormKey::dynamic("player", 1) || target.mMarker != 1) return false;
@@ -6165,8 +6165,8 @@ namespace MWWorld
                     dispatchHitSpeech();
                     if (!contextExists()) return std::nullopt;
                 }
-                else if (const auto found = mOblivionRuntimeState->mFriendHitCounters.find(owner);
-                    found != mOblivionRuntimeState->mFriendHitCounters.end())
+                else if (const auto found = mSnapshots.mActive->mFriendHitCounters.find(owner);
+                    found != mSnapshots.mActive->mFriendHitCounters.end())
                 {
                     ESM4::FriendHitCounters counters(true, found->second);
                     counters.remove(key(attacker)); // Only the first match; keep the allocated owner.
@@ -6441,8 +6441,8 @@ namespace MWWorld
             ? resolveOblivionEssentialRecoverySettings(mStore) : ESM4::EssentialRecoverySettings{};
         mOblivionCombat->executeUnloadedValueCommand(key, mStore, value, command, source, requested,
             {false, npc != nullptr}, residents, essential, recovery);
-        if (mOblivionRuntimeState)
-            for (auto& reference : mOblivionRuntimeState->mReferences)
+        if (mSnapshots.mActive)
+            for (auto& reference : mSnapshots.mActive->mReferences)
                 if (reference.mKey == key)
                 {
                     reference.mCustomState.erase("obscript.dead");
@@ -6592,13 +6592,13 @@ namespace MWWorld
             if (!mOblivionDynamicReferenceIdentity)
                 mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
             const std::weak_ptr<const char> identity = mOblivionDynamicReferenceIdentity;
-            const auto* stateOwner = mOblivionRuntimeState.get();
+            const auto* stateOwner = mSnapshots.mActive.get();
             auto windows = MWBase::Environment::get().getWindowManager();
             const auto prompt = definition->mData.type == 5 ? "Poison your next shot with " : "Apply poison to ";
             windows->interactiveMessageBox(prompt + std::string(weapon.getClass().getName(weapon)) + "?",
                 {"Yes", "No"}, true, 1);
             const int choice = windows->readPressedButton();
-            if (identity.expired() || getPlayerPtr() != actor || mOblivionRuntimeState.get() != stateOwner)
+            if (identity.expired() || getPlayerPtr() != actor || mSnapshots.mActive.get() != stateOwner)
                 return true;
             if (choice != 0) return true;
             const auto current = inventory.getSlot(InventoryStore::Slot_CarriedRight);
@@ -6722,10 +6722,10 @@ namespace MWWorld
         // The original Player +6E5/+590 suppression state has no producer in
         // this profile; its constructed-zero branch is the supported state.
         if (!player && life && life->mPhase == ESM4::ActorLifePhase::Alive
-            && mOblivionRuntimeState && mOblivionRuntimeState->mCombatControllers.contains(key))
+            && mSnapshots.mActive && mSnapshots.mActive->mCombatControllers.contains(key))
         {
-            const auto found = mOblivionRuntimeState->mFriendHitCounters.find(key);
-            if (found != mOblivionRuntimeState->mFriendHitCounters.end() && !found->second.empty())
+            const auto found = mSnapshots.mActive->mFriendHitCounters.find(key);
+            if (found != mSnapshots.mActive->mFriendHitCounters.end() && !found->second.empty())
             {
                 ESM4::FriendHitCounters counters(true, found->second);
                 // 420E90/42AFF0 reads GLOBAL B33E9C, not the per-actor
@@ -6761,15 +6761,15 @@ namespace MWWorld
                 actor, movement, mOblivionCombat->findSpellCast(key) != nullptr, settings, prepareParalysis, processEffects,
                     resolveOblivionEssentialRecoverySettings(mStore), getGodModeState());
         if (friendHits)
-            mOblivionRuntimeState->mFriendHitCounters.at(key).swap(*friendHits);
+            mSnapshots.mActive->mFriendHitCounters.at(key).swap(*friendHits);
         // Dead and disabled targets release combat intent so a living actor
         // can resume its package. Essential knockout keeps the target eligible.
         const auto* currentLife = mOblivionCombat->findActorLife(key);
         if (!player && currentLife && currentLife->mPhase == ESM4::ActorLifePhase::Alive
-            && mOblivionRuntimeState)
+            && mSnapshots.mActive)
         {
-            const auto controller = mOblivionRuntimeState->mCombatControllers.find(key);
-            if (controller != mOblivionRuntimeState->mCombatControllers.end() && !controller->second.empty())
+            const auto controller = mSnapshots.mActive->mCombatControllers.find(key);
+            if (controller != mSnapshots.mActive->mCombatControllers.end() && !controller->second.empty())
             {
                 auto remaining = controller->second;
                 std::erase_if(remaining, [&](const auto& target) {
@@ -6802,7 +6802,7 @@ namespace MWWorld
                     }
                     Log(Debug::Info) << "M15 terminal combat targets retired: actor=" << key.serialize()
                                      << " remaining=" << (getOblivionCombatTarget(key).has_value()
-                                             ? mOblivionRuntimeState->mCombatControllers.at(key).size() : 0);
+                                             ? mSnapshots.mActive->mCombatControllers.at(key).size() : 0);
                 }
             }
         }
@@ -8386,15 +8386,15 @@ namespace MWWorld
 
     void World::updateOblivionLevelledActors()
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || mPendingOblivionRuntimeState
+        if (mGameProfile != ESM::GameProfile::Oblivion || mSnapshots.mPending
             || !mPlayer || !mWorldScene || !mOblivionCombat || getPlayerPtr().isEmpty()) return;
         const int level = getPlayerPtr().getClass().getCreatureStats(getPlayerPtr()).getLevel();
         std::optional<MWMechanics::OblivionSavedReferenceIndex> enableStates;
         const auto placementEnabled = [&](const ESM4::Reference& placed) {
             // Unresolved leveled markers often have no save row. Share the
             // lookup across their enable-parent chains for this update.
-            if (mOblivionRuntimeState && (!enableStates || !enableStates->matches(mOblivionRuntimeState->mReferences)))
-                enableStates.emplace(mOblivionRuntimeState->mReferences);
+            if (mSnapshots.mActive && (!enableStates || !enableStates->matches(mSnapshots.mActive->mReferences)))
+                enableStates.emplace(mSnapshots.mActive->mReferences);
             return getOblivionReferenceEnabled(placed.mFormKey, enableStates ? &*enableStates : nullptr).value_or(false);
         };
         for (CellStore* cell : mWorldScene->getActiveCells())
@@ -8453,8 +8453,8 @@ namespace MWWorld
                     // The parent can have changed since the original cell was authored.
                     prepared->get().getRefData().enable();
                 }
-                if (!mOblivionRuntimeState) mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>();
-                mOblivionRuntimeState->mReferences.reserve(mOblivionRuntimeState->mReferences.size() + 1);
+                if (!mSnapshots.mActive) mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>();
+                mSnapshots.mActive->mReferences.reserve(mSnapshots.mActive->mReferences.size() + 1);
                 if (prepared)
                 {
                     const std::array<Ptr, 1> inserted{prepared->get()};
@@ -8464,7 +8464,7 @@ namespace MWWorld
                     prepared->commit();
                     registry.commit();
                 }
-                auto& references = mOblivionRuntimeState->mReferences;
+                auto& references = mSnapshots.mActive->mReferences;
                 // Reserve above may have moved the row created by Enable or Disable.
                 auto inserted = std::ranges::find(references, saved.mKey, &ESM4::RuntimeReferenceState::mKey);
                 if (inserted == references.end())
@@ -10548,8 +10548,8 @@ namespace MWWorld
             if (ptr != player && mOblivionCombat->findActorValues(ptr.getCellRef().getFormKey()))
                 residents.emplace(ptr.getCellRef().getFormKey(), ptr);
         std::map<ESM::FormKey, const ESM4::RuntimeReferenceState*> savedReferences;
-        if (mOblivionRuntimeState)
-            for (const auto& reference : mOblivionRuntimeState->mReferences)
+        if (mSnapshots.mActive)
+            for (const auto& reference : mSnapshots.mActive->mReferences)
                 savedReferences.emplace(reference.mKey, &reference);
 
         ESM4::RuntimeState snapshot;
@@ -10602,8 +10602,8 @@ namespace MWWorld
         mOblivionCombat->restoreResourceBatch(*mPlayer, updates, projections, settings, nextManagerTime);
         // Each admitted Charm lasts30 simulation seconds; a completed ordinary
         // hour expires it without touching permanent script disposition changes.
-        if (mOblivionRuntimeState)
-            for (auto& reference : mOblivionRuntimeState->mReferences)
+        if (mSnapshots.mActive)
+            for (auto& reference : mSnapshots.mActive->mReferences)
                 std::erase_if(reference.mCustomState,
                     [](const auto& entry) { return entry.first.starts_with("native.charm."); });
         advanceTime(1);
@@ -10895,8 +10895,8 @@ namespace MWWorld
                 mOblivionCombat->crimeContracts().mJails.end(), [&](const auto& jail) {
                     return jail.mPhase == ESM4::JailPhase::Serving
                         && (ESM4::runtimeReferenceKey(jail.mActor) == ESM::FormKey::dynamic("player", 1)
-                            || (mOblivionRuntimeState && ESM4::runtimeReferenceKey(jail.mActor)
-                                == ESM4::runtimeReferenceKey(mOblivionRuntimeState->mPlayer.mReference)));
+                            || (mSnapshots.mActive && ESM4::runtimeReferenceKey(jail.mActor)
+                                == ESM4::runtimeReferenceKey(mSnapshots.mActive->mPlayer.mReference)));
                 });
         return mPlayerInJail;
     }

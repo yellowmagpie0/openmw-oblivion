@@ -1,4 +1,5 @@
-#include <apps/openmw/mwworld/preparedworldservices.hpp>
+#include "preparedworldservices.hpp"
+#include <apps/openmw/mwworld/equipmentnotifications.hpp>
 
 #include <apps/openmw/mwworld/datetimemanager.hpp>
 #include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
@@ -15,15 +16,13 @@ namespace MWWorld
         DateTimeManager mClock;
         ESM4::PathgridService mPathgrids;
         decltype(World::mPrng) mPrng{};
-        decltype(World::mOblivionRuntimeState) mOblivionRuntimeState{};
+        decltype(World::mSnapshots) mSnapshots{};
         decltype(World::mOblivionLooseWeaponStates) mOblivionLooseWeaponStates{};
         decltype(World::mOblivionAnimatedReferenceStates) mOblivionAnimatedReferenceStates{};
         decltype(World::mOblivionFurnitureResources) mOblivionFurnitureResources{};
         decltype(World::mOblivionGetUpResources) mOblivionGetUpResources{};
         decltype(World::mOblivionGetUpLoads) mOblivionGetUpLoads{};
         decltype(World::mOblivionIdleResourceCache) mOblivionIdleResourceCache{};
-        decltype(World::mPendingOblivionRuntimeState) mPendingOblivionRuntimeState{};
-        decltype(World::mPendingOblivionServices) mPendingOblivionServices{};
         decltype(World::mSharedDefinitionsPrepared) mSharedDefinitionsPrepared{};
         decltype(World::mOblivionClearGeneration) mOblivionClearGeneration{};
         decltype(World::mNextOblivionDynamicSerial) mNextOblivionDynamicSerial{};
@@ -81,8 +80,8 @@ namespace MWWorld
         swap(mStore.getOblivionPathgridService(), data.mPathgrids);
         static_assert(std::is_nothrow_swappable_v<decltype(mPrng)>);
         swap(mPrng, data.mPrng);
-        static_assert(std::is_nothrow_swappable_v<decltype(mOblivionRuntimeState)>);
-        swap(mOblivionRuntimeState, data.mOblivionRuntimeState);
+        static_assert(std::is_nothrow_swappable_v<decltype(mSnapshots)>);
+        swap(mSnapshots, data.mSnapshots);
         mOblivionReferenceEffects.reset();
         static_assert(std::is_nothrow_swappable_v<decltype(mOblivionLooseWeaponStates)>);
         swap(mOblivionLooseWeaponStates, data.mOblivionLooseWeaponStates);
@@ -91,10 +90,6 @@ namespace MWWorld
         swap(mOblivionGetUpResources, data.mOblivionGetUpResources);
         swap(mOblivionGetUpLoads, data.mOblivionGetUpLoads);
         swap(mOblivionIdleResourceCache, data.mOblivionIdleResourceCache);
-        static_assert(std::is_nothrow_swappable_v<decltype(mPendingOblivionRuntimeState)>);
-        swap(mPendingOblivionRuntimeState, data.mPendingOblivionRuntimeState);
-        static_assert(std::is_nothrow_swappable_v<decltype(mPendingOblivionServices)>);
-        swap(mPendingOblivionServices, data.mPendingOblivionServices);
         static_assert(std::is_nothrow_swappable_v<decltype(mSharedDefinitionsPrepared)>);
         swap(mSharedDefinitionsPrepared, data.mSharedDefinitionsPrepared);
         static_assert(std::is_nothrow_swappable_v<decltype(mOblivionClearGeneration)>);
@@ -185,9 +180,9 @@ namespace MWWorld
     void World::releaseSimulationUsers() noexcept
     {
         mLocalScripts.clear();
-        mPendingOblivionServices.reset();
-        mPendingOblivionRuntimeState.reset();
-        mOblivionRuntimeState.reset();
+        mSnapshots.mPrepared.reset();
+        mSnapshots.mPending.reset();
+        mSnapshots.mActive.reset();
         mOblivionReferenceEffects.reset();
         mOblivionLooseWeaponStates.reset();
         mOblivionAnimatedReferenceStates.reset();

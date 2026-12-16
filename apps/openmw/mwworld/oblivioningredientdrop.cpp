@@ -135,10 +135,10 @@ namespace MWWorld
         if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
             windows->inventoryUpdated(actor);
         if (identity.expired() || (playerSource && getPlayerPtr() != actor)) return dropped;
-        if (mOblivionRuntimeState)
+        if (mSnapshots.mActive)
         {
             if (playerSource)
-                mOblivionRuntimeState->mPlayer.mInventory = captureOblivionInventory(actor);
+                mSnapshots.mActive->mPlayer.mInventory = captureOblivionInventory(actor);
             else if (auto* saved = findOblivionSavedReference(actor.getCellRef().getFormKey()))
                 saved->mInventory = captureOblivionInventory(actor);
         }

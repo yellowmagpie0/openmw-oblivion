@@ -90,9 +90,9 @@ namespace MWWorld
 
     std::optional<World::OblivionActorCopyIdentity> World::getOblivionActorCopyIdentity(const ESM::FormKey& actor) const
     {
-        if (mPendingOblivionRuntimeState)
+        if (mSnapshots.mPending)
         {
-            const auto& references = mPendingOblivionRuntimeState->mReferences;
+            const auto& references = mSnapshots.mPending->mReferences;
             const auto reference = std::ranges::find(references, actor, &ESM4::RuntimeReferenceState::mKey);
             if (reference != references.end())
                 return actorCopyIdentity(*reference);
@@ -104,9 +104,9 @@ namespace MWWorld
 
     std::optional<OblivionVisualAbility> World::getOblivionActorVisualAbility(const ESM::FormKey& actor) const
     {
-        if (mPendingOblivionRuntimeState)
+        if (mSnapshots.mPending)
         {
-            const auto& references = mPendingOblivionRuntimeState->mReferences;
+            const auto& references = mSnapshots.mPending->mReferences;
             const auto reference = std::ranges::find(references, actor, &ESM4::RuntimeReferenceState::mKey);
             if (reference != references.end())
                 return resolveOblivionReferenceVisualAbility(mStore, *reference);
@@ -145,12 +145,12 @@ namespace MWWorld
         if (const auto actorTemplate = placedActorTemplate(mStore, actor))
             return ESM::FormKeyResolver(mContentFiles).toFormKey(actorTemplate->mScriptId);
         if (!actor.isDynamic() || actor.mNamespace != "native-reference") return {};
-        if (!mPendingOblivionRuntimeState)
+        if (!mSnapshots.mPending)
         {
             const auto* reference = findOblivionSavedReference(actor);
             return reference ? oblivionSpawnScript(*reference) : std::nullopt;
         }
-        const auto* state = mPendingOblivionRuntimeState ? mPendingOblivionRuntimeState.get() : mOblivionRuntimeState.get();
+        const auto* state = mSnapshots.incomingOrActive();
         if (state)
             for (const auto& reference : state->mReferences)
                 if (reference.mKey == actor) return oblivionSpawnScript(reference);
@@ -159,7 +159,7 @@ namespace MWWorld
 
     std::vector<ESM4::ActorFaction> World::getOblivionReferenceFactions(const ESM::FormKey& actor) const
     {
-        const auto* state = mPendingOblivionRuntimeState ? mPendingOblivionRuntimeState.get() : mOblivionRuntimeState.get();
+        const auto* state = mSnapshots.incomingOrActive();
         if (const auto actorTemplate = placedActorTemplate(mStore, actor))
             return getOblivionActorFactions(actorTemplate->mKey);
         if (state && actor.isDynamic() && actor.mNamespace == "native-reference")
@@ -257,7 +257,7 @@ namespace MWWorld
         if (!baseId || !mStore.getFormKeyIndex().resolve(base)
             || !OblivionProfileServices::itemDefinition(mStore, ESM::RefId(*baseId)))
             return std::nullopt;
-        if (mGameProfile != ESM::GameProfile::Oblivion || mPendingOblivionRuntimeState
+        if (mGameProfile != ESM::GameProfile::Oblivion || mSnapshots.mPending
             || anchor.isEmpty() || !anchor.isInCell() || anchor.mRef->isDeleted() || !mWorldScene)
             throw std::invalid_argument("Native PlaceAtMe item requires a placed reference");
         CellStore& cell = *anchor.getCell();
@@ -281,8 +281,8 @@ namespace MWWorld
             dropperKey = playerSource ? ESM::FormKey::dynamic("player", 1) : anchor.getCellRef().getFormKey();
             dropper.emplace(anchor.getCellRef());
         }
-        if (!mOblivionRuntimeState)
-            mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        if (!mSnapshots.mActive)
+            mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
 
         auto keys = prepareOblivionDynamicReferenceKey();
         const auto key = keys->key();
@@ -337,7 +337,7 @@ namespace MWWorld
         auto registry = mWorldModel.preparePtrReplacement({}, inserted);
 
         auto saved = captureOblivionLiveReference(item, resolver);
-        auto& references = mOblivionRuntimeState->mReferences;
+        auto& references = mSnapshots.mActive->mReferences;
         references.reserve(references.size() + 1);
         if (!keys->isValid() || !insertion->isValid() || !registry.isValid()
             || (removal && !removal->isValid()))
@@ -354,7 +354,7 @@ namespace MWWorld
         {
             auto inventory = captureOblivionInventory(anchor);
             if (playerSource)
-                mOblivionRuntimeState->mPlayer.mInventory = std::move(inventory);
+                mSnapshots.mActive->mPlayer.mInventory = std::move(inventory);
             else if (auto* actor = findOblivionSavedReference(dropperKey))
             {
                 actor->mInventory = std::move(inventory);
@@ -376,7 +376,7 @@ namespace MWWorld
     ESM::FormKey World::placeOblivionActorAt(const Ptr& anchor, const ESM::FormKey& base, bool copyActor,
         std::optional<ESM::Position> position)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || mPendingOblivionRuntimeState
+        if (mGameProfile != ESM::GameProfile::Oblivion || mSnapshots.mPending
             || anchor.isEmpty() || !anchor.isInCell() || anchor.mRef->isDeleted()
             || !mWorldScene || !mWorldScene->isCellActive(*anchor.getCell()))
             throw std::invalid_argument("Native PlaceAtMe requires a resident marker in an active cell");
@@ -430,8 +430,8 @@ namespace MWWorld
         const auto* cellId = cell->getCell()->getId().getIf<ESM::FormId>();
         if (!cellId)
             throw std::invalid_argument("Native PlaceAtMe marker has no original cell identity");
-        if (!mOblivionRuntimeState)
-            mOblivionRuntimeState = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
+        if (!mSnapshots.mActive)
+            mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
 
         auto keys = prepareOblivionDynamicReferenceKey();
         const auto key = keys->key();
@@ -505,7 +505,7 @@ namespace MWWorld
                 factions.push_back({resolver.toFormKey(ESM::FormId::fromUint32(faction.faction)), faction.rank});
             setOblivionSpawnFactions(saved, factions);
         }
-        auto& references = mOblivionRuntimeState->mReferences;
+        auto& references = mSnapshots.mActive->mReferences;
         references.reserve(references.size() + 1);
         if (!keys->isValid() || !insertion->isValid() || !registry.isValid() || !keys->commit())
             throw std::logic_error("Stale native PlaceAtMe preparation");
@@ -519,7 +519,7 @@ namespace MWWorld
         // Its native key and level remain authoritative across later loads.
         actor.getClass().getInventoryStore(actor);
         auto inventory = captureOblivionInventory(actor);
-        auto& currentReferences = mOblivionRuntimeState->mReferences;
+        auto& currentReferences = mSnapshots.mActive->mReferences;
         const auto live = std::lower_bound(currentReferences.begin(), currentReferences.end(), key,
             [](const auto& ref, const auto& id) { return ref.mKey < id; });
         if (live == currentReferences.end() || live->mKey != key)
@@ -586,8 +586,8 @@ namespace MWWorld
         };
         for (const auto& ptr : mWorldModel.getResidentPtrs())
             check(ptr.getCellRef().getFormKey());
-        if (mOblivionRuntimeState)
-            for (const auto& reference : mOblivionRuntimeState->mReferences)
+        if (mSnapshots.mActive)
+            for (const auto& reference : mSnapshots.mActive->mReferences)
                 check(reference.mKey);
         auto registry = std::make_unique<WorldModel::PreparedPtrReplacement>(
             mWorldModel.preparePtrReplacement({}, {}));

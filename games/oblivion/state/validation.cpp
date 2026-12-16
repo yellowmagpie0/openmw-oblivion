@@ -1,4 +1,4 @@
-#include <apps/openmw/mwworld/preparedworldservices.hpp>
+#include "preparedworldservices.hpp"
 #include <apps/openmw/mwworld/oblivionbounditems.hpp>
 #include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/oblivionlevelled.hpp>

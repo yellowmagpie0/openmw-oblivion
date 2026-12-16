@@ -1,4 +1,4 @@
-#include <apps/openmw/mwworld/preparedworldservices.hpp>
+#include "preparedworldservices.hpp"
 #include <apps/openmw/mwworld/player.hpp>
 #include <components/esm/formkey.hpp>
 #include <components/esm3/loadbsgn.hpp>
@@ -16,7 +16,7 @@ namespace MWWorld
         , mIdentity(world.mOblivionRestoreIdentity)
         , mClearGeneration(world.mOblivionClearGeneration + 1)
         , mState(sourceState ? std::make_unique<ESM4::RuntimeState>(*sourceState) : nullptr)
-        , mServices(std::make_unique<PreparedOblivionServices>())
+        , mServices(new PreparedOblivionServices(), [](PreparedOblivionServices* services) { delete services; })
     {
         if (!definitions)
             definitions = std::make_unique<ESMStore>();
@@ -62,7 +62,7 @@ namespace MWWorld
             return false;
         auto& world = *mWorld;
         if (world.mOblivionClearGeneration != mClearGeneration
-            || world.mPendingOblivionRuntimeState || world.mOblivionRuntimeState
+            || world.mSnapshots.mPending || world.mSnapshots.mActive
             || world.mGameProfile != ESM::GameProfile::Oblivion)
             return false;
         if (mServices->mDefinitions)
@@ -77,8 +77,8 @@ namespace MWWorld
         }
         if (mState)
         {
-            world.mPendingOblivionRuntimeState = std::move(mState);
-            world.mPendingOblivionServices = std::move(mServices);
+            world.mSnapshots.mPending = std::move(mState);
+            world.mSnapshots.mPrepared = std::move(mServices);
         }
         else
             mServices.reset(); // Shared-only saves publish no native DTO/services.

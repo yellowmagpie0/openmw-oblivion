@@ -202,8 +202,8 @@ namespace MWMechanics
         const auto canUseDoor = [&](const UnloadedLocation& door, const ESM4::Cell& source, const ESM4::Cell& destination) {
             if (!firstDoor)
                 firstDoor = &door;
-            else if (firstDoor != &door && !references && mWorld.mOblivionRuntimeState)
-                references.emplace(mWorld.mOblivionRuntimeState->mReferences);
+            else if (firstDoor != &door && !references && mWorld.mSnapshots.mActive)
+                references.emplace(mWorld.mSnapshots.mActive->mReferences);
             const auto state = currentDoorState(door, nullptr, references ? &*references : nullptr);
             if (!state.mAvailable)
                 return false;
