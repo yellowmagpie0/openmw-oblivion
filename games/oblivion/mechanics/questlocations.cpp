@@ -1,4 +1,4 @@
-#include <apps/openmw/mwworld/oblivionquestguidance.hpp>
+#include <games/oblivion/mechanics/oblivionquestguidance.hpp>
 #include <apps/openmw/mwworld/oblivionactorstats.hpp>
 
 #include <algorithm>

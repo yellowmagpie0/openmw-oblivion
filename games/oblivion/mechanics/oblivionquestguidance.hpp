@@ -1,7 +1,7 @@
 #ifndef OPENMW_MWWORLD_OBLIVIONQUESTGUIDANCE_H
 #define OPENMW_MWWORLD_OBLIVIONQUESTGUIDANCE_H
 
-#include "questobjective.hpp"
+#include <apps/openmw/mwworld/questobjective.hpp>
 
 namespace MWBase
 {

@@ -1,7 +1,7 @@
 #ifndef OPENMW_OBLIVION_UI_QUESTGUIDANCE_H
 #define OPENMW_OBLIVION_UI_QUESTGUIDANCE_H
 
-#include <apps/openmw/mwworld/oblivionquestguidance.hpp>
+#include <games/oblivion/mechanics/oblivionquestguidance.hpp>
 
 namespace MWWorld
 {

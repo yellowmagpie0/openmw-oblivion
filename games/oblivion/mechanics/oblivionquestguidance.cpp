@@ -1,5 +1,5 @@
 #include "oblivionquestguidance.hpp"
-#include "oblivionactorstats.hpp"
+#include <apps/openmw/mwworld/oblivionactorstats.hpp>
 
 #include <algorithm>
 #include <deque>
@@ -21,15 +21,15 @@
 #include <components/esm4/loadwrld.hpp>
 #include <components/esm4/runtimereferences.hpp>
 
-#include "../mwbase/environment.hpp"
-#include "../mwmechanics/actorpackages.hpp"
-#include "../mwmechanics/oblivioncombat.hpp"
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwmechanics/actorpackages.hpp>
+#include <apps/openmw/mwmechanics/oblivioncombat.hpp>
 
-#include "class.hpp"
-#include "scriptruntime.hpp"
-#include "obliviontrespass.hpp"
-#include "worldimp.hpp"
-#include "worldspaceutils.hpp"
+#include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/scriptruntime.hpp>
+#include <apps/openmw/mwworld/obliviontrespass.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
+#include <apps/openmw/mwworld/worldspaceutils.hpp>
 
 namespace MWWorld
 {

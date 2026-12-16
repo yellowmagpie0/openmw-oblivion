@@ -2,7 +2,7 @@
 
 #include <apps/openmw/mwmechanics/oblivionmelee.hpp>
 #include <games/oblivion/mechanics/combatselection.hpp>
-#include <apps/openmw/mwworld/oblivionquestguidance.hpp>
+#include <games/oblivion/mechanics/oblivionquestguidance.hpp>
 
 #include <components/settings/values.hpp>
 #include <components/esm4/aiconditions.hpp>
