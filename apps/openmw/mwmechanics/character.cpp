@@ -2468,7 +2468,7 @@ namespace MWMechanics
         {
             const auto summonHaskillEffect = [&](const ESM4::Spell* spell) {
                 const auto* effect = spell ? MWWorld::resolveOblivionSummonHaskill(*spell) : nullptr;
-                return effect && summonScripts && summonScripts->supportsSummonHaskill() ? effect : nullptr;
+                return effect && summonScripts && summonScripts->supportsUpdatingEffect(effect->mScriptEffect->mScript) ? effect : nullptr;
             };
             const auto ownsSpell = [&](const ESM::FormKey& key) {
                 const auto spells = world->getOblivionPlayerKnownSpells();
@@ -2697,12 +2697,11 @@ namespace MWMechanics
                             "scripteffectstart", restorationRecipient, mPtr);
                 if (update->mApplied && talosPower)
                     if (auto* scripts = world->getOblivionScriptManager())
-                        scripts->dispatchEffect(spell->mEffects.front().mScriptEffect->mScript,
-                            "scripteffectstart", mPtr, mPtr);
+                        scripts->dispatchSelfEffect(spell->mFormKey, spell->mEffects.front());
                 if (update->mApplied && summonHaskill)
                 {
                     MWWorld::playOblivionSummonHaskillCastSound(*world, *summonHaskill);
-                    summonScripts->dispatchSummonHaskill(*summonHaskill);
+                    summonScripts->dispatchSelfEffect(spell->mFormKey, *summonHaskill);
                 }
                 if (update->mApplied && greaterPower && !powerTarget.isEmpty()
                     && powerTarget.getRefData().isEnabled() && powerTarget.getCellRef().getCount() > 0)

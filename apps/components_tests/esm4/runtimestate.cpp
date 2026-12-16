@@ -635,6 +635,12 @@ namespace
         EXPECT_NE(restored.canonicalJson().find(
             "\"timed_effect\":{\"source\":\"content:oblivion.esm:019867\",\"remaining_seconds\":3.125}"), std::string::npos);
 
+        state.mVersion = ESM4::CurrentRuntimeStateVersion;
+        script.mTimedEffect->mCaster = state.mReferences.front().mKey;
+        EXPECT_EQ(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()).mScriptInstances, state.mScriptInstances);
+        script.mTimedEffect->mCaster = ESM::FormKey::content("other.esp", 0x123);
+        EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+        script.mTimedEffect->mCaster = {};
         state.mVersion = 125;
         EXPECT_THROW(state.serializeBinary(), std::runtime_error);
         state.mVersion = ESM4::CurrentRuntimeStateVersion;

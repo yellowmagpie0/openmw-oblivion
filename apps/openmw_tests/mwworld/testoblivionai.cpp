@@ -1622,7 +1622,7 @@ static void checkExteriorWanderDestination(bool holdEditorPosition)
     const auto* current = ai.state(actor);
     ASSERT_NE(current, nullptr);
     EXPECT_EQ(current->mDestinationCell, exterior.mFormKey);
-    EXPECT_FLOAT_EQ(current->mDestinationPosition.pos[0], holdEditorPosition ? 0.f : 300.f);
+    EXPECT_FLOAT_EQ(current->mDestinationPosition.pos[0], holdEditorPosition ? 700.f : 300.f);
     EXPECT_TRUE(current->mInterruptionReason.empty());
 }
 
@@ -1631,7 +1631,7 @@ TEST(OblivionAiTest, ExteriorWanderFindsNearestPathgridPointWhenMarkerRadiusIsEm
     checkExteriorWanderDestination(false);
 }
 
-TEST(OblivionAiTest, ZeroRadiusEditorWanderHoldsItsPostAndRejectsStaleWaypoints)
+TEST(OblivionAiTest, ZeroRadiusEditorWanderPreservesSavedWaitDestination)
 {
     checkExteriorWanderDestination(true);
 }

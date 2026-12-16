@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <set>
+#include <string>
 #include <vector>
 
 #include "components/esm/defs.hpp"
@@ -31,6 +32,7 @@ namespace ESM
 
         typedef std::pair<int, int> CellId;
         std::set<CellId> mMarkers;
+        std::string mAtlas; // Stable TES4 WRLD key of the last exterior map.
 
         void load(ESMReader& esm);
         void save(ESMWriter& esm) const;

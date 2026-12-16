@@ -1391,10 +1391,10 @@ namespace
         EXPECT_EQ(world.getOblivionCombatService()->findActorLife(other.getCellRef().getFormKey()), nullptr);
     }
 
-    TEST(OblivionWorldTest, LazyNativeInventoryUsesLegacyEquipmentMigrationOnlyBeforeMetadataSchema)
+    TEST(OblivionWorldTest, LazyNativeInventoryRejectsObsoleteEquipmentAndKeepsModernUnequippedStacks)
     {
         for (const bool creature : {false, true})
-            for (const std::uint32_t version : {1u, 2u, 3u, 4u})
+            for (const std::uint32_t version : {1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u, 9u, ESM4::CurrentRuntimeStateVersion})
             {
                 SCOPED_TRACE(creature);
                 SCOPED_TRACE(version);
@@ -1413,20 +1413,13 @@ namespace
                 ESM4::RuntimeInventoryItem item;
                 item.mBase = weapon; item.mCount = 3;
                 saved.mReferences.front().mInventory = {item};
-                acceptNativeSnapshot(fixture, saved);
-                const auto inventory = world.captureOblivionInventory(actor);
-                // Existing legacy equip migration splits one equipped weapon
-                // from the two remaining unequipped items; it conserves three.
-                ASSERT_EQ(inventory.size(), version < 4 ? 2u : 1u);
-                if (version < 4)
-                {
-                    EXPECT_EQ(inventory[0].mCount, 2);
-                    EXPECT_EQ(inventory[0].mEquippedSlots, 0u);
-                    EXPECT_EQ(inventory[1].mCount, 1);
-                    EXPECT_EQ(inventory[1].mEquippedSlots, ESM4::InventorySlotWeapon);
-                }
+                if (version < 9)
+                    EXPECT_THROW(acceptNativeSnapshot(fixture, saved), std::invalid_argument);
                 else
                 {
+                    acceptNativeSnapshot(fixture, saved);
+                    const auto inventory = world.captureOblivionInventory(actor);
+                    ASSERT_EQ(inventory.size(), 1u);
                     EXPECT_EQ(inventory.front().mCount, 3);
                     EXPECT_EQ(inventory.front().mEquippedSlots, 0u);
                 }
@@ -3971,7 +3964,7 @@ namespace
         const auto ptr = addNativeNpc(fixture, 0x900);
         const auto key = ptr.getCellRef().getFormKey();
         const auto empty = captureNativeActorState(fixture, ptr);
-        for (std::uint32_t version = 7; version <= ESM4::CurrentRuntimeStateVersion; ++version)
+        for (std::uint32_t version = 9; version <= ESM4::CurrentRuntimeStateVersion; ++version)
         {
             for (const bool dead : {true, false})
             {
@@ -4788,7 +4781,7 @@ namespace
         saved.mPlayer.mActorValues["blade.base"] = 17;
         std::ifstream content(fixture.mDirectory / "headless.esm", std::ios::binary);
         saved.mContent.push_back({"headless.esm", "sha256:" + Files::getSha256("headless.esm", content)});
-        for (std::uint32_t version = 1; version <= ESM4::CurrentRuntimeStateVersion; ++version)
+        for (std::uint32_t version = 9; version <= ESM4::CurrentRuntimeStateVersion; ++version)
         {
             SCOPED_TRACE(version);
             saved.mVersion = version;
@@ -4819,7 +4812,9 @@ namespace
         cell.mEditorId = "UnconstructedPlayerCell";
         world.getStore().getWritable<ESM4::Cell>().insertStatic(cell, cell.mFormKey);
         ESM4::RuntimeState saved;
-        saved.mVersion = 2;
+        saved.mVersion = 9;
+        saved.mPlayer.mRace = ESM::FormKey::content("headless.esm", 0x810);
+        saved.mPlayer.mClass = ESM::FormKey::dynamic("fixture-class", 1);
         saved.mPlayer.mReference = ESM::FormKey::dynamic("player", 1);
         saved.mPlayer.mCell = cell.mFormKey;
         saved.mClock.mHour = 7;
@@ -4899,6 +4894,10 @@ namespace
         NativeWorldFixture fixture;
         auto& world = fixture.mWorld;
         auto& store = world.getStore();
+        ESM::Race race{};
+        race.blank();
+        race.mId = ESM::RefId(ESM::FormId{0x810, 0});
+        store.getWritable<ESM::Race>().insertStatic(race);
         const std::array keys{ESM::FormKey::content("headless.esm", 0xa10),
             ESM::FormKey::content("headless.esm", 0xa11), ESM::FormKey::content("headless.esm", 0xa12)};
         const std::array names{std::string("atomicfirst"), std::string("atomicsecond"), std::string("atomicinteger")};
@@ -4925,7 +4924,9 @@ namespace
         MWClass::Npc::registerSelf();
         world.setupPlayer();
         ESM4::RuntimeState saved;
-        saved.mVersion = 2;
+        saved.mVersion = 9;
+        saved.mPlayer.mRace = ESM::FormKey::content("headless.esm", 0x810);
+        saved.mPlayer.mClass = ESM::FormKey::dynamic("fixture-class", 1);
         saved.mPlayer.mReference = ESM::FormKey::dynamic("player", 1);
         saved.mPlayer.mCell = cell.mFormKey;
         saved.mClock.mHour = 7;
@@ -5495,7 +5496,7 @@ namespace
         EXPECT_FALSE(legacy.replaceOblivionPlayerCharacter(proposed, {}, nullptr, 0));
     }
 
-    TEST(OblivionWorldTest, olderNativePlayerViewAdoptionPreservesResourcesBreathAndNoHistoricalDeaths)
+    TEST(OblivionWorldTest, obsoleteNativePlayerViewRejectsBeforeActorPublication)
     {
         for (const unsigned version : {7u, 8u})
         for (const bool dead : {false, true})
@@ -5527,36 +5528,12 @@ namespace
             reference.mCustomState["obscript.dead"] = dead; state.mReferences.push_back(reference);
             std::ifstream content(fixture.mDirectory / "headless.esm", std::ios::binary);
             state.mContent.push_back({"headless.esm", "sha256:" + Files::getSha256("headless.esm", content)});
-            acceptNativeSnapshot(fixture, state);
+            EXPECT_THROW(acceptNativeSnapshot(fixture, state), std::invalid_argument);
             auto& service = *world.getOblivionCombatService();
-            ASSERT_TRUE(world.initializeOblivionPlayerActor());
-            ASSERT_NE(service.findActorValues(actor), nullptr);
-            const auto values = *service.findActorValues(actor);
-            EXPECT_EQ(values.mPlayerFormValues, (std::optional<std::array<std::int32_t, 4>>{{20, 20, 20, 0}}));
-            EXPECT_FALSE(values.mPassiveAbilities); // Omitted history remains unknown.
-            EXPECT_EQ(values.mValues[8].mModifiers, (ESM4::ActorValueModifiers{5.f, 0.f, -25.f}));
-            EXPECT_EQ(service.getPlayerValue(8), 80);
-            EXPECT_EQ(service.getPlayerValue(9), 60);
-            EXPECT_EQ(service.getPlayerValue(10), 150);
-            EXPECT_EQ(stats.getHealth().getModified(false), 105);
-            EXPECT_EQ(stats.getMagicka().getModified(false), 90);
-            EXPECT_EQ(stats.getFatigue().getModified(false), 185);
-            EXPECT_EQ(stats.getSkill(ESM::Skill::Athletics).getProgress(), .75f);
-            EXPECT_EQ(service.findActorBreath(actor), 7.25f);
-            EXPECT_EQ(service.findActorLife(actor)->mPhase,
-                dead ? ESM4::ActorLifePhase::Dead : ESM4::ActorLifePhase::Alive);
-            EXPECT_EQ(stats.isDead(), dead);
-            EXPECT_FALSE(service.takeNextDeathEvent());
-            EXPECT_EQ(service.getDeadCount(reference.mBase), 0);
-            ASSERT_TRUE(world.initializeOblivionPlayerActor());
-            EXPECT_EQ(*service.findActorValues(actor), values);
-            auto saved = state; saved.mVersion = ESM4::CurrentRuntimeStateVersion;
-            service.capture(saved);
-            MWMechanics::OblivionCombatService restored;
-            restored.restore(ESM4::RuntimeState::deserializeBinary(saved.serializeBinary()));
-            EXPECT_EQ(*restored.findActorValues(actor), values);
-            EXPECT_EQ(restored.findActorBreath(actor), 7.25f);
-            EXPECT_FALSE(restored.takeNextDeathEvent());
+            EXPECT_EQ(service.findActorValues(actor), nullptr);
+            EXPECT_EQ(service.findActorLife(actor), nullptr);
+            EXPECT_FALSE(service.findActorBreath(actor));
+            EXPECT_EQ(stats.getHealth().getCurrent(), 80);
         }
     }
 
@@ -5584,31 +5561,14 @@ namespace
         reference.mCustomState["obscript.dead"] = true; state.mReferences.push_back(reference);
         std::ifstream content(fixture.mDirectory / "headless.esm", std::ios::binary);
         state.mContent.push_back({"headless.esm", "sha256:" + Files::getSha256("headless.esm", content)});
-        acceptNativeSnapshot(fixture, state);
+        EXPECT_THROW(acceptNativeSnapshot(fixture, state), std::invalid_argument);
         auto& service = *world.getOblivionCombatService();
-        EXPECT_THROW(world.initializeOblivionPlayerActor(), std::invalid_argument);
         EXPECT_EQ(service.findActorValues(actor), nullptr);
         EXPECT_EQ(service.findActorLife(actor), nullptr);
         EXPECT_FALSE(service.findActorBreath(actor));
         EXPECT_EQ(stats.getHealth().getBase(), 100.25f);
         EXPECT_FALSE(stats.isDead());
-        stats.setHealth(MWMechanics::DynamicStat<float>(100, 0, 80));
-        stats.setAttribute(ESM::Attribute::Strength, 12.25f);
-        EXPECT_THROW(world.initializeOblivionPlayerActor(), std::invalid_argument);
-        EXPECT_EQ(service.findActorValues(actor), nullptr);
-        stats.setAttribute(ESM::Attribute::Strength, 40);
-        stats.setTimeToStartDrowning(std::numeric_limits<float>::quiet_NaN());
-        EXPECT_THROW(world.initializeOblivionPlayerActor(), std::invalid_argument);
-        EXPECT_EQ(service.findActorValues(actor), nullptr);
-        EXPECT_EQ(service.findActorLife(actor), nullptr);
-        EXPECT_FALSE(service.findActorBreath(actor));
-        stats.setTimeToStartDrowning(7.5f);
-        ASSERT_TRUE(world.initializeOblivionPlayerActor());
-        EXPECT_EQ(service.findActorBreath(actor), 7.5f);
-        EXPECT_EQ(service.findActorLife(actor)->mPhase, ESM4::ActorLifePhase::Dead);
-        EXPECT_FALSE(service.takeNextDeathEvent());
     }
-
 
     TEST(OblivionWorldTest, actorRegistrationPromotesRestoredNpcWithoutResettingValuesOrLife)
     {
@@ -15627,7 +15587,7 @@ TEST(OblivionWorldTest, NativeRestorePreparesEmptyAuthorityFromEveryAcceptedRunt
     world.getStore().getWritable<ESM4::Cell>().insertStatic(cell, cell.mFormKey);
     world.getPlayer().setCell(&world.getWorldModel().getCell(cell.mId));
     const auto current = world.captureOblivionRuntimeState();
-    for (std::uint32_t version = 1; version <= ESM4::CurrentRuntimeStateVersion; ++version)
+    for (std::uint32_t version = 9; version <= ESM4::CurrentRuntimeStateVersion; ++version)
     {
         SCOPED_TRACE(version);
         ESM4::RuntimeState legacy;
@@ -15740,7 +15700,7 @@ namespace
 
 TEST(OblivionWorldTest, NativeRestoreMigratesPopulatedPlayerAndNpcInventoriesFromEveryVersion)
 {
-    for (std::uint32_t version = 1; version <= ESM4::CurrentRuntimeStateVersion; ++version)
+    for (std::uint32_t version = 9; version <= ESM4::CurrentRuntimeStateVersion; ++version)
     {
         SCOPED_TRACE(version);
         PopulatedMigrationFixture fixture;
@@ -16348,7 +16308,7 @@ TEST(OblivionWorldTest, NativeEscortAndFollowingCivilianRoundTrip)
 
 TEST(OblivionWorldTest, NativeAiRestoreMigratesPopulatedQueuesOverlaysAndDetectionFromEverySupportedVersion)
 {
-    for (std::uint32_t version = 5; version <= ESM4::CurrentRuntimeStateVersion; ++version)
+    for (std::uint32_t version = 9; version <= ESM4::CurrentRuntimeStateVersion; ++version)
     {
         SCOPED_TRACE(version);
         PopulatedMigrationFixture fixture;
@@ -16599,7 +16559,7 @@ TEST(OblivionWorldTest, NativeWorldClearDiscardsPendingAndAcceptedSnapshots)
 
 TEST(OblivionWorldTest, NativeClockRestorePreservesFractionalHourAndScaleForEverySchema)
 {
-    for (std::uint32_t version = 1; version <= ESM4::CurrentRuntimeStateVersion; ++version)
+    for (std::uint32_t version = 9; version <= ESM4::CurrentRuntimeStateVersion; ++version)
     for (const char type : {'s', 'l', 'f'})
     for (const bool signedZero : {false, true})
     {
@@ -17565,7 +17525,7 @@ TEST(OblivionWorldTest, PreparedActorInventoriesSurviveOutgoingOverridesAndPrese
 
 TEST(OblivionWorldTest, PreparedInventoriesMatchDirectMigrationForEveryAcceptedVersion)
 {
-    for (std::uint32_t version = 1; version <= ESM4::CurrentRuntimeStateVersion; ++version)
+    for (std::uint32_t version = 9; version <= ESM4::CurrentRuntimeStateVersion; ++version)
     {
         SCOPED_TRACE(version);
         PopulatedMigrationFixture fixture;
@@ -18270,7 +18230,7 @@ TEST(OblivionWorldTest, LegacyPlayerCounterReadsCheckIntegerBoundsWithoutChangin
 
 TEST(OblivionWorldTest, NativeItemHotkeyQueryPreservesEveryInventorySchemaAndBinaryState)
 {
-    for (std::uint32_t version = 1; version <= ESM4::CurrentRuntimeStateVersion; ++version)
+    for (std::uint32_t version = 9; version <= ESM4::CurrentRuntimeStateVersion; ++version)
     {
         SCOPED_TRACE(version);
         PopulatedMigrationFixture fixture;
@@ -18306,7 +18266,7 @@ TEST(OblivionWorldTest, NativeItemHotkeyQueryPreservesEveryInventorySchemaAndBin
 
 TEST(OblivionWorldTest, PreparedPlayerMetadataResolvesIncomingClassAndPublishesCanonicalRecordAtInstall)
 {
-    for (std::uint32_t version = 3; version <= ESM4::CurrentRuntimeStateVersion; ++version)
+    for (std::uint32_t version = 9; version <= ESM4::CurrentRuntimeStateVersion; ++version)
     for (const bool incomingClass : {false, true})
     {
         SCOPED_TRACE(version);

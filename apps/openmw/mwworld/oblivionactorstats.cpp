@@ -1,3 +1,4 @@
+#include "oblivionroles.hpp"
 #include "oblivionactorstats.hpp"
 #include "oblivionhealthability.hpp"
 #include "oblivionvisualability.hpp"
@@ -36,7 +37,7 @@ namespace MWWorld
 {
     std::optional<OblivionHealthAbility> resolveOblivionHealthAbility(const ESM4::Spell& spell)
     {
-        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.empty())
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != ESM4::SpellData::Ability || spell.mEffects.empty())
             return std::nullopt;
 
         OblivionHealthAbility ability;
@@ -79,7 +80,7 @@ namespace MWWorld
 
     static const ESM4::Script* waterHealingScript(const ESMStore& store, const ESM4::Spell& spell)
     {
-        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.size() != 1)
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != ESM4::SpellData::Ability || spell.mEffects.size() != 1)
             return nullptr;
         const auto& effect = spell.mEffects.front();
         if (effect.mId != ESM::fourCC("SEFF") || effect.mRange || effect.mArea || effect.mDuration || effect.mMagnitude
@@ -91,24 +92,18 @@ namespace MWWorld
     std::optional<ESM::FormKey> resolveOblivionWaterHealingScript(const ESMStore& store, const ESM4::Spell& spell)
     {
         const auto* script = waterHealingScript(store, spell);
-        if (script && (Misc::StringUtils::ciEqual(script->mEditorId, "SEAbGrummite1Script")
-                          || Misc::StringUtils::ciEqual(script->mEditorId, "SEAbBaliwogScript")))
+        if (script && !(script->mFlags & ESM4::Rec_Deleted)
+            && std::ranges::any_of(script->mScript.globalReferences, [&](const auto& key) {
+                const auto* ability = store.search<ESM4::Spell>(key);
+                return ability && resolveOblivionHealthAbility(*ability).has_value();
+            }))
             return spell.mEffects.front().mScriptEffect->mScript;
         return std::nullopt;
     }
 
-    bool hasOblivionBaliwogWaterHealing(const ESMStore& store, const ESM4::Creature& creature)
-    {
-        return std::ranges::any_of(creature.mSpell, [&](ESM::FormId id) {
-            const auto* spell = store.get<ESM4::Spell>().search(id);
-            const auto* script = spell ? waterHealingScript(store, *spell) : nullptr;
-            return script && Misc::StringUtils::ciEqual(script->mEditorId, "SEAbBaliwogScript");
-        });
-    }
-
     std::optional<OblivionMagicWeaknessAbility> resolveOblivionMagicWeaknessAbility(const ESM4::Spell& spell)
     {
-        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.size() != 2)
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != ESM4::SpellData::Ability || spell.mEffects.size() != 2)
             return std::nullopt;
 
         OblivionMagicWeaknessAbility ability;
@@ -464,7 +459,7 @@ namespace MWWorld
     OblivionPlayerSpellInputs resolveOblivionPlayerSpellInputs(
         const ESMStore& store, const ESM::RefId& raceId, const ESM::RefId& birthSignId)
     {
-        const auto playerKey = ESM::FormKey::content("Oblivion.esm", 7);
+        const auto playerKey = MWWorld::OblivionRole::PlayerBase;
         const auto* player = store.search<ESM4::Npc>(playerKey);
         const auto* race = store.get<ESM4::Race>().search(raceId);
         const auto* sign = birthSignId.empty() ? nullptr : store.get<ESM4::BirthSign>().search(birthSignId);
@@ -485,9 +480,9 @@ namespace MWWorld
                 if (!seen.insert(*key).second)
                     continue;
                 result.mDeclaredSpells.push_back(*key);
-                if (spell->mData->mType == 4)
+                if (spell->mData->mType == ESM4::SpellData::Ability)
                     passives.push_back(*key);
-                else if (spell->mData->mType == 1)
+                else if (spell->mData->mType == ESM4::SpellData::Disease)
                     throw std::invalid_argument("native character disease execution is not admitted");
             }
         };
@@ -499,71 +494,9 @@ namespace MWWorld
         return result;
     }
 
-    ESM4::RuntimeActorValues resolveOblivionLegacyPlayerValues(Player& player, const ESMStore& store)
-    {
-        auto result = resolveOblivionInitialPlayerValues(store);
-        // A legacy shared bounty is not evidence of zero native crime gold.
-        // Keep its authority unresolved until deliberate legacy admission.
-        result.mBounty.reset();
-        result.mReputation.reset();
-        const auto ptr = player.getPlayer();
-        const auto& stats = ptr.getClass().getNpcStats(ptr);
-        const auto copyStat = [&](std::uint8_t av, const MWMechanics::AttributeValue& value) {
-            if (!std::isfinite(value.getBase()) || value.getBase() != std::floor(value.getBase())
-                || value.getBase() < 0 || value.getBase() > 255)
-                throw std::invalid_argument("legacy Player attribute/skill cannot use native byte storage");
-            result.mValues[av] = {value.getBase(), {0.f, value.getModifier(), -value.getDamage()}};
-        };
-        for (std::uint8_t i = 0; i < 8; ++i)
-            copyStat(i, stats.getAttribute(ESM::Attribute::indexToRefId(i)));
-        const auto& skills = oblivionSkillIds();
-        for (std::uint8_t i = 0; i < skills.size(); ++i)
-            copyStat(12 + i, stats.getSkill(skills[i]));
-        const std::array<const MWMechanics::DynamicStat<float>*, 3> resources{
-            &stats.getHealth(), &stats.getMagicka(), &stats.getFatigue()};
-        std::array<float, 4> cachedBases;
-        for (std::size_t i = 0; i < resources.size(); ++i)
-        {
-            const auto& resource = *resources[i];
-            cachedBases[i] = resource.getBase();
-            const float damage = static_cast<float>(double(resource.getCurrent())
-                - double(resource.getBase()) - double(resource.getModifier()));
-            // Legacy DynamicStat's modifier contributes to both maximum and
-            // current. It is not evidence of a native Script channel.
-            result.mValues[8 + i] = {resource.getBase(), {resource.getModifier(), 0.f, damage}};
-            const float current = ESM4::composeActorValue(result.mValues[8 + i], result.mOwner, result.mProcess);
-            if ((current > 0) != (resource.getCurrent() > 0))
-                throw std::invalid_argument("legacy Player resource conversion changes its zero boundary");
-        }
-        cachedBases[3] = ptr.getClass().getCapacity(ptr);
-        std::array<std::int32_t, 8> attributes;
-        for (std::uint8_t i = 0; i < attributes.size(); ++i)
-            attributes[i] = ESM4::composeIntegerActorValue(static_cast<std::int32_t>(result.mValues[i].mBase),
-                result.mValues[i].mModifiers, result.mOwner, result.mProcess);
-        result.mPlayerFormValues = ESM4::legacyPlayerFormValues(cachedBases, attributes,
-            resolveOblivionPlayerDynamicBaseSettings(store));
-        for (std::size_t i = 0; i < cachedBases.size(); ++i)
-            result.mValues[8 + i].mBase = cachedBases[i];
-        const std::array ai{MWMechanics::AiSetting::Fight, MWMechanics::AiSetting::Flee,
-            MWMechanics::AiSetting::Hello, MWMechanics::AiSetting::Alarm};
-        for (std::size_t i = 0; i < ai.size(); ++i)
-        {
-            const auto& value = stats.getAiSetting(ai[i]);
-            if (value.getBase() < 0 || value.getBase() > 255)
-                throw std::invalid_argument("legacy Player AI base cannot use native byte storage");
-            result.mValues[33 + i] = {static_cast<float>(value.getBase()),
-                {0.f, static_cast<float>(value.getModifier()), 0.f}};
-        }
-        // Older saves did not record passive ownership. Never manufacture an
-        // empty ledger, native application quantities or caster history.
-        result.mPassiveAbilities.reset();
-        result.validate();
-        return result;
-    }
-
     ESM4::RuntimeActorValues resolveOblivionInitialPlayerValues(const ESMStore& store)
     {
-        const auto key = ESM::FormKey::content("Oblivion.esm", 7);
+        const auto key = MWWorld::OblivionRole::PlayerBase;
         const auto* npc = store.search<ESM4::Npc>(key);
         if (!npc || !npc->mIsTES4 || npc->mFormKey != key)
             throw std::invalid_argument("native Player construction requires the winning TES4 Player form");
@@ -661,7 +594,7 @@ namespace MWWorld
 
     static bool isInnateWaterWalking(const ESM4::SpellEffect& effect)
     {
-        return effect.mId == ESM::fourCC("WAWA") && effect.mRange == 0 && effect.mArea == 0
+        return effect.mId == ESM::fourCC("WAWA") && effect.mRange == ESM4::SpellEffect::Self && effect.mArea == 0
             && effect.mDuration == 0 && effect.mMagnitude == 0 && !effect.mScriptEffect;
     }
 
@@ -678,7 +611,7 @@ namespace MWWorld
             if (!seen.insert(key).second)
                 continue; // Same spell granted by multiple selection sources.
             const auto* spell = store.get<ESM4::Spell>().searchStatic(key);
-            if (!spell || !spell->mData || (spell->mData->mType != 4 && spell->mData->mType != 1)
+            if (!spell || !spell->mData || (spell->mData->mType != ESM4::SpellData::Ability && spell->mData->mType != ESM4::SpellData::Disease)
                 || spell->mEffects.empty())
                 throw std::invalid_argument("native passive input requires a winning nonempty Ability4 or Disease1");
             ESM4::PassiveAbilityInput ability{key, {}};
@@ -691,7 +624,7 @@ namespace MWWorld
                     continue; // The physics movement query owns this innate effect.
                 if (health && health->mHasParalysisResistance && effect.mId == ESM::fourCC("REHE"))
                     continue; // The resident Health update owns this lane.
-                if (effect.mRange != 0 || effect.mArea != 0 || effect.mScriptEffect
+                if (effect.mRange != ESM4::SpellEffect::Self || effect.mArea != 0 || effect.mScriptEffect
                     || (source != PassiveAbilitySource::NpcCarry && effect.mId == ESM::fourCC("FTHR"))
                     || !ESM4::compiledPassiveValueModifierDefinition(effect.mId))
                     throw std::invalid_argument("unsupported native passive effect class, range or area");
@@ -737,7 +670,7 @@ namespace MWWorld
         for (const auto id : npc->mSpell)
         {
             const auto* spell = spells.search(id);
-            if (!spell || !spell->mData || spell->mData->mType != 4 || (spell->mFlags & ESM4::Rec_Deleted)
+            if (!spell || !spell->mData || spell->mData->mType != ESM4::SpellData::Ability || (spell->mFlags & ESM4::Rec_Deleted)
                 || spell->mEffects.empty())
                 continue;
             if (!std::all_of(spell->mEffects.begin(), spell->mEffects.end(), [](const ESM4::SpellEffect& effect) {
@@ -850,7 +783,7 @@ namespace MWWorld
     std::optional<OblivionVisualAbility> resolveOblivionLoopingVisualAbility(
         const ESMStore& store, const ESM4::Spell& spell)
     {
-        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4)
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != ESM4::SpellData::Ability)
             return std::nullopt;
         const auto script = visualAbilityScript(store, spell, 1);
         if (!script || script->mBlocks.size() != 2)
@@ -906,7 +839,7 @@ namespace MWWorld
         for (const auto id : npc.mSpell)
         {
             const auto* spell = store.get<ESM4::Spell>().search(id);
-            if (!spell || (spell->mFlags & ESM4::Rec_Deleted) || !spell->mData || spell->mData->mType != 4)
+            if (!spell || (spell->mFlags & ESM4::Rec_Deleted) || !spell->mData || spell->mData->mType != ESM4::SpellData::Ability)
                 continue;
             const auto script = visualAbilityScript(store, *spell);
             if (!script)
@@ -980,7 +913,7 @@ namespace MWWorld
                 continue;
             }
             if (!spell->mData || (spell->mFlags & ESM4::Rec_Deleted)) return std::nullopt;
-            if (spell->mData->mType != 4) continue;
+            if (spell->mData->mType != ESM4::SpellData::Ability) continue;
             const auto key = spells.findFormKey(ESM::RefId(id));
             if (!key || (spell->mFlags & ESM4::Rec_Deleted)) return std::nullopt;
             if (const auto* winner = store.getFormKeyIndex().winner(*key);
@@ -1014,7 +947,7 @@ namespace MWWorld
         const auto& spells = store.get<ESM4::Spell>();
         return std::any_of(creature.mSpell.begin(), creature.mSpell.end(), [&](ESM::FormId id) {
             const auto* spell = spells.search(id);
-            return spell && spell->mData && spell->mData->mType == 4 && !(spell->mFlags & ESM4::Rec_Deleted)
+            return spell && spell->mData && spell->mData->mType == ESM4::SpellData::Ability && !(spell->mFlags & ESM4::Rec_Deleted)
                 && std::any_of(spell->mEffects.begin(), spell->mEffects.end(), isInnateWaterWalking);
         });
     }
@@ -1096,7 +1029,7 @@ namespace MWWorld
                     return std::nullopt;
                 const auto* disease = spells.searchStatic(key);
                 if (!disease || (disease->mFlags & ESM4::Rec_Deleted) || !disease->mData
-                    || disease->mData->mType != 1 || disease->mEffects.empty()
+                    || disease->mData->mType != ESM4::SpellData::Disease || disease->mEffects.empty()
                     || !std::all_of(disease->mEffects.begin(), disease->mEffects.end(), [](const auto& effect) {
                         return effect.mId == ESM::fourCC("DRAT") && effect.mActorValue < 8;
                     }))

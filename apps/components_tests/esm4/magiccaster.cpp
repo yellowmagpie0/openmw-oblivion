@@ -55,10 +55,10 @@ TEST(ESM4MagicProjectile, VoiceOfSheogorathUsesPlayerEnchantmentWithoutMagnitude
     EXPECT_THROW(invalid.validate(), std::invalid_argument);
     invalid = state;
     invalid.mSource = ESM::FormKey::content("Oblivion.esm", 0x070483);
-    EXPECT_THROW(invalid.validate(), std::invalid_argument);
+    EXPECT_NO_THROW(invalid.validate());
     invalid = state;
     invalid.mCaster = ESM::FormKey::content("Oblivion.esm", 0x015640);
-    EXPECT_THROW(invalid.validate(), std::invalid_argument);
+    EXPECT_NO_THROW(invalid.validate());
 }
 
 TEST(ESM4CombatSpellPower, ReplaysOriginalPlayerCasterPowerAndRejectsUnrepresentableOutputs)
@@ -236,6 +236,10 @@ TEST(ESM4ScrollChameleon, LifetimeStopsAtAuthoredDurationAndRejectsReplay)
     EXPECT_THROW(ESM4::advanceScrollChameleon(0.f, -1.f), std::invalid_argument);
     EXPECT_THROW(ESM4::advanceScrollChameleon(0.f, std::numeric_limits<float>::infinity()), std::invalid_argument);
     effect.mMagnitude = 24.f;
+    effect.mDuration = 45.f;
+    EXPECT_NO_THROW(effect.validate());
+    EXPECT_TRUE(ESM4::advanceScrollChameleon(44.f, 1.f, effect.mDuration).mExpired);
+    effect.mMagnitude = 0.f;
     EXPECT_THROW(effect.validate(), std::invalid_argument);
 }
 

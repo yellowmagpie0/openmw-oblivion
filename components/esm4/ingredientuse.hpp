@@ -2,6 +2,7 @@
 #define OPENMW_ESM4_INGREDIENTUSE_H
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <stdexcept>
 
@@ -21,12 +22,20 @@ namespace ESM4
     };
 
     // Original non-food Bonemeal at Alchemy5/Luck50: UI magnitude1,
-    // completed total3. Higher skill uses a different, unimplemented profile.
+    // completed total3. Higher ranks are approximated below.
     inline constexpr IngredientFatigueProfile NoviceIngredientFatigueDamage{-1.f, 3.f};
 
     // Original novice Cairn Bolete: Active Effects magnitude1, completed
     // Health restoration3. Authored REHE15/0 is not eating potency.
     inline constexpr IngredientFatigueProfile NoviceIngredientHealthRestoration{1.f, 3.f};
+
+    // Eating uses the first effect, with potency independent of EFIT. Approximate
+    // skill scaling at the five mastery ranks. The two effects differ in cost
+    // and duration. Preserve the selected dose through later skill changes.
+    inline constexpr std::array<IngredientFatigueProfile, 5> WortcraftFatigueDamage{{
+        NoviceIngredientFatigueDamage, {-2, 6}, {-2, 9}, {-3, 10}, {-3, 12} }};
+    inline constexpr std::array<IngredientFatigueProfile, 5> WortcraftHealthRestoration{{
+        NoviceIngredientHealthRestoration, {2, 3}, {2, 4}, {3, 5}, {3, 6} }};
 
     struct IngredientRestorationStep
     {
@@ -38,7 +47,7 @@ namespace ESM4
     inline IngredientRestorationStep advanceIngredientFatigue(
         float elapsed, float duration, IngredientFatigueProfile profile)
     {
-        if ((profile != IngredientFatigueProfile{} && profile != NoviceIngredientFatigueDamage)
+        if ((profile != IngredientFatigueProfile{} && std::ranges::find(WortcraftFatigueDamage, profile) == WortcraftFatigueDamage.end())
             || !std::isfinite(elapsed) || elapsed < 0 || elapsed >= profile.mDuration
             || !std::isfinite(duration) || duration < 0)
             throw std::invalid_argument("invalid native ingredient Fatigue profile/time");
@@ -51,14 +60,15 @@ namespace ESM4
         return advanceIngredientFatigue(elapsed, duration, {});
     }
 
-    inline IngredientRestorationStep advanceIngredientHealthRestoration(float elapsed, float duration)
+    inline IngredientRestorationStep advanceIngredientHealthRestoration(float elapsed, float duration,
+        IngredientFatigueProfile profile = NoviceIngredientHealthRestoration)
     {
-        constexpr auto profile = NoviceIngredientHealthRestoration;
-        if (!std::isfinite(elapsed) || elapsed < 0 || elapsed >= profile.mDuration
+        if (std::ranges::find(WortcraftHealthRestoration, profile) == WortcraftHealthRestoration.end()
+            || !std::isfinite(elapsed) || elapsed < 0 || elapsed >= profile.mDuration
             || !std::isfinite(duration) || duration < 0)
             throw std::invalid_argument("invalid native ingredient Health restoration time");
         const float next = std::min(profile.mDuration, elapsed + duration);
-        return {next, next - elapsed, next >= profile.mDuration};
+        return {next, (next - elapsed) * profile.mMagnitude, next >= profile.mDuration};
     }
 }
 #endif

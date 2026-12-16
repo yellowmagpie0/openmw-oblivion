@@ -323,7 +323,6 @@ namespace
         capacity.mValue.setType(ESM::VT_Float);
         capacity.mValue.setFloat(5.f);
         mStore.getWritable<ESM::GameSetting>().insertStatic(capacity);
-        EXPECT_FALSE(MWWorld::resolveOblivionLegacyPlayerValues(player, mStore).mBounty);
         EXPECT_EQ(service.getPlayerBaseValue(8), 125); // Form45 + current Endurance40 *2.
         EXPECT_EQ(service.getPlayerBaseValue(9), 100);
         EXPECT_EQ(service.getPlayerBaseValue(10), 300); // Form150 + four current attributes.
@@ -3663,14 +3662,21 @@ namespace
         EXPECT_EQ(reloaded.getNonPlayerValue(values.mActor, 22, mStore), .75f);
     }
 
-    TEST_F(OblivionActorStatsTest, BaliwogWaterHealingRecoversMissingDiseaseSelectionOnce)
+    TEST_F(OblivionActorStatsTest, WaterHealingUsesReferencedAbilityAndPreservesDiseaseSelection)
     {
         sharedStats();
         const auto key = [](unsigned id) { return ESM::FormKey::content("actors.esm", id); };
         ESM4::Script script{};
         script.mId = {0xa10, 3};
         script.mFormKey = key(0xa10);
-        script.mEditorId = "SEAbBaliwogScript";
+        script.mEditorId = "CustomRegeneration";
+        ESM4::Spell ability{};
+        ability.mId = {0xa15, 3};
+        ability.mFormKey = key(0xa15);
+        ability.mData = ESM4::SpellData{ESM4::SpellData::Ability, 0, 0, 1, {}};
+        ability.mEffects = {{ESM::fourCC("REHE"), 3, 0, 1, 0, 8, {}}};
+        mStore.getWritable<ESM4::Spell>().insertStatic(ability, ability.mFormKey);
+        script.mScript.globalReferences.push_back(ability.mFormKey);
         mStore.getWritable<ESM4::Script>().insertStatic(script, script.mFormKey);
         ESM4::Spell water{};
         water.mId = {0xa11, 3};
@@ -3732,18 +3738,18 @@ namespace
         const auto* values = service.findActorValues(reference.mFormKey);
         ASSERT_TRUE(values);
         ASSERT_TRUE(values->mLeveledContactSpells);
-        auto legacy = *values;
-        legacy.mLeveledContactSpells.reset();
-        service.publishNonPlayerValues(ptr, legacy);
+        const auto selection = values->mLeveledContactSpells;
         const auto before = service.combatRandomState();
         service.initializeNonPlayerActor(ptr, mStore, {}, ESM4::ActorValueProcess::Active, {}, true);
-        const auto selection = service.findActorValues(reference.mFormKey)->mLeveledContactSpells;
-        ASSERT_TRUE(selection);
-        const auto after = service.combatRandomState();
-        EXPECT_NE(before, after);
-        service.initializeNonPlayerActor(ptr, mStore, {}, ESM4::ActorValueProcess::Active, {}, true);
-        EXPECT_EQ(service.combatRandomState(), after);
+        EXPECT_EQ(service.combatRandomState(), before);
         EXPECT_EQ(service.findActorValues(reference.mFormKey)->mLeveledContactSpells, selection);
+
+        auto missing = *service.findActorValues(reference.mFormKey);
+        missing.mLeveledContactSpells.reset();
+        service.publishNonPlayerValues(ptr, missing);
+        service.initializeNonPlayerActor(ptr, mStore, {}, ESM4::ActorValueProcess::Active, {}, true);
+        EXPECT_EQ(service.combatRandomState(), before);
+        EXPECT_FALSE(service.findActorValues(reference.mFormKey)->mLeveledContactSpells);
     }
 
     TEST_F(OblivionActorStatsTest, authoredZeroHealthCreatureStartsDeadWithoutKillEventsAndRestoresLife)

@@ -614,10 +614,14 @@ TEST(OblivionDialogueMenu, ScriptGetPCExpelledReadsPlayerFactionState)
 
         EXPECT_EQ(expelled(), 0);
         stats.expell(factionId, false);
+        EXPECT_EQ(expelled(), 0);
+        scripts.call("SetPCExpelled", {}, {fact, std::int64_t(1)}, context, {});
         EXPECT_EQ(expelled(), 1);
         EXPECT_EQ(ObScript::asInteger(scripts.call("GetPCExpelled", {},
             {ObScript::ReferenceValue{key(0xd01), {}}}, context, {})), 0);
         stats.clearExpelled(factionId);
+        EXPECT_EQ(expelled(), 1);
+        scripts.call("SetPCExpelled", {}, {fact, std::int64_t(0)}, context, {});
         EXPECT_EQ(expelled(), 0);
     }
 }
@@ -2938,7 +2942,7 @@ TEST(OblivionTutorialDoor, PendingOffscreenDoorMotionSurvivesSaveIndependentlyOf
     ASSERT_NE(ref, legacy.mReferences.end());
     ASSERT_EQ(ref->mCustomState.erase("native.door.motion"), 1u);
     restore(legacy);
-    EXPECT_EQ(f.query(), 2);
+    EXPECT_EQ(f.query(), 3);
     ref->mCustomState["native.door.motion"] = std::int64_t(99);
     EXPECT_THROW(world.prepareOblivionSaveState(legacy), std::invalid_argument);
 }

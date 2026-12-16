@@ -1178,9 +1178,8 @@ namespace ESM4
                 throw std::runtime_error("Invalid TES4 consumed ingredient identity");
             if (effect.mActorValue == 8)
             {
-                if (effect.mMagnitude == NoviceIngredientHealthRestoration.mMagnitude
-                    && effect.mDuration == NoviceIngredientHealthRestoration.mDuration)
-                    advanceIngredientHealthRestoration(effect.mElapsed, 0.f);
+                if (effect.mMagnitude > 0)
+                    advanceIngredientHealthRestoration(effect.mElapsed, 0.f, {effect.mMagnitude, effect.mDuration});
                 else if (effect.mMagnitude != -5.f || effect.mDuration != 1.f
                     || !std::isfinite(effect.mElapsed) || effect.mElapsed < 0 || effect.mElapsed >= 1.f)
                     throw std::runtime_error("Invalid TES4 ingredient Health drain");
@@ -1215,9 +1214,9 @@ namespace ESM4
                 || !std::isfinite(mBuoyancy->mRemaining) || mBuoyancy->mRemaining <= 0))
             throw std::runtime_error("Invalid TES4 Buoyancy effect");
         if (mFrostShell && (mOwner != ActorValueOwner::Player
-                || mFrostShell->mSpell != ESM::FormKey::content("Oblivion.esm", 0x888ef)
-                || mFrostShell->mMagnitude != 10.f || !std::isfinite(mFrostShell->mRemaining)
-                || mFrostShell->mRemaining <= 0 || mFrostShell->mRemaining > 30.f))
+                || !mFrostShell->mSpell.isContent() || !std::isfinite(mFrostShell->mMagnitude)
+                || mFrostShell->mMagnitude <= 0 || !std::isfinite(mFrostShell->mRemaining)
+                || mFrostShell->mRemaining <= 0))
             throw std::runtime_error("Invalid TES4 Frost Shell effect");
         if (mFortifyEffects.size() > sMaximumCollectionSize)
             throw std::runtime_error("Invalid TES4 Fortify effect ownership");
@@ -1225,12 +1224,12 @@ namespace ESM4
         for (const auto& effect : mFortifyEffects)
         {
             if (mOwner != ActorValueOwner::Player
-                && (effect.mSpell != ESM::FormKey::content("Oblivion.esm", 0x01706a) || effect.mActorValue != 8))
+                && effect.mActorValue != 8)
                 throw std::runtime_error("Invalid TES4 Fortify effect ownership");
             if (!effect.mSpell.isContent() || effect.mActorValue > 9
                 || !fortifyEffects.emplace(effect.mSpell, effect.mActorValue).second
                 || !std::isfinite(effect.mMagnitude) || effect.mMagnitude == 0
-                || (effect.mMagnitude < 0 && effect.mSpell != ESM::FormKey::content("Knights.esp", 0xe0c))
+                || (effect.mMagnitude < 0 && effect.mActorValue >= 8)
                 || !std::isfinite(effect.mRemaining) || effect.mRemaining <= 0)
                 throw std::runtime_error("Invalid TES4 Fortify effect");
         }
@@ -2903,11 +2902,15 @@ namespace ESM4
         for (const auto& [id, projectile] : mNativeMagicProjectiles)
         {
             projectile.validate();
+            if (!projectile.mTarget.isNull() && (mVersion < 132 || !nativeActors.contains(projectile.mTarget)
+                    || nativeActors.contains(projectile.mCaster)))
+                throw std::runtime_error("Invalid native marker projectile recipient");
             if (mVersion < 119 && (projectile.mEffectCode == ESM::fourCC("CHML")
                 || projectile.mEffectCode == ESM::fourCC("DSPL")))
                 throw std::runtime_error("Scripted utility projectiles require TES4 runtime v119");
             const bool placedDamageSource = (projectile.mEffectCode == ESM::fourCC("FIDG")
-                    || projectile.mEffectCode == ESM::fourCC("SHDG") || projectile.mEffectCode == ESM::fourCC("DGHE"))
+                    || projectile.mEffectCode == ESM::fourCC("SHDG") || projectile.mEffectCode == ESM::fourCC("DGHE")
+                    || (mVersion >= 132 && projectile.mEffectCode == ESM::fourCC("REHE")))
                 && projectile.mCaster.isContent() && actorBases.contains(projectile.mCaster);
             if (!id || id >= mNextMagicProjectile || (!nativeActors.contains(projectile.mCaster) && !placedDamageSource))
                 throw std::runtime_error("Dangling native magic projectile caster or serial");
@@ -3195,6 +3198,8 @@ namespace ESM4
                 effect && (mVersion < 126
                     || (script.mContext != mPlayer.mReference && !referenceKeys.contains(script.mContext))
                     || !effect->mSource.isContent()
+                    || (!effect->mCaster.isNull() && (mVersion < 132 || (effect->mCaster != mPlayer.mReference
+                        && !referenceKeys.contains(effect->mCaster))))
                     || !std::isfinite(effect->mRemainingSeconds) || effect->mRemainingSeconds < 0))
                 throw std::runtime_error("Invalid timed TES4 script effect");
         }
@@ -3541,6 +3546,7 @@ namespace ESM4
                     {
                         writeKey(writer, effect->mSource);
                         writer.floating(effect->mRemainingSeconds);
+                        if (mVersion >= 132) writeKey(writer, effect->mCaster);
                     }
                 }
             }
@@ -3866,6 +3872,7 @@ namespace ESM4
                         writeKey(writer, effect.mEnchantment);
                         writer.floating(effect.mMagnitude);
                         writer.floating(effect.mElapsed);
+                        if (mVersion >= 132) writer.floating(effect.mDuration);
                     }
                 }
                 if (mVersion >= 94)
@@ -4644,6 +4651,7 @@ namespace ESM4
                 for (float value : projectile.mVelocity) writer.floating(value);
                 writer.floating(projectile.mDistance); writer.floating(projectile.mMaximumDistance);
                 writer.string(projectile.mModel);
+                if (mVersion >= 132) writeKey(writer, projectile.mTarget);
             }
         }
         if (mVersion >= 89)
@@ -4936,7 +4944,8 @@ namespace ESM4
                     if (timed > 1)
                         throw std::runtime_error("Invalid TES4 timed script effect flag");
                     if (timed)
-                        script.mTimedEffect = RuntimeTimedScriptEffect{ readKey(reader), reader.float64() };
+                        script.mTimedEffect = RuntimeTimedScriptEffect{ readKey(reader), reader.float64(),
+                            result.mVersion >= 132 ? readKey(reader) : ESM::FormKey{} };
                 }
                 result.mScriptInstances.push_back(std::move(script));
             }
@@ -5345,7 +5354,8 @@ namespace ESM4
                 {
                     const auto effectCount = reader.count();
                     for (std::uint32_t j = 0; j < effectCount; ++j)
-                        actor.mScrollChameleon.push_back({nativeKey(), nativeKey(), reader.float32(), reader.float32()});
+                        actor.mScrollChameleon.push_back({nativeKey(), nativeKey(), reader.float32(), reader.float32(),
+                            result.mVersion >= 132 ? reader.float32() : ScrollChameleonDuration});
                 }
                 if (result.mVersion >= 94)
                 {
@@ -6338,6 +6348,7 @@ namespace ESM4
                 for (float& value : projectile.mVelocity) value = reader.float32();
                 projectile.mDistance = reader.float32(); projectile.mMaximumDistance = reader.float32();
                 projectile.mModel = reader.string();
+                if (result.mVersion >= 132) projectile.mTarget = readKey(reader);
                 result.mNativeMagicProjectiles.emplace(id, std::move(projectile));
             }
         }
@@ -6738,8 +6749,12 @@ namespace ESM4
             }
             stream << ']';
             if (const auto& effect = script.mTimedEffect)
-                stream << ",\"timed_effect\":{\"source\":\"" << escapeJson(effect->mSource.serialize())
-                       << "\",\"remaining_seconds\":" << effect->mRemainingSeconds << '}';
+            {
+                stream << ",\"timed_effect\":{\"source\":\"" << escapeJson(effect->mSource.serialize()) << "\"";
+                if (!effect->mCaster.isNull())
+                    stream << ",\"caster\":\"" << escapeJson(effect->mCaster.serialize()) << "\"";
+                stream << ",\"remaining_seconds\":" << effect->mRemainingSeconds << '}';
+            }
             stream << '}';
         }
         stream << "],\"quests\":[";
@@ -7091,6 +7106,7 @@ namespace ESM4
                         stream << std::setprecision(17) << effect.mMagnitude;
                         stream << ",\"elapsed\":";
                         stream << std::setprecision(17) << effect.mElapsed;
+                        if (mVersion >= 132) stream << ",\"duration\":" << effect.mDuration;
                         stream << '}';
                     }
                     stream << ']';
@@ -8353,6 +8369,7 @@ namespace ESM4
                 for (std::size_t i = 0; i < 3; ++i) { if (i) stream << ','; number(projectile.mVelocity[i]); }
                 stream << "],\"distance\":"; number(projectile.mDistance);
                 stream << ",\"maximum_distance\":"; number(projectile.mMaximumDistance);
+                if (!projectile.mTarget.isNull()) stream << ",\"target\":\"" << escapeJson(projectile.mTarget.serialize()) << "\"";
                 stream << ",\"model\":\"" << escapeJson(projectile.mModel) << "\"}";
             }
             stream << ']';

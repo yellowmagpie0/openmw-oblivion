@@ -200,6 +200,7 @@ namespace MWGui
         std::uint64_t mActiveRendererRevision = 0;
         osg::Vec2d mPlayerMapPosition;
         bool mHavePlayerMapPosition = false;
+        bool mHaveExteriorAtlas = false;
         void rebuildMapEntries();
         void setInteriorViewCenter(double x, double y);
         void updateInteriorViewport();

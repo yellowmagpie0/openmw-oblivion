@@ -31,7 +31,7 @@ namespace MWWorld
     std::optional<float> oblivionWeaponEnchantmentCost(const ESMStore& store, const ESM4::Enchantment& enchantment,
         std::span<const ESM4::GameSetting* const> settings)
     {
-        if (!enchantment.mData || enchantment.mData->mType != 2 || (enchantment.mData->mFlags & ~1u))
+        if (!enchantment.mData || static_cast<MWWorld::OblivionEnchantmentType>(enchantment.mData->mType) != MWWorld::OblivionEnchantmentType::Weapon || (enchantment.mData->mFlags & ~1u))
             return {};
         const bool manual = enchantment.mData->mFlags & 1;
         std::vector<ESM4::WeaponEnchantmentCostEffect> costs;
@@ -53,11 +53,11 @@ namespace MWWorld
         OblivionInstantBowEffects result;
         if (bow.mEnchantment.isZeroOrUnset()) return result;
         const auto* enchantment = store.get<ESM4::Enchantment>().search(bow.mEnchantment);
-        if (!enchantment || !enchantment->mData || enchantment->mData->mType != 2
+        if (!enchantment || !enchantment->mData || static_cast<MWWorld::OblivionEnchantmentType>(enchantment->mData->mType) != MWWorld::OblivionEnchantmentType::Weapon
             || (enchantment->mData->mFlags & ~1u) || enchantment->mEffects.empty()) return {};
         for (const auto& effect : enchantment->mEffects)
         {
-            if (effect.mScriptEffect || effect.mRange != 1 || effect.mArea || effect.mDuration) return {};
+            if (effect.mScriptEffect || effect.mRange != ESM4::SpellEffect::Touch || effect.mArea || effect.mDuration) return {};
             const auto* setting = oblivionWeaponEffect(store, effect.mId);
             if (!setting || !setting->mData || setting->mData->mResistanceActorValue != 64) return {};
             switch (effect.mId)

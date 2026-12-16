@@ -1,3 +1,4 @@
+#include "oblivionroles.hpp"
 #include <stdexcept>
 
 #include <components/esm4/referenceflags.hpp>
@@ -356,9 +357,6 @@ namespace MWWorld
             if (mState)
             {
                 world.discardReplacedOblivionReferences(*mState);
-                restoreLegacyOblivionLevelledEquipment(
-                    world.mStore, ESM::FormKeyResolver(world.mContentFiles), *mState);
-                world.migrateOblivionGroveCopy(*mState);
                 world.normalizeOblivionEnableParents(*mState);
                 discardDisabledNativeCombatTargets(*mState);
             }
@@ -907,20 +905,6 @@ namespace MWWorld
             };
         }
 
-        void migrateLegacyActorEquipment(std::vector<ESM4::RuntimeInventoryItem>& inventory,
-            const ESMStore& store, const ESM::FormKeyResolver& resolver)
-        {
-            // Versions 1-3 stored quantities only. Apply the same deliberate
-            // default-equipment migration in lazy loading and prepared restore.
-            const auto original = inventory;
-            for (const auto& item : original)
-                if (const auto id = resolver.toFormId(item.mBase))
-                    if (auto definition = OblivionProfileServices::itemDefinition(store, ESM::RefId(*id)))
-                    {
-                        definition->mBase = item.mBase;
-                        ESM4::equipInventoryItem(inventory, *definition);
-                    }
-        }
 
         std::uint32_t getNativeEquippedSlots(const InventoryStore& inventory, const ConstPtr& item,
             const ESM4::InventoryItemDefinition& definition)
@@ -1749,9 +1733,7 @@ namespace MWWorld
         // This reads existing save data without creating resource/life authority
         // or invoking live add/equip observers during lazy reconstruction.
         const ESM::FormKeyResolver resolver(mContentFiles);
-        auto inventory = saved->mInventory;
-        if (snapshot->mVersion < 4)
-            migrateLegacyActorEquipment(inventory, mStore, resolver);
+        const auto& inventory = saved->mInventory;
         return OblivionProfileServices::stageActorInventory(
             OblivionProfileServices::prepareActorInventory(mStore, resolver, inventory));
     }
@@ -2197,10 +2179,6 @@ namespace MWWorld
             reference.mCustomState = previous->mCustomState;
             seedDoorPose();
             reference.mActorDrawState = previous->mActorDrawState;
-            if (mOblivionRuntimeState->mVersion < 4
-                && (ptr.getClass().getType() == ESM::REC_NPC_4
-                    || ptr.getClass().getType() == ESM::REC_CREA4))
-                migrateLegacyActorEquipment(reference.mInventory, mStore, resolver);
 
             // Scripted non-looping animations retain their final
             // visual pose after playback, but the renderer's live
@@ -2525,7 +2503,7 @@ namespace MWWorld
             for (const ESM4::RuntimeReferenceState& reference : mOblivionRuntimeState->mReferences)
                 if ((reference.mKey.isDynamic() || reference.mCustomState.contains(mapMarkerRevealKey)
                         || reference.mCustomState.contains("native.fire.spell")
-                        || reference.mCustomState.contains("native.charm.spell")
+                        || !readOblivionCharms(reference).empty()
                         || reference.mCustomState.contains("native.package.lock_projection_pending")
                         || reference.mCustomState.contains(OblivionScriptManager::NoRumorsKey)
                         || reference.mCustomState.contains(OblivionScriptManager::ActorAiDisabledKey)
@@ -2989,10 +2967,7 @@ namespace MWWorld
         for (const auto& record : mStore.get<ESM4::GameSetting>())
             if (seen.insert(record.mId).second)
                 settings.push_back(mStore.get<ESM4::GameSetting>().search(record.mId));
-        const auto* charmOwner = findOblivionSavedReference(source);
-        const auto charmEffect = charmOwner ? readOblivionCharm(*charmOwner) : std::nullopt;
-        const auto charm = charmEffect && charmEffect->mCaster == destination
-            ? static_cast<std::int32_t>(charmEffect->mMagnitude) : 0;
+        const auto charm = mOblivionRuntimeState ? oblivionCharmModifier(*mOblivionRuntimeState, source, destination) : 0;
         const auto totalModifier = std::clamp<std::int64_t>(std::int64_t(modifierOverride.value_or(modifier)) + charm,
             std::numeric_limits<std::int32_t>::min(), std::numeric_limits<std::int32_t>::max());
         const ESM4::DispositionInput input{integerValue(source, 6), integerValue(destination, 6), integerValue(source, 36),
@@ -3534,7 +3509,7 @@ namespace MWWorld
             if (!mPlayer || const_cast<World*>(this)->getPlayerPtr().isEmpty())
                 return std::nullopt;
             const auto* authored = mStore.search<ESM4::ActorCharacter>(
-                ESM::FormKey::content("oblivion.esm", 0x14));
+                ESM4::playerReferenceKey());
             return authored && ESM4::ignoresFriendlyHits(authored->mFlags);
         }
         Ptr resident;
@@ -3599,7 +3574,7 @@ namespace MWWorld
             || (actor != getPlayerConstPtr() && nativeActorBase(actor).isNull()))
             throw std::invalid_argument("native Spine query requires its actor renderer");
         const bool horse = actor.getType() == ESM::REC_CREA4
-            && actor.get<ESM4::Creature>()->mBase->mData.creatureType == 4;
+            && actor.get<ESM4::Creature>()->mBase->mData.creatureType == static_cast<std::uint8_t>(MWWorld::OblivionRole::CreatureType::Horse);
         auto spine = horse ? std::optional<Nif::NiTransform>{}
                            : animation.captureNativeNodeWorldPose("Bip01 Spine", placement);
         if (!spine) spine = animation.captureNativeNodeWorldPose("Bip02 Spine", placement);
@@ -4945,16 +4920,7 @@ namespace MWWorld
                 throw std::invalid_argument("invalid legacy native Player death marker");
             legacyDead = *dead;
         }
-        const auto key = ESM::FormKey::dynamic("player", 1);
-        if (mOblivionRuntimeState && mOblivionRuntimeState->mVersion < 9
-            && !mOblivionCombat->findActorValues(key))
-        {
-            const auto values = resolveOblivionLegacyPlayerValues(*mPlayer, mStore);
-            const float breath = getPlayerPtr().getClass().getNpcStats(getPlayerPtr()).getTimeToStartDrowning();
-            mOblivionCombat->initializePlayerActorFromLegacyView(*mPlayer, mStore, values, breath, legacyDead);
-        }
-        else
-            mOblivionCombat->initializePlayerActor(*mPlayer, mStore, legacyDead);
+        mOblivionCombat->initializePlayerActor(*mPlayer, mStore, legacyDead);
         if (marker)
             reference->mCustomState.erase(*marker);
         return true;
@@ -5071,7 +5037,7 @@ namespace MWWorld
         // Player path uses itself as listener and has no NPC scene-complexity
         // roll. INFO selection, M10 playback and results share the existing owner.
         if (auto* scripts = getOblivionScriptManager())
-            scripts->dispatchAutomaticDialogueResponse(ESM::FormKey::content("oblivion.esm", 0xe6), speaker, speaker);
+            scripts->dispatchAutomaticDialogueResponse(mStore.findEsm4FormKey("PowerAttack").value_or(ESM::FormKey{}), speaker, speaker);
     }
 
     bool World::prepareOblivionBlockHitReaction(std::uint64_t id, const Ptr& victim,
@@ -6576,7 +6542,7 @@ namespace MWWorld
                 // counter: a Player listener bypasses distance, and a Player
                 // speaker is at distance0 from that same Player.
                 if (auto* scripts = getOblivionScriptManager())
-                    scripts->dispatchAutomaticDialogueResponse(ESM::FormKey::content("oblivion.esm", 0xdd), victim, attacker);
+                    scripts->dispatchAutomaticDialogueResponse(mStore.findEsm4FormKey("Hit").value_or(ESM::FormKey{}), victim, attacker);
             }
         };
         if (prefix.mHitSpeech) dispatchHitSpeech();
@@ -7533,8 +7499,6 @@ namespace MWWorld
             MWBase::Environment::get().getLuaManager()->validateNativeState({});
             return;
         }
-        if (!mPendingOblivionServices)
-            migrateOblivionGroveCopy(*mPendingOblivionRuntimeState);
         normalizeOblivionEnableParents(*mPendingOblivionRuntimeState);
         discardDisabledNativeCombatTargets(*mPendingOblivionRuntimeState);
         const ESM4::RuntimeState& state = *mPendingOblivionRuntimeState;
@@ -7837,13 +7801,6 @@ namespace MWWorld
             if (physicalDoor)
             {
                 auto motion = savedDoorMotion(mStore, reference);
-                // Older saves recorded the script's default but lost an off-cell Open request.
-                // Prefer an explicit animation or hinge position whenever the save has one.
-                const auto defaultOpen = reference.mCustomState.find("obscript.door_default_open");
-                if (!motion && defaultOpen != reference.mCustomState.end()
-                    && std::get<bool>(defaultOpen->second) && !reference.mCustomState.contains("obscript.animation_group")
-                    && reference.mPosition.rot[2] == found->second.getCellRef().getPosition().rot[2])
-                    motion = DoorState::Opening;
                 if (motion && *motion != DoorState::Idle)
                 {
                     auto doorData = std::make_unique<MWClass::ESM4DoorCustomData>();
@@ -8010,9 +7967,7 @@ namespace MWWorld
                 if (base && (mStore.get<ESM4::Npc>().search(ESM::RefId(*base))
                     || mStore.get<ESM4::Creature>().search(ESM::RefId(*base))))
                 {
-                    auto inventory = reference.mInventory;
-                    if (state.mVersion < 4)
-                        migrateLegacyActorEquipment(inventory, mStore, resolver);
+                    const auto& inventory = reference.mInventory;
                     actorInventories.emplace(reference.mKey, OblivionProfileServices::stageActorInventory(
                         OblivionProfileServices::prepareActorInventory(mStore, resolver, inventory)));
                 }
@@ -8620,6 +8575,8 @@ namespace MWWorld
         void validateOblivionSnapshotContent(const ESM4::RuntimeState& state,
             const std::vector<std::pair<std::string, std::string>>& identities)
         {
+            if (state.mVersion < 9)
+                throw std::invalid_argument("TES4 saves require native player values (runtime version 9 or newer)");
             state.validate();
             std::vector<ESM4::RuntimeContentIdentity> content;
             content.reserve(identities.size());
@@ -8651,7 +8608,6 @@ namespace MWWorld
     {
         auto candidate = state;
         discardReplacedOblivionReferences(candidate);
-        migrateOblivionGroveCopy(candidate);
         validateOblivionSaveStateImpl(candidate, nullptr);
     }
 
@@ -8795,10 +8751,7 @@ namespace MWWorld
             }
         }
         const auto validateInventory = [&](const auto& items, bool actor, const ESM::FormKey& key) {
-            auto migrated = items;
-            if (actor && state.mVersion < 4)
-                migrateLegacyActorEquipment(migrated, mStore, resolver);
-            auto refs = OblivionProfileServices::prepareActorInventory(mStore, resolver, migrated, incoming);
+            auto refs = OblivionProfileServices::prepareActorInventory(mStore, resolver, items, incoming);
             if (prepared)
             {
                 auto contents = OblivionProfileServices::stageActorInventory(refs);
@@ -9132,7 +9085,6 @@ namespace MWWorld
                 // checked immutable bindings; direct readers retain schema/content validation.
                 validateOblivionSnapshotContent(*state, mOblivionContentIdentities);
                 discardReplacedOblivionReferences(*state);
-                restoreLegacyOblivionLevelledEquipment(mStore, ESM::FormKeyResolver(mContentFiles), *state);
                 mPendingOblivionServices.reset();
                 mSharedDefinitionsPrepared = false;
                 mPendingOblivionRuntimeState = std::move(state);
@@ -10460,22 +10412,18 @@ namespace MWWorld
                     saved.mInventory = captureOblivionInventory(actor);
                     saved.mCustomState.erase("native.levelled_actor.inventory_pending");
                 };
-                if (mOblivionRuntimeState)
+                // Low-process updates append rows between captures. Binary search on the
+                // whole vector can miss an already registered actor and reroll its list.
+                if (auto* found = findOblivionSavedReference(original->mFormKey);
+                    found && found->mCustomState.contains("native.levelled_actor.level"))
                 {
-                    const auto found = std::lower_bound(mOblivionRuntimeState->mReferences.begin(),
-                        mOblivionRuntimeState->mReferences.end(), original->mFormKey,
-                        [](const auto& ref, const auto& key) { return ref.mKey < key; });
-                    if (found != mOblivionRuntimeState->mReferences.end() && found->mKey == original->mFormKey
-                        && found->mCustomState.contains("native.levelled_actor.level"))
+                    if (found->mCustomState.contains("native.levelled_actor.inventory_pending"))
                     {
-                        if (found->mCustomState.contains("native.levelled_actor.inventory_pending"))
-                        {
-                            const Ptr actor = mWorldModel.getPtr(original->mId);
-                            finishInventory(*found, actor);
-                            mWorldScene->addObjectToScene(actor);
-                        }
-                        continue;
+                        const Ptr actor = mWorldModel.getPtr(original->mId);
+                        finishInventory(*found, actor);
+                        mWorldScene->addObjectToScene(actor);
                     }
+                    continue;
                 }
                 if (!placementEnabled(*original))
                     continue;
@@ -10515,11 +10463,9 @@ namespace MWWorld
                     registry.commit();
                 }
                 auto& references = mOblivionRuntimeState->mReferences;
-                auto inserted = std::lower_bound(references.begin(), references.end(), saved.mKey,
-                    [](const auto& ref, const auto& key) { return ref.mKey < key; });
-                // Enable and Disable can leave a placement state before the
-                // list is drawn. Replace that state with the selection.
-                if (inserted == references.end() || inserted->mKey != saved.mKey)
+                // Reserve above may have moved the row created by Enable or Disable.
+                auto inserted = std::ranges::find(references, saved.mKey, &ESM4::RuntimeReferenceState::mKey);
+                if (inserted == references.end())
                     inserted = references.insert(inserted, std::move(saved));
                 else
                     *inserted = std::move(saved);
@@ -10736,19 +10682,32 @@ namespace MWWorld
         focusObject = rayToObject.mHitObject;
         if (focusObject.isEmpty() && rayToObject.mHitRefnum.isSet())
             focusObject = MWBase::Environment::get().getWorldModel()->getPtr(rayToObject.mHitRefnum);
-        static const auto cistern = ESM::FormKey::content("Oblivion.esm", 0x07a8a0);
-        static const auto poolFlames = ESM::FormKey::content("Oblivion.esm", 0x07a89d);
-        const auto fixtureTarget = [&](const Ptr& surface, const ESM::FormKeyResolver& resolver,
-                                       const ESM::FormKey& activator) -> Ptr {
-            const auto id = resolver.toFormId(activator);
-            if (!id)
+        // Multipart fixtures may expose an unnamed surface in front of their
+        // usable part. Only accept a unique coincident sibling in the hit cell.
+        const auto fixtureTarget = [&](const Ptr& surface) -> Ptr {
+            if (!surface.isInCell() || surface.getClass().hasToolTip(surface)
+                || (surface.getType() != ESM::REC_STAT4 && surface.getType() != ESM::REC_ACTI4))
                 return {};
-            const Ptr target = mWorldModel.getPtr(*id);
-            if (target.isEmpty() || target.mRef->isDeleted() || !target.getRefData().isEnabled()
-                || target.getCell() != surface.getCell() || !target.getClass().hasToolTip(target)
-                || target.getRefData().getPosition().asVec3() != surface.getRefData().getPosition().asVec3())
-                return {};
-            if (activator == cistern)
+            Ptr target;
+            bool ambiguous = false;
+            const auto consider = [&](const Ptr& sibling) {
+                if (sibling.mRef->isDeleted() || !sibling.getRefData().isEnabled()
+                    || sibling.getRefData().getPosition().asVec3() != surface.getRefData().getPosition().asVec3()
+                    || !sibling.getClass().hasToolTip(sibling))
+                    return true;
+                if (!target.isEmpty())
+                {
+                    ambiguous = true;
+                    return false;
+                }
+                target = sibling;
+                return true;
+            };
+            if (surface.getType() == ESM::REC_STAT4)
+                surface.getCell()->forEachType<ESM4::Door>(consider);
+            surface.getCell()->forEachType<ESM4::Activator>(consider);
+            if (ambiguous || target.isEmpty()) return {};
+            if (target.getCell()->isExterior() && target.getType() == ESM::REC_ACTI4)
             {
                 // The animated lid and flames can rise almost to eye level. Only pick
                 // through them when the crosshair reaches the pool at the player's feet.
@@ -10766,38 +10725,8 @@ namespace MWWorld
         if (mGameProfile == ESM::GameProfile::Oblivion && !inGui && !focusObject.isEmpty()
             && !focusObject.getClass().hasToolTip(focusObject))
         {
-            const ESM::FormKeyResolver resolver(mContentFiles);
-            const auto rootDoorFrame = resolver.toFormId(ESM::FormKey::content("Oblivion.esm", 0x044c8e));
-            if (rootDoorFrame && focusObject.getCellRef().getRefId() == *rootDoorFrame)
-            {
-                // The static Root Hall Skin Doorway shares the hinged leaf's origin.
-                // A ray can hit its skin before the usable door, especially from behind.
-                const auto origin = focusObject.getRefData().getPosition().asVec3();
-                focusObject.getCell()->forEachType<ESM4::Door>([&](const Ptr& door) {
-                    if (door.mRef->isDeleted() || !door.getRefData().isEnabled() || !door.getClass().hasToolTip(door)
-                        || door.getRefData().getPosition().asVec3() != origin)
-                        return true;
-                    focusObject = door;
-                    return false;
-                });
-            }
-            // The visual pieces of these fixtures overlap their named activators.
-            // Keep the surface hit's distance for the activation pick.
-            static const std::pair<ESM::FormKey, ESM::FormKey> focusProxies[] = {
-                // Xeddefen's lightning effect and its obelisk.
-                { ESM::FormKey::content("Oblivion.esm", 0x08da0a), ESM::FormKey::content("Oblivion.esm", 0x04fe0a) },
-                // The lid retracts to expose the Cistern's flame effect.
-                { ESM::FormKey::content("Oblivion.esm", 0x07a898), cistern },
-                { poolFlames, cistern },
-            };
-            for (const auto& [surface, activator] : focusProxies)
-            {
-                if (focusObject.getCellRef().getFormKey() != surface)
-                    continue;
-                if (const Ptr target = fixtureTarget(focusObject, resolver, activator); !target.isEmpty())
-                    focusObject = target;
-                break;
-            }
+            if (const Ptr target = fixtureTarget(focusObject); !target.isEmpty())
+                focusObject = target;
         }
         bool usedOblivionFocusFallback = false;
         if (mGameProfile == ESM::GameProfile::Oblivion
@@ -10834,11 +10763,10 @@ namespace MWWorld
                         return object;
                     }
                 }
-                if (checkPool && !object.isEmpty() && object.getCellRef().getFormKey() == poolFlames
+                if (checkPool && !object.isEmpty()
                     && (hit.mHitPointWorld - feet).length() <= reach)
                 {
-                    const ESM::FormKeyResolver resolver(mContentFiles);
-                    if (const Ptr target = fixtureTarget(object, resolver, cistern); !target.isEmpty())
+                    if (const Ptr target = fixtureTarget(object); !target.isEmpty() && target.getType() == ESM::REC_ACTI4)
                     {
                         mDistanceToFocusObject = (hit.mHitPointWorld - feet).length();
                         return target;

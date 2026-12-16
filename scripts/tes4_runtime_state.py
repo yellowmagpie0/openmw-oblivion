@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 131
+CURRENT_VERSION = 132
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -1225,8 +1225,8 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             magnitude = native_float(effect.get("magnitude", 5))
             duration = native_float(effect.get("duration", 1))
             actor_value = effect.get("actor_value", 10)
-            allowed = (((5, 1), (-1, 3)) if actor_value == 10
-                       else ((-5, 1), (1, 3)) if actor_value == 8
+            allowed = (((5, 1), (-1, 3), (-2, 6), (-2, 9), (-3, 10), (-3, 12)) if actor_value == 10
+                       else ((-5, 1), (1, 3), (2, 3), (2, 4), (3, 5), (3, 6)) if actor_value == 8
                        else ((5, 1),) if actor_value == 5 and version >= 102 else ())
             if (("actor_value" in effect and version < 100) or (magnitude, duration) not in allowed
                     or (version < 98 and ("magnitude" in effect or "duration" in effect))):
@@ -1274,8 +1274,8 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
                 "source", "magnitude", "remaining"
             }:
                 raise RuntimeStateError("Invalid TES4 Frost Shell ownership")
-            if (effect["source"] != "content:oblivion.esm:0888ef" or native_float(effect["magnitude"]) != 10
-                    or not 0 < native_float(effect["remaining"]) <= 30):
+            if (not _canonical_content_key(effect["source"]) or native_float(effect["magnitude"]) <= 0
+                    or native_float(effect["remaining"]) <= 0):
                 raise RuntimeStateError("Invalid TES4 Frost Shell effect")
 
         fortify = check_collection(actor.get("fortify_effects", []), "Fortify effect list")
@@ -1286,12 +1286,12 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             if not isinstance(effect, dict) or set(effect) != {"spell", "actor_value", "magnitude", "remaining"}:
                 raise RuntimeStateError("Invalid TES4 Fortify effect")
             spell, av = effect["spell"], effect["actor_value"]
-            if owner != 0 and (spell != "content:oblivion.esm:01706a" or av != 8):
+            if owner != 0 and av != 8:
                 raise RuntimeStateError("Invalid TES4 Fortify effect ownership")
             magnitude = native_float(effect["magnitude"])
             if (not isinstance(spell, str) or not spell.startswith("content:") or type(av) is not int
                     or not 0 <= av <= 9 or (spell, av) in sources
-                    or magnitude == 0 or (magnitude < 0 and spell != "content:knights.esp:000e0c")
+                    or magnitude == 0 or (magnitude < 0 and av >= 8)
                     or native_float(effect["remaining"]) <= 0):
                 raise RuntimeStateError("Invalid TES4 Fortify effect")
             native_key(spell)
@@ -1302,7 +1302,7 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             raise RuntimeStateError("TES4 scroll Chameleon requires Player ownership and version93")
         sources = set()
         for effect in chameleon:
-            if not isinstance(effect, dict) or set(effect) != {"scroll", "enchantment", "magnitude", "elapsed"}:
+            if not isinstance(effect, dict) or set(effect) != ({"scroll", "enchantment", "magnitude", "elapsed"} | ({"duration"} if version >= 132 else set())):
                 raise RuntimeStateError("Invalid TES4 scroll Chameleon state")
             for field in ("scroll", "enchantment"):
                 key = effect[field]
@@ -1312,7 +1312,7 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             if effect["enchantment"] in sources:
                 raise RuntimeStateError("Duplicate TES4 Chameleon enchantment source")
             sources.add(effect["enchantment"])
-            if native_float(effect["magnitude"]) != 25 or not 0 <= native_float(effect["elapsed"]) < 30:
+            if native_float(effect["magnitude"]) <= 0 or not 0 <= native_float(effect["elapsed"]) < native_float(effect.get("duration", 30)):
                 raise RuntimeStateError("Invalid TES4 scroll Chameleon magnitude or lifetime")
 
         poisons = check_collection(actor.get("weapon_poison_effects", []), "weapon poison list")
@@ -2078,33 +2078,36 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
         raise RuntimeStateError("Invalid native magic projectile serial or state version")
     previous_projectile = 0
     for projectile in projectiles:
-        if not isinstance(projectile, dict) or set(projectile) != {
+        if not isinstance(projectile, dict) or set(projectile) - ({"target"} if version >= 132 else set()) != {
                 "id", "caster", "source", "cell", "effect_code", "magnitude", "position", "velocity",
                 "distance", "maximum_distance", "model"}:
             raise RuntimeStateError("Invalid native magic projectile shape")
+        if "target" in projectile and (projectile["target"] not in native_keys
+                                       or projectile["caster"] in native_keys):
+            raise RuntimeStateError("Unknown magic projectile recipient")
         serial = projectile["id"]
         if type(serial) is not int or not previous_projectile < serial < next_projectile:
             raise RuntimeStateError("Noncanonical native magic projectile serials")
         previous_projectile = serial
         for key in ("caster", "source", "cell"):
             native_key(projectile[key])
+        codes = (b'SHDG', b'FIDG', b'FRDG', b'FOSP', b'CHRM', b'DGFA', b'OPEN', b'CHML', b'DSPL', b'DGHE', b'DEMO', b'SEFF', b'FOHE')
+        if version >= 132:
+            codes += (b'REHE',)
         if type(projectile["effect_code"]) is not int or projectile["effect_code"] not in {
-                int.from_bytes(b'SHDG', 'little'), int.from_bytes(b'FIDG', 'little'),
-                int.from_bytes(b'CHRM', 'little'), int.from_bytes(b'DGFA', 'little'), int.from_bytes(b'OPEN', 'little'),
-                int.from_bytes(b'CHML', 'little'), int.from_bytes(b'DSPL', 'little'), int.from_bytes(b'DGHE', 'little'),
-                int.from_bytes(b'DEMO', 'little'), int.from_bytes(b'SEFF', 'little'), int.from_bytes(b'FOHE', 'little')}:
+                int.from_bytes(code, 'little') for code in codes}:
             raise RuntimeStateError("Unsupported native magic projectile effect")
         placed_damage_source = (projectile["effect_code"] in {
-            int.from_bytes(code, 'little') for code in (b'FIDG', b'SHDG', b'DGHE')
+            int.from_bytes(code, 'little') for code in (b'FIDG', b'SHDG', b'DGHE', b'REHE')
         } and projectile["caster"].startswith("content:") and projectile["caster"] in reference_keys)
         if ((projectile["caster"] not in native_keys and not placed_damage_source)
                 or not projectile["source"].startswith("content:") or not projectile["cell"].startswith("content:")):
             raise RuntimeStateError("Dangling native magic projectile identity")
-        if projectile["effect_code"] == int.from_bytes(b'DGHE', 'little') and not placed_damage_source:
+        if projectile["effect_code"] in (int.from_bytes(b'DGHE', 'little'), int.from_bytes(b'REHE', 'little')) and not placed_damage_source:
             raise RuntimeStateError("Native Damage Health projectile requires a placed caster")
-        if (projectile["effect_code"] in {int.from_bytes(code, 'little') for code in (b'OPEN', b'DEMO')}
+        if (projectile["effect_code"] in {int.from_bytes(code, 'little') for code in (b'OPEN', b'DEMO', b'FOSP')}
                 and projectile["caster"] != "dynamic:player:0000000000000001"):
-            raise RuntimeStateError("Native Open and Demoralize projectiles require a player caster")
+            raise RuntimeStateError("Native Open, Demoralize and Fortify Magicka projectiles require a player caster")
         if (projectile["effect_code"] in {int.from_bytes(b'CHML', 'little'), int.from_bytes(b'DSPL', 'little')}
                 and (version < 119 or projectile["caster"] == "dynamic:player:0000000000000001")):
             raise RuntimeStateError("Scripted utility projectiles require a nonplayer caster and schema 119")
@@ -2120,12 +2123,9 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
         magnitude, distance, maximum = [native_float(projectile[key])
             for key in ("magnitude", "distance", "maximum_distance")]
         if projectile["effect_code"] == int.from_bytes(b'FOHE', 'little') and (
-                projectile["caster"] != "content:oblivion.esm:0171dd"
-                or projectile["source"] != "content:oblivion.esm:01706a" or magnitude <= 0):
+                not projectile["caster"].startswith("content:") or magnitude <= 0):
             raise RuntimeStateError("Invalid Xeddefen Fortify Health projectile")
-        if projectile["effect_code"] == int.from_bytes(b'SEFF', 'little') and (
-                magnitude != 0 or (projectile["caster"] == "dynamic:player:0000000000000001")
-                != (projectile["source"] == "content:oblivion.esm:04fd0b")):
+        if projectile["effect_code"] == int.from_bytes(b'SEFF', 'little') and magnitude != 0:
             raise RuntimeStateError("Invalid scripted projectile source, caster, or magnitude")
         if (magnitude < 0 or distance < 0 or maximum <= 0 or distance > maximum
                 or not any(value != 0 for value in projectile["velocity"])):
@@ -2895,7 +2895,8 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
         if "timed_effect" in script:
             effect = script["timed_effect"]
             if (version < 126 or (identity[1] != state["player"]["reference"] and identity[1] not in reference_keys)
-                    or not isinstance(effect, dict) or set(effect) != {"source", "remaining_seconds"}
+                    or not isinstance(effect, dict) or set(effect) - ({"caster"} if version >= 132 else set()) != {"source", "remaining_seconds"}
+                    or ("caster" in effect and effect["caster"] != state["player"]["reference"] and effect["caster"] not in reference_keys)
                     or not _canonical_content_key(effect["source"])
                     or type(effect["remaining_seconds"]) not in (int, float)
                     or not math.isfinite(effect["remaining_seconds"]) or effect["remaining_seconds"] < 0):
@@ -3296,6 +3297,8 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
                     raise RuntimeStateError("Invalid TES4 timed script effect flag")
                 if timed:
                     script["timed_effect"] = {"source": reader.string(), "remaining_seconds": reader.unpack("<d")}
+                    if version >= 132 and (caster := reader.string()) != "null":
+                        script["timed_effect"]["caster"] = caster
             result["script_instances"].append(script)
         seen_quests: set[str] = set()
         for _ in range(reader.count()):
@@ -3507,7 +3510,8 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
                     actor["fire_weakness"] = weakness
             if version >= 93:
                 chameleon = [{"scroll": reader.string(), "enchantment": reader.string(),
-                              "magnitude": reader.unpack("<f"), "elapsed": reader.unpack("<f")}
+                              "magnitude": reader.unpack("<f"), "elapsed": reader.unpack("<f"),
+                              **({"duration": reader.unpack("<f")} if version >= 132 else {})}
                              for _ in range(reader.count())]
                 if chameleon:
                     actor["scroll_chameleon"] = chameleon
@@ -4147,6 +4151,8 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
             for key in ("distance", "maximum_distance"):
                 projectile[key] = reader.unpack("<f")
             projectile["model"] = reader.string()
+            if version >= 132 and (target := reader.string()) != "null":
+                projectile["target"] = target
             result["native_magic_projectiles"].append(projectile)
     if version >= 89:
         result["daily_package_completions"] = [
@@ -4378,6 +4384,8 @@ def encode_payload(state: dict[str, Any]) -> bytes:
                 if effect is not None:
                     writer.string(effect["source"])
                     writer.pack("<d", effect["remaining_seconds"])
+                    if version >= 132:
+                        writer.string(effect.get("caster", "null"))
         quests = sorted(state.get("quests", []), key=lambda item: item["quest"])
         writer.pack("<I", len(quests))
         for quest in quests:
@@ -4579,6 +4587,8 @@ def encode_payload(state: dict[str, Any]) -> bytes:
                     writer.string(effect["enchantment"])
                     writer.pack("<f", effect["magnitude"])
                     writer.pack("<f", effect["elapsed"])
+                    if version >= 132:
+                        writer.pack("<f", effect["duration"])
             if version >= 94:
                 potions = actor.get("potion_attribute_effects", [])
                 writer.pack("<I", len(potions))
@@ -5238,6 +5248,8 @@ def encode_payload(state: dict[str, Any]) -> bytes:
             for key in ("distance", "maximum_distance"):
                 writer.pack("<f", projectile[key])
             writer.string(projectile["model"])
+            if version >= 132:
+                writer.string(projectile.get("target", "null"))
     if version >= 89:
         entries = state.get("daily_package_completions", [])
         writer.pack("<I", len(entries))

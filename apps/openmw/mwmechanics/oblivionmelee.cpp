@@ -1,3 +1,4 @@
+#include "../mwworld/oblivionroles.hpp"
 #include "oblivionmelee.hpp"
 #include "oblivionplayerhostility.hpp"
 
@@ -2342,7 +2343,7 @@ namespace MWMechanics
                     default: return std::nullopt;
                 }
                 const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
-                if (effect.mScriptEffect || effect.mRange != 1 || effect.mArea || effect.mDuration
+                if (effect.mScriptEffect || effect.mRange != ESM4::SpellEffect::Touch || effect.mArea || effect.mDuration
                     || effect.mActorValue != 8 || !setting || !setting->mData || setting->mData->mAssociatedData != 8
                     || setting->mData->mResistanceActorValue != resistance)
                     return std::nullopt;
@@ -2362,7 +2363,7 @@ namespace MWMechanics
                     if (effect.mId == ESM::fourCC("SEFF"))
                     {
                         constexpr unsigned hostile = 1u;
-                        if (result.mInstantWeaponEffect || !scripts || !effect.mScriptEffect || effect.mRange != 1
+                        if (result.mInstantWeaponEffect || !scripts || !effect.mScriptEffect || effect.mRange != ESM4::SpellEffect::Touch
                             || effect.mArea || effect.mDuration || effect.mMagnitude
                             || effect.mScriptEffect->mVisualEffect.value_or(0)
                             || (effect.mScriptEffect->mFlags.value_or(0) & ~hostile)
@@ -2374,7 +2375,7 @@ namespace MWMechanics
                     {
                         const std::uint8_t av = effect.mId == ESM::fourCC("ABHE") ? 8 : 9;
                         const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
-                        if (result.mWeaponAbsorb || effect.mScriptEffect || effect.mRange != 1 || effect.mArea
+                        if (result.mWeaponAbsorb || effect.mScriptEffect || effect.mRange != ESM4::SpellEffect::Touch || effect.mArea
                             || effect.mDuration != 1 || effect.mActorValue != av || !setting || !setting->mData
                             || setting->mData->mAssociatedData != av || setting->mData->mResistanceActorValue != 64)
                             return std::nullopt;
@@ -2410,7 +2411,7 @@ namespace MWMechanics
                     return std::nullopt;
                 const auto validTimedTouch = [&](const auto& effect, int resistance) {
                     const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
-                    return !effect.mScriptEffect && effect.mRange == 1 && effect.mArea == 0 && effect.mDuration
+                    return !effect.mScriptEffect && effect.mRange == ESM4::SpellEffect::Touch && effect.mArea == 0 && effect.mDuration
                         && setting && setting->mData && setting->mData->mResistanceActorValue == resistance;
                 };
                 const auto& damage = first.mId == ESM::fourCC("DGHE") ? first : second;
@@ -2419,7 +2420,7 @@ namespace MWMechanics
                 {
                     const auto* damageSetting = MWWorld::oblivionWeaponEffect(store, damage.mId);
                     const auto* weaknessSetting = MWWorld::oblivionWeaponEffect(store, weakness.mId);
-                    if (damage.mScriptEffect || damage.mRange != 1 || damage.mArea || damage.mDuration
+                    if (damage.mScriptEffect || damage.mRange != ESM4::SpellEffect::Touch || damage.mArea || damage.mDuration
                         || damage.mActorValue != 8 || !damageSetting || !damageSetting->mData
                         || damageSetting->mData->mAssociatedData != 8
                         || damageSetting->mData->mResistanceActorValue != 64
@@ -2458,7 +2459,7 @@ namespace MWMechanics
                             return std::nullopt;
                         // TES4 Creature DATA distinguishes undead (2) from Daedra (1).
                         if (victim.getType() == ESM::REC_CREA4
-                            && victim.get<ESM4::Creature>()->mBase->mData.creatureType == 2
+                            && victim.get<ESM4::Creature>()->mBase->mData.creatureType == static_cast<std::uint8_t>(MWWorld::OblivionRole::CreatureType::Undead)
                             && magicFactor > 0
                             && victim.getClass().getCreatureStats(victim).getLevel() <= secondary.mMagnitude * magicFactor)
                             effects.mTurnUndeadDuration = secondary.mDuration * magicFactor;
@@ -2466,7 +2467,7 @@ namespace MWMechanics
                     else
                     {
                         const auto* setting = MWWorld::oblivionWeaponEffect(store, secondary.mId);
-                        if (secondary.mScriptEffect || secondary.mRange != 1 || secondary.mArea
+                        if (secondary.mScriptEffect || secondary.mRange != ESM4::SpellEffect::Touch || secondary.mArea
                             || secondary.mDuration || secondary.mActorValue != 9 || !setting || !setting->mData
                             || setting->mData->mAssociatedData != 9 || setting->mData->mResistanceActorValue != 64)
                             return std::nullopt;

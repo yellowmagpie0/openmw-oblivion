@@ -50,16 +50,8 @@ namespace MWWorld
     bool releaseOblivionPilgrimsGrace(World& world, const ESM4::Spell& spell);
     bool supportsOblivionBlessingOfTalos(const ESMStore& store, const ESM4::Spell& spell);
     bool releaseOblivionBlessingOfTalos(World& world, const ESM4::Spell& spell);
-    inline const ESM::FormKey sSummonHaskillSpell = ESM::FormKey::content("Oblivion.esm", 0x19867);
-    inline const ESM::FormKey sSummonHaskillScript = ESM::FormKey::content("Oblivion.esm", 0x19864);
     const ESM4::SpellEffect* resolveOblivionSummonHaskill(const ESM4::Spell& spell);
-    inline const ESM::FormKey sHerdirReference = ESM::FormKey::content("Oblivion.esm", 0x01359e);
-    inline const ESM::FormKey sHerdirTortureSpell = ESM::FormKey::content("Oblivion.esm", 0x07ff2b);
-    inline const ESM::FormKey sHerdirTortureScript = ESM::FormKey::content("Oblivion.esm", 0x07ff2a);
     const ESM4::SpellEffect* resolveOblivionHerdirTorture(const ESM4::Spell& spell);
-    inline const ESM::FormKey sXeddefenPriest = ESM::FormKey::content("Oblivion.esm", 0x0171dd);
-    inline const ESM::FormKey sXeddefenEmbrace = ESM::FormKey::content("Oblivion.esm", 0x01706a);
-    inline const ESM::FormKey sXeddefenEmbraceScript = ESM::FormKey::content("Oblivion.esm", 0x01706c);
     const ESM4::SpellEffect* resolveOblivionXeddefenEmbraceScript(const ESM4::Spell& spell);
     void playOblivionSummonHaskillCastSound(World& world, const ESM4::SpellEffect& effect);
     struct OblivionBuoyancy
@@ -146,7 +138,7 @@ namespace MWWorld
     bool isOblivionFatigueDamageAbility(const ESM4::Spell& spell);
     const ESM4::SpellEffect* resolveOblivionTouchRestoration(const ESM4::Spell& spell);
     bool releaseOblivionTouchRestoration(World& world, const ESM4::Spell& spell, float cost, float power, Ptr& recipient);
-    std::optional<OblivionCharm> readOblivionCharm(const ESM4::RuntimeReferenceState& reference);
+    std::vector<OblivionCharm> readOblivionCharms(const ESM4::RuntimeReferenceState& reference);
     void writeOblivionCharm(ESM4::RuntimeReferenceState& reference, const std::optional<OblivionCharm>& effect);
     const ESM4::EffectSetting* resolveOblivionAccessionSummon(const ESMStore& store, const ESM4::Spell& spell);
 
@@ -205,8 +197,6 @@ namespace MWWorld
         const ESMStore& store, const ESM4::Spell& spell);
     std::optional<OblivionStaffCastInputs> resolveOblivionStaffCastInputs(
         const ESMStore& store, const ESM4::Weapon& weapon, const OblivionScriptManager* scripts = nullptr);
-    inline const ESM::FormKey sVoiceOfSheogorath = ESM::FormKey::content("oblivion.esm", 0x04fd0b);
-    inline const ESM::FormKey sVoiceOfSheogorathScript = ESM::FormKey::content("oblivion.esm", 0x046837);
     const ESM4::SpellEffect* resolveOblivionVoiceOfSheogorath(const ESM4::Enchantment& enchantment);
 
     // Audited single-use BOOK/ENCH effects. Item selection is

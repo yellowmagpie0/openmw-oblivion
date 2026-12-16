@@ -1096,7 +1096,6 @@ namespace MWWorld
         std::optional<OblivionVisualAbility> getOblivionActorVisualAbility(const ESM::FormKey& actor) const;
         std::optional<ESM::FormKey> getOblivionCopiedActorCombatStyle(const ESM::FormKey& actor) const;
         bool setOblivionCopiedActorCombatStyle(const ESM::FormKey& actor, const ESM::FormKey& style);
-        void migrateOblivionGroveCopy(ESM4::RuntimeState& state) const;
         ESM::FormKey placeOblivionActorAt(const Ptr& anchor, const ESM::FormKey& base, bool copyActor = false,
             std::optional<ESM::Position> position = std::nullopt);
         std::optional<ESM::FormKey> placeOblivionItemAt(

@@ -85,7 +85,7 @@ namespace ESM4
     // v126 retains the remaining duration of running scripted self effects.
     // v127 retains scripted cell ownership changes.
     // v128 retains interior resets until the next cell load.
-    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 131;
+    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 132;
 
     // v106: one Player-owned forward chair lifecycle. Clip clocks are independent
     // of actor locomotion; cold loading never replays entry or marker selection.
@@ -224,6 +224,7 @@ namespace ESM4
     {
         ESM::FormKey mSource;
         double mRemainingSeconds = 0;
+        ESM::FormKey mCaster{}; // Null denotes a self cast.
 
         friend bool operator==(const RuntimeTimedScriptEffect&, const RuntimeTimedScriptEffect&) = default;
     };

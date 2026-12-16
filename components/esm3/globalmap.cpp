@@ -23,6 +23,7 @@ namespace ESM
             esm.getT(cell.second);
             mMarkers.insert(cell);
         }
+        mAtlas = esm.getHNOString("ATLS");
     }
 
     void GlobalMap::save(ESMWriter& esm) const
@@ -40,6 +41,7 @@ namespace ESM
             esm.writeT(it->second);
             esm.endRecord("MRK_");
         }
+        if (!mAtlas.empty()) esm.writeHNString("ATLS", mAtlas);
     }
 
 }

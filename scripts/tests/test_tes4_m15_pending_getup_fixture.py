@@ -33,7 +33,7 @@ class PendingGetUpFixtureTests(unittest.TestCase):
             player = next(a for a in state['native_actor_values'] if a['owner'] == 0)
             player['values'][46][1] = 25.
             player['scroll_chameleon'] = [dict(scroll='content:oblivion.esm:084aeb',
-                enchantment='content:oblivion.esm:05b044', magnitude=25., elapsed=12.)]
+                enchantment='content:oblivion.esm:05b044', magnitude=25., elapsed=12., duration=30.)]
         if with_potion:
             player = next(a for a in state['native_actor_values'] if a['owner'] == 0)
             player['values'][1][1] = player['values'][2][1] = -1.

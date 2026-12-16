@@ -35,11 +35,6 @@ namespace MWWorld
         if (state)
             if (const auto override = state->mPlayerFactionFlags.find(key); override != state->mPlayerFactionFlags.end())
                 return (authored & ~ESM4::PlayerFactionFlagMask) | override->second;
-        const auto player = mPlayer ? mPlayer->getPlayer() : Ptr{};
-        // Older saves could carry the shared NPC expulsion bit.
-        if (!player.isEmpty() && player.getClass().isNpc()
-            && player.getClass().getNpcStats(player).getExpelled(ESM::RefId(faction->mId)))
-            return authored | static_cast<std::uint8_t>(ESM4::FactionFlag::PlayerExpelled);
         return authored;
     }
 

@@ -504,8 +504,8 @@ TEST(OblivionMagicContent, IngredientUseAdmitsOnlyFirstRestoreFatigueAndRechecks
         if (alteration == 2) changed.mEffects.front().mActorValue = 8;
         if (alteration == 3) changed.mEffects.clear();
         if (alteration == 4) changed.mScriptId = ESM::FormId{0x900, 1};
-        if (alteration == 5) changed.mEffects.front().mMagnitude = 30;
-        if (alteration == 6) changed.mEffects.front().mDuration = 5;
+        if (alteration == 5) changed.mEffects.front().mMagnitude = 0;
+        if (alteration == 6) changed.mEffects.front().mDuration = 0;
         EXPECT_FALSE(MWWorld::resolveOblivionIngredientFatigue(fixture.mStore, changed));
     }
     ESM4::RuntimeState saved;
@@ -699,13 +699,16 @@ TEST(OblivionCombatMagicStore, FlashBoltScrollRejectsUnsupportedShapesAndDeleted
     for (const auto& records : std::vector<std::vector<std::string>>{
         {flashBoltBook(0), flashBoltEnchantment(), flashBoltEffect()},
         {flashBoltBook(), flashBoltEnchantment(0, 1), flashBoltEffect()},
-        {flashBoltBook(), flashBoltEnchantment(0, 0, 10), flashBoltEffect()},
+        {flashBoltBook(), flashBoltEnchantment(0, 0, 0), flashBoltEffect()},
         {flashBoltBook(), flashBoltEnchantment()}})
     {
         Fixture fixture;
         fixture.load("oblivion.esm", {}, records);
         EXPECT_FALSE(resolveFlashBolt(fixture));
     }
+    Fixture weaker;
+    weaker.load("oblivion.esm", {}, {flashBoltBook(), flashBoltEnchantment(0, 0, 10), flashBoltEffect()});
+    EXPECT_TRUE(resolveFlashBolt(weaker));
     Fixture fixture;
     fixture.load("oblivion.esm", {}, {flashBoltBook(), flashBoltEnchantment(), flashBoltEffect()});
     fixture.load("patch.esp", {"oblivion.esm"}, {record(ESM4::REC_ENCH, 0x5c057, {}, true)});
@@ -752,7 +755,7 @@ TEST(OblivionCombatMagicStore, OriginalChameleonRequiresCompleteRecoverableSelfP
     ASSERT_TRUE(resolveChameleon(fixture));
     EXPECT_EQ(*resolveChameleon(fixture), ESM::FormKey::content("Oblivion.esm", 0x5b044));
     fixture.load("final.esp", {"oblivion.esm", "patch.esp"}, {chameleonEnchantment(31)});
-    EXPECT_FALSE(resolveChameleon(fixture));
+    EXPECT_TRUE(resolveChameleon(fixture));
 }
 
 TEST(OblivionCombatMagicStore, ChameleonDoesNotSubstituteTargetDamagingOrDeletedEffects)
@@ -952,7 +955,7 @@ TEST(OblivionCombatMagicStore, OriginalPersonalityPotionsRequireTheWinningFortif
     EXPECT_FALSE(MWWorld::resolveOblivionPotionAttributes(fixture.mStore, getPotion(fixture, forms.back())));
 }
 
-TEST(OblivionCombatMagicStore, CheapWineRejectsChangedInstantAmountLifetimeOrAttributeBeforePartialAdmission)
+TEST(OblivionCombatMagicStore, DrinkAcceptsAuthoredRestorationLifetimeAndAttribute)
 {
     for (const auto& wine : {cheapWinePotion(9), cheapWinePotion(10, 119), cheapWinePotion(10, 120, 5)})
     {
@@ -960,16 +963,16 @@ TEST(OblivionCombatMagicStore, CheapWineRejectsChangedInstantAmountLifetimeOrAtt
         fixture.load("oblivion.esm", {}, {wine, drainAttributeDefinition(), fatigueRestorationDefinition()});
         const auto* potion = fixture.mStore.get<ESM4::Potion>().search(ESM::FormId{0x37f7f, 1});
         ASSERT_NE(potion, nullptr);
-        EXPECT_FALSE(MWWorld::resolveOblivionPotionAttributes(fixture.mStore, *potion));
+        EXPECT_TRUE(MWWorld::resolveOblivionPotionAttributes(fixture.mStore, *potion));
         EXPECT_FALSE(MWWorld::resolveOblivionPotionRestoration(fixture.mStore, *potion));
     }
 }
 
-TEST(OblivionCombatMagicStore, MeadRejectsChangedAttributesLifetimeFoodFlagsAndRecoverySemantics)
+TEST(OblivionCombatMagicStore, DrinkRejectsDuplicateAttributesZeroLifetimeWrongFlagsAndRecoverySemantics)
 {
     for (const auto& records : std::vector<std::vector<std::string>>{
-        {meadPotion(61), drainAttributeDefinition(), fatigueRestorationDefinition()},
-        {meadPotion(60, 3), drainAttributeDefinition(), fatigueRestorationDefinition()},
+        {meadPotion(0), drainAttributeDefinition(), fatigueRestorationDefinition()},
+        {meadPotion(60, 1), drainAttributeDefinition(), fatigueRestorationDefinition()},
         {meadPotion(60, 2, 1), drainAttributeDefinition(), fatigueRestorationDefinition()},
         {meadPotion(), drainAttributeDefinition(0x00101c75), fatigueRestorationDefinition()}})
     {
@@ -1070,15 +1073,15 @@ TEST(OblivionCombatMagicStore, OriginalGreaterPowerHasZeroCostAndDoesNotRequireM
     EXPECT_FALSE(MWWorld::supportsOblivionStarOfWest(fixture.mStore, copied));
     copied = loadedStar(fixture);
     copied.mFormKey = ESM::FormKey::content("other.esm", 0x47ade);
-    EXPECT_FALSE(MWWorld::supportsOblivionStarOfWest(fixture.mStore, copied));
+    EXPECT_TRUE(MWWorld::supportsOblivionStarOfWest(fixture.mStore, copied));
 }
 
-TEST(OblivionCombatMagicStore, GreaterPowerRejectsChangedOrDeletedWinningProfiles)
+TEST(OblivionCombatMagicStore, GreaterPowerUsesChangedMagnitudeAndRejectsDeletedDefinition)
 {
     Fixture fixture;
     fixture.load("oblivion.esm", {}, {starOfWest(), absorbFatigueEffect()});
     fixture.load("patch.esp", {"oblivion.esm"}, {starOfWest(0x47ade, 101)});
-    EXPECT_FALSE(MWWorld::supportsOblivionStarOfWest(fixture.mStore, loadedStar(fixture)));
+    EXPECT_TRUE(MWWorld::supportsOblivionStarOfWest(fixture.mStore, loadedStar(fixture)));
     fixture.load("final.esp", {"oblivion.esm", "patch.esp"}, {starOfWest(),
         record(ESM4::REC_MGEF, 0x8ca, {}, true)});
     EXPECT_FALSE(MWWorld::supportsOblivionStarOfWest(fixture.mStore, loadedStar(fixture)));
@@ -1140,8 +1143,8 @@ TEST(OblivionCombatMagicStore, XeddefenEmbraceUsesIndependentFortifyAndScriptDur
         { record(ESM4::REC_MGEF, 0x1877, sub(ESM::fourCC("EDID"), std::string("FOHE\0", 5))
               + sub(ESM::fourCC("MODL"), std::string("MagicEffects\\restoration.NIF") + '\0')
               + sub(ESM::fourCC("DATA"), definition)),
-          record(ESM4::REC_SPEL, MWWorld::sXeddefenEmbrace.localId(), authored) });
-    const auto* spell = fixture.mStore.search<ESM4::Spell>(MWWorld::sXeddefenEmbrace);
+          record(ESM4::REC_SPEL, 0x01706a, authored) });
+    const auto* spell = fixture.mStore.search<ESM4::Spell>(ESM::FormKey::content("Oblivion.esm", 0x01706a));
     ASSERT_NE(spell, nullptr);
     const auto* timed = MWWorld::resolveOblivionXeddefenEmbraceScript(*spell);
     ASSERT_NE(timed, nullptr);
@@ -1154,7 +1157,7 @@ TEST(OblivionCombatMagicStore, XeddefenEmbraceUsesIndependentFortifyAndScriptDur
     ESM4::RuntimeState state;
     auto& actor = state.mNativeActorValues.emplace_back();
     actor.mOwner = ESM4::ActorValueOwner::NonPlayer;
-    actor.mFortifyEffects.push_back({ MWWorld::sXeddefenEmbrace, 8, 30.f, 29.f });
+    actor.mFortifyEffects.push_back({ spell->mFormKey, 8, 30.f, 29.f });
     EXPECT_NO_THROW(MWWorld::validateOblivionFortifyEffects(fixture.mStore, state));
     actor.mFortifyEffects.front().mRemaining = 31.f;
     EXPECT_THROW(MWWorld::validateOblivionFortifyEffects(fixture.mStore, state), std::invalid_argument);
@@ -1194,7 +1197,7 @@ TEST(OblivionMagicContent, VoiceOfEmperorRequiresCompleteWinningOriginalPowerAnd
     EXPECT_EQ(resolved->mModel, "MagicEffects\\illusion.NIF");
     EXPECT_EQ(MWWorld::describeOblivionSpell(fixture.mStore, *power, {}, 50).mCost, 0.f);
     fixture.load("patch.esp", {"oblivion.esm"}, {makeSpell(30, 31)});
-    EXPECT_FALSE(MWWorld::resolveOblivionVoiceOfEmperor(fixture.mStore,
+    EXPECT_TRUE(MWWorld::resolveOblivionVoiceOfEmperor(fixture.mStore,
         *fixture.mStore.get<ESM4::Spell>().search(key)));
     Fixture wrongDefinition;
     wrongDefinition.load("oblivion.esm", {}, {charmDefinition(0x01000c63), makeSpell(30, 30)});
@@ -1259,7 +1262,7 @@ TEST(OblivionMagicContent, BeguileScrollRequiresWinningTargetCharmWithAuthoredDu
     EXPECT_FLOAT_EQ(resolved->mMagnitude, 30.f);
     EXPECT_EQ(resolved->mResistanceActorValue, 64);
     fixture.load("patch.esp", {"oblivion.esm"}, {enchantment(30, 2)});
-    EXPECT_FALSE(MWWorld::resolveOblivionScrollProjectile(fixture.mStore, *scroll));
+    EXPECT_TRUE(MWWorld::resolveOblivionScrollProjectile(fixture.mStore, *scroll));
     fixture.load("final.esp", {"oblivion.esm", "patch.esp"}, {enchantment(20, 1)});
     EXPECT_FALSE(MWWorld::resolveOblivionScrollProjectile(fixture.mStore, *scroll));
 }
@@ -1271,12 +1274,18 @@ TEST(OblivionMagicContent, BeguileCharmKeepsTheScrollSourceAndUsesItsOwnExpirati
     MWWorld::OblivionCharm charm{ESM::FormKey::content("oblivion.esm", 0x150b9),
         ESM::FormKey::dynamic("player", 1), 24.f, 19.f};
     MWWorld::writeOblivionCharm(recipient, charm);
-    EXPECT_EQ(MWWorld::readOblivionCharm(recipient), charm);
+    EXPECT_EQ(MWWorld::readOblivionCharms(recipient), std::vector{charm});
     ESM4::RuntimeState state;
     state.mReferences.push_back(recipient);
     EXPECT_EQ(MWWorld::oblivionCharmModifier(state, recipient.mKey, charm.mCaster), 24);
-    charm.mElapsed = 20.f;
-    EXPECT_THROW(MWWorld::writeOblivionCharm(recipient, charm), std::invalid_argument);
+    auto other = charm;
+    other.mSource = ESM::FormKey::content("alternate.esp", 0x200);
+    other.mMagnitude = 10;
+    MWWorld::writeOblivionCharm(state.mReferences.front(), other);
+    charm.mElapsed = 0;
+    MWWorld::writeOblivionCharm(state.mReferences.front(), charm);
+    EXPECT_EQ(MWWorld::readOblivionCharms(state.mReferences.front()).size(), 2u);
+    EXPECT_EQ(MWWorld::oblivionCharmModifier(state, recipient.mKey, charm.mCaster), 34);
 }
 
 TEST(OblivionMagicContent, CaptivateUsesTheWinningTouchSpellAndManualCost)
@@ -1305,20 +1314,20 @@ TEST(OblivionMagicContent, CaptivateUsesTheWinningTouchSpellAndManualCost)
         *fixture.mStore.get<ESM4::Spell>().search(key)));
 }
 
-TEST(OblivionMagicContent, CaptivateCharmSavesOnlyItsOwnMagnitudeAndDuration)
+TEST(OblivionMagicContent, CharmRejectsInvalidNumbersBeforeContentValidation)
 {
     ESM4::RuntimeReferenceState recipient;
     const auto player = ESM::FormKey::dynamic("player", 1);
     const MWWorld::OblivionCharm charm{ESM::FormKey::content("oblivion.esm", 0x1c4ad), player, 8.8f, 9.5f};
     MWWorld::writeOblivionCharm(recipient, charm);
-    EXPECT_EQ(MWWorld::readOblivionCharm(recipient), charm);
+    EXPECT_EQ(MWWorld::readOblivionCharms(recipient), std::vector{charm});
     auto invalid = charm;
-    invalid.mElapsed = 10.f;
+    invalid.mElapsed = -1.f;
     EXPECT_THROW(MWWorld::writeOblivionCharm(recipient, invalid), std::invalid_argument);
     invalid = charm;
-    invalid.mMagnitude = 11.f;
+    invalid.mMagnitude = 0.f;
     EXPECT_THROW(MWWorld::writeOblivionCharm(recipient, invalid), std::invalid_argument);
-    EXPECT_EQ(MWWorld::readOblivionCharm(recipient), charm);
+    EXPECT_EQ(MWWorld::readOblivionCharms(recipient), std::vector{charm});
 }
 
 TEST(OblivionMagicContent, SnowballSpellAndScrollLoadTheWinningFrostProjectile)
@@ -1473,7 +1482,7 @@ TEST(OblivionMagicContent, WeakFireballLoadsTheAuthoredTimedAreaProjectile)
     EXPECT_EQ(spell->mEffects.front().mArea, 5);
     EXPECT_EQ(spell->mEffects.front().mDuration, 3);
     EXPECT_EQ(resolved->mModel, model);
-    EXPECT_FALSE(MWWorld::resolveOblivionTargetSpellDamage(fixture.mStore,
+    EXPECT_TRUE(MWWorld::resolveOblivionTargetSpellDamage(fixture.mStore,
         *fixture.mStore.get<ESM4::Spell>().search(ESM::FormKey::content("oblivion.esm", 0x1ef80))));
     fixture.load("patch.esp", {"oblivion.esm"}, {makeSpell(0x1ef7f, 1)});
     EXPECT_FALSE(MWWorld::resolveOblivionTargetSpellDamage(fixture.mStore,
@@ -1512,9 +1521,9 @@ TEST(OblivionMagicContent, MannimarcoProjectilesRequireTheirAuthoredScriptLinks)
         EXPECT_FLOAT_EQ(resolved->mMagnitude, 0);
         EXPECT_EQ(resolved->mModel, model);
     }
-    EXPECT_FALSE(projectile(0x7048a));
+    EXPECT_TRUE(projectile(0x7048a));
     fixture.load("patch.esp", {"oblivion.esm"}, {makeSpell(0x70483, 0x70489)});
-    EXPECT_FALSE(projectile(0x70483));
+    EXPECT_TRUE(projectile(0x70483));
 }
 
 TEST(OblivionMagicContent, WizardsFuryRequiresAllThreeAuthoredTargetEffects)
@@ -1554,7 +1563,7 @@ TEST(OblivionMagicContent, WizardsFuryRequiresAllThreeAuthoredTargetEffects)
         EXPECT_FLOAT_EQ(resolved->mMagnitude, form == 0xc4818 ? 7.f : 30.f);
         EXPECT_FLOAT_EQ(resolved->mProjectileSpeedFactor, 2.f);
     }
-    EXPECT_FALSE(projectile(0xc481f));
+    EXPECT_TRUE(projectile(0xc481f));
     fixture.load("patch.esp", {"oblivion.esm"}, {makeSpell(0xc4818, 7, 5, 1), makeSpell(0xc481e, 30, 0, 2)});
     EXPECT_FALSE(projectile(0xc4818));
     EXPECT_FALSE(projectile(0xc481e));
@@ -1609,21 +1618,21 @@ TEST(OblivionMagicContent, CharmBelongsOnlyToRecipientAndCasterAndRejectsPartial
     const MWWorld::OblivionCharm effect{ESM::FormKey::content("oblivion.esm", 0x47add),
         ESM::FormKey::dynamic("player", 1), 30, 10};
     MWWorld::writeOblivionCharm(reference, effect);
-    EXPECT_EQ(MWWorld::readOblivionCharm(reference), effect);
+    EXPECT_EQ(MWWorld::readOblivionCharms(reference), std::vector{effect});
     state.mReferences.push_back(reference);
     EXPECT_EQ(MWWorld::oblivionCharmModifier(state, reference.mKey, effect.mCaster), 30);
     EXPECT_EQ(MWWorld::oblivionCharmModifier(state, reference.mKey, reference.mKey), 0);
     EXPECT_EQ(MWWorld::oblivionCharmModifier(state, effect.mCaster, reference.mKey), 0);
-    for (const auto* key : {"native.charm.spell", "native.charm.caster", "native.charm.magnitude", "native.charm.elapsed"})
+    for (const auto* suffix : {".elapsed", ".magnitude"})
     {
         auto partial = reference;
-        partial.mCustomState.erase(key);
-        EXPECT_THROW(MWWorld::readOblivionCharm(partial), std::invalid_argument);
+        partial.mCustomState.erase("native.charm." + effect.mSource.serialize() + suffix);
+        EXPECT_THROW(MWWorld::readOblivionCharms(partial), std::invalid_argument);
     }
     auto unknown = reference;
     unknown.mCustomState["native.charm.unknown"] = 0.;
-    EXPECT_THROW(MWWorld::readOblivionCharm(unknown), std::invalid_argument);
-    for (float elapsed : {-1.f, 30.f, std::numeric_limits<float>::quiet_NaN()})
+    EXPECT_THROW(MWWorld::readOblivionCharms(unknown), std::invalid_argument);
+    for (float elapsed : {-1.f, std::numeric_limits<float>::infinity(), std::numeric_limits<float>::quiet_NaN()})
     {
         auto invalid = effect;
         invalid.mElapsed = elapsed;
@@ -1632,7 +1641,7 @@ TEST(OblivionMagicContent, CharmBelongsOnlyToRecipientAndCasterAndRejectsPartial
         EXPECT_EQ(reference, before);
     }
     MWWorld::writeOblivionCharm(reference, std::nullopt);
-    EXPECT_FALSE(MWWorld::readOblivionCharm(reference));
+    EXPECT_TRUE(MWWorld::readOblivionCharms(reference).empty());
     EXPECT_EQ(reference.mCustomState.size(), 1u);
 }
 
@@ -1764,7 +1773,7 @@ TEST(OblivionMagicContent, OriginalCairnFirstHealthEffectResolvesAndRechecksSave
         auto bad = *ingredient;
         if (change == 0) bad.mScriptId = ESM::FormId{0x900, 1};
         if (change == 1) bad.mEnchantment.flags = 3;
-        if (change == 2) bad.mEffects.front().mMagnitude = 14;
+        if (change == 2) bad.mEffects.front().mMagnitude = 0;
         if (change == 3) bad.mEffects.front().mDuration = 1;
         if (change == 4) bad.mEffects.front().mActorValue = 9;
         if (change == 5) bad.mEffects.front().mArea = 1;
@@ -1835,12 +1844,12 @@ TEST(OblivionCombatMagicStore, FleshAtronachGreaterPowerRequiresItsWinningLevele
 
     auto shorter = *power;
     shorter.mEffects.front().mDuration = 60;
-    EXPECT_FALSE(MWWorld::resolveOblivionAccessionSummon(fixture.mStore, shorter));
+    EXPECT_TRUE(MWWorld::resolveOblivionAccessionSummon(fixture.mStore, shorter));
     fixture.load("patch.esp", {"oblivion.esm"}, {record(ESM4::REC_LVLC, 0x459aa, {}, true)});
     EXPECT_FALSE(MWWorld::resolveOblivionAccessionSummon(fixture.mStore, *power));
 }
 
-TEST(OblivionCombatMagicStore, FleshAtronachRetainsItsLongerTimerWithoutExtendingAccessionSummons)
+TEST(OblivionCombatMagicStore, SummonIndexRequiresPositiveFiniteTimeAndDefersAuthoredDurationToStore)
 {
     ESM4::RuntimeState state;
     const auto actor = ESM::FormKey::dynamic("native-reference", 1);
@@ -1852,9 +1861,9 @@ TEST(OblivionCombatMagicStore, FleshAtronachRetainsItsLongerTimerWithoutExtendin
     EXPECT_EQ(index.summons(state), (std::vector{actor}));
 
     index.invalidate();
-    reference.mCustomState["native.summon.remaining"] = 121.0;
+    reference.mCustomState["native.summon.remaining"] = 0.0;
     EXPECT_THROW(index.summons(state), std::invalid_argument);
-    reference.mCustomState["native.summon.remaining"] = 61.0;
+    reference.mCustomState["native.summon.remaining"] = std::numeric_limits<double>::infinity();
     reference.mCustomState["native.summon.spell"] = ESM::FormKey::content("oblivion.esm", 0x3161e).serialize();
     EXPECT_THROW(index.summons(state), std::invalid_argument);
     reference.mCustomState["native.summon.remaining"] = 60.0;

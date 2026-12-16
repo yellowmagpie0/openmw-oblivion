@@ -91,8 +91,8 @@ namespace MWGui
             for (const auto& key : native->getOblivionPlayerKnownSpells())
             {
                 const auto* spell = store.get<ESM4::Spell>().search(key);
-                if (!spell || !spell->mData || (spell->mData->mType != 0
-                        && spell->mData->mType != 2 && spell->mData->mType != 3)) continue;
+                if (!spell || !spell->mData || (spell->mData->mType != ESM4::SpellData::Spell
+                        && spell->mData->mType != ESM4::SpellData::Power && spell->mData->mType != ESM4::SpellData::LesserPower)) continue;
                 const auto presentation = MWWorld::describeOblivionPlayerSpell(world, *spell);
                 if (Utf8Stream::lowerCaseUtf8(spell->mFullName + " " + presentation.mDescription).find(filter)
                     == std::string::npos) continue;
@@ -101,7 +101,7 @@ namespace MWGui
                 entry.mNativeDescription = presentation.mDescription;
                 entry.mName = spell->mFullName;
                 entry.mId = ESM::RefId(spell->mId);
-                entry.mType = spell->mData->mType == 0 ? Spell::Type_Spell : Spell::Type_Power;
+                entry.mType = spell->mData->mType == ESM4::SpellData::Spell ? Spell::Type_Spell : Spell::Type_Power;
                 if (presentation.mCost)
                 {
                     std::ostringstream cost;

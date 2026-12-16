@@ -1,3 +1,4 @@
+#include "oblivionroles.hpp"
 #include "oblivioninteraction.hpp"
 #include "obliviongate.hpp"
 #include "oblivionscriptmanager.hpp"
@@ -950,10 +951,7 @@ namespace MWWorld
 
     std::optional<std::array<ESM::RefId, 8>> World::oblivionPlayerItemHotkeys() const
     {
-        // Schemas before 4 have no native item hotkeys; their KEYS record is
-        // still the migration source. Modern item slots belong to inventory.
-        if (mGameProfile != ESM::GameProfile::Oblivion || !mOblivionRuntimeState
-            || mOblivionRuntimeState->mVersion < 4)
+        if (mGameProfile != ESM::GameProfile::Oblivion || !mOblivionRuntimeState)
             return std::nullopt;
         std::array<ESM::RefId, 8> result;
         const ESM::FormKeyResolver resolver(mContentFiles);
@@ -1135,7 +1133,8 @@ namespace MWWorld
         auto custom = cached->mCustomState;
         custom["taken"] = true;
         if (!owner.empty()) custom["ownership_checked"] = true;
-        const bool transferredNirnroot = item.mBase == ESM::FormKey::content("oblivion.esm", 0x4e940)
+        const bool transferredIngredient = ptr.getType() == ESM::REC_INGR4
+            && !ptr.get<ESM4::Ingredient>()->mBase->mScriptId.isZeroOrUnset()
             && key.isDynamic() && mOblivionScriptManager;
         const bool transferredItem = (ptr.getType() == ESM::REC_ARMO4 || ptr.getType() == ESM::REC_WEAP4
                 || ptr.getType() == ESM::REC_BOOK4)
@@ -1156,7 +1155,7 @@ namespace MWWorld
                 || mOblivionScriptManager->hasMiscInventoryFrameEvent(item.mBase));
         std::unique_ptr<OblivionScriptManager::PreparedItemScriptTransfer> scriptTransfer;
         const auto scriptSerial = mNextOblivionDynamicSerial;
-        if (transferredNirnroot || transferredItem || initializeInventoryScript || transferPlacedScript)
+        if (transferredIngredient || transferredItem || initializeInventoryScript || transferPlacedScript)
         {
             if (item.mCount != 1 || !scriptSerial || scriptSerial == std::numeric_limits<std::uint64_t>::max())
                 throw std::invalid_argument("scripted native pickup requires a singleton identity");
@@ -1376,7 +1375,7 @@ namespace MWWorld
             || !item.getClass().getScript(item).empty() || !stack->mScriptOwner.isNull()
             || stack->mBoundSource || !stack->mWeaponPoison.isNull()) return false;
         if (ownedSale && (stack->mOwner.isNull() || stack->mOwner == ESM::FormKey::dynamic("player", 1)
-                || stack->mOwner == ESM::FormKey::content("Oblivion.esm", 7)
+                || stack->mOwner == MWWorld::OblivionRole::PlayerBase
                 || stack->mOwner == merchant.get<ESM4::Npc>()->mBase->mFormKey
                 || stack->mOwner == merchant.getCellRef().getFormKey()))
             return false;

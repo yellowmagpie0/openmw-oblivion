@@ -1,3 +1,4 @@
+#include "oblivionroles.hpp"
 #include "oblivionmiscconsumables.hpp"
 
 #include "action.hpp"
@@ -33,7 +34,7 @@ namespace MWWorld
     {
         if ((item.mFlags & ESM4::Rec_Deleted) || !item.mScriptId.isZeroOrUnset()) return false;
         const auto key = store.get<ESM4::MiscItem>().findFormKey(ESM::RefId(item.mId));
-        if (!key || *key != ESM::FormKey::content("Oblivion.esm", 0x191)) return false;
+        if (!key || *key != MWWorld::OblivionRole::WelkyndStone) return false;
         if (const auto* winner = store.getFormKeyIndex().winner(*key);
             winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_MISC)) return false;
         return true;
@@ -84,7 +85,7 @@ namespace MWWorld
                 const auto& store = world.getStore();
                 if (current >= maximum)
                 {
-                    Log(Debug::Info) << "M16 Welkynd rejected: item=content:oblivion.esm:000191"
+                    Log(Debug::Info) << "M16 Welkynd rejected: item=" << OblivionRole::WelkyndStone.serialize()
                         << " reason=magicka-full current=" << current << " maximum=" << maximum;
                     MWBase::Environment::get().getWindowManager()->messageBox(message(store, "sMagicAlreadyFull",
                         "Because your Magicka is at maximum, the Welkynd Stone remains charged."));
@@ -102,7 +103,7 @@ namespace MWWorld
                 MWBase::Environment::get().getWorldModel()->registerPtr(item);
                 combat->publishPlayerValues(world.getPlayer(), std::move(candidate), settings);
                 if (!debit->commit()) throw std::logic_error("native Welkynd debit changed during publication");
-                Log(Debug::Info) << "M16 Welkynd consumed: item=content:oblivion.esm:000191"
+                Log(Debug::Info) << "M16 Welkynd consumed: item=" << OblivionRole::WelkyndStone.serialize()
                     << " before=" << current << " maximum=" << maximum << " restored=" << restoration << " count=1";
                 MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
                 debit->notify();

@@ -1212,7 +1212,10 @@ namespace MWGui
     void MapWindow::selectGlobalMapForExterior(const MWWorld::Cell& cell)
     {
         if (cell.isExterior() && ESM::isEsm4Ext(cell.getWorldSpace()))
+        {
             selectNativeAtlas(cell.getWorldSpace());
+            mHaveExteriorAtlas = mNativeAtlas != nullptr;
+        }
     }
 
     ESM::RefId MapWindow::globalMapWorldspace() const
@@ -1784,7 +1787,7 @@ namespace MWGui
     void MapWindow::onOpen()
     {
         // An interior loaded directly from a save has not selected an exterior atlas yet.
-        if (mActiveCell && !mActiveCell->isExterior() && globalMapWorldspace() == mGlobalMapRender->getWorldspace())
+        if (!mHaveExteriorAtlas && mActiveCell && !mActiveCell->isExterior() && globalMapWorldspace() == mGlobalMapRender->getWorldspace())
         {
             const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
             const auto* combat = world ? world->getOblivionCombatService() : nullptr;
@@ -1882,6 +1885,7 @@ namespace MWGui
         mGlobalMapMarkers.clear();
         mGlobalMapMarkersByName.clear();
         selectNativeAtlas(mGlobalMapRender->getWorldspace());
+        mHaveExteriorAtlas = false;
     }
 
     void MapWindow::write(ESM::ESMWriter& writer, Loading::Listener& progress)
@@ -1890,6 +1894,12 @@ namespace MWGui
         mGlobalMapRender->write(map);
 
         map.mMarkers = mMarkers;
+        if (mNativeAtlas)
+        {
+            const auto& worlds = MWBase::Environment::get().getESMStore()->get<ESM4::World>();
+            if (const auto key = worlds.findFormKey(ESM::RefId(mNativeAtlas->mId)))
+                map.mAtlas = key->serialize();
+        }
 
         writer.startRecord(ESM::REC_GMAP);
         map.save(writer);
@@ -1899,7 +1909,21 @@ namespace MWGui
     std::function<void()> MapWindow::prepareGlobalMap(const ESM::GlobalMap& map)
     {
         auto image = MWRender::GlobalMap::prepareRead(map);
-        return [this, map, image] {
+        ESM::RefId atlas;
+        if (!map.mAtlas.empty())
+        {
+            const auto key = ESM::FormKey::deserialize(map.mAtlas);
+            const auto* world = MWBase::Environment::get().getESMStore()->search<ESM4::World>(key);
+            if (!world || (world->mFlags & ESM4::Rec_Deleted) || world->mMapFile.empty() || !hasWorldMapBounds(world->mMap))
+                throw std::invalid_argument("Saved exterior atlas no longer resolves");
+            atlas = ESM::RefId(world->mId);
+        }
+        return [this, map, image, atlas] {
+            if (!atlas.empty())
+            {
+                selectNativeAtlas(atlas);
+                mHaveExteriorAtlas = globalMapWorldspace() == atlas;
+            }
             mGlobalMapRender->read(map, image);
             for (const auto& cellId : map.mMarkers)
             {

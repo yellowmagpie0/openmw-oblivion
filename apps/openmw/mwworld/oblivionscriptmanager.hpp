@@ -163,11 +163,13 @@ namespace MWWorld
             const ESM::FormKey& script, std::string_view event, const Ptr& target, const Ptr& caster = {});
         bool supportsInstantWeaponEffect(const ESM::FormKey& script) const;
         void dispatchInstantWeaponEffect(const ESM::FormKey& script, const Ptr& target, const Ptr& caster);
-        bool supportsSummonHaskill() const;
-        void dispatchSummonHaskill(const ESM4::SpellEffect& effect);
-        bool dispatchHerdirTorture(const ESM4::SpellEffect& effect, const Ptr& target);
-        void dispatchXeddefenEmbrace(const ESM4::SpellEffect& effect, const Ptr& target);
-        bool supportsVoiceOfSheogorath() const;
+        bool supportsUpdatingEffect(const ESM::FormKey& script) const;
+        bool supportsStartFinishEffect(const ESM::FormKey& script) const;
+        bool supportsStartEffect(const ESM::FormKey& script) const;
+        bool supportsFinishEffect(const ESM::FormKey& script) const;
+        void dispatchSelfEffect(const ESM::FormKey& source, const ESM4::SpellEffect& effect);
+        bool dispatchTimedEffect(const ESM::FormKey& source, const ESM::FormKey& caster,
+            const ESM4::SpellEffect& effect, const Ptr& target);
         bool dispatchVoiceOfSheogorath(const ESM::FormKey& source, const ESM4::SpellEffect& effect, const Ptr& target);
         void updateCreatureWaterHealing(const Ptr& actor, bool alive);
         bool supportsScriptedWeaponPoison(const ESM4::Potion& potion) const;
@@ -349,15 +351,9 @@ namespace MWWorld
             bool firstResponseOnly = false) const;
         void loadScheduledEvents();
         void runScheduledEvents();
-        void updateSummonHaskill(double secondsPassed);
-        bool supportsHerdirTorture() const;
-        void updateHerdirTorture(double secondsPassed);
-        bool supportsStartFinishEffect(const ESM::FormKey& script) const;
-        void updateStartFinishEffect(const ESM::FormKey& script, const ESM::FormKey& caster, double secondsPassed);
-        bool supportsXeddefenEmbrace() const;
-        void resumeObeliskActivations();
-        void resumeGatekeeperAssembly();
-        void updateMazaddhaAppointment();
+        void updateTimedEffects(double secondsPassed);
+        std::map<ESM::FormKey, std::set<ESM::FormKey>> mInactiveQuestActors;
+        void updateInactiveQuestActors();
         void executeScheduledEvent(const ScheduledEvent& event);
         bool consumeInstantScriptEffect(const Ptr& item, const Ptr& actor, const ESM4::SpellEffect& effect,
             std::uint32_t visual);
@@ -366,7 +362,6 @@ namespace MWWorld
             const ESM::FormKey& filter = {}, std::vector<ObScript::Value>* transientLocals = nullptr);
         Instance& instanceFor(const ObScript::Program& program, const ESM::FormKey& context);
         std::shared_ptr<const ObScript::Program> scriptFor(const Ptr& ptr) const;
-        void restoreSheogorathAfterAccession();
         std::shared_ptr<const ObScript::Program> levelledPlacementScript(const ESM::FormKey& key) const;
         std::shared_ptr<const ObScript::Program> scriptFor(const ESM::FormKey& key);
         bool dispatchBaseEvent(const ESM::FormKey& base, std::string_view event,

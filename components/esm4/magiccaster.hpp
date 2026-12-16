@@ -53,6 +53,7 @@ namespace ESM4
         float mDistance = 0;
         float mMaximumDistance = 10000;
         std::string mModel;
+        ESM::FormKey mTarget{};
         void validate() const;
         friend bool operator==(const MagicProjectileState&, const MagicProjectileState&) = default;
     };
@@ -71,6 +72,7 @@ namespace ESM4
         ESM::FormKey mEnchantment;
         float mMagnitude = ScrollChameleonMagnitude;
         float mElapsed = 0;
+        float mDuration = ScrollChameleonDuration;
         void validate() const;
         friend bool operator==(const ScrollChameleonState&, const ScrollChameleonState&) = default;
     };
@@ -82,7 +84,7 @@ namespace ESM4
         float mElapsed;
         bool mExpired;
     };
-    ScrollChameleonStep advanceScrollChameleon(float elapsed, float duration);
+    ScrollChameleonStep advanceScrollChameleon(float elapsed, float duration, float lifetime = ScrollChameleonDuration);
 
     struct SpellCostSettings
     {

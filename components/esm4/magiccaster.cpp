@@ -37,12 +37,13 @@ namespace ESM4
             && mEffectCode != ESM::fourCC("OPEN") && mEffectCode != ESM::fourCC("CHML")
             && mEffectCode != ESM::fourCC("DSPL") && mEffectCode != ESM::fourCC("FOSP")
             && mEffectCode != ESM::fourCC("SEFF") && mEffectCode != ESM::fourCC("DGHE")
-            && mEffectCode != ESM::fourCC("DEMO") && mEffectCode != ESM::fourCC("FOHE"))
+            && mEffectCode != ESM::fourCC("DEMO") && mEffectCode != ESM::fourCC("FOHE")
+            && mEffectCode != ESM::fourCC("REHE"))
             throw std::invalid_argument("unsupported native projectile effect");
-        if (mEffectCode == ESM::fourCC("FOHE")
-            && (mCaster != ESM::FormKey::content("Oblivion.esm", 0x0171dd)
-                || mSource != ESM::FormKey::content("Oblivion.esm", 0x01706a) || !(mMagnitude > 0.f)))
-            throw std::invalid_argument("invalid Xeddefen Fortify Health projectile");
+        if (mEffectCode == ESM::fourCC("FOHE") && (!mCaster.isContent() || !(mMagnitude > 0.f)))
+            throw std::invalid_argument("invalid Fortify Health projectile");
+        if (mEffectCode == ESM::fourCC("REHE") && !mCaster.isContent())
+            throw std::invalid_argument("native restoration bolt requires a placed caster");
         if (mEffectCode == ESM::fourCC("DGHE") && !mCaster.isContent())
             throw std::invalid_argument("native Damage Health projectile requires a placed caster");
         if (mEffectCode == ESM::fourCC("OPEN") && mCaster != ESM::FormKey::dynamic("player", 1))
@@ -55,8 +56,7 @@ namespace ESM4
             && mCaster == ESM::FormKey::dynamic("player", 1))
             throw std::invalid_argument("scripted utility projectile requires a nonplayer caster");
         if (mEffectCode == ESM::fourCC("SEFF")
-            && (mMagnitude != 0.f || ((mCaster == ESM::FormKey::dynamic("player", 1))
-                != (mSource == ESM::FormKey::content("oblivion.esm", 0x04fd0b)))))
+            && mMagnitude != 0.f)
             throw std::invalid_argument("invalid scripted projectile source, caster, or magnitude");
         for (float value : mPosition)
             if (!std::isfinite(value)) throw std::invalid_argument("nonfinite magic projectile position");
@@ -112,13 +112,13 @@ namespace ESM4
         return release;
     }
 
-    ScrollChameleonStep advanceScrollChameleon(float elapsed, float duration)
+    ScrollChameleonStep advanceScrollChameleon(float elapsed, float duration, float lifetime)
     {
-        if (!std::isfinite(elapsed) || elapsed < 0 || elapsed >= ScrollChameleonDuration
+        if (!std::isfinite(lifetime) || !std::isfinite(elapsed) || elapsed < 0 || elapsed >= lifetime
             || !std::isfinite(duration) || duration < 0)
             throw std::invalid_argument("invalid native Chameleon lifetime");
-        const float next = static_cast<float>(std::min(double(ScrollChameleonDuration), double(elapsed) + duration));
-        return {next, next >= ScrollChameleonDuration};
+        const float next = static_cast<float>(std::min(double(lifetime), double(elapsed) + duration));
+        return {next, next >= lifetime};
     }
 
     void ScrollChameleonState::validate() const
@@ -126,9 +126,9 @@ namespace ESM4
         if (!mScroll.isContent() || !mEnchantment.isContent()
             || ESM::FormKey::deserialize(mScroll.serialize()) != mScroll
             || ESM::FormKey::deserialize(mEnchantment.serialize()) != mEnchantment
-            || mMagnitude != ScrollChameleonMagnitude)
+            || !std::isfinite(mMagnitude) || mMagnitude <= 0)
             throw std::invalid_argument("invalid native Chameleon source or resolved magnitude");
-        advanceScrollChameleon(mElapsed, 0.f);
+        advanceScrollChameleon(mElapsed, 0.f, mDuration);
     }
 
     float applyScrollChameleon(std::vector<ScrollChameleonState>& effects, ScrollChameleonState application)

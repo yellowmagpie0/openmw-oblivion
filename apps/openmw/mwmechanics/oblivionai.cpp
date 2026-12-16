@@ -1,3 +1,4 @@
+#include "../mwworld/oblivionroles.hpp"
 #include "../mwworld/obliviontrespass.hpp"
 /*
   Copyright (C) 2026 OpenMW contributors
@@ -189,66 +190,6 @@ namespace MWMechanics
                 || (target.getType() == ESM::REC_DOOR4 && !target.getCellRef().getTeleport()));
         }
 
-        void equipMissingOutfit(const MWWorld::Ptr& actor, const MWWorld::ESMStore& store)
-        {
-            using Slots = ESM4::Armor;
-            constexpr unsigned body = Slots::TES4_UpperBody | Slots::TES4_LowerBody;
-            auto& inventory = actor.getClass().getInventoryStore(actor);
-            const int feet = MWWorld::InventoryStore::Slot_Boots;
-            const auto shoes = inventory.getSlot(feet);
-            const auto nativeClothing = [&](const MWWorld::Ptr& item) {
-                return store.get<ESM4::Clothing>().search(
-                    MWWorld::OblivionProfileServices::nativeItemId(store, item.getCellRef().getRefId()));
-            };
-            const auto* footwear = shoes == inventory.end() ? nullptr : nativeClothing(*shoes);
-            const bool replaceShoes = footwear && (footwear->mClothingFlags & 0xffff) == Slots::TES4_Feet;
-            const auto head = inventory.getSlot(MWWorld::InventoryStore::Slot_Helmet);
-            // Older saves put hoods in the robe slot, displacing an otherwise compatible outfit.
-            const bool wearingHood = head != inventory.end() && nativeClothing(*head);
-            if (!replaceShoes && !wearingHood)
-                return;
-
-            // Earlier default selections could leave a living NPC wearing shoes instead
-            // of their entire outfit. Preserve all worn pieces except those shoes.
-            unsigned occupied = 0;
-            for (int slot = 0; slot < MWWorld::InventoryStore::Slots; ++slot)
-            {
-                const auto worn = inventory.getSlot(slot);
-                if ((replaceShoes && slot == feet) || worn == inventory.end())
-                    continue;
-                const auto id = MWWorld::OblivionProfileServices::nativeItemId(store, worn->getCellRef().getRefId());
-                if (const auto* armor = store.get<ESM4::Armor>().search(id))
-                    occupied |= armor->mArmorFlags;
-                if (const auto* clothing = store.get<ESM4::Clothing>().search(id))
-                    occupied |= clothing->mClothingFlags;
-            }
-            if (occupied & body)
-                return;
-            auto outfit = inventory.end();
-            for (auto item = inventory.begin(); item != inventory.end(); ++item)
-            {
-                const auto* clothing = nativeClothing(*item);
-                const unsigned required = replaceShoes ? body | Slots::TES4_Feet : body;
-                if (!clothing || item->getCellRef().getCount() != 1
-                    || (clothing->mClothingFlags & required) != required
-                    || (clothing->mClothingFlags & occupied & 0xffff) != 0)
-                    continue;
-                if (outfit != inventory.end())
-                    return; // Preserve the saved choice if the intended outfit is ambiguous.
-                outfit = item;
-            }
-            if (outfit != inventory.end())
-            {
-                const auto slots = outfit->getClass().getEquipmentSlots(*outfit).first;
-                if (!slots.empty())
-                {
-                    if (replaceShoes)
-                        inventory.unequipSlot(feet);
-                    inventory.equip(slots.front(), outfit);
-                }
-            }
-        }
-
         bool targetsPlayerBase(const MWWorld::World& world, const ESM4::PackageTarget& target)
         {
             return target.mKind == ESM4::PackageTargetKind::ObjectId && !target.mReferenceKey.isNull()
@@ -358,8 +299,7 @@ namespace MWMechanics
                 return false;
             const auto* reference = store.search<ESM4::Reference>(location.mReferenceKey);
             const auto* marker = reference ? store.get<ESM4::Static>().search(reference->mBaseObj) : nullptr;
-            return marker && (Misc::StringUtils::ciEqual(marker->mEditorId, "XMarker")
-                || Misc::StringUtils::ciEqual(marker->mEditorId, "XMarkerHeading"));
+            return MWWorld::OblivionRole::classify(marker) != MWWorld::OblivionRole::Marker::Other;
         }
 
         bool wandersAtCurrentLocation(const ESM4::AIPackage& package)
@@ -402,7 +342,7 @@ namespace MWMechanics
                 return {};
             const auto* marker = store.search<ESM4::Reference>(location.mReferenceKey);
             const auto* base = marker ? store.get<ESM4::Static>().search(marker->mBaseObj) : nullptr;
-            if (base && Misc::StringUtils::ciEqual(base->mEditorId, "XMarkerHeading"))
+            if (MWWorld::OblivionRole::classify(base) == MWWorld::OblivionRole::Marker::Heading)
                 return marker->mPos.rot[2];
             return {};
         }
@@ -430,9 +370,8 @@ namespace MWMechanics
             const auto* placed = escortDeliveryLocation(store, package);
             const auto* marker = placed ? store.get<ESM4::Static>().search(placed->mBaseObj) : nullptr;
             const auto* ingredient = store.search<ESM4::Ingredient>(package.mTargetData.mReferenceKey);
-            return marker && ingredient && ingredient->mScriptId.isZeroOrUnset()
-                && (Misc::StringUtils::ciEqual(marker->mEditorId, "XMarker")
-                    || Misc::StringUtils::ciEqual(marker->mEditorId, "XMarkerHeading"));
+            return ingredient && ingredient->mScriptId.isZeroOrUnset()
+                && MWWorld::OblivionRole::classify(marker) != MWWorld::OblivionRole::Marker::Other;
         }
 
         bool carriesEscortDelivery(const MWWorld::ESMStore& store, const ESM4::AIPackage& package)
@@ -556,22 +495,6 @@ namespace MWMechanics
                 && !package->mPackageFlags.has(ESM4::PackageFlag::MustComplete);
         }
 
-        bool stalledWithFinishedSelectedIdle(
-            const ESM4::RuntimeActorAiState& state, const ESM4::RuntimeReferenceState& reference)
-        {
-            if (state.mInterruptionReason != "bounded-repath-exhausted")
-                return false;
-            const auto& custom = reference.mCustomState;
-            const auto selected = custom.find("obscript.selected_idle_group");
-            const auto group = custom.find("obscript.animation_group");
-            const auto progress = custom.find("obscript.animation_progress");
-            const auto playing = custom.find("obscript.animation_playing");
-            return selected != custom.end() && group != custom.end() && selected->second == group->second
-                && progress != custom.end() && std::get_if<double>(&progress->second)
-                && std::get<double>(progress->second) >= 1.0
-                && playing != custom.end() && std::get_if<bool>(&playing->second) && std::get<bool>(playing->second);
-        }
-
         bool waitingForPackageAction(const ESM4::RuntimeActorAiState& state)
         {
             return state.mPhase == ESM4::PackagePhase::Wait || state.mPhase == ESM4::PackagePhase::WaitingForM16Action
@@ -614,26 +537,6 @@ namespace MWMechanics
                 state.mScriptPackage = {};
                 overridePackage.reset();
             }
-        }
-
-        bool retireExpiredHerdirHold(ESM4::RuntimeActorAiState& state,
-            std::optional<ESM4::PackageCandidate>& overridePackage, MWWorld::OblivionScriptManager* scripts)
-        {
-            static const auto hold = ESM::FormKey::content("oblivion.esm", 0x07ff29);
-            if (state.mScriptPackage != hold || scripts == nullptr)
-                return false;
-            // The effect script releases its hold through Herdir's locals.
-            // The PACK has no conditions of its own and must resume the
-            // witness's schedule even when restored from an older save.
-            static const ObScript::ReferenceValue herdir{ ESM::FormKey::content("oblivion.esm", 0x01359e), {} };
-            const auto target = scripts->loadMember(herdir, "TargetRef", {});
-            const auto* witness = std::get_if<ObScript::ReferenceValue>(&target);
-            if (witness && witness->mKey == state.mActor
-                && ObScript::asBoolean(scripts->loadMember(herdir, "TortureHold", {})))
-                return false;
-            state.mScriptPackage = {};
-            overridePackage.reset();
-            return true;
         }
 
         bool reevaluateWaitingAmbush(const ESM4::RuntimeActorAiState& state, const ESM4::AIPackage* package)
@@ -695,7 +598,7 @@ namespace MWMechanics
             const ESM::FormKeyResolver resolver(world.getContentFiles());
             const auto disease = [&](ESM::FormId id) {
                 const auto* spell = store.search<ESM4::Spell>(resolver.toFormKey(id));
-                return spell && spell->mData && spell->mData->mType == 1;
+                return spell && spell->mData && spell->mData->mType == ESM4::SpellData::Disease;
             };
             if (const auto* npc = store.search<ESM4::Npc>(base))
                 return std::any_of(npc->mSpell.begin(), npc->mSpell.end(), disease);
@@ -2601,14 +2504,13 @@ namespace MWMechanics
             && std::ranges::any_of(package->mCanonicalConditions,
                 [](const auto& condition) { return condition.mFunction == ESM4::FUN_GetScriptVariable; }))
             return true;
-        // Waiting across midnight can pick Ma'zaddha's bed before the quest
-        // resets its discovery flag. Recheck the authored meeting candidate
-        // during its own window so he can leave once the script clears it.
-        static const auto mazaddhaSleep = ESM::FormKey::content("oblivion.esm", 0x096659);
-        static const auto mazaddhaMeeting = ESM::FormKey::content("oblivion.esm", 0x081180);
-        if (package->mFormKey == mazaddhaSleep)
-            if (const auto* meeting = this->package(mazaddhaMeeting); meeting && meeting->mScheduleData.activeWindow(now()))
-                return true;
+        // A higher priority conditional package can become eligible after a wait.
+        if (state.mPackageType == ESM4::AIPackageType::Sleep && state.mSource == ESM4::PackageSource::Base)
+            for (const auto& candidate : basePackages(state.mBase))
+            {
+                if (candidate.mKey == state.mPackage) break;
+                if (!candidate.mConditions.empty() && candidate.mSchedule.activeWindow(now())) return true;
+            }
         // A rest, fast travel or restored save can end a shift while the
         // actor is still walking to it. An ordinary wander may change course
         // before arrival unless the package requires reaching its location.
@@ -3598,10 +3500,6 @@ namespace MWMechanics
 
     void OblivionAiService::prepareDailySelection(LiveActor& live, ESM4::PackageSelectionRequest& request)
     {
-        // Legacy saves kept a completed package but no completion history.
-        // Retire that completion on the loaded day without dispatching it again.
-        if (live.mState.mPhase == ESM4::PackagePhase::Complete)
-            recordDailyCompletion(live, true);
         std::erase_if(live.mCompletedDailyPackages, [&](const auto& entry) {
             const auto* current = package(entry.first);
             return !current || !current->mPackageFlags.has(ESM4::PackageFlag::OncePerDay);
@@ -3724,15 +3622,6 @@ namespace MWMechanics
         const auto* current = package(live.mState.mPackage);
         if (!current)
             return;
-        // Older saves could interrupt while resolving either the player or carried cargo as a placed target.
-        if ((current->mPackageType == ESM4::AIPackageType::Follow && live.mState.mTarget.isNull()
-                && targetsPlayerBase(mWorld, current->mTargetData))
-            || carriesEscortDelivery(mWorld.mStore, *current))
-        {
-            live.mState.mInterruptionReason.clear();
-            setPhase(live, ESM4::PackagePhase::Resolve);
-            return;
-        }
         if (!searchesForCreatureGroup(mWorld.mStore, *current)
             && !wandersNearPositionMarker(mWorld.mStore, *current))
         {
@@ -5901,11 +5790,8 @@ namespace MWMechanics
             return;
         const bool defeated = actorIncapacitated(
             mWorld.getOblivionCombatService(), state.mTarget, loadedPtrFor(state.mTarget));
-        // Earlier saves can already mark this hunt complete after a single target.
-        if (!defeated && state.mPhase != ESM4::PackagePhase::Complete)
-            return;
-        if (defeated)
-            state.mTarget = {};
+        if (!defeated) return;
+        state.mTarget = {};
         state.mDoor = {};
         state.mHasDestination = false;
         state.mBoundary = ESM4::PhaseBoundary::None;
@@ -5920,8 +5806,6 @@ namespace MWMechanics
 
     void OblivionAiService::executeUnloadedFixedStep(LiveActor& live, float duration)
     {
-        if (retireExpiredHerdirHold(live.mState, live.mScriptPackage, mWorld.getOblivionScriptManager()))
-            selectUnloaded(live, true);
         if (live.mState.mPhase == ESM4::PackagePhase::ReadyForDialogue
             && live.mState.mPackageType == ESM4::AIPackageType::Wander
             && live.mState.mTarget == ESM::FormKey::dynamic("player", 1))
@@ -6629,8 +6513,7 @@ namespace MWMechanics
         // other scheduled AI boundaries use it on locked doors, so native
         // actors may traverse those routes without silently generalizing the
         // exception to arbitrary owned locks.
-        static const ESM::FormKey sGenericOwner = ESM::FormKey::content("oblivion.esm", 0x0534f2);
-        if (owner == sGenericOwner
+        if (owner == MWWorld::OblivionRole::GenericOwner && mWorld.mStore.search<ESM4::Faction>(owner)
             && (mWorld.mStore.search<ESM4::Npc>(live.mState.mBase) != nullptr
                 || mWorld.mStore.search<ESM4::Creature>(live.mState.mBase) != nullptr))
             return true;
@@ -8536,7 +8419,6 @@ namespace MWMechanics
         if (highProcess && (!live.mHasObservedPosition || live.mState.mTier != ESM4::ProcessTier::High)
             && actor.getType() == ESM::REC_NPC_4 && !actor.getClass().getCreatureStats(actor).isDead())
         {
-            equipMissingOutfit(actor, mWorld.mStore);
             if (!live.mAbstractPositionDirty && cellKey(actor) == live.mState.mCell)
             {
                 const auto feet = actor.getRefData().getPosition().asVec3();
@@ -8604,9 +8486,7 @@ namespace MWMechanics
             live.mForeignRouteTarget.reset();
             live.mRouteDoor.reset();
         }
-        if (retireExpiredHerdirHold(live.mState, live.mScriptPackage, mWorld.getOblivionScriptManager()))
-            select(actor, live, true);
-        else if (live.mNeedsSelection)
+        if (live.mNeedsSelection)
             select(actor, live);
         if (const auto* scripts = mWorld.getOblivionScriptManager(); scripts
             && (scripts->isUnconscious(live.mState.mActor) || scripts->isActorAiDisabled(live.mState.mActor)))
@@ -9005,11 +8885,8 @@ namespace MWMechanics
                 }
             }
             refreshMovingTargetRoute(live, *current, highProcess ? actor : MWWorld::Ptr{});
-            // Nelrene's approach can start before the street navmesh connects to
-            // her meeting marker. The coarse final node sits across the corner
-            // from the marker. Look for a fresh corridor once she is nearby.
-            static const auto nelreneMeeting = ESM::FormKey::content("oblivion.esm", 0x081182);
-            if (highProcess && current->mFormKey == nelreneMeeting && live.mSelectionCheckTimer <= 0.f
+            // Retry a coarse path once the final same-cell corridor can be loaded.
+            if (highProcess && current->mPackageType == ESM4::AIPackageType::Wander && live.mSelectionCheckTimer <= 0.f
                 && live.mDestination && live.mDestinationCell == live.mState.mCell
                 && !live.mRoute.empty() && live.mContinuousRoute.empty() && !live.mRouteDoor
                 && distanceSquared(observedPosition, *live.mDestination)
@@ -10080,7 +9957,7 @@ namespace MWMechanics
         const auto* reference = actor.get<ESM4::Creature>();
         if (reference == nullptr || reference->mBase == nullptr)
             return false;
-        return reference->mBase->mData.creatureType == 4;
+        return reference->mBase->mData.creatureType == static_cast<std::uint8_t>(MWWorld::OblivionRole::CreatureType::Horse);
     }
 
     bool OblivionAiService::mountHorse(const MWWorld::Ptr& rider, const MWWorld::Ptr& horse)
@@ -10866,10 +10743,6 @@ namespace MWMechanics
         const ESM4::CalendarInstant restoredNow{
             state.mClock.mYear, state.mClock.mMonth, state.mClock.mDay, state.mClock.mHour};
         std::map<ESM::FormKey, const ESM4::RuntimeReferenceState*> references;
-        std::set<ESM::FormKey> deadActors;
-        for (const auto& life : state.mNativeActorLife)
-            if (life.mPhase == ESM4::ActorLifePhase::Dead)
-                deadActors.insert(life.mActor);
         std::map<ESM::FormKey, LiveActor::Conversation> conversations;
         std::set<ESM::FormKey> dressing;
         for (const auto& reference : state.mReferences)
@@ -10993,11 +10866,6 @@ namespace MWMechanics
                         live.mStalledRouteRetryPending = true;
                 }
             }
-            // Old saves could exhaust movement retries while a completed
-            // PickIdle was still holding the actor's scripted pose.
-            if (const auto reference = references.find(saved.mActor); reference != references.end()
-                && stalledWithFinishedSelectedIdle(saved, *reference->second))
-                live.mStalledRouteRetryPending = true;
             if (saved.mPackageType == ESM4::AIPackageType::Wander && !saved.mHasDestination
                 && (saved.mPhase == ESM4::PackagePhase::ReadyForDialogue || saved.mPhase == ESM4::PackagePhase::Wait))
             {
@@ -11007,10 +10875,6 @@ namespace MWMechanics
                 if (saved.mPhase == ESM4::PackagePhase::ReadyForDialogue)
                     live.mState.mTarget = {};
             }
-            // Older greetings could leave an actor waiting outside the destination cell.
-            if (saved.mPackageType == ESM4::AIPackageType::Wander && saved.mPhase == ESM4::PackagePhase::Wait
-                && saved.mHasDestination && !saved.mDestinationCell.isNull() && saved.mDestinationCell != saved.mCell)
-                live.mState.mPhase = ESM4::PackagePhase::Path;
             if (const auto* current = package(saved.mPackage); current && wandersAtEditorLocation(*current)
                 && saved.mPhase == ESM4::PackagePhase::Wait && saved.mDestinationCell == saved.mCell)
             {
@@ -11031,31 +10895,7 @@ namespace MWMechanics
                     || (selected->mLocationData.mRadius == 0
                         && distanceSquared(saved.mDestinationPosition.asVec3(), saved.mLastValidPosition.asVec3())
                             > sArrivalTolerance * sArrivalTolerance));
-            // Older saves could select any node in the home cell for a
-            // zero-radius editor wander. Resolve the destination again
-            // without moving the actor or discarding its actual position.
-            bool retryEditorWander = false;
-            if (saved.mHasDestination && selected && wandersAtEditorLocation(*selected)
-                && selected->mLocationData.mRadius == 0)
-            {
-                if (const auto home = mUnloadedLocationByReference.find(saved.mActor);
-                    home != mUnloadedLocationByReference.end())
-                {
-                    const auto& placement = mUnloadedLocations[home->second];
-                    retryEditorWander = saved.mDestinationCell != placement.mCell
-                        || distanceSquared(saved.mDestinationPosition.asVec3(), placement.mPosition) > 1.f;
-                }
-            }
-            const auto savedTarget = references.find(saved.mTarget);
-            // A misplaced Find could finish in the seeker's starting cell before approaching its target.
-            const bool retryFind = selected && saved.mPhase == ESM4::PackagePhase::Complete
-                && (findsPlayerInCurrentCell(*selected)
-                    || (saved.mHasDestination && findsReferenceWithoutFixedLocation(*selected)
-                        && selected->mLocationData.mKind == ESM4::PackageLocationKind::EditorLocation
-                        && saved.mDestinationCell == saved.mCell && saved.mDestinationPosition == saved.mLastValidPosition
-                        && savedTarget != references.end() && savedTarget->second->mEnabled
-                        && !savedTarget->second->mDeleted && savedTarget->second->mCell != saved.mCell));
-            if (reanchorWander || retryEditorWander || retryFind)
+            if (reanchorWander)
             {
                 live.mState.mPhase = ESM4::PackagePhase::Resolve;
                 live.mState.mBoundary = ESM4::PhaseBoundary::None;
@@ -11089,10 +10929,7 @@ namespace MWMechanics
             live.mAbstractPositionDirty = saved.mTier == ESM4::ProcessTier::Low
                 && !saved.mLastValidCell.isNull() && !saved.mCell.isNull()
                 && saved.mLastValidCell == saved.mCell;
-            // Older saves could advance a dead actor's abstract route during rest.
-            // The placed body retains its actual location and owns any later moves.
-            if (deadActors.contains(saved.mActor)
-                || (live.mAbstractPositionDirty && skipsLowProcess(mWorld.mStore, saved.mBase)))
+            if (live.mAbstractPositionDirty && skipsLowProcess(mWorld.mStore, saved.mBase))
             {
                 if (const auto ref = references.find(saved.mActor); ref != references.end())
                 {

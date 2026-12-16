@@ -16,6 +16,14 @@ namespace MWWorld
 {
     class ESMStore;
 
+    enum class OblivionEnchantmentType : std::uint32_t
+    {
+        Scroll = 0,
+        Staff = 1,
+        Weapon = 2,
+        Apparel = 3,
+    };
+
     struct OblivionCombatPolicy
     {
         ESM::FormKey mActorBase;

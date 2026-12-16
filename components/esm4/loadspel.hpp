@@ -10,6 +10,7 @@ namespace ESM4
 {
     struct SpellData
     {
+        enum Type : std::uint32_t { Spell = 0, Disease = 1, Power = 2, LesserPower = 3, Ability = 4 };
         std::uint32_t mType = 0;
         std::uint32_t mCost = 0;
         std::uint32_t mLevel = 0;
@@ -29,6 +30,7 @@ namespace ESM4
 
     struct SpellEffect
     {
+        enum Range : std::uint32_t { Self = 0, Touch = 1, Target = 2 };
         std::uint32_t mId = 0; // FourCC, not a FormId.
         std::uint32_t mMagnitude = 0;
         std::uint32_t mArea = 0;

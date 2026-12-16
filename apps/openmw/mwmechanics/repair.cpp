@@ -1,3 +1,4 @@
+#include "../mwworld/oblivionroles.hpp"
 #include "repair.hpp"
 
 #include <components/misc/rng.hpp>
@@ -94,7 +95,7 @@ namespace
         const auto hammer = MWWorld::OblivionProfileServices::itemDefinition(store, tool.getCellRef().getRefId());
         const auto hammerKey = store.get<ESM4::MiscItem>().findFormKey(tool.getCellRef().getRefId());
         auto definition = MWWorld::OblivionProfileServices::itemDefinition(store, item.getCellRef().getRefId());
-        if (!hammer || !hammerKey || *hammerKey != ESM::FormKey::content("Oblivion.esm", 0xc) || !definition
+        if (!hammer || !hammerKey || MWWorld::OblivionRole::classify(*hammerRecord) != MWWorld::OblivionRole::MiscRole::RepairHammer || !definition
             || (definition->mType != ESM4::InventoryItemType::Weapon
                 && definition->mType != ESM4::InventoryItemType::Armor)
             || definition->mMaxCondition < 1) return reject("winning-definition");

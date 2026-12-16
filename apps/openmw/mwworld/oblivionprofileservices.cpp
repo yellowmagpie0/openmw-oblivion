@@ -1,3 +1,4 @@
+#include "oblivionroles.hpp"
 #include "oblivionprofileservices.hpp"
 #include "worldimp.hpp"
 #include "oblivioninteraction.hpp"
@@ -935,7 +936,7 @@ namespace MWWorld
     ESM::RefId OblivionProfileServices::sharedItemId(const ESMStore& store, const ESM::RefId& nativeId)
     {
         if (const ESM4::MiscItem* item = store.get<ESM4::MiscItem>().search(nativeId);
-            item != nullptr && Misc::StringUtils::ciEqual(item->mEditorId, "Gold001"))
+            item != nullptr && OblivionRole::classify(*item) == OblivionRole::MiscRole::Currency)
             return ContainerStore::sGoldId;
         // Runtime FormIds carry a load-order byte, while the projected shared
         // records retain the authoritative local FormId from their TES4
@@ -970,7 +971,7 @@ namespace MWWorld
         if (sharedId != ContainerStore::sGoldId)
             return sharedId;
         for (const ESM4::MiscItem& item : store.get<ESM4::MiscItem>())
-            if (Misc::StringUtils::ciEqual(item.mEditorId, "Gold001"))
+            if (OblivionRole::classify(item) == OblivionRole::MiscRole::Currency)
                 return ESM::RefId(item.mId);
         return sharedId;
     }
@@ -1220,7 +1221,6 @@ namespace MWWorld
 
             if (armorOnly)
             {
-                // An old save may have selected a shirt for its sale price over a uniform.
                 // Retain equipped armour and replace only clothing covering the same native slots.
                 std::vector<int> clothes;
                 bool protectedSlot = false;
@@ -1581,13 +1581,13 @@ namespace MWWorld
         }
         for (const ESM4::MiscItem& source : store.get<ESM4::MiscItem>())
         {
-            if (Misc::StringUtils::ciEqual(source.mEditorId, "Lockpick"))
+            if (OblivionRole::classify(source) == OblivionRole::MiscRole::Lockpick)
                 store.insertStatic(projectLockpick(source));
-            else if (Misc::StringUtils::ciEqual(source.mEditorId, "RepairHammer"))
+            else if (OblivionRole::classify(source) == OblivionRole::MiscRole::RepairHammer)
                 store.insertStatic(projectRepair(source));
             else
                 store.insertStatic(projectMisc(source, false));
-            if (Misc::StringUtils::ciEqual(source.mEditorId, "Gold001"))
+            if (OblivionRole::classify(source) == OblivionRole::MiscRole::Currency)
             {
                 ESM::Miscellaneous gold = projectMisc(source, false);
                 gold.mId = ContainerStore::sGoldId;

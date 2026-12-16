@@ -84,7 +84,7 @@ namespace MWWorld
             ESM4::BoundEquipmentGrant grant{ key, {} };
             for (const auto& effect : spell->mEffects)
             {
-                if ((!boundWeaponEffect(effect.mId) && effect.mId != ESM4::EFI_BAGA) || effect.mRange != 0
+                if ((!boundWeaponEffect(effect.mId) && effect.mId != ESM4::EFI_BAGA) || effect.mRange != ESM4::SpellEffect::Self
                     || effect.mArea != 0 || effect.mScriptEffect || !duration || effect.mDuration != duration)
                     return std::nullopt;
                 grant.mItems.push_back(boundItem(store, key, effect.mId, static_cast<std::uint32_t>(grant.mItems.size())));
@@ -117,7 +117,7 @@ namespace MWWorld
         // spells require a spell-selection policy beyond this combat opener.
         bool isBoundPower(const ESM4::Spell& spell)
         {
-            return spell.mData && spell.mData->mType == 3 && spell.mData->mCost == 0
+            return spell.mData && spell.mData->mType == ESM4::SpellData::LesserPower && spell.mData->mCost == 0
                 && (spell.mData->mFlags & 1) && !(spell.mFlags & ESM4::Rec_Deleted) && !spell.mEffects.empty()
                 && std::all_of(spell.mEffects.begin(), spell.mEffects.end(), [&](const auto& effect) {
                     return admittedBoundEffect(effect.mId) && !effect.mRange && !effect.mArea && !effect.mScriptEffect
@@ -161,11 +161,11 @@ namespace MWWorld
                 if (combatPower && *combatPower != id) competing = true;
                 combatPower = id;
             }
-            if (includeCombatPower && spell && spell->mData && spell->mData->mType == 4
+            if (includeCombatPower && spell && spell->mData && spell->mData->mType == ESM4::SpellData::Ability
                 && std::any_of(spell->mEffects.begin(), spell->mEffects.end(),
                     [](const auto& effect) { return admittedBoundEffect(effect.mId); }))
                 competing = true;
-            if (spell && spell->mData && spell->mData->mType == 4
+            if (spell && spell->mData && spell->mData->mType == ESM4::SpellData::Ability
                 && std::any_of(spell->mEffects.begin(), spell->mEffects.end(),
                     [](const auto& effect) { return boundWeaponEffect(effect.mId); }))
                 weaponSpell = id;
@@ -174,7 +174,7 @@ namespace MWWorld
         {
             const auto* spell = store.get<ESM4::Spell>().search(id);
             const bool timed = !competing && combatPower == id;
-            if (!spell || !spell->mData || (spell->mData->mType != 4 && !timed)) continue;
+            if (!spell || !spell->mData || (spell->mData->mType != ESM4::SpellData::Ability && !timed)) continue;
             if (std::none_of(spell->mEffects.begin(), spell->mEffects.end(),
                 [](const auto& effect) { return admittedBoundEffect(effect.mId); })) continue;
             const auto key = store.get<ESM4::Spell>().findFormKey(ESM::RefId(id));
@@ -186,7 +186,7 @@ namespace MWWorld
             for (std::size_t index = 0; index < spell->mEffects.size(); ++index)
             {
                 const auto& effect = spell->mEffects[index];
-                if (!admittedBoundEffect(effect.mId) || effect.mRange != 0 || effect.mArea != 0 || effect.mScriptEffect)
+                if (!admittedBoundEffect(effect.mId) || effect.mRange != ESM4::SpellEffect::Self || effect.mArea != 0 || effect.mScriptEffect)
                     throw std::invalid_argument("unsupported native bound ability effect class, range or area");
                 if (boundWeaponEffect(effect.mId) && weaponSpell && id != *weaponSpell)
                     continue;

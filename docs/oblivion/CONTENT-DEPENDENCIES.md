@@ -4,9 +4,9 @@ Run `python3 scripts/oblivion_content_review.py` from the repository root, then 
 
 The baseline spans 2,165 commits from `a9acf26cc1..80f4e31dc5` (September 1 through December 15, 2026). The review groups 278 source lines into 88 cases, including all 123 non-comment lines matching Oblivion.esm, Knights.esp or DLC plugin literals in apps/openmw and components at the snapshot. Additional checks covered editor IDs against installed content, name matching, form ranges, quest locals, selected effect recipes and recovery paths. The window describes the campaign work. Some dependencies predate it. The hashes identify edits to cited lines and may include later revisions. The scan can miss implicit dependencies and deliberately excludes routine schema decoding.
 
-Seven changes are in `b1646f0f6b`. The other 81 cases need decisions. The work preserved plugin data, original campaign checkpoints and supported save versions.
+All proposals were approved. See [implementation and replay coverage](CONTENT-DEPENDENCY-RESULTS.md) for current status. The original review and evidence below describe the baseline and the first seven changes in `b1646f0f6b`.
 
-## Decisions in order
+## Original decision order
 
 1. **Oldest supported save** — C01–C11, C62, C80–C81. Retire historical state reconstruction only after deciding what happens to old campaigns. A version check alone cannot distinguish all repaired, damaged and intentionally modified saves. C11 also runs during play. Rebuild the regression checkpoints from before the affected events before deleting import behavior.
 2. **Live scripts** — C12–C17. The Lady of Paranoia alone ties together target handoff, package expiry, a midnight reset, a delayed appointment, two doors and shock impact. Replay these together after any scheduler change.
@@ -15,7 +15,7 @@ Seven changes are in `b1646f0f6b`. The other 81 cases need decisions. The work p
 
 The individual cases include the content, proposed approach and a concrete retest. Outstanding replays are acceptance requirements for those future changes. Prior campaign passes are historical evidence only.
 
-## Verification
+## Initial verification
 
 The local build report is `build/content-audit/checks02/verification.json`. The runtime built successfully and 2,471 engine, 3,374 component and 650 Python tests passed. The tested source fingerprint was `9ba54c6cc072e6714fce9d6c4d0b789ab5bd92d7dea07b16322067cb2271d7ba`. OpenMW SHA-256 was `dd7d7eeaf33a685cd987d6ebd8ab2bf157d9d358931fd4b88c83581fdab791c7`. Local probe sources and outputs are under `build/content-audit/` and require the installed game files.
 

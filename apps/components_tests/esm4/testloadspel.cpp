@@ -561,3 +561,19 @@ TEST(ESM4Ingredient, OriginalNoviceHealthRestorationResumesRemainingThreeSeconds
     EXPECT_THROW(ESM4::advanceIngredientFatigue(0, 1, ESM4::NoviceIngredientHealthRestoration),
         std::invalid_argument); // Do not widen Fatigue admission to this Health profile.
 }
+
+TEST(ESM4Ingredient, WortcraftDoseSurvivesInterruptedDelivery)
+{
+    constexpr std::array totals{3.f, 12.f, 18.f, 30.f, 36.f};
+    for (std::size_t i = 0; i < totals.size(); ++i)
+    {
+        const auto dose = ESM4::WortcraftFatigueDamage.at(i);
+        const auto first = ESM4::advanceIngredientFatigue(0.f, 2.5f, dose);
+        const auto rest = ESM4::advanceIngredientFatigue(first.mElapsed, 60.f, dose);
+        EXPECT_TRUE(rest.mFinished);
+        EXPECT_FLOAT_EQ(first.mAmount + rest.mAmount, -totals[i]);
+    }
+    const auto master = ESM4::WortcraftHealthRestoration.back();
+    EXPECT_FLOAT_EQ(ESM4::advanceIngredientHealthRestoration(0, 60, master).mAmount, 18.f);
+    EXPECT_THROW(ESM4::advanceIngredientHealthRestoration(0, 1, {3.f, 12.f}), std::invalid_argument);
+}

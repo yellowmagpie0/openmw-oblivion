@@ -136,22 +136,9 @@ namespace MWWorld
     namespace
     {
         constexpr char SelectedIdleGroup[] = "obscript.selected_idle_group";
-        const auto sLadyOfParanoia = ESM::FormKey::content("oblivion.esm", 0x01351b);
-        const auto sMuurine = ESM::FormKey::content("oblivion.esm", 0x013bc6);
-        const auto sExecutionShock = ESM::FormKey::content("oblivion.esm", 0x08173b);
-        const auto sColdFlameQuest = ESM::FormKey::content("oblivion.esm", 0x0120e9);
-        const auto sAgnonFlameSpell = ESM::FormKey::content("oblivion.esm", 0x013209);
-        const auto sAgnonFlameEffect = ESM::FormKey::content("oblivion.esm", 0x013208);
-        const auto sAgnonFlameShader = ESM::FormKey::content("oblivion.esm", 0x0806e8);
         constexpr std::string_view sScriptEffectStart = "scripteffectstart";
         constexpr std::string_view sScriptEffectUpdate = "scripteffectupdate";
         constexpr std::string_view sScriptEffectFinish = "scripteffectfinish";
-        const auto sObeliskQuest = ESM::FormKey::content("oblivion.esm", 0x062d30);
-        const auto sObeliskScript = ESM::FormKey::content("oblivion.esm", 0x08d302);
-        const auto sObeliskTurnOn = ESM::FormKey::content("oblivion.esm", 0x08d9db);
-        constexpr std::string_view sObeliskOwnershipCleared = "obscript.obelisk_ownership_cleared";
-        const auto sGatekeeperQuest = ESM::FormKey::content("oblivion.esm", 0x013564);
-        const auto sGatekeeperCistern = ESM::FormKey::content("oblivion.esm", 0x07a8a0);
 
         // Formatting arguments precede the literal button labels. Consume the
         // placeholders before handing the remaining labels to the existing UI.
@@ -501,6 +488,28 @@ namespace MWWorld
         indexReferences(mStore.get<ESM4::Reference>());
         indexReferences(mStore.get<ESM4::ActorCharacter>());
         indexReferences(mStore.get<ESM4::ActorCreature>());
+        // Inactive actors that can disable themselves in response to a quest
+        // need a GameMode tick after leaving the active scene. Resolve mutual
+        // references once so polling does not materialize unrelated actors.
+        for (const auto& [quest, script] : mQuestScripts)
+        {
+            const auto program = mScripts.find(script);
+            if (program == mScripts.end()) continue;
+            for (const auto& actor : program->second->mReferences)
+            {
+                const auto ref = mReferenceBases.find(actor);
+                if (ref == mReferenceBases.end() || !mStore.search<ESM4::ActorCharacter>(actor)) continue;
+                const auto base = mBaseScripts.find(ref->second);
+                if (base == mBaseScripts.end() || std::ranges::find(base->second->mReferences, quest)
+                        == base->second->mReferences.end()) continue;
+                for (const auto& entry : base->second->mEntryPoints)
+                    if (Misc::StringUtils::ciEqual(entry.mEvent, "gamemode")
+                        && std::ranges::any_of(entry.mCode, [](const auto& op) {
+                            return Misc::StringUtils::ciEqual(op.mText, "disable");
+                        }))
+                        mInactiveQuestActors[actor].insert(quest);
+            }
+        }
         Log(Debug::Info) << "M7 ObScript runtime: compiled=" << mCompiledUnits
                          << " failed=" << mCompilationFailures << " scripts=" << mScripts.size()
                          << " quest-results=" << mQuestResults.size()
@@ -1638,12 +1647,12 @@ namespace MWWorld
     static bool isPlayerSpellbookEntry(const ESM4::Spell& spell)
     {
         return !(spell.mFlags & ESM4::Rec_Deleted) && spell.mData && !spell.mEffects.empty()
-            && (spell.mData->mType == 0 || spell.mData->mType == 2 || spell.mData->mType == 3);
+            && (spell.mData->mType == ESM4::SpellData::Spell || spell.mData->mType == ESM4::SpellData::Power || spell.mData->mType == ESM4::SpellData::LesserPower);
     }
 
     static bool isPlayerPassiveValueAbility(const ESM4::Spell& spell)
     {
-        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.empty())
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != ESM4::SpellData::Ability || spell.mEffects.empty())
             return false;
         return std::ranges::all_of(spell.mEffects, [](const ESM4::SpellEffect& effect) {
             if (effect.mRange || effect.mArea || effect.mDuration || effect.mScriptEffect)
@@ -1680,29 +1689,20 @@ namespace MWWorld
 
     bool OblivionScriptManager::supportsScriptedAbility(const ESM4::Spell& spell) const
     {
-        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != 4 || spell.mEffects.empty())
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != ESM4::SpellData::Ability || spell.mEffects.empty())
             return false;
         if (isOblivionFatigueDamageAbility(spell))
             return true;
-        if (spell.mFormKey == sAgnonFlameSpell)
+        if (spell.mEffects.size() == 1)
         {
             const auto& effect = spell.mEffects.front();
-            const auto script = mScripts.find(sAgnonFlameEffect);
-            if (spell.mEffects.size() != 1 || effect.mId != ESM::fourCC("SEFF") || effect.mRange
-                || effect.mArea || effect.mMagnitude || effect.mDuration || !effect.mScriptEffect
-                || effect.mScriptEffect->mScript != sAgnonFlameEffect || script == mScripts.end()
-                || script->second->mUnit.mContext != ObScript::ExecutionContext::Effect)
-                return false;
-            const auto& entries = script->second->mEntryPoints;
-            return entries.size() == 3 && std::ranges::all_of(
-                std::array{ sScriptEffectStart, sScriptEffectUpdate, sScriptEffectFinish }, [&](auto event) {
-                    return std::ranges::any_of(entries, [&](const ObScript::EntryPoint& entry) {
-                        return entry.mRuntimeArguments.empty() && Misc::StringUtils::ciEqual(entry.mEvent, event);
-                    });
-                });
+            if (effect.mId == ESM::fourCC("SEFF") && !effect.mRange && !effect.mArea
+                && !effect.mMagnitude && !effect.mDuration && effect.mScriptEffect
+                && supportsUpdatingEffect(effect.mScriptEffect->mScript))
+                return true;
         }
         return std::ranges::all_of(spell.mEffects, [&](const ESM4::SpellEffect& effect) {
-            if (effect.mRange != 0 || effect.mId != ESM::fourCC("SEFF") || !effect.mScriptEffect)
+            if (effect.mRange != ESM4::SpellEffect::Self || effect.mId != ESM::fourCC("SEFF") || !effect.mScriptEffect)
                 return false;
             const auto program = mScripts.find(effect.mScriptEffect->mScript);
             return program != mScripts.end() && program->second->mUnit.mContext == ObScript::ExecutionContext::Effect
@@ -1973,28 +1973,6 @@ namespace MWWorld
             ++speech;
         }
         ++mObjectUpdate;
-        if (mObjectUpdate == 1)
-        {
-            resumeObeliskActivations();
-            resumeGatekeeperAssembly();
-            restoreSheogorathAfterAccession();
-            // Earlier saves can have the carry stage even though AddSpell was
-            // deferred. A flame already transferred to either torch was spent.
-            const auto quest = mQuests.find(sColdFlameQuest);
-            if (quest != mQuests.end() && quest->second.mRunning && quest->second.mStage >= 190
-                && quest->second.mStage < 200 && !playerScriptedAbilities().contains(sAgnonFlameSpell)
-                && mWorld.getOblivionReferenceEnabled(ESM::FormKey::content("oblivion.esm", 0x06d428)) == false
-                && mWorld.getOblivionReferenceEnabled(ESM::FormKey::content("oblivion.esm", 0x06d429)) == false)
-            {
-                const auto* spell = mStore.search<ESM4::Spell>(sAgnonFlameSpell);
-                if (spell && supportsScriptedAbility(*spell) && !mWorld.getPlayerPtr().isEmpty())
-                {
-                    const auto player = keyFor(mWorld.getPlayerPtr());
-                    call("AddSpell", ObScript::ReferenceValue{ player, {} },
-                        { ObScript::ReferenceValue{ sAgnonFlameSpell, {} } }, {}, {});
-                }
-            }
-        }
         updateConversations();
         runScheduledEvents();
 
@@ -2002,45 +1980,23 @@ namespace MWWorld
         const bool gameMode = !windows || !windows->isGuiMode();
         if (gameMode && secondsPassed > 0)
         {
-            if (playerScriptedAbilities().contains(sAgnonFlameSpell))
+            const auto abilities = playerScriptedAbilities();
+            for (const auto& key : abilities)
             {
-                const auto player = keyFor(mWorld.getPlayerPtr());
-                execute(mScripts.at(sAgnonFlameEffect), player, player, sScriptEffectUpdate, player);
-            }
-            updateSummonHaskill(secondsPassed);
-            updateHerdirTorture(secondsPassed);
-            updateStartFinishEffect(sVoiceOfSheogorathScript, ESM::FormKey::dynamic("player", 1), secondsPassed);
-            updateStartFinishEffect(sXeddefenEmbraceScript, sXeddefenPriest, secondsPassed);
-            updateMazaddhaAppointment();
-            if (const auto quest = mQuests.find(sLadyOfParanoia);
-                quest != mQuests.end() && quest->second.mRunning && quest->second.mStage == 130)
-            {
-                static const auto syl = ESM::FormKey::content("oblivion.esm", 0x0131c5);
-                const auto prisoner = ptrFor(sMuurine);
-                // Older builds consumed the switch's timer after deferring all
-                // three Cast commands. Resume at that discharge boundary.
-                if (!prisoner.isEmpty() && prisoner.isInCell()
-                    && mWorld.mWorldScene->isCellActive(*prisoner.getCell())
-                    && prisoner.getRefData().isEnabled() && !prisoner.getClass().getCreatureStats(prisoner).isDead()
-                    && numericScriptValue(loadScriptLocal(syl, "Speech")) == -1
-                    && std::ranges::none_of(mWorld.mOblivionRuntimeState->mNativeMagicProjectiles,
-                        [](const auto& entry) { return entry.second.mSource == sExecutionShock; }))
+                const auto* ability = mStore.search<ESM4::Spell>(key);
+                if (!ability || ability->mEffects.size() != 1 || !ability->mEffects.front().mScriptEffect)
+                    continue;
+                const auto& script = ability->mEffects.front().mScriptEffect->mScript;
+                if (supportsUpdatingEffect(script))
                 {
-                    for (const auto name : { "SE05SpellMarker1", "SE05SpellMarker2", "SE05SpellMarker3" })
-                        if (const auto marker = mStore.findEsm4FormKey(name))
-                            mWorld.castOblivionEnvironmentalFire(ptrFor(*marker), sExecutionShock, sMuurine);
+                    const auto player = keyFor(mWorld.getPlayerPtr());
+                    execute(mScripts.at(script), player, player, sScriptEffectUpdate, player);
                 }
             }
+            updateTimedEffects(secondsPassed);
+            updateInactiveQuestActors();
         }
         const auto frameEvent = gameMode ? "gamemode" : "menumode";
-        for (const auto& [questKey, scriptKey] : mQuestScripts)
-        {
-            const auto quest = mQuests.find(questKey);
-            const auto program = mScripts.find(scriptKey);
-            if (quest != mQuests.end() && quest->second.mRunning && program != mScripts.end())
-                execute(program->second, questKey, questKey, frameEvent);
-        }
-
         const auto persistentReference = [](const Ptr& ptr) {
             const auto& ref = ptr.getCellRef();
             const auto* placed = ref.getNativeReference();
@@ -2117,41 +2073,34 @@ namespace MWWorld
                 }
             }
         }
+        // Object scripts publish their targets before quest scripts inspect them.
+        for (const auto& [questKey, scriptKey] : mQuestScripts)
+        {
+            const auto quest = mQuests.find(questKey);
+            const auto program = mScripts.find(scriptKey);
+            if (quest != mQuests.end() && quest->second.mRunning && program != mScripts.end())
+                execute(program->second, questKey, questKey, frameEvent);
+        }
+
         const Ptr player = mWorld.getPlayerPtr();
         if (!player.isEmpty())
         {
             // Inventory scripts run under the same physical item's identity
             // after pickup. A callback may remove a later item in this list.
             std::vector<ESM::FormKey> owners;
-            std::vector<SafePtr> unownedFrameItems;
             for (const auto& item : player.getClass().getInventoryStore(player))
             {
                 if (const auto& owner = item.getCellRef().getNativeScriptOwner(); !owner.isNull())
                     owners.push_back(owner);
-                else if (item.getCellRef().getCount() == 1)
-                {
-                    // Older saves can already hold a frame-scripted item without an owner.
-                    // Stateless scripts can resume without reconstructing their placed locals.
-                    const auto native = OblivionProfileServices::nativeItemId(mStore, item.getCellRef().getRefId());
-                    const auto* id = native.getIf<ESM::FormId>();
-                    if (!id)
-                        continue;
-                    const auto base = mResolver.toFormKey(*id);
-                    const auto program = mBaseScripts.find(base);
-                    if (program != mBaseScripts.end() && program->second->mLocals.empty()
-                        && mStore.search<ESM4::MiscItem>(base)
-                        && std::ranges::any_of(program->second->mEntryPoints, [&](const auto& entry) {
-                            return Misc::StringUtils::ciEqual(entry.mEvent, frameEvent);
-                        }))
-                        unownedFrameItems.emplace_back(item);
-                }
             }
             std::sort(owners.begin(), owners.end());
             for (const auto& owner : owners)
                 dispatchInventoryEvent(player, ptrFor(owner), frameEvent, {});
-            for (const auto& item : unownedFrameItems)
-                dispatchInventoryEvent(player, item.ptrOrEmpty(), frameEvent, {});
         }
+        // Instantaneous hits are observable through this script frame only.
+        if (gameMode && mWorld.mOblivionRuntimeState)
+            for (auto& reference : mWorld.mOblivionRuntimeState->mReferences)
+                std::erase_if(reference.mCustomState, [](const auto& item) { return item.first.starts_with("obscript.hit."); });
         writeRuntimeReport();
     }
 
@@ -2384,8 +2333,6 @@ namespace MWWorld
         if (!completed)
         {
             state.mCompletedStages.insert(insert, stage);
-            if (quest == sLadyOfParanoia && stage == 80)
-                storeScriptLocal(quest, "DayCheck", std::int64_t(mWorld.getGlobalInt(Globals::sDaysPassed)));
             if (auto* ai = mWorld.getOblivionAiService())
                 ai->questStageChanged(quest);
         }
@@ -2470,7 +2417,7 @@ namespace MWWorld
             if (!script)
                 continue;
             const auto found = mScripts.find(*script);
-            if (found == mScripts.end())
+            if (found == mScripts.end() || !supportsUpdatingEffect(*script))
                 continue;
             const auto& program = found->second;
             const InstanceKey instance{program->mUnit.serialize(), self};
@@ -2489,9 +2436,9 @@ namespace MWWorld
         }
     }
 
-    bool OblivionScriptManager::supportsSummonHaskill() const
+    bool OblivionScriptManager::supportsUpdatingEffect(const ESM::FormKey& script) const
     {
-        const auto found = mScripts.find(sSummonHaskillScript);
+        const auto found = mScripts.find(script);
         if (found == mScripts.end() || found->second->mUnit.mContext != ObScript::ExecutionContext::Effect)
             return false;
         const auto& entries = found->second->mEntryPoints;
@@ -2504,12 +2451,13 @@ namespace MWWorld
                 });
     }
 
-    void OblivionScriptManager::dispatchSummonHaskill(const ESM4::SpellEffect& effect)
+    void OblivionScriptManager::dispatchSelfEffect(const ESM::FormKey& source, const ESM4::SpellEffect& effect)
     {
         requireMutableRuntime();
-        if (!mWorld.getScriptsEnabled() || !supportsSummonHaskill())
+        if (!mWorld.getScriptsEnabled() || !effect.mScriptEffect || (!supportsUpdatingEffect(effect.mScriptEffect->mScript)
+                && !supportsStartEffect(effect.mScriptEffect->mScript)))
             return;
-        const auto& program = mScripts.at(sSummonHaskillScript);
+        const auto& program = mScripts.at(effect.mScriptEffect->mScript);
         const auto player = keyFor(mWorld.getPlayerPtr());
         const InstanceKey key{ program->mUnit.serialize(), player };
         auto& instance = instanceFor(*program, player);
@@ -2523,7 +2471,7 @@ namespace MWWorld
         else
         {
             instance.mLocals = ObScript::VirtualMachine::makeLocals(*program);
-            instance.mTimedEffect = ESM4::RuntimeTimedScriptEffect{ sSummonHaskillSpell, double(effect.mDuration) };
+            instance.mTimedEffect = ESM4::RuntimeTimedScriptEffect{ source, double(effect.mDuration) };
             execute(program, player, player, sScriptEffectStart, player);
         }
         if (instance.mTimedEffect->mRemainingSeconds == 0)
@@ -2531,39 +2479,6 @@ namespace MWWorld
             execute(program, player, player, sScriptEffectFinish, player);
             mInstances.erase(key);
         }
-    }
-
-    void OblivionScriptManager::updateSummonHaskill(double secondsPassed)
-    {
-        const auto found = mScripts.find(sSummonHaskillScript);
-        if (found == mScripts.end())
-            return;
-        const auto& program = found->second;
-        const auto player = keyFor(mWorld.getPlayerPtr());
-        const auto active = mInstances.find(InstanceKey{ program->mUnit.serialize(), player });
-        if (active == mInstances.end() || !active->second.mTimedEffect)
-            return;
-        auto& remaining = active->second.mTimedEffect->mRemainingSeconds;
-        if (remaining > 0)
-        {
-            remaining = std::max(0.0, remaining - secondsPassed);
-            execute(program, player, player, sScriptEffectUpdate, player);
-        }
-        if (remaining == 0)
-        {
-            execute(program, player, player, sScriptEffectFinish, player);
-            mInstances.erase(active);
-        }
-    }
-
-    bool OblivionScriptManager::supportsHerdirTorture() const
-    {
-        return supportsStartFinishEffect(sHerdirTortureScript);
-    }
-
-    bool OblivionScriptManager::supportsVoiceOfSheogorath() const
-    {
-        return supportsStartFinishEffect(sVoiceOfSheogorathScript);
     }
 
     bool OblivionScriptManager::supportsStartFinishEffect(const ESM::FormKey& script) const
@@ -2580,26 +2495,19 @@ namespace MWWorld
                });
     }
 
-    bool OblivionScriptManager::dispatchHerdirTorture(const ESM4::SpellEffect& effect, const Ptr& target)
+    bool OblivionScriptManager::supportsStartEffect(const ESM::FormKey& script) const
     {
-        requireMutableRuntime();
-        if (!mWorld.getScriptsEnabled() || !target.getRefData().isEnabled() || target.getCellRef().getCount() <= 0
-            || !supportsHerdirTorture())
+        const auto found = mScripts.find(script);
+        if (found == mScripts.end() || found->second->mUnit.mContext != ObScript::ExecutionContext::Effect)
             return false;
-        const auto program = mScripts.at(sHerdirTortureScript);
-        const auto victim = keyFor(target);
-        auto& instance = instanceFor(*program, victim);
-        if (instance.mTimedEffect)
-            return false;
-        instance.mLocals = ObScript::VirtualMachine::makeLocals(*program);
-        instance.mTimedEffect = ESM4::RuntimeTimedScriptEffect{ sHerdirTortureSpell, double(effect.mDuration) };
-        execute(program, victim, victim, sScriptEffectStart, sHerdirReference);
-        return true;
+        const auto& entries = found->second->mEntryPoints;
+        return entries.size() == 1 && entries.front().mRuntimeArguments.empty()
+            && Misc::StringUtils::ciEqual(entries.front().mEvent, sScriptEffectStart);
     }
 
-    bool OblivionScriptManager::supportsXeddefenEmbrace() const
+    bool OblivionScriptManager::supportsFinishEffect(const ESM::FormKey& script) const
     {
-        const auto found = mScripts.find(sXeddefenEmbraceScript);
+        const auto found = mScripts.find(script);
         if (found == mScripts.end() || found->second->mUnit.mContext != ObScript::ExecutionContext::Effect)
             return false;
         const auto& entries = found->second->mEntryPoints;
@@ -2607,18 +2515,28 @@ namespace MWWorld
             && Misc::StringUtils::ciEqual(entries.front().mEvent, sScriptEffectFinish);
     }
 
-    void OblivionScriptManager::dispatchXeddefenEmbrace(const ESM4::SpellEffect& effect, const Ptr& target)
+    bool OblivionScriptManager::dispatchTimedEffect(const ESM::FormKey& source, const ESM::FormKey& caster,
+        const ESM4::SpellEffect& effect, const Ptr& target)
     {
         requireMutableRuntime();
-        if (!mWorld.getScriptsEnabled() || !target.getRefData().isEnabled() || target.getCellRef().getCount() <= 0
-            || !supportsXeddefenEmbrace())
-            return;
-        const auto program = mScripts.at(sXeddefenEmbraceScript);
+        if (!mWorld.getScriptsEnabled() || target.isEmpty() || !target.getRefData().isEnabled()
+            || target.getCellRef().getCount() <= 0 || !effect.mScriptEffect)
+            return false;
+        const auto& script = effect.mScriptEffect->mScript;
+        const bool start = supportsStartFinishEffect(script);
+        if (!start && !supportsFinishEffect(script))
+            return false;
+        const auto program = mScripts.at(script);
         const auto victim = keyFor(target);
         auto& instance = instanceFor(*program, victim);
+        if (instance.mTimedEffect && (start || instance.mTimedEffect->mSource != source))
+            return false;
         if (!instance.mTimedEffect)
             instance.mLocals = ObScript::VirtualMachine::makeLocals(*program);
-        instance.mTimedEffect = ESM4::RuntimeTimedScriptEffect{ sXeddefenEmbrace, double(effect.mDuration) };
+        instance.mTimedEffect = ESM4::RuntimeTimedScriptEffect{ source, double(effect.mDuration), caster };
+        if (start)
+            execute(program, victim, victim, sScriptEffectStart, caster);
+        return true;
     }
 
     bool OblivionScriptManager::dispatchVoiceOfSheogorath(
@@ -2627,197 +2545,77 @@ namespace MWWorld
         requireMutableRuntime();
         if (!mWorld.getScriptsEnabled() || target.isEmpty() || !target.getRefData().isEnabled()
             || !target.getClass().isActor() || target.getClass().getCreatureStats(target).isDead()
-            || !supportsVoiceOfSheogorath())
+            || !effect.mScriptEffect || !supportsStartFinishEffect(effect.mScriptEffect->mScript))
             return false;
-        const auto program = mScripts.at(sVoiceOfSheogorathScript);
+        const auto program = mScripts.at(effect.mScriptEffect->mScript);
         const auto actor = keyFor(target);
         auto& instance = instanceFor(*program, actor);
         if (instance.mTimedEffect)
         {
+            if (instance.mTimedEffect->mSource != source) return false;
             instance.mTimedEffect->mRemainingSeconds = std::max(instance.mTimedEffect->mRemainingSeconds,
                 double(effect.mDuration));
             return true;
         }
         instance.mLocals = ObScript::VirtualMachine::makeLocals(*program);
-        instance.mTimedEffect = ESM4::RuntimeTimedScriptEffect{source, double(effect.mDuration)};
+        instance.mTimedEffect = ESM4::RuntimeTimedScriptEffect{source, double(effect.mDuration), ESM::FormKey::dynamic("player", 1)};
         execute(program, actor, actor, sScriptEffectStart, ESM::FormKey::dynamic("player", 1));
         return true;
     }
 
-    void OblivionScriptManager::updateHerdirTorture(double secondsPassed)
+    void OblivionScriptManager::updateTimedEffects(double secondsPassed)
     {
-        const auto found = mScripts.find(sHerdirTortureScript);
-        if (found == mScripts.end())
-            return;
-        if (const auto quest = mQuests.find(sLadyOfParanoia); quest != mQuests.end() && quest->second.mRunning
-            && numericScriptValue(loadScriptLocal(sHerdirReference, "CastSpell")) == 1)
+        // Snapshot keys because callbacks can start and end other effects.
+        std::vector<InstanceKey> active;
+        for (const auto& [key, instance] : mInstances)
+            if (instance.mTimedEffect)
+                active.push_back(key);
+        for (const auto& key : active)
         {
-            // The quest's location check runs before Herdir's object script.
-            // Give it the new target before it can cancel a cast using the
-            // previous witness's location.
-            const auto target = loadScriptLocal(sHerdirReference, "TargetRef");
-            if (keyFromValue(target))
-                storeScriptLocal(sLadyOfParanoia, "HerdirTarget", target);
-        }
-        updateStartFinishEffect(sHerdirTortureScript, sHerdirReference, secondsPassed);
-    }
-
-    void OblivionScriptManager::updateStartFinishEffect(
-        const ESM::FormKey& script, const ESM::FormKey& caster, double secondsPassed)
-    {
-        const auto found = mScripts.find(script);
-        if (found == mScripts.end())
-            return;
-        const auto program = found->second;
-        const auto unit = program->mUnit.serialize();
-        for (auto it = mInstances.lower_bound(InstanceKey{ unit, {} }); it != mInstances.end() && it->first.mUnit == unit;)
-        {
-            auto& effect = it->second.mTimedEffect;
-            if (effect)
-                effect->mRemainingSeconds = std::max(0.0, effect->mRemainingSeconds - secondsPassed);
-            if (!effect || effect->mRemainingSeconds > 0)
-            {
-                ++it;
+            auto it = mInstances.find(key);
+            if (it == mInstances.end() || !it->second.mTimedEffect)
                 continue;
-            }
-            const auto victim = it->first.mContext;
-            execute(program, victim, victim, sScriptEffectFinish, caster);
-            it = mInstances.erase(it);
-        }
-    }
-
-    void OblivionScriptManager::resumeObeliskActivations()
-    {
-        const auto quest = mQuests.find(sObeliskQuest);
-        const auto program = mScripts.find(sObeliskScript);
-        if (quest == mQuests.end() || !quest->second.mRunning || quest->second.mStage <= 0
-            || program == mScripts.end())
-            return;
-
-        const auto unit = program->second->mUnit.serialize();
-        for (auto it = mInstances.lower_bound({ unit, {} }); it != mInstances.end() && it->first.mUnit == unit; ++it)
-        {
-            const auto& ref = it->first.mContext;
-            const auto* saved = referenceState(ref);
-            if (!saved || saved->mDeleted || !saved->mEnabled
-                || saved->mCustomState.contains(std::string(sObeliskOwnershipCleared)))
-                continue;
-            // The unsupported command stopped scripted activation after these
-            // flags were set, before the script initialized the knight reserve.
-            if (keyFromValue(loadScriptLocal(ref, "myActivator")) == sObeliskTurnOn
-                && numericScriptValue(loadScriptLocal(ref, "Active")) == 1
-                && numericScriptValue(loadScriptLocal(ref, "Deactivated")) == 0
-                && numericScriptValue(loadScriptLocal(ref, "Respawn")) == 0
-                && numericScriptValue(loadScriptLocal(ref, "RespawnCount")) == 0
-                && numericScriptValue(loadScriptLocal(ref, "HeartCount")) == 0)
-                dispatchObjectEvent(ref, "onactivate", sObeliskTurnOn);
-        }
-    }
-
-    void OblivionScriptManager::resumeGatekeeperAssembly()
-    {
-        const auto quest = mQuests.find(sGatekeeperQuest);
-        // Older saves ran Enable after all five grants were deferred. Only
-        // repair an intact selection with no evidence of grants or removal.
-        if (quest != mQuests.end() && quest->second.mStage >= 155)
-        {
-            const auto actor = keyFromValue(loadScriptLocal(sGatekeeperQuest, "rebuiltGatekeeperRef"));
-            if (actor && *actor != sGatekeeperCistern
-                && keyFromValue(loadScriptLocal(sGatekeeperCistern, "GatekeeperRef")) == actor
-                && mWorld.getOblivionReferenceEnabled(*actor).value_or(false))
+            const auto program = mProgramsByUnit.at(key.mUnit);
+            auto& effect = *it->second.mTimedEffect;
+            const auto caster = effect.mCaster.isNull() ? key.mContext : effect.mCaster;
+            const bool update = effect.mRemainingSeconds > 0 && supportsUpdatingEffect(program->mUnit.mOwner);
+            effect.mRemainingSeconds = std::max(0.0, effect.mRemainingSeconds - secondsPassed);
+            if (update)
+                execute(program, key.mContext, key.mContext, sScriptEffectUpdate, caster);
+            it = mInstances.find(key);
+            if (it != mInstances.end() && it->second.mTimedEffect && it->second.mTimedEffect->mRemainingSeconds == 0)
             {
-                const auto* combat = mWorld.getOblivionCombatService();
-                const auto* values = combat ? combat->findActorValues(*actor) : nullptr;
-                const auto* life = combat ? combat->findActorLife(*actor) : nullptr;
-                const auto* saved = mWorld.findOblivionSavedReference(*actor);
-                if (!values || !values->mPassiveAbilities || !life || life->mPhase != ESM4::ActorLifePhase::Alive
-                    || !saved || !mStore.search<ESM4::Creature>(values->mBase))
-                    return;
-                std::vector<ESM::FormKey> grants;
-                for (const std::string part : { "Head", "Heart", "LeftArm", "Legs", "Torso" })
+                const auto packageKey = "obscript.effect_package." + it->second.mTimedEffect->mSource.serialize();
+                if (!supportsStartEffect(program->mUnit.mOwner))
+                    execute(program, key.mContext, key.mContext, sScriptEffectFinish, caster);
+                if (auto* saved = mWorld.findOblivionSavedReference(key.mContext))
                 {
-                    const auto choice = numericScriptValue(loadScriptLocal(sGatekeeperQuest, "which" + part));
-                    if (!choice || (*choice != 1 && *choice != 2 && !(part == "LeftArm" && *choice == 3)))
-                        return;
-                    const auto spell = mStore.findEsm4FormKey("SE09AbGK" + part + std::to_string(int(*choice)));
-                    if (!spell || !mStore.search<ESM4::Spell>(*spell) || isActorSpellRemoved(*actor, *spell)
-                        || saved->mCustomState.contains(std::string(OblivionHealthAbilityPrefix) + spell->serialize())
-                        || std::ranges::find(*values->mPassiveAbilities, *spell, &ESM4::RuntimePassiveAbility::mSpell)
-                            != values->mPassiveAbilities->end())
-                        return;
-                    grants.push_back(*spell);
+                    auto package = saved->mCustomState.extract(packageKey);
+                    auto* ai = mWorld.getOblivionAiService();
+                    const auto* state = ai ? ai->state(key.mContext) : nullptr;
+                    if (!package.empty() && state && !state->mScriptPackage.isNull()
+                        && package.mapped() == ESM4::RuntimeValue(state->mScriptPackage.serialize()))
+                        if (const auto actor = ptrFor(key.mContext); !actor.isEmpty())
+                            ai->removeScriptPackage(actor);
                 }
-                for (const auto& spell : grants)
-                    call("AddSpell", ObScript::ReferenceValue{ *actor, {} },
-                        { ObScript::ReferenceValue{ spell, {} } }, {}, {});
-                return;
+                mInstances.erase(key);
             }
         }
-
-        if (quest == mQuests.end() || !quest->second.mRunning || quest->second.mStage != 155
-            || numericScriptValue(loadScriptLocal(sGatekeeperCistern, "createGatekeeper")) != 2
-            || keyFromValue(loadScriptLocal(sGatekeeperCistern, "GatekeeperRef")) != sGatekeeperCistern
-            || keyFromValue(loadScriptLocal(sGatekeeperQuest, "rebuiltGatekeeperRef")) != sGatekeeperCistern)
-            return;
-
-        // Earlier explicit GetSelf calls stored the Cistern in both aliases.
-        // Let the altar script repeat its selection with the saved body parts.
-        if (storeScriptLocal(sGatekeeperCistern, "createGatekeeper", std::int64_t(1)))
-            trace("resume Gatekeeper assembly after stale Cistern aliases");
     }
 
-    void OblivionScriptManager::updateMazaddhaAppointment()
+    void OblivionScriptManager::updateInactiveQuestActors()
     {
-        const auto quest = mQuests.find(sLadyOfParanoia);
-        if (quest == mQuests.end() || !quest->second.mRunning
-            || !std::ranges::binary_search(quest->second.mCompletedStages, 80)
-            || std::ranges::binary_search(quest->second.mCompletedStages, 100))
-            return;
-
-        // Herdir can obtain Nelrene's confession (110) before the player has
-        // collected the proof (100). The appointment is still pending.
-        static const auto mazaddha = ESM::FormKey::content("oblivion.esm", 0x01586b);
-        const auto agreementDay = loadScriptLocal(sLadyOfParanoia, "DayCheck");
-        if (mWorld.getOblivionReferenceEnabled(mazaddha, referenceQueryIndex()).value_or(false))
+        for (const auto& [key, quests] : mInactiveQuestActors)
         {
-            const auto actor = ptrFor(mazaddha);
-            // His object script performs the handoff when he is indoors and
-            // away from the player. His house may never enter the active scene.
-            if (!actor.isEmpty() && actor.isInCell() && !actor.getCell()->isExterior()
-                && !mWorld.mWorldScene->isCellActive(*actor.getCell()))
-            {
+            if (std::ranges::none_of(quests, [&](const auto& quest) {
+                    const auto* state = findQuestState(quest);
+                    return state && state->mRunning;
+                }))
+                continue;
+            const auto actor = ptrFor(key);
+            if (!actor.isEmpty() && actor.isInCell() && actor.getRefData().isEnabled()
+                && !actor.mRef->isDeleted() && !mWorld.mWorldScene->isCellActive(*actor.getCell()))
                 dispatchObjectEvent(actor, "gamemode");
-                if (!actor.getRefData().isEnabled())
-                {
-                    // A long Wait can cross midnight before this script runs.
-                    // Keep the day he made the promise (or the due date in an old save).
-                    storeScriptLocal(sLadyOfParanoia, "DayCheck", agreementDay);
-                }
-            }
-            return;
-        }
-
-        if (numericScriptValue(agreementDay) >= mWorld.getGlobalInt(Globals::sDaysPassed)
-            || numericScriptValue(loadScriptLocal(sLadyOfParanoia, "MazaddhaClear")) == 0
-            || numericScriptValue(loadScriptLocal(sLadyOfParanoia, "MazaddhaDead")) == 0)
-            return;
-
-        // The quest unlocks the interior reference; package door policy can
-        // leave either half locked, including in saves made after that result.
-        static const std::array doors{ ESM::FormKey::content("oblivion.esm", 0x0124e3),
-            ESM::FormKey::content("oblivion.esm", 0x012c9d) };
-        for (const auto& key : doors)
-        {
-            const auto door = ptrFor(key);
-            if (door.isEmpty() || door.getType() != ESM::REC_DOOR4 || !door.getCellRef().isLocked())
-                continue;
-            door.getCellRef().unlock();
-            if (auto* saved = referenceState(key))
-            {
-                saved->mLockLevel = door.getCellRef().getLockLevel();
-                saved->mCustomState["locked"] = false;
-            }
-            trace("mazaddha-appointment-unlock ref=" + key.serialize());
         }
     }
 
@@ -2905,7 +2703,7 @@ namespace MWWorld
         const Ptr& item, const Ptr& actor, const ESM4::Ingredient& ingredient)
     {
         const auto key = mStore.get<ESM4::Ingredient>().findFormKey(ESM::RefId(ingredient.mId));
-        if (!key || *key != ESM::FormKey::content("Oblivion.esm", 0x13186)
+        if (!key
             || (ingredient.mFlags & ESM4::Rec_Deleted) || !ingredient.mScriptId.isZeroOrUnset()
             || (ingredient.mEnchantment.flags & 0xff) != 3 || ingredient.mEffects.size() != 1)
             return false;
@@ -2914,7 +2712,7 @@ namespace MWWorld
             return false;
         const auto& effect = ingredient.mEffects.front();
         if (!effect.mScriptEffect || effect.mActorValue != 8
-            || effect.mScriptEffect->mScript != ESM::FormKey::content("Oblivion.esm", 0x13185))
+            || !effect.mScriptEffect->mScript.isContent())
             return false;
         return consumeInstantScriptEffect(item, actor, effect, ESM::fourCC("FOAT"));
     }
@@ -3351,27 +3149,6 @@ namespace MWWorld
         return 1.f;
     }
 
-    void OblivionScriptManager::restoreSheogorathAfterAccession()
-    {
-        static const auto retakingFringe = ESM::FormKey::content("oblivion.esm", 0x0135b4);
-        const auto* quest = findQuestState(retakingFringe);
-        if (!quest || !std::ranges::binary_search(quest->mCompletedStages, 10))
-            return;
-
-        static const auto sheogorath = ESM::FormKey::content("oblivion.esm", 0x013641);
-        static const auto palace = ESM::FormKey::content("oblivion.esm", 0x012f55);
-        auto* actor = mWorld.findOblivionSavedReference(sheogorath);
-        // SE08 stage 10 re-enables Sheogorath after the accession fade and move.
-        // An older save can retain the old opacity through that transition.
-        if (actor && actor->mEnabled && !actor->mDeleted && actor->mCell == palace
-            && scriptedActorAlpha(sheogorath) == 0.f
-            && loadScriptLocal(sheogorath, "SE07SheoMove") == ObScript::Value(std::int64_t(4))
-            && loadScriptLocal(sheogorath, "SE11SheogorathVanish") == ObScript::Value(std::int64_t(0)))
-        {
-            actor->mCustomState.erase(ActorAlphaKey);
-            trace("restored Sheogorath opacity after accession");
-        }
-    }
 
     bool OblivionScriptManager::actorFlag(const ESM::FormKey& actor, const char* flag) const
     {
@@ -3660,11 +3437,9 @@ namespace MWWorld
                 {
                     case ESM::fourCC("SEFF"):
                     {
-                        const auto program = mScripts.find(sHerdirTortureScript);
-                        if (program == mScripts.end())
-                            return std::int64_t(0);
-                        const auto active = mInstances.find(InstanceKey{ program->second->mUnit.serialize(), owner });
-                        return std::int64_t(active != mInstances.end() && active->second.mTimedEffect.has_value());
+                        return std::int64_t(std::ranges::any_of(mInstances, [&](const auto& entry) {
+                            return entry.first.mContext == owner && entry.second.mTimedEffect.has_value();
+                        }));
                     }
                     case ESM::fourCC("CHML"):
                         return std::int64_t(!values->mScrollChameleon.empty() || !values->mSpellChameleon.empty());
@@ -3725,9 +3500,9 @@ namespace MWWorld
             if (!record) throw std::runtime_error("Native magic shader requires a winning EFSH");
             const auto owner = ESM4::runtimeReferenceKey(objectKey());
             const bool player = owner == ESM::FormKey::dynamic("player", 1);
-            const bool flame = player && *shader == sAgnonFlameShader;
-            // Agnon's player effect can use the particle part of its shader.
-            if (!flame && record->mData && !(record->mData->mFlags & ESM4::EffectShaderData::NoMembrane))
+            // Player visuals use only the particle layer of a combined shader.
+            if (record->mData && ((record->mData->mFlags & ESM4::EffectShaderData::NoParticles)
+                || (!player && !(record->mData->mFlags & ESM4::EffectShaderData::NoMembrane))))
                 return std::int64_t(0);
             auto* state = player ? nullptr : referenceState(owner);
             if (!player && !state) throw std::runtime_error("Native magic shader requires a persistent reference");
@@ -3741,7 +3516,7 @@ namespace MWWorld
             }
             else
             {
-                if (flame && record->mData)
+                if (player && record->mData)
                 {
                     auto particles = *record;
                     particles.mData->mFlags |= ESM4::EffectShaderData::NoMembrane;
@@ -3814,16 +3589,12 @@ namespace MWWorld
             return context.mSecondsPassed;
         if (name == "scripteffectelapsedseconds" && context.mEvent == sScriptEffectUpdate)
             return context.mSecondsPassed;
-        if (name == "dispel" && arguments.size() == 1 && keyFromValue(argument(0)) == sSummonHaskillSpell
-            && objectKey() == keyFor(mWorld.getPlayerPtr()))
+        if (name == "dispel" && arguments.size() == 1)
         {
-            const auto script = mScripts.find(sSummonHaskillScript);
-            if (script != mScripts.end())
-            {
-                const auto active = mInstances.find(InstanceKey{ script->second->mUnit.serialize(), objectKey() });
-                if (active != mInstances.end() && active->second.mTimedEffect)
-                    active->second.mTimedEffect->mRemainingSeconds = 0;
-            }
+            const auto source = keyFromValue(argument(0));
+            for (auto& [key, instance] : mInstances)
+                if (key.mContext == objectKey() && instance.mTimedEffect && instance.mTimedEffect->mSource == source)
+                    instance.mTimedEffect->mRemainingSeconds = 0;
             return std::int64_t(0);
         }
         if (name == "getgamesetting")
@@ -3969,9 +3740,10 @@ namespace MWWorld
                 auto& owned = mWorld.mOblivionRuntimeState->mPlayerScriptedAbilities;
                 const bool adding = name == "addspell";
                 const bool changed = adding ? owned.insert(*key).second : owned.erase(*key) != 0;
-                if (changed && *key == sAgnonFlameSpell)
+                if (changed && spell->mEffects.size() == 1 && spell->mEffects.front().mScriptEffect
+                    && supportsUpdatingEffect(spell->mEffects.front().mScriptEffect->mScript))
                 {
-                    const auto& program = mScripts.at(sAgnonFlameEffect);
+                    const auto& program = mScripts.at(spell->mEffects.front().mScriptEffect->mScript);
                     const auto player = keyFor(actor);
                     execute(program, player, player, adding ? sScriptEffectStart : sScriptEffectFinish, player);
                     if (!adding)
@@ -4173,11 +3945,11 @@ namespace MWWorld
             }
             if (name == "addspell" && !actor.isEmpty() && current && current->mOwner == ESM4::ActorValueOwner::NonPlayer
                 && spell && !(spell->mFlags & ESM4::Rec_Deleted) && spell->mData
-                && spell->mData->mType == 4 && spell->mEffects.size() == 1)
+                && spell->mData->mType == ESM4::SpellData::Ability && spell->mEffects.size() == 1)
             {
                 const auto& effect = spell->mEffects.front();
                 const auto* life = combat->findActorLife(objectKey());
-                if (life && effect.mId == ESM::fourCC("DGHE") && effect.mActorValue == 8 && effect.mRange == 0
+                if (life && effect.mId == ESM::fourCC("DGHE") && effect.mActorValue == 8 && effect.mRange == ESM4::SpellEffect::Self
                     && effect.mArea == 0 && effect.mDuration == 0 && effect.mMagnitude > 0 && !effect.mScriptEffect)
                 {
                     // A zero-duration self effect applies damage through the actor's own lifecycle.
@@ -4980,8 +4752,6 @@ namespace MWWorld
                 saved->mOwner.reset();
                 saved->mOwnershipRank.reset();
                 saved->mOwnershipGlobal = {};
-                if (context.mUnit.mOwner == sObeliskScript)
-                    saved->mCustomState[std::string(sObeliskOwnershipCleared)] = true;
             }
             trace("clearownership ref=" + reference.serialize()
                 + " applied=" + (!ptr.isEmpty() || saved ? "true" : "false"));
@@ -5021,7 +4791,37 @@ namespace MWWorld
             const Ptr ptr = objectPtr();
             if (!ptr.isEmpty())
             {
-                if (name == "unlock") ptr.getCellRef().unlock();
+                if (name == "unlock")
+                {
+                    // Only mirror a shared lock on a reciprocal teleport pair.
+                    const auto* door = mStore.search<ESM4::Reference>(objectKey());
+                    if (ptr.getType() == ESM::REC_DOOR4 && door && !door->mDoor.destDoor.isZeroOrUnset())
+                    {
+                        const auto* partner = mStore.get<ESM4::Reference>().search(door->mDoor.destDoor);
+                        if (partner && partner->mDoor.destDoor == door->mId)
+                        {
+                            const auto other = ptrFor(partner->mFormKey);
+                            // A scheduled lock can borrow the interior level for an unkeyed exterior.
+                            const bool borrowed = door->mIsLocked && !partner->mIsLocked
+                                && !partner->mLockLevel && partner->mKey.isZeroOrUnset()
+                                && ptr.isInCell() && !ptr.getCell()->isExterior() && !other.isEmpty()
+                                && other.isInCell() && other.getCell()->isExterior();
+                            if (!other.isEmpty() && other.getCellRef().isLocked()
+                                && (borrowed || (ptr.getCellRef().isLocked()
+                                    && other.getCellRef().getLockLevel() == ptr.getCellRef().getLockLevel()
+                                    && other.getCellRef().getKey() == ptr.getCellRef().getKey())))
+                            {
+                                other.getCellRef().unlock();
+                                if (auto* saved = referenceState(partner->mFormKey))
+                                {
+                                    saved->mLockLevel = other.getCellRef().getLockLevel();
+                                    saved->mCustomState["locked"] = false;
+                                }
+                            }
+                        }
+                    }
+                    ptr.getCellRef().unlock();
+                }
                 else ptr.getCellRef().lock(arguments.empty() ? 0 : boundedCount(arguments.back()));
                 if (auto* saved = referenceState(objectKey()))
                 {
@@ -5429,6 +5229,20 @@ namespace MWWorld
             try
             {
                 const bool added = oblivionAi()->addScriptPackage(actor, *package);
+                if (added)
+                    if (auto* saved = referenceState(objectKey()))
+                    {
+                        // A new override supersedes any earlier effect's ownership.
+                        std::erase_if(saved->mCustomState, [id = package->serialize()](const auto& item) {
+                            const auto* previous = std::get_if<std::string>(&item.second);
+                            return item.first.starts_with("obscript.effect_package.") && (!previous || *previous != id);
+                        });
+                        for (const auto& [key, instance] : mInstances)
+                            if (key.mContext == objectKey() && instance.mTimedEffect
+                                && instance.mTimedEffect->mCaster == context.mSelf)
+                                saved->mCustomState["obscript.effect_package."
+                                    + instance.mTimedEffect->mSource.serialize()] = package->serialize();
+                    }
                 trace(name + " actor=" + objectKey().serialize() + " package=" + package->serialize());
                 return std::int64_t(added);
             }
@@ -5871,18 +5685,21 @@ namespace MWWorld
         if (name == "isspelltarget")
         {
             const auto spell = keyFromValue(argument(0));
-            if (spell == ESM::FormKey::content("Oblivion.esm", 0x8f024))
-                return std::int64_t(mWorld.isOblivionDemoralized(ESM4::runtimeReferenceKey(objectKey())));
-            if (spell == sExecutionShock && objectKey() == sMuurine)
+            if (spell && mWorld.isOblivionDemoralized(ESM4::runtimeReferenceKey(objectKey())))
             {
-                const auto* state = mWorld.findOblivionSavedReference(sMuurine);
-                return std::int64_t(state && state->mCustomState.contains("obscript.execution_shock_hit"));
+                const auto* state = mWorld.findOblivionSavedReference(ESM4::runtimeReferenceKey(objectKey()));
+                if (state && state->mCustomState.contains("native.demoralize." + spell->serialize()))
+                    return std::int64_t(1);
             }
+            if (spell)
+                if (const auto* state = mWorld.findOblivionSavedReference(ESM4::runtimeReferenceKey(objectKey()));
+                    state && state->mCustomState.contains("obscript.hit." + spell->serialize()))
+                    return std::int64_t(1);
             const auto* combat = mWorld.getOblivionCombatService();
             const auto* values = combat ? combat->findActorValues(ESM4::runtimeReferenceKey(objectKey())) : nullptr;
-            if (spell == sXeddefenEmbrace)
-                return std::int64_t(values && std::ranges::find(values->mFortifyEffects,
-                    sXeddefenEmbrace, &ESM4::RuntimeFortifyEffect::mSpell) != values->mFortifyEffects.end());
+            if (spell && values && std::ranges::find(values->mFortifyEffects, *spell,
+                    &ESM4::RuntimeFortifyEffect::mSpell) != values->mFortifyEffects.end())
+                return std::int64_t(1);
             if (spell && objectPtr() == mWorld.getPlayerPtr() && mWorld.mOblivionRuntimeState
                 && mWorld.mOblivionRuntimeState->mPlayerScriptedAbilities.contains(*spell))
                 return std::int64_t(1);
@@ -6617,14 +6434,6 @@ namespace MWWorld
             if (!root) return std::int64_t(0);
             const auto owner = keyFor(speaker);
             if (mConversations.contains(owner)) return std::int64_t(0);
-            // An interrupted rendezvous must wait for the quest's daily reset.
-            // Nelrene can still be near her marker after she spots the player.
-            static const auto eavesdrop = ESM::FormKey::content("oblivion.esm", 0x081178);
-            static const auto nelrene = ESM::FormKey::content("oblivion.esm", 0x013bd4);
-            static const auto mazaddha = ESM::FormKey::content("oblivion.esm", 0x01586b);
-            if (*root == eavesdrop && owner == nelrene && *targetKey == mazaddha
-                && numericScriptValue(loadScriptLocal(mazaddha, "ConvoCheck")) != 0)
-                return std::int64_t(0);
             return advanceConversation(owner, {keyFor(listener), {}}, selectNativeDialogueInfo(*root, speaker, listener));
         }
 
@@ -7140,23 +6949,23 @@ namespace MWWorld
             {
                 const auto* spell = mStore.search<ESM4::Spell>(timed->mSource);
                 const ESM4::SpellEffect* effect = nullptr;
-                if (spell && program.mUnit.mOwner == sSummonHaskillScript
-                    && saved.mContext == state.mPlayer.mReference && supportsSummonHaskill())
+                const auto& script = program.mUnit.mOwner;
+                const bool actor = std::ranges::find(state.mNativeActorValues, saved.mContext,
+                    &ESM4::RuntimeActorValues::mActor) != state.mNativeActorValues.end();
+                if (spell && saved.mContext == state.mPlayer.mReference && timed->mCaster.isNull()
+                    && supportsUpdatingEffect(script))
                     effect = resolveOblivionSummonHaskill(*spell);
-                if (spell && program.mUnit.mOwner == sHerdirTortureScript && supportsHerdirTorture()
-                    && std::ranges::find(state.mNativeActorValues, saved.mContext, &ESM4::RuntimeActorValues::mActor)
-                        != state.mNativeActorValues.end())
+                if (spell && saved.mContext == state.mPlayer.mReference && timed->mCaster.isNull()
+                    && supportsStartEffect(script) && supportsOblivionBlessingOfTalos(mStore, *spell))
+                    effect = &spell->mEffects.front();
+                if (spell && actor && !timed->mCaster.isNull() && supportsStartFinishEffect(script))
                     effect = resolveOblivionHerdirTorture(*spell);
-                if (spell && program.mUnit.mOwner == sXeddefenEmbraceScript && supportsXeddefenEmbrace()
-                    && std::ranges::find(state.mNativeActorValues, saved.mContext, &ESM4::RuntimeActorValues::mActor)
-                        != state.mNativeActorValues.end())
+                if (spell && actor && !timed->mCaster.isNull() && supportsFinishEffect(script))
                     effect = resolveOblivionXeddefenEmbraceScript(*spell);
-                if (program.mUnit.mOwner == sVoiceOfSheogorathScript && supportsVoiceOfSheogorath()
-                    && std::ranges::find(state.mNativeActorValues, saved.mContext, &ESM4::RuntimeActorValues::mActor)
-                        != state.mNativeActorValues.end())
+                if (actor && timed->mCaster == state.mPlayer.mReference && supportsStartFinishEffect(script))
                     if (const auto* enchantment = mStore.search<ESM4::Enchantment>(timed->mSource))
                         effect = resolveOblivionVoiceOfSheogorath(*enchantment);
-                if (!effect || saved.mLocals.size() != oldLocals.size()
+                if (!effect || effect->mScriptEffect->mScript != script || saved.mLocals.size() != oldLocals.size()
                     || !(timed->mRemainingSeconds >= 0 && timed->mRemainingSeconds <= effect->mDuration))
                     throw std::invalid_argument("Saved timed script effect no longer matches its spell");
                 instance.mTimedEffect = timed;
@@ -7165,12 +6974,8 @@ namespace MWWorld
             for (std::size_t i = 0; i < saved.mLocals.size(); ++i)
             {
                 ObScript::Value value = loadValue(saved.mLocals[i]);
-                // M7 development saves represented null refs as empty strings.
                 if (oldLocals[i].mType == ObScript::VariableType::Reference)
                 {
-                    // Earlier saves stringified Set ref To 0 as an editor ID.
-                    if (auto* name = std::get_if<std::string>(&value); name && *name == "0")
-                        value = ObScript::ReferenceValue{};
                     value = ObScript::convert(std::move(value), ObScript::ValueType::Reference);
                 }
                 else if (std::holds_alternative<std::string>(value)

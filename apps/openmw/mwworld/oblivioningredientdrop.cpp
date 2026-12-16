@@ -35,7 +35,7 @@ namespace MWWorld
             throw std::invalid_argument("native ingredient drop has no winning base identity");
         const bool playerSource = actor == getPlayerPtr();
         const bool scripted = !definition->mScriptId.isZeroOrUnset();
-        if (scripted && (!playerSource || *base != ESM::FormKey::content("oblivion.esm", 0x4e940)))
+        if (scripted && (!playerSource || item.getCellRef().getCount() != 1))
             return std::nullopt;
         if (!actor.isInCell() || count <= 0 || item.getCellRef().getCount() < count
             || (playerSource && (count != 1 || item.getCellRef().getCount() != 1))

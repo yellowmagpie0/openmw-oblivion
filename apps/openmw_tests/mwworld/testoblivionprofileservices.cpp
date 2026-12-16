@@ -25,11 +25,10 @@
 
 namespace
 {
-    TEST(OblivionProfileServicesTest, LegacyLevelledEquipmentPreservesModernAndLootedInventories)
+    TEST(OblivionProfileServicesTest, FreshLevelledEquipmentUsesCreationLevel)
     {
         MWWorld::ESMStore store;
         const auto key = [](std::uint32_t id) { return ESM::FormKey::content("Oblivion.esm", id); };
-        const ESM::FormKeyResolver resolver({"Oblivion.esm"});
         ESM4::Npc npc{};
         npc.mId = {0x800, 0};
         npc.mIsTES4 = true;
@@ -47,187 +46,14 @@ namespace
             armor.mData.health = 50;
             store.getWritable<ESM4::Armor>().insertStatic(armor, key(id));
         }
-        ESM4::RuntimeState state;
-        state.mVersion = 90;
-        state.mPlayer.mActorValues["level"] = 5;
-        auto& living = state.mReferences.emplace_back();
-        living.mKey = key(0x801);
-        living.mBase = key(0x800);
-        auto corpse = living;
-        corpse.mKey = key(0x802);
-        state.mReferences.push_back(corpse);
-        state.mNativeActorLife.push_back({corpse.mKey, corpse.mBase, ESM4::ActorLifePhase::Dead});
-
-        auto modern = state;
-        modern.mVersion = ESM4::CurrentRuntimeStateVersion;
-        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, modern);
-        EXPECT_TRUE(modern.mReferences[0].mInventory.empty());
-
-        npc.mId = {0x045512, 0};
-        store.getWritable<ESM4::Npc>().insertStatic(npc, key(0x045512));
-        npc.mId = {0x079aa9, 0};
-        store.getWritable<ESM4::Npc>().insertStatic(npc, key(0x079aa9));
-        auto promoted = modern;
-        promoted.mVersion = 129;
-        auto xeddefen = promoted.mReferences[0];
-        xeddefen.mKey = key(0x045b1c);
-        xeddefen.mBase = key(0x045512);
-        xeddefen.mCell = key(0x010365);
-        promoted.mReferences.push_back(xeddefen);
-        xeddefen.mKey = key(0x045b1d);
-        promoted.mReferences.push_back(xeddefen);
-        promoted.mNativeActorLife.push_back({xeddefen.mKey, xeddefen.mBase, ESM4::ActorLifePhase::Dead});
-        xeddefen.mKey = key(0x045d1d);
-        xeddefen.mCell = key(0x010355);
-        xeddefen.mInventory.push_back({key(0x901), 1});
-        promoted.mReferences.push_back(xeddefen);
-        xeddefen.mKey = key(0x045d1e);
-        xeddefen.mBase = key(0x079aa9);
-        xeddefen.mInventory.clear();
-        promoted.mReferences.push_back(xeddefen);
-
-        auto current = promoted;
-        current.mVersion = ESM4::CurrentRuntimeStateVersion;
-        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, current);
-        EXPECT_TRUE(current.mReferences[2].mInventory.empty());
-        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, promoted);
-        EXPECT_TRUE(promoted.mReferences[0].mInventory.empty());
-        ASSERT_EQ(promoted.mReferences[2].mInventory.size(), 1u);
-        EXPECT_EQ(promoted.mReferences[2].mInventory[0].mBase, key(0x902));
-        EXPECT_TRUE(promoted.mReferences[3].mInventory.empty());
-        ASSERT_EQ(promoted.mReferences[4].mInventory.size(), 1u);
-        EXPECT_EQ(promoted.mReferences[4].mInventory[0].mBase, key(0x901));
-        ASSERT_EQ(promoted.mReferences[5].mInventory.size(), 1u);
-        EXPECT_EQ(promoted.mReferences[5].mInventory[0].mBase, key(0x902));
-
-        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, state);
-        EXPECT_TRUE(state.mReferences[1].mInventory.empty());
-        const auto& recovered = state.mReferences[0].mInventory;
-        ASSERT_EQ(recovered.size(), 1u);
-        EXPECT_EQ(recovered[0].mBase, key(0x902));
-        EXPECT_EQ(recovered[0].mCondition, 50);
-        EXPECT_EQ(recovered[0].mEquippedSlots, ESM4::Armor::TES4_UpperBody);
-        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, state);
-        EXPECT_EQ(recovered.size(), 1u);
-
-        auto prison = modern;
-        auto commander = npc;
-        commander.mId = {0x016b8e, 0};
-        commander.mInventory = {{0x017d2f, 1}, {0x900, 1}};
-        store.getWritable<ESM4::Npc>().insertStatic(commander, key(0x016b8e));
-        auto& captive = prison.mReferences.emplace_back();
-        captive.mKey = key(0x016b8f);
-        captive.mBase = key(0x016b8e);
-        captive.mCell = key(0x010358);
-        captive.mInventory.push_back({key(0x017d2f), 1});
-        auto& rescue = prison.mQuests.emplace_back();
-        rescue.mQuest = key(0x01354b);
-        rescue.mStage = 25;
-        for (int scenario = 0; scenario < 3; ++scenario)
+        Misc::Rng::Generator random;
+        for (int level : { 1, 5 })
         {
-            auto other = prison;
-            if (scenario == 0)
-                other.mQuests.back().mStage = 35;
-            else if (scenario == 1)
-                other.mReferences.back().mInventory.push_back({key(0x901), 1});
-            else
-                other.mNativeActorLife.push_back({captive.mKey, captive.mBase, ESM4::ActorLifePhase::Dead});
-            const auto expected = other.mReferences;
-            MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, other);
-            EXPECT_EQ(other.mReferences, expected);
+            const auto items = MWWorld::expandOblivionLevelledItems(store, npc.mInventory, level, random);
+            ASSERT_EQ(items.size(), 1u);
+            EXPECT_EQ(items.front().item, level == 5 ? 0x902u : 0x901u);
+            EXPECT_EQ(items.front().count, 1);
         }
-        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, prison);
-        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, prison);
-        ASSERT_EQ(captive.mInventory.size(), 2u);
-        EXPECT_EQ(captive.mInventory.front().mBase, key(0x017d2f));
-        EXPECT_EQ(captive.mInventory.back().mBase, key(0x902));
-        EXPECT_EQ(captive.mInventory.back().mEquippedSlots, ESM4::Armor::TES4_UpperBody);
-
-        // A rewritten pre-battle save can still carry only direct stock for both courts.
-        npc.mInventory.push_back({0x901, 1});
-        auto palace = modern;
-        auto& battle = palace.mQuests.emplace_back();
-        battle.mQuest = key(0x015641);
-        battle.mStage = 9;
-        for (std::uint32_t id : {0x01a790u, 0x01a78eu})
-        {
-            npc.mId = {id, 0};
-            store.getWritable<ESM4::Npc>().insertStatic(npc, key(id));
-            auto& actor = palace.mReferences.emplace_back();
-            actor.mKey = key(id + 1);
-            actor.mBase = key(id);
-            actor.mInventory.push_back({key(0x901), 1});
-        }
-        auto duringBattle = palace;
-        duringBattle.mQuests[0].mStage = 10;
-        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, duringBattle);
-        EXPECT_EQ(duringBattle.mReferences, palace.mReferences);
-
-        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, palace);
-        for (const auto& actor : std::span(palace.mReferences).subspan(2))
-        {
-            ASSERT_EQ(actor.mInventory.size(), 2u);
-            EXPECT_EQ(actor.mInventory[0].mBase, key(0x901));
-            EXPECT_EQ(actor.mInventory[1].mBase, key(0x902));
-            EXPECT_EQ(actor.mInventory[1].mEquippedSlots, ESM4::Armor::TES4_UpperBody);
-        }
-        const auto restored = palace.mReferences;
-        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, palace);
-        EXPECT_EQ(palace.mReferences, restored);
-
-        ESM4::Armor helmet{};
-        helmet.mId = {0x903, 0};
-        helmet.mArmorFlags = ESM4::Armor::TES4_Hair;
-        helmet.mData.health = 40;
-        store.getWritable<ESM4::Armor>().insertStatic(helmet, key(0x903));
-        ESM4::Ammunition arrow{};
-        arrow.mId = {0x904, 0};
-        store.getWritable<ESM4::Ammunition>().insertStatic(arrow, key(0x904));
-        ESM4::LevelledItem quiver{};
-        quiver.mId = {0x905, 0};
-        quiver.mLvlObject = {{1, 0, 0x904, 4, 0}};
-        store.getWritable<ESM4::LevelledItem>().insertStatic(quiver, key(0x905));
-        npc.mId = {0x07e20d, 0};
-        npc.mInventory = {{0x900, 1}, {0x903, 1}, {0x904, 1}, {0x905, 1}};
-        store.getWritable<ESM4::Npc>().insertStatic(npc, key(0x07e20d));
-
-        auto dungeon = modern;
-        auto& ritual = dungeon.mQuests.emplace_back();
-        ritual.mQuest = key(0x0135ec);
-        ritual.mStage = 28;
-        ESM4::RuntimeReferenceState seducer;
-        seducer.mKey = key(0x07e210);
-        seducer.mBase = key(0x07e20d);
-        seducer.mInventory.push_back({key(0x903), 1});
-        seducer.mInventory.back().mEquippedSlots = ESM4::Armor::TES4_Hair;
-        seducer.mInventory.push_back({key(0x904), 1});
-        dungeon.mReferences.push_back(seducer);
-        seducer.mKey = key(0x07e225);
-        dungeon.mReferences.push_back(seducer);
-        dungeon.mNativeActorLife.push_back({seducer.mKey, seducer.mBase, ESM4::ActorLifePhase::Dead});
-        seducer.mKey = key(0x07e20b);
-        seducer.mInventory.push_back({key(0x902), 1});
-        dungeon.mReferences.push_back(seducer);
-
-        auto completed = dungeon;
-        completed.mQuests.back().mStage = 200;
-        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, completed);
-        EXPECT_EQ(completed.mReferences, dungeon.mReferences);
-
-        const auto beforeRepair = dungeon.mReferences;
-        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, dungeon);
-        const auto& repaired = dungeon.mReferences[2].mInventory;
-        ASSERT_EQ(repaired.size(), 3u);
-        EXPECT_EQ(repaired[0], beforeRepair[2].mInventory[0]);
-        EXPECT_EQ(repaired[1].mBase, key(0x904));
-        EXPECT_EQ(repaired[1].mCount, 5);
-        EXPECT_EQ(repaired[2].mBase, key(0x902));
-        EXPECT_EQ(repaired[2].mEquippedSlots, ESM4::Armor::TES4_UpperBody);
-        EXPECT_EQ(dungeon.mReferences[3], beforeRepair[3]);
-        EXPECT_EQ(dungeon.mReferences[4], beforeRepair[4]);
-        const auto repairedDungeon = dungeon.mReferences;
-        MWWorld::restoreLegacyOblivionLevelledEquipment(store, resolver, dungeon);
-        EXPECT_EQ(dungeon.mReferences, repairedDungeon);
     }
 
     TEST(OblivionProfileServicesTest, NativeMerchantServicesHonorArmorFlag)

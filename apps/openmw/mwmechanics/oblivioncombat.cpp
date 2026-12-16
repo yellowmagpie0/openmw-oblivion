@@ -470,7 +470,7 @@ namespace MWMechanics
                         ? ESM4::composeActorValue(values.mValues[8], values.mOwner, values.mProcess)
                         : nonPlayerFloat(values, 8, base);
                 };
-                const bool preserveLife = !dead && effect.mSpell == MWWorld::sXeddefenEmbrace && av == 8
+                const bool preserveLife = !dead && av == 8
                     && health() >= 1.f;
                 values.mValues[av] = ESM4::changeActorValueModifier(values.mValues[av], values.mOwner, av,
                     ESM4::ActorValueModifier::Maximum, -effect.mMagnitude);
@@ -4601,12 +4601,7 @@ namespace MWMechanics
         if ((!oldValues || activate) && !values.mLeveledContactSpells && actor.getType() == ESM::REC_CREA4)
         {
             const auto sources = MWWorld::resolveOblivionCreatureContactSpellSources(store, baseKey);
-            // Older runtimes rejected both multi-child lists and creatures with Baliwog Water Healing.
-            // Initialize that missing selection once when an existing actor returns.
-            if (sources && !sources->empty() && (!oldValues
-                    || MWWorld::hasOblivionBaliwogWaterHealing(store, *actor.get<ESM4::Creature>()->mBase)
-                    || std::any_of(sources->begin(), sources->end(),
-                        [](const auto& source) { return source.mList->mEntries.size() > 1; })))
+            if (sources && !sources->empty() && !oldValues)
             {
                 values.mLeveledContactSpells.emplace();
                 std::array<std::int32_t, 6> skills;
@@ -6349,7 +6344,7 @@ namespace MWMechanics
                 else if (!dead)
                 {
                     const auto step = it->mActorValue == 8
-                        ? ESM4::advanceIngredientHealthRestoration(it->mElapsed, duration)
+                        ? ESM4::advanceIngredientHealthRestoration(it->mElapsed, duration, {it->mMagnitude, it->mDuration})
                         : ESM4::advanceIngredientFatigue(it->mElapsed, duration, {it->mMagnitude, it->mDuration});
                     it->mElapsed = step.mElapsed;
                     values.mValues[it->mActorValue] = ESM4::changeActorValueModifier(
@@ -6370,7 +6365,7 @@ namespace MWMechanics
             for (auto it = values.mScrollChameleon.begin(); it != values.mScrollChameleon.end(); )
             {
                 const auto step = dead ? ESM4::ScrollChameleonStep{it->mElapsed, true}
-                    : ESM4::advanceScrollChameleon(it->mElapsed, duration);
+                    : ESM4::advanceScrollChameleon(it->mElapsed, duration, it->mDuration);
                 if (!step.mExpired) { it->mElapsed = step.mElapsed; ++it; continue; }
                 values.mValues[46] = ESM4::changeActorValueModifier(values.mValues[46], values.mOwner, 46,
                     ESM4::ActorValueModifier::Maximum, -it->mMagnitude);
@@ -6603,7 +6598,7 @@ namespace MWMechanics
             if (enchantmentId.isZeroOrUnset())
                 continue;
             const auto* enchantment = store.get<ESM4::Enchantment>().search(enchantmentId);
-            if (!enchantment || !enchantment->mData || enchantment->mData->mType != 3)
+            if (!enchantment || !enchantment->mData || static_cast<MWWorld::OblivionEnchantmentType>(enchantment->mData->mType) != MWWorld::OblivionEnchantmentType::Apparel)
                 continue;
             for (const auto& effect : enchantment->mEffects)
             {

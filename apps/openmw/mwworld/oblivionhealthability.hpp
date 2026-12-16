@@ -31,7 +31,6 @@ namespace MWWorld
     std::span<const ESM::FormId> oblivionActorBaseSpells(const ESMStore& store, const ESM::FormKey& base);
     std::optional<ESM::FormKey> resolveOblivionWaterHealingScript(const ESMStore& store, const ESM4::Spell& spell);
 
-    bool hasOblivionBaliwogWaterHealing(const ESMStore& store, const ESM4::Creature& creature);
 
     struct OblivionMagicWeaknessAbility
     {

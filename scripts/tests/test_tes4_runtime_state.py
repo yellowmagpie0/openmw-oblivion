@@ -680,7 +680,12 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         self.assertEqual(state_io.encode_payload(loaded), wire)
         self.assertEqual(next(a for a in loaded["native_actor_values"] if a["owner"] == 0)
                          ["ingredient_restoration"], [restore, drain])
-        for change in ({"elapsed": 3}, {"duration": 1}, {"actor_value": 10}, {"magnitude": 2}):
+        restore.update(magnitude=3, duration=6, elapsed=4.5)
+        loaded = state_io.decode_payload(state_io.encode_payload(state))
+        self.assertEqual(next(a for a in loaded["native_actor_values"] if a["owner"] == 0)
+                         ["ingredient_restoration"][0], restore)
+        restore.update(magnitude=1, duration=3, elapsed=.5)
+        for change in ({"elapsed": 3}, {"duration": 1}, {"actor_value": 10}, {"magnitude": 4}):
             bad = copy.deepcopy(state)
             next(a for a in bad["native_actor_values"] if a["owner"] == 0)["ingredient_restoration"][0].update(change)
             with self.assertRaises(state_io.RuntimeStateError):
@@ -703,7 +708,7 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         self.assertEqual(state_io.encode_payload(loaded), wire)
         self.assertEqual(player(loaded)["scroll_chameleon"], [effect])
         for change in ({"elapsed": 30.}, {"elapsed": -1.}, {"elapsed": math.nan},
-                       {"magnitude": 24.}, {"scroll": "dynamic:item:0000000000000001"}):
+                       {"magnitude": 0.}, {"scroll": "dynamic:item:0000000000000001"}):
             bad = copy.deepcopy(state)
             player(bad)["scroll_chameleon"][0].update(change)
             with self.assertRaises(state_io.RuntimeStateError): state_io.encode_payload(bad)
@@ -754,6 +759,8 @@ class Tes4RuntimeStateTests(unittest.TestCase):
                         if a["actor"] == actor["actor"])
         self.assertEqual(restored["fortify_effects"], [effect])
         actor["fortify_effects"] = [dict(effect, spell="content:oblivion.esm:177204")]
+        state_io.encode_payload(state)
+        actor["fortify_effects"][0]["actor_value"] = 9
         with self.assertRaises(state_io.RuntimeStateError):
             state_io.encode_payload(state)
 
@@ -2109,6 +2116,13 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         script["timed_effect"]["source"] = "content:oblivion.esm:07ff2b"
         self.assertEqual(state_io.decode_payload(state_io.encode_payload(state))["script_instances"], [script])
 
+        state["schema_version"] = 132
+        script["timed_effect"]["caster"] = state["player"]["reference"]
+        self.assertEqual(state_io.decode_payload(state_io.encode_payload(state))["script_instances"], [script])
+        script["timed_effect"]["caster"] = "content:other.esp:000123"
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+
     def test_inventory_rejects_conflicts_duplicate_hotkeys_and_bad_metadata(self) -> None:
         for field, value, message in (
             ("charge", float("nan"), "metadata"),
@@ -3100,6 +3114,8 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         with self.assertRaises(state_io.RuntimeStateError):
             state_io.encode_payload(dict(state, schema_version=120))
         actor["frost_shell"] = dict(effect, remaining=31)
+        state_io.encode_payload(state)
+        actor["frost_shell"]["remaining"] = 0
         with self.assertRaises(state_io.RuntimeStateError):
             state_io.encode_payload(state)
         del actor["frost_shell"]
@@ -5587,6 +5603,22 @@ class MagicProjectile88Tests(unittest.TestCase):
             'maximum_distance': 10000., 'model': 'MagicEffects/shockbolt.nif'}]
         return state
 
+    def test_marker_recipient_and_scroll_flight(self):
+        state = self.make_state()
+        state["schema_version"] = 132
+        flight = state["native_magic_projectiles"][0]
+        for code in (b"FOSP", b"FRDG"):
+            flight["effect_code"] = int.from_bytes(code, "little")
+            self.assertEqual(state_io.decode_payload(state_io.encode_payload(state))["native_magic_projectiles"], [flight])
+        marker = "content:example.esp:000909"
+        state["references"].append(dict(key=marker, base="content:example.esp:000910", cell=state["player"]["cell"],
+            enabled=True, deleted=False, position=[0.] * 6, lock_level=0, owner=None, inventory=[], custom_state={}))
+        flight.update(caster=marker, target=state["player"]["reference"], effect_code=int.from_bytes(b"SHDG", "little"))
+        self.assertEqual(state_io.decode_payload(state_io.encode_payload(state))["native_magic_projectiles"], [flight])
+        flight["target"] = marker
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+
     def test_charm_projectile_keeps_effect_identity_and_exact_wire_roundtrip(self):
         state = self.make_state()
         projectile = state['native_magic_projectiles'][0]
@@ -5618,6 +5650,8 @@ class MagicProjectile88Tests(unittest.TestCase):
         decoded = state_io.decode_payload(state_io.encode_payload(state))
         self.assertEqual(decoded['native_magic_projectiles'], state['native_magic_projectiles'])
         projectile['source'] = 'content:oblivion.esm:070483'
+        state_io.encode_payload(state)
+        projectile["magnitude"] = 1.
         with self.assertRaises(state_io.RuntimeStateError):
             state_io.encode_payload(state)
 
