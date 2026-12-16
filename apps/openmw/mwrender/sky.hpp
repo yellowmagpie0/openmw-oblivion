@@ -115,6 +115,8 @@ namespace MWRender
 
         void createRain();
         void destroyRain();
+        const SkyTextures* moonTextures() const;
+        void createCelestialBodies();
         void createNightSky();
         void createSun();
         void switchUnderwaterRain();

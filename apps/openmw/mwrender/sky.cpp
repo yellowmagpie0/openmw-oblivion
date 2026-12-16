@@ -327,14 +327,36 @@ namespace MWRender
         mPrecipitationOccluder = std::make_unique<PrecipitationOccluder>(mSkyRootNode, parentNode, rootNode, camera);
     }
 
+    const SkyTextures* SkyManager::moonTextures() const
+    {
+        if (!mRules.mLayeredSky)
+            return nullptr;
+        const VFS::Path::Normalized full(std::string(mRules.mLayeredSky->mMoonPrefix) + "masser_full.dds");
+        return mRules.useSkyTexture(mSceneManager->getVFS()->exists(full)) ? mRules.mLayeredSky : nullptr;
+    }
+
+    void SkyManager::createCelestialBodies()
+    {
+        createNightSky();
+        const auto* textures = moonTextures();
+        createSun();
+        mMasser = std::make_unique<Moon>(
+            mEarlyRenderBinRoot, *mSceneManager, Fallback::Map::getFloat("Moons_Masser_Size") / 125,
+            Moon::Type_Masser, textures);
+        mSecunda = std::make_unique<Moon>(mEarlyRenderBinRoot, *mSceneManager,
+            Fallback::Map::getFloat("Moons_Secunda_Size") / 125, Moon::Type_Secunda, textures);
+        mMasser->setVisible(mNativeMasser);
+        mSecunda->setVisible(mNativeSecunda);
+    }
+
     void SkyManager::createSun()
     {
         auto sun = mNativeSunTexture;
         auto glare = mNativeGlareTexture;
         if (mRules.mLayeredSky)
         {
-            if (sun.empty()) sun = VFS::Path::Normalized("textures/sky/sun.dds");
-            if (glare.empty()) glare = VFS::Path::Normalized("textures/sky/sunglare.dds");
+            if (sun.empty()) sun = VFS::Path::Normalized(mRules.mLayeredSky->mSun);
+            if (glare.empty()) glare = VFS::Path::Normalized(mRules.mLayeredSky->mGlare);
         }
         mSun = std::make_unique<Sun>(mEarlyRenderBinRoot, *mSceneManager, sun, glare);
         mSun->setSunglare(mSunglareEnabled);
@@ -359,18 +381,7 @@ namespace MWRender
         mAtmosphereNightNode->setNodeMask(0);
         mEarlyRenderBinRoot->addChild(mAtmosphereNightNode);
 
-        createNightSky();
-
-        constexpr VFS::Path::NormalizedView nativeMoon("textures/sky/masser_full.dds");
-        const bool nativeAssets = mRules.useSkyTexture(mSceneManager->getVFS()->exists(nativeMoon));
-        createSun();
-        mMasser = std::make_unique<Moon>(
-            mEarlyRenderBinRoot, *mSceneManager, Fallback::Map::getFloat("Moons_Masser_Size") / 125,
-            Moon::Type_Masser, nativeAssets);
-        mSecunda = std::make_unique<Moon>(mEarlyRenderBinRoot, *mSceneManager,
-            Fallback::Map::getFloat("Moons_Secunda_Size") / 125, Moon::Type_Secunda, nativeAssets);
-        mMasser->setVisible(mNativeMasser);
-        mSecunda->setVisible(mNativeSecunda);
+        createCelestialBodies();
 
         mCloudNode = new osg::Group;
         if (layeredSky)
@@ -460,10 +471,9 @@ namespace MWRender
 
         osg::ref_ptr<osg::StateSet> stateset = mRainParticleSystem->getOrCreateStateSet();
 
-        constexpr VFS::Path::NormalizedView nativeRaindrop("textures/sky/raindrop.dds");
-        const VFS::Path::Normalized raindropImage(mRules.useSkyTexture(mSceneManager->getVFS()->exists(nativeRaindrop))
-                ? "textures/sky/raindrop.dds"
-                : "textures/tx_raindrop_01.dds");
+        VFS::Path::Normalized raindropImage("textures/tx_raindrop_01.dds");
+        if (mRules.mLayeredSky && mSceneManager->getVFS()->exists(VFS::Path::Normalized(mRules.mLayeredSky->mRaindrop)))
+            raindropImage = VFS::Path::Normalized(mRules.mLayeredSky->mRaindrop);
         osg::ref_ptr<osg::Texture2D> raindropTex
             = new osg::Texture2D(mSceneManager->getImageManager()->getImage(raindropImage));
         raindropTex->setWrap(osg::Texture::WRAP_S, osg::Texture::CLAMP_TO_EDGE);
@@ -925,18 +935,7 @@ namespace MWRender
             return;
 
         mAtmosphereNightNode->removeChildren(0, mAtmosphereNightNode->getNumChildren());
-        createNightSky();
-
-        constexpr VFS::Path::NormalizedView nativeMoon("textures/sky/masser_full.dds");
-        const bool nativeAssets = mRules.useSkyTexture(mSceneManager->getVFS()->exists(nativeMoon));
-        createSun();
-        mMasser = std::make_unique<Moon>(
-            mEarlyRenderBinRoot, *mSceneManager, Fallback::Map::getFloat("Moons_Masser_Size") / 125,
-            Moon::Type_Masser, nativeAssets);
-        mSecunda = std::make_unique<Moon>(mEarlyRenderBinRoot, *mSceneManager,
-            Fallback::Map::getFloat("Moons_Secunda_Size") / 125, Moon::Type_Secunda, nativeAssets);
-        mMasser->setVisible(mNativeMasser);
-        mSecunda->setVisible(mNativeSecunda);
+        createCelestialBodies();
     }
 
     float SkyManager::getBaseWindSpeed() const
@@ -1024,17 +1023,16 @@ namespace MWRender
         models.push_back(Settings::models().mWeathersnow);
         models.push_back(Settings::models().mWeatherblizzard);
 
-        constexpr VFS::Path::NormalizedView nativeMoon("textures/sky/masser_full.dds");
-        if (mRules.useSkyTexture(mSceneManager->getVFS()->exists(nativeMoon)))
+        if (const auto* sky = moonTextures())
         {
             for (const char* moon : { "masser", "secunda" })
                 for (const char* phase : { "new", "one_wax", "half_wax", "three_wax", "one_wan", "half_wan",
                          "three_wan", "full" })
-                    textures.emplace_back("textures/sky/" + std::string(moon) + '_' + phase + ".dds");
-            textures.emplace_back("textures/sky/moonshadow.dds");
-            textures.emplace_back("textures/sky/sun.dds");
-            textures.emplace_back("textures/sky/sunglare.dds");
-            textures.emplace_back("textures/sky/raindrop.dds");
+                    textures.emplace_back(std::string(sky->mMoonPrefix) + moon + '_' + phase + ".dds");
+            textures.emplace_back(sky->mMoonShadow);
+            textures.emplace_back(sky->mSun);
+            textures.emplace_back(sky->mGlare);
+            textures.emplace_back(sky->mRaindrop);
             return;
         }
 

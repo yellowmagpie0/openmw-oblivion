@@ -97,7 +97,9 @@ namespace MWWorld
         setup.mRenderRules.mSkipMissingPreloads = true;
         setup.mRenderRules.mExcludeUpdateOnlyNodes = true;
         setup.mRenderRules.mGrassSampler = &MWRender::grassSampler();
-        setup.mRenderRules.mLayeredSky = true;
+        static constexpr MWRender::SkyTextures sky{ "textures/sky/", "textures/sky/moonshadow.dds",
+            "textures/sky/sun.dds", "textures/sky/sunglare.dds", "textures/sky/raindrop.dds" };
+        setup.mRenderRules.mLayeredSky = &sky;
         // Oblivion.ini uses quadratic falloff for both interior and exterior lights.
         setup.mRenderRules.mQuadraticFalloff = 16.f;
         setup.mRenderRules.mUseHdrLighting = true;

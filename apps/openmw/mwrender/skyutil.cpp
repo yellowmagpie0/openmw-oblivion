@@ -1,4 +1,5 @@
 #include "skyutil.hpp"
+#include "renderrules.hpp"
 
 #include <array>
 #include <cmath>
@@ -893,10 +894,10 @@ namespace MWRender
     }
 
     Moon::Moon(osg::Group* parentNode, Resource::SceneManager& sceneManager, float scaleFactor, Type type,
-        bool nativeAssets)
+        const SkyTextures* textures)
         : CelestialBody(parentNode, scaleFactor, 2)
         , mType(type)
-        , mNativeAssets(nativeAssets)
+        , mTextures(textures)
         , mPhase(MoonState::Phase::Unspecified)
         , mUpdater(new MoonUpdater(*sceneManager.getImageManager()))
     {
@@ -959,7 +960,7 @@ namespace MWRender
 
         mPhase = phase;
 
-        std::string textureName = mNativeAssets ? "textures/sky/" : "textures/tx_";
+        std::string textureName(mTextures ? mTextures->mMoonPrefix : "textures/tx_");
 
         if (mType == Moon::Type_Secunda)
             textureName += "secunda_";
@@ -1000,9 +1001,9 @@ namespace MWRender
 
         const VFS::Path::Normalized texturePath(std::move(textureName));
 
-        if (mNativeAssets)
+        if (mTextures)
         {
-            constexpr VFS::Path::NormalizedView shadow("textures/sky/moonshadow.dds");
+            const VFS::Path::Normalized shadow(mTextures->mMoonShadow);
             mUpdater->setTextures(texturePath, shadow);
         }
         else if (mType == Moon::Type_Secunda)

@@ -23,6 +23,7 @@ namespace Resource
 
 namespace MWRender
 {
+    struct SkyTextures;
     struct MoonUpdater;
     class SunUpdater;
     class SunFlashCallback;
@@ -334,7 +335,7 @@ namespace MWRender
         };
 
         Moon(osg::Group* parentNode, Resource::SceneManager& sceneManager, float scaleFactor, Type type,
-            bool nativeAssets = false);
+            const SkyTextures* textures = nullptr);
 
         ~Moon();
 
@@ -347,7 +348,7 @@ namespace MWRender
 
     private:
         Type mType;
-        bool mNativeAssets;
+        const SkyTextures* mTextures;
         MoonState::Phase mPhase;
         osg::ref_ptr<MoonUpdater> mUpdater;
 
