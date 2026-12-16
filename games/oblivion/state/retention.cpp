@@ -24,7 +24,7 @@ namespace MWWorld
         decltype(World::mOblivionGetUpLoads) mOblivionGetUpLoads{};
         decltype(World::mOblivionIdleResourceCache) mOblivionIdleResourceCache{};
         decltype(World::mSharedDefinitionsPrepared) mSharedDefinitionsPrepared{};
-        decltype(World::mOblivionClearGeneration) mOblivionClearGeneration{};
+        decltype(World::mClearGeneration) mClearGeneration{};
         decltype(World::mNextOblivionDynamicSerial) mNextOblivionDynamicSerial{};
         decltype(World::mOblivionDynamicReferenceIdentity) mOblivionDynamicReferenceIdentity{};
         decltype(World::mOblivionCombat) mOblivionCombat{};
@@ -53,7 +53,7 @@ namespace MWWorld
             : mPathgrids(world.mStore.getOblivionPathgridService())
         {
             mGlobals.fill(world.mStore);
-            mOblivionClearGeneration = world.mOblivionClearGeneration;
+            mClearGeneration = world.mClearGeneration;
             mSky = true;
             mScriptsEnabled = true;
             mDiscardMovements = true;
@@ -92,8 +92,8 @@ namespace MWWorld
         swap(mOblivionIdleResourceCache, data.mOblivionIdleResourceCache);
         static_assert(std::is_nothrow_swappable_v<decltype(mSharedDefinitionsPrepared)>);
         swap(mSharedDefinitionsPrepared, data.mSharedDefinitionsPrepared);
-        static_assert(std::is_nothrow_swappable_v<decltype(mOblivionClearGeneration)>);
-        swap(mOblivionClearGeneration, data.mOblivionClearGeneration);
+        static_assert(std::is_nothrow_swappable_v<decltype(mClearGeneration)>);
+        swap(mClearGeneration, data.mClearGeneration);
         static_assert(std::is_nothrow_swappable_v<decltype(mNextOblivionDynamicSerial)>);
         swap(mNextOblivionDynamicSerial, data.mNextOblivionDynamicSerial);
         static_assert(std::is_nothrow_swappable_v<decltype(mOblivionDynamicReferenceIdentity)>);

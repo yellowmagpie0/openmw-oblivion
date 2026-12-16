@@ -1,17 +1,23 @@
 #include "start.hpp"
-#include <apps/openmw/mwworld/contentsetup.hpp>
-#include <apps/openmw/mwworld/scene.hpp>
-#include <apps/openmw/mwworld/cellstore.hpp>
-#include <components/debug/debuglog.hpp>
-#include <apps/openmw/mwworld/worldimp.hpp>
-#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
-#include <apps/openmw/mwworld/oblivionscriptmanager.hpp>
+
 #include <apps/openmw/mwmechanics/oblivionai.hpp>
 #include <apps/openmw/mwmechanics/oblivioncombat.hpp>
+#include <apps/openmw/mwworld/cellstore.hpp>
+#include <apps/openmw/mwworld/contentsetup.hpp>
+#include <apps/openmw/mwworld/equipmentnotifications.hpp>
+#include <apps/openmw/mwworld/oblivioncombatmagic.hpp>
+#include <apps/openmw/mwworld/oblivionprofileservices.hpp>
+#include <apps/openmw/mwworld/oblivionscriptmanager.hpp>
+#include <apps/openmw/mwworld/restorebindings.hpp>
+#include <apps/openmw/mwworld/scene.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
 
+#include <components/debug/debuglog.hpp>
 #include <components/esm/formkey.hpp>
 #include <components/esm4/observation.hpp>
+#include <components/esm4/pathgriddata.hpp>
 #include <components/esm4/physicalblendsettings.hpp>
+#include <components/esm4/runtimestate.hpp>
 #include <components/files/collections.hpp>
 #include <components/files/conversion.hpp>
 #include <components/files/hash.hpp>
@@ -53,6 +59,47 @@ namespace MWWorld
             world.mOblivionCombat = std::make_unique<MWMechanics::OblivionCombatService>();
             world.mOblivionObservation = ESM4::ObservationStream::fromEnvironment();
             world.mOblivionScriptManager = std::make_unique<OblivionScriptManager>(world, world.mStore, world.mContentFiles);
+        };
+        setup.mAfterGlobals = &synchronizeOblivionCalendarGlobals;
+        setup.mPrepareClear = [](World& world) -> std::unique_ptr<PreparedClear> {
+            // Static graph registrations outlive the game. Stage their initial
+            // overlay before invalidating references or touching the old scene.
+            struct Reset final : PreparedClear
+            {
+                ESM4::PathgridService::PreparedOverlayRestore mPathgrids;
+
+                explicit Reset(World& owner)
+                    : mPathgrids(owner.mStore.getOblivionPathgridService().prepareOverlayRestore({}))
+                {
+                }
+
+                void commit(World& owner) override
+                {
+                    owner.mSnapshots.mActive.reset();
+                    owner.mOblivionReferenceEffects.reset();
+                    owner.mOblivionLooseWeaponStates.reset();
+                    owner.mOblivionAnimatedReferenceStates.reset();
+                    owner.mOblivionFurnitureResources.reset();
+                    owner.mOblivionGetUpResources.reset();
+                    owner.mOblivionGetUpLoads.reset();
+                    owner.mOblivionIdleResourceCache.reset();
+                    owner.mSnapshots.mPending.reset();
+                    owner.mSnapshots.mPrepared.reset();
+                    mPathgrids.commit();
+                    if (owner.mOblivionCombat)
+                        owner.mOblivionCombat->clear();
+                    if (owner.mOblivionAi)
+                        owner.mOblivionAi->clear();
+                    owner.mNextOblivionDynamicSerial = 1;
+                    owner.mLastOblivionScriptSeconds = 0;
+                    if (owner.mOblivionScriptManager)
+                        owner.mOblivionScriptManager->clear();
+                }
+            };
+            auto reset = std::make_unique<Reset>(world);
+            world.mOblivionEquipmentNotifications.reset();
+            world.mOblivionDynamicReferenceIdentity.reset();
+            return reset;
         };
         setup.mNewGame.mBegin = [](World& world, bool bypass) {
             if (world.mOblivionCombat)

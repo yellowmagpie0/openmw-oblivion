@@ -1,6 +1,7 @@
 #pragma once
 
 #include <components/esm/gameprofile.hpp>
+#include <memory>
 #include <string_view>
 
 namespace Files { class Collections; }
@@ -9,6 +10,16 @@ namespace MWWorld
 {
     class World;
     class ESMStore;
+
+    class Globals;
+
+    // Prepared before shared teardown. The owner can release a staged reset
+    // without publishing it if any earlier operation fails.
+    struct PreparedClear
+    {
+        virtual ~PreparedClear() = default;
+        virtual void commit(World& world) = 0;
+    };
 
     struct NewGameRules
     {
@@ -20,11 +31,13 @@ namespace MWWorld
         std::string_view mIntro;
     };
 
-    // Invoked only by loadData, on its loading thread. Services that depend on
-    // validated definitions must wait until after the player record is moved.
+    // Load stages run on the loading thread. Keep the session's new-game,
+    // global initialization and reset policies for the lifetime of the world.
     struct ContentSetup
     {
         NewGameRules mNewGame;
+        void (*mAfterGlobals)(Globals&) = nullptr;
+        std::unique_ptr<PreparedClear> (*mPrepareClear)(World&) = nullptr;
         ESM::GameProfile mProfile = ESM::GameProfile::Morrowind;
         void (*mBegin)(World&) = nullptr;
         void (*mAfterContent)(World&, const Files::Collections&) = nullptr;

@@ -269,18 +269,18 @@ namespace MWWorld
         const auto position = ptr.getRefData().getPosition();
         const float scale = ptr.getCellRef().getScale();
         const std::weak_ptr<const char> identity = mOblivionRestoreIdentity;
-        const auto generation = mOblivionClearGeneration;
+        const auto generation = mClearGeneration;
         const auto revision = mWorldModel.getPtrRegistryRevision();
         const auto number = ptr.getCellRef().getRefNum();
         const auto referenceValid = [this, identity, generation, number, key, ptr] {
-            if (identity.expired() || mOblivionClearGeneration != generation) return false;
+            if (identity.expired() || mClearGeneration != generation) return false;
             const auto current = mWorldModel.getPtr(number);
             return !current.isEmpty() && current == ptr && current.getCellRef().getFormKey() == key;
         };
         const auto current = [&] {
             // Check World/cache/registry ownership before touching a borrowed
             // reference that a scene callback might have retired.
-            return !identity.expired() && mOblivionClearGeneration == generation
+            return !identity.expired() && mClearGeneration == generation
                 && mOblivionLooseWeaponStates == retained && mPhysics.get() == &physics
                 && mWorldModel.getPtrRegistryRevision() == revision
                 && referenceValid()

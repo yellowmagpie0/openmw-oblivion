@@ -233,7 +233,7 @@ namespace MWWorld
         Misc::Rng::Generator mPrng;
         WorldModel mWorldModel;
         std::vector<int> mESMVersions; // the versions of esm files
-        NewGameRules mNewGameRules;
+        ContentSetup mContentSetup;
         ESM::GameProfile mRequestedGameProfile;
         ESM::GameProfile mGameProfile = ESM::GameProfile::Auto;
         struct PreparedOblivionServices;
@@ -304,7 +304,7 @@ namespace MWWorld
         static void discardDisabledNativeCombatTargets(ESM4::RuntimeState& state);
         bool mSharedDefinitionsPrepared = false;
         std::shared_ptr<const char> mOblivionRestoreIdentity = std::make_shared<const char>();
-        std::uint64_t mOblivionClearGeneration = 0;
+        std::uint64_t mClearGeneration = 0;
         void validateOblivionSaveStateImpl(
             const ESM4::RuntimeState& state, PreparedOblivionServices* prepared,
             const ESMStore* incoming = nullptr) const;

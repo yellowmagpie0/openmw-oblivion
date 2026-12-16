@@ -2,6 +2,7 @@
 #define OPENMW_WORLD_RESTOREBINDINGS_H
 
 #include "worldimp.hpp"
+#include <components/esm4/runtimestate.hpp>
 #include "../mwphysics/physicssystem.hpp"
 #include "../mwrender/animation.hpp"
 

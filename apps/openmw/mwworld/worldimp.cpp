@@ -345,7 +345,7 @@ namespace MWWorld
     {
         return mData && !mData->mNode.empty() && !mData->mWorldIdentity.expired()
             && !mData->mQueueIdentity.expired()
-            && mData->mWorld->mOblivionClearGeneration == mData->mClearGeneration
+            && mData->mWorld->mClearGeneration == mData->mClearGeneration
             && mData->mWorld->mOblivionEquipmentNotifications.get() == mData->mQueue;
     }
 
@@ -368,7 +368,7 @@ namespace MWWorld
         data->mQueue = mOblivionEquipmentNotifications.get();
         data->mWorldIdentity = mOblivionRestoreIdentity;
         data->mQueueIdentity = mOblivionEquipmentNotifications->mIdentity;
-        data->mClearGeneration = mOblivionClearGeneration;
+        data->mClearGeneration = mClearGeneration;
         data->mNode.emplace_back(std::move(notification));
         return std::unique_ptr<PreparedOblivionEquipmentNotification>(
             new PreparedOblivionEquipmentNotification(std::move(data)));
@@ -380,10 +380,10 @@ namespace MWWorld
         if (!queue || queue->mDispatching) return true;
         const std::weak_ptr<const char> worldIdentity = mOblivionRestoreIdentity;
         const std::weak_ptr<const char> queueIdentity = queue->mIdentity;
-        const auto generation = mOblivionClearGeneration;
+        const auto generation = mClearGeneration;
         const auto current = [&] {
             return !worldIdentity.expired() && !queueIdentity.expired()
-                && mOblivionClearGeneration == generation && mOblivionEquipmentNotifications.get() == queue;
+                && mClearGeneration == generation && mOblivionEquipmentNotifications.get() == queue;
         };
         struct ResetDispatch
         {
@@ -586,7 +586,7 @@ namespace MWWorld
         loadContentFiles(fileCollections, contentFiles, encoder, listener);
         if (mGameProfile != setup.mProfile)
             throw std::runtime_error("Loaded game profile differs from the selected session");
-        mNewGameRules = setup.mNewGame;
+        mContentSetup = setup;
         if (setup.mAfterContent)
             setup.mAfterContent(*this, fileCollections);
         loadGroundcoverFiles(fileCollections, groundcoverFiles, encoder, listener);
@@ -734,14 +734,15 @@ namespace MWWorld
     {
         mGlobalVariables.fill(mStore);
         mTimeManager->setup(mGlobalVariables);
-        if (mGameProfile == ESM::GameProfile::Oblivion)
-            synchronizeOblivionCalendarGlobals(mGlobalVariables);
+        if (mContentSetup.mAfterGlobals)
+            mContentSetup.mAfterGlobals(mGlobalVariables);
     }
 
     void World::startNewGame(bool bypass)
     {
-        if (mNewGameRules.mBegin)
-            mNewGameRules.mBegin(*this, bypass);
+        const auto& rules = mContentSetup.mNewGame;
+        if (rules.mBegin)
+            rules.mBegin(*this, bypass);
         mGoToJail = false;
         mLevitationEnabled = true;
         mTeleportEnabled = true;
@@ -752,8 +753,8 @@ namespace MWWorld
 
         // Rebuild player
         setupPlayer();
-        if (mNewGameRules.mBeforeRender)
-            mNewGameRules.mBeforeRender(*this);
+        if (rules.mBeforeRender)
+            rules.mBeforeRender(*this);
 
         renderPlayer();
         mRendering->getCamera()->reset();
@@ -775,7 +776,7 @@ namespace MWWorld
 
         if (bypass && !mStartCell.empty())
         {
-            if (!mNewGameRules.mStartAtReference || !mNewGameRules.mStartAtReference(*this, mStartCell))
+            if (!rules.mStartAtReference || !rules.mStartAtReference(*this, mStartCell))
             {
                 ESM::Position pos;
                 ESM::RefId cellId = findExteriorPosition(mStartCell, pos);
@@ -798,8 +799,8 @@ namespace MWWorld
             if (!getPlayerPtr().isInCell())
             {
                 ESM::Position pos;
-                if (mNewGameRules.mDefaultStart)
-                    mNewGameRules.mDefaultStart(*this);
+                if (rules.mDefaultStart)
+                    rules.mDefaultStart(*this);
                 else
                 {
                     const int cellSize = Constants::CellSizeInUnits;
@@ -818,13 +819,13 @@ namespace MWWorld
             }
         }
 
-        if (mNewGameRules.mAfterPlacement)
-            mNewGameRules.mAfterPlacement(*this);
+        if (rules.mAfterPlacement)
+            rules.mAfterPlacement(*this);
 
         if (!bypass)
         {
-            const std::string_view video = mNewGameRules.mIntro.empty()
-                ? Fallback::Map::getString("Movies_New_Game") : mNewGameRules.mIntro;
+            const std::string_view video = rules.mIntro.empty()
+                ? Fallback::Map::getString("Movies_New_Game") : rules.mIntro;
             if (!video.empty())
             {
                 // Make sure that we do not continue to play a Title music after a new game video.
@@ -848,15 +849,7 @@ namespace MWWorld
     {
         if (mRetainedSimulation && !mRetainedSimulation->mDetached)
             throw std::logic_error("Outgoing World simulation is frozen before detachment");
-        // Static graph registrations outlive a game. Prepare their content
-        // defaults before teardown so a new game or a save without T4ST cannot
-        // inherit disabled nodes from the outgoing native world.
-        std::optional<ESM4::PathgridService::PreparedOverlayRestore> preparedPathgrids;
-        if (mGameProfile == ESM::GameProfile::Oblivion)
-            preparedPathgrids.emplace(mStore.getOblivionPathgridService().prepareOverlayRestore({}));
-
-        mOblivionEquipmentNotifications.reset();
-        mOblivionDynamicReferenceIdentity.reset();
+        auto prepared = mContentSetup.mPrepareClear ? mContentSetup.mPrepareClear(*this) : nullptr;
         if (mWeatherManager)
             mWeatherManager->clear();
         if (mRendering)
@@ -885,30 +878,12 @@ namespace MWWorld
         mPlayerTraveling = false;
         mPlayerInJail = false;
         mIdsRebuilt = false;
-        mSnapshots.mActive.reset();
-        mOblivionReferenceEffects.reset();
-        mOblivionLooseWeaponStates.reset();
-        mOblivionAnimatedReferenceStates.reset();
-        mOblivionFurnitureResources.reset();
-        mOblivionGetUpResources.reset();
-        mOblivionGetUpLoads.reset();
-        mOblivionIdleResourceCache.reset();
-        mSnapshots.mPending.reset();
-        mSnapshots.mPrepared.reset();
         mSharedDefinitionsPrepared = false;
-        if (preparedPathgrids)
-            preparedPathgrids->commit();
-        if (mOblivionCombat)
-            mOblivionCombat->clear();
-        if (mOblivionAi)
-            mOblivionAi->clear();
-        mNextOblivionDynamicSerial = 1;
-        mLastOblivionScriptSeconds = 0;
-        if (mOblivionScriptManager)
-            mOblivionScriptManager->clear();
+        if (prepared)
+            prepared->commit(*this);
 
         fillGlobalVariables();
-        ++mOblivionClearGeneration;
+        ++mClearGeneration;
     }
 
     size_t World::countSavedGameRecords() const
@@ -3898,7 +3873,7 @@ namespace MWWorld
             return false;
         const auto& world = *data->mWorld;
         if (data->mIdentity.lock() != world.mOblivionRestoreIdentity
-            || data->mClearGeneration != world.mOblivionClearGeneration
+            || data->mClearGeneration != world.mClearGeneration
             || data->mExpected != world.mOblivionGetUpResources
             || (world.mRetainedSimulation && !world.mRetainedSimulation->mDetached)
             || !data->mState->isValid() || !data->mBinding->isValid()) return false;
@@ -3938,7 +3913,7 @@ namespace MWWorld
             throw std::invalid_argument("GetUp request requires its actor renderer");
         auto data = std::make_unique<PreparedOblivionGetUpIdle::Data>();
         data->mWorld = this; data->mIdentity = mOblivionRestoreIdentity;
-        data->mClearGeneration = mOblivionClearGeneration; data->mActor = actor;
+        data->mClearGeneration = mClearGeneration; data->mActor = actor;
         data->mSelection = prepareOblivionGetUpIdle(actor);
         const auto& selected = data->mSelection;
         if (!selected.mIdle.isNull())
@@ -5144,7 +5119,7 @@ namespace MWWorld
                 [&](const auto& binding) { return !binding.isValid(*mData->mWorld); })
             || (mData->mDrops && !mData->mDrops->isValid())) return false;
         const auto& world = *mData->mWorld;
-        return world.mOblivionClearGeneration == mData->mGeneration
+        return world.mClearGeneration == mData->mGeneration
             && world.mOblivionCombat.get() == mData->mCombat && world.mPlayer.get() == mData->mPlayer
             && world.mPhysics.get() == mData->mPhysics && world.mWorldScene.get() == mData->mScene
             && world.getGodModeState() == mData->mGodMode
@@ -5160,7 +5135,7 @@ namespace MWWorld
     {
         if (!mData || !mData->mCommitted || !mData->mCanContinue || mData->mIdentity.expired()) return nullptr;
         auto& world = *mData->mWorld;
-        if (world.mOblivionClearGeneration != mData->mGeneration
+        if (world.mClearGeneration != mData->mGeneration
             || world.mOblivionCombat.get() != mData->mCombat || world.mPlayer.get() != mData->mPlayer
             || world.mPhysics.get() != mData->mPhysics || world.mWorldScene.get() != mData->mScene)
             return nullptr;
@@ -5203,7 +5178,7 @@ namespace MWWorld
             || !(beforeSpeech ? mData->mContact->preSpeechParalysisAvailable()
                               : mData->mContact->continuationAvailable())) return nullptr;
         auto& world = *mData->mWorld;
-        if (world.mOblivionClearGeneration != mData->mGeneration
+        if (world.mClearGeneration != mData->mGeneration
             || world.mOblivionCombat.get() != mData->mCombat || world.mPlayer.get() != mData->mPlayer
             || world.mPhysics.get() != mData->mPhysics || world.mWorldScene.get() != mData->mScene)
             return nullptr;
@@ -5656,7 +5631,7 @@ namespace MWWorld
         data->mCanContinue = !previous && !blockHit && !attackerRecoil;
         data->mSuppressBlockHit = suppressBlockHit;
         data->mIdentity = mOblivionRestoreIdentity;
-        data->mGeneration = mOblivionClearGeneration;
+        data->mGeneration = mClearGeneration;
         data->mCombat = mOblivionCombat.get();
         data->mPlayer = mPlayer.get();
         data->mPhysics = mPhysics.get();
@@ -5800,13 +5775,13 @@ namespace MWWorld
         const auto attackerLease = attacker.getRefData().prepareRuntimeIdentity();
         const auto victimLease = victim.getRefData().prepareRuntimeIdentity();
         const auto worldLease = std::weak_ptr<const char>(mOblivionRestoreIdentity);
-        const auto generation = mOblivionClearGeneration;
+        const auto generation = mClearGeneration;
         if (!prefixContact->isValid()) return std::nullopt;
         if (beforeDamage) beforeDamage();
         if (!prefixContact->commit()) return std::nullopt;
         const auto contextExists = [&] {
             return !worldLease.expired() && !attackerLease.expired() && !victimLease.expired()
-                && mOblivionClearGeneration == generation && mOblivionCombat.get() == combat;
+                && mClearGeneration == generation && mOblivionCombat.get() == combat;
         };
         if (!contextExists()) return std::nullopt;
         const auto key = [&](const Ptr& actor) {
