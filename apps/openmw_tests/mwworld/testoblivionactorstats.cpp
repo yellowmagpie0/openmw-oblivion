@@ -9,7 +9,7 @@
 #include <components/esm/records.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include "apps/openmw/mwmechanics/spellcasting.hpp"
-#include <components/esm4/actorvalues.hpp>
+#include <games/oblivion/rules/actorvalues.hpp>
 #include <components/esm3/statstate.hpp>
 #include <components/esm3/npcstate.hpp>
 #include "apps/openmw/mwclass/npc.hpp"

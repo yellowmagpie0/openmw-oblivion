@@ -9,7 +9,7 @@
 #include <games/oblivion/world/oblivionskilltraining.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
-#include <components/esm4/actorvalues.hpp>
+#include <games/oblivion/rules/actorvalues.hpp>
 
 #include <algorithm>
 #include <array>

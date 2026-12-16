@@ -266,8 +266,6 @@ add_component_dir (esm4
     physicalblenddispatch
     physicalregistration
     physicalframe.hpp
-    actorstats
-    actorvalues
     nativeidle
     friendhit.hpp
     loaddial

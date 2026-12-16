@@ -1,7 +1,7 @@
 #pragma once
 
 #include <apps/openmw/mwmechanics/stat.hpp>
-#include <components/esm4/actorvalues.hpp>
+#include <games/oblivion/rules/actorvalues.hpp>
 #include <components/esm4/physicalcombat.hpp>
 
 #include <stdexcept>

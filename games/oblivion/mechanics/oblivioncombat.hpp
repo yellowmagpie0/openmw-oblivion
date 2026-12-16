@@ -2,7 +2,7 @@
 #define OPENMW_MWMECHANICS_OBLIVIONCOMBAT_H
 
 #include <games/oblivion/state/runtimestate.hpp>
-#include <components/esm4/actorvalues.hpp>
+#include <games/oblivion/rules/actorvalues.hpp>
 #include <components/esm4/physicalcombat.hpp>
 #include <components/esm/refid.hpp>
 

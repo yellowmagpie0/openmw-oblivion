@@ -1,7 +1,7 @@
 #ifndef OPENMW_ESM4_ACTORSTATS_H
 #define OPENMW_ESM4_ACTORSTATS_H
 
-#include "actor.hpp"
+#include <components/esm4/actor.hpp>
 
 #include <cstdint>
 #include <array>

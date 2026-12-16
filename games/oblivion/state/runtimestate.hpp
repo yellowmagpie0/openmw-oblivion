@@ -28,7 +28,7 @@
 #include <components/esm4/posesnapshot.hpp>
 #include <games/oblivion/rules/actionledger.hpp>
 #include <games/oblivion/rules/crimecontracts.hpp>
-#include <components/esm4/actorvalues.hpp>
+#include <games/oblivion/rules/actorvalues.hpp>
 #include <components/esm4/physicalcombat.hpp>
 #include <components/esm4/nativeclampsequence.hpp>
 #include <components/esm4/nativeidlerequest.hpp>

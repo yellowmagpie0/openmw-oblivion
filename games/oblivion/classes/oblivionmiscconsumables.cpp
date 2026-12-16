@@ -18,7 +18,7 @@
 
 #include <components/debug/debuglog.hpp>
 #include <components/esm3/loadgmst.hpp>
-#include <components/esm4/actorvalues.hpp>
+#include <games/oblivion/rules/actorvalues.hpp>
 #include <components/esm4/common.hpp>
 #include <components/esm4/loadmisc.hpp>
 #include <games/oblivion/state/runtimestate.hpp>

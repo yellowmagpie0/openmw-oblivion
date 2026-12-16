@@ -33,6 +33,10 @@ add_library(oblivion-resources STATIC
     rules/potionattributes.hpp
     rules/projectilerules.cpp
     rules/projectilerules.hpp
+    rules/actorstats.cpp
+    rules/actorstats.hpp
+    rules/actorvalues.cpp
+    rules/actorvalues.hpp
     rules/actorclock.cpp
     rules/actorclock.hpp
     rules/combatmagicprofile.cpp

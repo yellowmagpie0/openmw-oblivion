@@ -3,8 +3,8 @@
 
 #include <components/esm/formkey.hpp>
 #include <components/esm/refid.hpp>
-#include <components/esm4/actorvalues.hpp>
-#include <components/esm4/actorstats.hpp>
+#include <games/oblivion/rules/actorvalues.hpp>
+#include <games/oblivion/rules/actorstats.hpp>
 #include <components/esm4/ability.hpp>
 #include <components/esm4/physicalcombat.hpp>
 

@@ -9,8 +9,8 @@
 #include <games/oblivion/rules/detection.hpp>
 #include <games/oblivion/rules/crimerules.hpp>
 #include "combatairules.hpp"
-#include <components/esm4/actorstats.hpp>
-#include <components/esm4/actorvalues.hpp>
+#include <games/oblivion/rules/actorstats.hpp>
+#include <games/oblivion/rules/actorvalues.hpp>
 #include <games/oblivion/rules/magiccaster.hpp>
 #include <components/esm4/ability.hpp>
 #include <span>

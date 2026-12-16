@@ -1,4 +1,4 @@
-#include <components/esm4/actorstats.hpp>
+#include <games/oblivion/rules/actorstats.hpp>
 
 #include <gtest/gtest.h>
 

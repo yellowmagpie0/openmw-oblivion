@@ -1,7 +1,7 @@
 #ifndef OPENMW_ESM4_COMBATAIRULES_H
 #define OPENMW_ESM4_COMBATAIRULES_H
 
-#include <components/esm4/actorvalues.hpp>
+#include <games/oblivion/rules/actorvalues.hpp>
 
 #include <cstdint>
 #include <optional>
