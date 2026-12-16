@@ -24,7 +24,7 @@ class GameBoundaryTest(unittest.TestCase):
         self.assertEqual(violations, [])
 
     def test_extracted_entry_points_do_not_select_oblivion(self):
-        for name in ('main.cpp', 'engine.cpp', 'engine.hpp', 'session.hpp',
+        for name in ('main.cpp', 'engine.cpp', 'engine.hpp', 'session.hpp', 'defaultsession.cpp',
                      'mwstate/statemanagerimp.cpp', 'mwstate/statemanagerimp.hpp'):
             with self.subTest(source=name):
                 source = (BASE[0] / name).read_text(encoding='utf-8')

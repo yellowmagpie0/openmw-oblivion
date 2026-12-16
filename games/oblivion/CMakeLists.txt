@@ -6,7 +6,7 @@ add_library(oblivion-resources STATIC
 )
 target_link_libraries(oblivion-resources PUBLIC components)
 
-if (BUILD_OPENMW OR BUILD_OPENMW_TESTS)
+if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
     add_library(oblivion-session STATIC
         boot/session.cpp
         scripts/phase.cpp

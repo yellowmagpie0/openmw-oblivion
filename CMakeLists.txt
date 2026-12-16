@@ -29,6 +29,7 @@ endif ()
 option(DEPLOY_QT_TRANSLATIONS "Deploy standard Qt translations to resources folder. Needed when OpenMW applications are deployed with Qt libraries" ${DEPLOY_QT_TRANSLATIONS_DEFAULT})
 
 # Apps and tools
+option(OPENMW_WITH_OBLIVION "Link the Oblivion game module into openmw" ON)
 option(BUILD_OPENMW             "Build OpenMW" ON)
 option(BUILD_LAUNCHER           "Build Launcher" ON)
 option(BUILD_WIZARD             "Build Installation Wizard" ON)
@@ -682,11 +683,13 @@ if (BUILD_OPENMW OR BUILD_OPENMW_TESTS)
     add_subdirectory( apps/openmw )
 endif()
 
-if (BUILD_OPENMW OR BUILD_OPENMW_TESTS OR BUILD_COMPONENTS_TESTS)
+# The full test inventories exercise both games independently of which
+# session factory is linked into the installed executable.
+if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS OR BUILD_COMPONENTS_TESTS)
     add_subdirectory(games/oblivion)
 endif()
 
-if (BUILD_OPENMW OR BUILD_OPENMW_TESTS)
+if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
     add_subdirectory(apps/combined)
 endif()
 

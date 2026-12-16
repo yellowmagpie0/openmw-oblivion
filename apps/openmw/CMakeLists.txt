@@ -154,6 +154,9 @@ if(BUILD_OPENMW)
         )
     endif()
 
+    if (NOT OPENMW_WITH_OBLIVION)
+        target_sources(openmw PRIVATE defaultsession.cpp)
+    endif()
     target_link_libraries(openmw openmw-lib)
 
     # Workaround necessary to ensure osgAnimation::MatrixLinearSampler dynamic casts work under Clang
