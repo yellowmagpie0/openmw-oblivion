@@ -83,4 +83,10 @@ Bendu killed the mudcrab and followed Baurus through the Waterworks to the Lower
 
 The Lower Hall verifier passed on wheel02 Hall and its route log. The Sponsor verifier passed with Gallery, Ambush, Fourth and the route log, including temporary gear during combat and its removal on death. The illustrated journal has 60 scenes through the fourth book.
 
-Resume from wheel02 Fourth (`aeb4d9d71bcf1e5d93d574f21506a22b6406230f8eedbeb590386fb56fa0e242`), MQ05 stage 90. Return to Tar-Meena for the cipher.
+Resumed from wheel02 Fourth (`aeb4d9d71bcf1e5d93d574f21506a22b6406230f8eedbeb590386fb56fa0e242`), MQ05 stage 90. Return to Tar-Meena for the cipher.
+
+## Green Emperor Way
+
+Bendu left through Fathis Ules’s basement and returned to the University. The cipher verifier passed with Hint, Cipher and the route log covering both 24-hour waits. The intermediate stage 92 check passed on HintTwo. At the palace an early activation left the quest at 93. After a ten-hour wait and the remaining minutes in real time, the map lit up. The noon verifier passed on Night, Glowing, Shrine and the route log. Reading it advanced 95 and 100 once, raised Fame to 5 and started Dagon Shrine. Local index.html includes both views of the inscription.
+
+Resume at wheel02 Shrine (`fe3101409ce62ad6046dc2859702f052c42a46a3bf3ceda0245c8d6dc86ba7e0`). Travel via Cheydinhal to Lake Arrius, MQ06 stage 10.
