@@ -5,11 +5,14 @@
 #include <components/testing/util.hpp>
 
 #include <gtest/gtest.h>
+#include <LinearMath/btThreads.h>
 
 #include <filesystem>
 
 int main(int argc, char* argv[])
 {
+    // Reserve Bullet's main-thread index before any fixture starts workers.
+    btGetCurrentThreadIndex();
     Log::sMinDebugLevel = Debug::getDebugLevel();
 
     const std::filesystem::path settingsDefaultPath = std::filesystem::path{ OPENMW_PROJECT_SOURCE_DIR } / "files"

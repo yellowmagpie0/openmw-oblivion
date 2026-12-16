@@ -20,6 +20,7 @@
 #include <components/nifbullet/ragdollvelocity.hpp>
 #include <components/nifbullet/ragdollbonepose.hpp>
 #include <BulletDynamics/Dynamics/btRigidBody.h>
+#include <LinearMath/btThreads.h>
 #include <components/esm3/loadstat.hpp>
 #include <components/settings/values.hpp>
 #include <BulletCollision/BroadphaseCollision/btDbvtBroadphase.h>
@@ -83,6 +84,9 @@ namespace
         }
         ~RagdollSchedulerTest() override
         {
+            // All schedulers are local to the test body and have joined their
+            // workers. Bullet otherwise counts retired threads across cases.
+            btResetThreadIndexCounter();
             Settings::physics().mAsyncNumThreads.set(mPreviousThreadCount);
         }
     };
