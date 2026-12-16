@@ -5,7 +5,7 @@
 #include <components/esm4/loadscpt.hpp>
 #include <components/esm4/runtimestate.hpp>
 #include <components/misc/strings/algorithm.hpp>
-#include <components/obscript/parser.hpp>
+#include <games/oblivion/obscript/parser.hpp>
 
 #include <stdexcept>
 

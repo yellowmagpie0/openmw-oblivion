@@ -24,7 +24,7 @@
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadskil.hpp>
 #include <components/esm4/runtimestate.hpp>
-#include <components/obscript/vm.hpp>
+#include <games/oblivion/obscript/vm.hpp>
 
 #include <gtest/gtest.h>
 #include <limits>

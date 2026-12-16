@@ -189,6 +189,7 @@ target_link_libraries(components-tests
     GMock::GMock
     components
     oblivion-resources
+    oblivion-obscript
 )
 
 if (WIN32)

@@ -5,14 +5,14 @@
 #include <components/esm4/readerutils.hpp>
 #include <components/esm4/scriptreferenceangle.hpp>
 #include <components/files/istreamptr.hpp>
-#include <components/obscript/compiler.hpp>
-#include <components/obscript/builtinreferences.hpp>
-#include <components/obscript/corpus.hpp>
-#include <components/obscript/lexer.hpp>
-#include <components/obscript/nativevariables.hpp>
-#include <components/obscript/parser.hpp>
-#include <components/obscript/scda.hpp>
-#include <components/obscript/vm.hpp>
+#include <games/oblivion/obscript/compiler.hpp>
+#include <games/oblivion/obscript/builtinreferences.hpp>
+#include <games/oblivion/obscript/corpus.hpp>
+#include <games/oblivion/obscript/lexer.hpp>
+#include <games/oblivion/obscript/nativevariables.hpp>
+#include <games/oblivion/obscript/parser.hpp>
+#include <games/oblivion/obscript/scda.hpp>
+#include <games/oblivion/obscript/vm.hpp>
 #include <components/toutf8/toutf8.hpp>
 
 #include <gtest/gtest.h>

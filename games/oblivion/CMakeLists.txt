@@ -55,5 +55,5 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         boot/session.hpp
         boot/nativeframeclock.hpp
     )
-    target_link_libraries(oblivion-session PUBLIC openmw-lib oblivion-resources)
+    target_link_libraries(oblivion-session PUBLIC openmw-lib oblivion-resources oblivion-obscript)
 endif()

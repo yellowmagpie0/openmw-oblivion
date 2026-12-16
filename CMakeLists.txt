@@ -683,6 +683,10 @@ if (BUILD_OPENMW OR BUILD_OPENMW_TESTS)
     add_subdirectory( apps/openmw )
 endif()
 
+if (BUILD_ESMTOOL OR (BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS OR BUILD_COMPONENTS_TESTS)
+    add_subdirectory(games/oblivion/obscript)
+endif()
+
 # The full test inventories exercise both games independently of which
 # session factory is linked into the installed executable.
 if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS OR BUILD_COMPONENTS_TESTS)

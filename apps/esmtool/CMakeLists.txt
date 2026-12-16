@@ -20,6 +20,7 @@ openmw_add_executable(esmtool
 target_link_libraries(esmtool
     Boost::program_options
     components
+    oblivion-obscript
 )
 
 if (WIN32)

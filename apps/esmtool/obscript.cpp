@@ -22,10 +22,10 @@
 #include <components/files/conversion.hpp>
 #include <components/files/openfile.hpp>
 #include <components/misc/strings/lower.hpp>
-#include <components/obscript/ast.hpp>
-#include <components/obscript/compiler.hpp>
-#include <components/obscript/corpus.hpp>
-#include <components/obscript/scda.hpp>
+#include <games/oblivion/obscript/ast.hpp>
+#include <games/oblivion/obscript/compiler.hpp>
+#include <games/oblivion/obscript/corpus.hpp>
+#include <games/oblivion/obscript/scda.hpp>
 #include <components/toutf8/toutf8.hpp>
 
 namespace EsmTool

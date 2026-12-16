@@ -74,8 +74,8 @@
 #include <components/esm4/loadglob.hpp>
 #include <components/esm4/loadingr.hpp>
 #include <components/esm4/loadinfo.hpp>
-#include <components/obscript/nativevariables.hpp>
-#include <components/obscript/builtinreferences.hpp>
+#include <games/oblivion/obscript/nativevariables.hpp>
+#include <games/oblivion/obscript/builtinreferences.hpp>
 #include <components/esm4/loadkeym.hpp>
 #include <components/esm4/loadligh.hpp>
 #include <components/esm4/loadmisc.hpp>

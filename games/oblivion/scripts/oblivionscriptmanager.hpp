@@ -2,8 +2,8 @@
 #define GAME_MWWORLD_OBLIVIONSCRIPTMANAGER_H
 
 #include <components/esm4/runtimestate.hpp>
-#include <components/obscript/compiler.hpp>
-#include <components/obscript/vm.hpp>
+#include <games/oblivion/obscript/compiler.hpp>
+#include <games/oblivion/obscript/vm.hpp>
 
 #include <filesystem>
 #include <functional>
