@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <format>
+#include <sstream>
 
 #include <osg/AlphaFunc>
 #include <osg/Capability>
@@ -612,7 +613,16 @@ namespace Resource
 
             const std::array<std::uint64_t, 2> fileHash = Files::getHash(normalizedFilename.value(), model);
 
-            osgDB::ReaderWriter::ReadResult result = reader->readNode(model, options);
+            // The OSG DAE stream reader can pass an unterminated XML buffer
+            // to COLLADA DOM. Supply a terminator after hashing the original
+            // bytes, otherwise valid meshes can become error markers at random.
+            auto result = [&] {
+                if (!isColladaFile)
+                    return reader->readNode(model, options);
+                std::stringstream xml;
+                xml << model.rdbuf() << '\0';
+                return reader->readNode(xml, options);
+            }();
             if (!result.success())
                 throw std::runtime_error(std::format("Error loading {}: {} code {}", normalizedFilename.value(),
                     result.message(), static_cast<int>(result.status())));
