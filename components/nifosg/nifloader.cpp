@@ -1,4 +1,5 @@
 #include "nifloader.hpp"
+#include "formattraits.hpp"
 
 #include <mutex>
 #include <string_view>
@@ -347,10 +348,12 @@ namespace NifOsg
             , mVersion(ver)
             , mUserVersion(userver)
             , mBethVersion(bethver)
+            , mFormat(ver)
         {
         }
         VFS::Path::Normalized mFilename;
         unsigned int mVersion, mUserVersion, mBethVersion;
+        FormatTraits mFormat;
         Resource::BgsmFileManager* mMaterialManager{ nullptr };
         Resource::ImageManager* mImageManager{ nullptr };
 
@@ -361,8 +364,6 @@ namespace NifOsg
         bool mHasHerbalismLabel = false;
         bool mHasStencilProperty = false;
         std::set<std::string, std::less<>> mEmbeddedAnimationNodes;
-        std::unordered_set<const Nif::NiAVObject*> mNativePhysicalRoots;
-        std::unordered_set<const Nif::NiAVObject*> mNativePhysicalNodes;
 
         struct EmbeddedSequence
         {
@@ -655,37 +656,13 @@ namespace NifOsg
                     continue;
                 const Nif::NiAVObject* nifNode = dynamic_cast<const Nif::NiAVObject*>(r);
                 if (nifNode)
+                {
+                    mFormat.inspectRoot(nifNode);
                     roots.emplace_back(nifNode);
+                }
             }
             if (roots.empty())
                 throw Nif::Exception("Found no root nodes", nif.getFilename());
-
-            // The stock Iron Key uses 10.2.0.0 with a Havok bodyT. Its
-            // physical hierarchy needs the same private caches as later exports.
-            if (mVersion == 0x0a020000 || mVersion == 0x14000004 || mVersion == Nif::NIFFile::VER_OB)
-                for (const auto* root : roots)
-                {
-                    std::vector<const Nif::NiAVObject*> pending{root};
-                    std::unordered_set<const Nif::NiAVObject*> visited;
-                    bool physical = false;
-                    while (!pending.empty())
-                    {
-                        const auto* node = pending.back();
-                        pending.pop_back();
-                        if (!visited.insert(node).second) continue;
-                        if (!node->mCollision.empty()
-                            && dynamic_cast<const Nif::bhkCollisionObject*>(node->mCollision.getPtr()))
-                            physical = true;
-                        if (const auto* branch = dynamic_cast<const Nif::NiNode*>(node))
-                            for (const auto& child : branch->mChildren)
-                                if (!child.empty()) pending.push_back(child.getPtr());
-                    }
-                    if (physical)
-                    {
-                        mNativePhysicalRoots.insert(root);
-                        mNativePhysicalNodes.insert(visited.begin(), visited.end());
-                    }
-                }
 
             osg::ref_ptr<SceneUtil::TextKeyMapHolder> textkeys(new SceneUtil::TextKeyMapHolder);
 
@@ -939,31 +916,18 @@ namespace NifOsg
             return true;
         }
 
-        bool isOblivionScabbard(const Nif::NiAVObject& node) const
-        {
-            if (mVersion <= Nif::NIFFile::VER_MW || mVersion > Nif::NIFFile::VER_OB)
-                return false;
-            const std::string_view name = node.mName;
-            return Misc::StringUtils::ciEqual(name, "Scb")
-                || (name.size() > 4 && name[3] == ':'
-                    && Misc::StringUtils::ciEqual(name.substr(0, 3), "Scb"));
-        }
-
         // Get a default dataVariance for this node to be used as a hint by optimization (post)routines
         osg::ref_ptr<osg::Group> createNode(const Nif::NiAVObject* nifNode) const
         {
             osg::ref_ptr<osg::Group> node;
-            const bool nativePhysicalTarget
-                = (mVersion == 0x0a020000 || mVersion == 0x14000004 || mVersion == Nif::NIFFile::VER_OB)
-                && !nifNode->mCollision.empty()
-                && dynamic_cast<const Nif::bhkCollisionObject*>(nifNode->mCollision.getPtr());
-            const bool nativePhysicalRoot = mNativePhysicalRoots.contains(nifNode);
-            const bool nativePhysicalNode = mNativePhysicalNodes.contains(nifNode);
+            const bool nativePhysicalTarget = mFormat.hasPhysicalTarget(*nifNode);
+            const bool nativePhysicalRoot = mFormat.mPhysicalRoots.contains(nifNode);
+            const bool nativePhysicalNode = mFormat.mPhysicalNodes.contains(nifNode);
 
             // Even static helpers in a physical hierarchy have independent
             // native author/world caches. Flattening them changes controller
             // context and removes the record identities needed by binding.
-            osg::Object::DataVariance dataVariance = nifNode->mIsBone || isOblivionScabbard(*nifNode)
+            osg::Object::DataVariance dataVariance = nifNode->mIsBone || mFormat.hasScabbardName(*nifNode)
                 || nativePhysicalTarget || nativePhysicalRoot || nativePhysicalNode
                 ? osg::Object::DYNAMIC : osg::Object::STATIC;
 
@@ -1031,7 +995,7 @@ namespace NifOsg
             // - establishing connections to the animated collision shapes, which are handled in a separate loader
             // - finding a random child NiNode in NiBspArrayController
             node->setUserValue("recordIndex", nifNode->mRecordIndex);
-            if (mNativePhysicalNodes.contains(nifNode))
+            if (mFormat.mPhysicalNodes.contains(nifNode))
             {
                 // Keep source identity/policy inputs with each private clone.
                 // These are authored flags, not computed live update flags.
@@ -2543,7 +2507,7 @@ namespace NifOsg
             drawable->setName(nifNode->mName);
             // Drawn TES4 weapons hide their embedded sheath independently.
             // Merging it with the blade would lose that visibility boundary.
-            if (isOblivionScabbard(*nifNode))
+            if (mFormat.hasScabbardName(*nifNode))
                 drawable->setDataVariance(osg::Object::DYNAMIC);
             parentNode->addChild(drawable);
         }
@@ -2944,13 +2908,6 @@ namespace NifOsg
             stateset->setAttributeAndModes(depth, osg::StateAttribute::ON);
         }
 
-        bool usesOblivionMaterials() const
-        {
-            // Stock TES4 head parts also retain the older NetImmerse versions.
-            return mVersion == 0x0a000100 || mVersion == Nif::NIFFile::VER_OB_OLD || mVersion == 0x14000004
-                || mVersion == Nif::NIFFile::VER_OB;
-        }
-
         void handleTextureProperty(const Nif::NiTexturingProperty* texprop, const std::string& nodeName,
             osg::StateSet* stateset, SceneUtil::CompositeStateSetUpdater* composite,
             std::vector<unsigned int>& boundTextures, int animflags) const
@@ -3015,7 +2972,7 @@ namespace NifOsg
                             // TES4 stores tangent-space normals and specular intensity
                             // together in the companion _n texture, outside the NIF's
                             // texture slots. Its alpha is not a parallax height map.
-                            if (usesOblivionMaterials() && i == Nif::NiTexturingProperty::BaseTexture && mImageManager
+                            if (mFormat.mTes4Materials && i == Nif::NiTexturingProperty::BaseTexture && mImageManager
                                 && tex.mSourceTexture->mExternal)
                             {
                                 const auto* vfs = mImageManager->getVFS();
@@ -3575,7 +3532,7 @@ namespace NifOsg
             bool hasMatCtrl = false;
             bool hasNifMaterial = false;
             bool hasSortAlpha = false;
-            bool oblivionRefraction = false;
+            bool refraction = false;
 
             auto setBinBackToFront = [](osg::StateSet* ss) { ss->setRenderBinDetails(0, "SORT_BACK_TO_FRONT"); };
             auto setBinTraversal = [](osg::StateSet* ss) { ss->setRenderBinDetails(2, "TraversalOrderBin"); };
@@ -3600,31 +3557,19 @@ namespace NifOsg
                     {
                         const Nif::NiMaterialProperty* matprop = static_cast<const Nif::NiMaterialProperty*>(property);
                         hasNifMaterial = true;
-                        const std::string_view name(matprop->mName);
-                        const auto materialType = name.substr(0, name.find_first_of(" \t\r\n"));
-                        oblivionRefraction = usesOblivionMaterials() && (Misc::StringUtils::ciEqual(materialType, "Refract")
-                            || Misc::StringUtils::ciEqual(materialType, "RefractF"));
+                        const auto channels = mFormat.channels(*matprop, skinned, hasVertexColors);
+                        refraction = channels.mRefraction;
 
                         mat->setDiffuse(osg::Material::FRONT_AND_BACK, osg::Vec4f(matprop->mDiffuse, matprop->mAlpha));
-                        // Oblivion lights skinned shapes with diffuse color when they lack
-                        // both an ambient tint and authored vertex colors.
-                        const auto ambient = usesOblivionMaterials() && skinned && !hasVertexColors
-                                && matprop->mAmbient == osg::Vec3f()
-                            ? matprop->mDiffuse : matprop->mAmbient;
-                        mat->setAmbient(osg::Material::FRONT_AND_BACK, osg::Vec4f(ambient, 1.f));
+                        mat->setAmbient(osg::Material::FRONT_AND_BACK, osg::Vec4f(channels.mAmbient, 1.f));
                         mat->setEmission(osg::Material::FRONT_AND_BACK, osg::Vec4f(matprop->mEmissive, 1.f));
                         emissiveMult = matprop->mEmissiveMult;
 
+                        mat->setSpecular(osg::Material::FRONT_AND_BACK, osg::Vec4f(channels.mSpecular, 1.f));
                         // NIFs may provide specular exponents way above OpenGL's limit.
                         // They can't be used properly, but we don't need OSG to constantly harass us about it.
                         float glossiness = std::clamp(matprop->mGlossiness, 0.f, 128.f);
                         mat->setShininess(osg::Material::FRONT_AND_BACK, glossiness);
-                        // Some Oblivion materials (including the Argonian head) have
-                        // white specular and no gloss. A zero exponent otherwise adds
-                        // the full light colour over the entire lit side of the mesh.
-                        const auto specular = usesOblivionMaterials() && glossiness == 0.f
-                            ? osg::Vec3f() : matprop->mSpecular;
-                        mat->setSpecular(osg::Material::FRONT_AND_BACK, osg::Vec4f(specular, 1.f));
 
                         if (!matprop->mController.empty())
                         {
@@ -3790,9 +3735,8 @@ namespace NifOsg
                 node->getOrCreateStateSet()->setAttributeAndModes(mat, osg::StateAttribute::ON);
             }
 
-            // Bind zero explicitly for unlit emission channels. A compatibility GL material can
-            // otherwise supply white emission even when the imported TES4 material specifies black.
-            if (hasNifMaterial && usesOblivionMaterials() && !hasMatCtrl && mat->getColorMode() != osg::Material::EMISSION
+            // GL compatibility materials can supply white emission for an unlit channel.
+            if (hasNifMaterial && mFormat.mTes4Materials && !hasMatCtrl && mat->getColorMode() != osg::Material::EMISSION
                 && mat->getEmission(osg::Material::FRONT) == osg::Vec4f(0.f, 0.f, 0.f, 1.f))
             {
                 static const osg::ref_ptr<osg::Uniform> noEmission = new osg::Uniform("emissiveMult", 0.f);
@@ -3805,7 +3749,7 @@ namespace NifOsg
                 node->getOrCreateStateSet()->addUniform(new osg::Uniform("specStrength", specStrength));
 
             // TES4 selects the refraction pass from the material name.
-            if (oblivionRefraction)
+            if (refraction)
             {
                 SceneUtil::setupDistortion(*node, {});
                 return;

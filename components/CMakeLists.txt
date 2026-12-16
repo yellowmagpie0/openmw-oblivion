@@ -151,7 +151,7 @@ add_component_dir (nif
     )
 
 add_component_dir (nifosg
-    autotransform nifloader controller particle matrixtransform fog
+    autotransform nifloader formattraits controller particle matrixtransform fog
     )
 
 add_component_dir (nifbullet
