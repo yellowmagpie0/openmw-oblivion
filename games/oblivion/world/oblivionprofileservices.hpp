@@ -8,7 +8,7 @@
 #include <string>
 
 #include <components/esm/refid.hpp>
-#include <components/esm4/inventorymechanics.hpp>
+#include <games/oblivion/rules/inventorymechanics.hpp>
 
 #include <apps/openmw/mwworld/manualref.hpp>
 

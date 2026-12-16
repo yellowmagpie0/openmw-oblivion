@@ -21,7 +21,7 @@
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/restorebindings.hpp>
 #include <components/esm/util.hpp>
-#include <components/esm4/inventorymechanics.hpp>
+#include <games/oblivion/rules/inventorymechanics.hpp>
 #include <components/esm4/playermurderstate.hpp>
 #include <components/esm4/loadcell.hpp>
 #include <components/esm4/loadglob.hpp>

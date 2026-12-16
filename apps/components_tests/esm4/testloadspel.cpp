@@ -3,7 +3,7 @@
 #include <components/esm4/loadingr.hpp>
 #include <components/esm4/ingredientuse.hpp>
 #include <components/esm4/loadench.hpp>
-#include <components/esm4/weaponenchantment.hpp>
+#include <games/oblivion/rules/weaponenchantment.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <limits>
 #include <components/esm4/loadrace.hpp>

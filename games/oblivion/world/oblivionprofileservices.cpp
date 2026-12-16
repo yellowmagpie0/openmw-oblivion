@@ -21,7 +21,7 @@
 #include <components/esm4/inventory.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadclot.hpp>
-#include <components/esm4/playermechanics.hpp>
+#include <games/oblivion/rules/playermechanics.hpp>
 #include <components/esm4/loadappa.hpp>
 #include <components/esm4/loadligh.hpp>
 #include <components/esm4/loadsgst.hpp>

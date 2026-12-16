@@ -1,6 +1,6 @@
 #include "boundequipment.hpp"
 
-#include <components/esm4/inventorymechanics.hpp>
+#include <games/oblivion/rules/inventorymechanics.hpp>
 
 #include <algorithm>
 #include <map>

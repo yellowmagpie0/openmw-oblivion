@@ -6,7 +6,7 @@
 #include <components/esm4/loadclot.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadrace.hpp>
-#include <components/esm4/playermechanics.hpp>
+#include <games/oblivion/rules/playermechanics.hpp>
 
 #include <apps/openmw/mwgui/tooltips.hpp>
 

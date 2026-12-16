@@ -61,7 +61,7 @@
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <games/oblivion/world/oblivionactorstats.hpp>
 #include <games/oblivion/world/oblivioncombatdata.hpp>
-#include <components/esm4/weaponenchantment.hpp>
+#include <games/oblivion/rules/weaponenchantment.hpp>
 
 namespace MWMechanics
 {

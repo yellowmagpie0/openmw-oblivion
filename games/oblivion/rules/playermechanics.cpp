@@ -8,10 +8,10 @@
 
 #include <components/misc/constants.hpp>
 
-#include "actor.hpp"
-#include "loadbsgn.hpp"
-#include "loadclas.hpp"
-#include "loadrace.hpp"
+#include <components/esm4/actor.hpp>
+#include <components/esm4/loadbsgn.hpp>
+#include <components/esm4/loadclas.hpp>
+#include <components/esm4/loadrace.hpp>
 
 namespace
 {

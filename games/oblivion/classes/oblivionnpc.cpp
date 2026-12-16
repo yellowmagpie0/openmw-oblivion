@@ -16,7 +16,7 @@
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadotft.hpp>
 #include <components/esm4/loadrace.hpp>
-#include <components/esm4/playermechanics.hpp>
+#include <games/oblivion/rules/playermechanics.hpp>
 
 #include <components/misc/resourcehelpers.hpp>
 

@@ -1,5 +1,5 @@
 #include "inventorymechanics.hpp"
-#include "weaponpoison.hpp"
+#include <components/esm4/weaponpoison.hpp>
 
 #include <algorithm>
 #include <bit>

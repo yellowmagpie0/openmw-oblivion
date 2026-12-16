@@ -30,7 +30,7 @@
 #include <components/esm4/loadflor.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadingr.hpp>
-#include <components/esm4/inventorymechanics.hpp>
+#include <games/oblivion/rules/inventorymechanics.hpp>
 #include <components/esm4/loadkeym.hpp>
 #include <components/esm4/loadligh.hpp>
 #include <components/esm4/loadlvli.hpp>

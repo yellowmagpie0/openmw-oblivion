@@ -253,7 +253,6 @@ add_component_dir (esm4
     loadspel
     loadlvsp
     loadench
-    weaponenchantment
     loadskil
     loadfact
     ability
@@ -303,7 +302,6 @@ add_component_dir (esm4
     loadimod
     loadinfo
     loadingr
-    inventorymechanics
     loadkeym
     loadland
     loadlgtm
@@ -324,7 +322,6 @@ add_component_dir (esm4
     loadotft
     loadpack
     pathgriddata
-    playermechanics
     loadpgrd
     loadpgre
     loadpwat

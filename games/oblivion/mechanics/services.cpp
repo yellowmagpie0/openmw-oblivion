@@ -2,7 +2,7 @@
 
 #include <apps/openmw/mwmechanics/servicerules.hpp>
 #include <games/oblivion/world/oblivionactorstats.hpp>
-#include <components/esm4/inventorymechanics.hpp>
+#include <games/oblivion/rules/inventorymechanics.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
 
 #include <components/misc/rng.hpp>

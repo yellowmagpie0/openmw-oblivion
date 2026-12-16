@@ -49,7 +49,7 @@
 #include <components/esm/formkey.hpp>
 #include <components/esm/refid.hpp>
 #include <components/esm/util.hpp>
-#include <components/esm4/inventorymechanics.hpp>
+#include <games/oblivion/rules/inventorymechanics.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadligh.hpp>
 #include <components/esm4/loadinfo.hpp>
@@ -76,7 +76,7 @@
 #include <components/esm4/loadrefr.hpp>
 #include <components/esm4/loadrace.hpp>
 #include <components/esm4/playerfencing.hpp>
-#include <components/esm4/playermechanics.hpp>
+#include <games/oblivion/rules/playermechanics.hpp>
 #include <components/esm4/runtimereferences.hpp>
 #include <components/esm4/loadwthr.hpp>
 

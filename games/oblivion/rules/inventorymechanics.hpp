@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "runtimestate.hpp"
+#include <components/esm4/runtimestate.hpp>
 
 namespace ESM4
 {

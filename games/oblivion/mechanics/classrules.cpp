@@ -22,7 +22,7 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/esm4/loadalch.hpp>
 #include <components/esm4/loadweap.hpp>
-#include <components/esm4/playermechanics.hpp>
+#include <games/oblivion/rules/playermechanics.hpp>
 #include <components/esm4/weaponpoison.hpp>
 
 #include <apps/openmw/mwworld/restorebindings.hpp>

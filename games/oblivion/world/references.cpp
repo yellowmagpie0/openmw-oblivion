@@ -47,7 +47,7 @@
 #include <components/esm4/loadsoun.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <components/esm4/loadwrld.hpp>
-#include <components/esm4/inventorymechanics.hpp>
+#include <games/oblivion/rules/inventorymechanics.hpp>
 #include <components/esm4/runtimestate.hpp>
 #include <components/esm4/physicalcombat.hpp>
 #include <components/esm4/runtimereferences.hpp>

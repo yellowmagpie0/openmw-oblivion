@@ -1,4 +1,4 @@
-#include <components/esm4/inventorymechanics.hpp>
+#include <games/oblivion/rules/inventorymechanics.hpp>
 #include <components/esm4/inventory.hpp>
 #include <components/esm4/repair.hpp>
 

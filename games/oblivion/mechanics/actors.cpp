@@ -1,8 +1,8 @@
 #include "actors.hpp"
 
 #include <apps/openmw/mwbase/windowmanager.hpp>
-#include <components/esm4/playermechanics.hpp>
-#include <components/esm4/inventorymechanics.hpp>
+#include <games/oblivion/rules/playermechanics.hpp>
+#include <games/oblivion/rules/inventorymechanics.hpp>
 
 #include <apps/openmw/mwmechanics/actorupdate.hpp>
 #include <apps/openmw/mwmechanics/actorqueries.hpp>

@@ -1,6 +1,6 @@
 #include "weaponenchantment.hpp"
 
-#include "loadgmst.hpp"
+#include <components/esm4/loadgmst.hpp>
 
 #include <algorithm>
 #include <cmath>

@@ -63,7 +63,7 @@
 #include <components/esm4/loadkeym.hpp>
 #include <components/esm4/loadsgst.hpp>
 #include <components/esm4/loadslgm.hpp>
-#include <components/esm4/inventorymechanics.hpp>
+#include <games/oblivion/rules/inventorymechanics.hpp>
 #include <components/esm4/runtimestate.hpp>
 
 #include "apps/openmw/mwstate/saveheader.hpp"

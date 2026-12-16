@@ -18,7 +18,7 @@
 #include <components/esm3/loadskil.hpp>
 #include <components/esm4/loadlvli.hpp>
 #include <games/oblivion/rules/npcplacement.hpp>
-#include <components/esm4/playermechanics.hpp>
+#include <games/oblivion/rules/playermechanics.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>

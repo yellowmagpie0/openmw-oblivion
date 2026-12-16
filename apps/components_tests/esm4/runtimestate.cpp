@@ -3,7 +3,7 @@
 
 #include <components/esm4/loadrefr.hpp>
 #include <components/esm4/runtimestate.hpp>
-#include <components/esm4/inventorymechanics.hpp>
+#include <games/oblivion/rules/inventorymechanics.hpp>
 
 #include <components/esm3/esmreader.hpp>
 #include <components/esm3/esmwriter.hpp>

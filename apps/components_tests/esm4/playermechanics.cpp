@@ -5,7 +5,7 @@
 #include <components/esm4/loadbsgn.hpp>
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadrace.hpp>
-#include <components/esm4/playermechanics.hpp>
+#include <games/oblivion/rules/playermechanics.hpp>
 #include <components/esm4/skilltraining.hpp>
 #include <limits>
 

@@ -3,7 +3,7 @@
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <components/esm/records.hpp>
 #include <components/esm4/combatstylepolicy.hpp>
-#include <components/esm4/weaponenchantment.hpp>
+#include <games/oblivion/rules/weaponenchantment.hpp>
 
 #include <cmath>
 #include <limits>

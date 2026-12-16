@@ -71,7 +71,7 @@
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <components/esm4/magiceffectid.hpp>
-#include <components/esm4/inventorymechanics.hpp>
+#include <games/oblivion/rules/inventorymechanics.hpp>
 #include <components/esm4/referenceflags.hpp>
 #include "apps/openmw/mwworld/player.hpp"
 #include <components/esm4/loadfact.hpp>

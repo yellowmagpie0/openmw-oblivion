@@ -7,7 +7,7 @@
 
 #include <components/esm/formkey.hpp>
 #include <components/esm/refid.hpp>
-#include <components/esm4/inventorymechanics.hpp>
+#include <games/oblivion/rules/inventorymechanics.hpp>
 #include <components/esm4/loadarmo.hpp>
 
 #include <apps/openmw/mwworld/inventorystore.hpp>

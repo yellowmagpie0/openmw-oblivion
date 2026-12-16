@@ -1,4 +1,10 @@
 add_library(oblivion-resources STATIC
+    rules/inventorymechanics.cpp
+    rules/inventorymechanics.hpp
+    rules/playermechanics.cpp
+    rules/playermechanics.hpp
+    rules/weaponenchantment.cpp
+    rules/weaponenchantment.hpp
     rules/actorclock.cpp
     rules/actorclock.hpp
     rules/combatmagicprofile.cpp
