@@ -391,7 +391,7 @@ void MWState::StateManager::saveGame(std::string_view description, const Slot* s
         size_t recordCount = 1 // saved game header
             + MWBase::Environment::get().getJournal()->countSavedGameRecords()
             + MWBase::Environment::get().getLuaManager()->countSavedGameRecords()
-            + MWBase::Environment::get().getWorld()->countSavedGameRecords()
+            + world.countSavedGameRecords() + extraRecordCount()
             + MWBase::Environment::get().getScriptManager()->getGlobalScripts().countSavedGameRecords()
             + MWBase::Environment::get().getDialogueManager()->countSavedGameRecords()
             + MWBase::Environment::get().getMechanicsManager()->countSavedGameRecords()
@@ -417,7 +417,8 @@ void MWState::StateManager::saveGame(std::string_view description, const Slot* s
         // LuaManager::write should be called before World::write because world also saves
         // local scripts that depend on LuaManager.
         MWBase::Environment::get().getLuaManager()->write(writer, listener);
-        MWBase::Environment::get().getWorld()->write(writer, listener);
+        writeExtraRecords(world, writer);
+        world.write(writer, listener);
         MWBase::Environment::get().getScriptManager()->getGlobalScripts().write(writer, listener);
         MWBase::Environment::get().getMechanicsManager()->write(writer, listener);
         MWBase::Environment::get().getInputManager()->write(writer, listener);

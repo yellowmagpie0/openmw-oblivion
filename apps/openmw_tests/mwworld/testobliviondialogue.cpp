@@ -1101,7 +1101,7 @@ TEST(OblivionDialogueMenu, PlayerMiscStatsShareUnsignedScriptConditionAndSavedSt
         ESM::ESMReader reader;
         reader.open(std::move(stream), "misc-stat-fixture");
         ASSERT_EQ(reader.getRecName(), ESM::REC_T4ST); reader.getRecHeader();
-        world.readRecord(reader, ESM::REC_T4ST);
+        world.readOblivionState(reader);
         ASSERT_NO_THROW(world.applyOblivionRuntimeState());
         EXPECT_EQ(read(13), 3);
     }
@@ -1165,7 +1165,7 @@ TEST(OblivionDialogueMenu, MurdererFlagIsPlayerOwnedIndependentOfCounterAndResto
             writer.startRecord(ESM::REC_T4ST); state.save(writer); writer.endRecord(ESM::REC_T4ST);
             ESM::ESMReader reader; reader.open(std::move(stream), "murderer-state-fixture");
             ASSERT_EQ(reader.getRecName(), ESM::REC_T4ST); reader.getRecHeader();
-            world.readRecord(reader, ESM::REC_T4ST);
+            world.readOblivionState(reader);
             ASSERT_NO_THROW(world.applyOblivionRuntimeState());
         };
         auto legacy = saved;

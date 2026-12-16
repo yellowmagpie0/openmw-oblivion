@@ -10,7 +10,7 @@
 
 #include "charactermanager.hpp"
 
-namespace ESM { struct SavedGame; }
+namespace ESM { struct SavedGame; class ESMWriter; }
 namespace MWBase { class World; }
 
 namespace MWState
@@ -55,6 +55,8 @@ namespace MWState
         virtual ESM::SavedGame preflight(ESM::ESMReader& reader, MWBase::World& world);
         virtual std::unique_ptr<LoadPlan> prepareLoad(ESM::ESMReader&, MWBase::World&) { return {}; }
         virtual void prepareSave(MWBase::World&) {}
+        virtual std::size_t extraRecordCount() const { return 0; }
+        virtual void writeExtraRecords(MWBase::World&, ESM::ESMWriter&) const {}
         virtual void writeProfile(ESM::SavedGame&) const {}
         virtual bool canQuickSave(const MWBase::World& world) const;
         virtual void saveEvent(MWBase::World&, std::string_view, const std::filesystem::path&) {}

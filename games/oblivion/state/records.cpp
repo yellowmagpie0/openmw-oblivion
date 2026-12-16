@@ -1,0 +1,55 @@
+#include "statemanager.hpp"
+
+#include <apps/openmw/mwworld/preparedworldservices.hpp>
+#include <apps/openmw/mwworld/projectilemanager.hpp>
+#include <apps/openmw/mwworld/weather.hpp>
+#include <components/esm3/esmreader.hpp>
+#include <components/esm3/esmwriter.hpp>
+#include <components/esm3/projectilestate.hpp>
+#include <components/esm4/runtimestate.hpp>
+
+namespace Oblivion
+{
+    void StateManager::writeExtraRecords(MWBase::World& world, ESM::ESMWriter& writer) const
+    {
+        const auto state = dynamic_cast<MWWorld::World&>(world).captureOblivionRuntimeState();
+        writer.startRecord(ESM4::RuntimeState::sRecordId);
+        state.save(writer);
+        writer.endRecord(ESM4::RuntimeState::sRecordId);
+    }
+}
+
+namespace MWWorld
+{
+    void World::readOblivionState(ESM::ESMReader& reader)
+    {
+        if (mGameProfile != ESM::GameProfile::Oblivion)
+            throw std::runtime_error("TES4 runtime state encountered while the Morrowind profile is active");
+        auto state = std::make_unique<ESM4::RuntimeState>();
+        state->load(reader);
+        // Shared records are still being restored here. Admission already
+        // checked immutable bindings; direct readers retain schema/content validation.
+        validateOblivionSnapshotContent(*state, mOblivionContentIdentities);
+        discardReplacedOblivionReferences(*state);
+        mPendingOblivionServices.reset();
+        mSharedDefinitionsPrepared = false;
+        mPendingOblivionRuntimeState = std::move(state);
+    }
+
+    std::function<bool()> World::prepareProjectiles(const std::vector<ESM::ProjectileState>& projectiles,
+        const std::vector<ESM::MagicBoltState>& bolts, const ESMStore& incoming)
+    {
+        if (projectiles.empty() && bolts.empty())
+            return {};
+        if (mGameProfile != ESM::GameProfile::Oblivion || !mProjectileManager)
+            throw std::runtime_error("Native projectile preparation requires an initialized Oblivion World");
+        return mProjectileManager->prepareRead(projectiles, bolts, mStore, incoming);
+    }
+
+    std::function<bool()> World::prepareWeather(const ESM::WeatherState& state)
+    {
+        if (mGameProfile != ESM::GameProfile::Oblivion || !mWeatherManager)
+            throw std::runtime_error("Native weather preparation requires an initialized Oblivion World");
+        return mWeatherManager->prepareRead(state);
+    }
+}

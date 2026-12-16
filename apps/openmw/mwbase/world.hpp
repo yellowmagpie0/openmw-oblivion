@@ -67,9 +67,6 @@ namespace ESM
     struct CreatureLevList;
     struct ItemLevList;
     struct TimeStamp;
-    struct WeatherState;
-    struct ProjectileState;
-    struct MagicBoltState;
     class RefId;
     struct ExteriorCellLocation;
 }
@@ -178,10 +175,6 @@ namespace MWBase
         virtual void write(ESM::ESMWriter& writer, Loading::Listener& listener) const = 0;
 
         virtual void readRecord(ESM::ESMReader& reader, uint32_t type) = 0;
-        virtual std::function<bool()> prepareWeather(const ESM::WeatherState& state) { return {}; }
-        virtual std::function<bool()> prepareProjectiles(const std::vector<ESM::ProjectileState>& projectiles,
-            const std::vector<ESM::MagicBoltState>& bolts, const MWWorld::ESMStore& incoming) { return {}; }
-
         virtual void useDeathCamera() = 0;
 
         virtual void setWaterHeight(const float height) = 0;

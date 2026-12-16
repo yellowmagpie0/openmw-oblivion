@@ -758,7 +758,7 @@ TEST(OblivionOwnership, DeferredPackageLockSurvivesWorldRestoreAndRejectsMalform
     reader.open(std::move(stream), "package-lock-restore");
     ASSERT_EQ(reader.getRecName(), ESM::REC_T4ST);
     reader.getRecHeader();
-    world.readRecord(reader, ESM::REC_T4ST);
+    world.readOblivionState(reader);
     ASSERT_NO_THROW(world.applyOblivionRuntimeState());
     const auto door = boundaryDoor(world);
     EXPECT_FALSE(door.getCellRef().isLocked());

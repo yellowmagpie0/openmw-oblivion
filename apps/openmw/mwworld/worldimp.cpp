@@ -1478,8 +1478,7 @@ namespace MWWorld
             + 1 // weather record
             + 1 // levitation/teleport enabled state
             + 1 // camera
-            + 1 // random state.
-            + (mGameProfile == ESM::GameProfile::Oblivion ? 1 : 0); // native TES4 runtime state
+            + 1; // random state
     }
 
     size_t World::countSavedGameCells() const
@@ -8286,14 +8285,6 @@ namespace MWWorld
 
     void World::write(ESM::ESMWriter& writer, Loading::Listener& progress) const
     {
-        if (mGameProfile == ESM::GameProfile::Oblivion)
-        {
-            const ESM4::RuntimeState state = captureOblivionRuntimeState();
-            writer.startRecord(ESM4::RuntimeState::sRecordId);
-            state.save(writer);
-            writer.endRecord(ESM4::RuntimeState::sRecordId);
-        }
-
         writer.startRecord(ESM::REC_RAND);
         writer.writeHNOString("RAND", Misc::Rng::serialize(mPrng));
         writer.endRecord(ESM::REC_RAND);
@@ -8322,72 +8313,6 @@ namespace MWWorld
         writer.endRecord(ESM::REC_CAM_);
     }
 
-    void World::validateOblivionSnapshotContent(const ESM4::RuntimeState& state,
-        const std::vector<std::pair<std::string, std::string>>& identities)
-    {
-        if (state.mVersion < 9)
-            throw std::invalid_argument("TES4 saves require native player values (runtime version 9 or newer)");
-        state.validate();
-        std::vector<ESM4::RuntimeContentIdentity> content;
-        content.reserve(identities.size());
-        for (const auto& [plugin, fingerprint] : identities)
-            content.push_back({ plugin, fingerprint });
-        state.validateContent(content);
-    }
-
-    void World::discardReplacedOblivionReferences(ESM4::RuntimeState& state) const
-    {
-        if (state.mContent.empty())
-            return; // An unversioned content set cannot establish what the save saw.
-
-        std::set<std::string, std::less<>> savedPlugins;
-        for (const auto& content : state.mContent)
-            savedPlugins.insert(ESM::normalizePluginName(content.mPlugin));
-
-        const auto& index = mStore.getFormKeyIndex();
-        std::erase_if(state.mReferences, [&](const auto& reference) {
-            if (!reference.mKey.isContent())
-                return false;
-            const auto* winner = index.winner(reference.mKey);
-            if (!winner || winner->mRecordType != ESM4::REC_REFR
-                || savedPlugins.contains(winner->mWinningPlugin))
-                return false;
-            const auto* placed = mStore.get<ESM4::Reference>().searchStatic(reference.mKey);
-            if (!winner->mDeleted && (!placed || placed->mBaseKey == reference.mBase))
-                return false;
-
-            const auto& history = *index.history(reference.mKey);
-            const auto previous = std::find_if(history.rbegin(), history.rend(), [&](const auto& entry) {
-                return savedPlugins.contains(entry.mWinningPlugin);
-            });
-            if (previous == history.rend() || previous->mDeleted || previous->mRecordType != ESM4::REC_REFR)
-                return false;
-
-            // A newly installed plugin may replace a placed object or delete it.
-            // Discard the old envelope only if NAME agrees with the saved load order.
-            return std::ranges::any_of(previous->mReferences, [&](const auto& link) {
-                return link.mSubRecordType == ESM::fourCC("NAME") && link.mTarget == reference.mBase;
-            });
-        });
-    }
-
-    std::function<bool()> World::prepareProjectiles(const std::vector<ESM::ProjectileState>& projectiles,
-        const std::vector<ESM::MagicBoltState>& bolts, const ESMStore& incoming)
-    {
-        if (projectiles.empty() && bolts.empty())
-            return {};
-        if (mGameProfile != ESM::GameProfile::Oblivion || !mProjectileManager)
-            throw std::runtime_error("Native projectile preparation requires an initialized Oblivion World");
-        return mProjectileManager->prepareRead(projectiles, bolts, mStore, incoming);
-    }
-
-    std::function<bool()> World::prepareWeather(const ESM::WeatherState& state)
-    {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !mWeatherManager)
-            throw std::runtime_error("Native weather preparation requires an initialized Oblivion World");
-        return mWeatherManager->prepareRead(state);
-    }
-
     void World::readRecord(ESM::ESMReader& reader, uint32_t type)
     {
         if (mSharedDefinitionsPrepared && ESMStore::isSavedDynamicRecord(type))
@@ -8408,21 +8333,6 @@ namespace MWWorld
             {
                 auto data = reader.getHNOString("RAND");
                 Misc::Rng::deserialize(data, mPrng);
-            }
-            break;
-            case ESM::REC_T4ST:
-            {
-                if (mGameProfile != ESM::GameProfile::Oblivion)
-                    throw std::runtime_error("TES4 runtime state encountered while the Morrowind profile is active");
-                auto state = std::make_unique<ESM4::RuntimeState>();
-                state->load(reader);
-                // Shared records are still being restored here. Admission already
-                // checked immutable bindings; direct readers retain schema/content validation.
-                validateOblivionSnapshotContent(*state, mOblivionContentIdentities);
-                discardReplacedOblivionReferences(*state);
-                mPendingOblivionServices.reset();
-                mSharedDefinitionsPrepared = false;
-                mPendingOblivionRuntimeState = std::move(state);
             }
             break;
             case ESM::REC_PLAY:

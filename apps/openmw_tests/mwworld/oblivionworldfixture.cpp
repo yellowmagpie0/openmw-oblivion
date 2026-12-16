@@ -120,7 +120,7 @@ namespace TestingOpenMW
         reader.open(std::move(stream), "native-marker-fixture");
         ASSERT_EQ(reader.getRecName(), ESM::REC_T4ST);
         reader.getRecHeader();
-        fixture.mWorld.readRecord(reader, ESM::REC_T4ST);
+        fixture.mWorld.readOblivionState(reader);
     }
 
     void prepareNativeSnapshotPlayer(NativeWorldFixture& fixture, const ESM4::RuntimeState& state)

@@ -14,6 +14,7 @@ if (BUILD_OPENMW OR BUILD_OPENMW_TESTS)
         state/nativeloadtransaction.cpp
         state/validation.cpp
         state/preparedsave.cpp
+        state/records.cpp
         state/saveadmission.cpp
         state/statemanager.cpp
         boot/session.hpp

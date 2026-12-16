@@ -64,6 +64,13 @@ namespace ESM
     class RefId;
 }
 
+namespace ESM
+{
+    struct WeatherState;
+    struct ProjectileState;
+    struct MagicBoltState;
+}
+
 namespace ESM4
 {
     struct Book;
@@ -788,9 +795,10 @@ namespace MWWorld
         void write(ESM::ESMWriter& writer, Loading::Listener& progress) const override;
 
         void readRecord(ESM::ESMReader& reader, uint32_t type) override;
-        std::function<bool()> prepareWeather(const ESM::WeatherState& state) override;
+        void readOblivionState(ESM::ESMReader& reader);
+        std::function<bool()> prepareWeather(const ESM::WeatherState& state);
         std::function<bool()> prepareProjectiles(const std::vector<ESM::ProjectileState>& projectiles,
-            const std::vector<ESM::MagicBoltState>& bolts, const ESMStore& incoming) override;
+            const std::vector<ESM::MagicBoltState>& bolts, const ESMStore& incoming);
 
         // switch to POV before showing player's death animation
         void useDeathCamera() override;

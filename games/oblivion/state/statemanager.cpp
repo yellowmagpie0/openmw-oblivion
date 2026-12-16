@@ -199,7 +199,7 @@ namespace Oblivion
             {
                 case ESM::REC_T4ST:
                     if (!preparedNative)
-                        world.readRecord(reader, type);
+                        world.readOblivionState(reader);
                     else
                         reader.skipRecord();
                     return true;
