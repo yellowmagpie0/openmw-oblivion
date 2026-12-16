@@ -102,10 +102,10 @@ namespace MWWorld
         // The original Player +6E5/+590 suppression state has no producer in
         // this profile; its constructed-zero branch is the supported state.
         if (!player && life && life->mPhase == ESM4::ActorLifePhase::Alive
-            && mRuntime->mActive && mRuntime->mActive->mCombatControllers.contains(key))
+            && runtimeStorage()->mSnapshots.mActive && runtimeStorage()->mSnapshots.mActive->mCombatControllers.contains(key))
         {
-            const auto found = mRuntime->mActive->mFriendHitCounters.find(key);
-            if (found != mRuntime->mActive->mFriendHitCounters.end() && !found->second.empty())
+            const auto found = runtimeStorage()->mSnapshots.mActive->mFriendHitCounters.find(key);
+            if (found != runtimeStorage()->mSnapshots.mActive->mFriendHitCounters.end() && !found->second.empty())
             {
                 ESM4::FriendHitCounters counters(true, found->second);
                 // 420E90/42AFF0 reads GLOBAL B33E9C, not the per-actor
@@ -141,15 +141,15 @@ namespace MWWorld
                 actor, movement, MWMechanics::combatService(*this)->findSpellCast(key) != nullptr, settings, prepareParalysis, processEffects,
                     resolveOblivionEssentialRecoverySettings(mStore), getGodModeState());
         if (friendHits)
-            mRuntime->mActive->mFriendHitCounters.at(key).swap(*friendHits);
+            runtimeStorage()->mSnapshots.mActive->mFriendHitCounters.at(key).swap(*friendHits);
         // Dead and disabled targets release combat intent so a living actor
         // can resume its package. Essential knockout keeps the target eligible.
         const auto* currentLife = MWMechanics::combatService(*this)->findActorLife(key);
         if (!player && currentLife && currentLife->mPhase == ESM4::ActorLifePhase::Alive
-            && mRuntime->mActive)
+            && runtimeStorage()->mSnapshots.mActive)
         {
-            const auto controller = mRuntime->mActive->mCombatControllers.find(key);
-            if (controller != mRuntime->mActive->mCombatControllers.end() && !controller->second.empty())
+            const auto controller = runtimeStorage()->mSnapshots.mActive->mCombatControllers.find(key);
+            if (controller != runtimeStorage()->mSnapshots.mActive->mCombatControllers.end() && !controller->second.empty())
             {
                 auto remaining = controller->second;
                 std::erase_if(remaining, [&](const auto& target) {
@@ -182,7 +182,7 @@ namespace MWWorld
                     }
                     Log(Debug::Info) << "M15 terminal combat targets retired: actor=" << key.serialize()
                                      << " remaining=" << (getOblivionCombatTarget(key).has_value()
-                                             ? mRuntime->mActive->mCombatControllers.at(key).size() : 0);
+                                             ? runtimeStorage()->mSnapshots.mActive->mCombatControllers.at(key).size() : 0);
                 }
             }
         }

@@ -29,8 +29,6 @@ namespace MWWorld
 {
     World::RuntimeBindings::RuntimeBindings()
         : mStorage(new RuntimeStorage, [](RuntimeStorage* storage) { delete storage; })
-        , mActive(mStorage->mSnapshots.mActive)
-        , mPending(mStorage->mSnapshots.mPending)
         , mEventRecorder(mStorage->mEventRecorder)
         , mUpdateCollisionShape(&World::updateOblivionAnimatedReference)
         , mBeginFrame([](World& world, float duration, bool paused) {
@@ -106,8 +104,8 @@ namespace MWWorld
                     MWMechanics::combatService(world)->crimeContracts().mJails.end(), [&](const auto& jail) {
                         return jail.mPhase == ESM4::JailPhase::Serving
                             && (ESM4::runtimeReferenceKey(jail.mActor) == ESM::FormKey::dynamic("player", 1)
-                                || (world.activeSnapshot() && ESM4::runtimeReferenceKey(jail.mActor)
-                                    == ESM4::runtimeReferenceKey(world.activeSnapshot()->mPlayer.mReference)));
+                                || (activeSnapshot(world) && ESM4::runtimeReferenceKey(jail.mActor)
+                                    == ESM4::runtimeReferenceKey(activeSnapshot(world)->mPlayer.mReference)));
                     });
             return world.mPlayerInJail;
         })
@@ -174,15 +172,15 @@ namespace MWWorld
 
     void World::updateOblivionLevelledActors()
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || pendingSnapshot()
+        if (mGameProfile != ESM::GameProfile::Oblivion || pendingSnapshot(*this)
             || !mPlayer || !mWorldScene || !MWMechanics::combatService(*this) || getPlayerPtr().isEmpty()) return;
         const int level = getPlayerPtr().getClass().getCreatureStats(getPlayerPtr()).getLevel();
         std::optional<MWMechanics::OblivionSavedReferenceIndex> enableStates;
         const auto placementEnabled = [&](const ESM4::Reference& placed) {
             // Unresolved leveled markers often have no save row. Share the
             // lookup across their enable-parent chains for this update.
-            if (activeSnapshot() && (!enableStates || !enableStates->matches(activeSnapshot()->mReferences)))
-                enableStates.emplace(activeSnapshot()->mReferences);
+            if (activeSnapshot(*this) && (!enableStates || !enableStates->matches(activeSnapshot(*this)->mReferences)))
+                enableStates.emplace(activeSnapshot(*this)->mReferences);
             return getOblivionReferenceEnabled(placed.mFormKey, enableStates ? &*enableStates : nullptr).value_or(false);
         };
         for (CellStore* cell : mWorldScene->getActiveCells())
@@ -241,8 +239,8 @@ namespace MWWorld
                     // The parent can have changed since the original cell was authored.
                     prepared->get().getRefData().enable();
                 }
-                if (!activeSnapshot()) mRuntime->mActive = std::make_unique<ESM4::RuntimeState>();
-                activeSnapshot()->mReferences.reserve(activeSnapshot()->mReferences.size() + 1);
+                if (!activeSnapshot(*this)) runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>();
+                activeSnapshot(*this)->mReferences.reserve(activeSnapshot(*this)->mReferences.size() + 1);
                 if (prepared)
                 {
                     const std::array<Ptr, 1> inserted{prepared->get()};
@@ -252,7 +250,7 @@ namespace MWWorld
                     prepared->commit();
                     registry.commit();
                 }
-                auto& references = activeSnapshot()->mReferences;
+                auto& references = activeSnapshot(*this)->mReferences;
                 // Reserve above may have moved the row created by Enable or Disable.
                 auto inserted = std::ranges::find(references, saved.mKey, &ESM4::RuntimeReferenceState::mKey);
                 if (inserted == references.end())

@@ -142,19 +142,19 @@ namespace MWWorld
             if (!targetsActor)
                 projectile.mMaximumDistance = std::min(projectile.mMaximumDistance, targetDistance);
             ensureActiveSnapshot();
-            const auto serial = activeSnapshot()->mNextMagicProjectile;
+            const auto serial = activeSnapshot(*this)->mNextMagicProjectile;
             if (!serial || serial == std::numeric_limits<std::uint64_t>::max())
                 throw std::overflow_error("native magic projectile serial exhausted");
-            if (!activeSnapshot()->mNativeMagicProjectiles.emplace(serial, std::move(projectile)).second)
+            if (!activeSnapshot(*this)->mNativeMagicProjectiles.emplace(serial, std::move(projectile)).second)
                 throw std::logic_error("native magic projectile serial reused");
-            activeSnapshot()->mNextMagicProjectile = serial + 1;
+            activeSnapshot(*this)->mNextMagicProjectile = serial + 1;
             Log(Debug::Info) << "TES4 environmental projectile: source=" << key.serialize() << " id=" << serial
                 << " spell=" << spell.serialize() << " target=" << targetKey.serialize();
             return true;
         }
         if (recipient.getClass().getCreatureStats(recipient).isDead()) return true;
         ensureActiveSnapshot();
-        writeOblivionEnvironmentalFire(fireEffectOwner(*this, *activeSnapshot(), key), effect);
+        writeOblivionEnvironmentalFire(fireEffectOwner(*this, *activeSnapshot(*this), key), effect);
         if (mRuntime->mStorage->mReferenceEffects) mRuntime->mStorage->mReferenceEffects->invalidate();
         Log(Debug::Info) << "TES4 environmental fire cast: source=" << key.serialize()
             << " spell=" << spell.serialize() << " magnitude=" << effect->mMagnitude << " duration=" << effect->mDuration;
@@ -231,12 +231,12 @@ namespace MWWorld
 
     void World::updateOblivionEnvironmentalFire(float duration)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !activeSnapshot() || !MWMechanics::combatService(*this)) return;
+        if (mGameProfile != ESM::GameProfile::Oblivion || !activeSnapshot(*this) || !MWMechanics::combatService(*this)) return;
         if (!std::isfinite(duration) || duration < 0) throw std::invalid_argument("invalid environmental fire frame");
         if (duration == 0) return;
         if (!mRuntime->mStorage->mReferenceEffects)
             mRuntime->mStorage->mReferenceEffects = std::make_unique<OblivionReferenceEffectIndex>();
-        const auto sources = mRuntime->mStorage->mReferenceEffects->fire(*activeSnapshot());
+        const auto sources = mRuntime->mStorage->mReferenceEffects->fire(*activeSnapshot(*this));
         if (sources.empty()) return;
         const auto player = getPlayerPtr();
         const auto playerKey = ESM::FormKey::dynamic("player", 1);
@@ -446,11 +446,11 @@ namespace MWWorld
 
     void World::updateOblivionAccessionSummons(float duration)
     {
-        if (!activeSnapshot() || !MWMechanics::combatService(*this) || duration <= 0)
+        if (!activeSnapshot(*this) || !MWMechanics::combatService(*this) || duration <= 0)
             return;
         if (!mRuntime->mStorage->mReferenceEffects)
             mRuntime->mStorage->mReferenceEffects = std::make_unique<OblivionReferenceEffectIndex>();
-        const auto summons = mRuntime->mStorage->mReferenceEffects->summons(*activeSnapshot());
+        const auto summons = mRuntime->mStorage->mReferenceEffects->summons(*activeSnapshot(*this));
         const auto* owner = MWMechanics::combatService(*this)->findActorLife(ESM::FormKey::dynamic("player", 1));
         for (const auto& key : summons)
         {
@@ -575,10 +575,10 @@ namespace MWWorld
         projectile.mModel = inputs->mDamage.mModel;
         projectile.validate();
         ensureActiveSnapshot();
-        const auto serial = activeSnapshot()->mNextMagicProjectile;
+        const auto serial = activeSnapshot(*this)->mNextMagicProjectile;
         if (!serial || serial == std::numeric_limits<std::uint64_t>::max())
             throw std::overflow_error("native magic projectile serial exhausted");
-        auto projectiles = activeSnapshot()->mNativeMagicProjectiles;
+        auto projectiles = activeSnapshot(*this)->mNativeMagicProjectiles;
         if (!projectiles.emplace(serial, std::move(projectile)).second)
             throw std::logic_error("native magic projectile serial reused");
         auto nextCharge = item->getCellRef();
@@ -586,8 +586,8 @@ namespace MWWorld
         // All allocation/validation precedes this no-throw publication. The
         // controller publishes its released flag immediately after return.
         item->getCellRef().swapNativeEnchantmentCharge(nextCharge);
-        activeSnapshot()->mNativeMagicProjectiles.swap(projectiles);
-        activeSnapshot()->mNextMagicProjectile = serial + 1;
+        activeSnapshot(*this)->mNativeMagicProjectiles.swap(projectiles);
+        activeSnapshot(*this)->mNextMagicProjectile = serial + 1;
         return true;
     }
 
@@ -752,14 +752,14 @@ namespace MWWorld
             if (magnitude > 0)
             {
                 ensureActiveSnapshot();
-                references = prepareCharmRecipient(*activeSnapshot(), target,
+                references = prepareCharmRecipient(*activeSnapshot(*this), target,
                     {spellKey, caster, magnitude, 0}, [&] { return captureOblivionRuntimeState(); });
             }
         }
         MWMechanics::combatService(*this)->publishPlayerValues(*mPlayer, std::move(values), resolveOblivionPlayerDynamicBaseSettings(mStore));
         if (references)
         {
-            activeSnapshot()->mReferences.swap(*references);
+            activeSnapshot(*this)->mReferences.swap(*references);
             if (mRuntime->mStorage->mReferenceEffects) mRuntime->mStorage->mReferenceEffects->invalidate();
             applied = true;
         }
@@ -824,7 +824,7 @@ namespace MWWorld
         values.mValues[9] = ESM4::changeActorValueModifier(values.mValues[9], values.mOwner, 9,
             ESM4::ActorValueModifier::Damage, -cast->mCost);
         ensureActiveSnapshot();
-        auto& state = *activeSnapshot();
+        auto& state = *activeSnapshot(*this);
         const auto serial = state.mNextMagicProjectile;
         if (!serial || serial == std::numeric_limits<std::uint64_t>::max())
             throw std::overflow_error("native magic projectile serial exhausted");
@@ -991,7 +991,7 @@ namespace MWWorld
             auto projectile = makeSpellProjectile(mStore, source, source.getCellRef().getFormKey(),
                 spellKey, *inputs, 1.f, origin, direction);
             ensureActiveSnapshot();
-            auto& state = *activeSnapshot();
+            auto& state = *activeSnapshot(*this);
             const auto id = state.mNextMagicProjectile;
             if (!id || id == std::numeric_limits<std::uint64_t>::max()
                 || !state.mNativeMagicProjectiles.emplace(id, std::move(projectile)).second)
@@ -1118,7 +1118,7 @@ namespace MWWorld
                     ensureActiveSnapshot();
                     const OblivionEnvironmentalFire fire{spellKey, static_cast<float>(effect.mMagnitude),
                         static_cast<float>(effect.mDuration), 0.f, {{caster, {scale, 0.f}}}};
-                    writeOblivionEnvironmentalFire(fireEffectOwner(*this, *activeSnapshot(), caster), fire);
+                    writeOblivionEnvironmentalFire(fireEffectOwner(*this, *activeSnapshot(*this), caster), fire);
                     if (mRuntime->mStorage->mReferenceEffects)
                         mRuntime->mStorage->mReferenceEffects->invalidate();
                 }
@@ -1153,7 +1153,7 @@ namespace MWWorld
             return false;
         auto projectile = makeSpellProjectile(mStore, source, caster, spellKey, *inputs, 1.f, origin, direction);
         ensureActiveSnapshot();
-        auto& state = *activeSnapshot();
+        auto& state = *activeSnapshot(*this);
         const auto id = state.mNextMagicProjectile;
         if (!id || id == std::numeric_limits<std::uint64_t>::max()
             || !state.mNativeMagicProjectiles.emplace(id, std::move(projectile)).second)
@@ -1209,17 +1209,17 @@ namespace MWWorld
         auto projectile = makeSpellProjectile(mStore, actor, caster, spellKey, *damage,
             scroll ? 1.f : power, position, direction);
         ensureActiveSnapshot();
-        const auto serial = activeSnapshot()->mNextMagicProjectile;
+        const auto serial = activeSnapshot(*this)->mNextMagicProjectile;
         if (!serial || serial == std::numeric_limits<std::uint64_t>::max())
             throw std::overflow_error("native magic projectile serial exhausted");
-        auto projectiles = activeSnapshot()->mNativeMagicProjectiles;
+        auto projectiles = activeSnapshot(*this)->mNativeMagicProjectiles;
         if (!projectiles.emplace(serial, std::move(projectile)).second)
             throw std::logic_error("native magic projectile serial reused");
         MWMechanics::combatService(*this)->publishPlayerValues(*mPlayer, std::move(values), resolveOblivionPlayerDynamicBaseSettings(mStore));
         // Resource publication is transactional; the remaining ownership swaps
         // cannot throw. advanceItemCast then publishes the released flag once.
-        activeSnapshot()->mNativeMagicProjectiles.swap(projectiles);
-        activeSnapshot()->mNextMagicProjectile = serial + 1;
+        activeSnapshot(*this)->mNativeMagicProjectiles.swap(projectiles);
+        activeSnapshot(*this)->mNextMagicProjectile = serial + 1;
         return true;
     }
 
@@ -1244,14 +1244,14 @@ namespace MWWorld
 
     void World::updateOblivionMagicProjectiles(float duration)
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !activeSnapshot() || !MWMechanics::combatService(*this)
+        if (mGameProfile != ESM::GameProfile::Oblivion || !activeSnapshot(*this) || !MWMechanics::combatService(*this)
             || !mPhysics || !mWorldScene || !mProjectileManager) return;
         if (!std::isfinite(duration) || duration < 0) throw std::invalid_argument("invalid native magic frame");
         if (duration > 0)
         {
             if (!mRuntime->mStorage->mReferenceEffects)
                 mRuntime->mStorage->mReferenceEffects = std::make_unique<OblivionReferenceEffectIndex>();
-            const auto recipients = mRuntime->mStorage->mReferenceEffects->charm(*activeSnapshot());
+            const auto recipients = mRuntime->mStorage->mReferenceEffects->charm(*activeSnapshot(*this));
             for (const auto& key : recipients)
             {
                 auto* reference = findOblivionSavedReference(key);
@@ -1277,7 +1277,7 @@ namespace MWWorld
                 }
                 if (!active) mRuntime->mStorage->mReferenceEffects->forgetCharm(key);
             }
-            const auto demoralized = mRuntime->mStorage->mReferenceEffects->demoralized(*activeSnapshot());
+            const auto demoralized = mRuntime->mStorage->mReferenceEffects->demoralized(*activeSnapshot(*this));
             for (const auto& key : demoralized)
             {
                 auto* reference = findOblivionSavedReference(key);
@@ -1300,7 +1300,7 @@ namespace MWWorld
                     mRuntime->mStorage->mReferenceEffects->forgetDemoralized(key);
             }
         }
-        auto& projectiles = activeSnapshot()->mNativeMagicProjectiles;
+        auto& projectiles = activeSnapshot(*this)->mNativeMagicProjectiles;
         if (projectiles.empty() || duration == 0)
         {
             Oblivion::syncMagic(*mProjectileManager, projectiles);
@@ -1604,8 +1604,8 @@ namespace MWWorld
                             const auto owner = std::ranges::find(live.mReferences, key, &ESM4::RuntimeReferenceState::mKey);
                             if (owner == live.mReferences.end())
                                 continue;
-                            activeSnapshot()->mReferences.push_back(*owner);
-                            saved = &activeSnapshot()->mReferences.back();
+                            activeSnapshot(*this)->mReferences.push_back(*owner);
+                            saved = &activeSnapshot(*this)->mReferences.back();
                         }
                         saved->mCustomState.insert_or_assign(
                             std::string(sDemoralizedPrefix) + flight.mSource.serialize(),
@@ -1750,7 +1750,7 @@ namespace MWWorld
                     std::optional<ESM4::RuntimeReferenceState> owner;
                     if (fireScale > 0)
                     {
-                        owner = fireEffectOwner(*this, *activeSnapshot(), flight.mCaster);
+                        owner = fireEffectOwner(*this, *activeSnapshot(*this), flight.mCaster);
                         OblivionEnvironmentalFire burn{flight.mSource, static_cast<float>(fury->mFire.mMagnitude),
                             static_cast<float>(fury->mFire.mDuration), 0};
                         if (auto pending = readOblivionEnvironmentalFire(*owner); pending && pending->mSpell == burn.mSpell)
@@ -1808,7 +1808,7 @@ namespace MWWorld
                             static_cast<float>(fireball->mDuration), 0.f, {{key, {scale}}}};
                         auto adoption = MWMechanics::combatService(*this)->guardLifeAdoption(recipient);
                         adoptOblivionActorLife(recipient);
-                        writeOblivionEnvironmentalFire(fireEffectOwner(*this, *activeSnapshot(), key), burn);
+                        writeOblivionEnvironmentalFire(fireEffectOwner(*this, *activeSnapshot(*this), key), burn);
                         adoption.commit();
                         if (caster == player)
                             recordOblivionPlayerFactionOffense(key, ESM4::FactionFlag::PlayerAttack);
@@ -1849,7 +1849,7 @@ namespace MWWorld
                         auto adoption = MWMechanics::combatService(*this)->guardLifeAdoption(recipient, isPlayer ? mPlayer.get() : nullptr);
                         adoptOblivionActorLife(recipient);
                         burn.mTargets.emplace(key, OblivionEnvironmentalFire::Target{scale});
-                        auto saved = fireEffectOwner(*this, *activeSnapshot(), flight.mCaster);
+                        auto saved = fireEffectOwner(*this, *activeSnapshot(*this), flight.mCaster);
                         writeOblivionEnvironmentalFire(saved, burn);
                         const float damage = flight.mMagnitude * scale;
                         const auto recovery = resolveOblivionEssentialRecoverySettings(mStore);
@@ -1924,11 +1924,11 @@ namespace MWWorld
                             if (projectile.mCaster != ESM::FormKey::dynamic("player", 1) || targetPlayer)
                                 throw std::runtime_error("unsupported native Charm caster or recipient");
                             const auto key = target.getCellRef().getFormKey();
-                            auto references = prepareCharmRecipient(*activeSnapshot(), key,
+                            auto references = prepareCharmRecipient(*activeSnapshot(*this), key,
                                 {projectile.mSource, projectile.mCaster, magnitude, 0},
                                 [&] { return captureOblivionRuntimeState(); });
                             appliedCharm.emplace(key, magnitude);
-                            activeSnapshot()->mReferences.swap(references);
+                            activeSnapshot(*this)->mReferences.swap(references);
                             if (mRuntime->mStorage->mReferenceEffects) mRuntime->mStorage->mReferenceEffects->invalidate();
                         }
                     }

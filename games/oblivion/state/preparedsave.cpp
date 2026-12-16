@@ -1,3 +1,4 @@
+#include "playermetadata.hpp"
 #include <games/oblivion/world/runtimestorage.hpp>
 #include "preparedworldservices.hpp"
 #include <apps/openmw/mwworld/player.hpp>
@@ -34,7 +35,7 @@ namespace MWWorld
             // Resolve dynamic classes through its Player facade, never
             // through an outgoing record that the next clear will remove.
             const ESM::FormKeyResolver resolver(world.mContentFiles);
-            auto player = world.mStore.prepareRestoredPlayerMetadata(
+            auto player = MWWorld::prepareRestoredPlayerMetadata(world.mStore,
                 state, *definitions, world.mContentFiles);
             if (!state.mPlayer.mBirthSign.isNull())
             {
@@ -63,7 +64,7 @@ namespace MWWorld
             return false;
         auto& world = *mWorld;
         if (world.mClearGeneration != mClearGeneration
-            || world.mRuntime->mPending || world.mRuntime->mActive
+            || world.runtimeStorage()->mSnapshots.mPending || world.runtimeStorage()->mSnapshots.mActive
             || world.mGameProfile != ESM::GameProfile::Oblivion)
             return false;
         if (mServices->mDefinitions)
@@ -78,7 +79,7 @@ namespace MWWorld
         }
         if (mState)
         {
-            world.mRuntime->mPending = std::move(mState);
+            world.runtimeStorage()->mSnapshots.mPending = std::move(mState);
             world.mRuntime->mStorage->mSnapshots.mPrepared = std::move(mServices);
         }
         else

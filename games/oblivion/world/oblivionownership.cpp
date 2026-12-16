@@ -1,3 +1,4 @@
+#include <games/oblivion/world/runtimestorage.hpp>
 #include "oblivionownership.hpp"
 #include "obliviontrespass.hpp"
 #include <apps/openmw/mwworld/cellstore.hpp>
@@ -30,7 +31,7 @@ namespace MWWorld
         if (mGameProfile != ESM::GameProfile::Oblivion) return std::nullopt;
         const auto* faction = mStore.search<ESM4::Faction>(key);
         if (!faction || (faction->mFlags & ESM4::Rec_Deleted)) return std::nullopt;
-        const auto* state = incomingOrActive();
+        const auto* state = incomingOrActive(*this);
         const auto authored = faction->mFactionFlags.value_or(0);
         if (state)
             if (const auto override = state->mPlayerFactionFlags.find(key); override != state->mPlayerFactionFlags.end())
@@ -45,10 +46,10 @@ namespace MWWorld
         if (!current || !(bit & ESM4::PlayerFactionFlagMask)) return false;
         const std::uint8_t updated = enabled ? *current | bit : *current & ~bit;
         if (updated == *current) return true;
-        if (pendingSnapshot())
+        if (pendingSnapshot(*this))
             throw std::logic_error("Cannot change player faction flags during runtime restoration");
         ensureActiveSnapshot();
-        auto& overrides = activeSnapshot()->mPlayerFactionFlags;
+        auto& overrides = activeSnapshot(*this)->mPlayerFactionFlags;
         if (overrides.size() >= 1'000'000 && !overrides.contains(key))
             throw std::length_error("Player faction flags exceed the collection limit");
         overrides.insert_or_assign(key, updated & ESM4::PlayerFactionFlagMask);
@@ -132,9 +133,9 @@ namespace MWWorld
 
     std::uint16_t World::getOblivionCellFlags(const ESM4::Cell& cell) const
     {
-        if (activeSnapshot())
+        if (activeSnapshot(*this))
         {
-            const auto& overrides = activeSnapshot()->mCellPublicFlags;
+            const auto& overrides = activeSnapshot(*this)->mCellPublicFlags;
             const auto found = overrides.find(cell.mFormKey);
             if (found != overrides.end())
                 return found->second ? cell.mCellFlags | ESM4::CELL_Public : cell.mCellFlags & ~ESM4::CELL_Public;
@@ -148,7 +149,7 @@ namespace MWWorld
         if (mGameProfile != ESM::GameProfile::Oblivion || !cell || (cell->mFlags & ESM4::Rec_Deleted))
             return false;
         ensureActiveSnapshot();
-        auto& overrides = activeSnapshot()->mCellPublicFlags;
+        auto& overrides = activeSnapshot(*this)->mCellPublicFlags;
         if (overrides.size() >= 1'000'000 && !overrides.contains(key))
             throw std::length_error("Native cell public override map exceeds the collection limit");
         overrides.insert_or_assign(key, flag);
@@ -157,7 +158,7 @@ namespace MWWorld
 
     ESM::FormId World::getOblivionCellOwner(const ESM4::Cell& cell) const
     {
-        const auto* state = incomingOrActive();
+        const auto* state = incomingOrActive(*this);
         if (state)
             if (const auto owner = state->mCellOwners.find(cell.mFormKey); owner != state->mCellOwners.end())
                 return ESM::FormKeyResolver(mContentFiles).toFormId(owner->second).value();
@@ -175,10 +176,10 @@ namespace MWWorld
             || ((!npc || (npc->mFlags & ESM4::Rec_Deleted))
                 && (!faction || (faction->mFlags & ESM4::Rec_Deleted))))
             return false;
-        if (pendingSnapshot())
+        if (pendingSnapshot(*this))
             throw std::logic_error("Cannot change cell ownership during runtime restoration");
         ensureActiveSnapshot();
-        auto& owners = activeSnapshot()->mCellOwners;
+        auto& owners = activeSnapshot(*this)->mCellOwners;
         if (owners.size() >= 1'000'000 && !owners.contains(key))
             throw std::length_error("Native cell owner overrides exceed the collection limit");
         owners.insert_or_assign(key, owner);

@@ -143,9 +143,9 @@ namespace MWWorld
 
     std::optional<ESM4::ActorDrawState> World::oblivionSavedActorDrawState(const Ptr& actor) const
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !activeSnapshot())
+        if (mGameProfile != ESM::GameProfile::Oblivion || !activeSnapshot(*this))
             return std::nullopt;
-        return savedActorDrawState(mStore, actor, *activeSnapshot());
+        return savedActorDrawState(mStore, actor, *activeSnapshot(*this));
     }
 
     bool World::restoreOblivionActorDrawState(const Ptr& actor) const
@@ -175,12 +175,12 @@ namespace MWWorld
         if (base.isNull())
             return nullptr;
         const auto key = actor.getCellRef().getFormKey();
-        const ESM4::RuntimeState* snapshot = activeSnapshot();
-        if (pendingSnapshot())
-            for (const auto& reference : pendingSnapshot()->mReferences)
+        const ESM4::RuntimeState* snapshot = activeSnapshot(*this);
+        if (pendingSnapshot(*this))
+            for (const auto& reference : pendingSnapshot(*this)->mReferences)
                 if (reference.mKey == key && reference.mCustomState.contains("native.levelled_actor.level"))
                 {
-                    snapshot = pendingSnapshot();
+                    snapshot = pendingSnapshot(*this);
                     break;
                 }
         if (!snapshot) return nullptr;
@@ -211,8 +211,8 @@ namespace MWWorld
         if (!MWMechanics::combatService(*this) || !mPlayer)
             return false;
         ESM4::RuntimeReferenceState* reference = nullptr;
-        if (activeSnapshot())
-            for (auto& saved : activeSnapshot()->mReferences)
+        if (activeSnapshot(*this))
+            for (auto& saved : activeSnapshot(*this)->mReferences)
                 if (saved.mKey == ESM::FormKey::dynamic("player", 1))
                 {
                     reference = &saved;
@@ -274,8 +274,8 @@ namespace MWWorld
             playerLevel = static_cast<std::uint16_t>(level);
         }
         ESM4::RuntimeReferenceState* reference = nullptr;
-        if (activeSnapshot())
-            for (auto& saved : activeSnapshot()->mReferences)
+        if (activeSnapshot(*this))
+            for (auto& saved : activeSnapshot(*this)->mReferences)
                 if (saved.mKey == key)
                 {
                     reference = &saved;
@@ -332,8 +332,8 @@ namespace MWWorld
         const auto recovery = essential
             ? resolveOblivionEssentialRecoverySettings(mStore) : ESM4::EssentialRecoverySettings{};
         ESM4::RuntimeReferenceState* reference = nullptr;
-        if (activeSnapshot())
-            for (auto& saved : activeSnapshot()->mReferences)
+        if (activeSnapshot(*this))
+            for (auto& saved : activeSnapshot(*this)->mReferences)
                 if (saved.mKey == actor)
                 {
                     reference = &saved;
@@ -403,13 +403,13 @@ namespace MWWorld
             if (!mOblivionDynamicReferenceIdentity)
                 mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
             const std::weak_ptr<const char> identity = mOblivionDynamicReferenceIdentity;
-            const auto* stateOwner = activeSnapshot();
+            const auto* stateOwner = activeSnapshot(*this);
             auto windows = MWBase::Environment::get().getWindowManager();
             const auto prompt = definition->mData.type == 5 ? "Poison your next shot with " : "Apply poison to ";
             windows->interactiveMessageBox(prompt + std::string(weapon.getClass().getName(weapon)) + "?",
                 {"Yes", "No"}, true, 1);
             const int choice = windows->readPressedButton();
-            if (identity.expired() || getPlayerPtr() != actor || activeSnapshot() != stateOwner)
+            if (identity.expired() || getPlayerPtr() != actor || activeSnapshot(*this) != stateOwner)
                 return true;
             if (choice != 0) return true;
             const auto current = inventory.getSlot(InventoryStore::Slot_CarriedRight);

@@ -93,18 +93,18 @@ namespace MWWorld
     void World::applyOblivionRuntimeState()
     {
         mSharedDefinitionsPrepared = false;
-        if (!mRuntime->mPending)
+        if (!runtimeStorage()->mSnapshots.mPending)
         {
-            if (mRuntime->mActive)
+            if (runtimeStorage()->mSnapshots.mActive)
                 return; // An accepted snapshot must never be replayed by a second apply.
             // A legacy save may omit T4ST, but cannot then declare owners in
             // the native Lua companion. Do not silently orphan those scripts.
             Oblivion::validateScriptOwners({});
             return;
         }
-        normalizeOblivionEnableParents(*mRuntime->mPending);
-        discardDisabledNativeCombatTargets(*mRuntime->mPending);
-        const ESM4::RuntimeState& state = *mRuntime->mPending;
+        normalizeOblivionEnableParents(*runtimeStorage()->mSnapshots.mPending);
+        discardDisabledNativeCombatTargets(*runtimeStorage()->mSnapshots.mPending);
+        const ESM4::RuntimeState& state = *runtimeStorage()->mSnapshots.mPending;
         // A live loose model/body is replaced through scene readmission. Reject
         // direct application before changing references or any native authority.
         if (mPhysics)
@@ -751,7 +751,7 @@ namespace MWWorld
             throw std::logic_error("native reference publication preparation is stale");
         if (!preparedCellMoves.commit())
             throw std::logic_error("native cell movement preparation is stale");
-        mRuntime->mActive = std::move(mRuntime->mPending);
+        runtimeStorage()->mSnapshots.mActive = std::move(runtimeStorage()->mSnapshots.mPending);
         mRuntime->mStorage->mReferenceEffects.reset();
         mOblivionLooseWeaponStates = std::move(preparedLooseWeapons);
         mOblivionAnimatedReferenceStates = std::move(preparedAnimatedReferences);

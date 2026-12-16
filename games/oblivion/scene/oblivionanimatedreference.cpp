@@ -208,7 +208,7 @@ namespace MWWorld
         const auto steps = mPhysics->takeAnimatedReferenceContacts();
         if (steps.empty()) return; // No physics step is not a separation event.
         ensureActiveSnapshot();
-        auto& previous = activeSnapshot()->mNativeTrapContacts;
+        auto& previous = activeSnapshot(*this)->mNativeTrapContacts;
         for (const auto& step : steps)
         {
             std::set<ESM4::RuntimeTrapContact> overlaps;

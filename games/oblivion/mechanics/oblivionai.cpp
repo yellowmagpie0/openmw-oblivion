@@ -1811,7 +1811,7 @@ namespace MWMechanics
         context.mResolve = [this, snapshot, resolver, locationFor, resolveGlobal](const ESM4::PackageCondition& condition,
                            ESM4::ConditionSubject subject) -> ESM4::ConditionValue {
             if (condition.mFunction == 190)
-                return value(ESM4::playerAmountSoldStolen(mWorld.mRuntime->mActive.get()));
+                return value(ESM4::playerAmountSoldStolen(mWorld.runtimeStorage()->mSnapshots.mActive.get()));
             if (condition.mFunction == 251)
             {
                 const auto* scripts = MWWorld::scriptHost(mWorld);
@@ -2857,7 +2857,7 @@ namespace MWMechanics
                     }
                     case 170: return value(ESM4::calendarDayOfWeek(now()));
                     case 171: return value(mWorld.isPlayerInJail());
-                    case 190: return value(ESM4::playerAmountSoldStolen(mWorld.mRuntime->mActive.get()));
+                    case 190: return value(ESM4::playerAmountSoldStolen(mWorld.runtimeStorage()->mSnapshots.mActive.get()));
                     case 249:
                     {
                         const auto* combat = MWMechanics::combatService(mWorld);
@@ -2945,7 +2945,7 @@ namespace MWMechanics
         context.mResolve = [this, actor, target, &live, resolveGlobal, dialogue](const ESM4::PackageCondition& condition,
                            ESM4::ConditionSubject subject) -> ESM4::ConditionValue {
             if (condition.mFunction == 190)
-                return value(ESM4::playerAmountSoldStolen(mWorld.mRuntime->mActive.get()));
+                return value(ESM4::playerAmountSoldStolen(mWorld.runtimeStorage()->mSnapshots.mActive.get()));
             if (condition.mFunction == 251)
             {
                 const auto* scripts = MWWorld::scriptHost(mWorld);
@@ -6226,8 +6226,8 @@ namespace MWMechanics
         // references. Refresh the borrowed index at actor/step boundaries when
         // the backing vector changes; in-place state edits remain visible.
         std::optional<OblivionSavedReferenceIndex> references;
-        if (mWorld.mRuntime->mActive)
-            references.emplace(std::span<const ESM4::RuntimeReferenceState>(mWorld.mRuntime->mActive->mReferences));
+        if (mWorld.runtimeStorage()->mSnapshots.mActive)
+            references.emplace(std::span<const ESM4::RuntimeReferenceState>(mWorld.runtimeStorage()->mSnapshots.mActive->mReferences));
         struct ResetIndex
         {
             const OblivionSavedReferenceIndex*& mSlot;
@@ -6236,9 +6236,9 @@ namespace MWMechanics
         } reset{mLowProcessReferenceIndex, mLowProcessReferenceIndex};
         mLowProcessReferenceIndex = references ? &*references : nullptr;
         const auto refreshReferences = [&] {
-            if (mWorld.mRuntime->mActive)
+            if (mWorld.runtimeStorage()->mSnapshots.mActive)
             {
-                const auto& source = mWorld.mRuntime->mActive->mReferences;
+                const auto& source = mWorld.runtimeStorage()->mSnapshots.mActive->mReferences;
                 if (!references || !references->matches(source))
                     references.emplace(std::span<const ESM4::RuntimeReferenceState>(source));
             }
@@ -6276,7 +6276,7 @@ namespace MWMechanics
                     // Inactive CellStores have no combat update to retire
                     // terminal targets. Release an exhausted controller before
                     // deciding whether combat still owns the actor.
-                    const auto& targets = mWorld.mRuntime->mActive->mCombatControllers.at(live.mState.mActor);
+                    const auto& targets = mWorld.runtimeStorage()->mSnapshots.mActive->mCombatControllers.at(live.mState.mActor);
                     const auto* combat = MWMechanics::combatService(mWorld);
                     if (!combat || targets.empty() || !std::ranges::all_of(targets, [&](const auto& target) {
                             const auto* life = combat->findActorLife(target.mTarget);
@@ -6618,10 +6618,10 @@ namespace MWMechanics
             }
             const int magnitude = static_cast<int>(std::min<std::int64_t>(
                 level < 0 ? -std::int64_t(level) : level, std::numeric_limits<int>::max()));
-            if (!mWorld.mRuntime->mActive)
-                mWorld.mRuntime->mActive = std::make_unique<ESM4::RuntimeState>(
+            if (!mWorld.runtimeStorage()->mSnapshots.mActive)
+                mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(
                     mWorld.captureOblivionRuntimeState());
-            auto& references = mWorld.mRuntime->mActive->mReferences;
+            auto& references = mWorld.runtimeStorage()->mSnapshots.mActive->mReferences;
             auto found = std::find_if(references.begin(), references.end(),
                 [&](const auto& reference) { return reference.mKey == door.mReference; });
             if (found == references.end())
@@ -6661,9 +6661,9 @@ namespace MWMechanics
         // Incoming restore bindings apply their own validated lock values.
         // Do not project the outgoing world's overlay while staging them.
         if (door.isEmpty() || door.getType() != ESM::REC_DOOR4
-            || mWorld.mRuntime->mPending || !mWorld.mRuntime->mActive)
+            || mWorld.runtimeStorage()->mSnapshots.mPending || !mWorld.runtimeStorage()->mSnapshots.mActive)
             return;
-        auto& references = mWorld.mRuntime->mActive->mReferences;
+        auto& references = mWorld.runtimeStorage()->mSnapshots.mActive->mReferences;
         const auto found = std::find_if(references.begin(), references.end(), [&](const auto& reference) {
             return reference.mKey == door.getCellRef().getFormKey();
         });
@@ -6693,9 +6693,9 @@ namespace MWMechanics
 
     const ESM4::RuntimeReferenceState* OblivionAiService::savedReferenceState(const ESM::FormKey& key) const
     {
-        if (!mWorld.mRuntime->mActive)
+        if (!mWorld.runtimeStorage()->mSnapshots.mActive)
             return nullptr;
-        const auto& references = mWorld.mRuntime->mActive->mReferences;
+        const auto& references = mWorld.runtimeStorage()->mSnapshots.mActive->mReferences;
         if (mLowProcessReferenceIndex && mLowProcessReferenceIndex->matches(references))
             return mLowProcessReferenceIndex->find(key);
         return mWorld.findOblivionSavedReference(key);
@@ -6709,9 +6709,9 @@ namespace MWMechanics
             const auto [it, inserted] = cache->mDoors.try_emplace(&door);
             if (inserted)
             {
-                if (mWorld.mRuntime->mActive)
+                if (mWorld.runtimeStorage()->mSnapshots.mActive)
                 {
-                    const auto& saved = mWorld.mRuntime->mActive->mReferences;
+                    const auto& saved = mWorld.runtimeStorage()->mSnapshots.mActive->mReferences;
                     if (mLowProcessReferenceIndex && mLowProcessReferenceIndex->matches(saved))
                         references = mLowProcessReferenceIndex;
                     else
@@ -9633,9 +9633,9 @@ namespace MWMechanics
         // no index is installed during them and the next step rebuilds it.
         std::optional<OblivionSavedReferenceIndex> references;
         const auto currentReferences = [&]() -> const OblivionSavedReferenceIndex* {
-            if (mWorld.mRuntime->mActive)
+            if (mWorld.runtimeStorage()->mSnapshots.mActive)
             {
-                const auto& source = mWorld.mRuntime->mActive->mReferences;
+                const auto& source = mWorld.runtimeStorage()->mSnapshots.mActive->mReferences;
                 if (!references || !references->matches(source))
                     references.emplace(std::span<const ESM4::RuntimeReferenceState>(source));
             }

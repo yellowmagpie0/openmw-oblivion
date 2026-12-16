@@ -301,8 +301,8 @@ namespace MWWorld
             // Hotkeys have no shared-store field. Join the existing Player
             // assignment once per base, just as full world capture does.
             std::map<ESM::FormKey, std::int8_t> previousHotkeys;
-            if (player && activeSnapshot())
-                for (const auto& item : activeSnapshot()->mPlayer.mInventory)
+            if (player && activeSnapshot(*this))
+                for (const auto& item : activeSnapshot(*this)->mPlayer.mInventory)
                     if (item.mHotkey >= 0)
                         previousHotkeys.emplace(item.mBase, item.mHotkey);
             const ESM::FormKeyResolver inventoryResolver(mContentFiles);
@@ -535,17 +535,17 @@ namespace MWWorld
 
     void World::ensureActiveSnapshot()
     {
-        if (!activeSnapshot())
+        if (!activeSnapshot(*this))
         {
             auto snapshot = std::make_unique<ESM4::RuntimeState>(captureOblivionRuntimeState());
-            mRuntime->mActive = std::move(snapshot);
+            runtimeStorage()->mSnapshots.mActive = std::move(snapshot);
         }
     }
 
     const ESM4::RuntimeReferenceState* World::findOblivionSavedReference(const ESM::FormKey& key) const
     {
-        if (!activeSnapshot()) return nullptr;
-        return mRuntime->mStorage->mReferenceLookup.find(activeSnapshot()->mReferences, key);
+        if (!activeSnapshot(*this)) return nullptr;
+        return mRuntime->mStorage->mReferenceLookup.find(activeSnapshot(*this)->mReferences, key);
     }
 
     ESM4::RuntimeReferenceState* World::findOblivionSavedReference(const ESM::FormKey& key)
@@ -604,7 +604,7 @@ namespace MWWorld
             const auto base = getOblivionReferenceBaseKey(key);
             if (!base || (!mStore.search<ESM4::Npc>(*base) && !mStore.search<ESM4::Creature>(*base))) return false;
         }
-        return activeSnapshot() && activeSnapshot()->mCombatControllers.contains(key);
+        return activeSnapshot(*this) && activeSnapshot(*this)->mCombatControllers.contains(key);
     }
 
     std::optional<bool> World::hasOblivionCombatController(const ESM::FormKey& actor) const
@@ -620,9 +620,9 @@ namespace MWWorld
         std::vector<ESM4::ActorFaction> result;
         if (mGameProfile != ESM::GameProfile::Oblivion) return result;
         const std::vector<ESM4::RuntimeActorFaction>* factions = nullptr;
-        if (pendingSnapshot())
+        if (pendingSnapshot(*this))
         {
-            const auto& bases = pendingSnapshot()->mNativeActorBases;
+            const auto& bases = pendingSnapshot(*this)->mNativeActorBases;
             const auto found = std::ranges::find(bases, base, &ESM4::RuntimeActorBaseOverride::mBase);
             if (found != bases.end() && found->mFactions) factions = &*found->mFactions;
         }
@@ -688,9 +688,9 @@ namespace MWWorld
         if (mGameProfile != ESM::GameProfile::Oblivion) return std::nullopt;
         // During load, absent incoming flags must fall back to content rather
         // than leaking a flag from the outgoing simulation.
-        if (pendingSnapshot())
+        if (pendingSnapshot(*this))
         {
-            const auto& bases = pendingSnapshot()->mNativeActorBases;
+            const auto& bases = pendingSnapshot(*this)->mNativeActorBases;
             const auto found = std::ranges::find(bases, base, &ESM4::RuntimeActorBaseOverride::mBase);
             return found == bases.end() ? std::nullopt : found->mEssential;
         }
@@ -704,8 +704,8 @@ namespace MWWorld
             return {};
         auto spells = resolveOblivionPlayerSpellInputs(mStore, player.get<ESM::NPC>()->mBase->mRace,
             mPlayer->getBirthSign()).mDeclaredSpells;
-        if (activeSnapshot())
-            for (const auto& [spell, known] : activeSnapshot()->mPlayerSpellOverrides)
+        if (activeSnapshot(*this))
+            for (const auto& [spell, known] : activeSnapshot(*this)->mPlayerSpellOverrides)
             {
                 if (!known)
                     std::erase(spells, spell);
@@ -725,8 +725,8 @@ namespace MWWorld
         // Adopt a legacy marker only when this actor first enters a native
         // writer. Older saves without lifecycle state remain loadable.
         ESM4::RuntimeReferenceState* reference = nullptr;
-        if (activeSnapshot())
-            for (auto& saved : activeSnapshot()->mReferences)
+        if (activeSnapshot(*this))
+            for (auto& saved : activeSnapshot(*this)->mReferences)
                 if (saved.mKey == key)
                 {
                     reference = &saved;

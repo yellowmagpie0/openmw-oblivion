@@ -322,8 +322,6 @@ namespace MWWorld
         {
             RuntimeBindings();
             std::unique_ptr<RuntimeStorage, void (*)(RuntimeStorage*)> mStorage;
-            std::unique_ptr<ESM4::RuntimeState>& mActive;
-            std::unique_ptr<ESM4::RuntimeState>& mPending;
             std::unique_ptr<Debug::EventRecorder>& mEventRecorder;
             void (World::*mUpdateCollisionShape)(const Ptr&);
             bool (*mBeginFrame)(World&, float duration, bool paused);
@@ -342,20 +340,6 @@ namespace MWWorld
         };
         std::optional<RuntimeBindings> mRuntime;
 
-        ESM4::RuntimeState* activeSnapshot() const noexcept
-        {
-            return mRuntime ? mRuntime->mActive.get() : nullptr;
-        }
-        ESM4::RuntimeState* pendingSnapshot() const noexcept
-        {
-            return mRuntime ? mRuntime->mPending.get() : nullptr;
-        }
-        const ESM4::RuntimeState* incomingOrActive() const noexcept
-        {
-            if (const auto* pending = pendingSnapshot())
-                return pending;
-            return activeSnapshot();
-        }
         std::unique_ptr<ESM4::PhysicalBlendProfilesConfiguration> mOblivionPhysicalBlendConfiguration;
         double mLastOblivionScriptSeconds = 0;
         std::function<LockpickResult(const LockpickRequest&)> mLockpickPrompt;

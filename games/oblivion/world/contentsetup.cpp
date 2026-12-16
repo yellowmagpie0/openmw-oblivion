@@ -98,7 +98,7 @@ namespace MWWorld
         setup.mScene = &Oblivion::sceneRules();
         setup.mInitializeClimateBeforeSky = true;
         setup.mPreparePhysics = [](World& world, MWPhysics::PhysicsSystem& physics) {
-            if (const auto* state = world.activeSnapshot(); state && state->mNativePhysicalBlendTimeCache)
+            if (const auto* state = activeSnapshot(world); state && state->mNativePhysicalBlendTimeCache)
                 physics.restoreNativeBlendTimeCache(*state->mNativePhysicalBlendTimeCache);
         };
         setup.mBeforePhysics = [](World& world, float seconds) {
@@ -173,7 +173,7 @@ namespace MWWorld
 
                 void commit(World& owner) override
                 {
-                    owner.mRuntime->mActive.reset();
+                    owner.runtimeStorage()->mSnapshots.mActive.reset();
                     owner.mRuntime->mStorage->mReferenceEffects.reset();
                     owner.mOblivionLooseWeaponStates.reset();
                     owner.mOblivionAnimatedReferenceStates.reset();
@@ -181,7 +181,7 @@ namespace MWWorld
                     owner.mOblivionGetUpResources.reset();
                     owner.mOblivionGetUpLoads.reset();
                     owner.mOblivionIdleResourceCache.reset();
-                    owner.mRuntime->mPending.reset();
+                    owner.runtimeStorage()->mSnapshots.mPending.reset();
                     owner.mRuntime->mStorage->mSnapshots.mPrepared.reset();
                     mPathgrids.commit();
                     if (MWMechanics::combatService(owner))

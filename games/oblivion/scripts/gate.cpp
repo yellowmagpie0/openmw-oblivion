@@ -1,3 +1,4 @@
+#include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/world/gatelinks.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
@@ -77,7 +78,7 @@ namespace MWWorld
         if (!origin || !base || base->mRandomTeleportDestinations.empty()
             || !references.search(entrance.mTeleportMarker)) return nullptr;
 
-        const auto* runtime = mWorld.mRuntime->mActive.get();
+        const auto* runtime = mWorld.runtimeStorage()->mSnapshots.mActive.get();
         const bool gate = base->mDoorFlags & ESM4::Door::Flag_OblivionGate;
         const auto links = savedGateLinks(mStore, runtime);
         const auto dungeon = gate ? DungeonDoors{} : savedDungeonDoors(mStore, runtime);

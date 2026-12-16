@@ -1511,7 +1511,7 @@ namespace MWWorld
 
     bool World::supportsOblivionEnemyHitNotification(const Ptr& attacker, const Ptr& victim) const
     {
-        if (!MWMechanics::combatService(*this) || !activeSnapshot() || !mPlayer || attacker.isEmpty() || victim.isEmpty()
+        if (!MWMechanics::combatService(*this) || !activeSnapshot(*this) || !mPlayer || attacker.isEmpty() || victim.isEmpty()
             || attacker != getPlayerConstPtr() || victim.getType() != ESM::REC_NPC_4) return false;
         const auto owner = victim.getCellRef().getFormKey();
         const auto* values = MWMechanics::combatService(*this)->findActorValues(owner);
@@ -1519,8 +1519,8 @@ namespace MWWorld
         if (!values || values->mProcess != ESM4::ActorValueProcess::Active
             || !life || life->mPhase != ESM4::ActorLifePhase::Alive
             || !getOblivionIgnoreFriendlyHits(owner).has_value()) return false;
-        const auto controller = activeSnapshot()->mCombatControllers.find(owner);
-        if (controller == activeSnapshot()->mCombatControllers.end()
+        const auto controller = activeSnapshot(*this)->mCombatControllers.find(owner);
+        if (controller == activeSnapshot(*this)->mCombatControllers.end()
             || controller->second.size() != 1) return false;
         const auto& target = controller->second.front();
         if (target.mTarget != ESM::FormKey::dynamic("player", 1) || target.mMarker != 1) return false;
@@ -1719,8 +1719,8 @@ namespace MWWorld
                     dispatchHitSpeech();
                     if (!contextExists()) return std::nullopt;
                 }
-                else if (const auto found = activeSnapshot()->mFriendHitCounters.find(owner);
-                    found != activeSnapshot()->mFriendHitCounters.end())
+                else if (const auto found = activeSnapshot(*this)->mFriendHitCounters.find(owner);
+                    found != activeSnapshot(*this)->mFriendHitCounters.end())
                 {
                     ESM4::FriendHitCounters counters(true, found->second);
                     counters.remove(key(attacker)); // Only the first match; keep the allocated owner.

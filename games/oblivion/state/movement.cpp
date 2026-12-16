@@ -28,8 +28,8 @@ namespace MWWorld
 
     void World::finishSaveLoad()
     {
-        if (mGameProfile != ESM::GameProfile::Oblivion || !mRuntime->mActive
-            || !mRuntime->mActive->mNativeMovement)
+        if (mGameProfile != ESM::GameProfile::Oblivion || !runtimeStorage()->mSnapshots.mActive
+            || !runtimeStorage()->mSnapshots.mActive->mNativeMovement)
             return;
         if (!mPhysics || !MWMechanics::combatService(*this))
             throw std::runtime_error("saved movement requires a restored physics scene and native authority");
@@ -45,7 +45,7 @@ namespace MWWorld
             if (!inserted && found->second != ptr)
                 throw std::runtime_error("movement restore has multiple resident reference owners");
         }
-        const auto& saved = *mRuntime->mActive->mNativeMovement;
+        const auto& saved = *runtimeStorage()->mSnapshots.mActive->mNativeMovement;
         std::vector<CellStore*> movementCells;
         for (const auto& [key, movement] : saved.mActors)
         {

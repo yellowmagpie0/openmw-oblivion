@@ -165,15 +165,15 @@ namespace MWWorld
         const auto factionReaction = sameReaction ? sameReaction : otherReaction == 10000 ? 0 : otherReaction;
         const auto rank = sameReaction ? sameRank : otherReaction == 10000 ? -1 : otherRank;
         std::int32_t modifier = 0;
-        if (activeSnapshot())
-            if (const auto found = activeSnapshot()->mDispositionModifiers.find({source, destination});
-                found != activeSnapshot()->mDispositionModifiers.end()) modifier = found->second;
+        if (activeSnapshot(*this))
+            if (const auto found = activeSnapshot(*this)->mDispositionModifiers.find({source, destination});
+                found != activeSnapshot(*this)->mDispositionModifiers.end()) modifier = found->second;
         std::vector<const ESM4::GameSetting*> settings;
         std::set<ESM::FormId> seen;
         for (const auto& record : mStore.get<ESM4::GameSetting>())
             if (seen.insert(record.mId).second)
                 settings.push_back(mStore.get<ESM4::GameSetting>().search(record.mId));
-        const auto charm = activeSnapshot() ? oblivionCharmModifier(*activeSnapshot(), source, destination) : 0;
+        const auto charm = activeSnapshot(*this) ? oblivionCharmModifier(*activeSnapshot(*this), source, destination) : 0;
         const auto totalModifier = std::clamp<std::int64_t>(std::int64_t(modifierOverride.value_or(modifier)) + charm,
             std::numeric_limits<std::int32_t>::min(), std::numeric_limits<std::int32_t>::max());
         const ESM4::DispositionInput input{integerValue(source, 6), integerValue(destination, 6), integerValue(source, 36),
@@ -193,9 +193,9 @@ namespace MWWorld
         const auto* target = mStore.get<ESM4::Faction>().searchStatic(to);
         if (!source || !target || ((source->mFlags | target->mFlags) & ESM4::Rec_Deleted))
             return std::nullopt;
-        if (activeSnapshot())
-            if (const auto found = activeSnapshot()->mFactionReactions.find({from, to});
-                found != activeSnapshot()->mFactionReactions.end()) return found->second;
+        if (activeSnapshot(*this))
+            if (const auto found = activeSnapshot(*this)->mFactionReactions.find({from, to});
+                found != activeSnapshot(*this)->mFactionReactions.end()) return found->second;
         const auto relationship = std::ranges::find(source->mRelationships, to, &ESM4::FactionRelationship::mFaction);
         return relationship == source->mRelationships.end() ? 0 : relationship->mModifier;
     }
@@ -207,9 +207,9 @@ namespace MWWorld
         const auto key = ESM4::runtimeReferenceKey(reference);
         if (key.isNull())
             return std::nullopt;
-        if (activeSnapshot())
-            if (const auto found = activeSnapshot()->mIgnoreFriendlyHits.find(key);
-                found != activeSnapshot()->mIgnoreFriendlyHits.end())
+        if (activeSnapshot(*this))
+            if (const auto found = activeSnapshot(*this)->mIgnoreFriendlyHits.find(key);
+                found != activeSnapshot(*this)->mIgnoreFriendlyHits.end())
                 return found->second;
         if (key == ESM::FormKey::dynamic("player", 1))
         {
@@ -237,8 +237,8 @@ namespace MWWorld
             return ESM4::ignoresFriendlyHits(creature->mFlags);
         if (const auto* object = mStore.search<ESM4::Reference>(key))
             return ESM4::ignoresFriendlyHits(object->mFlags);
-        if (key.isDynamic() && activeSnapshot())
-            for (const auto& saved : activeSnapshot()->mReferences)
+        if (key.isDynamic() && activeSnapshot(*this))
+            for (const auto& saved : activeSnapshot(*this)->mReferences)
                 if (saved.mKey == key)
                     return false; // New dynamic instances have no authored flag.
         return std::nullopt;

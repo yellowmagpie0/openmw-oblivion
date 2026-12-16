@@ -1,3 +1,4 @@
+#include <games/oblivion/world/runtimestorage.hpp>
 #include "oblivionroles.hpp"
 #include "oblivionprofileservices.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
@@ -771,7 +772,7 @@ namespace MWWorld
     const std::map<ESM::FormKey, bool>& World::oblivionQuestItemFlags() const
     {
         static const std::map<ESM::FormKey, bool> empty;
-        return activeSnapshot() ? activeSnapshot()->mQuestBookFlags : empty;
+        return activeSnapshot(*this) ? activeSnapshot(*this)->mQuestBookFlags : empty;
     }
 
     ESM::RefId OblivionProfileServices::resolveOwnershipGlobal(const ESMStore& store,

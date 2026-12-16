@@ -30,4 +30,23 @@ namespace MWWorld
         std::unique_ptr<MWMechanics::OblivionCombatService> mOblivionCombat;
         std::unique_ptr<Debug::EventRecorder> mEventRecorder;
     };
+
+    inline ESM4::RuntimeState* activeSnapshot(const World& world) noexcept
+    {
+        const auto* storage = world.runtimeStorage();
+        return storage ? storage->mSnapshots.mActive.get() : nullptr;
+    }
+
+    inline ESM4::RuntimeState* pendingSnapshot(const World& world) noexcept
+    {
+        const auto* storage = world.runtimeStorage();
+        return storage ? storage->mSnapshots.mPending.get() : nullptr;
+    }
+
+    inline const ESM4::RuntimeState* incomingOrActive(const World& world) noexcept
+    {
+        if (const auto* pending = pendingSnapshot(world))
+            return pending;
+        return activeSnapshot(world);
+    }
 }

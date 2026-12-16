@@ -1,3 +1,4 @@
+#include <games/oblivion/world/runtimestorage.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
@@ -135,10 +136,10 @@ namespace MWWorld
         if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
             windows->inventoryUpdated(actor);
         if (identity.expired() || (playerSource && getPlayerPtr() != actor)) return dropped;
-        if (activeSnapshot())
+        if (activeSnapshot(*this))
         {
             if (playerSource)
-                activeSnapshot()->mPlayer.mInventory = captureOblivionInventory(actor);
+                activeSnapshot(*this)->mPlayer.mInventory = captureOblivionInventory(actor);
             else if (auto* saved = findOblivionSavedReference(actor.getCellRef().getFormKey()))
                 saved->mInventory = captureOblivionInventory(actor);
         }

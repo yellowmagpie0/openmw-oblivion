@@ -1032,7 +1032,7 @@ namespace MWWorld
             if (identity.expired() || getPlayerPtr() != actor) return dropped;
             if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull()) windows->inventoryUpdated(actor);
             if (identity.expired() || getPlayerPtr() != actor) return dropped;
-            if (activeSnapshot()) activeSnapshot()->mPlayer.mInventory = captureOblivionInventory(actor);
+            if (activeSnapshot(*this)) activeSnapshot(*this)->mPlayer.mInventory = captureOblivionInventory(actor);
             if (transferMiscScript)
                 MWWorld::scriptHost(*this)->dispatchObjectEvent(dropped, "ondrop", actor);
             if (identity.expired() || getPlayerPtr() != actor) return dropped;

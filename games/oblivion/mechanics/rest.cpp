@@ -42,8 +42,8 @@ namespace MWWorld
             if (ptr != player && MWMechanics::combatService(*this)->findActorValues(ptr.getCellRef().getFormKey()))
                 residents.emplace(ptr.getCellRef().getFormKey(), ptr);
         std::map<ESM::FormKey, const ESM4::RuntimeReferenceState*> savedReferences;
-        if (activeSnapshot())
-            for (const auto& reference : activeSnapshot()->mReferences)
+        if (activeSnapshot(*this))
+            for (const auto& reference : activeSnapshot(*this)->mReferences)
                 savedReferences.emplace(reference.mKey, &reference);
 
         ESM4::RuntimeState snapshot;
@@ -96,8 +96,8 @@ namespace MWWorld
         MWMechanics::combatService(*this)->restoreResourceBatch(*mPlayer, updates, projections, settings, nextManagerTime);
         // Each admitted Charm lasts 30 simulation seconds; a completed ordinary
         // hour expires it without touching permanent script disposition changes.
-        if (activeSnapshot())
-            for (auto& reference : activeSnapshot()->mReferences)
+        if (activeSnapshot(*this))
+            for (auto& reference : activeSnapshot(*this)->mReferences)
                 std::erase_if(reference.mCustomState,
                     [](const auto& entry) { return entry.first.starts_with("native.charm."); });
         advanceTime(1);

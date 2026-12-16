@@ -189,13 +189,13 @@ namespace MWWorld
                 || !combat->findActorValues(ESM::FormKey::dynamic("player", 1)))
                 throw std::invalid_argument("native book reading requires Player actor values");
             ensureActiveSnapshot();
-            auto counters = activeSnapshot()->mPlayer.mActorValues;
+            auto counters = activeSnapshot(*this)->mPlayer.mActorValues;
             auto& reads = counters[ESM4::playerMiscStatKey(17)];
             reads = ESM4::addPlayerMiscStat(ESM4::playerMiscStatValue(reads), 1);
             const auto total = reads;
             // Ordinary books count each actual read without teaching a skill
             // or entering the once-per-base skill-book award history.
-            activeSnapshot()->mPlayer.mActorValues.swap(counters);
+            activeSnapshot(*this)->mPlayer.mActorValues.swap(counters);
             Log(Debug::Info) << "M16 ordinary book read: book=" << key->serialize() << " total=" << total;
             return true;
         }
@@ -231,8 +231,8 @@ namespace MWWorld
         const bool ordinaryUse = !readingBook && count == 0;
         if (readingBook && (!skillBook.isContent() || count != 1 || experience != 0.f))
             throw std::invalid_argument("invalid native skill-book reward request");
-        const bool exhausted = readingBook && activeSnapshot()
-            && activeSnapshot()->mPlayer.mAwardedSkillBooks.contains(skillBook);
+        const bool exhausted = readingBook && activeSnapshot(*this)
+            && activeSnapshot(*this)->mPlayer.mAwardedSkillBooks.contains(skillBook);
         const auto training = readingBook
             ? exhausted ? ESM4::ScriptedSkillTraining{base, sharedSkill.getProgress()}
                         : ESM4::trainBookSkill(base, sharedSkill.getProgress())
@@ -259,7 +259,7 @@ namespace MWWorld
             static_cast<std::uint32_t>(stats.getSkillIncreasesForSpecialization(specialization))
             + static_cast<std::uint32_t>(count));
         ensureActiveSnapshot();
-        auto counters = activeSnapshot()->mPlayer.mActorValues;
+        auto counters = activeSnapshot(*this)->mPlayer.mActorValues;
         if (ordinaryUse && count > 0)
         {
             auto& increases = counters[ESM4::playerMiscStatKey(2)];
@@ -270,7 +270,7 @@ namespace MWWorld
         std::set<ESM::FormKey> awardedBooks;
         if (readingBook)
         {
-            awardedBooks = activeSnapshot()->mPlayer.mAwardedSkillBooks;
+            awardedBooks = activeSnapshot(*this)->mPlayer.mAwardedSkillBooks;
             const auto increment = [&](int index) {
                 auto& value = counters[ESM4::playerMiscStatKey(index)];
                 value = ESM4::addPlayerMiscStat(ESM4::playerMiscStatValue(value), 1);
@@ -295,11 +295,11 @@ namespace MWWorld
         stats.setSkillIncreasesForSpecialization(specialization, specializationCount);
         stats.setLevelProgress(majorCount);
         sharedSkill.setProgress(training.mExperience);
-        activeSnapshot()->mPlayer.mActorValues.swap(counters);
+        activeSnapshot(*this)->mPlayer.mActorValues.swap(counters);
         if (readingBook)
         {
-            activeSnapshot()->mVersion = ESM4::CurrentRuntimeStateVersion;
-            activeSnapshot()->mPlayer.mAwardedSkillBooks.swap(awardedBooks);
+            activeSnapshot(*this)->mVersion = ESM4::CurrentRuntimeStateVersion;
+            activeSnapshot(*this)->mPlayer.mAwardedSkillBooks.swap(awardedBooks);
             Log(Debug::Info) << "M16 skill book read: book=" << skillBook.serialize()
                 << " skill=" << skill << " awarded=" << (count ? "true" : "false")
                 << " base=" << training.mBase << " experience=" << training.mExperience;

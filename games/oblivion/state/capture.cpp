@@ -84,10 +84,10 @@ namespace MWWorld
         {
             // A retained save may be inspected without starting a scene/physics
             // subsystem. Its global clock still belongs to the saved authority.
-            if (activeSnapshot())
+            if (activeSnapshot(*this))
             {
-                state.mNativePhysicalBlendTimeCache = activeSnapshot()->mNativePhysicalBlendTimeCache;
-                state.mNativeMovement = activeSnapshot()->mNativeMovement;
+                state.mNativePhysicalBlendTimeCache = activeSnapshot(*this)->mNativePhysicalBlendTimeCache;
+                state.mNativeMovement = activeSnapshot(*this)->mNativeMovement;
             }
             return;
         }
@@ -167,28 +167,28 @@ namespace MWWorld
     ESM4::RuntimeState World::captureSessionState() const
     {
         ESM4::RuntimeState state;
-        if (activeSnapshot())
+        if (activeSnapshot(*this))
         {
-            state.mPlayerScriptedAbilities = activeSnapshot()->mPlayerScriptedAbilities;
-            state.mPlayerSpellOverrides = activeSnapshot()->mPlayerSpellOverrides;
-            state.mQuestBookFlags = activeSnapshot()->mQuestBookFlags;
-            state.mCellPublicFlags = activeSnapshot()->mCellPublicFlags;
-            state.mCellOwners = activeSnapshot()->mCellOwners;
-            state.mPendingInteriorResets = activeSnapshot()->mPendingInteriorResets;
-            state.mIgnoreFriendlyHits = activeSnapshot()->mIgnoreFriendlyHits;
-            state.mPlayer.mAwardedSkillBooks = activeSnapshot()->mPlayer.mAwardedSkillBooks;
-            state.mDispositionModifiers = activeSnapshot()->mDispositionModifiers;
-            state.mFactionReactions = activeSnapshot()->mFactionReactions;
-            state.mPlayerFactionFlags = activeSnapshot()->mPlayerFactionFlags;
-            state.mNativePlayerFurniture = activeSnapshot()->mNativePlayerFurniture;
-            state.mNativeBoundAbilities = activeSnapshot()->mNativeBoundAbilities;
-            state.mNativeTrapContacts = activeSnapshot()->mNativeTrapContacts;
-            state.mNativeMagicProjectiles = activeSnapshot()->mNativeMagicProjectiles;
-            state.mNextMagicProjectile = activeSnapshot()->mNextMagicProjectile;
-            state.mNativeArrowProjectiles = activeSnapshot()->mNativeArrowProjectiles;
-            state.mNextArrowProjectile = activeSnapshot()->mNextArrowProjectile;
-            state.mFriendHitCounters = activeSnapshot()->mFriendHitCounters;
-            state.mCombatControllers = activeSnapshot()->mCombatControllers;
+            state.mPlayerScriptedAbilities = activeSnapshot(*this)->mPlayerScriptedAbilities;
+            state.mPlayerSpellOverrides = activeSnapshot(*this)->mPlayerSpellOverrides;
+            state.mQuestBookFlags = activeSnapshot(*this)->mQuestBookFlags;
+            state.mCellPublicFlags = activeSnapshot(*this)->mCellPublicFlags;
+            state.mCellOwners = activeSnapshot(*this)->mCellOwners;
+            state.mPendingInteriorResets = activeSnapshot(*this)->mPendingInteriorResets;
+            state.mIgnoreFriendlyHits = activeSnapshot(*this)->mIgnoreFriendlyHits;
+            state.mPlayer.mAwardedSkillBooks = activeSnapshot(*this)->mPlayer.mAwardedSkillBooks;
+            state.mDispositionModifiers = activeSnapshot(*this)->mDispositionModifiers;
+            state.mFactionReactions = activeSnapshot(*this)->mFactionReactions;
+            state.mPlayerFactionFlags = activeSnapshot(*this)->mPlayerFactionFlags;
+            state.mNativePlayerFurniture = activeSnapshot(*this)->mNativePlayerFurniture;
+            state.mNativeBoundAbilities = activeSnapshot(*this)->mNativeBoundAbilities;
+            state.mNativeTrapContacts = activeSnapshot(*this)->mNativeTrapContacts;
+            state.mNativeMagicProjectiles = activeSnapshot(*this)->mNativeMagicProjectiles;
+            state.mNextMagicProjectile = activeSnapshot(*this)->mNextMagicProjectile;
+            state.mNativeArrowProjectiles = activeSnapshot(*this)->mNativeArrowProjectiles;
+            state.mNextArrowProjectile = activeSnapshot(*this)->mNextArrowProjectile;
+            state.mFriendHitCounters = activeSnapshot(*this)->mFriendHitCounters;
+            state.mCombatControllers = activeSnapshot(*this)->mCombatControllers;
         }
         state.mNextDynamicSerial = mNextOblivionDynamicSerial;
         for (const auto& [plugin, fingerprint] : mOblivionContentIdentities)
@@ -313,8 +313,8 @@ namespace MWWorld
         }
 
         std::map<ESM::FormKey, const ESM4::RuntimeReferenceState*> previousReferences;
-        if (activeSnapshot())
-            for (const ESM4::RuntimeReferenceState& reference : activeSnapshot()->mReferences)
+        if (activeSnapshot(*this))
+            for (const ESM4::RuntimeReferenceState& reference : activeSnapshot(*this)->mReferences)
                 previousReferences.emplace(reference.mKey, &reference);
 
 
@@ -355,12 +355,12 @@ namespace MWWorld
         }
         // Runtime-created forms may not have a projected MWClass yet. Keep their native state alive so later profile
         // slices can instantiate them without losing identity or allocation order in intervening saves.
-        if (activeSnapshot())
+        if (activeSnapshot(*this))
         {
             std::set<ESM::FormKey> captured;
             for (const ESM4::RuntimeReferenceState& reference : state.mReferences)
                 captured.insert(reference.mKey);
-            for (const ESM4::RuntimeReferenceState& reference : activeSnapshot()->mReferences)
+            for (const ESM4::RuntimeReferenceState& reference : activeSnapshot(*this)->mReferences)
                 if ((reference.mKey.isDynamic() || reference.mCustomState.contains(mapMarkerRevealKey)
                         || reference.mCustomState.contains("native.fire.spell")
                         || !readOblivionCharms(reference).empty()
@@ -382,8 +382,8 @@ namespace MWWorld
             scripts->capture(state);
         if (const auto* ai = MWMechanics::packageService(*this))
             ai->capture(state);
-        if (activeSnapshot())
-            for (const auto& [name, value] : activeSnapshot()->mPlayer.mActorValues)
+        if (activeSnapshot(*this))
+            for (const auto& [name, value] : activeSnapshot(*this)->mPlayer.mActorValues)
                 state.mPlayer.mActorValues.try_emplace(name, value);
         state.mPlayer.mActorValues.try_emplace(std::string(ESM4::PlayerMurdererKey), 0.0);
         if (MWMechanics::combatService(*this))

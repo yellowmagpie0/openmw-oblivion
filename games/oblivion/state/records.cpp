@@ -34,7 +34,7 @@ namespace MWWorld
         discardReplacedOblivionReferences(*state);
         mRuntime->mStorage->mSnapshots.mPrepared.reset();
         mSharedDefinitionsPrepared = false;
-        mRuntime->mPending = std::move(state);
+        runtimeStorage()->mSnapshots.mPending = std::move(state);
     }
 
     std::function<bool()> World::prepareProjectiles(const std::vector<ESM::ProjectileState>& projectiles,
