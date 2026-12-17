@@ -63,3 +63,9 @@ Resume at par12 Admitted (`9beebbe6fecc2072e017c8ec92e176012a6b632ff580ae0212017
 Two deaths to 03B67B in the Forbidden Grotto, including one attempt with Purging Flame. Replayed from par13 Healed using −100 for the Clannfear, then restored zero before the robed attacker and Eldamil. Accepted his plan and followed him to the cages. verify_paradise_inspection.py passed par14 Inspection and log for all eight turns, dialogue history and stages 56–58.
 
 Resume at par14 Inspection (`082863a2ed110db69c8ed629391bbb746a2e4c0ab26b72e5048f92b03e9008af`) for the cage ride.
+
+## The cage ride
+
+verify_paradise_prisoners.py passed par12 Admitted and log for all five prisoner states, fire shader and idle playback. Walked into the cage. Logged Z −502.10 then returned to 73.26 without injury. verify_paradise_cage.py passed par14 Raised, log and par15 Loaded for stages through 67 and contact with 092B15 before and after restart.
+
+Resume at par14 Raised (`71efef28e9d49c43fa6af21c280c8eed3118a8d8ce063ac9f6bb2505a75753b5`). Meet Eldamil again.
