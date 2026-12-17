@@ -57,3 +57,9 @@ Resume at par08 Loot (`ff2eea30dd6931fe4af651b7a57eb4131e12a449c007f401ce96acbe0
 Equipped the Bands in par12 after loading par08 Loot. Outran the resurrected Runts, used the outer door, waited an hour and crossed the water. The inner door glowed and admitted the player at stage 50. verify_paradise_grotto_door.py rejected the extra save from waiting. Local grotwait.py verified the exact Loot load, Autosave and Admitted writes by name, hash and single PID, no reload, plus the same log, item owner and journal checks.
 
 Resume at par12 Admitted (`9beebbe6fecc2072e017c8ec92e176012a6b632ff580ae02120177facff1b24e`). Find Eldamil.
+
+## Eldamil and Orthe
+
+Two deaths to 03B67B in the Forbidden Grotto, including one attempt with Purging Flame. Replayed from par13 Healed using −100 for the Clannfear, then restored zero before the robed attacker and Eldamil. Accepted his plan and followed him to the cages. verify_paradise_inspection.py passed par14 Inspection and log for all eight turns, dialogue history and stages 56–58.
+
+Resume at par14 Inspection (`082863a2ed110db69c8ed629391bbb746a2e4c0ab26b72e5048f92b03e9008af`) for the cage ride.
