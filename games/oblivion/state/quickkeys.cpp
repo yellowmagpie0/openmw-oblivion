@@ -1,6 +1,7 @@
 #include <games/oblivion/state/saveversion.hpp>
 #include "quickkeys.hpp"
 #include "../ui/windows.hpp"
+#include "../ui/hotkeys.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/world.hpp>
@@ -45,7 +46,7 @@ namespace Oblivion
                 addFrame(item.getClass().getEnchantment(item).empty()
                     ? "textures\\menu_icon_barter.dds" : "textures\\menu_icon_magic_barter.dds");
         };
-        for (std::size_t i = 0; i < std::min<std::size_t>(keys.mKeys.size(), 9); ++i)
+        for (std::size_t i = 0; i < std::min(keys.mKeys.size(), QuickKeyCount); ++i)
         {
             const auto& key = keys.mKeys[i];
             if (key.mType == ESM::QuickKeys::Type::Item || key.mType == ESM::QuickKeys::Type::MagicItem)

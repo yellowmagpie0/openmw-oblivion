@@ -9,7 +9,7 @@ namespace Oblivion
         if (!native)
             return MWGui::KeySync::Unavailable;
         const auto original = keys.mKeys;
-        keys.mKeys.resize(9, {ESM::QuickKeys::Type::Unassigned, {}});
+        keys.mKeys.resize(QuickKeyCount, {ESM::QuickKeys::Type::Unassigned, {}});
         const auto isItem = [](ESM::QuickKeys::Type type) {
             return type == ESM::QuickKeys::Type::Item || type == ESM::QuickKeys::Type::MagicItem;
         };

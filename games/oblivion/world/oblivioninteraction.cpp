@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/inventorylimits.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionroles.hpp"
@@ -343,10 +344,10 @@ namespace MWWorld
             return ESM::FormKey::deserialize(key.serialize()) == key;
         };
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || item.mBase.isNull() || item.mCount <= 0
-            || !std::isfinite(item.mCondition) || (item.mCondition < 0 && item.mCondition != -1)
+            || !std::isfinite(item.mCondition) || (item.mCondition < 0 && item.mCondition != Oblivion::NoItemCondition)
             || item.mCondition > std::numeric_limits<float>::max()
-            || !std::isfinite(item.mCharge) || item.mCharge < -1.f
-            || !std::isfinite(item.mRemainingUsageTime) || item.mRemainingUsageTime < -1.f
+            || !std::isfinite(item.mCharge) || item.mCharge < Oblivion::NoItemCharge
+            || !std::isfinite(item.mRemainingUsageTime) || item.mRemainingUsageTime < Oblivion::NoUsageTime
             || !canonical(item.mBase) || !canonical(item.mOwner) || !canonical(item.mOwnershipGlobal))
             return 0;
         const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
@@ -357,7 +358,7 @@ namespace MWWorld
             return 0;
         item.mCondition = static_cast<float>(item.mCondition);
         item.mEquippedSlots = 0;
-        item.mHotkey = -1;
+        item.mHotkey = Oblivion::UnassignedHotkey;
         const bool newScriptOwner = dispatchAddEvent && item.mCount == 1 && item.mScriptOwner.isNull()
             && MWWorld::scriptHost(gameWorld) && MWWorld::scriptHost(gameWorld)->hasInventoryAddEvent(item.mBase);
         if (newScriptOwner)
@@ -943,11 +944,11 @@ namespace MWWorld
             MWMechanics::combatService(gameWorld)->setPlayerApparelModifiers(activeSnapshot(gameWorld)->mPlayer.mInventory, gameWorld.mStore, gameWorld.mPlayer.get());
     }
 
-    std::optional<std::array<ESM::RefId, 8>> World::Game::playerItemHotkeys(const World& gameWorld)
+    std::optional<std::array<ESM::RefId, Oblivion::InventoryHotkeyCount>> World::Game::playerItemHotkeys(const World& gameWorld)
     {
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !activeSnapshot(gameWorld))
             return std::nullopt;
-        std::array<ESM::RefId, 8> result;
+        std::array<ESM::RefId, Oblivion::InventoryHotkeyCount> result;
         const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         for (const auto& item : MWWorld::Game::captureInventory(gameWorld, gameWorld.mPlayer ? gameWorld.mPlayer->getPlayer() : Ptr{}))
         {
@@ -968,7 +969,7 @@ namespace MWWorld
 
     bool World::Game::setPlayerHotkey(World& gameWorld, const ESM::RefId& sharedId, int hotkey)
     {
-        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || hotkey < -1 || hotkey > 7)
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !Oblivion::validHotkey(hotkey))
             return false;
         if (sharedId.empty() && hotkey < 0)
             return false;
@@ -994,7 +995,7 @@ namespace MWWorld
             for (auto& item : inventory)
                 if (item.mHotkey == hotkey)
                 {
-                    item.mHotkey = -1;
+                    item.mHotkey = Oblivion::UnassignedHotkey;
                     changed = true;
                 }
             if (!changed)
@@ -1086,10 +1087,10 @@ namespace MWWorld
         item.mOwnershipRank = ptr.getCellRef().getNativeOwnershipRank();
         item.mOwnershipGlobal = OblivionProfileServices::captureOwnershipGlobal(gameWorld.mStore, resolver, ptr.getCellRef());
         if (item.mBase.isNull() || !canonical(item.mBase) || !canonical(item.mOwner)
-            || !std::isfinite(item.mCondition) || (item.mCondition < 0 && item.mCondition != -1)
+            || !std::isfinite(item.mCondition) || (item.mCondition < 0 && item.mCondition != Oblivion::NoItemCondition)
             || item.mCondition > std::numeric_limits<float>::max()
-            || !std::isfinite(item.mCharge) || item.mCharge < -1
-            || !std::isfinite(item.mRemainingUsageTime) || item.mRemainingUsageTime < -1)
+            || !std::isfinite(item.mCharge) || item.mCharge < Oblivion::NoItemCharge
+            || !std::isfinite(item.mRemainingUsageTime) || item.mRemainingUsageTime < Oblivion::NoUsageTime)
             throw std::invalid_argument("invalid native pickup metadata");
         gameWorld.ensureActiveSnapshot();
         const auto findSource = [&]() -> ESM4::RuntimeReferenceState* {
@@ -1834,7 +1835,7 @@ namespace MWWorld
                     transferred.mOwner = !item.mOwner.isNull() ? item.mOwner
                         : state.mOwner.value_or(ESM::FormKey{});
                     transferred.mEquippedSlots = 0;
-                    transferred.mHotkey = -1;
+                    transferred.mHotkey = Oblivion::UnassignedHotkey;
                     MWWorld::Game::addPlayerInventoryItem(gameWorld, std::move(transferred));
                 }
                 state.mInventory.clear();

@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/inventorylimits.hpp>
 #include "inventorymechanics.hpp"
 #include <games/oblivion/rules/weaponpoison.hpp>
 
@@ -68,8 +69,8 @@ namespace ESM4
         for (RuntimeInventoryItem& item : inventory)
         {
             item.mEquippedSlots &= InventorySlotMask;
-            if (item.mHotkey < -1 || item.mHotkey > 7)
-                item.mHotkey = -1;
+            if (!Oblivion::validHotkey(item.mHotkey))
+                item.mHotkey = Oblivion::UnassignedHotkey;
         }
         for (std::size_t i = 0; i < inventory.size(); ++i)
         {
@@ -105,8 +106,8 @@ namespace ESM4
             || item.mBoundSource || ESM::FormKey::deserialize(item.mWeaponPoison.serialize()) != item.mWeaponPoison))
             return false;
         item.mEquippedSlots &= InventorySlotMask;
-        if (item.mHotkey < -1 || item.mHotkey > 7)
-            item.mHotkey = -1;
+        if (!Oblivion::validHotkey(item.mHotkey))
+            item.mHotkey = Oblivion::UnassignedHotkey;
         const auto found = std::find_if(inventory.begin(), inventory.end(),
             [&](const RuntimeInventoryItem& existing) { return sameStack(existing, item); });
         if (found == inventory.end())
@@ -159,7 +160,7 @@ namespace ESM4
             // Equipment, hotkeys and restocking belong to the source inventory.
             copy.mNegativeCount = false;
             copy.mEquippedSlots = 0;
-            copy.mHotkey = -1;
+            copy.mHotkey = Oblivion::UnassignedHotkey;
             moved.push_back(std::move(copy));
             item.mCount -= take;
             remaining -= take;
@@ -215,7 +216,7 @@ namespace ESM4
             RuntimeInventoryItem equipped = *found;
             equipped.mCount = 1;
             equipped.mEquippedSlots = slots;
-            equipped.mHotkey = -1;
+            equipped.mHotkey = Oblivion::UnassignedHotkey;
             --found->mCount;
             inventory.push_back(std::move(equipped));
         }
@@ -241,7 +242,7 @@ namespace ESM4
     bool setInventoryHotkey(
         std::vector<RuntimeInventoryItem>& inventory, const ESM::FormKey& base, std::int32_t hotkey)
     {
-        if (hotkey < -1 || hotkey > 7)
+        if (!Oblivion::validHotkey(hotkey))
             return false;
         auto found = std::find_if(inventory.begin(), inventory.end(),
             [&](const RuntimeInventoryItem& item) { return item.mBase == base && item.mCount > 0; });
@@ -250,10 +251,10 @@ namespace ESM4
         if (hotkey >= 0)
             for (RuntimeInventoryItem& item : inventory)
                 if (item.mHotkey == hotkey)
-                    item.mHotkey = -1;
+                    item.mHotkey = Oblivion::UnassignedHotkey;
         for (RuntimeInventoryItem& item : inventory)
             if (item.mBase == base)
-                item.mHotkey = -1;
+                item.mHotkey = Oblivion::UnassignedHotkey;
         found = std::find_if(inventory.begin(), inventory.end(),
             [&](const RuntimeInventoryItem& item) { return item.mBase == base && item.mCount > 0; });
         found->mHotkey = static_cast<std::int8_t>(hotkey);

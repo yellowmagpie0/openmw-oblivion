@@ -1,3 +1,5 @@
+#include <games/oblivion/rules/inventorymechanics.hpp>
+#include <games/oblivion/rules/inventorylimits.hpp>
 #include "getupslots.hpp"
 #include <games/oblivion/state/saveversion.hpp>
 #include <components/esm4/actorvalueids.hpp>
@@ -1971,7 +1973,7 @@ namespace ESM4
                 }
                 if (item.mBoundSource && (mVersion < SaveVersion::BoundEquipment || !item.mBoundSource->mSpell.isContent()
                     || ESM::FormKey::deserialize(item.mBoundSource->mSpell.serialize()) != item.mBoundSource->mSpell
-                    || item.mCount != 1 || item.mHotkey != -1))
+                    || item.mCount != 1 || item.mHotkey != Oblivion::UnassignedHotkey))
                     throw std::runtime_error("Invalid or unsupported native bound item source");
                 if (item.mExtraScale && (mVersion < SaveVersion::InventoryScale || !std::isfinite(*item.mExtraScale)))
                     throw std::runtime_error("Invalid or unsupported native inventory scale");
@@ -1979,22 +1981,22 @@ namespace ESM4
                     throw std::runtime_error("Invalid TES4 runtime-state " + std::string(label) + " entry");
                 if (mVersion < SaveVersion::InventoryExtras)
                 {
-                    if (item.mCondition != -1 || item.mCharge != -1.f || item.mEquippedSlots != 0
-                        || item.mHotkey != -1 || !item.mOwner.isNull() || item.mRemainingUsageTime != -1.f)
+                    if (item.mCondition != Oblivion::NoItemCondition || item.mCharge != Oblivion::NoItemCharge || item.mEquippedSlots != 0
+                        || item.mHotkey != Oblivion::UnassignedHotkey || !item.mOwner.isNull() || item.mRemainingUsageTime != Oblivion::NoUsageTime)
                         throw std::runtime_error("TES4 runtime-state version 1/2/3 cannot contain M13 item state");
                     continue;
                 }
-                if (!std::isfinite(item.mCondition) || (item.mCondition < 0 && item.mCondition != -1.f)
+                if (!std::isfinite(item.mCondition) || (item.mCondition < 0 && item.mCondition != Oblivion::NoItemCondition)
                     || item.mCondition > std::numeric_limits<float>::max()
-                    || !std::isfinite(item.mCharge) || item.mCharge < -1.f
-                    || !std::isfinite(item.mRemainingUsageTime) || item.mRemainingUsageTime < -1.f
-                    || (item.mEquippedSlots & ~0x7ffffu) != 0 || item.mHotkey < -1 || item.mHotkey > 7)
+                    || !std::isfinite(item.mCharge) || item.mCharge < Oblivion::NoItemCharge
+                    || !std::isfinite(item.mRemainingUsageTime) || item.mRemainingUsageTime < Oblivion::NoUsageTime
+                    || (item.mEquippedSlots & ~InventorySlotMask) != 0 || !Oblivion::validHotkey(item.mHotkey))
                     throw std::runtime_error("Invalid TES4 runtime-state " + std::string(label) + " metadata");
                 if (mVersion < SaveVersion::FloatItemCondition && (double(item.mCondition) > std::numeric_limits<std::int32_t>::max()
                     || std::trunc(item.mCondition) != item.mCondition
                     || (item.mCondition == 0 && std::signbit(item.mCondition))))
                     throw std::runtime_error("Fractional TES4 condition requires runtime-state version24");
-                if (!actorInventory && item.mHotkey != -1)
+                if (!actorInventory && item.mHotkey != Oblivion::UnassignedHotkey)
                     throw std::runtime_error("TES4 reference inventory cannot contain player hotkeys");
                 if ((occupiedSlots & item.mEquippedSlots) != 0)
                     throw std::runtime_error("Conflicting TES4 runtime-state equipped slots");

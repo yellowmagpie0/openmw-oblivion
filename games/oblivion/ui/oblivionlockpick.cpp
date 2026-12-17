@@ -12,8 +12,7 @@ namespace MWGui
     {
         using Action = MWWorld::LockpickAction;
         using Result = MWWorld::LockpickResult;
-        constexpr int sTop = 6;
-        constexpr int sBottom = 68;
+        namespace Pin = Oblivion::Lockpick;
     }
 
     OblivionLockpickDialog::OblivionLockpickDialog(
@@ -33,15 +32,17 @@ namespace MWGui
         getWidget(panel, "Tumblers");
         for (int i = 0; i < mTumblerCount; ++i)
         {
-            const int left = (400 - 76 * mTumblerCount) / 2 + i * 76;
-            auto* button = panel->createWidget<MyGUI::Button>("MW_Button", { left + 4, 4, 68, 94 }, MyGUI::Align::Default);
+            const int left = Pin::columnLeft(panel->getClientCoord().width, mTumblerCount, i);
+            auto* button = panel->createWidget<MyGUI::Button>("MW_Button",
+                { left, Pin::Inset, Pin::ButtonWidth, Pin::ButtonHeight }, MyGUI::Align::Default);
             button->eventMouseButtonClick += MyGUI::newDelegate(this, &OblivionLockpickDialog::clickTumbler);
             mColumns[i] = button;
-            auto* pin = button->createWidget<MyGUI::TextBox>("SandText", { 4, sBottom, 60, 22 }, MyGUI::Align::Default);
+            auto* pin = button->createWidget<MyGUI::TextBox>("SandText",
+                { Pin::Inset, Pin::Bottom, Pin::PinWidth, Pin::PinHeight }, MyGUI::Align::Default);
             pin->setTextAlign(MyGUI::Align::Center);
             pin->setNeedMouseFocus(false);
             mPins[i] = pin;
-            drawTumbler(i, sBottom);
+            drawTumbler(i, Pin::Bottom);
         }
 
         MyGUI::Button* button;
@@ -55,8 +56,8 @@ namespace MWGui
     void OblivionLockpickDialog::drawTumbler(int index, int top)
     {
         const bool set = (mSetTumblers & (1u << index)) != 0;
-        mPins[index]->setPosition(4, set ? sTop : top);
-        mPins[index]->setCaption(set ? "Set" : top == sTop ? "◆" : "▬");
+        mPins[index]->setPosition(Pin::Inset, set ? Pin::Top : top);
+        mPins[index]->setCaption(set ? "Set" : top == Pin::Top ? "◆" : "▬");
     }
 
     void OblivionLockpickDialog::onFrame(float duration)
@@ -64,16 +65,15 @@ namespace MWGui
         if (mLifting < 0 || mResult)
             return;
         mElapsed += duration;
-        constexpr float fall = 0.28f;
-        if (mElapsed >= mRise + mAtTop + fall)
+        if (mElapsed >= mRise + mAtTop + Pin::FallSeconds)
         {
-            drawTumbler(mLifting, sBottom);
+            drawTumbler(mLifting, Pin::Bottom);
             mLifting = -1;
             return;
         }
         const float progress = mElapsed < mRise ? mElapsed / mRise
-            : 1.f - std::max(0.f, mElapsed - mRise - mAtTop) / fall;
-        drawTumbler(mLifting, static_cast<int>(sBottom + progress * (sTop - sBottom)));
+            : 1.f - std::max(0.f, mElapsed - mRise - mAtTop) / Pin::FallSeconds;
+        drawTumbler(mLifting, static_cast<int>(Pin::Bottom + progress * (Pin::Top - Pin::Bottom)));
     }
 
     void OblivionLockpickDialog::clickTumbler(MyGUI::Widget* sender)
@@ -85,18 +85,17 @@ namespace MWGui
         if (mLifting != index)
         {
             if (mLifting >= 0)
-                drawTumbler(mLifting, sBottom);
+                drawTumbler(mLifting, Pin::Bottom);
             mLifting = index;
             mElapsed = 0.f;
-            constexpr std::array rise{0.48f, 0.32f, 0.57f, 0.40f};
-            mRise = rise[(mLiftCount++ + index) % rise.size()];
-            mAtTop = 0.15f + std::clamp(mSecurity, 0, 100) * 0.0014f;
+            mRise = Pin::riseSeconds(mLiftCount++, index);
+            mAtTop = Pin::holdSeconds(mSecurity);
             return;
         }
         if (mElapsed >= mRise && mElapsed <= mRise + mAtTop)
         {
             mSetTumblers |= 1u << index;
-            drawTumbler(index, sTop);
+            drawTumbler(index, Pin::Top);
             mLifting = -1;
             if (std::popcount(mSetTumblers) == mTumblerCount)
                 mResult = Result{ Action::Picked, mSetTumblers };
@@ -104,7 +103,7 @@ namespace MWGui
         }
 
         // At lower Security ranks a broken pick drops more set tumblers.
-        const int toDrop = std::max(0, 4 - mSecurity / 25);
+        const int toDrop = Pin::droppedTumblers(mSecurity);
         for (int i = 0; i < toDrop && mSetTumblers; ++i)
             mSetTumblers &= mSetTumblers - 1;
         mResult = Result{ Action::Broken, mSetTumblers };

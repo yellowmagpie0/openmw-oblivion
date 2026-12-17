@@ -1,3 +1,5 @@
+#include <games/oblivion/rules/inventorylimits.hpp>
+#include <games/oblivion/ui/lockpickrules.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
 #include <components/esm4/inventory.hpp>
 #include <components/esm4/repair.hpp>
@@ -534,4 +536,36 @@ TEST(ESM4InventoryMechanics, ScriptedSingletonsPreserveIndependentOwnersBesideLe
         EXPECT_EQ(inventory[1], second);
         EXPECT_EQ(inventory[2], stackedPlain);
     }
+}
+
+TEST(ESM4InventoryMechanics, ManualLockpickGeometryAndSkill)
+{
+    using namespace Oblivion::Lockpick;
+    EXPECT_EQ(ButtonWidth, 68);
+    EXPECT_EQ(Bottom, 68);
+    EXPECT_EQ(PinWidth, 60);
+    for (int width : { 400, 480 })
+        for (int n = 1; n <= static_cast<int>(MaxTumblers); ++n)
+        {
+            EXPECT_EQ(columnLeft(width, n, 0), width - columnLeft(width, n, n - 1) - ButtonWidth);
+            for (int i = 1; i < n; ++i)
+                EXPECT_GT(columnLeft(width, n, i), columnLeft(width, n, i - 1) + ButtonWidth);
+        }
+    EXPECT_FLOAT_EQ(riseSeconds(0, 0), .48f);
+    EXPECT_FLOAT_EQ(riseSeconds(3, 2), .32f);
+    EXPECT_FLOAT_EQ(holdSeconds(-1), .15f);
+    EXPECT_FLOAT_EQ(holdSeconds(50), .22f);
+    EXPECT_FLOAT_EQ(holdSeconds(101), .29f);
+    EXPECT_FLOAT_EQ(FallSeconds, .28f);
+    EXPECT_EQ(droppedTumblers(24), 4);
+    EXPECT_EQ(droppedTumblers(25), 3);
+    EXPECT_EQ(droppedTumblers(100), 0);
+}
+
+TEST(ESM4InventoryMechanics, NativeHotkeysIncludeUnassignedAndEightInventorySlots)
+{
+    EXPECT_FALSE(Oblivion::validHotkey(-2));
+    for (int key = -1; key <= 7; ++key)
+        EXPECT_TRUE(Oblivion::validHotkey(key));
+    EXPECT_FALSE(Oblivion::validHotkey(8));
 }

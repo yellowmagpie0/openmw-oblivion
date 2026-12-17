@@ -4,6 +4,8 @@
 #include <array>
 #include <optional>
 
+#include "lockpickrules.hpp"
+
 #include <games/oblivion/world/oblivioninteraction.hpp>
 
 #include <apps/openmw/mwgui/windowbase.hpp>
@@ -32,8 +34,8 @@ namespace MWGui
         void clickCancel(MyGUI::Widget* sender);
         void drawTumbler(int index, int top);
 
-        std::array<MyGUI::Button*, 5> mColumns{};
-        std::array<MyGUI::TextBox*, 5> mPins{};
+        std::array<MyGUI::Button*, Oblivion::Lockpick::MaxTumblers> mColumns{};
+        std::array<MyGUI::TextBox*, Oblivion::Lockpick::MaxTumblers> mPins{};
         int mTumblerCount;
         int mSecurity;
         unsigned mSetTumblers;
