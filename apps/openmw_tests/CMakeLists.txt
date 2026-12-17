@@ -63,6 +63,7 @@ file(GLOB UNITTEST_SRC_FILES
     mwrender/testoblivioneffectshader.cpp
     mwrender/testpreparedobjects.cpp
     mwrender/testruntimeviewer.cpp
+    mwrender/testsky.cpp
 
     mwgui/tooltips.cpp
     mwgui/questbearing.cpp

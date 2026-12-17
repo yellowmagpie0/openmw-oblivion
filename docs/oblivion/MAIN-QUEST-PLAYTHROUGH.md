@@ -23,3 +23,11 @@ Resume at par02 Robed (`8d663ad586fd55bffeabf7746cbd599f61cab0d43f72d918e40abe9f
 Selected the ritual reply in the Great Hall. The circle lit up and both stones vanished. The center of the portal looked nearly transparent but 0653D7 worked. verify_paradise_portal.py passed with par03 Before, Cast, Expired, Open, Arrived, par04 Loaded and the par03 log. Checked the statue and its equipment, Martin’s temporary weakness and expiry in the same session, and stage 20 with the entrance closed after reload.
 
 Resume at par03 Arrived (`743a5a4af427332896bd028b0fd8a42ff0d7ce4aec26a2b2195fc1fa45e208db`). Meet Kathutet and obtain the Bands.
+
+## Night sky state shared with actors
+
+On the hill below the entry, both Clannfear Runts had black heads (par04/frames/004016.png). Replayed par04 Hill with temporary diagnostics. cl07 draw5.txt showed a shared root state overriding model materials with white emission, black diffuse and ambient and DIFFUSE tracking. The night sky wrote this override directly into the shared scene state. Install it on both private updater buffers instead.
+
+skyred failed the new private material check. skyall passed 2,502 engine, 3,375 component and 664 Python tests. cl09 diagnostic shader stripes showed the restored white diffuse and authored gloss on the head and other meshes, replacing the unlit state seen in cl03. The normal render in cl08 still shows a silhouette at dusk because the head has zero authored ambient. No diagnostic shader or tracing code shipped.
+
+Continue the lighting check from par04 Hill before resuming from par04 Clear.

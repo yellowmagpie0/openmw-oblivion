@@ -448,6 +448,10 @@ namespace MWRender
 
     void AtmosphereNightUpdater::setDefaults(osg::StateSet* stateset)
     {
+        // The model root can share its state with unrelated meshes. Install
+        // the star override only on the updater's private copies.
+        stateset->setAttributeAndModes(
+            createAlphaTrackingUnlitMaterial(), osg::StateAttribute::ON | osg::StateAttribute::OVERRIDE);
         stateset->addUniform(new osg::Uniform("opacity", 0.f));
         stateset->addUniform(new osg::Uniform("pass", static_cast<int>(Pass::Atmosphere_Night)));
     }
