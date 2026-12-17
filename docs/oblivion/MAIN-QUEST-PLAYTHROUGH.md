@@ -115,3 +115,9 @@ Resume at mis05 Escaped (`bff01249c92901a115aae3b6d48dd78f8a8d89e08e718a5fc30a11
 Martin and Jauffre spoke in the Great Hall. Delivered the stone and agreed to seek the Countess’s support. verify_miscarcand_delivery.py passed on mis06 GreatHall, Assigned and log and def01 Loaded. The stone and inventory script were removed, fame rose by two to 12 and Defense of Bruma started at 10.
 
 Resume at mis06 Assigned (`fc880dd98be84c91677aa840a2b34ebc1aeec6438a8cc7e104562bf9d38e3f69`). Seek an audience at Castle Bruma and meet the council at the chapel.
+
+## Bruma council and deployment
+
+Countess Carvain accepted in the throne room. Waited one hour at the chapel and watched her join Martin, Baurus and Jauffre. Ordered battle with the militia without seeking additional city allies. verify_bruma_council.py passed on def01 Audience, WarCouncil and Deployed, defcheck Loaded and the def01 log. verify_bruma_deployment.py passed with def02 Loaded, nine citizens moved and one helmet issued.
+
+Resume at def01 Deployed (`08d357c7df1b8f967e3c5c429572f717c5f4dc58bde5157d9b5e629aff8d7ae0`). Follow Martin to the east gate and protect him at the siege.
