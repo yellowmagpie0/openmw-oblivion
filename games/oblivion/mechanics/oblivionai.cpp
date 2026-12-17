@@ -2499,6 +2499,17 @@ namespace MWMechanics
         const auto& state = live.mState;
         if (!package || package->mPackageFlags.has(ESM4::PackageFlag::MustComplete))
             return false;
+        // A moving Find target can leave the allowed area while the seeker
+        // is still on the same path. Recheck eligibility at the normal
+        // selection interval, before refreshing the route through a door.
+        if ((state.mPhase == ESM4::PackagePhase::Path || state.mPhase == ESM4::PackagePhase::Stalled)
+            && findsReferenceWithoutFixedLocation(*package)
+            && std::ranges::any_of(package->mCanonicalConditions, [](const auto& condition) {
+                   return condition.mFunction == ESM4::FUN_IsInInterior || condition.mFunction == ESM4::FUN_GetInCell
+                       || condition.mFunction == ESM4::FUN_GetInCellParam
+                       || condition.mFunction == ESM4::FUN_GetInWorldspace;
+               }))
+            return true;
         const bool waiting = state.mPhase == ESM4::PackagePhase::Wait;
         if (waiting && state.mPackageType == ESM4::AIPackageType::Wander)
             return true;

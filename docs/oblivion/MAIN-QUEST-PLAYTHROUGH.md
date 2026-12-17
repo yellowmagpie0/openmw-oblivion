@@ -103,3 +103,11 @@ Resume at av03 Speech (`fcbd86befdf03ad1702b5441746564e60d670545061d01a25fdf2ee7
 Mankar killed Bendu at normal difficulty. Loaded Speech and defeated him with the Steel Claymore at −50, then restored zero immediately. Did not search the body. The collapse returned Bendu to the Great Hall and granted one Amulet. Martin wore it and assigned Light the Dragonfires. verify_paradise_return.py passed with av03 Speech, Recovered, Assigned, fire01 Loaded and av03 log. The journal has 194 frames.
 
 Resume at av03 Assigned (`aee32aa2ed57922456e559e8fda52ec06de2e33a9d8168b337246b25b74212d5`). Escort Martin to the [Elder Council](DRAGONFIRES-HANDOFF.md).
+
+## Outdoor pursuit during the council audience
+
+Enabled subtitles and travelled to the Imperial Palace. During the forced council scene in fire01, Styrbjorn and Marguerite Diel landed 19 melee hits for 76.85 damage before controls returned. Both were still pursuing the player on 097CCB, which requires an exterior target in the Imperial City. Recheck location conditions at the existing selection interval while a movable reference Find is travelling or stalled. Retain mandatory packages.
+
+findred3 reproduced the stale pursuit using short frames after an earlier single large frame hit the simulation cap. findall2 passed 2,505 engine, 3,376 component and 664 Python tests. Replayed fire01 Council with both actors already on 097CCB. They switched to 0352B7. audience.py measured zero hits while controls were disabled in fire02. verify_dragonfires_council.py passed in both runs, including seven captions and the two scripted attackers.
+
+Resume at fire02 Invasion (`3133bb6f571ca40706e9c2952a84176f29fa3fba9a073514388efaf1d594802c`). Protect Martin on the way to the Temple of the One.
