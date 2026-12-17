@@ -75,3 +75,9 @@ Resume at par14 Raised (`71efef28e9d49c43fa6af21c280c8eed3118a8d8ce063ac9f6bb250
 Orthe killed Eldamil. Died trying to run past the next Clannfear. After reloading, used −100 for 03B674 and 03B678, returning to zero after each. Opened 03AF6C with the Bands. Stage 68 resurrected Eldamil and he removed the Bands at 70. Their OnUnequip script 03C802 still displayed the locked warning. Accepted his help. ally.py verified the saved inventory has no Bands, Eldamil is alive and the stage is 72.
 
 Resume at par15 Ally (`a14a176e7bb942578704bd41b348e1bd9683c6b68621a2915914dfb328104786`). Climb to Carac Agaialor.
+
+## The far exit
+
+Fought the next Clannfear at zero until low on health, then used −100 for the rest of the cavern including the final Daedra. Restored zero before opening 03AFEC. Reached ParadiseHilltop. The earlier Ally snapshot already places Mankar in 01FB1E with package 08ADC1 and no Amulet on the player. No setup commands.
+
+Resume at par15 Terrace (`e9da0811b39859cc55fbde86583f8b39e30c58f62f50297c434f14839a3563ad`). Meet Ruma.
