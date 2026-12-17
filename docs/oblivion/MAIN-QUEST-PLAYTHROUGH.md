@@ -9,3 +9,11 @@ Follow one new character from the Imperial Prison through Light the Dragonfires.
 Martin accepted the Great Sigil Stone. verify_great_stone_delivery.py passed with great07 Won, win08 Assigned, par01 Loaded and the win08 log. Defense and Great Gate completed, Fame rose to 15, and Paradise began at 10. The local journal has 173 frames, including the earlier attempt that left too little time for the climb.
 
 Resume at win08 Assigned (`7baed0769d0830c73fc328a4f14e74c5189ff6c69afbdcaef2b64dd2628d92f3`). Return to Cloud Ruler Temple for [the ritual](PARADISE-HANDOFF.md).
+
+## Dressing for the ritual
+
+Travelled directly from the battlefield and waited in the Great Hall. On entering, Martin's Prepare Ritual package 03782E removed his armor but left his existing robe and shoes unequipped. When an unarmored package takes off armor, select clothing that fits alongside any retained outfit. Keep the existing pending armor restoration on transition.
+
+robered failed the new clothing expectation. robefocus passed four equipment tests including mixed clothing and restoration with unchanged condition. robeall passed 2,501 engine, 3,375 component and 664 Python tests. Replayed from par01 Noon. robecheck.py compared par01 RitualHall with par02 RitualHall, Robed and par03 Loaded at Paradise 10. The same inventory retained the weapon and gained equipped masks 12 for 12DD1E and 32 for 028733. Confirmed the robe visually. Armor restoration tested in the fixture.
+
+Resume at par02 Robed (`8d663ad586fd55bffeabf7746cbd599f61cab0d43f72d918e40abe9f233c8e6d`). Ask Martin to open the portal.

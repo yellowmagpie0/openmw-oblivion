@@ -75,11 +75,19 @@ namespace MWWorld
         static std::unique_ptr<InventoryStore> stageActorInventory(
             const std::vector<PreparedOblivionInventoryItem>& items);
 
+        enum class ApparelMode
+        {
+            All,
+            ArmorOnly,
+            ClothingOnly
+        };
+
         // Populate the shared equipment slots from a projected native actor
         // inventory.  This is deliberately separate from InventoryStore's
         // TES3 auto-equip heuristic: TES4 slot conflicts and ring choice are
         // resolved from the native item definition.
-        static void equipNativeApparel(InventoryStore& inventory, const ESMStore& store, bool armorOnly = false);
+        static void equipNativeApparel(InventoryStore& inventory, const ESMStore& store,
+            ApparelMode mode = ApparelMode::All);
     };
 }
 

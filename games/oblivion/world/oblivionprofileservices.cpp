@@ -1173,7 +1173,8 @@ namespace MWWorld
         return result;
     }
 
-    void OblivionProfileServices::equipNativeApparel(InventoryStore& inventory, const ESMStore& store, bool armorOnly)
+    void OblivionProfileServices::equipNativeApparel(
+        InventoryStore& inventory, const ESMStore& store, ApparelMode mode)
     {
         struct Candidate
         {
@@ -1185,6 +1186,7 @@ namespace MWWorld
             std::uint16_t mArmorRating = 0;
         };
 
+        std::uint32_t occupied = 0;
         std::vector<Candidate> candidates;
         for (ContainerStoreIterator iterator = inventory.begin(); iterator != inventory.end(); ++iterator)
         {
@@ -1198,7 +1200,20 @@ namespace MWWorld
                 || definition->mSlots == 0)
                 continue;
             const auto* armor = store.get<ESM4::Armor>().search(nativeId);
-            if (armorOnly && !armor) continue;
+            if (mode == ApparelMode::ClothingOnly)
+            {
+                // An unarmored package leaves existing clothing in place. Respect the
+                // native coverage of a worn outfit even across different shared slots.
+                if (inventory.isEquipped(item))
+                {
+                    occupied |= definition->mSlots;
+                    continue;
+                }
+                if (armor)
+                    continue;
+            }
+            if (mode == ApparelMode::ArmorOnly && !armor)
+                continue;
             if (armor && armor->mData.health && item.getCellRef().getItemCondition(armor->mData.health) <= 0)
                 continue;
             const auto sharedSlots = item.getClass().getEquipmentSlots(item).first;
@@ -1220,7 +1235,6 @@ namespace MWWorld
             return left.mSharedId < right.mSharedId;
         });
 
-        std::uint32_t occupied = 0;
         for (const Candidate& candidate : candidates)
         {
             std::uint32_t selectedNativeSlots = candidate.mNativeSlots;
@@ -1247,7 +1261,7 @@ namespace MWWorld
             else if ((candidate.mNativeSlots & occupied) != 0)
                 continue;
 
-            if (armorOnly)
+            if (mode == ApparelMode::ArmorOnly)
             {
                 // Retain equipped armour and replace only clothing covering the same native slots.
                 std::vector<int> clothes;

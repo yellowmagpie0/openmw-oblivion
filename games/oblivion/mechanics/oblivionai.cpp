@@ -9243,11 +9243,15 @@ namespace MWMechanics
                             live.mPendingArmorEquip = true;
                         }
                     }
+                    if (live.mPendingArmorEquip)
+                        MWWorld::OblivionProfileServices::equipNativeApparel(inventory, mWorld.getStore(),
+                            MWWorld::OblivionProfileServices::ApparelMode::ClothingOnly);
                 }
             }
             else if (live.mPendingArmorEquip && selected && selected->mPackageType != ESM4::AIPackageType::Sleep)
             {
-                MWWorld::OblivionProfileServices::equipNativeApparel(actor.getClass().getInventoryStore(actor), mWorld.getStore(), true);
+                MWWorld::OblivionProfileServices::equipNativeApparel(actor.getClass().getInventoryStore(actor),
+                    mWorld.getStore(), MWWorld::OblivionProfileServices::ApparelMode::ArmorOnly);
                 live.mPendingArmorEquip = false;
             }
             live.mLastApparelPackage = live.mState.mPackage;

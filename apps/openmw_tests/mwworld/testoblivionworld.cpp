@@ -3694,19 +3694,8 @@ namespace
         EXPECT_EQ(MWMechanics::combatService(world)->findActorValues(actor.getCellRef().getFormKey()), nullptr);
     }
 
-    TEST(OblivionWorldTest, LootingAnEquippedRingKeepsRemainingNativeCorpseEquipment)
+    ESM::FormKey addOutfitCuirass(MWWorld::ESMStore& store)
     {
-        TestingOpenMW::InventoryWindowManager windows;
-        NativeWorldFixture fixture;
-        fixture.mEnvironment.setWindowManager(windows);
-        auto& world = fixture.mWorld;
-        auto& store = world.getStore();
-        MWClass::Npc::registerSelf();
-        MWClass::Armor::registerSelf();
-        MWClass::Clothing::registerSelf();
-        world.setupPlayer();
-        const auto corpse = addNativeNpc(fixture, 0x900);
-
         ESM4::Armor cuirass{};
         cuirass.mId = {0x940, 0};
         cuirass.mArmorFlags = ESM4::Armor::TES4_UpperBody;
@@ -3723,6 +3712,65 @@ namespace
         armorView.mData.mArmor = 10;
         store.insertStatic(armorView);
 
+        return armorKey;
+    }
+
+    TEST(OblivionWorldTest, UnarmoredPackageSelectsClothingAndRestoresArmor)
+    {
+        using Services = MWWorld::OblivionProfileServices;
+        NativeWorldFixture fixture;
+        auto& world = fixture.mWorld;
+        auto& store = world.getStore();
+        MWClass::Armor::registerSelf();
+        MWClass::Clothing::registerSelf();
+        const auto actor = addNativeNpc(fixture, 0x900);
+        const auto armor = addOutfitCuirass(store);
+        constexpr auto body = ESM4::Armor::TES4_UpperBody | ESM4::Armor::TES4_LowerBody;
+        const auto robe = addOutfitItem(store, 0x941, ESM::Clothing::Robe, body);
+        const auto shoes = addOutfitItem(store, 0x942, ESM::Clothing::Shoes, ESM4::Armor::TES4_Feet);
+        const auto shirt = addOutfitItem(store, 0x943, ESM::Clothing::Shirt, ESM4::Armor::TES4_UpperBody);
+        std::vector<ESM4::RuntimeInventoryItem> items;
+        for (const auto& key : { armor, robe, shoes, shirt })
+        {
+            auto& item = items.emplace_back();
+            item.mBase = key;
+            item.mCount = 1;
+        }
+        items.front().mCondition = 73.f;
+        installEquipmentInventory(fixture, actor, items);
+        auto& inventory = actor.getClass().getInventoryStore(actor);
+        Services::equipNativeApparel(inventory, store, Services::ApparelMode::ClothingOnly);
+        items[1].mEquippedSlots = body;
+        items[2].mEquippedSlots = ESM4::Armor::TES4_Feet;
+        EXPECT_EQ(MWWorld::Game::captureInventory(world, actor), items);
+        Services::equipNativeApparel(inventory, store, Services::ApparelMode::ArmorOnly);
+        items[0].mEquippedSlots = ESM4::Armor::TES4_UpperBody;
+        items[1].mEquippedSlots = 0;
+        EXPECT_EQ(MWWorld::Game::captureInventory(world, actor), items);
+
+        // A shirt retained from a mixed outfit rules out a robe, even though
+        // those occupy different shared slots.
+        items[0].mEquippedSlots = 0;
+        items[3].mEquippedSlots = ESM4::Armor::TES4_UpperBody;
+        installEquipmentInventory(fixture, actor, items);
+        Services::equipNativeApparel(inventory, store, Services::ApparelMode::ClothingOnly);
+        EXPECT_EQ(MWWorld::Game::captureInventory(world, actor), items);
+    }
+
+    TEST(OblivionWorldTest, LootingAnEquippedRingKeepsRemainingNativeCorpseEquipment)
+    {
+        TestingOpenMW::InventoryWindowManager windows;
+        NativeWorldFixture fixture;
+        fixture.mEnvironment.setWindowManager(windows);
+        auto& world = fixture.mWorld;
+        auto& store = world.getStore();
+        MWClass::Npc::registerSelf();
+        MWClass::Armor::registerSelf();
+        MWClass::Clothing::registerSelf();
+        world.setupPlayer();
+        const auto corpse = addNativeNpc(fixture, 0x900);
+
+        const auto armorKey = addOutfitCuirass(store);
         const auto addClothing = [&](std::uint32_t id, int type, std::uint32_t slot) {
             ESM4::Clothing native{};
             native.mId = {id, 0};
