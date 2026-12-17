@@ -1,3 +1,4 @@
+#include "tes4layout.hpp"
 /*
   Copyright (C) 2020-2021 cc9cii
 
@@ -104,11 +105,12 @@ void ESM4::DialogInfo::load(ESM4::Reader& reader)
             case ESM::fourCC("CTDA"): // FIXME: how to detect if 1st/2nd param is a formid?
             case ESM::fourCC("CTDT"):
             {
-                if (subHdr.typeId == ESM::fourCC("CTDT") && subHdr.dataSize != 20)
+                if (subHdr.typeId == ESM::fourCC("CTDT") && subHdr.dataSize != Tes4Layout::Condition::LegacySize)
                     reader.fail("INFO CTDT must have 20 bytes");
-                if (!reader.hasFormVersion() && subHdr.typeId == ESM::fourCC("CTDA") && subHdr.dataSize != 24)
+                if (!reader.hasFormVersion() && subHdr.typeId == ESM::fourCC("CTDA")
+                    && subHdr.dataSize != Tes4Layout::Condition::Size)
                     reader.fail("TES4 INFO CTDA must have 24 bytes");
-                if (subHdr.dataSize == 24 || subHdr.dataSize == 20)
+                if (Tes4Layout::Condition::nativeSize(subHdr.dataSize))
                 {
                     std::vector<std::uint8_t> data(subHdr.dataSize);
                     if (!reader.get(data.data(), data.size()))

@@ -1,6 +1,7 @@
 #ifndef OPENMW_COMPONENTS_ESM4_IDLETREE_H
 #define OPENMW_COMPONENTS_ESM4_IDLETREE_H
 
+#include <components/esm4/animationlimits.hpp>
 #include <components/esm4/loadidle.hpp>
 
 #include <map>
@@ -130,7 +131,7 @@ namespace ESM4
                 pending.pop_back();
                 if (childrenVisited)
                 {
-                    if (hasFile(*record) || (record->mAnimationGroup & 0x80) != 0)
+                    if (hasFile(*record) || (record->mAnimationGroup & ESM4::IdleOptional) != 0)
                         return record;
                 }
                 else if (matches(*record))

@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/physicalcombat.hpp>
 #include <games/oblivion/rules/nativesequencedeactivation.hpp>
 #include "crimefixture.hpp"
 
@@ -4248,6 +4249,8 @@ TEST(ESM4RuntimeState, InventoryExtraScale48PreservesPresenceAndBits)
         auto scale = bits ? std::optional(std::bit_cast<float>(*bits)) : std::nullopt;
         state.mPlayer.mInventory.front().mExtraScale = scale;
         state.mReferences.front().mInventory.front().mExtraScale = scale;
+        EXPECT_EQ(
+            ESM4::RuntimeState::deserializeBinary(state.serializeBinary()).canonicalJson(), state.canonicalJson());
         const auto bytes = state.serializeBinary();
         const auto restored = ESM4::RuntimeState::deserializeBinary(bytes);
         for (const auto& item : {restored.mPlayer.mInventory.front(), restored.mReferences.front().mInventory.front()})
@@ -7434,4 +7437,49 @@ TEST(ESM4RuntimeState, MeleeEnchantmentRetainsModifierOwnershipAndLifetime)
     state.mNativeActorValues.front().mMeleeEnchantmentModifiers.clear();
     EXPECT_TRUE(ESM4::RuntimeState::deserializeBinary(state.serializeBinary())
             .mNativeActorValues.front().mMeleeEnchantmentModifiers.empty());
+}
+
+TEST(ESM4RuntimeState, OnlyKnockedAndFatigueEntryAreVisibleToScripts)
+{
+    for (int raw = -128; raw <= 127; ++raw)
+        EXPECT_EQ(ESM4::nativeScriptKnockedState(static_cast<std::int8_t>(raw)), raw == 3 || raw == 4);
+}
+
+TEST(ESM4RuntimeState, PendingAndUnknownGetUpSelectionsAreRejected)
+{
+    ESM4::RuntimeGetUpPlayback playback;
+    auto& request = playback.mRequests.mRetired.back().emplace();
+    request.mIdentity = 77;
+    EXPECT_THROW(playback.requestSelection(77), std::invalid_argument);
+    EXPECT_THROW(playback.requestSelection(78), std::invalid_argument);
+}
+
+TEST(ESM4RuntimeState, ArrowAttachmentAndDodgeRequireMatchingProcessActions)
+{
+    auto state = bowState();
+    const auto actor = state.mPlayer.mReference;
+    auto& bow = state.mNativeBowStates.at(actor);
+    bow.mAction = 5;
+    EXPECT_NO_THROW(bow.validate());
+    bow.mAction = 6;
+    EXPECT_THROW(bow.validate(), std::runtime_error);
+    state.mNativeBowStates.clear();
+    state.mPhysicalActions = {2, {}};
+    state.mPhysicalActionOwners.clear();
+    auto& values = state.mNativeActorValues.front();
+    values.mProcessAction = 9;
+    auto& dodge = state.mNativeMeleeStates[actor].mDodge.emplace();
+    dodge.mActionId = 1;
+    dodge.mBody = { "dodgeforward", 0.5f, 0.f, 1.f, 1.f };
+    EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+    values.mProcessKnockedState = 0;
+    const auto restored = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
+    EXPECT_EQ(restored.mNativeMeleeStates.at(actor).mDodge, dodge);
+    values.mProcessAction = 6;
+    EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+    values.mProcessAction = 9;
+    dodge.mNativeGroup = 14;
+    EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+    dodge.mBody.mGroup = "dodgeright";
+    EXPECT_NO_THROW(state.serializeBinary());
 }

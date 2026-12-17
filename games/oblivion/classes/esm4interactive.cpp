@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/sociallimits.hpp>
 #include <games/oblivion/world/game.hpp>
 #include "esm4interactive.hpp"
 
@@ -145,7 +146,7 @@ namespace MWClass
         {
             if (showLock && ptr.getCellRef().isLocked())
             {
-                if (ptr.getType() == ESM::REC_DOOR4 && ptr.getCellRef().getLockLevel() == 100)
+                if (ptr.getType() == ESM::REC_DOOR4 && ptr.getCellRef().getLockLevel() == ESM4::KeyOnlyLockLevel)
                     info.text += "\n#{sLockLevelNameImpossible}";
                 else
                     info.text += "\nLocked (level "
@@ -661,8 +662,10 @@ namespace MWClass
                                  << ptr.getCellRef().getFormKey().serialize() << " level="
                                  << ptr.getCellRef().getLockLevel();
                 const int level = ptr.getCellRef().getLockLevel();
-                auto action = std::make_unique<MWWorld::FailedAction>(level == 100 ? "#{sImpossibleLock}"
-                    : "Locked (level " + std::to_string(std::max(0, level)) + ")", ptr);
+                auto action = std::make_unique<MWWorld::FailedAction>(level == ESM4::KeyOnlyLockLevel
+                        ? "#{sImpossibleLock}"
+                        : "Locked (level " + std::to_string(std::max(0, level)) + ")",
+                    ptr);
                 return action;
             }
         }

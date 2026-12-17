@@ -1,3 +1,6 @@
+#include <components/esm4/actorvalueids.hpp>
+#include <components/esm4/gamehours.hpp>
+#include <games/oblivion/rules/sociallimits.hpp>
 #include "processcodes.hpp"
 #include <components/esm4/randomdraw.hpp>
 #include "crimerules.hpp"
@@ -87,7 +90,7 @@ namespace ESM4
     bool crimeReportEligible(const CrimeReportInput& input)
     {
         return input.mIncidentPresent && input.mOffenderNpc && !input.mAlreadyReported
-            && (input.mReporterGuard || input.mReporterResponsibility >= 100);
+            && (input.mReporterGuard || input.mReporterResponsibility >= CrimeReportResponsibility);
     }
 
     void validateCrimeInfamySettings(const CrimeInfamySettings& settings)
@@ -237,7 +240,7 @@ namespace ESM4
             return false;
         if (input.mVictimSpecialCombat && input.mOffenderSpecialCombat)
             return false;
-        return input.mOffenderPlayer || input.mOffenderSneak != 100 || !input.mOffenderSneaking;
+        return input.mOffenderPlayer || input.mOffenderSneak != ESM4::AV::SkillCap || !input.mOffenderSneaking;
     }
 
     ActorFactionCrimePolicy actorFactionCrimePolicy(std::span<const std::uint8_t> factionFlags)
@@ -333,7 +336,8 @@ namespace ESM4
 
     bool playerHasTrespassExitExemption(const DoorTrespassExitInput& input)
     {
-        if (!input.mPlayerTrespassing || !input.mHasTeleport || !input.mHasLockData || input.mLockLevel == 100)
+        if (!input.mPlayerTrespassing || !input.mHasTeleport || !input.mHasLockData
+            || input.mLockLevel == ESM4::KeyOnlyLockLevel)
             return false;
         return !input.mHasDestinationCell || !(input.mDestinationFlags & CELL_Interior)
             || (input.mDestinationFlags & CELL_Public);
@@ -472,9 +476,9 @@ namespace ESM4
         validateJailSettings(settings);
         nonnegative(bounty);
         const double days = std::max(1.0, std::trunc(double(bounty) / settings.mGoldPerDay));
-        if (days > std::numeric_limits<std::int32_t>::max() / 24)
+        if (days > std::numeric_limits<std::int32_t>::max() / HoursPerGameDay)
             throw std::invalid_argument("native jail time integer overflow");
         const auto count = static_cast<std::int32_t>(days);
-        return {count, count * 24, static_cast<std::uint32_t>(std::min(count, 10))};
+        return {count, count * HoursPerGameDay, static_cast<std::uint32_t>(std::min(count, MaxJailSkillChecks))};
     }
 }

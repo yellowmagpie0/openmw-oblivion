@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/inventorylimits.hpp>
 #include "weaponenchantment.hpp"
 
 #include <components/esm4/loadgmst.hpp>
@@ -89,10 +90,10 @@ namespace ESM4
 
     WeaponEnchantmentCharge weaponEnchantmentCharge(float current, float maximum, float cost)
     {
-        if (!std::isfinite(current) || (current < 0 && current != -1)
+        if (!std::isfinite(current) || (current < 0 && current != Oblivion::NoItemCharge)
             || !std::isfinite(maximum) || maximum < 0 || !std::isfinite(cost) || cost < 0)
             throw std::invalid_argument("invalid native weapon enchantment charge");
-        const float charge = current == -1 ? maximum : current;
+        const float charge = current == Oblivion::NoItemCharge ? maximum : current;
         if (charge < cost) return {false, std::nullopt};
         return {true, charge - cost};
     }

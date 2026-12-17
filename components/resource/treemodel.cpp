@@ -50,40 +50,51 @@ namespace
         Materials result;
         stream.seekg(0, std::ios::end);
         const auto size = stream.tellg();
-        if (size < 32 || size > 1024 * 1024)
+        constexpr std::size_t signatureOffset = 8;
+        constexpr std::string_view signature = "__IdvSpt_02_";
+        constexpr std::size_t sectionOffset = 24;
+        constexpr std::uint32_t barkSection = 2000;
+        constexpr auto lengthOffset = sectionOffset + sizeof(barkSection);
+        constexpr auto pathOffset = lengthOffset + sizeof(std::uint32_t);
+        constexpr std::streamoff maxMaterialBytes = 1024 * 1024;
+        if (size < std::streamoff(pathOffset) || size > maxMaterialBytes)
             return result;
         std::string bytes(static_cast<std::size_t>(size), '\0');
         stream.seekg(0);
-        if (!stream.read(bytes.data(), bytes.size()) || bytes.compare(8, 12, "__IdvSpt_02_") != 0
-            || readNumber<std::uint32_t>(bytes, 24) != 2000)
+        if (!stream.read(bytes.data(), bytes.size()) || bytes.compare(signatureOffset, signature.size(), signature) != 0
+            || readNumber<std::uint32_t>(bytes, sectionOffset) != barkSection)
             return result;
 
-        const auto length = readNumber<std::uint32_t>(bytes, 28);
-        if (length > bytes.size() - 32)
+        const auto length = readNumber<std::uint32_t>(bytes, lengthOffset);
+        if (length > bytes.size() - pathOffset)
             return result;
-        const Normalized authoringPath(std::string_view(bytes).substr(32, length));
+        const Normalized authoringPath(std::string_view(bytes).substr(pathOffset, length));
         result.mBark = Normalized(NormalizedView(authoringPath).filename());
 
         // LE section 10000 (composite maps), followed by 10002 (leaf UVs).
         constexpr std::string_view leafSection("\x10\x27\0\0\x12\x27\0\0", 8);
-        const auto pos = bytes.find(leafSection, 32 + length);
-        if (pos == std::string::npos || bytes.size() - pos < 12)
+        const auto pos = bytes.find(leafSection, pathOffset + length);
+        constexpr auto headerBytes = leafSection.size() + sizeof(std::uint32_t);
+        constexpr auto uvBytes = 2 * sizeof(float);
+        constexpr auto quadBytes = std::tuple_size_v<UvQuad> * uvBytes;
+        constexpr std::size_t maxLeafRects = 256;
+        if (pos == std::string::npos || bytes.size() - pos < headerBytes)
             return result;
-        const auto count = readNumber<std::uint32_t>(bytes, pos + 8);
-        if (count > 256 || count > (bytes.size() - pos - 12) / 32)
+        const auto count = readNumber<std::uint32_t>(bytes, pos + leafSection.size());
+        if (count > maxLeafRects || count > (bytes.size() - pos - headerBytes) / quadBytes)
             return result;
         for (std::size_t i = 0; i < count; ++i)
         {
             UvQuad rect;
             for (std::size_t j = 0; j < rect.size(); ++j)
             {
-                const auto offset = pos + 12 + 32 * i + 8 * j;
+                const auto offset = pos + headerBytes + quadBytes * i + uvBytes * j;
                 const float u = readNumber<float>(bytes, offset);
-                const float v = readNumber<float>(bytes, offset + 4);
+                const float v = readNumber<float>(bytes, offset + sizeof(float));
                 if (!(u >= 0 && u <= 1 && v >= 0 && v <= 1))
                     return result;
                 // SPT lists top-right, top-left, bottom-left, bottom-right.
-                rect[(j + 2) % 4].set(u, 1 - v);
+                rect[(j + rect.size() / 2) % rect.size()].set(u, 1 - v);
             }
             result.mLeafRects.push_back(rect);
         }

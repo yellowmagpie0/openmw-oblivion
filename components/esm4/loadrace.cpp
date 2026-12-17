@@ -1,3 +1,4 @@
+#include "tes4layout.hpp"
 /*
   Copyright (C) 2016, 2018-2021 cc9cii
 
@@ -107,7 +108,7 @@ void ESM4::Race::load(ESM4::Reader& reader)
                 break;
             case ESM::fourCC("DATA"): // ?? different length for TES5
             {
-                if (isTES4 && subHdr.dataSize != 36)
+                if (isTES4 && subHdr.dataSize != Tes4Layout::RaceData)
                     reader.fail("TES4 RACE DATA requires exactly 36 bytes");
 // DATA:size 128
 // 0f 0f ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 00 00

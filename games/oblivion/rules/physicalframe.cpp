@@ -109,7 +109,7 @@ namespace ESM4
         PhysicalFrameResult result{delta, frame, 0.f, 0};
         if (frame <= 0.f)
             return result;
-        const std::uint32_t maximumSteps = limitSubsteps ? 2 : 3;
+        const std::uint32_t maximumSteps = limitSubsteps ? ESM4::LimitedPhysicalSubsteps : ESM4::MaxPhysicalSubsteps;
         if (rawMode == 10)
         {
             // No intermediate float store in the original x87 smoothing path.

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <utility>
 #include <cstdint>
 #include <string_view>
 
@@ -16,9 +17,52 @@ namespace ESM4::SequenceGroup
     {
         Idle, DynamicIdle, SpecialIdle, Forward, Backward, Left, Right,
         FastForward, FastBackward, FastLeft, FastRight, DodgeForward, DodgeBack, DodgeLeft, DodgeRight,
-        TurnLeft, TurnRight, FirstAttack = 17, LastAttack = 26, BlockIdle, BlockHit, BlockAttack, Recoil, Stagger,
-        FirstCast = 34, LastCast = 39
+        TurnLeft,
+        TurnRight,
+        Equip,
+        Unequip,
+        AttackBow,
+        AttackLeft,
+        AttackRight,
+        AttackPower,
+        AttackForwardPower,
+        AttackBackPower,
+        AttackLeftPower,
+        AttackRightPower,
+        BlockIdle,
+        BlockHit,
+        BlockAttack,
+        Recoil,
+        Stagger,
+        CastSelf = 34,
+        CastTouch,
+        CastTarget,
+        CastSelfAlt,
+        CastTouchAlt,
+        CastTargetAlt,
+        FirstAttack = Equip,
+        LastAttack = AttackRightPower,
+        FirstCast = CastSelf,
+        LastCast = CastTargetAlt,
+        MissingGroup = 0xffff
     };
+
+    // Match weapon-prefixed KF stems. Check "unequip" before its "equip" suffix.
+    constexpr std::uint16_t firstPersonGroup(std::string_view group)
+    {
+        constexpr auto suffixes = std::to_array<std::pair<std::string_view, Base>>({
+            { "unequip", Unequip }, { "equip", Equip }, { "attackbow", AttackBow }, { "bowattack", AttackBow },
+            { "attackleft", AttackLeft }, { "attackright", AttackRight }, { "attackpower", AttackPower },
+            { "attackforwardpower", AttackForwardPower }, { "attackbackpower", AttackBackPower },
+            { "attackleftpower", AttackLeftPower }, { "attackrightpower", AttackRightPower },
+            { "castself", CastSelf }, { "casttouch", CastTouch }, { "casttarget", CastTarget },
+            { "castselfalt", CastSelfAlt }, { "casttouchalt", CastTouchAlt }, { "casttargetalt", CastTargetAlt }
+        });
+        for (const auto& [suffix, id] : suffixes)
+            if (group.ends_with(suffix))
+                return id;
+        return MissingGroup;
+    }
 
     // TES4 animation IDs pack movement and weapon nibbles above the base byte.
     inline constexpr unsigned FamilyShift = 8;

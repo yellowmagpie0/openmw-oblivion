@@ -1,3 +1,4 @@
+#include <components/esm4/animationlimits.hpp>
 #include <games/oblivion/scene/idleresources.hpp>
 #include <apps/openmw/mwrender/sequenceplan.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
@@ -472,7 +473,7 @@ namespace MWRender
     std::unique_ptr<Animation::NativeSequencePlan> Animation::buildNativeSequencePlan(
         std::span<const NativeSequenceLayer> layers, const AnimSourceList* stagedSources, bool loadSources)
     {
-        if (layers.size() > 255)
+        if (layers.size() > ESM4::MaxBlendLayers)
             throw std::invalid_argument("too many native sequence layers");
         if (mNativeSequenceGeneration == std::numeric_limits<std::uint64_t>::max())
             throw std::overflow_error("native sequence projection generation exhausted");

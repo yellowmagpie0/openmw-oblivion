@@ -1,3 +1,5 @@
+#include <games/oblivion/rules/inventorylimits.hpp>
+#include <games/oblivion/rules/sociallimits.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -232,14 +234,14 @@ namespace MWWorld
         item.mNegativeCount = itemPtr.getCellRef().getCount(false) < 0;
         if (const auto definition = OblivionProfileServices::itemDefinition(store, nativeId))
         {
-            item.mCondition = definition->mMaxCondition < 0 ? -1
+            item.mCondition = definition->mMaxCondition < 0 ? Oblivion::NoItemCondition
                 : itemPtr.getCellRef().getItemCondition(static_cast<float>(definition->mMaxCondition));
-            item.mCharge = definition->mMaxCharge < 0.f ? -1.f
+            item.mCharge = definition->mMaxCharge < 0.f ? Oblivion::NoItemCharge
                 : itemPtr.getCellRef().getEnchantmentCharge() < 0.f ? definition->mMaxCharge
                                                                    : itemPtr.getCellRef().getEnchantmentCharge();
             try
             {
-                item.mRemainingUsageTime = definition->mMaxUsageTime < 0.f ? -1.f
+                item.mRemainingUsageTime = definition->mMaxUsageTime < 0.f ? Oblivion::NoUsageTime
                     : itemPtr.getClass().getRemainingUsageTime(itemPtr);
             }
             catch (const std::exception& error)
@@ -256,7 +258,7 @@ namespace MWWorld
             ContainerStore::getType(itemPtr);
             item.mCondition = itemClass.hasItemHealth(itemPtr)
                 ? itemPtr.getCellRef().getItemCondition(static_cast<float>(itemClass.getItemMaxHealth(itemPtr)))
-                : -1.f;
+                : Oblivion::NoItemCondition;
             item.mCharge = itemPtr.getCellRef().getEnchantmentCharge();
             item.mRemainingUsageTime = itemClass.getRemainingUsageTime(itemPtr);
             if (equipment && equipment->isEquipped(itemPtr))
@@ -652,7 +654,7 @@ namespace MWWorld
             if (ESM::FormId::fromUint32(entry.faction).isZeroOrUnset()) continue;
             const auto found = std::ranges::find(result, entry.faction, &ESM4::ActorFaction::faction);
             if (found == result.end()) result.insert(result.begin(), entry);
-            else if (entry.rank == -1) result.erase(found);
+            else if (entry.rank == ESM4::NoFactionRank) result.erase(found);
             else found->rank = entry.rank;
         }
         return result;
@@ -662,14 +664,14 @@ namespace MWWorld
     {
         const auto base = MWWorld::Game::getReferenceBaseKey(gameWorld, actor);
         const auto id = ESM::FormKeyResolver(gameWorld.mContentFiles).toFormId(faction);
-        if (!base || !id || !gameWorld.mStore.search<ESM4::Faction>(faction)) return -1;
+        if (!base || !id || !gameWorld.mStore.search<ESM4::Faction>(faction)) return ESM4::NoFactionRank;
         if (ESM4::runtimeReferenceKey(actor) == ESM::FormKey::dynamic("player", 1)
             && (MWWorld::Game::getPlayerFactionFlags(gameWorld, faction).value_or(0)
                 & static_cast<std::uint8_t>(ESM4::FactionFlag::PlayerExpelled)))
-            return -1;
+            return ESM4::NoFactionRank;
         const auto entries = MWWorld::Game::getReferenceFactions(gameWorld, actor);
         const auto found = std::ranges::find(entries, id->toUint32(), &ESM4::ActorFaction::faction);
-        return found == entries.end() ? -1 : found->rank;
+        return found == entries.end() ? ESM4::NoFactionRank : found->rank;
     }
 
     bool World::Game::isInFaction(const World& gameWorld, const ESM::FormKey& actor, const ESM::FormKey& faction)

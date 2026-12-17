@@ -379,7 +379,8 @@ namespace NifOsg
                 return 0.f;
             if (count == 1)
                 return points[component];
-            if (count < 4)
+            constexpr std::size_t cubicOrder = 4;
+            if (count < cubicOrder)
             {
                 const float position = normalized * static_cast<float>(count - 1);
                 const std::size_t low = std::min(static_cast<std::size_t>(position), count - 2);
@@ -388,13 +389,13 @@ namespace NifOsg
                     + points[(low + 1) * dimensions + component] * amount;
             }
 
-            const std::size_t segmentCount = count - 3;
+            const std::size_t segmentCount = count - (cubicOrder - 1);
             const float position = normalized * static_cast<float>(segmentCount);
             const std::size_t segment
                 = std::min(static_cast<std::size_t>(position), segmentCount - 1);
             const float u = normalized >= 1.f ? 1.f : position - static_cast<float>(segment);
             const float oneMinusU = 1.f - u;
-            const std::array<float, 4> basis = { oneMinusU * oneMinusU * oneMinusU / 6.f,
+            const std::array<float, cubicOrder> basis = { oneMinusU * oneMinusU * oneMinusU / 6.f,
                 (3.f * u * u * u - 6.f * u * u + 4.f) / 6.f,
                 (-3.f * u * u * u + 3.f * u * u + 3.f * u + 1.f) / 6.f, u * u * u / 6.f };
             float value = 0.f;
@@ -1084,18 +1085,23 @@ namespace NifOsg
             // Use the actual rounded sample times, not nominal fractions:
             // between adjacent float times a "midpoint" can be 1/3 or 2/3.
             // Position interpolation itself also has a float roundoff floor.
-            const double roundoff = 4. * std::numeric_limits<float>::epsilon()
+            constexpr double roundoffMultiplier = 4.;
+            constexpr double absoluteTolerance = 0.0001;
+            constexpr double relativeTolerance = 0.0001;
+            constexpr unsigned maxSubdivisionDepth = 16;
+            constexpr std::size_t maxArcSamples = 262144;
+            const double roundoff = roundoffMultiplier * std::numeric_limits<float>::epsilon()
                 * std::max(start.length(), osg::Vec3d(b).length());
-            const double tolerance = 0.0001 + delta.length() * 0.0001 + roundoff;
+            const double tolerance = absoluteTolerance + delta.length() * relativeTolerance + roundoff;
             if (error > tolerance)
             {
-                if (depth == 16 || middle == begin || middle == end)
+                if (depth == maxSubdivisionDepth || middle == begin || middle == end)
                     throw std::runtime_error("NiPathInterpolator arc-length precision limit exceeded");
                 self(self, begin, a, middle, mid, depth + 1);
                 self(self, middle, mid, end, b, depth + 1);
                 return;
             }
-            if (mArcLength.size() >= 262144)
+            if (mArcLength.size() >= maxArcSamples)
                 throw std::runtime_error("NiPathInterpolator arc-length sample limit exceeded");
             mArcLength.emplace_back(end, mArcLength.back().second + (osg::Vec3d(b) - osg::Vec3d(a)).length());
         };

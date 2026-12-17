@@ -1,3 +1,4 @@
+#include "tes4layout.hpp"
 /*
   Copyright (C) 2015-2016, 2018, 2020-2021 cc9cii
 
@@ -119,9 +120,9 @@ void ESM4::Region::load(ESM4::Reader& reader)
             }
             case ESM::fourCC("RDWT"):
             {
-                if (mData.type != RDAT_Weather || subHdr.dataSize % 8 != 0)
+                if (mData.type != RDAT_Weather || subHdr.dataSize % Tes4Layout::WeatherChanceSize != 0)
                     throw std::runtime_error("ESM4::REGN RDWT has an invalid data type or size");
-                for (std::uint32_t read = 0; read < subHdr.dataSize; read += 8)
+                for (std::uint32_t read = 0; read < subHdr.dataSize; read += Tes4Layout::WeatherChanceSize)
                 {
                     WeatherChance weather;
                     reader.getFormId(weather.weather);

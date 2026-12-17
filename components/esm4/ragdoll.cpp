@@ -1,3 +1,4 @@
+#include <components/esm4/animationlimits.hpp>
 #include "ragdoll.hpp"
 
 #include <algorithm>
@@ -49,7 +50,7 @@ namespace ESM4
         if (size < blockSize || (size - blockSize) % blockSize != 0)
             throw std::runtime_error("invalid XRGD ragdoll pose size");
         const std::size_t boneCount = (size - blockSize) / blockSize;
-        if (boneCount > 512)
+        if (boneCount > ESM4::MaxRagdollBones)
             throw std::runtime_error("XRGD ragdoll pose has too many bones");
 
         RagdollPose result;

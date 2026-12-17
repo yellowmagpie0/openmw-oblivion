@@ -1,3 +1,4 @@
+#include "tes4layout.hpp"
 /*
   Copyright (C) 2026 OpenMW contributors
 
@@ -220,9 +221,9 @@ void ESM4::AIPackage::load(ESM4::Reader& reader)
             case ESM::fourCC("CTDA"):
             case ESM::fourCC("CTDT"):
             {
+                static_assert(sizeof(CTDA) == Tes4Layout::Condition::Size);
                 const std::size_t expectedSize = subHdr.typeId == ESM::fourCC("CTDA")
-                    ? sizeof(CTDA)
-                    : sizeof(CTDA) - sizeof(std::uint32_t);
+                    ? Tes4Layout::Condition::Size : Tes4Layout::Condition::LegacySize;
                 const char* name = subHdr.typeId == ESM::fourCC("CTDA") ? "CTDA" : "CTDT";
                 const std::vector<std::uint8_t> data = readPayload(reader, expectedSize, name);
                 CTDA condition{};

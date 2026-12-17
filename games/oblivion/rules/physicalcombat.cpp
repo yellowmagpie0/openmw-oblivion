@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/locomotiongroups.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include "characterdefaults.hpp"
 #include <components/esm4/weapontype.hpp>
@@ -297,16 +298,7 @@ namespace ESM4
     std::optional<std::uint16_t> nativeLocomotionSequenceGroup(
         std::string_view sequenceName, std::string_view resourceBasename)
     {
-        // Original B102E0 table: SpecialIdle2 belongs to slot4, not slot0.
-        constexpr std::array<std::pair<std::string_view, std::uint16_t>, 16> names{ { { "idle", SequenceGroup::Idle },
-            { "dynamicidle", SequenceGroup::DynamicIdle }, { "forward", SequenceGroup::Forward },
-            { "backward", SequenceGroup::Backward }, { "left", SequenceGroup::Left }, { "right", SequenceGroup::Right },
-            { "fastforward", SequenceGroup::FastForward }, { "fastbackward", SequenceGroup::FastBackward },
-            { "fastleft", SequenceGroup::FastLeft }, { "fastright", SequenceGroup::FastRight },
-            { "dodgeforward", SequenceGroup::DodgeForward }, { "dodgeback", SequenceGroup::DodgeBack },
-            { "dodgeleft", SequenceGroup::DodgeLeft }, { "dodgeright", SequenceGroup::DodgeRight },
-            { "turnleft", SequenceGroup::TurnLeft }, { "turnright", SequenceGroup::TurnRight } } };
-        return nativeSequenceGroup(sequenceName, resourceBasename, names);
+        return nativeSequenceGroup(sequenceName, resourceBasename, SequenceGroup::Locomotion);
     }
 
     std::uint16_t nativeNpcBlockHitGroup(const NativeNpcBlockHitGroupInput& input)

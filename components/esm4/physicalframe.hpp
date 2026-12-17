@@ -7,6 +7,9 @@ namespace Nif { enum class NativeTransformPrecision; }
 
 namespace ESM4
 {
+    inline constexpr std::uint32_t MaxPhysicalSubsteps = 3;
+    inline constexpr std::uint32_t LimitedPhysicalSubsteps = 2;
+
     // Original47D150/47D170 timer state. Tick arithmetic wraps at32 bits;
     // the pause byte is supplied by the timer's separate lifecycle owner.
     struct PhysicalTimerState

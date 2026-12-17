@@ -1,3 +1,5 @@
+#include <games/oblivion/rules/ailimits.hpp>
+#include <games/oblivion/rules/sociallimits.hpp>
 #include <components/esm4/randomdraw.hpp>
 #include <games/oblivion/rules/inventorylimits.hpp>
 #include <components/esm4/actorvalueids.hpp>
@@ -143,6 +145,7 @@ namespace MWWorld
 {
     namespace
     {
+        constexpr std::size_t maxConversationTurns = 64;
         constexpr unsigned maxScriptNesting = 64;
         constexpr unsigned publicCombatProcedure = 13;
         constexpr int daysPerWeek = 7;
@@ -816,7 +819,7 @@ namespace MWWorld
         while (in >> std::ws && !in.eof())
         {
             bool partner;
-            if (!(in >> std::quoted(key) >> partner) || result.mTurns.size() >= 64)
+            if (!(in >> std::quoted(key) >> partner) || result.mTurns.size() >= maxConversationTurns)
                 throw std::runtime_error("Invalid saved NPC conversation");
             result.mTurns.emplace_back(ESM::FormKey::deserialize(key), partner);
         }
@@ -841,7 +844,7 @@ namespace MWWorld
             dispatchDialogueResponseResult(previous, speaker);
             next = nextConversationInfo(previous, speaker, listener);
         }
-        while (next && conversation.mTurns.size() < 64 && available(speaker) && available(listener))
+        while (next && conversation.mTurns.size() < maxConversationTurns && available(speaker) && available(listener))
         {
             const auto* info = mStore.search<ESM4::DialogInfo>(*next);
             const std::pair turn{*next, keyFor(speaker) == conversation.mPartner};
@@ -4060,9 +4063,11 @@ namespace MWWorld
         if (name == "triggerhitshader")
         {
             const float strength = arguments.empty() ? 1.f : static_cast<float>(ObScript::asNumber(argument(0)));
+            constexpr float pulseDurationSeconds = 0.5f;
+            constexpr float pulseIntensityPerStrength = 0.1f;
             if (mWorld.getRenderingManager() && strength > 0.f)
                 mWorld.getRenderingManager()->getPostProcessor()->getStateUpdater()->triggerScreenPulse(
-                    0.5f * strength, 1.f + 0.1f * (strength - 1.f));
+                    pulseDurationSeconds * strength, 1.f + pulseIntensityPerStrength * (strength - 1.f));
             trace("triggerhitshader strength=" + std::to_string(strength));
             return std::int64_t(0);
         }
@@ -5460,7 +5465,7 @@ namespace MWWorld
                 return std::int64_t(mWorld.getLOS(observer, detected));
             const bool visible = mWorld.getLOS(observer, detected)
                 && MWBase::Environment::get().getMechanicsManager()->awarenessCheck(detected, observer);
-            return name == "getdetectionlevel" ? ObScript::Value(visible ? 100.0 : 0.0)
+            return name == "getdetectionlevel" ? ObScript::Value(visible ? ESM4::MaxDetectionScore : 0.0)
                                                   : ObScript::Value(std::int64_t(visible));
         }
 
@@ -5820,7 +5825,8 @@ namespace MWWorld
                 throw ObScript::RuntimeError("OBSV117", "Faction rank requires a faction and, for SetFactionRank, a rank", name);
             const auto faction = keyFromValue(argument(0));
             if (!setting)
-                return std::int64_t(faction ? MWWorld::Game::getFactionRank(mWorld, objectKey(), *faction) : -1);
+                return std::int64_t(
+                    faction ? MWWorld::Game::getFactionRank(mWorld, objectKey(), *faction) : ESM4::NoFactionRank);
             if (!faction || !MWWorld::Game::setFactionRank(mWorld, objectKey(), *faction, boundedCount(argument(1))))
                 throw ObScript::RuntimeError("OBSV117", "SetFactionRank requires a resolved actor and faction", name);
             trace("setfactionrank ref=" + objectKey().serialize() + " faction=" + faction->serialize()

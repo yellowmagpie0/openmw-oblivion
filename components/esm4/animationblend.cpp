@@ -1,3 +1,4 @@
+#include <components/esm4/animationlimits.hpp>
 #include "animationblend.hpp"
 
 #include <algorithm>
@@ -70,7 +71,7 @@ namespace ESM4
         std::span<const SequenceBlendWeight> slots, float threshold, bool onlyHighest)
     {
         nonnegative(threshold);
-        if (slots.size() > 255)
+        if (slots.size() > ESM4::MaxBlendLayers)
             throw std::invalid_argument("too many native sequence blend slots");
         for (const auto& slot : slots)
         {
@@ -179,7 +180,7 @@ namespace ESM4
     SequenceBlendPose blendSequenceTransforms(
         std::span<const SequenceBlendPose> poses, std::span<const float> weights)
     {
-        if (poses.size() != weights.size() || poses.size() > 255)
+        if (poses.size() != weights.size() || poses.size() > ESM4::MaxBlendLayers)
             throw std::invalid_argument("mismatched native sequence transform slots");
         for (std::size_t i = 0; i < poses.size(); ++i)
         {

@@ -1,3 +1,4 @@
+#include <components/esm4/animationlimits.hpp>
 #include "nativeidle.hpp"
 
 #include "common.hpp"
@@ -12,7 +13,6 @@ namespace ESM4
 {
     namespace
     {
-        constexpr unsigned optionalIdle = 0x80;
 
         std::string_view asciiCString(std::string_view value)
         {
@@ -239,13 +239,13 @@ namespace ESM4
             const auto& node = mNodes[current.mIndex];
             const auto& record = *node.mRecord;
             if (current.mFallback)
-                return !(record.mAnimationGroup & optionalIdle) || nativeIdleHasFile(record.mModel.getOriginal())
+                return !(record.mAnimationGroup & ESM4::IdleOptional) || nativeIdleHasFile(record.mModel.getOriginal())
                     ? &record : nullptr;
             if ((record.mFlags & Rec_Deleted) || !matches(record))
                 continue;
             // Consume the parent's file query before children, unless the
             // optional bit bypasses it. ANAM's low seven bits do not filter.
-            if ((record.mAnimationGroup & optionalIdle) || nativeIdleHasFile(record.mModel.getOriginal()))
+            if ((record.mAnimationGroup & ESM4::IdleOptional) || nativeIdleHasFile(record.mModel.getOriginal()))
                 pending.push_back({current.mIndex, true});
             append(node.mChildren);
         }

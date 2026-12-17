@@ -1,3 +1,4 @@
+#include "tes4layout.hpp"
 #include "loadwatr.hpp"
 
 #include <algorithm>
@@ -38,7 +39,7 @@ void ESM4::Water::load(Reader& reader)
             {
                 // Oblivion permits progressively extended DATA layouts (2, 42, 62, 86 or 102 bytes).
                 const auto size = std::min<std::size_t>(sub.dataSize, sizeof(mData));
-                if (size != 2 && size != 42 && size != 62 && size != 86 && size != 102)
+                if (std::ranges::find(Tes4Layout::WaterDataSizes, size) == Tes4Layout::WaterDataSizes.end())
                     throw std::runtime_error("ESM4::WATR DATA has an invalid size");
                 reader.get(&mData, size);
                 if (sub.dataSize > size)
@@ -46,7 +47,7 @@ void ESM4::Water::load(Reader& reader)
                 break;
             }
             case ESM::fourCC("GNAM"):
-                if (sub.dataSize != 12)
+                if (sub.dataSize != Tes4Layout::RelatedWaterSize)
                     throw std::runtime_error("ESM4::WATR GNAM has an invalid size");
                 reader.getFormId(mRelatedWater.mDaytime);
                 reader.getFormId(mRelatedWater.mNighttime);

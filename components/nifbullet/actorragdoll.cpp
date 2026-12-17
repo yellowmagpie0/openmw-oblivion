@@ -1,3 +1,4 @@
+#include "ragdolllimits.hpp"
 #include "actorragdoll.hpp"
 #include "actorragdollphysics.hpp"
 
@@ -43,7 +44,8 @@ namespace NifBullet
         {
             require(std::isfinite(value) && value > 0, "invalid positive coefficient");
         }
-        constexpr std::size_t MaxShapeDepth = 128, MaxShapeNodes = 4096;
+        using RagdollLimits::MaxShapeDepth;
+        using RagdollLimits::MaxShapeNodes;
 
         RagdollShape loadConvexStrips(const Nif::bhkNiTriStripsShape& shape,
             const std::unordered_set<const Nif::Record*>& members)
@@ -59,7 +61,7 @@ namespace NifBullet
                 "invalid convex strip filters");
             nonnegative(shape.mRadius);
             const auto& data = shape.mData.front().get();
-            require(!data.mVertices.empty() && data.mVertices.size() <= 1024,
+            require(!data.mVertices.empty() && data.mVertices.size() <= RagdollLimits::MaxStripVertices,
                 "convex strip vertex budget exceeded");
             std::map<std::array<float, 3>, std::size_t> unique;
             std::vector<osg::Vec3d> vertices;
@@ -72,7 +74,9 @@ namespace NifBullet
                 if (inserted) vertices.emplace_back(value);
                 indices.push_back(entry->second);
             }
-            require(vertices.size() >= 4 && vertices.size() <= 256, "invalid convex strip vertex count");
+            require(vertices.size() >= RagdollLimits::MinimumHullVertices
+                    && vertices.size() <= RagdollLimits::MaxUniqueVertices,
+                "invalid convex strip vertex count");
             auto low = vertices.front(), high = low;
             osg::Vec3d center;
             for (const auto& point : vertices)
@@ -90,7 +94,8 @@ namespace NifBullet
             std::size_t stripIndices = 0;
             for (const auto& strip : data.mStrips)
             {
-                require(strip.size() <= MaxShapeNodes - stripIndices, "convex strip index budget exceeded");
+                require(strip.size() <= RagdollLimits::MaxStripIndices - stripIndices,
+                    "convex strip index budget exceeded");
                 stripIndices += strip.size();
                 for (auto index : strip) require(index < indices.size(), "convex strip index outside geometry");
                 for (std::size_t i = 2; i < strip.size(); ++i)
@@ -101,11 +106,12 @@ namespace NifBullet
                         ^ (vertices[triangle[2]] - vertices[triangle[0]]);
                     // Strip connectors repeat vertices and have no surface.
                     if (normal.length2() <= epsilon * epsilon * epsilon * epsilon) continue;
-                    require(triangles.size() < 512, "convex strip triangle budget exceeded");
+                    require(
+                        triangles.size() < RagdollLimits::MaxStripTriangles, "convex strip triangle budget exceeded");
                     triangles.push_back(triangle);
                 }
             }
-            require(triangles.size() >= 4, "convex strip has no closed volume");
+            require(triangles.size() >= RagdollLimits::MinimumClosedFaces, "convex strip has no closed volume");
             std::map<std::pair<std::size_t, std::size_t>, std::array<int, 2>> edges;
             double volume = 0;
             for (const auto& triangle : triangles)
@@ -212,7 +218,8 @@ namespace NifBullet
                 }
                 else if (const auto* hull = dynamic_cast<const Nif::bhkConvexVerticesShape*>(shape))
                 {
-                    nonnegative(hull->mRadius); require(hull->mVertices.size() >= 4, "insufficient hull vertices");
+                    nonnegative(hull->mRadius);
+                    require(hull->mVertices.size() >= RagdollLimits::MinimumHullVertices, "insufficient hull vertices");
                     RagdollHull output{{}, hull->mRadius};
                     for (const auto& vertex : hull->mVertices) output.mVertices.push_back(xyz(vertex));
                     result = std::move(output);
@@ -242,8 +249,9 @@ namespace NifBullet
                         "unsupported fixed MOPP scale");
                     nonnegative(packed->mRadius);
                     const auto& data = packed->mData.get();
-                    require(data.mVertices.size() >= 3 && data.mVertices.size() <= 65536
-                            && !data.mTriangles.empty() && data.mTriangles.size() <= 65536,
+                    require(data.mVertices.size() >= RagdollLimits::TriangleVertices
+                            && data.mVertices.size() <= RagdollLimits::MaxIndexedElements && !data.mTriangles.empty()
+                            && data.mTriangles.size() <= RagdollLimits::MaxIndexedElements,
                         "fixed packed triangle budget exceeded");
                     RagdollFixedMesh output{{}, {}, packed->mRadius};
                     output.mVertices.reserve(data.mVertices.size());
@@ -400,7 +408,7 @@ namespace NifBullet
                 else if constexpr (std::is_same_v<Shape, RagdollHull>)
                 {
                     nonnegative(shape.mRadius);
-                    require(shape.mVertices.size() >= 4, "insufficient hull vertices");
+                    require(shape.mVertices.size() >= RagdollLimits::MinimumHullVertices, "insufficient hull vertices");
                     for (auto& vertex : shape.mVertices)
                         vertex = vector(vertex);
                     // Original 8C8AA0 leaves convex-hull collision radius intact.
@@ -517,7 +525,7 @@ namespace NifBullet
                 {blend->mRecordIndex, blend->mFlags, blend->mHeirGain, blend->mVelGain}};
         };
         const auto childSlots = [](const Nif::NiNode* node) -> const Nif::NiAVObjectList& {
-            require(node && node->mChildren.size() <= 0xffff, "invalid native child array");
+            require(node && node->mChildren.size() <= RagdollLimits::MaxChildCount, "invalid native child array");
             return node->mChildren;
         };
 
@@ -567,7 +575,7 @@ namespace NifBullet
             member(object);
             const auto* node = dynamic_cast<const Nif::NiNode*>(object);
             if (!node) return nullptr;
-            require(node->mChildren.size() <= 0xffff, "GetUp child array exceeds native extent");
+            require(node->mChildren.size() <= RagdollLimits::MaxChildCount, "GetUp child array exceeds native extent");
             if (node->mChildren.empty() || node->mChildren.front().empty()) return nullptr;
             member(node->mChildren.front().getPtr());
             return node->mChildren.front().getPtr();
@@ -618,7 +626,8 @@ namespace NifBullet
             result.mNodes.push_back(selected);
             if (const auto* branch = dynamic_cast<const Nif::NiNode*>(node))
             {
-                require(branch->mChildren.size() <= 0xffff, "GetUp child array exceeds native extent");
+                require(branch->mChildren.size() <= RagdollLimits::MaxChildCount,
+                    "GetUp child array exceeds native extent");
                 for (auto it = branch->mChildren.rbegin(); it != branch->mChildren.rend(); ++it)
                     if (!it->empty()) pending.push_back(it->getPtr());
             }

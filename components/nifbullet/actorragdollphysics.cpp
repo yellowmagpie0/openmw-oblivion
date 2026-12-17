@@ -1,3 +1,4 @@
+#include "ragdolllimits.hpp"
 #include <components/esm4/physicsunits.hpp>
 #include "actorragdollphysics.hpp"
 #include <components/nif/nativetransformmath.hpp>
@@ -36,6 +37,8 @@ namespace NifBullet
 {
     namespace
     {
+        constexpr double rigidPoseTolerance = 1e-4;
+        constexpr double quaternionNormTolerance = 1e-4;
         class RagdollRigidBody : public btRigidBody
         {
         public:
@@ -73,11 +76,12 @@ namespace NifBullet
             const auto& basis = pose.getBasis();
             for (int row = 0; row < 3; ++row)
                 require(finite(basis[row]), "nonfinite rotation");
-            require(std::abs(basis.determinant() - 1) < 1e-4, "nonrigid pose");
+            require(std::abs(basis.determinant() - 1) < rigidPoseTolerance, "nonrigid pose");
             const auto product = basis * basis.transpose();
             for (int row = 0; row < 3; ++row)
                 for (int col = 0; col < 3; ++col)
-                    require(std::abs(product[row][col] - (row == col ? 1 : 0)) < 1e-4, "nonorthogonal pose");
+                    require(
+                        std::abs(product[row][col] - (row == col ? 1 : 0)) < rigidPoseTolerance, "nonorthogonal pose");
         }
         btVector3 vector(const osg::Vec3f& value)
         {
@@ -96,7 +100,8 @@ namespace NifBullet
         std::unique_ptr<btCollisionShape> makeBodyShape(const RagdollShape& input, btScalar scale,
             std::vector<std::unique_ptr<btCollisionShape>>& owned, std::size_t depth, std::size_t& nodes, bool fixed)
         {
-            require(depth <= 128 && ++nodes <= 4096, "shape hierarchy exceeds limits");
+            require(depth <= RagdollLimits::MaxShapeDepth && ++nodes <= RagdollLimits::MaxShapeNodes,
+                "shape hierarchy exceeds limits");
             return std::visit([&](const auto& value) -> std::unique_ptr<btCollisionShape> {
                 using T = std::decay_t<decltype(value)>;
                 if constexpr (std::is_same_v<T, RagdollSphere>)
@@ -114,7 +119,7 @@ namespace NifBullet
                 else if constexpr (std::is_same_v<T, RagdollHull>)
                 {
                     coefficient(value.mRadius);
-                    require(value.mVertices.size() >= 4, "insufficient hull vertices");
+                    require(value.mVertices.size() >= RagdollLimits::MinimumHullVertices, "insufficient hull vertices");
                     auto result = std::make_unique<btConvexHullShape>();
                     for (const auto& point : value.mVertices) result->addPoint(vector(point) * scale, false);
                     result->setMargin(value.mRadius * scale); result->recalcLocalAabb();
@@ -158,7 +163,8 @@ namespace NifBullet
                         require(!value.mChildren.empty() && (value.mFilters.empty()
                             || value.mFilters.size() == value.mChildren.size()), "invalid list children/filters");
                     else require(value.mChildren.size() == 1, "transform requires exactly one child");
-                    require(value.mChildren.size() <= 4096 - nodes, "shape hierarchy exceeds limits");
+                    require(value.mChildren.size() <= RagdollLimits::MaxShapeNodes - nodes,
+                        "shape hierarchy exceeds limits");
                     auto result = std::make_unique<btCompoundShape>();
                     btTransform pose = btTransform::getIdentity();
                     if constexpr (std::is_same_v<T, RagdollTransform>)
@@ -695,7 +701,7 @@ namespace NifBullet
                 require(std::isfinite(value), "nonfinite native offset quaternion");
                 norm += double(value) * value;
             }
-            require(std::abs(norm - 1.0) <= 1e-4, "nonunit native offset quaternion");
+            require(std::abs(norm - 1.0) <= quaternionNormTolerance, "nonunit native offset quaternion");
         }
 
         std::array<float, 4> bodyTLocalRotation(const RagdollBodyDefinition& body)
@@ -922,7 +928,7 @@ namespace NifBullet
                 require(std::isfinite(value), "nonfinite native scene quaternion");
                 norm += double(value) * double(value);
             }
-            require(std::abs(norm - 1.) <= 1e-4, "nonunit native scene quaternion");
+            require(std::abs(norm - 1.) <= quaternionNormTolerance, "nonunit native scene quaternion");
             const auto position = ragdollNativeToWorldPosition(
                 osg::Vec3f(pose.mPosition[0], pose.mPosition[1], pose.mPosition[2]), precision);
             const auto& q = pose.mRotation;
@@ -1023,8 +1029,8 @@ namespace NifBullet
         }
         auto angularStep = result.mVelocities.mAngular;
         multiply(angularStep, scalar(double(frameSeconds) * .5));
-        float angularSquared = scalar(double(squaredLength(angularStep)) * 0.40528470277786255f);
-        const double maximum = std::min(double(angularLimit) * frameSeconds, double(0.8999999761581421f));
+        float angularSquared = scalar(double(squaredLength(angularStep)) * RagdollLimits::HalfAngleScaleSquared);
+        const double maximum = std::min(double(angularLimit) * frameSeconds, double(RagdollLimits::MaxStepHalfTurns));
         const float maximumSquared = scalar(maximum * maximum);
         if (angularSquared > maximumSquared)
         {
@@ -1241,7 +1247,9 @@ namespace NifBullet
                     inertia[row][col] = btScalar(value) * scale * scale;
                 }
             btMatrix3x3 principal;
-            inertia.diagonalize(principal, btScalar(1e-12), 32);
+            constexpr btScalar principalAxisTolerance = btScalar(1e-12);
+            constexpr int maxJacobiSteps = 32;
+            inertia.diagonalize(principal, principalAxisTolerance, maxJacobiSteps);
             const btVector3 diagonal(inertia[0][0], inertia[1][1], inertia[2][2]);
             require(finite(diagonal) && (input.mFixed
                     ? diagonal.x() >= 0 && diagonal.y() >= 0 && diagonal.z() >= 0

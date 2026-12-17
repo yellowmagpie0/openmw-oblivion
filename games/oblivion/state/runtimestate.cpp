@@ -1,3 +1,6 @@
+#include <components/esm4/gamehours.hpp>
+#include <games/oblivion/rules/ailimits.hpp>
+#include <games/oblivion/rules/locomotiongroups.hpp>
 #include <components/esm4/loadspel.hpp>
 #include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/furnituremarkers.hpp>
@@ -853,9 +856,8 @@ namespace ESM4
 
     void RuntimeDodgeView::validate(std::uint16_t group) const
     {
-        static constexpr std::array<std::string_view, 4> groups
-            = {"dodgeforward", "dodgeback", "dodgeleft", "dodgeright"};
-        if (group < 11 || group > 14 || mGroup != groups[group - 11]
+        const auto expected = SequenceGroup::dodgeName(group);
+        if (expected.empty() || mGroup != expected
             || !std::isfinite(mTime) || !std::isfinite(mBegin) || !std::isfinite(mEnd)
             || !std::isfinite(mRate) || mRate <= 0 || mBegin < 0 || mEnd <= mBegin
             || mTime < mBegin || mTime > mEnd)
@@ -971,7 +973,7 @@ namespace ESM4
     void RuntimePhysicalHit::validate() const
     {
         if (!mCauseAction || !std::isfinite(mForce) || !std::isfinite(mStartedHour)
-            || mStartedHour < 0 || mStartedHour >= 24
+            || mStartedHour < 0 || mStartedHour >= ESM4::HoursPerGameDay
             || std::any_of(mSourcePosition.begin(), mSourcePosition.end(), [](float v) { return !std::isfinite(v); }))
             throw std::runtime_error("Invalid owned physical hit");
     }
@@ -2222,7 +2224,7 @@ namespace ESM4
                     throw std::runtime_error("TES4 script-owned actor AI state has no script package");
                 if (actor.mPathgrid.isNull() && actor.mPathNode != 0)
                     throw std::runtime_error("TES4 actor AI state has a node without a pathgrid");
-                if (actor.mFormationIndex < -1 || actor.mRepathAttempts > 8
+                if (actor.mFormationIndex < -1 || actor.mRepathAttempts > ESM4::MaxRepathAttempts
                     || actor.mInterruptionReason.size() > maxInterruptionReasonBytes)
                     throw std::runtime_error("Invalid TES4 actor AI counters: " + actor.mActor.serialize()
                         + " repath=" + std::to_string(actor.mRepathAttempts)
@@ -2367,7 +2369,7 @@ namespace ESM4
             {
                 if (vector.mObserver.isNull() || vector.mTarget.isNull() || vector.mObserver == vector.mTarget
                     || !detectionPairs.emplace(vector.mObserver, vector.mTarget).second
-                    || !std::isfinite(vector.mScore) || vector.mScore < 0.0 || vector.mScore > 100.0
+                    || !std::isfinite(vector.mScore) || vector.mScore < 0.0 || vector.mScore > ESM4::MaxDetectionScore
                     || (vector.mDetected && !vector.mLineOfSight))
                     throw std::runtime_error("Invalid or duplicate TES4 detection vector");
             }

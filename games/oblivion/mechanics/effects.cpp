@@ -1,3 +1,4 @@
+#include <components/esm4/gamehours.hpp>
 #include <components/esm4/weapontype.hpp>
 #include <components/esm4/effectprofiles.hpp>
 #include <components/esm4/actorvalueids.hpp>
@@ -305,7 +306,7 @@ namespace MWWorld
         const auto player = ESM::FormKey::dynamic("player", 1);
         const auto* cast = combat ? combat->findSpellCast(player) : nullptr;
         const auto time = world.getTimeStamp();
-        const double gameHours = double(time.getDay()) * 24. + time.getHour();
+        const double gameHours = ESM4::elapsedGameHours(time.getDay(), time.getHour());
         if (!presentation || !cast || cast->mSpell != spell.mFormKey || cast->mReleased || cast->mCost != 0.f
             || !combat->canUsePlayerPower(spell.mFormKey, gameHours))
             return false;

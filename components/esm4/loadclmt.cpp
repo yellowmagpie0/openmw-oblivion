@@ -1,3 +1,4 @@
+#include "tes4layout.hpp"
 #include "loadclmt.hpp"
 
 #include <stdexcept>
@@ -19,9 +20,9 @@ void ESM4::Climate::load(Reader& reader)
                 break;
             case ESM::fourCC("WLST"):
             {
-                if (sub.dataSize % 8 != 0)
+                if (sub.dataSize % Tes4Layout::WeatherChanceSize != 0)
                     throw std::runtime_error("ESM4::CLMT WLST has an invalid size");
-                for (std::uint32_t read = 0; read < sub.dataSize; read += 8)
+                for (std::uint32_t read = 0; read < sub.dataSize; read += Tes4Layout::WeatherChanceSize)
                 {
                     WeatherChance value;
                     reader.getFormId(value.mWeather);

@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/sociallimits.hpp>
 #include <components/esm4/runtimelimits.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
@@ -108,7 +109,8 @@ namespace MWWorld
         const auto* permission = gameWorld.mStore.search<ESM4::GlobalVariable>(ownership.mGlobal);
         const auto global = permission ? std::optional{gameWorld.getGlobalFloat(GlobalVariableName(permission->mEditorId))}
                                        : std::nullopt;
-        const int rank = faction ? MWWorld::Game::getFactionRank(gameWorld, playerKey, ownership.mOwner) : -1;
+        const int rank
+            = faction ? MWWorld::Game::getFactionRank(gameWorld, playerKey, ownership.mOwner) : ESM4::NoFactionRank;
         if (ESM4::hasOwnershipClaim({faction ? ESM4::CrimeOwnerKind::Faction : ESM4::CrimeOwnerKind::Actor,
                 !faction && base && ownership.mOwner == *base, global, rank, ownership.mRank, true}))
             return;
@@ -463,7 +465,7 @@ namespace MWWorld
         if (!trespass)
             throw std::invalid_argument("native Player exit cannot resolve current trespass");
         if (!*trespass) return false;
-        if (static_cast<std::uint8_t>(door.getCellRef().getLockLevel()) == 100) return false;
+        if (static_cast<std::uint8_t>(door.getCellRef().getLockLevel()) == ESM4::KeyOnlyLockLevel) return false;
         const auto* reference = door.getCellRef().getNativeReference();
         if (!reference || reference->mDoor.destDoor.isZeroOrUnset())
             throw std::invalid_argument("native Player exit has no teleport reference");

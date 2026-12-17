@@ -1,3 +1,4 @@
+#include "tes4layout.hpp"
 #include "formidfields.hpp"
 #include "oblivioncondition.hpp"
 #include "oblivionmagiclayout.hpp"
@@ -52,20 +53,19 @@ namespace ESM4
 
         std::vector<std::size_t> conditionOffsets(std::span<const std::uint8_t> data)
         {
-            constexpr std::size_t comparison = 4, function = 8, first = 12, second = 16, runOn = 24;
-            constexpr std::size_t minimum = second + sizeof(std::uint32_t), maximum = 36;
-            if (data.size() < minimum || data.size() > maximum || data.size() % sizeof(std::uint32_t))
+            using namespace Tes4Layout::Condition;
+            if (data.size() < LegacySize || data.size() > ExtendedMaximum || data.size() % Tes4Layout::Word)
                 throw std::runtime_error("Invalid TES4 condition payload size");
             std::vector<std::size_t> result;
             if ((data[0] & CTF_UseGlobal) != 0)
-                result.push_back(comparison);
-            const auto mask = OblivionCondition::formParameters(uint16(data, function));
+                result.push_back(Comparison);
+            const auto mask = OblivionCondition::formParameters(uint16(data, Function));
             if (mask & OblivionCondition::First)
-                result.push_back(first);
+                result.push_back(FirstParameter);
             if (mask & OblivionCondition::Second)
-                result.push_back(second);
-            if (data.size() >= runOn + sizeof(std::uint32_t) && uint32(data, runOn) != 0)
-                result.push_back(runOn);
+                result.push_back(SecondParameter);
+            if (data.size() >= ExtendedRunOn + sizeof(std::uint32_t) && uint32(data, ExtendedRunOn) != 0)
+                result.push_back(ExtendedRunOn);
             return result;
         }
 
@@ -144,34 +144,35 @@ namespace ESM4
         }
 
         if (recordType == fourCC("CLMT") && subRecordType == fourCC("WLST"))
-            return repeated(data, 8, 0, "CLMT/WLST");
+            return repeated(data, Tes4Layout::WeatherChanceSize, 0, "CLMT/WLST");
         if (recordType == fourCC("LVSP") && subRecordType == fourCC("LVLO"))
-            return repeated(data, 12, 4, "LVSP/LVLO");
+            return repeated(data, Tes4Layout::LevelledEntrySize, Tes4Layout::Word, "LVSP/LVLO");
         if (recordType == fourCC("WTHR") && subRecordType == fourCC("SNAM"))
-            return repeated(data, 8, 0, "WTHR/SNAM");
+            return repeated(data, Tes4Layout::WeatherSoundSize, 0, "WTHR/SNAM");
         if (recordType == fourCC("REGN") && subRecordType == fourCC("RDGS"))
-            return repeated(data, 8, 0, "REGN/RDGS");
+            return repeated(data, Tes4Layout::RegionGrassSize, 0, "REGN/RDGS");
         if (recordType == fourCC("REGN") && subRecordType == fourCC("RDWT"))
-            return repeated(data, 8, 0, "REGN/RDWT");
+            return repeated(data, Tes4Layout::WeatherChanceSize, 0, "REGN/RDWT");
         if (recordType == fourCC("REGN") && subRecordType == fourCC("RDOT"))
         {
             if (data.empty())
                 return {};
             // Some released records use an abbreviated single-object layout;
             // all revisions keep the object FormID in the first four bytes.
-            if (data.size() % 52 != 0)
+            if (data.size() % Tes4Layout::RegionObjectSize != 0)
             {
                 if (data.size() < 4)
                     throw std::runtime_error("Invalid TES4 REGN/RDOT payload size "
                         + std::to_string(data.size()));
                 return { 0 };
             }
-            return repeated(data, 52, 0, "REGN/RDOT");
+            return repeated(data, Tes4Layout::RegionObjectSize, 0, "REGN/RDOT");
         }
 
         if (recordType == fourCC("LSCR") && subRecordType == fourCC("LNAM"))
         {
-            const std::vector<std::size_t> direct = repeated(data, 12, 0, "LSCR/LNAM");
+            const std::vector<std::size_t> direct
+                = repeated(data, Tes4Layout::LoadingScreenLocationSize, 0, "LSCR/LNAM");
             std::vector<std::size_t> result;
             result.reserve(direct.size() * 2);
             for (const std::size_t offset : direct)
@@ -183,11 +184,12 @@ namespace ESM4
         }
         if (recordType == fourCC("WATR") && subRecordType == fourCC("GNAM"))
         {
-            const std::vector<std::size_t> first = repeated(data, 12, 0, "WATR/GNAM");
+            const std::vector<std::size_t> first = repeated(data, Tes4Layout::RelatedWaterSize, 0, "WATR/GNAM");
             std::vector<std::size_t> result;
-            result.reserve(first.size() * 3);
+            result.reserve(first.size() * Tes4Layout::WaterReferences.size());
             for (const std::size_t offset : first)
-                result.insert(result.end(), { offset, offset + 4, offset + 8 });
+                for (const auto field : Tes4Layout::WaterReferences)
+                    result.push_back(offset + field);
             return result;
         }
         if (recordType == fourCC("MGEF") && subRecordType == fourCC("DATA"))

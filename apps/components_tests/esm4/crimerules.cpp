@@ -1,3 +1,5 @@
+#include <components/esm4/gamehours.hpp>
+#include <games/oblivion/rules/sociallimits.hpp>
 #include <gtest/gtest.h>
 
 #include <games/oblivion/rules/combatsettings.hpp>
@@ -1076,4 +1078,26 @@ TEST(ESM4FactionRules, FirstSignedRankAndNonemptyChangedListOwnMembership)
             EXPECT_EQ(ESM4::factionMembership(std::span(&entry, 1), {}, 10, true, flags), (flags & 8) == 0);
         }
     }
+}
+
+TEST(ESM4CrimeRules, PickingAndOpenProjectilesHaveDistinctInclusiveLimits)
+{
+    EXPECT_TRUE(ESM4::belowKeyOnlyLevel(99));
+    EXPECT_FALSE(ESM4::belowKeyOnlyLevel(100));
+    EXPECT_FALSE(ESM4::belowKeyOnlyLevel(101));
+    EXPECT_FALSE(ESM4::openSpellSucceeds(-1, 100.f));
+    EXPECT_TRUE(ESM4::openSpellSucceeds(0, 0.f));
+    EXPECT_FALSE(ESM4::openSpellSucceeds(99, std::nextafter(99.f, 0.f)));
+    EXPECT_TRUE(ESM4::openSpellSucceeds(99, 99.f));
+    EXPECT_TRUE(ESM4::openSpellSucceeds(100, 100.f));
+    EXPECT_FALSE(ESM4::openSpellSucceeds(101, 101.f));
+}
+
+TEST(ESM4CrimeRules, JailAndCastClocksAgreeAcrossMidnight)
+{
+    const auto sentence = ESM4::jailSentence(1100, {100});
+    EXPECT_EQ(sentence.mSkillChecks, 10u);
+    EXPECT_DOUBLE_EQ(ESM4::elapsedGameHours(0, 23.5), 23.5);
+    EXPECT_DOUBLE_EQ(ESM4::elapsedGameHours(1, 0.25), 24.25);
+    EXPECT_DOUBLE_EQ(ESM4::elapsedGameHours(sentence.mDays, 0.25), sentence.mHours + 0.25);
 }

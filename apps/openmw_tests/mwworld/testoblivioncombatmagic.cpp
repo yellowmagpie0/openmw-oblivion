@@ -1,3 +1,4 @@
+#include <components/esm4/loadmgef.hpp>
 #include <games/oblivion/mechanics/combatprojection.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include "apps/openmw/mwworld/esmstore.hpp"
@@ -2047,4 +2048,33 @@ TEST(OblivionCombatMagicStore, TimedModifierValidatesTargetAndSignTogether)
             }
         }
     }
+}
+
+TEST(OblivionProjectileLayout, ReadsCompleteSpeedOnlyOnceAndRequiresOneTerminatedModel)
+{
+    ESM4::EffectSetting definition;
+    ESM4::SpellEffect effect{};
+    effect.mMagnitude = 9;
+    auto resolve = [&] { return MWWorld::SpellRules::resolveUtilityProjectile(definition, effect, 68); };
+    auto& fields = definition.mSubRecords;
+    fields.push_back({ ESM::fourCC("MODL"), false, { 'x', 0 } });
+    EXPECT_FALSE(resolve());
+    fields.push_back({ ESM::fourCC("DATA"), false, std::vector<std::uint8_t>(32) });
+    EXPECT_FALSE(resolve());
+    fields.back().mData[30] = 0xc0;
+    fields.back().mData[31] = 0x3f;
+    const auto result = resolve();
+    ASSERT_TRUE(result);
+    EXPECT_FLOAT_EQ(result->mProjectileSpeedFactor, 1.5f);
+    EXPECT_EQ(result->mModel, "x");
+    EXPECT_EQ(result->mResistanceActorValue, 68);
+    EXPECT_EQ(result->mMagnitude, 9.f);
+    fields.push_back(fields.back());
+    EXPECT_FALSE(resolve());
+    fields.pop_back();
+    fields.front().mData.back() = 'y';
+    EXPECT_FALSE(resolve());
+    fields.front().mData.back() = 0;
+    fields.back().mData.pop_back();
+    EXPECT_FALSE(resolve());
 }

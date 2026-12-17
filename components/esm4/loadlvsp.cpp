@@ -16,7 +16,7 @@ namespace ESM4
         std::span<const std::uint16_t> randomWords)
     {
         if (!source.mChanceNone || *source.mChanceNone > ESM4::FullPercent || !source.mListFlags
-            || (*source.mListFlags & ~3u) || source.mEntries.empty() || childSchool >= 6
+            || (*source.mListFlags & ~3u) || source.mEntries.empty() || childSchool >= magicSkills.size()
             || std::any_of(source.mEntries.begin(), source.mEntries.end(), [&](const auto& entry) {
                 return entry.mCount != 1 || entry.mSpellKey.isNull() || entry.mLevel != source.mEntries.front().mLevel;
             }))
@@ -27,7 +27,7 @@ namespace ESM4
                 throw std::invalid_argument("missing or invalid native leveled spell random word");
             return randomWords[result.mDraws++];
         };
-        for (unsigned school = 0; school < 6; ++school)
+        for (unsigned school = 0; school < magicSkills.size(); ++school)
         {
             if (*source.mChanceNone && draw() % ESM4::RandomDraw::PercentileCount < *source.mChanceNone)
                 continue;

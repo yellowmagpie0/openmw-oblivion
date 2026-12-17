@@ -5,7 +5,8 @@
 
 bool Oblivion::creatureHasFatigueCollision(const Nif::NiAVObject* root)
 {
-    for (unsigned depth = 0; root && depth < 4; ++depth)
+    constexpr unsigned maxCollisionSearchDepth = 4;
+    for (unsigned depth = 0; root && depth < maxCollisionSearchDepth; ++depth)
     {
         if (!root->mCollision.empty() && dynamic_cast<const Nif::bhkCollisionObject*>(root->mCollision.getPtr()))
             return true;

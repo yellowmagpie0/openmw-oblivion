@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/sociallimits.hpp>
 #include <components/esm4/randomdraw.hpp>
 #include "combatairules.hpp"
 
@@ -40,10 +41,11 @@ namespace ESM4
             const Float requested = Float(currentDisposition) + Float(change);
             if (requested < 0)
                 change = static_cast<float>(Float(change) - requested);
-            else if (requested > 100)
+            else if (requested > MaxDisposition)
             {
-                const auto excessInteger = std::bit_cast<std::int32_t>(
-                    static_cast<std::uint32_t>(dispositionInteger(requested, mode)) - 100u);
+                const auto excessInteger
+                    = std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(dispositionInteger(requested, mode))
+                        - static_cast<std::uint32_t>(MaxDisposition));
                 const float excess = static_cast<float>(excessInteger);
                 change = excess < change ? static_cast<float>(Float(change) - Float(excess)) : 0.f;
             }
@@ -56,7 +58,7 @@ namespace ESM4
         std::int32_t currentDisposition, float delta, ActorValueConversionMode mode,
         DispositionArithmeticPrecision precision)
     {
-        if (currentDisposition < 0 || currentDisposition > 100 || !std::isfinite(delta))
+        if (currentDisposition < 0 || currentDisposition > MaxDisposition || !std::isfinite(delta))
             throw std::invalid_argument("invalid native disposition request");
         if (precision == DispositionArithmeticPrecision::Double)
             return dispositionFloatChange<double>(prior, currentDisposition, delta, mode);
@@ -231,6 +233,6 @@ namespace ESM4
         const double result = std::trunc(static_cast<double>(aggression) + disposition + distance + friendDisposition);
         if (result < std::numeric_limits<std::int32_t>::min() || result > std::numeric_limits<std::int32_t>::max())
             throw std::overflow_error("native fight score integer overflow");
-        return std::min(std::int32_t{100}, static_cast<std::int32_t>(result));
+        return std::min(std::int32_t{MaxFightScore}, static_cast<std::int32_t>(result));
     }
 }

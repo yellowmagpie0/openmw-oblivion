@@ -9,7 +9,8 @@ namespace ESM4::MagicLayout
     // Offsets in MGEF DATA, including optional FormIDs in later TES4 revisions.
     inline constexpr std::size_t AssociatedData = 8;
     inline constexpr std::size_t Light = 24;
-    inline constexpr std::size_t EffectShader = 32;
+    inline constexpr auto ProjectileSpeed = Light + sizeof(std::uint32_t);
+    inline constexpr auto EffectShader = ProjectileSpeed + sizeof(float);
     inline constexpr std::size_t EnchantShader = 36;
     inline constexpr std::size_t CastSound = 40;
     inline constexpr std::size_t BoltSound = 44;

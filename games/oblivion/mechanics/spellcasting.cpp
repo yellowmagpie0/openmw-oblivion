@@ -1,3 +1,7 @@
+#include "projectilequery.hpp"
+#include <components/esm4/gamehours.hpp>
+#include <games/oblivion/rules/inventorylimits.hpp>
+#include <games/oblivion/rules/sociallimits.hpp>
 #include <components/esm4/randomdraw.hpp>
 #include <components/esm4/effectprofiles.hpp>
 #include <games/oblivion/rules/magicprojectilesettings.hpp>
@@ -421,7 +425,7 @@ namespace MWWorld
             || !player.isInCell())
             return false;
         const auto now = gameWorld.getTimeStamp();
-        const double hours = double(now.getDay()) * 24 + now.getHour();
+        const double hours = ESM4::elapsedGameHours(now.getDay(), now.getHour());
         if (!MWMechanics::combatService(gameWorld)->canUsePlayerPower(spell.mFormKey, hours))
             return false;
         auto candidate = *owner;
@@ -530,7 +534,7 @@ namespace MWWorld
         if (!inputs || inputs->mEnchantment != enchantment || !std::isfinite(chargeCost) || chargeCost < 0
             || inputs->mAuthoredChargeCost != chargeCost || !item->getCellRef().supportsNativeItemCondition()) return false;
         const float rawCharge = item->getCellRef().getEnchantmentCharge();
-        const float charge = rawCharge == -1 ? inputs->mMaximumCharge : rawCharge;
+        const float charge = rawCharge == Oblivion::NoItemCharge ? inputs->mMaximumCharge : rawCharge;
         if (!std::isfinite(charge) || charge < chargeCost) return false;
         const bool player = actor == gameWorld.getPlayerPtr();
         if (inputs->mDamage.mEffectCode == ESM::fourCC("SEFF") && !player)
@@ -593,13 +597,14 @@ namespace MWWorld
         const float reach
             = ESM4::projectileSetting(magicSettings(world.getStore()), "fMagicDefaultTouchDistance", 256.f);
         osg::Vec3f origin = caster.getRefData().getPosition().asVec3();
-        origin.z() += world.getHalfExtents(caster, true).z() * 1.7f;
+        constexpr float touchOriginInHalfHeights = 1.7f;
+        origin.z() += world.getHalfExtents(caster, true).z() * touchOriginInHalfHeights;
         const auto& rotation = caster.getRefData().getPosition().rot;
         osg::Vec3f direction = (osg::Quat(rotation[0], osg::Vec3f(-1, 0, 0))
             * osg::Quat(rotation[2], osg::Vec3f(0, 0, -1))) * osg::Vec3f(0, 1, 0);
         if (direction.normalize() == 0) return std::nullopt;
         const auto hit = physics->castRay(origin, origin + direction * reach, {caster}, {},
-            0xff, MWPhysics::CollisionType_Projectile);
+            Oblivion::ProjectileRayMask, MWPhysics::CollisionType_Projectile);
         return hit.mHit ? hit.mHitObject : Ptr{};
     }
 
@@ -687,7 +692,7 @@ namespace MWWorld
         if (!spell || !supportsOblivionStarOfWest(gameWorld.mStore, *spell)) return false;
         const auto actor = gameWorld.getPlayerPtr();
         const auto time = gameWorld.getTimeStamp();
-        const double gameHours = double(time.getDay()) * 24. + time.getHour();
+        const double gameHours = ESM4::elapsedGameHours(time.getDay(), time.getHour());
         if (!MWMechanics::combatService(gameWorld)->canUsePlayerPower(spellKey, gameHours)) return false;
         const auto contact = touchSpellContact(gameWorld, actor);
         if (!contact) return false;
@@ -1192,7 +1197,7 @@ namespace MWWorld
         if (!current) return false;
         auto values = *current;
         const auto time = gameWorld.getTimeStamp();
-        const double gameHours = double(time.getDay()) * 24. + time.getHour();
+        const double gameHours = ESM4::elapsedGameHours(time.getDay(), time.getHour());
         if (targetPower)
         {
             if (cast->mCost != 0 || !MWMechanics::combatService(gameWorld)->canUsePlayerPower(spellKey, gameHours)) return false;
@@ -1490,7 +1495,7 @@ namespace MWWorld
             auto next = ESM4::advanceMagicProjectile(projectile, duration);
             const osg::Vec3f to(next.mPosition[0], next.mPosition[1], next.mPosition[2]);
             const auto hit = gameWorld.mPhysics->castRay(from, to, caster.isEmpty() ? std::vector<ConstPtr>{} : std::vector<ConstPtr>{caster},
-                {}, 0xff, MWPhysics::CollisionType_Projectile);
+                {}, Oblivion::ProjectileRayMask, MWPhysics::CollisionType_Projectile);
             if (projectile.mEffectCode == ESM::fourCC("REHE") && hit.mHit)
             {
                 const auto* spell = gameWorld.mStore.search<ESM4::Spell>(projectile.mSource);
@@ -1760,7 +1765,7 @@ namespace MWWorld
                         && target.getCellRef().isLocked())
                     {
                         const int level = target.getCellRef().getLockLevel();
-                        const bool opened = level >= 0 && level <= 100 && static_cast<float>(level) <= projectile.mMagnitude;
+                        const bool opened = ESM4::openSpellSucceeds(level, projectile.mMagnitude);
                         if (opened)
                         {
                             const auto key = target.getCellRef().getFormKey();

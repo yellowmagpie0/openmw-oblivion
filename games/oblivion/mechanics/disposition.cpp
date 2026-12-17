@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/sociallimits.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -76,7 +77,7 @@ namespace MWWorld
         else if (const auto* creaturePlaced = gameWorld.mStore.search<ESM4::ActorCreature>(source))
             owner = resolver.toFormKey(creaturePlaced->mOwner);
         if (!owner.isNull() && owner == *targetBase && gameWorld.mStore.search<ESM4::Npc>(owner))
-            return 100;
+            return ESM4::MaxDisposition;
         // Creature ownership/current-process targets select a different base
         // context in 5EA800. Do not substitute the creature's ordinary inputs.
         // Those live contexts need their own verified projection before use.
@@ -136,7 +137,8 @@ namespace MWWorld
                     raceReaction = value->second;
         const auto sourceFactions = MWWorld::Game::getReferenceFactions(gameWorld, source);
         const auto targetFactions = MWWorld::Game::getReferenceFactions(gameWorld, destination);
-        std::int32_t sameReaction = 0, otherReaction = 10000, sameRank = -1, otherRank = -1;
+        std::int32_t sameReaction = 0, otherReaction = 10000, sameRank = ESM4::NoFactionRank,
+                     otherRank = ESM4::NoFactionRank;
         for (const auto& from : sourceFactions)
         {
             const auto fromKey = resolver.toFormKey(ESM::FormId::fromUint32(from.faction));
@@ -177,7 +179,7 @@ namespace MWWorld
             factionReaction, rank, *drawn == ESM4::ActorDrawState::Weapon, false,
             static_cast<std::int32_t>(totalModifier), sourceCreature != nullptr };
         return std::clamp(ESM4::dispositionScore(input, resolveOblivionDispositionSettings(gameWorld.mStore),
-            ESM4::ActorValueConversionMode::Sse), 0, 100);
+            ESM4::ActorValueConversionMode::Sse), 0, ESM4::MaxDisposition);
     }
 
     std::optional<std::int32_t> World::Game::getFactionReaction(const World& gameWorld,

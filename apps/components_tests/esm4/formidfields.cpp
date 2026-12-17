@@ -129,3 +129,22 @@ TEST(Tes4FormIdFieldsTest, ExplicitRunOnAddsAReferenceOnlyWhenPresent)
     put(bytes, 24, 0x1234);
     EXPECT_EQ(offsets(), (std::vector<std::size_t>{ 24 }));
 }
+
+TEST(Tes4FormIdFieldsTest, RepeatedEntriesAndPartialStrides)
+{
+    const auto positions = [](unsigned record, unsigned field, unsigned bytes) {
+        return ESM4::findFormIdOffsets(record, field, std::vector<std::uint8_t>(bytes));
+    };
+    for (const auto& [record, field] : { std::pair{ ESM::fourCC("WTHR"), ESM::fourCC("SNAM") },
+             std::pair{ ESM::fourCC("REGN"), ESM::fourCC("RDGS") },
+             std::pair{ ESM::fourCC("REGN"), ESM::fourCC("RDWT") } })
+    {
+        EXPECT_EQ(positions(record, field, 16), (std::vector<std::size_t>{ 0, 8 }));
+        EXPECT_THROW(positions(record, field, 15), std::runtime_error);
+    }
+    EXPECT_EQ(positions(ESM::fourCC("LSCR"), ESM::fourCC("LNAM"), 24),
+        (std::vector<std::size_t>{ 0, 4, 12, 16 }));
+    EXPECT_EQ(positions(ESM::fourCC("WATR"), ESM::fourCC("GNAM"), 24),
+        (std::vector<std::size_t>{ 0, 4, 8, 12, 16, 20 }));
+    EXPECT_EQ(positions(ESM::fourCC("REGN"), ESM::fourCC("RDOT"), 12), (std::vector<std::size_t>{ 0 }));
+}

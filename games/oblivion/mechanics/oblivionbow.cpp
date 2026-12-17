@@ -1,3 +1,4 @@
+#include "projectilequery.hpp"
 #include <components/esm4/weapontype.hpp>
 #include <components/esm4/physicsunits.hpp>
 #include <components/esm4/actorvalueids.hpp>
@@ -104,9 +105,10 @@ namespace MWWorld
         if (player && gameWorld.mRendering && gameWorld.mRendering->getCamera()->getTrackingPtr() == actor)
         {
             const auto* camera = gameWorld.mRendering->getCamera();
-            const auto focus = gameWorld.mRendering->castCameraToViewportRay(.5f, .5f, 12000.f, true);
+            constexpr float sightDistance = 12000.f;
+            const auto focus = gameWorld.mRendering->castCameraToViewportRay(.5f, .5f, sightDistance, true);
             const osg::Vec3f aim = focus.mHit ? focus.mHitPointWorld
-                : osg::Vec3f(camera->getPosition()) + camera->getOrient() * osg::Vec3f(0, 12000.f, 0);
+                : osg::Vec3f(camera->getPosition()) + camera->getOrient() * osg::Vec3f(0, sightDistance, 0);
             direction = aim - *position;
         }
         if (!player)
@@ -263,7 +265,7 @@ namespace MWWorld
                     : MWMechanics::packageService(gameWorld) ? MWMechanics::packageService(gameWorld)->resolveReference(it->second.mCaster) : Ptr();
                 const auto hit = gameWorld.mPhysics->castRay(from, to,
                     caster.isEmpty() ? std::vector<ConstPtr>{} : std::vector<ConstPtr>{caster},
-                    {}, 0xff, MWPhysics::CollisionType_Projectile);
+                    {}, Oblivion::ProjectileRayMask, MWPhysics::CollisionType_Projectile);
                 if (!hit.mHit)
                 {
                     it->second = next;

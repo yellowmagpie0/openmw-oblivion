@@ -1,3 +1,5 @@
+#include <components/esm4/randomdraw.hpp>
+#include <games/oblivion/rules/ailimits.hpp>
 /*
   Copyright (C) 2026 OpenMW contributors
 
@@ -59,7 +61,7 @@ namespace ESM4
     {
         validateNativeDetectionSettings(settings);
         if (!std::isfinite(input.mDistance) || input.mDistance < 0 || input.mBootWeight < 0
-            || input.mObserverBlindness < 0 || input.mTargetChameleon < 0 || input.mTargetChameleon > 100)
+            || input.mObserverBlindness < 0 || input.mTargetChameleon < 0 || input.mTargetChameleon > ESM4::FullPercent)
             throw std::invalid_argument("invalid native detection input");
         const auto stored = [](double value) {
             if (!std::isfinite(value) || std::abs(value) > std::numeric_limits<float>::max())
@@ -81,12 +83,15 @@ namespace ESM4
         const float soundLos = input.mLineOfSight ? 1.f : settings.mSoundWithoutLosMultiplier;
         float sound = std::max(0.f,
             stored((double(running) * boots + combat) * distance * soundLos * settings.mSoundMultiplier));
-        float light = std::max(0.f, stored((double(input.mTargetLight) + settings.mLightOffset)
-            * (input.mLineOfSight ? double(distance) : 0.0)
-            * (100.0 - input.mObserverBlindness) / 100.0
-            * ((100.0 - input.mTargetChameleon) / 100.0) * settings.mLightMultiplier));
-        const float skill = stored((double(std::min(input.mObserverSneak, ESM4::AV::SkillCap)) * distance
-            - (input.mTargetSneaking ? double(std::min(input.mTargetSneak, 100)) : 0.0)) * settings.mSkillMultiplier);
+        float light = std::max(0.f,
+            stored((double(input.mTargetLight) + settings.mLightOffset) * (input.mLineOfSight ? double(distance) : 0.0)
+                * (double(ESM4::FullPercent) - input.mObserverBlindness) / double(ESM4::FullPercent)
+                * ((double(ESM4::FullPercent) - input.mTargetChameleon) / double(ESM4::FullPercent))
+                * settings.mLightMultiplier));
+        const float skill
+            = stored((double(std::min(input.mObserverSneak, ESM4::AV::SkillCap)) * distance
+                         - (input.mTargetSneaking ? double(std::min(input.mTargetSneak, ESM4::AV::SkillCap)) : 0.0))
+                * settings.mSkillMultiplier);
         const float attack = input.mTargetAttacking ? settings.mTargetAttackBonus : 0.f;
         if (input.mObserverUnderwater)
         {
@@ -119,7 +124,7 @@ namespace ESM4
     {
         if (!result.mValid)
             return false;
-        if (!std::isfinite(result.mLevel) || result.mLevel < 0 || result.mLevel > 100)
+        if (!std::isfinite(result.mLevel) || result.mLevel < 0 || result.mLevel > ESM4::FullPercent)
             throw std::invalid_argument("invalid normalized native detection score");
         return result.mLevel > 50;
     }
@@ -135,7 +140,7 @@ namespace ESM4
         const double angle = clamp01(1.0 - std::abs(input.mViewAngleRadians) / input.mViewConeRadians);
         const double light = clamp01(input.mAmbientLight) * clamp01(input.mTargetIllumination);
         const double ability = clamp01((input.mObserverSneak + input.mObserverAgility + input.mObserverLuck) / 300.0);
-        const double targetConcealment = clamp01(input.mTargetSneak / 100.0);
+        const double targetConcealment = clamp01(input.mTargetSneak / double(ESM4::AV::SkillCap));
         const double movement = clamp01(input.mMovementSpeed / 300.0 + input.mFootwearNoise + input.mArmorNoise);
         const double effects = clamp01(input.mInvisibility + input.mChameleon);
         const double sound = clamp01(input.mSoundModifier);
@@ -145,13 +150,16 @@ namespace ESM4
         // expected by scripts and package conditions explicit.
         const double weighted = input.mDistanceWeight * distance + input.mAngleWeight * angle
             + input.mLightWeight * light + input.mMovementWeight * movement;
-        const double base = 100.0 * ((1.0 - input.mAbilityWeight) * weighted + input.mAbilityWeight * ability);
+        const double base
+            = ESM4::MaxDetectionScore * ((1.0 - input.mAbilityWeight) * weighted + input.mAbilityWeight * ability);
         const double concealment = 1.0 - input.mTargetSneakWeight * targetConcealment;
         const double effect = 1.0 - input.mEffectWeight * effects;
         const double sleepFactor = input.mTargetSleeping ? 1.15 : 1.0;
-        const double score = std::clamp(base * concealment * effect * sleepFactor + sound * 10.0, 0.0, 100.0);
-        const double threshold = std::clamp(input.mThreshold, 0.0, 100.0);
+        constexpr double soundWeight = 10.0;
+        const double score
+            = std::clamp(base * concealment * effect * sleepFactor + sound * soundWeight, 0.0, ESM4::MaxDetectionScore);
+        const double threshold = std::clamp(input.mThreshold, 0.0, ESM4::MaxDetectionScore);
         const double sample = std::clamp(input.mRandomSample, 0.0, 1.0);
-        return { score, score >= threshold && sample <= score / 100.0, true };
+        return { score, score >= threshold && sample <= score / ESM4::MaxDetectionScore, true };
     }
 }

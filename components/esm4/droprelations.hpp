@@ -2,6 +2,7 @@
 #define OPENMW_COMPONENTS_ESM4_DROPRELATIONS_H
 
 #include <components/esm/formkey.hpp>
+#include "runtimelimits.hpp"
 
 #include <algorithm>
 #include <optional>
@@ -39,7 +40,7 @@ namespace ESM4
             if (mDropper) key(*mDropper);
             if (mItems)
             {
-                if (mItems->size() > 1000000)
+                if (mItems->size() > sMaximumCollectionSize)
                     throw std::runtime_error("Native dropped item list exceeds size limit");
                 std::set<ESM::FormKey> seen;
                 for (const auto& item : *mItems)

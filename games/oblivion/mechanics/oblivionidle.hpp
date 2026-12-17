@@ -1,6 +1,7 @@
 #ifndef OPENMW_MWMECHANICS_OBLIVIONIDLE_H
 #define OPENMW_MWMECHANICS_OBLIVIONIDLE_H
 
+#include <components/esm4/animationlimits.hpp>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -33,7 +34,7 @@ namespace MWMechanics
     inline std::optional<std::string> oblivionPickIdleAnimationGroup(
         const ESM4::IdleAnimation& idle, std::string_view skeleton)
     {
-        if ((idle.mAnimationGroup & 0x7f) != 4)
+        if ((idle.mAnimationGroup & ESM4::IdleGroupMask) != ESM4::PickIdleGroup)
             return std::nullopt;
         return oblivionIdleAnimationGroup(idle, skeleton);
     }

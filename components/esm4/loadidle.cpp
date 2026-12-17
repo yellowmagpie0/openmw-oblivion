@@ -1,3 +1,4 @@
+#include "tes4layout.hpp"
 /*
   Copyright (C) 2016, 2018 cc9cii
 
@@ -88,7 +89,9 @@ void ESM4::IdleAnimation::load(ESM4::Reader& reader)
             case ESM::fourCC("CTDT"):
                 if (!reader.hasFormVersion())
                 {
-                    const std::size_t expected = subHdr.typeId == ESM::fourCC("CTDT") ? 20 : 24;
+                    const std::size_t expected = subHdr.typeId == ESM::fourCC("CTDT")
+                        ? Tes4Layout::Condition::LegacySize
+                        : Tes4Layout::Condition::Size;
                     if (subHdr.dataSize != expected)
                         reader.fail("TES4 IDLE condition has an invalid size");
                     std::vector<std::uint8_t> data(expected);

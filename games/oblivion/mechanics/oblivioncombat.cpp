@@ -441,7 +441,8 @@ namespace MWMechanics
                     values.mNonPlayerFormHealth = std::get<std::int32_t>(entry.mValue);
                 if (base->mKind == ESM4::ActorBaseKind::Creature && av >= ESM4::AV::Armorer
                     && av <= ESM4::AV::Acrobatics)
-                    for (std::size_t i = av + 1; i < av + ESM4::AV::SkillsPerSpecialization; ++i)
+                    for (std::size_t i = av + 1; i < static_cast<std::size_t>(av) + ESM4::AV::SkillsPerSpecialization;
+                        ++i)
                         values.mValues[i].mBase = resolved;
             }
         }

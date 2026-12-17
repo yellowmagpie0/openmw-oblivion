@@ -1,3 +1,4 @@
+#include "tes4layout.hpp"
 /*
   Copyright (C) 2016-2021 cc9cii
 
@@ -121,7 +122,7 @@ void ESM4::Npc::load(ESM4::Reader& reader)
             //
             case ESM::fourCC("AIDT"):
             {
-                if (mIsTES4 && (hasAI || subHdr.dataSize != 12))
+                if (mIsTES4 && (hasAI || subHdr.dataSize != Tes4Layout::NpcAI))
                     reader.fail("TES4 NPC_ AIDT must occur once with exactly 12 bytes");
                 hasAI = true;
                 if (subHdr.dataSize != 12)
@@ -135,7 +136,7 @@ void ESM4::Npc::load(ESM4::Reader& reader)
             }
             case ESM::fourCC("ACBS"):
             {
-                if (mIsTES4 && (hasConfig || subHdr.dataSize != 16))
+                if (mIsTES4 && (hasConfig || subHdr.dataSize != Tes4Layout::NpcConfig))
                     reader.fail("TES4 NPC_ ACBS must occur once with exactly 16 bytes");
                 hasConfig = true;
                 switch (subHdr.dataSize)
@@ -155,7 +156,7 @@ void ESM4::Npc::load(ESM4::Reader& reader)
             }
             case ESM::fourCC("DATA"):
             {
-                if (mIsTES4 && (hasStats || subHdr.dataSize != 33))
+                if (mIsTES4 && (hasStats || subHdr.dataSize != Tes4Layout::NpcStats))
                     reader.fail("TES4 NPC_ DATA must occur once with exactly 33 bytes");
                 hasStats = true;
                 if (subHdr.dataSize == 0)

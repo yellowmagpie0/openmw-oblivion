@@ -14,7 +14,7 @@ namespace MWPhysics
         // Native nonpositive frames retain signed carry and execute no steps.
         if (!std::isfinite(remaining) || !std::isfinite(frame.mInputDelta) || frame.mInputDelta < 0.f
             || !std::isfinite(frame.mFrameSeconds) || !std::isfinite(frame.mSubstepSeconds)
-            || frame.mSubstepCount > 3
+            || frame.mSubstepCount > ESM4::MaxPhysicalSubsteps
             || (frame.mSubstepCount == 0
                 ? frame.mFrameSeconds > 0.f || frame.mSubstepSeconds != 0.f
                 : frame.mFrameSeconds <= 0.f || frame.mSubstepSeconds <= 0.f))

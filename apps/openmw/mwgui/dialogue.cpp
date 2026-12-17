@@ -767,7 +767,8 @@ namespace MWGui
             typesetter->lineBreak();
             BookTypesetter::Style* questionStyle = typesetter->createHotStyle(
                 body, textColours.answer, textColours.answerOver, textColours.answerPressed, interactiveId);
-            if (numbered && mChoiceStyles.size() < 9)
+            constexpr std::size_t numberedChoices = '9' - '1' + 1;
+            if (numbered && mChoiceStyles.size() < numberedChoices)
                 typesetter->write(questionStyle, std::to_string(mChoiceStyles.size() + 1) + ". ");
             typesetter->write(questionStyle, choice.first);
             mChoiceStyles.push_back(questionStyle);

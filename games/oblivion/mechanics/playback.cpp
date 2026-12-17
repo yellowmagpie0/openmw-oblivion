@@ -1,3 +1,5 @@
+#include <components/esm4/gamehours.hpp>
+#include <games/oblivion/rules/locomotiongroups.hpp>
 #include <components/esm4/weapontype.hpp>
 #include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/actorvalueids.hpp>
@@ -781,9 +783,7 @@ namespace MWMechanics
                     || !input->getControlSwitch("playerjumping"),
                 service->getProcessAction(actor) != ESM4::ProcessAction::Block, true, true}, mastery)) return false;
         if (packageService(*world) && packageService(*world)->isRidingHorse(mController.mPtr)) return false;
-        static constexpr std::array<std::string_view, 4> groups
-            = {"dodgeforward", "dodgeback", "dodgeleft", "dodgeright"};
-        const std::string name(groups[group - 11]);
+        const std::string name(ESM4::SequenceGroup::dodgeName(group));
         const float nominal = mController.mAnimation->getVelocity("walkforward");
         const float actorSpeed = mController.mPtr.getClass().getCurrentSpeed(mController.mPtr);
         const float rate = nominal > 0 ? actorSpeed / nominal : 1.f;
@@ -1548,7 +1548,7 @@ namespace MWMechanics
                     if (greaterPower)
                     {
                         const auto time = world->getTimeStamp();
-                        if (!service->canUsePlayerPower(*key, double(time.getDay()) * 24. + time.getHour()))
+                        if (!service->canUsePlayerPower(*key, ESM4::elapsedGameHours(time.getDay(), time.getHour())))
                         {
                             windows->messageBox("You can only cast Powers once per day");
                             if (charmPower) Log(Debug::Info) << "M16 Voice of the Emperor rejected: reason=daily-use";

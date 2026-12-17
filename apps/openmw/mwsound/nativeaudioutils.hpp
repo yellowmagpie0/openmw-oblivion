@@ -35,7 +35,10 @@ namespace MWSound
         }
         minDistance = std::max(1.f, minDistance * minDistanceMultiplier);
         maxDistance = std::max(minDistance, maxDistance * maxDistanceMultiplier);
-        return { std::pow(10.f, -static_cast<float>(staticAttenuation) / 2000.f), minDistance, maxDistance };
+        // SOUN stores hundredths of a decibel. A tenfold amplitude change is 20 dB.
+        constexpr float attenuationPerDecade = 100.f * 20.f;
+        return { std::pow(10.f, -static_cast<float>(staticAttenuation) / attenuationPerDecade), minDistance,
+            maxDistance };
     }
 }
 

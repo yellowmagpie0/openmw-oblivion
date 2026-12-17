@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/inventorylimits.hpp>
 #include <games/oblivion/state/saveversion.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -279,8 +280,8 @@ namespace MWWorld
                     ESM4::RuntimeInventoryItem metadata;
                     metadata.mBase = item.mBase;
                     metadata.mCount = item.mCount;
-                    metadata.mCondition = item.mCondition.value_or(-1.f);
-                    metadata.mCharge = item.mCharge.value_or(-1.f);
+                    metadata.mCondition = item.mCondition.value_or(Oblivion::NoItemCondition);
+                    metadata.mCharge = item.mCharge.value_or(Oblivion::NoItemCharge);
                     (void)OblivionProfileServices::prepareActorInventory(gameWorld.mStore, resolver, {metadata}, incoming);
                     owner(item.mOriginalOwner);
                     OblivionProfileServices::resolveOwnershipGlobal(gameWorld.mStore, resolver, item.mOriginalOwnershipGlobal);

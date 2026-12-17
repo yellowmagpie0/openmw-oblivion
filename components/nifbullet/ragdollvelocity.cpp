@@ -1,3 +1,4 @@
+#include "ragdolllimits.hpp"
 #include "ragdollvelocity.hpp"
 
 #include <algorithm>
@@ -409,11 +410,11 @@ namespace NifBullet
         // angular half-step W must not introduce an extra overflow condition.
         osg::Vec3f angularStep(result.mAngular[0], result.mAngular[1], result.mAngular[2]);
         multiply(angularStep, float(double(frameSeconds) * .5));
-        const float angularSquared = float(double(squaredLength(angularStep)) * 0.40528470277786255f);
+        const float angularSquared = float(double(squaredLength(angularStep)) * RagdollLimits::HalfAngleScaleSquared);
         if (!std::isfinite(angularSquared))
             throw std::invalid_argument("Native motion angular step overflow");
         const double maximum = std::min(double(limits.mAngularLimit) * frameSeconds,
-            double(0.8999999761581421f));
+            double(RagdollLimits::MaxStepHalfTurns));
         const float maximumSquared = float(maximum * maximum);
         if (angularSquared > maximumSquared)
             scale(result.mAngular, float(maximum / std::sqrt(double(angularSquared))));

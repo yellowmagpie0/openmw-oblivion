@@ -1,3 +1,5 @@
+#include <components/esm4/oblivionmagiclayout.hpp>
+#include <components/esm4/oblivionfields.hpp>
 #include <components/esm4/effectprofiles.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
@@ -696,28 +698,7 @@ namespace MWWorld
             || (data.mFlags & ESM4::EffectProfile::HostileProjectile) != ESM4::EffectProfile::HostileProjectile
             || (data.mFlags & ESM4::EffectProfile::NoMagnitude))
             return {};
-        std::optional<float> speed;
-        std::optional<std::string> model;
-        for (const auto& sub : definition->mSubRecords)
-        {
-            if (sub.mType == ESM::fourCC("DATA"))
-            {
-                if (speed || sub.mData.size() < 32) return {};
-                const auto& bytes = sub.mData;
-                const std::uint32_t bits = std::uint32_t(bytes[28]) | (std::uint32_t(bytes[29]) << 8)
-                    | (std::uint32_t(bytes[30]) << 16) | (std::uint32_t(bytes[31]) << 24);
-                speed = std::bit_cast<float>(bits);
-            }
-            else if (sub.mType == ESM::fourCC("MODL"))
-            {
-                if (model || sub.mData.size() < 2 || sub.mData.back() != 0) return {};
-                model.emplace(reinterpret_cast<const char*>(sub.mData.data()), sub.mData.size() - 1);
-                if (model->find('\0') != std::string::npos) return {};
-            }
-        }
-        if (!speed || !std::isfinite(*speed) || *speed <= 0 || !model || model->empty()) return {};
-        return OblivionTargetDamage{effect.mId, static_cast<float>(effect.mMagnitude),
-            static_cast<std::uint8_t>(resistance), *speed, std::move(*model)};
+        return resolveUtilityProjectile(*definition, effect, static_cast<std::uint8_t>(resistance));
     }
 
     std::optional<OblivionTargetDamage> SpellRules::resolveUtilityProjectile(
@@ -729,11 +710,10 @@ namespace MWWorld
         {
             if (sub.mType == ESM::fourCC("DATA"))
             {
-                if (speed || sub.mData.size() < 32) return {};
-                const auto& bytes = sub.mData;
-                const std::uint32_t bits = std::uint32_t(bytes[28]) | (std::uint32_t(bytes[29]) << 8)
-                    | (std::uint32_t(bytes[30]) << 16) | (std::uint32_t(bytes[31]) << 24);
-                speed = std::bit_cast<float>(bits);
+                constexpr auto offset = ESM4::MagicLayout::ProjectileSpeed;
+                if (speed || sub.mData.size() < offset + sizeof(float)) return {};
+                ESM4::OblivionFields fields(std::span{ sub.mData }.subspan(offset));
+                speed = fields.read<float>();
             }
             else if (sub.mType == ESM::fourCC("MODL"))
             {

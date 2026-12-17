@@ -45,16 +45,24 @@ namespace ESM4
             // Bound recognized PNG dimensions before the codec allocates pixels.
             static constexpr unsigned char signature[]{137, 80, 78, 71, 13, 10, 26, 10};
             const auto& data = texture.mImageData;
-            if (data.size() >= 24 && std::memcmp(data.data(), signature, 8) == 0
-                && std::memcmp(data.data() + 12, "IHDR", 4) == 0)
+            // The first chunk starts with its length and type, followed by two big-endian dimensions.
+            static constexpr char header[] = "IHDR";
+            constexpr auto typeOffset = sizeof(signature) + sizeof(std::uint32_t);
+            constexpr auto typeSize = sizeof(header) - 1;
+            constexpr auto widthOffset = typeOffset + typeSize;
+            constexpr auto heightOffset = widthOffset + sizeof(std::uint32_t);
+            if (data.size() >= heightOffset + sizeof(std::uint32_t)
+                && std::memcmp(data.data(), signature, sizeof(signature)) == 0
+                && std::memcmp(data.data() + typeOffset, header, typeSize) == 0)
             {
                 const auto dimension = [&](std::size_t offset) {
                     std::uint32_t value = 0;
-                    for (std::size_t i = offset; i != offset + 4; ++i)
+                    for (std::size_t i = offset; i != offset + sizeof(value); ++i)
                         value = (value << 8) | static_cast<unsigned char>(data[i]);
                     return value;
                 };
-                if (dimension(16) != ESM::FogTexture::Resolution || dimension(20) != ESM::FogTexture::Resolution)
+                if (dimension(widthOffset) != ESM::FogTexture::Resolution
+                    || dimension(heightOffset) != ESM::FogTexture::Resolution)
                     throw std::runtime_error("Saved local-map fog image must be 32x32 RGBA unsigned bytes");
             }
             auto* codec = osgDB::Registry::instance()->getReaderWriterForExtension("png");

@@ -46,7 +46,8 @@ namespace MWWorld
         const auto found = reference.mCustomState.find("native.spawn.factions");
         if (found == reference.mCustomState.end()) return {};
         const auto* count = std::get_if<std::int64_t>(&found->second);
-        if (!count || *count < 0 || *count > 4096)
+        constexpr std::int64_t maxSpawnFactions = 4096;
+        if (!count || *count < 0 || *count > maxSpawnFactions)
             throw std::invalid_argument("Invalid spawned actor faction count");
         std::vector<ESM4::RuntimeActorFaction> result;
         std::set<ESM::FormKey> seen;

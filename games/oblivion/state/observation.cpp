@@ -27,6 +27,9 @@ namespace ESM4
 {
     namespace
     {
+        constexpr std::size_t maxTokenBytes = 128;
+        constexpr std::size_t maxEvents = 1'000'000;
+        constexpr std::size_t maxEventBytes = 1024 * 1024;
         void string(std::ostream& out, std::string_view value)
         {
             constexpr char digits[] = "0123456789abcdef";
@@ -45,7 +48,7 @@ namespace ESM4
 
         bool token(std::string_view value)
         {
-            return !value.empty() && value.size() <= 128
+            return !value.empty() && value.size() <= maxTokenBytes
                 && std::all_of(value.begin(), value.end(), [](unsigned char c) {
                     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
                         || (c >= '0' && c <= '9') || c == '-' || c == '_';
@@ -113,7 +116,7 @@ namespace ESM4
     {
         static const std::set<std::string, std::less<>> reserved{
             "run_id", "epoch", "pid", "sequence", "tick", "event" };
-        if (mFinished || !token(event) || mSequence >= 1'000'000)
+        if (mFinished || !token(event) || mSequence >= maxEvents)
             throw std::runtime_error("M15 observation outside active bounded stream");
         std::ostringstream line;
         line.imbue(std::locale::classic());
@@ -162,7 +165,7 @@ namespace ESM4
         }
         line << "}\n";
         const std::string bytes = line.str();
-        if (bytes.size() > 1024 * 1024)
+        if (bytes.size() > maxEventBytes)
             throw std::runtime_error("M15 observation event exceeds size limit");
         mStream << bytes;
         mStream.flush();

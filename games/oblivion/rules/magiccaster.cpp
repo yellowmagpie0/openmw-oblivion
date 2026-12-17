@@ -1,3 +1,4 @@
+#include <components/esm4/gamehours.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/randomdraw.hpp>
 #include "magiccaster.hpp"
@@ -23,7 +24,7 @@ namespace ESM4
         validate();
         if (!std::isfinite(gameHours) || gameHours < 0)
             throw std::invalid_argument("invalid native greater-power clock");
-        return gameHours - mUsedAt >= 24.;
+        return gameHours - mUsedAt >= ESM4::HoursPerGameDay;
     }
 
     void MagicProjectileState::validate() const

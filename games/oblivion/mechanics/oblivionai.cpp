@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/ailimits.hpp>
 #include <games/oblivion/rules/actorclock.hpp>
 #include <components/esm4/packagefilters.hpp>
 #include <components/esm4/randomdraw.hpp>
@@ -10452,13 +10453,14 @@ namespace MWMechanics
                 && (current->mPhase == ESM4::PackagePhase::Act || current->mPhase == ESM4::PackagePhase::Wait);
         input.mExterior = target.isInCell() && target.getCell()->isExterior();
         const auto magnitude = [](const CreatureStats& stats, ESM::RefId effect) {
-            return std::clamp(stats.getMagicEffects().getOrDefault(effect).getMagnitude(), 0.f, 100.f);
+            return std::clamp(
+                stats.getMagicEffects().getOrDefault(effect).getMagnitude(), 0.f, float(ESM4::FullPercent));
         };
         input.mObserverBlindness
             = static_cast<std::int32_t>(std::clamp(static_cast<double>(value(observerKey, ESM4::AV::Blindness))
                     + magnitude(observerStats, ESM::MagicEffect::Blind),
-                0.0, 100.0));
-        input.mTargetChameleon = std::clamp(value(targetKey, ESM4::AV::Chameleon), 0, 100);
+                0.0, double(ESM4::FullPercent)));
+        input.mTargetChameleon = std::clamp(value(targetKey, ESM4::AV::Chameleon), 0, ESM4::FullPercent);
         if (input.mTargetChameleon > 0)
             Log(Debug::Verbose) << "M16 Chameleon detection: observer=" << observerKey.serialize()
                 << " target=" << targetKey.serialize() << " magnitude=" << input.mTargetChameleon;
@@ -10512,16 +10514,19 @@ namespace MWMechanics
                 return true;
             });
         }
-        input.mTargetLight = std::clamp(illumination, 0.0, 1.0) * 100;
+        input.mTargetLight = std::clamp(illumination, 0.0, 1.0) * ESM4::FullPercent;
         const bool concealed = value(targetKey, ESM4::AV::Invisibility) > 0
-            || magnitude(targetStats, ESM::MagicEffect::Invisibility) > 0 || input.mTargetChameleon >= 100;
-        const auto awareness = concealed ? -100
+            || magnitude(targetStats, ESM::MagicEffect::Invisibility) > 0
+            || input.mTargetChameleon >= ESM4::FullPercent;
+        const auto awareness = concealed
+            ? ESM4::ConcealedAwareness
             : ESM4::nativeDetectionAwareness(input, ESM4::buildNativeDetectionSettings(settings));
         // Preserve the existing saved/public normalized vector contract. The
         // native signed history and hearing-only detection need a schema/API
         // migration; visible combat acquisition uses positive awareness now.
-        const ESM4::DetectionResult result{std::clamp(50.0 + awareness, 0.0, 100.0),
-            awareness > 0 && input.mLineOfSight && std::abs(angle) <= osg::PI_2, true, awareness};
+        const ESM4::DetectionResult result{ std::clamp(
+                                                ESM4::NeutralDetectionScore + awareness, 0.0, ESM4::MaxDetectionScore),
+            awareness > 0 && input.mLineOfSight && std::abs(angle) <= osg::PI_2, true, awareness };
         const std::uint64_t evaluationGeneration = mNextEvaluationGeneration++;
         if (mNextEvaluationGeneration == 0)
             mNextEvaluationGeneration = 1;

@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/ailimits.hpp>
 #include <games/oblivion/rules/actorclock.hpp>
 /*
   Copyright (C) 2026 OpenMW contributors
@@ -111,7 +112,7 @@ namespace ESM4
                     return transition(PackagePhase::Stalled, "route-unavailable");
                 }
                 if (state.mNoProgressSeconds > 30.0f
-                    || (state.mRepathAttempts >= 8 && !input.mRouteAvailable))
+                    || (state.mRepathAttempts >= ESM4::MaxRepathAttempts && !input.mRouteAvailable))
                 {
                     state.mInterruptionReason = "bounded-repath-exhausted";
                     return transition(PackagePhase::Stalled, "bounded-repath-exhausted");

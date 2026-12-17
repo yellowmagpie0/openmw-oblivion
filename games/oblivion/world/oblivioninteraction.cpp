@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/sociallimits.hpp>
 #include <components/esm4/randomdraw.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/runtimelimits.hpp>
@@ -1062,11 +1063,11 @@ namespace MWWorld
         const float charge = ptr.getCellRef().getEnchantmentCharge();
         if ((condition && definition->mMaxCondition < 0) || (charge >= 0 && definition->mMaxCharge < 0))
             throw std::invalid_argument("pickup extras are unsupported by the native item definition");
-        item.mCondition = condition.value_or(-1.f);
+        item.mCondition = condition.value_or(Oblivion::NoItemCondition);
         item.mCharge = charge;
         item.mWeaponPoison = ptr.getCellRef().getNativeWeaponPoison();
         OblivionProfileServices::validateWeaponPoison(gameWorld.mStore, sourceId, item.mWeaponPoison);
-        item.mRemainingUsageTime = definition->mMaxUsageTime < 0 ? -1
+        item.mRemainingUsageTime = definition->mMaxUsageTime < 0 ? Oblivion::NoUsageTime
             : ptr.getClass().getRemainingUsageTime(ptr);
         ESM::RefId owner = ptr.getCellRef().getOwner();
         // Loose items authored in a shop or home can inherit the cell's
@@ -1639,7 +1640,7 @@ namespace MWWorld
         // Keep the door's existing key, NPC and permitted-exit paths. A Player
         // without a key can use the same explicit lock choice as a container.
         const bool pickDoor = isDoor && actor == gameWorld.getPlayerPtr() && ptr.getCellRef().isLocked()
-            && ptr.getCellRef().getLockLevel() != 100
+            && ptr.getCellRef().getLockLevel() != ESM4::KeyOnlyLockLevel
             && (doorKey.empty() || !MWWorld::Game::playerHasItem(gameWorld, doorKey))
             && !oblivionPlayerHasDoorOwnershipClaim(gameWorld, ptr, actor)
             && !oblivionPlayerHasDoorExitPermission(gameWorld, ptr, actor);
@@ -1702,7 +1703,8 @@ namespace MWWorld
                 while (ptr.getCellRef().isLocked())
                 {
                     const std::optional<ESM::FormKey> lockpick = gameWorld.mStore.findEsm4FormKey("Lockpick");
-                    if (ptr.getCellRef().getLockLevel() >= 100 || !lockpick || MWWorld::Game::playerItemCount(gameWorld, *lockpick) <= 0)
+                    if (!ESM4::belowKeyOnlyLevel(ptr.getCellRef().getLockLevel()) || !lockpick
+                        || MWWorld::Game::playerItemCount(gameWorld, *lockpick) <= 0)
                     {
                         message("Locked (level " + std::to_string(std::max(0, ptr.getCellRef().getLockLevel())) + ")");
                         report("locked");

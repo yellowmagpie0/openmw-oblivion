@@ -1,3 +1,4 @@
+#include "tes4layout.hpp"
 /*
   Copyright (C) 2016, 2018, 2021 cc9cii
 
@@ -54,7 +55,12 @@ void ESM4::Class::load(ESM4::Reader& reader)
                 reader.getZString(mIcon);
                 break;
             case ESM::fourCC("DATA"):
-                if (subHdr.dataSize == 48 || subHdr.dataSize == 52)
+            {
+                // Favored attributes, specialization, major skills, flags and services.
+                const auto core
+                    = (mData.mFavoredAttributes.size() + 1 + mData.mMajorSkills.size() + 2) * Tes4Layout::Word;
+                const auto withTraining = core + Tes4Layout::Word;
+                if (subHdr.dataSize == core || subHdr.dataSize == withTraining)
                 {
                     for (std::uint32_t& value : mData.mFavoredAttributes)
                         reader.get(value);
@@ -63,7 +69,7 @@ void ESM4::Class::load(ESM4::Reader& reader)
                         reader.get(value);
                     reader.get(mData.mFlags);
                     reader.get(mData.mServices);
-                    if (subHdr.dataSize == 52)
+                    if (subHdr.dataSize == withTraining)
                     {
                         reader.get(mData.mTrainingSkill);
                         reader.get(mData.mTrainingLevel);
@@ -73,6 +79,7 @@ void ESM4::Class::load(ESM4::Reader& reader)
                 else
                     reader.skipSubRecordData();
                 break;
+            }
             case ESM::fourCC("ATTR"):
             case ESM::fourCC("PRPS"):
                 reader.skipSubRecordData();

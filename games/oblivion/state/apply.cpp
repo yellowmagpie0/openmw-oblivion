@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/inventorylimits.hpp>
 #include <games/oblivion/state/saveversion.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -427,7 +428,7 @@ namespace MWWorld
                 itemCellRef->resetNativeItemCondition();
                 if (reference.mItemCondition)
                     itemCellRef->setNativeItemCondition(*reference.mItemCondition);
-                itemCellRef->setEnchantmentCharge(reference.mItemCharge.value_or(-1.f));
+                itemCellRef->setEnchantmentCharge(reference.mItemCharge.value_or(Oblivion::NoItemCharge));
                 OblivionProfileServices::validateWeaponPoison(gameWorld.mStore, actualBaseId, reference.mWeaponPoison);
                 itemCellRef->setNativeWeaponPoison(reference.mWeaponPoison);
             }

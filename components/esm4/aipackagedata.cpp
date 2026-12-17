@@ -1,3 +1,6 @@
+#include "gamehours.hpp"
+#include "script.hpp"
+#include "tes4layout.hpp"
 #include "packagefilters.hpp"
 /*
   Copyright (C) 2026 OpenMW contributors
@@ -50,7 +53,6 @@ namespace ESM4
         constexpr int monthsPerYear = static_cast<int>(monthDays.size());
         constexpr int longestMonth = *std::max_element(monthDays.begin(), monthDays.end());
         constexpr int leapYearExample = 2000;
-        constexpr double hoursPerDay = 24;
         constexpr int daysPerWeek = 7;
         constexpr std::int64_t gregorianCycleDays = 146097;
         enum ScheduleDay : std::int8_t
@@ -107,8 +109,8 @@ namespace ESM4
         {
             if (!std::isfinite(value.mHour))
                 throw std::invalid_argument("TES4 calendar hour must be finite");
-            const double wholeDays = std::floor(value.mHour / hoursPerDay);
-            value.mHour -= wholeDays * hoursPerDay;
+            const double wholeDays = std::floor(value.mHour / double(HoursPerGameDay));
+            value.mHour -= wholeDays * HoursPerGameDay;
             const std::int64_t day = daysFromCivil(value.mYear, value.mMonth + 1, value.mDay)
                 + static_cast<std::int64_t>(wholeDays);
             return fromDayAndHour(day, value.mHour);
@@ -321,7 +323,7 @@ namespace ESM4
         // year here gives the validation the least surprising result.
         if (mMonth != -1 && mDate != 0 && mDate > daysInMonth(leapYearExample, mMonth))
             return invalid("date is outside the selected month");
-        if (mStartHour < -1 || mStartHour >= hoursPerDay)
+        if (mStartHour < -1 || mStartHour >= HoursPerGameDay)
             return invalid("start hour must be -1 or in [0, 23]");
         if (mDuration < 0)
             return invalid("duration must not be negative");
@@ -345,7 +347,7 @@ namespace ESM4
     double PackageSchedule::effectiveDurationHours() const
     {
         if (mDuration == 0)
-            return mStartHour == -1 ? hoursPerDay : 1.0;
+            return mStartHour == -1 ? HoursPerGameDay : 1.0;
         return static_cast<double>(mDuration);
     }
 
@@ -358,7 +360,7 @@ namespace ESM4
     {
         return instant.mMonth >= 0 && instant.mMonth < monthsPerYear && instant.mDay >= 1
             && instant.mDay <= daysInMonth(instant.mYear, instant.mMonth) && std::isfinite(instant.mHour)
-            && instant.mHour >= 0.0 && instant.mHour < hoursPerDay;
+            && instant.mHour >= 0.0 && instant.mHour < HoursPerGameDay;
     }
 
     double calendarHoursUntil(const CalendarInstant& from, const CalendarInstant& to)
@@ -367,7 +369,7 @@ namespace ESM4
         const CalendarInstant normalizedTo = normalize(to);
         return static_cast<double>(daysFromCivil(normalizedTo.mYear, normalizedTo.mMonth + 1, normalizedTo.mDay)
                    - daysFromCivil(normalizedFrom.mYear, normalizedFrom.mMonth + 1, normalizedFrom.mDay))
-                * hoursPerDay
+                * HoursPerGameDay
             + normalizedTo.mHour - normalizedFrom.mHour;
     }
 
@@ -390,7 +392,7 @@ namespace ESM4
         const auto inWindow = [duration](const CalendarInstant& now, const CalendarInstant& start) {
             const double elapsed = static_cast<double>(daysFromCivil(now.mYear, now.mMonth + 1, now.mDay)
                     - daysFromCivil(start.mYear, start.mMonth + 1, start.mDay))
-                * hoursPerDay + now.mHour - start.mHour;
+                * HoursPerGameDay + now.mHour - start.mHour;
             return elapsed >= 0.0 && elapsed < duration;
         };
 
@@ -412,7 +414,7 @@ namespace ESM4
         // duration across midnight, month/year boundaries, wildcard time,
         // and sparse filters such as Feb 29 plus a weekday. The Gregorian
         // 400-year cycle bounds the search for any repeating filter.
-        const std::int64_t durationDays = static_cast<std::int64_t>(std::ceil(duration / hoursPerDay));
+        const std::int64_t durationDays = static_cast<std::int64_t>(std::ceil(duration / HoursPerGameDay));
         constexpr std::int64_t maxCalendarCycleDays = gregorianCycleDays;
         const std::int64_t lookback
             = std::min(maxCalendarCycleDays + 1, std::max<std::int64_t>(1, durationDays + 1));
@@ -500,33 +502,35 @@ namespace ESM4
     PackageCondition decodePackageCondition(std::span<const std::uint8_t> data,
         const std::function<ESM::FormKey(ESM::FormId)>& resolver)
     {
-        if (data.size() != 20 && data.size() != 24)
+        if (!Tes4Layout::Condition::nativeSize(data.size()))
             throw std::invalid_argument("TES4 package condition must be 20 or 24 bytes");
 
         PackageCondition result;
         result.mEncodedSize = static_cast<std::uint8_t>(data.size());
         result.mFlags = data[0];
         result.mOperator = conditionOperator(result.mFlags);
-        result.mOr = (result.mFlags & 0x01) != 0;
-        result.mRunOnTarget = (result.mFlags & 0x02) != 0;
-        result.mUseGlobal = (result.mFlags & 0x04) != 0;
-        result.mComparisonValue = readFloat(data, 4);
+        result.mOr = (result.mFlags & CTF_Combine) != 0;
+        result.mRunOnTarget = (result.mFlags & CTF_RunOnTarget) != 0;
+        result.mUseGlobal = (result.mFlags & CTF_UseGlobal) != 0;
+        result.mComparisonValue = readFloat(data, Tes4Layout::Condition::Comparison);
         // Original56AC50 reads a WORD. The following two bytes are padding,
         // rather than part of the function index.
-        result.mFunction = static_cast<std::int32_t>(readU32(data, 8) & 0xffff);
+        result.mFunction = static_cast<std::uint16_t>(readU32(data, Tes4Layout::Condition::Function));
 
         if (result.mUseGlobal)
         {
-            result.mComparisonGlobal = ESM::FormId::fromUint32(readU32(data, 4));
+            result.mComparisonGlobal = ESM::FormId::fromUint32(readU32(data, Tes4Layout::Condition::Comparison));
             result.mComparisonGlobalKey = resolver(result.mComparisonGlobal);
         }
 
         const std::uint8_t formIdMask = conditionParameterFormIdMask(result.mFunction);
-        result.mParameter1 = decodeParameter(data, 12, (formIdMask & 1) != 0, resolver);
-        result.mParameter2 = decodeParameter(data, 16, (formIdMask & 2) != 0, resolver);
-        if (data.size() == 24)
+        result.mParameter1
+            = decodeParameter(data, Tes4Layout::Condition::FirstParameter, (formIdMask & 1) != 0, resolver);
+        result.mParameter2
+            = decodeParameter(data, Tes4Layout::Condition::SecondParameter, (formIdMask & 2) != 0, resolver);
+        if (data.size() == Tes4Layout::Condition::Size)
         {
-            result.mUnknownTail = readU32(data, 20);
+            result.mUnknownTail = readU32(data, Tes4Layout::Condition::LegacySize);
         }
         return result;
     }

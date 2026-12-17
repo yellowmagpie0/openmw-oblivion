@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/sequencegroup.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/scene/attachments.hpp>
 #include <games/oblivion/scene/heldarrow.hpp>
@@ -354,31 +355,14 @@ namespace MWRender
                 if (const auto* value = std::get_if<float>(&setting.mData))
                     *target = *value;
         }
-        const auto groupId = [](std::string_view group) -> std::uint16_t {
-            // Native B102E0, stride36, group IDs17..26 and34..39.
-            // Runtime groups are authoritative KF filename stems with a weapon
-            // prefix, not authored sequence labels such as IdleK.
-            constexpr std::array<std::pair<std::string_view, std::uint16_t>, 17> suffixes{{
-                {"unequip", 18}, {"equip", 17}, {"attackbow", 19}, {"bowattack", 19},
-                {"attackleft", 20}, {"attackright", 21}, {"attackpower", 22},
-                {"attackforwardpower", 23}, {"attackbackpower", 24},
-                {"attackleftpower", 25}, {"attackrightpower", 26},
-                {"castself", 34}, {"casttouch", 35}, {"casttarget", 36},
-                {"castselfalt", 37}, {"casttouchalt", 38}, {"casttargetalt", 39}
-            }};
-            for (const auto& [suffix, id] : suffixes)
-                if (group.ends_with(suffix))
-                    return id;
-            return 0xffff;
-        };
         const auto& position = mView.mPtr.getRefData().getPosition();
         ESM4::FirstPersonRootInput input;
         input.mPreviousFollow = mFirstPersonFollow;
         input.mElapsed = elapsed;
         input.mPitch = position.rot[0];
         input.mYaw = position.rot[2];
-        input.mGroup1 = groupId(mView.getActiveAnimationGroup(BoneGroup_Torso));
-        input.mGroup3 = groupId(mView.getActiveAnimationGroup(BoneGroup_RightArm));
+        input.mGroup1 = ESM4::SequenceGroup::firstPersonGroup(mView.getActiveAnimationGroup(BoneGroup_Torso));
+        input.mGroup3 = ESM4::SequenceGroup::firstPersonGroup(mView.getActiveAnimationGroup(BoneGroup_RightArm));
         if (mView.mPtr == world.getPlayerPtr())
             input.mProcessAction = MWMechanics::oblivionProcessAction(world, mView.mPtr);
         const auto result = ESM4::updateFirstPersonRootRotation(input, settings);

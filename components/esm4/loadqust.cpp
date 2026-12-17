@@ -1,3 +1,4 @@
+#include "tes4layout.hpp"
 /*
   Copyright (C) 2020-2021 cc9cii
 
@@ -103,11 +104,12 @@ void ESM4::Quest::load(ESM4::Reader& reader)
             case ESM::fourCC("CTDT"):
             {
                 const bool legacy = subHdr.typeId == ESM::fourCC("CTDT");
-                if (legacy && subHdr.dataSize != 20)
+                if (legacy && subHdr.dataSize != Tes4Layout::Condition::LegacySize)
                     reader.fail("QUST CTDT must have 20 bytes");
-                if (!reader.hasFormVersion() && !legacy && subHdr.dataSize != 24)
+                if (!reader.hasFormVersion() && !legacy && subHdr.dataSize != Tes4Layout::Condition::Size)
                     reader.fail("TES4 QUST CTDA must have 24 bytes");
-                if (subHdr.dataSize == 24 || (legacy && subHdr.dataSize == 20))
+                if (subHdr.dataSize == Tes4Layout::Condition::Size
+                    || (legacy && subHdr.dataSize == Tes4Layout::Condition::LegacySize))
                 {
                     std::vector<std::uint8_t> data(subHdr.dataSize);
                     if (!reader.get(data.data(), data.size()))

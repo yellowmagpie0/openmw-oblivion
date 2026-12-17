@@ -1,3 +1,5 @@
+#include <components/esm4/gamehours.hpp>
+#include <games/oblivion/rules/inventorylimits.hpp>
 #include <games/oblivion/state/saveversion.hpp>
 #include <games/oblivion/state/weatherstate.hpp>
 #include <games/oblivion/scripts/localluascripts.hpp>
@@ -136,7 +138,7 @@ namespace
     {
         // Match the shared TimeStamp consumer's hour domain. Signed days are
         // retained: the live constructor does not impose a day restriction.
-        if (!std::isfinite(timestamp.mHour) || timestamp.mHour < 0 || timestamp.mHour >= 24)
+        if (!std::isfinite(timestamp.mHour) || timestamp.mHour < 0 || timestamp.mHour >= ESM4::HoursPerGameDay)
             throw std::runtime_error("Saved game shared timestamp hour is outside [0, 24)");
     }
 
@@ -535,7 +537,8 @@ namespace
             {
                 const auto& itemClass = ptr.getClass();
                 recovered.mCondition = itemClass.hasItemHealth(ptr)
-                    ? ptr.getCellRef().getItemCondition(static_cast<float>(itemClass.getItemMaxHealth(ptr))) : -1.f;
+                    ? ptr.getCellRef().getItemCondition(static_cast<float>(itemClass.getItemMaxHealth(ptr)))
+                    : Oblivion::NoItemCondition;
                 recovered.mCharge = ptr.getCellRef().getEnchantmentCharge();
                 recovered.mRemainingUsageTime = itemClass.getRemainingUsageTime(ptr);
                 recovered.mOwner = sharedOwnerKey(item.mReference.mOwner, reader, profile);
