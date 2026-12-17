@@ -73,3 +73,9 @@ Resume at div04 AlainFreed (`9bf7edd606fef7bb1f8dcca2e2c7c9b36a751e20b59cdad154d
 The standard verify_sancre_shrine.py passed on div04 AlainFreed, Gathered, ArmorRecovered, log and div05 Loaded. All four ghosts arrived within 100 units of their markers. The last barrier dropped, stages 55, 56, 70 and 80 ran and the armor script transferred to inventory through reload.
 
 Resume at div04 ArmorRecovered (`da50e4500c6588e0a0e9a2890a554021fa1fa594e05a9e1df4b8512cb0fe52e9`). Leave Sancre Tor and deliver the cuirass to Martin.
+
+## Blood of the Divines complete
+
+Cleared the ghost ambush on the exit stairs and killed the skeleton outside. Fast travelled back to Cloud Ruler Temple. Martin accepted the cuirass in the Great Hall. The standard verify_sancre_delivery.py passed on div05 BeforeDelivery, Assigned and log and mis01 Loaded. The item and its script owner were gone, Blood of the Divines completed and Miscarcand started at 10 with its marker revealed. Martin’s eyes looked unusually bright in the dialogue close-up.
+
+Resume at div05 Assigned (`1ed9b2af285ae7635d3d635af95ecf32d385ec2bd7259a7192fee1aaffc83e9c`). Travel via Kvatch to Miscarcand for the Great Welkynd Stone.
