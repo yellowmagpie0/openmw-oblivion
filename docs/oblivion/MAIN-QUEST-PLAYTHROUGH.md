@@ -45,3 +45,13 @@ Resume at div01 Admitted (`8eff1449197880b2795e0517ff8c69bab1b66bd6c49cdd4d95ef5
 Walked the mountain road using the replay directory’s sancre-route.txt coordinates, stopping to fight at Capstone Cave. The standard verify_sancre_entry.py passed on div02 SancreApproach, SancreEntry and log and div03 Loaded. Discovery, stage 30, the level 100 lock opening and one scripted key removal persisted.
 
 Resume at div02 SancreEntry (`5c6c46bdc3bc6c26d347921e0c2025244359d346bb8d332507efc7f134320c25`). Free the four Blades.
+
+## Rielus and the missing brazier flame
+
+Passed the darts, opened the portcullis and defeated the first Undead Blade. Rielus gave his account and departed for the tomb at stage 50. A large yellow error marker covered the brazier during dialogue. The installed GOTY master references SEFXWhiteFlameMedium.NIF from the Shivering Isles mesh archive. The original six archives lacked it.
+
+For this Oblivion.esm-only run with the installed GOTY artwork, append [these eight archive lines](main-quest-goty-archives.cfg) to the isolated profile's openmw.cfg. Explicit archives replace automatic discovery, so keep the six base archives. This is specific to this test profile. No plugin change or change to global archive discovery.
+
+Compared div03 Rielus and mist01 Restored. All eight archives mounted in order, the missing NIF error disappeared and the white flame replaced the yellow box (mist/before.png and mist01/frames/ghost.png). Player position, inventory and quests matched.
+
+Resume at mist01 Restored (`89b5c4367a8b20545af9908d04085d35a352556f98df492711760ff620b9c126`). Three Blades remain. Take the hub to the Hall of Judgement.
