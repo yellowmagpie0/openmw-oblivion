@@ -67,3 +67,9 @@ Resume at mist01 BeyondPrisonDoor (`4a8b7d4d3bb69fb4e0ee1d0fb0457afb1f1dfa8c898e
 Valdemar took the ghost door and headed through the hub. Revisiting the Hall placed Casnar in the tomb. Alain killed Bendu on the first attempt. Reloaded mist01 Catacombs, equipped the steel claymore and spare armor and won. The stage 53 check from verify_sancre_shrine.py passed on div04 AlainFreed with four counted and one barrier remaining.
 
 Resume at div04 AlainFreed (`9bf7edd606fef7bb1f8dcca2e2c7c9b36a751e20b59cdad154d41c6bde36b841`). Return through the Hall and hub to the shrine.
+
+## Armor of Tiber Septim
+
+The standard verify_sancre_shrine.py passed on div04 AlainFreed, Gathered, ArmorRecovered, log and div05 Loaded. All four ghosts arrived within 100 units of their markers. The last barrier dropped, stages 55, 56, 70 and 80 ran and the armor script transferred to inventory through reload.
+
+Resume at div04 ArmorRecovered (`da50e4500c6588e0a0e9a2890a554021fa1fa594e05a9e1df4b8512cb0fe52e9`). Leave Sancre Tor and deliver the cuirass to Martin.
