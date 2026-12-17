@@ -67,3 +67,9 @@ Resume at great05 Vaults (`0914851aca44e7e92311a4358faeefa7dedb9af30f8dd9f742054
 great05 Balcony had only 109 seconds for roughly 19,000 units of climbing. Countdown text repeated each frame but the clock advanced 78.46 seconds over the roughly 78 second vault crossing. Retried from great02 Tower. Unloaded broken armor and spare gear on the first guard, reaching 180/290. Dropped to the platform in the western tower after retrying from great06 West. great07 North and Switch were 110 and 123 seconds earlier. Drank a Weak Potion of Sorcery to heal in World Breaker. Killed the Keeper again. Verified one key and 608 staff charge at 587.58 seconds elapsed instead of 712.63.
 
 Resume at great07 Vaults (`fb18dcc9dd3adf43e6a6bb072262d8482d833a9eb08760f3f1b8e3a253e21211`). Climb the citadel and Sigillum Sanguis.
+
+## Victory at Bruma
+
+Reached the upper balcony at 658.28 seconds and used 017165. great07 BeforeStone had 77 seconds left. Took 03844F. Taken caught stage 45 before the grant, Received captured one stone. The return script logged stages 48, 45 then 50. The crawler filled the view on landing. verify_great_gate_victory.py passed with great07 BeforeStone, Received, Won, win08 Loaded and the great07 log. verify_bruma_return_daedra.py also passed with those inputs excluding Received. All four gates collapsed, ten surviving attackers disabled and eleven casualties retained. Difficulty stayed at zero inside the gate.
+
+Resume at great07 Won (`7a71edc42e278cc71971f6eb4a7a848e5594a7769f64fe7b45c015afc3e83156`). Bring the stone to Martin.
