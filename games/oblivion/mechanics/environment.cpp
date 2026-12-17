@@ -47,7 +47,7 @@ namespace MWMechanics
 
     std::optional<OblivionBreathUpdateResult> OblivionCombatService::prepareBreathUpdate(
         const ESM4::RuntimeActorValues& values, float duration, bool needsAir, float potionWaterBreathing,
-        const ESM4::SwimBreathSettings& settings) const
+        const ESM4::SwimBreathSettings& settings, std::uint16_t waterDamagePerSecond) const
     {
         if (!std::isfinite(duration) || duration < 0.f)
             throw std::invalid_argument("invalid native breath frame duration");
@@ -64,8 +64,14 @@ namespace MWMechanics
                 : nonPlayerInteger(values, value, findActorBase(values.mBase));
         };
         const float maximum = ESM4::swimBreathMaximum(integer(5), settings);
+        // WATR contact starts at the feet, independently of submersion or
+        // Water Breathing. Combine it with drowning in one health transaction.
+        const float contact = waterDamagePerSecond == 0 ? 0.f
+            : waterDamagePerSecond * duration * std::max(0.f, 1.f - integer(71) / 100.f);
+        if (!std::isfinite(contact))
+            throw std::overflow_error("water contact damage overflow");
         if (!needsAir)
-            return OblivionBreathUpdateResult{maximum, maximum, 0.f, false};
+            return OblivionBreathUpdateResult{maximum, maximum, contact, false};
         // Original HighProcess construction/reset stores 20 at process+238.
         // Older native saves have no timer until this process is first adopted.
         const bool waterBreathing = static_cast<float>(integer(55)) + potionWaterBreathing != 0.f;
@@ -73,7 +79,7 @@ namespace MWMechanics
             findActorBreath(values.mActor).value_or(20.f), maximum, duration, waterBreathing);
         const float damage = update.mDrowning
             ? ESM4::drowningDamage(ESM4::combatBaseValue(values.mValues[8].mBase), duration, settings) : 0.f;
-        return OblivionBreathUpdateResult{update.mRemaining, maximum, damage, update.mDrowning};
+        return OblivionBreathUpdateResult{update.mRemaining, maximum, damage + contact, update.mDrowning};
     }
 
     void OblivionCombatService::publishBreathUpdate(const MWWorld::Ptr& actor, MWWorld::Player* player,
@@ -105,10 +111,11 @@ namespace MWMechanics
 
     std::optional<OblivionBreathUpdateResult> OblivionCombatService::updateNonPlayerBreath(
         const MWWorld::Ptr& actor, float duration, bool needsAir, bool essential,
-        const ESM4::SwimBreathSettings& settings, const ESM4::EssentialRecoverySettings& recovery)
+        const ESM4::SwimBreathSettings& settings, const ESM4::EssentialRecoverySettings& recovery,
+        std::uint16_t waterDamagePerSecond)
     {
         const auto& values = nonPlayerValues(actor);
-        const auto update = prepareBreathUpdate(values, duration, needsAir, 0.f, settings);
+        const auto update = prepareBreathUpdate(values, duration, needsAir, 0.f, settings, waterDamagePerSecond);
         if (update)
             publishBreathUpdate(actor, nullptr, values.mActor, *update, essential, recovery, {});
         return update;
@@ -117,11 +124,11 @@ namespace MWMechanics
     std::optional<OblivionBreathUpdateResult> OblivionCombatService::updatePlayerBreath(
         MWWorld::Player& player, float duration, bool needsAir, bool essential,
         const ESM4::SwimBreathSettings& settings, const ESM4::EssentialRecoverySettings& recovery,
-        const ESM4::PlayerDynamicBaseSettings& playerBase, bool godMode)
+        const ESM4::PlayerDynamicBaseSettings& playerBase, bool godMode, std::uint16_t waterDamagePerSecond)
     {
         const auto& values = playerValues();
         const auto update = prepareBreathUpdate(values, duration, needsAir && !godMode,
-            MWWorld::oblivionPotionWaterBreathing(player.getPlayer()), settings);
+            MWWorld::oblivionPotionWaterBreathing(player.getPlayer()), settings, godMode ? 0 : waterDamagePerSecond);
         if (update)
             publishBreathUpdate(player.getPlayer(), &player, values.mActor, *update, essential, recovery, playerBase);
         return update;

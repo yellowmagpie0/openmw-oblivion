@@ -21,6 +21,7 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm4/loadsoun.hpp>
+#include <components/esm4/loadwatr.hpp>
 #include <components/esm4/loadspel.hpp>
 #include <games/oblivion/rules/physicalcombat.hpp>
 #include <games/oblivion/rules/runtimereferences.hpp>
@@ -36,6 +37,13 @@ namespace MWWorld
         if (!actor.isInCell() || !gameWorld.mPhysics->getActor(actor))
             return true;
         const auto* cell = actor.getCell();
+        std::uint16_t waterDamage = 0;
+        if (gameWorld.isUnderwater(cell, actor.getRefData().getPosition().asVec3()))
+        {
+            const auto* water = gameWorld.getStore().get<ESM4::Water>().search(cell->getCell()->getWaterType());
+            if (water && (water->mWaterFlags & ESM4::Water::Flag_CausesDamage))
+                waterDamage = water->mData.mDamage;
+        }
         const float height = 2.f * gameWorld.mPhysics->getRenderingHalfExtents(actor).z();
         const bool deep = cell->getCell()->hasWater()
             && ESM4::actorWaterProbe(actor.getRefData().getPosition().pos[2], height, .875f, cell->getWaterLevel());
@@ -50,16 +58,20 @@ namespace MWWorld
         MWWorld::Game::adoptActorLife(gameWorld, actor);
         const auto update = player
             ? MWMechanics::combatService(gameWorld)->updatePlayerBreath(*gameWorld.mPlayer, duration, needsAir, essential, settings,
-                recovery, resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore), gameWorld.getGodModeState())
-            : MWMechanics::combatService(gameWorld)->updateNonPlayerBreath(actor, duration, needsAir, essential, settings, recovery);
+                recovery, resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore), gameWorld.getGodModeState(), waterDamage)
+            : MWMechanics::combatService(gameWorld)->updateNonPlayerBreath(
+                actor, duration, needsAir, essential, settings, recovery, waterDamage);
         adoption.commit(); // Audio/UI notifications run after the native transaction.
         if (update && update->mDamage > 0.f)
         {
-            const auto sound = MWBase::Environment::get().getSoundManager();
-            if (const auto key = gameWorld.mStore.findEsm4FormKey("NPCHumanDrowning"))
-                if (const auto* record = gameWorld.mStore.search<ESM4::Sound>(*key))
-                    if (!sound->getSoundPlaying(actor, record->mId))
-                        sound->playSound3D(actor, record->mId, 1.f, 1.f);
+            if (update->mDrowning)
+            {
+                const auto sound = MWBase::Environment::get().getSoundManager();
+                if (const auto key = gameWorld.mStore.findEsm4FormKey("NPCHumanDrowning"))
+                    if (const auto* record = gameWorld.mStore.search<ESM4::Sound>(*key))
+                        if (!sound->getSoundPlaying(actor, record->mId))
+                            sound->playSound3D(actor, record->mId, 1.f, 1.f);
+            }
             if (player)
                 MWBase::Environment::get().getWindowManager()->activateHitOverlay(false);
         }

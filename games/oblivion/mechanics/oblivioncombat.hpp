@@ -536,7 +536,8 @@ namespace MWMechanics
             bool essential, const ESM4::EssentialRecoverySettings& settings, bool godMode,
             const ESM::FormKey& source = {});
         std::optional<OblivionBreathUpdateResult> prepareBreathUpdate(const ESM4::RuntimeActorValues& values,
-            float duration, bool needsAir, float potionWaterBreathing, const ESM4::SwimBreathSettings& settings) const;
+            float duration, bool needsAir, float potionWaterBreathing, const ESM4::SwimBreathSettings& settings,
+            std::uint16_t waterDamagePerSecond) const;
         void publishBreathUpdate(const MWWorld::Ptr& actor, MWWorld::Player* player,
             const ESM::FormKey& key, const OblivionBreathUpdateResult& update, bool essential,
             const ESM4::EssentialRecoverySettings& recovery,
@@ -1011,11 +1012,13 @@ namespace MWMechanics
         // Health/lifecycle effects commit together. Dead actors return nullopt.
         std::optional<OblivionBreathUpdateResult> updateNonPlayerBreath(const MWWorld::Ptr& actor,
             float duration, bool needsAir, bool essential, const ESM4::SwimBreathSettings& settings,
-            const ESM4::EssentialRecoverySettings& recovery);
+            const ESM4::EssentialRecoverySettings& recovery,
+            std::uint16_t waterDamagePerSecond = 0);
         std::optional<OblivionBreathUpdateResult> updatePlayerBreath(MWWorld::Player& player,
             float duration, bool needsAir, bool essential, const ESM4::SwimBreathSettings& settings,
             const ESM4::EssentialRecoverySettings& recovery,
-            const ESM4::PlayerDynamicBaseSettings& playerBase, bool godMode = false);
+            const ESM4::PlayerDynamicBaseSettings& playerBase, bool godMode = false,
+            std::uint16_t waterDamagePerSecond = 0);
         // Shared base-record transaction. The caller supplies every resident,
         // published reference of this base, including actor. Unloaded saved
         // actors change too; newly published references inherit the override.

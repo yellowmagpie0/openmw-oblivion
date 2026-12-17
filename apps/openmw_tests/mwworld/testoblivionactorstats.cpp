@@ -5042,10 +5042,11 @@ namespace
         };
         const auto update = [&](float duration, bool needsAir = true, bool essential = false,
                                 ESM4::EssentialRecoverySettings recovery = {3, .5f},
-                                ESM4::SwimBreathSettings settings = {4, .3f, .2f}, bool godMode = false) {
+                                ESM4::SwimBreathSettings settings = {4, .3f, .2f}, bool godMode = false,
+                                std::uint16_t waterDamage = 0) {
             return player ? service.updatePlayerBreath(*player, duration, needsAir, essential,
-                                settings, recovery, {}, godMode)
-                          : service.updateNonPlayerBreath(ptr, duration, needsAir, essential, settings, recovery);
+                                settings, recovery, {}, godMode, waterDamage)
+                          : service.updateNonPlayerBreath(ptr, duration, needsAir, essential, settings, recovery, waterDamage);
         };
         const auto health = [&]() { return player ? service.getPlayerValue(8) : service.getNonPlayerValue(ptr, 8); };
         auto saved = initial(std::nullopt);
@@ -5075,6 +5076,42 @@ namespace
         EXPECT_EQ(result->mRemaining, 19.f);
         EXPECT_FALSE(result->mDrowning);
         EXPECT_EQ(health(), 95.f);
+
+        // Lava hurts in shallow water and with Water Breathing. Leaving it
+        // stops the damage without changing the actor's breath ownership.
+        const auto lava = [&](float seconds, bool deep, bool god = false) {
+            return update(seconds, deep, false, {}, {4, .3f, .2f}, god, 50);
+        };
+        saved = initial(.25f, 1.f);
+        result = lava(.25f, false);
+        ASSERT_TRUE(result);
+        EXPECT_FALSE(result->mDrowning);
+        EXPECT_EQ(result->mRemaining, 19.f);
+        EXPECT_EQ(health(), 87.5f);
+        service.capture(saved);
+        service.restore(ESM4::RuntimeState::deserializeBinary(saved.serializeBinary()));
+        lava(.25f, true);
+        update(1.f, false);
+        EXPECT_EQ(health(), 75.f);
+        if (player)
+        {
+            lava(1.f, true, true);
+            EXPECT_EQ(health(), 75.f);
+        }
+        values.mValues[71].mBase = 50;
+        initial();
+        result = lava(.5f, true);
+        ASSERT_TRUE(result);
+        EXPECT_TRUE(result->mDrowning);
+        EXPECT_EQ(health(), 77.5f);
+        values.mValues[71].mBase = 100;
+        initial();
+        lava(3.f, false);
+        EXPECT_EQ(health(), 100.f);
+        values.mValues[71].mBase = 0;
+        initial();
+        lava(3.f, false);
+        EXPECT_EQ(service.findActorLife(values.mActor)->mPhase, Phase::Dead);
 
         for (float water : {1.f, -1.f})
         {

@@ -41,3 +41,11 @@ Resume at great02 Tower (`866828d867c7d693d8c8ab604aedcdcc7ea0b00d38adbfaf65bf40
 From great02 Tower, rode the lift from −511 to 481. The automatic approach to the upper door stalled against a wall. Shorter pathgrid steps worked. Killed the Dremora with the staff, healed and crossed the high bridge. The siege engine was visible below. Door activations 016667 and 046002 reached 045FAF then 016654. great03 High and Second retained stage 20 at 230.77 and 272.79 seconds elapsed.
 
 Resume at great03 Second (`fe1f8598d713520d38f88697068b7fc2535a57c109f378cb34460eaaed4f58d6`). Descend to the north exit and cross the Smoke and Scorch.
+
+## Lava on the lower road
+
+Descending the second tower and approaching the cave from great03 Road led into lava. Health stayed 47.399 for over 20 seconds below the surface. Oblivion.esm (SHA-256 `a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70`) world 045F94 specifies 039D98, flagged damaging, with 50 in the last two bytes of its 102-byte DATA. Apply that rate per second at foot contact, reduced by Resist Water Damage, in the existing breath and health transaction. This is an approximation. No original damage-rate comparison or short DATA variant check.
+
+lavafocus passed all four breath tests. lavaall passed 2,500 engine, 3,375 component and 664 Python tests. watercheck.py compared great03 Crossing (`3a8c92b4c16720ad771d5bcafa1b089b4ea87e2390a3b01e66b4d2e8ce561053`) with lava01 Hurt. At identical coordinates Z −73.895, 0.498 seconds elapsed and health dropped to 22.499. Staying in the lava caused death with no killer.
+
+Resume from great03 Second. Cross the western bridge from the upper floor and seek a dry approach to the cave.
