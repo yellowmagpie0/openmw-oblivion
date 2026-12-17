@@ -103,3 +103,9 @@ Resume at mis02 Stone (`7d542d85be9aa9d83b1dce214499aa35feb6ad11f23ae5fcb8cad1ee
 This King rolled a Staff of Thunderbolts (0914C7). At mis03 KingsPassage he repeatedly selected missing hand-to-hand attacks. The staff resolver now admits paired timed area shock and weakness, with per-recipient timers and charge on release. The new regression failed at admission in thunderred2 and passed in thunderfocus3. thunderall passed 2,499 engine, 3,375 component and 664 Python tests.
 
 Replaying KingsPassage (`ae13fe8b1ec4ecf34da1c3a3ea308a738897797a7d6fee084d6fc92066f64b7c`) in shock01 equipped the staff. Two releases reduced charge from 3200 to 2912. Hit and shock02 cold load retained 19.36 health, 30 damage per second and 100 weakness with 0.445 seconds left. The next hit killed the player. The diagnostic branch verifies the encounter, not the escape. Resume at mis02 Stone and recover the key.
+
+## Secret passage out of Miscarcand
+
+The King killed the player on the default bridge crossing and at reduced difficulty on retries. Resumed from mis03 KingsPassage at close range. Won with the claymore using the in-game difficulty slider at −100 for this fight, restored it to 0 immediately and took the key and staff. At 0, two staff impacts hit both guardians for rates of 21 then 35.7 with 70 weakness, killing both. The standard verify_miscarcand_escape.py passed on KingsPassage, mis05 KingKey, Escaped, mis06 Loaded and the mis05 log, including both hidden walls.
+
+Resume at mis05 Escaped (`bff01249c92901a115aae3b6d48dd78f8a8d89e08e718a5fc30a11c7679270dc`). Clear the goblin and deliver the stone in the Great Hall.
