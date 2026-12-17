@@ -121,3 +121,9 @@ Resume at mis06 Assigned (`fc880dd98be84c91677aa840a2b34ebc1aeec6438a8cc7e104562
 Countess Carvain accepted in the throne room. Waited one hour at the chapel and watched her join Martin, Baurus and Jauffre. Ordered battle with the militia without seeking additional city allies. verify_bruma_council.py passed on def01 Audience, WarCouncil and Deployed, defcheck Loaded and the def01 log. verify_bruma_deployment.py passed with def02 Loaded, nine citizens moved and one helmet issued.
 
 Resume at def01 Deployed (`08d357c7df1b8f967e3c5c429572f717c5f4dc58bde5157d9b5e629aff8d7ae0`). Follow Martin to the east gate and protect him at the siege.
+
+## Martin’s speech
+
+At def02 Reunion, Defense reached 40 with Martin and the player in 0044F0 about 340 units apart. The ritual stone was already enabled and Martin had arrived before the player, so the older stage 39 recovery check does not apply. verify_bruma_speech.py passed on def02 Speech and Finished, defsp2 Reloaded and both logs. All five lines and both package callbacks fired once. The deferred cheering spell at stage 31 did not block the speech. A blue arch appeared behind the gate and several shields looked black in the storm.
+
+Resume at def02 Finished (`ff5cc005a3b2f9724be104287017ba90b45b2e5897b1d55454f44f577b5f6c28`). Protect Martin through the waves.
