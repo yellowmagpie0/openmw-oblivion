@@ -1,3 +1,4 @@
+#include <components/nif/tes4collision.hpp>
 #include "ragdolllimits.hpp"
 #include "ragdollvelocity.hpp"
 
@@ -88,7 +89,7 @@ namespace NifBullet
             dz = double(center.z()) - source.z();
         const double length = std::sqrt(dx * dx + dy * dy + dz * dz);
         if (length == 0) return current;
-        const double magnitude = double(force) * weights[(packedFilter >> 8) & 31]
+        const double magnitude = double(force) * weights[Nif::Tes4Collision::Filter::bone(packedFilter)]
             * (.75 + .25 * inverseMass) / length;
         auto result = current;
         const std::array<double, 3> delta{dx, dy, dz};

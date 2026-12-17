@@ -137,7 +137,8 @@ namespace MWWorld
                     raceReaction = value->second;
         const auto sourceFactions = MWWorld::Game::getReferenceFactions(gameWorld, source);
         const auto targetFactions = MWWorld::Game::getReferenceFactions(gameWorld, destination);
-        std::int32_t sameReaction = 0, otherReaction = 10000, sameRank = ESM4::NoFactionRank,
+        constexpr std::int32_t noOtherReaction = 10000;
+        std::int32_t sameReaction = 0, otherReaction = noOtherReaction, sameRank = ESM4::NoFactionRank,
                      otherRank = ESM4::NoFactionRank;
         for (const auto& from : sourceFactions)
         {
@@ -164,8 +165,8 @@ namespace MWWorld
                 }
             }
         }
-        const auto factionReaction = sameReaction ? sameReaction : otherReaction == 10000 ? 0 : otherReaction;
-        const auto rank = sameReaction ? sameRank : otherReaction == 10000 ? -1 : otherRank;
+        const auto factionReaction = sameReaction ? sameReaction : otherReaction == noOtherReaction ? 0 : otherReaction;
+        const auto rank = sameReaction ? sameRank : otherReaction == noOtherReaction ? ESM4::NoFactionRank : otherRank;
         std::int32_t modifier = 0;
         if (activeSnapshot(gameWorld))
             if (const auto found = activeSnapshot(gameWorld)->mDispositionModifiers.find({source, destination});

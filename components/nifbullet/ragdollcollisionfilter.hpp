@@ -1,6 +1,7 @@
 #ifndef OPENMW_COMPONENTS_NIFBULLET_RAGDOLLCOLLISIONFILTER_HPP
 #define OPENMW_COMPONENTS_NIFBULLET_RAGDOLLCOLLISIONFILTER_HPP
 
+#include <components/nif/tes4collision.hpp>
 #include <array>
 #include <cstdint>
 #include <stdexcept>
@@ -14,26 +15,28 @@ namespace NifBullet
     struct RagdollCollisionFilter
     {
         std::array<std::uint32_t, 32> mLayerMasks;
-        std::array<std::uint32_t, 32> mBoneMasks;
+        std::array<std::uint32_t, Nif::Tes4Collision::Filter::BoneCount> mBoneMasks;
 
         bool enabled(std::uint32_t left, std::uint32_t right) const
         {
-            const unsigned a = left & 63;
-            const unsigned b = right & 63;
-            if (a >= 32 || b >= 32)
+            const unsigned a = Nif::Tes4Layer::index(left);
+            const unsigned b = Nif::Tes4Layer::index(right);
+            if (a >= mLayerMasks.size() || b >= mLayerMasks.size())
                 throw std::invalid_argument("unverified native collision layer");
-            if (a != 29 && ((left | right) & 0x4000))
+            if (a != Nif::Tes4Collision::Filter::SuppressionExemptLayer
+                && ((left | right) & Nif::Tes4Collision::Filter::Suppressed))
                 return false;
-            if (!(left & 0xffff0000u) || !(right & 0xffff0000u))
+            if (!(left & Nif::Tes4Collision::Filter::SystemGroup) || !(right & Nif::Tes4Collision::Filter::SystemGroup))
                 return true;
-            const bool differentGroup = ((left ^ right) & 0xffff0000u) != 0;
-            const unsigned boneA = (left >> 8) & 31;
-            const unsigned boneB = (right >> 8) & 31;
-            if (a == 8 && b == 8 && !differentGroup)
+            const bool differentGroup = ((left ^ right) & Nif::Tes4Collision::Filter::SystemGroup) != 0;
+            const unsigned boneA = Nif::Tes4Collision::Filter::bone(left);
+            const unsigned boneB = Nif::Tes4Collision::Filter::bone(right);
+            if (a == Nif::Tes4Collision::Filter::BodyLayer && b == Nif::Tes4Collision::Filter::BodyLayer
+                && !differentGroup)
                 return (mBoneMasks[boneA] & (std::uint32_t{1} << boneB)) != 0;
             if (differentGroup)
                 return (mLayerMasks[a] & (std::uint32_t{1} << b)) != 0;
-            if ((left & right) & 0x8000)
+            if ((left & right) & Nif::Tes4Collision::Filter::ExcludeAdjacent)
             {
                 const unsigned distance = boneA > boneB ? boneA - boneB : boneB - boneA;
                 return (mLayerMasks[a] & (std::uint32_t{1} << b)) != 0 && distance != 1;

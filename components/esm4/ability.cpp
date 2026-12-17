@@ -75,10 +75,10 @@ namespace ESM4
     {
         if (!std::isfinite(generalResistance) || !std::isfinite(effectResistance))
             throw std::invalid_argument("nonfinite native effect resistance");
-        if (generalResistance >= 100.f || effectResistance >= 100.f)
+        if (generalResistance >= FullPercent || effectResistance >= FullPercent)
             return 0.f;
-        const float general = static_cast<float>(double(generalResistance) / 100.);
-        const float specific = static_cast<float>(double(effectResistance) / 100.);
+        const float general = static_cast<float>(double(generalResistance) / FullPercent);
+        const float specific = static_cast<float>(double(effectResistance) / FullPercent);
         const float remaining = static_cast<float>(1. - double(general));
         const float product = static_cast<float>(double(remaining) * specific);
         const float combined = static_cast<float>(double(general) + product);
@@ -203,9 +203,11 @@ namespace ESM4
     std::string passiveEffectComparisonKey(std::uint32_t flags, std::uint32_t school,
         std::string_view name, float magnitude, float duration)
     {
+        constexpr std::size_t comparisonNameBytes = 30;
+        constexpr float omittedQuantity = 1000.f;
         constexpr std::string_view schools = "ceadfb";
         std::string result(1, school < schools.size() ? schools[school] : 'z');
-        for (unsigned char character : name.substr(0, 30))
+        for (unsigned char character : name.substr(0, comparisonNameBytes))
         {
             if (character == 0)
                 break;
@@ -213,8 +215,8 @@ namespace ESM4
                 throw std::invalid_argument("unsupported non-ASCII native passive comparison name");
             result += character >= 'A' && character <= 'Z' ? char(character + ('a' - 'A')) : char(character);
         }
-        result += comparisonQuantity(flags & 0x100 ? 1000.f : magnitude);
-        result += comparisonQuantity(flags & 0x80 ? 1000.f : duration);
+        result += comparisonQuantity(flags & EffectProfile::NoMagnitude ? omittedQuantity : magnitude);
+        result += comparisonQuantity(flags & EffectProfile::NoDuration ? omittedQuantity : duration);
         return result;
     }
 

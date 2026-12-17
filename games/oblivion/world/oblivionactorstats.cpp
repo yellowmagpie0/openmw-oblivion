@@ -428,7 +428,7 @@ namespace MWWorld
             for (std::size_t i = 0; i < translated.mData.mFavoredAttributes.size(); ++i)
             {
                 const auto index = ESM::Attribute::refIdToIndex(custom->mData.mAttribute[i]);
-                if (index < 0 || index >= 8)
+                if (index < 0 || index >= ESM4::AV::AttributeCount)
                     throw std::invalid_argument("invalid native Player custom favored attribute");
                 translated.mData.mFavoredAttributes[i] = index;
             }

@@ -1,3 +1,4 @@
+#include <components/esm4/effectprofiles.hpp>
 #include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <apps/openmw/mwmechanics/statprojection.hpp>
@@ -1091,7 +1092,8 @@ namespace MWMechanics
                     for (const auto& effect : ability.mEffects)
                     {
                         const auto av = static_cast<std::uint8_t>(effect.mValues.mActorValue);
-                        float magnitude = effect.mFlags & 4 ? -effect.mValues.mMagnitude : effect.mValues.mMagnitude;
+                        float magnitude = effect.mFlags & ESM4::EffectProfile::Detrimental ? -effect.mValues.mMagnitude
+                                                                                           : effect.mValues.mMagnitude;
                         std::optional<float> current;
                         if (ESM4::valueModifierRequiresCurrent(av, effect.mCode, magnitude))
                         {
@@ -1946,7 +1948,8 @@ namespace MWMechanics
             for (const auto& effect : ability.mEffects)
             {
                 const auto av = static_cast<std::uint8_t>(effect.mValues.mActorValue);
-                float magnitude = effect.mFlags & 4 ? -effect.mValues.mMagnitude : effect.mValues.mMagnitude;
+                float magnitude = effect.mFlags & ESM4::EffectProfile::Detrimental ? -effect.mValues.mMagnitude
+                                                                                   : effect.mValues.mMagnitude;
                 std::optional<float> current;
                 if (ESM4::valueModifierRequiresCurrent(av, effect.mCode, magnitude))
                     current = ESM4::composeActorValue(candidate.mValues[av], candidate.mOwner, candidate.mProcess);

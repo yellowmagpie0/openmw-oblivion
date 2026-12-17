@@ -54,7 +54,7 @@ namespace MWWorld
                 }
             }
             if (!definition || definition->mData->mGoverningAttribute >= ESM4::AV::AttributeCount
-                || definition->mData->mSpecialization >= 3)
+                || definition->mData->mSpecialization >= ESM4::AV::SkillCount / ESM4::AV::SkillsPerSpecialization)
                 throw std::invalid_argument("native skill progression requires a valid winning skill definition");
             ESM4::SkillTrainingSettings settings;
             const std::array settingNames{"fSkillUseFactor", "fSkillUseExp", "fSkillUseMajorMult",
@@ -125,7 +125,8 @@ namespace MWWorld
         std::size_t available = 0;
         for (const auto& attribute : store.get<ESM::Attribute>())
             available += stats.getAttribute(attribute.mId).getBase() < ESM4::AttributeCap;
-        if (choices.size() != std::min<std::size_t>(3, available))
+        constexpr std::size_t maxAttributeChoices = 3;
+        if (choices.size() != std::min(maxAttributeChoices, static_cast<std::size_t>(available)))
             return false;
 
         std::vector<ESM4::ActorBaseValueSet> changes;
@@ -153,7 +154,7 @@ namespace MWWorld
         if (!std::isfinite(health) || health < std::numeric_limits<std::int32_t>::min()
             || health > std::numeric_limits<std::int32_t>::max())
             return false;
-        changes.push_back({ 8, static_cast<std::int32_t>(health) });
+        changes.push_back({ ESM4::AV::Health, static_cast<std::int32_t>(health) });
         combat->setPlayerBaseValues(world.getPlayer(), changes, resolveOblivionPlayerDynamicBaseSettings(store));
         stats.setLevelProgress(stats.getLevelProgress() - threshold);
         for (const auto& attribute : store.get<ESM::Attribute>())
@@ -179,14 +180,16 @@ namespace MWWorld
     {
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || book.isEmpty()
             || (book.getType() != ESM::REC_BOOK && book.getType() != ESM::REC_BOOK4)) return false;
+        constexpr int noBookSkill = -1;
         const auto* definition = gameWorld.mStore.get<ESM4::Book>().search(book.getCellRef().getRefId());
-        if (!definition || (definition->mFlags & ESM4::Rec_Deleted)
-            || definition->mData.bookSkill < -1 || definition->mData.bookSkill >= ESM4::AV::SkillCount) return false;
+        if (!definition || (definition->mFlags & ESM4::Rec_Deleted) || definition->mData.bookSkill < noBookSkill
+            || definition->mData.bookSkill >= ESM4::AV::SkillCount)
+            return false;
         const auto key = gameWorld.mStore.get<ESM4::Book>().findFormKey(book.getCellRef().getRefId());
         if (!key || !key->isContent()) return false;
         if (const auto* winner = gameWorld.mStore.getFormKeyIndex().winner(*key);
             winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_BOOK)) return false;
-        if (definition->mData.bookSkill == -1)
+        if (definition->mData.bookSkill == noBookSkill)
         {
             if (definition->mData.flags & ESM4::Book::Flag_Scroll) return false;
             auto* combat = MWMechanics::combatService(gameWorld);

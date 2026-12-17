@@ -20,6 +20,10 @@ namespace ESM4::EffectProfile
     inline constexpr std::uint32_t SkipAutoCost = 0x400000;
     inline constexpr std::uint32_t Hostile = 0x01;
     inline constexpr std::uint32_t Recover = 0x02;
+    inline constexpr std::uint32_t Detrimental = 0x04;
+    inline constexpr std::uint32_t AssociatedWeapon = 0x10000;
+    inline constexpr std::uint32_t AssociatedArmor = 0x20000;
+    inline constexpr std::uint32_t AssociationMask = 0x70000;
     inline constexpr std::uint32_t AllowSelf = 0x10;
     inline constexpr std::uint32_t AllowTouch = 0x20;
     inline constexpr std::uint32_t AllowTarget = 0x40;

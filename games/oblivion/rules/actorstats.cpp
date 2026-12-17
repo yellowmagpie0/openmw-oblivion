@@ -1,3 +1,4 @@
+#include <components/esm4/loadnpc.hpp>
 #include "characterdefaults.hpp"
 #include <components/esm4/actorvalueids.hpp>
 #include "actorstats.hpp"
@@ -205,7 +206,7 @@ namespace ESM4
 
     std::int16_t resolveActorLevel(const ACBS_TES4& base, std::optional<std::uint16_t> playerLevel)
     {
-        if (!(base.flags & 0x80))
+        if (!(base.flags & ESM4::Npc::TES4_PCLevelOffset))
             return base.levelOrOffset;
         const auto word = static_cast<std::uint16_t>(
             static_cast<std::uint16_t>(base.levelOrOffset) + playerLevel.value_or(0));

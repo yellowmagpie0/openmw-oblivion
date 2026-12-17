@@ -387,9 +387,12 @@ namespace ESM4
 
     std::uint8_t advanceJailSkillSelection(std::optional<std::uint8_t> candidate, std::uint32_t draw)
     {
-        if (!ESM4::RandomDraw::validRaw(draw) || (candidate && *candidate >= 12))
+        if (!ESM4::RandomDraw::validRaw(draw) || (candidate && *candidate >= ESM4::AV::Armorer))
             throw std::invalid_argument("invalid native jail selection state or draw");
-        return static_cast<std::uint8_t>(candidate ? *candidate + draw % 10 : draw % 21);
+        // The first draw spans the skill count but is interpreted as a raw AV.
+        // Rejected values below Armorer advance by a separate decimal draw.
+        constexpr unsigned retryRange = 10;
+        return static_cast<std::uint8_t>(candidate ? *candidate + draw % retryRange : draw % ESM4::AV::SkillCount);
     }
 
     std::optional<std::uint8_t> jailSkillBaseAfterPenalty(std::uint8_t base, float current)

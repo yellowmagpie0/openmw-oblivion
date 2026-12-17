@@ -1,3 +1,5 @@
+#include <components/esm4/randomdraw.hpp>
+#include <games/oblivion/rules/actiontiming.hpp>
 #include <components/esm4/gamehours.hpp>
 #include <games/oblivion/rules/locomotiongroups.hpp>
 #include <components/esm4/weapontype.hpp>
@@ -112,7 +114,7 @@ namespace
         float retirementDuration() const
         {
             const auto frames = std::bit_cast<std::int8_t>(mBlendFrames);
-            return frames == 0 ? .1f : static_cast<float>(double(frames) / 30.);
+            return ESM4::meleeBlendSeconds(frames);
         }
 
         float rendererTime(float output) const
@@ -156,13 +158,13 @@ namespace
             if (power)
             {
                 const auto keys = counter ? ESM4::counterMeleeKeyTimes(raw) : ESM4::powerMeleeKeyTimes(raw);
-                if (keys.mMatchedCount != 3) return {};
+                if (keys.mMatchedCount != keys.mTimes.size()) return {};
                 (void)ESM4::advancePowerMeleePhase(ESM4::PowerMeleePhase::Start, 0, 0, keys.mTimes);
                 return NativeMeleePlayback{metadata->mStartTime, metadata->mStopTime, metadata->mFrequency,
                     metadata->mTimelineStart, metadata->mTimelineStop, {}, ESM4::meleeBlendFrames(raw), keys.mTimes};
             }
             const auto keys = ESM4::ordinaryMeleeKeyTimes(raw);
-            if (keys.mMatchedCount != 4)
+            if (keys.mMatchedCount != keys.mTimes.size())
                 return {};
             (void)ESM4::advanceOrdinaryMeleePhase(ESM4::OrdinaryMeleePhase::Start, 0, 0, keys.mTimes);
             return NativeMeleePlayback{metadata->mStartTime, metadata->mStopTime, metadata->mFrequency,
@@ -325,17 +327,21 @@ namespace MWMechanics
             auto* implementation = dynamic_cast<MWWorld::World*>(static_cast<MWBase::World*>(world));
             const auto* combat = implementation ? MWMechanics::combatService(*implementation) : nullptr;
             const auto* values = combat ? combat->findActorValues(key) : nullptr;
+            constexpr float invisiblePlayerAlpha = 0.25f;
+            constexpr float minChameleonAlpha = 0.25f;
+            constexpr float maxChameleonAlpha = 0.75f;
             if (values
                 && ESM4::composeActorValue(values->mValues[ESM4::AV::Invisibility], values->mOwner, values->mProcess)
                     > 0.f)
-                alpha = mController.mPtr == getPlayer() ? 0.25f : 0.f;
+                alpha = mController.mPtr == getPlayer() ? invisiblePlayerAlpha : 0.f;
             chameleon = values ? std::clamp(ESM4::composeActorValue(values->mValues[ESM4::AV::Chameleon],
-                values->mOwner, values->mProcess), 0.f, 100.f) : 0.f;
+                values->mOwner, values->mProcess), 0.f, float(ESM4::FullPercent)) : 0.f;
             if (const auto* scripts = implementation ? MWWorld::scriptHost(*implementation) : nullptr)
                 visibility = std::min(visibility, scripts->scriptedActorAlpha(key));
             if (chameleon > 0 && mController.mPtr == getPlayer())
             {
-                const float projected = alpha * std::clamp(1.f - chameleon / 100.f, 0.25f, 0.75f);
+                const float projected
+                    = alpha * std::clamp(1.f - chameleon / ESM4::FullPercent, minChameleonAlpha, maxChameleonAlpha);
                 Log(Debug::Verbose) << "M16 Chameleon visibility: magnitude=" << chameleon << " alpha=" << projected;
             }
         }
@@ -1598,7 +1604,8 @@ namespace MWMechanics
                     throw std::invalid_argument("missing native cast sequence");
                 // The cast asset uses the same start/Hit/end text-key layout.
                 const auto keys = ESM4::powerMeleeKeyTimes(nativeRawKeys(*metadata));
-                if (keys.mMatchedCount != 3) throw std::invalid_argument("native cast lacks release keys");
+                if (keys.mMatchedCount != keys.mTimes.size())
+                    throw std::invalid_argument("native cast lacks release keys");
                 ESM4::SpellCastState cast{*key, group, cost,
                     0.f, (keys.mTimes[1] - keys.mTimes[0]) / metadata->mFrequency,
                     (keys.mTimes[2] - keys.mTimes[0]) / metadata->mFrequency, false};
@@ -1794,7 +1801,8 @@ namespace MWMechanics
             if (!pending)
             {
                 const auto keys = ESM4::powerMeleeKeyTimes(nativeRawKeys(*metadata));
-                if (keys.mMatchedCount != 3) throw std::invalid_argument("creature cast lacks release keys");
+                if (keys.mMatchedCount != keys.mTimes.size())
+                    throw std::invalid_argument("creature cast lacks release keys");
                 if (!service.beginSpellCast(actor, {spell->mSpell, group, spell->mCost, 0.f,
                         (keys.mTimes[1] - keys.mTimes[0]) / metadata->mFrequency,
                         (keys.mTimes[2] - keys.mTimes[0]) / metadata->mFrequency, false}))
@@ -1879,7 +1887,8 @@ namespace MWMechanics
                 if (!metadata || metadata->mCycleType != 2 || metadata->mFrequency <= 0)
                     throw std::invalid_argument("missing native staff attack sequence");
                 const auto keys = ESM4::powerMeleeKeyTimes(nativeRawKeys(*metadata));
-                if (keys.mMatchedCount != 3) throw std::invalid_argument("native staff attack lacks release keys");
+                if (keys.mMatchedCount != keys.mTimes.size())
+                    throw std::invalid_argument("native staff attack lacks release keys");
                 ESM4::SpellCastState cast{inputs->mEnchantment, group, inputs->mAuthoredChargeCost, 0,
                     (keys.mTimes[1] - keys.mTimes[0]) / metadata->mFrequency,
                     (keys.mTimes[2] - keys.mTimes[0]) / metadata->mFrequency, false};
@@ -2046,7 +2055,8 @@ namespace MWMechanics
                 std::vector<ESM4::MeleeTextKey> textKeys;
                 for (const auto& [time, text] : metadata->mTextKeys) textKeys.push_back({time, text});
                 const auto keys = ESM4::bowAnimationKeyTimes(textKeys);
-                if (keys.mMatchedCount != 5) throw std::invalid_argument("native bowattack needs five authored phase keys");
+                if (keys.mMatchedCount != keys.mTimes.size())
+                    throw std::invalid_argument("native bowattack needs five authored phase keys");
                 ESM4::RuntimeBowState prepared;
                 prepared.mBowBase = *bowKey;
                 prepared.mAmmoBase = *ammoKey;
@@ -2086,8 +2096,10 @@ namespace MWMechanics
                 std::vector<ESM4::MeleeTextKey> textKeys;
                 for (const auto& [time, text] : metadata->mTextKeys) textKeys.push_back({time, text});
                 const auto keys = ESM4::bowAnimationKeyTimes(textKeys);
-                if (keys.mMatchedCount != 5) throw std::invalid_argument("native bow view lacks phase keys");
-                const auto phase = std::min<std::size_t>(static_cast<std::size_t>(state.mProgress.mPhase), 3);
+                if (keys.mMatchedCount != keys.mTimes.size())
+                    throw std::invalid_argument("native bow view lacks phase keys");
+                const auto phase
+                    = std::min<std::size_t>(static_cast<std::size_t>(state.mProgress.mPhase), keys.mTimes.size() - 2);
                 const float span = state.mKeyTimes[phase + 1] - state.mKeyTimes[phase];
                 const float fraction = span > 0 ? std::clamp((sequenceTime - state.mKeyTimes[phase]) / span, 0.f, 1.f) : 0;
                 const float time = keys.mTimes[phase] + fraction * (keys.mTimes[phase + 1] - keys.mTimes[phase]);
@@ -2662,11 +2674,13 @@ namespace MWMechanics
             // landing playback on an already grounded body.
             const std::optional<std::uint8_t> jumpGroup = !mController.mCurrentJump.empty()
                     && mController.mAnimation->isPlaying(mController.mCurrentJump)
-                ? std::optional<std::uint8_t>{40} : std::nullopt;
+                ? std::optional<std::uint8_t>{ESM4::MotionState::FirstJumpGroup} : std::nullopt;
             // Bridge common live motion states; this does not establish every
             // original Havok context transition (climbing, noclip, jump windup).
-            const std::uint32_t motion = world->isSwimming(mController.mPtr) ? 5
-                : world->isFlying(mController.mPtr) ? 4 : world->isOnGround(mController.mPtr) ? 0 : 2;
+            const std::uint32_t motion = world->isSwimming(mController.mPtr) ? ESM4::MotionState::Swimming
+                : world->isFlying(mController.mPtr)                          ? ESM4::MotionState::Flying
+                : world->isOnGround(mController.mPtr)                        ? ESM4::MotionState::Grounded
+                                                                             : ESM4::MotionState::Airborne;
             return ESM4::nativeAttackAirborne(jumpGroup, motion);
         };
         const bool held = mController.getAttackingOrSpell();

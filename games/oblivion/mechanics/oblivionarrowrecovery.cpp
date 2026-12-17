@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/weapontype.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/mechanics/oblivionarrowrecovery.hpp>
@@ -43,7 +44,7 @@ namespace MWWorld
             for (const auto& key : {state.mBow, state.mSurface})
                 if (ESM::FormKey::deserialize(key.serialize()) != key)
                     throw std::invalid_argument("noncanonical recovered arrow identity");
-            (void)ESM4::advanceArrowLifetime(state.mLifetime, 0, {90});
+            (void)ESM4::advanceArrowLifetime(state.mLifetime, 0, ESM4::buildArrowLifetimeSettings({}));
         }
     }
 

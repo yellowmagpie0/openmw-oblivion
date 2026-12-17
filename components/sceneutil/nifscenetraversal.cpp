@@ -1,3 +1,4 @@
+#include <components/nif/tes4collision.hpp>
 #include "nifscenetraversal.hpp"
 
 #include "skeleton.hpp"
@@ -390,7 +391,7 @@ namespace SceneUtil
                 collision = callbacks.mCollision(node, *world);
                 require(valid(), "NIF collision dispatch changed the bound hierarchy");
                 require(!collision.mPhysicalTarget
-                        || (collision.mFlags && (*collision.mFlags & 1) && !(*collision.mFlags & 0x40)),
+                        || (collision.mFlags && (*collision.mFlags & Nif::Tes4Collision::Node::Active) && !(*collision.mFlags & Nif::Tes4Collision::Node::FirstSync)),
                     "NIF collision target requires settled active flags");
             }
             else
@@ -407,7 +408,7 @@ namespace SceneUtil
                 }
             }
             auto flags = collision.mFlags;
-            const bool pending = flags && (*flags & 0x40);
+            const bool pending = flags && (*flags & Nif::Tes4Collision::Node::FirstSync);
             require(!pending || bool(callbacks.mCollision) || bool(callbacks.mFirstSynchronization),
                 "missing pending NIF first synchronization");
             NifBullet::RagdollBonePoseWriteback frame{local, *world, 0};
@@ -437,7 +438,7 @@ namespace SceneUtil
             for (const auto child : entry.mChildren)
                 children.emplace_back(osg::Matrixd(mNodes[child].mWorld.toMatrix()) * inverseWorld);
             // Retain author/controller state unless actual active bit8 writes it.
-            if (physicalTarget && (*flags & 8))
+            if (physicalTarget && (*flags & Nif::Tes4Collision::Node::WriteLocal))
             {
                 node.setRotation(frame.mLocal.mRotation);
                 node.setTranslation(frame.mLocal.mTranslation);
@@ -456,7 +457,7 @@ namespace SceneUtil
                 // Original897510 first publishes the animated node world,
                 // invokes reset/scene-to-body and clears40. It returns without
                 // an ordinary physical-to-scene read, even for active bit0.
-                const auto expected = std::uint16_t(*flags & ~0x40u);
+                const auto expected = std::uint16_t(*flags & ~Nif::Tes4Collision::Node::FirstSync);
                 callbacks.mFirstSynchronization(node, frame.mWorld, *flags);
                 require(valid(), "NIF first synchronization changed the bound hierarchy");
                 flags = callbacks.mCollisionFlags(node);

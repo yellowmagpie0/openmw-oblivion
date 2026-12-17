@@ -1,3 +1,4 @@
+#include <components/nif/tes4collision.hpp>
 #include "ragdolllimits.hpp"
 #include <components/esm4/physicsunits.hpp>
 #include "actorragdollphysics.hpp"
@@ -1102,7 +1103,7 @@ namespace NifBullet
         const auto animated = ragdollNativeBlendSceneTargetPose(animatedWorld, precision);
         const auto drive = ragdollNativeBlendTargetPose(physical, animated, hierarchyGain);
         auto scene = drive;
-        if (!(collisionFlags & 0x100))
+        if (!(collisionFlags & Nif::Tes4Collision::Node::PhysicsDrive))
             scene.mPosition = animated.mPosition;
         return {drive, ragdollBoneWorldFromNativeBlendPose(scene, precision)};
     }
@@ -2620,7 +2621,8 @@ namespace NifBullet
             {
                 // Flag0x20 without0x40 selects the distinct native World-driven
                 // scene setter; this adapter has not admitted that path.
-                require(!(update.mCollisionFlags & 0x20) || (update.mCollisionFlags & 0x40),
+                require(!(update.mCollisionFlags & Nif::Tes4Collision::Node::WorldDriven)
+                        || (update.mCollisionFlags & Nif::Tes4Collision::Node::FirstSync),
                     "unadmitted native World-driven scene synchronization");
                 physical = ragdollNativeSceneBodyTargetPose(update.mAnimatedWorld, found->mSceneOffset, precision);
                 shapePose = btTransform(btQuaternion(physical.mRotation[0], physical.mRotation[1],
@@ -2648,12 +2650,13 @@ namespace NifBullet
                 // actual Dynamic/KEY handoff. A KEY6 getter already equal to6
                 // skips that setter and preserves the flags.
                 if (selectedMotion == RagdollNativeMotion::Dynamic)
-                    flags |= 0x8;
+                    flags |= Nif::Tes4Collision::Node::WriteLocal;
                 else if (found->mMotion == RagdollNativeMotion::Dynamic)
-                    flags &= ~0x8;
+                    flags &= ~Nif::Tes4Collision::Node::WriteLocal;
             }
             else if (!hasCollision && changed)
-                flags = motion == RagdollNativeMotion::Keyframed ? flags & ~0x8 : flags | 0x8;
+                flags = motion == RagdollNativeMotion::Keyframed ? flags & ~Nif::Tes4Collision::Node::WriteLocal
+                                                                 : flags | Nif::Tes4Collision::Node::WriteLocal;
             if (hasCollision)
             {
                 collision->mState.mRequestedMotion = static_cast<std::uint32_t>(selectedMotion);
@@ -3259,7 +3262,8 @@ namespace NifBullet
             [&](const auto& value) { return value.mNode == nodeRecord; });
         require(target != mImpl->mBlendTargets.end(), "unknown native blend collision node");
         const auto& state = target->mState;
-        require(!(state.mCollisionFlags & 0x40), "unsettled native blend node first synchronization");
+        require(!(state.mCollisionFlags & Nif::Tes4Collision::Node::FirstSync),
+            "unsettled native blend node first synchronization");
         const std::array<RagdollNativeBlendUpdate, 1> updates{{{state.mBodyRecord, animatedWorld,
             state.mGains.mHierarchy, state.mGains.mVelocity, state.mCollisionFlags}}};
         auto publications = updateNativeBlendsImpl(updates, preparedFrameSeconds,

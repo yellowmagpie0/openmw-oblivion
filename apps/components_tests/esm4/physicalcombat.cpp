@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/actiontiming.hpp>
 #include <components/esm4/weapontype.hpp>
 #include <games/oblivion/rules/sequencegroup.hpp>
 #include <components/esm4/physicalsceneworld.hpp>
@@ -6546,4 +6547,20 @@ TEST(ESM4PhysicalCombat, WeaponProfilesExcludeStaffBowAndUnknownFromMelee)
             EXPECT_EQ(ESM4::WeaponType::meleeSkill(i), i < 2 ? 14 : 16);
     }
     EXPECT_FALSE(ESM4::WeaponType::melee(0xffffffffu));
+}
+
+TEST(ESM4PhysicalCombat, SignedBlendAndJumpGroupBoundaries)
+{
+    for (int raw = -128; raw <= 127; ++raw)
+    {
+        const float expected = raw == 0 ? 0.1f : static_cast<float>(double(raw) / 30.);
+        EXPECT_EQ(ESM4::meleeBlendSeconds(static_cast<std::int8_t>(raw)), expected);
+    }
+    for (unsigned group = 0; group <= 255; ++group)
+    {
+        EXPECT_EQ(ESM4::nativeAttackAirborne(group, 0), group >= 40 && group <= 42);
+        EXPECT_TRUE(ESM4::nativeAttackAirborne(group, 2));
+    }
+    EXPECT_FALSE(ESM4::nativeAttackAirborne({}, 4));
+    EXPECT_FALSE(ESM4::nativeAttackAirborne({}, 5));
 }

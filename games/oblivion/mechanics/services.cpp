@@ -176,8 +176,8 @@ namespace Oblivion
                 const auto found = std::find(ids.begin(), ids.end(), skillId);
                 if (found == ids.end())
                     throw std::invalid_argument("unknown native Player skill");
-                return MWWorld::oblivionPlayerSkillProgressRequirement(
-                    *MWBase::Environment::get().getESMStore(), player, 12 + (found - ids.begin()));
+                return MWWorld::oblivionPlayerSkillProgressRequirement(*MWBase::Environment::get().getESMStore(),
+                    player, ESM4::AV::skillId(static_cast<unsigned>(found - ids.begin())));
             },
         };
         return rules;

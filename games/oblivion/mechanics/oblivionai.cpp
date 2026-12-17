@@ -1,3 +1,5 @@
+#include <games/oblivion/rules/scriptqueries.hpp>
+#include <games/oblivion/rules/movementdefaults.hpp>
 #include <games/oblivion/rules/ailimits.hpp>
 #include <games/oblivion/rules/actorclock.hpp>
 #include <components/esm4/packagefilters.hpp>
@@ -156,6 +158,8 @@ namespace MWMechanics
         constexpr float sMaxElapsedSeconds = 5.f;
         constexpr float sFastForwardPathSeconds = 300.f;
         constexpr float sNearestNodeSearchRadius = 4096.f;
+        constexpr float sLocalNodeSearchRadius = 2048.f;
+        constexpr float sPathNodeRetentionRadius = 2048.f;
         constexpr float sDefaultNpcFindRange = 128.f;
         constexpr float sDisabledActivatorRange = 128.f;
         constexpr float sDoorArrivalRadius = 128.f;
@@ -2388,7 +2392,9 @@ namespace MWMechanics
                     return value(ESM4::nativeRuntimeCurrentAiPackage(
                         ai ? ai->mPackageType : ESM4::AIPackageType::Unknown, controller));
                 if (function == "GetCurrentAIProcedure")
-                    return value(controller ? 13.0 : ai == nullptr ? 0.0 : static_cast<double>(ai->mProcedure));
+                    return value(controller ? ESM4::ScriptQuery::CombatProcedure
+                            : ai == nullptr ? 0.0
+                                            : static_cast<double>(ai->mProcedure));
                 if (function == "GetIsCurrentPackage")
                     return value(!controller && ai != nullptr && !parameterKey.isNull() && ai->mPackage == parameterKey ? 1.0 : 0.0);
                 if (function == "GetRestrained")
@@ -2776,12 +2782,14 @@ namespace MWMechanics
                         if (!windows) return ESM4::ConditionValue::missing();
                         const auto menu = condition.mParameter1.mNumber;
                         if (menu == 0) return value(windows->isGuiMode());
-                        if (menu == 1036) return value(windows->containsMode(MWGui::GM_Race));
-                        if (menu == 1009) return value(windows->containsMode(MWGui::GM_Dialogue));
+                        if (menu == ESM4::ScriptQuery::RaceMenu)
+                            return value(windows->containsMode(MWGui::GM_Race));
+                        if (menu == ESM4::ScriptQuery::DialogueMenu)
+                            return value(windows->containsMode(MWGui::GM_Dialogue));
                         // Persuasion has no independent shared mode. Its
                         // absence is known outside GUI; an active view needs
                         // an explicit native persuasion-menu binding.
-                        if (menu == 1034 && !windows->isGuiMode()) return value(0);
+                        if (menu == ESM4::ScriptQuery::PersuasionMenu && !windows->isGuiMode()) return value(0);
                         return ESM4::ConditionValue::unsupported();
                     }
                     case ESM4::FUN_GetScriptVariable:
@@ -3246,7 +3254,7 @@ namespace MWMechanics
                     MWWorld::Game::hasBaseCombatPackage(mWorld, actorKey(subjectPtr)).value_or(false)));
             if (function == "GetCurrentAIProcedure")
                 return value(MWWorld::Game::hasBaseCombatPackage(mWorld, actorKey(subjectPtr)).value_or(false)
-                        ? 13.0 : static_cast<double>(currentAi.mProcedure));
+                        ? ESM4::ScriptQuery::CombatProcedure : static_cast<double>(currentAi.mProcedure));
             if (function == "GetIsCurrentPackage")
                 return value(!MWWorld::Game::hasBaseCombatPackage(mWorld, actorKey(subjectPtr)).value_or(false)
                     && !parameterKey.isNull() && currentAi.mPackage == parameterKey ? 1.0 : 0.0);
@@ -3970,7 +3978,7 @@ namespace MWMechanics
             if (graph == nullptr)
                 return std::nullopt;
             const auto start = service.nearestEnabledNode(graph->pathgridKey(),
-                { actorPosition.x(), actorPosition.y(), actorPosition.z() }, 2048.f);
+                { actorPosition.x(), actorPosition.y(), actorPosition.z() }, sLocalNodeSearchRadius);
             if (!start)
                 return std::nullopt;
             std::optional<ESM4::PathgridNodeKey> best;
@@ -4112,7 +4120,7 @@ namespace MWMechanics
             case ESM4::PackageLocationKind::CurrentLocation:
                 if (record.mPackageType == ESM4::AIPackageType::Sleep)
                 {
-                    const auto furniture = findObject({}, 12);
+                    const auto furniture = findObject({}, ESM4::PackageFilter::Furniture);
                     if (!furniture || !usableFurniture(*furniture))
                         return std::nullopt;
                     live.mState.mTarget = furniture->mReference;
@@ -4188,7 +4196,7 @@ namespace MWMechanics
                 }
                 if (record.mPackageType == ESM4::AIPackageType::Sleep)
                 {
-                    const auto furniture = findObject({}, 12);
+                    const auto furniture = findObject({}, ESM4::PackageFilter::Furniture);
                     if (!furniture || !usableFurniture(*furniture))
                         return std::nullopt;
                     live.mState.mTarget = furniture->mReference;
@@ -4464,7 +4472,7 @@ namespace MWMechanics
             if (destinationCell == live.mState.mCell)
             {
                 if (const auto start = service.nearestEnabledNode(graph->pathgridKey(),
-                        { actorPosition.x(), actorPosition.y(), actorPosition.z() }, 2048.f))
+                        { actorPosition.x(), actorPosition.y(), actorPosition.z() }, sLocalNodeSearchRadius))
                     reachable = service.reachableComponent(*start);
             }
             for (std::uint32_t node = 0; node < graph->nodeCount(); ++node)
@@ -4523,7 +4531,7 @@ namespace MWMechanics
                 return std::nullopt;
             const osg::Vec3f threatPosition = threat.getRefData().getPosition().asVec3();
             const auto start = service.nearestEnabledNode(graph->pathgridKey(),
-                { actorPosition.x(), actorPosition.y(), actorPosition.z() }, 2048.f);
+                { actorPosition.x(), actorPosition.y(), actorPosition.z() }, sLocalNodeSearchRadius);
             if (!start)
                 return std::nullopt;
             const std::set<ESM4::PathgridNodeKey> reachable = service.reachableComponent(*start);
@@ -4614,7 +4622,7 @@ namespace MWMechanics
         {
             case ESM4::PackageLocationKind::CurrentLocation:
                 if (record.mPackageType == ESM4::AIPackageType::Sleep)
-                    return resolveSleepFurniture(findReference(actor, {}, 12));
+                    return resolveSleepFurniture(findReference(actor, {}, ESM4::PackageFilter::Furniture));
                 return setCurrentDestination();
             case ESM4::PackageLocationKind::InCell:
                 if (location.mReferenceKey == live.mState.mCell)
@@ -4678,7 +4686,7 @@ namespace MWMechanics
                 if (targetPosition)
                     return *targetPosition;
                 if (record.mPackageType == ESM4::AIPackageType::Sleep)
-                    return resolveSleepFurniture(findReference(actor, {}, 12));
+                    return resolveSleepFurniture(findReference(actor, {}, ESM4::PackageFilter::Furniture));
                 if (record.mPackageType == ESM4::AIPackageType::Eat
                     || record.mPackageType == ESM4::AIPackageType::UseItemAt
                     || record.mPackageType == ESM4::AIPackageType::CastMagic)
@@ -5048,7 +5056,8 @@ namespace MWMechanics
                 && distanceSquared(actor.getRefData().getPosition().asVec3(), destination) <= sArrivalTolerance
                     * sArrivalTolerance);
         const auto origin = actor.getRefData().getPosition().asVec3();
-        auto start = service.nearestEnabledNode(graph->pathgridKey(), { origin.x(), origin.y(), origin.z() }, 2048.f);
+        auto start = service.nearestEnabledNode(
+            graph->pathgridKey(), { origin.x(), origin.y(), origin.z() }, sLocalNodeSearchRadius);
         if (start && sameCell && !hasContinuousRoute && !actor.getCell()->isExterior()
             && live.mState.mPackageType == ESM4::AIPackageType::Travel && MWWorld::Game::physics(mWorld)->isOnGround(actor))
         {
@@ -5083,7 +5092,7 @@ namespace MWMechanics
                             logEvent("travel-recover-position", live, "below-walkable-surface");
                             hasContinuousRoute = prepareContinuousRoute(destination, {});
                             start = service.nearestEnabledNode(
-                                graph->pathgridKey(), { ground.x(), ground.y(), ground.z() }, 2048.f);
+                                graph->pathgridKey(), { ground.x(), ground.y(), ground.z() }, sLocalNodeSearchRadius);
                             break;
                         }
                     }
@@ -5332,7 +5341,7 @@ namespace MWMechanics
         }
 
         const auto start = service.nearestEnabledNode(graph->pathgridKey(),
-            { position.x(), position.y(), position.z() }, 2048.f);
+            { position.x(), position.y(), position.z() }, sLocalNodeSearchRadius);
         const ESM4::PathgridGraph* endGraph = service.graphForCell(destinationCell);
         if (endGraph == nullptr)
         {
@@ -5595,7 +5604,7 @@ namespace MWMechanics
             current = script;
         const bool sneaking = current != nullptr && current->mPackageFlags.has(ESM4::PackageFlag::AlwaysSneak);
         const bool running = shouldRunPackage(live, current, live.mState.mLastValidPosition.asVec3());
-        const float capacity = std::max(0.f, strength * 5.f);
+        const float capacity = std::max(0.f, ESM4::Movement::carryingCapacity(strength));
         const float speed = static_cast<float>(attributes.speed);
         return running ? ESM4::playerRunSpeed(speed, encumbrance, capacity)
                        : ESM4::playerWalkSpeed(speed, encumbrance, capacity, sneaking);
@@ -6963,7 +6972,8 @@ namespace MWMechanics
         const auto* graph = paths.graphForCell(live.mState.mCell);
         if (!graph)
             return {};
-        const auto start = paths.nearestEnabledNode(graph->pathgridKey(), {origin.x(), origin.y(), origin.z()}, 2048.f);
+        const auto start = paths.nearestEnabledNode(
+            graph->pathgridKey(), { origin.x(), origin.y(), origin.z() }, sLocalNodeSearchRadius);
         if (!start)
             return {};
         const auto reachable = paths.reachableComponent(*start);
@@ -7270,7 +7280,7 @@ namespace MWMechanics
                 {
                     const ESM4::PathgridPoint point = graph->worldPoint(live.mState.mPathNode);
                     valid = distanceSquared(abstractPosition, { point.mX, point.mY, point.mZ })
-                        <= 2048.f * 2048.f;
+                        <= sPathNodeRetentionRadius * sPathNodeRetentionRadius;
                 }
                 else
                     valid = false;
@@ -10635,7 +10645,7 @@ namespace MWMechanics
             if (const ESM4::PathgridGraph* actorGraph = service.graphForCell(live.mState.mCell))
                 if (const auto start = service.nearestEnabledNode(actorGraph->pathgridKey(),
                         { actor.getRefData().getPosition().asVec3().x(), actor.getRefData().getPosition().asVec3().y(),
-                            actor.getRefData().getPosition().asVec3().z() }, 2048.f))
+                            actor.getRefData().getPosition().asVec3().z() }, sLocalNodeSearchRadius))
                     reachable = service.reachableComponent(*start);
         std::vector<std::uint32_t> candidates;
         const float radius = static_cast<float>(std::max(0, record.mLocationData.mRadius));

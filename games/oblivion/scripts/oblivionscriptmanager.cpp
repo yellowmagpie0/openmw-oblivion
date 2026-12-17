@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/scriptqueries.hpp>
 #include <games/oblivion/rules/ailimits.hpp>
 #include <games/oblivion/rules/sociallimits.hpp>
 #include <components/esm4/randomdraw.hpp>
@@ -147,7 +148,6 @@ namespace MWWorld
     {
         constexpr std::size_t maxConversationTurns = 64;
         constexpr unsigned maxScriptNesting = 64;
-        constexpr unsigned publicCombatProcedure = 13;
         constexpr int daysPerWeek = 7;
         constexpr float defaultMarkerRevealDistance = 1000.f;
 
@@ -5415,7 +5415,7 @@ namespace MWWorld
         if (name == "getcurrentaiprocedure")
         {
             if (MWWorld::Game::hasBaseCombatPackage(mWorld, objectKey()).value_or(false))
-                return std::int64_t(publicCombatProcedure);
+                return std::int64_t(ESM4::ScriptQuery::CombatProcedure);
             const Ptr actor = objectPtr();
             if (oblivionAi() != nullptr && !actor.isEmpty() && oblivionAi()->handles(actor))
                 return std::int64_t(static_cast<std::uint16_t>(oblivionAi()->currentProcedure(actor)));

@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/actiontiming.hpp>
 #include <components/esm4/randomdraw.hpp>
 #include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/physicsunits.hpp>
@@ -93,7 +94,8 @@ namespace ESM4
 
     float arrowCollisionWorldRadius()
     {
-        const auto radius = projectileWorldToHavok({0.1f, 0, 0});
+        constexpr float arrowRadiusWorldUnits = 0.1f;
+        const auto radius = projectileWorldToHavok({arrowRadiusWorldUnits, 0, 0});
         return projectileHavokToWorld(radius)[0];
     }
 
@@ -181,8 +183,9 @@ namespace ESM4
             throw std::invalid_argument("invalid native player bow hold phase");
         if (!(input.mHeld || input.mPressed) || !input.mReady || input.mCrossbow || input.mBlocked)
             return {false, false};
-        const bool attack = input.mAnimationCategory >= 4 && input.mAnimationCategory <= 7
-            && input.mAnimationCategory != 5;
+        const bool attack = input.mAnimationCategory >= AnimationCategory::FirstAttack
+            && input.mAnimationCategory <= AnimationCategory::AttackBow
+            && input.mAnimationCategory != AnimationCategory::Cast;
         return {attack && input.mInputGate == 0 && input.mPhase == BowAnimationPhase::Hold
                     && input.mLatched,
             input.mLatched};

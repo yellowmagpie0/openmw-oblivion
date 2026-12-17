@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/movementdefaults.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include "oblivionnpc.hpp"
@@ -325,7 +326,7 @@ namespace MWClass
 
     float OblivionNpc::getCapacity(const MWWorld::Ptr& ptr) const
     {
-        return getNpcStats(ptr).getAttribute(ESM::Attribute::Strength).getModified() * 5.f;
+        return ESM4::Movement::carryingCapacity(getNpcStats(ptr).getAttribute(ESM::Attribute::Strength).getModified());
     }
 
     float OblivionNpc::getArmorRating(const MWWorld::Ptr& ptr, bool) const

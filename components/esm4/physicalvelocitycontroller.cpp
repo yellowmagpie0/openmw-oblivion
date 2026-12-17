@@ -1,3 +1,4 @@
+#include <components/nif/tes4collision.hpp>
 #include "physicalvelocitycontroller.hpp"
 
 #include <cmath>
@@ -106,7 +107,7 @@ namespace ESM4
         PhysicalVelocityControllerUpdate result{controller, timeCache, std::nullopt};
         auto& next = result.mController;
         next.mFrameDelta = 0.016f; // Original A96CFC, even on early exits.
-        if (!(next.mTiming.mFlags & 8) || !hasTarget)
+        if (!(next.mTiming.mFlags & Nif::Tes4Collision::Controller::Active) || !hasTarget)
             return result;
         const auto finite = [](float value) {
             if (!std::isfinite(value))

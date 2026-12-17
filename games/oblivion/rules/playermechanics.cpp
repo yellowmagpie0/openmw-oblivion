@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/movementdefaults.hpp>
 #include <games/oblivion/rules/characterdefaults.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include "playermechanics.hpp"
@@ -118,15 +119,12 @@ ESM4::PlayerCharacterStats ESM4::buildPlayerCharacterStats(
             result.mSkills[index] += majorSkillBonus;
 
     applyBirthSign(result, birthSign);
-    constexpr float capacityPerStrength = 5.f;
-    constexpr float baseBreathSeconds = 4.f;
-    constexpr float breathSecondsPerEndurance = 0.3f;
     result.mHealth = result.mAttributes[ESM4::AV::Endurance] * 2.f;
     result.mMagicka += result.mAttributes[ESM4::AV::Intelligence] * 2.f;
     result.mFatigue = result.mAttributes[ESM4::AV::Strength] + result.mAttributes[ESM4::AV::Willpower]
         + result.mAttributes[ESM4::AV::Agility] + result.mAttributes[ESM4::AV::Endurance];
-    result.mCapacity = result.mAttributes[ESM4::AV::Strength] * capacityPerStrength;
-    result.mBreathTime = baseBreathSeconds + result.mAttributes[ESM4::AV::Endurance] * breathSecondsPerEndurance;
+    result.mCapacity = ESM4::Movement::carryingCapacity(result.mAttributes[ESM4::AV::Strength]);
+    result.mBreathTime = ESM4::Movement::breathSeconds(result.mAttributes[ESM4::AV::Endurance]);
     return result;
 }
 
@@ -141,20 +139,23 @@ float ESM4::playerWalkSpeed(float speed, float encumbrance, float capacity, bool
 {
     if (encumbrance > std::max(0.f, capacity))
         return 0.f;
-    const float base = 90.f + std::clamp(speed, 0.f, 100.f) * 0.4f;
-    return base * (1.f - 0.4f * playerEncumbranceFactor(encumbrance, capacity)) * (sneaking ? 0.6f : 1.f);
+    const float base
+        = Movement::BaseWalkSpeed + std::clamp(speed, 0.f, float(AttributeCap)) * Movement::SpeedContribution;
+    return base * (1.f - Movement::FullLoadPenalty * playerEncumbranceFactor(encumbrance, capacity))
+        * (sneaking ? Movement::SneakMultiplier : 1.f);
 }
 
 float ESM4::playerRunSpeed(float speed, float encumbrance, float capacity)
 {
-    return playerWalkSpeed(speed, encumbrance, capacity, false) * 3.f;
+    return playerWalkSpeed(speed, encumbrance, capacity, false) * Movement::RunMultiplier;
 }
 
 float ESM4::playerJumpHeight(float acrobatics, float encumbrance, float capacity)
 {
     if (encumbrance > std::max(0.f, capacity))
         return 0.f;
-    return (64.f + std::clamp(acrobatics, 0.f, 100.f)) * (1.f - 0.4f * playerEncumbranceFactor(encumbrance, capacity));
+    return (Movement::BaseJumpHeight + std::clamp(acrobatics, 0.f, float(AV::SkillCap)))
+        * (1.f - Movement::FullLoadPenalty * playerEncumbranceFactor(encumbrance, capacity));
 }
 
 float ESM4::playerJumpVelocity(float acrobatics, float encumbrance, float capacity)
@@ -163,6 +164,6 @@ float ESM4::playerJumpVelocity(float acrobatics, float encumbrance, float capaci
     return std::sqrt(2.f * Constants::GravityConst * Constants::UnitsPerMeter * height);
 }
 
-float ESM4::playerRunFatigueCost(float seconds) { return std::max(0.f, seconds) * 8.f; }
-float ESM4::playerJumpFatigueCost() { return 30.f; }
-float ESM4::playerFatigueRecovery(float seconds) { return std::max(0.f, seconds) * 10.f; }
+float ESM4::playerRunFatigueCost(float seconds) { return std::max(0.f, seconds) * Movement::RunFatiguePerSecond; }
+float ESM4::playerJumpFatigueCost() { return Movement::JumpFatigue; }
+float ESM4::playerFatigueRecovery(float seconds) { return std::max(0.f, seconds) * Movement::FatigueRecoveryPerSecond; }

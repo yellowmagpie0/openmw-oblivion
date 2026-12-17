@@ -1,3 +1,5 @@
+#include <components/esm4/effectprofiles.hpp>
+#include <games/oblivion/rules/actiontiming.hpp>
 #include <components/esm4/weapontype.hpp>
 #include <games/oblivion/rules/armorslots.hpp>
 #include <games/oblivion/rules/processcodes.hpp>
@@ -105,7 +107,7 @@ namespace MWMechanics
         const auto blend = std::bit_cast<std::int8_t>(frames);
         // Reviewed original General INI defaults. Custom original INI import
         // is separate: fAnimationDefaultBlend=.1 and fAnimationMult=1.
-        const float retirement = blend == 0 ? .1f : static_cast<float>(double(blend) / 30.);
+        const float retirement = ESM4::meleeBlendSeconds(blend);
         OblivionMeleeSequenceMetadata result{group, source->mFrequency,
             source->mStartTime, source->mStopTime, source->mTimelineStart, source->mTimelineStop, {}, retirement};
         result.mBlendFrames = frames;
@@ -844,7 +846,7 @@ namespace MWMechanics
         // even when the same contact still wears body armor.
         const int trainedArmor = !contact->isEmpty() && *contact == playerContact && !result.mHitSounds
                 && hitArmorClass >= 0
-            ? (hitArmorClass == 1 ? 18 : 27) : -1;
+            ? (hitArmorClass == 1 ? int(ESM4::AV::HeavyArmor) : int(ESM4::AV::LightArmor)) : -1;
         deltas.mVictimHealth = -result.mDamage.mHealth;
         if (!contact->isEmpty() && (*contact == world.getPlayerPtr() || contact->getType() == ESM::REC_NPC_4
                 || contact->getType() == ESM::REC_CREA4)
@@ -1153,7 +1155,7 @@ namespace MWMechanics
                     if (applied.mEffectIndex != expected.mEffectIndex || applied.mCode != expected.mCode
                         || applied.mActorValue != expected.mValues.mActorValue
                         || applied.mInitialMagnitude != expected.mValues.mMagnitude) return true;
-                    const float signedMagnitude = expected.mFlags & 4
+                    const float signedMagnitude = expected.mFlags & ESM4::EffectProfile::Detrimental
                         ? -expected.mValues.mMagnitude : expected.mValues.mMagnitude;
                     if (!ESM4::valueModifierRequiresCurrent(static_cast<std::uint8_t>(applied.mActorValue),
                             applied.mCode, signedMagnitude) && applied.mStoredMagnitude != signedMagnitude)
@@ -1509,7 +1511,7 @@ namespace MWMechanics
         // and Fatigue stay unchanged; base HTH mastery (Creature Combat group)
         // at Journeyman also bypasses the earlier full-immunity branch.
         const float multiplier = creature ? 1.f
-            : contactPowerMultiplier(world, *service, attacker, 17, kind, settings);
+            : contactPowerMultiplier(world, *service, attacker, ESM4::AV::HandToHand, kind, settings);
         // Native5FF46C stores Health and Fatigue separately after the complete
         // hand calculation, including knocked-state Fatigue suppression.
         const auto sneak = contactSneakAttack(*nativeWorld, *service, attacker, victim, sneaking, -1, settings);
@@ -1540,6 +1542,7 @@ namespace MWMechanics
                 return std::nullopt;
             wear = std::move(*prepared);
         }
+        constexpr std::uint8_t unavailableSkill = std::numeric_limits<std::uint8_t>::max();
         return OblivionUnarmedContactDamage{damage.mHealth, damage.mFatigue, block->mDebit, block->mFraction,
             incoming.mHealth, std::move(wear.mConditions), wear.mRandom,
             block->mAccepted, block->mWeaponBlockSound, block->mSounds, wear.mHitArmorClass,
@@ -1547,7 +1550,7 @@ namespace MWMechanics
             // Creature natural damage bypasses native5FF423; its later cached
             // skill query is not established. 255 marks this field unavailable.
             {block->mRemaining, damage.mFatigue, incoming.mHealth, block->mFraction,
-                static_cast<std::uint8_t>(creature ? 255 : 17),
+                creature ? unavailableSkill : static_cast<std::uint8_t>(ESM4::AV::HandToHand),
                 block->mRemaining > 0 || incoming.mFatigue > 0, block->mActiveBlock, block->mBareHandBlock, false}};
     }
 

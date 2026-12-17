@@ -202,6 +202,13 @@ namespace MWWorld
         }
     }
 
+    namespace
+    {
+        // Food uses a fixed one-second dose for these two effects. Keep save admission and ingestion together.
+        constexpr ESM4::IngredientFatigueProfile enduranceFood{ 5.f, 1.f };
+        constexpr ESM4::IngredientFatigueProfile drainHealthFood{ -5.f, 1.f };
+    }
+
     bool consumeOblivionIngredient(MWBase::World& world, const Ptr& item, const Ptr& actor)
     {
         auto* native = dynamic_cast<World*>(&world);
@@ -220,8 +227,8 @@ namespace MWWorld
         const bool healthDrain = ingredient && supportsDrainHealthFood(store, *ingredient);
         const auto healthRestoration = ingredient
             ? resolveOblivionIngredientHealthRestoration(store, *ingredient) : std::nullopt;
-        auto profile = attributeRestoration ? std::optional<ESM4::IngredientFatigueProfile>{{5.f, 1.f}}
-            : healthDrain ? std::optional<ESM4::IngredientFatigueProfile>{{-5.f, 1.f}}
+        auto profile = attributeRestoration ? std::optional{enduranceFood}
+            : healthDrain ? std::optional{drainHealthFood}
             : healthRestoration ? healthRestoration
             : ingredient ? resolveOblivionIngredientFatigue(store, *ingredient) : std::nullopt;
         if (!profile) return false;
@@ -243,9 +250,10 @@ namespace MWWorld
         const auto* life = combat->findActorLife(ESM::FormKey::dynamic("player", 1));
         if (!key || !before || !life || life->mPhase != ESM4::ActorLifePhase::Alive) return false;
         auto candidate = *before;
-        candidate.mIngredientRestoration.push_back(
-            {*key, 0.f, profile->mMagnitude, profile->mDuration,
-                std::uint8_t(attributeRestoration ? 5 : healthDrain || healthRestoration ? 8 : 10)});
+        candidate.mIngredientRestoration.push_back({ *key, 0.f, profile->mMagnitude, profile->mDuration,
+            attributeRestoration                   ? ESM4::AV::Endurance
+                : healthDrain || healthRestoration ? ESM4::AV::Health
+                                                   : ESM4::AV::Fatigue });
         if (healthDrain)
             candidate.mValues[ESM4::AV::Health] = ESM4::changeActorValueModifier(candidate.mValues[ESM4::AV::Health], candidate.mOwner, ESM4::AV::Health,
                 ESM4::ActorValueModifier::Maximum, profile->mMagnitude);
@@ -279,11 +287,11 @@ namespace MWWorld
             {
                 const auto* ingredient = store.get<ESM4::Ingredient>().search(effect.mIngredient);
                 const auto profile = ingredient && effect.mActorValue == ESM4::AV::Health && supportsDrainHealthFood(store, *ingredient)
-                    ? std::optional<ESM4::IngredientFatigueProfile>{{-5.f, 1.f}}
+                    ? std::optional{drainHealthFood}
                     : ingredient && effect.mActorValue == ESM4::AV::Health
                         ? resolveOblivionIngredientHealthRestoration(store, *ingredient)
                     : ingredient && effect.mActorValue == ESM4::AV::Endurance && supportsEnduranceFood(store, *ingredient)
-                        ? std::optional<ESM4::IngredientFatigueProfile>{{5.f, 1.f}}
+                        ? std::optional{enduranceFood}
                     : ingredient && effect.mActorValue == ESM4::AV::Fatigue ? resolveOblivionIngredientFatigue(store, *ingredient)
                     : std::nullopt;
                 const ESM4::IngredientFatigueProfile dose{effect.mMagnitude, effect.mDuration};
@@ -425,8 +433,8 @@ namespace MWWorld
         };
         const float previous = values.mBuoyancy ? values.mBuoyancy->mMagnitude : 0.f;
         const float weight = MWWorld::Game::getPlayerInventoryWeight(world);
-        const float feather = -ESM4::clampValueModifierDelta(11, ESM::fourCC("FTHR"), -profile->mFeather * power,
-            weight);
+        const float feather = -ESM4::clampValueModifierDelta(
+            ESM4::AV::Encumbrance, ESM::fourCC("FTHR"), -profile->mFeather * power, weight);
         change(ESM4::AV::Magicka, ESM4::ActorValueModifier::Damage, -cast->mCost);
         change(ESM4::AV::Encumbrance, ESM4::ActorValueModifier::Maximum, previous - feather);
         if (!values.mBuoyancy)

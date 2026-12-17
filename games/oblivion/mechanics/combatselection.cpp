@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/sociallimits.hpp>
 #include <components/esm4/weapontype.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
@@ -65,6 +66,8 @@ namespace MWMechanics
 {
     namespace
     {
+        constexpr float facingToleranceDegrees = 15.f;
+        constexpr float sightDistance = 1600.f;
         bool followsPlayer(const OblivionAiService& ai, ESM::FormKey actor, const ESM::FormKey& player)
         {
             std::set<ESM::FormKey> visited;
@@ -108,7 +111,7 @@ namespace MWMechanics
             MWWorld::Ptr bow = current == inventory.end() ? MWWorld::Ptr{} : *current;
             if (bow.isEmpty())
             {
-                if (npc && !selectUsablePhysicalWeapon(world, actor, {}, 3).isEmpty())
+                if (npc && !selectUsablePhysicalWeapon(world, actor, {}, ESM4::WeaponType::BluntTwoHand).isEmpty())
                     return false;
                 for (auto item = inventory.begin(); item != inventory.end(); ++item)
                     if (const auto* candidate = bowDefinition(*item);
@@ -181,7 +184,7 @@ namespace MWMechanics
             if (actor.getType() != ESM::REC_NPC_4 && !weaponCreature) return;
             auto& inventory = actor.getClass().getInventoryStore(actor);
             if (inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight) != inventory.end()) return;
-            const auto selected = selectUsablePhysicalWeapon(world, actor, {}, 3);
+            const auto selected = selectUsablePhysicalWeapon(world, actor, {}, ESM4::WeaponType::BluntTwoHand);
             if (selected.isEmpty()) return;
             const auto key = actor.getCellRef().getFormKey();
             auto* mechanics = MWBase::Environment::get().getMechanicsManagerOrNull();
@@ -195,7 +198,7 @@ namespace MWMechanics
             const auto found = std::find(inventory.begin(), inventory.end(), selected);
             if (found == inventory.end()
                 || inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight) != inventory.end()
-                || selectUsablePhysicalWeapon(world, actor, {}, 3) != selected)
+                || selectUsablePhysicalWeapon(world, actor, {}, ESM4::WeaponType::BluntTwoHand) != selected)
                 return;
             inventory.equip(MWWorld::InventoryStore::Slot_CarriedRight, found);
             Log(Debug::Info) << "M15 combat melee weapon equipped: actor=" << key.serialize()
@@ -361,7 +364,8 @@ namespace MWMechanics
                     continue;
                 if (*score <= 0
                     && (!defendingFriend || combat->getNonPlayerIntegerValue(actor, ESM4::AV::Aggression) <= 0
-                        || MWWorld::Game::getDisposition(*nativeWorld, key, targetKey).value_or(100) >= *defendingFriend))
+                        || MWWorld::Game::getDisposition(*nativeWorld, key, targetKey).value_or(ESM4::MaxDisposition)
+                            >= *defendingFriend))
                     continue;
             }
             selected = target;
@@ -535,8 +539,9 @@ namespace MWMechanics
                     combat->clearMeleeAiIntent(key);
                     const auto delta = target.getRefData().getPosition().asVec3()
                         - actor.getRefData().getPosition().asVec3();
-                    const bool facing = zTurn(actor, std::atan2(delta.x(), delta.y()), osg::DegreesToRadians(15.f));
-                    const bool visible = delta.length2() < 1600.f * 1600.f && world.getLOS(actor, target);
+                    const bool facing
+                        = zTurn(actor, std::atan2(delta.x(), delta.y()), osg::DegreesToRadians(facingToleranceDegrees));
+                    const bool visible = delta.length2() < sightDistance * sightDistance && world.getLOS(actor, target);
                     if (visible || combat->findSpellCast(key)) ai->clearCombatRoute(actor);
                     else ai->approachCombatTarget(actor, target, duration);
                     stats.setAttackingOrSpell(visible && facing && style.mAttackChance != 0
@@ -602,7 +607,7 @@ namespace MWMechanics
         {
             const auto delta = target.getRefData().getPosition().asVec3()
                 - actor.getRefData().getPosition().asVec3();
-            facing = zTurn(actor, std::atan2(delta.x(), delta.y()), osg::DegreesToRadians(15.f));
+            facing = zTurn(actor, std::atan2(delta.x(), delta.y()), osg::DegreesToRadians(facingToleranceDegrees));
         }
         if (!stationary && !reachable)
             ai->approachCombatTarget(actor, target, duration);

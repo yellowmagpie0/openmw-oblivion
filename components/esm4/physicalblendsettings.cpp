@@ -1,3 +1,4 @@
+#include <components/nif/tes4collision.hpp>
 #include "physicalblendsettings.hpp"
 
 #include <algorithm>
@@ -268,7 +269,7 @@ namespace ESM4
         PhysicalBlendCollisionState loaded, bool hasResolvedBody, std::uint32_t packedFilter,
         const PhysicalBlendGainTable& resolvedGains)
     {
-        const auto index = hasResolvedBody ? (packedFilter >> 8) & 31u : 0u;
+        const auto index = hasResolvedBody ? Nif::Tes4Collision::Filter::bone(packedFilter) : 0u;
         const auto gains = resolvedGains[index];
         validate(gains.mHierarchy);
         validate(gains.mVelocity);
@@ -472,7 +473,7 @@ namespace ESM4
     {
         PhysicalBlendControllerUpdate result{controller, timeCache, targetGains, false};
         auto& next = result.mController;
-        if (!hasTarget || !(next.mTiming.mFlags & 8) || next.mKeys.empty())
+        if (!hasTarget || !(next.mTiming.mFlags & Nif::Tes4Collision::Controller::Active) || next.mKeys.empty())
             return result;
         validate(inputTime);
         if (!targetGains)
@@ -493,23 +494,27 @@ namespace ESM4
                 next.mCachedGains = *targetGains;
             result.mTargetGains = evaluated.mGains;
         }
-        if (keyTime == next.mTiming.mStopKey && (next.mTiming.mFlags & 6) == 4)
+        if (keyTime == next.mTiming.mStopKey
+            && (next.mTiming.mFlags & Nif::Tes4Collision::Controller::CycleMask)
+                == Nif::Tes4Collision::Controller::Clamp)
         {
             // Reset precedes restoration in Original8AAD60. Retain the cached
             // segment cursor even when its key array becomes empty.
-            if (next.mTiming.mFlags & 0x40)
+            if (next.mTiming.mFlags & Nif::Tes4Collision::Controller::ClearKeys)
             {
                 next.mKeys.clear();
                 next.mCachedGains = {-1.f, -1.f};
                 next.mSetupState = 0;
             }
-            result.mRemoveVelocityController = (next.mTiming.mFlags & 0x80) && hasVelocityController;
-            if ((next.mTiming.mFlags & 0x100) && next.mCachedGains.mHierarchy >= 0.f)
+            result.mRemoveVelocityController
+                = (next.mTiming.mFlags & Nif::Tes4Collision::Controller::RemoveVelocity) && hasVelocityController;
+            if ((next.mTiming.mFlags & Nif::Tes4Collision::Controller::RestoreGains)
+                && next.mCachedGains.mHierarchy >= 0.f)
             {
                 result.mTargetGains = next.mCachedGains;
                 next.mCachedGains = {-1.f, -1.f};
             }
-            next.mTiming.mFlags &= 0xfff7u;
+            next.mTiming.mFlags &= ~Nif::Tes4Collision::Controller::Active;
             constexpr float sentinel = -std::numeric_limits<float>::max();
             next.mClock.mPreviousTime = sentinel;
             if (next.mTiming.mFlags & 1)
@@ -521,7 +526,7 @@ namespace ESM4
     float physicalBlendDurationForFilter(
         const PhysicalBlendDurationTables& tables, std::uint32_t filter, bool getUp)
     {
-        const auto index = (filter >> 8) & 31u;
+        const auto index = Nif::Tes4Collision::Filter::bone(filter);
         const float duration = getUp ? tables.mGetUp[index] : tables.mKnockdown[index];
         validate(duration);
         return duration;

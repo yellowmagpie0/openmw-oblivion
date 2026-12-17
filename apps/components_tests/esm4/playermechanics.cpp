@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/movementdefaults.hpp>
 #include <games/oblivion/world/classprojection.hpp>
 #include <components/esm4/effectprofiles.hpp>
 #include <gtest/gtest.h>
@@ -206,4 +207,15 @@ TEST(ESM4PlayerMechanics, ItemProfilesIgnorePaddingOnly)
     EXPECT_EQ(ESM4::EffectProfile::itemFlags(0xabcdef01u), ESM4::EffectProfile::ManualValue);
     EXPECT_EQ(ESM4::EffectProfile::itemFlags(0xffff0003u), ESM4::EffectProfile::ManualFood);
     EXPECT_NE(ESM4::EffectProfile::itemFlags(0x83u), ESM4::EffectProfile::ManualFood);
+}
+
+TEST(ESM4Movement, StrengthEnduranceAndLoadUseSeparateScales)
+{
+    EXPECT_FLOAT_EQ(ESM4::Movement::carryingCapacity(40.f), 200.f);
+    EXPECT_FLOAT_EQ(ESM4::Movement::breathSeconds(40.f), 16.f);
+    EXPECT_FLOAT_EQ(ESM4::Movement::breathSeconds(0.f), 4.f);
+    EXPECT_FLOAT_EQ(ESM4::playerRunSpeed(150.f, 200.f, 200.f), 234.f);
+    EXPECT_FLOAT_EQ(ESM4::playerJumpHeight(101.f, 100.f, 200.f), 131.2f);
+    EXPECT_FLOAT_EQ(ESM4::playerRunFatigueCost(-1.f), 0.f);
+    EXPECT_FLOAT_EQ(ESM4::playerFatigueRecovery(2.5f), 25.f);
 }

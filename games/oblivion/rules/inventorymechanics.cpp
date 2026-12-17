@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/sociallimits.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/randomdraw.hpp>
 #include <games/oblivion/rules/inventorylimits.hpp>
@@ -289,7 +290,9 @@ namespace ESM4
 
     float effectiveBarterSkill(const BarterActor& actor, const BarterParameters& parameters)
     {
-        return std::clamp(actor.mMercantile + parameters.mActorLuckSkillMult * (actor.mLuck - 50.f), 0.f, 100.f);
+        constexpr float neutralLuck = 50.f;
+        return std::clamp(
+            actor.mMercantile + parameters.mActorLuckSkillMult * (actor.mLuck - neutralLuck), 0.f, float(AV::SkillCap));
     }
 
     std::int32_t barterOffer(std::int32_t baseValue, bool playerBuys, const BarterActor& player,
@@ -299,10 +302,13 @@ namespace ESM4
             return 0;
         const float playerSkill = effectiveBarterSkill(player, parameters);
         const float merchantSkill = effectiveBarterSkill(merchant, parameters);
-        const float dispositionFactor = (std::clamp(disposition, 0.f, 100.f) - 50.f) / 100.f;
+        constexpr float neutralDisposition = MaxDisposition / 2.f;
+        constexpr float dispositionWeight = 0.2f;
+        const float dispositionFactor
+            = (std::clamp(disposition, 0.f, float(MaxDisposition)) - neutralDisposition) / MaxDisposition;
         float multiplier = playerBuys ? parameters.mBuyBase + parameters.mBuyMult * (playerSkill - merchantSkill)
                                       : parameters.mSellBase + parameters.mSellMult * (playerSkill - merchantSkill);
-        multiplier += playerBuys ? -dispositionFactor * 0.2f : dispositionFactor * 0.2f;
+        multiplier += playerBuys ? -dispositionFactor * dispositionWeight : dispositionFactor * dispositionWeight;
         const float raw = baseValue * std::max(playerBuys ? 1.f : 0.f, multiplier);
         return std::max(1, static_cast<std::int32_t>(std::lround(raw)));
     }
@@ -310,12 +316,17 @@ namespace ESM4
     float barterAcceptance(const BarterActor& player, const BarterActor& merchant, float disposition,
         float sliderPosition, const BarterParameters& parameters)
     {
+        constexpr float haggleThreshold = 10.f;
+        constexpr float pointsPerStep = 4.f;
+        constexpr float skillDivisor = 10.f;
+        constexpr float maxSliderPosition = 40.f;
         const float dispositionTerm = parameters.mHaggleDispositionMult
-            * std::floor(parameters.mActorLuckSkillMult * (std::clamp(disposition, 0.f, 100.f) - 10.f) / 4.f);
-        const float skillTerm = 100.f + effectiveBarterSkill(player, parameters)
+            * std::floor(parameters.mActorLuckSkillMult
+                * (std::clamp(disposition, 0.f, float(MaxDisposition)) - haggleThreshold) / pointsPerStep);
+        const float skillTerm = float(AV::SkillCap) + effectiveBarterSkill(player, parameters)
             - effectiveBarterSkill(merchant, parameters);
-        return dispositionTerm + skillTerm / 10.f
-            - std::clamp(sliderPosition, 0.f, 40.f) * parameters.mHaggleBase;
+        return dispositionTerm + skillTerm / skillDivisor
+            - std::clamp(sliderPosition, 0.f, maxSliderPosition) * parameters.mHaggleBase;
     }
 
     std::int32_t repairCost(

@@ -257,7 +257,8 @@ namespace MWWorld
                     removed = true;
                     break;
                 }
-                const float step = std::min(remaining, 1.f / 60);
+                constexpr float maxArrowStepSeconds = 1.f / 60;
+                const float step = std::min(remaining, maxArrowStepSeconds);
                 const auto next = ESM4::advanceArrowProjectile(it->second, step, gravity);
                 const osg::Vec3f from(it->second.mPosition[0], it->second.mPosition[1], it->second.mPosition[2]);
                 const osg::Vec3f to(next.mPosition[0], next.mPosition[1], next.mPosition[2]);

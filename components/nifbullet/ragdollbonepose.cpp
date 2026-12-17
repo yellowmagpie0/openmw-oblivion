@@ -1,3 +1,4 @@
+#include <components/nif/tes4collision.hpp>
 #include "ragdollbonepose.hpp"
 
 #include <components/nif/nativetransform.hpp>
@@ -102,7 +103,7 @@ namespace NifBullet
         const auto world = parentWorld ? composeRagdollBonePose(*parentWorld, previousLocal, precision) : previousLocal;
         // Original897510 consumes pending0x40 separately at admission. Its
         // ordinary dispatch tests bit0 before deriving a physical scene pose.
-        if (!(settledCollisionFlags & 1))
+        if (!(settledCollisionFlags & Nif::Tes4Collision::Node::Active))
             return {previousLocal, world, 0};
         return ragdollBonePoseWriteback(previousLocal, world, desiredWorld,
             parentWorld, settledCollisionFlags, false, precision);
@@ -126,7 +127,7 @@ namespace NifBullet
         validate(previousWorld);
         validate(desiredWorld);
         RagdollBonePoseWriteback result{ previousLocal, previousWorld, 0 };
-        if (collisionFlags & 0x8)
+        if (collisionFlags & Nif::Tes4Collision::Node::WriteLocal)
         {
             if (parentWorld)
             {

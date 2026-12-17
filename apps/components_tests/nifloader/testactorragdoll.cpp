@@ -1,3 +1,4 @@
+#include <components/nif/tes4collision.hpp>
 #include "../nif/node.hpp"
 
 #include <components/nif/physics.hpp>
@@ -1609,4 +1610,30 @@ namespace
         mNodes[2]->mController = Nif::NiTimeControllerPtr(&controller);
         EXPECT_THROW(NifBullet::loadActorRagdollGetUpPlan(mFile, 0), std::runtime_error);
     }
+}
+
+TEST(ActorRagdollCollisionFilter, PackedLayerAndBoneIgnoreUnrelatedBits)
+{
+    for (std::uint32_t low = 0; low < 65536; ++low)
+    {
+        for (const auto group : { 0u, 0x12340000u, 0xffff0000u })
+        {
+            EXPECT_EQ(Nif::Tes4Layer::index(low | group), low % 64);
+            EXPECT_EQ(Nif::Tes4Collision::Filter::bone(low | group), low / 256 % 32);
+        }
+    }
+}
+
+TEST(ActorRagdollCollisionFilter, AllBonePairsUseTheBodyMaskOnlyWithinOneGroup)
+{
+    const auto& filter = NifBullet::InitialRagdollCollisionFilter;
+    for (unsigned i = 0; i < 32; ++i)
+        for (unsigned j = 0; j < 32; ++j)
+        {
+            const auto first = 0x10008u | i << 8;
+            const auto second = 0x10008u | j << 8;
+            EXPECT_EQ(filter.enabled(first, second), bool(filter.mBoneMasks[i] & (1u << j)));
+            EXPECT_EQ(filter.enabled(first, second + 0x10000u), bool(filter.mLayerMasks[8] & (1u << 8)));
+            EXPECT_FALSE(filter.enabled(first | 0x4000u, second));
+        }
 }

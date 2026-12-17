@@ -1,3 +1,4 @@
+#include <components/esm4/randomdraw.hpp>
 #include <games/oblivion/state/weatherrestore.hpp>
 #include "climate.hpp"
 
@@ -326,12 +327,13 @@ namespace MWWorld
                     if (found == weatherIndices.end() || total <= 0)
                         continue;
                     last = found->second;
-                    const int chance = std::clamp(value.mChance * 100 / total, 0, 100 - assigned);
+                    const int chance
+                        = std::clamp(value.mChance * ESM4::FullPercent / total, 0, ESM4::FullPercent - assigned);
                     chances[last] = static_cast<std::uint8_t>(chance);
                     assigned += chance;
                 }
-                if (assigned < 100 && !chances.empty())
-                    chances[last] = static_cast<std::uint8_t>(chances[last] + 100 - assigned);
+                if (assigned < ESM4::FullPercent && !chances.empty())
+                    chances[last] = static_cast<std::uint8_t>(chances[last] + ESM4::FullPercent - assigned);
                 regions.emplace(ESM::RefId(climate.mId), RegionWeather(std::move(chances)));
             }
             return regions;

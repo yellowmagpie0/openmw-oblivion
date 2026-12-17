@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/movementdefaults.hpp>
 #include <games/oblivion/rules/sociallimits.hpp>
 #include <games/oblivion/world/game.hpp>
 #include "esm4interactive.hpp"
@@ -356,7 +357,8 @@ namespace MWClass
 
     float ESM4Creature::getCapacity(const MWWorld::Ptr& ptr) const
     {
-        return getCreatureStats(ptr).getAttribute(ESM::Attribute::Strength).getModified() * 5.f;
+        return ESM4::Movement::carryingCapacity(
+            getCreatureStats(ptr).getAttribute(ESM::Attribute::Strength).getModified());
     }
 
     float ESM4Creature::getArmorRating(const MWWorld::Ptr& ptr, bool) const
@@ -403,7 +405,7 @@ namespace MWClass
         const MWMechanics::CreatureStats& stats = getCreatureStats(ptr);
         if (stats.isParalyzed() || stats.getKnockedDown() || stats.isDead())
             return 0.f;
-        return ESM4::playerJumpVelocity(50.f, getEncumbrance(ptr), getCapacity(ptr));
+        return ESM4::playerJumpVelocity(ESM4::Movement::CreatureJumpAcrobatics, getEncumbrance(ptr), getCapacity(ptr));
     }
 
     float ESM4Creature::getWalkSpeed(const MWWorld::Ptr& ptr) const

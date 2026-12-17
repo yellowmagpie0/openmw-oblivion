@@ -1,3 +1,4 @@
+#include <components/nif/tes4collision.hpp>
 #include "physicalblenddispatch.hpp"
 
 #include <cmath>
@@ -10,10 +11,13 @@ namespace ESM4
     {
         if (rawUpdateSelector == 3)
             return {PhysicalBlendNodeRoute::Skip, 0};
-        if (collisionFlags & 0x40)
-            return rawUpdateSelector == 2 ? PhysicalBlendNodeDispatch{PhysicalBlendNodeRoute::Skip, 0}
-                : PhysicalBlendNodeDispatch{PhysicalBlendNodeRoute::FirstSynchronization, 0x40};
-        return {collisionFlags & 1 ? PhysicalBlendNodeRoute::Blend : PhysicalBlendNodeRoute::Skip, 0};
+        if (collisionFlags & Nif::Tes4Collision::Node::FirstSync)
+            return rawUpdateSelector == 2 ? PhysicalBlendNodeDispatch{ PhysicalBlendNodeRoute::Skip, 0 }
+                                          : PhysicalBlendNodeDispatch{ PhysicalBlendNodeRoute::FirstSynchronization,
+                                                Nif::Tes4Collision::Node::FirstSync };
+        return { collisionFlags & Nif::Tes4Collision::Node::Active ? PhysicalBlendNodeRoute::Blend
+                                                                   : PhysicalBlendNodeRoute::Skip,
+            0 };
     }
 
     PhysicalBlendDriveParameters resolvePhysicalBlendDriveParameters(
@@ -27,7 +31,7 @@ namespace ESM4
             ? 1.f : static_cast<float>(1.0 / double(preparedFrameSeconds));
         if (!std::isfinite(inverse) || inverse <= 0.f)
             throw std::invalid_argument("Nonrepresentable native physical drive inverse time");
-        return {inverse, (collisionFlags & 0x100) ? 1.f : velocityGain};
+        return {inverse, (collisionFlags & Nif::Tes4Collision::Node::PhysicsDrive) ? 1.f : velocityGain};
     }
 
     std::optional<PhysicalBlendDispatch> resolvePhysicalBlendDispatch(
@@ -39,7 +43,7 @@ namespace ESM4
         {
             if (rawUpdateSelector == 1)
                 return std::nullopt;
-            const auto route = velocityGain == 0.f || (collisionFlags & 0x100)
+            const auto route = velocityGain == 0.f || (collisionFlags & Nif::Tes4Collision::Node::PhysicsDrive)
                 ? PhysicalBlendRoute::PhysicsToScene : PhysicalBlendRoute::PoseAndVelocity;
             return PhysicalBlendDispatch{PhysicalBlendMotion::Dynamic, route};
         }

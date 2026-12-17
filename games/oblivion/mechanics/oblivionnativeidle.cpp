@@ -1,3 +1,4 @@
+#include <components/esm4/animationlimits.hpp>
 #include <games/oblivion/mechanics/oblivionnativeidle.hpp>
 
 #include <apps/openmw/mwworld/esmstore.hpp>
@@ -52,7 +53,7 @@ namespace MWWorld
             const auto* record = records.searchStatic(metadata.mKey);
             if (!event.mIsTES4 || !history || revision >= history->size() || (*history)[revision] != metadata
                 || !record || record->mId != event.mRegistration.mId
-                || metadata.mDeleted || (event.mRegistration.mFlags & (ESM4::Rec_Deleted | 0x4000)))
+                || metadata.mDeleted || (event.mRegistration.mFlags & (ESM4::Rec_Deleted | ESM4::IdleSpecialOverride)))
                 throw std::invalid_argument("native idle registry load event disagrees with content provenance");
             events.push_back(event.mRegistration);
         }

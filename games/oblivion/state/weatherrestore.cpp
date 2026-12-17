@@ -1,3 +1,4 @@
+#include <components/esm4/randomdraw.hpp>
 #include "weatherrestore.hpp"
 
 #include <components/esm3/esmreader.hpp>
@@ -161,9 +162,9 @@ namespace MWWorld
             std::set<int64_t> selections;
             for (std::size_t i = 0; i < saved.mChances.size(); ++i)
             {
-                if (!state.mWeatherIdentities && sum >= 100)
+                if (!state.mWeatherIdentities && sum >= ESM4::FullPercent)
                     break;
-                const bool reachable = saved.mChances[i] != 0 && sum < 100;
+                const bool reachable = saved.mChances[i] != 0 && sum < ESM4::FullPercent;
                 if (state.mWeatherIdentities)
                 {
                     const auto old = saved.mSelectionOrder.empty() ? static_cast<int64_t>(i) : saved.mSelectionOrder[i];
@@ -184,12 +185,12 @@ namespace MWWorld
                 }
                 else if (reachable && i >= weatherCount)
                     throw std::runtime_error("Saved game regional weather can select an unavailable weather");
-                if (sum < 100)
+                if (sum < ESM4::FullPercent)
                     sum += saved.mChances[i];
             }
             if (state.mWeatherIdentities)
             {
-                if (sum < 100)
+                if (sum < ESM4::FullPercent)
                     saved.mFallbackWeather = remap(saved.mFallbackWeather, false);
                 else
                     saved.mFallbackWeather = 0;

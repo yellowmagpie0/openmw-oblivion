@@ -1,3 +1,4 @@
+#include <components/nif/tes4collision.hpp>
 #include "physicalregistration.hpp"
 
 #include <bit>
@@ -38,12 +39,12 @@ namespace ESM4
             if (oldCounter != 0) return result;
             if (context.mRawMode != 3)
             {
-                if (state.mCollisionFlags & 0x40)
+                if (state.mCollisionFlags & Nif::Tes4Collision::Node::FirstSync)
                 {
                     if (context.mRawMode != 2)
                     {
                         result.mSceneOperation = PhysicalBlendCounterSceneOperation::DirectSync;
-                        result.mState.mCollisionFlags &= ~std::uint16_t(0x40);
+                        result.mState.mCollisionFlags &= ~Nif::Tes4Collision::Node::FirstSync;
                     }
                 }
                 else if (state.mCollisionFlags & 1)
@@ -56,7 +57,8 @@ namespace ESM4
             result.mState.mCounter = 0;
         }
         result.mRequestNormalBodyRegistration = context.mHasBodyWrapper && context.mHasNativeBody
-            && (context.mPackedFilter & 0x3f) == 8 && context.mHasRememberedWorldOwner;
+            && Nif::Tes4Layer::index(context.mPackedFilter) == Nif::Tes4Collision::Filter::BodyLayer
+            && context.mHasRememberedWorldOwner;
         return result;
     }
 
@@ -152,8 +154,9 @@ namespace ESM4
                 if (constraint.mRegistered) continue;
                 auto& b = staged.mBodies[constraint.mBodyB];
                 if (!b.mRegistered)
-                    b.mPackedFilter = (staged.mBodies[constraint.mBodyA].mPackedFilter & 0xffff0000u)
-                        | (b.mPackedFilter & 0xffffu);
+                    b.mPackedFilter
+                        = (staged.mBodies[constraint.mBodyA].mPackedFilter & Nif::Tes4Collision::Filter::SystemGroup)
+                        | (b.mPackedFilter & ~Nif::Tes4Collision::Filter::SystemGroup);
                 tasks.push_back({TaskKind::AfterNormal, index, std::nullopt});
                 tasks.push_back({TaskKind::Normal, constraint.mBodyB, std::nullopt});
                 continue;

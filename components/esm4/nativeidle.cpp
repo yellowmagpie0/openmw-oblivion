@@ -104,7 +104,7 @@ namespace ESM4
                 // Original44DCF0 dispatches reset/init before an ordinary
                 // override. The serialized Deleted/special-flag lifecycle
                 // cannot be reconstructed by pretending it takes this path.
-                if (event.mFlags & (Rec_Deleted | 0x4000))
+                if (event.mFlags & (Rec_Deleted | ESM4::IdleSpecialOverride))
                     throw std::invalid_argument("native idle replay requires ordinary override flags");
                 auto& siblings = node.mParent ? result.mNodes[*node.mParent].mChildren
                                               : result.mBanks.at(rootBanks[index].value()).mRoots;

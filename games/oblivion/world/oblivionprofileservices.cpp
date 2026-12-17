@@ -1498,7 +1498,8 @@ namespace MWWorld
         addGlobalAlias(Globals::sTimeScale, "TimeScale", ESM::Variant(30.f));
         addGlobalAlias(Globals::sDay, "GameDay", ESM::Variant(1));
         addGlobalAlias(Globals::sMonth, "GameMonth", ESM::Variant(0));
-        addGlobalAlias(Globals::sYear, "GameYear", ESM::Variant(433));
+        constexpr int startingYear = 433;
+        addGlobalAlias(Globals::sYear, "GameYear", ESM::Variant(startingYear));
         addGlobal(store, Globals::sCharGenState.getValue(), ESM::Variant(-1));
         addGlobal(store, Globals::sWerewolfClawMult.getValue(), ESM::Variant(0.f));
         addGlobal(store, Globals::sPCKnownWerewolf.getValue(), ESM::Variant(0));
@@ -1758,8 +1759,8 @@ namespace MWWorld
             // DATA is packed: its 32-bit Health follows 21 skill bytes.
             // std::clamp takes references, so first copy to aligned storage.
             const std::uint32_t health = nativePlayer.mData.health;
-            player.mNpdt.mHealth
-                = static_cast<std::uint16_t>(std::clamp<std::uint32_t>(health, 1, 65535));
+            player.mNpdt.mHealth = static_cast<std::uint16_t>(
+                std::clamp<std::uint32_t>(health, 1, std::numeric_limits<std::uint16_t>::max()));
             player.mNpdt.mFatigue = std::max<std::uint16_t>(1, nativePlayer.mBaseConfig.tes4.fatigue);
             const auto playerAttributes = attributes(nativePlayer.mData.attribs);
             for (int i = 0; i < ESM::Attribute::Length; ++i)
@@ -1807,8 +1808,9 @@ namespace MWWorld
         Settings::models().mSkynight02.set(VFS::Path::Normalized("meshes/sky/stars_oblivion.nif"));
         Settings::models().mWeathersnow.set(VFS::Path::Normalized("meshes/sky/snow.nif"));
         Settings::water().mShader.set(true);
-        Settings::camera().mFieldOfView.set(75.f);
-        Settings::camera().mFirstPersonFieldOfView.set(75.f);
+        constexpr float defaultFovDegrees = 75.f;
+        Settings::camera().mFieldOfView.set(defaultFovDegrees);
+        Settings::camera().mFirstPersonFieldOfView.set(defaultFovDegrees);
 
         Log(Debug::Info) << "Installed Oblivion profile services: " << report.mNativeGameSettings
                          << " native GMSTs, " << report.mRuntimeContractSettings << " reviewed runtime settings, "

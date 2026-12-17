@@ -1,3 +1,4 @@
+#include <components/esm4/effectprofiles.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionbounditems.hpp"
@@ -64,8 +65,10 @@ namespace MWWorld
                 if (record && !(record->mFlags & ESM4::Rec_Deleted))
                     item = OblivionProfileServices::itemDefinition(store, ESM::RefId(record->mId));
             }
-            const std::uint32_t association = definition->mData->mFlags & 0x70000u;
-            if (!item || !itemKey.isContent() || association != (weapon ? 0x10000u : 0x20000u)
+            const std::uint32_t association = definition->mData->mFlags & ESM4::EffectProfile::AssociationMask;
+            if (!item || !itemKey.isContent()
+                || association
+                    != (weapon ? ESM4::EffectProfile::AssociatedWeapon : ESM4::EffectProfile::AssociatedArmor)
                 || item->mType != (weapon ? ESM4::InventoryItemType::Weapon : ESM4::InventoryItemType::Armor)
                 || item->mSlots == 0 || item->mChooseOneSlot || item->mMaxCondition <= 0)
                 throw std::invalid_argument("native bound effect has an incompatible associated item");

@@ -91,6 +91,7 @@ namespace MWWorld
 
     namespace
     {
+        constexpr float projectileHeightInHalfExtents = 1.5f;
         ESM4::MagicProjectileState makeSpellProjectile(const ESMStore& store, const Ptr& source,
             const ESM::FormKey& caster, const ESM::FormKey& spell, const OblivionTargetDamage& damage,
             float power, const osg::Vec3f& position, const osg::Vec3f& direction);
@@ -541,7 +542,7 @@ namespace MWWorld
             return false;
         const auto casterKey = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
         osg::Vec3f position = actor.getRefData().getPosition().asVec3();
-        position.z() += gameWorld.mPhysics->getRenderingHalfExtents(actor).z() * 1.5f;
+        position.z() += gameWorld.mPhysics->getRenderingHalfExtents(actor).z() * projectileHeightInHalfExtents;
         osg::Vec3f direction;
         if (player)
         {
@@ -558,7 +559,7 @@ namespace MWWorld
             if (target.isEmpty() || !target.isInCell() || !gameWorld.mPhysics->getActor(target)
                 || target.getClass().getCreatureStats(target).isDead()) return false;
             auto aim = target.getRefData().getPosition().asVec3();
-            aim.z() += gameWorld.mPhysics->getRenderingHalfExtents(target).z() * 1.5f;
+            aim.z() += gameWorld.mPhysics->getRenderingHalfExtents(target).z() * projectileHeightInHalfExtents;
             direction = aim - position;
         }
         if (direction.normalize() == 0) return false;
@@ -1033,7 +1034,8 @@ namespace MWWorld
                 const auto* light = presentation.mData->mLight
                     ? gameWorld.mStore.search<ESM4::Light>(*presentation.mData->mLight) : nullptr;
                 auto position = source.getRefData().getPosition().asVec3();
-                position.z() += 16.f;
+                constexpr float effectHeightOffset = 16.f;
+                position.z() += effectHeightOffset;
                 const auto frames = gameWorld.mRendering->getResourceSystem()->getKeyframeManager()->get(model);
                 const auto& sequences = frames->mControllerSequences;
                 const auto cast = std::ranges::find(
@@ -1157,7 +1159,7 @@ namespace MWWorld
             return false;
 
         auto origin = source.getRefData().getPosition().asVec3();
-        origin.z() += gameWorld.mPhysics->getRenderingHalfExtents(source).z() * 1.5f;
+        origin.z() += gameWorld.mPhysics->getRenderingHalfExtents(source).z() * projectileHeightInHalfExtents;
         auto destination = target.getRefData().getPosition().asVec3();
         destination.z() += gameWorld.mPhysics->getRenderingHalfExtents(target).z();
         auto direction = destination - origin;
@@ -1213,7 +1215,7 @@ namespace MWWorld
             values.mValues[ESM4::AV::Magicka] = ESM4::changeActorValueModifier(values.mValues[ESM4::AV::Magicka], values.mOwner, ESM4::AV::Magicka,
                 ESM4::ActorValueModifier::Damage, -cast->mCost);
         osg::Vec3f position = actor.getRefData().getPosition().asVec3();
-        position.z() += gameWorld.mPhysics->getRenderingHalfExtents(actor).z() * 1.5f;
+        position.z() += gameWorld.mPhysics->getRenderingHalfExtents(actor).z() * projectileHeightInHalfExtents;
         const auto& rotation = actor.getRefData().getPosition().rot;
         osg::Vec3f direction = (osg::Quat(rotation[0], osg::Vec3f(-1, 0, 0))
             * osg::Quat(rotation[2], osg::Vec3f(0, 0, -1))) * osg::Vec3f(0, 1, 0);
@@ -1658,7 +1660,8 @@ namespace MWWorld
                         const float effectiveness = ESM4::nativeEffectResistanceMultiplier(
                             MWMechanics::combatService(gameWorld)->getNonPlayerValue(recipient, ESM4::AV::ResistMagic), 0);
                         // Authored magnitude 50 reaches level 12 at full effectiveness.
-                        const float levelLimit = flight.mMagnitude * effectiveness * 0.25f;
+                        constexpr float levelsPerMagnitude = 0.25f;
+                        const float levelLimit = flight.mMagnitude * effectiveness * levelsPerMagnitude;
                         if (recipient.getClass().getCreatureStats(recipient).getLevel() > levelLimit)
                             continue;
                         auto* saved = MWWorld::Game::findSavedReference(gameWorld, key);

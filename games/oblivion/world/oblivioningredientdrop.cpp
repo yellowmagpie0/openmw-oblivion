@@ -1,3 +1,4 @@
+#include <games/oblivion/world/dropdistance.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
@@ -62,7 +63,8 @@ namespace MWWorld
         const auto key = serial->key();
         if (cursor)
         {
-            const auto hit = gameWorld.mRendering->castCameraToViewportRay(cursor->x(), cursor->y(), 200.f, true, true, false);
+            const auto hit = gameWorld.mRendering->castCameraToViewportRay(
+                cursor->x(), cursor->y(), Oblivion::MaxCursorDropDistance, true, true, false);
             if (!hit.mHit)
                 throw std::invalid_argument("native ingredient drop requires a visible placement surface");
             for (unsigned axis = 0; axis < 3; ++axis) position.pos[axis] = hit.mHitPointWorld[axis];

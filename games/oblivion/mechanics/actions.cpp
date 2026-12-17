@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/actiontiming.hpp>
 #include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -174,8 +175,8 @@ namespace MWMechanics
         if (!values || values->mOwner != ESM4::ActorValueOwner::Player
             || found == mBowStates.end() || found->second.mActionId != id)
             return false;
-        const auto result = ESM4::playerBowHold({held, pressed, ready, false, blocked, 7, 0,
-            found->second.mProgress.mPhase, found->second.mPlayerHoldLatched});
+        const auto result = ESM4::playerBowHold({ held, pressed, ready, false, blocked,
+            ESM4::AnimationCategory::AttackBow, 0, found->second.mProgress.mPhase, found->second.mPlayerHoldLatched });
         const auto timer = ESM4::playerBowTimerAfterInput(playerBowTimer(), duration,
             found->second.mAction, found->second.mProgress.mPhase, held, pressed, ready, blocked);
         if (!advanceBowPlaybackImpl(id, actor, duration, result.mPaused, running, false))
@@ -2332,8 +2333,9 @@ namespace MWMechanics
                     return receiving->mOwner == ESM4::ActorValueOwner::Player ? 0.f
                         : nonPlayerFloat(*receiving, av, findActorBase(receiving->mBase));
                 };
-                if (const auto admission = ESM4::resolveDefaultCombatParalysisAdmission(
-                        prior, resistance(64), resistance(66), *deltas.mVictimDefaultParalysisPower))
+                if (const auto admission
+                    = ESM4::resolveDefaultCombatParalysisAdmission(prior, resistance(ESM4::AV::ResistMagic),
+                        resistance(ESM4::AV::ResistParalysis), *deltas.mVictimDefaultParalysisPower))
                 {
                     if (admission->mReplaced)
                     {

@@ -1,3 +1,5 @@
+#include <components/esm4/randomdraw.hpp>
+#include <games/oblivion/rules/movementdefaults.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "actors.hpp"
@@ -221,7 +223,8 @@ namespace Oblivion
                 else if (cls.isNpc())
                 {
                     const auto& stats = cls.getNpcStats(ptr);
-                    const float hold = 4.f + stats.getAttribute(ESM::Attribute::Endurance).getModified() * 0.3f;
+                    const float hold
+                        = ESM4::Movement::breathSeconds(stats.getAttribute(ESM::Attribute::Endurance).getModified());
                     MWMechanics::ActorFrame::updateDrowning(ptr, duration, knockedOut, player, hold);
                 }
             }
@@ -378,7 +381,7 @@ namespace Oblivion
             .mFighting = &MWMechanics::Actors::getActorsFighting<ActorQueries>,
             .mPlayerFollowers = &ActorQueries::playerFollowers,
             .mEngagedOnly = &ActorQueries::engagedOnly,
-            .mFixedSpellChance = 100,
+            .mFixedSpellChance = ESM4::FullPercent,
             .mBarterOffer = &barterOffer,
             .mSleepCombatError = [] {
                 return MWBase::Environment::get().getWindowManager()->getGameSettingString(

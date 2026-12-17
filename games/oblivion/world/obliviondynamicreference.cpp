@@ -78,7 +78,7 @@ namespace MWWorld
             const auto* nameValue = name == custom.end() ? nullptr : std::get_if<std::string>(&name->second);
             const auto* raceValue = race == custom.end() ? nullptr : std::get_if<std::string>(&race->second);
             const auto* femaleValue = female == custom.end() ? nullptr : std::get_if<bool>(&female->second);
-            if (!levelValue || *levelValue < 1 || *levelValue > 32767 || !nameValue
+            if (!levelValue || *levelValue < 1 || *levelValue > std::numeric_limits<std::int16_t>::max() || !nameValue
                 || ((race != custom.end() || female != custom.end()) && (!raceValue || !femaleValue)))
                 throw std::invalid_argument("Invalid native actor copy identity");
             World::Game::OblivionActorCopyIdentity result{*nameValue, {}, false, static_cast<int>(*levelValue)};
@@ -214,7 +214,7 @@ namespace MWWorld
         const auto requested = key("native.spawn.requested_base");
         const auto levelIt = custom.find("native.spawn.player_level");
         const auto* level = levelIt == custom.end() ? nullptr : std::get_if<std::int64_t>(&levelIt->second);
-        if (!level || *level < 1 || *level > 32767)
+        if (!level || *level < 1 || *level > std::numeric_limits<std::int16_t>::max())
             throw std::invalid_argument("Invalid native spawn level");
         const auto* list = gameWorld.mStore.get<ESM4::LevelledCreature>().search(requested);
         if (list ? !oblivionLevelledActorListContains(gameWorld.mStore, requested, reference.mBase, int(*level))

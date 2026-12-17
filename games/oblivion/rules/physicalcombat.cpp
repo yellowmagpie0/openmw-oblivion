@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/actiontiming.hpp>
 #include <games/oblivion/rules/locomotiongroups.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include "characterdefaults.hpp"
@@ -216,8 +217,9 @@ namespace ESM4
     bool nativeAttackAirborne(std::optional<std::uint8_t> animationGroup,
         std::optional<std::uint32_t> characterState)
     {
-        return (animationGroup && *animationGroup >= 40 && *animationGroup <= 42)
-            || characterState == 2;
+        return (animationGroup && *animationGroup >= MotionState::FirstJumpGroup
+                   && *animationGroup <= MotionState::LastJumpGroup)
+            || characterState == MotionState::Airborne;
     }
 
     static std::optional<std::uint16_t> nativeSequenceGroup(
@@ -1090,9 +1092,10 @@ namespace ESM4
     {
         validateMeleeReachSettings(settings);
         nonnegative(scale);
-        if (creatureType > 5)
+        constexpr unsigned giantCreature = 5;
+        if (creatureType > giantCreature)
             throw std::invalid_argument("invalid native creature reach type");
-        const float base = creatureType == 5 ? rounded(double(reach) * settings.mGiantMultiplier) : reach;
+        const float base = creatureType == giantCreature ? rounded(double(reach) * settings.mGiantMultiplier) : reach;
         return rounded(double(base) * scale);
     }
 
@@ -1237,7 +1240,8 @@ namespace ESM4
     {
         if (!relativeRootHeight) return true;
         finite(*relativeRootHeight);
-        return *relativeRootHeight <= 16.f;
+        constexpr float maxGetUpRootHeight = 16.f;
+        return *relativeRootHeight <= maxGetUpRootHeight;
     }
 
     PhysicalReactionInitialization resolvePhysicalReactionInitialization(
@@ -1438,7 +1442,7 @@ namespace ESM4
         }
         if (collection != NativeSequenceCollection::Multiple)
             throw std::invalid_argument("invalid native sequence collection kind");
-        if (requested < 128 && requested < count)
+        if (requested <= std::numeric_limits<std::int8_t>::max() && requested < count)
             return {requested, randomState, 0};
         const auto draw = combatRandomDraw(randomState);
         return {draw.mValue % count, draw.mNextState, 1};
@@ -1461,7 +1465,7 @@ namespace ESM4
         validate(firstPerson);
         const auto select = [](const NativeSequenceResources& resources, std::uint32_t state) {
             return selectNativeSequenceVariant(resources.mCollection,
-                static_cast<std::uint32_t>(resources.mPaths.size()), 255, state);
+                static_cast<std::uint32_t>(resources.mPaths.size()), SequenceGroup::Missing, state);
         };
         const auto preflight = select(firstPersonCamera ? firstPerson : body, randomState);
         const auto playback = select(body, preflight.mNextState);

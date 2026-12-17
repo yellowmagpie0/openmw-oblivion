@@ -1,3 +1,4 @@
+#include <games/oblivion/world/dropdistance.hpp>
 #include <components/esm4/weapontype.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -879,7 +880,8 @@ namespace MWWorld
                     && actor.getCellRef().getNativeDropRelations() == actorBefore.getNativeDropRelations();
             };
             auto position = actor.getRefData().getPosition();
-            const auto hit = gameWorld.mRendering->castCameraToViewportRay(cursorX, cursorY, 200.f, true, true, false);
+            const auto hit = gameWorld.mRendering->castCameraToViewportRay(
+                cursorX, cursorY, Oblivion::MaxCursorDropDistance, true, true, false);
             osg::Vec3f normal(0.f, 0.f, 1.f);
             if (hit.mHit)
             {

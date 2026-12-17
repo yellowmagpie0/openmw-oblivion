@@ -1,3 +1,4 @@
+#include <components/esm4/weapontype.hpp>
 #include <games/oblivion/rules/armorslots.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
@@ -105,7 +106,7 @@ namespace MWMechanics
         // combat package. An active combat controller owns its later choice.
         if (!life || life->mPhase != ESM4::ActorLifePhase::Alive
             || MWWorld::Game::hasCombatController(*nativeWorld, key).value_or(false)) return {};
-        return selectUsablePhysicalWeapon(world, actor, removed, 5);
+        return selectUsablePhysicalWeapon(world, actor, removed, ESM4::WeaponType::Bow);
     }
 
     std::int16_t oblivionProcessAction(MWBase::World& world, const MWWorld::Ptr& actor)

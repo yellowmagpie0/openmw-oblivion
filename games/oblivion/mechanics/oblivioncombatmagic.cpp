@@ -288,9 +288,9 @@ namespace MWWorld
         const auto* native = dynamic_cast<const World*>(&world);
         const auto* combat = native ? MWMechanics::combatService(*native) : nullptr;
         if (!combat) throw std::logic_error("native spell display requires actor authority");
-        std::array<std::int32_t, 6> skills;
+        std::array<std::int32_t, ESM4::AV::Restoration - ESM4::AV::Alteration + 1> skills;
         for (std::size_t i = 0; i < skills.size(); ++i)
-            skills[i] = combat->getPlayerIntegerValue(static_cast<std::uint8_t>(20 + i));
+            skills[i] = combat->getPlayerIntegerValue(static_cast<std::uint8_t>(ESM4::AV::Alteration + i));
         return describeOblivionSpell(world.getStore(), spell, skills, combat->getPlayerIntegerValue(ESM4::AV::Luck));
     }
 
@@ -677,7 +677,7 @@ namespace MWWorld
         const bool fatigue = staff && effect.mId == ESM::fourCC("DGFA");
         if (effect.mId == ESM::fourCC("DGHE") && (staff || !areaImpact || !effect.mArea))
             return {};
-        const unsigned actorValue = fatigue ? 10 : 8;
+        const unsigned actorValue = fatigue ? ESM4::AV::Fatigue : ESM4::AV::Health;
         const int resistance = fatigue ? ESM4::AV::ResistMagic : projectileDamageResistance(effect.mId);
         if (resistance < 0 || effect.mRange != ESM4::SpellEffect::Target || effect.mDuration || (!fatigue && !areaImpact && effect.mArea)
             || effect.mActorValue != actorValue || effect.mScriptEffect) return {};

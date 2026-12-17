@@ -1,3 +1,4 @@
+#include <components/nif/tes4collision.hpp>
 #include "actorragdollpose.hpp"
 
 #include "skeleton.hpp"
@@ -511,7 +512,7 @@ namespace SceneUtil
                 [&](const auto& value) { return value.mBodyRecord == publication.mRecord; });
             require(body != mImpl->mBodies.end(), "unknown native renderer body publication");
             require(selected.emplace(body->mNode, &publication).second, "duplicate native renderer body publication");
-            require(!(publication.mCollisionFlags & 0x40), "unsettled native renderer first synchronization");
+            require(!(publication.mCollisionFlags & Nif::Tes4Collision::Node::FirstSync), "unsettled native renderer first synchronization");
         }
         std::vector<Nif::NiTransform> world;
         std::vector<bool> writeLocal(local.size(), false);
@@ -529,7 +530,7 @@ namespace SceneUtil
             const auto frame = NifBullet::ragdollBoneFrame(local[i], desired, &parent,
                 physical ? publication->mCollisionFlags : 0, Nif::NativeTransformPrecision::Single);
             local[i] = frame.mLocal; world.push_back(frame.mWorld);
-            writeLocal[i] = physical && (publication->mCollisionFlags & 8);
+            writeLocal[i] = physical && (publication->mCollisionFlags & Nif::Tes4Collision::Node::WriteLocal);
 
             osg::Matrixd drawingParent;
             if (entry.mParent)
