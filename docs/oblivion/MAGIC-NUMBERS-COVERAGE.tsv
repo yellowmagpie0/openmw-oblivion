@@ -1,0 +1,225 @@
+Path	Hit	Counted	Unhit lines at 1ea0c8a871
+apps/esmtool/tes4.cpp	10	10	none
+apps/openmw/mwgui/dialogue.cpp	2	2	none
+apps/openmw/mwgui/worldmapprojection.hpp	0	0	no counters
+apps/openmw/mwphysics/movementsolver.cpp	1	1	none
+apps/openmw/mwphysics/preparedframe.cpp	1	1	none
+apps/openmw/mwphysics/scheduledobject.cpp	2	2	none
+apps/openmw/mwrender/groundcover.cpp	5	5	none
+apps/openmw/mwsound/nativeaudioutils.hpp	0	0	no counters
+apps/openmw/mwworld/esmstore.cpp	2	2	none
+components/esm4/ability.cpp	21	21	none
+components/esm4/actorvalueids.hpp	10	10	none
+components/esm4/aipackagedata.cpp	71	71	none
+components/esm4/aipackagedata.hpp	1	1	none
+components/esm4/alchemy.hpp	2	2	none
+components/esm4/animationblend.cpp	2	2	none
+components/esm4/animationlimits.hpp	0	0	no counters
+components/esm4/droprelations.hpp	1	1	none
+components/esm4/effectprofiles.hpp	4	4	none
+components/esm4/formidfields.cpp	28	28	none
+components/esm4/furnituremarkers.hpp	3	3	none
+components/esm4/gamehours.hpp	2	2	none
+components/esm4/loadalch.cpp	1	1	none
+components/esm4/loadclas.cpp	4	4	none
+components/esm4/loadclmt.cpp	2	2	none
+components/esm4/loadcrea.cpp	3	3	none
+components/esm4/loadcsty.cpp	82	82	none
+components/esm4/loadefsh.cpp	47	47	none
+components/esm4/loadench.cpp	4	4	none
+components/esm4/loadfact.cpp	7	7	none
+components/esm4/loadfurn.cpp	1	1	none
+components/esm4/loadgmst.cpp	1	1	none
+components/esm4/loadidle.cpp	3	3	none
+components/esm4/loadinfo.cpp	4	4	none
+components/esm4/loadingr.cpp	1	1	none
+components/esm4/loadlvsp.cpp	15	15	none
+components/esm4/loadmgef.cpp	15	15	none
+components/esm4/loadnpc.cpp	3	3	none
+components/esm4/loadpack.cpp	1	1	none
+components/esm4/loadqust.cpp	4	4	none
+components/esm4/loadrace.cpp	1	1	none
+components/esm4/loadregn.cpp	2	2	none
+components/esm4/loadskil.cpp	13	13	none
+components/esm4/loadskil.hpp	0	0	no counters
+components/esm4/loadspel.cpp	19	19	none
+components/esm4/loadwatr.cpp	2	2	none
+components/esm4/nativeidle.cpp	4	4	none
+components/esm4/nativeidle.hpp	0	0	no counters
+components/esm4/oblivioncondition.hpp	16	16	none
+components/esm4/oblivionfields.hpp	25	25	none
+components/esm4/oblivionmagiclayout.hpp	8	8	none
+components/esm4/packagefilters.hpp	0	0	no counters
+components/esm4/physicalblenddispatch.cpp	7	7	none
+components/esm4/physicalblendsettings.cpp	10	10	none
+components/esm4/physicalframe.hpp	0	0	no counters
+components/esm4/physicalmotion.cpp	1	1	none
+components/esm4/physicalregistration.cpp	6	6	none
+components/esm4/physicalvelocitycontroller.cpp	1	1	none
+components/esm4/physicsunits.hpp	2	2	none
+components/esm4/ragdoll.cpp	1	1	none
+components/esm4/randomdraw.hpp	6	6	none
+components/esm4/tes4format.hpp	2	2	none
+components/esm4/tes4layout.hpp	1	1	none
+components/esm4/weapontype.hpp	5	5	none
+components/nif/suspendedtrap.cpp	1	1	none
+components/nif/tes4collision.hpp	1	1	none
+components/nif/tes4layers.hpp	3	3	none
+components/nifbullet/actorragdoll.cpp	9	16	64,77-78,97,109-110,114
+components/nifbullet/actorragdollphysics.cpp	24	24	none
+components/nifbullet/actorragdollphysics.hpp	0	0	no counters
+components/nifbullet/bulletnifloader.cpp	3	3	none
+components/nifbullet/ragdollbonepose.cpp	2	2	none
+components/nifbullet/ragdollcollisionfilter.hpp	13	13	none
+components/nifbullet/ragdolllimits.hpp	0	0	no counters
+components/nifbullet/ragdollvelocity.cpp	3	3	none
+components/nifbullet/ragdollvelocity.hpp	0	0	no counters
+components/nifosg/controller.cpp	13	13	none
+components/resource/bulletshape.hpp	1	1	none
+components/resource/treemodel.cpp	24	24	none
+components/sceneutil/actorragdollpose.cpp	2	2	none
+components/sceneutil/nifscenetraversal.cpp	4	4	none
+games/oblivion/classes/esm4creaturedata.hpp	0	0	no counters
+games/oblivion/classes/esm4furniture.cpp	1	1	none
+games/oblivion/classes/esm4interactive.cpp	8	8	none
+games/oblivion/classes/oblivionmiscconsumables.cpp	0	5	84-86,99-100
+games/oblivion/classes/oblivionnpc.cpp	1	2	248
+games/oblivion/input/playeractions.cpp	0	2	35,133
+games/oblivion/mechanics/actions.cpp	115	132	178,2290,2293,2298,2301,2307,2558,3892,3894-3895,3918-3924
+games/oblivion/mechanics/actors.cpp	0	1	227
+games/oblivion/mechanics/brewing.cpp	4	4	none
+games/oblivion/mechanics/classrules.cpp	0	8	394-399,412-413
+games/oblivion/mechanics/combatprojection.hpp	0	0	no counters
+games/oblivion/mechanics/combatselection.cpp	15	16	368
+games/oblivion/mechanics/disposition.cpp	11	12	80
+games/oblivion/mechanics/effects.cpp	67	98	166-169,175,178-179,230-231,236,240,253-255,258,273,317,364,427,436-439,441,481,483,485,647,712,1015,1036
+games/oblivion/mechanics/environment.cpp	8	8	none
+games/oblivion/mechanics/frameupdates.cpp	63	76	209-211,223-225,391,393,656-657,685-687
+games/oblivion/mechanics/melee.cpp	96	116	1643,1727,1807-1811,1815,1831,1834,1838,1841,1854-1855,1866-1868,1870,1990-1991
+games/oblivion/mechanics/oblivionai.cpp	119	199	879,1915,1930-1937,1945,1947,1950,1953,1971,1973-1981,2395-2397,2768,2777-2778,2787-2788,2792,2805,2811-2812,2816,2819-2821,2832,2904-2907,2913,3099,3101,3103,3105,3108-3109,3257,3528-3529,3966,3981,4475,4534,4625,4689,5095,5505,6440,6975-6976,7125-7126,7136-7137,8051,9328,9735,9792,9794,9831-9833,9855,10648
+games/oblivion/mechanics/oblivionarrowrecovery.cpp	1	2	120
+games/oblivion/mechanics/oblivionbounditems.cpp	4	4	none
+games/oblivion/mechanics/oblivionbow.cpp	12	17	108-109,111,384,411
+games/oblivion/mechanics/oblivioncharactergen.cpp	6	6	none
+games/oblivion/mechanics/oblivioncombat.cpp	159	172	257-258,260-261,272,289-290,292,1271,1273-1275,2117
+games/oblivion/mechanics/oblivioncombat.hpp	0	0	no counters
+games/oblivion/mechanics/oblivioncombatmagic.cpp	99	122	110,114-115,309,314,430,552,554,562-565,587-590,700,824,830-832,834,953
+games/oblivion/mechanics/obliviondoorstate.hpp	5	6	196
+games/oblivion/mechanics/oblivionidle.hpp	0	1	37
+games/oblivion/mechanics/oblivionmagiccaster.cpp	10	11	80
+games/oblivion/mechanics/oblivionmelee.cpp	18	19	286
+games/oblivion/mechanics/oblivionnativeidle.cpp	1	1	none
+games/oblivion/mechanics/oblivionquestguidance.cpp	6	7	81
+games/oblivion/mechanics/oblivionranged.cpp	10	10	none
+games/oblivion/mechanics/physicalcontact.cpp	29	56	87,89-91,209,215-217,220-221,304,366,397,425,523,565,599,607-609,635,652,702,766,858,1346,1722
+games/oblivion/mechanics/playback.cpp	49	71	336,344,786,790,792,1557,1608,1710,1712,1714,1745,1805,1891,2059,2100,2192,2217,2294,2314,2535,2547,2554
+games/oblivion/mechanics/projectilequery.hpp	0	0	no counters
+games/oblivion/mechanics/recovery.cpp	42	51	514,674,744,771-772,791,826,865,978
+games/oblivion/mechanics/resources.cpp	2	4	93,268
+games/oblivion/mechanics/rest.cpp	0	2	25,61
+games/oblivion/mechanics/services.cpp	2	7	130-131,136-137,149
+games/oblivion/mechanics/spellcasting.cpp	41	121	228-229,429,599,601-602,616,626,675-676,678,696,708-709,712-713,719,721,738-739,752-754,877-878,882-884,886-888,890-892,901,904,907-912,1037-1038,1162,1342-1344,1370-1372,1377,1380,1663-1664,1718,1743-1744,1771,1799,1804-1805,1809,1813,1858-1859,1868,1870,1907-1908,1910-1913,1958-1959,1962,1965,1991,2070
+games/oblivion/mechanics/spellrules.hpp	0	0	no counters
+games/oblivion/obscript/scda.cpp	30	30	none
+games/oblivion/rules/actiontiming.hpp	4	4	none
+games/oblivion/rules/actorclock.cpp	4	4	none
+games/oblivion/rules/actorclock.hpp	0	0	no counters
+games/oblivion/rules/actorstats.cpp	26	26	none
+games/oblivion/rules/actorstats.hpp	0	0	no counters
+games/oblivion/rules/actorvalues.cpp	29	29	none
+games/oblivion/rules/actorvalues.hpp	0	0	no counters
+games/oblivion/rules/aiconditions.cpp	26	27	152
+games/oblivion/rules/ailimits.hpp	0	0	no counters
+games/oblivion/rules/aiphase.cpp	2	2	none
+games/oblivion/rules/armorslots.hpp	0	0	no counters
+games/oblivion/rules/boundequipment.cpp	3	3	none
+games/oblivion/rules/characterdefaults.hpp	0	0	no counters
+games/oblivion/rules/charactergenstate.hpp	3	3	none
+games/oblivion/rules/combatairules.cpp	9	9	none
+games/oblivion/rules/combatmagicprofile.cpp	7	7	none
+games/oblivion/rules/combatsettings.cpp	1	1	none
+games/oblivion/rules/combatstylepolicy.cpp	2	2	none
+games/oblivion/rules/creaturecollision.cpp	2	2	none
+games/oblivion/rules/crimerules.cpp	14	14	none
+games/oblivion/rules/detection.cpp	17	17	none
+games/oblivion/rules/firstpersonview.cpp	5	5	none
+games/oblivion/rules/firstpersonview.hpp	0	0	no counters
+games/oblivion/rules/idletree.hpp	0	1	134
+games/oblivion/rules/inventorylimits.hpp	2	2	none
+games/oblivion/rules/inventorymechanics.cpp	30	30	none
+games/oblivion/rules/inventorymechanics.hpp	0	0	no counters
+games/oblivion/rules/locomotiongroups.hpp	6	6	none
+games/oblivion/rules/magiccaster.cpp	9	9	none
+games/oblivion/rules/magicprojectilesettings.hpp	12	12	none
+games/oblivion/rules/masteryrules.cpp	16	16	none
+games/oblivion/rules/movementdefaults.hpp	7	7	none
+games/oblivion/rules/nativeidlerequest.cpp	17	17	none
+games/oblivion/rules/nativeidlerequest.hpp	0	1	26
+games/oblivion/rules/pathgriddata.cpp	3	3	none
+games/oblivion/rules/physicalcombat.cpp	104	104	none
+games/oblivion/rules/physicalcombat.hpp	0	0	no counters
+games/oblivion/rules/physicalframe.cpp	1	1	none
+games/oblivion/rules/playermechanics.cpp	42	42	none
+games/oblivion/rules/playermechanics.hpp	0	0	no counters
+games/oblivion/rules/playermiscstats.hpp	0	0	no counters
+games/oblivion/rules/potionattributes.cpp	2	2	none
+games/oblivion/rules/processcodes.hpp	3	3	none
+games/oblivion/rules/projectilelimits.hpp	0	0	no counters
+games/oblivion/rules/projectilerules.cpp	17	17	none
+games/oblivion/rules/scriptqueries.hpp	0	0	no counters
+games/oblivion/rules/sequencegroup.hpp	11	13	77,79
+games/oblivion/rules/sociallimits.hpp	4	4	none
+games/oblivion/rules/stealthrules.cpp	5	5	none
+games/oblivion/rules/trapdamage.cpp	1	1	none
+games/oblivion/rules/weaponenchantment.cpp	2	2	none
+games/oblivion/rules/weaponpoison.hpp	7	9	83,85
+games/oblivion/scene/climate.cpp	3	3	none
+games/oblivion/scene/heldarrow.cpp	1	1	none
+games/oblivion/scene/idleresources.cpp	1	1	none
+games/oblivion/scene/oblivionfurniture.cpp	22	31	149,299,326,328,371-372,414,442,501
+games/oblivion/scene/playerrig.cpp	2	2	none
+games/oblivion/scripts/bindings.cpp	3	4	44
+games/oblivion/scripts/luarules.cpp	2	2	none
+games/oblivion/scripts/oblivionscriptmanager.cpp	44	84	159,822,1700,1703,1705,1707,2149,2154-2156,2165,2167-2168,2305-2307,2544-2546,2576,3684-3686,3734-3736,3815-3817,4066-4067,4070,4421,4428,4440,5468,6445,6447,6449-6450
+games/oblivion/scripts/worldcommands.cpp	16	27	700-702,716-717,722-723,730-731,817,902
+games/oblivion/state/actors.cpp	55	57	384,388
+games/oblivion/state/apply.cpp	6	6	none
+games/oblivion/state/codec.cpp	460	467	4714,4727,4734,4738,4749,4852,5206
+games/oblivion/state/crimecontractsio.hpp	2	2	none
+games/oblivion/state/fogrestore.cpp	10	10	none
+games/oblivion/state/getupslots.hpp	3	3	none
+games/oblivion/state/observation.cpp	3	3	none
+games/oblivion/state/playermetadata.hpp	1	1	none
+games/oblivion/state/preparedsave.cpp	1	1	none
+games/oblivion/state/quickkeys.cpp	2	2	none
+games/oblivion/state/runtimestate.cpp	226	228	235,1880
+games/oblivion/state/runtimestate.hpp	5	11	104,127,129,134,140,441
+games/oblivion/state/saveadmission.cpp	8	8	none
+games/oblivion/state/saveversion.hpp	2	2	none
+games/oblivion/state/validation.cpp	4	4	none
+games/oblivion/state/weatherrestore.cpp	4	4	none
+games/oblivion/ui/containers.cpp	0	5	151-152,159,168-169
+games/oblivion/ui/hotkeys.cpp	1	1	none
+games/oblivion/ui/hotkeys.hpp	0	0	no counters
+games/oblivion/ui/lockpickrules.hpp	14	14	none
+games/oblivion/ui/oblivionlockpick.cpp	15	17	70,88
+games/oblivion/ui/oblivionlockpick.hpp	0	0	no counters
+games/oblivion/ui/questguidance.cpp	2	3	424
+games/oblivion/world/classprojection.hpp	6	6	none
+games/oblivion/world/dropdistance.hpp	0	0	no counters
+games/oblivion/world/game.hpp	0	0	no counters
+games/oblivion/world/oblivionactorstats.cpp	33	36	120,122-123
+games/oblivion/world/oblivionactorstats.hpp	0	0	no counters
+games/oblivion/world/oblivioncombatdata.cpp	8	11	68,73,78
+games/oblivion/world/obliviondynamicreference.cpp	1	7	81,488-489,492-493,499
+games/oblivion/world/oblivioningredientdrop.cpp	0	2	66-67
+games/oblivion/world/oblivioninteraction.cpp	18	22	1474,1777,1843,1896
+games/oblivion/world/oblivionlevelled.cpp	10	12	41,64
+games/oblivion/world/oblivionmaptravel.cpp	4	5	71
+games/oblivion/world/oblivionmaptravel.hpp	0	0	no counters
+games/oblivion/world/oblivionownership.cpp	4	5	113
+games/oblivion/world/oblivionprofileservices.cpp	23	26	828-830
+games/oblivion/world/oblivionskilltraining.cpp	20	30	127-129,137-138,141,143,157,187,201
+games/oblivion/world/oblivionspawn.hpp	2	2	none
+games/oblivion/world/oblivionweapondrop.cpp	0	5	726-729,883
+games/oblivion/world/references.cpp	8	8	none

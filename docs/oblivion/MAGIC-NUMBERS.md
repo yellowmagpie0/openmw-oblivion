@@ -1,5 +1,7 @@
 # Numeric literals in the Oblivion implementation
 
+> Historical audit. See the [implementation follow-up and verification gaps](MAGIC-NUMBERS-FOLLOWUP.md) for the changes made since this snapshot.
+
 **Start with actor values.** One integer currently travels through effect definitions, combat, scripts, and saved modifiers without saying which stat it changes. A typed actor value and one shared elemental resistance lookup would remove eleven uses of `68` and make the corresponding fire and frost paths readable. A global replacement would break unrelated code.
 
 [Searchable source inventory](NUMERIC-LITERALS.tsv) · Snapshot `5b77fb6eb9` · **7,220 literal occurrences on 5,608 lines in 371 files**. These are review candidates, including named definitions and data tables. This is a static report. No implementation was changed.
