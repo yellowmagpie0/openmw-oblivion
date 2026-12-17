@@ -33,3 +33,9 @@ Resume at burd18 Returned (`e599be56ab743c8278028238da6b63fd0a016a40ebd3b4f806ba
 Burd confirmed the training. Jauffre took the report in the East Wing. Returned to the Great Hall. The standard verify_bruma_gate_debrief.py passed on burd19 Debrief, Report and log and div01 Loaded. Bruma Gate completed at 100. Allies for Bruma opened at 10 and Blood of the Divines at 5.
 
 Resume at burd19 Report (`57ec7024b17407001d0c3fef6dc70196851cf819b340b4f45abf78104c1047bb`). Ask Martin about the ritual. Continue without optional city recruitment unless needed for the defense.
+
+## Sancre Tor Key
+
+Martin and Jauffre were both present in the Great Hall. Local admission.py omits the two historical setup MoveTo events from the replay directory’s verify-sancre-admission.py. Both replies, stages 5–20, marker reveal, one key and reload passed with div01 Loaded, Briefed, Admitted and log and div02 Loaded.
+
+Resume at div01 Admitted (`8eff1449197880b2795e0517ff8c69bab1b66bd6c49cdd4d95ef5540f0ea1402`). Travel west to Sancre Tor.
