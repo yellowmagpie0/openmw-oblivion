@@ -17,3 +17,9 @@ Travelled directly from the battlefield and waited in the Great Hall. On enterin
 robered failed the new clothing expectation. robefocus passed four equipment tests including mixed clothing and restoration with unchanged condition. robeall passed 2,501 engine, 3,375 component and 664 Python tests. Replayed from par01 Noon. robecheck.py compared par01 RitualHall with par02 RitualHall, Robed and par03 Loaded at Paradise 10. The same inventory retained the weapon and gained equipped masks 12 for 12DD1E and 32 for 028733. Confirmed the robe visually. Armor restoration tested in the fixture.
 
 Resume at par02 Robed (`8d663ad586fd55bffeabf7746cbd599f61cab0d43f72d918e40abe9f233c8e6d`). Ask Martin to open the portal.
+
+## The Savage Garden
+
+Selected the ritual reply in the Great Hall. The circle lit up and both stones vanished. The center of the portal looked nearly transparent but 0653D7 worked. verify_paradise_portal.py passed with par03 Before, Cast, Expired, Open, Arrived, par04 Loaded and the par03 log. Checked the statue and its equipment, Martin’s temporary weakness and expiry in the same session, and stage 20 with the entrance closed after reload.
+
+Resume at par03 Arrived (`743a5a4af427332896bd028b0fd8a42ff0d7ce4aec26a2b2195fc1fa45e208db`). Meet Kathutet and obtain the Bands.
