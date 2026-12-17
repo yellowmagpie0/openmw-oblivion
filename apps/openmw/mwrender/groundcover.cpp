@@ -199,6 +199,9 @@ namespace MWRender
             osg::BoundingBox mInstanceBounds;
         };
 
+        // Instanced TES4 grass shares the existing offset and rotation bindings.
+        enum GrassAttribute : unsigned { GrassLighting = 5, GrassOffset = 6, GrassRotation = 7 };
+
         class GrassMeshCopy : public osg::CopyOp
         {
         public:
@@ -290,9 +293,9 @@ namespace MWRender
                 geom.setUseDisplayList(false);
                 geom.setUseVertexBufferObjects(true);
 
-                geom.setVertexAttribArray(5, mLighting.get(), osg::Array::BIND_PER_VERTEX);
-                geom.setVertexAttribArray(6, mOffsets.get(), osg::Array::BIND_PER_VERTEX);
-                geom.setVertexAttribArray(7, mRotations.get(), osg::Array::BIND_PER_VERTEX);
+                geom.setVertexAttribArray(GrassLighting, mLighting.get(), osg::Array::BIND_PER_VERTEX);
+                geom.setVertexAttribArray(GrassOffset, mOffsets.get(), osg::Array::BIND_PER_VERTEX);
+                geom.setVertexAttribArray(GrassRotation, mRotations.get(), osg::Array::BIND_PER_VERTEX);
 
                 if (Settings::shadows().mComputeSceneBounds.get() == "primitives")
                     geom.addCullCallback(
@@ -421,14 +424,14 @@ namespace MWRender
         mStateset->setAttributeAndModes(alpha.get(), osg::StateAttribute::ON | osg::StateAttribute::OVERRIDE);
         mStateset->setAttributeAndModes(new osg::BlendFunc, osg::StateAttribute::OFF | osg::StateAttribute::OVERRIDE);
         mStateset->setRenderBinDetails(0, "RenderBin", osg::StateSet::OVERRIDE_RENDERBIN_DETAILS);
-        mStateset->setAttribute(new osg::VertexAttribDivisor(5, 1));
+        mStateset->setAttribute(new osg::VertexAttribDivisor(GrassLighting, 1));
         mStateset->setAttribute(new osg::VertexAttribDivisor(6, 1));
         mStateset->setAttribute(new osg::VertexAttribDivisor(7, 1));
 
         mProgramTemplate = mSceneManager->getShaderManager().getProgramTemplate()
             ? Shader::ShaderManager::cloneProgram(mSceneManager->getShaderManager().getProgramTemplate())
             : osg::ref_ptr<osg::Program>(new osg::Program);
-        mProgramTemplate->addBindAttribLocation("aGrassLighting", 5);
+        mProgramTemplate->addBindAttribLocation("aGrassLighting", GrassLighting);
         mProgramTemplate->addBindAttribLocation("aOffset", 6);
         mProgramTemplate->addBindAttribLocation("aRotation", 7);
 

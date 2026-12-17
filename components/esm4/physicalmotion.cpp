@@ -1,3 +1,4 @@
+#include <components/esm4/physicsunits.hpp>
 #include "physicalmotion.hpp"
 
 #include <algorithm>
@@ -79,7 +80,7 @@ namespace ESM4
         for (std::size_t i = 0; i < worldVector.size(); ++i)
         {
             finite(worldVector[i]);
-            const float scaled = rounded(double(worldVector[i]) * 0.1428767293691635);
+            const float scaled = rounded(ESM4::PhysicsUnits::toHavok(worldVector[i]));
             candidate.mAcceleration[i] = rounded(double(scaled) * reciprocal);
         }
         // Original890854 skips on equality as well as a weaker magnitude.

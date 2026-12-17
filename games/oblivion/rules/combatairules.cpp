@@ -1,3 +1,4 @@
+#include <components/esm4/randomdraw.hpp>
 #include "combatairules.hpp"
 
 #include <algorithm>
@@ -176,9 +177,11 @@ namespace ESM4
     float yieldDuration(unsigned draw, const YieldSettings& settings)
     {
         validateYieldSettings(settings);
-        if (draw >= 32768)
+        if (!ESM4::RandomDraw::validRaw(draw))
             throw std::invalid_argument("invalid native yield raw draw");
-        const double result = double(draw % 10) / 10 * settings.mDurationMultiplier + settings.mDurationBase;
+        constexpr unsigned durationSteps = 10;
+        const double result
+            = double(draw % durationSteps) / durationSteps * settings.mDurationMultiplier + settings.mDurationBase;
         if (std::abs(result) > std::numeric_limits<float>::max())
             throw std::overflow_error("native yield duration overflow");
         return static_cast<float>(result);

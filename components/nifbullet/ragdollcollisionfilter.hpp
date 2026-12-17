@@ -67,10 +67,12 @@ namespace NifBullet
 
     // Full original allocator 00531d80. Allocation/reuse ownership belongs to
     // the caller; this operation does not reserve a unique live group.
+    inline constexpr std::uint16_t FirstRagdollSystemGroup = 10;
+
     inline std::uint16_t nextRagdollSystemGroup(std::uint16_t previous)
     {
         const auto next = static_cast<std::uint16_t>(std::uint32_t(previous) + 1);
-        return next == 0 ? 10 : next;
+        return next == 0 ? FirstRagdollSystemGroup : next;
     }
 
     struct RagdollInternalCollisionFilter

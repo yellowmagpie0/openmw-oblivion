@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "runtimestorage.hpp"
@@ -769,7 +770,7 @@ namespace MWWorld
             return false;
         const auto playerSettings = resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore);
         const bool essential = actor.getClass().isEssential(actor);
-        const auto recoverySettings = value == 8 && essential
+        const auto recoverySettings = value == ESM4::AV::Health && essential
             ? resolveOblivionEssentialRecoverySettings(gameWorld.mStore) : ESM4::EssentialRecoverySettings{};
         std::vector<Ptr> residents;
         if (!player && command == ESM4::ActorValueCommand::Set)

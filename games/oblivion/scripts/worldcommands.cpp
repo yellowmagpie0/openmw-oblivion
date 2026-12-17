@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/runtimelimits.hpp>
 #include <games/oblivion/world/game.hpp>
@@ -105,17 +106,17 @@ namespace MWWorld
         // Current Encumbrance is an inventory query, not a scalar AV ledger
         // entry. Preserve the separate base and disabled-reference dispatch.
         // The native weight query also applies worn-armor mastery reductions.
-        if (value == 11 && !base && !disabled && !resident.isEmpty())
+        if (value == ESM4::AV::Encumbrance && !base && !disabled && !resident.isEmpty())
             return resident == gameWorld.getPlayerPtr() ? MWWorld::Game::getPlayerEncumbrance(gameWorld)
                 : resident.getType() == ESM::REC_NPC_4
                 ? MWMechanics::oblivionNpcEncumbrance(gameWorld, resident)
                 : MWMechanics::oblivionInventoryWeight(gameWorld, resident);
-        if (value == 47 && !base && !disabled && !resident.isEmpty()
+        if (value == ESM4::AV::Invisibility && !base && !disabled && !resident.isEmpty()
             && resident.getClass().getCreatureStats(resident).getMagicEffects()
                 .getOrDefault(ESM::MagicEffect::Invisibility).getMagnitude() > 0.f)
             return 1.0;
         const double native = MWMechanics::combatService(gameWorld)->getScriptActorValue(key, value, base, disabled, gameWorld.mStore);
-        if (value == 55 && !base && !disabled && key == ESM::FormKey::dynamic("player", 1))
+        if (value == ESM4::AV::WaterBreathing && !base && !disabled && key == ESM::FormKey::dynamic("player", 1))
             return native + oblivionPotionWaterBreathing(resident);
         return native;
     }
@@ -696,8 +697,9 @@ namespace MWWorld
         const auto* values = combat.findActorValues(key);
         const auto* life = combat.findActorLife(key);
         auto* animation = gameWorld.getAnimation(actor);
-        if (!values || values->mProcess != ESM4::ActorValueProcess::Active || values->mProcessKnockedState != 0
-            || !life || life->mPhase != ESM4::ActorLifePhase::Alive || !animation)
+        if (!values || values->mProcess != ESM4::ActorValueProcess::Active
+            || values->mProcessKnockedState != ESM4::Knocked::Upright || !life
+            || life->mPhase != ESM4::ActorLifePhase::Alive || !animation)
             return false;
 
         const auto& native = gameWorld.mStore.get<ESM4::GameSetting>();
@@ -717,16 +719,16 @@ namespace MWWorld
         auto knockback = ESM4::buildKnockbackSettings(settings);
         // PushActorAway passes the result of 547690 to the process without the melee cap.
         knockback.mMaximumForce = std::numeric_limits<float>::max();
-        const float force = ESM4::damageKnockback(
-            integer(3), integer(7), ratio, magnitude, knockback, ESM4::buildPhysicalCombatSettings(settings));
+        const float force = ESM4::damageKnockback(integer(ESM4::AV::Agility), integer(ESM4::AV::Luck), ratio, magnitude,
+            knockback, ESM4::buildPhysicalCombatSettings(settings));
         const auto origin = source.getRefData().getPosition().asVec3();
         if (animation->captureNativePhysicalSource(actor.getClass().getCorrectedModel(actor)))
         {
             MWMechanics::OblivionCombatService::GetUpPlaybackUpdate update;
             update.mPlayback = combat.getUpPlayback(key).value_or(ESM4::RuntimeGetUpPlayback{});
             update.mClock = combat.findAnimationClock(key);
-            update.mKnockedState = 2;
-            update.mAction = -1;
+            update.mKnockedState = ESM4::Knocked::HitEntry;
+            update.mAction = ESM4::ProcessAction::Idle;
             update.mResetCombat = true;
             update.mScriptedPush = MWMechanics::OblivionCombatService::ScriptedPush{
                 { origin.x(), origin.y(), origin.z() }, force, static_cast<float>(gameWorld.getTimeStamp().getHour()) };
@@ -812,7 +814,8 @@ namespace MWWorld
                 if (MWMechanics::packageService(gameWorld))
                     MWMechanics::packageService(gameWorld)->clearCombatRoute(actor);
             }
-            MWMechanics::combatService(gameWorld)->setProcessKnockedState(key, 3); // Continue through the existing GetUp controller.
+            MWMechanics::combatService(gameWorld)->setProcessKnockedState(
+                key, ESM4::Knocked::Incapacitated); // Continue through the existing GetUp controller.
             if (reference)
                 reference->mCustomState.erase("obscript.dead");
             return true;
@@ -896,7 +899,7 @@ namespace MWWorld
             throw std::invalid_argument("unloaded native command requires an unambiguous actor base");
         const bool essential = npc ? (npc->mBaseConfig.tes4.flags & ESM4::Npc::TES4_Essential) != 0
                                   : (creature->mBaseConfig.tes4.flags & ESM4::Creature::TES4_Essential) != 0;
-        const auto recovery = value == 8 && essential
+        const auto recovery = value == ESM4::AV::Health && essential
             ? resolveOblivionEssentialRecoverySettings(gameWorld.mStore) : ESM4::EssentialRecoverySettings{};
         MWMechanics::combatService(gameWorld)->executeUnloadedValueCommand(key, gameWorld.mStore, value, command, source, requested,
             {false, npc != nullptr}, residents, essential, recovery);
@@ -918,11 +921,11 @@ namespace MWWorld
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
         if (!MWMechanics::combatService(gameWorld)->findActorValues(key))
             return false;
-        if (value < 8 || value > 10 || !std::isfinite(requested))
+        if (value < ESM4::AV::Health || value > ESM4::AV::Fatigue || !std::isfinite(requested))
             throw std::invalid_argument("native resource request requires a finite Health/Magicka/Fatigue value");
         const auto settings = resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore);
         const bool essential = actor.getClass().isEssential(actor);
-        const auto recovery = value == 8 && essential
+        const auto recovery = value == ESM4::AV::Health && essential
             ? resolveOblivionEssentialRecoverySettings(gameWorld.mStore) : ESM4::EssentialRecoverySettings{};
         auto adoption = MWMechanics::combatService(gameWorld)->guardLifeAdoption(actor, player ? gameWorld.mPlayer.get() : nullptr);
         auto* reference = MWWorld::Game::adoptActorLife(gameWorld, actor);

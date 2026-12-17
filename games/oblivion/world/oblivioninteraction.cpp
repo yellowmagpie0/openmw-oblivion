@@ -1,3 +1,4 @@
+#include <components/esm4/randomdraw.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/runtimelimits.hpp>
 #include <games/oblivion/rules/inventorylimits.hpp>
@@ -1771,7 +1772,7 @@ namespace MWWorld
                             if (const auto* value = std::get_if<std::int64_t>(&previous->second))
                                 attempts = *value;
                         state.mCustomState["lockpick_auto_attempts"] = attempts + 1;
-                        failed = Misc::Rng::rollProbability(gameWorld.mPrng) * 100.f >= chance;
+                        failed = Misc::Rng::rollProbability(gameWorld.mPrng) * ESM4::FullPercent >= chance;
                     }
                     MWWorld::Game::usePlayerSkill(gameWorld, ESM4::AV::Security, 0);
                     if (failed)
@@ -1890,7 +1891,7 @@ namespace MWWorld
                     : month >= 8 && month <= 10 ? flora->mPercentHarvest.autumn
                                                 : flora->mPercentHarvest.winter;
                 state.mCustomState["harvest_chance"] = static_cast<std::int64_t>(chance);
-                if (Misc::Rng::rollDice(100, gameWorld.mPrng) < chance)
+                if (Misc::Rng::rollDice(ESM4::RandomDraw::PercentileCount, gameWorld.mPrng) < chance)
                 {
                     MWWorld::Game::changePlayerInventory(gameWorld, ingredient, 1, {}, true);
                     report("harvested");

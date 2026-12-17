@@ -1,3 +1,5 @@
+#include <components/esm4/weapontype.hpp>
+#include <components/esm4/physicsunits.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -58,7 +60,7 @@ namespace MWWorld
             const auto* bow = store.get<ESM4::Weapon>().search(bowKey);
             const auto* ammo = store.get<ESM4::Ammunition>().search(ammoKey);
             return bow && ammo && !(bow->mFlags & ESM4::Rec_Deleted) && !(ammo->mFlags & ESM4::Rec_Deleted)
-                && bow->mData.type == 5 && (ammo->mData.mFlags & ~1u) == 0
+                && bow->mData.type == ESM4::WeaponType::Bow && (ammo->mData.mFlags & ~1u) == 0
                 && oblivionInstantBowEffects(store, *bow) && ammo->mEnchantment.isZeroOrUnset()
                 && ammo->mAmmoEffects.empty() && !ammo->mModel.empty();
         }
@@ -239,7 +241,7 @@ namespace MWWorld
         notifications.reserve(projectiles.size());
         // Original interior world-info setup stores this Havok gravity;
         // convert with the native projectile scale (M15 provenance, S5/272).
-        const auto gravity = ESM4::projectileHavokToWorld({0, 0, -73.57500457763672f});
+        const auto gravity = ESM4::projectileHavokToWorld({0, 0, ESM4::PhysicsUnits::DefaultGravityZ});
         for (auto it = projectiles.begin(); duration > 0 && it != projectiles.end();)
         {
             if (!active(it->second.mCell)) { ++it; continue; }

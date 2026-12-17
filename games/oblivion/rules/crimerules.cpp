@@ -1,3 +1,5 @@
+#include "processcodes.hpp"
+#include <components/esm4/randomdraw.hpp>
 #include "crimerules.hpp"
 
 #include <components/esm4/loadcell.hpp>
@@ -180,19 +182,15 @@ namespace ESM4
     bool crimeWitnessCandidate(const CrimeWitnessCandidateInput& input)
     {
         if (input.mOffenderPresent && ((input.mOffenderFlags & 0x820u) != 0
-                || input.mOffenderLifeState == 1 || input.mOffenderLifeState == 2))
+                || NativeLife::deadOrDying(input.mOffenderLifeState)))
             return false;
         if (!input.mCandidateActor || input.mCandidateIsOffender || input.mCandidateParalyzed
             || (input.mCandidateFlags & 0x800u) != 0)
             return false;
-        switch (input.mCandidateLifeState)
-        {
-            case 1:
-            case 2:
-            case 3:
-            case 6:
-                return false;
-        }
+        if (NativeLife::deadOrDying(input.mCandidateLifeState)
+            || input.mCandidateLifeState == NativeLife::RefreshWithoutWitness
+            || input.mCandidateLifeState == NativeLife::EssentialUnconscious)
+            return false;
         return input.mDetection > 0;
     }
 
@@ -385,7 +383,7 @@ namespace ESM4
 
     std::uint8_t advanceJailSkillSelection(std::optional<std::uint8_t> candidate, std::uint32_t draw)
     {
-        if (draw > 32767 || (candidate && *candidate >= 12))
+        if (!ESM4::RandomDraw::validRaw(draw) || (candidate && *candidate >= 12))
             throw std::invalid_argument("invalid native jail selection state or draw");
         return static_cast<std::uint8_t>(candidate ? *candidate + draw % 10 : draw % 21);
     }

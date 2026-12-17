@@ -1,3 +1,4 @@
+#include <components/esm4/weapontype.hpp>
 #include <games/oblivion/scene/attachments.hpp>
 #include "heldarrow.hpp"
 
@@ -41,7 +42,7 @@ namespace Oblivion
         const auto ammoId = MWWorld::OblivionProfileServices::nativeItemId(store, ammo->getCellRef().getRefId());
         const auto* weapon = store.get<ESM4::Weapon>().search(bowId);
         const auto* arrow = store.get<ESM4::Ammunition>().search(ammoId);
-        if (!weapon || weapon->mData.type != 5 || !arrow || arrow->mModel.empty())
+        if (!weapon || weapon->mData.type != ESM4::WeaponType::Bow || !arrow || arrow->mModel.empty())
             return false;
         const auto path = Misc::ResourceHelpers::correctMeshPath(arrow->mModel.getNormalized());
         auto* scene = resources->getSceneManager();

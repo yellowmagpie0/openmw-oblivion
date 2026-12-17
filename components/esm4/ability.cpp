@@ -1,3 +1,4 @@
+#include <components/esm4/randomdraw.hpp>
 #include <components/esm4/effectprofiles.hpp>
 #include "ability.hpp"
 #include "actorvalueids.hpp"
@@ -18,9 +19,10 @@ namespace ESM4
     bool diseaseTransferSucceeds(std::int32_t resistance, float base, float multiplier,
         std::uint8_t percentile)
     {
-        if (!std::isfinite(base) || !std::isfinite(multiplier) || percentile >= 100)
+        if (!std::isfinite(base) || !std::isfinite(multiplier) || !ESM4::RandomDraw::validPercentile(percentile))
             throw std::invalid_argument("invalid native disease transfer inputs");
-        const float chance = static_cast<float>(double(base) + (100. - std::min(resistance, 100)) * multiplier);
+        const float chance
+            = static_cast<float>(double(base) + (double(FullPercent) - std::min(resistance, FullPercent)) * multiplier);
         if (!std::isfinite(chance))
             throw std::invalid_argument("native disease transfer chance overflow");
         return percentile <= chance;

@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "../scripts/oblivionscriptmanager.hpp"
@@ -100,19 +101,21 @@ namespace MWMechanics
         ESM4::RuntimeBowState prepared)
     {
         prepared.mActionId = 1;
-        prepared.mAction = 4;
+        prepared.mAction = ESM4::ProcessAction::DrawBow;
         prepared.mReleaseCommitted = false;
         prepared.mProgress.mPhase = ESM4::BowAnimationPhase::Start;
         prepared.validate();
         const auto* values = findActorValues(actor);
         const auto* life = findActorLife(actor);
         const auto* melee = findMeleeState(actor);
-        if (!values || !life || values->mBase != life->mBase
-            || life->mPhase != ESM4::ActorLifePhase::Alive
+        if (!values || !life || values->mBase != life->mBase || life->mPhase != ESM4::ActorLifePhase::Alive
             || values->mProcess != ESM4::ActorValueProcess::Active
-            || values->mProcessKnockedState != 0 || values->mProcessAction != -1
-            || mBowStates.contains(actor) || mSpellCasts.contains(actor) || (melee && (melee->mStrike || melee->mReaction
-                || (melee->mFirstPerson && (melee->mFirstPerson->mReaction || melee->mFirstPerson->mStrike))))
+            || values->mProcessKnockedState != ESM4::Knocked::Upright
+            || values->mProcessAction != ESM4::ProcessAction::Idle || mBowStates.contains(actor)
+            || mSpellCasts.contains(actor)
+            || (melee
+                && (melee->mStrike || melee->mReaction
+                    || (melee->mFirstPerson && (melee->mFirstPerson->mReaction || melee->mFirstPerson->mStrike))))
             || getProcessParalysis(actor) != 0)
             throw std::invalid_argument("native bow draw requires an idle, awake Active actor");
         prepared.mPlayerHoldLatched = values->mOwner == ESM4::ActorValueOwner::Player;
@@ -127,7 +130,7 @@ namespace MWMechanics
         stateNode.mapped().mActionId = id;
         mBowStates.insert(std::move(stateNode));
         if (!mAnimationClocks.contains(actor)) mAnimationClocks.insert(std::move(clockNode));
-        mActorValues.find(actor)->second.mProcessAction = 4;
+        mActorValues.find(actor)->second.mProcessAction = ESM4::ProcessAction::DrawBow;
         if (values->mOwner == ESM4::ActorValueOwner::Player) mPlayerBowTimer = 0;
         return id;
     }
@@ -140,8 +143,8 @@ namespace MWMechanics
         if (!bow || bow->mActionId != id || !values || !life
             || life->mPhase != ESM4::ActorLifePhase::Alive
             || values->mProcess != ESM4::ActorValueProcess::Active
-            || values->mProcessKnockedState != 0
-            || (values->mProcessAction != -1 && values->mProcessAction != bow->mAction)
+            || values->mProcessKnockedState != ESM4::Knocked::Upright
+            || (values->mProcessAction != ESM4::ProcessAction::Idle && values->mProcessAction != bow->mAction)
             || getProcessParalysis(actor) != 0)
             return false;
         mActorValues.find(actor)->second.mProcessAction = bow->mAction;
@@ -157,7 +160,7 @@ namespace MWMechanics
         if (!bow || bow->mReleaseCommitted || !isActionPending(bow->mActionId, actor)
             || !values || !life || life->mPhase != ESM4::ActorLifePhase::Alive
             || values->mProcess != ESM4::ActorValueProcess::Active
-            || values->mProcessKnockedState != 0 || values->mProcessAction != bow->mAction
+            || values->mProcessKnockedState != ESM4::Knocked::Upright || values->mProcessAction != bow->mAction
             || getProcessParalysis(actor) != 0)
             return ESM4::BowActionEvent::None;
         return ESM4::bowActionEvent(bow->mAction, bow->mProgress.mPhase, present, running);
@@ -199,7 +202,7 @@ namespace MWMechanics
         auto& bow = found->second;
         if (!values || !life || life->mPhase != ESM4::ActorLifePhase::Alive
             || values->mProcess != ESM4::ActorValueProcess::Active
-            || values->mProcessKnockedState != 0 || values->mProcessAction != bow.mAction
+            || values->mProcessKnockedState != ESM4::Knocked::Upright || values->mProcessAction != bow.mAction
             || getProcessParalysis(actor) != 0
             || pendingBowEvent(actor, true, true) != ESM4::BowActionEvent::None
             || bow.mProgress.mPhase == ESM4::BowAnimationPhase::End)
@@ -233,8 +236,8 @@ namespace MWMechanics
         if (found == mBowStates.end() || found->second.mActionId != id
             || pendingBowEvent(actor, true, true) != ESM4::BowActionEvent::Attach)
             return false;
-        found->second.mAction = 5;
-        mActorValues.find(actor)->second.mProcessAction = 5;
+        found->second.mAction = ESM4::ProcessAction::ArrowAttached;
+        mActorValues.find(actor)->second.mProcessAction = ESM4::ProcessAction::ArrowAttached;
         return true;
     }
 
@@ -247,8 +250,8 @@ namespace MWMechanics
         mActions.consume(id);
         mActionOwners.erase(id);
         found->second.mReleaseCommitted = true;
-        found->second.mAction = 3;
-        mActorValues.find(actor)->second.mProcessAction = 3;
+        found->second.mAction = ESM4::ProcessAction::AttackRelease;
+        mActorValues.find(actor)->second.mProcessAction = ESM4::ProcessAction::AttackRelease;
         return true;
     }
 
@@ -424,7 +427,7 @@ namespace MWMechanics
                     = ESM4::changeActorValueModifier(prepared->mValues.mValues[ESM4::AV::Fatigue], values.mOwner,
                         ESM4::AV::Fatigue, ESM4::ActorValueModifier::Damage, -debit);
         }
-        prepared->mValues.mProcessAction = 3;
+        prepared->mValues.mProcessAction = ESM4::ProcessAction::AttackRelease;
         if (player)
         {
             preparePlayerValues(prepared->mValues, MWWorld::resolveOblivionPlayerDynamicBaseSettings(store));
@@ -520,7 +523,7 @@ namespace MWMechanics
         mActionOwners.erase(prepared.mState.mActionId);
         auto& state = mBowStates.find(key)->second;
         state.mReleaseCommitted = true;
-        state.mAction = 3;
+        state.mAction = ESM4::ProcessAction::AttackRelease;
         prepared.mCommitted = true;
         if (prepared.mPlayerView) prepared.mPlayerView->commit();
         if (prepared.mNpcView) prepared.mNpcView->commit();
@@ -876,7 +879,7 @@ namespace MWMechanics
             std::swap(found->second, node.mapped());
         }
         if (counter && !counterClock.empty()) mAnimationClocks.insert(counterClock.extract(counterClock.begin()));
-        if (counter || replacedCounter) counterValues->second.mProcessAction = 2;
+        if (counter || replacedCounter) counterValues->second.mProcessAction = ESM4::ProcessAction::AttackWindup;
         return id;
     }
 
@@ -1028,11 +1031,13 @@ namespace MWMechanics
         const auto* state = findMeleeState(actor);
         const auto* values = findActorValues(actor);
         const auto* life = findActorLife(actor);
-        if (!state || !state->mStrike || state->mStrike->mActionId != id
-            || !values || values->mProcess != ESM4::ActorValueProcess::Active
-            || !values->mProcessAction || (*values->mProcessAction != -1
-                && *values->mProcessAction != 2 && *values->mProcessAction
-                    != (state->mStrike->mKind == ESM4::MeleeStrikeKind::Counter ? 6 : 3))
+        if (!state || !state->mStrike || state->mStrike->mActionId != id || !values
+            || values->mProcess != ESM4::ActorValueProcess::Active || !values->mProcessAction
+            || (*values->mProcessAction != ESM4::ProcessAction::Idle
+                && *values->mProcessAction != ESM4::ProcessAction::AttackWindup
+                && *values->mProcessAction
+                    != (state->mStrike->mKind == ESM4::MeleeStrikeKind::Counter ? ESM4::ProcessAction::Block
+                                                                                : ESM4::ProcessAction::AttackRelease))
             || !life || life->mPhase != ESM4::ActorLifePhase::Alive)
             return false;
         const std::int16_t code = state->mStrike->processAction();
@@ -1650,7 +1655,7 @@ namespace MWMechanics
         if (!found->second.mReaction || !found->second.mReaction->mInactive
             || values->second.mProcessAction != found->second.mReaction->processAction()) return false;
         const bool keepBlock = found->second.mReaction->mKind == ESM4::MeleeReactionKind::BlockHit && blockIdlePresent;
-        values->second.mProcessAction = keepBlock ? 6 : -1;
+        values->second.mProcessAction = keepBlock ? ESM4::ProcessAction::Block : ESM4::ProcessAction::Idle;
         found->second.mReaction.reset();
         found->second.mInput = {};
         return true;
@@ -1680,11 +1685,11 @@ namespace MWMechanics
         if (found->second.mStrike->mKind == ESM4::MeleeStrikeKind::Counter && !found->second.mStrike->mInactive)
             return false;
         const bool keepBlocking = blockIdlePresent && found->second.mStrike->mKind == ESM4::MeleeStrikeKind::Counter
-            && found->second.mStrike->mContactCommitted && getProcessAction(actor) == 6;
+            && found->second.mStrike->mContactCommitted && getProcessAction(actor) == ESM4::ProcessAction::Block;
         if (isActionPending(id, actor))
             consumeContactAction(id, actor);
         clearMeleePlaybackAction(actor);
-        if (keepBlocking) mActorValues.find(actor)->second.mProcessAction = 6;
+        if (keepBlocking) mActorValues.find(actor)->second.mProcessAction = ESM4::ProcessAction::Block;
         found->second.mStrike.reset();
         finishFirstPersonMeleeStrike(actor);
         return true;
@@ -1984,7 +1989,7 @@ namespace MWMechanics
     std::optional<float> OblivionCombatService::PreparedPhysicalContact::resourceActorValue(
         const MWWorld::Ptr& actor, std::uint8_t value) const
     {
-        if (!isValid() || actor.isEmpty() || (value != 8 && value != 10))
+        if (!isValid() || actor.isEmpty() || (value != ESM4::AV::Health && value != ESM4::AV::Fatigue))
             return std::nullopt;
         const ESM4::RuntimeActorValues* values = nullptr;
         if (actor == mImpl->mAttacker.mActor)
@@ -2145,14 +2150,12 @@ namespace MWMechanics
         if (const auto* melee = findMeleeState(attackerKey); melee && melee->mStrike
             && melee->mStrike->mActionId == id && melee->mStrike->mKind == ESM4::MeleeStrikeKind::Counter)
         {
-            if (!isMeleeContactPending(id, attackerKey) || getProcessAction(attackerKey) != 2
-                || deltas.mAttackerFatigue != 0
-                || deltas.mVictimHealth != 0 || deltas.mVictimMagicka != 0
-                || deltas.mVictimFatigue != 0 || deltas.mVictimBlockFatigue != 0
-                || !deltas.mConditionChanges.empty() || deltas.mPoisonUse || !deltas.mEnchantmentChargeChanges.empty()
-                || deltas.mMeleeEnchantmentEffects
-                || deltas.mKnockback || deltas.mAttackerReaction
-                || deltas.mVictimCounterRequested || deltas.mVictimCounter
+            if (!isMeleeContactPending(id, attackerKey)
+                || getProcessAction(attackerKey) != ESM4::ProcessAction::AttackWindup || deltas.mAttackerFatigue != 0
+                || deltas.mVictimHealth != 0 || deltas.mVictimMagicka != 0 || deltas.mVictimFatigue != 0
+                || deltas.mVictimBlockFatigue != 0 || !deltas.mConditionChanges.empty() || deltas.mPoisonUse
+                || !deltas.mEnchantmentChargeChanges.empty() || deltas.mMeleeEnchantmentEffects || deltas.mKnockback
+                || deltas.mAttackerReaction || deltas.mVictimCounterRequested || deltas.mVictimCounter
                 || std::any_of(deltas.mDisarms.begin(), deltas.mDisarms.end(),
                     [&](const auto& request) { return request.mOwner != victim; })
                 || (deltas.mVictimReaction && deltas.mVictimReaction->mKind != ESM4::MeleeReactionKind::Stagger))
@@ -2186,7 +2189,7 @@ namespace MWMechanics
         {
             const auto& disease = *deltas.mVictimDisease;
             if (continuation || victim.isEmpty() || !player || victim != player->getPlayer()
-                || disease.mSpellType != 1 || disease.mEffects.empty()
+                || disease.mSpellType != ESM4::SpellData::Disease || disease.mEffects.empty()
                 || !std::all_of(disease.mEffects.begin(), disease.mEffects.end(), [](const auto& effect) {
                     return effect.mCode == ESM::fourCC("DRAT") && ESM4::AV::isAttribute(effect.mValues.mActorValue);
                 }))
@@ -2358,7 +2361,7 @@ namespace MWMechanics
             // states still spend the phase right without a body or force.
             if (receivingLife->mPhase == ESM4::ActorLifePhase::Alive
                 && receiving->mProcess == ESM4::ActorValueProcess::Active
-                && receiving->mProcessKnockedState == 0)
+                && receiving->mProcessKnockedState == ESM4::Knocked::Upright)
             {
                 expectedPhysicalHitGraph = getUpPlayback(victimKey);
                 auto graph = expectedPhysicalHitGraph.value_or(ESM4::RuntimeGetUpPlayback{});
@@ -2368,7 +2371,7 @@ namespace MWMechanics
                 graph.validate(findAnimationClock(victimKey));
                 physicalHitGraph.emplace();
                 physicalHitGraph->emplace(victimKey, std::move(graph));
-                receiving->mProcessKnockedState = 2;
+                receiving->mProcessKnockedState = ESM4::Knocked::HitEntry;
                 receiving->validate();
             }
         }
@@ -2599,12 +2602,13 @@ namespace MWMechanics
         };
         const auto stageHeldEquipment = [&](ESM4::RuntimeActorValues& values,
                                             bool reset, bool fallbackReset) {
-            if (values.mProcessAction != 6) return false;
+            if (values.mProcessAction != ESM4::ProcessAction::Block) return false;
             const auto staged = reactionStates.find(values.mActor);
             const auto* previous = staged != reactionStates.end() ? &staged->second : findMeleeState(values.mActor);
             if (!previous)
             {
-                values.mProcessAction = -1; // Legacy posture has no recoverable sequence history.
+                values.mProcessAction
+                    = ESM4::ProcessAction::Idle; // Legacy posture has no recoverable sequence history.
                 return true;
             }
             auto candidate = *previous;
@@ -2658,7 +2662,7 @@ namespace MWMechanics
             candidate.mAiIntent.reset();
             candidate.validate();
             reactionStates.insert_or_assign(values.mActor, std::move(candidate));
-            values.mProcessAction = -1;
+            values.mProcessAction = ESM4::ProcessAction::Idle;
             return true;
         };
         for (const auto& [owner, effect] : heldEquipmentEffects)
@@ -2697,15 +2701,16 @@ namespace MWMechanics
             const bool shield = left != inventory.end() && left->getType() == ESM::REC_ARMO
                 && left->get<ESM::Armor>()->mBase->mData.mType == ESM::Armor::Shield;
             if (life.mPhase != ESM4::ActorLifePhase::Alive || !action
-                || !((*action >= 0 && *action <= 5) || (*action == 6 && !shield)))
+                || !((*action >= 0 && *action <= ESM4::ProcessAction::ArrowAttached)
+                    || (*action == ESM4::ProcessAction::Block && !shield)))
                 continue;
-            if (*action == 6)
+            if (*action == ESM4::ProcessAction::Block)
             {
                 stageHeldEquipment(values, false, true);
                 continue;
             }
             // Old attack actions withdraw without resetting the independent held slot.
-            values.mProcessAction = -1;
+            values.mProcessAction = ESM4::ProcessAction::Idle;
             const auto staged = reactionStates.find(owner);
             const auto* previous = staged != reactionStates.end() ? &staged->second : findMeleeState(owner);
             if (previous)
@@ -2795,7 +2800,7 @@ namespace MWMechanics
                 };
                 fresh(*request, outgoing ? &*outgoing : nullptr, slot0, animationClock(values.mActor));
                 if (values.mProcess != ESM4::ActorValueProcess::Active || !values.mProcessAction
-                    || values.mProcessAction == 8
+                    || values.mProcessAction == ESM4::ProcessAction::Stagger
                     || life.mPhase != ESM4::ActorLifePhase::Alive || mBowStates.contains(values.mActor))
                     throw std::invalid_argument("unsupported native Stagger contact owner or slot0 source");
                 if (firstPerson)
@@ -2855,18 +2860,15 @@ namespace MWMechanics
                 firstPerson->validate();
                 const float expectedClock = previous && previous->mFirstPerson
                     ? previous->mFirstPerson->mClock : animationClock(values.mActor);
-                if (!firstPerson->mReaction || firstPerson->mStrike
-                    || firstPerson->mRetiringSequences.size() > 1
+                if (!firstPerson->mReaction || firstPerson->mStrike || firstPerson->mRetiringSequences.size() > 1
                     || firstPerson->mReaction->mKind != request->mKind
-                    || std::bit_cast<std::uint32_t>(firstPerson->mClock)
-                        != std::bit_cast<std::uint32_t>(expectedClock)
+                    || std::bit_cast<std::uint32_t>(firstPerson->mClock) != std::bit_cast<std::uint32_t>(expectedClock)
                     || values.mProcess != ESM4::ActorValueProcess::Active || !values.mProcessAction
-                    || values.mProcessAction == 8 || life.mPhase != ESM4::ActorLifePhase::Alive
-                    || mBowStates.contains(values.mActor)
+                    || values.mProcessAction == ESM4::ProcessAction::Stagger
+                    || life.mPhase != ESM4::ActorLifePhase::Alive || mBowStates.contains(values.mActor)
                     || (previous && previous->mReaction
                         && values.mProcessAction != previous->mReaction->processAction())
-                    || (previous && previous->mStrike
-                        && (!previous->mFirstPerson || !previous->mFirstPerson->mStrike)))
+                    || (previous && previous->mStrike && (!previous->mFirstPerson || !previous->mFirstPerson->mStrike)))
                     throw std::invalid_argument("invalid paired Player contact reaction ownership");
                 auto candidate = previous ? *previous : ESM4::RuntimeMeleeState{};
                 // Slot3 can remain resident after the body/first Stagger
@@ -2979,7 +2981,7 @@ namespace MWMechanics
                 || timing.mWeightedTime != 0 || timing.mOutputTime != 0 || timing.mEaseEnd < 0
                 || timing.mEasing != (timing.mEaseEnd > 0)
                 || values.mProcess != ESM4::ActorValueProcess::Active || !values.mProcessAction
-                || values.mProcessAction == 8 || life.mPhase != ESM4::ActorLifePhase::Alive
+                || values.mProcessAction == ESM4::ProcessAction::Stagger || life.mPhase != ESM4::ActorLifePhase::Alive
                 || (previous && previous->mReaction && !cachedRestart && !reactionCrossfade)
                 || mBowStates.contains(values.mActor))
                 throw std::invalid_argument("invalid or unsupported native contact reaction start");
@@ -3103,8 +3105,9 @@ namespace MWMechanics
         if (deltas.mVictimCounterRequested)
         {
             const auto* before = findActorValues(victimKey);
-            if (!receiving || before->mProcess != ESM4::ActorValueProcess::Active
-                || !before->mProcessAction || (continuation ? before->mProcessAction == 8 : before->mProcessAction != 6)
+            if (!receiving || before->mProcess != ESM4::ActorValueProcess::Active || !before->mProcessAction
+                || (continuation ? before->mProcessAction == ESM4::ProcessAction::Stagger
+                                 : before->mProcessAction != ESM4::ProcessAction::Block)
                 || findActorLife(victimKey)->mPhase != ESM4::ActorLifePhase::Alive)
                 throw std::invalid_argument("native defensive Counter requires an active blocking owner");
             if (deltas.mVictimCounter)
@@ -3112,10 +3115,10 @@ namespace MWMechanics
                 // Equipment loss may withdraw the old block before Counter
                 // acquires slot3. It must not discard the accepted incoming hit.
                 const bool equipmentReleasedBlock = equipmentOwners.contains(victimKey)
-                    && receiving->mProcessAction == -1;
+                    && receiving->mProcessAction == ESM4::ProcessAction::Idle;
                 if (receivingLife->mPhase != ESM4::ActorLifePhase::Alive
-                    || (continuation ? receiving->mProcessAction == 8
-                        : receiving->mProcessAction != 6 && !equipmentReleasedBlock))
+                    || (continuation ? receiving->mProcessAction == ESM4::ProcessAction::Stagger
+                        : receiving->mProcessAction != ESM4::ProcessAction::Block && !equipmentReleasedBlock))
                     throw std::invalid_argument("native Counter cannot survive this contact's incapacitation");
                 const auto& request = *deltas.mVictimCounter;
                 const bool brokenWeapon = std::any_of(deltas.mConditionChanges.begin(), deltas.mConditionChanges.end(),
@@ -3151,7 +3154,7 @@ namespace MWMechanics
                 candidate.validate();
                 reactionStates.insert_or_assign(victimKey, std::move(candidate));
                 if (!mAnimationClocks.contains(victimKey)) reactionClocks.emplace(victimKey, 0.f);
-                receiving->mProcessAction = 2;
+                receiving->mProcessAction = ESM4::ProcessAction::AttackWindup;
                 receiving->validate();
             }
         }
@@ -3163,7 +3166,7 @@ namespace MWMechanics
             reactionStates.erase(victimKey);
             reactionClocks.erase(victimKey);
             if (receiving->mProcessAction)
-                receiving->mProcessAction = -1;
+                receiving->mProcessAction = ESM4::ProcessAction::Idle;
         }
         prepareView(attacker, attacking, findActorLife(attackerKey), attackerView);
         if (receiving)
@@ -3400,12 +3403,14 @@ namespace MWMechanics
         const auto found = mMeleeStates.find(actor);
         if (values == mActorValues.end() || values->second.mOwner != ESM4::ActorValueOwner::Player
             || values->second.mProcess != ESM4::ActorValueProcess::Active
-            || values->second.mProcessAction != 6 || values->second.mProcessKnockedState != 0
-            || !life || life->mPhase != ESM4::ActorLifePhase::Alive
-            || mBowStates.contains(actor) || mSpellCasts.contains(actor) || getProcessParalysis(actor) != 0
-            || (found != mMeleeStates.end() && (found->second.mDodge || found->second.mStrike
-                || found->second.mReaction || (found->second.mFirstPerson
-                    && (found->second.mFirstPerson->mStrike || found->second.mFirstPerson->mReaction)))))
+            || values->second.mProcessAction != ESM4::ProcessAction::Block
+            || values->second.mProcessKnockedState != ESM4::Knocked::Upright || !life
+            || life->mPhase != ESM4::ActorLifePhase::Alive || mBowStates.contains(actor) || mSpellCasts.contains(actor)
+            || getProcessParalysis(actor) != 0
+            || (found != mMeleeStates.end()
+                && (found->second.mDodge || found->second.mStrike || found->second.mReaction
+                    || (found->second.mFirstPerson
+                        && (found->second.mFirstPerson->mStrike || found->second.mFirstPerson->mReaction)))))
             return false;
         if (!ESM4::blockingDodgeAllowed({getPlayerBaseValue(ESM4::AV::Acrobatics), dodge.mNativeGroup,
                 true, false, false, true, true}, mastery)) return false;
@@ -3437,7 +3442,7 @@ namespace MWMechanics
         if (found == mMeleeStates.end()) mMeleeStates.insert(std::move(node));
         else std::swap(found->second, node.mapped());
         if (!clocks.empty()) mAnimationClocks.insert(clocks.extract(clocks.begin()));
-        values->second.mProcessAction = 9;
+        values->second.mProcessAction = ESM4::ProcessAction::BlockingDodge;
         return true;
     }
 
@@ -3451,9 +3456,12 @@ namespace MWMechanics
         const auto* previous = found == mMeleeStates.end() ? nullptr : &found->second;
         if (values == mActorValues.end() || !life || life->mPhase != ESM4::ActorLifePhase::Alive
             || values->second.mProcess != ESM4::ActorValueProcess::Active
-            || values->second.mProcessKnockedState != 0 || values->second.mProcessAction != -1
-            || (previous && (previous->mStrike || previous->mReaction
-                || (previous->mFirstPerson && (previous->mFirstPerson->mStrike || previous->mFirstPerson->mReaction))))
+            || values->second.mProcessKnockedState != ESM4::Knocked::Upright
+            || values->second.mProcessAction != ESM4::ProcessAction::Idle
+            || (previous
+                && (previous->mStrike || previous->mReaction
+                    || (previous->mFirstPerson
+                        && (previous->mFirstPerson->mStrike || previous->mFirstPerson->mReaction))))
             || mBowStates.contains(actor) || mSpellCasts.contains(actor) || getProcessParalysis(actor) != 0)
             return false;
         const bool player = values->second.mOwner == ESM4::ActorValueOwner::Player;
@@ -3540,7 +3548,7 @@ namespace MWMechanics
         if (previous) std::swap(found->second, stateNode.mapped());
         else mMeleeStates.insert(std::move(stateNode));
         if (!clocks.empty()) mAnimationClocks.insert(clocks.extract(clocks.begin()));
-        values->second.mProcessAction = 6;
+        values->second.mProcessAction = ESM4::ProcessAction::Block;
         return true;
     }
 
@@ -3563,7 +3571,7 @@ namespace MWMechanics
         const auto* life = findActorLife(actor);
         if (found == mMeleeStates.end() || values == mActorValues.end() || !life
             || life->mPhase != ESM4::ActorLifePhase::Alive || values->second.mProcess != ESM4::ActorValueProcess::Active
-            || values->second.mProcessAction != 6 || !mAnimationClocks.contains(actor))
+            || values->second.mProcessAction != ESM4::ProcessAction::Block || !mAnimationClocks.contains(actor))
             return false;
         const bool player = values->second.mOwner == ESM4::ActorValueOwner::Player;
         const auto& state = found->second;
@@ -3609,7 +3617,7 @@ namespace MWMechanics
         next.validate();
         static_assert(std::is_nothrow_swappable_v<ESM4::RuntimeMeleeState>);
         std::swap(found->second, next);
-        values->second.mProcessAction = -1;
+        values->second.mProcessAction = ESM4::ProcessAction::Idle;
         return true;
     }
 
@@ -3624,7 +3632,7 @@ namespace MWMechanics
         if (found == mMeleeStates.end() || values == mActorValues.end() || !life
             || life->mPhase != ESM4::ActorLifePhase::Alive
             || values->second.mProcess != ESM4::ActorValueProcess::Active
-            || values->second.mProcessAction != 6 || clock == mAnimationClocks.end())
+            || values->second.mProcessAction != ESM4::ProcessAction::Block || clock == mAnimationClocks.end())
             return false;
         const auto& state = found->second;
         if (!state.mStrike || state.mStrike->mKind != ESM4::MeleeStrikeKind::Counter
@@ -3695,7 +3703,7 @@ namespace MWMechanics
         next.validate();
         static_assert(std::is_nothrow_swappable_v<ESM4::RuntimeMeleeState>);
         std::swap(found->second, next);
-        values->second.mProcessAction = -1;
+        values->second.mProcessAction = ESM4::ProcessAction::Idle;
         return true;
     }
 
@@ -3755,7 +3763,7 @@ namespace MWMechanics
         const auto* life = findActorLife(actor);
         if (!values || !life || values->mBase != idle.mBase || life->mBase != idle.mBase
             || life->mPhase == ESM4::ActorLifePhase::Dead || values->mProcess != ESM4::ActorValueProcess::Active
-            || values->mProcessKnockedState != 3 || ESM4::runtimeReferenceKey(actor) != actor
+            || values->mProcessKnockedState != ESM4::Knocked::Incapacitated || ESM4::runtimeReferenceKey(actor) != actor
             || ESM::FormKey::deserialize(actor.serialize()) != actor)
             throw std::invalid_argument("GetUp IDLE preparation requires its nonterminal raw3 actor");
         if (random.mExpectedState != mCombatRngState) return {};
@@ -3793,7 +3801,7 @@ namespace MWMechanics
         const auto found = mGetUpIdles.find(data.mActor);
         if (found == mGetUpIdles.end()) mGetUpIdles.insert(data.mNext.extract(data.mNext.begin()));
         else std::swap(found->second, data.mNext.begin()->second);
-        mActorValues.find(data.mActor)->second.mProcessKnockedState = 5;
+        mActorValues.find(data.mActor)->second.mProcessKnockedState = ESM4::Knocked::GetUpPending;
         mCombatRngState = data.mRandom.mNextState;
         data.mCommitted = true;
         mPreparedGetUpIdentity.mValue.reset();
@@ -3870,7 +3878,7 @@ namespace MWMechanics
             || ESM4::runtimeReferenceKey(actor) != actor
             || ESM::FormKey::deserialize(actor.serialize()) != actor)
             throw std::invalid_argument("GetUp playback requires native actor authority");
-        if ((update.mKnockedState && (*update.mKnockedState < 0 || *update.mKnockedState > 6))
+        if ((update.mKnockedState && (*update.mKnockedState < 0 || *update.mKnockedState > ESM4::Knocked::GetUpPlaying))
             || (update.mClock
                 && (!std::isfinite(*update.mClock) || *update.mClock < 0
                     || *update.mClock > ESM4::ActorClockLimitSeconds)))
@@ -3879,9 +3887,10 @@ namespace MWMechanics
         std::optional<ESM4::ActionLedger> scriptedActions;
         if (update.mScriptedPush)
         {
-            if (!update.mResetCombat || update.mKnockedState != 2 || update.mPlayback.mPhysicalHit
+            if (!update.mResetCombat || update.mKnockedState != ESM4::Knocked::HitEntry || update.mPlayback.mPhysicalHit
                 || (oldPhysical != mGetUpPlayback.end() && oldPhysical->second.mPhysicalHit)
-                || values->mProcess != ESM4::ActorValueProcess::Active || values->mProcessKnockedState != 0
+                || values->mProcess != ESM4::ActorValueProcess::Active
+                || values->mProcessKnockedState != ESM4::Knocked::Upright
                 || life->mPhase != ESM4::ActorLifePhase::Alive)
                 throw std::invalid_argument("scripted push requires a standing native actor");
 
@@ -3892,10 +3901,10 @@ namespace MWMechanics
             update.mPlayback.mPhysicalHit
                 = ESM4::RuntimePhysicalHit{ id, push.mSourcePosition, push.mForce, push.mStartedHour, false };
         }
-        if (update.mKnockedState == 0) update.mPlayback.mPhysicalHit.reset();
+        if (update.mKnockedState == ESM4::Knocked::Upright) update.mPlayback.mPhysicalHit.reset();
         update.mPlayback.validate(update.mClock);
         if (oldPhysical != mGetUpPlayback.end() && oldPhysical->second.mPhysicalHit
-            && !update.mPlayback.mPhysicalHit && update.mKnockedState != 0)
+            && !update.mPlayback.mPhysicalHit && update.mKnockedState != ESM4::Knocked::Upright)
             throw std::invalid_argument("physical hit ownership ends with its process recovery");
         if (update.mPlayback.mPhysicalHit && !scriptedActions)
         {
@@ -3904,11 +3913,13 @@ namespace MWMechanics
             const auto& before = *oldPhysical->second.mPhysicalHit;
             const auto& after = *update.mPlayback.mPhysicalHit;
             auto expected = before; expected.mApplied = after.mApplied;
-            if (after != expected || (before.mApplied && !after.mApplied)
-                || !isActionConsumed(after.mCauseAction)
-                || !update.mKnockedState || (*update.mKnockedState != 1 && *update.mKnockedState != 2
-                    && *update.mKnockedState != 3 && *update.mKnockedState != 5 && *update.mKnockedState != 6)
-                || (!after.mApplied && *update.mKnockedState != 2))
+            if (after != expected || (before.mApplied && !after.mApplied) || !isActionConsumed(after.mCauseAction)
+                || !update.mKnockedState
+                || (*update.mKnockedState != ESM4::Knocked::HitDown && *update.mKnockedState != ESM4::Knocked::HitEntry
+                    && *update.mKnockedState != ESM4::Knocked::Incapacitated
+                    && *update.mKnockedState != ESM4::Knocked::GetUpPending
+                    && *update.mKnockedState != ESM4::Knocked::GetUpPlaying)
+                || (!after.mApplied && *update.mKnockedState != ESM4::Knocked::HitEntry))
                 throw std::invalid_argument("physical hit frame cannot replace or replay its contact");
         }
         const auto& requests = update.mPlayback.mRequests;

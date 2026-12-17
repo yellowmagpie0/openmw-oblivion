@@ -1,3 +1,4 @@
+#include <components/esm4/weapontype.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/mechanics/oblivionarrowrecovery.hpp>
 #include <games/oblivion/world/oblivioncombatdata.hpp>
@@ -115,7 +116,7 @@ namespace MWWorld
         if (!reference.mKey.isDynamic() || reference.mKey.mNamespace != "native-reference"
             || !ammo || (ammo->mFlags & ESM4::Rec_Deleted) || (ammo->mData.mFlags & ~1u) != 0
             || !ammo->mEnchantment.isZeroOrUnset() || !ammo->mAmmoEffects.empty() || ammo->mModel.empty()
-            || !bow || (bow->mFlags & ESM4::Rec_Deleted) || bow->mData.type != 5
+            || !bow || (bow->mFlags & ESM4::Rec_Deleted) || bow->mData.type != ESM4::WeaponType::Bow
             || !oblivionInstantBowEffects(store, *bow) || !surface || (surface->mFlags & ESM4::Rec_Deleted)
             || !stone || (stone->mFlags & ESM4::Rec_Deleted)
             || (!surface->mParentKey.isNull() && surface->mParentKey != reference.mCell))

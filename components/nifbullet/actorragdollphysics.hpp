@@ -1,6 +1,7 @@
 #ifndef OPENMW_COMPONENTS_NIFBULLET_ACTORRAGDOLLPHYSICS_HPP
 #define OPENMW_COMPONENTS_NIFBULLET_ACTORRAGDOLLPHYSICS_HPP
 
+#include <components/esm4/physicsunits.hpp>
 #include "actorragdoll.hpp"
 #include "ragdollcollisionfilter.hpp"
 #include "ragdollvelocity.hpp"
@@ -52,7 +53,7 @@ namespace NifBullet
 
     // Original bhk position adapters store binary32 after multiplying by
     // these separately stored constants. The reverse is not computed as 1/k.
-    inline constexpr float RagdollNativeLengthScale = 6.999040126800537f;
+    inline constexpr float RagdollNativeLengthScale = static_cast<float>(ESM4::PhysicsUnits::WorldUnitsPerHavok);
     osg::Vec3f ragdollWorldToNativePosition(const osg::Vec3f& position,
         Nif::NativeTransformPrecision precision = Nif::NativeTransformPrecision::Double);
     osg::Vec3f ragdollNativeToWorldPosition(const osg::Vec3f& position,

@@ -1,3 +1,6 @@
+#include <components/esm4/loadspel.hpp>
+#include <games/oblivion/rules/processcodes.hpp>
+#include <components/esm4/furnituremarkers.hpp>
 #include <games/oblivion/rules/projectilelimits.hpp>
 #include <games/oblivion/rules/actorclock.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
@@ -30,6 +33,12 @@
 
 namespace ESM4
 {
+    namespace
+    {
+        constexpr std::size_t maxPlayerNameBytes = 1024;
+        constexpr std::size_t maxInterruptionReasonBytes = 1024;
+    }
+
     namespace
     {
         bool validCalendar(const CalendarInstant& instant)
@@ -74,7 +83,8 @@ namespace ESM4
 
     void RuntimePassiveAbility::validate() const
     {
-        if (mSpell.isNull() || mEffects.empty() || (mSpellType != 1 && mSpellType != 4))
+        if (mSpell.isNull() || mEffects.empty()
+            || (mSpellType != ESM4::SpellData::Disease && mSpellType != ESM4::SpellData::Ability))
             throw std::runtime_error("Invalid TES4 passive ability identity or empty effects");
         if (mEffects.size() > sMaximumCollectionSize)
             throw std::runtime_error("TES4 passive ability effect list exceeds the size limit");
@@ -580,9 +590,11 @@ namespace ESM4
                 || (i && mKeyTimes[i] < mKeyTimes[i - 1]))
                 throw std::runtime_error("Invalid TES4 supported bow key sequence");
         if (mKeyTimes.back() <= mKeyTimes.front()
-            || (mReleaseCommitted ? (mAction != 3 || phase < BowAnimationPhase::Release)
-                : (mAction == 4 ? phase > BowAnimationPhase::Attach
-                    : mAction != 5 || phase < BowAnimationPhase::Attach || phase > BowAnimationPhase::Release)))
+            || (mReleaseCommitted
+                    ? (mAction != ESM4::ProcessAction::AttackRelease || phase < BowAnimationPhase::Release)
+                    : (mAction == ESM4::ProcessAction::DrawBow ? phase > BowAnimationPhase::Attach
+                                                               : mAction != ESM4::ProcessAction::ArrowAttached
+                                  || phase < BowAnimationPhase::Attach || phase > BowAnimationPhase::Release)))
             throw std::runtime_error("Incoherent TES4 bow action and phase");
     }
 
@@ -623,7 +635,9 @@ namespace ESM4
     {
         if (mKind > MeleeStrikeKind::Counter)
             throw std::runtime_error("Invalid TES4 melee strike kind");
-        return mContactCommitted ? (mKind == MeleeStrikeKind::Counter ? 6 : 3) : 2;
+        return mContactCommitted
+            ? (mKind == MeleeStrikeKind::Counter ? ESM4::ProcessAction::Block : ESM4::ProcessAction::AttackRelease)
+            : ESM4::ProcessAction::AttackWindup;
     }
 
     static void validateMeleeRetirement(const RuntimeReactionRetirement& retirement);
@@ -676,9 +690,9 @@ namespace ESM4
     {
         switch (mKind)
         {
-            case MeleeReactionKind::BlockHit: return 6;
-            case MeleeReactionKind::Recoil: return 7;
-            case MeleeReactionKind::Stagger: return 8;
+            case MeleeReactionKind::BlockHit: return ProcessAction::Block;
+            case MeleeReactionKind::Recoil: return ProcessAction::Recoil;
+            case MeleeReactionKind::Stagger: return ProcessAction::Stagger;
         }
         throw std::runtime_error("Invalid TES4 melee reaction kind");
     }
@@ -920,7 +934,7 @@ namespace ESM4
                 throw std::runtime_error("Invalid native GetUp identity");
             for (const auto* path : {&actorModel, &model})
                 if (path->empty() || path->find('\0') != std::string::npos
-                    || path->size() >= 260 || std::any_of(path->begin(), path->end(),
+                    || path->size() >= IdlePathCapacity || std::any_of(path->begin(), path->end(),
                         [](unsigned char c) { return c >= 128; }))
                     throw std::runtime_error("Invalid native GetUp authored C-string path");
             if (!nativeIdleHasFile(model)) throw std::runtime_error("Invalid native GetUp KF model");
@@ -946,7 +960,8 @@ namespace ESM4
         for (const auto* slot : getUpSlots(mRequests))
             if (*slot && (*slot)->mIdentity == request)
             {
-                if ((*slot)->mStatus == 0) throw std::invalid_argument("Pending GetUp request has no loaded selection");
+                if ((*slot)->mStatus == ESM4::IdleStatus::Loading)
+                    throw std::invalid_argument("Pending GetUp request has no loaded selection");
                 const auto found = mRequestSelections.find(request);
                 return found != mRequestSelections.end() ? found->second : mResources.at((*slot)->mResource);
             }
@@ -1008,16 +1023,17 @@ namespace ESM4
             const auto& request = **slot;
             identity(request.mIdentity);
             requests.emplace(request.mIdentity, &request);
-            if (request.mStatus == 0)
+            if (request.mStatus == ESM4::IdleStatus::Loading)
             {
                 if (request.mResource || request.mSequence || request.mActorBound
                     || !mPendingRequests.contains(request.mIdentity))
                     throw std::runtime_error("Pending GetUp request lacks its unbound source ownership");
                 continue;
             }
-            if (request.mStatus < 1 || request.mStatus > 3 || !mResources.contains(request.mResource)
-                || (request.mStatus == 1 && (request.mSequence || request.mActorBound))
-                || (request.mStatus == 2 && (!request.mSequence || !request.mActorBound))
+            if (request.mStatus < ESM4::IdleStatus::Ready || request.mStatus > ESM4::IdleStatus::Completed
+                || !mResources.contains(request.mResource)
+                || (request.mStatus == ESM4::IdleStatus::Ready && (request.mSequence || request.mActorBound))
+                || (request.mStatus == ESM4::IdleStatus::Playing && (!request.mSequence || !request.mActorBound))
                 || (request.mSequence != 0) != request.mActorBound)
                 throw std::runtime_error("Unsupported GetUp request lifecycle");
             resources.insert(request.mResource);
@@ -1028,14 +1044,14 @@ namespace ESM4
         for (const auto& [id, pending] : mPendingRequests)
         {
             const auto found = requests.find(id);
-            if (found == requests.end() || found->second->mStatus != 0)
+            if (found == requests.end() || found->second->mStatus != ESM4::IdleStatus::Loading)
                 throw std::runtime_error("Dangling or loaded pending GetUp request");
             pending.validate();
         }
         for (const auto& [id, selection] : mRequestSelections)
         {
             const auto found = requests.find(id);
-            if (found == requests.end() || found->second->mStatus == 0)
+            if (found == requests.end() || found->second->mStatus == ESM4::IdleStatus::Loading)
                 throw std::runtime_error("Dangling or pending loaded GetUp request selection");
             selection.validate();
             const auto& resource = mResources.at(found->second->mResource);
@@ -1307,7 +1323,7 @@ namespace ESM4
                 throw std::runtime_error("TES4 leveled contact spell ownership requires runtime-state version 79");
             if (mVersion < SaveVersion::PassiveSpellType && actor.mPassiveAbilities)
                 for (const auto& ability : *actor.mPassiveAbilities)
-                    if (ability.mSpellType != 4)
+                    if (ability.mSpellType != ESM4::SpellData::Ability)
                         throw std::runtime_error("TES4 disease ownership requires runtime-state version 78");
             if (mVersion < SaveVersion::InitialAbilityMagnitude && actor.mPassiveAbilities)
                 for (const auto& ability : *actor.mPassiveAbilities)
@@ -1516,12 +1532,12 @@ namespace ESM4
                 });
             };
             if (mVersion < SaveVersion::PlayerFurniture || !seat.mReference.isContent() || !seat.mBase.isContent()
-                || seat.mCell != mPlayer.mCell || reference == mReferences.end()
-                || reference->mBase != seat.mBase || reference->mCell != seat.mCell
-                || !reference->mEnabled || reference->mDeleted || seat.mMarker >= 30
-                || seat.mPhase < 2 || seat.mPhase > 4 || !std::isfinite(seat.mElapsed) || seat.mElapsed < 0
-                || seat.mElapsed > 120 || !std::isfinite(seat.mLookYaw) || !std::isfinite(seat.mScale) || seat.mScale <= 0
-                || seat.mActorModel.empty() || !validHash(seat.mModelHash)
+                || seat.mCell != mPlayer.mCell || reference == mReferences.end() || reference->mBase != seat.mBase
+                || reference->mCell != seat.mCell || !reference->mEnabled || reference->mDeleted
+                || seat.mMarker >= ESM4::FurnitureMarker::Count || seat.mPhase < ESM4::FurnitureMarker::Enter
+                || seat.mPhase > ESM4::FurnitureMarker::Leave || !std::isfinite(seat.mElapsed) || seat.mElapsed < 0
+                || seat.mElapsed > 120 || !std::isfinite(seat.mLookYaw) || !std::isfinite(seat.mScale)
+                || seat.mScale <= 0 || seat.mActorModel.empty() || !validHash(seat.mModelHash)
                 || !std::all_of(seat.mClipHashes.begin(), seat.mClipHashes.end(), validHash))
                 throw std::runtime_error("Invalid Player furniture owner or lifecycle");
             for (unsigned i = 0; i < 3; ++i)
@@ -1580,8 +1596,10 @@ namespace ESM4
                     [&](const auto& value) { return value.mActor == actor; });
                 const auto knocked = values->mProcessKnockedState;
                 if (values->mProcess == ActorValueProcess::Low || !knocked
-                    || (*knocked != 1 && *knocked != 2 && *knocked != 3 && *knocked != 5 && *knocked != 6)
-                    || (!hit.mApplied && *knocked != 2)
+                    || (*knocked != ESM4::Knocked::HitDown && *knocked != ESM4::Knocked::HitEntry
+                        && *knocked != ESM4::Knocked::Incapacitated && *knocked != ESM4::Knocked::GetUpPending
+                        && *knocked != ESM4::Knocked::GetUpPlaying)
+                    || (!hit.mApplied && *knocked != ESM4::Knocked::HitEntry)
                     || (hit.mApplied && !mNativeActorRagdolls.contains(actor))
                     || hit.mCauseAction >= mPhysicalActions.mNext || pendingActions.contains(hit.mCauseAction))
                     throw std::runtime_error("Physical hit lost its consumed contact, process or body ownership");
@@ -1690,7 +1708,8 @@ namespace ESM4
                     || pendingActions.contains(dodge.mActionId) || values == reactionValues.end()
                     || values->second->mOwner != ActorValueOwner::Player
                     || values->second->mProcess != ActorValueProcess::Active
-                    || values->second->mProcessKnockedState != 0 || values->second->mProcessAction != 9)
+                    || values->second->mProcessKnockedState != ESM4::Knocked::Upright
+                    || values->second->mProcessAction != ESM4::ProcessAction::BlockingDodge)
                     throw std::runtime_error("Lost TES4 blocking dodge process/action ownership");
             }
             if (mVersion < SaveVersion::MeleeReleaseLatch && melee.mInput.mRequireRelease)
@@ -1913,7 +1932,7 @@ namespace ESM4
                 || !mPlayer.mBirthSign.isNull() || mPlayer.mFemale || mPlayer.mCharacterGenerationFlags != 0))
             throw std::runtime_error("TES4 runtime-state version 1/2 cannot contain character-generation state");
         if (mVersion >= SaveVersion::PlayerMetadata
-            && (mPlayer.mName.size() > 1024 || mPlayer.mRace.isNull() || mPlayer.mClass.isNull()))
+            && (mPlayer.mName.size() > maxPlayerNameBytes || mPlayer.mRace.isNull() || mPlayer.mClass.isNull()))
             throw std::runtime_error("Invalid TES4 runtime-state character-generation state");
         if (mPlayer.mAwardedSkillBooks.size() > sMaximumCollectionSize
             || (mVersion < SaveVersion::SkillBookHistory && !mPlayer.mAwardedSkillBooks.empty()))
@@ -2204,7 +2223,7 @@ namespace ESM4
                 if (actor.mPathgrid.isNull() && actor.mPathNode != 0)
                     throw std::runtime_error("TES4 actor AI state has a node without a pathgrid");
                 if (actor.mFormationIndex < -1 || actor.mRepathAttempts > 8
-                    || actor.mInterruptionReason.size() > 1024)
+                    || actor.mInterruptionReason.size() > maxInterruptionReasonBytes)
                     throw std::runtime_error("Invalid TES4 actor AI counters: " + actor.mActor.serialize()
                         + " repath=" + std::to_string(actor.mRepathAttempts)
                         + " formation=" + std::to_string(actor.mFormationIndex)

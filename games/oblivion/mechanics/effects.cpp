@@ -1,3 +1,4 @@
+#include <components/esm4/weapontype.hpp>
 #include <components/esm4/effectprofiles.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
@@ -1150,7 +1151,7 @@ namespace MWWorld
     std::optional<OblivionStaffCastInputs> resolveOblivionStaffCastInputs(
         const ESMStore& store, const ESM4::Weapon& weapon, const OblivionScriptManager* scripts)
     {
-        if ((weapon.mFlags & ESM4::Rec_Deleted) || weapon.mData.type != 4) return {};
+        if ((weapon.mFlags & ESM4::Rec_Deleted) || weapon.mData.type != ESM4::WeaponType::Staff) return {};
         // Inventory-only acquisition and equip events do not own the attack.
         if (!weapon.mScriptId.isZeroOrUnset())
         {

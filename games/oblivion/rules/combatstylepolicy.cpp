@@ -1,3 +1,4 @@
+#include <components/esm4/randomdraw.hpp>
 #include "combatstylepolicy.hpp"
 
 #include <cmath>
@@ -15,10 +16,10 @@ namespace ESM4
                 throw std::invalid_argument("native combat policy requires complete default inputs");
             for (const auto chance : { value.mDodgeChance, value.mLeftRightChance, value.mBlockChance,
                      value.mAttackChance, value.mPowerAttackChance, value.mAcrobaticDodgeChance, *value.mRushChance })
-                if (chance > 100)
+                if (chance > ESM4::FullPercent)
                     throw std::invalid_argument("native combat policy percentage outside domain");
             for (const auto chance : value.mPowerAttackDirections)
-                if (chance > 100)
+                if (chance > ESM4::FullPercent)
                     throw std::invalid_argument("native combat policy directional weight outside domain");
             for (const auto timer : { value.mDodgeLeftRight, value.mDodgeForward, value.mDodgeBack,
                      value.mIdle, value.mHold })

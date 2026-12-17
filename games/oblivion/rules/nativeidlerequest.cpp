@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/processcodes.hpp>
 #include <games/oblivion/rules/nativeidlerequest.hpp>
 
 #include <stdexcept>
@@ -7,16 +8,16 @@ namespace ESM4
     NativeIdleRequest makeNativeIdleRequest(std::uint64_t identity, std::uint64_t loadedResource)
     {
         if (!identity) throw std::invalid_argument("null native idle request identity");
-        return {identity, loadedResource, 0, loadedResource ? 1u : 0u, false};
+        return {identity, loadedResource, 0, loadedResource ? IdleStatus::Ready : IdleStatus::Loading, false};
     }
 
     NativeIdleRequest acceptNativeIdleRequestResource(const NativeIdleRequest& request, std::uint64_t resource)
     {
-        if (request.mStatus != 0)
+        if (request.mStatus != ESM4::IdleStatus::Loading)
             throw std::invalid_argument("native idle resource callback requires pending request");
         auto next = request;
         next.mResource = resource;
-        if (resource) next.mStatus = 1;
+        if (resource) next.mStatus = ESM4::IdleStatus::Ready;
         return next;
     }
 
@@ -72,14 +73,14 @@ namespace ESM4
         bool registered, std::uint64_t selectedSequence, std::int16_t action, std::uint64_t actionSequence)
     {
         NativeIdleRequestStart next{request, action, actionSequence, false};
-        if (request.mStatus != 1) return next;
-        next.mRequest.mStatus = 3;
+        if (request.mStatus != ESM4::IdleStatus::Ready) return next;
+        next.mRequest.mStatus = ESM4::IdleStatus::Completed;
         if (registered && selectedSequence)
         {
-            next.mRequest.mStatus = 2;
+            next.mRequest.mStatus = ESM4::IdleStatus::Playing;
             next.mRequest.mSequence = selectedSequence;
             next.mRequest.mActorBound = true;
-            next.mAction = 11;
+            next.mAction = ProcessAction::PlayIdle;
             next.mActionSequence = selectedSequence;
             next.mStarted = true;
         }
@@ -90,27 +91,27 @@ namespace ESM4
         std::optional<std::uint32_t> sequenceState, std::int16_t action)
     {
         NativeIdleRequestCompletion next{request, action, false};
-        if (request.mStatus != 2) return next;
+        if (request.mStatus != ESM4::IdleStatus::Playing) return next;
         if (request.mSequence && !sequenceState)
             throw std::invalid_argument("native idle completion has unresolved sequence");
         if (!request.mSequence || *sequenceState == 0)
         {
-            next.mRequest.mStatus = 3;
+            next.mRequest.mStatus = ESM4::IdleStatus::Completed;
             next.mCompleted = true;
-            if (request.mActorBound && action == 11) next.mAction = -1;
+            if (request.mActorBound && action == ProcessAction::PlayIdle) next.mAction = ESM4::ProcessAction::Idle;
         }
         return next;
     }
 
     bool nativeIdleRequestReady(const NativeIdleRequestSlots& slots) noexcept
     {
-        return slots.mPrimary && slots.mPrimary->mStatus == 1;
+        return slots.mPrimary && slots.mPrimary->mStatus == ESM4::IdleStatus::Ready;
     }
 
     bool nativeIdleRequestDone(const NativeIdleRequestSlots& slots) noexcept
     {
         return !slots.mSecondary && (!slots.mPrimary
-            || (slots.mPrimary->mSequence && slots.mPrimary->mStatus == 3));
+            || (slots.mPrimary->mSequence && slots.mPrimary->mStatus == ESM4::IdleStatus::Completed));
     }
 
     NativeIdleRequestDestruction destroyNativeIdleRequest(const NativeIdleRequest& request,
@@ -120,11 +121,12 @@ namespace ESM4
         const bool matchingCache = resourceGroup && cachedSequence && *cachedSequence == request.mSequence;
         NativeIdleRequestDestruction next;
         next.mDetachSequence = request.mSequence;
-        next.mCancelPendingLoad = !request.mResource && request.mStatus == 0;
+        next.mCancelPendingLoad = !request.mResource && request.mStatus == ESM4::IdleStatus::Loading;
         next.mEraseCacheGroup = matchingCache || !request.mSequence;
-        next.mCacheGroup = resourceGroup.value_or(0xff);
-        const bool clear = request.mActorBound && action == 11 && actionSequence == request.mSequence;
-        next.mAction = clear ? -1 : action;
+        next.mCacheGroup = resourceGroup.value_or(SequenceGroup::Missing);
+        const bool clear
+            = request.mActorBound && action == ProcessAction::PlayIdle && actionSequence == request.mSequence;
+        next.mAction = clear ? ProcessAction::Idle : action;
         next.mActionSequence = clear ? 0 : actionSequence;
         return next;
     }

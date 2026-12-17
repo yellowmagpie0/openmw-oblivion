@@ -1,3 +1,4 @@
+#include <components/esm4/weapontype.hpp>
 #include <games/oblivion/rules/characterdefaults.hpp>
 #include "classprojection.hpp"
 #include <components/esm4/actorvalueids.hpp>
@@ -650,6 +651,7 @@ namespace
         static constexpr std::array types{ ESM::Weapon::LongBladeOneHand, ESM::Weapon::LongBladeTwoHand,
             ESM::Weapon::BluntOneHand, ESM::Weapon::BluntTwoWide, ESM::Weapon::BluntTwoWide,
             ESM::Weapon::MarksmanBow };
+        static_assert(types.size() == ESM4::WeaponType::Count);
         return type < types.size() ? types[type] : ESM::Weapon::LongBladeOneHand;
     }
 
@@ -823,7 +825,9 @@ namespace MWWorld
         const auto* potion = store.get<ESM4::Potion>().search(poison);
         const auto* winner = store.getFormKeyIndex().winner(poison);
         const bool scripted = potion && ESM4::scriptedWeaponPoisonEffect(*potion).has_value();
-        if (!weapon || (weapon->mData.type > 3 && !(scripted && weapon->mData.type == 5))
+        if (!weapon
+            || (!ESM4::WeaponType::melee(weapon->mData.type)
+                && !(scripted && weapon->mData.type == ESM4::WeaponType::Bow))
             || (weapon->mFlags & ESM4::Rec_Deleted)
             || (!scripted && !(potion && ESM4::instantWeaponPoisonDamage(*potion))
                 && !isCraftedWeaponPoison(store, poison, incoming))

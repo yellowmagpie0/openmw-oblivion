@@ -1,6 +1,7 @@
 #ifndef OPENMW_COMPONENTS_NIFBULLET_RAGDOLLVELOCITY_HPP
 #define OPENMW_COMPONENTS_NIFBULLET_RAGDOLLVELOCITY_HPP
 
+#include <components/esm4/physicsunits.hpp>
 #include <osg/Vec3f>
 #include <optional>
 #include <array>
@@ -9,7 +10,7 @@
 
 namespace NifBullet
 {
-    inline constexpr float RagdollNativeDefaultGravityZ = -73.57500457763672f;
+    inline constexpr float RagdollNativeDefaultGravityZ = ESM4::PhysicsUnits::DefaultGravityZ;
 
     // Original89DA50/89DAC0 dynamic mass setter, including zero's inverse0.
     // This is the scalar store, not a body/inertia factory or mass projection.

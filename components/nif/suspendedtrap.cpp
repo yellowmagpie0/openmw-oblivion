@@ -1,3 +1,4 @@
+#include <components/nif/tes4layers.hpp>
 #include "suspendedtrap.hpp"
 
 #include "controller.hpp"
@@ -118,7 +119,7 @@ namespace Nif
             if (!candidate)
                 continue;
             if (const auto* phantom = dynamic_cast<const bhkSimpleShapePhantom*>(collisionBody(*candidate));
-                phantom && (phantom->mHavokFilter.mLayer & 0x3f) == 14)
+                phantom && Nif::Tes4Layer::index(phantom->mHavokFilter.mLayer) == Nif::Tes4Layer::Trap)
             {
                 if (damage)
                     return;

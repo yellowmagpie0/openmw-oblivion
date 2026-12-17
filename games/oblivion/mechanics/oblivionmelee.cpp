@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/armorslots.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -222,7 +223,7 @@ namespace MWMechanics
         const auto armorMastery = ESM4::buildArmorMasterySettings(settings);
         const float maximum = ESM4::buildMaximumArmorRating(settings);
         struct EquippedArmor { const ESM4::Armor* mBase = nullptr; MWWorld::Ptr mItem; };
-        std::array<EquippedArmor, 16> slots{};
+        std::array<EquippedArmor, ESM4::BipedSlotCount> slots{};
         auto& inventory = actor.getClass().getInventoryStore(actor);
         for (auto item = inventory.begin(); item != inventory.end(); ++item)
         {
@@ -238,7 +239,7 @@ namespace MWMechanics
                     throw std::invalid_argument("projected armor has no winning native definition");
                 continue;
             }
-            std::uint32_t mask = armor->mArmorFlags & 0xffffu;
+            std::uint32_t mask = armor->mArmorFlags & ESM4::BipedMask;
             if (mask == (ESM4::Armor::TES4_LeftRing | ESM4::Armor::TES4_RightRing))
             {
                 const auto left = inventory.getSlot(MWWorld::InventoryStore::Slot_LeftRing);
@@ -259,12 +260,12 @@ namespace MWMechanics
         // processes expose no shield entry; drawing/held block is not this test.
         const auto carried = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
         if (values->mProcess != ESM4::ActorValueProcess::Active || carried == inventory.end()
-            || slots[13].mItem != *carried)
-            slots[13] = {};
-        std::array<bool, 7> light{}, heavy{};
+            || slots[ESM4::ShieldSlot].mItem != *carried)
+            slots[ESM4::ShieldSlot] = {};
+        std::array<bool, ESM4::ArmorWearCount> light{}, heavy{};
         for (unsigned i = 0; i < light.size(); ++i)
         {
-            const auto* armor = slots[i == 6 ? 13 : i].mBase;
+            const auto* armor = slots[std::countr_zero(unsigned(ESM4::ArmorWearFlags[i]))].mBase;
             if (armor)
                 ((armor->mGeneralFlags & ESM4::Armor::TES4_HeavyArmor) ? heavy : light)[i] = true;
         }
@@ -274,7 +275,7 @@ namespace MWMechanics
         for (unsigned slot = 0; slot < slots.size(); ++slot)
         {
             const auto& equipped = slots[slot];
-            if (!equipped.mBase || (slot != 13 && !seenArmor.insert(equipped.mBase->mId).second))
+            if (!equipped.mBase || (slot != ESM4::ShieldSlot && !seenArmor.insert(equipped.mBase->mId).second))
                 continue;
             const auto& armor = *equipped.mBase;
             const bool isHeavy = armor.mGeneralFlags & ESM4::Armor::TES4_HeavyArmor;

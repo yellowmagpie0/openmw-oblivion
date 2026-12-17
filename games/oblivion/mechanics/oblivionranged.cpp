@@ -1,3 +1,4 @@
+#include <components/esm4/weapontype.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionranged.hpp"
@@ -45,7 +46,8 @@ namespace MWMechanics
         const auto* definition = store.get<ESM4::Weapon>().search(bowId);
         const auto bowKey = store.get<ESM4::Weapon>().findFormKey(bowId);
         const auto arrowKey = store.get<ESM4::Ammunition>().findFormKey(arrowId);
-        if (!definition || definition->mData.type != 5 || !definition->mData.health || !bowKey || !arrowKey)
+        if (!definition || definition->mData.type != ESM4::WeaponType::Bow || !definition->mData.health || !bowKey
+            || !arrowKey)
             throw std::invalid_argument("native bow query lacks winning stable bow/ammunition definitions");
 
         const auto& ref = bow->getCellRef();

@@ -172,18 +172,28 @@ namespace MWMechanics
         return authored;
     }
 
+    namespace ScriptDoor
+    {
+        enum State { Unknown, Open, Opening, Closed, Closing };
+
+        constexpr bool needsTransition(std::int64_t requested, int current)
+        {
+            return requested == 0 ? current != Closed && current != Closing : current != Open && current != Opening;
+        }
+    }
+
     inline int oblivionDoorOpenState(MWWorld::DoorState state, float currentYaw, float closedYaw)
     {
         switch (state)
         {
             case MWWorld::DoorState::Opening:
-                return 2;
+                return ScriptDoor::Opening;
             case MWWorld::DoorState::Closing:
-                return 4;
+                return ScriptDoor::Closing;
             case MWWorld::DoorState::Idle:
-                return currentYaw == closedYaw ? 3 : 1;
+                return currentYaw == closedYaw ? ScriptDoor::Closed : ScriptDoor::Open;
         }
-        return 0;
+        return ScriptDoor::Unknown;
     }
 
     inline MWWorld::DoorState oblivionDoorTransition(std::int64_t state)

@@ -1,3 +1,7 @@
+#include <games/oblivion/rules/actorclock.hpp>
+#include <components/esm4/packagefilters.hpp>
+#include <components/esm4/randomdraw.hpp>
+#include <components/esm4/furnituremarkers.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/oblivioncondition.hpp>
 #include <games/oblivion/world/pathgrids.hpp>
@@ -145,6 +149,17 @@ namespace MWMechanics
         }
 
         constexpr float sFixedStep = 1.f / 30.f;
+        constexpr int sMaxStepsPerUpdate = 8;
+        constexpr float sLowProcessInterval = .25f;
+        constexpr unsigned sLowProcessStaggerSlots = 32;
+        constexpr float sMaxElapsedSeconds = 5.f;
+        constexpr float sFastForwardPathSeconds = 300.f;
+        constexpr float sNearestNodeSearchRadius = 4096.f;
+        constexpr float sDefaultNpcFindRange = 128.f;
+        constexpr float sDisabledActivatorRange = 128.f;
+        constexpr float sDoorArrivalRadius = 128.f;
+        constexpr float sVerticalSeparation = 128.f;
+        constexpr float sDefaultFollowDistance = 128.f;
         constexpr float sArrivalTolerance = 64.f;
         constexpr float sDoorLookAheadDistance = 2.f * sArrivalTolerance;
         constexpr float sRouteTailApproachDistance = 2.f * sDoorLookAheadDistance;
@@ -152,7 +167,7 @@ namespace MWMechanics
         // authored origins can sit above the actor's feet. Keep the exception
         // through that approach and release once clear of the doorway.
         constexpr float sPhysicalDoorReleaseDistance = 2.f * sDoorLookAheadDistance;
-        constexpr float sMaximumFrameCatchup = 8.f * sFixedStep;
+        constexpr float sMaximumFrameCatchup = sMaxStepsPerUpdate * sFixedStep;
 
         std::optional<std::uint32_t> interiorTravelEntry(
             const ESM4::PathgridGraph& graph, std::uint32_t nearestNode, const ESM::Position& position)
@@ -206,7 +221,7 @@ namespace MWMechanics
             // An NPC Find with no authored distance (for example a guard
             // relieving their partner) must finish before the bodies collide.
             if (package.mTargetData.mDistance == 0 && !target.isEmpty() && target.getClass().isNpc())
-                return 128.f;
+                return sDefaultNpcFindRange;
             return std::max(1.f, static_cast<float>(package.mTargetData.mDistance));
         }
 
@@ -258,8 +273,8 @@ namespace MWMechanics
 
         bool useIdleAtLocation(const ESM4::AIPackage& package)
         {
-            return package.mPackageType == ESM4::AIPackageType::UseItemAt
-                && package.mTargetData.isObjectType() && package.mTargetData.mObjectType == 0;
+            return package.mPackageType == ESM4::AIPackageType::UseItemAt && package.mTargetData.isObjectType()
+                && package.mTargetData.mObjectType == ESM4::PackageFilter::Unfiltered;
         }
 
         const ESM4::Spell* packageSelfWeakness(const MWWorld::ESMStore& store, const ESM4::AIPackage& package)
@@ -1309,9 +1324,10 @@ namespace MWMechanics
                 doorLandingCell(mWorld.getStore(), mUnloadedLocations[marker->second].mCell, door.mTeleportPosition));
             if (!source || !destination) continue;
             const auto from = service.nearestEnabledNode(source->pathgridKey(),
-                {door.mPosition.x(), door.mPosition.y(), door.mPosition.z()}, 4096.f);
+                {door.mPosition.x(), door.mPosition.y(), door.mPosition.z()}, sNearestNodeSearchRadius);
             const auto to = service.nearestEnabledNode(destination->pathgridKey(),
-                {door.mTeleportPosition.x(), door.mTeleportPosition.y(), door.mTeleportPosition.z()}, 4096.f);
+                { door.mTeleportPosition.x(), door.mTeleportPosition.y(), door.mTeleportPosition.z() },
+                sNearestNodeSearchRadius);
             if (!from || !to) continue;
             mDoorEndpoints[i] = std::pair{*from, *to};
             const auto fromRegion = mDoorNodeRegions.at(from->mPathgrid)[from->mNode];
@@ -1372,13 +1388,14 @@ namespace MWMechanics
             mUnloadedLocationByReference.emplace(mUnloadedLocations.back().mReference, index);
             if (!mUnloadedLocations.back().mBase.isNull())
                 mUnloadedLocationsByBase[mUnloadedLocations.back().mBase].push_back(index);
-            for (std::uint32_t objectType = 1; objectType <= 35; ++objectType)
+            for (std::uint32_t objectType = ESM4::PackageFilter::Activator; objectType < ESM4::PackageFilter::Count;
+                ++objectType)
                 if (ESM4::packageObjectTypeMatches(objectType, mUnloadedLocations.back().mType))
                     mUnloadedLocationsByType[objectType].push_back(index);
             const auto& placed = mUnloadedLocations.back();
             if (placed.mType == ESM::REC_FURN4)
                 if (const auto* base = mWorld.getStore().search<ESM4::Furniture>(placed.mBase);
-                    base && (base->mActiveMarkerFlags & 0x80000000u))
+                    base && (base->mActiveMarkerFlags & ESM4::FurnitureMarker::Bed))
                     mBedsByCell[placed.mCell].push_back(index);
             if (mUnloadedLocations.back().mType == ESM::REC_DOOR4
                 && !mUnloadedLocations.back().mCell.isNull()
@@ -1488,8 +1505,9 @@ namespace MWMechanics
             // package selection and route planning run in one visible frame.
             // The phase is stable across load orders and saved normally;
             // restoring an existing actor retains its saved deadline.
-            live.mState.mNextLowProcessTick
-                = 0.25f * (1.f + static_cast<float>(reference.mFormKey.mValue % 32)) / 32.f;
+            live.mState.mNextLowProcessTick = sLowProcessInterval
+                * (1.f + static_cast<float>(reference.mFormKey.mValue % sLowProcessStaggerSlots))
+                / sLowProcessStaggerSlots;
             live.mLastRiddenHorse = reference.mHorseKey;
             live.mNeedsSelection = true;
             auto& placed = actors.try_emplace(reference.mFormKey, std::move(live)).first->second;
@@ -1919,15 +1937,15 @@ namespace MWMechanics
                     return value(npc != nullptr ? attribute(npc->mData.attribs, parameter.mNumber)
                                                 : creature != nullptr ? attribute(creature->mData.attribs, parameter.mNumber)
                                                                       : 0.0);
-                if (parameter.mNumber == 8)
+                if (parameter.mNumber == ESM4::AV::Health)
                     return value(npc != nullptr ? npc->mData.health : creature != nullptr ? creature->mData.health : 0.0);
-                if (parameter.mNumber == 9)
+                if (parameter.mNumber == ESM4::AV::Magicka)
                     return value(npc != nullptr ? npc->mBaseConfig.tes4.baseSpell
                                                 : creature != nullptr ? creature->mBaseConfig.tes4.baseSpell : 0.0);
-                if (parameter.mNumber == 10)
+                if (parameter.mNumber == ESM4::AV::Fatigue)
                     return value(npc != nullptr ? npc->mBaseConfig.tes4.fatigue
                                                 : creature != nullptr ? creature->mBaseConfig.tes4.fatigue : 0.0);
-                if (parameter.mNumber == 11)
+                if (parameter.mNumber == ESM4::AV::Encumbrance)
                 {
                     double encumbrance = 0.0;
                     const auto addWeight = [&](const std::vector<ESM4::InventoryItem>& inventory) {
@@ -1945,7 +1963,7 @@ namespace MWMechanics
                         addWeight(creature->mInventory);
                     return value(encumbrance);
                 }
-                if (npc != nullptr && parameter.mNumber >= 12 && parameter.mNumber < 33)
+                if (npc != nullptr && ESM4::AV::isSkill(parameter.mNumber))
                 {
                     const std::array<std::uint8_t, ESM4::AV::SkillCount> skills
                         = { npc->mData.skills.armorer, npc->mData.skills.athletics, npc->mData.skills.blade,
@@ -1955,7 +1973,7 @@ namespace MWMechanics
                               npc->mData.skills.mysticism, npc->mData.skills.restoration, npc->mData.skills.acrobatics,
                               npc->mData.skills.lightArmor, npc->mData.skills.marksman, npc->mData.skills.mercantile,
                               npc->mData.skills.security, npc->mData.skills.sneak, npc->mData.skills.speechcraft };
-                    return value(skills[static_cast<std::size_t>(parameter.mNumber - 12)]);
+                    return value(skills[ESM4::AV::skillIndex(parameter.mNumber)]);
                 }
                 return ESM4::ConditionValue::unsupported();
             };
@@ -2480,7 +2498,8 @@ namespace MWMechanics
             if (function == "IsPlayerMovingIntoNewSpace")
                 return value((mWorld.isPlayerTraveling() || mWorld.getPlayer().wasTeleported()) ? 1.0 : 0.0);
             if (function == "GetRandomPercent")
-                return value(static_cast<double>(stableChoice(snapshot.mActor, snapshot.mSelectionGeneration) % 100));
+                return value(static_cast<double>(
+                    stableChoice(snapshot.mActor, snapshot.mSelectionGeneration) % ESM4::RandomDraw::PercentileCount));
             if (function == "GetIsPlayableRace")
                 return value(playableRace(loadedPtrFor(subjectKey), subjectLocation->mBase) ? 1.0 : 0.0);
             return ESM4::ConditionValue::unsupported();
@@ -2798,8 +2817,8 @@ namespace MWMechanics
                     {
                         if (!inputs.mRandomDraw) return ESM4::ConditionValue::unsupported();
                         const auto draw = inputs.mRandomDraw();
-                        if (draw > 32767) return ESM4::ConditionValue::unsupported();
-                        return value(draw % 100);
+                        if (!ESM4::RandomDraw::validRaw(draw)) return ESM4::ConditionValue::unsupported();
+                        return value(draw % ESM4::RandomDraw::PercentileCount);
                     }
                     case ESM4::FUN_GetDeadCount:
                     {
@@ -3068,17 +3087,17 @@ namespace MWMechanics
                 const std::int32_t index = parameter.mNumber;
                 if (index >= 0 && index < ESM::Attribute::Length)
                     return value(nativeStats().getAttribute(ESM::Attribute::indexToRefId(index)).getModified());
-                if (index == 8)
+                if (index == ESM4::AV::Health)
                     return value(nativeStats().getHealth().getCurrent());
-                if (index == 9)
+                if (index == ESM4::AV::Magicka)
                     return value(nativeStats().getMagicka().getCurrent());
-                if (index == 10)
+                if (index == ESM4::AV::Fatigue)
                     return value(nativeStats().getFatigue().getCurrent());
-                if (index == 11)
+                if (index == ESM4::AV::Encumbrance)
                     return value(subjectPtr.getClass().getEncumbrance(subjectPtr));
                 const auto& skills = actorValueSkills();
-                if (index >= 12 && index < 12 + static_cast<std::int32_t>(skills.size()))
-                    return value(subjectPtr.getClass().getSkill(subjectPtr, skills[index - 12]));
+                if (ESM4::AV::isSkill(index))
+                    return value(subjectPtr.getClass().getSkill(subjectPtr, skills[ESM4::AV::skillIndex(index)]));
                 return ESM4::ConditionValue::unsupported();
             };
             const ESM4::RuntimeActorAiState* subjectAi = state(actorKey(subjectPtr));
@@ -3493,11 +3512,12 @@ namespace MWMechanics
                     if (!dialogue->mRandomDraw)
                         return ESM4::ConditionValue::unsupported();
                     const unsigned raw = dialogue->mRandomDraw();
-                    if (raw > 32767)
+                    if (!ESM4::RandomDraw::validRaw(raw))
                         throw std::invalid_argument("invalid native dialogue condition random draw");
-                    return value(raw % 100);
+                    return value(raw % ESM4::RandomDraw::PercentileCount);
                 }
-                return value(static_cast<double>(stableChoice(actorKey(actor), live.mState.mSelectionGeneration) % 100));
+                return value(static_cast<double>(stableChoice(actorKey(actor), live.mState.mSelectionGeneration)
+                    % ESM4::RandomDraw::PercentileCount));
             }
             return ESM4::ConditionValue::unsupported();
         };
@@ -3919,7 +3939,7 @@ namespace MWMechanics
                 || record.mPackageType == ESM4::AIPackageType::Accompany)
             {
                 const float range = record.mTargetData.mDistance > 0
-                    ? static_cast<float>(record.mTargetData.mDistance) : 128.f;
+                    ? static_cast<float>(record.mTargetData.mDistance) : sDefaultFollowDistance;
                 // Route to the leader, not a radial point which can land on
                 // the wrong side of a wall. Within the authored range, hold
                 // the follower's current reachable position.
@@ -3934,7 +3954,7 @@ namespace MWMechanics
             else
                 offset.normalize();
             const float requested = static_cast<float>(record.mTargetData.mDistance);
-            const float followDistance = requested > 0.f ? requested : 128.f;
+            const float followDistance = requested > 0.f ? requested : sDefaultFollowDistance;
             osg::Vec3f destination = target->mPosition + offset * followDistance;
             destination.z() = target->mPosition.z();
             return destination;
@@ -4471,7 +4491,7 @@ namespace MWMechanics
                 && targetKey != ESM::FormKey::dynamic("player", 1))
                 live.mDestinationCell = logical->second.mState.mCell;
             const float requestedDistance = static_cast<float>(record.mTargetData.mDistance);
-            const float followDistance = requestedDistance > 0.f ? requestedDistance : 128.f;
+            const float followDistance = requestedDistance > 0.f ? requestedDistance : sDefaultFollowDistance;
             if (record.mPackageType == ESM4::AIPackageType::Follow
                 || record.mPackageType == ESM4::AIPackageType::Accompany)
                 return live.mState.mCell == live.mDestinationCell
@@ -4745,7 +4765,7 @@ namespace MWMechanics
             return false;
         }
         const auto goal = service.nearestEnabledNode(destination->pathgridKey(),
-            {live.mDestination->x(), live.mDestination->y(), live.mDestination->z()}, 4096.f);
+            {live.mDestination->x(), live.mDestination->y(), live.mDestination->z()}, sNearestNodeSearchRadius);
         if (!goal)
         {
             live.mLastRouteFailure = "door-route-missing-destination-node";
@@ -5073,7 +5093,7 @@ namespace MWMechanics
         const ESM4::PathgridGraph* endGraph = service.graphForCell(targetGraphCell);
         const auto destinationNode = endGraph
             ? service.nearestEnabledNode(endGraph->pathgridKey(), { destination.x(), destination.y(), destination.z() },
-                4096.f)
+                sNearestNodeSearchRadius)
             : std::nullopt;
         if (!start)
             return hasContinuousRoute || ((destinationCell.isNull() || destinationCell == live.mState.mCell)
@@ -5320,7 +5340,7 @@ namespace MWMechanics
         }
         const auto destinationNode = endGraph
             ? service.nearestEnabledNode(endGraph->pathgridKey(),
-                  { live.mDestination->x(), live.mDestination->y(), live.mDestination->z() }, 4096.f)
+                  { live.mDestination->x(), live.mDestination->y(), live.mDestination->z() }, sNearestNodeSearchRadius)
             : std::nullopt;
         if (!start)
         {
@@ -5472,12 +5492,12 @@ namespace MWMechanics
             && current->mLocationData.mRadius == 0)
         {
             if (approachesDisabledActivator(*current))
-                return 128.f;
+                return sDisabledActivatorRange;
             // A chair origin can be above the floor and inside its collision mesh.
             // Let the chair's entry animation take over from within activation range.
             const auto* ref = mWorld.getStore().search<ESM4::Reference>(current->mLocationData.mReferenceKey);
             const auto* chair = ref ? mWorld.getStore().search<ESM4::Furniture>(ref->mBaseKey) : nullptr;
-            return chair && (chair->mActiveMarkerFlags & 0x40000000u) ? sArrivalTolerance : 0.f;
+            return chair && (chair->mActiveMarkerFlags & ESM4::FurnitureMarker::Chair) ? sArrivalTolerance : 0.f;
         }
         return current && live.mState.mPackageType == ESM4::AIPackageType::Travel
             ? static_cast<float>(current->mLocationData.mRadius) : 0.f;
@@ -6185,7 +6205,7 @@ namespace MWMechanics
                     }
                 }
                 live.mState.mActionTimer = live.mState.mPackageType == ESM4::AIPackageType::Sleep
-                    ? std::max(1.f, live.mState.mDurationRemaining * 3600.f)
+                    ? std::max(1.f, live.mState.mDurationRemaining * static_cast<float>(ESM4::SecondsPerGameHour))
                     : 1.f;
             }
             transitionUnloaded(live, { duration, true, true, true, false, true, false, timed, !timed,
@@ -6213,7 +6233,9 @@ namespace MWMechanics
                 || live.mState.mPackageType == ESM4::AIPackageType::Accompany
                 || live.mState.mPackageType == ESM4::AIPackageType::Escort
                 || live.mState.mPackageType == ESM4::AIPackageType::Pursue || wandersAtReference(*current);
-            if (movingTarget && live.mState.mDurationRemaining > std::max(0.f, duration) / 3600.f)
+            if (movingTarget
+                && live.mState.mDurationRemaining
+                    > std::max(0.f, duration) / static_cast<float>(ESM4::SecondsPerGameHour))
             {
                 const std::optional<osg::Vec3f> destination = resolveUnloadedDestination(*current, live);
                 if (!destination)
@@ -6239,8 +6261,9 @@ namespace MWMechanics
                     setPhase(live, ESM4::PackagePhase::Path);
                     static_cast<void>(prepareUnloadedRoute(live));
                     logTransition(live, ESM4::PackagePhase::Wait, "moving-target-repath");
-                    live.mState.mDurationRemaining
-                        = std::max(0.f, live.mState.mDurationRemaining - std::max(0.f, duration) / 3600.f);
+                    live.mState.mDurationRemaining = std::max(0.f,
+                        live.mState.mDurationRemaining
+                            - std::max(0.f, duration) / static_cast<float>(ESM4::SecondsPerGameHour));
                     return;
                 }
             }
@@ -6256,7 +6279,7 @@ namespace MWMechanics
                 // can validate the exact item stack.
                 live.mState.mActionTimer = 0.f;
                 live.mState.mDurationRemaining = std::max(0.f,
-                    live.mState.mDurationRemaining - duration / 3600.f);
+                    live.mState.mDurationRemaining - duration / static_cast<float>(ESM4::SecondsPerGameHour));
                 return;
             }
             const bool actionCompleted = live.mState.mActionReserved
@@ -6310,7 +6333,7 @@ namespace MWMechanics
             for (const auto* cell : MWWorld::Game::scene(mWorld)->getActiveCells())
                 if (cell->getCell()->isEsm4())
                     visibleCells.insert(cell->getCell()->getEsm4().mFormKey);
-        const float elapsed = std::clamp(duration, 0.f, 5.f);
+        const float elapsed = std::clamp(duration, 0.f, sMaxElapsedSeconds);
         for (auto& [_, live] : mActors)
         {
             if (skipsLowProcess(mWorld.getStore(), live.mState.mBase))
@@ -6404,20 +6427,20 @@ namespace MWMechanics
                 {
                     Log(Debug::Warning) << "TES4 AI recovered an invalid low-process tick for actor "
                                         << live.mState.mActor.serialize();
-                    live.mState.mNextLowProcessTick = 0.25f;
+                    live.mState.mNextLowProcessTick = sLowProcessInterval;
                 }
                 else if (live.mState.mNextLowProcessTick == 0.f)
-                    live.mState.mNextLowProcessTick = 0.25f;
+                    live.mState.mNextLowProcessTick = sLowProcessInterval;
                 live.mState.mNextLowProcessTick -= elapsed;
                 unsigned steps = 0;
-                while (live.mState.mNextLowProcessTick <= 0.f && steps < 8)
+                while (live.mState.mNextLowProcessTick <= 0.f && steps < sMaxStepsPerUpdate)
                 {
                     refreshReferences();
-                    executeUnloadedFixedStep(live, 0.25f);
-                    live.mState.mNextLowProcessTick += 0.25f;
+                    executeUnloadedFixedStep(live, sLowProcessInterval);
+                    live.mState.mNextLowProcessTick += sLowProcessInterval;
                     ++steps;
                 }
-                if (steps == 8 && live.mState.mNextLowProcessTick < 0.f)
+                if (steps == sMaxStepsPerUpdate && live.mState.mNextLowProcessTick < 0.f)
                     live.mState.mNextLowProcessTick = 0.f;
                 if (!std::isfinite(live.mState.mNextLowProcessTick)
                     || live.mState.mNextLowProcessTick < 0.f)
@@ -7174,11 +7197,12 @@ namespace MWMechanics
             {
                 const auto& door = mUnloadedLocations[source->second];
                 const auto marker = mUnloadedLocationByReference.find(door.mTeleportDoor);
-                const bool authored = distanceSquared(abstractPosition, door.mTeleportPosition) <= 128.f * 128.f;
+                const bool authored = distanceSquared(abstractPosition, door.mTeleportPosition)
+                    <= sDoorArrivalRadius * sDoorArrivalRadius;
                 // A saved, already realized clearance position is owned by
                 // the resident reference. Do not mistake it for a new warp.
                 const float bound = actor.getClass().isNpc() && MWWorld::Game::physics(mWorld)
-                    ? mWorld.getDoorArrivalSearchRadius(actor) : 128.f;
+                    ? mWorld.getDoorArrivalSearchRadius(actor) : sDoorArrivalRadius;
                 const bool resident = currentCell == live.mState.mCell
                     && distanceSquared(abstractPosition, actor.getRefData().getPosition().asVec3()) <= 1.f
                     && distanceSquared(abstractPosition, door.mTeleportPosition) <= bound * bound;
@@ -8013,7 +8037,7 @@ namespace MWMechanics
             // when the mesh falls short or the approach crosses a steep slope.
             const bool useExteriorPathgrid = exteriorCombat && (route.empty()
                 || (route.back() - destination).length2() > 64.f * 64.f
-                || std::abs(position.z() - destination.z()) > 128.f);
+                || std::abs(position.z() - destination.z()) > sVerticalSeparation);
             bool linkedExterior = false;
             if (!assumeReachable && !escort && (!greeting || route.empty()) && (sameCell || useExteriorPathgrid))
             {
@@ -8087,9 +8111,12 @@ namespace MWMechanics
                 // A pursuer with passage rights can open a blocking leaf on this route.
                 if (repath && MWWorld::Game::physics(mWorld))
                 {
-                    const osg::Vec3f& ahead = distanceSquared(position, destination) < 128.f * 128.f
-                        ? destination : *next;
-                    const auto door = findBlockingOblivionDoor(actor, *MWWorld::Game::physics(mWorld), ahead, 128.f, {});
+                    const osg::Vec3f& ahead
+                        = distanceSquared(position, destination) < sDoorLookAheadDistance * sDoorLookAheadDistance
+                        ? destination
+                        : *next;
+                    const auto door = findBlockingOblivionDoor(
+                        actor, *MWWorld::Game::physics(mWorld), ahead, sDoorLookAheadDistance, {});
                     if (!door.isEmpty())
                     {
                         const auto pose = MWWorld::oblivionAnimatedDoorState(mWorld, door);
@@ -9110,7 +9137,7 @@ namespace MWMechanics
                 if (live.mState.mActionTimer == 0.f)
                 {
                     live.mState.mActionTimer = live.mState.mPackageType == ESM4::AIPackageType::Sleep
-                        ? std::max(1.f, live.mState.mDurationRemaining * 3600.f)
+                        ? std::max(1.f, live.mState.mDurationRemaining * static_cast<float>(ESM4::SecondsPerGameHour))
                         : 1.f;
                 }
             }
@@ -9140,7 +9167,9 @@ namespace MWMechanics
                 || live.mState.mPackageType == ESM4::AIPackageType::Accompany
                 || live.mState.mPackageType == ESM4::AIPackageType::Escort
                 || live.mState.mPackageType == ESM4::AIPackageType::Pursue || wandersAtReference(*current);
-            if (movingTarget && live.mState.mDurationRemaining > std::max(0.f, duration) / 3600.f)
+            if (movingTarget
+                && live.mState.mDurationRemaining
+                    > std::max(0.f, duration) / static_cast<float>(ESM4::SecondsPerGameHour))
             {
                 ESM::FormKey refreshedTarget;
                 const std::optional<osg::Vec3f> refreshedDestination = highProcess
@@ -9177,8 +9206,9 @@ namespace MWMechanics
                     else
                         static_cast<void>(prepareUnloadedRoute(live));
                     logTransition(live, oldPhase, "moving-target-repath");
-                    live.mState.mDurationRemaining
-                        = std::max(0.f, live.mState.mDurationRemaining - std::max(0.f, duration) / 3600.f);
+                    live.mState.mDurationRemaining = std::max(0.f,
+                        live.mState.mDurationRemaining
+                            - std::max(0.f, duration) / static_cast<float>(ESM4::SecondsPerGameHour));
                     return true;
                 }
             }
@@ -9220,7 +9250,7 @@ namespace MWMechanics
         LiveActor& live = ensure(actor);
         if (actorIncapacitated(MWMechanics::combatService(mWorld), live.mState.mActor, actor))
             return;
-        const float elapsed = std::clamp(duration, 0.f, 5.f);
+        const float elapsed = std::clamp(duration, 0.f, sMaxElapsedSeconds);
         if (MWWorld::Game::isPlayerSummon(mWorld, live.mState.mActor))
         {
             const auto player = mWorld.getPlayerPtr();
@@ -9284,19 +9314,19 @@ namespace MWMechanics
             {
                 Log(Debug::Warning) << "TES4 AI recovered an invalid low-process tick for actor "
                                     << live.mState.mActor.serialize();
-                live.mState.mNextLowProcessTick = 0.25f;
+                live.mState.mNextLowProcessTick = sLowProcessInterval;
             }
             else if (live.mState.mNextLowProcessTick == 0.f)
-                live.mState.mNextLowProcessTick = 0.25f;
+                live.mState.mNextLowProcessTick = sLowProcessInterval;
             live.mState.mNextLowProcessTick -= elapsed;
             unsigned steps = 0;
-            while (live.mState.mNextLowProcessTick <= 0.f && steps < 8)
+            while (live.mState.mNextLowProcessTick <= 0.f && steps < sMaxStepsPerUpdate)
             {
-                static_cast<void>(executeFixedStep(actor, live, 0.25f, false));
-                live.mState.mNextLowProcessTick += 0.25f;
+                static_cast<void>(executeFixedStep(actor, live, sLowProcessInterval, false));
+                live.mState.mNextLowProcessTick += sLowProcessInterval;
                 ++steps;
             }
-            if (steps == 8 && live.mState.mNextLowProcessTick < 0.f)
+            if (steps == sMaxStepsPerUpdate && live.mState.mNextLowProcessTick < 0.f)
                 live.mState.mNextLowProcessTick = 0.f;
             if (!std::isfinite(live.mState.mNextLowProcessTick)
                 || live.mState.mNextLowProcessTick < 0.f)
@@ -9304,13 +9334,13 @@ namespace MWMechanics
             return;
         }
 
-        live.mState.mNextLowProcessTick = 0.25f;
+        live.mState.mNextLowProcessTick = sLowProcessInterval;
         live.mFixedRemainder += elapsed;
         if (elapsed == 0.f && live.mState.mPhase == ESM4::PackagePhase::Select)
             static_cast<void>(executeFixedStep(actor, live, 0.f, highProcess));
         float simulated = 0.f;
         unsigned steps = 0;
-        while (live.mFixedRemainder >= sFixedStep && steps < 8)
+        while (live.mFixedRemainder >= sFixedStep && steps < sMaxStepsPerUpdate)
         {
             static_cast<void>(executeFixedStep(actor, live, sFixedStep, highProcess));
             live.mFixedRemainder -= sFixedStep;
@@ -9691,7 +9721,7 @@ namespace MWMechanics
         requireMutableRuntime();
         if (!std::isfinite(gameHours) || gameHours < 0.f)
             return;
-        const float seconds = gameHours * 3600.f;
+        const float seconds = gameHours * static_cast<float>(ESM4::SecondsPerGameHour);
         const ESM4::CalendarInstant end = now();
         // Reuse identity lookups only across state-only steps. Inventory
         // actions and resident reconciliation can mutate the saved world, so
@@ -9748,8 +9778,9 @@ namespace MWMechanics
             float remaining = seconds;
             bool bootstrap = true;
             std::size_t iterations = 0;
-            const std::size_t iterationLimit = std::max<std::size_t>(256,
-                static_cast<std::size_t>(std::ceil(seconds / 300.f)) + 512);
+            constexpr std::size_t packageTransitionAllowance = 512;
+            const std::size_t iterationLimit
+                = static_cast<std::size_t>(std::ceil(seconds / sFastForwardPathSeconds)) + packageTransitionAllowance;
             while (bootstrap || remaining > 0.f)
             {
                 if (++iterations > iterationLimit)
@@ -9785,8 +9816,10 @@ namespace MWMechanics
                 // travel and actions after these instantaneous transitions.
                 const bool transitionOnly = previousPhase == ESM4::PackagePhase::Select
                     || previousPhase == ESM4::PackagePhase::Resolve || previousPhase == ESM4::PackagePhase::Arrive;
-                const float step = transitionOnly ? 0.f
-                    : std::min(remaining, previousPhase == ESM4::PackagePhase::Path ? 300.f : remaining);
+                const float step = transitionOnly
+                    ? 0.f
+                    : std::min(
+                          remaining, previousPhase == ESM4::PackagePhase::Path ? sFastForwardPathSeconds : remaining);
 
                 executeStep(live, step);
 
@@ -9808,7 +9841,7 @@ namespace MWMechanics
                 {
                     remaining -= step;
                     mSimulationNow = ESM4::calendarAddHours(*mSimulationNow,
-                        static_cast<double>(step) / 3600.0);
+                        static_cast<double>(step) / ESM4::SecondsPerGameHour);
                 }
                 bootstrap = false;
 
@@ -10446,8 +10479,11 @@ namespace MWMechanics
         // unoccluded point lights. This is not the original renderer's light
         // probe: flicker, spot cones, cast shadows and night-eye remain separate gaps.
         const auto luminance = [](std::uint32_t colour) {
-            return (0.2126 * (colour & 255u) + 0.7152 * ((colour >> 8) & 255u)
-                + 0.0722 * ((colour >> 16) & 255u)) / 255.0;
+            // Rec. 709 weights applied to the authored RGB bytes for the AI estimate.
+            constexpr double red = 0.2126, green = 0.7152, blue = 0.0722;
+            constexpr unsigned channelMax = 255;
+            return (red * (colour & channelMax) + green * ((colour >> 8) & channelMax)
+                + blue * ((colour >> 16) & channelMax)) / channelMax;
         };
         double illumination = 0;
         if (target.isInCell())

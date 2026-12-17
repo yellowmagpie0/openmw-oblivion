@@ -1,3 +1,4 @@
+#include <components/esm4/furnituremarkers.hpp>
 #include <games/oblivion/world/game.hpp>
 #include "esm4furniture.hpp"
 
@@ -17,7 +18,7 @@ namespace MWClass
 {
     namespace
     {
-        constexpr std::uint32_t SleepFurniture = 0x80000000u;
+        constexpr std::uint32_t SleepFurniture = ESM4::FurnitureMarker::Bed;
 
         class Sit final : public MWWorld::Action
         {
@@ -92,7 +93,7 @@ namespace MWClass
             return std::make_unique<MWWorld::OblivionInteractionAction>(ptr, MWWorld::OblivionInteractionKind::Furniture);
         if (ptr.get<ESM4::Furniture>()->mBase->mActiveMarkerFlags & SleepFurniture)
             return std::make_unique<BedRest>(ptr);
-        if (ptr.get<ESM4::Furniture>()->mBase->mActiveMarkerFlags & 0x40000000u)
+        if (ptr.get<ESM4::Furniture>()->mBase->mActiveMarkerFlags & ESM4::FurnitureMarker::Chair)
             return std::make_unique<Sit>(ptr);
         return std::make_unique<MWWorld::NullAction>();
     }

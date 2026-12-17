@@ -1,3 +1,4 @@
+#include <components/esm4/alchemy.hpp>
 #include <games/oblivion/rules/inventorylimits.hpp>
 #include <games/oblivion/ui/lockpickrules.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
@@ -602,4 +603,14 @@ TEST(ESM4InventoryMechanics, TimedModifierSentinelsAreNeverStatIndices)
     }
     modifier.mActorValue = 72;
     EXPECT_THROW(modifier.validate(), std::runtime_error);
+}
+
+TEST(ESM4InventoryMechanics, TutorialPoisonRequiresAllFourObservedInputs)
+{
+    using Recipe = ESM4::NoviceAlchemyPoison;
+    EXPECT_TRUE(Recipe::supports(5, 40, 50, 10));
+    EXPECT_FALSE(Recipe::supports(6, 40, 50, 10));
+    EXPECT_FALSE(Recipe::supports(5, 41, 50, 10));
+    EXPECT_FALSE(Recipe::supports(5, 40, 51, 10));
+    EXPECT_FALSE(Recipe::supports(5, 40, 50, 11));
 }

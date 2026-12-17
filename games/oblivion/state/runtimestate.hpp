@@ -1,6 +1,10 @@
 #ifndef OPENMW_COMPONENTS_ESM4_RUNTIMESTATE_H
 #define OPENMW_COMPONENTS_ESM4_RUNTIMESTATE_H
 
+#include <components/esm4/loadspel.hpp>
+#include <games/oblivion/rules/sequencegroup.hpp>
+#include <games/oblivion/rules/processcodes.hpp>
+#include <components/esm4/furnituremarkers.hpp>
 #include <games/oblivion/rules/inventorylimits.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/bounditemsource.hpp>
@@ -97,7 +101,7 @@ namespace ESM4
         ESM::FormKey mReference, mBase, mCell;
         ESM::Position mPlacement{};
         float mScale = 1;
-        std::uint8_t mMarker = 0, mPhase = 2; // native GetSitting: 2/3/4
+        std::uint8_t mMarker = 0, mPhase = ESM4::FurnitureMarker::Enter;
         float mElapsed = 0, mLookYaw = 0;
         std::string mActorModel, mModelHash;
         std::array<std::string, 3> mClipHashes; // enter, sit, exit
@@ -410,7 +414,7 @@ namespace ESM4
         std::vector<RuntimePassiveValueModifier> mEffects;
         // Older owners were exclusively Ability4. Never infer this from an
         // effect code or changed content when restoring an applied effect.
-        std::uint32_t mSpellType = 4;
+        std::uint32_t mSpellType = ESM4::SpellData::Ability;
         void validate() const;
         friend bool operator==(const RuntimePassiveAbility&, const RuntimePassiveAbility&) = default;
     };
@@ -792,7 +796,7 @@ namespace ESM4
         float mPlaybackRate = 1;
         BowAnimationProgress mProgress;
         std::array<float, 5> mKeyTimes{};
-        std::int16_t mAction = 4;
+        std::int16_t mAction = ESM4::ProcessAction::DrawBow;
         bool mReleaseCommitted = false;
         // v39: accepted Player input latch, retained through held playback.
         bool mPlayerHoldLatched = false;
@@ -993,7 +997,7 @@ namespace ESM4
     struct RuntimeBlockingDodge
     {
         std::uint64_t mActionId = 0;
-        std::uint16_t mNativeGroup = 11;
+        std::uint16_t mNativeGroup = SequenceGroup::DodgeForward;
         RuntimeDodgeView mBody;
         std::optional<RuntimeDodgeView> mFirstPerson;
         void validate() const;

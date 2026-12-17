@@ -223,6 +223,11 @@ namespace ESM4
         Unknown,
     };
 
+    // CTDA stores the operator in the top three bits. Bit 4 is reserved.
+    inline constexpr unsigned ConditionOperatorShift = 5;
+    inline constexpr unsigned ReservedComparisonBit = 1u << (ConditionOperatorShift - 1);
+    constexpr std::uint8_t rawConditionOperator(std::uint8_t flags) { return flags >> ConditionOperatorShift; }
+
     ConditionOperator conditionOperator(std::uint8_t flags);
     std::string_view conditionOperatorName(ConditionOperator value);
 

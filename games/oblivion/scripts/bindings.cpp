@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include "bindings.hpp"
 
@@ -32,7 +33,7 @@ namespace Oblivion
             const auto found = std::find(ids.begin(), ids.end(), id);
             if (found == ids.end())
                 throw std::invalid_argument("unknown native skill");
-            return static_cast<std::uint8_t>(12 + (found - ids.begin()));
+            return ESM4::AV::skillId(static_cast<unsigned>(found - ids.begin()));
         }
 
         std::uint8_t actorValue(const StatKey& key)
@@ -40,15 +41,16 @@ namespace Oblivion
             switch (key.mKind)
             {
                 case StatKey::Resource:
-                    return static_cast<std::uint8_t>(8 + key.mIndex);
+                    return static_cast<std::uint8_t>(ESM4::AV::Health + key.mIndex);
                 case StatKey::Skill:
                     return skillValue(key.mSkill);
                 case StatKey::Attribute:
-                    if (key.mIndex < 0 || key.mIndex >= 8)
+                    if (key.mIndex < 0 || key.mIndex >= ESM4::AV::AttributeCount)
                         throw std::invalid_argument("unknown native attribute");
                     return static_cast<std::uint8_t>(key.mIndex);
                 case StatKey::Ai:
-                    constexpr std::array<std::uint8_t, 4> values{ 35, 33, 34, 36 };
+                    constexpr std::array values{ ESM4::AV::Energy, ESM4::AV::Aggression,
+                        ESM4::AV::Confidence, ESM4::AV::Responsibility };
                     return values.at(static_cast<std::size_t>(key.mIndex));
             }
             throw std::invalid_argument("unknown actor value");

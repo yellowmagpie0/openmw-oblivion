@@ -483,6 +483,13 @@ namespace
         EXPECT_EQ(MWMechanics::oblivionDoorOpenState(DoorState::Idle, 1.f, 0.f), 1);
         EXPECT_EQ(MWMechanics::oblivionDoorOpenState(DoorState::Opening, 0.f, 0.f), 2);
         EXPECT_EQ(MWMechanics::oblivionDoorOpenState(DoorState::Closing, 1.f, 0.f), 4);
+        for (const auto request : { -1, 0, 1, 2 })
+        {
+            EXPECT_EQ(MWMechanics::ScriptDoor::needsTransition(request, 1), request == 0);
+            EXPECT_EQ(MWMechanics::ScriptDoor::needsTransition(request, 2), request == 0);
+            EXPECT_EQ(MWMechanics::ScriptDoor::needsTransition(request, 3), request != 0);
+            EXPECT_EQ(MWMechanics::ScriptDoor::needsTransition(request, 4), request != 0);
+        }
         EXPECT_EQ(MWMechanics::oblivionDoorTransition(0), DoorState::Closing);
         EXPECT_EQ(MWMechanics::oblivionDoorTransition(1), DoorState::Opening);
         EXPECT_EQ(MWMechanics::oblivionDoorTransition(-1), DoorState::Opening);

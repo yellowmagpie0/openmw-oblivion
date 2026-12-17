@@ -1,6 +1,7 @@
 #ifndef OPENMW_MWGUI_WORLD_MAP_PROJECTION_H
 #define OPENMW_MWGUI_WORLD_MAP_PROJECTION_H
 
+#include <components/misc/constants.hpp>
 #include <components/esm4/loadwrld.hpp>
 
 #include <osg/Vec2f>
@@ -24,7 +25,7 @@ namespace MWGui
     // WRLD describes a north-up image in TES4 exterior cell coordinates.
     inline osg::Vec2f projectWorldMap(const ESM4::World::Map& map, float x, float y)
     {
-        constexpr float cellSize = 4096.f;
+        constexpr float cellSize = Constants::ESM4CellSizeInUnits;
         return { (x / cellSize - map.NWcellX) / (map.SEcellX - map.NWcellX) * map.width,
             (map.NWcellY - y / cellSize) / (map.NWcellY - map.SEcellY) * map.height };
     }

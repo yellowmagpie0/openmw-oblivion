@@ -38,8 +38,8 @@ namespace ESM4
     {
         ESM::FormKey mPoison;
         ESM::FormKey mAttacker;
-        float mMagnitude = 1;
-        float mDuration = 5;
+        float mMagnitude = NoviceAlchemyPoison::Magnitude;
+        float mDuration = NoviceAlchemyPoison::Duration;
         float mElapsed = 0;
 
         void validate() const
@@ -47,7 +47,7 @@ namespace ESM4
             if (!mPoison.isDynamic() || mPoison.mNamespace != "shared-item" || !mPoison.mValue
                 || ESM::FormKey::deserialize(mPoison.serialize()) != mPoison
                 || mAttacker != ESM::FormKey::dynamic("player", 1)
-                || mMagnitude != 1 || mDuration != 5
+                || mMagnitude != NoviceAlchemyPoison::Magnitude || mDuration != NoviceAlchemyPoison::Duration
                 || !std::isfinite(mElapsed) || mElapsed < 0 || mElapsed >= mDuration)
                 throw std::invalid_argument("invalid crafted weapon poison ownership or lifetime");
         }

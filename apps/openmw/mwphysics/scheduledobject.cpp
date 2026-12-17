@@ -1,3 +1,4 @@
+#include <components/nif/tes4layers.hpp>
 #include "scheduledobject.hpp"
 #include "scheduledbody.hpp"
 
@@ -80,8 +81,8 @@ namespace MWPhysics
             for (std::size_t index = 0; index < bodies.size(); ++index)
             {
                 const auto& definition = owner->mDefinition.mBodies.at(index);
-                const auto layer = definition.mInfoFilter.mLayer & 0x3f;
-                if (definition.mFixed || (layer != 14 && layer != 16)) continue;
+                const auto layer = Nif::Tes4Layer::index(definition.mInfoFilter.mLayer);
+                if (definition.mFixed || !Nif::Tes4Layer::trapVolume(layer)) continue;
                 const auto* body = btRigidBody::upcast(bodies[index]);
                 for (int i = 0; i < dispatcher->getNumManifolds(); ++i)
                 {

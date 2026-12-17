@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/scene/idleresources.hpp>
 #include <games/oblivion/world/game.hpp>
@@ -254,7 +255,7 @@ namespace MWWorld
         const auto* form = id.getIf<ESM::FormId>();
         const auto* weapon = generated ? gameWorld.mStore.search<ESM4::Weapon>(*generated)
             : form ? gameWorld.mStore.get<ESM4::Weapon>().search(*form) : nullptr;
-        if (!weapon || weapon->mData.type > 255)
+        if (!weapon || weapon->mData.type > std::numeric_limits<std::uint8_t>::max())
             throw std::invalid_argument("native weapon query requires its winning byte-sized weapon type");
         // The equipped entry qualifies even while sheathed. Projected TES3
         // skill/type fields cannot substitute for the native WEAP category.
@@ -432,7 +433,7 @@ namespace MWWorld
                     if (*slot && (*slot)->mIdentity == request)
                     {
                         (*slot)->mResource = resource;
-                        (*slot)->mStatus = 1;
+                        (*slot)->mStatus = ESM4::IdleStatus::Ready;
                     }
                 if (selected != graph.mResources.at(resource)) graph.mRequestSelections.emplace(request, selected);
                 graph.mPendingRequests.erase(request);
@@ -510,7 +511,7 @@ namespace MWWorld
         {
             MWMechanics::OblivionCombatService::GetUpPlaybackUpdate stopped;
             stopped.mPlayback.mNextIdentity = previousGraph->mNextIdentity;
-            stopped.mKnockedState = 0; stopped.mAction = -1;
+            stopped.mKnockedState = ESM4::Knocked::Upright; stopped.mAction = ESM4::ProcessAction::Idle;
             stopped.mClock = service.findAnimationClock(key); stopped.mResetCombat = true;
             const auto random = service.combatRandomState(); stopped.mRandom = {random, random, 0};
             auto state = service.prepareGetUpPlayback(key, std::move(stopped));
@@ -539,7 +540,7 @@ namespace MWWorld
         const auto hitGraph = service.getUpPlayback(key);
         const bool physicalHit = hitGraph && hitGraph->mPhysicalHit;
         const bool pendingHit = physicalHit && !hitGraph->mPhysicalHit->mApplied;
-        if (!dead && (raw == 1 || raw == 2) && !physicalHit) return false;
+        if (!dead && (raw == ESM4::Knocked::HitDown || raw == ESM4::Knocked::HitEntry) && !physicalHit) return false;
         // Initial restore is observational. A pending contact must retain its
         // exact saved owner until the first advancing frame applies the force.
         if (pendingHit && duration == 0) return true;
@@ -551,7 +552,8 @@ namespace MWWorld
         if (!raw && !incapacitated) return false;
         const auto previous = service.actorRagdoll(key);
         if (duration == 0 && !previous && (dead || !raw)) return false;
-        if (!animation.hasPhysicalPose() && (previous || pendingHit || dead || (raw == 0 && incapacitated)))
+        if (!animation.hasPhysicalPose()
+            && (previous || pendingHit || dead || (raw == ESM4::Knocked::Upright && incapacitated)))
         {
             if (!gameWorld.mPhysics) throw std::invalid_argument("recovery requires World physics");
             auto model = previous ? VFS::Path::Normalized(previous->mModel) : actor.getClass().getCorrectedModel(actor);
@@ -664,11 +666,12 @@ namespace MWWorld
                     for (const auto& filter : *cached->mInternalFilters)
                         usedGroups.insert(static_cast<std::uint16_t>(filter.mPackedFilter >> 16));
             }
-            internal.mSystemGroup = 10;
+            internal.mSystemGroup = NifBullet::FirstRagdollSystemGroup;
             while (usedGroups.contains(internal.mSystemGroup))
             {
                 internal.mSystemGroup = NifBullet::nextRagdollSystemGroup(internal.mSystemGroup);
-                if (internal.mSystemGroup == 10) throw std::overflow_error("recovery collision groups exhausted");
+                if (internal.mSystemGroup == NifBullet::FirstRagdollSystemGroup)
+                    throw std::overflow_error("recovery collision groups exhausted");
             }
             auto bodies = gameWorld.mPhysics->prepareActorRagdoll(actor, *definition, NifBullet::RagdollNativeLengthScale,
                 poses, MWPhysics::CollisionType_Actor,
@@ -700,8 +703,10 @@ namespace MWWorld
             entering.mPlayback = service.getUpPlayback(key).value_or(ESM4::RuntimeGetUpPlayback{});
             if (pendingHit) entering.mPlayback.mPhysicalHit->mApplied = true;
             entering.mClock = service.findAnimationClock(key);
-            entering.mKnockedState = raw ? raw : (paralysis ? 3 : 4);
-            entering.mAction = previous && !pendingHit ? values->mProcessAction : std::optional<std::int16_t>(-1);
+            entering.mKnockedState
+                = raw ? raw : (paralysis ? ESM4::Knocked::Incapacitated : ESM4::Knocked::FatigueEntry);
+            entering.mAction = previous && !pendingHit ? values->mProcessAction
+                                                       : std::optional<std::int16_t>(ESM4::ProcessAction::Idle);
             entering.mResetCombat = true;
             const auto random = service.combatRandomState(); entering.mRandom = {random, random, 0};
             auto state = dead ? nullptr : service.prepareGetUpPlayback(key, std::move(entering));
@@ -736,7 +741,7 @@ namespace MWWorld
             MWMechanics::OblivionCombatService::GetUpPlaybackUpdate applied;
             applied.mPlayback = *hitGraph; applied.mPlayback.mPhysicalHit->mApplied = true;
             applied.mClock = service.findAnimationClock(key); applied.mKnockedState = raw;
-            applied.mAction = -1; applied.mResetCombat = true;
+            applied.mAction = ESM4::ProcessAction::Idle; applied.mResetCombat = true;
             const auto random = service.combatRandomState(); applied.mRandom = {random, random, 0};
             auto state = service.prepareGetUpPlayback(key, std::move(applied));
             auto scene = animation.prepareNativeSequenceLayers({});
@@ -749,7 +754,7 @@ namespace MWWorld
             if (!cache->commit() || !state->commit() || !scene->commit() || (first && !first->commit()))
                 throw std::logic_error("physical hit publication changed");
         }
-        if (raw == 4 || (raw == 2 && duration > 0))
+        if (raw == ESM4::Knocked::FatigueEntry || (raw == ESM4::Knocked::HitEntry && duration > 0))
         {
             const auto snapshot = service.actorRagdoll(key);
             if (!snapshot || !gameWorld.mPhysics) throw std::invalid_argument("knockdown has no physical owner");
@@ -763,14 +768,15 @@ namespace MWWorld
                     if (blend.mBodyRecord == root->mBodyRecord) gain = blend.mGains.mHierarchy;
             if (ESM4::knockdownBlendEntryReady(source->reactionRootRecord().has_value(), gain))
             {
-                const auto next = raw == 2 ? 1 : 3;
+                const auto next
+                    = raw == ESM4::Knocked::HitEntry ? ESM4::Knocked::HitDown : ESM4::Knocked::Incapacitated;
                 service.setProcessKnockedState(key, next);
                 Log(Debug::Verbose) << "M15 recovery transition: actor=" << key.serialize()
                                     << " from=" << unsigned(raw) << " to=" << next;
                 raw = next;
             }
         }
-        if (raw == 1 && physicalHit && duration > 0)
+        if (raw == ESM4::Knocked::HitDown && physicalHit && duration > 0)
         {
             const auto action = ESM4::resolvePhysicalHitRecovery({hitGraph->mPhysicalHit->mStartedHour,
                 gameWorld.getTimeStamp().getHour(), gameWorld.mTimeManager->getGameTimeScale(), fatigue, paralysis != 0});
@@ -782,9 +788,10 @@ namespace MWWorld
             if (action == ESM4::PhysicalHitRecoveryAction::GetUp
                 || (action == ESM4::PhysicalHitRecoveryAction::CheckRootHeight
                     && ESM4::physicalHitRootHeightReady(height)))
-                service.setProcessKnockedState(key, 3); // Existing selector observes native GetUp state3.
+                service.setProcessKnockedState(
+                    key, ESM4::Knocked::Incapacitated); // Existing selector observes native GetUp state3.
         }
-        if (duration > 0 && (raw == 1 || raw == 3)
+        if (duration > 0 && (raw == ESM4::Knocked::HitDown || raw == ESM4::Knocked::Incapacitated)
             && life->mPhase == ESM4::ActorLifePhase::EssentialUnconscious)
         {
             const bool essential = actor.getClass().isEssential(actor);
@@ -814,7 +821,9 @@ namespace MWWorld
         const auto* life = service.findActorLife(key);
         if (!values || !life || values->mProcess == ESM4::ActorValueProcess::Low) return false;
         const auto raw = service.getProcessKnockedState(key);
-        if (raw != 3 && raw != 5 && raw != 6) return false;
+        if (raw != ESM4::Knocked::Incapacitated && raw != ESM4::Knocked::GetUpPending
+            && raw != ESM4::Knocked::GetUpPlaying)
+            return false;
         const auto savedGraph = service.getUpPlayback(key);
         if (duration == 0 && !savedGraph) return false;
         const float fatigue = actor == gameWorld.getPlayerPtr() ? service.getPlayerValue(ESM4::AV::Fatigue)
@@ -853,14 +862,17 @@ namespace MWWorld
             if (sequence.mState.mInactive || sequence.mState.mRetirement) return;
             const auto& source = metadata(sequence.mResource);
             sequence.mState = ESM4::retireNativeClampSequence(sequence.mState, source.mFrequency,
-                ESM4::meleeBlendDuration({}, ESM4::meleeBlendFrames(textKeys(source)), .1f),
+                ESM4::meleeBlendDuration({}, ESM4::meleeBlendFrames(textKeys(source))),
                 sequence.mTransitionFrame);
             if (graph.mResidentSequence == id) graph.mResidentSequence = 0;
         };
         bool startPhysical = false;
         float startKey = 0;
-        const auto legacy = raw == 5 && !service.getUpPlayback(key) ? service.getUpIdle(key) : std::nullopt;
-        if (duration > 0 && ((!incapacitated && raw == 3) || (raw == 5 && !graph.mRequests.mPrimary && legacy)))
+        const auto legacy
+            = raw == ESM4::Knocked::GetUpPending && !service.getUpPlayback(key) ? service.getUpIdle(key) : std::nullopt;
+        if (duration > 0
+            && ((!incapacitated && raw == ESM4::Knocked::Incapacitated)
+                || (raw == ESM4::Knocked::GetUpPending && !graph.mRequests.mPrimary && legacy)))
         {
             OblivionNativeIdleSelection selected{key, {}, {}, {}, seed, seed, 0};
             if (legacy)
@@ -878,9 +890,9 @@ namespace MWWorld
                     Log(Debug::Warning) << "M15 GetUp actor=" << key.serialize() << ": " << error.what();
                 }
             }
-            next.mResetCombat = true; next.mAction = -1;
+            next.mResetCombat = true; next.mAction = ESM4::ProcessAction::Idle;
             next.mRandom = {selected.mExpectedRandomState, selected.mNextRandomState, selected.mRandomDraws};
-            if (selected.mIdle.isNull()) next.mKnockedState = 0;
+            if (selected.mIdle.isNull()) next.mKnockedState = ESM4::Knocked::Upright;
             else
             {
                 const auto request = allocate();
@@ -922,10 +934,10 @@ namespace MWWorld
                 }
                 else graph.mPendingRequests.emplace(request, ESM4::RuntimeGetUpPendingRequest{
                     values->mBase, selected.mIdle, selected.mActorModel, selected.mModel, true});
-                next.mKnockedState = 5;
+                next.mKnockedState = ESM4::Knocked::GetUpPending;
             }
         }
-        else if (duration > 0 && raw == 5 && ESM4::nativeIdleRequestReady(graph.mRequests)
+        else if (duration > 0 && raw == ESM4::Knocked::GetUpPending && ESM4::nativeIdleRequestReady(graph.mRequests)
             && (!graph.mResidentSequence || (!graph.mSequences.at(graph.mResidentSequence).mState.mTiming.mEasing
                 && !graph.mSequences.at(graph.mResidentSequence).mState.mRetirement)))
         {
@@ -946,7 +958,7 @@ namespace MWWorld
             auto& ni = graph.mSequences.at(sequence); ni.mState = {}; ni.mManaged = true;
             ni.mTransitionFrame.reset(); ni.mPoseSnapshot.reset();
             ni.mState.mTiming.mEasing = true;
-            ni.mState.mTiming.mEaseEnd = ESM4::meleeBlendDuration({}, ESM4::meleeBlendFrames(textKeys(source)), .1f);
+            ni.mState.mTiming.mEaseEnd = ESM4::meleeBlendDuration({}, ESM4::meleeBlendFrames(textKeys(source)));
             if (ni.mState.mTiming.mEaseEnd <= 0) ni.mState.mTiming.mEasing = false;
             // Actor clocks use seconds; an authored nonzero KF start must not
             // add a dead interval before playback begins.
@@ -958,11 +970,12 @@ namespace MWWorld
             const auto started = ESM4::startNativeIdleRequest(request, true, sequence, -1, 0);
             request = started.mRequest; next.mAction = started.mAction;
             graph.mResidentSequence = graph.mActionSequence = started.mActionSequence;
-            next.mKnockedState = 6; next.mResetCombat = true;
+            next.mKnockedState = ESM4::Knocked::GetUpPlaying; next.mResetCombat = true;
             startPhysical = animation.hasPhysicalPose(); startKey = keys.mTimes[0];
         }
-        else if (duration > 0 && raw == 5 && !graph.mRequests.mPrimary && !graph.mRequests.mSecondary)
-            next.mKnockedState = 3;
+        else if (duration > 0 && raw == ESM4::Knocked::GetUpPending && !graph.mRequests.mPrimary
+            && !graph.mRequests.mSecondary)
+            next.mKnockedState = ESM4::Knocked::Incapacitated;
 
         for (auto& [id, sequence] : graph.mSequences)
         {
@@ -970,7 +983,7 @@ namespace MWWorld
             const auto& source = metadata(sequence.mResource);
             const auto keys = ESM4::reactionKeyTimes(textKeys(source));
             const std::array<float, 2> seconds{keys.mTimes[0] / source.mFrequency, keys.mTimes[1] / source.mFrequency};
-            const auto retirement = ESM4::meleeBlendDuration({}, ESM4::meleeBlendFrames(textKeys(source)), .1f);
+            const auto retirement = ESM4::meleeBlendDuration({}, ESM4::meleeBlendFrames(textKeys(source)));
             sequence.mState = id == graph.mResidentSequence
                 ? ESM4::advanceNativeResidentClampSequence(sequence.mState, previousClock, *next.mClock,
                     source.mFrequency, source.mStartTime, source.mStopTime, seconds, retirement,
@@ -982,15 +995,17 @@ namespace MWWorld
             if (sequence.mState.mRetirement || sequence.mState.mInactive)
                 if (graph.mResidentSequence == id) graph.mResidentSequence = 0;
         }
-        if (duration > 0 && graph.mRequests.mPrimary && graph.mRequests.mPrimary->mStatus == 2)
+        if (duration > 0 && graph.mRequests.mPrimary && graph.mRequests.mPrimary->mStatus == ESM4::IdleStatus::Playing)
         {
             auto& request = *graph.mRequests.mPrimary;
             const auto done = ESM4::completeNativeIdleRequest(request,
-                graph.mSequences.at(request.mSequence).mState.mInactive ? 0u : 1u, next.mAction.value_or(-1));
+                graph.mSequences.at(request.mSequence).mState.mInactive ? 0u : 1u,
+                next.mAction.value_or(ESM4::ProcessAction::Idle));
             request = done.mRequest; next.mAction = done.mAction;
             if (done.mCompleted) graph.mActionSequence = 0;
         }
-        if (duration > 0 && raw == 6 && ESM4::nativeIdleRequestDone(graph.mRequests)) next.mKnockedState = 0;
+        if (duration > 0 && raw == ESM4::Knocked::GetUpPlaying && ESM4::nativeIdleRequestDone(graph.mRequests))
+            next.mKnockedState = ESM4::Knocked::Upright;
 
         std::set<std::uint64_t> liveRequests, infos, usedResources;
         for (const auto* slot : {&graph.mRequests.mPrimary, &graph.mRequests.mSecondary,
@@ -1247,7 +1262,7 @@ namespace MWWorld
                 result->mGraphs[actor].emplace(id, acquire(actor, idle));
             for (const auto* slot : {&graph.mRequests.mPrimary, &graph.mRequests.mSecondary,
                      &graph.mRequests.mRetired[0], &graph.mRequests.mRetired[1]})
-                if (*slot && (*slot)->mStatus != 0)
+                if (*slot && (*slot)->mStatus != ESM4::IdleStatus::Loading)
                 {
                     const auto resource = (*slot)->mResource;
                     result->mLoadedInfos[actor].try_emplace(resource,

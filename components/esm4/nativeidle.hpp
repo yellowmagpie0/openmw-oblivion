@@ -15,6 +15,7 @@
 
 namespace ESM4
 {
+    inline constexpr std::size_t IdlePathCapacity = 260; // Includes terminating NUL.
     struct IdleAnimation;
 
     // Original 521370 and 520220 consume C strings. These rules preserve

@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include "combatprojection.hpp"
 #include <apps/openmw/mwmechanics/npcstats.hpp>
@@ -144,7 +145,7 @@ namespace MWMechanics
             // Native5FACC8: Player action5 (not a phase or rendered hold flag),
             // integer Marksman mastery, then expenditure before regeneration.
             if (values.mOwner == ESM4::ActorValueOwner::Player
-                && values.mProcessAction == 5 && input.mCanSpend)
+                && values.mProcessAction == ESM4::ProcessAction::ArrowAttached && input.mCanSpend)
             {
                 const auto& skill = values.mValues[ESM4::AV::Marksman];
                 const auto marksman = ESM4::composeIntegerActorValue(
@@ -336,7 +337,7 @@ namespace MWMechanics
         if (!values || !life || life->mPhase != ESM4::ActorLifePhase::Alive
             || values->mProcess == ESM4::ActorValueProcess::Low || mSpellCasts.contains(actor)
             || mBowStates.contains(actor) || getProcessParalysis(actor) != 0
-            || (values->mProcessKnockedState && *values->mProcessKnockedState != 0)) return false;
+            || (values->mProcessKnockedState && *values->mProcessKnockedState != ESM4::Knocked::Upright)) return false;
         const auto busy = [](const auto& view) {
             return view.mStrike || view.mReaction || view.mPassiveSequence
                 || std::any_of(view.mHeldBlocks.begin(), view.mHeldBlocks.end(), [](const auto& h) { return h.resident(); });

@@ -1,3 +1,4 @@
+#include <components/nif/tes4layers.hpp>
 #include "bulletnifloader.hpp"
 
 #include <cassert>
@@ -459,7 +460,7 @@ namespace NifBullet
         // trigger phantom. Baking it into the world compound blocks the player
         // before the trigger can fire. Keep the posts and actual phantom intact.
         const auto layer = collision->mBody->mHavokFilter.mLayer;
-        if (mOblivionCollisionLayers && (layer == 15 || layer == 18)
+        if (mOblivionCollisionLayers && Nif::Tes4Layer::auxiliary(layer)
             && dynamic_cast<const Nif::bhkRigidBody*>(collision->mBody.getPtr()))
             return;
 
@@ -500,7 +501,7 @@ namespace NifBullet
             // The Flames of Agnon trigger repeats the inherited bind rotation
             // on its NonAccum phantom. Applying it as a second local rotation
             // moves the trigger out of the visible fire.
-            if (mOblivionCollisionLayers && layer == 12 && node.mName.ends_with(" NonAccum")
+            if (mOblivionCollisionLayers && layer == Nif::Tes4Layer::Trigger && node.mName.ends_with(" NonAccum")
                 && phantomTransform.getTrans() == osg::Vec3f() && phantomTransform.getScale() == osg::Vec3f(1, 1, 1)
                 && phantomTransform.getRotate() == transform.getRotate())
                 phantomTransform.makeIdentity();
@@ -519,7 +520,7 @@ namespace NifBullet
         addCollisionShape(std::move(shape), transform, args.mAnimated ? node.mRecordIndex : -1, trigger);
         if (trigger)
             mShape->mTriggerBodies.emplace(child, Resource::BulletShape::TriggerBody{
-                static_cast<std::uint32_t>(collision->mBody->mRecordIndex), static_cast<std::uint8_t>(layer & 0x3f)});
+                static_cast<std::uint32_t>(collision->mBody->mRecordIndex), Nif::Tes4Layer::index(layer)});
     }
 
     std::unique_ptr<btCollisionShape> BulletNifLoader::makeBethesdaShape(const Nif::bhkShape& shape)

@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/armorslots.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionmagiccaster.hpp"
@@ -50,7 +51,7 @@ namespace MWMechanics
                 settings.push_back(world.getStore().get<ESM4::GameSetting>().search(record.mId));
         const auto casting = ESM4::buildCombatSpellPowerSettings(settings);
         const auto armor = ESM4::buildArmorMasterySettings(settings);
-        std::array<bool, 7> light{}, heavy{};
+        std::array<bool, ESM4::ArmorWearCount> light{}, heavy{};
         auto& inventory = actor.getClass().getInventoryStore(actor);
         const auto carried = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
         for (auto item = inventory.begin(); item != inventory.end(); ++item)
@@ -65,11 +66,11 @@ namespace MWMechanics
                 throw std::invalid_argument("casting armor has no winning native definition");
             for (unsigned i = 0; i < light.size(); ++i)
             {
-                const unsigned slot = i == 6 ? 13 : i;
-                if (!(definition->mArmorFlags & (1u << slot))) continue;
+                const auto flag = ESM4::ArmorWearFlags[i];
+                if (!(definition->mArmorFlags & flag)) continue;
                 // This is the actually worn shield entry, independent of
                 // held-block intent. Low processes expose no such entry.
-                if (slot == 13 && (values->mProcess != ESM4::ActorValueProcess::Active
+                if (flag == ESM4::Armor::TES4_Shield && (values->mProcess != ESM4::ActorValueProcess::Active
                         || carried == inventory.end() || *carried != *item)) continue;
                 if (light[i] || heavy[i])
                     throw std::invalid_argument("overlapping native casting armor slots");

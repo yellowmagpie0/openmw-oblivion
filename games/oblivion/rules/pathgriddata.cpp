@@ -7,6 +7,7 @@
   terms of the GNU General Public License version 3, or (at your option) any
   later version.
 */
+#include <components/misc/constants.hpp>
 #include "pathgriddata.hpp"
 
 #include <algorithm>
@@ -865,7 +866,9 @@ namespace ESM4
                     distances[target] = candidate;
                     previous[target] = current.node;
                     const PathgridPoint targetPoint = targetGraph->worldPoint(target.mNode);
-                    const float gridDistance = gridHops.empty() ? 0.f : 4096.f * gridHops.at(target.mPathgrid);
+                    const float gridDistance = gridHops.empty()
+                        ? 0.f
+                        : static_cast<float>(Constants::ESM4CellSizeInUnits) * gridHops.at(target.mPathgrid);
                     const float estimate = distance(targetPoint, destinationPoint) + gridDistance;
                     queue.push({ candidate + heuristicWeight * estimate, candidate, target });
                 }

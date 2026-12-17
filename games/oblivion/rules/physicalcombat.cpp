@@ -1,3 +1,9 @@
+#include <components/esm4/actorvalueids.hpp>
+#include "characterdefaults.hpp"
+#include <components/esm4/weapontype.hpp>
+#include <components/esm4/randomdraw.hpp>
+#include "sequencegroup.hpp"
+#include <games/oblivion/rules/processcodes.hpp>
 #include "physicalcombat.hpp"
 #include "nativeclampframe.hpp"
 #include "nativesequencedeactivation.hpp"
@@ -13,6 +19,12 @@
 
 namespace ESM4
 {
+    namespace
+    {
+        constexpr double effectiveSkillCap = AV::SkillCap;
+        constexpr std::uint32_t crtMultiplier = 214013, crtIncrement = 2531011;
+    }
+
     namespace
     {
         // Live 5FF510 -> 484F80 uses x87 control word 007F: arithmetic rounds
@@ -101,7 +113,7 @@ namespace ESM4
         {
             const float luckTerm = rounded(double(luck) * settings.mLuckSkillMultiplier);
             const float adjustment = rounded(double(luckTerm) + settings.mLuckSkillBase);
-            return rounded(std::clamp(double(skill) + adjustment, 0.0, 100.0));
+            return rounded(std::clamp(double(skill) + adjustment, 0.0, effectiveSkillCap));
         }
         float fatigueValue(float ratio, const PhysicalCombatSettings& settings)
         {
@@ -161,17 +173,17 @@ namespace ESM4
         const bool flesh = !input.mSuppressBodySound && !bone && !shield;
         switch (input.mWeaponType)
         {
-            case 0:
-            case 1:
+            case WeaponType::BladeOneHand:
+            case WeaponType::BladeTwoHand:
                 result[2] = input.mEnchantedWeaponSound ? "WPNHitBladeFleshEnchanted"
                     : flesh ? "WPNHitBladeFlesh" : "WPNHitBlade";
                 break;
-            case 2:
-            case 3:
+            case WeaponType::BluntOneHand:
+            case WeaponType::BluntTwoHand:
                 result[2] = input.mEnchantedWeaponSound ? "WPNHitBluntFleshEnchanted"
                     : flesh ? "WPNHitBluntFlesh" : "WPNHitBlunt";
                 break;
-            case 5:
+            case WeaponType::Bow:
                 result[2] = "WPNHitArrow";
                 break;
             default:
@@ -187,13 +199,13 @@ namespace ESM4
         const auto layer = [](std::int32_t type, bool enchanted) -> std::string_view {
             switch (type)
             {
-                case -1: return "WPNBlockHand";
-                case 0:
-                case 1: return enchanted ? "WPNHitBladeEnchanted" : "WPNBlockBlade";
-                case 2:
-                case 3: return enchanted ? "WPNHitBluntEnchanted" : "WPNBlockBlunt";
-                case 4: return "WPNBlockStaff";
-                case 5: return "WPNBlockBow";
+                case WeaponType::BareHands: return "WPNBlockHand";
+                case WeaponType::BladeOneHand:
+                case WeaponType::BladeTwoHand: return enchanted ? "WPNHitBladeEnchanted" : "WPNBlockBlade";
+                case WeaponType::BluntOneHand:
+                case WeaponType::BluntTwoHand: return enchanted ? "WPNHitBluntEnchanted" : "WPNBlockBlunt";
+                case WeaponType::Staff: return "WPNBlockStaff";
+                case WeaponType::Bow: return "WPNBlockBow";
                 default: return {};
             }
         };
@@ -229,50 +241,56 @@ namespace ESM4
         resourceBasename = resourceBasename.substr(0, resourceBasename.find('\0'));
         if (resourceBasename.find_first_of("/\\") != std::string_view::npos)
             throw std::invalid_argument("native sequence prefix parser requires a resource basename");
-        constexpr std::array<std::string_view, 4> movementNames{"", "sneak", "swim", "fly"};
-        constexpr std::array<std::string_view, 6> familyNames{"", "handtohand", "onehand", "twohand", "staff", "bow"};
         std::uint16_t movement = 0, family = 0;
-        for (std::uint16_t i = 1; i < movementNames.size(); ++i)
-            if (prefix(resourceBasename, movementNames[i]))
+        for (std::uint16_t i = 1; i < SequenceGroup::Movements.size(); ++i)
+            if (prefix(resourceBasename, SequenceGroup::Movements[i]))
             {
                 movement = i;
-                resourceBasename.remove_prefix(movementNames[i].size());
+                resourceBasename.remove_prefix(SequenceGroup::Movements[i].size());
                 break;
             }
-        for (std::uint16_t i = 1; i < familyNames.size(); ++i)
-            if (prefix(resourceBasename, familyNames[i]))
+        for (std::uint16_t i = 1; i < SequenceGroup::Families.size(); ++i)
+            if (prefix(resourceBasename, SequenceGroup::Families[i]))
             {
                 family = i;
                 break;
             }
-        return static_cast<std::uint16_t>((movement << 12) | (family << 8) | *base);
+        return SequenceGroup::pack(movement, family, *base);
     }
 
     std::optional<std::uint16_t> nativeGetUpSequenceGroup(std::string_view sequenceName)
     {
-        constexpr std::array<std::pair<std::string_view, std::uint16_t>, 1> names{{{"specialidle", 2}}};
+        constexpr std::array<std::pair<std::string_view, std::uint16_t>, 1> names{
+            { { "specialidle", SequenceGroup::SpecialIdle } }
+        };
         return nativeSequenceGroup(sequenceName, "", names);
     }
 
     std::optional<std::uint16_t> nativeReactionSequenceGroup(
         std::string_view sequenceName, std::string_view resourceBasename)
     {
-        constexpr std::array<std::pair<std::string_view, std::uint16_t>, 3> names{{
-            {"blockhit", 28}, {"recoil", 30}, {"stagger", 31}}};
+        constexpr std::array<std::pair<std::string_view, std::uint16_t>, 3> names{
+            { { "blockhit", SequenceGroup::BlockHit }, { "recoil", SequenceGroup::Recoil },
+                { "stagger", SequenceGroup::Stagger } }
+        };
         return nativeSequenceGroup(sequenceName, resourceBasename, names);
     }
 
     std::optional<std::uint16_t> nativeCounterSequenceGroup(
         std::string_view sequenceName, std::string_view resourceBasename)
     {
-        constexpr std::array<std::pair<std::string_view, std::uint16_t>, 1> names{{{"blockattack", 29}}};
+        constexpr std::array<std::pair<std::string_view, std::uint16_t>, 1> names{
+            { { "blockattack", SequenceGroup::BlockAttack } }
+        };
         return nativeSequenceGroup(sequenceName, resourceBasename, names);
     }
 
     std::optional<std::uint16_t> nativeHeldBlockSequenceGroup(
         std::string_view sequenceName, std::string_view resourceBasename)
     {
-        constexpr std::array<std::pair<std::string_view, std::uint16_t>, 1> names{{{"blockidle", 27}}};
+        constexpr std::array<std::pair<std::string_view, std::uint16_t>, 1> names{
+            { { "blockidle", SequenceGroup::BlockIdle } }
+        };
         return nativeSequenceGroup(sequenceName, resourceBasename, names);
     }
 
@@ -280,47 +298,55 @@ namespace ESM4
         std::string_view sequenceName, std::string_view resourceBasename)
     {
         // Original B102E0 table: SpecialIdle2 belongs to slot4, not slot0.
-        constexpr std::array<std::pair<std::string_view, std::uint16_t>, 16> names{{
-            {"idle", 0}, {"dynamicidle", 1}, {"forward", 3}, {"backward", 4},
-            {"left", 5}, {"right", 6}, {"fastforward", 7}, {"fastbackward", 8},
-            {"fastleft", 9}, {"fastright", 10}, {"dodgeforward", 11}, {"dodgeback", 12},
-            {"dodgeleft", 13}, {"dodgeright", 14}, {"turnleft", 15}, {"turnright", 16}}};
+        constexpr std::array<std::pair<std::string_view, std::uint16_t>, 16> names{ { { "idle", SequenceGroup::Idle },
+            { "dynamicidle", SequenceGroup::DynamicIdle }, { "forward", SequenceGroup::Forward },
+            { "backward", SequenceGroup::Backward }, { "left", SequenceGroup::Left }, { "right", SequenceGroup::Right },
+            { "fastforward", SequenceGroup::FastForward }, { "fastbackward", SequenceGroup::FastBackward },
+            { "fastleft", SequenceGroup::FastLeft }, { "fastright", SequenceGroup::FastRight },
+            { "dodgeforward", SequenceGroup::DodgeForward }, { "dodgeback", SequenceGroup::DodgeBack },
+            { "dodgeleft", SequenceGroup::DodgeLeft }, { "dodgeright", SequenceGroup::DodgeRight },
+            { "turnleft", SequenceGroup::TurnLeft }, { "turnright", SequenceGroup::TurnRight } } };
         return nativeSequenceGroup(sequenceName, resourceBasename, names);
     }
 
     std::uint16_t nativeNpcBlockHitGroup(const NativeNpcBlockHitGroupInput& input)
     {
-        unsigned family = input.mWeaponDrawn115 ? 1 : 0;
+        using namespace SequenceGroup;
+        Family family = input.mWeaponDrawn115 ? HandToHand : Unarmed;
         if ((input.mWeaponDrawn115 || input.mFlag114) && input.mWeaponType)
         {
-            constexpr std::array<unsigned, 6> families{2, 3, 2, 3, 4, 5};
+            constexpr std::array families{ OneHand, TwoHand, OneHand, TwoHand, Staff, Bow };
+            static_assert(families.size() == WeaponType::Count);
             if (*input.mWeaponType >= families.size())
                 throw std::invalid_argument("unsupported native weapon type for BlockHit");
             family = families[*input.mWeaponType];
         }
-        if (input.mShield) family = 0;
-        const unsigned movement = input.mMovementFlags & 0x800 ? 2
-            : input.mMovementFlags & 0x2000 ? 3 : input.mMovementFlags & 0x400 ? 1 : 0;
-        return static_cast<std::uint16_t>((movement << 12) | (family << 8) | 28);
+        if (input.mShield) family = Unarmed;
+        const unsigned movement = input.mMovementFlags & SwimFlag ? Swim
+            : input.mMovementFlags & FlyFlag ? Fly : input.mMovementFlags & SneakFlag ? Sneak : Normal;
+        return SequenceGroup::pack(movement, family, SequenceGroup::BlockHit);
     }
 
     static std::optional<std::uint16_t> resolveNativeSequenceGroup(
         std::uint16_t requested, std::span<const std::uint16_t> available)
     {
-        const auto base = requested & 255;
-        const auto movement = requested >> 12;
-        const auto family = (requested >> 8) & 15;
-        if (movement > 3 || family > 5)
+        const auto base = SequenceGroup::base(requested);
+        const auto movement = SequenceGroup::movement(requested);
+        const auto family = SequenceGroup::family(requested);
+        if (movement >= SequenceGroup::Movements.size() || family >= SequenceGroup::Families.size())
             throw std::invalid_argument("unsupported native reaction group");
         const auto has = [&](std::uint16_t code) {
             return std::find(available.begin(), available.end(), code) != available.end();
         };
         const auto resolve = [&](std::uint16_t mode) -> std::optional<std::uint16_t> {
-            const auto code = [&](unsigned weapon) { return static_cast<std::uint16_t>((mode << 12) | (weapon << 8) | base); };
+            const auto code = [&](unsigned weapon) { return SequenceGroup::pack(mode, weapon, base); };
             if (has(code(family))) return code(family);
-            if (family == 4 && mode != 2 && has(code(3))) return code(3);
-            if (family >= 3 && has(code(2))) return code(2);
-            if (family && has(code(0))) return code(0);
+            if (family == SequenceGroup::Staff && mode != SequenceGroup::Swim && has(code(SequenceGroup::TwoHand)))
+                return code(SequenceGroup::TwoHand);
+            if (family >= SequenceGroup::TwoHand && has(code(SequenceGroup::OneHand)))
+                return code(SequenceGroup::OneHand);
+            if (family && has(code(SequenceGroup::Unarmed)))
+                return code(SequenceGroup::Unarmed);
             return {};
         };
         if (const auto result = resolve(movement)) return result;
@@ -330,8 +356,8 @@ namespace ESM4
     std::optional<std::uint16_t> resolveNativeReactionSequenceGroup(
         std::uint16_t requested, std::span<const std::uint16_t> available)
     {
-        const auto base = requested & 255;
-        if (base != 28 && base != 30 && base != 31)
+        const auto base = SequenceGroup::base(requested);
+        if (base != SequenceGroup::BlockHit && base != SequenceGroup::Recoil && base != SequenceGroup::Stagger)
             throw std::invalid_argument("unsupported native reaction group");
         return resolveNativeSequenceGroup(requested, available);
     }
@@ -339,7 +365,8 @@ namespace ESM4
     std::optional<std::uint16_t> resolveNativeCounterSequenceGroup(
         std::uint16_t requested, std::span<const std::uint16_t> available)
     {
-        if ((requested & 255) != 29) throw std::invalid_argument("unsupported native Counter group");
+        if (SequenceGroup::base(requested) != SequenceGroup::BlockAttack)
+            throw std::invalid_argument("unsupported native Counter group");
         return resolveNativeSequenceGroup(requested, available);
     }
 
@@ -1006,7 +1033,7 @@ namespace ESM4
             || input.mStuntedMagicka > 0 || maximum <= static_cast<float>(current))
             return 0;
         const float rate = rounded((settings.mBase + double(input.mWillpower) * settings.mWillpowerMultiplier)
-            * (double(maximum) / 100.0));
+            * (double(maximum) / FullPercent));
         return std::max(0.f, rounded(double(rate) * input.mDuration));
     }
 
@@ -1134,16 +1161,17 @@ namespace ESM4
     bool nativeHealthCallbackEligible(std::uint32_t rawLifeState, float currentHealth)
     {
         finite(currentHealth);
-        return rawLifeState != 1 && rawLifeState != 2 && rawLifeState != 6 && currentHealth < 1;
+        return !NativeLife::skipHealthCallback(rawLifeState) && currentHealth < 1;
     }
 
     NativeDeathDecision nativeDeathDecision(const NativeDeathInput& input)
     {
-        if (input.mRawLifeState == 1 || input.mRawLifeState == 2 || input.mRawLifeState == 6)
+        if (NativeLife::skipHealthCallback(input.mRawLifeState))
             return NativeDeathDecision::Skip;
         if (!input.mEssentialHandlingEnabled || !input.mBaseEssential)
             return NativeDeathDecision::Die;
-        if (input.mRawLifeState == 3 || input.mRawLifeState == 5)
+        if (input.mRawLifeState == NativeLife::RefreshWithoutWitness
+            || input.mRawLifeState == NativeLife::RefreshWithWitness)
             return NativeDeathDecision::RefreshEssentialHealth;
         return NativeDeathDecision::EnterEssentialUnconscious;
     }
@@ -1162,7 +1190,8 @@ namespace ESM4
     {
         finite(remaining);
         nonnegative(frameSeconds);
-        if (!essentialUnconscious || (knockedState != 1 && knockedState != 3))
+        if (!essentialUnconscious
+            || (knockedState != ESM4::Knocked::HitDown && knockedState != ESM4::Knocked::Incapacitated))
             return {remaining, false};
         const float next = rounded(double(remaining) - frameSeconds);
         return {next, next <= 0.f};
@@ -1199,12 +1228,15 @@ namespace ESM4
             return PhysicalHitRecoveryAction::Wait;
         // Retain the original reversed-clock branch as observed. It is not
         // ordinary modulo24 subtraction; no unrelated calendar fix belongs here.
+        constexpr int reversedClockOffset = 23;
+        constexpr float rootCheckHours = .00066f;
+        constexpr float forcedGetUpHours = .0015f;
         const float elapsed = input.mStartedHour > input.mCurrentHour
-            ? rounded(double(input.mStartedHour) + 23 - input.mCurrentHour)
+            ? rounded(double(input.mStartedHour) + reversedClockOffset - input.mCurrentHour)
             : rounded(double(input.mCurrentHour) - input.mStartedHour);
-        if (elapsed <= double(input.mTimeScale) * .00066f)
+        if (elapsed <= double(input.mTimeScale) * rootCheckHours)
             return PhysicalHitRecoveryAction::Wait;
-        if (elapsed > double(input.mTimeScale) * .0015f)
+        if (elapsed > double(input.mTimeScale) * forcedGetUpHours)
             return PhysicalHitRecoveryAction::GetUp;
         return PhysicalHitRecoveryAction::CheckRootHeight;
     }
@@ -1224,19 +1256,21 @@ namespace ESM4
         // Native Player view duplication returns before life/stat queries.
         if (duplicatePlayerAnimation)
             return {knockedState, false, Action::SkipDuplicatePlayerAnimation};
-        if (rawLifeState == 1 || rawLifeState == 2)
+        if (NativeLife::deadOrDying(rawLifeState))
             return {0, false, Action::ClearActorLifeReaction};
         // Original654649 excludes both signed zeros. Only a fresh process
         // byte starts a reaction; existing states continue their dispatcher.
-        if (!requiresIncapacitation(currentFatigue, paralysisInteger != 0, rawLifeState == 6))
+        if (!requiresIncapacitation(
+                currentFatigue, paralysisInteger != 0, rawLifeState == NativeLife::EssentialUnconscious))
             return {knockedState, false, Action::DispatchExistingState};
-        if (knockedState == 0)
+        if (knockedState == ESM4::Knocked::Upright)
             return paralysisInteger != 0
-                ? PhysicalReactionInitialization{3, false, Action::BeginParalysis}
-                : PhysicalReactionInitialization{4, false, Action::BeginFatigue};
+                ? PhysicalReactionInitialization{ESM4::Knocked::Incapacitated, false, Action::BeginParalysis}
+                : PhysicalReactionInitialization{ESM4::Knocked::FatigueEntry, false, Action::BeginFatigue};
         // The original requests4FBF90(false, ActorExtraData, 0x40). This is
         // a request for the caller's flag owner, not a mutation of its state.
-        return {knockedState, knockedState == 1 || knockedState == 2, Action::DispatchExistingState};
+        return { knockedState, knockedState == ESM4::Knocked::HitDown || knockedState == ESM4::Knocked::HitEntry,
+            Action::DispatchExistingState };
     }
 
     bool knockdownBlendEntryReady(bool hasRoot, std::optional<float> hierarchyGain)
@@ -1349,7 +1383,7 @@ namespace ESM4
     {
         validateKnockdownSettings(settings);
         validatePhysicalCombatSettings(physical);
-        if (draw >= 100)
+        if (!ESM4::RandomDraw::validPercentile(draw))
             throw std::invalid_argument("invalid native knockdown percentile");
         const float adjusted = rounded(double(skillValue(agility, luck, physical)) * fatigueValue(fatigueRatio, physical));
         const float numerator = rounded(double(damage) * settings.mDamageMultiplier + settings.mDamageBase);
@@ -1371,13 +1405,13 @@ namespace ESM4
                 threshold = std::min(rounded(ratio), settings.mMaximumChance);
         }
         // Original divides the integer remainder by double 100 and uses <=.
-        return double(draw) / 100.0 <= threshold;
+        return double(draw) / ESM4::RandomDraw::PercentileCount <= threshold;
     }
 
     CombatRandomDraw combatRandomDraw(std::uint32_t state) noexcept
     {
-        const std::uint32_t next = state * std::uint32_t{214013} + std::uint32_t{2531011};
-        return {next, static_cast<std::uint16_t>((next >> 16) & 0x7fff)};
+        const std::uint32_t next = state * crtMultiplier + crtIncrement;
+        return {next, static_cast<std::uint16_t>((next >> 16) & RandomDraw::RawMaximum)};
     }
 
     std::uint32_t combatRandomDistance(std::uint32_t begin, std::uint32_t end) noexcept
@@ -1385,7 +1419,7 @@ namespace ESM4
         // The native CRT multiplier is1 mod4 and its increment is odd. Each
         // 2^bit-step affine map therefore flips bit while preserving all
         // lower bits. Lift the unique distance one bit at a time.
-        std::uint32_t multiplier = 214013, increment = 2531011, distance = 0, mask = 1;
+        std::uint32_t multiplier = crtMultiplier, increment = crtIncrement, distance = 0, mask = 1;
         for (unsigned bit = 0; bit < 32; ++bit, mask <<= 1)
         {
             if ((begin ^ end) & mask)
@@ -1460,15 +1494,15 @@ namespace ESM4
     {
         for (int value : {settings.mHeadChance, settings.mUpperBodyChance, settings.mLowerBodyChance,
                  settings.mHandsChance, settings.mFeetChance})
-            if (value < 0 || value > 100)
+            if (value < 0 || value > FullPercent)
                 throw std::invalid_argument("invalid native armor wear selection percentage");
     }
 
     std::optional<ArmorWearSlot> selectArmorWearSlot(unsigned draw,
-        const std::array<bool, 7>& available, const ArmorWearSelectionSettings& settings)
+        const std::array<bool, ESM4::ArmorWearCount>& available, const ArmorWearSelectionSettings& settings)
     {
         validateArmorWearSelectionSettings(settings);
-        if (draw >= 100)
+        if (!ESM4::RandomDraw::validPercentile(draw))
             throw std::invalid_argument("invalid native armor wear selection draw");
         const auto has = [&](ArmorWearSlot slot) { return available[static_cast<unsigned>(slot)]; };
         unsigned threshold = settings.mHeadChance;
@@ -1493,14 +1527,15 @@ namespace ESM4
     }
 
     ArmorWearSelection selectArmorWear(std::uint32_t state,
-        const std::array<bool, 7>& available, const ArmorWearSelectionSettings& settings)
+        const std::array<bool, ESM4::ArmorWearCount>& available, const ArmorWearSelectionSettings& settings)
     {
         validateArmorWearSelectionSettings(settings);
         for (unsigned attempt = 1; attempt <= ArmorWearSelectionAttempts; ++attempt)
         {
             const auto draw = combatRandomDraw(state);
             state = draw.mNextState;
-            if (const auto slot = selectArmorWearSlot(draw.mValue % 100, available, settings))
+            if (const auto slot
+                = selectArmorWearSlot(draw.mValue % ESM4::RandomDraw::PercentileCount, available, settings))
                 return {slot, state, attempt};
         }
         return {std::nullopt, state, ArmorWearSelectionAttempts};
@@ -1576,9 +1611,9 @@ namespace ESM4
         nonnegative(damage);
         if (bypass || resistance <= 0)
             return {damage, false};
-        if (resistance >= 100)
+        if (resistance >= FullPercent)
             return {0, true};
-        return {rounded(double(damage) * (1.0 - double(resistance) / 100.0)), false};
+        return {rounded(double(damage) * (1.0 - double(resistance) / FullPercent)), false};
     }
 
     ArmorMitigation mitigateArmor(float damage, float rating, float maximumFraction, bool bypass)
@@ -1586,7 +1621,9 @@ namespace ESM4
         nonnegative(damage);
         finite(rating);
         nonnegative(maximumFraction);
-        const float fraction = bypass ? 0.f : std::min(rounded(std::min(double(rating), 100.0) / 100.0), maximumFraction);
+        const float fraction = bypass
+            ? 0.f
+            : std::min(rounded(std::min(double(rating), double(FullPercent)) / FullPercent), maximumFraction);
         return {rounded(double(damage) * (1.0 - fraction)), fraction};
     }
 
@@ -1638,11 +1675,11 @@ namespace ESM4
     }
     bool powerAttackSpeechRoll(unsigned rawDraw, float chance)
     {
-        if (rawDraw > 32767 || !std::isfinite(chance))
+        if (!ESM4::RandomDraw::validRaw(rawDraw) || !std::isfinite(chance))
             throw std::invalid_argument("invalid native power attack speech roll");
         // Preserve equality at both endpoints. Native compares directly with
         // the finite signed setting; it does not clamp it to a probability.
-        return double(rawDraw) / 32767.0 <= chance;
+        return ESM4::RandomDraw::rawFraction(rawDraw) <= chance;
     }
     bool airborneMeleeStartAllowed(std::int32_t baseAcrobatics, bool airborne,
         const MeleeInputSettings& settings)
@@ -1747,14 +1784,14 @@ namespace ESM4
         constexpr double percent = static_cast<double>(0.01f);
         const float luckTerm = rounded(multiplySingle(input.mLuck, settings.mLuckSkillMultiplier));
         const float adjustment = rounded(addSingle(luckTerm, settings.mLuckSkillBase));
-        const float effectiveSkill = rounded(std::clamp(addSingle(input.mSkill, adjustment), 0.0, 100.0));
+        const float effectiveSkill = rounded(std::clamp(addSingle(input.mSkill, adjustment), 0.0, effectiveSkillCap));
         const float base = rounded(multiplySingle(input.mBaseDamage, settings.mWeaponMultiplier));
         const float condition = rounded(addSingle(
             multiplySingle(settings.mConditionMultiplier, input.mConditionRatio), settings.mConditionBase));
         const float skill = rounded(addSingle(multiplySingle(multiplySingle(effectiveSkill, percent),
             settings.mSkillMultiplier), settings.mSkillBase));
         const float attribute = rounded(addSingle(multiplySingle(multiplySingle(percent,
-            std::min(input.mAttribute, 100)), settings.mAttributeMultiplier), settings.mAttributeBase));
+            std::min(input.mAttribute, AttributeCap)), settings.mAttributeMultiplier), settings.mAttributeBase));
         const float fatigue = input.mIgnoreFatigue ? 1.f : rounded(addSingle(settings.mFatigueBase,
             -multiplySingle(addSingle(1.0, -double(input.mFatigueRatio)), settings.mFatigueMultiplier)));
         const float subtotal = rounded(multiplySingle(multiplySingle(multiplySingle(
@@ -1782,12 +1819,12 @@ namespace ESM4
 
     bool nativeBlockingPosture(std::optional<std::int16_t> processAction)
     {
-        return processAction == 6;
+        return processAction == ESM4::ProcessAction::Block;
     }
 
     bool nativeScriptKnockedState(std::int8_t processState) noexcept
     {
-        return processState == 3 || processState == 4;
+        return processState == ESM4::Knocked::Incapacitated || processState == ESM4::Knocked::FatigueEntry;
     }
 
     bool nativeIsFacingUp(std::optional<float> spineRotation80) noexcept
@@ -1805,9 +1842,9 @@ namespace ESM4
         if (!activeProcess || !worn || !type90) return 0;
         switch (*type90)
         {
-            case 0: case 2: return 1;
-            case 1: case 3: return 2;
-            case 5: return 3;
+            case WeaponType::BladeOneHand: case WeaponType::BluntOneHand: return 1;
+            case WeaponType::BladeTwoHand: case WeaponType::BluntTwoHand: return 2;
+            case WeaponType::Bow: return 3;
             default: return 0;
         }
     }
@@ -1850,11 +1887,11 @@ namespace ESM4
         constexpr double percent = static_cast<double>(0.01f);
         const float luckTerm = rounded(multiplySingle(input.mLuck, physical.mLuckSkillMultiplier));
         const float adjustment = rounded(addSingle(luckTerm, physical.mLuckSkillBase));
-        const float effectiveSkill = rounded(std::clamp(addSingle(input.mSkill, adjustment), 0.0, 100.0));
+        const float effectiveSkill = rounded(std::clamp(addSingle(input.mSkill, adjustment), 0.0, effectiveSkillCap));
         const float skill = rounded(addSingle(multiplySingle(multiplySingle(effectiveSkill, percent),
             settings.mSkillMultiplier), settings.mSkillBase));
         const float strength = rounded(addSingle(multiplySingle(multiplySingle(percent,
-            std::min(input.mStrength, 100)), settings.mStrengthMultiplier), settings.mStrengthBase));
+            std::min(input.mStrength, AttributeCap)), settings.mStrengthMultiplier), settings.mStrengthBase));
         const float fatigue = rounded(addSingle(physical.mFatigueBase,
             -multiplySingle(addSingle(1.0, -double(input.mFatigueRatio)), physical.mFatigueMultiplier)));
         const float factor = std::min(1.f, rounded(multiplySingle(multiplySingle(strength, skill), fatigue)));
@@ -1949,14 +1986,15 @@ namespace ESM4
             nonnegative(factor);
     }
 
-    std::int32_t armorCoverage(const std::array<bool, 7>& matchingSlots, const ArmorMasterySettings& settings)
+    std::int32_t armorCoverage(
+        const std::array<bool, ESM4::ArmorWearCount>& matchingSlots, const ArmorMasterySettings& settings)
     {
         validateArmorMasterySettings(settings);
         std::int64_t sum = 0;
         for (std::size_t i = 0; i < matchingSlots.size(); ++i)
             if (matchingSlots[i])
                 sum += settings.mCoverage[i];
-        return static_cast<std::int32_t>(std::min<std::int64_t>(sum, 100));
+        return static_cast<std::int32_t>(std::min<std::int64_t>(sum, FullPercent));
     }
 
     float masteryArmorRating(float itemRating, float otherRating, std::int32_t baseLightArmor,
@@ -1968,7 +2006,7 @@ namespace ESM4
         nonnegative(otherRating);
         nonnegative(maximum);
         for (auto coverage : {lightCoverage, heavyCoverage})
-            if (coverage < 0 || coverage > 100)
+            if (coverage < 0 || coverage > FullPercent)
                 throw std::invalid_argument("invalid native armor coverage sum");
         const auto rank = combatMastery(baseLightArmor, mastery);
         if (rank == CombatMastery::Master && heavyCoverage == 0 && lightCoverage >= settings.mLightMasterMinimum)
@@ -2006,10 +2044,11 @@ namespace ESM4
         validatePhysicalCombatSettings(physical);
         nonnegative(input.mConditionRatio);
         // The native caller converts hundredths to integral armor units first.
-        const auto base = input.mBaseHundredths / 100;
+        constexpr int hundredthsPerUnit = 100;
+        const auto base = input.mBaseHundredths / hundredthsPerUnit;
         const float range = rounded(double(settings.mSkillMaximum) - settings.mSkillBase);
         const float skill = skillValue(input.mSkill, input.mLuck, physical);
-        const float scaled = rounded((settings.mSkillBase + double(skill) / 100.0 * range) * base);
+        const float scaled = rounded((settings.mSkillBase + double(skill) / effectiveSkillCap * range) * base);
         const float floored = std::max(1.f, std::floor(scaled));
         const float condition = rounded(settings.mConditionBase
             + double(input.mConditionRatio) * settings.mConditionMultiplier);
@@ -2099,7 +2138,7 @@ namespace ESM4
     {
         if (!std::isfinite(threshold))
             throw std::invalid_argument("nonfinite native drop ownership threshold");
-        const bool inactive = nativeActorState == 1 || nativeActorState == 2 || nativeActorState == 6;
+        const bool inactive = NativeLife::skipHealthCallback(nativeActorState);
         if (hasExistingOwner && !inactive)
             return DropExtraOwnerSelection::KeepExisting;
         // FILD int32 retains every price bit. Casting the price to float first

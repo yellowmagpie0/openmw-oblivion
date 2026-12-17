@@ -1,6 +1,8 @@
 #ifndef OPENMW_COMPONENTS_ESM4_NATIVEIDLEREQUEST_H
 #define OPENMW_COMPONENTS_ESM4_NATIVEIDLEREQUEST_H
 
+#include "sequencegroup.hpp"
+#include <games/oblivion/rules/processcodes.hpp>
 #include <array>
 #include <cstdint>
 #include <optional>
@@ -11,12 +13,17 @@ namespace ESM4
     // Policy1/logical-slot5 request protocol. Identities are caller-owned
     // references to requests/resources/sequences, not combat contact IDs.
     // Zero is a null native pointer; distinct requests may share a sequence.
+    namespace IdleStatus
+    {
+        enum Code : std::uint32_t { Loading, Ready, Playing, Completed };
+    }
+
     struct NativeIdleRequest
     {
         std::uint64_t mIdentity = 0;
         std::uint64_t mResource = 0;
         std::uint64_t mSequence = 0;
-        std::uint32_t mStatus = 0;
+        std::uint32_t mStatus = IdleStatus::Loading;
         bool mActorBound = false;
         friend bool operator==(const NativeIdleRequest&, const NativeIdleRequest&) = default;
     };
@@ -95,8 +102,8 @@ namespace ESM4
         // Resulting cache mutation. Native can repeat a group erasure;
         // the second erase has no entry left to remove.
         bool mEraseCacheGroup = false;
-        std::uint16_t mCacheGroup = 0xff;
-        std::int16_t mAction = -1;
+        std::uint16_t mCacheGroup = SequenceGroup::Missing;
+        std::int16_t mAction = ESM4::ProcessAction::Idle;
         std::uint64_t mActionSequence = 0;
     };
     // Original472ED0/4729F0, supplied resolved resource group/cache and process

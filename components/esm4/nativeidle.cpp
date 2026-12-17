@@ -12,6 +12,8 @@ namespace ESM4
 {
     namespace
     {
+        constexpr unsigned optionalIdle = 0x80;
+
         std::string_view asciiCString(std::string_view value)
         {
             value = value.substr(0, value.find('\0'));
@@ -24,7 +26,7 @@ namespace ESM4
         std::string_view modelPath(std::string_view value)
         {
             value = asciiCString(value);
-            if (value.size() >= 260)
+            if (value.size() >= IdlePathCapacity)
                 throw std::invalid_argument("native idle model path must be shorter than 260 bytes");
             return value;
         }
@@ -237,13 +239,13 @@ namespace ESM4
             const auto& node = mNodes[current.mIndex];
             const auto& record = *node.mRecord;
             if (current.mFallback)
-                return !(record.mAnimationGroup & 0x80) || nativeIdleHasFile(record.mModel.getOriginal())
+                return !(record.mAnimationGroup & optionalIdle) || nativeIdleHasFile(record.mModel.getOriginal())
                     ? &record : nullptr;
             if ((record.mFlags & Rec_Deleted) || !matches(record))
                 continue;
             // Consume the parent's file query before children, unless the
             // optional bit bypasses it. ANAM's low seven bits do not filter.
-            if ((record.mAnimationGroup & 0x80) || nativeIdleHasFile(record.mModel.getOriginal()))
+            if ((record.mAnimationGroup & optionalIdle) || nativeIdleHasFile(record.mModel.getOriginal()))
                 pending.push_back({current.mIndex, true});
             append(node.mChildren);
         }

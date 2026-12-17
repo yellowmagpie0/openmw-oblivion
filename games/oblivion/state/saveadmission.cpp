@@ -352,7 +352,8 @@ namespace
                 singleton();
                 const auto state = readSharedState<ESM::QuickKeys>(reader);
                 quickkeys = state;
-                if (state.mKeys.size() > 10)
+                constexpr std::size_t maxSavedQuickKeys = 10; // Shared KEYS wire capacity.
+                if (state.mKeys.size() > maxSavedQuickKeys)
                     throw std::runtime_error("Saved game contains too many quickkeys");
                 for (std::size_t index = 0; index != state.mKeys.size(); ++index)
                 {

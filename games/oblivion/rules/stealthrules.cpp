@@ -1,3 +1,5 @@
+#include <components/esm4/randomdraw.hpp>
+#include <components/esm4/weapontype.hpp>
 #include "stealthrules.hpp"
 
 #include <cmath>
@@ -58,7 +60,7 @@ namespace ESM4
                  settings.mMinimumChance, settings.mMaximumChance})
             if (!std::isfinite(value))
                 throw std::invalid_argument("nonfinite native pickpocket setting");
-        if (settings.mMinimumChance < 0 || settings.mMaximumChance > 100
+        if (settings.mMinimumChance < 0 || settings.mMaximumChance > ESM4::FullPercent
             || settings.mMinimumChance > settings.mMaximumChance)
             throw std::invalid_argument("invalid native pickpocket chance bounds");
     }
@@ -102,7 +104,7 @@ namespace ESM4
 
     bool pickpocketCheckSucceeds(PickpocketCheck check, std::int32_t chance, unsigned draw)
     {
-        if (chance < 0 || chance > 100 || draw >= 100)
+        if (chance < 0 || chance > ESM4::FullPercent || !ESM4::RandomDraw::validPercentile(draw))
             throw std::invalid_argument("invalid native pickpocket percentile");
         switch (check)
         {
@@ -125,16 +127,16 @@ namespace ESM4
     {
         validateSneakAttackSettings(settings);
         const auto rank = combatMastery(input.mBaseSneak, mastery);
-        if (input.mWeaponType < -1 || input.mWeaponType > 5)
+        if (input.mWeaponType < WeaponType::BareHands || input.mWeaponType > WeaponType::Bow)
             throw std::invalid_argument("invalid native sneak attack weapon type");
         if (!input.mNpcAttacker || !input.mSneaking || input.mSwimming || input.mVictimDetection > 0
             || (input.mVictimCombatTarget && input.mVictimDetection > settings.mCombatMinimumDetection))
             return {};
         const auto index = static_cast<std::size_t>(rank);
         float multiplier = 1.f;
-        if (input.mWeaponType == -1 || input.mWeaponType == 0 || input.mWeaponType == 2)
+        if (input.mWeaponType == WeaponType::BareHands || WeaponType::oneHanded(input.mWeaponType))
             multiplier = settings.mMeleeMultipliers[index];
-        else if (input.mWeaponType == 5)
+        else if (input.mWeaponType == WeaponType::Bow)
             multiplier = settings.mMarksmanMultipliers[index];
         const bool bypass = rank == CombatMastery::Master && multiplier > 1.f;
         return {multiplier, bypass, bypass};

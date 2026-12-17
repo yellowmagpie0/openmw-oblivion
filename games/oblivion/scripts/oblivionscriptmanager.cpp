@@ -1,3 +1,4 @@
+#include <components/esm4/randomdraw.hpp>
 #include <games/oblivion/rules/inventorylimits.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/state/saveversion.hpp>
@@ -142,6 +143,19 @@ namespace MWWorld
 {
     namespace
     {
+        constexpr unsigned maxScriptNesting = 64;
+        constexpr unsigned publicCombatProcedure = 13;
+        constexpr int daysPerWeek = 7;
+        constexpr float defaultMarkerRevealDistance = 1000.f;
+
+        void trimScriptTrace(std::vector<std::string>& entries)
+        {
+            constexpr std::size_t maximumEntries = 10000;
+            constexpr std::size_t evictionBatch = 1000;
+            if (entries.size() > maximumEntries)
+                entries.erase(entries.begin(), entries.begin() + evictionBatch);
+        }
+
         constexpr char SelectedIdleGroup[] = "obscript.selected_idle_group";
         constexpr std::string_view sScriptEffectStart = "scripteffectstart";
         constexpr std::string_view sScriptEffectFinish = "scripteffectfinish";
@@ -531,18 +545,20 @@ namespace MWWorld
             : vfs->getRecursiveDirectoryIterator(VFS::Path::NormalizedView("sound/voice/")))
         {
             const std::string_view value = path.value();
-            if (!value.ends_with(".mp3"))
+            constexpr std::string_view extension = ".mp3";
+            constexpr std::size_t formIdDigits = 2 * sizeof(std::uint32_t);
+            if (!value.ends_with(extension))
                 continue;
             constexpr std::string_view prefix = "sound/voice/";
             const std::size_t pluginEnd = value.find('/', prefix.size());
             if (pluginEnd == std::string_view::npos)
                 continue;
-            const std::size_t response = value.rfind('_', value.size() - 5);
+            const std::size_t response = value.rfind('_', value.size() - extension.size() - 1);
             const std::size_t form = response == std::string_view::npos ? response : value.rfind('_', response - 1);
-            if (form == std::string_view::npos || response - form != 9)
+            if (form == std::string_view::npos || response - form != formIdDigits + 1)
                 continue;
             std::uint32_t localId = 0;
-            const std::string_view token = value.substr(form + 1, 8);
+            const std::string_view token = value.substr(form + 1, formIdDigits);
             const auto parsed = std::from_chars(token.data(), token.data() + token.size(), localId, 16);
             if (parsed.ec == std::errc{} && parsed.ptr == token.data() + token.size())
                 mNativeVoiceFiles[ESM::FormKey::content(value.substr(prefix.size(), pluginEnd - prefix.size()), localId)]
@@ -1415,7 +1431,7 @@ namespace MWWorld
         if (!program)
             return false;
         const std::string requested = lower(oblivionEventName(event));
-        if (mDepth >= 64)
+        if (mDepth >= maxScriptNesting)
         {
             ObScript::RuntimeDiagnostic diagnostic;
             diagnostic.mCode = "OBSV103";
@@ -2123,16 +2139,19 @@ namespace MWWorld
         };
         const auto* radius = setting("iMapMarkerRevealDistance");
         const auto* distance = radius ? std::get_if<std::int32_t>(&radius->mData) : nullptr;
-        for (const auto& key : ai->nearbyMapMarkers(player, distance ? static_cast<float>(*distance) : 1000.f))
+        for (const auto& key :
+            ai->nearbyMapMarkers(player, distance ? static_cast<float>(*distance) : defaultMarkerRevealDistance))
         {
             const auto* marker = mStore.search<ESM4::Reference>(key);
-            if (!marker || (marker->mMapMarkerFlags & 3) == 3)
+            if (!marker || (marker->mMapMarkerFlags & MapMarker::Discovered) == MapMarker::Discovered)
                 continue;
             if (const auto* saved = std::as_const(*this).referenceState(key))
             {
                 const auto it = saved->mCustomState.find(mapMarkerRevealKey);
-                if (saved->mDeleted || (it != saved->mCustomState.end()
-                    && ((std::get<std::int64_t>(it->second) | marker->mMapMarkerFlags) & 3) == 3))
+                if (saved->mDeleted
+                    || (it != saved->mCustomState.end()
+                        && ((std::get<std::int64_t>(it->second) | marker->mMapMarkerFlags) & MapMarker::Discovered)
+                            == MapMarker::Discovered))
                     continue;
             }
             if (!MWWorld::Game::getReferenceEnabled(mWorld, key, referenceQueryIndex()).value_or(false))
@@ -2140,7 +2159,7 @@ namespace MWWorld
             auto* saved = referenceState(key);
             if (!saved)
                 continue;
-            saved->mCustomState[mapMarkerRevealKey] = std::int64_t(3);
+            saved->mCustomState[mapMarkerRevealKey] = std::int64_t(MapMarker::Discovered);
             auto& placesFound
                 = mWorld.runtimeStorage()
                       ->mSnapshots.mActive->mPlayer.mActorValues[ESM4::playerMiscStatKey(ESM4::MiscStat::PlacesFound)];
@@ -2280,9 +2299,9 @@ namespace MWWorld
         if (found == mScripts.end() || found->second->mUnit.mContext != ObScript::ExecutionContext::Effect)
             return false;
         const auto& entries = found->second->mEntryPoints;
-        return entries.size() == 3
-            && std::ranges::all_of(
-                std::array{ sScriptEffectStart, sScriptEffectUpdate, sScriptEffectFinish }, [&](auto event) {
+        constexpr std::array events{ sScriptEffectStart, sScriptEffectUpdate, sScriptEffectFinish };
+        return entries.size() == events.size()
+            && std::ranges::all_of(events, [&](auto event) {
                     return std::ranges::any_of(entries, [&](const ObScript::EntryPoint& entry) {
                         return entry.mRuntimeArguments.empty() && Misc::StringUtils::ciEqual(entry.mEvent, event);
                     });
@@ -2522,7 +2541,7 @@ namespace MWWorld
         if (!combat
             || (target == mWorld.getPlayerPtr() ? combat->getPlayerValue(ESM4::AV::ResistPoison)
                                                 : combat->getNonPlayerValue(target, ESM4::AV::ResistPoison))
-                >= 100.f)
+                >= ESM4::FullPercent)
             return;
         const auto program = mScripts.at(*ESM4::scriptedWeaponPoisonEffect(*potion));
         auto locals = ObScript::VirtualMachine::makeLocals(*program);
@@ -3764,7 +3783,7 @@ namespace MWWorld
                             apply(av, delta);
                             // Elemental shields also contribute to physical defense.
                             if (isElementalShield(effect.mCode))
-                                apply(43, delta);
+                                apply(ESM4::AV::DefendBonus, delta);
                             grant.mEffects.push_back({effect.mEffectIndex, effect.mCode, av, delta, magnitude});
                         }
                     }
@@ -3774,7 +3793,7 @@ namespace MWWorld
                         {
                             apply(effect.mActorValue, -effect.mStoredMagnitude);
                             if (isElementalShield(effect.mCode))
-                                apply(43, -effect.mStoredMagnitude);
+                                apply(ESM4::AV::DefendBonus, -effect.mStoredMagnitude);
                         }
                         owned.erase(found);
                     }
@@ -4112,7 +4131,7 @@ namespace MWWorld
             auto* combat = MWMechanics::combatService(mWorld);
             if (!combat)
                 throw std::runtime_error("Native GetRandomPercent requires the native random authority");
-            return std::int64_t(combat->drawNativeRandom() % 100);
+            return std::int64_t(combat->drawNativeRandom() % ESM4::RandomDraw::PercentileCount);
         }
 
         if (name == "drop" && mWorld.getGameProfile() == ESM::GameProfile::Oblivion)
@@ -4393,13 +4412,15 @@ namespace MWWorld
         }
         if (name == "placeatme")
         {
+            // Front, back, left, and right are relative to the marker's heading.
+            const std::array angles{0.0, osg::PI, -osg::PI_2, osg::PI_2};
             const auto base = keyFromValue(argument(0));
             const auto count = arguments.size() > 1 ? ObScript::asInteger(argument(1)) : 1;
             const auto distance = arguments.size() > 2 ? ObScript::asNumber(argument(2)) : 0.0;
             const auto direction = arguments.size() > 3 ? ObScript::asInteger(argument(3)) : 0;
             if (!base || arguments.size() > 4 || count > std::numeric_limits<std::int32_t>::max()
                 || !std::isfinite(distance) || distance < 0 || distance > std::numeric_limits<float>::max()
-                || direction < 0 || direction > 3)
+                || direction < 0 || static_cast<std::size_t>(direction) >= angles.size())
                 throw ObScript::RuntimeError("OBSV109", "Invalid native PlaceAtMe reference or offset", name);
             if (count <= 0)
                 return ObScript::ReferenceValue{};
@@ -4407,15 +4428,14 @@ namespace MWWorld
             if (anchor.isEmpty())
                 throw ObScript::RuntimeError("OBSV109", "Native PlaceAtMe has no anchor reference", name);
             const auto origin = anchor.getRefData().getPosition();
-            // Front, back, left, and right are relative to the marker's heading.
-            const std::array angles{0.0, osg::PI, -osg::PI_2, osg::PI_2};
             const double angle = origin.rot[2] + angles[static_cast<std::size_t>(direction)];
             const double sine = std::sin(angle);
             const double cosine = std::cos(angle);
             // Give actors in a grouped placement room to start moving.
+            constexpr int spacing = 48;
             constexpr std::array<std::array<int, 2>, 9> positions{{
-                {0, 0}, {-48, 0}, {48, 0}, {0, 48}, {0, -48},
-                {-48, 48}, {48, 48}, {-48, -48}, {48, -48},
+                {0, 0}, {-spacing, 0}, {spacing, 0}, {0, spacing}, {0, -spacing},
+                {-spacing, spacing}, {spacing, spacing}, {-spacing, -spacing}, {spacing, -spacing},
             }};
             ESM::FormKey result;
             for (std::int64_t index = 0; index < count; ++index)
@@ -4719,8 +4739,7 @@ namespace MWWorld
             const int current = oblivionAnimatedDoorState(mWorld, ptr).value_or(
                 MWMechanics::oblivionDoorOpenState(ptr.getClass().getDoorState(ptr),
                     ptr.getRefData().getPosition().rot[2], ptr.getCellRef().getPosition().rot[2]));
-            if ((requested == 0 && current != 3 && current != 4)
-                || (requested != 0 && current != 1 && current != 2))
+            if (MWMechanics::ScriptDoor::needsTransition(requested, current))
                 mWorld.activateDoor(ptr, transition);
             trace(name + " ref=" + objectKey().serialize() + " state=" + std::to_string(requested));
             return std::int64_t(0);
@@ -5390,7 +5409,8 @@ namespace MWWorld
         }
         if (name == "getcurrentaiprocedure")
         {
-            if (MWWorld::Game::hasBaseCombatPackage(mWorld, objectKey()).value_or(false)) return std::int64_t(13);
+            if (MWWorld::Game::hasBaseCombatPackage(mWorld, objectKey()).value_or(false))
+                return std::int64_t(publicCombatProcedure);
             const Ptr actor = objectPtr();
             if (oblivionAi() != nullptr && !actor.isEmpty() && oblivionAi()->handles(actor))
                 return std::int64_t(static_cast<std::uint16_t>(oblivionAi()->currentProcedure(actor)));
@@ -5740,7 +5760,7 @@ namespace MWWorld
             // Original5051D0 ->402C40 truncates GameDaysPassed and takes the
             // unsigned low32 remainder. The world owns this integer counter.
             return std::int64_t(static_cast<std::uint32_t>(
-                MWWorld::Game::globals(mWorld)[Globals::sDaysPassed].getInteger()) % 7);
+                MWWorld::Game::globals(mWorld)[Globals::sDaysPassed].getInteger()) % daysPerWeek);
         }
         if (name == "addachievement")
         {
@@ -5972,7 +5992,8 @@ namespace MWWorld
             try
             {
                 const auto index = ESM4::actorValueIndex(attribute);
-                if (const auto native = MWWorld::Game::getScriptActorValue(mWorld, objectKey(), index.value_or(255), base))
+                if (const auto native = MWWorld::Game::getScriptActorValue(
+                        mWorld, objectKey(), index.value_or(std::numeric_limits<std::uint8_t>::max()), base))
                     return *native;
             }
             catch (const std::invalid_argument& error)
@@ -6404,40 +6425,41 @@ namespace MWWorld
         if (name == "enableplayercontrols" || name == "disableplayercontrols" || name == "getplayercontrolsdisabled")
         {
             MWBase::InputManager* input = MWBase::Environment::get().getInputManager();
+            enum ControlArgument : std::size_t { Movement, Fighting, ViewSwitch, Looking };
             const auto selected = [&](std::size_t index) {
                 // Vanilla cutscenes restrict actions but leave the camera free to follow
                 // the scene after dialogue. Preserve explicit control masks and full reset.
                 if (arguments.empty() && name == "disableplayercontrols")
-                    return index != 3;
+                    return index != Looking;
                 return index >= arguments.size() || ObScript::asInteger(argument(index)) != 0;
             };
             if (name == "getplayercontrolsdisabled")
             {
                 return std::int64_t(
-                    (selected(0) && (!input->getControlSwitch("playercontrols")
+                    (selected(Movement) && (!input->getControlSwitch("playercontrols")
                         || !input->getControlSwitch("playerjumping")))
-                    || (selected(1) && (!input->getControlSwitch("playerfighting")
+                    || (selected(Fighting) && (!input->getControlSwitch("playerfighting")
                         || !input->getControlSwitch("playermagic")))
-                    || (selected(2) && !input->getControlSwitch("playerviewswitch"))
-                    || (selected(3) && !input->getControlSwitch("playerlooking")));
+                    || (selected(ViewSwitch) && !input->getControlSwitch("playerviewswitch"))
+                    || (selected(Looking) && !input->getControlSwitch("playerlooking")));
             }
             const bool enable = name == "enableplayercontrols";
-            if (selected(0))
+            if (selected(Movement))
             {
                 input->toggleControlSwitch("playercontrols", enable);
                 input->toggleControlSwitch("playerjumping", enable);
             }
-            if (selected(1))
+            if (selected(Fighting))
             {
                 input->toggleControlSwitch("playerfighting", enable);
                 input->toggleControlSwitch("playermagic", enable);
             }
-            if (selected(2)) input->toggleControlSwitch("playerviewswitch", enable);
-            if (selected(3)) input->toggleControlSwitch("playerlooking", enable);
-            trace(name + " movement=" + (selected(0) ? "true" : "false")
-                + " fighting=" + (selected(1) ? "true" : "false")
-                + " view=" + (selected(2) ? "true" : "false")
-                + " looking=" + (selected(3) ? "true" : "false"));
+            if (selected(ViewSwitch)) input->toggleControlSwitch("playerviewswitch", enable);
+            if (selected(Looking)) input->toggleControlSwitch("playerlooking", enable);
+            trace(name + " movement=" + (selected(Movement) ? "true" : "false")
+                + " fighting=" + (selected(Fighting) ? "true" : "false")
+                + " view=" + (selected(ViewSwitch) ? "true" : "false")
+                + " looking=" + (selected(Looking) ? "true" : "false"));
             return std::int64_t(0);
         }
 
@@ -6471,7 +6493,8 @@ namespace MWWorld
             const auto* marker = key ? mStore.search<ESM4::Reference>(*key) : nullptr;
             if (marker && marker->mIsMapMarker)
             {
-                const std::int64_t reveal = arguments.size() > 1 && ObScript::asBoolean(argument(1)) ? 3 : 1;
+                const std::int64_t reveal = arguments.size() > 1 && ObScript::asBoolean(argument(1))
+                    ? MapMarker::Discovered : MapMarker::Visible;
                 auto* saved = referenceState(*key);
                 if (!saved)
                     throw ObScript::RuntimeError("OBSV110", "Map marker has no placed reference state", name);
@@ -6854,8 +6877,7 @@ namespace MWWorld
             + " scripts=" + std::to_string(plan->mInstances.size()) + " quests=" + std::to_string(state.mQuests.size());
         plan->mTrace = mTrace;
         plan->mTrace.push_back(plan->mMessage);
-        if (plan->mTrace.size() > 10000)
-            plan->mTrace.erase(plan->mTrace.begin(), plan->mTrace.begin() + 1000);
+        trimScriptTrace(plan->mTrace);
         return PreparedRestore(std::move(plan));
     }
 
@@ -6871,8 +6893,7 @@ namespace MWWorld
         requireMutableRuntime();
         Log(Debug::Info) << "M7 ObScript: " << value;
         mTrace.push_back(std::move(value));
-        if (mTrace.size() > 10000)
-            mTrace.erase(mTrace.begin(), mTrace.begin() + 1000);
+        trimScriptTrace(mTrace);
     }
 
     void OblivionScriptManager::recordDiagnostic(const ObScript::RuntimeDiagnostic& diagnostic)

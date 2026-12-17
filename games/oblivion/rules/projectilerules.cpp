@@ -1,3 +1,6 @@
+#include <components/esm4/randomdraw.hpp>
+#include <games/oblivion/rules/processcodes.hpp>
+#include <components/esm4/physicsunits.hpp>
 #include <games/oblivion/rules/projectilelimits.hpp>
 #include "projectilerules.hpp"
 
@@ -76,7 +79,7 @@ namespace ESM4
     {
         ProjectileVector result;
         for (std::size_t i = 0; i < result.size(); ++i)
-            result[i] = rounded(double(value[i]) * 0.1428767293691635);
+            result[i] = rounded(ESM4::PhysicsUnits::toHavok(value[i]));
         return result;
     }
 
@@ -84,7 +87,7 @@ namespace ESM4
     {
         ProjectileVector result;
         for (std::size_t i = 0; i < result.size(); ++i)
-            result[i] = rounded(double(value[i]) * 6.999040126800537);
+            result[i] = rounded(ESM4::PhysicsUnits::toWorld(value[i]));
         return result;
     }
 
@@ -239,7 +242,8 @@ namespace ESM4
     {
         if (phase > BowAnimationPhase::End)
             throw std::invalid_argument("invalid native player bow phase");
-        if ((processAction != 4 && processAction != 5) || phase == BowAnimationPhase::End)
+        if ((processAction != ESM4::ProcessAction::DrawBow && processAction != ESM4::ProcessAction::ArrowAttached)
+            || phase == BowAnimationPhase::End)
             return 0;
         nonnegative(duration);
         if (!std::isfinite(current))
@@ -254,7 +258,8 @@ namespace ESM4
             throw std::invalid_argument("invalid native player bow input phase");
         if (!(held || pressed) || !ready || blocked)
             return current;
-        if ((action != 4 && action != 5) || phase == BowAnimationPhase::End)
+        if ((action != ESM4::ProcessAction::DrawBow && action != ESM4::ProcessAction::ArrowAttached)
+            || phase == BowAnimationPhase::End)
             return 0;
         return pressed ? current : advancePlayerBowTimer(current, duration, action, phase);
     }
@@ -266,9 +271,9 @@ namespace ESM4
             throw std::invalid_argument("invalid native bow event phase");
         if (!present || !running)
             return BowActionEvent::None;
-        if (action == 4 && phase == BowAnimationPhase::Attach)
+        if (action == ESM4::ProcessAction::DrawBow && phase == BowAnimationPhase::Attach)
             return BowActionEvent::Attach;
-        if (action == 5 && phase == BowAnimationPhase::Release)
+        if (action == ESM4::ProcessAction::ArrowAttached && phase == BowAnimationPhase::Release)
             return BowActionEvent::Release;
         return BowActionEvent::None;
     }
@@ -310,7 +315,7 @@ namespace ESM4
 
     void validateArrowRecoverySettings(const ArrowRecoverySettings& settings)
     {
-        if (settings.mInventoryChance < 0 || settings.mInventoryChance > 100)
+        if (settings.mInventoryChance < 0 || settings.mInventoryChance > ESM4::FullPercent)
             throw std::invalid_argument("invalid native arrow recovery percentage");
     }
 
@@ -318,7 +323,7 @@ namespace ESM4
         const ArrowRecoverySettings& settings)
     {
         validateArrowRecoverySettings(settings);
-        if (draw >= 100)
+        if (!ESM4::RandomDraw::validPercentile(draw))
             throw std::invalid_argument("invalid native arrow recovery draw");
         if (arrowEnchanted)
             return {};

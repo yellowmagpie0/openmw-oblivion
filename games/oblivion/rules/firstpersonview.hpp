@@ -1,6 +1,7 @@
 #ifndef OPENMW_ESM4_FIRSTPERSONVIEW_H
 #define OPENMW_ESM4_FIRSTPERSONVIEW_H
 
+#include <games/oblivion/rules/processcodes.hpp>
 #include <components/nif/niftypes.hpp>
 
 #include <cstdint>
@@ -21,7 +22,7 @@ namespace ESM4
         float mPitch = 0.f;
         float mYaw = 0.f;
         float mSecondaryYaw = 0.f;
-        std::int16_t mProcessAction = -1;
+        std::int16_t mProcessAction = ESM4::ProcessAction::Idle;
         std::uint16_t mGroup1 = 0xffff;
         std::uint16_t mGroup3 = 0xffff;
     };

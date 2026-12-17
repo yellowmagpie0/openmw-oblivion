@@ -485,8 +485,8 @@ namespace MWWorld
             {
                 copiedValues = resolveOblivionInitialNonPlayerValues(
                     gameWorld.mStore, key, placed.mBaseKey, std::uint16_t(level), ESM4::ActorValueProcess::Active);
-                for (std::size_t value = 0; value < 33; ++value)
-                    if (value != 11) // Encumbrance is computed from the copy's own inventory.
+                for (std::size_t value = 0; value <= ESM4::AV::Speechcraft; ++value)
+                    if (value != ESM4::AV::Encumbrance) // Encumbrance is computed from the copy's own inventory.
                         copiedValues->mValues[value].mBase = values->mValues[value].mBase;
                 copiedValues->mNonPlayerFormHealth
                     = static_cast<std::int32_t>(MWMechanics::combatService(gameWorld)->getScriptActorValue(

@@ -1,3 +1,5 @@
+#include <games/oblivion/rules/sequencegroup.hpp>
+#include <games/oblivion/rules/processcodes.hpp>
 #include "firstpersonview.hpp"
 #include "placementsincos.hpp"
 
@@ -25,10 +27,12 @@ namespace ESM4
         const auto store = [](double value, float& result) {
             return Nif::tryStoreNativeTransformFloat(value, result);
         };
-        const auto group1 = input.mGroup1 & 255, group3 = input.mGroup3 & 255;
-        const float target = input.mProcessAction != 3
-                && ((group3 >= 17 && group3 <= 26) || (group1 >= 34 && group1 <= 39))
-            ? 1.f : settings.mHandFollowMultiplier;
+        const auto group1 = SequenceGroup::base(input.mGroup1), group3 = SequenceGroup::base(input.mGroup3);
+        const float target = input.mProcessAction != ESM4::ProcessAction::AttackRelease
+                && ((group3 >= SequenceGroup::FirstAttack && group3 <= SequenceGroup::LastAttack)
+                    || (group1 >= SequenceGroup::FirstCast && group1 <= SequenceGroup::LastCast))
+            ? 1.f
+            : settings.mHandFollowMultiplier;
         float follow = input.mPreviousFollow;
         if (follow != target)
         {

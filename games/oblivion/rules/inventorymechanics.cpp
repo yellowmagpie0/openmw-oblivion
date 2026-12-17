@@ -1,3 +1,5 @@
+#include <components/esm4/actorvalueids.hpp>
+#include <components/esm4/randomdraw.hpp>
 #include <games/oblivion/rules/inventorylimits.hpp>
 #include "inventorymechanics.hpp"
 #include <games/oblivion/rules/weaponpoison.hpp>
@@ -336,7 +338,7 @@ namespace ESM4
 
     std::int32_t trainingCost(std::int32_t currentSkill, float costMultiplier)
     {
-        if (currentSkill < 0 || currentSkill >= 100 || costMultiplier <= 0.f)
+        if (currentSkill < 0 || currentSkill >= AV::SkillCap || costMultiplier <= 0.f)
             return 0;
         return std::max(0, static_cast<std::int32_t>(std::lround(currentSkill * costMultiplier)));
     }
@@ -344,9 +346,9 @@ namespace ESM4
     float lockpickAutoChance(std::int32_t security, std::int32_t tumblers, float autoBase,
         float difficultyMultiplier, float autoOffset)
     {
-        const double skill = std::min(security, 100);
-        const double singleTumbler = (autoBase + skill * difficultyMultiplier) / 100.0;
-        const double chance = 100.0 * std::pow(singleTumbler, tumblers) + autoOffset;
-        return static_cast<float>(std::clamp(chance, 0.0, 100.0));
+        const double skill = std::min(security, AV::SkillCap);
+        const double singleTumbler = (autoBase + skill * difficultyMultiplier) / double(FullPercent);
+        const double chance = double(FullPercent) * std::pow(singleTumbler, tumblers) + autoOffset;
+        return static_cast<float>(std::clamp(chance, 0.0, double(FullPercent)));
     }
 }

@@ -225,3 +225,33 @@ TEST(ESM4AIPackageData, ComparisonRejectsUnknownOperatorsAndNonFiniteValues)
     EXPECT_FALSE(ESM4::conditionIsTrue(std::numeric_limits<double>::quiet_NaN(), 1,
         ESM4::ConditionOperator::Equal));
 }
+
+TEST(ESM4PackageSchedule, DayGroupsAcrossCalendarAnchor)
+{
+    // Jan 2, 2000 was Sunday. Include the preceding Saturday for negative offsets.
+    constexpr unsigned expected[] = { 0x3e, 0x41, 0x2a, 0x14 };
+    for (int day = 1; day <= 8; ++day)
+    {
+        const ESM4::CalendarInstant instant{ 2000, 0, day, 12.0 };
+        const unsigned weekday = (day + 5) % 7;
+        EXPECT_EQ(ESM4::calendarDayOfWeek(instant), weekday);
+        for (int filter = 7; filter <= 10; ++filter)
+        {
+            ESM4::PackageSchedule schedule{};
+            schedule.mDayOfWeek = filter;
+            EXPECT_EQ(schedule.matchesDate(instant), bool(expected[filter - 7] & (1u << weekday)));
+        }
+    }
+    EXPECT_EQ(ESM4::conditionRunOnFromRaw(256), ESM4::ConditionRunOn::Unknown);
+}
+
+TEST(ESM4PackageSchedule, ConditionFlagBytePreservesReservedAndUnknownCodes)
+{
+    for (unsigned flags = 0; flags <= 255; ++flags)
+    {
+        const auto expected = flags / 32;
+        EXPECT_EQ(ESM4::rawConditionOperator(flags), expected);
+        EXPECT_EQ(ESM4::conditionOperator(flags), (flags & 0x10) || expected > 5
+                ? ESM4::ConditionOperator::Unknown : static_cast<ESM4::ConditionOperator>(expected));
+    }
+}

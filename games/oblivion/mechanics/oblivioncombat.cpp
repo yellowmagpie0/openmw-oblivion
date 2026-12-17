@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <apps/openmw/mwmechanics/statprojection.hpp>
 #include <games/oblivion/mechanics/projectstat.hpp>
@@ -240,7 +241,7 @@ namespace MWMechanics
             const ESM4::RuntimeActorBaseOverride* base)
         {
             if (values.mOwner != ESM4::ActorValueOwner::Player)
-                return composeNonPlayerInteger(values, 48, base);
+                return composeNonPlayerInteger(values, ESM4::AV::Paralysis, base);
             const auto& state = values.mValues[ESM4::AV::Paralysis];
             return ESM4::composeIntegerActorValue(ESM4::combatBaseValue(state.mBase),
                 state.mModifiers, values.mOwner, values.mProcess);
@@ -735,7 +736,7 @@ namespace MWMechanics
         if (bow != mBowStates.end() && values != mActorValues.end()
             && values->second.mProcess == ESM4::ActorValueProcess::Active
             && values->second.mProcessAction == bow->second.mAction)
-            values->second.mProcessAction = -1;
+            values->second.mProcessAction = ESM4::ProcessAction::Idle;
     }
 
     bool OblivionCombatService::clearMeleeAiIntent(const ESM::FormKey& actor) noexcept
@@ -767,7 +768,7 @@ namespace MWMechanics
         const auto values = mActorValues.find(actor);
         if (body && values != mActorValues.end() && values->second.mProcess == ESM4::ActorValueProcess::Active
             && values->second.mProcessAction == melee->second.mReaction->processAction())
-            values->second.mProcessAction = -1;
+            values->second.mProcessAction = ESM4::ProcessAction::Idle;
         if (body) melee->second.mReaction.reset();
         if (first) melee->second.mFirstPerson->mReaction.reset();
         if (body) melee->second.mInput = {};
@@ -780,9 +781,10 @@ namespace MWMechanics
         const auto* melee = findMeleeState(actor);
         const bool counter = melee && melee->mStrike && melee->mStrike->mKind == ESM4::MeleeStrikeKind::Counter;
         if (found != mActorValues.end() && found->second.mProcess == ESM4::ActorValueProcess::Active
-            && (found->second.mProcessAction == 2
-                || found->second.mProcessAction == (counter ? 6 : 3)))
-            found->second.mProcessAction = -1;
+            && (found->second.mProcessAction == ESM4::ProcessAction::AttackWindup
+                || found->second.mProcessAction
+                    == (counter ? ESM4::ProcessAction::Block : ESM4::ProcessAction::AttackRelease)))
+            found->second.mProcessAction = ESM4::ProcessAction::Idle;
     }
 
     bool OblivionCombatService::cancelMeleeStrike(std::uint64_t id, const ESM::FormKey& actor)
@@ -824,7 +826,7 @@ namespace MWMechanics
             found->second.mStrike->mContactCommitted = true;
             const auto values = mActorValues.find(actor);
             if (values != mActorValues.end() && values->second.mProcess == ESM4::ActorValueProcess::Active
-                && values->second.mProcessAction == 2)
+                && values->second.mProcessAction == ESM4::ProcessAction::AttackWindup)
                 values->second.mProcessAction = found->second.mStrike->processAction();
         }
     }
@@ -1913,7 +1915,7 @@ namespace MWMechanics
                 throw std::invalid_argument("duplicate native passive grant request");
             for (const auto& effect : ability.mEffects)
             {
-                const bool healthAbility = ability.mSpellType == 4
+                const bool healthAbility = ability.mSpellType == ESM4::SpellData::Ability
                     && (effect.mCode == ESM::fourCC("DRHE") || effect.mCode == ESM::fourCC("FOHE"));
                 if (!(effect.mFlags & 2) || effect.mValues.mDuration != 0
                     || (effect.mValues.mActorValue == ESM4::AV::Health && !healthAbility))
@@ -2045,7 +2047,7 @@ namespace MWMechanics
             [&](const auto& owned) { return owned.mEffectIndex == effectIndex; });
         if (effect == ability->mEffects.end())
             return false;
-        if (effect->mActorValue == ESM4::AV::Health && (ability->mSpellType != 4
+        if (effect->mActorValue == ESM4::AV::Health && (ability->mSpellType != ESM4::SpellData::Ability
                 || (effect->mCode != ESM::fourCC("DRHE") && effect->mCode != ESM::fourCC("FOHE"))))
             throw std::invalid_argument("native passive Health removal is unsupported");
         const auto av = static_cast<std::uint8_t>(effect->mActorValue);
@@ -2200,11 +2202,11 @@ namespace MWMechanics
             throw std::invalid_argument("native character replacement requires initialized lifecycle");
         std::set<std::pair<ESM::FormKey, std::uint32_t>> remaining;
         for (const auto& ability : *candidate.mPassiveAbilities)
-            if (ability.mSpellType == 4)
+            if (ability.mSpellType == ESM4::SpellData::Ability)
                 for (const auto& effect : ability.mEffects)
                     remaining.emplace(ability.mSpell, effect.mEffectIndex);
         for (const auto& ability : abilities)
-            if (ability.mSpellType != 4)
+            if (ability.mSpellType != ESM4::SpellData::Ability)
                 throw std::invalid_argument("character selection grants require Ability4");
         for (const auto& effect : removalOrder)
             if (remaining.erase({effect.mSpell, effect.mEffectIndex}) != 1)
@@ -2432,7 +2434,7 @@ namespace MWMechanics
             melee->second.mReaction.reset();
             melee->second.mInput = {};
         }
-        if (action != 9) endBlockingDodge(actor);
+        if (action != ESM4::ProcessAction::BlockingDodge) endBlockingDodge(actor);
         found->second.mProcessAction = action;
     }
 
@@ -2442,8 +2444,8 @@ namespace MWMechanics
         if (found == mMeleeStates.end() || !found->second.mDodge) return false;
         found->second.mDodge.reset();
         const auto values = mActorValues.find(actor);
-        if (values != mActorValues.end() && values->second.mProcessAction == 9)
-            values->second.mProcessAction = -1;
+        if (values != mActorValues.end() && values->second.mProcessAction == ESM4::ProcessAction::BlockingDodge)
+            values->second.mProcessAction = ESM4::ProcessAction::Idle;
         return true;
     }
 
@@ -2452,14 +2454,14 @@ namespace MWMechanics
         const auto* values = findActorValues(actor);
         const auto* life = findActorLife(actor);
         const auto* melee = findMeleeState(actor);
-        if (!values || values->mProcess != ESM4::ActorValueProcess::Active
-            || !values->mProcessKnockedState || *values->mProcessKnockedState != 0
-            || !values->mProcessAction || (*values->mProcessAction != -1 && *values->mProcessAction != 6)
-            || !life || life->mPhase != ESM4::ActorLifePhase::Alive
-            || (melee && (melee->mStrike || melee->mReaction))
+        if (!values || values->mProcess != ESM4::ActorValueProcess::Active || !values->mProcessKnockedState
+            || *values->mProcessKnockedState != ESM4::Knocked::Upright || !values->mProcessAction
+            || (*values->mProcessAction != ESM4::ProcessAction::Idle
+                && *values->mProcessAction != ESM4::ProcessAction::Block)
+            || !life || life->mPhase != ESM4::ActorLifePhase::Alive || (melee && (melee->mStrike || melee->mReaction))
             || mBowStates.contains(actor) || mSpellCasts.contains(actor) || getProcessParalysis(actor) != 0)
             return false;
-        setProcessAction(actor, 6);
+        setProcessAction(actor, ESM4::ProcessAction::Block);
         clearMeleeInput(actor);
         return true;
     }
@@ -2469,9 +2471,9 @@ namespace MWMechanics
         const auto* values = findActorValues(actor);
         const auto* melee = findMeleeState(actor);
         if (!values || values->mProcess != ESM4::ActorValueProcess::Active
-            || values->mProcessAction != 6 || (melee && (melee->mReaction || melee->mStrike)))
+            || values->mProcessAction != ESM4::ProcessAction::Block || (melee && (melee->mReaction || melee->mStrike)))
             return false;
-        setProcessAction(actor, -1);
+        setProcessAction(actor, ESM4::ProcessAction::Idle);
         return true;
     }
 
@@ -2483,9 +2485,9 @@ namespace MWMechanics
         // The constructor initializes these fields before saved process data
         // is overlaid. Preserve all known bytes, including nonzero/signed ones.
         if (!found->second.mProcessKnockedState)
-            found->second.mProcessKnockedState = 0;
+            found->second.mProcessKnockedState = ESM4::Knocked::Upright;
         if (!found->second.mProcessAction)
-            found->second.mProcessAction = -1;
+            found->second.mProcessAction = ESM4::ProcessAction::Idle;
     }
 
     bool OblivionCombatService::setProcessAlerted(const ESM::FormKey& actor, bool alerted)

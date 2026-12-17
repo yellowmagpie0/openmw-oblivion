@@ -1,3 +1,4 @@
+#include <components/esm4/weapontype.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "../ui/windows.hpp"
@@ -390,10 +391,12 @@ namespace MWWorld
             const auto nativeId = OblivionProfileServices::nativeItemId(gameWorld.mStore, weapon.getCellRef().getRefId());
             const auto* form = nativeId.getIf<ESM::FormId>();
             const auto* definition = form ? gameWorld.mStore.get<ESM4::Weapon>().search(*form) : nullptr;
-            if (!definition || (definition->mData.type > 3 && !(scriptedPoison && definition->mData.type == 5))
-                || weapon.getCellRef().getCount() != 1
-                || weapon.getCellRef().getNativeBoundSource()
-                || !weapon.getCellRef().getNativeWeaponPoison().isNull()) return false;
+            if (!definition
+                || (!ESM4::WeaponType::melee(definition->mData.type)
+                    && !(scriptedPoison && definition->mData.type == ESM4::WeaponType::Bow))
+                || weapon.getCellRef().getCount() != 1 || weapon.getCellRef().getNativeBoundSource()
+                || !weapon.getCellRef().getNativeWeaponPoison().isNull())
+                return false;
             auto debit = inventory.prepareItemRemoval(item, 1);
             auto weaponLease = inventory.prepareItemRemoval(weapon, 1);
             if (debit->getCount() != 1 || !debit->isValid() || !weaponLease->isValid()) return false;
@@ -406,7 +409,8 @@ namespace MWWorld
             const std::weak_ptr<const char> identity = gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity;
             const auto* stateOwner = activeSnapshot(gameWorld);
             auto windows = MWBase::Environment::get().getWindowManager();
-            const auto prompt = definition->mData.type == 5 ? "Poison your next shot with " : "Apply poison to ";
+            const auto prompt
+                = definition->mData.type == ESM4::WeaponType::Bow ? "Poison your next shot with " : "Apply poison to ";
             windows->interactiveMessageBox(prompt + std::string(weapon.getClass().getName(weapon)) + "?",
                 {"Yes", "No"}, true, 1);
             const int choice = windows->readPressedButton();

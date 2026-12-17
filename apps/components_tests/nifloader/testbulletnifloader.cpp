@@ -1,3 +1,4 @@
+#include <components/nif/tes4layers.hpp>
 #include "../nif/node.hpp"
 
 #include <components/bullethelpers/processtrianglecallback.hpp>
@@ -2024,5 +2025,17 @@ namespace
         expected.mCollisionShape.reset(compound.release());
 
         EXPECT_EQ(*result, expected);
+    }
+}
+
+TEST(Tes4CollisionLayers, TrapAndAuxiliaryFilters)
+{
+    for (unsigned raw = 0; raw < 256; ++raw)
+    {
+        const auto id = Nif::Tes4Layer::index(raw);
+        EXPECT_EQ(id, raw % 64);
+        const Resource::BulletShape::TriggerBody body{ 0, id };
+        EXPECT_EQ(body.isTrapVolume(), id == 14 || id == 16);
+        EXPECT_EQ(Nif::Tes4Layer::auxiliary(id), id == 15 || id == 18);
     }
 }

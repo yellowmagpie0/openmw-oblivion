@@ -1,3 +1,4 @@
+#include <components/esm4/weapontype.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -98,7 +99,7 @@ namespace MWMechanics
                 if (item.getType() != ESM::REC_WEAP || item.getCellRef().getCount() <= 0) return nullptr;
                 const auto id = MWWorld::OblivionProfileServices::nativeItemId(world.getStore(), item.getCellRef().getRefId());
                 const auto* weapon = world.getStore().get<ESM4::Weapon>().search(id);
-                return weapon && !(weapon->mFlags & ESM4::Rec_Deleted) && weapon->mData.type == 5
+                return weapon && !(weapon->mFlags & ESM4::Rec_Deleted) && weapon->mData.type == ESM4::WeaponType::Bow
                     && !(weapon->mData.flags & 1u) && weapon->mEnchantment.isZeroOrUnset()
                     && item.getCellRef().getItemCondition(weapon->mData.health) > 0 ? weapon : nullptr;
             };
@@ -585,7 +586,7 @@ namespace MWMechanics
             const auto id = MWWorld::OblivionProfileServices::nativeItemId(world.getStore(), equipped->getCellRef().getRefId());
             const auto* form = id.getIf<ESM::FormId>();
             const auto* weapon = form ? world.getStore().get<ESM4::Weapon>().search(*form) : nullptr;
-            if (!weapon || weapon->mData.type > 3)
+            if (!weapon || !ESM4::WeaponType::melee(weapon->mData.type))
             {
                 combat->clearMeleeAiIntent(key);
                 throw std::runtime_error("native stationary melee requires unarmed or ordinary melee WEAP equipment");

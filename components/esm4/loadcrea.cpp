@@ -1,3 +1,4 @@
+#include <components/esm4/randomdraw.hpp>
 /*
   Copyright (C) 2016, 2018, 2020-2021 cc9cii
 
@@ -183,7 +184,8 @@ void ESM4::Creature::load(ESM4::Reader& reader)
             case ESM::fourCC("CSDC"):
                 if (tes4)
                 {
-                    if (!pendingSound || subHdr.dataSize != 1 || !reader.getExact(mSoundChance) || mSoundChance > 100)
+                    if (!pendingSound || subHdr.dataSize != 1 || !reader.getExact(mSoundChance)
+                        || mSoundChance > ESM4::FullPercent)
                         reader.fail("CREA CSDC has invalid chance, layout or order");
                     pendingSound->mChance = mSoundChance;
                     mSounds.push_back(*pendingSound);

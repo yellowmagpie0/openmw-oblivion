@@ -1,3 +1,5 @@
+#include <components/esm4/weapontype.hpp>
+#include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -493,7 +495,7 @@ namespace MWMechanics
                 world->getStore(), mController.mWeapon.getCellRef().getRefId());
             const auto* form = id.getIf<ESM::FormId>();
             weapon = form ? world->getStore().get<ESM4::Weapon>().search(*form) : nullptr;
-            if (!weapon || weapon->mData.type > 3
+            if (!weapon || !ESM4::WeaponType::melee(weapon->mData.type)
                 || ESM::FormKeyResolver(world->getContentFiles()).toFormKey(*form) != strike.mWeaponBase)
                 return;
             weaponWeight = weapon->mData.weight;
@@ -777,7 +779,7 @@ namespace MWMechanics
                 controls && controls->mBlock, MWBase::Environment::get().getWindowManager()->isGuiMode()
                     || !input->getControlSwitch("playercontrols") || !input->getControlSwitch("playerfighting")
                     || !input->getControlSwitch("playerjumping"),
-                service->getProcessAction(actor) != 6, true, true}, mastery)) return false;
+                service->getProcessAction(actor) != ESM4::ProcessAction::Block, true, true}, mastery)) return false;
         if (packageService(*world) && packageService(*world)->isRidingHorse(mController.mPtr)) return false;
         static constexpr std::array<std::string_view, 4> groups
             = {"dodgeforward", "dodgeback", "dodgeleft", "dodgeright"};
@@ -1587,7 +1589,7 @@ namespace MWMechanics
                 {
                     const auto id = MWWorld::OblivionProfileServices::nativeItemId(store, weapon->getCellRef().getRefId());
                     if (const auto* definition = store.get<ESM4::Weapon>().search(id);
-                        definition && (definition->mData.type == 0 || definition->mData.type == 2))
+                        definition && ESM4::WeaponType::oneHanded(definition->mData.type))
                         group = (target || targetPower) ? "onehandcasttarget"
                             : touch ? "onehandcasttouch" : "onehandcastself";
                 }
@@ -1950,7 +1952,7 @@ namespace MWMechanics
             if (mController.mUpperBodyState == UpperBodyState::AttackWindUp || mController.mUpperBodyState == UpperBodyState::AttackRelease)
                 mController.mUpperBodyState = UpperBodyState::WeaponEquipped;
         };
-        if (!definition || definition->mData.type != 5)
+        if (!definition || definition->mData.type != ESM4::WeaponType::Bow)
         {
             if (service->findBowState(actor) || mOblivionRenderedBow) stop();
             return false;
@@ -2175,7 +2177,7 @@ namespace MWMechanics
             {
                 const bool counter = heldState->mStrike && heldState->mStrike->mKind == ESM4::MeleeStrikeKind::Counter;
                 const auto cause = counter ? heldState->mStrike->mActionId : 0;
-                if (service->getProcessAction(actor) == 2 && counter)
+                if (service->getProcessAction(actor) == ESM4::ProcessAction::AttackWindup && counter)
                 {
                     Log(Debug::Verbose) << "M15 Counter block release deferred: actor=" << actor.serialize()
                                         << " id=" << cause << " action=2";
@@ -2200,7 +2202,7 @@ namespace MWMechanics
                 && state->mStrike->mKind == ESM4::MeleeStrikeKind::Counter)
             {
                 const auto cause = state->mStrike->mActionId;
-                if (service->getProcessAction(actor) == 2)
+                if (service->getProcessAction(actor) == ESM4::ProcessAction::AttackWindup)
                 {
                     Log(Debug::Verbose) << "M15 Counter block release deferred: actor=" << actor.serialize()
                                         << " id=" << cause << " action=2";
@@ -2265,7 +2267,7 @@ namespace MWMechanics
             return false;
         }
         const auto* earlyControls = MWBase::Environment::get().getLuaManager()->getActorControls(mController.mPtr);
-        if ((!earlyControls || !earlyControls->mBlock) && service->getProcessAction(actor) == 6
+        if ((!earlyControls || !earlyControls->mBlock) && service->getProcessAction(actor) == ESM4::ProcessAction::Block
             && hasResidentHeld(service->findMeleeState(actor)))
             if (!releaseBlock()) return false;
         // BlockHit keeps the held BlockIdle channel resident. A fresh renderer
@@ -2277,7 +2279,7 @@ namespace MWMechanics
             state && state->mReaction && state->mReaction->mKind == ESM4::MeleeReactionKind::BlockHit
             && mOblivionBlockGroup.empty() && !player
             && (mController.mPtr.getType() == ESM::REC_NPC_4 || mController.mPtr.getType() == ESM::REC_CREA4) && drawn
-            && service->getProcessAction(actor) == 6
+            && service->getProcessAction(actor) == ESM4::ProcessAction::Block
             && !mController.isScriptedAnimPlaying() && !mController.isKnockedOut() && !mController.isKnockedDown() && !mController.isRecovery()
             && oblivionKnockedState(*world, mController.mPtr) == 0 && !oblivionParalyzed(*world, mController.mPtr) && !mController.mSkipAnim)
         {
@@ -2297,7 +2299,7 @@ namespace MWMechanics
                             world->getStore(), weapon.getCellRef().getRefId());
                         const auto* form = id.getIf<ESM::FormId>();
                         const auto* record = form ? world->getStore().get<ESM4::Weapon>().search(*form) : nullptr;
-                        if (!record || record->mData.type > 3)
+                        if (!record || !ESM4::WeaponType::melee(record->mData.type))
                             throw std::invalid_argument("unsupported held BlockHit weapon binding");
                         family = record->mData.type % 2 ? "twohand" : "onehand";
                         weaponType = record->mData.type % 2
@@ -2422,7 +2424,7 @@ namespace MWMechanics
         ESM::FormKey weaponBase;
         float speed = 1;
         int weaponType = ESM::Weapon::HandToHand;
-        std::uint8_t powerSkill = 17;
+        std::uint8_t powerSkill = ESM4::AV::HandToHand;
         if (cls.hasInventoryStore(mController.mPtr))
         {
             auto& inventory = cls.getInventoryStore(mController.mPtr);
@@ -2448,13 +2450,13 @@ namespace MWMechanics
                     world->getStore(), weapon.getCellRef().getRefId());
                 const auto* form = id.getIf<ESM::FormId>();
                 const auto* record = form ? world->getStore().get<ESM4::Weapon>().search(*form) : nullptr;
-                if (!record || record->mData.type > 3 || !std::isfinite(record->mData.speed)
+                if (!record || !ESM4::WeaponType::melee(record->mData.type) || !std::isfinite(record->mData.speed)
                     || record->mData.speed <= 0)
                 {
                     interrupt();
                     return false; // Bow/staff have their own native controller path.
                 }
-                powerSkill = record->mData.type < 2 ? 14 : 16;
+                powerSkill = ESM4::WeaponType::meleeSkill(record->mData.type);
                 family = record->mData.type % 2 ? "twohand" : "onehand";
                 speed = record->mData.speed;
                 weaponBase = ESM::FormKeyResolver(world->getContentFiles()).toFormKey(*form);
@@ -2518,7 +2520,7 @@ namespace MWMechanics
                 // its unequip callback preserves that cache and the wear
                 // caller's release attempt defers. Keep using the saved group
                 // until release succeeds, including after a fresh-process load.
-                if (service->getProcessAction(actor) == 6)
+                if (service->getProcessAction(actor) == ESM4::ProcessAction::Block)
                 {
                     if (!releaseBlock()) return false;
                 }
@@ -2530,14 +2532,14 @@ namespace MWMechanics
         if (!counterActive && controls && controls->mBlock && mController.mAnimation->hasAnimation(blockGroup))
         {
             const bool resident = hasResidentHeld(service->findMeleeState(actor));
-            if (resident && service->getProcessAction(actor) == 6)
+            if (resident && service->getProcessAction(actor) == ESM4::ProcessAction::Block)
             {
                 bindOblivionHeldBlock();
                 return false;
             }
             // Legacy action6 has no recoverable held timing. Keep its existing
             // playback until release; fresh activations use the native cache.
-            const bool legacy = !resident && service->getProcessAction(actor) == 6;
+            const bool legacy = !resident && service->getProcessAction(actor) == ESM4::ProcessAction::Block;
             blockAccepted = legacy ? service->beginBlocking(actor) : MWWorld::Game::beginHeldBlock(*world, mController.mPtr, blockGroup);
             if (blockAccepted)
             {
@@ -2771,7 +2773,7 @@ namespace MWMechanics
                             if (!prior.empty())
                                 if (const auto* metadata = mController.mAnimation->getControllerSequenceMetadata(prior))
                                     priorFrames = ESM4::meleeBlendFrames(nativeRawKeys(*metadata));
-                            nativeEase = ESM4::meleeBlendDuration(priorFrames, nativePlayback->mBlendFrames, .1f);
+                            nativeEase = ESM4::meleeBlendDuration(priorFrames, nativePlayback->mBlendFrames);
                             const auto* current = service->findMeleeState(actor);
                             const auto prepareView = [&](MWRender::Animation& view, const NativeMeleePlayback& playback,
                                     const OblivionMeleeSlot3Source& old,
@@ -2785,7 +2787,7 @@ namespace MWMechanics
                                 if (old && !old.mInactive)
                                     if (const auto* metadata = view.getControllerSequenceMetadata(old.mGroup))
                                         oldFrames = ESM4::meleeBlendFrames(nativeRawKeys(*metadata));
-                                const float ease = ESM4::meleeBlendDuration(oldFrames, playback.mBlendFrames, .1f);
+                                const float ease = ESM4::meleeBlendDuration(oldFrames, playback.mBlendFrames);
                                 incoming.mSequenceTiming->mEasing = ease > 0;
                                 incoming.mSequenceTiming->mEaseEnd = ease;
                                 if (ease > 0)

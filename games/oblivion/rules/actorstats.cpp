@@ -75,7 +75,8 @@ namespace ESM4
         {
             validateNpcAutoStatsSettings(settings);
             if (input.mLevel < 1 || input.mSpecialization > 2
-                || std::ranges::any_of(input.mFavoredAttributes, [](auto value) { return value > 7; })
+                || std::ranges::any_of(
+                    input.mFavoredAttributes, [](auto value) { return !ESM4::AV::isAttribute(value); })
                 || std::ranges::any_of(input.mMajorSkills, [](auto value) { return !ESM4::AV::isSkill(value); })
                 || std::ranges::any_of(input.mSkills,
                     [](const auto& skill) {

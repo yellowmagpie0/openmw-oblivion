@@ -1,3 +1,4 @@
+#include <components/esm4/physicsunits.hpp>
 #include <games/oblivion/rules/projectilerules.hpp>
 #include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/loadgmst.hpp>
@@ -746,4 +747,14 @@ TEST(ESM4ProjectileRules, CoordinateAndGravityRejectInvalidVectorsAndOverflowWit
         EXPECT_THROW(ESM4::projectileVelocityAfterGravity({0, 0, 0}, {0, 0, -1}, 1, bad),
             std::invalid_argument);
     }
+}
+
+TEST(ESM4ProjectileUnits, NativeFactorsPreserveDirectionAndRoundTripWorldCoordinates)
+{
+    using namespace ESM4::PhysicsUnits;
+    EXPECT_NEAR(toHavok(7), 1.000137, .000001);
+    EXPECT_NEAR(toWorld(1), 6.99904, .000001);
+    for (double x : { -8192., -1., 0., 1., 4096. })
+        EXPECT_NEAR(toWorld(toHavok(x)), x, .001);
+    EXPECT_FLOAT_EQ(DefaultGravityZ, -73.575f);
 }

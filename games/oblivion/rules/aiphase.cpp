@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/actorclock.hpp>
 /*
   Copyright (C) 2026 OpenMW contributors
 
@@ -165,7 +166,8 @@ namespace ESM4
                 return { from, from, PhaseBoundary::None, "action-ready" };
             case PackagePhase::Wait:
                 state.mActionTimer = std::max(0.0f, state.mActionTimer - elapsed);
-                state.mDurationRemaining = std::max(0.0f, state.mDurationRemaining - elapsed / 3600.0f);
+                state.mDurationRemaining
+                    = std::max(0.0f, state.mDurationRemaining - elapsed / static_cast<float>(ESM4::SecondsPerGameHour));
                 // Low-process Eat/UseItemAt keeps an action reservation as a
                 // commit token until a resident InventoryStore can consume
                 // the exact stack. Do not silently complete and discard that

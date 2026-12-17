@@ -1,3 +1,4 @@
+#include <components/esm4/furnituremarkers.hpp>
 #include <components/esm4/common.hpp>
 #include <components/esm4/loadfurn.hpp>
 #include <components/esm4/reader.hpp>
@@ -85,4 +86,16 @@ TEST(ESM4Furniture, RejectsMalformedNativeMarkerSizes)
         subrecord(payload, "MNAM", std::vector<std::uint8_t>(size));
         EXPECT_THROW(load(payload), std::runtime_error);
     }
+}
+
+TEST(ESM4FurnitureMarkers, KindBitsAreNeverSelectableMarkers)
+{
+    using namespace ESM4::FurnitureMarker;
+    EXPECT_EQ(kind(0x40000001u), Chair);
+    EXPECT_EQ(kind(0xbfffffffu), Bed);
+    EXPECT_NE(kind(0xc0000000u), Chair);
+    EXPECT_TRUE(active(0xffffffffu, 29));
+    EXPECT_FALSE(active(0xffffffffu, 30));
+    EXPECT_FALSE(active(0xffffffffu, 31));
+    EXPECT_FALSE(active(0xffffffffu, 32));
 }

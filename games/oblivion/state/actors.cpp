@@ -409,7 +409,7 @@ namespace MWMechanics
                 throw std::invalid_argument("native leveled contact spells require an Oblivion v79+ save");
             if (state.mVersion < ESM4::SaveVersion::PassiveSpellType && actor.mPassiveAbilities)
                 for (const auto& ability : *actor.mPassiveAbilities)
-                    if (ability.mSpellType != 4)
+                    if (ability.mSpellType != ESM4::SpellData::Ability)
                         throw std::invalid_argument("native disease ownership requires an Oblivion v78+ save");
             if (state.mVersion < ESM4::SaveVersion::InitialAbilityMagnitude && actor.mPassiveAbilities)
                 for (const auto& ability : *actor.mPassiveAbilities)

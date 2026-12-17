@@ -1,3 +1,4 @@
+#include <components/esm4/weapontype.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionweapondrop.hpp"
@@ -721,9 +722,10 @@ namespace MWWorld
             if constexpr (isIngredient || isApparatus)
                 if (count != 1 || item.getCellRef().getCount() != 1) return std::nullopt;
             if constexpr (isApparatus)
-                if (baseDefinition->mData.type > 3 || !std::isfinite(baseDefinition->mData.quality)
-                    || baseDefinition->mData.quality < 0 || !std::isfinite(baseDefinition->mData.weight)
-                    || baseDefinition->mData.weight < 0) return std::nullopt;
+                if (!ESM4::WeaponType::melee(baseDefinition->mData.type)
+                    || !std::isfinite(baseDefinition->mData.quality) || baseDefinition->mData.quality < 0
+                    || !std::isfinite(baseDefinition->mData.weight) || baseDefinition->mData.weight < 0)
+                    return std::nullopt;
             // Takeable books use one counted world reference. Skill awards
             // belong to the player's book-base history, not the dropped reference.
             // Scrolls retain their own enchantment policy.

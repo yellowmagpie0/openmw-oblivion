@@ -1,3 +1,7 @@
+#include <components/esm4/weapontype.hpp>
+#include <games/oblivion/rules/sequencegroup.hpp>
+#include <components/esm4/randomdraw.hpp>
+#include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -78,6 +82,16 @@
 
 namespace MWWorld
 {
+    namespace
+    {
+        std::uint16_t reactionGroup(const ESM4::NativeNpcBlockHitGroupInput& input, ESM4::MeleeReactionKind kind)
+        {
+            const auto base = kind == ESM4::MeleeReactionKind::BlockHit ? ESM4::SequenceGroup::BlockHit
+                : kind == ESM4::MeleeReactionKind::Recoil ? ESM4::SequenceGroup::Recoil : ESM4::SequenceGroup::Stagger;
+            return ESM4::SequenceGroup::withBase(ESM4::nativeNpcBlockHitGroup(input), base);
+        }
+    }
+
     std::uint64_t World::Game::beginPhysicalAction(World& gameWorld, const Ptr& actor)
     {
         if (!MWMechanics::combatService(gameWorld) || actor.isEmpty())
@@ -142,7 +156,7 @@ namespace MWWorld
             const auto id = OblivionProfileServices::nativeItemId(gameWorld.mStore, right->getCellRef().getRefId());
             const auto* form = id.getIf<ESM::FormId>();
             const auto* weapon = form ? gameWorld.mStore.get<ESM4::Weapon>().search(*form) : nullptr;
-            if (weapon && weapon->mData.type == 4) return;
+            if (weapon && weapon->mData.type == ESM4::WeaponType::Staff) return;
         }
         // Default-topic type2/subtype10 is PowerAttack, formE6. The native
         // Player path uses itself as listener and has no NPC scene-complexity
@@ -192,15 +206,19 @@ namespace MWWorld
                 const auto item = OblivionProfileServices::nativeItemId(gameWorld.mStore, right->getCellRef().getRefId());
                 const auto* form = item.getIf<ESM::FormId>();
                 const auto* weapon = form ? gameWorld.mStore.get<ESM4::Weapon>().search(*form) : nullptr;
-                if (!weapon || weapon->mData.type > 5) return false;
+                if (!weapon || weapon->mData.type > ESM4::WeaponType::Bow) return false;
                 groupInput.mWeaponType = static_cast<std::uint8_t>(weapon->mData.type);
                 weaponBase = ESM::FormKeyResolver(gameWorld.getContentFiles()).toFormKey(*form);
             }
             // A shield overrides only groups27/28, never Counter29.
-            groupInput.mMovementFlags = static_cast<std::uint16_t>((gameWorld.isSwimming(actor) ? 0x800 : 0)
-                | (gameWorld.isFlying(actor) ? 0x2000 : 0)
-                | (actor.getClass().getCreatureStats(actor).getStance(MWMechanics::CreatureStats::Stance_Sneak) ? 0x400 : 0));
-            const auto requested = static_cast<std::uint16_t>((ESM4::nativeNpcBlockHitGroup(groupInput) & 0xff00) | 29);
+            groupInput.mMovementFlags
+                = static_cast<std::uint16_t>((gameWorld.isSwimming(actor) ? ESM4::SequenceGroup::SwimFlag : 0)
+                    | (gameWorld.isFlying(actor) ? ESM4::SequenceGroup::FlyFlag : 0)
+                    | (actor.getClass().getCreatureStats(actor).getStance(MWMechanics::CreatureStats::Stance_Sneak)
+                            ? ESM4::SequenceGroup::SneakFlag
+                            : 0));
+            const auto requested = ESM4::SequenceGroup::withBase(
+                ESM4::nativeNpcBlockHitGroup(groupInput), ESM4::SequenceGroup::BlockAttack);
             const auto& bodyCatalog = animation->getNativeCounterCatalog();
             auto* first = player ? animation->getPlaybackPeer() : nullptr;
             if (player && !first) return false;
@@ -282,7 +300,8 @@ namespace MWWorld
                     if (!old.mTiming || !old.mTiming->mOffset || old.mTiming->mEasing || old.mPose || old.mGroup == group)
                         throw std::invalid_argument("Counter source requires reviewed steady crossfade ownership");
                     const auto prior = MWMechanics::captureOblivionMeleeSequenceMetadata(view, old.mGroup, false);
-                    const float duration = std::max(0.f, ESM4::meleeBlendDuration(prior.mBlendFrames, metadata.mBlendFrames, .1f));
+                    const float duration
+                        = std::max(0.f, ESM4::meleeBlendDuration(prior.mBlendFrames, metadata.mBlendFrames));
                     incoming.mSequenceTiming->mEasing = duration > 0;
                     incoming.mSequenceTiming->mEaseEnd = duration;
                     if (duration > 0) outgoing = ESM4::RuntimeRetiringMeleeSequence{old.mCause,
@@ -344,7 +363,7 @@ namespace MWWorld
                     metadata.mTimelineEnd, metadata.mCycle, metadata.mBlendFrames};
                 if (pose)
                 {
-                    result.mDuration = ESM4::meleeBlendDuration({}, metadata.mBlendFrames, .1f);
+                    result.mDuration = ESM4::meleeBlendDuration({}, metadata.mBlendFrames);
                     result.mPose = view.captureNativeSequencePose(group, 0);
                 }
                 result.validate();
@@ -374,7 +393,8 @@ namespace MWWorld
         if (!player && actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4) return false;
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
         const auto* state = MWMechanics::combatService(gameWorld)->findMeleeState(key);
-        if (!state || MWMechanics::combatService(gameWorld)->getProcessAction(key) != 6) return false;
+        if (!state || MWMechanics::combatService(gameWorld)->getProcessAction(key) != ESM4::ProcessAction::Block)
+            return false;
         auto* animation = const_cast<MWRender::Animation*>(static_cast<const World&>(gameWorld).getAnimation(actor));
         auto* first = animation && player ? animation->getPlaybackPeer() : nullptr;
         if (!animation || (player && (!first || !state->mFirstPerson))) return false;
@@ -402,7 +422,7 @@ namespace MWWorld
                 return entry.mFirstPerson == firstActive && Misc::StringUtils::ciEqual(entry.mGroup, held->mAnimationGroup);
             });
             if (source == sources.end()) return false;
-            const float duration = ESM4::meleeBlendDuration({}, source->mBlendFrames, .1f);
+            const float duration = ESM4::meleeBlendDuration({}, source->mBlendFrames);
             if (static_cast<const World&>(gameWorld).getAnimation(actor) != animation
                 || animation->getObjectRoot() != root || animation->getPlaybackPeer() != first
                 || (first && first->getObjectRoot() != firstRoot)) return false;
@@ -468,7 +488,8 @@ namespace MWWorld
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
         const auto* state = MWMechanics::combatService(gameWorld)->findMeleeState(key);
         if (!state || !state->mStrike || state->mStrike->mKind != ESM4::MeleeStrikeKind::Counter
-            || !state->mStrike->mContactCommitted || MWMechanics::combatService(gameWorld)->getProcessAction(key) != 6)
+            || !state->mStrike->mContactCommitted
+            || MWMechanics::combatService(gameWorld)->getProcessAction(key) != ESM4::ProcessAction::Block)
             return false;
         auto* animation = const_cast<MWRender::Animation*>(static_cast<const World&>(gameWorld).getAnimation(actor));
         if (!animation) return false;
@@ -499,7 +520,7 @@ namespace MWWorld
             // Original5F4AE0 uses the active view's unsigned blend-frame byte,
             // or the reviewed fAnimationDefaultBlend:General INI default .1.
             const auto frames = firstActive ? mirror->mBlendFrames : body.mBlendFrames;
-            const float duration = ESM4::meleeBlendDuration({}, frames, .1f);
+            const float duration = ESM4::meleeBlendDuration({}, frames);
             std::optional<ESM4::RuntimeRetiringMeleeSequence> bodyHeld, firstHeld;
             if (!firstActive) bodyHeld = body.retire(cause, duration);
             if (player) firstHeld = mirror->retire(cause, duration);
@@ -541,7 +562,7 @@ namespace MWWorld
         const auto* life = MWMechanics::combatService(gameWorld)->findActorLife(key);
         if (!values || !life) return false;
         if (values->mProcess != ESM4::ActorValueProcess::Active || !values->mProcessAction
-            || values->mProcessAction == 8 || life->mPhase != ESM4::ActorLifePhase::Alive)
+            || values->mProcessAction == ESM4::ProcessAction::Stagger || life->mPhase != ESM4::ActorLifePhase::Alive)
             return true;
         try
         {
@@ -575,16 +596,19 @@ namespace MWWorld
                 const auto item = OblivionProfileServices::nativeItemId(gameWorld.mStore, projectedRight.getCellRef().getRefId());
                 const auto* form = item.getIf<ESM::FormId>();
                 const auto* weapon = form ? gameWorld.mStore.get<ESM4::Weapon>().search(*form) : nullptr;
-                if (!weapon || weapon->mData.type > 5) return false;
+                if (!weapon || weapon->mData.type > ESM4::WeaponType::Bow) return false;
                 groupInput.mWeaponType = static_cast<std::uint8_t>(weapon->mData.type);
             }
             // Original5E57CA overrides only BlockIdle/BlockHit for a shield.
             if (const auto left = inventory.getSlot(InventoryStore::Slot_CarriedLeft);
                 kind == ESM4::MeleeReactionKind::BlockHit && left != inventory.end() && left->getType() == ESM::REC_ARMO)
                 groupInput.mShield = true;
-            groupInput.mMovementFlags = static_cast<std::uint16_t>((gameWorld.isSwimming(actor) ? 0x800 : 0)
-                | (gameWorld.isFlying(actor) ? 0x2000 : 0)
-                | (actor.getClass().getCreatureStats(actor).getStance(MWMechanics::CreatureStats::Stance_Sneak) ? 0x400 : 0));
+            groupInput.mMovementFlags
+                = static_cast<std::uint16_t>((gameWorld.isSwimming(actor) ? ESM4::SequenceGroup::SwimFlag : 0)
+                    | (gameWorld.isFlying(actor) ? ESM4::SequenceGroup::FlyFlag : 0)
+                    | (actor.getClass().getCreatureStats(actor).getStance(MWMechanics::CreatureStats::Stance_Sneak)
+                            ? ESM4::SequenceGroup::SneakFlag
+                            : 0));
             const auto& catalog = animation->getNativeReactionCatalog();
             std::vector<std::uint16_t> available;
             for (const auto& entry : catalog) available.push_back(entry.mNativeGroup);
@@ -608,7 +632,7 @@ namespace MWWorld
                 // Original474530 activates immediately when slot0 is empty;
                 // a steady source takes the ordinary NI crossfade instead.
                 const float duration = adopted
-                    ? ESM4::meleeBlendDuration(adopted->mBlendFrames, incoming.mBlendFrames, .1f) : 0.f;
+                    ? ESM4::meleeBlendDuration(adopted->mBlendFrames, incoming.mBlendFrames) : 0.f;
                 ESM4::RuntimeMeleeReaction result{id, ESM4::MeleeReactionKind::Stagger, group};
                 result.mSequenceTiming.mEasing = duration > 0;
                 result.mSequenceTiming.mEaseEnd = duration;
@@ -625,9 +649,7 @@ namespace MWWorld
                 std::vector<std::uint16_t> activeAvailable;
                 for (const auto& item : activeCatalog) activeAvailable.push_back(item.mNativeGroup);
                 const auto selected = ESM4::resolveNativeReactionSequenceGroup(
-                    static_cast<std::uint16_t>((ESM4::nativeNpcBlockHitGroup(groupInput) & 0xff00)
-                        | (kind == ESM4::MeleeReactionKind::BlockHit ? 28
-                            : kind == ESM4::MeleeReactionKind::Recoil ? 30 : 31)), activeAvailable);
+                    reactionGroup(groupInput, kind), activeAvailable);
                 if (!selected) return true;
                 const auto find = [&](const auto& resources) {
                     return std::find_if(resources.begin(), resources.end(), [&](const auto& item) {
@@ -677,7 +699,7 @@ namespace MWWorld
                     if (old && !old.mInactive)
                         priorFrames = MWMechanics::captureOblivionMeleeSequenceMetadata(
                             view, old.mGroup, false).mBlendFrames;
-                    const float duration = ESM4::meleeBlendDuration(priorFrames, metadata.mBlendFrames, .1f);
+                    const float duration = ESM4::meleeBlendDuration(priorFrames, metadata.mBlendFrames);
                     if (duration <= 0)
                         throw std::invalid_argument("paired Player reaction zero blend is not admitted");
                     ESM4::RuntimeMeleeReaction incoming{id, kind, group};
@@ -741,9 +763,7 @@ namespace MWWorld
                 return true;
             }
             const auto selected = ESM4::resolveNativeReactionSequenceGroup(
-                static_cast<std::uint16_t>((ESM4::nativeNpcBlockHitGroup(groupInput) & 0xff00)
-                    | (kind == ESM4::MeleeReactionKind::BlockHit ? 28
-                            : kind == ESM4::MeleeReactionKind::Recoil ? 30 : 31)), available);
+                reactionGroup(groupInput, kind), available);
             if (!selected) return true;
             const auto entry = std::find_if(catalog.begin(), catalog.end(), [&](const auto& candidate) {
                 return candidate.mNativeGroup == *selected;
@@ -835,7 +855,7 @@ namespace MWWorld
                     old.mAnimationTime, old.mSequenceTiming.value_or(ESM4::MeleeSequenceTiming{}), {}};
                 outgoing->mSequenceTiming.mEasing = false;
             }
-            const float duration = ESM4::meleeBlendDuration(priorFrames, metadata.mBlendFrames, .1f);
+            const float duration = ESM4::meleeBlendDuration(priorFrames, metadata.mBlendFrames);
             if (outgoing)
             {
                 outgoing->mRetirement.mDuration = duration;
@@ -1252,7 +1272,7 @@ namespace MWWorld
                 if (!receiving || !receiving->mPassiveAbilities) return nullptr;
                 if (ESM4::diseaseTransferSucceeds(
                         MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(ESM4::AV::ResistDisease),
-                        policy.mBase, policy.mMultiplier, draw.mValue % 100)
+                        policy.mBase, policy.mMultiplier, draw.mValue % ESM4::RandomDraw::PercentileCount)
                     && std::none_of(receiving->mPassiveAbilities->begin(), receiving->mPassiveAbilities->end(),
                         [&](const auto& owned) { return owned.mSpell == spell; }))
                 {
@@ -1322,7 +1342,8 @@ namespace MWWorld
                 };
                 if (!state || (!resident(state->mHeldBlocks)
                         && (!state->mFirstPerson || !resident(state->mFirstPerson->mHeldBlocks)))) continue;
-                if (MWMechanics::combatService(gameWorld)->getProcessAction(heldActor) != 6) continue;
+                if (MWMechanics::combatService(gameWorld)->getProcessAction(heldActor) != ESM4::ProcessAction::Block)
+                    continue;
                 auto* animation = const_cast<MWRender::Animation*>(static_cast<const World&>(gameWorld).getAnimation(owner));
                 if (!animation || !animation->getObjectRoot()) return false;
                 MWMechanics::OblivionHeldBlockEquipmentSources prepared;

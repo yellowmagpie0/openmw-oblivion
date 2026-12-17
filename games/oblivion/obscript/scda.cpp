@@ -84,12 +84,16 @@ namespace ObScript
     {
         std::vector<DecodedBytecodeInstruction> result;
         std::size_t offset = 0;
+        const auto readWord = [&] {
+            const auto word = read16(data, offset);
+            offset += sizeof(word);
+            return word;
+        };
         while (offset < data.size())
         {
             const std::size_t instructionOffset = offset;
-            const std::uint16_t opcode = read16(data, offset);
-            const std::uint16_t operand = read16(data, offset + 2);
-            offset += 4;
+            const auto opcode = readWord();
+            const auto operand = readWord();
             DecodedBytecodeInstruction instruction;
             instruction.mOffset = instructionOffset;
             instruction.mOpcode = opcode;
@@ -100,9 +104,8 @@ namespace ObScript
                 // word as its SCRO table index, followed by a normal command
                 // opcode and payload length.
                 instruction.mCallingReference = operand;
-                instruction.mOpcode = read16(data, offset);
-                payloadSize = read16(data, offset + 2);
-                offset += 4;
+                instruction.mOpcode = readWord();
+                payloadSize = readWord();
             }
             if (payloadSize > data.size() - offset)
                 throw std::runtime_error("SCDA instruction payload exceeds bytecode at offset "

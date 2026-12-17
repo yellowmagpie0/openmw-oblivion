@@ -1,3 +1,5 @@
+#include <initializer_list>
+#include <algorithm>
 /*
   Copyright (C) 2026 OpenMW contributors
 
@@ -185,7 +187,7 @@ namespace ESM4
                 }
             }
             const auto operation = condition.mOperator == ConditionOperator::Unknown
-                ? static_cast<std::uint8_t>(condition.mFlags >> 5) : static_cast<std::uint8_t>(condition.mOperator);
+                ? rawConditionOperator(condition.mFlags) : static_cast<std::uint8_t>(condition.mOperator);
             if (condition.mOperator == ConditionOperator::Unknown && operation < static_cast<std::uint8_t>(ConditionOperator::Unknown))
                 return ConditionResult::Unsupported;
             const bool matches = nativeConditionComparison(value.mValue, comparison, operation);
@@ -267,8 +269,18 @@ namespace ESM4
 
         struct NativeProcedureArray
         {
-            std::array<std::uint8_t, 5> mCodes;
-            std::uint8_t mCount;
+            // Five slots in the pinned native table, including the terminal procedure.
+            static constexpr std::size_t Capacity = 5;
+            std::array<std::uint8_t, Capacity> mCodes{};
+            std::size_t mCount;
+
+            consteval NativeProcedureArray(std::initializer_list<std::uint8_t> codes, std::size_t recordedCount)
+                : mCount(codes.size())
+            {
+                if (mCount != recordedCount || mCount == 0 || mCount > mCodes.size())
+                    throw "inconsistent native procedure table";
+                std::copy(codes.begin(), codes.end(), mCodes.begin());
+            }
         };
 
 #include "native_package_queries.inc"
@@ -277,7 +289,7 @@ namespace ESM4
         static_assert([] {
             for (const auto& list : nativeProcedureArrays)
             {
-                if (list.mCount == 0 || list.mCount > list.mCodes.size())
+                if (list.mCodes[list.mCount - 1] != nativePublicProcedures.size() - 1)
                     return false;
                 for (std::size_t i = 0; i < list.mCount; ++i)
                     if (list.mCodes[i] >= nativePublicProcedures.size())

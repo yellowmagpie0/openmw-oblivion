@@ -1,3 +1,5 @@
+#include <components/esm4/weapontype.hpp>
+#include <games/oblivion/rules/sequencegroup.hpp>
 #include <components/esm4/physicalsceneworld.hpp>
 #include <components/esm4/physicalvelocitycontroller.hpp>
 #include <games/oblivion/rules/physicalcombat.hpp>
@@ -6515,4 +6517,33 @@ TEST(ESM4PhysicalCombat, NormalWeaponResistanceBoundariesAndBypasses)
     for (const auto bad : {-1.f, std::numeric_limits<float>::infinity(),
              std::numeric_limits<float>::quiet_NaN()})
         EXPECT_THROW(ESM4::resistNormalWeapon(bad, 50, false), std::invalid_argument);
+}
+
+TEST(ESM4PhysicalCombat, AnimationGroupComponentsAreIndependent)
+{
+    using namespace ESM4::SequenceGroup;
+    EXPECT_EQ(pack(2, 5, BlockHit), 0x251c);
+    for (unsigned id = 0; id <= 0xffff; ++id)
+        EXPECT_EQ(pack(movement(id), family(id), base(id)), id);
+}
+
+TEST(ESM4PhysicalCombat, WearAndCoverageSkipJewelryAndWeapons)
+{
+    constexpr std::array expected{ 0, 1, 2, 3, 4, 5, 13 };
+    ASSERT_EQ(expected.size(), ESM4::ArmorWearCount);
+    for (unsigned i = 0; i < expected.size(); ++i)
+        EXPECT_EQ(ESM4::ArmorWearFlags[i], 1u << expected[i]);
+    EXPECT_EQ(ESM4::BipedMask, 0xffffu);
+}
+
+TEST(ESM4PhysicalCombat, WeaponProfilesExcludeStaffBowAndUnknownFromMelee)
+{
+    for (unsigned i = 0; i <= 6; ++i)
+    {
+        EXPECT_EQ(ESM4::WeaponType::melee(i), i < 4);
+        EXPECT_EQ(ESM4::WeaponType::oneHanded(i), i == 0 || i == 2);
+        if (i < 4)
+            EXPECT_EQ(ESM4::WeaponType::meleeSkill(i), i < 2 ? 14 : 16);
+    }
+    EXPECT_FALSE(ESM4::WeaponType::melee(0xffffffffu));
 }

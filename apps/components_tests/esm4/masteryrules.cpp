@@ -1,3 +1,4 @@
+#include <components/esm4/randomdraw.hpp>
 #include <games/oblivion/rules/masteryrules.hpp>
 #include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/loadgmst.hpp>
@@ -643,4 +644,24 @@ TEST(ESM4MasteryRules, DirectionalHitMasteryHonorsEligibilityAndRejectsInvalidCo
         (ESM4::OrdinaryHitPrefixResult{0, true, true}));
     EXPECT_THROW(ESM4::hitMasteryPrefix(input, static_cast<ESM4::MasteryAttack>(255), {},
         installedKnockdown, installedPhysical, settings, mastery), std::invalid_argument);
+}
+
+TEST(ESM4MasteryRules, RawAndPercentileDrawsHaveDifferentUpperBounds)
+{
+    using namespace ESM4::RandomDraw;
+    EXPECT_TRUE(validPercentile(99));
+    EXPECT_FALSE(validPercentile(100));
+    EXPECT_TRUE(validRaw(100));
+    EXPECT_TRUE(validRaw(32767));
+    EXPECT_FALSE(validRaw(32768));
+    EXPECT_DOUBLE_EQ(rawFraction(0), 0.0);
+    EXPECT_DOUBLE_EQ(rawFraction(32767), 1.0);
+}
+
+TEST(ESM4MasteryRules, ResistanceCanAmplifyDamageButCannotHeal)
+{
+    EXPECT_FLOAT_EQ(ESM4::resistanceMultiplier(-100.f), 2.f);
+    EXPECT_FLOAT_EQ(ESM4::resistanceMultiplier(25.f), .75f);
+    EXPECT_EQ(ESM4::resistanceMultiplier(100.f), 0.f);
+    EXPECT_EQ(ESM4::resistanceMultiplier(125.f), 0.f);
 }

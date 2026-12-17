@@ -1,3 +1,4 @@
+#include <components/esm4/weapontype.hpp>
 #include <components/esm4/effectprofiles.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include "oblivioncombatdata.hpp"
@@ -98,7 +99,7 @@ namespace MWWorld
             throw std::invalid_argument("native arrow launch requires stable item identities");
         const auto* bow = store.search<ESM4::Weapon>(input.mBow);
         const auto* ammunition = store.search<ESM4::Ammunition>(input.mAmmunition);
-        if (!bow || bow->mData.type != 5 || !ammunition)
+        if (!bow || bow->mData.type != ESM4::WeaponType::Bow || !ammunition)
             throw std::invalid_argument("native arrow launch requires a winning TES4 bow and ammunition");
         const float ammoDamage = ammunition->mData.mDamage;
         // TES4 AMMO DATA stores damage as uint16; later-game layouts use

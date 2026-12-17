@@ -1,3 +1,7 @@
+#include <components/esm4/weapontype.hpp>
+#include <games/oblivion/rules/armorslots.hpp>
+#include <games/oblivion/rules/processcodes.hpp>
+#include <components/esm4/randomdraw.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -66,9 +70,9 @@ namespace MWMechanics
     {
         constexpr auto stationaryFlags = static_cast<std::uint8_t>(ESM4::CombatStyleFlag::ChooseAttackChance)
             | static_cast<std::uint8_t>(ESM4::CombatStyleFlag::DisableFleeing);
-        return style.mFlags == stationaryFlags && style.mAttackChance == 100
+        return style.mFlags == stationaryFlags && style.mAttackChance == ESM4::FullPercent
             && style.mBlockChance == 0 && style.mDodgeChance == 0 && style.mAcrobaticDodgeChance == 0
-            && (style.mPowerAttackChance == 0 || style.mPowerAttackChance == 100)
+            && (style.mPowerAttackChance == 0 || style.mPowerAttackChance == ESM4::FullPercent)
             && style.mIdle.mMinimum == 0 && style.mIdle.mMaximum == 0
             && style.mHold.mMinimum == 0 && style.mHold.mMaximum == 0
             && style.mAttackRecoilBonus == 0 && style.mAttackUnconsciousBonus == 0 && style.mAttackUnarmedBonus == 0
@@ -84,7 +88,7 @@ namespace MWMechanics
         // The S4 policy admits deterministic endpoints only. A power intent
         // starts its actual power sequence, without a preliminary ordinary hit
         // or a fabricated held-input delay.
-        return style.mPowerAttackChance == 100 ? ESM4::MeleeStrikeKind::StandingPower
+        return style.mPowerAttackChance == ESM4::FullPercent ? ESM4::MeleeStrikeKind::StandingPower
             : preferLeft ? ESM4::MeleeStrikeKind::Left : ESM4::MeleeStrikeKind::Right;
     }
 
@@ -298,7 +302,7 @@ namespace MWMechanics
         if (!state || !state->mStrike || state->mStrike->mActionId != actionId
             || state->mStrike->mKind != ESM4::MeleeStrikeKind::Counter
             || !service->isMeleeContactPending(actionId, source)
-            || service->getProcessAction(source) != 2) return std::nullopt;
+            || service->getProcessAction(source) != ESM4::ProcessAction::AttackWindup) return std::nullopt;
         OblivionPhysicalContactDeltas deltas;
         if (victim.isEmpty()) return deltas; // A miss consumes phase1 without any draw or cost.
         if (victim == attacker || (victim != player && victim.getType() != ESM::REC_NPC_4
@@ -337,7 +341,8 @@ namespace MWMechanics
         const auto draw = ESM4::combatRandomDraw(service->combatRandomState());
         const auto disarm = ESM4::blockMasteryDisarm(mastery, attacker.getType() != ESM::REC_CREA4, target,
             attacker.getClass().getCreatureStats(attacker).getDrawState() == DrawState::Weapon,
-            draw.mValue % 100, ESM4::buildMasteryProcSettings(settings), ESM4::buildCombatMasterySettings(settings));
+            draw.mValue % ESM4::RandomDraw::PercentileCount, ESM4::buildMasteryProcSettings(settings),
+            ESM4::buildCombatMasterySettings(settings));
         if (disarm.mConsumesDraw) deltas.mRandomTransition = service->prepareCombatRandom(1);
         if (disarm.mTriggered)
         {
@@ -388,7 +393,7 @@ namespace MWMechanics
             : ESM4::combatMastery(input.mHandToHand, mastery) >= ESM4::CombatMastery::Master;
         const auto draw = ESM4::combatRandomDraw(deltas.mRandomTransition
             ? deltas.mRandomTransition->mNextState : service->combatRandomState());
-        const auto proc = ESM4::blockMasteryStagger(input, draw.mValue % 100,
+        const auto proc = ESM4::blockMasteryStagger(input, draw.mValue % ESM4::RandomDraw::PercentileCount,
             ESM4::buildMasteryProcSettings(settings), mastery);
         if (!proc.mConsumesDraw) return OblivionDefensiveBlockConsequences{};
         if (attacker != player && attacker.getType() != ESM::REC_NPC_4
@@ -396,7 +401,7 @@ namespace MWMechanics
             return std::nullopt;
         const bool stagger = (deltas.mVictimReaction
             && deltas.mVictimReaction->mKind == ESM4::MeleeReactionKind::Stagger)
-            || service->getProcessAction(key) == 8;
+            || service->getProcessAction(key) == ESM4::ProcessAction::Stagger;
         if ((deltas.mVictimReaction && !stagger) || deltas.mAttackerReaction || !deltas.mDisarms.empty())
             return std::nullopt;
         const auto random = service->prepareCombatRandom((deltas.mRandomTransition ? deltas.mRandomTransition->mDraws : 0) + 1);
@@ -436,7 +441,7 @@ namespace MWMechanics
             const auto next = ESM4::combatRandomDraw(random.mNextState);
             const auto disarm = ESM4::blockMasteryDisarm(input, defender.getType() != ESM::REC_CREA4, target,
                 defender.getClass().getCreatureStats(defender).getDrawState() == DrawState::Weapon,
-                next.mValue % 100, ESM4::buildMasteryProcSettings(settings), mastery);
+                next.mValue % ESM4::RandomDraw::PercentileCount, ESM4::buildMasteryProcSettings(settings), mastery);
             if (disarm.mConsumesDraw)
             {
                 const auto combined = service->prepareCombatRandom(random.mDraws + 1);
@@ -465,7 +470,7 @@ namespace MWMechanics
             || !deltas.mOrdinaryHitArguments) return std::nullopt;
         const auto& raw = *deltas.mOrdinaryHitArguments;
         if (!raw.mDamagePath || (attacker != player && attacker.getType() != ESM::REC_NPC_4)) return false;
-        if (raw.mUsedSkill != 14 && raw.mUsedSkill != 16 && raw.mUsedSkill != 17) return std::nullopt;
+        if (!ESM4::WeaponType::isMeleeSkill(raw.mUsedSkill)) return std::nullopt;
         std::vector<const ESM4::GameSetting*> settings;
         std::set<ESM::FormId> seen;
         for (const auto& setting : world.getStore().get<ESM4::GameSetting>())
@@ -504,7 +509,7 @@ namespace MWMechanics
             {armed, victim.getClass().getCreatureStats(victim).getDrawState() == DrawState::Weapon,
                 weapon && (weapon->mFlags & ESM4::Rec_Persistent), victim == player && world.getGodModeState()},
             attacker.getClass().getCreatureStats(attacker).getDrawState() == DrawState::Weapon,
-            draw.mValue % 100, ESM4::buildMasteryProcSettings(settings), mastery);
+            draw.mValue % ESM4::RandomDraw::PercentileCount, ESM4::buildMasteryProcSettings(settings), mastery);
         auto candidate = deltas;
         if (proc.mConsumesDraw)
             candidate.mRandomTransition = service->prepareCombatRandom(
@@ -747,7 +752,7 @@ namespace MWMechanics
                     != state->mStrike->mWeaponBase)
                     return std::nullopt;
                 const auto* weapon = world.getStore().get<ESM4::Weapon>().search(*form);
-                if (!weapon || weapon->mData.type > 3)
+                if (!weapon || !ESM4::WeaponType::melee(weapon->mData.type))
                     return std::nullopt;
                 soundWeaponType = static_cast<std::int32_t>(weapon->mData.type);
                 auto condition = captureOblivionPhysicalConditionChange(attacker, item, 0);
@@ -912,9 +917,7 @@ namespace MWMechanics
                 || attacker.getType() == ESM::REC_CREA4);
         const int trainedSkill = attacker == playerContact && deltas.mVictimHealth < 0
                 && deltas.mOrdinaryHitArguments
-                && (deltas.mOrdinaryHitArguments->mUsedSkill == 14
-                    || deltas.mOrdinaryHitArguments->mUsedSkill == 16
-                    || deltas.mOrdinaryHitArguments->mUsedSkill == 17)
+                && ESM4::WeaponType::isMeleeSkill(deltas.mOrdinaryHitArguments->mUsedSkill)
             ? deltas.mOrdinaryHitArguments->mUsedSkill : -1;
         // Original blocking-cost caller trains positive absorption, or an
         // accepted empty-hand block even at zero absorption. Use the cached
@@ -1141,7 +1144,7 @@ namespace MWMechanics
                 if (!values->mPassiveAbilities) return true;
                 const auto owned = std::find_if(values->mPassiveAbilities->begin(), values->mPassiveAbilities->end(),
                     [&](const auto& entry) { return entry.mSpell == ability.mSpell; });
-                if (owned == values->mPassiveAbilities->end() || owned->mSpellType != 4
+                if (owned == values->mPassiveAbilities->end() || owned->mSpellType != ESM4::SpellData::Ability
                     || owned->mEffects.size() != ability.mEffects.size()) return true;
                 for (std::size_t i = 0; i < ability.mEffects.size(); ++i)
                 {
@@ -1340,7 +1343,7 @@ namespace MWMechanics
                 else
                 {
                     weapon = form ? world.getStore().get<ESM4::Weapon>().search(*form) : nullptr;
-                    if (!weapon || weapon->mData.type > 3)
+                    if (!weapon || !ESM4::WeaponType::melee(weapon->mData.type))
                         return std::nullopt;
                 }
             }
@@ -1488,7 +1491,7 @@ namespace MWMechanics
         for (const auto& record : world.getStore().get<ESM4::GameSetting>())
             if (seen.insert(record.mId).second)
                 settings.push_back(world.getStore().get<ESM4::GameSetting>().search(record.mId));
-        if (resistance >= 100)
+        if (resistance >= ESM4::FullPercent)
         {
             const auto hand = attacker == player ? service->getPlayerBaseValue(ESM4::AV::HandToHand)
                                                  : service->getNonPlayerBaseValue(attacker.getCellRef().getFormKey(),
@@ -1581,7 +1584,7 @@ namespace MWMechanics
             if (!values)
                 throw std::invalid_argument("native armor wear requires actor-value authority");
             struct Candidate { const ESM4::Armor* mBase = nullptr; MWWorld::Ptr mItem; };
-            std::array<Candidate, 7> candidates{};
+            std::array<Candidate, ESM4::ArmorWearCount> candidates{};
             auto& inventory = victim.getClass().getInventoryStore(victim);
             for (auto item = inventory.begin(); item != inventory.end(); ++item)
             {
@@ -1599,10 +1602,10 @@ namespace MWMechanics
                     throw std::invalid_argument("native armor wear has no winning armor definition");
                 for (unsigned slot = 0; slot < candidates.size(); ++slot)
                 {
-                    const unsigned nativeSlot = slot == 6 ? 13 : slot;
-                    if (!(armor->mArmorFlags & (1u << nativeSlot)))
+                    const auto flag = ESM4::ArmorWearFlags[slot];
+                    if (!(armor->mArmorFlags & flag))
                         continue;
-                    if (slot == 6)
+                    if (flag == ESM4::Armor::TES4_Shield)
                     {
                         const auto carried = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
                         if (values->mProcess != ESM4::ActorValueProcess::Active
@@ -1614,7 +1617,7 @@ namespace MWMechanics
                     candidates[slot] = {armor, *item};
                 }
             }
-            std::array<bool, 7> available{};
+            std::array<bool, ESM4::ArmorWearCount> available{};
             for (unsigned i = 0; i < available.size(); ++i)
                 available[i] = candidates[i].mBase != nullptr;
             const auto selected = ESM4::selectArmorWear(service.combatRandomState(), available,
@@ -1969,7 +1972,7 @@ namespace MWMechanics
             incoming, block->mDebit, block->mFraction, block->mAccepted, block->mWeaponBlockSound, block->mSounds,
             wear->mHitArmorClass, breakDisposition, block->mRequestsAttackerRecoil,
             {block->mRemaining, 0, incoming, block->mFraction,
-                static_cast<std::uint8_t>(weapon->mData.type < 2 ? ESM4::AV::Blade : ESM4::AV::Blunt),
+                static_cast<std::uint8_t>(ESM4::WeaponType::meleeSkill(weapon->mData.type)),
                 block->mRemaining > 0, block->mActiveBlock, block->mBareHandBlock, true}};
         const auto& coating = item.getCellRef().getNativeWeaponPoison();
         if (!coating.isNull())
@@ -2022,7 +2025,8 @@ namespace MWMechanics
         const float incoming = resisted.mHealthDamage;
         const auto armor = ESM4::mitigateArmor(incoming, oblivionArmorRating(world, victim),
             ESM4::buildArmorRatingSettings(settings).mSkillMaximum, false);
-        const auto block = prepareOrdinaryBlock(world, *service, attacker, victim, armor.mHealthDamage, 5, settings, false);
+        const auto block = prepareOrdinaryBlock(
+            world, *service, attacker, victim, armor.mHealthDamage, ESM4::WeaponType::Bow, settings, false);
         if (!block) return {};
         const auto role = victim == player ? ESM4::PlayerDamageRole::Victim
             : attacker == player ? ESM4::PlayerDamageRole::Attacker : ESM4::PlayerDamageRole::Unaffected;
@@ -2078,7 +2082,7 @@ namespace MWMechanics
         const auto id = MWWorld::OblivionProfileServices::nativeItemId(world.getStore(), item.getCellRef().getRefId());
         const auto* form = id.getIf<ESM::FormId>();
         const auto* weapon = form ? world.getStore().get<ESM4::Weapon>().search(*form) : nullptr;
-        if (!weapon || weapon->mData.type > 3 || weapon->mData.health == 0)
+        if (!weapon || !ESM4::WeaponType::melee(weapon->mData.type) || weapon->mData.health == 0)
             throw std::invalid_argument("native ordinary weapon query requires a finite-domain melee definition");
         const auto current = [&](std::uint8_t av) { return attacker == player ? service->getPlayerValue(av)
             : service->getNonPlayerValue(attacker, av); };
@@ -2106,11 +2110,14 @@ namespace MWMechanics
         for (const auto& record : world.getStore().get<ESM4::GameSetting>())
             if (seen.insert(record.mId).second)
                 settings.push_back(world.getStore().get<ESM4::GameSetting>().search(record.mId));
-        const float damage = ESM4::weaponDamage({integer(weapon->mData.type < 2 ? ESM4::AV::Blade : ESM4::AV::Blunt), integer(ESM4::AV::Luck),
-            integer(0), weapon->mData.damage, ratio, ESM4::combatFatigueRatio(current(ESM4::AV::Fatigue), baseFatigue),
-            // Original5FF4B4..5FF4F1 skips the power multiplier for CREA.
-            attacker.getType() == ESM::REC_CREA4 ? 1.f
-                : contactPowerMultiplier(world, *service, attacker, weapon->mData.type < 2 ? ESM4::AV::Blade : ESM4::AV::Blunt, kind, settings)},
+        const float damage = ESM4::weaponDamage(
+            { integer(ESM4::WeaponType::meleeSkill(weapon->mData.type)), integer(ESM4::AV::Luck), integer(0),
+                weapon->mData.damage, ratio, ESM4::combatFatigueRatio(current(ESM4::AV::Fatigue), baseFatigue),
+                // Original5FF4B4..5FF4F1 skips the power multiplier for CREA.
+                attacker.getType() == ESM::REC_CREA4
+                    ? 1.f
+                    : contactPowerMultiplier(world, *service, attacker,
+                          ESM4::WeaponType::meleeSkill(weapon->mData.type), kind, settings) },
             ESM4::buildPhysicalCombatSettings(settings));
         const auto bonus = attacker == player ? service->getPlayerIntegerValue(ESM4::AV::AttackBonus)
             : service->getNonPlayerIntegerValue(attacker, ESM4::AV::AttackBonus);

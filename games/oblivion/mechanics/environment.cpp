@@ -1,3 +1,4 @@
+#include <components/esm4/randomdraw.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include "combatprojection.hpp"
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
@@ -67,10 +68,9 @@ namespace MWMechanics
         const float maximum = ESM4::swimBreathMaximum(integer(ESM4::AV::Endurance), settings);
         // WATR contact starts at the feet, independently of submersion or
         // Water Breathing. Combine it with drowning in one health transaction.
-        constexpr float fullResistance = 100.f;
         const float contact = waterDamagePerSecond == 0 ? 0.f
                                                         : waterDamagePerSecond * duration
-                * std::max(0.f, 1.f - integer(ESM4::AV::ResistWaterDamage) / fullResistance);
+                * ESM4::resistanceMultiplier(integer(ESM4::AV::ResistWaterDamage));
         if (!std::isfinite(contact))
             throw std::overflow_error("water contact damage overflow");
         if (!needsAir)

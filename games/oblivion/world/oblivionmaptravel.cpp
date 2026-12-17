@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/actorclock.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <apps/openmw/mwworld/travelrules.hpp>
@@ -42,7 +43,7 @@ namespace MWWorld
         const auto& store = world.getStore();
         const auto* scripts = MWWorld::scriptHost(world);
         const auto flags = scripts ? oblivionMapMarkerFlags(marker, scripts->revealedMapMarkers()) : marker.mMapMarkerFlags;
-        if (!marker.mIsMapMarker || (flags & 3) != 3
+        if (!marker.mIsMapMarker || (flags & MapMarker::Discovered) != MapMarker::Discovered
             || (marker.mFlags & ESM4::Rec_Deleted)
             || !MWWorld::Game::getReferenceEnabled(world, marker.mFormKey).value_or(!(marker.mFlags & ESM4::Rec_Disabled)))
             return "You have not discovered this location yet.";
@@ -67,7 +68,7 @@ namespace MWWorld
         // Estimate elapsed game time from travel distance and the player's movement speed.
         const float distance = (pos - marker.mPos.asVec3()).length();
         const float travelSeconds = distance / std::max(1.f, player.getClass().getMaxSpeed(player));
-        const double hours = travelSeconds * world.getTimeManager()->getGameTimeScale() / 3600.0;
+        const double hours = travelSeconds * world.getTimeManager()->getGameTimeScale() / ESM4::SecondsPerGameHour;
         // Persistent map markers share their world's dummy cell, irrespective of their coordinates.
         const auto location = ESM::positionToExteriorCellLocation(marker.mPos.pos[0], marker.mPos.pos[1], cell->mParent);
         auto& arrival = world.getWorldModel().getExterior(location);
@@ -151,8 +152,7 @@ namespace MWWorld
             if (!ref.mIsMapMarker)
                 continue;
             const auto flags = MWWorld::oblivionMapMarkerFlags(ref, reveals);
-            constexpr std::uint8_t visibleOnMap = 0x01;
-            if (!(flags & visibleOnMap)
+            if (!(flags & MWWorld::MapMarker::Visible)
                 || (ref.mFlags & ESM4::Rec_Deleted) || ref.mFullName.empty()
                 || !MWWorld::Game::getReferenceEnabled(world, ref.mFormKey).value_or(!(ref.mFlags & ESM4::Rec_Disabled)))
                 continue;
@@ -170,7 +170,8 @@ namespace MWWorld
             const auto icon = ref.mMapMarker < std::size(icons) ? icons[ref.mMapMarker] : icons[0];
             result.push_back({ ref.mId, ref.mPos.pos[0], ref.mPos.pos[1], ref.mFullName,
                 "textures/menus/map/world/world_map_icon_" + std::string(icon)
-                + (flags & 2 ? ".dds" : "_inactive.dds"), bool(flags & 2) });
+                    + (flags & MWWorld::MapMarker::TravelEnabled ? ".dds" : "_inactive.dds"),
+                bool(flags & MWWorld::MapMarker::TravelEnabled) });
         }
         return result;
     }

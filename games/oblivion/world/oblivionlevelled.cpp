@@ -1,3 +1,4 @@
+#include <components/esm4/randomdraw.hpp>
 #include "oblivionlevelled.hpp"
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include "oblivionprofileservices.hpp"
@@ -59,7 +60,8 @@ namespace MWWorld
             bool container, Misc::Rng::Generator& random)
         {
             const int chance = list.chanceNone();
-            if (chance < 0 || chance > 100) throw std::invalid_argument("invalid native leveled chance-none");
+            if (chance < 0 || chance > ESM4::FullPercent)
+                throw std::invalid_argument("invalid native leveled chance-none");
             if (chance && Misc::Rng::roll0to99(random) < chance) return {};
             const auto flags = list.calcAllLvlLessThanPlayer() ? 1 : 0;
             const auto pool = ESM4::levelledEntryPool(list.mLvlObject, checkedLevel(level), flags, maxDifference, container);
@@ -161,7 +163,7 @@ namespace MWWorld
             // (e.g. the Gnarl branch of SE14) without changing that owner.
             if ((!list.mScriptId.isZeroOrUnset() && !(allowRootScript && &list == root))
                 || (!list.mTemplate.isZeroOrUnset() && list.mTemplate != root->mTemplate)) return false;
-            if (list.chanceNone() == 100) return true;
+            if (list.chanceNone() == ESM4::FullPercent) return true;
             const auto pool = ESM4::levelledEntryPool(list.mLvlObject, checkedLevel(level),
                 list.calcAllLvlLessThanPlayer() ? 1 : 0, maxDifference, true);
             for (const auto i : pool)
@@ -239,7 +241,7 @@ namespace MWWorld
         std::set<ESM::FormId> path;
         std::function<bool(const ESM4::LevelledCreature&)> contains = [&](const ESM4::LevelledCreature& list) {
             Recursion guard(path, list.mId);
-            if (list.chanceNone() == 100) return false;
+            if (list.chanceNone() == ESM4::FullPercent) return false;
             std::vector<std::size_t> pool;
             if (level) pool = ESM4::levelledEntryPool(list.mLvlObject, checkedLevel(*level),
                 list.calcAllLvlLessThanPlayer() ? 1 : 0, maxDifference, true);

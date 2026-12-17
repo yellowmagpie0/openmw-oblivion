@@ -1,3 +1,7 @@
+#include <components/esm4/effectprofiles.hpp>
+#include <components/esm4/loadspel.hpp>
+#include <components/esm4/randomdraw.hpp>
+#include <games/oblivion/rules/processcodes.hpp>
 #include "classprojection.hpp"
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -379,8 +383,8 @@ namespace MWWorld
         result.mBounty.emplace(); // A fresh reference has no ExtraCrimeGold: owned zero.
         if (process == ESM4::ActorValueProcess::Active)
         {
-            result.mProcessKnockedState = 0; // Original High/MiddleHigh constructor64B52D.
-            result.mProcessAction = -1; // Original High constructor628FAC.
+            result.mProcessKnockedState = ESM4::Knocked::Upright; // Original High/MiddleHigh constructor64B52D.
+            result.mProcessAction = ESM4::ProcessAction::Idle; // Original High constructor628FAC.
         }
         for (std::size_t i = 0; i < stats.mAttributes.size(); ++i)
             result.mValues[i].mBase = stats.mAttributes[i];
@@ -479,7 +483,7 @@ namespace MWWorld
                     throw std::invalid_argument("null native character source spell");
                 const auto key = store.get<ESM4::Spell>().findFormKey(ESM::RefId(id));
                 const auto* spell = key ? store.get<ESM4::Spell>().searchStatic(*key) : nullptr;
-                if (!spell || !spell->mData || spell->mData->mType > 4)
+                if (!spell || !spell->mData || spell->mData->mType > ESM4::SpellData::Ability)
                     throw std::invalid_argument("missing or malformed winning native character source spell");
                 if (!seen.insert(*key).second)
                     continue;
@@ -513,8 +517,8 @@ namespace MWWorld
         result.mProcess = ESM4::ActorValueProcess::Active;
         result.mBounty.emplace();
         result.mReputation.emplace();
-        result.mProcessKnockedState = 0;
-        result.mProcessAction = -1;
+        result.mProcessKnockedState = ESM4::Knocked::Upright;
+        result.mProcessAction = ESM4::ProcessAction::Idle;
         const auto a = attributes(npc->mData.attribs);
         for (std::size_t i = 0; i < a.size(); ++i)
             result.mValues[i].mBase = a[i];
@@ -560,7 +564,7 @@ namespace MWWorld
             ability.validate();
             if (!seen.insert(ability.mSpell).second)
                 throw std::invalid_argument("duplicate native passive removal spell identity");
-            if (ability.mSpellType != 4)
+            if (ability.mSpellType != ESM4::SpellData::Ability)
                 continue; // Character changes retain diseases and their applied modifiers.
             for (const auto& effect : ability.mEffects)
             {
@@ -644,7 +648,8 @@ namespace MWWorld
                     throw std::invalid_argument("missing prepared native passive effect definition");
                 const auto loaded = *definition->mPassiveValueModifierDefinition;
                 const auto inputs = ESM4::resolveValueModifierEffectInputs(effect, loaded);
-                const bool playerHealthAbility = source == PassiveAbilitySource::ActorValues && ability.mSpellType == 4
+                const bool playerHealthAbility = source == PassiveAbilitySource::ActorValues
+                    && ability.mSpellType == ESM4::SpellData::Ability
                     && (effect.mId == ESM::fourCC("DRHE") || effect.mId == ESM::fourCC("FOHE"));
                 if (inputs.mActorValue >= ESM4::AV::Count
                     || (inputs.mActorValue == ESM4::AV::Health && !playerHealthAbility) || inputs.mDuration != 0
@@ -771,7 +776,7 @@ namespace MWWorld
         const auto& lists = store.get<ESM4::LevelledSpell>();
         const auto validList = [&](const ESM4::LevelledSpell& list) {
             if ((list.mFlags & ESM4::Rec_Deleted) || list.mFormKey.isNull() || !list.mChanceNone
-                || *list.mChanceNone > 100 || !list.mListFlags || (*list.mListFlags & ~7u))
+                || *list.mChanceNone > ESM4::FullPercent || !list.mListFlags || (*list.mListFlags & ~7u))
                 return false;
             const auto* winner = store.getFormKeyIndex().winner(list.mFormKey);
             return !winner || (!winner->mDeleted && winner->mRecordType == ESM4::REC_LVSP);
@@ -856,7 +861,7 @@ namespace MWWorld
             for (const auto* candidate : winningRecords<ESM4::EffectSetting>(store))
                 if (candidate->mEffectCode == ESM::fourCC("DRAT"))
                     definition = candidate; // Passive resolver already rejects ambiguous codes.
-            if (!definition || !definition->mData || definition->mData->mSchool >= 6)
+            if (!definition || !definition->mData || definition->mData->mSchool > ESM4::EffectProfile::Restoration)
                 return std::nullopt;
             if (seen.insert(list->mFormKey).second)
                 result.push_back({list, definition->mData->mSchool});

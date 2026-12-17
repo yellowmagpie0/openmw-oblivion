@@ -1,3 +1,4 @@
+#include <components/esm4/physicsunits.hpp>
 #include "movementsolver.hpp"
 
 #include <BulletCollision/CollisionDispatch/btCollisionObject.h>
@@ -189,7 +190,7 @@ namespace MWPhysics
             // slopes and gravity retain their existing solver ownership.
             const auto pulse = ESM4::nativeKnockbackVelocity(*actor.mNativeKnockback, {}, 0);
             for (std::size_t i = 0; i < pulse.size(); ++i)
-                velocity[i] += static_cast<float>(double(pulse[i]) / 0.1428767293691635);
+                velocity[i] += static_cast<float>(double(pulse[i]) / ESM4::PhysicsUnits::HavokPerWorldUnit);
             ESM4::advanceNativeKnockback(*actor.mNativeKnockback, time);
         }
 

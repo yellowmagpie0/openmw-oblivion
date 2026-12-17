@@ -1,3 +1,4 @@
+#include <components/esm4/physicsunits.hpp>
 #include "actorragdollphysics.hpp"
 #include <components/nif/nativetransformmath.hpp>
 #include "nativedynamicsworld.hpp"
@@ -534,8 +535,9 @@ namespace NifBullet
             require(std::isfinite(position[axis]), "nonfinite world position");
             // Original4529E0 FMUL retains the x87 exponent range; rounding
             // before FSTP matters when the final float result is subnormal.
-            require(Nif::tryStoreNativeTransformFloat(math.multiply(position[axis], 0.1428767293691635),
-                result[axis]), "position exceeds native float domain");
+            require(Nif::tryStoreNativeTransformFloat(
+                        math.multiply(position[axis], ESM4::PhysicsUnits::HavokPerWorldUnit), result[axis]),
+                "position exceeds native float domain");
         }
         return result;
     }
@@ -3371,7 +3373,8 @@ namespace NifBullet
                     // the separately stored native world-to-length constant.
                     const float scaled = float(double(request.mWorldVector[axis]) * double(settings.mForce));
                     require(std::isfinite(scaled), "native Down world vector product overflow");
-                    source[axis] = float(double(scaled) * double(0.1428767293691635f));
+                    source[axis]
+                        = float(double(scaled) * double(static_cast<float>(ESM4::PhysicsUnits::HavokPerWorldUnit)));
                     require(std::isfinite(source[axis]), "native Down vector conversion overflow");
                 }
                 // Original stack scratch retains the second blend key time in

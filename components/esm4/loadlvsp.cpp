@@ -1,3 +1,4 @@
+#include <components/esm4/randomdraw.hpp>
 #include <components/esm4/tes4format.hpp>
 #include "loadlvsp.hpp"
 
@@ -14,7 +15,7 @@ namespace ESM4
         std::uint32_t childSchool, const std::array<std::int32_t, 6>& magicSkills,
         std::span<const std::uint16_t> randomWords)
     {
-        if (!source.mChanceNone || *source.mChanceNone > 100 || !source.mListFlags
+        if (!source.mChanceNone || *source.mChanceNone > ESM4::FullPercent || !source.mListFlags
             || (*source.mListFlags & ~3u) || source.mEntries.empty() || childSchool >= 6
             || std::any_of(source.mEntries.begin(), source.mEntries.end(), [&](const auto& entry) {
                 return entry.mCount != 1 || entry.mSpellKey.isNull() || entry.mLevel != source.mEntries.front().mLevel;
@@ -22,13 +23,13 @@ namespace ESM4
             throw std::invalid_argument("unsupported native leveled spell source");
         SingleLevelledSpellSelection result;
         const auto draw = [&]() {
-            if (result.mDraws >= randomWords.size() || randomWords[result.mDraws] > 32767)
+            if (result.mDraws >= randomWords.size() || !ESM4::RandomDraw::validRaw(randomWords[result.mDraws]))
                 throw std::invalid_argument("missing or invalid native leveled spell random word");
             return randomWords[result.mDraws++];
         };
         for (unsigned school = 0; school < 6; ++school)
         {
-            if (*source.mChanceNone && draw() % 100 < *source.mChanceNone)
+            if (*source.mChanceNone && draw() % ESM4::RandomDraw::PercentileCount < *source.mChanceNone)
                 continue;
             if (school != childSchool
                 || source.mEntries[0].mLevel > static_cast<std::uint16_t>(magicSkills[school]))
@@ -54,7 +55,7 @@ namespace ESM4
             const auto& bytes = sub.mData;
             if (sub.mType == ESM::fourCC("LVLD"))
             {
-                if (mChanceNone || bytes.size() != 1 || bytes[0] > 100)
+                if (mChanceNone || bytes.size() != 1 || bytes[0] > ESM4::FullPercent)
                     reader.fail("LVSP requires one percentage byte LVLD");
                 mChanceNone = bytes[0];
             }

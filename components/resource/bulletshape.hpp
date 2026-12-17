@@ -1,6 +1,7 @@
 #ifndef OPENMW_COMPONENTS_RESOURCE_BULLETSHAPE_H
 #define OPENMW_COMPONENTS_RESOURCE_BULLETSHAPE_H
 
+#include <components/nif/tes4layers.hpp>
 #include <map>
 #include <cstdint>
 #include <memory>
@@ -50,7 +51,7 @@ namespace Resource
             std::uint32_t mRecord = 0;
             std::uint8_t mLayer = 0;
 
-            bool isTrapVolume() const { return mLayer == 14 || mLayer == 16; }
+            bool isTrapVolume() const { return Nif::Tes4Layer::trapVolume(mLayer); }
             friend bool operator==(const TriggerBody&, const TriggerBody&) = default;
         };
         CollisionShapePtr mCollisionShape;

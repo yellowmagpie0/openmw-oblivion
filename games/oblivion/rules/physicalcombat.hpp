@@ -1,6 +1,7 @@
 #ifndef OPENMW_ESM4_PHYSICALCOMBAT_H
 #define OPENMW_ESM4_PHYSICALCOMBAT_H
 
+#include "armorslots.hpp"
 #include <components/esm4/physicalmotion.hpp>
 
 #include <cstdint>
@@ -149,8 +150,9 @@ namespace ESM4
     // Original raw Blend: decimal parsing stores the low byte; last match wins.
     // Integer overflow and malformed leading CR without LF are unsupported.
     std::uint8_t meleeBlendFrames(std::span<const MeleeTextKey> textKeys);
+    inline constexpr float DefaultMeleeBlendSeconds = .1f;
     float meleeBlendDuration(std::optional<std::uint8_t> priorFrames,
-        std::uint8_t frames, float defaultDuration);
+        std::uint8_t frames, float defaultDuration = DefaultMeleeBlendSeconds);
 
     enum class OrdinaryMeleePhase : std::uint8_t { Start, Contact, Queue, End };
     enum class PowerMeleePhase : std::uint8_t { Start, Contact, End };
@@ -746,7 +748,6 @@ namespace ESM4
         const NativeSequenceResources& body, const NativeSequenceResources& firstPerson,
         std::uint32_t randomState);
 
-    enum class ArmorWearSlot { Head, Hair, UpperBody, LowerBody, Hands, Feet, Shield };
     struct ArmorWearSelectionSettings
     {
         std::int32_t mHeadChance;
@@ -760,7 +761,7 @@ namespace ESM4
     // The world retries at most seven draws, stopping on the first selection.
     inline constexpr unsigned ArmorWearSelectionAttempts = 7;
     std::optional<ArmorWearSlot> selectArmorWearSlot(unsigned draw,
-        const std::array<bool, 7>& available, const ArmorWearSelectionSettings& settings);
+        const std::array<bool, ESM4::ArmorWearCount>& available, const ArmorWearSelectionSettings& settings);
     void validateArmorWearSelectionSettings(const ArmorWearSelectionSettings& settings);
     struct ArmorWearSelection
     {
@@ -771,7 +772,7 @@ namespace ESM4
     // Prepare up to seven native draws without publishing stream state. A
     // caller commits mNextState alongside the contact, even if no slot wins.
     ArmorWearSelection selectArmorWear(std::uint32_t state,
-        const std::array<bool, 7>& available, const ArmorWearSelectionSettings& settings);
+        const std::array<bool, ESM4::ArmorWearCount>& available, const ArmorWearSelectionSettings& settings);
 
     struct HandToHandInput
     {
@@ -849,14 +850,14 @@ namespace ESM4
     struct ArmorMasterySettings
     {
         // Head, hair, upper body, lower body, hands, feet, active shield.
-        std::array<std::int32_t, 7> mCoverage;
+        std::array<std::int32_t, ESM4::ArmorWearCount> mCoverage;
         std::int32_t mLightMasterMinimum;
         float mLightMasterRatingMultiplier;
         float mHeavyExpertWeightMultiplier;
         float mHeavyMasterWeightMultiplier;
         float mLightExpertWeightMultiplier;
     };
-    std::int32_t armorCoverage(const std::array<bool, 7>& matchingSlots,
+    std::int32_t armorCoverage(const std::array<bool, ESM4::ArmorWearCount>& matchingSlots,
         const ArmorMasterySettings& settings);
     float masteryArmorRating(float itemRating, float otherRating, std::int32_t baseLightArmor,
         std::int32_t lightCoverage, std::int32_t heavyCoverage, float maximum,

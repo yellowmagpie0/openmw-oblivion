@@ -1,3 +1,5 @@
+#include <components/esm4/actorvalueids.hpp>
+#include <components/esm4/randomdraw.hpp>
 #include "magiccaster.hpp"
 #include <components/esm/defs.hpp>
 #include <algorithm>
@@ -167,8 +169,8 @@ namespace ESM4
         double spellCostSkillFactor(std::int32_t skill, std::int32_t luck, const SpellCostSettings& settings)
         {
             const double adjusted = std::clamp(double(skill) + double(luck) * settings.mLuckMultiplier
-                    + settings.mLuckBase, 0., 100.);
-            return settings.mSkillBase + (1. - adjusted / 100.) * settings.mSkillMultiplier;
+                    + settings.mLuckBase, 0., double(AV::SkillCap));
+            return settings.mSkillBase + (1. - adjusted / AV::SkillCap) * settings.mSkillMultiplier;
         }
 
         float checkedSpellCost(double cost)
@@ -278,7 +280,7 @@ namespace ESM4
     float playerCombatSpellPower(const PlayerCombatSpellPower& input, const CombatSpellPowerSettings& settings)
     {
         for (const auto coverage : {input.mLightCoverage, input.mHeavyCoverage})
-            if (coverage < 0 || coverage > 100)
+            if (coverage < 0 || coverage > FullPercent)
                 throw std::invalid_argument("invalid native casting armor coverage");
         validateCombatSpellPowerSettings(settings);
         float armor = 1.f;
@@ -286,11 +288,12 @@ namespace ESM4
         {
             const auto term = [&](std::int32_t skill, std::int32_t coverage) {
                 if (skill >= settings.mJourneymanMinimum) return 0.f;
-                if (skill >= 100) skill = 100;
+                skill = std::min(skill, AV::SkillCap);
                 // Original integer SUB/ADD wrap before FILD; retain their
                 // int32 result even for negative/extreme current skills.
-                const auto twice = std::bit_cast<std::int32_t>((std::uint32_t{50} - static_cast<std::uint32_t>(skill)) * 2u);
-                const float fraction = static_cast<float>(rounded24(double(coverage) / 100.));
+                const auto twice = std::bit_cast<std::int32_t>(
+                    (std::uint32_t{ AV::SkillCap / 2 } - static_cast<std::uint32_t>(skill)) * 2u);
+                const float fraction = static_cast<float>(rounded24(double(coverage) / FullPercent));
                 return integerProduct24(twice, fraction);
             };
             const float light = term(input.mLightArmor, input.mLightCoverage);
@@ -298,7 +301,7 @@ namespace ESM4
             const double sum = rounded24(double(light) + heavy);
             const double range = rounded24(double(settings.mArmorPenaltyMaximum) - settings.mArmorPenaltyMinimum);
             const double weighted = rounded24(sum * range);
-            const double scaled = rounded24(weighted / 100.);
+            const double scaled = rounded24(weighted / FullPercent);
             const double remaining = rounded24(1. - scaled);
             armor = static_cast<float>(rounded24(remaining - settings.mArmorPenaltyMinimum));
         }

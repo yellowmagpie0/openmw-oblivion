@@ -7,6 +7,7 @@
   terms of the GNU General Public License version 3, or (at your option) any
   later version.
 */
+#include <components/esm4/actorvalueids.hpp>
 #include "detection.hpp"
 
 #include <algorithm>
@@ -84,7 +85,7 @@ namespace ESM4
             * (input.mLineOfSight ? double(distance) : 0.0)
             * (100.0 - input.mObserverBlindness) / 100.0
             * ((100.0 - input.mTargetChameleon) / 100.0) * settings.mLightMultiplier));
-        const float skill = stored((double(std::min(input.mObserverSneak, 100)) * distance
+        const float skill = stored((double(std::min(input.mObserverSneak, ESM4::AV::SkillCap)) * distance
             - (input.mTargetSneaking ? double(std::min(input.mTargetSneak, 100)) : 0.0)) * settings.mSkillMultiplier);
         const float attack = input.mTargetAttacking ? settings.mTargetAttackBonus : 0.f;
         if (input.mObserverUnderwater)

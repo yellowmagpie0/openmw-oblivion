@@ -1,3 +1,4 @@
+#include "packagefilters.hpp"
 /*
   Copyright (C) 2026 OpenMW contributors
 
@@ -45,8 +46,17 @@ namespace ESM4
             | static_cast<std::uint32_t>(PackageFlag::UseHorse)
             | static_cast<std::uint32_t>(PackageFlag::NoIdleAnimations);
 
-        constexpr std::array<std::int32_t, 12> packageTypes = {
-            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+        constexpr std::array monthDays{ 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+        constexpr int monthsPerYear = static_cast<int>(monthDays.size());
+        constexpr int longestMonth = *std::max_element(monthDays.begin(), monthDays.end());
+        constexpr int leapYearExample = 2000;
+        constexpr double hoursPerDay = 24;
+        constexpr int daysPerWeek = 7;
+        constexpr std::int64_t gregorianCycleDays = 146097;
+        enum ScheduleDay : std::int8_t
+        {
+            AnyDay = -1, Sundas, Morndas, Tirdas, Middas, Turdas, Fredas, Loredas,
+            Workdays, Weekend, MondayWednesdayFriday, TuesdayThursday
         };
 
         constexpr std::int64_t daysFromCivil(std::int32_t year, std::int32_t month, std::int32_t day)
@@ -59,7 +69,7 @@ namespace ESM4
             const std::uint32_t monthPrime = static_cast<std::uint32_t>(month + (month > 2 ? -3 : 9));
             const std::uint32_t dayOfYear = (153 * monthPrime + 2) / 5 + static_cast<std::uint32_t>(day) - 1;
             const std::uint32_t dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear;
-            return era * 146097 + static_cast<std::int64_t>(dayOfEra);
+            return era * gregorianCycleDays + static_cast<std::int64_t>(dayOfEra);
         }
 
         constexpr bool isLeapYear(std::int32_t year)
@@ -69,10 +79,9 @@ namespace ESM4
 
         constexpr std::int32_t daysInMonth(std::int32_t year, std::int32_t month)
         {
-            constexpr std::array<std::int32_t, 12> days = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
-            if (month < 0 || month >= static_cast<std::int32_t>(days.size()))
+            if (month < 0 || month >= monthsPerYear)
                 return 0;
-            return days[month] + (month == 1 && isLeapYear(year) ? 1 : 0);
+            return monthDays[month] + (month == 1 && isLeapYear(year) ? 1 : 0);
         }
 
         CalendarInstant fromDayAndHour(std::int64_t day, double hour)
@@ -88,7 +97,7 @@ namespace ESM4
                 --year;
 
             std::int32_t month = 1;
-            while (month < 12 && daysFromCivil(year, month + 1, 1) <= day)
+            while (month < monthsPerYear && daysFromCivil(year, month + 1, 1) <= day)
                 ++month;
             const std::int32_t date = static_cast<std::int32_t>(day - daysFromCivil(year, month, 1)) + 1;
             return { year, month - 1, date, hour };
@@ -98,8 +107,8 @@ namespace ESM4
         {
             if (!std::isfinite(value.mHour))
                 throw std::invalid_argument("TES4 calendar hour must be finite");
-            const double wholeDays = std::floor(value.mHour / 24.0);
-            value.mHour -= wholeDays * 24.0;
+            const double wholeDays = std::floor(value.mHour / hoursPerDay);
+            value.mHour -= wholeDays * hoursPerDay;
             const std::int64_t day = daysFromCivil(value.mYear, value.mMonth + 1, value.mDay)
                 + static_cast<std::int64_t>(wholeDays);
             return fromDayAndHour(day, value.mHour);
@@ -107,20 +116,20 @@ namespace ESM4
 
         bool matchesWeekday(std::int8_t value, std::int32_t weekday)
         {
-            if (value == -1)
+            if (value == AnyDay)
                 return true;
-            if (value >= 0 && value <= 6)
+            if (value >= Sundas && value <= Loredas)
                 return value == weekday;
             switch (value)
             {
-                case 7: // Morndas to Fredas
-                    return weekday >= 1 && weekday <= 5;
-                case 8: // Loredas, Sundas
-                    return weekday == 0 || weekday == 6;
-                case 9: // Morndas, Middas, Fredas
-                    return weekday == 1 || weekday == 3 || weekday == 5;
-                case 10: // Tirdas, Turdas
-                    return weekday == 2 || weekday == 4;
+                case Workdays: // Morndas to Fredas
+                    return weekday >= Morndas && weekday <= Fredas;
+                case Weekend: // Loredas, Sundas
+                    return weekday == Sundas || weekday == Loredas;
+                case MondayWednesdayFriday: // Morndas, Middas, Fredas
+                    return weekday == Morndas || weekday == Middas || weekday == Fredas;
+                case TuesdayThursday: // Tirdas, Turdas
+                    return weekday == Tirdas || weekday == Turdas;
                 default:
                     return false;
             }
@@ -131,10 +140,9 @@ namespace ESM4
             // 2000-01-02 was a Sunday.  Modulo is normalized for years before
             // that point so save fixtures can use any signed year.
             const std::int64_t days = daysFromCivil(instant.mYear, instant.mMonth + 1, instant.mDay);
-            // daysFromCivil's epoch is one day after the weekday anchor used
-            // by the TES4 convention.  2000-01-02 is Sundas (zero).
-            const std::int64_t value = (days + 3) % 7;
-            return static_cast<std::int32_t>((value + 7) % 7);
+            constexpr auto sundasAnchor = daysFromCivil(2000, 1, 2);
+            const std::int64_t value = (days - sundasAnchor) % daysPerWeek;
+            return static_cast<std::int32_t>((value + daysPerWeek) % daysPerWeek);
         }
 
         std::uint32_t readU32(std::span<const std::uint8_t> data, std::size_t offset)
@@ -174,7 +182,7 @@ namespace ESM4
 
     std::optional<AIPackageType> packageTypeFromRaw(std::int32_t value)
     {
-        if (value < packageTypes.front() || value > packageTypes.back())
+        if (value < static_cast<int>(AIPackageType::Find) || value > static_cast<int>(AIPackageType::CastMagic))
             return std::nullopt;
         return static_cast<AIPackageType>(value);
     }
@@ -219,7 +227,7 @@ namespace ESM4
     {
         // Zero is the explicit "none" value used when a target/location has
         // no object filter.  1..35 are the Construction Set filters.
-        return objectType <= 35;
+        return objectType < PackageFilter::Count;
     }
 
     bool packageObjectTypeMatches(std::uint32_t objectType, ESM::RecNameInts recordType)
@@ -228,61 +236,61 @@ namespace ESM4
         // not replace this table with the later Fallout/TES5 ordering.
         switch (objectType)
         {
-            case 1: // activator
+            case PackageFilter::Activator:
                 return recordType == ESM::REC_ACTI4;
-            case 2: // apparatus
+            case PackageFilter::Apparatus:
                 return recordType == ESM::REC_APPA4;
-            case 3: // armor
+            case PackageFilter::Armor:
                 return recordType == ESM::REC_ARMO4;
-            case 4: // book
+            case PackageFilter::Book:
                 return recordType == ESM::REC_BOOK4;
-            case 5: // clothing
+            case PackageFilter::Clothing:
                 return recordType == ESM::REC_CLOT4;
-            case 6: // container
+            case PackageFilter::Container:
                 return recordType == ESM::REC_CONT4;
-            case 7: // door
+            case PackageFilter::Door:
                 return recordType == ESM::REC_DOOR4;
-            case 8: // ingredient
+            case PackageFilter::Ingredient:
                 return recordType == ESM::REC_INGR4;
-            case 9: // light
+            case PackageFilter::Light:
                 return recordType == ESM::REC_LIGH4;
-            case 10: // miscellaneous object
+            case PackageFilter::Miscellaneous:
                 return recordType == ESM::REC_MISC4;
-            case 11: // flora
+            case PackageFilter::Flora:
                 return recordType == ESM::REC_FLOR4;
-            case 12: // furniture
+            case PackageFilter::Furniture:
                 return recordType == ESM::REC_FURN4;
-            case 13: // weapon, any subtype
-            case 23: // weapon, no subtype
-            case 24: // melee weapon
-            case 25: // ranged weapon
+            case PackageFilter::Weapon:
+            case PackageFilter::WeaponWithoutSubtype:
+            case PackageFilter::MeleeWeapon:
+            case PackageFilter::RangedWeapon:
                 return recordType == ESM::REC_WEAP4;
-            case 14: // ammunition
+            case PackageFilter::Ammunition:
                 return recordType == ESM::REC_AMMO4;
-            case 15: // NPC
+            case PackageFilter::Npc:
                 return recordType == ESM::REC_NPC_4;
-            case 16: // creature
+            case PackageFilter::Creature:
                 return recordType == ESM::REC_CREA4;
-            case 17: // soul gem
+            case PackageFilter::SoulGem:
                 return recordType == ESM::REC_SLGM4;
-            case 18: // key
+            case PackageFilter::Key:
                 return recordType == ESM::REC_KEYM4;
-            case 19: // alchemy
-            case 20: // food (food is an ALCH record in TES4)
+            case PackageFilter::Alchemy:
+            case PackageFilter::Food:
                 return recordType == ESM::REC_ALCH4;
-            case 21: // combat wearable
-            case 22: // wearable
+            case PackageFilter::CombatWearable:
+            case PackageFilter::Wearable:
                 return recordType == ESM::REC_ARMO4 || recordType == ESM::REC_CLOT4;
-            case 26: // spell, any
-            case 27: // spell, ranged target
-            case 28: // spell, touch
-            case 29: // spell, self
-            case 30: // spell, Alteration school
-            case 31: // spell, Conjuration school
-            case 32: // spell, Destruction school
-            case 33: // spell, Illusion school
-            case 34: // spell, Mysticism school
-            case 35: // spell, Restoration school
+            case PackageFilter::Spell:
+            case PackageFilter::TargetSpell:
+            case PackageFilter::TouchSpell:
+            case PackageFilter::SelfSpell:
+            case PackageFilter::AlterationSpell:
+            case PackageFilter::ConjurationSpell:
+            case PackageFilter::DestructionSpell:
+            case PackageFilter::IllusionSpell:
+            case PackageFilter::MysticismSpell:
+            case PackageFilter::RestorationSpell:
                 return recordType == ESM::REC_SPEL4;
             default:
                 return false;
@@ -301,19 +309,19 @@ namespace ESM4
                 *reason = std::move(message);
             return false;
         };
-        if (mMonth < -1 || mMonth > 11)
+        if (mMonth < -1 || mMonth >= monthsPerYear)
             return invalid("month must be -1 or in [0, 11]");
-        if (mDayOfWeek < -1 || mDayOfWeek > 10)
+        if (mDayOfWeek < AnyDay || mDayOfWeek > TuesdayThursday)
             return invalid("day of week must be -1 or in [0, 10]");
-        if (mDate > 31)
+        if (mDate > longestMonth)
             return invalid("date must be 0 or in [1, 31]");
         // The CK stores a wildcard date as zero.  A fixed date must also be
         // a date that can occur in the selected month.  February 29 is kept
         // valid because the schedule repeats on leap years; using a leap
         // year here gives the validation the least surprising result.
-        if (mMonth != -1 && mDate != 0 && mDate > daysInMonth(2000, mMonth))
+        if (mMonth != -1 && mDate != 0 && mDate > daysInMonth(leapYearExample, mMonth))
             return invalid("date is outside the selected month");
-        if (mStartHour < -1 || mStartHour > 23)
+        if (mStartHour < -1 || mStartHour >= hoursPerDay)
             return invalid("start hour must be -1 or in [0, 23]");
         if (mDuration < 0)
             return invalid("duration must not be negative");
@@ -324,7 +332,7 @@ namespace ESM4
 
     bool PackageSchedule::matchesDate(const CalendarInstant& instant) const
     {
-        if (!isValid() || instant.mMonth < 0 || instant.mMonth > 11
+        if (!isValid() || instant.mMonth < 0 || instant.mMonth >= monthsPerYear
             || instant.mDay < 1 || instant.mDay > daysInMonth(instant.mYear, instant.mMonth))
             return false;
         if (mMonth != -1 && mMonth != instant.mMonth)
@@ -337,7 +345,7 @@ namespace ESM4
     double PackageSchedule::effectiveDurationHours() const
     {
         if (mDuration == 0)
-            return mStartHour == -1 ? 24.0 : 1.0;
+            return mStartHour == -1 ? hoursPerDay : 1.0;
         return static_cast<double>(mDuration);
     }
 
@@ -348,9 +356,9 @@ namespace ESM4
 
     bool isValidCalendarInstant(const CalendarInstant& instant)
     {
-        return instant.mMonth >= 0 && instant.mMonth < 12 && instant.mDay >= 1
+        return instant.mMonth >= 0 && instant.mMonth < monthsPerYear && instant.mDay >= 1
             && instant.mDay <= daysInMonth(instant.mYear, instant.mMonth) && std::isfinite(instant.mHour)
-            && instant.mHour >= 0.0 && instant.mHour < 24.0;
+            && instant.mHour >= 0.0 && instant.mHour < hoursPerDay;
     }
 
     double calendarHoursUntil(const CalendarInstant& from, const CalendarInstant& to)
@@ -359,7 +367,7 @@ namespace ESM4
         const CalendarInstant normalizedTo = normalize(to);
         return static_cast<double>(daysFromCivil(normalizedTo.mYear, normalizedTo.mMonth + 1, normalizedTo.mDay)
                    - daysFromCivil(normalizedFrom.mYear, normalizedFrom.mMonth + 1, normalizedFrom.mDay))
-                * 24.0
+                * hoursPerDay
             + normalizedTo.mHour - normalizedFrom.mHour;
     }
 
@@ -382,7 +390,7 @@ namespace ESM4
         const auto inWindow = [duration](const CalendarInstant& now, const CalendarInstant& start) {
             const double elapsed = static_cast<double>(daysFromCivil(now.mYear, now.mMonth + 1, now.mDay)
                     - daysFromCivil(start.mYear, start.mMonth + 1, start.mDay))
-                * 24.0 + now.mHour - start.mHour;
+                * hoursPerDay + now.mHour - start.mHour;
             return elapsed >= 0.0 && elapsed < duration;
         };
 
@@ -404,8 +412,8 @@ namespace ESM4
         // duration across midnight, month/year boundaries, wildcard time,
         // and sparse filters such as Feb 29 plus a weekday. The Gregorian
         // 400-year cycle bounds the search for any repeating filter.
-        const std::int64_t durationDays = static_cast<std::int64_t>(std::ceil(duration / 24.0));
-        constexpr std::int64_t maxCalendarCycleDays = 146097;
+        const std::int64_t durationDays = static_cast<std::int64_t>(std::ceil(duration / hoursPerDay));
+        constexpr std::int64_t maxCalendarCycleDays = gregorianCycleDays;
         const std::int64_t lookback
             = std::min(maxCalendarCycleDays + 1, std::max<std::int64_t>(1, durationDays + 1));
         for (std::int64_t offset = 0; offset <= lookback; ++offset)
@@ -441,23 +449,10 @@ namespace ESM4
 
     ConditionOperator conditionOperator(std::uint8_t flags)
     {
-        switch (flags & 0xf0)
-        {
-            case 0x00:
-                return ConditionOperator::Equal;
-            case 0x20:
-                return ConditionOperator::NotEqual;
-            case 0x40:
-                return ConditionOperator::Greater;
-            case 0x60:
-                return ConditionOperator::GreaterOrEqual;
-            case 0x80:
-                return ConditionOperator::Less;
-            case 0xa0:
-                return ConditionOperator::LessOrEqual;
-            default:
-                return ConditionOperator::Unknown;
-        }
+        const auto code = rawConditionOperator(flags);
+        if ((flags & ReservedComparisonBit) || code >= static_cast<std::uint8_t>(ConditionOperator::Unknown))
+            return ConditionOperator::Unknown;
+        return static_cast<ConditionOperator>(code);
     }
 
     std::string_view conditionOperatorName(ConditionOperator value)
@@ -484,15 +479,8 @@ namespace ESM4
 
     ConditionRunOn conditionRunOnFromRaw(std::uint32_t value)
     {
-        switch (value)
-        {
-            case 0: return ConditionRunOn::Subject;
-            case 1: return ConditionRunOn::Target;
-            case 2: return ConditionRunOn::Reference;
-            case 3: return ConditionRunOn::CombatTarget;
-            case 4: return ConditionRunOn::LinkedReference;
-            default: return ConditionRunOn::Unknown;
-        }
+        return value <= static_cast<std::uint32_t>(ConditionRunOn::LinkedReference)
+            ? static_cast<ConditionRunOn>(value) : ConditionRunOn::Unknown;
     }
 
     std::string_view conditionRunOnName(ConditionRunOn value)

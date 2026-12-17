@@ -1,3 +1,6 @@
+#include <games/oblivion/rules/sequencegroup.hpp>
+#include <components/esm4/randomdraw.hpp>
+#include <games/oblivion/rules/processcodes.hpp>
 #include "masteryrules.hpp"
 
 #include <stdexcept>
@@ -12,7 +15,7 @@ namespace ESM4
         {
             validateMasteryProcSettings(settings);
             validateCombatMasterySettings(mastery);
-            if (draw >= 100)
+            if (!ESM4::RandomDraw::validPercentile(draw))
                 throw std::invalid_argument("invalid native mastery percentile");
         }
         void validateAttack(MasteryAttack attack)
@@ -42,7 +45,7 @@ namespace ESM4
     {
         for (int value : {settings.mAttackDisarm, settings.mBlockDisarm, settings.mBlockStagger,
                  settings.mKnockdown, settings.mParalysis, settings.mHandBlockRecoil})
-            if (value < 0 || value > 100)
+            if (value < 0 || value > ESM4::FullPercent)
                 throw std::invalid_argument("invalid native mastery proc percentage");
     }
 
@@ -145,7 +148,7 @@ namespace ESM4
             throw std::invalid_argument("invalid native ordinary hit reaction input");
         HitMasteryPrefixResult result;
         const auto next = [&]() -> unsigned {
-            if (result.mDraws == draws.size() || draws[result.mDraws] > 32767)
+            if (result.mDraws == draws.size() || !ESM4::RandomDraw::validRaw(draws[result.mDraws]))
                 throw std::invalid_argument("missing or invalid native hit mastery random draw");
             return draws[result.mDraws++];
         };
@@ -154,12 +157,13 @@ namespace ESM4
             result.mDamageFlag = input.mFatigueDamage > 0 && input.mPostFatigue <= 0;
             if (!result.mDamageFlag)
                 result.mDamageFlag = damageKnockdown(input.mAgility, input.mLuck, input.mPostFatigueRatio,
-                    input.mPreArmorDamage, next() % 100, knockdown, physical);
+                    input.mPreArmorDamage, next() % ESM4::RandomDraw::PercentileCount, knockdown, physical);
             const AttackMasteryInput masteryInput{input.mAttackerBaseSkill, attack,
                 input.mVictimBaseSpeed, result.mDamageFlag};
             auto reaction = attackMasteryReaction(masteryInput, 0, procs, mastery);
             if (reaction.mConsumesDraw)
-                reaction = attackMasteryReaction(masteryInput, next() % 100, procs, mastery);
+                reaction
+                    = attackMasteryReaction(masteryInput, next() % ESM4::RandomDraw::PercentileCount, procs, mastery);
             result.mParalysis = reaction.mParalysis;
             result.mPhysicalKnockdown = reaction.mConsumesDraw && reaction.mKnockdown
                 && (attack == MasteryAttack::Backward || attack == MasteryAttack::Arrow);
@@ -185,10 +189,10 @@ namespace ESM4
             result.mHitSpeech = damageFlag || exceedsThreshold;
             if (!result.mHitSpeech)
             {
-                if (draws.empty() || draws.front() > 32767)
+                if (draws.empty() || !ESM4::RandomDraw::validRaw(draws.front()))
                     throw std::invalid_argument("missing or invalid native hit speech random draw");
                 result.mDraws = 1;
-                result.mHitSpeech = double(draws.front()) / 32767.0 <= speech.mChance;
+                result.mHitSpeech = ESM4::RandomDraw::rawFraction(draws.front()) <= speech.mChance;
             }
         }
         return result;
@@ -228,10 +232,12 @@ namespace ESM4
             || (input.mUnarmed && combatMastery(input.mBaseHandToHand, mastery) >= CombatMastery::Journeyman);
         if (!result.mBlockedDispatch && unarmedBlockRecoil(input, 0, procs, mastery).mConsumesDraw)
         {
-            if (draws.empty() || draws.front() > 32767)
+            if (draws.empty() || !ESM4::RandomDraw::validRaw(draws.front()))
                 throw std::invalid_argument("missing or invalid native ordinary hit random draw");
             result.mDraws = 1;
-            result.mAttackerRecoil = unarmedBlockRecoil(input, draws.front() % 100, procs, mastery).mTriggered;
+            result.mAttackerRecoil
+                = unarmedBlockRecoil(input, draws.front() % ESM4::RandomDraw::PercentileCount, procs, mastery)
+                      .mTriggered;
         }
         return result;
     }
@@ -272,7 +278,7 @@ namespace ESM4
             return {};
         if (input.mThirdPerson || input.mCameraRestricted)
             return input.mSceneFov == input.mNormalFov ? std::nullopt : std::optional(input.mNormalFov);
-        if (input.mProcessAction == 5 && input.mBlockHeld)
+        if (input.mProcessAction == ESM4::ProcessAction::ArrowAttached && input.mBlockHeld)
         {
             if (!input.mAiming || combatMastery(input.mBaseMarksman, mastery) < CombatMastery::Journeyman
                 || input.mElapsed < settings.mTimeStart || input.mCurrentFov <= settings.mZoomFov)
@@ -299,10 +305,10 @@ namespace ESM4
 
     std::uint8_t requestedDodgeGroup(std::uint32_t movementFlags)
     {
-        for (unsigned bit = 0; bit < 4; ++bit)
+        for (unsigned bit = 0; bit <= SequenceGroup::DodgeRight - SequenceGroup::DodgeForward; ++bit)
             if (movementFlags & (1u << bit))
-                return static_cast<std::uint8_t>(11 + bit);
-        return 0xff;
+                return static_cast<std::uint8_t>(SequenceGroup::DodgeForward + bit);
+        return SequenceGroup::Missing;
     }
 
     bool blockingDodgeAllowed(const BlockingDodgeInput& input, const CombatMasterySettings& mastery)
@@ -311,7 +317,7 @@ namespace ESM4
         return input.mBlockHeld && !input.mInterfacePreventsDodge && !input.mAnimationBusy
             && input.mAnimationDataPresent && input.mProcessPresent
             && combatMastery(input.mBaseAcrobatics, mastery) >= CombatMastery::Journeyman
-            && input.mResolvedAnimationGroup && *input.mResolvedAnimationGroup >= 11
-            && *input.mResolvedAnimationGroup <= 14;
+            && input.mResolvedAnimationGroup && *input.mResolvedAnimationGroup >= SequenceGroup::DodgeForward
+            && *input.mResolvedAnimationGroup <= SequenceGroup::DodgeRight;
     }
 }

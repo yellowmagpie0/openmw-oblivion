@@ -58,7 +58,7 @@ namespace MWWorld
             MWMechanics::OblivionActorRestoration update{values.mActor, {}};
             if (values.mOwner == ESM4::ActorValueOwner::Player)
             {
-                update.mUpdates.push_back({3600.f, true, false});
+                update.mUpdates.push_back({static_cast<float>(ESM4::SecondsPerGameHour), true, false});
                 // Ordinary rest restores Player resources even during chargen
                 // or with AI disabled, then invokes the common +368 update.
                 update.mUpdates.push_back({MWMechanics::combatService(gameWorld)->elapsedSinceActorUpdate(values.mActor, nextManagerTime),

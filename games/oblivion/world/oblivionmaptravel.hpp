@@ -23,6 +23,13 @@ namespace MWWorld
     class World;
     struct TravelRules;
     const TravelRules& partyTravelRules();
+    namespace MapMarker
+    {
+        inline constexpr std::uint8_t Visible = 1;
+        inline constexpr std::uint8_t TravelEnabled = 2;
+        inline constexpr std::uint8_t Discovered = Visible | TravelEnabled;
+    }
+
     constexpr char mapMarkerRevealKey[] = "native.map_marker.reveal";
     using MapMarkerReveals = std::map<ESM::FormKey, std::uint8_t>;
     std::uint8_t oblivionMapMarkerFlags(const ESM4::Reference& marker, const MapMarkerReveals& reveals);

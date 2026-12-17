@@ -1,3 +1,4 @@
+#include <components/esm4/furnituremarkers.hpp>
 #include <games/oblivion/scene/idleresources.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
@@ -40,17 +41,17 @@ namespace MWWorld
 {
     namespace
     {
-        constexpr std::array<std::string_view, 3> ForwardClips{
+        constexpr std::array<std::string_view, ESM4::FurnitureMarker::PhaseCount> ForwardClips{
             "chair_forwardenter.kf", "dynamicidle_sit.kf", "chair_forwardexit.kf"};
-        constexpr std::array<std::string_view, 3> LeftClips{
+        constexpr std::array<std::string_view, ESM4::FurnitureMarker::PhaseCount> LeftClips{
             "chair_leftenter.kf", "dynamicidle_sit.kf", "chair_leftexit.kf"};
-        constexpr std::array<std::string_view, 3> RightClips{
+        constexpr std::array<std::string_view, ESM4::FurnitureMarker::PhaseCount> RightClips{
             "chair_rightenter.kf", "dynamicidle_sit.kf", "chair_rightexit.kf"};
-        constexpr std::array<std::string_view, 3> BackClips{
+        constexpr std::array<std::string_view, ESM4::FurnitureMarker::PhaseCount> BackClips{
             "chair_backenter.kf", "dynamicidle_sit.kf", "chair_backexit.kf"};
-        constexpr std::array<std::string_view, 3> BedLeftClips{
+        constexpr std::array<std::string_view, ESM4::FurnitureMarker::PhaseCount> BedLeftClips{
             "bedleft_enter.kf", "dynamicidle_sleep.kf", "bedleft_exit.kf"};
-        constexpr std::array<std::string_view, 3> BedRightClips{
+        constexpr std::array<std::string_view, ESM4::FurnitureMarker::PhaseCount> BedRightClips{
             "bedright_enter.kf", "dynamicidle_sleep.kf", "bedright_exit.kf"};
         std::string hexHash(std::string_view bytes)
         {
@@ -81,7 +82,8 @@ namespace MWWorld
                 return nullptr;
             const auto* ref = store.search<ESM4::Reference>(pack->mLocationData.mReferenceKey);
             const auto* chair = ref ? store.search<ESM4::Furniture>(ref->mBaseKey) : nullptr;
-            const auto flag = pack->mPackageType == ESM4::AIPackageType::Sleep ? 0x80000000u : 0x40000000u;
+            const auto flag = pack->mPackageType == ESM4::AIPackageType::Sleep ? ESM4::FurnitureMarker::Bed
+                                                                               : ESM4::FurnitureMarker::Chair;
             return chair && (chair->mActiveMarkerFlags & flag) ? ref : nullptr;
         }
     }
@@ -92,9 +94,10 @@ namespace MWWorld
         osg::Vec3f mMarkerOffset;
         float mEntryYaw = 0;
         float mIdleYaw = 0;
-        std::array<std::shared_ptr<const MWRender::Animation::NativeIdleResource>, 3> mClips;
+        std::array<std::shared_ptr<const MWRender::Animation::NativeIdleResource>, ESM4::FurnitureMarker::PhaseCount>
+            mClips;
 
-        mutable std::array<std::string, 3> mBoundGroups;
+        mutable std::array<std::string, ESM4::FurnitureMarker::PhaseCount> mBoundGroups;
 
         float span(unsigned i) const
         {
@@ -135,23 +138,23 @@ namespace MWWorld
     struct OblivionPackageSeat
     {
         std::shared_ptr<const OblivionFurnitureResources> mResources;
-        unsigned mPhase = 2;
+        unsigned mPhase = ESM4::FurnitureMarker::Enter;
         float mElapsed = 0.f;
     };
 
     std::shared_ptr<const OblivionFurnitureResources> World::Game::prepareFurnitureResources(const World& gameWorld,
         const ESM4::RuntimePlayerFurniture& seat, bool verifyHashes)
     {
-        if (seat.mPhase < 2 || seat.mPhase > 4) throw std::invalid_argument("Invalid Player furniture phase");
+        if (seat.mPhase < ESM4::FurnitureMarker::Enter || seat.mPhase > ESM4::FurnitureMarker::Leave)
+            throw std::invalid_argument("Invalid Player furniture phase");
         const auto* base = gameWorld.mStore.search<ESM4::Furniture>(seat.mBase);
-        const auto type = base ? (base->mActiveMarkerFlags & 0xc0000000u) : 0u;
-        const bool bed = type == 0x80000000u;
+        const auto type = base ? ESM4::FurnitureMarker::kind(base->mActiveMarkerFlags) : 0u;
+        const bool bed = type == ESM4::FurnitureMarker::Bed;
         // Saved furniture identities belong to the player's chair. NPC beds
         // are reconstructed from their sleep package on every scene load.
         if (!base || (base->mFlags & ESM4::Rec_Deleted)
-            || (type != 0x40000000u && !(bed && !verifyHashes))
-            || seat.mMarker >= 30
-            || !(base->mActiveMarkerFlags & (1u << seat.mMarker)))
+            || (type != ESM4::FurnitureMarker::Chair && !(bed && !verifyHashes))
+            || !ESM4::FurnitureMarker::active(base->mActiveMarkerFlags, seat.mMarker))
             throw std::invalid_argument("Furniture requires a supported active marker");
         const auto model = Misc::ResourceHelpers::correctMeshPath(base->mModel.getNormalized());
         const auto file = gameWorld.mResourceSystem->getNifFileManager()->get(model);
@@ -207,7 +210,7 @@ namespace MWWorld
         if (verifyHashes && (seat.mModelHash != result->mIdentity.mModelHash
                 || seat.mClipHashes != result->mIdentity.mClipHashes))
             throw std::invalid_argument("Saved Player furniture assets changed");
-        const auto& clip = result->mClips[seat.mPhase - 2]->metadata();
+        const auto& clip = result->mClips[seat.mPhase - ESM4::FurnitureMarker::Enter]->metadata();
         if (!std::isfinite(seat.mElapsed) || seat.mElapsed < 0 || seat.mElapsed >= clip.mStopTime - clip.mStartTime)
             throw std::invalid_argument("Saved Player furniture clock is outside its clip");
         return result;
@@ -262,7 +265,7 @@ namespace MWWorld
         const auto available = furniture.get<ESM4::Furniture>()->mBase->mActiveMarkerFlags & ~reserved;
         std::shared_ptr<const OblivionFurnitureResources> resources;
         float distance = std::numeric_limits<float>::max();
-        for (std::uint8_t i = 0; i < 30; ++i)
+        for (std::uint8_t i = 0; i < ESM4::FurnitureMarker::Count; ++i)
         {
             if (!(available & (1u << i))) continue;
             seat.mMarker = i;
@@ -291,7 +294,9 @@ namespace MWWorld
             || actor.getClass().getCreatureStats(actor).isDead()) return false;
         const auto* physics = gameWorld.mPhysics->getActor(actor);
         if (!physics || physics->isMovementSuspended() || physics->isCollisionSuspended()) return false;
-        if ((furniture.get<ESM4::Furniture>()->mBase->mActiveMarkerFlags & 0xc0000000u) != 0x40000000u) return false;
+        if (ESM4::FurnitureMarker::kind(furniture.get<ESM4::Furniture>()->mBase->mActiveMarkerFlags)
+            != ESM4::FurnitureMarker::Chair)
+            return false;
         const auto authored = MWWorld::Game::getReferenceBaseKey(gameWorld, ESM::FormKey::dynamic("player", 1));
         const auto* playerBase = authored ? gameWorld.mStore.search<ESM4::Npc>(*authored) : nullptr;
         if (!playerBase || !playerBase->mIsTES4) return false;
@@ -318,9 +323,9 @@ namespace MWWorld
 
     bool World::Game::requestFurnitureExit(World& gameWorld)
     {
-        if (MWWorld::Game::getPlayerSitting(gameWorld) != 3) return false;
+        if (MWWorld::Game::getPlayerSitting(gameWorld) != ESM4::FurnitureMarker::Occupied) return false;
         auto& seat = *activeSnapshot(gameWorld)->mNativePlayerFurniture;
-        seat.mPhase = 4; seat.mElapsed = 0;
+        seat.mPhase = ESM4::FurnitureMarker::Leave; seat.mElapsed = 0;
         Log(Debug::Info) << "Native Player furniture: phase=4 ref=" << seat.mReference.serialize();
         return true;
     }
@@ -351,17 +356,20 @@ namespace MWWorld
             || gameWorld.runtimeStorage()->mOblivionFurnitureResources->mIdentity.mClipHashes != seat.mClipHashes)
             gameWorld.runtimeStorage()->mOblivionFurnitureResources = MWWorld::Game::prepareFurnitureResources(gameWorld, seat, true);
         const auto& resources = *gameWorld.runtimeStorage()->mOblivionFurnitureResources;
-        unsigned index = seat.mPhase - 2;
+        unsigned index = seat.mPhase - ESM4::FurnitureMarker::Enter;
         seat.mElapsed += duration;
         bool finished = false;
         if (seat.mElapsed >= resources.span(index))
         {
-            if (seat.mPhase == 2)
+            if (seat.mPhase == ESM4::FurnitureMarker::Enter)
             {
-                seat.mPhase = 3; seat.mElapsed = std::fmod(seat.mElapsed - resources.span(0), resources.span(1)); index = 1;
+                seat.mPhase = ESM4::FurnitureMarker::Occupied;
+                seat.mElapsed = std::fmod(seat.mElapsed - resources.span(0), resources.span(1));
+                index = 1;
                 Log(Debug::Info) << "Native Player furniture: phase=3 ref=" << seat.mReference.serialize();
             }
-            else if (seat.mPhase == 3) seat.mElapsed = std::fmod(seat.mElapsed, resources.span(1));
+            else if (seat.mPhase == ESM4::FurnitureMarker::Occupied)
+                seat.mElapsed = std::fmod(seat.mElapsed, resources.span(1));
             else { seat.mElapsed = resources.span(2); finished = true; }
         }
         const auto& clip = resources.mClips[index];
@@ -403,7 +411,7 @@ namespace MWWorld
         if (view && view->mPackageSeat)
         {
             const auto* base = gameWorld.mStore.search<ESM4::Furniture>(view->mPackageSeat->mResources->mIdentity.mBase);
-            return base && (base->mActiveMarkerFlags & 0x80000000u) ? view->mPackageSeat->mPhase : 0;
+            return base && (base->mActiveMarkerFlags & ESM4::FurnitureMarker::Bed) ? view->mPackageSeat->mPhase : 0;
         }
         const auto* ai = MWMechanics::packageService(gameWorld) ? MWMechanics::packageService(gameWorld)->state(actor) : nullptr;
         if (ai && ai->mPackageType == ESM4::AIPackageType::Sleep
@@ -421,7 +429,7 @@ namespace MWWorld
         if (view && view->mPackageSeat)
         {
             const auto* base = gameWorld.mStore.search<ESM4::Furniture>(view->mPackageSeat->mResources->mIdentity.mBase);
-            return base && (base->mActiveMarkerFlags & 0x80000000u) ? 1 : view->mPackageSeat->mPhase;
+            return base && (base->mActiveMarkerFlags & ESM4::FurnitureMarker::Bed) ? 1 : view->mPackageSeat->mPhase;
         }
         const auto* ai = MWMechanics::packageService(gameWorld) ? MWMechanics::packageService(gameWorld)->state(actor) : nullptr;
         if (!ai || (ai->mPhase != ESM4::PackagePhase::Act && ai->mPhase != ESM4::PackagePhase::Wait
@@ -431,7 +439,7 @@ namespace MWWorld
             return 1;
         if (!view && usesLocationChair(ai->mPackageType) && packageChair(gameWorld.mStore, ai->mPackage)
             && !MWWorld::Game::hasCombatController(gameWorld, actor).value_or(false))
-            return 3;
+            return ESM4::FurnitureMarker::Occupied;
         return 0;
     }
 
@@ -490,7 +498,8 @@ namespace MWWorld
             seat->mResources = resources;
             // Actors promoted while waiting are already using the chair.
             seat->mPhase = ai->mPhase == ESM4::PackagePhase::Wait || ai->mPhase == ESM4::PackagePhase::Complete
-                || (ai->mPackageType == ESM4::AIPackageType::Sleep && ai->mPhase == ESM4::PackagePhase::Act) ? 3 : 2;
+                || (ai->mPackageType == ESM4::AIPackageType::Sleep && ai->mPhase == ESM4::PackagePhase::Act)
+                ? ESM4::FurnitureMarker::Occupied : ESM4::FurnitureMarker::Enter;
             actor.getClass().getCreatureStats(actor).setDrawState(MWMechanics::DrawState::Nothing);
             view->showWeapons(false);
             Log(Debug::Info) << "Native NPC furniture: actor=" << ai->mActor.serialize()
@@ -498,7 +507,7 @@ namespace MWWorld
         }
         const auto& resources = *seat->mResources;
         const auto& identity = resources.mIdentity;
-        const unsigned currentClip = seat->mPhase - 2;
+        const unsigned currentClip = seat->mPhase - ESM4::FurnitureMarker::Enter;
         const float currentFrame = resources.mClips[currentClip]->metadata().mStartTime + seat->mElapsed;
         const float useDistance = MWMechanics::sOblivionFurnitureUseDistance;
         // Waiting can realize the next package at a new position while the old
@@ -513,12 +522,12 @@ namespace MWWorld
             gameWorld.mPhysics->setActorMovementSuspended(actor, false);
             return false;
         }
-        if ((!eligible || placed->mFormKey != identity.mReference) && seat->mPhase != 4)
+        if ((!eligible || placed->mFormKey != identity.mReference) && seat->mPhase != ESM4::FurnitureMarker::Leave)
         {
             seat->mElapsed = 0.f;
-            seat->mPhase = 4;
+            seat->mPhase = ESM4::FurnitureMarker::Leave;
         }
-        unsigned index = seat->mPhase - 2;
+        unsigned index = seat->mPhase - ESM4::FurnitureMarker::Enter;
         seat->mElapsed += duration;
         bool finished = false;
         if (seat->mElapsed >= resources.span(index))
@@ -528,7 +537,7 @@ namespace MWWorld
             {
                 if (index == 0) Log(Debug::Info) << "Native NPC furniture: actor=" << actor.getCellRef().getFormKey().serialize() << " phase=3";
                 seat->mElapsed = std::fmod(seat->mElapsed - resources.span(index), resources.span(1));
-                seat->mPhase = 3;
+                seat->mPhase = ESM4::FurnitureMarker::Occupied;
                 index = 1;
             }
         }
