@@ -97,3 +97,9 @@ Replayed the ritual in av03. Used −100 from the garden through the grotto on t
 avcheck.py found aggression 5 on both siblings at Arrived, Terrace, Welcome and Palace. They escorted Bendu peacefully. Eleven speech records and no player Amulet in speechcheck.py. At stage 80 both now have 50. First Ruma OnStartCombat was after that stage. Screenshots 189–191.
 
 Resume at av03 Speech (`fcbd86befdf03ad1702b5441746564e60d670545061d01a25fdf2ee716ea8ae3`). Defeat Mankar, wait for the collapse and return the Amulet.
+
+## Paradise completed
+
+Mankar killed Bendu at normal difficulty. Loaded Speech and defeated him with the Steel Claymore at −50, then restored zero immediately. Did not search the body. The collapse returned Bendu to the Great Hall and granted one Amulet. Martin wore it and assigned Light the Dragonfires. verify_paradise_return.py passed with av03 Speech, Recovered, Assigned, fire01 Loaded and av03 log. The journal has 194 frames.
+
+Resume at av03 Assigned (`aee32aa2ed57922456e559e8fda52ec06de2e33a9d8168b337246b25b74212d5`). Escort Martin to the [Elder Council](DRAGONFIRES-HANDOFF.md).
