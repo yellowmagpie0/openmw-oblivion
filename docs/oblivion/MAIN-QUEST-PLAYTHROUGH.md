@@ -21,3 +21,9 @@ Resume at burd16 HighBalcony (`cfa8929744b3044fc6d078f69bf42598f180805361bc4f541
 Bendu killed the Keeper. Only Burd and 03a842 registered defense before the killing blow. The historical all-three defense check is unmet. Local keepershort.py checked those two defenders and retained all other verify_bruma_sigil_keeper.py checks. The single key transfer, door unlock, stage 40, chamber climate and entire living party passed on burd16 HighBalcony, burd17 Key, log and Sigillum, and burd18 Loaded and log.
 
 Resume at burd17 Sigillum (`40f378ace022bcdb82a3db840136b8c747b8a73869e5520a07f31c8c4322964d`). Climb to the stone and bring the guards home.
+
+## Bruma gate collapse
+
+The standard verify_bruma_gate_closure.py passed on burd18 Facing, log and Returned and burd19 Loaded. One Descendent Sigil Stone, Fame up two to ten, all six guards alive, destroyed gate and stage 50 persisted. The Kvatch frame error did not recur. The journal shows the stone and the guards returning at sunset.
+
+Resume at burd18 Returned (`e599be56ab743c8278028238da6b63fd0a016a40ebd3b4f806ba2dfbc6a4a52a`). Debrief Burd and report to Jauffre.
