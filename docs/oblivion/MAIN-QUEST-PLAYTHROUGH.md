@@ -35,3 +35,9 @@ Ten of 22 great01/stacks2.txt samples on the main thread included currentDoorSta
 doorfocus passed 62 AI tests including the new directed graph test. doorall passed 2,500 engine, 3,375 component and 664 Python tests. verify_great_gate_entry.py passed on def10 Siege, great02 Loaded and Tower, with tower02.log concatenating both runs. Elapsed time advanced from 15.679 to 16.177 to 119.660 seconds.
 
 Resume at great02 Tower (`866828d867c7d693d8c8ab604aedcdcc7ea0b00d38adbfaf65bf40525d894cdd`). Ride the lift and cross the first bridge.
+
+## World Breaker high bridge
+
+From great02 Tower, rode the lift from −511 to 481. The automatic approach to the upper door stalled against a wall. Shorter pathgrid steps worked. Killed the Dremora with the staff, healed and crossed the high bridge. The siege engine was visible below. Door activations 016667 and 046002 reached 045FAF then 016654. great03 High and Second retained stage 20 at 230.77 and 272.79 seconds elapsed.
+
+Resume at great03 Second (`fe1f8598d713520d38f88697068b7fc2535a57c109f378cb34460eaaed4f58d6`). Descend to the north exit and cross the Smoke and Scorch.
