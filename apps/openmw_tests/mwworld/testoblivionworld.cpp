@@ -24636,6 +24636,28 @@ namespace
     };
 }
 
+TEST(OblivionWorldTest, ScriptCutsceneAllowsLookingUnlessExplicitlyLocked)
+{
+    NativeWeaponFactoryFixture fixture;
+    auto& world = fixture.mWorld;
+    auto& input = *fixture.mInput;
+    MWWorld::OblivionScriptManager host(world, world.getStore(), { "headless.esm" });
+    ObScript::RuntimeContext context;
+    context.mSelf = ESM::FormKey::dynamic("player", 1);
+    host.call("DisablePlayerControls", {}, {}, context, {});
+    EXPECT_FALSE(input.getControlSwitch("playercontrols"));
+    EXPECT_FALSE(input.getControlSwitch("playerfighting"));
+    EXPECT_FALSE(input.getControlSwitch("playerviewswitch"));
+    EXPECT_TRUE(input.getControlSwitch("playerlooking"));
+
+    const std::vector<ObScript::Value> lookOnly{ std::int64_t(0), std::int64_t(0), std::int64_t(0), std::int64_t(1) };
+    host.call("DisablePlayerControls", {}, lookOnly, context, {});
+    EXPECT_FALSE(input.getControlSwitch("playerlooking"));
+    host.call("EnablePlayerControls", {}, {}, context, {});
+    EXPECT_TRUE(input.getControlSwitch("playerlooking"));
+    EXPECT_TRUE(input.getControlSwitch("playercontrols"));
+}
+
 TEST(OblivionWorldTest, NativeWeaponFactoryPublishesBoundNifSourceWearIdentityRelationsAndDeferredObservers)
 {
     NativeWeaponFactoryFixture fixture;

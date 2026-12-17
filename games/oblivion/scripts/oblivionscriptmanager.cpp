@@ -6395,7 +6395,11 @@ namespace MWWorld
         {
             MWBase::InputManager* input = MWBase::Environment::get().getInputManager();
             const auto selected = [&](std::size_t index) {
-                return arguments.empty() || index >= arguments.size() || ObScript::asInteger(argument(index)) != 0;
+                // Vanilla cutscenes restrict actions but leave the camera free to follow
+                // the scene after dialogue. Preserve explicit control masks and full reset.
+                if (arguments.empty() && name == "disableplayercontrols")
+                    return index != 3;
+                return index >= arguments.size() || ObScript::asInteger(argument(index)) != 0;
             };
             if (name == "getplayercontrolsdisabled")
             {

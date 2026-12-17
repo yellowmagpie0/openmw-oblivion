@@ -111,3 +111,13 @@ Enabled subtitles and travelled to the Imperial Palace. During the forced counci
 findred3 reproduced the stale pursuit using short frames after an earlier single large frame hit the simulation cap. findall2 passed 2,505 engine, 3,376 component and 664 Python tests. Replayed fire01 Council with both actors already on 097CCB. They switched to 0352B7. audience.py measured zero hits while controls were disabled in fire02. verify_dragonfires_council.py passed in both runs, including seven captions and the two scripted attackers.
 
 Resume at fire02 Invasion (`3133bb6f571ca40706e9c2952a84176f29fa3fba9a073514388efaf1d594802c`). Protect Martin on the way to the Temple of the One.
+
+## The Temple of the One and the locked camera
+
+Lowered difficulty to −100 during the council and street fights, returning to zero between fights in the chamber and inside the temple. After several deaths, cleared the Palace District, waited five hours, left spare gear and the broken cuirass behind, then intercepted a Scamp. A guard killed the second one. Martin arrived with 62 health and Bendu with 43.5 (fire02 Temple, 42cd1287761f5bc4dad78f1baa344760e8eb03215bbf4a6f77b372a65ad9e486).
+
+The first ending passed verify_dragonfires_finale.py (fire02 Wall), but the camera stayed on the wall behind Martin. The stock stage 46 result uses DisablePlayerControls without arguments. In the [original executable](DRAGONFIRES-HANDOFF.md) checked by hash in controls-pe.json, 0x5047f0 calls 0x663070 with one flag. The input path processes mouse sensitivity at 0x671c58 and 0x671d8a before the control gates at 0x671e40 and 0x6725d3. This is static evidence. Preserve looking for this command while retaining explicit masks and full reset.
+
+lookred failed on looking. lookall passed 2,506 engine, 3,376 component and 664 Python tests. Fresh process fire03 loaded Temple. The scene logged movement, fighting and view switching locked with looking available. Mouse input after farewell followed Martin to the altar and then the fight overhead. Stages 50 to 54 took 8.0 seconds and 58 to 60 took 51.5 seconds. See journal scenes 199–206.
+
+Next check Ocato's commission and the completed state through reload.
