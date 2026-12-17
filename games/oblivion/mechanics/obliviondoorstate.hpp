@@ -198,7 +198,6 @@ namespace MWMechanics
 
     inline MWWorld::DoorState oblivionDoorTransition(std::int64_t state)
     {
-        // SetOpenState (0x50C560) selects Open for any nonzero integer.
         return state == 0 ? MWWorld::DoorState::Closing : MWWorld::DoorState::Opening;
     }
 

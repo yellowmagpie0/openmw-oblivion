@@ -25,8 +25,6 @@ namespace NifBullet
 
         float squaredLength(const osg::Vec3f& value)
         {
-            // Original SSE multiplies and reduces Y+X, then Z, with a
-            // binary32 store at each operation; do not use a double dot product.
             const float x = value.x() * value.x();
             const float y = value.y() * value.y();
             const float z = value.z() * value.z();
@@ -127,8 +125,6 @@ namespace NifBullet
         RagdollNativeVelocities result;
         for (unsigned axis = 0; axis < 3; ++axis)
         {
-            // SSE stores each product and sum independently. Do not replace
-            // these with a double weighted sum or fused multiply-add.
             const float currentLinear = remaining * current.mLinear[axis];
             const float targetLinear = velocityGain * target.mLinear[axis];
             const float currentAngular = remaining * current.mAngular[axis];
@@ -140,8 +136,7 @@ namespace NifBullet
         finite(result.mAngular);
         if (worldGravityZ)
         {
-            // Original x87 product/division/subtraction has only a final
-            // binary32 store; compensation is not applied to X/Y or rotation.
+            // Gravity compensation applies only to vertical motion.
             result.mLinear.z() = static_cast<float>(double(result.mLinear.z())
                 - double(*worldGravityZ) * velocityGain / inverseFrameSeconds);
             finite(result.mLinear);
@@ -193,14 +188,9 @@ namespace NifBullet
         float animatedWeight = sign * hierarchyGain;
         if (absoluteDot < .9990000128746033f)
         {
-            // Original8B1C60 keeps acos/FSIN and reciprocal-sine weights
-            // in x87 until their binary32 stores; angle is not stored as float.
             const double angle = std::acos(double(absoluteDot));
             const double animatedAngle = angle * hierarchyGain;
             const double physicalAngle = angle - animatedAngle;
-            // FSIN outside +/-2^63 leaves its operand unchanged and raises C2.
-            // That unsupported original numeric domain must not silently use
-            // portable libm's argument reduction and publish a different pose.
             if (std::abs(animatedAngle) >= 0x1p63 || std::abs(physicalAngle) >= 0x1p63)
                 throw std::invalid_argument("Native blend trigonometric argument outside supported domain");
             const double reciprocalSine = 1.0 / std::sqrt(1.0 - double(absoluteDot) * absoluteDot);
@@ -213,9 +203,6 @@ namespace NifBullet
             const float animatedTerm = to[axis] * animatedWeight;
             result.mRotation[axis] = physicalTerm + animatedTerm;
         }
-        // Actual slerp normalizes once;88F5DF calls4D6830 a second time.
-        // Preserve both Newton refinement/store sequences using a portable
-        // reciprocal square root rather than CPU-specific RSQRT approximation.
         for (unsigned pass = 0; pass < 2; ++pass)
         {
             const auto& q = result.mRotation;
@@ -295,10 +282,9 @@ namespace NifBullet
         const auto cap = [](osg::Vec3f& velocity, float maximum) {
             const float length = std::sqrt(squaredLength(velocity));
             if (length > maximum)
-                multiply(velocity, static_cast<float>(double(maximum) / length));
+                multiply(velocity, maximum / length);
         };
         cap(result.mLinear, maximumLinearVelocity);
-        // Desired * conjugate(current), preserving original SSE product order.
         const std::array<float, 4> inverse{-currentRotation[0], -currentRotation[1],
             -currentRotation[2], currentRotation[3]};
         std::array<float, 4> relative;
@@ -352,7 +338,7 @@ namespace NifBullet
             multiply(axis, factor);
             if (relative[3] < 0.f)
                 axis = -axis;
-            const float angularSpeed = static_cast<float>(double(angle) * inverseFrameSeconds);
+            const float angularSpeed = angle * inverseFrameSeconds;
             for (unsigned i = 0; i < 3; ++i)
                 result.mAngular[i] = angularSpeed * axis[i];
         }
@@ -369,8 +355,7 @@ namespace NifBullet
         coefficient(angularDamping);
         coefficient(maxLinearVelocity);
         coefficient(maxAngularVelocity);
-        // 8a4513..8a4532 caps the loaded Cinfo at 250, then
-        // 8a42dd..8a42fc imposes a minimum of 250 before motion construction.
+        // The upper and lower clamps force the same speed limit.
         return {linearDamping, angularDamping, 250.f, maxAngularVelocity};
     }
 
@@ -410,7 +395,7 @@ namespace NifBullet
         // Reduction is spatial; packed stores scale all four lanes. The unused
         // angular half-step W must not introduce an extra overflow condition.
         osg::Vec3f angularStep(result.mAngular[0], result.mAngular[1], result.mAngular[2]);
-        multiply(angularStep, float(double(frameSeconds) * .5));
+        multiply(angularStep, frameSeconds * .5);
         const float angularSquared = float(double(squaredLength(angularStep)) * RagdollLimits::HalfAngleScaleSquared);
         if (!std::isfinite(angularSquared))
             throw std::invalid_argument("Native motion angular step overflow");

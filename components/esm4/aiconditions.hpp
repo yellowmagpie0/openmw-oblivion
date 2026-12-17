@@ -97,9 +97,7 @@ namespace ESM4
         bool mHasTarget = false;
     };
 
-    // Original56AC50 narrows the callback's double to float before56A3B0.
-    // Unordered comparisons fail equality and pass the other operations;
-    // encoded operations6/7 pass after a successful callback.
+    // Compare both operands at the precision of the stored condition.
     bool nativeConditionComparison(double actual, float expected, std::uint8_t operation);
     ConditionResult evaluateNativeCondition(
         const PackageCondition& condition, const NativeConditionEvaluationContext& context);
@@ -121,13 +119,9 @@ namespace ESM4
     ConditionValue nativePackageIsWaiting(const std::optional<NativePackageQueryView>& package);
     ConditionValue nativeCurrentAiProcedure(const std::optional<NativePackageQueryView>& package);
 
-    // Selected authored PACK descriptor after native5672A0 preparation.
-    // Travel uses array 0. Follow with a resolved reference target uses array 7.
     NativePackageQueryView nativeAuthoredPackageQueryView(
         std::uint8_t type, std::uint32_t flags, bool hasFollowReference = false);
 
-    // Fields established by native61BB60 and retained by target-list operations.
-    // The current procedure cursor is deliberately not inferred from existence.
     NativePackageQueryView nativeCombatControllerPackageView();
 
     std::string_view conditionFunctionName(std::int32_t function);

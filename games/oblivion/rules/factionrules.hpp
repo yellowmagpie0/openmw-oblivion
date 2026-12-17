@@ -20,10 +20,7 @@ namespace ESM4
         return std::nullopt;
     }
 
-    // Original5E02E0/467510/4F70C0: a nonempty changed list replaces the
-    // base list. The first match owns the signed rank; only -1 is nonmember.
-    // Faction flag mask0x8 suppresses the Player query only. Identities and
-    // mutable list ownership remain with the caller.
+    // A nonempty changed list replaces the base list.
     inline bool factionMembership(std::span<const ActorFaction> base,
         std::span<const ActorFaction> changed, ESM::FormId32 faction, bool player, std::uint8_t flags)
     {

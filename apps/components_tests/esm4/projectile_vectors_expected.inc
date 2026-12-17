@@ -1,6 +1,3 @@
-// Expected bits from independently executed original 1.2.0416 instructions.
-// Coordinate oracle: cbb8a6b8cad73b4a595267ce61f17c7d7f45cf8e8e0d289da3d416fda491ab69.
-// Gravity oracle: 5ca993a830d5f715e25bd1e123c9bc67b250129885ff5604b721a8e2819a4502.
 constexpr CoordinateCase coordinateCases[] = {
     {{0x0u, 0x80000000u, 0x0u}, {0x0u, 0x80000000u, 0x0u}, {0x0u, 0x80000000u, 0x0u}},
     {{0x3f800000u, 0x40000000u, 0xc0400000u}, {0x3e124e47u, 0x3e924e47u, 0xbedb756au}, {0x40dff823u, 0x415ff823u, 0xc1a7fa1au}},

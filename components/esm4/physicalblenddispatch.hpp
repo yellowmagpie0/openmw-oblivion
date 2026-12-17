@@ -23,10 +23,6 @@ namespace ESM4
         friend bool operator==(const PhysicalBlendNodeDispatch&, const PhysicalBlendNodeDispatch&) = default;
     };
 
-    // Complete outer bhkBlendCollisionObject dispatcher88EDC0. Selector3
-    // suppresses all collision work; selector2 defers pending40. Pending40
-    // otherwise precedes activebit0 and calls scene synchronization directly.
-    // Settled active nodes enter the separate inner gain/route handler below.
     PhysicalBlendNodeDispatch resolvePhysicalBlendNodeDispatch(
         std::uint16_t collisionFlags, std::uint32_t rawUpdateSelector) noexcept;
 
@@ -63,10 +59,7 @@ namespace ESM4
     PhysicalBlendDriveParameters resolvePhysicalBlendDriveParameters(
         float preparedFrameSeconds, float velocityGain, std::uint16_t collisionFlags);
 
-    // Original88F3FE selects motion/route before publishing either. An absent
-    // result skips this update. Gains are finite but not clamped. The raw
-    // selector remains uninterpreted; only original values1/2 are special.
-    // This does not switch body modes, sync poses or issue velocity drives.
+    // Resolve the motion route before publishing either result.
     std::optional<PhysicalBlendDispatch> resolvePhysicalBlendDispatch(
         float hierarchyGain, float velocityGain, std::uint16_t collisionFlags, std::uint32_t rawUpdateSelector);
 }

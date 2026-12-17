@@ -13,10 +13,7 @@ namespace NifBullet
     class NativeDynamicsWorld;
     struct RagdollCollisionFilter;
 
-    // Original8A8060 preserves collidable argument order when calling8A7F70.
-    // Keep Bullet's pair order too; do not sort or symmetrize the native rule.
-    // Only pairs with two configured owners in the same World use this route.
-    // Unbound objects and queries retain their existing Bullet policy.
+    // Preserve Bullet's pair order because the collision rule is asymmetric.
     class NativeCollisionDispatcher : public btCollisionDispatcher
     {
     public:

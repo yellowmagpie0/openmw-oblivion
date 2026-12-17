@@ -365,7 +365,7 @@ namespace MWWorld
                 resolver.toFormKey(cell.mGlobal) };
         }
 
-        // 004B7390 calls the native reference claim with faction ownership enabled.
+        // Use faction ownership when claiming the reference.
         const auto ownership = ESM4::resolveOwnership(ESM4::OwnershipReferenceKind::Door, layers);
         if (const auto* faction = store.search<ESM4::Faction>(ownership.mOwner);
             faction && !(faction->mFlags & ESM4::Rec_Deleted))
@@ -442,8 +442,6 @@ namespace MWWorld
                         }
             }
         }
-        // Original4F5370 -> actor354/60E320 ->4CABC0. This classification
-        // does not report a crime, accrue bounty or advance warning timers.
         return ESM4::cellTreatsActorAsTrespasser(input);
     }
 

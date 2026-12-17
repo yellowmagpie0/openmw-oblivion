@@ -20,9 +20,7 @@ namespace MWWorld
         bool mInverted = false;
     };
 
-    // Original 4DA2D0 applies parentDisabled XOR XESP bit0. Follow parent
-    // chains without recursive stack growth. Missing parents retain the last
-    // reference's own state; cyclic content is rejected explicitly.
+    // Invert the parent's disabled state when the enable-parent flag requests it.
     template <class Lookup>
     std::optional<bool> resolveOblivionEnableState(ESM::FormKey key, Lookup&& lookup)
     {

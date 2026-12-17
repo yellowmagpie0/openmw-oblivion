@@ -37,7 +37,7 @@ namespace ESM4
 
     inline std::uint32_t addPlayerMiscStat(std::uint32_t value, std::int32_t delta) noexcept
     {
-        // Original50D795 writes the low 32 bits; Original4F8590 reads unsigned.
+        // Preserve all 32 bits across signed and unsigned script access.
         return value + static_cast<std::uint32_t>(delta);
     }
 

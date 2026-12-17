@@ -130,8 +130,6 @@ namespace NifBullet
         // Uses Bullet's existing nonthrowing removal/cleanup contract.
         bool commitRegistrationBatch(PreparedRegistrationBatch& prepared) noexcept;
 
-        // Engine wrapper binding, analogous to original889BB0's World+2B0
-        // backreference. This is ownership presence, not simulation enablement.
         void bindNativeSceneOwner(const void* identity, std::function<void(float)> beforeSolve = {})
         {
             if (!identity || mNativeSceneOwner)

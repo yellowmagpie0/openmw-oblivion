@@ -45,8 +45,6 @@ namespace ESM4
         bool mHasWeapon;
         bool mWeaponDrawn;
         bool mQuestItem;
-        // Original5E4A80 can suppress the Player lookup before process access.
-        // The adapter owns that query; this is not an inferred actor state.
         bool mLookupSuppressed = false;
     };
     struct UnarmedBlockRecoilInput
@@ -81,8 +79,6 @@ namespace ESM4
         std::int8_t mKnocked;
         bool mVictimRemainsAlive, mFacingAttacker;
         UnarmedBlockRecoilInput mBlock;
-        // Original5FFEB5 selects this before scaling Fatigue. A selected
-        // path can reach the resource sink with both scaled arguments zero.
         bool mDamagePath = true;
     };
     struct OrdinaryHitPrefixResult
@@ -143,13 +139,6 @@ namespace ESM4
         bool mAttackerRecoil = false;
         friend bool operator==(const OrdinaryHitReactionResult&, const OrdinaryHitReactionResult&) = default;
     };
-    // Convenience composition without intervening callbacks. Runtime callers
-    // with speech/resource RNG must use the separate phases above.
-    // Original ordinary-group caller5FFEB5..5FFF52: damage, otherwise-unused
-    // Expert mastery, hit speech, then lower-HTH Recoil draws, in that order.
-    // Draws are original raw CRT values [0,32767], not percentiles. Only the
-    // consumed prefix belongs to the transaction. Callback/resource selection
-    // RNG and the blocked Counter/disarm tail remain caller-owned.
     OrdinaryHitReactionResult ordinaryHitReactions(const OrdinaryHitReactionInput& input,
         std::span<const std::uint16_t> draws, const KnockdownSettings& knockdown,
         const PhysicalCombatSettings& physical, const OrdinaryHitSpeechSettings& speech,
@@ -202,8 +191,7 @@ namespace ESM4
     // real inventory drops, effect application, controller state and saves.
     AttackMasteryResult attackMasteryReaction(const AttackMasteryInput& input, unsigned draw,
         const MasteryProcSettings& settings, const CombatMasterySettings& mastery);
-    // Both disarm callers use5E4A80 before taking a roll. Missing/undrawn/
-    // quest weapons (or a suppressed lookup) therefore consume no draw.
+    // Check disarm eligibility before consuming a draw.
     bool disarmTargetWeaponEligible(const DisarmTargetWeaponInput& target) noexcept;
     MasteryProcResult sidePowerDisarm(std::int32_t baseSkill, MasteryAttack attack, bool isNpc,
         const DisarmTargetWeaponInput& target, bool attackerWeaponDrawn, unsigned draw,

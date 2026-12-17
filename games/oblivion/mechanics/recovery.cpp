@@ -115,8 +115,6 @@ namespace MWWorld
         auto spine = horse ? std::optional<Nif::NiTransform>{}
                            : animation.captureNativeNodeWorldPose("Bip01 Spine", placement);
         if (!spine) spine = animation.captureNativeNodeWorldPose("Bip02 Spine", placement);
-        // Original8975C0 directly compares NiWorld rotation+84, without a
-        // process/state gate. Missing Spine is true; both signed zeros are false.
         if (facing)
             return ESM4::nativeIsFacingUp(
                        spine ? std::optional(spine->mRotation.mValues[ESM4::AV::Willpower][1]) : std::nullopt)
@@ -185,8 +183,7 @@ namespace MWWorld
                 female ? race->mHeightFemale : race->mHeightMale};
             placement = ESM4::npcPlacementRoot(
                 resident.getRefData().getPosition(), resident.getCellRef().getScale(), morphology);
-            // The active first-person skeleton cannot stand in for the full
-            // actor root used by native4D96F0. Admit the canonical model only.
+            // First-person bones cannot substitute for the full skeleton.
             auto model = resident.getClass().getCorrectedModel(resident);
             if (resident.getType() == ESM::REC_NPC_ && !resident.get<ESM::NPC>()->mBase->mModel.empty())
                 model = Misc::ResourceHelpers::correctActorModelPath(

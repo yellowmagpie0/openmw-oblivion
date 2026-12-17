@@ -12,7 +12,7 @@
 
 namespace ESM4
 {
-    // Original88EB60 constructor values, before authored load and link.
+    // Initial values before loading authored settings.
     struct PhysicalBlendCollisionState
     {
         std::uint16_t mFlags = 0x41;
@@ -21,7 +21,6 @@ namespace ESM4
     };
 
     using PhysicalBlendGainTable = std::array<PhysicalBlendGains, 32>;
-    // Initial PE data only. The caller supplies the resolved runtime table.
     inline constexpr PhysicalBlendGainTable InitialPhysicalBlendGainTable = [] {
         PhysicalBlendGainTable result{};
         for (auto& gains : result)
@@ -47,7 +46,6 @@ namespace ESM4
         float mMinimumVelocity = .95f;
     };
 
-    // Original PE data before the resolved settings producer53A1B0 runs.
     inline constexpr PhysicalBlendGainTable InitialPhysicalHitBlendGainTable = [] {
         PhysicalBlendGainTable result{};
         for (auto& gain : result)
@@ -79,19 +77,9 @@ namespace ESM4
         bool mAccepted;
     };
 
-    // Original4A8800 float reader, after the OS supplies processed profile text.
-    // Missing text formats the previous value to six decimal places. Empty or
-    // malformed text preserves it; accepted finite values retain native decimal
-    // rounding and signed zero. Nonfinite results throw before publication.
-    // The 256-byte native profile buffer limits text to255 bytes. File discovery,
-    // Windows INI preprocessing and collection open/close remain adapter-owned.
     PhysicalBlendFloatSettingResult readPhysicalBlendFloatSetting(
         float previous, std::optional<std::string_view> processedProfileValue);
 
-    // Full88ECD0 link gain/flag result, after caller resolves body ownership.
-    // Ignore authored gains; missing wrapper/body selects entry0. Preserve the
-    // existing requested-motion field and validate only the selected gains.
-    // Scene flags, deferred links/refcounts and physical bodies are caller-owned.
     PhysicalBlendCollisionState resolvePhysicalBlendCollisionAfterLink(
         PhysicalBlendCollisionState loaded, bool hasResolvedBody, std::uint32_t packedFilter,
         const PhysicalBlendGainTable& resolvedGains);
@@ -120,15 +108,11 @@ namespace ESM4
         return result;
     }();
 
-    // Original53A40C applies configured values only to currently nonnegative
-    // entries. Negative per-bone entries remain disabled on later updates too.
-    // Zero is a supported key interval, not a replacement duration.
+    // Negative entries stay disabled across settings updates.
     PhysicalBlendDurationTables resolvePhysicalBlendDurationTables(
         const PhysicalBlendDurationTables& previous, const PhysicalBlendDurationSettings& settings);
 
-    // Native HIT string settings remain strings until53A1B0 scans them.
-    // Index order follows RHand, RForeArm, RUpperArm, LHand, LForeArm,
-    // LUpperArm, Spine2, Spine1, Body, Head.
+    // Keep the HIT settings as strings until both gains can be parsed together.
     struct PhysicalHitBlendProfile
     {
         std::array<std::string, 10> mGains{
@@ -233,10 +217,6 @@ namespace ESM4
         PhysicalBlendDurationTables mDurations = InitialPhysicalBlendDurationTables;
     };
 
-    // Complete producer-input transaction for53A1B0/53A460/53A720. The caller
-    // resolves VERSION and processed profile text. Preserve all unconfigured
-    // body IDs and publish only the returned owned candidate. Other settings
-    // used by reaction selection and actual file discovery are separate.
     PhysicalBlendProfilesConfiguration loadPhysicalBlendProfiles(
         const PhysicalBlendProfilesConfiguration& previous, std::uint32_t version,
         const PhysicalBlendProfilesValues& processedValues);
@@ -251,16 +231,10 @@ namespace ESM4
     };
     using PhysicalKnockdownBlend = PhysicalTransitionBlend;
 
-    // Original8AB440 selected-controller setup. The caller resolves the node,
-    // controller and body filter and handles missing/disabled/immediate paths.
-    // Retain both keys at zero duration and reset Start's time sentinels without
-    // clearing stored elapsed time. No attachment, velocity or body mutation.
     PhysicalKnockdownBlend preparePhysicalKnockdownBlend(PhysicalBlendGains current,
         float duration, float startKey, std::uint16_t controllerFlags, PhysicalBlendClock previousClock);
 
-    // Original8AB240 selected-controller continuation. GetUp starts at zero
-    // gains and approaches the configured DEFAULT gains. startKey is the raw
-    // inherited bound (normally 0, or 1 for no-IDLE recovery), not a multiplier.
+    // GetUp blends from zero to the configured default gains.
     PhysicalTransitionBlend preparePhysicalGetUpBlend(PhysicalBlendGains configured,
         float duration, float startKey, std::uint16_t controllerFlags, PhysicalBlendClock previousClock);
 
@@ -269,11 +243,7 @@ namespace ESM4
         float mStartKey, mStopKey;
     };
 
-    // Original8AABE0 updates inherited bounds using the first/last stored keys.
-    // Load invokes it after each insertion; transition setup may invoke it once
-    // after creating every key. Preserve that distinction and raw signed zeros.
-    // Empty keys reset both bounds to +0; unused gains/middle times are ignored.
-    // Reversed finite bounds are raw native state, not clock admission.
+    // Use the first and last keys as the inherited bounds.
     PhysicalBlendKeyBounds resolvePhysicalBlendKeyBounds(
         PhysicalBlendKeyBounds previous, std::span<const PhysicalBlendKey> keys);
 
@@ -284,16 +254,10 @@ namespace ESM4
         PhysicalBlendClock mClock;
         std::uint32_t mCursor = 0;
         PhysicalBlendGains mCachedGains{-1.f, -1.f};
-        // Original controller+0x60: reset0, selected knockdown setup2.
         std::uint32_t mSetupState = 0;
         friend bool operator==(const PhysicalBlendControllerState&, const PhysicalBlendControllerState&) = default;
     };
 
-    // Original8AB040 selected-controller HIT setup. Resolve attachment/body
-    // filter/profile before calling. Setup states above1 retain all old state.
-    // Otherwise reset keys/cache and construct the three native keys, retaining
-    // elapsed time and restarting with compiled independent timing bounds.
-    // Current/configured gains are finite and unclamped; no node/body writes.
     PhysicalBlendControllerState preparePhysicalHitBlendController(
         const PhysicalBlendControllerState& previous, PhysicalBlendGains current, PhysicalBlendGains configured);
 
@@ -305,10 +269,6 @@ namespace ESM4
         bool mRemoveVelocityController;
     };
 
-    // Full8AAD60 state transition, with target/velocity-controller identity
-    // resolved by the runtime owner. Returns an atomic publication candidate;
-    // actual node writes and velocity-controller removal remain with the owner.
-    // The blend controller remains attached after completion.
     PhysicalBlendControllerUpdate advancePhysicalBlendController(const PhysicalBlendControllerState& controller,
         const PhysicalBlendTimeCache& timeCache, bool hasTarget, std::optional<PhysicalBlendGains> targetGains,
         bool hasVelocityController, float inputTime);

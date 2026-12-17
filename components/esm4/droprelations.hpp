@@ -21,9 +21,7 @@ namespace ESM4
         std::optional<std::vector<ESM::FormKey>> mItems;
 
         bool empty() const noexcept { return !mDropper && !mItems; }
-        // Original424C00/65C620 removes the first match and detaches an
-        // existing empty list, even when the target was absent. The item's
-        // separate dropper extra survives reference finalization.
+        // Detach an empty list even when the requested item was absent.
         void removeItem(const ESM::FormKey& item)
         {
             if (item.isNull() || !mItems) return;

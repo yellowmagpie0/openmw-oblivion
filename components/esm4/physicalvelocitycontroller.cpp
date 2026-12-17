@@ -32,10 +32,8 @@ namespace ESM4
             finite(linearDamping);
             if (inverseMass < 0.f || linearDamping < 0.f)
                 throw std::invalid_argument("negative native velocity controller mass/damping coefficient");
-            // Original535AC0 stores the89DA90 mass getter as binary32. On a
-            // keyframed motion this reciprocal belongs to its archived motion.
-            mass = inverseMass == 0.f ? 0.f : float(1.0 / double(inverseMass));
-            dampingWeight = float(double(linearDamping) * 0.75);
+            mass = inverseMass == 0.f ? 0.f : 1.f / inverseMass;
+            dampingWeight = linearDamping * 0.75;
             finite(mass);
             finite(dampingWeight);
         }
@@ -44,12 +42,11 @@ namespace ESM4
             finite(sourceVector[i]);
             if (hasPhysicalBody)
             {
-                // Preserve the two SSE product stores before their addition.
-                const float massProduct = float(double(mass) * double(sourceVector[i]));
-                const float dampingProduct = float(double(dampingWeight) * double(sourceVector[i]));
+                const float massProduct = mass * sourceVector[i];
+                const float dampingProduct = dampingWeight * sourceVector[i];
                 finite(massProduct);
                 finite(dampingProduct);
-                next.mForceVector[i] = float(double(massProduct) + double(dampingProduct));
+                next.mForceVector[i] = massProduct + dampingProduct;
                 finite(next.mForceVector[i]);
             }
             else
@@ -82,19 +79,19 @@ namespace ESM4
         finite(resolvedMassMultiplier);
         if (inverseMass < 0.f || linearDamping < 0.f)
             throw std::invalid_argument("negative native HIT velocity mass/damping coefficient");
-        const float mass = inverseMass == 0.f ? 0.f : float(1.0 / double(inverseMass));
+        const float mass = inverseMass == 0.f ? 0.f : 1.f / inverseMass;
         finite(mass);
-        const float scaledMass = float(double(mass) * double(resolvedMassMultiplier));
-        const float dampingWeight = float(double(linearDamping) * .75);
+        const float scaledMass = mass * resolvedMassMultiplier;
+        const float dampingWeight = linearDamping * .75;
         finite(scaledMass);
         finite(dampingWeight);
         for (std::size_t axis = 0; axis < sourceVector.size(); ++axis)
         {
-            const float massProduct = float(double(scaledMass) * double(sourceVector[axis]));
-            const float dampingProduct = float(double(dampingWeight) * double(massProduct));
+            const float massProduct = scaledMass * sourceVector[axis];
+            const float dampingProduct = dampingWeight * massProduct;
             finite(massProduct);
             finite(dampingProduct);
-            next.mForceVector[axis] = float(double(dampingProduct) + double(massProduct));
+            next.mForceVector[axis] = dampingProduct + massProduct;
             finite(next.mForceVector[axis]);
         }
         return next;
@@ -106,7 +103,7 @@ namespace ESM4
     {
         PhysicalVelocityControllerUpdate result{controller, timeCache, std::nullopt};
         auto& next = result.mController;
-        next.mFrameDelta = 0.016f; // Original A96CFC, even on early exits.
+        next.mFrameDelta = 0.016f;
         if (!(next.mTiming.mFlags & Nif::Tes4Collision::Controller::Active) || !hasTarget)
             return result;
         const auto finite = [](float value) {
@@ -117,7 +114,7 @@ namespace ESM4
         finite(next.mClock.mPreviousTime);
         if (next.mClock.mPreviousTime != -std::numeric_limits<float>::max())
         {
-            const float delta = float(double(inputTime) - double(next.mClock.mPreviousTime));
+            const float delta = inputTime - next.mClock.mPreviousTime;
             finite(delta);
             if (delta >= 0.f)
                 next.mFrameDelta = delta;
@@ -132,7 +129,7 @@ namespace ESM4
                 for (std::size_t i = 0; i < force.size(); ++i)
                 {
                     finite(next.mForceVector[i]);
-                    force[i] = next.mForceVector[i] * 100.f; // Original SSE8B83EA.
+                    force[i] = next.mForceVector[i] * 100.f;
                     finite(force[i]);
                 }
                 result.mForce = force;

@@ -9,8 +9,7 @@ namespace ESM4
 {
     inline float advanceScriptReferenceAngle(float radians, std::int32_t degreesPerSecond, double seconds)
     {
-        // Oblivion Rotate (0x510620) stores the integrated angle in radians
-        // before wrapping it into one positive turn. GetAngle reads that store.
+        // Keep the integrated angle in radians.
         constexpr float radiansPerDegree = std::numbers::pi_v<float> / 180;
         constexpr float fullTurn = 2 * std::numbers::pi_v<float>;
         float angle = static_cast<float>(radians + degreesPerSecond * double(radiansPerDegree) * seconds);

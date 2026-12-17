@@ -590,8 +590,7 @@ namespace MWMechanics
         std::int32_t nativeFactionRankDifference(MWWorld::World& world, const ESM::FormKey& actor,
             const ESM::FormKey& faction, const ESM::FormKey& other)
         {
-            // Original4F67E0: self minus the explicit second actor; either
-            // missing membership (-1) leaves the initialized zero result.
+            // The difference is relative to the calling actor.
             const auto first = MWWorld::Game::getFactionRank(world, actor, faction);
             const auto second = MWWorld::Game::getFactionRank(world, ESM4::runtimeReferenceKey(other), faction);
             return first == -1 || second == -1 ? 0 : int(first) - int(second);
@@ -678,7 +677,6 @@ namespace MWMechanics
 
         bool nativeIsGuard(MWWorld::World& world, const MWWorld::Ptr& actor, const ESM::FormKey& base)
         {
-            // Original4F7B90 reads the NPC's class;51BEF0 tests class flag bit1.
             const auto actual = nativeClassId(world, actor, base);
             const auto* id = actual.getIf<ESM::FormId>();
             const auto* cls = id ? world.getStore().search<ESM4::Class>(
@@ -701,8 +699,6 @@ namespace MWMechanics
                 return ESM4::ConditionValue::value(0.0);
             try
             {
-                // Original4F53D0 asks4CAAC0 about the actor's current cell.
-                // Reuse the existing native claim authority, not door access.
                 return ESM4::ConditionValue::value(MWWorld::oblivionActorHasCellOwnershipClaim(
                     world, actor, *actor.getCell()) ? 1.0 : 0.0);
             }
@@ -1902,8 +1898,7 @@ namespace MWMechanics
                 const auto found = mActors.find(subjectKey);
                 return found == mActors.end() ? nullptr : &found->second.mState;
             };
-            // Original56AC50/56B1D0 substitutes the opposite context for a
-            // null first reference/actor argument, after swapping run-on target.
+            // Missing reference arguments use the opposite context after the target swap.
             const ESM::FormKey comparisonKey = ESM4::runtimeReferenceKey(!parameterKey.isNull() ? parameterKey
                 : subject == ESM4::ConditionSubject::Target ? snapshot.mActor : snapshot.mTarget);
             const auto comparisonLocation = [&]() -> std::optional<StableLocation> {
@@ -2224,10 +2219,7 @@ namespace MWMechanics
             if (function == "GetCrime")
             {
                 const auto* combat = MWMechanics::combatService(mWorld);
-                // Original4F7AF0 queries the crime manager's per-offense lists.
-                // No admitted incidents means there is no matching offense.
-                // Populated contracts still require native observer/type binding;
-                // do not reinterpret bounty or fabricate an absence there.
+                // Check the crime manager's list for this offense.
                 return combat && combat->crimeContracts().mIncidents.empty()
                     ? value(0.0) : ESM4::ConditionValue::missing();
             }
@@ -2266,9 +2258,6 @@ namespace MWMechanics
                 return scripts ? value(scripts->hasTalkedToPlayer(subjectKey) ? 1.0 : 0.0)
                                : ESM4::ConditionValue::missing();
             }
-            // Original4F7EF0 returns -1 unless the actor's current runtime
-            // package is the transient trespass package (type 17). This service
-            // currently runs authored PACKs only; it installs no such package.
             if (function == "GetTrespassWarningLevel")
                 return value(-1.0);
             if (function == "GetScriptVariable")
@@ -2940,7 +2929,6 @@ namespace MWMechanics
     bool OblivionAiService::matchesClass(const MWWorld::Ptr& actor, const ESM::FormKey& base,
         const ESM::FormKey& expected) const
     {
-        // Original 4F6EC0 compares the effective class identity.
         const auto* cls = mWorld.getStore().search<ESM4::Class>(expected);
         const auto actual = nativeClassId(mWorld, actor, base);
         return cls && !(cls->mFlags & ESM4::Rec_Deleted) && actual == ESM::RefId(cls->mId);
@@ -3179,10 +3167,7 @@ namespace MWMechanics
             if (function == "GetCrime")
             {
                 const auto* combat = MWMechanics::combatService(mWorld);
-                // Original4F7AF0 queries the crime manager's per-offense lists.
-                // No admitted incidents means there is no matching offense.
-                // Populated contracts still require native observer/type binding;
-                // do not reinterpret bounty or fabricate an absence there.
+                // Check the crime manager's list for this offense.
                 return combat && combat->crimeContracts().mIncidents.empty()
                     ? value(0.0) : ESM4::ConditionValue::missing();
             }
@@ -3402,9 +3387,6 @@ namespace MWMechanics
                 return value(nativeHasDisease(mWorld, actorKey(subjectPtr), baseKey(subjectPtr)));
             if (function == "SameSex" || function == "SameRace" || function == "SameSexAsPC")
             {
-                // Original4F62A0 compares race identity;4F6350/519D20 compares sex.
-                // A missing or non-NPC peer is false; the dispatcher supplies
-                // the opposite dialogue context for an omitted actor argument.
                 const auto peer = function == "SameSexAsPC" ? mWorld.getPlayerPtr() : comparisonPtr();
                 if (peer.isEmpty()) return value(0.0);
                 if (function == "SameRace")

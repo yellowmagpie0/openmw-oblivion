@@ -454,9 +454,7 @@ namespace SceneUtil
             invalidateSkeletons(path);
             if (pending && !callbacks.mCollision)
             {
-                // Original897510 first publishes the animated node world,
-                // invokes reset/scene-to-body and clears40. It returns without
-                // an ordinary physical-to-scene read, even for active bit0.
+                // Publish the animated world transform before updating collision.
                 const auto expected = std::uint16_t(*flags & ~Nif::Tes4Collision::Node::FirstSync);
                 callbacks.mFirstSynchronization(node, frame.mWorld, *flags);
                 require(valid(), "NIF first synchronization changed the bound hierarchy");
@@ -467,8 +465,7 @@ namespace SceneUtil
             if (collision.mExtraRotation)
             {
                 require(parent, "NIF collision rotation postpass requires a native parent");
-                // Original88E9F0 reads author local after the base handler,
-                // rather than multiplying the base handler's world rotation.
+                // The base handler can change the authored local transform.
                 const auto composed = Nif::tryMultiplyNativeMatrices(
                     parent->mRotation, node.getControllerTransform().mRotation, mPrecision);
                 require(composed.has_value(), "invalid NIF collision rotation composition");
@@ -567,8 +564,7 @@ namespace SceneUtil
                     dispatchedControllers = node.getStateSet() && node.getStateSet()->requiresUpdateTraversal();
                     handle_callbacks(node.getStateSet());
                 }
-                // Native47C930 reads the node's controller list after property
-                // controllers; a property callback may replace that list.
+                // Property updates may change the controller list.
                 osg::ref_ptr<osg::Callback> currentCallback(node.getUpdateCallback());
                 if (currentCallback)
                 {

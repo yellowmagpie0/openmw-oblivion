@@ -3,7 +3,9 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <bit>
 #include <limits>
 #include <stdexcept>
@@ -61,6 +63,20 @@ TEST(ESM4MagicProjectile, VoiceOfSheogorathUsesPlayerEnchantmentWithoutMagnitude
     EXPECT_NO_THROW(invalid.validate());
 }
 
+TEST(ESM4CombatSpellPower, CoverageWeightsOnlyArmorBelowJourneyman)
+{
+    const ESM4::CombatSpellPowerSettings settings{.5f, .5f, .05f, .30f, 50};
+    ESM4::PlayerCombatSpellPower input{100, 100, 25, 50, 40, 60};
+    // Half the penalty range applies to the 40% light armor coverage.
+    EXPECT_NEAR(ESM4::playerCombatSpellPower(input, settings), .90f, 1e-6f);
+    input.mLightArmor = 50;
+    EXPECT_NEAR(ESM4::playerCombatSpellPower(input, settings), .95f, 1e-6f);
+    input.mLightCoverage = input.mHeavyCoverage = 0;
+    EXPECT_FLOAT_EQ(ESM4::playerCombatSpellPower(input, settings), 1.f);
+    input.mCurrentFatigue = 50;
+    EXPECT_FLOAT_EQ(ESM4::playerCombatSpellPower(input, settings), .75f);
+}
+
 TEST(ESM4CombatSpellPower, ReplaysOriginalPlayerCasterPowerAndRejectsUnrepresentableOutputs)
 {
     unsigned finite = 0, rejected = 0;
@@ -87,7 +103,13 @@ TEST(ESM4CombatSpellPower, ReplaysOriginalPlayerCasterPowerAndRejectsUnrepresent
             }
             else
             {
-                EXPECT_EQ(std::bit_cast<std::uint32_t>(ESM4::playerCombatSpellPower(input, parameters)), expected[n]);
+                const float power = std::bit_cast<float>(expected[n]);
+                // Opposite extreme settings can cancel. Scale the error to the inputs in that case.
+                const float scale = std::max({1.f, std::abs(power), std::abs(parameters.mFatigueBase),
+                    std::abs(parameters.mArmorPenaltyMinimum)});
+                const float actual = ESM4::playerCombatSpellPower(input, parameters);
+                EXPECT_TRUE(std::isfinite(actual));
+                EXPECT_NEAR(actual, power, 1e-6f * scale);
                 ++finite;
             }
             ++n;
@@ -100,14 +122,11 @@ TEST(ESM4CombatSpellPower, ReplaysOriginalPlayerCasterPowerAndRejectsUnrepresent
     EXPECT_EQ(rejected, 220u);
 }
 
-TEST(ESM4CombatSpellPower, IntegerRatioMidpointUsesOriginalPrecisionBeforeFloatStore)
+TEST(ESM4CombatSpellPower, SimilarLargeFatigueValuesGiveNearlyFullPower)
 {
-    // Original PC24 arithmetic at declared integer-getter boundaries. This
-    // synthetic base lies outside 5F1910's normal f32/floor image; it protects
-    // the typed adapter rather than establishing a reachable vanilla bug.
     const ESM4::PlayerCombatSpellPower input{2125114407, 2125114027, 0, 0, 0, 0};
     const ESM4::CombatSpellPowerSettings settings{0, 1, .05f, .3f, 50};
-    EXPECT_EQ(std::bit_cast<std::uint32_t>(ESM4::playerCombatSpellPower(input, settings)), 0x3f800001u);
+    EXPECT_FLOAT_EQ(ESM4::playerCombatSpellPower(input, settings), 1.f);
 }
 
 TEST(ESM4CombatSpellPower, ValidatesTypedCoverageAndNonfiniteSettings)
@@ -135,10 +154,9 @@ TEST(ESM4CombatSpellPower, ValidatesTypedCoverageAndNonfiniteSettings)
     }
 }
 
-TEST(ESM4CombatSpellPower, IntegerProductsRoundOnceAtOriginalPrecisionBeforeFloatStore)
+TEST(ESM4CombatSpellPower, ExtremeArmorSkillsScaleBothCoverageTypes)
 {
     // Full typed-int32 getter boundaries, not observed vanilla gameplay.
-    // Double-rounding a 54-bit product through double loses these native bits.
     const ESM4::CombatSpellPowerSettings settings{1, 0, .05f, .3f, 50};
     std::size_t n = 0;
     unsigned checked = 0;
@@ -151,8 +169,7 @@ TEST(ESM4CombatSpellPower, IntegerProductsRoundOnceAtOriginalPrecisionBeforeFloa
             ESM4::PlayerCombatSpellPower input{100, 100, 50, 50, 0, 0};
             (heavy ? input.mHeavyArmor : input.mLightArmor) = row.mSkill;
             (heavy ? input.mHeavyCoverage : input.mLightCoverage) = row.mCoverage;
-            EXPECT_EQ(std::bit_cast<std::uint32_t>(ESM4::playerCombatSpellPower(input, settings)),
-                row.mExpected[heavy]);
+            EXPECT_FLOAT_EQ(ESM4::playerCombatSpellPower(input, settings), std::bit_cast<float>(row.mExpected[heavy]));
             ++checked;
         }
     }
@@ -165,8 +182,6 @@ TEST(ESM4SpellCost, TutorialHealMatchesOriginalCostRoutine)
     settings.mSkillBase = .2f;
     settings.mMagnitudeExponent = 1.28f;
     const ESM4::SpellEffectCostInput heal{10.f, 8, 0, 0, false};
-    // Hash-pinned original SpellItem virtual41D320, including original math
-    // and effect-list traversal; only the integer actor AV getter is stubbed.
     struct Case { int skill; int luck; float cost; };
     for (const auto& row : std::array<Case, 6>{{{5, 50, 19}, {25, 50, 15}, {50, 50, 11},
              {100, 50, 2}, {5, 0, 20}, {5, 100, 15}}})

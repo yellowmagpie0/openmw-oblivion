@@ -111,7 +111,6 @@ TEST(ESM4CrimeRules, NativeSettingsRequireCorrectTypesAndNonnegativeFines)
 TEST(ESM4CrimeRules, JailSelectionPreservesNativeDrawSequenceAndActorValueRange)
 {
     struct Case { std::vector<std::uint32_t> draws; std::uint8_t expected; std::size_t consumed; };
-    // Independently executed original 00670808..00670849 instructions.
     for (const Case& sample : std::vector<Case>{{{12},12,1}, {{20},20,1}, {{21,9,3},12,3},
              {{0,0,0,9,9},18,5}, {{11,9},20,2}, {{11,1},12,2}, {{32767,9,9},16,2},
              {{10,1,1},12,3}, {{0,1,1,1,1,1,1,1,1,1,1,1,1},12,13}})

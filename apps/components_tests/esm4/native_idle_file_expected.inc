@@ -1,4 +1,3 @@
-// Original520220: every path independently checked for all256 ANAM bytes.
 {"", false},
 {".kf", true},
 {".KF", true},

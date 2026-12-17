@@ -27,7 +27,6 @@ TEST(ESM4CombatController, AdmissionUsesDirectedActorAndCommandCasterIdentity)
 
 TEST(ESM4CombatController, OnlyZeroIntegerSpeedReadsRootedReachAndDistance)
 {
-    // Original 616190: reach + binary32(reach*.25), equality included.
     constexpr float reach = 76.8f;
     const float above = std::bit_cast<float>(0x42c00001u);
     EXPECT_TRUE(ESM4::admitsCombatControllerTarget(owner, player, {}, 0, reach, 96));
@@ -144,7 +143,7 @@ TEST(ESM4CombatController, ScriptPriorityUsesNativeShellSortForEqualPriorityTarg
         entries.push_back({ESM::FormKey::dynamic("script-sort", i + 1), 200, static_cast<std::uint8_t>(i), -0.f, 1.25f});
     ESM4::CombatControllerTargets targets(entries);
     EXPECT_TRUE(targets.applyScriptPriority(entries[4].mTarget, *targets.nextScriptPriority()));
-    // Original506F00 gap4 moves target4 past0 without moving targets1..3.
+    // A gap of four lets the last entry pass the first without moving the intervening targets.
     constexpr std::array<unsigned, 10> order{4, 1, 2, 3, 0, 5, 6, 7, 8, 9};
     for (unsigned i = 0; i < order.size(); ++i)
     {
@@ -167,8 +166,7 @@ TEST(ESM4CombatController, CoordinateDistanceRetainsNativeFloatStores)
     const std::array<float, 3> origin{};
     EXPECT_EQ(ESM4::combatControllerDistance(origin, {3, 4, 12}), 13.f);
     EXPECT_EQ(std::bit_cast<unsigned>(ESM4::combatControllerDistance(origin, origin)), 0u);
-    // Original 4D7E30 rounds the squared sum to binary32 before sqrt.
-    // This sum exceeds FLT_MAX but rounds back to FLT_MAX, below overflow.
+    // The squared distance overflows even though the distance itself would fit.
     const auto nearLimit = ESM4::combatControllerDistance(origin,
         {std::bit_cast<float>(0x5f7fffffu), 0x1p52f, 0});
     EXPECT_EQ(std::bit_cast<unsigned>(nearLimit), 0x5f7fffffu);

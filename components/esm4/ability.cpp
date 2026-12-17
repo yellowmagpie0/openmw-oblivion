@@ -77,12 +77,10 @@ namespace ESM4
             throw std::invalid_argument("nonfinite native effect resistance");
         if (generalResistance >= FullPercent || effectResistance >= FullPercent)
             return 0.f;
-        const float general = static_cast<float>(double(generalResistance) / FullPercent);
-        const float specific = static_cast<float>(double(effectResistance) / FullPercent);
-        const float remaining = static_cast<float>(1. - double(general));
-        const float product = static_cast<float>(double(remaining) * specific);
-        const float combined = static_cast<float>(double(general) + product);
-        const float result = static_cast<float>(1. - double(combined));
+        const float general = generalResistance / FullPercent;
+        const float specific = effectResistance / FullPercent;
+        const float combined = general + (1.f - general) * specific;
+        const float result = 1.f - combined;
         if (!std::isfinite(result))
             throw std::invalid_argument("native effect resistance overflow");
         return result;
@@ -132,8 +130,7 @@ namespace ESM4
 
     LoadedEffectSetting mergeLoadedEffectSetting(LoadedEffectSetting previous, const EffectSettingData& authored)
     {
-        // Original editable flag tables B03418/B034C4, followed by the
-        // preserved static ActorValue branch and projectile-bit clearing.
+        // Preserve static flags when applying the editable flag tables.
         constexpr std::uint32_t editable = 0x0fe03c00;
         auto flags = (previous.mFlags & ~editable) | (authored.mFlags & editable);
         auto data = authored.mAssociatedData;
@@ -232,16 +229,14 @@ namespace ESM4
         if (factor <= 0.f)
             return std::nullopt;
         const float initialDuration = static_cast<float>(10. * double(casterPower));
-        const float duration = static_cast<float>(double(initialDuration) * factor);
+        const float duration = initialDuration * factor;
         if (!std::isfinite(duration))
             throw std::invalid_argument("native default paralysis duration overflow");
         DefaultCombatParalysisAdmission result;
         result.mIncoming.mDuration = duration;
         result.mIncoming.validate();
         result.mInsertion = prior.size();
-        // Same MGEF/name/school and NoMagnitude sentinel give a common prefix.
-        // Keep the verified decimal/string comparison, rather than sorting
-        // numerically by duration. The incoming key wins equality in416650.
+        // Compare durations as text. Equal keys favor the incoming effect.
         const auto key = passiveEffectComparisonKey(0x100, 3, {}, 1.f, duration);
         for (std::size_t i = 0; i < prior.size(); ++i)
         {

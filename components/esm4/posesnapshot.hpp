@@ -19,7 +19,7 @@ namespace ESM4
     };
     struct RuntimeMeleePoseSnapshot
     {
-        // Original destination sequence +54: requested sample / frequency.
+        // Requested sample time divided by playback frequency.
         float mDestinationFrame = 0;
         std::vector<RuntimeMeleePoseTrack> mTracks;
         void validate() const;

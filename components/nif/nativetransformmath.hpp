@@ -3,31 +3,22 @@
 
 #include "nativetransform.hpp"
 
-#include <bit>
-#include <cstdint>
+#include <limits>
 #include <cmath>
 
 namespace Nif::Detail
 {
-    // x87 single precision rounds each arithmetic instruction's significand,
-    // while retaining a wider exponent than a binary32 memory store. All
-    // intermediate exponents from the binary32 transform fields fit double.
     class NativeTransformMath
     {
         NativeTransformPrecision mPrecision;
 
         double round(double value) const noexcept
         {
-            if (mPrecision == NativeTransformPrecision::Double)
+            // Keep extreme products in double until they can be summed or cancelled.
+            if (mPrecision == NativeTransformPrecision::Double || std::abs(value) > std::numeric_limits<float>::max()
+                || std::abs(value) < std::numeric_limits<float>::min())
                 return value;
-            auto bits = std::bit_cast<std::uint64_t>(value);
-            if ((bits & 0x7ff0000000000000ull) == 0x7ff0000000000000ull)
-                return value;
-            constexpr std::uint64_t unit = 1ull << 29, half = unit >> 1, mask = unit - 1;
-            const auto discarded = bits & mask;
-            const bool increment = discarded > half || (discarded == half && (bits & unit));
-            bits = (bits & ~mask) + (increment ? unit : 0);
-            return std::bit_cast<double>(bits);
+            return static_cast<float>(value);
         }
 
     public:

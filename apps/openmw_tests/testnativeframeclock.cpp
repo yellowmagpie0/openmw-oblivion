@@ -9,8 +9,6 @@
 
 TEST(NativeFrameClock, ProcessTicksMatchOriginalConnectedTimerAndFrameAcrossWrapAndCaps)
 {
-    // Original full47D170 -> full889810, FPCW007F, stock fixed step.
-    // Retained native-timer-oracle-02/cases.json mode0, limit=false.
     struct Row { std::uint32_t tick, delta, frame, step, count, remaining; };
     constexpr std::array<Row, 10> rows{{
         {4294967280u, 981668463, 0, 0, 0, 981668463},
@@ -109,8 +107,6 @@ TEST(NativeFrameClock, ProcessSettingsRejectUnsupportedDurationsBeforeFirstFrame
 
 TEST(NativeFrameClock, SceneComplexityIsConsumedBeforeScriptResetAndLimitsOnlyTheFollowingFrame)
 {
-    // Original40D8B0 + full889810 and40DBB9 reset/callback slice:
-    // raw mode0, heavy delta, callbacks(None,1,None), then no setters.
     OMW::NativeFrameClock clock(0, .0167f, .05f, 0);
     MWMechanics::OblivionCombatService combat;
     const auto first = clock.advance(167, 1.f, false, combat.sceneIsComplex());

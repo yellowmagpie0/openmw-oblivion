@@ -3,7 +3,6 @@
 #include <components/nif/nativetransformmath.hpp>
 
 #include <algorithm>
-#include <bit>
 #include <cmath>
 #include <stdexcept>
 
@@ -48,17 +47,12 @@ namespace ESM4
             double milliseconds;
             if (timer.mOverrideMilliseconds != 0.f)
             {
-                const float sum = static_cast<float>(math.add(
-                    timer.mFractionalMilliseconds, timer.mOverrideMilliseconds));
-                if (!std::isfinite(sum) || double(sum) < -0x1p63 || double(sum) >= 0x1p63)
+                const float sum = timer.mFractionalMilliseconds + timer.mOverrideMilliseconds;
+                if (!std::isfinite(sum) || sum < -0x1p63f || sum >= 0x1p63f)
                     throw std::invalid_argument("unsupported native timer truncation");
-                const auto truncated = static_cast<std::int64_t>(sum);
-                const auto low = static_cast<std::uint32_t>(static_cast<std::uint64_t>(truncated));
-                // Original reloads the low word as signed, then adds2^32 under
-                // the selected x87 precision before subtracting it from sum.
-                const double unsignedLow = low <= 0x7fffffffu ? double(low)
-                    : math.add(std::bit_cast<std::int32_t>(low), 0x1p32);
-                updated.mFractionalMilliseconds = static_cast<float>(math.add(sum, -unsignedLow));
+                // The tick counter wraps, but the fractional remainder carries into the next frame.
+                const auto low = static_cast<std::uint32_t>(static_cast<std::int64_t>(sum));
+                updated.mFractionalMilliseconds = sum - static_cast<float>(low);
                 updated.mLastElapsed += low;
                 milliseconds = timer.mOverrideMilliseconds;
             }
@@ -70,10 +64,7 @@ namespace ESM4
                 milliseconds = interval;
                 updated.mLastElapsed = elapsed;
             }
-            // The original double constant contains the promoted binary32
-            // value0.001f. Preserve both explicit binary32 stores around scale.
-            updated.mDeltaSeconds = static_cast<float>(math.multiply(milliseconds, double(.001f)));
-            updated.mDeltaSeconds = static_cast<float>(math.multiply(updated.mDeltaSeconds, scale));
+            updated.mDeltaSeconds = static_cast<float>(milliseconds) * .001f * scale;
             if (!std::isfinite(updated.mDeltaSeconds))
                 throw std::invalid_argument("nonrepresentable native timer output");
         }
@@ -102,9 +93,7 @@ namespace ESM4
             || math.divide(settings.mMaximumFrame, settings.mFixedSubstep) >= 0x1p32)
             throw std::invalid_argument("Invalid or unsupported native physical frame input");
         auto updated = clock;
-        // Original stores the accumulated sum as binary32 before capping it.
-        // A finite-input sum can overflow that store; the cap still applies.
-        const float accumulated = static_cast<float>(math.add(delta, clock.mRemaining));
+        const float accumulated = delta + clock.mRemaining;
         const float frame = std::min(accumulated, settings.mMaximumFrame);
         PhysicalFrameResult result{delta, frame, 0.f, 0};
         if (frame <= 0.f)
@@ -112,7 +101,6 @@ namespace ESM4
         const std::uint32_t maximumSteps = limitSubsteps ? ESM4::LimitedPhysicalSubsteps : ESM4::MaxPhysicalSubsteps;
         if (rawMode == 10)
         {
-            // No intermediate float store in the original x87 smoothing path.
             updated.mSmoothed = static_cast<float>(math.add(clock.mSmoothed,
                 math.multiply(math.add(frame, -double(clock.mSmoothed)), settings.mSmoothing)));
             result.mSubstepSeconds = updated.mSmoothed;

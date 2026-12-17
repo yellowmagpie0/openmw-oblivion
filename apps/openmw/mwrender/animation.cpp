@@ -916,8 +916,7 @@ namespace MWRender
             result.mModelRootName.swap(palette.mModelRootName);
         }
         if (sequences.empty() || result.mFirstSequenceLoaded) return result;
-        // Native manager query471600 returns the first nonnull sequence's root,
-        // even when that root is null. It does not search subsequent sequences.
+        // Use the first available match in manager order.
         const auto& authoredName = sequences.front().mAccumRootName;
         const auto& name = authoredName.empty() ? result.mModelRootName : authoredName;
         const auto found = result.mRecords.find(name);

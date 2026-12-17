@@ -1,4 +1,4 @@
-// Original484F80, live controlword007F; corpus SHA256 ac1bbc00c6507215c10452a31760c369ad10a22382a9cb02f9fafdb39a6ca371.
+// Corpus SHA256 ac1bbc00c6507215c10452a31760c369ad10a22382a9cb02f9fafdb39a6ca371.
 {0, 5.75f, 49.75f, 40.75f, 50.5f, 0.0f, -3, 0xc00276acu},
 {0, 5.75f, 49.75f, 40.75f, 50.5f, 0.0f, 0, 0x3f762550u},
 {0, 5.75f, 49.75f, 40.75f, 50.5f, 0.0f, 7, 0x40fec4aau},

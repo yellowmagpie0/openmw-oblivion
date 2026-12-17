@@ -59,7 +59,7 @@ namespace Oblivion
                     settings.push_back(store.get<ESM4::GameSetting>().search(setting.mId));
             const float full = static_cast<float>(native->mData.health);
             const float condition = ptr.getCellRef().getItemCondition(full);
-            const float ratio = full == 0.f ? 0.f : static_cast<float>(double(condition) / full);
+            const float ratio = full == 0.f ? 0.f : condition / full;
             const float luck = actor.getClass().getCreatureStats(actor).getAttribute(ESM::Attribute::Luck).getModified();
             return ESM4::armorRating({native->mData.armor, integer(armorSkill), integer(luck), ratio},
                 ESM4::buildArmorRatingSettings(settings), ESM4::buildPhysicalCombatSettings(settings));

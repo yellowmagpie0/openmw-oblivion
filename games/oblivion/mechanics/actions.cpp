@@ -1193,8 +1193,7 @@ namespace MWMechanics
         const auto release = [&](auto& view, bool first) {
             auto current = residentHeldBlock(view);
             if (current == view.mHeldBlocks.end()) return;
-            // Original470FC0 resets the peer's NI4 source and NI5 destination
-            // to the same NI3 span. Retain the frozen pose through that fade.
+            // Hold the frozen pose through the fade.
             const auto& source = sourceFor(current->mAnimationGroup, first);
             if (duration == 0 || (player && firstPersonActive && !first))
             {
@@ -1417,7 +1416,7 @@ namespace MWMechanics
                                           const OblivionMeleeSequenceMetadata& source, float viewClock,
                                           std::optional<float> destination = std::nullopt) {
             if (!retirement.mStartClock) retirement.mStartClock = viewClock;
-            const float end = static_cast<float>(double(*retirement.mStartClock) + retirement.mDuration);
+            const float end = *retirement.mStartClock + retirement.mDuration;
             if (!std::isfinite(end)) throw std::invalid_argument("overflowing native melee retirement clock");
             if (viewClock >= end) return false;
             // State3 retains its absolute retirement start/end rather than
@@ -1514,8 +1513,7 @@ namespace MWMechanics
                         retire = ESM4::advanceReactionSlot(true, *timing->mOffset, viewClock, {0, end}).mRetire;
                     }
                 }
-                // Original4733A0 clears slot3 immediately at End, then the
-                // manager advances its detached state3 layer in this frame.
+                // Release the action slot at End so the next action can start.
                 if (retire || retirement)
                 {
                     if (!retirement && source.mRetirementDuration > 0)
@@ -2316,9 +2314,6 @@ namespace MWMechanics
                     || receiving->mProcess == ESM4::ActorValueProcess::Active)
                 && !(playerGodMode && receiving->mOwner == ESM4::ActorValueOwner::Player))
             {
-                // ValueModifier6A81F0 rejects native states1/2/6 before matching.
-                // NPC/Creature Low casters cannot select the temporary spell.
-                // Player's native selected item is independent of its process.
                 std::vector<ESM4::CombatParalysisState> prior;
                 prior.reserve(receiving->mMeleeParalysis.size());
                 for (const auto& effect : receiving->mMeleeParalysis)
@@ -2328,8 +2323,7 @@ namespace MWMechanics
                     prior.push_back(effect.mState);
                 }
                 const auto resistance = [&](std::uint8_t av) {
-                    // Original Player self-Spell admission6A2899 bypasses the
-                    // target resistance query; NPC self-casts do not.
+                    // Player self-casts bypass target resistance. NPC self-casts still check it.
                     return receiving->mOwner == ESM4::ActorValueOwner::Player ? 0.f
                         : nonPlayerFloat(*receiving, av, findActorBase(receiving->mBase));
                 };
@@ -2770,10 +2764,7 @@ namespace MWMechanics
                 && (!previous || !previous->mReaction
                     || previous->mReaction->mKind != ESM4::MeleeReactionKind::Stagger))
             {
-                // Original5F4FD0 selects native slot0 and publishes action8.
-                // It does not deactivate the ordinary/BlockHit/Recoil slot3.
-                // The consumed logical action and the retained visual protocol
-                // therefore have distinct ownership after this publication.
+                // Stagger changes the action without retiring the previous visual sequence.
                 const auto fresh = [&](const ESM4::RuntimeMeleeReaction& reaction,
                                        const ESM4::RuntimeRetiringMeleeSequence* detached,
                                        const std::optional<OblivionMeleeSlot0Source>& source, float clock) {
@@ -2956,10 +2947,7 @@ namespace MWMechanics
                 && !timing.mEasing && timing.mEaseEnd == 0 && !outgoing
                 && std::none_of(previous->mRetiringSequences.begin(), previous->mRetiringSequences.end(),
                     [&](const auto& sequence) { return sequence.mAnimationGroup == request->mAnimationGroup; });
-            // Native474530 crossfades a distinct channel3 resource from an
-            // active BlockHit/Recoil just as it does from an attack. Keep the
-            // old resource's clock and causal identity in the detached layer.
-            // State2/3/5 sources and Stagger's separate channel remain guarded.
+            // Crossfade only when the new sequence uses a different resource.
             const bool reactionCrossfade = previous && previous->mReaction && !previous->mStrike
                 && outgoing && request->mKind != ESM4::MeleeReactionKind::Stagger
                 && previous->mReaction->mKind != ESM4::MeleeReactionKind::Stagger
@@ -2988,8 +2976,7 @@ namespace MWMechanics
                 || mBowStates.contains(values.mActor))
                 throw std::invalid_argument("invalid or unsupported native contact reaction start");
             auto candidate = previous ? *previous : ESM4::RuntimeMeleeState{};
-            // Original474530 deactivates and restarts the same resident clamp
-            // target. Replacing its ownership below retains no outgoing copy.
+            // Reusing the resident resource restarts it in place.
             if (outgoing)
             {
                 outgoing->validate();
@@ -3514,7 +3501,7 @@ namespace MWMechanics
             {
                 held.mSequenceTiming.mEaseStart = held.mRetirement->mStartClock;
                 held.mSequenceTiming.mEaseEnd = held.mRetirement->mStartClock
-                    ? static_cast<float>(double(*held.mRetirement->mStartClock) + held.mRetirement->mDuration)
+                    ? *held.mRetirement->mStartClock + held.mRetirement->mDuration
                     : held.mRetirement->mDuration;
             }
             // Cache reuse keeps lastInput/weighted/output. A clock reset is

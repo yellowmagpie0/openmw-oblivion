@@ -154,7 +154,6 @@ TEST(ESM4AIConditions, DiagnosticStatusesPropagateOnlyThroughVisitedOrGroups)
 
 TEST(ESM4AIConditions, NativeComparisonUsesFloatStoresAndOriginalUnorderedBranches)
 {
-    // Original56AC50/56A3B0, comparison-corpus.json, both x87 words.
     EXPECT_TRUE(ESM4::nativeConditionComparison(16777217., 16777216.f, 0));
     EXPECT_TRUE(ESM4::nativeConditionComparison(1. + 0x1p-25, 1, 0));
     EXPECT_TRUE(ESM4::nativeConditionComparison(-0., 0, 0));
@@ -334,8 +333,6 @@ TEST(ESM4AIConditions, NativePublicProcedureMappingRejectsUnprovedOrInvalidProgr
 
 TEST(ESM4AIConditions, SelectedTravelPackageProvesWaitingWithoutInventingProcedureCursor)
 {
-    // Original5672A0 + full waiting callback: both actual array0 positions
-    // agree, while their public procedures0/17 differ. Flags remain meaningful.
     for (const std::uint32_t flags : {0u, 0x1000u, 0x10000u, 0xffffffffu})
     {
         const auto travel = ESM4::nativeAuthoredPackageQueryView(6, flags);

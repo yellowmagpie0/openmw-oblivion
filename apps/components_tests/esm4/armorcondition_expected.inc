@@ -1,4 +1,3 @@
-// Frozen original5F3870 body armor writes; see M15 native provenance.
     {1, 0.125f, false, -1.f, false, false, 0x00000000u, true},
     {1, 0.125f, false, -1.f, false, true, 0x3f800000u, false},
     {1, 0.125f, false, -1.f, true, false, 0x00000000u, true},

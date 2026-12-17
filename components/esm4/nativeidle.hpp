@@ -18,14 +18,9 @@ namespace ESM4
     inline constexpr std::size_t IdlePathCapacity = 260; // Includes terminating NUL.
     struct IdleAnimation;
 
-    // Original 521370 and 520220 consume C strings. These rules preserve
-    // separators and operate on the supported ASCII paths shorter than 260
-    // bytes, before the first NUL. They do not normalize a VFS path.
+    // Ignore bytes after the first NUL when comparing names.
     std::string nativeIdleModelKey(std::string_view model);
     bool nativeIdleHasFile(std::string_view model);
-    // Actual474C50 formatter and43E680 cache lookup: prefix Meshes\ and
-    // fold ASCII case, preserving separators and dot segments. This key is
-    // independent of the backend's normalized KF path or content hash.
     std::string nativeIdleResourceKey(std::string_view model);
 
     struct NativeIdleNode
@@ -89,12 +84,7 @@ namespace ESM4
     public:
         NativeIdleSelector(std::vector<NativeIdleNode> nodes, std::span<const NativeIdleModelBank> banks);
 
-        // Original 521450/5206B0: match the actor's raw model bank, prune
-        // Deleted/false parents, prefer matching descendants, then consider
-        // the parent's optional/file fallback. An optional no-file result
-        // stops later roots but the outer file postcheck returns null.
-        // The condition adapter supplies native boolean results; this class
-        // does not interpret CTDA, select a playback slot or start animation.
+        // Prefer matching descendants before falling back to the parent's file.
         const IdleAnimation* select(std::string_view actorModel,
             const std::function<bool(const IdleAnimation&)>& matches) const;
     };

@@ -8,10 +8,7 @@
 
 namespace NifBullet
 {
-    // Original 1.2.0416 initializer 008a83c0 and predicate 008a7f70.
-    // Callers own the mask state: later native mask changes and actor system
-    // group allocation are separate from this predicate. Layers 32..63 are
-    // outside the verified table domain and are rejected before any lookup.
+    // The caller owns the mutable collision masks.
     struct RagdollCollisionFilter
     {
         std::array<std::uint32_t, 32> mLayerMasks;
@@ -68,8 +65,7 @@ namespace NifBullet
         },
     };
 
-    // Full original allocator 00531d80. Allocation/reuse ownership belongs to
-    // the caller; this operation does not reserve a unique live group.
+    // The caller manages group reuse.
     inline constexpr std::uint16_t FirstRagdollSystemGroup = 10;
 
     inline std::uint16_t nextRagdollSystemGroup(std::uint16_t previous)

@@ -190,9 +190,6 @@ TEST(ESM4NativeIdleRequest, DestructionDetachesSharedCacheAndUsesProcessSequence
 
 TEST(ESM4NativeIdleRequest, ColdReplacementCancelsOutgoingThirdWithoutCancellingRetainedRequests)
 {
-    // Original pending-request03: four 475300/474C50 cold requests, then
-    // 472ED0/4729F0 cancellation and 4352B0/477C40 delivery. No NI is created
-    // by resource readiness, including delivery to the D4/D8 retired requests.
     ESM4::NativeIdleRequestSlots slots;
     for (std::uint64_t id = 1; id <= 4; ++id)
     {
@@ -235,8 +232,6 @@ TEST(ESM4NativeIdleRequest, ColdReplacementCancelsOutgoingThirdWithoutCancelling
 
 TEST(ESM4NativeIdleRequest, LoaderCancellationRequiresPendingStatusAndAbsentInfo)
 {
-    // Native policy1 has a nonzero request flag: present info takes the release
-    // branch before the status0 cancellation branch at 472B47.
     for (std::uint32_t status : {0u, 1u, 2u, 3u})
         for (std::uint64_t resource : {0u, 100u})
         {

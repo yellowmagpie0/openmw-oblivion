@@ -93,7 +93,7 @@ namespace ESM4
             throw std::invalid_argument("invalid prepared native World scene frame");
         if (input.mFrameSeconds == 0.f)
             return std::nullopt;
-        const float inverseFrame = float(1.0 / double(input.mFrameSeconds));
+        const float inverseFrame = 1.f / input.mFrameSeconds;
         if (!std::isfinite(inverseFrame))
             throw std::invalid_argument("native World scene inverse frame overflow");
         finite(input.mLocalCenter);
@@ -125,9 +125,6 @@ namespace ESM4
             const float delta = desired - input.mEndCenter[i];
             result.mLinear[i] = inverseFrame * delta;
         }
-        // Original8A2B40: desired * conjugate(current), including its paired
-        // SSE dot reduction for the fourth lane. Do not replace with library
-        // quaternion multiplication or a differently grouped scalar sum.
         const auto& current = input.mCurrentRotation;
         std::array<float, 4> relative;
         for (std::size_t i = 0; i < 3; ++i)
@@ -152,7 +149,7 @@ namespace ESM4
             const float ax = relative[0] * relative[0], ay = relative[1] * relative[1];
             const float az = relative[2] * relative[2], axy = ay + ax;
             const float factor = reciprocalRoot(az + axy);
-            const float speed = float(double(angle) * double(inverseFrame));
+            const float speed = angle * inverseFrame;
             for (std::size_t i = 0; i < 4; ++i)
             {
                 float axis = relative[i] * factor;

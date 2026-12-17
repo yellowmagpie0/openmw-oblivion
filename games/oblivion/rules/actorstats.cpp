@@ -15,7 +15,7 @@ namespace ESM4
     {
         if (!std::isfinite(current) || !std::isfinite(delta))
             throw std::invalid_argument("nonfinite native actor-value modifier");
-        const float result = static_cast<float>(double(current) + double(delta));
+        const float result = current + delta;
         if (!std::isfinite(result))
             throw std::invalid_argument("native actor-value modifier overflow");
         return !allowPositive && result > 0.f ? 0.f : result;
@@ -193,9 +193,9 @@ namespace ESM4
         float factor = 1;
         if (gained < settings.mLowLevelMaximum)
         {
-            const float ratio = static_cast<float>(double(gained) / settings.mLowLevelMaximum);
+            const float ratio = static_cast<float>(gained) / settings.mLowLevelMaximum;
             const float scaled = static_cast<float>(double(ratio) * (1.0 - settings.mLowLevelHealthMultiplier));
-            factor = static_cast<float>(double(settings.mLowLevelHealthMultiplier) + scaled);
+            factor = settings.mLowLevelHealthMultiplier + scaled;
         }
         const auto health = checkedInteger(double(subtotal) * factor, std::numeric_limits<std::int32_t>::max());
         const auto magicka = checkedInteger(double(input.mIntelligence) * settings.mMagickaMultiplier

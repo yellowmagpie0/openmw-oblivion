@@ -1,6 +1,3 @@
-// Original711440 outputs captured before production implementation.
-// S5/native-broken-drop-placement-oracle-03; 228 matrices, both x87 controls.
-// Probe SHA256 70e3b950cf42087e9935a1a3f02114a4610bbd71de863a28e3f75991c2eb49f2
 struct NativeDropRotationCase
 {
     std::array<std::uint32_t, 9> mMatrix;

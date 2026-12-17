@@ -11,8 +11,7 @@ namespace Resource { class ResourceSystem; class SceneManager; }
 
 namespace MWRender
 {
-    // Original47B090 removes geometry named UpperBody* from first-person
-    // instances. Bone nodes and other geometry, including Arms, remain.
+    // Hide upper-body geometry from the first-person camera.
     std::size_t filterOblivionBodyParts(osg::Node& instance, bool firstPerson);
 
     // Exact native-string search, independent of the folded animation map.
@@ -22,8 +21,6 @@ namespace MWRender
     // instantiated from the original NIF root, preserving its authored pose.
     osg::ref_ptr<osg::Node> findOblivionModelRoot(const Nif::FileView& file, osg::Node& instance);
 
-    // Original479140: exact Prn extra, optional object before model root.
-    // A present extra of the wrong type does not fall back to the model.
     std::string oblivionRigidAttachmentParent(const Nif::FileView& file,
         std::string_view templateHash, const Nif::NiObjectNET* overrideObject = nullptr);
 

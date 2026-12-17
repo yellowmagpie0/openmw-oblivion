@@ -15,28 +15,24 @@
 
 namespace ESM4
 {
-    // Original530830 rejects these entries before visiting any condition.
+    // Skip ineligible entries before evaluating their conditions.
     inline bool dialogueInfoHistoryEligible(const DialogInfo& info, bool hasQuest, bool hasSpoken)
     {
         return !(info.mFlags & 0x20) && hasQuest && (!(info.mInfoFlags & INFO_SayOnce) || !hasSpoken);
     }
 
-    // Response6B7C30 suppresses the result callback for RunImmediately. The
-    // direct531470 core has no such flag gate; keep these phases distinct.
+    // RunImmediately suppresses the result callback.
     inline bool dialogueResponseRunsResult(std::uint16_t flags, bool actorPresent)
     {
         return !(flags & INFO_RunImmediately) && actorPresent;
     }
 
-    // Read this AFTER the result VM. Neither a missing script nor a failed VM
-    // suppresses history, but InfoRefusal does (original531470).
+    // Read the updated value after the result script runs.
     inline bool dialogueResultMarksSpoken(std::uint16_t flags)
     {
         return !(flags & INFO_InfoRefusal);
     }
 
-    // Original530830 starts with quest eligibility and appends INFO predicates
-    // to the same list traversal. A final quest OR flag joins the first INFO.
     inline std::vector<PackageCondition> dialogueInfoConditions(const Quest& quest, const DialogInfo& info)
     {
         auto conditions = quest.mDialogueConditions;
@@ -44,11 +40,6 @@ namespace ESM4
         return conditions;
     }
 
-    // Original52F010, after topic/quest/link/history admission. Conditions are
-    // lazy: a matching RandomEnd or nonrandom entry ends traversal. Candidate
-    // insertion446CB0 prepends; modulo selection therefore reverses acceptance
-    // order. The owner supplies either a staged or an immediately consumed raw
-    // CRT draw. Missing voice files do not change the selected INFO or draw.
     template <class Accept, class Draw>
     const DialogInfo* selectDialogueInfo(std::span<const DialogInfo* const> infos,
         Accept&& accept, Draw&& draw)

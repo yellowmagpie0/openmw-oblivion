@@ -13,21 +13,13 @@ namespace Nif
 
 namespace ESM4
 {
-    // Fresh dropped-reference scale from the source item's ExtraScale. Absence
-    // selects the constructor's 1, independently of the actor/attachment scale.
-    // Original reference setter 4DB520 formats two decimal places, parses binary32, then
-    // clamps to [0.01, 10]. Nonfinite extras reject. No caller state changes.
+    // Missing item scale uses the default for a fresh drop.
     float droppedReferenceScale(std::optional<float> sourceExtraScale);
 
-    // Script command 5093B0 clamps to [0.5, 2] before invoking 4DB520.
-    // This narrower command limit does not apply to fresh dropped items.
-    // Nonfinite command inputs reject without changing caller state.
+    // Scripted scale changes have a narrower range than newly dropped items.
     float scriptReferenceScale(float requestedScale);
 
-    // Original48B080 default when DropItem supplies no position/rotation:
-    // actor position + Euler-rotated(0,50,30), and unchanged actor angles.
-    // Neither actor scale nor a carried-node pose participates. Nonfinite or
-    // unsupported FSINCOS angles reject; live007F arithmetic is the default.
+    // Use this pose when DropItem omits position and rotation.
     std::optional<ESM::Position> defaultDroppedItemPlacement(const ESM::Position& actor,
         Nif::NativeTransformPrecision precision = Nif::NativeTransformPrecision::Single) noexcept;
 
@@ -47,11 +39,6 @@ namespace ESM4
         const std::array<float, 9>& rotation, const std::array<float, 3>& translation);
     DroppedItemPlacement droppedItemPlacement(const Nif::NiTransform& worldTransform);
 
-    // Live physics scene -> stored reference pose (4E2160 / 711300).
-    // This uses a different Euler order from fresh carried-node drop arguments.
-    // Inputs are the nine original NiMatrix3 elements and world translation;
-    // separate reference/model scale is excluded. A pole still supplies valid
-    // angles even when mUniqueRotation is false. Nonfinite inputs reject.
     DroppedItemPlacement physicalDroppedItemPlacement(
         const std::array<float, 9>& rotation, const std::array<float, 3>& translation);
 }

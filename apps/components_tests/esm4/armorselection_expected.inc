@@ -1,4 +1,3 @@
-// Original 5E5A00 + 47DF80/9859DD oracle; see M15 native provenance.
     {0, 0, 0u, -1, 548247209u, 7},
     {0, 0, 1u, -1, 752224798u, 7},
     {0, 0, 5540u, -1, 1007691421u, 7},

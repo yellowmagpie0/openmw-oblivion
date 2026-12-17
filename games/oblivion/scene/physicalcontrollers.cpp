@@ -419,8 +419,7 @@ namespace MWPhysics
         std::vector<NifBullet::RagdollNativeWorldSceneRequest> prepared(requests.begin(), requests.end());
         for (auto& request : prepared)
         {
-            // Retained ownership alone no longer proves the body's World link.
-            // The RAII wrapper binding resolves+2B0 only for registered bodies.
+            // A retained body may already have been unregistered.
             request.mInput.mHasWorld = owner.isPublished()
                 && std::find(registered.mBodies.begin(), registered.mBodies.end(), request.mRecord)
                     != registered.mBodies.end();

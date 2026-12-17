@@ -1,4 +1,3 @@
-// Original 1.2.0416 PC24 results, grouped by independent probe input axes.
 constexpr std::array<std::array<std::int32_t, 2>, 6> sFatigue2{{
     {0, 0},
     {50, 100},

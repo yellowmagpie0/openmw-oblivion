@@ -34,10 +34,6 @@ namespace ESM4
         Nif::NiTransform mRotation;
     };
 
-    // Original660130 in the observed live007F arithmetic context. Group words
-    // come from ActorAnimData slots1/3. Process state3 suppresses the temporary
-    // follow1 override. Position/pivot, model scale and caller admission remain
-    // renderer-owned. Invalid/nonfinite inputs or unrepresentable results reject.
     std::optional<FirstPersonRootRotation> updateFirstPersonRootRotation(
         const FirstPersonRootInput& input, const FirstPersonViewSettings& settings = {}) noexcept;
 }

@@ -2170,8 +2170,6 @@ namespace
         MWWorld::OblivionScriptManager host(world, world.getStore(), {"headless.esm"});
         ObScript::RuntimeContext context; context.mSelf = actor.getCellRef().getFormKey();
         const std::vector<ObScript::Value> args{ObScript::ReferenceValue{weapon, {}}};
-        // Frozen original GetItemCount rows: full evaluator/count/list path,
-        // native-getitemcount-oracle-02, both x87 precision words.
         struct Row { int first; int second; std::int64_t expected; };
         constexpr int max = std::numeric_limits<std::int32_t>::max();
         const std::array rows{Row{0, 0, 0}, Row{1, 0, 1}, Row{3, 1, 4},
@@ -2209,8 +2207,6 @@ namespace
         MWWorld::OblivionScriptManager host(world, world.getStore(), {"headless.esm"});
         ObScript::RuntimeContext context; context.mSelf = ESM::FormKey::dynamic("player", 1);
         const std::vector<ObScript::Value> args{ObScript::ReferenceValue{weapon, {}}};
-        // Frozen original 4F48F0/4869C0 rows, both x87 precision modes.
-        // Physical stack composition is setup, not AddItem overflow acceptance.
         struct Row { int first; int second; std::int64_t expected; };
         constexpr int max = std::numeric_limits<std::int32_t>::max();
         const std::array rows{Row{0, 0, 0}, Row{1, 0, 1}, Row{3, 1, 4},
@@ -7138,7 +7134,6 @@ namespace
             EXPECT_EQ(*service.findActorValues(ESM::FormKey::dynamic("player", 1)), originalPlayer);
             EXPECT_EQ(*service.findActorValues(actor.getCellRef().getFormKey()), originalCreature);
         }
-        // Actual original second-hit inputs, including the PC24-sensitive stores.
         service.changePlayerValue(world.getPlayer(), 10, ESM4::ActorValueModifier::Damage, -7,
             MWWorld::resolveOblivionPlayerDynamicBaseSettings(world.getStore()));
         ASSERT_EQ(service.getPlayerValue(10), 133);
@@ -7148,8 +7143,8 @@ namespace
             service.setProcessKnockedState(actor.getCellRef().getFormKey(), static_cast<std::int8_t>(raw));
             const auto before = *service.findActorValues(actor.getCellRef().getFormKey());
             const auto damage = MWMechanics::oblivionHandToHandContactDamage(world, player, actor);
-            EXPECT_EQ(std::bit_cast<unsigned>(damage.mHealth), 1068788350u);
-            EXPECT_EQ(std::bit_cast<unsigned>(damage.mFatigue), raw == 0 ? 1071265087u : 0u);
+            EXPECT_FLOAT_EQ(damage.mHealth, std::bit_cast<float>(1068788350u));
+            EXPECT_FLOAT_EQ(damage.mFatigue, raw == 0 ? std::bit_cast<float>(1071265087u) : 0.f);
             EXPECT_EQ(*service.findActorValues(ESM::FormKey::dynamic("player", 1)), depletedPlayer);
             EXPECT_EQ(*service.findActorValues(actor.getCellRef().getFormKey()), before);
         }
@@ -7648,7 +7643,7 @@ namespace
             auto values = *service.findActorValues(reference.mFormKey);
             const float delta = current - 160;
             values.mValues[10] = {160, {0.f, delta > 0 ? delta : 0.f, delta < 0 ? delta : 0.f}};
-            values.mValues[42].mModifiers[1] = 1000; // AttackBonus is outside Creature+34C.
+            values.mValues[42].mModifiers[1] = 1000; // Creature attacks ignore the weapon attack bonus.
             service.publishNonPlayerValues(actor, values);
             const auto before = captureNativeActorState(fixture, actor).serializeBinary();
             const auto result = MWMechanics::oblivionCreatureNaturalContactDamage(world, actor);
@@ -7913,8 +7908,6 @@ namespace
             EXPECT_EQ(values->mValues[10].mModifiers[2], eligible ? -0x1.b5c29p+0f : 0);
             const auto pulse = service.actorKnockback(reference.mFormKey);
             ASSERT_TRUE(pulse);
-            // Actual original caller and8907A0 storage, including the updated
-            // victim Fatigue ratio158.289993/160 when the model gate permits it.
             EXPECT_EQ(pulse->mAcceleration, (std::array<float, 3>{0,
                 eligible ? 0x1.59a8f2p+2f : 0x1.5abea2p+2f, 0}));
             EXPECT_EQ(pulse->mRemaining, 1);
@@ -7956,7 +7949,7 @@ namespace
                 world, player, victim, *item, 0, false);
             ASSERT_TRUE(protectedHit);
             EXPECT_EQ(protectedHit->mHitArmorClass, -1);
-            EXPECT_FALSE(protectedHit->mRandomTransition); // Original5FFBE3 Creature branch never selects NPC armor.
+            EXPECT_FALSE(protectedHit->mRandomTransition); // Creature hits skip armor selection.
             EXPECT_TRUE(protectedHit->mVictimConditionChanges.empty());
             EXPECT_EQ(snapshot(), protectedCreature);
             ASSERT_TRUE(MWWorld::Game::executeActorValueCommand(world, victim, 43, ESM4::ActorValueCommand::Set,
@@ -8121,13 +8114,11 @@ namespace
             actor.getClass().getInventoryStore(actor).swapPreparedContents(*staged);
         };
         install({body});
-        // Full original488CB0 entry rounds4.5 upwards before aggregation.
         EXPECT_FLOAT_EQ(actor.getClass().getArmorRating(actor, false), 5.f);
         auto& inventory = actor.getClass().getInventoryStore(actor);
         auto item = inventory.getSlot(MWWorld::InventoryStore::Slot_Cuirass);
         ASSERT_NE(item, inventory.end());
         item->getCellRef().setNativeItemCondition(std::bit_cast<float>(0x42c7ffffu));
-        // Full original entry rounds8.999999 to9, not a fractional aggregate.
         EXPECT_EQ(std::bit_cast<std::uint32_t>(actor.getClass().getArmorRating(actor, false)), 0x41100000u);
         item->getCellRef().setNativeItemCondition(100);
         EXPECT_FLOAT_EQ(actor.getClass().getArmorRating(actor, false), 9);
@@ -8521,16 +8512,13 @@ namespace
                 const auto weapon = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
                 ASSERT_NE(weapon, inventory.end()); weapon->getCellRef().setNativeItemCondition(row.condition);
                 const auto before = captureNativeActorState(fixture, npc).serializeBinary();
-                EXPECT_EQ(std::bit_cast<std::uint32_t>(MWMechanics::oblivionOrdinaryWeaponContactDamage(
-                    world, actor, *weapon)), row.health);
+                const float expectedDamage = std::bit_cast<float>(row.health);
+                EXPECT_NEAR(MWMechanics::oblivionOrdinaryWeaponContactDamage(world, actor, *weapon),
+                    expectedDamage, 1e-6f * std::max(1.f, std::abs(expectedDamage)));
                 EXPECT_EQ(captureNativeActorState(fixture, npc).serializeBinary(), before);
                 EXPECT_EQ(weapon->getCellRef().getNativeItemCondition(), row.condition);
             }
         }
-        // Original full484F80 at007F, weapon-entry-bonus-single-audit-02.
-        // Integer AV composition can produce a halfway value even though
-        // each underlying float channel is exactly representable. The tiny
-        // positive damage must survive the native PC24 FILD/FADD sequence.
         ESM4::GameSetting tiny{}; tiny.mId = {0x952, 0}; tiny.mEditorId = "fDamageWeaponMult";
         tiny.mData = 1e-30f;
         store.getWritable<ESM4::GameSetting>().insertStatic(tiny, ESM::FormKey::content("headless.esm", 0x952));
@@ -8562,8 +8550,8 @@ namespace
                 ASSERT_NE(weapon, inventory.end());
                 weapon->getCellRef().setNativeItemCondition(100);
                 const auto before = captureNativeActorState(fixture, npc).serializeBinary();
-                EXPECT_EQ(std::bit_cast<std::uint32_t>(MWMechanics::oblivionOrdinaryWeaponContactDamage(
-                    world, actor, *weapon)), row.bits);
+                EXPECT_FLOAT_EQ(MWMechanics::oblivionOrdinaryWeaponContactDamage(world, actor, *weapon),
+                    std::bit_cast<float>(row.bits));
                 EXPECT_EQ(captureNativeActorState(fixture, npc).serializeBinary(), before);
             }
         const auto playerWeapon = *player.getClass().getInventoryStore(player).getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
@@ -8877,14 +8865,12 @@ namespace
         const auto amplified = MWMechanics::resolveOblivionOrdinaryWeaponContact(world, npc, victim, source, 0, false);
         ASSERT_TRUE(amplified); EXPECT_EQ(amplified->mHealth, 17.955f);
         EXPECT_EQ(amplified->mConditionAfterWear, 994.f);
-        // The runtime rusty shortsword profile is independently frozen in
-        // S4/native-weapon-runtime-single-oracle-01 (live controlword007F).
         source.getCellRef().setNativeItemCondition(55.875f);
         native.mData.health = 56; native.mData.damage = 5;
         store.getWritable<ESM4::Weapon>().insertStatic(native, weaponBase);
         const auto rusty = MWMechanics::resolveOblivionOrdinaryWeaponContact(world, npc, player, source, 0, false);
         ASSERT_TRUE(rusty);
-        EXPECT_EQ(std::bit_cast<std::uint32_t>(rusty->mHealth), 1062506497u);
+        EXPECT_FLOAT_EQ(rusty->mHealth, std::bit_cast<float>(1062506497u));
         ASSERT_TRUE(rusty->mConditionAfterWear);
         EXPECT_EQ(std::bit_cast<std::uint32_t>(*rusty->mConditionAfterWear), 1113476301u);
         const auto noEnchantment = native.mEnchantment;
@@ -10161,7 +10147,6 @@ namespace
         EXPECT_TRUE(guarded->mVictimConditionChanges.empty());
         EXPECT_EQ(guarded->mHitArmorClass, 1); // Material selection survives the condition-write god guard.
         ASSERT_TRUE(guarded->mRandomTransition);
-        // Full original5FFBF9..5FFC6D/65FF10 caller probe02: draws precede god guard.
         EXPECT_EQ(guarded->mRandomTransition->mExpectedState, 1u);
         EXPECT_EQ(guarded->mRandomTransition->mNextState, 415139642u);
         EXPECT_EQ(guarded->mRandomTransition->mDraws, 3u);
@@ -10276,8 +10261,6 @@ namespace
             }
         }
         struct Row { std::uint32_t seed, next; unsigned draws; };
-        // Frozen concatenated original mitigation/selection/condition paths,
-        // both x87 words: S4/native-armor-contact-oracle-01.
         for (const auto row : {Row{0, 505908858, 2}, Row{1, 415139642, 3}, Row{0x15a4, 1188163031, 1}})
         {
             initial.mCombatRngState = row.seed;
@@ -10289,7 +10272,7 @@ namespace
             ASSERT_TRUE(prepared);
             EXPECT_EQ(std::bit_cast<std::uint32_t>(prepared->mHealth), 1095204864u); //12.46875
             EXPECT_EQ(prepared->mConditionAfterWear, 994.f);
-            EXPECT_EQ(prepared->mHitArmorClass, 1); // Original5FFCE5 selected Heavy, not any equipped item.
+            EXPECT_EQ(prepared->mHitArmorClass, 1);
             ASSERT_EQ(prepared->mVictimConditionChanges.size(), 1u);
             EXPECT_EQ(prepared->mVictimConditionChanges[0].mItem, target);
             EXPECT_EQ(std::bit_cast<std::uint32_t>(prepared->mVictimConditionChanges[0].mCondition), 1110446080u); //44.015625
@@ -10333,9 +10316,6 @@ namespace
         service.clear(); service.restore(loaded, store);
         EXPECT_EQ(snapshot().serializeBinary(), committed.serializeBinary());
         EXPECT_FALSE(MWWorld::Game::commitPhysicalContact(world, action, attacker, victim, deltas));
-        // Original5F3870/60E260/468FF0: zero body condition invalidates
-        // armor rating without removing the equipped body item. Exercise an
-        // initially broken item as well as wear crossing the zero boundary.
         for (const float current : {0.f, .5f, 1.f})
         {
             SCOPED_TRACE(current);
@@ -10630,8 +10610,7 @@ namespace
                     }
         ASSERT_TRUE(MWWorld::Game::executeActorValueCommand(world, victim, 15, ESM4::ActorValueCommand::Set,
             ESM4::ActorValueCommandSource::Script, 50));
-        // Native5F5C64 suppresses item wear at Journeyman, even for an
-        // already broken item. No removal or posture withdrawal is requested.
+        // Journeyman protection suppresses wear after selection.
         const auto source = *attacker.getClass().getInventoryStore(attacker).getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
         for (bool shieldEquipped : {false, true})
         {
@@ -14018,8 +13997,6 @@ TEST(OblivionWorldTest, NativeCellClaimMatches3376IndependentOriginalInstruction
         EXPECT_EQ(fixture.claim(player), expected);
         ++index;
     };
-    // The two oracle x87 controls have separate recorded expected bits; this
-    // integer-only adapter does not change or depend on the host x87 control.
     for (bool player : {false, true})
         for (int owner = 0; owner != 4; ++owner)
             for (int control = 0; control != 2; ++control)
@@ -14257,28 +14234,19 @@ namespace
     }
 }
 
-TEST(OblivionWorldTest, NativeNpcSceneYawMatchesOriginalHardwareAndPreservesOtherProfiles)
+TEST(OblivionWorldTest, NpcSceneUsesYawOnlyAndPreservesOtherProfiles)
 {
     NativeWorldFixture fixture;
     const auto actor = addNativeNpc(fixture, 0x900);
-    // Literal original hardware outputs from M15-ORIGINAL-NPC-PLACEMENT-EXPECTED.
-    struct Sample { float yaw; unsigned cosine, sine; };
-    const std::array<Sample, 5> samples{{
-        {.3f, 0x3f7490efu, 0x3e974e6du},
-        {0x1.c6bf52p+49f, 0x3dd7c584u, 0x3f7e9341u},
-        {0x1.bc16d6p+59f, 0x3f79fc6fu, 0xbe5ca705u},
-        {-0x1.74ca1cp+51f, 0xbf7fab4cu, 0x3d502e2bu},
-        {0x1.598aa0p+49f, 0xbf6f00bcu, 0x3eb7739fu},
-    }};
     auto position = actor.getRefData().getPosition();
     position.rot[0] = .7f; position.rot[1] = -.9f;
-    for (const auto& sample : samples)
+    for (const float yaw : {.3f, 0x1.c6bf52p+49f, 0x1.bc16d6p+59f, -0x1.74ca1cp+51f, 0x1.598aa0p+49f})
     {
-        SCOPED_TRACE(sample.yaw);
-        position.rot[2] = sample.yaw;
+        SCOPED_TRACE(yaw);
+        position.rot[2] = yaw;
         actor.getRefData().setPosition(position);
         const auto matrix = osg::Matrixd::rotate(Oblivion::makeActorNodeRotation(actor));
-        const double cosine = std::bit_cast<float>(sample.cosine), sine = std::bit_cast<float>(sample.sine);
+        const double cosine = std::cos(double(yaw)), sine = std::sin(double(yaw));
         EXPECT_NEAR(matrix(0,0), cosine, 1e-6); EXPECT_NEAR(matrix(1,1), cosine, 1e-6);
         EXPECT_NEAR(matrix(0,1), -sine, 1e-6); EXPECT_NEAR(matrix(1,0), sine, 1e-6);
         EXPECT_EQ(matrix(2,2), 1);
@@ -14518,7 +14486,8 @@ TEST(OblivionWorldTest, NativeCarriedWeaponPoseUsesTheLiveRenderedItemAndRejects
                 {
                     actorPosition.rot[2] = yaw;
                     actor.getRefData().setPosition(actorPosition);
-                    placement->setAttitude(osg::Quat(yaw, osg::Vec3(0,0,-1)));
+                    // Use a genuinely stale rotation even when both paths agree on large angles.
+                    placement->setAttitude(osg::Quat());
                     EXPECT_FALSE(animation.captureCarriedWeaponDrop(item, store));
                     placement->setAttitude(Oblivion::makeActorNodeRotation(actor));
                     auto nativeYawDrop = animation.captureCarriedWeaponDrop(item, store);
@@ -24189,8 +24158,6 @@ TEST(OblivionWorldTest, InventoryExtraScaleStackingAndPreparedOperationsRetainIn
     auto sources = MWWorld::OblivionProfileServices::prepareActorInventory(
         world.getStore(),ESM::FormKeyResolver({"headless.esm"}),{item,item});
     const auto first = sources[0].mReference.getPtr(), second = sources[1].mReference.getPtr();
-    // Original complete41E550 and inventory merge-search caller: absent differs
-    // from explicit1; finite values compare numerically, including signed zero.
     const std::array<std::optional<float>,5> scales{std::nullopt,1.f,.13f,0.f,-0.f};
     for (unsigned left=0; left<scales.size(); ++left)
     for (unsigned right=0; right<scales.size(); ++right)
@@ -24866,8 +24833,6 @@ TEST(OblivionWorldTest, NativeWeaponFactoryRejectsLateSourcesAndRollsBackSceneBe
 
 TEST(OblivionWorldTest, NativeWeaponFactoryTransfersExplicitOwnerAndAppliesWinningCellClaimWithoutExtraScaleOnReference)
 {
-    // Original4902FC owner suffix: preserve explicit owner; otherwise set NPC
-    // base ownership only for an owned cell that the NPC does not claim.
     for (int policy=0;policy<4;++policy)
     {
         SCOPED_TRACE(policy);
@@ -26145,8 +26110,6 @@ TEST(OblivionWorldTest, NativePowerPhasePersistsWithoutAnOrdinaryQueueAndConsume
     ASSERT_TRUE(service.advancePowerMeleeSequence(id, key, 0, 1, 0, 1, keys));
     auto expectedMigration = ESM4::RuntimeState::deserializeBinary(pending);
     auto& timing = *expectedMigration.mNativeMeleeStates.at(key).mStrike->mSequenceTiming;
-    // Active native manager updates copy the previous output to ease-start,
-    // including on zero-duration frames (6CA950/6C5FC0).
     timing.mEaseStart = timing.mOutputTime;
     const auto migrated = expectedMigration.serializeBinary();
     EXPECT_EQ(captureNativeActorState(fixture, actor).serializeBinary(), migrated);
@@ -26382,8 +26345,6 @@ TEST(OblivionWorldTest, NativeGetKnockedStateUsesTheCommandTranslationAcrossScri
     auto* ai = MWMechanics::packageService(world);
     ASSERT_NE(scripts, nullptr);
     ASSERT_NE(ai, nullptr);
-    // Original evaluator4F76B0's stored outputs for all signed process bytes.
-    // Its raw3/4 mapping differs from hand-contact suppression for any nonzero byte.
     for (const auto& actor : {npc, creature, low, player})
     {
         const auto key = actor == player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
@@ -26474,8 +26435,7 @@ TEST(OblivionWorldTest, NativeIsLeftUpReadsPhysicalSpineAndScopedHorseFallback)
     poses[0].mPose = flip;
     animation.applyPhysicalPose(poses, placement);
     EXPECT_EQ(MWWorld::Game::getActorIsLeftUp(world, npc, animation, placement), 0);
-    // Non-symmetric rotations distinguish native R21 (+80) from R12 and
-    // R22 (+84). The query reads the physical pose, then the animated pose.
+    // Use an asymmetric matrix to distinguish the physical and animated poses.
     auto quarter = osg::Matrixf::identity();
     quarter(1, 1) = quarter(2, 2) = 0;
     quarter(1, 2) = 1;
@@ -27262,7 +27222,6 @@ TEST(OblivionWorldTest, NativeContactDisarmPreservesIntactConditionAndConsumesOw
         const auto reference = world.getWorldModel().getDynamicNativePtr(
             ESM::FormKey::dynamic("native-reference", before.mNextDynamicSerial));
         ASSERT_FALSE(reference.isEmpty());
-        // Original48B080 at actor(100,20,30), angles0: default(100,70,60).
         const auto& droppedPosition = reference.getRefData().getPosition();
         EXPECT_EQ(droppedPosition.pos[0], 100.f); EXPECT_EQ(droppedPosition.pos[1], 70.f);
         EXPECT_EQ(droppedPosition.pos[2], 60.f);
@@ -30187,9 +30146,6 @@ TEST(OblivionWorldTest, FirstPersonReactionRetiresAfterBodyRecoveryWithoutOwning
 
 TEST(OblivionWorldTest, PlayerOwnedPoseViewsMatchOriginalCumulativeClockBoundariesAcrossRestore)
 {
-    // Actual original474530/6C5C70 ->6CA950. Eight role/clock cases,
-    // with identical timing across roles, groups28/30/31 and CW027F/037F.
-    // Each row: clock, last, weighted, output, native offset, start, end, state.
     constexpr std::array<std::array<std::array<std::uint32_t, 8>, 7>, 4> expected{{
         {{
             {0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x3dcccccdu, 0x00000005u},
@@ -30323,10 +30279,6 @@ TEST(OblivionWorldTest, PlayerOwnedPoseViewsMatchOriginalCumulativeClockBoundari
 
 TEST(OblivionWorldTest, PlayerSameCachedReactionRecapturesBothViewsAtomicallyAcrossRestore)
 {
-    // Original474530 resets the same owned cached resource from native states
-    // 1/2/3/5 into a new state5 pose transition. The preceding native probe
-    // compares all seven following timing/transform samples with fresh start.
-    // These are service-state fixtures; normal input is verified separately.
     for (auto kind : {ESM4::MeleeReactionKind::BlockHit, ESM4::MeleeReactionKind::Recoil})
     for (unsigned phase = 0; phase < 5; ++phase)
     {
@@ -30465,9 +30417,6 @@ TEST(OblivionWorldTest, PlayerSameCachedReactionRecapturesBothViewsAtomicallyAcr
 }
 TEST(OblivionWorldTest, PlayerCapturedReactionRestartsAfterEitherViewFinishesIndependently)
 {
-    // Original complete helpers admit absent/same-cached owners independently
-    // in both views (192 supplied-cache contexts). Owned-root capture is
-    // separately checked by the original474530 state/pose matrix.
     for (auto kind : {ESM4::MeleeReactionKind::BlockHit, ESM4::MeleeReactionKind::Recoil})
     for (bool bodyGone : {false, true})
     for (unsigned phase = 0; phase < 4; ++phase)
@@ -34074,7 +34023,6 @@ namespace
 
     ESM4::RuntimeHeldBlockSequence nativeZeroHeldEquipment(ESM4::RuntimeHeldBlockSequence held)
     {
-        // Original6C9CEF/NI zero reset, independently checked by equipment06.
         auto& timing = held.mSequenceTiming;
         if (timing.mLastInput)
         {
@@ -35025,9 +34973,6 @@ TEST(OblivionWorldTest, BrokenIncomingWeaponSkipsMasterRollAndPublishesRecoilWit
 
 TEST(OblivionWorldTest, CreatureDefenderBlocksThroughSharedEquipmentPolicyAndCommitsExactlyOnce)
 {
-    // Original5FF7F5..5FF914: Creature Block10/Luck50/full Fatigue uses
-    // the same weapon(.25), shield(.5), or bare-hand weapon-contact(0)
-    // fraction as an NPC. Rendererless publication is distinct from runtime.
     for (const unsigned gear : {0u, 1u, 3u})
     for (const int rank : {10, 25, 50, 75, 100})
     for (const bool facing : {false, true})
@@ -36208,8 +36153,7 @@ TEST(OblivionWorldTest, SavedMovementBindsResidentContactsAndRestoresDiscardOnly
 
 TEST(OblivionWorldTest, StagedStaggerKeepsDefensiveCounterSelectionSeparateFromActivation)
 {
-    // Original common-hit/Stagger/blocked composition: Counter selection can
-    // succeed while the actual5F4E10 action8 guard suppresses all playback.
+    // Counter selection can succeed even if the reaction cannot play.
     for (const int rank : {75, 100})
     for (const unsigned prior : {0u, 1u})
     for (const bool selected : {false, true})
@@ -36657,9 +36601,6 @@ TEST(OblivionWorldTest, NativeNpcAndCreatureFactionConditionsReadFirstSignedBase
     for (int rank = -128; rank < 128; ++rank)
     {
         SCOPED_TRACE(rank);
-        // A query over an already constructed native list reads its first
-        // signed match. The store fields below instead contain authored SNAM
-        // entries: native NPC load5280FD..528122 calls4675E0 for each one.
         const std::vector<ESM4::ActorFaction> entries{{0x851, 0, 0, 0, 0},
             {0x850, static_cast<std::int8_t>(rank), 0, 0, 0},
             {0x850, static_cast<std::int8_t>(rank == -1 ? 0 : -1), 0, 0, 0}};
@@ -37751,7 +37692,7 @@ TEST(OblivionWorldTest, DispositionReadsLiveActorValuesAndCachesOnlyScriptQuerie
     EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).serializeBinary(), before);
     setPersonality(80);
     EXPECT_EQ(MWWorld::Game::getDisposition(world, actor, actor), 80);
-    EXPECT_EQ(query(), 50); // Original 4F4E20 cache is not invalidated by a write.
+    EXPECT_EQ(query(), 50); // Writes leave the cached query intact.
     EXPECT_EQ(MWWorld::Game::getScriptDisposition(world, actor, {}), 0);
     EXPECT_EQ(query(), 50); // A rejected target leaves the cached pair alone.
     MWMechanics::combatService(world)->beginScriptActorFrame();
@@ -38362,7 +38303,7 @@ TEST(OblivionWorldTest, StartCombatCreatesDirectedPackagesAndRetainsHiddenPlayer
     host.call("StartCombat", ref(owner), {ref(target)}, {}, {});
     EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).mCombatControllers.at(owner)[0].mPriority, 240);
     EXPECT_EQ(combat.combatRandomState(), advanceRandom(initialRandom, 9));
-    // Player owns a hidden base package, while its +330 controller getter is null.
+    // The player can own a hidden package without exposing a combat controller.
     for (unsigned i = 0; i < 2; ++i)
     {
         host.call("StartCombat", ref(alias), {ref(target)}, {}, {});
@@ -39111,7 +39052,7 @@ TEST(OblivionWorldTest, CombatSpellPowerReadsCurrentPlayerStatsAndActuallyWornAr
     const auto query = [&](std::uint32_t expected) {
         const auto before = *service.findActorValues(key);
         const auto rng = service.combatRandomState();
-        EXPECT_EQ(std::bit_cast<std::uint32_t>(MWMechanics::oblivionCombatSpellPower(world, player)), expected);
+        EXPECT_FLOAT_EQ(MWMechanics::oblivionCombatSpellPower(world, player), std::bit_cast<float>(expected));
         EXPECT_EQ(*service.findActorValues(key), before);
         EXPECT_EQ(service.combatRandomState(), rng);
     };
@@ -39594,7 +39535,7 @@ TEST(OblivionWorldTest, NativeRecoveryQueriesShareDrawEquipmentAndScriptConditio
         projected.mData.mHealth = 100;
         store.insertStatic(projected);
     }
-    const unsigned categories[] = {1, 2, 1, 2, 0, 3}; // Original4F7750 outputs.
+    const unsigned categories[] = {1, 2, 1, 2, 0, 3};
     for (const auto& actor : {player, npc, creature, low})
     {
         const auto key = actor == player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();

@@ -74,8 +74,6 @@ namespace ESM4
 
     float buildFriendHitTimer(std::span<const GameSetting* const> settings)
     {
-        // Original 1.2.0416 initializer 9E6D4F / B368A0. Negative finite
-        // overrides are meaningful: the removal comparison is strictly >.
         const float value = Inputs(settings).number("fFriendHitTimer", 10.f);
         if (!std::isfinite(value))
             throw std::invalid_argument("invalid native friend-hit timer setting");
@@ -304,8 +302,6 @@ namespace ESM4
     CombatSpellPowerSettings buildCombatSpellPowerSettings(std::span<const GameSetting* const> settings)
     {
         const Inputs inputs(settings);
-        // Original 9EE290/9EE2C0/9EEBF0/9EEC20 constructors. Installed
-        // Oblivion.esm overrides the fatigue pair to1/0; absence uses0/.25.
         const CombatSpellPowerSettings result{inputs.number("fMagicFatigueDrainBase", 0.f),
             inputs.number("fMagicFatigueDrainMult", .25f), inputs.number("fMagicArmorPenaltyMin", .05f),
             inputs.number("fMagicArmorPenaltyMax", .3f), inputs.number("iSkillJourneymanMin", std::int32_t{50})};
@@ -788,8 +784,6 @@ namespace ESM4
     }
     float buildDropExtraOwnerThreshold(std::span<const GameSetting* const> settings)
     {
-        // Original9EABC0 initializes B373C8; absent in installed official
-        // content. Finite negative overrides retain the native comparison.
         const float value = Inputs(settings).number("fValueofItemForNoOwnership", 45.f);
         if (!std::isfinite(value))
             throw std::invalid_argument("nonfinite native drop ownership threshold");

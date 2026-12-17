@@ -27,8 +27,7 @@ namespace MWRender
             Visitor() : osg::NodeVisitor(TRAVERSE_ALL_CHILDREN) { setNodeMaskOverride(~0u); }
             void apply(osg::Drawable& drawable) override
             {
-                // Match native geometry names, not skeleton bones or a TES3
-                // "Tri " alias. Original47B198 compares the first nine bytes.
+                // Match geometry names rather than skeleton bones.
                 const bool geometry = drawable.asGeometry()
                     || dynamic_cast<SceneUtil::RigGeometry*>(&drawable)
                     || dynamic_cast<SceneUtil::RigGeometryHolder*>(&drawable);
@@ -80,8 +79,7 @@ namespace MWRender
             void apply(osg::Node& node) override
             {
                 if (mFound) return;
-                // Original70AC00/7073F0 searches self then children, using
-                // exact C strings, independently of animation's folded map.
+                // Search the parent before its children.
                 if (auto* transform = dynamic_cast<osg::MatrixTransform*>(&node);
                     transform && nativeString(node.getName()) == mName)
                 {
@@ -164,8 +162,7 @@ namespace MWRender
         skeleton.accept(visitor);
         if (!visitor.mFound)
             throw std::invalid_argument("native attachment parent is absent: " + name);
-        // Native479288 attaches the model with its authored local transform.
-        // TES3 BoneOffset extraction and Left-bone mirroring do not apply.
+        // Preserve the authored local transform when attaching the model.
         auto instance = sceneManager.getInstance(model);
         // Equipment can be replaced while the actor's ragdoll still owns the skeleton.
         instance->setUserValue("openmwNativeActorAttachment", true);

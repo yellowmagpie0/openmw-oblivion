@@ -470,15 +470,12 @@ namespace MWMechanics
         PreparedReleaseIdentity mGetUpLoadIdentity;
         ESM4::ActionLedger mActions;
         std::uint32_t mCombatRngState = 1;
-        // Process-frame flag B333B8: consumed by the next frame clock, then
-        // cleared before global scripts and actor updates. Never saved.
+        // The next frame consumes this flag.
         bool mSceneIsComplex = false;
         bool mAllReachable = false;
         bool mAllVisible = false;
         bool mNoAvoidance = false;
-        // Native global B3BB18 is a one-shot arrest-dialogue signal. It
-        // survives actor frames, is not saved, and is consumed by its query.
-        // The later arrest dialogue producer must explicitly arm it.
+        // Clear the arrest dialogue signal after the first use.
         bool mTurnArrest = false;
         std::optional<std::pair<ESM::FormKey, ESM::FormKey>> mScriptDispositionPair;
         std::int32_t mScriptDispositionValue = 0;
@@ -1288,9 +1285,6 @@ namespace MWMechanics
             std::span<const OblivionMeleeSequenceMetadata> sources);
         bool releaseHeldBlock(const ESM::FormKey& actor, bool firstPersonActive, float duration,
             std::span<const OblivionMeleeSequenceMetadata> sources);
-        // Original5F4AE0(false) after Counter contact. Resource preparation
-        // supplies each held view's native retirement; process ownership ends
-        // while resident/detached Counter playback keeps its own lifetime.
         bool releaseCounterBlock(const ESM::FormKey& actor, bool firstPersonActive,
             const std::optional<ESM4::RuntimeRetiringMeleeSequence>& bodyHeld,
             const std::optional<ESM4::RuntimeRetiringMeleeSequence>& firstHeld);

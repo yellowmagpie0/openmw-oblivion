@@ -42,9 +42,6 @@ TEST(ESM4Detection, FixedVectorIsStableAndBounded)
 
 TEST(ESM4Detection, NativeGetDetectedUsesAwarenessWithoutAddingAVisualGate)
 {
-    // Original 1.2.0416 GetDetected Eval at 004F6400 maps the signed
-    // awareness query to true only above zero. These normalized projections
-    // include the observed reunion score 61 with visual acquisition false.
     constexpr std::array<std::pair<double, bool>, 7> cases{{
         {0, false}, {49, false}, {50, false}, {51, true},
         {61, true}, {92, true}, {100, true}}};
@@ -108,8 +105,6 @@ namespace
 TEST(ESM4Detection, NativeAwarenessMatchesIndependentOriginalInstructionCases)
 {
     struct Case { ESM4::NativeDetectionInput mInput; int mExpected; };
-    // Original 005463F0 machine instructions, independent emulation with both
-    // 53/64-bit x87 precision controls; see M15 native rule provenance.
     const std::array cases{
         Case{{60, 20, true, 300, 0, 50, 0, 0, false, true, false, false, false, false, false, false}, 39}, // baseline
         Case{{60, 20, false, 300, 0, 50, 0, 0, false, true, false, false, false, false, false, false}, -11}, // no-los

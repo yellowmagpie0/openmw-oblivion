@@ -17,7 +17,6 @@ namespace
 {
     TEST(ESM4InventoryMechanics, AutoAttemptUsesEachRemainingTumbler)
     {
-        // Original 548A60 with the installed master's Auto Attempt settings.
         EXPECT_NEAR(ESM4::lockpickAutoChance(36, 4, 45.f, 0.3f, -4.f), 5.695f, 0.01f);
         EXPECT_NEAR(ESM4::lockpickAutoChance(36, 1, 45.f, 0.3f, -4.f), 51.8f, 0.01f);
     }
@@ -27,7 +26,6 @@ namespace
         ESM4::RepairSettings settings;
         EXPECT_EQ(ESM4::repairAmount(5, 40, settings), 19);
         settings.mArmorerMultiplier = 1.f;
-        // Original 5482F0, installed master override, fixed direct inputs.
         const std::array rows{std::array{5, 40, 9}, std::array{5, 55, 10},
             std::array{30, 40, 34}, std::array{30, 55, 35}, std::array{74, 40, 78},
             std::array{74, 55, 79}, std::array{100, 40, 104}, std::array{100, 55, 105}};
@@ -36,7 +34,7 @@ namespace
 
     TEST(ESM4Repair, OriginalRepairResamplesIntegerConditionAndStopsAtNormalMaximum)
     {
-        // Original caller 5D2698 truncates current condition before adding.
+        // Truncate the current condition before applying the repair.
         EXPECT_EQ(ESM4::repairedCondition(43.584934f, 250, 9), 52.f);
         EXPECT_EQ(ESM4::repairedCondition(249.75f, 250, 9), 250.f);
         EXPECT_EQ(ESM4::repairedCondition(0.f, 250, 9), 9.f);
@@ -69,7 +67,6 @@ namespace
 
     TEST(ESM4InventoryMechanics, NativeQueryMagnitudePreservesWrappedMinimum)
     {
-        // Original script wrapper 4F48F0, frozen native-getitemcount-oracle-02.
         const std::pair<std::int32_t, std::int32_t> rows[]{
             { -2147483648, -2147483648 }, { -999, 999 }, { -3, 3 },
             { 0, 0 }, { 1, 1 }, { 3, 3 }, { 999, 999 }, { 2147483647, 2147483647 },
@@ -84,7 +81,6 @@ namespace
     TEST(ESM4InventoryMechanics, NativeBaseChangeQueryMatchesOriginalSignedBoundaries)
     {
         struct Row { std::int32_t base; std::int32_t delta; bool present; std::int32_t expected; };
-        // Frozen original GetItemCount 4F48F0/4869C0/469CA0 outputs.
         const Row rows[]{
             { 0, 0, false, 0 },
             { 0, 0, true, 1 },
@@ -119,7 +115,6 @@ namespace
     TEST(ESM4InventoryMechanics, NativeExistingAddDeltaMatchesOriginalResetAndWrapBranches)
     {
         struct Row { std::int32_t base; std::int32_t delta; std::int32_t requested; std::int32_t expected; };
-        // Original 48FB31..48FB5A and actual raw base lookup469CA0.
         const Row rows[]{
             { 0, -999, 1, 1 },
             { 0, -999, -1, -1 },

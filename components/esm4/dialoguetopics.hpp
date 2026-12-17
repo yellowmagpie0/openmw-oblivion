@@ -19,9 +19,6 @@ namespace ESM4
         friend bool operator==(const DialogueQuestGroup&, const DialogueQuestGroup&) = default;
     };
 
-    // Content-load authority corresponding to original52FD20/52FC40. Replay
-    // revisions in file order, including overrides. Deletion leaves the old
-    // membership: lookup rejects the current deleted definition separately.
     class DialogueTopicIndex
     {
         std::map<ESM::FormKey, std::vector<DialogueQuestGroup>> mTopics;
@@ -101,8 +98,7 @@ namespace ESM4
             return true;
         }
 
-        // Original52F330: descending unsigned quest priority, stable on ties;
-        // an unresolved quest compares as -1. Preserve the source group order.
+        // Keep load order among quests of equal priority.
         template <class Priority>
         std::vector<DialogueQuestGroup> ordered(const ESM::FormKey& topic, Priority&& priority) const
         {

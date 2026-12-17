@@ -1181,8 +1181,7 @@ namespace MWWorld
         const auto key = MWWorld::OblivionRole::DefaultParalysis;
         const auto* metadata = store.getFormKeyIndex().winner(key);
         const ESM4::Spell* spell = nullptr;
-        // Original41C81B dynamically casts the lookup result to SpellItem;
-        // absent, deleted or other-type forms select the fallback constructor.
+        // Missing or non-spell forms use the fallback.
         if (!metadata || (!metadata->mDeleted && metadata->mRecordType == ESM4::REC_SPEL))
         {
             spell = store.get<ESM4::Spell>().search(key);

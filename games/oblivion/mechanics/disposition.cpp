@@ -78,9 +78,6 @@ namespace MWWorld
             owner = resolver.toFormKey(creaturePlaced->mOwner);
         if (!owner.isNull() && owner == *targetBase && gameWorld.mStore.search<ESM4::Npc>(owner))
             return ESM4::MaxDisposition;
-        // Creature ownership/current-process targets select a different base
-        // context in 5EA800. Do not substitute the creature's ordinary inputs.
-        // Those live contexts need their own verified projection before use.
         if (sourceCreature && (!owner.isNull()
                 || (MWMechanics::combatService(gameWorld)->findMeleeState(source)
                     && MWMechanics::combatService(gameWorld)->findMeleeState(source)->mAiIntent)))
@@ -110,7 +107,7 @@ namespace MWWorld
         const auto targetPtr = resident(destination);
         std::optional<ESM4::ActorDrawState> drawn;
         if (!playerTarget && targetValues->mProcess == ESM4::ActorValueProcess::Low)
-            drawn = ESM4::ActorDrawState::Nothing; // LowProcess +304 is 69D990, always false.
+            drawn = ESM4::ActorDrawState::Nothing; // Low processes have no drawn weapon state.
         else if (!targetPtr.isEmpty())
         {
             const auto state = targetPtr.getClass().getCreatureStats(targetPtr).getDrawState();
@@ -152,8 +149,7 @@ namespace MWWorld
                 const auto* targetFaction = gameWorld.mStore.search<ESM4::Faction>(toKey);
                 if (!targetFaction) return std::nullopt;
                 if ((targetFaction->mFactionFlags.value_or(0) & 8) && playerBase == targetBase) continue;
-                // FACT loading appends XNAM entries through 67B1E0; the
-                // lookup returns the first match, including an explicit zero.
+                // Preserve faction reaction order so the first match wins.
                 const auto value = MWWorld::Game::getFactionReaction(gameWorld, fromKey, toKey).value_or(0);
                 if (fromKey == toKey && value > sameReaction)
                 {

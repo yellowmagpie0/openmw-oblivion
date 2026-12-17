@@ -1,4 +1,4 @@
-// Literal ordinary-removal expectations from original520620, corpusSHA256
+// Literal ordinary-removal expectations corpus SHA256
 // 15901266e3d410acbcf7cabfc8b563b97a3848848ef126474f9db0449fd61fed;22 supported root/child profiles.
     {{0, -1, -1}, 1, 0, false, {-1, -1, -1}, 0, {-1, -1, -1}},
     {{0, -1, -1}, 1, 0, true, {-1, -1, -1}, 0, {-1, -1, -1}},

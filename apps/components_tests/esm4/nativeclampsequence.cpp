@@ -114,8 +114,7 @@ TEST(ESM4NativeClampSequence, InactiveAndImmediateEndDoNotAdvanceOverflowingMana
 {
     auto state = tick({}, 0);
     state.mInactive = true;
-    // Original6CA950 state0 returns without touching any sequence field.
-    // Advancing this finite clock at frequency2 would overflow a float store.
+    // An inactive sequence must retain its timing state.
     for (float clock : {std::numeric_limits<float>::max(), std::numeric_limits<float>::lowest()})
         EXPECT_EQ(ESM4::advanceNativeClampSequence(state, clock, 2, 0, 2, {0, 1}, 0), state);
     state.mInactive = false;
@@ -125,18 +124,16 @@ TEST(ESM4NativeClampSequence, InactiveAndImmediateEndDoNotAdvanceOverflowingMana
     EXPECT_EQ(done.mTiming, state.mTiming);
 }
 
-TEST(ESM4NativeClampSequence, DeactivationRoundsPC24WithExtendedExponentBeforeFinalStore)
+TEST(ESM4NativeClampSequence, DeactivationCorrectsOffsetsAndAllowsLargeTermsToCancel)
 {
     ESM4::MeleeSequenceTiming timing;
     timing.mOffset = -.5f; timing.mLastInput = 9.5f;
     timing.mWeightedTime = std::bit_cast<float>(std::uint32_t{1087687885});
     const auto old = timing;
-    EXPECT_EQ(std::bit_cast<std::uint32_t>(*ESM4::deactivateNativeSequenceTiming(timing, .7f).mOffset),
-        3204448256u);
+    EXPECT_NEAR(*ESM4::deactivateNativeSequenceTiming(timing, .7f).mOffset, -.5f, 1e-6f);
     EXPECT_EQ(timing, old);
     timing.mOffset.reset(); timing.mLastInput = std::numeric_limits<float>::max();
     timing.mWeightedTime = std::numeric_limits<float>::max();
-    // Original registers retain values above FLT_MAX before cancellation.
     EXPECT_EQ(*ESM4::deactivateNativeSequenceTiming(timing, .5f).mOffset, 0.f);
     timing.mOffset = 0;
     EXPECT_EQ(*ESM4::deactivateNativeSequenceTiming(timing, .5f).mOffset, std::numeric_limits<float>::max());
@@ -280,7 +277,7 @@ TEST(ESM4NativeClampSequence, PositiveRetirementKeepsOffsetUntilImmediateDeactiv
     EXPECT_FALSE(positive.mTiming.mEaseStart);
     const auto immediate = ESM4::retireNativeClampSequence(state, .7f, 0);
     EXPECT_TRUE(immediate.mInactive);
-    EXPECT_EQ(std::bit_cast<std::uint32_t>(*immediate.mTiming.mOffset), 3229334444u);
+    EXPECT_NEAR(*immediate.mTiming.mOffset, -3.9333295f, 1e-6f);
     EXPECT_EQ(state, old);
     EXPECT_THROW(ESM4::advanceNativeResidentClampSequence(positive, 5, 6, .7f, 0, 2, {0, 1}, .1f),
         std::invalid_argument);

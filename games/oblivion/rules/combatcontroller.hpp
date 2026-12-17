@@ -11,9 +11,6 @@
 
 namespace ESM4
 {
-    // 4D7E30 coordinate distance with PC53 intermediates and native float
-    // stores. Reference/cell eligibility belongs to the caller. Finite inputs
-    // can produce +infinity when the native squared-distance store overflows.
     float combatControllerDistance(const std::array<float, 3>& source, const std::array<float, 3>& target);
 
     struct CombatControllerTarget
@@ -27,9 +24,7 @@ namespace ESM4
         friend bool operator==(const CombatControllerTarget&, const CombatControllerTarget&) = default;
     };
 
-    // Original 616190 admission. Identities are canonical actor references;
-    // targetCommandSource is the target process's CommandEffect caster, not
-    // its AI target. Geometry is read only when integer Speed is zero.
+    // Compare canonical actor identities.
     bool admitsCombatControllerTarget(const ESM::FormKey& owner, const ESM::FormKey& target,
         const ESM::FormKey& targetCommandSource, std::int32_t speed, float naturalReach, float distance);
 

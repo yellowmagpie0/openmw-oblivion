@@ -22,8 +22,6 @@ namespace
 
     TEST(ESM4FirstPersonView, MatchesOriginalFullRootRotationAndFollowCache)
     {
-        // Deterministic selection from 15,120 independent full-function PC007F
-        // observations; high group bits, recovery, overshoot, yaw and both pitches.
         for (const auto& sample : samples)
         {
             const auto result = ESM4::updateFirstPersonRootRotation(sample.mInput);

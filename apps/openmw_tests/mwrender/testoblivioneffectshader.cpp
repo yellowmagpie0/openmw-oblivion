@@ -29,7 +29,7 @@ namespace
 {
     ESM4::EffectShader fire()
     {
-        // Original0852fe, independently decoded in the real-master receipt.
+        // Effect shader FormID 0852fe.
         ESM4::EffectShader shader;
         shader.mParticleTexture = "Fire/FireFlameParticle.dds";
         shader.mData.emplace(); shader.mData->mFlags = 0x11;

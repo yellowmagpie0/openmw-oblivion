@@ -8,8 +8,6 @@
 #include <limits>
 #include <stdexcept>
 
-#include <boost/multiprecision/cpp_bin_float.hpp>
-
 namespace ESM4
 {
     namespace
@@ -23,15 +21,12 @@ namespace ESM4
                 throw std::invalid_argument("invalid native disposition conversion");
             if (mode == ActorValueConversionMode::Sse)
             {
-                // 9828D2 stores a double before CVTTSD2SI. PC64 arithmetic
-                // may reach an int32 boundary only through this extra rounding.
                 const double stored = static_cast<double>(value);
                 return stored < -0x1p31 || stored >= 0x1p31
                     ? std::numeric_limits<std::int32_t>::min() : static_cast<std::int32_t>(stored);
             }
             if (value < -0x1p63 || value >= 0x1p63) return 0;
-            return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::uint64_t>(
-                static_cast<std::int64_t>(value))));
+            return static_cast<std::int32_t>(static_cast<std::int64_t>(value));
         }
         template <class Float>
         std::int32_t dispositionFloatChange(std::optional<std::int32_t> prior,
@@ -49,7 +44,6 @@ namespace ESM4
                 const float excess = static_cast<float>(excessInteger);
                 change = excess < change ? static_cast<float>(Float(change) - Float(excess)) : 0.f;
             }
-            // FILD old integer + FLOAT delta, without a further FLOATSTORE.
             return dispositionInteger<Float>(Float(*prior) + Float(change), mode);
         }
     }
@@ -64,9 +58,7 @@ namespace ESM4
             return dispositionFloatChange<double>(prior, currentDisposition, delta, mode);
         if (precision == DispositionArithmeticPrecision::Extended)
         {
-            using Extended = boost::multiprecision::number<boost::multiprecision::cpp_bin_float<64,
-                boost::multiprecision::digit_base_2>, boost::multiprecision::et_off>;
-            return dispositionFloatChange<Extended>(prior, currentDisposition, delta, mode);
+            return dispositionFloatChange<long double>(prior, currentDisposition, delta, mode);
         }
         throw std::invalid_argument("invalid native disposition arithmetic precision");
     }
@@ -74,7 +66,6 @@ namespace ESM4
     std::int32_t modifyDispositionModifier(std::optional<std::int32_t> prior,
         std::int32_t currentDisposition, std::int32_t delta, ActorValueConversionMode mode)
     {
-        // Original command 503AC0 FILD, 503AC7 FLOATSTORE before 5E2070.
         return modifyDispositionModifierFloat(prior, currentDisposition, static_cast<float>(delta), mode);
     }
 
@@ -228,8 +219,6 @@ namespace ESM4
                     < input.mFriendDisposition))
             friendDisposition = term(input.mFriendDisposition, settings.mFriendDispositionMultiplier,
                 settings.mFriendDispositionBase);
-        // Native stores each term, then adds them on x87 without another float
-        // store before truncation. Its conversion precedes the upper cap.
         const double result = std::trunc(static_cast<double>(aggression) + disposition + distance + friendDisposition);
         if (result < std::numeric_limits<std::int32_t>::min() || result > std::numeric_limits<std::int32_t>::max())
             throw std::overflow_error("native fight score integer overflow");

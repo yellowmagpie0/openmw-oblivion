@@ -30,13 +30,7 @@ namespace NifBullet
         const Nif::NiTransform* parentWorld, std::uint16_t collisionFlags, bool forceWorldUpdate,
         Nif::NativeTransformPrecision precision = Nif::NativeTransformPrecision::Double);
 
-    // One settled node traversal: compose the current local with its parent's
-    // cached world before testing collision bit0. Inactive nodes do not read
-    // desiredWorld. Unlike registered roots, unselected children keep their
-    // settled flags (including bit8) without enabling reference publication.
-    // Callers dispatch controllers first and own any reference callbacks.
-    // Default arithmetic matches observed live007F single precision; the older
-    // composition/writeback APIs retain their explicit double-precision default.
+    // Compose each local transform with its parent before visiting children.
     RagdollBonePoseWriteback ragdollBoneFrame(const Nif::NiTransform& previousLocal,
         const Nif::NiTransform& desiredWorld, const Nif::NiTransform* parentWorld,
         std::uint16_t settledCollisionFlags,

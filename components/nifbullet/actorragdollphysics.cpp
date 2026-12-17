@@ -375,8 +375,7 @@ namespace NifBullet
             float mNativeLinearW = 0.f, mNativeAngularW = 0.f;
             float currentNativeLinearDamping() const
             {
-                // Original8CBC60 creates KEY motion with zero current damping;
-                // Dynamic restoration reuses the archived loaded coefficient.
+                // Keyframed motion starts with zero damping.
                 return mMotion == RagdollNativeMotion::Keyframed ? 0.f : mLinearDamping;
             }
 
@@ -540,8 +539,6 @@ namespace NifBullet
         for (unsigned axis = 0; axis < 3; ++axis)
         {
             require(std::isfinite(position[axis]), "nonfinite world position");
-            // Original4529E0 FMUL retains the x87 exponent range; rounding
-            // before FSTP matters when the final float result is subnormal.
             require(Nif::tryStoreNativeTransformFloat(
                         math.multiply(position[axis], ESM4::PhysicsUnits::HavokPerWorldUnit), result[axis]),
                 "position exceeds native float domain");
@@ -585,15 +582,12 @@ namespace NifBullet
         RagdollNativeTargetPose result;
         result.mPosition = ragdollWorldToNativePosition(worldPose.getTrans(), precision);
         auto& q = result.mRotation;
-        // Actual7150F0 stores the trace, square-root input/result and reciprocal
-        // factor as binary32. Arithmetic between stores follows x87 precision;
-        // subsequent normalization remains the original SSE binary32 path.
         const float trace = float(math.add(math.add(matrix[0], matrix[4]), matrix[8]));
         if (trace > 0.f)
         {
-            const float root = float(std::sqrt(double(float(double(trace) + 1.0))));
-            q[3] = float(double(root) * .5);
-            const float factor = float(.5 / double(root));
+            const float root = std::sqrt(trace + 1.f);
+            q[3] = root * .5f;
+            const float factor = .5f / root;
             q[0] = float(math.multiply(math.add(matrix[7], -double(matrix[5])), factor));
             q[1] = float(math.multiply(math.add(matrix[2], -double(matrix[6])), factor));
             q[2] = float(math.multiply(math.add(matrix[3], -double(matrix[1])), factor));
@@ -607,15 +601,14 @@ namespace NifBullet
             const unsigned last = (next + 1) % 3;
             const float squared = float(math.add(math.add(math.add(matrix[axis * 3 + axis],
                 -double(matrix[next * 3 + next])), -double(matrix[last * 3 + last])), 1.0));
-            const float root = float(std::sqrt(double(squared)));
-            q[axis] = float(double(root) * .5);
-            const float factor = float(.5 / double(root));
+            const float root = std::sqrt(squared);
+            q[axis] = root * .5f;
+            const float factor = .5f / root;
             q[3] = float(math.multiply(math.add(matrix[last * 3 + next], -double(matrix[next * 3 + last])), factor));
             q[next] = float(math.multiply(math.add(matrix[axis * 3 + next], matrix[next * 3 + axis]), factor));
             q[last] = float(math.multiply(math.add(matrix[axis * 3 + last], matrix[last * 3 + axis]), factor));
         }
-        // Scene sync reorders WXYZ to XYZW, then executes4D6830 once.
-        // Match its float reduction/Newton stores with portable reciprocal sqrt.
+        // Scene quaternions use WXYZ and physics expects XYZW.
         const float xx = q[0] * q[0];
         const float yy = q[1] * q[1];
         const float zz = q[2] * q[2];
@@ -657,10 +650,7 @@ namespace NifBullet
         RagdollNativeTargetPose result;
         result.mPosition = ragdollWorldToNativePosition(worldPose.getTrans(), precision);
         auto& q = result.mRotation;
-        // Original539850 only transposes/pads NiMatrix3 into the Havok matrix.
-        // Original8B1B40 retains trace, root and reciprocal on x87 through
-        // each output float store. Retain intermediates at the selected x87
-        // precision without extra stores or quaternion normalization.
+        // This changes the matrix layout without rotating the basis.
         const double trace = math.add(math.add(matrix[4], matrix[0]), matrix[8]);
         if (trace > 0.)
         {
@@ -720,8 +710,6 @@ namespace NifBullet
             bool conjugate = false, Nif::NativeTransformPrecision precision = Nif::NativeTransformPrecision::Double)
         {
             const Nif::Detail::NativeTransformMath math(precision);
-            // Original8B9400/8B9150 rotate native-length local offset with
-            // SSE binary32 products/sums and three x87 coefficient stores.
             const float dotX = q[0] * translation[0];
             const float dotY = q[1] * translation[1];
             const float dotZ = q[2] * translation[2];
@@ -780,8 +768,7 @@ namespace NifBullet
         const osg::Matrixf& childLocal, const RagdollBodyDefinition& source,
         Nif::NativeTransformPrecision precision)
     {
-        // 5398E0 preserves the authored matrix; 8B1B40 extracts its quaternion
-        // without the normalization used by ordinary scene synchronization.
+        // Keep the authored matrix alongside its derived orientation.
         const auto child = ragdollNativeBlendSceneTargetPose(childLocal, precision);
         const auto old = source.mUsesRigidBodyTransform
             ? bodyTLocalRotation(source) : std::array<float, 4>{0, 0, 0, 1};
@@ -790,7 +777,6 @@ namespace NifBullet
         osg::Vec3f transformed;
         for (unsigned axis = 0; axis < 3; ++axis)
         {
-            // Original88FCC0 uses the exact matrix and paired SSE sums.
             const float x = childLocal(0, axis) * rotated[0];
             const float y = childLocal(1, axis) * rotated[1];
             const float z = childLocal(2, axis) * rotated[2];
@@ -817,7 +803,7 @@ namespace NifBullet
             result.mPosition[axis] = offset[axis] + parent.mPosition[axis];
             const unsigned next = (axis + 1) % 3;
             const unsigned last = (axis + 2) % 3;
-            // Full889470: parent * local, with no additional normalization.
+            // Compose parent and local rotations without renormalizing the result.
             const float firstProduct = local[last] * q[next];
             const float secondProduct = local[next] * q[last];
             const float quaternionCross = firstProduct - secondProduct;
@@ -853,8 +839,7 @@ namespace NifBullet
         std::array<float, 4> products;
         for (unsigned axis = 0; axis < 3; ++axis)
         {
-            // Full8A2B40 computes body * conjugate(local), with a distinct
-            // SSE scalar dot reduction rather than forward889470's x87 W.
+            // Undo the local rotation to recover the parent orientation.
             const unsigned next = (axis + 1) % 3;
             const unsigned last = (axis + 2) % 3;
             const float firstProduct = local[next] * q[last];
@@ -891,13 +876,11 @@ namespace NifBullet
             return bodyCenter;
         for (unsigned axis = 0; axis < 3; ++axis)
             require(std::isfinite(body.mTranslation[axis]), "nonfinite bodyT local position");
-        // Native8B9050 uses motion+10 (8B1DD0 basis), not the reverse
-        // scene quaternion or the quaternion-vector offset used by8B9150.
+        // Use the physical motion basis when locating the center of mass.
         const auto basis = ragdollBoneWorldFromNativeBlendPose({{}, bodyRotation});
         osg::Vec3f result;
         for (unsigned axis = 0; axis < 3; ++axis)
         {
-            // Complete88FE00: three SSE products, then (X+Y)+Z stores.
             const float x = basis(0, axis) * body.mTranslation[0];
             const float y = basis(1, axis) * body.mTranslation[1];
             const float z = basis(2, axis) * body.mTranslation[2];
@@ -933,9 +916,6 @@ namespace NifBullet
             const auto position = ragdollNativeToWorldPosition(
                 osg::Vec3f(pose.mPosition[0], pose.mPosition[1], pose.mPosition[2]), precision);
             const auto& q = pose.mRotation;
-            // Original47C600 stores all nine products. Original8B1DD0 keeps
-            // WY and WZ at x87 precision until the final matrix stores. Both
-            // subtract the summed diagonal products, without renormalizing.
             const float tx = float(math.multiply(q[0], 2.));
             const float ty = float(math.multiply(q[1], 2.));
             const float tz = float(math.multiply(q[2], 2.));
@@ -1039,15 +1019,13 @@ namespace NifBullet
             multiply(result.mVelocities.mAngular, factor);
             result.mAngularW = scalar(double(result.mAngularW) * factor);
             multiply(angularStep, factor);
-            // Original8EA65E uses the stored cap square, not a recomputed
-            // squared length of the rounded, capped half-angle vector.
+            // Use the stored cap square to avoid measuring the rounded vector again.
             angularSquared = maximumSquared;
         }
         const double square = double(angularSquared) * angularSquared;
         const float w = scalar(((1.0 - double(angularSquared) * 0.8229479789733887f)
             - square * 0.1305290013551712f) - square * angularSquared * 0.04440800100564957f);
-        // Full8EA6A4 passes incremental rotation first to889470: angular
-        // velocity is in world space, so incremental * current is required.
+        // Apply the incremental rotation in world space.
         std::array<float, 4> q;
         std::array<float, 3> products;
         for (unsigned axis = 0; axis < 3; ++axis)
@@ -1065,7 +1043,6 @@ namespace NifBullet
         const float xy = scalar(double(products[1]) + products[0]);
         const float xyz = scalar(double(products[2]) + xy);
         q[3] = scalar(double(currentRotation[3]) * w - xyz);
-        // Full4D6830 reduction/Newton stores with portable reciprocal sqrt.
         const float xx = scalar(double(q[0]) * q[0]), yy = scalar(double(q[1]) * q[1]);
         const float zz = scalar(double(q[2]) * q[2]), ww = scalar(double(q[3]) * q[3]);
         const float xz = scalar(double(zz) + xx), yw = scalar(double(ww) + yy);
@@ -1083,7 +1060,6 @@ namespace NifBullet
         const auto basis = ragdollBoneWorldFromNativeBlendPose({{}, q});
         for (unsigned row = 0; row < 3; ++row)
         {
-            // Full8EA713: physical basis times raw local COM; (X+Y)+Z stores.
             const float x = scalar(double(basis(0, row)) * localCenterOfMass[0]);
             const float y = scalar(double(basis(1, row)) * localCenterOfMass[1]);
             const float z = scalar(double(basis(2, row)) * localCenterOfMass[2]);
@@ -1160,7 +1136,7 @@ namespace NifBullet
         coefficient(torque);
         coefficient(frameSeconds);
         require(std::isfinite(lengthScale) && lengthScale > 0, "invalid friction length scale");
-        const float native = float(double(torque) * double(frameSeconds));
+        const float native = torque * frameSeconds;
         require(std::isfinite(native), "nonfinite friction impulse");
         const btScalar result = btScalar(native) * btScalar(lengthScale) * btScalar(lengthScale);
         require(std::isfinite(result), "nonfinite scaled friction impulse");
@@ -2429,10 +2405,7 @@ namespace NifBullet
             if (found->mMotion != request.mMotion)
                 pending.push_back({&*found, request.mMotion});
         }
-        // Original8CBC60 archives the dynamic motion's physical properties,
-        // then copies current motion state and velocities on both handoffs.
-        // Keep the same Bullet object/shape/constraints and preserve those
-        // fields directly; do not reconstruct them from a stale pose snapshot.
+        // Preserve the body's dynamic properties so they can be restored after keyframing.
         for (const auto& change : pending)
         {
             auto& owned = *change.mOwned;
@@ -2507,9 +2480,7 @@ namespace NifBullet
         for (const auto& change : pending)
         {
             auto& body = *change.mOwned->mBody;
-            // Original8DD970 replaces current and previous COM/rotation while
-            // retaining motion velocities. Bullet's kinematic setter initially
-            // keeps the old interpolation pose, so replace that explicitly.
+            // Update both poses to prevent interpolation from the old location.
             body.setCenterOfMassTransform(change.mPose);
             body.setInterpolationWorldTransform(change.mPose);
             if (change.mResetLinear)
@@ -2586,9 +2557,7 @@ namespace NifBullet
                 continue;
             const auto selectedMotion = dispatch->mMotion == ESM4::PhysicalBlendMotion::Keyframed
                 ? RagdollNativeMotion::Keyframed : RagdollNativeMotion::Dynamic;
-            // Original88F484 compares stored collision request, independently
-            // of the actual body mode. A matching request skips conversion even
-            // when an external body-mode change has made them disagree.
+            // Compare the requested collision mode separately from the current motion.
             const auto previousRequest = hasCollision ? collision->mState.mRequestedMotion
                 : static_cast<std::uint32_t>(found->mMotion);
             const bool requestChanged = previousRequest != static_cast<std::uint32_t>(selectedMotion);
@@ -2607,12 +2576,7 @@ namespace NifBullet
             for (unsigned axis = 0; axis < 3; ++axis)
                 physical.mPosition[axis] = float(shapePose.getOrigin()[axis] / mImpl->mLengthScale);
 
-            // Leaving keyframed motion synchronizes scene before restoring the
-            // dynamic archive. Entering keyframed motion zeroes velocities first.
-            // Before conversion89EAE0 chooses its setter using actual motion.
-            // After conversion, the SceneToPhysics route repeats that choice.
-            // Dynamic uses8A3900, whose no-native-World/authority case is a no-op;
-            // this owner currently admits that boundary, not its World drive.
+            // Synchronize the scene before restoring dynamic motion.
             const bool sync = (requestChanged && previousRequest == 6
                     && found->mMotion == RagdollNativeMotion::Keyframed)
                 || (dispatch->mRoute == ESM4::PhysicalBlendRoute::SceneToPhysics
@@ -2645,10 +2609,7 @@ namespace NifBullet
             auto flags = update.mCollisionFlags;
             if (hasCollision && requestChanged)
             {
-                // Admitted native Dynamic archive type2 differs from requested
-                // Dynamic1, so89ED20 runs its setter/flag path even without an
-                // actual Dynamic/KEY handoff. A KEY6 getter already equal to6
-                // skips that setter and preserves the flags.
+                // A dynamic body can have a different archived motion type from the requested one.
                 if (selectedMotion == RagdollNativeMotion::Dynamic)
                     flags |= Nif::Tes4Collision::Node::WriteLocal;
                 else if (found->mMotion == RagdollNativeMotion::Dynamic)
@@ -3205,8 +3166,7 @@ namespace NifBullet
             {
                 const auto controller = std::find_if(velocities.begin(), velocities.end(),
                     [&](const auto& value) { return value.mAttachedNode == reference.mIdentity; });
-                // Original47C930 reads next after Update. A controller detached
-                // by an earlier blend finish is not subsequently updated.
+                // Updating a controller can detach it and change its successor.
                 if (controller == velocities.end())
                     continue;
                 const auto target = std::find_if(targets.begin(), targets.end(),
@@ -3284,9 +3244,7 @@ namespace NifBullet
         if (dispatch.mRoute == ESM4::PhysicalBlendNodeRoute::Skip) return std::nullopt;
         if (dispatch.mRoute == ESM4::PhysicalBlendNodeRoute::FirstSynchronization)
         {
-            // Pending0x40 selects89EAE0's direct pose setter for either actual
-            // motion. Unlike ordinary897510,88EDC0 does not invoke89EE00's
-            // velocity reset. Keep the pending bit until the setter succeeds.
+            // A pending pose change bypasses velocity interpolation.
             RagdollNativeBlendPublication publication{target->mState.mBodyRecord,
                 static_cast<std::uint16_t>(target->mState.mCollisionFlags & ~dispatch.mClearFlagsAfterSuccess),
                 std::nullopt};
@@ -3341,8 +3299,6 @@ namespace NifBullet
             const auto owned = std::find_if(mImpl->mBodies.begin(), mImpl->mBodies.end(),
                 [&](const auto& value) { return value.mNodeRecord == request.mNodeRecord; });
             auto preparedMotion = owned->mMotion;
-            // Original88F040 synchronizes collision+1C before controller lookup
-            // and disabled duration handling, without changing flags/request.
             if (blend->mState.mRequestedMotion == 6)
                 preparedMotion = RagdollNativeMotion::Keyframed;
             else if (blend->mState.mRequestedMotion == 1)
@@ -3366,7 +3322,7 @@ namespace NifBullet
             const auto setup = ESM4::preparePhysicalKnockdownBlend(
                 blend->mState.mGains, request.mDuration, 0.f, state.mTiming.mFlags, state.mClock);
             state.mKeys.assign(setup.mKeys.begin(), setup.mKeys.end());
-            // Native insertion updates bounds, then8AB440 overwrites them.
+            // Insertion updates the bounds before the controller overrides them.
             state.mTiming = {setup.mControllerFlags, 1.f, 0.f, setup.mStartKey, setup.mStopKey};
             state.mClock = setup.mClock;
             state.mCursor = 0;
@@ -3381,9 +3337,7 @@ namespace NifBullet
                 for (unsigned axis = 0; axis < 3; ++axis)
                 {
                     require(std::isfinite(request.mWorldVector[axis]), "nonfinite native Down world vector");
-                    // Original4707B0 binary32 products, then4529E0 stores with
-                    // the separately stored native world-to-length constant.
-                    const float scaled = float(double(request.mWorldVector[axis]) * double(settings.mForce));
+                    const float scaled = request.mWorldVector[axis] * settings.mForce;
                     require(std::isfinite(scaled), "native Down world vector product overflow");
                     source[axis]
                         = float(double(scaled) * double(static_cast<float>(ESM4::PhysicsUnits::HavokPerWorldUnit)));
@@ -3519,9 +3473,7 @@ namespace NifBullet
                         target->mState.mCollisionFlags});
             }
         }
-        // Original88F4C5 retains requested motion independently of the body's
-        // actual motion. Stage that collision metadata before the scene hook;
-        // skipped selector branches retain the previous request.
+        // Preserve the requested motion even when the body uses another mode.
         for (const auto& update : bodyUpdates)
         {
             const auto dispatch = ESM4::resolvePhysicalBlendDispatch(update.mHierarchyGain,
@@ -3853,8 +3805,7 @@ namespace NifBullet
             require(finite(result.mLinear) && finite(result.mAngular), "pose drive exceeds world velocity domain");
             pending.push_back(result);
         }
-        // Original8A6410 prepares activation before the actual89DB90/89DBB0
-        // stores. Preserve live poses, forces, contacts and interpolation state.
+        // Prepare activation before changing the body's motion.
         for (const auto& result : pending)
         {
             mImpl->activateGroup(result.mActivationGroup);

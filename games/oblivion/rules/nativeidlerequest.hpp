@@ -54,14 +54,9 @@ namespace ESM4
         // Apply in order to a staged ownership graph before publishing it.
         std::vector<NativeIdleRequestEffect> mEffects;
     };
-    // Original475300: retire a matching resident primary; keep the first two
-    // old requests in fixed D4/D8 positions. A full pair destroys the outgoing
-    // primary, without shifting or destroying the earlier retained requests.
-    // Null replacement represents failed request allocation, not pending IO.
+    // Retire the matching primary without disturbing other residents.
     NativeIdleRequestSlotChange replaceNativeIdleRequest(const NativeIdleRequestSlots& slots,
         std::uint64_t residentSlot0, std::optional<NativeIdleRequest> replacement);
-    // Original475440. First boolean clears secondary; second forces immediate
-    // destruction. Otherwise primary is retired before secondary is promoted.
     NativeIdleRequestSlotChange clearNativeIdleRequest(const NativeIdleRequestSlots& slots,
         std::uint64_t residentSlot0, bool clearSecondary, bool immediate);
 
@@ -72,9 +67,6 @@ namespace ESM4
         std::uint64_t mActionSequence;
         bool mStarted;
     };
-    // Original476380/477E50 after secondary promotion and actual registration/
-    // selection. A failed start changes status1 to3; it does not fabricate a
-    // sequence or action11. Caller must execute the native failure cleanup.
     NativeIdleRequestStart startNativeIdleRequest(const NativeIdleRequest& request,
         bool registered, std::uint64_t selectedSequence, std::int16_t action, std::uint64_t actionSequence);
 
@@ -84,9 +76,7 @@ namespace ESM4
         std::int16_t mAction;
         bool mCompleted;
     };
-    // Original477AD0: no sequence or actual NI state0 completes status2.
-    // A nonnull sequence requires its resolved state; missing context throws.
-    // Policy1 retains the completed request and its sequence reference.
+    // Missing and inactive sequences both count as complete.
     NativeIdleRequestCompletion completeNativeIdleRequest(const NativeIdleRequest& request,
         std::optional<std::uint32_t> sequenceState, std::int16_t action);
     bool nativeIdleRequestReady(const NativeIdleRequestSlots& slots) noexcept;
@@ -95,9 +85,7 @@ namespace ESM4
     struct NativeIdleRequestDestruction
     {
         std::uint64_t mDetachSequence = 0;
-        // Policy1: 4729F0 cancels the request-keyed loader job when no loaded
-        // info exists and status is still0. Apply before freeing the request;
-        // removing its slot alone does not suppress a later delivery.
+        // Cancel the loader job using the request's key.
         bool mCancelPendingLoad = false;
         // Resulting cache mutation. Native can repeat a group erasure;
         // the second erase has no entry left to remove.
@@ -106,10 +94,6 @@ namespace ESM4
         std::int16_t mAction = ESM4::ProcessAction::Idle;
         std::uint64_t mActionSequence = 0;
     };
-    // Original472ED0/4729F0, supplied resolved resource group/cache and process
-    // action reference. This differs from completion: destructor action clear
-    // additionally requires the process sequence to match this request.
-    // Manager detachment precedes request destruction; cache erase follows it.
     NativeIdleRequestDestruction destroyNativeIdleRequest(const NativeIdleRequest& request,
         std::optional<std::uint16_t> resourceGroup, std::optional<std::uint64_t> cachedSequence,
         std::int16_t action, std::uint64_t actionSequence);

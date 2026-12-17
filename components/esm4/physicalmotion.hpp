@@ -9,9 +9,6 @@
 
 namespace ESM4
 {
-    // Original47DA70/47F7B0: sphere(x,y,z,r), planes(nx,ny,nz,d)
-    // using normal.dot(point)-d. A sphere tangent on the negative side is
-    // outside, including a zero-radius point exactly on a plane.
     bool nativeReactionSphereInFrustum(const std::array<float, 4>& sphere,
         const std::array<std::array<float, 4>, 6>& planes);
 
@@ -41,11 +38,6 @@ namespace ESM4
         std::uint32_t mCursor;
     };
 
-    // Original8AA990 general authored-key evaluation with an explicit cached
-    // lower segment cursor. Return the next cursor without mutating input.
-    // Empty/single-key paths ignore unused time/cursor fields. Ordered multi-key
-    // input extrapolates before the first key and retains a terminal last-key
-    // cursor after the final key. Used times and gains must remain finite.
     PhysicalBlendEvaluation evaluatePhysicalBlendKeys(
         std::span<const PhysicalBlendKey> keys, float time, std::uint32_t cursor);
 
@@ -70,9 +62,7 @@ namespace ESM4
         friend bool operator==(const PhysicalBlendTiming&, const PhysicalBlendTiming&) = default;
     };
 
-    // Original7155A0 uses a shared last-result cache. Its identity includes
-    // cycle mode, bounds and uncycled key time, but excludes the reverse flag.
-    // The runtime authority owns this cache; it is not static helper state.
+    // Cache the last result across callers.
     struct PhysicalBlendTimeCache
     {
         std::uint32_t mCycle = 0xffffffffu;

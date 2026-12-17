@@ -39,15 +39,14 @@ namespace ESM4
         const float length = rounded(std::sqrt(double(squared)));
         if (length <= 9.999999974752427e-7f)
         {
-            // Original43F350 clears the direction first; its caller still
-            // multiplies all three zero components by the signed force.
+            // Clear stale direction even when no new direction can be computed.
             const float zero = std::copysign(0.f, force);
             return {zero, zero, zero};
         }
         const float reciprocal = rounded(1.0 / length);
         std::array<float, 3> result;
         for (std::size_t i = 0; i < result.size(); ++i)
-            result[i] = rounded(double(rounded(double(delta[i]) * reciprocal)) * force);
+            result[i] = rounded(delta[i] * reciprocal * force);
         return result;
     }
 
@@ -61,10 +60,7 @@ namespace ESM4
         }
         float squaredKnockback(const std::array<float, 3>& vector)
         {
-            // MULPS and ADDSS store after every operation, unlike x87 length.
-            const float xy = rounded(double(rounded(double(vector[0]) * vector[0]))
-                + rounded(double(vector[1]) * vector[1]));
-            return rounded(double(xy) + rounded(double(vector[2]) * vector[2]));
+            return rounded(vector[0] * vector[0] + vector[1] * vector[1] + vector[2] * vector[2]);
         }
     }
 
@@ -81,9 +77,9 @@ namespace ESM4
         {
             finite(worldVector[i]);
             const float scaled = rounded(ESM4::PhysicsUnits::toHavok(worldVector[i]));
-            candidate.mAcceleration[i] = rounded(double(scaled) * reciprocal);
+            candidate.mAcceleration[i] = rounded(scaled * reciprocal);
         }
-        // Original890854 skips on equality as well as a weaker magnitude.
+        // Equal strength does not replace the current impulse.
         return squaredKnockback(candidate.mAcceleration) > squaredKnockback(previous.mAcceleration)
             ? candidate : previous;
     }
@@ -99,8 +95,7 @@ namespace ESM4
             state.mAcceleration = {};
         else if ((flags & 0x1800) == 0)
             for (std::size_t i = 0; i < result.size(); ++i)
-                result[i] = rounded(double(rounded(double(state.mAcceleration[i]) * state.mRemaining))
-                    + baseVelocity[i]);
+                result[i] = rounded(state.mAcceleration[i] * state.mRemaining + baseVelocity[i]);
         return result;
     }
 
@@ -110,7 +105,7 @@ namespace ESM4
         nonnegative(elapsed);
         if (state.mRemaining <= 0)
             return;
-        const float next = rounded(double(state.mRemaining) - elapsed);
+        const float next = rounded(state.mRemaining - elapsed);
         state.mRemaining = std::max(0.f, next);
         if (next <= 0)
             state.mAcceleration = {};
@@ -129,7 +124,7 @@ namespace ESM4
             // the plane constant and stores again before either comparison.
             const float dot = rounded(double(sphere[1]) * plane[1]
                 + double(sphere[0]) * plane[0] + double(sphere[2]) * plane[2]);
-            const float distance = rounded(double(dot) - plane[3]);
+            const float distance = rounded(dot - plane[3]);
             finite(distance);
             if (distance <= -sphere[3]) return false;
         }
@@ -139,7 +134,7 @@ namespace ESM4
     static PhysicalBlendGains interpolatePhysicalBlend(
         const PhysicalBlendKey& first, const PhysicalBlendKey& last, float time)
     {
-        const float interval = rounded(double(last.mTime) - first.mTime);
+        const float interval = rounded(last.mTime - first.mTime);
         if (interval == 0.f)
             return first.mGains;
         const float fraction = rounded((double(time) - first.mTime) / interval);
@@ -170,8 +165,6 @@ namespace ESM4
         const auto& last = keys.back();
         if (first.mTime > last.mTime || time < first.mTime || time > last.mTime)
             throw std::invalid_argument("invalid native physical blend key interval");
-        // Original8AAB0F stores the key interval, not the numerator. Even the
-        // first endpoint follows interpolation (including signed-zero sums).
         return interpolatePhysicalBlend(first, last, time);
     }
 
@@ -185,8 +178,7 @@ namespace ESM4
             finite(key.mGains.mHierarchy);
             finite(key.mGains.mVelocity);
         }
-        // Original8AA990 does not inspect the clock or cached segment for a
-        // constant controller. Its authored key time is unused as well.
+        // A single key needs neither a clock nor a cached segment.
         if (keys.size() == 1)
             return {keys.front().mGains, cursor};
         finite(time);
@@ -225,12 +217,10 @@ namespace ESM4
             next.mElapsed = 0.f;
         else
         {
-            const float delta = rounded(double(absoluteTime) - next.mPreviousTime);
-            next.mElapsed = rounded(double(next.mElapsed) + delta);
+            const float delta = rounded(absoluteTime - next.mPreviousTime);
+            next.mElapsed = rounded(next.mElapsed + delta);
         }
         next.mPreviousTime = absoluteTime;
-        // Original715619 adds the positive-zero phase before clamping. Keep
-        // this store separate from elapsed so a stored -0 yields key time +0.
         const float keyTime = rounded(double(next.mElapsed) + 0.0);
         const float result = std::clamp(keyTime, 0.f, duration);
         clock = next;
@@ -262,10 +252,10 @@ namespace ESM4
             delta = (timing.mFlags & 1) ? 0.f : inputTime;
         }
         else
-            delta = rounded(double(inputTime) - next.mPreviousTime);
+            delta = rounded(inputTime - next.mPreviousTime);
         next.mElapsed = rounded(double(timing.mFrequency) * delta + next.mElapsed);
         next.mPreviousTime = inputTime;
-        const float keyTime = rounded(double(next.mElapsed) + timing.mPhase);
+        const float keyTime = rounded(next.mElapsed + timing.mPhase);
         const std::uint32_t cycle = (timing.mFlags >> 1) & 3u;
         float result;
         if (cache.mCycle == cycle && cache.mStopKey == timing.mStopKey
@@ -276,31 +266,30 @@ namespace ESM4
             result = keyTime;
             if (cycle <= 1)
             {
-                const float interval = rounded(double(timing.mStopKey) - timing.mStartKey);
+                const float interval = rounded(timing.mStopKey - timing.mStartKey);
                 if (interval == 0.f)
                     result = timing.mStartKey;
                 else if (cycle == 0)
                 {
-                    const float offset = rounded(double(keyTime) - timing.mStartKey);
-                    const float remainder = rounded(std::fmod(double(offset), double(interval)));
-                    result = rounded(double(remainder) + timing.mStartKey);
+                    const float offset = rounded(keyTime - timing.mStartKey);
+                    const float remainder = std::fmod(offset, interval);
+                    result = rounded(remainder + timing.mStartKey);
                     if (result < timing.mStartKey)
-                        result = rounded(double(result) + interval);
+                        result = rounded(result + interval);
                 }
                 else
                 {
-                    const float period = rounded(double(interval) + interval);
-                    float remainder = rounded(std::fmod(double(keyTime), double(period)));
+                    const float period = rounded(interval + interval);
+                    float remainder = std::fmod(keyTime, period);
                     if (remainder < 0.f)
-                        remainder = rounded(double(remainder) + period);
+                        remainder = rounded(remainder + period);
                     // Native ping-pong uses the unshifted key time. Reflection
                     // and start-key addition share one final float store.
                     result = rounded((remainder >= interval ? double(period) - remainder : double(remainder))
                         + timing.mStartKey);
                 }
             }
-            // Original7157B1 tests Stop first and only then Start. Recovery's
-            // startKey=1 can exceed a configured duration; retain that order.
+            // Check Stop first when the interval is reversed.
             if (result > timing.mStopKey)
                 result = timing.mStopKey;
             else if (result < timing.mStartKey)

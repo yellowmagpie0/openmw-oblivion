@@ -44,8 +44,6 @@ namespace ESM4
             if (!value) throw std::invalid_argument("incorrect native enchantment setting type");
             return *value;
         };
-        // Original initializers9EE2FF/9EE32F/9EFDEF/9EE35F. The installed
-        // Oblivion.esm overrides only the exponent here, from1.25 to1.28.
         result.mAreaMultiplier = read("fmagicareabasecostmult", result.mAreaMultiplier);
         result.mDurationMultiplier = read("fmagicdurmagbasecostmult", result.mDurationMultiplier);
         result.mMagnitudeExponent = read("fmagiccostscale", result.mMagnitudeExponent);

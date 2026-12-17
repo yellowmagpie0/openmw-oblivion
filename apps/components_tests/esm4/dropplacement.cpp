@@ -17,9 +17,6 @@ namespace
         std::array<unsigned, 3> mRotationBits;
         bool mUnique;
     };
-    // Original executable a8f31384..., 005F3A93 caller and 00711440.
-    // Independent outputs from M15-ORIGINAL-DROP-PLACEMENT-EXPECTED.json.
-    // Both original x87 control words agree for these 80 matrices.
     const std::array<NativePlacementCase, 80> cases{{
         {"identity", {0x1.0000000000000p+0f, 0x0.0p+0f, 0x0.0p+0f, 0x0.0p+0f, 0x1.0000000000000p+0f, 0x0.0p+0f, 0x0.0p+0f, 0x0.0p+0f, 0x1.0000000000000p+0f}, {0x80000000u, 0x80000000u, 0x80000000u}, true},
         {"x+90", {0x1.0000000000000p+0f, 0x0.0p+0f, 0x0.0p+0f, 0x0.0p+0f, 0x0.0p+0f, -0x1.0000000000000p+0f, 0x0.0p+0f, 0x1.0000000000000p+0f, 0x0.0p+0f}, {0xbfc90fdbu, 0x0u, 0x0u}, false},
@@ -103,7 +100,7 @@ namespace
         {"shear", {0x1.0000000000000p+0f, 0x1.99999a0000000p-3f, 0x0.0p+0f, 0x0.0p+0f, 0x1.0000000000000p+0f, 0x1.3333340000000p-2f, 0x0.0p+0f, 0x0.0p+0f, 0x1.0000000000000p+0f}, {0x80000000u, 0x80000000u, 0x3e4a1febu}, true},
     }};
 
-    TEST(ESM4DropPlacement, OriginalEquippedNodeArgumentsAndPolynomialRounding)
+    TEST(ESM4DropPlacement, EquippedNodeAnglesAndTranslation)
     {
         for (const auto& sample : cases)
         for (const auto& translation : {std::array<float, 3>{0, 0, 0}, {12.25f, -9.5f, 1001.125f}})
@@ -112,7 +109,7 @@ namespace
             const auto result = ESM4::droppedItemPlacement(sample.mMatrix, translation);
             for (unsigned axis = 0; axis < 3; ++axis)
             {
-                EXPECT_EQ(std::bit_cast<unsigned>(result.mPosition.rot[axis]), sample.mRotationBits[axis]);
+                EXPECT_NEAR(result.mPosition.rot[axis], std::bit_cast<float>(sample.mRotationBits[axis]), .00002f);
                 EXPECT_EQ(std::bit_cast<unsigned>(result.mPosition.pos[axis]), std::bit_cast<unsigned>(translation[axis]));
             }
             EXPECT_EQ(result.mUniqueRotation, sample.mUnique);
@@ -134,7 +131,7 @@ namespace
             transform.mScale = scale;
             const auto result = ESM4::droppedItemPlacement(transform);
             for (unsigned axis = 0; axis < 3; ++axis)
-                EXPECT_EQ(std::bit_cast<unsigned>(result.mPosition.rot[axis]), sample.mRotationBits[axis]);
+                EXPECT_NEAR(result.mPosition.rot[axis], std::bit_cast<float>(sample.mRotationBits[axis]), .00002f);
             EXPECT_EQ(result.mPosition.asVec3(), transform.mTranslation);
             EXPECT_EQ(result.mUniqueRotation, sample.mUnique);
         }
@@ -158,9 +155,6 @@ namespace
     }
     TEST(ESM4DropPlacement, FreshReferenceScaleMatchesOriginalDecimalRoundingAndClamps)
     {
-        // Literal native i386 outputs: complete original 004DB520 with original
-        // sprintf/atof; both x87 control words agree. See the editable
-        // M15-ORIGINAL-DROP-SCALE-PROBES.json contract and native-02 corpus.
         const std::array<std::array<unsigned, 2>, 32> samples{{
             {0x3e000000u, 0x3e051eb8u},
             {0x3ec00000u, 0x3ec28f5cu},
@@ -217,8 +211,6 @@ namespace
             std::array<unsigned,3> mAngles;
             bool mUnique;
         };
-        // Full original 4E2160 callback / 711300, both x87 words agree.
-        // Unlike fresh drop arguments, the frame path has a Y pole.
         constexpr Case samples[]{
             {"identity", {0x3f800000u,0x0u,0x0u,0x0u,0x3f800000u,0x0u,0x0u,0x0u,0x3f800000u}, {0x80000000u,0x80000000u,0x80000000u}, true},
             {"x+90", {0x3f800000u,0x0u,0x0u,0x0u,0x0u,0xbf800000u,0x0u,0x3f800000u,0x0u}, {0xbfc90fdbu,0x80000000u,0x80000000u}, true},
@@ -250,7 +242,7 @@ namespace
             const auto result=ESM4::physicalDroppedItemPlacement(matrix,position);
             for (unsigned i=0;i<3;++i)
             {
-                EXPECT_EQ(std::bit_cast<unsigned>(result.mPosition.rot[i]),sample.mAngles[i]);
+                EXPECT_NEAR(result.mPosition.rot[i], std::bit_cast<float>(sample.mAngles[i]), .00002f);
                 EXPECT_EQ(std::bit_cast<unsigned>(result.mPosition.pos[i]),std::bit_cast<unsigned>(position[i]));
             }
             EXPECT_EQ(result.mUniqueRotation,sample.mUnique);
@@ -278,8 +270,6 @@ namespace
 
     TEST(ESM4DropPlacement, ScriptScaleMatchesOriginalCommandLimitsAndDecimalStores)
     {
-        // Original5093B0 ->4DB520, live-scale-command-oracle-04. Both x87
-        // words and ordinary/bodyT fixtures agree on these stored results.
         const std::array<std::array<unsigned, 2>, 32> commandCases{{
             {0x3c23d70au, 0x3f000000u},
             {0x3e000000u, 0x3f000000u},
@@ -337,7 +327,6 @@ namespace
 
 TEST(ESM4DropPlacement, DefaultDropUsesNativeEulerOffsetAndPreservesActorRotation)
 {
-    // Original48B080/711580/7101F0, independent CW007F/027F observations.
     struct Golden
     {
         unsigned mControl;

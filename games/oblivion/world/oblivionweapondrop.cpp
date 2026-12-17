@@ -1238,9 +1238,7 @@ namespace MWWorld
                     if (referenceDefinition->mBodies.empty() || !referenceDefinition->mReferenceRoot
                         || referenceDefinition->mSourceHash != file->mHash)
                         throw std::invalid_argument("Player disarm has no identified world weapon body");
-                    // Original660CC0 moves the created object by position minus
-                    // its world-bound center, then stores that root position.
-                    // Use the actual prepared world model, after scabbard removal.
+                    // Center the dropped model on the requested position after removing its scabbard.
                     const auto rotation = Misc::Convert::makeOsgQuat(placed.mPos);
                     auto model = objects.prepareModel(preview, worldModel, rotation, MWRender::Mask_Object,
                         referenceDefinition.get());

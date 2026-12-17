@@ -1,4 +1,3 @@
-// Original521370 results; all three control words retained.
 {"", ""},
 {"", ""},
 {"", ""},

@@ -101,9 +101,7 @@ namespace ESM4
             auto& node = result.mNodes[index];
             if (defined[index])
             {
-                // Original44DCF0 dispatches reset/init before an ordinary
-                // override. The serialized Deleted/special-flag lifecycle
-                // cannot be reconstructed by pretending it takes this path.
+                // Deleted and special overrides cannot be replayed as ordinary replacements.
                 if (event.mFlags & (Rec_Deleted | ESM4::IdleSpecialOverride))
                     throw std::invalid_argument("native idle replay requires ordinary override flags");
                 auto& siblings = node.mParent ? result.mNodes[*node.mParent].mChildren
@@ -135,9 +133,7 @@ namespace ESM4
                 rootBanks[index] = bank->second;
                 siblings = &result.mBanks[bank->second].mRoots;
             }
-            // Actual520B2F dispatch: null predecessor starts a live chain at
-            // the front; Deleted starts at the end. A known predecessor in
-            // another array is absent from this one and also appends.
+            // Without a predecessor, live entries go first and deleted entries go last.
             auto position = previous || (event.mFlags & Rec_Deleted) ? siblings->size() : 0;
             if (previous)
                 if (const auto sibling = std::find(siblings->begin(), siblings->end(), *previous);

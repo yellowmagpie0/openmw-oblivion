@@ -48,8 +48,7 @@ namespace ESM4
         float yaw;
         if (!store(math.add(input.mYaw, input.mSecondaryYaw), yaw))
             return std::nullopt;
-        // Actual Player65DA60/65ABB0 heading read and one wrap, not fmod.
-        // A3D5B0 is the float-rounded circle stored in a double slot.
+        // Adjust the heading by at most one turn.
         constexpr double circle = 6.2831854820251465;
         if (yaw < 0)
         {

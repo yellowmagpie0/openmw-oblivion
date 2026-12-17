@@ -341,8 +341,7 @@ namespace MWWorld
         static std::optional<double> getScriptIsFacingUp(const World& gameWorld, const ESM::FormKey& actor);
         static std::optional<double> getScriptIsWeaponOut(const World& gameWorld, const ESM::FormKey& actor);
         static std::optional<double> getScriptWeaponAnimationType(const World& gameWorld, const ESM::FormKey& actor);
-        // Original521450 uses the raw actor base model and null second
-        // reference. This prepares selection only; it does not start recovery.
+        // Use the raw base model for idle lookup.
         static OblivionNativeIdleSelection prepareGetUpIdle(const World& gameWorld, const Ptr& actor);
         // Submit outstanding request loads and admit completed results on the
         // main thread. No IDLE selection, NI start, clock advance or RNG draw.

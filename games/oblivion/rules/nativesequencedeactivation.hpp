@@ -5,8 +5,6 @@
 
 namespace ESM4
 {
-    // Original6C9CEF offset correction in the observed PC24 frame context.
-    // The caller owns the NI state guard. Other timing fields are retained.
     MeleeSequenceTiming deactivateNativeSequenceTiming(const MeleeSequenceTiming& state, float frequency);
 
     // Static validation, including cached activation and cold retirement masks.

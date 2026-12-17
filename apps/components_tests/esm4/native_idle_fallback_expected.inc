@@ -1,4 +1,3 @@
-// Original full521450 read-consumption experiment; child condition supplies declared mutations.
 {false, false, -1, -1, false},
 {false, false, -1, 0, false},
 {false, false, -1, 1, false},

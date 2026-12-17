@@ -31,17 +31,9 @@ namespace ESM4
     LoadedEffectSetting mergeLoadedEffectSetting(
         LoadedEffectSetting previous, const EffectSettingData& authored);
 
-    // Original548AD0 scalar result under the game's single-precision x87
-    // control. Caller owns hostility/class/range admission and selects the
-    // general and effect-specific resistance AVs. Weakness can exceed one;
-    // either resistance >=100 returns zero. Preserve the original intermediate
-    // rounding, including cancellation to zero below100. No RNG is consumed.
     float nativeEffectResistanceMultiplier(float generalResistance, float effectResistance);
 
-    // Original6171F0/5490C0 physical-contact Disease1 transfer. Its percentile
-    // comparison is inclusive: draw0 can pass a zero threshold, even at100
-    // resistance. Caller owns Player/unarmed/carrier admission, the RNG draw,
-    // duplicate ownership, grant transaction and presentation.
+    // The draw is inclusive, so zero can pass even at full resistance.
     bool diseaseTransferSucceeds(std::int32_t resistance, float base, float multiplier,
         std::uint8_t percentile);
     struct DiseaseTransferSettings

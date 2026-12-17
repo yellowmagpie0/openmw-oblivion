@@ -101,8 +101,6 @@ TEST(ESM4MasteryRules, DefensiveDisarmRequiresMasterShieldOrUnarmedHandAndRealWe
 
 TEST(ESM4MasteryRules, NativeTargetLookupRejectionsSpendNoDisarmRoll)
 {
-    // Original5FC2B0 ->5E4A80 and side-power5FC0EB ->5E4A80.
-    // Target entry guards precede RNG; source drawn is checked after RNG.
     struct Golden
     {
         ESM4::DisarmTargetWeaponInput mTarget;
@@ -219,7 +217,6 @@ TEST(ESM4MasteryRules, FixedSeedInclusiveAndStrictProcDistributions)
 
 TEST(ESM4MasteryRules, UnarmedRecoilUsesZeroAbsorptionBlockRankAndInclusiveDraw)
 {
-    // Original5FFEDF..5FFF52, independently executed in closure-mastery-oracle-03.
     for (int block : {49, 50, 51})
         for (int hand : {49, 50, 51})
             for (bool active : {false, true})
@@ -264,7 +261,7 @@ TEST(ESM4MasteryRules, BowZoomMatchesOriginalDelayFovStoresAndRestoration)
 {
     const ESM4::BowZoomSettings zoom{30, .25f, 2.75f};
     ESM4::BowZoomInput input{50, 5, 2.75f, 75, 75, 75, .125f, true, false, false, true, true};
-    // Literal original666670 observations; equality at the delay passes.
+    // Equality at the delay is enough.
     EXPECT_EQ(ESM4::bowZoomFov(input, zoom, mastery), 75.f);
     input.mElapsed = std::nextafter(2.75f, 0.f);
     EXPECT_FALSE(ESM4::bowZoomFov(input, zoom, mastery));
@@ -504,8 +501,7 @@ TEST(ESM4MasteryRules, OrdinaryHitPhasesAllowSpeechDrawsBeforeTheLowerBlockRoll)
         installedPhysical, {.35f, .1f}, mastery);
     EXPECT_EQ(prefix, (ESM4::OrdinaryHitPrefixResult{3, false, true}));
     unsigned cursor = prefix.mDraws;
-    // Original5E7010's SceneComplex speech gate takes this draw and rejects
-    // before INFO selection. The caller, not the numeric phases, owns it.
+    // A rejected speech attempt consumes a draw before any response conditions run.
     EXPECT_EQ(stream[cursor++] % 8, 7);
     const auto tail = ESM4::ordinaryHitBlockTail(input.mBlock,
         std::span(stream).subspan(cursor), settings, mastery);

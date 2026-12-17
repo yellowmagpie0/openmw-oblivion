@@ -68,7 +68,6 @@ TEST(ESM4ActorStats, NpcHealthUsesLevelsGainedAndLowLevelScaling)
 {
     const ESM4::NpcDynamicStatsSettings settings{.5f, 4, 4, .4f, 1.5f};
     ESM4::NpcDynamicStatsInput input{49, 49, 37, 23, 50, 1, false, 0};
-    // Independently executed original 00547F80, installed GMST values.
     const std::array<unsigned, 6> expected{19, 29, 41, 54, 69, 144};
     const std::array<std::int16_t, 6> levels{1, 2, 3, 4, 5, 20};
     for (std::size_t i = 0; i < levels.size(); ++i)
@@ -151,7 +150,7 @@ TEST(ESM4ActorStats, NpcDynamicStatsRejectUnsupportedDomainsAndOverflow)
 
 TEST(ESM4ActorStats, NpcAutoCalculationMatchesOriginalAttributeAndSkillFixture)
 {
-    // Original 005222D0 fixture with duplicate signed racial skill bonuses.
+    // Racial skill bonuses may repeat and may be negative.
     const ESM4::NpcAutoStatsInput input{2, {36, 28, 71, 80, 56, 56, 35, 69}, 53,
         {6, 0}, {12, 13, 15, 25, 18, 27, 28}, 0,
         {{{2, 1}, {6, 0}, {7, 1}, {5, 2}, {1, 1}, {2, 0}, {2, 1},

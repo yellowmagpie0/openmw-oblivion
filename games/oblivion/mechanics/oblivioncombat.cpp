@@ -1107,8 +1107,7 @@ namespace MWMechanics
                             }
                         }
                         magnitude = ESM4::clampValueModifierDelta(av, effect.mCode, magnitude, current);
-                        // Original VMOD6A84D0 routes nonplayer Ability4 to
-                        // virtual294 (Maximum), not the Player base writer.
+                        // Non-player abilities modify the maximum value.
                         values.mValues[av] = ESM4::changeActorValueModifier(values.mValues[av], values.mOwner,
                             av, ESM4::ActorValueModifier::Maximum, magnitude);
                         owned.mEffects.push_back({effect.mEffectIndex, effect.mCode, av, magnitude,
@@ -1446,9 +1445,7 @@ namespace MWMechanics
         validateNonPlayerQuery(value);
         auto candidate = nonPlayerValues(actor);
         value = nonPlayerValueIndex(actor.getType() == ESM::REC_CREA4, value);
-        // LowProcess +278 is a no-op in the original engine. Keep any
-        // retained Maximum values intact rather than creating a latent write
-        // that appears when the actor later enters an active process tier.
+        // Ignore Maximum changes while inactive so they cannot surface after activation.
         if (modifier == ESM4::ActorValueModifier::Maximum && candidate.mProcess == ESM4::ActorValueProcess::Low)
         {
             if (!std::isfinite(delta))
@@ -1814,11 +1811,6 @@ namespace MWMechanics
         }
         else
         {
-            // TESNPC post-load resets Player form7's three resource fields
-            // before actor construction (5240B2..5240E0). The winning store
-            // retains authored data; readiness uses those separate zero form
-            // contributions. preparePlayerValues then applies saved base
-            // overrides before deriving resources from current attributes.
             values.mPlayerFormValues = {{0, 0, 0, 0}};
             values.mPassiveAbilities.emplace();
             preparePlayerValues(values, MWWorld::resolveOblivionPlayerDynamicBaseSettings(store));
@@ -2088,9 +2080,7 @@ namespace MWMechanics
             }
         }
         preparePlayerValues(candidate, settings);
-        // Original6A88D0 queries5E33B0(false): states1/2/6. This is a
-        // terminal-state cleanup, not an essential form predicate. It uses
-        // integer base Health after the inverse, without an Alive callback.
+        // Terminal states require cleanup even for essential actors.
         if ((av == ESM4::AV::Endurance || av == ESM4::AV::Health) && (life->mPhase == ESM4::ActorLifePhase::Dead
                 || life->mPhase == ESM4::ActorLifePhase::EssentialUnconscious))
         {
@@ -2526,7 +2516,7 @@ namespace MWMechanics
         if (found == mActorValues.end())
             throw std::invalid_argument("native knocked transition requires actor authority");
         if (found->second.mProcess == ESM4::ActorValueProcess::Low)
-            return; // Original Low/MiddleLow virtual68F970 is a no-op.
+            return;
         mPreparedGetUpIdentity.mValue.reset();
         if (state != 0) endBlockingDodge(actor);
         found->second.mProcessKnockedState = state;
@@ -2811,8 +2801,6 @@ namespace MWMechanics
             throw std::invalid_argument("native resurrection requires initialized lifecycle");
         auto life = found->second;
         prepareResurrectionReset(values, life);
-        // Original fresh LowProcess6438F0 clears the containing DWORD30,
-        // including BaseProcess's alert byte31.
         values.mProcessAlerted = false;
         PreparedNonPlayerView prepared(actor, values, findActorBase(values.mBase), &life);
         std::swap(mActorValues.at(values.mActor), values);

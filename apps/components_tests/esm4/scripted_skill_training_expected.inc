@@ -1,4 +1,3 @@
-// Original command0050D020 with disclosed constant100 XP requirement.
 {20, 0.0f, 0, false, 20, 0.0f},
 {20, 25.0f, 0, false, 20, 25.0f},
 {20, 125.0f, 0, false, 20, 125.0f},

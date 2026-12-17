@@ -20,16 +20,13 @@ namespace ESM4
         if (authored.mSchool != EffectProfile::Illusion || authored.mResistanceActorValue != ESM4::AV::ResistParalysis
             || authored.mAssociatedForm || !std::isfinite(authored.mBaseCost))
             return false;
-        // Original417420 initializer arguments: flags01000173, static AV48.
-        // Full native self-cast matrices verify both compiled and vanilla
-        // loaded01000D73 profiles. General authored flag variants stay guarded.
         const auto ready
             = mergeLoadedEffectSetting({ EffectProfile::CompiledParalysis, ESM4::AV::Paralysis }, authored);
         if (ready.mData != ESM4::AV::Paralysis
             || (ready.mFlags != EffectProfile::CompiledParalysis && ready.mFlags != EffectProfile::LoadedParalysis))
             return false;
         if (!spell)
-            return true; // Original41D590 fallback: fixed cost0, one self PARA10.
+            return true; // Fallback spells have one self-targeted paralysis effect.
         if ((spell->mFlags & Rec_Deleted) || !spell->mData || spell->mData->mType != 0 || spell->mData->mCost != 0
             || spell->mData->mLevel != 0 || spell->mData->mFlags != 1 || spell->mEffects.size() != 1)
             return false;

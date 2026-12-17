@@ -49,7 +49,7 @@ namespace ESM4
             if (span.mStartClock)
             {
                 finite(*span.mStartClock);
-                const float stop = static_cast<float>(double(*span.mStartClock) + span.mDuration);
+                const float stop = *span.mStartClock + span.mDuration;
                 finite(stop);
                 if (!timing.mOffset || (state.mInactive && clock && *clock < stop))
                     throw std::invalid_argument("invalid native clamp sequence retirement clock");
@@ -70,8 +70,7 @@ namespace ESM4
         if (state.mRetirement) throw std::invalid_argument("native clamp retirement requires a resident sequence");
         auto next = state;
         next.mTiming.mEasing = false;
-        // Positive6C9CCD retains offset. Only immediate6C9CEF and eventual
-        // state3 expiry perform the history/frequency correction.
+        // Preserve the offset during a timed fade.
         if (duration > 0)
         {
             next.mRetirement = MeleeSequenceRetirement{duration, {}};
@@ -111,10 +110,10 @@ namespace ESM4
         if (next.mRetirement)
         {
             auto& span = *next.mRetirement;
-            // Original6CA950 initializes offset before checking state3 expiry.
+            // Initialize the offset even if the sequence is already easing out.
             if (!next.mTiming.mOffset) next.mTiming.mOffset = initialMeleeSequenceOffset(animationClock);
             if (!span.mStartClock) span.mStartClock = animationClock;
-            const float stop = static_cast<float>(double(*span.mStartClock) + span.mDuration);
+            const float stop = *span.mStartClock + span.mDuration;
             if (!std::isfinite(stop)) throw std::invalid_argument("overflowing native clamp retirement clock");
             next.mTiming.mEaseStart = span.mStartClock;
             next.mTiming.mEaseEnd = stop;

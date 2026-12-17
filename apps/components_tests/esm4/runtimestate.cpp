@@ -4120,8 +4120,6 @@ TEST(ESM4RuntimeState, DropRelationsRemovalMatchesOriginalFirstMatchAndExtraPres
     const auto owner = ESM::FormKey::content("master.esm", 0x123);
     using Items = std::optional<std::vector<ESM::FormKey>>;
     struct Case { Items mBefore; ESM::FormKey mTarget; Items mAfter; };
-    // Independently observed original424C00/65C620 and full4D7D80 wrapper.
-    // Duplicate fixtures deliberately test the helper before wire validation.
     const std::array<Case, 9> cases{{
         {std::nullopt, target, std::nullopt},
         {std::vector<ESM::FormKey>{}, {}, std::vector<ESM::FormKey>{}},

@@ -408,9 +408,7 @@ namespace MWRender
                 const auto paths = camera->getParentalNodePaths(mView.mObjectRoot.get());
                 if (!paths.empty())
                 {
-                    // Original667D60 caches authored camera Z before animation,
-                    // then offsets the loaded skeleton by -height. Only Z is
-                    // the pivot: Camera01's authored Y offset is preserved.
+                    // Cache camera height before animation moves the skeleton.
                     mFirstPersonHeight = osg::computeLocalToWorld(paths.front()).getTrans().z();
                     mFirstPersonRoot = new osg::MatrixTransform;
                     mFirstPersonRoot->setName("Oblivion first-person eye pivot");

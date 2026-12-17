@@ -203,10 +203,9 @@ namespace MWMechanics
             : service->getNonPlayerValue(actor, index); };
         const float defense = value(ESM4::AV::DefendBonus);
         if (actor.getType() == ESM::REC_CREA4)
-            return defense; // Original Creature virtual5E0CD0 reads AV2B directly.
+            return defense;
         const auto integer = [&](std::uint8_t index) {
-            // Armor's caller uses float AV queries then9828C0, rather than
-            // the per-modifier integer actor-value getter or mastery flooring.
+            // Armor uses the fractional actor value before conversion.
             const double current = std::trunc(double(value(index)));
             if (!std::isfinite(current) || current < std::numeric_limits<std::int32_t>::min()
                 || current > std::numeric_limits<std::int32_t>::max())

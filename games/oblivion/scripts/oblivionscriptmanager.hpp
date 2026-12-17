@@ -151,7 +151,6 @@ namespace MWWorld
         float scriptedActorAlpha(const ESM::FormKey& actor) const;
         bool isScriptActivating(const ESM::FormKey& key) const { return mSuppressedActivations.contains(key); }
         std::int64_t playerInfamy() const;
-        // Admission/classification belongs to the caller, as at Original600949.
         void notifyPlayerMurder();
         void dispatchDialogueResponseResult(const ESM::FormKey& info, const Ptr& actor);
         // Shared native conditions/order/history selection for speech and
@@ -159,9 +158,7 @@ namespace MWWorld
         std::optional<ESM::FormKey> selectNativeDialogueInfo(
             const ESM::FormKey& topic, const Ptr& actor, const Ptr& target,
             std::optional<int> serviceMenu = std::nullopt) const;
-        // Automatic616530 barks: select live conditions, play only the first
-        // response, then run its response result even when audio is missing.
-        // The caller owns movement/scene/process eligibility and topic identity.
+        // Automatic dialogue plays only the first response.
         void dispatchAutomaticDialogueResponse(const ESM::FormKey& topic, const Ptr& actor, const Ptr& target);
         // Resolve a linked NPC conversation against the participants' current conditions.
         std::optional<ESM::FormKey> nextConversationInfo(const ESM::FormKey& previous,

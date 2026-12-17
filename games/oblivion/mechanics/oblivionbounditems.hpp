@@ -24,10 +24,6 @@ namespace MWWorld
         friend bool operator==(const OblivionBoundAbilityInput&, const OblivionBoundAbilityInput&) = default;
     };
 
-    // Narrow native bound-equipment prerequisites for the tutorial. Resolves
-    // winning SPEL/MGEF/item definitions; does not create inventory or pretend
-    // that these associated-item effects are passive actor-value modifiers.
-    // Ability4 lifetime is independent of EFIT duration (original68E670).
     std::vector<OblivionBoundAbilityInput> resolveOblivionNpcBoundAbilityInputs(
         const ESMStore& store, const ESM::FormKey& base, bool includeCombatPower = false);
 

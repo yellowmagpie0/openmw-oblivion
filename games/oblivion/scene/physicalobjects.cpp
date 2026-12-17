@@ -404,7 +404,7 @@ namespace MWPhysics
             throw std::invalid_argument("loose scene target identity changed");
         if (!(object.mSceneCollisionFlags & 0x40) || object.mLengthScale != NifBullet::RagdollNativeLengthScale)
             throw std::invalid_argument("loose first synchronization requires pending flags and native units");
-        // Original89EAE0 consumes R/T independently of the separate Ni scale.
+        // Resolve translation and rotation independently of scale.
         auto rigid = Nif::NiTransform::getIdentity();
         rigid.mRotation = world.mRotation;
         rigid.mTranslation = world.mTranslation;
@@ -479,9 +479,7 @@ namespace MWPhysics
         if (!(flags & 1))
             return NifBullet::ragdollReferenceRootFrame(local, local, flags);
         const auto desired = LooseObject::rootTransform(object.rootPose(scale), scale);
-        // Full707370 composes the root world from its previous local before
-        // collision writeback. The world threshold does not prevent the next
-        // local write, and callbacks select independent reference fields.
+        // Compose the root from its previous local transform.
         return NifBullet::ragdollReferenceRootFrame(local, desired, flags);
     }
 

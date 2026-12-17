@@ -871,8 +871,6 @@ namespace
 
     TEST_F(ActorRagdollPoseTest, NativeObjectLocalUsesOriginalSingleCompositionWithPlacementOutsideRoot)
     {
-        // Same independently executed 707370 fixture as ReferenceWorld below;
-        // here the global transform comes from placement, not an authored root.
         const std::array<std::uint32_t, 9> rotation{0x3f3b0df5u,0x3f1d8dc8u,0x3e974e6du,
             0xbf2d20bcu,0x3f3636ceu,0x3e4259e6u,0xbdbf8f0cu,0xbead547au,0x3f6fb0edu};
         const std::array<std::uint32_t, 3> position{0x41b21a51u,0x41bc4696u,0x42105fb0u};
@@ -915,8 +913,6 @@ namespace
 
     TEST_F(ActorRagdollPoseTest, ReferenceWorldRootCapturesOriginalGlobalHierarchyWithoutDoublePlacement)
     {
-        // reference-root-world-capture-oracle-01: actual root initialization
-        // segments then707370 ordinary composition,007F, angles(.2,-.3,.7),scale2.
         const std::array<std::uint32_t, 9> rotation{0x3f3b0df5u,0x3f1d8dc8u,0x3e974e6du,
             0xbf2d20bcu,0x3f3636ceu,0x3e4259e6u,0xbdbf8f0cu,0xbead547au,0x3f6fb0edu};
         const std::array<std::uint32_t, 3> childPosition{0x41b21a51u,0x41bc4696u,0x42105fb0u};

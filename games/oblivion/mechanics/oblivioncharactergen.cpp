@@ -116,8 +116,7 @@ namespace MWWorld
 
     bool oblivionIsClassDefault(World& world, const ESM::FormKey& parameter)
     {
-        // Original4F83D0 queries Player regardless of the command/condition subject.
-        // A non-CLAS parameter becomes null before the identity comparison.
+        // This query always refers to the player.
         const auto recommended = oblivionRecommendedClass(world);
         const auto key = world.getStore().search<ESM4::Class>(parameter) ? parameter : ESM::FormKey{};
         return recommended == key;

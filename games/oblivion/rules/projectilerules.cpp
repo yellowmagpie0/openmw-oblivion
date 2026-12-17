@@ -160,8 +160,7 @@ namespace ESM4
                 if (!sound && result.mMatchedCount < names.size()
                     && prefix(remaining, names[result.mMatchedCount]))
                 {
-                    // Matching advances the slot even when time <= -1 is
-                    // not stored by original51B92E. Preserve signed zero.
+                    // Advance the slot even when the key time is discarded.
                     if (key.mTime > -1)
                         result.mTimes[result.mMatchedCount] = key.mTime;
                     ++result.mMatchedCount;

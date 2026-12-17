@@ -1,4 +1,3 @@
-// Original full521450/model-bank selection and condition visit order.
 {"Creatures\\Dog\\Skeleton.nif", "Creatures\\Dog\\IdleAnims", false, false, false, false, false, 1, {0, 1}, 2},
 {"Creatures\\Dog\\Skeleton.nif", "Creatures\\Dog\\IdleAnims", false, false, false, false, true, 1, {1, -1}, 1},
 {"Creatures\\Dog\\Skeleton.nif", "Creatures\\Dog\\IdleAnims", false, false, false, true, false, 1, {1, -1}, 1},

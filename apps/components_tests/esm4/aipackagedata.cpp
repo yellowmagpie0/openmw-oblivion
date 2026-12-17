@@ -188,9 +188,6 @@ TEST(ESM4AIPackageData, DecodesCTDAAndCTDTParameterTypes)
 
 TEST(ESM4AIPackageData, NativeConditionFunctionPaddingAndTailDoNotSelectTheSubject)
 {
-    // Original56A970/56AC50 padding oracle: the present-target subset of
-    // 168 native load/evaluate profiles. Callback values are supplied here,
-    // as at the declared native query boundary; no actor state is inferred.
     for (const std::uint32_t tail : {0u, 1u, 2u, 3u, 4u, 0xffu, 0xfeedbeefu})
         for (const std::uint32_t padding : {0u, 1u, 0xffffu})
             for (const bool target : {false, true})

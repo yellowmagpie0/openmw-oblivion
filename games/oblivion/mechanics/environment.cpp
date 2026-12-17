@@ -29,8 +29,6 @@ namespace MWMechanics
         if (pushback > 0)
         {
             const auto previous = actorKnockback(key).value_or(ESM4::TimedKnockbackState{});
-            // Original noncontinuous controller branch caps force at1000 and
-            // passes duration0.5 to8907A0, the shared timed knockback setter.
             const auto vector = ESM4::nativeKnockbackVector(incomingVelocity, std::min(pushback, 1000.f));
             const auto pulse = ESM4::replaceNativeKnockback(previous, vector, .5f);
             if (pulse != ESM4::TimedKnockbackState{}) prepared.emplace(key, pulse);
@@ -75,8 +73,6 @@ namespace MWMechanics
             throw std::overflow_error("water contact damage overflow");
         if (!needsAir)
             return OblivionBreathUpdateResult{maximum, maximum, contact, false};
-        // Original HighProcess construction/reset stores 20 at process+238.
-        // Older native saves have no timer until this process is first adopted.
         constexpr float initialBreathSeconds = 20.f;
         const bool waterBreathing = static_cast<float>(integer(ESM4::AV::WaterBreathing)) + potionWaterBreathing != 0.f;
         const auto update = ESM4::updateSwimBreath(

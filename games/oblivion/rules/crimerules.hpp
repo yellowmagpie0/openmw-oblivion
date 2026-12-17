@@ -163,7 +163,7 @@ namespace ESM4
     {
         bool mOffenderPresent = true;
         std::uint32_t mOffenderFlags = 0;
-        std::int32_t mOffenderLifeState = 0; // Native actor +B0, not process knocked state.
+        std::int32_t mOffenderLifeState = 0; // Life state and knock state are independent.
         bool mCandidateActor = true;
         bool mCandidateIsOffender = false;
         std::uint32_t mCandidateFlags = 0;
@@ -204,7 +204,7 @@ namespace ESM4
         std::uint8_t mSitSleepState = 0; // Native state 9 is sleeping; transitions differ.
         bool mInCombat = false; // Native IsInCombat(true) query.
         bool mGuard = false;
-        bool mIncidentSuppressesGuards = false; // Incident +2c, separate from reported +11.
+        bool mIncidentSuppressesGuards = false; // An incident can suppress guards independently of reporting.
         bool mEmitterEvil = false; // Alarm emitter base, not necessarily the victim.
         std::int32_t mFightScore = 0; // Non-guards only; native fightScore with friend enabled.
     };

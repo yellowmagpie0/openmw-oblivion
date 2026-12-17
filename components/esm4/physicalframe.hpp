@@ -10,8 +10,7 @@ namespace ESM4
     inline constexpr std::uint32_t MaxPhysicalSubsteps = 3;
     inline constexpr std::uint32_t LimitedPhysicalSubsteps = 2;
 
-    // Original47D150/47D170 timer state. Tick arithmetic wraps at32 bits;
-    // the pause byte is supplied by the timer's separate lifecycle owner.
+    // Tick differences wrap at the counter width.
     struct PhysicalTimerState
     {
         std::uint8_t mPauseCount = 0;
@@ -24,9 +23,7 @@ namespace ESM4
         friend bool operator==(const PhysicalTimerState&, const PhysicalTimerState&) = default;
     };
 
-    // Full original47D120/47D0F0 nested transitions. Only the outer
-    // transition rebases tick fields; preserve raw uint8/uint32 wrapping.
-    // Host time sampling and balanced pause-source ownership are external.
+    // Only the outermost pause and resume adjust the clock.
     void pausePhysicalTimer(PhysicalTimerState& timer, std::uint32_t tick) noexcept;
     void resumePhysicalTimer(PhysicalTimerState& timer, std::uint32_t tick) noexcept;
 
@@ -69,18 +66,9 @@ namespace ESM4
         std::uint32_t mSubstepCount;
     };
 
-    // Original889810 frame preparation. Mode0 uses fixed substeps,10 smooths;
-    // other raw modes divide the prepared frame. Boolean limits to2 vs3 steps.
-    // Stage clock changes atomically. Finite nonnegative input/smoothing, signed
-    // finite remainder, positive durations and a maximum/fixed-substep quotient
-    // below2^32 are supported.
-    // This neither advances bodies nor resolves the engine's winning settings.
     PhysicalFrameResult preparePhysicalFrame(PhysicalFrameClock& clock,
         const PhysicalFrameSettings& settings, float delta, std::uint32_t rawMode, bool limitSubsteps);
-    // The original API retains Double intermediates. Select Single explicitly
-    // for the observed live main caller's007F arithmetic. Rounded quotients can
-    // generate negative carry; a nonpositive accumulated frame takes no steps
-    // and retains the clock, including that signed carry.
+    // A rounded substep count can leave a negative carry for the next frame.
     PhysicalFrameResult preparePhysicalFrame(PhysicalFrameClock& clock,
         const PhysicalFrameSettings& settings, float delta, std::uint32_t rawMode, bool limitSubsteps,
         Nif::NativeTransformPrecision precision);

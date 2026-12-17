@@ -111,11 +111,6 @@ namespace MWWorld
                                 : ESM4::runtimeReferenceKey(actor.getCellRef().getFormKey());
         std::optional<std::vector<ESM4::FriendHitEntry>> friendHits;
         const auto* life = MWMechanics::combatService(gameWorld)->findActorLife(key);
-        // 5FAB5C..5FABB7 admits the living actor's current BASE controller,
-        // including an allocated-empty controller. Engagement membership and
-        // upper package intent do not satisfy that getter. Player +330 is null.
-        // The original Player +6E5/+590 suppression state has no producer in
-        // this profile; its constructed-zero branch is the supported state.
         if (!player && life && life->mPhase == ESM4::ActorLifePhase::Alive
             && gameWorld.runtimeStorage()->mSnapshots.mActive && gameWorld.runtimeStorage()->mSnapshots.mActive->mCombatControllers.contains(key))
         {
@@ -123,28 +118,20 @@ namespace MWWorld
             if (found != gameWorld.runtimeStorage()->mSnapshots.mActive->mFriendHitCounters.end() && !found->second.empty())
             {
                 ESM4::FriendHitCounters counters(true, found->second);
-                // 420E90/42AFF0 reads GLOBAL B33E9C, not the per-actor
-                // clock used below. Prepare before publishing either update.
+                // Hit timing uses the global clock shared by all actors.
                 counters.advance(duration, resolveOblivionFriendHitTimer(gameWorld.mStore));
                 friendHits.emplace(counters.entries().begin(), counters.entries().end());
             }
         }
-        // Original Character/Player virtual +278 returns true. The Creature
-        // constructor initializes its separate expenditure flag to false.
+        // Creatures start with Fatigue expenditure disabled.
         const bool canSpend = MWMechanics::OblivionCombatService::canSpendFatigue(actor)
             && (!player || !gameWorld.getGodModeState());
         const MWMechanics::OblivionActorMovement movement{
             ESM4::combatBaseValue(actor.getClass().getEncumbrance(actor)), running, canSpend};
-        // Native spell/enchantment execution is an explicit M16 boundary below.
-        // No native active casting item exists yet. M16 must wire its actual
-        // item lifetime here; selected spell and animation flags are not that state.
-        // The supported resident profile has the native constructed flag78=1.
-        // Target6A2280 also requires a process, actor3D and attached cell3D.
         const bool processEffects = actor.isInCell() && actor.getRefData().getBaseNode()
             && gameWorld.mWorldScene && gameWorld.mWorldScene->isCellActive(*actor.getCell());
         const auto prepareParalysis = [&] {
-            // 5EF930 clears voice channel0, not the body-animation controller.
-            // FaceGen reset(.75,0,1,1,1,0) remains a renderer integration gap.
+            // Stop the voice channel without interrupting body animation.
             MWBase::Environment::get().getSoundManager()->stopSay(actor);
         };
         if (player)

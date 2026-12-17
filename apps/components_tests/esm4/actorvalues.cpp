@@ -17,8 +17,6 @@ namespace
 
 TEST(ESM4ActorValues, ModifierRequestEligibilityUsesNativeOwnerSignAndFatigueFlag)
 {
-    // Original DamageFloat wrapper corpus, actual Creature625710/6250F0 and
-    // Player65E530 dispatch: S4/native-creature-hit-fatigue-eligibility-oracle-02.
     struct Case { Owner owner; std::uint8_t value; float delta; bool god; bool fatigue; bool allowed; };
     const Case cases[] = {
         {Owner::Player, 10, -35, false, false, true},
@@ -362,8 +360,6 @@ TEST(ESM4ActorValues, BaseSetterAliasesCreatureSkillsAndIdentifiesNoBaseWrite)
 
 TEST(ESM4ActorValues, NonPlayerFormFloatRetainsExactIntegerUntilModifierAddition)
 {
-    // Original 51E790 returns FILD without FSTP; 6433E0 stores only after
-    // Script and Damage, then 6587E0 adds Maximum for an active process.
     for (const auto process : {Process::Low, Process::Active})
     {
         EXPECT_EQ(ESM4::composeNonPlayerActorValue(16'777'217, {0, .5f, 0}, process), 16'777'218.f);

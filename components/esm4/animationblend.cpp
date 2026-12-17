@@ -43,9 +43,9 @@ namespace ESM4
         std::array<float, 4> result{};
         if (trace > 0)
         {
-            const float root = stored(std::sqrt(double(stored(double(trace) + 1.))));
-            result[0] = stored(double(root) * .5);
-            const float factor = stored(.5 / double(root));
+            const float root = std::sqrt(trace + 1.f);
+            result[0] = stored(root * .5);
+            const float factor = stored(.5f / root);
             result[1] = stored((double(matrix[7]) - matrix[5]) * factor);
             result[2] = stored((double(matrix[2]) - matrix[6]) * factor);
             result[3] = stored((double(matrix[3]) - matrix[1]) * factor);
@@ -56,10 +56,10 @@ namespace ESM4
             if (matrix[4] > matrix[0]) i = 1;
             if (matrix[8] > matrix[i * 4]) i = 2;
             const unsigned j = (i + 1) % 3, k = (j + 1) % 3;
-            const float root = stored(std::sqrt(double(stored(
-                double(matrix[i * 4]) - matrix[j * 4] - matrix[k * 4] + 1.))));
-            result[i + 1] = stored(double(root) * .5);
-            const float factor = stored(.5 / double(root));
+            const float root = std::sqrt(stored(
+                double(matrix[i * 4]) - matrix[j * 4] - matrix[k * 4] + 1.));
+            result[i + 1] = stored(root * .5);
+            const float factor = stored(.5f / root);
             result[0] = stored((double(matrix[k * 3 + j]) - matrix[j * 3 + k]) * factor);
             result[j + 1] = stored((double(matrix[i * 3 + j]) + matrix[j * 3 + i]) * factor);
             result[k + 1] = stored((double(matrix[i * 3 + k]) + matrix[k * 3 + i]) * factor);
@@ -86,12 +86,10 @@ namespace ESM4
         const auto priority = [](const auto& slot) { return std::bit_cast<std::int8_t>(slot.mPriority); };
         if (slots.size() == 2)
         {
-            // 6CC900 retains these products and the reciprocal as float, but
-            // the priority-adjusted products remain on the x87 stack.
             const auto& a = slots[0];
             const auto& b = slots[1];
-            double first = stored(double(a.mWeight) * a.mEase);
-            double second = stored(double(b.mWeight) * b.mEase);
+            double first = stored(a.mWeight * a.mEase);
+            double second = stored(b.mWeight * b.mEase);
             if (first == 0 && second == 0) return result;
             if (priority(a) > priority(b))
             {
@@ -113,8 +111,7 @@ namespace ESM4
             {
                 const bool removedFirst = result[0] < threshold;
                 if (removedFirst) result[0] = 0;
-                // Original 6CCACA/6CCACD writes the second slot twice. Keep
-                // this observed two-slot behavior; the many-slot path differs.
+                // Both writes target the second slot.
                 if (result[1] < threshold) result[1] = 1;
                 else if (removedFirst) result[1] = 1;
             }
@@ -132,15 +129,15 @@ namespace ESM4
         unsigned highCount = 0;
         for (const auto& slot : slots)
         {
-            const float product = stored(double(slot.mWeight) * slot.mEase);
+            const float product = stored(slot.mWeight * slot.mEase);
             if (priority(slot) == high)
             {
-                highSum = stored(double(highSum) + product);
+                highSum = stored(highSum + product);
                 highEase = std::max(highEase, slot.mEase);
                 ++highCount;
             }
             else if (priority(slot) == next)
-                nextSum = stored(double(nextSum) + product);
+                nextSum = stored(nextSum + product);
         }
         if (highCount > 1 && highSum != 0) nextSum = 0;
         const float remaining = stored(1. - highEase);
@@ -160,12 +157,12 @@ namespace ESM4
             for (auto& value : result)
             {
                 if (value < threshold) value = 0;
-                sum = stored(double(sum) + value);
+                sum = stored(sum + value);
             }
             if (sum != 1 && sum > 0)
             {
                 const float scale = stored(1. / sum);
-                for (auto& value : result) if (value != 0) value = stored(double(value) * scale);
+                for (auto& value : result) if (value != 0) value = stored(value * scale);
             }
         }
         if (onlyHighest)
@@ -208,17 +205,17 @@ namespace ESM4
             const auto& pose = poses[i];
             if (!pose.mTranslation && !pose.mRotation && !pose.mScale)
             {
-                translationWeight = stored(double(translationWeight) - weight);
-                scaleWeight = stored(double(scaleWeight) - weight);
+                translationWeight = stored(translationWeight - weight);
+                scaleWeight = stored(scaleWeight - weight);
                 continue;
             }
             if (pose.mTranslation)
             {
                 hasTranslation = true;
                 for (unsigned j = 0; j < 3; ++j)
-                    translation[j] = stored(double(translation[j]) + stored(double((*pose.mTranslation)[j]) * weight));
+                    translation[j] = stored(translation[j] + (*pose.mTranslation)[j] * weight);
             }
-            else translationWeight = stored(double(translationWeight) - weight);
+            else translationWeight = stored(translationWeight - weight);
             if (pose.mRotation)
             {
                 auto value = *pose.mRotation;
@@ -227,33 +224,33 @@ namespace ESM4
                 if (hasRotation && dot < 0) for (auto& component : value) component = -component;
                 hasRotation = true;
                 for (unsigned j = 0; j < 4; ++j)
-                    rotation[j] = stored(double(rotation[j]) + stored(double(value[j]) * weight));
+                    rotation[j] = stored(rotation[j] + value[j] * weight);
             }
             if (pose.mScale)
             {
                 hasScale = true;
                 scale = stored(double(*pose.mScale) * weight + scale);
             }
-            else scaleWeight = stored(double(scaleWeight) - weight);
+            else scaleWeight = stored(scaleWeight - weight);
         }
         SequenceBlendPose result;
         if (hasTranslation && translationWeight != 0)
         {
             const float factor = stored(1. / translationWeight);
-            for (auto& value : translation) value = stored(double(value) * factor);
+            for (auto& value : translation) value = stored(value * factor);
             result.mTranslation = translation;
         }
         if (hasRotation)
         {
             const float square = stored(double(rotation[1]) * rotation[1] + double(rotation[0]) * rotation[0]
                 + double(rotation[2]) * rotation[2] + double(rotation[3]) * rotation[3]);
-            const float length = stored(std::sqrt(double(square)));
+            const float length = std::sqrt(square);
             const float reciprocal = stored(1. / length);
-            for (auto& value : rotation) value = stored(double(value) * reciprocal);
+            for (auto& value : rotation) value = stored(value * reciprocal);
             result.mRotation = rotation;
         }
         if (hasScale && scaleWeight >= .0001)
-            result.mScale = stored(double(scale) / scaleWeight);
+            result.mScale = stored(scale / scaleWeight);
         return result;
     }
 }

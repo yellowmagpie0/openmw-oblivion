@@ -1,4 +1,3 @@
-// Original 1.2.0416 instructions00548030/00663C50; reward-xp-threshold-oracle.json.
 {0, false, false, 1.0f, 1.0f, 1.0f},
 {0, true, false, 1.0f, 1.0f, 1.0f},
 {0, false, true, 1.0f, 1.0f, 1.0f},

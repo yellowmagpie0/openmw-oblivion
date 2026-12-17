@@ -7,92 +7,23 @@
 #include "sequencegroup.hpp"
 #include <games/oblivion/rules/processcodes.hpp>
 #include "physicalcombat.hpp"
+#include "dropplacement.hpp"
 #include "nativeclampframe.hpp"
 #include "nativesequencedeactivation.hpp"
 
 #include <algorithm>
-#include <bit>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
 #include <utility>
 
-#include <boost/multiprecision/cpp_int.hpp>
-
 namespace ESM4
 {
     namespace
     {
+        constexpr float percentScale = 1.f / FullPercent;
         constexpr double effectiveSkillCap = AV::SkillCap;
         constexpr std::uint32_t crtMultiplier = 214013, crtIncrement = 2531011;
-    }
-
-    namespace
-    {
-        // Live 5FF510 -> 484F80 uses x87 control word 007F: arithmetic rounds
-        // to 24 significant bits while retaining the extended exponent range.
-        // Exact binary operands avoid double rounding, including FIADD of a
-        // large integer and a subnormal float near an integer halfway point.
-        struct BinaryOperand
-        {
-            boost::multiprecision::cpp_int mSignificand;
-            int mExponent;
-        };
-
-        BinaryOperand binaryOperand(double value)
-        {
-            const auto bits = std::bit_cast<std::uint64_t>(value);
-            const auto exponent = (bits >> 52) & 0x7ff;
-            const auto significand = (bits & 0xfffffffffffffull) | (exponent ? 0x10000000000000ull : 0);
-            boost::multiprecision::cpp_int integer = significand;
-            if (bits >> 63)
-                integer = -integer;
-            return {std::move(integer), exponent ? static_cast<int>(exponent) - 1075 : -1074};
-        }
-
-        double roundSingle(BinaryOperand value, double zero)
-        {
-            using boost::multiprecision::cpp_int;
-            if (value.mSignificand == 0)
-                return std::copysign(0.0, zero);
-            const bool negative = value.mSignificand < 0;
-            cpp_int magnitude = negative ? -value.mSignificand : value.mSignificand;
-            const int discarded = static_cast<int>(boost::multiprecision::msb(magnitude)) + 1 - 24;
-            if (discarded > 0)
-            {
-                cpp_int retained = magnitude >> discarded;
-                const cpp_int remainder = magnitude - (retained << discarded);
-                // The highest discarded bit marks halfway; lower set bits
-                // make it greater than halfway. Exact ties choose even.
-                if (bit_test(remainder, discarded - 1)
-                    && (boost::multiprecision::lsb(remainder) < static_cast<unsigned>(discarded - 1)
-                        || bit_test(retained, 0)))
-                    ++retained;
-                magnitude = std::move(retained);
-                value.mExponent += discarded;
-            }
-            const double result = std::ldexp(magnitude.convert_to<double>(), value.mExponent);
-            return negative ? -result : result;
-        }
-
-        double addSingle(double left, double right)
-        {
-            auto a = binaryOperand(left), b = binaryOperand(right);
-            if (a.mSignificand == 0)
-                return roundSingle(std::move(b), left + right);
-            if (b.mSignificand == 0)
-                return roundSingle(std::move(a), left + right);
-            const int exponent = std::min(a.mExponent, b.mExponent);
-            a.mSignificand <<= a.mExponent - exponent;
-            b.mSignificand <<= b.mExponent - exponent;
-            return roundSingle({a.mSignificand + b.mSignificand, exponent}, left + right);
-        }
-
-        double multiplySingle(double left, double right)
-        {
-            const auto a = binaryOperand(left), b = binaryOperand(right);
-            return roundSingle({a.mSignificand * b.mSignificand, a.mExponent + b.mExponent}, left * right);
-        }
 
         void finite(float value)
         {
@@ -105,7 +36,7 @@ namespace ESM4
             if (value < 0)
                 throw std::invalid_argument("negative native physical combat factor");
         }
-        float rounded(double value)
+        float checkedFloat(double value)
         {
             if (!std::isfinite(value) || std::abs(value) > std::numeric_limits<float>::max())
                 throw std::invalid_argument("native physical combat arithmetic overflow");
@@ -113,14 +44,14 @@ namespace ESM4
         }
         float skillValue(std::int32_t skill, std::int32_t luck, const PhysicalCombatSettings& settings)
         {
-            const float luckTerm = rounded(double(luck) * settings.mLuckSkillMultiplier);
-            const float adjustment = rounded(double(luckTerm) + settings.mLuckSkillBase);
-            return rounded(std::clamp(double(skill) + adjustment, 0.0, effectiveSkillCap));
+            const float luckTerm = checkedFloat(double(luck) * settings.mLuckSkillMultiplier);
+            const float adjustment = checkedFloat(double(luckTerm) + settings.mLuckSkillBase);
+            return checkedFloat(std::clamp(double(skill) + adjustment, 0.0, effectiveSkillCap));
         }
         float fatigueValue(float ratio, const PhysicalCombatSettings& settings)
         {
             finite(ratio);
-            return rounded(settings.mFatigueBase - (1.0 - ratio) * settings.mFatigueMultiplier);
+            return checkedFloat(settings.mFatigueBase - (1.0 - ratio) * settings.mFatigueMultiplier);
         }
     }
 
@@ -404,8 +335,7 @@ namespace ESM4
                 if (result.mMatchedCount < names.size()
                     && prefix(remaining, names[result.mMatchedCount]))
                 {
-                    // Matching advances the slot even when time <= -1 is
-                    // not stored by original51B92E. Preserve signed zero.
+                    // Advance the slot even when the key time is discarded.
                     if (key.mTime > -1)
                         result.mTimes[result.mMatchedCount] = key.mTime;
                     ++result.mMatchedCount;
@@ -508,7 +438,7 @@ namespace ESM4
     {
         nonnegative(defaultDuration);
         const auto selected = std::max(priorFrames.value_or(0), frames);
-        return selected == 0 ? defaultDuration : rounded(double(selected) / 30.0);
+        return selected == 0 ? defaultDuration : checkedFloat(double(selected) / 30.0);
     }
 
     template <class Phase, std::size_t Size>
@@ -526,8 +456,7 @@ namespace ESM4
             throw std::invalid_argument("unordered native melee keys");
         if (index == Size - 1)
             return phase;
-        // 4770ED stores offset+clock to binary32 before comparing the next key.
-        const float groupTime = rounded(double(sequenceOffset) + animationClock);
+        const float groupTime = checkedFloat(sequenceOffset + animationClock);
         return groupTime > keyTimes[index + 1]
             ? static_cast<Phase>(index + 1) : phase;
     }
@@ -553,7 +482,7 @@ namespace ESM4
             nonnegative(time);
         if (!std::is_sorted(keyTimes.begin(), keyTimes.end()))
             throw std::invalid_argument("unordered native reaction keys");
-        const float groupTime = rounded(double(sequenceOffset) + animationClock);
+        const float groupTime = checkedFloat(sequenceOffset + animationClock);
         return {started || groupTime > keyTimes[0], groupTime >= keyTimes[1]};
     }
 
@@ -561,13 +490,13 @@ namespace ESM4
     {
         finite(animationClock);
         nonnegative(frameDuration);
-        return rounded(double(animationClock) + frameDuration);
+        return checkedFloat(animationClock + frameDuration);
     }
 
     float initialMeleeSequenceOffset(float animationClock)
     {
         finite(animationClock);
-        return -animationClock; // FCHS preserves the sign of zero.
+        return -animationClock;
     }
 
     float correctMeleeSequenceOffset(float sequenceOffset, float sequenceBegin,
@@ -579,13 +508,11 @@ namespace ESM4
         nonnegative(frameDuration);
         if (playbackSpeed == 0)
             throw std::invalid_argument("zero native melee playback speed");
-        const float relative = rounded(double(sequenceOffset) - sequenceBegin);
-        // Actual Player frame477086 runs with007F in both camera/view owners.
-        // PC24 rounds each x87 operation, including these register-only terms.
-        const float scaled = rounded(double(playbackSpeed) * frameDuration);
-        const float correction = rounded(double(scaled) - frameDuration);
-        const float corrected = rounded(correction + relative);
-        return rounded(double(corrected) + sequenceBegin);
+        const float relative = checkedFloat(sequenceOffset - sequenceBegin);
+        const float scaled = checkedFloat(playbackSpeed * frameDuration);
+        const float correction = checkedFloat(scaled - frameDuration);
+        const float corrected = checkedFloat(correction + relative);
+        return checkedFloat(corrected + sequenceBegin);
     }
 
     MeleeSequenceTiming updateMeleeSequenceTiming(const MeleeSequenceTiming& state,
@@ -617,7 +544,7 @@ namespace ESM4
         if (!result.mEaseStart)
         {
             result.mEaseStart = animationClock;
-            result.mEaseEnd = rounded(double(animationClock) + result.mEaseEnd);
+            result.mEaseEnd = checkedFloat(animationClock + result.mEaseEnd);
         }
         float clock = animationClock;
         if (result.mEasing)
@@ -628,7 +555,7 @@ namespace ESM4
             {
                 if (transitionFrame)
                 {
-                    result.mOffset = rounded(double(*transitionFrame) - clock);
+                    result.mOffset = checkedFloat(*transitionFrame - clock);
                     transitionFrame.reset();
                 }
                 result.mEasing = false;
@@ -638,28 +565,26 @@ namespace ESM4
         }
         else
             result.mEaseStart = state.mOutputTime;
-        const float input = transitionFrame ? *transitionFrame : rounded(double(clock) + *result.mOffset);
-        const float delta = state.mLastInput ? rounded(double(input) - *state.mLastInput) : input;
+        const float input = transitionFrame ? *transitionFrame : checkedFloat(clock + *result.mOffset);
+        const float delta = state.mLastInput ? checkedFloat(input - *state.mLastInput) : input;
         const float previous = state.mLastInput ? state.mWeightedTime : 0.f;
-        // Actual6CA950 also retains007F: round FMUL before the following FADD.
-        const float weightedDelta = rounded(double(frequency) * delta);
-        result.mWeightedTime = rounded(double(weightedDelta) + previous);
+        const float weightedDelta = checkedFloat(frequency * delta);
+        result.mWeightedTime = checkedFloat(weightedDelta + previous);
         result.mLastInput = input;
         float output = result.mWeightedTime;
         if (cycle == MeleeSequenceCycle::Loop)
         {
-            const float span = rounded(double(end) - begin);
+            const float span = checkedFloat(end - begin);
             if (span == 0) output = begin;
             else
             {
-                const float relative = rounded(double(output) - begin);
-                // Original6C6041 preserves the first End sample exactly.
-                // Later exact multiples wrap to Begin; zero also stays Begin.
+                const float relative = checkedFloat(output - begin);
+                // Keep the first End sample. Wrap only subsequent cycles.
                 if (relative == span) output = end;
                 else
                 {
-                    output = rounded(double(std::fmod(relative, span)) + begin);
-                    if (output < begin) output = rounded(double(output) + span);
+                    output = checkedFloat(std::fmod(relative, span) + begin);
+                    if (output < begin) output = checkedFloat(output + span);
                 }
             }
         }
@@ -684,19 +609,10 @@ namespace ESM4
         if (!transitionFrame)
         {
             auto& timing = next.mTiming;
-            const float input = rounded(addSingle(previousAnimationClock, timing.mOffset.value_or(sentinel)));
-            // Original6C5FC0 stores delta, then keeps the PC24 product's
-            // extended exponent through FADD before storing weighted time.
-            const auto store = [](double value) {
-                if (std::abs(value) > std::numeric_limits<float>::max())
-                    return std::signbit(value) ? -std::numeric_limits<float>::infinity()
-                                               : std::numeric_limits<float>::infinity();
-                return static_cast<float>(value);
-            };
-            const float delta = timing.mLastInput ? store(addSingle(input, -double(*timing.mLastInput))) : input;
+            const float input = previousAnimationClock + timing.mOffset.value_or(sentinel);
+            const float delta = timing.mLastInput ? input - *timing.mLastInput : input;
             const float previous = timing.mLastInput ? timing.mWeightedTime : 0.f;
-            const float weighted = store(std::isfinite(delta)
-                ? addSingle(multiplySingle(frequency, delta), previous) : double(delta));
+            const float weighted = frequency * delta + previous;
             timing.mOutputTime = std::clamp(weighted, begin, end);
             if (input == sentinel)
             {
@@ -728,10 +644,7 @@ namespace ESM4
         {
             const float sentinel = -std::numeric_limits<float>::max();
             const double quotient = double(state.mWeightedTime) / frequency;
-            // PC24 keeps extended exponents between these three operations.
-            const double divided = roundSingle(binaryOperand(quotient), quotient);
-            const float offset = rounded(addSingle(addSingle(divided, -double(*state.mLastInput)),
-                state.mOffset.value_or(sentinel)));
+            const float offset = checkedFloat(quotient - *state.mLastInput + state.mOffset.value_or(sentinel));
             if (offset == sentinel) next.mOffset.reset();
             else next.mOffset = offset;
         }
@@ -813,7 +726,7 @@ namespace ESM4
         if (frame.mRetirement && frame.mRetirement->mStartClock)
         {
             nonnegative(*frame.mRetirement->mStartClock);
-            const float stop = rounded(double(*frame.mRetirement->mStartClock) + frame.mRetirement->mDuration);
+            const float stop = checkedFloat(*frame.mRetirement->mStartClock + frame.mRetirement->mDuration);
             finite(stop);
             if (frame.mInactive && frame.mClock < stop)
                 throw std::invalid_argument("premature native counter deactivation");
@@ -828,7 +741,7 @@ namespace ESM4
         {
             next.mPhase = advancePowerMeleePhase(frame.mPhase, *frame.mTiming.mOffset, next.mClock, keyTimes);
             // End detachment is independent of the one-step phase advance.
-            if (rounded(double(*frame.mTiming.mOffset) + next.mClock) >= keyTimes.back())
+            if (checkedFloat(*frame.mTiming.mOffset + next.mClock) >= keyTimes.back())
             {
                 next.mPhase = PowerMeleePhase::End;
                 if (retirementDuration > 0) next.mRetirement = MeleeSequenceRetirement{retirementDuration, {}};
@@ -844,7 +757,7 @@ namespace ESM4
                 throw std::invalid_argument("invalid native counter retirement");
             if (!span.mStartClock) span.mStartClock = next.mClock;
             finite(*span.mStartClock);
-            const float stop = rounded(double(*span.mStartClock) + span.mDuration);
+            const float stop = checkedFloat(*span.mStartClock + span.mDuration);
             finite(stop);
             if (next.mClock >= stop) { next.mInactive = true; return next; }
             auto manager = next.mTiming;
@@ -862,7 +775,7 @@ namespace ESM4
         finite(height);
         finite(ratio);
         finite(waterLevel);
-        const float offset = rounded(double(height) * ratio);
+        const float offset = checkedFloat(height * ratio);
         return double(waterLevel) > double(positionZ) + offset;
     }
 
@@ -881,15 +794,15 @@ namespace ESM4
     float swimBreathMaximum(std::int32_t endurance, const SwimBreathSettings& settings)
     {
         validateSwimBreathSettings(settings);
-        return rounded(double(endurance) * settings.mEnduranceMultiplier + settings.mBase);
+        return checkedFloat(double(endurance) * settings.mEnduranceMultiplier + settings.mBase);
     }
 
     float drowningDamage(std::int32_t baseHealth, float duration, const SwimBreathSettings& settings)
     {
         validateSwimBreathSettings(settings);
         nonnegative(duration);
-        const float rate = rounded(double(baseHealth) * settings.mDamageMultiplier);
-        const float damage = rounded(double(rate) * duration);
+        const float rate = checkedFloat(double(baseHealth) * settings.mDamageMultiplier);
+        const float damage = checkedFloat(rate * duration);
         return damage > 0.f ? damage : 0.f;
     }
 
@@ -899,7 +812,7 @@ namespace ESM4
         finite(remaining);
         finite(maximum);
         nonnegative(duration);
-        const float updated = rounded(double(remaining) + (waterBreathing != 0 ? duration : -double(duration)));
+        const float updated = checkedFloat(remaining + (waterBreathing != 0 ? duration : -duration));
         if (updated < 0.f)
             return {0.f, true};
         return {std::min(updated, maximum), false};
@@ -966,7 +879,7 @@ namespace ESM4
         const auto rank = combatMastery(input.mBaseSkill, mastery);
         const float ratio = movementEncumbrance(input, settings);
         const float rate = movementRounded(settings.mRunBase + double(ratio) * settings.mRunMultiplier);
-        const float elapsedCost = movementRounded(double(rate) * duration);
+        const float elapsedCost = movementRounded(rate * duration);
         const float cost = movementRounded(double(elapsedCost) * settings.mAthleticsMultipliers[static_cast<int>(rank)]);
         return movementDebit(input.mCurrentFatigue, cost);
     }
@@ -979,7 +892,7 @@ namespace ESM4
         const float ratio = movementEncumbrance(input, settings);
         float cost = movementRounded(settings.mJumpBase + double(ratio) * settings.mJumpMultiplier);
         if (rank >= CombatMastery::Expert)
-            cost = movementRounded(double(cost) * settings.mExpertJumpMultiplier);
+            cost = movementRounded(cost * settings.mExpertJumpMultiplier);
         return movementDebit(input.mCurrentFatigue, cost);
     }
 
@@ -998,16 +911,16 @@ namespace ESM4
         nonnegative(input.mDuration);
         if (double(current) >= double(base) + input.mMaximumModifier)
             return 0;
-        const float rate = rounded(settings.mBase + double(input.mEndurance) * settings.mEnduranceMultiplier);
-        return std::max(0.f, rounded(double(rate) * input.mDuration));
+        const float rate = checkedFloat(settings.mBase + double(input.mEndurance) * settings.mEnduranceMultiplier);
+        return std::max(0.f, checkedFloat(rate * input.mDuration));
     }
 
     float healthRestoration(float current, std::int32_t base, float maximumModifier)
     {
         finite(current);
         finite(maximumModifier);
-        const float maximum = rounded(double(base) + maximumModifier);
-        return maximum > current ? rounded(double(maximum) - current) : 0.f;
+        const float maximum = checkedFloat(double(base) + maximumModifier);
+        return maximum > current ? checkedFloat(maximum - current) : 0.f;
     }
 
     void validateMagickaRegenerationSettings(const MagickaRegenerationSettings& settings)
@@ -1022,13 +935,13 @@ namespace ESM4
         const auto current = combatBaseValue(input.mCurrent);
         finite(input.mMaximumModifier);
         nonnegative(input.mDuration);
-        const float maximum = rounded(double(input.mBase) + input.mMaximumModifier);
+        const float maximum = checkedFloat(double(input.mBase) + input.mMaximumModifier);
         if ((input.mCheckActiveMagicItem && input.mHasActiveMagicItem)
             || input.mStuntedMagicka > 0 || maximum <= static_cast<float>(current))
             return 0;
-        const float rate = rounded((settings.mBase + double(input.mWillpower) * settings.mWillpowerMultiplier)
+        const float rate = checkedFloat((settings.mBase + double(input.mWillpower) * settings.mWillpowerMultiplier)
             * (double(maximum) / FullPercent));
-        return std::max(0.f, rounded(double(rate) * input.mDuration));
+        return std::max(0.f, checkedFloat(rate * input.mDuration));
     }
 
     CombatConeResult combatHitCone(float facingRadians, float bearingRadians, float coneDegrees)
@@ -1036,11 +949,11 @@ namespace ESM4
         finite(facingRadians);
         finite(bearingRadians);
         nonnegative(coneDegrees);
-        const float difference = std::abs(rounded(double(facingRadians) - bearingRadians));
+        const float difference = std::abs(checkedFloat(facingRadians - bearingRadians));
         // Original conversion constant, not an independently recomputed 180/pi.
-        float degrees = rounded(double(difference) * 57.2957763671875);
+        float degrees = checkedFloat(double(difference) * 57.2957763671875);
         if (degrees > 180)
-            degrees = std::abs(rounded(double(degrees) - 360));
+            degrees = std::abs(checkedFloat(double(degrees) - 360));
         return {degrees, coneDegrees > degrees};
     }
 
@@ -1079,7 +992,7 @@ namespace ESM4
         validateMeleeReachSettings(settings);
         nonnegative(weaponReach);
         nonnegative(scale);
-        return rounded(double(rounded(double(settings.mCombatDistance) * weaponReach)) * scale);
+        return checkedFloat(settings.mCombatDistance * weaponReach * scale);
     }
 
     float unarmedMeleeReach(float scale, const MeleeReachSettings& settings)
@@ -1095,8 +1008,8 @@ namespace ESM4
         constexpr unsigned giantCreature = 5;
         if (creatureType > giantCreature)
             throw std::invalid_argument("invalid native creature reach type");
-        const float base = creatureType == giantCreature ? rounded(double(reach) * settings.mGiantMultiplier) : reach;
-        return rounded(double(base) * scale);
+        const float base = creatureType == giantCreature ? checkedFloat(double(reach) * settings.mGiantMultiplier) : reach;
+        return checkedFloat(double(base) * scale);
     }
 
     float meleeContactDistance(float referenceDistance, const MeleeDistanceActor& attacker,
@@ -1121,20 +1034,20 @@ namespace ESM4
         float distance = referenceDistance;
         if (attacker.mIsActor && target.mIsActor)
         {
-            const float dz = rounded(double(attacker.mPosition[2]) - target.mPosition[2]);
+            const float dz = checkedFloat(attacker.mPosition[2] - target.mPosition[2]);
             if ((attacker.mSwimming && target.mSwimming)
                 || (selectedTarget && std::abs(dz) >= slopeDifference))
             {
-                const float aMin = rounded(double(attacker.mMinimumZ) + attacker.mPosition[2]);
-                const float aMax = rounded(double(attacker.mMaximumZ) + attacker.mPosition[2]);
-                const float tMin = rounded(double(target.mMinimumZ) + target.mPosition[2]);
-                const float tMax = rounded(double(target.mMaximumZ) + target.mPosition[2]);
+                const float aMin = checkedFloat(attacker.mMinimumZ + attacker.mPosition[2]);
+                const float aMax = checkedFloat(attacker.mMaximumZ + attacker.mPosition[2]);
+                const float tMin = checkedFloat(target.mMinimumZ + target.mPosition[2]);
+                const float tMax = checkedFloat(target.mMaximumZ + target.mPosition[2]);
                 if (aMax >= tMin && tMax >= aMin)
                 {
-                    const float dx = rounded(double(attacker.mPosition[0]) - target.mPosition[0]);
-                    const float dy = rounded(double(attacker.mPosition[1]) - target.mPosition[1]);
-                    const float squared = rounded(double(dx) * dx + double(dy) * dy);
-                    distance = rounded(std::sqrt(double(squared)));
+                    const float dx = checkedFloat(attacker.mPosition[0] - target.mPosition[0]);
+                    const float dy = checkedFloat(attacker.mPosition[1] - target.mPosition[1]);
+                    const float squared = checkedFloat(double(dx) * dx + double(dy) * dy);
+                    distance = std::sqrt(squared);
                 }
             }
         }
@@ -1144,7 +1057,7 @@ namespace ESM4
             + double(target.mMaximumY) * target.mScale;
         if (!std::isfinite(radius) || radius >= 2147483648.0)
             throw std::invalid_argument("native melee radius outside supported int32 domain");
-        return rounded(double(distance) - static_cast<std::int32_t>(radius));
+        return checkedFloat(double(distance) - static_cast<std::int32_t>(radius));
     }
 
     void validateEssentialRecoverySettings(const EssentialRecoverySettings& settings)
@@ -1176,8 +1089,8 @@ namespace ESM4
     {
         validateEssentialRecoverySettings(settings);
         finite(currentHealth);
-        const float target = rounded(double(static_cast<float>(baseHealth)) * settings.mHealthFraction);
-        return {target, rounded(double(target) - currentHealth)};
+        const float target = checkedFloat(static_cast<float>(baseHealth) * settings.mHealthFraction);
+        return {target, checkedFloat(target - currentHealth)};
     }
 
     EssentialRecoveryTick advanceEssentialRecovery(float remaining, float frameSeconds,
@@ -1188,7 +1101,7 @@ namespace ESM4
         if (!essentialUnconscious
             || (knockedState != ESM4::Knocked::HitDown && knockedState != ESM4::Knocked::Incapacitated))
             return {remaining, false};
-        const float next = rounded(double(remaining) - frameSeconds);
+        const float next = checkedFloat(remaining - frameSeconds);
         return {next, next <= 0.f};
     }
 
@@ -1196,7 +1109,7 @@ namespace ESM4
         const PhysicalCombatSettings& settings)
     {
         validatePhysicalCombatSettings(settings);
-        const float damage = rounded(double(baseDamage) * fatigueValue(fatigueRatio, settings));
+        const float damage = checkedFloat(double(baseDamage) * fatigueValue(fatigueRatio, settings));
         if (double(damage) < std::numeric_limits<std::int32_t>::min()
             || double(damage) > std::numeric_limits<std::int32_t>::max())
             throw std::invalid_argument("native creature damage integer overflow");
@@ -1211,7 +1124,7 @@ namespace ESM4
             throw std::invalid_argument("invalid mastery physical force damage interval");
         const double fraction = std::clamp((50.0 - settings.mMinimumDamage)
             / (double(settings.mMaximumDamage) - settings.mMinimumDamage), 0.0, 1.0);
-        return rounded(settings.mMinimumForce
+        return checkedFloat(settings.mMinimumForce
             + (double(settings.mMaximumForce) - settings.mMinimumForce) * fraction);
     }
 
@@ -1227,8 +1140,8 @@ namespace ESM4
         constexpr float rootCheckHours = .00066f;
         constexpr float forcedGetUpHours = .0015f;
         const float elapsed = input.mStartedHour > input.mCurrentHour
-            ? rounded(double(input.mStartedHour) + reversedClockOffset - input.mCurrentHour)
-            : rounded(double(input.mCurrentHour) - input.mStartedHour);
+            ? checkedFloat(double(input.mStartedHour) + reversedClockOffset - input.mCurrentHour)
+            : checkedFloat(input.mCurrentHour - input.mStartedHour);
         if (elapsed <= double(input.mTimeScale) * rootCheckHours)
             return PhysicalHitRecoveryAction::Wait;
         if (elapsed > double(input.mTimeScale) * forcedGetUpHours)
@@ -1254,8 +1167,7 @@ namespace ESM4
             return {knockedState, false, Action::SkipDuplicatePlayerAnimation};
         if (NativeLife::deadOrDying(rawLifeState))
             return {0, false, Action::ClearActorLifeReaction};
-        // Original654649 excludes both signed zeros. Only a fresh process
-        // byte starts a reaction; existing states continue their dispatcher.
+        // Only a fresh process starts a new reaction.
         if (!requiresIncapacitation(
                 currentFatigue, paralysisInteger != 0, rawLifeState == NativeLife::EssentialUnconscious))
             return {knockedState, false, Action::DispatchExistingState};
@@ -1263,8 +1175,6 @@ namespace ESM4
             return paralysisInteger != 0
                 ? PhysicalReactionInitialization{ESM4::Knocked::Incapacitated, false, Action::BeginParalysis}
                 : PhysicalReactionInitialization{ESM4::Knocked::FatigueEntry, false, Action::BeginFatigue};
-        // The original requests4FBF90(false, ActorExtraData, 0x40). This is
-        // a request for the caller's flag owner, not a mutation of its state.
         return { knockedState, knockedState == ESM4::Knocked::HitDown || knockedState == ESM4::Knocked::HitEntry,
             Action::DispatchExistingState };
     }
@@ -1300,10 +1210,10 @@ namespace ESM4
         const float fatigue = fatigueValue(fatigueRatio, physical);
         if (fatigue == 0)
             throw std::invalid_argument("singular native knockback fatigue factor");
-        const float adjusted = rounded(double(skillValue(agility, luck, physical)) / fatigue);
-        const float damageFactor = rounded(double(damage) * settings.mDamageMultiplier + settings.mDamageBase);
-        const float agilityFactor = rounded(double(settings.mAgilityMultiplier) * adjusted + settings.mAgilityBase);
-        return std::min(rounded(double(damageFactor) * agilityFactor), settings.mMaximumForce);
+        const float adjusted = checkedFloat(double(skillValue(agility, luck, physical)) / fatigue);
+        const float damageFactor = checkedFloat(double(damage) * settings.mDamageMultiplier + settings.mDamageBase);
+        const float agilityFactor = checkedFloat(double(settings.mAgilityMultiplier) * adjusted + settings.mAgilityBase);
+        return std::min(checkedFloat(damageFactor * agilityFactor), settings.mMaximumForce);
     }
 
     std::int32_t combatBaseValue(float value)
@@ -1318,7 +1228,7 @@ namespace ESM4
     float combatFatigueRatio(float current, std::int32_t base)
     {
         finite(current);
-        return base == 0 ? 1.f : rounded(double(current) / static_cast<float>(base));
+        return base == 0 ? 1.f : checkedFloat(double(current) / static_cast<float>(base));
     }
 
     void validateBlockCostSettings(const BlockCostSettings& settings)
@@ -1340,12 +1250,12 @@ namespace ESM4
         BlockContactCosts result{};
         if (rank == CombatMastery::Novice)
         {
-            const float skill = rounded(double(currentBlock) * settings.mSkillMultiplier + settings.mSkillBase);
-            const float block = rounded(double(settings.mMultiplier) * absorbedFraction + settings.mBase);
-            result.mFatigueDebit = rounded(double(skill) + block);
+            const float skill = checkedFloat(double(currentBlock) * settings.mSkillMultiplier + settings.mSkillBase);
+            const float block = checkedFloat(double(settings.mMultiplier) * absorbedFraction + settings.mBase);
+            result.mFatigueDebit = checkedFloat(double(skill) + block);
         }
         if (rank <= CombatMastery::Apprentice && hasBlockingItem)
-            result.mBlockingItemWear = rounded(double(damage) * absorbedFraction);
+            result.mBlockingItemWear = checkedFloat(double(damage) * absorbedFraction);
         return result;
     }
 
@@ -1357,7 +1267,7 @@ namespace ESM4
             throw std::invalid_argument("invalid native block absorbed fraction");
         if (absorbedFraction == 0)
             return damage;
-        return rounded(multiplySingle(damage, addSingle(1.0, -double(absorbedFraction))));
+        return checkedFloat(damage * (1.f - absorbedFraction));
     }
 
     float blockedArmorWear(float wear, float absorbedFraction, bool unarmedBlock)
@@ -1368,8 +1278,8 @@ namespace ESM4
             throw std::invalid_argument("invalid native block absorbed fraction");
         if (unarmedBlock)
             return wear;
-        const float remainder = rounded(double(wear) * (1.0 - absorbedFraction));
-        const float result = std::max(0.f, rounded(double(wear) - remainder));
+        const float remainder = checkedFloat(double(wear) * (1.0 - absorbedFraction));
+        const float result = std::max(0.f, checkedFloat(wear - remainder));
         return absorbedFraction >= 1 ? 0.f : result;
     }
 
@@ -1381,9 +1291,9 @@ namespace ESM4
         validatePhysicalCombatSettings(physical);
         if (!ESM4::RandomDraw::validPercentile(draw))
             throw std::invalid_argument("invalid native knockdown percentile");
-        const float adjusted = rounded(double(skillValue(agility, luck, physical)) * fatigueValue(fatigueRatio, physical));
-        const float numerator = rounded(double(damage) * settings.mDamageMultiplier + settings.mDamageBase);
-        const float denominator = rounded(double(settings.mAgilityMultiplier) * adjusted + settings.mAgilityBase);
+        const float adjusted = checkedFloat(double(skillValue(agility, luck, physical)) * fatigueValue(fatigueRatio, physical));
+        const float numerator = checkedFloat(double(damage) * settings.mDamageMultiplier + settings.mDamageBase);
+        const float denominator = checkedFloat(double(settings.mAgilityMultiplier) * adjusted + settings.mAgilityBase);
         float threshold = settings.mMaximumChance;
         if (denominator == 0)
         {
@@ -1398,7 +1308,7 @@ namespace ESM4
             if (ratio < -std::numeric_limits<float>::max())
                 return false;
             if (ratio <= std::numeric_limits<float>::max())
-                threshold = std::min(rounded(ratio), settings.mMaximumChance);
+                threshold = std::min(checkedFloat(ratio), settings.mMaximumChance);
         }
         // Original divides the integer remainder by double 100 and uses <=.
         return double(draw) / ESM4::RandomDraw::PercentileCount <= threshold;
@@ -1567,7 +1477,7 @@ namespace ESM4
         finite(wear);
         if (wear <= 0.f)
             return current;
-        const float remaining = rounded(double(current) - wear);
+        const float remaining = checkedFloat(double(current) - wear);
         return remaining < 1.f ? 0.f : remaining;
     }
 
@@ -1578,7 +1488,7 @@ namespace ESM4
             throw std::invalid_argument("invalid native condition reader result");
         if (wear <= 0)
             return std::nullopt;
-        const float remaining = rounded(current - double(wear));
+        const float remaining = checkedFloat(current - double(wear));
         return remaining < 1.f ? 0.f : remaining;
     }
 
@@ -1597,8 +1507,8 @@ namespace ESM4
             return std::nullopt;
         const float multiplier = bypassMastery ? 1.f
             : armorWearMasteryMultiplier(baseSkill, weight, settings, mastery);
-        const float adjusted = rounded(double(wear) * multiplier);
-        const float remaining = rounded(current - double(adjusted));
+        const float adjusted = checkedFloat(wear * multiplier);
+        const float remaining = checkedFloat(current - double(adjusted));
         return remaining < 1.f ? 0.f : remaining;
     }
 
@@ -1609,7 +1519,7 @@ namespace ESM4
             return {damage, false};
         if (resistance >= FullPercent)
             return {0, true};
-        return {rounded(double(damage) * (1.0 - double(resistance) / FullPercent)), false};
+        return {checkedFloat(double(damage) * (1.0 - double(resistance) / FullPercent)), false};
     }
 
     ArmorMitigation mitigateArmor(float damage, float rating, float maximumFraction, bool bypass)
@@ -1619,8 +1529,8 @@ namespace ESM4
         nonnegative(maximumFraction);
         const float fraction = bypass
             ? 0.f
-            : std::min(rounded(std::min(double(rating), double(FullPercent)) / FullPercent), maximumFraction);
-        return {rounded(double(damage) * (1.0 - fraction)), fraction};
+            : std::min(checkedFloat(std::min(double(rating), double(FullPercent)) / FullPercent), maximumFraction);
+        return {checkedFloat(double(damage) * (1.0 - fraction)), fraction};
     }
 
     void validateDurabilitySettings(const DurabilitySettings& settings)
@@ -1632,7 +1542,7 @@ namespace ESM4
     float weaponWear(std::uint16_t baseDamage, const DurabilitySettings& settings)
     {
         validateDurabilitySettings(settings);
-        return rounded(double(baseDamage) * settings.mWeaponDamageMultiplier);
+        return checkedFloat(double(baseDamage) * settings.mWeaponDamageMultiplier);
     }
 
     float armorWear(float incomingDamage, float absorbedFraction, const DurabilitySettings& settings)
@@ -1642,7 +1552,7 @@ namespace ESM4
         finite(absorbedFraction);
         if (absorbedFraction > 1.f)
             throw std::invalid_argument("invalid native absorbed damage fraction");
-        return rounded(double(incomingDamage) * absorbedFraction * settings.mArmorDamageMultiplier);
+        return checkedFloat(double(incomingDamage) * absorbedFraction * settings.mArmorDamageMultiplier);
     }
 
     void validateCombatMasterySettings(const CombatMasterySettings& settings)
@@ -1751,8 +1661,8 @@ namespace ESM4
     {
         validateAttackFatigueSettings(settings);
         nonnegative(weaponWeight);
-        const float cost = rounded(settings.mBase + double(weaponWeight) * settings.mWeightMultiplier);
-        return powerAttack ? rounded(double(cost) * settings.mPowerMultiplier) : cost;
+        const float cost = checkedFloat(settings.mBase + double(weaponWeight) * settings.mWeightMultiplier);
+        return powerAttack ? checkedFloat(cost * settings.mPowerMultiplier) : cost;
     }
 
     float effectiveCombatSkill(std::int32_t skill, std::int32_t luck, const PhysicalCombatSettings& settings)
@@ -1775,32 +1685,19 @@ namespace ESM4
         nonnegative(input.mAttackMultiplier);
         if (input.mAttribute < 0)
             throw std::invalid_argument("negative governing combat attribute");
-        // Original 547070 and its 547B90/547F00 callees, observed at PC24.
-        // Keep instruction rounding distinct from the explicit float stores.
-        constexpr double percent = static_cast<double>(0.01f);
-        const float luckTerm = rounded(multiplySingle(input.mLuck, settings.mLuckSkillMultiplier));
-        const float adjustment = rounded(addSingle(luckTerm, settings.mLuckSkillBase));
-        const float effectiveSkill = rounded(std::clamp(addSingle(input.mSkill, adjustment), 0.0, effectiveSkillCap));
-        const float base = rounded(multiplySingle(input.mBaseDamage, settings.mWeaponMultiplier));
-        const float condition = rounded(addSingle(
-            multiplySingle(settings.mConditionMultiplier, input.mConditionRatio), settings.mConditionBase));
-        const float skill = rounded(addSingle(multiplySingle(multiplySingle(effectiveSkill, percent),
-            settings.mSkillMultiplier), settings.mSkillBase));
-        const float attribute = rounded(addSingle(multiplySingle(multiplySingle(percent,
-            std::min(input.mAttribute, AttributeCap)), settings.mAttributeMultiplier), settings.mAttributeBase));
-        const float fatigue = input.mIgnoreFatigue ? 1.f : rounded(addSingle(settings.mFatigueBase,
-            -multiplySingle(addSingle(1.0, -double(input.mFatigueRatio)), settings.mFatigueMultiplier)));
-        const float subtotal = rounded(multiplySingle(multiplySingle(multiplySingle(
-            multiplySingle(condition, base), skill), attribute), fatigue));
-        return rounded(multiplySingle(subtotal, input.mAttackMultiplier));
+        const float base = input.mBaseDamage * settings.mWeaponMultiplier;
+        const float condition = settings.mConditionBase + settings.mConditionMultiplier * input.mConditionRatio;
+        const float skill = settings.mSkillBase + settings.mSkillMultiplier
+            * (skillValue(input.mSkill, input.mLuck, settings) * percentScale);
+        const float attribute = settings.mAttributeBase + settings.mAttributeMultiplier
+            * (static_cast<float>(std::min(input.mAttribute, AttributeCap)) * percentScale);
+        const float fatigue = input.mIgnoreFatigue ? 1.f : fatigueValue(input.mFatigueRatio, settings);
+        return checkedFloat(double(base) * condition * skill * attribute * fatigue * input.mAttackMultiplier);
     }
     float addWeaponAttackBonus(float damage, std::int32_t bonus)
     {
         finite(damage);
-        // Original485137..485141 loads the integer exactly, then rounds the
-        // sum once at PC24. A double addition can lose a tiny float operand
-        // that decides which way an integer halfway value rounds.
-        return rounded(addSingle(bonus, damage));
+        return checkedFloat(double(bonus) + damage);
     }
 
     void validateHandToHandSettings(const HandToHandSettings& settings)
@@ -1878,24 +1775,16 @@ namespace ESM4
         if (input.mStrength < 0)
             throw std::invalid_argument("negative native hand damage strength");
         finite(input.mFatigueRatio);
-        // Full original547280, including547B90/547F00, uses PC24 in the
-        // live unarmed caller. Preserve each arithmetic rounding and store.
-        constexpr double percent = static_cast<double>(0.01f);
-        const float luckTerm = rounded(multiplySingle(input.mLuck, physical.mLuckSkillMultiplier));
-        const float adjustment = rounded(addSingle(luckTerm, physical.mLuckSkillBase));
-        const float effectiveSkill = rounded(std::clamp(addSingle(input.mSkill, adjustment), 0.0, effectiveSkillCap));
-        const float skill = rounded(addSingle(multiplySingle(multiplySingle(effectiveSkill, percent),
-            settings.mSkillMultiplier), settings.mSkillBase));
-        const float strength = rounded(addSingle(multiplySingle(multiplySingle(percent,
-            std::min(input.mStrength, AttributeCap)), settings.mStrengthMultiplier), settings.mStrengthBase));
-        const float fatigue = rounded(addSingle(physical.mFatigueBase,
-            -multiplySingle(addSingle(1.0, -double(input.mFatigueRatio)), physical.mFatigueMultiplier)));
-        const float factor = std::min(1.f, rounded(multiplySingle(multiplySingle(strength, skill), fatigue)));
+        const float skill = settings.mSkillBase + settings.mSkillMultiplier
+            * (skillValue(input.mSkill, input.mLuck, physical) * percentScale);
+        const float strength = settings.mStrengthBase + settings.mStrengthMultiplier
+            * (static_cast<float>(std::min(input.mStrength, AttributeCap)) * percentScale);
+        const float fatigue = fatigueValue(input.mFatigueRatio, physical);
+        const float factor = std::min(1.f, checkedFloat(strength * skill * fatigue));
         HandToHandDamage result;
-        result.mHealth = rounded(addSingle(settings.mHealthMinimum,
-            multiplySingle(addSingle(settings.mHealthMaximum, -double(settings.mHealthMinimum)), factor)));
+        result.mHealth = checkedFloat(settings.mHealthMinimum + (settings.mHealthMaximum - settings.mHealthMinimum) * factor);
         result.mFatigue = input.mSuppressFatigueDamage ? 0.f
-            : rounded(addSingle(multiplySingle(result.mHealth, settings.mFatigueMultiplier), settings.mFatigueBase));
+            : checkedFloat(result.mHealth * settings.mFatigueMultiplier + settings.mFatigueBase);
         return result;
     }
 
@@ -1917,8 +1806,8 @@ namespace ESM4
             return incomingFatigue;
         if (unmitigatedHealthDamage == 0.f)
             throw std::invalid_argument("native contact fatigue ratio has zero Health denominator");
-        const float ratio = rounded(double(remainingHealthDamage) / unmitigatedHealthDamage);
-        return rounded(double(incomingFatigue) * ratio);
+        const float ratio = checkedFloat(remainingHealthDamage / unmitigatedHealthDamage);
+        return checkedFloat(incomingFatigue * ratio);
     }
 
     PhysicalContactDamage physicalContactDamage(const PhysicalContactDamage& incoming,
@@ -1948,10 +1837,10 @@ namespace ESM4
             default: throw std::invalid_argument("invalid native block equipment");
         }
         constexpr double percent = static_cast<double>(0.01f);
-        const float skill = rounded(settings.mSkillBase
+        const float skill = checkedFloat(settings.mSkillBase
             + skillValue(input.mSkill, input.mLuck, physical) * percent * settings.mSkillMultiplier);
         return std::min(settings.mMaximum,
-            rounded(double(fatigueValue(input.mFatigueRatio, physical)) * skill * equipment));
+            checkedFloat(double(fatigueValue(input.mFatigueRatio, physical)) * skill * equipment));
     }
 
     float difficultyDamage(float damage, float difficulty, float multiplier, PlayerDamageRole role)
@@ -1966,9 +1855,9 @@ namespace ESM4
             throw std::invalid_argument("invalid player damage role");
         if (role == PlayerDamageRole::Unaffected || difficulty == 0.f)
             return damage;
-        const float scaled = rounded(double(difficulty) * multiplier);
-        const float factor = difficulty < 0.f ? rounded(1.0 / rounded(1.0 - scaled)) : rounded(1.0 + scaled);
-        return role == PlayerDamageRole::Victim ? rounded(double(damage) * factor) : rounded(double(damage) / factor);
+        const float scaled = checkedFloat(difficulty * multiplier);
+        const float factor = difficulty < 0.f ? checkedFloat(1.0 / checkedFloat(1.0 - scaled)) : checkedFloat(1.0 + scaled);
+        return role == PlayerDamageRole::Victim ? checkedFloat(double(damage) * factor) : checkedFloat(double(damage) / factor);
     }
     void validateArmorMasterySettings(const ArmorMasterySettings& settings)
     {
@@ -2006,8 +1895,8 @@ namespace ESM4
                 throw std::invalid_argument("invalid native armor coverage sum");
         const auto rank = combatMastery(baseLightArmor, mastery);
         if (rank == CombatMastery::Master && heavyCoverage == 0 && lightCoverage >= settings.mLightMasterMinimum)
-            itemRating = rounded(double(itemRating) * settings.mLightMasterRatingMultiplier);
-        return capArmorRating(rounded(double(itemRating) + otherRating), maximum);
+            itemRating = checkedFloat(itemRating * settings.mLightMasterRatingMultiplier);
+        return capArmorRating(checkedFloat(itemRating + otherRating), maximum);
     }
 
     float wornArmorWeight(float weight, bool heavy, std::int32_t baseSkill, bool worn,
@@ -2021,7 +1910,7 @@ namespace ESM4
         const float multiplier = !heavy ? settings.mLightExpertWeightMultiplier
             : rank == CombatMastery::Expert ? settings.mHeavyExpertWeightMultiplier
                                            : settings.mHeavyMasterWeightMultiplier;
-        return rounded(double(weight) * multiplier);
+        return checkedFloat(weight * multiplier);
     }
 
     void validateArmorRatingSettings(const ArmorRatingSettings& settings)
@@ -2042,26 +1931,23 @@ namespace ESM4
         // The native caller converts hundredths to integral armor units first.
         constexpr int hundredthsPerUnit = 100;
         const auto base = input.mBaseHundredths / hundredthsPerUnit;
-        const float range = rounded(double(settings.mSkillMaximum) - settings.mSkillBase);
+        const float range = checkedFloat(settings.mSkillMaximum - settings.mSkillBase);
         const float skill = skillValue(input.mSkill, input.mLuck, physical);
-        const float scaled = rounded((settings.mSkillBase + double(skill) / effectiveSkillCap * range) * base);
+        const float scaled = checkedFloat((settings.mSkillBase + double(skill) / effectiveSkillCap * range) * base);
         const float floored = std::max(1.f, std::floor(scaled));
-        const float condition = rounded(settings.mConditionBase
+        const float condition = checkedFloat(settings.mConditionBase
             + double(input.mConditionRatio) * settings.mConditionMultiplier);
-        return rounded(double(floored) * condition);
+        return checkedFloat(double(floored) * condition);
     }
 
     float nativeEquippedArmorRating(const ArmorRatingInput& input, const ArmorRatingSettings& settings,
         const PhysicalCombatSettings& physical)
     {
         const float amount = armorRating(input, settings, physical);
-        // Original488DCA subtracts the amount from its truncated whole,
-        // compares that negative fraction with the static double zero at
-        // A2FC68, and adds one for any positive fractional amount.
-        // Keep unsupported native conversion overflow explicit.
+        // Any positive fractional wear costs a whole condition point.
         if (double(amount) > std::numeric_limits<std::int32_t>::max())
             throw std::invalid_argument("native equipped armor rating exceeds supported int32 domain");
-        return rounded(std::ceil(double(amount)));
+        return checkedFloat(std::ceil(double(amount)));
     }
 
     float capArmorRating(float total, float maximum)
@@ -2070,63 +1956,10 @@ namespace ESM4
         nonnegative(maximum);
         return maximum == 0.f ? total : std::min(total, maximum);
     }
-    namespace
-    {
-        float nativeDropAtanPolynomial(float ratio)
-        {
-            // Original7070B0, coefficients A7DED8/D0/C8/C0/B8. Every
-            // multiplication and addition below has a separate binary32 store.
-            const float square = rounded(double(ratio) * ratio);
-            float value = rounded(0.02083509974181652 * square);
-            value = rounded(double(value) - 0.08513300120830536);
-            value = rounded(double(value) * square);
-            value = rounded(double(value) + 0.18014100193977356);
-            value = rounded(double(value) * square);
-            value = rounded(double(value) - 0.3302994966506958);
-            value = rounded(double(value) * square);
-            value = rounded(double(value) + 0.9998660087585449);
-            return rounded(double(ratio) * value);
-        }
-
-        float nativeDropAtan2(float y, float x)
-        {
-            constexpr float halfPi = 1.5707963705062866f;
-            constexpr float pi = 3.1415927410125732f;
-            if (x == 0.f && y == 0.f)
-                return 0.f;
-            if (std::abs(y) > std::abs(x))
-            {
-                const float ratio = rounded(double(x) / y);
-                const float base = y > 0.f ? halfPi : -halfPi;
-                return rounded(double(base) - nativeDropAtanPolynomial(ratio));
-            }
-            const float ratio = rounded(double(y) / x);
-            // Original tests the stored ratio before the final quadrant path.
-            // A negative tiny y whose ratio underflows to zero therefore
-            // returns +pi for x<0; std::atan2 would choose the negative branch.
-            if (ratio == 0.f)
-                return x < 0.f ? pi : 0.f;
-            const float angle = nativeDropAtanPolynomial(ratio);
-            return x < 0.f ? rounded(double(angle) + (y >= 0.f ? pi : -pi)) : angle;
-        }
-    }
-
     std::array<float, 3> nativeDroppedReferenceRotation(const std::array<float, 9>& rotation)
     {
-        for (const float value : rotation)
-            finite(value);
-        constexpr float halfPi = 1.5707963705062866f;
-        // Actual711440 stores its asin result, clamps at +/-1, then negates
-        // into reference X. Signed zero is retained in the captured rotations.
-        const float x = rotation[7] <= -1.f ? halfPi
-            : rotation[7] >= 1.f ? -halfPi : -rounded(std::asin(double(rotation[7])));
-        if (x > -halfPi && x < halfPi)
-            return {x, -nativeDropAtan2(-rotation[6], rotation[8]),
-                -nativeDropAtan2(-rotation[1], rotation[4])};
-        const float angle = nativeDropAtan2(rotation[2], rotation[0]);
-        // Original singular paths clear Y; Z subtracts the original +0
-        // double initializer A2FC68, or subtracts the angle from FLDZ.
-        return {x, 0.f, x == -halfPi ? rounded(double(angle) - 0.0) : rounded(0.0 - double(angle))};
+        const auto pose = droppedItemPlacement(rotation, {});
+        return {pose.mPosition.rot[0], pose.mPosition.rot[1], pose.mPosition.rot[2]};
     }
 
     DropExtraOwnerSelection selectDropExtraOwner(std::uint32_t nativeActorState,
@@ -2137,8 +1970,7 @@ namespace ESM4
         const bool inactive = NativeLife::skipHealthCallback(nativeActorState);
         if (hasExistingOwner && !inactive)
             return DropExtraOwnerSelection::KeepExisting;
-        // FILD int32 retains every price bit. Casting the price to float first
-        // changes the branch for16777217 versus a float16777216 threshold.
+        // Keep integer prices distinct above the precision limit of a float.
         if (cellHasOwner && (inactive || double(basePrice) <= double(threshold)))
             return DropExtraOwnerSelection::PlayerBase;
         return inactive ? DropExtraOwnerSelection::ClearExisting : DropExtraOwnerSelection::KeepExisting;

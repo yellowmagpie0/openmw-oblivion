@@ -1,4 +1,3 @@
-// Literal outcomes from pinned original 6156C0; see M15 native provenance.
     {0.0f, -1, {0, 1, 2}, 0, -1},
     {0.0f, -1, {0, 1, 2}, 1, -1},
     {0.0f, -1, {0, 1, 2}, 2, -1},

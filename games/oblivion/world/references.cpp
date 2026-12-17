@@ -615,7 +615,7 @@ namespace MWWorld
     {
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion) return std::nullopt;
         if (ESM4::runtimeReferenceKey(actor) == ESM::FormKey::dynamic("player", 1))
-            return false; // Native Player +330 always returns null, including with a hidden base package.
+            return false; // The player never exposes a hidden base package here.
         return MWWorld::Game::hasBaseCombatPackage(gameWorld, actor);
     }
 

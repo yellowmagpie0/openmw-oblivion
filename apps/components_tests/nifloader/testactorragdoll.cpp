@@ -623,8 +623,6 @@ namespace
 
     TEST_F(ActorRagdollTest, OwnsDirectedConstraintListsWithIndependentOrderAndRepeatedAssociations)
     {
-        // Native associated-list dispatch is ordered and directed (independent
-        // full8A47C0/8A0A70 chain corpus). Global joint order cannot replace it.
         auto& original = static_cast<Nif::bhkLimitedHingeConstraint&>(*mFile.mRecords[9]);
         auto& middle = add<Nif::bhkLimitedHingeConstraint>();
         middle.mInfo = original.mInfo; middle.mConstraint = original.mConstraint;
@@ -1429,8 +1427,6 @@ namespace
 {
     TEST_F(ActorRagdollTest, ReferencePropertyScalingPrecedesChildCollisionRelocation)
     {
-        // Original copy-member scaling then88C740; authored Ni child locals
-        // remain unchanged. Values from reference-scaled-relocation-oracle02.
         auto& child = static_cast<Nif::NiNode&>(*mFile.mRecords[1]);
         child.mTransform.mTranslation = {3, 4, 5};
         child.mTransform.mRotation.mValues[0][0] = child.mTransform.mRotation.mValues[1][1] = 0;

@@ -53,8 +53,6 @@ TEST(ESM4FriendHit, EntriesArePrependedAndOwnedByTheReceivingActor)
 
 TEST(ESM4FriendHit, AllUnsignedShortCountsWrapWithoutDeletingTheEntry)
 {
-    // All 65536 starting values independently executed through original
-    // 42AA70 + 42AAE0 under PC53/PC64 in native-friend-hit-storage-oracle-01.
     for (unsigned before = 0; before < 65536; ++before)
     {
         ESM4::FriendHitCounters counters(true, {{first, static_cast<std::uint16_t>(before), 1.25f}});
@@ -83,8 +81,6 @@ TEST(ESM4FriendHit, SnapshotPreservesZeroCountsTimerBitsAndOrderedDuplicates)
 
 TEST(ESM4FriendHit, ExpiryMatchesOriginalOrderedRemovalCases)
 {
-    // Condensed outputs of full original 42AFF0/65C620, 13 cases each at
-    // PC53/PC64. Every timer advances first; removal restarts at head.next.
     struct Case
     {
         std::vector<float> times;

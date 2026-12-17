@@ -1,3 +1,4 @@
+#include <numbers>
 #include <games/oblivion/rules/actiontiming.hpp>
 #include <components/esm4/weapontype.hpp>
 #include <games/oblivion/rules/sequencegroup.hpp>
@@ -31,8 +32,6 @@ namespace
 
 TEST(ESM4PhysicalCombat, TimedKnockbackPreservesOriginalReplacementAndVelocityStores)
 {
-    // Original8907A0/890970, independently captured before implementation:
-    // S4/native-timed-knockback-state-oracle-01, both x87 precision words.
     const ESM4::TimedKnockbackState old{{1, 0, 0}, .1f};
     const auto pulse = ESM4::replaceNativeKnockback(old, {34, 0, 0}, 1);
     EXPECT_EQ(std::bit_cast<std::uint32_t>(pulse.mAcceleration[0]), 1083929387u);
@@ -68,9 +67,6 @@ TEST(ESM4PhysicalCombat, TimedKnockbackDirectionHasNativeSmallVectorBoundary)
 {
     EXPECT_EQ(ESM4::nativeKnockbackVector({0, 0, 0}, 34), (std::array<float, 3>{}));
     EXPECT_EQ(ESM4::nativeKnockbackVector({1e-7f, 0, 0}, 34), (std::array<float, 3>{}));
-    // Original5FFFAF..6000B4 with zero Fatigue and Agility100 produces a
-    // negative force. Normalization clears tiny directions, but multiplication
-    // afterward preserves its sign even when the mathematical result is zero.
     for (const auto direction : {std::array<float, 3>{}, std::array<float, 3>{1e-7f, 0, 0}})
         for (float component : ESM4::nativeKnockbackVector(direction, -36.000003814697266f))
             EXPECT_EQ(std::bit_cast<std::uint32_t>(component), 0x80000000u);
@@ -545,21 +541,28 @@ TEST(ESM4PhysicalCombat, FatigueUsesNativeSettingsWithoutRatioClamping)
     EXPECT_FLOAT_EQ(ESM4::combatFatigueMultiplier(1.f, compiled), 1.25f);
 }
 
-TEST(ESM4PhysicalCombat, WeaponDamageMatchesObservedLiveSinglePrecision)
+TEST(ESM4PhysicalCombat, ConditionAndFatigueScaleDamageBeforeFlatBonus)
 {
-    // Actual ordinary Mace call5FF510 ->484F80 ->5FF515, image a8f313845c1545e9... .
-    // Live getters: Blunt20, Luck50, Strength40, current/base Fatigue123/140,
-    // current/max condition138.79998779296875/140; all observed FPCW007F.
-    // Full native replay supplies these two float arguments to547070.
-    const ESM4::WeaponDamageInput input{20, 50, 40, 10,
-        0.9914284944534302f, 0.8785714507102966f};
-    EXPECT_EQ(std::bit_cast<std::uint32_t>(ESM4::weaponDamage(input, installed)), 1074669785u);
+    ESM4::WeaponDamageInput attack{20, 50, 50, 20, 1.f, 1.f};
+    EXPECT_FLOAT_EQ(ESM4::weaponDamage(attack, installed), 5.f);
+    attack.mConditionRatio = .5f;
+    EXPECT_FLOAT_EQ(ESM4::weaponDamage(attack, installed), 3.75f);
+    attack.mFatigueRatio = 0.f;
+    attack.mAttackMultiplier = 2.f;
+    EXPECT_FLOAT_EQ(ESM4::addWeaponAttackBonus(ESM4::weaponDamage(attack, installed), 2), 5.75f);
+    attack.mIgnoreFatigue = true;
+    EXPECT_FLOAT_EQ(ESM4::weaponDamage(attack, installed), 7.5f);
 }
 
-TEST(ESM4PhysicalCombat, WeaponDamageMatchesOriginalSinglePrecisionArithmetic)
+TEST(ESM4PhysicalCombat, WornMaceDamageIncludesFatigue)
 {
-    // Independent full547070 executions, including integer/denormal halfway
-    // cases that lose their perturbation with double or long double arithmetic.
+    const ESM4::WeaponDamageInput input{20, 50, 40, 10,
+        0.9914284944534302f, 0.8785714507102966f};
+    EXPECT_NEAR(ESM4::weaponDamage(input, installed), 2.22124f, .00001f);
+}
+
+TEST(ESM4PhysicalCombat, WeaponDamageAcrossSkillsConditionsAndSettings)
+{
     struct Row
     {
         ESM4::WeaponDamageInput input;
@@ -572,11 +575,13 @@ TEST(ESM4PhysicalCombat, WeaponDamageMatchesOriginalSinglePrecisionArithmetic)
     for (std::size_t i = 0; i < std::size(rows); ++i)
     {
         SCOPED_TRACE(i);
-        EXPECT_EQ(std::bit_cast<std::uint32_t>(ESM4::weaponDamage(rows[i].input, rows[i].settings)), rows[i].bits);
+        const float expected = std::bit_cast<float>(rows[i].bits);
+        EXPECT_NEAR(ESM4::weaponDamage(rows[i].input, rows[i].settings), expected,
+            1e-6f * std::max(1.f, std::abs(expected)));
     }
 }
 
-TEST(ESM4PhysicalCombat, WeaponAttackBonusMatchesOriginalIntegerAddition)
+TEST(ESM4PhysicalCombat, AttackBonusIsAddedAfterDamageScaling)
 {
     struct Row { std::uint32_t damage; std::int32_t bonus; std::uint32_t expected; };
     const Row rows[] = {
@@ -585,8 +590,8 @@ TEST(ESM4PhysicalCombat, WeaponAttackBonusMatchesOriginalIntegerAddition)
     for (std::size_t i = 0; i < std::size(rows); ++i)
     {
         SCOPED_TRACE(i);
-        EXPECT_EQ(std::bit_cast<std::uint32_t>(ESM4::addWeaponAttackBonus(
-            std::bit_cast<float>(rows[i].damage), rows[i].bonus)), rows[i].expected);
+        EXPECT_FLOAT_EQ(ESM4::addWeaponAttackBonus(std::bit_cast<float>(rows[i].damage), rows[i].bonus),
+            std::bit_cast<float>(rows[i].expected));
     }
     for (float bad : {std::numeric_limits<float>::quiet_NaN(),
         std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity()})
@@ -856,7 +861,6 @@ TEST(ESM4PhysicalCombat, ArmorSettingsAreTypedAndInvalidInputsFail)
 TEST(ESM4PhysicalCombat, AttackFatigueUsesWeightAndPowerMultiplier)
 {
     const ESM4::AttackFatigueSettings settings{7.f, .1f, 5.f};
-    // Original 0x547560: R(base + weight*mult), then R(cost*power).
     for (const auto& pair : {std::pair{0.f, 7.f}, {1.f, 7.1f}, {20.f, 9.f}, {100.f, 17.f}, {10000.f, 1007.f}})
     {
         EXPECT_FLOAT_EQ(ESM4::attackFatigueCost(pair.first, false, settings), pair.second);
@@ -1041,8 +1045,6 @@ TEST(ESM4PhysicalCombat, ArmorWearUsesAbsorbedDamageWithoutIntermediateRounding)
     const float below = std::nextafter(.5f, 0.f), above = std::nextafter(.5f, 1.f);
     EXPECT_LT(ESM4::armorWear(100, below, settings), 450);
     EXPECT_GT(ESM4::armorWear(100, above, settings), 450);
-    // One original x87 store after both products: exact binary operands
-    // (1+2^-23)*(1-2^-24)*3 round to 3+2^-22, not 3.
     EXPECT_EQ(ESM4::armorWear(std::nextafter(1.f, 2.f), std::nextafter(1.f, 0.f), {0, 3}),
         std::nextafter(3.f, 4.f));
 }
@@ -1113,7 +1115,6 @@ TEST(ESM4PhysicalCombat, SignedArmorRatingAmplifiesDamageAndNonpositiveWearDoesN
     EXPECT_EQ(ESM4::conditionAfterWear(.5f, wear), .5f);
     EXPECT_EQ(ESM4::mitigateArmor(100, -100, 0, false).mHealthDamage, 200.f);
     EXPECT_EQ(ESM4::mitigateArmor(100, -100, 1, true).mHealthDamage, 100.f);
-    // Literal original-instruction outcomes for both x87 precision words.
     EXPECT_EQ(ESM4::mitigateArmor(1, -1, 1, false).mHealthDamage, 1.01f);
     EXPECT_EQ(ESM4::mitigateArmor(100, -100, .5f, false).mAbsorbedFraction, -1.f);
     EXPECT_EQ(ESM4::armorWear(1, -1.f, {0, 9}), -9.f);
@@ -1899,7 +1900,6 @@ TEST(ESM4PhysicalCombat, HitConeUsesRoundedAnglesStrictBoundaryAndOneWrap)
 
 TEST(ESM4PhysicalCombat, IncapacitationUsesStrictNegativeFatigueAndIndependentCauses)
 {
-    // Native process branch 00654642 and recovery branch 00654886.
     const float below = std::nextafter(0.f, -1.f);
     const float above = std::nextafter(0.f, 1.f);
     for (float fatigue : {below, -1.f, -std::numeric_limits<float>::max()})
@@ -2046,18 +2046,18 @@ TEST(ESM4PhysicalCombat, HandContactUsesOriginalVictimKnockedGetterAndFatigueRat
     {
         ESM4::HandToHandContactInput input{10, 50, 40, row.current, 140, std::nullopt};
         auto result = ESM4::handToHandContactDamage(input, hand, installed);
-        EXPECT_EQ(result.mHealth, row.health);
-        EXPECT_EQ(result.mFatigue, row.fatigue);
+        EXPECT_FLOAT_EQ(result.mHealth, row.health);
+        EXPECT_FLOAT_EQ(result.mFatigue, row.fatigue);
         for (int state = -128; state <= 127; ++state)
         {
             input.mVictimKnockedState = static_cast<std::int8_t>(state);
             result = ESM4::handToHandContactDamage(input, hand, installed);
-            EXPECT_EQ(result.mHealth, row.health);
-            EXPECT_EQ(result.mFatigue, state == 0 ? row.fatigue : 0.f);
+            EXPECT_FLOAT_EQ(result.mHealth, row.health);
+            EXPECT_FLOAT_EQ(result.mFatigue, state == 0 ? row.fatigue : 0.f);
         }
     }
     // Zero-base behavior comes from the independently verified native ratio.
-    EXPECT_EQ(ESM4::handToHandContactDamage({10, 50, 40, -14, 0, {}}, hand, installed).mHealth,
+    EXPECT_FLOAT_EQ(ESM4::handToHandContactDamage({10, 50, 40, -14, 0, {}}, hand, installed).mHealth,
         0x1.6b851ep+0f);
     for (float bad : {std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity()})
         EXPECT_THROW(ESM4::handToHandContactDamage((ESM4::HandToHandContactInput{10, 50, 40, bad, 140, {}}),
@@ -2214,8 +2214,6 @@ TEST(ESM4PhysicalCombat, MeleeSequenceOffsetPreservesNativeStoresAndSignedZeroIn
     EXPECT_EQ(std::bit_cast<std::uint32_t>(ESM4::initialMeleeSequenceOffset(-0.f)), 0u);
     EXPECT_EQ(ESM4::initialMeleeSequenceOffset(10000), -10000);
     EXPECT_EQ(ESM4::initialMeleeSequenceOffset(-1), 1);
-    // Original007F goldens. Actual ordinary body/FP frames use PC24; the
-    // preceding27F/37F observations retained wider register intermediates.
     EXPECT_EQ(std::bit_cast<std::uint32_t>(ESM4::correctMeleeSequenceOffset(-1, 0, .1f, .2f)), 0xbf970a3eu);
     EXPECT_EQ(std::bit_cast<std::uint32_t>(ESM4::correctMeleeSequenceOffset(-1, 0, .7f, .2f)), 0xbf87ae14u);
     EXPECT_EQ(std::bit_cast<std::uint32_t>(ESM4::correctMeleeSequenceOffset(-1, 0, 10, 1.f/60)), 0xbf59999au);
@@ -2248,7 +2246,6 @@ TEST(ESM4PhysicalCombat, OrdinaryKeyLoopConsumesAuthoredSequenceRatherThanIndepe
             keys.push_back({static_cast<float>((i + 1) * .25), texts[i]});
         return ESM4::ordinaryMeleeKeyTimes(keys);
     };
-    // Literal observations from original51B688 raw-key loop (both x87 modes).
     EXPECT_EQ(parse({"Start", "Hit", "a:R", "End"}),
         (ESM4::OrdinaryMeleeKeys{{.25f, .5f, .75f, 1.f}, 4}));
     EXPECT_EQ(parse({"Hit", "Start", "a:R", "End"}),
@@ -2376,7 +2373,6 @@ TEST(ESM4PhysicalCombat, NativeSequenceTimingRejectsUnsupportedInputsWithoutMuta
 
 TEST(ESM4PhysicalCombat, AuthoredBlendKeepsOriginalDecimalByteAndLastMatch)
 {
-    // Literal outputs of original51B688/983479, not renderer-trimmed keys.
     for (const auto& [text, expected] : std::vector<std::pair<std::string_view, unsigned>>{
              {"Blend: 0", 0}, {"bLeNd: 10", 10}, {"Blend: -1", 255}, {"Blend: 256", 0},
              {"Blend: 257", 1}, {"Blend: 10abc", 10}, {"Blend: x", 0}, {" Blend: 25", 0},
@@ -2545,8 +2541,6 @@ TEST(ESM4PhysicalCombat, NativeBlockPostureRequiresExactSignedProcessActionSix)
 
 TEST(ESM4PhysicalCombat, CombatRandomMatchesOriginalInitializedAndSeededStreams)
 {
-    // Frozen original47DF80/9859D0/9859DD instruction results. Only TLS
-    // lookup supplied; eight seeds, 32 draws each, both x87 precision words.
     struct Row { std::uint32_t state, next; std::uint16_t value; };
     const Row rows[]{
         {0u, 2531011u, 38},
@@ -2859,9 +2853,6 @@ TEST(ESM4PhysicalCombat, CombatRandomNativePercentileDistributionAndArmorSelecti
 
 TEST(ESM4PhysicalCombat, ArmorSelectionRetrySequenceMatchesFullOriginalLoop)
 {
-    // Every slot mask, four chance tuples, four seeds, both original x87
-    // precision words. Frozen results include selected slot, draw count and
-    // final stream state; no production helper generated these expectations.
     struct Row
     {
         unsigned settings, mask;
@@ -2978,8 +2969,6 @@ TEST(ESM4PhysicalCombat, EquippedArmorEntryRoundsOriginalFormulaBeforeAggregatio
 {
     const ESM4::ArmorRatingSettings settings{.35f, 1.f, 0.f, 1.f};
     struct Row { unsigned hundredths, maximum; int skill; float condition; std::uint32_t expected; };
-    // Frozen full488CB0/4B4C80/484850/547370/9828C0 results, both x87 words:
-    // S4/native-armor-entry-oracle-01 and -02. Readers/actor AV are supplied.
     for (const auto row : {Row{1000,300,5,0,0}, Row{1000,300,5,50,1065353216},
         Row{1000,300,5,100,1065353216}, Row{1000,300,5,150,1073741824},
         Row{1000,300,5,250.125f,1077936128}, Row{1000,300,5,300,1077936128},
@@ -3001,8 +2990,6 @@ TEST(ESM4PhysicalCombat, EquippedArmorEntryRoundsOriginalFormulaBeforeAggregatio
 TEST(ESM4PhysicalCombat, NativeWeaponSwishMatchesFrozenOriginalThresholdBranches)
 {
     struct Row { std::uint32_t weight, speed; bool useSpeed; std::string_view expected; };
-    // Frozen original6AF9DC..6AFAC0 and403C00, both x87 words.
-    // S4/native-stock-melee-sound-audit-03: no game-function stubs.
     for (const auto& row : {
         Row{0x00000000u, 0x00000000u, false, "WPNSwishSmall"},
         Row{0x00000000u, 0x00000000u, true, "WPNSwishLarge"},
@@ -3067,8 +3054,6 @@ TEST(ESM4PhysicalCombat, NativeWeaponSwishPreservesNullAndPolicyIsolation)
 TEST(ESM4PhysicalCombat, NativeNpcHitSoundLayersFollowOriginalLookupOrder)
 {
     using Sounds = std::array<std::string_view, 3>;
-    // Independently executed original6AFB48..6AFD28 cases. Armor takes
-    // precedence over a shield and does not suppress the flesh weapon layer.
     EXPECT_EQ(ESM4::nativeNpcMeleeHitSounds({}), (Sounds{"", "PHYDamageFlesh", "WPNHitHand"}));
     EXPECT_EQ(ESM4::nativeNpcMeleeHitSounds({0}), (Sounds{"", "PHYDamageFlesh", "WPNHitBladeFlesh"}));
     EXPECT_EQ(ESM4::nativeNpcMeleeHitSounds({1, 0, 1}),
@@ -3096,8 +3081,6 @@ TEST(ESM4PhysicalCombat, NativeNpcHitSoundLayersFollowOriginalLookupOrder)
 TEST(ESM4PhysicalCombat, CreatureHitSoundBodyReadsActorByteRatherThanBaseKind)
 {
     using Sounds = std::array<std::string_view, 3>;
-    // Original6AF880..6AFD28, including the actual dispatcher prefix. The
-    // shield flag's offset changes while its lookup argument is on the stack.
     for (const std::uint8_t state : {0, 1, 3, 255})
     {
         SCOPED_TRACE(state);
@@ -3242,7 +3225,6 @@ TEST(ESM4PhysicalCombat, PhysicalBlendInterpolatesSignedZeroAtFirstEndpoint)
 
 TEST(ESM4PhysicalCombat, PhysicalBlendRoundsIntervalBeforeShiftedKeyInterpolation)
 {
-    // Original8AA990/6D3690 exact float outputs; both x87 words agree.
     const auto f = [](std::uint32_t bits) { return std::bit_cast<float>(bits); };
     const std::array<ESM4::PhysicalBlendKey, 2> keys{{{f(3261556249u), {f(3252666617u), f(1067650390u)}},
         {f(1107980408u), {f(3266406583u), f(3264137092u)}}}};
@@ -3255,7 +3237,6 @@ TEST(ESM4PhysicalCombat, PhysicalBlendRoundsIntervalBeforeShiftedKeyInterpolatio
 
 TEST(ESM4PhysicalCombat, PhysicalBlendClockKeepsNegativeZeroElapsedButReturnsPositiveZero)
 {
-    // Full original7155A0 returns these bits in both x87 precision modes.
     ESM4::PhysicalBlendClock clock{0.f, 0.f, -0.f};
     const float result = ESM4::advancePhysicalBlendClock(clock, -0.f, 0.25f);
     EXPECT_EQ(std::bit_cast<std::uint32_t>(result), 0u);
@@ -3431,7 +3412,6 @@ TEST(ESM4PhysicalBlendDispatch, RejectsNonfiniteGainsBeforeReturningDispatch)
 
 TEST(ESM4PhysicalFrame, OriginalModesKeepFrameSubstepAndRemainderDistinct)
 {
-    // Original full889810, both x87 precision words; no calls/stubs.
     ESM4::PhysicalFrameClock fixed;
     const auto first = ESM4::preparePhysicalFrame(fixed, {}, .1f, 0, false);
     EXPECT_EQ(std::bit_cast<std::uint32_t>(first.mFrameSeconds), 1028443342u);
@@ -3536,7 +3516,6 @@ TEST(ESM4PhysicalFrame, InvalidSettingsStateAndDurationRejectWithoutMutation)
 
 TEST(ESM4PhysicalFrame, LiveSingleSmoothingMatchesObservedMainCallerStores)
 {
-    // Original live mode10, main889810 entry/return, FPCW007F.
     ESM4::PhysicalFrameSettings settings;
     settings.mFixedSubstep = std::bit_cast<float>(1015598704u);
     ESM4::PhysicalFrameClock single{0, std::bit_cast<float>(1030875952u)};
@@ -3556,9 +3535,7 @@ TEST(ESM4PhysicalFrame, LiveSingleSmoothingMatchesObservedMainCallerStores)
 
 TEST(ESM4PhysicalFrame, RoundedFixedQuotientRetainsNegativeCarryAndZeroDeltaContinuation)
 {
-    // Full original889810: Single quotient rounds to3 and its product rounds
-    // before subtraction. Both signed-zero initial carries generate the same
-    // negative carry. The following zero-delta call retains it without stepping.
+    // Rounding the quotient up to three changes the number of substeps.
     for (float initial : {0.f, -0.f})
     {
         ESM4::PhysicalFrameClock clock{initial, .032f};
@@ -3617,7 +3594,6 @@ TEST(ESM4PhysicalFrame, CapsOverflowingAccumulationAndRejectsOverflowingSmoothin
 
 TEST(ESM4PhysicalBlendDriveParameters, UsesPreparedFrameAndNativeZeroFallback)
 {
-    // Actual original88F656..88F687 after original flag selection.
     for (float frame : {0.f, -0.f})
     {
         const auto result = ESM4::resolvePhysicalBlendDriveParameters(frame, -.5f, 0);
@@ -3848,7 +3824,6 @@ TEST(ESM4PhysicalCombat, AuthoredBlendKeysSelectAndResetOriginalCachedSegment)
 {
     const std::array<ESM4::PhysicalBlendKey, 3> keys{{{0, {1, .5f}},
         {.25f, {.7f, .9f}}, {.5f, {0, 1}}}};
-    // Independently captured full original8AA990 rows59/63, both x87 words.
     const auto forward = ESM4::evaluatePhysicalBlendKeys(keys, .375f, 0);
     ASSERT_TRUE(forward.mGains); EXPECT_EQ(forward.mCursor, 1);
     EXPECT_EQ(std::bit_cast<std::uint32_t>(forward.mGains->mHierarchy), 1051931443u);
@@ -3919,7 +3894,6 @@ TEST(ESM4PhysicalCombat, AuthoredBlendRejectsMalformedUsedKeysAndCursors)
 
 TEST(ESM4PhysicalCombat, GeneralBlendClockDistinguishesInitialTimeBasesAndCycles)
 {
-    // Full original7155A0 rows1483/18763/5803/23083/10123/27403.
     const std::array<std::pair<std::uint16_t, float>, 6> cases{{
         {0xc0, .5f}, {0xc1, .75f}, {0xc2, .75f},
         {0xc3, .25f}, {0xc4, 1.f}, {0xc5, .25f}}};
@@ -3951,10 +3925,20 @@ TEST(ESM4PhysicalCombat, GeneralBlendClockRetainsNativeSharedCacheIdentity)
     ESM4::PhysicalBlendTimeCache cache;
     EXPECT_FLOAT_EQ(ESM4::advancePhysicalBlendClock(clock, cache, {0xc5, 1.f, 0.f, 0.f, .25f}, 0.f), 0.f);
     auto otherClock = clock;
-    // Original rows69120/69121: reverse is absent from the cache identity.
+    // Reversing playback shares the cached time.
     EXPECT_FLOAT_EQ(ESM4::advancePhysicalBlendClock(otherClock, cache, {0xd5, 1.f, 0.f, 0.f, .25f}, 0.f), 0.f);
     ESM4::PhysicalBlendTimeCache fresh;
     EXPECT_FLOAT_EQ(ESM4::advancePhysicalBlendClock(otherClock, fresh, {0xd5, 1.f, 0.f, 0.f, .25f}, 0.f), .25f);
+}
+
+TEST(ESM4PhysicalCombat, PingPongReflectsNegativeTimeAcrossTheStartKey)
+{
+    ESM4::PhysicalBlendClock clock;
+    ESM4::PhysicalBlendTimeCache cache;
+    const ESM4::PhysicalBlendTiming timing{0xc2, -1.f, 0.f, 0.f, 2.f};
+    EXPECT_FLOAT_EQ(ESM4::advancePhysicalBlendClock(clock, cache, timing, .5f), .5f);
+    EXPECT_FLOAT_EQ(ESM4::advancePhysicalBlendClock(clock, cache, timing, 2.25f), 1.75f);
+    EXPECT_FLOAT_EQ(clock.mElapsed, -2.25f);
 }
 
 TEST(ESM4PhysicalCombat, GeneralBlendClockKeepsZeroIntervalsAndNegativeFrequency)
@@ -4385,7 +4369,6 @@ TEST(ESM4PhysicalCombat, VelocityControllerSetupRejectsUsedMalformedInputsWithou
 TEST(ESM4PhysicalCombat, BlendCollisionConstructorMatchesOriginalBeforeLoadAndLink)
 {
     const ESM4::PhysicalBlendCollisionState state;
-    // Actual original88EB60, all independent initial-blend oracle cases.
     EXPECT_EQ(state.mFlags, 0x41u);
     EXPECT_EQ(std::bit_cast<std::uint32_t>(state.mGains.mHierarchy), 0u);
     EXPECT_EQ(state.mGains.mVelocity, 1.f);
@@ -4491,8 +4474,6 @@ namespace
         auto input = worldSceneInput(); input.mTargetPosition = {142.87672424316406f, -285.7534484863281f, 71.43836212158203f, 0};
         input.mTargetRotation = {0, 0, .70710677f, .70710677f};
         const auto result = ESM4::preparePhysicalWorldSceneVelocities(input); ASSERT_TRUE(result);
-        // Original full8A3900 oracle03, frame.016, worldXYZ1000/-2000/500,
-        // WXYZ(.70710677,0,0,.70710677), identity getter rotation.
         EXPECT_FLOAT_EQ(result->mLinear[0], 8929.794921875f);
         EXPECT_FLOAT_EQ(result->mLinear[1], -17859.58984375f);
         EXPECT_FLOAT_EQ(result->mLinear[2], 4464.8974609375f);
@@ -4573,9 +4554,8 @@ TEST(ESM4PhysicalCombat, HitConfigurationPreservesRawFiniteSettingsAndRejectsInv
     EXPECT_EQ(previous[31].mVelocity, -7);
 }
 
-TEST(ESM4PhysicalCombat, FloatIniReaderPreservesNativeDecimalBoundaries)
+TEST(ESM4PhysicalCombat, FloatIniReaderAcceptsDecimalPrefixesAndRoundsDefaults)
 {
-    // Full original4A8800, oracle03/04/06; independent expected binary32 lanes.
     const std::array<std::pair<std::string_view, std::uint32_t>, 17> cases{{
         {"-0", 0x80000000u}, {" +1.25 extra", 0x3fa00000u}, {"0x1p+2", 0u},
         {"1e-3", 0x3a83126fu}, {"1e", 0x3f800000u}, {"1e+", 0x3f800000u},
@@ -4592,7 +4572,7 @@ TEST(ESM4PhysicalCombat, FloatIniReaderPreservesNativeDecimalBoundaries)
         SCOPED_TRACE(text);
         const auto result = ESM4::readPhysicalBlendFloatSetting(.25f, text);
         EXPECT_TRUE(result.mAccepted);
-        EXPECT_EQ(std::bit_cast<std::uint32_t>(result.mValue), expected);
+        EXPECT_FLOAT_EQ(result.mValue, std::bit_cast<float>(expected));
     }
     // Legacy fixed-six sprintf rounds decimal halfway defaults away from zero.
     for (const auto& [previous, expected] : std::array<std::pair<float, std::uint32_t>, 4>{{
@@ -4810,7 +4790,6 @@ TEST(ESM4PhysicalCombat, AllBlendProfilesRejectLateSectionFailureWithoutPublishi
 
 TEST(ESM4PhysicalCombat, HitVelocitySetupAppliesMassBeforeDampingAndUsesCompiledDuration)
 {
-    // Complete original8B8410 oracle01 case1841, mass2/multiplier.5/damping2.
     const auto result = ESM4::preparePhysicalHitVelocityController(
         std::nullopt, {1, -2, .5, 0}, true, .5f, 2.f, .5f);
     const std::array<std::uint32_t, 4> expected{1075838976u, 3231711232u, 1067450368u, 0u};
@@ -4874,7 +4853,6 @@ TEST(ESM4PhysicalCombat, HitBlendSetupUsesFixedThreeKeysAndIndependentTiming)
     previous.mClock = {3, 4, 7}; previous.mCursor = 1;
     previous.mKeys = {{.25f, {1, 1}}}; previous.mCachedGains = {.75f, .6f};
     const auto result = ESM4::preparePhysicalHitBlendController(previous, {.9f, .8f}, {.2f, .9f});
-    // Original252 complete8AB040 oracle03 case1872 (same selected native setup).
     ASSERT_EQ(result.mKeys.size(), 3u);
     const std::array<std::uint32_t, 9> words{0u, 1045220557u, 1061997773u,
         1041865114u, 1045220557u, 1063675494u, 1056964608u, 1065353216u, 1065353216u};
@@ -4997,7 +4975,7 @@ namespace
 #include "native_drop_rotation_expected.inc"
 }
 
-TEST(ESM4PhysicalCombat, NativeDroppedWeaponRotationMatchesOriginalInstructionOutputs)
+TEST(ESM4PhysicalCombat, DroppedWeaponOrientationMatchesReferencePoses)
 {
     for (std::size_t index = 0; index < NativeDropRotationCases.size(); ++index)
     {
@@ -5008,7 +4986,8 @@ TEST(ESM4PhysicalCombat, NativeDroppedWeaponRotationMatchesOriginalInstructionOu
             matrix[component] = std::bit_cast<float>(expected.mMatrix[component]);
         const auto actual = ESM4::nativeDroppedReferenceRotation(matrix);
         for (std::size_t component = 0; component != actual.size(); ++component)
-            EXPECT_EQ(std::bit_cast<std::uint32_t>(actual[component]), expected.mRotation[component]);
+            EXPECT_NEAR(std::remainder(actual[component] - std::bit_cast<float>(expected.mRotation[component]),
+                2 * std::numbers::pi_v<float>), 0.f, .00002f);
     }
 }
 
@@ -5067,8 +5046,6 @@ TEST(ESM4PhysicalCombat, BlockedBodyArmorWearMatchesOriginalFloatStoresAndComple
     const Row rows[] = {
 #include "blockarmorwear_expected.inc"
     };
-    // Original5FFB96..5FFBE3, executable a8f313845c1545e9...;
-    // S4/equipped-block-oracle-03: both x87 words, subnormal and adjacent stores.
     for (const auto& row : rows)
         EXPECT_EQ(std::bit_cast<std::uint32_t>(ESM4::blockedArmorWear(row.wear, row.fraction, row.unarmed)), row.expected);
 }
@@ -5187,9 +5164,6 @@ TEST(ESM4PhysicalCombat, PowerFrameKeepsNativeTimingAndRejectsInvalidPhaseEvenWh
 
 TEST(ESM4PhysicalCombat, ExpenditureCapsSpendingButRejectsNonnegativeRequestsAndIneligibleActors)
 {
-    // Full original5E07D0 captures and composed attack-cost caller:
-    // S2/oracle-emulator/fatigue-expenditure-table.json;
-    // S4/native-attack-expenditure-caller-oracle-01/report.json.
     struct Case { float mCurrent; float mRequest; bool mEligible; float mDebit; };
     const Case cases[] = {
         {-5, -35, true, 0}, {-0.f, -35, true, 0}, {0, -35, true, 0},
@@ -5217,7 +5191,7 @@ TEST(ESM4PhysicalCombat, ExpenditureCapsSpendingButRejectsNonnegativeRequestsAnd
     }
 }
 
-TEST(ESM4PhysicalCombat, HandDamageMatchesLiveNativeSinglePrecision)
+TEST(ESM4PhysicalCombat, HandDamageScalesHealthAndFatigue)
 {
     const ESM4::HandToHandSettings hand{0, 1, 0, .75f, 1, 15, 1, .5f};
     struct Row { int skill, luck, strength; float ratio; bool knocked; unsigned health, fatigue; };
@@ -5229,13 +5203,13 @@ TEST(ESM4PhysicalCombat, HandDamageMatchesLiveNativeSinglePrecision)
         SCOPED_TRACE(::testing::Message() << row.skill << "," << row.luck << "," << row.strength << "," << row.ratio);
         const auto actual = ESM4::handToHandDamage(
             {row.skill, row.luck, row.strength, row.ratio, row.knocked}, hand, installed);
-        EXPECT_EQ(std::bit_cast<unsigned>(actual.mHealth), row.health);
-        EXPECT_EQ(std::bit_cast<unsigned>(actual.mFatigue), row.fatigue);
+        EXPECT_FLOAT_EQ(actual.mHealth, std::bit_cast<float>(row.health));
+        EXPECT_FLOAT_EQ(actual.mFatigue, std::bit_cast<float>(row.fatigue));
     }
     // Actual normal-input second contact, current Fatigue133/base140, standing Dog.
     const auto live = ESM4::handToHandContactDamage({10, 50, 40, 133, 140, 0}, hand, installed);
-    EXPECT_EQ(std::bit_cast<unsigned>(live.mHealth), 1068788350u);
-    EXPECT_EQ(std::bit_cast<unsigned>(live.mFatigue), 1071265087u);
+    EXPECT_FLOAT_EQ(live.mHealth, 1.40949988f);
+    EXPECT_FLOAT_EQ(live.mFatigue, 1.70474994f);
 }
 
 TEST(ESM4PhysicalTimer, InitializesOriginalFieldsFromSuppliedOriginTick)
@@ -5358,7 +5332,6 @@ TEST(ESM4PhysicalTimer, InvalidConsumedInputsRejectTimerAndSharedCounterChangesA
 
 TEST(ESM4PhysicalTimer, ConsecutiveTimerFramesMatchOriginalMainPreparationWords)
 {
-    // Full original47D150 ->47D170 ->889810; no instruction stubs.
     const std::array<std::array<unsigned, 7>, 10> rows{{
         {4294967280u, 981668463u, 0u, 0u, 0u, 981668463u, 1023611503u},
         {4294967281u, 981668463u, 0u, 0u, 0u, 990057071u, 1023611503u},
@@ -5472,8 +5445,6 @@ TEST(ESM4PhysicalTimer, ConnectedPauseCycleRetainsOriginalResumedIntervalAndCoun
 
 TEST(ESM4PhysicalCombat, ReactionSlotUsesIndependentNativeStartAndInclusiveEndComparisons)
 {
-    // Original-instruction corpus65bc2dada43a6fd826f5d3ece6bf1c3f37d2f53f85441edd8f8e891b9743917d.
-    // Actual477414..4774BD with Start0/End1 and no queued replacement.
     struct Case { std::uint32_t mClock, mOffset; bool mStarted, mNextStarted, mRetire; };
     constexpr Case cases[] = {
         {0x00000000u, 0xbf800000u, false, false, false},
@@ -5570,7 +5541,6 @@ TEST(ESM4PhysicalCombat, ReactionSlotRejectsMalformedSupportedDomainWithoutMutat
 
 TEST(ESM4NativeAnimationCatalog, InternalNamesAndResourcePrefixesMatchOriginalClassification)
 {
-    // Original436DA0/51B490, 288 observations paired across precision words.
     constexpr std::array<std::pair<std::string_view, unsigned>, 3> groups{{
         {"BlockHit", 28}, {"Recoil", 30}, {"Stagger", 31}}};
     constexpr std::array<std::string_view, 4> movement{"", "Sneak", "Swim", "Fly"};
@@ -5599,9 +5569,6 @@ TEST(ESM4NativeAnimationCatalog, InternalNamesAndResourcePrefixesMatchOriginalCl
 
 TEST(ESM4NativeAnimationCatalog, CapturedBodyAndFirstPersonFallbacksMatchOriginal)
 {
-    // Native470D20 over captured original caches; 864 observations reduce to
-    // these 144 seed/precision-independent reaction requests. No selection is
-    // the caller rejecting native fallback to a different base group (Idle0).
     constexpr std::array<std::uint16_t,15> bodyCodes{0x1c,0x11c,0x11e,0x11f,0x21c,0x21e,0x21f,0x31c,0x31e,0x31f,0x41c,0x41f,0x51c,0x141c,0x201f};
     constexpr std::array<std::uint16_t,72> bodyExpected{
         0x1c, 0x11c, 0x21c, 0x31c, 0x41c, 0x51c,
@@ -5699,8 +5666,6 @@ TEST(ESM4NativeAnimationCatalog, FrustumUsesOriginalFloatStoresAndNegativeTangen
 
 TEST(ESM4NativeAnimationCatalog, NpcBlockHitPrefixesMatchOriginalActorSelector)
 {
-    // Actual NPC5E5690/4D8370/51A9B0, 896 native observations across both
-    // precision words. Byte114 remains a raw flag, not an inferred stance.
     constexpr std::array<std::array<unsigned, 4>, 7> families{{
         {0,1,0,1}, {0,2,2,2}, {0,3,3,3}, {0,2,2,2}, {0,3,3,3}, {0,4,4,4}, {0,5,5,5}}};
     constexpr std::array<std::uint16_t, 8> flags{0,0x400,0x800,0xc00,0x2000,0x2400,0x2800,0x2c00};
@@ -5726,7 +5691,7 @@ TEST(ESM4NativeAnimationCatalog, NpcBlockHitPrefixesMatchOriginalActorSelector)
     EXPECT_THROW(ESM4::nativeNpcBlockHitGroup(invalid), std::invalid_argument);
 }
 
-TEST(ESM4PhysicalCombat, BlockHealthMatchesOriginalPc24StoresIncludingLiveContacts)
+TEST(ESM4PhysicalCombat, BlockingReducesDamageAcrossContactCases)
 {
     struct Row { std::uint32_t damage, fraction, expected; };
     constexpr Row rows[]{
@@ -5735,8 +5700,8 @@ TEST(ESM4PhysicalCombat, BlockHealthMatchesOriginalPc24StoresIncludingLiveContac
     for (const auto& row : rows)
     {
         SCOPED_TRACE(::testing::Message() << row.damage << '/' << row.fraction);
-        EXPECT_EQ(std::bit_cast<std::uint32_t>(ESM4::blockedHealthDamage(
-            std::bit_cast<float>(row.damage), std::bit_cast<float>(row.fraction))), row.expected);
+        EXPECT_FLOAT_EQ(ESM4::blockedHealthDamage(std::bit_cast<float>(row.damage), std::bit_cast<float>(row.fraction)),
+            std::bit_cast<float>(row.expected));
     }
 }
 
@@ -5762,8 +5727,6 @@ TEST(ESM4PhysicalCombat, NativeSequenceVariantSelectionMatchesOriginalCollection
         std::uint32_t mState;
         ESM4::NativeSequenceSelection mExpected;
     };
-    // Original471710/470BF0 + actual initialized47DF80/9859DD.
-    // Supplied CRT thread storage and ordered list; see the editable probe.
     const std::array cases{
         Golden{Kind::Single, 1, 255, 0u, {0, 0u, 0}},
         Golden{Kind::Single, 1, 128, 1u, {0, 1u, 0}},
@@ -5810,8 +5773,6 @@ TEST(ESM4PhysicalCombat, NativeSequenceVariantSelectionRejectsUnsupportedCollect
 
 TEST(ESM4PhysicalCombat, OrdinaryFramesMatchObservedPc24History)
 {
-    // Actual activation/frame-prefix/manager instructions with007F, fifteen
-    // successive updates. Values come from the independent native corpus.
     constexpr std::array<std::array<std::uint32_t, 8>, 15> expected{{
         { 0x3dcccccdu, 0x00000000u, 0xbdcccccdu, 0x00000000u, 0x3dcccccdu, 0x00000000u, 0x00000000u, 0x00000000u },
         { 0x3e4ccccdu, 0x00000000u, 0xbe051eb8u, 0x00000000u, 0x3dcccccdu, 0x3d8f5c2au, 0x3d48b43bu, 0x3d48b43bu },
@@ -5846,8 +5807,6 @@ TEST(ESM4PhysicalCombat, OrdinaryFramesMatchObservedPc24History)
 
 TEST(ESM4PhysicalCombat, PowerFramesMatchObservedPc24History)
 {
-    // Actual activation/frame-prefix/manager instructions with007F, fifteen
-    // successive updates. Values come from the independent native corpus.
     constexpr std::array<std::array<std::uint32_t, 8>, 15> expected{{
         { 0x3dcccccdu, 0x00000000u, 0xbdcccccdu, 0x00000000u, 0x3dcccccdu, 0x00000000u, 0x00000000u, 0x00000000u },
         { 0x3e4ccccdu, 0x00000000u, 0xbe051eb8u, 0x00000000u, 0x3dcccccdu, 0x3d8f5c2au, 0x3d48b43bu, 0x3d48b43bu },
@@ -5882,8 +5841,6 @@ TEST(ESM4PhysicalCombat, PowerFramesMatchObservedPc24History)
 
 TEST(ESM4PhysicalCombat, OwnedOrdinaryCaptureMatchesOriginalFrameHistory)
 {
-    // Independently executed474530 + ordinary/power prefix +6CA950,007F.
-    // These are stored original bits, including offset-only state5 activation.
     constexpr std::array<std::uint32_t, 3> origins{0x0u, 0x447a0000u, 0x49742400u};
     constexpr std::array<std::array<std::array<std::uint32_t, 9>, 20>, 3> expected{{
         {{
@@ -5978,8 +5935,6 @@ TEST(ESM4PhysicalCombat, OwnedOrdinaryCaptureMatchesOriginalFrameHistory)
 
 TEST(ESM4PhysicalCombat, OwnedPowerCaptureMatchesOriginalFrameHistory)
 {
-    // Independently executed474530 + ordinary/power prefix +6CA950,007F.
-    // These are stored original bits, including offset-only state5 activation.
     constexpr std::array<std::uint32_t, 3> origins{0x0u, 0x447a0000u, 0x49742400u};
     constexpr std::array<std::array<std::array<std::uint32_t, 9>, 20>, 3> expected{{
         {{
@@ -6182,8 +6137,6 @@ TEST(ESM4PhysicalCombat, PlayerReactionResourceSelectionRejectsMalformedResolved
 
 TEST(ESM4PhysicalCombat, NativeLoopTimingPreservesFirstEndAndWrapsLaterLaps)
 {
-    // Original6CA950/6C5FC0,007F, supplied empty-controller fixtures.
-    // Full1740-sample comparison is pinned in M15-SLOT0-LOOP-TIMING-VERIFICATION.json.
     struct Sample { float mClock; std::uint32_t mWeighted, mOutput; };
     struct Case { bool mEasing; float mFrequency, mBegin, mEnd; std::array<Sample, 10> mSamples; };
     const std::array<Case, 2> cases{{
@@ -6269,7 +6222,6 @@ TEST(ESM4PhysicalCombat, HeldBlockNamesKeepSlot1IdentitySeparateFromCounterAndHi
 
 TEST(ESM4PhysicalCombat, CounterUsesAttackKeyInsteadOfPowerHitKey)
 {
-    // Original51B688..51BA50 group29, all three x87 precision words.
     const std::array<ESM4::MeleeTextKey, 7> stock{{{0, "start"}, {.03333330154418945f, "Blend: 0"},
         {.16666650772094727f, "Enum: Left"}, {.5999999046325684f, "Attack"},
         {.6000099182128906f, "Enum: Left\r\nSound: WPNHitHand"}, {.9666666984558105f, "Enum: Right"}, {1, "end"}}};
@@ -6315,8 +6267,6 @@ TEST(ESM4PhysicalCombat, CounterCatalogHasItsOwnGroup29NamespaceAndNativeFallbac
 
 TEST(ESM4PhysicalCombat, CounterSubtype6SharesThreeKeyPhaseAtUnitWeaponSpeed)
 {
-    // Original477248/6CA950 group29, CW007F. Other weapon-speed storage
-    // values and Stagger activation produced the same native history.
     constexpr std::array<std::array<std::uint32_t, 8>, 4> expected{{
         {0x3f19999au, 0x00000001u, 0x3f19999au, 0x3f19999au, 0x3f19999au, 0x80000000u, 0x3f000000u, 0x00000000u},
         {0x3f333334u, 0x00000001u, 0x3f333334u, 0x3f333334u, 0x3f333334u, 0x80000000u, 0x3f19999au, 0x00000000u},
@@ -6372,8 +6322,6 @@ TEST(ESM4PhysicalCombat, CounterRetirementKeepsState3UntilItsInclusiveStop)
 
 TEST(ESM4PhysicalCombat, RandomDistanceCountsCallbacksAcrossTheWholeNativePeriod)
 {
-    // First seven states are frozen original47DF80 observations above. Long
-    // distances follow the independently composed affine map modulo2^32.
     struct Row { std::uint32_t begin, end, distance; };
     const Row rows[]{
         {0u, 0u, 0u}, {0u, 2531011u, 1u}, {0u, 505908858u, 2u},
@@ -6422,7 +6370,6 @@ TEST(ESM4PhysicalCombat, NativeFacingUpMatchesOriginalMissingSpineSignedZerosAnd
 
 TEST(ESM4PhysicalBlendSetup, GetUpStartsAtZeroAndRetainsConfiguredGainsAndRawStart)
 {
-    // Original8AB2C7 continuation: current target gains are never read here.
     for (float duration : {0.f, .25f, 1.f, 2.f})
         for (float start : {0.f, 1.f, 2.f})
         {

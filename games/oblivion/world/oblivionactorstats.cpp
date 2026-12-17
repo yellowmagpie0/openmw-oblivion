@@ -383,8 +383,8 @@ namespace MWWorld
         result.mBounty.emplace(); // A fresh reference has no ExtraCrimeGold: owned zero.
         if (process == ESM4::ActorValueProcess::Active)
         {
-            result.mProcessKnockedState = ESM4::Knocked::Upright; // Original High/MiddleHigh constructor64B52D.
-            result.mProcessAction = ESM4::ProcessAction::Idle; // Original High constructor628FAC.
+            result.mProcessKnockedState = ESM4::Knocked::Upright;
+            result.mProcessAction = ESM4::ProcessAction::Idle;
         }
         for (std::size_t i = 0; i < stats.mAttributes.size(); ++i)
             result.mValues[i].mBase = stats.mAttributes[i];
@@ -783,9 +783,7 @@ namespace MWWorld
         };
         std::set<ESM::FormKey> activeLists;
         std::set<ESM::FormKey> nonContactLists;
-        // Castable spells belong to casting. Original 5E905B and 634313
-        // skip Ability4 when transferring leveled selections. Follow nested
-        // lists before deciding whether any selected spell can affect melee.
+        // Handle castable spells separately from passive effects.
         const auto hasNoContactEffects = [&](const auto& inspect, const ESM4::LevelledSpell& list) -> bool {
             if (nonContactLists.contains(list.mFormKey))
                 return true;

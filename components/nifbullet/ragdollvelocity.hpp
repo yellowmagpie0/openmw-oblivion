@@ -12,25 +12,18 @@ namespace NifBullet
 {
     inline constexpr float RagdollNativeDefaultGravityZ = ESM4::PhysicsUnits::DefaultGravityZ;
 
-    // Original89DA50/89DAC0 dynamic mass setter, including zero's inverse0.
-    // This is the scalar store, not a body/inertia factory or mass projection.
+    // Zero mass requires special handling when computing inverse mass.
     float ragdollNativeInverseMass(float mass);
 
-    // Original dynamic motion virtual+6C8EAC80: three separate SSE stores
-    // (frame*force, inverseMass*product, current+delta). Native units; no
-    // damping/cap, activation, body publication or keyframed dispatch.
     std::array<float, 4> ragdollNativeLinearVelocityAfterForce(const std::array<float, 4>& current,
         float inverseMass, float frameSeconds, const std::array<float, 4>& force);
 
-    // Original5364B0 adds radial linear velocity directly, without dt or
-    // angular impulse. Portable normalization intentionally uses sqrt rather
-    // than reproducing CPU-specific RSQRT rounding. Coincident centers retain
-    // velocity instead of publishing nonfinite native normalization output.
+    // Radial impulses add to the current linear velocity.
     std::array<float, 4> ragdollNativeLinearVelocityAfterPhysicalHit(
         const std::array<float, 4>& current, const osg::Vec3f& center,
         const osg::Vec3f& source, float inverseMass, std::uint32_t packedFilter, float force);
 
-    // Original world+190 gravity delta, before the motion damping/cap stores.
+    // Apply gravity before damping and speed limits.
     osg::Vec3f ragdollNativeGravityDelta(const osg::Vec3f& gravity, float frameSeconds);
 
     struct RagdollNativeVelocities
@@ -39,11 +32,7 @@ namespace NifBullet
         osg::Vec3f mAngular;
     };
 
-    // Native8A37E8 mixes current velocities with already prepared/capped
-    // pose-target velocities. A present world additionally compensates Z
-    // gravity by gain/inverseFrameSeconds before the ordinary world step.
-    // This does not prepare pose targets, select motion modes, wake bodies or
-    // publish velocities. The gain is finite but deliberately not clamped.
+    // Blend current velocities with the prepared targets.
     RagdollNativeVelocities ragdollNativeBlendVelocities(const RagdollNativeVelocities& current,
         const RagdollNativeVelocities& target, float velocityGain, float inverseFrameSeconds,
         std::optional<float> worldGravityZ);
@@ -55,10 +44,6 @@ namespace NifBullet
         std::array<float, 4> mRotation;
     };
 
-    // Native88F5A4 velocity-drive target, not the flag-dependent scene pose.
-    // Gain is finite and unclamped. Both input rotations must be near-unit.
-    // Unrepresentable results and spherical FSIN arguments outside +/-2^63
-    // reject. Portable quaternion libm/reciprocal-square-root arithmetic.
     RagdollNativeTargetPose ragdollNativeBlendTargetPose(const RagdollNativeTargetPose& physical,
         const RagdollNativeTargetPose& animated, float hierarchyGain);
 
@@ -77,13 +62,10 @@ namespace NifBullet
         float mLinearDamping;
         float mAngularDamping;
         float mMaxLinearVelocity;
-        // Raw original motion field +B8; the loaded-body factory copies it unchanged.
         float mAngularLimit;
     };
 
-    // Original loaded bhk body limit preparation. Load caps linear speed at
-    // 250; construction raises it to at least 250. Angular speed is copied
-    // unchanged into motion+B8. This is not the general motion factory policy.
+    // Loaded bodies always use a linear limit of 250 and keep their authored angular limit.
     RagdollMotionLimits ragdollLoadedMotionLimits(float linearDamping, float angularDamping,
         float maxLinearVelocity, float maxAngularVelocity);
 

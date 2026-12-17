@@ -1977,8 +1977,7 @@ namespace
             std::invalid_argument);
         EXPECT_EQ(*service.findActorValues(values.mActor), before);
         EXPECT_EQ(stats.getAttribute(ESM::Attribute::Speed).getModifier(), 3e38f);
-        // Actual native LowProcess +278 is RET12: even a finite request that
-        // would overflow an active map addition must preserve all storage.
+        // Low processes ignore even changes that would overflow an active modifier.
         before.mProcess = ESM4::ActorValueProcess::Low;
         service.publishNonPlayerValues(ptr, before);
         for (std::uint8_t av = 0; av <= 10; ++av)
@@ -7792,9 +7791,6 @@ namespace
         resumed.cancelActorActions(refs[0].mFormKey);
         EXPECT_FALSE(resumed.commitPhysicalContact(cancelled, ptrs[0], ptrs[1], {-10, -12, -15}, nullptr, false, {4, .5f}, playerBase));
 
-        // Spending uses5E07D0, while direct hit Fatigue uses DamageFloat and
-        // may go negative. Exercise the actual prepared transaction and view
-        // publication, including the block-spend-before-hit-damage order.
         struct ExpenditureCase { float mCurrent; float mSpend; float mBlock; float mAttacker; float mVictim; };
         const ExpenditureCase cases[] = {
             {-5, -35, -2, -5, -8}, {0, -35, -2, 0, -3},
@@ -7898,7 +7894,6 @@ namespace
         EXPECT_TRUE(service.commitPhysicalContact(id, ptrs[0], ptrs[1], deltas, nullptr, false, {4, .5f}, playerBase));
         ASSERT_TRUE(service.actorKnockback(victim));
         const auto pulse = *service.actorKnockback(victim);
-        // Original contact-vector probe and full8907A0 setter, not this helper.
         EXPECT_EQ(pulse.mAcceleration[0], 0);
         EXPECT_EQ(pulse.mAcceleration[1], std::bit_cast<float>(1085933846u));
         EXPECT_EQ(pulse.mAcceleration[2], std::bit_cast<float>(1034105520u));

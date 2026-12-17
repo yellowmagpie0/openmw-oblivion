@@ -1,4 +1,3 @@
-// Full original 547280 at live-observed x87 control word 007F; frozen native outputs.
 {0, 0, 40, 0x0.0p+0f, false, 1065353216u, 1069547520u},
 {0, 0, 40, 0x1.0000000000000p+0f, false, 1065353216u, 1069547520u},
 {0, 0, 40, 0x1.e666660000000p-1f, false, 1065353216u, 1069547520u},

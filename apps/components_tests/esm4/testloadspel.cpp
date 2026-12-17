@@ -355,8 +355,6 @@ TEST(ESM4WeaponEnchantment, UsesIndependentNativeFireCostsRatherThanStoredAutoca
     ESM4::WeaponEnchantmentCostSettings settings;
     settings.mMagnitudeExponent = 1.28f;
     ESM4::WeaponEnchantmentCostEffect effect{7.5f, 5, 0, 0, 1};
-    // Original4190A0/4151C0/413890, pinned1.2.0416; full CRT pow executed.
-    // Stored ENCH cost8 is ignored for this stock autocalculated FIDG5.
     EXPECT_EQ(ESM4::weaponEnchantmentCost(std::nullopt, {&effect, 1}, settings), 5);
     EXPECT_EQ(ESM4::weaponEnchantmentCost(8, {&effect, 1}, settings), 8);
     effect.mMagnitude = 10;

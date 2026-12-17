@@ -1,5 +1,3 @@
-// Frozen original488CB0 entry, S4/native-armor-entry-oracle-04.
-// SHA256 corpus903d14ea32b7b14b32b27c0876875315c6ec7ecd88567550a18ed9b1ec222b60; both x87 words.
     {100, 1, 0, std::bit_cast<float>(0x00000000u), 0x00000000u},
     {100, 1, 0, std::bit_cast<float>(0x358637bdu), 0x3f800000u},
     {100, 1, 0, std::bit_cast<float>(0x3effffffu), 0x3f800000u},

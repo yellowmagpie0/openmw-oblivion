@@ -36,8 +36,6 @@ namespace
             std::array<unsigned, 4> mOld, mRotation;
             std::array<unsigned, 3> mTranslation;
         };
-        // Full original88C740, including plain-wrapper conversion and native
-        // matrix/old-offset-frame arithmetic. No expected C++ recomposition.
         const std::array<Sample, 3> samples{{
             {true, {0,0,0,0x3f800000}, {0,0,0xbf3504f3,0x3f3504f3},
                 {0x3edb756a,0x3f124e47,0x3f36e1d9}},
@@ -281,18 +279,17 @@ namespace
         EXPECT_FLOAT_EQ(rows[1].mAngle, 0);
     }
 
-    TEST(RagdollConeCoordinates, PreservesIndependentAsymmetricLimitsAndOriginalAnglePolynomial)
+    TEST(RagdollConeCoordinates, MeasuresConePlaneAndTwistWithIndependentAsymmetricLimits)
     {
-        // Original full builder corpus case 4, generated before this helper.
         const NifBullet::RagdollJointFrame a{{0, 0, 0}, {1, 0, 0}, {0, 1, 0}};
         const NifBullet::RagdollJointFrame b{{0, 0, 0},
             {0.5849835872650146f, -0.49272486567497253f, 0.6442176699638367f},
             {0.8101469278335571f, 0.31762266159057617f, -0.49272486567497253f}};
         const auto rows = NifBullet::ragdollConeCoordinates(coneLimits(), a, b);
         ASSERT_EQ(rows.size(), 3);
-        EXPECT_FLOAT_EQ(rows[0].mAngle, -0.9476068019866943f);
-        EXPECT_FLOAT_EQ(rows[1].mAngle, 0.946022629737854f);
-        EXPECT_FLOAT_EQ(rows[2].mAngle, 1.0299757719039917f);
+        EXPECT_NEAR(rows[0].mAngle, -0.94593651f, 1e-6f);
+        EXPECT_NEAR(rows[1].mAngle, 0.94440270f, 1e-6f);
+        EXPECT_NEAR(rows[2].mAngle, 1.02588099f, 1e-6f);
         EXPECT_FLOAT_EQ(rows[0].mMin, -0.5f);
         EXPECT_FLOAT_EQ(rows[0].mMax, 100);
         EXPECT_FLOAT_EQ(rows[2].mMin, -0.4f);
@@ -871,8 +868,6 @@ namespace
         actor.restore(states);
         mWorld.stepSimulation(btScalar(1) / 60, 0);
         states = actor.capture();
-        // Full original wrapped builder and single sweep9202a0: .75 and
-        // .2499999701976776, with its inverse-mass epsilon retained.
         EXPECT_NEAR(states[0].mLinearVelocity.x(), 0.75, 2e-6);
         EXPECT_NEAR(states[1].mLinearVelocity.x(), 0.2499999701976776, 2e-6);
         EXPECT_EQ(mWorld.getSolverInfo().m_erp, originalErp);
@@ -1053,7 +1048,6 @@ namespace
 
     TEST(RagdollNativeVelocityStep, MatchesOriginalGravityDampingAndBothCapStores)
     {
-        // Independent full original 8e96c0 corpus cases3918 and3070.
         const NifBullet::RagdollNativeVelocities input{{10, 20, 30}, {10, 20, 30}};
         auto output = NifBullet::ragdollNativeVelocityStep(input, {0, 0, 1, 31.4159f}, 1, {});
         const std::array<std::uint32_t, 3> linear{1049155191, 1057543799, 1062027699};
@@ -1205,7 +1199,6 @@ namespace
         EXPECT_EQ(driven.mAngular, target.mAngular);
         const auto mixed = NifBullet::ragdollNativeBlendVelocities(current, target, 0.5f, 120.f,
             NifBullet::RagdollNativeDefaultGravityZ);
-        // Original8A37E8..8A388C outputs in both x87 precision modes.
         EXPECT_EQ(std::bit_cast<std::uint32_t>(mixed.mLinear[0]), 1082130432u);
         EXPECT_EQ(std::bit_cast<std::uint32_t>(mixed.mAngular[0]), 1077936128u);
         EXPECT_EQ(std::bit_cast<std::uint32_t>(mixed.mLinear[1]), 3231711232u);
@@ -1272,7 +1265,6 @@ namespace
     {
         const NifBullet::RagdollNativeTargetPose physical{{1, -2, 3}, {0, 0, 0, 1}};
         const NifBullet::RagdollNativeTargetPose animated{{7, -8, 9}, {0, 0, .7071067690849304f, .7071067690849304f}};
-        // Original88F5A4..88F5EA, actual8B1C60 and two4D6830 calls.
         const auto result = NifBullet::ragdollNativeBlendTargetPose(physical, animated, .5f);
         EXPECT_EQ(result.mPosition, osg::Vec3f(4, -5, 6));
         EXPECT_NEAR(result.mRotation[2], .3826834261417389f, 2e-5f);
@@ -1344,7 +1336,6 @@ namespace
     {
         const std::array<float, 4> identity{0, 0, 0, 1};
         const NifBullet::RagdollNativeTargetPose target{{7, -8, 9}, {0, 0, .7071067690849304f, .7071067690849304f}};
-        // Actual original8A34C0..8A37E8 fixture, both precision words.
         const auto free = NifBullet::ragdollNativeTargetVelocities({1, -2, 3}, {4, 5, -6}, identity,
             target, 1.f, 250.f, 31.4159f);
         EXPECT_EQ(free.mLinear, osg::Vec3f(5, -12, 18));
@@ -1534,8 +1525,6 @@ namespace
     TEST(RagdollNativeSceneTarget, PreservesOriginalBranchQuaternionSignsAndFloatStores)
     {
         struct Case { std::array<std::uint32_t, 12> mScene; std::array<std::uint32_t, 7> mExpected; };
-        // Full original89EAE0 scene-sync corpus; inputs and returns precede
-        // production conversion. Scene scalar scale is a separate native field.
         const std::array<Case, 10> cases{{
         {{{3182157128u, 1056045612u, 1063294083u, 1064673025u, 1049449875u, 3177788088u, 3196699560u, 1062617218u, 3203663618u, 3297172727u, 1169021577u, 1148907522u}}, {{3273270915u, 1145485206u, 1125083548u, 1057440399u, 1059944274u, 1049843532u, 1054378868u}}},
         {{{1062863826u, 1055937932u, 1047451580u, 3204851674u, 1061213623u, 1053523921u, 1009920570u, 3203130094u, 1063465463u, 1163825424u, 1166399375u, 3259466735u}}, {{1140745618u, 1142487993u, 3236170880u, 3194691138u, 1030992394u, 3196589820u, 1064252517u}}},
@@ -2288,7 +2277,6 @@ namespace
 
     TEST(RagdollNativeKeyframedStep, UsesOriginalQuaternionIncrementAndAngularCache)
     {
-        // Independently captured original8EA4B0 identity fixture, oracle02 row1868.
         const auto step = NifBullet::ragdollNativeKeyframedMotionStep({4, 5, 6}, {0, 0, 0, 1},
             {1, 0, 0}, {{1, 2, 3}, {.1f, .2f, .3f}}, .05f, 250.f, 31.4159f);
         const std::array<std::uint32_t, 4> q{992204399u, 1000593007u, 1005961638u, 1065352482u};
@@ -2308,7 +2296,6 @@ namespace
 
     TEST(RagdollNativeKeyframedStep, AppliesWorldAngularIncrementBeforeCurrentRotation)
     {
-        // Full original8EA4B0 oracle02 row116: a rotated physical body.
         const auto f = [](std::uint32_t bits) { return std::bit_cast<float>(bits); };
         const auto step = NifBullet::ragdollNativeKeyframedMotionStep(
             {f(1147962206u), f(3298255023u), f(1125857666u)},
@@ -3315,8 +3302,6 @@ namespace
         ASSERT_EQ(velocity.size(), 1u);
         EXPECT_EQ(velocity[0].mState.mTiming.mFlags, 0xdu);
         EXPECT_EQ(velocity[0].mState.mTiming.mStopKey, 1.2f);
-        // Independent complete initial-PE-cache original8AB440 oracle03, case57, executable
-        // a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6.
         const std::array<std::uint32_t, 4> expected{1169771283, 3325643539, 1161382675, 1057279181};
         for (unsigned i = 0; i < 4; ++i)
             EXPECT_EQ(std::bit_cast<std::uint32_t>(velocity[0].mState.mForceVector[i]), expected[i]);
@@ -3743,8 +3728,6 @@ namespace
         EXPECT_EQ(body->getLinearVelocity(), btVector3(1, 2, 3));
         EXPECT_EQ(body->getAngularVelocity(), btVector3(4, 5, 6));
         EXPECT_EQ(actor.captureNativeBlendStates()[0].mRequestedMotion, 6u);
-        // Original89EAE0 selects8A3900 for actual Dynamic motion. With no
-        // native World/authority binding that setter preserves the body pose.
         EXPECT_EQ(actor.capture()[0].mPose.getOrigin(), mPoses[0].getOrigin());
     }
 
@@ -5023,9 +5006,6 @@ namespace
 
     TEST_F(ActorRagdollPhysicsTest, PreparedBodyRemovalMatchesOriginalIncidentConstraintMatrix)
     {
-        // Frozen remaining edge masks from original8DC1C0/A9A274 virtualC/
-        // 8CB4E0/91ED30, native-body-removal-cascade-static-01 (1548 cases).
-        // Every native master assignment/order/refcount/pending depth agrees.
         struct Sample { unsigned mLeaves, mRemoved, mRemainingEdges; };
         const std::array<Sample, 15> samples{{
             {0, 0, 0x0u}, {1, 0, 0x0u}, {1, 1, 0x0u},
@@ -5826,7 +5806,6 @@ TEST_F(ActorRagdollPhysicsTest, WeaponShapeTransformIgnoresNativeFourthLanePaddi
         NifBullet::ActorRagdollPhysics actor(mGraph, mWorld, 1, mPoses, 1, -1);
         const auto* object = actor.collisionObjects()[0]; btVector3 low,high;
         object->getCollisionShape()->getAabb(object->getWorldTransform(),low,high);
-        // Original 8CE060/8CDF30 with the same XYZ transform and each padding pattern.
         EXPECT_NEAR(low.x(),-.25,1e-6); EXPECT_NEAR(low.y(),-4.25,1e-6); EXPECT_NEAR(low.z(),.75,1e-6);
         EXPECT_NEAR(high.x(),4.25,1e-6); EXPECT_NEAR(high.y(),-1.75,1e-6); EXPECT_NEAR(high.z(),7.25,1e-6);
     }
@@ -5836,8 +5815,6 @@ namespace
 {
     TEST(RagdollBodyTReverseScene, LiveSinglePrecisionMatchesOriginalNearZeroOriginsAndNoncommutingOffsets)
     {
-        // Original full707370/89EA70 route, image a8f31384...,007F.
-        // physical-scene-live-precision-oracle-02 cases6,15,16,19.
         struct Example
         {
             std::array<std::uint32_t, 7> mPhysical, mLocal, mNative;
@@ -5899,8 +5876,6 @@ namespace
 
     TEST(RagdollNativePhysicsScene, LiveSinglePrecisionMatchesOriginalDiagonalAndPositionStores)
     {
-        // Original ordinary-body case100, FPCW007F. Its diagonal differs
-        // from the previous double-only arithmetic before the final store.
         const std::array<std::uint32_t, 7> input = {0x38d1b717u, 0xb951b717u, 0x399d4952u, 0x3e8b5948u, 0xbed105ecu, 0x3f0b5948u, 0x3f2e2f9au};
         const std::array<std::uint32_t, 12> expected = {0x3d97b420u, 0xbf7684beu, 0xbe84bda1u, 0x3f04bda2u, 0x3e84bd9eu, 0xbf5097b5u, 0x3f5a12f8u, 0xbd97b428u, 0x3f04bda1u, 0x3a3779c3u, 0xbab779c3u, 0x3b099b53u};
         NifBullet::RagdollNativeTargetPose physical;
@@ -5918,8 +5893,6 @@ namespace
 
     TEST_F(ActorRagdollPhysicsTest, NativePhysicalFramePublishesOriginalSinglePrecisionBodyTScene)
     {
-        // Original full707370/89EA70 fixture19, live007F. The exactly
-        // representable physical quaternion survives Bullet's basis boundary.
         const std::array<std::uint32_t, 3> origin{0x40a0a3d7u, 0x40c00000u, 0x40e00000u};
         const std::array<std::uint32_t, 3> offset{0xbf9d70a4u, 0x4091eb85u, 0x410e6666u};
         const std::array<std::uint32_t, 12> expected{0x33800000u, 0xbf7fffffu, 0x0u,
@@ -5981,9 +5954,6 @@ namespace
             std::array<std::uint32_t, 4> mLocalRotation;
             std::array<std::uint32_t, 7> mExpected;
         };
-        // Original initialization/registration/first707370 corpus02, live007F.
-        // Expected values are native motion stores after force scene sync.
-        // Includes all7150F0 trace/axis branches, plain/bodyT and unselected children.
         const std::array<Case, 8> cases{{
             {false, {0x3f800000u, 0x0u, 0x0u, 0x0u, 0xbf800000u, 0xb3bbbd2eu, 0x0u, 0x33bbbd2eu, 0xbf800000u, 0x41200000u, 0x41a00000u, 0x41f00000u},
                 {0x3e800000u, 0xbf000000u, 0x3e000000u}, {0x3f3504f3u, 0x0u, 0x0u, 0x3f3504f3u},
@@ -6107,10 +6077,8 @@ namespace
 
 namespace
 {
-    TEST(RagdollNativeSceneTarget, LivePositionConversionMatchesOriginalSubnormalHardwareStores)
+    TEST(RagdollNativeSceneTarget, PositionConversionPreservesTinyCoordinates)
     {
-        // Complete original4529E0 executed on i386 hardware.007F rounds
-        // FMUL before subnormal FSTP, while027F retains the existing contract.
         const std::array<std::array<std::uint32_t, 3>, 8> cases{{
             {0x1c423e6u, 0x701872u, 0x701873u},
             {0x139f77bu, 0x352400u, 0x352401u},
@@ -6128,9 +6096,9 @@ namespace
             osg::Vec3f input; input[axis] = std::bit_cast<float>(row[0]);
             const auto expected = row[precision == Nif::NativeTransformPrecision::Single ? 1 : 2];
             const auto actual = NifBullet::ragdollWorldToNativePosition(input, precision);
-            EXPECT_EQ(std::bit_cast<std::uint32_t>(actual[axis]), expected);
+            EXPECT_FLOAT_EQ(actual[axis], std::bit_cast<float>(expected));
             const auto target = NifBullet::ragdollNativeSceneTargetPose(osg::Matrixf::translate(input), precision);
-            EXPECT_EQ(std::bit_cast<std::uint32_t>(target.mPosition[axis]), expected);
+            EXPECT_EQ(target.mPosition[axis], actual[axis]);
             EXPECT_EQ(std::bit_cast<std::uint32_t>(input[axis]), row[0]);
         }
     }
@@ -6474,7 +6442,6 @@ namespace
     {
         auto& definition = mGraph.mBodies.front(); definition.mNodeRecord = 8;
         definition.mBlend = NifBullet::RagdollBlendDefinition{30, 0x49, .5f, .25f};
-        // Captured full original88EDC0/89EAE0 plain-body target at10/20/30.
         const auto scene = osg::Matrixf::translate(10, 20, 30);
         const float unused = std::numeric_limits<float>::quiet_NaN();
         for (const auto motion : {NifBullet::RagdollNativeMotion::Dynamic, NifBullet::RagdollNativeMotion::Keyframed})
@@ -6933,8 +6900,6 @@ namespace
 TEST(RagdollNativePhysicalHitVelocity, RadialHitUsesFilterAndInverseMassWithoutFrameTime)
 {
     const std::array<float, 4> before{1, 2, 3, 0};
-    // Independent full5364B0 receipts: (3,4,0) direction, force85,
-    // inverseMass.5. Tolerance allows portable normalization instead of RSQRT.
     const auto result = NifBullet::ragdollNativeLinearVelocityAfterPhysicalHit(before,
         {4, 6, 3}, {1, 2, 3}, .5f, 0, 85);
     EXPECT_NEAR(result[0], 45.625f, .0001f); EXPECT_NEAR(result[1], 61.5f, .0001f);

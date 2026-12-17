@@ -29,7 +29,6 @@ namespace ESM4
 
     inline std::int32_t addPlayerAmountSoldStolen(std::int32_t value, std::int32_t delta) noexcept
     {
-        // Original 50BB66 and 59AB0C update the same 32-bit field.
         return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(value) + static_cast<std::uint32_t>(delta));
     }
 }

@@ -101,9 +101,7 @@ namespace ESM4
     ConditionResult evaluateConditions(
         std::span<const PackageCondition> conditions, const ConditionEvaluationContext& context)
     {
-        // Original56A510: bit0 on the current row joins the following row.
-        // Once an OR group is true, skip its remaining predicates. A failed
-        // complete group exits before evaluating any following AND group.
+        // An OR flag joins this row to the next.
         ConditionResult group = ConditionResult::False;
         for (std::size_t i = 0; i < conditions.size(); ++i)
         {
@@ -251,10 +249,7 @@ namespace ESM4
                 }
             }
         }
-        // Failed disposition >/>= comparisons mark a deferred failure in
-        // 56A510. Even an already false AND list then continues executing,
-        // preserving subsequent callback/RNG effects. Ordinary failures before
-        // that marker still exit immediately. The wrapper discards the marker.
+        // Defer disposition failure until the remaining conditions have been evaluated.
         return passed && (!inOr || group) ? ConditionResult::True : ConditionResult::False;
     }
 
@@ -365,15 +360,15 @@ namespace ESM4
         std::uint8_t type, std::uint32_t flags, bool hasFollowReference)
     {
         NativePackageQueryView result{type, flags, std::nullopt, std::nullopt};
-        if (type == static_cast<std::uint8_t>(AIPackageType::Travel)) // Original 5672DB.
+        if (type == static_cast<std::uint8_t>(AIPackageType::Travel))
             result.mProcedureArrayIndex = TravelList;
-        else if (type == static_cast<std::uint8_t>(AIPackageType::Wander)) // Original 5672CF.
+        else if (type == static_cast<std::uint8_t>(AIPackageType::Wander))
             result.mProcedureArrayIndex = WanderList;
-        else if (type == static_cast<std::uint8_t>(AIPackageType::Sleep)) // Original 567418.
+        else if (type == static_cast<std::uint8_t>(AIPackageType::Sleep))
             result.mProcedureArrayIndex = SleepList;
         else if (type == static_cast<std::uint8_t>(AIPackageType::Follow) && hasFollowReference)
-            result.mProcedureArrayIndex = FollowReferenceList; // Original 567424 with a non-null reference target.
-        else if (type == static_cast<std::uint8_t>(AIPackageType::Ambush)) // Original 5675B2.
+            result.mProcedureArrayIndex = FollowReferenceList;
+        else if (type == static_cast<std::uint8_t>(AIPackageType::Ambush))
             result.mProcedureArrayIndex = AmbushList;
         return result;
     }

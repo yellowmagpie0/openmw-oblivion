@@ -273,9 +273,7 @@ namespace ESM4
         ESM::FormId mRunOnReference{};
         ESM::FormKey mRunOnReferenceKey;
         ConditionRunOn mRunOn = ConditionRunOn::Subject;
-        // Retain the encoded DWORD losslessly for diagnostics and future
-        // extended layouts. Native56A970 overwrites its low byte with an
-        // internal layout marker; 56AC50 does not use it to select a subject.
+        // Keep the full value for round trips.
         std::uint32_t mUnknownTail = 0;
         std::uint8_t mEncodedSize = 0;
 

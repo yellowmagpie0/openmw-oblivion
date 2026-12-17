@@ -12,7 +12,7 @@ namespace ESM4
 
     float advanceActorManagerTime(float time, float elapsed) noexcept
     {
-        return normalizeActorManagerTime(static_cast<float>(double(time) + elapsed));
+        return normalizeActorManagerTime(time + elapsed);
     }
 
     float actorManagerTimeAfterHour(float time, float timeScale) noexcept
@@ -30,6 +30,6 @@ namespace ESM4
             constexpr float startupWindowSeconds = .3f;
             return time > 0.f && time < startupWindowSeconds ? time : 0.f;
         }
-        return static_cast<float>(double(time) - previousTime);
+        return time - previousTime;
     }
 }

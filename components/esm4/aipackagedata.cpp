@@ -513,8 +513,7 @@ namespace ESM4
         result.mRunOnTarget = (result.mFlags & CTF_RunOnTarget) != 0;
         result.mUseGlobal = (result.mFlags & CTF_UseGlobal) != 0;
         result.mComparisonValue = readFloat(data, Tes4Layout::Condition::Comparison);
-        // Original56AC50 reads a WORD. The following two bytes are padding,
-        // rather than part of the function index.
+        // The two bytes after the function index are padding.
         result.mFunction = static_cast<std::uint16_t>(readU32(data, Tes4Layout::Condition::Function));
 
         if (result.mUseGlobal)

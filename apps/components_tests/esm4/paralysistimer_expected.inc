@@ -1,4 +1,3 @@
-// Original68E670 PC24; corpus 41344c69e2e42130370568b8f5c9e5336f1bf6eef705f53b4a1f919f8ca919d8
 {true, 0x00000000u, 0x00000000u, 0x00000000u, 0u, false, false},
 {false, 0x00000000u, 0x3f800000u, 0x00000000u, 7u, true, true},
 {false, 0x00000000u, 0x41100000u, 0x00000000u, 7u, false, false},

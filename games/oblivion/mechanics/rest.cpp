@@ -60,7 +60,7 @@ namespace MWWorld
             {
                 update.mUpdates.push_back({static_cast<float>(ESM4::SecondsPerGameHour), true, false});
                 // Ordinary rest restores Player resources even during chargen
-                // or with AI disabled, then invokes the common +368 update.
+                // or with AI disabled, then invokes the common actor update.
                 update.mUpdates.push_back({MWMechanics::combatService(gameWorld)->elapsedSinceActorUpdate(values.mActor, nextManagerTime),
                     sleeping, false});
             }

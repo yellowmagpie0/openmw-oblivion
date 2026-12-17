@@ -101,8 +101,7 @@ namespace NifBullet
         if (!Nif::Detail::NativeTransformMath(precision).valid())
             throw std::invalid_argument("invalid ragdoll node arithmetic precision");
         const auto world = parentWorld ? composeRagdollBonePose(*parentWorld, previousLocal, precision) : previousLocal;
-        // Original897510 consumes pending0x40 separately at admission. Its
-        // ordinary dispatch tests bit0 before deriving a physical scene pose.
+        // Consume the pending pose flag separately on admission.
         if (!(settledCollisionFlags & Nif::Tes4Collision::Node::Active))
             return {previousLocal, world, 0};
         return ragdollBonePoseWriteback(previousLocal, world, desiredWorld,

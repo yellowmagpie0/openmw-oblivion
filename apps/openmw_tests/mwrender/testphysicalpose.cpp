@@ -276,7 +276,6 @@ namespace
             mFrameStamp->setFrameNumber(i); traverse();
             const auto local = mBone->getControllerTransform();
             if (i == 0) EXPECT_EQ(destination->mObserved->mSamples, 0u);
-            // Full original6C5C70/6CA950/6CC3A0 one-block observations.
             EXPECT_EQ(local.mTranslation.x(), 11 + i * 22.25f);
             EXPECT_EQ(local.mTranslation.y(), 22 + i * 44.5f);
             EXPECT_EQ(local.mTranslation.z(), 33 + i * 66.75f);
@@ -340,7 +339,6 @@ namespace
             const auto& pose = captured->mTracks.front();
             EXPECT_EQ(pose.mTranslation, (std::array<float, 3>{11, 22, 33}));
             EXPECT_EQ(std::bit_cast<std::uint32_t>(pose.mScale), std::bit_cast<std::uint32_t>(scale));
-            // Original7150F0 quarter-turn-z fixture, no quaternion normalization.
             EXPECT_EQ(std::bit_cast<std::uint32_t>(pose.mRotation[0]), 1060439283u);
             EXPECT_EQ(pose.mRotation[1], 0); EXPECT_EQ(pose.mRotation[2], 0);
             EXPECT_EQ(std::bit_cast<std::uint32_t>(pose.mRotation[3]), 1060439283u);
@@ -1649,8 +1647,6 @@ namespace
         traverse();
         EXPECT_EQ(mBone->getControllerTransform().mTranslation, osg::Vec3f(-4, 5, 6));
         EXPECT_EQ(mBone->getControllerTransform().mScale, .5f);
-        // Original6CC3A0 retains two slots at ease0, renormalizing F3 ->F4.
-        // The quaternion is converted to the engine matrix at this boundary.
         const float normalized = std::bit_cast<float>(0x3f3504f4u);
         const osg::Matrixf expected = osg::Matrixf::rotate(osg::Quat(0, 0, normalized, normalized))
             * osg::Matrixf::scale(.5f, .5f, .5f);

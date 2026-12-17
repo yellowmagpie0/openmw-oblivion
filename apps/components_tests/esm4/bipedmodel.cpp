@@ -5,7 +5,7 @@
 
 TEST(ESM4BipedModel, NativeSexAndEmptyRoleTableReturnsTheSelectedBorrowedPath)
 {
-    // Immutable outputs from original469330/4692E0. No male->female fallback.
+    // A male role cannot fall back to a female voice.
     struct Row { const char* male; const char* female; bool isFemale; const char* expected; };
     const Row rows[] = {
         {"male.nif","female.nif",false,"male.nif"}, {"male.nif","female.nif",true,"female.nif"},

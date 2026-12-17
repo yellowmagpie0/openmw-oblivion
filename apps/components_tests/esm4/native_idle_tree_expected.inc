@@ -1,4 +1,3 @@
-// Original5206B0 ordered subtree results and condition visit order.
 {0, 0, 0, 4, false, -1, {0, -1, -1, -1}, 1},
 {0, 0, 0, 4, true, -1, {0, -1, -1, -1}, 1},
 {0, 0, 0, 5, false, -1, {0, -1, -1, -1}, 1},

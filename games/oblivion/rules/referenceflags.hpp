@@ -13,8 +13,7 @@ namespace ESM4
         return (flags & IgnoreFriendlyHitsMask) != 0;
     }
 
-    // Original506750/46AB20: -1 is an accepted no-op; every other int32
-    // requests a reference flag write, including a numerically equal value.
+    // A negative one is an accepted no-op.
     constexpr std::optional<std::uint32_t> ignoreFriendlyHitsFlags(std::uint32_t flags, std::int32_t value)
     {
         if (value == -1)

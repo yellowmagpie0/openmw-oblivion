@@ -24,7 +24,6 @@ namespace ESM4
 
     inline PlayerMurderState recordPlayerMurder(PlayerMurderState state) noexcept
     {
-        // Original6608F0 sets Player+611 and increments misc-stat32 at+6D8.
         state.mMurderer = true;
         ++state.mMurders;
         return state;

@@ -705,7 +705,7 @@ namespace ESM4
         if (!std::isfinite(retirement.mDuration) || retirement.mDuration <= 0
             || (retirement.mStartClock && (!std::isfinite(*retirement.mStartClock)
                 || *retirement.mStartClock < 0
-                || !std::isfinite(static_cast<float>(double(*retirement.mStartClock) + retirement.mDuration)))))
+                || !std::isfinite(*retirement.mStartClock + retirement.mDuration))))
             throw std::runtime_error("Invalid TES4 melee sequence retirement interval");
     }
 
@@ -1765,7 +1765,7 @@ namespace ESM4
                     {
                         const float start = *sequence.mRetirement->mStartClock;
                         if (start > viewClock || (sequence.mInactive && viewClock
-                                < static_cast<float>(double(start) + sequence.mRetirement->mDuration)))
+                                < start + sequence.mRetirement->mDuration))
                             throw std::runtime_error("Invalid TES4 held-block retirement clock");
                     }
             };

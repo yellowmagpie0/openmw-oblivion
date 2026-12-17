@@ -18,13 +18,6 @@ namespace ESM4
 
     inline constexpr RecommendedClassDefault DefaultCharacterGenerationClass{"iClassAcrobat", 145320};
 
-    // Original662750 chooses a class setting from the proportions of tutorial
-    // skill use in combat/magic/stealth. These are compiled fallback FormIDs;
-    // the runtime must resolve winning GMSTs and actual CLAS definitions.
-    // A null proposal preserves the previous cached recommendation. A concrete
-    // proposal replaces it even when subsequent content lookup fails. Only an
-    // empty resulting cache tries DefaultCharacterGenerationClass.
-    // This pure policy does not own skill history or publish a recommendation.
     inline std::optional<RecommendedClassDefault> proposeCharacterClass(const std::array<float, 3>& uses)
     {
         for (const float value : uses)
@@ -80,9 +73,7 @@ namespace ESM4
         return result;
     }
 
-    // Original4F5880 compares actual class identity first, then specialization.
-    // The caller owns/resolves the cached recommendation; absence means no
-    // recommendation, never an inferred match with the current class.
+    // Compare class identity before specialization.
     inline unsigned characterClassDefaultMatch(bool sameClass,
         std::optional<std::uint32_t> recommendedSpecialization, std::uint32_t currentSpecialization)
     {

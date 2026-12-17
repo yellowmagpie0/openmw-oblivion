@@ -1,4 +1,3 @@
-// Original Oblivion.exe a8f313...; native-unarmed-mitigation-oracle-01.
 {0, -0x1.0000000000000p+0f, -8, 0x41accccdu, 0x412ccccdu},
 {0, -0x1.0000000000000p+0f, 0, 0x41a00000u, 0x41200000u},
 {0, -0x1.0000000000000p+0f, 25, 0x41700000u, 0x40f00000u},

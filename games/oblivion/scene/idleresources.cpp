@@ -411,9 +411,7 @@ namespace MWRender
             const auto name = Misc::StringUtils::lowerCase(bone);
             bool controlled = false;
             for (const auto& map : source->mControllerMap) controlled |= map.contains(name);
-            // Original6C9F10 skips blocks without a controller/interpolator.
-            // Stock KFs also author tracks absent from this actor's skeleton;
-            // capture only the tracks admitted by the source binding.
+            // Skip blocks that have no controller or interpolator.
             if (!controlled) continue;
             const auto found = nodes.find(name);
             if (found == nodes.end()) return {};

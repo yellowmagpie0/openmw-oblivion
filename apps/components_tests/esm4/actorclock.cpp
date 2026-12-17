@@ -11,8 +11,6 @@
 
 TEST(ESM4ActorClock, ManagerSetterMatchesOriginalInstructionBits)
 {
-    // 00673B10 in the hash-pinned original 1.2.0416 image, including its real
-    // CRT checks. Expected bits recorded independently with both x87 controls.
     constexpr std::array<std::array<std::uint32_t, 2>, 12> cases{{
         {0x00000000, 0x00000000}, {0x80000000, 0x80000000},
         {0x3f800000, 0x3f800000}, {0xbf800000, 0xbf800000},
@@ -29,8 +27,6 @@ TEST(ESM4ActorClock, ManagerSetterMatchesOriginalInstructionBits)
 
 TEST(ESM4ActorClock, RewindAndInitializationUseStrictSmallTimeBoundary)
 {
-    // Original common Player/Character/Creature virtual +368, 005FAAE0 clock
-    // prefix. The .3 constant is binary32 0x3e99999a, not a double threshold.
     constexpr float threshold = std::bit_cast<float>(0x3e99999au);
     const float below = std::nextafter(threshold, 0.f);
     const float above = std::nextafter(threshold, 1.f);

@@ -998,7 +998,7 @@ namespace MWMechanics
                 && !reaction->mRetirement && !reaction->mInactive;
             layers = view.nativePlayingSequenceLayers(excluded, ownsSlot0);
             const auto retirementEase = [&](const auto& span) {
-                const float end = static_cast<float>(double(*span.mStartClock) + span.mDuration);
+                const float end = *span.mStartClock + span.mDuration;
                 return ESM4::sequenceBlendEase(clock, *span.mStartClock, end, true);
             };
             const auto activationEase = [&](const ESM4::MeleeSequenceTiming& timing) {
@@ -1275,7 +1275,7 @@ namespace MWMechanics
             timing.mOffset = static_cast<float>(double(raw) / metadata->mFrequency - clock);
             timing.mEaseStart = raw;
             timing.mEaseEnd = clock;
-            timing.mLastInput = static_cast<float>(double(clock) + *timing.mOffset);
+            timing.mLastInput = clock + *timing.mOffset;
             timing.mWeightedTime = raw;
             timing.mOutputTime = raw;
             service->setMeleeSequenceTiming(strike.mActionId, actor, timing);
@@ -2515,7 +2515,7 @@ namespace MWMechanics
             }
         }
         const auto* controls = MWBase::Environment::get().getLuaManager()->getActorControls(mController.mPtr);
-        // Original5E5690 forces prefix0 for worn-shield groups27/28.
+        // Shield block animations use the default weapon family.
         const std::string blockGroup = shield ? "blockidle" : family + "blockidle";
         const auto* blockState = service->findMeleeState(actor);
         const bool counterActive = blockState && blockState->mStrike
@@ -2719,7 +2719,7 @@ namespace MWMechanics
         else if (held && !input.mRequireRelease)
         {
             if (!power && input.mQueued != ESM4::MeleeQueuedStrike::Power)
-                input.mHeldSeconds = static_cast<float>(double(input.mHeldSeconds) + duration);
+                input.mHeldSeconds += duration;
             const auto& settings = settingsForInput();
             if (input.mHeldSeconds > settings.mPowerAttackDelay)
             {
@@ -2740,8 +2740,7 @@ namespace MWMechanics
         {
             powerSpeaker = mController.mPtr;
             powerSpeakerIdentity = mController.mPtr.getRefData().prepareRuntimeIdentity();
-            // Original65EEC6 rolls before5F48D0 attempts the animation. A
-            // failed resource/airborne admission still consumes this word.
+            // A failed animation attempt still consumes the draw.
             powerSpeechSelected = MWWorld::Game::rollPlayerPowerAttackSpeech(*world);
         }
         if (selected)

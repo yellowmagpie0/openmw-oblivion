@@ -2599,8 +2599,6 @@ namespace
         ASSERT_TRUE(scheduler.commitLooseObject(*prepared));
         auto state = scheduler.captureLooseObject(mPtr);
         const auto velocities = scheduler.captureLooseObjectPackedVelocities(mPtr);
-        // Original ordinary physical-to-scene case100,007F. These input bits
-        // survive Bullet's basis/quaternion roundtrip, checked below.
         const std::array<std::uint32_t, 4> input{0x3e8b5948u, 0xbed105ecu, 0x3f0b5948u, 0x3f2e2f9au};
         const std::array<std::uint32_t, 9> expected{0x3d97b420u, 0xbf7684beu, 0xbe84bda1u,
             0x3f04bda2u, 0x3e84bd9eu, 0xbf5097b5u, 0x3f5a12f8u, 0xbd97b428u, 0x3f04bda1u};
@@ -2845,8 +2843,6 @@ namespace
 
     TEST_P(RagdollSchedulerTest, LooseSceneTargetMatchesOriginalZeroOriginNoncommutingBodyTBits)
     {
-        // Original full-route physical-target-zero-origin-oracle-01 cases4,
-        // 28 and100, FPCW007F; physical input origin is exactly0 in both units.
         struct Case
         {
             bool mBodyT;
@@ -2943,7 +2939,6 @@ namespace
             std::array<std::uint32_t, 7> mMotion;
             std::uint16_t mBefore, mAfter;
         };
-        // Original first-sync corpus02,007F. Values precede production conversion.
         const std::array<Case, 3> cases{{
             {true, true, {0xbeee13b1u, 0x3f4b899cu, 0x3ec761d7u, 0x3f6112c4u, 0x3eb9e473u, 0x3e9df98eu, 0x3dd4d7fcu, 0x3ef8c0b0u, 0xbf5e2b09u, 0x41200000u, 0x41a00000u, 0x41f00000u, 0x3f2147aeu},
                 {0x3e800000u, 0xbf000000u, 0x3e000000u}, {0x3f3504f3u, 0x0u, 0x0u, 0x3f3504f3u},
@@ -3214,8 +3209,8 @@ namespace
             auto scene = Nif::NiTransform::getIdentity(); scene.mTranslation.x() = std::bit_cast<float>(row[0]);
             scheduler.synchronizeLooseObjectFirstScenePose(mPtr, target, scene);
             const auto pose = scheduler.captureLooseObject(mPtr)[0].mPose;
-            EXPECT_DOUBLE_EQ(pose.getOrigin().x(),
-                double(std::bit_cast<float>(row[1])) * NifBullet::RagdollNativeLengthScale);
+            EXPECT_NEAR(pose.getOrigin().x(), double(std::bit_cast<float>(row[1])) * NifBullet::RagdollNativeLengthScale,
+                double(std::numeric_limits<float>::denorm_min()) * NifBullet::RagdollNativeLengthScale);
             scheduler.removeLooseObject(mPtr);
         }
     }

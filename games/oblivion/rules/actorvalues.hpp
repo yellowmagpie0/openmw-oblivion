@@ -40,8 +40,7 @@ namespace ESM4
     // Ordinary scalar composition only. Base lookup, creature AV aliases,
     // magicka/encumbrance special handling and integer queries are separate.
     float composeActorValue(const ActorValueState& state, ActorValueOwner owner, ActorValueProcess process);
-    // Native NPC/Creature form-float getters return the exact int32 in x87.
-    // Add Script and Damage before the first float store, then active Maximum.
+    // Apply Script and Damage before the active Maximum modifier.
     float composeNonPlayerActorValue(std::int32_t base, const ActorValueModifiers& modifiers,
         ActorValueProcess process);
     // Integer AV queries have their own truncation boundaries. The caller
@@ -58,8 +57,6 @@ namespace ESM4
         friend bool operator==(const PlayerReputationState&, const PlayerReputationState&) = default;
     };
 
-    // Reference counters leave their exact int32 in x87 until current float
-    // composition. Integer queries first round the base through float32.
     float composePlayerReferenceCounter(std::int32_t base, const ActorValueModifiers& modifiers);
     std::int32_t composePlayerReferenceCounterInteger(std::int32_t base, const ActorValueModifiers& modifiers);
     PlayerReputationState modifyPlayerInfamy(const PlayerReputationState& state, std::int32_t delta);
@@ -90,7 +87,7 @@ namespace ESM4
     struct ActorValueCommandPolicy
     {
         bool mGodMode = false;
-        // Native nonplayer +278 gates every negative Fatigue modifier,
+        // For non-players this gates every negative Fatigue modifier,
         // including direct damage as well as expenditure.
         bool mCanSpendFatigue = true;
     };

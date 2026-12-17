@@ -135,11 +135,7 @@ namespace ESM4
         std::int32_t mLightCoverage;
         std::int32_t mHeavyCoverage;
     };
-    // Player MagicCaster virtual+2C with ignore-fatigue=false and override=0.
-    // Inputs are native integer getters and separately capped coverage sums;
-    // Luck does not modify the armor skills on this path. NPC/Creature and
-    // Player god mode return one in their caller. General casting flags and
-    // explicit Fatigue overrides are outside this narrow self-cast adapter.
+    // Armor skills here exclude Luck. Each armor type has its own coverage cap.
     float playerCombatSpellPower(const PlayerCombatSpellPower& input, const CombatSpellPowerSettings& settings);
     void validateCombatSpellPowerSettings(const CombatSpellPowerSettings& settings);
 }

@@ -17,10 +17,7 @@ namespace ESM4
         friend bool operator==(const NativeClampSequenceState&, const NativeClampSequenceState&) = default;
     };
 
-    // Original477414/4733A0/6CA950. The caller advances the shared animation
-    // clock once, resolves activation/pose capture, and supplies Start/End and
-    // the signed blend-byte retirement duration. freezeSlot skips key dispatch;
-    // it does not stop manager updates or replace the caller's clock policy.
+    // The caller advances the shared animation clock.
     NativeClampSequenceState advanceNativeClampSequence(const NativeClampSequenceState& state,
         float animationClock, float frequency, float begin, float end,
         const std::array<float, 2>& keyTimes, float retirementDuration,

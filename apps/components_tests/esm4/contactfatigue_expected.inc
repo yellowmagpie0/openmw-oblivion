@@ -1,5 +1,3 @@
-// Original5FFEB5/6000CC outcomes, pinned EXE; both x87 modes agree.
-// Corpus SHA25652edf523ee15568ae87f7896cdcf57c474411a434f791d1f4e9633a207f13020.
 {0.f, 0.f, 1.f, 0x00000000u},
 {0.f, 0.f, 3.f, 0x00000000u},
 {0.f, 0.f, 10.f, 0x00000000u},

@@ -142,8 +142,7 @@ namespace MWMechanics
                     changed = true;
                 }
             }
-            // Native5FACC8: Player action5 (not a phase or rendered hold flag),
-            // integer Marksman mastery, then expenditure before regeneration.
+            // Check the player's draw action independently of the rendered pose.
             if (values.mOwner == ESM4::ActorValueOwner::Player
                 && values.mProcessAction == ESM4::ProcessAction::ArrowAttached && input.mCanSpend)
             {
@@ -154,8 +153,7 @@ namespace MWMechanics
                     marksman, true, true, input.mDuration, settings.mBow, settings.mMastery);
                 const float current
                     = ESM4::composeActorValue(values.mValues[ESM4::AV::Fatigue], values.mOwner, values.mProcess);
-                // Common expenditure5E07D0 suppresses current<=0 and limits
-                // this debit; direct fatigue damage has different semantics.
+                // Never spend more Fatigue than remains.
                 const float debit = current > 0 && cost > 0 ? std::min(current, cost) : 0;
                 if (debit > 0)
                 {
@@ -719,8 +717,6 @@ namespace MWMechanics
             for (auto& effect : values.mMeleeParalysis)
             {
                 auto update = ESM4::updateCombatParalysis(effect.mState, elapsed);
-                // PARA update6A3770 queries actor198(false): native states1/2
-                // and essential state6 cancel immediately on a positive frame.
                 if (elapsed > 0 && !update.mState.mTerminated && deadOrEssential)
                 {
                     const auto cancel = ESM4::cancelCombatParalysis(update.mState, true);
@@ -739,8 +735,7 @@ namespace MWMechanics
                 }
                 effect.mState = update.mState;
             }
-            // 6A2280 unlinks terminated entries after their owner update,
-            // including pre-application cancellation with no removal call.
+            // Remove terminated effects after their owner's update.
             std::erase_if(values.mMeleeParalysis,
                 [](const auto& effect) { return effect.mState.mTerminated; });
             return applications;

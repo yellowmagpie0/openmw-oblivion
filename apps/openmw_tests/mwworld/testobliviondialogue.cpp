@@ -1152,7 +1152,7 @@ TEST(OblivionDialogueMenu, MurdererFlagIsPlayerOwnedIndependentOfCounterAndResto
         EXPECT_FALSE(scripts.playerIsMurderer()); // Modifying the counter does not notify a murder.
         scripts.notifyPlayerMurder();
         EXPECT_TRUE(scripts.playerIsMurderer());
-        EXPECT_EQ(scripts.playerMiscStat(32), 0u); // Original wrap does not clear Player+611.
+        EXPECT_EQ(scripts.playerMiscStat(32), 0u); // Counter wrap leaves the murder flag set.
         query();
         const auto saved = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
         EXPECT_NO_THROW(MWWorld::Game::prepareSaveState(world, saved));

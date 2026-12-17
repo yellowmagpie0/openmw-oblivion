@@ -338,12 +338,11 @@ namespace NifBullet
     {
         positive(resolvedActorScale);
         const double scale = resolvedActorScale;
-        // Original 8A2D60 stores the cube only after both x87 multiplies.
         const float inertiaScale = static_cast<float>(scale * scale * scale);
         positive(inertiaScale);
         const auto multiply = [](float value, double factor) {
             require(std::isfinite(value), "nonfinite scaled property input");
-            const float result = static_cast<float>(double(value) * factor);
+            const float result = value * factor;
             require(std::isfinite(result), "nonfinite scaled property result");
             return result;
         };
@@ -392,7 +391,7 @@ namespace NifBullet
                     for (unsigned i = 0; i < 3; ++i)
                         require(std::isfinite(shape.mHalfExtents[i]) && shape.mHalfExtents[i] >= 0
                             && double(shape.mHalfExtents[i]) + shape.mRadius > 0, "invalid box half extents");
-                    // Original 8B7F40 scales cached extents, retaining convex radius.
+                    // Scaling changes the cached extents but preserves the convex radius.
                 }
                 else if constexpr (std::is_same_v<Shape, RagdollList> || std::is_same_v<Shape, RagdollTransform>)
                 {
@@ -411,8 +410,7 @@ namespace NifBullet
                     require(shape.mVertices.size() >= RagdollLimits::MinimumHullVertices, "insufficient hull vertices");
                     for (auto& vertex : shape.mVertices)
                         vertex = vector(vertex);
-                    // Original 8C8AA0 leaves convex-hull collision radius intact.
-                    // Its plane-normal/offset array is not retained by this graph.
+                    // Keep the convex hull's collision margin independent of scale.
                 }
                 else if constexpr (std::is_same_v<Shape, RagdollFixedMesh>)
                 {
@@ -435,7 +433,7 @@ namespace NifBullet
             for (unsigned i = 0; i < 3; ++i)
             {
                 require(std::isfinite(value[i]), "nonfinite scaled graph coordinate");
-                result[i] = static_cast<float>(double(value[i]) * double(resolvedActorScale));
+                result[i] = value[i] * resolvedActorScale;
                 require(std::isfinite(result[i]), "nonfinite scaled graph result");
             }
             return result;
@@ -468,8 +466,7 @@ namespace NifBullet
                     offset.mRotation[2], offset.mRotation[3]);
                 continue;
             }
-            // Ordinary bhkRigidBody uses its target bone. Original 8B8E70
-            // scales the separate translation only for bhkRigidBodyT.
+            // Only bhkRigidBodyT has a separate translation to scale.
             if (body.mUsesRigidBodyTransform)
                 body.mTranslation = vector(body.mTranslation);
         }
@@ -701,10 +698,6 @@ namespace NifBullet
                     scabbard = static_cast<const Nif::NiAVObject*>(file.getRecord(*result.mReferenceScabbard));
             }
             result.mReferenceRoot = root->mRecordIndex;
-            // Original BSFadeNode constructor4A133E..4A13CB tests controller
-            // presence and rotation only. Translation/scale do not prevent an
-            // ordinary identity-rotation root from being folded into its wrapper.
-            // Retained roots remain a literal first child during registration.
             if (typeid(*root) == typeid(Nif::NiNode))
             {
                 bool identity = true;
@@ -789,9 +782,7 @@ namespace NifBullet
                     "nonfinite authored blend gain");
                 value.mBlend = RagdollBlendDefinition{blend->mRecordIndex, blend->mFlags,
                     blend->mHeirGain, blend->mVelGain};
-                // Original700010 searches the attached chain in order and
-                // returns at the first matching RTTI. Its target is metadata,
-                // not a selection predicate; later controllers are unused.
+                // The first matching controller in the attached chain wins.
                 std::unordered_set<const Nif::NiTimeController*> controllers;
                 for (const auto* current = node->mController.empty() ? nullptr : node->mController.getPtr(); current;
                      current = current->mNext.empty() ? nullptr : current->mNext.getPtr())
@@ -945,8 +936,6 @@ namespace NifBullet
         {
             const auto* root = static_cast<const Nif::NiAVObject*>(file.getRoot(0));
             const auto* selected = root;
-            // Original4E1FD0 selects the root, literal first child, or literal
-            // second child. It does not search recursively for a physical node.
             if (!result.mReferenceAssetRoot && root->mCollision.empty())
                 if (const auto* branch = dynamic_cast<const Nif::NiNode*>(root);
                     branch && !branch->mChildren.empty() && !branch->mChildren[0].empty()
@@ -961,7 +950,7 @@ namespace NifBullet
             {
                 const auto* collision = static_cast<const Nif::bhkCollisionObject*>(selected->mCollision.getPtr());
                 const auto* body = dynamic_cast<const Nif::bhkRigidBody*>(collision->mBody.getPtr());
-                // Original88C740 leaves fixed/keyframed wrappers on the child.
+                // Fixed and keyframed wrappers stay on the child.
                 if (body && body->mInfo.mMotionType != Nif::HkMotionType::Motion_Keyframed
                     && body->mInfo.mMotionType != Nif::HkMotionType::Motion_Fixed)
                 {

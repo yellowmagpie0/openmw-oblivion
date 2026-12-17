@@ -239,8 +239,7 @@ namespace MWWorld
         const auto* values = MWMechanics::combatService(gameWorld)->findActorValues(key);
         if (!values)
             return std::nullopt;
-        // Native 4F4830 -> 5E04C0 uses the signed integer AV69 getter even
-        // for disabled actors. Its strictly-positive test differs from PARA.
+        // Disabled actors still contribute their signed actor value.
         return values->mOwner == ESM4::ActorValueOwner::Player
             ? MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(ESM4::AV::Vampirism) > 0
             : MWMechanics::combatService(gameWorld)->getNonPlayerIntegerValue(
@@ -285,9 +284,7 @@ namespace MWWorld
             return key;
         };
         const auto owner = keyOf(actor), target = keyOf(opponent);
-        // The native command checks +198(false) on both actors before invoking
-        // the process. Self rejection is later: an existing visible controller
-        // still admits the script's spell-selection tail after that rejection.
+        // Check life state first. Self-target rejection still permits spell selection on an existing controller.
         if (MWMechanics::combatService(gameWorld)->findActorLife(owner)->mPhase != ESM4::ActorLifePhase::Alive
             || MWMechanics::combatService(gameWorld)->findActorLife(target)->mPhase != ESM4::ActorLifePhase::Alive)
             return true;
@@ -302,7 +299,7 @@ namespace MWWorld
         {
             if (actor.getType() == ESM::REC_CREA4 && MWMechanics::packageService(gameWorld))
                 if (const auto* ai = MWMechanics::packageService(gameWorld)->state(actor); ai && !ai->mRider.isNull())
-                    admitted = false; // Creature+388 reads its actual rider pointer.
+                    admitted = false;
             const auto speed = player
                 ? MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(ESM4::AV::Speed)
                 : MWMechanics::combatService(gameWorld)->getNonPlayerIntegerValue(actor, ESM4::AV::Speed);
@@ -316,8 +313,7 @@ namespace MWWorld
                             records.push_back(gameWorld.mStore.get<ESM4::GameSetting>().search(setting.mId));
                     return ESM4::buildMeleeReachSettings(records);
                 }();
-                // +26C is the unscaled natural reach. Weapon reach, body bounds
-                // and placed/racial scale do not participate in this gate.
+                // Use unscaled natural reach regardless of equipment.
                 float reach = ESM4::unarmedMeleeReach(1.f, settings);
                 if (actor.getType() == ESM::REC_CREA4)
                 {
@@ -349,8 +345,7 @@ namespace MWWorld
                     && ESM4::admitsCombatControllerTarget(owner, target, {}, 0, reach, distance);
             }
         }
-        // Player +330/+334 never expose or reuse the hidden process package.
-        // Generic package queries still observe it, so persist each replacement.
+        // The hidden player package is never reused here.
         if (!admitted && !current) return true;
         if (admitted && !existing)
         {
@@ -372,13 +367,7 @@ namespace MWWorld
         // address and any active contact-continuation leases intact.
         if (!player && admitted && !existing) MWMechanics::combatService(gameWorld)->engage(owner, target);
         if (player || (!current && actor.getType() == ESM::REC_NPC_4)) MWMechanics::combatService(gameWorld)->drawNativeRandom();
-        // Script tail 5148E2 queries the visible +330 controller, so hidden
-        // Player packages skip it. In the current no-active-magic-item domain,
-        // both CHML and INVI selections execute 5E91E0. Each consumes a random
-        // word even when there are no matching spells. Existing targets and
-        // allocated-empty controllers still execute this tail. Nonempty spell
-        // selection and casting initialization require their own lifecycle owner;
-        // these draws do not stand in for those unimplemented consequences.
+        // Hidden player packages skip this check.
         if (!player)
         {
             MWMechanics::combatService(gameWorld)->drawNativeRandom();
@@ -429,11 +418,6 @@ namespace MWWorld
         if (!activeSnapshot(gameWorld)) return true;
         auto controllers = activeSnapshot(gameWorld)->mCombatControllers;
         std::vector<ESM::FormKey> cancelled, stopped;
-        // Original501D80 ->675D50 visits all process lists. Active actors
-        // receive a target-specific stop; Low actors reset their base package.
-        // Player +340 is a no-op, including its hidden base combat package.
-        // Alarm packages (native type15) have no producer in this profile yet;
-        // process Alert and committed crime history are separate state owners.
         for (auto it = controllers.begin(); it != controllers.end();)
         {
             const auto owner = it->first;
@@ -633,8 +617,7 @@ namespace MWWorld
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(gameWorld)) return std::nullopt;
         const auto source = ESM4::runtimeReferenceKey(actor);
         const auto destination = ESM4::runtimeReferenceKey(target);
-        // 4F4E20 tests both reference/actor identities before consulting its
-        // cache. A null/nonactor argument returns zero without replacing it.
+        // Check both identities before using the cached result.
         for (const auto& key : {source, destination})
         {
             const auto base = MWWorld::Game::getReferenceBaseKey(gameWorld, key);
@@ -717,7 +700,6 @@ namespace MWWorld
         const auto baseFatigue = ESM4::combatBaseValue(values->mValues[ESM4::AV::Fatigue].mBase);
         const float ratio = baseFatigue > 0 ? ESM4::combatFatigueRatio(fatigue, baseFatigue) : 1.f;
         auto knockback = ESM4::buildKnockbackSettings(settings);
-        // PushActorAway passes the result of 547690 to the process without the melee cap.
         knockback.mMaximumForce = std::numeric_limits<float>::max();
         const float force = ESM4::damageKnockback(integer(ESM4::AV::Agility), integer(ESM4::AV::Luck), ratio, magnitude,
             knockback, ESM4::buildPhysicalCombatSettings(settings));
@@ -797,8 +779,6 @@ namespace MWWorld
             throw std::invalid_argument("native Player resurrection world reset is not implemented");
         const bool attached = actor.getRefData().getBaseNode() != nullptr && actor.isInCell()
             && gameWorld.mWorldScene && gameWorld.mWorldScene->isCellActive(*actor.getCell());
-        // Original5F6020 only preserves the process when all three predicates
-        // (body, cell, attached cell) hold. Inactive Resurrect1 is a full reset.
         if (preserveState && attached)
         {
             const bool wasDead = life->mPhase == ESM4::ActorLifePhase::Dead;

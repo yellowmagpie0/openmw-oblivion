@@ -12,11 +12,6 @@
 
 namespace ESM4
 {
-    // TES4 0046CC70 selects the nearest eligible tier unless flag1 opens a
-    // level window. A zero maximum difference opens all lower levels. If the
-    // window contains no tier, retain the nearest lower tier instead.
-    // 0046CDE0 first clamps an all-level container list to its highest tier;
-    // nested lists receive the original requested level, not that local clamp.
     inline std::vector<std::size_t> levelledEntryPool(std::span<const LVLO> entries,
         std::uint16_t requestedLevel, std::uint8_t flags, std::uint16_t maximumDifference,
         bool containerCalculation)

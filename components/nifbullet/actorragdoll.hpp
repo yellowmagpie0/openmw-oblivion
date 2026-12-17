@@ -104,9 +104,6 @@ namespace NifBullet
         // Native preorder, retaining geometry leaves and omitting null no-ops.
         std::vector<RagdollGetUpNode> mNodes;
     };
-    // Original8AB8A0/8AB240 selection from an explicit scene root. The
-    // prepass examines literal child0/child0; recursive traversal visits every
-    // NiNode child slot. Own identities only, independent of NIF lifetime.
     RagdollGetUpPlan loadActorRagdollGetUpPlan(
         Nif::FileView file, std::optional<std::uint32_t> rootRecord);
 
@@ -150,9 +147,7 @@ namespace NifBullet
         float mFriction, mRestitution;
         float mMaxLinearVelocity, mMaxAngularVelocity;
         RagdollShape mShape;
-        // This body's authored constraint list, in its own source order.
-        // Keep duplicates/shared references independently of the deduplicated
-        // joint objects: native8A47C0 traverses these directed associations.
+        // Keep constraints in the order authored for this body.
         std::vector<std::uint32_t> mAssociatedConstraints;
     };
 
@@ -246,10 +241,7 @@ namespace NifBullet
     // normalized wrapper. Registration selection uses that prepared hierarchy.
     // Other special model-root policies still require their own admission.
     ActorRagdollDefinition loadReferenceRagdollDefinition(Nif::FileView file);
-    // Original480770: inspect immediate slots, remove the first complete Scb
-    // name, or descend into the first FadeNode-space prefix and never resume
-    // siblings. ASCII case-insensitive, C-string names, no generic DFS. The
-    // supplied root is the ordinary prepared model's file-root equivalent.
+    // Descending into the first FadeNode ends the sibling search.
     std::optional<std::uint32_t> findWeaponScabbard(
         Nif::FileView file, std::optional<std::uint32_t> rootRecord);
     // WEAP generation alone removes Scb before registration. A removed branch

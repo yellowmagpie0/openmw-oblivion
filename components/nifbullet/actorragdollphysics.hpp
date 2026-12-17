@@ -35,17 +35,11 @@ namespace NifBullet
         RagdollNativeTargetPose mBodyPose;
         osg::Vec3f mCenterOfMass;
         RagdollNativeVelocities mVelocities;
-        // Original motion+A0: twice the capped half-angle vector, followed
-        // by sqrt(stored angular fraction squared) * native pi.
+        // The first three components encode the rotation vector and the last stores its angle.
         std::array<float, 4> mAngularDelta;
         float mLinearW = 0.f, mAngularW = 0.f;
     };
 
-    // Original keyframed motion virtual+10 8EA4B0. Uses physical current COM,
-    // rotation and raw local COM; no damping/gravity or scene/bodyT conversion.
-    // Computes a new physical pose, not a World step or contact publication.
-    // Packed fourth velocity lanes use the same native XYZ-derived cap factors;
-    // they do not contribute to pose integration or squared-length reductions.
     RagdollNativeKeyframedStepResult ragdollNativeKeyframedMotionStep(const osg::Vec3f& currentCenterOfMass,
         const std::array<float, 4>& currentRotation, const osg::Vec3f& localCenterOfMass,
         const RagdollNativeVelocities& velocities, float frameSeconds,
@@ -59,10 +53,6 @@ namespace NifBullet
     osg::Vec3f ragdollNativeToWorldPosition(const osg::Vec3f& position,
         Nif::NativeTransformPrecision precision = Nif::NativeTransformPrecision::Double);
 
-    // Original88C740 relocation of a selected child collision to the REFR
-    // root. The visible child local pose stays authored. Plain wrappers become
-    // bodyT with an identity old offset; existing bodyT offsets retain their
-    // own quaternion frame. Returns the new native-length bodyT offset only.
     RagdollNativeTargetPose ragdollNativeRelocatedBodyOffset(
         const osg::Matrixf& childLocal, const RagdollBodyDefinition& source,
         Nif::NativeTransformPrecision precision = Nif::NativeTransformPrecision::Double);
@@ -73,14 +63,7 @@ namespace NifBullet
         osg::Matrixf mPose;
     };
 
-    // Current scene bone world pose at the bhk scene-sync boundary.
-    // Input already includes actor/world placement and must be rigid.
-    // The single pose uses native lengths; the graph adapter returns world
-    // lengths for ActorRagdollPhysics with RagdollNativeLengthScale.
-    // Native scene rotation extraction and position conversion before the
-    // Bullet transform representation. Matrix must already be rigid.
-    // Single retains live007F intermediate quaternion extraction rounding;
-    // Double preserves the existing53-bit adapter contract.
+    // The scene pose already includes the actor scale.
     RagdollNativeTargetPose ragdollNativeSceneTargetPose(const osg::Matrixf& worldPose,
         Nif::NativeTransformPrecision precision = Nif::NativeTransformPrecision::Double);
     // Ordinary scene sync plus the native bhkRigidBodyT local offset, when
@@ -89,29 +72,19 @@ namespace NifBullet
     RagdollNativeTargetPose ragdollNativeSceneBodyTargetPose(
         const osg::Matrixf& worldPose, const RagdollBodyDefinition& body,
         Nif::NativeTransformPrecision precision = Nif::NativeTransformPrecision::Double);
-    // Native8B8FB0/8B9150 reverse bodyT offset, in native length units.
-    // Ordinary bodies retain their native origin/quaternion unchanged.
-    // Matrix/world-length publication remains a separate operation.
+    // Remove the local body offset in physics units.
     RagdollNativeTargetPose ragdollNativeSceneTargetFromBodyPose(
         const RagdollNativeTargetPose& bodyPose, const RagdollBodyDefinition& body,
         Nif::NativeTransformPrecision precision = Nif::NativeTransformPrecision::Double);
-    // Native8B9050 COM getter uses the physical motion basis, independently
-    // of reverse scene-origin projection. All positions use native lengths.
+    // Compute the center of mass in the body's physical basis.
     osg::Vec3f ragdollNativeSceneCenterOfMass(const osg::Vec3f& bodyCenter,
         const std::array<float, 4>& bodyRotation, const RagdollBodyDefinition& body);
-    // Original mixed blend target:539850 matrix layout then8B1B40 quaternion.
-    // Keep its unrounded intermediates and raw quaternion for later Slerp;
-    // unlike keyframed scene sync, this boundary does not normalize.
     RagdollNativeTargetPose ragdollNativeBlendSceneTargetPose(const osg::Matrixf& worldPose,
         Nif::NativeTransformPrecision precision = Nif::NativeTransformPrecision::Double);
     btTransform ragdollNativePoseFromBoneWorld(const osg::Matrixf& worldPose);
-    // Native motion origin/XYZW quaternion returned through bhk scene adapters.
-    // Output uses world lengths; input quaternion must already be unit length.
-    // Single selects the observed live007F x87 coefficient/diagonal rounding;
-    // SSE reductions retain their binary32 operations in either mode.
+    // The physics adapter returns positions in world units.
     osg::Matrixf ragdollBoneWorldFromNativePose(const RagdollNativeTargetPose& pose,
         Nif::NativeTransformPrecision precision = Nif::NativeTransformPrecision::Double);
-    // Original mixed renderer uses8B1DD0 instead of ordinary47C600 stores.
     osg::Matrixf ragdollBoneWorldFromNativeBlendPose(const RagdollNativeTargetPose& pose,
         Nif::NativeTransformPrecision precision = Nif::NativeTransformPrecision::Double);
 
@@ -262,7 +235,7 @@ namespace NifBullet
         float mDuration;
     };
 
-    // Caller-resolved DEFAULT settings from BlendSettings.ini; no cached PE defaults.
+    // Use the resolved DEFAULT settings from BlendSettings.ini.
     struct RagdollNativePassOutSettings
     {
         float mForce;
@@ -330,10 +303,9 @@ namespace NifBullet
         std::uint32_t mBodyRecord;
         std::uint16_t mCollisionFlags;
         ESM4::PhysicalBlendGains mGains;
-        // Original collision+1C, independent of actual body motion.
+        // The requested mode can differ from the active motion.
         std::uint32_t mRequestedMotion = 8;
-        // Fresh original88EB60/88EBD0 initialize these once. Continuation
-        // restore preserves them; clone construction is a separate operation.
+        // Continuations reuse the existing blend state.
         std::int32_t mRegistrationCounter = 0;
         bool mHasRememberedWorldOwner = false;
     };
@@ -402,12 +374,7 @@ namespace NifBullet
         // members. Validate an entire batch before committing any pose/selection.
         std::unique_ptr<PreparedWorldRegistration> prepareWorldRegistrationSelection(
             const RagdollWorldRegistration& selection) const;
-        // Native8DC1C0 removes every registered incident constraint, regardless
-        // of its authored association or which endpoint owns the master record.
-        // Prepare that removal for these body records without deleting objects
-        // or changing poses/controllers. Unknown/duplicate records reject;
-        // already absent bodies are allowed. Use the normal admission/commit
-        // barrier. This does not select gain/counter policy or emulate queues.
+        // Remove all incident constraints before unregistering the body.
         std::unique_ptr<PreparedWorldRegistration> prepareWorldBodyRemovals(
             std::span<const std::uint32_t> records) const;
         bool validateWorldRegistrationSelection(const PreparedWorldRegistration& prepared) const noexcept;
@@ -555,12 +522,6 @@ namespace NifBullet
         // Complete ordered snapshot, staged before all writes. Preserve pose,
         // forces, mode and activation; this is velocity state restoration only.
         void restoreNativePackedVelocities(std::span<const RagdollNativePackedVelocityState> states);
-        // Sparse8A3900 publication from explicitly resolved prepared snapshots.
-        // Prepare the entire batch, invoke the optional atomic caller hook, then
-        // publish all eight lanes and wake groups for actual writes only. A
-        // throwing hook leaves this owner unchanged; no owner mutation/reentry
-        // or retained spans are permitted inside the hook. Return written IDs.
-        // No inferred World authority, direct pose setter or motion step.
         std::vector<std::uint32_t> synchronizeNativeWorldScenes(
             std::span<const RagdollNativeWorldSceneRequest> requests,
             const std::function<void(std::span<const std::uint32_t>)>& beforePublish = {});
@@ -574,9 +535,7 @@ namespace NifBullet
         // preparation. Stage the whole batch before changing any body. Preserve
         // velocities/forces and refresh current/previous poses and AABBs.
         void synchronizeNativeKeyframedPoses(std::span<const RagdollNativeScenePoseRequest> poses);
-        // Forced scene input (e.g. SetPos/SetAngle), without changing modes.
-        // Apply89EE00's independent conditional velocity resets, preserve
-        // forces and refresh current/previous poses and broadphase bounds.
+        // Forced scene changes leave the motion type intact.
         void synchronizeNativeForcedPoses(std::span<const RagdollNativeScenePoseRequest> poses,
             Nif::NativeTransformPrecision precision = Nif::NativeTransformPrecision::Double);
         // Stage an entire sparse controller batch before publishing modes,
@@ -594,10 +553,6 @@ namespace NifBullet
         // shared frame clocks remain separate.
         std::vector<RagdollNativeKnockdownBlendDisposition> prepareNativeKnockdownBlends(
             std::span<const RagdollNativeKnockdownBlendRequest> requests);
-        // Original8AB240 selected-controller continuation. Stage all curves
-        // before publication; preserve attachments, body state and velocities.
-        // Caller owns recursive selection, packed-filter changes and recovery
-        // mode. startKey=1 is retained even when it exceeds the duration.
         std::vector<RagdollNativeGetUpBlendDisposition> prepareNativeGetUpBlends(
             std::span<const RagdollNativeGetUpBlendRequest> requests);
         // Full root policy for admitted body/controller identities. Resolve
@@ -664,23 +619,12 @@ namespace NifBullet
             const osg::Matrixf& animatedWorld, float preparedFrameSeconds,
             std::uint32_t rawUpdateSelector, float nativeGravityZ,
             const std::function<void(std::span<const RagdollNativeBlendPublication>)>& publishScene = {});
-        // One selected-controller phase followed by blend-body publication.
-        // Includes generated velocity forces and controller removal. Stage all
-        // results before the scene hook; a rejected scene leaves bodies,
-        // controllers, activation and the shared clock cache unchanged. Scene
-        // conversions use the observed live007F single-precision arithmetic.
         std::vector<RagdollNativeBlendPublication> updateNativePhysicalFrame(
             std::span<const RagdollBoneWorldPose> bones,
             std::span<const RagdollNativeControllerReference> controllerOrder,
             float inputTime, ESM4::PhysicalBlendTimeCache& sharedTimeCache, float preparedFrameSeconds,
             std::uint32_t rawUpdateSelector, float nativeGravityZ,
             const std::function<void(std::span<const RagdollNativeBlendPublication>)>& publishScene = {});
-        // Original normal8AB440 selected blend-controller/velocity setup.
-        // Caller resolves per-body Down duration and stored requested-motion
-        // synchronization first. A new velocity uses the resolved pass-out duration
-        // and native source-vector preparation; an existing one is untouched.
-        // Missing/disabled bodies skip unused inputs. Stage the complete batch.
-        // Immediate/nonblend/recursive entry, forces and World remain separate.
         std::vector<RagdollNativeKnockdownBlendDisposition> prepareNativeKnockdownControllerSetup(
             std::span<const RagdollNativeKnockdownControllerSetupRequest> requests,
             RagdollNativePassOutSettings settings);

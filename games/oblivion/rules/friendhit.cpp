@@ -54,8 +54,7 @@ namespace ESM4
                 throw std::overflow_error("native friend-hit timer overflow");
             entry.mElapsed = static_cast<float>(elapsed);
         }
-        // 42AFF0 resets its iterator to the head after any removal, then
-        // follows head.next. In particular it does not recheck a promoted head.
+        // After removal, resume from the second entry even if the head changed.
         for (std::size_t i = 0; i < next.size();)
         {
             if (next[i].mElapsed > threshold)

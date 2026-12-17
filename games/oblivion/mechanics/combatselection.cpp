@@ -232,10 +232,7 @@ namespace MWMechanics
                 settings.push_back(world.getStore().get<ESM4::GameSetting>().search(setting.mId));
         const auto distance = (actor.getRefData().getPosition().asVec3()
             - target.getRefData().getPosition().asVec3()).length();
-        // Original 524AD4/5EA187 only admit positive 546190 fight scores.
-        // Ordinary hostility has no friend term. A witnessed Creature attack
-        // on the Player supplies that friend's disposition through the caller.
-        // Detection and target selection belong to the acquisition caller.
+        // Only positive fight scores are eligible.
         const ESM4::FightScoreInput input{*disposition, friendDisposition.value_or(0), aggression, distance,
             friendDisposition.has_value(), false, combat->getNonPlayerIntegerValue(actor, ESM4::AV::Responsibility)};
         return ESM4::fightScore(input, ESM4::buildFightScoreSettings(settings));

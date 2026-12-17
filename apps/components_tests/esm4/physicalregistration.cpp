@@ -16,8 +16,6 @@ namespace
 
     TEST(ESM4PhysicalRegistration, BodyAdmissionMatchesOriginalFiniteThresholdsAndNativeReturn)
     {
-        // Full original8A48C0/89F470 corpus native-body-registration-static-01.
-        // World and associated-constraint effects were recorded boundaries.
         struct Sample { float mHierarchy, mVelocity; std::int32_t mCounter; bool mOverride, mDeferred; };
         const std::array<Sample, 9> samples{{
             {1, 1, 0, false, true}, {1, 1, -1, false, true}, {1, 1, 1, false, false},
@@ -70,7 +68,6 @@ namespace
 
     TEST(ESM4PhysicalRegistration, CounterWrapAndSignedClampMatchOriginalHelpers)
     {
-        // Frozen full88F0E0/88F160 native-blend-counter-static-01 rows.
         struct Sample { std::int32_t mOld, mIncremented, mDecremented; bool mIncrementRequest, mDecrementRequest; };
         constexpr auto minimum = std::numeric_limits<std::int32_t>::min();
         constexpr auto maximum = std::numeric_limits<std::int32_t>::max();

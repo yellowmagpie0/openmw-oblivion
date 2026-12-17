@@ -1,5 +1,3 @@
-// Original6AFFF0 full selector, both x87 words agree.
-// SHA256 a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6.
 {-2147483648, -2147483648, false, {"", ""}},
 {-2147483648, -2147483648, true, {"", ""}},
 {-2147483648, -2, false, {"", ""}},

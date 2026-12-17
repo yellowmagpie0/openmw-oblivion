@@ -169,9 +169,6 @@ namespace MWWorld
             for (const auto i : pool)
             {
                 const auto& entry = list.mLvlObject[i];
-                // Original004AFD80 consumes a container result and creates its
-                // quantity of actors. Multiple child identities need a separate
-                // saved spawn-group owner; do not partially roll such a list.
                 if (entry.count != 1) return false;
                 const auto id = ESM::FormId::fromUint32(entry.item);
                 if (const auto* nested = store.get<ESM4::LevelledCreature>().search(id))

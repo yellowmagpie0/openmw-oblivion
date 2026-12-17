@@ -1,4 +1,4 @@
-// Original521370/520220/full521450 boundary outputs; byte lengths preserve NUL tails.
+// Include bytes after the terminator to test the distinction between record and string length.
 {"a", 1, "", false, false},
 {"\\", 1, "\\IdleAnims", true, false},
 {"aaaaaaaa", 8, "", false, false},

@@ -26,8 +26,6 @@ namespace ESM4
             rotation.mRotation.mValues[next][next] = rotation.mRotation.mValues[last][last] = cosine;
             rotation.mRotation.mValues[next][last] = sine;
             rotation.mRotation.mValues[last][next] = -sine;
-            // Retain each actual7100A0 product, including the initial identity
-            // multiplication and its float stores/signed-zero behavior.
             const auto composed = Nif::tryComposeNativeTransform(result, rotation, precision);
             if (!composed) return std::nullopt;
             result = *composed;

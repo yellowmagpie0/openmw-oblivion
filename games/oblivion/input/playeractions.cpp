@@ -28,8 +28,7 @@ namespace MWWorld
     {
         if (!MWMechanics::combatService(gameWorld))
             return false;
-        // Original jump expenditure is in PlayerCharacter update +228, not
-        // the common actor update. Native nonplayers must bypass the TES3 debit.
+        // Only player jumps spend Fatigue.
         if (actor != gameWorld.getPlayerPtr())
         {
             MWMechanics::combatService(gameWorld)->getNonPlayerValue(

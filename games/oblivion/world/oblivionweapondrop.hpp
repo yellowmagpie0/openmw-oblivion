@@ -20,8 +20,7 @@ namespace MWWorld
         // Final wear is prepared on source and reference together. A compound
         // contact may also publish the same condition before the source debit.
         std::optional<float> mConditionAfterWear;
-        // Native disarm passes null position/rotation, selecting48B080's
-        // actor-relative default. Breakage instead supplies the carried pose.
+        // Disarm uses the default drop pose.
         bool mUseDefaultPlacement = false;
         // Final charge from the same contact; copied to source and loose item.
         std::optional<float> mEnchantmentChargeAfter;

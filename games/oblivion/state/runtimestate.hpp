@@ -831,7 +831,7 @@ namespace ESM4
         std::uint64_t mCauseAction = 0;
         std::array<float, 3> mSourcePosition{}; // Native reference/world units.
         float mForce = 0;
-        float mStartedHour = 0; // Original process+14, not a restarted countdown.
+        float mStartedHour = 0; // Keep the start time across reloads.
         bool mApplied = false; // Body force has published; never replay on load.
         void validate() const;
         friend bool operator==(const RuntimePhysicalHit&, const RuntimePhysicalHit&) = default;
@@ -1093,8 +1093,8 @@ namespace ESM4
         // v68: current base package0C target projection, distinct from the
         // symmetric engagement graph and generic AI package intent. Presence
         // includes a controller whose target list has become empty.
-        // v69 also permits Player's hidden process base package. Player +330
-        // still returns null; generic process package queries can observe it.
+        // v69 also permits Player's hidden process base package. Only generic
+        // package queries can see that package.
         std::map<ESM::FormKey, std::vector<CombatControllerTarget>> mCombatControllers;
         // v91: shared PACK waiting flag overrides; false shadows authored true.
         std::map<ESM::FormKey, bool> mPackageWaiting;

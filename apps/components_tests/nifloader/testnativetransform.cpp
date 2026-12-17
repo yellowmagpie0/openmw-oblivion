@@ -28,8 +28,6 @@ namespace
         std::array<float, 13> mParent, mLocal;
         std::array<std::uint32_t, 13> mExpected;
     };
-    // Actual original 0053D7A0/007100A0/007101F0; image a8f31384... .
-    // Selected independently emitted cases from drop-native-composition-oracle-01.
     const std::array<OriginalCase, 8> original{{
         {{0x0.0p+0f, -0x1.0000000000000p+0f, 0x0.0p+0f, 0x1.0000000000000p+0f, 0x0.0p+0f, 0x0.0p+0f, 0x0.0p+0f, 0x0.0p+0f, 0x1.0000000000000p+0f, 0x1.8800000000000p+3f, -0x1.3000000000000p+3f, 0x1.f490000000000p+9f, 0x0.0p+0f},
          {0x1.0000000000000p+1f, 0x0.0p+0f, 0x0.0p+0f, 0x0.0p+0f, 0x1.e921de0000000p+0f, -0x1.2e9cda0000000p-1f, 0x0.0p+0f, 0x1.2e9cda0000000p-1f, 0x1.e921de0000000p+0f, 0x1.4000000000000p+0f, -0x1.4000000000000p+1f, 0x1.e000000000000p+1f, -0x1.0000000000000p+1f},
@@ -96,7 +94,6 @@ namespace
 
     TEST(NifNativeTransform, SinglePrecisionRoundsEachInstructionWithNearestEvenTies)
     {
-        // Original 0053D7A0, FPCW007F, native-single-compose-oracle-01/ties.
         auto parent = Nif::NiTransform::getIdentity(), local = parent;
         for (auto& row : parent.mRotation.mValues) for (auto& value : row) value = 0;
         for (auto& row : local.mRotation.mValues) for (auto& value : row) value = 0;
@@ -142,8 +139,6 @@ namespace
 
     TEST(NifNativeTransform, OriginalStoresRoundFiniteMaximumUntilTheOverflowMidpoint)
     {
-        // Independent original 0053D7A0 matrix/vector/translation cases,
-        // including both signs and the exact overflow tie.
         for (float sign : {-1.f, 1.f})
         {
             auto parent = Nif::NiTransform::getIdentity();
@@ -201,8 +196,6 @@ namespace
             Nif::NativeTransformPrecision mPrecision;
             std::array<std::uint32_t, 9> mParent, mLocal, mExtra, mExpected;
         };
-        // Complete original88E9F0 with its two7100A0 products; captured before
-        // C++ comparison in blend-addrotation-postpass-oracle-01.
         const std::array<Case, 2> cases{{
             {Nif::NativeTransformPrecision::Single,
              {1051138986u,3203013790u,1062455504u,3175607395u,3210860452u,3203386077u,1064413299u,1038507052u,3198081370u},

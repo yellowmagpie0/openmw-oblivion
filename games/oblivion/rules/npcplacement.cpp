@@ -51,7 +51,7 @@ namespace ESM4
             if (!result) return std::nullopt;
         }
         result->mTranslation = position.asVec3();
-        // GenerateNiNode4E43DA applies FABS after the generic scale getter.
+        // Negative scale affects the stored reference but the scene uses its magnitude.
         result->mScale = std::abs(referenceScale);
         return result;
     }

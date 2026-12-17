@@ -33,10 +33,6 @@ namespace ESM4
     std::string_view nativeMeleeSwishSound(std::optional<WeaponSwishInput> weapon,
         const WeaponSwishSettings& settings = {});
 
-    // Original6AFB48 hit palette for an NPC source and NPC target. Classes
-    // are caller-resolved native arguments: negative means no material layer,
-    // armor zero/light and positive/heavy; shield accepts only zero/one.
-    // These flags describe the selector branches, not inferred actor states.
     struct NpcMeleeHitSoundInput
     {
         std::int32_t mWeaponType = -1;
@@ -56,8 +52,6 @@ namespace ESM4
     std::array<std::string_view, 3> nativeMeleeHitSounds(
         const NpcMeleeHitSoundInput& input, std::optional<std::uint8_t> creatureActorByte);
 
-    // Original6AFFF0 weapon/unarmed block palette in attacker, defender order.
-    // The enchantment selector affects only the attacker layer.
     std::array<std::string_view, 2> nativeMeleeBlockSounds(std::int32_t attackerWeaponType,
         std::int32_t defenderWeaponType, bool enchantedWeaponSound = false);
 
@@ -73,18 +67,13 @@ namespace ESM4
         float mPowerAttackSpeechChance = .5f;
     };
     void validateMeleeInputSettings(const MeleeInputSettings& settings);
-    // Player input65EEC6 consumes this word before attempting animation start.
-    // The caller separately owns successful-start, equipped-bow and sneaking
-    // gates, plus automatic dialogue selection/playback and its further RNG.
+    // Consume the draw even if the animation cannot start.
     bool powerAttackSpeechRoll(unsigned rawDraw, float chance);
-    // airborne is the caller-resolved native5EC180 predicate, not an inferred
-    // collision or shared TES3 animation state.
     bool airborneMeleeStartAllowed(std::int32_t baseAcrobatics, bool airborne,
         const MeleeInputSettings& settings);
     bool heldPowerAttackAllowed(std::int32_t baseAcrobatics, bool swimming, bool airborne,
         const MeleeInputSettings& settings);
-    // Original5EC180 reads the low-byte group in locomotion slot0 first,
-    // then resolved character context state2. Missing objects stay missing.
+    // Check the locomotion group before falling back to the character state.
     bool nativeAttackAirborne(std::optional<std::uint8_t> animationGroup,
         std::optional<std::uint32_t> characterState);
 
@@ -102,19 +91,13 @@ namespace ESM4
     using OrdinaryMeleeKeys = MeleeKeys<4>;
     using PowerMeleeKeys = MeleeKeys<3>;
     using ReactionKeys = MeleeKeys<2>;
-    // Original51B688: consume Start/Hit/a:/End in authored order, rather
-    // than collecting independently named keys or sorting a renderer map.
-    // Missing/unwritten slots retain the original zero initialization.
+    // Process animation events in authored order.
     OrdinaryMeleeKeys ordinaryMeleeKeyTimes(std::span<const MeleeTextKey> textKeys);
     PowerMeleeKeys powerMeleeKeyTimes(std::span<const MeleeTextKey> textKeys);
     PowerMeleeKeys counterMeleeKeyTimes(std::span<const MeleeTextKey> textKeys);
     // Native subtype0/1 slots consume Start/End without an attack Hit key.
     ReactionKeys reactionKeyTimes(std::span<const MeleeTextKey> textKeys);
-    // Original436DA0/51B490: internal name before its first underscore is
-    // the gameplay group; the resource basename supplies movement/family.
-    // This bounded parser recognizes BlockHit28, Recoil30 and Stagger31.
-    // SpecialIdle2 bypasses filename movement/family bits. Metadata still
-    // requires a matching native text key; this only classifies the name.
+    // Only the name before the first underscore selects the group.
     std::optional<std::uint16_t> nativeGetUpSequenceGroup(std::string_view sequenceName);
     std::optional<std::uint16_t> nativeReactionSequenceGroup(
         std::string_view sequenceName, std::string_view resourceBasename);
@@ -136,13 +119,7 @@ namespace ESM4
         bool mShield = false;
         std::uint16_t mMovementFlags = 0;
     };
-    // Original NPC5E5690, ordinary BlockHit request with no Player override
-    // or forced-unarmed argument. Returns the packed pre-fallback group.
     std::uint16_t nativeNpcBlockHitGroup(const NativeNpcBlockHitGroupInput& input);
-    // Original470D20 family/movement fallback for those three groups over
-    // nonempty cached collections. Missing reactions return no selection;
-    // the original's eventual Idle fallback is rejected by reaction callers.
-    // Variant choice and its RNG draw belong to the selected collection.
     std::optional<std::uint16_t> resolveNativeReactionSequenceGroup(
         std::uint16_t requested, std::span<const std::uint16_t> available);
     std::optional<std::uint16_t> resolveNativeCounterSequenceGroup(
@@ -168,20 +145,11 @@ namespace ESM4
         bool mRetire;
         friend bool operator==(const ReactionSlotProgress&, const ReactionSlotProgress&) = default;
     };
-    // Original477414..4774BD: an active, clamp-cycle subtype0/1 slot
-    // (BlockHit/Recoil/Stagger), with no queued replacement. Start is strict;
-    // End is inclusive and can retire on the same update that crosses Start.
-    // The caller owns the state1/easing/freeze guards, blend deactivation and
-    // process-action recovery. mRetire is a request, not an inactive sequence.
     ReactionSlotProgress advanceReactionSlot(bool started, float sequenceOffset,
         float animationClock, const std::array<float, 2>& keyTimes);
     float advanceMeleeAnimationClock(float animationClock, float frameDuration);
-    // The caller has resolved a newly activated sequence's sentinel offset.
-    // Original6CA950 initializes it from the current native animation clock.
+    // Resolve the initial offset before the first update.
     float initialMeleeSequenceOffset(float animationClock);
-    // Original477086 speed correction, including the offset-minus-begin store
-    // and PC24 register arithmetic observed in actual Player frames. Caller
-    // owns group/state/freeze eligibility.
     float correctMeleeSequenceOffset(float sequenceOffset, float sequenceBegin,
         float playbackSpeed, float frameDuration);
 
@@ -201,10 +169,6 @@ namespace ESM4
         float mOutputTime = 0;
         friend bool operator==(const MeleeSequenceTiming&, const MeleeSequenceTiming&) = default;
     };
-    // Original6CA950/6C5FC0. Caller supplies the global animation clock and
-    // owns activation, synchronization/cycle selection, phase ordering and
-    // actual controlled transforms. PC24 operation rounding matches the live
-    // body/FP manager entry. Does not change its input state.
     MeleeSequenceTiming updateMeleeSequenceTiming(const MeleeSequenceTiming& state,
         float animationClock, float frequency, float begin, float end,
         std::optional<float> transitionFrame = std::nullopt,
@@ -362,8 +326,6 @@ namespace ESM4
     };
     // Negative-Health callback gate; explicit Kill bypasses the Health check.
     bool nativeHealthCallbackEligible(std::uint32_t rawLifeState, float currentHealth);
-    // Already admitted original6005F0 transition. Base flags are resolved for
-    // NPCs, creatures and Player; this returns no world-side effects.
     NativeDeathDecision nativeDeathDecision(const NativeDeathInput& input);
 
     struct EssentialRecoveryHealth
@@ -414,12 +376,8 @@ namespace ESM4
         bool mParalyzed;
     };
     enum class PhysicalHitRecoveryAction { Wait, CheckRootHeight, GetUp };
-    // Original654913 state1 gate. Keep the process timestamp across saves;
-    // unlike paralysis, physical hits have a minimum/maximum time window.
-    // CheckRootHeight alone requests the caller's read-only visual-root query.
+    // Keep the process timestamp across frames.
     PhysicalHitRecoveryAction resolvePhysicalHitRecovery(const PhysicalHitRecoveryInput& input);
-    // Original5F0270 compares the selected bone's world Z with reference Z,
-    // allowing a missing peer/root/bone. It is not a capsule ground predicate.
     bool physicalHitRootHeightReady(std::optional<float> relativeRootHeight);
 
     enum class PhysicalReactionInitializationAction : std::uint8_t
@@ -438,11 +396,6 @@ namespace ESM4
         PhysicalReactionInitializationAction mAction;
     };
 
-    // Original6545E0 initialization prefix before physical side effects.
-    // Life states1/2 clear the process byte;6 requires incapacitation. The
-    // caller resolves Player animation identity and current AV10/IntegerAV48.
-    // Existing raw bytes stay intact; this does not execute body/magic/mount
-    // cleanup, animation, blend clocks or the later raw-state dispatcher.
     PhysicalReactionInitialization resolvePhysicalReactionInitialization(
         std::uint32_t rawLifeState, std::int8_t knockedState, float currentFatigue,
         std::int32_t paralysisInteger, bool duplicatePlayerAnimation);
@@ -504,8 +457,6 @@ namespace ESM4
         float damage, float absorbedFraction, bool hasBlockingItem,
         const BlockCostSettings& settings, const CombatMasterySettings& mastery);
     void validateBlockCostSettings(const BlockCostSettings& settings);
-    // Original5FF8F3 rounds subtraction and multiplication to x87 PC24
-    // before publishing the binary32 remaining Health damage.
     float blockedHealthDamage(float damage, float absorbedFraction);
     // Native accepted block adjusts the previously stored body-armor wear.
     // Preserve the intermediate remainder store; an unarmed block leaves it
@@ -717,10 +668,6 @@ namespace ESM4
         unsigned mDraws;
         friend bool operator==(const NativeSequenceSelection&, const NativeSequenceSelection&) = default;
     };
-    // Original471710/470BF0. Single ignores the requested byte. Multiple
-    // interprets it as signed: negative or out-of-range requests draw once,
-    // then use unsigned remainder. Selection does not exclude the last item.
-    // The caller owns collection identity/order and atomically commits RNG.
     NativeSequenceSelection selectNativeSequenceVariant(NativeSequenceCollection collection,
         std::uint32_t count, std::uint8_t requested, std::uint32_t randomState);
 
@@ -739,11 +686,7 @@ namespace ESM4
         unsigned mDraws;
         friend bool operator==(const NativePlayerReactionSelection&, const NativePlayerReactionSelection&) = default;
     };
-    // Original Player group preflight uses the active camera's collection;
-    // playback uses body, then65D790/470C40 matches a Windows basename in a
-    // Multiple first-person collection or falls back to another selection.
-    // Both group resolutions and ordered resources must already be available.
-    // Missing-group/family fallback and playback activation belong to callers.
+    // Use the active camera's animation collection during preflight.
     NativePlayerReactionSelection selectNativePlayerReactionResources(bool firstPersonCamera,
         const NativeSequenceResources& body, const NativeSequenceResources& firstPerson,
         std::uint32_t randomState);
@@ -801,18 +744,10 @@ namespace ESM4
         std::optional<std::int8_t> mVictimKnockedState;
     };
 
-    // Common native predicate queries process action +2D0 and compares exactly6.
-    // A missing process or another signed action code is not blocking.
     bool nativeBlockingPosture(std::optional<std::int16_t> processAction);
-    // GetKnockedState command/CTDA4F76B0 translates only raw3/4 to1.
-    // This is distinct from the signed process byte used by contact rules.
+    // Only the two down states count as knocked for this query.
     bool nativeScriptKnockedState(std::int8_t processState) noexcept;
-    // Original4F8970/897580: an eligible actor without Spine returns true;
-    // otherwise compare native NiWorld rotation+0x80 strictly above zero.
     bool nativeIsFacingUp(std::optional<float> spineRotation80) noexcept;
-    // Original4F50C0/5E0DA0 and4F7750: Low/missing processes expose neither
-    // drawn byte115 nor a worn weapon entry. Weapon family is independent
-    // of draw state: 0/2 one-hand, 1/3 two-hand, 5 bow, all others unarmed.
     bool nativeIsWeaponOut(bool activeProcess, std::uint8_t drawn115) noexcept;
     unsigned nativeWeaponAnimationType(bool activeProcess, bool worn, std::optional<std::int8_t> type90) noexcept;
 
@@ -884,7 +819,7 @@ namespace ESM4
     float armorRating(const ArmorRatingInput& input, const ArmorRatingSettings& settings,
         const PhysicalCombatSettings& physical);
 
-    // Original488CB0 rounds each equipped entry after547370, before aggregation.
+    // Round each equipped piece before summing armor ratings.
     float nativeEquippedArmorRating(const ArmorRatingInput& input, const ArmorRatingSettings& settings,
         const PhysicalCombatSettings& physical);
     float capArmorRating(float total, float maximum);
@@ -927,8 +862,7 @@ namespace ESM4
     float effectiveCombatSkill(std::int32_t skill, std::int32_t luck, const PhysicalCombatSettings& settings);
     float combatFatigueMultiplier(float ratio, const PhysicalCombatSettings& settings);
     float weaponDamage(const WeaponDamageInput& input, const PhysicalCombatSettings& settings);
-    // Original484F80 adds integer AV42 after the547070 float result, using
-    // PC24 FILD/FADD and another explicit float store.
+    // Apply the flat attack bonus after scaling weapon damage.
     float addWeaponAttackBonus(float damage, std::int32_t bonus);
     // Creature natural attacks use base attack damage and fatigue, followed by
     // truncation to signed integer in the original actor virtual method.
@@ -942,10 +876,7 @@ namespace ESM4
 
     enum class DropExtraOwnerSelection : std::uint8_t { KeepExisting, ClearExisting, PlayerBase };
 
-    // Original drop prelude only. This selects the item's ExtraOwnership
-    // update, not the complete dropped-reference ownership or publication.
-    // Actor state is the original uint32 actor+B0 slot, not a TES3 animation
-    // enum. Cell ownership is the result of its native ExtraOwnership query.
+    // Only the item ownership change is selected here.
     DropExtraOwnerSelection selectDropExtraOwner(std::uint32_t nativeActorState,
         bool hasExistingOwner, bool cellHasOwner, std::int32_t basePrice, float threshold);
 

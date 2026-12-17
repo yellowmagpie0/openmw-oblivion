@@ -1359,26 +1359,13 @@ namespace MWWorld
         addFloat("fFatigueSwimRunMult", 0.f);
         addFloat("fFatigueSwimWalkBase", 2.5f);
         addFloat("fFatigueSwimWalkMult", 0.f);
-        // The shared stealth observer update uses this TES3-named contract. Oblivion's equivalent is implemented
-        // in the executable rather than exposed as GMSTs; retain the shared one-second sampling cadence and
-        // 500-unit interaction radius.
+        // Shared systems query these settings by their TES3 names. TES4 supplies no matching records.
         addFloat("fSneakUseDelay", 1.f);
         addFloat("fSneakUseDist", 500.f);
-        // Shared actor head-tracking still consumes these TES3-named
-        // settings. Oblivion keeps the equivalent values in its executable;
-        // install the reviewed native defaults so a TES4 actor never trips a
-        // missing-GMST error in the common actor pass.
         addFloat("fMaxHeadTrackDistance", 400.f);
         addFloat("fInteriorHeadTrackMult", 0.5f);
-        // Oblivion keeps these greeting constants in its executable rather than
-        // exposing them as TES4 GMST records. Install the reviewed native values
-        // for the dialogue-approach bridge.
         addInt("iGreetDistanceMultiplier", 6);
         addFloat("fGreetDistanceReset", 2000.f);
-        // Shared OpenMW audio code expresses record attenuation in the same
-        // distance scale as TES3. Oblivion keeps these constants in the game
-        // executable instead of GMST records, so install the canonical values
-        // explicitly for native SOUN/SNDR and voice playback.
         addFloat("fAudioDefaultMinDistance", 5.f);
         addFloat("fAudioDefaultMaxDistance", 40.f);
         addFloat("fAudioVoiceDefaultMinDistance", 10.f);

@@ -145,9 +145,7 @@ namespace MWWorld
         if (gameWorld.mRetainedSimulation && !gameWorld.mRetainedSimulation->mDetached)
             throw std::logic_error("Outgoing World simulation is frozen before detachment");
         (void)MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(ESM4::AV::Health);
-        // Player6608A0 repeats the native sneaking predicate. Cached process
-        // F5 is the equipped-bow flag (658597..6585B1); recheck equipment after
-        // animation callbacks before entering automatic response selection.
+        // Animation callbacks may have changed the equipped bow.
         if (speaker.getClass().getCreatureStats(speaker).getStance(MWMechanics::CreatureStats::Stance_Sneak)
             && !gameWorld.isSwimming(speaker)) return;
         auto& inventory = speaker.getClass().getInventoryStore(speaker);
@@ -307,7 +305,6 @@ namespace MWWorld
                     if (duration > 0) outgoing = ESM4::RuntimeRetiringMeleeSequence{old.mCause,
                         std::string(old.mGroup), old.mAnimationTime, *old.mTiming, {duration, {}}};
                 }
-                // Original5F4E10/474530 enters state1 immediately if slot3 is empty.
                 incoming.validate();
                 return incoming;
             };
@@ -517,8 +514,7 @@ namespace MWWorld
             std::optional<MWMechanics::OblivionMeleeSlot1Source> mirror;
             if (player) mirror = sample(*first, state->mFirstPerson->mClock);
             const bool firstActive = player && gameWorld.isFirstPerson();
-            // Original5F4AE0 uses the active view's unsigned blend-frame byte,
-            // or the reviewed fAnimationDefaultBlend:General INI default .1.
+            // Read blend frames from the active view.
             const auto frames = firstActive ? mirror->mBlendFrames : body.mBlendFrames;
             const float duration = ESM4::meleeBlendDuration({}, frames);
             std::optional<ESM4::RuntimeRetiringMeleeSequence> bodyHeld, firstHeld;
@@ -599,7 +595,7 @@ namespace MWWorld
                 if (!weapon || weapon->mData.type > ESM4::WeaponType::Bow) return false;
                 groupInput.mWeaponType = static_cast<std::uint8_t>(weapon->mData.type);
             }
-            // Original5E57CA overrides only BlockIdle/BlockHit for a shield.
+            // A worn shield overrides only BlockIdle and BlockHit.
             if (const auto left = inventory.getSlot(InventoryStore::Slot_CarriedLeft);
                 kind == ESM4::MeleeReactionKind::BlockHit && left != inventory.end() && left->getType() == ESM::REC_ARMO)
                 groupInput.mShield = true;
@@ -629,8 +625,7 @@ namespace MWWorld
                         source.mTimelineBegin, source.mTimelineEnd, source.mCycle, source.mBlendFrames};
                     adopted->validate();
                 }
-                // Original474530 activates immediately when slot0 is empty;
-                // a steady source takes the ordinary NI crossfade instead.
+                // An empty slot allows immediate activation.
                 const float duration = adopted
                     ? ESM4::meleeBlendDuration(adopted->mBlendFrames, incoming.mBlendFrames) : 0.f;
                 ESM4::RuntimeMeleeReaction result{id, ESM4::MeleeReactionKind::Stagger, group};
@@ -779,9 +774,7 @@ namespace MWWorld
             const auto collection = entry->mGroups.size() == 1 ? ESM4::NativeSequenceCollection::Single
                 : ESM4::NativeSequenceCollection::Multiple;
             const auto count = static_cast<std::uint32_t>(entry->mGroups.size());
-            // Actual5E5690/470D20 samples the collection during preflight;
-            // 477B60/476260 samples it again for playback. The first index is
-            // discarded, but both draws follow this contact's armor-wear RNG.
+            // Preflight samples the collection and can consume a draw.
             const auto preflight = ESM4::selectNativeSequenceVariant(collection, count, 255, randomState);
             const auto playback = ESM4::selectNativeSequenceVariant(collection, count, 255, preflight.mNextState);
             const auto extraDraws = preflight.mDraws + playback.mDraws;
@@ -1258,10 +1251,7 @@ namespace MWWorld
                         }
                     }
                 const auto policy = ESM4::buildDiseaseTransferSettings(settings);
-                // Draw placement is deliberately after prepared armor wear in
-                // this fork. Native6171F0 runs before mitigation. Probability,
-                // ownership and once-only RNG publication are preserved; an
-                // identical original random sequence is not claimed.
+                // Resolve armor wear before consuming the next draw.
                 const auto state = preparedDeltas.mRandomTransition
                     ? preparedDeltas.mRandomTransition->mNextState : MWMechanics::combatService(gameWorld)->combatRandomState();
                 const auto draw = ESM4::combatRandomDraw(state);
@@ -1690,8 +1680,8 @@ namespace MWWorld
         {
             const auto& from = attacker.getRefData().getPosition();
             const auto& to = victim.getRefData().getPosition();
-            const float dx = static_cast<float>(double(from.pos[0]) - to.pos[0]);
-            const float dy = static_cast<float>(double(from.pos[1]) - to.pos[1]);
+            const float dx = from.pos[0] - to.pos[0];
+            const float dy = from.pos[1] - to.pos[1];
             staggerSelected = sidePowerDisarmed || ESM4::combatHitCone(to.rot[2], std::atan2(dx, dy), cone).mInside;
             if (staggerSelected && !MWWorld::Game::prepareStaggerReaction(gameWorld, id, victim, tail))
                 throw std::runtime_error("ordinary hit Stagger cannot bind its current native resources");
@@ -1717,7 +1707,7 @@ namespace MWWorld
                 const auto& from = attacker.getRefData().getPosition();
                 const auto& to = victim.getRefData().getPosition();
                 std::array<float, 3> delta;
-                for (std::size_t i = 0; i < delta.size(); ++i) delta[i] = static_cast<float>(double(to.pos[i]) - from.pos[i]);
+                for (std::size_t i = 0; i < delta.size(); ++i) delta[i] = to.pos[i] - from.pos[i];
                 tail.mKnockback = MWMechanics::OblivionKnockbackContact{delta, input.mPreArmorDamage,
                     base(victim, ESM4::AV::Fatigue), ESM4::buildKnockbackSettings(settings), physical};
             }
@@ -1741,8 +1731,6 @@ namespace MWWorld
                 const auto before = MWWorld::Game::getFriendHit(gameWorld, owner, key(attacker)).value();
                 if (ignored)
                 {
-                    // 5FE6F7 skips increment for IgnoreFriendlyHits with a
-                    // current C, then5FE76F requests a second Hit response.
                     dispatchHitSpeech();
                     if (!contextExists()) return std::nullopt;
                 }
@@ -1754,9 +1742,6 @@ namespace MWWorld
                     std::vector<ESM4::FriendHitEntry> entries(counters.entries().begin(), counters.entries().end());
                     found->second.swap(entries);
                 }
-                // The S4 stationary policy re-evaluates its single live enemy
-                // and reaction state each actor frame. Full624C90 replanning,
-                // multi-target scoring and aggression remain S7 policy work.
                 if (gameWorld.eventRecorder())
                     gameWorld.eventRecorder()->record("enemy-hit-notification", {{"actor", owner.serialize()},
                         {"attacker", key(attacker).serialize()}, {"action", id}, {"ignored", ignored},

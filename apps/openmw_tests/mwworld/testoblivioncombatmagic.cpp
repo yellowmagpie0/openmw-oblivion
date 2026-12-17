@@ -896,7 +896,7 @@ namespace
     {
         auto body = sub(ESM::fourCC("DATA"), bytes(1.f))
             + sub(ESM::fourCC("ENIT"), bytes(2) + bytes(0xffffff03u));
-        // Original037f7f: instant restoration precedes the three timed drains.
+        // Instant restoration precedes the three timed drains.
         for (const auto& effect : std::array{std::array{ESM::fourCC("REFA"), restoration, 0u, 10u},
                  std::array{ESM::fourCC("DRAT"), 5u, duration, 3u},
                  std::array{ESM::fourCC("DRAT"), 5u, duration, 1u},

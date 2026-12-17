@@ -232,7 +232,7 @@ namespace ESM4
         if (value < -0x1p63 || value >= 0x1p63)
             return 0;
         const auto integer = static_cast<std::int64_t>(value);
-        return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::uint64_t>(integer)));
+        return static_cast<std::int32_t>(integer);
     }
 
     std::optional<ActorBaseValueSet> prepareActorBaseValueFloatSet(
@@ -246,9 +246,7 @@ namespace ESM4
     {
         if (!std::isfinite(delta))
             throw std::invalid_argument("nonfinite native float base modifier");
-        // Form getter 51E790 leaves its int32 result exact in x87; ModAV
-        // 51E810 adds the float delta before its first float store. Casting
-        // current to float before this addition loses observable precision.
+        // Add the delta before narrowing so large integer values can cancel.
         return prepareActorBaseValueFloatSet(kind, actorValue, stored(double(current) + double(delta)), mode);
     }
 
@@ -366,7 +364,7 @@ namespace ESM4
                 break;
             case DynamicActorValue::Fatigue:
             {
-                // Original ADD instructions wrap before FILD and the float store.
+                // The adjustment wraps at the integer boundary.
                 const std::uint32_t sum = std::uint32_t(attributes[ESM4::AV::Strength])
                     + std::uint32_t(attributes[ESM4::AV::Willpower]) + std::uint32_t(attributes[ESM4::AV::Agility])
                     + std::uint32_t(attributes[ESM4::AV::Endurance]);

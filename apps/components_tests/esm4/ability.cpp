@@ -11,7 +11,6 @@
 TEST(ESM4AbilityInputs, ReconcilesAuthoredFieldsAgainstIndependentOriginalLoaderCases)
 {
     struct Case {std::uint32_t previous, authored, flags, data;};
-    // Captured original 41617B..416229 cases, not the production expression.
     const std::array<Case, 9> cases{{
         {0x00000000, 0xffffffff, 0x0fc03c00, 123},
         {0x00000002, 0xffffffff, 0x0fc03c02, 123},
@@ -351,7 +350,7 @@ TEST(ESM4AbilityInputs, DefaultParalysisAdmissionRejectsMalformedInputsWithoutTo
 
 TEST(ESM4AbilityInputs, DefaultParalysisKeepsZeroCasterPowerDistinctFromFullResistance)
 {
-    // Original Player self-cast dispatch08, PC24; target resistance is bypassed.
+    // Player self-casts bypass target resistance.
     static constexpr std::array<std::pair<std::uint32_t, std::uint32_t>, 5> cases{{
         {0x00000000u, 0x00000000u},
         {0x3f000000u, 0x40a00000u},
@@ -374,8 +373,6 @@ TEST(ESM4AbilityInputs, DefaultParalysisKeepsZeroCasterPowerDistinctFromFullResi
 
 TEST(ESM4AbilityInputs, WitbaneDrainsIntelligenceAndRetainsTheAppliedClampedMagnitude)
 {
-    // Pinned master Witbane EFIT: DRAT, magnitude5, self, duration0, AV1.
-    // Original6A86F0/6A88D0 cases are retained in creature-disease-work-01.
     const auto code = ESM::fourCC("DRAT");
     const auto definition = ESM4::compiledPassiveValueModifierDefinition(code);
     ASSERT_TRUE(definition);
@@ -399,7 +396,7 @@ TEST(ESM4AbilityInputs, WitbaneDrainsIntelligenceAndRetainsTheAppliedClampedMagn
 TEST(ESM4AbilityInputs, DiseaseTransferRetainsInclusiveNativeResistanceThreshold)
 {
     struct Case { int resistance; unsigned successfulPercentiles; };
-    // Original6171F0/5490C0 admits equality. At100 resistance, draw0 still passes.
+    // Equality passes, so even full resistance allows a draw of zero.
     for (const auto row : {Case{-50, 38}, Case{0, 26}, Case{50, 13}, Case{100, 1}, Case{150, 1}})
     {
         unsigned admitted = 0;

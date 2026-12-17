@@ -39,8 +39,7 @@ namespace MWMechanics
         if (!player)
             (void)service->getNonPlayerValue(
                 actor, ESM4::AV::Health); // Validate reference/base/owner identity before the constant branch.
-        // Original NPC5E5630 always returns one, including Creature. Player's
-        // god-mode branch delegates to it before reading skills/equipment.
+        // Only ordinary player casts incur armor and fatigue penalties.
         if (!player || world.getGodModeState())
             return 1.f;
 
@@ -57,7 +56,7 @@ namespace MWMechanics
         for (auto item = inventory.begin(); item != inventory.end(); ++item)
         {
             if (!inventory.isEquipped(*item) || item->getType() != ESM::REC_ARMO)
-                continue; // Original486790(slot,1) excludes clothing.
+                continue; // Clothing provides no armor.
             const auto id = MWWorld::OblivionProfileServices::nativeItemId(
                 world.getStore(), item->getCellRef().getRefId());
             const auto* form = id.getIf<ESM::FormId>();

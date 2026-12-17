@@ -29,21 +29,12 @@ namespace ESM4
         std::int32_t mModifier;
         bool mActorCreature;
     };
-    // Original 546260 numeric score, before the actor wrapper's [0,100] clamp.
-    // Caller resolves ownership/leveled bases, factions, process flags and
-    // per-target modifiers. Intermediate terms outside int32 remain unsupported;
-    // the final conversion retains the selected native CPU overflow behavior.
     std::int32_t dispositionScore(const DispositionInput& input, const DispositionSettings& settings,
         ActorValueConversionMode mode = ActorValueConversionMode::NonSse);
-    // Original 503A50 integer-to-float request and 5E2070 modifier update.
-    // An absent entry is distinct from an existing zero entry.
     std::int32_t modifyDispositionModifier(std::optional<std::int32_t> prior,
         std::int32_t currentDisposition, std::int32_t delta, ActorValueConversionMode mode);
     enum class DispositionArithmeticPrecision : std::uint8_t { Double, Extended };
-    // Original 5E2070 accepts a binary32 delta directly. The command's integer
-    // request conversion and per-frame result cache are separate. Select x87
-    // PC53/PC64 arithmetic independently of 9828C0's CPU conversion branch;
-    // very large finite deltas can distinguish both precision modes.
+    // Script commands convert their integer argument before applying the modifier.
     std::int32_t modifyDispositionModifierFloat(std::optional<std::int32_t> prior,
         std::int32_t currentDisposition, float delta, ActorValueConversionMode mode,
         DispositionArithmeticPrecision precision = DispositionArithmeticPrecision::Double);

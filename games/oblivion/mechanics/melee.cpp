@@ -127,7 +127,7 @@ namespace MWMechanics
         std::span<const ESM4::GameSetting* const> settings)
     {
         const float cone = ESM4::buildCombatHitConeAngle(settings); // Validates the winning inventory.
-        float slope = 48.f; // Original initializer9EA85F, storageB37330.
+        float slope = 48.f;
         for (const auto* setting : settings)
             if (Misc::StringUtils::ciEqual(setting->mEditorId, "fAICombatSlopeDifference"))
             {
@@ -201,8 +201,7 @@ namespace MWMechanics
         };
         const auto swimming = [&](const MWWorld::Ptr& ptr) {
             const auto* values = service->findActorValues(actorKey(ptr));
-            // Original +2C0 returns zero outside High process. This fork's
-            // admitted active collision actors are the High-process adapter.
+            // Only active actors expose swimming state.
             return values && values->mProcess == ESM4::ActorValueProcess::Active && world.isSwimming(ptr);
         };
         const auto sourceGeometry = oblivionMeleeBody(*sourceBody, scale(attacker), swimming(attacker));
@@ -238,9 +237,9 @@ namespace MWMechanics
                 const auto geometry = oblivionMeleeBody(*body, scale(target), swimming(target));
                 const auto& a = sourceGeometry.mPosition;
                 const auto& b = geometry.mPosition;
-                const float dx = static_cast<float>(double(b[0]) - a[0]);
-                const float dy = static_cast<float>(double(b[1]) - a[1]);
-                const float dz = static_cast<float>(double(b[2]) - a[2]);
+                const float dx = b[0] - a[0];
+                const float dy = b[1] - a[1];
+                const float dz = b[2] - a[2];
                 const float squared = static_cast<float>(double(dx) * dx + double(dy) * dy + double(dz) * dz);
                 const float rawDistance = static_cast<float>(std::sqrt(double(squared)));
                 candidate.mDistance = ESM4::meleeContactDistance(rawDistance, sourceGeometry,
@@ -410,14 +409,11 @@ namespace MWMechanics
         if (random.mNextState != draw.mNextState) return std::nullopt;
         auto candidate = deltas;
         candidate.mRandomTransition = random;
-        // Original5F4E10 returns before playback when Stagger owns action8,
-        // for both BlockHit and Counter. Selection still controls the tail.
+        // Stagger owns the action slot until it completes.
         candidate.mVictimCounterRequested = proc.mTriggered && !stagger;
         if (master && !proc.mTriggered)
         {
-            // Original600528 first queries Counter even at Master. Only its
-            // false branch reaches5FC2B0, whose target query precedes the
-            // separate disarm roll and whose source-drawn check follows it.
+            // Check Counter first even at Master rank.
             auto& targetInventory = attacker.getClass().getInventoryStore(attacker);
             const auto targetRight = targetInventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
             const bool targetHasWeapon = targetRight != targetInventory.end()
@@ -599,8 +595,7 @@ namespace MWMechanics
             const auto target = ESM4::runtimeReferenceKey(victim.getCellRef().getFormKey());
             const auto* sourceLife = combat->findActorLife(source);
             const auto* targetLife = combat->findActorLife(target);
-            // Original 5FE6F7 skips the friendly-hit escalation threshold for
-            // a scripted IgnoreFriendlyHits receiver with a current controller.
+            // Scripted receivers with IgnoreFriendlyHits can bypass escalation.
             const bool playerIntervened = attacker == world.getPlayerPtr()
                 && MWWorld::Game::hasCombatController(world, target).value_or(false)
                 && (victim.getType() != ESM::REC_NPC_4
@@ -647,8 +642,6 @@ namespace MWMechanics
             const float placed = attacker.getCellRef().getScale();
             osg::Vec3f scale(placed, placed, placed);
             attacker.getClass().adjustScale(attacker, scale, true);
-            // Original5FCC83..5FCCB0 uses reference/race scale times
-            // fCombatDistance, without weapon reach or a selected AI target.
             const float counterReach = ESM4::weaponMeleeReach(1.f, scale.z(), ESM4::buildMeleeReachSettings(settings));
             const auto contact = acquireOblivionMeleeContact(world, actionId, attacker, {}, counterReach);
             if (!contact) return std::nullopt;
@@ -801,9 +794,7 @@ namespace MWMechanics
         }
         if (result.mImmune)
         {
-            // Original5FF187..5FF1B7 exits before damage, wear, hit sounds,
-            // reactions and hit speech. Attack expenditure still belongs to
-            // the caller's once-only contact window, including power attacks.
+            // Reject the hit before applying damage, wear or sound.
             const bool notify = attacker == playerContact;
             auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
             if (notify && !windows) return std::nullopt;
@@ -831,9 +822,6 @@ namespace MWMechanics
         }
         if (weaponBlockSound)
         {
-            // Original6B00F6 computes the midpoint from native world positions.
-            // Independent position voices preserve two identical block layers;
-            // actor-bound playback replaces the first copy of the same SOUN.
             const auto& from = attacker.getRefData().getPosition();
             const auto& to = contact->getRefData().getPosition();
             std::array<float, 3> position;
@@ -852,13 +840,7 @@ namespace MWMechanics
                 || contact->getType() == ESM::REC_CREA4)
             && !result.mHitSounds)
         {
-            // Original5FFB05 re-reads the shield after blocking wear. With
-            // neither weapon-block nor shield sound,5FFB96..5FFD61 uses the
-            // general hit layers, including unarmed blocks and removed shields.
-            // Original5FFCE5 uses the armor selected by this contact's wear
-            // path;5FFD61 uses no material even if other armor is equipped.
-            // Model initialization projects Creature Actor byte104 as
-            // canonical0/1; the TESCreature base type is not this sound input.
+            // Blocking wear can break the shield, so look it up again.
             result.mHitSounds = ESM4::nativeMeleeHitSounds({soundWeaponType, hitArmorClass, -1, false, enchantedSound},
                 contact->getType() == ESM::REC_CREA4
                     ? std::optional<std::uint8_t>{contact->getRefData().getModelCollisionFlag() ? 1u : 0u}
@@ -884,8 +866,7 @@ namespace MWMechanics
             && (generalHitBlock || directionalPowerPair || (attacker != playerContact && attacker.getType() == ESM::REC_NPC_4
                     && *contact == playerContact)
                 || MWWorld::Game::supportsEnemyHitNotification(*nativeWorld, attacker, *contact));
-        // Original600528 blocked dispatch bypasses5FFF99's general-hit force,
-        // including its advanced unarmed zero-absorption route.
+        // Blocked hits bypass the ordinary hit reaction.
         if (!phased && !contact->isEmpty() && (contact->getType() == ESM::REC_NPC_4 || contact->getType() == ESM::REC_CREA4)
             && result.mBlockAbsorbedFraction == 0 && !requestsAttackerRecoil
             && oblivionKnockedState(world, *contact) == 0
@@ -899,7 +880,7 @@ namespace MWMechanics
                 const auto& to = contact->getRefData().getPosition();
                 std::array<float, 3> delta;
                 for (std::size_t i = 0; i < delta.size(); ++i)
-                    delta[i] = static_cast<float>(double(to.pos[i]) - from.pos[i]);
+                    delta[i] = to.pos[i] - from.pos[i];
                 const auto targetKey = contact->getCellRef().getFormKey();
                 deltas.mKnockback = OblivionKnockbackContact{delta, ESM4::combatBaseValue(preArmorDamage),
                     service->getNonPlayerBaseValue(targetKey, ESM4::AV::Fatigue, world.getStore()),
@@ -909,11 +890,7 @@ namespace MWMechanics
         const bool blockHit = blockAccepted && !contact->isEmpty()
             && (*contact == world.getPlayerPtr() || contact->getType() == ESM::REC_NPC_4
                 || contact->getType() == ESM::REC_CREA4);
-        // Original600528..60056A requests nonprojectile Recoil after a
-        // Counter miss even when earlier wear removed the incoming weapon.
-        // Resource discovery uses the projected empty Right slot in that case.
-        // Advanced unarmed weapon blocks also reach that dispatcher at zero
-        // absorption. Preparation keeps this decision separate from damage.
+        // A missed Counter can trigger recoil even if wear just broke the weapon.
         const bool attackerRecoil = blockHit && requestsAttackerRecoil
             && (attacker == world.getPlayerPtr() || attacker.getType() == ESM::REC_NPC_4
                 || attacker.getType() == ESM::REC_CREA4);
@@ -1062,8 +1039,7 @@ namespace MWMechanics
         };
         const auto key = player ? ESM::FormKey::dynamic("player", 1)
             : attacker.getCellRef().getFormKey();
-        // Original hand caller reads +284 integer AVs and the separate floored
-        // base Fatigue query. Armor/weapon float-query conversion differs.
+        // Unarmed damage uses integer stats and floored base Fatigue.
         const ESM4::HandToHandContactInput input{integer(ESM4::AV::HandToHand), integer(ESM4::AV::Luck), integer(0),
             player ? service->getPlayerValue(ESM4::AV::Fatigue) : service->getNonPlayerValue(attacker, ESM4::AV::Fatigue),
             player ? service->getPlayerBaseValue(ESM4::AV::Fatigue)
@@ -1174,10 +1150,7 @@ namespace MWMechanics
 
         bool creatureUsesDefaultWeaponHitSound(const MWWorld::ESMStore& store, const MWWorld::Ptr& actor)
         {
-            // Original51CEC0 follows CSCR until flag100 selects an own sound
-            // array. All installed master CREA groups lack Weapon9 entries.
-            // A custom group needs the original per-candidate RNG transition;
-            // retain an explicit unsupported boundary until that joins contact.
+            // Follow sound links until a creature provides its own sounds.
             constexpr std::uint32_t ownSounds = 0x100;
             const auto* record = actor.get<ESM4::Creature>()->mBase;
             std::set<ESM::FormKey> seen;
@@ -1275,8 +1248,6 @@ namespace MWMechanics
             const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
             const auto* values = service.findActorValues(key);
             if (!values) throw std::logic_error("native weapon break has no actor authority");
-            // Original5F39D3: only an active, weapon-out process requests an
-            // equipment consequence. Undrawn/low-process wear still commits.
             if (values->mProcess != ESM4::ActorValueProcess::Active
                 || actor.getClass().getCreatureStats(actor).getDrawState() != DrawState::Weapon)
                 return OblivionWeaponBreakDisposition::None;
@@ -1291,7 +1262,7 @@ namespace MWMechanics
             const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
             const auto* values = service.findActorValues(key);
             if (!values) throw std::logic_error("native shield break has no actor authority");
-            // Original5F3A10: active worn slot13, independent of weapon-out.
+            // Shield use depends on the worn slot even with a sheathed weapon.
             if (values->mProcess != ESM4::ActorValueProcess::Active)
                 return OblivionWeaponBreakDisposition::None;
             return player || (shield.mFlags & ESM4::Rec_Persistent)
@@ -1306,9 +1277,7 @@ namespace MWMechanics
             PreparedBlock result{remaining};
             if (bypassBlock || !oblivionBlockingPosture(world, victim) || oblivionParalyzed(world, victim))
                 return result;
-            // Original5FF7E6/5FF81D cache these before the facing gate.
-            // Read presence first: definitions and supported mitigation policy
-            // are needed only after facing accepts the contact.
+            // Cache equipment before checking facing.
             auto& inventory = victim.getClass().getInventoryStore(victim);
             MWWorld::Ptr item;
             bool hasShield = false;
@@ -1325,8 +1294,8 @@ namespace MWMechanics
             result.mBareHandBlock = item.isEmpty();
             const auto& from = attacker.getRefData().getPosition();
             const auto& to = victim.getRefData().getPosition();
-            const float dx = static_cast<float>(double(from.pos[0]) - to.pos[0]);
-            const float dy = static_cast<float>(double(from.pos[1]) - to.pos[1]);
+            const float dx = from.pos[0] - to.pos[0];
+            const float dy = from.pos[1] - to.pos[1];
             if (!ESM4::combatHitCone(to.rot[2], std::atan2(dx, dy),
                     ESM4::buildCombatHitConeAngle(settings)).mInside)
                 return result;
@@ -1374,9 +1343,7 @@ namespace MWMechanics
                     : double(ref.getCharge()) + ref.getChargeIntRemainder();
                 if (!std::isfinite(itemCondition) || itemCondition < 0)
                     throw std::invalid_argument("invalid native blocking item condition");
-                // A worn zero-condition item can still block. Native5F5C69
-                // calls its wear helper only below Journeyman; positive wear
-                // then reports the break, while zero wear leaves it equipped.
+                // A broken item can still block.
             }
             const float fatigue = player ? service.getPlayerValue(ESM4::AV::Fatigue) : service.getNonPlayerValue(victim, ESM4::AV::Fatigue);
             result.mAccepted = true;
@@ -1394,8 +1361,6 @@ namespace MWMechanics
             else if (ESM4::combatMastery(base(ESM4::AV::Block), ESM4::buildCombatMasterySettings(settings))
                 >= ESM4::CombatMastery::Journeyman)
             {
-                // Original5FFA21..5FFAFB selects the unarmed block pair at
-                // Journeyman Block, independently of the incoming weapon type.
                 result.mWeaponBlockSound = true;
                 const auto layers = ESM4::nativeMeleeBlockSounds(-1, -1);
                 result.mSounds = std::array<std::string_view, 3>{layers[0], layers[1], {}};
@@ -1431,8 +1396,7 @@ namespace MWMechanics
                             : weaponBreakDisposition(world, service, victim, *weapon);
                         if (change.mBreakDisposition == OblivionWeaponBreakDisposition::None)
                             return std::nullopt; // Undrawn broken-blocking-item state is not admitted here.
-                        // Original5FF914 re-reads the carried weapon after
-                        // blocking wear. Both unequip and drop leave it empty.
+                        // Blocking wear may have changed the carried weapon.
                         if (shield)
                             result.mSounds.reset(); // Final material is selected after projected shield removal.
                         else
@@ -1506,17 +1470,12 @@ namespace MWMechanics
                 return immune;
             }
         }
-        // Original5FF576 skips partial reduction when both weapon and
-        // projectile are null, including Creature natural contacts. Health
-        // and Fatigue stay unchanged; base HTH mastery (Creature Combat group)
-        // at Journeyman also bypasses the earlier full-immunity branch.
         const float multiplier = creature ? 1.f
             : contactPowerMultiplier(world, *service, attacker, ESM4::AV::HandToHand, kind, settings);
-        // Native5FF46C stores Health and Fatigue separately after the complete
-        // hand calculation, including knocked-state Fatigue suppression.
+        // Health and Fatigue damage are scaled separately.
         const auto sneak = contactSneakAttack(*nativeWorld, *service, attacker, victim, sneaking, -1, settings);
         incoming.mHealth = static_cast<float>(double(incoming.mHealth) * multiplier * sneak.mMultiplier);
-        incoming.mFatigue = static_cast<float>(double(incoming.mFatigue) * multiplier);
+        incoming.mFatigue *= multiplier;
         const auto armor = ESM4::mitigateArmor(incoming.mHealth, oblivionArmorRating(world, victim),
             ESM4::buildArmorRatingSettings(settings).mSkillMaximum, sneak.mBypassArmor);
         const auto block = prepareOrdinaryBlock(world, *service, attacker, victim, armor.mHealthDamage,
@@ -1528,9 +1487,7 @@ namespace MWMechanics
         const auto damage = ESM4::physicalContactDamage({incoming.mHealth, incoming.mFatigue}, block->mRemaining,
             normalizedDifficulty, ESM4::buildDifficultyDamageMultiplier(settings), role);
         PreparedArmorWear wear{block->mConditions, {}};
-        // Original5FF77A computes armor wear only when incoming hand Fatigue
-        // is nonpositive. Knocked victims suppress that Fatigue writer while
-        // retaining Health damage; they still enter the ordinary armor path.
+        // Knocked targets take no hand Fatigue damage, so armor wear still applies.
         if (incoming.mFatigue <= 0)
         {
             auto prepared = prepareOrdinaryArmorWear(world, *service, attacker, victim, incoming.mHealth,
@@ -1547,8 +1504,7 @@ namespace MWMechanics
             incoming.mHealth, std::move(wear.mConditions), wear.mRandom,
             block->mAccepted, block->mWeaponBlockSound, block->mSounds, wear.mHitArmorClass,
             block->mRequestsAttackerRecoil,
-            // Creature natural damage bypasses native5FF423; its later cached
-            // skill query is not established. 255 marks this field unavailable.
+            // Creature attacks use their own damage calculation.
             {block->mRemaining, damage.mFatigue, incoming.mHealth, block->mFraction,
                 creature ? unavailableSkill : static_cast<std::uint8_t>(ESM4::AV::HandToHand),
                 block->mRemaining > 0 || incoming.mFatigue > 0, block->mActiveBlock, block->mBareHandBlock, false}};
@@ -1571,8 +1527,7 @@ namespace MWMechanics
             std::span<const OblivionPhysicalConditionChange> prior, std::optional<float> adjustedWear)
         {
             PreparedArmorWear result{{prior.begin(), prior.end()}, {}};
-            // Original5FFBE3 bypasses NPC armor selection for Creature bases,
-            // including nonzero armor ratings supplied by their AV authority.
+            // Creature targets skip NPC armor selection.
             if (victim.getType() == ESM::REC_CREA4)
                 return result;
             if (absorbedFraction <= 0)
@@ -1592,7 +1547,7 @@ namespace MWMechanics
             for (auto item = inventory.begin(); item != inventory.end(); ++item)
             {
                 if (!inventory.isEquipped(*item) || item->getType() != ESM::REC_ARMO)
-                    continue; // Original486790(slot,1) excludes clothing.
+                    continue; // Clothing provides no armor.
                 // Original selection runs after blocking wear has already
                 // removed a broken shield. Inspect that projected inventory.
                 if (std::any_of(prior.begin(), prior.end(), [&](const auto& change) {
@@ -1634,9 +1589,7 @@ namespace MWMechanics
             result.mHitArmorClass = (candidate.mBase->mGeneralFlags & ESM4::Armor::TES4_HeavyArmor) ? 1 : 0;
             if (candidate.mBase->mArmorFlags & ESM4::Armor::TES4_Shield)
             {
-                // Original5FFC3D queries the attacker (EDI), after selection.
-                // The selected material and consumed draws still apply when
-                // its posture/mastery gate bypasses this second shield wear.
+                // Check the attacker after selecting the armor piece.
                 if (!oblivionBlockingPosture(world, attacker))
                     return result;
                 const auto block = attacker == world.getPlayerPtr()
@@ -1648,7 +1601,7 @@ namespace MWMechanics
                     return result;
             }
             if (player && world.getGodModeState())
-                return result; // Original65FF10 suppresses condition after selection has consumed its draws.
+                return result; // Selection still consumes its random draws.
             const auto& ref = candidate.mItem.getCellRef();
             const auto priorCondition = std::find_if(result.mConditions.begin(), result.mConditions.end(),
                 [&](const auto& change) { return change.mItem == candidate.mItem; });
@@ -1664,17 +1617,13 @@ namespace MWMechanics
                 ESM4::buildArmorWearMasterySettings(settings), ESM4::buildCombatMasterySettings(settings));
             if (!condition)
                 throw std::logic_error("admitted native armor wear did not prepare a condition");
-            // Original5F39C7 invalidates armor rating through60E260. Only
-            // slot13 enters the equipment consequence branch at5F3A10;
-            // ordinary body armor remains equipped when its condition is zero.
+            // A condition change invalidates the cached armor rating.
             auto change = priorCondition != result.mConditions.end() ? *priorCondition
                 : captureOblivionPhysicalConditionChange(victim, candidate.mItem, *condition);
             change.mCondition = *condition;
             if (*condition == 0 && (candidate.mBase->mArmorFlags & ESM4::Armor::TES4_Shield))
                 change.mBreakDisposition = shieldBreakDisposition(world, service, victim, *candidate.mBase);
-            // Preserve the original expected condition when two wear writes
-            // merge. Original5FF914 captured shield sound before this later
-            // break, so its material survives the equipment consequence.
+            // Keep the initial condition when multiple wear updates affect the same item.
             if (priorCondition != result.mConditions.end())
                 *priorCondition = std::move(change);
             else
@@ -1928,9 +1877,6 @@ namespace MWMechanics
         const auto enchantment = prepareWeaponEnchantment(world, *service, attacker, victim, item,
             *weapon, normalizedDifficulty, settings, MWWorld::scriptHost(*nativeWorld));
         if (!enchantment) return std::nullopt;
-        // Original5FF108 uses WEAP DATA bit0 (silver).5E46C0 returns true
-        // even after insufficient charge clears the selected ENCH effect:
-        // depletion suppresses magic damage, not the physical bypass.
         const auto resisted = ESM4::resistNormalWeapon(rawIncoming, resistance,
             (weapon->mData.flags & 1u) || !weapon->mEnchantment.isZeroOrUnset());
         if (resisted.mImmune)
@@ -2116,7 +2062,7 @@ namespace MWMechanics
         const float damage = ESM4::weaponDamage(
             { integer(ESM4::WeaponType::meleeSkill(weapon->mData.type)), integer(ESM4::AV::Luck), integer(0),
                 weapon->mData.damage, ratio, ESM4::combatFatigueRatio(current(ESM4::AV::Fatigue), baseFatigue),
-                // Original5FF4B4..5FF4F1 skips the power multiplier for CREA.
+                // Creature attacks skip the power multiplier.
                 attacker.getType() == ESM::REC_CREA4
                     ? 1.f
                     : contactPowerMultiplier(world, *service, attacker,

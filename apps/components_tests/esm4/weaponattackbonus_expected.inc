@@ -1,5 +1,3 @@
-// Full original484F80, PC007F, actual prepared float bits checked before485125.
-// Corpus SHA256 5368a311cd4653bd31a77fa14d96f4615966cb1142f42da0c4ad5a8a38bf487f.
 {0x0u, 0, 0x0u},
 {0x0u, -3, 0xc0400000u},
 {0x0u, 7, 0x40e00000u},

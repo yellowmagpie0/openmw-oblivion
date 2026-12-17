@@ -576,8 +576,7 @@ namespace MWWorld
         const ESM::FormKey& topic, const Ptr& actor, const Ptr& target, std::optional<int> serviceMenu) const
     {
         requireMutableRuntime();
-        // Original52F010 rejects a deleted topic before visiting its arrays.
-        // Deleted definitions are absent from the live typed store.
+        // Skip deleted topics before evaluating responses.
         if (!mStore.search<ESM4::Dialogue>(topic))
             return std::nullopt;
         const bool diagnose = mDiagnosedVoiceTopics.emplace(topic, keyFor(actor)).second;
@@ -915,8 +914,7 @@ namespace MWWorld
         MWBase::SoundManager* manager = MWBase::Environment::get().getSoundManager();
         const auto actorKey = keyFor(actor);
         const bool actorVoice = actor.getType() == ESM::REC_NPC_4 || actor.getType() == ESM::REC_CREA4;
-        // Actual6334D0 clears the current voice handle before INFO selection;
-        // it does not delete the independent ScriptSay response object.
+        // Stop the current voice before selecting the next response.
         manager->stopSay(actorVoice ? actor : Ptr{});
         const auto selected = selectNativeDialogueInfo(topic, actor, target);
         if (!selected) return;
@@ -930,8 +928,7 @@ namespace MWWorld
             if (actorVoice) manager->say(actor, path);
             else manager->say(path);
         }
-        // Original6167B7 attempts playback, ignores its float return and then
-        // invokes6B7C30. No automatic response queue survives that helper.
+        // Continue after playback even when no audio was available.
         dispatchDialogueResponseResult(*selected, actor);
         trace("automatic-speech topic=" + topic.serialize() + " info=" + selected->serialize()
             + " ref=" + actorKey.serialize() + " responses=1 voice="
@@ -2185,8 +2182,7 @@ namespace MWWorld
         if (!state.mRunning)
             state.mRunning = !definition || (definition->mData.flags & ESM4::Quest::Flag_AllowRepeatStages)
                 || !isOblivionQuestFinished(mWorld, *this, *definition, state);
-        // Native Quest+5C retains the highest reached stage, including while
-        // a result script synchronously assures an earlier prerequisite.
+        // Completing an earlier prerequisite must not roll back the current stage.
         state.mStage = std::max(state.mStage, stage);
         const auto insert = std::lower_bound(state.mCompletedStages.begin(), state.mCompletedStages.end(), stage);
         const bool completed = insert != state.mCompletedStages.end() && *insert == stage;
@@ -3199,8 +3195,7 @@ namespace MWWorld
         const auto messageBoxOwner = [&]() {
             const auto self = ESM4::runtimeReferenceKey(objectKey());
             if (self == ESM::FormKey::dynamic("player", 1)) return self;
-            // Original5072B0 uses a permanent reference's FormID, otherwise
-            // the executing script's FormID. Other pollers must not consume it.
+            // Permanent references use their FormID as the key.
             if (const auto* reference = mStore.search<ESM4::Reference>(self))
             {
                 if (!(reference->mFlags & 0x4000u)) return self;
@@ -4010,9 +4005,7 @@ namespace MWWorld
             trace("activate-default ref=" + key.serialize());
             return std::int64_t(0);
         }
-        // Original TrapUpdate (command 0x110c) returns success without work
-        // at 00977C50. Trap damage belongs to collision processing, not this
-        // legacy script call. In particular it must not replay contact damage.
+        // Trap damage is handled by collisions.
         if (name == "trapupdate")
             return std::int64_t(0);
         if (name == "pcb" || name == "purgecellbuffers")
@@ -4794,8 +4787,6 @@ namespace MWWorld
                     }
                     else
                         rotation[index] = static_cast<float>(ObScript::asNumber(argument(1)) * osg::PI / 180.0);
-                    // Native Rotate and SetAngle rebuild the reference matrix through
-                    // 4D7AF0, using the direct Z/Y/X order.
                     mWorld.rotateObject(ptr, rotation, MWBase::RotationFlag_none);
                 }
             }
@@ -5278,7 +5269,7 @@ namespace MWWorld
             const double argumentValue = ObScript::asNumber(argument(0));
             if (!std::isfinite(argumentValue))
                 throw ObScript::RuntimeError("OBSV115", "SetActorAlpha requires a finite opacity", name);
-            // Original 0050D680 clamps opacity before sending it to the actor's process.
+            // Clamp opacity before passing it to the actor.
             const double alpha = std::clamp(argumentValue, 0., 1.);
             const auto key = ESM4::runtimeReferenceKey(objectKey());
             const auto actor = key.isNull() ? mWorld.getPlayerPtr() : ptrFor(key);
@@ -5303,7 +5294,6 @@ namespace MWWorld
             if (base && (mStore.search<ESM4::Npc>(*base) || mStore.search<ESM4::Creature>(*base)))
                 if (auto* state = referenceState(key))
                 {
-                    // The original 0x506de0 stores the enable byte directly on the actor.
                     const bool enabled = ObScript::asInteger(argument(0)) != 0;
                     if (enabled)
                         state->mCustomState.erase(ActorAiDisabledKey);
@@ -5486,9 +5476,7 @@ namespace MWWorld
                             && actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4)
                         || !combat->findActorValues(key) || !combat->findActorLife(key))
                     {
-                        // StartCombat returns successfully if an actor has no
-                        // process (original 514700..514710). Xedilian calls it
-                        // before the swarm's own scripts enable the targets.
+                        // StartCombat succeeds even when the actor has no process.
                         if (start && combat && MWWorld::Game::getReferenceEnabled(mWorld, key, referenceQueryIndex()) == false)
                         {
                             const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, key);
@@ -5518,9 +5506,7 @@ namespace MWWorld
                     MWWorld::Game::executeStopCombatAlarmOnActor(mWorld, ptrFor(*actor));
                 else
                 {
-                    // The native command uses actor +334(true), whose Player
-                    // implementation is false. It does not use IsInCombat's
-                    // special Player-list query and is a no-op out of combat.
+                    // StopCombat ignores the player even when IsInCombat reports nearby enemies.
                     MWWorld::Game::executeStopCombat(mWorld, ptrFor(*actor));
                 }
                 trace(name + " actor=" + actor->serialize());
@@ -5762,15 +5748,13 @@ namespace MWWorld
             return double(mWorld.getTimeStamp().getHour());
         if (name == "getdayofweek")
         {
-            // Original5051D0 ->402C40 truncates GameDaysPassed and takes the
-            // unsigned low32 remainder. The world owns this integer counter.
+            // Truncate GameDaysPassed before extracting the day.
             return std::int64_t(static_cast<std::uint32_t>(
                 MWWorld::Game::globals(mWorld)[Globals::sDaysPassed].getInteger()) % daysPerWeek);
         }
         if (name == "addachievement")
         {
-            // The original PC command table dispatches to977C50: success,
-            // without extracting arguments or changing game/platform state.
+            // This command succeeds without reading its arguments.
             trace("addachievement pc-noop");
             return std::int64_t(0);
         }
@@ -5975,7 +5959,6 @@ namespace MWWorld
             auto* combat = MWMechanics::combatService(mWorld);
             if (!combat || !combat->playerInShiveringIsles().has_value() || arguments.size() != 1)
                 throw ObScript::RuntimeError("OBSV115", "SetPlayerInSEWorld requires native Player authority and an integer", name);
-            // Original 0050EA30 writes the argument's truth value to the Player realm byte.
             const bool inShiveringIsles = boundedCount(argument(0)) != 0;
             combat->setPlayerInShiveringIsles(mWorld.getPlayer(), inShiveringIsles,
                 resolveOblivionPlayerDynamicBaseSettings(mStore));
@@ -6325,9 +6308,7 @@ namespace MWWorld
             const auto topic = keyFromValue(argument(topicArg));
             const auto voiceType = keyFromValue(argument(voiceArg));
             const auto targetKey = name == "sayto" ? keyFromValue(argument(0)) : std::nullopt;
-            // Original5118D0 skips speech before INFO/condition/RNG queries
-            // without a speech process. An unmaterialized native actor cannot
-            // supply that process; do not turn its zero result into dialogue.
+            // Reject speech before evaluating conditions or consuming draws.
             const ESM::FormKey speakerKey = objectKey();
             if (speaker.isEmpty()
                 && (mStore.get<ESM4::ActorCharacter>().search(speakerKey)
@@ -6361,9 +6342,6 @@ namespace MWWorld
                     + " voice=missing");
                 return double(0);
             }
-            // ScriptSay/SayTo's loaded process calls response6B7C30 before
-            // testing audio availability. Missing files retain selection and
-            // its result/history effects (original62AD74..62ADF4).
             const auto* info = mStore.search<ESM4::DialogInfo>(*selectedInfo);
             if (info && !(info->mInfoFlags & ESM4::INFO_RunImmediately))
             {

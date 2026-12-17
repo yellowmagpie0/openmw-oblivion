@@ -167,8 +167,7 @@ namespace ESM4
             result.mParalysis = reaction.mParalysis;
             result.mPhysicalKnockdown = reaction.mConsumesDraw && reaction.mKnockdown
                 && (attack == MasteryAttack::Backward || attack == MasteryAttack::Arrow);
-            // Original6003A4..60040B applies physical force, then clears the
-            // damage flag before speech. Paralysis already clears that flag.
+            // Apply the force before clearing the pending hit.
             result.mDamageFlag = reaction.mKnockdown && !result.mPhysicalKnockdown;
         }
         return result;
