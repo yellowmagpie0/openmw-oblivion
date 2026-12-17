@@ -39,3 +39,9 @@ Resume at burd19 Report (`57ec7024b17407001d0c3fef6dc70196851cf819b340b4f45abf78
 Martin and Jauffre were both present in the Great Hall. Local admission.py omits the two historical setup MoveTo events from the replay directory’s verify-sancre-admission.py. Both replies, stages 5–20, marker reveal, one key and reload passed with div01 Loaded, Briefed, Admitted and log and div02 Loaded.
 
 Resume at div01 Admitted (`8eff1449197880b2795e0517ff8c69bab1b66bd6c49cdd4d95ef5540f0ea1402`). Travel west to Sancre Tor.
+
+## Sancre Tor entrance
+
+Walked the mountain road using the replay directory’s sancre-route.txt coordinates, stopping to fight at Capstone Cave. The standard verify_sancre_entry.py passed on div02 SancreApproach, SancreEntry and log and div03 Loaded. Discovery, stage 30, the level 100 lock opening and one scripted key removal persisted.
+
+Resume at div02 SancreEntry (`5c6c46bdc3bc6c26d347921e0c2025244359d346bb8d332507efc7f134320c25`). Free the four Blades.
