@@ -1,4 +1,5 @@
 #include "ability.hpp"
+#include "actorvalueids.hpp"
 
 #include "loadmgef.hpp"
 #include "loadspel.hpp"
@@ -89,36 +90,36 @@ namespace ESM4
         // Reviewed initializer arguments; editable facts/provenance are in
         // docs/oblivion/M15-PASSIVE-ABILITY-DEFAULTS.json.
         static constexpr std::array definitions{
-            std::pair{ESM::fourCC("CHML"), LoadedEffectSetting{0x100007a, 46}},
-            std::pair{ESM::fourCC("INVI"), LoadedEffectSetting{0x1000172, 47}},
-            std::pair{ESM::fourCC("WABR"), LoadedEffectSetting{0x1000172, 55}},
-            std::pair{ESM::fourCC("WKFI"), LoadedEffectSetting{0x100007f, 61}},
-            std::pair{ESM::fourCC("WKFR"), LoadedEffectSetting{0x100007f, 62}},
-            std::pair{ESM::fourCC("WKSH"), LoadedEffectSetting{0x100007f, 68}},
-            std::pair{ESM::fourCC("WKMA"), LoadedEffectSetting{0x100007f, 64}},
-            std::pair{ESM::fourCC("WKPO"), LoadedEffectSetting{0x100007f, 67}},
-            std::pair{ESM::fourCC("STMA"), LoadedEffectSetting{0x1000112, 57}},
-            std::pair{ESM::fourCC("SABS"), LoadedEffectSetting{0x1000072, 52}},
+            std::pair{ESM::fourCC("CHML"), LoadedEffectSetting{0x100007a, AV::Chameleon}},
+            std::pair{ESM::fourCC("INVI"), LoadedEffectSetting{0x1000172, AV::Invisibility}},
+            std::pair{ESM::fourCC("WABR"), LoadedEffectSetting{0x1000172, AV::WaterBreathing}},
+            std::pair{ESM::fourCC("WKFI"), LoadedEffectSetting{0x100007f, AV::ResistFire}},
+            std::pair{ESM::fourCC("WKFR"), LoadedEffectSetting{0x100007f, AV::ResistFrost}},
+            std::pair{ESM::fourCC("WKSH"), LoadedEffectSetting{0x100007f, AV::ResistShock}},
+            std::pair{ESM::fourCC("WKMA"), LoadedEffectSetting{0x100007f, AV::ResistMagic}},
+            std::pair{ESM::fourCC("WKPO"), LoadedEffectSetting{0x100007f, AV::ResistPoison}},
+            std::pair{ESM::fourCC("STMA"), LoadedEffectSetting{0x1000112, AV::StuntedMagicka}},
+            std::pair{ESM::fourCC("SABS"), LoadedEffectSetting{0x1000072, AV::SpellAbsorbChance}},
             std::pair{ESM::fourCC("FOSK"), LoadedEffectSetting{0x80072, 0}},
             std::pair{ESM::fourCC("FOAT"), LoadedEffectSetting{0x100072, 0}},
-            std::pair{ESM::fourCC("FTHR"), LoadedEffectSetting{0x1000076, 11}},
+            std::pair{ESM::fourCC("FTHR"), LoadedEffectSetting{0x1000076, AV::Encumbrance}},
             std::pair{ESM::fourCC("DRAT"), LoadedEffectSetting{0x100077, 0}},
-            std::pair{ESM::fourCC("DRHE"), LoadedEffectSetting{0x1000077, 8}},
-            std::pair{ESM::fourCC("FOHE"), LoadedEffectSetting{0x1000072, 8}},
-            std::pair{ESM::fourCC("FOSP"), LoadedEffectSetting{0x1000072, 9}},
-            std::pair{ESM::fourCC("FISH"), LoadedEffectSetting{0x100007a, 61}},
-            std::pair{ESM::fourCC("FRSH"), LoadedEffectSetting{0x100007a, 62}},
-            std::pair{ESM::fourCC("LISH"), LoadedEffectSetting{0x100007a, 68}},
-            std::pair{ESM::fourCC("RFLC"), LoadedEffectSetting{0x100007a, 53}},
-            std::pair{ESM::fourCC("REDG"), LoadedEffectSetting{0x100001a, 59}},
-            std::pair{ESM::fourCC("RSFI"), LoadedEffectSetting{0x100007a, 61}},
-            std::pair{ESM::fourCC("RSFR"), LoadedEffectSetting{0x100007a, 62}},
-            std::pair{ESM::fourCC("RSSH"), LoadedEffectSetting{0x100007a, 68}},
-            std::pair{ESM::fourCC("RSMA"), LoadedEffectSetting{0x100007a, 64}},
-            std::pair{ESM::fourCC("RSDI"), LoadedEffectSetting{0x100007a, 63}},
-            std::pair{ESM::fourCC("RSNW"), LoadedEffectSetting{0x100007a, 65}},
-            std::pair{ESM::fourCC("RSPO"), LoadedEffectSetting{0x100007a, 67}},
-            std::pair{ESM::fourCC("RSPA"), LoadedEffectSetting{0x100007a, 66}}
+            std::pair{ESM::fourCC("DRHE"), LoadedEffectSetting{0x1000077, AV::Health}},
+            std::pair{ESM::fourCC("FOHE"), LoadedEffectSetting{0x1000072, AV::Health}},
+            std::pair{ESM::fourCC("FOSP"), LoadedEffectSetting{0x1000072, AV::Magicka}},
+            std::pair{ESM::fourCC("FISH"), LoadedEffectSetting{0x100007a, AV::ResistFire}},
+            std::pair{ESM::fourCC("FRSH"), LoadedEffectSetting{0x100007a, AV::ResistFrost}},
+            std::pair{ESM::fourCC("LISH"), LoadedEffectSetting{0x100007a, AV::ResistShock}},
+            std::pair{ESM::fourCC("RFLC"), LoadedEffectSetting{0x100007a, AV::SpellReflectChance}},
+            std::pair{ESM::fourCC("REDG"), LoadedEffectSetting{0x100001a, AV::ReflectDamage}},
+            std::pair{ESM::fourCC("RSFI"), LoadedEffectSetting{0x100007a, AV::ResistFire}},
+            std::pair{ESM::fourCC("RSFR"), LoadedEffectSetting{0x100007a, AV::ResistFrost}},
+            std::pair{ESM::fourCC("RSSH"), LoadedEffectSetting{0x100007a, AV::ResistShock}},
+            std::pair{ESM::fourCC("RSMA"), LoadedEffectSetting{0x100007a, AV::ResistMagic}},
+            std::pair{ESM::fourCC("RSDI"), LoadedEffectSetting{0x100007a, AV::ResistDisease}},
+            std::pair{ESM::fourCC("RSNW"), LoadedEffectSetting{0x100007a, AV::ResistNormalWeapons}},
+            std::pair{ESM::fourCC("RSPO"), LoadedEffectSetting{0x100007a, AV::ResistPoison}},
+            std::pair{ESM::fourCC("RSPA"), LoadedEffectSetting{0x100007a, AV::ResistParalysis}}
         };
         for (const auto& [candidate, definition] : definitions)
             if (candidate == code)
@@ -273,7 +274,7 @@ namespace ESM4
     {
         if (actorValue >= 72 || !std::isfinite(delta))
             throw std::invalid_argument("invalid native value-modifier clamp input");
-        return actorValue <= 32 && actorValue != 10 && code != ESM::fourCC("ABHE") && delta <= 0.f;
+        return actorValue <= AV::Speechcraft && actorValue != AV::Fatigue && code != ESM::fourCC("ABHE") && delta <= 0.f;
     }
 
     float clampValueModifierDelta(std::uint32_t actorValue, std::uint32_t code,

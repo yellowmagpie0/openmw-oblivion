@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <components/resource/keyframemanager.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -173,12 +174,12 @@ namespace MWWorld
             winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_ENCH))
             return std::nullopt;
         const auto& effect = enchantment.mEffects.front();
-        if (effect.mId != ESM::fourCC("FIDG") || effect.mActorValue != 8 || effect.mRange
+        if (effect.mId != ESM::fourCC("FIDG") || effect.mActorValue != ESM4::AV::Health || effect.mRange
             || effect.mArea || effect.mDuration || !effect.mMagnitude || effect.mScriptEffect)
             return std::nullopt;
         const auto* definition = ingredientEffectDefinition(store, effect.mId);
-        if (!definition || !definition->mData || definition->mData->mAssociatedData != 8
-            || definition->mData->mResistanceActorValue != 61)
+        if (!definition || !definition->mData || definition->mData->mAssociatedData != ESM4::AV::Health
+            || definition->mData->mResistanceActorValue != ESM4::AV::ResistFire)
             return std::nullopt;
         return static_cast<float>(effect.mMagnitude);
     }
@@ -216,8 +217,8 @@ namespace MWWorld
         const auto currentValue = [&](std::uint8_t index) {
             return player ? combat.getPlayerValue(index) : combat.getNonPlayerValue(actor, index);
         };
-        const float damage = damageRate * duration * std::max(0.f, 1.f - currentValue(61) / 100.f)
-            * std::max(0.f, 1.f - currentValue(64) / 100.f);
+        const float damage = damageRate * duration * std::max(0.f, 1.f - currentValue(ESM4::AV::ResistFire) / 100.f)
+            * std::max(0.f, 1.f - currentValue(ESM4::AV::ResistMagic) / 100.f);
         if (!std::isfinite(damage))
             throw std::invalid_argument("nonfinite worn fire damage");
         if (damage <= 0)
@@ -306,8 +307,8 @@ namespace MWWorld
             if (!dead)
             {
                 damage = effect.mMagnitude * time
-                    * std::max(0.f, 1.f - MWMechanics::combatService(gameWorld)->getPlayerValue(61) / 100.f)
-                    * std::max(0.f, 1.f - MWMechanics::combatService(gameWorld)->getPlayerValue(64) / 100.f);
+                    * std::max(0.f, 1.f - MWMechanics::combatService(gameWorld)->getPlayerValue(ESM4::AV::ResistFire) / 100.f)
+                    * std::max(0.f, 1.f - MWMechanics::combatService(gameWorld)->getPlayerValue(ESM4::AV::ResistMagic) / 100.f);
                 if (!std::isfinite(damage)) throw std::invalid_argument("nonfinite environmental fire damage");
                 MWMechanics::combatService(gameWorld)->changePlayerHealth(*gameWorld.mPlayer, -damage, {}, player.getClass().isEssential(player),
                     recovery, playerBase, gameWorld.getGodModeState());
@@ -322,7 +323,7 @@ namespace MWWorld
                 gameWorld.mRuntime->mStorage->mReferenceEffects->forgetFire(source);
             Log(Debug::Verbose) << "TES4 environmental fire tick: source=" << source.serialize()
                 << " damage=" << (gameWorld.getGodModeState() ? 0.f : damage) << " elapsed=" << elapsed
-                << " health=" << MWMechanics::combatService(gameWorld)->getPlayerValue(8);
+                << " health=" << MWMechanics::combatService(gameWorld)->getPlayerValue(ESM4::AV::Health);
         }
     }
 
@@ -614,7 +615,7 @@ namespace MWWorld
     {
         auto* combat = MWMechanics::combatService(world);
         const auto* restore = resolveOblivionTouchRestoration(spell);
-        if (!combat || !restore || combat->getPlayerValue(9) < cost
+        if (!combat || !restore || combat->getPlayerValue(ESM4::AV::Magicka) < cost
             || (spell.mEffects.front().mScriptEffect && (!scriptHost(world)
                 || !scriptHost(world)->supportsStartEffect(spell.mEffects.front().mScriptEffect->mScript))))
             return false;
@@ -624,7 +625,7 @@ namespace MWWorld
             return false;
 
         const auto& store = world.getStore();
-        combat->changePlayerValue(world.getPlayer(), 9, ESM4::ActorValueModifier::Damage, -cost,
+        combat->changePlayerValue(world.getPlayer(), ESM4::AV::Magicka, ESM4::ActorValueModifier::Damage, -cost,
             resolveOblivionPlayerDynamicBaseSettings(store));
         if (contact->isEmpty() || !contact->getClass().isActor())
             return true;
@@ -673,10 +674,10 @@ namespace MWWorld
         {
             const auto* life = combat->findActorLife(key);
             if (!life || life->mPhase != ESM4::ActorLifePhase::Alive) return true;
-            const float resistance = combat->getNonPlayerValue(*contact, 64);
+            const float resistance = combat->getNonPlayerValue(*contact, ESM4::AV::ResistMagic);
             const float magnitude = damage->mMagnitude * std::max(0.f, 1.f - resistance / 100.f);
             if (magnitude <= 0) return true;
-            combat->changeNonPlayerValue(*contact, 9, ESM4::ActorValueModifier::Damage, -magnitude);
+            combat->changeNonPlayerValue(*contact, ESM4::AV::Magicka, ESM4::ActorValueModifier::Damage, -magnitude);
             MWWorld::Game::recordPlayerFactionOffense(world, key, ESM4::FactionFlag::PlayerAttack);
         }
         hitTarget = key;
@@ -706,20 +707,20 @@ namespace MWWorld
             const auto* values = MWMechanics::combatService(gameWorld)->findActorValues(target.getCellRef().getFormKey());
             const auto* life = MWMechanics::combatService(gameWorld)->findActorLife(target.getCellRef().getFormKey());
             if (!values || !life || life->mPhase != ESM4::ActorLifePhase::Alive) target = {};
-            else magnitude *= 1.f - std::clamp(ESM4::composeActorValue(values->mValues[64],
+            else magnitude *= 1.f - std::clamp(ESM4::composeActorValue(values->mValues[ESM4::AV::ResistMagic],
                 values->mOwner, values->mProcess), 0.f, 100.f) / 100.f;
         }
         const auto targetKey = target.isEmpty() ? ESM::FormKey{} : target.getCellRef().getFormKey();
-        const auto before = MWMechanics::combatService(gameWorld)->getPlayerValue(10);
-        const auto targetBefore = target.isEmpty() ? 0.f : MWMechanics::combatService(gameWorld)->getNonPlayerValue(target, 10);
+        const auto before = MWMechanics::combatService(gameWorld)->getPlayerValue(ESM4::AV::Fatigue);
+        const auto targetBefore = target.isEmpty() ? 0.f : MWMechanics::combatService(gameWorld)->getNonPlayerValue(target, ESM4::AV::Fatigue);
         hitTarget = target;
         if (!MWMechanics::combatService(gameWorld)->releasePlayerAbsorbFatiguePower(*gameWorld.mPlayer, target, spellKey, gameHours, magnitude,
                 resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore))) return false;
         Log(Debug::Info) << "M16 Star of the West released: spell=" << spellKey.serialize()
             << " target=" << targetKey.serialize() << " magnitude=" << (target.isEmpty() ? 0.f : magnitude)
-            << " caster_before=" << before << " caster_after=" << MWMechanics::combatService(gameWorld)->getPlayerValue(10)
+            << " caster_before=" << before << " caster_after=" << MWMechanics::combatService(gameWorld)->getPlayerValue(ESM4::AV::Fatigue)
             << " target_before=" << targetBefore << " target_after="
-            << (target.isEmpty() ? 0.f : MWMechanics::combatService(gameWorld)->getNonPlayerValue(target, 10))
+            << (target.isEmpty() ? 0.f : MWMechanics::combatService(gameWorld)->getNonPlayerValue(target, ESM4::AV::Fatigue))
             << " used_at=" << gameHours;
         return true;
     }
@@ -736,8 +737,8 @@ namespace MWWorld
         if (!cast || cast->mSpell != spellKey || cast->mReleased || !current
             || !spell || !supportsOblivionCaptivate(gameWorld.mStore, *spell)) return false;
         auto values = *current;
-        if (ESM4::composeActorValue(values.mValues[9], values.mOwner, values.mProcess) < cast->mCost) return false;
-        values.mValues[9] = ESM4::changeActorValueModifier(values.mValues[9], values.mOwner, 9,
+        if (ESM4::composeActorValue(values.mValues[ESM4::AV::Magicka], values.mOwner, values.mProcess) < cast->mCost) return false;
+        values.mValues[ESM4::AV::Magicka] = ESM4::changeActorValueModifier(values.mValues[ESM4::AV::Magicka], values.mOwner, ESM4::AV::Magicka,
             ESM4::ActorValueModifier::Damage, -cast->mCost);
 
         const auto contact = touchSpellContact(gameWorld, gameWorld.getPlayerPtr());
@@ -750,7 +751,7 @@ namespace MWWorld
         std::optional<std::vector<ESM4::RuntimeReferenceState>> references;
         if (life && life->mPhase == ESM4::ActorLifePhase::Alive && recipient)
         {
-            const float resistance = ESM4::composeActorValue(recipient->mValues[64], recipient->mOwner, recipient->mProcess);
+            const float resistance = ESM4::composeActorValue(recipient->mValues[ESM4::AV::ResistMagic], recipient->mOwner, recipient->mProcess);
             magnitude = spell->mEffects.front().mMagnitude * std::min(power, 1.f) * (1.f - std::clamp(resistance, 0.f, 100.f) / 100.f);
             if (magnitude > 0)
             {
@@ -810,7 +811,7 @@ namespace MWWorld
         const auto inputs = resolveOblivionCreatureCombatSpell(gameWorld.mStore, current->mBase, spell);
         const auto targetKey = MWWorld::Game::getCombatTarget(gameWorld, caster);
         if (!inputs || cast->mCost != inputs->mCost || !targetKey || targetKey->isNull()
-            || ESM4::composeActorValue(current->mValues[9], current->mOwner, current->mProcess) < cast->mCost)
+            || ESM4::composeActorValue(current->mValues[ESM4::AV::Magicka], current->mOwner, current->mProcess) < cast->mCost)
             return false;
         const auto target = *targetKey == ESM::FormKey::dynamic("player", 1)
             ? gameWorld.getPlayerPtr() : MWMechanics::packageService(gameWorld)->resolveReference(*targetKey);
@@ -824,7 +825,7 @@ namespace MWWorld
         if (direction.normalize() == 0) return false;
         auto projectile = makeSpellProjectile(gameWorld.mStore, actor, caster, spell, inputs->mDamage, 1.f, origin, direction);
         auto values = *current;
-        values.mValues[9] = ESM4::changeActorValueModifier(values.mValues[9], values.mOwner, 9,
+        values.mValues[ESM4::AV::Magicka] = ESM4::changeActorValueModifier(values.mValues[ESM4::AV::Magicka], values.mOwner, ESM4::AV::Magicka,
             ESM4::ActorValueModifier::Damage, -cast->mCost);
         gameWorld.ensureActiveSnapshot();
         auto& state = *activeSnapshot(gameWorld);
@@ -879,8 +880,8 @@ namespace MWWorld
 
                 const auto av = effect.mActorValue;
                 if ((effect.mId == ESM::fourCC("FOAT") && av < 8)
-                    || (effect.mId == ESM::fourCC("FOHE") && av == 8)
-                    || (effect.mId == ESM::fourCC("FOSP") && av == 9))
+                    || (effect.mId == ESM::fourCC("FOHE") && av == ESM4::AV::Health)
+                    || (effect.mId == ESM::fourCC("FOSP") && av == ESM4::AV::Magicka))
                 {
                     const bool attribute = av < 8;
                     if (data.mFlags != (attribute ? 0x00101c72u : 0x01001c72u)
@@ -903,9 +904,9 @@ namespace MWWorld
                     && ((effect.mId == ESM::fourCC("REAT") && av < 8
                             && data.mFlags == 0x00100870 && data.mAssociatedData == 0)
                         || (data.mFlags == 0x01000870 && data.mAssociatedData == av
-                            && ((effect.mId == ESM::fourCC("REHE") && av == 8)
-                                || (effect.mId == ESM::fourCC("RESP") && av == 9)
-                                || (effect.mId == ESM::fourCC("REFA") && av == 10)))))
+                            && ((effect.mId == ESM::fourCC("REHE") && av == ESM4::AV::Health)
+                                || (effect.mId == ESM::fourCC("RESP") && av == ESM4::AV::Magicka)
+                                || (effect.mId == ESM::fourCC("REFA") && av == ESM4::AV::Fatigue)))))
                 {
                     result.mRestoration[av] += static_cast<float>(effect.mMagnitude);
                     if (!result.mPresentation)
@@ -927,7 +928,7 @@ namespace MWWorld
             {
                 const auto* power = store.search<ESM4::Spell>(effect.mSpell);
                 if (power && resolveOblivionXeddefenEmbraceScript(*power)
-                    && effect.mActorValue == 8
+                    && effect.mActorValue == ESM4::AV::Health
                     && effect.mMagnitude == static_cast<float>(power->mEffects.front().mMagnitude)
                     && effect.mRemaining <= static_cast<float>(power->mEffects.front().mDuration))
                     continue;
@@ -1099,8 +1100,8 @@ namespace MWWorld
                 }
                 if (removedMagnitude > 0.f)
                 {
-                    values.mValues[47] = ESM4::changeActorValueModifier(
-                        values.mValues[47], values.mOwner, 47, ESM4::ActorValueModifier::Maximum, -removedMagnitude);
+                    values.mValues[ESM4::AV::Invisibility] = ESM4::changeActorValueModifier(
+                        values.mValues[ESM4::AV::Invisibility], values.mOwner, ESM4::AV::Invisibility, ESM4::ActorValueModifier::Maximum, -removedMagnitude);
                     MWMechanics::combatService(gameWorld)->publishNonPlayerValues(source, std::move(values));
                 }
                 Log(Debug::Info) << "TES4 scripted self Dispel: spell=" << spellKey.serialize()
@@ -1120,7 +1121,7 @@ namespace MWWorld
                 const auto resistanceScale = [&](std::uint8_t value) {
                     return std::max(0.f, 1.f - MWMechanics::combatService(gameWorld)->getNonPlayerValue(source, value) / 100.f);
                 };
-                const float scale = resistanceScale(61) * resistanceScale(64);
+                const float scale = resistanceScale(ESM4::AV::ResistFire) * resistanceScale(ESM4::AV::ResistMagic);
                 if (scale > 0.f)
                 {
                     gameWorld.ensureActiveSnapshot();
@@ -1203,10 +1204,10 @@ namespace MWWorld
             else use->mUsedAt = gameHours;
         }
         if (scroll && cast->mCost != 0) return false;
-        if (!scroll && ESM4::composeActorValue(values.mValues[9], values.mOwner, values.mProcess) < cast->mCost)
+        if (!scroll && ESM4::composeActorValue(values.mValues[ESM4::AV::Magicka], values.mOwner, values.mProcess) < cast->mCost)
             return false;
         if (!scroll)
-            values.mValues[9] = ESM4::changeActorValueModifier(values.mValues[9], values.mOwner, 9,
+            values.mValues[ESM4::AV::Magicka] = ESM4::changeActorValueModifier(values.mValues[ESM4::AV::Magicka], values.mOwner, ESM4::AV::Magicka,
                 ESM4::ActorValueModifier::Damage, -cast->mCost);
         osg::Vec3f position = actor.getRefData().getPosition().asVec3();
         position.z() += gameWorld.mPhysics->getRenderingHalfExtents(actor).z() * 1.5f;
@@ -1327,7 +1328,7 @@ namespace MWWorld
             if (caster.isEmpty() || caster == recipient || !caster.getClass().isActor()
                 || caster.getClass().getCreatureStats(caster).isDead())
                 return false;
-            const float chance = actorValue(recipient, 53);
+            const float chance = actorValue(recipient, ESM4::AV::SpellReflectChance);
             if (chance <= 0)
                 return false;
             const auto* spell = gameWorld.mStore.get<ESM4::Spell>().search(source);
@@ -1340,7 +1341,7 @@ namespace MWWorld
             return true;
         };
         const auto absorbs = [&](const Ptr& recipient, const ESM::FormKey& source) {
-            const float chance = actorValue(recipient, 52);
+            const float chance = actorValue(recipient, ESM4::AV::SpellAbsorbChance);
             if (chance <= 0)
                 return false;
             float magicka = 0.f;
@@ -1364,10 +1365,10 @@ namespace MWWorld
             if (magicka > 0.f)
             {
                 if (recipient == player)
-                    MWMechanics::combatService(gameWorld)->changePlayerValue(*gameWorld.mPlayer, 9, ESM4::ActorValueModifier::Damage, magicka,
+                    MWMechanics::combatService(gameWorld)->changePlayerValue(*gameWorld.mPlayer, ESM4::AV::Magicka, ESM4::ActorValueModifier::Damage, magicka,
                         resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore));
                 else
-                    MWMechanics::combatService(gameWorld)->changeNonPlayerValue(recipient, 9, ESM4::ActorValueModifier::Damage, magicka);
+                    MWMechanics::combatService(gameWorld)->changeNonPlayerValue(recipient, ESM4::AV::Magicka, ESM4::ActorValueModifier::Damage, magicka);
             }
             Log(Debug::Info) << "TES4 absorbed spell: spell=" << source.serialize()
                 << " recipient=" << actorKey(recipient).serialize() << " magicka=" << magicka;
@@ -1378,10 +1379,10 @@ namespace MWWorld
             const auto resistance = projectileDamageResistance(projectile.mEffectCode);
             if (resistance < 0)
                 throw std::logic_error("native projectile has no damage resistance rule");
-            const float elementScale = resistance == 64 ? 1.f
+            const float elementScale = resistance == ESM4::AV::ResistMagic ? 1.f
                 : std::max(0.f, 1.f - actorValue(recipient, static_cast<std::uint8_t>(resistance)) / 100.f);
             const float damage = projectile.mMagnitude * elementScale
-                * std::max(0.f, 1.f - actorValue(recipient, 64) / 100.f);
+                * std::max(0.f, 1.f - actorValue(recipient, ESM4::AV::ResistMagic) / 100.f);
             const bool recipientIsPlayer = recipient == player;
             const auto role = recipientIsPlayer ? ESM4::PlayerDamageRole::Victim
                 : attacker == player ? ESM4::PlayerDamageRole::Attacker : ESM4::PlayerDamageRole::Unaffected;
@@ -1590,7 +1591,7 @@ namespace MWWorld
                         // refresh the two timers independently for each caster and recipient.
                         const float rate = projectileDamage(flight, affected, attacker);
                         const auto& weakness = timedShock->mEffects.back();
-                        const float amount = weakness.mMagnitude * std::max(0.f, 1.f - actorValue(affected, 64) / 100.f);
+                        const float amount = weakness.mMagnitude * std::max(0.f, 1.f - actorValue(affected, ESM4::AV::ResistMagic) / 100.f);
                         if (amount <= 0)
                             continue;
                         auto* combat = MWMechanics::combatService(gameWorld);
@@ -1602,9 +1603,9 @@ namespace MWWorld
                         auto values = *current;
                         if (rate > 0)
                             MWMechanics::CombatDetail::applyTimedEnchantmentModifier(values,
-                                {flight.mSource, damageSource, 8, -rate, static_cast<float>(areaEffect->mDuration)});
+                                {flight.mSource, damageSource, ESM4::AV::Health, -rate, static_cast<float>(areaEffect->mDuration)});
                         MWMechanics::CombatDetail::applyTimedEnchantmentModifier(values,
-                            {flight.mSource, damageSource, 68, -amount, static_cast<float>(weakness.mDuration)});
+                            {flight.mSource, damageSource, static_cast<std::uint8_t>(weakness.mActorValue), -amount, static_cast<float>(weakness.mDuration)});
                         if (isPlayer)
                             combat->publishPlayerValues(*gameWorld.mPlayer, std::move(values),
                                 resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore));
@@ -1647,7 +1648,7 @@ namespace MWWorld
                             || reflects(recipient, caster, flight.mSource) || absorbs(recipient, flight.mSource))
                             continue;
                         const float effectiveness = ESM4::nativeEffectResistanceMultiplier(
-                            MWMechanics::combatService(gameWorld)->getNonPlayerValue(recipient, 64), 0);
+                            MWMechanics::combatService(gameWorld)->getNonPlayerValue(recipient, ESM4::AV::ResistMagic), 0);
                         // Authored magnitude 50 reaches level 12 at full effectiveness.
                         const float levelLimit = flight.mMagnitude * effectiveness * 0.25f;
                         if (recipient.getClass().getCreatureStats(recipient).getLevel() > levelLimit)
@@ -1703,7 +1704,7 @@ namespace MWWorld
                         if (dispel)
                         {
                             const float strength = cast.mMagnitude * ESM4::nativeEffectResistanceMultiplier(
-                                MWMechanics::combatService(gameWorld)->getNonPlayerValue(target, 64), 0);
+                                MWMechanics::combatService(gameWorld)->getNonPlayerValue(target, ESM4::AV::ResistMagic), 0);
                             std::erase_if(chameleon, [&](const auto& applied) {
                                 const auto* active = gameWorld.mStore.search<ESM4::Spell>(applied.mSpell);
                                 if (!active || !active->mData || strength <= 0 || active->mData->mCost > strength)
@@ -1728,8 +1729,8 @@ namespace MWWorld
                             }
                         }
                         if (delta)
-                            values.mValues[46] = ESM4::changeActorValueModifier(
-                                values.mValues[46], values.mOwner, 46, ESM4::ActorValueModifier::Maximum, delta);
+                            values.mValues[ESM4::AV::Chameleon] = ESM4::changeActorValueModifier(
+                                values.mValues[ESM4::AV::Chameleon], values.mOwner, ESM4::AV::Chameleon, ESM4::ActorValueModifier::Maximum, delta);
                         MWMechanics::combatService(gameWorld)->publishNonPlayerValues(target, std::move(values));
                         Log(Debug::Info) << "TES4 scripted utility impact: spell=" << cast.mSource.serialize()
                                          << " target=" << key.serialize() << " chameleon_delta=" << delta;
@@ -1784,13 +1785,13 @@ namespace MWWorld
                     const auto value = [&](std::uint8_t index) {
                         return MWMechanics::combatService(gameWorld)->getNonPlayerValue(target, index);
                     };
-                    if (value(52) != 0 || value(53) != 0)
+                    if (value(ESM4::AV::SpellAbsorbChance) != 0 || value(ESM4::AV::SpellReflectChance) != 0)
                     {
                         it = projectiles.erase(it);
                         throw std::runtime_error("native projectile absorption and reflection are not implemented");
                     }
                     const float scale = ESM4::difficultyDamage(
-                        flight.mMagnitude / fury->mShock.mMagnitude * std::max(0.f, 1.f - value(64) / 100.f),
+                        flight.mMagnitude / fury->mShock.mMagnitude * std::max(0.f, 1.f - value(ESM4::AV::ResistMagic) / 100.f),
                         MWMechanics::oblivionNormalizedDifficulty(Settings::game().mDifficulty),
                         ESM4::buildDifficultyDamageMultiplier(settings), ESM4::PlayerDamageRole::Attacker);
                     const auto resistanceScale = [&](std::uint8_t index) {
@@ -1798,7 +1799,7 @@ namespace MWWorld
                     };
                     const float frost = fury->mFrost.mMagnitude * resistanceScale(fury->mFrost.mResistanceActorValue);
                     const float shock = fury->mShock.mMagnitude * resistanceScale(fury->mShock.mResistanceActorValue);
-                    const float fireScale = resistanceScale(61);
+                    const float fireScale = resistanceScale(ESM4::AV::ResistFire);
                     const auto key = target.getCellRef().getFormKey();
                     auto adoption = MWMechanics::combatService(gameWorld)->guardLifeAdoption(target);
                     MWWorld::Game::adoptActorLife(gameWorld, target);
@@ -1843,8 +1844,8 @@ namespace MWWorld
                         gameWorld.feetToGameUnits(static_cast<float>(fireball->mArea)), target, caster);
                     it = projectiles.erase(it);
                     const auto hasUnsupportedProtection = [&](const Ptr& recipient) {
-                        return MWMechanics::combatService(gameWorld)->getNonPlayerValue(recipient, 52) != 0
-                            || MWMechanics::combatService(gameWorld)->getNonPlayerValue(recipient, 53) != 0;
+                        return MWMechanics::combatService(gameWorld)->getNonPlayerValue(recipient, ESM4::AV::SpellAbsorbChance) != 0
+                            || MWMechanics::combatService(gameWorld)->getNonPlayerValue(recipient, ESM4::AV::SpellReflectChance) != 0;
                     };
                     if (std::ranges::any_of(recipients, hasUnsupportedProtection))
                         throw std::runtime_error("native projectile absorption and reflection are not implemented");
@@ -1853,8 +1854,8 @@ namespace MWWorld
                     {
                         const auto key = recipient.getCellRef().getFormKey();
                         const float scale = ESM4::difficultyDamage(
-                            std::max(0.f, 1.f - MWMechanics::combatService(gameWorld)->getNonPlayerValue(recipient, 61) / 100.f)
-                                * std::max(0.f, 1.f - MWMechanics::combatService(gameWorld)->getNonPlayerValue(recipient, 64) / 100.f)
+                            std::max(0.f, 1.f - MWMechanics::combatService(gameWorld)->getNonPlayerValue(recipient, ESM4::AV::ResistFire) / 100.f)
+                                * std::max(0.f, 1.f - MWMechanics::combatService(gameWorld)->getNonPlayerValue(recipient, ESM4::AV::ResistMagic) / 100.f)
                                 * flight.mMagnitude / static_cast<float>(fireball->mMagnitude),
                             MWMechanics::oblivionNormalizedDifficulty(Settings::game().mDifficulty),
                             ESM4::buildDifficultyDamageMultiplier(settings), ESM4::PlayerDamageRole::Attacker);
@@ -1890,11 +1891,11 @@ namespace MWWorld
                     {
                         const bool isPlayer = recipient == player;
                         if (isPlayer && gameWorld.getGodModeState()) continue;
-                        const float resistance = isPlayer ? MWMechanics::combatService(gameWorld)->getPlayerValue(64)
-                            : MWMechanics::combatService(gameWorld)->getNonPlayerValue(recipient, 64);
+                        const float resistance = isPlayer ? MWMechanics::combatService(gameWorld)->getPlayerValue(ESM4::AV::ResistMagic)
+                            : MWMechanics::combatService(gameWorld)->getNonPlayerValue(recipient, ESM4::AV::ResistMagic);
                         const auto key = isPlayer ? ESM::FormKey::dynamic("player", 1) : recipient.getCellRef().getFormKey();
-                        const float resistFire = isPlayer ? MWMechanics::combatService(gameWorld)->getPlayerValue(61)
-                            : MWMechanics::combatService(gameWorld)->getNonPlayerValue(recipient, 61);
+                        const float resistFire = isPlayer ? MWMechanics::combatService(gameWorld)->getPlayerValue(ESM4::AV::ResistFire)
+                            : MWMechanics::combatService(gameWorld)->getNonPlayerValue(recipient, ESM4::AV::ResistFire);
                         const float scale = ESM4::difficultyDamage(std::max(0.f, 1.f - resistance / 100.f)
                                 * std::max(0.f, 1.f - resistFire / 100.f),
                             MWMechanics::oblivionNormalizedDifficulty(Settings::game().mDifficulty),
@@ -1941,14 +1942,14 @@ namespace MWWorld
                         const auto& affected = reflects(recipient, caster, projectile.mSource) ? caster : recipient;
                         const bool isPlayer = affected == player;
                         if (isPlayer && gameWorld.getGodModeState()) continue;
-                        const float resistance = actorValue(affected, 64);
+                        const float resistance = actorValue(affected, ESM4::AV::ResistMagic);
                         const float amount = projectile.mMagnitude * std::max(0.f, 1.f - resistance / 100.f);
                         if (amount <= 0) continue;
                         if (isPlayer)
-                            MWMechanics::combatService(gameWorld)->changePlayerValue(*gameWorld.mPlayer, 10, ESM4::ActorValueModifier::Damage,
+                            MWMechanics::combatService(gameWorld)->changePlayerValue(*gameWorld.mPlayer, ESM4::AV::Fatigue, ESM4::ActorValueModifier::Damage,
                                 -amount, playerSettings);
                         else
-                            MWMechanics::combatService(gameWorld)->changeNonPlayerValue(affected, 10, ESM4::ActorValueModifier::Damage, -amount);
+                            MWMechanics::combatService(gameWorld)->changeNonPlayerValue(affected, ESM4::AV::Fatigue, ESM4::ActorValueModifier::Damage, -amount);
                         Log(Debug::Info) << "TES4 staff fatigue impact: id=" << serial
                             << " player=" << isPlayer << " amount=" << amount;
                     }
@@ -1973,7 +1974,7 @@ namespace MWWorld
                     const auto value = [&](std::uint8_t av) { return actorValue(target, av); };
                     if (projectile.mEffectCode == ESM::fourCC("CHRM"))
                     {
-                        const float magnitude = projectile.mMagnitude * std::max(0.f, 1.f - value(64) / 100.f);
+                        const float magnitude = projectile.mMagnitude * std::max(0.f, 1.f - value(ESM4::AV::ResistMagic) / 100.f);
                         if (magnitude > 0)
                         {
                             if (projectile.mCaster != ESM::FormKey::dynamic("player", 1) || targetPlayer)
@@ -2009,7 +2010,7 @@ namespace MWWorld
                         {
                             if (const auto creatureSpell = resolveOblivionCreatureCombatSpell(
                                     gameWorld.mStore, casterValues->mBase, projectile.mSource))
-                                creatureFatigueDamage = creatureSpell->mFatigueDamage * std::max(0.f, 1.f - value(64) / 100.f);
+                                creatureFatigueDamage = creatureSpell->mFatigueDamage * std::max(0.f, 1.f - value(ESM4::AV::ResistMagic) / 100.f);
                         }
                     }
                 }
@@ -2022,11 +2023,11 @@ namespace MWWorld
                 if (creatureFatigueDamage > 0)
                 {
                     if (target == player)
-                        MWMechanics::combatService(gameWorld)->changePlayerValue(*gameWorld.mPlayer, 10, ESM4::ActorValueModifier::Damage,
+                        MWMechanics::combatService(gameWorld)->changePlayerValue(*gameWorld.mPlayer, ESM4::AV::Fatigue, ESM4::ActorValueModifier::Damage,
                             -creatureFatigueDamage, resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore));
                     else
                         MWMechanics::combatService(gameWorld)->changeNonPlayerValue(
-                            target, 10, ESM4::ActorValueModifier::Damage, -creatureFatigueDamage);
+                            target, ESM4::AV::Fatigue, ESM4::ActorValueModifier::Damage, -creatureFatigueDamage);
                     Log(Debug::Info) << "TES4 creature spell fatigue: id=" << serial
                                      << " amount=" << creatureFatigueDamage;
                 }
@@ -2049,9 +2050,9 @@ namespace MWWorld
         // Every impact owner is consumed before progression or observers can
         // save. Loading a pending flight can award once; a completed hit cannot.
         for (std::size_t i = 0; i < destructionUses; ++i)
-            MWWorld::Game::usePlayerSkill(gameWorld, 22, 1);
+            MWWorld::Game::usePlayerSkill(gameWorld, ESM4::AV::Destruction, 1);
         for (std::size_t i = 0; i < alterationUses; ++i)
-            MWWorld::Game::usePlayerSkill(gameWorld, 20, 1);
+            MWWorld::Game::usePlayerSkill(gameWorld, ESM4::AV::Alteration, 1);
         Oblivion::syncMagic(*gameWorld.mProjectileManager, projectiles);
     }
 

@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 #include <games/oblivion/rules/ingredientuse.hpp>
 
@@ -75,21 +76,34 @@ namespace ESM4
         for (const auto& effect : mEffects)
             if (!indices.insert(effect.mEffectIndex).second
                 || !compiledPassiveValueModifierDefinition(effect.mCode)
-                || effect.mActorValue >= 72 || !std::isfinite(effect.mStoredMagnitude)
+                || effect.mActorValue >= AV::Count || !std::isfinite(effect.mStoredMagnitude)
                 || (effect.mInitialMagnitude && !std::isfinite(*effect.mInitialMagnitude)))
                 throw std::runtime_error("Invalid TES4 passive value-modifier ownership");
     }
 
     void RuntimeMeleeEnchantmentModifier::validate() const
     {
+        const auto validDelta = [&] {
+            switch (mActorValue)
+            {
+                case AV::Health:
+                case AV::ResistMagic:
+                case AV::ResistShock:
+                    return mDelta < 0;
+                case AV::Acrobatics:
+                case AV::Speechcraft:
+                    return mDelta != 0;
+                case AV::Silence:
+                case TurnUndead:
+                    return mDelta == 1;
+                default:
+                    return false;
+            }
+        };
         if (!mEnchantment.isContent() || mOtherActor.isNull()
             || ESM::FormKey::deserialize(mEnchantment.serialize()) != mEnchantment
             || ESM::FormKey::deserialize(mOtherActor.serialize()) != mOtherActor
-            || !std::isfinite(mDelta) || mDelta == 0
-            || (mActorValue != 8 && mActorValue != 26 && mActorValue != 32 && mActorValue != 49
-                && mActorValue != 64 && mActorValue != 68 && mActorValue != TurnUndead)
-            || ((isDamageOverTime() || mActorValue == 64 || mActorValue == 68) && mDelta >= 0)
-            || ((mActorValue == 49 || mActorValue == TurnUndead) && mDelta != 1)
+            || !std::isfinite(mDelta) || !validDelta()
             || !std::isfinite(mRemaining) || mRemaining <= 0)
             throw std::runtime_error("Invalid TES4 timed melee enchantment modifier");
     }
@@ -106,7 +120,7 @@ namespace ESM4
                     throw std::runtime_error("Invalid or duplicate TES4 leveled contact spell");
         }
         if (mReputation && (mOwner != ActorValueOwner::Player
-                || mValues[38].mBase != 0 || mValues[39].mBase != 0))
+                || mValues[AV::Fame].mBase != 0 || mValues[AV::Infamy].mBase != 0))
             throw std::runtime_error("Player reputation has foreign ownership or duplicate AV38/39 base authority");
         if (mBounty)
         {
@@ -115,7 +129,7 @@ namespace ESM4
                 throw std::runtime_error("Invalid TES4 crime gold storage");
             if (mOwner != ActorValueOwner::Player && (mPlayerInShiveringIsles || mBounty->mShiveringIsles != 0))
                 throw std::runtime_error("Nonplayer crime gold cannot own alternate Player storage");
-            if (mValues[37].mBase != 0)
+            if (mValues[AV::Bounty].mBase != 0)
                 throw std::runtime_error("Crime gold has duplicate scalar AV37 base authority");
         }
         else if (mPlayerInShiveringIsles)
@@ -129,7 +143,7 @@ namespace ESM4
         if (mPlayerFormValues && mOwner != ActorValueOwner::Player)
             throw std::runtime_error("TES4 player form values require player ownership");
         if (mNonPlayerFormHealth && (mOwner != ActorValueOwner::NonPlayer
-            || mValues[8].mBase != static_cast<float>(*mNonPlayerFormHealth)))
+            || mValues[AV::Health].mBase != static_cast<float>(*mNonPlayerFormHealth)))
             throw std::runtime_error("TES4 nonplayer form Health conflicts with owner or resolved float base");
         if (mPassiveAbilities)
         {
@@ -151,7 +165,7 @@ namespace ESM4
             if (!effect.mIngredient.isContent()
                 || ESM::FormKey::deserialize(effect.mIngredient.serialize()) != effect.mIngredient)
                 throw std::runtime_error("Invalid TES4 consumed ingredient identity");
-            if (effect.mActorValue == 8)
+            if (effect.mActorValue == AV::Health)
             {
                 if (effect.mMagnitude > 0)
                     advanceIngredientHealthRestoration(effect.mElapsed, 0.f, {effect.mMagnitude, effect.mDuration});
@@ -159,7 +173,7 @@ namespace ESM4
                     || !std::isfinite(effect.mElapsed) || effect.mElapsed < 0 || effect.mElapsed >= 1.f)
                     throw std::runtime_error("Invalid TES4 ingredient Health drain");
             }
-            else if (effect.mActorValue == 10 || (effect.mActorValue == 5
+            else if (effect.mActorValue == AV::Fatigue || (effect.mActorValue == AV::Endurance
                 && effect.mMagnitude == 5.f && effect.mDuration == 1.f))
                 advanceIngredientFatigue(effect.mElapsed, 0.f, {effect.mMagnitude, effect.mDuration});
             else throw std::runtime_error("Unsupported TES4 ingredient actor value");
@@ -199,7 +213,7 @@ namespace ESM4
         for (const auto& effect : mFortifyEffects)
         {
             if (mOwner != ActorValueOwner::Player
-                && effect.mActorValue != 8)
+                && effect.mActorValue != AV::Health)
                 throw std::runtime_error("Invalid TES4 Fortify effect ownership");
             if (!effect.mSpell.isContent() || effect.mActorValue > 9
                 || !fortifyEffects.emplace(effect.mSpell, effect.mActorValue).second
@@ -270,14 +284,14 @@ namespace ESM4
                 composeActorValue(value, mOwner, mProcess);
             if (mBounty && mOwner == ActorValueOwner::Player)
             {
-                auto current = mValues[37];
+                auto current = mValues[AV::Bounty];
                 current.mBase = mBounty->mNormal;
                 composeActorValue(current, mOwner, mProcess);
             }
             if (mReputation)
             {
-                composePlayerReferenceCounter(mReputation->mFame, mValues[38].mModifiers);
-                composePlayerReferenceCounter(mReputation->mInfamy, mValues[39].mModifiers);
+                composePlayerReferenceCounter(mReputation->mFame, mValues[AV::Fame].mModifiers);
+                composePlayerReferenceCounter(mReputation->mInfamy, mValues[AV::Infamy].mModifiers);
             }
         }
         catch (const std::invalid_argument& error)
@@ -290,7 +304,7 @@ namespace ESM4
     {
         if (mBase.isNull()
             || (mValues.empty() && !mEssential && !mFactions && !mFullName && !mLevel && !mCombatStyle && !mClass)
-            || mValues.size() > 72 || (mCombatStyle && !mCombatStyle->isNull() && !mCombatStyle->isContent())
+            || mValues.size() > AV::Count || (mCombatStyle && !mCombatStyle->isNull() && !mCombatStyle->isContent())
             || (mClass && (mKind != ActorBaseKind::Npc || !mBase.isContent() || !mClass->isContent()))
             || (mKind != ActorBaseKind::Npc && mKind != ActorBaseKind::Creature))
             throw std::runtime_error("Invalid TES4 native actor base override");
@@ -1252,11 +1266,11 @@ namespace ESM4
                 throw std::runtime_error("TES4 scroll Chameleon requires schema93");
             if (mVersion < 102)
                 for (const auto& effect : actor.mIngredientRestoration)
-                    if (effect.mActorValue == 5)
+                    if (effect.mActorValue == AV::Endurance)
                         throw std::runtime_error("TES4 ingredient Endurance restoration requires schema102");
             if (mVersion < 100)
                 for (const auto& effect : actor.mIngredientRestoration)
-                    if (effect.mActorValue != 10)
+                    if (effect.mActorValue != AV::Fatigue)
                         throw std::runtime_error("TES4 ingredient Health drain requires schema100");
             if (mVersion < 98)
                 for (const auto& effect : actor.mIngredientRestoration)

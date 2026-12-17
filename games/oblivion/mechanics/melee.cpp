@@ -1,9 +1,11 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "../scripts/oblivionscriptmanager.hpp"
 #include "oblivionai.hpp"
 #include <games/oblivion/world/oblivionroles.hpp>
 #include "oblivionmelee.hpp"
+#include "spellrules.hpp"
 
 #include "oblivioncombat.hpp"
 #include <games/oblivion/mechanics/oblivionai.hpp>
@@ -180,7 +182,7 @@ namespace MWMechanics
         if (!life || life->mPhase != ESM4::ActorLifePhase::Alive)
             return std::nullopt;
         if (attacker != player)
-            (void)service->getNonPlayerValue(attacker, 8); // Validate actual base/Ptr binding.
+            (void)service->getNonPlayerValue(attacker, ESM4::AV::Health); // Validate actual base/Ptr binding.
         const auto* physics = dynamic_cast<const MWPhysics::PhysicsSystem*>(world.getRayCasting());
         const auto* sourceBody = physics ? physics->getActor(attacker) : nullptr;
         if (!sourceBody || !attacker.isInCell() || !attacker.getRefData().isEnabled())
@@ -315,7 +317,7 @@ namespace MWMechanics
             && (left->get<ESM::Armor>()->mBase->mData.mType == ESM::Armor::Shield);
         const auto base = [&](std::uint8_t av) { return attacker == player ? service->getPlayerBaseValue(av)
             : service->getNonPlayerBaseValue(source, av, world.getStore()); };
-        const ESM4::BlockMasteryInput mastery{base(15), base(17), hasWeapon, hasShield};
+        const ESM4::BlockMasteryInput mastery{base(ESM4::AV::Block), base(ESM4::AV::HandToHand), hasWeapon, hasShield};
         auto& targetInventory = victim.getClass().getInventoryStore(victim);
         const auto targetRight = targetInventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
         const bool targetHasWeapon = targetRight != targetInventory.end() && targetRight->getType() == ESM::REC_WEAP;
@@ -379,7 +381,7 @@ namespace MWMechanics
         const auto key = defender == player ? ESM::FormKey::dynamic("player", 1) : defender.getCellRef().getFormKey();
         const auto base = [&](std::uint8_t av) { return defender == player ? service->getPlayerBaseValue(av)
             : service->getNonPlayerBaseValue(key, av, world.getStore()); };
-        const ESM4::BlockMasteryInput input{base(15), base(17), hasWeapon, hasShield};
+        const ESM4::BlockMasteryInput input{base(ESM4::AV::Block), base(ESM4::AV::HandToHand), hasWeapon, hasShield};
         const auto mastery = ESM4::buildCombatMasterySettings(settings);
         const bool master = hasWeapon || hasShield
             ? hasShield && ESM4::combatMastery(input.mBlock, mastery) >= ESM4::CombatMastery::Master
@@ -471,8 +473,8 @@ namespace MWMechanics
                 settings.push_back(world.getStore().get<ESM4::GameSetting>().search(setting.mId));
         const auto mastery = ESM4::buildCombatMasterySettings(settings);
         const auto victimKey = victim == player ? ESM::FormKey::dynamic("player", 1) : victim.getCellRef().getFormKey();
-        const auto hand = victim == player ? service->getPlayerBaseValue(17)
-            : service->getNonPlayerBaseValue(victimKey, 17, world.getStore());
+        const auto hand = victim == player ? service->getPlayerBaseValue(ESM4::AV::HandToHand)
+            : service->getNonPlayerBaseValue(victimKey, ESM4::AV::HandToHand, world.getStore());
         if (raw.mBlockAbsorbedFraction > 0
             || (raw.mBareHandBlock && ESM4::combatMastery(hand, mastery) >= ESM4::CombatMastery::Journeyman)) return false;
         auto& inventory = victim.getClass().getInventoryStore(victim);
@@ -556,7 +558,7 @@ namespace MWMechanics
                 if (sourceLife && targetLife && sourceLife->mPhase == ESM4::ActorLifePhase::Alive
                     && targetLife->mPhase == ESM4::ActorLifePhase::Alive
                     && !MWWorld::Game::hasCombatController(world, target).value_or(false)
-                    && combat->getNonPlayerIntegerValue(victim, 34) > 0)
+                    && combat->getNonPlayerIntegerValue(victim, ESM4::AV::Confidence) > 0)
                 {
                     // An idle defender needs a controller before OnHit so an
                     // authored StopCombat or redirect can override provocation.
@@ -601,7 +603,7 @@ namespace MWMechanics
                 || !(MWWorld::Game::isCombatTarget(world, source, target).value_or(false)
                     || playerIntervened)
                 || MWWorld::Game::isCombatTarget(world, target, source).value_or(false)
-                || combat->getNonPlayerIntegerValue(victim, 34) <= 0) // Confidence: do not force a coward to fight.
+                || combat->getNonPlayerIntegerValue(victim, ESM4::AV::Confidence) <= 0) // Confidence: do not force a coward to fight.
                 return;
             if (MWWorld::Game::executeStartCombat(world, victim, attacker)
                 && MWWorld::Game::isCombatTarget(world, target, source).value_or(false))
@@ -893,7 +895,7 @@ namespace MWMechanics
                     delta[i] = static_cast<float>(double(to.pos[i]) - from.pos[i]);
                 const auto targetKey = contact->getCellRef().getFormKey();
                 deltas.mKnockback = OblivionKnockbackContact{delta, ESM4::combatBaseValue(preArmorDamage),
-                    service->getNonPlayerBaseValue(targetKey, 10, world.getStore()),
+                    service->getNonPlayerBaseValue(targetKey, ESM4::AV::Fatigue, world.getStore()),
                     ESM4::buildKnockbackSettings(settings), ESM4::buildPhysicalCombatSettings(settings)};
             }
         }
@@ -1011,9 +1013,9 @@ namespace MWMechanics
         if (!player && actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4)
             throw std::invalid_argument("native paralysis query requires a native actor");
         if (player)
-            service->getPlayerValue(8);
+            service->getPlayerValue(ESM4::AV::Health);
         else
-            service->getNonPlayerValue(actor, 8);
+            service->getNonPlayerValue(actor, ESM4::AV::Health);
         return service->getProcessParalysis(player ? ESM::FormKey::dynamic("player", 1)
             : actor.getCellRef().getFormKey()) != 0;
     }
@@ -1031,9 +1033,9 @@ namespace MWMechanics
         // Resolve and validate the actual actor/base binding without importing
         // a shared animation flag or modifying its actor-value projection.
         if (player)
-            service->getPlayerValue(8);
+            service->getPlayerValue(ESM4::AV::Health);
         else
-            service->getNonPlayerValue(actor, 8);
+            service->getNonPlayerValue(actor, ESM4::AV::Health);
         return service->getProcessKnockedState(player ? ESM::FormKey::dynamic("player", 1)
             : actor.getCellRef().getFormKey());
     }
@@ -1057,10 +1059,10 @@ namespace MWMechanics
             : attacker.getCellRef().getFormKey();
         // Original hand caller reads +284 integer AVs and the separate floored
         // base Fatigue query. Armor/weapon float-query conversion differs.
-        const ESM4::HandToHandContactInput input{integer(17), integer(7), integer(0),
-            player ? service->getPlayerValue(10) : service->getNonPlayerValue(attacker, 10),
-            player ? service->getPlayerBaseValue(10)
-                : service->getNonPlayerBaseValue(key, 10, world.getStore()),
+        const ESM4::HandToHandContactInput input{integer(ESM4::AV::HandToHand), integer(ESM4::AV::Luck), integer(0),
+            player ? service->getPlayerValue(ESM4::AV::Fatigue) : service->getNonPlayerValue(attacker, ESM4::AV::Fatigue),
+            player ? service->getPlayerBaseValue(ESM4::AV::Fatigue)
+                : service->getNonPlayerBaseValue(key, ESM4::AV::Fatigue, world.getStore()),
             oblivionKnockedState(world, victim)};
         std::vector<const ESM4::GameSetting*> settings;
         std::set<ESM::FormId> seen;
@@ -1082,7 +1084,7 @@ namespace MWMechanics
         // Resolve the actual binding before reading form inputs. The native
         // TESCreature damage getter recalculates PCLevelOffset scaling on each
         // query; the construction-time shared damage projection is insufficient.
-        const float current = service->getNonPlayerValue(attacker, 10);
+        const float current = service->getNonPlayerValue(attacker, ESM4::AV::Fatigue);
         const auto key = attacker.getCellRef().getFormKey();
         const auto& values = *service->findActorValues(key);
         const auto* record = world.getStore().search<ESM4::Creature>(values.mBase);
@@ -1110,7 +1112,7 @@ namespace MWMechanics
             if (seen.insert(setting.mId).second)
                 settings.push_back(world.getStore().get<ESM4::GameSetting>().search(setting.mId));
         const float ratio = ESM4::combatFatigueRatio(current,
-            service->getNonPlayerBaseValue(key, 10, world.getStore()));
+            service->getNonPlayerBaseValue(key, ESM4::AV::Fatigue, world.getStore()));
         const auto damage = ESM4::creatureNaturalDamage(*base.mNaturalDamage, ratio,
             ESM4::buildPhysicalCombatSettings(settings));
         return {static_cast<float>(damage), 0};
@@ -1354,7 +1356,7 @@ namespace MWMechanics
                 : service.getNonPlayerBaseValue(key, av, world.getStore()); };
             const bool reactionOnly = disposition == ESM4::BlockContactDisposition::ReactionOnly;
             const bool generalHitBlock = reactionOnly
-                && ESM4::combatMastery(base(17), ESM4::buildCombatMasterySettings(settings))
+                && ESM4::combatMastery(base(ESM4::AV::HandToHand), ESM4::buildCombatMasterySettings(settings))
                     < ESM4::CombatMastery::Journeyman;
             // Counter-first selection and immediate Master disarm join the
             // World contact after this numeric preparation and armor-wear RNG.
@@ -1371,7 +1373,7 @@ namespace MWMechanics
                 // calls its wear helper only below Journeyman; positive wear
                 // then reports the break, while zero wear leaves it equipped.
             }
-            const float fatigue = player ? service.getPlayerValue(10) : service.getNonPlayerValue(victim, 10);
+            const float fatigue = player ? service.getPlayerValue(ESM4::AV::Fatigue) : service.getNonPlayerValue(victim, ESM4::AV::Fatigue);
             result.mAccepted = true;
             result.mUnarmed = item.isEmpty();
             if (shield)
@@ -1384,7 +1386,7 @@ namespace MWMechanics
                     static_cast<std::int32_t>(weapon->mData.type), enchantedSound);
                 result.mSounds = std::array<std::string_view, 3>{layers[0], layers[1], {}};
             }
-            else if (ESM4::combatMastery(base(15), ESM4::buildCombatMasterySettings(settings))
+            else if (ESM4::combatMastery(base(ESM4::AV::Block), ESM4::buildCombatMasterySettings(settings))
                 >= ESM4::CombatMastery::Journeyman)
             {
                 // Original5FFA21..5FFAFB selects the unarmed block pair at
@@ -1393,11 +1395,11 @@ namespace MWMechanics
                 const auto layers = ESM4::nativeMeleeBlockSounds(-1, -1);
                 result.mSounds = std::array<std::string_view, 3>{layers[0], layers[1], {}};
             }
-            result.mFraction = reactionOnly ? 0.f : ESM4::blockFraction({integer(15), integer(7),
-                ESM4::combatFatigueRatio(fatigue, base(10)), equipment},
+            result.mFraction = reactionOnly ? 0.f : ESM4::blockFraction({integer(ESM4::AV::Block), integer(ESM4::AV::Luck),
+                ESM4::combatFatigueRatio(fatigue, base(ESM4::AV::Fatigue)), equipment},
                 ESM4::buildBlockSettings(settings), ESM4::buildPhysicalCombatSettings(settings));
             result.mRequestsAttackerRecoil = (reactionOnly && !generalHitBlock) || result.mFraction > 0;
-            const auto costs = ESM4::blockContactCosts(base(15), integer(15), remaining,
+            const auto costs = ESM4::blockContactCosts(base(ESM4::AV::Block), integer(ESM4::AV::Block), remaining,
                 result.mFraction, !item.isEmpty(), ESM4::buildBlockCostSettings(settings),
                 ESM4::buildCombatMasterySettings(settings));
             result.mDebit = costs.mFatigueDebit;
@@ -1410,7 +1412,7 @@ namespace MWMechanics
                 {
                     const bool heavy = shield->mGeneralFlags & ESM4::Armor::TES4_HeavyArmor;
                     condition = ESM4::nativeArmorConditionAfterWear(current, costs.mBlockingItemWear,
-                        base(heavy ? 18 : 27), heavy ? ESM4::ArmorWeight::Heavy : ESM4::ArmorWeight::Light,
+                        base(heavy ? ESM4::AV::HeavyArmor : ESM4::AV::LightArmor), heavy ? ESM4::ArmorWeight::Heavy : ESM4::ArmorWeight::Light,
                         ESM4::buildArmorWearMasterySettings(settings), ESM4::buildCombatMasterySettings(settings));
                 }
                 else
@@ -1465,7 +1467,7 @@ namespace MWMechanics
             return ptr == player ? service->getPlayerIntegerValue(av)
                 : service->getNonPlayerIntegerValue(ptr, av);
         };
-        const auto resistance = integer(victim, 65);
+        const auto resistance = integer(victim, ESM4::AV::ResistNormalWeapons);
         if (kind > ESM4::MeleeStrikeKind::StandingPower
             && kind != ESM4::MeleeStrikeKind::LeftPower && kind != ESM4::MeleeStrikeKind::RightPower
             && kind != ESM4::MeleeStrikeKind::ForwardPower && kind != ESM4::MeleeStrikeKind::BackwardPower)
@@ -1488,7 +1490,7 @@ namespace MWMechanics
                 settings.push_back(world.getStore().get<ESM4::GameSetting>().search(record.mId));
         if (resistance >= 100)
         {
-            const auto hand = attacker == player ? service->getPlayerBaseValue(17)
+            const auto hand = attacker == player ? service->getPlayerBaseValue(ESM4::AV::HandToHand)
                 : service->getNonPlayerBaseValue(attacker.getCellRef().getFormKey(), 17, world.getStore());
             if (ESM4::combatMastery(hand, ESM4::buildCombatMasterySettings(settings))
                 < ESM4::CombatMastery::Journeyman)
@@ -1630,7 +1632,7 @@ namespace MWMechanics
                 // its posture/mastery gate bypasses this second shield wear.
                 if (!oblivionBlockingPosture(world, attacker))
                     return result;
-                const auto block = attacker == world.getPlayerPtr() ? service.getPlayerBaseValue(15)
+                const auto block = attacker == world.getPlayerPtr() ? service.getPlayerBaseValue(ESM4::AV::Block)
                     : service.getNonPlayerBaseValue(attacker.getCellRef().getFormKey(), 15, world.getStore());
                 if (ESM4::combatMastery(block, ESM4::buildCombatMasterySettings(settings))
                     >= ESM4::CombatMastery::Journeyman)
@@ -1646,8 +1648,8 @@ namespace MWMechanics
                 : ref.getCharge() < 0 ? double(candidate.mBase->mData.health)
                 : double(ref.getCharge()) + ref.getChargeIntRemainder();
             const bool heavy = candidate.mBase->mGeneralFlags & ESM4::Armor::TES4_HeavyArmor;
-            const auto skill = player ? service.getPlayerBaseValue(heavy ? 18 : 27)
-                : service.getNonPlayerBaseValue(key, heavy ? 18 : 27, world.getStore());
+            const auto skill = player ? service.getPlayerBaseValue(heavy ? ESM4::AV::HeavyArmor : ESM4::AV::LightArmor)
+                : service.getNonPlayerBaseValue(key, heavy ? ESM4::AV::HeavyArmor : ESM4::AV::LightArmor, world.getStore());
             const auto condition = ESM4::nativeArmorConditionAfterWear(current, wear, skill,
                 heavy ? ESM4::ArmorWeight::Heavy : ESM4::ArmorWeight::Light,
                 ESM4::buildArmorWearMasterySettings(settings), ESM4::buildCombatMasterySettings(settings));
@@ -1703,7 +1705,7 @@ namespace MWMechanics
             const auto value = [&](std::uint8_t av) {
                 return victim == player ? service.getPlayerValue(av) : service.getNonPlayerValue(victim, av);
             };
-            if (value(52) != 0 || value(53) != 0)
+            if (value(ESM4::AV::SpellAbsorbChance) != 0 || value(ESM4::AV::SpellReflectChance) != 0)
                 return std::nullopt;
             PreparedWeaponEnchantment result;
             result.mCharge = captureOblivionPhysicalEnchantmentChargeChange(attacker, item, *charge.mAfter);
@@ -1711,21 +1713,16 @@ namespace MWMechanics
             const auto role = victim == player ? ESM4::PlayerDamageRole::Victim
                 : attacker == player ? ESM4::PlayerDamageRole::Attacker : ESM4::PlayerDamageRole::Unaffected;
             const auto instantElementalDamage = [&](const ESM4::SpellEffect& effect) -> std::optional<float> {
-                int resistance;
-                switch (effect.mId)
-                {
-                    case ESM::fourCC("FIDG"): resistance = 61; break;
-                    case ESM::fourCC("FRDG"): resistance = 62; break;
-                    case ESM::fourCC("SHDG"): resistance = 68; break;
-                    default: return std::nullopt;
-                }
+                const auto resistance = MWWorld::SpellRules::elementalResistance(effect.mId);
+                if (!resistance)
+                    return std::nullopt;
                 const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
                 if (effect.mScriptEffect || effect.mRange != ESM4::SpellEffect::Touch || effect.mArea || effect.mDuration
-                    || effect.mActorValue != 8 || !setting || !setting->mData || setting->mData->mAssociatedData != 8
-                    || setting->mData->mResistanceActorValue != resistance)
+                    || effect.mActorValue != ESM4::AV::Health || !setting || !setting->mData || setting->mData->mAssociatedData != ESM4::AV::Health
+                    || setting->mData->mResistanceActorValue != *resistance)
                     return std::nullopt;
                 const float magnitude = effect.mMagnitude
-                    * ESM4::nativeEffectResistanceMultiplier(value(64), value(resistance));
+                    * ESM4::nativeEffectResistanceMultiplier(value(ESM4::AV::ResistMagic), value(*resistance));
                 return ESM4::difficultyDamage(magnitude, difficulty,
                     ESM4::buildDifficultyDamageMultiplier(settings), role);
             };
@@ -1750,19 +1747,19 @@ namespace MWMechanics
                     }
                     else if (effect.mId == ESM::fourCC("ABHE") || effect.mId == ESM::fourCC("ABSP"))
                     {
-                        const std::uint8_t av = effect.mId == ESM::fourCC("ABHE") ? 8 : 9;
+                        const std::uint8_t av = effect.mId == ESM::fourCC("ABHE") ? ESM4::AV::Health : ESM4::AV::Magicka;
                         const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
                         if (result.mWeaponAbsorb || effect.mScriptEffect || effect.mRange != ESM4::SpellEffect::Touch || effect.mArea
                             || effect.mDuration != 1 || effect.mActorValue != av || !setting || !setting->mData
-                            || setting->mData->mAssociatedData != av || setting->mData->mResistanceActorValue != 64)
+                            || setting->mData->mAssociatedData != av || setting->mData->mResistanceActorValue != ESM4::AV::ResistMagic)
                             return std::nullopt;
-                        float amount = effect.mMagnitude * ESM4::nativeEffectResistanceMultiplier(value(64), 0);
-                        if (av == 8)
+                        float amount = effect.mMagnitude * ESM4::nativeEffectResistanceMultiplier(value(ESM4::AV::ResistMagic), 0);
+                        if (av == ESM4::AV::Health)
                             amount = ESM4::difficultyDamage(amount, difficulty,
                                 ESM4::buildDifficultyDamageMultiplier(settings), role);
                         amount = std::clamp(amount, 0.f, std::max(0.f, value(av)));
                         result.mWeaponAbsorb = OblivionWeaponAbsorb{av, amount};
-                        if (av == 8)
+                        if (av == ESM4::AV::Health)
                             result.mHealth += amount;
                         else
                             result.mMagicka = amount;
@@ -1798,15 +1795,15 @@ namespace MWMechanics
                     const auto* damageSetting = MWWorld::oblivionWeaponEffect(store, damage.mId);
                     const auto* weaknessSetting = MWWorld::oblivionWeaponEffect(store, weakness.mId);
                     if (damage.mScriptEffect || damage.mRange != ESM4::SpellEffect::Touch || damage.mArea || damage.mDuration
-                        || damage.mActorValue != 8 || !damageSetting || !damageSetting->mData
-                        || damageSetting->mData->mAssociatedData != 8
-                        || damageSetting->mData->mResistanceActorValue != 64
-                        || weakness.mActorValue != 64 || !validTimedTouch(weakness, 64)
-                        || !weaknessSetting || !weaknessSetting->mData || weaknessSetting->mData->mAssociatedData != 64)
+                        || damage.mActorValue != ESM4::AV::Health || !damageSetting || !damageSetting->mData
+                        || damageSetting->mData->mAssociatedData != ESM4::AV::Health
+                        || damageSetting->mData->mResistanceActorValue != ESM4::AV::ResistMagic
+                        || weakness.mActorValue != ESM4::AV::ResistMagic || !validTimedTouch(weakness, ESM4::AV::ResistMagic)
+                        || !weaknessSetting || !weaknessSetting->mData || weaknessSetting->mData->mAssociatedData != ESM4::AV::ResistMagic)
                         return std::nullopt;
                     // Both effects resolve against the target's existing resistance, before
                     // replacing this weapon's previous weakness contribution.
-                    const float factor = ESM4::nativeEffectResistanceMultiplier(value(64), 0);
+                    const float factor = ESM4::nativeEffectResistanceMultiplier(value(ESM4::AV::ResistMagic), 0);
                     result.mHealth = ESM4::difficultyDamage(damage.mMagnitude * factor,
                         difficulty, ESM4::buildDifficultyDamageMultiplier(settings), role);
                     OblivionMeleeEnchantmentEffects effects{*key};
@@ -1822,17 +1819,17 @@ namespace MWMechanics
                 const bool damagesMagicka = secondary.mId == ESM::fourCC("DGSP");
                 if (fire.mId == ESM::fourCC("FIDG") && (turnsUndead || damagesMagicka))
                 {
-                    if (fire.mActorValue != 8 || !validTimedTouch(fire, 61))
+                    if (fire.mActorValue != ESM4::AV::Health || !validTimedTouch(fire, ESM4::AV::ResistFire))
                         return std::nullopt;
                     OblivionMeleeEnchantmentEffects effects{*key};
-                    const float fireFactor = ESM4::nativeEffectResistanceMultiplier(value(64), value(61));
+                    const float fireFactor = ESM4::nativeEffectResistanceMultiplier(value(ESM4::AV::ResistMagic), value(ESM4::AV::ResistFire));
                     effects.mHealthDamageRate = ESM4::difficultyDamage(fire.mMagnitude * fireFactor, difficulty,
                         ESM4::buildDifficultyDamageMultiplier(settings), role);
                     effects.mHealthDamageDuration = static_cast<float>(fire.mDuration);
-                    const float magicFactor = ESM4::nativeEffectResistanceMultiplier(value(64), 0);
+                    const float magicFactor = ESM4::nativeEffectResistanceMultiplier(value(ESM4::AV::ResistMagic), 0);
                     if (turnsUndead)
                     {
-                        if (!validTimedTouch(secondary, 64))
+                        if (!validTimedTouch(secondary, ESM4::AV::ResistMagic))
                             return std::nullopt;
                         // TES4 Creature DATA distinguishes undead (2) from Daedra (1).
                         if (victim.getType() == ESM::REC_CREA4
@@ -1845,8 +1842,8 @@ namespace MWMechanics
                     {
                         const auto* setting = MWWorld::oblivionWeaponEffect(store, secondary.mId);
                         if (secondary.mScriptEffect || secondary.mRange != ESM4::SpellEffect::Touch || secondary.mArea
-                            || secondary.mDuration || secondary.mActorValue != 9 || !setting || !setting->mData
-                            || setting->mData->mAssociatedData != 9 || setting->mData->mResistanceActorValue != 64)
+                            || secondary.mDuration || secondary.mActorValue != ESM4::AV::Magicka || !setting || !setting->mData
+                            || setting->mData->mAssociatedData != ESM4::AV::Magicka || setting->mData->mResistanceActorValue != ESM4::AV::ResistMagic)
                             return std::nullopt;
                         result.mMagicka = secondary.mMagnitude * magicFactor;
                     }
@@ -1857,11 +1854,11 @@ namespace MWMechanics
                 // Rugdumph's Sword applies a paired skill transfer and Silence on touch.
                 const auto& absorb = first.mId == ESM::fourCC("ABSK") ? first : second;
                 const auto& silence = first.mId == ESM::fourCC("ABSK") ? second : first;
-                if (absorb.mId != ESM::fourCC("ABSK") || absorb.mActorValue != 32 || !validTimedTouch(absorb, 64)
-                    || silence.mId != ESM::fourCC("SLNC") || silence.mActorValue != 49 || silence.mMagnitude != 0
-                    || !validTimedTouch(silence, 64))
+                if (absorb.mId != ESM::fourCC("ABSK") || absorb.mActorValue != ESM4::AV::Speechcraft || !validTimedTouch(absorb, ESM4::AV::ResistMagic)
+                    || silence.mId != ESM::fourCC("SLNC") || silence.mActorValue != ESM4::AV::Silence || silence.mMagnitude != 0
+                    || !validTimedTouch(silence, ESM4::AV::ResistMagic))
                     return std::nullopt;
-                const float factor = ESM4::nativeEffectResistanceMultiplier(value(64), 0);
+                const float factor = ESM4::nativeEffectResistanceMultiplier(value(ESM4::AV::ResistMagic), 0);
                 if (factor > 0)
                     result.mTimedEffects = OblivionMeleeEnchantmentEffects{*key,
                         std::trunc(absorb.mMagnitude * factor), static_cast<float>(absorb.mDuration),
@@ -1898,10 +1895,10 @@ namespace MWMechanics
             || attacker == victim)
             return std::nullopt;
         // Validate authority before class queries can initialize shared caches.
-        if (victim == player) (void)service->getPlayerValue(8);
-        else (void)service->getNonPlayerValue(victim, 8);
-        const auto resistance = victim == player ? service->getPlayerIntegerValue(65)
-            : service->getNonPlayerIntegerValue(victim, 65);
+        if (victim == player) (void)service->getPlayerValue(ESM4::AV::Health);
+        else (void)service->getNonPlayerValue(victim, ESM4::AV::Health);
+        const auto resistance = victim == player ? service->getPlayerIntegerValue(ESM4::AV::ResistNormalWeapons)
+            : service->getNonPlayerIntegerValue(victim, ESM4::AV::ResistNormalWeapons);
         if (kind > ESM4::MeleeStrikeKind::StandingPower
             && kind != ESM4::MeleeStrikeKind::LeftPower && kind != ESM4::MeleeStrikeKind::RightPower
             && kind != ESM4::MeleeStrikeKind::ForwardPower && kind != ESM4::MeleeStrikeKind::BackwardPower)
@@ -1969,7 +1966,7 @@ namespace MWMechanics
             incoming, block->mDebit, block->mFraction, block->mAccepted, block->mWeaponBlockSound, block->mSounds,
             wear->mHitArmorClass, breakDisposition, block->mRequestsAttackerRecoil,
             {block->mRemaining, 0, incoming, block->mFraction,
-                static_cast<std::uint8_t>(weapon->mData.type < 2 ? 14 : 16),
+                static_cast<std::uint8_t>(weapon->mData.type < 2 ? ESM4::AV::Blade : ESM4::AV::Blunt),
                 block->mRemaining > 0, block->mActiveBlock, block->mBareHandBlock, true}};
         const auto& coating = item.getCellRef().getNativeWeaponPoison();
         if (!coating.isNull())
@@ -1981,8 +1978,8 @@ namespace MWMechanics
             const bool scripted = attacker == player && poison && scripts && scripts->supportsScriptedWeaponPoison(*poison);
             const bool crafted = attacker == player
                 && MWWorld::OblivionProfileServices::isCraftedWeaponPoison(world.getStore(), coating);
-            const float resistancePoison = victim == player ? service->getPlayerValue(67)
-                : service->getNonPlayerValue(victim, 67);
+            const float resistancePoison = victim == player ? service->getPlayerValue(ESM4::AV::ResistPoison)
+                : service->getNonPlayerValue(victim, ESM4::AV::ResistPoison);
             // The real tutorial course has no poison resistance or accepted block.
             // Keep unresolved poison branches explicit instead of silently dropping the coating.
             if ((!poisonDamage && !crafted && !scripted)
@@ -2010,7 +2007,7 @@ namespace MWMechanics
         if (!service || !std::isfinite(launchDamage) || launchDamage < 0)
             throw std::invalid_argument("native arrow contact requires finite launch damage and authority");
         const auto player = world.getPlayerPtr();
-        const auto resistance = victim == player ? service->getPlayerValue(65) : service->getNonPlayerValue(victim, 65);
+        const auto resistance = victim == player ? service->getPlayerValue(ESM4::AV::ResistNormalWeapons) : service->getNonPlayerValue(victim, ESM4::AV::ResistNormalWeapons);
         const auto resisted = ESM4::resistNormalWeapon(launchDamage, resistance, ignoresResistance || chargedBow);
         OblivionWeaponContactDamage result{};
         if (resisted.mImmune) { result.mImmune = true; return result; }
@@ -2030,7 +2027,7 @@ namespace MWMechanics
         {
             const auto effects = MWWorld::oblivionInstantBowEffects(world.getStore(), *chargedBow);
             if (!effects) return {};
-            const float resistMagic = victim == player ? service->getPlayerValue(64) : service->getNonPlayerValue(victim, 64);
+            const float resistMagic = victim == player ? service->getPlayerValue(ESM4::AV::ResistMagic) : service->getNonPlayerValue(victim, ESM4::AV::ResistMagic);
             const float factor = ESM4::nativeEffectResistanceMultiplier(resistMagic, 0);
             result.mEnchantmentHealth = ESM4::difficultyDamage(effects->mHealthDamage * factor, normalizedDifficulty,
                 ESM4::buildDifficultyDamageMultiplier(settings), role);
@@ -2068,9 +2065,9 @@ namespace MWMechanics
         // Reject absent or mismatched authority before the shared class can
         // lazily construct its inventory/custom-data cache.
         if (attacker == player)
-            (void)service->getPlayerValue(8);
+            (void)service->getPlayerValue(ESM4::AV::Health);
         else
-            (void)service->getNonPlayerValue(attacker, 8);
+            (void)service->getNonPlayerValue(attacker, ESM4::AV::Health);
         auto& inventory = attacker.getClass().getInventoryStore(attacker);
         const auto carried = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
         if (item.getContainerStore() != &inventory || carried == inventory.end() || *carried != item)
@@ -2099,21 +2096,21 @@ namespace MWMechanics
             throw std::invalid_argument("invalid native weapon condition");
         const float ratio = static_cast<float>(condition / weapon->mData.health);
         const auto key = attacker == player ? ESM::FormKey::dynamic("player", 1) : attacker.getCellRef().getFormKey();
-        const auto baseFatigue = attacker == player ? service->getPlayerBaseValue(10)
-            : service->getNonPlayerBaseValue(key, 10, world.getStore());
+        const auto baseFatigue = attacker == player ? service->getPlayerBaseValue(ESM4::AV::Fatigue)
+            : service->getNonPlayerBaseValue(key, ESM4::AV::Fatigue, world.getStore());
         std::vector<const ESM4::GameSetting*> settings;
         std::set<ESM::FormId> seen;
         for (const auto& record : world.getStore().get<ESM4::GameSetting>())
             if (seen.insert(record.mId).second)
                 settings.push_back(world.getStore().get<ESM4::GameSetting>().search(record.mId));
-        const float damage = ESM4::weaponDamage({integer(weapon->mData.type < 2 ? 14 : 16), integer(7),
-            integer(0), weapon->mData.damage, ratio, ESM4::combatFatigueRatio(current(10), baseFatigue),
+        const float damage = ESM4::weaponDamage({integer(weapon->mData.type < 2 ? ESM4::AV::Blade : ESM4::AV::Blunt), integer(ESM4::AV::Luck),
+            integer(0), weapon->mData.damage, ratio, ESM4::combatFatigueRatio(current(ESM4::AV::Fatigue), baseFatigue),
             // Original5FF4B4..5FF4F1 skips the power multiplier for CREA.
             attacker.getType() == ESM::REC_CREA4 ? 1.f
-                : contactPowerMultiplier(world, *service, attacker, weapon->mData.type < 2 ? 14 : 16, kind, settings)},
+                : contactPowerMultiplier(world, *service, attacker, weapon->mData.type < 2 ? ESM4::AV::Blade : ESM4::AV::Blunt, kind, settings)},
             ESM4::buildPhysicalCombatSettings(settings));
-        const auto bonus = attacker == player ? service->getPlayerIntegerValue(42)
-            : service->getNonPlayerIntegerValue(attacker, 42);
+        const auto bonus = attacker == player ? service->getPlayerIntegerValue(ESM4::AV::AttackBonus)
+            : service->getNonPlayerIntegerValue(attacker, ESM4::AV::AttackBonus);
         const float total = ESM4::addWeaponAttackBonus(damage, bonus);
         if (!std::isfinite(total))
             throw std::invalid_argument("nonfinite native weapon damage");

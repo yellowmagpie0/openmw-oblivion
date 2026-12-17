@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/rules/actorvalues.hpp>
 
 #include <gtest/gtest.h>
@@ -661,5 +662,32 @@ TEST(ESM4ActorValues, ModPCFamePreservesInfamyAndAccumulatorAcrossSignedBoundari
             (ESM4::PlayerReputationState{maximum, -3, accumulator}));
         EXPECT_EQ(ESM4::modifyPlayerFame({-20, -3, accumulator}, 0),
             (ESM4::PlayerReputationState{-20, -3, accumulator}));
+    }
+}
+
+TEST(ESM4ActorValues, AllRecordIdsMatchScriptNamesAndDomains)
+{
+    static constexpr std::array<std::string_view, 72> names{
+        "strength", "intelligence", "willpower", "agility", "speed", "endurance",
+        "personality", "luck", "health", "magicka", "fatigue", "encumbrance",
+        "armorer", "athletics", "blade", "block", "blunt", "handtohand",
+        "heavyarmor", "alchemy", "alteration", "conjuration", "destruction", "illusion",
+        "mysticism", "restoration", "acrobatics", "lightarmor", "marksman", "mercantile",
+        "security", "sneak", "speechcraft", "aggression", "confidence", "energy",
+        "responsibility", "bounty", "fame", "infamy", "magickamultiplier", "nighteyebonus",
+        "attackbonus", "defendbonus", "castingpenalty", "blindness", "chameleon", "invisibility",
+        "paralysis", "silence", "confusion", "detectitemrange", "spellabsorbchance", "spellreflectchance",
+        "swimspeedmultiplier", "waterbreathing", "waterwalking", "stuntedmagicka", "detectliferange", "reflectdamage",
+        "telekinesis", "resistfire", "resistfrost", "resistdisease", "resistmagic", "resistnormalweapons",
+        "resistparalysis", "resistpoison", "resistshock", "vampirism", "darkness", "resistwaterdamage",
+    };
+    EXPECT_EQ(ESM4::AV::Count, names.size());
+    EXPECT_EQ(ESM4::AV::SkillCount, 21);
+    for (unsigned id = 0; id < names.size(); ++id)
+        EXPECT_EQ(ESM4::actorValueIndex(names[id]), id) << names[id];
+    for (unsigned id = 0; id <= 255; ++id)
+    {
+        EXPECT_EQ(ESM4::AV::isAttribute(id), id < 8);
+        EXPECT_EQ(ESM4::AV::isSkill(id), id >= 12 && id <= 32);
     }
 }

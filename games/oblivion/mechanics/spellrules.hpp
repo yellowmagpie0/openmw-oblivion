@@ -1,5 +1,6 @@
 #pragma once
 
+#include <components/esm4/actorvalueids.hpp>
 #include <string_view>
 #include <components/esm/refid.hpp>
 
@@ -44,6 +45,7 @@ namespace MWWorld::SpellRules
     std::optional<AreaFire> areaFire(const ESM4::Spell& spell);
     bool isSpellMarker(const ESMStore& store, const ESM::FormKey& key);
     const ESM4::SpellEffect* instantEnvironmentalArea(const ESM4::Spell& spell);
+    std::optional<ESM4::AV::Id> elementalResistance(std::uint32_t effect);
     int projectileDamageResistance(std::uint32_t effect);
     std::optional<WizardsFury> resolveWizardsFury(const ESMStore& store, const ESM4::Spell& spell);
     std::optional<OblivionTargetDamage> environmentalProjectile(const ESMStore& store, const ESM4::Spell& spell);

@@ -2,6 +2,7 @@
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include "apps/openmw/mwworld/esmstore.hpp"
 #include "games/oblivion/mechanics/oblivioncombatmagic.hpp"
+#include <games/oblivion/mechanics/spellrules.hpp>
 #include <games/oblivion/world/oblivionlevelled.hpp>
 #include "games/oblivion/classes/oblivionmiscconsumables.hpp"
 
@@ -2007,4 +2008,43 @@ TEST(OblivionCombatMagicStore, LesserPowerRestoresHealthOnlyOnImmediateTouch)
     power.mEffects.front().mScriptEffect.reset();
     power.mFlags |= ESM4::Rec_Deleted;
     EXPECT_EQ(MWWorld::resolveOblivionTouchRestoration(power), nullptr);
+}
+
+TEST(OblivionCombatMagicStore, MeleeAndProjectilesShareOnlyElementalResistances)
+{
+    using namespace MWWorld::SpellRules;
+    for (const auto& [code, expected] : { std::pair{ ESM::fourCC("FIDG"), 61 },
+             std::pair{ ESM::fourCC("FRDG"), 62 }, std::pair{ ESM::fourCC("SHDG"), 68 } })
+    {
+        EXPECT_EQ(elementalResistance(code), expected);
+        EXPECT_EQ(projectileDamageResistance(code), expected);
+    }
+    EXPECT_FALSE(elementalResistance(ESM::fourCC("DGHE")));
+    EXPECT_EQ(projectileDamageResistance(ESM::fourCC("DGHE")), 64);
+    EXPECT_FALSE(elementalResistance(ESM::fourCC("WKSH")));
+    EXPECT_EQ(projectileDamageResistance(ESM::fourCC("WKSH")), -1);
+}
+
+TEST(OblivionCombatMagicStore, TimedModifierValidatesTargetAndSignTogether)
+{
+    using Modifier = ESM4::RuntimeMeleeEnchantmentModifier;
+    Modifier effect{ ESM::FormKey::content("oblivion.esm", 0x90c46), ESM::FormKey::dynamic("player", 1), 8, -1, 1 };
+    for (unsigned id = 0; id <= 255; ++id)
+    {
+        effect.mActorValue = id;
+        for (float delta : { -1.f, 0.f, 1.f, 2.f })
+        {
+            effect.mDelta = delta;
+            const bool valid = ((id == 8 || id == 64 || id == 68) && delta < 0)
+                || ((id == 26 || id == 32) && delta != 0) || ((id == 49 || id == 255) && delta == 1);
+            if (valid)
+            {
+                EXPECT_NO_THROW(effect.validate()) << id << " " << delta;
+            }
+            else
+            {
+                EXPECT_THROW(effect.validate(), std::runtime_error) << id << " " << delta;
+            }
+        }
+    }
 }

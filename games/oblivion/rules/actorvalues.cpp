@@ -1,6 +1,6 @@
 #include "actorvalues.hpp"
 
-#include <bit>
+#include <components/esm4/actorvalueids.hpp>
 #include "actorstats.hpp"
 
 #include <cmath>
@@ -37,17 +37,17 @@ namespace ESM4
         }
     }
 
-    std::array<ActorValueModifiers, 72> initialActorValueModifierStorage(
+    std::array<ActorValueModifiers, AV::Count> initialActorValueModifierStorage(
         ActorValueOwner owner, ActorValueProcess process)
     {
         validateOwner(owner);
         if (process != ActorValueProcess::Low && process != ActorValueProcess::Active)
             throw std::invalid_argument("invalid native actor-value initial process");
-        std::array<ActorValueModifiers, 72> result{};
+        std::array<ActorValueModifiers, AV::Count> result{};
         if (owner == ActorValueOwner::Player)
             result.fill({0.f, 0.f, 0.f});
         else
-            for (const auto av : {9, 10})
+            for (const auto av : {AV::Magicka, AV::Fatigue})
                 result[av] = {
                     process == ActorValueProcess::Active ? std::optional(0.f) : std::nullopt, 0.f, 0.f};
         return result;
@@ -55,21 +55,18 @@ namespace ESM4
 
     std::optional<std::uint8_t> actorValueIndex(std::string_view name)
     {
-        static constexpr std::array<std::string_view, 72> names{
-            "strength", "intelligence", "willpower", "agility", "speed", "endurance", "personality", "luck",
-            "health", "magicka", "fatigue", "encumbrance", "armorer", "athletics", "blade", "block", "blunt",
-            "handtohand", "heavyarmor", "alchemy", "alteration", "conjuration", "destruction", "illusion",
-            "mysticism", "restoration", "acrobatics", "lightarmor", "marksman", "mercantile", "security", "sneak",
-            "speechcraft", "aggression", "confidence", "energy", "responsibility", "bounty", "fame", "infamy",
-            "magickamultiplier", "nighteyebonus", "attackbonus", "defendbonus", "castingpenalty", "blindness",
-            "chameleon", "invisibility", "paralysis", "silence", "confusion", "detectitemrange", "spellabsorbchance",
-            "spellreflectchance", "swimspeedmultiplier", "waterbreathing", "waterwalking", "stuntedmagicka",
-            "detectliferange", "reflectdamage", "telekinesis", "resistfire", "resistfrost", "resistdisease",
-            "resistmagic", "resistnormalweapons", "resistparalysis", "resistpoison", "resistshock", "vampirism",
-            "darkness", "resistwaterdamage"};
+        static constexpr auto names = [] {
+            std::array<std::string_view, AV::Count> result{};
+#define ESM4_ACTOR_VALUE(name, id) result[AV::name] = #name;
+#include <components/esm4/actorvalueids.inc>
+#undef ESM4_ACTOR_VALUE
+            return result;
+        }();
+        static_assert(std::none_of(names.begin(), names.end(), [](auto entry) { return entry.empty(); }));
         for (std::uint8_t i = 0; i < names.size(); ++i)
             if (std::equal(name.begin(), name.end(), names[i].begin(), names[i].end(), [](char a, char b) {
-                    return (a >= 'A' && a <= 'Z' ? static_cast<char>(a - 'A' + 'a') : a) == b;
+                    const auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c; };
+                    return lower(a) == lower(b);
                 }))
                 return i;
         return std::nullopt;
@@ -115,7 +112,7 @@ namespace ESM4
     {
         validateActorValueState(state);
         validateOwner(owner);
-        if (actorValue >= 72)
+        if (actorValue >= AV::Count)
             throw std::invalid_argument("invalid native actor-value index");
         const auto index = static_cast<unsigned>(modifier);
         if (index >= state.mModifiers.size())
@@ -124,7 +121,7 @@ namespace ESM4
         const bool allowPositive = modifier != ActorValueModifier::Damage;
         if (owner == ActorValueOwner::Player)
             result.mModifiers[index] = addActorValueModifier(state.mModifiers[index].value_or(0.f), delta, allowPositive);
-        else if (actorValue == 9 || actorValue == 10)
+        else if (actorValue == AV::Magicka || actorValue == AV::Fatigue)
         {
             // Native ActorValues owns permanent Magicka/Fatigue nodes. Its
             // remove-zero path writes +0 into them instead of freeing them.
@@ -142,18 +139,18 @@ namespace ESM4
     {
         validateActorValueState(state);
         validateOwner(owner);
-        if (actorValue >= 72)
+        if (actorValue >= AV::Count)
             throw std::invalid_argument("invalid native actor-value index");
         ActorValueState result = state;
         if (owner == ActorValueOwner::Player)
         {
-            if (actorValue >= 8 && actorValue <= 10)
+            if (actorValue >= AV::Health && actorValue <= AV::Fatigue)
                 result.mModifiers[2] = 0.f;
         }
         else
         {
             result.mModifiers = {};
-            if (actorValue == 9 || actorValue == 10)
+            if (actorValue == AV::Magicka || actorValue == AV::Fatigue)
             {
                 result.mModifiers[1] = state.mModifiers[1].value_or(0.f);
                 result.mModifiers[2] = 0.f;
@@ -258,17 +255,18 @@ namespace ESM4
     std::optional<ActorBaseValueSet> prepareActorBaseValueSet(
         ActorBaseKind kind, std::uint8_t actorValue, std::int32_t requested)
     {
-        if ((kind != ActorBaseKind::Npc && kind != ActorBaseKind::Creature) || actorValue >= 72)
+        if ((kind != ActorBaseKind::Npc && kind != ActorBaseKind::Creature) || actorValue >= AV::Count)
             throw std::invalid_argument("invalid native base actor-value setter");
-        if (actorValue == 11 || (actorValue >= 37 && actorValue <= 39))
+        if (actorValue == AV::Encumbrance || (actorValue >= AV::Bounty && actorValue <= AV::Infamy))
             return std::nullopt;
-        if (kind == ActorBaseKind::Creature && actorValue >= 12 && actorValue <= 32)
-            actorValue = actorValue <= 18 || actorValue == 28 ? 12 : actorValue <= 25 ? 19 : 26;
-        if (actorValue < 8 || (actorValue >= 12 && actorValue <= 36))
+        if (kind == ActorBaseKind::Creature && AV::isSkill(actorValue))
+            actorValue = actorValue <= AV::HeavyArmor || actorValue == AV::Marksman ? AV::Armorer
+                : actorValue <= AV::Restoration ? AV::Alchemy : AV::Acrobatics;
+        if (AV::isAttribute(actorValue) || (actorValue >= AV::Armorer && actorValue <= AV::Responsibility))
             return ActorBaseValueSet{actorValue, std::int32_t(static_cast<std::uint8_t>(requested))};
-        if (actorValue == 9 || actorValue == 10)
+        if (actorValue == AV::Magicka || actorValue == AV::Fatigue)
             return ActorBaseValueSet{actorValue, std::int32_t(static_cast<std::uint16_t>(requested))};
-        if (actorValue == 8)
+        if (actorValue == AV::Health)
             return ActorBaseValueSet{actorValue, requested};
         return ActorBaseValueSet{actorValue, static_cast<float>(requested)};
     }
@@ -284,18 +282,18 @@ namespace ESM4
         float requestedDelta, const ActorValueCommandPolicy& policy)
     {
         validateOwner(owner);
-        if (value >= 72 || !std::isfinite(requestedDelta))
+        if (value >= AV::Count || !std::isfinite(requestedDelta))
             throw std::invalid_argument("invalid native modifier request");
         return !(requestedDelta < 0 && ((owner == ActorValueOwner::Player && policy.mGodMode
-                && value >= 8 && value <= 10)
-            || (owner == ActorValueOwner::NonPlayer && value == 10 && !policy.mCanSpendFatigue)));
+                && value >= AV::Health && value <= AV::Fatigue)
+            || (owner == ActorValueOwner::NonPlayer && value == AV::Fatigue && !policy.mCanSpendFatigue)));
     }
 
     std::optional<ActorValueCommandChange> prepareActorValueModifierCommand(ActorValueOwner owner,
         std::uint8_t value, ActorValueCommand command, ActorValueCommandSource source,
         std::int32_t requested, float current, const ActorValueCommandPolicy& policy)
     {
-        if ((owner != ActorValueOwner::Player && owner != ActorValueOwner::NonPlayer) || value >= 72
+        if ((owner != ActorValueOwner::Player && owner != ActorValueOwner::NonPlayer) || value >= AV::Count
             || (command != ActorValueCommand::Mod && command != ActorValueCommand::Force)
             || (source != ActorValueCommandSource::Script && source != ActorValueCommandSource::Console))
             throw std::invalid_argument("invalid native modifier command");
@@ -310,7 +308,7 @@ namespace ESM4
         const float delta = command == ActorValueCommand::Mod && raw == 0x1p31f ? -0x1p31f : raw;
         return ActorValueCommandChange{source == ActorValueCommandSource::Console
                 ? ActorValueModifier::Damage : ActorValueModifier::Script,
-            delta, value == 8 && delta < 0};
+            delta, value == AV::Health && delta < 0};
     }
 
     float actorMagickaScale(float multiplier)

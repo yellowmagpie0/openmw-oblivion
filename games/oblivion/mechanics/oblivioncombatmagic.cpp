@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <components/esm4/loadcont.hpp>
@@ -103,12 +104,12 @@ namespace MWWorld
             || spell.mData->mCost != 0 || !(spell.mData->mFlags & 1) || spell.mEffects.size() != 1)
             return nullptr;
         const auto& effect = spell.mEffects.front();
-        if (effect.mId != ESM::fourCC("WKFI") || effect.mActorValue != 61 || effect.mArea || effect.mRange
+        if (effect.mId != ESM::fourCC("WKFI") || effect.mActorValue != ESM4::AV::ResistFire || effect.mArea || effect.mRange
             || !effect.mMagnitude || !effect.mDuration || effect.mScriptEffect)
             return nullptr;
         const auto* definition = ingredientEffectDefinition(store, effect.mId);
-        if (!definition || !definition->mData || definition->mData->mAssociatedData != 61
-            || definition->mData->mResistanceActorValue != 64)
+        if (!definition || !definition->mData || definition->mData->mAssociatedData != ESM4::AV::ResistFire
+            || definition->mData->mResistanceActorValue != ESM4::AV::ResistMagic)
             return nullptr;
         return definition;
     }
@@ -120,7 +121,7 @@ namespace MWWorld
         const auto* native = dynamic_cast<const World*>(&world);
         const auto* combat = native ? MWMechanics::combatService(*native) : nullptr;
         if (!ingredient || !combat) return {};
-        const auto skill = combat->getPlayerIntegerValue(19); // Native Alchemy.
+        const auto skill = combat->getPlayerIntegerValue(ESM4::AV::Alchemy); // Native Alchemy.
         const auto mastery = resolveOblivionFatigueSettings(store).mMastery;
         std::size_t known = 1;
         for (std::size_t i = 0; i < 3; ++i)
@@ -141,13 +142,13 @@ namespace MWWorld
             winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_SPEL)) return false;
         const auto& effect = spell.mEffects.front();
         if (effect.mId != ESM::fourCC("ABFA") || !effect.mMagnitude || effect.mArea
-            || effect.mDuration || effect.mRange != ESM4::SpellEffect::Touch || effect.mActorValue != 10 || effect.mScriptEffect)
+            || effect.mDuration || effect.mRange != ESM4::SpellEffect::Touch || effect.mActorValue != ESM4::AV::Fatigue || effect.mScriptEffect)
             return false;
         const auto* definition = ingredientEffectDefinition(store, effect.mId);
         if (!definition || !definition->mData) return false;
         const auto& data = *definition->mData;
         return data.mFlags == 0x01003825 && !data.mAssociatedForm
-            && data.mAssociatedData == 10 && data.mSchool == 5 && data.mResistanceActorValue == 64;
+            && data.mAssociatedData == ESM4::AV::Fatigue && data.mSchool == 5 && data.mResistanceActorValue == ESM4::AV::ResistMagic;
     }
 
     namespace SpellRules
@@ -227,7 +228,7 @@ namespace MWWorld
             return nullptr;
         const auto& effect = spell.mEffects.front();
         if (effect.mId != ESM::fourCC("SEFF") || effect.mRange || effect.mArea || effect.mMagnitude
-            || effect.mActorValue != 8 || !effect.mDuration || !effect.mScriptEffect)
+            || effect.mActorValue != ESM4::AV::Health || !effect.mDuration || !effect.mScriptEffect)
             return nullptr;
         const auto& script = *effect.mScriptEffect;
         if (!script.mScript.isContent() || script.mVisualEffect != ESM::fourCC("ZDRL")
@@ -270,7 +271,7 @@ namespace MWWorld
             return nullptr;
         const auto& fortify = spell.mEffects.front();
         const auto& script = spell.mEffects.back();
-        if (fortify.mId != ESM::fourCC("FOHE") || fortify.mActorValue != 8 || fortify.mRange != ESM4::SpellEffect::Target
+        if (fortify.mId != ESM::fourCC("FOHE") || fortify.mActorValue != ESM4::AV::Health || fortify.mRange != ESM4::SpellEffect::Target
             || !fortify.mMagnitude || !fortify.mDuration || !fortify.mArea || fortify.mScriptEffect
             || script.mId != ESM::fourCC("SEFF") || script.mRange != ESM4::SpellEffect::Target || script.mMagnitude
             || !script.mDuration || script.mArea != fortify.mArea || !script.mScriptEffect
@@ -287,7 +288,7 @@ namespace MWWorld
         std::array<std::int32_t, 6> skills;
         for (std::size_t i = 0; i < skills.size(); ++i)
             skills[i] = combat->getPlayerIntegerValue(static_cast<std::uint8_t>(20 + i));
-        return describeOblivionSpell(world.getStore(), spell, skills, combat->getPlayerIntegerValue(7));
+        return describeOblivionSpell(world.getStore(), spell, skills, combat->getPlayerIntegerValue(ESM4::AV::Luck));
     }
 
     const ESM4::SpellEffect* resolveOblivionTouchRestoration(const ESM4::Spell& spell)
@@ -298,16 +299,16 @@ namespace MWWorld
         if (restore.mRange != ESM4::SpellEffect::Touch || restore.mArea || restore.mDuration || !restore.mMagnitude || restore.mScriptEffect)
             return nullptr;
         if (spell.mEffects.size() == 1)
-            return restore.mId == ESM::fourCC("REHE") && restore.mActorValue == 8 ? &restore : nullptr;
+            return restore.mId == ESM::fourCC("REHE") && restore.mActorValue == ESM4::AV::Health ? &restore : nullptr;
         if (spell.mEffects.size() != 2)
             return nullptr;
         const auto& script = spell.mEffects.front();
-        if (script.mId != ESM::fourCC("SEFF") || script.mRange != ESM4::SpellEffect::Touch || script.mActorValue != 8
+        if (script.mId != ESM::fourCC("SEFF") || script.mRange != ESM4::SpellEffect::Touch || script.mActorValue != ESM4::AV::Health
             || script.mMagnitude || script.mArea || script.mDuration || !script.mScriptEffect
             || !script.mScriptEffect->mScript.isContent()
             || script.mScriptEffect->mVisualEffect != ESM::fourCC("REHE") || script.mScriptEffect->mFlags != 0)
             return nullptr;
-        return restore.mId == ESM::fourCC("REFA") && restore.mActorValue == 10 ? &restore : nullptr;
+        return restore.mId == ESM::fourCC("REFA") && restore.mActorValue == ESM4::AV::Fatigue ? &restore : nullptr;
     }
 
     OblivionSpellPresentation describeOblivionSpell(const ESMStore& store, const ESM4::Spell& spell,
@@ -407,8 +408,8 @@ namespace MWWorld
             return {};
         const auto& breath = spell.mEffects[0];
         const auto& feather = spell.mEffects[1];
-        if (breath.mId != ESM::fourCC("WABR") || breath.mActorValue != 55 || breath.mMagnitude != 0
-            || feather.mId != ESM::fourCC("FTHR") || feather.mActorValue != 11 || feather.mMagnitude == 0
+        if (breath.mId != ESM::fourCC("WABR") || breath.mActorValue != ESM4::AV::WaterBreathing || breath.mMagnitude != 0
+            || feather.mId != ESM::fourCC("FTHR") || feather.mActorValue != ESM4::AV::Encumbrance || feather.mMagnitude == 0
             || breath.mDuration != feather.mDuration || breath.mDuration == 0)
             return {};
         const auto admits = [&](const ESM4::SpellEffect& effect, std::uint32_t flags, int resistance) {
@@ -418,7 +419,7 @@ namespace MWWorld
                 && !definition->mData->mAssociatedForm && definition->mData->mAssociatedData == effect.mActorValue
                 && definition->mData->mSchool == 0 && definition->mData->mResistanceActorValue == resistance;
         };
-        if (!admits(breath, 0x01001972, -1) || !admits(feather, 0x01001876, 64)) return {};
+        if (!admits(breath, 0x01001972, -1) || !admits(feather, 0x01001876, ESM4::AV::ResistMagic)) return {};
         return OblivionBuoyancy{static_cast<float>(feather.mMagnitude), static_cast<float>(breath.mDuration)};
     }
 
@@ -475,7 +476,7 @@ namespace MWWorld
         if (flags == 0 && potion.mEffects.size() == 1)
         {
             const auto& effect = potion.mEffects.front();
-            if (effect.mId != ESM::fourCC("FOAT") || effect.mActorValue != 6
+            if (effect.mId != ESM::fourCC("FOAT") || effect.mActorValue != ESM4::AV::Personality
                 || !effect.mMagnitude || !effect.mDuration || effect.mArea || effect.mRange || effect.mScriptEffect)
                 return {};
             const auto* fortify = ingredientEffectDefinition(store, effect.mId);
@@ -498,7 +499,7 @@ namespace MWWorld
         for (const auto& effect : potion.mEffects)
         {
             if (effect.mRange || effect.mArea || effect.mScriptEffect || !effect.mMagnitude) return {};
-            if (effect.mId == ESM::fourCC("REFA") && effect.mActorValue == 10 && !effect.mDuration && !restores)
+            if (effect.mId == ESM::fourCC("REFA") && effect.mActorValue == ESM4::AV::Fatigue && !effect.mDuration && !restores)
                 restores = true;
             else if (effect.mId == ESM::fourCC("DRAT") && effect.mActorValue < seen.size()
                 && !seen[effect.mActorValue] && effect.mDuration && (!lifetime || lifetime == effect.mDuration))
@@ -515,7 +516,7 @@ namespace MWWorld
         if (!drain || !drain->mData) return {};
         const auto& data = *drain->mData;
         if (data.mFlags != 0x00101c77 || data.mAssociatedForm || data.mAssociatedData != 0
-            || data.mSchool != 2 || data.mResistanceActorValue != 64) return {};
+            || data.mSchool != 2 || data.mResistanceActorValue != ESM4::AV::ResistMagic) return {};
         if (!resolveInstantRestoration(store, {*restoration})) return {};
         ESM4::PotionAttributeState result{*key, 0.f, 0.f, {}};
         for (const auto& effect : potion.mEffects)
@@ -541,9 +542,9 @@ namespace MWWorld
                 return {};
 
             SharedPotionEffect profile;
-            if (effect.mId == ESM::fourCC("INVI") && effect.mActorValue == 47)
+            if (effect.mId == ESM::fourCC("INVI") && effect.mActorValue == ESM4::AV::Invisibility)
                 profile = {ESM::MagicEffect::Invisibility, "Invisibility", effect.mDuration};
-            else if (effect.mId == ESM::fourCC("WABR") && effect.mActorValue == 55)
+            else if (effect.mId == ESM::fourCC("WABR") && effect.mActorValue == ESM4::AV::WaterBreathing)
                 profile = {ESM::MagicEffect::WaterBreathing, "Water Breathing", effect.mDuration};
             else
                 return {};
@@ -564,7 +565,7 @@ namespace MWWorld
                 return {};
             const auto& effect = potion.mEffects.front();
             if (effect.mId != ESM::fourCC("LGHT") || effect.mMagnitude <= 0 || effect.mDuration <= 0
-                || effect.mArea || effect.mRange || effect.mActorValue != 8 || effect.mScriptEffect)
+                || effect.mArea || effect.mRange || effect.mActorValue != ESM4::AV::Health || effect.mScriptEffect)
                 return {};
             const auto key = store.get<ESM4::Potion>().findFormKey(ESM::RefId(potion.mId));
             if (!key || !key->isContent()) return {};
@@ -638,16 +639,23 @@ namespace MWWorld
         return result.str();
     }
 
-    int SpellRules::projectileDamageResistance(std::uint32_t effect)
+    std::optional<ESM4::AV::Id> SpellRules::elementalResistance(std::uint32_t effect)
     {
         switch (effect)
         {
-            case ESM::fourCC("FIDG"): return 61;
-            case ESM::fourCC("FRDG"): return 62;
-            case ESM::fourCC("DGHE"): return 64;
-            case ESM::fourCC("SHDG"): return 68;
-            default: return -1;
+            case ESM::fourCC("FIDG"): return ESM4::AV::ResistFire;
+            case ESM::fourCC("FRDG"): return ESM4::AV::ResistFrost;
+            case ESM::fourCC("SHDG"): return ESM4::AV::ResistShock;
+            default: return std::nullopt;
         }
+    }
+
+    int SpellRules::projectileDamageResistance(std::uint32_t effect)
+    {
+        if (effect == ESM::fourCC("DGHE"))
+            return ESM4::AV::ResistMagic;
+        const auto resistance = elementalResistance(effect);
+        return resistance ? static_cast<int>(*resistance) : -1;
     }
 
     std::optional<OblivionTargetDamage> SpellRules::resolveTargetDamage(
@@ -659,7 +667,7 @@ namespace MWWorld
         if (effect.mId == ESM::fourCC("DGHE") && (staff || !areaImpact || !effect.mArea))
             return {};
         const unsigned actorValue = fatigue ? 10 : 8;
-        const int resistance = fatigue ? 64 : projectileDamageResistance(effect.mId);
+        const int resistance = fatigue ? ESM4::AV::ResistMagic : projectileDamageResistance(effect.mId);
         if (resistance < 0 || effect.mRange != ESM4::SpellEffect::Target || effect.mDuration || (!fatigue && !areaImpact && effect.mArea)
             || effect.mActorValue != actorValue || effect.mScriptEffect) return {};
         const ESM4::EffectSetting* definition = nullptr;
@@ -739,13 +747,13 @@ namespace MWWorld
 
         const ESM4::EffectSetting* charmDefinition(const ESMStore& store, const ESM4::SpellEffect& effect)
         {
-            if (effect.mId != ESM::fourCC("CHRM") || effect.mArea || effect.mActorValue != 6
+            if (effect.mId != ESM::fourCC("CHRM") || effect.mArea || effect.mActorValue != ESM4::AV::Personality
                 || effect.mScriptEffect) return nullptr;
             const auto* definition = ingredientEffectDefinition(store, effect.mId);
             if (!definition || !definition->mData) return nullptr;
             const auto& data = *definition->mData;
-            if (data.mFlags != 0x01000c62 || data.mAssociatedData != 6
-                || data.mSchool != 3 || data.mResistanceActorValue != 64) return nullptr;
+            if (data.mFlags != 0x01000c62 || data.mAssociatedData != ESM4::AV::Personality
+                || data.mSchool != 3 || data.mResistanceActorValue != ESM4::AV::ResistMagic) return nullptr;
             return definition;
         }
 
@@ -754,7 +762,7 @@ namespace MWWorld
         {
             if (!effect.mMagnitude || !effect.mDuration || effect.mRange != ESM4::SpellEffect::Target) return {};
             const auto* definition = charmDefinition(store, effect);
-            return definition ? resolveUtilityProjectile(*definition, effect, 64) : std::nullopt;
+            return definition ? resolveUtilityProjectile(*definition, effect, ESM4::AV::ResistMagic) : std::nullopt;
         }
     }
 
@@ -781,13 +789,13 @@ namespace MWWorld
             return {};
         const auto& effect = spell.mEffects.front();
         if (effect.mId != ESM::fourCC("DEMO") || !effect.mMagnitude || !effect.mArea || !effect.mDuration
-            || effect.mRange != ESM4::SpellEffect::Target || effect.mActorValue != 34 || effect.mScriptEffect)
+            || effect.mRange != ESM4::SpellEffect::Target || effect.mActorValue != ESM4::AV::Confidence || effect.mScriptEffect)
             return {};
         const auto* definition = ingredientEffectDefinition(store, effect.mId);
-        if (!definition || !definition->mData || definition->mData->mAssociatedData != 34
-            || definition->mData->mSchool != 3 || definition->mData->mResistanceActorValue != 64)
+        if (!definition || !definition->mData || definition->mData->mAssociatedData != ESM4::AV::Confidence
+            || definition->mData->mSchool != 3 || definition->mData->mResistanceActorValue != ESM4::AV::ResistMagic)
             return {};
-        return resolveUtilityProjectile(*definition, effect, 64);
+        return resolveUtilityProjectile(*definition, effect, ESM4::AV::ResistMagic);
     }
 
     std::optional<OblivionTargetDamage> resolveOblivionScriptedUtilitySpell(
@@ -798,7 +806,7 @@ namespace MWWorld
             const auto& fortify = spell.mEffects.front();
             const auto* definition = ingredientEffectDefinition(store, fortify.mId);
             if (!definition || !definition->mData || definition->mData->mSchool != 5
-                || definition->mData->mAssociatedData != 8 || definition->mData->mResistanceActorValue != -1)
+                || definition->mData->mAssociatedData != ESM4::AV::Health || definition->mData->mResistanceActorValue != -1)
                 return {};
             return resolveUtilityProjectile(*definition, fortify, 0);
         }
@@ -817,7 +825,7 @@ namespace MWWorld
             const auto* visual = ingredientEffectDefinition(store, *script.mVisualEffect);
             return visual ? resolveUtilityProjectile(*visual, effect, 0) : std::nullopt;
         }
-        const bool chameleon = effect.mId == ESM::fourCC("CHML") && effect.mActorValue == 46
+        const bool chameleon = effect.mId == ESM::fourCC("CHML") && effect.mActorValue == ESM4::AV::Chameleon
             && !effect.mArea && effect.mDuration && effect.mMagnitude;
         const bool dispel = effect.mId == ESM::fourCC("DSPL") && effect.mMagnitude && !effect.mDuration;
         if ((!chameleon && !dispel) || effect.mRange != ESM4::SpellEffect::Target || effect.mScriptEffect)
@@ -825,7 +833,7 @@ namespace MWWorld
         const auto* definition = ingredientEffectDefinition(store, effect.mId);
         if (!definition || !definition->mData || definition->mData->mSchool != (chameleon ? 3u : 4u))
             return {};
-        return resolveUtilityProjectile(*definition, effect, chameleon ? 0 : 64);
+        return resolveUtilityProjectile(*definition, effect, chameleon ? 0 : ESM4::AV::ResistMagic);
     }
 
     namespace SpellRules
@@ -920,7 +928,7 @@ namespace MWWorld
             const auto& data = *definition->mData;
             // The effect definition owns the actor value. The shipped
             // scroll's EFIT value is Health rather than Magicka.
-            if (data.mAssociatedData != 9 || data.mSchool != 5 || data.mResistanceActorValue != -1
+            if (data.mAssociatedData != ESM4::AV::Magicka || data.mSchool != 5 || data.mResistanceActorValue != -1
                 || (data.mFlags & 0x42) != 0x42 || (data.mFlags & 0x101)) return {};
             return resolveUtilityProjectile(*definition, effect, 0);
         }
@@ -933,11 +941,11 @@ namespace MWWorld
         if (!enchantment) return nullptr;
         const auto& effect = enchantment->mEffects.front();
         if (effect.mId != ESM::fourCC("DGSP") || effect.mRange != ESM4::SpellEffect::Touch || effect.mDuration || effect.mArea
-            || effect.mActorValue != 9 || effect.mScriptEffect) return nullptr;
+            || effect.mActorValue != ESM4::AV::Magicka || effect.mScriptEffect) return nullptr;
         const auto* definition = ingredientEffectDefinition(store, effect.mId);
         if (!definition || !definition->mData) return nullptr;
         const auto& data = *definition->mData;
-        if (data.mAssociatedData != 9 || data.mSchool != 2 || data.mResistanceActorValue != 64
+        if (data.mAssociatedData != ESM4::AV::Magicka || data.mSchool != 2 || data.mResistanceActorValue != ESM4::AV::ResistMagic
             || (data.mFlags & 0x21) != 0x21 || (data.mFlags & 0x100)) return nullptr;
         return &effect;
     }
@@ -949,13 +957,13 @@ namespace MWWorld
         const auto& effect = enchantment->mEffects.front();
         if (effect.mId != ESM::fourCC("CHML") || !effect.mMagnitude
             || !effect.mDuration || effect.mArea || effect.mRange
-            || effect.mActorValue != 46 || effect.mScriptEffect) return {};
+            || effect.mActorValue != ESM4::AV::Chameleon || effect.mScriptEffect) return {};
         const auto* definition = ingredientEffectDefinition(store, effect.mId);
         if (!definition || !definition->mData) return {};
         const auto& data = *definition->mData;
         // Fixed associated AV46, Recover, percentage magnitude and Self support.
         // Hostile/detrimental/NoDuration/NoMagnitude profiles are not substituted.
-        if (data.mAssociatedData != 46 || data.mSchool != 3 || data.mResistanceActorValue != -1
+        if (data.mAssociatedData != ESM4::AV::Chameleon || data.mSchool != 3 || data.mResistanceActorValue != -1
             || (data.mFlags & 0x0100001a) != 0x0100001a || (data.mFlags & 0x185)) return {};
         return enchantment->mFormKey;
     }
@@ -967,10 +975,10 @@ namespace MWWorld
         const auto& effect = enchantment->mEffects.front();
         if (effect.mId != ESM::fourCC("FRSH") || !effect.mMagnitude
             || !effect.mDuration || effect.mArea || effect.mRange
-            || effect.mActorValue != 62 || effect.mScriptEffect) return false;
+            || effect.mActorValue != ESM4::AV::ResistFrost || effect.mScriptEffect) return false;
         const auto* definition = ingredientEffectDefinition(store, effect.mId);
         return definition && definition->mData && definition->mData->mFlags == 0x01001c7a
-            && definition->mData->mAssociatedData == 62 && definition->mData->mSchool == 0
+            && definition->mData->mAssociatedData == ESM4::AV::ResistFrost && definition->mData->mSchool == 0
             && definition->mData->mResistanceActorValue == -1;
     }
 
