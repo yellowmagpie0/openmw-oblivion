@@ -85,3 +85,9 @@ Resume at div05 Assigned (`1ed9b2af285ae7635d3d635af95ecf32d385ec2bd7259a7192fee
 Left through the West Wing, fast travelled to Kvatch, rested and followed the overland route to the Ayleid ruin. The standard verify_miscarcand_entry.py passed on mis01 MiscarcandApproach, MiscarcandEntrance and log and mis02 Loaded. Entering set stage 20.
 
 Resume at mis01 MiscarcandEntrance (`d4dbcb2d7112ef0f0e88447cb00a4c0cd923199cd3a2c993a5d615e26e3fe459`). Open the passages to Sel Vanua and Morimath.
+
+## Passages to Morimath
+
+Dropped from the bridge, opened the lower gate and triggered the shortcut. In Sel Vanua an archer and then a zombie killed the player on separate attempts. Reloaded through the death prompt, switched to the claymore and reached the second switch through the northern gates. verify_miscarcand_passages.py passed on mis02 SelVanua, Morimath and console.log including both linked switches and the pressure plate.
+
+Resume at mis02 Morimath (`027967ea2ee368c4dfccce1f57b8668fdc9599af5dfe705c3dc90a960b86a5bb`). Reach the Great Welkynd Stone and check its guardians.
