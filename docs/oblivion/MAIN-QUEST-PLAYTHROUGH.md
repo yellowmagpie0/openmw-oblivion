@@ -27,3 +27,9 @@ Resume at burd17 Sigillum (`40f378ace022bcdb82a3db840136b8c747b8a73869e5520a07f3
 The standard verify_bruma_gate_closure.py passed on burd18 Facing, log and Returned and burd19 Loaded. One Descendent Sigil Stone, Fame up two to ten, all six guards alive, destroyed gate and stage 50 persisted. The Kvatch frame error did not recur. The journal shows the stone and the guards returning at sunset.
 
 Resume at burd18 Returned (`e599be56ab743c8278028238da6b63fd0a016a40ebd3b4f806ba2dfbc6a4a52a`). Debrief Burd and report to Jauffre.
+
+## Bruma Gate complete
+
+Burd confirmed the training. Jauffre took the report in the East Wing. Returned to the Great Hall. The standard verify_bruma_gate_debrief.py passed on burd19 Debrief, Report and log and div01 Loaded. Bruma Gate completed at 100. Allies for Bruma opened at 10 and Blood of the Divines at 5.
+
+Resume at burd19 Report (`57ec7024b17407001d0c3fef6dc70196851cf819b340b4f45abf78104c1047bb`). Ask Martin about the ritual. Continue without optional city recruitment unless needed for the defense.
